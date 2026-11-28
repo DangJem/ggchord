@@ -48,9 +48,9 @@ ggchord_collinear_feature_parts <- function(shape, x0, x1, center, width,
 ggchord_collinear_position_fields <- function(row) {
   list(
     position_name = as.character(row$.position_name %||% "identity"),
-    base_offset = as.numeric(row$.position_base_offset %||% 0),
-    lane = as.integer(row$.feature_stack_lane %||% 0L),
-    lane_offset = as.numeric(row$.position_lane_offset %||% 0),
+    base_offset = as.numeric(row$.normal_offset %||% 0),
+    lane = as.integer(row$.position_lane %||% NA_integer_),
+    lane_offset = 0,
     normal_offset = as.numeric(row$.normal_offset %||% 0)
   )
 }

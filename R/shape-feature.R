@@ -67,7 +67,7 @@
 #' ggchord(seqs) +
 #'   geom_seq() +
 #'   geom_feature(aes(shape = kind), data = intervals,
-#'     position = position_offset(4), fill = "#77B5AE") +
+#'     position = position_feature_offset(4), fill = "#77B5AE") +
 #'   scale_shape_manual(name = "Arrow geometry", values = c(
 #'     short = shape_feature("arrow", head_length = 1),
 #'     standard = "arrow"
@@ -119,7 +119,7 @@
 #' ggchord(seqs) +
 #'   geom_seq() +
 #'   geom_feature(data = intervals, shape = double_cap,
-#'     position = position_offset(4)) +
+#'     position = position_feature_offset(4)) +
 #'   coord_collinear()
 #'
 #' lollipop <- shape_feature("prototype",

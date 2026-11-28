@@ -26,10 +26,11 @@
 #'   geom_seq_label_center(aes(label = accver), size = 5) +
 #'   coord_circular()
 geom_seq_label_center <- function(mapping = NULL, data = NULL, position = "identity",
-    label_layout = layout_label_fixed(orientation = "horizontal"), ...,
+    label_layout = layout_label_fixed(orientation = "horizontal", offset = 0), ...,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
+  if (missing(label_layout)) label_layout <- ggplot2::waiver()
   geom_seq_label(mapping, data, anchor = "center", position = position,
     label_layout = label_layout, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)

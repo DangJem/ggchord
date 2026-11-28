@@ -10,7 +10,7 @@ geom_seq_region(
   shape = "block",
   thickness = 2,
   stat = "identity",
-  position = position_offset(0),
+  position = ggplot2::waiver(),
   alpha = 0.25,
   ...,
   na.rm = FALSE,

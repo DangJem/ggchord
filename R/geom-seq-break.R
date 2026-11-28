@@ -6,7 +6,8 @@
 #' @param data Optional reference table or function selecting from the registered reference.
 #' @param mark Symbol used at a display discontinuity.
 #' @param size Physical size of the symbol in millimetres.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position The identity Position or [position_feature_offset()] to
+#'   move the mark along the local normal.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -42,9 +43,8 @@ geom_seq_break <- function(mapping = NULL, data = NULL, mark = "slash", size = 2
   size <- ggchord_physical_mm(size, "geom_seq_break(size)", nonnegative = TRUE)
   if (length(size) != 1L || size <= 0)
     ggchord_stop("geom_seq_break(): size must be a positive scalar")
-  position <- ggchord_as_feature_position(position, "geom_seq_break()")
-  if (ggchord_local_position(position) && !identical(position$placement, "offset"))
-    ggchord_stop("geom_seq_break(): use identity or position_offset()")
+  position <- ggchord_as_feature_position(position, "geom_seq_break()",
+    allowed = "feature_offset")
   dots <- ggchord_colour_dots(list(...), "geom_seq_break()")
   ggchord_check_geom_params(dots, ggplot2::GeomPath, "geom_seq_break()")
   layer <- ggplot2::layer(
@@ -123,13 +123,12 @@ ggchord_seq_break_geometry <- function(data, params, layout) {
   flags <- ggchord_seq_break_flags(data)
   row_breaks <- layout$segment_positions
   size <- params$size_mm * ggchord_units_per_mm()
-  offsets <- ggchord_resolve_position_offset(params$feature_position$offset %||% 0,
-    names(ref$lens), "offset", "geom_seq_break()")
+  offsets <- ggchord_position_values(params$feature_position, "offset", data, layout)
   result <- list()
   add <- function(id, row, side, position) {
     basis <- ggchord_track_frame(position, id, layout)
     normal <- drop(basis$normal); tangent <- c(normal[2L], -normal[1L])
-    center <- drop(basis$base) + normal * offsets[[id]][[1L]] * ggchord_units_per_mm()
+    center <- drop(basis$base) + normal * offsets[row] * ggchord_units_per_mm()
     pattern <- switch(params$mark,
       slash = list(rbind(c(-.25, -.5), c(.25, .5))),
       double_slash = list(rbind(c(-.50, -.5), c(0, .5)),

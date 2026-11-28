@@ -3,7 +3,8 @@
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position `"identity"` or [position_link_endpoints()] for independent
+#'   offsets along each endpoint's local reference normal.
 #' @param route Choose curved or straight routes, or a shared corridor where supported.
 #'   On a curved collinear route, an explicit positive `bulge` clears the high
 #'   coordinate end of intervening rows by that fraction of the longest visible
@@ -80,9 +81,8 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
   ggchord_check_argument_names(sys.call(), sys.function(), dots = "fill")
   caller <- "geom_link_ribbon()"
   fill_mode <- ggchord_match_arg(fill_mode, c("solid", "endpoint"))
-  position <- ggchord_as_feature_position(position, caller)
-  if (ggchord_local_position(position) && !identical(position$placement, "offset"))
-    ggchord_stop(caller, ": use identity or position_offset()")
+  declared <- !missing(position)
+  position <- ggchord_as_feature_position(position, caller, allowed = "link_endpoints")
   dots <- ggchord_colour_dots(list(...), caller)
   gap <- ggchord_physical_mm(gap, "geom_link_ribbon(): gap", TRUE)
   avoid <- ggchord_match_arg(avoid, c("none", "smooth"))
@@ -121,7 +121,7 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
   layer$ggchord_params <- list(id = id, type = "ribbon", route = controls,
     ribbon_ctrl_point = controls, front_gap_mm = gap,
     avoid_strength = avoid_strength, link_avoid = avoid,
-    feature_position = position, tip = tip, fill_mode = fill_mode,
+    feature_position = position, position_explicit = declared, tip = tip, fill_mode = fill_mode,
     physical_layout = TRUE,
     ribbon_color_scheme = "single", ribbon_alpha = .6,
     link_branch = if (controls$route == "shared") "query" else "none",

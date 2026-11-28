@@ -9,7 +9,7 @@ layout_label_fixed(
   side = "positive",
   offset = 1,
   along = 0,
-  overlap = "hide",
+  overlap = "allow",
   fit = "none",
   wrap = NULL
 )
@@ -24,7 +24,8 @@ layout_label_fixed(
 
 \item{along}{Signed displacement in millimetres along the reference path.}
 
-\item{overlap}{Policy for overlapping fixed labels.}
+\item{overlap}{Use \code{"allow"} for intentional overlap between consenting
+labels or \code{"hide"} to hide lower-priority conflicting labels.}
 
 \item{fit}{Whether and how to fit text to available space.}
 
@@ -62,5 +63,5 @@ ggchord(seqs) +
       orientation = "horizontal", offset = 2, overlap = "allow"
     )
   ) +
-  coord_collinear()
+  coord_collinear(fit = "labels")
 }

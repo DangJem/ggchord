@@ -10,7 +10,7 @@ geom_site(
   shape = "tick",
   size = 2,
   stat = "identity",
-  position = "identity",
+  position = ggplot2::waiver(),
   ...,
   na.rm = FALSE,
   show.legend = NA,
@@ -30,7 +30,8 @@ geom_site(
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{position}{A compatible Position for placement of the layer geometry.}
+\item{position}{Optional \code{\link[=position_feature_offset]{position_feature_offset()}} or \code{\link[=position_site_spread]{position_site_spread()}}.
+Identity positions keep the symbol at its recorded residue.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
 
@@ -54,7 +55,7 @@ for a normal stroke, \code{"point"} for a circle, \code{"diamond"} for a diamond
 \code{"block"} for a square, or \code{"lollipop"} for a stem and circular head.
 The lollipop extends from \code{pos} in the positive normal direction. Its
 stem length is 1.5 times \code{size}. Configure its head size or independently
-style the stem and head with \code{\link[=shape_feature]{shape_feature()}}. \code{position_offset()}
+style the stem and head with \code{\link[=shape_feature]{shape_feature()}}. \code{\link[=position_feature_offset]{position_feature_offset()}}
 shifts the entire mark. Map shapes with \code{aes(shape = ...)} and
 \code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}.
 }

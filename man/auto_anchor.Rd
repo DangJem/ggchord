@@ -26,5 +26,5 @@ seqs <- data.frame(accver = "A", length = 1000)
 genes <- data.frame(accver = "A", start = 100, end = 240,
   strand = "+", label = "g1")
 ggchord(seqs) + geom_gene(data = genes) +
-  geom_gene_label(aes(label = label)) + coord_collinear()
+  geom_gene_label(aes(label = label)) + coord_collinear(fit = "labels")
 }

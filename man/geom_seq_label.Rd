@@ -9,7 +9,7 @@ geom_seq_label(
   data = NULL,
   anchor = "middle",
   position = "identity",
-  label_layout = layout_label_fixed(orientation = "horizontal"),
+  label_layout = layout_label_fixed(orientation = "horizontal", offset = 3),
   leader = "auto",
   ...,
   na.rm = FALSE,
@@ -65,8 +65,11 @@ seqs <- data.frame(
 
 ggchord(seqs) +
   geom_seq() +
-  geom_seq_label(aes(label = accver), anchor = "start") +
-  coord_collinear()
+  geom_seq_label(
+    aes(label = accver), anchor = "start",
+    label_layout = layout_label_fixed(orientation = "horizontal", offset = 6, along = 4)
+  ) +
+  coord_collinear(fit = "labels")
 
 ggchord(seqs) + geom_seq_arrow() +
   geom_seq_label(label_layout = layout_label_fixed(orientation = "tangent", offset = 4)) +

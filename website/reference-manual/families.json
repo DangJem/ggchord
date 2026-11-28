@@ -101,10 +101,19 @@
     "layout_label_fixed",
     "layout_label_repel"
   ],
-  "position_offset": [
-    "position_offset",
-    "position_strand",
-    "position_feature_stack"
+  "position_feature_offset": [
+    "position_feature_offset",
+    "position_feature_avoid_overlap",
+    "position_feature_by_category",
+    "position_feature_manual_lanes",
+    "position_feature_follow",
+    "position_feature_by_strand",
+    "position_plasmid_inside",
+    "position_plasmid_outside",
+    "position_transcript_lanes",
+    "position_reading_frames",
+    "position_site_spread",
+    "position_link_endpoints"
   ],
   "stat_coverage": [
     "stat_coverage"
@@ -257,5 +266,8 @@
   "fusion_magnify_auto": [
     "fusion_magnify_auto",
     "fusion_magnify_manual"
+  ],
+  "layout_annotations": [
+    "layout_annotations"
   ]
 }

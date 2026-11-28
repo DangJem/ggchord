@@ -103,9 +103,10 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
   preset <- ggchord_parse_feature_shape(shape)$name
   size <- ggchord_physical_mm(size, "geom_site(size)", TRUE)
   if (length(size) != 1L || size <= 0) ggchord_stop("geom_site(): size must be positive")
-  position <- ggchord_as_feature_position(position, "geom_site()")
-  if (ggchord_local_position(position) && !identical(position$placement, "offset"))
-    ggchord_stop("geom_site(): use identity or position_offset()")
+  declared <- !is_waiver(position)
+  if (!declared) position <- "identity"
+  position <- ggchord_as_feature_position(position, "geom_site()",
+    allowed = c("feature_offset", "site_spread"))
   dots <- ggchord_colour_dots(dots, "geom_site()")
   mapped_shape <- !fixed_shape && !is.null(mapping$shape)
   if ((fixed_shape || !mapped_shape) && !inherit.aes) {
@@ -136,6 +137,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
   layer$ggchord_params <- list(id = id, type = "restriction_site",
     site_shape = shape, fixed_shape = fixed_shape, site_size = size, fixed_size = fixed_size,
     unknown_cut = unknown_cut, explicit_cut = explicit_cut, feature_position = position,
+    position_explicit = declared,
     physical_layout = TRUE, source_stat = parameters$stat)
   ggchord_capture_layer_input(layer, data, mapping, c("accver", "pos", "cut_top", "cut_bottom"))
 }
@@ -148,7 +150,8 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #' @param size Fixed symbol size in millimetres. To map size to data, use
 #'   `aes(size = ...)` with a shared or [scale_for()] size scale.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position Optional [position_feature_offset()] or [position_site_spread()].
+#'   Identity positions keep the symbol at its recorded residue.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -160,7 +163,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #' `"block"` for a square, or `"lollipop"` for a stem and circular head.
 #' The lollipop extends from `pos` in the positive normal direction. Its
 #' stem length is 1.5 times `size`. Configure its head size or independently
-#' style the stem and head with [shape_feature()]. `position_offset()`
+#' style the stem and head with [shape_feature()]. [position_feature_offset()]
 #' shifts the entire mark. Map shapes with `aes(shape = ...)` and
 #' [ggplot2::scale_shape_manual()].
 #' @examples
@@ -194,7 +197,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #'   labs(title = "Site shapes anchor at recorded positions")
 #' site_comparison
 geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
-    stat = "identity", position = "identity", ...,
+    stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -211,7 +214,7 @@ geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
 #' @param size Fixed symbol size in millimetres. To map size to data, use
 #'   `aes(size = ...)` with a shared or [scale_for()] size scale.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position Identity placement, which preserves the true cut contacts.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -248,7 +251,7 @@ geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
 #'   geom_site_label(aes(label = label), anchor_layer = "sites") +
 #'   coord_circular()
 geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "cut", size = 2,
-    stat = "identity", position = "identity", ...,
+    stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -268,6 +271,7 @@ geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "cut", si
 #' @param leader How to route the optional label leader: `"auto"`, `"none"`,
 #'   `"straight"` or `"elbow"`. Set fixed `segment_colour`, `segment_linewidth`,
 #'   `segment_linetype` or `segment_alpha` through `...`.
+#' @param outer_size Optional initial size for outside labels, in millimetres.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -292,12 +296,13 @@ geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "cut", si
 #'   geom_site_label(aes(label = label), anchor_layer = "sites") +
 #'   coord_circular()
 geom_site_label <- function(mapping = NULL, data = NULL, stat = "identity",
-    anchor_layer = auto_anchor(), position = NULL, label_layout = layout_label_fixed(),
-    leader = "auto", ..., na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
+    anchor_layer = auto_anchor(), position = NULL, label_layout = ggplot2::waiver(),
+    leader = "auto", outer_size = NULL, ..., na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_domain_label(mapping, data, stat, anchor_layer, "site", position,
-    label_layout, leader, "site", list(...), na.rm, show.legend, inherit.aes, id)
+    label_layout, leader, "site", list(...), na.rm, show.legend, inherit.aes, id,
+    outer_size = outer_size)
 }
 
 ggchord_site_empty <- function() data.frame(
@@ -364,8 +369,17 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
   if (anyNA(lens) || !is.numeric(input$pos) || any(!is.finite(input$pos) |
       input$pos != trunc(input$pos) | input$pos < 1 | input$pos > lens))
     ggchord_stop("geom_site(): positions must be integer residues within a known reference")
-  offsets <- ggchord_resolve_position_offset(p$feature_position$offset %||% 0,
-    layout$seqs, "offset", "geom_site()")
+  position <- p$feature_position
+  strategy <- position$strategy %||% "identity"
+  at_cut <- identical(p$annotation_location, "cut")
+  caller <- paste0("Site layer '", layer$ggchord_layer_id %||% p$id, "'")
+  if (at_cut && strategy != "identity")
+    ggchord_stop(caller, ": cuts require identity Position to preserve their exact contacts")
+  ggchord_validate_position_controls(input, switch(strategy,
+    feature_offset = "position_offset", site_spread = "position_priority", character()), caller)
+  offsets <- ggchord_position_values(position, "offset", input, layout)
+  if (strategy == "feature_offset" && !is.null(input$position_offset))
+    offsets <- ifelse(is.na(input$position_offset), offsets, input$position_offset)
   shape <- rep(p$site_shape, nrow(input))
   size <- rep(p$site_size, nrow(input))
   for (channel in c("shape", "size")) {
@@ -403,7 +417,6 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
     ggchord_stop("geom_site(): fill applies to point, diamond, block and lollipop symbols")
   if (any(shape != "cut") && p$explicit_cut)
     ggchord_stop("geom_site(): unknown_cut applies only to cut symbols")
-  at_cut <- identical(p$annotation_location, "cut")
   if ((at_cut || any(shape == "cut")) && identical(layout$sequence_unit, "aa"))
     ggchord_stop("geom_site(): cleavage boundaries require bp coordinates")
   boundary <- lapply(c("cut_top", "cut_bottom"), function(column) {
@@ -422,17 +435,22 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
     if (profile$name %in% c("point", "diamond")) width <- profile$head_width %||% width
     if (is.na(width)) next
     id <- ids[row]
-    offset <- offsets[[id]][[1L]]
+    offset <- offsets[row]
     cut <- c(boundary[[1L]][row], boundary[[2L]][row])
     if (profile$name == "cut" && p$unknown_cut == "error" && all(is.na(cut)))
       ggchord_stop("geom_site(): no documented cut for source row ", row)
     marks <- ggchord_anchor_mark(profile, p$annotation_location, input$pos[row], cut, width)
+    anchor <- ggchord_track_point(input$pos[row], id, 0, 0, layout)
+    symbol <- ggchord_track_point(input$pos[row], id, 0, offset, layout)
     for (mark in marks) {
       xy <- ggchord_track_point(rep(mark$pos, length(mark$normal)), id, 0,
         offset + mark$normal, layout)
       pieces[[length(pieces) + 1L]] <- data.frame(x = xy[, 1L], y = xy[, 2L],
         group = length(pieces) + 1L, accver = id, source_row = row,
         .component = mark$component, normal_offset = offset * mm,
+        anchor_x = anchor[1L, 1L], anchor_y = anchor[1L, 2L],
+        x0 = symbol[1L, 1L], y0 = symbol[1L, 2L],
+        .position_offset_mm = offset,
         .shape_spec = shape_values[row], .shape_part = mark$part,
         .block_size = mark$width, cut_side = mark$side)
     }

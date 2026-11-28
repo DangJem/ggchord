@@ -181,9 +181,9 @@ ggchord_project_sankey_layout <- function(layout, plot) {
     along_mm <- ggchord_units_per_mm(if (horizontal) "x" else "y")
     avoid <- if (is.null(configured_gap)) params$link_avoid %||% "none" else "none"
     obstacles <- ggchord_obstacle_index(layout$obstacles, avoid)
-    offsets <- ggchord_connection_offsets(params, layout$seqs,
-      ggchord_path_normal_axis(plot$coordinates))
-    front <- function(id, bounds, samples) {
+    offsets <- ggchord_connection_offsets(params, layout$seqs, layout$display_instances,
+      layout$complete_display_instances, layout$complete_reference_ids)
+    front <- function(id, bounds, samples, end_role) {
       direction <- facing[[id]]
       base <- if (is.null(configured_gap))
         ggchord_ribbon_base_gap(layout$ribbon_clearance, id, direction, normal_mm,
@@ -193,8 +193,9 @@ ggchord_project_sankey_layout <- function(layout, plot) {
       profile <- ggchord_connection_front(bounds, obstacles[[id]], direction, avoid,
         base, normal_mm, ggchord_collinear_scale(id, ref) * normal_mm / along_mm,
         n = samples, gap_mm = gap_mm, strength = params$avoid_strength %||% .5)
+      displacement <- offsets[[end_role]][[id]] * normal_mm
       xy <- ggchord_bend_front(id, ggchord_collinear_x(profile$position, id, ref),
-        unname(ref$y[id]) + direction * profile$gap + offsets[[id]], ref)
+        unname(ref$y[id]) + direction * profile$gap + displacement, ref)
       ggchord_sankey_points(xy[, 1L], xy[, 2L], id, frames)
     }
     pieces <- list()
@@ -203,14 +204,14 @@ ggchord_project_sankey_layout <- function(layout, plot) {
       if (!nrow(template)) next
       q <- as.character(input$qaccver[i]); s <- as.character(input$saccver[i])
       if (component == "ribbon") {
-        qxy <- front(q, ggchord_interval_front(input$qstart[i], input$qend[i]), 2L)
-        sxy <- front(s, ggchord_interval_front(input$sstart[i], input$send[i]), 2L)
+        qxy <- front(q, ggchord_interval_front(input$qstart[i], input$qend[i]), 2L, "query")
+        sxy <- front(s, ggchord_interval_front(input$sstart[i], input$send[i]), 2L, "subject")
         edge <- function(a, b) ggchord_sankey_route(a, b, params$route, horizontal)
         a <- edge(qxy[1,],sxy[1,]); b <- edge(qxy[nrow(qxy),],sxy[nrow(sxy),])
         xy <- rbind(qxy,b,sxy[nrow(sxy):1,,drop=FALSE],a[nrow(a):1,,drop=FALSE])
       } else {
-        a <- front(q, rep(input$qpos[i], 2L), 1L)[1L, ]
-        b <- front(s, rep(input$spos[i], 2L), 1L)[1L, ]
+        a <- front(q, rep(input$qpos[i], 2L), 1L, "query")[1L, ]
+        b <- front(s, rep(input$spos[i], 2L), 1L, "subject")[1L, ]
         xy <- ggchord_sankey_route(a, b, params$route, horizontal)
 
       }

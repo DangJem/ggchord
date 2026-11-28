@@ -135,10 +135,13 @@ ggchord_diagnostic_text <- function(data, coordinate, panel, context, parse = FA
 #' Diagnose plot references, layout and target-device fit
 #' @inheritParams export_ggchord_layout
 #' @param action Return a report, warn on issues, or stop on error-level issues.
-#' @return A structured issue table and measurement conditions.
+#' @return A structured issue table and measurement conditions. With target
+#'   dimensions, the report also includes `positions` and `placement_summary`.
 #' @details Without target dimensions, checks include feature bounds and
 #'   references to leaf panels in Fusion ribbons. With dimensions, a failed
 #'   Fusion layer is reported by its composition path and layer ID.
+#'   Position records show default origins, candidate order, fallbacks,
+#'   authorised hiding or overlap, and unresolved annotation requests.
 #' @export
 #' @examples
 #' seqs <- data.frame(
@@ -167,17 +170,22 @@ diagnose_ggchord <- function(plot, width = NULL, height = NULL, units = "in",
   warnings <- character()
   failures <- list()
   failure <- NULL
+  failed_positions <- list()
+  record_failure <- function(path, error, layer_id = NULL) {
+    code <- if (inherits(error, "ggchord_annotation_error")) "annotation_unplaced" else "build_failed"
+    failures[[length(failures) + 1L]] <<- ggchord_output_issue("error", code,
+      conditionMessage(error), path, layer_id %||% NA_character_,
+      suggestion = if (code == "annotation_unplaced")
+        "Increase panel size, select fewer labels or allow fallback regions" else NA_character_)
+    failed_positions[[length(failed_positions) + 1L]] <<- list(path = path, condition = error)
+  }
   built <- tryCatch(withCallingHandlers({
     if (is.null(request$size)) {
-      ggchord_diagnose_sources(plot)
+      list(issues = ggchord_diagnose_sources(plot))
     } else {
       ggchord_with_output_device(request, function() {
-        result <- ggchord_output_build_geometry(ggchord_query_clone(plot),
-          function(path, error, layer_id = NULL) {
-            failures[[length(failures) + 1L]] <<- ggchord_output_issue("error",
-              "build_failed", conditionMessage(error), path, layer_id %||% NA_character_)
-          })
-        ggchord_diagnose_built(result, request$size * 25.4)
+        result <- ggchord_output_build_geometry(ggchord_query_clone(plot), record_failure)
+        list(issues = ggchord_diagnose_built(result, request$size * 25.4), result = result)
       })
     }
   }, warning = function(w) {
@@ -185,20 +193,30 @@ diagnose_ggchord <- function(plot, width = NULL, height = NULL, units = "in",
     invokeRestart("muffleWarning")
   }), error = function(e) {
     failure <<- conditionMessage(e)
+    record_failure(character(), e)
     NULL
   })
   measurement <- ggchord_output_measurement(request, !is.null(request$size), failure,
     actual = attr(built, "measurement_device"))
-  severe <- if (!is.null(failure)) ggchord_output_issue("error", "build_failed", failure)
   warning_rows <- lapply(unique(warnings), function(message)
     ggchord_output_issue("warning", "plot_warning", message))
-  problems <- ggchord_rbind_fill(c(list(built, severe), failures, warning_rows)) %||%
+  problems <- ggchord_rbind_fill(c(list(built$issues), failures, warning_rows)) %||%
     ggchord_output_issue("information", "", "")[FALSE, ]
+  positions <- ggchord_output_positions(built$result, measurement, failed_positions)
+  labels <- positions[!is.na(positions$request_id), , drop = FALSE]
+  labels$fell_back <- !is.na(labels$selected_region) & vapply(seq_len(nrow(labels)),
+    function(i) length(labels$candidate_regions[[i]]) > 0L &&
+      !identical(labels$candidate_regions[[i]][1L], labels$selected_region[i]), logical(1))
+  summary <- if (nrow(labels)) stats::aggregate(list(n = rep(1L, nrow(labels))),
+    labels[c("status", "default_origin", "fell_back")], sum) else data.frame()
   errors <- problems$message[problems$severity == "error"]
   warned <- problems$message[problems$severity %in% c("warning", "error")]
-  if (action == "error" && length(errors)) ggchord_stop(caller, ": ", paste(errors, collapse = "\n"))
+  if (action == "error" && length(errors)) rlang::abort(
+    paste0(caller, ": ", paste(errors, collapse = "\n")),
+    class = "ggchord_diagnosis_error", positions = positions, issues = problems)
   if (action == "warn" && length(warned)) warning(paste(warned, collapse = "\n"), call. = FALSE)
-  structure(list(issues = problems, measurement = measurement), class = "ggchord_diagnostics")
+  structure(list(issues = problems, measurement = measurement, positions = positions,
+    placement_summary = summary), class = "ggchord_diagnostics")
 }
 
 ggchord_diagnose_sources <- function(plot) {
@@ -333,5 +351,6 @@ print.ggchord_diagnostics <- function(x, ...) {
   cat("ggchord diagnostics\n")
   cat("Measurement: ", x$measurement$status, "\n", sep = "")
   print(x$issues, row.names = FALSE)
+  if (nrow(x$placement_summary)) print(x$placement_summary, row.names = FALSE)
   invisible(x)
 }

@@ -1,511 +1,420 @@
-# Feature placement is resolved in the sequence-local frame before polygon
-# generation.  The ggplot2 Position objects are deliberately identity at the
-# Cartesian stage: their fields are consumed by ggchord's layout engine.
+# Physical positions are consumed before the geometry is projected. At the
+# ggplot2 position stage the resulting Cartesian coordinates pass unchanged.
+PositionGgchordLocal <- ggproto("PositionGgchordLocal", ggplot2::PositionIdentity)
 
-PositionGgchordFeature <- ggproto(
-  "PositionGgchordFeature", ggplot2::PositionIdentity,
-  ggchord_feature_position = TRUE,
-  placement = "identity",
-  offset = 0
-)
-
-#' Place features on opposite sides according to strand
-#'
-#' Positive signed offsets point away from the plot centre and negative
-#' offsets point inward.  A scalar is expanded to `+ = offset` and
-#' `- = -offset`; explicitly strand-named values are already signed and are
-#' not flipped again.
-#' In [coord_collinear()], the positive local normal points upward and the
-#' negative local normal downward, regardless of sequence orientation.
-#'
-#' @param offset A finite scalar or a flexible per-sequence/per-strand
-#'   specification.
-#' @return A ggplot2 Position object.
-#' @export
-#' @examples
-#' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
-#' )
-#'
-#' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
-#'   start = c(100, 400, 150), end = c(240, 620, 380),
-#'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
-#'   type = c("CDS", "tRNA", "CDS")
-#' )
-#'
-#' ggchord(data = seqs) + geom_seq() +
-#'   geom_feature(data = genes, shape = "arrow",
-#'     position = position_strand(list(A = c("+" = 2, "-" = -3), B = 1))) +
-#'   coord_collinear()
-position_strand <- function(offset = 1) {
-  ggchord_local_console_errors()
-  ggchord_check_argument_names(sys.call(), sys.function())
-  ggproto(
-    NULL, PositionGgchordFeature,
-    placement = "strand", offset = ggchord_physical_mm(offset, "position_strand()")
-  )
-}
-
-#' Place both feature strands on one shared band
-#'
-#' @param offset Signed local-normal offset. Negative values place the shared
-#'   band inside a circular sequence and positive values place it outside. Use
-#'   one value for all sequences, a named vector keyed by `accver`, or an
-#'   existing equivalent list of scalar offsets. An unnamed vector must have
-#'   one entry per sequence; omitted names receive zero.
-#' @return A ggplot2 Position object.
-#' @export
-#' @examples
-#' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
-#' )
-#'
-#' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
-#'   start = c(100, 400, 150), end = c(240, 620, 380),
-#'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
-#'   type = c("CDS", "tRNA", "CDS")
-#' )
-#'
-#' ggchord(data = seqs) + geom_seq() +
-#'   geom_feature(data = genes, position = position_offset(c(A = 2, B = -1))) +
-#'   coord_collinear()
-position_offset <- function(offset = 0) {
-  ggchord_local_console_errors()
-  ggchord_check_argument_names(sys.call(), sys.function())
-  ggproto(
-    NULL, PositionGgchordFeature,
-    placement = "offset", offset = ggchord_physical_mm(offset, "position_offset()")
-  )
-}
-
-ggchord_local_position <- function(position) {
-  inherits(position, "Position") && (isTRUE(position$ggchord_feature_position) ||
-    isTRUE(position$ggchord_feature_stack))
-}
+ggchord_local_position <- function(position) inherits(position, "PositionGgchordLocal")
 
 ggchord_is_data_identity <- function(position) {
   identical(position, "identity") ||
     (inherits(position, "PositionIdentity") && !ggchord_local_position(position))
 }
 
-ggchord_as_feature_position <- function(position, caller = "feature layer") {
-  if (is.character(position)) {
-    if (identical(position, "plasmid")) ggchord_stop(
-      caller, ": replace position = 'plasmid' with position_offset(-0.1)")
-    if (length(position) != 1L || is.na(position) ||
-        !position %in% c("identity", "strand", "feature_stack")) {
-      ggchord_stop(
-        caller, ": use 'identity', 'strand', 'feature_stack', or a ",
-        "sequence-local Position such as position_offset()"
-      )
-    }
-    return(switch(
-      position,
-      identity = position_identity(),
-      strand = position_strand(),
-      feature_stack = position_feature_stack()
-    ))
-  }
-  if (inherits(position, "Position")) {
-    if (inherits(position, "PositionIdentity") || isTRUE(position$ggchord_feature_position) ||
-        isTRUE(position$ggchord_feature_stack)) return(position)
-  }
-  ggchord_stop(
-    caller, ": only identity, strand, offset and feature-stack Positions ",
-    "operate in the sequence-local frame"
-  )
+ggchord_position_controls <- paste0("position_",
+  c("unit", "category", "lane", "offset", "priority", "frame"))
+
+ggchord_position_names <- c("feature_offset", "feature_avoid_overlap",
+  "feature_by_category", "feature_manual_lanes", "feature_follow",
+  "feature_by_strand", "plasmid_inside", "plasmid_outside",
+  "transcript_lanes", "reading_frames", "site_spread", "link_endpoints")
+
+ggchord_as_feature_position <- function(position, caller = "feature layer",
+    allowed = ggchord_position_names) {
+  if (ggchord_is_data_identity(position)) return(position_identity())
+  if (is.character(position) && length(position) == 1L &&
+      position %in% setdiff(allowed, "feature_follow"))
+    position <- get(paste0("position_", position), envir = environment(ggchord_as_feature_position))()
+  if (ggchord_local_position(position) && position$strategy %in% allowed) return(position)
+  ggchord_stop(caller, ": incompatible Position; use identity or a supported ggchord Position")
 }
 
-ggchord_validate_offset_value <- function(x, caller) {
-  if (!is.numeric(x) || length(x) != 1L || !is.finite(x)) {
-    ggchord_stop(caller, ": offsets must be finite numeric scalars")
-  }
-  as.numeric(x)
+ggchord_position_keys <- function(x, field) {
+  keys <- names(x)
+  if (is.null(keys) || anyNA(keys) || any(!nzchar(keys)) || anyDuplicated(keys))
+    ggchord_stop(field, ": expected unique, nonempty keys")
+  keys
 }
 
-# Resolve the same sequence/list forms accepted by process_gene_param(), while
-# retaining whether a strand value was explicit (and therefore already signed).
-ggchord_resolve_position_offset <- function(offset, seqs, placement,
-                                             caller = "position") {
-  n <- length(seqs)
-  keys <- names(offset)
-  if (anyDuplicated(keys) || (!is.null(keys) && anyNA(keys)))
-    ggchord_stop(caller, ": repeated or invalid offset keys")
-  expand_scalar <- function(x) {
-    x <- ggchord_validate_offset_value(x, caller)
-    if (identical(placement, "strand")) {
-      if (x < 0) ggchord_stop(caller, ": symmetric strand offsets must be nonnegative")
-      c("+" = x, "-" = -x, "." = 0)
-    } else c("+" = x, "-" = x, "." = x)
+ggchord_position_mm <- function(value, field, default,
+    signed = FALSE, positive = FALSE) {
+  scalar <- function(x) {
+    x <- ggchord_physical_mm(x, field, nonnegative = !signed)
+    if (!is.numeric(x) || length(x) != 1L || (positive && x <= 0))
+      ggchord_stop(field, ": expected one ", if (positive) "positive ",
+        "physical length per key")
+    unname(x)
   }
-  explicit_strands <- function(x) {
-    if (is.null(names(x)) || !length(x) ||
-        any(!names(x) %in% c("+", "-", ".")) || anyDuplicated(names(x))) {
-      ggchord_stop(caller, ": strand offsets must be uniquely named '+', '-' or '.'")
-    }
-    if (identical(placement, "offset")) {
-      ggchord_stop(caller, ": for strand-specific offsets, use position_strand()")
-    }
-    out <- c("+" = 1, "-" = -1, "." = 0)
-    for (st in names(x)) out[st] <- ggchord_validate_offset_value(x[[st]], caller)
-    out
+  keyed <- function(x) {
+    if (!length(x)) return(numeric())
+    keys <- ggchord_position_keys(x, field)
+    if (inherits(x, "unit")) x <- ggchord_physical_mm(x, field, !signed)
+    setNames(vapply(x, scalar, numeric(1)), keys)
   }
-  resolve_element <- function(x) {
-    if (length(x) == 1L && is.null(names(x))) return(expand_scalar(x))
-    explicit_strands(x)
-  }
-
-  if (!is.list(offset)) {
-    nm <- names(offset)
-    if (length(offset) == 1L && is.null(nm)) {
-      val <- expand_scalar(offset)
-      return(setNames(rep(list(val), n), seqs))
-    }
-    if (!is.null(nm) && all(nm %in% c("+", "-", "."))) {
-      val <- explicit_strands(offset)
-      return(setNames(rep(list(val), n), seqs))
-    }
-    if (!is.null(nm)) {
-      unknown <- setdiff(nm, seqs)
-      if (length(unknown)) ggchord_stop(caller, ": unknown accver: ", paste(unknown, collapse = ", "))
-      out <- setNames(rep(list(expand_scalar(if (identical(placement, "strand")) 1 else 0)), n), seqs)
-      for (id in nm) out[[id]] <- expand_scalar(offset[[id]])
-      return(out)
-    }
-    if (length(offset) != n) {
-      ggchord_stop(caller, ": unnamed offsets must have length 1 or match the sequence count")
-    }
-    return(setNames(lapply(offset, expand_scalar), seqs))
-  }
-
-  nm <- names(offset)
-  if (length(offset) == 1L && (is.null(nm) || !nzchar(nm[1L]))) {
-    val <- resolve_element(offset[[1L]])
-    return(setNames(rep(list(val), n), seqs))
-  }
-  if (!is.null(nm) && length(nm) && all(nm %in% seqs)) {
-    out <- setNames(rep(list(expand_scalar(if (identical(placement, "strand")) 1 else 0)), n), seqs)
-    for (id in nm) out[[id]] <- resolve_element(offset[[id]])
-    return(out)
-  }
-  idx_names <- as.character(seq_along(seqs))
-  if (!is.null(nm) && length(nm) && all(nm %in% idx_names)) {
-    out <- setNames(rep(list(expand_scalar(if (identical(placement, "strand")) 1 else 0)), n), seqs)
-    for (i in seq_along(nm)) out[[seqs[as.integer(nm[i])]]] <- resolve_element(offset[[i]])
-    return(out)
-  }
-  if (is.null(nm) || all(!nzchar(nm))) {
-    if (length(offset) != n) ggchord_stop(caller, ": unnamed offset lists must match the sequence count")
-    return(setNames(lapply(offset, resolve_element), seqs))
-  }
-  ggchord_stop(caller, ": invalid flexible offset specification")
+  levels <- c("default", "sequence", "instance")
+  structured <- is.list(value) && any(names(value) %in% levels)
+  if (structured && !all(ggchord_position_keys(value, field) %in% levels))
+    ggchord_stop(field, ": use only default, sequence and instance in a structured setting")
+  if (structured) return(list(default = if (is.null(value$default)) default else scalar(value$default),
+    sequence = keyed(value$sequence), instance = keyed(value$instance)))
+  if (!is.null(names(value))) return(list(default = default, sequence = keyed(value)))
+  list(default = scalar(value))
 }
 
-ggchord_lane_intervals <- function(data, row, length, circular, pad = 0) {
-  parts <- data$.feature_runs[[row]]
-  if (!NROW(parts)) parts <- data[row, c("start", "end"), drop = FALSE]
-  intervals <- lapply(seq_len(nrow(parts)), function(i) {
-    a <- as.numeric(parts$start[i])
-    b <- as.numeric(parts$end[i])
-    if (isTRUE(circular) && is.finite(length) && a > b) {
-      rbind(c(max(1, a - pad), length), c(1, min(length, b + pad)))
-    } else cbind(max(1, min(a, b) - pad),
-      if (is.finite(length)) min(length, max(a, b) + pad) else max(a, b) + pad)
-  })
-  do.call(rbind, intervals)
+ggchord_position_value <- function(position, field, accver, instance,
+    seqs = accver, instances = instance) {
+  spec <- position$physical[[field]]
+  if (is.null(spec)) return(if (field == "lane_pitch") NA_real_ else 0)
+  for (domain in c("sequence", "instance")) {
+    keys <- setdiff(names(spec[[domain]]), if (domain == "sequence") seqs else instances)
+    if (length(keys)) ggchord_stop("position_", position$strategy, "(): unknown ", domain,
+      " key in ", field, ": ", paste(keys, collapse = ", "))
+  }
+  local <- unname(spec$instance[match(instance, names(spec$instance))])
+  source <- unname(spec$sequence[match(accver, names(spec$sequence))])
+  if (length(local) && !is.na(local)) return(local)
+  if (length(source) && !is.na(source)) return(source)
+  spec$default
 }
 
-ggchord_allocate_feature_lanes <- function(data, base, direction, spacing,
-                                            circular = FALSE, lengths = NULL,
-                                            lane_order = "source") {
-  lane <- integer(nrow(data))
-  band <- paste(
-    data$accver,
-    format(base, digits = 15, scientific = FALSE, trim = TRUE),
-    direction,
-    sep = "\r"
-  )
-  groups <- split(seq_len(nrow(data)), factor(band, levels = unique(band)))
-  for (idx in groups) {
-    sid <- as.character(data$accver[idx[1L]])
-    len <- if (!is.null(lengths)) unname(lengths[sid]) else NA_real_
-    row_intervals <- lapply(idx, function(i) {
-      a <- as.numeric(data$start[i]); b <- as.numeric(data$end[i])
-      pad <- 0
-      shape <- as.character(data$.feature_shape[i] %||%
-        data$.feature_shape_raw[i] %||% "arrow")
-      if (isTRUE(is.finite(len)) && identical(shape, "diamond")) {
-        glyph_width <- as.numeric(data$.feature_width[i] %||% 0)
-        radius <- max(.1, abs(1 + base[i]))
-        display_bp <- glyph_width * 3 / radius / (2 * pi) * len
-        pad <- max(0, display_bp - abs(b - a)) / 2
-      }
-      ggchord_lane_intervals(data, i, len, circular, pad)
-    })
-    # Only renderer-created rows from one multi-segment biological feature are
-    # co-allocated. User-facing feature names/groups never collapse collisions:
-    # local overlap itself is the grouping model.
-    group_value <- if (".biological_source_row" %in% names(data)) {
-      paste0(".feature.", data$.biological_source_row[idx])
-    } else paste0(".row.", idx)
-    entity_members <- split(seq_along(idx),
-      factor(group_value, levels = unique(group_value)))
-    intervals <- lapply(entity_members, function(members) {
-      do.call(rbind, row_intervals[members])
-    })
-    entity_source <- vapply(entity_members, function(members) idx[members[1L]],
-      integer(1))
-    entity_start <- vapply(intervals, function(x) min(x[, 1]), numeric(1))
-    entity_end <- vapply(intervals, function(x) max(x[, 2]), numeric(1))
-    ids <- if ("feature_id" %in% names(data)) as.character(data$feature_id[entity_source]) else
-      rep(NA_character_, length(entity_source))
-    key <- data.frame(start = entity_start, end = entity_end, id = ids)
-    if (anyDuplicated(key)) ggchord_stop(
-      "position_feature_stack(): indistinguishable intervals need distinct feature_id values")
-    ord <- order(entity_start, entity_end, ids, na.last = TRUE)
-    if (lane_order == "priority") {
-      priority <- suppressWarnings(as.numeric(
-        as.character(data$display_priority %||% rep(0, nrow(data)))))
-      priority[!is.finite(priority)] <- 0
-      entity_priority <- vapply(entity_members, function(members)
-        max(priority[idx[members]]), numeric(1))
-      occupied_width <- vapply(intervals, function(parts)
-        sum(parts[, 2L] - parts[, 1L] + 1), numeric(1))
-      ord <- order(-entity_priority, -occupied_width, entity_start, entity_end,
-        ids, na.last = TRUE)
-    }
-    lane_intervals <- list()
-    overlaps <- function(parts, occupied) {
-      for (i in seq_len(nrow(parts))) {
-        if (any(parts[i, 1L] <= occupied[, 2L] & occupied[, 1L] <= parts[i, 2L])) return(TRUE)
-      }
-      FALSE
-    }
-    for (local in ord) {
-      members <- entity_members[[local]]
-      parts <- intervals[[local]]
-      chosen <- 1L
-      while (chosen <= length(lane_intervals) && overlaps(parts, lane_intervals[[chosen]]))
-        chosen <- chosen + 1L
-      lane_intervals[[chosen]] <- if (chosen > length(lane_intervals)) parts else
-        rbind(lane_intervals[[chosen]], parts)
-      lane[idx[members]] <- chosen - 1L
-    }
-  }
-  lane
+ggchord_position_references <- function(layout, refs) {
+  table <- layout$display_instances
+  complete <- layout$complete_display_instances %||% table
+  at <- match(refs, table$key)
+  source <- table$accver[at] %||% as.character(refs)
+  instance <- table$instance_id[at] %||% as.character(refs)
+  parent <- table$source_instance_id[at] %||% instance
+  list(source = source, instance = instance, parent = parent,
+    sources = unique(c(layout$complete_reference_ids, complete$accver, source)),
+    instances = unique(c(complete$instance_id, table$source_instance_id, instance)))
 }
 
-# Measure the inward extent of the displayed axis before placing features.
-# Movable parallel labels use the same adjacent-to-backbone channel as the
-# final axis resolver. Explicit positions keep their measured extent.
-ggchord_circular_axis_inner_limit <- function(limit, ticks, plot, units_per_mm,
-    rot_rad, rotation) {
-  if (!nrow(ticks)) return(limit)
-  edge <- limit
-  tick_radius <- sqrt(ticks$x1^2 + ticks$y1^2)
-  for (major in c(TRUE, FALSE)) {
-    element <- ggchord_theme_element(plot,
-      if (major) "ggchord.axis.ticks" else "ggchord.axis.minor.ticks")
-    if (!inherits(element, "element_line")) next
-    at <- ticks$is_major == major
-    reach <- tapply(tick_radius[at] - (element@linewidth %||% 0) * units_per_mm / 2,
-      ticks$accver[at], min)
-    limit[names(reach)] <- pmin(limit[names(reach)], reach)
-  }
-  if (!inherits(ggchord_theme_element(plot, "ggchord.axis.text"), "element_text"))
-    return(limit)
-  at <- which(!is.na(ticks$label) & nzchar(ticks$label))
-  if (!length(at)) return(limit)
-  ticks <- ggchord_transform_axis_ticks(ticks[at, , drop = FALSE], TRUE, rot_rad, rotation)
-  text <- transform(ticks, text = label, text_x = label_x, text_y = label_y,
-    text_angle = label_angle, hjust = label_hjust, vjust = label_vjust)
-  curved <- text$label_along_axis & !(text$.axis_plotmath %in% TRUE)
-  units <- units_per_mm * 25.4
-  # The distance to a rotated rectangle is the length of its shortest vector
-  # to the origin. Taking the nearest corner would underestimate its extent.
-  nearest <- function(boxes) {
-    ca <- cos(boxes$angle); sa <- sin(boxes$angle)
-    x <- abs(boxes$cx * ca + boxes$cy * sa)
-    y <- abs(boxes$cx * sa - boxes$cy * ca)
-    sqrt(pmax(x - boxes$ow / 2, 0)^2 + pmax(y - boxes$oh / 2, 0)^2)
-  }
-  depth <- numeric(nrow(text))
-  if (any(!curved)) depth[!curved] <- nearest(ggchord_text_boxes(
-    text[!curved, , drop = FALSE], units_per_inch = units))
-  if (any(curved)) {
-    arc <- ggchord_arc_text_layout(text[curved, , drop = FALSE], units_per_inch = units,
-      respect_justification = TRUE, boxes_only = TRUE)
-    rows <- which(curved)[arc$owners]
-    inner <- tapply(nearest(arc$boxes), rows, min)
-    outer <- tapply(sqrt(rowSums(ggchord_boxes_corners(arc$boxes)^2)),
-      rep(rows, each = 4L), max)
-    idx <- as.integer(names(inner))
-    movable <- text$.axis_automatic_breaks[idx] %in% TRUE &
-      text$.axis_allow_clearance[idx] %in% TRUE & !(text$.axis_offset_explicit[idx] %in% TRUE)
-    depth[idx] <- inner
-    depth[idx[movable]] <- pmax(inner[movable], edge[text$accver[idx[movable]]] -
-      .85 * units_per_mm - (outer[movable] - inner[movable]))
-  }
-  reach <- tapply(depth[is.finite(depth) & depth > 0],
-    text$accver[is.finite(depth) & depth > 0], min)
-  limit[names(reach)] <- pmin(limit[names(reach)], reach)
-  limit
-}
-
-# Reserve physical rows for nearby labels that cannot fit their own feature.
-# Compare label footprints on the same track across the circular seam, and
-# share any constrained radial budget before laying out the individual names.
-ggchord_inner_track_gutters <- function(data, lanes, widths, spacing, length,
-                                        radius, units_per_mm, labels) {
-  gaps <- rep(spacing, length(widths) - 1L)
-  if (!length(gaps) || !NROW(labels) || !is.finite(length) || length <= 0) return(gaps)
-  labels <- labels[!is.na(labels$text) & nzchar(labels$text), , drop = FALSE]
-  if (!nrow(labels)) return(gaps)
-  intervals <- lapply(labels$source_row, function(i)
-    ggchord_lane_intervals(data, i, length, circular = TRUE))
-  spans <- vapply(intervals, function(parts) sum(parts[, 2L] - parts[, 1L] + 1), numeric(1))
-  source <- data[labels$source_row, , drop = FALSE]
-  center <- ggchord_feature_label_position(source, rep(length, nrow(source)),
-    "middle", source$strand) / length
-  boxes <- ggchord_text_boxes(transform(labels, text_x = 0, text_y = 0),
-    units_per_inch = units_per_mm * 25.4)
-  step <- (head(widths, -1L) + tail(widths, -1L)) / 2
-  radii <- pmax(radius - c(0, cumsum(step + gaps)), .2 * radius)
-  demand <- vapply(seq_along(gaps), function(i) {
-    circumference <- 2 * pi * radii[i]
-    rows <- which(lanes[labels$source_row] == i - 1L &
-      boxes$w > .85 * spans / length * circumference)
-    if (!length(rows)) return(0)
-    # Count competing rows at each actual label anchor, scanning their
-    # measured physical footprints and allowing a short tangential move.
-    half_width <- pmin(.25, (boxes$w[rows] + labels$padding[rows] * units_per_mm) /
-      (2 * circumference))
-    starts <- center[rows] - half_width
-    ends <- center[rows] + half_width
-    all_starts <- sort(c(starts - 1, starts, starts + 1))
-    all_ends <- sort(c(ends - 1, ends, ends + 1))
-    competing <- findInterval(ends, all_starts, left.open = TRUE) -
-      findInterval(starts, all_ends)
-    pitch <- 1.15 * max(boxes$h[rows]) + max(.35, max(labels$padding[rows]) * .55) * units_per_mm
-    max(competing) * pitch + .65 * units_per_mm
-  }, numeric(1L))
-  minimum_radius <- max(.25 * radius, tail(widths, 1L) / 2 + 5 * units_per_mm)
-  available <- max(0, radius - minimum_radius - sum(step + gaps))
-  extra <- pmax(0, pmin(.18 * radius, demand) - gaps)
-  gaps + extra * if (sum(extra) > available) available / sum(extra) else 1
-}
-
-ggchord_feature_lane_offsets <- function(data, lane, base, direction, spacing,
-    circular = FALSE, lengths = NULL, radii = NULL, units_per_mm = 1, labels = NULL) {
-  offsets <- numeric(nrow(data))
-  width <- data$.feature_clearance_width %||% data$.feature_width
-  bands <- interaction(data$accver, base, direction, drop = TRUE)
-  for (idx in split(seq_len(nrow(data)), bands)) {
-    lanes <- lane[idx]
-    widths <- vapply(seq_len(max(lanes) + 1L) - 1L, function(at) {
-      max(width[idx[lanes == at]])
-    }, numeric(1))
-    neighbours <- (head(widths, -1L) + tail(widths, -1L)) / 2
-    gaps <- spacing[idx[1L]]
-    if (circular && direction[idx[1L]] < 0 && length(neighbours) && !is.null(radii)) {
-      id <- as.character(data$accver[idx[1L]])
-      local_labels <- if (NROW(labels)) {
-        matched <- match(labels$source_row, idx)
-        transform(labels[!is.na(matched), , drop = FALSE], source_row = matched[!is.na(matched)])
-      }
-      gaps <- ggchord_inner_track_gutters(data[idx, , drop = FALSE], lanes,
-        widths, gaps, lengths[[id]], radii[[id]] + base[idx[1L]], units_per_mm,
-        local_labels)
-    }
-    centres <- c(0, cumsum(neighbours + gaps))
-    offsets[idx] <- direction[idx] * centres[lanes + 1L]
-  }
-  offsets
-}
-
-ggchord_apply_feature_position <- function(data, position, seqs, lengths,
-                                            circular = FALSE,
-                                            units_per_mm = ggchord_units_per_mm(),
-                                            radii = NULL, inner_limit = NULL,
-                                            label_size = NULL, label_requests = NULL,
-                                            caller = "feature position") {
-  if (is.null(data) || !nrow(data)) return(data)
-  ggchord_require_columns(
-    data, c("accver", "start", "end", "strand"), caller
-  )
-  unknown <- setdiff(unique(as.character(data$accver)), seqs)
-  if (length(unknown)) {
-    ggchord_stop(caller, ": unknown accver: ", paste(unknown, collapse = ", "))
-  }
-  if (anyNA(data$strand) || any(!as.character(data$strand) %in% c("+", "-"))) {
-    ggchord_stop(caller, ": strand must contain only '+' or '-'")
-  }
-  if (!is.numeric(data$start) || !is.numeric(data$end) ||
-      any(!is.finite(data$start)) || any(!is.finite(data$end))) {
-    ggchord_stop(caller, ": start and end must be finite numeric values")
-  }
-  position <- position %||% position_identity()
-  if (isTRUE(position$ggchord_feature_stack)) {
-    base_position <- position$base_position
-    placement <- base_position$placement %||% "identity"
-    resolved <- ggchord_resolve_position_offset(
-      base_position$offset %||% 0, seqs, placement, "position_feature_stack(base_position)"
-    )
-    position_name <- paste0("feature_stack_", placement)
-  } else if (isTRUE(position$ggchord_feature_position)) {
-    resolved <- ggchord_resolve_position_offset(
-      position$offset, seqs, position$placement,
-      paste0("position_", position$placement, "()")
-    )
-    position_name <- position$placement
-  } else {
-    resolved <- setNames(rep(list(c("+" = 0, "-" = 0, "." = 0)), length(seqs)), seqs)
-    position_name <- "identity"
-  }
-
-  out <- as.data.frame(data, stringsAsFactors = FALSE)
-  strand <- out$.feature_biological_strand %||% out$strand
-  strand[strand == "+/-"] <- "."
-  base <- units_per_mm * vapply(seq_len(nrow(out)), function(i) {
-    unname(resolved[[as.character(out$accver[i])]][strand[i]])
+ggchord_position_values <- function(position, field, data, layout) {
+  refs <- ggchord_position_references(layout, as.character(data$accver))
+  vapply(seq_along(refs$source), function(i) {
+    instance <- refs$instance[i]
+    keys <- names(position$physical[[field]]$instance)
+    if (!instance %in% keys && refs$parent[i] %in% keys) instance <- refs$parent[i]
+    ggchord_position_value(position, field, refs$source[i], instance,
+      refs$sources, refs$instances)
   }, numeric(1))
-  lane <- integer(nrow(out)); lane_offset <- numeric(nrow(out))
-  if (isTRUE(position$ggchord_feature_stack)) {
-    direction <- switch(position$direction,
-      positive = rep(1, length(base)), negative = rep(-1, length(base)),
-      strand = ifelse(strand == "-", -1, 1))
-    gap <- ggchord_resolve_position_offset(position$spacing, seqs, "offset",
-      "position_feature_stack(spacing)")
-    spacing <- units_per_mm * vapply(out$accver, function(id) gap[[id]][[1L]], numeric(1))
-    lane <- ggchord_allocate_feature_lanes(out, base, direction, spacing,
-      circular = circular, lengths = lengths, lane_order = position$lane_order %||% "source")
-    if (circular && isTRUE(position$automatic_base) && !is.null(inner_limit)) {
-      inward <- direction < 0
-      first <- inward & lane == 0L
-      width <- out$.feature_clearance_width %||% out$.feature_width
-      by_reference <- tapply(width[first], out$accver[first], max)
-      ids <- as.character(out$accver[inward])
-      base[inward] <- inner_limit[ids] - radii[ids] -
-        by_reference[ids] / 2 - .6 * units_per_mm
-    }
-    if (circular && !is.null(label_size)) {
-      label <- as.character(out$label %||% out$anno)
-      if (length(label)) label_requests <- ggchord_rbind_fill(list(label_requests,
-        data.frame(source_row = seq_len(nrow(out)), text = label, size = label_size,
-          family = "", fontface = 1, lineheight = 1.2, padding = 1)))
-    }
-    lane_offset <- ggchord_feature_lane_offsets(out, lane, base, direction, spacing,
-      circular = circular, lengths = lengths, radii = radii, units_per_mm = units_per_mm,
-      labels = label_requests)
+}
+
+ggchord_position <- function(strategy, ..., physical = list()) {
+  ggproto(NULL, PositionGgchordLocal, strategy = strategy,
+    settings = list(...), physical = physical)
+}
+
+ggchord_position_enum <- function(value, choices) {
+  ggchord_match_arg(value, choices)
+}
+
+ggchord_position_flag <- function(value, field) {
+  if (!is.logical(value) || length(value) != 1L || is.na(value))
+    ggchord_stop(field, " must be TRUE or FALSE")
+  value
+}
+
+ggchord_allocator_position <- function(strategy, clearance, lane_gap, padding,
+    collision, order, max_lanes, collision_scope, ..., physical = list()) {
+  collision <- ggchord_position_enum(collision, c("geometry", "segments", "span"))
+  order <- ggchord_position_enum(order, c("source", "priority"))
+  if (!is.numeric(max_lanes) || length(max_lanes) != 1L || is.na(max_lanes) ||
+      max_lanes < 1 || max_lanes != floor(max_lanes) ||
+      (is.finite(max_lanes) && max_lanes > .Machine$integer.max))
+    ggchord_stop("max_lanes must be a positive integer or Inf")
+  if (!is.null(collision_scope) && (!is.character(collision_scope) ||
+      length(collision_scope) != 1L || is.na(collision_scope) || !nzchar(collision_scope)))
+    ggchord_stop("collision_scope must be NULL or a nonempty name")
+  physical <- c(list(
+    clearance = ggchord_position_mm(clearance, "clearance", 1),
+    lane_gap = ggchord_position_mm(lane_gap, "lane_gap", 1),
+    padding = ggchord_position_mm(padding, "padding", 0)), physical)
+  ggchord_position(strategy, collision = collision, order = order,
+    max_lanes = max_lanes, collision_scope = collision_scope, ..., physical = physical)
+}
+
+#' Place sequence annotations in physical positions
+#'
+#' Use offsets to move annotations in the reference normal. Automatic lanes
+#' use visible thickness and clearance. Use categories, prescribed lanes,
+#' biological strand, transcripts or reading frames to select the layout
+#' according to the meaning of the annotations.
+#'
+#' @param offset Signed normal distance in mm. For follow, this is added to
+#'   the matched target's placement.
+#' @param side Local positive or negative side. Site spread also accepts
+#'   `"both"`.
+#' @param clearance Minimum clearance from the visible reference backbone.
+#' @param lane_gap Minimum gap between automatic lanes. For manual lanes and
+#'   reading frames it determines pitch only when `lane_pitch = NULL`.
+#' @param padding Additional padding along the reference path.
+#' @param collision Along-path occupancy based on `"geometry"`,
+#'   `"segments"` or the complete `"span"`.
+#' @param order Allocate in `"source"` order or by decreasing `"priority"`.
+#' @param max_lanes Positive integer limit per partition, or `Inf`.
+#' @param collision_scope Optional name for a shared compatible allocation pool.
+#' @param levels Explicit category order, otherwise use factor levels or sorted labels.
+#' @param band_gap Minimum physical gap between category bands.
+#' @param overlap Use `"separate"` to allocate within a band or `"keep"` to retain overlaps.
+#' @param domain Train the category domain in the `"plot"` or independently by `"panel"`.
+#' @param drop Whether to omit unused categories from the trained domain.
+#' @param lane_pitch Uniform positive centre distance, or `NULL` to derive it
+#'   from maximum body thickness and `lane_gap`.
+#' @param layer ID of the target layer.
+#' @param by Matching column names, or named current-to-target column names.
+#'   With `NULL` use the canonical entity identity.
+#' @param neutral,bidirectional Placement of neutral and bidirectional features,
+#'   one of `"center"`, `"positive"`, `"negative"`, or `"error"`.
+#' @param compact Reuse transcript lanes when their occupancy does not conflict.
+#' @param direction Spread site symbols along the `"normal"` or `"tangent"`.
+#' @param max_displacement Maximum physical site symbol displacement.
+#' @param query_offset,subject_offset Independent signed normal endpoint offsets.
+#' @return A ggplot2 Position for a compatible ggchord layer.
+#' @details Physical lengths accept mm or absolute grid units and can be
+#'   supplied by named reference or by a list with `default`, `sequence`
+#'   and `instance` entries. Instance settings take precedence over sequence
+#'   settings. Use `aes(position_unit = ...)` for co-placed parts,
+#'   `position_category` for category bands, `position_lane` for one-based
+#'   fixed lanes (NA for automatic), `position_offset` for a signed unit
+#'   adjustment, `position_priority` for priority order, and `position_frame`
+#'   for a signed biological frame from -3 to 3 excluding 0.
+#'
+#'   The plasmid positions constrain the body to the specified side of a
+#'   circular reference. Sites keep their true anchor while a spread symbol
+#'   can move. Link endpoint positions preserve the coordinates and lineage of
+#'   the original connection.
+#' @examples
+#' library(ggplot2)
+#' seqs <- data.frame(accver = "A", length = 1000, topology = "linear")
+#' features <- data.frame(accver = "A", start = c(80, 120),
+#'   end = c(230, 300), feature_id = c("one", "two"))
+#' ggchord(seqs) +
+#'   geom_seq() +
+#'   geom_feature(data = features, position = position_feature_avoid_overlap()) +
+#'   coord_collinear()
+#' @export
+position_feature_offset <- function(offset = 0) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_position("feature_offset",
+    physical = list(offset = ggchord_position_mm(offset, "offset", 0, signed = TRUE)))
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_feature_avoid_overlap <- function(side = "positive", clearance = 1,
+    lane_gap = 1, padding = 0, collision = "geometry", order = "source",
+    max_lanes = Inf, collision_scope = NULL) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  side <- ggchord_position_enum(side, c("positive", "negative"))
+  ggchord_allocator_position("feature_avoid_overlap", clearance, lane_gap, padding,
+    collision, order, max_lanes, collision_scope, side = side)
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_feature_by_category <- function(levels = NULL, side = "positive",
+    clearance = 1, band_gap = 1, lane_gap = 1, padding = 0, overlap = "separate",
+    collision = "geometry", order = "source", domain = "plot", drop = FALSE,
+    max_lanes = Inf, collision_scope = NULL) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  if (!is.null(levels) && (!is.character(levels) || anyNA(levels) ||
+      any(!nzchar(levels)) || anyDuplicated(levels)))
+    ggchord_stop("levels must contain unique, nonempty categories")
+  side <- ggchord_position_enum(side, c("positive", "negative"))
+  overlap <- ggchord_position_enum(overlap, c("separate", "keep"))
+  domain <- ggchord_position_enum(domain, c("plot", "panel"))
+  drop <- ggchord_position_flag(drop, "drop")
+  ggchord_allocator_position("feature_by_category", clearance, lane_gap, padding,
+    collision, order, max_lanes, collision_scope, side = side, levels = levels,
+    overlap = overlap, domain = domain, drop = drop,
+    physical = list(band_gap = ggchord_position_mm(band_gap, "band_gap", 1)))
+}
+
+ggchord_fixed_lane_position <- function(strategy, clearance, lane_pitch, lane_gap, ...) {
+  ggchord_position(strategy, ..., physical = list(
+    clearance = ggchord_position_mm(clearance, "clearance", 1),
+    lane_gap = ggchord_position_mm(lane_gap, "lane_gap", 1),
+    lane_pitch = if (!is.null(lane_pitch)) ggchord_position_mm(
+      lane_pitch, "lane_pitch", NA_real_, positive = TRUE)))
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_feature_manual_lanes <- function(side = "positive", lane_pitch = NULL,
+    clearance = 1, lane_gap = 1) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  side <- ggchord_position_enum(side, c("positive", "negative"))
+  ggchord_fixed_lane_position("feature_manual_lanes", clearance, lane_pitch, lane_gap, side = side)
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_feature_follow <- function(layer, by = NULL, offset = 0) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  if (!is.character(layer) || length(layer) != 1L || is.na(layer) || !nzchar(layer))
+    ggchord_stop("layer must be one nonempty layer ID")
+  if (!is.null(by)) {
+    if (!is.character(by) || !length(by) || anyNA(by) || any(!nzchar(by)) || anyDuplicated(by))
+      ggchord_stop("by must identify unique matching columns")
+    if (!is.null(names(by))) ggchord_position_keys(by, "by")
   }
-  out$.position_name <- position_name
-  out$.position_base_offset <- base
-  out$.feature_stack_lane <- lane
-  out$.position_lane_offset <- lane_offset
-  out$.normal_offset <- base + lane_offset
-  out
+  ggchord_position("feature_follow", layer = layer, by = by,
+    physical = list(offset = ggchord_position_mm(offset, "offset", 0, signed = TRUE)))
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_feature_by_strand <- function(clearance = 1, lane_gap = 1, padding = 0,
+    overlap = "separate", neutral = "center", bidirectional = "center",
+    collision = "geometry", order = "source", max_lanes = Inf, collision_scope = NULL) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  overlap <- ggchord_position_enum(overlap, c("separate", "keep"))
+  options <- c("center", "positive", "negative", "error")
+  neutral <- ggchord_position_enum(neutral, options)
+  bidirectional <- ggchord_position_enum(bidirectional, options)
+  ggchord_allocator_position("feature_by_strand", clearance, lane_gap, padding,
+    collision, order, max_lanes, collision_scope, overlap = overlap,
+    neutral = neutral, bidirectional = bidirectional)
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_plasmid_inside <- function(clearance = 1, lane_gap = 1, padding = 0,
+    collision = "geometry", order = "source", max_lanes = Inf, collision_scope = NULL) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_allocator_position("plasmid_inside", clearance, lane_gap, padding,
+    collision, order, max_lanes, collision_scope, side = "negative", body_region = "inside")
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_plasmid_outside <- function(clearance = 1, lane_gap = 1, padding = 0,
+    collision = "geometry", order = "source", max_lanes = Inf, collision_scope = NULL) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_allocator_position("plasmid_outside", clearance, lane_gap, padding,
+    collision, order, max_lanes, collision_scope, side = "positive", body_region = "outside")
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_transcript_lanes <- function(side = "positive", compact = FALSE,
+    clearance = 1, lane_gap = 1, padding = 0, collision = "span", order = "source",
+    max_lanes = Inf, collision_scope = NULL) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  side <- ggchord_position_enum(side, c("positive", "negative"))
+  compact <- ggchord_position_flag(compact, "compact")
+  ggchord_allocator_position("transcript_lanes", clearance, lane_gap, padding,
+    collision, order, max_lanes, collision_scope, side = side, compact = compact)
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_reading_frames <- function(clearance = 1, lane_pitch = NULL, lane_gap = 1) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_fixed_lane_position("reading_frames", clearance, lane_pitch, lane_gap)
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_site_spread <- function(direction = "normal", side = "positive",
+    max_displacement = 5, padding = 0, order = "source", collision_scope = NULL) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  direction <- ggchord_position_enum(direction, c("normal", "tangent"))
+  side <- ggchord_position_enum(side, c("positive", "negative", "both"))
+  order <- ggchord_position_enum(order, c("source", "priority"))
+  if (!is.null(collision_scope) && (!is.character(collision_scope) ||
+      length(collision_scope) != 1L || is.na(collision_scope) || !nzchar(collision_scope)))
+    ggchord_stop("collision_scope must be NULL or a nonempty name")
+  ggchord_position("site_spread", direction = direction, side = side,
+    order = order, collision_scope = collision_scope, physical = list(
+      max_displacement = ggchord_position_mm(max_displacement, "max_displacement", 5),
+      padding = ggchord_position_mm(padding, "padding", 0)))
+}
+
+#' @rdname position_feature_offset
+#' @export
+position_link_endpoints <- function(query_offset = 0, subject_offset = 0) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_position("link_endpoints", physical = list(
+    query_offset = ggchord_position_mm(query_offset, "query_offset", 0, signed = TRUE),
+    subject_offset = ggchord_position_mm(subject_offset, "subject_offset", 0, signed = TRUE)))
+}
+
+ggchord_position_control_value <- function(mapping, data, name, caller) {
+  value <- ggchord_eval_input_mapping(name, mapping, data, caller)
+  if (!is.atomic(value) || !is.null(dim(value)) ||
+      !length(value) %in% c(1L, nrow(data)))
+    ggchord_stop(caller, ": ", name, " must supply one value per observation")
+  rep_len(value, nrow(data))
+}
+
+ggchord_position_input_mappings <- function(layer, mapping, data) {
+  keys <- intersect(ggchord_position_controls, names(mapping))
+  caller <- ggchord_layer_input_context(layer)
+  stat <- list()
+  for (name in keys) {
+    q <- mapping[[name]]
+    if (ggchord_has_stage(q, "after_scale"))
+      ggchord_stop(caller, ": ", name, " cannot use after_scale()")
+    if (ggchord_has_stage(q, "after_stat")) {
+      expr <- get_expr(q)
+      if (is_call(expr, "stage")) expr <- match.call(stage, expr)$after_stat
+      rewrite <- function(x) {
+        if (is_symbol(x) && grepl("^\\.\\.[[:alnum:]_.]+\\.\\.$", as.character(x)))
+          return(sym(substring(as.character(x), 3L, nchar(as.character(x)) - 2L)))
+        if (is_call(x, c("after_stat", "stat"))) return(rewrite(x[[2L]]))
+        if (is.call(x)) as.call(lapply(as.list(x), rewrite)) else x
+      }
+      stat[[name]] <- new_quosure(rewrite(expr), get_env(q))
+    }
+    start <- ggchord_start_mapping(q)
+    if (!is.null(start))
+      data[[name]] <- ggchord_position_control_value(start, data, name, caller)
+  }
+  list(data = data, mapped = keys, stat = stat)
+}
+
+ggchord_position_stat_controls <- function(data, controls, caller) {
+  if (!nrow(data)) return(data)
+  for (name in names(controls$stat)) {
+    data[[name]] <- ggchord_position_control_value(controls$stat[[name]], data, name, caller)
+  }
+  missing <- setdiff(controls$mapped, names(data))
+  for (name in missing) {
+    before <- controls$data[[name]]
+    members <- data$source_members
+    if (is.null(before) || is.null(members) || any(!lengths(members)))
+      ggchord_stop(caller, ": Stat must return ", name, " or unambiguous source_members")
+    index <- vapply(members, function(rows) {
+      if (anyNA(rows) || any(!rows %in% seq_along(before)) || length(unique(before[rows])) != 1L)
+        ggchord_stop(caller, ": Stat output has ambiguous ", name, " in source rows ",
+          paste(rows, collapse = ", "))
+      rows[1L]
+    }, integer(1))
+    data[[name]] <- before[index]
+  }
+  data
+}
+
+ggchord_validate_position_controls <- function(data, allowed, caller) {
+  fields <- intersect(ggchord_position_controls, names(data))
+  for (field in fields) {
+    value <- data[[field]]
+    known <- !is.na(value)
+    used <- if (field %in% c("position_offset", "position_priority")) {
+      if (!is.numeric(value) && any(known))
+        ggchord_stop(caller, ": ", field, " must be numeric")
+      known & value != 0
+    } else known
+    if (!field %in% allowed && any(used))
+      ggchord_stop(caller, ": incompatible ", field, " control")
+    if (field %in% c("position_lane", "position_frame", "position_offset", "position_priority") &&
+        ((!is.numeric(value) && any(known)) || (is.numeric(value) && any(!is.finite(value[known])))))
+      ggchord_stop(caller, ": ", field, " must contain finite numeric values")
+    if (field == "position_lane" && any(value[known] < 1 |
+        value[known] != trunc(value[known]) | value[known] > .Machine$integer.max))
+      ggchord_stop(caller, ": position_lane must contain positive integers or NA")
+    if (field == "position_frame" && any(!value[known] %in% c(-3:-1, 1:3)))
+      ggchord_stop(caller, ": position_frame must contain -3, -2, -1, 1, 2, or 3")
+  }
+  invisible(NULL)
 }

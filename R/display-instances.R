@@ -52,16 +52,6 @@ ggchord_instance_param <- function(value, instances) {
   if (is.list(value)) out else unlist(out, use.names = TRUE)
 }
 
-ggchord_instance_position <- function(position, instances) {
-  if (!inherits(position, "Position")) return(position)
-  changes <- list()
-  for (field in c("offset", "width", "gap", "spacing")) if (!is.null(position[[field]]))
-    changes[[field]] <- ggchord_instance_param(position[[field]], instances)
-  if (!is.null(position$base_position)) changes$base_position <-
-    ggchord_instance_position(position$base_position, instances)
-  do.call(ggproto, c(list(NULL, position), changes))
-}
-
 ggchord_instance_expand <- function(input, instances, reference = FALSE, location = NULL,
                                       check_window = TRUE) {
   if (is.null(input)) return(list(data = NULL, rows = integer()))
@@ -196,8 +186,11 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
         window <- if (name == "q") qi else si
         from <- instances$window_start[window]
         to <- instances$window_end[window]
-        for (field in intersect(paste0(name, c("start", "end", "pos")), names(input)))
+        for (field in intersect(paste0(name, c("start", "end", "pos")), names(input))) {
+          source_field <- paste0(".window_source_", field)
+          out[[source_field]][i] <- input[[field]][i]
           out[[field]][i] <- pmax(from, pmin(to, input[[field]][i])) - from + 1
+        }
       }
     }
     stable <- "source_hsp_id" %in% names(input)
@@ -424,11 +417,10 @@ ggchord_prepare_instances <- function(plot, seqs) {
     p$reference <- NULL
     layer$ggchord_input_transform <- NULL
     p["source_stat"] <- list(NULL)
-    for (role in intersect(layer$ggchord_role_aes, names(layer$ggchord_input_mapping)))
+    for (role in intersect(union(layer$ggchord_role_aes, ggchord_position_controls),
+        names(layer$ggchord_input_mapping)))
       layer$ggchord_input_mapping[[role]] <- new_quosure(sym(role), emptyenv())
     for (field in intersect(names(p), numeric_fields)) p[[field]] <- ggchord_instance_param(p[[field]], instances)
-    if (!is.null(p$feature_position))
-      p$feature_position <- ggchord_instance_position(p$feature_position, instances)
     if (type == "seq") {
       p$backbone_input <- NULL
       p$seq_labels <- p$seq_labels %||% setNames(instances$accver, instances$key)

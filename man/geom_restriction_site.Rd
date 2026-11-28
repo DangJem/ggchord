@@ -10,7 +10,7 @@ geom_restriction_site(
   shape = "cut",
   size = 2,
   stat = "identity",
-  position = "identity",
+  position = ggplot2::waiver(),
   ...,
   na.rm = FALSE,
   show.legend = NA,
@@ -30,7 +30,7 @@ geom_restriction_site(
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{position}{A compatible Position for placement of the layer geometry.}
+\item{position}{Identity placement, which preserves the true cut contacts.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
 

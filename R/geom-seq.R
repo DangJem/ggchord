@@ -45,7 +45,7 @@ GeomChordSeq <- ggproto(
   }
 )
 
-ggchord_seq_style_geometry <- function(seq_arcs, params) {
+ggchord_seq_style_geometry <- function(seq_arcs, params, layout) {
   style <- params$seq_style
   if (!length(seq_arcs)) return(data.frame(x = numeric(), y = numeric(),
     accver = character(), group = character(), .component = character()))
@@ -55,8 +55,8 @@ ggchord_seq_style_geometry <- function(seq_arcs, params) {
       any(!names(physical) %in% (params$geometry_reference_ids %||% ids))))
     ggchord_stop("geom_seq(): invalid or unknown thickness keys")
   thickness <- process_sequence_param(physical, ids, "thickness", 1)
-  offset <- ggchord_resolve_position_offset(params$feature_position$offset %||% 0,
-    params$geometry_reference_ids %||% ids, "offset", "geom_seq()")
+  offset <- setNames(ggchord_position_values(params$feature_position, "offset",
+    data.frame(accver = ids), layout), ids)
   pieces <- lapply(names(seq_arcs), function(id) {
     arc <- seq_arcs[[id]]
     n <- nrow(arc)
@@ -79,7 +79,7 @@ ggchord_seq_style_geometry <- function(seq_arcs, params) {
     }
     physical_scale <- ggchord_units_per_mm(params$normal_axis)
     width <- thickness[[id]] * physical_scale
-    shift <- offset[[id]][[1L]] * physical_scale
+    shift <- offset[[id]] * physical_scale
     shifted <- function(amount, group, component) {
       out <- arc
       out$x <- out$x + nx * (amount + shift)
@@ -123,9 +123,9 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
     thickness <- if (params$seq_style %in% c("double", "band"))
       process_sequence_param(params$seq_thickness_mm, ids, "thickness", 1) else
       rep(0, length(ids))
-    offset <- ggchord_resolve_position_offset(params$feature_position$offset %||% 0,
-      ids, "offset", "geom_seq()")
-    centers <- radii + vapply(offset, `[[`, numeric(1), 1L) * units_per_mm
+    offset <- ggchord_position_values(params$feature_position, "offset",
+      data.frame(accver = ids), plot$ggchord)
+    centers <- radii + offset * units_per_mm
     half_gap <- thickness * units_per_mm / 2
     stroke <- as.numeric(layer$aes_params$linewidth %||% GeomChordSeq$default_aes$linewidth)
     half_stroke <- max(c(0, stroke[is.finite(stroke)])) * units_per_mm / 2
@@ -150,7 +150,8 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #'   or `"band"` to choose the geometry explicitly.
 #' @param thickness Physical thickness in mm or absolute grid units. Named values select references.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position The identity Position or [position_feature_offset()] to
+#'   move the visible backbone along the local normal.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -187,9 +188,8 @@ geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
   ggchord_check_argument_names(sys.call(), sys.function())
   geometry <- ggchord_match_arg(geometry, c("auto", "line", "double", "band"))
   if (!ggchord_identity_stat(stat)) ggchord_stop("geom_seq(): stat must be identity")
-  position <- ggchord_as_feature_position(position, "geom_seq()")
-  if (ggchord_local_position(position) && !identical(position$placement, "offset"))
-    ggchord_stop("geom_seq(): position must be identity or position_offset()")
+  position <- ggchord_as_feature_position(position, "geom_seq()",
+    allowed = "feature_offset")
   thickness_supplied <- !missing(thickness)
   if (geometry == "line" && thickness_supplied)
     ggchord_stop("geom_seq(): line uses linewidth, thickness applies to double or band")

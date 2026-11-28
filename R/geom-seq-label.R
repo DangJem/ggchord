@@ -28,18 +28,22 @@
 #'
 #' ggchord(seqs) +
 #'   geom_seq() +
-#'   geom_seq_label(aes(label = accver), anchor = "start") +
-#'   coord_collinear()
+#'   geom_seq_label(
+#'     aes(label = accver), anchor = "start",
+#'     label_layout = layout_label_fixed(orientation = "horizontal", offset = 6, along = 4)
+#'   ) +
+#'   coord_collinear(fit = "labels")
 #'
 #' ggchord(seqs) + geom_seq_arrow() +
 #'   geom_seq_label(label_layout = layout_label_fixed(orientation = "tangent", offset = 4)) +
 #'   coord_chord(start_angle = 40)
 geom_seq_label <- function(mapping = NULL, data = NULL, anchor = "middle",
-    position = "identity", label_layout = layout_label_fixed(orientation = "horizontal"),
+    position = "identity", label_layout = layout_label_fixed(orientation = "horizontal", offset = 3),
     leader = "auto", ..., na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   anchor <- ggchord_match_arg(anchor, c("start", "middle", "end", "center"))
+  if (missing(label_layout)) label_layout <- ggplot2::waiver()
   ggchord_domain_label(mapping, data, "identity", NULL, anchor, position,
     label_layout, leader, "sequence", list(...), na.rm, show.legend, inherit.aes, id)
 }

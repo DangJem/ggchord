@@ -248,6 +248,7 @@ ggchord_adaptive_limits <- function(layout, axis_labels = NULL) {
 #' callers that need a fully prepared ggplot object.
 #' @noRd
 prepare_ggchord_plot <- function(plot) {
+  ggchord_validate_annotation_policy(plot)
   ggchord_check_theme_elements(plot$theme)
   if (isTRUE(plot$coordinates$ggchord_dotplot)) return(ggchord_prepare_dotplot(plot))
   plot <- ggchord_prepare_geometry_inputs(plot)
@@ -260,10 +261,9 @@ prepare_ggchord_plot <- function(plot) {
     lyr$ggchord_resolved_input <- ggchord_restore_instance_data(
       layout$layer_inputs[[lyr$ggchord_layer_id]][[lyr$ggchord_type]], layout$display_instances)
     geometry <- extract_ggchord_layer_data(lyr, layout)
-    if (isTRUE(layout$circular) && identical(lyr$ggchord_type, "domain_label")) {
+    if (identical(lyr$ggchord_type, "domain_label")) {
       lyr$ggchord_params$label_segment_layer <- "below"
-      kind <- ggchord_label_kind(lyr$ggchord_params, lyr$ggchord_resolved_input)
-      lyr$geom_params$bold_callout <- ggchord_domain_bold_callout(lyr, plot, kind)
+      geometry <- geometry[!geometry$.component %in% "leader", , drop = FALSE]
     }
     if (identical(lyr$ggchord_type, "track")) {
       axis <- geometry$.component %in% c("track_axis_line", "track_axis_tick", "track_axis_text", "track_axis_title")

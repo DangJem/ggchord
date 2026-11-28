@@ -147,6 +147,21 @@ ggchord_base_gtable <- function(built) {
     if (!identical(layer$ggchord_params$label_segment_layer, "below")) next
     data <- built$data[[i]]
     if (!is.data.frame(data) || !".component" %in% names(data)) next
+    if (identical(layer$ggchord_type, "domain_label")) {
+      parts <- lapply(which(lengths(data$.label_leaders) > 0L), function(j) {
+        line <- data$.label_leaders[[j]]
+        rows <- data[rep(j, nrow(line)), , drop = FALSE]
+        rows[names(line)] <- line
+        rows$.component <- "leader"
+        rows
+      })
+      lines <- ggchord_rbind_fill(parts)
+      if (NROW(lines)) {
+        leaders[[length(leaders) + 1L]] <- lines
+        leader_layers[[length(leader_layers) + 1L]] <- layer
+      }
+      next
+    }
     at <- data$.component %in% c("segment", "repeat_bracket", "leader")
     if (!any(at)) next
     leaders[[length(leaders) + 1L]] <- data[at, , drop = FALSE]
@@ -166,6 +181,12 @@ ggchord_render_table <- function(built, force = FALSE) {
   guided <- function(value) {
     if (identical(source$ggchord$layout_policy$mode,"adaptive"))
       ggchord_guide_joint_layout(value,source) else list(built=value,table=ggchord_base_gtable(value))
+  }
+  annotation_state <- function(built) {
+    records <- built$plot$ggchord$ref$layout$annotation_positions
+    if (!NROW(records)) return(NULL)
+    fields <- c("PANEL", "request_id", "selected_region", "renderer", "fit_applied", "status")
+    records[order(records$PANEL, records$request_id), fields, drop = FALSE]
   }
   result <- guided(built)
   built <- result$built; table <- result$table %||% ggchord_base_gtable(built)
@@ -211,6 +232,7 @@ ggchord_render_table <- function(built, force = FALSE) {
               context = trial_context, relative = error)
           }, error = function(e) list(relative = Inf, message = conditionMessage(e)))
           accepted <- is.finite(trial$relative) && trial$relative <= .005 &&
+            identical(annotation_state(trial$built), annotation_state(built)) &&
             !identical(trial$result$report$status, 'insufficient_space')
           acceleration$accepted <- accepted
           acceleration$proposed_units_per_mm <- predicted
@@ -236,6 +258,7 @@ ggchord_render_table <- function(built, force = FALSE) {
         residual <- vapply(history, function(h) h[["output"]] - h[["input"]], numeric(1))
         input$contain_panel <- any(residual > 0) && any(residual < 0)
       }
+      previous_annotations <- annotation_state(built)
       next_plot <- ggchord_render_plot_copy(source)
       built <- ggchord_with_render_context(input, ggplot_build(next_plot))
       result <- ggchord_with_render_context(input, guided(built))
@@ -247,11 +270,12 @@ ggchord_render_table <- function(built, force = FALSE) {
       metric <- context$facet_units_per_mm %||% context$units_per_mm
       previous <- input$facet_units_per_mm %||% input$units_per_mm
       relative <- if (identical(dim(metric), dim(previous))) max(abs(metric / previous - 1)) else Inf
-      context$converged <- is.finite(relative) && relative <= .005
+      stable_annotations <- identical(previous_annotations, annotation_state(built))
+      context$converged <- is.finite(relative) && relative <= .005 && stable_annotations
       context$geometry_metric_status <- if (isTRUE(context$converged)) "measured" else "estimated"
       if (length(context$facet_contexts)) {
         for (i in seq_along(context$facet_contexts)) {
-          ok <- identical(dim(metric), dim(previous)) && all(abs(metric[i, ] / previous[i, ] - 1) <= .005)
+          ok <- stable_annotations && identical(dim(metric), dim(previous)) && all(abs(metric[i, ] / previous[i, ] - 1) <= .005)
           context$facet_contexts[[i]]$converged <- ok
           context$facet_contexts[[i]]$geometry_metric_status <- if (ok) "measured" else "estimated"
         }
@@ -274,6 +298,7 @@ ggchord_render_table <- function(built, force = FALSE) {
     layout$render_context <- context
     layout$adaptive_layout <- context$adaptive_layout
     layout$guide_layout <- context$guide_layout
+    ggchord_annotation_finish(layout, ggchord_annotation_policy(source))
     if (is.data.frame(layout$track_registry) && nrow(layout$track_registry)) {
       layout$track_registry$measurement_status <- context$geometry_metric_status
       if (length(context$facet_contexts) && !is.null(layout$track_registry$PANEL))

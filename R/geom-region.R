@@ -36,12 +36,13 @@
 #'   geom_seq() +
 #'   coord_collinear()
 geom_seq_region <- function(mapping = NULL, data = NULL, shape = "block",
-    thickness = 2, stat = "identity", position = position_offset(0),
+    thickness = 2, stat = "identity", position = ggplot2::waiver(),
     alpha = 0.25, ..., na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   layer <- ggchord_annotation_layer(mapping, data, "interval", shape, !missing(shape), thickness,
-    stat, position, c(list(alpha = alpha), list(...)), na.rm, show.legend, inherit.aes, id)
+    stat, position, c(list(alpha = alpha), list(...)), na.rm, show.legend, inherit.aes, id,
+    feature_role = "region")
   layer$ggchord_params$style_defaults["alpha"] <- missing(alpha)
   layer
 }

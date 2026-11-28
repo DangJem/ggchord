@@ -133,7 +133,8 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
   ref <- layout$sequence_reference
   configured <- params$ribbon_gap %||% params$link_gap
   gaps <- process_sequence_param(configured %||% .035, layout$seqs, "link_gap", .035)
-  offsets <- ggchord_connection_offsets(params, layout$seqs)
+  offsets <- ggchord_connection_offsets(params, layout$seqs, layout$display_instances,
+    layout$complete_display_instances, layout$complete_reference_ids)
   avoid <- if (is.null(configured)) params$link_avoid %||% "none" else "none"
   obstacles <- ggchord_obstacle_index(layout$obstacles, avoid)
   normal_mm <- ggchord_units_per_mm()
@@ -151,7 +152,7 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
     delta <- step * (if (isTRUE(layout$radial_clockwise)) -1 else 1) * 2 * pi / count
     normal_q <- sign(delta); normal_s <- -sign(delta)
     route <- params$route
-    front <- function(id, start, end, sign) {
+    front <- function(id, start, end, sign, end_role) {
       if (!is.numeric(start) || !is.numeric(end) || any(!is.finite(c(start, end))) ||
           any(c(start, end) < 1 | c(start, end) > ref$lens[id]))
         ggchord_stop("coord_radial_synteny(): endpoints must be finite and within sequence length")
@@ -167,8 +168,10 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
       pos <- profile$position
       gap <- profile$gap
       at <- match(id, frames$key)
+      angle <- frames$theta[at]
+      units <- ggchord_track_units(matrix(c(-sin(angle), cos(angle)), nrow = 1L), layout)
       xy <- ggchord_bend_front(id, ggchord_collinear_x(pos, id, ref),
-        ref$y[id] + sign * gap + offsets[[id]], ref)
+        ref$y[id] + sign * gap + offsets[[end_role]][[id]] * units, ref)
       r <- frames$inner[at] + xy[, 1L] - frames$axis_min[at]
       # Oversized fixed/automatic bands would invert the front or consume its
       # angular channel. Do not silently clamp the user's physical geometry.
@@ -179,11 +182,11 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
       ggchord_radial_points(xy[, 1L], xy[, 2L], id, frames)
     }
     if (component == "ribbon") {
-      qxy <- front(q, input$qstart[i], input$qend[i], normal_q)
-      sxy <- front(s, input$sstart[i], input$send[i], normal_s)
+      qxy <- front(q, input$qstart[i], input$qend[i], normal_q, "query")
+      sxy <- front(s, input$sstart[i], input$send[i], normal_s, "subject")
     } else {
-      qxy <- front(q, input$qpos[i], input$qpos[i], normal_q)
-      sxy <- front(s, input$spos[i], input$spos[i], normal_s)
+      qxy <- front(q, input$qpos[i], input$qpos[i], normal_q, "query")
+      sxy <- front(s, input$spos[i], input$spos[i], normal_s, "subject")
     }
     bulge <- if (adjacent || delta == 0 || route$route == "straight") 0 else route$bulge
     if (bulge > 0) {

@@ -143,23 +143,26 @@ ggchord_layout_ribbon_step <- function(
       q_angles <- angles(q, q_bounds)
       s_angles <- angles(s, s_bounds)
 
-      make_front <- function(id, bounds, other, other_angles) {
+      make_front <- function(id, bounds, other, other_angles, end_role) {
         ref <- seq_refs[[id]]
         radius <- seqRadius[[id]]
-        offset <- ribbon_offset[[id]] %||% 0
+        offset <- (ribbon_offset[[end_role]][[id]] %||% 0) * ribbon_normal_mm
+        # The curve mapper follows its left normal. Position uses the
+        # outward normal, or the upward normal on a horizontal backbone.
+        middle <- angles(id, mean(bounds))
+        from <- map_to_curve(middle, radius, ref)
+        normal <- map_to_curve(middle, radius + 1, ref) - from
+        outward <- if (horizontal_ref[[id]]) normal[2L] else sum(normal * from)
+        if (outward < 0) offset <- -offset
         if (!ribbon_gap_auto) {
           displacement <- unname(ribbonGap[[id]]) + offset
           return(list(xy = map_to_curve_many(angles(id, seq(bounds[1L], bounds[2L],
             length.out = 50L)), radius + displacement, ref), gap = displacement))
         }
-        middle <- angles(id, mean(bounds))
-        from <- map_to_curve(middle, radius, ref)
         to <- map_to_curve(mean(other_angles), seqRadius[[other]], seq_refs[[other]])
-        normal <- map_to_curve(middle, radius + 1, ref) - from
         direction <- if (sum(normal * (to - from)) >= 0) 1 else -1
         # Sequence drawing uses outward offsets (up for a horizontal path).
         # The curve mapper uses its left normal, which can point inward.
-        outward <- if (horizontal_ref[[id]]) normal[2L] else sum(normal * from)
         side <- if (outward >= 0) direction else -direction
         gap_mm <- ribbon_gap_mm[[id]] %||% .15
         baseline <- ggchord_ribbon_base_gap(ribbon_clearance, id, side,
@@ -181,8 +184,8 @@ ggchord_layout_ribbon_step <- function(
         }
         list(xy = xy, gap = max(abs(gap)))
       }
-      q_front <- make_front(q, q_bounds, s, s_angles)
-      s_front <- make_front(s, s_bounds, q, q_angles)
+      q_front <- make_front(q, q_bounds, s, s_angles, "query")
+      s_front <- make_front(s, s_bounds, q, q_angles, "subject")
       q_coords <- q_front$xy
       s_coords <- s_front$xy
       q_gap <- ribbon_q_gap[j] <- q_front$gap

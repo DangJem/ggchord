@@ -123,7 +123,7 @@ compute_chord_layout <- function(
     # Global parameters
     rotation, debug = FALSE,
     geometry_cache = NULL, length_mode = "proportional", axis_text_style = list(),
-    ring = NULL, position_circular_features = NULL
+    ring = NULL
 ) {
   # Only declared stage results enter the next context. Each stage has its
   # own frame; temporary loops and closures cannot write into another stage.
@@ -131,9 +131,6 @@ compute_chord_layout <- function(
     inherits = FALSE)
   context <- ggchord_layout_run_stage(context, ggchord_layout_sequence_step)
   context <- ggchord_layout_run_stage(context, ggchord_layout_axis_step)
-  if (!is.null(position_circular_features))
-    context$gene_data <- position_circular_features(context$gene_data,
-      context$axis_ticks, context$rot_rad, rotation)
   for (stage in list(ggchord_layout_ribbon_step, ggchord_layout_annotation_step,
       ggchord_layout_transform_step, ggchord_layout_label_step,
       ggchord_layout_finalize_step)) {

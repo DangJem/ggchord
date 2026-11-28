@@ -10,7 +10,7 @@ geom_primer(
   shape = "arrow_arc",
   thickness = 2,
   stat = "identity",
-  position = position_offset(0),
+  position = ggplot2::waiver(),
   ...,
   na.rm = FALSE,
   show.legend = NA,

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3ca863200ce41ef2267499697d05c520c2151e5ed4814be6263c911b1cf449c7",
+  "source_sha256": "94ccd819c4d2383cd10fec75d924be4a6fba27a1f9380705bf92ee9c7e0f8faf",
   "description": "按绘图问题或函数查阅 API。索引每行对应一篇主题文档，并列出该文档涵盖的函数。",
   "groups": {
     "construct": {
@@ -635,8 +635,8 @@
           "description": "首版只接受 identity；完整参考不能由本层 Stat 重新汇总、分箱或估计。"
         },
         {
-          "format": "identity / position_offset",
-          "description": "只调整本层骨架的可见位置；默认 identity，可用 position_offset 作物理法向偏移。此偏移不会移动参考框架或其他图层。"
+          "format": "identity / position_feature_offset",
+          "description": "只调整本层骨架的可见位置；默认 identity，可用 position_feature_offset() 作物理法向偏移。此偏移不会移动参考框架或其他图层。"
         },
         {
           "format": "named arguments",
@@ -685,7 +685,7 @@
           "description": "start、middle、end 或 center；默认 middle。前三者按源端点定义，center 要求当前实例有唯一几何中心。"
         },
         {
-          "format": "identity / position_offset",
+          "format": "identity / position_feature_offset",
           "description": "标签锚点相对参考路径的物理偏移；center 只接受 identity，文字微调用 label_layout。"
         },
         {
@@ -739,12 +739,12 @@
           "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 accver、完整 length、sequence_unit 或 topology。 本函数只能消费参考，不能成为新的参考声明入口；局部表可增加 label 元数据，但须按 accver 明确匹配。"
         },
         {
-          "format": "identity / position_offset",
+          "format": "identity / position_feature_offset",
           "description": "标签锚点相对参考路径的物理偏移；center 只接受 identity，文字微调用 label_layout。"
         },
         {
-          "format": "LabelLayout",
-          "description": "默认水平固定排版；可以选择 fixed/repel 的明确策略。center 标签必须使用 fixed，避免没有参考方向的圆心避让产生含糊结果。"
+          "format": "固定标签布局",
+          "description": "默认将水平文字放在中心锚点，位移量为零。"
         },
         {
           "format": "named arguments",
@@ -797,7 +797,7 @@
           "description": "断点符号的总物理尺寸，默认 2 mm。"
         },
         {
-          "format": "identity / position_offset",
+          "format": "identity / position_feature_offset",
           "description": "本符号的法向物理偏移；不改变窗口间距。"
         },
         {
@@ -858,8 +858,8 @@
           "description": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
         },
         {
-          "format": "Position / character",
-          "description": "默认 \"identity\"；负责本层物理偏移、按链摆放或重叠分道，不能改变源端点。"
+          "format": "相容 Position 或省略",
+          "description": "通用场景将区间特征置于参考路径上。质粒场景默认把区间特征放在圈内。位点及切口默认使用真实锚点。"
         },
         {
           "format": "named arguments",
@@ -920,8 +920,8 @@
           "description": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
         },
         {
-          "format": "Position / character",
-          "description": "默认 position_strand()；负责本层物理偏移、按链摆放或重叠分道，不能改变源端点。"
+          "format": "相容 Position 或省略",
+          "description": "通用场景按生物链分侧。质粒场景把两条链都放在圈内。"
         },
         {
           "format": "named arguments",
@@ -982,8 +982,8 @@
           "description": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
         },
         {
-          "format": "Position / character",
-          "description": "默认 position_offset(0)；负责本层物理偏移、按链摆放或重叠分道，不能改变源端点。"
+          "format": "相容 Position 或省略",
+          "description": "两种场景的默认策略均使引物保持参考区间。"
         },
         {
           "format": "named arguments",
@@ -1044,8 +1044,8 @@
           "description": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
         },
         {
-          "format": "Position / character",
-          "description": "默认 position_offset(0)；负责本层物理偏移、按链摆放或重叠分道，不能改变源端点。"
+          "format": "相容 Position 或省略",
+          "description": "默认沿参考路径高亮源区间。"
         },
         {
           "format": "numeric in [0,1] / mapped aesthetic",
@@ -1114,12 +1114,16 @@
           "description": "默认 NULL。独立标签等同 identity，可改为合法领域 Position；绑定时必须 NULL，锚点跟随目标最终道位，文字偏移由 label_layout 控制。"
         },
         {
-          "format": "LabelLayout",
-          "description": "默认 layout_label_fixed()。可传入固定或避让策略；改变算法不改变标签来源或锚点。"
+          "format": "标签布局或省略",
+          "description": "省略时按当前视图和目标锚点解析默认策略。显式布局决定候选区域或固定偏移。"
         },
         {
           "format": "character(1)",
           "description": "可选 `\"auto\"`、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。自动模式按需把移开的文字连接到锚点。"
+        },
+        {
+          "format": "正物理长度或 NULL",
+          "description": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。"
         },
         {
           "format": "named arguments",
@@ -1143,7 +1147,7 @@
         }
       ],
       "value": "一个文字与可选引线的标签层；保留每条文字与目标实体的关联及排版状态，不改变目标图层。",
-      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n2. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n3. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n4. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n分段特征的中点按实际占据的区间计算，跨越圆形原点的特征根据分段顺序定位。\n\n圆图中位于序列圆环外侧的特征文字默认使用粗体。显式设置或映射 fontface 时以用户设置为准。 带底色的圈外标签会显示描边，包括使用固定策略摆放在圈外的标签。\n\n邻近的圈内注释可共同调整沿弧位置和轨道，以减少引线穿过其他文字。",
+      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n2. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n3. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n4. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n分段特征的中点按实际占据的区间计算，跨越圆形原点的特征根据分段顺序定位。\n\n圆图中位于序列圆环外侧的特征文字默认使用粗体。显式设置或映射 fontface 时以用户设置为准。 带底色的圈外标签会显示描边，包括使用固定策略摆放在圈外的标签。\n\n邻近的圈内注释可共同调整沿弧位置和轨道，以减少引线穿过其他文字。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
       "errors": "- anchor_layer 未知、类型不符或存在依赖循环。\n\n- 绑定时 stat 非 identity 或 position 非 NULL。\n\n- 显式标签身份无法匹配或匹配不唯一；head/tail 没有可靠 strand。",
       "roles": [
         "独立标签所需的源区间；绑定标签从目标实体获取，显式表中的重复字段须一致。",
@@ -1183,12 +1187,16 @@
           "description": "默认 NULL。独立标签等同 identity，可改为合法领域 Position；绑定时必须 NULL，锚点跟随目标最终道位，文字偏移由 label_layout 控制。"
         },
         {
-          "format": "LabelLayout",
-          "description": "默认 layout_label_fixed(orientation = \"horizontal\")。可传入固定或避让策略；改变算法不改变标签来源或锚点。"
+          "format": "标签布局或省略",
+          "description": "省略时按当前视图和目标锚点解析默认策略。显式布局决定候选区域或固定偏移。"
         },
         {
           "format": "character(1)",
           "description": "可选 `\"auto\"`、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。自动模式按需把移开的文字连接到锚点。"
+        },
+        {
+          "format": "正物理长度或 NULL",
+          "description": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。"
         },
         {
           "format": "named arguments",
@@ -1212,7 +1220,7 @@
         }
       ],
       "value": "一个文字与可选引线的标签层；保留每条文字与目标实体的关联及排版状态，不改变目标图层。",
-      "details": "1. 默认展开为 geom_feature_label(anchor=\"middle\", label_layout=layout_label_fixed(orientation = \"horizontal\"), ...)；其他公共参数保持母函数合同。 gene 名称不触发数据过滤或自动填色。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n圆图中位于序列圆环外侧的特征文字默认使用粗体。显式设置或映射 fontface 时以用户设置为准。 带底色的圈外标签会显示描边，包括使用固定策略摆放在圈外的标签。",
+      "details": "1. 默认展开为 geom_feature_label(anchor=\"middle\", label_layout=layout_label_fixed(orientation = \"horizontal\"), ...)；其他公共参数保持母函数合同。 gene 名称不触发数据过滤或自动填色。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n圆图中位于序列圆环外侧的特征文字默认使用粗体。显式设置或映射 fontface 时以用户设置为准。 带底色的圈外标签会显示描边，包括使用固定策略摆放在圈外的标签。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
       "errors": "- anchor_layer 未知、类型不符或存在依赖循环。\n\n- 绑定时 stat 非 identity 或 position 非 NULL。\n\n- 显式标签身份无法匹配或匹配不唯一；head/tail 没有可靠 strand。",
       "roles": [
         "独立标签所需的源区间；绑定标签从目标实体获取，显式表中的重复字段须一致。",
@@ -1252,12 +1260,16 @@
           "description": "默认 NULL。独立标签等同 identity，可改为合法领域 Position；绑定时必须 NULL，锚点跟随目标最终道位，文字偏移由 label_layout 控制。"
         },
         {
-          "format": "LabelLayout",
-          "description": "默认 layout_label_fixed()。可传入固定或避让策略；改变算法不改变标签来源或锚点。"
+          "format": "标签布局或省略",
+          "description": "省略时按当前视图和目标锚点解析默认策略。显式布局决定候选区域或固定偏移。"
         },
         {
           "format": "character(1)",
           "description": "可选 `\"auto\"`、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。自动模式按需把移开的文字连接到锚点。"
+        },
+        {
+          "format": "正物理长度或 NULL",
+          "description": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。"
         },
         {
           "format": "named arguments",
@@ -1281,7 +1293,7 @@
         }
       ],
       "value": "一个文字与可选引线的标签层；保留每条文字与目标实体的关联及排版状态，不改变目标图层。",
-      "details": "1. 默认展开为 geom_feature_label(anchor=\"head\", label_layout=layout_label_fixed(), ...)；其他公共参数保持母函数合同。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n6. head 表示引物 3′ 方向端；未提供方向时必须改用明确的 start/end 或补齐可靠来源，不默认为正链。",
+      "details": "1. 默认展开为 geom_feature_label(anchor=\"head\", label_layout=layout_label_fixed(), ...)；其他公共参数保持母函数合同。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n6. head 表示引物 3′ 方向端；未提供方向时必须改用明确的 start/end 或补齐可靠来源，不默认为正链。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
       "errors": "- anchor_layer 未知、类型不符或存在依赖循环。\n\n- 绑定时 stat 非 identity 或 position 非 NULL。\n\n- 显式标签身份无法匹配或匹配不唯一；head/tail 没有可靠 strand。",
       "roles": [
         "独立标签所需的源区间；绑定标签从目标实体获取，显式表中的重复字段须一致。",
@@ -1317,8 +1329,8 @@
           "description": "默认 identity；输出须保留点位身份和规范来源坐标。"
         },
         {
-          "format": "Position / character",
-          "description": "默认 identity；允许已公布的领域法向偏移。Position 不把 interbase 切口转换为残基中心。"
+          "format": "相容 Position 或省略",
+          "description": "默认把图符画在参考上。只移动图符时，使用相容的偏移或位点散开策略。"
         },
         {
           "format": "named arguments",
@@ -1342,7 +1354,7 @@
         }
       ],
       "value": "一个点位几何层，保留 site_id、pos 与独立切口边界；不修改输入。",
-      "details": "提供参考序列与一基位点 `pos`。刻线沿法向绘制，圆点、菱形和方块在 `pos` 居中。棒棒糖沿正法向伸出一根柄，圆头距锚点为图层尺寸的 1.5 倍。`position_offset()` 平移整个图符。用 `shape_feature()` 设置部件尺寸和颜色。",
+      "details": "提供参考序列与一基位点 `pos`。刻线沿法向绘制，圆点、菱形和方块在 `pos` 居中。棒棒糖沿正法向伸出一根柄，圆头距锚点为图层尺寸的 1.5 倍。`position_feature_offset()` 平移整个图符。用 `shape_feature()` 设置部件尺寸和颜色。",
       "errors": "位点须在参考序列范围内。使用支持的形状。填色适用于圆点、菱形、方块或棒棒糖。",
       "roles": [
         "必需参考与 1 基来源点；pos 是明确锚点，不自动等于酶切的残基间边界。",
@@ -1378,8 +1390,8 @@
           "description": "默认 identity；输出须保留点位身份和规范来源坐标。"
         },
         {
-          "format": "Position / character",
-          "description": "默认 identity；允许已公布的领域法向偏移。Position 不把 interbase 切口转换为残基中心。"
+          "format": "相容 Position 或省略",
+          "description": "使用恒等 Position，保持真实的碱基间切点固定。"
         },
         {
           "format": "named arguments",
@@ -1439,12 +1451,16 @@
           "description": "绑定时必须 NULL，继承目标位置；独立标签 NULL 等同 identity，允许明确领域 Position。"
         },
         {
-          "format": "LabelLayout",
-          "description": "默认 layout_label_fixed()；可选择固定或避让策略。"
+          "format": "标签布局或省略",
+          "description": "省略时按当前视图和目标锚点解析默认策略。显式布局决定候选区域或固定偏移。"
         },
         {
           "format": "character(1)",
           "description": "可选 `\"auto\"`、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。自动模式按需把移开的文字连接到锚点。"
+        },
+        {
+          "format": "正物理长度或 NULL",
+          "description": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。"
         },
         {
           "format": "named arguments",
@@ -1468,7 +1484,7 @@
         }
       ],
       "value": "点位标签层，返回文字、可选引线及与 site_id 的关联。",
-      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n2. 锚点是规范 pos 或目标 site 层的可见符号锚点；不把 cut_top/cut_bottom 的残基间边界无说明地转换成整数残基。\n\n3. 默认读取规范 label 列，或显式 aes(label=...)。不会依次猜 enzyme/name/product，也不根据“唯一酶”自动加粗。\n\n4. 来源和文字独立，隐藏文字不会删除点位；label_layout 不改变切口边界。",
+      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n2. 锚点是规范 pos 或目标 site 层的可见符号锚点；不把 cut_top/cut_bottom 的残基间边界无说明地转换成整数残基。\n\n3. 默认读取规范 label 列，或显式 aes(label=...)。不会依次猜 enzyme/name/product，也不根据“唯一酶”自动加粗。\n\n4. 来源和文字独立，隐藏文字不会删除点位；label_layout 不改变切口边界。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
       "errors": "- 绑定层不存在或不属于 site 家族；身份匹配歧义。\n\n- 绑定时额外指定 Position 或非 identity Stat。",
       "roles": [
         "独立点位标签的来源位置；绑定时由目标提供。",
@@ -1495,8 +1511,8 @@
           "description": "默认 identity；只能使用明确输出 qaccver/qpos/saccver/spos 的点关系 Stat。"
         },
         {
-          "format": "Position / character",
-          "description": "默认 identity；允许 position_offset 按每端参考进行法向显示偏移。不得将数据 Position 的 x/y nudge 当作源端点编辑。"
+          "format": "相容 Position 或省略",
+          "description": "用恒等 Position 时没有额外偏移。用 position_link_endpoints() 可分别偏移查询端和目标端。"
         },
         {
           "format": "character(1)",
@@ -1551,8 +1567,8 @@
           "description": "默认 identity；可选 link_bundle 或 link_density 等输出规范区间关系的 Stat。Stat 的 bins/min_bundle 等通过 ... 明确传入。"
         },
         {
-          "format": "Position / character",
-          "description": "默认 identity；position_offset 可按两端参考提供物理显示偏移，不改变源前沿。"
+          "format": "相容 Position 或省略",
+          "description": "用恒等 Position 时没有额外偏移。用 position_link_endpoints() 可分别偏移查询端和目标端。"
         },
         {
           "format": "character(1)",
@@ -2478,8 +2494,8 @@
           "description": "默认 0 mm；沿正向参考路径的偏移，不改生物学源端点。"
         },
         {
-          "format": "character(1)",
-          "description": "hide 或 allow，默认 hide。hide 隐藏存在碰撞的文字并记录排版状态，不删除来源实体。"
+          "format": "字符",
+          "description": "选择 allow 可保留有意的文字重叠。选择 hide 可隐藏相撞的可选标签。"
         },
         {
           "format": "character(1)",
@@ -2498,11 +2514,19 @@
     },
     "layout_label_repel": {
       "title": "构造避让标签排版策略",
-      "intro": "围绕锚点避让排布文字，可检查空间、换行和重叠。",
+      "intro": "按区域顺序和显式适配策略摆放标签。",
       "arguments": [
         {
-          "format": "character(1)",
-          "description": "auto、local 或 columns。auto 在 Chord/Circular/Radial 使用两侧列式文字区，在 Collinear/Sankey 使用局部避让；只由 Coord 能力决定，不由列存在决定。"
+          "format": "字符",
+          "description": "首先尝试的区域，取 on_feature、adjacent、inside 或 outside。"
+        },
+        {
+          "format": "字符向量",
+          "description": "按尝试顺序列出的其余允许区域。"
+        },
+        {
+          "format": "字符",
+          "description": "local 使用有限的局部位置。圈外也可选 columns。auto 为每个候选区域选择相容排法。"
         },
         {
           "format": "character(1)",
@@ -2521,8 +2545,8 @@
           "description": "默认 1 mm，文字包围盒之间的最小净空；不能靠改变特征厚度提供空白。"
         },
         {
-          "format": "character(1)",
-          "description": "none、wrap、shrink 或 wrap_shrink。默认 wrap，与 none 一样保持原字号。选择 shrink 或 wrap_shrink 时允许逐条缩小文字。"
+          "format": "字符",
+          "description": "选用 none、wrap、shrink 或 wrap_shrink。每个新区域均从原始文字及该区域的初始字号开始。"
         },
         {
           "format": "positive integer / NULL",
@@ -2537,74 +2561,13 @@
           "description": "默认 1.5 mm；shrink/wrap_shrink 时允许的最小文字尺寸。它不能高于用户明确的初始 size；其他 fit 下省略的默认不生效，显式提供 min_size 则报不适用参数错误。"
         },
         {
-          "format": "nonnegative integer / Inf",
-          "description": "默认 Inf，所有文字都尝试安排。有限值限制允许保留的未解决碰撞数量；被隐藏文字记录原因，不删除源实体。"
-        },
-        {
-          "format": "正数毫米 / 绝对 grid unit / NULL",
-          "description": "圆图骨架外侧标签的字号。NULL 采用标签层指定的字号。内侧标签继续遵循本身的字号和缩放限制。 显式映射的字号优先。"
+          "format": "字符",
+          "description": "没有无碰撞候选时选择 report、hide 或 overlap。文字重叠须得到双方请求授权，仍须满足全部硬约束。"
         }
       ],
       "value": "LabelLayoutRepel 策略对象，供标签母函数与 repel 快捷函数使用。",
-      "details": "1. 目标函数应确定性地处理同一输入及设备；布局选择不受无关元数据列影响。\n\n2. columns 要求当前坐标存在可定义的外侧文字区域；显式选择与 Coord 不兼容的布局报错，不 silently 回退 local。\n\n3. 无实际设备时碰撞和拟合只可作为估计；指定设备的渲染/导出报告实际文字边界与采用的调整。\n\n在圆图中，摆放方向相容的特征、引物和位点标签共同使用圆周外围的空间。区间可容纳的文字可以留在环上，固定位置和显式指定方向的标签遵循各自的摆放规则。\n\n圆图中，内侧就近标签可沿弧滑动，引线仍沿原径向，并接到该径向线穿过的可见字形旁。如果近旁位置仍放不下，可改用更深的文字道。自动内向引线穿过其他标签时使用虚线，并绘制在特征和文字下方。显式 segment_linetype 优先。 在拥挤的圆弧范围内，相邻标签可共同调整沿弧位置和所在轨道，各自保留原锚点和字号。",
-      "errors": "- 非法策略或负尺寸；不兼容 Coord/arrangement。\n\n- fit 与显式 wrap 冲突；允许缩小时 min_size 大于初始字号。",
-      "roles": [],
-      "example_setup": ""
-    },
-    "position_offset": {
-      "title": "沿参考局部法向偏移对象",
-      "intro": "给既定源位置一个物理法向偏移。适用于feature/site及明确支持的独立标签；不改变源start/end，不重排序列，不移动轨道内的数值y。",
-      "arguments": [
-        {
-          "format": "有限mm / 绝对grid unit / 灵活配置；默认0",
-          "description": "带符号的局部法向距离。正值沿正法向，负值沿负法向；支持按source/instance命名。未命名标量作用于全部，命名单值只作用于对应键，其他键用0。"
-        }
-      ],
-      "value": "一个领域物理Position对象，作为支持该空间的Geom的position参数使用。",
-      "details": "1. 圆弧正法向为外侧，水平路径为上方，垂直路径为右侧；Radial spoke正法向为正向切线逆时针旋转90度。显示orientation不会翻转这一侧别，biological strand也不会。\n\n2. 单独使用时不检查对象间碰撞。若需避开重叠区间，将它作为position_feature_stack(base_position=...)的基准。\n\n3. 不适用于数值track的y堆叠或dodge；这些使用兼容的原生Position。绑定anchor_layer的标签不允许另给Position覆盖目标锚点。",
-      "errors": "- 非有限偏移、未知或重复配置键。\n\n- 不支持物理法向Position的Geom，或绑定标签又指定此Position。",
-      "roles": [],
-      "example_setup": ""
-    },
-    "position_strand": {
-      "title": "按生物学链向选择物理侧别",
-      "intro": "按照输入的strand将对象放在参考的两侧。它不推断链向、不改变箭头朝向证据、不自动按链着色。geom_gene()将它作为可覆盖的常用默认。",
-      "arguments": [
-        {
-          "format": "非负标量mm / 带符号链向映射 / 嵌套配置；默认1",
-          "description": "未命名标量d表示正链+d、负链-d、未知链0。命名向量c('+'=2,'-'=-3,'.'=0)是已带符号的实际偏移，不再次乘负号。支持list(A=c('+'=2,'-'=-3),B=1)以及明确source/instance配置；未写的链键用相应默认。"
-        }
-      ],
-      "value": "按strand解析局部法向偏移的Position对象；源表和生物学strand原样保留。",
-      "details": "1. 规范strand为+、-或.。未知方向在基准路径上；如用户需要缺方向就报错，由Geom的unknown_strand策略要求，不由本Position伪造正链。\n\n2. orientation=-1只影响源对象沿路径的显示方向，不把负链的偏移再反转一次。\n\n3. 本Position只分两侧，不解决同侧重叠。多道摆放用position_feature_stack(base_position=position_strand(), direction=\"strand\")。",
-      "errors": "- 未命名对称标量为负、链键拼错或偏移非有限。\n\n- 不受支持的嵌套层级、未知source/instance键。",
-      "roles": [],
-      "example_setup": ""
-    },
-    "position_feature_stack": {
-      "title": "将重叠区间排入不同物理道",
-      "intro": "在基准位置上，为同一参考的重叠feature分配确定性道位，保证可见几何之间的净空。它不聚合记录、不裁剪源区间，也不让标签重新决定道号。",
-      "arguments": [
-        {
-          "format": "非负mm / 绝对grid unit / 灵活配置；默认1",
-          "description": "相邻轨道可见轮廓之间的最小法向净空，包含突出的箭头头部。支持按来源或显示实例设置。"
-        },
-        {
-          "format": "兼容Position对象；默认position_identity()",
-          "description": "先确定基准路径，可用identity、position_offset或position_strand；不能再嵌套另一个feature_stack或数值track Position。"
-        },
-        {
-          "format": "character；默认\"positive\"",
-          "description": "\"positive\"/\"negative\"使额外道向固定局部侧累积；\"strand\"使正负链分别向其侧累积，未知链按正侧处理且保留 strand=\".\" 元数据。"
-        },
-        {
-          "format": "character(1)",
-          "description": "默认 `\"source\"`，按源区间和稳定 ID 排序。`\"priority\"` 优先放置 `display_priority` 较高的特征，其次选择占据区间较长的特征。"
-        }
-      ],
-      "value": "可交给feature家族的分道Position。最终道位和实体关联可在geometry导出中查询；绑定标签复用这些道位。",
-      "details": "1. 优先按源起点、终点和稳定实体ID分配道位；同数据记录的输入行重排不应制造不同显示结果。若无法区分完全重复实体，需显式实体ID。\n\n2. 实体厚度可按灵活格式变化，净空计算必须考虑各自实际厚度/头部。改变thickness可能改变相邻道间的物理距离，但不会把源start/end改长。\n\n3. 在分面和显示实例中分别安排；统计结果先形成，再进行分道。标签子集不重新运行本算法，应通过anchor_layer跟随目标。\n\n圆图内向分道省略 base_position 时，首道按可见刻线和刻度文字的实际范围定位。根据就近避让标签的尺寸和可用半径，内向轨道之间可按需加宽。显式起始位置优先。",
-      "errors": "- 不支持的base_position、递归stack或非法direction。\n\n- spacing为负、数据角色不满足区间合同。\n\n- 缺少足以稳定区分重复实体的身份。",
+      "details": "标签可依次尝试本体允许区、锚点附近，或圆形参考内外的空位。回退时保留原标签身份及源锚点。邻近模式的搜索范围有限。候选度量考虑文字、边距及文字框。所有允许区域尝试完毕后，按重叠策略决定最终状态。",
+      "errors": "列排要求圈外区域。圈内及圈外需要径向参考框架。本体内摆放需要绑定可测量本体。显式布局只使用指定的区域及回退顺序。",
       "roles": [],
       "example_setup": ""
     },
@@ -4475,7 +4438,7 @@
     },
     "export_ggchord_layout": {
       "title": "按阶段导出来源、统计和几何",
-      "intro": "单图与Fusion共用的只读阶段导出。按需要构建到所请求阶段；来源查询不强制开启设备或求标签避让。",
+      "intro": "导出来源、映射、统计、位置和几何阶段。",
       "arguments": [
         {
           "format": "ggchord / Fusion / 注册字符图",
@@ -4487,7 +4450,7 @@
         },
         {
           "format": "字符向量",
-          "description": "source/mapped/statistic/geometry，可请求多项。source是实际层输入；mapped为数据角色映射；statistic为Stat输出；geometry为渲染实体。"
+          "description": "可请求 source、mapped、statistic、position 或 geometry，默认 geometry。"
         },
         {
           "format": "正数 / NULL",
@@ -4507,7 +4470,7 @@
         }
       ],
       "value": "具名结果列表：按 panel_path/layer_id 组织的阶段表、geometry 各类组件、stage_status、measurement、reference、diagnostics、provenance。stage_status 区分 available/unavailable/failed；measurement 在可用时为 estimated 或 measured，缺设备条件的几何标 unavailable 并给原因，不伪造坐标。",
-      "details": "1. width/height 均缺少时，不假定任意画布尺寸；只返回不依赖设备的参考/来源信息，设备相关 geometry 为 unavailable，reason=\"missing_dimensions\"。宽高齐备但 device=NULL 时可估计，必须记录宽高及字体/设备假设并标 estimated；只有完整设备条件且实际构建后才标 measured。\n\n2. 路径、文字、面板区域分别有类型表，不把所有组件塞进一张巨表。\n\n3. 聚合Stat保留source_members；装饰zoom明确标记decoration，不伪装成观察关系。\n\n4. source-only不打开测量设备；已有data callback仅按该层来源合同求值，不为查询另外选择表。\n\n5. 本函数统一替代历史 get_chord_layout/export_ggchord_fusion 的公开角色，不承诺暴露引擎内部缓存。\n\nFusion 导出按面板路径与图层 ID 报告失败连接，保留其他面板和连接。\n\n请求来源阶段时，各图层的 `provenance` 提供可用的 `data_report()` 来源链。各阶段表保留自己的职责。\n\nFusion 导出记录 Magnify 的请求层级、实际层级和实绘残基，包括视图路径与源位置。",
+      "details": "1. width/height 均缺少时，不假定任意画布尺寸；只返回不依赖设备的参考/来源信息，设备相关 geometry 为 unavailable，reason=\"missing_dimensions\"。宽高齐备但 device=NULL 时可估计，必须记录宽高及字体/设备假设并标 estimated；只有完整设备条件且实际构建后才标 measured。\n\n2. 路径、文字、面板区域分别有类型表，不把所有组件塞进一张巨表。\n\n3. 聚合Stat保留source_members；装饰zoom明确标记decoration，不伪装成观察关系。\n\n4. source-only不打开测量设备；已有data callback仅按该层来源合同求值，不为查询另外选择表。\n\n5. 本函数统一替代历史 get_chord_layout/export_ggchord_fusion 的公开角色，不承诺暴露引擎内部缓存。\n\nFusion 导出按面板路径与图层 ID 报告失败连接，保留其他面板和连接。\n\n请求来源阶段时，各图层的 `provenance` 提供可用的 `data_report()` 来源链。各阶段表保留自己的职责。\n\nFusion 导出记录 Magnify 的请求层级、实际层级和实绘残基，包括视图路径与源位置。\n\n位置阶段每个本体放置单元或标签请求各有一行。物理位置以面板绘图区左下角为原点，单位为毫米。源锚点保留生物坐标。",
       "errors": "- 未知阶段、未知层或路径、设备条件只提供一半、无效尺寸。",
       "roles": [],
       "example_setup": ""
@@ -4628,7 +4591,7 @@
         }
       ],
       "value": "含severity/code/panel_path/layer_id/component/message/suggestion的诊断表与measurement摘要。未提供设备时只做可判定检查，设备相关项标unavailable/estimated。",
-      "details": "1. 数据结构校验由validate_ggchord_data负责；本函数不把科学数据合理性和设备拥挤混成同一种失败。\n\n2. 字号、标签拟合、带间距不足等给出可定位建议，不反向改变feature端点或统计值。\n\n无目标尺寸时可判定特征越界和 Fusion 连接引用不存在的叶面板。",
+      "details": "1. 数据结构校验由validate_ggchord_data负责；本函数不把科学数据合理性和设备拥挤混成同一种失败。\n\n2. 字号、标签拟合、带间距不足等给出可定位建议，不反向改变feature端点或统计值。\n\n无目标尺寸时可判定特征越界和 Fusion 连接引用不存在的叶面板。\n\n在目标画布尺寸下查看已放置、回退、隐藏及未放置的结果。",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -4650,8 +4613,8 @@
           "description": "首版只接受 identity；完整参考不能由本层 Stat 重新汇总、分箱或估计。"
         },
         {
-          "format": "identity / position_offset",
-          "description": "只调整本层骨架的可见位置；默认 identity，可用 position_offset 作物理法向偏移。此偏移不会移动参考框架或其他图层。"
+          "format": "identity / position_feature_offset",
+          "description": "只调整本层骨架的可见位置；默认 identity，可用 position_feature_offset() 作物理法向偏移。此偏移不会移动参考框架或其他图层。"
         },
         {
           "format": "named arguments",
@@ -5286,6 +5249,461 @@
       "errors": "未知视图、有歧义的端点或单位冲突会报错。",
       "roles": [],
       "example_setup": ""
+    },
+    "position_feature_offset": {
+      "title": "沿参考路径法向偏移注释",
+      "intro": "沿参考路径法向偏移注释。",
+      "arguments": [
+        {
+          "format": "带符号的物理长度",
+          "description": "法向距离，单位为 mm 或绝对 grid 单位。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "传入带符号的物理距离，或把以 mm 为单位的逐单元距离映射到 `position_offset`。源区间、位点或独立标签锚点保留原坐标。需要分隔本体时使用自动分道策略。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_feature_avoid_overlap": {
+      "title": "为重叠特征本体分道",
+      "intro": "为重叠特征本体分道。",
+      "arguments": [
+        {
+          "format": "字符",
+          "description": "局部正侧或负侧。位点散开也支持双侧。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "与可见参考骨架的最小净距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "相邻道最小净距。手动车道或读框仅在省略 lane_pitch 时用它推导中心距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "碰撞检查沿参考路径预留的距离。"
+        },
+        {
+          "format": "字符",
+          "description": "根据 geometry、segments 或 span 测量沿路径占用。"
+        },
+        {
+          "format": "字符",
+          "description": "按源顺序分配，或优先安排 position_priority 值较大的单元。"
+        },
+        {
+          "format": "正整数或 Inf",
+          "description": "每个分区允许的最大车道数。"
+        },
+        {
+          "format": "字符或 NULL",
+          "description": "兼容分道请求可共享的分配池名称。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "把完整放置单元排在指定侧。映射 `position_lane` 可在自动分道前预留从 1 开始的车道。固定车道冲突或超出道数上限时报错。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_feature_by_category": {
+      "title": "按类别分配注释带",
+      "intro": "按类别分配注释带。",
+      "arguments": [
+        {
+          "format": "字符向量或 NULL",
+          "description": "显式类别顺序。"
+        },
+        {
+          "format": "字符",
+          "description": "局部正侧或负侧。位点散开也支持双侧。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "与可见参考骨架的最小净距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "相邻带的最小净距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "相邻道最小净距。手动车道或读框仅在省略 lane_pitch 时用它推导中心距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "碰撞检查沿参考路径预留的距离。"
+        },
+        {
+          "format": "字符",
+          "description": "用 separate 在带内继续分道，用 keep 保留带内有意覆盖。"
+        },
+        {
+          "format": "字符",
+          "description": "根据 geometry、segments 或 span 测量沿路径占用。"
+        },
+        {
+          "format": "字符",
+          "description": "按源顺序分配，或优先安排 position_priority 值较大的单元。"
+        },
+        {
+          "format": "字符",
+          "description": "类别域按整张图或每个面板训练。"
+        },
+        {
+          "format": "逻辑值",
+          "description": "设为 TRUE 时去掉未使用的类别。"
+        },
+        {
+          "format": "正整数或 Inf",
+          "description": "每个分区允许的最大车道数。"
+        },
+        {
+          "format": "字符或 NULL",
+          "description": "兼容分道请求可共享的分配池名称。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "独立于颜色和填充映射 `position_category`。类别顺序可由 `levels` 指定，也可采用因子水平或排序后的字符值。默认在兼容面板之间共享类别域，保留空类别带。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_feature_manual_lanes": {
+      "title": "将注释放到指定编号的车道",
+      "intro": "将注释放到指定编号的车道。",
+      "arguments": [
+        {
+          "format": "字符",
+          "description": "局部正侧或负侧。位点散开也支持双侧。"
+        },
+        {
+          "format": "正物理长度或 NULL",
+          "description": "相邻道的统一中心距。NULL 时根据最大本体厚度及 lane_gap 推导。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "与可见参考骨架的最小净距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "相邻道最小净距。手动车道或读框仅在省略 lane_pitch 时用它推导中心距。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "将从 1 开始的车道编号映射到 `position_lane`。只用第 1、3、6 道时保留中间空道。用 `lane_pitch` 指定相邻车道中心的物理距离。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_feature_follow": {
+      "title": "沿用目标层的本体位置",
+      "intro": "沿用目标层的本体位置。",
+      "arguments": [
+        {
+          "format": "图层 ID",
+          "description": "目标本体层的名称。"
+        },
+        {
+          "format": "字符向量或 NULL",
+          "description": "使用两层共有的键名，或以当前层键名映射目标列。NULL 按规范实体身份匹配。"
+        },
+        {
+          "format": "带符号的物理长度",
+          "description": "法向距离，单位为 mm 或绝对 grid 单位。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "指定目标层 ID，并按稳定的实体身份或 `by` 列匹配。跟随层先读取目标的最终位置，再应用偏移。循环或歧义依赖会报错。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_feature_by_strand": {
+      "title": "按生物链方向分带",
+      "intro": "按生物链方向分带。",
+      "arguments": [
+        {
+          "format": "非负物理长度",
+          "description": "与可见参考骨架的最小净距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "相邻道最小净距。手动车道或读框仅在省略 lane_pitch 时用它推导中心距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "碰撞检查沿参考路径预留的距离。"
+        },
+        {
+          "format": "字符",
+          "description": "用 separate 在带内继续分道，用 keep 保留带内有意覆盖。"
+        },
+        {
+          "format": "字符",
+          "description": "为未知链选择 center、positive、negative 或 error。"
+        },
+        {
+          "format": "字符",
+          "description": "为双向链选择 center、positive、negative 或 error。"
+        },
+        {
+          "format": "字符",
+          "description": "根据 geometry、segments 或 span 测量沿路径占用。"
+        },
+        {
+          "format": "字符",
+          "description": "按源顺序分配，或优先安排 position_priority 值较大的单元。"
+        },
+        {
+          "format": "正整数或 Inf",
+          "description": "每个分区允许的最大车道数。"
+        },
+        {
+          "format": "字符或 NULL",
+          "description": "兼容分道请求可共享的分配池名称。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "正负链分别使用参考路径的正负侧。中性和双向单元默认放在以骨架为中心的带内。反转显示时保持生物链不变。这是通用场景的基因默认策略。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_plasmid_inside": {
+      "title": "将特征本体放入参考圈内",
+      "intro": "将特征本体放入参考圈内。",
+      "arguments": [
+        {
+          "format": "非负物理长度",
+          "description": "与可见参考骨架的最小净距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "相邻道最小净距。手动车道或读框仅在省略 lane_pitch 时用它推导中心距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "碰撞检查沿参考路径预留的距离。"
+        },
+        {
+          "format": "字符",
+          "description": "根据 geometry、segments 或 span 测量沿路径占用。"
+        },
+        {
+          "format": "字符",
+          "description": "按源顺序分配，或优先安排 position_priority 值较大的单元。"
+        },
+        {
+          "format": "正整数或 Inf",
+          "description": "每个分区允许的最大车道数。"
+        },
+        {
+          "format": "字符或 NULL",
+          "description": "兼容分道请求可共享的分配池名称。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "本体在圆形骨架内部分道，并避开中心保留区。绑定标签可回退到圈外，本体保持原车道。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_plasmid_outside": {
+      "title": "将特征本体放在参考圈外",
+      "intro": "将特征本体放在参考圈外。",
+      "arguments": [
+        {
+          "format": "非负物理长度",
+          "description": "与可见参考骨架的最小净距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "相邻道最小净距。手动车道或读框仅在省略 lane_pitch 时用它推导中心距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "碰撞检查沿参考路径预留的距离。"
+        },
+        {
+          "format": "字符",
+          "description": "根据 geometry、segments 或 span 测量沿路径占用。"
+        },
+        {
+          "format": "字符",
+          "description": "按源顺序分配，或优先安排 position_priority 值较大的单元。"
+        },
+        {
+          "format": "正整数或 Inf",
+          "description": "每个分区允许的最大车道数。"
+        },
+        {
+          "format": "字符或 NULL",
+          "description": "兼容分道请求可共享的分配池名称。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "正负链本体均在圆形骨架外分道。在质粒场景中，省略布局的绑定标签依次尝试本体和圈外引线位置。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_transcript_lanes": {
+      "title": "将转录本各部件放在同一车道",
+      "intro": "将转录本各部件放在同一车道。",
+      "arguments": [
+        {
+          "format": "字符",
+          "description": "局部正侧或负侧。位点散开也支持双侧。"
+        },
+        {
+          "format": "逻辑值",
+          "description": "允许互不冲突的转录本复用车道。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "与可见参考骨架的最小净距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "相邻道最小净距。手动车道或读框仅在省略 lane_pitch 时用它推导中心距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "碰撞检查沿参考路径预留的距离。"
+        },
+        {
+          "format": "字符",
+          "description": "根据 geometry、segments 或 span 测量沿路径占用。"
+        },
+        {
+          "format": "字符",
+          "description": "按源顺序分配，或优先安排 position_priority 值较大的单元。"
+        },
+        {
+          "format": "正整数或 Inf",
+          "description": "每个分区允许的最大车道数。"
+        },
+        {
+          "format": "字符或 NULL",
+          "description": "兼容分道请求可共享的分配池名称。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "将转录本标识映射到 `position_unit`。该转录本的外显子等部件保留相对位置。默认每个转录本独占一条道，显式开启紧凑模式才允许复用。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_reading_frames": {
+      "title": "将注释放入六个生物读框槽位",
+      "intro": "将注释放入六个生物读框槽位。",
+      "arguments": [
+        {
+          "format": "非负物理长度",
+          "description": "与可见参考骨架的最小净距。"
+        },
+        {
+          "format": "正物理长度或 NULL",
+          "description": "相邻道的统一中心距。NULL 时根据最大本体厚度及 lane_gap 推导。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "相邻道最小净距。手动车道或读框仅在省略 lane_pitch 时用它推导中心距。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "映射 −3 到 +3 的带符号读框，排除零值。绝对值是相应侧的车道编号。筛选和反转显示均保留读框。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_site_spread": {
+      "title": "分散位点图符并保留真实锚点",
+      "intro": "分散位点图符并保留真实锚点。",
+      "arguments": [
+        {
+          "format": "字符",
+          "description": "沿局部法向或切向散开位点图符。"
+        },
+        {
+          "format": "字符",
+          "description": "局部正侧或负侧。位点散开也支持双侧。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "图符最大位移，单位为 mm。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "碰撞检查沿参考路径预留的距离。"
+        },
+        {
+          "format": "字符",
+          "description": "按源顺序分配，或优先安排 position_priority 值较大的单元。"
+        },
+        {
+          "format": "字符或 NULL",
+          "description": "兼容分道请求可共享的分配池名称。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "在物理位移上限内，沿法向或切向确定性地分散位点图符。连线把移动后的图符连回真实位点。标签仍绑定真实位点。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_link_endpoints": {
+      "title": "独立设置查询端与目标端偏移",
+      "intro": "独立设置查询端与目标端偏移。",
+      "arguments": [
+        {
+          "format": "带符号的物理长度",
+          "description": "查询端沿局部法向的偏移。"
+        },
+        {
+          "format": "带符号的物理长度",
+          "description": "目标端沿局部法向的偏移。"
+        }
+      ],
+      "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
+      "details": "给两端分别设置以 mm 为单位的有符号法向偏移。即使两端处于同一参考，也可以使用不同偏移。源坐标、配对与方向仍可查询。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "layout_annotations": {
+      "title": "设置视图级注释默认策略",
+      "intro": "设置视图级注释默认策略。",
+      "arguments": [
+        {
+          "format": "字符",
+          "description": "选择 generic 或 plasmid。"
+        },
+        {
+          "format": "非负物理长度或 NULL",
+          "description": "实际中心内容之外可声明的最小中心保留半径。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "中心保留区的最小物理边距。"
+        },
+        {
+          "format": "非负物理长度",
+          "description": "相邻带的最小净距。"
+        },
+        {
+          "format": "字符",
+          "description": "可选标签未能放置时用 error 结束，或用 warn 返回带诊断的不完整预览。"
+        }
+      ],
+      "value": "返回可添加到 ggchord 视图的注释策略。",
+      "details": "通用场景将普通区间特征置于参考路径上，并为基因按链分道。质粒场景默认将区间特征与基因放在圈内，再按锚定本体的区域选择标签候选。显式 Position 或标签布局优先。Fusion 各子图分别使用自己的策略。",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
     }
   },
   "families": {
@@ -5313,7 +5731,7 @@
     "geom_track": "数值轨道图层",
     "annotation_seq_scalebar": "序列比例尺",
     "layout_label_fixed": "标签布局",
-    "position_offset": "特征位置调整",
+    "position_feature_offset": "注释位置",
     "stat_coverage": "区间覆盖统计",
     "scale_for": "为指定图层或轨带设定标度",
     "scale_colour_sequence": "序列、特征与一致性配色",
@@ -5345,7 +5763,8 @@
     "scales_ggchord": "启用传统 ggchord 配色",
     "pal_ggchord": "ggchord 分类配色",
     "scale_colour_ggchord": "ggchord 分类线色标度",
-    "fusion_magnify_auto": "按源区间放大"
+    "fusion_magnify_auto": "按源区间放大",
+    "layout_annotations": "注释布局策略"
   },
   "articles": {
     "geom_seq": {
@@ -5355,7 +5774,7 @@
         "geometry": "仅用于 `geom_seq()`。默认 `\"auto\"` 在 [`coord_circular()`](coord_circular.html#api-coord_circular) 中使用双线，在其他支持的投影中使用单线。可指定 `\"line\"`、`\"double\"` 或 `\"band\"` 来固定骨架样式。",
         "thickness": "仅用于 `geom_seq()` 的双线或带状骨架。取正值，单位为 mm，也可使用绝对 grid 单位，默认 1 mm。对双线表示线间距，对带状骨架表示带宽。可用按 `accver` 命名的向量逐条设置。单线的线宽用 `linewidth` 控制。",
         "stat": "两个入口均要求恒等 Stat，默认 `\"identity\"`。",
-        "position": "使用恒等 Position（默认值），也可用 [`position_offset()`](position_offset.html#api-position_offset) 偏移骨架。",
+        "position": "使用恒等 Position（默认值），也可用 [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) 偏移骨架。",
         "...": "具名样式及图层参数，例如 `colour`、`linewidth` 和 `linetype`。带状骨架还接受 `fill`。箭头单线的路径及箭头共用 `colour`。",
         "arrow": "`geom_seq_arrow()` 的显式参数。传入 `grid::arrow()` 声明，或用 `NULL` 绘制普通单线。箭头随 [`layout_sequences()`](layout_sequences.html#parameter-orientation) 的参考显示方向转向。 如需在基本骨架中直接设置箭头，可在 `geom_seq(geometry = \"line\")` 中通过 `...` 传入 `arrow`。"
       },
@@ -5377,7 +5796,7 @@
       "intro": "用 `geom_seq_label()` 在已登记参考的路径旁添加标签。要在单序列圆图中心放置文字，可用 `geom_seq_label_center()`。它将 `anchor` 固定为 `\"center\"`，默认同样使用水平固定布局。",
       "arguments": {
         "anchor": "仅在 `geom_seq_label()` 中提供。沿参考路径可选 `\"start\"`、`\"middle\"`（默认）或 `\"end\"`；圆图中心用 `\"center\"`。中心标签快捷入口固定使用 `\"center\"`。",
-        "position": "默认 `\"identity\"`。可用 [`position_offset()`](position_offset.html#api-position_offset) 偏移路径标签。中心标签要求使用恒等 Position。",
+        "position": "默认 `\"identity\"`。可用 [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) 偏移路径标签。中心标签要求使用恒等 Position。",
         "label_layout": "两个入口默认都用 [`layout_label_fixed(orientation = \"horizontal\")`](layout_label_fixed.html#api-layout_label_fixed)。路径标签可选择其他布局，例如沿切线方向固定放置。中心标签须使用固定布局。"
       },
       "roles": "两个入口都读取已登记的参考。省略标签映射时，文字为参考的 `accver`。用 `aes(label = ...)` 映射参考表中的其他文字。每个选定的显示实例可分别标注。文字属性包括 `colour`、`size`、`family`、`fontface`、`angle` 和 `alpha`。",
@@ -5399,7 +5818,7 @@
       "arguments": {
         "shape": "指定预设名或 [`shape_feature()`](#api-shape_feature) 规格。这两类值都可通过 `aes(shape = category)` 和 `scale_shape_manual()` 映射。",
         "thickness": "相对于路径法向的物理厚度，默认 2 mm。可用以 mm 计的数值、绝对 grid 单位，或按参考序列或链指定的值。圆图中，此参数控制箭头类形状的箭身厚度。 通过 `geom_site()` 的 `size` 或 `geom_feature()` 的 `thickness` 设置位点图符大小。",
-        "position": "`geom_gene()` 默认使用 [`position_strand()`](position_strand.html#api-position_strand)，引物和区域高亮使用 [`position_offset(0)`](position_offset.html#api-position_offset)。通用特征、位点及切口入口默认使用恒等 Position。",
+        "position": "采用场景默认策略或显式指定相容的 Position。通用场景给基因按链分道，质粒场景将基因及通用区间特征放在圈内。",
         "alpha": "`geom_seq_region()` 的显式参数，默认 0.25。可显式设置或映射透明度。",
         "...": "附加的固定视觉样式和所选 Stat 的参数。用 [`shape_feature()`](#api-shape_feature) 设置箭头尺寸。",
         "stat": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
@@ -5445,13 +5864,14 @@
         "stat": "兼容的 ggplot2 Stat 或其名称，默认 `\"identity\"`。绑定时标签层须使用恒等 Stat，实体取自目标层的统计结果。",
         "anchor_layer": "[`auto_anchor()`](auto_anchor.html#api-auto_anchor) 跟随唯一兼容目标。存在多个候选时给出层 ID。设为 `NULL` 可独立定位。",
         "anchor": "通用入口默认 `\"auto\"`，取区间中点、引物的方向头端或位点及切口的残基锚点。区间可选择 `\"start\"`、`\"end\"`、`\"middle\"`、`\"head\"` 或 `\"tail\"`。方向端点需要可靠链向。",
-        "position": "绑定时保留 `NULL`，标签跟随目标层的显示位置，包括所在链侧与分道。独立放置可用恒等 Position 或 [`position_offset()`](position_offset.html#api-position_offset)。",
-        "label_layout": "用 [`layout_label_fixed()`](layout_label_fixed.html#api-layout_label_fixed) 设置固定偏移，用 [`layout_label_repel()`](layout_label_repel.html#api-layout_label_repel) 避让文字。基因快捷入口默认采用水平固定排版。",
+        "position": "绑定时保留 `NULL`，标签跟随目标层的显示位置，包括所在链侧与分道。独立放置可用恒等 Position 或 [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset)。",
+        "label_layout": "省略时采用当前视图及锚点的默认策略。用 `layout_label_fixed()` 明确指定位置，用 `layout_label_repel()` 设置有序候选区域。",
         "...": "具名视觉样式。引线可设置 `segment_colour`、`segment_linewidth` 和 `segment_linetype`。未指定线色时采用最终文字颜色。",
-        "leader": "在标签层选择 `\"auto\"`、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。固定和避让布局都可显式绘制引导线。"
+        "leader": "在标签层选择 `\"auto\"`、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。固定和避让布局都可显式绘制引导线。",
+        "outer_size": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。"
       },
       "roles": "将 `label` 映射到来源文字。用独立的标签子集时，指定目标层 ID，并保留匹配的 `entity_id` 或相应的 `feature_id`、`site_id`。独立标签则须提供注释位置字段。文字可映射 `colour`、`size`、`family`、`fontface`、`angle` 和 `alpha`。",
-      "details": "标签跟随唯一可确认的来源身份及特征、位点或切口的显示位置。文字与引线的摆放保留原位置。圆图圈外标签默认用粗体，显式设置或映射的 `fontface` 优先。",
+      "details": "区域候选始终关联同一显示实体。在标签层映射 `position_priority` 可指定共享排版的优先级。",
       "example_intro": "给固定标签画引导线，让位点文字避让，并用同一组基因比较两种排版。",
       "examples": {
         "geom_feature_label": {
@@ -5467,7 +5887,7 @@
           "description": "跟随引物层，默认以方向所指的头部为锚点。"
         },
         "geom_site_label": {
-          "title": "固定位点标签",
+          "title": "标注真实位点",
           "description": "从位点数据读取文字。"
         }
       }
@@ -5477,7 +5897,7 @@
       "arguments": {
         "mapping": "用 `aes()` 指定映射，局部映射优先于对应的继承映射。要显示计算值，汇总可映射 `after_stat(n_members)`，密度可映射 `after_stat(density)`。",
         "data": "连接关系表，或接收图级数据的回调。提供查询端及目标端的 1 基闭区间端点。",
-        "position": "默认 `\"identity\"`。使用 [`position_offset()`](position_offset.html#api-position_offset) 显式偏移图形。",
+        "position": "默认 `\"identity\"`。使用 [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) 显式偏移图形。",
         "stat": "`geom_link_ribbon()` 的显式参数。默认 `\"identity\"` 使用输入记录。选用 `\"link_bundle\"` 或 `\"link_density\"`，可采用与快捷入口相同的统计。",
         "geom": "两个统计快捷入口均支持其默认值 `\"link_ribbon\"`。",
         "bins": "设置汇总和密度统计的双端网格。可为两轴指定同一个正分箱数，或传入按 `q` 和 `s` 命名的向量。默认 80。",
@@ -5625,10 +6045,10 @@
       "details": "需要用锚点、偏移和方向控制标签位置时使用 `layout_label_fixed()`，标签拥挤时使用 `layout_label_repel()`。将布局传给相容的标签图层，再按实际输出尺寸查看。",
       "value": "返回标签布局声明。"
     },
-    "position_offset": {
-      "intro": "调整序列图元相对于参考路径的位置。",
-      "details": "`position_offset()` 直接设置偏移，`position_strand()` 按链方向选择偏移，`position_feature_stack()` 分层摆放重叠特征。源观测坐标保持原值。",
-      "value": "返回供相容 ggchord 图层使用的位置调整。"
+    "position_feature_offset": {
+      "intro": "按本体语义选择定位策略，再让标签绑定定位结果。",
+      "details": "距离接受毫米数值或绝对 grid 单位。用按序列命名的向量，或用含 `default`、`sequence`、`instance` 的列表设置参考和显示实例。实例值优先。局部正负侧随参考路径定义。\n\n用 `position_unit` 共同放置多个部件，用 `position_category` 指定类别带，用 `position_lane` 指定从 1 开始的硬固定车道，用 `position_priority` 控制分配顺序，用 `position_offset` 声明带符号的法向位移，用 `position_frame` 指定读框。这些映射由相容 Position 读取，独立于视觉标度和统计分组。",
+      "value": "返回相容图层可用的物理定位策略。"
     },
     "scale_colour_sequence": {
       "intro": "为参考标识、链方向、特征类型或比对一致性应用配色。",
@@ -5717,7 +6137,7 @@
     },
     "export_ggchord_layout": {
       "intro": "查看源位置、各导出阶段和设备相关几何。",
-      "details": "`export_ggchord_layout()` 导出来源、映射、统计或几何表，`map_ggchord_position()` 查询位置，`diagnose_ggchord()` 检查诊断。需要实测几何时，同时提供物理尺寸和输出设备。",
+      "details": "可导出来源、映射、统计、位置或几何表。位置阶段按本体单元和标签请求报告放置结果，包括默认来源、候选决定及面板局部物理坐标。传入画布尺寸和设备可获得实测结果。骨架映射器查询参考位置。",
       "value": "返回阶段及来源表、位置结果或诊断记录。"
     },
     "layout_track": {

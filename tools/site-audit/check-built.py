@@ -322,7 +322,9 @@ def main():
             'Parameter directory does not match documented arguments')
     require(len(formals)==len(parameters) and all(r['api'] == r['topic'] and r['api'] in api for r in parameters),
             'Parameter directory names a duplicate or unknown exported argument')
-    require(all((api,arg) in formals for api,args_here in flex.items() for arg in args_here),
+    active_flexible = {name: fields for name, fields in flex.items()
+                       if not args.reference_only or name in api}
+    require(all((api,arg) in formals for api,args_here in active_flexible.items() for arg in args_here),
             'Flexible argument missing from the runtime parameter directory')
     plots = {key for key,s in specs.items() if s['kind']=='plot'}
     png_dimensions = {}
@@ -375,13 +377,8 @@ def main():
         all_ids = [n.get('id') for n in doc.iter() if n.get('id')]
         identifiers[rel] = set(all_ids)
         if args.reference_only and not local.startswith('reference/'):
-            # Retained tutorials and navigation may still use former API URLs
-            # with per-function fragments. Exercise these as redirect cases.
-            for anchor in doc.iter('a'):
-                href = anchor.get('href','')
-                pair = destination(rel,href)
-                if pair and re.match(r'(?:(?:en|zh)/)?reference/', pair[0]):
-                    remember(rel,href)
+            # The reference-only build preserves the retained handbook.
+            # Incoming links from those pages belong to the full site audit.
             continue
         require(len(all_ids)==len(set(all_ids)),rel+': duplicate IDs')
         require(not any(pre.find('.//a') is not None for pre in doc.iter('pre')), rel+': code contains a link')

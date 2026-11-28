@@ -1,5 +1,26 @@
 # ggchord 0.50.0 (development)
 
+- Sequence names use a 3 mm default normal offset to keep the fixed text
+  footprint clear of the backbone. Explicit label layouts retain their offsets.
+
+- `layout_annotations(scenario = "plasmid")` places interval features and
+  genes inside a circular reference by default. The generic scene places
+  genes on strand-specific sides. Explicit `position = "identity"` retains
+  placement at the reference.
+- The earlier development constructors `position_feature_stack()`,
+  `position_offset()` and `position_strand()` and their string dispatch
+  have been removed. Use `position_feature_avoid_overlap()` to allocate
+  lanes, `position_feature_offset()` for signed offsets, and
+  `position_feature_by_strand()` for strand-specific bands. Other
+  strategies provide category bands, pinned lanes, feature following,
+  inner and outer circular bands, transcript lanes, reading frames, site
+  spread and independent link-end offsets.
+- `layout_label_repel()` uses an ordered `region` and `fallback`. Set
+  `outer_size` on the label layer and use `overflow` for requests
+  with no feasible placement. Fixed labels permit intentional text overlap
+  by default. `export_ggchord_layout(stages = "position")` exposes
+  resolved positions, candidate choices and placement status.
+
 - `render_policy(mode = "adaptive")` reuses the measured size of a native
   legend placed alone on one side while comparing multi-legend layouts.
   It stops rendering finalists once later layouts cannot improve the result.

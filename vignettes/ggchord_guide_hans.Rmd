@@ -10,7 +10,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-<!-- Reviewed English source SHA-256: 127725b1ec24f2175bf56dd412eec0130b816248afadba2aa7193c0ab6cd0608 -->
+<!-- Reviewed English source SHA-256: 240ccf587cdb7045d80523fcbe8e8e654640632e088fc50770d4d4a3a958eb39 -->
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(eval = FALSE, collapse = TRUE)
@@ -62,7 +62,7 @@ comparison +
 
 ## 标注单序列圆图 {#circular-start}
 
-每个圆图面板只使用一条参考序列。这里的基因标签跟随唯一基因层上的显示位置。若有多个兼容的注释层，请给目标层指定 ID，再通过 `anchor_layer` 引用它。`layout_label_repel()` 围绕锚点调整文字位置。引导线由标签层的 `leader` 参数控制。
+每个圆图面板只使用一条参考序列。添加 `layout_annotations(scenario = "plasmid")` 后，区间特征和基因会在参考圈内分道。标签绑定名为 `genes` 的图层，默认依次尝试本体、圈内空位和圈外引线位置。标签层的 `leader` 参数控制引线。
 
 ```{r workflow-4}
 ref <- data.frame(accver = "map", length = 1000, topology = "circular")
@@ -73,9 +73,9 @@ features <- data.frame(
 
 ggchord() +
   geom_seq(data = ref) +
-  geom_gene(data = features, fill = "#277A73") +
-  geom_feature_label(aes(label = label), label_layout = layout_label_repel()) +
-  layout_sequences(angular_gap = 12) +
+  geom_gene(data = features, fill = "#277A73", id = "genes") +
+  geom_feature_label(aes(label = label), anchor_layer = "genes") +
+  layout_annotations(scenario = "plasmid") +
   coord_circular() +
   theme_ggchord_plasmid()
 ```

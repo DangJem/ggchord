@@ -236,11 +236,13 @@ ggchord_facet_layout <- function(plot) {
     }
     data
   }
-  layouts <- lapply(seq_len(nrow(panels)), function(panel) {
+  make_panel <- function(panel) {
     local <- backbones[[panel]]$displayed
     if (!length(local)) return(NULL)
     sub <- plot
     sub$facet <- ggplot2::facet_null()
+    sub$ggchord$complete_reference_ids <- plot$ggchord$complete_reference_ids %||%
+      plot$ggchord$data$seq_data$accver
     sub$ggchord$data$seq_data <- sub$ggchord$data$seq_data[
       match(local, sub$ggchord$data$seq_data$accver), , drop = FALSE]
     if (!is.null(sub$ggchord$display_instances))
@@ -289,9 +291,45 @@ ggchord_facet_layout <- function(plot) {
       }
       sub$ggchord$sequence_layout <- arrangement
     }
-    metrics <- ggchord_render_context()$facet_contexts
-    layout <- if (is.null(metrics)) compute_chord_geometry_prepared(sub) else
-      ggchord_with_render_context(metrics[[panel]], compute_chord_geometry_prepared(sub))
+    list(plot = sub, selected = selected, rows = panel_rows)
+  }
+  metrics <- ggchord_render_context()$facet_contexts
+  context <- function(panel, expr) {
+    if (is.null(metrics)) return(expr)
+    ggchord_with_render_context(metrics[[panel]], expr)
+  }
+  children <- lapply(seq_len(nrow(panels)), make_panel)
+  categories <- any(vapply(plot$layers, function(layer) {
+    position <- layer$ggchord_params$feature_position
+    identical(position$strategy, "feature_by_category") && position$settings$domain == "plot"
+  }, logical(1)))
+  if (categories) {
+    prepared <- lapply(seq_along(children), function(panel) {
+      child <- children[[panel]]
+      if (is.null(child)) return(NULL)
+      sub <- child$plot
+      if (isTRUE(sub$ggchord$sequence_layout$auto_row_gap))
+        sub$ggchord$sequence_layout$row_gap <- context(panel, ggchord_auto_row_gap(sub))
+      context(panel, ggchord_prepare_body_positions(sub, new.env(parent = emptyenv())))
+    })
+    domains <- ggchord_learn_position_domains(prepared)
+    plans <- lapply(seq_along(children), function(panel) {
+      context(panel, ggchord_resolve_body_positions(children[[panel]]$plot, prepared[[panel]], domains))
+    })
+    domains <- ggchord_position_domain_capacity(domains, plans)
+    for (panel in seq_along(children)) {
+      if (is.null(children[[panel]])) next
+      children[[panel]]$plot$ggchord$body_position_plan <- context(panel,
+        ggchord_resolve_body_positions(children[[panel]]$plot, prepared[[panel]], domains))
+    }
+  }
+  layouts <- lapply(seq_along(children), function(panel) {
+    child <- children[[panel]]
+    if (is.null(child)) return(NULL)
+    sub <- child$plot
+    selected <- child$selected
+    panel_rows <- child$rows
+    layout <- context(panel, compute_chord_geometry_prepared(sub))
     for (i in seq_along(sub$layers)) {
       layer <- sub$layers[[i]]
       id <- layer$ggchord_layer_id
@@ -373,7 +411,8 @@ ggchord_facet_layout <- function(plot) {
   for (field in c("axis_geometry", "axis_lines", "axis_ticks", "axis_selection",
       "sequence_display", "sequence_layout", "orientation_diagnostics", "radial_frames",
       "radial_endpoints", "gene_polys", "gene_labels", "gene_label_segments", "track_registry",
-      "connection_report", "track_axes", "track_diagnostics", "circular_annotation_registry", "collinear_label_diagnostics")) {
+      "connection_report", "track_axes", "track_diagnostics", "circular_annotation_registry",
+      "collinear_label_diagnostics", "body_positions", "annotation_positions")) {
     tables <- lapply(seq_along(layouts), function(i) with_panel(layouts[[i]][[field]], i))
     if (any(vapply(tables, is.data.frame, logical(1)))) result[[field]] <- ggchord_rbind_fill(tables)
   }

@@ -10,8 +10,9 @@ geom_site_label(
   stat = "identity",
   anchor_layer = auto_anchor(),
   position = NULL,
-  label_layout = layout_label_fixed(),
+  label_layout = ggplot2::waiver(),
   leader = "auto",
+  outer_size = NULL,
   ...,
   na.rm = FALSE,
   show.legend = FALSE,
@@ -35,6 +36,8 @@ geom_site_label(
 \item{leader}{How to route the optional label leader: \code{"auto"}, \code{"none"},
 \code{"straight"} or \code{"elbow"}. Set fixed \code{segment_colour}, \code{segment_linewidth},
 \code{segment_linetype} or \code{segment_alpha} through \code{...}.}
+
+\item{outer_size}{Optional initial size for outside labels, in millimetres.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
 

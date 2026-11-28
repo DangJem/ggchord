@@ -22,7 +22,8 @@ ggchord_link_route <- function(route, dots, caller) {
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position `"identity"` or [position_link_endpoints()] for independent
+#'   offsets along each endpoint's local reference normal.
 #' @param route Choose curved or straight routes, or a shared corridor where supported.
 #'   On a curved collinear route, an explicit positive `bulge` clears the high
 #'   coordinate end of intervening rows by that fraction of the longest visible
@@ -63,9 +64,8 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
   controls <- ggchord_link_route(route, ggchord_colour_dots(list(...), caller), caller)
   dots <- controls$dots
   controls$dots <- NULL
-  position <- ggchord_as_feature_position(position, caller)
-  if (ggchord_local_position(position) && !identical(position$placement, "offset"))
-    ggchord_stop(caller, ": use identity or position_offset()")
+  declared <- !missing(position)
+  position <- ggchord_as_feature_position(position, caller, allowed = "link_endpoints")
   ggchord_check_geom_params(dots, GeomChordLinkLine, caller, stat = stat)
   parameters <- ggchord_split_source_stat(stat, dots, GeomChordLinkLine)
   layer <- ggplot2::layer(
@@ -78,7 +78,7 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
   layer$ggchord_type <- "link"
   layer$ggchord_params <- list(id = id, type = "link", route = controls,
     link_type = if (controls$route == "straight") "straight" else "curve",
-    link_gap = 0, link_avoid = "none", feature_position = position,
+    link_gap = 0, link_avoid = "none", feature_position = position, position_explicit = declared,
     physical_layout = ggchord_local_position(position) || controls$route == "shared",
     link_branch = if (controls$route == "shared") "query" else "none",
     link_branch_fraction = 0.15, source_stat = parameters$stat)
@@ -138,11 +138,19 @@ ggchord_link_control_rows <- function(control, rows) {
   else control
 }
 
-ggchord_connection_offsets <- function(params, sequences, axis = NULL) {
-  offset <- ggchord_resolve_position_offset(params$feature_position$offset %||% 0,
-    sequences, "offset", "connection position")
-  units <- ggchord_units_per_mm(axis)
-  vapply(offset, function(value) unname(value[1L]) * units, numeric(1))
+ggchord_connection_offsets <- function(params, sequences, instances = NULL,
+                                       complete_instances = instances,
+                                       complete_sequences = sequences) {
+  position <- params$feature_position
+  data <- data.frame(accver = sequences)
+  layout <- list(display_instances = instances, complete_display_instances = complete_instances,
+    complete_reference_ids = complete_sequences)
+  resolve <- function(field) {
+    if (!identical(position$strategy, "link_endpoints"))
+      return(setNames(rep(0, length(sequences)), sequences))
+    setNames(ggchord_position_values(position, field, data, layout), sequences)
+  }
+  list(query = resolve("query_offset"), subject = resolve("subject_offset"))
 }
 
 ggchord_interval_front <- function(start, end) {
@@ -152,6 +160,7 @@ ggchord_interval_front <- function(start, end) {
 ggchord_link_geometry <- function(data, params, layout) {
   if (is.null(data)) ggchord_stop("geom_link_line(): supply data with qaccver/saccver/qpos/spos")
   ggchord_require_columns(data, c("qaccver", "saccver", "qpos", "spos"), "geom_link_line()")
+  ggchord_validate_position_controls(data, character(), "geom_link_line()")
   ref <- layout$sequence_reference
   rows <- which(data$qaccver %in% names(ref$lens) & data$saccver %in% names(ref$lens))
   for (pair in list(c("qaccver", "qpos"), c("saccver", "spos"))) {
@@ -160,23 +169,23 @@ ggchord_link_geometry <- function(data, params, layout) {
       ggchord_stop("geom_link_line(): positions must be finite and within sequence length")
   }
   if (isTRUE(layout$collinear)) return(ggchord_collinear_link_geometry(data, params, layout, rows))
-  gaps <- ggchord_connection_offsets(params, layout$seqs)
-  if (any(!is.finite(unlist(gaps)))) ggchord_stop("link_gap must contain finite numbers")
-  endpoints <- function(ids, positions) {
+  offsets <- ggchord_connection_offsets(params, layout$seqs, layout$display_instances,
+    layout$complete_display_instances, layout$complete_reference_ids)
+  endpoints <- function(ids, positions, end) {
     xy <- matrix(NA_real_, nrow = length(ids), ncol = 2L)
     for (id in unique(ids)) {
       at <- which(ids == id)
-      gap <- unname(gaps[[id]])
+      gap <- 0
       if (is.null(params$link_gap) && params$link_avoid != "none") {
         gap <- vapply(positions[at], ggchord_gap_profile, numeric(1),
           id = id, obstacles = layout$obstacles, avoid = "uniform", close_gap = gap)
       }
-      xy[at, ] <- ggchord_track_point(positions[at], id, gap, 0, layout)
+      xy[at, ] <- ggchord_track_point(positions[at], id, gap, offsets[[end]][[id]], layout)
     }
     xy
   }
-  query <- endpoints(as.character(data$qaccver[rows]), data$qpos[rows])
-  subject <- endpoints(as.character(data$saccver[rows]), data$spos[rows])
+  query <- endpoints(as.character(data$qaccver[rows]), data$qpos[rows], "query")
+  subject <- endpoints(as.character(data$saccver[rows]), data$spos[rows], "subject")
   out <- lapply(seq_along(rows), function(j) {
     i <- rows[j]
     q <- query[j, ]; s <- subject[j, ]
@@ -187,4 +196,86 @@ ggchord_link_geometry <- function(data, params, layout) {
   })
   if (!length(out)) return(data.frame(x = numeric(), y = numeric(), group = integer(), source_row = integer()))
   do.call(rbind, out)
+}
+
+ggchord_link_body_positions <- function(layout, plot) {
+  layers <- Filter(function(x) (x$ggchord_type %||% "") %in% c("link", "ribbon"), plot$layers)
+  records <- lapply(layers, function(layer) {
+    owner <- layer$ggchord_layer_id
+    type <- layer$ggchord_type
+    geometry <- layout$layer_geometry[[owner]][[type]]
+    if (!NROW(geometry)) return(NULL)
+    input <- layout$layer_inputs[[owner]][[type]]
+    position <- layer$ggchord_params$feature_position
+    name <- position$strategy %||% "identity"
+    explicit <- isTRUE(layer$ggchord_params$position_explicit)
+    groups <- split(seq_len(nrow(geometry)), geometry$group)
+    first <- vapply(groups, `[`, integer(1), 1L)
+    rows <- geometry$source_row[first]
+    keep <- !is.na(rows) & rows >= 1L & rows <= nrow(input)
+    groups <- groups[keep]
+    first <- first[keep]
+    rows <- rows[keep]
+    if (!length(rows)) return(NULL)
+    parts <- lengths(groups)
+    if (type == "ribbon") {
+      nq <- geometry$.q_n[first]
+      ns <- geometry$.s_n[first]
+      edge <- (parts - nq - ns) / 2
+      if (anyNA(edge) || any(edge < 0 | edge != trunc(edge)))
+        ggchord_stop("Ribbon layer '", owner, "' has an invalid front geometry")
+      q_front <- ceiling(nq / 2)
+      s_front <- nq + edge + ceiling(ns / 2)
+    } else {
+      q_front <- rep(1L, length(parts))
+      s_front <- parts
+    }
+    anchor <- function(vertices, index) {
+      row <- vertices[index]
+      c(x = geometry$x[row], y = geometry$y[row])
+    }
+    display <- Map(function(vertices, q, s)
+      list(query = anchor(vertices, q), subject = anchor(vertices, s)), groups, q_front, s_front)
+    q_ids <- as.character(input$qaccver[rows])
+    s_ids <- as.character(input$saccver[rows])
+    query <- ggchord_position_references(layout, q_ids)
+    subject <- ggchord_position_references(layout, s_ids)
+    source <- function(prefix, reference) {
+      fields <- if (type == "link") "pos" else c("start", "end")
+      values <- lapply(fields, function(field) {
+        key <- paste0(prefix, field)
+        original <- input[[paste0(".source_", key)]] %||%
+          input[[paste0(".window_source_", key)]] %||% input[[key]]
+        original[rows]
+      })
+      arguments <- c(list(accver = reference), setNames(values, fields))
+      do.call(Map, c(list(f = list), arguments))
+    }
+    anchors <- Map(function(q, s) list(query = q, subject = s),
+      source("q", query$source), source("s", subject$source))
+    members <- ggchord_link_source_members(input)[rows]
+    entity <- (input$link_id %||% input$source_hsp_id %||% rep(NA_character_, nrow(input)))[rows]
+    missing <- which(is.na(entity))
+    if (length(missing)) entity[missing] <- vapply(missing, function(i) {
+      relation <- anchors[[i]]
+      ggchord_annotation_key(paste(unlist(relation$query), collapse = "/"),
+        paste(unlist(relation$subject), collapse = "/"), paste(members[[i]], collapse = "/"))
+    }, character(1))
+    instance <- ggchord_annotation_key(query$instance, subject$instance)
+    offsets <- ggchord_connection_offsets(layer$ggchord_params, layout$seqs,
+      layout$display_instances, layout$complete_display_instances, layout$complete_reference_ids)
+    data.frame(owner_layer = owner, entity_id = as.character(entity),
+      placement_unit_id = ggchord_annotation_key(owner, instance, entity),
+      reference_id = ggchord_annotation_key(query$source, subject$source),
+      display_instance = instance,
+      query_reference_id = query$source, subject_reference_id = subject$source,
+      query_display_instance = query$instance, subject_display_instance = subject$instance,
+      declared_position = if (explicit) name else NA_character_,
+      resolved_position = name, default_origin = if (explicit) "explicit" else "identity",
+      body_region = "backbone", query_offset_mm = unname(offsets$query[q_ids]),
+      subject_offset_mm = unname(offsets$subject[s_ids]), status = "placed",
+      source_members = I(members), source_anchor = I(anchors), display_anchor = I(display),
+      stringsAsFactors = FALSE)
+  })
+  ggchord_rbind_fill(records)
 }

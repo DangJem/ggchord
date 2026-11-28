@@ -2,7 +2,7 @@
 % Please edit documentation in R/layout-export.R
 \name{export_ggchord_layout}
 \alias{export_ggchord_layout}
-\title{Export the source, mapped, statistical or rendered stages of a plot}
+\title{Export the source, mapped, statistical, position or rendered stages of a plot}
 \usage{
 export_ggchord_layout(
   plot,
@@ -21,7 +21,8 @@ export_ggchord_layout(
 \item{layers}{Optional layer IDs in the root, or a table with list-column
 panel_path and character layer_id. An empty path selects the root.}
 
-\item{stages}{Stage names: source, mapped, statistic and geometry.}
+\item{stages}{One or more of \code{"source"}, \code{"mapped"}, \code{"statistic"},
+\code{"position"} and \code{"geometry"}.}
 
 \item{width, height}{Optional target device dimensions, specified together.}
 
@@ -36,9 +37,17 @@ Per-layer stage tables, geometry components, stage status, reference
 and provenance information, diagnostics and measurement conditions.
 When the source stage is requested, provenance includes available
 lineage from \code{\link[=data_report]{data_report()}}.
+The position stage returns a table of logical placements, with one row
+for each body placement unit or annotation request. It includes source
+members, layer and view identity, the resolved policy and its origin,
+lane and offsets, candidate and selected regions, and the final status.
+Display anchors, symbols, leader attachments and text positions are
+list-columns with coordinates in mm from the lower-left panel corner.
+Text directions are in degrees. Source anchors retain biological units.
+When dimensions are omitted the position stage uses an estimated device.
 }
 \description{
-Export the source, mapped, statistical or rendered stages of a plot
+Export the source, mapped, statistical, position or rendered stages of a plot
 }
 \details{
 Fusion export records failed views by path and failed root
@@ -76,6 +85,6 @@ p_basic <- ggchord(seqs) + geom_seq() +
   geom_gene(data = genes) + coord_collinear()
 
 export_ggchord_layout(p_basic, stages = c("source", "statistic"))
-export_ggchord_layout(p_basic, stages = "geometry",
+export_ggchord_layout(p_basic, stages = c("position", "geometry"),
   width = 8, height = 5, units = "in", device = "pdf")
 }

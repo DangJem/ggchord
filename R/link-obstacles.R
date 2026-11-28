@@ -27,15 +27,13 @@ ggchord_backbone_clearance <- function(plot, ids) {
     if (!identical(layer$ggchord_type, "seq")) next
     params <- layer$ggchord_params
     thickness <- params$seq_thickness_mm
-    offset <- params$feature_position$offset %||% 0
     if (!is.null(instances)) {
       thickness <- ggchord_instance_param(thickness, instances)
-      offset <- ggchord_instance_param(offset, instances)
     }
     half <- if (identical(params$seq_style, "single")) 0 else
       process_sequence_param(thickness, ids, "thickness", 1) / 2
-    shift <- ggchord_resolve_position_offset(offset, ids, "offset", "geom_seq()")
-    shift <- vapply(shift, function(x) unname(x[1L]), numeric(1))
+    shift <- ggchord_position_values(params$feature_position, "offset",
+      data.frame(accver = ids), plot$ggchord)
     mapping <- if (isTRUE(layer$inherit.aes)) plot$mapping else NULL
     edge <- half + ggchord_outline_half_mm(layer, mapping)
     positive[] <- pmax(positive, shift + edge)

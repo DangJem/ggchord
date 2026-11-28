@@ -634,7 +634,7 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "identity / position_offset",
+          "format": "identity / position_feature_offset",
           "description": "A compatible Position for placement of the layer geometry."
         },
         {
@@ -684,7 +684,7 @@
           "description": "Position on the entity or reference path that anchors the text."
         },
         {
-          "format": "identity / position_offset",
+          "format": "identity / position_feature_offset",
           "description": "Position adjustment. For bound labels, leave this unset to follow the target layer."
         },
         {
@@ -738,12 +738,12 @@
           "description": "Optional reference table or function selecting from the registered reference."
         },
         {
-          "format": "identity / position_offset",
+          "format": "identity / position_feature_offset",
           "description": "Position adjustment. For bound labels, leave this unset to follow the target layer."
         },
         {
-          "format": "LabelLayout",
-          "description": "A fixed or repelled label layout declaration."
+          "format": "fixed label layout",
+          "description": "The default anchors horizontal text at the centre with zero displacement."
         },
         {
           "format": "named arguments",
@@ -796,7 +796,7 @@
           "description": "Physical size of the symbol in millimetres."
         },
         {
-          "format": "identity / position_offset",
+          "format": "identity / position_feature_offset",
           "description": "A compatible Position for placement of the layer geometry."
         },
         {
@@ -857,8 +857,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "compatible Position or omitted",
+          "description": "The generic scene keeps interval features on the reference. The plasmid scene places them inside the ring. Site and cut locations use their true anchors by default."
         },
         {
           "format": "named arguments",
@@ -919,8 +919,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "compatible Position or omitted",
+          "description": "The generic scene separates biological strands. The plasmid scene places both strands inside the ring."
         },
         {
           "format": "named arguments",
@@ -981,8 +981,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "compatible Position or omitted",
+          "description": "The default keeps primer intervals on the reference in both scenes."
         },
         {
           "format": "named arguments",
@@ -1043,8 +1043,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "compatible Position or omitted",
+          "description": "The default highlights the source interval along the reference."
         },
         {
           "format": "numeric in [0,1] / mapped aesthetic",
@@ -1113,12 +1113,16 @@
           "description": "Position adjustment. For bound labels, leave this unset to follow the target layer."
         },
         {
-          "format": "LabelLayout",
-          "description": "A fixed or repelled label layout declaration."
+          "format": "label layout or omitted",
+          "description": "Omission resolves a label policy from the view and anchor. A supplied layout determines the candidate regions or fixed offsets."
         },
         {
           "format": "character(1)",
           "description": "Choose `\"auto\"`, `\"none\"`, `\"straight\"` or `\"elbow\"`. Automatic leaders connect displaced labels where appropriate."
+        },
+        {
+          "format": "positive physical length or NULL",
+          "description": "Initial size for outside label candidates. NULL uses the ordinary size. An explicit value requires an unmapped size."
         },
         {
           "format": "named arguments",
@@ -1142,7 +1146,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "An independent layer may supply its own label table. An anchored layer follows the target feature layer after its Stat and Position and matches by a stable entity ID or by a matching source file and original row. The text layout operates around the anchor.\n\nFor a segmented feature, the middle anchor follows the occupied segments. A segment crossing the circular origin keeps its label near the seam.\n\nIn circular coordinates, text outside the sequence ring uses bold type by default. An explicit or mapped fontface takes priority. A filled exterior label has a visible outline, including when it is placed with a fixed layout.\n\nNearby inward callouts can adjust their arc positions and rows together to keep text clear of other leaders.",
+      "details": "An independent layer may supply its own label table. An anchored layer follows the target feature layer after its Stat and Position and matches by a stable entity ID or by a matching source file and original row. The text layout operates around the anchor.\n\nFor a segmented feature, the middle anchor follows the occupied segments. A segment crossing the circular origin keeps its label near the seam.\n\nA bound label reads the target’s final placement. The default generic layout searches nearby. The plasmid defaults use the anchor role and body region to select ordered region candidates.",
       "errors": "Unknown or ambiguous anchors and unsupported Stats on an anchored label are errors.",
       "roles": [
         "Reference identities that locate source observations.",
@@ -1182,12 +1186,16 @@
           "description": "Position adjustment. For bound labels, leave this unset to follow the target layer."
         },
         {
-          "format": "LabelLayout",
-          "description": "A fixed or repelled label layout declaration."
+          "format": "label layout or omitted",
+          "description": "Omission resolves a label policy from the view and anchor. A supplied layout determines the candidate regions or fixed offsets."
         },
         {
           "format": "character(1)",
           "description": "Choose `\"auto\"`, `\"none\"`, `\"straight\"` or `\"elbow\"`. Automatic leaders connect displaced labels where appropriate."
+        },
+        {
+          "format": "positive physical length or NULL",
+          "description": "Initial size for outside label candidates. NULL uses the ordinary size. An explicit value requires an unmapped size."
         },
         {
           "format": "named arguments",
@@ -1211,7 +1219,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use the feature label layer with gene-oriented defaults. Anchor to the feature layer when the label should follow its side and lane, including when the label data are filtered.\n\nIn circular coordinates, text outside the sequence ring uses bold type by default. An explicit or mapped fontface takes priority. A filled exterior label has a visible outline, including when it is placed with a fixed layout.",
+      "details": "Use the feature label layer with gene-oriented defaults. Anchor to the feature layer when the label should follow its side and lane, including when the label data are filtered.\n\nA bound label reads the target’s final placement. The default generic layout searches nearby. The plasmid defaults use the anchor role and body region to select ordered region candidates.",
       "errors": "The target and subset need compatible unique identities. A label does not modify the gene position.",
       "roles": [
         "Reference identities that locate source observations.",
@@ -1251,12 +1259,16 @@
           "description": "Position adjustment. For bound labels, leave this unset to follow the target layer."
         },
         {
-          "format": "LabelLayout",
-          "description": "A fixed or repelled label layout declaration."
+          "format": "label layout or omitted",
+          "description": "Omission resolves a label policy from the view and anchor. A supplied layout determines the candidate regions or fixed offsets."
         },
         {
           "format": "character(1)",
           "description": "Choose `\"auto\"`, `\"none\"`, `\"straight\"` or `\"elbow\"`. Automatic leaders connect displaced labels where appropriate."
+        },
+        {
+          "format": "positive physical length or NULL",
+          "description": "Initial size for outside label candidates. NULL uses the ordinary size. An explicit value requires an unmapped size."
         },
         {
           "format": "named arguments",
@@ -1280,7 +1292,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use the binding interval and strand when positioning text relative to the primer's directional end. A named primer layer can provide the anchor after layout.",
+      "details": "Use the binding interval and strand when positioning text relative to the primer's directional end. A named primer layer can provide the anchor after layout.\n\nA bound label reads the target’s final placement. The default generic layout searches nearby. The plasmid defaults use the anchor role and body region to select ordered region candidates.",
       "errors": "The target must be identifiable and the directional position must be supported by the supplied evidence.",
       "roles": [
         "Reference identities that locate source observations.",
@@ -1316,8 +1328,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "compatible Position or omitted",
+          "description": "The default keeps the symbol on the reference. To move only the symbol, use a compatible offset or site spread."
         },
         {
           "format": "named arguments",
@@ -1341,7 +1353,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Provide a reference and one-based `pos`. The tick is a normal stroke. Point, diamond and block draw a circle, diamond and square at `pos`. A lollipop draws a stem in the positive normal direction and places its circular head 1.5 times the layer size from the anchor. `position_offset()` shifts the mark. Use `shape_feature()` for part dimensions and paint.",
+      "details": "Provide a reference and one-based `pos`. The tick is a normal stroke. Point, diamond and block draw a circle, diamond and square at `pos`. A lollipop draws a stem in the positive normal direction and places its circular head 1.5 times the layer size from the anchor. `position_feature_offset()` shifts the mark. Use `shape_feature()` for part dimensions and paint.",
       "errors": "Positions must lie on the reference. Use a supported shape; fill applies to point, diamond, block and lollipop.",
       "roles": [
         "Reference identity. One-based source position.",
@@ -1377,8 +1389,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "compatible Position or omitted",
+          "description": "Use the identity Position to keep the true interbase cut contacts fixed."
         },
         {
           "format": "named arguments",
@@ -1438,12 +1450,16 @@
           "description": "Position adjustment. For bound labels, leave this unset to follow the target layer."
         },
         {
-          "format": "LabelLayout",
-          "description": "A fixed or repelled label layout declaration."
+          "format": "label layout or omitted",
+          "description": "Omission resolves a label policy from the view and anchor. A supplied layout determines the candidate regions or fixed offsets."
         },
         {
           "format": "character(1)",
           "description": "Choose `\"auto\"`, `\"none\"`, `\"straight\"` or `\"elbow\"`. Automatic leaders connect displaced labels where appropriate."
+        },
+        {
+          "format": "positive physical length or NULL",
+          "description": "Initial size for outside label candidates. NULL uses the ordinary size. An explicit value requires an unmapped size."
         },
         {
           "format": "named arguments",
@@ -1467,7 +1483,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use a site table with a label or anchor to a named site layer. The source point and text placement are separate contracts.",
+      "details": "Use a site table with a label or anchor to a named site layer. The source point and text placement are separate contracts.\n\nA bound label reads the target’s final placement. The default generic layout searches nearby. The plasmid defaults use the anchor role and body region to select ordered region candidates.",
       "errors": "An anchored label needs an existing site with an unambiguous identity.",
       "roles": [
         "Reference identity. One-based source position.",
@@ -1494,8 +1510,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "compatible Position or omitted",
+          "description": "Use identity for zero additional offset, or position_link_endpoints() to offset the query and subject separately."
         },
         {
           "format": "character(1)",
@@ -1550,8 +1566,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "compatible Position or omitted",
+          "description": "Use identity for zero additional offset, or position_link_endpoints() to offset the query and subject separately."
         },
         {
           "format": "character(1)",
@@ -2477,8 +2493,8 @@
           "description": "Signed displacement in millimetres along the reference path."
         },
         {
-          "format": "character(1)",
-          "description": "Policy for overlapping fixed labels."
+          "format": "character",
+          "description": "Use allow to permit intentional text overlap or hide to hide a conflicting optional label."
         },
         {
           "format": "character(1)",
@@ -2497,11 +2513,19 @@
     },
     "layout_label_repel": {
       "title": "Configure repelling label placement",
-      "intro": "Arrange text around an anchor by checking available space, wrapping and overlap.",
+      "intro": "Place labels using ordered regions and an explicit fit policy.",
       "arguments": [
         {
-          "format": "character(1)",
-          "description": "Repel arrangement appropriate to the panel projection."
+          "format": "character",
+          "description": "First permitted area, one of on_feature, adjacent, inside or outside."
+        },
+        {
+          "format": "character vector",
+          "description": "Further permissible regions in the order to try them."
+        },
+        {
+          "format": "character",
+          "description": "Use local for bounded placement. Outside can also use columns. Auto chooses a legal arrangement for each region."
         },
         {
           "format": "character(1)",
@@ -2520,8 +2544,8 @@
           "description": "Minimum clearance around a label in millimetres."
         },
         {
-          "format": "character(1)",
-          "description": "The default, wrap, preserves the supplied font size, as does none. Select shrink or wrap_shrink to allow individual labels to become smaller."
+          "format": "character",
+          "description": "Use none, wrap, shrink or wrap_shrink. Each new region starts with the original label and initial size."
         },
         {
           "format": "positive integer / NULL",
@@ -2536,74 +2560,13 @@
           "description": "Minimum text size in policies that can shrink text."
         },
         {
-          "format": "nonnegative integer / Inf",
-          "description": "Maximum number of conflicts permitted before hiding a label."
-        },
-        {
-          "format": "positive mm / absolute grid unit / NULL",
-          "description": "Optional font size for labels outside a circular backbone. NULL uses the size supplied by the label layer. Inward fitting keeps its own size and limits. A mapped size takes precedence."
+          "format": "character",
+          "description": "Use report, hide or overlap when no collision-free candidate fits. Overlap requires permission from both text requests and all hard constraints still apply."
         }
       ],
       "value": "A placement declaration for compatible ggchord layers.",
-      "details": "Keep anchors fixed while resolving text overlaps within the allowed physical offsets. Leaders and sizing have their own visual settings.\n\nIn a circular panel, compatible feature, primer and site labels share the space around the perimeter. Text that fits on its feature can stay on the ring. Fixed positions and explicitly constrained directions retain their own placement rules.\n\nIn a circular panel, local inward labels can slide along an arc while the leader stays on the radial line. The leader ends beside a visible glyph on that line. Deeper rows are available when a nearby label still cannot fit. Automatic inward leaders crossing another label are dashed and draw below the features and text. An explicit segment_linetype takes priority. In a crowded sector, adjacent callouts can adjust their positions and rows together without changing their anchors or text sizes.",
-      "errors": "Inconsistent limits and options that do not belong to the supported repel strategy are errors.",
-      "roles": [],
-      "example_setup": ""
-    },
-    "position_offset": {
-      "title": "Offset marks along a local normal",
-      "intro": "Offset marks along a local normal.",
-      "arguments": [
-        {
-          "format": "finite mm / absolute grid unit / flexible specification; default 0",
-          "description": "Signed local-normal offset. Negative values place the shared band inside a circular sequence and positive values place it outside. Use one value for all sequences, a named vector keyed by `accver`, or an existing equivalent list of scalar offsets. An unnamed vector must have one entry per sequence; omitted names receive zero."
-        }
-      ],
-      "value": "A ggplot2 Position object.",
-      "details": "Use millimetres. Positive offset is outward on a circular path, up on a horizontal path and right on a vertical path. Display reversal does not redefine the positive side.",
-      "errors": "Use a geometry with a sequence reference path and resolve named offsets to known identities.",
-      "roles": [],
-      "example_setup": ""
-    },
-    "position_strand": {
-      "title": "Choose physical placement by biological strand",
-      "intro": "Choose physical placement by biological strand.",
-      "arguments": [
-        {
-          "format": "nonnegative scalar mm / signed strand mapping / nested specification; default 1",
-          "description": "A finite scalar or a flexible per-sequence/per-strand specification."
-        }
-      ],
-      "value": "A ggplot2 Position object.",
-      "details": "Choose signed physical offsets for known plus and minus strands. Display orientation does not rotate the meaning of a biological strand.",
-      "errors": "The layer needs a compatible strand field and placement policy for unknown strand.",
-      "roles": [],
-      "example_setup": ""
-    },
-    "position_feature_stack": {
-      "title": "Assign overlapping features to lanes",
-      "intro": "Assign overlapping features to lanes.",
-      "arguments": [
-        {
-          "format": "nonnegative mm / absolute grid unit / flexible specification; default 1",
-          "description": "Minimum physical gap between adjacent lanes, in millimetres."
-        },
-        {
-          "format": "compatible Position object; default position_identity()",
-          "description": "Placement applied before lane assignment."
-        },
-        {
-          "format": "character; default \"positive\"",
-          "description": "Placement direction, including strand-dependent lanes."
-        },
-        {
-          "format": "character(1)",
-          "description": "Use `\"source\"` to sort by source interval and stable ID. Use `\"priority\"` to prefer higher `display_priority` and then longer occupied intervals."
-        }
-      ],
-      "value": "A placement declaration for compatible ggchord layers.",
-      "details": "Resolve overlapping source intervals within each reference and facet. Lane spacing is physical. Anchored labels can follow the resulting feature position.\n\nWhen base_position is omitted for an inward circular stack, the first lane clears the measured extent of the visible sequence axis. Local repelled labels can widen the gaps between inward lanes according to their measured size and available radius. An explicit base position takes priority.",
-      "errors": "Lane settings must be compatible with the feature geometry. Invalid offsets and interval records are reported.",
+      "details": "A label can try its body's text area, nearby space, or the free space inside or outside a circular reference. Fallback uses the same label identity and source anchor. Adjacent placement searches a bounded neighbourhood. Candidates are measured with their text, padding and any box. Overlap policies decide the final status when the permitted region choices run out.",
+      "errors": "Columns require an outside region. Inside and outside need a radial reference frame. On-feature placement uses a bound, measurable body. An explicit strategy uses exactly its declared region and fallback order.",
       "roles": [],
       "example_setup": ""
     },
@@ -4474,7 +4437,7 @@
     },
     "export_ggchord_layout": {
       "title": "Export source, mapped, statistic and geometry stages",
-      "intro": "Export source, mapped, statistic and geometry stages.",
+      "intro": "Export source, mapped, statistic, position and geometry stages.",
       "arguments": [
         {
           "format": "ggchord / Fusion / registered character plot",
@@ -4486,7 +4449,7 @@
         },
         {
           "format": "character vector",
-          "description": "Stage names: source, mapped, statistic and geometry."
+          "description": "Request source, mapped, statistic, position or geometry. Geometry is the default."
         },
         {
           "format": "positive number / NULL",
@@ -4506,7 +4469,7 @@
         }
       ],
       "value": "Per-layer stage tables, geometry components, stage status, reference and provenance information, diagnostics and measurement conditions.",
-      "details": "Select layers by ID and nested panel path. Source-only export uses the layer's source contract. Physical geometry needs both dimensions; a device-backed measurement is recorded separately from an estimate.\n\nWith the source stage selected, each layer’s `provenance` includes available `data_report()` lineage. The stage tables retain their original roles.\n\nA Fusion export reports the requested and effective Magnify levels and the actually displayed residue cells, including their view path and source positions.",
+      "details": "Select layers by ID and nested panel path. Source-only export uses the layer's source contract. Physical geometry needs both dimensions; a device-backed measurement is recorded separately from an estimate.\n\nWith the source stage selected, each layer’s `provenance` includes available `data_report()` lineage. The stage tables retain their original roles.\n\nA Fusion export reports the requested and effective Magnify levels and the actually displayed residue cells, including their view path and source positions.\n\nThe position stage reports one row per body placement unit or label request. Physical positions use millimetres from the bottom left of the panel; source anchors retain biological coordinates.",
       "errors": "Unknown stages or layer paths and partial dimensions fail. Failed Fusion ribbons and panels identify their path, while valid components remain available.",
       "roles": [],
       "example_setup": ""
@@ -4627,7 +4590,7 @@
         }
       ],
       "value": "A structured issue table and measurement conditions.",
-      "details": "Without dimensions, check structural conditions such as feature bounds and Fusion leaf references. With a target device and dimensions, inspect fit, guides and text metrics. Severity, component and location are reported.",
+      "details": "Without dimensions, check structural conditions such as feature bounds and Fusion leaf references. With a target device and dimensions, inspect fit, guides and text metrics. Severity, component and location are reported.\n\nInspect placement, fallback, hidden and unplaced results at the intended size.",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -4649,7 +4612,7 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "identity / position_offset",
+          "format": "identity / position_feature_offset",
           "description": "A compatible Position for placement of the layer geometry."
         },
         {
@@ -5285,6 +5248,461 @@
       "errors": "Unknown views, ambiguous endpoints and conflicting units are errors.",
       "roles": [],
       "example_setup": ""
+    },
+    "position_feature_offset": {
+      "title": "Offset an annotation along the reference normal",
+      "intro": "Offset an annotation along the reference normal.",
+      "arguments": [
+        {
+          "format": "signed physical length",
+          "description": "Normal distance in mm or an absolute grid unit."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Supply a signed length or map a per-unit `position_offset` in millimetres. This leaves the source interval, site or independent label anchor in its coordinate system. Use an automatic lane policy when you need body separation.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_feature_avoid_overlap": {
+      "title": "Separate overlapping feature bodies",
+      "intro": "Separate overlapping feature bodies.",
+      "arguments": [
+        {
+          "format": "character",
+          "description": "Local side, positive or negative. Site spread also supports both."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap from the visible reference backbone."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap between lanes. For manual lanes or frames it determines a pitch only if lane_pitch is omitted."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Additional space along the reference path for collision checks."
+        },
+        {
+          "format": "character",
+          "description": "Measure along-path occupancy using geometry, segments or span."
+        },
+        {
+          "format": "character",
+          "description": "Allocate in source order or favour larger position_priority values."
+        },
+        {
+          "format": "positive integer or Inf",
+          "description": "Maximum lane count in each allocation partition."
+        },
+        {
+          "format": "character or NULL",
+          "description": "An optional pool name for compatible lane allocations."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Place complete units on the chosen side. Map `position_lane` to reserve one-based lanes before placing automatic units. Infeasible pins and lane limits are errors.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_feature_by_category": {
+      "title": "Allocate annotation bands by category",
+      "intro": "Allocate annotation bands by category.",
+      "arguments": [
+        {
+          "format": "character vector or NULL",
+          "description": "Explicit category order."
+        },
+        {
+          "format": "character",
+          "description": "Local side, positive or negative. Site spread also supports both."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap from the visible reference backbone."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap between bands."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap between lanes. For manual lanes or frames it determines a pitch only if lane_pitch is omitted."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Additional space along the reference path for collision checks."
+        },
+        {
+          "format": "character",
+          "description": "Use separate to allocate within a band or keep to retain intentional overlap."
+        },
+        {
+          "format": "character",
+          "description": "Measure along-path occupancy using geometry, segments or span."
+        },
+        {
+          "format": "character",
+          "description": "Allocate in source order or favour larger position_priority values."
+        },
+        {
+          "format": "character",
+          "description": "Train categories across the plot or within each panel."
+        },
+        {
+          "format": "logical",
+          "description": "Drop unused categories when TRUE."
+        },
+        {
+          "format": "positive integer or Inf",
+          "description": "Maximum lane count in each allocation partition."
+        },
+        {
+          "format": "character or NULL",
+          "description": "An optional pool name for compatible lane allocations."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Map `position_category` independently of colour and fill. Set an explicit order with `levels`, or use factor levels or sorted character values. By default, compatible panels share the category domain and retain empty bands.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_feature_manual_lanes": {
+      "title": "Place annotations in numbered lanes",
+      "intro": "Place annotations in numbered lanes.",
+      "arguments": [
+        {
+          "format": "character",
+          "description": "Local side, positive or negative. Site spread also supports both."
+        },
+        {
+          "format": "positive physical length or NULL",
+          "description": "Uniform spacing between lane centres. NULL derives it from the largest body thickness and lane_gap."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap from the visible reference backbone."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap between lanes. For manual lanes or frames it determines a pitch only if lane_pitch is omitted."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Map `position_lane` to one-based lane numbers. Numbers 1, 3 and 6 leave room for the unused lanes. Use `lane_pitch` to set an exact physical distance between consecutive lane centres.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_feature_follow": {
+      "title": "Reuse the placement of a target layer",
+      "intro": "Reuse the placement of a target layer.",
+      "arguments": [
+        {
+          "format": "layer ID",
+          "description": "Name of the target body layer."
+        },
+        {
+          "format": "character vector or NULL",
+          "description": "Use common key names, or names on the current layer mapped to columns of the target. NULL uses canonical identity."
+        },
+        {
+          "format": "signed physical length",
+          "description": "Normal distance in mm or an absolute grid unit."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Name the target layer and match by stable identity or declared `by` columns. The follower inherits the final placement before adding its offset. Cyclic or ambiguous dependencies fail.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_feature_by_strand": {
+      "title": "Separate biological strands into bands",
+      "intro": "Separate biological strands into bands.",
+      "arguments": [
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap from the visible reference backbone."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap between lanes. For manual lanes or frames it determines a pitch only if lane_pitch is omitted."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Additional space along the reference path for collision checks."
+        },
+        {
+          "format": "character",
+          "description": "Use separate to allocate within a band or keep to retain intentional overlap."
+        },
+        {
+          "format": "character",
+          "description": "Choose center, positive, negative or error for unknown strands."
+        },
+        {
+          "format": "character",
+          "description": "Choose center, positive, negative or error for bidirectional strands."
+        },
+        {
+          "format": "character",
+          "description": "Measure along-path occupancy using geometry, segments or span."
+        },
+        {
+          "format": "character",
+          "description": "Allocate in source order or favour larger position_priority values."
+        },
+        {
+          "format": "positive integer or Inf",
+          "description": "Maximum lane count in each allocation partition."
+        },
+        {
+          "format": "character or NULL",
+          "description": "An optional pool name for compatible lane allocations."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Positive and negative strands use the corresponding sides of the reference path. Neutral and bidirectional units default to a band centred on the backbone. Display reversal preserves biological strand. This is the generic gene default.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_plasmid_inside": {
+      "title": "Place feature bodies inside the circular reference",
+      "intro": "Place feature bodies inside the circular reference.",
+      "arguments": [
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap from the visible reference backbone."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap between lanes. For manual lanes or frames it determines a pitch only if lane_pitch is omitted."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Additional space along the reference path for collision checks."
+        },
+        {
+          "format": "character",
+          "description": "Measure along-path occupancy using geometry, segments or span."
+        },
+        {
+          "format": "character",
+          "description": "Allocate in source order or favour larger position_priority values."
+        },
+        {
+          "format": "positive integer or Inf",
+          "description": "Maximum lane count in each allocation partition."
+        },
+        {
+          "format": "character or NULL",
+          "description": "An optional pool name for compatible lane allocations."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Allocate the body inside the circular backbone and outside reserved centre space. An anchored label can use an outside fallback while the body keeps its lane.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_plasmid_outside": {
+      "title": "Place feature bodies outside the circular reference",
+      "intro": "Place feature bodies outside the circular reference.",
+      "arguments": [
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap from the visible reference backbone."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap between lanes. For manual lanes or frames it determines a pitch only if lane_pitch is omitted."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Additional space along the reference path for collision checks."
+        },
+        {
+          "format": "character",
+          "description": "Measure along-path occupancy using geometry, segments or span."
+        },
+        {
+          "format": "character",
+          "description": "Allocate in source order or favour larger position_priority values."
+        },
+        {
+          "format": "positive integer or Inf",
+          "description": "Maximum lane count in each allocation partition."
+        },
+        {
+          "format": "character or NULL",
+          "description": "An optional pool name for compatible lane allocations."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Allocate both strands outside the circular backbone. In the plasmid scene an omitted label layout tries the feature and then an outside callout.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_transcript_lanes": {
+      "title": "Keep transcript components together",
+      "intro": "Keep transcript components together.",
+      "arguments": [
+        {
+          "format": "character",
+          "description": "Local side, positive or negative. Site spread also supports both."
+        },
+        {
+          "format": "logical",
+          "description": "Allow noncolliding transcripts to reuse lanes."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap from the visible reference backbone."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap between lanes. For manual lanes or frames it determines a pitch only if lane_pitch is omitted."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Additional space along the reference path for collision checks."
+        },
+        {
+          "format": "character",
+          "description": "Measure along-path occupancy using geometry, segments or span."
+        },
+        {
+          "format": "character",
+          "description": "Allocate in source order or favour larger position_priority values."
+        },
+        {
+          "format": "positive integer or Inf",
+          "description": "Maximum lane count in each allocation partition."
+        },
+        {
+          "format": "character or NULL",
+          "description": "An optional pool name for compatible lane allocations."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Map a transcript identifier to `position_unit`. Exons and other parts of that transcript retain their relative positions. Each transcript receives its own lane unless compaction is explicitly enabled.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_reading_frames": {
+      "title": "Place annotations in six biological frame slots",
+      "intro": "Place annotations in six biological frame slots.",
+      "arguments": [
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap from the visible reference backbone."
+        },
+        {
+          "format": "positive physical length or NULL",
+          "description": "Uniform spacing between lane centres. NULL derives it from the largest body thickness and lane_gap."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap between lanes. For manual lanes or frames it determines a pitch only if lane_pitch is omitted."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Map a signed frame from −3 to +3, excluding zero. The magnitude identifies the lane on the matching side. The frame stays fixed through subset selection and display reversal.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_site_spread": {
+      "title": "Separate site symbols while preserving true anchors",
+      "intro": "Separate site symbols while preserving true anchors.",
+      "arguments": [
+        {
+          "format": "character",
+          "description": "Spread site symbols along the local normal or tangent."
+        },
+        {
+          "format": "character",
+          "description": "Local side, positive or negative. Site spread also supports both."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Maximum symbol movement in millimetres."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Additional space along the reference path for collision checks."
+        },
+        {
+          "format": "character",
+          "description": "Allocate in source order or favour larger position_priority values."
+        },
+        {
+          "format": "character or NULL",
+          "description": "An optional pool name for compatible lane allocations."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Move site symbols deterministically within a physical limit along the normal or tangent. A stem connects a moved symbol to its true site. Label anchors remain at the site.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "position_link_endpoints": {
+      "title": "Set independent query and subject offsets",
+      "intro": "Set independent query and subject offsets.",
+      "arguments": [
+        {
+          "format": "signed physical length",
+          "description": "Local normal offset for the query endpoint."
+        },
+        {
+          "format": "signed physical length",
+          "description": "Local normal offset for the subject endpoint."
+        }
+      ],
+      "value": "A ggplot2 Position for a compatible ggchord layer.",
+      "details": "Give each endpoint its own signed normal offset in millimetres. The endpoints can use different offsets on the same reference. Source coordinates, pairing and direction remain queryable.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
+    },
+    "layout_annotations": {
+      "title": "Set view-level annotation defaults",
+      "intro": "Set view-level annotation defaults.",
+      "arguments": [
+        {
+          "format": "character",
+          "description": "Use generic or plasmid."
+        },
+        {
+          "format": "nonnegative physical length or NULL",
+          "description": "Minimum reserved centre radius in addition to measured centre content."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum padding around the centre reservation."
+        },
+        {
+          "format": "nonnegative physical length",
+          "description": "Minimum gap between bands."
+        },
+        {
+          "format": "character",
+          "description": "Use error for unplaced optional labels or warn for an incomplete preview with diagnostics."
+        }
+      ],
+      "value": "An annotation policy for addition to a ggchord view.",
+      "details": "The generic scene keeps ordinary interval features on the reference and gives genes strand-specific lanes. The plasmid scene defaults to inner interval features and genes and chooses label regions from each anchor's body region. An explicit Position or label layout wins. Each Fusion view uses its own policy.",
+      "errors": "",
+      "roles": [],
+      "example_setup": ""
     }
   },
   "families": {
@@ -5312,7 +5730,7 @@
     "geom_track": "Quantitative track layers",
     "annotation_seq_scalebar": "Sequence scale bars",
     "layout_label_fixed": "Label placement",
-    "position_offset": "Feature positions",
+    "position_feature_offset": "Annotation positions",
     "stat_coverage": "Interval coverage",
     "scale_for": "Scope a scale to layers or tracks",
     "scale_colour_sequence": "Sequence, feature and identity palettes",
@@ -5344,7 +5762,8 @@
     "scales_ggchord": "Opt into traditional ggchord palettes",
     "pal_ggchord": "Categorical ggchord colours",
     "scale_colour_ggchord": "Categorical ggchord colour scale",
-    "fusion_magnify_auto": "Source-aligned magnification"
+    "fusion_magnify_auto": "Source-aligned magnification",
+    "layout_annotations": "Annotation layout policy"
   },
   "articles": {
     "geom_seq": {
@@ -5354,7 +5773,7 @@
         "geometry": "Only in `geom_seq()`. With `\"auto\"`, use a double path in [`coord_circular()`](coord_circular.html#api-coord_circular) and a single line in other supported projections. Set `\"line\"`, `\"double\"` or `\"band\"` explicitly when the backbone style matters.",
         "thickness": "Only in `geom_seq()`, for a double path or a band. Positive distance in millimetres or absolute grid units (default 1 mm). For double lines it is the separation between paths. For bands it is the band width. Use a vector named by `accver` to vary it by sequence. A single line uses the `linewidth` aesthetic.",
         "stat": "Both functions require an identity Stat (default `\"identity\"`).",
-        "position": "Use the identity Position (default) or [`position_offset()`](position_offset.html#api-position_offset) to displace the backbone.",
+        "position": "Use the identity Position (default) or [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) to displace the backbone.",
         "...": "Named styles and layer parameters such as `colour`, `linewidth` and `linetype`. A band also accepts `fill`. For a directional line, use `colour` for both the path and arrowhead.",
         "arrow": "An explicit argument to `geom_seq_arrow()`. Supply a `grid::arrow()` specification or use `NULL` for a plain line. The arrow follows the reference orientation shown by [`layout_sequences()`](layout_sequences.html#parameter-orientation). For explicit control on the basic backbone, pass `arrow` through `...` with `geom_seq(geometry = \"line\")`."
       },
@@ -5376,7 +5795,7 @@
       "intro": "Label a registered reference along its path with `geom_seq_label()`. Use `geom_seq_label_center()` for text at the centre of a single-reference circular map. It sets `anchor = \"center\"` with the same horizontal fixed layout as the general entry point.",
       "arguments": {
         "anchor": "Only in `geom_seq_label()`. Choose `\"start\"`, `\"middle\"` (default) or `\"end\"` on the reference path, or `\"center\"` for the centre of a circular map. The centre shortcut fixes this argument to `\"center\"`.",
-        "position": "Defaults to `\"identity\"`. Use [`position_offset()`](position_offset.html#api-position_offset) to offset a path label. Centre labels require the identity Position.",
+        "position": "Defaults to `\"identity\"`. Use [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) to offset a path label. Centre labels require the identity Position.",
         "label_layout": "Both default to [`layout_label_fixed(orientation = \"horizontal\")`](layout_label_fixed.html#api-layout_label_fixed). Set a different layout for path text, for example a fixed tangent orientation. Centre labels require a fixed layout."
       },
       "roles": "Both read the registered reference. Without a label mapping, the label is the reference `accver`. Use `aes(label = ...)` for text from the reference table. Each selected display instance can get its own label. Text aesthetics include `colour`, `size`, `family`, `fontface`, `angle` and `alpha`.",
@@ -5398,7 +5817,7 @@
       "arguments": {
         "shape": "Use a preset name or [`shape_feature()`](#api-shape_feature) specification. Map either with `aes(shape = category)` and `scale_shape_manual()`.",
         "thickness": "Physical thickness normal to the path, 2 mm by default. Supply a number in millimetres, an absolute grid unit or values selected by reference or strand. In circular maps this sets the shaft thickness for the arrow shapes. Set the symbol size with `size` in `geom_site()` or `thickness` in `geom_feature()`.",
-        "position": "`geom_gene()` defaults to [`position_strand()`](position_strand.html#api-position_strand). The primer and region shortcuts use [`position_offset(0)`](position_offset.html#api-position_offset). The general feature, site and cut entries default to identity.",
+        "position": "Use the scene default or a compatible explicit Position. The generic scene allocates gene lanes by strand. The plasmid scene puts genes and ordinary interval features inside the circular backbone.",
         "alpha": "Explicit in `geom_seq_region()`, which defaults to 0.25. Set or map transparency to override that default.",
         "...": "Named visual styles and parameters for the selected Stat. Set arrow dimensions with [`shape_feature()`](#api-shape_feature).",
         "stat": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
@@ -5444,13 +5863,14 @@
         "stat": "A compatible ggplot2 Stat or its name (default `\"identity\"`). Bound labels require the identity Stat and use the target’s post-Stat entities.",
         "anchor_layer": "[`auto_anchor()`](auto_anchor.html#api-auto_anchor) uses a unique compatible target. Select its ID if multiple layers are compatible. Use `NULL` for independent placement.",
         "anchor": "The general entry uses `\"auto\"`, which chooses the interval middle, the directional head for a primer or the residue anchor for a site or cut. Intervals can use `\"start\"`, `\"end\"`, `\"middle\"`, `\"head\"` and `\"tail\"`. Directional endpoints require reliable strand evidence.",
-        "position": "Leave `NULL` for bound labels to follow the target placement, including strand side and lane. Independent labels can use the identity Position or [`position_offset()`](position_offset.html#api-position_offset).",
-        "label_layout": "Use [`layout_label_fixed()`](layout_label_fixed.html#api-layout_label_fixed) to place text at a set offset, or [`layout_label_repel()`](layout_label_repel.html#api-layout_label_repel) to avoid collisions. The gene shortcut defaults to a horizontal fixed layout.",
+        "position": "Leave `NULL` for bound labels to follow the target placement, including strand side and lane. Independent labels can use the identity Position or [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset).",
+        "label_layout": "Omit for the view and anchor default. Choose `layout_label_fixed()` for a prescribed placement or `layout_label_repel()` for ordered candidate regions.",
         "...": "Named visual styles. Set `segment_colour`, `segment_linewidth` and `segment_linetype` for the leader. When omitted, the line colour follows the final text colour.",
-        "leader": "Use `\"auto\"`, `\"none\"`, `\"straight\"` or `\"elbow\"` on the label layer. Both fixed and repelling layouts can draw an explicit leader."
+        "leader": "Use `\"auto\"`, `\"none\"`, `\"straight\"` or `\"elbow\"` on the label layer. Both fixed and repelling layouts can draw an explicit leader.",
+        "outer_size": "Initial size for outside label candidates. NULL uses the ordinary size. An explicit value requires an unmapped size."
       },
       "roles": "Map `label` to the source text. For a separate label subset, give the target layer ID and keep the matching `entity_id` or the appropriate `feature_id` or `site_id`. For independent labels, include the annotation location fields. Text aesthetics include `colour`, `size`, `family`, `fontface`, `angle` and `alpha`.",
-      "details": "Labels follow an unambiguous source identity and its displayed feature, site or cut. Text placement and leaders preserve the underlying location. In circular maps outer labels default to bold unless you set or map `fontface`.",
+      "details": "A label remains associated with the same displayed entity across its region candidates. Map `position_priority` on the label layer to guide shared placement.",
       "example_intro": "Connect fixed labels with leaders, repel a site label and compare two layouts for the same group of genes.",
       "examples": {
         "geom_feature_label": {
@@ -5466,7 +5886,7 @@
           "description": "Use the primer layer and its directional head as the default anchor."
         },
         "geom_site_label": {
-          "title": "Fixed site label",
+          "title": "Label a true site anchor",
           "description": "Read the label from the point data."
         }
       }
@@ -5476,7 +5896,7 @@
       "arguments": {
         "mapping": "Aesthetic mapping from `aes()`. Local mappings take priority over matching inherited channels. To display computed values, map `after_stat(n_members)` for bundles or `after_stat(density)` for density.",
         "data": "Relationship table or a callback receiving the plot data. Provide one-based inclusive query and subject endpoints.",
-        "position": "Defaults to `\"identity\"`. Use [`position_offset()`](position_offset.html#api-position_offset) for an explicit geometry offset.",
+        "position": "Defaults to `\"identity\"`. Use [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) for an explicit geometry offset.",
         "stat": "Explicit in `geom_link_ribbon()`. The default `\"identity\"` uses the supplied records. Use `\"link_bundle\"` or `\"link_density\"` to request the same statistics as the shortcuts.",
         "geom": "In the two statistical shortcuts, use their default and supported value `\"link_ribbon\"`.",
         "bins": "Controls the two endpoint grids for bundling and density. Use one positive number of bins for both axes or a named vector with `q` and `s`. The default is 80.",
@@ -5624,10 +6044,10 @@
       "details": "Use `layout_label_fixed()` when the anchor, offset and orientation should control placement. Use `layout_label_repel()` for crowded labels. Pass the layout to a compatible label geom, then inspect the result at its intended size.",
       "value": "A label layout declaration."
     },
-    "position_offset": {
-      "intro": "Move sequence-bound geometry relative to its reference path.",
-      "details": "Use `position_offset()` for a direct offset, `position_strand()` for offsets that depend on strand, and `position_feature_stack()` to separate overlapping features. These operations retain the observations’ source coordinates.",
-      "value": "A position adjustment for compatible ggchord layers."
+    "position_feature_offset": {
+      "intro": "Choose the positioning rule for the body, then bind labels to its result.",
+      "details": "Distances accept millimetres or absolute grid units. Use a named sequence vector or a list of `default`, `sequence` and `instance` values to target references and display instances. Instance values take precedence. Local side follows the reference path. \n\nUse `position_unit` to co-place parts, `position_category` for category bands, `position_lane` for one-based pins, `position_priority` for allocation order, `position_offset` for a signed normal adjustment, and `position_frame` for reading frames. The compatible Position consumes each control independently of visual scales and statistical grouping.",
+      "value": "A physical positioning declaration for compatible layers."
     },
     "scale_colour_sequence": {
       "intro": "Apply palettes for reference IDs, strands, feature types, or alignment identity.",
@@ -5716,7 +6136,7 @@
     },
     "export_ggchord_layout": {
       "intro": "Inspect source positions, exported stages, and device-dependent geometry.",
-      "details": "Use `export_ggchord_layout()` for source, mapped, statistic or geometry tables. Use `map_ggchord_position()` to query a location and `diagnose_ggchord()` to inspect issues. Supply physical dimensions and an output device for measured geometry.",
+      "details": "Export source, mapped, statistic, position or geometry tables. The position stage reports per-unit and per-request placement, including default sources, candidate decisions and panel-local physical coordinates. Supply dimensions and a device for measured layout. The backbone mapper queries reference positions.",
       "value": "Stage and provenance tables, a location result, or diagnostic records."
     },
     "layout_track": {

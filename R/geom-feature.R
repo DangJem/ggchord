@@ -192,7 +192,7 @@ ggchord_feature_stat_group <- function(layer, input, data) {
   defaults <- layer$ggchord_params$style_defaults
   fixed <- setdiff(names(layer$aes_params), names(defaults)[defaults])
   if ("feature_fill" %in% fixed) fixed <- c(fixed, "fill")
-  visual <- setdiff(names(mapping), c(layer$ggchord_role_aes, fixed, "label", "PANEL"))
+  visual <- setdiff(names(mapping), c(layer$ggchord_role_aes, ggchord_position_controls, fixed, "label", "PANEL"))
   values <- lapply(mapping[visual], function(q) {
     start <- ggchord_start_mapping(q)
     if (!is_quosure(start)) return(start)
@@ -278,7 +278,8 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
   thickness <- ggchord_physical_mm(thickness, "thickness", nonnegative = TRUE)
   if (any(unlist(thickness, use.names = FALSE) <= 0))
     ggchord_stop(caller, ": thickness must be positive")
-  position <- ggchord_as_feature_position(position, caller)
+  if (!is_waiver(position)) position <- ggchord_as_feature_position(position, caller,
+    setdiff(ggchord_position_names, c("site_spread", "link_endpoints")))
   dots <- ggchord_colour_dots(dots, caller)
   boundary_args <- c("boundary_colour", "boundary_linewidth", "boundary_linetype")
   custom <- c("unknown_strand", "segment_boundaries", boundary_args)
@@ -287,7 +288,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
     ggchord_stop(caller, ": boundary styles require segment_boundaries = TRUE")
   unknown <- ggchord_match_arg(dots$unknown_strand %||% "undirected", c("undirected", "error"))
   geom_dots <- dots[setdiff(names(dots), custom)]
-  ggchord_check_geom_params(geom_dots, feature_geom, caller, position, stat)
+  ggchord_check_geom_params(geom_dots, feature_geom, caller, "identity", stat)
   geom_params <- ggchord_split_source_stat(stat, geom_dots, feature_geom)
   mapping <- ggchord_normalize_mapping(mapping)
   if (fixed_shape) mapping$shape <- NULL
@@ -301,7 +302,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
     mapping = aes(x = x, y = y, group = group, .panel_shape = I(feature_shape),
       .shape_spec = I(.shape_spec), .shape_part = I(.shape_part),
       .shape_paint = I(.shape_paint)),
-    stat = "identity", geom = feature_geom, position = position,
+    stat = "identity", geom = feature_geom, position = "identity",
     show.legend = show.legend, inherit.aes = inherit.aes, check.param = FALSE,
     params = c(list(na.rm = na.rm,
       segment_boundaries = isTRUE(dots$segment_boundaries),
@@ -353,7 +354,8 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #'   A custom Stat works on source intervals. An explicit group takes priority;
 #'   otherwise discrete starting visual aesthetics group the records within each panel.
 #'   Device refinement reuses the source statistic from the current render.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position A local [Position][position_feature_offset]. When omitted,
+#'   the position follows the annotation role and [layout_annotations()].
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -460,7 +462,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #'   geom_seq(geometry = "line", colour = "#89979A", show.legend = FALSE) +
 #'   geom_feature(
 #'     aes(shape = glyph), data = shape_intervals, location = "interval",
-#'     id = "interval_marks", position = position_offset(6), thickness = 3,
+#'     id = "interval_marks", position = position_feature_offset(6), thickness = 3,
 #'     fill = "#77B5AE", colour = "#24474A"
 #'   ) +
 #'   geom_feature_label(
@@ -496,7 +498,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' collinear_shapes
 #' circular_shapes
 geom_feature <- function(mapping = NULL, data = NULL, location = "auto", shape = NULL,
-    thickness = 2, stat = "identity", position = "identity", ...,
+    thickness = 2, stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())

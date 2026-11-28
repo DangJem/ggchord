@@ -11,8 +11,9 @@ geom_feature_label(
   anchor_layer = auto_anchor(),
   anchor = "auto",
   position = NULL,
-  label_layout = layout_label_fixed(),
+  label_layout = ggplot2::waiver(),
   leader = "auto",
+  outer_size = NULL,
   ...,
   na.rm = FALSE,
   show.legend = FALSE,
@@ -32,7 +33,7 @@ geom_feature_label(
 \item{anchor}{Position on the entity or reference path that anchors the text.}
 
 \item{position}{For a bound label, leave unset to inherit the feature's
-position. An independent label can use identity or \code{position_offset()}
+position. An independent label can use identity or \code{position_feature_offset()}
 to place its anchor. Use \code{label_layout} to move text relative to the anchor.}
 
 \item{label_layout}{A fixed or repelled label layout declaration.}
@@ -40,6 +41,9 @@ to place its anchor. Use \code{label_layout} to move text relative to the anchor
 \item{leader}{How to route the optional label leader: \code{"auto"}, \code{"none"},
 \code{"straight"} or \code{"elbow"}. Set fixed \code{segment_colour}, \code{segment_linewidth},
 \code{segment_linetype} or \code{segment_alpha} through \code{...}.}
+
+\item{outer_size}{Optional initial outside-candidate text size in millimetres
+or as an absolute grid unit. Incompatible with a mapped size.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
 
@@ -97,5 +101,5 @@ genes <- data.frame(
 ggchord(seqs) +
   geom_gene(data = genes, id = "genes") +
   geom_feature_label(aes(label = label), anchor_layer = "genes") +
-  coord_collinear()
+  coord_collinear(fit = "labels")
 }

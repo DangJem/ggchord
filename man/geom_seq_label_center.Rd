@@ -8,7 +8,7 @@ geom_seq_label_center(
   mapping = NULL,
   data = NULL,
   position = "identity",
-  label_layout = layout_label_fixed(orientation = "horizontal"),
+  label_layout = layout_label_fixed(orientation = "horizontal", offset = 0),
   ...,
   na.rm = FALSE,
   show.legend = FALSE,

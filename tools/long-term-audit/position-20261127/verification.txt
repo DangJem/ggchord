@@ -1,0 +1,112 @@
+edges.log
+PASS A10/A27 pin/max_lanes
+PASS A12 missing/cycle
+PASS A06 compact pin
+PASS A05 seam
+PASS A08 panel category
+PASS A30 repeat windows
+PASS A31 joint allocator layer order
+PASS T1 unit specifications
+PASS T1 source/Stat controls
+PASS T1 after_stat/after_scale
+
+labels-final.log
+ℹ Loading ggchord
+  entity_id status selected_region renderer fit_applied
+1     short placed      on_feature     text        none
+2      long placed         outside      box        none
+3      <NA> placed           fixed     text        none
+             fallback_reason
+1                       <NA>
+2 on_feature:owner_footprint
+3                       <NA>
+Label region, style, overlap, and final failure checks passed
+
+labels-more.log
+null device
+          1
+PASS A23 A25 A29 source callback 1 Stat 1 labels 4
+PASS A21 explicit inside
+
+integration.log
+PASS A04 automatic Site/Cut
+pdf
+  2
+PASS A19/A20 wrap refusal then original outside size
+data frame with 0 columns and 0 rows
+PASS A28 fixed Track/center with body placement
+
+views.log
+data frame with 0 columns and 0 rows
+PASS A30 Fusion scenario isolation
+
+overlap.log
+PASS A33 background overlap
+PASS A26 repel hidden_overflow
+
+dense.log
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+pETDuet-large 2026-11-28 07:47:26 build 4.118 gtable 9.794 draw+close 0.09
+, , status = placed
+
+            selected_region
+owner_layer  fixed inside on_feature outside
+  layer-0003     1      0          0       0
+  layer-0004     0     14          6       0
+  layer-0006     0      0          0      58
+  layer-0008     0      0          0       5
+
+metric: measured passes: 3
+
+
+pair-overlap.log
+  owner_layer          status
+2           a overlap_allowed
+3           b overlap_allowed
+4           c overlap_allowed
+Replacing the annotation layout policy.
+Warning message:
+1 annotation request(s) unplaced (search_budget=1). Examples: b/A/0:1:A8:interval1:a/455/M. Increase the canvas, allow another fallback region, or select fewer labels.
+  owner_layer          status
+2           a          placed
+3           b        unplaced
+4           c hidden_overflow
+PASS A26 paired Repel overlap, strict/report and hide
+
+frames.log
+PASS A13 reading frame flip and crop preserve slots
+
+scale-debug.log
+null device
+          1
+
+API build
+Built 155 API entries in 58 families per language at /Users/vutmvu/Library/CloudStorage/OneDrive-个人/R语言/ggchord/.site
+
+API static
+PASS: {"api_family_pages": 58, "api_figures_en": 105, "api_figures_zh": 105, "api_topics": 155, "dotted_argument_rows": 110, "ellipsis_rows": 49, "local_urls": 13461, "parameter_rows": 963, "redirect_cases": 11934, "search_results_en": 1274, "search_results_zh": 1274}
+
+Refresh positions
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+Refreshed pUC19 91 placements
+Refreshed pETDuet-large 248 placements

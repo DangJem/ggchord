@@ -41,7 +41,8 @@
         "layout_dotplot",
         "suggest_sequence_layout",
         "layout_track",
-        "add_track"
+        "add_track",
+        "layout_annotations"
       ],
       "previous_anchors": []
     },
@@ -106,9 +107,18 @@
     },
     "position": {
       "topics": [
-        "position_offset",
-        "position_strand",
-        "position_feature_stack"
+        "position_feature_offset",
+        "position_feature_avoid_overlap",
+        "position_feature_by_category",
+        "position_feature_manual_lanes",
+        "position_feature_follow",
+        "position_feature_by_strand",
+        "position_plasmid_inside",
+        "position_plasmid_outside",
+        "position_transcript_lanes",
+        "position_reading_frames",
+        "position_site_spread",
+        "position_link_endpoints"
       ],
       "previous_anchors": []
     },
@@ -1028,7 +1038,7 @@
       ]
     },
     "geom_seq_label": {
-      "usage": "geom_seq_label(\n  mapping = NULL,\n  data = NULL,\n  anchor = \"middle\",\n  position = \"identity\",\n  label_layout = layout_label_fixed(orientation = \"horizontal\"),\n  leader = \"auto\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_seq_label(\n  mapping = NULL,\n  data = NULL,\n  anchor = \"middle\",\n  position = \"identity\",\n  label_layout = layout_label_fixed(orientation = \"horizontal\", offset = 3),\n  leader = \"auto\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1068,7 +1078,7 @@
         "`label`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_seq_label(aes(label = accver), anchor = \"start\") +\n  coord_collinear()",
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_seq_label(\n    aes(label = accver), anchor = \"start\",\n    label_layout = layout_label_fixed(orientation = \"horizontal\", offset = 6, along = 4)\n  ) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "geom_seq",
         "geom_seq_label_center",
@@ -1080,7 +1090,7 @@
         "data": "NULL",
         "anchor": "\"middle\"",
         "position": "\"identity\"",
-        "label_layout": "layout_label_fixed(orientation = \"horizontal\")",
+        "label_layout": "layout_label_fixed(orientation = \"horizontal\", offset = 3)",
         "leader": "\"auto\"",
         "...": "",
         "na.rm": "FALSE",
@@ -1093,7 +1103,7 @@
       ]
     },
     "geom_seq_label_center": {
-      "usage": "geom_seq_label_center(\n  mapping = NULL,\n  data = NULL,\n  position = \"identity\",\n  label_layout = layout_label_fixed(orientation = \"horizontal\"),\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_seq_label_center(\n  mapping = NULL,\n  data = NULL,\n  position = \"identity\",\n  label_layout = layout_label_fixed(orientation = \"horizontal\", offset = 0),\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1138,7 +1148,7 @@
         "mapping": "NULL",
         "data": "NULL",
         "position": "\"identity\"",
-        "label_layout": "layout_label_fixed(orientation = \"horizontal\")",
+        "label_layout": "layout_label_fixed(orientation = \"horizontal\", offset = 0)",
         "...": "",
         "na.rm": "FALSE",
         "show.legend": "FALSE",
@@ -1212,7 +1222,7 @@
       ]
     },
     "geom_feature": {
-      "usage": "geom_feature(\n  mapping = NULL,\n  data = NULL,\n  location = \"auto\",\n  shape = NULL,\n  thickness = 2,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_feature(\n  mapping = NULL,\n  data = NULL,\n  location = \"auto\",\n  shape = NULL,\n  thickness = 2,\n  stat = \"identity\",\n  position = ggplot2::waiver(),\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1275,7 +1285,7 @@
         "shape": "NULL",
         "thickness": "2",
         "stat": "\"identity\"",
-        "position": "\"identity\"",
+        "position": "ggplot2::waiver()",
         "...": "",
         "na.rm": "FALSE",
         "show.legend": "NA",
@@ -1288,7 +1298,7 @@
       ]
     },
     "geom_gene": {
-      "usage": "geom_gene(\n  mapping = NULL,\n  data = NULL,\n  shape = \"arrow_flush\",\n  thickness = 2,\n  stat = \"identity\",\n  position = position_strand(),\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_gene(\n  mapping = NULL,\n  data = NULL,\n  shape = \"arrow_flush\",\n  thickness = 2,\n  stat = \"identity\",\n  position = ggplot2::waiver(),\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1337,8 +1347,8 @@
         "geom_feature",
         "geom_primer",
         "geom_seq_region",
-        "position_strand",
-        "position_feature_stack",
+        "position_feature_by_strand",
+        "position_feature_avoid_overlap",
         "geom_gene_label",
         "scale_for",
         "scale_colour_sequence"
@@ -1350,7 +1360,7 @@
         "shape": "\"arrow_flush\"",
         "thickness": "2",
         "stat": "\"identity\"",
-        "position": "position_strand()",
+        "position": "ggplot2::waiver()",
         "...": "",
         "na.rm": "FALSE",
         "show.legend": "NA",
@@ -1363,7 +1373,7 @@
       ]
     },
     "geom_primer": {
-      "usage": "geom_primer(\n  mapping = NULL,\n  data = NULL,\n  shape = \"arrow_arc\",\n  thickness = 2,\n  stat = \"identity\",\n  position = position_offset(0),\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_primer(\n  mapping = NULL,\n  data = NULL,\n  shape = \"arrow_arc\",\n  thickness = 2,\n  stat = \"identity\",\n  position = ggplot2::waiver(),\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1412,8 +1422,8 @@
         "geom_feature",
         "geom_gene",
         "geom_seq_region",
-        "position_strand",
-        "position_feature_stack"
+        "position_feature_by_strand",
+        "position_feature_avoid_overlap"
       ],
       "native": false,
       "defaults": {
@@ -1422,7 +1432,7 @@
         "shape": "\"arrow_arc\"",
         "thickness": "2",
         "stat": "\"identity\"",
-        "position": "position_offset(0)",
+        "position": "ggplot2::waiver()",
         "...": "",
         "na.rm": "FALSE",
         "show.legend": "NA",
@@ -1435,7 +1445,7 @@
       ]
     },
     "geom_seq_region": {
-      "usage": "geom_seq_region(\n  mapping = NULL,\n  data = NULL,\n  shape = \"block\",\n  thickness = 2,\n  stat = \"identity\",\n  position = position_offset(0),\n  alpha = 0.25,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_seq_region(\n  mapping = NULL,\n  data = NULL,\n  shape = \"block\",\n  thickness = 2,\n  stat = \"identity\",\n  position = ggplot2::waiver(),\n  alpha = 0.25,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1487,8 +1497,8 @@
         "geom_feature",
         "geom_gene",
         "geom_primer",
-        "position_strand",
-        "position_feature_stack"
+        "position_feature_by_strand",
+        "position_feature_avoid_overlap"
       ],
       "native": false,
       "defaults": {
@@ -1497,7 +1507,7 @@
         "shape": "\"block\"",
         "thickness": "2",
         "stat": "\"identity\"",
-        "position": "position_offset(0)",
+        "position": "ggplot2::waiver()",
         "alpha": "0.25",
         "...": "",
         "na.rm": "FALSE",
@@ -1511,7 +1521,7 @@
       ]
     },
     "geom_feature_label": {
-      "usage": "geom_feature_label(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  anchor_layer = auto_anchor(),\n  anchor = \"auto\",\n  position = NULL,\n  label_layout = layout_label_fixed(),\n  leader = \"auto\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_feature_label(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  anchor_layer = auto_anchor(),\n  anchor = \"auto\",\n  position = NULL,\n  label_layout = ggplot2::waiver(),\n  leader = \"auto\",\n  outer_size = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1536,6 +1546,9 @@
         ],
         [
           "leader"
+        ],
+        [
+          "outer_size"
         ],
         [
           "..."
@@ -1560,7 +1573,7 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_gene(data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), anchor_layer = \"genes\") +\n  coord_collinear()",
+      "examples": "ggchord(seqs) +\n  geom_gene(data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), anchor_layer = \"genes\") +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "auto_anchor",
         "geom_gene_label",
@@ -1575,8 +1588,9 @@
         "anchor_layer": "auto_anchor()",
         "anchor": "\"auto\"",
         "position": "NULL",
-        "label_layout": "layout_label_fixed()",
+        "label_layout": "ggplot2::waiver()",
         "leader": "\"auto\"",
+        "outer_size": "NULL",
         "...": "",
         "na.rm": "FALSE",
         "show.legend": "FALSE",
@@ -1589,7 +1603,7 @@
       ]
     },
     "geom_gene_label": {
-      "usage": "geom_gene_label(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  anchor_layer = auto_anchor(),\n  anchor = \"middle\",\n  position = NULL,\n  label_layout = layout_label_fixed(orientation = \"horizontal\"),\n  leader = \"auto\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_gene_label(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  anchor_layer = auto_anchor(),\n  anchor = \"middle\",\n  position = NULL,\n  label_layout = ggplot2::waiver(),\n  leader = \"auto\",\n  outer_size = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1614,6 +1628,9 @@
         ],
         [
           "leader"
+        ],
+        [
+          "outer_size"
         ],
         [
           "..."
@@ -1654,8 +1671,9 @@
         "anchor_layer": "auto_anchor()",
         "anchor": "\"middle\"",
         "position": "NULL",
-        "label_layout": "layout_label_fixed(orientation = \"horizontal\")",
+        "label_layout": "ggplot2::waiver()",
         "leader": "\"auto\"",
+        "outer_size": "NULL",
         "...": "",
         "na.rm": "FALSE",
         "show.legend": "FALSE",
@@ -1669,7 +1687,7 @@
       ]
     },
     "geom_primer_label": {
-      "usage": "geom_primer_label(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  anchor_layer = auto_anchor(),\n  anchor = \"head\",\n  position = NULL,\n  label_layout = layout_label_fixed(),\n  leader = \"auto\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_primer_label(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  anchor_layer = auto_anchor(),\n  anchor = \"head\",\n  position = NULL,\n  label_layout = ggplot2::waiver(),\n  leader = \"auto\",\n  outer_size = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1696,6 +1714,9 @@
           "leader"
         ],
         [
+          "outer_size"
+        ],
+        [
           "..."
         ],
         [
@@ -1718,7 +1739,7 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "primers <- transform(genes, label = paste0(\"primer_\", feature_id))\nggchord(seqs) +\n  geom_primer(data = primers) +\n  geom_primer_label(aes(label = label)) +\n  coord_collinear()",
+      "examples": "primers <- transform(genes, label = paste0(\"primer_\", feature_id))\nggchord(seqs) +\n  geom_primer(data = primers) +\n  geom_primer_label(aes(label = label)) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "auto_anchor",
         "geom_feature_label",
@@ -1734,8 +1755,9 @@
         "anchor_layer": "auto_anchor()",
         "anchor": "\"head\"",
         "position": "NULL",
-        "label_layout": "layout_label_fixed()",
+        "label_layout": "ggplot2::waiver()",
         "leader": "\"auto\"",
+        "outer_size": "NULL",
         "...": "",
         "na.rm": "FALSE",
         "show.legend": "FALSE",
@@ -1748,7 +1770,7 @@
       ]
     },
     "geom_site": {
-      "usage": "geom_site(\n  mapping = NULL,\n  data = NULL,\n  shape = \"tick\",\n  size = 2,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_site(\n  mapping = NULL,\n  data = NULL,\n  shape = \"tick\",\n  size = 2,\n  stat = \"identity\",\n  position = ggplot2::waiver(),\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1795,7 +1817,7 @@
       "related": [
         "geom_restriction_site",
         "geom_site_label",
-        "position_offset"
+        "position_feature_offset"
       ],
       "native": false,
       "defaults": {
@@ -1804,7 +1826,7 @@
         "shape": "\"tick\"",
         "size": "2",
         "stat": "\"identity\"",
-        "position": "\"identity\"",
+        "position": "ggplot2::waiver()",
         "...": "",
         "na.rm": "FALSE",
         "show.legend": "NA",
@@ -1818,7 +1840,7 @@
       ]
     },
     "geom_restriction_site": {
-      "usage": "geom_restriction_site(\n  mapping = NULL,\n  data = NULL,\n  shape = \"cut\",\n  size = 2,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_restriction_site(\n  mapping = NULL,\n  data = NULL,\n  shape = \"cut\",\n  size = 2,\n  stat = \"identity\",\n  position = ggplot2::waiver(),\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1874,7 +1896,7 @@
         "shape": "\"cut\"",
         "size": "2",
         "stat": "\"identity\"",
-        "position": "\"identity\"",
+        "position": "ggplot2::waiver()",
         "...": "",
         "na.rm": "FALSE",
         "show.legend": "NA",
@@ -1887,7 +1909,7 @@
       ]
     },
     "geom_site_label": {
-      "usage": "geom_site_label(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  anchor_layer = auto_anchor(),\n  position = NULL,\n  label_layout = layout_label_fixed(),\n  leader = \"auto\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_site_label(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  anchor_layer = auto_anchor(),\n  position = NULL,\n  label_layout = ggplot2::waiver(),\n  leader = \"auto\",\n  outer_size = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -1911,6 +1933,9 @@
           "leader"
         ],
         [
+          "outer_size"
+        ],
+        [
           "..."
         ],
         [
@@ -1932,7 +1957,7 @@
         "`label`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
-      "examples": "ggchord(one_seq) +\n  geom_site(data = sites) +\n  geom_site_label(aes(label = label)) +\n  coord_circular()",
+      "examples": "ggchord(one_seq) +\n  geom_site(data = sites) +\n  geom_site_label(aes(label = label)) +\n  coord_circular(fit = \"labels\")",
       "related": [
         "auto_anchor",
         "geom_site",
@@ -1948,8 +1973,9 @@
         "stat": "\"identity\"",
         "anchor_layer": "auto_anchor()",
         "position": "NULL",
-        "label_layout": "layout_label_fixed()",
+        "label_layout": "ggplot2::waiver()",
         "leader": "\"auto\"",
+        "outer_size": "NULL",
         "...": "",
         "na.rm": "FALSE",
         "show.legend": "FALSE",
@@ -3086,7 +3112,7 @@
       ]
     },
     "layout_label_fixed": {
-      "usage": "layout_label_fixed(\n  orientation = \"feature\",\n  side = \"positive\",\n  offset = 1,\n  along = 0,\n  overlap = \"hide\",\n  fit = \"none\",\n  wrap = NULL\n)",
+      "usage": "layout_label_fixed(\n  orientation = \"feature\",\n  side = \"positive\",\n  offset = 1,\n  along = 0,\n  overlap = \"allow\",\n  fit = \"none\",\n  wrap = NULL\n)",
       "arguments": [
         [
           "orientation"
@@ -3111,7 +3137,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_gene(data = genes) +\n  geom_gene_label(aes(label = label), label_layout = layout_label_fixed(offset = 2)) +\n  coord_collinear()",
+      "examples": "ggchord(seqs) +\n  geom_gene(data = genes) +\n  geom_gene_label(aes(label = label), label_layout = layout_label_fixed(offset = 5)) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "layout_label_repel",
         "geom_feature_label",
@@ -3123,7 +3149,7 @@
         "side": "\"positive\"",
         "offset": "1",
         "along": "0",
-        "overlap": "\"hide\"",
+        "overlap": "\"allow\"",
         "fit": "\"none\"",
         "wrap": "NULL"
       },
@@ -3133,8 +3159,14 @@
       ]
     },
     "layout_label_repel": {
-      "usage": "layout_label_repel(\n  arrangement = \"auto\",\n  orientation = \"auto\",\n  side = \"both\",\n  offset = 1,\n  padding = 1,\n  fit = \"wrap\",\n  wrap = NULL,\n  max_lines = 2,\n  min_size = 1.5,\n  max_overlaps = Inf,\n  outer_size = NULL\n)",
+      "usage": "layout_label_repel(\n  region = \"adjacent\",\n  fallback = character(),\n  arrangement = \"auto\",\n  orientation = \"auto\",\n  side = \"both\",\n  offset = 1,\n  padding = 1,\n  fit = \"none\",\n  wrap = NULL,\n  max_lines = 2,\n  min_size = 1.5,\n  overflow = \"report\"\n)",
       "arguments": [
+        [
+          "region"
+        ],
+        [
+          "fallback"
+        ],
         [
           "arrangement"
         ],
@@ -3163,10 +3195,7 @@
           "min_size"
         ],
         [
-          "max_overlaps"
-        ],
-        [
-          "outer_size"
+          "overflow"
         ]
       ],
       "roles": [],
@@ -3178,105 +3207,23 @@
       ],
       "native": false,
       "defaults": {
+        "region": "\"adjacent\"",
+        "fallback": "character()",
         "arrangement": "\"auto\"",
         "orientation": "\"auto\"",
         "side": "\"both\"",
         "offset": "1",
         "padding": "1",
-        "fit": "\"wrap\"",
+        "fit": "\"none\"",
         "wrap": "NULL",
         "max_lines": "2",
         "min_size": "1.5",
-        "max_overlaps": "Inf",
-        "outer_size": "NULL"
+        "overflow": "\"report\""
       },
       "example_fixtures": [
         "label_seq",
         "crowded_genes",
         "label_plot"
-      ]
-    },
-    "position_offset": {
-      "usage": "position_offset(offset = 0)",
-      "arguments": [
-        [
-          "offset"
-        ]
-      ],
-      "roles": [],
-      "examples": "ggchord(data = seqs) + geom_seq() +\n  geom_feature(data = genes, position = position_offset(c(A = 2, B = -1))) +\n  coord_collinear()",
-      "related": [
-        "position_strand",
-        "position_feature_stack",
-        "geom_feature"
-      ],
-      "native": false,
-      "defaults": {
-        "offset": "0"
-      },
-      "example_fixtures": [
-        "seqs",
-        "genes"
-      ]
-    },
-    "position_strand": {
-      "usage": "position_strand(offset = 1)",
-      "arguments": [
-        [
-          "offset"
-        ]
-      ],
-      "roles": [],
-      "examples": "ggchord(data = seqs) + geom_seq() +\n  geom_feature(data = genes, shape = \"arrow\",\n    position = position_strand(list(A = c(\"+\" = 2, \"-\" = -3), B = 1))) +\n  coord_collinear()",
-      "related": [
-        "geom_gene",
-        "position_offset",
-        "position_feature_stack"
-      ],
-      "native": false,
-      "defaults": {
-        "offset": "1"
-      },
-      "example_fixtures": [
-        "seqs",
-        "genes"
-      ]
-    },
-    "position_feature_stack": {
-      "usage": "position_feature_stack(\n  spacing = 1, base_position = position_identity(),\n  direction = \"positive\",\n  order = \"source\"\n)",
-      "arguments": [
-        [
-          "spacing"
-        ],
-        [
-          "base_position"
-        ],
-        [
-          "direction"
-        ],
-        [
-          "order"
-        ]
-      ],
-      "roles": [],
-      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_feature(data = subset(genes, accver == \"A\"),\n    position = position_feature_stack(spacing = 1)) +\n  coord_circular()",
-      "related": [
-        "position_offset",
-        "position_strand",
-        "geom_feature",
-        "geom_feature_label"
-      ],
-      "native": false,
-      "defaults": {
-        "spacing": "1",
-        "base_position": "position_identity()",
-        "direction": "\"positive\"",
-        "order": "\"source\""
-      },
-      "example_fixtures": [
-        "seqs",
-        "one_seq",
-        "genes"
       ]
     },
     "stat_coverage": {
@@ -5574,7 +5521,7 @@
         ]
       ],
       "roles": [],
-      "examples": "tables <- export_ggchord_layout(p_basic, stages = c(\"source\", \"statistic\"))\ntables$stage_status\nlayout <- export_ggchord_layout(\n  p_basic, stages = \"geometry\", width = 8, height = 5, units = \"in\", device = \"pdf\"\n)\nlayout$stage_status",
+      "examples": "layout <- export_ggchord_layout(\n  p_basic, stages = c(\"position\", \"geometry\"), width = 8, height = 5,\n  device = \"pdf\"\n)\nlayout$stage_status\nlayout$position",
       "related": [
         "map_ggchord_position",
         "diagnose_ggchord",
@@ -5962,7 +5909,7 @@
       "usage": "auto_anchor()",
       "arguments": [],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_gene(data = genes) +\n  geom_gene_label(aes(label = label), anchor_layer = auto_anchor()) +\n  coord_collinear()",
+      "examples": "ggchord(seqs) +\n  geom_gene(data = genes) +\n  geom_gene_label(aes(label = label), anchor_layer = auto_anchor()) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "geom_feature_label",
         "geom_gene_label",
@@ -6547,6 +6494,568 @@
         "zoom_overview",
         "zoom_region"
       ]
+    },
+    "position_feature_offset": {
+      "usage": "position_feature_offset(\n  offset = 0\n)",
+      "arguments": [
+        [
+          "offset"
+        ]
+      ],
+      "roles": [],
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_feature(data = genes, position = position_feature_offset(c(A = 2, B = -1))) +\n  coord_collinear()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "offset": "0"
+      },
+      "example_fixtures": [
+        "seqs",
+        "genes"
+      ]
+    },
+    "position_feature_avoid_overlap": {
+      "usage": "position_feature_avoid_overlap(\n  side = \"positive\",\n  clearance = 1,\n  lane_gap = 1,\n  padding = 0,\n  collision = \"geometry\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "arguments": [
+        [
+          "side"
+        ],
+        [
+          "clearance"
+        ],
+        [
+          "lane_gap"
+        ],
+        [
+          "padding"
+        ],
+        [
+          "collision"
+        ],
+        [
+          "order"
+        ],
+        [
+          "max_lanes"
+        ],
+        [
+          "collision_scope"
+        ]
+      ],
+      "roles": [],
+      "examples": "overlaps <- transform(genes[1:2, ], start = c(100, 160), end = c(250, 315))\n\nggchord(seqs) +\n  geom_seq() +\n  geom_feature(data = overlaps, position = position_feature_avoid_overlap()) +\n  coord_collinear()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "side": "\"positive\"",
+        "clearance": "1",
+        "lane_gap": "1",
+        "padding": "0",
+        "collision": "\"geometry\"",
+        "order": "\"source\"",
+        "max_lanes": "Inf",
+        "collision_scope": "NULL"
+      },
+      "example_fixtures": [
+        "seqs",
+        "genes"
+      ]
+    },
+    "position_feature_by_category": {
+      "usage": "position_feature_by_category(\n  levels = NULL,\n  side = \"positive\",\n  clearance = 1,\n  band_gap = 1,\n  lane_gap = 1,\n  padding = 0,\n  overlap = \"separate\",\n  collision = \"geometry\",\n  order = \"source\",\n  domain = \"plot\",\n  drop = FALSE,\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "arguments": [
+        [
+          "levels"
+        ],
+        [
+          "side"
+        ],
+        [
+          "clearance"
+        ],
+        [
+          "band_gap"
+        ],
+        [
+          "lane_gap"
+        ],
+        [
+          "padding"
+        ],
+        [
+          "overlap"
+        ],
+        [
+          "collision"
+        ],
+        [
+          "order"
+        ],
+        [
+          "domain"
+        ],
+        [
+          "drop"
+        ],
+        [
+          "max_lanes"
+        ],
+        [
+          "collision_scope"
+        ]
+      ],
+      "roles": [],
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_feature(aes(position_category = type, fill = type), data = genes, position = position_feature_by_category(levels = c(\"CDS\", \"tRNA\"))) +\n  coord_collinear()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "levels": "NULL",
+        "side": "\"positive\"",
+        "clearance": "1",
+        "band_gap": "1",
+        "lane_gap": "1",
+        "padding": "0",
+        "overlap": "\"separate\"",
+        "collision": "\"geometry\"",
+        "order": "\"source\"",
+        "domain": "\"plot\"",
+        "drop": "FALSE",
+        "max_lanes": "Inf",
+        "collision_scope": "NULL"
+      },
+      "example_fixtures": [
+        "seqs",
+        "genes"
+      ]
+    },
+    "position_feature_manual_lanes": {
+      "usage": "position_feature_manual_lanes(\n  side = \"positive\",\n  lane_pitch = NULL,\n  clearance = 1,\n  lane_gap = 1\n)",
+      "arguments": [
+        [
+          "side"
+        ],
+        [
+          "lane_pitch"
+        ],
+        [
+          "clearance"
+        ],
+        [
+          "lane_gap"
+        ]
+      ],
+      "roles": [],
+      "examples": "overlaps <- transform(genes[1:2, ], start = c(100, 160), end = c(250, 315))\noverlaps$lane <- c(1, 3)\n\nggchord(seqs) +\n  geom_seq() +\n  geom_feature(aes(position_lane = lane), data = overlaps, position = position_feature_manual_lanes(lane_pitch = 4)) +\n  coord_collinear()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "side": "\"positive\"",
+        "lane_pitch": "NULL",
+        "clearance": "1",
+        "lane_gap": "1"
+      },
+      "example_fixtures": [
+        "seqs",
+        "genes"
+      ]
+    },
+    "position_feature_follow": {
+      "usage": "position_feature_follow(\n  layer,\n  by = NULL,\n  offset = 0\n)",
+      "arguments": [
+        [
+          "layer"
+        ],
+        [
+          "by"
+        ],
+        [
+          "offset"
+        ]
+      ],
+      "roles": [],
+      "examples": "overlaps <- transform(genes[1:2, ], start = c(100, 160), end = c(250, 315))\noverlay <- overlaps[2, , drop = FALSE]\n\nggchord(seqs) +\n  geom_seq() +\n  geom_feature(data = overlaps, id = \"features\", position = position_feature_avoid_overlap()) +\n  geom_feature(data = overlay, fill = \"#64ADB2\", thickness = 1,\n    position = position_feature_follow(\"features\", by = \"feature_id\")) +\n  coord_collinear()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "layer": "",
+        "by": "NULL",
+        "offset": "0"
+      },
+      "example_fixtures": [
+        "seqs",
+        "genes"
+      ]
+    },
+    "position_feature_by_strand": {
+      "usage": "position_feature_by_strand(\n  clearance = 1,\n  lane_gap = 1,\n  padding = 0,\n  overlap = \"separate\",\n  neutral = \"center\",\n  bidirectional = \"center\",\n  collision = \"geometry\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "arguments": [
+        [
+          "clearance"
+        ],
+        [
+          "lane_gap"
+        ],
+        [
+          "padding"
+        ],
+        [
+          "overlap"
+        ],
+        [
+          "neutral"
+        ],
+        [
+          "bidirectional"
+        ],
+        [
+          "collision"
+        ],
+        [
+          "order"
+        ],
+        [
+          "max_lanes"
+        ],
+        [
+          "collision_scope"
+        ]
+      ],
+      "roles": [],
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_feature(data = genes, shape = \"arrow_flush\", position = position_feature_by_strand()) +\n  coord_collinear()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "clearance": "1",
+        "lane_gap": "1",
+        "padding": "0",
+        "overlap": "\"separate\"",
+        "neutral": "\"center\"",
+        "bidirectional": "\"center\"",
+        "collision": "\"geometry\"",
+        "order": "\"source\"",
+        "max_lanes": "Inf",
+        "collision_scope": "NULL"
+      },
+      "example_fixtures": [
+        "seqs",
+        "genes"
+      ]
+    },
+    "position_plasmid_inside": {
+      "usage": "position_plasmid_inside(\n  clearance = 1,\n  lane_gap = 1,\n  padding = 0,\n  collision = \"geometry\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "arguments": [
+        [
+          "clearance"
+        ],
+        [
+          "lane_gap"
+        ],
+        [
+          "padding"
+        ],
+        [
+          "collision"
+        ],
+        [
+          "order"
+        ],
+        [
+          "max_lanes"
+        ],
+        [
+          "collision_scope"
+        ]
+      ],
+      "roles": [],
+      "examples": "circle <- transform(one_seq, topology = \"circular\")\n\nggchord(circle) +\n  geom_seq() +\n  geom_feature(data = genes[1:2, ], position = position_plasmid_inside()) +\n  coord_circular()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "clearance": "1",
+        "lane_gap": "1",
+        "padding": "0",
+        "collision": "\"geometry\"",
+        "order": "\"source\"",
+        "max_lanes": "Inf",
+        "collision_scope": "NULL"
+      },
+      "example_fixtures": [
+        "seqs",
+        "one_seq",
+        "genes"
+      ]
+    },
+    "position_plasmid_outside": {
+      "usage": "position_plasmid_outside(\n  clearance = 1,\n  lane_gap = 1,\n  padding = 0,\n  collision = \"geometry\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "arguments": [
+        [
+          "clearance"
+        ],
+        [
+          "lane_gap"
+        ],
+        [
+          "padding"
+        ],
+        [
+          "collision"
+        ],
+        [
+          "order"
+        ],
+        [
+          "max_lanes"
+        ],
+        [
+          "collision_scope"
+        ]
+      ],
+      "roles": [],
+      "examples": "circle <- transform(one_seq, topology = \"circular\")\n\nggchord(circle) +\n  geom_seq() +\n  geom_feature(data = genes[1:2, ], position = position_plasmid_outside()) +\n  coord_circular()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "clearance": "1",
+        "lane_gap": "1",
+        "padding": "0",
+        "collision": "\"geometry\"",
+        "order": "\"source\"",
+        "max_lanes": "Inf",
+        "collision_scope": "NULL"
+      },
+      "example_fixtures": [
+        "seqs",
+        "one_seq",
+        "genes"
+      ]
+    },
+    "position_transcript_lanes": {
+      "usage": "position_transcript_lanes(\n  side = \"positive\",\n  compact = FALSE,\n  clearance = 1,\n  lane_gap = 1,\n  padding = 0,\n  collision = \"span\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "arguments": [
+        [
+          "side"
+        ],
+        [
+          "compact"
+        ],
+        [
+          "clearance"
+        ],
+        [
+          "lane_gap"
+        ],
+        [
+          "padding"
+        ],
+        [
+          "collision"
+        ],
+        [
+          "order"
+        ],
+        [
+          "max_lanes"
+        ],
+        [
+          "collision_scope"
+        ]
+      ],
+      "roles": [],
+      "examples": "parts <- data.frame(\n  accver = \"A\", start = c(100, 300, 130, 330), end = c(160, 380, 170, 410),\n  transcript = rep(c(\"t1\", \"t2\"), each = 2)\n)\n\nggchord(seqs) +\n  geom_seq() +\n  geom_feature(aes(position_unit = transcript, fill = transcript), data = parts,\n    position = position_transcript_lanes()) +\n  coord_collinear()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "side": "\"positive\"",
+        "compact": "FALSE",
+        "clearance": "1",
+        "lane_gap": "1",
+        "padding": "0",
+        "collision": "\"span\"",
+        "order": "\"source\"",
+        "max_lanes": "Inf",
+        "collision_scope": "NULL"
+      },
+      "example_fixtures": [
+        "seqs",
+        "genes"
+      ]
+    },
+    "position_reading_frames": {
+      "usage": "position_reading_frames(\n  clearance = 1,\n  lane_pitch = NULL,\n  lane_gap = 1\n)",
+      "arguments": [
+        [
+          "clearance"
+        ],
+        [
+          "lane_pitch"
+        ],
+        [
+          "lane_gap"
+        ]
+      ],
+      "roles": [],
+      "examples": "orfs <- transform(genes, frame = c(1, -3, 2))\n\nggchord(seqs) +\n  geom_seq() +\n  geom_feature(aes(position_frame = frame), data = orfs, shape = \"arrow_flush\",\n    position = position_reading_frames(lane_pitch = 4)) +\n  coord_collinear()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "clearance": "1",
+        "lane_pitch": "NULL",
+        "lane_gap": "1"
+      },
+      "example_fixtures": [
+        "seqs",
+        "genes"
+      ]
+    },
+    "position_site_spread": {
+      "usage": "position_site_spread(\n  direction = \"normal\",\n  side = \"positive\",\n  max_displacement = 5,\n  padding = 0,\n  order = \"source\",\n  collision_scope = NULL\n)",
+      "arguments": [
+        [
+          "direction"
+        ],
+        [
+          "side"
+        ],
+        [
+          "max_displacement"
+        ],
+        [
+          "padding"
+        ],
+        [
+          "order"
+        ],
+        [
+          "collision_scope"
+        ]
+      ],
+      "roles": [],
+      "examples": "neighbours <- transform(sites[c(1, 1), ], pos = c(300, 303), site_id = c(\"s1\", \"s2\"))\n\nggchord(seqs) +\n  geom_seq() +\n  geom_site(data = neighbours, shape = \"point\",\n    position = position_site_spread(direction = \"tangent\", side = \"both\")) +\n  coord_collinear()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "direction": "\"normal\"",
+        "side": "\"positive\"",
+        "max_displacement": "5",
+        "padding": "0",
+        "order": "\"source\"",
+        "collision_scope": "NULL"
+      },
+      "example_fixtures": [
+        "seqs",
+        "sites"
+      ]
+    },
+    "position_link_endpoints": {
+      "usage": "position_link_endpoints(\n  query_offset = 0,\n  subject_offset = 0\n)",
+      "arguments": [
+        [
+          "query_offset"
+        ],
+        [
+          "subject_offset"
+        ]
+      ],
+      "roles": [],
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_line(data = points,\n    position = position_link_endpoints(query_offset = 2, subject_offset = -2)) +\n  coord_collinear()",
+      "related": [
+        "geom_feature",
+        "geom_feature_label",
+        "layout_annotations"
+      ],
+      "native": false,
+      "defaults": {
+        "query_offset": "0",
+        "subject_offset": "0"
+      },
+      "example_fixtures": [
+        "seqs",
+        "points"
+      ]
+    },
+    "layout_annotations": {
+      "usage": "layout_annotations(\n  scenario = \"generic\",\n  center_radius = NULL,\n  center_padding = 2,\n  band_gap = 1,\n  on_failure = \"error\"\n)",
+      "arguments": [
+        [
+          "scenario"
+        ],
+        [
+          "center_radius"
+        ],
+        [
+          "center_padding"
+        ],
+        [
+          "band_gap"
+        ],
+        [
+          "on_failure"
+        ]
+      ],
+      "roles": [],
+      "examples": "circle <- transform(one_seq, topology = \"circular\")\n\nggchord(circle) +\n  geom_seq() +\n  geom_gene(data = genes[1:2, ], id = \"genes\") +\n  geom_gene_label(aes(label = label), anchor_layer = \"genes\") +\n  layout_annotations(scenario = \"plasmid\") +\n  coord_circular(fit = \"labels\")",
+      "related": [
+        "position_feature_offset",
+        "layout_label_repel",
+        "coord_circular"
+      ],
+      "native": false,
+      "defaults": {
+        "scenario": "\"generic\"",
+        "center_radius": "NULL",
+        "center_padding": "2",
+        "band_gap": "1",
+        "on_failure": "\"error\""
+      },
+      "example_fixtures": [
+        "seqs",
+        "one_seq",
+        "genes"
+      ]
     }
   },
   "setup": "library(ggplot2)\nlibrary(ggchord)\n\nseqs <- data.frame(\n  accver = c(\"A\", \"B\"), length = c(1000, 800),\n  sequence_unit = \"bp\", topology = \"linear\"\n)\none_seq <- seqs[1, , drop = FALSE]\ngenes <- data.frame(\n  accver = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\nlinks <- data.frame(\n  qaccver = \"A\", saccver = \"B\", qstart = c(100, 400),\n  qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),\n  qstrand = \"+\", sstrand = c(\"+\", \"-\"),\n  pident = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\npoints <- data.frame(qaccver = \"A\", qpos = 200, saccver = \"B\", spos = 220)\nsites <- data.frame(accver = \"A\", pos = 300, site_id = \"s1\", label = \"EcoRI\")\nsignal <- data.frame(accver = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\nunordered_signal <- signal[c(1, 3, 2, 4, 6, 5), ]\nintervals <- genes[c(\"accver\", \"start\", \"end\")]\nstates <- genes[c(\"accver\", \"start\", \"end\", \"type\")]\ngene_colours <- c(CDS = \"#187B77\", tRNA = \"#CC7D3A\")\nwindows <- data.frame(accver = \"A\", start = 1, end = 500, window_id = \"w1\")\np_basic <- ggchord(seqs) + geom_seq() +\n  geom_gene(data = genes) + coord_collinear()\n\nlabel_seq <- data.frame(accver = \"A\", length = 1000, sequence_unit = \"bp\")\ncrowded_genes <- data.frame(\n  accver = \"A\",\n  feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(425, 478, 531),\n  end = c(467, 520, 573),\n  strand = \"+\",\n  label = c(\"Gene alpha\", \"Gene beta\", \"Gene gamma\")\n)\nlabel_plot <- ggchord(label_seq) +\n  geom_seq() +\n  geom_gene(data = crowded_genes, fill = \"#187B77\") +\n  coord_collinear()\n\nzoom_overview <- ggchord(data.frame(accver = \"A\", length = 1000)) +\n  geom_seq() +\n  geom_gene(data = data.frame(accver = \"A\", start = 380, end = 550, strand = \"+\")) +\n  coord_collinear()\nzoom_region <- data.frame(accver = \"A\", start = 380, end = 550)\n\nnearby_links <- transform(links[c(1, 1, 1), ],\n  qstart = c(100, 105, 400), qend = c(240, 245, 540),\n  sstart = c(150, 155, 450), send = c(290, 295, 590),\n  link_id = c(\"l1\", \"l2\", \"l3\"))\n",
@@ -6582,8 +7091,8 @@
       "related": [
         "geom_feature_label",
         "as_ggchord_feature",
-        "position_strand",
-        "position_feature_stack",
+        "position_feature_by_strand",
+        "position_feature_avoid_overlap",
         "scale_for",
         "shape_feature"
       ],
@@ -6721,15 +7230,17 @@
       ],
       "member_rules": true
     },
-    "position_offset": {
+    "position_feature_offset": {
       "related": [
         "geom_feature",
         "geom_gene",
-        "geom_feature_label"
+        "geom_feature_label",
+        "layout_annotations"
       ],
       "featured_examples": [
-        "position_offset",
-        "position_feature_stack"
+        "position_feature_avoid_overlap",
+        "position_feature_manual_lanes",
+        "position_transcript_lanes"
       ],
       "member_rules": true
     },

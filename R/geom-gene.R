@@ -10,7 +10,9 @@
 #' @param thickness Physical thickness in mm or absolute grid units. Named values select references.
 #' @param stat A compatible ggplot2 Stat or its name. See [geom_feature()] for
 #'   source grouping and reuse during rendering.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position A local [Position][position_feature_offset]. By default, genes
+#'   avoid overlaps on their biological strand side, or occupy the inside in
+#'   the plasmid scenario.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical controlling legend participation
@@ -46,9 +48,9 @@
 #'   geom_seq() +
 #'   geom_gene(aes(fill = type), data = genes, id = "genes") +
 #'   scale_fill_manual(values = gene_colours) +
-#'   coord_collinear()
+#'   coord_collinear(fit = "labels")
 geom_gene <- function(mapping = NULL, data = NULL, shape = "arrow_flush",
-    thickness = 2, stat = "identity", position = position_strand(), ...,
+    thickness = 2, stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -69,6 +71,7 @@ geom_gene <- function(mapping = NULL, data = NULL, shape = "arrow_flush",
 #' @param leader How to route the optional label leader: `"auto"`, `"none"`,
 #'   `"straight"` or `"elbow"`. Set fixed `segment_colour`, `segment_linewidth`,
 #'   `segment_linetype` or `segment_alpha` through `...`.
+#' @param outer_size Optional initial size for outside labels, in millimetres.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -94,15 +97,15 @@ geom_gene <- function(mapping = NULL, data = NULL, shape = "arrow_flush",
 #' ggchord(seqs) +
 #'   geom_gene(data = genes, id = "genes") +
 #'   geom_gene_label(aes(label = label), anchor_layer = "genes") +
-#'   coord_collinear()
+#'   coord_collinear(fit = "labels")
 geom_gene_label <- function(mapping = NULL, data = NULL, stat = "identity",
     anchor_layer = auto_anchor(), anchor = "middle", position = NULL,
-    label_layout = layout_label_fixed(orientation = "horizontal"), leader = "auto",
+    label_layout = ggplot2::waiver(), leader = "auto", outer_size = NULL,
     ..., na.rm = FALSE,
     show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
-  layer <- geom_feature_label(mapping, data, stat, anchor_layer, anchor, position, label_layout, leader,
+  layer <- geom_feature_label(mapping, data, stat, anchor_layer, anchor, position, label_layout, leader, outer_size,
     ..., na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
   layer$ggchord_params$anchor_role <- "gene"
   layer
@@ -120,6 +123,7 @@ geom_gene_label <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param leader How to route the optional label leader: `"auto"`, `"none"`,
 #'   `"straight"` or `"elbow"`. Set fixed `segment_colour`, `segment_linewidth`,
 #'   `segment_linetype` or `segment_alpha` through `...`.
+#' @param outer_size Optional initial size for outside labels, in millimetres.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -146,14 +150,14 @@ geom_gene_label <- function(mapping = NULL, data = NULL, stat = "identity",
 #' ggchord(seqs) +
 #'   geom_primer(data = primers, id = "primers") +
 #'   geom_primer_label(aes(label = label), anchor_layer = "primers") +
-#'   coord_collinear()
+#'   coord_collinear(fit = "labels")
 geom_primer_label <- function(mapping = NULL, data = NULL, stat = "identity",
     anchor_layer = auto_anchor(), anchor = "head", position = NULL,
-    label_layout = layout_label_fixed(), leader = "auto", ..., na.rm = FALSE,
+    label_layout = ggplot2::waiver(), leader = "auto", outer_size = NULL, ..., na.rm = FALSE,
     show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
-  layer <- geom_feature_label(mapping, data, stat, anchor_layer, anchor, position, label_layout, leader,
+  layer <- geom_feature_label(mapping, data, stat, anchor_layer, anchor, position, label_layout, leader, outer_size,
     ..., na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
   layer$ggchord_params$anchor_role <- "primer"
   layer

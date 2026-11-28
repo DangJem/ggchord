@@ -31,7 +31,8 @@ or \code{"band"} to choose the geometry explicitly.}
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{position}{A compatible Position for placement of the layer geometry.}
+\item{position}{The identity Position or \code{\link[=position_feature_offset]{position_feature_offset()}} to
+move the visible backbone along the local normal.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
 

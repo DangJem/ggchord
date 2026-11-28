@@ -170,6 +170,8 @@ ggchord_track_annotation_range <- function(registry, seq, layout) {
 }
 
 ggchord_track_polygons_overlap <- function(a, b) {
+  a <- a[c("x", "y")]
+  b <- b[c("x", "y")]
   if (max(a$x) <= min(b$x) || max(b$x) <= min(a$x) ||
       max(a$y) <= min(b$y) || max(b$y) <= min(a$y)) return(FALSE)
   if (ggchord_point_in_polygon(a$x[1L], a$y[1L], b) ||
@@ -363,7 +365,8 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       row$limits <- I(list(if (isTRUE(trained[[id]])) scales[[id]]$get_transformation()$inverse(scales[[id]]$get_limits()) else numeric()))
       bands[[length(bands) + 1L]] <- row
       polygon <- rbind(lower, upper[nrow(upper):1L, , drop = FALSE])
-      band_polygons[[length(band_polygons) + 1L]] <- data.frame(x = polygon[, 1], y = polygon[, 2])
+      band_polygons[[length(band_polygons) + 1L]] <- data.frame(
+        x = polygon[, 1], y = polygon[, 2], accver = seq, track_id = id)
       counters[[counter]] <- list(native = near_native + width_native, mm = near_mm + width_mm)
     }
   }
@@ -515,6 +518,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
   obstacle$side <- ifelse(obstacle$normal_min >= 0, "positive", ifelse(obstacle$normal_max <= 0, "negative", "both"))
   obstacle$priority <- 1; obstacle$source_layer <- paste0("track:", obstacle$track_id)
   layout$track_registry <- band_table; layout$track_scales <- scales
+  layout$track_band_polygons <- band_polygons
   layout$track_obstacles <- obstacle[names(ggchord_empty_obstacles())]
   layout$track_diagnostics <- ggchord_rbind_fill(diagnostics)
   layout$track_statistics <- setNames(data,

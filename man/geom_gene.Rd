@@ -10,7 +10,7 @@ geom_gene(
   shape = "arrow_flush",
   thickness = 2,
   stat = "identity",
-  position = position_strand(),
+  position = ggplot2::waiver(),
   ...,
   na.rm = FALSE,
   show.legend = NA,
@@ -30,7 +30,9 @@ geom_gene(
 \item{stat}{A compatible ggplot2 Stat or its name. See \code{\link[=geom_feature]{geom_feature()}} for
 source grouping and reuse during rendering.}
 
-\item{position}{A compatible Position for placement of the layer geometry.}
+\item{position}{A local \link[=position_feature_offset]{Position}. By default, genes
+avoid overlaps on their biological strand side, or occupy the inside in
+the plasmid scenario.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
 
@@ -79,5 +81,5 @@ ggchord(seqs) +
   geom_seq() +
   geom_gene(aes(fill = type), data = genes, id = "genes") +
   scale_fill_manual(values = gene_colours) +
-  coord_collinear()
+  coord_collinear(fit = "labels")
 }

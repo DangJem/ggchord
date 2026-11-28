@@ -24,7 +24,8 @@ geom_link_line(
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{position}{A compatible Position for placement of the layer geometry.}
+\item{position}{\code{"identity"} or \code{\link[=position_link_endpoints]{position_link_endpoints()}} for independent
+offsets along each endpoint's local reference normal.}
 
 \item{route}{Choose curved or straight routes, or a shared corridor where supported.
 On a curved collinear route, an explicit positive \code{bulge} clears the high

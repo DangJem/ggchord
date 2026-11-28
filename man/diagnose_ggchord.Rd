@@ -28,7 +28,8 @@ diagnose_ggchord(
 \item{action}{Return a report, warn on issues, or stop on error-level issues.}
 }
 \value{
-A structured issue table and measurement conditions.
+A structured issue table and measurement conditions. With target
+dimensions, the report also includes \code{positions} and \code{placement_summary}.
 }
 \description{
 Diagnose plot references, layout and target-device fit
@@ -37,6 +38,8 @@ Diagnose plot references, layout and target-device fit
 Without target dimensions, checks include feature bounds and
 references to leaf panels in Fusion ribbons. With dimensions, a failed
 Fusion layer is reported by its composition path and layer ID.
+Position records show default origins, candidate order, fallbacks,
+authorised hiding or overlap, and unresolved annotation requests.
 }
 \examples{
 seqs <- data.frame(

@@ -35,7 +35,7 @@
 #'   geom_primer(data = primers, thickness = 0.6, id = "primers") +
 #'   coord_circular()
 geom_primer <- function(mapping = NULL, data = NULL, shape = "arrow_arc",
-    thickness = 2, stat = "identity", position = position_offset(0), ...,
+    thickness = 2, stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())

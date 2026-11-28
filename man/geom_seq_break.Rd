@@ -26,7 +26,8 @@ geom_seq_break(
 
 \item{size}{Physical size of the symbol in millimetres.}
 
-\item{position}{A compatible Position for placement of the layer geometry.}
+\item{position}{The identity Position or \code{\link[=position_feature_offset]{position_feature_offset()}} to
+move the mark along the local normal.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
 

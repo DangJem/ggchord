@@ -5,21 +5,29 @@
 \title{Declare collision-aware label placement}
 \usage{
 layout_label_repel(
+  region = "adjacent",
+  fallback = character(),
   arrangement = "auto",
   orientation = "auto",
   side = "both",
   offset = 1,
   padding = 1,
-  fit = "wrap",
+  fit = "none",
   wrap = NULL,
   max_lines = 2,
   min_size = 1.5,
-  max_overlaps = Inf,
-  outer_size = NULL
+  overflow = "report"
 )
 }
 \arguments{
-\item{arrangement}{Repel arrangement appropriate to the panel projection.}
+\item{region}{First region to search: \code{"on_feature"}, \code{"adjacent"}, \code{"inside"}
+or \code{"outside"}. The adjacent search is bounded around the source anchor.}
+
+\item{fallback}{Additional regions to search in order when earlier regions
+are infeasible.}
+
+\item{arrangement}{Use \code{"local"} for bounded placements or \code{"columns"}
+for outside callouts. \code{"auto"} chooses a valid arrangement per region.}
 
 \item{orientation}{Text orientation relative to the reference path or the canvas.}
 
@@ -30,7 +38,7 @@ layout_label_repel(
 \item{padding}{Minimum clearance around a label in millimetres.}
 
 \item{fit}{Whether and how to fit text to available space.
-\code{"wrap"} (default) and \code{"none"} keep the label size as supplied.
+\code{"wrap"} and the default \code{"none"} keep the label size as supplied.
 \code{"shrink"} and \code{"wrap_shrink"} allow labels to shrink individually.}
 
 \item{wrap}{Optional text wrapping specification.}
@@ -39,12 +47,9 @@ layout_label_repel(
 
 \item{min_size}{Minimum text size in policies that can shrink text.}
 
-\item{max_overlaps}{Maximum number of conflicts permitted before hiding a label.}
-
-\item{outer_size}{Optional text size in millimetres for labels outside a
-circular backbone. Use an absolute grid unit or a positive number.
-\code{NULL} uses the label layer's size. Mapped size and the inward fit policy
-keep their usual behavior.}
+\item{overflow}{Use \code{"report"} to report unplaced requests,
+\code{"hide"} to authorize hiding, or \code{"overlap"} to permit text overlap
+when the other label also permits it.}
 }
 \value{
 A placement declaration for compatible ggchord layers.
@@ -75,11 +80,10 @@ genes <- data.frame(
 ggchord(one_seq) +
   geom_feature(data = subset(genes, accver == "A"), id = "features") +
   geom_feature_label(
-    aes(label = label), anchor_layer = "features",
+    aes(label = label), anchor_layer = "features", outer_size = 3.3,
     label_layout = layout_label_repel(
-      arrangement = "columns", side = "positive", padding = 1.5,
-      outer_size = 3.3
+      region = "outside", arrangement = "columns", padding = 1.5
     )
   ) +
-  coord_circular()
+  coord_circular(fit = "labels")
 }

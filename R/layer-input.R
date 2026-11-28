@@ -486,7 +486,10 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     source$rows <- source$rows[selected]
   }
   mapping <- lyr$ggchord_input_mapping
-  roles <- intersect(lyr$ggchord_role_aes %||% character(0), names(mapping))
+  controls <- ggchord_position_input_mappings(lyr, mapping, data)
+  data <- controls$data
+  roles <- setdiff(intersect(lyr$ggchord_role_aes %||% character(0), names(mapping)),
+    ggchord_position_controls)
   input <- data
   for (role in roles) {
     expr <- get_expr(mapping[[role]])
@@ -520,7 +523,7 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     is.null(lyr$ggchord_params$link_stat_source)
   ggchord_validate_layer_link(data, type, lyr$ggchord_params$reference,
     ggchord_layer_input_context(lyr), allow_missing = link_stat_input)
-  for (nm in setdiff(names(mapping), c(roles, names(lyr$aes_params)))) {
+  for (nm in setdiff(names(mapping), c(roles, ggchord_position_controls, names(lyr$aes_params)))) {
     expr <- get_expr(mapping[[nm]])
     if (!ggchord_has_stage(expr)) {
       columns <- intersect(all.vars(expr), c("pident", "length", "anno", "type", "label"))
@@ -542,10 +545,13 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
       if (lyr$ggchord_type %in% c("gene_poly", "restriction_site") && nrow(data) && is.null(data$group))
         data$group <- ggchord_feature_stat_group(lyr, input, data)
       data <- ggchord_run_source_stat(data, source_stat,
-        intersect(lyr$ggchord_role_aes, names(data)), ggchord_layer_input_context(lyr),
+        setdiff(intersect(lyr$ggchord_role_aes, names(data)), ggchord_position_controls),
+        ggchord_layer_input_context(lyr),
         lyr$ggchord_params$source_stat_facet, lyr)
       if (strict_point) data <- ggchord_validate_layer_point(data, location,
         lyr$ggchord_params$reference, ggchord_layer_input_context(lyr))
+      data <- ggchord_position_stat_controls(data, controls,
+        ggchord_layer_input_context(lyr))
       if (!is.null(cache)) cache$data <- data
     }
     ggchord_validate_layer_link(data, type, lyr$ggchord_params$reference,
@@ -553,6 +559,9 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     if (!is.null(capture) && "statistic" %in% capture$requested)
       capture$statistic <- data
     input <- data
+  } else {
+    data <- ggchord_position_stat_controls(data, controls,
+      ggchord_layer_input_context(lyr))
   }
   if (type %in% c("gene", "gene_label", "gene_label_repel") &&
       !isTRUE(lyr$ggchord_params$is_feature) && !isTRUE(lyr$ggchord_params$is_feature_label) &&
@@ -562,7 +571,7 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   transform <- lyr$ggchord_input_transform
   visual <- lyr$ggchord_params$visual_source
   capture_visual <- !is.null(visual) && is.null(visual$data) &&
-    length(setdiff(names(mapping), c(roles, names(lyr$aes_params)))) > 0L
+    length(setdiff(names(mapping), c(roles, ggchord_position_controls, names(lyr$aes_params)))) > 0L
   if (capture_visual) {
     visual$data <- input
     visual$values <- new.env(parent = emptyenv())
@@ -635,7 +644,7 @@ ggchord_effective_mapping <- function(lyr) {
     if (!"feature_fill" %in% names(user)) out$feature_fill <- NULL
   }
   if (!is.null(user)) {
-    visual <- setdiff(names(user), lyr$ggchord_role_aes %||% character(0))
+    visual <- setdiff(names(user), union(lyr$ggchord_role_aes, ggchord_position_controls))
     for (nm in visual) out[[nm]] <- user[[nm]]
   }
   # Fixed aesthetics bypass scales, including automatically supplied mappings.
@@ -663,6 +672,7 @@ ggchord_attach_input_columns <- function(geometry, input) {
     ".shape_spec", ".shape_part", ".shape_paint", ".block_size", "cut_side",
     ".perimeter_callout", ".label_over_feature", ".arc_units", ".leader_crosses_backbone",
     ".leader_crosses_text", "annotation_side", "annotation_class", ".ggchord_composite_label",
+    ".label_renderer", ".label_glyphs", ".label_leaders", ".label_boxes", "angle", "fontface", "family", "lineheight",
     "track_id", "label_text_original", "label_size_requested", "label_size_final",
     "label_size_min", "label_fit_reason", ".ggchord_resolved_size"
   )

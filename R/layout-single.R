@@ -1,5 +1,5 @@
 # Compute geometry for one sequence layout and its drawing layers.
-compute_chord_geometry_single <- function(plot, geometry_cache = NULL) {
+compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_measure = FALSE) {
   # Step 1: collect data and parameters from the plot object
   chord <- plot$ggchord
   if (is.null(chord)) {
@@ -12,6 +12,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL) {
   seq_params    <- list()
   ribbon_params <- list()
   gene_params   <- list()
+  gene_owner <- NULL
   ribbon_data_override <- NULL
   ribbon_layer <- NULL
   gene_data_override <- NULL
@@ -46,7 +47,8 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL) {
       },
       gene              = {
         gene_params <- pp
-        gene_params$feature_outline_mm <- lyr$aes_params$linewidth
+        gene_owner <- lyr$ggchord_layer_id
+        gene_params$feature_outline_mm <- 2 * ggchord_outline_half_mm(lyr, plot$mapping)
         gene_geometry_layer_requested <- TRUE
         gene_data_override <- pp$gene_data_override %||%
           ggchord_resolve_layer_input(lyr, ggchord_annotation_fallback(data_list))
@@ -165,7 +167,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL) {
   ribbon_gap_mm <- ggchord_ribbon_gap_mm(ribbon_params, seqs, ribbon_layer,
     if (isTRUE(ribbon_layer$inherit.aes)) plot$mapping else NULL)
   ribbon_offset <- ggchord_connection_offsets(ribbon_params, seqs,
-    ggchord_path_normal_axis(plot$coordinates))
+    chord$display_instances, chord$complete_display_instances, chord$complete_reference_ids)
   ribbon_clearance <- if ((ribbon_layer_requested && ribbon_gap_auto) ||
       isTRUE(plot$coordinates$radial_inner_automatic))
     ggchord_backbone_clearance(plot, seqs) else NULL
@@ -239,6 +241,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL) {
   ribbon_stat_report <- if (is.null(ribbon_stat_data)) NULL else data.frame(
     source_rows = I(ggchord_link_source_members(ribbon_stat_data)))
   if (NROW(ribbon_data)) {
+    ggchord_validate_position_controls(ribbon_data, character(), "geom_link_ribbon()")
     strand <- ggchord_link_orientation(ribbon_data)
     reversed <- strand == "opposite"
     ribbon_data$.ggchord_relative_direction <- ifelse(reversed, "reverse", strand)
@@ -555,49 +558,22 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL) {
       head[default] <- ggchord_circular_arrow_head_ratio * gene_data_layout$.feature_width[default]
     }
     gene_data_layout$.feature_head_width <- head
+    lollipops <- gene_data_layout$.feature_shape %in% "lollipop" & is.na(head)
+    head[lollipops] <- 1.16 * gene_data_layout$.feature_width[lollipops]
     head[is.na(head)] <- gene_data_layout$.feature_width[is.na(head)]
     tail <- gene_data_layout$.feature_tail_width %||% NA_real_
+    gene_data_layout$.position_outline_mm <- rep(lift, nrow(gene_data_layout))
     gene_data_layout$.feature_clearance_width <- pmax(gene_data_layout$.feature_width, head, tail,
       na.rm = TRUE) +
       lift * normal_metric
   }
   axis_selection <- ggchord_axis_selection(position_scale$ggchord_axis_sequences,
     chord$complete_reference_ids %||% seqs, chord$complete_display_instances)
-  position_circular_features <- NULL
-  if (!is.null(gene_data_layout)) {
-    ggchord_check_feature_bounds(gene_data_layout, lens)
-    active_position <- if (isTRUE(lbl$position_supplied)) {
-      lbl$feature_position
-    } else {
-      gene_params$feature_position %||% position_identity()
-    }
-    matched_rows <- chord$matched_feature_rows$rows
-    place_features <- function(data, inner_limit = NULL) {
-      data <- ggchord_apply_feature_position(data, active_position,
-        seqs = seqs, lengths = lens, circular = circular, units_per_mm = normal_metric,
-        radii = seqRadius, inner_limit = inner_limit,
-        label_size = gene_params$feature_layout_label_size,
-        label_requests = gene_params$feature_layout_label_requests, caller = "geom_feature()")
-      if (is.null(matched_rows)) return(data)
-      # Allocate on the complete entity table before selecting/reordering labels.
-      data <- data[matched_rows, , drop = FALSE]
-      data$.anchor_label_text <- lbl$label_text
-      rownames(data) <- NULL
-      data
-    }
-    if (!is.null(matched_rows) && !is.null(names(gene_cols)))
-      gene_cols <- gene_cols[names(gene_cols) %in% gene_data_layout$anno[matched_rows]]
-    if (circular && isTRUE(active_position$automatic_base)) {
-      position_circular_features <- function(data, axis_ticks, rot_rad, rotation) {
-        limit <- setNames(backbone$inner, backbone$accver)
-        if (inward_axis) {
-          visible_axis <- axis_ticks[axis_ticks$accver %in% (axis_selection %||% seqs), , drop = FALSE]
-          limit <- ggchord_circular_axis_inner_limit(limit, visible_axis, axis_plot,
-            normal_metric, rot_rad, rotation)
-        }
-        place_features(data, limit)
-      }
-    } else gene_data_layout <- place_features(gene_data_layout)
+  if (!is.null(gene_data_layout)) ggchord_check_feature_bounds(gene_data_layout, lens)
+  if (body_measure) return(gene_data_layout)
+  position_rows <- chord$body_position_plan$rows[[gene_owner %||% ""]]
+  if (!is.null(position_rows)) {
+    gene_data_layout[names(position_rows)] <- position_rows
   }
   geneLabelRadialOffset <- process_gene_param(gene_lro, seqs,
                                               "gene_label_radial_offset", 0, FALSE)
@@ -840,8 +816,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL) {
       collinear_right_normal = identical(plot$coordinates$collinear_seq_axis, "vertical"),
       collinear_vertical = isTRUE(plot$coordinates$ggchord_sankey) ||
         identical(plot$coordinates$collinear_seq_axis, "vertical"))
-  } else function(...) compute_chord_layout(..., ring = seq_ring,
-    position_circular_features = position_circular_features)
+  } else function(...) compute_chord_layout(..., ring = seq_ring)
   layout <- layout_strategy(
     seqs = seqs, lens = lens, seq_labels = seq_labels,
     length_mode = arrangement$length_mode %||% "proportional",
@@ -849,8 +824,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL) {
     seq_curvature = seq_curvature, orientation = orientation,
     seq_gap = seq_gap, clockwise = clockwise,
     ribbon_data = ribbon_data, ribbonGap = ribbonGap,
-    ribbon_offset = if (isTRUE(plot$coordinates$ggchord_radial) ||
-      isTRUE(plot$coordinates$ggchord_sankey)) ribbon_offset * 0 else ribbon_offset,
+    ribbon_offset = ribbon_offset,
     ribbon_clearance = ribbon_clearance,
     ribbon_gap_mm = ribbon_gap_mm,
     ribbon_avoid_strength = ribbon_params$avoid_strength %||% .5,

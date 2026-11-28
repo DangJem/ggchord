@@ -37,6 +37,7 @@ ggchord_layout_component <- function(layout, type, fallback = data.frame()) {
 #' @noRd
 compute_chord_geometry <- function(plot) {
   plot <- ggchord_render_inputs(plot)
+  ggchord_validate_annotation_policy(plot)
   if (isTRUE(plot$coordinates$ggchord_dotplot))
     return(ggchord_cache_layout(plot, ggchord_dotplot_geometry(ggchord_prepare_position_scales(ggchord_register_layers(plot)))))
   plot <- ggchord_prepare_geometry_inputs(plot)
@@ -126,6 +127,8 @@ compute_chord_geometry_prepared <- function(plot) {
 
   plot <- ggchord_resolve_feature_geometry_context(plot)
   geometry_cache <- new.env(parent = emptyenv())
+  plan <- chord$body_position_plan %||% ggchord_plan_body_positions(plot, geometry_cache)
+  plot$ggchord$body_position_plan <- plan
   avoid_requested <- any(vapply(plot$layers, function(layer) {
     params <- layer$ggchord_params
     !is.null(params) && params$type %in% c("ribbon", "link") &&
@@ -143,6 +146,8 @@ compute_chord_geometry_prepared <- function(plot) {
     (plot$coordinates$radial_start_angle + (if (plot$coordinates$radial_clockwise) -1 else 1) *
       360 * (seq_along(primary$seqs) - 1) / length(primary$seqs)) * pi / 180, primary$seqs)
   primary$display_instances <- plot$ggchord$display_instances
+  primary$complete_display_instances <- plot$ggchord$complete_display_instances
+  primary$complete_reference_ids <- plot$ggchord$complete_reference_ids
   primary$instance_routing <- plot$ggchord$instance_routing
   primary$instance_omissions <- plot$ggchord$instance_omissions
   if (!is.null(primary$display_instances)) {
@@ -246,7 +251,7 @@ compute_chord_geometry_prepared <- function(plot) {
             circular = isTRUE(sub_layout$circular),
             geometry_reference_ids = sub_layout$seqs,
             normal_axis = ggchord_path_normal_axis(plot$coordinates)
-          ))
+          )), chord
         )
       } else if (identical(component, "seq_scale")) {
         sub_layout$sequence_scales
@@ -255,6 +260,9 @@ compute_chord_geometry_prepared <- function(plot) {
           sub_layout, component, lyr$ggchord_placeholder %||% data.frame()
         )
       }
+      if (identical(component, "gene_poly"))
+        registry[[id]][[component]] <- ggchord_attach_body_positions(
+          registry[[id]][[component]], plan, id)
       fallback <- ggchord_layer_fallback(lyr, chord$data)
       inputs[[id]][[component]] <- if (
           component == "ribbon" && !is.null(sub_layout$ribbon_stat_data)) {
@@ -519,55 +527,20 @@ compute_chord_geometry_prepared <- function(plot) {
     primary$extremes <- list(x_min = min(xx, na.rm = TRUE), x_max = max(xx, na.rm = TRUE),
       y_min = min(yy, na.rm = TRUE), y_max = max(yy, na.rm = TRUE))
   }
+  primary$track_band_polygons <- lapply(primary$track_band_polygons, function(band) {
+    xy <- ggchord_project_position_points(as.matrix(band[c("x", "y")]), band$accver, primary)
+    band$x <- xy[, 1L]; band$y <- xy[, 2L]
+    band
+  })
+  primary <- ggchord_position_site_symbols(primary, plot)
+  primary$body_positions <- ggchord_rbind_fill(list(primary$body_positions,
+    ggchord_link_body_positions(primary, plot)))
+  primary$body_positions <- ggchord_rbind_fill(list(primary$body_positions,
+    ggchord_body_position_records(plan, primary)))
   primary$axis_ticks <- ggchord_space_axis_endpoints(primary)
   label_ids <- names(groups)[group_type == "domain_label"]
-  label_specs <- list()
-  shared_labels <- NULL
-  if (length(label_ids)) {
-    shared_labels <- new.env(parent = emptyenv())
-    shared_labels$metric <- ggchord_annotation_metric(primary)
-    shared_labels$scale <- if (isTRUE(primary$circular)) c(1, 1) else shared_labels$metric * 25.4
-    shared_labels$boxes <- ggchord_annotation_text_obstacles(primary$layer_geometry, primary,
-      include_axis = FALSE, scale = shared_labels$scale)
-    shared_labels$endpoints <- ggchord_annotation_text_obstacles(list(), primary,
-      scale = shared_labels$scale, endpoints_only = TRUE)
-    shared_labels$polygons <- ggchord_annotation_polygons(primary$layer_geometry, shared_labels$scale)
-    shared_labels$polygons_bounds <- ggchord_polygon_bounds(shared_labels$polygons)
-    shared_labels$leaders <- data.frame()
-    if (!isTRUE(primary$circular)) {
-      shared_labels$backbones <- ggchord_rbind_fill(
-        ggchord_annotation_backbones(primary, shared_labels$scale)) %||% data.frame()
-    }
-    fixed <- vapply(label_ids, function(id) !inherits(
-      plot$layers[[groups[[id]][1L]]]$ggchord_params$label_layout, "LabelLayoutRepel"),
-      logical(1L))
-    label_ids <- label_ids[order(!fixed)]
-  }
-  for (id in label_ids) {
-    layer <- plot$layers[[groups[[id]][1L]]]
-    p <- layer$ggchord_params
-    owner <- p$anchor_layer
-    component <- p$anchor_component
-    target <- if (!is.null(owner)) inputs[[owner]][[component]] else NULL
-    target_geometry <- if (!is.null(owner)) primary$layer_geometry[[owner]][[component]] else NULL
-    input <- inputs[[id]]$domain_label
-    p$label_kind <- ggchord_label_kind(p, input)
-    if (!is.null(owner) && NROW(input) && !NROW(target))
-      ggchord_stop("Label anchor '", owner, "' is absent from this panel")
-    p$bold_callout <- isTRUE(primary$circular) && ggchord_domain_bold_callout(layer, plot, p$label_kind)
-    geometry <- ggchord_domain_label_geometry(layer, input, primary,
-      target, target_geometry, chord$display_instances,
-      radial = isTRUE(plot$coordinates$ggchord_radial),
-      vertical = identical(plot$coordinates$collinear_seq_axis, "vertical"),
-      shared = shared_labels, bold_callout = p$bold_callout)
-    primary$layer_geometry[[id]]$domain_label <- ggchord_attach_input_columns(geometry, input)
-    label_specs[[id]] <- p
-  }
-  if (!is.null(shared_labels)) {
-    if (isTRUE(primary$circular))
-      primary$layer_geometry <- ggchord_place_circular_domain_labels(primary, label_specs)
-    primary$layer_geometry <- ggchord_mark_leader_crossings(primary$layer_geometry, primary)
-  }
+  if (length(label_ids))
+    primary <- ggchord_solve_domain_labels(plot, primary, groups[label_ids], inputs)
   primary$axis_heading <- ggchord_axis_heading(plot, primary)
   primary$axis_geometry <- ggchord_axis_geometry(primary)
   if (isTRUE(chord$sequence_layout$auto_row_gap) ||
