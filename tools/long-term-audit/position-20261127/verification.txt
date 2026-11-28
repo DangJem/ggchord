@@ -1,3 +1,5 @@
+Historical first-pass evidence follows. Current results are in the final continuation section below.
+
 edges.log
 PASS A10/A27 pin/max_lanes
 PASS A12 missing/cycle
@@ -110,3 +112,98 @@ The following objects are masked from ‘package:base’:
 
 Refreshed pUC19 91 placements
 Refreshed pETDuet-large 248 placements
+
+
+FINAL CONTINUATION — 2026-11-28 — implementation 9510dfb1
+
+/tmp/ggchord-position/final-plasmids.log
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+
+ pUC19 canvas 10 x 8 in, ragg 110 dpi
+
+             placed
+  fixed           1
+  inside          6
+  on_feature      3
+  outside        33
+public positions 91 all measured panel_mm
+reference radius mm 75.58408
+build 2.809 layout 2.66 draw 0.041 s
+leader crossing pairs 0 text crossing requests 0
+
+<NA>
+  91
+
+ pETDuet canvas 16.5 x 8 in, ragg 110 dpi
+
+             placed
+  fixed           1
+  inside          9
+  on_feature      5
+  outside        69
+public positions 248 all measured panel_mm
+reference radius mm 52.53461
+build 4.64 layout 41.396 draw 0.07 s
+leader crossing pairs 0 text crossing requests 0
+
+text_detour        <NA>
+          5         243
+
+
+/tmp/ggchord-position/final-invariants.log
+A31 stable label IDs preserve placements under layer reversal
+A34 no annotation requests, 3 body units; build 0.4 layout 0.319 draw 0.009 s
+
+
+/tmp/ggchord-position/final-contracts.log
+PASS A12 ambiguous follow: Layer 'follower', placement unit '8:follower1:A1:A29:6:entity18:0:1:A8:interval1:a': ambiguous match in follow target 'target'
+PASS A05 multipart same unit scoped to each reference
+PASS A29 7 x 6 in: source callback 1 Stat 1 all measured
+PASS A29 10 x 8 in: source callback 1 Stat 1 all measured
+PASS A29 output dimensions refresh physical text placement
+
+
+/tmp/ggchord-position-followup-final.log
+Cut 0/top and bottom fallback anchors pass
+Arc self-overlap rejection, structured error context and export/diagnose parity pass
+Replacing the annotation layout policy.
+One final warning, unplaced record and visible glyph evidence pass
+
+
+/tmp/ggchord-position/labels-more-final.log
+null device
+          1
+PASS A23 A25 A29 source callback 1 Stat 1 labels 4
+PASS A21 explicit inside
+
+
+/tmp/ggchord-position/integration-final.log
+PASS A04 automatic Site/Cut
+pdf
+  2
+PASS A19/A20 wrap refusal then original outside size
+data frame with 0 columns and 0 rows
+PASS A28 fixed Track/center with body placement
+
+
+/tmp/ggchord-position/reference-final.log
+Built 155 API entries in 58 families per language at /Users/vutmvu/Library/CloudStorage/OneDrive-个人/R语言/ggchord/.site
+
+
+/tmp/ggchord-position/reference-static-final.log
+PASS: {"api_family_pages": 58, "api_figures_en": 105, "api_figures_zh": 105, "api_topics": 155, "dotted_argument_rows": 110, "ellipsis_rows": 49, "local_urls": 13461, "parameter_rows": 963, "redirect_cases": 11934, "search_results_en": 1274, "search_results_zh": 1274}
+
+
+PASS unchanged non-reference HTML: 219 (SHA256 comparison before/after reference-only build).
+PASS source ZIP matches all 370 tracked install inputs byte for byte.
+No browser testing, package-level tests/checks, vignette builds, release device matrix, deployment, push or merge.
