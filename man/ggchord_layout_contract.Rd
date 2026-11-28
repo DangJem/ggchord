@@ -10,10 +10,13 @@ or a source window. Several instances may draw the same source interval.
 }
 \section{Stages}{
 
-\code{\link[=export_ggchord_layout]{export_ggchord_layout()}} returns four optional stages. Source contains
+\code{\link[=export_ggchord_layout]{export_ggchord_layout()}} returns five optional stages. Source contains
 the table selected for the layer. Mapped contains the resolved data
 roles. Statistic contains computed records and their source membership.
-Geometry contains projected components. Stage status distinguishes a
+Position contains the authoritative body and label placements, their
+policies, regions, offsets and final states. Geometry contains projected
+components. Position coordinates use panel-local mm, while source anchors
+retain their biological coordinate type. Stage status distinguishes a
 successful empty table from an unavailable or failed stage. Give the
 geometry stage explicit dimensions and a device for measured results.
 }

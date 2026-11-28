@@ -8,7 +8,8 @@ ggchord_axis_endpoints <- function(data) {
 
 # Reserve endpoint text before routing annotations or thinning interior labels.
 # Work in device inches so tangents and rotated text have the same metric,
-# including on nonsquare panels. Only text with a competing endpoint moves.
+# including on nonsquare panels. Move an automatic endpoint when its text
+# overlaps another endpoint or a protected feature contour.
 ggchord_space_axis_endpoints <- function(layout) {
   ticks <- layout$axis_ticks
   if (!isTRUE(layout$axis_label_hide_overlaps) || !NROW(ticks)) return(ticks)
@@ -17,7 +18,7 @@ ggchord_space_axis_endpoints <- function(layout) {
     curved <- ticks$label_along_axis %in% TRUE & !(ticks$.axis_plotmath %in% TRUE)
     rows <- rows[!curved[rows]]
   }
-  if (length(rows) < 2L) return(ticks)
+  if (!length(rows)) return(ticks)
   metric <- ggchord_annotation_metric(layout) * 25.4
   labels <- ticks[rows, , drop = FALSE]
   labels$label_x <- labels$label_x / metric[1L]
@@ -28,14 +29,23 @@ ggchord_space_axis_endpoints <- function(layout) {
     box_padding = padding)
   crowded <- which(vapply(seq_len(nrow(boxes)), function(i)
     any(ggchord_oriented_box_overlaps(boxes, boxes, i = i)[-i]), logical(1)))
+  polygons <- ggchord_annotation_polygons(layout$layer_geometry, metric)
+  bounds <- ggchord_polygon_bounds(polygons)
+  obstructed <- integer()
+  if (!isTRUE(layout$circular) && length(polygons)) {
+    automatic <- which(labels$.axis_automatic_breaks %in% TRUE &
+      labels$.axis_allow_clearance %in% TRUE & !(labels$.axis_offset_explicit %in% TRUE))
+    obstructed <- automatic[vapply(automatic, function(i)
+      ggchord_boxes_hit_features(boxes[i, , drop = FALSE], polygons,
+        tol = 1e-7, bounds = bounds), logical(1))]
+    crowded <- sort(unique(c(crowded, obstructed)))
+  }
   if (!length(crowded)) return(ticks)
 
   paths <- if (NROW(layout$axis_lines)) split(layout$axis_lines, layout$axis_lines$accver)
   reserved <- setdiff(seq_len(nrow(boxes)), crowded)
   occupied <- ggchord_annotation_text_obstacles(layout$layer_geometry, layout,
     include_axis = FALSE, scale = metric)
-  polygons <- ggchord_annotation_polygons(layout$layer_geometry, metric)
-  bounds <- ggchord_polygon_bounds(polygons)
   for (i in crowded) {
     id <- as.character(labels$accver[i])
     path <- paths[[id]] %||% layout$seq_arcs[[id]]
@@ -58,13 +68,21 @@ ggchord_space_axis_endpoints <- function(layout) {
     projection <- (corners[, 1L] - box$x) * tangent[1L] +
       (corners[, 2L] - box$y) * tangent[2L]
     shifts <- c(max(0, -min(projection)), 0, min(0, -max(projection)))
+    if (i %in% obstructed) {
+      # Retain the tick at the residue, shifting only its text along the
+      # final path tangent. Sample both sides of the endpoint for short CDS.
+      reach <- diff(range(projection))
+      farther <- reach * c(.75, 1, 1.5)
+      shifts <- unique(c(shifts, as.vector(rbind(farther, -farther))))
+    }
     candidates <- ggchord_project_text_boxes(box$x + tangent[1L] * shifts,
       box$y + tangent[2L] * shifts, box$w, box$h, box$angle,
       labels$label_hjust[i], labels$label_vjust[i], 1, padding)
     clear <- which(vapply(seq_along(shifts), function(j)
       !any(ggchord_oriented_box_overlaps(candidates, boxes[reserved, , drop = FALSE], i = j)) &&
         !any(ggchord_oriented_box_overlaps(candidates, occupied, i = j)) &&
-        !ggchord_boxes_hit_features(candidates[j, , drop = FALSE], polygons, bounds = bounds),
+        !ggchord_boxes_hit_features(candidates[j, , drop = FALSE], polygons,
+          tol = 1e-7, bounds = bounds),
       logical(1)))
     if (length(clear)) {
       chosen <- candidates[clear[1L], , drop = FALSE]

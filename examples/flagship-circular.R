@@ -58,12 +58,16 @@ draw_reference_map <- function(reference, overview = FALSE) {
         site_id = first(site_id),
         .groups = "drop"
       ) |>
-      mutate(label = paste0(enzymes, " (", cut_boundary, ")"))
+      mutate(
+        enzyme_label = enzymes,
+        coordinate_label = paste0("(", cut_boundary, ")"),
+        label = paste(enzymes, coordinate_label)
+      )
     p <- p +
       geom_restriction_site(data = reference$sites, id = "cuts", size = 1, colour = "#383535") +
       geom_site_label(
         aes(label = label), data = site_labels, anchor_layer = "cuts",
-        size = 3, fontface = "bold", colour = "#383535",
+        size = 3, colour = "#383535",
         segment_colour = "#8A8177", segment_linewidth = 0.19,
         label_layout = layout_label_repel(
           region = "outside", orientation = "horizontal",

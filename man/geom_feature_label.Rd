@@ -34,7 +34,9 @@ geom_feature_label(
 
 \item{position}{For a bound label, leave unset to inherit the feature's
 position. An independent label can use identity or \code{position_feature_offset()}
-to place its anchor. Use \code{label_layout} to move text relative to the anchor.}
+to place its anchor. With the offset Position, map \code{position_offset}
+to supply the signed normal distance in millimetres for each row.
+Use \code{label_layout} to move text relative to the anchor.}
 
 \item{label_layout}{A fixed or repelled label layout declaration.}
 

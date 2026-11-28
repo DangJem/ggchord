@@ -90,7 +90,12 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     viewport <- grid::viewport(x=center[1],y=center[2],width=dimensions[1],height=dimensions[2],
       default.units="mm",clip="off",name=paste0("fusion-",id))
     panel_error <- function(e) {
-      if (is.null(on_error)) ggchord_rethrow(e)
+      if (is.null(on_error)) {
+        if (inherits(e, "ggchord_annotation_error") && NROW(e$positions))
+          e$positions$view_path <- lapply(e$positions$view_path, function(path)
+            c(panel_path, path))
+        ggchord_rethrow(e)
+      }
       on_error(panel_path, e)
       NULL
     }

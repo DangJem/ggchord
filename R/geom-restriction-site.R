@@ -232,6 +232,9 @@ geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
 #' `"diamond"` centre a glyph at each known boundary. `"lollipop"` extends
 #' a stem and head outward from each known boundary. These four presets
 #' omit cuts whose boundaries are both missing.
+#' Bind [geom_site_label()] to this layer to anchor it at `cut_top` when
+#' available, otherwise at `cut_bottom`. Interbase position zero is a
+#' valid boundary. A bound cut label requires at least one known boundary.
 #' @examples
 #' library(ggplot2)
 #'
@@ -242,14 +245,14 @@ geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
-#' sites <- data.frame(accver = "A", pos = 300, site_id = "s1", label = "EcoRI")
-#'
-#' cut_sites <- transform(sites, cut_top = 300, cut_bottom = 304)
+#' cut_sites <- data.frame(accver = "A", pos = 4, site_id = "s1",
+#'   cut_top = 0, cut_bottom = 4, label = "Cut at 0")
 #' ggchord(one_seq) +
 #'   geom_seq() +
-#'   geom_restriction_site(data = cut_sites, id = "sites") +
-#'   geom_site_label(aes(label = label), anchor_layer = "sites") +
-#'   coord_circular()
+#'   geom_restriction_site(data = cut_sites, id = "cuts") +
+#'   geom_site_label(aes(label = label), anchor_layer = "cuts") +
+#'   layout_annotations(scenario = "plasmid") +
+#'   coord_circular(fit = "labels")
 geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "cut", size = 2,
     stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
@@ -278,7 +281,11 @@ geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "cut", si
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Site data supplies `accver` and a one-based `pos`. A double-strand cut uses `cut_top` and `cut_bottom` as interbase positions. Add site labels separately or bind them to the site layer.
+#' @details Ordinary site labels use the one-based `pos`. Labels bound to
+#' a cut layer use the documented interbase boundary `cut_top`, or
+#' `cut_bottom` if the top boundary is missing. The allowed interval is
+#' zero through the reference length. The position export marks bound
+#' cut anchors with `source_anchor$coordinate_type = "interbase"`.
 #' @examples
 #' library(ggplot2)
 #'

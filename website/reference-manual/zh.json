@@ -1,5 +1,5 @@
 {
-  "source_sha256": "94ccd819c4d2383cd10fec75d924be4a6fba27a1f9380705bf92ee9c7e0f8faf",
+  "source_sha256": "cdbcefd99d69bdde6d8b1274910a131a4c7aca9473ccab3ddb62023c6eb73021",
   "description": "按绘图问题或函数查阅 API。索引每行对应一篇主题文档，并列出该文档涵盖的函数。",
   "groups": {
     "construct": {
@@ -1107,7 +1107,7 @@
         },
         {
           "format": "character(1)",
-          "description": "自动锚点取区间中点、引物 3′ 端或位点及切口的残基位置。方向端点需要已知链向。"
+          "description": "自动锚点取区间中点、引物的 3′ 端、普通位点的残基位置，或绑定切口已知的上链边界（缺失时取下链边界）。头端和尾端要求已知链方向。"
         },
         {
           "format": "Position / NULL",
@@ -1180,7 +1180,7 @@
         },
         {
           "format": "character(1)",
-          "description": "自动锚点取区间中点、引物 3′ 端或位点及切口的残基位置。方向端点需要已知链向。"
+          "description": "自动锚点取区间中点、引物的 3′ 端、普通位点的残基位置，或绑定切口已知的上链边界（缺失时取下链边界）。头端和尾端要求已知链方向。"
         },
         {
           "format": "Position / NULL",
@@ -1253,7 +1253,7 @@
         },
         {
           "format": "character(1)",
-          "description": "自动锚点取区间中点、引物 3′ 端或位点及切口的残基位置。方向端点需要已知链向。"
+          "description": "自动锚点取区间中点、引物的 3′ 端、普通位点的残基位置，或绑定切口已知的上链边界（缺失时取下链边界）。头端和尾端要求已知链方向。"
         },
         {
           "format": "Position / NULL",
@@ -1415,7 +1415,7 @@
         }
       ],
       "value": "一个点位几何层，保留 site_id、pos 与独立切口边界；不修改输入。",
-      "details": "`cut` 在每个已知的残基间边界分别绘制一条刻线。上链刻线沿正法向、下链刻线沿负法向，各类切口图例都以左上和右下的图符成对示意。`block` 在边界对应侧画方块，`point` 或 `diamond` 在边界居中，`lollipop` 从两侧已知边界各向外伸出柄和圆头。两条边界均缺失时，`cut` 根据 `unknown_cut` 在 `pos` 画刻线或报错，其余形状省略标记。",
+      "details": "`cut` 在每个已知的残基间边界分别绘制一条刻线。上链刻线沿正法向、下链刻线沿负法向，各类切口图例都以左上和右下的图符成对示意。`block` 在边界对应侧画方块，`point` 或 `diamond` 在边界居中，`lollipop` 从两侧已知边界各向外伸出柄和圆头。两条边界均缺失时，`cut` 根据 `unknown_cut` 在 `pos` 画刻线或报错，其余形状省略标记。\n\n绑定到该层的标签跟随已记录的 `cut_top` 边界。顶链边界缺失时读取 `cut_bottom`。0 是有效的碱基间边界。绑定切口的标签至少需要一个已知边界。",
       "errors": "在 bp 参考上，切口边界须在 `0..length` 内。设 `unknown_cut = \"error\"` 时，无已知边界的切口线会报错。",
       "roles": [
         "必需参考与 1 基来源点；pos 是明确锚点，不自动等于酶切的残基间边界。",
@@ -1484,12 +1484,13 @@
         }
       ],
       "value": "点位标签层，返回文字、可选引线及与 site_id 的关联。",
-      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n2. 锚点是规范 pos 或目标 site 层的可见符号锚点；不把 cut_top/cut_bottom 的残基间边界无说明地转换成整数残基。\n\n3. 默认读取规范 label 列，或显式 aes(label=...)。不会依次猜 enzyme/name/product，也不根据“唯一酶”自动加粗。\n\n4. 来源和文字独立，隐藏文字不会删除点位；label_layout 不改变切口边界。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
+      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n2. 锚点是规范 pos 或目标 site 层的可见符号锚点；不把 cut_top/cut_bottom 的残基间边界无说明地转换成整数残基。\n\n3. 默认读取规范 label 列，或显式 aes(label=...)。不会依次猜 enzyme/name/product，也不根据“唯一酶”自动加粗。\n\n4. 来源和文字独立，隐藏文字不会删除点位；label_layout 不改变切口边界。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。\n\n普通位点标签使用从 1 开始的 `pos`。绑定切口图层时采用 `cut_top`，顶链边界缺失时采用 `cut_bottom`。位置导出的源锚点记录碱基间坐标及 `coordinate_type = \"interbase\"`。",
       "errors": "- 绑定层不存在或不属于 site 家族；身份匹配歧义。\n\n- 绑定时额外指定 Position 或非 identity Stat。",
       "roles": [
         "独立点位标签的来源位置；绑定时由目标提供。",
         "绑定目标实体的稳定 ID。",
         "必需文字。",
+        "绑定切口时读取顶链边界，缺少顶链边界时读取底链边界。",
         "标准文字映射。"
       ],
       "example_setup": ""
@@ -2526,7 +2527,7 @@
         },
         {
           "format": "字符",
-          "description": "local 使用有限的局部位置。圈外也可选 columns。auto 为每个候选区域选择相容排法。"
+          "description": "local 在有限范围内寻找位置；圈外还可用 columns。auto 为每个区域选择合法排列。圆图外围标签共享有序的侧边队列及顶部或底部扇形排布。"
         },
         {
           "format": "character(1)",
@@ -2550,7 +2551,7 @@
         },
         {
           "format": "positive integer / NULL",
-          "description": "wrap 或 wrap_shrink 的最大字符数；NULL 根据文字区域。其余 fit 下显式 wrap 报错。"
+          "description": "以字符数表示的首选行宽上限。物理空间不足时，避让排版可在 max_lines 内尝试更短的分行，保持单词完整。"
         },
         {
           "format": "positive integer",
@@ -2566,7 +2567,7 @@
         }
       ],
       "value": "LabelLayoutRepel 策略对象，供标签母函数与 repel 快捷函数使用。",
-      "details": "标签可依次尝试本体允许区、锚点附近，或圆形参考内外的空位。回退时保留原标签身份及源锚点。邻近模式的搜索范围有限。候选度量考虑文字、边距及文字框。所有允许区域尝试完毕后，按重叠策略决定最终状态。",
+      "details": "标签可依次尝试本体允许区、锚点附近，或圆形参考内外的空位。回退时保留原标签身份及源锚点。邻近模式的搜索范围有限。候选度量考虑文字、边距及文字框。所有允许区域尝试完毕后，按重叠策略决定最终状态。\n\n圆图圈内标签优先采用径向短引线，并用实际字形评估路由代价。局部文字阻挡其他注释时，可把已声明的圈外候选与外围队列共同评估；不会添加未声明的区域。",
       "errors": "列排要求圈外区域。圈内及圈外需要径向参考框架。本体内摆放需要绑定可测量本体。显式布局只使用指定的区域及回退顺序。",
       "roles": [],
       "example_setup": ""
@@ -4437,7 +4438,7 @@
       "example_setup": ""
     },
     "export_ggchord_layout": {
-      "title": "按阶段导出来源、统计和几何",
+      "title": "导出源数据、映射、统计、位置和几何阶段",
       "intro": "导出来源、映射、统计、位置和几何阶段。",
       "arguments": [
         {
@@ -4470,7 +4471,7 @@
         }
       ],
       "value": "具名结果列表：按 panel_path/layer_id 组织的阶段表、geometry 各类组件、stage_status、measurement、reference、diagnostics、provenance。stage_status 区分 available/unavailable/failed；measurement 在可用时为 estimated 或 measured，缺设备条件的几何标 unavailable 并给原因，不伪造坐标。",
-      "details": "1. width/height 均缺少时，不假定任意画布尺寸；只返回不依赖设备的参考/来源信息，设备相关 geometry 为 unavailable，reason=\"missing_dimensions\"。宽高齐备但 device=NULL 时可估计，必须记录宽高及字体/设备假设并标 estimated；只有完整设备条件且实际构建后才标 measured。\n\n2. 路径、文字、面板区域分别有类型表，不把所有组件塞进一张巨表。\n\n3. 聚合Stat保留source_members；装饰zoom明确标记decoration，不伪装成观察关系。\n\n4. source-only不打开测量设备；已有data callback仅按该层来源合同求值，不为查询另外选择表。\n\n5. 本函数统一替代历史 get_chord_layout/export_ggchord_fusion 的公开角色，不承诺暴露引擎内部缓存。\n\nFusion 导出按面板路径与图层 ID 报告失败连接，保留其他面板和连接。\n\n请求来源阶段时，各图层的 `provenance` 提供可用的 `data_report()` 来源链。各阶段表保留自己的职责。\n\nFusion 导出记录 Magnify 的请求层级、实际层级和实绘残基，包括视图路径与源位置。\n\n位置阶段每个本体放置单元或标签请求各有一行。物理位置以面板绘图区左下角为原点，单位为毫米。源锚点保留生物坐标。",
+      "details": "1. width/height 均缺少时，不假定任意画布尺寸；只返回不依赖设备的参考/来源信息，设备相关 geometry 为 unavailable，reason=\"missing_dimensions\"。宽高齐备但 device=NULL 时可估计，必须记录宽高及字体/设备假设并标 estimated；只有完整设备条件且实际构建后才标 measured。\n\n2. 路径、文字、面板区域分别有类型表，不把所有组件塞进一张巨表。\n\n3. 聚合Stat保留source_members；装饰zoom明确标记decoration，不伪装成观察关系。\n\n4. source-only不打开测量设备；已有data callback仅按该层来源合同求值，不为查询另外选择表。\n\n5. 本函数统一替代历史 get_chord_layout/export_ggchord_fusion 的公开角色，不承诺暴露引擎内部缓存。\n\nFusion 导出按面板路径与图层 ID 报告失败连接，保留其他面板和连接。\n\n请求来源阶段时，各图层的 `provenance` 提供可用的 `data_report()` 来源链。各阶段表保留自己的职责。\n\nFusion 导出记录 Magnify 的请求层级、实际层级和实绘残基，包括视图路径与源位置。\n\n位置阶段每个本体放置单元或标签请求各有一行。物理位置以面板绘图区左下角为原点，单位为毫米。源锚点保留生物坐标。\n\n未能放置的可选标签仍有位置记录，其中包含终态和原因。布局因注释错误结束时仍可查询其余已解析的位置。位置和绘制几何分别记录可用状态。\n\n位置记录还包括解析后的本体设置、请求优先级和最终选中的标签排列。 leader_route_status 字段记录自动引线的绕行或尚未解决的路由冲突。",
       "errors": "- 未知阶段、未知层或路径、设备条件只提供一半、无效尺寸。",
       "roles": [],
       "example_setup": ""
@@ -4591,7 +4592,7 @@
         }
       ],
       "value": "含severity/code/panel_path/layer_id/component/message/suggestion的诊断表与measurement摘要。未提供设备时只做可判定检查，设备相关项标unavailable/estimated。",
-      "details": "1. 数据结构校验由validate_ggchord_data负责；本函数不把科学数据合理性和设备拥挤混成同一种失败。\n\n2. 字号、标签拟合、带间距不足等给出可定位建议，不反向改变feature端点或统计值。\n\n无目标尺寸时可判定特征越界和 Fusion 连接引用不存在的叶面板。\n\n在目标画布尺寸下查看已放置、回退、隐藏及未放置的结果。",
+      "details": "1. 数据结构校验由validate_ggchord_data负责；本函数不把科学数据合理性和设备拥挤混成同一种失败。\n\n2. 字号、标签拟合、带间距不足等给出可定位建议，不反向改变feature端点或统计值。\n\n无目标尺寸时可判定特征越界和 Fusion 连接引用不存在的叶面板。\n\n在目标画布尺寸下查看已放置、回退、隐藏及未放置的结果。\n\n提供尺寸时，`positions` 返回与位置导出一致的本体和标签记录。`placement_summary` 统计标签终态，并标注是否使用回退区域。标签放置失败时仍可保留设备实测结果。",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -5863,15 +5864,15 @@
         "data": "绑定到目标且 `data = NULL` 时，读取目标经过 Stat 处理的实体。若显式提供子集，在 `anchor_layer` 中给出目标名称并保留匹配的来源身份。",
         "stat": "兼容的 ggplot2 Stat 或其名称，默认 `\"identity\"`。绑定时标签层须使用恒等 Stat，实体取自目标层的统计结果。",
         "anchor_layer": "[`auto_anchor()`](auto_anchor.html#api-auto_anchor) 跟随唯一兼容目标。存在多个候选时给出层 ID。设为 `NULL` 可独立定位。",
-        "anchor": "通用入口默认 `\"auto\"`，取区间中点、引物的方向头端或位点及切口的残基锚点。区间可选择 `\"start\"`、`\"end\"`、`\"middle\"`、`\"head\"` 或 `\"tail\"`。方向端点需要可靠链向。",
-        "position": "绑定时保留 `NULL`，标签跟随目标层的显示位置，包括所在链侧与分道。独立放置可用恒等 Position 或 [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset)。",
+        "anchor": "通用入口默认 \"auto\"，取区间中点、引物的方向头端、普通位点的残基位置，或绑定切口已知的上链边界（缺失时取下链边界）。区间可选择 \"start\"、\"end\"、\"middle\"、\"head\" 或 \"tail\"。方向端点需要可靠链向。",
+        "position": "绑定时保留 `NULL`，标签跟随目标层的显示位置，包括所在链侧与分道。独立放置可用恒等 Position 或 [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset)。 独立标签使用 `position_feature_offset()` 时，可映射以毫米为单位的逐行 `position_offset`。",
         "label_layout": "省略时采用当前视图及锚点的默认策略。用 `layout_label_fixed()` 明确指定位置，用 `layout_label_repel()` 设置有序候选区域。",
         "...": "具名视觉样式。引线可设置 `segment_colour`、`segment_linewidth` 和 `segment_linetype`。未指定线色时采用最终文字颜色。",
         "leader": "在标签层选择 `\"auto\"`、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。固定和避让布局都可显式绘制引导线。",
         "outer_size": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。"
       },
       "roles": "将 `label` 映射到来源文字。用独立的标签子集时，指定目标层 ID，并保留匹配的 `entity_id` 或相应的 `feature_id`、`site_id`。独立标签则须提供注释位置字段。文字可映射 `colour`、`size`、`family`、`fontface`、`angle` 和 `alpha`。",
-      "details": "区域候选始终关联同一显示实体。在标签层映射 `position_priority` 可指定共享排版的优先级。",
+      "details": "区域候选始终关联同一显示实体。在标签层映射 `position_priority` 可指定共享排版的优先级。\n\n普通位点标签使用从 1 开始的 `pos`。绑定切口图层时采用 `cut_top`，顶链边界缺失时采用 `cut_bottom`。位置导出的源锚点记录碱基间坐标及 `coordinate_type = \"interbase\"`。",
       "example_intro": "给固定标签画引导线，让位点文字避让，并用同一组基因比较两种排版。",
       "examples": {
         "geom_feature_label": {
@@ -6137,7 +6138,7 @@
     },
     "export_ggchord_layout": {
       "intro": "查看源位置、各导出阶段和设备相关几何。",
-      "details": "可导出来源、映射、统计、位置或几何表。位置阶段按本体单元和标签请求报告放置结果，包括默认来源、候选决定及面板局部物理坐标。传入画布尺寸和设备可获得实测结果。骨架映射器查询参考位置。",
+      "details": "可导出来源、映射、统计、位置或几何表。位置阶段按本体单元和标签请求报告放置结果，包括默认来源、候选决定及面板局部物理坐标。传入画布尺寸和设备可获得实测结果。骨架映射器查询参考位置。\n\n未能放置的可选标签仍有位置记录，其中包含终态和原因。布局因注释错误结束时仍可查询其余已解析的位置。位置和绘制几何分别记录可用状态。",
       "value": "返回阶段及来源表、位置结果或诊断记录。"
     },
     "layout_track": {

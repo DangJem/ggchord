@@ -56,7 +56,11 @@ A ggplot2 layer for addition to a plot.
 Label source point annotations
 }
 \details{
-Site data supplies \code{accver} and a one-based \code{pos}. A double-strand cut uses \code{cut_top} and \code{cut_bottom} as interbase positions. Add site labels separately or bind them to the site layer.
+Ordinary site labels use the one-based \code{pos}. Labels bound to
+a cut layer use the documented interbase boundary \code{cut_top}, or
+\code{cut_bottom} if the top boundary is missing. The allowed interval is
+zero through the reference length. The position export marks bound
+cut anchors with \code{source_anchor$coordinate_type = "interbase"}.
 }
 \examples{
 library(ggplot2)

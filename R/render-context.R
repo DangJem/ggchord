@@ -298,7 +298,12 @@ ggchord_render_table <- function(built, force = FALSE) {
     layout$render_context <- context
     layout$adaptive_layout <- context$adaptive_layout
     layout$guide_layout <- context$guide_layout
-    ggchord_annotation_finish(layout, ggchord_annotation_policy(source))
+    tryCatch(ggchord_annotation_finish(layout, ggchord_annotation_policy(source)),
+      ggchord_annotation_error = function(error) {
+        error$positions <- ggchord_panel_position_records(layout, context,
+          built$layout, names(dev.cur()))
+        ggchord_rethrow(error)
+      })
     if (is.data.frame(layout$track_registry) && nrow(layout$track_registry)) {
       layout$track_registry$measurement_status <- context$geometry_metric_status
       if (length(context$facet_contexts) && !is.null(layout$track_registry$PANEL))

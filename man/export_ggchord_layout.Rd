@@ -41,10 +41,17 @@ The position stage returns a table of logical placements, with one row
 for each body placement unit or annotation request. It includes source
 members, layer and view identity, the resolved policy and its origin,
 lane and offsets, candidate and selected regions, and the final status.
+Resolved body settings, request priority and selected label arrangement
+explain the policy used for each placement.
+\code{leader_route_status} records a detour or an unresolved routing conflict
+when automatic circular leaders need additional routing.
 Display anchors, symbols, leader attachments and text positions are
 list-columns with coordinates in mm from the lower-left panel corner.
 Text directions are in degrees. Source anchors retain biological units.
 When dimensions are omitted the position stage uses an estimated device.
+If optional labels cannot be placed, their records and other resolved
+placements remain available from the position stage. Its availability
+is reported separately from that of the rendered geometry.
 }
 \description{
 Export the source, mapped, statistical, position or rendered stages of a plot

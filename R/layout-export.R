@@ -16,10 +16,17 @@
 #'   for each body placement unit or annotation request. It includes source
 #'   members, layer and view identity, the resolved policy and its origin,
 #'   lane and offsets, candidate and selected regions, and the final status.
+#'   Resolved body settings, request priority and selected label arrangement
+#'   explain the policy used for each placement.
+#'   `leader_route_status` records a detour or an unresolved routing conflict
+#'   when automatic circular leaders need additional routing.
 #'   Display anchors, symbols, leader attachments and text positions are
 #'   list-columns with coordinates in mm from the lower-left panel corner.
 #'   Text directions are in degrees. Source anchors retain biological units.
 #'   When dimensions are omitted the position stage uses an estimated device.
+#'   If optional labels cannot be placed, their records and other resolved
+#'   placements remain available from the position stage. Its availability
+#'   is reported separately from that of the rendered geometry.
 #' @details Fusion export records failed views by path and failed root
 #' components by path and layer ID. Successful siblings retain their data.
 #' Root Links retain source row identity, resolved facets and instances, and
@@ -148,10 +155,15 @@ export_ggchord_layout <- function(plot, layers = NULL, stages = "geometry",
     }
   }
   if (length(failures)) {
-    diagnostic <- ggchord_rbind_fill(c(list(diagnostic), lapply(failures, function(issue)
-      ggchord_output_issue("error", if (inherits(issue$condition, "ggchord_annotation_error"))
-        "annotation_unplaced" else "build_failed", issue$message, issue$path,
-        issue$layer_id %||% NA_character_))))
+    diagnostic <- ggchord_rbind_fill(c(list(diagnostic), lapply(failures, function(issue) {
+      annotation <- inherits(issue$condition, "ggchord_annotation_error")
+      layer_id <- issue$layer_id %||% if (annotation)
+        ggchord_annotation_error_owner(issue$condition) else NA_character_
+      ggchord_output_issue("error",
+        if (annotation) "annotation_unplaced" else "build_failed", issue$message, issue$path,
+        layer_id, suggestion = if (annotation)
+          "Increase panel size, select fewer labels or allow fallback regions" else NA_character_)
+    })))
   }
   measurement <- ggchord_output_measurement(device_request, !is.null(measurement_device),
     failure = if ((need_geometry || need_position) && is.null(measurement_device)) failure,
@@ -524,12 +536,15 @@ ggchord_output_attach_geometry <- function(entries, results) {
       capture$text <- ggchord_rbind_fill(lapply(hit, function(i) {
         d <- built$data[[i]]
         if (!is.data.frame(d) || !nrow(d)) return(NULL)
-        styled <- ggchord_diagnostic_text_styles(d, built$plot$layers[[i]])
+        layer <- built$plot$layers[[i]]
+        styled <- ggchord_diagnostic_text_styles(d, layer)
         ggchord_rbind_fill(lapply(split(seq_len(nrow(styled)), as.integer(styled$PANEL)), function(rows) {
           panel <- as.integer(styled$PANEL[rows[1L]])
           metric <- leaf$context$facet_contexts[[panel]] %||% leaf$context
           value <- ggchord_diagnostic_text(styled[rows, , drop = FALSE], built$layout$coord,
-            built$layout$panel_params[[panel]], metric)
+            built$layout$panel_params[[panel]], metric,
+            parse = layer$geom_params$parse %||% FALSE,
+            size_unit = layer$geom_params$size.unit %||% "mm")
           if (nrow(value)) value$PANEL <- rep(panel, nrow(value))
           value
         }))
@@ -579,15 +594,22 @@ ggchord_position_records <- function(layout) {
   ggchord_rbind_fill(list(layout$body_positions, layout$annotation_positions))
 }
 
+ggchord_annotation_error_owner <- function(error) {
+  positions <- error$positions
+  owners <- unique(positions$owner_layer[positions$status %in% "unplaced"])
+  if (length(owners) == 1L) owners[[1L]] else NA_character_
+}
+
 ggchord_output_position_columns <- function() {
   list(owner_layer = character(), entity_id = character(), placement_unit_id = character(),
     request_id = character(), source_members = list(), view_path = list(), PANEL = integer(),
     reference_id = character(), display_instance = character(), declared_position = character(),
-    resolved_position = character(), default_origin = character(), resolved_label_layout = list(),
+    resolved_position = character(), resolved_position_settings = list(),
+    position_priority = numeric(), default_origin = character(), resolved_label_layout = list(),
     body_region = character(), partition = character(), position_lane = integer(),
     normal_offset_mm = numeric(), tangent_offset_mm = numeric(), candidate_regions = list(),
-    selected_region = character(), renderer = character(), fit_applied = character(),
-    fallback_reason = character(), anchor_owner = character(), source_anchor = list(),
+    selected_region = character(), selected_arrangement = character(), renderer = character(), fit_applied = character(),
+    fallback_reason = character(), leader_route_status = character(), anchor_owner = character(), source_anchor = list(),
     display_anchor = list(), leader_attachment = list(), symbol_position = list(),
     text_position = list(), status = character(), conflict_owners = list(), reason_code = character(),
     coordinate_space = character(), measurement_status = character(), device = character(),
@@ -624,55 +646,56 @@ ggchord_output_position_points <- function(value, panel, context, coord) {
   xy
 }
 
-ggchord_output_positions <- function(results, measurement, failures = list()) {
+ggchord_panel_position_records <- function(layout, context, built_layout, device) {
   coordinates <- c("display_anchor", "leader_attachment", "symbol_position", "text_position")
+  d <- ggchord_output_position_table(ggchord_position_records(layout))
+  if (!nrow(d)) return(d)
+  d$view_path <- rep(list(character()), nrow(d))
+  d$PANEL <- as.integer(d$PANEL)
+  d$PANEL[is.na(d$PANEL)] <- 1L
+  d$coordinate_space <- "panel_mm"
+  d$device <- device %||% NA_character_
+  d$iteration_count <- context$refinement_passes %||% 0L
+  for (p in unique(d$PANEL)) {
+    at <- which(d$PANEL == p)
+    panel_context <- context$facet_contexts[[p]] %||% context
+    panel <- built_layout$panel_params[[p]]
+    size <- panel_context$panel_mm
+    d$panel_width_mm[at] <- size[["width"]] %||% NA_real_
+    d$panel_height_mm[at] <- size[["height"]] %||% NA_real_
+    converged <- isTRUE(panel_context$converged)
+    unavailable <- length(size) != 2L || any(!is.finite(size))
+    d$measurement_status[at] <- if (unavailable) "unavailable" else
+      if (converged) "measured" else "estimated"
+    d$termination_reason[at] <- if (converged) "converged" else
+      if (unavailable) "panel_unavailable" else if (!d$iteration_count[at[1L]])
+        "estimated" else "refinement_budget"
+    for (field in coordinates) {
+      d[[field]][at] <- lapply(d[[field]][at], ggchord_output_position_points,
+        panel = panel, context = panel_context, coord = built_layout$coord)
+    }
+  }
+  d
+}
+
+ggchord_output_positions <- function(results, measurement, failures = list()) {
+  with_path <- function(d, path) {
+    if (!NROW(d)) return(NULL)
+    d$view_path <- rep(list(path), nrow(d))
+    if (!identical(measurement$status, "measured")) {
+      d$measurement_status[d$measurement_status %in% "measured"] <- "estimated"
+    }
+    d
+  }
   leaves <- results$leaves
   tables <- lapply(seq_along(leaves), function(i) {
     leaf <- leaves[[i]]
-    d <- ggchord_position_records(leaf$layout)
-    if (!NROW(d)) return(NULL)
-    d <- ggchord_output_position_table(d)
-    path <- ggchord_fusion_path_ids(names(leaves)[i])
-    d$view_path <- rep(list(path), nrow(d))
-    d$PANEL <- as.integer(d$PANEL)
-    d$PANEL[is.na(d$PANEL)] <- 1L
-    d$coordinate_space <- "panel_mm"
-    d$device <- measurement$device %||% NA_character_
-    d$iteration_count <- leaf$context$refinement_passes %||% 0L
-    for (p in unique(d$PANEL)) {
-      at <- which(d$PANEL == p)
-      context <- leaf$context$facet_contexts[[p]] %||% leaf$context
-      panel <- leaf$built$layout$panel_params[[p]]
-      coord <- leaf$built$layout$coord
-      size <- context$panel_mm
-      d$panel_width_mm[at] <- size[["width"]] %||% NA_real_
-      d$panel_height_mm[at] <- size[["height"]] %||% NA_real_
-      converged <- isTRUE(context$converged)
-      unavailable <- length(size) != 2L || any(!is.finite(size))
-      d$measurement_status[at] <- if (unavailable) "unavailable" else
-        if (converged && identical(measurement$status, "measured")) "measured" else "estimated"
-      d$termination_reason[at] <- if (converged) "converged" else
-        if (unavailable) "panel_unavailable" else if (!d$iteration_count[at[1L]])
-          "estimated" else "refinement_budget"
-      for (field in intersect(coordinates, names(d))) {
-        values <- d[[field]][at]
-        if (!is.list(values)) next
-        d[[field]][at] <- lapply(values, ggchord_output_position_points,
-          panel = panel, context = context, coord = coord)
-      }
-    }
-    d
+    positions <- ggchord_panel_position_records(leaf$layout, leaf$context,
+      leaf$built$layout, measurement$device)
+    with_path(positions, ggchord_fusion_path_ids(names(leaves)[i]))
   })
-  failed <- lapply(failures, function(failure) {
-    d <- failure$condition$positions
-    if (!NROW(d)) return(NULL)
-    d$view_path <- rep(list(failure$path), nrow(d))
-    d$measurement_status <- "unavailable"
-    d$coordinate_space <- "unavailable"
-    d$termination_reason <- "unplaced"
-    d[intersect(coordinates, names(d))] <- NULL
-    d
-  })
+  failed <- lapply(failures, function(failure)
+    with_path(failure$condition$positions, failure$path))
   ggchord_output_position_table(ggchord_rbind_fill(c(tables, failed)))
 }
 

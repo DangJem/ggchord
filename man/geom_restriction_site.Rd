@@ -60,6 +60,9 @@ tick at \code{pos}, and \code{unknown_cut = "error"} reports an error.
 \code{"diamond"} centre a glyph at each known boundary. \code{"lollipop"} extends
 a stem and head outward from each known boundary. These four presets
 omit cuts whose boundaries are both missing.
+Bind \code{\link[=geom_site_label]{geom_site_label()}} to this layer to anchor it at \code{cut_top} when
+available, otherwise at \code{cut_bottom}. Interbase position zero is a
+valid boundary. A bound cut label requires at least one known boundary.
 }
 \examples{
 library(ggplot2)
@@ -71,12 +74,12 @@ seqs <- data.frame(
 
 one_seq <- seqs[1, , drop = FALSE]
 
-sites <- data.frame(accver = "A", pos = 300, site_id = "s1", label = "EcoRI")
-
-cut_sites <- transform(sites, cut_top = 300, cut_bottom = 304)
+cut_sites <- data.frame(accver = "A", pos = 4, site_id = "s1",
+  cut_top = 0, cut_bottom = 4, label = "Cut at 0")
 ggchord(one_seq) +
   geom_seq() +
-  geom_restriction_site(data = cut_sites, id = "sites") +
-  geom_site_label(aes(label = label), anchor_layer = "sites") +
-  coord_circular()
+  geom_restriction_site(data = cut_sites, id = "cuts") +
+  geom_site_label(aes(label = label), anchor_layer = "cuts") +
+  layout_annotations(scenario = "plasmid") +
+  coord_circular(fit = "labels")
 }

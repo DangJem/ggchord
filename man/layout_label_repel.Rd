@@ -23,11 +23,12 @@ layout_label_repel(
 \item{region}{First region to search: \code{"on_feature"}, \code{"adjacent"}, \code{"inside"}
 or \code{"outside"}. The adjacent search is bounded around the source anchor.}
 
-\item{fallback}{Additional regions to search in order when earlier regions
-are infeasible.}
+\item{fallback}{Additional regions to search in order.}
 
 \item{arrangement}{Use \code{"local"} for bounded placements or \code{"columns"}
-for outside callouts. \code{"auto"} chooses a valid arrangement per region.}
+for outside callouts. \code{"auto"} chooses a valid arrangement per region.
+Circular outside labels share ordered perimeter candidates, including
+side queues and local top or bottom fans.}
 
 \item{orientation}{Text orientation relative to the reference path or the canvas.}
 
@@ -41,7 +42,9 @@ for outside callouts. \code{"auto"} chooses a valid arrangement per region.}
 \code{"wrap"} and the default \code{"none"} keep the label size as supplied.
 \code{"shrink"} and \code{"wrap_shrink"} allow labels to shrink individually.}
 
-\item{wrap}{Optional text wrapping specification.}
+\item{wrap}{Optional maximum line width in characters. Repelled labels
+can try shorter word-preserving line breaks within \code{max_lines} when
+the available physical space requires them.}
 
 \item{max_lines}{Maximum number of lines after text wrapping.}
 
@@ -59,6 +62,10 @@ Declare collision-aware label placement
 }
 \details{
 Layout policies arrange text in physical units while preserving the entity and its anchor. Supply the resulting declaration to a label geometry.
+Inner circular labels prefer radial short leaders. Candidate costs also
+consider text crossings and leader intersections. When a local word
+blocks another annotation, declared outside fallbacks can be evaluated
+together with the perimeter queue. No undeclared region is added.
 }
 \examples{
 library(ggplot2)

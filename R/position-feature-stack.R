@@ -122,7 +122,7 @@ ggchord_body_units <- function(data, layer, strategy, layout, metric) {
       pin = as.integer(control("position_lane", NA_integer_)),
       category = as.character(control("position_category", NA_character_)),
       priority = control("position_priority", 0), frame = frame,
-      shift = control("position_offset", NA_real_))
+      shift = control("position_offset", NA_real_), contour_cache = new.env(parent = emptyenv()))
   })
 }
 
@@ -213,7 +213,7 @@ ggchord_body_parts <- function(unit, ref, collision, offset, padding, metric) {
   }))
 }
 
-ggchord_body_reference <- function(layout, sid, metric) {
+ggchord_body_reference <- function(layout, sid, metric, normal_axis) {
   ref <- layout$sequence_reference
   path <- layout$seq_arcs[[sid]]
   path_length <- sum(sqrt(diff(path$x)^2 + diff(path$y)^2))
@@ -226,6 +226,8 @@ ggchord_body_reference <- function(layout, sid, metric) {
   radians <- abs(ref$ends[sid] - ref$starts[sid])
   len <- unname(ref$lens[sid])
   list(length = len, periodic = circle && ggchord_closed_reference(ref$refs[[sid]]),
+    layout = layout, normal_axis = normal_axis, along_metric = along,
+    units = if (isTRUE(layout$collinear)) c(along, metric) else rep(metric, 2L),
     circle = circle, radius = radius / metric, metric = metric,
     angle = function(pos) {
       fraction <- pos / len
@@ -245,8 +247,181 @@ ggchord_body_overlap <- function(parts, other) {
   any(outer(parts[, 1L], other[, 2L], "<=") & outer(parts[, 2L], other[, 1L], ">="))
 }
 
+# Use the same profile templates and display runs as the drawing path.
+# Keep paths open so a lollipop stem or a zero-length mark does not gain a
+# spurious filled polygon during collision checking.
+ggchord_body_native_contours <- function(unit, center, ref) {
+  key <- sprintf("%.17g", center)
+  if (exists(key, envir = unit$contour_cache, inherits = FALSE))
+    return(unit$contour_cache[[key]])
+  layout <- ref$layout
+  id <- unit$sid
+  sequence <- layout$sequence_reference
+  lens <- sequence$lens
+  curve <- sequence$refs[[id]]
+  circular <- isTRUE(layout$circular)
+  continuous <- circular && ggchord_closed_reference(curve)
+  rows <- unit$contour_cache$render_runs
+  if (is.null(rows)) {
+    rows <- ggchord_expand_feature_render_runs(unit$data,
+      lengths = if (isTRUE(layout$collinear)) NULL else lens, circular = circular)
+    unit$contour_cache$render_runs <- rows
+  }
+  stroke <- max(unit$data$.position_outline_mm %||% 0)
+  output <- list()
+  for (i in seq_len(nrow(rows))) {
+    gene <- rows[i, , drop = FALSE]
+    strand <- as.character(gene$strand)
+    biological <- gene$.feature_biological_strand %||% strand
+    both <- identical(biological, "+/-")
+    shape <- as.character(gene$.feature_shape %||% "arrow")
+    width <- gene$.feature_width
+    pieces <- ggchord_feature_intervals(gene$start, gene$end, lens[id], strand,
+      circular = circular, continuous = continuous)
+    for (j in seq_along(pieces)) {
+      piece <- pieces[[j]]
+      start_head <- isTRUE(gene$.feature_draw_start_head %||% both)
+      head <- piece$draw_head && isTRUE(gene$.feature_draw_head %||% TRUE)
+      tail_cut <- isTRUE(if (strand == "-") gene$.truncated_right else gene$.truncated_left)
+      point <- gene$start == gene$end && !shape %in% ggchord_midpoint_shapes
+      if (isTRUE(layout$collinear)) {
+        x <- ggchord_collinear_x(c(piece$start, piece$end), id, sequence)
+        backbone <- unname(sequence$y[id])
+        normal <- backbone + center * ref$metric
+        head_cut <- isTRUE(if (strand == "-") gene$.truncated_left else gene$.truncated_right)
+        parts <- if (point) list(cbind(rep(x[1L], 2L), normal + c(-.5, .5) * width)) else
+          ggchord_collinear_feature_parts(shape, x[1L], x[2L], normal, width,
+            backbone, list(feature_normal_axis = ref$normal_axis),
+            head_width = gene$.feature_head_width,
+            head_length = gene$.feature_head_length %||% (2 * ref$along_metric),
+            short = gene$.feature_short %||% "shrink", draw_head = head && !head_cut,
+            draw_start_head = start_head && !tail_cut, bidirectional = both,
+            profile = gene$.feature_profile[[1L]],
+            nominal_width = gene$.feature_nominal_width, draw_tail = !tail_cut)
+      } else {
+        interval <- ggchord_feature_angle_interval(piece, lens[id], sequence$orientation[id],
+          sequence$starts[id], sequence$ends[id])
+        backbone <- unname(sequence$radius[id])
+        mid <- mean(interval)
+        base <- map_to_curve(mid, backbone, curve)
+        delta <- map_to_curve(mid, backbone + 1e-5, curve) - base
+        sign <- if (sum(delta * base) >= 0) 1 else -1
+        normal <- backbone + sign * center * ref$metric
+        if (point) {
+          parts <- list(map_to_curve_many(rep(interval[1L], 2L),
+            normal + c(-.5, .5) * width, curve))
+        } else {
+          geometry <- ggchord_feature_geometry(shape, interval[1L], interval[2L], normal,
+            width, backbone, curve, arrow_head_length = gene$.feature_head_length %||%
+              (2 * ggchord_units_per_mm()),
+            arrow_head_width = if (is.finite(gene$.feature_head_width))
+              gene$.feature_head_width / width,
+            short_feature = gene$.feature_short %||% "shrink",
+            draw_head = head, draw_start_head = j == 1L && start_head, bidirectional = both,
+            fixed_body_width = isTRUE(gene$.feature_fixed_body_width),
+            profile = gene$.feature_profile[[1L]], nominal_width = gene$.feature_nominal_width,
+            along_metric = ggchord_units_per_mm(), normal_metric = ggchord_units_per_mm(),
+            draw_tail = j == 1L && !tail_cut)
+          parts <- lapply(geometry, function(part) {
+            xy <- part$xy %||% map_to_curve_many(part$angle, part$radius, curve)
+            attr(xy, "paint") <- part$paint
+            xy
+          })
+        }
+        parts <- lapply(parts, function(xy) {
+          painted <- attr(xy, "paint")
+          xy <- ggchord_rotate_points(xy, layout$rotation %||% 0)
+          attr(xy, "paint") <- painted
+          xy
+        })
+      }
+      output <- c(output, lapply(parts, function(xy) {
+        list(xy = xy, closed = nrow(xy) > 2L && !identical(attr(xy, "paint"), "path"),
+          stroke = stroke / 2)
+      }))
+    }
+  }
+  unit$contour_cache[[key]] <- output
+  output
+}
+
+ggchord_body_footprint <- function(parts, units, project = identity) {
+  lapply(parts, function(part) {
+    xy <- sweep(project(part$xy), 2L, units, "/")
+    footprint <- list(xy = xy, closed = part$closed, stroke = part$stroke,
+      bounds = c(range(xy[, 1L]), range(xy[, 2L])) + part$stroke * c(-1, 1, -1, 1))
+    if (part$closed)
+      footprint$polygon <- data.frame(x = xy[, 1L], y = xy[, 2L])
+    footprint
+  })
+}
+
+ggchord_body_bbox_overlap <- function(a, b) {
+  a[1L] < b[2L] - 1e-8 && a[2L] > b[1L] + 1e-8 &&
+    a[3L] < b[4L] - 1e-8 && a[4L] > b[3L] + 1e-8
+}
+
+ggchord_body_path_edges <- function(xy, closed) {
+  b <- if (closed) c(seq.int(2L, nrow(xy)), 1L) else seq.int(2L, nrow(xy))
+  a <- seq_along(b)
+  list(a = xy[a, , drop = FALSE], b = xy[b, , drop = FALSE])
+}
+
+ggchord_body_contours_overlap <- function(a, b) {
+  if (!ggchord_body_bbox_overlap(a$bounds, b$bounds)) return(FALSE)
+  if (!is.null(b$polygon) && ggchord_point_in_polygon(a$xy[1L, 1L], a$xy[1L, 2L], b$polygon))
+    return(TRUE)
+  if (!is.null(a$polygon) && ggchord_point_in_polygon(b$xy[1L, 1L], b$xy[1L, 2L], a$polygon))
+    return(TRUE)
+  x <- ggchord_body_path_edges(a$xy, a$closed)
+  y <- ggchord_body_path_edges(b$xy, b$closed)
+  stroke <- max(0, a$stroke + b$stroke)
+  distance2 <- function(p, from, to) {
+    delta <- to - from
+    v <- sweep(-from, 2L, p, "+")
+    length2 <- rowSums(delta^2)
+    fraction <- pmax(0, pmin(1, rowSums(v * delta) / pmax(length2, 1e-20)))
+    rowSums((v - delta * fraction)^2)
+  }
+  min_x <- pmin(y$a[, 1L], y$b[, 1L]); max_x <- pmax(y$a[, 1L], y$b[, 1L])
+  min_y <- pmin(y$a[, 2L], y$b[, 2L]); max_y <- pmax(y$a[, 2L], y$b[, 2L])
+  for (i in seq_len(nrow(x$a))) {
+    from <- x$a[i, ]; to <- x$b[i, ]
+    possible <- which(max_x > min(from[1L], to[1L]) - stroke - 1e-8 &
+      min_x < max(from[1L], to[1L]) + stroke + 1e-8 &
+      max_y > min(from[2L], to[2L]) - stroke - 1e-8 &
+      min_y < max(from[2L], to[2L]) + stroke + 1e-8)
+    if (!length(possible)) next
+    yy <- y$a[possible, , drop = FALSE]
+    zz <- y$b[possible, , drop = FALSE]
+    if (stroke > 0 && (any(distance2(from, yy, zz) < stroke^2 - 1e-10) ||
+        any(distance2(to, yy, zz) < stroke^2 - 1e-10))) return(TRUE)
+    for (j in possible) {
+      if (ggchord_segment_intersects(from, to, y$a[j, ], y$b[j, ])) return(TRUE)
+      if (stroke > 0 && (distance2(y$a[j, ], x$a[i, , drop = FALSE], x$b[i, , drop = FALSE]) <
+          stroke^2 - 1e-10 ||
+          distance2(y$b[j, ], x$a[i, , drop = FALSE], x$b[i, , drop = FALSE]) <
+          stroke^2 - 1e-10)) return(TRUE)
+    }
+  }
+  FALSE
+}
+
+ggchord_body_footprints_overlap <- function(a, b) {
+  any(vapply(a, function(x) any(vapply(b, ggchord_body_contours_overlap,
+    logical(1), a = x)), logical(1)))
+}
+
+ggchord_body_local_overlap <- function(unit, center, other, ref) {
+  uv <- ggchord_body_footprint(ggchord_body_native_contours(unit, center, ref), ref$units)
+  ov <- ggchord_body_footprint(ggchord_body_native_contours(other, other$center, ref), ref$units)
+  ggchord_body_footprints_overlap(uv, ov)
+}
+
 ggchord_body_error <- function(unit, message) {
-  ggchord_stop("Layer '", unit$layer, "', placement unit '", unit$id, "': ", message)
+  ggchord_abort(paste0("Layer '", unit$layer, "', placement unit '", unit$id, "': ", message),
+    class = "ggchord_body_position_error", owner_layer = unit$layer,
+    placement_unit_id = unit$id, call = NULL)
 }
 
 ggchord_body_fit <- function(unit, center, ref, edge, central, fixed, region,
@@ -342,9 +517,11 @@ ggchord_body_order <- function(units, priority) {
 # Fixed slots are installed before automatic requests. Geometry remains in mm
 # until it is handed to the reference projection.
 ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
-    direction, band, occupied, category_capacity = NULL, category_width = NULL) {
+    direction, band, occupied, category_capacity = NULL, category_width = NULL,
+    assigned = NULL, lane_half = NULL, gutters = NULL) {
   overlap <- settings$overlap %||% "separate"
-  pins <- vapply(units, `[[`, integer(1), "pin")
+  pins <- assigned %||% vapply(units, `[[`, integer(1), "pin")
+  floors <- vapply(units, function(unit) unit$lane_floor %||% 1L, integer(1))
   hard <- which(!is.na(pins))
   if (length(hard) && any(pins[hard] > settings$max_lanes))
     ggchord_body_error(units[[hard[which(pins[hard] > settings$max_lanes)[1L]]]], "pinned lane exceeds max_lanes")
@@ -355,14 +532,15 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
   occupied_here <- list()
   order <- ggchord_body_order(units, settings$order == "priority")
   order <- c(intersect(order, hard), setdiff(order, hard))
-  limit <- max(length(units) + 1L, pins[hard] + length(units) + 1L, category_capacity %||% 0)
+  limit <- max(floors + length(units), pins[hard] + length(units),
+    category_capacity %||% 0)
   # Keep gaps left by pinned lanes without materializing all empty slots.
   budget <- min(settings$max_lanes, limit)
   for (i in order) {
     unit <- units[[i]]
     shift <- if (is.na(unit$shift)) 0 else unit$shift
     preferred <- if (!is.na(pins[i])) pins[i] else NA_integer_
-    lane <- if (is.na(preferred)) 1 else preferred
+    lane <- if (is.na(preferred)) floors[i] else preferred
     side <- direction
     repeat {
       if (lane > budget) ggchord_body_error(unit,
@@ -371,7 +549,14 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
         index <- ceiling((lane - 1) / 2) * if (lane %% 2L) -1 else 1
         center <- index * pitch + shift
       } else {
-        center <- direction * (band + width + (lane - 1) * pitch) + shift
+        # Slot widths use the largest actual member of an occupied lane.
+        # Unused pinned slots retain the nominal pitch without dense arrays.
+        before <- as.integer(names(lane_half)) < lane
+        adjustments <- 2 * sum(lane_half[before] - width)
+        reserve <- sum(gutters[as.integer(names(gutters)) < lane])
+        slot_half <- lane_half[[as.character(lane)]] %||% width
+        center <- direction * (band + slot_half + (lane - 1) * pitch +
+          adjustments + reserve) + shift
       }
       fixed <- tracks
       legal <- ggchord_body_fit(unit, center, ref, edge, central, fixed, region,
@@ -379,8 +564,7 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
       if (legal && length(occupied)) {
         legal <- !any(vapply(occupied, function(other) {
           if (unit$half + other$half <= abs(center - other$center) + 1e-8) return(FALSE)
-          parts <- ggchord_body_parts(unit, ref, "geometry", center, 0, ref$metric)
-          ggchord_body_overlap(parts, other$actual_parts)
+          ggchord_body_local_overlap(unit, center, other, ref)
         }, logical(1)))
       }
       parts <- if (legal) ggchord_body_parts(unit, ref, settings$collision,
@@ -390,6 +574,8 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
           if (identical(settings$compact, FALSE) && lane == other$lane) return(TRUE)
           if (lane != other$lane && abs(center - other$center) >=
               unit$half + other$half + settings$lane_gap - 1e-8) return(FALSE)
+          if (settings$collision == "geometry" && settings$padding == 0)
+            return(ggchord_body_local_overlap(unit, center, other, ref))
           ggchord_body_overlap(parts, other$parts)
         }, logical(1)))
       if (legal && !collision) break
@@ -407,6 +593,110 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
     occupied_here[[length(occupied_here) + 1L]] <- unit
   }
   units
+}
+
+ggchord_body_label_demands <- function(plot, inputs, frame, policy) {
+  layers <- Filter(function(layer) identical(layer$ggchord_type, "domain_label") &&
+    !is.null(layer$ggchord_params$anchor_layer) &&
+    layer$ggchord_params$anchor_layer %in% names(inputs), plot$layers)
+  demands <- lapply(layers, function(layer) {
+    p <- layer$ggchord_params
+    owner <- p$anchor_layer
+    target <- inputs[[owner]]
+    input <- ggchord_resolve_layer_input(layer, ggchord_layer_fallback(layer, plot$ggchord$data))
+    if (!NROW(input) || !NROW(target)) return(NULL)
+    kind <- ggchord_label_kind(p, input)
+    if (kind != "feature") return(NULL)
+    layout <- ggchord_resolve_label_policy(p$label_layout, policy$scenario, kind,
+      p$anchor_role, "inside", FALSE)$layout
+    if (!inherits(layout, "LabelLayoutRepel") || !"inside" %in% c(layout$region, layout$fallback))
+      return(NULL)
+    rows <- ggchord_label_match(input, target, kind,
+      isTRUE(p$anchor_same_source), p$anchor_location)
+    text <- as.character(input$label)
+    if (!length(text)) return(NULL)
+    keep <- !is.na(text) & nzchar(text)
+    if (isTRUE(p$anchor_default_data)) keep <- keep & !duplicated(rows)
+    if (!any(keep)) return(NULL)
+    styles <- ggchord_label_styles(layer, input, plot)
+    data <- data.frame(text = text[keep], size = styles$size[keep], family = styles$family[keep],
+      fontface = styles$fontface[keep], lineheight = styles$lineheight[keep],
+      text_angle = ifelse(is.na(styles$angle[keep]), 0, styles$angle[keep]),
+      text_x = 0, text_y = 0)
+    boxes <- ggchord_text_boxes(data, units_per_inch = 25.4)
+    chosen <- target[rows[keep], , drop = FALSE]
+    lens <- unname(frame$sequence_reference$lens[chosen$accver])
+    positions <- ggchord_feature_label_position(chosen, lens, "middle",
+      chosen$.feature_biological_strand %||% chosen$strand)
+    data.frame(owner = owner, row = rows[keep], pos = positions,
+      width = boxes$w, height = boxes$h, padding = layout$padding[1L],
+      may_fit = "on_feature" %in% c(layout$region, layout$fallback))
+  })
+  demands <- ggchord_rbind_fill(demands)
+  if (!NROW(demands)) return(list())
+  split(demands, demands$owner, drop = TRUE)
+}
+
+ggchord_body_lane_gutters <- function(placed, ref, central, settings) {
+  lanes <- sort(unique(vapply(placed, `[[`, integer(1), "lane")))
+  if (length(lanes) < 2L) return(NULL)
+  candidates <- head(lanes, -1L)
+  demand <- vapply(candidates, function(lane) {
+    requests <- lapply(Filter(function(unit) unit$lane == lane, placed), function(unit) {
+      labels <- unit$labels
+      if (!NROW(labels)) return(NULL)
+      parts <- ggchord_body_parts(unit, ref, "segments", unit$center, 0, ref$metric)
+      rate <- ref$rate(unit$center)
+      span <- max(parts[, 2L] - parts[, 1L]) / rate
+      nearby <- !labels$may_fit | labels$width + 2 * labels$padding > span * .9 |
+        labels$height + 2 * labels$padding > 2 * unit$half
+      labels[nearby, , drop = FALSE]
+    })
+    labels <- ggchord_rbind_fill(requests)
+    if (!NROW(labels)) return(0)
+    close <- Filter(function(unit) unit$lane == lane, placed)
+    circumference <- 2 * pi * (ref$radius + max(vapply(close, `[[`, numeric(1), "center")))
+    span <- pmin(.25, (labels$width + 2 * labels$padding) / (2 * circumference))
+    positions <- (labels$pos / ref$length) %% 1
+    starts <- positions - span
+    ends <- positions + span
+    incoming <- sort(c(starts - 1, starts, starts + 1))
+    outgoing <- sort(c(ends - 1, ends, ends + 1))
+    competing <- findInterval(ends, incoming, left.open = TRUE) -
+      findInterval(starts, outgoing)
+    height <- labels$height + 2 * labels$padding
+    max(competing) * max(height) - settings$lane_gap
+  }, numeric(1))
+  inner_edge <- min(vapply(placed, function(unit) unit$center - unit$half, numeric(1)))
+  available <- ref$radius + inner_edge - central$radius_mm - 1
+  if (available <= 0) return(NULL)
+  reserve <- pmax(0, pmin(.12 * ref$radius, demand))
+  if (sum(reserve) > available) reserve <- reserve * available / sum(reserve)
+  setNames(reserve[reserve > 0], candidates[reserve > 0])
+}
+
+ggchord_body_pack_lanes <- function(units, ref, edge, central, tracks, settings,
+    direction, band, occupied, capacity, category_width) {
+  placed <- ggchord_body_allocate(units, ref, edge, central, tracks, settings,
+    direction, band, occupied, capacity, category_width)
+  # Neutral and category lanes have a common pitch across both sides or
+  # trained panels. Only independent one-sided pools compact their lanes.
+  if (direction == 0 || !is.null(category_width)) return(placed)
+  lanes <- vapply(placed, `[[`, integer(1), "lane")
+  half <- vapply(placed, `[[`, numeric(1), "half")
+  widths <- tapply(half, lanes, max)
+  widths <- setNames(as.numeric(widths), names(widths))
+  reflow <- function(gutters = NULL) {
+    tryCatch(ggchord_body_allocate(units, ref, edge, central, tracks, settings, direction,
+      band, occupied, capacity, assigned = lanes, lane_half = widths, gutters = gutters),
+      ggchord_body_position_error = function(e) NULL)
+  }
+  if (any(widths < max(half))) placed <- reflow() %||% placed
+  if (direction < 0 && ref$circle && identical(settings$body_region, "inside")) {
+    gutters <- ggchord_body_lane_gutters(placed, ref, central, settings)
+    if (length(gutters)) placed <- reflow(gutters) %||% placed
+  }
+  placed
 }
 
 ggchord_body_category_domain <- function(units, settings, domain_key, domains) {
@@ -452,6 +742,7 @@ ggchord_body_follow <- function(unit, targets, settings, ref, edge, central, tra
   unit$partition <- target$partition
   unit$region <- target$region
   unit$anchor_owner <- target$layer
+  unit$anchor_unit_id <- target$id
   if (!ggchord_body_fit(unit, unit$center, ref, edge, central, tracks, unit$region))
     ggchord_body_error(unit, "followed geometry violates a hard boundary")
   unit$actual_parts <- ggchord_body_parts(unit, ref, "geometry", unit$center, 0, ref$metric)
@@ -546,7 +837,7 @@ ggchord_body_allocate_reference <- function(units, ref, edge, central, tracks,
       if (length(local)) {
         # Category bands use a common pitch within the trained pool, including
         # categories with zero observations in the current panel.
-        placed <- ggchord_body_allocate(units[local], ref, edge, central, tracks, s,
+        placed <- ggchord_body_pack_lanes(units[local], ref, edge, central, tracks, s,
           direction, base, used, capacity, if (is.null(categories)) NULL else pool_half)
         units[local] <- placed
         used <- c(used, placed)
@@ -599,6 +890,8 @@ ggchord_prepare_body_positions <- function(plot, cache) {
     } else ggchord_resolve_layer_input(layer, ggchord_layer_fallback(layer, plot$ggchord$data))
   })
   names(inputs) <- names(interval)
+  demands <- if (isTRUE(frame$circular) && any(strategy == "plasmid_inside"))
+    ggchord_body_label_demands(plot, inputs, frame, policy) else list()
   result <- Map(function(data, id) {
     if (!NROW(data)) return(list())
     position <- specs[[id]]$position
@@ -610,6 +903,8 @@ ggchord_prepare_body_positions <- function(plot, cache) {
     }
     lapply(units, function(unit) {
       s <- ggchord_body_position_settings(position, unit$data[1L, , drop = FALSE], frame)
+      labels <- demands[[id]]
+      if (NROW(labels)) unit$labels <- labels[labels$row %in% unit$rows, , drop = FALSE]
       unit$strategy <- strategy
       unit$role <- interval[[id]]$ggchord_params$feature_role
       unit$settings <- s
@@ -677,13 +972,222 @@ ggchord_position_domain_capacity <- function(domains, plans) {
   domains
 }
 
+ggchord_body_shared_resources <- function(prepared, contexts, backbone) {
+  frame <- prepared$frame
+  resources <- lapply(frame$seqs, function(id) {
+    local <- contexts[[id]]
+    metric <- prepared$metric
+    # The same local frame places the quantitative band and its obstacle.
+    # Keep the envelope for a backbone without treating its centreline as
+    # another occupied body (its own neutral features may coincide with it).
+    spans <- matrix(c(-backbone$negative[[id]], backbone$positive[[id]]), nrow = 1L)
+    track <- local$tracks
+    if (NROW(track)) spans <- rbind(spans, track)
+    resource <- if (NROW(track)) c("reference", rep("track", nrow(track))) else "reference"
+    lens <- frame$sequence_reference$lens[[id]]
+    path <- seq(0, lens, length.out = if (isTRUE(frame$collinear) &&
+      !isTRUE(frame$curved_backbone)) 2L else 129L)
+    lapply(seq_len(nrow(spans)), function(row) {
+      span <- spans[row, ] * metric
+      low <- ggchord_track_point(path, id, span[1L], 0, frame)
+      high <- ggchord_track_point(rev(path), id, span[2L], 0, frame)
+      list(sid = id, type = resource[row], part = list(xy = rbind(low, high),
+        closed = TRUE, stroke = 0))
+    })
+  })
+  unlist(resources, recursive = FALSE)
+}
+
+ggchord_body_shared_projection <- function(plot, frame, units, contours, resources) {
+  if (!isTRUE(frame$collinear)) return(frame)
+  bend <- function(part, id) {
+    d <- data.frame(x = part$xy[, 1L], y = part$xy[, 2L], accver = unname(id))
+    if (isTRUE(frame$curved_backbone)) {
+      d <- ggchord_bend_subdivide(d, frame$sequence_reference, part$closed)
+      d$y <- d$y + ggchord_backbone_bend(d$x, id, frame$sequence_reference)
+    }
+    d
+  }
+  if (isTRUE(plot$coordinates$ggchord_radial)) {
+    # The projection's automatic central radius depends on the visible
+    # bodies and fixed bands, so supply the candidate geometry before
+    # comparing references in the same display-space frame.
+    by_owner <- split(seq_along(units), vapply(units, `[[`, character(1), "layer"))
+    frame$layer_geometry <- lapply(by_owner, function(rows) {
+      data <- lapply(rows, function(i) ggchord_rbind_fill(lapply(contours[[i]],
+        bend, id = units[[i]]$sid)))
+      list(gene_poly = ggchord_rbind_fill(data) %||% data.frame())
+    })
+    bands <- Filter(function(x) x$type == "track", resources)
+    if (length(bands)) frame$track_obstacles <- ggchord_rbind_fill(lapply(bands, function(band) {
+      id <- band$sid
+      normal <- band$part$xy[, 2L] - frame$sequence_reference$y[[id]]
+      data.frame(accver = id, start = 1L, end = frame$sequence_reference$lens[[id]],
+        normal_min = min(normal), normal_max = max(normal))
+    }))
+    frame$ribbon_clearance <- ggchord_backbone_clearance(plot, frame$seqs)
+    frame <- ggchord_project_radial_layout(frame, plot)
+  } else if (isTRUE(plot$coordinates$ggchord_sankey)) {
+    frame <- ggchord_project_sankey_layout(frame, plot)
+  } else if (identical(plot$coordinates$collinear_seq_axis, "vertical")) {
+    frame <- ggchord_project_vertical_layout(frame)
+  }
+  frame
+}
+
+ggchord_body_shared_conflict <- function(plot, units, prepared, contexts, resources) {
+  sid <- vapply(units, `[[`, character(1), "sid")
+  strategy <- vapply(units, `[[`, character(1), "strategy")
+  wants_clear <- strategy %in% c(ggchord_body_allocators, "feature_follow")
+  protected <- vapply(units, function(x) !identical(x$role, "region"), logical(1))
+  explicit_limits <- c(plot$coordinates$user_xlim, plot$coordinates$user_ylim)
+  has_tracks <- any(vapply(resources, function(x) x$type == "track", logical(1)))
+  if (!any(wants_clear) && !length(explicit_limits) && !has_tracks) return(NULL)
+  contours <- lapply(seq_along(units), function(i)
+    ggchord_body_native_contours(units[[i]], units[[i]]$center, contexts[[sid[i]]]$ref))
+  frame <- ggchord_body_shared_projection(plot, prepared$frame, units, contours, resources)
+  scale <- ggchord_annotation_metric(frame)
+  project <- function(xy, id, closed) {
+    if (isTRUE(frame$curved_backbone)) {
+      d <- ggchord_bend_subdivide(data.frame(x = xy[, 1L], y = xy[, 2L], accver = unname(id)),
+        frame$sequence_reference, closed)
+      xy <- as.matrix(d[c("x", "y")])
+    }
+    ggchord_project_position_points(xy, unname(id), frame)
+  }
+  footprint <- function(parts, id) {
+    unlist(lapply(parts, function(part)
+      ggchord_body_footprint(list(part), scale, function(xy) project(xy, id, part$closed))),
+      recursive = FALSE)
+  }
+  placements <- lapply(seq_along(contours), function(i) footprint(contours[[i]], sid[i]))
+  reserved <- lapply(resources, function(x) footprint(list(x$part), x$sid))
+  bounds <- function(parts) {
+    if (!length(parts)) return(c(Inf, -Inf, Inf, -Inf))
+    m <- do.call(rbind, lapply(parts, `[[`, "bounds"))
+    c(min(m[, 1L]), max(m[, 2L]), min(m[, 3L]), max(m[, 4L]))
+  }
+  extents <- t(vapply(placements, bounds, numeric(4L)))
+  fixed <- if (length(reserved)) t(vapply(reserved, bounds, numeric(4L))) else
+    matrix(numeric(), ncol = 4L)
+  hits <- function(box, boxes) {
+    which(box[1L] < boxes[, 2L] - 1e-8 & box[2L] > boxes[, 1L] + 1e-8 &
+      box[3L] < boxes[, 4L] - 1e-8 & box[4L] > boxes[, 3L] + 1e-8)
+  }
+  indices <- setNames(seq_along(units), vapply(units, `[[`, character(1), "id"))
+  roots <- vapply(seq_along(units), function(i) {
+    while (!is.null(units[[i]]$anchor_unit_id)) i <- indices[[units[[i]]$anchor_unit_id]]
+    i
+  }, integer(1L))
+  viewport <- c(range(plot$coordinates$user_xlim %||% c(-Inf, Inf)),
+    range(plot$coordinates$user_ylim %||% c(-Inf, Inf))) / rep(scale, each = 2L)
+  for (i in which(protected)) {
+    box <- extents[i, ]
+    body <- units[[i]]
+    if (body$strategy != "identity" && (box[1L] < viewport[1L] - 1e-8 ||
+        box[2L] > viewport[2L] + 1e-8 || box[3L] < viewport[3L] - 1e-8 ||
+        box[4L] > viewport[4L] + 1e-8))
+      return(list(rows = i, roots = roots[i], obstacle = "fixed canvas boundary"))
+    collisions <- hits(box, fixed)
+    for (j in collisions) {
+      obstacle <- resources[[j]]
+      if (sid[i] == obstacle$sid || (!wants_clear[i] && obstacle$type != "track")) next
+      if (ggchord_body_footprints_overlap(placements[[i]], reserved[[j]]))
+        return(list(rows = i, roots = roots[i],
+          obstacle = paste(obstacle$type, "on reference instance", obstacle$sid)))
+    }
+    for (j in hits(box, extents)) {
+      if (j <= i || !protected[j] || roots[i] == roots[j] ||
+          !(wants_clear[i] || wants_clear[j])) next
+      # Local lane policies define deliberate overlap inside the same
+      # reference, including same-type category overlays. Followers need
+      # joint validation against any body outside their own related parts.
+      if (sid[i] == sid[j] && !any(strategy[c(i, j)] == "feature_follow")) next
+      if (!ggchord_body_footprints_overlap(placements[[i]], placements[[j]])) next
+      return(list(rows = c(i, j), roots = unique(roots[c(i, j)]),
+        obstacle = paste0("body in layer '", units[[j]]$layer, "', unit '", units[[j]]$id, "'")))
+    }
+  }
+  NULL
+}
+
+ggchord_allocate_shared_bodies <- function(plot, prepared, contexts, backbone, domains) {
+  units <- prepared$units
+  refs <- vapply(units, `[[`, character(1), "sid")
+  multiple <- length(prepared$frame$seqs) > 1L
+  resources <- if (multiple) ggchord_body_shared_resources(prepared, contexts, backbone) else list()
+  solve <- function(floors) {
+    planned <- units
+    for (id in unique(refs)) {
+      rows <- which(refs == id)
+      local <- contexts[[id]]
+      for (i in rows) planned[[i]]$lane_floor <- floors[i]
+      planned[rows] <- ggchord_body_allocate_reference(planned[rows], local$ref,
+        local$edge, prepared$central, local$tracks, prepared$policy, prepared$order, domains)
+    }
+    planned
+  }
+  floors <- rep(1L, length(units))
+  initial <- solve(floors)
+  needs_check <- multiple ||
+    any(vapply(units, function(x) x$strategy == "feature_follow", logical(1))) ||
+    length(c(plot$coordinates$user_xlim, plot$coordinates$user_ylim)) > 0L
+  if (!needs_check) return(initial)
+  collision <- ggchord_body_shared_conflict(plot, initial, prepared, contexts, resources)
+  if (is.null(collision)) return(initial)
+  first <- collision
+  options <- function(floors, current, collision) {
+    indices <- collision$roots
+    movable <- vapply(current[indices], function(x) is.na(x$pin) &&
+      x$strategy %in% ggchord_body_allocators && x$lane < x$settings$max_lanes,
+      logical(1))
+    indices <- indices[movable]
+    # Retain earlier stable source requests or greater declared priority.
+    priority <- vapply(current[indices], function(x)
+      if (x$settings$order == "priority") x$priority else 0, numeric(1))
+    ranked <- order(priority, -vapply(current[indices], `[[`, numeric(1), "start"),
+      vapply(current[indices], `[[`, character(1), "id"), method = "radix")
+    lapply(indices[ranked], function(i) {
+      next_ <- floors
+      next_[i] <- current[[i]]$lane + 1L
+      next_
+    })
+  }
+  queue <- options(floors, initial, collision)
+  visited <- new.env(hash = TRUE, parent = emptyenv())
+  limit <- 48L
+  tries <- 0L
+  while (length(queue) && tries < limit) {
+    proposal <- queue[[1L]]
+    queue <- queue[-1L]
+    key <- paste(proposal, collapse = ",")
+    if (exists(key, envir = visited, inherits = FALSE)) next
+    visited[[key]] <- TRUE
+    tries <- tries + 1L
+    result <- tryCatch(solve(proposal), ggchord_body_position_error = function(e) NULL)
+    if (is.null(result)) next
+    conflict <- ggchord_body_shared_conflict(plot, result, prepared, contexts, resources)
+    if (is.null(conflict)) return(result)
+    queue <- c(queue, options(proposal, result, conflict))
+  }
+  unit <- initial[[first$rows[1L]]]
+  owner <- vapply(initial[first$rows], `[[`, character(1), "layer")
+  ids <- vapply(initial[first$rows], `[[`, character(1), "id")
+  reason <- if (length(queue)) "search_budget" else "shared_constraints"
+  ggchord_abort(paste0("Layer '", unit$layer, "', placement unit '", unit$id,
+    "' collides with ", first$obstacle, ". ",
+    if (reason == "search_budget") "No solution found within the shared body search budget." else
+      "Available lanes or fixed positions do not allow collision-free placement."),
+    class = "ggchord_body_position_error", owner_layer = owner, placement_unit_id = ids,
+    reason_code = reason, call = NULL)
+}
+
 ggchord_resolve_body_positions <- function(plot, prepared, domains) {
   if (is.null(prepared)) return(NULL)
   units <- prepared$units
   frame <- prepared$frame
   metric <- prepared$metric
   central <- prepared$central
-  policy <- prepared$policy
   if (prepared$needs_geometry && length(units)) {
     sid <- vapply(units, `[[`, character(1), "sid")
     visible <- frame$backbone_bounds
@@ -691,9 +1195,9 @@ ggchord_resolve_body_positions <- function(plot, prepared, domains) {
     angular <- isTRUE(frame$circular)
     axis_floor <- if (angular) ggchord_circular_axis_inner_limit(
       setNames(visible$inner, visible$accver), frame$axis_ticks, plot, metric)
-    for (key in unique(sid)) {
+    contexts <- lapply(frame$seqs, function(key) {
       at <- which(sid == key)
-      ref <- ggchord_body_reference(frame, key, metric)
+      ref <- ggchord_body_reference(frame, key, metric, ggchord_path_normal_axis(plot$coordinates))
       ref$xlim <- plot$coordinates$user_xlim
       ref$ylim <- plot$coordinates$user_ylim
       if (any(strategies <- vapply(units[at], function(unit) !is.null(unit$settings$body_region), logical(1))) &&
@@ -706,9 +1210,10 @@ ggchord_resolve_body_positions <- function(plot, prepared, domains) {
           (row$outer - row$center) / metric))
       } else unname(c(-backbone_edge$negative[[key]], backbone_edge$positive[[key]]))
       tracks <- ggchord_body_track_bounds(plot, key, frame, metric, central$radius_mm)
-      units[at] <- ggchord_body_allocate_reference(units[at], ref, edge, central, tracks,
-        policy, prepared$order, domains)
-    }
+      list(ref = ref, edge = edge, tracks = tracks)
+    })
+    names(contexts) <- frame$seqs
+    units <- ggchord_allocate_shared_bodies(plot, prepared, contexts, backbone_edge, domains)
   } else {
     units <- lapply(units, function(unit) {
       unit$center <- 0
@@ -769,6 +1274,7 @@ ggchord_body_position_records <- function(plan, layout) {
       placement_unit_id = unit$id, reference_id = unit$source,
       display_instance = unit$instance, declared_position = declaration,
       resolved_position = unit$strategy, default_origin = spec$origin,
+      resolved_position_settings = I(list(unit$settings)), position_priority = unit$priority,
       body_region = unit$region, partition = unit$partition, position_lane = unit$lane,
       position_frame = unit$frame, normal_offset_mm = unit$center, tangent_offset_mm = 0,
       anchor_owner = unit$anchor_owner %||% NA_character_,

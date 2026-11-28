@@ -104,15 +104,19 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
     leaders$x1, leaders$y1, leaders$x2, leaders$y2), finite = TRUE)
   margin <- max(clearance*4, diff(extent)*.05)
   origin <- rep(extent[1]-margin, 2); canvas <- rep(diff(extent)+2*margin, 2)
-  for (owner in names(registry)) for (component in c('gene_label_repel', 'restriction_site')) {
+  for (owner in names(registry)) for (component in c('gene_label_repel', 'restriction_site', 'domain_label')) {
     geometry <- registry[[owner]][[component]]
     if (!is.data.frame(geometry) || !nrow(geometry)) next
     if (component == "gene_label_repel" && "label_layout" %in% names(geometry) &&
         any(geometry$label_layout %in% "feature")) next
-    sources <- if (component == 'gene_label_repel')
+    sources <- if (component %in% c('gene_label_repel', 'domain_label'))
       unique(geometry$source_row[geometry$.component %in% 'text']) else
       unique(geometry$source_row[geometry$restriction_component %in% 'leader'])
     for (source in sources[!is.na(sources)]) {
+      if (component == "domain_label") {
+        label <- geometry[geometry$.component == "text" & geometry$source_row == source, , drop = FALSE]
+        if (!NROW(label) || !all(label$.leader_policy %in% "auto")) next
+      }
       leaders <- ggchord_annotation_leader_segments(registry)
       own <- leaders$owner == owner & leaders$component == component & leaders$source == source
       path <- leaders[own, , drop = FALSE]; others <- leaders[!own, , drop = FALSE]
@@ -172,10 +176,16 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
             x2 = segments$x1, y2 = segments$y1)
           # Recheck all text, including the final label: contact at its edge
           # is allowed, running through its interior is not.
-          if (new_length <= old_length*3+5*units/25.4 && !crosses(trial, others) &&
+          inside <- TRUE
+          if (component == "domain_label" && label$annotation_side[1L] %in% "inner") {
+            radius <- layout$backbone_bounds$inner[match(label$accver[1L], layout$backbone_bounds$accver)]
+            inside <- length(radius) == 1L && is.finite(radius) &&
+              all(rowSums(route^2) <= radius^2 + 1e-8)
+          }
+          if (inside && new_length <= old_length*3+5*units/25.4 && !crosses(trial, others) &&
               !ggchord_inner_leader_hits(segments, boxes)) {
-            if (component == 'gene_label_repel') {
-              at <- which(geometry$.component %in% 'segment' & geometry$source_row == source)
+            if (component %in% c('gene_label_repel', 'domain_label')) {
+              at <- which(geometry$.component %in% c('segment', 'leader') & geometry$source_row == source)
               replacement <- geometry[rep(at[1], nrow(segments)), , drop = FALSE]
               replacement$x <- segments$x0; replacement$y <- segments$y0
               replacement$xend <- segments$x1; replacement$yend <- segments$y1

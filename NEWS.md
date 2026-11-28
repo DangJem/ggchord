@@ -1,5 +1,14 @@
 # ggchord 0.50.0 (development)
 
+- Circular outside labels reuse ordered perimeter packing, including local
+  side queues and top fans. Their leaders end at the chosen text edge.
+  Automatic inner lanes reserve measured space for labels; manual lanes
+  and reading frames retain uniform fixed slots. Cross-reference body
+  collisions use projected contours and bounded reallocation.
+- Repelled wrapping can try shorter word-preserving lines within the
+  declared character width and line limit. Mirrored columns share the
+  measured transverse space before selecting their permitted text fits.
+
 - Sequence names use a 3 mm default normal offset to keep the fixed text
   footprint clear of the backbone. Explicit label layouts retain their offsets.
 
@@ -20,6 +29,15 @@
   with no feasible placement. Fixed labels permit intentional text overlap
   by default. `export_ggchord_layout(stages = "position")` exposes
   resolved positions, candidate choices and placement status.
+- Labels bound to a cut use its recorded top boundary, or the bottom
+  boundary when the top is missing. Zero is a valid interbase coordinate.
+  Ordinary site labels use the recorded residue.
+- Curved labels reject lines that wind around the reference or have
+  colliding glyphs. Geometry exports and canvas diagnostics use the drawn
+  glyph positions when reporting their footprints.
+- A layout error from an unplaced label retains the resolved body and label
+  positions with their view paths and measurement conditions. Position
+  records remain available in the export and diagnostic report.
 
 - `render_policy(mode = "adaptive")` reuses the measured size of a native
   legend placed alone on one side while comparing multi-legend layouts.

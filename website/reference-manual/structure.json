@@ -1883,7 +1883,7 @@
         "`shape`",
         "`colour, fill, alpha, size, linewidth, linetype`"
       ],
-      "examples": "cuts <- data.frame(accver = \"A\", pos = 300, cut_top = 300, cut_bottom = 306)\nggchord(one_seq) +\n  geom_seq() +\n  geom_restriction_site(data = cuts) +\n  coord_collinear()",
+      "examples": "cuts <- data.frame(\n  accver = \"A\", pos = 4, site_id = \"s1\",\n  cut_top = 0, cut_bottom = 4, label = \"Cut at 0\"\n)\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_restriction_site(data = cuts, id = \"cuts\") +\n  geom_site_label(aes(label = label), anchor_layer = \"cuts\") +\n  layout_annotations(scenario = \"plasmid\") +\n  coord_circular(fit = \"labels\")",
       "related": [
         "geom_site",
         "geom_site_label",
@@ -1955,6 +1955,7 @@
         "`accver, pos`",
         "`site_id`",
         "`label`",
+        "`cut_top, cut_bottom`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
       "examples": "ggchord(one_seq) +\n  geom_site(data = sites) +\n  geom_site_label(aes(label = label)) +\n  coord_circular(fit = \"labels\")",

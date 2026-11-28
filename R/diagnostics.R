@@ -67,6 +67,29 @@ ggchord_diagnostic_text_styles <- function(data, layer) {
   } else if (inherits(layer$geom, 'GeomRestrictionSite')) {
     apply_style('label', layer$geom_params$text_params)
     data$.ggchord_composite_label <- rep(isTRUE(layer$geom_params$composite_labels), nrow(data))
+  } else if (inherits(layer$geom, "GeomDomainLabel")) {
+    # Placement has already chosen the text size and prepared curved glyphs.
+    # Measuring a straight copy of the entire string gives unrelated bounds.
+    data$size <- data$.prepared_size %||% data$size
+    data$.ggchord_composite_label <- data$.label_renderer %in% "site"
+    data$enzyme_fontface <- rep("bold", nrow(data))
+    arc <- which(data$.component == "text" & data$.label_renderer %in% "arc")
+    if (length(arc)) {
+      glyph_rows <- lapply(arc, function(i) {
+        glyph <- data$.label_glyphs[[i]]
+        if (!NROW(glyph)) return(NULL)
+        prepared <- data[rep(i, nrow(glyph)), , drop = FALSE]
+        prepared$x <- glyph$text_x
+        prepared$y <- glyph$text_y
+        prepared$angle <- glyph$text_angle
+        prepared$label <- glyph$text
+        prepared$hjust <- prepared$vjust <- .5
+        prepared$.arc_parent_group <- data$group[i] %||% i
+        prepared$.arc_glyph_index <- seq_len(nrow(glyph))
+        prepared
+      })
+      data <- ggchord_rbind_fill(c(list(data[-arc, , drop = FALSE]), glyph_rows))
+    }
   } else if (inherits(layer$geom, 'GeomChordAxis') || inherits(layer$geom, 'GeomChordGeneLabelRepel')) {
     style <- layer$geom_params$text_params
     if (inherits(layer$geom, 'GeomChordGeneLabelRepel') && isTRUE(style$.ggchord_resolved_size)) style$size <- NULL
@@ -118,8 +141,9 @@ ggchord_diagnostic_text <- function(data, coordinate, panel, context, parse = FA
       (.5 - hj) * w * cos(angle) - (.5 - vj) * h * sin(angle)
     cy <- xy$y[i] * context$panel_mm[["height"]] + context$panel_bounds_mm[["ymin"]] +
       (.5 - hj) * w * sin(angle) + (.5 - vj) * h * cos(angle)
-    bw <- abs(cos(angle)) * w + abs(sin(angle)) * h
-    bh <- abs(sin(angle)) * w + abs(cos(angle)) * h
+    callout_edge <- if (value(".label_renderer", "text") %in% "box") .3 + .34 / 2 else 0
+    bw <- abs(cos(angle)) * w + abs(sin(angle)) * h + 2 * callout_edge
+    bh <- abs(sin(angle)) * w + abs(cos(angle)) * h + 2 * callout_edge
     data.frame(source_row = value("source_row", NA_integer_), label = as.character(data$label[i]),
       text_object = if (value('.component', '') %in% 'arc_text' || !is.na(value('.arc_glyph_index', NA_real_)))
         paste0('arc-', value('.arc_parent_group', value('group', NA_real_)), '/', value('source_row', NA_integer_), '/',
@@ -142,6 +166,9 @@ ggchord_diagnostic_text <- function(data, coordinate, panel, context, parse = FA
 #'   Fusion layer is reported by its composition path and layer ID.
 #'   Position records show default origins, candidate order, fallbacks,
 #'   authorised hiding or overlap, and unresolved annotation requests.
+#'   An annotation error retains other resolved positions and the conditions
+#'   of the device used for layout. `placement_summary` counts label
+#'   outcomes and indicates whether another region was used.
 #' @export
 #' @examples
 #' seqs <- data.frame(
@@ -170,9 +197,12 @@ diagnose_ggchord <- function(plot, width = NULL, height = NULL, units = "in",
   warnings <- character()
   failures <- list()
   failure <- NULL
+  measurement_device <- NULL
   failed_positions <- list()
   record_failure <- function(path, error, layer_id = NULL) {
     code <- if (inherits(error, "ggchord_annotation_error")) "annotation_unplaced" else "build_failed"
+    if (is.null(layer_id) && code == "annotation_unplaced")
+      layer_id <- ggchord_annotation_error_owner(error)
     failures[[length(failures) + 1L]] <<- ggchord_output_issue("error", code,
       conditionMessage(error), path, layer_id %||% NA_character_,
       suggestion = if (code == "annotation_unplaced")
@@ -184,6 +214,7 @@ diagnose_ggchord <- function(plot, width = NULL, height = NULL, units = "in",
       list(issues = ggchord_diagnose_sources(plot))
     } else {
       ggchord_with_output_device(request, function() {
+        measurement_device <<- names(dev.cur())
         result <- ggchord_output_build_geometry(ggchord_query_clone(plot), record_failure)
         list(issues = ggchord_diagnose_built(result, request$size * 25.4), result = result)
       })
@@ -196,8 +227,8 @@ diagnose_ggchord <- function(plot, width = NULL, height = NULL, units = "in",
     record_failure(character(), e)
     NULL
   })
-  measurement <- ggchord_output_measurement(request, !is.null(request$size), failure,
-    actual = attr(built, "measurement_device"))
+  measurement <- ggchord_output_measurement(request, !is.null(measurement_device),
+    failure = if (is.null(measurement_device)) failure, actual = measurement_device)
   warning_rows <- lapply(unique(warnings), function(message)
     ggchord_output_issue("warning", "plot_warning", message))
   problems <- ggchord_rbind_fill(c(list(built$issues), failures, warning_rows)) %||%

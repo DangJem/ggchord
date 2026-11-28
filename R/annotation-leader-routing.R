@@ -12,6 +12,20 @@ ggchord_annotation_text_obstacles <- function(registry, layout, include_axis = T
       keep <- keep & !text$annotation_side %in% "outer"
     text <- text[keep, , drop = FALSE]
     if (!nrow(text)) return()
+    prepared <- which(text$.label_renderer %in% "arc")
+    if (length(prepared)) {
+      glyphs <- lapply(prepared, function(i) {
+        glyph <- text$.label_glyphs[[i]]
+        if (!NROW(glyph)) return(NULL)
+        rows <- text[rep(i, nrow(glyph)), , drop = FALSE]
+        rows$x <- glyph$text_x; rows$y <- glyph$text_y
+        rows$angle <- glyph$text_angle; rows$label <- glyph$text
+        rows$hjust <- rows$vjust <- .5
+        rows$.arc_units <- NA_real_
+        rows
+      })
+      text <- ggchord_rbind_fill(c(list(text[-prepared, , drop = FALSE]), glyphs))
+    }
     text$text <- text$label
     text$text_x <- text$x / scale[1L]; text$text_y <- text$y / scale[2L]
     text$text_angle <- text$angle %||% 0

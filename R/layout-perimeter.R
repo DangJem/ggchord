@@ -529,19 +529,10 @@ ggchord_assign_perimeter_sides <- function(tasks, canvas, units_per_inch) {
   tasks
 }
 
-ggchord_place_dense_perimeter <- function(registry, layout,
-                                          tasks = NULL,
-                                          allow_top_fan = TRUE) {
-  units_per_inch <- layout$text_units_per_inch %||% .30
-  if (is.null(tasks)) {
-    tasks <- ggchord_perimeter_tasks(registry, units_per_inch)
-  }
-  if (!nrow(tasks)) return(registry)
-  backbone_outer <- if (is.data.frame(layout$backbone_bounds) &&
-      nrow(layout$backbone_bounds)) {
-    max(layout$backbone_bounds$outer, na.rm = TRUE)
-  } else 1
-  if (!is.finite(backbone_outer)) backbone_outer <- 1
+# Shared perimeter geometry proposes one placement per logical request.
+# Callers validate these proposals against their own final resource protocol.
+ggchord_perimeter_candidates <- function(tasks, backbone_outer, units_per_inch,
+    canvas = ggchord_render_dimensions(), allow_top_fan = TRUE) {
   root_radius <- sqrt(tasks$root_x^2 + tasks$root_y^2)
   # Every annotation joins the fan from the same physical circle. Mixing
   # inner feature shoulders, backbone primers and outer restriction tips
@@ -549,7 +540,6 @@ ggchord_place_dense_perimeter <- function(registry, layout,
   route_radius <- max(backbone_outer + .055, root_radius, na.rm = TRUE)
   tasks$route_x <- tasks$direction_x * route_radius
   tasks$route_y <- tasks$direction_y * route_radius
-  canvas <- ggchord_render_dimensions()
   compact_fan <- isTRUE(tasks$compact_fan[1L])
   if (compact_fan) {
     tasks$side <- ifelse(tasks$direction_y < -.75 & abs(tasks$direction_x) < .7,
@@ -719,8 +709,8 @@ ggchord_place_dense_perimeter <- function(registry, layout,
         move <- retry$side == "top" & retry$direction_x > .13
         if (any(move)) {
           retry$side[move] <- "right"
-          return(ggchord_place_dense_perimeter(registry, layout,
-            tasks = retry, allow_top_fan = FALSE))
+          return(ggchord_perimeter_candidates(retry, backbone_outer, units_per_inch,
+            canvas, allow_top_fan = FALSE))
         }
       }
       if (length(side_rows)) {
@@ -770,6 +760,25 @@ ggchord_place_dense_perimeter <- function(registry, layout,
     tasks$edge_y[rows] <- boundary +
       if (side == "top") arch else -arch
   }
+
+  tasks
+}
+
+ggchord_place_dense_perimeter <- function(registry, layout,
+                                          tasks = NULL,
+                                          allow_top_fan = TRUE) {
+  units_per_inch <- layout$text_units_per_inch %||% .30
+  if (is.null(tasks)) {
+    tasks <- ggchord_perimeter_tasks(registry, units_per_inch)
+  }
+  if (!nrow(tasks)) return(registry)
+  backbone_outer <- if (is.data.frame(layout$backbone_bounds) &&
+      nrow(layout$backbone_bounds)) {
+    max(layout$backbone_bounds$outer, na.rm = TRUE)
+  } else 1
+  if (!is.finite(backbone_outer)) backbone_outer <- 1
+  tasks <- ggchord_perimeter_candidates(tasks, backbone_outer, units_per_inch,
+    allow_top_fan = allow_top_fan)
 
   for (i in seq_len(nrow(tasks))) {
     task <- tasks[i, , drop = FALSE]

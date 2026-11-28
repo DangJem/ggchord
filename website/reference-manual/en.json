@@ -1106,7 +1106,7 @@
         },
         {
           "format": "character(1)",
-          "description": "The automatic anchor is the interval middle, the 3′ end of a primer or the residue position of a site or cut. Head and tail need a known strand."
+          "description": "The automatic anchor is the interval middle, the 3′ end of a primer or the residue position of a site, or the first known top/bottom interbase boundary for a bound cut. Head and tail need a known strand."
         },
         {
           "format": "Position / NULL",
@@ -1179,7 +1179,7 @@
         },
         {
           "format": "character(1)",
-          "description": "The automatic anchor is the interval middle, the 3′ end of a primer or the residue position of a site or cut. Head and tail need a known strand."
+          "description": "The automatic anchor is the interval middle, the 3′ end of a primer or the residue position of a site, or the first known top/bottom interbase boundary for a bound cut. Head and tail need a known strand."
         },
         {
           "format": "Position / NULL",
@@ -1252,7 +1252,7 @@
         },
         {
           "format": "character(1)",
-          "description": "The automatic anchor is the interval middle, the 3′ end of a primer or the residue position of a site or cut. Head and tail need a known strand."
+          "description": "The automatic anchor is the interval middle, the 3′ end of a primer or the residue position of a site, or the first known top/bottom interbase boundary for a bound cut. Head and tail need a known strand."
         },
         {
           "format": "Position / NULL",
@@ -1414,7 +1414,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "The `cut` preset draws a separate stroke at each known interbase boundary. The top stroke extends in the positive normal direction and the bottom stroke in the negative direction. Cut legend keys pair the upper-left and lower-right marks. Use `block` for a square on each boundary’s side, `point` or `diamond` for a glyph centred on the boundary, or `lollipop` for a stem and head facing outward. When both boundaries are missing, `cut` draws a tick at `pos` or reports an error according to `unknown_cut`. The other cut shapes omit the mark.",
+      "details": "The `cut` preset draws a separate stroke at each known interbase boundary. The top stroke extends in the positive normal direction and the bottom stroke in the negative direction. Cut legend keys pair the upper-left and lower-right marks. Use `block` for a square on each boundary’s side, `point` or `diamond` for a glyph centred on the boundary, or `lollipop` for a stem and head facing outward. When both boundaries are missing, `cut` draws a tick at `pos` or reports an error according to `unknown_cut`. The other cut shapes omit the mark.\n\nA label bound to this layer follows the recorded `cut_top` boundary when available, or `cut_bottom` otherwise. Zero is a valid interbase boundary. A bound cut label requires at least one known boundary.",
       "errors": "Cut boundaries lie in `0..length` on a bp reference. `unknown_cut = \"error\"` errors if the cut stroke has no known boundary.",
       "roles": [
         "Reference identity. One-based source position.",
@@ -1483,12 +1483,13 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use a site table with a label or anchor to a named site layer. The source point and text placement are separate contracts.\n\nA bound label reads the target’s final placement. The default generic layout searches nearby. The plasmid defaults use the anchor role and body region to select ordered region candidates.",
+      "details": "Use a site table with a label or anchor to a named site layer. The source point and text placement are separate contracts.\n\nA bound label reads the target’s final placement. The default generic layout searches nearby. The plasmid defaults use the anchor role and body region to select ordered region candidates.\n\nOrdinary site labels use the one-based `pos`. A label bound to a cut layer uses `cut_top`, or `cut_bottom` if the top boundary is missing. In the position export, its source anchor reports the interbase coordinate and `coordinate_type = \"interbase\"`.",
       "errors": "An anchored label needs an existing site with an unambiguous identity.",
       "roles": [
         "Reference identity. One-based source position.",
         "Stable site identity.",
         "Label text.",
+        "Bound cut labels read the top boundary, or the bottom boundary when the top is missing.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
       "example_setup": ""
@@ -2525,7 +2526,7 @@
         },
         {
           "format": "character",
-          "description": "Use local for bounded placement. Outside can also use columns. Auto chooses a legal arrangement for each region."
+          "description": "Use local for bounded placement. Outside can also use columns. Auto chooses a legal arrangement for each region. Circular outside labels share ordered side queues and top or bottom fans."
         },
         {
           "format": "character(1)",
@@ -2549,7 +2550,7 @@
         },
         {
           "format": "positive integer / NULL",
-          "description": "Optional text wrapping specification."
+          "description": "Preferred maximum line width in characters. Repelled wrapping may try shorter word-preserving breaks within max_lines when physical space requires them."
         },
         {
           "format": "positive integer",
@@ -2565,7 +2566,7 @@
         }
       ],
       "value": "A placement declaration for compatible ggchord layers.",
-      "details": "A label can try its body's text area, nearby space, or the free space inside or outside a circular reference. Fallback uses the same label identity and source anchor. Adjacent placement searches a bounded neighbourhood. Candidates are measured with their text, padding and any box. Overlap policies decide the final status when the permitted region choices run out.",
+      "details": "A label can try its body's text area, nearby space, or the free space inside or outside a circular reference. Fallback uses the same label identity and source anchor. Adjacent placement searches a bounded neighbourhood. Candidates are measured with their text, padding and any box. Overlap policies decide the final status when the permitted region choices run out.\n\nInner circular labels prefer radial short leaders. Routing costs use actual glyphs. Declared outside alternatives can be evaluated jointly with the perimeter when local words obstruct other annotations; no undeclared region is added.",
       "errors": "Columns require an outside region. Inside and outside need a radial reference frame. On-feature placement uses a bound, measurable body. An explicit strategy uses exactly its declared region and fallback order.",
       "roles": [],
       "example_setup": ""
@@ -4436,7 +4437,7 @@
       "example_setup": ""
     },
     "export_ggchord_layout": {
-      "title": "Export source, mapped, statistic and geometry stages",
+      "title": "Export source, mapped, statistic, position and geometry stages",
       "intro": "Export source, mapped, statistic, position and geometry stages.",
       "arguments": [
         {
@@ -4469,7 +4470,7 @@
         }
       ],
       "value": "Per-layer stage tables, geometry components, stage status, reference and provenance information, diagnostics and measurement conditions.",
-      "details": "Select layers by ID and nested panel path. Source-only export uses the layer's source contract. Physical geometry needs both dimensions; a device-backed measurement is recorded separately from an estimate.\n\nWith the source stage selected, each layer’s `provenance` includes available `data_report()` lineage. The stage tables retain their original roles.\n\nA Fusion export reports the requested and effective Magnify levels and the actually displayed residue cells, including their view path and source positions.\n\nThe position stage reports one row per body placement unit or label request. Physical positions use millimetres from the bottom left of the panel; source anchors retain biological coordinates.",
+      "details": "Select layers by ID and nested panel path. Source-only export uses the layer's source contract. Physical geometry needs both dimensions; a device-backed measurement is recorded separately from an estimate.\n\nWith the source stage selected, each layer’s `provenance` includes available `data_report()` lineage. The stage tables retain their original roles.\n\nA Fusion export reports the requested and effective Magnify levels and the actually displayed residue cells, including their view path and source positions.\n\nThe position stage reports one row per body placement unit or label request. Physical positions use millimetres from the bottom left of the panel; source anchors retain biological coordinates.\n\nAn unplaced optional label still has a position record with its final status and reason. Other resolved positions remain available during an annotation error. Position and rendered geometry have separate availability statuses.\n\nPosition records also include resolved body settings, request priority and the selected label arrangement. The leader_route_status field records detours or unresolved automatic routing conflicts.",
       "errors": "Unknown stages or layer paths and partial dimensions fail. Failed Fusion ribbons and panels identify their path, while valid components remain available.",
       "roles": [],
       "example_setup": ""
@@ -4590,7 +4591,7 @@
         }
       ],
       "value": "A structured issue table and measurement conditions.",
-      "details": "Without dimensions, check structural conditions such as feature bounds and Fusion leaf references. With a target device and dimensions, inspect fit, guides and text metrics. Severity, component and location are reported.\n\nInspect placement, fallback, hidden and unplaced results at the intended size.",
+      "details": "Without dimensions, check structural conditions such as feature bounds and Fusion leaf references. With a target device and dimensions, inspect fit, guides and text metrics. Severity, component and location are reported.\n\nInspect placement, fallback, hidden and unplaced results at the intended size.\n\nWith dimensions, `positions` contains the same resolved body and label records as the position export. `placement_summary` counts label outcomes and indicates whether they used another region. A failed label can be diagnosed on a measured device.",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -5862,15 +5863,15 @@
         "data": "With a bound anchor and `data = NULL`, read the target entities after their Stat. To label an explicit subset, name the target in `anchor_layer` and retain the matching source identities.",
         "stat": "A compatible ggplot2 Stat or its name (default `\"identity\"`). Bound labels require the identity Stat and use the target’s post-Stat entities.",
         "anchor_layer": "[`auto_anchor()`](auto_anchor.html#api-auto_anchor) uses a unique compatible target. Select its ID if multiple layers are compatible. Use `NULL` for independent placement.",
-        "anchor": "The general entry uses `\"auto\"`, which chooses the interval middle, the directional head for a primer or the residue anchor for a site or cut. Intervals can use `\"start\"`, `\"end\"`, `\"middle\"`, `\"head\"` and `\"tail\"`. Directional endpoints require reliable strand evidence.",
-        "position": "Leave `NULL` for bound labels to follow the target placement, including strand side and lane. Independent labels can use the identity Position or [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset).",
+        "anchor": "The general entry uses \"auto\", which chooses the interval middle, the directional head for a primer, the residue position for an ordinary site, or the first known top/bottom interbase boundary for a bound cut. Intervals can use \"start\", \"end\", \"middle\", \"head\" and \"tail\". Directional endpoints require reliable strand evidence.",
+        "position": "Leave `NULL` for bound labels to follow the target placement, including strand side and lane. Independent labels can use the identity Position or [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset). An independent label using `position_feature_offset()` can map a per-row `position_offset` in millimetres.",
         "label_layout": "Omit for the view and anchor default. Choose `layout_label_fixed()` for a prescribed placement or `layout_label_repel()` for ordered candidate regions.",
         "...": "Named visual styles. Set `segment_colour`, `segment_linewidth` and `segment_linetype` for the leader. When omitted, the line colour follows the final text colour.",
         "leader": "Use `\"auto\"`, `\"none\"`, `\"straight\"` or `\"elbow\"` on the label layer. Both fixed and repelling layouts can draw an explicit leader.",
         "outer_size": "Initial size for outside label candidates. NULL uses the ordinary size. An explicit value requires an unmapped size."
       },
       "roles": "Map `label` to the source text. For a separate label subset, give the target layer ID and keep the matching `entity_id` or the appropriate `feature_id` or `site_id`. For independent labels, include the annotation location fields. Text aesthetics include `colour`, `size`, `family`, `fontface`, `angle` and `alpha`.",
-      "details": "A label remains associated with the same displayed entity across its region candidates. Map `position_priority` on the label layer to guide shared placement.",
+      "details": "A label remains associated with the same displayed entity across its region candidates. Map `position_priority` on the label layer to guide shared placement.\n\nOrdinary site labels use the one-based `pos`. A label bound to a cut layer uses `cut_top`, or `cut_bottom` if the top boundary is missing. In the position export, its source anchor reports the interbase coordinate and `coordinate_type = \"interbase\"`.",
       "example_intro": "Connect fixed labels with leaders, repel a site label and compare two layouts for the same group of genes.",
       "examples": {
         "geom_feature_label": {
@@ -6136,7 +6137,7 @@
     },
     "export_ggchord_layout": {
       "intro": "Inspect source positions, exported stages, and device-dependent geometry.",
-      "details": "Export source, mapped, statistic, position or geometry tables. The position stage reports per-unit and per-request placement, including default sources, candidate decisions and panel-local physical coordinates. Supply dimensions and a device for measured layout. The backbone mapper queries reference positions.",
+      "details": "Export source, mapped, statistic, position or geometry tables. The position stage reports per-unit and per-request placement, including default sources, candidate decisions and panel-local physical coordinates. Supply dimensions and a device for measured layout. The backbone mapper queries reference positions.\n\nAn unplaced optional label still has a position record with its final status and reason. Other resolved positions remain available during an annotation error. Position and rendered geometry have separate availability statuses.",
       "value": "Stage and provenance tables, a location result, or diagnostic records."
     },
     "layout_track": {

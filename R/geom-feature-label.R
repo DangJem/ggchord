@@ -64,10 +64,11 @@ layout_label_fixed <- function(orientation = "feature", side = "positive",
 #' @export
 #' @param region First region to search: `"on_feature"`, `"adjacent"`, `"inside"`
 #'   or `"outside"`. The adjacent search is bounded around the source anchor.
-#' @param fallback Additional regions to search in order when earlier regions
-#'   are infeasible.
+#' @param fallback Additional regions to search in order.
 #' @param arrangement Use `"local"` for bounded placements or `"columns"`
 #'   for outside callouts. `"auto"` chooses a valid arrangement per region.
+#'   Circular outside labels share ordered perimeter candidates, including
+#'   side queues and local top or bottom fans.
 #' @param orientation Text orientation relative to the reference path or the canvas.
 #' @param side Side of the reference path on which to lay out labels.
 #' @param offset Physical distance from the anchor in millimetres.
@@ -75,7 +76,9 @@ layout_label_fixed <- function(orientation = "feature", side = "positive",
 #' @param fit Whether and how to fit text to available space.
 #'   `"wrap"` and the default `"none"` keep the label size as supplied.
 #'   `"shrink"` and `"wrap_shrink"` allow labels to shrink individually.
-#' @param wrap Optional text wrapping specification.
+#' @param wrap Optional maximum line width in characters. Repelled labels
+#'   can try shorter word-preserving line breaks within `max_lines` when
+#'   the available physical space requires them.
 #' @param max_lines Maximum number of lines after text wrapping.
 #' @param min_size Minimum text size in policies that can shrink text.
 #' @param overflow Use `"report"` to report unplaced requests,
@@ -83,6 +86,10 @@ layout_label_fixed <- function(orientation = "feature", side = "positive",
 #'   when the other label also permits it.
 #' @return A placement declaration for compatible ggchord layers.
 #' @details Layout policies arrange text in physical units while preserving the entity and its anchor. Supply the resulting declaration to a label geometry.
+#'   Inner circular labels prefer radial short leaders. Candidate costs also
+#'   consider text crossings and leader intersections. When a local word
+#'   blocks another annotation, declared outside fallbacks can be evaluated
+#'   together with the perimeter queue. No undeclared region is added.
 #' @examples
 #' library(ggplot2)
 #'
@@ -345,7 +352,9 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' @param anchor Position on the entity or reference path that anchors the text.
 #' @param position For a bound label, leave unset to inherit the feature's
 #'   position. An independent label can use identity or `position_feature_offset()`
-#'   to place its anchor. Use `label_layout` to move text relative to the anchor.
+#'   to place its anchor. With the offset Position, map `position_offset`
+#'   to supply the signed normal distance in millimetres for each row.
+#'   Use `label_layout` to move text relative to the anchor.
 #' @param label_layout A fixed or repelled label layout declaration.
 #' @param leader How to route the optional label leader: `"auto"`, `"none"`,
 #'   `"straight"` or `"elbow"`. Set fixed `segment_colour`, `segment_linewidth`,

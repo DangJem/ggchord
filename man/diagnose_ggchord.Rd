@@ -40,6 +40,9 @@ references to leaf panels in Fusion ribbons. With dimensions, a failed
 Fusion layer is reported by its composition path and layer ID.
 Position records show default origins, candidate order, fallbacks,
 authorised hiding or overlap, and unresolved annotation requests.
+An annotation error retains other resolved positions and the conditions
+of the device used for layout. \code{placement_summary} counts label
+outcomes and indicates whether another region was used.
 }
 \examples{
 seqs <- data.frame(

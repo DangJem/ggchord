@@ -131,6 +131,29 @@ ggchord_sankey_route <- function(a, b, route, horizontal) {
   bezier_pts(a, b, first, second, n = 50)
 }
 
+ggchord_sankey_label_limits <- function(plot, layout, resources) {
+  context <- ggchord_render_context()
+  if (!isTRUE(layout$sankey_projected) || !identical(context$status, "measured") ||
+      !identical(plot$coordinates$fit, "labels") || !is.null(plot$coordinates$ratio))
+    return(resources)
+  axis <- if (identical(plot$coordinates$sankey_axis, "y")) "x" else "y"
+  if (!is.null(plot$coordinates[[paste0("user_", axis, "lim")]])) return(resources)
+  at <- match(axis, c("x", "y"))
+  metric <- resources$metrics[at]
+  span <- context$panel_mm[at] / 25.4 * metric
+  if (!is.finite(span)) return(resources)
+  padding <- ggchord_adaptive_padding()[[axis]]
+  usable <- if (span >= 1 + 2 * padding) span / (1 + 2 * padding) else span - 2 * padding
+  if (usable <= 0) return(resources)
+  # Fixed physical column spacing and two outward text blocks must jointly
+  # fit across the measured panel. Symmetric budgets keep one mirrored label
+  # layer from consuming all the other column's space before it can wrap.
+  center <- mean(range(vapply(layout$seq_arcs, function(path)
+    mean(range(path[[axis]])), numeric(1)))) / metric
+  resources[[paste0(axis, "lim")]] <- center + c(-.5, .5) * usable / metric
+  resources
+}
+
 ggchord_project_sankey_layout <- function(layout, plot) {
   if (isTRUE(layout$sankey_projected)) return(layout)
   instances <- layout$display_instances

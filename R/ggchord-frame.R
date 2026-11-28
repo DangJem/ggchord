@@ -114,6 +114,8 @@ ggchord_geometry_limits <- function(layout) {
 #' preserves equal physical units without requiring a square data range. This
 #' lets wide or tall rendered content use the available panel more efficiently.
 #' @noRd
+ggchord_adaptive_padding <- function() c(x = .05, y = .035)
+
 ggchord_adaptive_limits <- function(layout, axis_labels = NULL) {
   ext <- layout$extremes
   if (is.null(ext) || !all(is.finite(c(ext$x_min, ext$x_max,
@@ -233,8 +235,9 @@ ggchord_adaptive_limits <- function(layout, axis_labels = NULL) {
   # Rounded feature callouts and bold enzyme fragments extend slightly beyond
   # the bare text metrics. Keep a modest physical-looking safety margin so a
   # dense annotation perimeter shrinks the map instead of clipping its last row.
-  x_pad <- 0.05 * max(diff(x_lim), 1)
-  y_pad <- 0.035 * max(diff(y_lim), 1)
+  padding <- ggchord_adaptive_padding()
+  x_pad <- padding[["x"]] * max(diff(x_lim), 1)
+  y_pad <- padding[["y"]] * max(diff(y_lim), 1)
 
   list(
     xlim = c(x_lim[1] - x_pad, x_lim[2] + x_pad),
