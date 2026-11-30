@@ -1,0 +1,243 @@
+{
+  "pSB1C3": {
+    "error": null,
+    "status": {
+      "placed": 43
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 5,
+      "on_feature": 2,
+      "outside": 35
+    },
+    "body_units": 47,
+    "lanes": 2,
+    "radius_mm": 70.8662,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 1,
+    "seconds": 12.411,
+    "warnings": []
+  },
+  "pUC19": {
+    "error": null,
+    "status": {
+      "placed": 43
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 6,
+      "on_feature": 3,
+      "outside": 33
+    },
+    "body_units": 48,
+    "lanes": 3,
+    "radius_mm": 75.5841,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 2.784,
+    "warnings": []
+  },
+  "pBR322": {
+    "error": null,
+    "status": {
+      "placed": 49
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 1,
+      "on_feature": 5,
+      "outside": 42
+    },
+    "body_units": 53,
+    "lanes": 2,
+    "radius_mm": 51.1258,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 3.926,
+    "warnings": []
+  },
+  "pBluescript II SK(+)": {
+    "error": null,
+    "status": {
+      "placed": 57
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 8,
+      "on_feature": 5,
+      "outside": 43
+    },
+    "body_units": 62,
+    "lanes": 3,
+    "radius_mm": 73.0258,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 10.857,
+    "warnings": []
+  },
+  "pET-28a(+)": {
+    "error": null,
+    "status": {
+      "placed": 62
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 11,
+      "on_feature": 5,
+      "outside": 45
+    },
+    "body_units": 67,
+    "lanes": 2,
+    "radius_mm": 58.1676,
+    "measured": null,
+    "converged": true,
+    "crossings": 1,
+    "text_crossings": 4,
+    "seconds": 25.701,
+    "warnings": []
+  },
+  "pETDuet-1": {
+    "error": null,
+    "status": {
+      "placed": 80
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 13,
+      "on_feature": 5,
+      "outside": 61
+    },
+    "body_units": 83,
+    "lanes": 2,
+    "radius_mm": 66.4406,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 24.756,
+    "warnings": []
+  },
+  "pDONR221": {
+    "error": null,
+    "status": {
+      "placed": 54
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 5,
+      "on_feature": 6,
+      "outside": 42
+    },
+    "body_units": 58,
+    "lanes": 2,
+    "radius_mm": 69.1086,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 4.215,
+    "warnings": []
+  },
+  "pcDNA3.1(+)": {
+    "error": null,
+    "status": {
+      "placed": 61
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 7,
+      "on_feature": 6,
+      "outside": 47
+    },
+    "body_units": 64,
+    "lanes": 2,
+    "radius_mm": 66.4898,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 6.54,
+    "warnings": []
+  },
+  "pTRE-Tight-BI": {
+    "error": "Character encoding must be UTF-8, Latin-1 or bytes",
+    "seconds": 0.512,
+    "warnings": []
+  },
+  "pTRIPZ": {
+    "error": null,
+    "status": {
+      "placed": 69
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 20,
+      "on_feature": 13,
+      "outside": 35
+    },
+    "body_units": 71,
+    "lanes": 2,
+    "radius_mm": 73.1766,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 1,
+    "seconds": 54.516,
+    "warnings": []
+  },
+  "pCAMBIA1300": {
+    "error": "Character encoding must be UTF-8, Latin-1 or bytes",
+    "seconds": 0.495,
+    "warnings": []
+  },
+  "pEarleyGate 201": {
+    "error": null,
+    "status": {
+      "placed": 59
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 11,
+      "on_feature": 8,
+      "outside": 39
+    },
+    "body_units": 60,
+    "lanes": 3,
+    "radius_mm": 74.0852,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 14.027,
+    "warnings": []
+  },
+  "pSpCas9(BB)-2A-GFP (PX458)": {
+    "error": null,
+    "status": {
+      "placed": 24
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 13,
+      "on_feature": 5,
+      "outside": 5
+    },
+    "body_units": 23,
+    "lanes": 2,
+    "radius_mm": 77.4185,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 5.736,
+    "warnings": []
+  }
+}

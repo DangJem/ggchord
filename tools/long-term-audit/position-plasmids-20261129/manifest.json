@@ -1,0 +1,132 @@
+[
+  {
+    "id": "map-psb",
+    "ref": "pSB1C3",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pSB1C3"
+  },
+  {
+    "id": "case-circular",
+    "ref": "pUC19",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pUC19"
+  },
+  {
+    "id": "map-pbr",
+    "ref": "pBR322",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pBR322"
+  },
+  {
+    "id": "map-blue",
+    "ref": "pBluescript II SK(+)",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pBluescript-II-SK"
+  },
+  {
+    "id": "map-pet",
+    "ref": "pET-28a(+)",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pET-28a"
+  },
+  {
+    "id": "map-duet",
+    "ref": "pETDuet-1",
+    "width": 11,
+    "height": 9,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pETDuet-1"
+  },
+  {
+    "id": "map-donr",
+    "ref": "pDONR221",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pDONR221"
+  },
+  {
+    "id": "map-pcdna",
+    "ref": "pcDNA3.1(+)",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pcDNA3.1"
+  },
+  {
+    "id": "map-tre",
+    "ref": "pTRE-Tight-BI",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pTRE-Tight-BI"
+  },
+  {
+    "id": "map-tripz",
+    "ref": "pTRIPZ",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": false,
+    "slug": "pTRIPZ"
+  },
+  {
+    "id": "map-cambia",
+    "ref": "pCAMBIA1300",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pCAMBIA1300"
+  },
+  {
+    "id": "map-earley",
+    "ref": "pEarleyGate 201",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pEarleyGate-201"
+  },
+  {
+    "id": "map-cas",
+    "ref": "pSpCas9(BB)-2A-GFP (PX458)",
+    "width": 10,
+    "height": 8,
+    "dpi": 110,
+    "background": "#FFFCF5",
+    "case_circular_equivalent": true,
+    "slug": "pSpCas9-BB--2A-GFP-PX458"
+  }
+]

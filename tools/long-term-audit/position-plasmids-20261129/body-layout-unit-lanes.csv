@@ -1,0 +1,974 @@
+"recipe","id","entity","lane","start","end"
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:2:-:3:458:reference_exact",2,3,458
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:13:-:241:816:reference_exact",1,241,816
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:8:+:600:616:reference_exact",2,600,616
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:6:+:626:644:reference_exact",2,626,644
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:3:.:653:760:reference_exact",2,653,760
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:9:+:670:686:reference_exact",3,670,686
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:10:-:720:736:reference_exact",3,720,736
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:7:-:773:791:reference_exact",2,773,791
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:11:-:812:828:reference_exact",2,812,828
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:12:.:836:852:reference_exact",1,836,852
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:5:-:860:890:reference_exact",1,860,890
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:1:-:1214:1802:reference_exact",1,1214,1802
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:0:-:1973:2833:reference_exact",1,1973,2833
+"old","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:4:-:2834:2938:reference_exact",1,2834,2938
+"old","pBR322","pBR322:reference:pBR322:4:+:86:1276:reference_exact",1,86,1276
+"old","pBR322","pBR322:reference:pBR322:1:+:1915:2106:reference_exact",1,1915,2106
+"old","pBR322","pBR322:reference:pBR322:5:.:2208:2348:reference_exact",1,2208,2348
+"old","pBR322","pBR322:reference:pBR322:2:-:2534:3122:reference_exact",1,2534,3122
+"old","pBR322","pBR322:reference:pBR322:3:-:3293:4153:reference_exact",1,3293,4153
+"old","pBR322","pBR322:reference:pBR322:0:-:4154:4258:reference_exact",1,4154,4258
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:9:-:60:76:reference_exact",2,60,76
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:7:.:279:303:reference_exact",1,279,303
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:1:+:1603:2232:reference_exact",1,1603,2232
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:15:+:2661:3734:reference_exact",1,2661,3734
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:16:.:3800:3994:reference_exact",1,3800,3994
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:4:.:4338:4478:reference_exact",1,4338,4478
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:2:-:4664:5252:reference_exact",1,4664,5252
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:13:-:5339:6133:reference_exact",1,5339,6133
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:8:.:6558:6582:reference_exact",1,6558,6582
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:3:.:6660:6834:reference_exact",1,6660,6834
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:12:-:6874:7899:reference_exact",1,6874,7899
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:0:-:7967:8644:reference_exact",1,7967,8644
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:6:+:8871:8901:reference_exact",1,8871,8901
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:10:.:8909:8925:reference_exact",1,8909,8925
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:11:+:8933:8949:reference_exact",2,8933,8949
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:14:+:8945:219:reference_exact",1,1,8959
+"old","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:5:.:8959:56:reference_exact",2,1,8959
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:2:.:235:614:reference_exact",1,235,614
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:1:+:615:818:reference_exact",1,615,818
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:12:+:863:881:reference_exact",1,863,881
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:0:.:895:1002:reference_exact",1,895,1002
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:8:.:1028:1252:reference_exact",1,1028,1252
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:6:+:1298:1726:reference_exact",1,1298,1726
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:7:+:1740:2069:reference_exact",1,1740,2069
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:9:.:1920:2055:reference_exact",2,1920,2055
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:4:+:2136:2930:reference_exact",1,2136,2930
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:10:.:3104:3225:reference_exact",1,3104,3225
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:5:-:3676:4261:reference_exact",1,3676,4261
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:3:-:4432:5292:reference_exact",1,4432,5292
+"old","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:11:-:5293:5397:reference_exact",1,5293,5397
+"old","pDONR221","pDONR221:reference:pDONR221:8:.:268:295:reference_exact",1,268,295
+"old","pDONR221","pDONR221:reference:pDONR221:7:.:387:473:reference_exact",1,387,473
+"old","pDONR221","pDONR221:reference:pDONR221:9:+:537:553:reference_exact",1,537,553
+"old","pDONR221","pDONR221:reference:pDONR221:4:+:570:801:reference_exact",1,570,801
+"old","pDONR221","pDONR221:reference:pDONR221:3:-:1197:1502:reference_exact",1,1197,1502
+"old","pDONR221","pDONR221:reference:pDONR221:1:-:1852:2505:reference_exact",1,1852,2505
+"old","pDONR221","pDONR221:reference:pDONR221:6:-:2506:2608:reference_exact",1,2506,2608
+"old","pDONR221","pDONR221:reference:pDONR221:5:-:2753:2984:reference_exact",1,2753,2984
+"old","pDONR221","pDONR221:reference:pDONR221:10:-:3026:3042:reference_exact",1,3026,3042
+"old","pDONR221","pDONR221:reference:pDONR221:0:+:3155:3964:reference_exact",1,3155,3964
+"old","pDONR221","pDONR221:reference:pDONR221:2:+:4111:4699:reference_exact",1,4111,4699
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:3:.:1:25:reference_exact",1,1,25
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:9:.:111:363:reference_exact",1,111,363
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:13:-:373:924:reference_exact",1,373,924
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:12:-:930:1310:reference_exact",1,930,1310
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:11:+:2306:2651:reference_exact",1,2306,2651
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:1:.:2681:2735:reference_exact",1,2681,2735
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:19:+:2737:2739:reference_exact",1,2737,2739
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:4:+:2740:2766:reference_exact",1,2740,2766
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:6:+:2770:2889:reference_exact",1,2770,2889
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:5:+:2919:2949:reference_exact",1,2919,2949
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:16:+:3003:3662:reference_exact",1,3003,3662
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:10:+:4004:4309:reference_exact",1,4004,4309
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:7:-:4350:4474:reference_exact",1,4350,4474
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:17:.:4550:5257:reference_exact",1,4550,5257
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:2:.:5501:5525:reference_exact",1,5501,5525
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:15:+:6825:7454:reference_exact",1,6825,7454
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:0:+:7883:8956:reference_exact",1,7883,8956
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:20:.:9022:9216:reference_exact",1,9022,9216
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:8:.:9560:9700:reference_exact",1,9560,9700
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:14:-:9886:10474:reference_exact",1,9886,10474
+"old","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:18:-:10561:11355:reference_exact",1,10561,11355
+"old","pET-28a","pET-28a(+):reference:pET.28a...:9:.:26:73:reference_exact",1,26,73
+"old","pET-28a","pET-28a(+):reference:pET.28a...:5:-:140:157:reference_exact",1,140,157
+"old","pET-28a","pET-28a(+):reference:pET.28a...:0:.:158:203:reference_exact",1,158,203
+"old","pET-28a","pET-28a(+):reference:pET.28a...:8:-:207:239:reference_exact",1,207,239
+"old","pET-28a","pET-28a(+):reference:pET.28a...:1:-:243:260:reference_exact",1,243,260
+"old","pET-28a","pET-28a(+):reference:pET.28a...:4:-:270:287:reference_exact",1,270,287
+"old","pET-28a","pET-28a(+):reference:pET.28a...:3:-:297:299:reference_exact",1,297,299
+"old","pET-28a","pET-28a(+):reference:pET.28a...:2:.:307:312:reference_exact",1,307,312
+"old","pET-28a","pET-28a(+):reference:pET.28a...:7:.:343:367:reference_exact",1,343,367
+"old","pET-28a","pET-28a(+):reference:pET.28a...:6:-:368:386:reference_exact",1,368,386
+"old","pET-28a","pET-28a(+):reference:pET.28a...:10:+:695:772:reference_exact",1,695,772
+"old","pET-28a","pET-28a(+):reference:pET.28a...:15:+:773:1855:reference_exact",1,773,1855
+"old","pET-28a","pET-28a(+):reference:pET.28a...:11:+:2664:2855:reference_exact",1,2664,2855
+"old","pET-28a","pET-28a(+):reference:pET.28a...:13:-:3285:3873:reference_exact",1,3285,3873
+"old","pET-28a","pET-28a(+):reference:pET.28a...:14:+:3995:4810:reference_exact",1,3995,4810
+"old","pET-28a","pET-28a(+):reference:pET.28a...:12:-:4903:5358:reference_exact",1,4903,5358
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:10:.:3:27:reference_exact",1,3,27
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:1:.:58:63:reference_exact",1,58,63
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:4:.:69:168:reference_exact",1,69,168
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:5:+:71:73:reference_exact",2,71,73
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:6:+:83:100:reference_exact",2,83,100
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:8:+:214:232:reference_exact",1,214,232
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:9:.:233:257:reference_exact",1,233,257
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:0:.:286:291:reference_exact",1,286,291
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:2:.:297:438:reference_exact",1,297,438
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:3:+:300:302:reference_exact",2,300,302
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:11:+:366:410:reference_exact",2,366,410
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:12:.:462:509:reference_exact",1,462,509
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:15:+:546:1001:reference_exact",1,546,1001
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:17:-:1116:1976:reference_exact",1,1116,1976
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:19:-:1977:2069:reference_exact",1,1977,2069
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:16:+:2150:2738:reference_exact",1,2150,2738
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:14:-:3168:3359:reference_exact",1,3168,3359
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:18:-:3931:5013:reference_exact",1,3931,5013
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:13:-:5014:5091:reference_exact",1,5014,5091
+"old","pETDuet-1","pETDuet-1:reference:pETDuet.1:7:+:5404:2:reference_exact",1,1,5420
+"old","pSB1C3","pSB1C3:reference:pSB1C3:5:.:1:21:reference_exact",1,1,21
+"old","pSB1C3","pSB1C3:reference:pSB1C3:3:.:22:79:reference_exact",1,22,79
+"old","pSB1C3","pSB1C3:reference:pSB1C3:1:-:274:862:reference_exact",1,274,862
+"old","pSB1C3","pSB1C3:reference:pSB1C3:2:.:1045:1139:reference_exact",1,1045,1139
+"old","pSB1C3","pSB1C3:reference:pSB1C3:0:-:1160:1819:reference_exact",1,1160,1819
+"old","pSB1C3","pSB1C3:reference:pSB1C3:4:.:2003:2046:reference_exact",1,2003,2046
+"old","pSB1C3","pSB1C3:reference:pSB1C3:6:.:2049:2070:reference_exact",1,2049,2070
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:19:+:1:249:reference_exact",1,1,249
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:0:+:268:343:reference_exact",1,268,343
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:2:.:344:349:reference_exact",1,344,349
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:18:.:440:725:reference_exact",1,440,725
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:12:+:727:1004:reference_exact",1,727,1004
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:1:.:1005:1232:reference_exact",1,1005,1232
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:3:+:1250:1252:reference_exact",1,1250,1252
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:7:+:1253:1318:reference_exact",1,1253,1318
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:4:+:1325:1345:reference_exact",1,1325,1345
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:17:+:1370:5470:reference_exact",1,1370,5470
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:5:+:5471:5518:reference_exact",1,5471,5518
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:6:+:5534:5587:reference_exact",1,5534,5587
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:15:+:5588:6301:reference_exact",1,5588,6301
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:10:.:6335:6542:reference_exact",1,6335,6542
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:9:.:6551:6691:reference_exact",1,6551,6691
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:13:+:6766:7221:reference_exact",1,6766,7221
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:8:+:7503:7607:reference_exact",1,7503,7607
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:16:+:7608:8468:reference_exact",1,7608,8468
+"old","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:14:+:8639:9227:reference_exact",1,8639,9227
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:5:.:12:30:reference_exact",2,12,30
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:6:.:48:66:reference_exact",2,48,66
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:7:.:83:101:reference_exact",2,83,101
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:8:.:119:137:reference_exact",2,119,137
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:9:.:155:173:reference_exact",2,155,173
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:10:.:190:208:reference_exact",2,190,208
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:11:.:226:244:reference_exact",2,226,244
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:13:.:335:405:reference_exact",1,335,405
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:3:.:519:600:reference_exact",1,519,600
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:1:-:782:1370:reference_exact",1,782,1370
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:0:-:1541:2401:reference_exact",1,1541,2401
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:2:-:2402:2506:reference_exact",1,2402,2506
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:4:.:2539:2620:reference_exact",1,2539,2620
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:14:.:2728:2782:reference_exact",1,2728,2782
+"old","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:12:+/-:2787:318:reference_exact",1,1,2856
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:25:.:1:634:reference_exact",1,1,634
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:14:.:681:806:reference_exact",1,681,806
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:28:.:1303:1536:reference_exact",1,1303,1536
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:31:.:2063:2180:reference_exact",1,2063,2180
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:18:-:2245:2619:reference_exact",1,2245,2619
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:11:-:2639:2686:reference_exact",1,2639,2686
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:7:.:2722:2740:reference_exact",1,2722,2740
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:6:.:2757:2775:reference_exact",1,2757,2775
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:5:.:2793:2811:reference_exact",1,2793,2811
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:4:.:2829:2847:reference_exact",1,2829,2847
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:3:.:2864:2882:reference_exact",1,2864,2882
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:2:.:2900:2918:reference_exact",1,2900,2918
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:10:+:2930:2968:reference_exact",1,2930,2968
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:23:+:3005:3700:reference_exact",1,3005,3700
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:27:.:3806:4064:reference_exact",1,3806,4064
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:0:+:4070:5281:reference_exact",1,4070,5281
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:9:+:5294:5327:reference_exact",1,5294,5327
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:32:+:5334:6041:reference_exact",1,5334,6041
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:8:+:6042:6075:reference_exact",1,6042,6075
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:26:.:6098:6666:reference_exact",1,6098,6666
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:22:+:6673:7275:reference_exact",1,6673,7275
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:21:.:7291:7879:reference_exact",1,7291,7879
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:29:.:8086:8319:reference_exact",1,8086,8319
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:16:.:8426:8650:reference_exact",1,8426,8650
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:19:+:8696:9124:reference_exact",1,8696,9124
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:17:+:9138:9467:reference_exact",1,9138,9467
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:15:.:9318:9453:reference_exact",2,9318,9453
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:1:+:9516:10545:reference_exact",1,9516,10545
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:13:.:10675:10796:reference_exact",1,10675,10796
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:20:-:11247:11835:reference_exact",1,11247,11835
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:24:-:12006:12866:reference_exact",1,12006,12866
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:12:-:12867:12971:reference_exact",1,12867,12971
+"old","pTRIPZ","pTRIPZ:reference:pTRIPZ:30:.:13019:13153:reference_exact",1,13019,13153
+"old","pUC19","pUC19:reference:pUC19:6:-:146:469:reference_exact",1,146,469
+"old","pUC19","pUC19:reference:pUC19:2:+:379:395:reference_exact",2,379,395
+"old","pUC19","pUC19:reference:pUC19:4:.:396:452:reference_exact",2,396,452
+"old","pUC19","pUC19:reference:pUC19:1:-:465:481:reference_exact",2,465,481
+"old","pUC19","pUC19:reference:pUC19:0:.:489:505:reference_exact",1,489,505
+"old","pUC19","pUC19:reference:pUC19:3:-:513:543:reference_exact",1,513,543
+"old","pUC19","pUC19:reference:pUC19:7:-:867:1455:reference_exact",1,867,1455
+"old","pUC19","pUC19:reference:pUC19:8:-:1626:2486:reference_exact",1,1626,2486
+"old","pUC19","pUC19:reference:pUC19:5:-:2487:2591:reference_exact",1,2487,2591
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:2:-:3:458:reference_exact",1,3,458
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:13:-:241:816:reference_exact",2,241,816
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:8:+:600:616:reference_exact",1,600,616
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:6:+:626:644:reference_exact",1,626,644
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:3:.:653:760:reference_exact",1,653,760
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:9:+:670:686:reference_exact",3,670,686
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:10:-:720:736:reference_exact",3,720,736
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:7:-:773:791:reference_exact",1,773,791
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:11:-:812:828:reference_exact",1,812,828
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:12:.:836:852:reference_exact",1,836,852
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:5:-:860:890:reference_exact",1,860,890
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:1:-:1214:1802:reference_exact",1,1214,1802
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:0:-:1973:2833:reference_exact",1,1973,2833
+"before","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:4:-:2834:2938:reference_exact",2,2834,2938
+"before","pBR322","pBR322:reference:pBR322:4:+:86:1276:reference_exact",1,86,1276
+"before","pBR322","pBR322:reference:pBR322:1:+:1915:2106:reference_exact",1,1915,2106
+"before","pBR322","pBR322:reference:pBR322:5:.:2208:2348:reference_exact",1,2208,2348
+"before","pBR322","pBR322:reference:pBR322:2:-:2534:3122:reference_exact",1,2534,3122
+"before","pBR322","pBR322:reference:pBR322:3:-:3293:4153:reference_exact",1,3293,4153
+"before","pBR322","pBR322:reference:pBR322:0:-:4154:4258:reference_exact",2,4154,4258
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:2:.:235:614:reference_exact",1,235,614
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:1:+:615:818:reference_exact",2,615,818
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:12:+:863:881:reference_exact",1,863,881
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:0:.:895:1002:reference_exact",1,895,1002
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:8:.:1028:1252:reference_exact",1,1028,1252
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:6:+:1298:1726:reference_exact",1,1298,1726
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:7:+:1740:2069:reference_exact",2,1740,2069
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:9:.:1920:2055:reference_exact",1,1920,2055
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:4:+:2136:2930:reference_exact",1,2136,2930
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:10:.:3104:3225:reference_exact",1,3104,3225
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:5:-:3676:4261:reference_exact",1,3676,4261
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:3:-:4432:5292:reference_exact",1,4432,5292
+"before","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:11:-:5293:5397:reference_exact",2,5293,5397
+"before","pDONR221","pDONR221:reference:pDONR221:8:.:268:295:reference_exact",1,268,295
+"before","pDONR221","pDONR221:reference:pDONR221:7:.:387:473:reference_exact",1,387,473
+"before","pDONR221","pDONR221:reference:pDONR221:9:+:537:553:reference_exact",1,537,553
+"before","pDONR221","pDONR221:reference:pDONR221:4:+:570:801:reference_exact",1,570,801
+"before","pDONR221","pDONR221:reference:pDONR221:3:-:1197:1502:reference_exact",1,1197,1502
+"before","pDONR221","pDONR221:reference:pDONR221:1:-:1852:2505:reference_exact",1,1852,2505
+"before","pDONR221","pDONR221:reference:pDONR221:6:-:2506:2608:reference_exact",2,2506,2608
+"before","pDONR221","pDONR221:reference:pDONR221:5:-:2753:2984:reference_exact",1,2753,2984
+"before","pDONR221","pDONR221:reference:pDONR221:10:-:3026:3042:reference_exact",1,3026,3042
+"before","pDONR221","pDONR221:reference:pDONR221:0:+:3155:3964:reference_exact",1,3155,3964
+"before","pDONR221","pDONR221:reference:pDONR221:2:+:4111:4699:reference_exact",1,4111,4699
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:3:.:1:25:reference_exact",1,1,25
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:9:.:111:363:reference_exact",1,111,363
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:13:-:373:924:reference_exact",1,373,924
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:12:-:930:1310:reference_exact",2,930,1310
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:11:+:2306:2651:reference_exact",1,2306,2651
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:1:.:2681:2735:reference_exact",3,2681,2735
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:19:+:2737:2739:reference_exact",1,2737,2739
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:4:+:2740:2766:reference_exact",2,2740,2766
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:6:+:2770:2889:reference_exact",1,2770,2889
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:5:+:2919:2949:reference_exact",1,2919,2949
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:16:+:3003:3662:reference_exact",1,3003,3662
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:10:+:4004:4309:reference_exact",1,4004,4309
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:7:-:4350:4474:reference_exact",1,4350,4474
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:17:.:4550:5257:reference_exact",1,4550,5257
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:2:.:5501:5525:reference_exact",1,5501,5525
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:15:+:6825:7454:reference_exact",1,6825,7454
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:0:+:7883:8956:reference_exact",1,7883,8956
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:20:.:9022:9216:reference_exact",1,9022,9216
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:8:.:9560:9700:reference_exact",1,9560,9700
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:14:-:9886:10474:reference_exact",1,9886,10474
+"before","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:18:-:10561:11355:reference_exact",1,10561,11355
+"before","pET-28a","pET-28a(+):reference:pET.28a...:9:.:26:73:reference_exact",1,26,73
+"before","pET-28a","pET-28a(+):reference:pET.28a...:5:-:140:157:reference_exact",1,140,157
+"before","pET-28a","pET-28a(+):reference:pET.28a...:0:.:158:203:reference_exact",2,158,203
+"before","pET-28a","pET-28a(+):reference:pET.28a...:8:-:207:239:reference_exact",1,207,239
+"before","pET-28a","pET-28a(+):reference:pET.28a...:1:-:243:260:reference_exact",2,243,260
+"before","pET-28a","pET-28a(+):reference:pET.28a...:4:-:270:287:reference_exact",1,270,287
+"before","pET-28a","pET-28a(+):reference:pET.28a...:3:-:297:299:reference_exact",1,297,299
+"before","pET-28a","pET-28a(+):reference:pET.28a...:2:.:307:312:reference_exact",1,307,312
+"before","pET-28a","pET-28a(+):reference:pET.28a...:7:.:343:367:reference_exact",1,343,367
+"before","pET-28a","pET-28a(+):reference:pET.28a...:6:-:368:386:reference_exact",2,368,386
+"before","pET-28a","pET-28a(+):reference:pET.28a...:10:+:695:772:reference_exact",2,695,772
+"before","pET-28a","pET-28a(+):reference:pET.28a...:15:+:773:1855:reference_exact",1,773,1855
+"before","pET-28a","pET-28a(+):reference:pET.28a...:11:+:2664:2855:reference_exact",1,2664,2855
+"before","pET-28a","pET-28a(+):reference:pET.28a...:13:-:3285:3873:reference_exact",1,3285,3873
+"before","pET-28a","pET-28a(+):reference:pET.28a...:14:+:3995:4810:reference_exact",1,3995,4810
+"before","pET-28a","pET-28a(+):reference:pET.28a...:12:-:4903:5358:reference_exact",1,4903,5358
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:10:.:3:27:reference_exact",2,3,27
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:1:.:58:63:reference_exact",1,58,63
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:4:.:69:168:reference_exact",2,69,168
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:5:+:71:73:reference_exact",1,71,73
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:6:+:83:100:reference_exact",1,83,100
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:8:+:214:232:reference_exact",1,214,232
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:9:.:233:257:reference_exact",2,233,257
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:0:.:286:291:reference_exact",1,286,291
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:2:.:297:438:reference_exact",2,297,438
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:3:+:300:302:reference_exact",1,300,302
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:11:+:366:410:reference_exact",1,366,410
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:12:.:462:509:reference_exact",1,462,509
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:15:+:546:1001:reference_exact",1,546,1001
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:17:-:1116:1976:reference_exact",1,1116,1976
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:19:-:1977:2069:reference_exact",2,1977,2069
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:16:+:2150:2738:reference_exact",1,2150,2738
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:14:-:3168:3359:reference_exact",1,3168,3359
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:18:-:3931:5013:reference_exact",1,3931,5013
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:13:-:5014:5091:reference_exact",2,5014,5091
+"before","pETDuet-1","pETDuet-1:reference:pETDuet.1:7:+:5404:2:reference_exact",1,1,5420
+"before","pSB1C3","pSB1C3:reference:pSB1C3:5:.:1:21:reference_exact",1,1,21
+"before","pSB1C3","pSB1C3:reference:pSB1C3:3:.:22:79:reference_exact",2,22,79
+"before","pSB1C3","pSB1C3:reference:pSB1C3:1:-:274:862:reference_exact",1,274,862
+"before","pSB1C3","pSB1C3:reference:pSB1C3:2:.:1045:1139:reference_exact",1,1045,1139
+"before","pSB1C3","pSB1C3:reference:pSB1C3:0:-:1160:1819:reference_exact",1,1160,1819
+"before","pSB1C3","pSB1C3:reference:pSB1C3:4:.:2003:2046:reference_exact",1,2003,2046
+"before","pSB1C3","pSB1C3:reference:pSB1C3:6:.:2049:2070:reference_exact",2,2049,2070
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:19:+:1:249:reference_exact",1,1,249
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:0:+:268:343:reference_exact",1,268,343
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:2:.:344:349:reference_exact",2,344,349
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:18:.:440:725:reference_exact",1,440,725
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:12:+:727:1004:reference_exact",2,727,1004
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:1:.:1005:1232:reference_exact",1,1005,1232
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:3:+:1250:1252:reference_exact",1,1250,1252
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:7:+:1253:1318:reference_exact",2,1253,1318
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:4:+:1325:1345:reference_exact",1,1325,1345
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:17:+:1370:5470:reference_exact",1,1370,5470
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:5:+:5471:5518:reference_exact",2,5471,5518
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:6:+:5534:5587:reference_exact",1,5534,5587
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:15:+:5588:6301:reference_exact",2,5588,6301
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:10:.:6335:6542:reference_exact",1,6335,6542
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:9:.:6551:6691:reference_exact",1,6551,6691
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:13:+:6766:7221:reference_exact",1,6766,7221
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:8:+:7503:7607:reference_exact",2,7503,7607
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:16:+:7608:8468:reference_exact",1,7608,8468
+"before","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:14:+:8639:9227:reference_exact",1,8639,9227
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:25:.:1:634:reference_exact",1,1,634
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:14:.:681:806:reference_exact",1,681,806
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:28:.:1303:1536:reference_exact",1,1303,1536
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:31:.:2063:2180:reference_exact",1,2063,2180
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:18:-:2245:2619:reference_exact",1,2245,2619
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:11:-:2639:2686:reference_exact",1,2639,2686
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:7:.:2722:2740:reference_exact",1,2722,2740
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:6:.:2757:2775:reference_exact",1,2757,2775
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:5:.:2793:2811:reference_exact",1,2793,2811
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:4:.:2829:2847:reference_exact",1,2829,2847
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:3:.:2864:2882:reference_exact",1,2864,2882
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:2:.:2900:2918:reference_exact",1,2900,2918
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:10:+:2930:2968:reference_exact",1,2930,2968
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:23:+:3005:3700:reference_exact",1,3005,3700
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:27:.:3806:4064:reference_exact",1,3806,4064
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:0:+:4070:5281:reference_exact",2,4070,5281
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:9:+:5294:5327:reference_exact",2,5294,5327
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:32:+:5334:6041:reference_exact",1,5334,6041
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:8:+:6042:6075:reference_exact",2,6042,6075
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:26:.:6098:6666:reference_exact",2,6098,6666
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:22:+:6673:7275:reference_exact",1,6673,7275
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:21:.:7291:7879:reference_exact",1,7291,7879
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:29:.:8086:8319:reference_exact",1,8086,8319
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:16:.:8426:8650:reference_exact",1,8426,8650
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:19:+:8696:9124:reference_exact",1,8696,9124
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:17:+:9138:9467:reference_exact",2,9138,9467
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:15:.:9318:9453:reference_exact",1,9318,9453
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:1:+:9516:10545:reference_exact",1,9516,10545
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:13:.:10675:10796:reference_exact",1,10675,10796
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:20:-:11247:11835:reference_exact",1,11247,11835
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:24:-:12006:12866:reference_exact",1,12006,12866
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:12:-:12867:12971:reference_exact",2,12867,12971
+"before","pTRIPZ","pTRIPZ:reference:pTRIPZ:30:.:13019:13153:reference_exact",1,13019,13153
+"before","pUC19","pUC19:reference:pUC19:6:-:146:469:reference_exact",1,146,469
+"before","pUC19","pUC19:reference:pUC19:2:+:379:395:reference_exact",2,379,395
+"before","pUC19","pUC19:reference:pUC19:4:.:396:452:reference_exact",3,396,452
+"before","pUC19","pUC19:reference:pUC19:1:-:465:481:reference_exact",2,465,481
+"before","pUC19","pUC19:reference:pUC19:0:.:489:505:reference_exact",1,489,505
+"before","pUC19","pUC19:reference:pUC19:3:-:513:543:reference_exact",1,513,543
+"before","pUC19","pUC19:reference:pUC19:7:-:867:1455:reference_exact",1,867,1455
+"before","pUC19","pUC19:reference:pUC19:8:-:1626:2486:reference_exact",1,1626,2486
+"before","pUC19","pUC19:reference:pUC19:5:-:2487:2591:reference_exact",2,2487,2591
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:2:-:3:458:reference_exact",1,3,458
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:13:-:241:816:reference_exact",2,241,816
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:8:+:600:616:reference_exact",1,600,616
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:6:+:626:644:reference_exact",1,626,644
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:3:.:653:760:reference_exact",1,653,760
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:9:+:670:686:reference_exact",3,670,686
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:10:-:720:736:reference_exact",3,720,736
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:7:-:773:791:reference_exact",1,773,791
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:11:-:812:828:reference_exact",1,812,828
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:12:.:836:852:reference_exact",1,836,852
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:5:-:860:890:reference_exact",1,860,890
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:1:-:1214:1802:reference_exact",1,1214,1802
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:0:-:1973:2833:reference_exact",1,1973,2833
+"matched","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:4:-:2834:2938:reference_exact",2,2834,2938
+"matched","pBR322","pBR322:reference:pBR322:4:+:86:1276:reference_exact",1,86,1276
+"matched","pBR322","pBR322:reference:pBR322:1:+:1915:2106:reference_exact",1,1915,2106
+"matched","pBR322","pBR322:reference:pBR322:5:.:2208:2348:reference_exact",1,2208,2348
+"matched","pBR322","pBR322:reference:pBR322:2:-:2534:3122:reference_exact",1,2534,3122
+"matched","pBR322","pBR322:reference:pBR322:3:-:3293:4153:reference_exact",1,3293,4153
+"matched","pBR322","pBR322:reference:pBR322:0:-:4154:4258:reference_exact",2,4154,4258
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:9:-:60:76:reference_exact",1,60,76
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:7:.:279:303:reference_exact",1,279,303
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:1:+:1603:2232:reference_exact",1,1603,2232
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:15:+:2661:3734:reference_exact",1,2661,3734
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:16:.:3800:3994:reference_exact",1,3800,3994
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:4:.:4338:4478:reference_exact",1,4338,4478
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:2:-:4664:5252:reference_exact",1,4664,5252
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:13:-:5339:6133:reference_exact",1,5339,6133
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:8:.:6558:6582:reference_exact",1,6558,6582
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:3:.:6660:6834:reference_exact",1,6660,6834
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:12:-:6874:7899:reference_exact",1,6874,7899
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:0:-:7967:8644:reference_exact",1,7967,8644
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:6:+:8871:8901:reference_exact",1,8871,8901
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:10:.:8909:8925:reference_exact",1,8909,8925
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:11:+:8933:8949:reference_exact",1,8933,8949
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:14:+:8945:219:reference_exact",2,1,8959
+"matched","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:5:.:8959:56:reference_exact",1,1,8959
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:2:.:235:614:reference_exact",1,235,614
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:1:+:615:818:reference_exact",2,615,818
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:12:+:863:881:reference_exact",1,863,881
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:0:.:895:1002:reference_exact",1,895,1002
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:8:.:1028:1252:reference_exact",1,1028,1252
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:6:+:1298:1726:reference_exact",1,1298,1726
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:7:+:1740:2069:reference_exact",1,1740,2069
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:9:.:1920:2055:reference_exact",2,1920,2055
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:4:+:2136:2930:reference_exact",1,2136,2930
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:10:.:3104:3225:reference_exact",1,3104,3225
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:5:-:3676:4261:reference_exact",1,3676,4261
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:3:-:4432:5292:reference_exact",1,4432,5292
+"matched","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:11:-:5293:5397:reference_exact",2,5293,5397
+"matched","pDONR221","pDONR221:reference:pDONR221:8:.:268:295:reference_exact",1,268,295
+"matched","pDONR221","pDONR221:reference:pDONR221:7:.:387:473:reference_exact",1,387,473
+"matched","pDONR221","pDONR221:reference:pDONR221:9:+:537:553:reference_exact",1,537,553
+"matched","pDONR221","pDONR221:reference:pDONR221:4:+:570:801:reference_exact",1,570,801
+"matched","pDONR221","pDONR221:reference:pDONR221:3:-:1197:1502:reference_exact",1,1197,1502
+"matched","pDONR221","pDONR221:reference:pDONR221:1:-:1852:2505:reference_exact",1,1852,2505
+"matched","pDONR221","pDONR221:reference:pDONR221:6:-:2506:2608:reference_exact",2,2506,2608
+"matched","pDONR221","pDONR221:reference:pDONR221:5:-:2753:2984:reference_exact",1,2753,2984
+"matched","pDONR221","pDONR221:reference:pDONR221:10:-:3026:3042:reference_exact",1,3026,3042
+"matched","pDONR221","pDONR221:reference:pDONR221:0:+:3155:3964:reference_exact",1,3155,3964
+"matched","pDONR221","pDONR221:reference:pDONR221:2:+:4111:4699:reference_exact",1,4111,4699
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:3:.:1:25:reference_exact",1,1,25
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:9:.:111:363:reference_exact",1,111,363
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:13:-:373:924:reference_exact",1,373,924
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:12:-:930:1310:reference_exact",2,930,1310
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:11:+:2306:2651:reference_exact",1,2306,2651
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:1:.:2681:2735:reference_exact",1,2681,2735
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:19:+:2737:2739:reference_exact",2,2737,2739
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:4:+:2740:2766:reference_exact",3,2740,2766
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:6:+:2770:2889:reference_exact",1,2770,2889
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:5:+:2919:2949:reference_exact",1,2919,2949
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:16:+:3003:3662:reference_exact",1,3003,3662
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:10:+:4004:4309:reference_exact",1,4004,4309
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:7:-:4350:4474:reference_exact",1,4350,4474
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:17:.:4550:5257:reference_exact",1,4550,5257
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:2:.:5501:5525:reference_exact",1,5501,5525
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:15:+:6825:7454:reference_exact",1,6825,7454
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:0:+:7883:8956:reference_exact",1,7883,8956
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:20:.:9022:9216:reference_exact",1,9022,9216
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:8:.:9560:9700:reference_exact",1,9560,9700
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:14:-:9886:10474:reference_exact",1,9886,10474
+"matched","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:18:-:10561:11355:reference_exact",1,10561,11355
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:9:.:26:73:reference_exact",1,26,73
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:5:-:140:157:reference_exact",1,140,157
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:0:.:158:203:reference_exact",2,158,203
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:8:-:207:239:reference_exact",1,207,239
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:1:-:243:260:reference_exact",2,243,260
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:4:-:270:287:reference_exact",1,270,287
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:3:-:297:299:reference_exact",1,297,299
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:2:.:307:312:reference_exact",1,307,312
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:7:.:343:367:reference_exact",1,343,367
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:6:-:368:386:reference_exact",2,368,386
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:10:+:695:772:reference_exact",1,695,772
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:15:+:773:1855:reference_exact",2,773,1855
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:11:+:2664:2855:reference_exact",1,2664,2855
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:13:-:3285:3873:reference_exact",1,3285,3873
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:14:+:3995:4810:reference_exact",1,3995,4810
+"matched","pET-28a","pET-28a(+):reference:pET.28a...:12:-:4903:5358:reference_exact",1,4903,5358
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:10:.:3:27:reference_exact",2,3,27
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:1:.:58:63:reference_exact",1,58,63
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:4:.:69:168:reference_exact",1,69,168
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:5:+:71:73:reference_exact",2,71,73
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:6:+:83:100:reference_exact",2,83,100
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:8:+:214:232:reference_exact",1,214,232
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:9:.:233:257:reference_exact",2,233,257
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:0:.:286:291:reference_exact",1,286,291
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:2:.:297:438:reference_exact",1,297,438
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:3:+:300:302:reference_exact",2,300,302
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:11:+:366:410:reference_exact",2,366,410
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:12:.:462:509:reference_exact",1,462,509
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:15:+:546:1001:reference_exact",1,546,1001
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:17:-:1116:1976:reference_exact",1,1116,1976
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:19:-:1977:2069:reference_exact",2,1977,2069
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:16:+:2150:2738:reference_exact",1,2150,2738
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:14:-:3168:3359:reference_exact",1,3168,3359
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:18:-:3931:5013:reference_exact",1,3931,5013
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:13:-:5014:5091:reference_exact",2,5014,5091
+"matched","pETDuet-1","pETDuet-1:reference:pETDuet.1:7:+:5404:2:reference_exact",1,1,5420
+"matched","pSB1C3","pSB1C3:reference:pSB1C3:5:.:1:21:reference_exact",1,1,21
+"matched","pSB1C3","pSB1C3:reference:pSB1C3:3:.:22:79:reference_exact",2,22,79
+"matched","pSB1C3","pSB1C3:reference:pSB1C3:1:-:274:862:reference_exact",1,274,862
+"matched","pSB1C3","pSB1C3:reference:pSB1C3:2:.:1045:1139:reference_exact",1,1045,1139
+"matched","pSB1C3","pSB1C3:reference:pSB1C3:0:-:1160:1819:reference_exact",1,1160,1819
+"matched","pSB1C3","pSB1C3:reference:pSB1C3:4:.:2003:2046:reference_exact",1,2003,2046
+"matched","pSB1C3","pSB1C3:reference:pSB1C3:6:.:2049:2070:reference_exact",2,2049,2070
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:19:+:1:249:reference_exact",1,1,249
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:0:+:268:343:reference_exact",1,268,343
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:2:.:344:349:reference_exact",2,344,349
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:18:.:440:725:reference_exact",1,440,725
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:12:+:727:1004:reference_exact",2,727,1004
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:1:.:1005:1232:reference_exact",1,1005,1232
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:3:+:1250:1252:reference_exact",1,1250,1252
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:7:+:1253:1318:reference_exact",2,1253,1318
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:4:+:1325:1345:reference_exact",1,1325,1345
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:17:+:1370:5470:reference_exact",1,1370,5470
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:5:+:5471:5518:reference_exact",2,5471,5518
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:6:+:5534:5587:reference_exact",1,5534,5587
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:15:+:5588:6301:reference_exact",2,5588,6301
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:10:.:6335:6542:reference_exact",1,6335,6542
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:9:.:6551:6691:reference_exact",1,6551,6691
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:13:+:6766:7221:reference_exact",1,6766,7221
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:8:+:7503:7607:reference_exact",1,7503,7607
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:16:+:7608:8468:reference_exact",2,7608,8468
+"matched","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:14:+:8639:9227:reference_exact",1,8639,9227
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:5:.:12:30:reference_exact",1,12,30
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:6:.:48:66:reference_exact",1,48,66
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:7:.:83:101:reference_exact",1,83,101
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:8:.:119:137:reference_exact",1,119,137
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:9:.:155:173:reference_exact",1,155,173
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:10:.:190:208:reference_exact",1,190,208
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:11:.:226:244:reference_exact",1,226,244
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:13:.:335:405:reference_exact",1,335,405
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:3:.:519:600:reference_exact",1,519,600
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:1:-:782:1370:reference_exact",1,782,1370
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:0:-:1541:2401:reference_exact",1,1541,2401
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:2:-:2402:2506:reference_exact",2,2402,2506
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:4:.:2539:2620:reference_exact",1,2539,2620
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:14:.:2728:2782:reference_exact",1,2728,2782
+"matched","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:12:+/-:2787:318:reference_exact",1,1,2856
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:25:.:1:634:reference_exact",1,1,634
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:14:.:681:806:reference_exact",1,681,806
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:28:.:1303:1536:reference_exact",1,1303,1536
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:31:.:2063:2180:reference_exact",1,2063,2180
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:18:-:2245:2619:reference_exact",1,2245,2619
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:11:-:2639:2686:reference_exact",1,2639,2686
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:7:.:2722:2740:reference_exact",1,2722,2740
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:6:.:2757:2775:reference_exact",1,2757,2775
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:5:.:2793:2811:reference_exact",1,2793,2811
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:4:.:2829:2847:reference_exact",1,2829,2847
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:3:.:2864:2882:reference_exact",1,2864,2882
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:2:.:2900:2918:reference_exact",1,2900,2918
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:10:+:2930:2968:reference_exact",1,2930,2968
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:23:+:3005:3700:reference_exact",1,3005,3700
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:27:.:3806:4064:reference_exact",1,3806,4064
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:0:+:4070:5281:reference_exact",2,4070,5281
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:9:+:5294:5327:reference_exact",1,5294,5327
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:32:+:5334:6041:reference_exact",2,5334,6041
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:8:+:6042:6075:reference_exact",1,6042,6075
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:26:.:6098:6666:reference_exact",1,6098,6666
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:22:+:6673:7275:reference_exact",2,6673,7275
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:21:.:7291:7879:reference_exact",1,7291,7879
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:29:.:8086:8319:reference_exact",1,8086,8319
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:16:.:8426:8650:reference_exact",1,8426,8650
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:19:+:8696:9124:reference_exact",1,8696,9124
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:17:+:9138:9467:reference_exact",1,9138,9467
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:15:.:9318:9453:reference_exact",2,9318,9453
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:1:+:9516:10545:reference_exact",1,9516,10545
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:13:.:10675:10796:reference_exact",1,10675,10796
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:20:-:11247:11835:reference_exact",1,11247,11835
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:24:-:12006:12866:reference_exact",1,12006,12866
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:12:-:12867:12971:reference_exact",2,12867,12971
+"matched","pTRIPZ","pTRIPZ:reference:pTRIPZ:30:.:13019:13153:reference_exact",1,13019,13153
+"matched","pUC19","pUC19:reference:pUC19:6:-:146:469:reference_exact",1,146,469
+"matched","pUC19","pUC19:reference:pUC19:2:+:379:395:reference_exact",2,379,395
+"matched","pUC19","pUC19:reference:pUC19:4:.:396:452:reference_exact",3,396,452
+"matched","pUC19","pUC19:reference:pUC19:1:-:465:481:reference_exact",2,465,481
+"matched","pUC19","pUC19:reference:pUC19:0:.:489:505:reference_exact",1,489,505
+"matched","pUC19","pUC19:reference:pUC19:3:-:513:543:reference_exact",1,513,543
+"matched","pUC19","pUC19:reference:pUC19:7:-:867:1455:reference_exact",1,867,1455
+"matched","pUC19","pUC19:reference:pUC19:8:-:1626:2486:reference_exact",1,1626,2486
+"matched","pUC19","pUC19:reference:pUC19:5:-:2487:2591:reference_exact",2,2487,2591
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:2:-:3:458:reference_exact",2,3,458
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:13:-:241:816:reference_exact",1,241,816
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:8:+:600:616:reference_exact",2,600,616
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:6:+:626:644:reference_exact",2,626,644
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:3:.:653:760:reference_exact",2,653,760
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:9:+:670:686:reference_exact",3,670,686
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:10:-:720:736:reference_exact",3,720,736
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:7:-:773:791:reference_exact",2,773,791
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:11:-:812:828:reference_exact",2,812,828
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:12:.:836:852:reference_exact",1,836,852
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:5:-:860:890:reference_exact",1,860,890
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:1:-:1214:1802:reference_exact",1,1214,1802
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:0:-:1973:2833:reference_exact",1,1973,2833
+"after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:4:-:2834:2938:reference_exact",2,2834,2938
+"after","pBR322","pBR322:reference:pBR322:4:+:86:1276:reference_exact",1,86,1276
+"after","pBR322","pBR322:reference:pBR322:1:+:1915:2106:reference_exact",1,1915,2106
+"after","pBR322","pBR322:reference:pBR322:5:.:2208:2348:reference_exact",1,2208,2348
+"after","pBR322","pBR322:reference:pBR322:2:-:2534:3122:reference_exact",1,2534,3122
+"after","pBR322","pBR322:reference:pBR322:3:-:3293:4153:reference_exact",1,3293,4153
+"after","pBR322","pBR322:reference:pBR322:0:-:4154:4258:reference_exact",2,4154,4258
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:9:-:60:76:reference_exact",3,60,76
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:7:.:279:303:reference_exact",1,279,303
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:1:+:1603:2232:reference_exact",1,1603,2232
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:15:+:2661:3734:reference_exact",1,2661,3734
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:16:.:3800:3994:reference_exact",1,3800,3994
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:4:.:4338:4478:reference_exact",1,4338,4478
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:2:-:4664:5252:reference_exact",1,4664,5252
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:13:-:5339:6133:reference_exact",1,5339,6133
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:8:.:6558:6582:reference_exact",1,6558,6582
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:3:.:6660:6834:reference_exact",1,6660,6834
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:12:-:6874:7899:reference_exact",1,6874,7899
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:0:-:7967:8644:reference_exact",1,7967,8644
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:6:+:8871:8901:reference_exact",1,8871,8901
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:10:.:8909:8925:reference_exact",1,8909,8925
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:11:+:8933:8949:reference_exact",2,8933,8949
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:14:+:8945:219:reference_exact",1,1,8959
+"after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:5:.:8959:56:reference_exact",2,1,8959
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:2:.:235:614:reference_exact",1,235,614
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:1:+:615:818:reference_exact",2,615,818
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:12:+:863:881:reference_exact",1,863,881
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:0:.:895:1002:reference_exact",1,895,1002
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:8:.:1028:1252:reference_exact",1,1028,1252
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:6:+:1298:1726:reference_exact",1,1298,1726
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:7:+:1740:2069:reference_exact",1,1740,2069
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:9:.:1920:2055:reference_exact",2,1920,2055
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:4:+:2136:2930:reference_exact",1,2136,2930
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:10:.:3104:3225:reference_exact",1,3104,3225
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:5:-:3676:4261:reference_exact",1,3676,4261
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:3:-:4432:5292:reference_exact",1,4432,5292
+"after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:11:-:5293:5397:reference_exact",2,5293,5397
+"after","pDONR221","pDONR221:reference:pDONR221:8:.:268:295:reference_exact",1,268,295
+"after","pDONR221","pDONR221:reference:pDONR221:7:.:387:473:reference_exact",1,387,473
+"after","pDONR221","pDONR221:reference:pDONR221:9:+:537:553:reference_exact",1,537,553
+"after","pDONR221","pDONR221:reference:pDONR221:4:+:570:801:reference_exact",1,570,801
+"after","pDONR221","pDONR221:reference:pDONR221:3:-:1197:1502:reference_exact",1,1197,1502
+"after","pDONR221","pDONR221:reference:pDONR221:1:-:1852:2505:reference_exact",1,1852,2505
+"after","pDONR221","pDONR221:reference:pDONR221:6:-:2506:2608:reference_exact",2,2506,2608
+"after","pDONR221","pDONR221:reference:pDONR221:5:-:2753:2984:reference_exact",1,2753,2984
+"after","pDONR221","pDONR221:reference:pDONR221:10:-:3026:3042:reference_exact",1,3026,3042
+"after","pDONR221","pDONR221:reference:pDONR221:0:+:3155:3964:reference_exact",1,3155,3964
+"after","pDONR221","pDONR221:reference:pDONR221:2:+:4111:4699:reference_exact",1,4111,4699
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:3:.:1:25:reference_exact",1,1,25
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:9:.:111:363:reference_exact",1,111,363
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:13:-:373:924:reference_exact",1,373,924
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:12:-:930:1310:reference_exact",2,930,1310
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:11:+:2306:2651:reference_exact",1,2306,2651
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:1:.:2681:2735:reference_exact",1,2681,2735
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:19:+:2737:2739:reference_exact",3,2737,2739
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:4:+:2740:2766:reference_exact",2,2740,2766
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:6:+:2770:2889:reference_exact",1,2770,2889
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:5:+:2919:2949:reference_exact",1,2919,2949
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:16:+:3003:3662:reference_exact",1,3003,3662
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:10:+:4004:4309:reference_exact",1,4004,4309
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:7:-:4350:4474:reference_exact",1,4350,4474
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:17:.:4550:5257:reference_exact",1,4550,5257
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:2:.:5501:5525:reference_exact",1,5501,5525
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:15:+:6825:7454:reference_exact",1,6825,7454
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:0:+:7883:8956:reference_exact",1,7883,8956
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:20:.:9022:9216:reference_exact",1,9022,9216
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:8:.:9560:9700:reference_exact",1,9560,9700
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:14:-:9886:10474:reference_exact",1,9886,10474
+"after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:18:-:10561:11355:reference_exact",1,10561,11355
+"after","pET-28a","pET-28a(+):reference:pET.28a...:9:.:26:73:reference_exact",1,26,73
+"after","pET-28a","pET-28a(+):reference:pET.28a...:5:-:140:157:reference_exact",2,140,157
+"after","pET-28a","pET-28a(+):reference:pET.28a...:0:.:158:203:reference_exact",1,158,203
+"after","pET-28a","pET-28a(+):reference:pET.28a...:8:-:207:239:reference_exact",2,207,239
+"after","pET-28a","pET-28a(+):reference:pET.28a...:1:-:243:260:reference_exact",1,243,260
+"after","pET-28a","pET-28a(+):reference:pET.28a...:4:-:270:287:reference_exact",1,270,287
+"after","pET-28a","pET-28a(+):reference:pET.28a...:3:-:297:299:reference_exact",1,297,299
+"after","pET-28a","pET-28a(+):reference:pET.28a...:2:.:307:312:reference_exact",1,307,312
+"after","pET-28a","pET-28a(+):reference:pET.28a...:7:.:343:367:reference_exact",1,343,367
+"after","pET-28a","pET-28a(+):reference:pET.28a...:6:-:368:386:reference_exact",2,368,386
+"after","pET-28a","pET-28a(+):reference:pET.28a...:10:+:695:772:reference_exact",2,695,772
+"after","pET-28a","pET-28a(+):reference:pET.28a...:15:+:773:1855:reference_exact",1,773,1855
+"after","pET-28a","pET-28a(+):reference:pET.28a...:11:+:2664:2855:reference_exact",1,2664,2855
+"after","pET-28a","pET-28a(+):reference:pET.28a...:13:-:3285:3873:reference_exact",1,3285,3873
+"after","pET-28a","pET-28a(+):reference:pET.28a...:14:+:3995:4810:reference_exact",1,3995,4810
+"after","pET-28a","pET-28a(+):reference:pET.28a...:12:-:4903:5358:reference_exact",1,4903,5358
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:10:.:3:27:reference_exact",1,3,27
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:1:.:58:63:reference_exact",1,58,63
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:4:.:69:168:reference_exact",1,69,168
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:5:+:71:73:reference_exact",2,71,73
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:6:+:83:100:reference_exact",2,83,100
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:8:+:214:232:reference_exact",2,214,232
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:9:.:233:257:reference_exact",1,233,257
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:0:.:286:291:reference_exact",1,286,291
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:2:.:297:438:reference_exact",1,297,438
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:3:+:300:302:reference_exact",2,300,302
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:11:+:366:410:reference_exact",2,366,410
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:12:.:462:509:reference_exact",1,462,509
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:15:+:546:1001:reference_exact",1,546,1001
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:17:-:1116:1976:reference_exact",1,1116,1976
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:19:-:1977:2069:reference_exact",2,1977,2069
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:16:+:2150:2738:reference_exact",1,2150,2738
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:14:-:3168:3359:reference_exact",1,3168,3359
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:18:-:3931:5013:reference_exact",1,3931,5013
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:13:-:5014:5091:reference_exact",2,5014,5091
+"after","pETDuet-1","pETDuet-1:reference:pETDuet.1:7:+:5404:2:reference_exact",2,1,5420
+"after","pSB1C3","pSB1C3:reference:pSB1C3:5:.:1:21:reference_exact",2,1,21
+"after","pSB1C3","pSB1C3:reference:pSB1C3:3:.:22:79:reference_exact",1,22,79
+"after","pSB1C3","pSB1C3:reference:pSB1C3:1:-:274:862:reference_exact",1,274,862
+"after","pSB1C3","pSB1C3:reference:pSB1C3:2:.:1045:1139:reference_exact",1,1045,1139
+"after","pSB1C3","pSB1C3:reference:pSB1C3:0:-:1160:1819:reference_exact",1,1160,1819
+"after","pSB1C3","pSB1C3:reference:pSB1C3:4:.:2003:2046:reference_exact",1,2003,2046
+"after","pSB1C3","pSB1C3:reference:pSB1C3:6:.:2049:2070:reference_exact",1,2049,2070
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:19:+:1:249:reference_exact",1,1,249
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:0:+:268:343:reference_exact",1,268,343
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:2:.:344:349:reference_exact",2,344,349
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:18:.:440:725:reference_exact",1,440,725
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:12:+:727:1004:reference_exact",2,727,1004
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:1:.:1005:1232:reference_exact",1,1005,1232
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:3:+:1250:1252:reference_exact",2,1250,1252
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:7:+:1253:1318:reference_exact",1,1253,1318
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:4:+:1325:1345:reference_exact",1,1325,1345
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:17:+:1370:5470:reference_exact",1,1370,5470
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:5:+:5471:5518:reference_exact",2,5471,5518
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:6:+:5534:5587:reference_exact",2,5534,5587
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:15:+:5588:6301:reference_exact",1,5588,6301
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:10:.:6335:6542:reference_exact",1,6335,6542
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:9:.:6551:6691:reference_exact",1,6551,6691
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:13:+:6766:7221:reference_exact",1,6766,7221
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:8:+:7503:7607:reference_exact",2,7503,7607
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:16:+:7608:8468:reference_exact",1,7608,8468
+"after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:14:+:8639:9227:reference_exact",1,8639,9227
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:5:.:12:30:reference_exact",2,12,30
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:6:.:48:66:reference_exact",2,48,66
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:7:.:83:101:reference_exact",2,83,101
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:8:.:119:137:reference_exact",2,119,137
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:9:.:155:173:reference_exact",2,155,173
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:10:.:190:208:reference_exact",2,190,208
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:11:.:226:244:reference_exact",2,226,244
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:13:.:335:405:reference_exact",1,335,405
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:3:.:519:600:reference_exact",1,519,600
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:1:-:782:1370:reference_exact",1,782,1370
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:0:-:1541:2401:reference_exact",1,1541,2401
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:2:-:2402:2506:reference_exact",2,2402,2506
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:4:.:2539:2620:reference_exact",1,2539,2620
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:14:.:2728:2782:reference_exact",1,2728,2782
+"after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:12:+/-:2787:318:reference_exact",1,1,2856
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:25:.:1:634:reference_exact",1,1,634
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:14:.:681:806:reference_exact",1,681,806
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:28:.:1303:1536:reference_exact",1,1303,1536
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:31:.:2063:2180:reference_exact",1,2063,2180
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:18:-:2245:2619:reference_exact",1,2245,2619
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:11:-:2639:2686:reference_exact",1,2639,2686
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:7:.:2722:2740:reference_exact",1,2722,2740
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:6:.:2757:2775:reference_exact",1,2757,2775
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:5:.:2793:2811:reference_exact",1,2793,2811
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:4:.:2829:2847:reference_exact",1,2829,2847
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:3:.:2864:2882:reference_exact",1,2864,2882
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:2:.:2900:2918:reference_exact",1,2900,2918
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:10:+:2930:2968:reference_exact",1,2930,2968
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:23:+:3005:3700:reference_exact",1,3005,3700
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:27:.:3806:4064:reference_exact",2,3806,4064
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:0:+:4070:5281:reference_exact",1,4070,5281
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:9:+:5294:5327:reference_exact",2,5294,5327
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:32:+:5334:6041:reference_exact",1,5334,6041
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:8:+:6042:6075:reference_exact",2,6042,6075
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:26:.:6098:6666:reference_exact",2,6098,6666
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:22:+:6673:7275:reference_exact",1,6673,7275
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:21:.:7291:7879:reference_exact",1,7291,7879
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:29:.:8086:8319:reference_exact",1,8086,8319
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:16:.:8426:8650:reference_exact",1,8426,8650
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:19:+:8696:9124:reference_exact",1,8696,9124
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:17:+:9138:9467:reference_exact",1,9138,9467
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:15:.:9318:9453:reference_exact",2,9318,9453
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:1:+:9516:10545:reference_exact",1,9516,10545
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:13:.:10675:10796:reference_exact",1,10675,10796
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:20:-:11247:11835:reference_exact",1,11247,11835
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:24:-:12006:12866:reference_exact",1,12006,12866
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:12:-:12867:12971:reference_exact",2,12867,12971
+"after","pTRIPZ","pTRIPZ:reference:pTRIPZ:30:.:13019:13153:reference_exact",1,13019,13153
+"after","pUC19","pUC19:reference:pUC19:6:-:146:469:reference_exact",1,146,469
+"after","pUC19","pUC19:reference:pUC19:2:+:379:395:reference_exact",3,379,395
+"after","pUC19","pUC19:reference:pUC19:4:.:396:452:reference_exact",2,396,452
+"after","pUC19","pUC19:reference:pUC19:1:-:465:481:reference_exact",2,465,481
+"after","pUC19","pUC19:reference:pUC19:0:.:489:505:reference_exact",1,489,505
+"after","pUC19","pUC19:reference:pUC19:3:-:513:543:reference_exact",1,513,543
+"after","pUC19","pUC19:reference:pUC19:7:-:867:1455:reference_exact",1,867,1455
+"after","pUC19","pUC19:reference:pUC19:8:-:1626:2486:reference_exact",1,1626,2486
+"after","pUC19","pUC19:reference:pUC19:5:-:2487:2591:reference_exact",2,2487,2591
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:2:-:3:458:reference_exact",1,3,458
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:13:-:241:816:reference_exact",2,241,816
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:8:+:600:616:reference_exact",1,600,616
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:6:+:626:644:reference_exact",1,626,644
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:3:.:653:760:reference_exact",1,653,760
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:9:+:670:686:reference_exact",3,670,686
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:10:-:720:736:reference_exact",3,720,736
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:7:-:773:791:reference_exact",1,773,791
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:11:-:812:828:reference_exact",1,812,828
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:12:.:836:852:reference_exact",1,836,852
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:5:-:860:890:reference_exact",1,860,890
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:1:-:1214:1802:reference_exact",1,1214,1802
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:0:-:1973:2833:reference_exact",1,1973,2833
+"matched-after","pBluescript-II-SK","pBluescript II SK(+):reference:pBluescript.II.SK...:4:-:2834:2938:reference_exact",2,2834,2938
+"matched-after","pBR322","pBR322:reference:pBR322:4:+:86:1276:reference_exact",1,86,1276
+"matched-after","pBR322","pBR322:reference:pBR322:1:+:1915:2106:reference_exact",1,1915,2106
+"matched-after","pBR322","pBR322:reference:pBR322:5:.:2208:2348:reference_exact",1,2208,2348
+"matched-after","pBR322","pBR322:reference:pBR322:2:-:2534:3122:reference_exact",1,2534,3122
+"matched-after","pBR322","pBR322:reference:pBR322:3:-:3293:4153:reference_exact",1,3293,4153
+"matched-after","pBR322","pBR322:reference:pBR322:0:-:4154:4258:reference_exact",2,4154,4258
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:9:-:60:76:reference_exact",3,60,76
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:7:.:279:303:reference_exact",1,279,303
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:1:+:1603:2232:reference_exact",1,1603,2232
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:15:+:2661:3734:reference_exact",1,2661,3734
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:16:.:3800:3994:reference_exact",1,3800,3994
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:4:.:4338:4478:reference_exact",1,4338,4478
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:2:-:4664:5252:reference_exact",1,4664,5252
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:13:-:5339:6133:reference_exact",1,5339,6133
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:8:.:6558:6582:reference_exact",1,6558,6582
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:3:.:6660:6834:reference_exact",1,6660,6834
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:12:-:6874:7899:reference_exact",1,6874,7899
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:0:-:7967:8644:reference_exact",1,7967,8644
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:6:+:8871:8901:reference_exact",1,8871,8901
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:10:.:8909:8925:reference_exact",1,8909,8925
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:11:+:8933:8949:reference_exact",1,8933,8949
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:14:+:8945:219:reference_exact",2,1,8959
+"matched-after","pCAMBIA1300","pCAMBIA1300:reference:pCAMBIA1300:5:.:8959:56:reference_exact",1,1,8959
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:2:.:235:614:reference_exact",1,235,614
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:1:+:615:818:reference_exact",2,615,818
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:12:+:863:881:reference_exact",1,863,881
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:0:.:895:1002:reference_exact",1,895,1002
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:8:.:1028:1252:reference_exact",1,1028,1252
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:6:+:1298:1726:reference_exact",1,1298,1726
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:7:+:1740:2069:reference_exact",1,1740,2069
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:9:.:1920:2055:reference_exact",2,1920,2055
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:4:+:2136:2930:reference_exact",1,2136,2930
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:10:.:3104:3225:reference_exact",1,3104,3225
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:5:-:3676:4261:reference_exact",1,3676,4261
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:3:-:4432:5292:reference_exact",1,4432,5292
+"matched-after","pcDNA3.1","pcDNA3.1(+):reference:pcDNA3.1...:11:-:5293:5397:reference_exact",2,5293,5397
+"matched-after","pDONR221","pDONR221:reference:pDONR221:8:.:268:295:reference_exact",1,268,295
+"matched-after","pDONR221","pDONR221:reference:pDONR221:7:.:387:473:reference_exact",1,387,473
+"matched-after","pDONR221","pDONR221:reference:pDONR221:9:+:537:553:reference_exact",1,537,553
+"matched-after","pDONR221","pDONR221:reference:pDONR221:4:+:570:801:reference_exact",1,570,801
+"matched-after","pDONR221","pDONR221:reference:pDONR221:3:-:1197:1502:reference_exact",1,1197,1502
+"matched-after","pDONR221","pDONR221:reference:pDONR221:1:-:1852:2505:reference_exact",1,1852,2505
+"matched-after","pDONR221","pDONR221:reference:pDONR221:6:-:2506:2608:reference_exact",2,2506,2608
+"matched-after","pDONR221","pDONR221:reference:pDONR221:5:-:2753:2984:reference_exact",1,2753,2984
+"matched-after","pDONR221","pDONR221:reference:pDONR221:10:-:3026:3042:reference_exact",1,3026,3042
+"matched-after","pDONR221","pDONR221:reference:pDONR221:0:+:3155:3964:reference_exact",1,3155,3964
+"matched-after","pDONR221","pDONR221:reference:pDONR221:2:+:4111:4699:reference_exact",1,4111,4699
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:3:.:1:25:reference_exact",1,1,25
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:9:.:111:363:reference_exact",1,111,363
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:13:-:373:924:reference_exact",1,373,924
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:12:-:930:1310:reference_exact",2,930,1310
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:11:+:2306:2651:reference_exact",1,2306,2651
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:1:.:2681:2735:reference_exact",1,2681,2735
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:19:+:2737:2739:reference_exact",2,2737,2739
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:4:+:2740:2766:reference_exact",3,2740,2766
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:6:+:2770:2889:reference_exact",1,2770,2889
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:5:+:2919:2949:reference_exact",1,2919,2949
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:16:+:3003:3662:reference_exact",1,3003,3662
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:10:+:4004:4309:reference_exact",1,4004,4309
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:7:-:4350:4474:reference_exact",1,4350,4474
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:17:.:4550:5257:reference_exact",1,4550,5257
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:2:.:5501:5525:reference_exact",1,5501,5525
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:15:+:6825:7454:reference_exact",1,6825,7454
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:0:+:7883:8956:reference_exact",1,7883,8956
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:20:.:9022:9216:reference_exact",1,9022,9216
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:8:.:9560:9700:reference_exact",1,9560,9700
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:14:-:9886:10474:reference_exact",1,9886,10474
+"matched-after","pEarleyGate-201","pEarleyGate 201:reference:pEarleyGate.201:18:-:10561:11355:reference_exact",1,10561,11355
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:9:.:26:73:reference_exact",1,26,73
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:5:-:140:157:reference_exact",1,140,157
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:0:.:158:203:reference_exact",2,158,203
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:8:-:207:239:reference_exact",1,207,239
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:1:-:243:260:reference_exact",2,243,260
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:4:-:270:287:reference_exact",1,270,287
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:3:-:297:299:reference_exact",1,297,299
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:2:.:307:312:reference_exact",1,307,312
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:7:.:343:367:reference_exact",1,343,367
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:6:-:368:386:reference_exact",2,368,386
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:10:+:695:772:reference_exact",1,695,772
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:15:+:773:1855:reference_exact",2,773,1855
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:11:+:2664:2855:reference_exact",1,2664,2855
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:13:-:3285:3873:reference_exact",1,3285,3873
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:14:+:3995:4810:reference_exact",1,3995,4810
+"matched-after","pET-28a","pET-28a(+):reference:pET.28a...:12:-:4903:5358:reference_exact",1,4903,5358
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:10:.:3:27:reference_exact",2,3,27
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:1:.:58:63:reference_exact",1,58,63
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:4:.:69:168:reference_exact",1,69,168
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:5:+:71:73:reference_exact",2,71,73
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:6:+:83:100:reference_exact",2,83,100
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:8:+:214:232:reference_exact",1,214,232
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:9:.:233:257:reference_exact",2,233,257
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:0:.:286:291:reference_exact",1,286,291
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:2:.:297:438:reference_exact",1,297,438
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:3:+:300:302:reference_exact",2,300,302
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:11:+:366:410:reference_exact",2,366,410
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:12:.:462:509:reference_exact",1,462,509
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:15:+:546:1001:reference_exact",1,546,1001
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:17:-:1116:1976:reference_exact",1,1116,1976
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:19:-:1977:2069:reference_exact",2,1977,2069
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:16:+:2150:2738:reference_exact",1,2150,2738
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:14:-:3168:3359:reference_exact",1,3168,3359
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:18:-:3931:5013:reference_exact",1,3931,5013
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:13:-:5014:5091:reference_exact",2,5014,5091
+"matched-after","pETDuet-1","pETDuet-1:reference:pETDuet.1:7:+:5404:2:reference_exact",1,1,5420
+"matched-after","pSB1C3","pSB1C3:reference:pSB1C3:5:.:1:21:reference_exact",1,1,21
+"matched-after","pSB1C3","pSB1C3:reference:pSB1C3:3:.:22:79:reference_exact",2,22,79
+"matched-after","pSB1C3","pSB1C3:reference:pSB1C3:1:-:274:862:reference_exact",1,274,862
+"matched-after","pSB1C3","pSB1C3:reference:pSB1C3:2:.:1045:1139:reference_exact",1,1045,1139
+"matched-after","pSB1C3","pSB1C3:reference:pSB1C3:0:-:1160:1819:reference_exact",1,1160,1819
+"matched-after","pSB1C3","pSB1C3:reference:pSB1C3:4:.:2003:2046:reference_exact",1,2003,2046
+"matched-after","pSB1C3","pSB1C3:reference:pSB1C3:6:.:2049:2070:reference_exact",2,2049,2070
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:19:+:1:249:reference_exact",1,1,249
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:0:+:268:343:reference_exact",1,268,343
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:2:.:344:349:reference_exact",2,344,349
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:18:.:440:725:reference_exact",1,440,725
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:12:+:727:1004:reference_exact",2,727,1004
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:1:.:1005:1232:reference_exact",1,1005,1232
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:3:+:1250:1252:reference_exact",1,1250,1252
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:7:+:1253:1318:reference_exact",2,1253,1318
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:4:+:1325:1345:reference_exact",1,1325,1345
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:17:+:1370:5470:reference_exact",1,1370,5470
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:5:+:5471:5518:reference_exact",2,5471,5518
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:6:+:5534:5587:reference_exact",1,5534,5587
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:15:+:5588:6301:reference_exact",2,5588,6301
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:10:.:6335:6542:reference_exact",1,6335,6542
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:9:.:6551:6691:reference_exact",1,6551,6691
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:13:+:6766:7221:reference_exact",1,6766,7221
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:8:+:7503:7607:reference_exact",1,7503,7607
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:16:+:7608:8468:reference_exact",2,7608,8468
+"matched-after","pSpCas9-BB--2A-GFP-PX458","pSpCas9(BB)-2A-GFP (PX458):reference:pSpCas9.BB..2A.GFP..PX458.:14:+:8639:9227:reference_exact",1,8639,9227
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:5:.:12:30:reference_exact",2,12,30
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:6:.:48:66:reference_exact",2,48,66
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:7:.:83:101:reference_exact",2,83,101
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:8:.:119:137:reference_exact",2,119,137
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:9:.:155:173:reference_exact",2,155,173
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:10:.:190:208:reference_exact",2,190,208
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:11:.:226:244:reference_exact",2,226,244
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:13:.:335:405:reference_exact",1,335,405
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:3:.:519:600:reference_exact",1,519,600
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:1:-:782:1370:reference_exact",1,782,1370
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:0:-:1541:2401:reference_exact",1,1541,2401
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:2:-:2402:2506:reference_exact",2,2402,2506
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:4:.:2539:2620:reference_exact",1,2539,2620
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:14:.:2728:2782:reference_exact",1,2728,2782
+"matched-after","pTRE-Tight-BI","pTRE-Tight-BI:reference:pTRE.Tight.BI:12:+/-:2787:318:reference_exact",1,1,2856
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:25:.:1:634:reference_exact",1,1,634
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:14:.:681:806:reference_exact",1,681,806
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:28:.:1303:1536:reference_exact",1,1303,1536
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:31:.:2063:2180:reference_exact",1,2063,2180
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:18:-:2245:2619:reference_exact",1,2245,2619
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:11:-:2639:2686:reference_exact",1,2639,2686
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:7:.:2722:2740:reference_exact",1,2722,2740
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:6:.:2757:2775:reference_exact",1,2757,2775
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:5:.:2793:2811:reference_exact",1,2793,2811
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:4:.:2829:2847:reference_exact",1,2829,2847
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:3:.:2864:2882:reference_exact",1,2864,2882
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:2:.:2900:2918:reference_exact",1,2900,2918
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:10:+:2930:2968:reference_exact",1,2930,2968
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:23:+:3005:3700:reference_exact",1,3005,3700
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:27:.:3806:4064:reference_exact",1,3806,4064
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:0:+:4070:5281:reference_exact",2,4070,5281
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:9:+:5294:5327:reference_exact",1,5294,5327
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:32:+:5334:6041:reference_exact",2,5334,6041
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:8:+:6042:6075:reference_exact",1,6042,6075
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:26:.:6098:6666:reference_exact",1,6098,6666
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:22:+:6673:7275:reference_exact",2,6673,7275
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:21:.:7291:7879:reference_exact",1,7291,7879
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:29:.:8086:8319:reference_exact",1,8086,8319
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:16:.:8426:8650:reference_exact",1,8426,8650
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:19:+:8696:9124:reference_exact",1,8696,9124
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:17:+:9138:9467:reference_exact",1,9138,9467
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:15:.:9318:9453:reference_exact",2,9318,9453
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:1:+:9516:10545:reference_exact",1,9516,10545
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:13:.:10675:10796:reference_exact",1,10675,10796
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:20:-:11247:11835:reference_exact",1,11247,11835
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:24:-:12006:12866:reference_exact",1,12006,12866
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:12:-:12867:12971:reference_exact",2,12867,12971
+"matched-after","pTRIPZ","pTRIPZ:reference:pTRIPZ:30:.:13019:13153:reference_exact",1,13019,13153
+"matched-after","pUC19","pUC19:reference:pUC19:6:-:146:469:reference_exact",1,146,469
+"matched-after","pUC19","pUC19:reference:pUC19:2:+:379:395:reference_exact",2,379,395
+"matched-after","pUC19","pUC19:reference:pUC19:4:.:396:452:reference_exact",3,396,452
+"matched-after","pUC19","pUC19:reference:pUC19:1:-:465:481:reference_exact",2,465,481
+"matched-after","pUC19","pUC19:reference:pUC19:0:.:489:505:reference_exact",1,489,505
+"matched-after","pUC19","pUC19:reference:pUC19:3:-:513:543:reference_exact",1,513,543
+"matched-after","pUC19","pUC19:reference:pUC19:7:-:867:1455:reference_exact",1,867,1455
+"matched-after","pUC19","pUC19:reference:pUC19:8:-:1626:2486:reference_exact",1,1626,2486
+"matched-after","pUC19","pUC19:reference:pUC19:5:-:2487:2591:reference_exact",2,2487,2591

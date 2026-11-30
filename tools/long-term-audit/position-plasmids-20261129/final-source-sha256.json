@@ -1,0 +1,9 @@
+{
+  "R/annotation-candidates.R": "b73d2210e3d9b99c82cad75989f71b01d6d6322a7ed803dfa079354bfa483586",
+  "R/annotation-leader-barriers.R": "677edfa32df0ff26565d5b3ef27008d84a34afdb9ccad2874dcbed07b073f228",
+  "R/annotation-leader-routing.R": "1c3e4f3f833b625d671c05b6446a34bdce9e62a9259e569995b699e06f90c28e",
+  "R/position-feature-stack.R": "695f2b638856d3186631874154781d4d3d3f47685ecf7162427cb222883c9293",
+  "examples/flagship-circular.R": "b0d146d18351686a053d8df7667fdfdee457c7440a2208547f5b2b1bb6cd4bd7",
+  "examples/plasmid-catalogue.R": "d64e4322501b733bef466e1ae09e1ffe320c8457f6355beba4134558c41b1659",
+  "data/flagship_circular_example.rda": "efbe6e803c5cd1a11374778f055ef3d5baef798ce073fd8c2e9d7543fd3c6f05"
+}

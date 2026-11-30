@@ -1,0 +1,275 @@
+{
+  "pSB1C3": {
+    "error": null,
+    "status": {
+      "placed": 43
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 5,
+      "on_feature": 2,
+      "outside": 35
+    },
+    "body_units": 9,
+    "lanes": 2,
+    "radius_mm": 70.8935,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 1,
+    "seconds": 8.664,
+    "warnings": []
+  },
+  "pUC19": {
+    "error": null,
+    "status": {
+      "placed": 43
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 6,
+      "on_feature": 3,
+      "outside": 33
+    },
+    "body_units": 9,
+    "lanes": 3,
+    "radius_mm": 75.3597,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 3.573,
+    "warnings": []
+  },
+  "pBR322": {
+    "error": null,
+    "status": {
+      "placed": 49
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 1,
+      "on_feature": 5,
+      "outside": 42
+    },
+    "body_units": 6,
+    "lanes": 2,
+    "radius_mm": 50.1995,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 3.14,
+    "warnings": []
+  },
+  "pBluescript II SK(+)": {
+    "error": null,
+    "status": {
+      "placed": 57
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 8,
+      "on_feature": 5,
+      "outside": 43
+    },
+    "body_units": 14,
+    "lanes": 3,
+    "radius_mm": 72.8596,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 10.943,
+    "warnings": []
+  },
+  "pET-28a(+)": {
+    "error": null,
+    "status": {
+      "placed": 62
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 11,
+      "on_feature": 5,
+      "outside": 45
+    },
+    "body_units": 16,
+    "lanes": 2,
+    "radius_mm": 58.9079,
+    "measured": null,
+    "converged": true,
+    "crossings": 1,
+    "text_crossings": 4,
+    "seconds": 32.423,
+    "warnings": []
+  },
+  "pETDuet-1": {
+    "error": null,
+    "status": {
+      "placed": 80
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 12,
+      "on_feature": 5,
+      "outside": 62
+    },
+    "body_units": 25,
+    "lanes": 2,
+    "radius_mm": 62.1834,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 72.353,
+    "warnings": []
+  },
+  "pDONR221": {
+    "error": null,
+    "status": {
+      "placed": 54
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 5,
+      "on_feature": 6,
+      "outside": 42
+    },
+    "body_units": 11,
+    "lanes": 2,
+    "radius_mm": 69.2882,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 4.888,
+    "warnings": []
+  },
+  "pcDNA3.1(+)": {
+    "error": null,
+    "status": {
+      "placed": 61
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 6,
+      "on_feature": 7,
+      "outside": 47
+    },
+    "body_units": 13,
+    "lanes": 2,
+    "radius_mm": 65.6092,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 7.308,
+    "warnings": []
+  },
+  "pTRE-Tight-BI": {
+    "error": null,
+    "status": {
+      "placed": 60
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 10,
+      "on_feature": 2,
+      "outside": 47
+    },
+    "body_units": 15,
+    "lanes": 2,
+    "radius_mm": 66.4172,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 33.278,
+    "warnings": []
+  },
+  "pTRIPZ": {
+    "error": null,
+    "status": {
+      "placed": 69
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 13,
+      "on_feature": 13,
+      "outside": 42
+    },
+    "body_units": 33,
+    "lanes": 2,
+    "radius_mm": 73.0103,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 23.499,
+    "warnings": []
+  },
+  "pCAMBIA1300": {
+    "error": null,
+    "status": {
+      "placed": 55
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 9,
+      "on_feature": 5,
+      "outside": 40
+    },
+    "body_units": 17,
+    "lanes": 2,
+    "radius_mm": 60.3814,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 37.644,
+    "warnings": []
+  },
+  "pEarleyGate 201": {
+    "error": null,
+    "status": {
+      "placed": 59
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 11,
+      "on_feature": 8,
+      "outside": 39
+    },
+    "body_units": 21,
+    "lanes": 3,
+    "radius_mm": 74.8704,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 22.606,
+    "warnings": []
+  },
+  "pSpCas9(BB)-2A-GFP (PX458)": {
+    "error": null,
+    "status": {
+      "placed": 24
+    },
+    "regions": {
+      "fixed": 1,
+      "inside": 13,
+      "on_feature": 5,
+      "outside": 5
+    },
+    "body_units": 19,
+    "lanes": 2,
+    "radius_mm": 77.5189,
+    "measured": null,
+    "converged": true,
+    "crossings": 0,
+    "text_crossings": 0,
+    "seconds": 7.908,
+    "warnings": []
+  }
+}

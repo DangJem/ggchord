@@ -1,0 +1,149 @@
+2026-11-30 Final targeted verification; v0.50.0, starting HEAD d0750da8 with task changes.
+Full 13-map pair and matching-recipe pair; 110 dpi ragg, registered dimensions.
+Final routing changes affected 4 of 26 outputs; the other 22 paths, text and bodies were unchanged.
+
+check-final-leaders-rendered.log
+after pETDuet-1 converged TRUE and measured all placed TRUE body identical TRUE text identical TRUE changed IDs 1 text hits 0 strict pairs 0
+  ROUTE 2 -> 5 source identical TRUE own ink FALSE status text_detour REQUEST layer-0004/pETDuet-1/0:9:pETDuet-18:interval57:pETDuet-1:reference:pETDuet.1:0:.:286:291:reference_exact/288.5/RBS
+after pTRE-Tight-BI converged TRUE and measured all placed TRUE body identical TRUE text identical TRUE changed IDs 1 text hits 0 strict pairs 0
+  ROUTE 1 -> 13 source identical TRUE own ink FALSE status text_detour REQUEST layer-0004/pTRE-Tight-BI/0:13:pTRE-Tight-BI8:interval66:pTRE-Tight-BI:reference:pTRE.Tight.BI:10:.:190:208:reference_exact/199/tet operator
+matched-after pET-28a converged TRUE and measured all placed TRUE body identical TRUE text identical TRUE changed IDs 1 text hits 0 strict pairs 0
+  ROUTE 1 -> 3 source identical TRUE own ink FALSE status text_detour REQUEST layer-0004/pET-28a(+)/0:10:pET-28a(+)8:interval59:pET-28a(+):reference:pET.28a...:2:.:307:312:reference_exact/309.5/RBS
+matched-after pTRE-Tight-BI converged TRUE and measured all placed TRUE body identical TRUE text identical TRUE changed IDs 1 text hits 0 strict pairs 0
+  ROUTE 1 -> 9 source identical TRUE own ink FALSE status text_detour REQUEST layer-0004/pTRE-Tight-BI/0:13:pTRE-Tight-BI8:interval66:pTRE-Tight-BI:reference:pTRE.Tight.BI:10:.:190:208:reference_exact/199/tet operator
+
+check-detour-final-coords.log
+after pSB1C3 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+after pUC19 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+after pBR322 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+after pBluescript-II-SK text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+after pET-28a text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+after pETDuet-1 text identical = TRUE changed = 1 other paint 1 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+  ROUTE 2 -> 5 source identical TRUE old TRUE new FALSE status text_detour REQUEST layer-0004/pETDuet-1/0:9:pETDuet-18:interval57:pETDuet-1:reference:pETDuet.1:0:.:286:291:reference_exact/288.5/RBS
+after pDONR221 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+after pcDNA3.1 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+after pTRE-Tight-BI text identical = TRUE changed = 1 other paint 1 -> 0 strict pairs 0 -> 0 marked 1 -> 0
+  MARKERS_CLEARED layer-0004/pTRE-Tight-BI/0:13:pTRE-Tight-BI8:interval66:pTRE-Tight-BI:reference:pTRE.Tight.BI:10:.:190:208:reference_exact/199/tet operator
+  ROUTE 1 -> 13 source identical TRUE old TRUE new FALSE status text_detour REQUEST layer-0004/pTRE-Tight-BI/0:13:pTRE-Tight-BI8:interval66:pTRE-Tight-BI:reference:pTRE.Tight.BI:10:.:190:208:reference_exact/199/tet operator
+after pTRIPZ text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+after pCAMBIA1300 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+after pEarleyGate-201 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+after pSpCas9-BB--2A-GFP-PX458 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pSB1C3 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pUC19 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pBR322 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pBluescript-II-SK text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pET-28a text identical = TRUE changed = 1 other paint 1 -> 0 strict pairs 0 -> 0 marked 1 -> 0
+  MARKERS_CLEARED layer-0004/pET-28a(+)/0:10:pET-28a(+)8:interval59:pET-28a(+):reference:pET.28a...:2:.:307:312:reference_exact/309.5/RBS
+  ROUTE 1 -> 3 source identical TRUE old TRUE new FALSE status text_detour REQUEST layer-0004/pET-28a(+)/0:10:pET-28a(+)8:interval59:pET-28a(+):reference:pET.28a...:2:.:307:312:reference_exact/309.5/RBS
+matched-after pETDuet-1 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pDONR221 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pcDNA3.1 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pTRE-Tight-BI text identical = TRUE changed = 1 other paint 1 -> 0 strict pairs 0 -> 0 marked 1 -> 0
+  MARKERS_CLEARED layer-0004/pTRE-Tight-BI/0:13:pTRE-Tight-BI8:interval66:pTRE-Tight-BI:reference:pTRE.Tight.BI:10:.:190:208:reference_exact/199/tet operator
+  ROUTE 1 -> 9 source identical TRUE old TRUE new FALSE status text_detour REQUEST layer-0004/pTRE-Tight-BI/0:13:pTRE-Tight-BI8:interval66:pTRE-Tight-BI:reference:pTRE.Tight.BI:10:.:190:208:reference_exact/199/tet operator
+matched-after pTRIPZ text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pCAMBIA1300 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pEarleyGate-201 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+matched-after pSpCas9-BB--2A-GFP-PX458 text identical = TRUE changed = 0 other paint 0 -> 0 strict pairs 0 -> 0 marked 0 -> 0
+
+body-clearance-fixed-final.log
+  entity_id position_lane normal_offset_mm panel_height_mm
+1         a             1             3.55        148.5339
+2         b             3            13.35        148.5339
+Visible fill gap mm 5.8 between the allocated lanes
+PASS requested clearance, strict pinned error and same-lane adjacent units
+null device
+          1
+
+body-gutters-mini-final.log
+PASS seam-contiguous on-feature footprint, simultaneous mixed heights across the seam, separated angular demands 8.6 5.2 mm
+
+body-seam-actual-final.log
+data frame with 0 columns and 0 rows
+PASS circular continuous bidirectional wrap vs embedded body, one wrap polygon and one placement unit
+
+body-edges.log
+PASS A10/A27 pin/max_lanes
+PASS A12 missing/cycle
+PASS A06 compact pin
+PASS A05 seam
+PASS A08 panel category
+PASS A30 repeat windows
+PASS A31 joint allocator layer order
+PASS T1 unit specifications
+PASS T1 source/Stat controls
+PASS T1 after_stat/after_scale
+
+inner-label-checks.log
+ℹ Loading ggchord
+  entity_id status selected_region renderer fit_applied
+1     short placed      on_feature     text        none
+2      long placed         outside      box        none
+3      <NA> placed           fixed     text        none
+             fallback_reason
+1                       <NA>
+2 on_feature:owner_footprint
+3                       <NA>
+Label region, style, overlap, and final failure checks passed
+
+inner-labels-more.log
+null device
+          1
+PASS A23 A25 A29 source callback 1 Stat 1 labels 4
+PASS A21 explicit inside
+
+profile-inner.log
+Tracing function "ggchord_label_refine_inner" in package
+"namespace:ggchord"
+Tracing function "ggchord_label_pick" in package "namespace:ggchord"
+Tracing function "ggchord_label_outer_seeds" in package
+"namespace:ggchord"
+Tracing function "ggchord_solve_domain_labels" in package
+"namespace:ggchord"
+Tracing function "ggchord_detour_crossing_leaders" in package
+"namespace:ggchord"
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+   user  system elapsed
+ 19.495   0.103  19.643
+ggchord_detour_crossing_leaders calls 2 elapsed sum 0.375
+ggchord_label_outer_seeds calls 4 elapsed sum 0.719
+ggchord_label_pick calls 248 elapsed sum 11.519
+ggchord_label_refine_inner calls 2 elapsed sum 1.534
+ggchord_solve_domain_labels calls 2 elapsed sum 15.232
+
+readme-export-final.log
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+null device
+          1
+README dense 16.5 x 8 in / 144 dpi: labels 84 all placed; measured measured converged TRUE seconds 98.775
+PUBLIC position: 122 all placed measured panel_mm; text_detour 1 diagnostics 0
+
+teaching-final.log
+152 documented exported function usages match current formals.
+
+
+PASS: 155 paired API entries.
+PASS: 152 documented exported usages match current formals.
+PASS: paired source/tutorial/README checks (100 pages, 16 structured files).
+No testthat/build/check/vignette/device matrix/browser/site build/publication/push/merge.
