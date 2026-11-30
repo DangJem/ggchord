@@ -1,6 +1,7 @@
 pkgload::load_all(quiet=TRUE,helpers=FALSE)
 root <- Sys.getenv("GGCHORD_PLASMID_AUDIT", "tools/long-term-audit/position-plasmids-20261129")
-folders <- c("old","before","matched","after","matched-after")
+folders <- commandArgs(trailingOnly = TRUE)
+if (!length(folders)) folders <- c("old","before","matched","after","matched-after")
 reports <- list()
 pairs <- list()
 details <- list()

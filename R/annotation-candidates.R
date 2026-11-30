@@ -648,7 +648,11 @@ ggchord_label_slots <- function(request, region, arrangement, frame, metrics, di
   slots <- merge(radial, data.frame(along = along), by = NULL, sort = FALSE)
   preferred <- if (region == "inside" && strategy$side == "both") -1 else side[1L]
   cost <- slots$reach + abs(slots$along) * 1.25 + ifelse(slots$side == preferred, 0, .001)
-  slots <- slots[order(cost), , drop = FALSE]
+  # The region is a global footprint constraint. Within it, automatic
+  # circular feature names prefer the centre-facing side of their owner;
+  # a shorter outward hop must not consume that preference.
+  inward <- region == "inside" && strategy$side == "both" && request$kind == "feature"
+  slots <- slots[order(if (inward) slots$side > 0 else rep(FALSE, nrow(slots)), cost), , drop = FALSE]
   if (region == "inside" && request$leader == "auto")
     slots <- ggchord_label_inner_slide(slots, sqrt(sum(anchor^2)),
       dimensions[1L], inner_neighbours)
@@ -818,6 +822,15 @@ ggchord_label_pick <- function(request, layout, resources, occupied) {
   rejected <- character()
   permitted_conflict <- NULL
   routed_best <- NULL
+  preference_cost <- function(candidate) {
+    if (isTRUE(layout$circular) && request$kind == "feature") {
+      route <- candidate$route
+      cost <- 6 * candidate$route_conflicts + 25.4 * (
+        .14 * sum(sqrt((route$x1 - route$x0)^2 + (route$y1 - route$y0)^2)) +
+          .8 * ggchord_label_leader_lateral(route, request$normal))
+      cost + 8 * match(candidate$region, request$regions)
+    } else candidate$route_cost + .5 * match(candidate$region, request$regions)
+  }
   for (region in request$regions) {
     if (region == "on_feature" && !length(own_polygons)) {
       rejected[region] <- "no_owner_footprint"
@@ -905,6 +918,10 @@ ggchord_label_pick <- function(request, layout, resources, occupied) {
       for (j in seq_len(nrow(slots))) {
         slot <- slots[j, , drop = FALSE]
         if (anyNA(slot[c("x", "y", "just", "vjust", "arrangement")])) next
+        # Outward placements remain available when no inward footprint is
+        # feasible. Do not trade a feasible inward name for zero crossings.
+        if (prefer_radial && strategy$side == "both" && !is.null(best) &&
+            sum((c(slot$x, slot$y) - request$display) * request$normal) > 0) break
         if (region != "on_feature" && !identical(strategy$side, "both")) {
           displacement <- sum((c(slot$x, slot$y) - request$display) * request$normal)
           if ((strategy$side == "positive" && displacement < -1e-8) ||
@@ -968,23 +985,29 @@ ggchord_label_pick <- function(request, layout, resources, occupied) {
           candidate$route <- route
           candidate$route_conflicts <- crossings + through_text + through_route
           lateral <- if (prefer_radial) ggchord_label_leader_lateral(route, request$normal) else 0
-          candidate$route_cost <- 10 * (crossings + through_text + through_route) +
-            sum(sqrt((route$x1-route$x0)^2 + (route$y1-route$y0)^2)) + 3 * lateral
+          candidate$route_cost <- if (prefer_radial)
+            6 * (crossings + through_text + through_route) + 25.4 * (
+              .14 * sum(sqrt((route$x1-route$x0)^2 + (route$y1-route$y0)^2)) + .8 * lateral) else
+            10 * (crossings + through_text + through_route) +
+              sum(sqrt((route$x1-route$x0)^2 + (route$y1-route$y0)^2)) + 3 * lateral
           if (is.null(best) || candidate$route_cost < best$route_cost) best <- candidate
           feasible <- feasible + 1L
-          if (!(crossings || through_text || through_route) && lateral < .01 / 25.4)
+          if (!(crossings || through_text || through_route) && lateral < .01 / 25.4) {
+            if (!is.null(routed_best) && preference_cost(routed_best) < preference_cost(candidate))
+              return(routed_best)
             return(candidate)
+          }
           if (feasible >= route_budget) break
           next
         }
         reason <- "text_collision"
         if (is.null(permitted_conflict) && request$allow_overlap &&
-            all(conflicts$allow_overlap)) permitted_conflict <- candidate
+            all(conflicts$allow_overlap %in% TRUE)) permitted_conflict <- candidate
       }
       if (!is.null(best)) {
         if (best$route_conflicts == 0L) return(best)
         region_route <- TRUE
-        best$route_preference_cost <- best$route_cost + .5 * match(region, request$regions)
+        best$route_preference_cost <- preference_cost(best)
         if (is.null(routed_best) || best$route_preference_cost < routed_best$route_preference_cost)
           routed_best <- best
       }
@@ -1091,135 +1114,6 @@ ggchord_label_resolved_geometry <- function(request, candidate, layout, resource
   list(draw = rbind(row, leader), attachment = attachment * metrics)
 }
 
-# Reuse the circular sector optimiser on prepared candidates. Neighbours
-# exchange measured radii while retaining their assigned region and style.
-ggchord_label_refine_inner <- function(choices, requests, layout, resources) {
-  if (!isTRUE(layout$circular) ||
-      abs(diff(resources$metrics)) / max(resources$metrics) >= .01) return(choices)
-  linked <- which(vapply(seq_along(choices), function(i) {
-    candidate <- choices[[i]]
-    identical(candidate$region, "inside") &&
-      identical(candidate$row$.label_renderer, "arc") &&
-      identical(requests[[i]]$leader, "auto") &&
-      NROW(candidate$route) == 1L && !length(candidate$conflicts)
-  }, logical(1)))
-  if (length(linked) < 3L) return(choices)
-  metrics <- resources$metrics
-  resources$static_boxes <- ggchord_rbind_fill(list(resources$static_boxes,
-    resources$center_boxes)) %||% ggchord_text_boxes(data.frame())
-  labels <- lapply(choices[linked], function(x) c(x$row$x, x$row$y) / metrics)
-  names(labels) <- linked
-  anchors <- vapply(requests[linked], function(r)
-    atan2(r$display[2L], r$display[1L]), numeric(1))
-  names(anchors) <- linked
-  angular_width <- vapply(linked, function(i) {
-    xy <- labels[[as.character(i)]]
-    corners <- ggchord_boxes_corners(choices[[i]]$box)
-    angle <- atan2(corners[, 2L], corners[, 1L]) - atan2(xy[2L], xy[1L])
-    max(abs(atan2(sin(angle), cos(angle)))) +
-      1 / (25.4 * max(sqrt(sum(xy^2)), 1e-8))
-  }, numeric(1))
-  grouping <- vapply(requests[linked], function(r)
-    paste(r$row$accver, r$priority, sep = "/"), character(1))
-  groups <- lapply(split(seq_along(linked), grouping), function(group) {
-    if (length(group) < 3L) return(NULL)
-    sectors <- ggchord_circular_callout_groups(anchors[group], angular_width[group])
-    lapply(sectors[lengths(sectors) >= 3L], function(sector) linked[group[sector]])
-  })
-  for (group in unlist(groups, recursive = FALSE)) {
-    xy <- labels[as.character(group)]
-    radii <- vapply(xy, function(point) sqrt(sum(point^2)), numeric(1))
-    tracks <- sort(radii, decreasing = TRUE)
-    tracks <- tracks[c(TRUE, -diff(tracks) > 1 / 25.4)]
-    if (length(tracks) < 2L) next
-    others <- choices[setdiff(seq_along(choices), group)]
-    occupied <- ggchord_rbind_fill(lapply(others, `[[`, "box")) %||%
-      ggchord_text_boxes(data.frame())
-    paint <- ggchord_label_route_boxes(occupied)
-    leaders <- ggchord_rbind_fill(lapply(others, `[[`, "route")) %||% resources$leaders
-    angles <- unname(anchors[as.character(group)])
-    options <- lapply(seq_along(group), function(j) {
-      i <- group[j]
-      original <- choices[[i]]
-      request <- requests[[i]]
-      original_xy <- xy[[j]]
-      described <- function(candidate) {
-        row <- candidate$row
-        row$x <- row$x / metrics[1L]; row$y <- row$y / metrics[2L]
-        descriptor <- ggchord_circular_callout_choice(row, candidate$box,
-          candidate$route, angles[j], 1 / 25.4)
-        descriptor$track <- which.min(abs(descriptor$radius - tracks))
-        descriptor$cost <- descriptor$cost + 6 * (
-          ggchord_inner_leader_hits(candidate$route, paint) +
-          ggchord_inner_leader_hits(leaders, ggchord_label_route_boxes(candidate$box)))
-        descriptor$candidate <- candidate
-        descriptor
-      }
-      initial <- described(original)
-      radius <- sqrt(sum(request$display^2))
-      delta <- tracks - radius
-      offset <- request$strategy$offset / 25.4
-      depth <- ggchord_label_inner_depth(request, radius)
-      side <- switch(request$strategy$side,
-        positive = delta >= 0, negative = delta <= 0, both = rep(TRUE, length(delta)))
-      allowed <- abs(delta) >= offset - 1e-8 & side & (delta >= 0 | -delta <= depth)
-      width <- angular_width[match(i, linked)]
-      offsets <- unique(c(c(0, -.33, .33, -.67, .67) * width, initial$angle))
-      positions <- expand.grid(radius = tracks[allowed], angle = angles[j] + offsets)
-      frame <- ggchord_label_region_frame(request, layout, metrics)
-      variant <- data.frame(label = original$row$label, size = original$row$size)
-      cache <- new.env(parent = emptyenv())
-      proposals <- lapply(seq_len(nrow(positions)), function(k) {
-        slot <- data.frame(x = positions$radius[k] * cos(positions$angle[k]),
-          y = positions$radius[k] * sin(positions$angle[k]), just = .5, vjust = .5)
-        point <- c(slot$x, slot$y)
-        displacement <- sum((point - request$display) * request$normal)
-        if (sum((point - original_xy)^2) < 1e-12 ||
-            abs(displacement) + 1e-8 < offset ||
-            (request$strategy$side == "positive" && displacement < -1e-8) ||
-            (request$strategy$side == "negative" && displacement > 1e-8)) return(NULL)
-        candidate <- ggchord_label_candidate(request, slot, "tangent", "arc",
-          original$row$fontface, metrics, variant, c(0, 0),
-          request$strategy$padding / (2 * 25.4), cache)
-        box <- candidate$box
-        if (!NROW(box) ||
-            !is.null(ggchord_label_hard_failure(request, box, "inside", frame, resources)) ||
-            ggchord_boxes_overlap_any(box, occupied)) return(NULL)
-        original_fields <- setdiff(names(original), names(candidate))
-        candidate[original_fields] <- original[original_fields]
-        geometry <- ggchord_label_resolved_geometry(request, candidate, layout, resources)$draw
-        route <- ggchord_annotation_segments(geometry[geometry$.component %in% "leader",
-          , drop = FALSE], metrics)
-        if (NROW(route) != 1L || ggchord_inner_leaders_cross(route, leaders))
-          return(NULL)
-        lateral <- ggchord_label_leader_lateral(route, request$normal)
-        if (lateral >= .01 / 25.4) return(NULL)
-        candidate$route <- route
-        candidate$route_conflicts <- as.integer(ggchord_inner_leader_hits(route, paint)) +
-          as.integer(ggchord_inner_leader_hits(leaders, ggchord_label_route_boxes(box)))
-        candidate$route_cost <- 10 * candidate$route_conflicts +
-          sum(sqrt((route$x1 - route$x0)^2 + (route$y1 - route$y0)^2))
-        described(candidate)
-      })
-      c(list(initial), Filter(Negate(is.null), proposals))
-    })
-    improved <- ggchord_choose_circular_callouts(options, angles)
-    if (is.null(improved)) next
-    original <- choices[group]
-    revised <- Map(function(options, index) options[[index]]$candidate, options, improved)
-    blocked <- function(candidates) {
-      boxes <- lapply(candidates, function(candidate) ggchord_label_route_boxes(candidate$box))
-      sum(vapply(seq_along(candidates), function(i) {
-        others <- ggchord_rbind_fill(c(list(paint), boxes[-i]))
-        ggchord_inner_leader_hits(candidates[[i]]$route, others) +
-          ggchord_inner_leader_hits(leaders, boxes[[i]])
-      }, integer(1)))
-    }
-    if (blocked(revised) <= blocked(original)) choices[group] <- revised
-  }
-  choices
-}
-
 ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
   requests <- lapply(names(groups), function(id) {
     layer <- plot$layers[[groups[[id]][1L]]]
@@ -1293,81 +1187,16 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
   }
   choices <- solve(order)
   outside <- which(vapply(choices, function(x) identical(x$region, "outside"), logical(1)))
+  seeded_outside <- which(vapply(requests, function(r) r$regions[1L] == "outside", logical(1)))
   if (length(outside) && any(vapply(requests[outside], function(r)
       r$regions[1L] != "outside", logical(1)))) {
     proposed <- lapply(requests[outside], function(r) { r$regions <- "outside"; r })
     resources$outer_seeds <- ggchord_label_outer_seeds(proposed, layout, resources)
+    seeded_outside <- outside
     choices <- solve(order)
   }
   choices <- ggchord_label_refine_inner(choices, requests, layout, resources)
   refine_again <- FALSE
-  # A few inner words may have legal footprints but blocked exit routes.
-  # Compare their declared outside alternatives jointly with the existing
-  # perimeter, rather than fitting each into that queue's leftover space.
-  movable <- vapply(seq_along(requests), function(i)
-    identical(choices[[i]]$region, "inside") && "outside" %in% requests[[i]]$regions, logical(1))
-  paint <- lapply(choices, function(x) ggchord_label_route_boxes(x$box))
-  reroute <- integer()
-  for (i in seq_along(choices)) if (NROW(choices[[i]]$route)) {
-    blocked <- which(vapply(seq_along(choices), function(j)
-      i != j && NROW(paint[[j]]) > 0L &&
-        ggchord_inner_leader_hits(choices[[i]]$route, paint[[j]]), logical(1)))
-    for (j in blocked) {
-      alternatives <- c(i, j)[movable[c(i, j)]]
-      if (!length(alternatives)) next
-      # Preserve a small local name when a larger word blocks its route.
-      # Explicit request priority takes precedence over measured word size.
-      priority <- vapply(requests[alternatives], `[[`, numeric(1), "priority")
-      width <- vapply(paint[alternatives], function(box) sum(box$w), numeric(1))
-      preferred <- order(priority, -width, enc2utf8(ids[alternatives]), method = "radix")[1L]
-      reroute <- union(reroute, alternatives[preferred])
-    }
-  }
-  if (length(reroute)) {
-    original <- requests
-    original_seeds <- resources$outer_seeds
-    route_score <- function(selected) {
-      legal <- !vapply(selected, function(x) is.null(x$row), logical(1))
-      region <- vapply(which(legal), function(i)
-        match(selected[[i]]$region, original[[i]]$regions), integer(1))
-      boxes <- ggchord_rbind_fill(lapply(which(legal), function(i) {
-        b <- ggchord_label_route_boxes(selected[[i]]$box)
-        b$.route_owner <- i
-        b
-      }))
-      lines <- ggchord_rbind_fill(lapply(which(legal), function(i) {
-        d <- selected[[i]]$route
-        if (!NROW(d)) return(NULL)
-        d$.route_owner <- i
-        d
-      }))
-      blocked <- if (NROW(lines)) sum(vapply(split(lines, lines$.route_owner), function(d)
-        ggchord_inner_leader_hits(d, boxes[boxes$.route_owner != d$.route_owner[1L], , drop = FALSE]),
-        logical(1))) else 0L
-      crossing <- if (NROW(lines)) nrow(ggchord_crossing_leader_pairs(data.frame(
-        x1 = lines$x0, y1 = lines$y0, x2 = lines$x1, y2 = lines$y1), lines$.route_owner)) else 0L
-      c(sum(legal), -blocked, -crossing, -sum(region),
-        -sum(vapply(selected, function(x) x$route_cost %||% 0, numeric(1))))
-    }
-    before <- route_score(choices)
-    for (i in reroute) requests[[i]]$regions <- "outside"
-    outside <- union(reroute, which(vapply(choices, function(x)
-      identical(x$region, "outside"), logical(1))))
-    proposed <- lapply(requests[outside], function(r) { r$regions <- "outside"; r })
-    resources$outer_seeds <- ggchord_label_outer_seeds(proposed, layout, resources)
-    trial <- solve(order)
-    after <- route_score(trial)
-    changed <- which(after != before)[1L]
-    if (!is.na(changed) && after[changed] > before[changed]) {
-      for (i in reroute) if (!is.null(trial[[i]]$row)) {
-        trial[[i]]$rejected <- choices[[i]]$rejected
-        trial[[i]]$rejected["inside"] <- "leader_conflict"
-      }
-      choices <- trial
-      refine_again <- TRUE
-    } else resources$outer_seeds <- original_seeds
-    requests <- original
-  }
   unplaced <- which(vapply(choices, function(x) is.null(x$row), logical(1)))
   # Retry blocked requests within their priority group. Perimeter reflow
   # and routing costs above already handle fully placed annotations.
@@ -1396,9 +1225,13 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
     }
   }
   if (refine_again) choices <- ggchord_label_refine_inner(choices, requests, layout, resources)
-  conflicts <- lapply(choices, `[[`, "conflicts")
-  for (i in seq_along(conflicts)) if (length(conflicts[[i]]))
-    for (j in match(conflicts[[i]], ids)) choices[[j]]$conflicts <- unique(c(choices[[j]]$conflicts, ids[i]))
+  after_outside <- which(vapply(choices, function(x) identical(x$region, "outside"), logical(1)))
+  if (!identical(seeded_outside, after_outside))
+    choices <- ggchord_label_reflow_outer(choices, requests, layout, resources, order)
+  # Reflow can remove an authorised overlap. Report the final pair, not
+  # either request's superseded position or its earlier conflict list.
+  conflicts <- ggchord_label_choice_conflicts(choices, requests)
+  for (i in seq_along(choices)) choices[[i]]$conflicts <- conflicts[[i]]
 
   rendered <- vector("list", length(requests))
   positions <- vector("list", length(requests))

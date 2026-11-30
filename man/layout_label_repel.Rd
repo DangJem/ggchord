@@ -62,10 +62,16 @@ Declare collision-aware label placement
 }
 \details{
 Layout policies arrange text in physical units while preserving the entity and its anchor. Supply the resulting declaration to a label geometry.
-Inner circular labels prefer radial short leaders. Candidate costs also
-consider text crossings and leader intersections. When a local word
-blocks another annotation, declared outside fallbacks can be evaluated
-together with the perimeter queue. No undeclared region is added.
+Automatic circular feature labels with \code{side = "both"} prefer the
+centre-facing side of their owner. The \code{"inside"} region still constrains
+the complete text footprint relative to the circular reference.
+Crowded neighbours share measured text rings and along-arc candidates,
+preserving source order on each ring. Radial leaders end at the first
+visible glyph they meet. Necessary text crossings use dashed leaders
+below the text; inner routes are not replaced by multi-bend detours.
+Explicit direction, leader style and text fitting remain authoritative.
+Permitted outside alternatives share the perimeter queue, which is
+reflowed for the selected requests. No undeclared region is added.
 }
 \examples{
 library(ggplot2)

@@ -1,5 +1,13 @@
 # ggchord 0.50.0 (development)
 
+- Automatic circular feature labels prefer centre-facing text space and
+  share measured rings and along-arc candidates across crowded neighbours.
+  Source order is retained on each ring. Inner leaders stay simple and
+  radial; necessary text crossings use dashes below the text instead of
+  multi-bend detours. Permitted outside fallbacks join a reflowed perimeter
+  queue. Explicit direction, region preference, fitting and line style remain
+  authoritative.
+
 - Circular inner labels use measured gaps between the drawn bands and
   neighbouring glyphs to choose nearby radii and radial leaders. Joint
   refinement retains the original region, text size and source identity.

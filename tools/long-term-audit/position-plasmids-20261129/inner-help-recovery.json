@@ -1,0 +1,80 @@
+[
+  {
+    "path": "man/fusion_ribbon.Rd",
+    "restored_from": "4ae061da36a1b314b147e0fd9be80739e4beaf1b",
+    "sha256": "ec6221daea3dfd65de18df0d23534c8cc87095f08836cd40b91b7fc6815e71e2",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/fusion_zoom.Rd",
+    "restored_from": "4ae061da36a1b314b147e0fd9be80739e4beaf1b",
+    "sha256": "c2ef3f5174ae313314a6f04d219af8f48f6a0169031d77aa4652cc342ac3e904",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/geom_feature_label_repel.Rd",
+    "restored_from": "aa5e5d1b272bf7eb2ed464d33b796cd951c23184",
+    "sha256": "50244a57e55ef6112b4af7c4a969abf8ba57d4b865cfd27dc466eee6b36e5abf",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/geom_gene_label_repel.Rd",
+    "restored_from": "aa5e5d1b272bf7eb2ed464d33b796cd951c23184",
+    "sha256": "962f2cfd143e44c29a762b3f0055ad2b8800ee1a7b5f23413bee02df5444efde",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/geom_primer_label_repel.Rd",
+    "restored_from": "aa5e5d1b272bf7eb2ed464d33b796cd951c23184",
+    "sha256": "1d9f3a836a6a5f84a620a6c2b729192a8e8456dd775f7330018f14f91f8b6f89",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/geom_seq_center_label.Rd",
+    "restored_from": "aa5e5d1b272bf7eb2ed464d33b796cd951c23184",
+    "sha256": "b7a39867380ac00b4ea2457a2f5b71ed0a9e78954db9d1af3d8c27f9897c1fbb",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/geom_site_label_repel.Rd",
+    "restored_from": "aa5e5d1b272bf7eb2ed464d33b796cd951c23184",
+    "sha256": "a9711852fe3300b829bea51986d90097e059670ee9a2a2ccc022f2354248e795",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/label_layout_fixed.Rd",
+    "restored_from": "fd5e8122a61149877cf8afaf0782fe7dacc7990f",
+    "sha256": "35bc2521b3e70b4af9cb038123d01cc383872e4fa4f1fbac98fb0292447689f6",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/label_layout_repel.Rd",
+    "restored_from": "63ab5d703076c8c9e5827bbcdfbe2815a2ae7fa8",
+    "sha256": "e64067f9cb21153a2d3ba8dff9c1a92e5f82004fd7fd0de40fa5e97e8f3cf2ca",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/magnify_ggchord.Rd",
+    "restored_from": "ad7bb420721233777a1f9591c3f9a1b42bd2dd22",
+    "sha256": "c5673c4cad4cc0812e6e9c415ff19467f4ea183353a808b6fff0e8d5dd3f5a9c",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/scale_seq_position.Rd",
+    "restored_from": "63ab5d703076c8c9e5827bbcdfbe2815a2ae7fa8",
+    "sha256": "7daa9fb5be658075288ca3fd58f8d031e48d3dd84227df1c494d7402ce67e84b",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/scale_track_value.Rd",
+    "restored_from": "0e93649227b9bf95c534239997ae8fa39e89e643",
+    "sha256": "8e3e74f71ee328597ef4f93c2d80137020759e188e0c541713ab13f8ade9d29a",
+    "original_untracked_bytes_verified": false
+  },
+  {
+    "path": "man/track_band.Rd",
+    "restored_from": "ad7bb420721233777a1f9591c3f9a1b42bd2dd22",
+    "sha256": "59e6672875121396d2e85fbd639f5ac6a2cb9f27e6de005757eacd94979e9d38",
+    "original_untracked_bytes_verified": false
+  }
+]

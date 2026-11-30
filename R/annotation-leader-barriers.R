@@ -183,6 +183,10 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
       if (component == "domain_label") {
         label <- geometry[geometry$.component == "text" & geometry$source_row == source, , drop = FALSE]
         if (!NROW(label) || !all(label$.leader_policy %in% "auto")) next
+        # Inner names are placed together with their simple source ray.
+        # Necessary text crossings are drawn below the text as dashed lines;
+        # a visibility-graph detour would destroy that reading relationship.
+        if (label$annotation_side[1L] %in% "inner") next
       }
       leaders <- ggchord_annotation_leader_segments(registry)
       own <- leaders$owner == owner & leaders$component == component & leaders$source == source

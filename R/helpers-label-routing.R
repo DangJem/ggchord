@@ -180,7 +180,7 @@ ggchord_inner_leaders_cross <- function(route, placed) {
 
 # Refine only crowded sectors after the ordinary placement has established
 # feasible labels and leaders. All choices still use the measured geometry.
-ggchord_circular_callout_groups <- function(angle, half_width) {
+ggchord_circular_callout_groups <- function(angle, half_width, max_group = 9L) {
   order <- order(angle)
   angle <- angle[order]
   half_width <- half_width[order]
@@ -193,7 +193,7 @@ ggchord_circular_callout_groups <- function(angle, half_width) {
   groups <- split(order[indices], cumsum(c(TRUE, head(clearance[indices] > 0, -1L))))
   # Divide large sectors into balanced blocks of consecutive neighbours.
   unlist(lapply(groups, function(group) {
-    blocks <- ceiling(length(group) / 9L)
+    blocks <- max(1L, ceiling(length(group) / max_group))
     split(group, floor((seq_along(group) - 1L) * blocks / length(group)))
   }), recursive = FALSE, use.names = FALSE)
 }
@@ -323,7 +323,8 @@ ggchord_callout_bounds_overlap <- function(a, b) {
     a[3L] <= b[4L] + 1e-9 && b[3L] <= a[4L] + 1e-9
 }
 
-ggchord_choose_circular_callouts <- function(options, angles) {
+ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
+    ordered = FALSE) {
   angles <- (angles - angles[1L]) %% (2 * pi)
   costs <- lapply(options, function(x) vapply(x, `[[`, numeric(1L), "cost"))
   tracks <- lapply(options, function(x) vapply(x, `[[`, integer(1L), "track"))
@@ -343,9 +344,9 @@ ggchord_choose_circular_callouts <- function(options, angles) {
         ggchord_inner_leaders_cross(left$line, right$line))
     value <- Inf
     if (!blocked) {
-      reverse <- left$track == right$track &&
+      reverse <- left$track > 0L && left$track == right$track &&
         angles[i] + left$angle > angles[j] + right$angle
-      value <- 6 * ((overlap(left$line_bounds, right$box_bounds) &&
+      value <- if (ordered && reverse) Inf else 6 * ((overlap(left$line_bounds, right$box_bounds) &&
         ggchord_inner_leader_hits(left$line, right$box)) +
         (overlap(right$line_bounds, left$box_bounds) &&
         ggchord_inner_leader_hits(right$line, left$box))) + 3 * reverse
@@ -365,8 +366,31 @@ ggchord_choose_circular_callouts <- function(options, angles) {
     }, numeric(1L))
   }
   track_cost <- function(trial) {
-    used <- unique(vapply(seq_len(n), function(i) tracks[[i]][trial[i]], integer(1L)))
+    used <- unique(vapply(which(trial > 0L), function(i) tracks[[i]][trial[i]], integer(1L)))
+    used <- used[used > 0L]
     3 * max(0, length(used) - 2L)
+  }
+  # A feasible seed can be trapped when three or more neighbours must move
+  # together. Keep several partial assignments so a shared ring can be
+  # released without first accepting an overlapping intermediate layout.
+  beam <- list(list(selected = integer(n), cost = 0))
+  if (beam_width > 0L) for (i in seq_len(n)) {
+    next_beam <- list()
+    for (state in beam) for (a in order(costs[[i]])) {
+      value <- costs[[i]][a]
+      if (i > 1L) for (j in seq_len(i - 1L)) {
+        value <- value + pair_cost(j, i, state$selected[j], a)
+        if (!is.finite(value)) break
+      }
+      if (!is.finite(value)) next
+      trial <- state$selected
+      trial[i] <- a
+      next_beam[[length(next_beam) + 1L]] <- list(selected = trial,
+        cost = state$cost + value + track_cost(trial) - track_cost(state$selected))
+    }
+    if (!length(next_beam)) { beam <- list(); break }
+    rank <- order(vapply(next_beam, `[[`, numeric(1), "cost"))
+    beam <- next_beam[head(rank, beam_width)]
   }
   for (i in c(seq_len(n), rev(seq_len(n)))) {
     others <- setdiff(seq_len(n), i)
@@ -402,6 +426,12 @@ ggchord_choose_circular_callouts <- function(options, angles) {
       }
     }
     selected <- best
+  }
+  if (beam_width > 0L && length(beam)) {
+    total <- sum(vapply(seq_len(n), function(i) costs[[i]][selected[i]], numeric(1))) + track_cost(selected)
+    for (i in seq_len(n - 1L)) for (j in seq.int(i + 1L, n))
+      total <- total + pair_cost(i, j, selected[i], selected[j])
+    if (beam[[1L]]$cost + .25 < total) selected <- beam[[1L]]$selected
   }
   if (any(selected != 1L)) selected else NULL
 }
