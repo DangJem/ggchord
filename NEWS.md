@@ -1,5 +1,14 @@
 # ggchord 0.50.0 (development)
 
+- Circular inner labels use measured gaps between the drawn bands and
+  neighbouring glyphs to choose nearby radii and radial leaders. Joint
+  refinement retains the original region, text size and source identity.
+  Lane gutters use continuous visible runs across the origin and each
+  competing label's own height and padding.
+- Body collision checks use the same periodic contours as circular drawing.
+  Requested gaps between different lanes remain enforced after mapped
+  offsets. Stable label sorting also accepts native-encoded non-ASCII keys.
+
 - Circular outside labels reuse ordered perimeter packing, including local
   side queues and top fans. Their leaders end at the chosen text edge.
   Automatic inner lanes reserve measured space for labels; manual lanes

@@ -250,6 +250,17 @@ ggchord_body_overlap <- function(parts, other) {
 # Use the same profile templates and display runs as the drawing path.
 # Keep paths open so a lollipop stem or a zero-length mark does not gain a
 # spurious filled polygon during collision checking.
+ggchord_body_display_runs <- function(unit, ref) {
+  rows <- unit$contour_cache$render_runs
+  if (!is.null(rows)) return(rows)
+  layout <- ref$layout
+  rows <- ggchord_expand_feature_render_runs(unit$data,
+    lengths = if (isTRUE(layout$collinear)) NULL else layout$sequence_reference$lens,
+    circular = isTRUE(layout$circular))
+  unit$contour_cache$render_runs <- rows
+  rows
+}
+
 ggchord_body_native_contours <- function(unit, center, ref) {
   key <- sprintf("%.17g", center)
   if (exists(key, envir = unit$contour_cache, inherits = FALSE))
@@ -261,12 +272,8 @@ ggchord_body_native_contours <- function(unit, center, ref) {
   curve <- sequence$refs[[id]]
   circular <- isTRUE(layout$circular)
   continuous <- circular && ggchord_closed_reference(curve)
-  rows <- unit$contour_cache$render_runs
-  if (is.null(rows)) {
-    rows <- ggchord_expand_feature_render_runs(unit$data,
-      lengths = if (isTRUE(layout$collinear)) NULL else lens, circular = circular)
-    unit$contour_cache$render_runs <- rows
-  }
+  if (!is.null(curve)) curve$periodic <- continuous
+  rows <- ggchord_body_display_runs(unit, ref)
   stroke <- max(unit$data$.position_outline_mm %||% 0)
   output <- list()
   for (i in seq_len(nrow(rows))) {
@@ -367,15 +374,16 @@ ggchord_body_path_edges <- function(xy, closed) {
   list(a = xy[a, , drop = FALSE], b = xy[b, , drop = FALSE])
 }
 
-ggchord_body_contours_overlap <- function(a, b) {
-  if (!ggchord_body_bbox_overlap(a$bounds, b$bounds)) return(FALSE)
+ggchord_body_contours_overlap <- function(a, b, clearance = 0) {
+  expanded <- a$bounds + clearance * c(-1, 1, -1, 1)
+  if (!ggchord_body_bbox_overlap(expanded, b$bounds)) return(FALSE)
   if (!is.null(b$polygon) && ggchord_point_in_polygon(a$xy[1L, 1L], a$xy[1L, 2L], b$polygon))
     return(TRUE)
   if (!is.null(a$polygon) && ggchord_point_in_polygon(b$xy[1L, 1L], b$xy[1L, 2L], a$polygon))
     return(TRUE)
   x <- ggchord_body_path_edges(a$xy, a$closed)
   y <- ggchord_body_path_edges(b$xy, b$closed)
-  stroke <- max(0, a$stroke + b$stroke)
+  stroke <- max(0, a$stroke + b$stroke + clearance)
   distance2 <- function(p, from, to) {
     delta <- to - from
     v <- sweep(-from, 2L, p, "+")
@@ -407,15 +415,15 @@ ggchord_body_contours_overlap <- function(a, b) {
   FALSE
 }
 
-ggchord_body_footprints_overlap <- function(a, b) {
+ggchord_body_footprints_overlap <- function(a, b, clearance = 0) {
   any(vapply(a, function(x) any(vapply(b, ggchord_body_contours_overlap,
-    logical(1), a = x)), logical(1)))
+    logical(1), a = x, clearance = clearance)), logical(1)))
 }
 
-ggchord_body_local_overlap <- function(unit, center, other, ref) {
+ggchord_body_local_overlap <- function(unit, center, other, ref, clearance = 0) {
   uv <- ggchord_body_footprint(ggchord_body_native_contours(unit, center, ref), ref$units)
   ov <- ggchord_body_footprint(ggchord_body_native_contours(other, other$center, ref), ref$units)
-  ggchord_body_footprints_overlap(uv, ov)
+  ggchord_body_footprints_overlap(uv, ov, clearance)
 }
 
 ggchord_body_error <- function(unit, message) {
@@ -572,8 +580,13 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
       collision <- if (!legal || overlap == "keep") FALSE else any(vapply(
         occupied_here, function(other) {
           if (identical(settings$compact, FALSE) && lane == other$lane) return(TRUE)
-          if (lane != other$lane && abs(center - other$center) >=
-              unit$half + other$half + settings$lane_gap - 1e-8) return(FALSE)
+          gap <- if (lane == other$lane) 0 else settings$lane_gap
+          if (lane != other$lane) {
+            if (abs(center - other$center) >= unit$half + other$half + gap - 1e-8)
+              return(FALSE)
+            if (gap > 0 && ggchord_body_local_overlap(unit, center, other, ref,
+                clearance = gap)) return(TRUE)
+          }
           if (settings$collision == "geometry" && settings$padding == 0)
             return(ggchord_body_local_overlap(unit, center, other, ref))
           ggchord_body_overlap(parts, other$parts)
@@ -626,11 +639,16 @@ ggchord_body_label_demands <- function(plot, inputs, frame, policy) {
     boxes <- ggchord_text_boxes(data, units_per_inch = 25.4)
     chosen <- target[rows[keep], , drop = FALSE]
     lens <- unname(frame$sequence_reference$lens[chosen$accver])
-    positions <- ggchord_feature_label_position(chosen, lens, "middle",
+    anchor <- p$anchor
+    if (anchor == "auto") anchor <- if (identical(p$anchor_role, "primer")) "head" else "middle"
+    positions <- ggchord_feature_label_position(chosen, lens, anchor,
       chosen$.feature_biological_strand %||% chosen$strand)
+    candidates <- c(layout$region, layout$fallback)
+    earlier <- head(candidates, match("inside", candidates) - 1L)
     data.frame(owner = owner, row = rows[keep], pos = positions,
       width = boxes$w, height = boxes$h, padding = layout$padding[1L],
-      may_fit = "on_feature" %in% c(layout$region, layout$fallback))
+      angle = styles$angle[keep], orientation = layout$orientation,
+      may_fit = "on_feature" %in% earlier)
   })
   demands <- ggchord_rbind_fill(demands)
   if (!NROW(demands)) return(list())
@@ -645,27 +663,45 @@ ggchord_body_lane_gutters <- function(placed, ref, central, settings) {
     requests <- lapply(Filter(function(unit) unit$lane == lane, placed), function(unit) {
       labels <- unit$labels
       if (!NROW(labels)) return(NULL)
-      parts <- ggchord_body_parts(unit, ref, "segments", unit$center, 0, ref$metric)
-      rate <- ref$rate(unit$center)
-      span <- max(parts[, 2L] - parts[, 1L]) / rate
-      nearby <- !labels$may_fit | labels$width + 2 * labels$padding > span * .9 |
-        labels$height + 2 * labels$padding > 2 * unit$half
-      labels[nearby, , drop = FALSE]
+      rows <- ggchord_body_display_runs(unit, ref)
+      length <- rows$end - rows$start
+      length[length < 0] <- length[length < 0] + ref$length
+      span <- max(length) / ref$rate(unit$center)
+      tangent <- ref$angle(labels$pos) + pi / 2
+      angle <- labels$angle * pi / 180
+      automatic <- is.na(angle)
+      defaults <- tangent
+      defaults[labels$orientation == "horizontal"] <- 0
+      defaults[labels$orientation == "vertical"] <- pi / 2
+      normal <- labels$orientation == "normal"
+      defaults[normal] <- tangent[normal] - pi / 2
+      angle[automatic] <- defaults[automatic]
+      angle <- angle - tangent
+      width <- abs(cos(angle)) * labels$width + abs(sin(angle)) * labels$height
+      height <- abs(cos(angle)) * labels$height + abs(sin(angle)) * labels$width
+      # An on-feature label has no padding. Reserve corridor space only
+      # for requests that prefer it or exceed the visible run's envelope.
+      needed <- !labels$may_fit | width > span | height > 2 * unit$half
+      data.frame(pos = labels$pos[needed],
+        width = width[needed] + labels$padding[needed],
+        pitch = height[needed] + labels$padding[needed] + .4,
+        radius = rep(ref$radius + unit$center, sum(needed)))
     })
     labels <- ggchord_rbind_fill(requests)
     if (!NROW(labels)) return(0)
-    close <- Filter(function(unit) unit$lane == lane, placed)
-    circumference <- 2 * pi * (ref$radius + max(vapply(close, `[[`, numeric(1), "center")))
-    span <- pmin(.25, (labels$width + 2 * labels$padding) / (2 * circumference))
+    span <- pmin(.25, labels$width / (4 * pi * labels$radius))
     positions <- (labels$pos / ref$length) %% 1
     starts <- positions - span
     ends <- positions + span
-    incoming <- sort(c(starts - 1, starts, starts + 1))
-    outgoing <- sort(c(ends - 1, ends, ends + 1))
-    competing <- findInterval(ends, incoming, left.open = TRUE) -
-      findInterval(starts, outgoing)
-    height <- labels$height + 2 * labels$padding
-    max(competing) * max(height) - settings$lane_gap
+    # Sweep one complete turn, counting each competing label's own
+    # physical row height rather than the tallest label in the lane.
+    from <- c(starts - 1, starts, starts + 1)
+    to <- c(ends - 1, ends, ends + 1)
+    angle <- c(from, to, 0)
+    pitch <- c(rep(labels$pitch, 3L), -rep(labels$pitch, 3L), 0)
+    order <- order(angle, pitch)
+    occupied <- angle[order] >= 0 & angle[order] < 1
+    max(cumsum(pitch[order])[occupied]) + .1 - settings$lane_gap
   }, numeric(1))
   inner_edge <- min(vapply(placed, function(unit) unit$center - unit$half, numeric(1)))
   available <- ref$radius + inner_edge - central$radius_mm - 1

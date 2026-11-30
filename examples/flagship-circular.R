@@ -3,17 +3,25 @@ library(ggplot2)
 library(dplyr)
 library(scales)
 
-draw_reference_map <- function(reference, overview = FALSE) {
+draw_reference_map <- function(reference, overview = FALSE, outside_features = character()) {
   sequence <- as_ggchord_seq(reference$seq_data, topology = "circular")
   features <- reference$features
-  # Keep the full segmented feature table; the label layer follows its lanes.
-  lanes <- position_plasmid_inside(lane_gap = 1.3, order = "priority")
+  # Order complete entities by their actual source segments, as in the
+  # established catalogue. Position still resolves ties by stable source keys.
+  features$placement_span <- vapply(seq_len(nrow(features)), function(i) {
+    segments <- features$segments[[i]]
+    if (is.null(segments) || !nrow(segments)) segments <- features[i, c("start", "end")]
+    sum(ifelse(segments$start <= segments$end,
+      segments$end - segments$start + 1,
+      sequence$length[[1L]] - segments$start + 1 + segments$end))
+  }, numeric(1))
+  lanes <- position_plasmid_inside(clearance = 0.6, lane_gap = 1.3, order = "priority")
   p <- ggchord(sequence) +
     geom_seq(geometry = "double", thickness = 1.4, linewidth = 0.52, colour = "#292826") +
     geom_feature(
       aes(
         fill = feature_color, shape = feature_shape,
-        position_priority = as.integer(type %in% c("CDS", "rep_origin"))
+        position_priority = placement_span
       ),
       data = features, id = "annotations", thickness = 5.3, position = lanes,
       colour = "#393635", linewidth = 0.27, segment_boundaries = TRUE
@@ -32,6 +40,8 @@ draw_reference_map <- function(reference, overview = FALSE) {
     coord_circular(fit = "labels", clip = "off") +
     theme_ggchord_plasmid()
   label_data <- if (overview) filter(features, type %in% c("CDS", "rep_origin")) else features
+  external_labels <- filter(label_data, feature_id %in% outside_features)
+  label_data <- filter(label_data, !feature_id %in% outside_features)
   p <- p +
     geom_feature_label(
       aes(label = label, fill = feature_color),
@@ -41,10 +51,24 @@ draw_reference_map <- function(reference, overview = FALSE) {
       segment_colour = "#77736E", segment_linewidth = 0.20,
       label_layout = layout_label_repel(
         region = "on_feature", fallback = c("inside", "outside"),
-        offset = if (overview) 3 else 1
+        side = if (overview) "positive" else "both",
+        offset = if (overview) 3 else 0
       )
     )
   if (overview) return(p)
+
+  if (nrow(external_labels)) {
+    p <- p +
+      geom_feature_label(
+        aes(label = label, fill = feature_color),
+        data = external_labels, anchor_layer = "annotations", size = 3.3,
+        fontface = "bold", segment_colour = "#77736E", segment_linewidth = 0.20,
+        label_layout = layout_label_repel(
+          region = "outside", orientation = "horizontal",
+          offset = 2.6, fit = "none"
+        )
+      )
+  }
 
   if (nrow(reference$sites)) {
     # Group the labels at shared cut boundaries, retaining the member site IDs.

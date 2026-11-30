@@ -2,7 +2,7 @@
 # Positions and real feature anchors are unchanged; only collided leader pieces
 # can acquire a short deterministic polyline detour.
 ggchord_annotation_text_obstacles <- function(registry, layout, include_axis = TRUE,
-    scale = c(1, 1), endpoints_only = FALSE, include_outer = TRUE) {
+    scale = c(1, 1), endpoints_only = FALSE, include_outer = TRUE, painted = FALSE) {
   all <- list()
   unit <- if (identical(scale, c(1, 1))) layout$text_units_per_inch %||% .35 else 1
   add <- function(text, owner) {
@@ -58,8 +58,30 @@ ggchord_annotation_text_obstacles <- function(registry, layout, include_axis = T
     d <- registry[[owner]]$seq_label
     if (is.data.frame(d) && nrow(d)) add(d, owner)
     d <- registry[[owner]]$domain_label
-    if (is.data.frame(d) && nrow(d))
-      add(d[d$.component %in% "text", , drop = FALSE], owner)
+    if (is.data.frame(d) && nrow(d)) {
+      labels <- d[d$.component %in% "text", , drop = FALSE]
+      if (painted && length(labels$.label_boxes)) {
+        prepared <- which(lengths(labels$.label_boxes) > 0L)
+        for (i in prepared) {
+          box <- labels$.label_boxes[[i]]
+          box <- box[which(is.finite(box$angle) & box$w > 0 & box$h > 0), , drop = FALSE]
+          if (!nrow(box)) next
+          edge <- if (labels$.label_renderer[i] %in% "box") .47 / 25.4 else 0
+          box$ow <- box$w + 2 * edge
+          box$oh <- box$h + 2 * edge
+          dx <- (abs(cos(box$angle)) * box$ow + abs(sin(box$angle)) * box$oh) / 2
+          dy <- (abs(sin(box$angle)) * box$ow + abs(cos(box$angle)) * box$oh) / 2
+          box$xmin <- box$cx - dx; box$xmax <- box$cx + dx
+          box$ymin <- box$cy - dy; box$ymax <- box$cy + dy
+          box$owner <- owner
+          box$source_row <- labels$source_row[i]
+          box$text_object <- labels$request_id[i]
+          all[[length(all) + 1L]] <- box
+        }
+        if (length(prepared)) labels <- labels[-prepared, , drop = FALSE]
+      }
+      add(labels, owner)
+    }
   }
   if (include_axis) {
     axis_layout <- layout
@@ -114,6 +136,7 @@ ggchord_annotation_polygons <- function(registry, scale) {
 ggchord_mark_leader_crossings <- function(registry, layout) {
   paths <- ggchord_annotation_backbones(layout)
   text_boxes <- NULL
+  metric <- ggchord_annotation_metric(layout) * 25.4
   for (id in names(registry)) {
     data <- registry[[id]]$domain_label
     if (!NROW(data)) next
@@ -125,11 +148,12 @@ ggchord_mark_leader_crossings <- function(registry, layout) {
       line <- ggchord_annotation_segments(data[at, , drop = FALSE])
       if (NROW(path))
         data$.leader_crosses_backbone[at] <- ggchord_inner_leaders_cross(line, path)
-      if (isTRUE(layout$circular) && data$annotation_side[at[1L]] %in% "inner") {
+      if (isTRUE(layout$circular)) {
         if (is.null(text_boxes)) text_boxes <- ggchord_annotation_text_obstacles(
-          registry, layout, include_axis = FALSE, include_outer = FALSE)
+          registry, layout, include_axis = FALSE, scale = metric, painted = TRUE)
         other <- !(text_boxes$owner %in% id & text_boxes$source_row %in% data$source_row[at[1L]])
-        data$.leader_crosses_text[at] <- ggchord_inner_leader_hits(line,
+        physical_line <- ggchord_annotation_segments(data[at, , drop = FALSE], metric)
+        data$.leader_crosses_text[at] <- ggchord_inner_leader_hits(physical_line,
           text_boxes[other, , drop = FALSE])
       }
     }

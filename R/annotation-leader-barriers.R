@@ -89,24 +89,91 @@ ggchord_annotation_leader_roots <- function(registry) {
     x1 = numeric(), y1 = numeric())
 }
 
-# Route collided annotation callouts around text and all other leaders.
-# Positions, directed chain endpoints and source membership remain unchanged.
+# Only add groups met by a proposal. Final validation also checks rotated
+# outlines, so axis-aligned visibility bounds only guide the search.
+ggchord_search_annotation_detour <- function(start, end, obstacles, barriers, canvas,
+    groups, clearance) {
+  active <- which(ggchord_route_segment_hits(start, end, obstacles))
+  barrier_groups <- paste(barriers$owner, barriers$component, barriers$source, sep = '\r')
+  active_barriers <- which(ggchord_route_segment_crossings(start, end, barriers))
+  active_barriers <- which(barrier_groups %in% barrier_groups[active_barriers])
+  for (attempt in seq_len(length(unique(groups)) + length(unique(barrier_groups)) + 1L)) {
+    route <- ggchord_route_shortest(start, end, obstacles[active, , drop = FALSE],
+      canvas, clearance = clearance, barriers = barriers[active_barriers, , drop = FALSE])
+    if (is.null(route)) return(NULL)
+    touched <- unique(unlist(lapply(seq_len(nrow(route) - 1L), function(i)
+      which(ggchord_route_segment_hits(route[i, ], route[i + 1L, ], obstacles)))))
+    crossed <- unique(unlist(lapply(seq_len(nrow(route) - 1L), function(i)
+      which(ggchord_route_segment_crossings(route[i, ], route[i + 1L, ], barriers)))))
+    if (!length(touched) && !length(crossed)) return(route)
+    newer <- which(groups %in% groups[union(active, touched)])
+    newer_barriers <- which(barrier_groups %in% barrier_groups[union(active_barriers, crossed)])
+    if (length(newer) <= length(active) && length(newer_barriers) <= length(active_barriers)) break
+    active <- newer
+    active_barriers <- newer_barriers
+  }
+  NULL
+}
+
+ggchord_leader_polyline_segments <- function(route) {
+  data.frame(x0 = head(route[, 1L], -1L), y0 = head(route[, 2L], -1L),
+    x1 = tail(route[, 1L], -1L), y1 = tail(route[, 2L], -1L))
+}
+
+# A detour may reach the target from the other side. End at the first
+# painted edge it reaches, before it can pass through its own text.
+ggchord_stop_detour_at_label <- function(route, boxes, gap) {
+  segments <- ggchord_leader_polyline_segments(route)
+  if (!ggchord_inner_leader_hits(segments, boxes)) return(route)
+  for (i in seq_len(nrow(segments))) {
+    hits <- ggchord_inner_leader_intervals(segments[i, , drop = FALSE], boxes)
+    if (!nrow(hits)) next
+    delta <- route[i + 1L, ] - route[i, ]
+    end <- min(hits$start) - gap / sqrt(sum(delta^2))
+    if (end <= 0) return(if (i > 1L) route[seq_len(i), , drop = FALSE] else NULL)
+    route <- route[seq_len(i + 1L), , drop = FALSE]
+    route[i + 1L, ] <- route[i, ] + end * delta
+    return(route)
+  }
+  route
+}
+
+# Route collided annotation callouts around text and other leaders.
+# Text positions and directed source attachments stay fixed.
 ggchord_detour_crossing_leaders <- function(registry, layout) {
   crosses <- function(path, others) nrow(others) > 0L && any(vapply(seq_len(nrow(path)), function(i)
     any(ggchord_route_segment_crossings(c(path$x1[i], path$y1[i]),
       c(path$x2[i], path$y2[i]), others)), logical(1)))
   leaders <- ggchord_annotation_leader_segments(registry)
   if (!nrow(leaders)) return(registry)
-  boxes <- ggchord_annotation_text_obstacles(registry, layout)
-  units <- layout$text_units_per_inch %||% .35
-  clearance <- .25*units/25.4
-  extent <- range(c(boxes$xmin, boxes$xmax, boxes$ymin, boxes$ymax,
-    leaders$x1, leaders$y1, leaders$x2, leaders$y2), finite = TRUE)
-  margin <- max(clearance*4, diff(extent)*.05)
-  origin <- rep(extent[1]-margin, 2); canvas <- rep(diff(extent)+2*margin, 2)
-  for (owner in names(registry)) for (component in c('gene_label_repel', 'restriction_site', 'domain_label')) {
+  routing_context <- function(current) {
+    metric <- if (current) ggchord_annotation_metric(layout) * 25.4 else c(1, 1)
+    units <- if (current) 1 else layout$text_units_per_inch %||% .35
+    boxes <- ggchord_annotation_text_obstacles(registry, layout, scale = metric, painted = current)
+    clearance <- .25 * units / 25.4
+    extent <- range(c(boxes$xmin, boxes$xmax, boxes$ymin, boxes$ymax,
+      leaders$x1 / metric[1L], leaders$y1 / metric[2L],
+      leaders$x2 / metric[1L], leaders$y2 / metric[2L]), finite = TRUE)
+    margin <- max(clearance * 4, diff(extent) * .05)
+    list(metric = metric, units = units, boxes = boxes, clearance = clearance,
+      origin = rep(extent[1L] - margin, 2L), canvas = rep(diff(extent) + 2 * margin, 2L))
+  }
+  components <- intersect(c("gene_label_repel", "restriction_site", "domain_label"),
+    leaders$component)
+  contexts <- list()
+  if ("domain_label" %in% components) contexts$current <- routing_context(TRUE)
+  if (any(components != "domain_label")) contexts$legacy <- routing_context(FALSE)
+  for (owner in names(registry)) for (component in components) {
     geometry <- registry[[owner]][[component]]
     if (!is.data.frame(geometry) || !nrow(geometry)) next
+    current <- component == "domain_label"
+    context <- if (current) contexts$current else contexts$legacy
+    metric <- context$metric
+    units <- context$units
+    boxes <- context$boxes
+    clearance <- context$clearance
+    origin <- context$origin
+    canvas <- context$canvas
     if (component == "gene_label_repel" && "label_layout" %in% names(geometry) &&
         any(geometry$label_layout %in% "feature")) next
     sources <- if (component %in% c('gene_label_repel', 'domain_label'))
@@ -122,8 +189,9 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
       path <- leaders[own, , drop = FALSE]; others <- leaders[!own, , drop = FALSE]
       if (!nrow(path)) next
       own_text <- boxes$owner == owner & !is.na(boxes$source_row) & boxes$source_row == source
-      native_segments <- data.frame(x0 = path$x1, y0 = path$y1, x1 = path$x2, y1 = path$y2)
-      text_blocked <- ggchord_inner_leader_hits(native_segments, boxes[!own_text, , drop = FALSE])
+      segments <- data.frame(x0 = path$x1 / metric[1L], y0 = path$y1 / metric[2L],
+        x1 = path$x2 / metric[1L], y1 = path$y2 / metric[2L])
+      text_blocked <- ggchord_inner_leader_hits(segments, boxes[!own_text, , drop = FALSE])
       if (!text_blocked && !crosses(path, others)) next
       # Infer directed chain ends from adjacency, rather than guessing from
       # radius, text distance or the storage order of replacement segments.
@@ -138,42 +206,29 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
         obstacles$xmin <- obstacles$xmin-origin[1]; obstacles$xmax <- obstacles$xmax-origin[1]
         obstacles$ymin <- obstacles$ymin-origin[2]; obstacles$ymax <- obstacles$ymax-origin[2]
         barriers <- others
-        barriers$x1 <- barriers$x1-origin[1]; barriers$x2 <- barriers$x2-origin[1]
-        barriers$y1 <- barriers$y1-origin[2]; barriers$y2 <- barriers$y2-origin[2]
+        barriers$x1 <- barriers$x1 / metric[1L] - origin[1L]
+        barriers$x2 <- barriers$x2 / metric[1L] - origin[1L]
+        barriers$y1 <- barriers$y1 / metric[2L] - origin[2L]
+        barriers$y2 <- barriers$y2 / metric[2L] - origin[2L]
         groups <- boxes$text_object[!own_text]
-        active <- which(ggchord_route_segment_hits(start-origin, end-origin, obstacles))
-        barrier_groups <- paste(barriers$owner, barriers$component, barriers$source, sep = '\r')
-        active_barriers <- which(ggchord_route_segment_crossings(start-origin, end-origin, barriers))
-        active_barriers <- which(barrier_groups %in% barrier_groups[active_barriers])
-        route <- NULL
-        # Add only text objects touched by trial routes. Every accepted route
-        # still clears the full obstacle set; distant glyph corners need not
-        # inflate the initial visibility graph.
-        for (attempt in seq_len(length(unique(groups))+length(unique(barrier_groups))+1L)) {
-          route <- ggchord_route_shortest(start-origin, end-origin,
-            obstacles[active, , drop = FALSE], canvas,
-            clearance = clearance, barriers = barriers[active_barriers, , drop = FALSE])
-          if (is.null(route)) break
-          touched <- unique(unlist(lapply(seq_len(nrow(route)-1L), function(k)
-            which(ggchord_route_segment_hits(route[k, ], route[k+1L, ], obstacles))), use.names = FALSE))
-          crossed <- unique(unlist(lapply(seq_len(nrow(route)-1L), function(k)
-            which(ggchord_route_segment_crossings(route[k, ], route[k+1L, ], barriers))), use.names = FALSE))
-          if (!length(touched) && !length(crossed)) break
-          newer <- which(groups %in% groups[union(active, touched)])
-          newer_barriers <- which(barrier_groups %in% barrier_groups[union(active_barriers, crossed)])
-          route <- NULL
-          if (length(newer) <= length(active) && length(newer_barriers) <= length(active_barriers)) break
-          active <- newer
-          active_barriers <- newer_barriers
-        }
-        if (!is.null(route)) {
-          route <- sweep(route, 2, origin, '+')
-          segments <- data.frame(x0 = head(route[, 1], -1), y0 = head(route[, 2], -1),
-            x1 = tail(route[, 1], -1), y1 = tail(route[, 2], -1))
-          old_length <- sum(sqrt((path$x2-path$x1)^2+(path$y2-path$y1)^2))
-          new_length <- sum(sqrt((segments$x1-segments$x0)^2+(segments$y1-segments$y0)^2))
-          trial <- data.frame(x1 = segments$x0, y1 = segments$y0,
-            x2 = segments$x1, y2 = segments$y1)
+        old_length <- sum(sqrt((segments$x1 - segments$x0)^2 + (segments$y1 - segments$y0)^2))
+        # A fixed endpoint can sit in the auxiliary AABB buffer while it is
+        # outside the paint. Tighten only the search margin on a retry.
+        padding <- if (current) clearance * c(1, .5, .1) else clearance
+        for (buffer in padding) {
+          route <- ggchord_search_annotation_detour(start / metric - origin, end / metric - origin,
+            obstacles, barriers, canvas, groups, buffer)
+          if (is.null(route)) next
+          route <- sweep(route, 2L, origin, '+')
+          if (current) route <- ggchord_stop_detour_at_label(route, boxes[own_text, , drop = FALSE],
+            .05 / 25.4)
+          if (is.null(route)) next
+          physical <- ggchord_leader_polyline_segments(route)
+          new_length <- sum(sqrt((physical$x1 - physical$x0)^2 + (physical$y1 - physical$y0)^2))
+          route <- sweep(route, 2L, metric, '*')
+          route[1L, ] <- start
+          segments <- ggchord_leader_polyline_segments(route)
+          trial <- data.frame(x1 = segments$x0, y1 = segments$y0, x2 = segments$x1, y2 = segments$y1)
           # Recheck all text, including the final label: contact at its edge
           # is allowed, running through its interior is not.
           inside <- TRUE
@@ -183,7 +238,7 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
               all(rowSums(route^2) <= radius^2 + 1e-8)
           }
           if (inside && new_length <= old_length*3+5*units/25.4 && !crosses(trial, others) &&
-              !ggchord_inner_leader_hits(segments, boxes)) {
+              !ggchord_inner_leader_hits(physical, boxes)) {
             if (component %in% c('gene_label_repel', 'domain_label')) {
               at <- which(geometry$.component %in% c('segment', 'leader') & geometry$source_row == source)
               replacement <- geometry[rep(at[1], nrow(segments)), , drop = FALSE]
@@ -198,6 +253,7 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
             }
             geometry <- ggchord_rbind_fill(list(geometry[-at, , drop = FALSE], replacement))
             status <- if (text_blocked) 'text_detour' else 'crossing_detour'
+            break
           }
         }
       }
