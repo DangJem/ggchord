@@ -2,6 +2,9 @@ pkgload::load_all(quiet=TRUE,helpers=FALSE)
 root <- Sys.getenv("GGCHORD_PLASMID_AUDIT", "tools/long-term-audit/position-plasmids-20261129")
 folders <- commandArgs(trailingOnly = TRUE)
 if (!length(folders)) folders <- c("old","before","matched","after","matched-after")
+# Match the physical width of the gallery's ggplot2 polygon strokes.
+# Older audit CSVs used .27 mm directly and remain archival observations.
+stroke_mm <- .27 * ggplot2::.pt * 25.4 / 96
 reports <- list()
 pairs <- list()
 details <- list()
@@ -14,10 +17,9 @@ for (folder in folders) for (file in list.files(file.path(root, folder), pattern
   if (!nrow(g)) next
   slug <- sub("[.]rds$","",basename(file))
   metric <- l$render_context$units_per_mm
-  widths <- structure(rep(.27, nrow(g)), names = NULL)
   radius <- sqrt((g$x / metric[1L])^2 + (g$y/metric[2L])^2)
-  min_r <- tapply(radius - widths/2,g$lane,min)
-  max_r <- tapply(radius + widths/2,g$lane,max)
+  min_r <- tapply(radius - stroke_mm / 2,g$lane,min)
+  max_r <- tapply(radius + stroke_mm / 2,g$lane,max)
   centers <- tapply(-g$normal_offset / mean(metric),g$lane,mean)
   boundary <- l$backbone_bounds$inner[1L]/mean(metric)
   fresh <- data.frame(recipe=folder, id=slug, features=length(unique(g$feature_id)),
@@ -31,7 +33,7 @@ for (folder in folders) for (file in list.files(file.path(root, folder), pattern
   contours <- lapply(by_unit, function(d) {
     p <- lapply(split(d, d$group), function(piece) {
       list(xy=as.matrix(piece[c("x","y")]),
-        closed=nrow(piece)>2L && !all(piece$.shape_paint %in% "path"),stroke=.27/2)
+        closed=nrow(piece)>2L && !all(piece$.shape_paint %in% "path"),stroke=stroke_mm / 2)
     })
     ggchord_body_footprint(p,metric)
   })
@@ -45,8 +47,8 @@ for (folder in folders) for (file in list.files(file.path(root, folder), pattern
     at <- which(seq_along(lane) > i)
     hit <- at[vapply(at,function(j)ggchord_body_footprints_overlap(contours[[i]],contours[[j]]),logical(1))]
     if (!length(hit)) return(NULL)
-    data.frame(recipe=folder,id=slug,lane=lane[i], other_lane=lane[hit],
-      a=as.character(by_unit[[i]]$label[1]), b=vapply(by_unit[hit],function(x)as.character(x$label[1]),character(1)),
+    data.frame(recipe=folder,id=slug,lane=unname(lane[i]), other_lane=unname(lane[hit]),
+      a=as.character(by_unit[[i]]$label[1]), b=vapply(unname(by_unit[hit]),function(x)as.character(x$label[1]),character(1)),
       fill_contact=vapply(hit,function(j)ggchord_body_footprints_overlap(fill_only[[i]],fill_only[[j]]),logical(1)),
       stringsAsFactors=FALSE)
   })

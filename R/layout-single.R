@@ -562,6 +562,9 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     head[lollipops] <- 1.16 * gene_data_layout$.feature_width[lollipops]
     head[is.na(head)] <- gene_data_layout$.feature_width[is.na(head)]
     tail <- gene_data_layout$.feature_tail_width %||% NA_real_
+    # Feature polygons use ggplot2 strokes, which grid sends to devices in
+    # 1/96-inch line units. Physical lane gaps remain in millimetres.
+    if (circular) lift <- lift * ggplot2::.pt * 25.4 / 96
     gene_data_layout$.position_outline_mm <- rep(lift, nrow(gene_data_layout))
     gene_data_layout$.feature_clearance_width <- pmax(gene_data_layout$.feature_width, head, tail,
       na.rm = TRUE) +

@@ -1,0 +1,34 @@
+{
+  "baseline": "6fdb6abc",
+  "before": "0b6eb57b",
+  "R": "4.6.0",
+  "ggplot2": "4.0.3",
+  "ragg": "1.5.2",
+  "input_sha256": {
+    "R/annotation-candidates.R": "5f416dfdb6a91a277a5ed1b36d9920aea8f79ba01e54891dfb8131edebdad96e",
+    "R/annotation-inner-layout.R": "e396df1b033508db018aad03fc917069117a5dba050a821d2b0476cda5e9976d",
+    "R/layout-single.R": "5180910497ec376b1ea3edfcc1b934266bab6c865ef88ba97312d9e0b0d74051",
+    "examples/flagship-circular.R": "b0d146d18351686a053d8df7667fdfdee457c7440a2208547f5b2b1bb6cd4bd7",
+    "data/flagship_circular_example.rda": "efbe6e803c5cd1a11374778f055ef3d5baef798ce073fd8c2e9d7543fd3c6f05",
+    "tools/long-term-audit/position-plasmids-20261129/manifest.json": "db82abbb8352522e1b989521f0e724676e40a7e0e660eb3a47b3e4ff12f61348",
+    "tools/long-term-audit/position-plasmids-20261129/render.R": "44f2ca07a7acdeb9ecda490bdf72c3affa4fca166416eecfcfcf4604ac312ad1",
+    "tools/long-term-audit/position-plasmids-20261129/compare.R": "aecce000cffcbb13a602ab653c8e2be1039ebeebe83ef38be8bf222de90d39bd",
+    "tools/long-term-audit/position-plasmids-20261129/body-layout-audit.R": "95e8e04db3dc3f4c14032d3d29e10ea4325f02346d4e76b950981b692f70051e"
+  },
+  "repaired_png_sha256": {
+    "pBR322": "9d3fb7d700861b8efb3f172f6508cafbd0addd083ba610be4eef6bdeac39bce5",
+    "pBluescript-II-SK": "f885541e5bcc85935a00ce4d523df7c573e88d83043142008144f74fcdb6aaa9",
+    "pCAMBIA1300": "3f4915e6fb5949dbd3a259eb0c068d566ce32449533db444226d4d4d660f5627",
+    "pDONR221": "345e858f76d6a47dfa0caf49bde62c43e700502c56c51d4b29230ec539c0a9b5",
+    "pET-28a": "942ecab7bdc4a871a46d1a73e6101eef015b7bbb9ff925665d69d59937d0e8b6",
+    "pETDuet-1": "52ce3e1b97297df12419bb72d1b38013cc0d2c7750760c6f1077bc21c6da3caa",
+    "pEarleyGate-201": "b0368b236083f34911bd7211a48528b5fac9d314cc79ccb4138aea95e165f4b9",
+    "pSB1C3": "5a6bbaf89bf2820c57702f382899dde04f3f485c0d3b0fcf1cd8eccfbc67f5a6",
+    "pSpCas9-BB--2A-GFP-PX458": "89caaa84d48890c3614c9dbaaffbc95c1891c9185d8390d4cc840ed962bd91af",
+    "pTRE-Tight-BI": "cdc5c5bc079e7b1358e550537cc1ae6fa2b0a542af55e361b81881b27a7ce9a1",
+    "pTRIPZ": "c529f1dcea92ce49a6dbd93e423f95a108ac0b57f54187519dfbf607622f5a28",
+    "pUC19": "57d96bab6099a4179acbf9cfaf1b17a10e874a4a8472301957dd333789f0fc55",
+    "pcDNA3.1": "575d0a07f16de193974837505362acdd0a8fcf74a8d5c94c513f370abd998eae"
+  },
+  "readme_png_sha256": "3b2f7d648e177654cd8a27b54e10cad78b6d028979d6ea15dddd66697d874e79"
+}

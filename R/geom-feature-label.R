@@ -90,6 +90,8 @@ layout_label_fixed <- function(orientation = "feature", side = "positive",
 #'   Automatic circular feature labels with `side = "both"` prefer the
 #'   centre-facing side of their owner. The `"inside"` region still constrains
 #'   the complete text footprint relative to the circular reference.
+#'   The closest row is measured from the visible owner edge, with additional
+#'   rows in the gaps between feature bands.
 #'   Crowded neighbours share measured text rings and along-arc candidates,
 #'   preserving source order on each ring. Radial leaders end at the first
 #'   visible glyph they meet. Necessary text crossings use dashed leaders

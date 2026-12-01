@@ -22,3 +22,5 @@ git show 0b6eb57b:tools/long-term-audit/position-plasmids-20261129/inner-final/p
 当前代码的重新绘制使用 [十三图脚本](render.R)，并将输出指向临时目录。脚本依赖
 本目录的清单及冻存配方。比较或重做验证时，按[十三图记录](report.md)指定旧源码，
 生成旧版并保留各版设备、尺寸和数据口径。
+
+2026-12-01 的重绘命令与测量见[圈内文字道复核](inner-corridors-20261201.md)。

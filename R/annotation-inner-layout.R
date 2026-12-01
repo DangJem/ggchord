@@ -207,6 +207,46 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources) {
   choices
 }
 
+# A joint inside solution may retain an outward seed when neighbouring
+# inward rays are blocked. Prefer a declared exterior fallback to pointing
+# back toward the backbone from the wrong side of an interior owner.
+ggchord_label_recover_owner_side <- function(choices, requests, layout, resources, sequence) {
+  if (!isTRUE(layout$circular)) return(choices)
+  metrics <- resources$metrics
+  outward <- vapply(seq_along(choices), function(i) {
+    r <- requests[[i]]
+    selected <- choices[[i]]
+    identical(selected$region, "inside") && r$kind == "feature" &&
+      !is.na(r$record$anchor_owner) && identical(r$record$body_region, "inside") &&
+      !r$style_locked && r$leader == "auto" && r$strategy$side == "both" &&
+      "outside" %in% r$regions &&
+      sqrt(sum((c(selected$row$x, selected$row$y) / metrics)^2)) >
+        sqrt(sum(r$display^2)) + 1e-8
+  }, logical(1))
+  if (!any(outward)) return(choices)
+  exterior <- which(outward | vapply(choices, function(x)
+    identical(x$region, "outside"), logical(1)))
+  proposed <- lapply(requests[exterior], function(r) {
+    r$regions <- "outside"
+    r
+  })
+  resources$outer_seeds <- ggchord_label_outer_seeds(proposed, layout, resources)
+  for (i in sequence[outward[sequence]]) {
+    others <- setdiff(seq_along(choices), i)
+    occupied <- ggchord_label_occupied_choices(choices, requests, others)
+    resources$leaders <- ggchord_rbind_fill(lapply(choices[others], `[[`, "route")) %||%
+      data.frame(x0 = numeric(), y0 = numeric(), x1 = numeric(), y1 = numeric())
+    request <- requests[[i]]
+    request$regions <- "outside"
+    alternative <- ggchord_label_pick(request, layout, resources, occupied)
+    if (is.null(alternative$row) || length(alternative$conflicts)) next
+    alternative$rejected <- choices[[i]]$rejected
+    alternative$rejected["inside"] <- "owner_side_preference"
+    choices[[i]] <- alternative
+  }
+  choices
+}
+
 # Hypothetical fallbacks must not leave holes in the final perimeter queue.
 # Reflow only the selected outside requests, keeping the shared inside result.
 ggchord_label_reflow_outer <- function(choices, requests, layout, resources, sequence) {

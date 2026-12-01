@@ -561,27 +561,67 @@ ggchord_label_inner_neighbours <- function(requests, sequence) {
   setNames(out, vapply(requests[at], function(r) r$row$request_id, character(1)))
 }
 
-ggchord_label_inner_slide <- function(slots, radius, width, neighbour) {
-  if (!length(neighbour)) return(slots)
-  shallow <- slots$along == 0 & slots$side < 0 &
-    slots$reach <= min(c(Inf, slots$reach[slots$side < 0])) + 1e-8
-  if (!any(shallow)) return(slots)
-  near <- slots[shallow, , drop = FALSE]
-  at <- radius - near$reach
-  available <- function(i) {
-    data <- neighbour[[i]]
-    if (is.null(data)) Inf else at * data[["angle"]] - data[["reserve"]]
+# Reuse the circular callout spacing that preceded the Position refactor.
+# These are proposals in physical units. The shared solver still validates
+# the final glyph footprint, owner, direction and declared region.
+ggchord_label_inward_slots <- function(request, radius, boundary, center, bands,
+    dimensions, neighbour, depth, text_size, owner_edge) {
+  if (!NROW(bands) || !is.finite(radius) || radius <= 0) return(NULL)
+  mm <- 1 / 25.4
+  strategy <- request$strategy
+  offset <- strategy$offset * mm
+  size <- text_size * mm
+  clearance <- .55 * size + .45 * mm
+  pitch <- size + (.45 + strategy$padding) * mm
+  upper <- pmin(bands[, "outer"] - clearance, boundary - clearance, radius - offset)
+  lower <- pmax(bands[, "inner"] + clearance, center + clearance)
+  eligible <- which(is.finite(bands[, "outer"]) & upper >= lower &
+    bands[, "outer"] < radius)
+  preferred <- unlist(lapply(eligible, function(i) {
+    start <- upper[i] - min((upper[i] - lower[i]) / 2, .35 * size)
+    start - seq.int(0L, min(9L, floor((start - lower[i]) / pitch))) * pitch
+  }), use.names = FALSE)
+  # First offer the normal near-owner row at this source angle. A body
+  # on a deeper lane in a distant sector must not push this label inward.
+  # Any local obstruction still rejects the complete glyph footprint.
+  if (is.finite(owner_edge))
+    preferred <- c(min(boundary, owner_edge) - clearance - .35 * size, preferred)
+  preferred <- radius - preferred
+  preferred <- sort(unique(preferred[preferred > offset & preferred <= depth &
+    radius - preferred >= center + clearance]))
+  reach <- offset + seq(0, min(18 * mm, max(0, radius - offset - center),
+    max(0, depth - offset)), by = max(size / 2, .5 * mm))
+  if (length(preferred)) reach <- reach[reach >= preferred[1L]]
+  steps <- if (strategy$side == "both" && "outside" %in% request$regions)
+    c(0, -.3, .3, -.6, .6, -1.25, 1.25) else
+    c(0, -.3, .3, -.6, .6, -1.25, 1.25, -2.1, 2.1, -3, 3)
+  slots <- expand.grid(reach = sort(unique(c(preferred, reach))), along = steps * size)
+  slots$side <- rep(-1, nrow(slots))
+  if (!nrow(slots)) return(NULL)
+  cost <- slots$reach + .3 * abs(slots$along)
+  if (length(neighbour) && length(preferred)) {
+    at <- radius - preferred[1L]
+    available <- function(i) {
+      entry <- neighbour[[i]]
+      if (is.null(entry)) Inf else at * entry[["angle"]] - entry[["reserve"]]
+    }
+    low <- dimensions[1L] / 2 - available(1L)
+    high <- available(2L) - dimensions[1L] / 2
+    shift <- if (low <= high) max(low, min(0, high)) else (low + high) / 2
+    shift <- max(-.44 * dimensions[1L], min(.44 * dimensions[1L], shift))
+    if (is.finite(shift) && abs(shift) > .2 * mm) {
+      local <- abs(slots$reach - preferred[1L]) < 1e-8
+      cost[local] <- slots$reach[local] + .3 * abs(slots$along[local] - shift)
+      slots <- rbind(slots, data.frame(reach = preferred[1L], along = shift, side = -1))
+      cost <- c(cost, preferred[1L])
+    }
   }
-  low <- width / 2 - available(1L)
-  high <- available(2L) - width / 2
-  shift <- ifelse(low <= high, pmax(low, pmin(0, high)), (low + high) / 2)
-  near$along <- pmax(-.44 * width, pmin(.44 * width, shift))
-  keep <- is.finite(near$along) & abs(near$along) > .2 / 25.4
-  rbind(near[keep, , drop = FALSE], slots)
+  slots[order(cost, abs(slots$along)), , drop = FALSE]
 }
 
 ggchord_label_slots <- function(request, region, arrangement, frame, metrics, dimensions,
-    center_radius, inner_tracks = NULL, inner_neighbours = NULL) {
+    center_radius, inner_tracks = NULL, inner_neighbours = NULL,
+    text_size = request$row$size, owner_edge = NA_real_) {
   strategy <- request$strategy
   anchor <- request$display
   normal <- request$normal
@@ -653,9 +693,11 @@ ggchord_label_slots <- function(request, region, arrangement, frame, metrics, di
   # a shorter outward hop must not consume that preference.
   inward <- region == "inside" && strategy$side == "both" && request$kind == "feature"
   slots <- slots[order(if (inward) slots$side > 0 else rep(FALSE, nrow(slots)), cost), , drop = FALSE]
-  if (region == "inside" && request$leader == "auto")
-    slots <- ggchord_label_inner_slide(slots, sqrt(sum(anchor^2)),
-      dimensions[1L], inner_neighbours)
+  if (inward && request$leader == "auto" && !is.na(request$record$anchor_owner)) {
+    preferred_slots <- ggchord_label_inward_slots(request, radius, boundary,
+      center_radius / 25.4, inner_tracks, dimensions, inner_neighbours, depth, text_size, owner_edge)
+    slots <- unique(rbind(preferred_slots, slots))
+  }
   xy <- matrix(anchor, nrow = nrow(slots), ncol = 2, byrow = TRUE) +
     outer(slots$side * slots$reach, normal)
   if (is.null(frame)) {
@@ -819,6 +861,14 @@ ggchord_label_pick <- function(request, layout, resources, occupied) {
     d$source_row <- 1L
     d
   })
+  owner_edge <- NA_real_
+  if (!is.null(frame) && "inside" %in% request$regions && length(own_polygons) &&
+      request$kind == "feature" && request$leader == "auto" &&
+      request$strategy$side == "both" && !request$anchor %in% c("head", "tail")) {
+    attachment <- ggchord_feature_label_attachment(data.frame(anchor_x = request$display[1L],
+      anchor_y = request$display[2L], source_row = 1L), own_polygons, FALSE, 1)
+    owner_edge <- sqrt(attachment$anchor_x^2 + attachment$anchor_y^2)
+  }
   rejected <- character()
   permitted_conflict <- NULL
   routed_best <- NULL
@@ -879,7 +929,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied) {
       dimensions <- c(measured$w, measured$h)
       slots <- ggchord_label_slots(request, region, arrangement, frame, resources$metrics,
         dimensions, resources$center_radius, resources$inner_tracks[[request$row$accver]],
-        resources$inner_neighbours[[request$row$request_id]])
+        resources$inner_neighbours[[request$row$request_id]], variant$size, owner_edge)
       slots$vjust <- .5
       slots$arrangement <- arrangement
       slots$route_x <- slots$route_y <- NA_real_
@@ -1030,12 +1080,12 @@ ggchord_label_leader_route <- function(request, candidate, resources,
   text <- c(candidate$row$x, candidate$row$y) / resources$metrics
   if (request$leader == "auto" && candidate$region == "inside" && request$kind == "feature") {
     direction <- request$normal * if (sum((text - attachment) * request$normal) < 0) -1 else 1
-    boxes <- candidate$box
+    boxes <- ggchord_label_route_boxes(candidate$box)
     glyphs <- candidate$row$.label_glyphs[[1L]]
     if (NROW(glyphs)) boxes <- boxes[nzchar(trimws(glyphs$text)), , drop = FALSE]
     corners <- ggchord_boxes_corners(boxes)
     if (nrow(corners)) {
-      clearance <- .2 / 25.4
+      clearance <- .25 / 25.4
       reach <- max(sqrt(rowSums(sweep(corners, 2L, attachment)^2))) + clearance
       end <- attachment + direction * reach
       ray <- data.frame(x0 = attachment[1L], y0 = attachment[2L], x1 = end[1L], y1 = end[2L])
@@ -1225,6 +1275,7 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
     }
   }
   if (refine_again) choices <- ggchord_label_refine_inner(choices, requests, layout, resources)
+  choices <- ggchord_label_recover_owner_side(choices, requests, layout, resources, order)
   after_outside <- which(vapply(choices, function(x) identical(x$region, "outside"), logical(1)))
   if (!identical(seeded_outside, after_outside))
     choices <- ggchord_label_reflow_outer(choices, requests, layout, resources, order)

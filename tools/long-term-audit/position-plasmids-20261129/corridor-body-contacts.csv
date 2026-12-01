@@ -1,0 +1,32 @@
+"recipe","id","lane","other_lane","a","b","fill_contact"
+"old","pBluescript-II-SK",0,0,"AmpR","AmpR promoter",FALSE
+"old","pBR322",0,0,"AmpR","AmpR promoter",FALSE
+"old","pCAMBIA1300",1,1,"M13 fwd","MCS",FALSE
+"old","pcDNA3.1",0,0,"CMV enhancer","CMV promoter",FALSE
+"old","pcDNA3.1",0,0,"AmpR","AmpR promoter",FALSE
+"old","pDONR221",0,0,"CmR","cat promoter",FALSE
+"old","pEarleyGate-201",0,0,"TMV Ω","ATG",FALSE
+"old","pEarleyGate-201",0,0,"TMV Ω","HA",FALSE
+"old","pEarleyGate-201",0,0,"ATG","HA",FALSE
+"old","pEarleyGate-201",0,0,"HA","attR1",FALSE
+"old","pET-28a",0,0,"6xHis","MCS",FALSE
+"old","pET-28a",0,0,"lac operator","T7 promoter",FALSE
+"old","pET-28a",0,0,"lacI promoter","lacI",FALSE
+"old","pETDuet-1",0,0,"lac operator","T7 promoter",FALSE
+"old","pETDuet-1",0,0,"T7 promoter","lac operator",FALSE
+"old","pETDuet-1",0,0,"AmpR","AmpR promoter",FALSE
+"old","pETDuet-1",0,0,"lacI","lacI promoter",FALSE
+"old","pSB1C3",0,0,"BioBrick suffix","his operon terminator",FALSE
+"old","pSB1C3",0,0,"BioBrick suffix","BioBrick prefix",FALSE
+"old","pSpCas9-BB--2A-GFP-PX458",0,0,"gRNA scaffold","polIII terminator",FALSE
+"old","pSpCas9-BB--2A-GFP-PX458",0,0,"CMV enhancer","chicken β-actin promoter",FALSE
+"old","pSpCas9-BB--2A-GFP-PX458",0,0,"ATG","3xFLAG",FALSE
+"old","pSpCas9-BB--2A-GFP-PX458",0,0,"Cas9","nucleoplasmin NLS",FALSE
+"old","pSpCas9-BB--2A-GFP-PX458",0,0,"T2A","EGFP",FALSE
+"old","pSpCas9-BB--2A-GFP-PX458",0,0,"AmpR promoter","AmpR",FALSE
+"old","pTRE-Tight-BI",0,0,"AmpR","AmpR promoter",FALSE
+"old","pTRIPZ",0,0,"shRNAmir insertion site","UbC promoter",FALSE
+"old","pTRIPZ",0,0,"rtTA3","loxP511",FALSE
+"old","pTRIPZ",0,0,"AmpR","AmpR promoter",FALSE
+"old","pUC19",1,1,"M13 fwd","MCS",FALSE
+"old","pUC19",0,0,"AmpR","AmpR promoter",FALSE

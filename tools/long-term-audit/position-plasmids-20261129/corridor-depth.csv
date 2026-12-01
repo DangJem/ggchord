@@ -1,0 +1,15 @@
+map,common_inner,label_regions_differ_before,label_regions_differ_after,median_depth_error_before_mm,median_depth_error_after_mm,median_angle_error_before_deg,median_angle_error_after_deg,inside_after,single_segment_after,outward_after,nonradial_after,multisegment_after
+pBR322,1,0,0,1.245,1.083,0.0,0.0,1,1,0,0,0
+pBluescript-II-SK,8,1,1,1.618,1.571,1.838,2.335,9,9,0,0,0
+pCAMBIA1300,10,1,0,2.323,1.087,5.228,0.739,10,10,0,0,0
+pDONR221,5,0,0,1.35,1.083,0.0,0.0,5,5,0,0,0
+pET-28a,5,4,5,2.356,1.42,1.14,5.057,9,9,0,0,0
+pETDuet-1,10,4,5,1.236,1.168,1.66,3.538,14,14,0,0,0
+pEarleyGate-201,12,1,1,2.315,1.649,0.658,0.658,13,13,0,0,0
+pSB1C3,5,0,0,2.336,2.336,0.922,0.922,5,5,0,0,0
+pSpCas9-BB--2A-GFP-PX458,13,1,1,4.407,2.453,0.0,0.0,14,14,0,0,0
+pTRE-Tight-BI,11,1,1,2.42,2.069,1.793,0.088,12,12,0,0,0
+pTRIPZ,14,0,0,1.814,1.076,0.0,0.0,14,14,0,0,0
+pUC19,6,0,0,1.298,1.356,0.448,0.444,6,6,0,0,0
+pcDNA3.1,6,0,0,1.771,1.087,0.0,0.0,6,6,0,0,0
+ALL,106,13,14,2.278,1.294,0.526,0.333,118,118,0,0,0

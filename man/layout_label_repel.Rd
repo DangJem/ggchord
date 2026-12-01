@@ -65,6 +65,8 @@ Layout policies arrange text in physical units while preserving the entity and i
 Automatic circular feature labels with \code{side = "both"} prefer the
 centre-facing side of their owner. The \code{"inside"} region still constrains
 the complete text footprint relative to the circular reference.
+The closest row is measured from the visible owner edge, with additional
+rows in the gaps between feature bands.
 Crowded neighbours share measured text rings and along-arc candidates,
 preserving source order on each ring. Radial leaders end at the first
 visible glyph they meet. Necessary text crossings use dashed leaders

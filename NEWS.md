@@ -1,5 +1,10 @@
 # ggchord 0.50.0 (development)
 
+- Circular feature callouts try the measured space beside their owner before
+  deeper text rows between feature bands. Tags can slide along the arc while
+  the leader ends at the visible glyph. Circular feature placement measures
+  ggplot2 outlines in physical units when checking lane clearance.
+
 - Automatic circular feature labels prefer centre-facing text space and
   share measured rings and along-arc candidates across crowded neighbours.
   Source order is retained on each ring. Inner leaders stay simple and
