@@ -1,0 +1,25 @@
+{
+  "old": "6fdb6abc",
+  "before": "1bd2fa02",
+  "source_sha256": {
+    "R/annotation-candidates.R": "67835db00ad932c46c24bdd1689b82ff11e4bcbfdb91952a5b73ca87fb617bff",
+    "R/annotation-inner-layout.R": "d9373a40067ab814b441690a6075c3def1f70eec4e7b515a147312ad89f37a3a",
+    "R/helpers-label-routing.R": "3fb2d818edf2b70188178c0fc0f2d9072689a3fddc431907233d9383ab5cedfd",
+    "examples/flagship-circular.R": "300acc72d2fa918c3d071a9375a8739b24165bf35f97f1a27ffbf055368d36fe"
+  },
+  "render_png_sha256": {
+    "pBR322": "4030b7e8739fdb6dd555c2055dd4c95eee09ecd4354edf726c095cd18ecadb9d",
+    "pBluescript-II-SK": "f29c12a7437724c5de6f3404c2ee80119a9dcd2ff30da7fcd4c33c0d2e2625e0",
+    "pCAMBIA1300": "c9750ae0dd9bdf3911e424c6163fe216eb49a44c4b51f1efbf734effdb5a2889",
+    "pDONR221": "2c694a7790abfb4bdcf944da303a2787f144c28ffc33ce134580c172ca733e7b",
+    "pET-28a": "2b0f994fe5b85546e0be2cecb7b21d09a255122545897da2a1d544ff5975d6c0",
+    "pETDuet-1": "48accd5fb6546dbdc67eb6ed0851f2a1ba2e96b0772545ccae31f2c2bdadc575",
+    "pEarleyGate-201": "c9c98eec94ef9d2492c780d9bda367e4e7c4e0c033f990a38acc52d5ca025ef3",
+    "pSB1C3": "997f4c38d06f37ac89374bdef1a5553a47cbf6f2f3dca58bf65b64c076ccf545",
+    "pSpCas9-BB--2A-GFP-PX458": "9b493d3a8d21ce773ed33e4c02add2a27cd97cc3bf45a662a92912d0ffe22868",
+    "pTRE-Tight-BI": "1b74fd4852582429700061bcc5d7057e5fdc426e5daaf7c038371787499c1680",
+    "pTRIPZ": "972c75f7262df9ced6912e66265f9b8c346da84bdb610c68aee3b257ddf9135a",
+    "pUC19": "9d509349f4abecf3f649e93a19870e67fd56914e3b6d0618453736554a5c5b06",
+    "pcDNA3.1": "a3bc8937f26f193b5db2eef6742d8abab32e343a5a4528f8074cade21bbf03a4"
+  }
+}

@@ -1,5 +1,10 @@
 # ggchord 0.50.0 (development)
 
+- Crowded circular callouts weigh large shifts away from the source and
+  leaders through visible text when selecting shared rows or permitted
+  fallbacks. Long automatic cut-site leaders can shorten along their
+  perimeter queue while retaining the cut anchor and label order.
+
 - Inside circular feature lanes reserve additional label clearance where
   text meets the next inner lane. Unrelated sectors no longer widen the
   entire gap. The plasmid catalogue uses finer feature outlines to keep
@@ -20,7 +25,7 @@
 
 - Circular inner labels use measured gaps between the drawn bands and
   neighbouring glyphs to choose nearby radii and radial leaders. Joint
-  refinement retains the original region, text size and source identity.
+  refinement uses the declared regions and retains text size and source identity.
   Lane gutters use continuous visible runs across the origin and each
   competing label's own height and padding.
 - Body collision checks use the same periodic contours as circular drawing.

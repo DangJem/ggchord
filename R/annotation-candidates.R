@@ -852,7 +852,7 @@ ggchord_label_leader_lateral <- function(route, normal) {
   sum(abs((route$x1 - route$x0) * normal[2L] - (route$y1 - route$y0) * normal[1L]))
 }
 
-ggchord_label_pick <- function(request, layout, resources, occupied) {
+ggchord_label_pick <- function(request, layout, resources, occupied, radial_only = FALSE) {
   strategy <- request$strategy
   frame <- ggchord_label_region_frame(request, layout, resources$metrics)
   own <- which(resources$polygon_owners %in% request$record$anchor_owner &
@@ -1013,6 +1013,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied) {
         candidate$arrangement <- slot$arrangement
         candidate$departure <- c(slot$route_x, slot$route_y)
         candidate$text_edge <- c(slot$edge_x, slot$edge_y)
+        candidate$along_axis <- slot$along_axis
         candidate$fit <- variant$fit
         candidate$contained <- contained
         candidate$rejected <- rejected
@@ -1035,6 +1036,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied) {
           candidate$route <- route
           candidate$route_conflicts <- crossings + through_text + through_route
           lateral <- if (prefer_radial) ggchord_label_leader_lateral(route, request$normal) else 0
+          if (radial_only && lateral > .01 / 25.4) next
           candidate$route_cost <- if (prefer_radial)
             6 * (crossings + through_text + through_route) + 25.4 * (
               .14 * sum(sqrt((route$x1-route$x0)^2 + (route$y1-route$y0)^2)) + .8 * lateral) else
@@ -1275,10 +1277,14 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
     }
   }
   if (refine_again) choices <- ggchord_label_refine_inner(choices, requests, layout, resources)
+  if (isTRUE(layout$circular))
+    choices <- ggchord_label_recover_radial(choices, requests, layout, resources, order)
   choices <- ggchord_label_recover_owner_side(choices, requests, layout, resources, order)
   after_outside <- which(vapply(choices, function(x) identical(x$region, "outside"), logical(1)))
   if (!identical(seeded_outside, after_outside))
     choices <- ggchord_label_reflow_outer(choices, requests, layout, resources, order)
+  if (isTRUE(layout$circular))
+    choices <- ggchord_label_compact_outer(choices, requests, layout, resources)
   # Reflow can remove an authorised overlap. Report the final pair, not
   # either request's superseded position or its earlier conflict list.
   conflicts <- ggchord_label_choice_conflicts(choices, requests)

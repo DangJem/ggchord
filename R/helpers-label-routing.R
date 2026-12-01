@@ -185,6 +185,7 @@ ggchord_circular_callout_groups <- function(angle, half_width, max_group = 9L) {
   angle <- angle[order]
   half_width <- half_width[order]
   n <- length(angle)
+  if (n < 2L) return(list(order))
   next_label <- c(seq.int(2L, n), 1L)
   gaps <- (angle[next_label] - angle) %% (2 * pi)
   clearance <- gaps - half_width - half_width[next_label]
@@ -324,7 +325,7 @@ ggchord_callout_bounds_overlap <- function(a, b) {
 }
 
 ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
-    ordered = FALSE) {
+    ordered = FALSE, crossing_cost = 6) {
   angles <- (angles - angles[1L]) %% (2 * pi)
   costs <- lapply(options, function(x) vapply(x, `[[`, numeric(1L), "cost"))
   tracks <- lapply(options, function(x) vapply(x, `[[`, integer(1L), "track"))
@@ -346,10 +347,10 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     if (!blocked) {
       reverse <- left$track > 0L && left$track == right$track &&
         angles[i] + left$angle > angles[j] + right$angle
-      value <- if (ordered && reverse) Inf else 6 * ((overlap(left$line_bounds, right$box_bounds) &&
-        ggchord_inner_leader_hits(left$line, right$box)) +
+      value <- if (ordered && reverse) Inf else crossing_cost * ((overlap(left$line_bounds, right$box_bounds) &&
+        ggchord_inner_leader_hits(left$line, right$ink %||% right$box)) +
         (overlap(right$line_bounds, left$box_bounds) &&
-        ggchord_inner_leader_hits(right$line, left$box))) + 3 * reverse
+        ggchord_inner_leader_hits(right$line, left$ink %||% left$box))) + 3 * reverse
     }
     cache[[key]] <- value
     value
@@ -401,7 +402,7 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
       scores[a] <- scores[a] + track_cost(trial)
     }
     a <- which.min(scores)
-    if (scores[a] + .25 < scores[selected[i]]) selected[i] <- a
+    if (length(a) && scores[a] + .25 < scores[selected[i]]) selected[i] <- a
   }
   # Try exchanging neighbouring labels across rows when one label's best
   # position is occupied by the other. Bound comparisons by the current cost.

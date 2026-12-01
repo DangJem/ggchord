@@ -1,0 +1,7 @@
+label,blocker,feature_priority,blocker_priority,shape,blocker_shape,fill_gap_mm,stroke_mm
+polIII terminator,gRNA scaffold,6,76,block,arrow,0.0468521118164062,0.13550625
+chicken β-actin promoter,CMV enhancer,278,286,arrow,block,0.0901412963867188,0.13550625
+ATG,3xFLAG,3,66,arrow,arrow,0.0468521118164062,0.13550625
+nucleoplasmin NLS,Cas9,48,4101,arrow,arrow,0.0468521118164062,0.13550625
+T2A,EGFP,54,714,arrow,arrow,0.0468521118164062,0.13550625
+AmpR promoter,AmpR,105,861,arrow,arrow,0.0468521118164062,0.13550625

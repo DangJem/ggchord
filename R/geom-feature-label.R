@@ -93,12 +93,15 @@ layout_label_fixed <- function(orientation = "feature", side = "positive",
 #'   The closest row is measured from the visible owner edge, with additional
 #'   rows in the gaps between feature bands.
 #'   Crowded neighbours share measured text rings and along-arc candidates,
-#'   preserving source order on each ring. Radial leaders end at the first
-#'   visible glyph they meet. Necessary text crossings use dashed leaders
+#'   preserving source order on each ring. Large shifts away from the owner
+#'   and crossings of visible text add to the placement cost. Radial leaders
+#'   end at the first visible glyph they meet. Necessary text crossings use dashed leaders
 #'   below the text; inner routes are not replaced by multi-bend detours.
 #'   Explicit direction, leader style and text fitting remain authoritative.
 #'   Permitted outside alternatives share the perimeter queue, which is
 #'   reflowed for the selected requests. No undeclared region is added.
+#'   Long automatic cut-site leaders can shorten within the perimeter
+#'   queue while preserving the source anchor and the queue order.
 #' @examples
 #' library(ggplot2)
 #'
