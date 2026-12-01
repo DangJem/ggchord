@@ -80,6 +80,15 @@ ggchord() +
   theme_ggchord_plasmid()
 ```
 
+For your own map, supply a reference ID and its full length in bp. Each feature row uses the same ID and one-based inclusive `start` and `end`. Add `label` for names, `strand` for direction and `type` for colour. Represent joined or origin-spanning intervals with ordered `segments`. A FASTA record supplies the reference. An annotated GenBank file read with `read_genbank()` also supplies a feature table in `features$annotation` alongside `sequences` (optional Python dependency, Biopython). Select one reference and its rows when a file contains several records.
+
+To use the full catalogue styling with your own tables, load the installed recipe below. It uses the optional dplyr package. Cut sites and primers are optional tables. For cuts, supply `accver`, the recognition position `pos`, a known interbase boundary (`cut_top` or `cut_bottom`) and `enzyme` or `label`. A primer row uses `accver`, `start`, `end`, `strand` and `label`. Use `display_priority` to place a feature nearer the backbone when it competes for the same lane. Ties are resolved by feature length. A recorded `feature_color` takes precedence over the type palette. Unlabelled features still draw. The catalogue keeps additional source, matching and display metadata for reproducing its figures.
+
+```{r plasmid-recipe}
+source(system.file("examples", "plasmid-map.R", package = "ggchord"))
+draw_plasmid_map(ref, features)
+```
+
 ## Inspect an HSP on two source axes {#dotplot-start}
 
 Dotplot uses query coordinates for x and subject coordinates for y. Provide reliable strand evidence or an explicit relative direction. Selection and order on each axis are declared in layout_dotplot().

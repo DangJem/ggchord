@@ -1283,8 +1283,10 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
   after_outside <- which(vapply(choices, function(x) identical(x$region, "outside"), logical(1)))
   if (!identical(seeded_outside, after_outside))
     choices <- ggchord_label_reflow_outer(choices, requests, layout, resources, order)
-  if (isTRUE(layout$circular))
+  if (isTRUE(layout$circular)) {
+    choices <- ggchord_label_clear_inner_routes(choices, requests, layout, resources, order)
     choices <- ggchord_label_compact_outer(choices, requests, layout, resources)
+  }
   # Reflow can remove an authorised overlap. Report the final pair, not
   # either request's superseded position or its earlier conflict list.
   conflicts <- ggchord_label_choice_conflicts(choices, requests)

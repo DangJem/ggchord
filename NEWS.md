@@ -1,5 +1,11 @@
 # ggchord 0.50.0 (development)
 
+- Inside plasmid lanes account for the painted ends of interval glyphs and
+  the space that nearby labels need on their inward text row. Adjacent
+  intervals can share a lane while genuinely overlapping bodies still separate.
+  The circular flagship recipe also accepts a reference and an ordinary
+  interval table, with optional feature names, colours, sites and primers.
+
 - Crowded circular callouts weigh large shifts away from the source and
   leaders through visible text when selecting shared rows or permitted
   fallbacks. Long automatic cut-site leaders can shorten along their

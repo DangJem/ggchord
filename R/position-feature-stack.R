@@ -324,6 +324,7 @@ ggchord_body_native_contours <- function(unit, center, ref) {
             arrow_head_width = if (is.finite(gene$.feature_head_width))
               gene$.feature_head_width / width,
             short_feature = gene$.feature_short %||% "shrink",
+            end_stroke_mm = if (identical(unit$strategy, "plasmid_inside")) stroke else 0,
             draw_head = head, draw_start_head = j == 1L && start_head, bidirectional = both,
             fixed_body_width = isTRUE(gene$.feature_fixed_body_width),
             profile = gene$.feature_profile[[1L]], nominal_width = gene$.feature_nominal_width,
@@ -688,7 +689,11 @@ ggchord_body_lane_gutters <- function(placed, ref, central, settings) {
       # the same angular sector. Elsewhere it already has room to extend.
       needed <- !labels$may_fit | width > span | height > 2 * unit$half
       at <- which(needed)
-      reach <- (width[at] + labels$padding[at]) / 2 * ref$rate(unit$center)
+      # Test the footprint at the inward text row, including local
+      # tangential motion available to neighbouring labels.
+      row_depth <- unit$half + height[at] / 2 + labels$padding[at]
+      reach <- (width[at] / 2 + labels$padding[at] + height[at]) *
+        vapply(row_depth, function(d) ref$rate(unit$center - d), numeric(1))
       pos <- labels$pos[at]
       if (ref$periodic) pos <- pos %% ref$length
       footprint <- cbind(pos - reach, pos + reach)

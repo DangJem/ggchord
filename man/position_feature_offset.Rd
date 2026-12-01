@@ -184,10 +184,12 @@ for a signed biological frame from -3 to 3 excluding 0.
 
 The plasmid positions constrain the body to the specified side of a
 circular reference. Inside lanes can open additional space for labels
-where their footprints meet the next inner lane. Geometry collision
-checks include the drawn outlines. Sites keep their true anchor while a
-spread symbol can move. Link endpoint positions preserve the coordinates
-and lineage of the original connection.
+where a label and its local movement along the arc meet the next lane.
+On a closed circular path, inside interval glyphs allow for the end
+stroke within their span. Geometry collision checks use the painted
+outlines. Sites keep their true anchor while a spread symbol can move.
+Link endpoint positions preserve the coordinates and lineage of the
+original connection.
 }
 \examples{
 library(ggplot2)

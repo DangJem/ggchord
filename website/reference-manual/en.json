@@ -5506,7 +5506,7 @@
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
-      "details": "Allocate the body inside the circular backbone and outside reserved centre space. Geometry collision checks include the drawn outlines. A label can open extra room where it meets the next inner lane. An anchored label can use an outside fallback while the body keeps its lane.",
+      "details": "Allocate the body inside the circular backbone and outside reserved centre space. Geometry collision checks include the drawn outlines. On a closed circle, the ends of an interval glyph allow room for its stroke. Inside labels can open space between lanes where their measured text and local movement along the arc meet the next lane. An anchored label can use an outside fallback while the body keeps its lane.",
       "errors": "",
       "roles": [],
       "example_setup": ""

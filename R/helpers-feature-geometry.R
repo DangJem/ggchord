@@ -257,7 +257,19 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
                                      fixed_body_width = FALSE,
                                      along_width = width, profile = NULL,
                                      nominal_width = width, along_metric = 1,
-                                     normal_metric = 1, draw_tail = TRUE) {
+                                     normal_metric = 1, draw_tail = TRUE,
+                                     end_stroke_mm = 0) {
+  # Centre the end stroke inside the interval. Adjacent closed glyphs can
+  # then share a lane without either painted end exceeding its source extent.
+  # Keep the midpoint and enough length for very short directional glyphs.
+  if (isTRUE(end_stroke_mm > 0) && isTRUE(ref$periodic) &&
+      !shape %in% ggchord_midpoint_shapes && abs(a_end - a_start) < 2 * pi) {
+    span <- a_end - a_start
+    inner_radius <- max(abs(r0) - width / 2, normal_metric)
+    inset <- min(abs(span) / 8, end_stroke_mm * along_metric / (2 * inner_radius))
+    a_start <- a_start + sign(span) * inset
+    a_end <- a_end - sign(span) * inset
+  }
   if (isTRUE(profile$components) && identical(shape, profile$name))
     return(ggchord_profile_geometry(profile, a_start, a_end, r0, width,
       nominal_width, along_metric, normal_metric, draw_head, draw_start_head,

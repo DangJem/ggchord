@@ -206,6 +206,8 @@ ggchord_layout_annotation_step <- function(
           arrow_head_width = if (is.finite(gene$.feature_head_width %||% NA_real_))
             gene$.feature_head_width / width,
           short_feature = gene$.feature_short %||% short_feature,
+          end_stroke_mm = if (identical(gene$.position_name, "plasmid_inside"))
+            gene$.position_outline_mm else 0,
           draw_head = draw_head, draw_start_head = draw_start_head,
           bidirectional = identical(biological_strand, "+/-"),
           fixed_body_width = isTRUE(gene$.feature_fixed_body_width),
