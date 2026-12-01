@@ -2,13 +2,19 @@ pkgload::load_all(quiet=TRUE,helpers=FALSE)
 root <- Sys.getenv("GGCHORD_PLASMID_AUDIT", "tools/long-term-audit/position-plasmids-20261129")
 folders <- commandArgs(trailingOnly = TRUE)
 if (!length(folders)) folders <- c("old","before","matched","after","matched-after")
-# Match the physical width of the gallery's ggplot2 polygon strokes.
-# Older audit CSVs used .27 mm directly and remain archival observations.
-stroke_mm <- .27 * ggplot2::.pt * 25.4 / 96
+# Optional folder=linewidth selects a variant's ggplot2 polygon stroke.
+variants <- strsplit(folders, "=", fixed=TRUE)
+folders <- vapply(variants, `[[`, "", 1L)
+linewidths <- setNames(vapply(variants, function(x) {
+  stopifnot(length(x) <= 2L)
+  if (length(x) == 2L) as.numeric(x[2L]) else .27
+}, numeric(1)), folders)
+stopifnot(all(is.finite(linewidths) & linewidths >= 0))
 reports <- list()
 pairs <- list()
 details <- list()
 for (folder in folders) for (file in list.files(file.path(root, folder), pattern="[.]rds$",full.names=TRUE)) {
+  stroke_mm <- linewidths[[folder]] * ggplot2::.pt * 25.4 / 96
   l <- readRDS(file)
   if (!is.null(l$layout)) l <- l$layout
   g <- l$layer_geometry$annotations$gene_poly
@@ -59,8 +65,10 @@ for (folder in folders) for (file in list.files(file.path(root, folder), pattern
   fresh$actual_fill_collisions <- if(NROW(contacts)) sum(contacts$fill_contact) else 0L
   reports[[length(reports)+1L]] <- fresh
   details[[length(details)+1L]] <- data.frame(recipe=folder,id=slug,entity=names(lane),
+    label=vapply(by_unit,function(x) as.character(x$label[1L]), character(1)),
     lane=unname(lane)+(folder=="old"), start=vapply(by_unit,function(x)x$start[1],numeric(1)),
-    end=vapply(by_unit,function(x)x$end[1],numeric(1)))
+    end=vapply(by_unit,function(x)x$end[1],numeric(1)),
+    depth_mm=vapply(by_unit,function(x) -x$normal_offset[1L]/mean(metric),numeric(1)))
 }
 report <- do.call(rbind,reports)
 print(transform(report, radius_mm=round(radius_mm,1), first_center_mm=round(first_center_mm,2),

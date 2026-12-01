@@ -656,11 +656,16 @@ ggchord_body_label_demands <- function(plot, inputs, frame, policy) {
 }
 
 ggchord_body_lane_gutters <- function(placed, ref, central, settings) {
-  lanes <- sort(unique(vapply(placed, `[[`, integer(1), "lane")))
+  by_lane <- split(placed, vapply(placed, `[[`, integer(1), "lane"))
+  lanes <- sort(as.integer(names(by_lane)))
   if (length(lanes) < 2L) return(NULL)
   candidates <- head(lanes, -1L)
-  demand <- vapply(candidates, function(lane) {
-    requests <- lapply(Filter(function(unit) unit$lane == lane, placed), function(unit) {
+  demand <- vapply(seq_along(candidates), function(i) {
+    lane <- candidates[i]
+    inner <- do.call(rbind, lapply(by_lane[[as.character(lanes[i + 1L])]],
+      `[[`, "actual_parts"))
+    if (ref$periodic) inner <- rbind(inner - ref$length, inner, inner + ref$length)
+    requests <- lapply(by_lane[[as.character(lane)]], function(unit) {
       labels <- unit$labels
       if (!NROW(labels)) return(NULL)
       rows <- ggchord_body_display_runs(unit, ref)
@@ -679,9 +684,17 @@ ggchord_body_lane_gutters <- function(placed, ref, central, settings) {
       angle <- angle - tangent
       width <- abs(cos(angle)) * labels$width + abs(sin(angle)) * labels$height
       height <- abs(cos(angle)) * labels$height + abs(sin(angle)) * labels$width
-      # An on-feature label has no padding. Reserve corridor space only
-      # for requests that prefer it or exceed the visible run's envelope.
+      # A label only needs a dedicated gutter if the next lane occupies
+      # the same angular sector. Elsewhere it already has room to extend.
       needed <- !labels$may_fit | width > span | height > 2 * unit$half
+      at <- which(needed)
+      reach <- (width[at] + labels$padding[at]) / 2 * ref$rate(unit$center)
+      pos <- labels$pos[at]
+      if (ref$periodic) pos <- pos %% ref$length
+      footprint <- cbind(pos - reach, pos + reach)
+      blocked <- vapply(seq_along(at), function(j)
+        ggchord_body_overlap(footprint[j, , drop = FALSE], inner), logical(1))
+      needed[at] <- blocked
       data.frame(pos = labels$pos[needed],
         width = width[needed] + labels$padding[needed],
         pitch = height[needed] + labels$padding[needed] + .4,

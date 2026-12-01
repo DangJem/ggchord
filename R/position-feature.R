@@ -179,9 +179,11 @@ ggchord_allocator_position <- function(strategy, clearance, lane_gap, padding,
 #'   for a signed biological frame from -3 to 3 excluding 0.
 #'
 #'   The plasmid positions constrain the body to the specified side of a
-#'   circular reference. Sites keep their true anchor while a spread symbol
-#'   can move. Link endpoint positions preserve the coordinates and lineage of
-#'   the original connection.
+#'   circular reference. Inside lanes can open additional space for labels
+#'   where their footprints meet the next inner lane. Geometry collision
+#'   checks include the drawn outlines. Sites keep their true anchor while a
+#'   spread symbol can move. Link endpoint positions preserve the coordinates
+#'   and lineage of the original connection.
 #' @examples
 #' library(ggplot2)
 #' seqs <- data.frame(accver = "A", length = 1000, topology = "linear")

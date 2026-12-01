@@ -5506,7 +5506,7 @@
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
-      "details": "Allocate the body inside the circular backbone and outside reserved centre space. An anchored label can use an outside fallback while the body keeps its lane.",
+      "details": "Allocate the body inside the circular backbone and outside reserved centre space. Geometry collision checks include the drawn outlines. A label can open extra room where it meets the next inner lane. An anchored label can use an outside fallback while the body keeps its lane.",
       "errors": "",
       "roles": [],
       "example_setup": ""

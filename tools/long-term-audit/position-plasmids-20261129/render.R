@@ -33,7 +33,11 @@ for(variant in variants) {
     res<-tryCatch(withCallingHandlers({
       env <- if(startsWith(variant,'matched')) matched[[i]] else current
       outside_features <- if(!startsWith(variant,'matched') && variant!='before' && case$ref=='pTRIPZ') reference$features$feature_id[reference$features$label=='tet operator'] else character()
-      p<-do.call(env$draw_reference_map,c(list(reference),if(!startsWith(variant,'matched') && variant!='before') list(outside_features=outside_features)))+
+      args <- list(reference)
+      if (!startsWith(variant, 'matched') && variant != 'before')
+        args$outside_features <- outside_features
+      if (variant == 'same-width') args$feature_linewidth <- .27
+      p<-do.call(env$draw_reference_map,args)+
         layout_annotations(scenario='plasmid',on_failure='warn')
       ragg::agg_png(paste0(path,'.png'),case$width,case$height,units='in',res=case$dpi,background=case$background)
       t<-ggplot_gtable(ggplot_build(p));grid::grid.newpage();grid::grid.draw(t)

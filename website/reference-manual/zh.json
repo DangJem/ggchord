@@ -1,5 +1,5 @@
 {
-  "source_sha256": "fb814e7dc6b759e0e42b76683e596bb0e4b658ebd4b1a55985fbd29417af56ff",
+  "source_sha256": "969f702a3bf7110483b48bf5b8d21d7ae4d884dc5a5a11dd8b924d045237cf38",
   "description": "按绘图问题或函数查阅 API。索引每行对应一篇主题文档，并列出该文档涵盖的函数。",
   "groups": {
     "construct": {
@@ -5507,7 +5507,7 @@
         }
       ],
       "value": "返回相容 ggchord 图层可用的 ggplot2 Position。",
-      "details": "本体在圆形骨架内部分道，并避开中心保留区。绑定标签可回退到圈外，本体保持原车道。",
+      "details": "本体在圆形骨架内部分道，并避开中心保留区。几何碰撞检查包括实际描边。标签与相邻内道占用同一扇区时，可增开道间空间。绑定标签可回退到圈外，本体保持原车道。",
       "errors": "",
       "roles": [],
       "example_setup": ""

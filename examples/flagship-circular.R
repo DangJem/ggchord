@@ -3,7 +3,8 @@ library(ggplot2)
 library(dplyr)
 library(scales)
 
-draw_reference_map <- function(reference, overview = FALSE, outside_features = character()) {
+draw_reference_map <- function(reference, overview = FALSE, outside_features = character(),
+                               feature_linewidth = 0.18) {
   sequence <- as_ggchord_seq(reference$seq_data, topology = "circular")
   features <- reference$features
   # Order complete entities by their actual source segments, as in the
@@ -24,7 +25,7 @@ draw_reference_map <- function(reference, overview = FALSE, outside_features = c
         position_priority = placement_span
       ),
       data = features, id = "annotations", thickness = 5.3, position = lanes,
-      colour = "#393635", linewidth = 0.27, segment_boundaries = TRUE
+      colour = "#393635", linewidth = feature_linewidth, segment_boundaries = TRUE
     ) +
     scale_fill_identity() +
     scale_shape_identity() +

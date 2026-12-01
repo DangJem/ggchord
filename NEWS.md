@@ -1,5 +1,10 @@
 # ggchord 0.50.0 (development)
 
+- Inside circular feature lanes reserve additional label clearance where
+  text meets the next inner lane. Unrelated sectors no longer widen the
+  entire gap. The plasmid catalogue uses finer feature outlines to keep
+  narrowly separated intervals on their original lane where possible.
+
 - Circular feature callouts try the measured space beside their owner before
   deeper text rows between feature bands. Tags can slide along the arc while
   the leader ends at the visible glyph. Circular feature placement measures
