@@ -276,14 +276,19 @@ ggchord_validate_layer_link <- function(data, type, reference, caller, allow_mis
   invisible(NULL)
 }
 
-ggchord_validate_layer_point <- function(data, location, reference, caller) {
-  attr(data, "ggchord_annotation_location") <- location
+ggchord_validate_layer_table <- function(data, role, reference, caller) {
   enabled <- function(check) check %in% c("schema", "coordinates", "units", "references")
   add <- function(code, message, row = NA_integer_, column = NA_character_) {
     if (length(row)) ggchord_stop(caller, ": ", message,
+      if (!is.na(column)) paste0(" [", column, "]"),
       ggchord_input_rows(seq_len(nrow(data)) %in% row))
   }
-  ggchord_data_validate_table(data, "feature", reference, enabled, add)
+  ggchord_data_validate_table(data, role, reference, enabled, add)
+}
+
+ggchord_validate_layer_point <- function(data, location, reference, caller) {
+  attr(data, "ggchord_annotation_location") <- location
+  ggchord_validate_layer_table(data, "feature", reference, caller)
   if (identical(location, "cut") && is.null(data$cut_status))
     data$cut_status <- ggchord_annotation_cut_status(data)
   data

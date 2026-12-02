@@ -21,9 +21,9 @@ geom_alignment_segment(
 
 \item{data}{Observation table or a data function. For ggchord layers, provide the required data-role columns.}
 
-\item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
+\item{stat}{Use the identity Stat to draw each original HSP.}
 
-\item{position}{A compatible Position for placement of the layer geometry.}
+\item{position}{Use the identity Position to preserve the projected endpoints.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
 
@@ -42,7 +42,11 @@ A ggplot2 layer for addition to a plot.
 Draw HSP alignments as Dotplot segments
 }
 \details{
-Source references are \code{qaccver} and \code{saccver}. Point links consume \code{qpos} and \code{spos}. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable \code{qstrand} and \code{sstrand} or explicit relative direction when the geometry requires it.
+Each row represents one observed HSP on \code{qaccver} and \code{saccver}.
+Supply ordered, one-based integer endpoints within each reference and
+specify the slope with \code{qstrand} and \code{sstrand} or a relative direction.
+\code{\link[=layout_dotplot]{layout_dotplot()}} controls the display direction of each axis.
+Use \code{\link[=geom_link_ribbon]{geom_link_ribbon()}} to draw an envelope spanning several HSPs.
 }
 \examples{
 library(ggplot2)

@@ -2,15 +2,19 @@
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
-#' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param stat Use the identity Stat to draw each original HSP.
+#' @param position Use the identity Position to preserve the projected endpoints.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Source references are `qaccver` and `saccver`. Point links consume `qpos` and `spos`. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable `qstrand` and `sstrand` or explicit relative direction when the geometry requires it.
+#' @details Each row represents one observed HSP on `qaccver` and `saccver`.
+#' Supply ordered, one-based integer endpoints within each reference and
+#' specify the slope with `qstrand` and `sstrand` or a relative direction.
+#' [layout_dotplot()] controls the display direction of each axis.
+#' Use [geom_link_ribbon()] to draw an envelope spanning several HSPs.
 #' @examples
 #' library(ggplot2)
 #'

@@ -89,24 +89,21 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
     input <- ggchord_resolve_layer_input(layer, fallback, data = source)
     if (is.null(input)) input <- data.frame(qaccver = character(), saccver = character(),
       qstart = numeric(), qend = numeric(), sstart = numeric(), send = numeric())
-    ggchord_require_columns(input, c("qaccver", "saccver", "qstart", "qend", "sstart", "send"), "geom_alignment_segment()")
+    fields <- c("qaccver", "saccver", "qstart", "qend", "sstart", "send")
+    caller <- ggchord_layer_input_context(layer)
+    ggchord_require_columns(input, fields, caller)
+    ggchord_validate_layer_table(input[fields], "link", seqs, caller)
     if (length(keys)) {
       ggchord_check_panel_layout(layer)
       for (key in intersect(keys, names(source))) if (!identical(as.character(input[[key]]), as.character(source[[key]])))
-        ggchord_stop(ggchord_layer_input_context(layer), ": prepare canonical ", key, " values before faceting")
+        ggchord_stop(caller, ": prepare canonical ", key, " values before faceting")
     }
-    ggchord_check_reference_ids(input, c("qaccver", "saccver"), seqs$accver,
-      ggchord_layer_input_context(layer))
     for (side in c("q", "s")) {
       ids <- as.character(input[[paste0(side, "accver")]])
       unit <- input[[paste0(side, "sequence_unit")]] %||% input$sequence_unit
-      if (!is.null(unit) && any(!is.na(unit) & unit != units[ids]))
-        ggchord_stop("geom_alignment_segment(): endpoint sequence unit disagrees with the reference")
-      for (end in c("start", "end")) {
-        pos <- input[[paste0(side, end)]]
-        if (!is.numeric(pos) || any(!is.finite(pos)) || any(pos < 1 | pos > seqs$length[match(ids, seqs$accver)]))
-          ggchord_stop("geom_alignment_segment(): endpoints must be finite and within sequence length")
-      }
+      bad_unit <- !is.na(unit) & unit != units[ids]
+      if (any(bad_unit)) ggchord_stop(caller, ": ", side, " endpoint sequence unit disagrees with the reference",
+        ggchord_input_rows(bad_unit))
     }
     inputs[[layer$ggchord_layer_id]] <- list(alignment = input)
     if (for_drawing) inputs[[layer$ggchord_layer_id]]$source <- source
@@ -145,10 +142,12 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   geometries <- list(); reports <- list()
   for (id in names(inputs)) {
     input <- inputs[[id]]$alignment
-    if (any(input$is_summary %in% TRUE) || any(input$aggregated %in% TRUE))
-      ggchord_stop("geom_alignment_segment(): aggregated intervals are not HSPs")
-    direction <- ggchord_reference_direction(input, "geom_alignment_segment()")
-    if (anyNA(direction)) ggchord_stop("geom_alignment_segment(): missing HSP direction",
+    caller <- ggchord_layer_input_context(alignment_layers[[id]])
+    aggregated <- ggchord_link_is_summary(input)
+    if (any(aggregated)) ggchord_stop(caller, ": aggregated intervals are not HSPs",
+      ggchord_input_rows(aggregated))
+    direction <- ggchord_reference_direction(input, caller)
+    if (anyNA(direction)) ggchord_stop(caller, ": missing HSP direction",
       ggchord_input_rows(is.na(direction)))
     if (is.null(panels)) {
       members <- data.frame(.ggchord_row = seq_len(nrow(input)), PANEL = rep(1L, nrow(input)))
