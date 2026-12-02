@@ -1,8 +1,8 @@
 ggchord_link_orientation <- function(data, caller = "link") {
   n <- nrow(data)
-  q <- as.character(data$qstrand %||% rep(".", n))
-  s <- as.character(data$sstrand %||% rep(".", n))
-  explicit <- as.character(data$direction %||% data$relative_strand %||% rep(NA_character_, n))
+  q <- as.character(data[["qstrand"]] %||% rep(".", n))
+  s <- as.character(data[["sstrand"]] %||% rep(".", n))
+  explicit <- as.character(data[["direction"]] %||% data[["relative_strand"]] %||% rep(NA_character_, n))
   known <- q %in% c("+", "-") & s %in% c("+", "-")
   orientation <- ifelse(known, ifelse(q == s, "same", "opposite"), "unknown")
   declared <- unname(c(same = "same", forward = "same", "+" = "same", "1" = "same",
@@ -12,9 +12,10 @@ ggchord_link_orientation <- function(data, caller = "link") {
   if (any(known & !is.na(declared) & orientation != declared))
     ggchord_stop(caller, ": relative direction conflicts with qstrand/sstrand")
   orientation[!is.na(declared)] <- declared[!is.na(declared)]
-  if (!is.null(data$orientation_known)) {
-    if (!is.logical(data$orientation_known)) ggchord_stop(caller, ": orientation_known must be logical")
-    orientation[data$orientation_known %in% FALSE] <- "unknown"
+  known_orientation <- data[["orientation_known"]]
+  if (!is.null(known_orientation)) {
+    if (!is.logical(known_orientation)) ggchord_stop(caller, ": orientation_known must be logical")
+    orientation[known_orientation %in% FALSE] <- "unknown"
   }
   orientation
 }
@@ -36,8 +37,8 @@ ggchord_link_group_columns <- function(data, group_by, caller) {
 }
 
 ggchord_link_pair_group <- function(data, orientation, group = NULL) {
-  a <- list(data$qaccver, data$saccver, data$qstrand %||% rep(".", nrow(data)),
-    data$sstrand %||% rep(".", nrow(data)), orientation)
+  a <- list(data$qaccver, data$saccver, data[["qstrand"]] %||% rep(".", nrow(data)),
+    data[["sstrand"]] %||% rep(".", nrow(data)), orientation)
   if (!is.null(group)) a <- c(a, if (is.list(group)) unname(as.list(group)) else list(group))
   if (any(lengths(a) != nrow(data))) ggchord_stop("link grouping: groups must align with rows")
   # Length prefixing keeps user-supplied IDs and missing group keys distinct.
@@ -77,7 +78,7 @@ ggchord_link_bins <- function(data, sequences, bins, weight = NULL, group = NULL
 }
 
 ggchord_link_source_members <- function(data) {
-  data$source_members %||% lapply(data$.source_row %||% seq_len(nrow(data)), function(x) x)
+  data[["source_members"]] %||% as.list(data[[".source_row"]] %||% seq_len(nrow(data)))
 }
 
 # A cluster link has two endpoint feature lists but represents one relationship.
@@ -88,18 +89,20 @@ ggchord_link_member_entries <- function(member) {
 }
 
 ggchord_link_identified_counts <- function(data) {
-  if (is.null(data$source_members))
-    return(as.integer(!is.na(data$.source_row %||% seq_len(nrow(data)))))
+  members <- data[["source_members"]]
+  if (is.null(members))
+    return(as.integer(!is.na(data[[".source_row"]] %||% seq_len(nrow(data)))))
+  locations <- data[["source_member_locations"]]
   vapply(seq_len(nrow(data)), function(i) {
-    known <- data$source_member_locations[[i]]
+    known <- locations[[i]]
     if (is.data.frame(known)) return(length(ggchord_link_member_entries(known$member)))
-    length(unique(ggchord_link_member_entries(data$source_members[[i]])))
+    length(unique(ggchord_link_member_entries(members[[i]])))
   }, integer(1))
 }
 
 ggchord_link_member_counts <- function(data, identified = ggchord_link_identified_counts(data)) {
   counts <- pmax(1L, identified)
-  supplied <- data$n_members
+  supplied <- data[["n_members"]]
   if (is.numeric(supplied)) {
     valid <- is.finite(supplied) & supplied >= 1 & supplied == floor(supplied)
     counts[valid] <- pmax(counts[valid], supplied[valid])
@@ -109,15 +112,17 @@ ggchord_link_member_counts <- function(data, identified = ggchord_link_identifie
 
 ggchord_link_is_summary <- function(data, counts = ggchord_link_member_counts(data)) {
   summary <- counts > 1
-  if (!is.null(data$is_summary)) summary <- summary | data$is_summary %in% TRUE
-  if (!is.null(data$aggregated)) summary <- summary | data$aggregated %in% TRUE
+  for (field in c("is_summary", "aggregated")) {
+    marker <- data[[field]]
+    if (!is.null(marker)) summary <- summary | marker %in% TRUE
+  }
   summary
 }
 
 ggchord_link_member_locations <- function(data, members, groups) {
   fields <- intersect(c(".source_file", ".source_input", ".source_line", ".source_record",
     "source_block", "source_segment"), names(data))
-  existing <- data$source_member_locations
+  existing <- data[["source_member_locations"]]
   if (is.null(existing) && (!length(fields) || all(lengths(groups) <= 1L))) return(NULL)
   if (is.null(existing) && all(lengths(members) == 1L)) {
     records <- data[fields]

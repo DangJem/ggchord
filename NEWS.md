@@ -6,6 +6,8 @@
   or bundling preserves the membership and summary status of an envelope.
   In a summary of records with source locations, `source_member_locations`
   distinguishes matching row numbers from different files.
+  Link operations accept tibbles that omit optional provenance columns
+  without raising missing-column warnings.
 - Dotplots reject unordered, fractional or out-of-bounds HSP endpoints
   and aggregated intervals. Biological strand and the orientation of
   each display axis determine the slope of an observed HSP.
