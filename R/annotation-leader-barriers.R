@@ -171,7 +171,7 @@ ggchord_contour_detour <- function(start, shoulder, end, boxes, barriers, canvas
   angles <- turn(final[, 1L], final[, 2L])
   min_turn <- min(pi / 8, original_turn, pi - original_turn)
   usable <- angles >= max(.01, min_turn) & pi - angles >= max(.01, min_turn) &
-    rowSums(final^2) > (.25 / 25.4)^2 &
+    rowSums(final^2) >= pmax(.25 / 25.4, depths)^2 &
     bends[, 1L] >= 0 & bends[, 1L] <= canvas[1L] &
     bends[, 2L] >= 0 & bends[, 2L] <= canvas[2L]
   bends <- bends[usable, , drop = FALSE]

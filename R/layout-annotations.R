@@ -13,8 +13,9 @@
 #'   to show an incomplete preview with their positions recorded.
 #' @param outside Circular arrangement for automatically placed exterior labels.
 #'   `"contour"` orders horizontal labels along the circular outline, expanding
-#'   crowded runs into fans. Automatic callouts leave the source outwards
-#'   and turn once towards the near edge of the label. Set `leader = "straight"`
+#'   crowded runs into fans. Text clearance from the outline depends on label
+#'   height. Automatic callouts start with a short outward stem, then turn
+#'   towards the near edge of the label. Set `leader = "straight"`
 #'   on a label layer for a direct connection. `"perimeter"` uses the side
 #'   queues and upper or lower fans. The default selects the contour for the plasmid scenario
 #'   and the perimeter for generic views. Explicit layer arrangements win.

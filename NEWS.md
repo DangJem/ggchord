@@ -1,5 +1,11 @@
 # ggchord 0.50.0 (development)
 
+- Exterior contour labels reserve room for the text separately from the
+  radial part of the leader. Automatic routing favours a short first leg
+  and separates bends that would visually merge with neighbouring lines.
+  Inside plasmid maps, nearby arc labels can move within their own band
+  to leave more space between the lettering and visible features.
+
 - Ordinary sites project to the centre of the numbered residue. The default
   tick at `pos = 1` aligns with the first residue and its numbered tick.
   Restriction cuts use the supplied strand boundaries, where 0 precedes

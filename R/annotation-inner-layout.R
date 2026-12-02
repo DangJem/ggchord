@@ -447,6 +447,64 @@ ggchord_label_reading_box <- function(box, margin) {
   box
 }
 
+# If an arc name just clears the ink of a feature, try a nearby concentric
+# row before settling. Keep the original solution when the local annulus is
+# full. Its region, source angle, font and neighbours remain fixed.
+ggchord_label_space_inner_bodies <- function(choices, requests, layout, resources) {
+  metrics <- resources$metrics
+  if (abs(diff(metrics)) / max(metrics) >= .01) return(choices)
+  near_body <- function(box, gap) ggchord_boxes_hit_features(
+    ggchord_label_reading_box(box, gap), resources$polygons,
+    bounds = resources$polygon_bounds, tol = 1e-7)
+  for (i in seq_along(choices)) {
+    r <- requests[[i]]
+    x <- choices[[i]]
+    if (!identical(x$region, "inside") || r$kind != "feature" || r$leader != "auto" ||
+        r$strategy$side == "positive" ||
+        r$style_locked || r$parse || r$allow_overlap || length(x$conflicts) ||
+        !is.null(r$collective) || !identical(x$row$.label_renderer, "arc") ||
+        !ggchord_inward_stem(x$route, r$normal)) next
+    height <- max(x$box$h)
+    gap <- .85 * height
+    if (!near_body(x$box, gap)) next
+    others <- choices[-i]
+    boxes <- ggchord_rbind_fill(lapply(others, `[[`, "box")) %||% x$box[0, ]
+    lines <- ggchord_rbind_fill(c(lapply(others, `[[`, "route"), list(resources$brackets))) %||% x$route[0, ]
+    ink <- ggchord_label_route_boxes(boxes)
+    point <- c(x$row$x, x$row$y) / metrics
+    radius <- sqrt(sum(point^2))
+    owner_radius <- sqrt(sum(r$display^2))
+    frame <- ggchord_label_region_frame(r, layout, metrics)
+    variant <- data.frame(label = x$row$label, size = x$row$size)
+    cache <- new.env(parent = emptyenv())
+    for (move in c(-.35, .35, -.65, .65, -1, 1) * height) {
+      target <- radius + move
+      if (target <= 0 || target >= owner_radius ||
+          owner_radius - target > ggchord_label_inner_depth(r, owner_radius)) next
+      xy <- point * (target / radius)
+      if (sum((r$display - xy) * r$normal) < r$strategy$offset / 25.4) next
+      slot <- data.frame(x = xy[1L], y = xy[2L], just = x$row$hjust, vjust = x$row$vjust)
+      trial <- ggchord_label_candidate(r, slot, "tangent", "arc", x$row$fontface, metrics,
+        variant, c(0, 0), x$box$.route_padding[1L], cache)
+      if (!NROW(trial$box) || near_body(trial$box, gap) ||
+          !is.null(ggchord_label_hard_failure(r, trial$box, "inside", frame, resources)) ||
+          ggchord_boxes_overlap_any(ggchord_label_reading_box(trial$box, .5 * height), boxes)) next
+      candidate <- x
+      candidate$row <- trial$row
+      candidate$box <- trial$box
+      path <- ggchord_label_leader_geometry(r, candidate, layout, resources)
+      route <- ggchord_annotation_segments(path$line, metrics)
+      if (!ggchord_inward_stem(route, r$normal) || ggchord_inner_leaders_cross(route, lines) ||
+          ggchord_inner_leader_hits(route, ink) ||
+          ggchord_inner_leader_hits(lines, ggchord_label_route_boxes(trial$box))) next
+      candidate$route <- route
+      choices[[i]] <- candidate
+      break
+    }
+  }
+  choices
+}
+
 ggchord_label_spread_inner_words <- function(choices, requests, layout, resources) {
   eligible <- which(vapply(seq_along(requests), function(i) {
     r <- requests[[i]]

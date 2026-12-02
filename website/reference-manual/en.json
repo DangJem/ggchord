@@ -5704,7 +5704,7 @@
         },
         {
           "format": "character or NULL",
-          "description": "Use \"contour\" to arrange horizontal exterior labels around the circle or \"perimeter\" for side queues and top and bottom fans. NULL selects the scenario default. In contour mode an automatic leader leaves the source outwards and turns once to meet the near text edge. Use `leader = \"straight\"` on the label layer for a direct line."
+          "description": "Use \"contour\" to arrange horizontal exterior labels around the circle or \"perimeter\" for side queues and top and bottom fans. NULL selects the scenario default. In contour mode label height contributes to the gap outside the circle. An automatic leader starts with a short outward stem, then turns once to meet the near text edge. Use `leader = \"straight\"` on the label layer for a direct line."
         }
       ],
       "value": "An annotation policy for addition to a ggchord view.",

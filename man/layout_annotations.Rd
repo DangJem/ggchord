@@ -27,8 +27,9 @@ to show an incomplete preview with their positions recorded.}
 
 \item{outside}{Circular arrangement for automatically placed exterior labels.
 \code{"contour"} orders horizontal labels along the circular outline, expanding
-crowded runs into fans. Automatic callouts leave the source outwards
-and turn once towards the near edge of the label. Set \code{leader = "straight"}
+crowded runs into fans. Text clearance from the outline depends on label
+height. Automatic callouts start with a short outward stem, then turn
+towards the near edge of the label. Set \code{leader = "straight"}
 on a label layer for a direct connection. \code{"perimeter"} uses the side
 queues and upper or lower fans. The default selects the contour for the plasmid scenario
 and the perimeter for generic views. Explicit layer arrangements win.}

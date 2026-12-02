@@ -442,6 +442,12 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
     d <- r$row
     d$id <- d$request_id; d$row <- d$source <- i
     d$root_x <- d$x; d$root_y <- d$y
+    if (!is.null(r$collective)) {
+      group <- r$collective
+      root <- c(cos(group$angle), sin(group$angle)) *
+        ggchord_collective_radius(group, "outside") * resources$metrics
+      d$root_x <- root[1L]; d$root_y <- root[2L]
+    }
     d$text <- d$label; d$text_x <- d$x; d$text_y <- d$y; d$text_angle <- 0
     d$hjust <- d$vjust <- .5
     d$size <- r$outer_size %||% d$size
@@ -1464,6 +1470,8 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
     choices <- ggchord_label_clear_corridor_routes(choices, requests, layout, resources)
     choices <- ggchord_label_spread_inner_words(choices, requests, layout, resources)
     choices <- ggchord_label_clear_inner_routes(choices, requests, layout, resources, order)
+    if (identical(ggchord_annotation_policy(plot)$scenario, "plasmid"))
+      choices <- ggchord_label_space_inner_bodies(choices, requests, layout, resources)
     choices <- ggchord_label_compact_outer(choices, requests, layout, resources)
   }
   # Reflow can remove an authorised overlap. Report the final pair, not
