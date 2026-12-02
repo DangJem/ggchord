@@ -387,17 +387,21 @@ ggchord_visual_fields <- function(expr, env) {
 
 # A source expression is evaluated once per layer, before replicating its
 # values across geometry. Mixed expressions need the owning source row and
-# the generated vertex. An expression using only generated columns stays
-# with ggplot2. A list distinguishes an evaluated NULL from deferred work.
-ggchord_visual_value <- function(visual, key, start, geometry, rows, projected = TRUE) {
+# the generated vertex. A list distinguishes an evaluated NULL from deferred work.
+ggchord_visual_value <- function(visual, key, start, geometry, rows, projected = TRUE,
+    drawing_layer = NULL) {
   if (is.null(visual$data) || is.null(start) || !is_quosure(start)) return(NULL)
   fields <- ggchord_visual_fields(get_expr(start), get_env(start))
   source <- visual$data
   external <- setdiff(fields, names(source))
+  caller <- if (is.null(drawing_layer)) "ggchord" else ggchord_layer_input_context(drawing_layer)
+  # Before projection, a missing name may still be supplied by geometry.
+  # At draw time the final columns are known; let the quosure resolve or raise its own error.
   if (!anyNA(external) && all(!external %in% names(geometry)) &&
-      all(vapply(external, exists, logical(1), envir = get_env(start), inherits = TRUE))) {
+      (!is.null(drawing_layer) ||
+       all(vapply(external, exists, logical(1), envir = get_env(start), inherits = TRUE)))) {
     if (!exists(key, visual$values, inherits = FALSE)) {
-      value <- eval_tidy(start, source)
+      value <- ggchord_eval_input_mapping(key, start, source, caller)
       if (!is.null(value) && !length(value) %in% c(1L, nrow(source)))
         ggchord_stop("Mapped ", key, " must be scalar or supply one value per input row")
       if (length(value) == 1L) value <- rep(value, nrow(source))
@@ -406,9 +410,9 @@ ggchord_visual_value <- function(visual, key, start, geometry, rows, projected =
     return(list(visual$values[[key]][[1L]][visual$rows[rows]]))
   }
   columns <- if (anyNA(fields)) names(source) else intersect(fields, names(source))
-  if (!projected || !length(columns)) return(NULL)
+  if (!projected || (!length(columns) && is.null(drawing_layer))) return(NULL)
   for (column in columns) geometry[[column]] <- source[[column]][visual$rows[rows]]
-  list(eval_tidy(start, geometry))
+  list(ggchord_eval_input_mapping(key, start, geometry, caller))
 }
 
 ggchord_draw_layer <- function(layer, geometry, input = NULL) {
@@ -449,8 +453,15 @@ ggchord_draw_layer <- function(layer, geometry, input = NULL) {
   }
   keys <- intersect(setdiff(names(layer$ggchord_input_mapping), layer$ggchord_role_aes), names(mapping))
   columns <- character()
+  # Canonicalisation can create an optional input field such as anno as an
+  # all-missing rendering column. Only the original data supplies such fields
+  # to a user mapping; genuinely projected fields, including x and y, remain visible.
+  visual_geometry <- geometry
+  synthesized <- setdiff(names(input), names(visual$data))
+  visual_geometry[intersect(synthesized, names(geometry))] <- NULL
   for (key in keys) {
-    value <- ggchord_visual_value(visual, key, ggchord_start_mapping(mapping[[key]]), geometry, rows)
+    value <- ggchord_visual_value(visual, key, ggchord_start_mapping(mapping[[key]]),
+      visual_geometry, rows, drawing_layer = layer)
     if (is.null(value)) next
     if (is.null(value[[1L]])) {
       columns[key] <- NA_character_
@@ -536,14 +547,6 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     is.null(lyr$ggchord_params$link_stat_source)
   ggchord_validate_layer_link(data, type, lyr$ggchord_params$reference,
     ggchord_layer_input_context(lyr), allow_missing = link_stat_input)
-  for (nm in setdiff(names(mapping), c(roles, ggchord_position_controls, names(lyr$aes_params)))) {
-    expr <- get_expr(mapping[[nm]])
-    if (!ggchord_has_stage(expr)) {
-      columns <- intersect(all.vars(expr), c("pident", "length", "anno", "type", "label"))
-      ggchord_require_columns(data, columns, paste0(ggchord_layer_input_context(lyr),
-        ": mapping `", nm, " = ", as_label(mapping[[nm]]), "`"))
-    }
-  }
   capture <- lyr$ggchord_params$stage_capture
   if (!is.null(capture) && "mapped" %in% capture$requested &&
       is.null(capture$mapped) && is.null(lyr$ggchord_params$native_geom))
@@ -586,9 +589,21 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   )
   transform <- lyr$ggchord_input_transform
   visual <- lyr$ggchord_params$visual_source
-  capture_visual <- !is.null(visual) && is.null(visual$data) &&
-    length(setdiff(names(mapping), c(roles, ggchord_position_controls, names(lyr$aes_params)))) > 0L
+  visual_keys <- setdiff(names(mapping), c(roles, ggchord_position_controls, names(lyr$aes_params)))
+  capture_visual <- !is.null(visual) && is.null(visual$data) && length(visual_keys) > 0L
   if (capture_visual) {
+    if (!nrow(input)) {
+      # No drawing layer will evaluate an empty component's start mapping.
+      # Keep the typed input and its projected coordinate prototypes available.
+      empty <- input
+      for (name in setdiff(names(lyr$data), names(empty))) empty[[name]] <- lyr$data[[name]][FALSE]
+      for (key in visual_keys) {
+        start <- ggchord_start_mapping(mapping[[key]])
+        if (is.null(start)) next
+        value <- ggchord_eval_input_mapping(key, start, empty, ggchord_layer_input_context(lyr))
+        if (length(value) > 1L) ggchord_stop("Mapped ", key, " must be scalar or supply one value per input row")
+      }
+    }
     visual$data <- input
     visual$values <- new.env(parent = emptyenv())
     visual$rows <- seq_len(nrow(input))
