@@ -1,5 +1,6 @@
 # Explicit thirteen-map quality experiment, outside the default test suite.
 # Run from the repository root; optional arguments: phase[,phase] and manifest IDs.
+# The perimeter phase draws the same current recipe with the alternative exterior layout.
 # before/ and matched/ are archived observations of d0750da8; do not overwrite them.
 args <- commandArgs(TRUE)
 variants <- if(length(args)) strsplit(args[[1L]],',',fixed=TRUE)[[1L]] else c('after','matched-after')
@@ -38,7 +39,8 @@ for(variant in variants) {
         args$outside_features <- outside_features
       if (variant == 'same-width') args$feature_linewidth <- .27
       p<-do.call(env$draw_reference_map,args)+
-        layout_annotations(scenario='plasmid',on_failure='warn')
+        layout_annotations(scenario='plasmid',on_failure='warn',
+          outside=if (variant == 'perimeter') 'perimeter' else NULL)
       ragg::agg_png(paste0(path,'.png'),case$width,case$height,units='in',res=case$dpi,background=case$background)
       t<-ggplot_gtable(ggplot_build(p));grid::grid.newpage();grid::grid.draw(t)
       l<-attr(t,'ggchord_render_layout');grDevices::dev.off()

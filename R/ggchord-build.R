@@ -129,8 +129,9 @@ compute_chord_geometry_prepared <- function(plot) {
   geometry_cache <- new.env(parent = emptyenv())
   plan <- chord$body_position_plan %||% ggchord_plan_body_positions(plot, geometry_cache)
   layout <- ggchord_geometry_with_body_plan(plot, plan, geometry_cache)
-  if (!NROW(layout$plasmid_gap_feedback)) return(layout)
-  ggchord_retry_plasmid_gaps(plot, plan, layout)
+  if (NROW(layout$plasmid_gap_feedback))
+    layout <- ggchord_retry_plasmid_gaps(plot, plan, layout)
+  ggchord_finish_inner_bends(plot, layout)
 }
 
 ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache) {

@@ -6,6 +6,8 @@
   `layout_annotations(scenario = "plasmid", outside = "perimeter")` for
   side queues with upper and lower fans.
 - Inward callouts consider reading space between neighbouring feature names.
+  When an automatic bent leader still crosses another name after lane spacing
+  settles, it can move its bend and meet a different edge of its own word.
   On a closed plasmid, a short interval whose ends merge at the output size
   can carry a midpoint marker on its own lane. Its leader meets the visible
   marker and the original interval remains available in the position export.

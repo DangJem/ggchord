@@ -436,7 +436,7 @@ ggchord_label_route_contacts <- function(solution) {
 
 # Compare reading space between neighbouring arc names in a crowded sector.
 ggchord_label_reading_box <- function(box, margin) {
-  margin <- pmax(margin, box$.route_padding)
+  margin <- pmax(margin, box$.route_padding %||% 0, na.rm = TRUE)
   box$ow <- box$w + 2 * margin
   box$oh <- box$h + 2 * margin
   box$.route_padding <- margin
@@ -678,4 +678,128 @@ ggchord_label_compact_outer <- function(choices, requests, layout, resources) {
     }
   }
   choices
+}
+
+# Keep the word and its source fixed. Move the shoulder down the existing
+# inward ray and clip the final leg at the first glyph of the same word.
+ggchord_clear_inner_bend <- function(line, own, ink, barriers, lower_radius, glyphs) {
+  root <- c(line$x0[1L], line$y0[1L])
+  radius <- sqrt(sum(root^2))
+  if (!is.finite(radius) || radius <= lower_radius || !NROW(own) ||
+      !ggchord_inward_stem(line, root / radius)) return(NULL)
+  inward <- -root / radius
+  aims <- cbind(own$cx, own$cy)
+  if (NROW(glyphs) == nrow(own)) aims <- aims[nzchar(trimws(glyphs$text)), , drop = FALSE]
+  if (!nrow(aims)) return(NULL)
+  clearance <- .25 / 25.4
+  limit <- min(radius - lower_radius, max(sweep(aims, 2L, root) %*% inward))
+  if (limit < clearance) return(NULL)
+  best <- NULL
+  shortest <- Inf
+  for (depth in seq(clearance, limit, by = clearance)) {
+    bend <- root + inward * depth
+    for (i in seq_len(nrow(aims))) {
+      delta <- aims[i, ] - bend
+      reach <- sqrt(sum(delta^2))
+      if (reach <= clearance || sum(delta * inward) < -clearance) next
+      leg <- data.frame(x0 = bend[1L], y0 = bend[2L], x1 = aims[i, 1L], y1 = aims[i, 2L])
+      hit <- ggchord_inner_leader_intervals(leg, own)
+      if (!nrow(hit)) next
+      leg_length <- min(hit$start) * reach - clearance
+      if (leg_length <= 0 || depth + leg_length >= shortest) next
+      delta <- delta * leg_length / reach
+      # The segment, including its interior, must stay above the next lane.
+      along <- max(0, min(1, -sum(bend * delta) / sum(delta^2)))
+      if (sqrt(sum((bend + along * delta)^2)) < lower_radius) next
+      path <- ggchord_leader_polyline_segments(rbind(root, bend, bend + delta))
+      if (ggchord_inner_leader_hits(path, ink) || ggchord_inner_leaders_cross(path, barriers)) next
+      best <- path
+      shortest <- depth + leg_length
+    }
+  }
+  best
+}
+
+# Gap feedback has already selected the body plan. Only a surviving crossing
+# on an automatic two-piece inner callout can change the final drawn route.
+ggchord_finish_inner_bends <- function(plot, layout) {
+  registry <- layout$layer_geometry
+  if (!isTRUE(layout$circular) || !NROW(layout$annotation_positions)) return(layout)
+  candidates <- lapply(registry, function(g) {
+    d <- g$domain_label
+    touched <- d$request_id[d$.component %in% "leader" & d$.leader_policy %in% "auto" &
+      d$annotation_side %in% "inner" & d$.leader_crosses_text %in% TRUE]
+    counts <- table(touched)
+    names(counts[counts == 2L])
+  })
+  if (!any(lengths(candidates))) return(layout)
+  metric <- ggchord_annotation_metric(layout) * 25.4
+  if (abs(diff(metric)) / max(metric) >= .01) return(layout)
+  hard <- ggchord_label_hard_resources(plot, layout, metric)
+  ink <- ggchord_annotation_text_obstacles(registry, layout,
+    scale = metric, painted = TRUE, clear_axis = TRUE)
+  positions <- layout$annotation_positions
+  policy <- ggchord_annotation_policy(plot)
+  center <- vapply(positions$source_anchor, function(x) identical(x$anchor, "center"), logical(1))
+  center_ink <- which(ink$text_object %in% positions$request_id[center])
+  if (length(center_ink)) ink[center_ink, ] <- ggchord_label_reading_box(
+    ink[center_ink, , drop = FALSE], policy$center_padding / 25.4)
+  center_radius <- if (is.null(policy$center_radius)) 0 else
+    (policy$center_radius + policy$center_padding) / 25.4
+  corridors <- ggchord_label_owner_corridors(plot, layout)
+  edges <- lapply(hard$polygons, function(p) {
+    xy <- as.matrix(p[c("x", "y")])
+    ggchord_leader_polyline_segments(rbind(xy, xy[1L, , drop = FALSE]))
+  })
+  brackets <- lapply(registry, function(g) {
+    d <- g$domain_label
+    ggchord_annotation_segments(d[d$.component %in% "repeat_bracket", , drop = FALSE], metric)
+  })
+  fixed <- ggchord_rbind_fill(c(list(hard$backbones), edges, brackets))
+  changed <- character()
+  for (id in names(candidates)) for (key in candidates[[id]]) {
+    d <- registry[[id]]$domain_label
+    rows <- which(d$request_id == key)
+    at <- rows[d$.component[rows] %in% "leader"]
+    text <- rows[d$.component[rows] %in% "text"]
+    i <- match(key, positions$request_id)
+    if (length(at) != 2L || length(text) != 1L || is.na(i) ||
+        any(d$.component[rows] %in% "repeat_bracket")) next
+    reference <- layout$sequence_reference$refs[[positions$display_instance[i]]]
+    if (is.null(reference) || !isTRUE(reference$circle) || !ggchord_closed_reference(reference)) next
+    own <- ink[ink$text_object %in% key, , drop = FALSE]
+    line <- ggchord_annotation_segments(d[at, , drop = FALSE], metric)
+    if (!NROW(own) || !ggchord_inner_leader_hits(line, ink[!ink$text_object %in% key, , drop = FALSE])) next
+    leaders <- ggchord_annotation_leader_segments(registry)
+    keep <- !(leaders$owner == id & leaders$component == "domain_label" & leaders$source == d$source_row[text])
+    barriers <- ggchord_rbind_fill(list(fixed, data.frame(x0 = leaders$x1[keep] / metric[1L],
+      y0 = leaders$y1[keep] / metric[2L], x1 = leaders$x2[keep] / metric[1L],
+      y1 = leaders$y2[keep] / metric[2L])))
+    bounds <- corridors[[positions$placement_unit_id[i]]]
+    lower_radius <- max(center_radius, bounds[1L] / min(metric), na.rm = TRUE)
+    better <- ggchord_clear_inner_bend(line, own, ink, barriers, lower_radius, d$.label_glyphs[[text]])
+    if (is.null(better)) next
+    d$x[at] <- better$x0 * metric[1L]; d$y[at] <- better$y0 * metric[2L]
+    d$xend[at] <- better$x1 * metric[1L]; d$yend[at] <- better$y1 * metric[2L]
+    d$.leader_crosses_text[at] <- FALSE
+    d$.leader_crosses_backbone[at] <- FALSE
+    if (!"leader_route_status" %in% names(d)) d$leader_route_status <- NA_character_
+    d$leader_route_status[rows] <- positions$leader_route_status[i] <- "text_detour"
+    fields <- names(d$.label_leaders[[text]])
+    d$.label_leaders[rows] <- rep(list(d[at, fields, drop = FALSE]), length(rows))
+    registry[[id]]$domain_label <- d
+    changed <- c(changed, positions$placement_unit_id[i])
+  }
+  layout$layer_geometry <- registry
+  layout$annotation_positions <- positions
+  if (length(changed) && NROW(layout$plasmid_gap_feedback)) {
+    remaining <- unlist(lapply(registry, function(g) {
+      d <- g$domain_label
+      d$request_id[d$.component %in% "leader" & d$.leader_crosses_text %in% TRUE]
+    }), use.names = FALSE)
+    cleared <- setdiff(changed, positions$placement_unit_id[positions$request_id %in% remaining])
+    f <- layout$plasmid_gap_feedback
+    layout$plasmid_gap_feedback <- f[!(f$crossed & f$placement_unit_id %in% cleared), , drop = FALSE]
+  }
+  layout
 }

@@ -19,7 +19,7 @@ for (folder in folders) for (file in list.files(file.path(root, folder), pattern
   if (!is.null(l$layout)) l <- l$layout
   g <- l$layer_geometry$annotations$gene_poly
   if (!is.data.frame(g)||!nrow(g)) next
-  g <- g[g$.component %in% c("polygon","point"), ,drop=FALSE]
+  g <- g[g$.component %in% c("polygon", "point", "interval_marker"), , drop = FALSE]
   if (!nrow(g)) next
   slug <- sub("[.]rds$","",basename(file))
   metric <- l$render_context$units_per_mm
@@ -37,7 +37,10 @@ for (folder in folders) for (file in list.files(file.path(root, folder), pattern
   ids <- unique(g$feature_id)
   by_unit <- split(g,factor(g$feature_id, levels=ids))
   contours <- lapply(by_unit, function(d) {
-    p <- lapply(split(d, d$group), function(piece) {
+    # An interval and its midpoint marker belong to one source feature.
+    # Keep their contours separate when checking them against every other feature.
+    parts <- split(d, interaction(d$.component, d$group, drop = TRUE))
+    p <- lapply(parts, function(piece) {
       list(xy=as.matrix(piece[c("x","y")]),
         closed=nrow(piece)>2L && !all(piece$.shape_paint %in% "path"),stroke=stroke_mm / 2)
     })
