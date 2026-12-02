@@ -120,6 +120,38 @@ ggchord_leader_polyline_segments <- function(route) {
     x1 = tail(route[, 1L], -1L), y1 = tail(route[, 2L], -1L))
 }
 
+# A shortest path can trace several obstacle corners. An exterior callout
+# needs just one shoulder: extend the visible directions at both ends and
+# test their intersections as well as the corners themselves.
+ggchord_leader_one_bend <- function(route, boxes, barriers, canvas) {
+  if (NROW(route) <= 3L) return(route)
+  start <- route[1L, ]; end <- route[nrow(route), ]
+  corners <- route[-c(1L, nrow(route)), , drop = FALSE]
+  visible_start <- !ggchord_route_targets_blocked(start, corners, boxes, barriers)
+  visible_end <- !ggchord_route_targets_blocked(end, corners, boxes, barriers)
+  from <- sweep(corners[visible_start, , drop = FALSE], 2L, start)
+  to <- sweep(corners[visible_end, , drop = FALSE], 2L, end)
+  if (!nrow(from) || !nrow(to)) return(NULL)
+  delta <- end - start
+  intersections <- lapply(seq_len(nrow(from)), function(i) {
+    den <- from[i, 1L] * to[, 2L] - from[i, 2L] * to[, 1L]
+    at <- which(abs(den) > 1e-10)
+    step <- (delta[1L] * to[at, 2L] - delta[2L] * to[at, 1L]) / den[at]
+    back <- (delta[1L] * from[i, 2L] - delta[2L] * from[i, 1L]) / den[at]
+    sweep(outer(step[step > 0 & back > 0], from[i, ]), 2L, start, "+")
+  })
+  bends <- unique(rbind(corners[visible_start & visible_end, , drop = FALSE],
+    do.call(rbind, intersections)))
+  bends <- bends[bends[, 1L] >= 0 & bends[, 1L] <= canvas[1L] &
+    bends[, 2L] >= 0 & bends[, 2L] <= canvas[2L], , drop = FALSE]
+  clear <- !ggchord_route_targets_blocked(start, bends, boxes, barriers) &
+    !ggchord_route_targets_blocked(end, bends, boxes, barriers)
+  if (!any(clear)) return(NULL)
+  bends <- bends[clear, , drop = FALSE]
+  distance <- sqrt(rowSums(sweep(bends, 2L, start)^2)) + sqrt(rowSums(sweep(bends, 2L, end)^2))
+  rbind(start, bends[which.min(distance), ], end)
+}
+
 # A detour may reach the target from the other side. End at the first
 # painted edge it reaches, before it can pass through its own text.
 ggchord_stop_detour_at_label <- function(route, boxes, gap) {
@@ -149,7 +181,10 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
   routing_context <- function(current) {
     metric <- if (current) ggchord_annotation_metric(layout) * 25.4 else c(1, 1)
     units <- if (current) 1 else layout$text_units_per_inch %||% .35
-    boxes <- ggchord_annotation_text_obstacles(registry, layout, scale = metric, painted = current)
+    # All domain labels now have placements. Use the axis glyphs after their
+    # clearance from the fixed exits, at the positions used by the renderer.
+    boxes <- ggchord_annotation_text_obstacles(registry, layout, scale = metric,
+      painted = current, clear_axis = current)
     clearance <- .25 * units / 25.4
     extent <- range(c(boxes$xmin, boxes$xmax, boxes$ymin, boxes$ymax,
       leaders$x1 / metric[1L], leaders$y1 / metric[2L],
@@ -222,6 +257,9 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
         for (buffer in padding) {
           route <- ggchord_search_annotation_detour(start / metric - origin, end / metric - origin,
             obstacles, barriers, canvas, groups, buffer)
+          if (current && label$annotation_side[1L] %in% "outer" && NROW(route) > 3L)
+            route <- ggchord_leader_one_bend(route, ggchord_route_inflate(obstacles, buffer),
+              barriers, canvas)
           if (is.null(route)) next
           route <- sweep(route, 2L, origin, '+')
           if (current) route <- ggchord_stop_detour_at_label(route, boxes[own_text, , drop = FALSE],

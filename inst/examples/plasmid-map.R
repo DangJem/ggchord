@@ -57,7 +57,7 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
       span = features$placement_span)
     features$placement_priority <- dense_rank(rank_keys)
   }
-  lanes <- position_plasmid_inside(clearance = 0.6, lane_gap = 1.3, order = "priority")
+  lanes <- position_plasmid_inside(clearance = 0.6, order = "priority")
   p <- ggchord(sequence) +
     geom_seq(geometry = "double", thickness = 1.4, linewidth = 0.52, colour = "#292826") +
     geom_feature(
@@ -84,7 +84,7 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
   if (any(include & !external)) p <- p +
     geom_feature_label(
       aes(label = inner_label, fill = feature_color),
-      anchor_layer = "annotations",
+      repeats = "collect", anchor_layer = "annotations",
       size = if (overview) 3.6 else 3.0,
       outer_size = if (overview) NULL else 3.3,
       segment_colour = "#77736E", segment_linewidth = 0.20,
@@ -100,7 +100,7 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
     p <- p +
       geom_feature_label(
         aes(label = outer_label, fill = feature_color),
-        anchor_layer = "annotations", size = 3.3,
+        repeats = "collect", anchor_layer = "annotations", size = 3.3,
         fontface = "bold", segment_colour = "#77736E", segment_linewidth = 0.20,
         label_layout = layout_label_repel(
           region = "outside", orientation = "horizontal",

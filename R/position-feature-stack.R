@@ -567,6 +567,9 @@ ggchord_body_allocate <- function(units, ref, edge, central, tracks, settings,
         center <- direction * (band + slot_half + (lane - 1) * pitch +
           adjustments + reserve) + shift
       }
+      # On a label-driven retry the existing lane assignment is retained.
+      # The trial centres still pass every body, track and canvas constraint.
+      if (!is.null(unit$retry_center)) center <- unit$retry_center
       fixed <- tracks
       legal <- ggchord_body_fit(unit, center, ref, edge, central, fixed, region,
         settings$clearance, side)
@@ -663,9 +666,8 @@ ggchord_body_lane_gutters <- function(placed, ref, central, settings) {
   candidates <- head(lanes, -1L)
   demand <- vapply(seq_along(candidates), function(i) {
     lane <- candidates[i]
-    inner <- do.call(rbind, lapply(by_lane[[as.character(lanes[i + 1L])]],
-      `[[`, "actual_parts"))
-    if (ref$periodic) inner <- rbind(inner - ref$length, inner, inner + ref$length)
+    inner <- if (!ref$periodic) do.call(rbind,
+      lapply(by_lane[[as.character(lanes[i + 1L])]], `[[`, "actual_parts"))
     requests <- lapply(by_lane[[as.character(lane)]], function(unit) {
       labels <- unit$labels
       if (!NROW(labels)) return(NULL)
@@ -685,25 +687,24 @@ ggchord_body_lane_gutters <- function(placed, ref, central, settings) {
       angle <- angle - tangent
       width <- abs(cos(angle)) * labels$width + abs(sin(angle)) * labels$height
       height <- abs(cos(angle)) * labels$height + abs(sin(angle)) * labels$width
-      # A label only needs a dedicated gutter if the next lane occupies
-      # the same angular sector. Elsewhere it already has room to extend.
-      needed <- !labels$may_fit | width > span | height > 2 * unit$half
-      at <- which(needed)
-      # Test the footprint at the inward text row, including local
-      # tangential motion available to neighbouring labels.
-      row_depth <- unit$half + height[at] / 2 + labels$padding[at]
-      reach <- (width[at] / 2 + labels$padding[at] + height[at]) *
-        vapply(row_depth, function(d) ref$rate(unit$center - d), numeric(1))
+      # Closed concentric lanes bound the entire text row, even where the
+      # next lane has no feature at the label's angle. Estimate competition
+      # on the inward row, where the same word subtends a larger angle.
+      at <- which(!labels$may_fit | width > span | height > 2 * unit$half)
+      if (!length(at)) return(NULL)
+      radius <- ref$radius + unit$center - unit$half - height[at] / 2 - labels$padding[at]
       pos <- labels$pos[at]
-      if (ref$periodic) pos <- pos %% ref$length
-      footprint <- cbind(pos - reach, pos + reach)
-      blocked <- vapply(seq_along(at), function(j)
-        ggchord_body_overlap(footprint[j, , drop = FALSE], inner), logical(1))
-      needed[at] <- blocked
-      data.frame(pos = labels$pos[needed],
-        width = width[needed] + labels$padding[needed],
-        pitch = height[needed] + labels$padding[needed] + .4,
-        radius = rep(ref$radius + unit$center, sum(needed)))
+      footprint <- width[at] + 2 * labels$padding[at]
+      if (!ref$periodic) {
+        reach <- (footprint / 2 + height[at]) *
+          vapply(radius - ref$radius, ref$rate, numeric(1))
+        keep <- vapply(seq_along(at), function(j)
+          ggchord_body_overlap(matrix(pos[j] + c(-reach[j], reach[j]), nrow = 1L), inner),
+          logical(1))
+        at <- at[keep]; pos <- pos[keep]; footprint <- footprint[keep]; radius <- radius[keep]
+      }
+      data.frame(pos = pos, width = footprint,
+        pitch = height[at] + labels$padding[at] + .4, radius = pmax(radius, .1))
     })
     labels <- ggchord_rbind_fill(requests)
     if (!NROW(labels)) return(0)
@@ -735,7 +736,7 @@ ggchord_body_pack_lanes <- function(units, ref, edge, central, tracks, settings,
     direction, band, occupied, capacity, category_width)
   # Neutral and category lanes have a common pitch across both sides or
   # trained panels. Only independent one-sided pools compact their lanes.
-  if (direction == 0 || !is.null(category_width)) return(placed)
+  if (direction == 0 || !is.null(category_width) || !is.null(units[[1L]]$retry_center)) return(placed)
   lanes <- vapply(placed, `[[`, integer(1), "lane")
   half <- vapply(placed, `[[`, numeric(1), "half")
   widths <- tapply(half, lanes, max)
@@ -1289,7 +1290,12 @@ ggchord_resolve_body_positions <- function(plot, prepared, domains) {
     placed[[layer]][unit$rows, ] <- list(unit$strategy, unit$lane, unit$id,
       unit$region, unit$center * metric)
   }
-  list(rows = placed, units = units, specs = prepared$specs, metric = metric)
+  plan <- list(rows = placed, units = units, specs = prepared$specs, metric = metric)
+  if (any(vapply(units, function(u) identical(u$strategy, "plasmid_inside"), logical(1)))) {
+    plan$prepared <- prepared
+    plan$domains <- domains
+  }
+  plan
 }
 
 ggchord_plan_body_positions <- function(plot, cache) {
@@ -1301,6 +1307,90 @@ ggchord_plan_body_positions <- function(plot, cache) {
     plan <- ggchord_resolve_body_positions(plot, prepared, domains)
   }
   plan
+}
+
+# Retry one occupied annulus at a time. Translate the remaining inward
+# lanes together so widening this gap preserves their mutual clearances.
+ggchord_retry_plasmid_gaps <- function(plot, plan, layout) {
+  placed_ids <- function(layout) {
+    positions <- layout$annotation_positions
+    positions$request_id[positions$status %in% c("placed", "overlap_allowed")]
+  }
+  crossings <- function(layout) sum(vapply(layout$layer_geometry, function(group) {
+    d <- group$domain_label
+    length(unique(d$request_id[d$.component == "leader" & d$.leader_crosses_text %in% TRUE]))
+  }, integer(1)))
+  retained <- placed_ids(layout)
+  text_crossings <- crossings(layout)
+  tried <- character()
+  repeat {
+    feedback <- layout$plasmid_gap_feedback
+    units <- plan$units
+    unit_ids <- vapply(units, `[[`, character(1), "id")
+    inward <- vapply(units, function(u) identical(u$strategy, "plasmid_inside"), logical(1))
+    centers <- vapply(units, `[[`, numeric(1), "center")
+    refs <- vapply(units, `[[`, character(1), "sid")
+    owners <- match(feedback$placement_unit_id, unit_ids)
+    pending <- which(!is.na(owners) & !feedback$placement_unit_id %in% tried)
+    if (!length(pending)) return(layout)
+    owner <- owners[pending[1L]]
+    same <- inward & refs == refs[owner]
+    boundary <- same & centers == centers[owner]
+    deeper <- same & centers < centers[owner]
+    tried <- c(tried, unit_ids[boundary])
+    if (!any(deeper)) next
+    rows <- feedback$placement_unit_id %in% unit_ids[boundary]
+    pitch <- max(.5, feedback$height_mm[rows])
+    # A drawable but obstructed cluster may borrow one extra row per
+    # affected leader. Actual placement failures can use all legal room.
+    crossing_budget <- if (all(feedback$crossed[rows])) sum(feedback$height_mm[rows]) else Inf
+
+    # Reuse materialised inputs and trained facet domains. Fixed resources,
+    # followers and neighbouring pools are resolved by the usual body solver.
+    prepared <- plan$prepared
+    for (i in which(inward)) prepared$units[[i]]$pin <- units[[i]]$lane
+    widen <- function(distance) {
+      for (i in which(inward))
+        prepared$units[[i]]$retry_center <- centers[i] - if (deeper[i]) distance else 0
+      tryCatch(ggchord_resolve_body_positions(plot, prepared, plan$domains),
+        ggchord_body_position_error = function(e) NULL)
+    }
+    distance <- 0
+    repeat {
+      next_distance <- distance + pitch
+      candidate <- widen(next_distance)
+      limited <- is.null(candidate)
+      if (limited) {
+        # A full text row can exceed the remaining physical room. Test the
+        # last legal fraction before giving this annulus an overflow result.
+        lo <- distance
+        hi <- next_distance
+        while (hi - lo > .05) {
+          mid <- (lo + hi) / 2
+          partial <- widen(mid)
+          if (is.null(partial)) hi <- mid else {
+            lo <- mid
+            candidate <- partial
+          }
+        }
+      }
+      if (is.null(candidate)) break
+      trial <- ggchord_geometry_with_body_plan(plot, candidate, new.env(parent = emptyenv()))
+      visible <- placed_ids(trial)
+      trial_crossings <- crossings(trial)
+      gained <- length(visible) > length(retained) || trial_crossings < text_crossings
+      if (gained && all(retained %in% visible)) {
+        plan <- candidate
+        layout <- trial
+        retained <- visible
+        text_crossings <- trial_crossings
+        tried <- character()
+        break
+      }
+      if (limited || next_distance >= crossing_budget) break
+      distance <- next_distance
+    }
+  }
 }
 
 ggchord_attach_body_positions <- function(geometry, plan, layer) {

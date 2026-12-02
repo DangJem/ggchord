@@ -2,7 +2,8 @@
 # Positions and real feature anchors are unchanged; only collided leader pieces
 # can acquire a short deterministic polyline detour.
 ggchord_annotation_text_obstacles <- function(registry, layout, include_axis = TRUE,
-    scale = c(1, 1), endpoints_only = FALSE, include_outer = TRUE, painted = FALSE) {
+    scale = c(1, 1), endpoints_only = FALSE, include_outer = TRUE, painted = FALSE,
+    clear_axis = FALSE) {
   all <- list()
   unit <- if (identical(scale, c(1, 1))) layout$text_units_per_inch %||% .35 else 1
   add <- function(text, owner) {
@@ -86,7 +87,7 @@ ggchord_annotation_text_obstacles <- function(registry, layout, include_axis = T
   if (include_axis) {
     axis_layout <- layout
     axis_layout$layer_geometry <- registry
-    axis <- ggchord_axis_geometry(axis_layout, clear = FALSE)
+    axis <- ggchord_axis_geometry(axis_layout, clear = clear_axis)
     keep <- axis$.component %in% 'text'
     if (endpoints_only) keep <- keep & ggchord_axis_endpoints(axis)
     if (any(keep)) add(axis[keep, , drop = FALSE], '.axis')

@@ -128,6 +128,13 @@ compute_chord_geometry_prepared <- function(plot) {
   plot <- ggchord_resolve_feature_geometry_context(plot)
   geometry_cache <- new.env(parent = emptyenv())
   plan <- chord$body_position_plan %||% ggchord_plan_body_positions(plot, geometry_cache)
+  layout <- ggchord_geometry_with_body_plan(plot, plan, geometry_cache)
+  if (!NROW(layout$plasmid_gap_feedback)) return(layout)
+  ggchord_retry_plasmid_gaps(plot, plan, layout)
+}
+
+ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache) {
+  chord <- plot$ggchord
   plot$ggchord$body_position_plan <- plan
   avoid_requested <- any(vapply(plot$layers, function(layer) {
     params <- layer$ggchord_params

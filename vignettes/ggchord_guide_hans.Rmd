@@ -89,6 +89,10 @@ source(system.file("examples", "plasmid-map.R", package = "ggchord"))
 draw_plasmid_map(ref, features)
 ```
 
+圈内特征道默认留白 7 mm。需要调整最小净距时，在本体图层设置 `position_plasmid_inside(lane_gap = ...)`。在闭合图上，如果某条特征道还有下一条内道，其向心标签必须完整放入相邻道间。拥挤处的文字可沿弧错位，引线可先向心再转向一次。实际排字仍放不下时，布局器拓宽这两道之间的净距，让更内侧的特征道一起内移，然后重新排字。可用空间已试过，仍放不下的标签才按设置报告或隐藏。要让某个标签图层从一开始就排在圈外，可设 `region = "outside"`。
+
+相邻且匹配的一组重复特征可以只写一次名称。在 `geom_feature_label()` 设置 `repeats = "collect"`，图上会显示名称和数量，并用带刻线的括弧标出组员。圈内和圈外均可使用，每个成员在位置导出中仍保留自己的坐标。随包质粒绘图配方在内外两个标签图层都启用了此选项。
+
 ## 在两条参考轴上查看 HSP {#dotplot-start}
 
 Dotplot 的 x 轴使用查询端坐标，y 轴使用目标端坐标。请提供可靠链向或显式声明相对方向。两轴的参考选择与排序由 layout_dotplot() 声明。

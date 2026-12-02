@@ -68,7 +68,7 @@ position_feature_by_strand(
 
 position_plasmid_inside(
   clearance = 1,
-  lane_gap = 1,
+  lane_gap = 7,
   padding = 0,
   collision = "geometry",
   order = "source",
@@ -183,8 +183,13 @@ adjustment, \code{position_priority} for priority order, and \code{position_fram
 for a signed biological frame from -3 to 3 excluding 0.
 
 The plasmid positions constrain the body to the specified side of a
-circular reference. Inside lanes can open additional space for labels
-where a label and its local movement along the arc meet the next lane.
+circular reference. Inside lanes reserve a 7 mm gap by default, even
+without labels. On a closed plasmid, local competition among inward
+callouts sets the initial gap. If the measured labels still do not fit,
+the body layout widens that gap and retries placement within the
+available area. For a body with another lane inside it,
+an inward callout must fit between the two lanes. An explicit outside
+label starts in the exterior queue.
 On a closed circular path, inside interval glyphs allow for the end
 stroke within their span. Geometry collision checks use the painted
 outlines. Sites keep their true anchor while a spread symbol can move.

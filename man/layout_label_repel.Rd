@@ -65,16 +65,15 @@ Layout policies arrange text in physical units while preserving the entity and i
 Automatic circular feature labels with \code{side = "both"} prefer the
 centre-facing side of their owner. The \code{"inside"} region still constrains
 the complete text footprint relative to the circular reference.
-The closest row is measured from the visible owner edge, with additional
-rows in the gaps between feature bands.
-Crowded neighbours share measured text rings and along-arc candidates,
-preserving source order on each ring. Large shifts away from the owner
-and crossings of visible text add to the placement cost. Radial leaders
-end at the first visible glyph they meet. Necessary text crossings use dashed leaders
-below the text; inner routes are not replaced by multi-bend detours.
-Explicit direction, leader style and text fitting remain authoritative.
-Permitted outside alternatives share the perimeter queue, which is
-reflowed for the selected requests. No undeclared region is added.
+A feature on a non-innermost plasmid lane can use its body and the
+adjacent inward gap in the declared order. The complete text must
+fit there. If it cannot, the body lanes can move farther apart and
+the labels are placed again before applying the overflow policy.
+Outside-first requests use the exterior queue. Crowded inward
+labels can slide along the arc. An automatic leader may turn once
+after a centre-facing segment if that improves the placement.
+Exterior automatic leaders also use at most one bend. Explicit
+direction, leader style and text fitting remain authoritative.
 Long automatic cut-site leaders can shorten within the perimeter
 queue while preserving the source anchor and the queue order.
 }

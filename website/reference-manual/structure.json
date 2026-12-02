@@ -1521,7 +1521,7 @@
       ]
     },
     "geom_feature_label": {
-      "usage": "geom_feature_label(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  anchor_layer = auto_anchor(),\n  anchor = \"auto\",\n  position = NULL,\n  label_layout = ggplot2::waiver(),\n  leader = \"auto\",\n  outer_size = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_feature_label(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  anchor_layer = auto_anchor(),\n  anchor = \"auto\",\n  position = NULL,\n  label_layout = ggplot2::waiver(),\n  leader = \"auto\",\n  outer_size = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id(),\n  repeats = \"individual\"\n)",
       "arguments": [
         [
           "mapping"
@@ -1564,6 +1564,9 @@
         ],
         [
           "id"
+        ],
+        [
+          "repeats"
         ]
       ],
       "roles": [
@@ -1573,7 +1576,7 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_gene(data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), anchor_layer = \"genes\") +\n  coord_collinear(fit = \"labels\")",
+      "examples": "ggchord(seqs) +\n  geom_gene(data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), anchor_layer = \"genes\") +\n  coord_collinear(fit = \"labels\")\n\nrepeats <- data.frame(\n  accver = \"p\", start = c(10, 44, 78), end = c(28, 62, 96),\n  strand = \".\", label = \"repeat\"\n)\nggchord(data.frame(accver = \"p\", length = 2400, topology = \"circular\")) +\n  geom_feature(data = repeats, id = \"features\", position = position_plasmid_inside()) +\n  geom_feature_label(\n    aes(label = label), anchor_layer = \"features\", repeats = \"collect\",\n    label_layout = layout_label_repel(region = \"inside\")\n  ) +\n  coord_circular()",
       "related": [
         "auto_anchor",
         "geom_gene_label",
@@ -1595,7 +1598,8 @@
         "na.rm": "FALSE",
         "show.legend": "FALSE",
         "inherit.aes": "TRUE",
-        "id": "auto_id()"
+        "id": "auto_id()",
+        "repeats": "\"individual\""
       },
       "example_fixtures": [
         "seqs",
@@ -6767,7 +6771,7 @@
       ]
     },
     "position_plasmid_inside": {
-      "usage": "position_plasmid_inside(\n  clearance = 1,\n  lane_gap = 1,\n  padding = 0,\n  collision = \"geometry\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
+      "usage": "position_plasmid_inside(\n  clearance = 1,\n  lane_gap = 7,\n  padding = 0,\n  collision = \"geometry\",\n  order = \"source\",\n  max_lanes = Inf,\n  collision_scope = NULL\n)",
       "arguments": [
         [
           "clearance"
@@ -6801,7 +6805,7 @@
       "native": false,
       "defaults": {
         "clearance": "1",
-        "lane_gap": "1",
+        "lane_gap": "7",
         "padding": "0",
         "collision": "\"geometry\"",
         "order": "\"source\"",

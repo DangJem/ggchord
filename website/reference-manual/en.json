@@ -1143,10 +1143,14 @@
         {
           "format": "auto_id() / character(1) / NULL / NA",
           "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
+        },
+        {
+          "format": "character(1)",
+          "description": "Use `\"individual\"` for separate labels or `\"collect\"` for a shared label and range bracket on nearby consecutive matching circular intervals."
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "An independent layer may supply its own label table. An anchored layer follows the target feature layer after its Stat and Position and matches by a stable entity ID or by a matching source file and original row. The text layout operates around the anchor.\n\nFor a segmented feature, the middle anchor follows the occupied segments. A segment crossing the circular origin keeps its label near the seam.\n\nA bound label reads the target’s final placement. The default generic layout searches nearby. The plasmid defaults use the anchor role and body region to select ordered region candidates.",
+      "details": "An independent layer may supply its own label table. An anchored layer follows the target feature layer after its Stat and Position and matches by a stable entity ID or by a matching source file and original row. The text layout operates around the anchor.\n\nFor a segmented feature, the middle anchor follows the occupied segments. A segment crossing the circular origin keeps its label near the seam.\n\nA bound label reads the target’s final placement. The default generic layout searches nearby. The plasmid defaults use the anchor role and body region to select ordered region candidates. Collective labels on bound repelled interval layers occupy a declared inside or outside region. A tick marks each member. The shared text includes the member count. Position exports retain each source entity and anchor and identify the shared label with `collective_id`, `collective_size` and `collective_label`. When the bracket would intersect a protected feature, axis label or backbone on every permitted side, the features keep their individual labels.",
       "errors": "Unknown or ambiguous anchors and unsupported Stats on an anchored label are errors.",
       "roles": [
         "Reference identities that locate source observations.",
@@ -2566,7 +2570,7 @@
         }
       ],
       "value": "A placement declaration for compatible ggchord layers.",
-      "details": "A label can try its body's text area, nearby space, or the free space inside or outside a circular reference. Fallback uses the same label identity and source anchor. Adjacent placement searches a bounded neighbourhood. Candidates are measured with their text, padding and any box. Overlap policies decide the final status when the permitted region choices run out.\n\nAutomatic circular feature labels with side=\"both\" prefer centre-facing space relative to their owner. The inside region still constrains the complete footprint relative to the circular reference. The closest row is measured from the visible owner edge, with additional rows in the gaps between feature bands. Crowded neighbours share measured text rings and along-arc candidates, preserving source order on each ring. Large shifts away from the owner and crossings of visible text add to the placement cost. Radial leaders stop at the first visible glyph. Necessary text crossings use dashed leaders below the text; inner routes are not replaced by multi-bend detours. Explicit direction, line style and fitting remain authoritative. Permitted outside alternatives join the shared perimeter, which is reflowed for the selected requests. Long automatic cut-site leaders can shorten within the perimeter queue while preserving the source anchor and the queue order.",
+      "details": "A label can try its body's text area, nearby space, or the free space inside or outside a circular reference. Fallback uses the same label identity and source anchor. Adjacent placement searches a bounded neighbourhood. Candidates are measured with their text, padding and any box. Overlap policies decide the final status when the permitted region choices run out.\n\nAutomatic circular feature labels prefer the inward side when side=\"both\". For a non-innermost plasmid lane, the body and the adjacent inward gap are the available choices for an inward label. The entire text must fit. If placement fails, the body layout can widen the gap and retry before applying overflow settings. Crowded labels can slide along the arc. An automatic inward leader may turn once after departing toward the centre when that improves placement. Outside-first labels share the exterior queue. Automatic exterior leaders have at most one bend. Long cut-site leaders can shorten within the queue while retaining their anchor and order.",
       "errors": "Columns require an outside region. Inside and outside need a radial reference frame. On-feature placement uses a bound, measurable body. An explicit strategy uses exactly its declared region and fallback order.",
       "roles": [],
       "example_setup": ""
@@ -5506,7 +5510,7 @@
         }
       ],
       "value": "A ggplot2 Position for a compatible ggchord layer.",
-      "details": "Allocate the body inside the circular backbone and outside reserved centre space. Geometry collision checks include the drawn outlines. On a closed circle, the ends of an interval glyph allow room for its stroke. Inside labels can open space between lanes where their measured text and local movement along the arc meet the next lane. An anchored label can use an outside fallback while the body keeps its lane.",
+      "details": "Allocate the body inside the circular backbone and outside reserved centre space. Geometry collision checks include the drawn outlines. On a closed circle, the ends of an interval glyph allow room for its stroke. Inside lanes reserve a 7 mm gap by default, including where no labels are drawn. A closed plasmid can widen the gap for competing labels. An inward label for any lane with another lane inside it must fit between those lanes. An outside-first label can use the exterior queue. A failed inward placement feeds the measured text height back to the body layout. Deeper lanes can move together, and the labels are laid out again before any overflow decision.",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -5868,10 +5872,11 @@
         "label_layout": "Omit for the view and anchor default. Choose `layout_label_fixed()` for a prescribed placement or `layout_label_repel()` for ordered candidate regions.",
         "...": "Named visual styles. Set `segment_colour`, `segment_linewidth` and `segment_linetype` for the leader. When omitted, the line colour follows the final text colour.",
         "leader": "Use `\"auto\"`, `\"none\"`, `\"straight\"` or `\"elbow\"` on the label layer. Both fixed and repelling layouts can draw an explicit leader.",
-        "outer_size": "Initial size for outside label candidates. NULL uses the ordinary size. An explicit value requires an unmapped size."
+        "outer_size": "Initial size for outside label candidates. NULL uses the ordinary size. An explicit value requires an unmapped size.",
+        "repeats": "Use `\"individual\"` for separate labels or `\"collect\"` for a shared label and range bracket on nearby consecutive matching circular intervals."
       },
       "roles": "Map `label` to the source text. For a separate label subset, give the target layer ID and keep the matching `entity_id` or the appropriate `feature_id` or `site_id`. For independent labels, include the annotation location fields. Text aesthetics include `colour`, `size`, `family`, `fontface`, `angle` and `alpha`.",
-      "details": "A label remains associated with the same displayed entity across its region candidates. Map `position_priority` on the label layer to guide shared placement.\n\nOrdinary site labels use the one-based `pos`. A label bound to a cut layer uses `cut_top`, or `cut_bottom` if the top boundary is missing. In the position export, its source anchor reports the interbase coordinate and `coordinate_type = \"interbase\"`.",
+      "details": "A label remains associated with the same displayed entity across its region candidates. Map `position_priority` on the label layer to guide shared placement.\n\nOrdinary site labels use the one-based `pos`. A label bound to a cut layer uses `cut_top`, or `cut_bottom` if the top boundary is missing. In the position export, its source anchor reports the interbase coordinate and `coordinate_type = \"interbase\"`.\n\nCollective labels on bound repelled interval layers occupy a declared inside or outside region. A tick marks each member. The shared text includes the member count. Position exports retain each source entity and anchor and identify the shared label with `collective_id`, `collective_size` and `collective_label`. When the bracket would intersect a protected feature, axis label or backbone on every permitted side, the features keep their individual labels.",
       "example_intro": "Connect fixed labels with leaders, repel a site label and compare two layouts for the same group of genes.",
       "examples": {
         "geom_feature_label": {

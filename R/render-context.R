@@ -152,7 +152,7 @@ ggchord_base_gtable <- function(built) {
         line <- data$.label_leaders[[j]]
         rows <- data[rep(j, nrow(line)), , drop = FALSE]
         rows[names(line)] <- line
-        rows$.component <- "leader"
+        rows$.component <- line$.component %||% "leader"
         rows
       })
       lines <- ggchord_rbind_fill(parts)

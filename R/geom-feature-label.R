@@ -90,16 +90,15 @@ layout_label_fixed <- function(orientation = "feature", side = "positive",
 #'   Automatic circular feature labels with `side = "both"` prefer the
 #'   centre-facing side of their owner. The `"inside"` region still constrains
 #'   the complete text footprint relative to the circular reference.
-#'   The closest row is measured from the visible owner edge, with additional
-#'   rows in the gaps between feature bands.
-#'   Crowded neighbours share measured text rings and along-arc candidates,
-#'   preserving source order on each ring. Large shifts away from the owner
-#'   and crossings of visible text add to the placement cost. Radial leaders
-#'   end at the first visible glyph they meet. Necessary text crossings use dashed leaders
-#'   below the text; inner routes are not replaced by multi-bend detours.
-#'   Explicit direction, leader style and text fitting remain authoritative.
-#'   Permitted outside alternatives share the perimeter queue, which is
-#'   reflowed for the selected requests. No undeclared region is added.
+#'   A feature on a non-innermost plasmid lane can use its body and the
+#'   adjacent inward gap in the declared order. The complete text must
+#'   fit there. If it cannot, the body lanes can move farther apart and
+#'   the labels are placed again before applying the overflow policy.
+#'   Outside-first requests use the exterior queue. Crowded inward
+#'   labels can slide along the arc. An automatic leader may turn once
+#'   after a centre-facing segment if that improves the placement.
+#'   Exterior automatic leaders also use at most one bend. Explicit
+#'   direction, leader style and text fitting remain authoritative.
 #'   Long automatic cut-site leaders can shorten within the perimeter
 #'   queue while preserving the source anchor and the queue order.
 #' @examples
@@ -176,7 +175,7 @@ GeomDomainLabel <- ggproto("GeomDomainLabel", ggplot2::GeomText,
   draw_panel = function(data, panel_params, coord, na.rm = FALSE,
       leader_style = list(), parse = FALSE, check_overlap = FALSE,
       auto_contrast = FALSE) {
-    leader <- data[data$.component == "leader", , drop = FALSE]
+    leader <- data[data$.component %in% c("leader", "repeat_bracket"), , drop = FALSE]
     labels <- data[data$.component == "text", , drop = FALSE]
     grobs <- list()
     if (nrow(leader)) {
@@ -373,6 +372,13 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #'   `segment_linetype` or `segment_alpha` through `...`.
 #' @param outer_size Optional initial outside-candidate text size in millimetres
 #'   or as an absolute grid unit. Incompatible with a mapped size.
+#' @param repeats Use `"collect"` to label nearby, consecutive matching interval
+#'   features on a circular lane once, with their count and a range bracket.
+#'   The default `"individual"` labels each entity separately. Collective labels
+#'   use the declared inside or outside regions of a repelled, bound feature
+#'   layer. An obstructed bracket falls back to individual labels if every
+#'   permitted side is blocked. The position export keeps each member and its
+#'   anchor and reports `collective_id`, `collective_size` and `collective_label`.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -418,16 +424,28 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #'   geom_gene(data = genes, id = "genes") +
 #'   geom_feature_label(aes(label = label), anchor_layer = "genes") +
 #'   coord_collinear(fit = "labels")
+#'
+#' repeats <- data.frame(accver = "p", start = c(10, 44, 78),
+#'   end = c(28, 62, 96), strand = ".", label = "repeat")
+#' ggchord(data.frame(accver = "p", length = 2400, topology = "circular")) +
+#'   geom_feature(data = repeats, id = "features", position = position_plasmid_inside()) +
+#'   geom_feature_label(aes(label = label), anchor_layer = "features",
+#'     repeats = "collect", label_layout = layout_label_repel(region = "inside")) +
+#'   coord_circular()
 geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity",
     anchor_layer = auto_anchor(), anchor = "auto", position = NULL,
     label_layout = ggplot2::waiver(), leader = "auto", outer_size = NULL, ...,
-    na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
+    na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id(),
+    repeats = "individual") {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   anchor <- ggchord_match_arg(anchor, c("auto", "middle", "start", "end", "head", "tail"))
-  ggchord_domain_label(mapping, data, stat, anchor_layer, anchor, position,
+  repeats <- ggchord_match_arg(repeats, c("individual", "collect"))
+  layer <- ggchord_domain_label(mapping, data, stat, anchor_layer, anchor, position,
     label_layout, leader, "feature", list(...), na.rm, show.legend, inherit.aes, id,
     outer_size = outer_size)
+  layer$ggchord_params$repeats <- repeats
+  layer
 }
 
 #' Bind labels to a compatible target layer

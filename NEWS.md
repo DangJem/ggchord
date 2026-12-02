@@ -1,5 +1,17 @@
 # ggchord 0.50.0 (development)
 
+- Closed plasmid maps reserve a default 7 mm between inside feature lanes,
+  including lanes without labels. An inward label on a non-innermost lane
+  stays on its feature or within the adjacent gap. When actual text cannot
+  fit, the body layout can widen that gap and place the labels again.
+  Crowded inward callouts can use one bend after an inward departure.
+  Exterior-first labels retain their perimeter placement and automatic
+  exterior leaders use at most one bend.
+- `geom_feature_label(repeats = "collect")` labels a local run of matching
+  features once with its count and a bracket. The position export retains
+  every member and its source anchor. The plasmid recipe enables this for
+  both inward and exterior labels.
+
 - Inside plasmid lanes account for the painted ends of interval glyphs and
   the space that nearby labels need on their inward text row. Adjacent
   intervals can share a lane while genuinely overlapping bodies still separate.
@@ -17,15 +29,15 @@
   narrowly separated intervals on their original lane where possible.
 
 - Circular feature callouts try the measured space beside their owner before
-  deeper text rows between feature bands. Tags can slide along the arc while
+  other permitted text rows. Tags can slide along the arc while
   the leader ends at the visible glyph. Circular feature placement measures
   ggplot2 outlines in physical units when checking lane clearance.
 
 - Automatic circular feature labels prefer centre-facing text space and
   share measured rings and along-arc candidates across crowded neighbours.
   Source order is retained on each ring. Inner leaders stay simple and
-  radial; necessary text crossings use dashes below the text instead of
-  multi-bend detours. Permitted outside fallbacks join a reflowed perimeter
+  radial in uncrowded sectors. Necessary text crossings use dashes below
+  the text. Permitted outside choices join a reflowed perimeter
   queue. Explicit direction, region preference, fitting and line style remain
   authoritative.
 

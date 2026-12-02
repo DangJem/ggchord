@@ -18,7 +18,8 @@ geom_feature_label(
   na.rm = FALSE,
   show.legend = FALSE,
   inherit.aes = TRUE,
-  id = auto_id()
+  id = auto_id(),
+  repeats = "individual"
 )
 }
 \arguments{
@@ -56,6 +57,14 @@ or as an absolute grid unit. Incompatible with a mapped size.}
 \item{inherit.aes}{Whether to inherit plot mappings and evaluate them on the layer data.}
 
 \item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
+
+\item{repeats}{Use \code{"collect"} to label nearby, consecutive matching interval
+features on a circular lane once, with their count and a range bracket.
+The default \code{"individual"} labels each entity separately. Collective labels
+use the declared inside or outside regions of a repelled, bound feature
+layer. An obstructed bracket falls back to individual labels if every
+permitted side is blocked. The position export keeps each member and its
+anchor and reports \code{collective_id}, \code{collective_size} and \code{collective_label}.}
 }
 \value{
 A ggplot2 layer for addition to a plot.
@@ -104,4 +113,12 @@ ggchord(seqs) +
   geom_gene(data = genes, id = "genes") +
   geom_feature_label(aes(label = label), anchor_layer = "genes") +
   coord_collinear(fit = "labels")
+
+repeats <- data.frame(accver = "p", start = c(10, 44, 78),
+  end = c(28, 62, 96), strand = ".", label = "repeat")
+ggchord(data.frame(accver = "p", length = 2400, topology = "circular")) +
+  geom_feature(data = repeats, id = "features", position = position_plasmid_inside()) +
+  geom_feature_label(aes(label = label), anchor_layer = "features",
+    repeats = "collect", label_layout = layout_label_repel(region = "inside")) +
+  coord_circular()
 }

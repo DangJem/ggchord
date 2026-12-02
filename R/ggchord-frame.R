@@ -266,7 +266,7 @@ prepare_ggchord_plot <- function(plot) {
     geometry <- extract_ggchord_layer_data(lyr, layout)
     if (identical(lyr$ggchord_type, "domain_label")) {
       lyr$ggchord_params$label_segment_layer <- "below"
-      geometry <- geometry[!geometry$.component %in% "leader", , drop = FALSE]
+      geometry <- geometry[!geometry$.component %in% c("leader", "repeat_bracket"), , drop = FALSE]
     }
     if (identical(lyr$ggchord_type, "track")) {
       axis <- geometry$.component %in% c("track_axis_line", "track_axis_tick", "track_axis_text", "track_axis_title")
