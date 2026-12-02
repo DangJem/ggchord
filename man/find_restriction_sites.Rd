@@ -17,8 +17,7 @@ find_restriction_sites(
 \item{sequence}{DNA text, a named character vector, or a data frame with
 \code{accver} and \code{sequence}.}
 
-\item{enzymes}{Optional enzyme names. A data frame is a compatibility
-spelling for \code{patterns}.}
+\item{enzymes}{Optional character vector of enzyme names.}
 
 \item{patterns}{Optional custom definitions.}
 
@@ -26,13 +25,16 @@ spelling for \code{patterns}.}
 
 \item{database}{Optional parsed pattern database.}
 
-\item{methylation}{Methylation context. \code{"auto"} uses the audited context
-for recognized reference plasmids and otherwise makes no blocked-site
-claim; \code{"none"} disables blocking; \code{"dam_dcm"} evaluates source-backed
-Dam/Dcm sensitivities against the supplied sequence.}
+\item{methylation}{Methylation context reported with the match. One of
+\code{"unknown"} (default), \code{"none"} or \code{"dam_dcm"}.}
 }
 \value{
-One row per pattern match without display filtering or deduplication.
+One row per pattern match. Plotting columns come first. \code{pos} is
+the first recognized residue (one-based). \code{cut_top} and \code{cut_bottom}
+give the number of bases before each strand's boundary, or \code{NA} when
+unknown. \code{recognition_start} and \code{recognition_end} describe the matched
+span. The \code{location_kind} column declares a cut so \code{\link[=geom_feature]{geom_feature()}} can
+draw the complete table directly.
 Methylation-aware columns include \code{methylation_status}, \code{blocked_by},
 \code{display_warning}, \code{methylation_motif}, and \code{sensitivity_source}.
 \code{enzyme_site_count} records the number of distinct cleavage/display

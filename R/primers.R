@@ -177,8 +177,10 @@ ggchord_reference_primer_bindings <- function(ids, sequences) {
 #'   suffix length for `three_prime` matching. Fractional values are rejected.
 #' @param circular Allow matches to cross the sequence origin.
 #' @param unique_only Keep only primer sequences with one binding site per target.
-#' @return One row per binding site. The `aliases` list-column preserves every
-#'   catalogue name associated with the matched oligonucleotide.
+#' @return One row per binding interval, with `accver`, `start`, `end`,
+#'   `strand`, `label` and `feature_id` first. For origin-crossing intervals,
+#'   use `segments` for the covered pieces. The `aliases` list-column
+#'   preserves the associated catalogue names. Pass the table to [geom_primer()].
 #' @seealso \code{\link{ggchord_data_contract}}
 #' @export
 #' @examples
@@ -208,6 +210,7 @@ find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
     across_origin <- which(out$crosses_origin)
     out$start[across_origin] <- 1
     out$end[across_origin] <- nchar(normalized$sequences[match(out$accver[across_origin], normalized$ids)])
+    out <- ggchord_search_annotation_table(out, "interval")
     ggchord_attach_data_report(out, "find_primer_bindings", inputs = normalized$ids,
       metadata = list(set = set, match = match, min_annealed_bases = min_annealed_bases,
         topology = topology, temperature_method = "Wallace or source record"))

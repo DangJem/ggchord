@@ -235,16 +235,18 @@ ggchord_normalize_restriction_patterns <- function(patterns) {
 #'
 #' @param sequence DNA text, a named character vector, or a data frame with
 #' `accver` and `sequence`.
-#' @param enzymes Optional enzyme names. A data frame is a compatibility
-#' spelling for `patterns`.
+#' @param enzymes Optional character vector of enzyme names.
 #' @param patterns Optional custom definitions.
 #' @param circular Allow recognition and cleavage coordinates to wrap origin.
 #' @param database Optional parsed pattern database.
-#' @param methylation Methylation context. `"auto"` uses the audited context
-#'   for recognized reference plasmids and otherwise makes no blocked-site
-#'   claim; `"none"` disables blocking; `"dam_dcm"` evaluates source-backed
-#'   Dam/Dcm sensitivities against the supplied sequence.
-#' @return One row per pattern match without display filtering or deduplication.
+#' @param methylation Methylation context reported with the match. One of
+#'   `"unknown"` (default), `"none"` or `"dam_dcm"`.
+#' @return One row per pattern match. Plotting columns come first. `pos` is
+#'   the first recognized residue (one-based). `cut_top` and `cut_bottom`
+#'   give the number of bases before each strand's boundary, or `NA` when
+#'   unknown. `recognition_start` and `recognition_end` describe the matched
+#'   span. The `location_kind` column declares a cut so [geom_feature()] can
+#'   draw the complete table directly.
 #'   Methylation-aware columns include `methylation_status`, `blocked_by`,
 #'   `display_warning`, `methylation_motif`, and `sensitivity_source`.
 #'   `enzyme_site_count` records the number of distinct cleavage/display
@@ -399,6 +401,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
   out$cut_top <- out$cut_1
   out$cut_bottom <- out$cut_2
   out$segments <- I(ggchord_segment_search_matches(out$start, out$end, nchar(seqs[match(out$accver, ids)])))
+  out <- ggchord_search_annotation_table(out, "cut")
   attr(out, "reference_enzyme_profiles") <- reference_profiles
   ggchord_attach_data_report(out, "find_restriction_sites", inputs = ids,
     metadata = list(database_version = unique(defs$database_version),

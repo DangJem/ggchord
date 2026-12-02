@@ -1,3 +1,18 @@
+ggchord_search_annotation_table <- function(data, location) {
+  core <- if (location == "cut") {
+    c("accver", "pos", "cut_top", "cut_bottom", "strand", "label", "site_id")
+  } else {
+    c("accver", "start", "end", "strand", "label", "type", "feature_id")
+  }
+  data$location_kind <- rep(location, nrow(data))
+  data$sequence_unit <- rep("bp", nrow(data))
+  visible <- intersect(c(core, "location_kind", "sequence_unit", "segments"), names(data))
+  data <- data[c(visible, setdiff(names(data), visible))]
+  # Retain the schema even after subsetting a result to zero rows.
+  attr(data, "ggchord_annotation_location") <- location
+  data
+}
+
 ggchord_search_topology <- function(data, circular, ids, caller) {
   if (!is.null(circular)) {
     if (!is.logical(circular) || length(circular) != 1L || is.na(circular))
@@ -69,6 +84,9 @@ filter_restriction_sites <- function(sites, enzymes = NULL, min_site_length = NU
   }
   source <- sites
   sites$position <- sites$pos
+  # Match IDs can repeat when a user combines independently generated tables.
+  # This column exists only in the working copy, even when the source has one.
+  sites$.selection_row <- seq_len(nrow(source))
   if (!identical(profile, "reference") && !is.null(profile)) {
     enzymes <- if (is.null(enzymes)) profile else intersect(enzymes, profile)
   }
@@ -91,7 +109,7 @@ filter_restriction_sites <- function(sites, enzymes = NULL, min_site_length = NU
     index <- order(!selected$is_preferred_enzyme, selected$enzyme, selected$site_id)
     selected <- selected[sort(index[!duplicated(key[index, , drop = FALSE])]), , drop = FALSE]
   }
-  keep <- which(source$site_id %in% selected$site_id)
+  keep <- sort(selected$.selection_row)
   out <- source[keep, , drop = FALSE]
   ggchord_attach_data_report(out, "filter_restriction_sites", inputs = data_report(source),
     lineage = keep, changes = data.frame(source_row = setdiff(seq_len(nrow(source)), keep),

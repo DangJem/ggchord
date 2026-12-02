@@ -34,8 +34,10 @@ suffix length for \code{three_prime} matching. Fractional values are rejected.}
 \item{unique_only}{Keep only primer sequences with one binding site per target.}
 }
 \value{
-One row per binding site. The \code{aliases} list-column preserves every
-catalogue name associated with the matched oligonucleotide.
+One row per binding interval, with \code{accver}, \code{start}, \code{end},
+\code{strand}, \code{label} and \code{feature_id} first. For origin-crossing intervals,
+use \code{segments} for the covered pieces. The \code{aliases} list-column
+preserves the associated catalogue names. Pass the table to \code{\link[=geom_primer]{geom_primer()}}.
 }
 \description{
 Searches each distinct oligonucleotide once on both target strands and then

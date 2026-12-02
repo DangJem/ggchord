@@ -137,13 +137,17 @@ data_report <- function(x, sections = NULL) {
   }
   # Source row indices and segments follow the current annotation rows.
   location <- attr(x, "ggchord_annotation_location", exact = TRUE)
+  # A raw search subset carries its input-row selection. Converted annotation
+  # tables instead track identities in their current row order.
+  need_lineage <- "lineage" %in% requested && (is.null(result$lineage) ||
+    !is.null(attr(x, "ggchord_conversion", exact = TRUE)))
+  need_segments <- identical(location, "interval") && "metadata" %in% requested
   if (is.data.frame(x) && !is.null(location) &&
       all(c("accver", ggchord_annotation_coordinates(location)) %in% names(x)) &&
-      any(c("lineage", "metadata") %in% requested)) {
+      (need_lineage || need_segments)) {
     identity <- ggchord_annotation_identity(x, location, caller = "data_report()")
-    if ("lineage" %in% requested) result$lineage <- ggchord_annotation_lineage(x, identity)
-    if (location == "interval" && "metadata" %in% requested)
-      result$metadata$segments <- ggchord_annotation_segment_index(x, identity)
+    if (need_lineage) result$lineage <- ggchord_annotation_lineage(x, identity)
+    if (need_segments) result$metadata$segments <- ggchord_annotation_segment_index(x, identity)
   }
   available <- vapply(setNames(requested, requested), function(section) {
     if (is.null(result[[section]])) "unavailable" else "available"

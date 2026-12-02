@@ -27,13 +27,11 @@ find_common_features(
 
 \item{circular}{Search across the sequence origin.}
 
-\item{mode}{Matching mode. \code{"auto"} first uses curated annotations for an
-exactly known sequence, then follows each record's detection mode. Records
-marked \code{exactProteinMatch} use exact protein followed by near-exact DNA;
-other records use exact DNA. \code{"protein"} explicitly enables exact and
-approximate protein matching.}
+\item{mode}{One of \code{"dna"} (default), \code{"protein"} or \code{"reference"}. The
+reference option reads annotations of an exactly matched reference.}
 
-\item{genetic_code}{Optional integer genetic code identifier for protein matching.}
+\item{genetic_code}{Code identifier for protein matching. Protein mode
+requires a code in the input table or this argument.}
 
 \item{min_protein_identity, min_protein_coverage}{Approximate protein
 thresholds, each one finite number in \verb{[0, 1]}.}
@@ -41,25 +39,18 @@ thresholds, each one finite number in \verb{[0, 1]}.}
 \item{resolve}{Return deterministic best annotations or every candidate.}
 }
 \value{
-A data frame directly usable by \code{\link[=geom_feature]{geom_feature()}} and
-\code{\link[=geom_feature_label]{geom_feature_label()}}. \code{feature_class} and \code{feature_shape} provide
-semantic metadata and a geometry hint; neither affects radial stacking.
-Explicit user aesthetics and scales still take priority. Its \code{segments} list-column
-preserves the biological feature's segment structure.
+One row per interval, ready for \code{\link[=geom_feature]{geom_feature()}} and
+\code{\link[=geom_feature_label]{geom_feature_label()}}. The leading columns are \code{accver}, \code{start}, \code{end},
+\code{strand}, \code{label}, \code{type} and \code{feature_id}. Coordinates are one-based and
+inclusive. The \code{segments} list-column preserves individual spans of a
+joined or origin-crossing interval. Source colours, shape hints and
+match evidence follow the plotting columns.
 }
 \description{
 Searches the built-in common-feature database (or a compatible custom
-database) using curated exact-sequence annotations, exact DNA, and the
-detection mode stored for each database record. Restriction sites are
-intentionally outside this API; use
-\code{\link[=find_restriction_sites]{find_restriction_sites()}} for those.
-Protein matching uses a standard-code six-frame translation, without
-alternative initiation, splicing or origin-crossing protein matches.
-Source \code{geneticCode} metadata does not select a translation table. For
-nonstandard codes use \code{mode = "dna"} or external code-aware analysis.
-\code{confidence} is a deterministic heuristic label, not a probability or
-experimental confirmation. \code{identity} and \code{coverage} describe the reported
-match method, not independently validated biological function.
+database). For restriction-site records use \code{\link[=find_restriction_sites]{find_restriction_sites()}}.
+\code{confidence}, \code{identity} and \code{coverage} describe the reported match. The
+confidence label is a deterministic heuristic.
 }
 \examples{
 database <- data.frame(feature_id = "marker", name = "Marker",
