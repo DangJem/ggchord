@@ -4446,7 +4446,7 @@
       "arguments": [
         {
           "format": "ggchord / Fusion / registered character plot",
-          "description": "A ggchord plot, Fusion or registered character plot."
+          "description": "A ggchord plot, Fusion, registered character plot or a layout returned by measure_ggchord_layout()."
         },
         {
           "format": "character vector/selection table/NULL",
@@ -4474,7 +4474,7 @@
         }
       ],
       "value": "Per-layer stage tables, geometry components, stage status, reference and provenance information, diagnostics and measurement conditions.",
-      "details": "Select layers by ID and nested panel path. Source-only export uses the layer's source contract. Physical geometry needs both dimensions; a device-backed measurement is recorded separately from an estimate.\n\nWith the source stage selected, each layer’s `provenance` includes available `data_report()` lineage. The stage tables retain their original roles.\n\nA Fusion export reports the requested and effective Magnify levels and the actually displayed residue cells, including their view path and source positions.\n\nThe position stage reports one row per body placement unit or label request. Physical positions use millimetres from the bottom left of the panel; source anchors retain biological coordinates.\n\nAn unplaced optional label still has a position record with its final status and reason. Other resolved positions remain available during an annotation error. Position and rendered geometry have separate availability statuses.\n\nPosition records also include resolved body settings, request priority and the selected label arrangement. The leader_route_status field records detours or unresolved automatic routing conflicts.",
+      "details": "Select layers by ID and nested panel path. Source-only export uses the layer's source contract. Physical geometry needs both dimensions; a device-backed measurement is recorded separately from an estimate.\n\nWith the source stage selected, each layer’s `provenance` includes available `data_report()` lineage. The stage tables retain their original roles.\n\nA Fusion export reports the requested and effective Magnify levels and the actually displayed residue cells, including their view path and source positions.\n\nThe position stage reports one row per body placement unit or label request. Physical positions use millimetres from the bottom left of the panel; source anchors retain biological coordinates.\n\nAn unplaced optional label still has a position record with its final status and reason. Other resolved positions remain available during an annotation error. Position and rendered geometry have separate availability statuses.\n\nPosition records also include resolved body settings, request priority and the selected label arrangement. The leader_route_status field records detours or unresolved automatic routing conflicts.\n\nA supported layer with zero placements returns a typed empty position table. A layer without position records reports not_applicable. Capture a measured layout once to reuse the same inputs, device and statistics for several inspections.",
       "errors": "Unknown stages or layer paths and partial dimensions fail. Failed Fusion ribbons and panels identify their path, while valid components remain available.",
       "roles": [],
       "example_setup": ""
@@ -4485,7 +4485,7 @@
       "arguments": [
         {
           "format": "plot/composition object",
-          "description": "A ggchord plot, registered character plot or Fusion."
+          "description": "A ggchord plot, Fusion, registered character plot or a layout returned by measure_ggchord_layout()."
         },
         {
           "format": "query table",
@@ -4571,7 +4571,7 @@
       "arguments": [
         {
           "format": "plot/composition object",
-          "description": "A ggchord plot, Fusion or registered character plot."
+          "description": "A ggchord plot, Fusion, registered character plot or a layout returned by measure_ggchord_layout()."
         },
         {
           "format": "positive number / NULL",
@@ -4595,7 +4595,7 @@
         }
       ],
       "value": "A structured issue table and measurement conditions.",
-      "details": "Without dimensions, check structural conditions such as feature bounds and Fusion leaf references. With a target device and dimensions, inspect fit, guides and text metrics. Severity, component and location are reported.\n\nInspect placement, fallback, hidden and unplaced results at the intended size.\n\nWith dimensions, `positions` contains the same resolved body and label records as the position export. `placement_summary` counts label outcomes and indicates whether they used another region. A failed label can be diagnosed on a measured device.",
+      "details": "Without dimensions, check structural conditions such as feature bounds and Fusion leaf references. With a target device and dimensions, inspect fit, guides and text metrics. Severity, component and location are reported.\n\nInspect placement, fallback, hidden and unplaced results at the intended size.\n\nWith dimensions, `positions` contains the same resolved body and label records as the position export. `placement_summary` counts label outcomes and indicates whether they used another region. A failed label can be diagnosed on a measured device.\n\nIf most candidates hit a fitted boundary, the issue identifies the limiting axis and distinguishes an explicit limit from geometry-only fitting. Device diagnostics report visible native ggplot2 text bounds that overlap a domain label in the same panel. Deliberate overlays are reported as information. Partially clipped text, draw-time overlap suppression and arbitrary extension grobs are outside that check.",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -5712,6 +5712,37 @@
       "errors": "",
       "roles": [],
       "example_setup": ""
+    },
+    "measure_ggchord_layout": {
+      "title": "Measure once for repeated inspection",
+      "intro": "Capture the complete layout at a fixed output size.",
+      "arguments": [
+        {
+          "format": "ggchord / Fusion / registered character plot",
+          "description": "A ggchord plot, Fusion or registered character plot."
+        },
+        {
+          "format": "positive numbers",
+          "description": "Width and height of the target device."
+        },
+        {
+          "format": "\"in\" / \"mm\" / \"cm\"",
+          "description": "Device dimensions in inches, millimetres or centimetres."
+        },
+        {
+          "format": "name/device function/NULL",
+          "description": "A png, pdf or svg device, a device function, or NULL."
+        },
+        {
+          "format": "positive number",
+          "description": "Raster device resolution."
+        }
+      ],
+      "value": "A measured layout that can be queried, diagnosed and exported.",
+      "details": "Measurement captures layer data, statistics, placement records, diagnostics and geometry for all panels. Repeated queries use the same resolved data and device conditions. Measure the original plot again after changing its inputs, dimensions, font settings or device.",
+      "errors": "A new device or size requires a new measurement.",
+      "roles": [],
+      "example_setup": ""
     }
   },
   "families": {
@@ -6146,7 +6177,7 @@
     },
     "export_ggchord_layout": {
       "intro": "Inspect source positions, exported stages, and device-dependent geometry.",
-      "details": "Export source, mapped, statistic, position or geometry tables. The position stage reports per-unit and per-request placement, including default sources, candidate decisions and panel-local physical coordinates. Supply dimensions and a device for measured layout. The backbone mapper queries reference positions.\n\nAn unplaced optional label still has a position record with its final status and reason. Other resolved positions remain available during an annotation error. Position and rendered geometry have separate availability statuses.",
+      "details": "Export source, mapped, statistic, position or geometry tables. The position stage reports per-unit and per-request placement, including default sources, candidate decisions and panel-local physical coordinates. Supply dimensions and a device for measured layout. The backbone mapper queries reference positions.\n\nAn unplaced optional label still has a position record with its final status and reason. Other resolved positions remain available during an annotation error. Position and rendered geometry have separate availability statuses.\n\nMeasurement captures layer data, statistics, placement records, diagnostics and geometry for all panels. Repeated queries use the same resolved data and device conditions. Measure the original plot again after changing its inputs, dimensions, font settings or device.",
       "value": "Stage and provenance tables, a location result, or diagnostic records."
     },
     "layout_track": {

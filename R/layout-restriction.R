@@ -591,22 +591,10 @@ ggchord_restriction_text_metrics <- function(text, size, units_per_inch,
   close_device <- if (dev.cur() > 1L) function() invisible(NULL) else
     ggchord_measurement_device(text = text[valid])
   on.exit(close_device())
-  for (i in which(valid)) {
-    label <- if (isTRUE(parse)) tryCatch(parse(text = text[i])[[1L]],
-      error = function(e) text[i]) else text[i]
-    grob <- textGrob(
-      label, gp = gpar(
-        fontsize = size[i] * (72.27 / 25.4), fontface = fontface[i],
-        fontfamily = family[i], lineheight = lineheight[i]
-      )
-    )
-    width[i] <- convertWidth(
-      grobWidth(grob), "inches", valueOnly = TRUE
-    ) * units_per_inch
-    height[i] <- convertHeight(
-      grobHeight(grob), "inches", valueOnly = TRUE
-    ) * units_per_inch
-  }
+  inches <- ggchord_text_inches(text[valid], size[valid], family[valid],
+    fontface[valid], lineheight[valid], if (isTRUE(parse)) "fragment" else "text")
+  width[valid] <- inches[1L, ] * units_per_inch
+  height[valid] <- inches[2L, ] * units_per_inch
   data.frame(width = width, height = height)
 }
 

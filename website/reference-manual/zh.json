@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b4bcbe5e135289b6b324697d0895d21009c0943c5e82f9361ef1a4c616c3e3e7",
+  "source_sha256": "afcb4011cccf9c51ba0a77e5c00fec208a9812bdcba64d7a1f054d1f0b1ec83f",
   "description": "按绘图问题或函数查阅 API。索引每行对应一篇主题文档，并列出该文档涵盖的函数。",
   "groups": {
     "construct": {
@@ -4447,7 +4447,7 @@
       "arguments": [
         {
           "format": "ggchord / Fusion / 注册字符图",
-          "description": "要查询的对象。"
+          "description": "ggchord 图、Fusion、已登记的字符图，或 measure_ggchord_layout() 返回的布局。"
         },
         {
           "format": "字符向量/选择表/NULL",
@@ -4475,7 +4475,7 @@
         }
       ],
       "value": "具名结果列表：按 panel_path/layer_id 组织的阶段表、geometry 各类组件、stage_status、measurement、reference、diagnostics、provenance。stage_status 区分 available/unavailable/failed；measurement 在可用时为 estimated 或 measured，缺设备条件的几何标 unavailable 并给原因，不伪造坐标。",
-      "details": "1. width/height 均缺少时，不假定任意画布尺寸；只返回不依赖设备的参考/来源信息，设备相关 geometry 为 unavailable，reason=\"missing_dimensions\"。宽高齐备但 device=NULL 时可估计，必须记录宽高及字体/设备假设并标 estimated；只有完整设备条件且实际构建后才标 measured。\n\n2. 路径、文字、面板区域分别有类型表，不把所有组件塞进一张巨表。\n\n3. 聚合Stat保留source_members；装饰zoom明确标记decoration，不伪装成观察关系。\n\n4. source-only不打开测量设备；已有data callback仅按该层来源合同求值，不为查询另外选择表。\n\n5. 本函数统一替代历史 get_chord_layout/export_ggchord_fusion 的公开角色，不承诺暴露引擎内部缓存。\n\nFusion 导出按面板路径与图层 ID 报告失败连接，保留其他面板和连接。\n\n请求来源阶段时，各图层的 `provenance` 提供可用的 `data_report()` 来源链。各阶段表保留自己的职责。\n\nFusion 导出记录 Magnify 的请求层级、实际层级和实绘残基，包括视图路径与源位置。\n\n位置阶段每个本体放置单元或标签请求各有一行。物理位置以面板绘图区左下角为原点，单位为毫米。源锚点保留生物坐标。\n\n未能放置的可选标签仍有位置记录，其中包含终态和原因。布局因注释错误结束时仍可查询其余已解析的位置。位置和绘制几何分别记录可用状态。\n\n位置记录还包括解析后的本体设置、请求优先级和最终选中的标签排列。 leader_route_status 字段记录自动引线的绕行或尚未解决的路由冲突。",
+      "details": "1. width/height 均缺少时，不假定任意画布尺寸；只返回不依赖设备的参考/来源信息，设备相关 geometry 为 unavailable，reason=\"missing_dimensions\"。宽高齐备但 device=NULL 时可估计，必须记录宽高及字体/设备假设并标 estimated；只有完整设备条件且实际构建后才标 measured。\n\n2. 路径、文字、面板区域分别有类型表，不把所有组件塞进一张巨表。\n\n3. 聚合Stat保留source_members；装饰zoom明确标记decoration，不伪装成观察关系。\n\n4. source-only不打开测量设备；已有data callback仅按该层来源合同求值，不为查询另外选择表。\n\n5. 本函数统一替代历史 get_chord_layout/export_ggchord_fusion 的公开角色，不承诺暴露引擎内部缓存。\n\nFusion 导出按面板路径与图层 ID 报告失败连接，保留其他面板和连接。\n\n请求来源阶段时，各图层的 `provenance` 提供可用的 `data_report()` 来源链。各阶段表保留自己的职责。\n\nFusion 导出记录 Magnify 的请求层级、实际层级和实绘残基，包括视图路径与源位置。\n\n位置阶段每个本体放置单元或标签请求各有一行。物理位置以面板绘图区左下角为原点，单位为毫米。源锚点保留生物坐标。\n\n未能放置的可选标签仍有位置记录，其中包含终态和原因。布局因注释错误结束时仍可查询其余已解析的位置。位置和绘制几何分别记录可用状态。\n\n位置记录还包括解析后的本体设置、请求优先级和最终选中的标签排列。 leader_route_status 字段记录自动引线的绕行或尚未解决的路由冲突。\n\n支持位置阶段的图层在合法零行时返回有类型的空位置表。没有位置记录的图层报告 not_applicable。需要连续查询时，可先测量一次，使各次检查使用同一份数据、设备条件和统计结果。",
       "errors": "- 未知阶段、未知层或路径、设备条件只提供一半、无效尺寸。",
       "roles": [],
       "example_setup": ""
@@ -4486,7 +4486,7 @@
       "arguments": [
         {
           "format": "图/组合对象",
-          "description": "提供参考、布局、投影及来源映射。"
+          "description": "ggchord 图、Fusion、已登记的字符图，或 measure_ggchord_layout() 返回的布局。"
         },
         {
           "format": "查询表",
@@ -4572,7 +4572,7 @@
       "arguments": [
         {
           "format": "图/组合对象",
-          "description": "要诊断的对象。"
+          "description": "ggchord 图、Fusion、已登记的字符图，或 measure_ggchord_layout() 返回的布局。"
         },
         {
           "format": "正数 / NULL",
@@ -4596,7 +4596,7 @@
         }
       ],
       "value": "含severity/code/panel_path/layer_id/component/message/suggestion的诊断表与measurement摘要。未提供设备时只做可判定检查，设备相关项标unavailable/estimated。",
-      "details": "1. 数据结构校验由validate_ggchord_data负责；本函数不把科学数据合理性和设备拥挤混成同一种失败。\n\n2. 字号、标签拟合、带间距不足等给出可定位建议，不反向改变feature端点或统计值。\n\n无目标尺寸时可判定特征越界和 Fusion 连接引用不存在的叶面板。\n\n在目标画布尺寸下查看已放置、回退、隐藏及未放置的结果。\n\n提供尺寸时，`positions` 返回与位置导出一致的本体和标签记录。`placement_summary` 统计标签终态，并标注是否使用回退区域。标签放置失败时仍可保留设备实测结果。",
+      "details": "1. 数据结构校验由validate_ggchord_data负责；本函数不把科学数据合理性和设备拥挤混成同一种失败。\n\n2. 字号、标签拟合、带间距不足等给出可定位建议，不反向改变feature端点或统计值。\n\n无目标尺寸时可判定特征越界和 Fusion 连接引用不存在的叶面板。\n\n在目标画布尺寸下查看已放置、回退、隐藏及未放置的结果。\n\n提供尺寸时，`positions` 返回与位置导出一致的本体和标签记录。`placement_summary` 统计标签终态，并标注是否使用回退区域。标签放置失败时仍可保留设备实测结果。\n\n若多数候选受到边界限制，诊断会指出受限坐标轴，并区分显式范围和仅按几何拟合的范围。设备诊断会检查同面板内可见的 ggplot2 原生文字框与领域标签的重叠，以提示信息保留主动叠字的用途。部分裁剪的文字、绘制时自动隐藏的文字及任意扩展 grob 超出这项检查范围。",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -5713,6 +5713,37 @@
       "errors": "",
       "roles": [],
       "example_setup": ""
+    },
+    "measure_ggchord_layout": {
+      "title": "一次测量，多次查询",
+      "intro": "在指定输出尺寸下取得完整布局。",
+      "arguments": [
+        {
+          "format": "ggchord / Fusion / 注册字符图",
+          "description": "ggchord 图、Fusion 或已登记的字符图。"
+        },
+        {
+          "format": "正数",
+          "description": "目标设备的宽度和高度。"
+        },
+        {
+          "format": "\"in\" / \"mm\" / \"cm\"",
+          "description": "设备宽高单位，默认in。"
+        },
+        {
+          "format": "名称/设备函数/NULL",
+          "description": "png、pdf、svg或明确设备函数。NULL时不声称设备实测。"
+        },
+        {
+          "format": "正数",
+          "description": "栅格设备分辨率，默认300；矢量输出保留记录但不改变源坐标。"
+        }
+      ],
+      "value": "可用于查询、诊断和导出的实测布局对象。",
+      "details": "一次测量保存各面板的图层数据、统计、位置、诊断及几何。后续查询沿用这次解析的数据和设备条件。输入、尺寸、字体设置或设备改变后，重新测量原图。",
+      "errors": "使用不同的设备或尺寸时需要重新测量。",
+      "roles": [],
+      "example_setup": ""
     }
   },
   "families": {
@@ -6147,7 +6178,7 @@
     },
     "export_ggchord_layout": {
       "intro": "查看源位置、各导出阶段和设备相关几何。",
-      "details": "可导出来源、映射、统计、位置或几何表。位置阶段按本体单元和标签请求报告放置结果，包括默认来源、候选决定及面板局部物理坐标。传入画布尺寸和设备可获得实测结果。骨架映射器查询参考位置。\n\n未能放置的可选标签仍有位置记录，其中包含终态和原因。布局因注释错误结束时仍可查询其余已解析的位置。位置和绘制几何分别记录可用状态。",
+      "details": "可导出来源、映射、统计、位置或几何表。位置阶段按本体单元和标签请求报告放置结果，包括默认来源、候选决定及面板局部物理坐标。传入画布尺寸和设备可获得实测结果。骨架映射器查询参考位置。\n\n未能放置的可选标签仍有位置记录，其中包含终态和原因。布局因注释错误结束时仍可查询其余已解析的位置。位置和绘制几何分别记录可用状态。\n\n一次测量保存各面板的图层数据、统计、位置、诊断及几何。后续查询沿用这次解析的数据和设备条件。输入、尺寸、字体设置或设备改变后，重新测量原图。",
       "value": "返回阶段及来源表、位置结果或诊断记录。"
     },
     "layout_track": {

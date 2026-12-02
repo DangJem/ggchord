@@ -333,7 +333,7 @@ ggchord_facet_layout <- function(plot) {
     for (i in seq_along(sub$layers)) {
       layer <- sub$layers[[i]]
       id <- layer$ggchord_layer_id
-      if (is.null(id)) next
+      if (is.null(layer$ggchord_type)) next
       rows <- panel_rows[[selected[i]]]
       component <- layer$ggchord_type
       geom <- layout$layer_geometry[[id]][[component]]
@@ -379,8 +379,8 @@ ggchord_facet_layout <- function(plot) {
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
     id <- layer$ggchord_layer_id
-    if (is.null(id)) next
     type <- layer$ggchord_type
+    if (is.null(type)) next
     result$layer_inputs[[id]][[type]] <- sources[[i]]
     result$layer_geometry[[id]][[type]] <- ggchord_rbind_fill(lapply(layouts, function(x)
       x$layer_geometry[[id]][[type]])) %||% data.frame()

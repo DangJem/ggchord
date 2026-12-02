@@ -102,12 +102,27 @@ ggchord_annotation_metric <- function(layout) {
   setNames(metric, c("x", "y"))
 }
 
+# Solver routes have equal-length numeric coordinate columns. Keep the row
+# names of named scalar coordinates, as data.frame() does for a single point.
+ggchord_coordinate_frame <- function(columns) {
+  n <- length(columns[[1L]])
+  named <- lapply(columns, names)
+  if (any(lengths(columns) != n) || any(vapply(columns, is.object, logical(1))))
+    return(do.call(data.frame, columns))
+  at <- which(lengths(named) > 0L)
+  if (!length(at)) return(list2DF(columns))
+  if (n != 1L || anyNA(named[[at[1L]]]) || !nzchar(named[[at[1L]]]))
+    return(do.call(data.frame, columns))
+  columns[at] <- lapply(columns[at], unname)
+  structure(columns, row.names = named[[at[1L]]], class = "data.frame")
+}
+
 ggchord_annotation_segments <- function(data, scale = c(1, 1)) {
   if (!NROW(data)) return(data.frame())
   valid <- is.finite(data$x) & is.finite(data$y) &
     is.finite(data$xend) & is.finite(data$yend)
-  data.frame(x0 = data$x[valid] / scale[1L], y0 = data$y[valid] / scale[2L],
-    x1 = data$xend[valid] / scale[1L], y1 = data$yend[valid] / scale[2L])
+  ggchord_coordinate_frame(list(x0 = data$x[valid] / scale[1L], y0 = data$y[valid] / scale[2L],
+    x1 = data$xend[valid] / scale[1L], y1 = data$yend[valid] / scale[2L]))
 }
 
 ggchord_annotation_backbones <- function(layout, scale = c(1, 1)) {

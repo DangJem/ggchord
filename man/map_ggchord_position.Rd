@@ -21,7 +21,8 @@ map_ggchord_position(
 )
 }
 \arguments{
-\item{plot}{A ggchord plot, registered character plot or Fusion.}
+\item{plot}{A ggchord plot, registered character plot, Fusion or the
+result of \code{\link[=measure_ggchord_layout]{measure_ggchord_layout()}}.}
 
 \item{data}{Query rows with source_accver/source_position, accver/pos, or
 x/y in normalised panel coordinates, according to from.}

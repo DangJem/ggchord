@@ -16,7 +16,8 @@ export_ggchord_layout(
 )
 }
 \arguments{
-\item{plot}{A ggchord plot, Fusion or registered character plot.}
+\item{plot}{A ggchord plot, Fusion, registered character plot or the
+result of \code{\link[=measure_ggchord_layout]{measure_ggchord_layout()}}.}
 
 \item{layers}{Optional layer IDs in the root, or a table with list-column
 panel_path and character layer_id. An empty path selects the root.}
@@ -74,6 +75,9 @@ its geometry metrics remain estimates for the requested output. Native
 character panels report measured cell positions; glyphs are fitted at draw
 time. \code{converged} is missing when physical refinement was not evaluated.
 Consult \code{stage_status} separately for the availability of layer data.
+Feature, site, link and domain-label layers can have an available position
+stage with zero records. Layers without logical position records report
+\code{not_applicable} for that stage.
 }
 \examples{
 seqs <- data.frame(

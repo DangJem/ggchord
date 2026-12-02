@@ -1,5 +1,6 @@
 #' Export the source, mapped, statistical, position or rendered stages of a plot
-#' @param plot A ggchord plot, Fusion or registered character plot.
+#' @param plot A ggchord plot, Fusion, registered character plot or the
+#'   result of [measure_ggchord_layout()].
 #' @param layers Optional layer IDs in the root, or a table with list-column
 #'   panel_path and character layer_id. An empty path selects the root.
 #' @param stages One or more of `"source"`, `"mapped"`, `"statistic"`,
@@ -44,6 +45,9 @@
 #' character panels report measured cell positions; glyphs are fitted at draw
 #' time. `converged` is missing when physical refinement was not evaluated.
 #' Consult `stage_status` separately for the availability of layer data.
+#' Feature, site, link and domain-label layers can have an available position
+#' stage with zero records. Layers without logical position records report
+#' `not_applicable` for that stage.
 #' @export
 #' @examples
 #' seqs <- data.frame(
@@ -68,23 +72,23 @@ export_ggchord_layout <- function(plot, layers = NULL, stages = "geometry",
     width = NULL, height = NULL, units = "in", device = NULL, dpi = 300) {
   ggchord_local_console_errors()
   caller <- "export_ggchord_layout()"
-  ggchord_output_plot(plot, caller)
+  measured <- inherits(plot, "ggchord_measured_layout")
+  if (!measured) ggchord_output_plot(plot, caller)
   choices <- c("source", "mapped", "statistic", "position", "geometry")
   if (!is.character(stages) || !length(stages) || anyNA(stages) ||
       any(!stages %in% choices) || anyDuplicated(stages))
     ggchord_stop(caller, ": stages must be unique names from ", paste(choices, collapse = ", "))
   request <- ggchord_output_request(width, height, units, device, dpi, caller)
   selections <- ggchord_output_selection(layers, caller)
-  catalogue <- new.env(parent = emptyenv())
-  catalogue$layers <- list()
-  catalogue$reference <- list()
+  if (measured) request <- ggchord_check_measured_request(plot, request,
+    !missing(device), !missing(dpi), caller)
   failures <- list()
   record_failure <- function(path, error, layer_id = NULL) {
     failures[[length(failures) + 1L]] <<- list(path = path, layer_id = layer_id,
       message = conditionMessage(error), condition = error)
   }
-  catalogue$on_error <- record_failure
-  prospective <- ggchord_output_prepare(plot, character(), stages, catalogue)
+  catalogue <- if (measured) plot$catalogue else ggchord_output_catalogue(plot, stages, record_failure)
+  prospective <- catalogue$plot
   entries <- catalogue$layers
   if (!is.null(selections)) {
     at <- vapply(selections, function(selection) {
@@ -104,6 +108,12 @@ export_ggchord_layout <- function(plot, layers = NULL, stages = "geometry",
   if (need_position && is.null(request$size))
     device_request <- ggchord_output_request(7, 7, "in", NULL, dpi, caller)
   need_build <- need_geometry || need_position || any(stages %in% c("mapped", "statistic"))
+  if (measured) {
+    failures <- if (!need_build) plot$setup_failures else if (need_geometry || need_position) {
+      plot$failures
+    } else Filter(function(issue) !inherits(issue$condition, "ggchord_annotation_error") &&
+      !isTRUE(issue$condition$ggchord_draw_failure), plot$failures)
+  }
   failure <- NULL
   measurement_device <- NULL
   diagnostic <- data.frame()
@@ -112,14 +122,21 @@ export_ggchord_layout <- function(plot, layers = NULL, stages = "geometry",
     paths = data.frame(), text = data.frame(), connections = data.frame(),
     zoom_regions = data.frame(), zoom_paths = data.frame(), residue_cells = data.frame(),
     composition = NULL)
-  if ("source" %in% stages)
+  if (!measured && "source" %in% stages)
     for (entry in entries) ggchord_output_capture_source(entry)
   if (need_build) {
-    results <- tryCatch({
+    if (measured) {
+      if (need_geometry || need_position) {
+        results <- plot$result
+        measurement_device <- plot$actual
+        failure <- plot$failure
+      }
+    } else results <- tryCatch({
       if (need_geometry || need_position) {
         ggchord_with_output_device(device_request, function() {
           measurement_device <<- names(dev.cur())
-          result <- ggchord_output_build_geometry(prospective, record_failure)
+          result <- ggchord_output_build_geometry(prospective, record_failure,
+            draw = need_geometry || ggchord_output_has_extension(prospective), guides = FALSE)
           if (need_geometry) ggchord_output_attach_geometry(entries, result)
           result
         })
@@ -161,20 +178,16 @@ export_ggchord_layout <- function(plot, layers = NULL, stages = "geometry",
         ggchord_annotation_error_owner(issue$condition) else NA_character_
       ggchord_output_issue("error",
         if (annotation) "annotation_unplaced" else "build_failed", issue$message, issue$path,
-        layer_id, suggestion = if (annotation)
-          "Increase panel size, select fewer labels or allow fallback regions" else NA_character_)
+        layer_id, suggestion = issue$condition$suggestion %||% NA_character_)
     })))
   }
   measurement <- ggchord_output_measurement(device_request, !is.null(measurement_device),
     failure = if ((need_geometry || need_position) && is.null(measurement_device)) failure,
     actual = measurement_device)
   if (need_position) {
-    positions <- ggchord_output_positions(results, measurement, failures)
-    matching <- lapply(entries, function(entry) which(positions$owner_layer == entry$layer_id &
-      vapply(positions$view_path, identical, logical(1), entry$panel_path)))
-    for (i in seq_along(entries)) {
-      if (length(matching[[i]])) entries[[i]]$capture$position <- positions[matching[[i]], , drop = FALSE]
-    }
+    positions <- if (measured) plot$positions else ggchord_output_positions(results, measurement, failures)
+    if (!measured) ggchord_capture_positions(entries, positions, results)
+    matching <- lapply(entries, function(entry) entry$capture$position_rows)
     positions <- positions[sort(unique(unlist(matching, use.names = FALSE))), , drop = FALSE]
   }
   statuses <- lapply(entries, function(entry) {
@@ -273,7 +286,7 @@ ggchord_with_output_device <- function(request, code) {
   if (!estimated) owned <- dev.cur()
   grid::grid.newpage()
   value <- code()
-  attr(value, "measurement_device") <- names(dev.cur())
+  if (!is.null(value)) attr(value, "measurement_device") <- names(dev.cur())
   value
 }
 
@@ -326,13 +339,47 @@ ggchord_output_copy_native <- function(layer, id) {
 ggchord_output_native_stat <- function(layer, capture) {
   parent <- layer$stat
   copy <- ggproto(NULL, layer)
-  copy$stat <- ggproto(NULL, parent, compute_layer = function(self, data, params, layout) {
-    capture$mapped <- data
-    result <- ggproto_parent(parent, self)$compute_layer(data, params, layout)
-    capture$statistic <- result
-    result
-  })
+  failed_panels <- new.env(parent = emptyenv())
+  pending <- NULL
+  copy$stat <- ggproto(NULL, parent,
+    parameters = function(extra = FALSE) parent$parameters(extra),
+    compute_panel = function(self, data, scales, ...) {
+      panel <- as.character(data$PANEL[1L])
+      pending <<- NULL
+      if (length(panel) != 1L || is.na(panel))
+        return(ggproto_parent(parent, self)$compute_panel(data, scales, ...))
+      if (exists(panel, failed_panels, inherits = FALSE))
+        ggchord_rethrow(failed_panels[[panel]])
+      withCallingHandlers(ggproto_parent(parent, self)$compute_panel(data, scales, ...),
+        error = function(e) pending <<- list(panel = panel, error = e))
+    },
+    compute_layer = function(self, data, params, layout) {
+      capture$mapped <- data
+      if (!is.null(capture$native_stat_error)) ggchord_rethrow(capture$native_stat_error)
+      # The standard engine turns an escaped panel error into a warning.
+      # Preserve successful sibling panels and allow custom Stats to recover
+      # inside compute_layer without misclassifying their output as failed.
+      result <- withCallingHandlers(ggproto_parent(parent, self)$compute_layer(data, params, layout),
+        warning = function(w) {
+          if (!is.null(pending) && identical(w$parent, pending$error)) {
+            failed_panels[[pending$panel]] <- pending$error
+            capture$statistic_errors <- union(capture$statistic_errors, conditionMessage(pending$error))
+          }
+        },
+        error = function(e) capture$native_stat_error <- e)
+      capture$statistic <- result
+      result
+    })
   copy
+}
+
+ggchord_output_catalogue <- function(plot, stages, on_error) {
+  catalogue <- new.env(parent = emptyenv())
+  catalogue$layers <- list()
+  catalogue$reference <- list()
+  catalogue$on_error <- on_error
+  prepared <- ggchord_output_prepare(plot, character(), stages, catalogue)
+  list(plot = prepared, layers = catalogue$layers, reference = catalogue$reference)
 }
 
 ggchord_output_prepare <- function(plot, path, stages, catalogue) {
@@ -368,11 +415,17 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
   }
   genomic <- inherits(plot, "ggchord")
   if (genomic) {
-    plot <- tryCatch(ggchord_render_inputs(plot), error = function(e) {
-      if (!length(path) || is.null(catalogue$on_error)) ggchord_rethrow(e)
-      catalogue$on_error(path, e)
-      plot
-    })
+    # An auto-typed feature reads its source to determine its layer type.
+    # Capture readers first so even a failed leaf uses the same callback
+    # outcome for its source, its geometry, and any siblings' diagnostics.
+    plot <- ggchord_cache_render_inputs(plot)
+    plot <- tryCatch(ggchord_render_inputs(plot),
+      ggchord_data_callback_error = function(e) plot,
+      error = function(e) {
+        if (!length(path) || is.null(catalogue$on_error)) ggchord_rethrow(e)
+        catalogue$on_error(path, e)
+        plot
+      })
     plot <- ggchord_register_layers(ggchord_render_plot_copy(plot))
     reference <- plot$ggchord$data$seq_data
   } else reference <- plot$ggchord_alignment
@@ -417,9 +470,8 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
         }
       })
     }
-    if (native) {
-      if (any(stages %in% c("mapped", "statistic"))) layer <- ggchord_output_native_stat(layer, capture)
-    }
+    if (native && any(stages %in% c("mapped", "statistic", "geometry", "position")))
+      layer <- ggchord_output_native_stat(layer, capture)
     plot$layers[[i]] <- layer
     record(ids[i], if (native) "native" else layer$ggchord_type, capture, source)
   }
@@ -478,26 +530,49 @@ ggchord_output_capture_build <- function(plot, built, layout) {
   }
 }
 
-ggchord_output_build_geometry <- function(plot, on_error = NULL) {
+# A drawing failure after ggplot_build() belongs to rendered output. A
+# caller inspecting previously captured mapped/statistic rows can still
+# retrieve them without attributing that failure to the data stage.
+ggchord_output_render_stage <- function(expr, built = NULL) {
+  tryCatch(expr, error = function(e) {
+    if (!is.null(built)) {
+      source <- attr(built, "ggchord_source_plot") %||% built$plot
+      ggchord_output_capture_build(source, built, built$plot$ggchord$ref$layout)
+    }
+    e$ggchord_draw_failure <- TRUE
+    ggchord_rethrow(e)
+  })
+}
+
+# An extension may validate its grob only in drawDetails(). Preserve that
+# failure on a display query, including extensions in nested Fusion leaves.
+ggchord_output_has_extension <- function(plot) {
+  if (inherits(plot, "ggchord_fusion")) return(any(vapply(plot$panels,
+    function(panel) ggchord_output_has_extension(panel$plot), logical(1))))
+  !inherits(plot, "ggchord") || any(vapply(plot$layers, function(layer)
+    is.null(layer$ggchord_type) || !is.null(layer$ggchord_params$native_geom), logical(1)))
+}
+
+ggchord_output_build_geometry <- function(plot, on_error = NULL, draw = TRUE, guides = TRUE) {
   if (inherits(plot, "ggchord_fusion")) {
     fusion <- ggchord_build_fusion(plot, on_error)
-    grid.draw(fusion$grob)
+    if (draw) ggchord_output_render_stage(grid.draw(fusion$grob))
     return(list(fusion = fusion, leaves = fusion$panel_registry))
   }
   built <- ggplot_build(plot)
   if (inherits(plot, "ggchord")) {
-    table <- ggchord_render_table(built, force = TRUE)
+    table <- ggchord_output_render_stage(ggchord_render_table(built, force = TRUE), built)
     leaf <- list(built = attr(table, "ggchord_render_built"),
       layout = attr(table, "ggchord_render_layout"), context = attr(table, "ggchord_render_context"),
       seq_data = built$plot$ggchord$data$seq_data)
   } else {
     layout <- ggchord_alignment_layout(built, plot$ggchord_alignment)
-    table <- ggplot_gtable(built)
+    table <- ggchord_output_render_stage(ggplot_gtable(built))
     leaf <- list(built = built, layout = layout, context = ggchord_panel_context(table, built))
   }
-  grid.draw(table)
-  leaf$guides <- ggchord_diagnostic_guides(table, ggchord_render_dimensions())
   ggchord_output_capture_build(plot, leaf$built, leaf$layout)
+  if (draw) ggchord_output_render_stage(grid.draw(table))
+  if (guides) leaf$guides <- ggchord_diagnostic_guides(table, ggchord_render_dimensions())
   list(leaf = leaf, leaves = setNames(list(leaf), ""))
 }
 
@@ -505,7 +580,7 @@ ggchord_output_composition_key <- function(path) {
   ggchord_fusion_path_key(path)
 }
 
-ggchord_output_attach_geometry <- function(entries, results) {
+ggchord_output_attach_geometry <- function(entries, results, text_cache = NULL) {
   for (entry in entries) {
     capture <- entry$capture
     if (entry$type %in% c("fusion_ribbon", "fusion_link", "fusion_zoom")) {
@@ -534,20 +609,7 @@ ggchord_output_attach_geometry <- function(entries, results) {
     }
     if (length(hit)) {
       capture$text <- ggchord_rbind_fill(lapply(hit, function(i) {
-        d <- built$data[[i]]
-        if (!is.data.frame(d) || !nrow(d)) return(NULL)
-        layer <- built$plot$layers[[i]]
-        styled <- ggchord_diagnostic_text_styles(d, layer)
-        ggchord_rbind_fill(lapply(split(seq_len(nrow(styled)), as.integer(styled$PANEL)), function(rows) {
-          panel <- as.integer(styled$PANEL[rows[1L]])
-          metric <- leaf$context$facet_contexts[[panel]] %||% leaf$context
-          value <- ggchord_diagnostic_text(styled[rows, , drop = FALSE], built$layout$coord,
-            built$layout$panel_params[[panel]], metric,
-            parse = layer$geom_params$parse %||% FALSE,
-            size_unit = layer$geom_params$size.unit %||% "mm")
-          if (nrow(value)) value$PANEL <- rep(panel, nrow(value))
-          value
-        }))
+        ggchord_rbind_fill(ggchord_layer_panel_text(leaf, i, key, text_cache))
       }))
     }
     if (is.null(data)) data <- list(vertices = ggchord_rbind_fill(built$data[hit]) %||% data.frame())
@@ -699,6 +761,23 @@ ggchord_output_positions <- function(results, measurement, failures = list()) {
   ggchord_output_position_table(ggchord_rbind_fill(c(tables, failed)))
 }
 
+ggchord_capture_positions <- function(entries, positions, results) {
+  path <- vapply(positions$view_path, ggchord_fusion_path_key, character(1))
+  rows <- split(seq_len(nrow(positions)), ggchord_annotation_key(path, positions$owner_layer))
+  resolved_paths <- names(results$leaves)
+  position_types <- c("annotation", "gene_poly", "restriction_site", "link", "ribbon", "domain_label")
+  for (entry in entries) {
+    owner <- ggchord_fusion_path_key(entry$panel_path)
+    matching <- rows[[ggchord_annotation_key(owner, entry$layer_id)]] %||% integer()
+    entry$capture$position_rows <- matching
+    if (length(matching) || (entry$type %in% position_types && owner %in% resolved_paths)) {
+      entry$capture$position <- positions[matching, , drop = FALSE]
+    } else if (!entry$type %in% position_types) {
+      entry$capture$not_applicable <- union(entry$capture$not_applicable, "position")
+    }
+  }
+}
+
 ggchord_output_geometry_metrics <- function(leaves, device_status, failure, failures) {
   row <- function(path, panel = NA_integer_, panel_status = "unavailable",
       metric_status = "unavailable", converged = NA, passes = NA_integer_) {
@@ -743,7 +822,8 @@ ggchord_output_stage_status <- function(entry, stages, request, build_failure) {
   }
   rows <- lapply(stages, function(stage) {
     if (stage %in% capture$not_applicable)
-      return(data.frame(stage = stage, status = "not_applicable", reason = "decoration"))
+      return(data.frame(stage = stage, status = "not_applicable",
+        reason = if (stage == "position") "layer_has_no_position_records" else "decoration"))
     unavailable <- capture[[paste0(stage, "_unavailable")]]
     if (!is.null(unavailable))
       return(data.frame(stage = stage, status = "unavailable", reason = unavailable))

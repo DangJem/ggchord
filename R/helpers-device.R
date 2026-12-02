@@ -58,3 +58,61 @@ ggchord_measurement_device <- function(text = NULL, ...) {
     invisible(NULL)
   }
 }
+
+ggchord_render_text_cache <- function() {
+  device <- dev.cur()
+  if (device == 1L) return(NULL)
+  cache <- new.env(parent = emptyenv())
+  cache$device <- device
+  cache$values <- new.env(hash = TRUE, parent = emptyenv())
+  cache$count <- 0L
+  cache
+}
+
+# Device text in inches does not depend on the panel's native range. Reuse
+# only during one render on its original device, in the root viewport. Every
+# measurement below supplies its own size, face, family and line height.
+ggchord_measure_inches <- function(text, size, family, face, lineheight, kind,
+    measure, extra = NULL) {
+  n <- length(text)
+  direct <- function() vapply(seq_len(n), measure, numeric(2L))
+  cache <- .ggchord_render_state$text_metrics
+  if (!n || is.null(cache) || !identical(dev.cur(), cache$device) ||
+      !is.null(grid::current.vpPath()) || !is.character(text) || is.object(text) ||
+      (!is.null(extra) && (!is.character(extra) || is.object(extra))) ||
+      is.object(family) || is.object(face) || is.object(size) || is.object(lineheight))
+    return(direct())
+  keys <- ggchord_annotation_key(text, extra %||% "", kind, typeof(face), face,
+    family, sprintf("%a", size), sprintf("%a", lineheight),
+    sprintf("%a", grid::get.gpar("cex")$cex))
+  values <- cache$values
+  vapply(seq_along(keys), function(i) {
+    key <- keys[[i]]
+    if (nchar(key, type = "bytes") > 8192L) return(measure(i))
+    result <- values[[key]]
+    if (is.null(result)) {
+      result <- measure(i)
+      # Keep transient memory bounded on maps with many unique names.
+      if (cache$count < 4096L) {
+        values[[key]] <- result
+        cache$count <- cache$count + 1L
+      }
+    }
+    result
+  }, numeric(2L))
+}
+
+
+ggchord_text_inches <- function(text, size, family, face, lineheight, mode) {
+  mode <- rep_len(mode, length(text))
+  ggchord_measure_inches(text, size, family, face, lineheight, mode, function(i) {
+    label <- switch(mode[i],
+      expression = parse(text = text[i]),
+      fragment = tryCatch(parse(text = text[i])[[1L]], error = function(e) text[i]),
+      text[i])
+    grob <- textGrob(label, gp = gpar(fontsize = size[i] * (72.27 / 25.4),
+      fontfamily = family[i], fontface = face[i], lineheight = lineheight[i]))
+    c(convertWidth(grobWidth(grob), "inches", valueOnly = TRUE),
+      convertHeight(grobHeight(grob), "inches", valueOnly = TRUE))
+  })
+}

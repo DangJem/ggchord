@@ -16,20 +16,20 @@ ggchord_site_label_metrics <- function(enzyme, coordinate, size, family = '',
   n <- length(enzyme)
   size <- rep_len(size, n); family <- rep_len(family, n)
   enzyme_face <- rep_len(enzyme_face, n); lineheight <- rep_len(lineheight, n)
-  width <- height <- numeric(n)
   close <- if (dev.cur() > 1L) function() invisible(NULL) else
     ggchord_measurement_device(text = c(enzyme, coordinate))
   on.exit(close())
-  for (i in seq_len(n)) {
+  inches <- ggchord_measure_inches(enzyme, size, family, enzyme_face, lineheight,
+    "site", extra = coordinate, measure = function(i) {
     part <- ggchord_site_label_parts(enzyme[i], coordinate[i], size[i], family[i],
       enzyme_face[i], lineheight[i])
     a_w <- if (part$has_enzyme) grobWidth(part$enzyme) else unit(0, 'mm')
     b_w <- if (part$has_coordinate) grobWidth(part$coordinate) else unit(0, 'mm')
     a_h <- if (part$has_enzyme) grobHeight(part$enzyme) else unit(0, 'mm')
     b_h <- if (part$has_coordinate) grobHeight(part$coordinate) else unit(0, 'mm')
-    width[i] <- convertWidth(a_w+b_w+part$gap, 'inches', valueOnly = TRUE)*units_per_inch
-    height[i] <- max(convertHeight(a_h, 'inches', valueOnly = TRUE),
-      convertHeight(b_h, 'inches', valueOnly = TRUE))*units_per_inch
-  }
-  data.frame(width = width, height = height)
+    c(convertWidth(a_w+b_w+part$gap, 'inches', valueOnly = TRUE),
+      max(convertHeight(a_h, 'inches', valueOnly = TRUE),
+        convertHeight(b_h, 'inches', valueOnly = TRUE)))
+  })
+  data.frame(width = inches[1L, ] * units_per_inch, height = inches[2L, ] * units_per_inch)
 }

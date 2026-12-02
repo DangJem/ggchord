@@ -1,5 +1,19 @@
 # ggchord 0.50.0 (development)
 
+- Circular layout fitting reuses device-specific font measurements and
+  builds only the panel frame during intermediate fits of single-panel
+  circular maps with built-in layers. Dense layouts check nearby backbone
+  segments and reuse pairwise scores when selecting labels and routing leaders.
+- `measure_ggchord_layout()` records one plot on the requested device for
+  reuse by position queries, diagnostics and stage exports. A shared
+  measurement retains the resolved inputs and statistics for each view,
+  including partial results when a Fusion leaf fails.
+- Unplaced labels report when the fitted geometry, explicit axis limits or
+  physical canvas bound their candidates. Device diagnostics also report
+  visible overlaps between supported native text and domain labels.
+  An empty layer with resolved position support exports a typed zero-row
+  table. Layers without a position stage report `not_applicable`.
+
 - Widening the gap between plasmid tracks now reuses unaffected label
   placements, leader routes and circular candidate slots at the same
   device scale. Changes to a neighbouring feature or label invalidate

@@ -1,5 +1,6 @@
 #' Query source, local and display positions
-#' @param plot A ggchord plot, registered character plot or Fusion.
+#' @param plot A ggchord plot, registered character plot, Fusion or the
+#'   result of [measure_ggchord_layout()].
 #' @param data Query rows with source_accver/source_position, accver/pos, or
 #'   x/y in normalised panel coordinates, according to from.
 #' @param from,to Coordinate spaces: source, local or display.
@@ -36,6 +37,8 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
     units = "in", device = NULL, dpi = 300, facet = NULL) {
   ggchord_local_console_errors()
   caller <- "map_ggchord_position()"
+  snapshot <- if (inherits(plot, "ggchord_measured_layout")) plot
+  if (!is.null(snapshot)) plot <- snapshot$catalogue$plot
   ggchord_output_plot(plot, caller)
   spaces <- c("source", "local", "display")
   from <- ggchord_match_arg(from, spaces)
@@ -44,6 +47,8 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
     local = c("accver", "pos"), display = c("x", "y"))
   ggchord_require_columns(data, fields[[from]], caller)
   request <- ggchord_output_request(width, height, units, device, dpi, caller)
+  if (!is.null(snapshot)) request <- ggchord_check_measured_request(snapshot, request,
+    !missing(device), !missing(dpi), caller)
   needs_display <- "display" %in% c(from, to)
   path <- character()
   facet_selector <- ggchord_fusion_facet(facet, caller)
@@ -77,12 +82,20 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
   failure <- NULL
   context <- NULL
   if (needs_display && !is.null(request$size)) {
-    context <- tryCatch(ggchord_with_output_device(request, function() {
+    if (!is.null(snapshot)) {
+      result <- snapshot$result
+      context <- if (!length(path)) result$leaf else result$leaves[[ggchord_fusion_path_key(path)]]
+      for (issue in snapshot$failures)
+        if (is.null(issue$layer_id) && identical(head(path, length(issue$path)), issue$path))
+          failure <- issue$message
+      if (!is.null(context)) attr(context, "measurement_device") <- snapshot$actual
+    } else context <- tryCatch(ggchord_with_output_device(request, function() {
       on_error <- if (length(path)) function(panel_path, error, layer_id = NULL) {
         if (is.null(layer_id) && identical(head(path, length(panel_path)), panel_path))
           failure <<- conditionMessage(error)
       }
-      result <- ggchord_output_build_geometry(ggchord_query_clone(plot), on_error)
+      result <- ggchord_output_build_geometry(ggchord_query_clone(plot), on_error,
+        draw = ggchord_output_has_extension(plot), guides = FALSE)
       if (!length(path)) result$leaf else result$leaves[[ggchord_fusion_path_key(path)]]
     }), error = function(e) {
       failure <<- conditionMessage(e)

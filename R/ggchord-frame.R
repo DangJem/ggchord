@@ -390,6 +390,10 @@ print.ggchord <- function(x, ...) {
 #' @export
 ggplot_build.ggchord <- function(plot, ...) {
   ggchord_local_console_errors()
+  if (is.null(.ggchord_render_state$text_metrics)) {
+    .ggchord_render_state$text_metrics <- ggchord_render_text_cache()
+    on.exit(.ggchord_render_state$text_metrics <- NULL, add = TRUE)
+  }
   if (is.null(plot$ggchord)) {
     ggchord_stop("Not a valid ggchord object: no data stored on the plot. ",
          "Please build the plot with ggchord().")

@@ -77,6 +77,52 @@ ggchord_inner_leader_intervals <- function(route, boxes, shrink = 0) {
   list2DF(spans)
 }
 
+# Index the fixed backbone segments in physical coordinates. Each cell stores
+# every segment whose bounding rectangle touches it. Oversized or degenerate
+# grids retain the ordinary scan.
+ggchord_backbone_index <- function(lines) {
+  n <- nrow(lines)
+  if (n < 96L) return(NULL)
+  rx <- range(lines$x0, lines$x1)
+  ry <- range(lines$y0, lines$y1)
+  if (any(!is.finite(c(rx, ry))) || diff(rx) <= 0 || diff(ry) <= 0) return(NULL)
+  side <- min(32L, ceiling(sqrt(n / 4)))
+  step <- c(diff(rx), diff(ry)) / side
+  if (any(!is.finite(step)) || any(step <= 0)) return(NULL)
+  cell <- function(x, lower, width) pmax.int(0L,
+    pmin.int(side - 1L, floor((x - lower) / width)))
+  x0 <- cell(pmin.int(lines$x0, lines$x1), rx[1L], step[1L])
+  x1 <- cell(pmax.int(lines$x0, lines$x1), rx[1L], step[1L])
+  y0 <- cell(pmin.int(lines$y0, lines$y1), ry[1L], step[2L])
+  y1 <- cell(pmax.int(lines$y0, lines$y1), ry[1L], step[2L])
+  nx <- x1 - x0 + 1L
+  counts <- nx * (y1 - y0 + 1L)
+  if (sum(counts) > 12 * n) return(NULL)
+  row <- rep(seq_len(n), times = counts)
+  pos <- sequence(counts) - 1L
+  cells <- (y0[row] + pos %/% nx[row]) * side + x0[row] + pos %% nx[row] + 1L
+  list(side = side, origin = c(rx[1L], ry[1L]), step = step,
+    rows = unname(split(row, factor(cells, levels = seq_len(side * side)))))
+}
+
+ggchord_backbone_neighbours <- function(index, xr, yr) {
+  # Use the same margin as the segment/glyph broad phase. An additional
+  # roundoff allowance covers the two equivalent ways of finding rotated
+  # box extremes (four corners here, two half-extents in the narrow test).
+  margin <- 1e-9 + 16 * .Machine$double.eps * max(1, abs(xr), abs(yr))
+  x <- floor((xr + c(-margin, margin) - index$origin[1L]) / index$step[1L])
+  y <- floor((yr + c(-margin, margin) - index$origin[2L]) / index$step[2L])
+  side <- index$side
+  # Clamping an outside query to the edge can add harmless extra rows and
+  # includes segments whose maximum falls exactly on the grid boundary.
+  x <- pmin.int(side - 1L, pmax.int(0, x))
+  y <- pmin.int(side - 1L, pmax.int(0, y))
+  x <- seq.int(x[1L], x[2L])
+  y <- seq.int(y[1L], y[2L])
+  cells <- as.integer(outer(x + 1L, y * side, "+"))
+  unique(unlist(index$rows[cells], use.names = FALSE))
+}
+
 # Clip one segment against many glyphs or many segments against one glyph.
 ggchord_clip_glyphs <- function(x0, y0, x1, y1, cx, cy, cos_a, sin_a, hw, hh) {
   rel_x <- x0 - cx; rel_y <- y0 - cy
@@ -381,6 +427,16 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     cache[[key]] <- value
     value
   }
+  pair_values <- function(i, j, a, bs) {
+    if (length(bs) == 1L) return(pair_cost(i, j, a, bs))
+    cached <- mget(keys[[j]][bs], caches[[i]][[a]], ifnotfound = list(NA_real_),
+      inherits = FALSE)
+    values <- unlist(cached, use.names = FALSE)
+    missing <- which(is.na(values))
+    if (length(missing)) values[missing] <- vapply(bs[missing], function(b)
+      pair_cost(i, j, a, b), numeric(1L))
+    values
+  }
   selected <- rep(1L, n)
   marginal <- function(i, others) {
     vapply(seq_along(options[[i]]), function(a) {
@@ -402,42 +458,48 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
   # A feasible seed can be trapped when three or more neighbours must move
   # together. Keep several partial assignments so a shared ring can be
   # released without first accepting an overlapping intermediate layout.
-  beam <- list(list(selected = integer(n), cost = 0))
+  beam <- matrix(0L, nrow = n, ncol = 1L)
+  beam_cost <- 0
   if (beam_width > 0L) for (i in seq_len(n)) {
-    next_beam <- list()
+    next_beam <- matrix(integer(), nrow = n, ncol = 0L)
+    next_cost <- numeric()
     ordered_options <- order(costs[[i]])
+    ordered_values <- costs[[i]][ordered_options]
     cutoff <- Inf
-    for (state in beam) {
-      used <- used_tracks(state$selected)
+    for (state in seq_along(beam_cost)) {
+      used <- used_tracks(beam[, state])
       prior_track_cost <- 3 * max(0, length(used) - 2L)
-      trial_track_cost <- with_track(used, tracks[[i]])
-      for (a in ordered_options) {
-        value <- costs[[i]][a]
-        if (!is.finite(value)) next
-        # Subsequent options have at least this cost. A new positive track
-        # and a pair conflict can only add to it. Use the same arithmetic
-        # order as the score below so rounding at the cutoff retains earlier ties.
-        lower_bound <- state$cost + value + prior_track_cost - prior_track_cost
-        if (crossing_cost >= 0 && is.finite(cutoff) && lower_bound >= cutoff) break
-        if (i > 1L) for (j in seq_len(i - 1L)) {
-          value <- value + pair_cost(j, i, state$selected[j], a)
-          if (!is.finite(value)) break
-        }
-        if (!is.finite(value)) next
-        trial <- state$selected
-        trial[i] <- a
-        next_beam[[length(next_beam) + 1L]] <- list(selected = trial,
-          cost = state$cost + value + trial_track_cost[a] - prior_track_cost)
+      # Keep the original candidate order and evaluation order of each sum.
+      # Ties still favour a previously retained state at the cutoff.
+      lower <- beam_cost[state] + ordered_values + prior_track_cost - prior_track_cost
+      keep <- which(is.finite(ordered_values) &
+        (crossing_cost < 0 | !is.finite(cutoff) | lower < cutoff))
+      a <- ordered_options[keep]
+      value <- ordered_values[keep]
+      if (i > 1L) for (j in seq_len(i - 1L)) {
+        if (!length(a)) break
+        value <- value + pair_values(j, i, beam[j, state], a)
+        finite <- is.finite(value)
+        a <- a[finite]
+        value <- value[finite]
       }
-      if (length(next_beam) >= beam_width) {
-        scores <- vapply(next_beam, `[[`, numeric(1), "cost")
-        rank <- head(order(scores), beam_width)
-        next_beam <- next_beam[rank]
-        cutoff <- scores[tail(rank, 1L)]
+      if (!length(a)) next
+      trial <- beam[, rep.int(state, length(a)), drop = FALSE]
+      trial[i, ] <- a
+      next_beam <- cbind(next_beam, trial)
+      next_cost <- c(next_cost, beam_cost[state] + value + with_track(used, tracks[[i]][a]) -
+        prior_track_cost)
+      if (length(next_cost) >= beam_width) {
+        rank <- head(order(next_cost), beam_width)
+        next_beam <- next_beam[, rank, drop = FALSE]
+        next_cost <- next_cost[rank]
+        cutoff <- next_cost[length(next_cost)]
       }
     }
-    if (!length(next_beam)) { beam <- list(); break }
-    beam <- next_beam[order(vapply(next_beam, `[[`, numeric(1), "cost"))]
+    rank <- order(next_cost)
+    beam <- next_beam[, rank, drop = FALSE]
+    beam_cost <- next_cost[rank]
+    if (!length(beam_cost)) break
   }
   for (i in c(seq_len(n), rev(seq_len(n)))) {
     others <- setdiff(seq_len(n), i)
@@ -472,11 +534,11 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     }
     selected <- best
   }
-  if (beam_width > 0L && length(beam)) {
+  if (beam_width > 0L && length(beam_cost)) {
     total <- sum(vapply(seq_len(n), function(i) costs[[i]][selected[i]], numeric(1))) + track_cost(selected)
     for (i in seq_len(n - 1L)) for (j in seq.int(i + 1L, n))
       total <- total + pair_cost(i, j, selected[i], selected[j])
-    if (beam[[1L]]$cost + .25 < total) selected <- beam[[1L]]$selected
+    if (beam_cost[1L] + .25 < total) selected <- beam[, 1L]
   }
   if (any(selected != 1L)) selected else NULL
 }

@@ -171,11 +171,14 @@ ggchord_fusion_prepare_sources <- function(plot, on_error, path = character()) {
           plot$panels[[ggchord_fusion_path_key(panel$derived_from)]]$plot
         view <- ggchord_render_plot_copy(view)
         if (!is.null(source)) view <- ggchord_magnify_reuse_source(view, source)
+        view <- ggchord_cache_render_inputs(view)
         ggchord_render_track_source(ggchord_render_inputs(view))
       } else view
     }, error = function(e) {
       if (is.null(on_error)) ggchord_rethrow(e)
-      on_error(child_path, e)
+      # The reader retains the callback failure and the actual leaf build
+      # reports it with its path, alongside the other leaves' final outcomes.
+      if (!inherits(e, "ggchord_data_callback_error")) on_error(child_path, e)
       view
     })
     plot$panels[[id]]$plot <- prepared

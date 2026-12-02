@@ -266,6 +266,7 @@
     "output": {
       "topics": [
         "render_policy",
+        "measure_ggchord_layout",
         "export_ggchord_layout",
         "map_ggchord_position",
         "view_ggchord",
@@ -7064,6 +7065,48 @@
         "seqs",
         "one_seq",
         "genes"
+      ]
+    },
+    "measure_ggchord_layout": {
+      "usage": "measure_ggchord_layout(plot, width, height, units = \"in\", device = NULL, dpi = 300)",
+      "arguments": [
+        [
+          "plot"
+        ],
+        [
+          "width",
+          "height"
+        ],
+        [
+          "units"
+        ],
+        [
+          "device"
+        ],
+        [
+          "dpi"
+        ]
+      ],
+      "roles": [],
+      "examples": "measured <- measure_ggchord_layout(p_basic, width = 6, height = 4, device = \"pdf\")\ndiagnose_ggchord(measured)\nexport_ggchord_layout(measured, stages = \"position\")",
+      "related": [
+        "diagnose_ggchord",
+        "map_ggchord_position",
+        "export_ggchord_layout"
+      ],
+      "native": false,
+      "defaults": {
+        "plot": "",
+        "width": "",
+        "height": "",
+        "units": "\"in\"",
+        "device": "NULL",
+        "dpi": "300"
+      },
+      "example_fixtures": [
+        "seqs",
+        "genes",
+        "p_basic"
       ]
     }
   },

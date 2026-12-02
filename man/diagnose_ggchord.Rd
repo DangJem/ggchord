@@ -15,7 +15,8 @@ diagnose_ggchord(
 )
 }
 \arguments{
-\item{plot}{A ggchord plot, Fusion or registered character plot.}
+\item{plot}{A ggchord plot, Fusion, registered character plot or the
+result of \code{\link[=measure_ggchord_layout]{measure_ggchord_layout()}}.}
 
 \item{width, height}{Optional target device dimensions, specified together.}
 
@@ -43,6 +44,13 @@ authorised hiding or overlap, and unresolved annotation requests.
 An annotation error retains other resolved positions and the conditions
 of the device used for layout. \code{placement_summary} counts label
 outcomes and indicates whether another region was used.
+A boundary failure records the affected limits and distinguishes
+geometry-derived limits from explicitly requested limits. With measured
+dimensions, information-level issues identify intersections between the
+text bounds of visible native ggplot2 text or label layers and ggchord
+domain labels. These layers may intentionally overlay the plot. Native
+text with draw-time overlap suppression, partially clipped text and
+arbitrary extension grobs are outside this check.
 }
 \examples{
 seqs <- data.frame(

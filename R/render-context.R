@@ -136,8 +136,15 @@ ggchord_physical_requested <- function(plot) {
   }, logical(1)))
 }
 
-ggchord_base_gtable <- function(built) {
+ggchord_base_gtable <- function(built, frame_only = FALSE) {
   class(built) <- setdiff(class(built), "ggchord_built")
+  if (frame_only) {
+    # FacetNull sizes its panel from the coordinate aspect and null units.
+    # Axis, legend and margin grobs still use the original trained plot.
+    # The genomic paths, text and leader grobs do not size any table cell.
+    built$data <- rep(list(data.frame()), length(built$data))
+    return(ggplot_gtable(ggchord_fusion_hide_guides(built)))
+  }
   # Split only already-trained drawing data: retain each layer's mapping,
   # scale results, fixed styles and source ownership. Text keeps user order.
   # The original built object remains intact for diagnostics and exports.
@@ -176,11 +183,20 @@ ggchord_base_gtable <- function(built) {
 }
 
 ggchord_render_table <- function(built, force = FALSE) {
+  previous_metrics <- .ggchord_render_state$text_metrics
+  on.exit(.ggchord_render_state$text_metrics <- previous_metrics, add = TRUE)
+  .ggchord_render_state$text_metrics <- ggchord_render_text_cache()
   source <- attr(built, "ggchord_source_plot")
   if (is.null(source)) source <- built$plot
+  physical <- isTRUE(force) || !is.null(source$ggchord$layout_policy) || ggchord_physical_requested(source)
+  frame_only <- physical && dev.cur() > 1L && identical(class(source$facet)[1L], "FacetNull") &&
+    isTRUE(source$coordinates$ggchord_circular) && is.null(source$ggchord$layout_policy) &&
+    all(vapply(source$layers, function(layer)
+      !is.null(layer$ggchord_type) && is.null(layer$ggchord_params$native_geom), logical(1)))
+  table_context <- ggchord_render_context()
   guided <- function(value) {
     if (identical(source$ggchord$layout_policy$mode,"adaptive"))
-      ggchord_guide_joint_layout(value,source) else list(built=value,table=ggchord_base_gtable(value))
+      ggchord_guide_joint_layout(value,source) else list(built=value,table=ggchord_base_gtable(value, frame_only))
   }
   annotation_state <- function(built) {
     records <- built$plot$ggchord$ref$layout$annotation_positions
@@ -191,7 +207,6 @@ ggchord_render_table <- function(built, force = FALSE) {
   result <- guided(built)
   built <- result$built; table <- result$table %||% ggchord_base_gtable(built)
   context <- ggchord_panel_context(table, built)
-  physical <- isTRUE(force) || !is.null(source$ggchord$layout_policy) || ggchord_physical_requested(source)
   passes <- 0L
   evaluations <- 0L
   history <- list()
@@ -249,6 +264,7 @@ ggchord_render_table <- function(built, force = FALSE) {
           if (!is.null(trial$message)) acceleration$failure_message <- trial$message
           if (accepted) {
             built <- trial$built; result <- trial$result; table <- trial$table
+            table_context <- proposed
             context <- trial$context
             context$converged <- TRUE; context$geometry_metric_status <- 'measured'
             passes <- evaluations
@@ -269,6 +285,7 @@ ggchord_render_table <- function(built, force = FALSE) {
       }
       previous_annotations <- annotation_state(built)
       next_plot <- ggchord_render_plot_copy(source)
+      table_context <- input
       built <- ggchord_with_render_context(input, ggplot_build(next_plot))
       result <- ggchord_with_render_context(input, guided(built))
       built <- result$built; table <- result$table %||% ggchord_base_gtable(built)
@@ -293,6 +310,7 @@ ggchord_render_table <- function(built, force = FALSE) {
       if (isTRUE(context$converged)) break
     }
   }
+  if (frame_only) table <- ggchord_with_render_context(table_context, ggchord_base_gtable(built))
   context$refinement_passes <- passes
   context$refinement_acceleration <- acceleration
   if (physical && identical(context$status, 'measured') && !isTRUE(context$converged)) warning(
@@ -332,5 +350,5 @@ ggchord_render_table <- function(built, force = FALSE) {
 #' @importFrom ggplot2 ggplot_gtable
 ggplot_gtable.ggchord_built <- function(data) {
   ggchord_local_console_errors()
-  ggchord_render_table(data)
+  ggchord_output_render_stage(ggchord_render_table(data), data)
 }

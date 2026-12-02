@@ -255,7 +255,6 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
         # a visibility-graph detour would destroy that reading relationship.
         if (label$annotation_side[1L] %in% "inner") next
       }
-      leaders <- ggchord_annotation_leader_segments(registry)
       own <- leaders$owner == owner & leaders$component == component & leaders$source == source
       path <- leaders[own, , drop = FALSE]; others <- leaders[!own, , drop = FALSE]
       if (!nrow(path)) next
@@ -350,6 +349,10 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
       if (!'leader_route_status' %in% names(geometry)) geometry$leader_route_status <- NA_character_
       geometry$leader_route_status[!is.na(geometry$source_row) & geometry$source_row == source] <- status
       registry[[owner]][[component]] <- geometry
+      # All other paths are still current. Only an accepted detour can
+      # change the segment geometry seen by the next source.
+      if (status %in% c("text_detour", "crossing_detour"))
+        leaders <- ggchord_annotation_leader_segments(registry)
     }
   }
   registry

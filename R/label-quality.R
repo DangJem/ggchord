@@ -54,9 +54,7 @@ ggchord_label_quality <- function(layout, text, built, context) {
     text$text_id <- paste0('text-', seq_len(nrow(text)))
     text$label_id <- paste(text$layer_id, text$text_object, sep = '/')
     if (!is.null(text$PANEL)) text$label_id <- paste(text$PANEL, text$label_id, sep = '/')
-    boxes <- data.frame(cx = text$centre_x_mm, cy = text$centre_y_mm,
-      ow = text$width_mm, oh = text$height_mm, angle = text$angle_radians,
-      xmin = text$xmin_mm, xmax = text$xmax_mm, ymin = text$ymin_mm, ymax = text$ymax_mm)
+    boxes <- ggchord_diagnostic_text_boxes(text)
     if (nrow(text) > 1L) for (i in seq_len(nrow(text)-1L)) {
       at <- seq.int(i+1L, nrow(text))
       # Glyphs or parts of one registered source label are intentional peers.

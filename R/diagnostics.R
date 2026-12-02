@@ -169,6 +169,13 @@ ggchord_diagnostic_text <- function(data, coordinate, panel, context, parse = FA
 #'   An annotation error retains other resolved positions and the conditions
 #'   of the device used for layout. `placement_summary` counts label
 #'   outcomes and indicates whether another region was used.
+#'   A boundary failure records the affected limits and distinguishes
+#'   geometry-derived limits from explicitly requested limits. With measured
+#'   dimensions, information-level issues identify intersections between the
+#'   text bounds of visible native ggplot2 text or label layers and ggchord
+#'   domain labels. These layers may intentionally overlay the plot. Native
+#'   text with draw-time overlap suppression, partially clipped text and
+#'   arbitrary extension grobs are outside this check.
 #' @export
 #' @examples
 #' seqs <- data.frame(
@@ -191,9 +198,12 @@ diagnose_ggchord <- function(plot, width = NULL, height = NULL, units = "in",
     device = NULL, dpi = 300, action = "report") {
   ggchord_local_console_errors()
   caller <- "diagnose_ggchord()"
-  ggchord_output_plot(plot, caller)
+  measured <- inherits(plot, "ggchord_measured_layout")
+  if (!measured) ggchord_output_plot(plot, caller)
   action <- ggchord_match_arg(action, c("report", "warn", "error"))
   request <- ggchord_output_request(width, height, units, device, dpi, caller)
+  if (measured) request <- ggchord_check_measured_request(plot, request,
+    !missing(device), !missing(dpi), caller)
   warnings <- character()
   failures <- list()
   failure <- NULL
@@ -205,11 +215,16 @@ diagnose_ggchord <- function(plot, width = NULL, height = NULL, units = "in",
       layer_id <- ggchord_annotation_error_owner(error)
     failures[[length(failures) + 1L]] <<- ggchord_output_issue("error", code,
       conditionMessage(error), path, layer_id %||% NA_character_,
-      suggestion = if (code == "annotation_unplaced")
-        "Increase panel size, select fewer labels or allow fallback regions" else NA_character_)
+      suggestion = error$suggestion %||% NA_character_)
     failed_positions[[length(failed_positions) + 1L]] <<- list(path = path, condition = error)
   }
-  built <- tryCatch(withCallingHandlers({
+  if (measured) {
+    for (issue in plot$failures) record_failure(issue$path, issue$condition, issue$layer_id)
+    warnings <- plot$warnings
+    failure <- plot$failure
+    measurement_device <- plot$actual
+    built <- list(issues = plot$issues, result = plot$result)
+  } else built <- tryCatch(withCallingHandlers({
     if (is.null(request$size)) {
       list(issues = ggchord_diagnose_sources(plot))
     } else {
@@ -233,7 +248,8 @@ diagnose_ggchord <- function(plot, width = NULL, height = NULL, units = "in",
     ggchord_output_issue("warning", "plot_warning", message))
   problems <- ggchord_rbind_fill(c(list(built$issues), failures, warning_rows)) %||%
     ggchord_output_issue("information", "", "")[FALSE, ]
-  positions <- ggchord_output_positions(built$result, measurement, failed_positions)
+  positions <- if (measured) plot$positions else
+    ggchord_output_positions(built$result, measurement, failed_positions)
   labels <- positions[!is.na(positions$request_id), , drop = FALSE]
   labels$fell_back <- !is.na(labels$selected_region) & vapply(seq_len(nrow(labels)),
     function(i) length(labels$candidate_regions[[i]]) > 0L &&
@@ -331,7 +347,31 @@ ggchord_diagnose_sources <- function(plot) {
   ggchord_rbind_fill(issues) %||% ggchord_output_issue("information", "", "")[FALSE, ]
 }
 
-ggchord_diagnose_built <- function(result, canvas_mm) {
+# Measure each built layer on its actual panel. A snapshot has two consumers
+# on the same device (text export and diagnostics) and shares this local cache.
+ggchord_layer_panel_text <- function(leaf, index, path, cache) {
+  key <- paste0(path, ":", index)
+  if (!is.null(cache) && exists(key, cache, inherits = FALSE)) return(cache[[key]])
+  built <- leaf$built
+  layer <- built$plot$layers[[index]]
+  data <- built$data[[index]]
+  panels <- list()
+  if (is.data.frame(data) && nrow(data) && "label" %in% names(data)) {
+    styled <- ggchord_diagnostic_text_styles(data, layer)
+    panels <- lapply(split(seq_len(nrow(styled)), as.integer(styled$PANEL)), function(rows) {
+      panel <- as.integer(styled$PANEL[rows[1L]])
+      value <- ggchord_diagnostic_text(styled[rows, , drop = FALSE], built$layout$coord,
+        built$layout$panel_params[[panel]], leaf$context$facet_contexts[[panel]] %||% leaf$context,
+        parse = layer$geom_params$parse %||% FALSE, size_unit = layer$geom_params$size.unit %||% "mm")
+      if (nrow(value)) value$PANEL <- rep(panel, nrow(value))
+      value
+    })
+  }
+  if (!is.null(cache)) cache[[key]] <- panels
+  panels
+}
+
+ggchord_diagnose_built <- function(result, canvas_mm, text_cache = NULL) {
   issues <- list()
   add <- function(severity, code, message, path = character(), layer = NA_character_,
       component = "panel", suggestion = NA_character_) {
@@ -350,22 +390,62 @@ ggchord_diagnose_built <- function(result, canvas_mm) {
     if (identical(context$converged, FALSE)) add("warning", "geometry_not_converged",
       "The physical geometry did not converge", path, suggestion = "Increase available panel size")
     built <- leaf$built
+    text_role <- vapply(built$plot$layers, function(layer) {
+      if (inherits(layer$geom, "GeomDomainLabel")) return("domain")
+      if (class(layer$geom)[1L] %in% c("GeomText", "GeomLabel") &&
+          !isTRUE(layer$geom_params$check_overlap)) return("native")
+      ""
+    }, character(1))
+    mixed_text <- all(c("domain", "native") %in% text_role)
+    contacts <- list()
     for (j in seq_along(built$data)) {
       data <- built$data[[j]]
       layer <- built$plot$layers[[j]]
       id <- layer$ggchord_layer_id %||% paste0("ggplot-layer-", j)
-      if (!is.data.frame(data) || !nrow(data)) next
-      styled <- ggchord_diagnostic_text_styles(data, layer)
-      groups <- split(seq_len(nrow(styled)), as.integer(styled$PANEL))
-      for (rows in groups) {
-        panel <- as.integer(styled$PANEL[rows[1L]])
-        text <- ggchord_diagnostic_text(styled[rows, , drop = FALSE], built$layout$coord,
-          built$layout$panel_params[[panel]], context$facet_contexts[[panel]] %||% context,
-          parse = layer$geom_params$parse %||% FALSE, size_unit = layer$geom_params$size.unit %||% "mm")
+      if (!is.data.frame(data) || !nrow(data) || !all(c("x", "y", "label") %in% names(data))) next
+      panels <- ggchord_layer_panel_text(leaf, j, key, text_cache)
+      for (index in names(panels)) {
+        panel <- as.integer(index)
+        text <- panels[[index]]
         if (nrow(text) && any(text$xmin_mm < 0 | text$ymin_mm < 0 |
             text$xmax_mm > canvas_mm[1L] | text$ymax_mm > canvas_mm[2L]))
           add("warning", "canvas_text_bounds", "Text extends beyond the target canvas", path, id,
             "text", "Increase output dimensions or revise label placement")
+        if (mixed_text && nzchar(text_role[j]) && nrow(text)) {
+          limits <- c(xmin = 0, xmax = unname(canvas_mm[1L]),
+            ymin = 0, ymax = unname(canvas_mm[2L]))
+          if (identical(built$layout$coord$clip, "on")) {
+            bounds <- (context$facet_contexts[[panel]] %||% context)$panel_bounds_mm
+            limits[c("xmin", "ymin")] <- pmax(limits[c("xmin", "ymin")], bounds[c("xmin", "ymin")])
+            limits[c("xmax", "ymax")] <- pmin(limits[c("xmax", "ymax")], bounds[c("xmax", "ymax")])
+          }
+          visible <- which(text$xmin_mm >= limits["xmin"] & text$xmax_mm <= limits["xmax"] &
+            text$ymin_mm >= limits["ymin"] & text$ymax_mm <= limits["ymax"])
+          if (length(visible)) {
+            boxes <- ggchord_diagnostic_text_boxes(text[visible, , drop = FALSE])
+            boxes$role <- text_role[j]
+            boxes$layer_id <- id
+            boxes$PANEL <- panel
+            contacts[[length(contacts) + 1L]] <- boxes
+          }
+        }
+      }
+    }
+    if (length(contacts)) {
+      boxes <- do.call(rbind, contacts)
+      native <- which(boxes$role == "native")
+      groups <- split(native, interaction(boxes$PANEL[native], boxes$layer_id[native], drop = TRUE))
+      for (group in groups) {
+        panel <- boxes$PANEL[group[1L]]
+        domain <- which(boxes$role == "domain" & boxes$PANEL == panel)
+        owners <- unique(unlist(lapply(group, function(row) {
+          hit <- ggchord_box_pairs_overlap(boxes, boxes, row, domain)
+          boxes$layer_id[domain[hit]]
+        }), use.names = FALSE))
+        if (length(owners)) add("information", "native_domain_text_overlap",
+          paste0("Native text bounds intersect labels from ", paste(owners, collapse = ", "),
+            " in panel ", panel, "."), path, boxes$layer_id[group[1L]], "text",
+          "Review the overlay if the contact is unintended.")
       }
     }
     guides <- leaf$guides
@@ -374,6 +454,12 @@ ggchord_diagnose_built <- function(result, canvas_mm) {
       suggestion = "Change the guide layout or increase the output dimensions")
   }
   ggchord_rbind_fill(issues) %||% ggchord_output_issue("information", "", "")[FALSE, ]
+}
+
+ggchord_diagnostic_text_boxes <- function(text) {
+  data.frame(cx = text$centre_x_mm, cy = text$centre_y_mm,
+    ow = text$width_mm, oh = text$height_mm, angle = text$angle_radians,
+    xmin = text$xmin_mm, xmax = text$xmax_mm, ymin = text$ymin_mm, ymax = text$ymax_mm)
 }
 
 #' @export

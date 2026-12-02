@@ -81,11 +81,16 @@ ggchord_render_data_once <- function(callback) {
   force(callback)
   resolved <- FALSE
   value <- NULL
+  failure <- NULL
   reader <- function(input) {
     if (!resolved) {
-      value <<- callback(input)
+      value <<- tryCatch(callback(input), error = function(error) {
+        failure <<- error
+        NULL
+      })
       resolved <<- TRUE
     }
+    if (!is.null(failure)) ggchord_rethrow(failure)
     value
   }
   attr(reader, "ggchord_render_source") <- TRUE
@@ -109,7 +114,10 @@ ggchord_render_inputs <- function(plot) {
     if (identical(layer$ggchord_type, "annotation"))
       plot$layers[[i]] <- ggchord_materialize_annotation(layer, plot)
   }
-  plot <- ggchord_configure_layout(plot)
+  ggchord_cache_render_inputs(ggchord_configure_layout(plot))
+}
+
+ggchord_cache_render_inputs <- function(plot) {
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
     # A native layer may introduce or rename samples. Facet selection and
@@ -205,7 +213,7 @@ ggchord_layer_input_data <- function(layer, fallback) {
   if (is.function(input)) {
     input <- tryCatch(input(fallback), error = function(e) ggchord_abort(
       paste0("Data callback for layer '", layer$ggchord_layer_id, "' failed."),
-      parent = e, call = NULL))
+      class = "ggchord_data_callback_error", parent = e, call = NULL))
   }
   if (is.null(input) && !reference && is.null(params$anchor_layer)) {
     ggchord_stop("Layer '", layer$ggchord_layer_id, "' needs explicit observation data")
@@ -539,19 +547,22 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   if (!is.null(source_stat)) {
     if (!is.null(lyr$aes_params$group)) data$group <- rep_len(lyr$aes_params$group, nrow(data))
     cache <- lyr$ggchord_params$source_stat_cache
+    if (!is.null(cache$error)) ggchord_rethrow(cache$error)
     if (!is.null(cache$data)) {
       data <- cache$data
     } else {
       if (lyr$ggchord_type %in% c("gene_poly", "restriction_site") && nrow(data) && is.null(data$group))
         data$group <- ggchord_feature_stat_group(lyr, input, data)
-      data <- ggchord_run_source_stat(data, source_stat,
-        setdiff(intersect(lyr$ggchord_role_aes, names(data)), ggchord_position_controls),
-        ggchord_layer_input_context(lyr),
-        lyr$ggchord_params$source_stat_facet, lyr)
-      if (strict_point) data <- ggchord_validate_layer_point(data, location,
-        lyr$ggchord_params$reference, ggchord_layer_input_context(lyr))
-      data <- ggchord_position_stat_controls(data, controls,
-        ggchord_layer_input_context(lyr))
+      data <- withCallingHandlers({
+        computed <- ggchord_run_source_stat(data, source_stat,
+          setdiff(intersect(lyr$ggchord_role_aes, names(data)), ggchord_position_controls),
+          ggchord_layer_input_context(lyr), lyr$ggchord_params$source_stat_facet, lyr)
+        if (strict_point) computed <- ggchord_validate_layer_point(computed, location,
+          lyr$ggchord_params$reference, ggchord_layer_input_context(lyr))
+        ggchord_position_stat_controls(computed, controls, ggchord_layer_input_context(lyr))
+      }, error = function(e) {
+        if (!is.null(cache)) cache$error <- e
+      })
       if (!is.null(cache)) cache$data <- data
     }
     ggchord_validate_layer_link(data, type, lyr$ggchord_params$reference,

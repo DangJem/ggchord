@@ -381,6 +381,12 @@ ggchord_label_hard_resources <- function(plot, layout, metrics) {
     backbones = ggchord_rbind_fill(backbones) %||% data.frame(),
     static_boxes = boxes, xlim = x / metrics[1L], ylim = y / metrics[2L],
     canvas = ggchord_render_dimensions() / 25.4, metrics = metrics)
+  limit_source <- function(explicit, geometry) {
+    if (!is.null(explicit)) "explicit" else if (!is.null(geometry)) "geometry" else "panel"
+  }
+  resources$limit_sources <- c(
+    x = limit_source(coord$user_xlim, limits$xlim),
+    y = limit_source(coord$user_ylim, limits$ylim))
   ggchord_sankey_label_limits(plot, layout, resources)
 }
 
@@ -933,8 +939,16 @@ ggchord_label_hard_failure <- function(request, box, region, frame, resources,
   yr <- range(corners[, 2L])
   if (any(box$xmin < resources$xlim[1L] | box$xmax > resources$xlim[2L] |
       box$ymin < resources$ylim[1L] | box$ymax > resources$ylim[2L]) ||
-      isTRUE(diff(xr) > resources$canvas[1L]) || isTRUE(diff(yr) > resources$canvas[2L]))
-    return("canvas_boundary")
+      isTRUE(diff(xr) > resources$canvas[1L]) || isTRUE(diff(yr) > resources$canvas[2L])) {
+    bounds <- c(
+      if (any(box$xmin < resources$xlim[1L] | box$xmax > resources$xlim[2L]))
+        paste0(resources$limit_sources["x"], "_xlim"),
+      if (any(box$ymin < resources$ylim[1L] | box$ymax > resources$ylim[2L]))
+        paste0(resources$limit_sources["y"], "_ylim"),
+      if (isTRUE(diff(xr) > resources$canvas[1L])) "canvas_width",
+      if (isTRUE(diff(yr) > resources$canvas[2L])) "canvas_height")
+    return(structure("canvas_boundary", boundary_constraints = bounds))
+  }
   # A whole word's axis-aligned envelope often clears every radial limit.
   # Only a limit reached by that envelope needs exact edge projections.
   near <- c(max(0, xr[1L], -xr[2L]), max(0, yr[1L], -yr[2L]))
@@ -967,8 +981,15 @@ ggchord_label_hard_failure <- function(request, box, region, frame, resources,
     polygons <- polygons[keep]
     bounds <- bounds[keep, , drop = FALSE]
   }
-  if (ggchord_boxes_hit_features(box, polygons, bounds = bounds, tol = 1e-7) ||
-      ggchord_inner_leader_hits(resources$backbones, box))
+  if (ggchord_boxes_hit_features(box, polygons, bounds = bounds, tol = 1e-7))
+    return("geometry_obstacle")
+  lines <- resources$backbones
+  if (!is.null(resources$backbone_index)) {
+    near <- ggchord_backbone_neighbours(resources$backbone_index, xr, yr)
+    if (!length(near)) return(NULL)
+    if (length(near) < nrow(lines) / 2) lines <- lines[near, , drop = FALSE]
+  }
+  if (ggchord_inner_leader_hits(lines, box))
     return("geometry_obstacle")
   NULL
 }
@@ -997,6 +1018,8 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
     owner_edge <- sqrt(attachment$anchor_x^2 + attachment$anchor_y^2)
   }
   rejected <- character()
+  boundary_constraints <- character()
+  tested <- boundary_hits <- 0L
   permitted_conflict <- NULL
   routed_best <- NULL
   occupied_ink <- NULL
@@ -1125,6 +1148,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
         if (region != "on_feature" && region != "fixed" &&
             abs(displacement) + 1e-8 < strategy$offset / 25.4) next
         if (blocked[j]) next
+        tested <- tested + 1L
         candidate <- ggchord_label_candidate(request, slot, orientation, renderer, fontface,
           resources$metrics, variant, dimensions, padding, arc_cache)
         if (identical(candidate$reason, "arc_self_overlap")) {
@@ -1143,7 +1167,12 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
         hard <- ggchord_label_hard_failure(request, box, region, frame, resources,
           exempt = if (contained) own else integer())
         if (!is.null(hard)) {
-          reason <- hard
+          constraints <- attr(hard, "boundary_constraints", exact = TRUE)
+          if (length(constraints)) {
+            boundary_hits <- boundary_hits + 1L
+            boundary_constraints <- union(boundary_constraints, constraints)
+          }
+          reason <- as.character(hard)
           next
         }
         conflicts <- if (nrow(occupied)) {
@@ -1240,9 +1269,12 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
   if (!is.null(routed_best)) return(routed_best)
   if (!is.null(permitted_conflict)) return(permitted_conflict)
   reason <- tail(rejected, 1L)
-  if (!identical(request$regions, "fixed") && !reason %in% c("no_owner_footprint", "wrap_limit"))
+  if (boundary_hits > tested / 2 && all(rejected == "canvas_boundary"))
+    reason <- "canvas_boundary"
+  else if (!identical(request$regions, "fixed") && !reason %in% c("no_owner_footprint", "wrap_limit"))
     reason <- "search_budget"
-  list(rejected = rejected, reason = unname(reason))
+  list(rejected = rejected, reason = unname(reason), boundary_constraints = boundary_constraints,
+    boundary_hits = boundary_hits, tested = tested)
 }
 
 ggchord_label_leader_route <- function(request, candidate, resources,
@@ -1259,7 +1291,8 @@ ggchord_label_leader_route <- function(request, candidate, resources,
       reach <- max(sqrt((corners[, 1L] - attachment[1L])^2 +
         (corners[, 2L] - attachment[2L])^2)) + clearance
       end <- attachment + direction * reach
-      ray <- data.frame(x0 = attachment[1L], y0 = attachment[2L], x1 = end[1L], y1 = end[2L])
+      ray <- ggchord_coordinate_frame(list(x0 = attachment[1L], y0 = attachment[2L],
+        x1 = end[1L], y1 = end[2L]))
       hits <- ggchord_inner_leader_intervals(ray, boxes, shrink = 0)
       if (nrow(hits)) {
         distance <- max(0, min(hits$start) * reach - clearance)
@@ -1278,7 +1311,7 @@ ggchord_label_leader_route <- function(request, candidate, resources,
           delta <- c(boxes$cx[nearest], boxes$cy[nearest]) - bend
           reach <- sqrt(sum(delta^2))
           if (reach > clearance && sum(delta * direction) >= -clearance) {
-            leg <- data.frame(x0 = bend[1L], y0 = bend[2L], x1 = bend[1L] + delta[1L],
+            leg <- list(x0 = bend[1L], y0 = bend[2L], x1 = bend[1L] + delta[1L],
               y1 = bend[2L] + delta[2L])
             hits <- ggchord_inner_leader_intervals(leg, boxes)
             if (nrow(hits)) {
@@ -1292,19 +1325,21 @@ ggchord_label_leader_route <- function(request, candidate, resources,
       }
     }
   }
-  root <- data.frame(anchor_x = attachment[1L], anchor_y = attachment[2L],
-    text_x = text[1L], text_y = text[2L])
   departure <- candidate$departure
   if (request$leader == "auto" && candidate$region == "outside" &&
       length(departure) == 2L && all(is.finite(departure))) {
-    first <- data.frame(x0 = attachment[1L], y0 = attachment[2L],
-      x1 = departure[1L], y1 = departure[2L])
     edge <- candidate$text_edge
-    if (length(edge) == 2L && all(is.finite(edge))) return(rbind(first,
-      data.frame(x0 = departure[1L], y0 = departure[2L], x1 = edge[1L], y1 = edge[2L])))
-    root$anchor_x <- departure[1L]; root$anchor_y <- departure[2L]
+    if (length(edge) == 2L && all(is.finite(edge))) return(list2DF(list(
+      x0 = unname(c(attachment[1L], departure[1L])), y0 = unname(c(attachment[2L], departure[2L])),
+      x1 = unname(c(departure[1L], edge[1L])), y1 = unname(c(departure[2L], edge[2L])))))
+    first <- ggchord_coordinate_frame(list(x0 = attachment[1L], y0 = attachment[2L],
+      x1 = departure[1L], y1 = departure[2L]))
+    root <- list(anchor_x = unname(departure[1L]), anchor_y = unname(departure[2L]),
+      text_x = unname(text[1L]), text_y = unname(text[2L]))
     return(rbind(first, ggchord_domain_leader_route(root, candidate$box, 1, FALSE)))
   }
+  root <- list(anchor_x = unname(attachment[1L]), anchor_y = unname(attachment[2L]),
+    text_x = unname(text[1L]), text_y = unname(text[2L]))
   ggchord_domain_leader_route(root, candidate$box, 1,
     request$leader == "elbow" || (request$leader == "auto" && candidate$arrangement == "columns"))
 }
@@ -1353,10 +1388,10 @@ ggchord_label_leader_geometry <- function(request, candidate, layout, resources)
   line <- ggchord_label_leader_route(request, candidate, resources, attachment)
   if (!NROW(line)) return(list(line = NULL, attachment = attachment * metrics))
   visible <- (line$x1 - line$x0)^2 + (line$y1 - line$y0)^2 > 1e-12
-  line <- line[visible, , drop = FALSE]
+  if (!isTRUE(all(visible))) line <- line[visible, , drop = FALSE]
   if (!nrow(line)) return(list(line = NULL, attachment = attachment * metrics))
-  native <- data.frame(x = line$x0 * metrics[1L], y = line$y0 * metrics[2L],
-    xend = line$x1 * metrics[1L], yend = line$y1 * metrics[2L])
+  native <- ggchord_coordinate_frame(list(x = line$x0 * metrics[1L], y = line$y0 * metrics[2L],
+    xend = line$x1 * metrics[1L], yend = line$y1 * metrics[2L]))
   list(line = native, attachment = attachment * metrics)
 }
 
@@ -1458,6 +1493,8 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
     requests <- reserved$requests
     resources <- reserved$resources
   }
+  if (length(requests) >= 8L)
+    resources$backbone_index <- ggchord_backbone_index(resources$backbones)
   if (isTRUE(layout$circular)) {
     for (i in seq_along(requests)) {
       r <- requests[[i]]
@@ -1522,8 +1559,12 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
       chosen[[i]] <- candidate
       if (NROW(candidate$route)) fixed$leaders <- rbind(fixed$leaders, candidate$route)
       if (center[i]) {
-        if (is.null(candidate$row)) ggchord_stop("Required centre label '", ids[i],
-          "' has no legal placement: ", candidate$reason)
+        if (is.null(candidate$row)) {
+          hint <- ggchord_label_boundary_hint(candidate$boundary_constraints)
+          ggchord_abort(paste0("Required centre label '", ids[i], "' has no legal placement: ",
+            candidate$reason, ".", if (length(hint)) paste0(" ", hint)),
+            suggestion = hint, call = NULL)
+        }
         box <- candidate$box
         padding <- ggchord_annotation_policy(plot)$center_padding / 25.4
         box$ow <- box$ow + padding * 2
@@ -1650,6 +1691,11 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
     record$conflict_owners <- list(unique(vapply(requests[match(selected$conflicts, ids)],
       function(r) r$record$owner_layer, character(1))))
     record$candidate_rejections <- list(selected$rejected)
+    if (length(selected$boundary_constraints)) {
+      record$boundary_constraints <- list(selected$boundary_constraints)
+      record$boundary_rejections <- selected$boundary_hits
+      record$evaluated_candidates <- selected$tested
+    }
     record$leader_attachment <- list(list(x = attachment[1L], y = attachment[2L], angle = NA_real_))
     record$text_position <- list(as.list(text))
     record$measurement_status <- ggchord_render_context()$status %||% "estimated"
@@ -1705,6 +1751,18 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
   layout
 }
 
+ggchord_label_boundary_hint <- function(constraints) {
+  if (!length(constraints)) return(NULL)
+  geometry <- sub("^geometry_", "", grep("^geometry_", constraints, value = TRUE))
+  explicit <- sub("^explicit_", "", grep("^explicit_", constraints, value = TRUE))
+  hint <- c(
+    if (length(geometry)) paste0("Use fit = \"labels\" in the coordinate to include labels beyond ",
+      "the geometry-derived ", paste(geometry, collapse = " and "), "."),
+    if (length(explicit)) paste0("Review the explicit ", paste(explicit, collapse = " and "), "."),
+    if (any(grepl("^(canvas|panel)_", constraints))) "Increase the available canvas.")
+  paste(hint, collapse = " ")
+}
+
 ggchord_annotation_finish <- function(layout, policy) {
   positions <- layout$annotation_positions
   if (!NROW(positions)) return(invisible(NULL))
@@ -1712,11 +1770,14 @@ ggchord_annotation_finish <- function(layout, policy) {
   if (!length(failed)) return(invisible(NULL))
   reason <- table(positions$reason_code[failed])
   total <- paste(names(reason), as.integer(reason), sep = "=", collapse = ", ")
+  constraints <- unique(unlist(positions$boundary_constraints[failed], use.names = FALSE))
+  suggestion <- ggchord_label_boundary_hint(constraints) %||%
+    "Increase the canvas, allow another fallback region, or select fewer labels."
   message <- paste0(length(failed), " annotation request(s) unplaced (", total, "). Examples: ",
     paste(strtrim(head(positions$request_id[failed], 3L), 96L), collapse = ", "),
-    ". Increase the canvas, allow another fallback region, or select fewer labels.")
+    ". ", suggestion)
   if (policy$on_failure == "error") ggchord_abort(message,
-    class = "ggchord_annotation_error", positions = positions, call = NULL)
+    class = "ggchord_annotation_error", positions = positions, suggestion = suggestion, call = NULL)
   warning(message, call. = FALSE)
   invisible(NULL)
 }

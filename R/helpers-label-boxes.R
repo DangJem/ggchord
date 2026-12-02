@@ -343,22 +343,12 @@ ggchord_text_boxes <- function(df,
       close_device <- ggchord_measurement_device(text = texts[valid])
       on.exit(close_device())
     }
-    for (i in regular) {
-      label <- if (isTRUE(df$.axis_plotmath[i])) parse(text = texts[i]) else texts[i]
-      grob <- textGrob(
-        label, gp = gpar(
-          fontsize = sizes[i] * (72.27 / 25.4),
-          fontfamily = families[i], fontface = fontfaces[i],
-          lineheight = lineheights[i]
-        )
-      )
-      w[i] <- convertWidth(
-        grobWidth(grob), "inches", valueOnly = TRUE
-      ) * units_per_inch
-      h[i] <- convertHeight(
-        grobHeight(grob), "inches", valueOnly = TRUE
-      ) * units_per_inch
-    }
+    math <- rep("text", length(regular))
+    math[df$.axis_plotmath[regular] %in% TRUE] <- "expression"
+    inches <- ggchord_text_inches(texts[regular], sizes[regular], families[regular],
+      fontfaces[regular], lineheights[regular], math)
+    w[regular] <- inches[1L, ] * units_per_inch
+    h[regular] <- inches[2L, ] * units_per_inch
     if (fallback) close_device()
   }
 
