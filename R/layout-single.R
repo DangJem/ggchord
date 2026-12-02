@@ -528,6 +528,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     if (identical(gene_params$unknown_strand, "error") && any(unknown))
       ggchord_stop("geom_feature(): directional shapes require a known strand")
     mapped_shape[unknown] <- "block"
+    gene_data_layout$.feature_full_cells <- identical(gene_params$feature_role, "region")
     gene_data_layout$.feature_shape <- mapped_shape
     gene_data_layout$.feature_width_factor <- rep(1, length(mapped_shape))
 

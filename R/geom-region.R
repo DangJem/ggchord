@@ -18,6 +18,9 @@
 #' `end`. A strand or disjoint segments can be supplied where appropriate.
 #' This shortcut uses the interval shapes listed in [geom_feature()].
 #' The default `"block"` is drawn with `alpha = 0.25`.
+#' It covers the complete cells from `start` through `end`, including both
+#' ends. Thus `start = 1L, end = 2L` covers interbase boundaries 0 through 2.
+#' Set both endpoints to 1 to highlight all of the first base.
 #' @examples
 #' seqs <- data.frame(
 #'   accver = c("A", "B"), length = c(1000, 800),

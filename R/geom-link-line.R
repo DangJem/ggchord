@@ -180,7 +180,7 @@ ggchord_link_geometry <- function(data, params, layout) {
         gap <- vapply(positions[at], ggchord_gap_profile, numeric(1),
           id = id, obstacles = layout$obstacles, avoid = "uniform", close_gap = gap)
       }
-      xy[at, ] <- ggchord_track_point(positions[at], id, gap, offsets[[end]][[id]], layout)
+      xy[at, ] <- ggchord_track_point(ggchord_residue_center(positions[at]), id, gap, offsets[[end]][[id]], layout)
     }
     xy
   }

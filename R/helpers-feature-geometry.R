@@ -65,12 +65,19 @@ ggchord_arrow_display_interval <- function(a_start, a_end, r0, width,
 }
 
 ggchord_feature_intervals <- function(start, end, length, strand,
-                                      circular = FALSE, continuous = FALSE) {
+                                      circular = FALSE, continuous = FALSE,
+                                      full_cells = FALSE) {
+  # Most glyphs run from the centre of their first residue to the centre
+  # of their last. A region highlight covers both terminal cells in full.
+  span <- function(lo, hi) {
+    if (full_cells) c(lo - 1, hi) else ggchord_residue_center(c(lo, hi))
+  }
   if (isTRUE(circular) && start > end) {
-    pieces <- if (isTRUE(continuous)) list(c(start, end + length)) else
-      list(c(start, length), c(1, end))
+    bounds <- span(start, end)
+    pieces <- if (isTRUE(continuous)) list(bounds + c(0, length)) else
+      list(c(bounds[1L], length), c(0, bounds[2L]))
   } else {
-    pieces <- list(c(min(start, end), max(start, end)))
+    pieces <- list(span(min(start, end), max(start, end)))
   }
   if (identical(strand, "-")) {
     pieces <- rev(lapply(pieces, rev))

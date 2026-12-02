@@ -363,6 +363,8 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Intervals use `accver` and one-based inclusive `start` and `end`.
+#' Feature glyphs use the centres of the first and last displayed residues
+#' as endpoints. Use [geom_seq_region()] to colour complete residue cells.
 #' These interval shapes work in both [coord_collinear()] and
 #' [coord_circular()]:
 #'

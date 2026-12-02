@@ -88,6 +88,11 @@ ggchord_annotation_coordinates <- function(location) {
   if (location == "interval") c("start", "end") else "pos"
 }
 
+# A reference of length L is drawn between interbase boundaries 0 and L.
+# Project residue coordinates only at the geometry boundary; source tables
+# and exported positions retain their one-based numbering.
+ggchord_residue_center <- function(pos) pos - 0.5
+
 ggchord_annotation_cut_columns <- c("cut_top", "cut_bottom")
 
 ggchord_interbase_numeric <- function(x) {

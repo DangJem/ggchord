@@ -200,7 +200,7 @@ ggchord_position_site_symbols <- function(layout, plot) {
       owner <- request$p$id
       direction <- request$p$feature_position$settings$direction
       side <- request$p$feature_position$settings$side
-      vector <- ggchord_site_symbol_direction(request$input$pos[request$row], request$id,
+      vector <- ggchord_site_symbol_direction(ggchord_residue_center(request$input$pos[request$row]), request$id,
         layout, direction, units)
       margin <- request$padding * c(-1, 1, -1, 1)
       clear <- function(distance) {

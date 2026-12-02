@@ -271,7 +271,7 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
         if (is.null(axis) && !key %in% projected$seqs) return(NULL)
         if (!is.null(axis) && !key %in% frame$accver) return(NULL)
         project <- function(pos) {
-          xy <- if (is.null(axis)) ggchord_panel_backbone_frame(projected, key, pos)$xy else {
+          xy <- if (is.null(axis)) ggchord_panel_backbone_frame(projected, key, ggchord_residue_center(pos))$xy else {
             value <- ggchord_dotplot_project(frame, rep(key, length(pos)), pos)
             if (axis == "x") cbind(value, 0) else cbind(0, value)
           }

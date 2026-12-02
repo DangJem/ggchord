@@ -428,6 +428,25 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
         group = group, source_row = rep_len(source, nrow(xy)), accver = unname(seq),
         track_id = id, label = NA_character_, .component = component, stringsAsFactors = FALSE)
     }
+    # Statistics and data positions remain in source units. Convert native
+    # residue centres and native widths only when projecting their geometry.
+    draw_data <- d
+    if (!is.null(p$native_geom)) {
+      if (p$native_geom %in% c("point", "line", "path", "step", "area")) {
+        sequence_length <- unname(ref$lens[d$accver])
+        outside <- is.finite(mapped) & (d$pos < 0 | d$pos > sequence_length)
+        if (any(outside)) {
+          if (p$bounds == "error") ggchord_stop("Track sample coordinate outside sequence length")
+          draw_data$pos[outside] <- pmax(1, pmin(d$pos[outside], sequence_length[outside]))
+        }
+      }
+      draw_data$pos <- ggchord_residue_center(draw_data$pos)
+      if (!is.null(d$xend)) draw_data$xend <- ggchord_residue_center(d$xend)
+      if (!identical(p$native_stat, "coverage")) {
+        draw_data$start <- ggchord_residue_center(d$start)
+        draw_data$end <- ggchord_residue_center(d$end)
+      }
+    }
     if (identical(p$native_geom, "point")) {
       heights <- mapped
       if (!is.null(ggchord_track_y_scale(plot, id)) || !is.null(shared[[id]])) {
@@ -435,21 +454,20 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
         heights <- vapply(d$track_value, function(value)
           ggchord_track_fraction(sc, suppressWarnings(sc$transform(value))), numeric(1))
       }
-      geometry <- list(ggchord_track_points(d, p, layout, at_value, heights))
+      geometry <- list(ggchord_track_points(draw_data, p, layout, at_value, heights))
     } else if (!is.null(p$native_geom) && p$track_kind != "tile") {
-      draw_data <- d
       draw_rows <- seq_len(nrow(d))
       if (p$track_kind == "bar" && p$bounds == "clip") {
         # Native columns already carry edge coordinates: base 1 spans [0, 1].
         # Touching the frame at a single edge adds no visible interval width.
         sequence_length <- unname(ref$lens[d$accver])
-        exceeds <- d$start < 0 | d$end > sequence_length
-        outside <- exceeds & (d$end <= 0 | d$start >= sequence_length)
+        exceeds <- draw_data$start < 0 | draw_data$end > sequence_length
+        outside <- exceeds & (draw_data$end <= 0 | draw_data$start >= sequence_length)
         clipped <- exceeds & !outside
         reason[outside] <- "outside_window"
         draw_rows <- which(!outside)
-        draw_data$start <- pmax(0, d$start)
-        draw_data$end <- pmin(sequence_length, d$end)
+        draw_data$start <- pmax(0, draw_data$start)
+        draw_data$end <- pmin(sequence_length, draw_data$end)
       }
       geometry <- list(ggchord_track_native_geometry(draw_data, p, layout, sc, at_value, draw_rows))
     } else if (p$track_kind == "line") {
@@ -469,13 +487,13 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
             count <- if (isTRUE(layout$collinear)) 2L else 16L
             pos <- seq(d$pos[a], d$pos[b], length.out = count)
             value <- seq(mapped[a], mapped[b], length.out = count)
-            vertices[[length(vertices) + 1L]] <- at_value(pos, seq, value)
+            vertices[[length(vertices) + 1L]] <- at_value(ggchord_residue_center(pos), seq, value)
             sources <- c(sources, rep(a, count - 1L), b)
           }
           if (isTRUE(p$closed) && length(run) == length(rows) && all(usable[rows])) {
             seam <- seq(d$pos[run[length(run)]], d$pos[run[1L]] + ref$lens[[seq]], length.out = 24L)
             value <- seq(mapped[run[length(run)]], mapped[run[1L]], length.out = 24L)
-            vertices[[length(vertices) + 1L]] <- at_value(((seam - 1) %% ref$lens[[seq]]) + 1, seq, value)
+            vertices[[length(vertices) + 1L]] <- at_value(ggchord_residue_center(seam) %% ref$lens[[seq]], seq, value)
             sources <- c(sources, rep(run[length(run)], length(seam)))
           }
           add(do.call(rbind, vertices), sources, seq, "track_line")

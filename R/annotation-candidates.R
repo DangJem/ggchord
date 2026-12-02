@@ -109,7 +109,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   anchor <- p$anchor
   if (anchor == "auto") anchor <- if (identical(p$anchor_role, "primer")) "head" else "middle"
   if (kind == "site" && !anchor %in% c("site", "middle"))
-    ggchord_stop("A Site or Cut label anchors to its residue position. Use anchor = 'auto'.")
+    ggchord_stop("Use anchor = 'auto' to label a site residue or a documented cut boundary.")
   center <- anchor == "center"
   if (center && !isTRUE(layout$circular)) ggchord_stop("A centre label requires coord_circular()")
   ids <- as.character(input$accver)
@@ -157,7 +157,8 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
         source$segments[[i]] <- ggchord_rbind_fill(parts)
       }
     }
-    pos <- ggchord_feature_label_position(source, lens, anchor, strand)
+    feature_position <- ggchord_feature_label_position(source, lens, anchor, strand)
+    pos <- feature_position$pos
     if (!is.null(entity_rows)) for (i in rows[lengths(entity_rows)[rows] > 1L]) {
       members <- entity_rows[[i]]
       covers <- members[target$start[members] <= pos[i] & target$end[members] >= pos[i]]
@@ -207,9 +208,11 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       ggchord_annotation_location(input, caller = "Label data")
     identity <- ggchord_annotation_identity(input, location, caller = "Label data")
   }
+  draw_pos <- if (kind == "feature") feature_position$along else if (kind == "site" && !isTRUE(cut_anchor))
+    ggchord_residue_center(pos) else pos
   lapply(rows, function(i) {
     id <- ids[i]
-    frame <- ggchord_panel_backbone_frame(layout, id, pos[i])
+    frame <- ggchord_panel_backbone_frame(layout, id, draw_pos[i])
     xy <- drop(frame$xy) / metrics
     normal <- drop(frame$normal) / metrics
     normal <- normal / sqrt(sum(normal^2))

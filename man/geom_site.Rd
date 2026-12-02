@@ -53,6 +53,10 @@ Draw source point annotations
 Provide \code{accver} and one-based \code{pos}. Use \code{"tick"} (default)
 for a normal stroke, \code{"point"} for a circle, \code{"diamond"} for a diamond,
 \code{"block"} for a square, or \code{"lollipop"} for a stem and circular head.
+Each row marks the centre of one residue. Use \code{pos = 1L} to mark base 1
+or two rows with \code{pos = c(1L, 2L)} to mark both centres. To shade the
+whole span from the boundary before base 1 through the boundary after
+base 2, use \code{\link[=geom_seq_region]{geom_seq_region()}} with \code{start = 1L} and \code{end = 2L}.
 The lollipop extends from \code{pos} in the positive normal direction. Its
 stem length is 1.5 times \code{size}. Configure its head size or independently
 style the stem and head with \code{\link[=shape_feature]{shape_feature()}}. \code{\link[=position_feature_offset]{position_feature_offset()}}

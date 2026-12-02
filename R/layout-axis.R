@@ -114,7 +114,9 @@ ggchord_layout_axis_step <- function(
       along_axis <- is.character(orient_val) &&
         tolower(orient_val) == "parallel"
 
-      frac <- if (orientation[id] == 1) pts$pos / lens[id] else 1 - pts$pos / lens[id]
+      along <- pmax(0, ggchord_residue_center(pts$pos))
+      along[pts$is_major & pts$pos %in% seam_position] <- 0
+      frac <- if (orientation[id] == 1) along / lens[id] else 1 - along / lens[id]
       angle <- starts[id] + frac * (ends[id] - starts[id])
 
       # Tangent direction at each tick position (used for "parallel" and
@@ -220,7 +222,7 @@ ggchord_axis_heading <- function(plot, layout) {
     normal <- c(tick$x1 - tick$x0, tick$y1 - tick$y0)
   } else {
     id <- ids[1L]
-    frame <- ggchord_panel_backbone_frame(layout, id, (layout$sequence_reference$lens[id] + 1) / 2)
+    frame <- ggchord_panel_backbone_frame(layout, id, layout$sequence_reference$lens[id] / 2)
     xy <- drop(frame$xy)
     normal <- drop(frame$normal)
     if (identical(scale$ggchord_axis_guide$side, "negative")) normal <- -normal

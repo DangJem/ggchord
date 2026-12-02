@@ -167,6 +167,8 @@ ggchord_body_parts <- function(unit, ref, collision, offset, padding, metric) {
         xy[old, ] <- xy[old, , drop = FALSE] + len
       }
     }
+    if (isTRUE(data$.feature_full_cells[i])) xy[, 1L] <- xy[, 1L] - 1 else
+      xy <- ggchord_residue_center(xy)
     shape <- data$.feature_shape[i] %||% "block"
     if (collision == "geometry" && shape %in% ggchord_midpoint_shapes) {
       mid <- rowMeans(xy)
@@ -284,13 +286,13 @@ ggchord_body_native_contours <- function(unit, center, ref) {
     shape <- as.character(gene$.feature_shape %||% "arrow")
     width <- gene$.feature_width
     pieces <- ggchord_feature_intervals(gene$start, gene$end, lens[id], strand,
-      circular = circular, continuous = continuous)
+      circular = circular, continuous = continuous, full_cells = isTRUE(gene$.feature_full_cells))
     for (j in seq_along(pieces)) {
       piece <- pieces[[j]]
       start_head <- isTRUE(gene$.feature_draw_start_head %||% both)
       head <- piece$draw_head && isTRUE(gene$.feature_draw_head %||% TRUE)
       tail_cut <- isTRUE(if (strand == "-") gene$.truncated_right else gene$.truncated_left)
-      point <- gene$start == gene$end && !shape %in% ggchord_midpoint_shapes
+      point <- !isTRUE(gene$.feature_full_cells) && gene$start == gene$end && !shape %in% ggchord_midpoint_shapes
       if (isTRUE(layout$collinear)) {
         x <- ggchord_collinear_x(c(piece$start, piece$end), id, sequence)
         backbone <- unname(sequence$y[id])
@@ -649,7 +651,7 @@ ggchord_body_label_demands <- function(plot, inputs, frame, policy) {
       chosen$.feature_biological_strand %||% chosen$strand)
     candidates <- c(layout$region, layout$fallback)
     earlier <- head(candidates, match("inside", candidates) - 1L)
-    data.frame(owner = owner, row = rows[keep], pos = positions,
+    data.frame(owner = owner, row = rows[keep], pos = positions$along,
       width = boxes$w, height = boxes$h, padding = layout$padding[1L],
       angle = styles$angle[keep], orientation = layout$orientation,
       may_fit = "on_feature" %in% earlier)
@@ -1411,7 +1413,7 @@ ggchord_body_position_records <- function(plan, layout) {
     lengths <- unname(layout$sequence_reference$lens[unit$sid])
     pos <- ggchord_feature_label_position(coords[1L, , drop = FALSE], lengths,
       "middle", coords$strand[1L])
-    frame <- ggchord_panel_backbone_frame(layout, unit$sid, pos)
+    frame <- ggchord_panel_backbone_frame(layout, unit$sid, pos$along)
     point <- as.numeric(frame$xy + frame$normal * unit$center * plan$metric)
     if (length(point) != 2L) point <- c(NA_real_, NA_real_)
     data.frame(owner_layer = unit$layer, entity_id = paste(unit$entity, collapse = ", "),

@@ -161,6 +161,10 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #' @details Provide `accver` and one-based `pos`. Use `"tick"` (default)
 #' for a normal stroke, `"point"` for a circle, `"diamond"` for a diamond,
 #' `"block"` for a square, or `"lollipop"` for a stem and circular head.
+#' Each row marks the centre of one residue. Use `pos = 1L` to mark base 1
+#' or two rows with `pos = c(1L, 2L)` to mark both centres. To shade the
+#' whole span from the boundary before base 1 through the boundary after
+#' base 2, use [geom_seq_region()] with `start = 1L` and `end = 2L`.
 #' The lollipop extends from `pos` in the positive normal direction. Its
 #' stem length is 1.5 times `size`. Configure its head size or independently
 #' style the stem and head with [shape_feature()]. [position_feature_offset()]
@@ -226,6 +230,11 @@ geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
 #' the positive normal direction and the bottom stroke in the negative
 #' direction. Cut legend keys place the top boundary mark at upper left
 #' and the bottom boundary mark at lower right.
+#' A boundary counts the bases preceding a cut. Boundary 0 precedes base 1,
+#' boundary 1 lies between bases 1 and 2, and boundary 2 follows base 2.
+#' The two fields refer to the two strands. For example, `cut_top = 1L`
+#' and `cut_bottom = 1L` mark a shared boundary between bases 1 and 2.
+#' A single populated field draws only that strand's cut.
 #' With neither boundary known, `unknown_cut = "site"` (default) draws a
 #' tick at `pos`, and `unknown_cut = "error"` reports an error.
 #' `"block"` draws a square on each known boundary's side. `"point"` and
@@ -433,34 +442,56 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
       ggchord_stop("geom_site(): cut positions must be interbase boundaries in 0..length")
     values
   })
-  pieces <- list()
-  mm <- ggchord_units_per_mm()
+  residue <- ggchord_residue_center(input$pos)
+  marks <- vector("list", nrow(input))
   for (row in seq_len(nrow(input))) {
     profile <- by_row[[row]]
     width <- size[row]
     if (profile$name %in% c("block", "tick", "cut")) width <- profile$body_width %||% width
     if (profile$name %in% c("point", "diamond")) width <- profile$head_width %||% width
     if (is.na(width)) next
-    id <- ids[row]
-    offset <- offsets[row]
     cut <- c(boundary[[1L]][row], boundary[[2L]][row])
     if (profile$name == "cut" && p$unknown_cut == "error" && all(is.na(cut)))
       ggchord_stop("geom_site(): no documented cut for source row ", row)
-    marks <- ggchord_anchor_mark(profile, p$annotation_location, input$pos[row], cut, width)
-    anchor <- ggchord_track_point(input$pos[row], id, 0, 0, layout)
-    symbol <- ggchord_track_point(input$pos[row], id, 0, offset, layout)
-    for (mark in marks) {
-      xy <- ggchord_track_point(rep(mark$pos, length(mark$normal)), id, 0,
-        offset + mark$normal, layout)
-      pieces[[length(pieces) + 1L]] <- data.frame(x = xy[, 1L], y = xy[, 2L],
-        group = length(pieces) + 1L, accver = id, source_row = row,
-        .component = mark$component, normal_offset = offset * mm,
-        anchor_x = anchor[1L, 1L], anchor_y = anchor[1L, 2L],
-        x0 = symbol[1L, 1L], y0 = symbol[1L, 2L],
-        .position_offset_mm = offset,
-        .shape_spec = shape_values[row], .shape_part = mark$part,
-        .block_size = mark$width, cut_side = mark$side)
-    }
+    marks[[row]] <- ggchord_anchor_mark(profile, p$annotation_location, residue[row], cut, width)
   }
-  ggchord_rbind_fill(pieces) %||% ggchord_site_empty()
+  feature_rows <- rep(seq_along(marks), lengths(marks))
+  if (!length(feature_rows)) return(ggchord_site_empty())
+  marks <- unlist(marks, recursive = FALSE, use.names = FALSE)
+  normals <- lapply(marks, `[[`, "normal")
+  group <- rep(seq_along(marks), lengths(normals))
+  source <- feature_rows[group]
+  mark_pos <- vapply(marks, `[[`, numeric(1), "pos")[group]
+  mark_offset <- offsets[source] + unlist(normals, use.names = FALSE)
+
+  # The same reference frame serves all contacts, displaced symbols and
+  # vertices. Batch them so a circular path is interpolated once per reference.
+  contact <- residue
+  if (at_cut) {
+    bottom <- !is.na(boundary[[2L]])
+    top <- !is.na(boundary[[1L]])
+    contact[bottom] <- boundary[[2L]][bottom]
+    contact[top] <- boundary[[1L]][top]
+  }
+  drawn <- unique(feature_rows)
+  reference <- c(ids[drawn], ids[drawn], ids[source])
+  pos <- c(contact[drawn], contact[drawn], mark_pos)
+  offset <- c(rep(0, length(drawn)), offsets[drawn], mark_offset)
+  projected <- matrix(NA_real_, nrow = length(pos), ncol = 2L)
+  for (rows in split(seq_along(reference), reference)) {
+    projected[rows, ] <- ggchord_track_point(pos[rows], reference[rows[1L]], 0, offset[rows], layout)
+  }
+  anchor <- match(source, drawn)
+  symbol <- length(drawn) + anchor
+  vertex <- 2L * length(drawn) + seq_along(source)
+  data.frame(x = projected[vertex, 1L], y = projected[vertex, 2L],
+    group = group, accver = ids[source], source_row = source,
+    .component = vapply(marks, `[[`, character(1), "component")[group],
+    normal_offset = offsets[source] * ggchord_units_per_mm(),
+    anchor_x = projected[anchor, 1L], anchor_y = projected[anchor, 2L],
+    x0 = projected[symbol, 1L], y0 = projected[symbol, 2L],
+    .position_offset_mm = offsets[source], .shape_spec = shape_values[source],
+    .shape_part = vapply(marks, `[[`, character(1), "part")[group],
+    .block_size = vapply(marks, `[[`, numeric(1), "width")[group],
+    cut_side = vapply(marks, `[[`, character(1), "side")[group], row.names = NULL)
 }

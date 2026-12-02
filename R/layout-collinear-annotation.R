@@ -76,7 +76,10 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
     center <- backbone + fields$normal_offset
     shape <- as.character(row$.feature_shape %||% "arrow")
     biological <- as.character(row$.feature_biological_strand %||% strand)
-    biological_x <- range(ggchord_collinear_x(c(row$start, row$end), id, ref))
+    full_cells <- isTRUE(row$.feature_full_cells)
+    source_span <- if (full_cells) ggchord_interval_front(row$start, row$end) else
+      ggchord_residue_center(c(row$start, row$end))
+    biological_x <- range(ggchord_collinear_x(source_span, id, ref))
     cut_left <- isTRUE(row$.truncated_left)
     cut_right <- isTRUE(row$.truncated_right)
     head_cut <- if (identical(strand, "-")) cut_left else cut_right
@@ -110,13 +113,13 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
         .component = component, stringsAsFactors = FALSE
       )
     }
-    if (row$start == row$end && !shape %in% ggchord_midpoint_shapes) {
-      x <- ggchord_collinear_x(row$start, id, ref)
+    if (!full_cells && row$start == row$end && !shape %in% ggchord_midpoint_shapes) {
+      x <- ggchord_collinear_x(ggchord_residue_center(row$start), id, ref)
       half <- width / 2
       add_part(cbind(rep(x, 2L), center + c(-half, half)), "point")
       next
     }
-    pieces <- ggchord_feature_intervals(row$start, row$end, ref$lens[id], strand)
+    pieces <- ggchord_feature_intervals(row$start, row$end, ref$lens[id], strand, full_cells = full_cells)
     for (piece in pieces) {
       x <- ggchord_collinear_x(c(piece$start, piece$end), id, ref)
       parts <- ggchord_collinear_feature_parts(
@@ -241,10 +244,11 @@ ggchord_collinear_axis <- function(p, layout) {
     if (vertical && (is.numeric(p$axisLabelOrientation[[id]]) ||
         identical(tolower(p$axisLabelOrientation[[id]]), "horizontal"))) angle <- angle - 90
     label_y <- y + direction * (len + p$labelOffset[id] * axis_units)
+    # Zero denotes the leading boundary. Named residues use their cell centres.
+    tick_x <- ggchord_collinear_x(pmax(0, ggchord_residue_center(pos)), id, ref)
     ticks[[id]] <- data.frame(
-      x0 = ggchord_collinear_x(pos, id, ref), y0 = y,
-      x1 = ggchord_collinear_x(pos, id, ref), y1 = y + direction * len,
-      label = labels, label_x = ggchord_collinear_x(pos, id, ref),
+      x0 = tick_x, y0 = y, x1 = tick_x, y1 = y + direction * len,
+      label = labels, label_x = tick_x,
       .axis_plotmath = is.expression(major_labels) & major,
       label_y = label_y, size = unname(p$labelSize[id]),
       family = p$axis_text_style$family %||% "",
@@ -311,7 +315,7 @@ ggchord_collinear_gene_labels <- function(p, layout) {
       limit <- abs(row$end - row$start) / ref$lens[id] / 2
       circum <- max(-limit, min(limit, circum))
     }
-    pos <- max(0, min(ref$lens[id], anchor_pos + circum * ref$lens[id]))
+    pos <- max(0, min(ref$lens[id], ggchord_residue_center(anchor_pos) + circum * ref$lens[id]))
     side <- if (identical(p$gene_label_side, "auto")) {
       if (fields$normal_offset != 0) sign(fields$normal_offset) else
         if (strand == "-") -1 else 1

@@ -645,6 +645,7 @@ ggchord_feature_label_position <- function(source, lengths, anchor, strand) {
   start <- source$start
   end <- source$end
   middle <- (start + end) / 2
+  middle_on_seam <- logical(length(middle))
   wraps <- (source$cross_origin %||% source$crosses_origin) %in% TRUE
   for (i in seq_len(nrow(source))) {
     segments <- source$segments[[i]]
@@ -666,13 +667,17 @@ ggchord_feature_label_position <- function(source, lengths, anchor, strand) {
     edges <- c(0, cumsum(widths))
     centre <- (tail(edges, 1L) - 1) / 2
     at <- findInterval(centre, edges)
-    middle[i] <- min(parts$end[at], parts$start[at] + centre - edges[at])
-    # A half-position between the final and first base lies on the seam.
-    if (circular_seam && middle[i] > lengths[i]) middle[i] <- lengths[i]
+    halfway <- parts$start[at] + centre - edges[at]
+    middle[i] <- min(parts$end[at], halfway)
+    middle_on_seam[i] <- circular_seam && halfway == lengths[i] + 0.5
   }
-  switch(anchor, start = start, end = end, middle = middle,
+  pos <- switch(anchor, start = start, end = end, middle = middle,
     head = ifelse(strand == "-", start, end),
     tail = ifelse(strand == "-", end, start))
+  along <- ggchord_residue_center(pos)
+  # Between the last and first residues, the physical midpoint is the seam.
+  if (anchor == "middle") along[middle_on_seam] <- lengths[middle_on_seam]
+  list(pos = pos, along = along)
 }
 
 ggchord_domain_leader_route <- function(attachment, box, units, elbow, shrink = .03 * units) {

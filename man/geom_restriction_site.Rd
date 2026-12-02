@@ -54,6 +54,11 @@ known boundary in \code{cut_top} or \code{cut_bottom}. The top stroke extends in
 the positive normal direction and the bottom stroke in the negative
 direction. Cut legend keys place the top boundary mark at upper left
 and the bottom boundary mark at lower right.
+A boundary counts the bases preceding a cut. Boundary 0 precedes base 1,
+boundary 1 lies between bases 1 and 2, and boundary 2 follows base 2.
+The two fields refer to the two strands. For example, \code{cut_top = 1L}
+and \code{cut_bottom = 1L} mark a shared boundary between bases 1 and 2.
+A single populated field draws only that strand's cut.
 With neither boundary known, \code{unknown_cut = "site"} (default) draws a
 tick at \code{pos}, and \code{unknown_cut = "error"} reports an error.
 \code{"block"} draws a square on each known boundary's side. \code{"point"} and

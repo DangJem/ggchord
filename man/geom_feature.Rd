@@ -64,6 +64,8 @@ finer outline unless a linewidth is set or mapped.
 }
 \details{
 Intervals use \code{accver} and one-based inclusive \code{start} and \code{end}.
+Feature glyphs use the centres of the first and last displayed residues
+as endpoints. Use \code{\link[=geom_seq_region]{geom_seq_region()}} to colour complete residue cells.
 These interval shapes work in both \code{\link[=coord_collinear]{coord_collinear()}} and
 \code{\link[=coord_circular]{coord_circular()}}:
 \itemize{

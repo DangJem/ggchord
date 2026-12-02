@@ -149,8 +149,10 @@ ggchord_layout_annotation_step <- function(
       } else {
         "arrow"
       }
-      if (gene$start == gene$end && !feature_shape %in% ggchord_midpoint_shapes) {
-        point_piece <- list(start = gene$start, end = gene$end)
+      full_cells <- isTRUE(gene$.feature_full_cells)
+      if (!full_cells && gene$start == gene$end && !feature_shape %in% ggchord_midpoint_shapes) {
+        at <- ggchord_residue_center(gene$start)
+        point_piece <- list(start = at, end = at)
         point_angle <- ggchord_feature_angle_interval(
           point_piece, sequence_length, orientation[sid], starts[sid], ends[sid]
         )[1L]
@@ -183,7 +185,7 @@ ggchord_layout_annotation_step <- function(
       }
       pieces <- ggchord_feature_intervals(
         gene$start, gene$end, sequence_length, strand,
-        circular = circular, continuous = isTRUE(ref$periodic)
+        circular = circular, continuous = isTRUE(ref$periodic), full_cells = full_cells
       )
       part_index <- 0L
       for (piece_index in seq_along(pieces)) {
@@ -353,7 +355,7 @@ ggchord_layout_annotation_step <- function(
               "head")) {
           if (identical(strand, "-")) gene$start else gene$end
         } else feature_midpoint_position
-        frac_mid <- feature_anchor_position / seq_len
+        frac_mid <- ggchord_residue_center(feature_anchor_position) / seq_len
 
         circum_ratio <- geneLabelCircumOffset[[sid]][strand]
         if (geneLabelCircumLimit[[sid]][strand]) {

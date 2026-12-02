@@ -233,8 +233,8 @@ ggchord_project_sankey_layout <- function(layout, plot) {
         a <- edge(qxy[1,],sxy[1,]); b <- edge(qxy[nrow(qxy),],sxy[nrow(sxy),])
         xy <- rbind(qxy,b,sxy[nrow(sxy):1,,drop=FALSE],a[nrow(a):1,,drop=FALSE])
       } else {
-        a <- front(q, rep(input$qpos[i], 2L), 1L, "query")[1L, ]
-        b <- front(s, rep(input$spos[i], 2L), 1L, "subject")[1L, ]
+        a <- front(q, rep(ggchord_residue_center(input$qpos[i]), 2L), 1L, "query")[1L, ]
+        b <- front(s, rep(ggchord_residue_center(input$spos[i]), 2L), 1L, "subject")[1L, ]
         xy <- ggchord_sankey_route(a, b, params$route, horizontal)
 
       }

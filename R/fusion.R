@@ -896,7 +896,7 @@ ggchord_fusion_front <- function(panel, endpoint) {
   facet <- endpoint$facet %||% 1L
   layout <- panel$layout$panel_references[[facet]] %||% panel$layout
   boundary <- ggchord_interval_front(endpoint$start, endpoint$end) - endpoint$origin + 1
-  pos <- if (isTRUE(endpoint$point)) endpoint$start - endpoint$origin + 1 else
+  pos <- if (isTRUE(endpoint$point)) ggchord_residue_center(endpoint$start - endpoint$origin + 1) else
     seq(boundary[1L], boundary[2L], length.out = 40)
   frame <- ggchord_panel_backbone_frame(layout, endpoint$key, pos)
   xy <- frame$xy

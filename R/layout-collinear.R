@@ -240,7 +240,7 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
         abs(unname(ref$y[destination] - ref$y[id])) * .2)
       if (is.null(params$link_gap)) gap <- ggchord_collinear_gap_profile(
         pos, id, direction, layout$obstacles, params$link_avoid %||% "none", gap)
-      x <- ggchord_collinear_x(pos, id, ref)
+      x <- ggchord_collinear_x(ggchord_residue_center(pos), id, ref)
       displacement <- offsets[[end_role]][[id]] * units
       if (isTRUE(layout$defer_connection_bend)) displacement <- 0
       y <- unname(ref$y[id]) + direction * gap + displacement
