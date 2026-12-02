@@ -210,9 +210,9 @@ filter_ggchord_links <- function(data, seq_ids = NULL, min_pident = NULL,
     min_subject_coverage = min_subject_coverage, keep_pairs = keep_pairs,
     drop_self_links = drop_self_links, sort_by = sort_by)
   rows <- attr(result$data, "source_rows")
+  result$data$source_members <- I(ggchord_link_source_members(data)[rows])
   ggchord_attach_data_report(result$data, "filter_ggchord_links",
-    inputs = data_report(data), lineage = data.frame(output_row = seq_along(rows),
-      source_members = I(ggchord_link_source_members(data)[rows])),
+    inputs = data_report(data),
     changes = result$report$removed_reasons, metadata = result$report)
 }
 
@@ -302,10 +302,10 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
     selected[rows[kept]] <- TRUE
   }
   selected <- which(selected)
-  ggchord_attach_data_report(data[selected, , drop = FALSE], "deduplicate_ggchord_links",
+  result <- data[selected, , drop = FALSE]
+  result$source_members <- I(ggchord_link_source_members(data)[selected])
+  ggchord_attach_data_report(result, "deduplicate_ggchord_links",
     inputs = data_report(data),
-    lineage = data.frame(output_row = seq_along(selected),
-      source_members = I(ggchord_link_source_members(data)[selected])),
     changes = ggchord_rbind_fill(duplicates) %||%
       data.frame(row = integer(), duplicate_of = integer(), reason = character()))
 }

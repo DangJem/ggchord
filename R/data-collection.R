@@ -135,6 +135,17 @@ data_report <- function(x, sections = NULL) {
       any(!requested %in% report_names)) {
     ggchord_stop("data_report(): sections must name distinct report sections")
   }
+  if ("lineage" %in% requested && is.data.frame(x) && isTRUE(result$operation %in%
+      c("filter_ggchord_links", "deduplicate_ggchord_links", "summarize_links", "link_ggchord_clusters"))) {
+    # Selection and sorting carry the member column, while table attributes
+    # describe the operation on the original input.
+    result$lineage <- NULL
+    if ("source_members" %in% names(x)) {
+      fields <- intersect(c("source_members", ".source_input", ".source_file", ".source_row",
+        ".source_line", ".source_record", "source_block", "source_segment"), names(x))
+      result$lineage <- data.frame(output_row = seq_len(nrow(x)), x[fields], check.names = FALSE)
+    }
+  }
   # Source row indices and segments follow the current annotation rows.
   location <- attr(x, "ggchord_annotation_location", exact = TRUE)
   # A raw search subset carries its input-row selection. Converted annotation
