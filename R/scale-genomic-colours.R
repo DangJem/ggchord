@@ -54,6 +54,9 @@ scale_fill_strand <- function(name = waiver(), ..., aesthetics = "fill") {
 #' Known feature types use the plasmid palette. Other type names receive a
 #' colour derived from their spelling, so their colours remain stable when
 #' filtering data or adding types. Missing types use the scale's `na.value`.
+#' Type names are case-sensitive. Distinct names can share a colour.
+#' For files that already assign colours to individual features, map the
+#' colour column to `fill` and use [ggplot2::scale_fill_identity()].
 #' @inheritParams scale_colour_sequence
 #' @inherit scale_colour_sequence return
 #' @export

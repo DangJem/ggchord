@@ -7,8 +7,11 @@
 pal_plasmid()
 }
 \value{
-A named vector of colours.
+A named vector of preset colours.
 }
 \description{
-Plasmid feature colours
+The ggchord plasmid palette includes common feature type names and
+display roles such as \code{"reporter"}. Use \code{\link[=pal_feature_type]{pal_feature_type()}} to resolve
+additional names. To keep colours already specified by individual
+records, map their colour column to fill and use \code{\link[ggplot2:scale_fill_identity]{ggplot2::scale_fill_identity()}}.
 }

@@ -139,7 +139,12 @@ scale_feature_shape_manual <- function(..., values, name = "Feature",
 }
 
 #' Plasmid feature colours
-#' @return A named vector of colours.
+#'
+#' The ggchord plasmid palette includes common feature type names and
+#' display roles such as `"reporter"`. Use [pal_feature_type()] to resolve
+#' additional names. To keep colours already specified by individual
+#' records, map their colour column to fill and use [ggplot2::scale_fill_identity()].
+#' @return A named vector of preset colours.
 #' @export
 pal_plasmid <- function() {
   c(
@@ -159,7 +164,9 @@ pal_plasmid <- function() {
 #' Lighten a feature colour for an external callout
 #' @noRd
 ggchord_feature_callout_fill <- function(fill, luminance = .56) {
-  vapply(as.character(fill), function(value) {
+  fill <- as.character(fill)
+  keys <- unique(fill)
+  adjusted <- vapply(keys, function(value) {
     rgb <- tryCatch(
       col2rgb(value, alpha = TRUE)[, 1L] / 255,
       error = function(e) c(184, 189, 195, 255) / 255
@@ -184,16 +191,20 @@ ggchord_feature_callout_fill <- function(fill, luminance = .56) {
     mixed <- rgb[1:3] + (1 - rgb[1:3]) * high
     grDevices::rgb(mixed[1L], mixed[2L], mixed[3L], alpha = rgb[4L])
   }, character(1L), USE.NAMES = FALSE)
+  adjusted[match(fill, keys)]
 }
 
 ggchord_contrast_colour <- function(fill) {
-  vapply(as.character(fill), function(value) {
+  fill <- as.character(fill)
+  keys <- unique(fill)
+  contrast <- vapply(keys, function(value) {
     rgb <- tryCatch(col2rgb(value)[, 1L] / 255,
       error = function(e) c(1, 1, 1))
     linear <- ifelse(rgb <= .04045, rgb / 12.92,
       ((rgb + .055) / 1.055)^2.4)
     if (sum(linear * c(.2126, .7152, .0722)) < .36) "#FFFFFF" else "#202020"
   }, character(1), USE.NAMES = FALSE)
+  contrast[match(fill, keys)]
 }
 
 #' @noRd
