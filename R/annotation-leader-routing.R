@@ -133,12 +133,13 @@ ggchord_annotation_backbones <- function(layout, scale = c(1, 1)) {
   })
 }
 
-ggchord_annotation_polygons <- function(registry, scale) {
+ggchord_annotation_polygons <- function(registry, scale, reserve_lane = FALSE) {
   polygons <- list()
+  components <- c("polygon", "interval_marker", if (reserve_lane) "interval_extent")
   for (owner in names(registry)) {
     d <- registry[[owner]]$gene_poly
     if (!NROW(d)) next
-    d <- d[d$.component %in% c("polygon", "interval_marker"), , drop = FALSE]
+    d <- d[d$.component %in% components, , drop = FALSE]
     if (!nrow(d)) next
     d$x <- d$x / scale[1L]; d$y <- d$y / scale[2L]
     d$.label_polygon_owner <- owner

@@ -388,10 +388,13 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' sample of the same specification. A bidirectional `"arrow_triangle"`
 #' has two tips across the interval.
 #'
-#' On a closed plasmid, a narrow interval on an inside lane can appear as a
-#' single stroke at the output size. When space permits, a small circle marks
-#' the midpoint of the interval on its lane. A label anchored at the midpoint
-#' can connect to this circle. The interval retains its source span.
+#' On a closed plasmid, the ends of a short interval on an inside lane can
+#' merge into one stroke at the output size. For a visible solid fill, a small
+#' circle at the midpoint represents the entire interval on its assigned lane.
+#' A midpoint label's leader meets the edge of the circle facing the label.
+#' If the circle would overlap a neighbour, or the final fill is fully
+#' transparent or patterned, the interval keeps its usual outline. Its source
+#' coordinates are preserved.
 #'
 #' Sites use `accver` and one-based `pos`. Their shapes are `"tick"` (the
 #' default), `"point"`, `"diamond"`, `"lollipop"` and `"block"`. A lollipop

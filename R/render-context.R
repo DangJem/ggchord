@@ -212,6 +212,7 @@ ggchord_render_table <- function(built, force = FALSE) {
   history <- list()
   acceleration <- list(attempted = FALSE, accepted = FALSE)
   if (physical && identical(context$status, "measured")) {
+    source$ggchord$interval_marker_ink <- ggchord_interval_marker_ink(built)
     passes_allowed <- 10L
     for (pass in seq_len(passes_allowed)) {
       # Try one scalar extrapolation only for an observed circular contraction.

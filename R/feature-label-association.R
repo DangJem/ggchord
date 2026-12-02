@@ -1,10 +1,87 @@
+# A native scale can return colour names, numeric palette indices or a list
+# of individual fills. A pattern has no single colour for the dot.
+ggchord_visible_marker_fill <- function(fill, alpha) {
+  if (inherits(fill, "GridPattern")) return(FALSE)
+  n <- length(fill)
+  known <- if (is.list(fill)) vapply(fill, function(x) is.atomic(x) && length(x) == 1L,
+    logical(1)) else rep(TRUE, n)
+  visible <- rep(FALSE, n)
+  if (any(known)) {
+    paint <- ggplot2::fill_alpha(fill[known], rep_len(alpha %||% NA_real_, n)[known])
+    visible[known] <- !is.na(paint) & grDevices::col2rgb(paint, alpha = TRUE)[4L, ] > 0
+  }
+  visible
+}
+
+# Read the fill that ggplot2 actually assigned after shared, scoped and
+# staged mappings. Identity feature layers retain their render-order source
+# rows. Keep the decisions local to this device fit and its individual panels.
+ggchord_interval_marker_ink <- function(built) {
+  layout <- built$plot$ggchord$ref$layout
+  if (!isTRUE(layout$circular) ||
+      !any(layout$body_positions$resolved_position %in% "plasmid_inside")) return(NULL)
+  panels <- rep(list(character()), nrow(built$layout$layout))
+  for (i in seq_along(built$data)) {
+    layer <- built$plot$layers[[i]]
+    if (!identical(layer$ggchord_type, "gene_poly")) next
+    source <- layer$data
+    data <- built$data[[i]]
+    if (!is.data.frame(source) || nrow(source) != nrow(data)) next
+    at <- which(source$position_name %in% "plasmid_inside" &
+      source$.component %in% c("polygon", "interval_marker") &
+      source$feature_shape %in% c("block", ggchord_feature_heads))
+    if (!length(at)) next
+    at <- at[!duplicated(data.frame(panel = data$PANEL[at], group = data$group[at]))]
+    ink <- data[at, , drop = FALSE]
+    aliases <- layer$ggchord_key_aliases
+    if (length(aliases)) ink <- ggchord_alias_aes(ink, setNames(names(aliases), aliases))
+    ink <- ggchord_shape_part_styles(ink, ink$.shape_spec, rep("body", nrow(ink)),
+      layer$geom_params$body_style_explicit)
+    visible <- ggchord_visible_marker_fill(ink$fill, ink$alpha)
+    for (panel in unique(as.integer(ink$PANEL))) {
+      units <- source$.placement_unit_id[at[visible & as.integer(ink$PANEL) == panel]]
+      panels[[panel]] <- union(panels[[panel]], units)
+    }
+  }
+  panels
+}
+
+# A source colour passed through an identity scale is already final on the
+# first fit. Reuse the same per-source evaluation as the drawing layer.
+ggchord_estimated_marker_rows <- function(layer, plot, p) {
+  rows <- p[!duplicated(p$source_row), , drop = FALSE]
+  mapping <- layer$ggchord_input_mapping
+  if (isTRUE(layer$inherit.aes))
+    for (field in setdiff(names(plot$mapping), names(mapping))) mapping[[field]] <- plot$mapping[[field]]
+  styles <- layer$aes_params[c("fill", "alpha")]
+  for (field in setdiff(intersect(names(mapping), c("fill", "feature_fill", "gene_fill", "alpha")),
+      names(layer$aes_params))) {
+    scale <- plot$scales$get_scales(field)
+    if (!inherits(scale, c("ScaleDiscreteIdentity", "ScaleContinuousIdentity")) ||
+        ggchord_has_stage(mapping[[field]]) || length(plot$ggchord$scoped_scales)) return(integer())
+    value <- ggchord_visual_value(layer$ggchord_params$visual_source, field, mapping[[field]],
+      rows, rows$source_row, projected = FALSE)
+    if (!length(value[[1L]])) return(integer())
+    styles[[if (field == "alpha") "alpha" else "fill"]] <- value[[1L]]
+  }
+  if (is.null(styles$fill)) {
+    alpha <- rep_len(styles$alpha %||% NA_real_, nrow(rows))
+    return(rows$source_row[is.na(alpha) | alpha > 0])
+  }
+  if (inherits(styles$fill, "GridPattern")) return(integer())
+  visible <- ggchord_visible_marker_fill(rep_len(styles$fill, nrow(rows)), styles$alpha)
+  rows$source_row[visible]
+}
+
 # A submillimetre interval can have a plainly visible radial outline while its
-# two longitudinal edges hide the entire fill. Keep the exact interval and
-# give its measured midpoint a small, separately identified painted marker.
+# two longitudinal edges hide the entire fill. Keep the extent for lane
+# allocation and source lookup, but paint only the marker when one fits.
 ggchord_plasmid_interval_markers <- function(layout, plot) {
   bodies <- layout$body_positions
   if (!isTRUE(layout$circular) || !NROW(bodies)) return(layout)
   bodies <- bodies[bodies$resolved_position %in% "plasmid_inside", , drop = FALSE]
+  ink <- plot$ggchord$interval_marker_ink
+  if (!is.null(ink)) bodies <- bodies[bodies$placement_unit_id %in% ink[[1L]], , drop = FALSE]
   if (!nrow(bodies)) return(layout)
   metric <- ggchord_annotation_metric(layout)
   polygons <- ggchord_annotation_polygons(layout$layer_geometry, metric)
@@ -15,12 +92,12 @@ ggchord_plasmid_interval_markers <- function(layout, plot) {
     p <- layout$layer_geometry[[id]]$gene_poly
     if (!NROW(p)) next
     layer <- Filter(function(x) identical(x$ggchord_layer_id, id), plot$layers)[[1L]]
-    fill <- layer$aes_params$fill
-    if ((length(fill) && (all(is.na(fill)) || (is.character(fill) &&
-        all(grDevices::col2rgb(fill, alpha = TRUE)[4L, ] == 0)))) ||
-        isTRUE(layer$aes_params$alpha == 0)) next
     stroke <- 2 * ggchord_outline_half_mm(layer, plot$mapping) * ggplot2::.pt * 25.4 / 96
     body_rows <- which(p$.component %in% "polygon")
+    if (is.null(ink)) {
+      visible <- ggchord_estimated_marker_rows(layer, plot, p)
+      body_rows <- body_rows[p$source_row[body_rows] %in% visible]
+    }
     parts <- split(body_rows, p$.placement_unit_id[body_rows])
     markers <- list()
     for (i in which(bodies$owner_layer == id)) {
@@ -59,6 +136,7 @@ ggchord_plasmid_interval_markers <- function(layout, plot) {
         mark$.feature_tip <- NA_character_
         mark$group <- max(p$group) + i
         mark$ord <- seq_along(circle)
+        p$.component[rows] <- "interval_extent"
         markers[[length(markers) + 1L]] <- mark
         polygons[[length(polygons) + 1L]] <- data.frame(x = mark$x / metric[1L],
           y = mark$y / metric[2L])

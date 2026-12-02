@@ -279,6 +279,10 @@ prepare_ggchord_plot <- function(plot) {
     flow <- ggchord_ribbon_flow(lyr, geometry, layout, plot)
     lyr <- flow$layer; geometry <- flow$data
     if (identical(lyr$ggchord_type, "gene_poly") && nrow(geometry)) {
+      # Lane extents are retained in the layout export only. Drop them before
+      # ggplot2 evaluates aesthetics on the rows that will actually be drawn.
+      if (any(geometry$.component %in% "interval_extent"))
+        geometry <- geometry[!geometry$.component %in% "interval_extent", , drop = FALSE]
       for (field in c(".shape_part", ".shape_paint")) {
         if (is.null(geometry[[field]])) geometry[[field]] <- rep(NA_character_, nrow(geometry))
       }

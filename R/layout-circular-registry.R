@@ -149,7 +149,7 @@ ggchord_resolve_inner_tracks <- function(layer_geometry, layout) {
     if (!is.data.frame(geometry) || !nrow(geometry) ||
         !all(c("x", "y", "source_row") %in% names(geometry))) next
     polygon <- if (".component" %in% names(geometry)) {
-      geometry$.component %in% c("polygon", "point")
+      geometry$.component %in% c("polygon", "point", "interval_extent")
     } else rep(TRUE, nrow(geometry))
     rows <- which(polygon & is.finite(geometry$x) & is.finite(geometry$y))
     if (!length(rows)) next

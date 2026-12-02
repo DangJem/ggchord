@@ -58,9 +58,13 @@
 - Inward callouts consider reading space between neighbouring feature names.
   When an automatic bent leader still crosses another name after lane spacing
   settles, it can move its bend and meet a different edge of its own word.
-  On a closed plasmid, a short interval whose ends merge at the output size
-  can carry a midpoint marker on its own lane. Its leader meets the visible
-  marker and the original interval remains available in the position export.
+  On a closed plasmid, a short interval whose ends merge into one stroke
+  is drawn as a single circle at its midpoint when space permits. A midpoint
+  label's leader meets the circle edge facing the label. Where a circle would
+  overlap a neighbour, the interval keeps its usual outline. Only a visible
+  solid fill can produce a circle. Fully transparent and patterned fills keep
+  the interval shape. The position export retains the assigned lane and source
+  interval.
 
 - Closed plasmid maps reserve a default 7 mm between inside feature lanes,
   including lanes without labels. An inward label on a non-innermost lane

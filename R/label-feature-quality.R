@@ -11,6 +11,8 @@ ggchord_label_feature_quality <- function(layout, text, boxes, to_mm) {
   for (id in names(layout$layer_geometry)) {
     data <- layout$layer_geometry[[id]]$gene_poly
     if (!is.data.frame(data) || !nrow(data)) next
+    if (any(data$.component %in% "interval_extent"))
+      data <- data[!data$.component %in% "interval_extent", , drop = FALSE]
     groups <- data$group
     if (!is.null(data$PANEL)) groups <- interaction(data$PANEL, groups, drop = TRUE)
     groups <- as.character(groups)
@@ -19,7 +21,8 @@ ggchord_label_feature_quality <- function(layout, text, boxes, to_mm) {
       source <- unique(part$source_row)
       source <- if (length(source) == 1L) source else NA_integer_
       key <- paste(id, group, sep = '/')
-      is_polygon <- if ('.component' %in% names(part)) is.na(part$.component) | part$.component %in% 'polygon' else rep(TRUE, nrow(part))
+      is_polygon <- if ('.component' %in% names(part)) is.na(part$.component) |
+        part$.component %in% c('polygon', 'interval_marker') else rep(TRUE, nrow(part))
       if (any(!is_polygon)) skipped[[length(skipped)+1L]] <- data.frame(polygon_id = key,
         layer_id = id, source_row = source, reason = 'non_polygon_components')
       part <- part[is_polygon, , drop = FALSE]

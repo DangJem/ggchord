@@ -90,10 +90,13 @@ outline from its body, head and tail. A legend uses a representative
 sample of the same specification. A bidirectional \code{"arrow_triangle"}
 has two tips across the interval.
 
-On a closed plasmid, a narrow interval on an inside lane can appear as a
-single stroke at the output size. When space permits, a small circle marks
-the midpoint of the interval on its lane. A label anchored at the midpoint
-can connect to this circle. The interval retains its source span.
+On a closed plasmid, the ends of a short interval on an inside lane can
+merge into one stroke at the output size. For a visible solid fill, a small
+circle at the midpoint represents the entire interval on its assigned lane.
+A midpoint label's leader meets the edge of the circle facing the label.
+If the circle would overlap a neighbour, or the final fill is fully
+transparent or patterned, the interval keeps its usual outline. Its source
+coordinates are preserved.
 
 Sites use \code{accver} and one-based \code{pos}. Their shapes are \code{"tick"} (the
 default), \code{"point"}, \code{"diamond"}, \code{"lollipop"} and \code{"block"}. A lollipop

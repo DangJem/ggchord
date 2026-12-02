@@ -91,7 +91,7 @@ draw_plasmid_map(ref, features)
 
 Inside feature lanes reserve 7 mm by default. Use `position_plasmid_inside(lane_gap = ...)` on the body layer to change the minimum. On a closed map, when a feature has another lane inside it, its inward label must fit in the adjacent gap. Crowded labels can slide along the arc and use a single bend with an inward first segment. If the text still does not fit, the body layout widens this gap, moving the deeper lanes together, and places the labels again. Reporting or hiding applies after the available room has been tried. Set `region = "outside"` on a label layer to place its names outside from the outset.
 
-When the ends of a short feature merge into a single stroke at the output size, a small circle can mark its midpoint on the lane. Follow the leader to this circle to identify the feature. The original interval supplies its coordinates and span.
+On a closed plasmid map, a short feature such as a 3 bp ATG can be too narrow to distinguish its two ends. For a visible solid fill, a small circle centred on the lane at the feature midpoint can represent the entire feature. Follow the midpoint label’s leader to the near edge of the circle. The map uses the usual interval outline if the circle would overlap a neighbour or the final fill is fully transparent or patterned. In both cases the position export retains the original interval and lane.
 
 Exterior names in a plasmid map are horizontal. By default their ends follow the circular outline, with crowded names fanning out in source order. You can switch the whole view to side queues with top and bottom fans by adding `layout_annotations(scenario = "plasmid", outside = "perimeter")`. Set `outside = "contour"` for the circular arrangement explicitly.
 
