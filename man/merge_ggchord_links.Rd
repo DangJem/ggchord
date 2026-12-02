@@ -28,6 +28,10 @@ merge_ggchord_links(
 }
 \value{
 A table with envelope spans, source members, and summary indicators.
+\code{n_members} counts the original observations. A previously merged
+interval keeps its members and \code{is_summary} status when merged again.
+Where available, \code{source_member_locations} pairs each member with its
+input file, line or other source location.
 }
 \description{
 Summarize adjacent compatible link intervals

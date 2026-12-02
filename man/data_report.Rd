@@ -18,6 +18,12 @@ lineage, issues, changes and metadata.
 \description{
 Read the provenance and changes of a data operation
 }
+\details{
+For link operation results, \code{lineage} follows the current rows
+while \code{changes} describes the recorded operation. If a summary combines
+records with source locations, inspect its \code{source_member_locations}
+table to distinguish members with the same row number in different files.
+}
 \examples{
 links <- data.frame(
   qaccver = "A", saccver = "B", qstart = c(100, 400),

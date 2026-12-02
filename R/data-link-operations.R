@@ -80,14 +80,94 @@ ggchord_link_source_members <- function(data) {
   data$source_members %||% lapply(data$.source_row %||% seq_len(nrow(data)), function(x) x)
 }
 
+# A cluster link has two endpoint feature lists but represents one relationship.
+ggchord_link_member_entries <- function(member) {
+  if (is.atomic(member)) return(as.list(member[!is.na(member)]))
+  if (all(c("query", "subject") %in% names(member))) return(list(member))
+  Filter(function(x) length(x) && !(is.atomic(x) && length(x) == 1L && is.na(x)), as.list(member))
+}
+
+ggchord_link_identified_counts <- function(data) {
+  if (is.null(data$source_members))
+    return(as.integer(!is.na(data$.source_row %||% seq_len(nrow(data)))))
+  vapply(seq_len(nrow(data)), function(i) {
+    known <- data$source_member_locations[[i]]
+    if (is.data.frame(known)) return(length(ggchord_link_member_entries(known$member)))
+    length(unique(ggchord_link_member_entries(data$source_members[[i]])))
+  }, integer(1))
+}
+
+ggchord_link_member_counts <- function(data, identified = ggchord_link_identified_counts(data)) {
+  counts <- pmax(1L, identified)
+  supplied <- data$n_members
+  if (is.numeric(supplied)) {
+    valid <- is.finite(supplied) & supplied >= 1 & supplied == floor(supplied)
+    counts[valid] <- pmax(counts[valid], supplied[valid])
+  }
+  counts
+}
+
+ggchord_link_is_summary <- function(data, counts = ggchord_link_member_counts(data)) {
+  summary <- counts > 1
+  if (!is.null(data$is_summary)) summary <- summary | data$is_summary %in% TRUE
+  if (!is.null(data$aggregated)) summary <- summary | data$aggregated %in% TRUE
+  summary
+}
+
+ggchord_link_member_locations <- function(data, members, groups) {
+  fields <- intersect(c(".source_file", ".source_input", ".source_line", ".source_record",
+    "source_block", "source_segment"), names(data))
+  existing <- data$source_member_locations
+  if (is.null(existing) && (!length(fields) || all(lengths(groups) <= 1L))) return(NULL)
+  if (is.null(existing) && all(lengths(members) == 1L)) {
+    records <- data[fields]
+    records$member <- I(as.list(members))
+    return(lapply(groups, function(i) {
+      if (length(i) > 1L) unique(records[i, , drop = FALSE])
+    }))
+  }
+  source <- function(i) {
+    if (is.data.frame(existing[[i]])) return(existing[[i]])
+    entries <- ggchord_link_member_entries(members[[i]])
+    if (!length(entries)) entries <- list(NA_integer_)
+    value <- data[rep.int(i, length(entries)), fields, drop = FALSE]
+    value$member <- I(entries)
+    value
+  }
+  lapply(groups, function(i) {
+    if (length(i) == 1L) return(existing[[i]])
+    unique(ggchord_rbind_fill(lapply(i, source)))
+  })
+}
+
 ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
     extra_columns = "consistent", identity_summary = "none") {
   member <- ggchord_link_source_members(data)
+  identified <- ggchord_link_identified_counts(data)
+  counts <- ggchord_link_member_counts(data, identified)
+  summary <- ggchord_link_is_summary(data, counts)
+  locations <- ggchord_link_member_locations(data, member, groups)
   n <- lengths(groups)
   result <- data[vapply(groups, `[`, integer(1), 1L), , drop = FALSE]
-  result$source_members <- I(lapply(groups, function(i) unique(unlist(member[i], recursive = FALSE))))
-  result$n_members <- n
-  result$is_summary <- n > 1L
+  if (!is.null(locations)) result$source_member_locations <- I(locations)
+  result$source_members <- I(lapply(seq_along(groups), function(j) {
+    i <- groups[[j]]
+    if (length(i) == 1L) return(member[[i]])
+    entries <- if (!is.null(locations)) ggchord_link_member_entries(locations[[j]]$member) else
+      unique(do.call(c, lapply(member[i], ggchord_link_member_entries)))
+    if (all(vapply(entries, is.atomic, logical(1)))) unlist(entries, use.names = FALSE) else entries
+  }))
+  # Distinct input rows still count when they have no known member IDs.
+  # An earlier aggregate may also declare more observations than it identifies.
+  additional <- counts - identified
+  result$n_members <- vapply(seq_along(groups), function(j) {
+    i <- groups[[j]]
+    if (length(i) == 1L) return(counts[i])
+    length(ggchord_link_member_entries(result$source_members[[j]])) + sum(additional[i])
+  }, numeric(1))
+  if (all(result$n_members <= .Machine$integer.max)) result$n_members <- as.integer(result$n_members)
+  result$is_summary <- n > 1L | result$n_members > 1 |
+    vapply(groups, function(i) any(summary[i]), logical(1))
   if (!is.null(weight)) result$sum_weight <- vapply(groups, function(i) sum(weight[i]), numeric(1))
   coordinates <- c("qstart", "qend", "sstart", "send")
   for (column in coordinates) {
@@ -96,14 +176,15 @@ ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
   }
   geometry <- c("qaccver", "saccver", coordinates, "qstrand", "sstrand", "direction", "orientation_known",
     "sequence_unit")
-  original <- setdiff(names(data), c(geometry, "source_members", "n_members", "sum_weight", "is_summary"))
+  original <- setdiff(names(data), c(geometry, "source_members", "source_member_locations",
+    "n_members", "sum_weight", "is_summary"))
   provenance <- grepl("^(\\.source|source_)", original)
   per_record <- original %in% c("length", "link_id", "pident", "qsegments", "ssegments")
   for (column in original) {
     if (extra_columns == "list") {
       result[[column]] <- I(lapply(groups, function(i) data[[column]][i]))
     } else {
-      for (j in which(result$is_summary)) {
+      for (j in which(n > 1L)) {
         entries <- groups[[j]]
         different <- !all(vapply(entries, function(i)
           identical(data[[column]][i], data[[column]][entries[1L]]), logical(1)))
@@ -281,7 +362,8 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
     part <- links[rows, , drop = FALSE]
     if (by == "exact") {
       compared <- part[setdiff(names(part), c(".source_row", ".source_line", ".source_file", "link_id",
-        "source_qstart", "source_qend", "source_sstart", "source_send", "source_members"))]
+        "source_qstart", "source_qend", "source_sstart", "source_send", "source_members",
+        "source_member_locations"))]
       rank <- switch(keep, first = seq_along(rows), longest = order(-part$length), best_pident = order(-part$pident))
       if (!length(rank)) ggchord_stop("deduplicate_ggchord_links(): representative criterion requires its source column")
       kept <- rank[!duplicated(compared[rank, , drop = FALSE])]
@@ -318,6 +400,10 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
 #' @param extra_columns Keep consistent values or a list of source values.
 #' @param identity_summary Optionally report a length-weighted source mean.
 #' @return A table with envelope spans, source members, and summary indicators.
+#'   `n_members` counts the original observations. A previously merged
+#'   interval keeps its members and `is_summary` status when merged again.
+#'   Where available, `source_member_locations` pairs each member with its
+#'   input file, line or other source location.
 #' @export
 #' @examples
 #' seqs <- data.frame(

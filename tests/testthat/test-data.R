@@ -36,9 +36,13 @@ test_that("basic readers retain identifiers and coordinate conventions", {
 test_that("link utilities each retain a basic success path", {
   link <- data.frame(qaccver = "A", saccver = "B", qstart = 100, qend = 200,
     sstart = 300, send = 400, qstrand = "+", sstrand = "-", pident = 95, length = 101)
-  expect_equal(nrow(filter_ggchord_links(link, min_pident = 90)), 1L)
+  observations <- rbind(transform(link, pident = 75), link, transform(link, pident = 99))
+  retained <- filter_ggchord_links(observations, min_pident = 90)
+  expect_equal(unlist(data_report(retained[2:1, ])$lineage$source_members), c(3L, 2L))
   expect_equal(nrow(deduplicate_ggchord_links(rbind(link, link))), 1L)
   blocks <- rbind(link, transform(link, qstart = 201, qend = 301,
     sstart = 199, send = 299))
-  expect_equal(nrow(merge_ggchord_links(blocks)), 1L)
+  merged <- merge_ggchord_links(merge_ggchord_links(blocks))
+  expect_equal(merged$n_members, 2L)
+  expect_true(merged$is_summary)
 })
