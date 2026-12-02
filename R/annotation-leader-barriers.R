@@ -152,6 +152,37 @@ ggchord_leader_one_bend <- function(route, boxes, barriers, canvas) {
   rbind(start, bends[which.min(distance), ], end)
 }
 
+# A contour leader can move its shoulder along the original outward ray.
+# Keep the same source, text edge and visible turn while clearing obstacles.
+ggchord_contour_detour <- function(start, shoulder, end, boxes, barriers, canvas) {
+  stem <- shoulder - start
+  depth <- sqrt(sum(stem^2))
+  if (!is.finite(depth) || depth <= 0) return(NULL)
+  direction <- stem / depth
+  length_to_end <- sqrt(sum((end - start)^2))
+  depths <- unique(c(depth * c(1, .85, 1.15, .65, 1.35, .4, 1.6),
+    seq(0, length_to_end, length.out = 21L)))
+  depths <- depths[depths > .25 / 25.4]
+  bends <- sweep(outer(depths, direction), 2L, start, "+")
+  final <- sweep(-bends, 2L, end, "+")
+  turn <- function(dx, dy) abs(atan2(direction[1L] * dy - direction[2L] * dx,
+    direction[1L] * dx + direction[2L] * dy))
+  original_turn <- turn(end[1L] - shoulder[1L], end[2L] - shoulder[2L])
+  angles <- turn(final[, 1L], final[, 2L])
+  min_turn <- min(pi / 8, original_turn, pi - original_turn)
+  usable <- angles >= max(.01, min_turn) & pi - angles >= max(.01, min_turn) &
+    rowSums(final^2) > (.25 / 25.4)^2 &
+    bends[, 1L] >= 0 & bends[, 1L] <= canvas[1L] &
+    bends[, 2L] >= 0 & bends[, 2L] <= canvas[2L]
+  bends <- bends[usable, , drop = FALSE]
+  clear <- !ggchord_route_targets_blocked(start, bends, boxes, barriers) &
+    !ggchord_route_targets_blocked(end, bends, boxes, barriers)
+  if (!any(clear)) return(NULL)
+  bends <- bends[clear, , drop = FALSE]
+  nearest <- which.min(rowSums(sweep(bends, 2L, shoulder)^2))
+  rbind(start, bends[nearest, ], end)
+}
+
 # A detour may reach the target from the other side. End at the first
 # painted edge it reaches, before it can pass through its own text.
 ggchord_stop_detour_at_label <- function(route, boxes, gap) {
@@ -196,6 +227,7 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
   components <- intersect(c("gene_label_repel", "restriction_site", "domain_label"),
     leaders$component)
   contexts <- list()
+  brackets <- NULL
   if ("domain_label" %in% components) contexts$current <- routing_context(TRUE)
   if (any(components != "domain_label")) contexts$legacy <- routing_context(FALSE)
   for (owner in names(registry)) for (component in components) {
@@ -241,10 +273,22 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
       status <- if (text_blocked) 'text_unresolved' else 'crossing_unresolved'
       if (sum(starts) == 1L && sum(ends) == 1L) {
         start <- c(path$x1[starts], path$y1[starts]); end <- c(path$x2[ends], path$y2[ends])
-        obstacles <- boxes[!own_text, c('xmin', 'xmax', 'ymin', 'ymax'), drop = FALSE]
-        obstacles$xmin <- obstacles$xmin-origin[1]; obstacles$xmax <- obstacles$xmax-origin[1]
-        obstacles$ymin <- obstacles$ymin-origin[2]; obstacles$ymax <- obstacles$ymax-origin[2]
+        contour <- current && isTRUE(label$.contour_elbow[1L])
+        if (contour) shoulder <- c(path$x2[starts], path$y2[starts])
+        bounds <- boxes[c('xmin', 'xmax', 'ymin', 'ymax')]
+        bounds$xmin <- bounds$xmin-origin[1]; bounds$xmax <- bounds$xmax-origin[1]
+        bounds$ymin <- bounds$ymin-origin[2]; bounds$ymax <- bounds$ymax-origin[2]
+        obstacles <- bounds[!own_text, , drop = FALSE]
         barriers <- others
+        if (contour) {
+          if (is.null(brackets)) brackets <- ggchord_rbind_fill(lapply(registry, function(owner) {
+            data <- owner$domain_label
+            rows <- which(data$.component %in% "repeat_bracket")
+            if (length(rows)) data.frame(x1 = data$x[rows], y1 = data$y[rows],
+              x2 = data$xend[rows], y2 = data$yend[rows])
+          })) %||% data.frame()
+          if (nrow(brackets)) barriers <- ggchord_rbind_fill(list(others, brackets))
+        }
         barriers$x1 <- barriers$x1 / metric[1L] - origin[1L]
         barriers$x2 <- barriers$x2 / metric[1L] - origin[1L]
         barriers$y1 <- barriers$y1 / metric[2L] - origin[2L]
@@ -255,14 +299,18 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
         # outside the paint. Tighten only the search margin on a retry.
         padding <- if (current) clearance * c(1, .5, .1) else clearance
         for (buffer in padding) {
-          route <- ggchord_search_annotation_detour(start / metric - origin, end / metric - origin,
-            obstacles, barriers, canvas, groups, buffer)
+          route <- if (contour)
+            ggchord_contour_detour(start / metric - origin, shoulder / metric - origin,
+              end / metric - origin, rbind(ggchord_route_inflate(obstacles, buffer),
+                bounds[own_text, , drop = FALSE]), barriers, canvas) else
+            ggchord_search_annotation_detour(start / metric - origin, end / metric - origin,
+              obstacles, barriers, canvas, groups, buffer)
           if (current && label$annotation_side[1L] %in% "outer" && NROW(route) > 3L)
             route <- ggchord_leader_one_bend(route, ggchord_route_inflate(obstacles, buffer),
               barriers, canvas)
           if (is.null(route)) next
           route <- sweep(route, 2L, origin, '+')
-          if (current) route <- ggchord_stop_detour_at_label(route, boxes[own_text, , drop = FALSE],
+          if (current && !contour) route <- ggchord_stop_detour_at_label(route, boxes[own_text, , drop = FALSE],
             .05 / 25.4)
           if (is.null(route)) next
           physical <- ggchord_leader_polyline_segments(route)

@@ -14,6 +14,8 @@
 
 ## 圈外布局的参考
 
+本记录对应引线改为单折前的沿圆周排布。此后版本的线形、长度与区域选择见[圈外单折逐图复核](contour-bends-20261202.md)。
+
 SnapGene 的官方 pEGFP-1 截图中，密集切点和引物的名称保持水平，从同一小段圆周发散，靠圆的一端逐行错位。pIB2-SEC13-mEGFP 截图中，稀疏名称使用较短的连线，几个邻近名称在各自扇区展开，右上角同时可见直线和单折线。官方还说明，拥挤时部分特征文字可排到圈外，限制只许圈内可导致隐藏。这是区域选择，与圈外名字的具体排列是两个独立决定。[切点与引物坐标截图](https://support.snapgene.com/hc/en-us/articles/10383760625172-Show-or-Hide-Restriction-Site-or-Primer-Coordinates-on-a-Map) · [旋转视图截图](https://support.snapgene.com/hc/en-us/articles/51432720995988-Rotate-the-Map-View) · [特征标签区域设置](https://support.snapgene.com/hc/en-us/articles/10383722725524-Display-Feature-Labels-Below-or-Inside-a-Map)
 
 公开资料没有给出厂商内部的字体间距、角度阈值和代价函数。ggchord 的 `outside = "contour"` 用实测字高和源位置的圆周顺序排开相邻标签，再根据高度求出靠近圆形轮廓的文字边缘。质粒场景采用这一默认值。`layout_annotations(scenario = "plasmid", outside = "perimeter")` 恢复原来的外围队列、顶部和底部扇排；通用场景沿用原来的默认值。

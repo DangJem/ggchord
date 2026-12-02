@@ -19,7 +19,10 @@
 
 - Plasmid maps now arrange automatic exterior labels horizontally along the
   circular outline and fan out crowded neighbours in source order. A dense
-  run near the top or bottom can use space on both sides of the map. Use
+  run near the top or bottom can use space on both sides of the map. An
+  automatic exterior leader departs radially and bends once to meet the
+  near edge of its text. Set `leader = "straight"` on a label layer to
+  connect it directly. Use
   `layout_annotations(scenario = "plasmid", outside = "perimeter")` for
   side queues with upper and lower fans.
 - Inward callouts consider reading space between neighbouring feature names.

@@ -580,6 +580,7 @@ ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch,
   }
   repeat {
     candidate <- ggchord_pack_contour_fans(tasks, radius, clearance, gap, polar)
+    candidate <- ggchord_contour_turns(candidate, clearance)
     if (!any(polar) || ggchord_contour_fans_clear(candidate, natural)) return(candidate)
     # A balanced split can send a source too far past its pole. Retain
     # only the nearer half of the transferred bearings, keeping ties intact.
@@ -602,26 +603,41 @@ ggchord_contour_fans_clear <- function(tasks, natural) {
   along <- tasks$direction_x * (tasks$edge_x - tasks$root_x) +
     tasks$direction_y * (tasks$edge_y - tasks$root_y)
   if (any(across & along < 0)) return(FALSE)
-  # Test only pairs whose text or direct leader envelopes meet.
-  xmin <- pmin(tasks$root_x, tasks$target_x - tasks$w / 2)
-  xmax <- pmax(tasks$root_x, tasks$target_x + tasks$w / 2)
-  ymin <- pmin(tasks$root_y, tasks$target_y - tasks$h / 2)
-  ymax <- pmax(tasks$root_y, tasks$target_y + tasks$h / 2)
-  geometry <- tasks[c("root_x", "root_y", "edge_x", "edge_y", "target_x", "target_y", "w", "h")]
+  # A split across a pole must clear both legs and the text on either side.
+  xmin <- pmin(tasks$root_x, tasks$route_x, tasks$target_x - tasks$w / 2)
+  xmax <- pmax(tasks$root_x, tasks$route_x, tasks$target_x + tasks$w / 2)
+  ymin <- pmin(tasks$root_y, tasks$route_y, tasks$target_y - tasks$h / 2)
+  ymax <- pmax(tasks$root_y, tasks$route_y, tasks$target_y + tasks$h / 2)
+  geometry <- ggchord_perimeter_obstacles(tasks, seq_len(nrow(tasks)))
   for (i in seq_len(nrow(tasks))) {
     prior <- seq_len(i - 1L)
     near <- prior[xmin[i] < xmax[prior] & xmax[i] > xmin[prior] &
       ymin[i] < ymax[prior] & ymax[i] > ymin[prior]]
-    if (length(near) && any(ggchord_perimeter_pair_blocked(geometry[i, , drop = FALSE],
-        geometry[near, , drop = FALSE], 0))) return(FALSE)
+    if (!length(near)) next
+    a <- geometry[i, , drop = FALSE]
+    b <- geometry[near, , drop = FALSE]
+    if (any(ggchord_contour_legs_blocked(a, b))) return(FALSE)
   }
   TRUE
 }
 
+ggchord_contour_legs_blocked <- function(a, b) {
+  ggchord_perimeter_pair_blocked(a, b, 0) |
+    ggchord_segments_cross(a$root_x, a$root_y, a$route_x, a$route_y,
+      b$route_x, b$route_y, b$edge_x, b$edge_y, tol = 0) |
+    ggchord_segments_cross(b$root_x, b$root_y, b$route_x, b$route_y,
+      a$route_x, a$route_y, a$edge_x, a$edge_y, tol = 0) |
+    ggchord_perimeter_line_hits_box(a$root_x, a$root_y, a$route_x - a$root_x, a$route_y - a$root_y, b) |
+    ggchord_perimeter_line_hits_box(b$root_x, b$root_y, b$route_x - b$root_x, b$route_y - b$root_y, a)
+}
+
 ggchord_pack_contour_fans <- function(tasks, radius, clearance, gap, polar) {
   anchor_radius <- sqrt(tasks$root_x^2 + tasks$root_y^2)
-  tasks$route_x <- tasks$root_x
-  tasks$route_y <- tasks$root_y
+  # The attachment and its outward shoulder share a bearing. Uncrowded
+  # words use the shoulder's height, making the remaining leg horizontal.
+  auto <- tasks$auto_leader %||% rep(TRUE, nrow(tasks))
+  tasks$route_x <- ifelse(auto, radius * tasks$direction_x, tasks$root_x)
+  tasks$route_y <- ifelse(auto, radius * tasks$direction_y, tasks$root_y)
   tasks$target_x <- tasks$target_y <- tasks$edge_x <- tasks$edge_y <- NA_real_
   for (side in unique(tasks$side)) {
     rows <- which(tasks$side == side)
@@ -668,6 +684,71 @@ ggchord_pack_contour_fans <- function(tasks, radius, clearance, gap, polar) {
       tasks$edge_x[home] <- sign_x * x
       tasks$target_x[home] <- sign_x * (x + tasks$w[home] / 2)
       tasks$edge_y[home] <- tasks$target_y[home] <- packed[run]
+    }
+  }
+  tasks
+}
+
+ggchord_contour_turns <- function(tasks, clearance) {
+  auto <- tasks$auto_leader %||% rep(TRUE, nrow(tasks))
+  # Near three or nine o'clock a horizontal second leg may read as a single
+  # radial line. Use a nearby point on the same text edge to make the turn
+  # visible, keeping the measured word, its order and its rail in place.
+  dx <- tasks$edge_x - tasks$route_x
+  dy <- tasks$edge_y - tasks$route_y
+  turn <- function(y) abs(atan2(tasks$direction_x * y - tasks$direction_y * dx,
+    tasks$direction_x * dx + tasks$direction_y * y))
+  flat <- auto & turn(dy) < pi / 8
+  shift <- pmin(.34 * tasks$h, sqrt(dx^2 + dy^2) * tan(pi / 7))
+  shift <- ifelse(turn(dy + shift) > turn(dy - shift), shift, -shift)
+  tasks$edge_y[flat] <- tasks$edge_y[flat] + shift[flat]
+  # A long fan can put a label almost directly above/below its shoulder.
+  # A contact on its facing horizontal edge gives a real turn at the pole.
+  # Try a longer radial stem as well, accepting only clear two-leg paths.
+  shallow <- which(auto & turn(tasks$edge_y - tasks$route_y) < pi / 8)
+  if (length(shallow)) {
+    routes <- ggchord_perimeter_obstacles(tasks, seq_len(nrow(tasks)))
+    for (i in shallow) {
+      row <- routes[i, , drop = FALSE]
+      ux <- tasks$direction_x[i]; uy <- tasks$direction_y[i]
+      side <- sign(row$target_x - row$edge_x)
+      x <- row$edge_x
+      y <- row$edge_y
+      vertical <- row$target_y - row$route_y
+      if (abs(vertical) > row$h / 2) {
+        x <- c(x, row$edge_x + side * row$w * c(.12, .24, .36, .48))
+        y <- c(y, rep(row$target_y - sign(vertical) * row$h / 2, 4L))
+      }
+      along <- (x - row$route_x) * ux + (y - row$route_y) * uy
+      across <- (y - row$route_y) * ux - (x - row$route_x) * uy
+      extra <- pmax(0, along - abs(across) / tan(pi / 7))
+      trial <- row[rep(1L, 2L * length(x)), , drop = FALSE]
+      trial$edge_x <- rep(x, 2L); trial$edge_y <- rep(y, 2L)
+      extra <- c(rep(0, length(x)), extra)
+      trial$route_x <- row$route_x + extra * ux
+      trial$route_y <- row$route_y + extra * uy
+      tx <- trial$edge_x - trial$route_x; ty <- trial$edge_y - trial$route_y
+      angle <- abs(atan2(ux * ty - uy * tx, ux * tx + uy * ty))
+      last <- sqrt(tx^2 + ty^2)
+      # Minimise total reach among legible choices. Require a visible final
+      # segment; touching the facing side cannot pierce the label itself.
+      reach <- extra + last
+      order <- order(-pmin(angle, pi / 8), reach)
+      useful <- angle > angle[1L] + 1e-8 & last >= clearance * .65 &
+        reach <= last[1L] + max(clearance, .25 * last[1L])
+      others <- routes[-i, , drop = FALSE]
+      for (j in order[useful[order]]) {
+        candidate <- trial[j, , drop = FALSE]
+        if (any(ggchord_contour_legs_blocked(candidate, others)) ||
+            ggchord_perimeter_line_hits_box(candidate$root_x, candidate$root_y,
+              candidate$route_x - candidate$root_x, candidate$route_y - candidate$root_y, row) ||
+            ggchord_perimeter_line_hits_box(candidate$route_x, candidate$route_y,
+              tx[j], ty[j], row)) next
+        fields <- c("route_x", "route_y", "edge_x", "edge_y")
+        tasks[i, fields] <- candidate[fields]
+        routes[i, fields] <- candidate[fields]
+        break
+      }
     }
   }
   tasks

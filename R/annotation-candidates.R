@@ -454,6 +454,7 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
     d$label_order <- if (d$x < 0) "position_enzyme" else "enzyme_position"
     d$column_only <- identical(r$strategy$arrangement, "columns")
     d$contour <- identical(resources$outside, "contour") && identical(r$strategy$arrangement, "auto")
+    d$auto_leader <- identical(r$leader, "auto")
     d$preserve_text <- TRUE
     d
   }))
@@ -1223,10 +1224,6 @@ ggchord_label_leader_route <- function(request, candidate, resources,
   }
   root <- data.frame(anchor_x = attachment[1L], anchor_y = attachment[2L],
     text_x = text[1L], text_y = text[2L])
-  # A contour fan links the actual attachment directly to the near text edge.
-  if (request$leader == "auto" && identical(candidate$arrangement, "contour"))
-    return(data.frame(x0 = attachment[1L], y0 = attachment[2L],
-      x1 = candidate$text_edge[1L], y1 = candidate$text_edge[2L]))
   departure <- candidate$departure
   if (request$leader == "auto" && candidate$region == "outside" &&
       length(departure) == 2L && all(is.finite(departure))) {
@@ -1290,6 +1287,7 @@ ggchord_label_resolved_geometry <- function(request, candidate, layout, resource
   row <- candidate$row
   row$.label_over_feature <- candidate$contained
   row$.perimeter_callout <- candidate$region == "outside"
+  if (identical(candidate$arrangement, "contour") && request$leader == "auto") row$.contour_elbow <- TRUE
   row$annotation_side <- switch(candidate$region, inside = "inner", outside = "outer", NA_character_)
   row$label_text_original <- request$row$label
   row$label_size_requested <- if (candidate$region == "outside")
