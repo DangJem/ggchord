@@ -81,25 +81,25 @@ ggchord_inner_leader_intervals <- function(route, boxes, shrink = 0) {
 ggchord_clip_glyphs <- function(x0, y0, x1, y1, cx, cy, cos_a, sin_a, hw, hh) {
   rel_x <- x0 - cx; rel_y <- y0 - cy
   dx <- x1 - x0; dy <- y1 - y0
-  origins <- list(rel_x * cos_a + rel_y * sin_a,
-    -rel_x * sin_a + rel_y * cos_a)
-  deltas <- list(dx * cos_a + dy * sin_a,
-    -dx * sin_a + dy * cos_a)
-  halves <- list(hw, hh)
-  start <- numeric(length(origins[[1L]]))
-  end <- rep(1, length(start))
-  for (axis in 1:2) {
-    parallel <- abs(deltas[[axis]]) < 1e-10
-    outside <- parallel & abs(origins[[axis]]) >= halves[[axis]]
-    active <- !parallel
-    den <- ifelse(parallel, 1, deltas[[axis]])
-    enter <- ((-halves[[axis]] - origins[[axis]]) / den)[active]
-    leave <- ((halves[[axis]] - origins[[axis]]) / den)[active]
-    start[active] <- pmax(start[active], pmin(enter, leave))
-    end[active] <- pmin(end[active], pmax(enter, leave))
-    end[outside] <- -Inf
-  }
-  valid <- start < end - 1e-10
+  ox <- rel_x * cos_a + rel_y * sin_a
+  oy <- -rel_x * sin_a + rel_y * cos_a
+  vx <- dx * cos_a + dy * sin_a
+  vy <- -dx * sin_a + dy * cos_a
+  px <- abs(vx) < 1e-10
+  py <- abs(vy) < 1e-10
+  # A parallel segment inside a slab leaves the full [0, 1] interval.
+  # Set the denominator before dividing, including for zero-length lines.
+  vx[px] <- 1
+  vy[py] <- 1
+  x0 <- (-hw - ox) / vx
+  x1 <- (hw - ox) / vx
+  y0 <- (-hh - oy) / vy
+  y1 <- (hh - oy) / vy
+  x0[px] <- y0[py] <- 0
+  x1[px] <- y1[py] <- 1
+  start <- pmax.int(0, pmin.int(x0, x1), pmin.int(y0, y1))
+  end <- pmin.int(1, pmax.int(x0, x1), pmax.int(y0, y1))
+  valid <- start < end - 1e-10 & !(px & abs(ox) >= hw | py & abs(oy) >= hh)
   list(start = start[valid], end = end[valid])
 }
 
@@ -152,12 +152,22 @@ ggchord_inner_leader_hits <- function(routes, boxes) {
   hh <- (boxes$oh %||% boxes$h) / 2
   ex <- abs(ca) * hw + abs(sa) * hh
   ey <- abs(sa) * hw + abs(ca) * hh
-  xmin <- pmin(routes$x0, routes$x1); xmax <- pmax(routes$x0, routes$x1)
-  ymin <- pmin(routes$y0, routes$y1); ymax <- pmax(routes$y0, routes$y1)
+  xmin <- pmin.int(routes$x0, routes$x1); xmax <- pmax.int(routes$x0, routes$x1)
+  ymin <- pmin.int(routes$y0, routes$y1); ymax <- pmax.int(routes$y0, routes$y1)
   bx0 <- boxes$cx - ex; bx1 <- boxes$cx + ex
   by0 <- boxes$cy - ey; by1 <- boxes$cy + ey
   valid <- is.finite(bx0) & is.finite(bx1) & is.finite(by0) & is.finite(by1)
   if (!any(valid)) return(FALSE)
+  if (nrow(routes) == 1L || nrow(boxes) == 1L) {
+    at <- which(valid & bx0 <= xmax + 1e-9 & bx1 >= xmin - 1e-9 &
+      by0 <= ymax + 1e-9 & by1 >= ymin - 1e-9)
+    if (!length(at)) return(FALSE)
+    i <- if (nrow(routes) == 1L) 1L else at
+    j <- if (nrow(boxes) == 1L) 1L else at
+    hit <- ggchord_clip_glyphs(routes$x0[i], routes$y0[i], routes$x1[i], routes$y1[i],
+      boxes$cx[j], boxes$cy[j], ca[j], sa[j], hw[j], hh[j])
+    return(any(hit$start < 1 - 1e-7 & hit$end > 1e-7))
+  }
   possible <- which(min(bx0[valid]) <= xmax + 1e-9 & max(bx1[valid]) >= xmin - 1e-9 &
     min(by0[valid]) <= ymax + 1e-9 & max(by1[valid]) >= ymin - 1e-9)
   for (i in possible) {
@@ -325,19 +335,37 @@ ggchord_callout_bounds_overlap <- function(a, b) {
 }
 
 ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
-    ordered = FALSE, crossing_cost = 6) {
+    ordered = FALSE, crossing_cost = 6, pair_cache = NULL) {
   angles <- (angles - angles[1L]) %% (2 * pi)
   costs <- lapply(options, function(x) vapply(x, `[[`, numeric(1L), "cost"))
   tracks <- lapply(options, function(x) vapply(x, `[[`, integer(1L), "track"))
   n <- length(options)
-  cache <- new.env(parent = emptyenv())
+  # Each pair is looked up repeatedly while extending the beam. Reuse the
+  # option's precomputed key and store only pairs the search actually visits.
+  # A sector can append an exterior option and rerun the search. The old
+  # pairs have exactly the same geometry, angles and crossing penalty.
+  keys <- Map(function(i, pool) paste(i, seq_along(pool), sep = "/"), seq_len(n), options)
+  caches <- pair_cache$rows %||% vector("list", n)
+  for (i in seq_len(n)) {
+    extra <- length(options[[i]]) - length(caches[[i]])
+    if (extra > 0L) caches[[i]] <- c(caches[[i]],
+      lapply(seq_len(extra), function(k) new.env(parent = emptyenv())))
+  }
+  if (!is.null(pair_cache)) pair_cache$rows <- caches
   pair_cost <- function(i, j, a, b) {
     if (i > j) return(pair_cost(j, i, b, a))
-    key <- paste(i, j, a, b, sep = ":")
+    cache <- caches[[i]][[a]]
+    key <- keys[[j]][[b]]
     known <- cache[[key]]
     if (!is.null(known)) return(known)
     left <- options[[i]][[a]]
     right <- options[[j]][[b]]
+    reverse <- left$track > 0L && left$track == right$track &&
+      angles[i] + left$angle > angles[j] + right$angle
+    if (ordered && reverse) {
+      cache[[key]] <- Inf
+      return(Inf)
+    }
     overlap <- ggchord_callout_bounds_overlap
     blocked <- (overlap(left$box_bounds, right$box_bounds) &&
       ggchord_boxes_overlap_any(left$box, right$box)) ||
@@ -345,9 +373,7 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
         ggchord_inner_leaders_cross(left$line, right$line))
     value <- Inf
     if (!blocked) {
-      reverse <- left$track > 0L && left$track == right$track &&
-        angles[i] + left$angle > angles[j] + right$angle
-      value <- if (ordered && reverse) Inf else crossing_cost * ((overlap(left$line_bounds, right$box_bounds) &&
+      value <- crossing_cost * ((overlap(left$line_bounds, right$box_bounds) &&
         ggchord_inner_leader_hits(left$line, right$ink %||% right$box)) +
         (overlap(right$line_bounds, left$box_bounds) &&
         ggchord_inner_leader_hits(right$line, left$ink %||% left$box))) + 3 * reverse
@@ -366,11 +392,13 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
       cost
     }, numeric(1L))
   }
-  track_cost <- function(trial) {
+  used_tracks <- function(trial) {
     used <- unique(vapply(which(trial > 0L), function(i) tracks[[i]][trial[i]], integer(1L)))
-    used <- used[used > 0L]
-    3 * max(0, length(used) - 2L)
+    used[used > 0L]
   }
+  track_cost <- function(trial) 3 * max(0, length(used_tracks(trial)) - 2L)
+  with_track <- function(used, track)
+    3 * pmax.int(0L, length(used) + (track > 0L & !track %in% used) - 2L)
   # A feasible seed can be trapped when three or more neighbours must move
   # together. Keep several partial assignments so a shared ring can be
   # released without first accepting an overlapping intermediate layout.
@@ -380,7 +408,9 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     ordered_options <- order(costs[[i]])
     cutoff <- Inf
     for (state in beam) {
-      prior_track_cost <- track_cost(state$selected)
+      used <- used_tracks(state$selected)
+      prior_track_cost <- 3 * max(0, length(used) - 2L)
+      trial_track_cost <- with_track(used, tracks[[i]])
       for (a in ordered_options) {
         value <- costs[[i]][a]
         if (!is.finite(value)) next
@@ -397,7 +427,7 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
         trial <- state$selected
         trial[i] <- a
         next_beam[[length(next_beam) + 1L]] <- list(selected = trial,
-          cost = state$cost + value + track_cost(trial) - prior_track_cost)
+          cost = state$cost + value + trial_track_cost[a] - prior_track_cost)
       }
       if (length(next_beam) >= beam_width) {
         scores <- vapply(next_beam, `[[`, numeric(1), "cost")
@@ -412,11 +442,9 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
   for (i in c(seq_len(n), rev(seq_len(n)))) {
     others <- setdiff(seq_len(n), i)
     scores <- marginal(i, others)
-    for (a in which(is.finite(scores))) {
-      trial <- selected
-      trial[i] <- a
-      scores[a] <- scores[a] + track_cost(trial)
-    }
+    partial <- selected
+    partial[i] <- 0L
+    scores <- scores + with_track(used_tracks(partial), tracks[[i]])
     a <- which.min(scores)
     if (length(a) && scores[a] + .25 < scores[selected[i]]) selected[i] <- a
   }

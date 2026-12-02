@@ -1,5 +1,10 @@
 # ggchord 0.50.0 (development)
 
+- Dense circular maps reuse feature-edge attachments and pairwise
+  collision scores while fitting labels. When a label changes placement
+  and the next extrapolated scale would jump farther than the last
+  measured step, device fitting continues from the measured panel size.
+
 - Exterior contour labels reserve room for the text separately from the
   radial part of the leader. Automatic routing favours a short first leg
   and separates bends that would visually merge with neighbouring lines.

@@ -13,10 +13,20 @@ ggchord_label_choice_conflicts <- function(choices, requests) {
   placed <- which(vapply(choices, function(x) NROW(x$box) > 0L, logical(1)))
   if (length(placed) < 2L) return(out)
   ids <- vapply(requests, function(r) r$row$request_id, character(1))
-  for (a in seq_len(length(placed) - 1L)) for (b in seq.int(a + 1L, length(placed))) {
-    i <- placed[a]; j <- placed[b]
-    if (!ggchord_boxes_overlap_any(choices[[i]]$box, choices[[j]]$box)) next
-    out[[i]] <- c(out[[i]], ids[j]); out[[j]] <- c(out[[j]], ids[i])
+  bounds <- vapply(choices[placed], function(choice) {
+    box <- choice$box
+    c(min(box$xmin), max(box$xmax), min(box$ymin), max(box$ymax))
+  }, numeric(4))
+  for (a in seq_len(length(placed) - 1L)) {
+    rest <- seq.int(a + 1L, length(placed))
+    near <- bounds[1L, a] <= bounds[2L, rest] & bounds[2L, a] >= bounds[1L, rest] &
+      bounds[3L, a] <= bounds[4L, rest] & bounds[4L, a] >= bounds[3L, rest]
+    i <- placed[a]
+    for (j in placed[rest[is.na(near) | near]]) {
+      if (!ggchord_boxes_overlap_any(choices[[i]]$box, choices[[j]]$box)) next
+      out[[i]] <- c(out[[i]], ids[j])
+      out[[j]] <- c(out[[j]], ids[i])
+    }
   }
   out
 }
@@ -28,7 +38,7 @@ ggchord_inward_stem <- function(route, normal) {
 }
 
 ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, paint,
-    leaders, crossing_cost, uniform) {
+    leaders, crossing_cost, uniform, score_route = FALSE) {
   mm <- 1 / 25.4
   radius <- sqrt(sum(r$display^2))
   point <- c(candidate$row$x, candidate$row$y) / metrics
@@ -41,6 +51,10 @@ ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, 
   length <- sum(sqrt((route$x1 - route$x0)^2 + (route$y1 - route$y0)^2))
   crossing <- ggchord_inner_leader_hits(route, paint) +
     ggchord_inner_leader_hits(leaders, ink)
+  if (score_route) {
+    candidate$route_conflicts <- crossing
+    candidate$route_cost <- 6 * crossing + .14 * length / mm
+  }
   outward <- candidate$region == "inside" && r$strategy$side == "both" && radial > radius
   bent <- isTRUE(candidate$inner_elbow) && NROW(route) == 2L
   slanted <- !bent && candidate$region == "inside" && lateral > .01 * mm
@@ -156,9 +170,9 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       r <- requests[[i]]
       original <- choices[[i]]
       radius <- sqrt(sum(r$display^2))
-      describe <- function(candidate)
+      describe <- function(candidate, score_route = FALSE)
         ggchord_inner_callout_option(candidate, r, anchors[j], shared, metrics, paint,
-          leaders, crossing_cost, same_pitch)
+          leaders, crossing_cost, same_pitch, score_route)
       initial <- describe(original)
       offset <- r$strategy$offset * mm
       delta <- shared - radius
@@ -201,10 +215,11 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         data.frame(label = r$row$label, size = r$row$size)
       frame <- ggchord_label_region_frame(r, layout, metrics)
       cache <- new.env(parent = emptyenv())
+      theta <- anchors[j] + positions$shift / positions$radius
+      x <- positions$radius * cos(theta)
+      y <- positions$radius * sin(theta)
       proposals <- lapply(seq_len(nrow(positions)), function(k) {
-        theta <- anchors[j] + positions$shift[k] / positions$radius[k]
-        slot <- data.frame(x = positions$radius[k] * cos(theta),
-          y = positions$radius[k] * sin(theta), just = .5, vjust = .5)
+        slot <- list(x = x[k], y = y[k], just = .5, vjust = .5)
         displacement <- sum((c(slot$x, slot$y) - r$display) * r$normal)
         if (abs(displacement) + 1e-8 < offset ||
             (r$strategy$side == "positive" && displacement < 0) ||
@@ -227,16 +242,13 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
             ggchord_inner_leaders_cross(route, leaders) ||
             (NROW(resources$brackets) && ggchord_inner_leaders_cross(route, resources$brackets))) return(NULL)
         candidate$route <- route
-        candidate$route_conflicts <- as.integer(ggchord_inner_leader_hits(route, paint)) +
-          as.integer(ggchord_inner_leader_hits(leaders, ggchord_label_route_boxes(candidate$box)))
-        candidate$route_cost <- 6 * candidate$route_conflicts +
-          .14 * sum(sqrt((route$x1 - route$x0)^2 + (route$y1 - route$y0)^2)) / mm
-        describe(candidate)
+        describe(candidate, score_route = TRUE)
       })
       c(list(initial), Filter(Negate(is.null), proposals))
     })
+    pair_cache <- new.env(parent = emptyenv())
     improved <- ggchord_choose_circular_callouts(options, anchors,
-      beam_width = 48L, ordered = TRUE, crossing_cost = crossing_cost)
+      beam_width = 48L, ordered = TRUE, crossing_cost = crossing_cost, pair_cache = pair_cache)
     selected <- improved %||% rep(1L, length(group))
     selection <- Map(function(pool, i) pool[[i]], options, selected)
     needs_fallback <- vapply(seq_along(group), function(j) {
@@ -268,6 +280,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         exterior$outer_seeds <- ggchord_label_outer_seeds(proposed, layout, resources)
         exterior$leaders <- leaders
       }
+      added <- FALSE
       for (j in which(can_fallback)) {
         r <- requests[[group[j]]]
         if (choices[[group[j]]]$region == "outside") next
@@ -280,9 +293,10 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         option <- ggchord_inner_callout_option(outer, r, anchors[j], shared, metrics, paint,
           leaders, crossing_cost, same_pitch)
         options[[j]][[length(options[[j]]) + 1L]] <- option
+        added <- TRUE
       }
-      improved <- ggchord_choose_circular_callouts(options, anchors,
-        beam_width = 48L, ordered = TRUE, crossing_cost = crossing_cost)
+      if (added) improved <- ggchord_choose_circular_callouts(options, anchors,
+        beam_width = 48L, ordered = TRUE, crossing_cost = crossing_cost, pair_cache = pair_cache)
     }
     if (!is.null(improved)) choices[group] <- Map(function(pool, i) pool[[i]]$candidate, options, improved)
   }

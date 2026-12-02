@@ -410,7 +410,8 @@ ggchord_project_text_boxes <- function(x, y, w, h, angles, hjust, vjust,
 # text anchor. This is shared by collision detection, leader clipping and the
 # renderer so all three use the same curved baseline and local tangents.
 ggchord_arc_text_layout <- function(text, units_per_inch = .35,
-                                     box_padding = 0, respect_justification = FALSE, line_metrics = NULL, boxes_only = FALSE) {
+                                     box_padding = 0, respect_justification = FALSE, line_metrics = NULL,
+                                     boxes_only = FALSE, compact_glyphs = FALSE) {
   if (!nrow(text)) return(list(glyphs = data.frame(), boxes =
     ggchord_text_boxes(data.frame()), owners = integer(), visible = logical()))
   glyphs <- list()
@@ -433,10 +434,11 @@ ggchord_arc_text_layout <- function(text, units_per_inch = .35,
         row <- text[i,,drop=FALSE];row$text <- lines[line]
         line_radius <- radius-direction*((length(lines)+1)/2-line)*pitch
         row$text_x <- line_radius*cos(centre);row$text_y <- line_radius*sin(centre)
-        part <- ggchord_arc_text_layout(row, units_per_inch, box_padding, respect_justification, line_metrics, boxes_only)
+        part <- ggchord_arc_text_layout(row, units_per_inch, box_padding, respect_justification,
+          line_metrics, boxes_only, compact_glyphs)
         if (nrow(part$boxes)) {
           if (!boxes_only) {
-            part$glyphs$.arc_parent_group <- text$group[i] %||% i
+            if (!compact_glyphs) part$glyphs$.arc_parent_group <- text$group[i] %||% i
             part$glyphs$.arc_line <- line
             glyphs[[length(glyphs)+1L]] <- part$glyphs
           }
@@ -504,11 +506,20 @@ ggchord_arc_text_layout <- function(text, units_per_inch = .35,
     y <- radius * sin(glyph_angle)
     angle <- rotation + string_flip
     if (!boxes_only) {
-      glyph <- text[rep(i, length(chars)), , drop = FALSE]
-      glyph$text_x <- x; glyph$text_y <- y; glyph$text_angle <- angle
-      glyph$hjust <- .5; glyph$vjust <- .5; glyph$text <- chars
-      glyph$.arc_parent_group <- text$group[i] %||% i
-      glyph$.arc_glyph_index <- seq_along(chars)
+      if (compact_glyphs) {
+        # A solver trial retains just the coordinates and text that will be
+        # painted. Preserve the row names of a replicated input row.
+        rows <- attr(text, "row.names")[i]
+        if (length(chars) > 1L) rows <- make.unique(rep(as.character(rows), length(chars)))
+        glyph <- structure(list(text_x = x, text_y = y, text_angle = angle, text = chars),
+          row.names = rows, class = "data.frame")
+      } else {
+        glyph <- text[rep(i, length(chars)), , drop = FALSE]
+        glyph$text_x <- x; glyph$text_y <- y; glyph$text_angle <- angle
+        glyph$hjust <- .5; glyph$vjust <- .5; glyph$text <- chars
+        glyph$.arc_parent_group <- text$group[i] %||% i
+        glyph$.arc_glyph_index <- seq_along(chars)
+      }
       glyphs[[length(glyphs) + 1L]] <- glyph
     }
     boxes[[length(boxes) + 1L]] <- ggchord_project_text_boxes(
@@ -565,6 +576,30 @@ ggchord_polygon_bounds <- function(polygons) {
 ggchord_boxes_hit_features <- function(boxes, polygons, source_row = NA_integer_,
                                         allow_own = FALSE, tol = .004, bounds = NULL) {
   if (!length(polygons)) return(FALSE)
+  if (!is.null(bounds) && nrow(boxes) > 1L) {
+    # In a curved word most trials are far from every feature. Eliminate
+    # polygons outside the entire word before examining individual glyphs.
+    near <- max(boxes$xmax) >= bounds$xmin - tol & min(boxes$xmin) <= bounds$xmax + tol &
+      max(boxes$ymax) >= bounds$ymin - tol & min(boxes$ymin) <= bounds$ymax + tol
+    if (!anyNA(near)) {
+      near <- which(near)
+      if (!length(near)) return(FALSE)
+      if (nrow(boxes) * as.double(length(near)) <= 2048) {
+        i <- rep(seq_len(nrow(boxes)), each = length(near))
+        j <- rep(near, nrow(boxes))
+        hit <- which(boxes$xmax[i] >= bounds$xmin[j] - tol & boxes$xmin[i] <= bounds$xmax[j] + tol &
+          boxes$ymax[i] >= bounds$ymin[j] - tol & boxes$ymin[i] <= bounds$ymax[j] + tol)
+        glyph <- i[hit]
+        for (k in unique(glyph)) {
+          if (ggchord_label_hits_features(boxes[k, , drop = FALSE], polygons[j[hit[glyph == k]]],
+              source_row, allow_own, tol)) return(TRUE)
+        }
+        return(FALSE)
+      }
+      polygons <- polygons[near]
+      bounds <- bounds[near, , drop = FALSE]
+    }
+  }
   for (i in seq_len(nrow(boxes))) {
     candidates <- polygons
     if (!is.null(bounds)) {

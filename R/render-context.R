@@ -201,6 +201,7 @@ ggchord_render_table <- function(built, force = FALSE) {
     for (pass in seq_len(passes_allowed)) {
       # Try one scalar extrapolation only for an observed circular contraction.
       if (isTRUE(source$coordinates$ggchord_circular) && is.null(context$facet_contexts) && !acceleration$attempted &&
+          is.null(acceleration$skipped_reason) &&
           length(history) >= 2L && length(context$units_per_mm) == 2L &&
           all(is.finite(context$units_per_mm)) && all(context$units_per_mm > 0) &&
           abs(diff(context$units_per_mm))/max(context$units_per_mm) < 1e-6) {
@@ -210,6 +211,14 @@ ggchord_render_table <- function(built, force = FALSE) {
         predicted <- if (is.finite(slope) && slope >= 0 && slope < .95)
           (h1[['output']]-slope*h1[['input']])/(1-slope) else NA_real_
         current <- max(context$units_per_mm)
+        # A change of label region/renderer means the two measurements
+        # straddle different layouts. When the extrapolated jump exceeds
+        # the last measured step, continue with measured panel sizes.
+        if (is.finite(predicted) && !stable_annotations &&
+            abs(predicted - current) > abs(h1[["output"]] - h1[["input"]])) {
+          acceleration$skipped_reason <- "annotation_change_beyond_measured_step"
+          predicted <- NA_real_
+        }
         if (is.finite(predicted) && predicted > 0 && predicted >= current*.5 && predicted <= current*3) {
           acceleration$attempted <- TRUE
           proposed <- context
