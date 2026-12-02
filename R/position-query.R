@@ -6,7 +6,8 @@
 #' @param from,to Coordinate spaces: source, local or display.
 #' @param axis A required x or y selector in a Dotplot.
 #' @param panel The target panel ID path in a Fusion.
-#' @param instance Optional exact display instance ID.
+#' @param instance Optional exact `instance_id` from the query result. For
+#'   wrapped character rows, each displayed line has its own instance ID.
 #' @param facet Named list of actual facet values. For display queries,
 #'   matching panels are returned with their facet keys.
 #' @inheritParams export_ggchord_layout
@@ -65,26 +66,28 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
   }
   ggchord_output_plot(leaf, caller)
   if (inherits(leaf, "ggchord_fusion")) ggchord_stop(caller, ": select a leaf panel")
-  no_instance <- is.null(instance)
-  if (!no_instance) ggchord_check_layer_id(instance)
+  if (!is.null(instance)) ggchord_check_layer_id(instance)
   dotplot <- isTRUE(leaf$coordinates$ggchord_dotplot)
   if (dotplot && is.null(axis)) ggchord_stop(caller, ": supply a Dotplot axis")
   if (!dotplot && !is.null(axis)) ggchord_stop(caller, ": axis applies only to Dotplot")
   if (dotplot) axis <- ggchord_match_arg(axis, c("x", "y"))
-  reference <- ggchord_query_reference(leaf, axis)
-  if (!no_instance && !instance %in% reference$instance_id)
-    ggchord_stop(caller, ": unknown instance '", instance, "'")
-  if (!no_instance) reference <- reference[reference$instance_id == instance, , drop = FALSE]
   input_pos <- if (from == "display") if (dotplot) axis else c("x", "y") else fields[[from]][2L]
   if (!all(vapply(data[input_pos], function(x)
       is.numeric(x) && all(is.finite(x) | is.na(x)), logical(1))))
     ggchord_stop(caller, ": query positions must be finite numbers or NA")
   failure <- NULL
   context <- NULL
+  recorded_leaf <- NULL
+  if (!is.null(snapshot)) {
+    result <- snapshot$result
+    recorded_leaf <- if (!length(path)) result$leaf else result$leaves[[ggchord_fusion_path_key(path)]]
+  }
+  reference <- ggchord_query_reference(leaf, axis, recorded_leaf$layout$character_data)
+  if (!is.null(instance) && !instance %in% reference$instance_id)
+    ggchord_stop(caller, ": unknown instance '", instance, "'")
   if (needs_display && !is.null(request$size)) {
     if (!is.null(snapshot)) {
-      result <- snapshot$result
-      context <- if (!length(path)) result$leaf else result$leaves[[ggchord_fusion_path_key(path)]]
+      context <- recorded_leaf
       for (issue in snapshot$failures)
         if (is.null(issue$layer_id) && identical(head(path, length(issue$path)), issue$path))
           failure <- issue$message
@@ -103,10 +106,10 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
     })
     if (!is.null(context) && !identical(context$context$status, "measured")) context <- NULL
   }
-  if (isTRUE(context$layout$character)) {
+  if (is.null(snapshot) && isTRUE(context$layout$character))
     reference <- ggchord_query_character_reference(context$layout$character_data)
-    if (!no_instance) reference <- reference[reference$instance_id == instance, , drop = FALSE]
-  }
+  if (!is.null(instance))
+    reference <- reference[reference$instance_id == instance, , drop = FALSE]
   measurement <- ggchord_output_measurement(request, !is.null(context), failure,
     actual = attr(context, "measurement_device"))
   empty <- data.frame(input_row = integer(), source_accver = character(),
@@ -166,13 +169,22 @@ ggchord_query_clone <- function(plot) {
 }
 
 ggchord_query_character_reference <- function(data) data.frame(
-  accver = as.character(data$accver), instance_id = data$display_row %||% as.character(data$accver),
+  accver = as.character(data$accver), instance_id = data$display_row,
   source_accver = data$source_accver, source_position = data$source_position,
   pos = data$alignment_column, sequence_unit = data$sequence_unit, is_gap = data$is_gap)
 
-ggchord_query_reference <- function(plot, axis) {
-  data <- plot$ggchord_alignment
-  if (!is.null(data)) return(ggchord_query_character_reference(data))
+ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
+  if (!is.null(measured_cells)) return(ggchord_query_character_reference(measured_cells))
+  cells <- plot$ggchord_alignment
+  if (!is.null(cells)) {
+    # Registered residue layers share their wrap width and origin. Their row
+    # IDs can also be resolved for source/local queries without a device.
+    residues <- Filter(function(layer) inherits(layer$geom, "GeomResidue"), plot$layers)
+    width <- if (length(residues)) residues[[1L]]$geom_params$line_width
+    cells$display_row <- if (is.null(width)) as.character(cells$accver) else
+      as.character(ggchord_residue_wrap(cells$alignment_column, cells$accver, width)$row)
+    return(ggchord_query_character_reference(cells))
+  }
   plot <- ggchord_configure_layout(ggchord_resolve_reference(plot))
   seqs <- plot$ggchord$data$seq_data
   layout <- plot$ggchord$sequence_layout

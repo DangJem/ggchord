@@ -33,7 +33,8 @@ x/y in normalised panel coordinates, according to from.}
 
 \item{panel}{The target panel ID path in a Fusion.}
 
-\item{instance}{Optional exact display instance ID.}
+\item{instance}{Optional exact \code{instance_id} from the query result. For
+wrapped character rows, each displayed line has its own instance ID.}
 
 \item{width, height}{Optional target device dimensions, specified together.}
 
