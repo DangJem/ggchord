@@ -128,13 +128,20 @@ compute_chord_geometry_prepared <- function(plot) {
   plot <- ggchord_resolve_feature_geometry_context(plot)
   geometry_cache <- new.env(parent = emptyenv())
   plan <- chord$body_position_plan %||% ggchord_plan_body_positions(plot, geometry_cache)
-  layout <- ggchord_geometry_with_body_plan(plot, plan, geometry_cache)
+  # A gap trial can move one or more inner lanes on the same reference.
+  # Share label work only within these trials at one physical scale.
+  inner <- Filter(function(unit) identical(unit$strategy, "plasmid_inside"), plan$units)
+  centres <- split(vapply(inner, `[[`, numeric(1), "center"),
+    vapply(inner, `[[`, character(1), "sid"))
+  gap_cache <- if (any(vapply(centres, function(x) length(unique(x)) > 1L, logical(1))))
+    new.env(parent = emptyenv())
+  layout <- ggchord_geometry_with_body_plan(plot, plan, geometry_cache, gap_cache)
   if (NROW(layout$plasmid_gap_feedback))
-    layout <- ggchord_retry_plasmid_gaps(plot, plan, layout)
+    layout <- ggchord_retry_plasmid_gaps(plot, plan, layout, gap_cache)
   ggchord_finish_inner_bends(plot, layout)
 }
 
-ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache) {
+ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cache = NULL) {
   chord <- plot$ggchord
   plot$ggchord$body_position_plan <- plan
   avoid_requested <- any(vapply(plot$layers, function(layer) {
@@ -549,7 +556,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache) {
   primary$axis_ticks <- ggchord_space_axis_endpoints(primary)
   label_ids <- names(groups)[group_type == "domain_label"]
   if (length(label_ids))
-    primary <- ggchord_solve_domain_labels(plot, primary, groups[label_ids], inputs)
+    primary <- ggchord_solve_domain_labels(plot, primary, groups[label_ids], inputs, gap_cache)
   primary$axis_heading <- ggchord_axis_heading(plot, primary)
   primary$axis_geometry <- ggchord_axis_geometry(primary)
   if (isTRUE(chord$sequence_layout$auto_row_gap) ||

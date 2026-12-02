@@ -1,5 +1,10 @@
 # ggchord 0.50.0 (development)
 
+- Widening the gap between plasmid tracks now reuses unaffected label
+  placements, leader routes and circular candidate slots at the same
+  device scale. Changes to a neighbouring feature or label invalidate
+  candidates in both the space it occupied and the space it now occupies.
+
 - Dense circular maps reuse feature-edge attachments and pairwise
   collision scores while fitting labels. When a label changes placement
   and the next extrapolated scale would jump farther than the last

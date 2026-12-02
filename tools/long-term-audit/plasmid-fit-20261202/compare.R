@@ -1,5 +1,6 @@
 # Rscript --vanilla compare.R RESULTS MANIFEST REPORT_DIRECTORY [CASE]
-# RESULTS has previous/readme and baseline/{case}, optimized/{case} from render.R.
+# RESULTS has baseline/{case} and optimized/{case} from render.R. It can also
+# include previous/readme when comparing the fit history of three versions.
 args <- commandArgs(TRUE)
 stopifnot(length(args) %in% 3:4)
 results <- args[1L]
@@ -26,13 +27,14 @@ dense_trace <- function(version) {
   fit$version <- version
   fit[c("version", setdiff(names(fit), "version"))]
 }
-versions <- c("previous", "baseline", "optimized")
+pair <- c("baseline", "optimized")
+versions <- c(if (file.exists(artifact("previous", "readme", "-fit.csv"))) "previous", pair)
 
 compare_case <- function(case) {
   before <- layout("baseline", case)
   after <- layout("optimized", case)
-  times <- lapply(versions[-1L], stages, case = case)
-  pngs <- vapply(versions[-1L], artifact, "", case = case, suffix = ".png")
+  times <- lapply(pair, stages, case = case)
+  pngs <- vapply(pair, artifact, "", case = case, suffix = ".png")
   hashes <- vapply(pngs, digest::digest, "", algo = "sha256", file = TRUE)
   same_pixels <- identical(unname(hashes[1L]), unname(hashes[2L])) ||
     identical(png::readPNG(pngs[1L], native = TRUE), png::readPNG(pngs[2L], native = TRUE))

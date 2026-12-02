@@ -406,6 +406,96 @@ ggchord_project_text_boxes <- function(x, y, w, h, angles, hjust, vjust,
   do.call(data.frame, columns)
 }
 
+# Project a line of glyphs, or corresponding glyphs from several trial slots.
+ggchord_arc_glyph_positions <- function(radius, centre_angle, orientation, along) {
+  increasing_tangent <- (centre_angle * 180 / pi + 90) %% 360
+  centre_orientation <- orientation %% 360
+  orientation_delta <- abs((centre_orientation - increasing_tangent + 180) %%
+    360 - 180)
+  direction <- 1 - 2 * (orientation_delta > 90)
+  glyph_angle <- centre_angle + direction * along / pmax.int(radius, .1)
+  rotation <- glyph_angle * 180 / pi + 90 * direction
+  # Decide readability once for the complete string.  Normalising every
+  # glyph independently made labels that cross a quadrant boundary reverse
+  # direction part-way through a word.
+  centre_rotation <- centre_angle * 180 / pi +
+    90 * direction
+  centre_upright <- ggchord_normalize_text_orientation(
+    centre_rotation, .5
+  )
+  string_flip <- ((centre_upright$angle - centre_rotation + 180) %% 360) - 180
+  x <- radius * cos(glyph_angle)
+  y <- radius * sin(glyph_angle)
+  angle <- rotation + string_flip
+  list(x = x, y = y, angle = angle)
+}
+
+# Reject a whole arc slot as soon as any one of its glyphs is known to
+# leave its annulus or touch occupied text. Unresolved slots proceed in
+# their original order through the complete polygon and route checks.
+ggchord_arc_trial_slots <- function(x, y, request, variant, frame, scale,
+                                    padding, cache, occupied) {
+  slots <- seq_along(x)
+  label <- variant$label
+  if (length(slots) < 12L || !nzchar(label) || grepl("\n", label, fixed = TRUE) ||
+      nchar(label) > 128L) return(slots)
+  if (is.null(cache$lines[[label]])) {
+    sample <- request$row[intersect(c("family", "fontface", "lineheight", ".axis_plotmath"),
+      names(request$row))]
+    sample$text <- label
+    sample$size <- variant$size
+    sample$text_x <- 1
+    sample$text_y <- 0
+    sample$text_angle <- 90
+    ggchord_arc_text_layout(sample, units_per_inch = 1, line_metrics = cache, boxes_only = TRUE)
+  }
+  glyph <- cache$lines[[label]]
+  if (!length(glyph$along)) return(slots)
+  radius <- sqrt(x^2 + y^2)
+  # At a tangential glyph the inner edge is half its height closer to
+  # the origin. The farthest point is a corner. Scale bounds make the
+  # rejection conservative on panels with unequal native x/y metrics.
+  half_height <- glyph$height / 2 + padding
+  tallest <- which.max(half_height)
+  if (!length(tallest) || any(!is.finite(half_height))) return(slots)
+  corridor <- request$inner_corridor
+  lower <- if (length(corridor)) corridor[1L] else 0
+  upper <- if (length(corridor)) min(frame$inner, corridor[2L]) else frame$inner
+  margin <- 1e-9 * max(1, upper, max(radius) * max(scale))
+  inner <- pmax.int(0, radius - half_height[tallest]) * max(scale)
+  outer <- sqrt((radius + half_height[tallest])^2 +
+    (glyph$width[tallest] / 2 + padding)^2) * min(scale)
+  slots <- slots[inner >= lower - margin & outer <= upper + margin]
+  if (!length(slots) || !NROW(occupied)) return(slots)
+
+  # A handful of letters can prove a collision without building a row
+  # of rendering metadata for every rejected slot. Bound the work even
+  # for long names, and let the normal solver check all remaining glyphs.
+  probe <- unique(round(seq(1L, length(glyph$along), length.out = min(5L, length(glyph$along)))))
+  angle <- atan2(y[slots], x[slots])
+  orientation <- request$row$angle
+  if (is.na(orientation)) orientation <- ggchord_normalize_text_orientation(
+    angle * 180 / pi + 90, rep(.5, length(slots)))$angle
+  slot <- rep(seq_along(slots), each = length(probe))
+  letter <- rep(probe, times = length(slots))
+  ink <- ggchord_arc_glyph_positions(radius[slots][slot], angle[slot],
+    rep_len(orientation, length(slots))[slot], glyph$along[letter])
+  box <- ggchord_project_text_boxes(ink$x, ink$y, glyph$width[letter],
+    glyph$height[letter], ink$angle * pi / 180, .5, .5, 1, padding)
+  near <- which(min(box$xmin) <= occupied$xmax & max(box$xmax) >= occupied$xmin &
+    min(box$ymin) <= occupied$ymax & max(box$ymax) >= occupied$ymin)
+  blocked <- rep(FALSE, length(slots))
+  for (j in near) {
+    i <- which(!blocked[slot] & box$xmin <= occupied$xmax[j] & box$xmax >= occupied$xmin[j] &
+      box$ymin <= occupied$ymax[j] & box$ymax >= occupied$ymin[j])
+    if (length(i)) {
+      hit <- ggchord_box_pairs_overlap(box, occupied, i, rep.int(j, length(i)))
+      blocked[slot[i[hit]]] <- TRUE
+    }
+  }
+  slots[!blocked]
+}
+
 # Lay one or more labels out glyph by glyph on the circle selected by their
 # text anchor. This is shared by collision detection, leader clipping and the
 # renderer so all three use the same curved baseline and local tangents.
@@ -486,25 +576,10 @@ ggchord_arc_text_layout <- function(text, units_per_inch = .35,
     if (respect_justification) along <- along + (.5 - text$hjust[i]) * metrics$total
     radius <- sqrt(text$text_x[i]^2 + text$text_y[i]^2)
     centre_angle <- atan2(text$text_y[i], text$text_x[i])
-    increasing_tangent <- (centre_angle * 180 / pi + 90) %% 360
-    centre_orientation <- text$text_angle[i] %% 360
-    orientation_delta <- abs((centre_orientation - increasing_tangent + 180) %%
-      360 - 180)
-    direction <- if (orientation_delta > 90) -1 else 1
-    glyph_angle <- centre_angle + direction * along / max(radius, .1)
-    rotation <- glyph_angle * 180 / pi + if (direction > 0) 90 else -90
-    # Decide readability once for the complete string.  Normalising every
-    # glyph independently made labels that cross a quadrant boundary reverse
-    # direction part-way through a word.
-    centre_rotation <- centre_angle * 180 / pi +
-      if (direction > 0) 90 else -90
-    centre_upright <- ggchord_normalize_text_orientation(
-      centre_rotation, .5
-    )
-    string_flip <- ((centre_upright$angle - centre_rotation + 180) %% 360) - 180
-    x <- radius * cos(glyph_angle)
-    y <- radius * sin(glyph_angle)
-    angle <- rotation + string_flip
+    placement <- ggchord_arc_glyph_positions(radius, centre_angle, text$text_angle[i], along)
+    x <- placement$x
+    y <- placement$y
+    angle <- placement$angle
     if (!boxes_only) {
       if (compact_glyphs) {
         # A solver trial retains just the coordinates and text that will be

@@ -437,6 +437,19 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
   rows <- requests[eligible]
   key <- enc2utf8(vapply(rows, function(r) r$row$request_id, character(1)))
   rows <- rows[order(key, method = "radix")]
+  cache <- resources$gap_cache
+  canvas <- ggchord_render_dimensions()
+  if (!is.null(cache)) {
+    # Several queues can be tried during one pass. Changing even one source
+    # can displace its neighbours, so compare the entire ordered input.
+    fields <- c("row", "collective", "strategy", "outer_size", "kind", "role",
+      "leader", "has_fill", "fontface_explicit", "xy")
+    inputs <- list(lapply(rows, `[`, fields), layout$backbone_bounds,
+      resources$metrics, resources$outside, canvas)
+    key <- as.character(length(rows))
+    saved <- cache$seeds[[key]]
+    if (!is.null(saved) && identical(saved$inputs, inputs)) return(saved$output)
+  }
   tasks <- ggchord_rbind_fill(lapply(seq_along(rows), function(i) {
     r <- rows[[i]]
     d <- r$row
@@ -476,7 +489,6 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
   radius <- sqrt(tasks$root_x^2 + tasks$root_y^2)
   tasks$direction_x <- tasks$root_x / pmax(radius, 1e-8)
   tasks$direction_y <- tasks$root_y / pmax(radius, 1e-8)
-  canvas <- ggchord_render_dimensions()
   out <- list()
   for (at in split(seq_along(rows), interaction(tasks$accver, tasks$contour, drop = TRUE))) {
     local <- tasks[at, , drop = FALSE]
@@ -497,6 +509,7 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
         along_axis = if (d$side %in% c("left", "right")) 2L else 1L)
     }
   }
+  if (!is.null(cache)) cache$seeds[[key]] <- list(inputs = inputs, output = out)
   out
 }
 
@@ -965,7 +978,7 @@ ggchord_label_leader_lateral <- function(route, normal) {
 }
 
 ggchord_label_pick <- function(request, layout, resources, occupied, radial_only = FALSE,
-    inward_elbow = FALSE) {
+    inward_elbow = FALSE, witness = NULL) {
   strategy <- request$strategy
   frame <- ggchord_label_region_frame(request, layout, resources$metrics)
   own <- which(resources$polygon_owners %in% request$record$anchor_owner &
@@ -1084,6 +1097,20 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
       route_budget <- if (match(region, request$regions) < length(request$regions)) 8L else 24L
       valid <- !is.na(slots$x) & !is.na(slots$y) & !is.na(slots$just) &
         !is.na(slots$vjust) & !is.na(slots$arrangement)
+      blocked <- logical(nrow(slots))
+      # The elbow repair accepts only a clear winner in this one region.
+      # Preserve original slot indices and the normal inward/outward stopping
+      # order. Wrapped or self-winding labels keep the individual checks.
+      if (inward_elbow && identical(request$regions, "inside") && renderer == "arc" &&
+          !request$allow_overlap && all(valid) && nrow(slots) >= 12L) {
+        available <- ggchord_arc_trial_slots(slots$x, slots$y, request, variant,
+          frame, resources$metrics, padding, arc_cache, occupied)
+        line <- arc_cache$lines[[variant$label]]
+        if (length(line$total) && line$total < 2 * pi * frame$inner / min(resources$metrics)) {
+          blocked[] <- TRUE
+          blocked[available] <- FALSE
+        }
+      }
       for (j in which(valid)) {
         slot <- list(x = slots$x[j], y = slots$y[j], just = slots$just[j], vjust = slots$vjust[j])
         displacement <- sum((c(slot$x, slot$y) - request$display) * request$normal)
@@ -1097,6 +1124,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
         }
         if (region != "on_feature" && region != "fixed" &&
             abs(displacement) + 1e-8 < strategy$offset / 25.4) next
+        if (blocked[j]) next
         candidate <- ggchord_label_candidate(request, slot, orientation, renderer, fontface,
           resources$metrics, variant, dimensions, padding, arc_cache)
         if (identical(candidate$reason, "arc_self_overlap")) {
@@ -1151,7 +1179,10 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
         candidate$conflicts <- unique(conflicts$request_id)
         if (!NROW(conflicts)) {
           if (candidate$contained || request$center || request$leader == "none" ||
-              (region == "fixed" && request$leader == "auto")) return(candidate)
+              (region == "fixed" && request$leader == "auto")) {
+            if (!is.null(witness)) witness$first <- j == 1L && v == 1L && region == request$regions[1L]
+            return(candidate)
+          }
           path <- ggchord_label_leader_geometry(request, candidate, layout, resources)
           route <- ggchord_annotation_segments(path$line, resources$metrics)
           if (NROW(resources$brackets) && ggchord_inner_leaders_cross(route, resources$brackets)) {
@@ -1183,6 +1214,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
               (lateral < .01 / 25.4 || candidate$inner_elbow)) {
             if (!is.null(routed_best) && preference_cost(routed_best) < preference_cost(candidate))
               return(routed_best)
+            if (!is.null(witness)) witness$first <- j == 1L && v == 1L && region == request$regions[1L]
             return(candidate)
           }
           if (feasible >= route_budget) break
@@ -1364,7 +1396,45 @@ ggchord_label_gap_request <- function(request, crossed = FALSE) {
     height_mm = height + request$strategy$padding, crossed = crossed)
 }
 
-ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
+# Only the first slot of the first variant/region is independent of earlier
+# rejected alternatives. Reuse it if its generation inputs still match and
+# today's occupied boxes, routes and physical obstacles still leave it clear.
+ggchord_label_pick_inputs <- function(request, layout, resources) {
+  request$attachments <- NULL
+  first <- request$regions[1L]
+  own <- which(resources$polygon_owners %in% request$record$anchor_owner &
+    resources$polygons_source_rows %in% request$matched)
+  list(request = request, polygons = resources$polygons[own],
+    frame = ggchord_label_region_frame(request, layout, resources$metrics),
+    metrics = resources$metrics, center = resources$center_radius,
+    seed = if (first == "outside") resources$outer_seeds[[request$row$request_id]],
+    tracks = if (first == "inside") resources$inner_tracks[[request$row$accver]],
+    neighbours = if (first == "inside") resources$inner_neighbours[[request$row$request_id]])
+}
+
+ggchord_label_reuse_pick <- function(request, layout, resources, occupied, entry) {
+  if (is.null(entry)) return(NULL)
+  inputs <- ggchord_label_pick_inputs(request, layout, resources)
+  if (!identical(inputs, entry$inputs)) return(NULL)
+  candidate <- entry$winner
+  box <- candidate$box
+  exempt <- if (candidate$contained) which(resources$polygon_owners %in% request$record$anchor_owner &
+    resources$polygons_source_rows %in% request$matched) else integer()
+  if (!is.null(ggchord_label_hard_failure(request, box, candidate$region, inputs$frame,
+        resources, exempt)) || ggchord_boxes_overlap_any(box, occupied)) return(NULL)
+  route <- candidate$route
+  if (NROW(route)) {
+    segments <- route
+    names(segments) <- c("x1", "y1", "x2", "y2")
+    if ((NROW(resources$brackets) && ggchord_inner_leaders_cross(route, resources$brackets)) ||
+        ggchord_external_route_crossing_count(segments, as.matrix(resources$leaders)) > 0L ||
+        ggchord_inner_leader_hits(route, ggchord_label_route_boxes(occupied)) ||
+        ggchord_inner_leader_hits(resources$leaders, ggchord_label_route_boxes(box))) return(NULL)
+  }
+  candidate
+}
+
+ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache = NULL) {
   requests <- lapply(names(groups), function(id) {
     layer <- plot$layers[[groups[[id]][1L]]]
     p <- layer$ggchord_params
@@ -1380,6 +1450,7 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
   if (!length(requests)) return(layout)
   metrics <- ggchord_annotation_metric(layout) * 25.4
   resources <- ggchord_label_hard_resources(plot, layout, metrics)
+  resources$gap_cache <- gap_cache
   resources$outside <- ggchord_annotation_policy(plot)$outside
   corridors <- if (isTRUE(layout$circular)) ggchord_label_owner_corridors(plot, layout)
   if (any(vapply(requests, function(r) !is.null(r$collective), logical(1)))) {
@@ -1434,7 +1505,15 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
     chosen <- vector("list", length(requests))
     for (i in sequence) {
       request <- requests[[i]]
-      candidate <- ggchord_label_pick(request, layout, fixed, occupied)
+      candidate <- NULL
+      if (!is.null(gap_cache)) candidate <- ggchord_label_reuse_pick(
+        request, layout, fixed, occupied, gap_cache$picks[[ids[i]]])
+      if (is.null(candidate)) {
+        witness <- if (!is.null(gap_cache)) new.env(parent = emptyenv())
+        candidate <- ggchord_label_pick(request, layout, fixed, occupied, witness = witness)
+        if (isTRUE(witness$first)) gap_cache$picks[[ids[i]]] <- list(
+          inputs = ggchord_label_pick_inputs(request, layout, fixed), winner = candidate)
+      }
       if (is.null(candidate$row) && "inside" %in% request$regions &&
           is.finite(ggchord_label_inner_depth(request, sqrt(sum(request$display^2))))) {
         request$allow_deep_inside <- TRUE

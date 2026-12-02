@@ -1313,7 +1313,7 @@ ggchord_plan_body_positions <- function(plot, cache) {
 
 # Retry one occupied annulus at a time. Translate the remaining inward
 # lanes together so widening this gap preserves their mutual clearances.
-ggchord_retry_plasmid_gaps <- function(plot, plan, layout) {
+ggchord_retry_plasmid_gaps <- function(plot, plan, layout, gap_cache = NULL) {
   placed_ids <- function(layout) {
     positions <- layout$annotation_positions
     positions$request_id[positions$status %in% c("placed", "overlap_allowed")]
@@ -1377,7 +1377,7 @@ ggchord_retry_plasmid_gaps <- function(plot, plan, layout) {
         }
       }
       if (is.null(candidate)) break
-      trial <- ggchord_geometry_with_body_plan(plot, candidate, new.env(parent = emptyenv()))
+      trial <- ggchord_geometry_with_body_plan(plot, candidate, new.env(parent = emptyenv()), gap_cache)
       visible <- placed_ids(trial)
       trial_crossings <- crossings(trial)
       gained <- length(visible) > length(retained) || trial_crossings < text_crossings
