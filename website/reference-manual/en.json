@@ -90,7 +90,7 @@
         }
       ],
       "value": "A ggchord object (inherits from ggplot) to which geom_* layers can be added with +",
-      "details": "Supply one complete reference at plot level or declare it with a complete explicit `geom_seq(data = ...)` table. With a plot-level reference, a backbone may reuse all or a consistent subset of it. Without one, repeated backbone declarations must describe the same complete reference. The reference is resolved before drawing.\n\nObservation layers use their own data or inherit the plot-level data. A reference supplied only through a backbone does not become the plot data. Inherited mappings are evaluated in each layer's data. Use `layout_sequences(order = ...)` to change the default reference order. The default coordinate projection is Chord.\n\nOrdinary visual scales train together across layers by aesthetic, following ggplot2. Layer IDs identify the layers for references and export. Use `scale_for()` to train a scale on selected layers or tracks, and `scales_ggchord()` to use the traditional palettes.",
+      "details": "Supply one complete reference at plot level or declare it with a complete explicit `geom_seq(data = ...)` table. With a plot-level reference, a backbone may reuse all or a consistent subset of it. Without one, repeated backbone declarations must describe the same complete reference. The reference is resolved before drawing.\n\nObservation layers use their own data or inherit the plot-level data. A reference supplied only through a backbone does not become the plot data. Inherited mappings are evaluated in each layer's data. Use `layout_sequences(order = ...)` to change the default reference order. The default coordinate projection is Chord.\n\nOrdinary visual scales train together across layers by aesthetic, following ggplot2. Layer IDs identify the layers for references and export. Use `scale_for()` to train a scale on selected layers or tracks, and `scales_ggchord()` to use the traditional palettes.\n\nIn visual mappings, `.data$type` reads the layer column and `.env$type` reads the variable from the mapping environment.",
       "errors": "Conflicting reference lengths, units or topology are errors. A graph without a complete reference cannot infer lengths from feature or link positions.",
       "roles": [],
       "example_setup": ""
@@ -1640,12 +1640,12 @@
           "description": "Observation table or a data function. For ggchord layers, provide the required data-role columns."
         },
         {
-          "format": "Stat / character",
-          "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
+          "format": "identity",
+          "description": "Use the identity Stat to draw each original HSP."
         },
         {
           "format": "identity",
-          "description": "A compatible Position for placement of the layer geometry."
+          "description": "Use the identity Position to preserve the projected endpoints."
         },
         {
           "format": "named arguments",
@@ -1669,7 +1669,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Project each HSP's query and subject endpoints onto two source axes. The output represents the supplied interval correspondence, preserving direction and row identity.",
+      "details": "Project each HSP's query and subject endpoints onto two source axes. The output represents the supplied interval correspondence, preserving direction and row identity.\n\nBoth intervals use ordered, one-based integer endpoints within their own references. Supply biological strand evidence or relative direction. Use a ribbon to show an envelope spanning multiple HSPs.",
       "errors": "Use a Dotplot with valid references on each axis. Source bounds and units must be compatible.",
       "roles": [
         "Reference identities that locate source observations.",
@@ -3231,7 +3231,7 @@
         }
       ],
       "value": "A report with section-level availability, operation, inputs, lineage, issues, changes and metadata.",
-      "details": "Inspect the source evidence, issues or transformation report available on a data object. A plain data frame can expose its explicit provenance columns in the lineage section. The available sections are `operation`, `inputs`, `lineage`, `issues`, `changes` and `metadata`.",
+      "details": "Inspect the source evidence, issues or transformation report available on a data object. A plain data frame can expose its explicit provenance columns in the lineage section. The available sections are `operation`, `inputs`, `lineage`, `issues`, `changes` and `metadata`.\n\nOn a filtered, deduplicated or summarized link table, lineage follows the current row order when the source member column is retained. The changes section describes the recorded operation. For summaries with source locations, `source_member_locations` identifies the file, line or other location for each member.",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -3356,7 +3356,7 @@
         }
       ],
       "value": "A table with envelope spans, source members, and summary indicators.",
-      "details": "Merge only compatible directions and window gaps on both references. Retain the source members and separate any explicit summary statistics.",
+      "details": "Merge only compatible directions and window gaps on both references. Retain the source members and separate any explicit summary statistics.\n\nA previously summarized interval retains its source membership and summary status when it passes through another merge or bundle on its own. Where source locations are available, `source_member_locations` distinguishes identical row numbers from different files.",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -4505,7 +4505,7 @@
         },
         {
           "format": "instance ID / NULL",
-          "description": "Optional exact display instance ID."
+          "description": "Select an exact instance_id returned for this layout, including the displayed line of a wrapped character row. NULL returns all matches."
         },
         {
           "format": "positive number / NULL",

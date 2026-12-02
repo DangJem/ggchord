@@ -12,6 +12,9 @@
 #' tables. Each drawing layer uses its own observation table. [data_report()]
 #' retrieves source information and operation results, including the members
 #' of aggregated relationships and the original positions of focused windows.
+#' Filtering or reordering a link result keeps each row's source members
+#' with that row. Merging or bundling an existing summary preserves its
+#' identity as a summary, even in a group containing only that row.
 #' Annotation reports distinguish original rows, entities and segments.
 #' Without a source-backed or supplied identifier, entity keys are local to
 #' the input table. Track location tables can describe intervals or points

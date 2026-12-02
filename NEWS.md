@@ -1,5 +1,19 @@
 # ggchord 0.50.0 (development)
 
+- Link filtering and deduplication keep source members with their rows.
+  After sorting or subsetting the result, `data_report()` and source-stage
+  exports identify the members in the current row order. Repeated merging
+  or bundling preserves the membership and summary status of an envelope.
+  In a summary of records with source locations, `source_member_locations`
+  distinguishes matching row numbers from different files.
+- Dotplots reject unordered, fractional or out-of-bounds HSP endpoints
+  and aggregated intervals. Biological strand and the orientation of
+  each display axis determine the slope of an observed HSP.
+- Position queries accept the instance IDs they return for wrapped
+  character rows, including queries against a measured layout.
+- Visual mappings resolve `.env` in the mapping environment and `.data`
+  in the layer table. Staged mappings retain their ggplot2 evaluation stage.
+
 - Circular layout fitting reuses device-specific font measurements and
   builds only the panel frame during intermediate fits of single-panel
   circular maps with built-in layers. Dense layouts check nearby backbone
@@ -440,8 +454,8 @@
 - Updated data adapters, validation and the 16 readers to expose stable
   reference identities, canonical coordinate roles and source reports.
 - Fusion arranges named plots and can display either observed relationships
-  or zoom decorations. Layout export reports four stages with explicit
-  availability and measurement status. Position queries address source,
+  or zoom decorations. Layout export reports availability and measurement
+  status for the requested stages. Position queries address source,
   local and display coordinates.
 - Updated the function help, paired tutorials and README figures for the
   rewritten API.

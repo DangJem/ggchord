@@ -17,7 +17,9 @@ a Position for local placement and a label layout for text arrangement.
 For Dotplot, \code{\link[=layout_dotplot]{layout_dotplot()}} defines the query and subject axes.
 The native ggplot2 facet functions divide observations among panels.
 
-Use the ordinary ggplot2 aesthetics and visual scales. \code{\link[=scale_for]{scale_for()}}
+Use ordinary ggplot2 aesthetics and visual scales. In a visual mapping,
+\code{.data$type} reads the layer's column and
+\code{.env$type} reads the variable in the mapping's environment. \code{\link[=scale_for]{scale_for()}}
 assigns a separate visual scale to explicitly named layers.
 \code{\link[=layout_track]{layout_track()}} declares a physical container, \code{\link[ggplot2:scale_y_continuous]{scale_y_continuous()}}
 controls its numerical height, and \code{\link[=guide_track_axis]{guide_track_axis()}} explains the
@@ -36,8 +38,10 @@ display instance and Fusion panel path have separate identities.
 
 \section{Reproducible output}{
 
-\code{\link[=export_ggchord_layout]{export_ggchord_layout()}} reports source, mapped, statistical and
-geometric stages with their availability and measurement conditions.
+\code{\link[=export_ggchord_layout]{export_ggchord_layout()}} reports availability for the five stages
+\code{source}, \code{mapped}, \code{statistic}, \code{position} and \code{geometry}.
+Position records describe logical placements. Supply output dimensions
+to inspect the rendered geometry, or reuse \code{\link[=measure_ggchord_layout]{measure_ggchord_layout()}}.
 \code{\link[=map_ggchord_position]{map_ggchord_position()}} queries source, local and display coordinates.
 Preview a composition at saved dimensions with \code{\link[=view_ggchord]{view_ggchord()}} and
 save it with \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}.

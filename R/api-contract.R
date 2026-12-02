@@ -12,7 +12,9 @@
 #' For Dotplot, [layout_dotplot()] defines the query and subject axes.
 #' The native ggplot2 facet functions divide observations among panels.
 #'
-#' Use the ordinary ggplot2 aesthetics and visual scales. [scale_for()]
+#' Use ordinary ggplot2 aesthetics and visual scales. In a visual mapping,
+#' `.data$type` reads the layer's column and
+#' `.env$type` reads the variable in the mapping's environment. [scale_for()]
 #' assigns a separate visual scale to explicitly named layers.
 #' [layout_track()] declares a physical container, [`scale_y_continuous()`][ggplot2::scale_y_continuous]
 #' controls its numerical height, and [guide_track_axis()] explains the
@@ -27,8 +29,10 @@
 #' display instance and Fusion panel path have separate identities.
 #'
 #' @section Reproducible output:
-#' [export_ggchord_layout()] reports source, mapped, statistical and
-#' geometric stages with their availability and measurement conditions.
+#' [export_ggchord_layout()] reports availability for the five stages
+#' `source`, `mapped`, `statistic`, `position` and `geometry`.
+#' Position records describe logical placements. Supply output dimensions
+#' to inspect the rendered geometry, or reuse [measure_ggchord_layout()].
 #' [map_ggchord_position()] queries source, local and display coordinates.
 #' Preview a composition at saved dimensions with [view_ggchord()] and
 #' save it with [ggplot2::ggsave()].

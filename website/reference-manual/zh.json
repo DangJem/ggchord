@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f28e753ccdac13d324719d970bc1f5f5006969b4b4aa684142ef78694582a09d",
+  "source_sha256": "dfdfd95801f0b549769b0aa0e46e065904a1e128e5a5e67237083d0f8effaf8b",
   "description": "按绘图问题或函数查阅 API。索引每行对应一篇主题文档，并列出该文档涵盖的函数。",
   "groups": {
     "construct": {
@@ -91,7 +91,7 @@
         }
       ],
       "value": "一个可与 Geom、Stat、Layout、Coord、Scale、Facet、Theme 等通过 + 组合的 ggchord 图对象。创建空对象本身不触发绘图或统计。",
-      "details": "1. 图级非空 data 是唯一权威参考。geom_seq 的局部表只能复用它或选择一致子集，不能改变长度、单位、来源身份和拓扑。\n\n2. 无图级 data 时，先收集所有 geom_seq 的显式规范表。仅一份完整参考或规范后完全等价的重复声明可用；不同集合不自动并集。先解析参考后渲染，因此声明不依赖图层添加顺序。\n\n3. geom_seq 提供参考时，不把该表回填为 plot$data。普通观察层 data=NULL 仍只继承图级 data；没有可用数据或必需字段时明确报错。\n\n4. 全局 mapping 不自动连接参考元数据。不同观察表缺少所继承的映射列时，应在该层覆盖 mapping 或设置 inherit.aes=FALSE。\n\n5. 多次 geom_seq() 是复用参考的多次绘制，不是多次建坐标。默认显示排序稳定地按 accver，指定排列使用 layout_sequences(order=...)。\n\n6. 默认 Coord 为 Chord；正式示例建议显式写 coord_*。序列实体身份、源单位和完整范围不因换 Coord 改变。\n\n普通视觉标度遵循 ggplot2，按美学通道跨图层共同训练。图层 ID 用于引用和导出。指定图层或轨带的训练范围时使用 `scale_for()`，启用传统色板时使用 `scales_ggchord()`。",
+      "details": "1. 图级非空 data 是唯一权威参考。geom_seq 的局部表只能复用它或选择一致子集，不能改变长度、单位、来源身份和拓扑。\n\n2. 无图级 data 时，先收集所有 geom_seq 的显式规范表。仅一份完整参考或规范后完全等价的重复声明可用；不同集合不自动并集。先解析参考后渲染，因此声明不依赖图层添加顺序。\n\n3. geom_seq 提供参考时，不把该表回填为 plot$data。普通观察层 data=NULL 仍只继承图级 data；没有可用数据或必需字段时明确报错。\n\n4. 全局 mapping 不自动连接参考元数据。不同观察表缺少所继承的映射列时，应在该层覆盖 mapping 或设置 inherit.aes=FALSE。\n\n5. 多次 geom_seq() 是复用参考的多次绘制，不是多次建坐标。默认显示排序稳定地按 accver，指定排列使用 layout_sequences(order=...)。\n\n6. 默认 Coord 为 Chord；正式示例建议显式写 coord_*。序列实体身份、源单位和完整范围不因换 Coord 改变。\n\n普通视觉标度遵循 ggplot2，按美学通道跨图层共同训练。图层 ID 用于引用和导出。指定图层或轨带的训练范围时使用 `scale_for()`，启用传统色板时使用 `scales_ggchord()`。\n\n在视觉映射中，`.data$type` 读取图层的数据列，`.env$type` 读取定义该映射时环境中的变量。",
       "errors": "- 最终构建时没有完整参考。\n\n- 不同声明的参考集合、长度、单位、拓扑或登记元数据不一致。\n\n- 将 genes/links/多表容器直接传作全局参考而不满足规范。",
       "roles": [],
       "example_setup": ""
@@ -1641,16 +1641,16 @@
           "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。"
         },
         {
-          "format": "Stat / character",
-          "description": "默认 identity；兼容 Stat 必须保留逐条 HSP 四端点及方向证据，例如只附加统计值的变换。聚合包围区间不能自动作为真实单条 HSP 输出。"
+          "format": "identity",
+          "description": "使用 identity Stat，逐条绘制原始 HSP。"
         },
         {
           "format": "identity",
-          "description": "首版只接受 identity；用布局/视口改变显示，不能平移真实 HSP 端点。"
+          "description": "使用 identity Position，保留投影后的端点。"
         },
         {
           "format": "named arguments",
-          "description": "固定 colour=\"grey40\"、alpha=1、linewidth=0.5、linetype=1、lineend=\"butt\"；允许兼容 Stat 的明确参数。不接受 ribbon fill、tip 或路径 curvature。"
+          "description": "可设置 colour、alpha、linewidth 和 linetype 等固定线条样式。"
         },
         {
           "format": "logical",
@@ -1670,7 +1670,7 @@
         }
       ],
       "value": "一个 Dotplot HSP 线段层；保留 q/s 原始身份、四端点、方向证据和显示轴位置。",
-      "details": "1. 仅支持 coord_dotplot()。x/y 参考顺序与方向由 layout_dotplot 控制；坐标 ratio 不改变源单位。\n\n2. 斜率方向来自可靠 qstrand/sstrand 或已声明的相对 direction。单碱基端点相等不能用来推断正链；缺少决定斜率的证据时要求补齐，不擅自画同向线。\n\n3. 可以通过 aes(colour=pident) 表达原始 HSP 的一致性；不存在 pident 时不计算或猜测。\n\n4. 统计分面按 HSP 所属观测分组；reference 总长度在分面之前确定，不能被某面板的最远 HSP 端点代替。",
+      "details": "1. 仅支持 coord_dotplot()。x/y 参考顺序与方向由 layout_dotplot 控制；坐标 ratio 不改变源单位。\n\n2. 斜率方向来自可靠 qstrand/sstrand 或已声明的相对 direction。单碱基端点相等不能用来推断正链；缺少决定斜率的证据时要求补齐，不擅自画同向线。\n\n3. 可以通过 aes(colour=pident) 表达原始 HSP 的一致性；不存在 pident 时不计算或猜测。\n\n4. 统计分面按 HSP 所属观测分组；reference 总长度在分面之前确定，不能被某面板的最远 HSP 端点代替。\n\n两端区间均使用各自参考内的一基整数坐标，起点小于或等于终点。多条 HSP 的包围区间可用连带绘制。",
       "errors": "- 在非 Dotplot 坐标使用；显式 Position 非 identity。\n\n- 缺失斜率方向证据，或把聚合包围区间冒充真实 HSP。",
       "roles": [
         "必需的两轴区间合同。",
@@ -3232,7 +3232,7 @@
         }
       ],
       "value": "具名报告 list，含 operation、inputs、lineage、issues、changes、metadata 和 section_status；没有来源元数据的普通表明确标记 unavailable，而非伪造已验证状态。",
-      "details": "读取数据对象已有的来源记录、问题和转换报告。普通数据框的显式来源列也可在 `lineage` 段查看。已选段在对象中缺失时，`section_status` 会标为 `unavailable`。",
+      "details": "读取数据对象已有的来源记录、问题和转换报告。普通数据框的显式来源列也可在 `lineage` 段查看。已选段在对象中缺失时，`section_status` 会标为 `unavailable`。\n\n筛选、去重或汇总后的连接表保留来源成员列时，lineage 与当前行序一致。changes 记录执行该次操作时发生的变更。汇总前有文件、行号等来源信息时，可在 `source_member_locations` 中逐个核对成员的出处。",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -3357,7 +3357,7 @@
         }
       ],
       "value": "link data.frame，含 source_members/n_members、qspan/sspan、is_summary；报告保留逐成员原端点和原统计。汇总行不伪造 alignment length。",
-      "details": "1. 相反方向、交叉进展或不具备足够方向证据的块不合并。已知方向的单残基仍可验证，未知方向不能靠端点大小决定。\n\n2. summary_pident 若请求，只是明确权重公式的描述量；重叠可能重复计数、gap 可能被包围，不能作为新比对 identity 使用。",
+      "details": "1. 相反方向、交叉进展或不具备足够方向证据的块不合并。已知方向的单残基仍可验证，未知方向不能靠端点大小决定。\n\n2. summary_pident 若请求，只是明确权重公式的描述量；重叠可能重复计数、gap 可能被包围，不能作为新比对 identity 使用。\n\n已有汇总区间单独作为一组再次合并或分箱时，仍保留原始成员和汇总标记。输入带有来源信息时，`source_member_locations` 可区分不同文件中行号相同的成员。",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -4506,7 +4506,7 @@
         },
         {
           "format": "实例ID / NULL",
-          "description": "NULL返回全部合法对应并标识；要求唯一端点的调用者须明确选择。"
+          "description": "使用当前布局返回的 instance_id 精确选择显示实例，包括换行字符图中的具体显示行。NULL 返回全部匹配。"
         },
         {
           "format": "正数 / NULL",
