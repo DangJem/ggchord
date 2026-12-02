@@ -40,7 +40,7 @@ feature_geom <- ggproto(
                         body_style_explicit = character()) {
     boundary_colour <- boundary_colour %||% (data$colour[1L] %||% "black")
     component <- data$.component %||% rep("polygon", nrow(data))
-    polygons <- data[is.na(component) | component == "polygon", , drop = FALSE]
+    polygons <- data[is.na(component) | component %in% c("polygon", "interval_marker"), , drop = FALSE]
     boundaries <- data[component == "boundary", , drop = FALSE]
     points <- data[component == "point", , drop = FALSE]
     grobs <- list()
@@ -385,6 +385,11 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' outline from its body, head and tail. A legend uses a representative
 #' sample of the same specification. A bidirectional `"arrow_triangle"`
 #' has two tips across the interval.
+#'
+#' On a closed plasmid, a narrow interval on an inside lane can appear as a
+#' single stroke at the output size. When space permits, a small circle marks
+#' the midpoint of the interval on its lane. A label anchored at the midpoint
+#' can connect to this circle. The interval retains its source span.
 #'
 #' Sites use `accver` and one-based `pos`. Their shapes are `"tick"` (the
 #' default), `"point"`, `"diamond"`, `"lollipop"` and `"block"`. A lollipop

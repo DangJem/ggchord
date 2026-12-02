@@ -123,7 +123,7 @@ ggchord_annotation_polygons <- function(registry, scale) {
   for (owner in names(registry)) {
     d <- registry[[owner]]$gene_poly
     if (!NROW(d)) next
-    d <- d[d$.component %in% "polygon", , drop = FALSE]
+    d <- d[d$.component %in% c("polygon", "interval_marker"), , drop = FALSE]
     if (!nrow(d)) next
     d$x <- d$x / scale[1L]; d$y <- d$y / scale[2L]
     d$.label_polygon_owner <- owner

@@ -185,6 +185,8 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         # Refine only a measured collision. A coarse shared row can leave
         # both the piercing and the pierced name trapped between neighbours.
         bounds <- r$inner_corridor / metrics[1L]
+        if (!length(bounds))
+          bounds <- c(max(resources$center_radius * mm, radius - 28 * mm), inner[j])
         half <- heights[j] / 2 + .12 * mm
         if (diff(bounds) > 2 * half)
           rings <- unique(c(rings, seq(bounds[2L] - half, bounds[1L] + half, by = -.9 * mm)))
@@ -432,6 +434,72 @@ ggchord_label_route_contacts <- function(solution) {
   do.call(rbind, pairs)
 }
 
+# Compare reading space between neighbouring arc names in a crowded sector.
+ggchord_label_reading_box <- function(box, margin) {
+  margin <- pmax(margin, box$.route_padding)
+  box$ow <- box$w + 2 * margin
+  box$oh <- box$h + 2 * margin
+  box$.route_padding <- margin
+  dx <- (abs(cos(box$angle)) * box$ow + abs(sin(box$angle)) * box$oh) / 2
+  dy <- (abs(sin(box$angle)) * box$ow + abs(cos(box$angle)) * box$oh) / 2
+  box$xmin <- box$cx - dx; box$xmax <- box$cx + dx
+  box$ymin <- box$cy - dy; box$ymax <- box$cy + dy
+  box
+}
+
+ggchord_label_spread_inner_words <- function(choices, requests, layout, resources) {
+  eligible <- which(vapply(seq_along(requests), function(i) {
+    r <- requests[[i]]
+    x <- choices[[i]]
+    identical(x$region, "inside") && r$kind == "feature" && r$leader == "auto" &&
+      identical(x$row$.label_renderer, "arc") && !is.null(r$inner_corridor) &&
+      !r$allow_overlap && !length(x$conflicts)
+  }, logical(1)))
+  if (length(eligible) < 3L) return(choices)
+  margin <- vapply(choices[eligible], function(x) .38 * x$row$size / 25.4, numeric(1))
+  envelopes <- Map(function(i, m) ggchord_label_reading_box(choices[[i]]$box, m), eligible, margin)
+  reference <- vapply(requests[eligible], function(r) r$row$accver, character(1))
+  priority <- vapply(requests[eligible], `[[`, numeric(1), "priority")
+  peer <- interaction(reference, priority, drop = TRUE)
+  neighbours <- function(j) {
+    rest <- setdiff(which(peer == peer[j]), j)
+    rest[vapply(envelopes[rest], ggchord_boxes_overlap_any, logical(1), other = envelopes[[j]])]
+  }
+  contacts <- lapply(seq_along(eligible), neighbours)
+  if (!any(lengths(contacts))) return(choices)
+  anchor <- vapply(requests[eligible], function(r) atan2(r$display[2L], r$display[1L]), numeric(1))
+  reach <- vapply(choices[eligible], function(x) {
+    radius <- sqrt(sum((c(x$row$x, x$row$y) / resources$metrics)^2))
+    (sum(x$box$w) / 2 + x$row$size / 25.4) / radius
+  }, numeric(1))
+  sectors <- unlist(lapply(split(seq_along(eligible), peer), function(at)
+    lapply(ggchord_circular_callout_groups(anchor[at], reach[at], max_group = Inf),
+      function(group) at[group])), recursive = FALSE)
+  dense <- unlist(sectors[lengths(sectors) >= 3L], use.names = FALSE)
+  ordered <- dense[order(-lengths(contacts)[dense])]
+  names(margin) <- vapply(requests[eligible], function(r) r$row$request_id, character(1))
+  for (j in ordered) {
+    if (!length(neighbours(j))) next
+    i <- eligible[j]
+    r <- requests[[i]]
+    current <- choices[[i]]
+    others <- setdiff(seq_along(choices), i)
+    occupied <- ggchord_label_occupied_choices(choices, requests, others)
+    extra <- unname(margin[occupied$request_id]) + margin[j] - current$box$.route_padding[1L]
+    near <- which(is.finite(extra) & peer[match(occupied$request_id, names(margin))] == peer[j])
+    occupied[near, ] <- ggchord_label_reading_box(occupied[near, , drop = FALSE], extra[near])
+    resources$leaders <- ggchord_rbind_fill(lapply(choices[others], `[[`, "route")) %||% resources$leaders
+    r$regions <- "inside"
+    trial <- ggchord_label_pick(r, layout, resources, occupied, inward_elbow = TRUE)
+    if (is.null(trial$row) || length(trial$conflicts) || trial$route_conflicts > 0L ||
+        !identical(trial$row$label, current$row$label) || !identical(trial$row$size, current$row$size)) next
+    trial$rejected <- current$rejected
+    choices[[i]] <- trial
+    envelopes[[j]] <- ggchord_label_reading_box(trial$box, margin[j])
+  }
+  choices
+}
+
 # Free colliding names together inside the same annulus. Leave all other
 # labels and their routes in place unless the measured contact count falls.
 ggchord_label_clear_corridor_routes <- function(choices, requests, layout, resources) {
@@ -463,8 +531,7 @@ ggchord_label_clear_inner_routes <- function(choices, requests, layout, resource
     r <- requests[[i]]
     r$record$display_instance %in% single &&
       identical(choices[[i]]$region, "inside") && r$kind == "feature" &&
-      r$leader == "auto" && !r$style_locked && r$strategy$side == "both" &&
-      "outside" %in% r$regions && match("outside", r$regions) > match("inside", r$regions)
+      r$leader == "auto" && !r$style_locked && r$strategy$side %in% c("both", "negative")
   }, logical(1)))
   if (!length(eligible)) return(choices)
   crossed <- function(solution) {
@@ -479,6 +546,30 @@ ggchord_label_clear_inner_routes <- function(choices, requests, layout, resource
       ggchord_label_leader_lateral(solution[[i]]$route, requests[[i]]$normal) > .01 / 25.4
   }
   hits <- ggchord_label_route_contacts(choices)
+  for (ref in single) {
+    local <- eligible[vapply(requests[eligible], function(r)
+      identical(r$record$display_instance, ref) && !r$allow_overlap, logical(1))]
+    if (length(local) < 2L) next
+    for (pass in seq_len(2L)) {
+      if (!NROW(hits)) break
+      pairs <- hits[hits[, "leader"] %in% local & hits[, "word"] %in% local, , drop = FALSE]
+      if (!nrow(pairs)) break
+      # Several roots can share a blocked exit fan. Move the words occupying
+      # those rays together before disturbing the neighbouring source labels.
+      counts <- sort(table(pairs[, "word"]), decreasing = TRUE)
+      targets <- as.integer(names(counts[counts > 1L]))
+      if (length(targets) < 2L) targets <- unique(as.integer(pairs))
+      r <- requests
+      for (i in targets) r[[i]]$regions <- "inside"
+      trial <- ggchord_label_refine_inner(choices, r, layout, resources, targets)
+      next_hits <- ggchord_label_route_contacts(trial)
+      if (NROW(next_hits) >= NROW(hits)) break
+      choices <- trial
+      hits <- next_hits
+    }
+  }
+  eligible <- eligible[vapply(requests[eligible], function(r) r$strategy$side == "both" &&
+    "outside" %in% r$regions && match("outside", r$regions) > match("inside", r$regions), logical(1))]
   candidates <- intersect(as.integer(names(sort(table(as.vector(hits)), decreasing = TRUE))), eligible)
   for (i in head(candidates, 4L)) {
     if (!i %in% hits) next

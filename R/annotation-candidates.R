@@ -394,20 +394,33 @@ ggchord_label_region_frame <- function(request, layout, metrics) {
     outer = if (length(outer) && is.finite(outer)) outer else radius)
 }
 
-ggchord_label_radial_distance <- function(box, scale = c(1, 1)) {
-  # A rectangle in physical space becomes a quadrilateral in native space.
-  # The closest point may lie on an edge, rather than at any corner.
-  distances <- vapply(seq_len(nrow(box)), function(i) {
-    corners <- ggchord_box_corners(box[i, , drop = FALSE])
-    corners <- sweep(corners, 2L, scale, "*")
-    next_corner <- corners[c(2L, 3L, 4L, 1L), , drop = FALSE]
-    delta <- next_corner - corners
-    along <- pmin(1, pmax(0, -rowSums(corners * delta) / pmax(rowSums(delta^2), 1e-30)))
-    closest <- sqrt(min(rowSums((corners + delta * along)^2)))
-    inside <- ggchord_point_in_polygon(0, 0, data.frame(x = corners[, 1L], y = corners[, 2L]))
-    c(if (inside) 0 else closest, sqrt(max(rowSums(corners^2))))
-  }, numeric(2))
-  c(min(distances[1L, ]), max(distances[2L, ]))
+ggchord_label_radial_distance <- function(box, scale = c(1, 1), corners = NULL) {
+  # Physical rectangles become quadrilaterals in native coordinates. Project
+  # the origin onto each edge; the closest point can be between two vertices.
+  if (is.null(corners)) {
+    if (is.null(box$angle)) box$angle <- rep(0, nrow(box))
+    corners <- ggchord_boxes_corners(box)
+  }
+  x <- corners[, 1L] * scale[1L]
+  y <- corners[, 2L] * tail(scale, 1L)
+  next_corner <- rep(4L * (seq_len(nrow(box)) - 1L), each = 4L) +
+    rep(c(2L, 3L, 4L, 1L), nrow(box))
+  dx <- x[next_corner] - x
+  dy <- y[next_corner] - y
+  distance2 <- function(x, y) rowSums(cbind(x, y)^2)
+  projection <- -rowSums(cbind(x * dx, y * dy)) / pmax(distance2(dx, dy), 1e-30)
+  along <- pmin(1, pmax(0, projection))
+  closest <- distance2(x + dx * along, y + dy * along)
+
+  # The original ray test counts crossings independently for every rectangle.
+  across <- which((y > 0) != (y[next_corner] > 0))
+  crossing <- rep(FALSE, length(x))
+  end <- next_corner[across]
+  crossing[across] <- (x[across] - x[end]) * (-y[end]) / (y[across] - y[end]) + x[end] > 0
+  inside <- colSums(matrix(crossing, nrow = 4L)) %% 2L == 1L
+  if (anyNA(inside)) stop("missing value where TRUE/FALSE needed", call. = FALSE)
+  closest[rep(inside, each = 4L)] <- 0
+  c(min(sqrt(closest)), max(sqrt(distance2(x, y))))
 }
 
 # The established perimeter solver now proposes candidates directly from
@@ -437,6 +450,7 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
       if (identical(r$role, "primer")) "primer" else "feature"
     d$label_order <- if (d$x < 0) "position_enzyme" else "enzyme_position"
     d$column_only <- identical(r$strategy$arrangement, "columns")
+    d$contour <- identical(resources$outside, "contour") && identical(r$strategy$arrangement, "auto")
     d$preserve_text <- TRUE
     d
   }))
@@ -454,19 +468,20 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
   tasks$direction_y <- tasks$root_y / pmax(radius, 1e-8)
   canvas <- ggchord_render_dimensions()
   out <- list()
-  for (at in split(seq_along(rows), tasks$accver)) {
+  for (at in split(seq_along(rows), interaction(tasks$accver, tasks$contour, drop = TRUE))) {
     local <- tasks[at, , drop = FALSE]
     side_width <- vapply(c(FALSE, TRUE), function(right)
       max(c(0, local$w[(local$root_x >= 0) == right])), numeric(1))
     reserve <- 1.1 * sum(side_width) / metric * 25.4
     local$compact_fan <- all(is.finite(canvas)) && reserve + .6 * canvas[2L] <= canvas[1L]
     frame <- ggchord_label_region_frame(rows[[at[1L]]], layout, resources$metrics)
-    proposed <- ggchord_perimeter_candidates(local, frame$outer, metric, canvas)
+    proposed <- if (local$contour[1L]) ggchord_contour_candidates(local, frame$outer, metric) else
+      ggchord_perimeter_candidates(local, frame$outer, metric, canvas)
     for (i in seq_len(nrow(proposed))) {
       d <- proposed[i, , drop = FALSE]
       out[[d$id]] <- data.frame(x = d$target_x / resources$metrics[1L],
         y = d$target_y / resources$metrics[2L], just = .5, vjust = .5,
-        arrangement = if (d$column_only) "columns" else "local",
+        arrangement = if (d$contour) "contour" else if (d$column_only) "columns" else "local",
         route_x = d$route_x / resources$metrics[1L], route_y = d$route_y / resources$metrics[2L],
         edge_x = d$edge_x / resources$metrics[1L], edge_y = d$edge_y / resources$metrics[2L],
         along_axis = if (d$side %in% c("left", "right")) 2L else 1L)
@@ -873,7 +888,7 @@ ggchord_label_hard_failure <- function(request, box, region, frame, resources,
       isTRUE(diff(range(corners[, 2L])) > resources$canvas[2L]))
     return("canvas_boundary")
   if (region %in% c("inside", "outside")) {
-    radial <- ggchord_label_radial_distance(box, resources$metrics)
+    radial <- ggchord_label_radial_distance(box, resources$metrics, corners)
     corridor <- request$inner_corridor
     if (region == "inside" && length(corridor) &&
         (radial[1L] < corridor[1L] || radial[2L] > corridor[2L]))
@@ -883,7 +898,7 @@ ggchord_label_hard_failure <- function(request, box, region, frame, resources,
       return("region_boundary")
   }
   if (!request$center && resources$center_circle > 0 &&
-      ggchord_label_radial_distance(box)[1L] < resources$center_circle / 25.4)
+      ggchord_label_radial_distance(box, corners = corners)[1L] < resources$center_circle / 25.4)
     return("center_reserve")
   if (ggchord_boxes_overlap_any(box, resources$static_boxes)) return("fixed_resource")
   obstacles <- if (length(exempt)) setdiff(seq_along(resources$polygons), exempt) else
@@ -909,6 +924,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
     d$source_row <- 1L
     d
   })
+  own_polygons <- Filter(function(d) !identical(d$.component[1L], "interval_marker"), own_polygons)
   owner_edge <- NA_real_
   if (!is.null(frame) && "inside" %in% request$regions && length(own_polygons) &&
       request$kind == "feature" && request$leader == "auto" &&
@@ -1181,6 +1197,10 @@ ggchord_label_leader_route <- function(request, candidate, resources,
   }
   root <- data.frame(anchor_x = attachment[1L], anchor_y = attachment[2L],
     text_x = text[1L], text_y = text[2L])
+  # A contour fan links the actual attachment directly to the near text edge.
+  if (request$leader == "auto" && identical(candidate$arrangement, "contour"))
+    return(data.frame(x0 = attachment[1L], y0 = attachment[2L],
+      x1 = candidate$text_edge[1L], y1 = candidate$text_edge[2L]))
   departure <- candidate$departure
   if (request$leader == "auto" && candidate$region == "outside" &&
       length(departure) == 2L && all(is.finite(departure))) {
@@ -1228,6 +1248,10 @@ ggchord_label_resolved_geometry <- function(request, candidate, layout, resource
       d$source_row <- 1L
       d
     })
+    if (request$anchor == "middle") {
+      marker <- Filter(function(d) identical(d$.component[1L], "interval_marker"), polygons)
+      if (length(marker)) polygons <- marker
+    }
     outward <- sum((text - display) * request$normal) > 0
     rooted <- ggchord_feature_label_attachment(data.frame(anchor_x = display[1L],
       anchor_y = display[2L], source_row = 1L), polygons, outward, 1)
@@ -1277,6 +1301,7 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
   if (!length(requests)) return(layout)
   metrics <- ggchord_annotation_metric(layout) * 25.4
   resources <- ggchord_label_hard_resources(plot, layout, metrics)
+  resources$outside <- ggchord_annotation_policy(plot)$outside
   corridors <- if (isTRUE(layout$circular)) ggchord_label_owner_corridors(plot, layout)
   if (any(vapply(requests, function(r) !is.null(r$collective), logical(1)))) {
     reserved <- ggchord_reserve_collectives(requests, resources, corridors)
@@ -1403,6 +1428,7 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs) {
     choices <- ggchord_label_reflow_outer(choices, requests, layout, resources, order)
   if (isTRUE(layout$circular)) {
     choices <- ggchord_label_clear_corridor_routes(choices, requests, layout, resources)
+    choices <- ggchord_label_spread_inner_words(choices, requests, layout, resources)
     choices <- ggchord_label_clear_inner_routes(choices, requests, layout, resources, order)
     choices <- ggchord_label_compact_outer(choices, requests, layout, resources)
   }

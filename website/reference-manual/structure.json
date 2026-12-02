@@ -7023,7 +7023,7 @@
       ]
     },
     "layout_annotations": {
-      "usage": "layout_annotations(\n  scenario = \"generic\",\n  center_radius = NULL,\n  center_padding = 2,\n  band_gap = 1,\n  on_failure = \"error\"\n)",
+      "usage": "layout_annotations(\n  scenario = \"generic\",\n  center_radius = NULL,\n  center_padding = 2,\n  band_gap = 1,\n  on_failure = \"error\",\n  outside = NULL\n)",
       "arguments": [
         [
           "scenario"
@@ -7039,10 +7039,13 @@
         ],
         [
           "on_failure"
+        ],
+        [
+          "outside"
         ]
       ],
       "roles": [],
-      "examples": "circle <- transform(one_seq, topology = \"circular\")\n\nggchord(circle) +\n  geom_seq() +\n  geom_gene(data = genes[1:2, ], id = \"genes\") +\n  geom_gene_label(aes(label = label), anchor_layer = \"genes\") +\n  layout_annotations(scenario = \"plasmid\") +\n  coord_circular(fit = \"labels\")",
+      "examples": "circle <- transform(one_seq, topology = \"circular\")\n\np <- ggchord(circle) +\n  geom_seq() +\n  geom_gene(data = genes[1:2, ], id = \"genes\") +\n  geom_gene_label(aes(label = label), anchor_layer = \"genes\",\n    label_layout = layout_label_repel(region = \"outside\")) +\n  coord_circular(fit = \"labels\")\n\np + layout_annotations(scenario = \"plasmid\")\np + layout_annotations(scenario = \"plasmid\", outside = \"perimeter\")",
       "related": [
         "position_feature_offset",
         "layout_label_repel",
@@ -7054,7 +7057,8 @@
         "center_radius": "NULL",
         "center_padding": "2",
         "band_gap": "1",
-        "on_failure": "\"error\""
+        "on_failure": "\"error\"",
+        "outside": "NULL"
       },
       "example_fixtures": [
         "seqs",

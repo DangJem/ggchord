@@ -1,5 +1,14 @@
 # ggchord 0.50.0 (development)
 
+- Plasmid maps now arrange automatic exterior labels horizontally along the
+  circular outline and fan out crowded neighbours in source order. Use
+  `layout_annotations(scenario = "plasmid", outside = "perimeter")` for
+  side queues with upper and lower fans.
+- Inward callouts consider reading space between neighbouring feature names.
+  On a closed plasmid, a short interval whose ends merge at the output size
+  can carry a midpoint marker on its own lane. Its leader meets the visible
+  marker and the original interval remains available in the position export.
+
 - Closed plasmid maps reserve a default 7 mm between inside feature lanes,
   including lanes without labels. An inward label on a non-innermost lane
   stays on its feature or within the adjacent gap. When actual text cannot

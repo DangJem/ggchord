@@ -529,6 +529,50 @@ ggchord_assign_perimeter_sides <- function(tasks, canvas, units_per_inch) {
   tasks
 }
 
+# Horizontal exterior text follows the circular outline. Isotonic packing moves
+# only runs that lack room for the measured text height. Near the poles these
+# runs open away from the circle, so each line can reach its own text edge.
+ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch) {
+  clearance <- 1.5 / 25.4 * units_per_inch
+  gap <- .25 / 25.4 * units_per_inch
+  anchor_radius <- sqrt(tasks$root_x^2 + tasks$root_y^2)
+  radius <- max(backbone_outer, anchor_radius) + clearance
+  tasks$side <- ifelse(tasks$direction_x < 0, "left", "right")
+  tasks$route_x <- tasks$root_x
+  tasks$route_y <- tasks$root_y
+  tasks$target_x <- tasks$target_y <- tasks$edge_x <- tasks$edge_y <- NA_real_
+  for (side in unique(tasks$side)) {
+    rows <- which(tasks$side == side)
+    angle <- atan2(tasks$direction_y[rows], abs(tasks$direction_x[rows]))
+    rows <- rows[order(angle)]
+    half <- tasks$h[rows] / 2
+    desired <- tasks$direction_y[rows] * radius
+    pack <- function(y) ggchord_pack_ordered_axis(y, seq_along(y), half, half, gap)
+    packed <- pack(desired)
+    tight <- diff(packed) <= head(half, -1L) + tail(half, -1L) + gap + 1e-8
+    runs <- split(seq_along(rows), cumsum(c(TRUE, !tight)))
+    for (run in runs) {
+      pole <- mean(tasks$direction_y[rows[run]])
+      shift <- max(0, sign(pole) * (desired[run] - packed[run])) * abs(pole)^4
+      packed[run] <- packed[run] + sign(pole) * shift
+    }
+    packed <- pack(packed)
+    for (run in runs) {
+      home <- rows[run]
+      # Use the near vertical edge of the footprint, including its lower
+      # corner at the north pole and upper corner at the south pole.
+      near <- pmax(0, abs(packed[run]) - half[run])
+      cap <- max(radius, sqrt((radius * tasks$direction_x[home])^2 + near^2))
+      x <- sqrt(pmax(0, cap^2 - near^2)) + clearance
+      sign_x <- if (side == "right") 1 else -1
+      tasks$edge_x[home] <- sign_x * x
+      tasks$target_x[home] <- sign_x * (x + tasks$w[home] / 2)
+      tasks$edge_y[home] <- tasks$target_y[home] <- packed[run]
+    }
+  }
+  tasks
+}
+
 # Shared perimeter geometry proposes one placement per logical request.
 # Callers validate these proposals against their own final resource protocol.
 ggchord_perimeter_candidates <- function(tasks, backbone_outer, units_per_inch,

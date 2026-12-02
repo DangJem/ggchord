@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a95bfb905d028fd3a03e55bd3381f21f48bf4abf5f18692665b1d9d577b785a7",
+  "source_sha256": "032688e0efd8425693321eaad190d788fbcc3c45de544870e07e47bf79e044f8",
   "description": "按绘图问题或函数查阅 API。索引每行对应一篇主题文档，并列出该文档涵盖的函数。",
   "groups": {
     "construct": {
@@ -883,7 +883,7 @@
         }
       ],
       "value": "一个 feature 图层；一条输入实体可以展开为多个几何片段，但保持实体 ID 与来源区间，不修改输入表。",
-      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。",
+      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。 在闭合质粒图中，极短区间的两端在实际出图尺寸下可能缩成一条细线。空间允许时，轨道上的小圆点标出它的中点，中点标签的引线可直接接到该圆点。原始区间保留其坐标和跨度。",
       "errors": "- 未知或矛盾参考、超出未裁剪完整参考的端点、无效分段来源。\n\n- 给某形状提供不适用的高级参数；非法 shape Scale 输出；厚度或头部尺寸非正。\n\n- 需要有向锚点或 unknown_strand=\"error\" 时缺少方向。",
       "roles": [
         "必需参考身份；默认使用同名规范列。",
@@ -5702,10 +5702,14 @@
         {
           "format": "字符",
           "description": "可选标签未能放置时用 error 结束，或用 warn 返回带诊断的不完整预览。"
+        },
+        {
+          "format": "字符或 NULL",
+          "description": "用 \"contour\" 将水平的圈外文字沿圆周排列，用 \"perimeter\" 采用左右队列及上下扇排。NULL 使用场景默认值。"
         }
       ],
       "value": "返回可添加到 ggchord 视图的注释策略。",
-      "details": "通用场景将普通区间特征置于参考路径上，并为基因按链分道。质粒场景默认将区间特征与基因放在圈内，再按锚定本体的区域选择标签候选。显式 Position 或标签布局优先。Fusion 各子图分别使用自己的策略。",
+      "details": "通用场景将普通区间特征置于参考路径上，并为基因按链分道。质粒场景默认将区间特征与基因放在圈内，再按锚定本体的区域选择标签候选。显式 Position 或标签布局优先。Fusion 各子图分别使用自己的策略。 质粒场景默认使用 \"contour\"，外围锚点相近的标签沿圆周分开。通用场景默认使用 \"perimeter\"。",
       "errors": "",
       "roles": [],
       "example_setup": ""

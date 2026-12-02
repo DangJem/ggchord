@@ -11,28 +11,39 @@
 #' @param band_gap Minimum gap in mm between independent annotation bands.
 #' @param on_failure Use `"error"` for unplaced optional labels, or `"warn"`
 #'   to show an incomplete preview with their positions recorded.
+#' @param outside Circular arrangement for automatically placed exterior labels.
+#'   `"contour"` orders horizontal labels along the circular outline, expanding
+#'   crowded runs into fans. `"perimeter"` uses the side queues and upper or
+#'   lower fans. The default selects the contour for the plasmid scenario
+#'   and the perimeter for generic views. Explicit layer arrangements win.
 #' @return An annotation policy for addition to a ggchord view.
 #' @examples
 #' library(ggplot2)
 #' seqs <- data.frame(accver = "A", length = 1000, topology = "circular")
-#' genes <- data.frame(accver = "A", start = 200, end = 400, strand = "+")
-#' ggchord(seqs) +
+#' genes <- data.frame(accver = "A", start = c(160, 205), end = c(175, 220),
+#'   strand = "+", label = c("First", "Second"))
+#' p <- ggchord(seqs) +
 #'   geom_seq() +
-#'   geom_gene(data = genes) +
-#'   coord_circular() +
-#'   layout_annotations(scenario = "plasmid")
+#'   geom_gene(data = genes, id = "genes") +
+#'   geom_feature_label(aes(label = label), anchor_layer = "genes",
+#'     label_layout = layout_label_repel(region = "outside")) +
+#'   coord_circular(fit = "labels")
+#' p + layout_annotations(scenario = "plasmid")
+#' p + layout_annotations(scenario = "plasmid", outside = "perimeter")
 #' @export
 layout_annotations <- function(scenario = "generic", center_radius = NULL,
-    center_padding = 2, band_gap = 1, on_failure = "error") {
+    center_padding = 2, band_gap = 1, on_failure = "error", outside = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
   scenario <- ggchord_match_arg(scenario, c("generic", "plasmid"))
   on_failure <- ggchord_match_arg(on_failure, c("error", "warn"))
+  if (is.null(outside)) outside <- if (scenario == "plasmid") "contour" else "perimeter"
+  outside <- ggchord_match_arg(outside, c("contour", "perimeter"))
   mm <- function(value, field) {
     if (length(value) != 1L || is.list(value))
       ggchord_stop(field, " must be a single physical distance")
     ggchord_physical_mm(value, field, nonnegative = TRUE)
   }
-  structure(list(scenario = scenario,
+  structure(list(scenario = scenario, outside = outside,
     center_radius = if (!is.null(center_radius)) mm(center_radius, "center_radius"),
     center_padding = mm(center_padding, "center_padding"),
     band_gap = mm(band_gap, "band_gap"), on_failure = on_failure),

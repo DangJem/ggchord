@@ -1,3 +1,77 @@
+# A submillimetre interval can have a plainly visible radial outline while its
+# two longitudinal edges hide the entire fill. Keep the exact interval and
+# give its measured midpoint a small, separately identified painted marker.
+ggchord_plasmid_interval_markers <- function(layout, plot) {
+  bodies <- layout$body_positions
+  if (!isTRUE(layout$circular) || !NROW(bodies)) return(layout)
+  bodies <- bodies[bodies$resolved_position %in% "plasmid_inside", , drop = FALSE]
+  if (!nrow(bodies)) return(layout)
+  metric <- ggchord_annotation_metric(layout)
+  polygons <- ggchord_annotation_polygons(layout$layer_geometry, metric)
+  bounds <- ggchord_polygon_bounds(polygons)
+  units <- vapply(polygons, function(p) (p$.placement_unit_id %||% NA_character_)[1L], character(1))
+  circle <- seq(0, 2 * pi, length.out = 25L)
+  for (id in unique(bodies$owner_layer)) {
+    p <- layout$layer_geometry[[id]]$gene_poly
+    if (!NROW(p)) next
+    layer <- Filter(function(x) identical(x$ggchord_layer_id, id), plot$layers)[[1L]]
+    fill <- layer$aes_params$fill
+    if ((length(fill) && (all(is.na(fill)) || (is.character(fill) &&
+        all(grDevices::col2rgb(fill, alpha = TRUE)[4L, ] == 0)))) ||
+        isTRUE(layer$aes_params$alpha == 0)) next
+    stroke <- 2 * ggchord_outline_half_mm(layer, plot$mapping) * ggplot2::.pt * 25.4 / 96
+    body_rows <- which(p$.component %in% "polygon")
+    parts <- split(body_rows, p$.placement_unit_id[body_rows])
+    markers <- list()
+    for (i in which(bodies$owner_layer == id)) {
+      key <- bodies$placement_unit_id[i]
+      rows <- parts[[key]]
+      if (!length(rows)) next
+      body <- p[rows, , drop = FALSE]
+      if (length(unique(body$source_row)) != 1L || length(unique(body$group)) != 1L ||
+          !all(body$feature_shape %in% c("block", ggchord_feature_heads)) ||
+          NROW(body$segments[[1L]]) > 1L) next
+      ref <- layout$sequence_reference$refs[[as.character(body$accver[1L])]]
+      if (is.null(ref) || !isTRUE(ref$circle) || !ggchord_closed_reference(ref)) next
+      center <- as.numeric(bodies$display_anchor[[i]]) / metric
+      if (length(center) != 2L || !all(is.finite(center)) || sum(center^2) < 1e-12) next
+      normal <- center / sqrt(sum(center^2))
+      tangent <- c(-normal[2L], normal[1L])
+      xy <- cbind(body$x / metric[1L], body$y / metric[2L])
+      if (diff(range(xy %*% tangent)) > .25 + stroke ||
+          diff(range(xy %*% normal)) < 1.5 ||
+          !ggchord_point_in_polygon(center[1L], center[2L],
+            data.frame(x = xy[, 1L], y = xy[, 2L]))) next
+      # Reduce the marker where another interval already occupies this lane.
+      # When neither diameter fits, retain the original source footprint.
+      other <- which(!units %in% key)
+      for (radius in c(.8, .55)) {
+        box <- c(center[1L], center[1L], center[2L], center[2L]) +
+          (radius + stroke / 2) * c(-1, 1, -1, 1)
+        if (ggchord_site_box_hits(box, matrix(numeric(), 0L, 4L),
+            polygons[other], bounds[other, , drop = FALSE])) next
+        mark <- body[rep(1L, length(circle)), , drop = FALSE]
+        mark$x <- (center[1L] + radius * cos(circle)) * metric[1L]
+        mark$y <- (center[2L] + radius * sin(circle)) * metric[2L]
+        mark$.component <- "interval_marker"
+        mark$.shape_part <- "body"
+        mark$.shape_paint <- "full"
+        mark$.feature_tip <- NA_character_
+        mark$group <- max(p$group) + i
+        mark$ord <- seq_along(circle)
+        markers[[length(markers) + 1L]] <- mark
+        polygons[[length(polygons) + 1L]] <- data.frame(x = mark$x / metric[1L],
+          y = mark$y / metric[2L])
+        units <- c(units, key)
+        bounds <- rbind(bounds, box)
+        break
+      }
+    }
+    if (length(markers)) layout$layer_geometry[[id]]$gene_poly <- ggchord_rbind_fill(c(list(p), markers))
+  }
+  layout
+}
+
 # Fit the glyph envelopes actually drawn, rather than a whole-word width alone.
 ggchord_feature_contains_label <- function(boxes, polygons, source_row) {
   own <- Filter(function(p) identical(p$source_row[1L], source_row), polygons)

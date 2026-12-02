@@ -9,7 +9,8 @@ layout_annotations(
   center_radius = NULL,
   center_padding = 2,
   band_gap = 1,
-  on_failure = "error"
+  on_failure = "error",
+  outside = NULL
 )
 }
 \arguments{
@@ -23,6 +24,12 @@ layout_annotations(
 
 \item{on_failure}{Use \code{"error"} for unplaced optional labels, or \code{"warn"}
 to show an incomplete preview with their positions recorded.}
+
+\item{outside}{Circular arrangement for automatically placed exterior labels.
+\code{"contour"} orders horizontal labels along the circular outline, expanding
+crowded runs into fans. \code{"perimeter"} uses the side queues and upper or
+lower fans. The default selects the contour for the plasmid scenario
+and the perimeter for generic views. Explicit layer arrangements win.}
 }
 \value{
 An annotation policy for addition to a ggchord view.
@@ -36,10 +43,14 @@ and body region. Explicit positions and label layouts take precedence.
 \examples{
 library(ggplot2)
 seqs <- data.frame(accver = "A", length = 1000, topology = "circular")
-genes <- data.frame(accver = "A", start = 200, end = 400, strand = "+")
-ggchord(seqs) +
+genes <- data.frame(accver = "A", start = c(160, 205), end = c(175, 220),
+  strand = "+", label = c("First", "Second"))
+p <- ggchord(seqs) +
   geom_seq() +
-  geom_gene(data = genes) +
-  coord_circular() +
-  layout_annotations(scenario = "plasmid")
+  geom_gene(data = genes, id = "genes") +
+  geom_feature_label(aes(label = label), anchor_layer = "genes",
+    label_layout = layout_label_repel(region = "outside")) +
+  coord_circular(fit = "labels")
+p + layout_annotations(scenario = "plasmid")
+p + layout_annotations(scenario = "plasmid", outside = "perimeter")
 }

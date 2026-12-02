@@ -91,6 +91,10 @@ draw_plasmid_map(ref, features)
 
 Inside feature lanes reserve 7 mm by default. Use `position_plasmid_inside(lane_gap = ...)` on the body layer to change the minimum. On a closed map, when a feature has another lane inside it, its inward label must fit in the adjacent gap. Crowded labels can slide along the arc and use a single bend with an inward first segment. If the text still does not fit, the body layout widens this gap, moving the deeper lanes together, and places the labels again. Reporting or hiding applies after the available room has been tried. Set `region = "outside"` on a label layer to place its names outside from the outset.
 
+When the ends of a short feature merge into a single stroke at the output size, a small circle can mark its midpoint on the lane. Follow the leader to this circle to identify the feature. The original interval supplies its coordinates and span.
+
+Exterior names in a plasmid map are horizontal. By default their ends follow the circular outline, with crowded names fanning out in source order. You can switch the whole view to side queues with top and bottom fans by adding `layout_annotations(scenario = "plasmid", outside = "perimeter")`. Set `outside = "contour"` for the circular arrangement explicitly.
+
 To label a local run of matching features once, set `repeats = "collect"` on `geom_feature_label()`. The map shows the name and count with a bracket marking the members. Use this with an inside or an outside label layout. Each member keeps its own coordinates in the position export. The installed plasmid recipe uses this option for both label layers.
 
 ## Inspect an HSP on two source axes {#dotplot-start}

@@ -882,7 +882,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "The `arrow` preset has shoulders, `arrow_flush` has a head base as wide as the shaft and `arrow_triangle` draws the full interval as a wedge. A bidirectional triangle has tips at both ends. Set dimensions and short-interval behaviour with [`shape_feature()`](#api-shape_feature). For a short-headed arrow use `shape_feature(\"arrow\", head_length = 1)`. The legend depicts the same specification on a representative straight interval.",
+      "details": "The `arrow` preset has shoulders, `arrow_flush` has a head base as wide as the shaft and `arrow_triangle` draws the full interval as a wedge. A bidirectional triangle has tips at both ends. Set dimensions and short-interval behaviour with [`shape_feature()`](#api-shape_feature). For a short-headed arrow use `shape_feature(\"arrow\", head_length = 1)`. The legend depicts the same specification on a representative straight interval. On a closed plasmid, a short interval whose ends merge at the output size can carry a small circle at its midpoint. A midpoint label can connect to this circle on the feature lane. The original interval retains its coordinates and span.",
       "errors": "Incompatible shape and head parameters, invalid interval endpoints, unsupported Stats or Positions, and missing strand where required are errors.",
       "roles": [
         "Reference identity.",
@@ -5701,10 +5701,14 @@
         {
           "format": "character",
           "description": "Use error for unplaced optional labels or warn for an incomplete preview with diagnostics."
+        },
+        {
+          "format": "character or NULL",
+          "description": "Use \"contour\" to arrange horizontal exterior labels around the circle or \"perimeter\" for side queues and top and bottom fans. NULL selects the scenario default."
         }
       ],
       "value": "An annotation policy for addition to a ggchord view.",
-      "details": "The generic scene keeps ordinary interval features on the reference and gives genes strand-specific lanes. The plasmid scene defaults to inner interval features and genes and chooses label regions from each anchor's body region. An explicit Position or label layout wins. Each Fusion view uses its own policy.",
+      "details": "The generic scene keeps ordinary interval features on the reference and gives genes strand-specific lanes. The plasmid scene defaults to inner interval features and genes and chooses label regions from each anchor's body region. An explicit Position or label layout wins. Each Fusion view uses its own policy. The default for a plasmid is \"contour\". Nearby exterior anchors share space along the curved outline. In the generic scenario the default is \"perimeter\".",
       "errors": "",
       "roles": [],
       "example_setup": ""
