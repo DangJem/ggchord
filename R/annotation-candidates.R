@@ -826,12 +826,14 @@ ggchord_label_candidate <- function(request, slot, orientation, renderer, fontfa
   row$.label_renderer <- renderer
   glyphs <- NULL
   if (renderer == "arc") {
-    sample <- row
+    # The arc evaluator needs text metrics and alignment only. Replicating
+    # the feature metadata for every glyph of every trial is costly.
+    sample <- row[intersect(c("size", "family", "fontface", "lineheight", "hjust", "vjust",
+      "group", ".axis_plotmath"), names(row))]
     sample$text_x <- x
     sample$text_y <- y
     sample$text_angle <- row$angle
     sample$text <- row$label
-    sample$.ggchord_composite_label <- NULL
     arc <- ggchord_arc_text_layout(sample, units_per_inch = 1,
       box_padding = padding, line_metrics = arc_cache)
     # A footprint covering the same turn twice is not a legal arc label,
@@ -848,20 +850,26 @@ ggchord_label_candidate <- function(request, slot, orientation, renderer, fontfa
     self_boxes$ow <- pmax(0, self_boxes$ow - 2 * padding)
     self_boxes$oh <- pmax(0, self_boxes$oh - 2 * padding)
     visible <- which(arc$visible)
-    # Neighbouring letters are allowed to kern. A non-neighbour can only
-    # overlap if the two axis-aligned envelopes meet, even on a bent line.
-    # Keep the full oriented test for the few remaining pairs.
-    xmin <- self_boxes$xmin
-    xmax <- self_boxes$xmax
-    ymin <- self_boxes$ymin
-    ymax <- self_boxes$ymax
-    for (i in head(visible, -1L)) {
-      peers <- visible[visible > i + 1L]
-      near <- xmin[i] < xmax[peers] & xmax[i] > xmin[peers] &
-        ymin[i] < ymax[peers] & ymax[i] > ymin[peers]
-      peers <- peers[which(near)]
-      if (length(peers) && any(ggchord_oriented_box_overlaps(self_boxes,
-          self_boxes[peers, , drop = FALSE], i = i))) return(list(reason = "arc_self_overlap"))
+    # Adjacent letters may kern. For a short label the possible non-adjacent
+    # pairs are invariant across trial positions and their rotated boxes can
+    # be tested in one batch. Scan longer labels without quadratic storage.
+    if (length(visible) <= 64L) {
+      pairs <- arc_cache$pairs[[variant$label]]
+      if (is.null(pairs)) {
+        i <- rep(visible, each = length(visible))
+        j <- rep(visible, length(visible))
+        keep <- j > i + 1L
+        pairs <- list(i = i[keep], j = j[keep])
+        arc_cache$pairs[[variant$label]] <- pairs
+      }
+      if (any(ggchord_box_pairs_overlap(self_boxes, self_boxes, pairs$i, pairs$j)))
+        return(list(reason = "arc_self_overlap"))
+    } else {
+      for (i in head(visible, -1L)) {
+        peers <- visible[visible > i + 1L]
+        if (any(ggchord_box_pairs_overlap(self_boxes, self_boxes, i, peers)))
+          return(list(reason = "arc_self_overlap"))
+      }
     }
     box <- arc$boxes
     glyphs <- arc$glyphs[c("text_x", "text_y", "text_angle", "text")]
@@ -1106,9 +1114,8 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
         if (!NROW(conflicts)) {
           if (candidate$contained || request$center || request$leader == "none" ||
               (region == "fixed" && request$leader == "auto")) return(candidate)
-          prepared <- ggchord_label_resolved_geometry(request, candidate, layout, resources)
-          route <- ggchord_annotation_segments(prepared$draw[
-            prepared$draw$.component == "leader", , drop = FALSE], resources$metrics)
+          path <- ggchord_label_leader_geometry(request, candidate, layout, resources)
+          route <- ggchord_annotation_segments(path$line, resources$metrics)
           if (NROW(resources$brackets) && ggchord_inner_leaders_cross(route, resources$brackets)) {
             reason <- "repeat_bracket"
             next
@@ -1235,22 +1242,10 @@ ggchord_label_leader_route <- function(request, candidate, resources,
     request$leader == "elbow" || (request$leader == "auto" && candidate$arrangement == "columns"))
 }
 
-ggchord_label_resolved_geometry <- function(request, candidate, layout, resources) {
+# Candidate scores and the final drawing use exactly the same line coordinates.
+# Materialise the wide drawable label rows only after a position is selected.
+ggchord_label_leader_geometry <- function(request, candidate, layout, resources) {
   row <- candidate$row
-  row$.label_over_feature <- candidate$contained
-  row$.perimeter_callout <- candidate$region == "outside"
-  row$annotation_side <- switch(candidate$region, inside = "inner", outside = "outer", NA_character_)
-  row$label_text_original <- request$row$label
-  row$label_size_requested <- if (candidate$region == "outside")
-    request$outer_size %||% request$row$size else request$row$size
-  row$label_size_final <- row$size
-  row$label_fit_reason <- candidate$fit
-  row$label_status <- if (length(candidate$conflicts)) "overlap_allowed" else "visible"
-  row$.label_leaders <- list(NULL)
-  if (row$.label_renderer == "site") {
-    row$.ggchord_composite_label <- TRUE
-    row$label_order <- if (row$x < 0) "position_enzyme" else "enzyme_position"
-  }
   metrics <- resources$metrics
   display <- request$display
   attachment <- display
@@ -1258,7 +1253,7 @@ ggchord_label_resolved_geometry <- function(request, candidate, layout, resource
   if (request$leader == "none" || request$center || candidate$contained ||
       (request$leader == "auto" && candidate$region == "fixed") ||
       sum((text - display)^2) < 1e-12)
-    return(list(draw = row, attachment = rep(NA_real_, 2L)))
+    return(list(line = NULL, attachment = rep(NA_real_, 2L)))
   if (request$kind == "feature" && isTRUE(layout$circular) &&
       !request$anchor %in% c("head", "tail")) {
     own <- which(resources$polygon_owners %in% request$record$anchor_owner &
@@ -1282,15 +1277,37 @@ ggchord_label_resolved_geometry <- function(request, candidate, layout, resource
       ggchord_collective_radius(group, candidate$region)
   }
   line <- ggchord_label_leader_route(request, candidate, resources, attachment)
-  if (!NROW(line)) return(list(draw = row, attachment = attachment * metrics))
+  if (!NROW(line)) return(list(line = NULL, attachment = attachment * metrics))
   visible <- (line$x1 - line$x0)^2 + (line$y1 - line$y0)^2 > 1e-12
   line <- line[visible, , drop = FALSE]
-  if (!nrow(line)) return(list(draw = row, attachment = attachment * metrics))
-  leader <- row[rep(1L, nrow(line)), , drop = FALSE]
-  leader$x <- line$x0 * metrics[1L]; leader$y <- line$y0 * metrics[2L]
-  leader$xend <- line$x1 * metrics[1L]; leader$yend <- line$y1 * metrics[2L]
+  if (!nrow(line)) return(list(line = NULL, attachment = attachment * metrics))
+  native <- data.frame(x = line$x0 * metrics[1L], y = line$y0 * metrics[2L],
+    xend = line$x1 * metrics[1L], yend = line$y1 * metrics[2L])
+  list(line = native, attachment = attachment * metrics)
+}
+
+ggchord_label_resolved_geometry <- function(request, candidate, layout, resources) {
+  row <- candidate$row
+  row$.label_over_feature <- candidate$contained
+  row$.perimeter_callout <- candidate$region == "outside"
+  row$annotation_side <- switch(candidate$region, inside = "inner", outside = "outer", NA_character_)
+  row$label_text_original <- request$row$label
+  row$label_size_requested <- if (candidate$region == "outside")
+    request$outer_size %||% request$row$size else request$row$size
+  row$label_size_final <- row$size
+  row$label_fit_reason <- candidate$fit
+  row$label_status <- if (length(candidate$conflicts)) "overlap_allowed" else "visible"
+  row$.label_leaders <- list(NULL)
+  if (row$.label_renderer == "site") {
+    row$.ggchord_composite_label <- TRUE
+    row$label_order <- if (row$x < 0) "position_enzyme" else "enzyme_position"
+  }
+  path <- ggchord_label_leader_geometry(request, candidate, layout, resources)
+  if (!NROW(path$line)) return(list(draw = row, attachment = path$attachment))
+  leader <- row[rep(1L, nrow(path$line)), , drop = FALSE]
+  leader[names(path$line)] <- path$line
   leader$.component <- "leader"
-  list(draw = rbind(row, leader), attachment = attachment * metrics)
+  list(draw = rbind(row, leader), attachment = path$attachment)
 }
 
 ggchord_label_gap_request <- function(request, crossed = FALSE) {

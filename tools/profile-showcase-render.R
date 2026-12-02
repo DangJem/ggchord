@@ -1,39 +1,68 @@
 # From the repository root:
-# Rscript --vanilla tools/profile-showcase-render.R OUTPUT [timing|profile] [case ...]
-# The output directory holds the ordinary PNGs and timings for later comparison.
+# Rscript --vanilla tools/profile-showcase-render.R OUTPUT [timing|profile|geometry|paired] [case ...]
+# With GGCHORD_PROFILE_BASELINE set to a commit hash, paired compares its
+# optimised helpers with the current ones on the same functional version.
 args <- commandArgs(trailingOnly = TRUE)
 if (!length(args)) stop("Supply an output directory")
 output <- args[1L]
-mode <- if (length(args) >= 2L) match.arg(args[2L], c("timing", "profile")) else "timing"
-sizes <- list(base = c(8, 5), dotplot = c(8, 5), chord = c(12, 10),
-              collinear = c(12, 8), circular = c(16.5, 8))
-cases <- if (length(args) > 2L) args[-(1:2)] else names(sizes)
-stopifnot(all(cases %in% names(sizes)), !anyDuplicated(cases))
+mode <- if (length(args) >= 2L) match.arg(args[2L], c("timing", "profile", "geometry", "paired")) else "timing"
 dir.create(output, recursive = TRUE, showWarnings = FALSE)
 suppressPackageStartupMessages({
-  pkgload::load_all(".", quiet = TRUE, export_all = FALSE)
+  pkgload::load_all(".", quiet = TRUE, helpers = FALSE, export_all = FALSE)
   library(ggplot2)
-  library(dplyr)
 })
 
-lines <- readLines("tools/documentation-examples.R", warn = FALSE)
-markers <- grep("^# ---- [a-z]+ ----$", lines)
-starts <- head(markers, -1L)
-keys <- sub("^# ---- ([a-z]+) ----$", "\\1", lines[starts])
-recipes <- setNames(lapply(seq_along(starts), function(i) {
-  parse(text = lines[seq.int(starts[i] + 1L, markers[i + 1L] - 1L)])
-}), keys)
-for (key in c("sequencepalette", "docstyle", "showcasedata", "chordshowcasegenes",
-              "showcaseplasmiddata", "dotplotdata")) invisible(eval(recipes[[key]]))
-plots <- c(dotplot = "dotplotview", chord = "showcasechord",
-           collinear = "showcasecollinear", circular = "showcaseplasmid")
+specs <- jsonlite::read_json("website/handbook-examples.json")
+views <- c("base", "dotplot", "chord", "collinear", "radial", "sankey", "fusion", "puc19", "circular")
+cases <- if (length(args) > 2L) args[-(1:2)] else views
+stopifnot(all(cases %in% views), !anyDuplicated(cases))
+sizes <- lapply(setNames(views, views), function(view) specs[[paste0("case-", view)]])
+sizes$base <- list(width = 8, height = 5, dpi = 144, background = "white")
+sizes$puc19 <- list(width = 10, height = 8, dpi = 110, background = "#FFFCF5")
+sizes$circular <- list(width = 16.5, height = 8, dpi = 144, background = "#FFFCF5")
 
+# This optional comparison loads only the earlier plotting helpers, leaving
+# simultaneous changes to public calls, recipes and data identical in both runs.
+baseline <- Sys.getenv("GGCHORD_PROFILE_BASELINE")
+if (nzchar(baseline)) {
+  if (!grepl("^[[:xdigit:]]{7,40}$", baseline)) stop("Supply a commit hash")
+  ns <- asNamespace("ggchord")
+  previous <- new.env(parent = ns)
+  files <- c("annotation-candidates", "annotation-inner-layout", "helpers-label-boxes")
+  for (name in files) {
+    code <- system2("git", c("show", paste0(baseline, ":R/", name, ".R")), stdout = TRUE)
+    stopifnot(is.null(attr(code, "status")))
+    eval(parse(text = code), previous)
+  }
+  optimised <- c("ggchord_boxes_overlap_any", "ggchord_oriented_box_overlaps",
+    "ggchord_label_candidate", "ggchord_label_pick", "ggchord_label_refine_inner",
+    "ggchord_label_resolved_geometry")
+  current <- mget(optimised, ns, inherits = FALSE)
+  old <- mget(optimised, previous, inherits = FALSE)
+  for (name in optimised) environment(old[[name]]) <- ns
+  select_implementation <- function(version) {
+    definitions <- if (version == "baseline") old else current
+    for (name in optimised) utils::assignInNamespace(name, definitions[[name]], ns)
+  }
+  if (mode != "paired") select_implementation("baseline")
+} else if (mode == "paired") stop("Set GGCHORD_PROFILE_BASELINE to the earlier commit")
+
+make_plot <- function(case) {
+  if (case == "base") return(ggchord(seq_data_example) + geom_seq() + coord_collinear())
+  env <- new.env(parent = globalenv())
+  recipe <- if (case == "puc19") "circular" else case
+  path <- if (case == "dotplot") "website/examples/case-dotplot.R" else
+    file.path("examples", paste0("flagship-", recipe, ".R"))
+  plot <- source(path, local = env)$value
+  if (case == "circular") plot <- env$draw_reference_map(flagship_circular_example$dense)
+  plot
+}
 elapsed <- function() unname(proc.time()[["elapsed"]])
-render <- function(case, name, profile = FALSE) {
+render <- function(case, name, profile = FALSE, snapshot = FALSE, version = "") {
   size <- sizes[[case]]
   png_path <- file.path(output, paste0(name, ".png"))
-  ragg::agg_png(png_path, width = size[1], height = size[2], units = "in",
-                res = 144, background = "white")
+  ragg::agg_png(png_path, width = size$width, height = size$height, units = "in",
+    res = size$dpi, background = size$background)
   device <- grDevices::dev.cur()
   on.exit(if (device %in% grDevices::dev.list()) grDevices::dev.off(device))
   if (profile) {
@@ -41,37 +70,77 @@ render <- function(case, name, profile = FALSE) {
     Rprof(profile_path, interval = .01)
     on.exit(Rprof(NULL), add = TRUE)
   }
+  cpu0 <- proc.time()
   t0 <- elapsed()
-  plot <- if (case == "base") ggchord(seq_data_example) + geom_seq() + coord_collinear() else
-    eval(recipes[[plots[[case]]]], envir = globalenv())
+  plot <- make_plot(case)
   t1 <- elapsed()
-  built <- ggplot_build(plot)
-  t2 <- elapsed()
-  table <- ggplot_gtable(built)
-  t3 <- elapsed()
-  grid::grid.newpage()
-  grid::grid.draw(table)
+  fusion <- inherits(plot, "ggchord_fusion")
+  if (fusion) {
+    # Fusion measures and draws its component views on the final device.
+    t2 <- t3 <- t1
+    grid::grid.newpage()
+    grid::grid.draw(plot)
+    layout <- NULL
+  } else {
+    built <- ggplot_build(plot)
+    t2 <- elapsed()
+    table <- ggplot_gtable(built)
+    t3 <- elapsed()
+    grid::grid.newpage()
+    grid::grid.draw(table)
+    layout <- attr(table, "ggchord_render_layout")
+  }
   grDevices::dev.off(device)
   t4 <- elapsed()
+  cpu <- sum((proc.time() - cpu0)[1:2])
   if (profile) {
     Rprof(NULL)
     samples <- summaryRprof(profile_path)
     write.csv(samples$by.total, file.path(output, paste0(name, "-cpu.csv")))
     write.csv(samples$by.self, file.path(output, paste0(name, "-self.csv")))
   }
-  data.frame(case, png = basename(png_path), setup = t1 - t0, build = t2 - t1,
-    gtable = t3 - t2, draw_close = t4 - t3, total = t4 - t0,
-    refinements = attr(table, "ggchord_render_context")$refinement_passes,
-    md5 = unname(tools::md5sum(png_path)))
+  if (snapshot && !fusion && !is.null(layout) && is.list(layout) && length(layout$layer_geometry)) saveRDS(layout[intersect(names(layout),
+    c("body_positions", "annotation_positions", "layer_geometry"))],
+    file.path(output, paste0(version, case, "-geometry.rds")))
+  data.frame(case, png = basename(png_path), setup = t1 - t0,
+    build = if (fusion) NA_real_ else t2 - t1, gtable = if (fusion) NA_real_ else t3 - t2,
+    draw_close = t4 - t3, total = t4 - t0, cpu = cpu, md5 = unname(tools::md5sum(png_path)))
+}
+
+if (mode == "geometry") {
+  for (case in cases) {
+    size <- sizes[[case]]
+    value <- export_ggchord_layout(make_plot(case), stages = c("position", "geometry"),
+      width = size$width, height = size$height, device = ragg::agg_png, dpi = size$dpi)
+    stopifnot(!nrow(value$diagnostics))
+    saveRDS(list(position = value$position, geometry = value$geometry[
+      c("layers", "panels", "fronts", "paths", "text", "connections", "zoom_regions", "zoom_paths", "residue_cells")]),
+      file.path(output, paste0(case, "-export.rds")))
+  }
+  quit(status = 0L)
 }
 
 invisible(render("base", paste0(mode, "-warm")))
 results <- list()
-for (i in seq_len(if (mode == "timing") 3L else 1L)) {
+rounds <- if (mode %in% c("timing", "paired"))
+  as.integer(Sys.getenv("GGCHORD_PROFILE_REPEATS", "3")) else 1L
+stopifnot(length(rounds) == 1L, is.finite(rounds), rounds >= 1L)
+for (i in seq_len(rounds)) {
   for (case in if (i %% 2L == 0L) rev(cases) else cases) {
-    row <- render(case, paste(case, mode, i, sep = "-"), mode == "profile")
-    results[[length(results) + 1L]] <- row
-    message(sprintf("%s %d  %.3fs", case, i, row$total))
+    versions <- if (mode != "paired") "" else if (i %% 2L) c("baseline", "current") else
+      c("current", "baseline")
+    for (version in versions) {
+      if (nzchar(version)) select_implementation(version)
+      prefix <- if (nzchar(version)) paste0(version, "-") else ""
+      name <- paste0(prefix, paste(case, mode, i, sep = "-"))
+      row <- render(case, name, mode == "profile", i == 1L, prefix)
+      row$version <- version
+      row$iteration <- i
+      results[[length(results) + 1L]] <- row
+      write.csv(do.call(rbind, results), file.path(output, paste0(mode, ".csv")), row.names = FALSE)
+      message(sprintf("%s  %.3fs", name, row$total))
+    }
+    if (mode == "paired" && !identical(results[[length(results) - 1L]]$md5, row$md5))
+      stop("Different rendered PNGs for ", case, " in round ", i)
   }
 }
-write.csv(do.call(rbind, results), file.path(output, paste0(mode, ".csv")), row.names = FALSE)

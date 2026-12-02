@@ -530,18 +530,25 @@ ggchord_boxes_overlap_any <- function(candidate, other) {
   # Discard boxes that cannot intersect any glyph in this candidate before
   # testing each glyph individually. Use the same tolerance in both checks.
   tol <- 1e-7
-  if (nrow(candidate) > 1L) {
+  n <- nrow(candidate)
+  possible <- seq_len(nrow(other))
+  if (n > 1L) {
     bounds <- c(min(candidate$xmin), max(candidate$xmax),
       min(candidate$ymin), max(candidate$ymax))
     if (!anyNA(bounds)) {
       possible <- which(bounds[1L] < other$xmax - tol & bounds[2L] > other$xmin + tol &
         bounds[3L] < other$ymax - tol & bounds[4L] > other$ymin + tol)
       if (!length(possible)) return(FALSE)
-      if (length(possible) < nrow(other)) other <- other[possible, , drop = FALSE]
     }
   }
-  for (i in seq_len(nrow(candidate))) {
-    if (any(ggchord_oriented_box_overlaps(candidate, other, tol = tol, i = i))) return(TRUE)
+  # Most calls compare two short words. Batch nearby glyph pairs while
+  # keeping temporary storage bounded for long labels or whole-panel input.
+  if (n * as.double(length(possible)) <= 2048) {
+    i <- rep(seq_len(n), each = length(possible))
+    return(any(ggchord_box_pairs_overlap(candidate, other, i, rep(possible, n), tol)))
+  }
+  for (i in seq_len(n)) {
+    if (any(ggchord_box_pairs_overlap(candidate, other, i, possible, tol))) return(TRUE)
   }
   FALSE
 }
@@ -589,14 +596,22 @@ ggchord_boxes_corners <- function(boxes) {
 # occupied space.
 ggchord_oriented_box_overlaps <- function(candidate, other, tol = 1e-7, i = 1L) {
   if (is.null(other) || nrow(other) == 0) return(logical(0))
-  possible <- candidate$xmin[i] < other$xmax - tol &
-    candidate$xmax[i] > other$xmin + tol &
-    candidate$ymin[i] < other$ymax - tol &
-    candidate$ymax[i] > other$ymin + tol
-  out <- rep(FALSE, nrow(other))
-  j <- which(possible)
-  if (!length(j)) return(out)
-  angle <- (candidate$angle[i] %||% 0)
+  ggchord_box_pairs_overlap(candidate, other, i, seq_len(nrow(other)), tol)
+}
+
+# A scalar i compares one glyph with several others. Equally long i and j
+# compare corresponding pairs directly without copying data-frame columns.
+ggchord_box_pairs_overlap <- function(candidate, other, i, j, tol = 1e-7) {
+  possible <- candidate$xmin[i] < other$xmax[j] - tol &
+    candidate$xmax[i] > other$xmin[j] + tol &
+    candidate$ymin[i] < other$ymax[j] - tol &
+    candidate$ymax[i] > other$ymin[j] + tol
+  out <- rep(FALSE, length(j))
+  keep <- which(possible)
+  if (!length(keep)) return(out)
+  if (length(i) > 1L) i <- i[keep]
+  j <- j[keep]
+  angle <- candidate$angle[i] %||% 0
   other_angle <- other$angle[j] %||% 0
   ca <- cos(angle); sa <- sin(angle)
   cb <- cos(other_angle); sb <- sin(other_angle)
@@ -612,7 +627,7 @@ ggchord_oriented_box_overlaps <- function(candidate, other, tol = 1e-7, i = 1L) 
   bc <- cb * cb + sb * sb
   parallel <- abs(ca * cb + sa * sb)
   perpendicular <- abs(sa * cb - ca * sb)
-  out[j] <- abs(x * ca + y * sa) < aw * ac + bw * parallel + bh * perpendicular - tol &
+  out[keep] <- abs(x * ca + y * sa) < aw * ac + bw * parallel + bh * perpendicular - tol &
     abs(-x * sa + y * ca) < ah * ac + bw * perpendicular + bh * parallel - tol &
     abs(x * cb + y * sb) < aw * parallel + ah * perpendicular + bw * bc - tol &
     abs(-x * sb + y * cb) < aw * perpendicular + ah * parallel + bh * bc - tol

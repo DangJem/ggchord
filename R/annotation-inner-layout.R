@@ -219,8 +219,8 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         candidate$conflicts <- character()
         candidate$rejected <- original$rejected[names(original$rejected) != "inside"]
         candidate$inner_elbow <- bends
-        geometry <- ggchord_label_resolved_geometry(r, candidate, layout, resources)$draw
-        route <- ggchord_annotation_segments(geometry[geometry$.component == "leader", , drop = FALSE], metrics)
+        path <- ggchord_label_leader_geometry(r, candidate, layout, resources)
+        route <- ggchord_annotation_segments(path$line, metrics)
         radial_stem <- if (NROW(route) == 2L) ggchord_inward_stem(route, r$normal) else
           NROW(route) == 1L && ggchord_label_leader_lateral(route, r$normal) <= .01 * mm
         if (!radial_stem ||
