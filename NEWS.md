@@ -1,5 +1,22 @@
 # ggchord 0.50.0 (development)
 
+- Ordinary sites project to the centre of the numbered residue. The default
+  tick at `pos = 1` aligns with the first residue and its numbered tick.
+  Restriction cuts use the supplied strand boundaries, where 0 precedes
+  base 1 and 1 follows it. A region highlight includes both terminal cells.
+- Feature, restriction and primer search results now put plotting coordinates,
+  labels and identifiers first and declare their location type. A full
+  restriction table, including its recognition span, can be passed to
+  `geom_feature()`. Filtering independently generated tables preserves the
+  selected source rows even when their match IDs repeat.
+- Data adapters construct the metadata column map once. Combining tables
+  reuses the first typed example of each column. Repeated feature colours
+  share callout and contrast calculations within the same batch.
+- Site geometry projects contacts together by reference. Alignment position
+  queries match coordinates in batches within each accession. Circular label
+  layout filters impossible glyph contacts before testing rotated boxes and
+  builds the full leader data only for selected candidates.
+
 - Plasmid maps now arrange automatic exterior labels horizontally along the
   circular outline and fan out crowded neighbours in source order. A dense
   run near the top or bottom can use space on both sides of the map. Use

@@ -50,7 +50,9 @@ match evidence follow the plotting columns.
 Searches the built-in common-feature database (or a compatible custom
 database). For restriction-site records use \code{\link[=find_restriction_sites]{find_restriction_sites()}}.
 \code{confidence}, \code{identity} and \code{coverage} describe the reported match. The
-confidence label is a deterministic heuristic.
+confidence label is a deterministic heuristic. Protein matches are
+reported within an individual reading frame. Spliced, alternative-start
+and origin-crossing protein matches are outside this search.
 }
 \examples{
 database <- data.frame(feature_id = "marker", name = "Marker",

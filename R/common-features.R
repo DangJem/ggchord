@@ -674,7 +674,9 @@ ggchord_empty_common_features <- function() {
 #' Searches the built-in common-feature database (or a compatible custom
 #' database). For restriction-site records use [find_restriction_sites()].
 #' `confidence`, `identity` and `coverage` describe the reported match. The
-#' confidence label is a deterministic heuristic.
+#' confidence label is a deterministic heuristic. Protein matches are
+#' reported within an individual reading frame. Spliced, alternative-start
+#' and origin-crossing protein matches are outside this search.
 #'
 #' @param sequence DNA text, a named character vector, or a data frame with
 #'   `accver` and `sequence`.

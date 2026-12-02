@@ -882,7 +882,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "The `arrow` preset has shoulders, `arrow_flush` has a head base as wide as the shaft and `arrow_triangle` draws the full interval as a wedge. A bidirectional triangle has tips at both ends. Set dimensions and short-interval behaviour with [`shape_feature()`](#api-shape_feature). For a short-headed arrow use `shape_feature(\"arrow\", head_length = 1)`. The legend depicts the same specification on a representative straight interval. On a closed plasmid, a short interval whose ends merge at the output size can carry a small circle at its midpoint. A midpoint label can connect to this circle on the feature lane. The original interval retains its coordinates and span.",
+      "details": "The `arrow` preset has shoulders, `arrow_flush` has a head base as wide as the shaft and `arrow_triangle` draws the full interval as a wedge. A bidirectional triangle has tips at both ends. Set dimensions and short-interval behaviour with [`shape_feature()`](#api-shape_feature). For a short-headed arrow use `shape_feature(\"arrow\", head_length = 1)`. The legend depicts the same specification on a representative straight interval. On a closed plasmid, a short interval whose ends merge at the output size can carry a small circle at its midpoint. A midpoint label can connect to this circle on the feature lane. The original interval retains its coordinates and span.\n\nFeature glyphs use the centres of the first and last displayed residues as endpoints. To colour complete residue cells, use a region highlight.",
       "errors": "Incompatible shape and head parameters, invalid interval endpoints, unsupported Stats or Positions, and missing strand where required are errors.",
       "roles": [
         "Reference identity.",
@@ -1072,7 +1072,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "This shortcut uses the interval presets of geom_feature(). It defaults to a translucent block spanning the source interval.",
+      "details": "This shortcut uses the interval presets of geom_feature(). It defaults to a translucent block spanning the source interval.\n\nA block spans both terminal cells in full. With `start = 1L, end = 2L` its outer edges are interbase boundaries 0 and 2. Equal endpoints at 1 shade the whole first base.",
       "errors": "A region should belong to the registered reference and use its source units.",
       "roles": [
         "Reference identity.",
@@ -1357,7 +1357,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Provide a reference and one-based `pos`. The tick is a normal stroke. Point, diamond and block draw a circle, diamond and square at `pos`. A lollipop draws a stem in the positive normal direction and places its circular head 1.5 times the layer size from the anchor. `position_feature_offset()` shifts the mark. Use `shape_feature()` for part dimensions and paint.",
+      "details": "Provide a reference and one-based `pos`. The tick is a normal stroke. Point, diamond and block draw a circle, diamond and square at `pos`. A lollipop draws a stem in the positive normal direction and places its circular head 1.5 times the layer size from the anchor. `position_feature_offset()` shifts the mark. Use `shape_feature()` for part dimensions and paint.\n\nEach row marks one residue centre. Use `pos = 1L` for base 1, or two rows with `pos = c(1L, 2L)` for both centres. To shade both complete cells, use `geom_seq_region()` with `start = 1L, end = 2L`.",
       "errors": "Positions must lie on the reference. Use a supported shape; fill applies to point, diamond, block and lollipop.",
       "roles": [
         "Reference identity. One-based source position.",
@@ -1418,7 +1418,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "The `cut` preset draws a separate stroke at each known interbase boundary. The top stroke extends in the positive normal direction and the bottom stroke in the negative direction. Cut legend keys pair the upper-left and lower-right marks. Use `block` for a square on each boundary’s side, `point` or `diamond` for a glyph centred on the boundary, or `lollipop` for a stem and head facing outward. When both boundaries are missing, `cut` draws a tick at `pos` or reports an error according to `unknown_cut`. The other cut shapes omit the mark.\n\nA label bound to this layer follows the recorded `cut_top` boundary when available, or `cut_bottom` otherwise. Zero is a valid interbase boundary. A bound cut label requires at least one known boundary.",
+      "details": "The `cut` preset draws a separate stroke at each known interbase boundary. The top stroke extends in the positive normal direction and the bottom stroke in the negative direction. Cut legend keys pair the upper-left and lower-right marks. Use `block` for a square on each boundary’s side, `point` or `diamond` for a glyph centred on the boundary, or `lollipop` for a stem and head facing outward. When both boundaries are missing, `cut` draws a tick at `pos` or reports an error according to `unknown_cut`. The other cut shapes omit the mark.\n\nA label bound to this layer follows the recorded `cut_top` boundary when available, or `cut_bottom` otherwise. Zero is a valid interbase boundary. A bound cut label requires at least one known boundary.\n\nAn interbase coordinate counts the bases preceding a cut. Boundary 0 precedes base 1, boundary 1 separates bases 1 and 2, and boundary 2 follows base 2. The two fields identify strands. Two values of 1 mark the same boundary on both strands. A single populated field marks just that strand.",
       "errors": "Cut boundaries lie in `0..length` on a bp reference. `unknown_cut = \"error\"` errors if the cut stroke has no known boundary.",
       "roles": [
         "Reference identity. One-based source position.",
@@ -3607,7 +3607,7 @@
           "description": "Keep only primer sequences with one binding site per target."
         }
       ],
-      "value": "One row per binding site. The `aliases` list-column preserves every catalogue name associated with the matched oligonucleotide.",
+      "value": "One row per binding interval. The first fields are `accver`, `start`, `end`, `strand`, `label` and `feature_id`. Use `segments` for origin-crossing spans. Catalogue aliases and source evidence follow the plotting fields.",
       "details": "Return documented binding candidates with source coordinates, strand and matching evidence. Circular search uses the declared complete reference.",
       "errors": "Provide valid DNA inputs and matching settings. Binding evidence is kept separate from the rendering geometry.",
       "roles": [],
@@ -3623,7 +3623,7 @@
         },
         {
           "format": "character / NULL",
-          "description": "Optional enzyme names. A data frame is a compatibility spelling for `patterns`."
+          "description": "Optional character vector of enzyme names."
         },
         {
           "format": "data.frame / NULL",
@@ -3639,10 +3639,10 @@
         },
         {
           "format": "character",
-          "description": "Methylation context. `\"auto\"` uses the audited context for recognized reference plasmids and otherwise makes no blocked-site claim; `\"none\"` disables blocking; `\"dam_dcm\"` evaluates source-backed Dam/Dcm sensitivities against the supplied sequence."
+          "description": "One of `\"unknown\"` (default), `\"none\"` and `\"dam_dcm\"`."
         }
       ],
-      "value": "One row per pattern match without display filtering or deduplication. Methylation-aware columns include `methylation_status`, `blocked_by`, `display_warning`, `methylation_motif`, and `sensitivity_source`. `enzyme_site_count` records the number of distinct cleavage/display positions for that enzyme on the complete supplied sequence, so it remains stable after display filtering. For an exactly recognized bundled reference sequence, the `reference_enzyme_profiles` attribute records its saved display set for use by `filter_restriction_sites()`.",
+      "value": "One row per pattern match. The first fields are `accver`, `pos`, `cut_top`, `cut_bottom`, `strand`, `label` and `site_id`. The recorded `location_kind` lets `geom_feature()` draw the table directly. Recognition spans, the full-reference `enzyme_site_count`, methylation metadata and reference display profiles remain available.",
       "details": "Return source recognition positions and separately recorded cut boundaries using the selected catalogue. Apply explicit topology and coordinates.",
       "errors": "A missing cut record remains unknown. Supply valid reference sequence and a supported source catalogue.",
       "roles": [],
@@ -3717,11 +3717,11 @@
         },
         {
           "format": "character",
-          "description": "Matching mode. `\"auto\"` first uses curated annotations for an exactly known sequence, then follows each record's detection mode. Records marked `exactProteinMatch` use exact protein followed by near-exact DNA; other records use exact DNA. `\"protein\"` explicitly enables exact and approximate protein matching."
+          "description": "One of `\"dna\"` (default), `\"protein\"` and `\"reference\"`. Reference mode returns annotations of an exactly matched reference."
         },
         {
           "format": "integer / named integer / NULL",
-          "description": "Optional integer genetic code identifier for protein matching."
+          "description": "Protein mode requires a code in the input table or this argument."
         },
         {
           "format": "numeric",
@@ -3736,7 +3736,7 @@
           "description": "Return deterministic best annotations or every candidate."
         }
       ],
-      "value": "A data frame directly usable by `geom_feature()` and `geom_feature_label()`. `feature_class` and `feature_shape` provide semantic metadata and a geometry hint; neither affects radial stacking. Explicit user aesthetics and scales still take priority. Its `segments` list-column preserves the biological feature's segment structure.",
+      "value": "One row per interval. The first fields are `accver`, `start`, `end`, `strand`, `label`, `type` and `feature_id`. Use `segments` for joined or origin-crossing spans. The table also carries source colours, shape hints and matching evidence.",
       "details": "Choose a documented source and matching mode. The output retains feature positions, type and evidence for downstream filtering and plotting.",
       "errors": "",
       "roles": [],
@@ -4717,7 +4717,7 @@
         }
       ],
       "value": "A ggplot2 visual scale.",
-      "details": "Add the scale to the plot to share one mapping, or wrap it in scale_for() to train selected layers independently.",
+      "details": "Add the scale to the plot to share one mapping, or wrap it in scale_for() to train selected layers independently.\n\nNames are case-sensitive. Different names can share a colour. To use colours stored in a table, map the colour column to fill and add `scale_fill_identity()`.",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -4949,7 +4949,7 @@
       "intro": "Plasmid feature colours.",
       "arguments": [],
       "value": "A colour vector.",
-      "details": "Plasmid feature colours.",
+      "details": "Plasmid feature colours.\n\nThe palette defines 28 names with 12 colours. Other names can be resolved with `pal_feature_type()`.",
       "errors": "",
       "roles": [],
       "example_setup": ""

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "032688e0efd8425693321eaad190d788fbcc3c45de544870e07e47bf79e044f8",
+  "source_sha256": "b4bcbe5e135289b6b324697d0895d21009c0943c5e82f9361ef1a4c616c3e3e7",
   "description": "按绘图问题或函数查阅 API。索引每行对应一篇主题文档，并列出该文档涵盖的函数。",
   "groups": {
     "construct": {
@@ -883,7 +883,7 @@
         }
       ],
       "value": "一个 feature 图层；一条输入实体可以展开为多个几何片段，但保持实体 ID 与来源区间，不修改输入表。",
-      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。 在闭合质粒图中，极短区间的两端在实际出图尺寸下可能缩成一条细线。空间允许时，轨道上的小圆点标出它的中点，中点标签的引线可直接接到该圆点。原始区间保留其坐标和跨度。",
+      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。 在闭合质粒图中，极短区间的两端在实际出图尺寸下可能缩成一条细线。空间允许时，轨道上的小圆点标出它的中点，中点标签的引线可直接接到该圆点。原始区间保留其坐标和跨度。\n\n特征图符以所显示首、末残基的中心为端点。若要填满这些残基的完整区间，可使用 `geom_seq_region()` 高亮区域。",
       "errors": "- 未知或矛盾参考、超出未裁剪完整参考的端点、无效分段来源。\n\n- 给某形状提供不适用的高级参数；非法 shape Scale 输出；厚度或头部尺寸非正。\n\n- 需要有向锚点或 unknown_strand=\"error\" 时缺少方向。",
       "roles": [
         "必需参考身份；默认使用同名规范列。",
@@ -1073,7 +1073,7 @@
         }
       ],
       "value": "一个 feature 图层；一条输入实体可以展开为多个几何片段，但保持实体 ID 与来源区间，不修改输入表。",
-      "details": "此快捷入口支持 geom_feature() 的区间预设。默认用半透明色块覆盖源区间。",
+      "details": "此快捷入口支持 geom_feature() 的区间预设。默认用半透明色块覆盖源区间。\n\n色块完整覆盖两个端点处的碱基。若 `start = 1L, end = 2L`，色块两端分别位于边界 0 和 2；把两个端点都设为 1 可完整填满第 1 个碱基。",
       "errors": "- 未知或矛盾参考、超出未裁剪完整参考的端点、无效分段来源。\n\n- 给某形状提供不适用的高级参数；非法 shape Scale 输出；厚度或头部尺寸非正。\n\n- 需要有向锚点或 unknown_strand=\"error\" 时缺少方向。",
       "roles": [
         "必需参考身份；默认使用同名规范列。",
@@ -1358,7 +1358,7 @@
         }
       ],
       "value": "一个点位几何层，保留 site_id、pos 与独立切口边界；不修改输入。",
-      "details": "提供参考序列与一基位点 `pos`。刻线沿法向绘制，圆点、菱形和方块在 `pos` 居中。棒棒糖沿正法向伸出一根柄，圆头距锚点为图层尺寸的 1.5 倍。`position_feature_offset()` 平移整个图符。用 `shape_feature()` 设置部件尺寸和颜色。",
+      "details": "提供参考序列与一基位点 `pos`。刻线沿法向绘制，圆点、菱形和方块在 `pos` 居中。棒棒糖沿正法向伸出一根柄，圆头距锚点为图层尺寸的 1.5 倍。`position_feature_offset()` 平移整个图符。用 `shape_feature()` 设置部件尺寸和颜色。\n\n每行标记一个残基的中心。用 `pos = 1L` 标记第 1 个碱基；用两行 `pos = c(1L, 2L)` 分别标记第 1、2 个碱基。若要填满这两个碱基覆盖的区间，可向 `geom_seq_region()` 提供 `start = 1L, end = 2L`。",
       "errors": "位点须在参考序列范围内。使用支持的形状。填色适用于圆点、菱形、方块或棒棒糖。",
       "roles": [
         "必需参考与 1 基来源点；pos 是明确锚点，不自动等于酶切的残基间边界。",
@@ -1419,7 +1419,7 @@
         }
       ],
       "value": "一个点位几何层，保留 site_id、pos 与独立切口边界；不修改输入。",
-      "details": "`cut` 在每个已知的残基间边界分别绘制一条刻线。上链刻线沿正法向、下链刻线沿负法向，各类切口图例都以左上和右下的图符成对示意。`block` 在边界对应侧画方块，`point` 或 `diamond` 在边界居中，`lollipop` 从两侧已知边界各向外伸出柄和圆头。两条边界均缺失时，`cut` 根据 `unknown_cut` 在 `pos` 画刻线或报错，其余形状省略标记。\n\n绑定到该层的标签跟随已记录的 `cut_top` 边界。顶链边界缺失时读取 `cut_bottom`。0 是有效的碱基间边界。绑定切口的标签至少需要一个已知边界。",
+      "details": "`cut` 在每个已知的残基间边界分别绘制一条刻线。上链刻线沿正法向、下链刻线沿负法向，各类切口图例都以左上和右下的图符成对示意。`block` 在边界对应侧画方块，`point` 或 `diamond` 在边界居中，`lollipop` 从两侧已知边界各向外伸出柄和圆头。两条边界均缺失时，`cut` 根据 `unknown_cut` 在 `pos` 画刻线或报错，其余形状省略标记。\n\n绑定到该层的标签跟随已记录的 `cut_top` 边界。顶链边界缺失时读取 `cut_bottom`。0 是有效的碱基间边界。绑定切口的标签至少需要一个已知边界。\n\n切口边界的数值等于它前方的碱基数。边界 0 在第 1 个碱基之前，边界 1 在第 1 和第 2 个碱基之间，边界 2 在第 2 个碱基之后。两个字段分别指定两条链上的边界。当两者都为 1 时，两条链都在边界 1 显示标记。仅填一个字段时只标记相应的链。",
       "errors": "在 bp 参考上，切口边界须在 `0..length` 内。设 `unknown_cut = \"error\"` 时，无已知边界的切口线会报错。",
       "roles": [
         "必需参考与 1 基来源点；pos 是明确锚点，不自动等于酶切的残基间边界。",
@@ -3608,7 +3608,7 @@
           "description": "TRUE 仅保留每个寡核苷酸在每条完整目标上恰好一个结合位置的命中；按不同序列而非别名计数。"
         }
       ],
-      "value": "Feature data.frame：accver/start/end/strand/feature_id/label、primer_id、matched_bases、match_type、aliases 和必要 segments；data_report() 保存搜索政策与来源。",
+      "value": "每个结合区间一行。前几列是 `accver`、`start`、`end`、`strand`、`label` 和 `feature_id`。跨原点时，实际覆盖范围见 `segments`。目录别名和来源证据在绘图字段之后。",
       "details": "1. 源 DNA 按两条链搜索，结合 strand 来自目标匹配；不采用目录名称中的 Forward/Reverse 作为事实。\n\n2. 跨原点的命中保留分段；three_prime 的坐标只指实际退火部分。若附 Tm 估计，明确记录公式/来源，不当成实测温度。\n\n3. 显式提供 primers 时 set 不再选择目录；若同时显式要求 reference 等相冲突的来源，则报错。",
       "errors": "- 目标不是明确 DNA、目录/自定义来源冲突、无合法 3′ 阈值，或 reference 模式未找到完全一致的来源。",
       "roles": [],
@@ -3624,7 +3624,7 @@
         },
         {
           "format": "character / NULL",
-          "description": "要查询的酶名称。NULL 使用所选数据库全体；不把 data.frame 偷偷当成 patterns 的别名。"
+          "description": "可选的酶名称字符向量。"
         },
         {
           "format": "data.frame / NULL",
@@ -3640,10 +3640,10 @@
         },
         {
           "format": "character",
-          "description": "unknown 不断言实际甲基化阻断；none 明确按无甲基化处理；dam_dcm 按已声明上下文和敏感性规则给条件性阻断解释。"
+          "description": "可选 `\"unknown\"`（默认）、`\"none\"` 或 `\"dam_dcm\"`。"
         }
       ],
-      "value": "Site data.frame：accver/pos/site_id/label、recognition_start/end、strand、cut_top/cut_bottom、enzyme_site_count、甲基化解释与必要 segments。pos 是识别起始的 1 基来源点；cut_* 是 0..length 的残基间边界。",
+      "value": "每个匹配一行。前几列是 `accver`、`pos`、`cut_top`、`cut_bottom`、`strand`、`label` 和 `site_id`。`location_kind` 声明切口类型，整张表可以直接传给 `geom_feature()`。识别区间、整条参考的 `enzyme_site_count`、甲基化元数据和参考显示设置仍可查询。",
       "details": "1. cut_top/cut_bottom 的 n 表示第 n 个残基之后，0 为第一个残基之前；它们不是相对偏移或普通残基位置。切口缺证据时为 NA，不能由 pos 补造。\n\n2. 环状来源按长度折返并记录原始边界；0 与 length 的接缝指同一环状位置，但保存输入/计算证据。线性来源外的切口不能夹到边界假装准确。\n\n3. enzyme_site_count 在完整目标、显示筛选之前计算；别名和等效模式不会被当成额外真实切点。dam_dcm 解释依赖声明，不等于测得实际甲基化状态。",
       "errors": "- 未知酶或自定义模式不合法、目标字符与字母表冲突，或切口规则无可解释来源。",
       "roles": [],
@@ -3718,11 +3718,11 @@
         },
         {
           "format": "character",
-          "description": "dna 为明确 DNA 搜索；protein 为显式翻译框搜索；reference 只接受已知整条参考的精确匹配注释。没有隐式 auto 切换检测方式。"
+          "description": "可选 `\"dna\"`（默认）、`\"protein\"` 或 `\"reference\"`。参考模式返回与整条输入完全匹配的参考注释。"
         },
         {
           "format": "integer / named integer / NULL",
-          "description": "protein 模式的遗传密码表；NULL 可使用输入明确元数据，无任何声明则报错。与既有声明冲突时报错。"
+          "description": "蛋白模式需要在输入表或此参数中提供遗传密码表标识。"
         },
         {
           "format": "numeric",
@@ -3737,7 +3737,7 @@
           "description": "best 按公开固定排序保留冲突集合的最佳证据；all 保留所有候选并标注冲突。"
         }
       ],
-      "value": "Feature data.frame，含匹配位置/strand/type/label/segments、method 与来源分数；data_report() 保留数据库版本、搜索条件、候选与决策。",
+      "value": "每个区间一行。前几列是 `accver`、`start`、`end`、`strand`、`label`、`type` 和 `feature_id`。多段或跨原点记录的实际覆盖范围见 `segments`。表中保留来源颜色、形状提示和匹配证据。",
       "details": "1. “best”按 identity、coverage、数据库明确优先级、稳定条目 ID 依次决定；分数跨方法不可比较时先分方法报告，不制造统一概率。\n\n2. protein 模式不暗中完成剪接或帧移推断；不支持的异常来源要求专门分析。reference 模式必须整条实际字符一致，名称相同不够。\n\n3. 可以保留建议的语义类别或几何提示作为元数据，但绘图不据这些列自动选择 shape/fill。",
       "errors": "",
       "roles": [],
@@ -4718,7 +4718,7 @@
         }
       ],
       "value": "一个 ggplot2 视觉标度。",
-      "details": "将标度直接加到图中可共享映射，也可用 scale_for() 为选定图层独立训练。",
+      "details": "将标度直接加到图中可共享映射，也可用 scale_for() 为选定图层独立训练。\n\n名称区分大小写，不同名称可能同色。保留表中的来源颜色时，把颜色列映射到 fill 并加上 `scale_fill_identity()`。",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -4950,7 +4950,7 @@
       "intro": "质粒特征配色。",
       "arguments": [],
       "value": "颜色向量。",
-      "details": "质粒特征配色。",
+      "details": "质粒特征配色。\n\n色板为 28 个名称指定了 12 种颜色，其余可用 `pal_feature_type()` 解析。",
       "errors": "",
       "roles": [],
       "example_setup": ""

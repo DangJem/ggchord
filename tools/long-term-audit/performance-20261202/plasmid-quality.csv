@@ -1,0 +1,14 @@
+reference,drawn,cut_anchored,redraw_converged,strict_leader_pairs,drawn_text_box_pairs,leader_hits_drawn_text,annotation_hits_axis,actual_all_lane_stroke_collisions,actual_fill_collisions
+pSB1C3,43,33,TRUE,0,0,0,0,0,0
+pUC19,43,33,TRUE,0,0,0,0,0,0
+pBR322,49,42,TRUE,0,0,0,0,0,0
+pBluescript II SK(+),57,42,TRUE,0,0,0,0,0,0
+pET-28a(+),62,45,TRUE,0,0,0,0,0,0
+pETDuet-1,80,54,TRUE,0,0,0,0,0,0
+pDONR221,54,42,TRUE,0,0,0,0,0,0
+pcDNA3.1(+),61,47,TRUE,0,0,0,0,0,0
+pTRE-Tight-BI,54,44,TRUE,0,0,0,0,0,0
+pTRIPZ,64,35,TRUE,0,0,0,0,0,0
+pCAMBIA1300,55,37,TRUE,0,0,0,0,0,0
+pEarleyGate 201,59,37,TRUE,0,0,0,0,0,0
+pSpCas9(BB)-2A-GFP (PX458),24,4,TRUE,0,0,0,0,0,0
