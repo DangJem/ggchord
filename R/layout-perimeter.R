@@ -532,18 +532,101 @@ ggchord_assign_perimeter_sides <- function(tasks, canvas, units_per_inch) {
 # Horizontal exterior text follows the circular outline. Isotonic packing moves
 # only runs that lack room for the measured text height. Near the poles these
 # runs open away from the circle, so each line can reach its own text edge.
-ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch) {
+ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch,
+    canvas = ggchord_render_dimensions()) {
   clearance <- 1.5 / 25.4 * units_per_inch
   gap <- .25 / 25.4 * units_per_inch
   anchor_radius <- sqrt(tasks$root_x^2 + tasks$root_y^2)
   radius <- max(backbone_outer, anchor_radius) + clearance
   tasks$side <- ifelse(tasks$direction_x < 0, "left", "right")
+  # Judge crowding against physical page height, which stays fixed as the
+  # circular panel is fitted. A radius-dependent switch could alternate fans.
+  polar <- rep(FALSE, nrow(tasks))
+  height <- canvas[2L] / 25.4 * units_per_inch
+  if (length(height) && is.finite(height) && height > 0) for (pole in c(-1, 1)) {
+    angle <- atan2(tasks$direction_x, pole * tasks$direction_y)
+    rows <- which(abs(angle) <= pi / 4)
+    rows <- rows[order(angle[rows])]
+    weights <- tasks$h[rows] + gap
+    occupied <- tapply(weights, tasks$side[rows], sum)
+    if (!length(rows) || max(occupied) <= height * (1 - cos(pi / 4))) next
+    # A contiguous split at the pole keeps genomic order on both sides. Roots
+    # with exactly the same bearing stay together.
+    ends <- which(!duplicated(angle[rows], fromLast = TRUE))
+    splits <- c(0L, ends)
+    left <- c(0, cumsum(weights)[ends])
+    best <- splits[order(pmax(left, sum(weights) - left),
+      abs(splits - sum(tasks$side[rows] == "left")))[1L]]
+    tasks$side[rows] <- ifelse(seq_along(rows) <= best, "left", "right")
+    polar[rows] <- TRUE
+  }
+  natural <- ifelse(tasks$direction_x < 0, "left", "right")
+  if (any(polar) && length(canvas) == 2L && all(is.finite(canvas)) && all(canvas > 0)) {
+    # Compare the ordinary fan on a fixed physical circle. Its diameter
+    # uses two thirds of the shorter canvas side, leaving one radius for
+    # exterior labels. Fitting the actual map cannot change
+    # this reference size and toggle the split on successive measurements.
+    regular <- tasks
+    regular$side <- natural
+    page <- canvas * units_per_inch / 25.4
+    check <- ggchord_pack_contour_fans(regular, min(page) / 3 + clearance,
+      clearance, gap, rep(FALSE, nrow(regular)))
+    extent <- c(diff(range(check$target_x - check$w / 2, check$target_x + check$w / 2)),
+      diff(range(check$target_y - check$h / 2, check$target_y + check$h / 2)))
+    if (all(extent * (1 + 2 * ggchord_adaptive_padding()) <= page)) {
+      tasks$side <- natural
+      polar[] <- FALSE
+    }
+  }
+  repeat {
+    candidate <- ggchord_pack_contour_fans(tasks, radius, clearance, gap, polar)
+    if (!any(polar) || ggchord_contour_fans_clear(candidate, natural)) return(candidate)
+    # A balanced split can send a source too far past its pole. Retain
+    # only the nearer half of the transferred bearings, keeping ties intact.
+    transferred <- which(tasks$side != natural)
+    if (!length(transferred)) {
+      polar[] <- FALSE
+      next
+    }
+    for (home in split(transferred, sign(tasks$direction_y[transferred]))) {
+      bearing <- abs(atan2(tasks$direction_x[home], abs(tasks$direction_y[home])))
+      groups <- sort(unique(bearing))
+      revert <- home[bearing %in% tail(groups, ceiling(length(groups) / 2))]
+      tasks$side[revert] <- natural[revert]
+    }
+  }
+}
+
+ggchord_contour_fans_clear <- function(tasks, natural) {
+  across <- tasks$side != natural
+  along <- tasks$direction_x * (tasks$edge_x - tasks$root_x) +
+    tasks$direction_y * (tasks$edge_y - tasks$root_y)
+  if (any(across & along < 0)) return(FALSE)
+  # Test only pairs whose text or direct leader envelopes meet.
+  xmin <- pmin(tasks$root_x, tasks$target_x - tasks$w / 2)
+  xmax <- pmax(tasks$root_x, tasks$target_x + tasks$w / 2)
+  ymin <- pmin(tasks$root_y, tasks$target_y - tasks$h / 2)
+  ymax <- pmax(tasks$root_y, tasks$target_y + tasks$h / 2)
+  geometry <- tasks[c("root_x", "root_y", "edge_x", "edge_y", "target_x", "target_y", "w", "h")]
+  for (i in seq_len(nrow(tasks))) {
+    prior <- seq_len(i - 1L)
+    near <- prior[xmin[i] < xmax[prior] & xmax[i] > xmin[prior] &
+      ymin[i] < ymax[prior] & ymax[i] > ymin[prior]]
+    if (length(near) && any(ggchord_perimeter_pair_blocked(geometry[i, , drop = FALSE],
+        geometry[near, , drop = FALSE], 0))) return(FALSE)
+  }
+  TRUE
+}
+
+ggchord_pack_contour_fans <- function(tasks, radius, clearance, gap, polar) {
+  anchor_radius <- sqrt(tasks$root_x^2 + tasks$root_y^2)
   tasks$route_x <- tasks$root_x
   tasks$route_y <- tasks$root_y
   tasks$target_x <- tasks$target_y <- tasks$edge_x <- tasks$edge_y <- NA_real_
   for (side in unique(tasks$side)) {
     rows <- which(tasks$side == side)
-    angle <- atan2(tasks$direction_y[rows], abs(tasks$direction_x[rows]))
+    sign_x <- if (side == "right") 1 else -1
+    angle <- atan2(tasks$direction_y[rows], sign_x * tasks$direction_x[rows])
     rows <- rows[order(angle)]
     half <- tasks$h[rows] / 2
     desired <- tasks$direction_y[rows] * radius
@@ -564,7 +647,24 @@ ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch) {
       near <- pmax(0, abs(packed[run]) - half[run])
       cap <- max(radius, sqrt((radius * tasks$direction_x[home])^2 + near^2))
       x <- sqrt(pmax(0, cap^2 - near^2)) + clearance
-      sign_x <- if (side == "right") 1 else -1
+      if (any(polar[home])) {
+        # The farthest row sets the fan's virtual circle. Compress its excess
+        # horizontal reach, keeping each near corner outside the real outline
+        # and the first segment on the outward side of its attachment.
+        required <- sqrt(pmax(0, radius^2 - near^2)) + clearance
+        dx <- sign_x * tasks$direction_x[home]
+        forward <- (anchor_radius[home] + clearance -
+          tasks$direction_y[home] * packed[run]) / pmax(dx, 1e-8)
+        minimum <- pmin(x, pmax(required, ifelse(dx > 0, forward, 0)))
+        x <- (x + minimum) / 2
+        # Past the pole, moving the near edge farther sideways turns the
+        # leader back towards the circle. The outward half-plane now gives
+        # an upper rather than a lower horizontal bound.
+        across <- dx < 0
+        upper <- (anchor_radius[home[across]] + clearance -
+          tasks$direction_y[home[across]] * packed[run[across]]) / dx[across]
+        x[across] <- pmax(minimum[across], pmin(x[across], upper))
+      }
       tasks$edge_x[home] <- sign_x * x
       tasks$target_x[home] <- sign_x * (x + tasks$w[home] / 2)
       tasks$edge_y[home] <- tasks$target_y[home] <- packed[run]

@@ -1,7 +1,8 @@
 # ggchord 0.50.0 (development)
 
 - Plasmid maps now arrange automatic exterior labels horizontally along the
-  circular outline and fan out crowded neighbours in source order. Use
+  circular outline and fan out crowded neighbours in source order. A dense
+  run near the top or bottom can use space on both sides of the map. Use
   `layout_annotations(scenario = "plasmid", outside = "perimeter")` for
   side queues with upper and lower fans.
 - Inward callouts consider reading space between neighbouring feature names.

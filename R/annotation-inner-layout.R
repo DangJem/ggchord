@@ -519,17 +519,23 @@ ggchord_label_clear_corridor_routes <- function(choices, requests, layout, resou
 # has room. Try moving either party to a permitted exterior slot. Accept
 # only a complete queue with fewer pierced labels and no crossed leaders.
 ggchord_label_clear_inner_routes <- function(choices, requests, layout, resources, sequence) {
-  # A single feature lane has no inter-lane corridor. Only there consider
-  # reseeding the entire perimeter after local placement and recovery.
+  # A centre-facing lane can rearrange its own words wherever its reference
+  # is closed. Only a single-lane reference may reseed the perimeter below.
   bodies <- layout$body_positions
   inside <- which(bodies$resolved_position == "plasmid_inside" & !is.na(bodies$position_lane))
   if (!length(inside)) return(choices)
-  lanes <- split(bodies$normal_offset_mm[inside], bodies$display_instance[inside])
-  single <- names(lanes)[vapply(lanes, function(x) length(unique(x)) == 1L, logical(1))]
-  if (!length(single)) return(choices)
+  lanes <- split(inside, bodies$display_instance[inside])
+  single <- names(lanes)[vapply(lanes, function(i)
+    length(unique(bodies$normal_offset_mm[i])) == 1L, logical(1))]
+  innermost <- unlist(lapply(lanes, function(i) {
+    ref <- layout$sequence_reference$refs[[bodies$display_instance[i[1L]]]]
+    if (is.null(ref) || !isTRUE(ref$circle) || !ggchord_closed_reference(ref)) return(character())
+    centres <- bodies$normal_offset_mm[i]
+    bodies$placement_unit_id[i[centres == min(centres)]]
+  }), use.names = FALSE)
   eligible <- which(vapply(seq_along(requests), function(i) {
     r <- requests[[i]]
-    r$record$display_instance %in% single &&
+    (r$record$display_instance %in% single || r$record$placement_unit_id %in% innermost) &&
       identical(choices[[i]]$region, "inside") && r$kind == "feature" &&
       r$leader == "auto" && !r$style_locked && r$strategy$side %in% c("both", "negative")
   }, logical(1)))
@@ -546,7 +552,7 @@ ggchord_label_clear_inner_routes <- function(choices, requests, layout, resource
       ggchord_label_leader_lateral(solution[[i]]$route, requests[[i]]$normal) > .01 / 25.4
   }
   hits <- ggchord_label_route_contacts(choices)
-  for (ref in single) {
+  for (ref in names(lanes)) {
     local <- eligible[vapply(requests[eligible], function(r)
       identical(r$record$display_instance, ref) && !r$allow_overlap, logical(1))]
     if (length(local) < 2L) next
@@ -568,7 +574,8 @@ ggchord_label_clear_inner_routes <- function(choices, requests, layout, resource
       hits <- next_hits
     }
   }
-  eligible <- eligible[vapply(requests[eligible], function(r) r$strategy$side == "both" &&
+  eligible <- eligible[vapply(requests[eligible], function(r) r$record$display_instance %in% single &&
+    r$strategy$side == "both" &&
     "outside" %in% r$regions && match("outside", r$regions) > match("inside", r$regions), logical(1))]
   candidates <- intersect(as.integer(names(sort(table(as.vector(hits)), decreasing = TRUE))), eligible)
   for (i in head(candidates, 4L)) {

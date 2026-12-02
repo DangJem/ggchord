@@ -845,10 +845,20 @@ ggchord_label_candidate <- function(request, slot, orientation, renderer, fontfa
     self_boxes$ow <- pmax(0, self_boxes$ow - 2 * padding)
     self_boxes$oh <- pmax(0, self_boxes$oh - 2 * padding)
     visible <- which(arc$visible)
+    # Neighbouring letters are allowed to kern. A non-neighbour can only
+    # overlap if the two axis-aligned envelopes meet, even on a bent line.
+    # Keep the full oriented test for the few remaining pairs.
+    xmin <- self_boxes$xmin
+    xmax <- self_boxes$xmax
+    ymin <- self_boxes$ymin
+    ymax <- self_boxes$ymax
     for (i in head(visible, -1L)) {
       peers <- visible[visible > i + 1L]
-      if (length(peers) && ggchord_boxes_overlap_any(self_boxes[i, , drop = FALSE],
-          self_boxes[peers, , drop = FALSE])) return(list(reason = "arc_self_overlap"))
+      near <- xmin[i] < xmax[peers] & xmax[i] > xmin[peers] &
+        ymin[i] < ymax[peers] & ymax[i] > ymin[peers]
+      peers <- peers[which(near)]
+      if (length(peers) && any(ggchord_oriented_box_overlaps(self_boxes,
+          self_boxes[peers, , drop = FALSE], i = i))) return(list(reason = "arc_self_overlap"))
     }
     box <- arc$boxes
     glyphs <- arc$glyphs[c("text_x", "text_y", "text_angle", "text")]
@@ -1071,8 +1081,14 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
           possible <- occupied$xmin < bounds[2L] & occupied$xmax > bounds[1L] &
             occupied$ymin < bounds[4L] & occupied$ymax > bounds[3L]
           crowded <- occupied[possible, , drop = FALSE]
-          if (nrow(crowded)) crowded[vapply(seq_len(nrow(crowded)), function(i)
-            ggchord_boxes_overlap_any(box, crowded[i, , drop = FALSE]), logical(1)), , drop = FALSE]
+          if (nrow(crowded)) {
+            hit <- rep(FALSE, nrow(crowded))
+            for (i in seq_len(nrow(box))) {
+              hit <- hit | ggchord_oriented_box_overlaps(box, crowded, i = i)
+              if (all(hit)) break
+            }
+            crowded[hit, , drop = FALSE]
+          }
         }
         candidate$region <- region
         candidate$inner_elbow <- inward_elbow && prefer_radial

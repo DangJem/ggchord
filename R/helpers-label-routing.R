@@ -377,21 +377,37 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
   beam <- list(list(selected = integer(n), cost = 0))
   if (beam_width > 0L) for (i in seq_len(n)) {
     next_beam <- list()
-    for (state in beam) for (a in order(costs[[i]])) {
-      value <- costs[[i]][a]
-      if (i > 1L) for (j in seq_len(i - 1L)) {
-        value <- value + pair_cost(j, i, state$selected[j], a)
-        if (!is.finite(value)) break
+    ordered_options <- order(costs[[i]])
+    cutoff <- Inf
+    for (state in beam) {
+      prior_track_cost <- track_cost(state$selected)
+      for (a in ordered_options) {
+        value <- costs[[i]][a]
+        if (!is.finite(value)) next
+        # Subsequent options have at least this cost. A new positive track
+        # and a pair conflict can only add to it. Use the same arithmetic
+        # order as the score below so rounding at the cutoff retains earlier ties.
+        lower_bound <- state$cost + value + prior_track_cost - prior_track_cost
+        if (crossing_cost >= 0 && is.finite(cutoff) && lower_bound >= cutoff) break
+        if (i > 1L) for (j in seq_len(i - 1L)) {
+          value <- value + pair_cost(j, i, state$selected[j], a)
+          if (!is.finite(value)) break
+        }
+        if (!is.finite(value)) next
+        trial <- state$selected
+        trial[i] <- a
+        next_beam[[length(next_beam) + 1L]] <- list(selected = trial,
+          cost = state$cost + value + track_cost(trial) - prior_track_cost)
       }
-      if (!is.finite(value)) next
-      trial <- state$selected
-      trial[i] <- a
-      next_beam[[length(next_beam) + 1L]] <- list(selected = trial,
-        cost = state$cost + value + track_cost(trial) - track_cost(state$selected))
+      if (length(next_beam) >= beam_width) {
+        scores <- vapply(next_beam, `[[`, numeric(1), "cost")
+        rank <- head(order(scores), beam_width)
+        next_beam <- next_beam[rank]
+        cutoff <- scores[tail(rank, 1L)]
+      }
     }
     if (!length(next_beam)) { beam <- list(); break }
-    rank <- order(vapply(next_beam, `[[`, numeric(1), "cost"))
-    beam <- next_beam[head(rank, beam_width)]
+    beam <- next_beam[order(vapply(next_beam, `[[`, numeric(1), "cost"))]
   }
   for (i in c(seq_len(n), rev(seq_len(n)))) {
     others <- setdiff(seq_len(n), i)
