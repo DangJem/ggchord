@@ -60,19 +60,32 @@ ggchord_rbind_fill <- function(xs, mixed_factor_fields = character()) {
   xs <- Filter(function(x) !is.null(x), xs)
   if (length(xs) == 0) return(NULL)
   if (length(xs) == 1) return(xs[[1]])
-  template <- xs
-  cols <- unique(unlist(lapply(xs, names), use.names = FALSE))
-  xs <- lapply(xs, function(d) {
-    miss <- setdiff(cols, names(d))
-    if (length(miss) > 0) {
-      for (m in miss) {
-        src <- Find(function(x) m %in% names(x), template)
-        d[[m]] <- rep(if (!is.null(src)) src[[m]][NA_integer_] else NA,
-          length.out = nrow(d))
-      }
+  fields <- lapply(xs, names)
+  seen <- unlist(fields, use.names = FALSE)
+  cols <- unique(seen)
+  first_table <- rep(seq_along(xs), lengths(fields))[match(cols, seen)]
+  sources <- xs
+  xs <- Map(function(d, present) {
+    plain <- identical(class(d), "data.frame") && length(attributes(d)) == 3L &&
+      !anyNA(present) && all(nzchar(present)) && !anyDuplicated(present)
+    if (plain && identical(present, cols)) return(d)
+    miss <- setdiff(cols, present)
+    fill <- lapply(miss, function(m) {
+      column <- sources[[first_table[match(m, cols)]]][[m]]
+      rep(column[NA_integer_], length.out = nrow(d))
+    })
+    names(fill) <- miss
+    if (plain) {
+      # Assemble the underlying columns once. Preserve explicit row names and
+      # typed columns, including list, matrix, and date columns.
+      columns <- as.list(d)
+      columns[miss] <- fill
+      return(structure(columns[cols], row.names = .row_names_info(d, 0L), class = "data.frame"))
     }
+    # Allow subclasses to run their own assignment and selection methods.
+    for (m in miss) d[[m]] <- fill[[m]]
     d[, cols, drop = FALSE]
-  })
+  }, xs, fields)
   for (field in intersect(mixed_factor_fields, cols)) {
     values <- lapply(xs, `[[`, field)
     if (any(vapply(values, is.factor, logical(1))) && any(vapply(values, is.numeric, logical(1)))) {

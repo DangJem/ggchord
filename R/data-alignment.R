@@ -251,12 +251,29 @@ map_alignment_position <- function(alignment, positions, from = "source",
         !instance %in% data$accver) ggchord_stop(caller, ": unknown alignment row")
     data <- data[data$accver == instance, , drop = FALSE]
   }
-  if (anyDuplicated(data[c("accver", "alignment_column")]))
+  row_group <- match(data$accver, unique(data$accver))
+  columns_by_row <- split(data$alignment_column, row_group)
+  if (any(vapply(columns_by_row, anyDuplicated, integer(1L)) > 0L))
     ggchord_stop(caller, ": select a single alignment block")
   fields <- intersect(c(required, "strand", "sequence_unit", "symbol", "alphabet",
     "alignment_row", "locus_id", "local_position"), names(data))
+  # Match the requested coordinates together for each accession. Several
+  # alignment rows can report the same source position, in source-table order.
+  query_ids <- positions[[keys[1L]]]
+  ids <- unique(query_ids)
+  cell_positions <- data[[keys[2L]]]
+  matches <- vector("list", length(coords))
+  for (j in seq_along(ids)) {
+    query <- which(query_ids == ids[j])
+    if (!length(query)) next
+    rows <- which(data[[keys[1L]]] == ids[j] & !is.na(cell_positions))
+    requested <- unique(coords[query])
+    groups <- factor(match(cell_positions[rows], requested), levels = seq_along(requested))
+    hits <- split(rows, groups)
+    matches[query] <- hits[match(coords[query], requested)]
+  }
   out <- lapply(seq_len(nrow(positions)), function(i) {
-    at <- which(data[[keys[1L]]] == positions[[keys[1L]]][i] & data[[keys[2L]]] == coords[i])
+    at <- matches[[i]]
     if (!length(at)) {
       row <- data[NA_integer_, fields, drop = FALSE]
       for (field in keys) row[[field]] <- positions[[field]][i]

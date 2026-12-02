@@ -22,16 +22,17 @@ ggchord_conversion_mapping <- function(mapping, columns, allowed, caller) {
 }
 
 ggchord_conversion_append <- function(out, extra, prefix = "metadata_") {
-  map <- data.frame(source = character(), output = character(), stringsAsFactors = FALSE)
-  if (!ncol(extra)) return(list(data = out, map = map))
+  source_names <- names(extra)
+  targets <- character(ncol(extra))
   for (i in seq_along(extra)) {
-    source <- names(extra)[i]
+    source <- source_names[i]
     target <- source
     if (!nzchar(target) || target %in% c(names(out), "seq_id")) target <- paste0(prefix, source)
     while (target %in% names(out)) target <- paste0(prefix, target)
     out[[target]] <- extra[[i]]
-    map <- rbind(map, data.frame(source = source, output = target, stringsAsFactors = FALSE))
+    targets[i] <- target
   }
+  map <- data.frame(source = as.character(source_names), output = targets, stringsAsFactors = FALSE)
   list(data = out, map = map)
 }
 
