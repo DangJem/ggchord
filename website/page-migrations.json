@@ -1204,8 +1204,10 @@
   },
   "tracks-statistics.html": {
     "": "import-signals.html#coverage",
+    "interval-coverage": "import-signals.html#coverage",
     "coverage": "import-signals.html#coverage",
     "domains": "import-signals.html#domains",
+    "count-and-col": "import-signals.html#members",
     "members": "import-signals.html#members",
     "example-coverage-pair": "import-signals.html#example-coverage-pair",
     "example-coverage-facets": "import-signals.html#example-coverage-facets",
