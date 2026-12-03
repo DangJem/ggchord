@@ -70,6 +70,11 @@ def styled(elem, css, tag=None):
     return [n for n in elem.iter(tag) if css in n.get('class','').split()]
 
 
+def numbered_link(anchor):
+    number = text(anchor.find('./span[@class="rail-number"]'))
+    return number, text(anchor).removeprefix(number).strip()
+
+
 def check_article_directories(doc, main_content, rel, lang, local, navigation, pages, require):
     layouts = styled(doc, 'doc-layout')
     require(len(layouts)==1,rel+': expected a single article layout')
@@ -366,17 +371,35 @@ def main():
         require(len(downloads)==len(records), 'Duplicate example download records')
     primary = ['index']+[g['landing'] for g in groups if g['landing']!='index']
     expected_nav = [pages[k]['canonical_path'] for k in primary]
-    menus = {}
+    menus = {lang: {} for lang in LANGUAGES}
+    chapter_labels = {}
+    for i, group in enumerate(navigation, 1):
+        chapter_labels[group['landing']] = str(i)
+        keys = [key for key in group['pages'] if key!=group['landing']]
+        chapter_labels.update({key:f'{i}.{j}' for j,key in enumerate(keys, 1)})
     for group in groups:
-        keys = list(group['pages'])
+        landing = group['landing']
+        keys = [landing, *group['pages']]
         for child in navigation:
             if child.get('parent')==group['id']:
                 keys.extend([child['landing'],*child['pages']])
-        paths = [pages[key]['canonical_path'] for key in dict.fromkeys(keys) if key!=group['landing']]
-        if group['id']=='plots':
-            paths.insert(0, pages[group['landing']]['canonical_path'])
-        if paths:
-            menus['site-menu-'+group['id']] = paths
+        keys = list(dict.fromkeys(keys))
+        for lang in LANGUAGES:
+            path = lang+'/'+pages[landing]['canonical_path']
+            doc = Document(site/path).root
+            menu = []
+            labels = {target(path,a.get('href','')):numbered_link(a)
+                      for tree in styled(doc,'chapter-nav') for a in tree.iter('a')}
+            for key in keys:
+                dest = (lang+'/'+pages[key]['canonical_path'],'')
+                number, label = labels.get(dest,('',''))
+                require(number==chapter_labels[key],path+': incorrect chapter number for '+key)
+                menu.append((dest,number,label))
+            if len(keys)==1:
+                for outline in styled(doc,'page-nav'):
+                    menu.extend((target(path,a.get('href','')),*numbered_link(a)) for a in outline.iter('a'))
+            if len(menu)>1:
+                menus[lang]['site-menu-'+group['id']] = menu
     for path in sorted(site.rglob('*.html')):
         rel = path.relative_to(site).as_posix()
         parts = rel.split('/',1)
@@ -428,10 +451,9 @@ def main():
         nav = styled(doc,'site-primary-nav')
         targets = [destination(rel,a.get('href','')) for a in styled(nav[0],'nav-link','a')] if nav else []
         require(targets==[(lang+'/'+n,'') for n in expected_nav],rel+': incorrect primary navigation')
-        actual_menus = {n.get('id'):[destination(rel,a.get('href','')) for a in n.iter('a')]
+        actual_menus = {n.get('id'):[(destination(rel,a.get('href','')),*numbered_link(a)) for a in n.iter('a')]
                         for n in styled(doc,'site-nav-menu')}
-        require(actual_menus=={key:[(lang+'/'+path,'') for path in values] for key,values in menus.items()},
-                rel+': dropdown destinations differ from the navigation registry')
+        require(actual_menus==menus[lang],rel+': dropdown destinations, numbers or titles differ from the directories')
         for menu in styled(doc, 'site-nav-menu'):
             group_id = menu.get('id').removeprefix('site-menu-')
             sections = menu_sections.get(group_id, [])
@@ -472,7 +494,7 @@ def main():
         require(switch is not None and destination(rel,switch.get('href',''))==(other+'/'+local,''),
                 rel+': language switch does not lead to corresponding page')
         toggles = styled(doc,'site-nav-toggle','button')
-        require({t.get('aria-controls') for t in toggles}==set(menus),rel+': missing menu control')
+        require({t.get('aria-controls') for t in toggles}==set(menus[lang]),rel+': missing menu control')
         for toggle in toggles:
             require(toggle.get('aria-controls') in identifiers[rel] and toggle.get('aria-expanded')=='false',
                     rel+': menu button has no matching controlled menu')
