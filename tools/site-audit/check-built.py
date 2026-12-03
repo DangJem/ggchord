@@ -579,8 +579,12 @@ def main():
                         ([console_text(row['console'])] if row['console'] else []),
                         rel+': example output differs from its R results')
                 marked = set()
-                sections_by_kind = {'sequence':'scalar','strand':'width','strand-offset':'strand',
-                                    'fixed-label':'scope','band':'scope'}
+                flexible_urls = {
+                    'sequence':'../parameters.html#scalar', 'axis':'layout_dotplot.html#ref-details',
+                    'strand':'../parameters.html#width', 'strand-offset':'../parameters.html#strand',
+                    'fixed-label':'../parameters.html#scope', 'band':'../parameters.html#scope',
+                    'position':'position_feature_offset.html#ref-details',
+                }
                 label = '【支持灵活参数】' if lang=='zh' else '[Flexible parameter]'
                 for term in (scope if shared else entry).iter('dt'):
                     for name in styled(term,'argument-term'):
@@ -599,7 +603,7 @@ def main():
                             marked.add(arg)
                             badge = badges[0]
                             require((shared or list(name)[-2:]==[code,badge]) and text(badge)==label and
-                                    badge.get('href')=='../parameters.html#'+sections_by_kind[kind],
+                                    badge.get('href')==flexible_urls[kind],
                                     f'{rel}: wrong inline label or destination for {arg}')
                 if not shared:
                     require(len(styled(entry,'flexible-parameter'))==len(marked),rel+': stray flexible badge')

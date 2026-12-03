@@ -37,8 +37,12 @@ LABELS = {
         upstream='原生 ggplot2 工具',
         archived='历史 API 地址', current='打开当前 API 参考'),
 }
-FLEXIBLE_SECTIONS = {'sequence': 'scalar', 'strand': 'width', 'strand-offset': 'strand',
-                     'fixed-label': 'scope', 'band': 'scope'}
+FLEXIBLE_LINKS = {
+    'sequence': '../parameters.html#scalar', 'axis': 'layout_dotplot.html#ref-details',
+    'strand': '../parameters.html#width', 'strand-offset': '../parameters.html#strand',
+    'fixed-label': '../parameters.html#scope', 'band': '../parameters.html#scope',
+    'position': 'position_feature_offset.html#ref-details',
+}
 UPSTREAM = (
     ('aes(), after_stat()', 'aes_eval.html'), ('vars()', 'vars.html'),
     ('scale_*()', 'index.html#scales'), ('guides()', 'guides.html'),
@@ -390,10 +394,9 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
                                queries=[f'{name} {key}']))
         badges = []
         for kind, names in kinds.items():
-            fragment = FLEXIBLE_SECTIONS[kind]
             scope = ' '.join(code(name + '()') for name in names) if names != list(uses) else ''
             badge = (f'<a class="flexible-parameter" data-flexible-kind="{kind}"'
-                     f' href="../parameters.html#{fragment}">{titles["flexible"]}</a>')
+                     f' href="{FLEXIBLE_LINKS[kind]}">{titles["flexible"]}</a>')
             badges.append(f'<span class="reference-parameter-scope">{scope}{badge}</span>' if scope else badge)
         canonical, *aliases = term_ids
         rows.append(f'<dt><span class="argument-term">{anchors(aliases)}'
@@ -584,8 +587,8 @@ def prepare(root, pandoc):
                         badge = ''
                         kind = flexible.get(name, {}).get(key)
                         if kind or re.search(r'\bflexible\b', original['format']):
-                            fragment = FLEXIBLE_SECTIONS.get(kind, 'scope')
-                            badge = (f'<a class="flexible-parameter" href="../parameters.html#{fragment}">'
+                            href = FLEXIBLE_LINKS[kind] if kind else '../parameters.html#scope'
+                            badge = (f'<a class="flexible-parameter" href="{href}">'
                                      f'{titles["flexible"]}</a>')
                         names.append(f'<span class="argument-term">{alias}'
                                      f'<code id="{anchor}" class="argument-anchor">{html.escape(key)}</code>'

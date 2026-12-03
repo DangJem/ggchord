@@ -19,8 +19,10 @@ mark_flexible_parameters <- function(main, topic, lang) {
 
   zh <- identical(lang, "zh")
   badge <- if (zh) "【支持灵活参数】" else "[Flexible parameter]"
-  anchors <- c(sequence = "scalar", strand = "width", `strand-offset` = "strand",
-               `fixed-label` = "scope", band = "scope")
+  links <- c(sequence = "../parameters.html#scalar", axis = "layout_dotplot.html#ref-details",
+             strand = "../parameters.html#width", `strand-offset` = "../parameters.html#strand",
+             `fixed-label` = "../parameters.html#scope", band = "../parameters.html#scope",
+             position = "position_feature_offset.html#ref-details")
   found <- character()
   for (term in xml2::xml_find_all(main, ".//dt[starts-with(@id, 'arg-')]")) {
     arguments <- trimws(strsplit(trimws(xml2::xml_text(term)), ",", fixed = TRUE)[[1]])
@@ -34,9 +36,9 @@ mark_flexible_parameters <- function(main, topic, lang) {
                           class = "argument-anchor")
       kind <- parameters[[argument]]
       if (!is.null(kind)) {
-        stopifnot(kind %in% names(anchors))
+        stopifnot(kind %in% names(links))
         xml2::xml_add_child(name, "a", badge, class = "flexible-parameter",
-                            href = paste0("../parameters.html#", anchors[[kind]]))
+                            href = links[[kind]])
         found <- c(found, argument)
       }
     }

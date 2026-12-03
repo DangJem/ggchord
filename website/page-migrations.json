@@ -785,7 +785,21 @@
     "": "reference/scale_seq_continuous.html#api-scale_seq_continuous"
   },
   "reference/scale_track_value.html": {
-    "": "reference/scale_for.html#api-scale_for"
+    "": "reference/scale_for.html#api-scale_for",
+    "api-track_limits": "reference/track_limits.html#api-track_limits",
+    "track_limits-ref-usage": "reference/track_limits.html#ref-usage",
+    "track_limits-ref-description": "reference/track_limits.html#ref-description",
+    "track_limits-ref-purpose": "reference/track_limits.html#ref-purpose",
+    "track_limits-ref-arguments": "reference/track_limits.html#ref-arguments",
+    "track_limits-ref-value": "reference/track_limits.html#ref-value",
+    "track_limits-ref-details": "reference/track_limits.html#ref-details",
+    "track_limits-ref-errors": "reference/track_limits.html#ref-errors",
+    "track_limits-ref-examples": "reference/track_limits.html#ref-examples",
+    "track_limits-ref-related": "reference/track_limits.html#ref-related",
+    "track_limits-arg-plots": "reference/track_limits.html#arg-plots",
+    "track_limits-parameter-plots": "reference/track_limits.html#parameter-plots",
+    "track_limits-arg-tracks": "reference/track_limits.html#arg-tracks",
+    "track_limits-parameter-tracks": "reference/track_limits.html#parameter-tracks"
   },
   "reference/label_layout_fixed.html": {
     "": "reference/layout_label_fixed.html#api-layout_label_fixed",

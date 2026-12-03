@@ -47,5 +47,66 @@
   "add_track": {
     "thickness": "band",
     "gap": "band"
+  },
+  "layout_dotplot": {
+    "x_orientation": "axis",
+    "y_orientation": "axis",
+    "x_gap": "axis",
+    "y_gap": "axis"
+  },
+  "position_feature_offset": {
+    "offset": "position"
+  },
+  "position_feature_avoid_overlap": {
+    "clearance": "position",
+    "lane_gap": "position",
+    "padding": "position"
+  },
+  "position_feature_by_category": {
+    "clearance": "position",
+    "band_gap": "position",
+    "lane_gap": "position",
+    "padding": "position"
+  },
+  "position_feature_manual_lanes": {
+    "lane_pitch": "position",
+    "clearance": "position",
+    "lane_gap": "position"
+  },
+  "position_feature_follow": {
+    "offset": "position"
+  },
+  "position_feature_by_strand": {
+    "clearance": "position",
+    "lane_gap": "position",
+    "padding": "position"
+  },
+  "position_plasmid_inside": {
+    "clearance": "position",
+    "lane_gap": "position",
+    "padding": "position"
+  },
+  "position_plasmid_outside": {
+    "clearance": "position",
+    "lane_gap": "position",
+    "padding": "position"
+  },
+  "position_transcript_lanes": {
+    "clearance": "position",
+    "lane_gap": "position",
+    "padding": "position"
+  },
+  "position_reading_frames": {
+    "clearance": "position",
+    "lane_pitch": "position",
+    "lane_gap": "position"
+  },
+  "position_site_spread": {
+    "max_displacement": "position",
+    "padding": "position"
+  },
+  "position_link_endpoints": {
+    "query_offset": "position",
+    "subject_offset": "position"
   }
 }

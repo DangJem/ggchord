@@ -87,14 +87,14 @@ def source_check():
         if spec['kind'] == 'plot':
             require(all(spec.get(dim, 0) > 0 for dim in ('width','height')), name+': missing plot dimensions')
     topics = {p.stem: re.findall(r'\\alias\{([^}]+)\}', p.read_text()) for p in (ROOT/'man').glob('*.Rd')}
-    aliases = {name for names in topics.values() for name in names}
+    help_topics = {name: topic for topic, names in topics.items() for name in names}
     exports = set(re.findall(r'^export\(([^)]+)\)', (ROOT/'NAMESPACE').read_text(), re.M))
-    require(exports <= aliases, 'Missing Rd for '+str(sorted(exports-aliases)))
+    require(exports <= help_topics.keys(), 'Missing Rd for '+str(sorted(exports-help_topics.keys())))
     flexible = read(WEB/'flexible-parameters.json')
     for api, params in flexible.items():
-        require(api in exports and api in topics, 'Unknown flexible-parameter function: ' + api)
-        if api in topics:
-            terms = re.findall(r'\\item\{([^}]+)\}', (ROOT/'man'/(api+'.Rd')).read_text())
+        require(api in exports and api in help_topics, 'Unknown flexible-parameter function: ' + api)
+        if api in help_topics:
+            terms = re.findall(r'\\item\{([^}]+)\}', (ROOT/'man'/(help_topics[api]+'.Rd')).read_text())
             documented = {p.strip() for term in terms for p in term.split(',')}
             require(set(params) <= documented, api+': a badge names an undocumented argument')
     require('flex-radius-error' in EXAMPLE.findall((WEB/'en/parameters.md').read_text()) and
