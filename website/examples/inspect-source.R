@@ -1,15 +1,13 @@
 library(ggchord)
 library(dplyr)
 
-ids <- c("MT108731.1", "MT118296.1")
-reference <- seq_data_example |>
-  filter(accver %in% ids)
-hits <- ribbon_data_example |>
-  filter(qaccver == ids[1], saccver == ids[2])
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+hit <- data.frame(qaccver = "A", qstart = 20, qend = 40,
+                  saccver = "B", sstart = 30, send = 50)
 
 plot <- ggchord(reference) +
   geom_seq() +
-  geom_link_ribbon(data = hits, id = "observed") +
+  geom_link_ribbon(data = hit, id = "observed") +
   coord_collinear()
 layout <- export_ggchord_layout(plot, layers = "observed", stages = "source")
 layout$source[[1]]$data |>

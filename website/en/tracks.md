@@ -1,14 +1,14 @@
-The bundled bedGraph records pUC19 GC percentage in windows. Compare height against a numeric scale while keeping the reference and its unit in bp.
+Three equal windows on the teaching reference R carry signal values of 2, 6 and 4 arbitrary units (a.u.). Each window is 33 bp wide. Use the same three rows to compare a bar, a line and their circular projection.
 
-## Read three measured windows {#domain}
+## Read the span and height of a bar {#domain}
 
-After `read_bedgraph()`, the first three 100 bp windows have values of 60%, 57% and 59%. Use one column per window. Drawing the linear track first makes it easy to check the span of the first bar (1–100 bp) and to locate 60% on the vertical scale.
+The window midpoints are 17, 50 and 83 bp. A bar covers the width in `span`; the value at its midpoint determines its height. The middle bar spans bases 34–66 and reaches 6 on the signal scale.
 
 {{example:gc-bars}}
 
 ## Overlay the same values within one band {#shared-band}
 
-Compute each window midpoint, then let `add_track()` put columns and a line in the same band. A fixed 0–100 domain makes the heights comparable. The line crosses the top of each bar at its midpoint. Follow the same trace on the circular projection below.
+With `add_track()`, the line connects the three bar tops at their midpoints in the same band. Read the rise from 2 to 6 and the fall to 4 on a common 0–8 scale. Follow the same change around the ring below.
 
 {{example:gc-shared-band}}
 
@@ -16,4 +16,4 @@ Compute each window midpoint, then let `add_track()` put columns and a line in t
 
 ## Separate thickness from the data value {#units}
 
-The circular example reserves 12 mm for the track. Increasing that physical thickness gives the same percentage difference more space on the page. Another signal with a different unit needs its own value domain and axis. Continue to [dense circular maps](circular-density.md), or inspect [the input signal file](import-signals.md).
+The circular example reserves 12 mm for the track. A thicker band gives each signal unit more room on the page. For a recorded signal, see how to [read a bedGraph file](import-signals.md). Continue to [dense circular maps](circular-density.md) to inspect annotation spacing.

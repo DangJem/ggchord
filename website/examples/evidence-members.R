@@ -1,19 +1,17 @@
 library(ggchord)
 library(dplyr)
 
-file <- system.file(
-  "extdata", "tutorial", "MT108731.1__MT118296.1.tsv", package = "ggchord"
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+hits <- data.frame(
+  qaccver = "A", qstart = c(10, 10, 17, 60, 80), qend = c(15, 15, 20, 65, 82),
+  saccver = "B", sstart = c(20, 20, 27, 50, 70), send = c(25, 25, 30, 55, 72),
+  qstrand = "+", sstrand = "+", pident = c(95, 95, 96, 99, 75)
 )
-hits <- read_blast(file, source_file = TRUE)
-reference <- seq_data_example |>
-  filter(accver %in% c("MT108731.1", "MT118296.1"))
-audit <- validate_ggchord_data(hits, role = "link", sequences = reference)
-stopifnot(audit$valid)
+report <- validate_ggchord_data(hits, role = "link", sequences = reference)
+stopifnot(report$valid)
 
-selected <- filter_ggchord_links(hits, min_pident = 90, sort_by = "-length")
+selected <- filter_ggchord_links(hits, min_pident = 90)
 unique_hits <- deduplicate_ggchord_links(selected, by = "exact")
-merged <- merge_ggchord_links(unique_hits, max_gap = 500)
-members <- data_report(merged, sections = "lineage")$lineage
+merged <- merge_ggchord_links(unique_hits, max_gap = 2)
 merged |>
-  select(qstart, qend, sstart, send, n_members, is_summary) |>
-  mutate(source_members = members$source_members)
+  select(qstart, qend, sstart, send, n_members, is_summary, source_members)

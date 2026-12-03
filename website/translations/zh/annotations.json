@@ -1,10 +1,10 @@
 {
-  "source_sha256": "23bcb5987da8d5b494217e55b4e1ec800811a16bf3e02acef753421912380952",
+  "source_sha256": "5054870f234495010fa82650ec64a1efe9d28fbe7cd824834e2c31ccac39516e",
   "blocks": {
     "0": {
-      "source_sha256": "e9eed93af81f1de647f595107130ddc705cc14816d2db088c49f097b0eb7e697",
+      "source_sha256": "1541c74f9a2affee4619b4b698f05356dd68ddb4f7fcdb5ac82ac770aa3d16f7",
       "status": "reviewed",
-      "translation": "先画出需要的完整特征集合，再选择要印出的名称。本例保留 pUC19 上九个特征的布局，只给两个 CDS 加标签。\n"
+      "translation": "先观察一对重叠基因，再在同一个 100 bp 教学圆环上试画三个特征区间。三个图形可以一起排布，只给其中两个加上名称。\n"
     },
     "1": {
       "source_sha256": "ec044966adca0e0f770d9dfa25cdf722be5f92f65661131d833a247ec115444d",
@@ -12,9 +12,9 @@
       "translation": "## 决定特征图形的通道 {#placement}\n"
     },
     "2": {
-      "source_sha256": "fcad6b09472384665dd3e6ae946c83c7a67ec7247aa2f90a59dd0982b1980eaa",
+      "source_sha256": "133bba333787039b4a130efec41e3b6c26873dcdfb25d51cc3c7494827551de6",
       "status": "reviewed",
-      "translation": "添加文字前先观察原点附近的特征簇。特征层上的位置调整按毫米分开重叠图形。各特征在环上的位置仍取决于参考标识和碱基坐标。\n"
+      "translation": "找到 32–40 bp 的重叠区间。基因层的位置调整以毫米为单位分开这两条箭头，两端仍指向原来的碱基。\n"
     },
     "4": {
       "source_sha256": "7398f4f2d722103444e273d666283023a9ceb1c33deff7b44e79b19b996a0ee3",
@@ -22,9 +22,9 @@
       "translation": "## 将两个标签绑定到已排好的特征 {#anchors}\n"
     },
     "5": {
-      "source_sha256": "297cd1dd9a036a16fa44fcfc809b8ceaf9a1205bfe074eb70549c0161771bdd6",
+      "source_sha256": "70ca971edadc3ab5b1009a4fd6f067e59feaaa067f8a9e1787167de4a835726c",
       "status": "reviewed",
-      "translation": "保留随包数据中的 `feature_id` 列，并为特征层命名。每个标签通过这个标识找到对应的特征。标签数据选出两个 CDS，在 `anchor_layer` 中指定特征层。标签依照已排好位置的箭头身份和锚点定位；另外七个特征虽然未进入标签数据，仍参与排布。\n"
+      "translation": "给每个区间一个 `feature_id`，并为特征层命名。标签层只取第 1 和第 3 行，再用 `anchor_layer` 指向该特征层。中间的区间仍参与排布，只有两端的区间显示名称。\n"
     },
     "7": {
       "source_sha256": "e1cd58819c77bb84462fce96350f9ee4b7303c5d17a5d350b6e5d5b553b3f75b",
@@ -32,9 +32,9 @@
       "translation": "## 选择文字可放置的区域 {#placement-policy}\n"
     },
     "8": {
-      "source_sha256": "ed74dfd03efddfbcc082679a75eea57af3fae9b32b50ce5454ff1c6507294470",
+      "source_sha256": "91aa66730f03f58d3528445c250d592be92f0760c113126ef69015c13ed1f555",
       "status": "reviewed",
-      "translation": "少量短标签且偏移已知时，可以用 `layout_label_fixed()` 固定放置。较长标签可用 `layout_label_repel()` 寻找空间。此处的圈外分栏使 lacZα 和 AmpR 名称避开短特征。在标签层设置 `leader` 及线型，引线即可指回同一特征。可结合[密集图谱](circular-density.md)比较导出尺寸下的可用空间。\n"
+      "translation": "位置已知时，可用 `layout_label_fixed()` 指定偏移。本例用 `layout_label_repel()` 将两个名称排在圈外的文字列内。沿引线可找到各自的特征。标签层的 `leader` 和线型参数控制引线的显示。可在[密集图谱](circular-density.md)中比较相同设置在出版尺寸下的效果。\n"
     },
     "9": {
       "source_sha256": "844ec825dfc03c720a62db731863522043c1a08244f1c8a52d4b2fc666b2aa0d",

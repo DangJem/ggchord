@@ -1,9 +1,6 @@
 library(ggchord)
-library(dplyr)
 
-ids <- c("MT108731.1", "MT118296.1")
-reference <- seq_data_example |>
-  filter(accver %in% ids)
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
 
 ggchord(reference) +
   geom_seq() +

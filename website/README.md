@@ -23,7 +23,7 @@ python3 tools/sync-website-languages.py --check
 
 The check reports missing translations, stale reviews and direct edits to generated outputs. Both editions share code, directives, figure identifiers, navigation identifiers, link destinations and explicit section anchors. Match heading levels and table columns when translating.
 
-Use the smallest runnable example that makes the lesson visible. Select only the records and layers needed to see the result. Introduce a mapping, scale, theme or layout adjustment when it teaches the point or is needed to read the figure. Link to the complete case for its full data choices and publication styling.
+Write the few rows a reader needs directly into each downloadable drawing example, using the columns that the layer accepts. State the units and identify teaching values. Keep a file read or calculation when it is the lesson. For excerpts from real records, link the source and preserve its coordinates, strands and characters. Link the complete case for its full selection and publication styling.
 
 ## Import complete reviewed drafts
 
@@ -46,7 +46,7 @@ Article links point to actual repository files, such as a sibling `.md` page, a 
 
 The API reference documents the public inventory and categories for the package source in this checkout. Edit English page prose in `website/reference-manual/en.json`, then review the corresponding Han text in `website/reference-manual/zh.json`. Record the SHA-256 of the reviewed English source in the Han file. The shared `structure.json` holds the invocation, parameter and role keys, examples and cross-links. Both language editions expose the same code and anchors. Native facet pages link to the upstream ggplot2 documentation.
 
-Give each multi-function family one article with shared usage and argument sections. Use its prose to explain when to choose each function. In `structure.json`, `featured_examples` selects the examples shown first. Other member scripts remain directly linkable in the same example section. Include only the inputs and calls needed to demonstrate the result. Declare any shared input blocks in the example’s `example_fixtures` in setup order. The displayed code, downloads and rendered results use that same script.
+Give each multi-function family one article with shared usage and argument sections. Explain when to choose each function. In `structure.json`, `featured_examples` selects the examples shown first. Other member scripts remain directly linkable in the same example section. Declare shared data blocks in setup order in `example_fixtures` and any additional package imports in `example_packages`. The displayed code, download and rendered result all use the same script.
 
 Run these commands to check and build the API reference independently.
 

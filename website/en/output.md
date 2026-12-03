@@ -2,7 +2,7 @@ Choose the physical drawing area while you can still adjust the figure. A plot t
 
 ## Save a named plot at its final size {#size}
 
-The script draws four labelled references and writes a PDF to a temporary file at 160 × 110 mm. Find `output_file` in the code and replace the temporary path with a manuscript path to keep your copy. Passing the plot by name also records exactly which object was exported.
+The plot has two labelled arcs, A and B. Save the named plot as a 160 × 110 mm PDF. The file path is in `output_file` so you can open that exact export and inspect the label spacing.
 
 {{example:export-size}}
 

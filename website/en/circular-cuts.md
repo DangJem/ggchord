@@ -1,4 +1,4 @@
-An annotated binding interval, a recognized sequence and a strand cut each locate something different. pUC19 has two annotated M13 binding intervals on opposite sides of an EcoRI recognition site.
+A binding interval, the first recognized base and a strand cut use different coordinates. The examples below list the two M13 binding annotations and the EcoRI coordinates from the [complete pUC19 case](case-circular.md#inputs).
 
 ## Locate the recorded binding intervals {#binding}
 

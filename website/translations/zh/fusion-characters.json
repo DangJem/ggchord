@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8d1c4d197577b5cc0be608cc906ff6435c9133611b8184f24e6c0c3c065bcb59",
+  "source_sha256": "38d4de8807a8ffa6576d71635cc07bafb8cee74e65798fa71f6a654fbe25bc40",
   "blocks": {
     "0": {
       "source_sha256": "c4bd5a3e7de9f5c17b25190ba43b7988adc685811a80f7a5a0aea075e7b75b47",
@@ -12,9 +12,9 @@
       "translation": "## 登记字符到源坐标的对应 {#register}\n"
     },
     "2": {
-      "source_sha256": "4c5ee48a7f085873cd0f122c9f6b1b1c4c5d41d95ab6ba36b51074def1d66cc5",
+      "source_sha256": "f79d97722bf8bf8a72adfbe8c5f04a13109e8186d0cc287b92fae08956a908b3",
       "status": "reviewed",
-      "translation": "随包详图表包含 OQ646790.1 上带源位置的碱基。取前 24 行，将各字符映射到自己的比对列，用 `register_ggchord_alignment()` 将已有的源坐标登记到字符图。在这个窗口中，前三个字符是位于 11,006–11,008 的 A、T、G。\n"
+      "translation": "脚本中的 24 个字母取自 OQ646790.1 正链的 11,006–11,029 bp，是 CDS WGH15551.1 的开头。完整参考长 57,367 bp。`as_ggchord_alignment()` 根据记录的起点和链向建立字母与位置的对应，`register_ggchord_alignment()` 将这份对应关系登记到图中。前三位分别是 A、T、G。[查阅来源案例](case-fusion.md#inputs)。\n"
     },
     "3": {
       "source_sha256": "f2f17c2db30001cda15bb27a9df3e7448d2f016afc16f3547ddbb094c3a808e2",
@@ -22,9 +22,9 @@
       "translation": "## 在详图中读出八个真实碱基 {#zoom}\n"
     },
     "4": {
-      "source_sha256": "18d5496e596ca23cfa33557e08d9065ac2b15c483fa223704760c3642de5b1dd",
+      "source_sha256": "cc1b243cc16deac975cd41104f0d85e641b2270eba2ab545330705309db0836d",
       "status": "reviewed",
-      "translation": "选出第 9–16 个比对列，取这些列的源区间并指定 `level = \"residue\"`。下方面板放大 11,014–11,021 bp。可以读出 ATCCAAGG，再沿标示区域回到上排相同的八个位置。\n"
+      "translation": "给 `level = \"residue\"` 指定源窗口 11,014–11,021 bp，它对应摘录的第 9–16 列。详图显示 ATCCAAGG，可在总览中逐个找到相同的八个字母。\n"
     },
     "6": {
       "source_sha256": "993fc7bf2b8568d7e1a63216c40f020e95847f7c31ad8dd12e0917cd02ed3ed4",

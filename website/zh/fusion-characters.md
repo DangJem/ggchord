@@ -2,11 +2,11 @@
 
 ## 登记字符到源坐标的对应 {#register}
 
-随包详图表包含 OQ646790.1 上带源位置的碱基。取前 24 行，将各字符映射到自己的比对列，用 `register_ggchord_alignment()` 将已有的源坐标登记到字符图。在这个窗口中，前三个字符是位于 11,006–11,008 的 A、T、G。
+脚本中的 24 个字母取自 OQ646790.1 正链的 11,006–11,029 bp，是 CDS WGH15551.1 的开头。完整参考长 57,367 bp。`as_ggchord_alignment()` 根据记录的起点和链向建立字母与位置的对应，`register_ggchord_alignment()` 将这份对应关系登记到图中。前三位分别是 A、T、G。[查阅来源案例](case-fusion.md#inputs)。
 
 ## 在详图中读出八个真实碱基 {#zoom}
 
-选出第 9–16 个比对列，取这些列的源区间并指定 `level = "residue"`。下方面板放大 11,014–11,021 bp。可以读出 ATCCAAGG，再沿标示区域回到上排相同的八个位置。
+给 `level = "residue"` 指定源窗口 11,014–11,021 bp，它对应摘录的第 9–16 列。详图显示 ATCCAAGG，可在总览中逐个找到相同的八个字母。
 
 {{example:fusion-character-window}}
 

@@ -1,14 +1,14 @@
-Use parallel backbones when gene order or distance along a sequence is the main question. Find the two phages from the [chord diagram](chord.md) and read their coordinates from left to right.
+Place A and B from the [chord diagram](chord.md) on parallel rows to compare coordinates along straight axes.
 
-## Find the original HSP on two rows {#draw}
+## Find one interval pair on two rows {#draw}
 
-Keep the same query, subject and four endpoints. `coord_collinear()` puts each reference on its own line. With proportional lengths the lower row is about half as long as the upper row; the subject end of the long band nearly reaches its right end.
+`coord_collinear()` places each reference on its own line. A extends to 100 bp and B to 80 bp. Follow the band from 20–40 bp on A to 30–50 bp on B.
 
 {{example:views-collinear}}
 
-## Add the remaining alignments {#adapt}
+## Add a narrower interval pair {#adapt}
 
-Select all HSPs for the same ordered pair. Look left of the long ribbon: the narrowest band joins 20,376–20,677 bp to 403–704 bp. At this scale a short alignment can occupy only a few pixels. Use a source window to examine the interval at greater size.
+The second row joins 70–75 bp on A to 10–15 bp on B. Its six-base span on each reference makes it visibly narrower than the first band.
 
 {{example:first-collinear}}
 

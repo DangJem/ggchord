@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cb0b30da6d743fd814a15d70775673df333077179a174a9d47625b19e4855656",
+  "source_sha256": "8498b20aa14034ee24bf320ec063e13dd2fcbdafcdac9592d7e6655ccc128676",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -124,7 +124,7 @@
     "24/title": {
       "source_sha256": "500844a927bef2feb324d5bc4e95602a2571377d009d15947adadf607ac43c3b",
       "status": "reviewed",
-      "translation": "用一条原始 HSP 绘制点图"
+      "translation": "绘制一条比对线段"
     },
     "25/title": {
       "source_sha256": "04fcff3e755d64ef8d182430ee3378a632ec4149d93e44b65b0e33ad511a8585",
@@ -132,9 +132,9 @@
       "translation": "双轴方向与斜率"
     },
     "26/title": {
-      "source_sha256": "f2c37f1bd3ce404cbf17f7797875af5dec9ba5f320a77b573e4eb98b80ca88e5",
+      "source_sha256": "7e612db47715bedd10997d000e898ada21144751b425915fb9de42b2f560bd13",
       "status": "reviewed",
-      "translation": "筛选与编码原始 HSP"
+      "translation": "筛选 HSP 并映射颜色与线宽"
     },
     "27/title": {
       "source_sha256": "bf67e7c71cd528525d37f33c0f2b2de892a094a05a98e251855c8386704241a4",

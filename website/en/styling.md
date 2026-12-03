@@ -1,16 +1,16 @@
-An arrow can use its fill to identify a strand while a ribbon uses fill to encode percentage identity. Decide what the reader should learn from each key before choosing colours.
+Two gene rows specify opposite strands. Two schematic matches have identity values of 95% and 80%. Colour can encode either quantity on the layer that draws it.
 
 ## Label the selected observations {#styles}
 
-The following plot retains every selected gene. It labels the first CDS on each reference by its start coordinate. A stable layer ID connects the labels to the coding layer. Check the labelled arrow on each backbone, then follow one ribbon between them.
+The gene rows contain their labels, `g1` and `g2`, as feature IDs. Naming the coding layer lets the label layer find the exact arrow for each ID. Follow each label to the corresponding gene.
 
 {{example:chord-scoped-colours}}
 
 ## Give each fill its own meaning {#categories}
 
-Here `scale_for()` applies a strand scale to the gene layer and a continuous identity scale to the ribbon layer. The selected annotations on these two references carry only the plus strand, so its key is the only strand entry. The numeric legend describes the HSPs. Setting a single `fill` outside the mapping gives every mark on that layer the same colour.
+Here `scale_for()` gives the gene layer a two-strand key and the ribbon layer a continuous identity key. Compare the two arrow fills with their strand symbols and the two ribbon fills with their percentages.
 
-For a single measurement-free comparison, examine the same five pUC19 features below. The first figure shows their locations in one colour. The second maps their recorded types to three named colours. The same palette names keep colours consistent after sorting.
+For a simpler comparison, use three intervals on R. The first plot gives all three one fixed fill. The second maps their types, gene and repeat, to a named palette. Their positions stay the same.
 
 {{example:fixed-features}}
 

@@ -6,4 +6,4 @@ path <- system.file("extdata", "tutorial", "MT108731.1__MT118296.1.tsv",
 hits <- read_blast(path)
 hits |>
   select(qaccver, saccver, qstart, qend, sstart, send, pident) |>
-  head(4)
+  slice_head(n = 1)

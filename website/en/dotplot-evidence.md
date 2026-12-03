@@ -2,13 +2,13 @@ A dotplot can be made easier to read by selecting rows or changing the appearanc
 
 ## Count the original segments {#before}
 
-The [original BLAST file](evidence-operations.md#validate) records seven HSPs for this pair. The teaching dataset `ribbon_data_example` retains three, with alignment lengths of 24,856, 4,412 and 302 columns. Inspect all three first. Alignment length counts aligned columns, including gaps, so a span on one reference can have a different length.
+The three illustrative alignments span 21, 6 and 12 bases on each reference. Find all three before applying the filter. In a gapped record the alignment length counts columns and may differ from either source span. [Track the members of a summary](evidence-operations.md#validate).
 
 {{example:dotplot-pair}}
 
 ## Set a recorded selection and map two measurements {#after}
 
-For this illustration retain rows with at least 1,000 alignment columns. Two remain. Colour encodes measured percentage identity and linewidth encodes measured alignment length. The short mark near subject base 403 has disappeared because its source row was filtered out.
+Retain alignments of at least 10 columns. The six-column segment disappears. Of the two remaining segments, the 21-column one has 95% identity and the 12-column one has 75% in this example. Read colour against identity and linewidth against alignment length.
 
 {{example:dotplot-length-filter}}
 

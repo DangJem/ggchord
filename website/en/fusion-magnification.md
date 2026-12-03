@@ -1,4 +1,4 @@
-The pUC19 interval from 379 to 481 bp contains both M13 binding annotations. Show it in the context of the whole plasmid and as a linear detail. Use the same inclusive bounds in both treatments below.
+On the 100 bp example reference R, two features occupy 20–35 and 60–75 bp. Choose a window of 15–40 bp. Only the first feature fits inside it.
 
 ## Derive an annotation window from the overview {#auto}
 
@@ -8,7 +8,7 @@ Give `fusion_magnify_auto()` the complete overview and one source interval. Set 
 
 ## Prepare both leaves explicitly {#manual}
 
-In the second recipe the detail is its own plot. It selects only the two binding annotations and draws them as primer arrows in an explicit display window. `fusion_magnify_manual()` associates this prepared view with the overview at the same source coordinates. Use this route when the detailed view needs its own layers or design.
+In the linear detail, mark one position inside the feature at 25 bp. Give the displayed window an instance ID. `fusion_magnify_manual()` joins the prepared detail to the circular overview at the same 15–40 bp interval. Use this route when you want to choose the detail's layers yourself.
 
 {{example:fusion-manual-interval}}
 

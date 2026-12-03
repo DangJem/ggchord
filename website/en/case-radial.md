@@ -20,7 +20,7 @@ Match the MT108731.1–MT118296.1 band to the chord view. The stored directions 
 
 ## Try a smaller example {#small-example}
 
-Use the [spoke example](radial-synteny.md) to compare the query with a second subject. Match its backbone colours with the Reference legend.
+Use the [spoke example](radial-synteny.md) to follow two schematic pairs from A to B and C. Then match the named genomes in the full figure to its Reference legend.
 
 {{preview:first-radial}}
 

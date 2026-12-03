@@ -20,7 +20,7 @@ Compare the arrow of one CDS with the numbered ticks on its own backbone. Two re
 
 ## Try a smaller example {#small-example}
 
-Draw only the two references and their first alignment in the [one-ribbon example](multi-sequence-links.md). Compare the intervals it encloses with the labelled full figure above.
+Trace a schematic interval pair between A and B in the [one-ribbon example](multi-sequence-links.md). Use the same reading technique to follow a recorded HSP in the full figure above.
 
 {{preview:first-chord}}
 

@@ -1,24 +1,24 @@
-Start with two complete phage genomes. An arc measures positions along one genome. You can read their lengths before adding any observations.
+Start with two illustrative sequences. Each arc measures positions along one reference.
 
 ## Place the two references on the circle {#backbones}
 
-Select MT108731.1 (64,323 bp) and MT118296.1 (32,090 bp) from the bundled reference table. `geom_seq()` draws the backbones and `coord_chord()` projects them onto arcs. The accession labels identify the arcs after they move. The longer arc occupies about twice the length of the shorter one.
+The reference table gives the full lengths of A (100 bp) and B (80 bp). `geom_seq()` draws their backbones. `coord_chord()` places them on arcs, with A taking more space than B.
 
 {{example:first-backbones}}
 
-Find 20,000 bp on both arcs. It lies much closer to the end of the shorter genome. An interval table alone cannot tell you where a genome ends; supply a complete length for every accession.
+Find 40 bp on each arc. It is halfway along B and less than halfway along A. A complete length for each reference makes this comparison possible.
+
+## Trace one interval pair {#draw}
+
+Follow the two edges of the ribbon. They delimit 20–40 bp on A and 30–50 bp on B, exactly as written in the single-row connection table.
+
+{{example:first-chord}}
 
 ## Locate a coding interval {#features}
 
-The CDS at 13,064–14,554 bp on MT108731.1 lies on the plus strand. [Add the first gene layer](chord-features.md) to place the arrow. The worked plot below includes the comparison interval as a landmark.
+Keep the ribbon and add a plus-strand gene at 60–75 bp on A and a minus-strand gene at 12–20 bp on B. Compare the arrow tips and read the gene bounds against the same backbone ticks. [Read the gene layer](chord-features.md).
 
 {{example:first-features}}
-
-## Trace one observed alignment {#draw}
-
-The first HSP for this ordered pair connects 26,298–51,139 bp on the longer reference to 7,121–31,959 bp on the shorter one. Follow the edges of the ribbon and read both intervals against the ticks.
-
-{{example:first-chord}}
 
 ## Use your own references {#adapt}
 

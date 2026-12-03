@@ -1,10 +1,10 @@
 {
-  "source_sha256": "d156b62572044b1f9701db5e2f58df5b820bd52918ee649cad04c6bcb37f1415",
+  "source_sha256": "fd95f80ed55326d0d6d6df198feac3b2ee259156ea9c7e0086c9a0d7774b6406",
   "blocks": {
     "0": {
-      "source_sha256": "a2507e64503c20e90c24996683820e0c3c9bbb45018bbb4e0e9720827ab0ca6d",
+      "source_sha256": "76661ab488186ef971fda485ad854416a4f36d8484fb002284f4c33c27811cf0",
       "status": "reviewed",
-      "translation": "局部视图为区间设置局部原点，CDS 模型则把氨基酸位置与亲本核苷酸联系起来。下面用 pUC19 的同一个编码特征分别演示两种操作。\n"
+      "translation": "A 上的教学 CDS 位于反链，区间为 31–48 bp，全长 18 bp。先求出它在局部窗口内的坐标，再定位其中两个氨基酸在参考序列上的位置。\n"
     },
     "1": {
       "source_sha256": "207a41365d811c72eabf84308cd9d2db972d00da684a5d87b29623b098a09ef4",
@@ -12,14 +12,14 @@
       "translation": "## 寻找具名编码区并保留两侧序列 {#window}\n"
     },
     "2": {
-      "source_sha256": "15ea966e52fe81953a47e49c9f605c2ce0e7a8c5d8ecb58198683723f8bb1f23",
+      "source_sha256": "bc128711e224fba89626c0c1726c35e5ec211ebbaac92007a58cdaedb0d243f4",
       "status": "reviewed",
-      "translation": "按记录的类型和名称选中 lacZα，将实际特征标识交给 `find_ggchord_loci()`。要求上下游各 10 bp，再按所得窗口聚焦整个数据集合。选中的注释仍为负链。\n"
+      "translation": "将特征 ID g1 传给 `find_ggchord_loci()`，并在两侧各保留五个碱基。在 100 bp 的参考序列上得到窗口 26–53。按此窗口截取集合后即可查看特征行。\n"
     },
     "4": {
-      "source_sha256": "e4e6237bcff92ba164c54249c5aa4624b89f6882a1516f9dffeac4ac3027507c",
+      "source_sha256": "76737c49300bbd6ab3a23df86c8a66f2c559b3d59ab778ccc776444cdff43f9d",
       "status": "reviewed",
-      "translation": "对照源坐标 146 至 469 与局部坐标 11 至 334。其他与窗口相交的特征也可能进入结果。窗口提供统一的局部坐标，原特征身份和源坐标仍可用于连接或标注。\n"
+      "translation": "来源序列第 26 位对应局部位置 1。两个端点各减 25，31–48 就变成了 6–23。输出同时保留原端点、特征 ID 和反链方向。\n"
     },
     "5": {
       "source_sha256": "011213dccb1d526984aa9cdbddad8118516482043744bc47a8e3c2152a8f4fea",
@@ -27,9 +27,9 @@
       "translation": "## 经 CDS 投影蛋白区间 {#cds}\n"
     },
     "6": {
-      "source_sha256": "ae795f5bd3cba45aff3d29a70d98dbde7df7f89f781df8e246f4f559b6509613",
+      "source_sha256": "a6fbe19a259fab3515c8db2f9fa8a5589599d20f8f3d667ef12bd665fcd2f733",
       "status": "reviewed",
-      "translation": "这条完整负链 CDS 的相位为零，遗传密码表为 11。用注释建立模型后，选择用于演示的氨基酸区间 2 至 5。四个残基对应 pUC19 上 455 至 466 的十二个碱基。解读结果时要同时保留递增的基因组边界和负链信息。\n"
+      "translation": "相位为零时，反链第一个密码子从第 48 位读到 46 位。第 2 个氨基酸占据 43–45 bp，第 3 个占据 40–42 bp。因此将氨基酸区间 2–3 投影回去，得到 A 反链上的 40–45 bp。\n"
     },
     "8": {
       "source_sha256": "03af58ea8d468e1d1264b119f4c365ed19810c0f4311b78be73cee01417219b0",

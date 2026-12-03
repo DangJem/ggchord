@@ -5,8 +5,8 @@
     "height": 7,
     "dpi": 144,
     "caption": {
-      "zh": "MT118296.1 的骨架半径为 0.72，其余三条保持半径 1。",
-      "en": "The MT118296.1 backbone uses radius 0.72. The other three remain at radius 1."
+      "zh": "命名半径将 B 向内移到 0.72，A 和 C 使用半径 1。",
+      "en": "The named radius moves B inward to 0.72. A and C use radius 1."
     }
   },
   "flex-radius-order": {
@@ -15,8 +15,8 @@
     "height": 5.5,
     "dpi": 144,
     "caption": {
-      "zh": "相同重排后，左图的命名值使 MT118296.1 向内移动；右图的顺序值使 MT108731.1 向内移动。",
-      "en": "After reordering, the named value moves MT118296.1 inward on the left. The positional value moves MT108731.1 inward on the right."
+      "zh": "顺序改为 B、A、C 后，左图的命名半径使 B 向内移动，右图的按位半径使 A 向内移动。",
+      "en": "With order B, A, C, the named radius moves B inward on the left and the positional radius moves A inward on the right."
     }
   },
   "flex-strand": {
@@ -25,8 +25,8 @@
     "height": 7,
     "dpi": 144,
     "caption": {
-      "zh": "OR222515.1 的正链和负链 CDS 分别偏移 5 和 −9 毫米，箭头厚度分别为 2 和 5 毫米。",
-      "en": "The plus and minus CDS on OR222515.1 use offsets of 5 and −9 mm and arrow thicknesses of 2 and 5 mm."
+      "zh": "R 上正链箭头的偏移为 5 mm、厚度为 2 mm，反链箭头的偏移为 −9 mm、厚度为 5 mm。",
+      "en": "On R the plus-strand arrow has an offset of 5 mm and thickness of 2 mm. The minus-strand arrow uses −9 mm and 5 mm."
     }
   },
   "flex-radius-error": {
@@ -35,8 +35,8 @@
     "height": 3,
     "dpi": 144,
     "caption": {
-      "zh": "布局报告半径设置中的两个链符号是未知的键。",
-      "en": "The layout reports strand symbols as unknown radius keys."
+      "zh": "将链方向符号用作参考序列 ID 后，布局报告半径的键未知。",
+      "en": "The layout reports the unknown radius key when a strand symbol is supplied as the reference ID."
     }
   },
   "views-chord": {
@@ -45,8 +45,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "一条 HSP 连接两条噬菌体序列弧上的区间。",
-      "en": "One HSP joins intervals on the two phage arcs."
+      "zh": "弧形视图展示 A 的 20–40 bp 与 B 的 30–50 bp 之间的区间连接。",
+      "en": "Arcs show the interval pair from A 20–40 bp to B 30–50 bp."
     },
     "preview_page": "multi-sequence-views"
   },
@@ -56,8 +56,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "同一条 HSP 横跨两条平行骨架上的区间。",
-      "en": "The same HSP spans two intervals on parallel backbones."
+      "zh": "两行视图连接 A 的 20–40 bp 与 B 的 30–50 bp。",
+      "en": "The interval pair links A 20–40 bp with B 30–50 bp on two parallel rows."
     },
     "preview_page": "multi-sequence-views"
   },
@@ -67,8 +67,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "两根辐条显示同一条 HSP 的端点。",
-      "en": "The two spokes show the endpoints of one HSP."
+      "zh": "同一对 A → B 区间分别落在两条辐条的刻度上。",
+      "en": "The same A → B pair joins intervals measured along two radial spokes."
     }
   },
   "views-sankey": {
@@ -77,8 +77,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "一条 HSP 从左列的查询序列连到右列的目标序列。",
-      "en": "One HSP runs from the left query copy to the right subject copy."
+      "zh": "这条 21 bp 宽的带从查询列的 A 出发，到达目标列的 B。",
+      "en": "The 21 bp band starts on A in the query column and ends on B in the subject column."
     }
   },
   "order-orientation": {
@@ -87,8 +87,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "重排两条序列并翻转第二条的显示方向",
-      "en": "A reordered pair with the second reference reversed"
+      "zh": "B 移到上方、A 反向显示后，带仍连接 A 的 20–40 bp 和 B 的 30–50 bp。",
+      "en": "With B moved above A and A reversed, the band still joins A 20–40 bp to B 30–50 bp."
     }
   },
   "feature-subset-labels": {
@@ -97,8 +97,8 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "zh": "两个 CDS 标签跟随 pUC19 全部特征的分道位置",
-      "en": "Two CDS labels anchored to the full pUC19 feature layout"
+      "zh": "三个区间都显示在 R 上，首尾两个区间的标签通过特征标识与图形绑定。",
+      "en": "All three intervals have a place on R. The first and third carry a label linked to their feature ID."
     }
   },
   "paired-ribbons": {
@@ -107,8 +107,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "单一序列对的三条 HSP 区间连接带",
-      "en": "Interval ribbons connecting the three HSPs for one sequence pair"
+      "zh": "第一对区间在每条参考上各跨 21 个碱基，第二对各跨 6 个。",
+      "en": "The first pair spans 21 bases on each reference. The second spans 6."
     }
   },
   "gc-shared-band": {
@@ -117,8 +117,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "柱与经过窗口中点的折线共用 GC 百分数轨道",
-      "en": "Window GC percentages shown as bars with a line through their midpoints"
+      "zh": "折线在 17、50 和 83 bp 处连接三个柱顶，柱和线共用 0–8 的信号刻度。",
+      "en": "The line joins the three bar tops at 17, 50 and 83 bp. The columns and line share one 0–8 signal scale."
     }
   },
   "coverage-facets": {
@@ -127,8 +127,8 @@
     "height": 6.5,
     "dpi": 144,
     "caption": {
-      "zh": "同一 query 匹配各个 subject 的窗口覆盖比例",
-      "en": "Fraction of the query covered by HSPs to each subject"
+      "zh": "在相同的两个窗口中，目标 B 的覆盖比例为 0.8 和 0.6，目标 C 为 0.3 和 0。",
+      "en": "The same two windows show coverage of 0.8 and 0.6 for B, and 0.3 and 0 for C."
     }
   },
   "window-members": {
@@ -137,8 +137,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "逐窗覆盖率、实际分母及贡献的来源行",
-      "en": "Coverage denominators and the source rows contributing to each window"
+      "zh": "来源行 1、2 在首窗合计覆盖八个不同的碱基。第 3 行覆盖末窗五个碱基中的三个。",
+      "en": "Source rows 1 and 2 cover eight distinct bases in the first window. Row 3 covers three of the last five bases."
     }
   },
   "category-fill": {
@@ -147,8 +147,8 @@
     "height": 5.5,
     "dpi": 144,
     "caption": {
-      "zh": "按实际特征类别设置命名填色标度",
-      "en": "Three feature classes with a named fill scale"
+      "zh": "R 上的三个区间按 gene 和 repeat 两种特征类型填色。",
+      "en": "Three intervals on R are coloured by their two feature types, gene and repeat."
     }
   },
   "prepared-tables": {
@@ -157,8 +157,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "从数据集合中的具名表选出的 CDS 记录。",
-      "en": "CDS records selected from a named table in the data collection."
+      "zh": "集合中的特征表包含 A 上 60–75 的正链 g1 和 B 上 12–20 的反链 g2。",
+      "en": "The stored feature table contains g1 at A 60–75 (+) and g2 at B 12–20 (−)."
     }
   },
   "installed-gff": {
@@ -167,8 +167,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "随包 GFF3 中的特征行及原始行号",
-      "en": "Feature rows and original line numbers from the installed GFF3"
+      "zh": "第 7 行读出正链上 13,064–14,554 bp 的 CDS，相位为 0。",
+      "en": "Line 7 yields the plus-strand CDS at 13,064–14,554 bp with phase 0."
     }
   },
   "installed-blast": {
@@ -177,8 +177,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "随包 BLAST 表中的两端坐标和一致性百分数",
-      "en": "Both endpoints and identity in the installed BLAST table"
+      "zh": "第一条 BLAST 记录将查询端 26,298–51,139 bp 与目标端 7,121–31,959 bp 配对，一致性为 98.612%。",
+      "en": "The first BLAST record pairs query bases 26,298–51,139 with subject bases 7,121–31,959 at 98.612% identity."
     }
   },
   "installed-members": {
@@ -187,8 +187,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "文件中第一组的特征 ID",
-      "en": "Feature IDs in the first recorded group"
+      "zh": "文件第 1 行拆为四条特征成员记录，组 ID 均为 1166。",
+      "en": "File line 1 yields four feature rows, each with group ID 1166."
     }
   },
   "installed-signal": {
@@ -197,8 +197,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "bedGraph 原始边界与导入后的一基闭区间",
-      "en": "Native bedGraph boundaries and the imported inclusive coordinates"
+      "zh": "pUC19 的第一条 bedGraph 记录表示第 1–100 位碱基的 GC 比例为 60%。",
+      "en": "The first pUC19 bedGraph record has 60% GC over bases 1–100."
     }
   },
   "project-residues": {
@@ -207,8 +207,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "将第 2–5 个残基投影到 pUC19 的负链 CDS",
-      "en": "Residues 2–5 projected onto the reverse-strand pUC19 CDS"
+      "zh": "反链 CDS 的第 2–3 个氨基酸投影到参考序列 A 的 40–45 bp。",
+      "en": "Amino acids 2–3 of the minus-strand CDS project to reference A, bases 40–45."
     }
   },
   "export-size": {
@@ -217,8 +217,8 @@
     "height": 4.330708661417323,
     "dpi": 144,
     "caption": {
-      "zh": "按 160 × 110 mm 保存的四序列图",
-      "en": "A four-sequence plot saved at 160 × 110 mm"
+      "zh": "保存的 PDF 将两条带标签的弧放在 160 × 110 mm 的绘图区内。",
+      "en": "The saved PDF places the two labelled arcs in a 160 × 110 mm drawing area."
     }
   },
   "inspect-source": {
@@ -227,8 +227,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "按图层 ID 取回输入记录的两端坐标",
-      "en": "Source endpoints read back from the named layer"
+      "zh": "名为 observed 的带状连接保留输入区间对，A 上为 20–40，B 上为 30–50。",
+      "en": "The observed ribbon retains its input interval pair, A 20–40 and B 30–50."
     }
   },
   "first-chord": {
@@ -237,8 +237,8 @@
     "height": 7,
     "dpi": 120,
     "caption": {
-      "zh": "一条连接带标出两条基因组之间第一条实测比对的区间。",
-      "en": "One ribbon connects the first observed alignment on these two genomes."
+      "zh": "一条示意连带在 A 上覆盖 20–40 bp，在 B 上覆盖 30–50 bp。",
+      "en": "One illustrative ribbon spans 20–40 bp on A and 30–50 bp on B."
     },
     "preview_page": "chord"
   },
@@ -248,8 +248,8 @@
     "height": 5,
     "dpi": 120,
     "caption": {
-      "zh": "三条已观测比对连接两条全长序列上的区间。",
-      "en": "Three observed alignments join intervals on two full-length sequences."
+      "zh": "在 A、B 的平行骨架上，两对区间在各端分别跨 21 和 6 个碱基。",
+      "en": "Two interval pairs span 21 and 6 bases per side on parallel A and B rows."
     },
     "preview_page": "collinear"
   },
@@ -259,8 +259,8 @@
     "height": 7,
     "dpi": 120,
     "caption": {
-      "zh": "两条 HSP 共用一根查询序列辐条，分别通向不同的目标序列。",
-      "en": "Two observed HSPs share a query spoke and reach different subject spokes."
+      "zh": "A 通过各端长 21 bp 的一对区间连到 B，通过各端长 6 bp 的一对区间连到 C。",
+      "en": "A connects to B through a 21 bp interval pair and to C through a 6 bp pair."
     },
     "preview_page": "radial-synteny"
   },
@@ -270,8 +270,8 @@
     "height": 6,
     "dpi": 120,
     "caption": {
-      "zh": "三条比对分别连接一列的 query 区间与另一列的 subject 区间。",
-      "en": "Three alignments link the query interval in one column to the subject interval in the other."
+      "zh": "宽窄两条带都从左列的 A 副本出发，在右列的 B 副本终止。",
+      "en": "The wide and narrow bands both start on the A copy on the left and end on the B copy on the right."
     },
     "preview_page": "sankey"
   },
@@ -281,8 +281,8 @@
     "height": 6,
     "dpi": 120,
     "caption": {
-      "zh": "pUC19 全长 2,686 bp，骨架上共有九条参考注释。",
-      "en": "Nine annotated features on the 2,686 bp pUC19 reference."
+      "zh": "R 上的两个基因共用第 32–40 个碱基，分别在两个通道中指向相反方向。",
+      "en": "Two genes share bases 32–40 on R. Their arrows point in opposite directions in separate lanes."
     }
   },
   "first-dotplot": {
@@ -291,8 +291,8 @@
     "height": 6,
     "dpi": 120,
     "caption": {
-      "zh": "一条线段连接 query 与 subject 的成对起点及成对终点。",
-      "en": "An alignment segment connects the paired start and end coordinates."
+      "zh": "A → B 线段从 (20, 30) 上升到 (40, 50) bp。",
+      "en": "The A → B segment rises from (20, 30) to (40, 50) bp."
     },
     "preview_page": "dotplot"
   },
@@ -302,8 +302,8 @@
     "height": 6,
     "dpi": 120,
     "caption": {
-      "zh": "一对已观测区间连接左侧圆形总览与右侧双序列纵向视图。",
-      "en": "One observed interval pair links a circular overview and a vertical two-sequence view."
+      "zh": "一条连带将圆上 A 的 20–40 bp 连到竖排骨架上 B 的 30–50 bp。",
+      "en": "A single ribbon connects A 20–40 bp on the circle to B 30–50 bp on the vertical backbone."
     }
   },
   "case-chord": {
@@ -522,8 +522,8 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "zh": "pUC19 环形骨架覆盖全长 2,686 bp。",
-      "en": "The pUC19 ring spans all 2,686 bp."
+      "zh": "100 bp 的教学参考 R 在第 1 个碱基处闭合。25、50、75 bp 的刻度沿顺时针方向排列。",
+      "en": "The 100 bp teaching reference R closes at base 1. The 25, 50 and 75 bp ticks run clockwise."
     },
     "preview_page": "circular"
   },
@@ -533,8 +533,8 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "zh": "三条 HSP 在相同的两条坐标轴上形成三段向右上方延伸的线段。",
-      "en": "Three HSPs form three rising segments on the same pair of axes."
+      "zh": "两条线段向上倾斜。第三条的 B 端位于负链，因此向下倾斜。",
+      "en": "Two segments rise. The third falls because its B endpoint lies on the minus strand."
     }
   },
   "fusion-panels": {
@@ -543,8 +543,8 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "zh": "左侧以圆图展示 MT108731.1，右侧以直线骨架展示两条参考序列。",
-      "en": "A circular MT108731.1 overview beside a linear view of both references."
+      "zh": "A（100 bp）位于圆形面板，B（80 bp）位于竖排面板。",
+      "en": "A (100 bp) occupies the circular panel and B (80 bp) the vertical panel."
     },
     "preview_page": "fusion"
   },
@@ -554,8 +554,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "每条线连接一条 HSP 两端区间的中点。",
-      "en": "Each line joins the two interval midpoints of one HSP."
+      "zh": "两对区间的中点给出从 A 到 B 的位点连接，分别为 30 → 40 bp 和 72 → 12 bp。",
+      "en": "The midpoints of the two pairs give position links from A to B at 30 → 40 and 72 → 12 bp."
     }
   },
   "layout-instances": {
@@ -564,8 +564,8 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "zh": "两条参考序列占据三个显示行，最长的 HSP 连接上方两行。",
-      "en": "Three display rows represent two references. The longest HSP joins the top pair."
+      "zh": "上方 A 副本发出 21 bp 的带，下方 A 副本发出 6 bp 的带，两条都到达 B。",
+      "en": "The top A copy supplies the 21 bp ribbon and the bottom A copy supplies the 6 bp ribbon. Both end on B."
     }
   },
   "layout-equal": {
@@ -574,8 +574,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "将两条骨架显示为等长，便于比较同一条 HSP 在各序列中所占的比例。",
-      "en": "Equal display lengths reveal the fraction of each backbone occupied by the same HSP."
+      "zh": "A 和 B 的显示宽度相同，末端刻度仍分别为 100 和 80 bp。",
+      "en": "A and B have equal displayed widths but their final ticks remain 100 and 80 bp."
     }
   },
   "gc-bars": {
@@ -584,8 +584,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "pUC19 的第一个区间覆盖第 1–100 bp，GC 含量为 60%。",
-      "en": "The first pUC19 interval covers bases 1–100 and contains 60% GC."
+      "zh": "R 上三个宽 33 bp 的窗口，示意信号高度依次为 2、6、4 个任意单位。",
+      "en": "Three 33 bp windows on R have signal heights of 2, 6 and 4 arbitrary units."
     }
   },
   "coverage-pair": {
@@ -594,8 +594,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "按 10,000 bp 分窗，显示与 MT118296.1 的三条 HSP 覆盖 MT108731.1 的比例。",
-      "en": "Coverage of MT108731.1 by its three HSPs to MT118296.1, in 10,000 bp windows."
+      "zh": "A 上两个窗口的覆盖比例为 8/10 和 3/5，两根柱子的高度分别为 0.8 和 0.6。",
+      "en": "On A the two windows cover 8/10 and 3/5 bases, giving heights 0.8 and 0.6."
     }
   },
   "fixed-features": {
@@ -604,8 +604,8 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "zh": "同一种填色标出 pUC19 上选出的五个区间。",
-      "en": "One fixed fill marks all five selected pUC19 intervals."
+      "zh": "R 上的 10–25、40–55、70–85 bp 三段区间使用同一固定填色。",
+      "en": "The same fixed fill marks three intervals at 10–25, 40–55 and 70–85 bp on R."
     }
   },
   "flex-labels": {
@@ -614,8 +614,8 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "zh": "MT108731.1 的标签向圆心移动，两条骨架的半径仍为 1。",
-      "en": "The MT108731.1 label moves towards the centre while both backbone radii stay at 1."
+      "zh": "A 的标签偏移为 18 mm，B 的默认偏移可供对照。",
+      "en": "A uses an 18 mm label offset. B shows the default offset for comparison."
     }
   },
   "first-backbones": {
@@ -624,8 +624,8 @@
     "height": 7,
     "dpi": 120,
     "caption": {
-      "zh": "两段带有序列名称的弧分别表示 MT108731.1 和 MT118296.1 的全长。",
-      "en": "Two labelled arcs show the full lengths of MT108731.1 and MT118296.1."
+      "zh": "A 长 100 bp，B 长 80 bp。各自的弧均延伸到参考末端。",
+      "en": "A spans 100 bp and B spans 80 bp. Each arc extends to the end of its reference."
     },
     "preview_page": "chord"
   },
@@ -635,8 +635,8 @@
     "height": 7,
     "dpi": 120,
     "caption": {
-      "zh": "箭头标出两条骨架上选取的编码序列。",
-      "en": "Arrows mark the selected coding sequences along both backbones."
+      "zh": "A 的 60–75 bp 基因指向正向，B 的 12–20 bp 基因指向反向。",
+      "en": "The gene at A 60–75 bp points forward; the gene at B 12–20 bp points in reverse."
     },
     "preview_page": "chord"
   },
@@ -646,8 +646,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "同一条局部比对连接两条完整参考序列。",
-      "en": "One HSP joins the two complete reference sequences."
+      "zh": "长 100 bp 和 80 bp 的两条示意参考由一条两端各长 21 bp 的区间带连接。",
+      "en": "The 100 bp and 80 bp example references are joined by one 21 bp interval on either side."
     }
   },
   "reader-reverse-paf": {
@@ -656,8 +656,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "负链 PAF 区间保留了文件边界和链方向。",
-      "en": "Reverse-strand PAF targets retain their file boundaries and strand."
+      "zh": "第一条 PAF 记录的目标区间转成从 1 开始计数的 7,863–17,357 bp，并保留反链方向。",
+      "en": "The first PAF target runs from 7,863 to 17,357 bp in one-based coordinates and keeps its minus strand."
     }
   },
   "evidence-members": {
@@ -666,8 +666,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "第一条汇总区间包含来源行 2 和 1 的观测。",
-      "en": "The first summary contains the observations from source rows 2 and 1."
+      "zh": "原表第 1、3 行合并为 A 10–20 至 B 20–30 的汇总区间。第 4 行仍是一条单独观测。",
+      "en": "Original rows 1 and 3 form the summary A 10–20 to B 20–30. Row 4 remains a single observation."
     }
   },
   "focus-annotation": {
@@ -676,8 +676,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "lacZα 在局部窗口中保留了原有链向。",
-      "en": "The lacZα interval has the same strand in its local window."
+      "zh": "反链基因在 A 上的来源区间是 31–48，在窗口 26–53 内的位置是 6–23。",
+      "en": "The minus-strand gene spans A 31–48 on the reference and positions 6–23 in the 26–53 window."
     }
   },
   "alignment-gaps": {
@@ -686,8 +686,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "比对第 343 列是缺口，片段位置 343 出现在下一列。",
-      "en": "Alignment column 343 is a gap. Fragment position 343 appears in the next column."
+      "zh": "Opuntia 的第一条序列在第 343 列有缺口，第 344 列的 T 对应片段位置 343。",
+      "en": "In the first Opuntia sequence, column 343 is a gap and T in column 344 has fragment position 343."
     }
   },
   "wrapped-position-query": {
@@ -696,8 +696,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "源碱基 11,027 落在显示第 21 至 40 列的行上。",
-      "en": "Source base 11,027 is on the displayed line for columns 21 to 40."
+      "zh": "OQ646790.1 的碱基 11,018 映射到比对第 13 列，位于显示第 13–24 列的折行。",
+      "en": "OQ646790.1 base 11,018 maps to alignment column 13 on the wrapped line for columns 13–24."
     }
   },
   "measured-stages": {
@@ -706,8 +706,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "观测连带图层逐项报告各请求阶段的可用状态。",
-      "en": "The observed ribbon layer reports the availability of each requested stage."
+      "zh": "在 160 × 110 mm 下测量得到的快照中，observed 层的五个阶段均可查询。",
+      "en": "All five stages of the observed layer are available in the snapshot measured at 160 × 110 mm."
     }
   },
   "chord-gene-lanes": {
@@ -716,8 +716,8 @@
     "height": 5.8,
     "dpi": 144,
     "caption": {
-      "zh": "加入 OR222515.1 后，可在前两条参考之外同时看到实测正链和负链基因。",
-      "en": "OR222515.1 adds observed plus- and minus-strand genes to the two reference arcs."
+      "zh": "A 的 60–75 bp（正链）和 65–80 bp（负链）区间重叠，分别位于两条链的通道。",
+      "en": "Overlapping intervals at A 60–75 bp (+) and 65–80 bp (−) occupy separate strand lanes."
     }
   },
   "chord-scoped-colours": {
@@ -726,8 +726,8 @@
     "height": 6.2,
     "dpi": 144,
     "caption": {
-      "zh": "各参考上的首个 CDS 以起点编号。箭头填色表示链向，连带填色表示一致性。",
-      "en": "Start positions label the first CDS on each reference. Gene fill reads strand and ribbon fill reads identity."
+      "zh": "g1 和 g2 标出基因。基因填色表示链向，两条连带的填色表示一致性。",
+      "en": "The g1 and g2 labels identify genes. Their fills encode strand, and the two ribbon fills encode identity."
     }
   },
   "circular-split-origin": {
@@ -736,8 +736,8 @@
     "height": 5.2,
     "dpi": 144,
     "caption": {
-      "zh": "pETDuet-1 的 T7 启动子在原点前占 17 个碱基，原点后占 2 个。",
-      "en": "The T7 promoter occupies 17 bases before the origin and two after it on pETDuet-1."
+      "zh": "pETDuet-1 的 T7 启动子跨越 5,404–5,420 和 1–2 号碱基，在原点两侧合计 19 bp。",
+      "en": "The T7 promoter spans bases 5,404–5,420 and 1–2 on pETDuet-1, a total of 19 bp around the origin."
     }
   },
   "circular-primer-sites": {
@@ -746,8 +746,8 @@
     "height": 5.2,
     "dpi": 144,
     "caption": {
-      "zh": "pUC19 的 EcoRI 识别位点位于两个已注释的 M13 结合区间之间。",
-      "en": "The two annotated M13 binding intervals flank the EcoRI recognition site in pUC19."
+      "zh": "在 pUC19 的 370–490 bp 窗口中，两段结合区间的方向相反，EcoRI 切口位于它们之间。",
+      "en": "The two pUC19 binding intervals point in opposite directions. The EcoRI cuts lie between them in the 370–490 bp window."
     }
   },
   "circular-cut-detail": {
@@ -756,8 +756,8 @@
     "height": 3.6,
     "dpi": 144,
     "caption": {
-      "zh": "识别区间覆盖 396–401 号碱基，两条链的切口分别位于 396 和 400 号碱基之后。",
-      "en": "Recognition spans bases 396–401. The two cuts lie after bases 396 and 400."
+      "zh": "在 pUC19 上，EcoRI 的识别区间覆盖 396–401 bp，两条链的切口分别在 396 和 400 号碱基之后。",
+      "en": "EcoRI recognition spans bases 396–401 on pUC19. Its strand cuts fall after bases 396 and 400."
     }
   },
   "circular-gc-overlay": {
@@ -766,8 +766,8 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "zh": "柱和折线在 pUC19 的同一圈共用百分比值域。",
-      "en": "Columns and a line share the same ring and percentage domain on pUC19."
+      "zh": "沿 R 的圆环，示意信号在同一条 12 mm 宽的轨带上从 2 升至 6，再降至 4。",
+      "en": "Around R, the same three values rise from 2 to 6 and fall to 4 in one 12 mm band."
     }
   },
   "dotplot-flip-axis": {
@@ -776,8 +776,8 @@
     "height": 4.5,
     "dpi": 144,
     "caption": {
-      "zh": "只翻转目标轴，同一条 HSP 从上升线段变为下降线段。",
-      "en": "Reversing just the subject axis turns the same rising HSP into a falling segment."
+      "zh": "将 B 轴反转后线段向下倾斜，源记录的两端仍均为正链。",
+      "en": "Reversing the B axis makes the segment fall even though both source strands remain positive."
     }
   },
   "dotplot-length-filter": {
@@ -786,8 +786,8 @@
     "height": 5.4,
     "dpi": 144,
     "caption": {
-      "zh": "按 1,000 个比对列筛选后保留两条原始 HSP，分别长 24,856 和 4,412 列。",
-      "en": "The 1,000-column threshold retains two observed HSPs of 24,856 and 4,412 columns."
+      "zh": "按 10 列筛选，留下 21 列和 12 列两条比对。颜色表示一致性，线宽表示长度。",
+      "en": "The 10-column threshold retains the 21- and 12-column alignments. Colour shows identity and linewidth shows length."
     }
   },
   "dotplot-observed-pairs": {
@@ -796,8 +796,8 @@
     "height": 6.4,
     "dpi": 144,
     "caption": {
-      "zh": "16 种有序配对中有 6 种含有输入的 32 条 HSP。",
-      "en": "Six of the sixteen ordered sequence pairs contain the 32 supplied HSPs."
+      "zh": "这个二乘二矩阵中，只有 A → B 一格有输入的比对记录。",
+      "en": "Only the A → B cell of this two-by-two matrix contains a supplied alignment."
     }
   },
   "fusion-scales-and-guides": {
@@ -806,8 +806,8 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "zh": "两个面板共用参考标识的颜色标度，并收集外置图例。",
-      "en": "Both views train the accession colour scale together and collect their outside legend."
+      "zh": "弧形面板和行面板中的具名骨架层为 A、B 共用一套色标。",
+      "en": "The named backbone layers share one colour scale for A and B across the arc and row panels."
     }
   },
   "fusion-auto-interval": {
@@ -816,8 +816,8 @@
     "height": 7,
     "dpi": 144,
     "caption": {
-      "zh": "从环形 pUC19 总览自动派生的窗口覆盖两段 M13 注释。",
-      "en": "The automatically derived detail spans both M13 annotations on the circular pUC19 overview."
+      "zh": "R 上的两个特征中，只有 20–35 bp 的那条落在自动生成的 15–40 bp 详图窗口内。",
+      "en": "Of the two features on R, only 20–35 bp falls inside the automatic 15–40 bp detail."
     }
   },
   "fusion-manual-interval": {
@@ -826,8 +826,8 @@
     "height": 7,
     "dpi": 144,
     "caption": {
-      "zh": "手工准备的详图在同一窗口内只绘制两个引物结合注释。",
-      "en": "A manually prepared detail draws only the two primer-binding annotations in the same window."
+      "zh": "手工准备的详图在 R 的 15–40 bp 窗口内标出 25 bp 位点。",
+      "en": "The prepared detail marks a single site at 25 bp in R's 15–40 bp window."
     }
   },
   "fusion-character-window": {
@@ -836,8 +836,8 @@
     "height": 4.5,
     "dpi": 144,
     "caption": {
-      "zh": "OQ646790.1 的 8 个实测字符显示在含 24 列的上下文下方。",
-      "en": "Eight observed letters from OQ646790.1 appear below their 24-column context."
+      "zh": "详图显示 OQ646790.1 的第 11,014–11,021 个碱基，依次为 ATCCAAGG。",
+      "en": "The detail reads ATCCAAGG at bases 11,014–11,021 on OQ646790.1."
     }
   },
   "guide-four-views": {
@@ -846,8 +846,8 @@
     "height": 7.6,
     "dpi": 144,
     "caption": {
-      "zh": "同一条实测 HSP 分别显示在圆弧、平行行、辐条和双列上。",
-      "en": "One observed HSP shown on arcs, rows, spokes and columns."
+      "zh": "弧形、平行行、辐条与双列使用同一对示意区间。",
+      "en": "The same illustrative interval pair is drawn on arcs, rows, spokes and two columns."
     }
   }
 }

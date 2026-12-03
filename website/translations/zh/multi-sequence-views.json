@@ -1,10 +1,10 @@
 {
-  "source_sha256": "8bf05af18c0e7d49c9f1d8f161b0932c3c8ffc76780735271fdca579dfe7864d",
+  "source_sha256": "3c25d3d3f88fd73fc7cc08e04ae4c9d5676a48ff71dfe7ead6ab9a5aedc9f4bb",
   "blocks": {
     "0": {
-      "source_sha256": "55302332b5e4e3607576dfb4182efe55922b68d7880193b94e39e72aff753058",
+      "source_sha256": "e92a4258821d66adfc357550f7aef09e41d7aa96270e2f1c18d2d5ac91f3a134",
       "status": "reviewed",
-      "translation": "在各面板对照同一查询区间（26,298–51,139 bp）和同一目标区间（7,121–31,959 bp）。四种布局保留同一条 HSP。下方各视图的配方也可独立运行。\n"
+      "translation": "比较 A 上的 20–40 bp 和 B 上的 30–50 bp。四个面板共用同一张连接表，各幅图的独立示例也都能单独运行。\n"
     },
     "1": {
       "source_sha256": "8ad15aba6e0ff2bd37edcd910e5ca3e1f92da56e078132df1ba09cfea0d5321d",
@@ -22,9 +22,9 @@
       "translation": "### 用圆弧总览关系 {#chord}\n"
     },
     "5": {
-      "source_sha256": "39dd9bdc4b9e7c6c235311d2e4adf6b508552efef6c371f0a6b63b9d45522dd4",
+      "source_sha256": "a7c55d60cf26a04e9491ab9ebed06798877ea7e27818093bccab9a064c6fd7d7",
       "status": "reviewed",
-      "translation": "连带在较短的 MT118296.1 弧上的一端接近末端刻度，沿连带可回到较长的 MT108731.1 弧的中段。[阅读弧线坐标](chord.md)。\n"
+      "translation": "沿带边从 B 的 30–50 bp 回到 A 的 20–40 bp。A 所在的长弧继续延伸到 100 bp。[阅读弧线坐标](chord.md)。\n"
     },
     "7": {
       "source_sha256": "8d3238af6b28c8992e0ffcb7c28f4177ab005291282a7254ad65aa7853d1559b",
@@ -32,9 +32,9 @@
       "translation": "### 用平行行读取顺序与距离 {#collinear}\n"
     },
     "8": {
-      "source_sha256": "faa6e5da0f170753663810270e2490646dd81cd06130f4e0b455ce19c25fe717",
+      "source_sha256": "41b940ed740292a442bcfa2bbca3d6a5c29781c3d5594ba2260a2b2a367fa740",
       "status": "reviewed",
-      "translation": "本例的两行均从左侧起始。较短的目标行便于看出该区间占序列总长的比例。[加入另外两条 HSP](collinear.md#adapt)。\n"
+      "translation": "两行均从左侧开始。同为 21 bp 的区间在较短的 B 行上占比更大。[再添加一对区间](collinear.md#adapt)。\n"
     },
     "10": {
       "source_sha256": "a49d694a1661a6f2aeaf506e491287325f9b96ed602b266bfee6d20fc47f8531",
@@ -52,9 +52,9 @@
       "translation": "### 用双列区分两端角色 {#sankey}\n"
     },
     "14": {
-      "source_sha256": "3133c1eded49e799108a8459ba7c21cc56c3bdad7294809a9dd4b905c2662de8",
+      "source_sha256": "c427c76c83030a5db4226951fb8822ffcb02491cd240eab8db294804ca7f6abe",
       "status": "reviewed",
-      "translation": "在左列找到 MT108731.1，再在右列找到 MT118296.1。未接收此端点的副本仍显示出来，便于区分每一端的角色。[在双列中比较三条 HSP](sankey.md#adapt)，或[将四个坐标投影到两条轴上](dotplot.md)。\n"
+      "translation": "在左列找到 A，在右列找到 B。其他副本仍可用于不同的端点角色。[比较两条连带](sankey.md#adapt)，或[用四个坐标画线段](dotplot.md)。\n"
     }
   }
 }

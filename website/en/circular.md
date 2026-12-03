@@ -1,14 +1,14 @@
-A single-sequence circular map puts the complete reference on one closed path. Start with the annotated pUC19 plasmid, 2,686 bp long. The example runs directly from the bundled record.
+The teaching reference R is 100 bp long. On a circle, base 100 meets base 1. One row gives ggchord everything it needs to draw that backbone.
 
-## Draw and orient the pUC19 backbone {#draw}
+## Draw and orient the backbone {#draw}
 
-The reference table supplies the accession and complete length; `geom_seq()` draws a double backbone. The default `start_angle = 0` in `coord_circular()` puts the origin at twelve o’clock. Locate the 500 bp tick and follow the increasing ticks clockwise. Base 2,686 is next to base 1.
+The reference table supplies the name and length. With the default orientation in `coord_circular()`, base 1 is at twelve o’clock. Follow the ticks clockwise from 25 to 50 to 75 bp.
 
 {{example:puc-backbone}}
 
 ## Add annotation while keeping the same origin {#adapt}
 
-Add the nine feature rows as a separate layer. The long AmpR CDS spans 1,626–2,486 bp. The short features near the multiple cloning site cluster on the other side. For a different plasmid, replace both the reference and the feature table and make sure the accession agrees in both.
+The next table adds two genes on R. The plus-strand arrow runs from 12 to 40 bp. The minus-strand arrow runs from 55 back to 32 bp. Their spans overlap, so place them in separate lanes inside the ring.
 
 {{example:first-circular}}
 

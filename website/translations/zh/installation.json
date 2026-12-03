@@ -1,10 +1,10 @@
 {
-  "source_sha256": "9f87c5e45ccea3cf24527a3a7397951d263c0d41587393ce7222b5af1386a3c2",
+  "source_sha256": "bd626fc6da9d2e3114c99cf29ecb6dadc403af36779e69ce756342790b23464f",
   "blocks": {
     "0": {
-      "source_sha256": "1c87003c0ec4cb75c6646ba12f6e957e4bd794852aa027a3dc49d201920d6bfb",
+      "source_sha256": "a4367911c238ad3342d2f40fc041c8567f568761e1c0407714650fc5e2367081",
       "status": "reviewed",
-      "translation": "用随包数据画出两条完整噬菌体基因组，以一条连带连接两个比对区间，再保存一份可在 R 之外打开的 PDF。\n"
+      "translation": "画出两条示意序列，将 A 上的一段区间连接到 B。输入表直接写在代码里，生成的图可以保存为 PDF。\n"
     },
     "2": {
       "source_sha256": "b412e294c0ad9066a1eb18326856db1902c28d2987d212178974b4b325f075dc",
@@ -12,9 +12,9 @@
       "translation": "## 安装本手册配套的软件包 {#requirements}\n"
     },
     "3": {
-      "source_sha256": "4b182b492694573cb9f006d6d6106e0cd31a060134fd17b6ed32b1e1064d55e4",
+      "source_sha256": "7b894319b47ddbd42a12ce8534b78082d2ed199b8850d26b349a30ba537b2c9b",
       "status": "reviewed",
-      "translation": "使用 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。[下载配套源码](../../)，解压后在含有 `DESCRIPTION` 的 ggchord 目录中打开 R。示例使用 dplyr 选择数据。\n"
+      "translation": "请使用 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。[下载本手册配套的源码](../../)，解压后在含 `DESCRIPTION` 的 ggchord 目录中打开 R。\n"
     },
     "5": {
       "source_sha256": "390aef213c3c61051a585e929197d8be52e85afd20894acb596cf97b4a40bb5f",
@@ -27,14 +27,14 @@
       "translation": "## 运行第一张图 {#layers}\n"
     },
     "11": {
-      "source_sha256": "edeeb8686f1f7b6d8f3e8eb53f52125620d841c788be3d1d3d7604134c3c031d",
+      "source_sha256": "fe1aaeeb827b8d0497ee4157755737d0265a06a0f48314d7cb1ca259c3991da7",
       "status": "reviewed",
-      "translation": "把完整示例复制到新的 R 会话。参考表给出两条基因组全长，分别为 64,323 和 32,090 bp。比对表提供一行记录，其中每条基因组各有两个端点。最后一行显示保存在 `comparison` 中的图。\n"
+      "translation": "将示例复制到新的 R 会话。A 长 100 bp，B 长 80 bp。第二张表给出两段区间的四个边界。最后一行显示保存在 `comparison` 中的图。\n"
     },
     "13": {
-      "source_sha256": "4e934eeca7d005d29dd25f0a0ff58e0e5e71b92ac30c2e176daac4224d9fa1c4",
+      "source_sha256": "59e0168ddada864a43e36633e61789cae2ea2aab9c5743c0a6d40a241d98677a",
       "status": "reviewed",
-      "translation": "沿带边看到 MT108731.1 一侧，带与骨架相交的范围是 26,298 至 51,139 bp。在 MT118296.1 上，同一条比对覆盖 7,121 至 31,959 bp。两个弧都越过带边继续延伸，因为骨架表示完整参考序列。\n"
+      "translation": "沿连带从 A 的 20–40 bp 找到 B 的 30–50 bp。两端各含 21 个碱基，弧线则延伸到各自参考序列的末端。\n"
     },
     "15": {
       "source_sha256": "069489a5d3f979150e1c7faf427f5b30c41c70522fe6e50f32e939991ff6cda8",

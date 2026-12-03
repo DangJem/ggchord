@@ -1,13 +1,12 @@
 library(ggchord)
-library(dplyr)
 
-query <- "MT108731.1"
-subject <- "MT118296.1"
-hit <- ribbon_data_example |>
-  filter(qaccver == query, saccver == subject) |>
-  slice_head(n = 1)
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+hit <- data.frame(
+  qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart = 30, send = 50,
+  qstrand = "+", sstrand = "+"
+)
 
-ggchord(seq_data_example) +
+ggchord(reference) +
   geom_alignment_segment(data = hit) +
-  layout_dotplot(x_order = query, y_order = subject, y_orientation = -1) +
+  layout_dotplot(x_order = "A", y_order = "B", y_orientation = -1) +
   coord_dotplot(expand = TRUE)

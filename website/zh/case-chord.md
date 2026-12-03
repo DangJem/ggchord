@@ -20,7 +20,7 @@
 
 ## 先试画简图 {#small-example}
 
-在[单条连带示例](multi-sequence-links.md)中只画两条参考及其第一条比对，再对照上方完整图中连带两端的跨度和附近标签。
+在[单条连带示例](multi-sequence-links.md)中，先用 A 和 B 追踪一对示意区间，再用同样的读法查看上面完整图中的实际 HSP。
 
 {{preview:first-chord}}
 

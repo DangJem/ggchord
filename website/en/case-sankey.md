@@ -20,7 +20,7 @@ Read the CDS labels on the outside of each column. The plot assigns individual d
 
 ## Try a smaller example {#small-example}
 
-The [two-column guide](sankey.md) draws one ordered sequence pair. Use the coloured references to locate its query and subject copies.
+The [two-column guide](sankey.md) uses two schematic links from A on the left to B on the right. Read their widths before comparing the recorded intervals in the full case.
 
 {{preview:first-sankey}}
 

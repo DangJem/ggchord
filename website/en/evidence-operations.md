@@ -1,16 +1,16 @@
-A drawing can show each local alignment, or one band summarising several alignments. Keep the original records and give the derived table a separate name. This makes both displays reproducible from one file.
+A drawing can show individual alignments or a band summarising several. Keep the five teaching rows below alongside the derived table so you can identify the inputs that formed each band.
 
 ## Validate one observed pair and choose rows {#validate}
 
-The installed BLAST table contains seven HSPs for one ordered pair of phages. The [drawing guide](multi-sequence-links.md) uses three of those HSPs from a preselected teaching dataset. Here, start with the seven file records and validate their link columns and reference bounds. With `action = "report"`, inspect `valid` and the `issues` table. If a reference ID is missing or an endpoint is out of range, compare the source line with the full reference dictionary.
+All five rows connect A (100 bp) to B (80 bp) on the plus strand. The first two rows are identical. The third follows near them, the fourth is distant, and the fifth has only 75% identity. Validate their identifiers and coordinate bounds before combining them. For raw file fields, [inspect a BLAST record](import-relations.md#alignments).
 
 ## Check what went into a summary {#members}
 
-Select alignments with at least 90% identity, order them by decreasing alignment length, remove exact duplicates, then merge compatible intervals within a 500 bp gap. Read `n_members` and `is_summary` together with the original row IDs.
+Keep rows with at least 90% identity, remove exact duplicates, then merge collinear intervals separated by at most 2 bp on each reference. Check `n_members`, `is_summary` and `source_members` in the result.
 
 {{example:evidence-members}}
 
-The first merged span covers query bases 21,513–51,139. Its two members were the second and first file records. A row with just one member retains its observed status. For multiple input files, inspect `source_member_locations` in the lineage report to distinguish files that each have a line 1. The change history documents each operation; the lineage report follows the rows in the current result.
+The merged row spans A 10–20 and B 20–30. The distant row spans A 60–65 and B 50–55 and retains its observed status. The source IDs identify rows 1 and 3 in the summary and row 4 in the single observation.
 
 ## Choose the right output for the drawing {#draw}
 

@@ -1,4 +1,4 @@
-Start with a file if you have raw records, or start with a question if a figure is already on screen. The examples use files installed with ggchord so you can compare your result with the printed rows.
+Choose a reader by comparing a line from your file with the examples below. To trace a value through a figure, follow the short tables in the second section from their source coordinates to the displayed layer.
 
 <a id="inputs"></a>
 

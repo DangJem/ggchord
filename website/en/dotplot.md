@@ -1,16 +1,16 @@
-A local alignment (HSP) places a segment in a plane. Its x positions belong to the query, and its y positions to the subject. This view needs the complete lengths of both references and an observed pair of intervals.
+A dot plot draws one segment per alignment (HSP). A supplies x, B supplies y, and the two full reference lengths set the axes. Start with one illustrative alignment.
 
 ## Read a single segment from four coordinates {#draw}
 
-Select MT108731.1 and MT118296.1 and take the first HSP in that direction. With both axes increasing in the usual direction, this same-strand record rises from (26,298, 7,121) to (51,139, 31,959) bp. Find those intervals on the axes and trace the segment between them.
+The input links A at 20–40 bp to B at 30–50 bp. With both strands positive and both axes increasing, the segment rises from (20, 30) to (40, 50).
 
 {{example:first-dotplot}}
 
 The plot uses ordered bounds on each reference; strand evidence determines the pairing of the segment ends. When importing an HSP, retain its source fields so the ordering and strand assignments can be checked later.
 
-## Find the other observed segments {#adapt}
+## Read additional segments {#adapt}
 
-Keep the entire ordered pair. The two shorter HSPs appear below and to the left of the long line. Near query 20,376 bp and subject 403 bp, a 302 bp HSP looks like a very short mark at this scale.
+Add two more illustrative rows. The six-base match at A 70–75 bp and B 10–15 bp is short and rises to the right. The match at A 45–56 bp and B 60–71 bp has a negative subject strand and falls to the right.
 
 {{example:dotplot-pair}}
 

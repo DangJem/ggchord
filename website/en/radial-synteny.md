@@ -2,13 +2,13 @@ A spoke gives one sequence a straight position scale while leaving an open regio
 
 ## Trace a ribbon between two spokes {#draw}
 
-Start with the two complete phages and the first HSP. The arrows indicate the direction along each displayed backbone. Read along each spoke separately; the subject end of the band nearly reaches its terminal tick at 32,090 bp.
+Start with two illustrative references and one interval pair. Read along the direction arrows from each spoke's origin. The band reaches A at 20–40 bp and B at 30–50 bp.
 
 {{example:views-radial}}
 
 ## Give the query a second subject {#adapt}
 
-Add OQ646790.1. Within each subject group take one observed match. Two bands now leave MT108731.1, each ending on a different subject; the query spans can have different widths. Changing `start_angle` rotates the view while `inner_radius` controls the opening around its centre.
+Add C, a 60 bp reference, and a row linking A at 70–75 bp to C at 10–15 bp. Two bands now leave A and end on different spokes. `start_angle` rotates the plot and `inner_radius` controls its central opening.
 
 {{example:first-radial}}
 

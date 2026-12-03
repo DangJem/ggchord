@@ -20,7 +20,7 @@ Colour encodes the recorded percent identity and line width encodes alignment le
 
 ## Try a smaller example {#small-example}
 
-Open the [one-segment dot plot](dotplot.md) to follow its four endpoint coordinates before reading the complete matrix.
+The [one-segment dot plot](dotplot.md) uses illustrative references A and B. Locate its four endpoint coordinates before following a recorded HSP in the complete matrix.
 
 {{preview:first-dotplot}}
 

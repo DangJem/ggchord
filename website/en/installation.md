@@ -1,13 +1,13 @@
-Draw two complete phage genomes and join one pair of aligned intervals. You will use the package data and save a PDF that you can open outside R.
+Draw two example sequences and connect an interval on A to one on B. The small tables are written in the script, which also gives you a plot to save as a PDF.
 
 <a id="requirements"></a>
 
 ## Install the package used by this manual {#requirements}
 
-Use R 4.1.0 or later and ggplot2 4.0.0 or later. [Download the matching source](../../), extract it, and open R in the extracted ggchord directory containing `DESCRIPTION`. The examples use dplyr for data selection.
+Use R 4.1.0 or later and ggplot2 4.0.0 or later. [Download the matching source](../../), extract it, then open R in the ggchord directory containing `DESCRIPTION`.
 
 ```{.r}
-install.packages(c("ggplot2", "dplyr", "remotes"))
+install.packages(c("ggplot2", "remotes"))
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 packageVersion("ggchord")
 ```
@@ -24,11 +24,11 @@ install.packages("ggchord")
 
 ## Run the first figure {#layers}
 
-Copy the whole example into a fresh R session. The reference table supplies the two complete lengths, 64,323 and 32,090 bp. The alignment table supplies one row with two endpoints on each genome. The final expression displays the plot stored as `comparison`.
+Copy the example into a fresh R session. A is 100 bp long and B is 80 bp. The second table gives the four interval boundaries. The final expression displays the plot saved in `comparison`.
 
 {{example:start-comparison}}
 
-Follow the edge of the band to MT108731.1. It meets the backbone from 26,298 to 51,139 bp. On MT118296.1 the same alignment spans 7,121–31,959 bp. Both arcs extend beyond the band because they show the complete references.
+Follow the ribbon from 20–40 bp on A to 30–50 bp on B. Each interval includes 21 bases. The arcs extend beyond the ribbon to the ends of both references.
 
 <a id="layouts"></a>
 

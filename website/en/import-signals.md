@@ -2,7 +2,12 @@ A GC percentage is already a measurement. An HSP supplies a span that can contri
 
 ## Read the boundaries of a measured window {#coordinates}
 
-The installed pUC19 bedGraph records GC as a percentage. Its first interval runs from 0 up to but excluding 100. The reader keeps the file boundaries alongside the plotting interval, bases 1 through 100 inclusive, and the value 60. A shorter last window ends at the final base.
+The track header identifies the measurement as GC percentage. Compare the first data line with the reader output. The file counts from 0 and excludes the end, so the interval covers bases 1–100 inclusive, with a value of 60%.
+
+```text
+track type=bedGraph name="pUC19 GC (%)"
+pUC19	0	100	60
+```
 
 {{example:installed-signal}}
 
@@ -12,19 +17,19 @@ For interval bars, map the midpoint to `x`, the inclusive length to `width`, and
 
 ## Calculate coverage from the observed spans {#coverage}
 
-On the query genome MT108731.1, select only matches to MT118296.1. Divide the query into 10,000 bp windows. For each window the covered fraction is the number of distinct bases touched by at least one input interval divided by the actual length of the window. Overlapping matches can contribute the same covered base only once.
+On a 15 bp reference A, intervals 2–6 and 5–9 together cover bases 2 through 9. The 1–10 window has eight distinct covered bases, so its fraction is 8/10. The interval 12–14 covers three bases in the shortened 11–15 window, giving 3/5.
 
 {{example:coverage-pair}}
 
 ## Compare subjects on a common scale {#domains}
 
-Keep all subjects and split the panel by subject. The reference and the value scale from zero to one stay fixed across panels. Compare the same horizontal window vertically to see which subject contributes different coverage.
+Label the three intervals above as matches to B. Add a single interval, 1–3, for subject C, then split the plot by subject. On the shared 0–1 scale, B covers 0.8 and 0.6 of the two windows, while C covers 0.3 and 0.
 
 {{example:coverage-facets}}
 
 ## Inspect the denominator and contributing records {#members}
 
-Export the statistic for the named layer and inspect `covered`, `denominator` and `source_rows`. For a 64,323 bp genome, the final window has 4,323 bases. To count multiple contributions from overlapping observations use mean depth; label its scale separately from a covered fraction.
+Inspect `covered`, `denominator` and `source_rows` in the statistic for the named layer. Rows 1 and 2 contribute to 8/10 in the first window. Row 3 contributes to 3/5 in the last. Mean depth counts repeated coverage and answers a different question.
 
 {{example:window-members}}
 

@@ -1,10 +1,10 @@
 {
-  "source_sha256": "9e6f2420afeef8ea935c56e4f2cbfd99fba0a072038c2f4a6b4d2c325b76f87d",
+  "source_sha256": "4a2e81511fc1200743fc0d50e932bb7ae9e4d74003ba1d7466fe3ce834642c7a",
   "blocks": {
     "0": {
-      "source_sha256": "675348dc3d0b20f8ac628654c34da033be838bbd08b6c33298c4aa3c327cb267",
+      "source_sha256": "3c9ec95b75026fe44ec28984e08f8246d2749b99bf2b694e3e14c729afcf1e7b",
       "status": "reviewed",
-      "translation": "从两条完整的噬菌体基因组开始。一段弧线承载一条基因组的坐标，即使尚未添加任何观测记录，也能从图中读出长度。\n"
+      "translation": "从两条示意序列开始。每条弧上的刻度表示一条参考序列的位置。\n"
     },
     "1": {
       "source_sha256": "cf06097fc88cfe3cf1e15494d2fdafba4855fc3d6b8d62420fc3e3cfbbbe50ce",
@@ -12,34 +12,34 @@
       "translation": "## 把两条参考序列放到圆周上 {#backbones}\n"
     },
     "2": {
-      "source_sha256": "f585f7f542f9ab07f09d8ec0fe079e417881799a61c541fb89b7de2dc815e75a",
+      "source_sha256": "adffd29c48c7fc5e122d2c73383034c4aa47a44cf3d3f663e02a93fb37faebd3",
       "status": "reviewed",
-      "translation": "从随包参考表选出 MT108731.1（64,323 bp）及 MT118296.1（32,090 bp）。`geom_seq()` 绘制骨架，`coord_chord()` 将骨架投影为圆弧。重新排列后仍可通过标签识别各弧。长弧所占的长度约为短弧的两倍。\n"
+      "translation": "参考表给出 A（100 bp）和 B（80 bp）的全长。`geom_seq()` 画出骨架，`coord_chord()` 将其排成弧。A 占据的弧长更大。\n"
     },
     "4": {
-      "source_sha256": "fb7003743cccb23fffaefc19e1d1196657c01c8eddcbbbd61feef4332f36ad7e",
+      "source_sha256": "81955f94dfdc57ac6e030955332b48a649fad825096e991915f805fbc9546b15",
       "status": "reviewed",
-      "translation": "在两条弧上分别找到 20,000 bp。这个位置在较短的基因组上更靠近末端。区间表本身无法给出基因组的终点；每条参考都需提供完整长度。\n"
+      "translation": "在两条弧上分别找到 40 bp。它位于 B 的中点附近，在 A 上还没到中点。这一对照用到了两条参考的完整长度。\n"
     },
     "5": {
+      "source_sha256": "d8ac122409b4e3943a38a6d54b31d902a3e6a3e122953a5aa4e99114f32918d3",
+      "status": "reviewed",
+      "translation": "## 追踪一对区间 {#draw}\n"
+    },
+    "6": {
+      "source_sha256": "68e40546a77fa7a6c7732feb17d9d98915ac9a116a49d87bb03e7c5d29c5efe6",
+      "status": "reviewed",
+      "translation": "沿连带两条边找到它在 A 和 B 上的落点。A 端为 20–40 bp，B 端为 30–50 bp，与连接表中唯一的一行对应。\n"
+    },
+    "8": {
       "source_sha256": "8e7665c85a5f5f0a505b6e0c7aa5b7251f288b84f14ad67263657ab8852ad97e",
       "status": "reviewed",
       "translation": "## 定位一段编码区间 {#features}\n"
     },
-    "6": {
-      "source_sha256": "8367715ad77254da45422478f9fddf9b32d7d22195a65e565a8006c6c45815a6",
-      "status": "reviewed",
-      "translation": "MT108731.1 上 13,064–14,554 bp 的 CDS 位于正链。[添加第一个基因图层](chord-features.md)即可定位箭头。下图还绘制了可供定位的比对区间。\n"
-    },
-    "8": {
-      "source_sha256": "7dbd94d3e7508d9ced4a396b4675a5c1ca8a8302352111ee193d2501a78997d4",
-      "status": "reviewed",
-      "translation": "## 沿一条实测比对找到两端 {#draw}\n"
-    },
     "9": {
-      "source_sha256": "c6453c5c88646928c75378836ee7a5483488f4d1d0fb8021f1fc3b3309a97de1",
+      "source_sha256": "22c73df0bdeea3218082985cddb7831d8a13d50915c13ef8d8cbf65b244aacbb",
       "status": "reviewed",
-      "translation": "这对参考的第一条局部比对记录（HSP）把较长参考上的 26,298–51,139 bp 与较短参考上的 7,121–31,959 bp 相连。沿连带的两条边缘，分别在两段刻度上读出端点。\n"
+      "translation": "保留连带，在 A 的 60–75 bp 加入正链基因，在 B 的 12–20 bp 加入负链基因。比较两个箭头的朝向，沿同一骨架的刻度读取基因边界。[阅读基因图层](chord-features.md)。\n"
     },
     "11": {
       "source_sha256": "2467723c60f28605b364e8f9b48064a3464036fccf492190b4dfab818a95b686",

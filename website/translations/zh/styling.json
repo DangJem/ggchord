@@ -1,10 +1,10 @@
 {
-  "source_sha256": "d00d464298e0921fa2548d0f45d85a13bfd4e842cc808956143e0faf391cf43c",
+  "source_sha256": "11f9770d46f840e547a17aad4004f8bd592f1d7cee83209cbab8acd0486242e8",
   "blocks": {
     "0": {
-      "source_sha256": "eee1e68d6499dd5d3b22367e55d5f97ceb21778efd688e573d98679fd502b37a",
+      "source_sha256": "5ba2ceaf5cf511bc0686d489da5ae60afe7d8fa796c9b460ff50add3c1a5da4d",
       "status": "reviewed",
-      "translation": "箭头的填色可表示链向，连带的填色可表示一致性百分比。先明确每个图例键要告诉读者什么，再选颜色。\n"
+      "translation": "两条示意基因的链向相反，两条示意匹配的一致性分别为 95% 和 80%。填色可以在相应图层上分别表示这两种信息。\n"
     },
     "1": {
       "source_sha256": "4feffb98dc1bb0fcf438ed70e5916f5b94e0bc38e6ed855d33437a9e6f18612a",
@@ -12,9 +12,9 @@
       "translation": "## 标出选定的观测 {#styles}\n"
     },
     "2": {
-      "source_sha256": "f70276354f0c905ca092de802c4ad48dc4433baecaf90427fa159254533b4a28",
+      "source_sha256": "e00baa9cbb66cab9db0960ed7023e5cdfae26f6d326563ffafaa7418ecece45e",
       "status": "reviewed",
-      "translation": "下图保留选定的全部基因，取各参考上起点最小的 CDS，用它的起始坐标作标签。标签通过图层 ID 绑定到编码层。先找到两条骨架上带标签的箭头，再沿连带从一端看到另一端。\n"
+      "translation": "基因表以 `g1` 和 `g2` 作为特征标识，同时用作标签。为基因图层命名后，标签层可以按标识找到相应箭头。沿两个标签分别找到对应的基因。\n"
     },
     "4": {
       "source_sha256": "8603bb57122d869481d7ab7e6eba0598462af452311604cdff025f4c746f6ee4",
@@ -22,14 +22,14 @@
       "translation": "## 分别定义两种填色的含义 {#categories}\n"
     },
     "5": {
-      "source_sha256": "9a114f3fec5a581f9a1627108b3054c1f4239f5a56511b922ea90835793ed212",
+      "source_sha256": "34209b4dc5abb3731505bc98556864398aff54575c0e08d3de7ad79eb43b7195",
       "status": "reviewed",
-      "translation": "这里用 `scale_for()` 把链向标度限定在基因层，把连续的一致性标度限定在连带层。这两条参考的选定注释只有正链，因此链向图例只出现正链键。数值图例对应 HSP。在映射外设置固定的 `fill`，该层的各个对象会使用同一颜色。\n"
+      "translation": "这里用 `scale_for()` 为基因层配置正、负链图例，为连带层配置连续的一致性图例。分别对照箭头填色与链符号，以及连带填色与百分比。\n"
     },
     "6": {
-      "source_sha256": "65120bc996204e3e60b588d88e3e21f63318c7c47db74379a9aca94c5f407dc3",
+      "source_sha256": "41832a37ff4c7fbda9693f223d4662fa64e5e9c90135f4da454af1edd517a904",
       "status": "reviewed",
-      "translation": "可以用不涉及连续测量的例子单独比较这两种写法。下方两张图画的是 pUC19 上相同的五个特征。先用单色看位置，再将记录中的类别映射到三种具名颜色。重新排序后，同名类别仍使用原来的颜色。\n"
+      "translation": "再看参考 R 上的三个区间。第一幅图使用同一固定填色；第二幅把 gene 和 repeat 两类映射到具名配色。三段区间的位置相同。\n"
     },
     "9": {
       "source_sha256": "a559d350235cc2a2bdf90abd0a82d371731ceedebed5bd228b6d65d65bcee2dd",

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0cc854f81f2613bc2a85a54c8883174c80a69c90eae012e0993b38991d892662",
+  "source_sha256": "44a6494efd960ac401d03af33c965b9ecba040622cbff04be1b1f0e4d8a356ed",
   "blocks": {
     "0": {
       "source_sha256": "f431c6aed46373f78a64eca2da5409d4cba134fce954ef3f58de42c6fd733cda",
@@ -37,9 +37,9 @@
       "translation": "## 先试画简图 {#small-example}\n"
     },
     "11": {
-      "source_sha256": "d48cb63076e01001bdbd3fec3067db8a1109a1deec571dc9f0e2885f16ef8f4d",
+      "source_sha256": "818f00f161aaf503c48e27a57c07f892f022232b699b303d7f42b811fe86bdee",
       "status": "reviewed",
-      "translation": "在[双行示例](collinear.md)中先比较一对序列，再回到完整图查看跨行连接。\n"
+      "translation": "先用[双行示例](collinear.md)比较示意参考 A 和 B 上一宽一窄的区间，再回到完整图追踪跨越间隔行的实际区间。\n"
     },
     "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",

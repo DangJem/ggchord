@@ -1,20 +1,20 @@
 {
-  "source_sha256": "0e8d07da2f992d11cdc11fe2961b5432e0282ba575843393b5e08c2317c3f8e5",
+  "source_sha256": "03c42096d808e15b982aae27d2d317cc381c617a10d2cc0aea6259555f4054b8",
   "blocks": {
     "0": {
-      "source_sha256": "bf45e24303781b6b158b2f3e66b56f44ec3dfae6c0e4c3fb4aa13eacbc36f5a7",
+      "source_sha256": "5289190d6b6640a178d581b2ded133ce8f0c71739bb4420fe63085b164fb3b3b",
       "status": "reviewed",
-      "translation": "跨面板连带记录两段有证据的区间。面板名指定去哪里查，参考标识和坐标说明各端代表什么。\n"
+      "translation": "跨面板连带连接不同视图中的两段区间。面板名选择视图，序列标识和区间边界确定两端在各自视图中的位置。\n"
     },
     "1": {
-      "source_sha256": "ffb664273e0839329f4b87b297b951b8cce0d9c6296ea03d937abf09ab15df4e",
+      "source_sha256": "263353bbec3ae96dbacca08de6871e33e5d5df4a01b264a88ae89b222dc99003",
       "status": "reviewed",
-      "translation": "## 解析 HSP 的两个端点 {#endpoints}\n"
+      "translation": "## 指定两端的源区间 {#endpoints}\n"
     },
     "2": {
-      "source_sha256": "e8441a4033afa6ae437322f79282f7270577fdb94b31e996367f03719d2b3ffd",
+      "source_sha256": "31cba6789b8d482cbdf2174405fae6e1c9da661ad81046ae5892ecd488ad1531",
       "status": "reviewed",
-      "translation": "查询端位于 `overview` 面板的 MT108731.1 上，区间为 26,298–51,139 bp。目标端位于 `detail` 面板的 MT118296.1 上，区间为 7,121–31,959 bp。`qpanel_path` 和 `spanel_path` 分别选择两幅视图。连带跨过面板边界，因此加在组合根部。\n"
+      "translation": "示例的查询端是 `overview` 中 A 的 20–40 bp，目标端是 `detail` 中 B 的 30–50 bp。`qpanel_path` 与 `spanel_path` 分别指定面板，连带在组合根部连接两端。\n"
     },
     "4": {
       "source_sha256": "af3b4c90b1423623236a41875e16d01bc928b9e6a91f5cfbbf1a9baaa06ce561",

@@ -1,14 +1,13 @@
 library(ggchord)
 library(dplyr)
 
-pair <- c("MT108731.1", "MT118296.1")
-reference <- seq_data_example |>
-  filter(accver %in% pair)
-hits <- ribbon_data_example |>
-  filter(qaccver == pair[1], saccver == pair[2])
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+hit <- data.frame(qaccver = "A", qstart = 20, qend = 40,
+                  saccver = "B", sstart = 30, send = 50)
+
 plot <- ggchord(reference) +
   geom_seq() +
-  geom_link_ribbon(data = hits, id = "observed") +
+  geom_link_ribbon(data = hit, id = "observed") +
   coord_collinear()
 snapshot <- measure_ggchord_layout(plot, width = 160, height = 110,
                                    units = "mm", device = "pdf")

@@ -6,15 +6,15 @@ A one-based closed interval from 1 to 100 contains 100 bases or amino acids. The
 
 | Space | Example | Meaning |
 | --- | --- | --- |
-| Reference | pUC19, bases 146–469 | The recorded lacZα interval on the full sequence. |
-| Local window | Bases 11–334 after adding ten flanking bases | The same coding interval inside a selected view. |
+| Reference | A, bases 31–48 | The gene interval on the 100 bp reference. |
+| Local window | Bases 6–23 within the window 26–53 | The same gene, with five flanking bases on each side. |
 | Display | Normalised panel coordinates, e.g. `x = 0.5`, `y = 0.5` | The centre of the panel at the specified device size. |
 
 [Reproduce this coordinate conversion](projection.md#window). A position query accepts normalised panel coordinates. An offset in millimetres sets the physical distance between a graphic and its anchor. Native protein coordinates use aa. A [CDS projection](projection.md#cds) supplies genomic bases when the biological correspondence is known.
 
 ## Select a particular displayed copy {#identity}
 
-Here the left and right ends of each ribbon select a displayed copy of a reference. Follow the same accession label on the repeated rows. Giving a backbone a second place in the layout creates another target for an endpoint; it does not add an observation to the source table.
+The layout displays A twice, as `top` and `bottom`, with B as `middle`. The first ribbon connects A 20–40 at the top to B 30–50 in the middle. The second connects A 70–75 at the bottom to B 10–15 in the middle. Each endpoint names the copy where it should appear.
 
 {{example:layout-instances}}
 

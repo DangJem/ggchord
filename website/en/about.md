@@ -1,4 +1,4 @@
-The reproducible figures in this handbook use recorded sequences, annotations, alignments and signals. Each case documents its inputs and the display choices made after reading them.
+The short drawing examples use small tables printed in the code. For a complete biological case, the handbook also gives the source of the sequences, annotations, alignments and signals, together with the choices made for the figure.
 
 <a id="sources"></a>
 

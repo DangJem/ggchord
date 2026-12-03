@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3336ab4ce9f819c1cd1fd5db946fee6593528c5dc6c25c028a400145a9b3b37a",
+  "source_sha256": "40aae8719380c91ad6d12e68fb350b11b0facf8abc0155546dc0f93ea30bdfb7",
   "blocks": {
     "0": {
       "source_sha256": "d4095dcf3ca6786af7dde493c81d03f43edfc895c56e44c290e6d0f92a77a359",
@@ -12,9 +12,9 @@
       "translation": "## 并排放置两张独立视图 {#draw}\n"
     },
     "2": {
-      "source_sha256": "5a00c3a1368a293b5285ac1cd40efbae03cc173e57ba36c7e0f2247aa90193fa",
+      "source_sha256": "0e4ecb5e60bb19eb1af870570eeccacf8a7f9600707d5ffeb89cab88190959ea",
       "status": "reviewed",
-      "translation": "圆形总览显示完整的 MT108731.1 噬菌体。竖排面板同时显示 MT108731.1 和 MT118296.1，各自保留完整长度。`ggchord_fusion()` 接收具名子图，`layout_fusion_grid()` 将它们排成两列。\n"
+      "translation": "将示意参考 A（100 bp）画成圆，将 B（80 bp）画成竖排骨架。`ggchord_fusion()` 接收具名视图，`layout_fusion_grid()` 将两幅图并排放置。\n"
     },
     "4": {
       "source_sha256": "6bcc55c3876f8af258e271f6bf3d71f1cf271b580f6900cb5ea3a84f6ec7fbae",
@@ -22,9 +22,9 @@
       "translation": "## 有来源记录时添加对应关系 {#adapt}\n"
     },
     "5": {
-      "source_sha256": "a7bc92586bd37e5ba23dc92c6a33f383e690b3256717aa1a18892b269bd9e33d",
+      "source_sha256": "917582c00f9d34374b1fe20add29c69fb9e34f79881a1ee5745bddc2b2fb52be",
       "status": "reviewed",
-      "translation": "圆形总览中的基因组与竖排面板中的另一条噬菌体有一条实测 HSP。把连带加入 Fusion 根部，在映射中选定面板后，就可把两段源区间投影到各自面板中。观察第二幅图新增的连带，子图仍使用各自的局部坐标。\n"
+      "translation": "一对区间连接圆形面板中 A 的 20–40 bp 和竖排面板中 B 的 30–50 bp。把连带放在 Fusion 组合根部，在映射中指定两端的子视图。\n"
     },
     "7": {
       "source_sha256": "ea25e3ce2803b9af5a108075c426bc6e2fbb732eb619bbaeb5cb84a428a0908c",

@@ -1,10 +1,10 @@
 {
-  "source_sha256": "06808525f860ee43bb2f4225e6f015485f93d0c14e0a89f0a1e8ce189baa3519",
+  "source_sha256": "eb2a876949d41897115e13a2ca9b6f07fd60aeb7345f2cc2912351b64fb7b5c6",
   "blocks": {
     "0": {
-      "source_sha256": "cbf2e6bba4f585ab4944d7226221ebcb9d50781a5d7c2f0a6d4048f23704d844",
+      "source_sha256": "61aa3d4d86df46c0891b1b125a3bfbc8088b43c8e01d50bc8a9c67a59816d21a",
       "status": "reviewed",
-      "translation": "局部比对片段给出匹配的两端区间。要确定某一列的字符，需读取实际对齐字符串或有明确来源登记的序列。下面分别使用有缺口的仙人掌属序列片段，以及 Fusion 案例中有源坐标的编码序列。\n"
+      "translation": "比对区间给出匹配的边界。若要检查单个字符，则需要带缺口的比对字符串，或来源坐标已知的序列。下方两处摘录分别来自随包 Opuntia 比对和 OQ646790.1 参考 FASTA。\n"
     },
     "1": {
       "source_sha256": "fc85838930ccd7d84412f3c38a57bc42097581bb9a7b05a51dabf5ea7fc05fcf",
@@ -12,29 +12,29 @@
       "translation": "## 在已对齐 FASTA 中找出第一个缺口 {#gap}\n"
     },
     "2": {
-      "source_sha256": "eaf7ca4cd2960491725f76ed7251708b4696e0cafe3017ce2bf44894332a402c",
+      "source_sha256": "26a1cc592b3e6fdfcc9077b7416317c23b171d19da4d22d26c2015a46c9c66d7",
       "status": "reviewed",
-      "translation": "声明 DNA 字母表，读取随包仙人掌属序列比对。在第一行中，第 343 比对列是一个缺口。比较不同行时应保留这一列；它没有源位置。下一个字符 T 位于第 344 列，对应这个片段的第 343 位。\n"
+      "translation": "下面两行序列仅摘录随包比对的第 338–348 列。代码读取完整文件，显示第一行序列的第 341–345 列。第 343 列为缺口，没有来源位置；第 344 列的 T 对应该片段第 343 个碱基。\n"
     },
-    "4": {
+    "5": {
       "source_sha256": "57295d5ffdb26623585e7e76113b5a78c68c09499a2628063e2b0c632c139024",
       "status": "reviewed",
       "translation": "该文件提供的是片段字符串。缺少基因组起点和链向时，读取结果标注 `source_scope = \"fragment\"`。若要对应到完整基因组，应提供已知来源标识、首个非缺口字符的位置及链向，也可以提供完整正向序列供核对。见[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd)。\n"
     },
-    "5": {
+    "6": {
       "source_sha256": "ceec4d8f6fa9850a4fd95a5739447c2fbece53dc40d0af6d38f3ed0ed75c6a8c",
       "status": "reviewed",
       "translation": "## 查询换行显示中的一个位置 {#query}\n"
     },
-    "6": {
-      "source_sha256": "f965e77f23b7a0a10be74d90de2077e2d554ff51660daeb90378d6c3987824b9",
+    "7": {
+      "source_sha256": "2a30a8f0353ebcbc09e71abf3f68d0af601ec66a90576e32f92f2fb52438d8d0",
       "status": "reviewed",
-      "translation": "Fusion 示例含有 60 个真实碱基，每个单元格都有来源标识及位置。按每行 20 列显示，登记字符图并测量一次。先查询比对第 22 列对应的源坐标，再将返回的实例 ID 原样传回同一份测量结果。\n"
+      "translation": "下方 24 个字符来自 `examples/fasta/OQ646790.1.fna`，对应 OQ646790.1 正链第 11,006–11,029 位。给出片段首位的来源坐标和链方向，每 12 列折行，然后测量已注册的图。两次查询使用同一份测量快照。[来源文件与校验和](../../data-raw/website-data-sources.tsv)。\n"
     },
-    "8": {
-      "source_sha256": "4a52019bc562efb3a33dfa8041b73f9fb4312e767cdef3ef29c864a76110d43f",
+    "9": {
+      "source_sha256": "13796089e16ff15adc0feff5808e80a538acbf96e9135af72bb94c59a60bdf81",
       "status": "reviewed",
-      "translation": "OQ646790.1 的源碱基 11,027 出现在表示第 21 至 40 列的显示实例上。若同一来源有多份显示副本，可用返回的标识精确选中一份。只需源位置与列之间的对应时，可直接[查询比对表](../../man/map_alignment_position.Rd)。[查看六面板完整图](case-fusion.md)。\n"
+      "translation": "来源碱基 11,018 对应第 13 列，即第二行的首个字符。返回的实例 ID 指向第 13–24 列所在的行。如果只需在数据中查来源位置与列的对应关系，可[查询比对表](../../man/map_alignment_position.Rd)。[查看六面板案例](case-fusion.md)。\n"
     }
   }
 }

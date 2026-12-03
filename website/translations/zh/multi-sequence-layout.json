@@ -1,10 +1,10 @@
 {
-  "source_sha256": "95a4d1e84e0e1c0defd863c2038b0cd869b02783f322fb4cbff499c0b618c619",
+  "source_sha256": "b6ec46fd55626a8fffcdee1febe9e620e4fdaf25fe7e5f6bce3ce067445db501",
   "blocks": {
     "0": {
-      "source_sha256": "f6bfc359b4a4d903a5478b88f5b974099ed52bb76f545f00a0233eae61302c8f",
+      "source_sha256": "f34e9516f26530716fb97d6dd7c3610784af8ebec0a9a0316ad949b0a82cefa8",
       "status": "reviewed",
-      "translation": "确定源参考之后再选择排列方式。对照同一条原始 HSP，观察改变显示环境产生的效果。\n"
+      "translation": "保留同一对示意区间，观察两条参考改变排列后的读图方式。\n"
     },
     "1": {
       "source_sha256": "9d4ae082582de8fc2fd6dbbaa5da528eba9ef3efe18c065e17ac72c1db7ab634",
@@ -12,9 +12,9 @@
       "translation": "## 翻转一条参考的显示方向 {#direction}\n"
     },
     "2": {
-      "source_sha256": "58211aeea9724a9bddf6d6b9e9e70143ae0c026f79da376ebb063840ee38b485",
+      "source_sha256": "8b74baf5422ea50068b76dbcac901cb4afbd801f944d9e276ceb2d26ee80c956",
       "status": "reviewed",
-      "translation": "先在平行骨架上找到三条比对。把 MT118296.1 移到上方，再按参考标识把 MT108731.1 的显示方向设为 −1。长行移到下方且箭头向左，源文件中的区间坐标与生物学链向仍保持原值。\n"
+      "translation": "将 B 移到最上方，并按名称反转 A。A 上的箭头现在朝左，连带仍连接 A 的 20–40 bp 和 B 的 30–50 bp。\n"
     },
     "4": {
       "source_sha256": "cae328413bf6ba6589c43415549643c398ee55f427144fdf81c778f5e47ee94e",
@@ -27,9 +27,9 @@
       "translation": "## 用等长的行比较区间占比 {#length}\n"
     },
     "6": {
-      "source_sha256": "32956a89c427ed01945c4b8d0ff450b041aabe2abb8b28da0fdd580ff9f8d50f",
+      "source_sha256": "8943c8a3c11d1de2ba6d8f42bbf7bc1d9bb04368cca24ffc34723a830f152c2f",
       "status": "reviewed",
-      "translation": "使用 `length_mode = \"equal\"` 后，两行的显示宽度相同，但末端刻度仍分别为 64,323 和 32,090 bp。最长 HSP 在目标序列中占据的比例更大。需要比较序列本身的长度时，可回到按原长度比例绘制的图。\n"
+      "translation": "设置 `length_mode = \"equal\"` 后，两行的显示宽度相同。端点刻度仍给出各自的全长 100 和 80 bp。21 bp 的区间在 B 这一行所占的比例更大。\n"
     },
     "8": {
       "source_sha256": "376cc778435ad119389eddda462c534158f09916a58863837ac01f633571f0e1",
@@ -37,9 +37,9 @@
       "translation": "## 选定接收连接的参考副本 {#instances}\n"
     },
     "9": {
-      "source_sha256": "de8fd9500161f3e49b49f6ba221742e83cbb659d23f2052863a974d34f142c77",
+      "source_sha256": "3f3fc2b7bd73a8b84eabe7b25ce29590f253143e4dce5a8fdb58aed7bdaa0f14",
       "status": "reviewed",
-      "translation": "名为 `top` 和 `bottom` 的窗口都显示 MT108731.1。`qinstance` 和 `sinstance` 把第一条匹配分配给上方副本，另外两条较短匹配分配给下方副本。中间一行只显示一次 MT118296.1。这样能逐一找到三条记录，数据行也没有重复。\n"
+      "translation": "`top` 和 `bottom` 两个窗口都显示 A，中间行显示 B。两行连接数据直接给出 `qinstance` 与 `sinstance`，一条带从上方连向中间，另一条从下方连向中间。\n"
     },
     "11": {
       "source_sha256": "706a5841c94ccf29f7992aa2929c0e8a152a713cff2a8be8d7f4d683c2803423",

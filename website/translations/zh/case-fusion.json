@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c9d4bea8e6065b37fc41ea69e86c72c743d5efff53f6905289e58c92c1f6bfcd",
+  "source_sha256": "b781587eec26a8fa59ede2c7bda56bede336060a54d498529d2215bceb07c4db",
   "blocks": {
     "0": {
       "source_sha256": "e5f5451d4df03dfb821f4e617cf32ef773e1da353169f0da439e35627294a603",
@@ -37,9 +37,9 @@
       "translation": "## 先试画简图 {#small-example}\n"
     },
     "11": {
-      "source_sha256": "594a37897b60971c97dfdfcc557c1eaba28e4b013f0634bb9f4ef150eec82cf9",
+      "source_sha256": "f56ee4d8a97963c9b43d3ad9be4ad961b1ab611a6f4b6477580358f522b57a54",
       "status": "reviewed",
-      "translation": "先在[双面板指南](fusion.md)中排好两个独立视图，再回到这里把真实源区间连带与标识放大窗口的边框和引线作对照。\n"
+      "translation": "先在[双面板指南](fusion.md)中排好示意参考 A 的圆和 B 的行，再在完整案例中比较真实源区间连带与标出放大窗口的引线。\n"
     },
     "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",

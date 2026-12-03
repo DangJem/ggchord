@@ -1,16 +1,10 @@
 library(ggchord)
 library(dplyr)
 
-record <- flagship_circular_example$references[["pUC19"]]
-annotation <- record$features
-target <- annotation |>
-  filter(type == "CDS", anno == "lacZα") |>
-  pull(feature_id)
-window <- find_ggchord_loci(
-  record$seq_data, annotation, target, upstream = 10, downstream = 10
-)
-collection <- ggchord_data(record$seq_data, features = list(annotation = annotation))
+reference <- data.frame(accver = "A", length = 100)
+gene <- data.frame(accver = "A", start = 31, end = 48, strand = "-", feature_id = "g1")
+window <- find_ggchord_loci(reference, gene, "g1", upstream = 5, downstream = 5)
+collection <- ggchord_data(reference, features = list(genes = gene))
 detail <- focus_ggchord_data(collection, window)
-detail$features$annotation |>
-  filter(feature_id %in% target) |>
-  select(source_accver, source_start, source_end, start, end, strand)
+detail$features$genes |>
+  select(feature_id, source_start, source_end, start, end, strand)

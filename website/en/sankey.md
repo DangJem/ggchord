@@ -2,13 +2,13 @@ In a two-column interval diagram the left side identifies the query and the righ
 
 ## Follow one directed comparison {#draw}
 
-Each phage appears in both columns. The first input row connects MT108731.1 on the left to MT118296.1 on the right. The unused copies identify available display positions; they do not supply reciprocal observations.
+Both references appear in each column. The single illustrative row connects A on the left to B on the right. The unused copies show where other endpoints could be placed.
 
 {{example:views-sankey}}
 
-## Compare three interval widths {#adapt}
+## Compare two interval widths {#adapt}
 
-Keep the other two HSPs for that ordered pair. The longest interval covers roughly 25 kb per side; the shortest covers 302 bp per side. Each width comes from its local source interval. A flow amount or a frequency would require separate measurements.
+The second pair spans A at 70–75 bp and B at 10–15 bp. Compare its 6 bp width with the 21 bp width of the first pair. Each end takes its width from its own interval.
 
 {{example:first-sankey}}
 

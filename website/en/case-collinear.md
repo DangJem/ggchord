@@ -20,7 +20,7 @@ Use the 10,000 bp scale bar to compare distances along a row. The CDS arrows sup
 
 ## Try a smaller example {#small-example}
 
-Open the [two-row example](collinear.md) to compare one sequence pair before adding the cross-row layer.
+Use the [two-row example](collinear.md) to compare wide and narrow intervals on illustrative references A and B. Then follow an interval across nonadjacent rows in the complete figure.
 
 {{preview:first-collinear}}
 

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b1474675c99d89ef51b4afc3a1bfafd9dd164ff32e887adc27b5524ef3104003",
+  "source_sha256": "42c40673996f49d89c2641774c97b539195566f6490a2ab292adcd69c3a6df30",
   "blocks": {
     "0": {
       "source_sha256": "9321fccbd5c5423d7acf2d2da1b8b6c2e01052fdc0144d2ddc2319bb75a5e4db",
@@ -12,19 +12,19 @@
       "translation": "## 追踪一条有方向的比较 {#draw}\n"
     },
     "2": {
-      "source_sha256": "8c0026872278a3b22d242007328b89c68eab8f83c37827011d510e760ef6db90",
+      "source_sha256": "7e5a9be41ea48bbc619c83f5888a5ce6a27c2dcf7b2ed69e63a84e2c9c6b7bfc",
       "status": "reviewed",
-      "translation": "两列都显示这两条噬菌体。第一条输入记录从左侧 MT108731.1 连到右侧 MT118296.1。其余副本提供可用的显示位置，互为反向的比较仍需实际观测记录。\n"
+      "translation": "每一列都有两条参考。这行示意数据将左侧 A 连到右侧 B。其余副本标出其他端点可以落在哪里。\n"
     },
     "4": {
-      "source_sha256": "657a99abe6b6480073e5a852d58241b4791dc6b2ed41e0966d0173fc0a4c97b4",
+      "source_sha256": "c279a2c1635721f27b61b6874df383a01674e4d75fa78f5342a87995250b354d",
       "status": "reviewed",
-      "translation": "## 比较三条连带的跨度 {#adapt}\n"
+      "translation": "## 比较两种区间宽度 {#adapt}\n"
     },
     "5": {
-      "source_sha256": "fb1e83a2b2b6bb8aafa4c85228bdcf5d675e580e649b9142721c4258970477e7",
+      "source_sha256": "56d2644e739c7870e02ff5f4fafc3d8595fb5d1c8c91a7af6432146d6a86d2f0",
       "status": "reviewed",
-      "translation": "保留这一有序配对的另两条 HSP。最长区间在两端各覆盖约 25 kb，最短区间各覆盖 302 bp。各端宽度来自本端的源区间。流量与频率需要另外的测量来说明。\n"
+      "translation": "第二对区间位于 A 的 70–75 bp 和 B 的 10–15 bp。比较它的 6 bp 宽度和第一对的 21 bp 宽度。带的每一端都从所在区间读取宽度。\n"
     },
     "7": {
       "source_sha256": "f7925f1fa5abc6491147c28c3d3684d5d8d59a86e912c7c77c8175e5e97c16a2",

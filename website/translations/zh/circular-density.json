@@ -1,10 +1,10 @@
 {
-  "source_sha256": "c6e933674a0bda255bd4830559c94d68b656eaa012a33ed0e143704c38cd769c",
+  "source_sha256": "d815608bd4366b5f0389f9b024cb5e6adf085177cc26d0fad3965129393359fc",
   "blocks": {
     "0": {
-      "source_sha256": "597c1fad19fa69d7d96ce60ac2c4d411c6a0532d4389cd74d9048c3ca9125f8f",
+      "source_sha256": "6e038fcd534b6e2ef1606f1c345e81e7cd9f9ab030185a640edaec817221ec24",
       "status": "reviewed",
-      "translation": "按论文版面尺寸绘制质粒时，圆上可以容纳许多源位置，能清晰排入的名称却有限。先按计划的保存尺寸，检查 pUC19 的多克隆位点和周围切口。\n"
+      "translation": "相邻区间聚集时，可用来安排文字的空间有限。先在一个 100 bp 的教学圆环上选择需要的标签，再按预定印刷尺寸观察 pUC19 完整图中的同类问题。\n"
     },
     "1": {
       "source_sha256": "6cbcf80f340c66eb72ed3de254e3840931b6422622407f423e80ae797de53947",
@@ -12,9 +12,9 @@
       "translation": "## 保留观测，先减少标签 {#geometry}\n"
     },
     "2": {
-      "source_sha256": "2d7c62afdc9398035e2085df9478e1dbb189aa816942550fcb025b05d1044fc0",
+      "source_sha256": "d2fa6baca2a3bea7160eda301c60c867643d2dde4d56c0a1326d470eb03b249b",
       "status": "reviewed",
-      "translation": "先只标两个 CDS。圈内图符仍显示九条注释的位置。沿每条引线从文字找到对应特征。在该特征簇中给每个短区间写上文字，会增加排版空间需求，但并没有新增观测。\n"
+      "translation": "三个区间在 24 和 32 bp 附近相继重叠。保留三个图形，给第一和第三个区间加上标签。沿两条引线可以认出各自的图形，中间的特征也占用了一条通道。\n"
     },
     "4": {
       "source_sha256": "98906d7d57121b2934012d7b6a3e44e10a6a49a2b28b412af1b2c8067d0b0722",
@@ -22,9 +22,9 @@
       "translation": "## 按原尺寸读完整图 {#full}\n"
     },
     "5": {
-      "source_sha256": "84c8d9e5aed934b172ca67f10256a83f8f2711fce6c5501cb8841c751da25ba0",
+      "source_sha256": "6f5440fe7f9b3882cdc196554de00f44f168d5d011943d79305cc67dcf56c0f1",
       "status": "reviewed",
-      "translation": "[pUC19 完整案例](case-circular.md)恢复选定的位点名称及特征。分别找出一个短特征、一个圈内标签及一组相邻切口，按身份追溯特征，按链边界追溯切口。共用边界的酶可以共用一条标签，源记录仍保留各自的名称。\n"
+      "translation": "[pUC19 完整案例](case-circular.md)展示九条区间注释以及选取的限制性位点。可以分别找出一个短特征、一个圈内标签及一组相邻切口。共用边界的酶可以共用一条标注，源记录仍保留各自的名称。\n"
     },
     "6": {
       "source_sha256": "60a5d686c6e16afa6db8d5faa73c492c85f56e5dd37a6fe8bd9e352027a39b1d",

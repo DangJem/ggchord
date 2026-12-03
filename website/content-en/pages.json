@@ -91,13 +91,13 @@
     ],
     "recipe_ids": [
       "first-backbones",
-      "first-features",
-      "first-chord"
+      "first-chord",
+      "first-features"
     ],
     "figure_ids": [
       "first-backbones",
-      "first-features",
-      "first-chord"
+      "first-chord",
+      "first-features"
     ],
     "translation_key": "chord",
     "aliases": []
@@ -191,7 +191,7 @@
       "scale_fill_strand",
       "coord_chord",
       "geom_feature",
-      "position_feature_avoid_overlap",
+      "position_feature_offset",
       "coord_circular"
     ],
     "recipe_ids": [
@@ -225,8 +225,7 @@
       "geom_link_ribbon",
       "geom_seq_label",
       "coord_collinear",
-      "geom_seq",
-      "scale_seq_continuous"
+      "geom_seq"
     ],
     "recipe_ids": [
       "order-orientation",
@@ -533,10 +532,11 @@
     "parent": "installation",
     "module": "plots",
     "apis": [
-      "geom_seq",
       "coord_circular",
       "ggchord",
-      "geom_feature",
+      "geom_seq",
+      "scale_seq_continuous",
+      "geom_gene",
       "position_feature_avoid_overlap"
     ],
     "recipe_ids": [
@@ -566,10 +566,11 @@
     "apis": [
       "ggchord",
       "geom_seq",
-      "geom_feature",
+      "geom_gene",
       "position_feature_avoid_overlap",
+      "scale_seq_continuous",
       "coord_circular",
-      "scale_seq_continuous"
+      "geom_feature"
     ],
     "recipe_ids": [
       "first-circular",
@@ -629,9 +630,11 @@
       "layout_label_repel",
       "ggchord",
       "geom_seq",
-      "geom_feature",
+      "geom_gene",
       "position_feature_avoid_overlap",
+      "scale_seq_continuous",
       "coord_circular",
+      "geom_feature",
       "geom_feature_label"
     ],
     "recipe_ids": [
@@ -657,7 +660,6 @@
     "parent": "installation",
     "module": "plots",
     "apis": [
-      "read_bedgraph",
       "add_track",
       "ggchord",
       "geom_seq",
@@ -665,6 +667,7 @@
       "layout_track",
       "coord_collinear",
       "geom_track_line",
+      "scale_seq_continuous",
       "coord_circular"
     ],
     "recipe_ids": [
@@ -701,6 +704,7 @@
       "position_feature_avoid_overlap",
       "geom_feature_label",
       "layout_label_repel",
+      "scale_seq_continuous",
       "coord_circular"
     ],
     "recipe_ids": [
@@ -844,7 +848,7 @@
     "module": "plots",
     "parent": "installation",
     "title": {
-      "en": "Filter and encode HSPs"
+      "en": "Filter HSPs and map colour and linewidth"
     },
     "apis": [
       "ggchord",
@@ -1027,7 +1031,7 @@
       "geom_seq",
       "geom_feature",
       "coord_circular",
-      "geom_primer",
+      "geom_site",
       "layout_sequences",
       "coord_collinear"
     ],
@@ -1054,6 +1058,7 @@
       "en": "Zoom to observed characters"
     },
     "apis": [
+      "as_ggchord_alignment",
       "register_ggchord_alignment",
       "geom_residue",
       "fusion_magnify_auto",
@@ -1277,12 +1282,10 @@
       "en": "Validate, filter and aggregate evidence"
     },
     "apis": [
-      "read_blast",
       "validate_ggchord_data",
       "filter_ggchord_links",
       "deduplicate_ggchord_links",
-      "merge_ggchord_links",
-      "data_report"
+      "merge_ggchord_links"
     ],
     "recipe_ids": [
       "evidence-members"
@@ -1331,6 +1334,7 @@
     },
     "apis": [
       "read_aligned_fasta",
+      "as_ggchord_alignment",
       "geom_residue_text",
       "register_ggchord_alignment",
       "measure_ggchord_layout",
@@ -1356,11 +1360,11 @@
       "en": "How plotting components work together"
     },
     "apis": [
-      "ggchord",
       "scale_for",
+      "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_feature_avoid_overlap",
+      "position_feature_offset",
       "coord_circular"
     ],
     "recipe_ids": [

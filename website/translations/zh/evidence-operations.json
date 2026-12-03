@@ -1,10 +1,10 @@
 {
-  "source_sha256": "0f4a49df650c7a18e1253f4a70b8601f82eacc5fd19e892d084f80e639aa06eb",
+  "source_sha256": "da139170d9f96d760cbd2f6b09f4c5fe9c24a0119d4413c345430b849ba47059",
   "blocks": {
     "0": {
-      "source_sha256": "598e2f524d4d628efb00543fd5ca54713c5e828e59e7c860cbaddcca8c4b27c9",
+      "source_sha256": "c15fe170f7af94b91ad3817c333c0a8e6be96ddc8f49caac7b38c579c785c4b4",
       "status": "reviewed",
-      "translation": "一张图可以逐条表示局部比对，也可以用一条带概括多条比对。保留原始记录并为派生表另取名称，两种画法就能从同一份文件复现。\n"
+      "translation": "一张图可以显示各条比对，也可以用一条带概括多条比对。保留下方五行教学数据和派生表，可以查出每条带由哪些输入行形成。\n"
     },
     "1": {
       "source_sha256": "e78176c33cc52cb4ff38a84fe735e84abf8879f64ce94ba992267cdbab8762db",
@@ -12,9 +12,9 @@
       "translation": "## 核验一对参考并选择记录 {#validate}\n"
     },
     "2": {
-      "source_sha256": "84bc164427d60e8f6e8c35e8b94a9a3f7bbba2a4cc9b6b49ec408b7c7e640cb8",
+      "source_sha256": "2624eb97c971dc67930b045f7b8d4dc3ffa5389584bbfc1f9d5d3d459192c51b",
       "status": "reviewed",
-      "translation": "随包 BLAST 表记录了同一对噬菌体在一个查询方向上的七条 HSP。[绘图指南](multi-sequence-links.md)使用教学数据集从中预选的三条。这里从文件里的七条记录开始，核验连接列和参考边界。设置 `action = \"report\"` 后，可查看 `valid` 和 `issues` 表。若参考标识缺失或端点越界，请对照该行源记录与完整参考表。\n"
+      "translation": "五行都连接 A（100 bp）和 B（80 bp），两端均在正链。前两行相同，第三行紧随其后，第四行距离较远，第五行一致性仅为 75%。合并前先检查标识符和坐标边界。文件中的原始字段可对照[一条 BLAST 记录](import-relations.md#alignments)。\n"
     },
     "3": {
       "source_sha256": "54ed9a1a21d2229aa9d24663c4d3215bae28b220b28706ec0860e00d5a02d7e9",
@@ -22,14 +22,14 @@
       "translation": "## 查回汇总记录中的成员 {#members}\n"
     },
     "4": {
-      "source_sha256": "a762da4e167479ff17504f62deb995884b47ea792972c6d410d27323b8a1ae37",
+      "source_sha256": "64aaae98a1d27ecb4a68a7d30e83d8812c1fa9052bdf5b808a4d9cfd41f81f6c",
       "status": "reviewed",
-      "translation": "保留一致性至少为 90% 的比对，按比对长度降序排列，去掉完全重复项，再在间隔允许 500 bp 时合并相容区间。对照 `n_members`、`is_summary` 和原始行号查看结果。\n"
+      "translation": "先保留一致性至少为 90% 的行，再删除完全相同的重复行，最后合并两端间距都不超过 2 bp 的共线区间。在结果中查看 `n_members`、`is_summary` 和 `source_members`。\n"
     },
     "6": {
-      "source_sha256": "db2a8cbc7bd41a86a32f2c5767d61f3eda16e52e2c64bcdb7c4976cd7bf0e51d",
+      "source_sha256": "161981ab700e0584752656d0b23b4002dcdd7843c7d4f7630dd21b38c82312fd",
       "status": "reviewed",
-      "translation": "第一条合并记录在查询端覆盖 21,513 至 51,139 bp，对应文件中第二条和第一条记录。只有一个成员的那一行保留原始观测身份。多文件输入时，可检查来源报告中的 `source_member_locations`，区分来自不同文件的“第 1 行”。变更历史记录操作过程，来源表则与当前结果逐行对应。\n"
+      "translation": "合并后的一行覆盖 A 的 10–20 和 B 的 20–30。较远的一行覆盖 A 的 60–65 和 B 的 50–55，保留其观测记录身份。来源成员编号显示，汇总行来自原表第 1、3 行，单独观测来自第 4 行。\n"
     },
     "7": {
       "source_sha256": "8aec977c97d2a4e423e98cbf51cacabdd0f577be8f578e379ac7159a43c8feb4",

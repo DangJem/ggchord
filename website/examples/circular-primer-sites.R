@@ -1,14 +1,12 @@
 library(ggchord)
-library(dplyr)
 
-record <- flagship_circular_example$references[["pUC19"]]
-primers <- record$features |>
-  filter(type == "primer_bind")
-cut <- record$sites |>
-  filter(enzyme == "EcoRI")
-window <- tibble(instance_id = "M13", accver = "pUC19", start = 370, end = 490)
+reference <- data.frame(accver = "pUC19", length = 2686)
+primers <- data.frame(accver = "pUC19", start = c(379, 465), end = c(395, 481),
+                      strand = c("+", "-"))
+cut <- data.frame(accver = "pUC19", pos = 396, cut_top = 396, cut_bottom = 400)
+window <- data.frame(instance_id = "M13", accver = "pUC19", start = 370, end = 490)
 
-ggchord(record$seq_data) +
+ggchord(reference) +
   layout_sequences(windows = window) +
   geom_seq() +
   geom_primer(data = primers) +

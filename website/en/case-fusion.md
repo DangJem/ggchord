@@ -20,7 +20,7 @@ In D, the HSP spans 7,922–10,392 bp on MT118296.1 and 11,415–13,891 bp on OQ
 
 ## Try a smaller example {#small-example}
 
-Begin with the [two-panel guide](fusion.md) to place independent views. Return here to compare a source-interval ribbon with the decoration that identifies a magnified window.
+Arrange the illustrative A circle and B row in the [two-panel guide](fusion.md). In the complete case, compare a real source-interval ribbon with the leaders that delimit a magnified window.
 
 {{preview:fusion-panels}}
 

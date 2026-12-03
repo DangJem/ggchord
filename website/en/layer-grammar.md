@@ -1,14 +1,14 @@
-The quickest way to choose a component is to say what should change in the picture. Use the same pUC19 annotations below. First look at where they are, then use their recorded types to explain the colours.
+Draw the same three intervals twice on a 100 bp reference R. First give them one fixed fill. Then map the category of each interval to its fill and read the resulting legend.
 
 ## Supply the observations and draw their extent {#layers}
 
-The reference table supplies the complete circular sequence. A feature layer supplies its own intervals. The example gives all intervals one fixed fill; the positions and lengths come from the table. If a layer inherits plot data it receives the table passed to `ggchord()`. A backbone layer can declare a coordinate reference on an empty plot, and an observation layer can still bring its own table.
+The layer receives intervals 10–25, 40–55 and 70–85 on R. Their endpoints determine the feature widths. A single fill supplied outside `aes()` applies to all three.
 
 {{example:fixed-features}}
 
 ## Change a mapping and read its legend {#scales}
 
-Map `fill` to the observed `type` column, then use a named palette. The shape and location of a given interval stay the same while the legend identifies its category. A fixed colour belongs directly on the geometry. Map a column inside `aes()` when the variation is part of the data.
+Map `fill` to `type`. The first and third intervals are genes and get the same colour. The middle interval is a repeat and gets the other colour. A named palette links each category to its legend entry.
 
 {{example:category-fill}}
 

@@ -2,7 +2,7 @@ A single setting can apply to every reference, while a named value can follow a 
 
 ## Change a single label {#named-label}
 
-The two genomes keep the same backbone radii. Set the fixed label offset to 18 mm for MT108731.1. Compare its new distance from the backbone with the other label.
+References A and B keep their backbone radii. Set the fixed label offset to 18 mm for A and compare its distance from the backbone with the default on B.
 
 {{example:flex-labels}}
 
@@ -13,8 +13,8 @@ The two genomes keep the same backbone radii. Set the fixed label offset to 18 m
 | Value for `radius` | What it matches |
 | --- | --- |
 | `0.72` | Every displayed backbone. |
-| `c("MT118296.1" = 0.72)` | One named reference. The others use the usual radius. |
-| `c(1, 0.72, 1, 1)` | The second of four ordered positions changes. |
+| `c(B = 0.72)` | Only B moves to radius 0.72. |
+| `c(1, 0.72, 1)` | The second of three displayed positions moves inward. |
 
 {{example:flex-radius}}
 
@@ -23,7 +23,7 @@ The two genomes keep the same backbone radii. Set the fixed label offset to 18 m
 <span id="vector"></span>
 <span id="compatibility"></span>
 
-Both panels use the same new order. The named radius follows MT118296.1. The unnamed vector follows slot two, now occupied by MT108731.1. For a parameter that accepts `list(source = ..., instance = ...)`, apply a default by source and override a particular displayed copy under its exact instance ID. An instance-specific value has priority there.
+Both panels reorder A, B, C to B, A, C. The named value still moves B inward on the left. The unnamed vector moves the second slot, now A, inward on the right. For settings that accept `list(source = ..., instance = ...)`, an exact display instance ID overrides its source value for that copy.
 
 {{example:flex-radius-order}}
 
@@ -33,13 +33,13 @@ Both panels use the same new order. The named radius follows MT118296.1. The unn
 <span id="lists"></span>
 <span id="width"></span>
 
-The script reads each CDS strand and derives an offset column in millimetres. For OR222515.1 the positive and negative records use 5 and −9 mm. The two layers map `position_offset` using `position_feature_offset()` and set different fixed thicknesses. To let the strand itself determine the placement side, use `position_feature_by_strand()`.
+On R, the plus-strand gene at 15–30 has an offset of 5 mm and thickness of 2 mm. The minus-strand gene at 55–75 has an offset of −9 mm and thickness of 5 mm. Map the signed offset to `position_offset` with `position_feature_offset()`. To select the side from strand automatically, use `position_feature_by_strand()`.
 
 {{example:flex-strand}}
 
 ## Check the key when a value has no effect {#invalid-radius}
 
-A backbone has a reference ID. The strand symbols in this radius example are interpreted as IDs, so the layout reports the unknown keys. Verify names against the selected references before changing their order.
+The only reference is A. Giving its radius the key `"+"` makes the layout report an unknown key. Use the reference ID when naming a backbone radius.
 
 {{example:flex-radius-error}}
 

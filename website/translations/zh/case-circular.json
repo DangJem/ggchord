@@ -1,5 +1,5 @@
 {
-  "source_sha256": "507d10907d7e2d0421d15c032d68b609683022792dc4cffe175fa3e2e47a7c33",
+  "source_sha256": "dac5faae1de50494d9e44618f8326d6ab1b99d632c3ca541757bd748edcc36ae",
   "blocks": {
     "0": {
       "source_sha256": "f8bdac1c8686efd58551cc3bc62d8348a8b97abf0d59d29bd06111c2f97c89cd",
@@ -37,9 +37,9 @@
       "translation": "## 先试画简图 {#small-example}\n"
     },
     "11": {
-      "source_sha256": "d191355df4d095c69f4b12b45334887e1da8cf9b8c9b6a0c4a035ab509b7520a",
+      "source_sha256": "38aaa8480e01113202f9a1a6efa2818923c2e9be71f6ee378e8adc581c423a97",
       "status": "reviewed",
-      "translation": "在[单序列指南](circular.md)中先画出空骨架。[质粒图谱集](plasmid-catalog.md)将完整配方应用于另外十二条参考。\n"
+      "translation": "[单序列指南](circular.md)用 100 bp 的教学圆环展示骨架的起点和方向。[质粒图谱集](plasmid-catalog.md)将 pUC19 的完整绘图方法用于另外十二条有来源记录的参考。\n"
     },
     "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",

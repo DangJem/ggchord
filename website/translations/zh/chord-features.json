@@ -1,10 +1,10 @@
 {
-  "source_sha256": "21ab5e0f8f00c01b74cba189109fa4f799c83dd256d70bfece82db9dd0421488",
+  "source_sha256": "eca2cdcb238b1a439409551ef347569243b2e4b6e61bce79900afd84a398b0dc",
   "blocks": {
     "0": {
-      "source_sha256": "766116d94fc107208aa755468af14116eb93b53640b6b8df8c47f84907a20ee5",
+      "source_sha256": "610a677ccc81c51ceaeb4a3856ffa355dbce9b70d26c18c792a3808930184661",
       "status": "reviewed",
-      "translation": "沿用[骨架图](chord.md)中的两条基因组，找出编码区间的位置及转录方向。\n"
+      "translation": "沿用[骨架图](chord.md)中的 A 和 B。找出各个示意基因的起止坐标，沿箭头阅读方向。\n"
     },
     "1": {
       "source_sha256": "41fb0d1ed714d036ed8cf1711a1ec98387ec48d8e990c3d5fbcac894f6e4fc00",
@@ -12,9 +12,9 @@
       "translation": "## 先读一条 CDS 记录 {#fields}\n"
     },
     "2": {
-      "source_sha256": "f6f8767b8e2c6d6211b7206960f7f0166ed9132a357ee2811ceeb9e752f40cc6",
+      "source_sha256": "cae9e0b4df055baeb59c753372b3d1db870d6e9f2514104ed05482a18c6e1e24",
       "status": "reviewed",
-      "translation": "每条记录给出参考标识、包含两端的起止坐标及链向。在随包教学表中，`source_strand` 保存原注释的链向，作图时作为 `strand` 传给基因层。MT108731.1 的第一段 CDS 从 13,064 延伸至 14,554 bp，共 1,491 个碱基。\n"
+      "translation": "一行给出 `accver`、两端均包含的边界和 `strand`。A 的正链基因覆盖 60–75 bp，共 16 个碱基；B 的基因位于 12–20 bp，在负链上。\n"
     },
     "3": {
       "source_sha256": "d234b0d862167be0e4205344ec170d76c8e4fe5caa04d01788197a18c2cb7490",
@@ -22,9 +22,9 @@
       "translation": "## 分开两条链的基因 {#lanes}\n"
     },
     "4": {
-      "source_sha256": "29411497bfaa61c7a9b1e129da3d322119b1bd481ebccecd8d08e18b2f09c223",
+      "source_sha256": "f2a001cb75d73c3d481682953afed118337a5500706131d3dea3c7a90a5285cf",
       "status": "reviewed",
-      "translation": "前两条噬菌体的教学子集仅含正链注释。加入随包的 OR222515.1，其正负链各有四条选定基因。`position_feature_by_strand()` 按链向分配局部通道。比较第三段弧上箭头的尖端，再沿该参考自己的刻度定位。\n"
+      "translation": "在 A 上增加一个 65–80 bp 的负链区间，它与同一骨架上的正链区间重叠。`position_feature_by_strand()` 将两个箭头分到骨架旁的不同通道。\n"
     },
     "6": {
       "source_sha256": "85da94cbe92c39858eb297f7f74e7a6e0e33dc747ba5b9bbd1c31365fe4abbd8",
@@ -32,14 +32,14 @@
       "translation": "## 对照比对区间阅读基因 {#compare}\n"
     },
     "7": {
-      "source_sha256": "204659f3528bc348174b485b6759157bfbe9be189ba1f51a40bc91de16b7cb52",
+      "source_sha256": "27c1c678c9e06eec41933cde23ef143db4bf29fba9d3a0db30c9af0b460b6543",
       "status": "reviewed",
-      "translation": "叠加第一条实测比对。起于 13,064 bp 的 CDS 位于查询端连带起点 26,298 bp 之前。需要另外的注释或比对证据，才能判断连带附近的基因与另一条序列上的哪个基因对应。\n"
+      "translation": "连带连接 A 的 20–40 bp 和 B 的 30–50 bp。A 上的基因在连接区间之后，B 上的基因在连接区间之前。直接对照两张表也能读出这一顺序。\n"
     },
     "9": {
-      "source_sha256": "8b613d0d27854486cadb382313871bc15cf1c3a1c4109baffa68fab41e358810",
+      "source_sha256": "eb68fcd764de808228d7e236da3a876d3538cb7a5ad16b970640f2d440b9c942",
       "status": "reviewed",
-      "translation": "下一步用同一组 HSP 绘制[位点连接和区间连带](multi-sequence-links.md)。\n"
+      "translation": "接下来使用相同的区间边界，比较[点连接和区间连接](multi-sequence-links.md)。\n"
     }
   }
 }

@@ -20,7 +20,7 @@
 
 ## 先试画简图 {#small-example}
 
-先在[单线段比对点图](dotplot.md)中逐一核对四个端点坐标，再回到完整矩阵。
+先用[单线段点图](dotplot.md)在示意参考 A 和 B 上找到四个端点坐标，再回到完整矩阵追踪一条实际 HSP。
 
 {{preview:first-dotplot}}
 

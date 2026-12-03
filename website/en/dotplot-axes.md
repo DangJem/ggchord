@@ -2,7 +2,7 @@ A falling segment can arise from strand direction or from a reversed display axi
 
 ## Fix the source record {#baseline}
 
-Keep the MT108731.1 → MT118296.1 HSP that spans 26,298–51,139 bp on the query. Both sequence coordinates increase together in the original match. With normal axes the segment rises.
+Use the same illustrative alignment from A at 20–40 bp to B at 30–50 bp. Both strands are positive. With increasing axes, the segment rises.
 
 {{example:first-dotplot}}
 

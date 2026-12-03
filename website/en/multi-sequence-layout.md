@@ -1,8 +1,8 @@
-Choose a layout after identifying your source references. Keep one original HSP open alongside the figures as you change its visual context.
+Keep one interval pair in view while changing the arrangement of the two example references.
 
 ## Reverse one displayed sequence {#direction}
 
-Start with the three matches on parallel backbones. Move MT118296.1 to the top and set the orientation of MT108731.1 to −1 by accession. The longer row moves down and its arrow points left. The interval coordinates and biological strands in the source file are unchanged.
+Move B to the top and reverse A by name. The arrow on A now points left. The ribbon still joins A at 20–40 bp to B at 30–50 bp.
 
 {{example:order-orientation}}
 
@@ -10,13 +10,13 @@ In a chord view, use `layout_sequences()` for `radius`, `curvature` and `angular
 
 ## Compare proportions on equal-length rows {#length}
 
-With `length_mode = "equal"`, both rows have the same visual width. Their end ticks still show 64,323 and 32,090 bp. The longest HSP fills a larger fraction of the subject than of the query. To compare physical sequence lengths, draw the original proportional rows.
+With `length_mode = "equal"`, both rows have the same visual width. Their end ticks give the true lengths of 100 and 80 bp. The 21 bp interval therefore occupies a larger share of the B row.
 
 {{example:layout-equal}}
 
 ## Choose the receiving copy of a reference {#instances}
 
-The windows called `top` and `bottom` both display MT108731.1. `qinstance` and `sinstance` assign the first match to the top copy and two shorter matches to the bottom copy. The middle row displays MT118296.1 once. This accounts for all three records without duplicating them.
+Windows `top` and `bottom` both display A. The middle row displays B. The two connection rows name `qinstance` and `sinstance` directly. One ribbon runs from top to middle and the other from bottom to middle.
 
 {{example:layout-instances}}
 

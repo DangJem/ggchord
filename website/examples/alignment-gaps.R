@@ -3,9 +3,6 @@ library(dplyr)
 
 file <- system.file("extdata", "tutorial", "opuntia-aligned.fasta", package = "ggchord")
 cells <- read_aligned_fasta(file, alphabet = "DNA")
-first_row <- cells |>
-  filter(accver == first(accver))
-gap <- min(first_row$alignment_column[first_row$is_gap])
-first_row |>
-  filter(between(alignment_column, gap - 2, gap + 2)) |>
+cells |>
+  filter(accver == "gi|6273285|gb|AF191659.1|AF191", between(alignment_column, 341, 345)) |>
   select(alignment_column, symbol, is_gap, source_position, source_scope)

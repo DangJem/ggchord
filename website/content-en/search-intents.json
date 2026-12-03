@@ -22,7 +22,7 @@
       "en": "Radial synteny"
     },
     "summary": {
-      "en": "Draw sequences as spokes and connect homologous intervals."
+      "en": "Follow interval links from one query spoke to two subject spokes."
     }
   },
   {
@@ -50,7 +50,7 @@
       "en": "Linked sequence panels"
     },
     "summary": {
-      "en": "Compose source-backed panels and link corresponding intervals."
+      "en": "Give two plots panel names and link an interval on A to one on B."
     }
   },
   {
@@ -164,7 +164,7 @@
       "en": "Draw your first plot"
     },
     "summary": {
-      "en": "Install the matching source, draw one observed alignment and save the result."
+      "en": "Install the matching source, connect one interval on A to one on B, and save the plot."
     }
   },
   {
@@ -194,7 +194,7 @@
       "en": "Explain a change in slope"
     },
     "summary": {
-      "en": "Use one source alignment to compare the four combinations of axis directions."
+      "en": "Reverse the subject axis and see how the same alignment changes slope."
     }
   },
   {

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "fab9e640d3fbcf10a8cacd200cf129d4cc73fdfc25803e7375605838e53c810e",
+  "source_sha256": "1c5c02c9fc85f3c7d3cb20ef9d733125ac067daaae358d8c7f1137c31926f9a8",
   "blocks": {
     "0": {
       "source_sha256": "f5a5664ad72882791b781088885b0609cd84a14cc47f3a946dd931d0e3438564",
@@ -37,9 +37,9 @@
       "translation": "## 先试画简图 {#small-example}\n"
     },
     "11": {
-      "source_sha256": "5bca5d13f8def3a888616077d94fbb36dbc5b3c3874be9cf47415f52a6c715b6",
+      "source_sha256": "ed86fadb649b7b25a9939074ba60802658d6f11ef5afa65632aa598fa715ed77",
       "status": "reviewed",
-      "translation": "在[单条连带示例](multi-sequence-links.md)中只画两条参考及其第一条比对，再对照上方完整图中连带两端的跨度和附近标签。\n"
+      "translation": "在[单条连带示例](multi-sequence-links.md)中，先用 A 和 B 追踪一对示意区间，再用同样的读法查看上面完整图中的实际 HSP。\n"
     },
     "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",

@@ -1,17 +1,13 @@
 library(ggchord)
 library(ggplot2)
-library(dplyr)
 
-path <- system.file("extdata", "pUC19-gc-100.bedGraph", package = "ggchord")
-windows <- read_bedgraph(path) |>
-  mutate(midpoint = (start + end) / 2, window_length = end - start + 1)
+reference <- data.frame(accver = "R", length = 99)
+windows <- data.frame(accver = "R", midpoint = c(17, 50, 83), span = 33,
+                      value = c(2, 6, 4))
 
-ggchord(plasmid_example_pUC19) +
+ggchord(reference) +
   geom_seq() +
-  geom_track_col(
-    aes(x = midpoint, y = value, width = window_length),
-    data = windows, bounds = "clip"
-  ) +
+  geom_track_col(aes(x = midpoint, y = value, width = span), data = windows) +
   layout_track(thickness = 15) +
-  scale_y_continuous(name = "GC (%)", limits = c(0, 100)) +
+  scale_y_continuous(name = "Signal (a.u.)", limits = c(0, 8)) +
   coord_collinear()

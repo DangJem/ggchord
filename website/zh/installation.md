@@ -1,13 +1,13 @@
-用随包数据画出两条完整噬菌体基因组，以一条连带连接两个比对区间，再保存一份可在 R 之外打开的 PDF。
+画出两条示意序列，将 A 上的一段区间连接到 B。输入表直接写在代码里，生成的图可以保存为 PDF。
 
 <a id="requirements"></a>
 
 ## 安装本手册配套的软件包 {#requirements}
 
-使用 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。[下载配套源码](../../)，解压后在含有 `DESCRIPTION` 的 ggchord 目录中打开 R。示例使用 dplyr 选择数据。
+请使用 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。[下载本手册配套的源码](../../)，解压后在含 `DESCRIPTION` 的 ggchord 目录中打开 R。
 
 ```{.r}
-install.packages(c("ggplot2", "dplyr", "remotes"))
+install.packages(c("ggplot2", "remotes"))
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 packageVersion("ggchord")
 ```
@@ -24,11 +24,11 @@ install.packages("ggchord")
 
 ## 运行第一张图 {#layers}
 
-把完整示例复制到新的 R 会话。参考表给出两条基因组全长，分别为 64,323 和 32,090 bp。比对表提供一行记录，其中每条基因组各有两个端点。最后一行显示保存在 `comparison` 中的图。
+将示例复制到新的 R 会话。A 长 100 bp，B 长 80 bp。第二张表给出两段区间的四个边界。最后一行显示保存在 `comparison` 中的图。
 
 {{example:start-comparison}}
 
-沿带边看到 MT108731.1 一侧，带与骨架相交的范围是 26,298 至 51,139 bp。在 MT118296.1 上，同一条比对覆盖 7,121 至 31,959 bp。两个弧都越过带边继续延伸，因为骨架表示完整参考序列。
+沿连带从 A 的 20–40 bp 找到 B 的 30–50 bp。两端各含 21 个碱基，弧线则延伸到各自参考序列的末端。
 
 <a id="layouts"></a>
 

@@ -1,8 +1,8 @@
-A cross-panel ribbon records two observed intervals. Panel names identify where to look for them; accessions and coordinates identify what each end represents.
+A cross-panel ribbon connects two intervals in different views. Panel names select the views. Sequence identifiers and bounds locate the ends within them.
 
-## Resolve both ends of an HSP {#endpoints}
+## Identify both source intervals {#endpoints}
 
-In the query, MT108731.1 spans 26,298–51,139 bp in `overview`. In the subject, MT118296.1 spans 7,121–31,959 bp in `detail`. `qpanel_path` and `spanel_path` select these two views. The ribbon belongs to the composition root because it crosses the panel boundary.
+In this example the query is A at 20–40 bp in `overview` and the subject is B at 30–50 bp in `detail`. `qpanel_path` and `spanel_path` name those views. The ribbon joins them at the root of the composition.
 
 {{example:first-fusion}}
 

@@ -1,4 +1,4 @@
-To choose a table, ask what one row represents. A reference is a whole sequence. A feature, a signal value and a character occupy places on that reference. A link needs a location on each of two ends. The records below come from the bundled phage comparison, annotations and pUC19 signal.
+These teaching tables use two references, A (100 bp) and B (80 bp). Each feature row belongs to one reference. Each link row names both of its ends. The last example puts the two references, two genes and one interval pair in a collection.
 
 ## Declare complete references {#fields}
 
@@ -14,8 +14,8 @@ To choose a table, ask what one row represents. A reference is a whole sequence.
 
 | accver | length (bp) |
 | --- | ---: |
-| MT108731.1 | 64,323 |
-| MT118296.1 | 32,090 |
+| A | 100 |
+| B | 80 |
 
 Pass the full dictionary to `ggchord()`. A sequence can appear in a drawing with no matching intervals. Length gives its axis a meaningful end even in that case.
 
@@ -32,11 +32,12 @@ Pass the full dictionary to `ggchord()`. A sequence can appear in a drawing with
 
 </div>
 
-| accver | start (bp) | end (bp) | strand | feature_id | type |
-| --- | ---: | ---: | --- | --- | --- |
-| MT108731.1 | 13,064 | 14,554 | + | cds-QIQ63803.1 | CDS |
+| accver | start (bp) | end (bp) | strand | feature_id |
+| --- | ---: | ---: | --- | --- |
+| A | 60 | 75 | + | g1 |
+| B | 12 | 20 | - | g2 |
 
-This CDS comes from the installed GFF3. Its length is 1,491 bp, counting both endpoints. A label subset can carry the same `feature_id` as the feature layer.
+Counting both endpoints gives 16 bp for g1 and 9 bp for g2. The strand distinguishes their biological directions. A label layer can reuse the same `feature_id` to identify either gene.
 
 ## Match a pair of intervals {#alignments}
 
@@ -50,11 +51,11 @@ This CDS comes from the installed GFF3. Its length is 1,491 bp, counting both en
 
 </div>
 
-| qaccver | qstart | qend | saccver | sstart | send | pident (%) |
-| --- | ---: | ---: | --- | ---: | ---: | ---: |
-| MT108731.1 | 26,298 | 51,139 | MT118296.1 | 7,121 | 31,959 | 98.612 |
+| qaccver | qstart | qend | saccver | sstart | send |
+| --- | ---: | ---: | --- | ---: | ---: |
+| A | 20 | 40 | B | 30 | 50 |
 
-The first HSP in the installed BLAST table supplies these values. The reader stores the reported directions in strand columns and preserves original endpoints in source columns. [Inspect a reverse record](import-relations.md#reverse).
+One ribbon spans bases 20–40 on A and 30–50 on B. Both intervals are 21 bp long. For a file that records direction separately, [inspect a reverse-strand record](import-relations.md#reverse).
 
 ## Connect two individual positions {#points}
 
@@ -69,9 +70,9 @@ The first HSP in the installed BLAST table supplies these values. The reader sto
 
 | qaccver | qpos (bp) | saccver | spos (bp) |
 | --- | ---: | --- | ---: |
-| MT108731.1 | 38,718 | MT118296.1 | 19,540 |
+| A | 30 | B | 40 |
 
-Here both positions are the **rounded-down midpoints** of the preceding HSP. Record this derivation if you convert a span to a line. The line retains the locations; the ribbon retains the full interval widths.
+The midpoint of 20–40 is 30 and the midpoint of 30–50 is 40. A line between these two sites shows their positions. Use the interval pair above when the drawing also needs the span at each end.
 
 ## Store a measurement or an alignment character {#measurements}
 
@@ -84,15 +85,15 @@ Here both positions are the **rounded-down midpoints** of the preceding HSP. Rec
 
 </div>
 
-| accver | start (bp) | end (bp) | GC (%) |
+| accver | start (bp) | end (bp) | value (arbitrary units) |
 | --- | ---: | ---: | ---: |
-| pUC19 | 1 | 100 | 60 |
+| A | 1 | 10 | 3 |
 
-A window value can already be measured, as in this bedGraph row. Read [signals and counts](import-signals.md) before choosing a denominator. For actual letters and gaps, follow [the aligned FASTA example](residue-positions.md).
+Here 3 is an illustrative signal across bases 1–10. [Read a measured GC window](import-signals.md) to see a value with units from a file. A character observation instead records a single alignment column and symbol, as in [the gap at column 343](residue-positions.md).
 
 ## Supply observations to their layers {#prepared}
 
-A collection keeps the reference and named observation tables together. The example selects coding records on the two references, registers them under `features$cds`, then prints the first four rows of that component. Supply that table as layer data when you build the plot.
+The collection stores the two feature rows in `features$genes` and the interval pair in `links$matches`. Retrieve the named component to check its rows or use it as layer data.
 
 {{example:prepared-tables}}
 

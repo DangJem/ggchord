@@ -1,12 +1,11 @@
 library(ggchord)
 library(ggplot2)
-library(dplyr)
 
-ids <- c("MT108731.1", "MT118296.1")
-reference <- seq_data_example |>
-  filter(accver %in% ids)
-hits <- ribbon_data_example |>
-  filter(qaccver == ids[1], saccver == ids[2])
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+hits <- data.frame(
+  qaccver = "A", qstart = c(20, 70), qend = c(40, 75),
+  saccver = "B", sstart = c(30, 10), send = c(50, 15)
+)
 
 ggchord(reference) +
   geom_seq(aes(colour = accver)) +

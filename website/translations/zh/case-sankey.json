@@ -1,5 +1,5 @@
 {
-  "source_sha256": "27ad010abe4af2164ae24ced977b92414f99be8c7270d9e142c11ecd89f72133",
+  "source_sha256": "554a0ec246cbc0ba97dff64e1dbae288b4fc1491ae0f1d5273707e3457113c25",
   "blocks": {
     "0": {
       "source_sha256": "eaff21b9b5ac463351dd3d1320ed45479309648665c0df6cf42f87ffcfe7dea6",
@@ -37,9 +37,9 @@
       "translation": "## 先试画简图 {#small-example}\n"
     },
     "11": {
-      "source_sha256": "3971c69c82499bf0925cea7393135add9bb16d6596ca63f49f4b5c63194b4981",
+      "source_sha256": "86ad953456bc461d29f555325eb28143aed089bf2f0150b706e1df6d6c57cbe6",
       "status": "reviewed",
-      "translation": "在[双列指南](sankey.md)中先画一对有序序列，按骨架颜色定位其查询副本和目标副本。\n"
+      "translation": "[双列指南](sankey.md)用两条示意带从左侧 A 连到右侧 B。看清它们的宽度，再比较完整案例中的实际区间。\n"
     },
     "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",

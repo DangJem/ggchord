@@ -1,10 +1,10 @@
 {
-  "source_sha256": "a83a1a7692bac94edc635c6b83945d6ef5b157f898f456c72bf46aa7f332e9f4",
+  "source_sha256": "e6da1ee42ceb4fccf2fcc2200b4bd019235d00e303980b302f17dc6055aa95df",
   "blocks": {
     "0": {
-      "source_sha256": "805722c3d84e45507894288838bed59a579fd4b82d3684e6087045618d2279cb",
+      "source_sha256": "c405d127cdaa58c6d35f42238328f24127fe04a442265470b811314326dc7476",
       "status": "reviewed",
-      "translation": "一条局部比对（HSP）在平面中画成一段线。横坐标来自查询序列，纵坐标来自目标序列。这种图需要两条参考的完整长度，以及一对有实测记录的区间。\n"
+      "translation": "比对点图把每条局部比对（HSP）画成一条线段。A 提供横坐标，B 提供纵坐标，两条参考的全长确定坐标轴范围。先看一条示意比对。\n"
     },
     "1": {
       "source_sha256": "02857945ff0bd71e0ada3d2f2c9fb0928f5e50e2e55096a0685564acbdc3ee4b",
@@ -12,9 +12,9 @@
       "translation": "## 用四个坐标读懂一条线段 {#draw}\n"
     },
     "2": {
-      "source_sha256": "32451efdcbbacac6abe2bcfe37ada193f190efb0d3c12ef7f5ec710a4b3bcab7",
+      "source_sha256": "cbbf537a3610ff15b733671199cdcd6887f442a017d9cbdf537eb262b1f5656d",
       "status": "reviewed",
-      "translation": "选取 MT108731.1 和 MT118296.1 以及该查询方向的第一条 HSP。两轴都按通常方向递增时，这条同向记录从 (26,298, 7,121) 上升到 (51,139, 31,959) bp。在两条轴上找到区间，沿两端之间的线段追踪它。\n"
+      "translation": "输入把 A 的 20–40 bp 连到 B 的 30–50 bp。两端均为正链、两轴均递增，因此线段从 (20, 30) 上升到 (40, 50)。\n"
     },
     "4": {
       "source_sha256": "f77d01eef03ffffe90af03327adc67700b6777019220dc3d5895a56046c73981",
@@ -22,14 +22,14 @@
       "translation": "图中每条参考上的区间都使用升序边界，链向证据决定如何配对线段端点。读取 HSP 时保留来源字段，便于以后核对原始顺序和链向。\n"
     },
     "5": {
-      "source_sha256": "aeb69d885b9dd3ede455da0b68ea5e17c1a9476ef08a1f40bbb346cba98ae958",
+      "source_sha256": "f1d5006694e05052e46d4e843ed4c42f5494989c69771c02ffa0a6449f9b8db6",
       "status": "reviewed",
-      "translation": "## 找到另两条实测线段 {#adapt}\n"
+      "translation": "## 阅读其余线段 {#adapt}\n"
     },
     "6": {
-      "source_sha256": "42d48f6ffd971f68bde5649eadd11ab47f4325efda77062585ed62b0e77d0671",
+      "source_sha256": "4079546970345bb4b250eef34fd59f5815085cfcf8ea662a0a6bde38631cdda6",
       "status": "reviewed",
-      "translation": "保留这一有序配对的全部记录。另两条 HSP 位于长线的左下方。在查询位置 20,376 bp、目标位置 403 bp 附近，长 302 bp 的 HSP 在此尺度下很短。\n"
+      "translation": "再加入两行示意数据。A 70–75 bp 与 B 10–15 bp 之间的匹配长 6 bp，线段较短，向右上方延伸。A 45–56 bp 与 B 60–71 bp 的匹配在目标端为负链，线段向右下方延伸。\n"
     },
     "8": {
       "source_sha256": "171355c375dd48d7dff65682362fc178276bf7933fa6448bcf4ab8c75b87e327",

@@ -1,30 +1,21 @@
-library(ggplot2)
 library(ggchord)
-library(dplyr)
+library(ggplot2)
 
-ids <- c("MT108731.1", "MT118296.1")
-reference <- seq_data_example |>
-  filter(accver %in% ids)
-
-features <- gene_data_example |>
-  filter(accver %in% ids) |>
-  mutate(strand = source_strand, feature_id = paste(accver, start, sep = ":"))
-
-hits <- ribbon_data_example |>
-  filter(qaccver == ids[1], saccver == ids[2])
-
-marked <- features |>
-  group_by(accver) |>
-  slice_min(start, n = 1, with_ties = FALSE) |>
-  ungroup()
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+genes <- data.frame(
+  accver = c("A", "B"), start = c(60, 12), end = c(75, 20), strand = c("+", "-"),
+  feature_id = c("g1", "g2")
+)
+hits <- data.frame(
+  qaccver = "A", qstart = c(20, 70), qend = c(40, 75),
+  saccver = "B", sstart = c(30, 10), send = c(50, 15), pident = c(95, 80)
+)
 
 ggchord(reference) +
   geom_seq() +
   geom_link_ribbon(aes(fill = pident), data = hits, id = "matches") +
-  geom_gene(aes(fill = strand), data = features, id = "coding") +
-  geom_gene_label(
-    aes(label = start), data = marked, anchor_layer = "coding"
-  ) +
+  geom_gene(aes(fill = strand), data = genes, id = "coding") +
+  geom_gene_label(aes(label = feature_id), data = genes, anchor_layer = "coding") +
   scale_for(scale_fill_pident(), layers = "matches") +
   scale_for(scale_fill_strand(), layers = "coding") +
   coord_chord(fit = "labels")

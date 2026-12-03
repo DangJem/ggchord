@@ -2,18 +2,27 @@
 
 ## 识别注释所属的参考 {#gff3}
 
-读取随包 GFF3 并查看 CDS 行。这里的参考为 MT108731.1；13,064 至 14,554 bp 的 CDS 记录了标识 cds-QIQ63803.1 和正链。处理分段 CDS 时应保留标识、阅读框相位和各段归属。
+随包 GFF3 文件第 7 行是第一条 CDS。可将第九列中的标识符与输出的特征 ID 对照。区间端点、正链和相位 0 均可在原文和输出中找到。
+
+```text
+MT108731.1	Genbank	CDS	13064	14554	.	+	0	ID=cds-QIQ63803.1;Dbxref=NCBI_GP:QIQ63803.1;Name=QIQ63803.1;Note=ORF46;gbkey=CDS;product=hypothetical protein;protein_id=QIQ63803.1;transl_table=11
+```
 
 {{example:installed-gff}}
 
 ## 读取完整序列 {#reference}
 
-`read_fasta_lengths()` 从 FASTA 读取序列名称并统计字符长度。若后续详图需要真实字母，设置 `keep_sequence = TRUE`。随包 pUC19 FASTA 有 2,686 个碱基；与其他文件中的名称对应时，要同时核对文件头和长度。
+下面摘出随包 pUC19 FASTA 的标题行和前 16 个碱基。`read_fasta_lengths()` 读取整个文件，指定碱基对为单位后，得到标识 pUC19.dna 和长度 2,686 bp。后续步骤若需要碱基字符，可指定 `keep_sequence = TRUE`。与其他文件连接前请核对标题中的标识符。
+
+```text
+>pUC19.dna  (2686 bp)
+TCGCGCGTTTCGGTGA
+```
 
 ```{.r}
 library(ggchord)
 file <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
-read_fasta_lengths(file)
+read_fasta_lengths(file, sequence_unit = "bp")
 ```
 
 ## 选择能保留来源语义的读取方法 {#formats}

@@ -2,13 +2,13 @@ An overview and a detail may need different coordinate systems. Start with two w
 
 ## Place the independent views side by side {#draw}
 
-The circular overview contains the full MT108731.1 phage. The vertical panel shows MT108731.1 with MT118296.1, each at its own full length. `ggchord_fusion()` receives the named plots and `layout_fusion_grid()` puts them in two columns.
+Draw the example A (100 bp) as a circle and B (80 bp) as a vertical row. `ggchord_fusion()` receives the named views and `layout_fusion_grid()` places them side by side.
 
 {{example:fusion-panels}}
 
 ## Add a correspondence when the data support it {#adapt}
 
-The circled genome shares one observed HSP with the other phage in the vertical panel. A ribbon added to the Fusion root can project those two source intervals into the panels chosen in its mapping. Follow the added ribbon in this second figure while the child views keep their local coordinates.
+One interval pair connects A at 20–40 bp in the circular panel to B at 30–50 bp in the vertical panel. Place the ribbon on the Fusion root and name the child views in its mapping.
 
 {{example:first-fusion}}
 

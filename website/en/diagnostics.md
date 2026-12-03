@@ -2,13 +2,13 @@ Start with the first step where the observation changes. A missing input record,
 
 ## Recover the data for a particular layer {#source}
 
-Give the ribbon layer an ID and request its source table. Compare the two reference names and four endpoints with the original alignment. This works before measuring label placement. For data produced by filtering or merging, use [the lineage report](evidence-operations.md#members) to find individual source records.
+Name the ribbon layer `observed` and request its source table. The one row should still connect A 20–40 to B 30–50. These four endpoints make it easy to identify the observation through later stages.
 
 {{example:inspect-source}}
 
 ## Trace the five stages on one device {#stages}
 
-The script measures a 160 × 110 mm PDF layout, then exports all five stages of a named layer from the same snapshot. Read `stage_status` before indexing a returned table. An available table can contain zero rows; an unavailable or inapplicable stage carries a separate status.
+Measure the same one-ribbon plot for a 160 × 110 mm PDF. Export all five stages from that snapshot for the `observed` layer. Each row of the result gives the layer, stage and availability; the geometry comes from that measured layout.
 
 {{example:measured-stages}}
 

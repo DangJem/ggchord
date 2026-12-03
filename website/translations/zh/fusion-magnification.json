@@ -1,10 +1,10 @@
 {
-  "source_sha256": "c70230faa9b9c7dfb60b198b5f65241ddb0b63e84c763886e6358d388d54c53e",
+  "source_sha256": "e9113576d8e927af7a01a0aae100dbd04c3dc7c932e85c50b9c32c591e9f47ee",
   "blocks": {
     "0": {
-      "source_sha256": "1ca0472277730635a58ba143ac3471e609f057be4a27abf12d33d167cf67debb",
+      "source_sha256": "1ece28c3fef0957dfa375522ae7ef87084b57624799cfeb692ded138a69db475",
       "status": "reviewed",
-      "translation": "pUC19 的 379–481 bp 区间含有两段 M13 结合注释。可以在完整质粒总览中定位，再用直线详图放大。下方两种做法采用相同的闭区间边界。\n"
+      "translation": "在长 100 bp 的示意参考 R 上，两个特征分别位于 20–35 和 60–75 bp。选取 15–40 bp 的窗口后，里面只有第一个特征。\n"
     },
     "1": {
       "source_sha256": "708db67d662586fdc583477f4acec4d6665d95bb41e82e84a69261fb0ab7f55a",
@@ -22,9 +22,9 @@
       "translation": "## 分别准备总览和详图 {#manual}\n"
     },
     "5": {
-      "source_sha256": "4bc3b7ccbf9a68808ee091d73592b1664e7de84ea3c4ee56ac9e3320f25bc7bc",
+      "source_sha256": "34f187b769fc419ec8ee37db02d6d7ec64ee3b7d3c9bd288a9c0ebc7ee981c52",
       "status": "reviewed",
-      "translation": "在第二个配方中，详图是一张独立的图。它只选两段结合注释，在明确的显示窗口内绘制引物箭头。`fusion_magnify_manual()` 按相同的源坐标将这幅图与总览关联起来。详图需要自己的图层或表现方式时，适合这种做法。\n"
+      "translation": "在线性详图中标出该特征内的 25 bp 位点，为显示窗口指定实例标识。`fusion_magnify_manual()` 把准备好的详图连到圆形总览中相同的 15–40 bp 区间。需要自行决定详图的图层时，可以采用这种方式。\n"
     },
     "7": {
       "source_sha256": "e38d8bf6359923917eec2c292dc59d0005155fe7f5831bbb64b9e3676feb3046",

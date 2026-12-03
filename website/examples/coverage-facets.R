@@ -1,21 +1,14 @@
 library(ggchord)
 library(ggplot2)
-library(dplyr)
 
-reference <- seq_data_example |>
-  filter(accver == "MT108731.1")
-intervals <- ribbon_data_example |>
-  filter(qaccver == reference$accver) |>
-  transmute(accver = qaccver, subject = saccver,
-            start = pmin(qstart, qend), end = pmax(qstart, qend))
+reference <- data.frame(accver = "A", length = 15)
+intervals <- data.frame(accver = "A", subject = c("B", "B", "B", "C"),
+                        start = c(2, 5, 12, 1), end = c(6, 9, 14, 3))
 
 ggchord(reference) +
   geom_seq() +
   layout_track("coverage", thickness = 12) +
-  geom_track_col(
-    data = intervals, stat = "coverage", binwidth = 10000,
-    track = "coverage"
-  ) +
-  scale_y_continuous(limits = c(0, 1), name = "Coverage") +
+  geom_track_col(data = intervals, stat = "coverage", binwidth = 10, track = "coverage") +
+  scale_y_continuous(limits = c(0, 1), name = "Covered fraction") +
   facet_wrap(vars(subject), ncol = 1) +
   coord_collinear()

@@ -1,19 +1,19 @@
-Keep the two genomes from the [backbone plot](chord.md). Now ask where their coding intervals fall and which way transcription runs.
+Use the same A and B references as the [backbone plot](chord.md). Identify the ends of each example gene and follow the arrow in its reading direction.
 
 ## Read one CDS before drawing it {#fields}
 
-Each selected row gives an accession, inclusive start and end, and a strand. In the bundled teaching table, `source_strand` preserves the annotated strand. Pass it as `strand` to the gene layer. On MT108731.1 the first CDS runs from 13,064 to 14,554 bp, a span of 1,491 bases.
+One row supplies `accver`, the two inclusive bounds and `strand`. The gene at 60–75 bp on A spans 16 bases on the plus strand. The gene at 12–20 bp on B is on the minus strand.
 
 ## Separate the two strands {#lanes}
 
-The teaching subset for the first two phages contains only plus-strand annotations. Add the bundled OR222515.1, which has four selected genes on each strand. `position_feature_by_strand()` places the strands in local lanes. Compare their arrow tips on the third arc; keep reading positions from its own backbone.
+Add a minus-strand interval at 65–80 bp on A. It overlaps the plus-strand interval there. `position_feature_by_strand()` places the two arrows in separate lanes beside the same backbone.
 
 {{example:chord-gene-lanes}}
 
 ## Read genes against an alignment {#compare}
 
-Overlay the first observed match. The CDS starting at 13,064 bp precedes the query end of the ribbon, which starts at 26,298 bp. A gene visible beside a ribbon still needs its own annotation or comparison evidence to establish a relationship to a gene on the other sequence.
+Trace the ribbon between A at 20–40 bp and B at 30–50 bp. A's gene follows its connected interval and B's gene precedes its interval. You can read that ordering directly from the tables.
 
 {{example:first-features}}
 
-Next, draw [point and interval relationships](multi-sequence-links.md) from the same three HSPs.
+Next, compare [point and interval relationships](multi-sequence-links.md) using the same boundaries.

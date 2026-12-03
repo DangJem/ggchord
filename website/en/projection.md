@@ -1,16 +1,16 @@
-A smaller view and a change of biological coordinate system solve different problems. A window gives an interval a local origin. A CDS model links amino-acid positions to their parent nucleotides. The same pUC19 coding feature illustrates both operations.
+The 18 bp teaching CDS on A spans bases 31–48 on the minus strand. First give it local coordinates inside a window. Then locate two of its amino acids on the reference.
 
 ## Locate a named coding region and keep its flanks {#window}
 
-Select lacZα by its recorded type and name, then pass its actual feature ID to `find_ggchord_loci()`. Request 10 bp upstream and downstream, and use the resulting window to focus the collection. The selected annotation retains the minus strand.
+Pass the feature ID g1 to `find_ggchord_loci()` with five flanking bases on each side. On the 100 bp reference the resulting window runs from 26 to 53. Focus the collection on that window and inspect the feature row.
 
 {{example:focus-annotation}}
 
-Compare source bases 146–469 with local positions 11–334. Other overlapping features may also enter the window. The window supplies a shared local coordinate frame; feature identity and source coordinates remain available for joins and labels.
+Source base 26 becomes local position 1. Subtracting 25 from each endpoint turns 31–48 into 6–23. The output keeps the original endpoints, feature ID and minus strand.
 
 ## Project a protein interval through the CDS {#cds}
 
-For this complete reverse-strand CDS, phase is zero and the genetic code is 11. Build the model from the annotation, then request the illustrative amino-acid interval 2–5. Four residues project to twelve bases at 455–466 on pUC19. The increasing genomic bounds and the minus biological strand are both needed to interpret the result.
+With phase zero, the first codon on the minus strand runs from base 48 down to 46. Amino acid 2 occupies bases 43–45 and amino acid 3 occupies 40–42. Projecting the interval 2–3 therefore returns A 40–45 on the minus strand.
 
 {{example:project-residues}}
 

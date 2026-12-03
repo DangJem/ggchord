@@ -1,20 +1,16 @@
 library(ggchord)
 library(ggplot2)
-library(dplyr)
 
-ids <- c("MT108731.1", "MT118296.1")
-reference <- seq_data_example |>
-  filter(accver %in% ids)
-windows <- tibble(
-  instance_id = c("top", "middle", "bottom"),
-  accver = c(ids[1], ids[2], ids[1])
-) |>
-  left_join(reference, by = "accver") |>
-  transmute(instance_id, accver, start = 1L, end = length)
-
-hits <- ribbon_data_example |>
-  filter(qaccver == ids[1], saccver == ids[2]) |>
-  mutate(qinstance = c("top", "bottom", "bottom"), sinstance = "middle")
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+windows <- data.frame(
+  instance_id = c("top", "middle", "bottom"), accver = c("A", "B", "A"),
+  start = 1, end = c(100, 80, 100)
+)
+hits <- data.frame(
+  qaccver = "A", qstart = c(20, 70), qend = c(40, 75),
+  saccver = "B", sstart = c(30, 10), send = c(50, 15),
+  qinstance = c("top", "bottom"), sinstance = "middle"
+)
 
 ggchord(reference) +
   layout_sequences(order = windows$instance_id, windows = windows) +

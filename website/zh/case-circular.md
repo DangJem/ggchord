@@ -20,7 +20,7 @@
 
 ## 先试画简图 {#small-example}
 
-在[单序列指南](circular.md)中先画出空骨架。[质粒图谱集](plasmid-catalog.md)将完整配方应用于另外十二条参考。
+[单序列指南](circular.md)用 100 bp 的教学圆环展示骨架的起点和方向。[质粒图谱集](plasmid-catalog.md)将 pUC19 的完整绘图方法用于另外十二条有来源记录的参考。
 
 {{preview:puc-backbone}}
 

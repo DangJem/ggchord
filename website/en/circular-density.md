@@ -1,14 +1,14 @@
-When a plasmid is drawn at manuscript size, the circle can hold many source positions but only a finite number of legible names. Inspect the multiple cloning site of pUC19 and its restriction boundaries at the size you plan to save.
+A cluster of nearby intervals can leave little room for names. Try choosing labels on a 100 bp teaching ring, then inspect the same placement problem on the complete pUC19 map at its intended print size.
 
 ## Keep the observations and reduce the first set of labels {#geometry}
 
-Start with only the two CDS labels. Arrows inside the circle still show where all nine annotations lie. Follow each leader from its text to the feature. Adding text to every short interval in that cluster would change the space required for labels without adding a new observation.
+The three intervals overlap near bases 24 and 32. Keep all three shapes in the plot and give the first and third intervals a label. Follow the two leaders back to their respective shapes. The middle feature still occupies a lane.
 
 {{example:feature-subset-labels}}
 
 ## Read the full-size map {#full}
 
-The [complete pUC19 case](case-circular.md) restores the selected site names and features. Inspect a short feature, an inward label and a group of nearby cuts. Match the feature by identity and a cut by its strand boundary. Enzymes sharing a boundary may share a label while the original records retain their names.
+The [complete pUC19 case](case-circular.md) shows nine annotated intervals along with the selected restriction sites. Find a short feature, an inward label and a group of nearby cuts. Enzymes sharing a boundary can share a callout while the source records retain each name.
 
 ## Inspect difficult regions at the intended dimensions {#size}
 

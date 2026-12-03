@@ -1,10 +1,10 @@
 {
-  "source_sha256": "d29c41e916edd77f566f9dfaa535d04e2d38bae11ce5e27b3a505d12f9955870",
+  "source_sha256": "ecafb05ca28a6429624719de11c58d67b368722bc2e578da751c657ef585f6ed",
   "blocks": {
     "0": {
-      "source_sha256": "55d52a2df9098590c3aa39f9eff7bc248c4767e674a756c0426805ee926860c5",
+      "source_sha256": "5fcd8b2e4d3cb5a2bd624ae1271859a8b84319b4b76eaf54e6ebb19b3f901f3b",
       "status": "reviewed",
-      "translation": "两轴各有四条参考，共有十六种有序配对。哪些格子应出现线段？先从输入记录统计查询–目标配对，再解读图像。\n"
+      "translation": "在两条轴上都放入 A 和 B。两个查询参考和两个目标参考组合成四格，表格中的有序配对决定哪些格子有线段。\n"
     },
     "1": {
       "source_sha256": "acd2cb60d45d1264aa41c0197639407a00499c8d6f414ab0c57ab6438a3448ce",
@@ -12,9 +12,9 @@
       "translation": "## 在双轴上使用完整参考范围 {#domains}\n"
     },
     "2": {
-      "source_sha256": "239c57ea4250410fc4810fa1642c5f4558680d13ac48e29f272a075fde463182",
+      "source_sha256": "428ce475f818dbcb35f4af27021c8ab9d90b2d51765d3dc464b296e50c8f92dc",
       "status": "reviewed",
-      "translation": "本例在两条轴上均选取四条完整参考，在相邻区块间预留 4,000 bp 的显示间隔。32 条输入 HSP 分布在六种有序配对中。先在横轴找到查询区块，再在纵轴找到目标区块。\n"
+      "translation": "每条轴先放 A（100 bp），再放 B（80 bp），区块间预留 5 bp 的显示间隔。唯一一条示意比对的查询为 A、目标为 B。在横轴找到 A 区块、纵轴找到 B 区块，即可定位这条线段。\n"
     },
     "4": {
       "source_sha256": "64f9f8933ab90669e93b5fa914ff609d99a113238f91c74c5c5e986b7674fd27",
@@ -22,9 +22,9 @@
       "translation": "## 对照输入解释空白格 {#empty}\n"
     },
     "5": {
-      "source_sha256": "751613ef25cbc68a04702c497071b7364f43e135f3f6ea2e9b8b17d0f88a7e0c",
+      "source_sha256": "e8a6aa788b16f0620190f108424328b3693e3650ca0c1aef9bd7c4bfa174faba",
       "status": "reviewed",
-      "translation": "随包数据未提供自比对，也没有为六种已观察到的有序配对提供相反方向的比较。因此，空白格表示相应查询–目标组合没有输入 HSP。筛选还可能产生新的空格。要核对某一格，可按确切的查询标识和目标标识分别统计筛选前后的行数。\n"
+      "translation": "输入只提供 A → B 一行，因此 B → A 与两个自比对格均为空。筛选也可能让某格变空；比较筛选前后这一查询与目标组合的行数，即可查明。\n"
     },
     "6": {
       "source_sha256": "3f995533ae52d86ffdd6398a15f828eb1a09ceac226a8adcc2a0ba2a1d6b63a6",

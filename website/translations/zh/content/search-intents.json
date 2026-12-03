@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cbd9aa46632d7008041115adee3353d95df7956fb014e5449582f95c23c30aa8",
+  "source_sha256": "5b62fd949140ec2d0a62327d3f7834e1c72a0cae043215be5be8e27654551515",
   "strings": {
     "0/title": {
       "source_sha256": "6f64915e45df7493a2be3fdaf9f028f35b47a51a193d17c6dff5cb89d80d8eb4",
@@ -17,9 +17,9 @@
       "translation": "径向共线性图"
     },
     "1/summary": {
-      "source_sha256": "7f47c17eba9ab982727f9b4e67939a92b31bdd0b14d0c96a4add72df92cec75e",
+      "source_sha256": "5cfdc6408333f89e2419b1c35103d7e4f02f85e9becc25e2fab6929207bca434",
       "status": "reviewed",
-      "translation": "将多条序列画成辐条并连接同源区间。"
+      "translation": "沿辐条追踪一条查询参考到两条目标参考的区间连接。"
     },
     "2/title": {
       "source_sha256": "bacf00b7a66003382e0bebac5f2b662159bd198f62d3cfd06de5a8c4b124f415",
@@ -37,9 +37,9 @@
       "translation": "跨面板组合图"
     },
     "3/summary": {
-      "source_sha256": "9afaf1bcacdd2cac4ec253876e62599218bc9f7c7e5919a8774cd7ae7e7c2a93",
+      "source_sha256": "d8d7b9f09af49657aff63dc934a7c7c6657b5ff206c10ef2f4f5a36bb4f2a90c",
       "status": "reviewed",
-      "translation": "组合来源明确的独立面板并连接对应区间。"
+      "translation": "给两幅图的面板命名，再将 A 上的区间连接到 B 上的区间。"
     },
     "4/title": {
       "source_sha256": "374c5610b65c1f7e09b3f9df1a6318254ff18f76c0faad9718f8b38389e341de",
@@ -117,9 +117,9 @@
       "translation": "开始使用"
     },
     "11/summary": {
-      "source_sha256": "8033cd9789e4ee16e6d1dd6c62ecc069e7fec7d62467c6f1bebf004b3636504f",
+      "source_sha256": "3c4ccbbd4d7454a1f5fdd41d2ee6ea2c4dd06e2fba5729fab3ec7fa3e1f4decf",
       "status": "reviewed",
-      "translation": "安装配套源码，绘制一条实测比对并保存成图。"
+      "translation": "安装配套源码，用一条连带连接 A、B 上的两个区间，再保存成图。"
     },
     "12/title": {
       "source_sha256": "3aa432ec820ce812437f9566d4632888270393604928c2434105ec02773696e1",
@@ -137,9 +137,9 @@
       "translation": "解释点图斜率的变化"
     },
     "13/summary": {
-      "source_sha256": "863677b3a2344d7721d88cc4999c40b6f0a85ce16304c3fa8d7a0a5ba5b719e7",
+      "source_sha256": "d8fd7dc0d225395741e55bea0d2c9a0e78e30c6968e7c8a70ca00f46faa1b511",
       "status": "reviewed",
-      "translation": "用同一条比对记录比较两条轴的四种显示方向组合。"
+      "translation": "翻转目标轴，观察同一条比对线段的斜率变化。"
     },
     "14/title": {
       "source_sha256": "c41b10dba873cd04962ea96f3be1f5fdc38d0ba0a7d52f57d6459732481cdba9",

@@ -1,13 +1,9 @@
-library(ggplot2)
 library(ggchord)
-library(dplyr)
+library(ggplot2)
 
-ids <- c("MT108731.1", "MT118296.1")
-reference <- seq_data_example |>
-  filter(accver %in% ids)
-hit <- ribbon_data_example |>
-  filter(qaccver == ids[1], saccver == ids[2]) |>
-  slice_head(n = 1)
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart = 30, send = 50)
+
 base <- ggchord(reference) +
   geom_seq() +
   geom_link_ribbon(data = hit)

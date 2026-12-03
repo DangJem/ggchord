@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0557e696320171483d9210d028da68efdf456530679615d748231572c509b96b",
+  "source_sha256": "a07ac71336f304dad48044defe766cb6e2c57c8afc1dcf26c3ce149534b4f8a3",
   "blocks": {
     "0": {
       "source_sha256": "1cdeafac0d8ccf5a90fc9e5f270f7f6c5c1746132d28116926baa9168aa00643",
@@ -12,36 +12,36 @@
       "translation": "## 检查第一条 BLAST 比对 {#alignments}\n"
     },
     "2": {
-      "source_sha256": "ce896bb37264bf579ac8212c86e34aeb60d83792884e69f132bed5cd4536a205",
+      "source_sha256": "3d201c7000a558035982b65579e505b24a00fb6cea125fbea3cc4b2ba9eba824",
       "status": "reviewed",
-      "translation": "随包 BLAST 表记录 MT108731.1 对 MT118296.1 的局部匹配。首行在查询端为 26,298 至 51,139 bp，在目标端为 7,121 至 31,959 bp，一致性为 98.612%。文件未给出两条参考全长时，应另从完整参考表取得。\n"
+      "translation": "随包 BLAST 表第一行依次给出两端标识、百分比一致性、比对长度、错配数、缺口开启数、查询端点、目标端点、E 值和比特得分。查询区间为 MT108731.1 的 26,298–51,139 bp，目标区间为 MT118296.1 的 7,121–31,959 bp。第三列的一致性为 98.612%。\n"
     },
-    "4": {
+    "5": {
       "source_sha256": "3056cec9fd5c69f293dd84810245382f48291b76c8654712f32a1b43b40de636",
       "status": "reviewed",
       "translation": "## 区分链向和有序坐标 {#reverse}\n"
     },
-    "5": {
-      "source_sha256": "75f73ded3cd304d16c2d6518c740e7da85f2b6b0533a7600cdb935974e703b5a",
+    "6": {
+      "source_sha256": "0aea92758651651fe8f3e6ad114eb5e86f86da65fa040d213f06091485d31ce3",
       "status": "reviewed",
-      "translation": "`read_blast()` 将原始四端点保存在 `source_qstart`、`source_qend`、`source_sstart` 和 `source_send`。用于绘图的两端区间分别按升序排列，方向记录在 `qstrand` 和 `sstrand`。PAF 使用独立方向字段和左闭右开边界。下面查看一份实际 PAF 文件中的第一条负链目标记录。\n"
+      "translation": "PAF 的前五列给出查询标识、长度、端点和相对链方向，接着四列描述目标。下面是第一条记录的 12 个必填字段，省略了后续的可选标签。可将负号与目标的原始端点和读取结果对照。\n"
     },
-    "7": {
+    "9": {
       "source_sha256": "fd7993780d6c19fdcc223c2b74f295c3a0ab2541bbcb217adc962a7f21903492",
       "status": "reviewed",
       "translation": "原文件中目标端边界 7,862、17,357 转成一基闭区间 7,863 至 17,357，负链信息继续保留。将单条 HSP 传给[比对点图](dotplot.md)。读取 [chain](../../man/read_chain.Rd) 或 [delta](../../man/read_delta.Rd) 后，比对块分别位于 `links$chain` 或 `links$delta`。前者需要 Biopython，后者需要 MUMmer 的 show-coords 可执行程序。若文件中已经逐行成对记录区间，[BEDPE](../../man/read_bedpe.Rd) 能保留这种配对。\n"
     },
-    "8": {
+    "10": {
       "source_sha256": "bb92d244464cfdae05866d4a8f0a65e390dc20b6f5c8973555a542d1a9d5094b",
       "status": "reviewed",
       "translation": "## 建立配对前先检查成员关系 {#members}\n"
     },
-    "9": {
-      "source_sha256": "0317ec2a42683b2c315307a359f1737ba4d1aedc308020ee7f5d4446a65b4ffe",
-      "status": "reviewed",
-      "translation": "这份植物数据的第一个组有四个成员。成员表提供特征标识与文件行号。要绘制连接，还需取得各特征位置，并说明选择哪些成员相连。\n"
-    },
     "11": {
+      "source_sha256": "f4c1d26b8fd158899878f34e1b2d42d789a620d7ee4987116e4f2e7a8b2b0d4e",
+      "status": "reviewed",
+      "translation": "一行原文给出组 1166 及其四个植物特征 ID。读取后每个成员各占一行，来源均为文件第 1 行。要将成员画成一对对连接，还需要各特征的位置和选择连接对象的规则。\n"
+    },
+    "14": {
       "source_sha256": "0b8d612048d308acd0f1b74fd2f4508dda0b154df78257006809d9b68ac94c48",
       "status": "reviewed",
       "translation": "[验证与汇总证据](evidence-operations.md) · [连接区间与位点](multi-sequence-links.md)\n"

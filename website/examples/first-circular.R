@@ -1,13 +1,13 @@
 library(ggchord)
-library(ggplot2)
 
-record <- flagship_circular_example$references[["pUC19"]]
+reference <- data.frame(accver = "R", length = 100)
+genes <- data.frame(accver = "R", start = c(12, 32), end = c(40, 55),
+                    strand = c("+", "-"))
 
-ggchord(record$seq_data) +
+ggchord(reference) +
   geom_seq() +
-  geom_feature(
-    aes(shape = feature_shape), data = record$features,
-    position = position_feature_avoid_overlap(side = "negative")
+  geom_gene(
+    data = genes, position = position_feature_avoid_overlap(side = "negative")
   ) +
-  scale_shape_identity() +
+  scale_seq_continuous(breaks = c(1, 25, 50, 75)) +
   coord_circular()

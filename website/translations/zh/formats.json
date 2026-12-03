@@ -1,10 +1,10 @@
 {
-  "source_sha256": "f5bd0b0b2dd2e96e78fc31ef84609a9987af82be2f0764ebf5b4a79d22120b62",
+  "source_sha256": "6cef596b1427180c8461cceede09d6f4f36de9db91be47d8f6f39a36b228e8d6",
   "blocks": {
     "0": {
-      "source_sha256": "d7baf9df225136c1de0fe81f5e1b7cbf4bf7fc4ce2dc6df2ac5b83ccb5e8ddd5",
+      "source_sha256": "50cfded5a82704d99fe26e2605b86eb0666ef809eaaaff9c3f2424d618397e65",
       "status": "reviewed",
-      "translation": "手头有原始文件时按文件选入口；已经画出图时按问题查找。示例采用随包安装的文件，读者可以用实际输出逐行比对。\n"
+      "translation": "要选读取函数，可以对照手头的一行文件记录与下方示例。要追踪图中的数值，可沿第二节的小表示例，从原始坐标一直查到显示图层。\n"
     },
     "2": {
       "source_sha256": "166f5e2751fead8a8c3d02e86ac27bf8a52d14980707a64d9e94a0142cac3078",

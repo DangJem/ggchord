@@ -10,4 +10,4 @@ The pUC19 case above has nine feature intervals and no separately recorded refer
 
 {{preview:map-duet}}
 
-The [selection script](../../data-raw/generate_flagship_data.R) records how each complete case was assembled. The small examples linked beside the figures use the same plotting ideas with fewer records; the exact figure scripts retain the selected data, visual settings and export sizes.
+The [selection script](../../data-raw/generate_flagship_data.R) records how each complete case was assembled. To try a layer or coordinate system first, open the short example beside its figure. To reproduce the figure here, use the full case script with its recorded data, visual settings and export size.

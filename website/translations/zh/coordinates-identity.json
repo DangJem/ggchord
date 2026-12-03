@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ad9c429322afa8e9baccfea9c7c7d9cfcb9983e42c346b801c6b74bbcebaf6f2",
+  "source_sha256": "a13928219fff0612814fb0113147dd05a97a86c9b89d663e87a18966d4707eed",
   "blocks": {
     "0": {
       "source_sha256": "cee67bf55381ed0f178c17fda66e6cda5292cdd2b2caf20be7128ff5253120c0",
@@ -27,19 +27,19 @@
       "translation": "| --- | --- | --- |\n"
     },
     "5": {
-      "source_sha256": "4ce38f89588271eaf86dca86d1a358435c746564b86b0a4ec970ff24d0a7ca36",
+      "source_sha256": "5eec1ddce6ad1209ee3a800b23c275122bfcbb04c48e0bcc2602b755d1026509",
       "status": "reviewed",
-      "translation": "| 来源参考 | pUC19，第 146 至 469 个碱基 | lacZα 在完整序列上的已知区间。 |\n"
+      "translation": "| 参考序列 | A，第 31–48 位 | 基因在 100 bp 参考序列上的区间。 |\n"
     },
     "6": {
-      "source_sha256": "e17f186c667837dc30d089bbf58112e2d9a2854d88828c3444d45afa14aee062",
+      "source_sha256": "d325040fd8169150cb06a733411b680f879d55c5919159fbeea85b2dcdbc3ee6",
       "status": "reviewed",
-      "translation": "| 局部窗口 | 两侧各加十个碱基后的第 11 至 334 位 | 同一编码区间在所选窗口内的位置。 |\n"
+      "translation": "| 局部窗口 | 窗口 26–53 中的第 6–23 位 | 同一个基因，两侧各保留五个碱基。 |\n"
     },
     "7": {
       "source_sha256": "9b81fc3918b295e84ae074256a0867ddaa252bec6d7a48cb810ae092e5b5bb02",
       "status": "reviewed",
-      "translation": "| 图面 | 归一化的面板坐标，例如 `x = 0.5`、`y = 0.5` | 指定设备尺寸下的面板中心。 |\n"
+      "translation": "| 显示位置 | 面板归一化坐标，例如 `x = 0.5`、`y = 0.5` | 指定设备尺寸下面板的中心。 |\n"
     },
     "8": {
       "source_sha256": "b4eb50ec41313b024f61ff54d1ccde013abdf275a85a8a2eb785623ddd6590ee",
@@ -52,9 +52,9 @@
       "translation": "## 选中一个具体的显示副本 {#identity}\n"
     },
     "10": {
-      "source_sha256": "736c539a4fe9a1131b2c4cad3cb21b13a3a5800429b74c325629d117bebbd2fc",
+      "source_sha256": "fad000dd1badadc7ed80a485fef6f40da317c681b347709295886938dd65a529",
       "status": "reviewed",
-      "translation": "图中连带的两端各选取参考的一份显示副本。沿重复的行找到相同的参考名。骨架在布局里出现第二次，就多了一个端点可以落下的位置；源表中的观测条数仍与原来相同。\n"
+      "translation": "布局把 A 显示为 `top` 和 `bottom` 两个实例，B 显示为 `middle`。第一条带从顶部 A 的 20–40 连到中间 B 的 30–50；第二条从底部 A 的 70–75 连到中间 B 的 10–15。每个端点都指定其显示实例。\n"
     },
     "12": {
       "source_sha256": "dd46242131eb28a0b188a386255162db5fdc486aa649a876b396112d2cabb1b1",

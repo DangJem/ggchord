@@ -20,7 +20,7 @@ Follow an outer callout back to its cut boundary. The 39 recorded observations o
 
 ## Try a smaller example {#small-example}
 
-Use the [single-sequence guide](circular.md) to draw the empty backbone. The [catalogue](plasmid-catalog.md) applies the full recipe to another twelve references.
+The [single-sequence guide](circular.md) uses a 100 bp teaching ring to show where the backbone starts and which way it runs. The [catalogue](plasmid-catalog.md) applies the complete pUC19 drawing recipe to twelve other recorded references.
 
 {{preview:puc-backbone}}
 

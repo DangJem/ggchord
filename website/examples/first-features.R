@@ -1,19 +1,14 @@
 library(ggchord)
-library(dplyr)
 
-ids <- c("MT108731.1", "MT118296.1")
-reference <- seq_data_example |>
-  filter(accver %in% ids)
-hit <- ribbon_data_example |>
-  filter(qaccver == ids[1], saccver == ids[2]) |>
-  slice_head(n = 1)
-features <- gene_data_example |>
-  filter(accver %in% ids) |>
-  mutate(strand = source_strand)
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart = 30, send = 50)
+genes <- data.frame(
+  accver = c("A", "B"), start = c(60, 12), end = c(75, 20), strand = c("+", "-")
+)
 
 ggchord(reference) +
   geom_seq() +
   geom_link_ribbon(data = hit) +
   geom_seq_label(label_layout = layout_label_fixed(side = "negative", offset = 8)) +
-  geom_gene(data = features) +
+  geom_gene(data = genes) +
   coord_chord()

@@ -2,18 +2,27 @@ A reference length answers how far an axis should run. An annotation file answer
 
 ## Identify the reference behind an annotation {#gff3}
 
-Read the installed GFF3 and inspect its CDS rows. The sequence ID is MT108731.1. A CDS at 13,064–14,554 bp carries the GFF3 identifier cds-QIQ63803.1 and a plus strand. Keep identifiers, phase and segment membership when working with a split CDS.
+Line 7 of the installed GFF3 is its first CDS. Compare the identifier in the ninth field with the returned feature ID. The ordered bounds, plus strand and phase 0 appear in both records.
+
+```text
+MT108731.1	Genbank	CDS	13064	14554	.	+	0	ID=cds-QIQ63803.1;Dbxref=NCBI_GP:QIQ63803.1;Name=QIQ63803.1;Note=ORF46;gbkey=CDS;product=hypothetical protein;protein_id=QIQ63803.1;transl_table=11
+```
 
 {{example:installed-gff}}
 
 ## Read the complete sequence {#reference}
 
-`read_fasta_lengths()` reads the sequence name and the length of its characters from FASTA. Add `keep_sequence = TRUE` when a later view needs actual letters. The pUC19 FASTA has 2,686 bases. Check its header as well as the length before joining it to another file under a different name.
+The header and first 16 bases of the installed pUC19 FASTA are shown below. `read_fasta_lengths()` reads the whole file and returns the ID pUC19.dna and length 2,686 bp when the unit is declared as bp. Use `keep_sequence = TRUE` when the next step needs the letters. Check the header ID before joining this sequence to another file.
+
+```text
+>pUC19.dna  (2686 bp)
+TCGCGCGTTTCGGTGA
+```
 
 ```{.r}
 library(ggchord)
 file <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
-read_fasta_lengths(file)
+read_fasta_lengths(file, sequence_unit = "bp")
 ```
 
 ## Choose the reader that preserves the source record {#formats}

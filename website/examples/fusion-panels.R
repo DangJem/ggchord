@@ -1,15 +1,10 @@
 library(ggchord)
-library(ggplot2)
-library(dplyr)
 
-query <- "MT108731.1"
-subject <- "MT118296.1"
-overview <- ggchord(filter(seq_data_example, accver == query)) +
+overview <- ggchord(data.frame(accver = "A", length = 100)) +
   geom_seq() +
   coord_circular()
-
-detail <- ggchord(filter(seq_data_example, accver %in% c(query, subject))) +
-  geom_seq(aes(colour = accver)) +
+detail <- ggchord(data.frame(accver = "B", length = 80)) +
+  geom_seq() +
   coord_collinear(axis = "y")
 
 ggchord_fusion(list(overview = overview, detail = detail)) +

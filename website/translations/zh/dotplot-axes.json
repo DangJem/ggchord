@@ -1,5 +1,5 @@
 {
-  "source_sha256": "4651bf3613c1901d97b4a4e9aae378b38fa828d62857dd57d6399343fa226bb6",
+  "source_sha256": "8aec80eed1232f566c0954ed3b7d0223bff0fb5c01da6b7de5c6de1d33dfc432",
   "blocks": {
     "0": {
       "source_sha256": "f240e1e6649940038121ed08fdb04b85b55e555638c2f5e393bbe8875fa43cfc",
@@ -12,9 +12,9 @@
       "translation": "## 固定一条源记录 {#baseline}\n"
     },
     "2": {
-      "source_sha256": "b6a234366e14d75427e3cfffd6bf5a2b2da6a68a91e0569ff50e82747101a2cc",
+      "source_sha256": "f6d6625d6cdb0dfad5c304c5cccb2d95dd2481d362225bf4c9d724ebf304c1e7",
       "status": "reviewed",
-      "translation": "选定 MT108731.1 → MT118296.1 的同一条 HSP，其查询区间为 26,298–51,139 bp。原始匹配中两条序列的坐标同向增加，正常显示两轴时，线段上升。\n"
+      "translation": "沿用从 A 的 20–40 bp 到 B 的 30–50 bp 的同一条示意比对。两端均为正链，坐标轴递增时线段向上倾斜。\n"
     },
     "4": {
       "source_sha256": "44d5572cd8d91c1a63464e4079e61d4947b0bf99cb795e53cbde0451aaaf0d7a",

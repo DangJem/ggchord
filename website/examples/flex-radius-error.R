@@ -1,8 +1,10 @@
 library(ggchord)
 library(ggplot2)
 
-invalid_radius <- ggchord(seq_data_example) +
-  layout_sequences(radius = c("+" = 0.72, "-" = 1)) +
+reference <- data.frame(accver = "A", length = 100)
+
+invalid_radius <- ggchord(reference) +
+  layout_sequences(radius = c("+" = 0.72)) +
   geom_seq() +
   coord_chord()
 

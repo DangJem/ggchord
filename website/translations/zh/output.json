@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f9ade2d9de5fa799560423327dfd9c8d45dfd86b8d883a3e5370ba851d53f7b4",
+  "source_sha256": "82f8a99127b9f60b36cff79b925b673180db6a64f66aaf546907983341833a95",
   "blocks": {
     "0": {
       "source_sha256": "c1d02c322d93884b026ebae5b210f1e8d616183667a1e7612c02077950aa0462",
@@ -12,9 +12,9 @@
       "translation": "## 按最终尺寸保存具名图对象 {#size}\n"
     },
     "2": {
-      "source_sha256": "0e4ef9bb13f5a878818247d02a66c36dcc32e2659e14a585a3754fddae69818f",
+      "source_sha256": "d336ecf7c2346864e259ecfc9413628cc68ebf78ba3dee053e1b339752e33040",
       "status": "reviewed",
-      "translation": "脚本绘制四条带标签的参考序列，并以 160 × 110 mm 写入临时 PDF。要保留自己的稿件图，请把代码中 `output_file` 的临时路径换成正式文件路径。显式传入具名图对象，也能记录这次保存的是哪幅图。\n"
+      "translation": "图中只有 A、B 两条带标签的弧。将命名图对象保存成 160 × 110 mm 的 PDF。文件路径保存在 `output_file`，可直接打开这份导出文件检查标签间距。\n"
     },
     "5": {
       "source_sha256": "6412e0bef053969d5dc2c150610ebb8d6e73cc1941e629a29de64ffc1c4ad83c",

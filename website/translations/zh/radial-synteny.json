@@ -1,5 +1,5 @@
 {
-  "source_sha256": "adab1ddc096e175284956afa1a153985f94a9832a6f72ff629b23e5113ae8211",
+  "source_sha256": "5a4213bdc0ee9656e09c0a33a3e59efc09d512774a6857c2465fb371096f7fcf",
   "blocks": {
     "0": {
       "source_sha256": "dc39f32dc151f9a8edcfdc993dfcd1dc6a6032768d59921c37e9e3d1dfaf7431",
@@ -12,9 +12,9 @@
       "translation": "## 沿连带找到两根辐条 {#draw}\n"
     },
     "2": {
-      "source_sha256": "077b277e9c6bb21c6ca770844bcf213764193d184c1028883c06df878b62bdb3",
+      "source_sha256": "8f3e9b30313de76e19b173ac2696d949e70dcbeefe08ef43476483ca9b4b94f1",
       "status": "reviewed",
-      "translation": "先选两条完整的噬菌体及其第一条 HSP。箭头指示各显示骨架的行进方向。分别沿两根辐条读数，连带的目标端几乎抵达 32,090 bp 的末端。\n"
+      "translation": "从两条示意参考和一对区间开始。自各条辐条的原点沿箭头方向读数，可见带落在 A 的 20–40 bp 和 B 的 30–50 bp。\n"
     },
     "4": {
       "source_sha256": "4f33856a1332adb4443540e16be16cfdacc9013621ce6819e98e58b48df05af9",
@@ -22,9 +22,9 @@
       "translation": "## 给同一查询增加一个目标 {#adapt}\n"
     },
     "5": {
-      "source_sha256": "0df882d8cd8b1228a6a314c2768ae75bbdc9e8fa8e523c0b23c825deac2d9e0c",
+      "source_sha256": "a0d1cd38477e2ccf711d3519d8fbf759623aab01d3bb82fc6a253d434e2ca3c2",
       "status": "reviewed",
-      "translation": "加入 OQ646790.1。在每个目标组内选取一条实测匹配。现在两条连带从 MT108731.1 通向不同的目标，其查询区间也可以宽窄不同。改变 `start_angle` 可以旋转整图，`inner_radius` 则调整中央开口。\n"
+      "translation": "再加一条长 60 bp 的参考 C，以及一行从 A 的 70–75 bp 连到 C 的 10–15 bp 的数据。两条带从 A 出发，分别落在两条辐条上。`start_angle` 可旋转视图，`inner_radius` 可调整中央开口。\n"
     },
     "7": {
       "source_sha256": "e16a7795dd6adf9291e2d95b1b28ae9e0213909f39378de30b5ce0f394fa6079",

@@ -21,9 +21,9 @@ A reverse display makes the numbers along one backbone decrease from left to rig
 
 | What you want to find | Where to begin |
 | --- | --- |
-| Which regions correspond across several references? | [Multi-sequence relationships](chord.md) follows one match across two complete genomes. |
-| What lies on a particular plasmid? | [Single-sequence circular maps](circular.md) places annotations and measured windows along the same ring. |
-| Where did the alignment program report matches, and on which strand? | [Alignment dot plots](dotplot.md) follows each observed segment on two axes. |
+| Which regions correspond across several references? | [Multi-sequence relationships](chord.md) follows one match from reference A to reference B. |
+| What lies on a particular plasmid? | [Single-sequence circular maps](circular.md) starts with two intervals on a teaching ring and leads to the complete pUC19 map. |
+| Where did the alignment program report matches, and on which strand? | [Alignment dot plots](dotplot.md) shows how to read one alignment segment on two axes. |
 | Which bases are under this interval in an overview? | [Fusion](fusion.md) connects a named region to a separately readable detail panel. |
 
 ## Explore the evidence {#origins}

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "604ac054409893e6bd2229b5e52ac42d59e6da7475152ba89ff98a822b3a3eae",
+  "source_sha256": "012b804333e0224bb3f42b6a95a66404d2d46a7aca70a9e3ed5c44af52732f29",
   "blocks": {
     "0": {
       "source_sha256": "061d976bfa0ebbf5f4b95c6856fa9aea34ed0f4b2f9ae0fdf52a90c11cc2dd7f",
@@ -12,9 +12,9 @@
       "translation": "## 先数原始线段 {#before}\n"
     },
     "2": {
-      "source_sha256": "eee6d0d5d46ac1a4bb11ab779eada27659f199b1cffb7a712a87853451d2bea8",
+      "source_sha256": "aa732fa8a6881d15b0ec5116da77fb629b152b261bed755d77f8ae88e679d58c",
       "status": "reviewed",
-      "translation": "这对序列的[原始 BLAST 文件](evidence-operations.md#validate)记录了七条 HSP。教学数据集 `ribbon_data_example` 从中保留三条，比对长度依次为 24,856、4,412 和 302 列。先观察这三条线段。比对长度按列计数，含有缺口时，单条参考上的跨度可能与列数不同。\n"
+      "translation": "三条示意比对在两条参考上分别覆盖 21、6 和 12 bp。先在图中找全三条线段。含缺口的比对按列数计算长度，列数可能与任一端的跨度不同。[追踪汇总记录的成员](evidence-operations.md#validate)。\n"
     },
     "4": {
       "source_sha256": "3c435132c00d9b68342da543049c3b88908baadcaed02d9cdfd7350b14399bdb",
@@ -22,9 +22,9 @@
       "translation": "## 按记录筛选，再映射两个测量值 {#after}\n"
     },
     "5": {
-      "source_sha256": "e2e04ec5bb783b578725140c5d4d8fb29a662cef8cbfdcf3d96f719abf353b06",
+      "source_sha256": "36f394770d01cf14f5b0cdd32648e44b5a0de1413bc79327b7473c044e8b5443",
       "status": "reviewed",
-      "translation": "本例保留长度至少为 1,000 个比对列的记录，筛选后剩两条。颜色映射测得的一致性百分比，线宽映射比对长度。原来目标序列 403 bp 附近的短线消失，因为其源记录已被筛去。\n"
+      "translation": "保留至少 10 个比对列的记录，原来长 6 列的短线消失。示例中，保留下来的 21 列记录的一致性为 95%，12 列记录为 75%。颜色表示一致性，线宽表示比对长度。\n"
     },
     "7": {
       "source_sha256": "cf4e7d47b3984f3be5ffded430fb4a94e67bcd2f4163eebe62073d6127b7b121",

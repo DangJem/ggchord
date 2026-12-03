@@ -1,10 +1,10 @@
 library(ggchord)
 library(ggplot2)
-library(dplyr)
+library(tibble)
 
-references <- seq_data_example |>
-  filter(accver %in% c("MT108731.1", "MT118296.1"))
-backbones <- ggchord(references) +
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+
+backbones <- ggchord(reference) +
   geom_seq(aes(colour = accver), id = "backbone")
 arc <- backbones + coord_chord()
 rows <- backbones + coord_collinear()

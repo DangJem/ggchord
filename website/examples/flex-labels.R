@@ -1,12 +1,10 @@
 library(ggchord)
-library(dplyr)
 
-reference <- seq_data_example |>
-  filter(accver %in% c("MT108731.1", "MT118296.1"))
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
 
 ggchord(reference) +
   geom_seq() +
   geom_seq_label(label_layout = layout_label_fixed(
-    side = "negative", offset = c("MT108731.1" = 18)
+    side = "negative", offset = c("A" = 18)
   )) +
   coord_chord()

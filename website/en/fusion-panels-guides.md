@@ -1,4 +1,4 @@
-A shared panel layout, shared colours and shared legends can be adjusted independently. Start with the same two phages drawn both as arcs and as parallel rows.
+Draw the same A and B references as arcs and as parallel rows. Panel widths, the shared colour scale and the location of its key control different properties of the result.
 
 ## Allocate space to the reading task {#space}
 

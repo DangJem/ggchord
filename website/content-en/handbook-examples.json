@@ -5,7 +5,7 @@
     "height": 7,
     "dpi": 144,
     "caption": {
-      "en": "The MT118296.1 backbone uses radius 0.72. The other three remain at radius 1."
+      "en": "The named radius moves B inward to 0.72. A and C use radius 1."
     }
   },
   "flex-radius-order": {
@@ -14,7 +14,7 @@
     "height": 5.5,
     "dpi": 144,
     "caption": {
-      "en": "After reordering, the named value moves MT118296.1 inward on the left. The positional value moves MT108731.1 inward on the right."
+      "en": "With order B, A, C, the named radius moves B inward on the left and the positional radius moves A inward on the right."
     }
   },
   "flex-strand": {
@@ -23,7 +23,7 @@
     "height": 7,
     "dpi": 144,
     "caption": {
-      "en": "The plus and minus CDS on OR222515.1 use offsets of 5 and −9 mm and arrow thicknesses of 2 and 5 mm."
+      "en": "On R the plus-strand arrow has an offset of 5 mm and thickness of 2 mm. The minus-strand arrow uses −9 mm and 5 mm."
     }
   },
   "flex-radius-error": {
@@ -32,7 +32,7 @@
     "height": 3,
     "dpi": 144,
     "caption": {
-      "en": "The layout reports strand symbols as unknown radius keys."
+      "en": "The layout reports the unknown radius key when a strand symbol is supplied as the reference ID."
     }
   },
   "views-chord": {
@@ -41,7 +41,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "One HSP joins intervals on the two phage arcs."
+      "en": "Arcs show the interval pair from A 20–40 bp to B 30–50 bp."
     },
     "preview_page": "multi-sequence-views"
   },
@@ -51,7 +51,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "The same HSP spans two intervals on parallel backbones."
+      "en": "The interval pair links A 20–40 bp with B 30–50 bp on two parallel rows."
     },
     "preview_page": "multi-sequence-views"
   },
@@ -61,7 +61,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "The two spokes show the endpoints of one HSP."
+      "en": "The same A → B pair joins intervals measured along two radial spokes."
     }
   },
   "views-sankey": {
@@ -70,7 +70,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "One HSP runs from the left query copy to the right subject copy."
+      "en": "The 21 bp band starts on A in the query column and ends on B in the subject column."
     }
   },
   "order-orientation": {
@@ -79,7 +79,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "A reordered pair with the second reference reversed"
+      "en": "With B moved above A and A reversed, the band still joins A 20–40 bp to B 30–50 bp."
     }
   },
   "feature-subset-labels": {
@@ -88,7 +88,7 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "en": "Two CDS labels anchored to the full pUC19 feature layout"
+      "en": "All three intervals have a place on R. The first and third carry a label linked to their feature ID."
     }
   },
   "paired-ribbons": {
@@ -97,7 +97,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Interval ribbons connecting the three HSPs for one sequence pair"
+      "en": "The first pair spans 21 bases on each reference. The second spans 6."
     }
   },
   "gc-shared-band": {
@@ -106,7 +106,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Window GC percentages shown as bars with a line through their midpoints"
+      "en": "The line joins the three bar tops at 17, 50 and 83 bp. The columns and line share one 0–8 signal scale."
     }
   },
   "coverage-facets": {
@@ -115,7 +115,7 @@
     "height": 6.5,
     "dpi": 144,
     "caption": {
-      "en": "Fraction of the query covered by HSPs to each subject"
+      "en": "The same two windows show coverage of 0.8 and 0.6 for B, and 0.3 and 0 for C."
     }
   },
   "window-members": {
@@ -124,7 +124,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Coverage denominators and the source rows contributing to each window"
+      "en": "Source rows 1 and 2 cover eight distinct bases in the first window. Row 3 covers three of the last five bases."
     }
   },
   "category-fill": {
@@ -133,7 +133,7 @@
     "height": 5.5,
     "dpi": 144,
     "caption": {
-      "en": "Three feature classes with a named fill scale"
+      "en": "Three intervals on R are coloured by their two feature types, gene and repeat."
     }
   },
   "prepared-tables": {
@@ -142,7 +142,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "CDS records selected from a named table in the data collection."
+      "en": "The stored feature table contains g1 at A 60–75 (+) and g2 at B 12–20 (−)."
     }
   },
   "installed-gff": {
@@ -151,7 +151,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Feature rows and original line numbers from the installed GFF3"
+      "en": "Line 7 yields the plus-strand CDS at 13,064–14,554 bp with phase 0."
     }
   },
   "installed-blast": {
@@ -160,7 +160,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Both endpoints and identity in the installed BLAST table"
+      "en": "The first BLAST record pairs query bases 26,298–51,139 with subject bases 7,121–31,959 at 98.612% identity."
     }
   },
   "installed-members": {
@@ -169,7 +169,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Feature IDs in the first recorded group"
+      "en": "File line 1 yields four feature rows, each with group ID 1166."
     }
   },
   "installed-signal": {
@@ -178,7 +178,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Native bedGraph boundaries and the imported inclusive coordinates"
+      "en": "The first pUC19 bedGraph record has 60% GC over bases 1–100."
     }
   },
   "project-residues": {
@@ -187,7 +187,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Residues 2–5 projected onto the reverse-strand pUC19 CDS"
+      "en": "Amino acids 2–3 of the minus-strand CDS project to reference A, bases 40–45."
     }
   },
   "export-size": {
@@ -196,7 +196,7 @@
     "height": 4.330708661417323,
     "dpi": 144,
     "caption": {
-      "en": "A four-sequence plot saved at 160 × 110 mm"
+      "en": "The saved PDF places the two labelled arcs in a 160 × 110 mm drawing area."
     }
   },
   "inspect-source": {
@@ -205,7 +205,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Source endpoints read back from the named layer"
+      "en": "The observed ribbon retains its input interval pair, A 20–40 and B 30–50."
     }
   },
   "first-chord": {
@@ -214,7 +214,7 @@
     "height": 7,
     "dpi": 120,
     "caption": {
-      "en": "One ribbon connects the first observed alignment on these two genomes."
+      "en": "One illustrative ribbon spans 20–40 bp on A and 30–50 bp on B."
     },
     "preview_page": "chord"
   },
@@ -224,7 +224,7 @@
     "height": 5,
     "dpi": 120,
     "caption": {
-      "en": "Three observed alignments join intervals on two full-length sequences."
+      "en": "Two interval pairs span 21 and 6 bases per side on parallel A and B rows."
     },
     "preview_page": "collinear"
   },
@@ -234,7 +234,7 @@
     "height": 7,
     "dpi": 120,
     "caption": {
-      "en": "Two observed HSPs share a query spoke and reach different subject spokes."
+      "en": "A connects to B through a 21 bp interval pair and to C through a 6 bp pair."
     },
     "preview_page": "radial-synteny"
   },
@@ -244,7 +244,7 @@
     "height": 6,
     "dpi": 120,
     "caption": {
-      "en": "Three alignments link the query interval in one column to the subject interval in the other."
+      "en": "The wide and narrow bands both start on the A copy on the left and end on the B copy on the right."
     },
     "preview_page": "sankey"
   },
@@ -254,7 +254,7 @@
     "height": 6,
     "dpi": 120,
     "caption": {
-      "en": "Nine annotated features on the 2,686 bp pUC19 reference."
+      "en": "Two genes share bases 32–40 on R. Their arrows point in opposite directions in separate lanes."
     }
   },
   "first-dotplot": {
@@ -263,7 +263,7 @@
     "height": 6,
     "dpi": 120,
     "caption": {
-      "en": "An alignment segment connects the paired start and end coordinates."
+      "en": "The A → B segment rises from (20, 30) to (40, 50) bp."
     },
     "preview_page": "dotplot"
   },
@@ -273,7 +273,7 @@
     "height": 6,
     "dpi": 120,
     "caption": {
-      "en": "One observed interval pair links a circular overview and a vertical two-sequence view."
+      "en": "A single ribbon connects A 20–40 bp on the circle to B 30–50 bp on the vertical backbone."
     }
   },
   "case-chord": {
@@ -473,7 +473,7 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "en": "The pUC19 ring spans all 2,686 bp."
+      "en": "The 100 bp teaching reference R closes at base 1. The 25, 50 and 75 bp ticks run clockwise."
     },
     "preview_page": "circular"
   },
@@ -483,7 +483,7 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "en": "Three HSPs form three rising segments on the same pair of axes."
+      "en": "Two segments rise. The third falls because its B endpoint lies on the minus strand."
     }
   },
   "fusion-panels": {
@@ -492,7 +492,7 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "en": "A circular MT108731.1 overview beside a linear view of both references."
+      "en": "A (100 bp) occupies the circular panel and B (80 bp) the vertical panel."
     },
     "preview_page": "fusion"
   },
@@ -502,7 +502,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Each line joins the two interval midpoints of one HSP."
+      "en": "The midpoints of the two pairs give position links from A to B at 30 → 40 and 72 → 12 bp."
     }
   },
   "layout-instances": {
@@ -511,7 +511,7 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "en": "Three display rows represent two references. The longest HSP joins the top pair."
+      "en": "The top A copy supplies the 21 bp ribbon and the bottom A copy supplies the 6 bp ribbon. Both end on B."
     }
   },
   "layout-equal": {
@@ -520,7 +520,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Equal display lengths reveal the fraction of each backbone occupied by the same HSP."
+      "en": "A and B have equal displayed widths but their final ticks remain 100 and 80 bp."
     }
   },
   "gc-bars": {
@@ -529,7 +529,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "The first pUC19 interval covers bases 1–100 and contains 60% GC."
+      "en": "Three 33 bp windows on R have signal heights of 2, 6 and 4 arbitrary units."
     }
   },
   "coverage-pair": {
@@ -538,7 +538,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Coverage of MT108731.1 by its three HSPs to MT118296.1, in 10,000 bp windows."
+      "en": "On A the two windows cover 8/10 and 3/5 bases, giving heights 0.8 and 0.6."
     }
   },
   "fixed-features": {
@@ -547,7 +547,7 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "en": "One fixed fill marks all five selected pUC19 intervals."
+      "en": "The same fixed fill marks three intervals at 10–25, 40–55 and 70–85 bp on R."
     }
   },
   "flex-labels": {
@@ -556,7 +556,7 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "en": "The MT108731.1 label moves towards the centre while both backbone radii stay at 1."
+      "en": "A uses an 18 mm label offset. B shows the default offset for comparison."
     }
   },
   "first-backbones": {
@@ -565,7 +565,7 @@
     "height": 7,
     "dpi": 120,
     "caption": {
-      "en": "Two labelled arcs show the full lengths of MT108731.1 and MT118296.1."
+      "en": "A spans 100 bp and B spans 80 bp. Each arc extends to the end of its reference."
     },
     "preview_page": "chord"
   },
@@ -575,7 +575,7 @@
     "height": 7,
     "dpi": 120,
     "caption": {
-      "en": "Arrows mark the selected coding sequences along both backbones."
+      "en": "The gene at A 60–75 bp points forward; the gene at B 12–20 bp points in reverse."
     },
     "preview_page": "chord"
   },
@@ -585,7 +585,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "One HSP joins the two complete reference sequences."
+      "en": "The 100 bp and 80 bp example references are joined by one 21 bp interval on either side."
     }
   },
   "reader-reverse-paf": {
@@ -594,7 +594,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Reverse-strand PAF targets retain their file boundaries and strand."
+      "en": "The first PAF target runs from 7,863 to 17,357 bp in one-based coordinates and keeps its minus strand."
     }
   },
   "evidence-members": {
@@ -603,7 +603,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "The first summary contains the observations from source rows 2 and 1."
+      "en": "Original rows 1 and 3 form the summary A 10–20 to B 20–30. Row 4 remains a single observation."
     }
   },
   "focus-annotation": {
@@ -612,7 +612,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "The lacZα interval has the same strand in its local window."
+      "en": "The minus-strand gene spans A 31–48 on the reference and positions 6–23 in the 26–53 window."
     }
   },
   "alignment-gaps": {
@@ -621,7 +621,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Alignment column 343 is a gap. Fragment position 343 appears in the next column."
+      "en": "In the first Opuntia sequence, column 343 is a gap and T in column 344 has fragment position 343."
     }
   },
   "wrapped-position-query": {
@@ -630,7 +630,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Source base 11,027 is on the displayed line for columns 21 to 40."
+      "en": "OQ646790.1 base 11,018 maps to alignment column 13 on the wrapped line for columns 13–24."
     }
   },
   "measured-stages": {
@@ -639,7 +639,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "The observed ribbon layer reports the availability of each requested stage."
+      "en": "All five stages of the observed layer are available in the snapshot measured at 160 × 110 mm."
     }
   },
   "chord-gene-lanes": {
@@ -648,7 +648,7 @@
     "height": 5.8,
     "dpi": 144,
     "caption": {
-      "en": "OR222515.1 adds observed plus- and minus-strand genes to the two reference arcs."
+      "en": "Overlapping intervals at A 60–75 bp (+) and 65–80 bp (−) occupy separate strand lanes."
     }
   },
   "chord-scoped-colours": {
@@ -657,7 +657,7 @@
     "height": 6.2,
     "dpi": 144,
     "caption": {
-      "en": "Start positions label the first CDS on each reference. Gene fill reads strand and ribbon fill reads identity."
+      "en": "The g1 and g2 labels identify genes. Their fills encode strand, and the two ribbon fills encode identity."
     }
   },
   "circular-split-origin": {
@@ -666,7 +666,7 @@
     "height": 5.2,
     "dpi": 144,
     "caption": {
-      "en": "The T7 promoter occupies 17 bases before the origin and two after it on pETDuet-1."
+      "en": "The T7 promoter spans bases 5,404–5,420 and 1–2 on pETDuet-1, a total of 19 bp around the origin."
     }
   },
   "circular-primer-sites": {
@@ -675,7 +675,7 @@
     "height": 5.2,
     "dpi": 144,
     "caption": {
-      "en": "The two annotated M13 binding intervals flank the EcoRI recognition site in pUC19."
+      "en": "The two pUC19 binding intervals point in opposite directions. The EcoRI cuts lie between them in the 370–490 bp window."
     }
   },
   "circular-cut-detail": {
@@ -684,7 +684,7 @@
     "height": 3.6,
     "dpi": 144,
     "caption": {
-      "en": "Recognition spans bases 396–401. The two cuts lie after bases 396 and 400."
+      "en": "EcoRI recognition spans bases 396–401 on pUC19. Its strand cuts fall after bases 396 and 400."
     }
   },
   "circular-gc-overlay": {
@@ -693,7 +693,7 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "en": "Columns and a line share the same ring and percentage domain on pUC19."
+      "en": "Around R, the same three values rise from 2 to 6 and fall to 4 in one 12 mm band."
     }
   },
   "dotplot-flip-axis": {
@@ -702,7 +702,7 @@
     "height": 4.5,
     "dpi": 144,
     "caption": {
-      "en": "Reversing just the subject axis turns the same rising HSP into a falling segment."
+      "en": "Reversing the B axis makes the segment fall even though both source strands remain positive."
     }
   },
   "dotplot-length-filter": {
@@ -711,7 +711,7 @@
     "height": 5.4,
     "dpi": 144,
     "caption": {
-      "en": "The 1,000-column threshold retains two observed HSPs of 24,856 and 4,412 columns."
+      "en": "The 10-column threshold retains the 21- and 12-column alignments. Colour shows identity and linewidth shows length."
     }
   },
   "dotplot-observed-pairs": {
@@ -720,7 +720,7 @@
     "height": 6.4,
     "dpi": 144,
     "caption": {
-      "en": "Six of the sixteen ordered sequence pairs contain the 32 supplied HSPs."
+      "en": "Only the A → B cell of this two-by-two matrix contains a supplied alignment."
     }
   },
   "fusion-scales-and-guides": {
@@ -729,7 +729,7 @@
     "height": 5,
     "dpi": 144,
     "caption": {
-      "en": "Both views train the accession colour scale together and collect their outside legend."
+      "en": "The named backbone layers share one colour scale for A and B across the arc and row panels."
     }
   },
   "fusion-auto-interval": {
@@ -738,7 +738,7 @@
     "height": 7,
     "dpi": 144,
     "caption": {
-      "en": "The automatically derived detail spans both M13 annotations on the circular pUC19 overview."
+      "en": "Of the two features on R, only 20–35 bp falls inside the automatic 15–40 bp detail."
     }
   },
   "fusion-manual-interval": {
@@ -747,7 +747,7 @@
     "height": 7,
     "dpi": 144,
     "caption": {
-      "en": "A manually prepared detail draws only the two primer-binding annotations in the same window."
+      "en": "The prepared detail marks a single site at 25 bp in R's 15–40 bp window."
     }
   },
   "fusion-character-window": {
@@ -756,7 +756,7 @@
     "height": 4.5,
     "dpi": 144,
     "caption": {
-      "en": "Eight observed letters from OQ646790.1 appear below their 24-column context."
+      "en": "The detail reads ATCCAAGG at bases 11,014–11,021 on OQ646790.1."
     }
   },
   "guide-four-views": {
@@ -765,7 +765,7 @@
     "height": 7.6,
     "dpi": 144,
     "caption": {
-      "en": "One observed HSP shown on arcs, rows, spokes and columns."
+      "en": "The same illustrative interval pair is drawn on arcs, rows, spokes and two columns."
     }
   }
 }

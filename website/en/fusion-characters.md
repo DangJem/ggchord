@@ -2,11 +2,11 @@ A source sequence can provide observed letters at a locus. An existing alignment
 
 ## Register the character-to-source correspondence {#register}
 
-The bundled detail table contains source-positioned bases on OQ646790.1. Take its first 24 rows, map each symbol to its alignment column and use `register_ggchord_alignment()` to attach the recorded source coordinates to the character plot. In this window the first three symbols are A, T and G at positions 11,006–11,008.
+The 24 letters in the script come from the positive strand of OQ646790.1 at 11,006–11,029 bp, at the start of CDS WGH15551.1. The reference is 57,367 bp long. `as_ggchord_alignment()` uses the recorded start and strand to map letters to positions, and `register_ggchord_alignment()` attaches that map to the plot. The first three positions read A, T, G. [See the source case](case-fusion.md#inputs).
 
 ## Read eight actual bases in the detail {#zoom}
 
-Select alignment columns 9–16, recover their source bounds and request `level = "residue"`. The lower panel enlarges 11,014–11,021 bp. Read ATCCAAGG from the boxes and trace them back to the same eight positions in the upper row.
+Give `level = "residue"` the source window 11,014–11,021 bp. Those eight positions correspond to columns 9–16 in the excerpt. Read ATCCAAGG in the detail panel and trace the same letters in the overview.
 
 {{example:fusion-character-window}}
 

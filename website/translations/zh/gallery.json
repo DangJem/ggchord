@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d580ea8c567b652546060ae720d9d57a21f06bb1aaf9c3b8105939c77bca1058",
+  "source_sha256": "aa6f1f88c48be6f3ea614319ff425c10f4b0a5e28af55eed3f3f005c306a7a60",
   "blocks": {
     "0": {
       "source_sha256": "df08745cfdbb25f7db3645323096fd10ae8232581b12cc7d030029637e9a3783",
@@ -17,9 +17,9 @@
       "translation": "上方的 pUC19 案例有九条区间特征，独立参考引物记录为零。与下方的 pETDuet-1 对照，后者包含二十条区间、五条参考引物及 58 条选中的限制性位点记录。点击图可进入[十三张质粒图谱](plasmid-catalog.md#catalogduet)中的对应脚本。\n"
     },
     "6": {
-      "source_sha256": "3396d87546e9d70e3dece05b3a60a5c313ccfefa02887c9e911b83e54b8d3055",
+      "source_sha256": "40536fd150beb95aa4c65aea4b9021d3889f7546978c5cba241fcaf16f34f925",
       "status": "reviewed",
-      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R)记录各个完整案例的组装过程。图旁的简例以较少数据展示同一类绘图操作；精确复现脚本保留选中的数据、视觉设置及导出尺寸。\n"
+      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R)记录各个完整案例的组装过程。想先试一个图层或坐标系，可以打开图旁的简例。要复现此处的整图，可运行完整案例脚本，其中保留了所用记录、显示设置和导出尺寸。\n"
     }
   }
 }

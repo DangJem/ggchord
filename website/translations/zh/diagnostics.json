@@ -1,5 +1,5 @@
 {
-  "source_sha256": "feb0e79659be567b990937a0cffe4f636f209d1cc974abc7884e94512d93d911",
+  "source_sha256": "a357915a6b1a549c156e077a942c2fd46c0fc31d5d6008e3daa21fd6a7ca9e2f",
   "blocks": {
     "0": {
       "source_sha256": "23de8c72db37af8625fb5170fbfb44ea526dd670cc4bad0e32a43afe441a3dfa",
@@ -12,9 +12,9 @@
       "translation": "## 查回特定图层使用的数据 {#source}\n"
     },
     "2": {
-      "source_sha256": "36b10371ec9b6f1518d8545afb2d679a66bc048b550ae7ad09e0da61c16f142e",
+      "source_sha256": "4e8810de17d459ea97b88bebd6a1db4ead2a609e17db16de26b16caa48b884d6",
       "status": "reviewed",
-      "translation": "为连带图层指定标识，导出其来源表。将两个参考名及四个端点与原始比对核对；这一步可先于标签布局测量。对筛选或合并得到的数据，还可以查[来源报告](evidence-operations.md#members)寻找原始成员。\n"
+      "translation": "把带状连接层命名为 `observed`，再取出它的来源表。其中唯一一行应仍连接 A 的 20–40 和 B 的 30–50。沿着这四个端点即可在后续阶段辨认该记录。\n"
     },
     "4": {
       "source_sha256": "112e84c17bd04376e2dfd9c594adff20f90e1404689e24fa1f3ed53859667fd4",
@@ -22,9 +22,9 @@
       "translation": "## 在同一设备上追踪五个阶段 {#stages}\n"
     },
     "5": {
-      "source_sha256": "3d04f20e4aa18f61c61a3f8cad37d7cbe53e9d17a81067acfa3fecd58fad6dd5",
+      "source_sha256": "f4a4106e91c103d3ceb396eada835869cf6883ff482b4e9663a9ee88d80a7df1",
       "status": "reviewed",
-      "translation": "脚本按 160 × 110 mm 的 PDF 测量图形，再从同一快照导出具名图层的五个阶段。访问各表前先查看 `stage_status`。可用的表也可能为零行；无法取得或不适用的阶段另有状态说明。\n"
+      "translation": "按 160 × 110 mm 的 PDF 尺寸测量同一张单带图，再从这份快照导出 `observed` 层的五个阶段。结果中的每一行给出图层、阶段和可用状态，几何结果对应这次测量的布局。\n"
     },
     "7": {
       "source_sha256": "1bfa62b297e67d378db521aac4db2834396cf0d8d0c35be843cf914cd78bfbc8",

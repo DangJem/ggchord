@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b7eed291e93b7f816610bd21d92caf7f77f613d63449dc59d2629b9597a7df76",
+  "source_sha256": "b9d2e347a26ab557fa440f6a271621f6c33031b0f4d9ae4ecfde6dc558ab6673",
   "blocks": {
     "0": {
       "source_sha256": "6501fcb2391de328616ea74964711c6fa83ddf61b15f3843ce192e600e8b9a4a",
@@ -37,9 +37,9 @@
       "translation": "## 先试画简图 {#small-example}\n"
     },
     "11": {
-      "source_sha256": "205ef5dc89dd97b14a08fa17771b5f9a19569670cb3799710e05b7839905b297",
+      "source_sha256": "4b7289cd514edb909b11f78e6652998639aad88fdfcf9bc3bfb88502b1b98613",
       "status": "reviewed",
-      "translation": "先在[单线段比对点图](dotplot.md)中逐一核对四个端点坐标，再回到完整矩阵。\n"
+      "translation": "先用[单线段点图](dotplot.md)在示意参考 A 和 B 上找到四个端点坐标，再回到完整矩阵追踪一条实际 HSP。\n"
     },
     "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",

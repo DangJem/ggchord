@@ -1,18 +1,18 @@
-For the ordered pair MT108731.1 → MT118296.1, the [source BLAST table](evidence-operations.md#validate) records seven HSPs. The teaching dataset `ribbon_data_example` retains three for this pair. Draw them as intervals and then as points to see how much of each observation survives.
+A connection row identifies two references and one interval on each. These illustrative pairs let you compare a ribbon with a line between two derived points. [Inspect real alignment evidence](evidence-operations.md#validate).
 
 ## Keep both interval spans {#intervals}
 
-First follow a single ribbon across the circle. On the query the two ends are 26,298 and 51,139 bp. On the subject they are 7,121 and 31,959 bp. Keep the accessions and four interval bounds together when selecting rows.
+Follow the ribbon from A at 20–40 bp to B at 30–50 bp. Read both reference names together with their four bounds.
 
 {{example:first-chord}}
 
-Now draw the three records on parallel backbones for easier comparison. The shortest ribbon spans 302 bases on each reference. Use the strand fields to retain the biological direction while supplying ordered bounds.
+Add a second row linking A at 70–75 bp to B at 10–15 bp. Its six-base span on either side makes it narrower than the first ribbon, which covers 21 bases per side.
 
 {{example:paired-ribbons}}
 
 ## Join the midpoints of the same observations {#points}
 
-Average each start and end, then round down to a base position. `geom_link_line()` reads `qpos` and `spos`. Each line now carries one position at either end. To recover the width of a match later, retain the original HSP table.
+Average each interval's start and end, rounding down. `geom_link_line()` joins `qpos` to `spos`. This gives 30 → 40 for the first row and 72 → 12 for the second. The original table retains the widths.
 
 {{example:link-midpoints}}
 

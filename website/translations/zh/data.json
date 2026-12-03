@@ -1,10 +1,10 @@
 {
-  "source_sha256": "60d91c16df20d139bd8e2c8318648a31c77ea3b885278da9d52afb4f3eb39471",
+  "source_sha256": "d89dc376e6f13ad1a9ada6e2b047b879c74d35985e3db5e159d041d419b89cad",
   "blocks": {
     "0": {
-      "source_sha256": "d1652b3f795863dd777f14974d118c4d47050bda9876a798f5184c9386aa09c8",
+      "source_sha256": "d4b45bb0d9e9f86de2ee9ea0051dae21314eeb013ed2a6019b109f4659e5143e",
       "status": "reviewed",
-      "translation": "选表时先问一行代表什么。参考表的一行是一条完整序列。特征、信号与字符各占据参考上的位置；连接要在两端分别定位。以下记录来自随包噬菌体比较、注释和 pUC19 信号。\n"
+      "translation": "以下教学表使用两条参考序列，A 长 100 bp，B 长 80 bp。特征表每行属于一条参考序列，连接表每行指明两端的位置。最后一个示例把这两条参考、两个基因和一对区间放入同一数据集合。\n"
     },
     "1": {
       "source_sha256": "e90a866ec605aff7709f51b4ca765e9c9af3c2dd3896a947212c3b62886f4e30",
@@ -39,7 +39,7 @@
     "9": {
       "source_sha256": "5543de358750b8cc5b9446b354e529fd53bd8215cf1aade4fa6a1e351f8997bd",
       "status": "reviewed",
-      "translation": "| accver | 全长（bp） |\n"
+      "translation": "| accver | length（bp） |\n"
     },
     "10": {
       "source_sha256": "68d5d2430e1e4dc47e0eeaf3a4988a6b73e5693f9bca7889f13cb717ff83317a",
@@ -47,14 +47,14 @@
       "translation": "| --- | ---: |\n"
     },
     "11": {
-      "source_sha256": "96b512fa598e5cc84980e1d5de9672c7b010aac4415aa66118453591e5c1a991",
+      "source_sha256": "3b76cfc3544670c6f1ec7f39c515f332b0c18fa3136483aa1694c91b92e85327",
       "status": "reviewed",
-      "translation": "| MT108731.1 | 64,323 |\n"
+      "translation": "| A | 100 |\n"
     },
     "12": {
-      "source_sha256": "86ed423556f0e78a5680694e71ccb4ce7f3824100872c118fec107528f6e265e",
+      "source_sha256": "60d7ad10495514d36936b38070d0ea842a15cf7a0a8a17ac2c02aba855b9be28",
       "status": "reviewed",
-      "translation": "| MT118296.1 | 32,090 |\n"
+      "translation": "| B | 80 |\n"
     },
     "13": {
       "source_sha256": "37187fc6c1f3ae8e563f55540e51539eb1c4acf015df4f3c20a71b8c40f88438",
@@ -97,176 +97,181 @@
       "translation": "| `feature_id`、`strand`、`type` | 注释 | 来源记录的特征身份、生物学链向及类别。 |\n"
     },
     "23": {
-      "source_sha256": "1b842fc3ef677c03d06037daea2e272603d01ad8683431b168aec581614ab6fa",
+      "source_sha256": "d26dc2297d884ba72006701ee124c45128aaa573ec0a4c84456ef81bb1c8d85f",
       "status": "reviewed",
-      "translation": "| accver | start (bp) | end (bp) | strand | feature_id | type |\n"
+      "translation": "| accver | start（bp） | end（bp） | strand | feature_id |\n"
     },
     "24": {
-      "source_sha256": "ebff03913a0e6f00ef50b5d70c2023e3b0e2e0e39e6a0fa306e9a191fe0511c8",
+      "source_sha256": "8ba35b98212605faf367505dd3b59656750148b7806efb99d900c5e051231e76",
       "status": "reviewed",
-      "translation": "| --- | ---: | ---: | --- | --- | --- |\n"
+      "translation": "| --- | ---: | ---: | --- | --- |\n"
     },
     "25": {
-      "source_sha256": "d7a8e3035a36371e10d1dab8ee6853732ed076e24c2607e2fe893e0625f30573",
+      "source_sha256": "9f638d1e3724f6a7ba5dde37eac62091e67c0b6c766dc4d6d10b1ff3edc4112c",
       "status": "reviewed",
-      "translation": "| MT108731.1 | 13,064 | 14,554 | + | cds-QIQ63803.1 | CDS |\n"
+      "translation": "| A | 60 | 75 | + | g1 |\n"
     },
     "26": {
-      "source_sha256": "a56fc804b69d9356b4e096022e8fdd0e6c5d6f404eb7cb3a38fdcfc9948d932d",
+      "source_sha256": "bf68a5b24ee57c5ccb172ce7a932b0f6d089bfb45e929aea8a0923e884a5ebb5",
       "status": "reviewed",
-      "translation": "这条 CDS 来自随包 GFF3，含两端共 1,491 bp。即使标签只选一个子集，也可以沿用特征层中的 `feature_id`。\n"
+      "translation": "| B | 12 | 20 | - | g2 |\n"
     },
     "27": {
+      "source_sha256": "73f9f3213bf89464e6fb125fb813efe9b8d7b2726d78c0d216c97b3e6242cb85",
+      "status": "reviewed",
+      "translation": "两端均计入时，g1 长 16 bp，g2 长 9 bp。链方向区分两个基因的生物学方向。标签层可沿用同一个 `feature_id` 标识相应基因。\n"
+    },
+    "28": {
       "source_sha256": "4428f5b5d1f49c8517f72dcbbff177ce7864f5a74fe1985fc3a989e0bf992d39",
       "status": "reviewed",
       "translation": "## 建立两个区间的对应 {#alignments}\n"
     },
-    "29": {
+    "30": {
       "source_sha256": "c0e267751336ebdf57ad881ed6c46c5ae9a8e74253b9e4802cc1219516662ea7",
       "status": "reviewed",
       "translation": "| 字段 | 角色 | 含义 |\n"
     },
-    "30": {
+    "31": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "31": {
+    "32": {
       "source_sha256": "7b722e1b4c32ab22e4df15d8cc60856dba41d09ebeb3177cd645c0d6730a4ed8",
       "status": "reviewed",
       "translation": "| `qaccver`、`saccver` | 必需 | 查询端和目标端的参考标识。 |\n"
     },
-    "32": {
+    "33": {
       "source_sha256": "d488149d73e2c8c2f66924982896d7c551cb522ff8a2fa5996de3e3595132150",
       "status": "reviewed",
       "translation": "| `qstart`、`qend`、`sstart`、`send` | 表示区间时必需 | 规范化比对两端的下界和上界，两端均计入。 |\n"
     },
-    "33": {
+    "34": {
       "source_sha256": "11952952ba2fa403537483da5ddd43ed1c61b7ff619f4bd98b215f7c6916a3ed",
       "status": "reviewed",
       "translation": "| `qstrand`、`sstrand`、`pident` | 据来源提供 | 两端各自的生物学链向及实测一致性百分比。 |\n"
     },
-    "35": {
-      "source_sha256": "2e0b4c9f16153d9d7d3bb05bad8d93a47ffbe7aa2ee19bf2ce592400ca34e122",
-      "status": "reviewed",
-      "translation": "| qaccver | qstart | qend | saccver | sstart | send | pident (%) |\n"
-    },
     "36": {
-      "source_sha256": "fa76794e0bac5598ca623d43bcaef0e5af1930bdb1018d916e9829a482e1b393",
+      "source_sha256": "dd501b97d4d72c80af13088b9fc5060b22649dd57ffae626f9e83cd53d2d2188",
       "status": "reviewed",
-      "translation": "| --- | ---: | ---: | --- | ---: | ---: | ---: |\n"
+      "translation": "| qaccver | qstart | qend | saccver | sstart | send |\n"
     },
     "37": {
-      "source_sha256": "9fd814e556bbe4233bf20b6943a8cc4a649b474688887f121808ffedbc73e28d",
+      "source_sha256": "67fc835bafa6e3f5e12b2418a7012071078a64ceee17d5f0ebcce4feebbbabc5",
       "status": "reviewed",
-      "translation": "| MT108731.1 | 26,298 | 51,139 | MT118296.1 | 7,121 | 31,959 | 98.612 |\n"
+      "translation": "| --- | ---: | ---: | --- | ---: | ---: |\n"
     },
     "38": {
-      "source_sha256": "fb62e950e20efd72541de64d7bc61566cbb8108b06aaaf199bf10de69130207a",
+      "source_sha256": "6d6c8860e6c73fd4607ba3771127a6d51fff5f456078a0de980d03d89f9158cb",
       "status": "reviewed",
-      "translation": "这些数值来自随包 BLAST 表的第一条 HSP。读取后可从链列取得方向，来源列保留原始端点。[检查一个反向记录](import-relations.md#reverse)。\n"
+      "translation": "| A | 20 | 40 | B | 30 | 50 |\n"
     },
     "39": {
+      "source_sha256": "0803da7fe3fa1e2ea039a7238ebcabf72e44562ae3f07b1c784ed510ada5d1f9",
+      "status": "reviewed",
+      "translation": "一条带状连接在 A 上覆盖 20–40 bp，在 B 上覆盖 30–50 bp，两端区间均长 21 bp。有些文件将方向单独记录，可[对照一条反链记录](import-relations.md#reverse)。\n"
+    },
+    "40": {
       "source_sha256": "b1dea0b081187e17b9b9ad80fce4ae3a3c64112ac2a887e67f6e472930b45d4d",
       "status": "reviewed",
       "translation": "## 连接两个独立位置 {#points}\n"
     },
-    "41": {
+    "42": {
       "source_sha256": "c0e267751336ebdf57ad881ed6c46c5ae9a8e74253b9e4802cc1219516662ea7",
       "status": "reviewed",
       "translation": "| 字段 | 角色 | 含义 |\n"
     },
-    "42": {
+    "43": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "43": {
+    "44": {
       "source_sha256": "11ca7d255a92604cb0c0d983255139d03b02c06134656ffed26c5cdb8cdd7704",
       "status": "reviewed",
       "translation": "| `qaccver`、`qpos` | 第一端 | 参考标识和单个位置。 |\n"
     },
-    "44": {
+    "45": {
       "source_sha256": "febfe341de1ee36ba17e79a95cafb45aff3f91769bb7209026bc7bb8b475772a",
       "status": "reviewed",
       "translation": "| `saccver`、`spos` | 第二端 | 采用相同单位的参考标识及单个位置。 |\n"
     },
-    "46": {
+    "47": {
       "source_sha256": "c5c70fa3f0c8afab02be94e30bed2b7574237781a7924d4b8a35c1c65f35a292",
       "status": "reviewed",
-      "translation": "| qaccver | qpos (bp) | saccver | spos (bp) |\n"
+      "translation": "| qaccver | qpos（bp） | saccver | spos（bp） |\n"
     },
-    "47": {
+    "48": {
       "source_sha256": "b8282b01ae85d908f38e83ed1c2b06d5f6aceda520f8a1dd891b4f58f4771029",
       "status": "reviewed",
       "translation": "| --- | ---: | --- | ---: |\n"
     },
-    "48": {
-      "source_sha256": "e23d07aacc70c97727db19555ee975bca78236db9323afb101c0e6af04583146",
-      "status": "reviewed",
-      "translation": "| MT108731.1 | 38,718 | MT118296.1 | 19,540 |\n"
-    },
     "49": {
-      "source_sha256": "a214016d718ce306546f0a8c6e98609e06b72e8da9070fe6f035409fa506dee1",
+      "source_sha256": "c11599fa2cc6383a674e694a3e3876fc7ac695c105cf8b5caf0872fb20ea8546",
       "status": "reviewed",
-      "translation": "这两个位置均由上一条 HSP 的区间**取中点再向下取整**得到。将区间转成连线时，应记下这一推导。线显示两个代表位置，连带还可显示两端完整的区间跨度。\n"
+      "translation": "| A | 30 | B | 40 |\n"
     },
     "50": {
+      "source_sha256": "c876631b886a11d17de7363a724b9998dd537ba779d79a945982cd57456e3fb4",
+      "status": "reviewed",
+      "translation": "20–40 的中点是 30，30–50 的中点是 40。连接两个位点即可显示它们的位置。如果图中还需要两端的跨度，可使用上面的一对区间。\n"
+    },
+    "51": {
       "source_sha256": "3c8a37d6e5c4b6830a388eca03e0be8b74a1857bca60540a099906bf369d9c32",
       "status": "reviewed",
       "translation": "## 保存实测值或比对字符 {#measurements}\n"
     },
-    "52": {
+    "53": {
       "source_sha256": "ab134f6220aba3d8bdbd09120a617cbb7e8cf2b70a0003aca7c7b15c19a04b47",
       "status": "reviewed",
       "translation": "| 字段 | 数据角色 | 含义 |\n"
     },
-    "53": {
+    "54": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "54": {
+    "55": {
       "source_sha256": "8481906ce9a634004786949ce93d3ee0c5548ed430c5c9ba2f2e4cd8d99c193a",
       "status": "reviewed",
       "translation": "| `accver`、`start`、`end`、`value` | 区间测量 | 实测值、来源窗口以及相应测量单位。 |\n"
     },
-    "55": {
+    "56": {
       "source_sha256": "3d70a775984b61beeb2212f71206fcdacfb1cbaf382629a3f9ea106c323d1012",
       "status": "reviewed",
       "translation": "| `accver`、`alignment_column`、`symbol` | 字符比对 | 比对行标识、列号以及实际字符（包括缺口）。 |\n"
     },
-    "57": {
-      "source_sha256": "49750d2f914b26a368cdc97db43e6ff6c3f46120f131b70ae38cedcace069756",
-      "status": "reviewed",
-      "translation": "| accver | start (bp) | end (bp) | GC (%) |\n"
-    },
     "58": {
+      "source_sha256": "88bab68582abf42782c794f9fff87d754a345a80a1de112ff18fc685fe6f9f1d",
+      "status": "reviewed",
+      "translation": "| accver | start（bp） | end（bp） | value（任意单位） |\n"
+    },
+    "59": {
       "source_sha256": "b011617c27b69ea99d7d58f0bc7363e52f04add28fec4bf4be3e5d17d5547f40",
       "status": "reviewed",
       "translation": "| --- | ---: | ---: | ---: |\n"
     },
-    "59": {
-      "source_sha256": "6e7e8d3cb1b4a4d3cd20ee37f1803e4e5923dba01c082b5ce544c7f9e03bf467",
-      "status": "reviewed",
-      "translation": "| pUC19 | 1 | 100 | 60 |\n"
-    },
     "60": {
-      "source_sha256": "3e3e83f6765fb39477981013ccfe3240e0321ba9f613f91814bb9f61cea2a6ef",
+      "source_sha256": "1785081f1c0bafe569fbbf9e4fe60edf53be76703bd9ffbb74a8cea40c27e890",
       "status": "reviewed",
-      "translation": "窗口值可以像这条 bedGraph 记录一样来自已有测量。选择统计分母前可阅读[信号和计数](import-signals.md)；要查看真实字符和缺口，参见[已对齐 FASTA 示例](residue-positions.md)。\n"
+      "translation": "| A | 1 | 10 | 3 |\n"
     },
     "61": {
+      "source_sha256": "73d54df5d3131a6f8c9d11de935eb5c05bc8cb13cf165b65abec749ac14cf3ca",
+      "status": "reviewed",
+      "translation": "这里用 3 表示 1–10 bp 区间内的示意信号。[实测 GC 窗口](import-signals.md)展示了文件中带单位的数值。字符记录保存单个比对列及该列的符号，例如[第 343 列的缺口](residue-positions.md)。\n"
+    },
+    "62": {
       "source_sha256": "ed08f14b7bcee36bfec2a6b4936d790764a5f1150ed64085b6568fe377d8d81d",
       "status": "reviewed",
       "translation": "## 把观测交给相应图层 {#prepared}\n"
     },
-    "62": {
-      "source_sha256": "906ee4d5926d2e35304ef4061d0accedf1b524b072329c6af12a141de8edd128",
+    "63": {
+      "source_sha256": "80247ddec22511b4c24d23fe159a6034f4e30bd839d881fcb670c207831e2c90",
       "status": "reviewed",
-      "translation": "数据集合可保存参考及具名的观测表。示例选取两条参考上的编码记录，把它们登记在 `features$cds`，再打印这个分量的前四行。绘图时可将该表作为相应图层的数据。\n"
+      "translation": "集合将两个特征行保存在 `features$genes`，将区间对保存在 `links$matches`。取出相应的命名表即可检查其中的行，或把它用作图层数据。\n"
     },
-    "64": {
+    "65": {
       "source_sha256": "5b95463c4f1f8dac3b27b4c9228ee6829d2ec6981de9ff5e5247ce33936bf029",
       "status": "reviewed",
       "translation": "[画第一张图](installation.md#layers) · [读取序列与注释](import-sequences.md) · [追踪筛选后的证据](evidence-operations.md)\n"

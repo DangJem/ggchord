@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7acbb7a9994b94cf1821dbfa7950fdc24e481d6dcf02a35bdd50be4035eb6dbd",
+  "source_sha256": "3d8ada60fd6b9184f538ccbccc19f663a10c5de097bcc9ae900dba86b1755bb6",
   "blocks": {
     "0": {
       "source_sha256": "43cfde2cc865e18623f6f1a8774f8abf6e22c61e78d74e0437e8ac23084ecc4d",
@@ -37,9 +37,9 @@
       "translation": "## 先试画简图 {#small-example}\n"
     },
     "11": {
-      "source_sha256": "73036750d699976f5efc67f4ddba1c7e9ac5996c78752ce2ab97e44f831540e4",
+      "source_sha256": "eee2c1041917b480e1f19c95a60b62c92bc3ad89b8ed33827a3fa848fe8adf00",
       "status": "reviewed",
-      "translation": "在[辐条示例](radial-synteny.md)中为查询序列增加第二条目标序列，使用 Reference 图例辨认骨架。\n"
+      "translation": "在[辐条示例](radial-synteny.md)中追踪从 A 到 B、C 的两对示意区间，再回到完整图，对照参考图例查找具名基因组。\n"
     },
     "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",

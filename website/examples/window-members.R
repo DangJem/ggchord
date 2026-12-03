@@ -1,21 +1,13 @@
 library(ggchord)
-library(ggplot2)
 library(dplyr)
 
-reference <- seq_data_example |>
-  filter(accver == "MT108731.1")
-intervals <- ribbon_data_example |>
-  filter(qaccver == reference$accver) |>
-  transmute(accver = qaccver, subject = saccver,
-            start = pmin(qstart, qend), end = pmax(qstart, qend))
-
+reference <- data.frame(accver = "A", length = 15)
+intervals <- data.frame(accver = "A", start = c(2, 5, 12), end = c(6, 9, 14))
 plot <- ggchord(reference) +
   geom_seq() +
-  stat_coverage(data = intervals, binwidth = 10000, id = "windows") +
-  facet_wrap(vars(subject)) +
+  stat_coverage(data = intervals, binwidth = 10, id = "windows") +
   coord_collinear()
 
 layout <- export_ggchord_layout(plot, layers = "windows", stages = "statistic")
 layout$statistic[[1]]$data |>
-  select(subject, window_start, window_end, covered, denominator, coverage, source_rows) |>
-  filter(subject == "MT118296.1")
+  select(window_start, window_end, covered, denominator, coverage, source_rows)

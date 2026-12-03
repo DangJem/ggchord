@@ -20,7 +20,7 @@
 
 ## 先试画简图 {#small-example}
 
-在[辐条示例](radial-synteny.md)中为查询序列增加第二条目标序列，使用 Reference 图例辨认骨架。
+在[辐条示例](radial-synteny.md)中追踪从 A 到 B、C 的两对示意区间，再回到完整图，对照参考图例查找具名基因组。
 
 {{preview:first-radial}}
 

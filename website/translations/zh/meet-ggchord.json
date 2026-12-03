@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cb877af0efa2fbb9b47b1d0963806fb1bf42628e53618a520c252f5356d0a6fb",
+  "source_sha256": "02792ac22b5d72efabd983a715e1d362d9412aaa26269d34c356ac3cfcd8120d",
   "blocks": {
     "0": {
       "source_sha256": "7689a1d2e600635f9ffee5383d53556fda3d3f5d2572466aae3f75f127347569",
@@ -62,19 +62,19 @@
       "translation": "| --- | --- |\n"
     },
     "14": {
-      "source_sha256": "43b107868b1d30211560caa4b0fbefa33b55098f9f443665e3cd136375bc3651",
+      "source_sha256": "928a387fc6509f04750a4f8abf0a29fcccccc0cfbb5a015ac4105621da2100d8",
       "status": "reviewed",
-      "translation": "| 多条参考之间哪些区段相互对应？ | [多序列关系](chord.md)从两个完整基因组上的一条匹配开始。 |\n"
+      "translation": "| 多条参考之间哪些区段相互对应？ | [多序列关系](chord.md)从参考 A 上的一段区间追踪到参考 B 上的匹配区间。 |\n"
     },
     "15": {
-      "source_sha256": "7e551f81f4fda2f159dbdb1e9992d5d0620d0614b373f5b196e11a687a8486de",
+      "source_sha256": "aec8a020c09ef1b49428cd93a7ac86dbcdc5f3db66415aa7ef57e9e55695004f",
       "status": "reviewed",
-      "translation": "| 一条质粒上有哪些注释？ | [单序列圆图](circular.md)沿同一个环排列注释和实测窗口。 |\n"
+      "translation": "| 一条质粒上有哪些注释？ | [单序列圆图](circular.md)从教学圆环上的两个区间开始，进而阅读完整的 pUC19 图谱。 |\n"
     },
     "16": {
-      "source_sha256": "4cb255cf8ed7ceb9c2efc3ad529162020830b49b25658b8f148dec5b5c02c3da",
+      "source_sha256": "22378d19477983c417705c947f19fe3d167b18852d91719b570226a8206855fb",
       "status": "reviewed",
-      "translation": "| 比对程序报告了哪些匹配，它们的方向如何？ | [比对点图](dotplot.md)在两条轴上追踪每个实测片段。 |\n"
+      "translation": "| 比对程序报告了哪些匹配，它们的方向如何？ | [比对点图](dotplot.md)演示如何在两条轴上读出一个比对片段。 |\n"
     },
     "17": {
       "source_sha256": "b0e23f713f2d7c71ebeaef7da02c1c3001d105e7dfc1b3551b3453b0a285a37c",

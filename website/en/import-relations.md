@@ -2,13 +2,21 @@ Decide whether one input row describes two locations, a local alignment, or a me
 
 ## Inspect the first BLAST alignment {#alignments}
 
-The installed tabular BLAST file records local matches of MT108731.1 against MT118296.1. The first line has a query interval of 26,298–51,139 bp and subject interval of 7,121–31,959 bp, with 98.612% identity. Use the full reference lengths from a separate table when they are absent from the file.
+The first line of the installed BLAST table gives the pair, percentage identity, alignment length, mismatches, gap openings, query bounds, subject bounds, E-value and bit score. The query spans bases 26,298–51,139 on MT108731.1 and the subject spans 7,121–31,959 on MT118296.1. The identity in the third field is 98.612%.
+
+```text
+MT108731.1	MT118296.1	98.612	24856	314	25	26298	51139	7121	31959	0.0	43960
+```
 
 {{example:installed-blast}}
 
 ## Separate strand from ordered coordinates {#reverse}
 
-`read_blast()` preserves the four original endpoints as `source_qstart`, `source_qend`, `source_sstart` and `source_send`. The plotting endpoints increase on each reference, while `qstrand` and `sstrand` carry the directions. In PAF, orientation is stored separately from the half-open boundaries. Inspect the first reverse-strand target in a real PAF file below.
+In PAF the five leading fields give the query ID, length, bounds and relative strand. The next four describe the target. The first record below shows the 12 mandatory fields, with its optional tags omitted. Compare the minus sign and raw target bounds with the output.
+
+```text
+BVI_023A	19600	1727	11139	-	Cflag_017A	21485	7862	17357	9214	9560	60
+```
 
 {{example:reader-reverse-paf}}
 
@@ -16,7 +24,11 @@ The raw target bounds 7,862 and 17,357 convert to 7,863–17,357 inclusive; the 
 
 ## Inspect group membership before constructing pairs {#members}
 
-The first group in this plant dataset has four members. A membership table supplies their IDs and file lines. To draw links you also need each feature's location and a documented decision about which members to connect.
+One line contains group 1166 followed by its four plant feature IDs. The reader returns one membership row per feature, all from file line 1. To draw pairs you also need feature locations and a rule specifying which members to connect.
+
+```text
+1166	AT1G50920	AT1G10300	AT1G80770	AT3G23860
+```
 
 {{example:installed-members}}
 

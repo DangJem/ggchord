@@ -20,7 +20,7 @@
 
 ## 先试画简图 {#small-example}
 
-在[双行示例](collinear.md)中先比较一对序列，再回到完整图查看跨行连接。
+先用[双行示例](collinear.md)比较示意参考 A 和 B 上一宽一窄的区间，再回到完整图追踪跨越间隔行的实际区间。
 
 {{preview:first-collinear}}
 

@@ -1,10 +1,10 @@
 {
-  "source_sha256": "9b9ee1f134b7dbbbfe1dcf9ba1e4e95b1c10e6069e5fb5647b3fbfee8caeb775",
+  "source_sha256": "f48c90d78aa33ec9b9eb9abe08d4491b3c620ad5a16846558b0d5a57e9eaab8c",
   "blocks": {
     "0": {
-      "source_sha256": "2dcf0cb288f8123aaf1182073fb0e65de6f95c16c3406e91a375f550898bf697",
+      "source_sha256": "a587225437a1035a02ab7a0059bd2032d1c56ca3d58e936ea692cdc1bea538bd",
       "status": "reviewed",
-      "translation": "先说清图上哪一样东西应当改变，就容易找到应调整的组件。下面两次都使用相同的 pUC19 注释：先看位置，再利用记录中的类别解释颜色。\n"
+      "translation": "在 100 bp 的参考序列 R 上把相同的三个区间画两次。先统一指定填色，再将每个区间的类别映射到填色，并读取相应图例。\n"
     },
     "1": {
       "source_sha256": "1d245355797ebce70957620f85f744753ccbbef56171583e2e4bcd9470b7a237",
@@ -12,9 +12,9 @@
       "translation": "## 提供观测并画出范围 {#layers}\n"
     },
     "2": {
-      "source_sha256": "46d07fa72173f002c46dca4a43efbd917f88141751106e5b04e5332ef626f74b",
+      "source_sha256": "b4dbe3423f2f37dcf44813db82f6604b5a548b088463eae9d3424dbcd5b48fd2",
       "status": "reviewed",
-      "translation": "参考表给出完整环形序列，特征图层另行提供区间表。示例给所有区间相同的固定填色，位置和长度取自表格。图层继承图级数据时得到的是交给 `ggchord()` 的表。空图上的骨架层可以声明坐标参考，观测层仍可携带自己的表格。\n"
+      "translation": "图层接收 R 上的 10–25、40–55 和 70–85 三个区间。每个特征的宽度由端点决定。在 `aes()` 外指定一种填色，三个区间便使用同一种颜色。\n"
     },
     "4": {
       "source_sha256": "3e3984b4a59d0a49df81257670b94feb919dd0c4a1feb24576c4220f34520ab4",
@@ -22,9 +22,9 @@
       "translation": "## 改变映射并阅读图例 {#scales}\n"
     },
     "5": {
-      "source_sha256": "1852392864fbff6e2be1b7006fc4b8f349afce76ac8bf534618c5012f21690a5",
+      "source_sha256": "4509fbff92ed8fa1560499c4d2fe38ef252f01703cb5645057d7c5cc0146a5fc",
       "status": "reviewed",
-      "translation": "将 `fill` 映射到实测 `type` 列，再应用具名颜色。同一区间的形状和位置保持一致，图例给出它所属的类别。固定颜色可以直接设置在几何图层；差异来自数据时，在 `aes()` 中映射相应列。\n"
+      "translation": "把 `fill` 映射到 `type`。第一段和第三段都是基因，使用同一种颜色；中间一段是重复区，使用另一种颜色。命名调色板让类别与图例条目逐一对应。\n"
     },
     "7": {
       "source_sha256": "80edb445ca92400c09cd6b2d2dd057284de1b5e1c269d08859b3d5e1fd8e9c42",

@@ -1,8 +1,15 @@
-A local alignment segment specifies the two spans covered by a match. To identify the character at a particular column, read an actual aligned string or an explicitly registered sequence. Two examples below use different evidence: gapped Opuntia fragments and a mapped coding sequence from the Fusion figure.
+An alignment span gives the bounds of a match. To inspect individual characters, start with an aligned string or a sequence whose source coordinates are known. The two excerpts below come from the installed Opuntia alignment and the OQ646790.1 reference FASTA.
 
 ## Find the first gap in an aligned FASTA {#gap}
 
-Read the installed Opuntia alignment with the DNA alphabet. In the first row, alignment column 343 is a gap. Keep that column when comparing rows. Its source position is missing, and the next character, T, occupies column 344 but position 343 in this fragment.
+These two rows show only columns 338–348 of the installed alignment. The script reads the full file and displays columns 341–345 of the first row. Its column 343 is a gap with no source position. T in column 344 is base 343 of that fragment.
+
+```text
+>gi|6273285|gb|AF191659.1|AF191
+CCTAA-TGATC
+>gi|6273287|gb|AF191661.1|AF191
+CCTAT-GATCC
+```
 
 {{example:alignment-gaps}}
 
@@ -10,8 +17,8 @@ The file supplies fragment strings. Without a genomic start and strand, the read
 
 ## Query a position on a wrapped display {#query}
 
-The Fusion example includes 60 real bases with a source accession and position for every cell. Display them in lines of 20 columns, register the plot and measure it once. Query the source coordinate of alignment column 22, then pass the returned instance ID back into the same measured layout.
+The 24 letters below are the forward-strand bases 11,006–11,029 of OQ646790.1, copied from `examples/fasta/OQ646790.1.fna`. Supply the first source base and strand, wrap every 12 columns and measure the registered plot. Use the same snapshot for both queries. [Source files and checksums](../../data-raw/website-data-sources.tsv).
 
 {{example:wrapped-position-query}}
 
-On OQ646790.1, source base 11,027 appears in the displayed instance for columns 21–40. Use the returned ID when several copies of a source can match. For a pure source-to-column lookup without a drawing, [query the alignment table](../../man/map_alignment_position.Rd). [Explore the six-panel figure](case-fusion.md).
+Source base 11,018 is column 13, the first character on the second line. The returned instance ID identifies the line for columns 13–24. For a source-to-column lookup on the data alone, [query the alignment table](../../man/map_alignment_position.Rd). [Explore the six-panel figure](case-fusion.md).

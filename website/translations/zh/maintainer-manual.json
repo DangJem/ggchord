@@ -1,5 +1,5 @@
 {
-  "source_sha256": "2cd1dc65f5b4dcb930ddb87e60ccafe5b46d07840aee25a86b4ebb5bf7eee206",
+  "source_sha256": "5969979432ae9870c235b210571441a6e6b3389ab27912642439c49259a4d24e",
   "blocks": {
     "0": {
       "source_sha256": "68663d8f41c011a894ae75dda3c48ada2906637454a6a4b6e01a8435153e46f1",
@@ -42,9 +42,9 @@
       "translation": "检查会指出缺译、校对所依据的原文已变，以及直接修改生成文件等问题。两种语言共用代码、指令、图像标识、导航标识、链接目标和显式章节锚点。翻译时应保持标题层级和表格列一致。\n"
     },
     "10": {
-      "source_sha256": "6f55cf11b8ed8fd96fb5785d3dca66133398f8643192cf67b8e156a3acd3d34b",
+      "source_sha256": "c774d34693840173a7f781e06f159b79e80631b01e7050c318ce6247815ed509",
       "status": "reviewed",
-      "translation": "教学示例选用能看清本节效果的最小可运行代码，只取需要的记录和图层。讲解映射、标度、主题或布局时，再引入相应设置。为读清图形确有必要的设置可以保留。想复现整张图的读者可以进入完整案例，查看数据选择、排版和样式。\n"
+      "translation": "在每个可下载的绘图简例中，直接用图层接受的列写出所需的几行数据，说明单位，并标明哪些值用于示意。讲读取或计算时，保留相应操作。摘录真实记录时，给出出处并保留其坐标、链向与字符。完整的数据选择和排版样式可链接到完整案例。\n"
     },
     "11": {
       "source_sha256": "465103c40bb7069498af111a538927de7ff0bb78b3cc367c5e4e417fa0591860",
@@ -77,9 +77,9 @@
       "translation": "API 参考说明本地源码的公开接口及其分类。先编辑 `website/reference-manual/en.json` 中的英语正文，再校对 `website/reference-manual/zh.json` 中的对应译文，并在汉语文件中登记已校对英语源的 SHA-256。共用的 `structure.json` 保存调用形式、参数与角色名称、示例和关联链接。两种语言共用代码和锚点。原生分面页面链接到 ggplot2 官方文档。\n"
     },
     "19": {
-      "source_sha256": "a5b7435f2b2197fca6aa6b70bf862454a2cac6a907b6963b0f24efc595d734cc",
+      "source_sha256": "445dddd9737e86bb80f749a271402d8c860d637dbacf6ad34f03bf97d7853c22",
       "status": "reviewed",
-      "translation": "每个多成员函数族共用一篇文章，集中列出调用形式和参数，并说明各入口适用的情境。`structure.json` 中的 `featured_examples` 指定优先展示的示例。其余成员的脚本留在同一示例区，仍可通过链接直达。示例只保留说明结果所需的数据和调用。共用输入用 `example_fixtures` 按准备顺序明确声明。页面代码、下载和实跑结果源自同一份脚本。\n"
+      "translation": "每个多函数族共用一页用法和参数说明，并解释如何选择其中的函数。在 `structure.json` 中用 `featured_examples` 指定优先展示的示例，同节中其他成员的脚本也能直接定位。在 `example_fixtures` 中按准备顺序列出共享数据块，需要额外加载的包写入 `example_packages`。页面代码、下载脚本和渲染结果均来自同一份脚本。\n"
     },
     "20": {
       "source_sha256": "bb21e877976e4b7589a7155ff18abdcca219afa2cdd6cfa142cf06a221d6db2c",

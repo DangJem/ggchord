@@ -1,30 +1,30 @@
 {
-  "source_sha256": "530420abcaa6041a758326754c69d0f2df9679769a2e09d67af5103bcfcdbab9",
+  "source_sha256": "a54b3e8a3061226c53396bc1adfa6cff7221478706b9addeea9016ca996fc38c",
   "blocks": {
     "0": {
-      "source_sha256": "63a841572f2802b70bd81007ebcbb17a1ab83a8fe0a2868a8c6b384272cc3e3e",
+      "source_sha256": "9bd794d7e54e8825c040a4212f9e46f0a0f8344b7513ee32deb2c2bf2ed62d82",
       "status": "reviewed",
-      "translation": "当问题涉及基因顺序或沿序列的距离时，可以将骨架排成平行行。找到[弦图](chord.md)中的两条噬菌体，沿各行从左到右读取坐标。\n"
+      "translation": "把[弦图](chord.md)中的 A 和 B 放到平行的行上，沿直线坐标轴比较位置。\n"
     },
     "1": {
-      "source_sha256": "bb602154c3b768a0b7ceab5df50b1fc45a8d30a1244b673a5a48685d9df6eebc",
+      "source_sha256": "ffd76dce18ce0024635edba27263a15b20504a1c8da7dc853f7b5897887f5632",
       "status": "reviewed",
-      "translation": "## 在两行上找到原来的 HSP {#draw}\n"
+      "translation": "## 在两行骨架上找到一对区间 {#draw}\n"
     },
     "2": {
-      "source_sha256": "abed4c5b823133fbfe715445286161a254b1b0b0451ee3619c04e179d11945e0",
+      "source_sha256": "ef63ae0b28398f42f04c076cdcc87d4cdffdf2a5d7f5f97eee0dce8ff0fa93fe",
       "status": "reviewed",
-      "translation": "沿用相同的查询序列、目标序列及四个端点。`coord_collinear()` 让每条参考各占一行。按实际长度比例显示时，下行约为上行的一半，宽连带在目标序列上的一端几乎抵达右端。\n"
+      "translation": "`coord_collinear()` 让每条参考各占一行。A 延伸到 100 bp，B 到 80 bp。沿带从 A 的 20–40 bp 找到 B 的 30–50 bp。\n"
     },
     "4": {
-      "source_sha256": "ffdaead73dcfd7e633a25c1116f27d2a442c6bb5ae470346cd7a23cc46b8c5c7",
+      "source_sha256": "74798cefb2a0469353d75709f92f0c79fcb174c6c895731f003704d26aaa344f",
       "status": "reviewed",
-      "translation": "## 加入余下两条比对 {#adapt}\n"
+      "translation": "## 加入一对较窄的区间 {#adapt}\n"
     },
     "5": {
-      "source_sha256": "b422b5ac6ddfedd45b080e4cbe52221795afb64d27726e0d47bb65f0aeb9a5e4",
+      "source_sha256": "f75bd649ca7ae01f03b2bc35699412c4764269d49f3eea3306ae816080123807",
       "status": "reviewed",
-      "translation": "选出同一有序配对的所有 HSP。观察宽连带左侧，最窄的一条连接 20,376–20,677 bp 和 403–704 bp。在这一尺度下，短比对可能只占几个像素。若要看清该区间，可按源坐标选取局部窗口。\n"
+      "translation": "第二行把 A 的 70–75 bp 连到 B 的 10–15 bp。它在两条参考上各占 6 个碱基，所以比第一条带窄。\n"
     },
     "7": {
       "source_sha256": "308901852cb71fe509ca4fa8ab429942debc8fc25e865a764262fb07bd5e7e1d",

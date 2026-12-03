@@ -1,20 +1,14 @@
 library(ggchord)
 library(ggplot2)
-library(dplyr)
 
-query <- "MT108731.1"
-subject <- "MT118296.1"
-overview <- ggchord(filter(seq_data_example, accver == query)) +
+overview <- ggchord(data.frame(accver = "A", length = 100)) +
   geom_seq() +
   coord_circular()
-
-detail <- ggchord(filter(seq_data_example, accver %in% c(query, subject))) +
-  geom_seq(aes(colour = accver)) +
+detail <- ggchord(data.frame(accver = "B", length = 80)) +
+  geom_seq() +
   coord_collinear(axis = "y")
 
-hit <- ribbon_data_example |>
-  filter(qaccver == query, saccver == subject) |>
-  slice_head(n = 1)
+hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart = 30, send = 50)
 
 ggchord_fusion(list(overview = overview, detail = detail)) +
   layout_fusion_grid(ncol = 2) +

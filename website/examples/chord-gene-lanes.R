@@ -1,19 +1,16 @@
-library(ggplot2)
 library(ggchord)
-library(dplyr)
+library(ggplot2)
 
-ids <- c("MT108731.1", "MT118296.1", "OR222515.1")
-reference <- seq_data_example |>
-  filter(accver %in% ids)
-
-features <- gene_data_example |>
-  filter(accver %in% ids) |>
-  mutate(strand = source_strand)
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+genes <- data.frame(
+  accver = c("A", "B", "A"), start = c(60, 12, 65), end = c(75, 20, 80),
+  strand = c("+", "-", "-")
+)
 
 ggchord(reference) +
   geom_seq() +
   geom_gene(
-    aes(fill = strand), data = features,
+    aes(fill = strand), data = genes,
     position = position_feature_by_strand()
   ) +
   scale_fill_strand() +

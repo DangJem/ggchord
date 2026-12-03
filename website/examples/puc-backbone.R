@@ -1,7 +1,8 @@
 library(ggchord)
 
-record <- flagship_circular_example$references[["pUC19"]]
+reference <- data.frame(accver = "R", length = 100)
 
-ggchord(record$seq_data) +
+ggchord(reference) +
   geom_seq() +
+  scale_seq_continuous(breaks = c(1, 25, 50, 75)) +
   coord_circular()

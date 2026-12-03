@@ -1,14 +1,14 @@
 Read a feature from its source record before judging it by the space it occupies on a ring. Its shape, thickness and lane are display choices; its strand and component intervals are observations.
 
-## Compare a long gene and a short interval {#directions}
+## Follow two arrows through an overlap {#directions}
 
-The pUC19 map places the lacZα CDS (146–469 bp, minus strand), its neighbouring short primer-binding features and the much longer AmpR CDS on the same circle. Use the arrow tip to read direction. When several features overlap, changing their lanes makes their outlines visible while retaining their coordinates.
+On the 100 bp teaching ring, the two intervals share bases 32–40. Follow the tip of each arrow. The longer gene points towards increasing coordinates, and the shorter one towards decreasing coordinates. The separate lanes let you read both ends.
 
 {{example:first-circular}}
 
 ## Follow a segmented annotation across base 1 {#origin}
 
-The T7 promoter on pETDuet-1 occupies 5,404–5,420 bp and 1–2 bp. The 17 bases before the origin and the two after it add up to 19. Keep the `segments` column when filtering the bundled feature table. Using the outer minimum and maximum would incorrectly cover the whole plasmid.
+The [pETDuet-1 map](plasmid-catalog.md#catalogduet) records a T7 promoter at 5,404–5,420 bp and 1–2 bp. Enter both pieces in the `segments` column of one feature row. Its 19 bases meet across the origin. The outer bounds of that row span the whole 5,420 bp plasmid.
 
 {{example:circular-split-origin}}
 
