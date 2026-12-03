@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d39fb293f40c76dc32992bee0eece48bdcf7267ea17ae51aa18867116bf7f302",
+  "source_sha256": "d29c41e916edd77f566f9dfaa535d04e2d38bae11ce5e27b3a505d12f9955870",
   "blocks": {
     "0": {
       "source_sha256": "55d52a2df9098590c3aa39f9eff7bc248c4767e674a756c0426805ee926860c5",
@@ -32,9 +32,9 @@
       "translation": "## 在矩阵与记录间往返 {#readout}\n"
     },
     "7": {
-      "source_sha256": "dae62105ecce315dc002a9d6c2ccda2dafcc74d92953ad73c4548ba73bcd4899",
+      "source_sha256": "9040db17715def99fab7126a40afc20eccb19820ceb0fd3bf8e28944d60de224",
       "status": "reviewed",
-      "translation": "[标有计数的完整矩阵](case-dotplot.md)给出每格的记录数。若要逐碱基解释某条匹配，需要实际对齐或参考字符；仅凭 HSP 边界无法重建字符或缺口列。参见[残基位置](residue-positions.md)。\n"
+      "translation": "[标有计数的完整矩阵](case-dotplot.md)给出每格的记录数。参考序列可告诉你各自坐标轴上某一位置的字母。要查清某条 HSP 中哪两个碱基配对、缺口在哪一列，还需查阅这条匹配的逐列比对记录。HSP 的端点只记录边界。参见[残基位置](residue-positions.md)。\n"
     }
   }
 }

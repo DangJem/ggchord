@@ -23,6 +23,8 @@ python3 tools/sync-website-languages.py --check
 
 The check reports missing translations, stale reviews and direct edits to generated outputs. Both editions share code, directives, figure identifiers, navigation identifiers, link destinations and explicit section anchors. Match heading levels and table columns when translating.
 
+Use the smallest runnable example that makes the lesson visible. Select only the records and layers needed to see the result. Introduce a mapping, scale, theme or layout adjustment when it teaches the point or is needed to read the figure. Link to the complete case for its full data choices and publication styling.
+
 ## Import complete reviewed drafts
 
 For an existing article, use the English source path from the policy and the path to the reviewed Han Markdown. To add several pages, place the reviewed Han drafts in one directory with the same filenames as their English sources. The directory command validates every supplied pair before registering new pages and writing their outputs.

@@ -2,7 +2,7 @@
 
 ## 并排放置两张独立视图 {#draw}
 
-圆形总览显示完整的 MT108731.1 噬菌体。竖排面板同时显示 MT108731.1 和 MT118296.1，各自保留完整长度。`ggchord_fusion()` 接收具名子图，`layout_fusion_grid()` 将它们排成两列，间隔 3 mm。
+圆形总览显示完整的 MT108731.1 噬菌体。竖排面板同时显示 MT108731.1 和 MT118296.1，各自保留完整长度。`ggchord_fusion()` 接收具名子图，`layout_fusion_grid()` 将它们排成两列。
 
 {{example:fusion-panels}}
 

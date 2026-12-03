@@ -8,8 +8,7 @@ reference <- seq_data_example |>
 
 features <- gene_data_example |>
   filter(accver %in% ids) |>
-  transmute(accver, start, end, strand = source_strand, anno) |>
-  mutate(feature_id = paste(accver, start, end, sep = ":"))
+  mutate(strand = source_strand, feature_id = paste(accver, start, sep = ":"))
 
 hits <- ribbon_data_example |>
   filter(qaccver == ids[1], saccver == ids[2])
@@ -22,13 +21,9 @@ marked <- features |>
 ggchord(reference) +
   geom_seq() +
   geom_link_ribbon(aes(fill = pident), data = hits, id = "matches") +
-  geom_gene(
-    aes(fill = strand), data = features, id = "coding",
-    position = position_feature_by_strand()
-  ) +
+  geom_gene(aes(fill = strand), data = features, id = "coding") +
   geom_gene_label(
-    aes(label = start), data = marked, anchor_layer = "coding",
-    label_layout = layout_label_repel(), size = 3
+    aes(label = start), data = marked, anchor_layer = "coding"
   ) +
   scale_for(scale_fill_pident(), layers = "matches") +
   scale_for(scale_fill_strand(), layers = "coding") +

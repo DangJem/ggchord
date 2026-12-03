@@ -1,4 +1,3 @@
-library(ggplot2)
 library(ggchord)
 library(dplyr)
 
@@ -7,10 +6,11 @@ primers <- record$features |>
   filter(type == "primer_bind")
 cut <- record$sites |>
   filter(enzyme == "EcoRI")
+window <- tibble(instance_id = "M13", accver = "pUC19", start = 370, end = 490)
 
 ggchord(record$seq_data) +
-  geom_seq(geometry = "double") +
-  geom_primer(data = primers, fill = "#715491", thickness = 4) +
-  geom_restriction_site(data = cut, colour = "#984333", size = 6) +
-  geom_seq_label_center(aes(label = accver)) +
-  coord_circular()
+  layout_sequences(windows = window) +
+  geom_seq() +
+  geom_primer(data = primers) +
+  geom_restriction_site(data = cut, size = 5) +
+  coord_collinear()

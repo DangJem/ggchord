@@ -1,5 +1,5 @@
 {
-  "source_sha256": "dd7289165befa1044021c0ff859d7299ac12c4dba9328175753ebe688403fc15",
+  "source_sha256": "3336ab4ce9f819c1cd1fd5db946fee6593528c5dc6c25c028a400145a9b3b37a",
   "blocks": {
     "0": {
       "source_sha256": "d4095dcf3ca6786af7dde493c81d03f43edfc895c56e44c290e6d0f92a77a359",
@@ -12,9 +12,9 @@
       "translation": "## 并排放置两张独立视图 {#draw}\n"
     },
     "2": {
-      "source_sha256": "5c696ec2a62bed128c2e978b26bb9820f524829d021adc6c3e95b69c75e607ab",
+      "source_sha256": "5a00c3a1368a293b5285ac1cd40efbae03cc173e57ba36c7e0f2247aa90193fa",
       "status": "reviewed",
-      "translation": "圆形总览显示完整的 MT108731.1 噬菌体。竖排面板同时显示 MT108731.1 和 MT118296.1，各自保留完整长度。`ggchord_fusion()` 接收具名子图，`layout_fusion_grid()` 将它们排成两列，间隔 3 mm。\n"
+      "translation": "圆形总览显示完整的 MT108731.1 噬菌体。竖排面板同时显示 MT108731.1 和 MT118296.1，各自保留完整长度。`ggchord_fusion()` 接收具名子图，`layout_fusion_grid()` 将它们排成两列。\n"
     },
     "4": {
       "source_sha256": "6bcc55c3876f8af258e271f6bf3d71f1cf271b580f6900cb5ea3a84f6ec7fbae",

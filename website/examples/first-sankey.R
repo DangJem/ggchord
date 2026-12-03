@@ -9,15 +9,6 @@ hits <- ribbon_data_example |>
   filter(qaccver == ids[1], saccver == ids[2])
 
 ggchord(reference) +
-  geom_seq(
-    aes(colour = accver),
-    arrow = arrow(type = "closed", length = unit(2.4, "mm"))
-  ) +
-  scale_colour_manual(name = "Reference", values = c(
-    "MT108731.1" = "#0072B2", "MT118296.1" = "#D55E00"
-  )) +
-  geom_link_ribbon(aes(fill = pident), data = hits) +
-  scale_fill_pident() +
-  layout_sequences(column_gap = 90, row_gap = 11) +
-  coord_sankey(fit = "labels") +
-  theme_ggchord_minimal()
+  geom_seq(aes(colour = accver)) +
+  geom_link_ribbon(data = hits) +
+  coord_sankey()

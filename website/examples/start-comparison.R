@@ -1,4 +1,3 @@
-library(ggplot2)
 library(ggchord)
 library(dplyr)
 
@@ -12,8 +11,6 @@ first_hit <- ribbon_data_example |>
 comparison <- ggchord(reference) +
   geom_seq() +
   geom_link_ribbon(data = first_hit) +
-  geom_seq_label(
-    label_layout = layout_label_fixed(orientation = "feature", side = "negative", offset = 8)
-  ) +
+  geom_seq_label(label_layout = layout_label_fixed(side = "negative", offset = 8)) +
   coord_chord()
 comparison

@@ -12,4 +12,4 @@ The bundle contains neither self-comparisons nor the reciprocal records for the 
 
 ## Move between the matrix and its data {#readout}
 
-The [full matrix with cell counts](case-dotplot.md) prints the count in each cell. If an individual match needs a base-by-base explanation, obtain the registered alignment or reference characters; HSP bounds alone cannot reconstruct the letters or gap columns. See [residue positions](residue-positions.md).
+The [full matrix with cell counts](case-dotplot.md) prints the number of records in each cell. A reference sequence gives the letter at a position on its own axis. To see which bases align or where a gap occurs within an HSP, use the alignment columns for that match. Its endpoints alone do not record that information. See [residue positions](residue-positions.md).

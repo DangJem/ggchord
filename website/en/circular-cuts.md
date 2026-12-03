@@ -2,7 +2,7 @@ An annotated binding interval, a recognized sequence and a strand cut each locat
 
 ## Locate the recorded binding intervals {#binding}
 
-The annotations place M13 fwd at 379–395 bp on the plus strand and M13 rev at 465–481 bp on the minus strand. Use their bounds and strand to draw the two arrows. Their location on this map comes from the stored annotations.
+Start with the 370–490 bp window of pUC19. The annotations place M13 fwd at 379–395 bp on the plus strand and M13 rev at 465–481 bp on the minus strand. Use their bounds and strand to draw the two arrows. Their location on this map comes from the stored annotations.
 
 {{example:circular-primer-sites}}
 

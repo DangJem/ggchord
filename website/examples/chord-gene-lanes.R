@@ -8,7 +8,7 @@ reference <- seq_data_example |>
 
 features <- gene_data_example |>
   filter(accver %in% ids) |>
-  transmute(accver, start, end, strand = source_strand, anno)
+  mutate(strand = source_strand)
 
 ggchord(reference) +
   geom_seq() +
@@ -17,5 +17,5 @@ ggchord(reference) +
     position = position_feature_by_strand()
   ) +
   scale_fill_strand() +
-  geom_seq_label(label_layout = layout_label_fixed(side = "negative", offset = 9)) +
+  geom_seq_label(label_layout = layout_label_fixed(side = "negative", offset = 8)) +
   coord_chord()

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "faee35429b53e13bc11c4a46a1afcf35da644160c9f0d84f2926550955c0c175",
+  "source_sha256": "5ac3c5339e938a9b391bb886f00c2c39bd6d4a31d35edd2504d5963100f39808",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "f14827d731fc7e1f256aa6ddfd7712190ab5a9f472e20f9d861e1a431ce6206a",
@@ -302,9 +302,9 @@
       "translation": "两段带有序列名称的弧分别表示 MT108731.1 和 MT118296.1 的全长。"
     },
     "first-features/caption": {
-      "source_sha256": "9f375b515c41edaf262b8ef43daf248d17bf577f335e182165a48b73cb71f278",
+      "source_sha256": "4d4d118b477b5d3bcaf27d2c334b54486e4f766574a715b59508aac682572246",
       "status": "reviewed",
-      "translation": "绿色箭头标出两条骨架上选取的编码序列。"
+      "translation": "箭头标出两条骨架上选取的编码序列。"
     },
     "start-comparison/caption": {
       "source_sha256": "4869edc22f572144632dccef29a2870b67070ae5aeff01f3b87e8e914ed174d8",

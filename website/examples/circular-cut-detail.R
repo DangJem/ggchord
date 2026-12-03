@@ -1,4 +1,3 @@
-library(ggplot2)
 library(ggchord)
 library(dplyr)
 
@@ -9,10 +8,9 @@ window <- tibble(instance_id = "eco", accver = "pUC19", start = 394L, end = 403L
 
 ggchord(record$seq_data) +
   layout_sequences(windows = window) +
-  geom_seq_region(data = select(cut, accver, start, end),
-                  fill = "#9BC3B7", thickness = 5) +
+  geom_seq_region(data = select(cut, accver, start, end)) +
   geom_seq() +
-  geom_site(data = select(cut, accver, pos), shape = "point", size = 2) +
-  geom_restriction_site(data = cut, colour = "#984333", size = 6) +
-  scale_seq_continuous(breaks = 394:403, guide = guide_seq_axis(check.overlap = FALSE)) +
+  geom_site(data = select(cut, accver, pos), shape = "point") +
+  geom_restriction_site(data = cut, size = 5) +
+  scale_seq_continuous(breaks = 394:403) +
   coord_collinear()

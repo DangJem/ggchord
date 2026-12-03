@@ -1,5 +1,5 @@
 {
-  "source_sha256": "97873f79409ee8e6e9506b82e25b487e343fb745998bcc1cf174fa9628072d48",
+  "source_sha256": "631f81bfb23f24fd3f155273dcb04440090e4dd2912cc269b301432ad6bb2478",
   "blocks": {
     "0": {
       "source_sha256": "772f92ff700856765cb2ec54c58293a16248f1399271ae85c850fa7d875e26c5",
@@ -12,9 +12,9 @@
       "translation": "## 定位已经注释的结合区间 {#binding}\n"
     },
     "2": {
-      "source_sha256": "233bd1ef6c0a92ea2cf8a2e75bb751383460ea11d3bf3a80a16a30ec51b8269d",
+      "source_sha256": "bbcd025edebb5d0df6a2e40bfe4942937756de1c3ab580997a2c975f0b02fbcb",
       "status": "reviewed",
-      "translation": "注释中 M13 fwd 位于正链 379–395 bp，M13 rev 位于负链 465–481 bp。按各自的边界和链向绘制箭头。图上的位置直接来自已有注释。\n"
+      "translation": "先看 pUC19 的 370–490 bp 窗口。注释中 M13 fwd 位于正链 379–395 bp，M13 rev 位于负链 465–481 bp。按各自的边界和链向绘制箭头。图上的位置直接来自已有注释。\n"
     },
     "4": {
       "source_sha256": "0c7c2660e7630fe814f1220beaebf643c64777edea202191ca432ba7b199cb8e",

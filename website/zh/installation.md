@@ -37,7 +37,7 @@ install.packages("ggchord")
 在同一会话运行下列代码，PDF 将写入当前工作目录。可按稿件要求修改路径和尺寸。[输出指南](output.md)说明怎样在实际尺寸下测量标签和边距。
 
 ```{.r}
-ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, units = "mm")
+ggplot2::ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, units = "mm")
 ```
 
 ## 选择下一种图形 {#choose}

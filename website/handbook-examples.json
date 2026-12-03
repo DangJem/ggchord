@@ -635,8 +635,8 @@
     "height": 7,
     "dpi": 120,
     "caption": {
-      "zh": "绿色箭头标出两条骨架上选取的编码序列。",
-      "en": "Green arrows mark the selected coding sequences along both backbones."
+      "zh": "箭头标出两条骨架上选取的编码序列。",
+      "en": "Arrows mark the selected coding sequences along both backbones."
     },
     "preview_page": "chord"
   },

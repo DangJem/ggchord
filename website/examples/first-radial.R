@@ -12,15 +12,6 @@ hits <- ribbon_data_example |>
   ungroup()
 
 ggchord(reference) +
-  geom_seq(
-    aes(colour = accver),
-    arrow = arrow(type = "closed", length = unit(2.4, "mm"))
-  ) +
-  scale_colour_manual(name = "Reference", values = c(
-    "MT108731.1" = "#0072B2", "MT118296.1" = "#D55E00",
-    "OQ646790.1" = "#009E73"
-  )) +
-  geom_link_ribbon(aes(fill = pident), data = hits) +
-  scale_fill_pident() +
-  coord_radial_synteny(start_angle = 90, fit = "labels") +
-  theme_ggchord_minimal()
+  geom_seq_arrow(aes(colour = accver)) +
+  geom_link_ribbon(data = hits) +
+  coord_radial_synteny(start_angle = 90, fit = "labels")

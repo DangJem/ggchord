@@ -37,7 +37,7 @@ Follow the edge of the band to MT108731.1. It meets the backbone from 26,298 to 
 Run this in the same session. The PDF is written to your working directory. Change the path and dimensions to suit your manuscript. The [output guide](output.md) shows how to measure labels and margins at that physical size.
 
 ```{.r}
-ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, units = "mm")
+ggplot2::ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, units = "mm")
 ```
 
 ## Choose what to draw next {#choose}

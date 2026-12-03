@@ -8,7 +8,7 @@ Inspect the cluster near the origin before adding text. A position on the featur
 
 ## Bind two labels to the placed features {#anchors}
 
-Keep `match_id` as `feature_id` and give the feature layer a name. The label data select the two CDS and specify that layer in `anchor_layer`. The label reads the placed arrow's identity and anchor, even though the other seven feature rows were omitted from the label data.
+Keep the bundled `feature_id` column and give the feature layer a name. Each label uses that identifier to find its feature. The label data select the two CDS and specify that layer in `anchor_layer`. The label reads the placed arrow's identity and anchor, even though the other seven feature rows were omitted from the label data.
 
 {{example:feature-subset-labels}}
 

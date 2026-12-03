@@ -2,7 +2,7 @@ An overview and a detail may need different coordinate systems. Start with two w
 
 ## Place the independent views side by side {#draw}
 
-The circular overview contains the full MT108731.1 phage. The vertical panel shows MT108731.1 with MT118296.1, each at its own full length. `ggchord_fusion()` receives the named plots and `layout_fusion_grid()` puts them in two columns with a 3 mm gap.
+The circular overview contains the full MT108731.1 phage. The vertical panel shows MT108731.1 with MT118296.1, each at its own full length. `ggchord_fusion()` receives the named plots and `layout_fusion_grid()` puts them in two columns.
 
 {{example:fusion-panels}}
 

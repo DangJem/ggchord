@@ -8,7 +8,7 @@ Locate the endpoints before comparing shapes. Use arcs for a global overview, pa
 
 ### Arcs for global relationships {#chord}
 
-The outer end of the ribbon on the short orange reference falls close to its final tick. Follow it back to the middle of the long blue reference. [Read the arc coordinates](chord.md).
+The outer end of the ribbon on the shorter reference (MT118296.1) falls close to its final tick. Follow it back to the middle of the longer reference (MT108731.1). [Read the arc coordinates](chord.md).
 
 {{example:views-chord}}
 

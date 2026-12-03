@@ -90,10 +90,7 @@
       "ggchord",
       "geom_seq_label",
       "layout_label_fixed",
-      "layout_sequences",
-      "theme_ggchord_minimal",
       "geom_link_ribbon",
-      "scale_fill_pident",
       "geom_gene"
     ],
     "recipe_ids": [
@@ -132,10 +129,7 @@
       "geom_seq_label",
       "layout_label_fixed",
       "coord_chord",
-      "geom_link_ribbon",
-      "scale_fill_pident",
-      "layout_sequences",
-      "theme_ggchord_minimal"
+      "geom_link_ribbon"
     ],
     "recipe_ids": [
       "chord-gene-lanes",
@@ -162,15 +156,10 @@
       "geom_link_line",
       "ggchord",
       "geom_seq",
+      "geom_link_ribbon",
       "geom_seq_label",
       "layout_label_fixed",
-      "geom_link_ribbon",
-      "scale_fill_pident",
-      "layout_sequences",
       "coord_chord",
-      "theme_ggchord_minimal",
-      "scale_seq_continuous",
-      "guide_seq_axis",
       "coord_collinear"
     ],
     "recipe_ids": [
@@ -204,16 +193,13 @@
       "geom_seq",
       "geom_link_ribbon",
       "geom_gene",
-      "position_feature_by_strand",
       "geom_gene_label",
-      "layout_label_repel",
       "scale_fill_pident",
       "scale_fill_strand",
       "coord_chord",
       "geom_feature",
       "position_feature_avoid_overlap",
-      "coord_circular",
-      "theme_ggchord_minimal"
+      "coord_circular"
     ],
     "recipe_ids": [
       "chord-scoped-colours",
@@ -243,15 +229,12 @@
     "apis": [
       "layout_sequences",
       "ggchord",
-      "geom_seq",
-      "geom_seq_label",
-      "layout_label_fixed",
+      "geom_seq_arrow",
       "geom_link_ribbon",
-      "scale_fill_pident",
-      "scale_seq_continuous",
-      "guide_seq_axis",
+      "geom_seq_label",
       "coord_collinear",
-      "theme_ggchord_minimal"
+      "geom_seq",
+      "scale_seq_continuous"
     ],
     "recipe_ids": [
       "order-orientation",
@@ -282,14 +265,8 @@
       "coord_collinear",
       "ggchord",
       "geom_seq",
-      "geom_seq_label",
-      "layout_label_fixed",
       "geom_link_ribbon",
-      "scale_fill_pident",
-      "layout_sequences",
-      "scale_seq_continuous",
-      "guide_seq_axis",
-      "theme_ggchord_minimal"
+      "geom_seq_label"
     ],
     "recipe_ids": [
       "views-collinear",
@@ -316,11 +293,9 @@
     "module": "plots",
     "apis": [
       "ggchord",
-      "geom_seq",
+      "geom_seq_arrow",
       "geom_link_ribbon",
-      "scale_fill_pident",
-      "coord_radial_synteny",
-      "theme_ggchord_minimal"
+      "coord_radial_synteny"
     ],
     "recipe_ids": [
       "views-radial",
@@ -350,9 +325,7 @@
       "ggchord",
       "geom_seq",
       "geom_link_ribbon",
-      "scale_fill_pident",
-      "coord_sankey",
-      "theme_ggchord_minimal"
+      "coord_sankey"
     ],
     "recipe_ids": [
       "views-sankey",
@@ -380,9 +353,7 @@
     "apis": [
       "ggchord",
       "geom_seq",
-      "scale_seq_continuous",
       "geom_link_ribbon",
-      "theme_ggchord_minimal",
       "ggchord_fusion",
       "coord_chord",
       "coord_collinear",
@@ -391,9 +362,7 @@
       "layout_fusion_grid",
       "geom_seq_label",
       "layout_label_fixed",
-      "scale_fill_pident",
-      "layout_sequences",
-      "guide_seq_axis"
+      "geom_seq_arrow"
     ],
     "recipe_ids": [
       "guide-four-views",
@@ -584,7 +553,6 @@
       "geom_seq",
       "coord_circular",
       "ggchord",
-      "theme_ggchord_minimal",
       "geom_feature",
       "position_feature_avoid_overlap"
     ],
@@ -619,8 +587,6 @@
       "geom_feature",
       "position_feature_avoid_overlap",
       "coord_circular",
-      "theme_ggchord_minimal",
-      "geom_seq_label_center",
       "scale_seq_continuous"
     ],
     "recipe_ids": [
@@ -650,15 +616,12 @@
       "geom_site",
       "geom_restriction_site",
       "ggchord",
+      "layout_sequences",
       "geom_seq",
       "geom_primer",
-      "geom_seq_label_center",
-      "coord_circular",
-      "layout_sequences",
+      "coord_collinear",
       "geom_seq_region",
-      "scale_seq_continuous",
-      "guide_seq_axis",
-      "coord_collinear"
+      "scale_seq_continuous"
     ],
     "recipe_ids": [
       "circular-primer-sites",
@@ -689,7 +652,6 @@
       "geom_feature",
       "position_feature_avoid_overlap",
       "coord_circular",
-      "theme_ggchord_minimal",
       "geom_feature_label"
     ],
     "recipe_ids": [
@@ -724,7 +686,6 @@
       "layout_track",
       "coord_collinear",
       "geom_track_line",
-      "geom_seq_label_center",
       "coord_circular"
     ],
     "recipe_ids": [
@@ -762,8 +723,7 @@
       "position_feature_avoid_overlap",
       "geom_feature_label",
       "layout_label_repel",
-      "coord_circular",
-      "theme_ggchord_minimal"
+      "coord_circular"
     ],
     "recipe_ids": [
       "feature-subset-labels"
@@ -917,8 +877,7 @@
       "ggchord",
       "geom_alignment_segment",
       "layout_dotplot",
-      "coord_dotplot",
-      "scale_colour_link_pident"
+      "coord_dotplot"
     ],
     "recipe_ids": [
       "dotplot-pair",
@@ -946,7 +905,6 @@
     "apis": [
       "ggchord",
       "geom_alignment_segment",
-      "scale_colour_link_pident",
       "layout_dotplot",
       "coord_dotplot"
     ],
@@ -1005,8 +963,6 @@
       "ggchord",
       "geom_seq",
       "coord_circular",
-      "theme_ggchord_minimal",
-      "layout_sequences",
       "coord_collinear",
       "geom_link_ribbon"
     ],
@@ -1040,7 +996,6 @@
       "scale_for",
       "ggchord",
       "geom_seq",
-      "scale_seq_continuous",
       "coord_chord",
       "coord_collinear",
       "ggchord_fusion",
@@ -1072,8 +1027,6 @@
       "ggchord",
       "geom_seq",
       "coord_circular",
-      "theme_ggchord_minimal",
-      "layout_sequences",
       "coord_collinear",
       "ggchord_fusion",
       "layout_fusion_grid",
@@ -1107,9 +1060,8 @@
       "geom_seq",
       "geom_feature",
       "coord_circular",
-      "layout_fusion_grid",
-      "layout_sequences",
       "geom_primer",
+      "layout_sequences",
       "coord_collinear"
     ],
     "recipe_ids": [
@@ -1138,7 +1090,6 @@
     "apis": [
       "register_ggchord_alignment",
       "geom_residue",
-      "scale_fill_residue",
       "fusion_magnify_auto",
       "layout_fusion_grid"
     ],
@@ -1342,14 +1293,9 @@
       "ggchord",
       "layout_sequences",
       "geom_seq",
-      "geom_seq_label",
-      "layout_label_fixed",
       "geom_link_ribbon",
-      "scale_fill_pident",
-      "scale_seq_continuous",
-      "guide_seq_axis",
-      "coord_collinear",
-      "theme_ggchord_minimal"
+      "geom_seq_label",
+      "coord_collinear"
     ],
     "recipe_ids": [
       "layout-instances"
@@ -1460,8 +1406,7 @@
       "geom_seq",
       "geom_feature",
       "position_feature_avoid_overlap",
-      "coord_circular",
-      "theme_ggchord_minimal"
+      "coord_circular"
     ],
     "recipe_ids": [
       "fixed-features",
@@ -1491,11 +1436,11 @@
       "geom_seq",
       "geom_seq_label",
       "layout_label_fixed",
-      "layout_sequences",
       "coord_chord",
-      "theme_ggchord_minimal",
+      "layout_sequences",
       "ggchord_fusion",
-      "geom_gene"
+      "geom_gene",
+      "coord_circular"
     ],
     "recipe_ids": [
       "flex-labels",
@@ -1532,9 +1477,7 @@
       "geom_seq",
       "geom_seq_label",
       "layout_label_fixed",
-      "layout_sequences",
-      "coord_chord",
-      "theme_ggchord_minimal"
+      "coord_chord"
     ],
     "recipe_ids": [
       "export-size"

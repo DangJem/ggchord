@@ -10,11 +10,11 @@ intervals <- ribbon_data_example |>
             start = pmin(qstart, qend), end = pmax(qstart, qend))
 
 ggchord(reference) +
-  geom_seq(show.legend = FALSE) +
+  geom_seq() +
   layout_track("coverage", thickness = 12) +
   geom_track_col(
     data = intervals, stat = "coverage", binwidth = 10000,
-    track = "coverage", fill = "#327B83"
+    track = "coverage"
   ) +
   scale_y_continuous(limits = c(0, 1), name = "Coverage") +
   facet_wrap(vars(subject), ncol = 1) +

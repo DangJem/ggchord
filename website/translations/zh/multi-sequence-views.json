@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8acee6fba88eb0aadecc19d3f529bc73986fbd25a37f74b1602c711011543232",
+  "source_sha256": "8bf05af18c0e7d49c9f1d8f161b0932c3c8ffc76780735271fdca579dfe7864d",
   "blocks": {
     "0": {
       "source_sha256": "55302332b5e4e3607576dfb4182efe55922b68d7880193b94e39e72aff753058",
@@ -22,9 +22,9 @@
       "translation": "### 用圆弧总览关系 {#chord}\n"
     },
     "5": {
-      "source_sha256": "ea19584e6d7aef1a871759994e84a73ae623bbc4ed05d89e3b200db9262229bc",
+      "source_sha256": "39dd9bdc4b9e7c6c235311d2e4adf6b508552efef6c371f0a6b63b9d45522dd4",
       "status": "reviewed",
-      "translation": "连带在短橙弧上的一端接近末端刻度，沿连带可回到蓝色长弧的中段。[阅读弧线坐标](chord.md)。\n"
+      "translation": "连带在较短的 MT118296.1 弧上的一端接近末端刻度，沿连带可回到较长的 MT108731.1 弧的中段。[阅读弧线坐标](chord.md)。\n"
     },
     "7": {
       "source_sha256": "8d3238af6b28c8992e0ffcb7c28f4177ab005291282a7254ad65aa7853d1559b",
