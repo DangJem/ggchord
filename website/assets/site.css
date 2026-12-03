@@ -328,21 +328,21 @@ body[data-page=index] > .container{max-width:1380px}
 body[data-page=index] .doc-layout{margin-block:0;min-height:0}
 body[data-page=index] main.col-md-9{max-width:none;background:transparent;border:0;border-radius:0;padding:12px 0 24px;min-height:0}
 .home-introduction{
-  position:relative;isolation:isolate;overflow:hidden;
+  --home-logo-size:clamp(270px,28vw,380px);--home-logo-inset:8px;
+  position:relative;isolation:isolate;box-sizing:border-box;
   display:grid;align-content:center;align-items:center;gap:8px 24px;
-  min-height:clamp(175px,15vw,210px);
-  padding:24px clamp(16px,3vw,40px) 28px clamp(24px,5vw,72px)
+  min-height:calc(var(--home-logo-size) + 2 * var(--home-logo-inset));
+  padding:24px clamp(16px,3vw,40px) 28px clamp(36px,12vw,164px)
 }
 .home-introduction h1{font-size:clamp(2.12rem,2.8vw,2.65rem);line-height:1.2;margin:0 0 8px;text-wrap:balance}
 .home-description{font-size:1.16rem;line-height:1.5;margin:0;color:var(--text-main)}
 .home-introduction .home-logo{
-  position:absolute;z-index:-1;top:-18px;left:-14px;display:block;
-  width:clamp(224px,22vw,308px);max-width:none;height:auto;
-  opacity:.16;pointer-events:none;user-select:none;
-  mask-image:linear-gradient(115deg,#000 36%,transparent 94%);
+  position:absolute;z-index:-1;top:var(--home-logo-inset);left:var(--home-logo-inset);display:block;
+  width:var(--home-logo-size);max-width:calc(100% - 2 * var(--home-logo-inset));height:auto;
+  opacity:.28;pointer-events:none;user-select:none;
   background:transparent;border:0;box-shadow:none
 }
-[data-bs-theme=dark] .home-introduction .home-logo{opacity:.21}
+[data-bs-theme=dark] .home-introduction .home-logo{opacity:.32}
 @media(forced-colors:active){.home-introduction .home-logo{display:none}}
 .home-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:14px}
 .home-actions a{min-height:44px;display:inline-flex;align-items:center}
@@ -394,8 +394,7 @@ body[data-page=index] main.col-md-9{max-width:none;background:transparent;border
 }
 @media(max-width:560px){
   body[data-page=index] > .container{padding-inline:18px}
-  .home-introduction{min-height:0;padding:18px 8px 22px 12px}
-  .home-introduction .home-logo{width:195px;left:-26px}
+  .home-introduction{--home-logo-size:clamp(216px,58vw,270px);padding:18px 8px 22px 20px}
   .home-introduction h1{font-size:1.65rem}
   .home-module{padding:14px}
   .home-module[data-module=multi-sequence] .home-module-art{grid-template-columns:1fr}
