@@ -63,9 +63,9 @@ The original 32 HSPs use colour for reported identity and line width for reporte
 
 ### IV · Multi-view composition
 
-<a href="man/figures/flagfusion.png"><img src="man/figures/flagfusion.png" alt="Six panels connect genome comparisons to an enlarged nucleotide alignment" width="460"></a>
+<a href="man/figures/flagfusion.png"><img src="man/figures/flagfusion.png" alt="Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS" width="460"></a>
 
-Three views of the same relationships lead into a source interval, an alignment window and a detail showing individual bases. Use Auto Magnify to derive a detail window, or use Manual Magnify to connect a prepared character view.
+A–C show three views of the same alignments. D locates the selected HSP and E magnifies its genomic context. F shows the first 60 bases of a CDS on OQ646790.1 (11,006–11,065 bp), upstream of the selected HSP.
 
 [Complete example](examples/make_readme_plots.R)
 

@@ -1,4 +1,4 @@
-For the ordered pair MT108731.1 → MT118296.1, the input contains three HSPs. A span and a representative point answer different questions about each observation.
+For the ordered pair MT108731.1 → MT118296.1, the [source BLAST table](evidence-operations.md#validate) records seven HSPs. The teaching dataset `ribbon_data_example` retains three for this pair. Draw them as intervals and then as points to see how much of each observation survives.
 
 ## Keep both interval spans {#intervals}
 

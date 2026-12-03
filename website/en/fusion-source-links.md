@@ -12,6 +12,6 @@ For a pair of observed positions, supply `qpos` and `spos` to `geom_link_line()`
 
 ## Resolve an ambiguous endpoint {#selection}
 
-On a repeated reference, select the displayed instance as well as the accession. In a faceted view identify the intended facet; for a nested view supply the full panel path. A Dotplot has two source axes and supports explicitly selecting an axis for a position query. Check a suspected missing endpoint with [layout diagnostics](diagnostics.md) before changing any source coordinates.
+On a repeated reference, select the displayed instance as well as the accession. In a faceted view, identify the facet. For a nested view, supply the full panel path. Cross-panel links can end on a sequence backbone or a registered character view. Dotplot supports position queries on a specified x or y axis. Its two-axis panels cannot currently serve as cross-panel link endpoints. Check a missing endpoint with [layout diagnostics](diagnostics.md).
 
 For the same region at two scales, continue to [magnification](fusion-magnification.md).

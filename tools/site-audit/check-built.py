@@ -348,6 +348,12 @@ def main():
     require(set(output_rows) == set(api), 'Reference output inventory differs from the published topics')
     require(output.get('status')=='passed', 'Native render reported failed example output')
     if not args.reference_only:
+        for name in ('data-raw/website-data-sources.tsv', 'data-raw/flagship-data-sources.tsv',
+                     'data-raw/generate_flagship_data.R', 'inst/examples/plasmid-map.R'):
+            original = ROOT/name
+            served = site/'assets'/original.name
+            require(served.is_file() and digest(served)==digest(original),
+                    'Case data or recipe download differs from its source: '+name)
         install_inputs = {name for name in manifest['source_sha256'] if name.startswith(('R/','data/','inst/','src/'))
                           or (name.startswith('man/') and name.endswith('.Rd'))}
         install_inputs.update(('DESCRIPTION','NAMESPACE','LICENSE','LICENSE.md'))

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c4be0f0049e17f5a343778a30de16abe0e83512da6f9588405d0c065bd394ab1",
+  "source_sha256": "604ac054409893e6bd2229b5e52ac42d59e6da7475152ba89ff98a822b3a3eae",
   "blocks": {
     "0": {
       "source_sha256": "061d976bfa0ebbf5f4b95c6856fa9aea34ed0f4b2f9ae0fdf52a90c11cc2dd7f",
@@ -12,9 +12,9 @@
       "translation": "## 先数原始线段 {#before}\n"
     },
     "2": {
-      "source_sha256": "5037bf0e073529a202d92309e685cbe65f7b66e95b32b2e6f7f71499fe7cf183",
+      "source_sha256": "eee6d0d5d46ac1a4bb11ab779eada27659f199b1cffb7a712a87853451d2bea8",
       "status": "reviewed",
-      "translation": "教学用序列对含三条 HSP，比对长度依次为 24,856、4,412 和 302 列。先观察三条线段。比对长度计算比对列并包含缺口；在单条参考上的区间跨度可能不同。\n"
+      "translation": "这对序列的[原始 BLAST 文件](evidence-operations.md#validate)记录了七条 HSP。教学数据集 `ribbon_data_example` 从中保留三条，比对长度依次为 24,856、4,412 和 302 列。先观察这三条线段。比对长度按列计数，含有缺口时，单条参考上的跨度可能与列数不同。\n"
     },
     "4": {
       "source_sha256": "3c435132c00d9b68342da543049c3b88908baadcaed02d9cdfd7350b14399bdb",

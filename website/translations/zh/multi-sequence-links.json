@@ -1,10 +1,10 @@
 {
-  "source_sha256": "3db69935c7ccd4c584e501feac5b19b53bb837d0988fc3b4e94aa408ab99f805",
+  "source_sha256": "417eac0f543bf67ea1e719d9f31e3f9135c29b7199c6f60eae9480de1b2892f9",
   "blocks": {
     "0": {
-      "source_sha256": "ebdc4daa8d5063cb8a7d3d681598e629aad5a086ec776cd192f49d02d47404f7",
+      "source_sha256": "8360363b5c8229754cc161465410a638402520d81396c8da1ddff99b850018a6",
       "status": "reviewed",
-      "translation": "MT108731.1 → MT118296.1 这对参考有三条 HSP。每个观测的跨度和代表点可用于回答不同的问题。\n"
+      "translation": "MT108731.1 → MT118296.1 这对参考在[原始 BLAST 表](evidence-operations.md#validate)中有七条 HSP。教学数据集 `ribbon_data_example` 为这对参考保留三条。把它们先画成区间、再画成点，比较每种画法能读出哪些信息。\n"
     },
     "1": {
       "source_sha256": "ae4937ab6f455c116bfa8056a7d3486c85fadb6fe38dda5d1ccb21f08778f6cd",

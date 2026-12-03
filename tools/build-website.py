@@ -24,6 +24,7 @@ from website.reference_manual import (build as build_api_reference, prepare as p
 from website.registry import pages
 
 PAGES = pages()
+DATA_DOWNLOADS = ('website-data-sources.tsv', 'flagship-data-sources.tsv', 'generate_flagship_data.R')
 
 class PageText(__import__('html.parser',fromlist=['HTMLParser']).HTMLParser):
     def __init__(self,text):
@@ -109,8 +110,8 @@ def render_source_snapshot():
         'tools/build-website.py', 'tools/site_cache.py', 'tools/documentation_lib.py',
         'tools/render-website.R', 'tools/finalize-website.R',
         'tools/website-dependencies.R', 'tools/check-documentation.py', 'tools/site-audit/check-built.py',
-        'tools/sync-website-languages.py', 'man/figures/logo.png', 'man/figures/logo.svg',
-        'data-raw/website-data-sources.tsv', 'data-raw/flagship-data-sources.tsv'])
+        'tools/sync-website-languages.py', 'man/figures/logo.png', 'man/figures/logo.svg'])
+    files.update(ROOT/'data-raw'/name for name in DATA_DOWNLOADS)
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(files)}
 
@@ -207,7 +208,7 @@ def build_site(out, args):
     for row in json.loads((WEB/'home-previews.json').read_text()):
         source = ROOT/row['file']
         shutil.copy2(source, assets/source.name)
-    for name in ('website-data-sources.tsv', 'flagship-data-sources.tsv'):
+    for name in DATA_DOWNLOADS:
         shutil.copy2(ROOT/'data-raw'/name, assets/name)
     shutil.copy2(ROOT/'inst/examples/plasmid-map.R', assets/'plasmid-map.R')
     shutil.copy2(ROOT/'NEWS.md', assets/'NEWS.md')

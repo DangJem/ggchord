@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5e14b1d6d7d0abdeb51e6210a475dea72043db727474168fbcf4972872f4557d",
+  "source_sha256": "0f4a49df650c7a18e1253f4a70b8601f82eacc5fd19e892d084f80e639aa06eb",
   "blocks": {
     "0": {
       "source_sha256": "598e2f524d4d628efb00543fd5ca54713c5e828e59e7c860cbaddcca8c4b27c9",
@@ -12,9 +12,9 @@
       "translation": "## 核验一对参考并选择记录 {#validate}\n"
     },
     "2": {
-      "source_sha256": "9ac64f71830372cf46863f712f93c1424dc6b2cd36bd312e026f4c70515b8c2b",
+      "source_sha256": "84bc164427d60e8f6e8c35e8b94a9a3f7bbba2a4cc9b6b49ec408b7c7e640cb8",
       "status": "reviewed",
-      "translation": "随包 BLAST 表含同一对噬菌体在一个查询方向上的七条 HSP。筛选前先核验连接列和参考边界。设置 `action = \"report\"` 时，可从 `valid` 和 `issues` 表检查结果。若参考标识缺失或端点越界，先逐行对照源记录和完整参考表。\n"
+      "translation": "随包 BLAST 表记录了同一对噬菌体在一个查询方向上的七条 HSP。[绘图指南](multi-sequence-links.md)使用教学数据集从中预选的三条。这里从文件里的七条记录开始，核验连接列和参考边界。设置 `action = \"report\"` 后，可查看 `valid` 和 `issues` 表。若参考标识缺失或端点越界，请对照该行源记录与完整参考表。\n"
     },
     "3": {
       "source_sha256": "54ed9a1a21d2229aa9d24663c4d3215bae28b220b28706ec0860e00d5a02d7e9",

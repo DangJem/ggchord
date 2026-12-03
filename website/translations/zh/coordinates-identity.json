@@ -1,5 +1,5 @@
 {
-  "source_sha256": "853bd2e0ae018b9a93aa0537c37f28346b411c6d0f56126e9ad403138606e58b",
+  "source_sha256": "ad9c429322afa8e9baccfea9c7c7d9cfcb9983e42c346b801c6b74bbcebaf6f2",
   "blocks": {
     "0": {
       "source_sha256": "cee67bf55381ed0f178c17fda66e6cda5292cdd2b2caf20be7128ff5253120c0",
@@ -37,14 +37,14 @@
       "translation": "| 局部窗口 | 两侧各加十个碱基后的第 11 至 334 位 | 同一编码区间在所选窗口内的位置。 |\n"
     },
     "7": {
-      "source_sha256": "9badc49dc2a56a1517f6e3f5be54870c04782d47153f6b536f54ea61f927ed89",
+      "source_sha256": "9b81fc3918b295e84ae074256a0867ddaa252bec6d7a48cb810ae092e5b5bb02",
       "status": "reviewed",
-      "translation": "| 图面 | 面板坐标或毫米偏移 | 特定宽高及设备下的显示位置。 |\n"
+      "translation": "| 图面 | 归一化的面板坐标，例如 `x = 0.5`、`y = 0.5` | 指定设备尺寸下的面板中心。 |\n"
     },
     "8": {
-      "source_sha256": "60569cd65f15562bdbd3e5507619d46b9633f449dd3d57a49a6a521c2b942e4f",
+      "source_sha256": "b4eb50ec41313b024f61ff54d1ccde013abdf275a85a8a2eb785623ddd6590ee",
       "status": "reviewed",
-      "translation": "[重现这个坐标转换](projection.md#window)。原生蛋白坐标使用 aa；已知生物学对应时，可用 [CDS 投影](projection.md#cds)取得基因组上的碱基位置。\n"
+      "translation": "[重现这个坐标转换](projection.md#window)。图面位置查询使用归一化面板坐标。以毫米指定的偏移量则控制图形与锚点之间的实际距离。原生蛋白坐标使用 aa；已知生物学对应时，可用 [CDS 投影](projection.md#cds)取得基因组上的碱基位置。\n"
     },
     "9": {
       "source_sha256": "7b36a45d3608509dec12c0ff982b764486ec61ecee3e735d2f842c71755bd375",

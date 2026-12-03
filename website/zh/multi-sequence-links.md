@@ -1,4 +1,4 @@
-MT108731.1 → MT118296.1 这对参考有三条 HSP。每个观测的跨度和代表点可用于回答不同的问题。
+MT108731.1 → MT118296.1 这对参考在[原始 BLAST 表](evidence-operations.md#validate)中有七条 HSP。教学数据集 `ribbon_data_example` 为这对参考保留三条。把它们先画成区间、再画成点，比较每种画法能读出哪些信息。
 
 ## 保留两端的区间跨度 {#intervals}
 

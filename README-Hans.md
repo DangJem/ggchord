@@ -63,9 +63,9 @@ pETDuet-1 密集图在环内标出特征和引物，在环外标注酶名与切�
 
 ### IV · 多视图组合
 
-<a href="man/figures/flagfusion.png"><img src="man/figures/flagfusion.png" alt="六个面板从基因组比对逐步放大至核苷酸对齐" width="460"></a>
+<a href="man/figures/flagfusion.png"><img src="man/figures/flagfusion.png" alt="六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基" width="460"></a>
 
-同一组关系先从三种视图观察，再沿源区间进入比对窗口，最后看到逐个碱基。用 Auto Magnify 派生详图窗口，或用 Manual Magnify 连接已准备好的字符视图。
+A–C 从三个角度展示同一组比对。D 标出选中的 HSP，E 放大它两侧的基因组窗口。F 展示 OQ646790.1 上一条 CDS 的前 60 个碱基（11,006–11,065 bp），位于所选 HSP 上游。
 
 [完整案例](examples/make_readme_plots.R)
 

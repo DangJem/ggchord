@@ -8,9 +8,9 @@ A one-based closed interval from 1 to 100 contains 100 bases or amino acids. The
 | --- | --- | --- |
 | Reference | pUC19, bases 146–469 | The recorded lacZα interval on the full sequence. |
 | Local window | Bases 11–334 after adding ten flanking bases | The same coding interval inside a selected view. |
-| Display | A panel coordinate or offset in millimetres | Placement at a particular width, height and device. |
+| Display | Normalised panel coordinates, e.g. `x = 0.5`, `y = 0.5` | The centre of the panel at the specified device size. |
 
-[Reproduce this coordinate conversion](projection.md#window). Keep native protein coordinates in aa; a [CDS projection](projection.md#cds) supplies the genomic bases when the biological correspondence is known.
+[Reproduce this coordinate conversion](projection.md#window). A position query accepts normalised panel coordinates. An offset in millimetres sets the physical distance between a graphic and its anchor. Native protein coordinates use aa. A [CDS projection](projection.md#cds) supplies genomic bases when the biological correspondence is known.
 
 ## Select a particular displayed copy {#identity}
 

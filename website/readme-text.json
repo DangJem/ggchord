@@ -144,16 +144,16 @@
     "en": "Four-sequence matrix of 32 original HSPs"
   },
   "fusion-alt": {
-    "zh": "六个面板从基因组比对逐步放大至核苷酸对齐",
-    "en": "Six panels connect genome comparisons to an enlarged nucleotide alignment"
+    "zh": "六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基",
+    "en": "Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS"
   },
   "dotplot-caption": {
     "zh": "显示 32 条原始 HSP，颜色表示原始一致性，线宽表示原始比对长度。",
     "en": "The original 32 HSPs use colour for reported identity and line width for reported alignment length."
   },
   "fusion-caption": {
-    "zh": "同一组关系先从三种视图观察，再沿源区间进入比对窗口，最后看到逐个碱基。用 Auto Magnify 派生详图窗口，或用 Manual Magnify 连接已准备好的字符视图。",
-    "en": "Three views of the same relationships lead into a source interval, an alignment window and a detail showing individual bases. Use Auto Magnify to derive a detail window, or use Manual Magnify to connect a prepared character view."
+    "zh": "A–C 从三个角度展示同一组比对。D 标出选中的 HSP，E 放大它两侧的基因组窗口。F 展示 OQ646790.1 上一条 CDS 的前 60 个碱基（11,006–11,065 bp），位于所选 HSP 上游。",
+    "en": "A–C show three views of the same alignments. D locates the selected HSP and E magnifies its genomic context. F shows the first 60 bases of a CDS on OQ646790.1 (11,006–11,065 bp), upstream of the selected HSP."
   },
   "dotplot-guide": {
     "zh": "双轴、方向与映射 →",

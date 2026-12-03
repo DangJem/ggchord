@@ -2,7 +2,7 @@ A dotplot can be made easier to read by selecting rows or changing the appearanc
 
 ## Count the original segments {#before}
 
-The teaching pair has three HSPs. Their alignment lengths are 24,856, 4,412 and 302 columns. Inspect all three first. Alignment length measures aligned columns, including gaps; an individual span on one reference can have a different length.
+The [original BLAST file](evidence-operations.md#validate) records seven HSPs for this pair. The teaching dataset `ribbon_data_example` retains three, with alignment lengths of 24,856, 4,412 and 302 columns. Inspect all three first. Alignment length counts aligned columns, including gaps, so a span on one reference can have a different length.
 
 {{example:dotplot-pair}}
 

@@ -1,4 +1,4 @@
-Follow one observed alignment from a four-reference overview to its local window and finally to 60 recorded source bases. The six panels have different scales and each has its own source coordinates.
+Locate an observed alignment in a four-reference comparison, then open the sequence window around it. The final panel reads the first 60 bases of a nearby coding sequence (CDS). Each of the six panels retains its own source coordinates.
 
 <a id="map"></a>
 
@@ -14,7 +14,7 @@ The full-size figure uses 16 × 14 in at 120 dpi. Open the image to read the lab
 
 Read A (chord), B (collinear) and C (radial) first. Their six HSPs and twelve selected CDS provide the overview. Cross-panel ribbons mark selected source correspondences. Their legend has a different meaning from the identity scale on ribbons inside a panel.
 
-In D, the selected interval spans MT118296.1 at 7,922–10,392 bp and OQ646790.1 at 11,415–13,891 bp. Follow the outlined windows into E, whose axes retain genomic coordinates. The dashed leaders then delimit the 60 observed bases shown in F. Their letters come from the source sequence.
+In D, the HSP spans 7,922–10,392 bp on MT118296.1 and 11,415–13,891 bp on OQ646790.1. E adds 800 bp on each side, bringing the OQ646790.1 window to 10,615–14,691 bp. Follow the dashed leaders from the CDS in E to F. Its first 60 bases occupy 11,006–11,065 bp, immediately upstream of the HSP on the source reference.
 
 <a id="small-example"></a>
 

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "46aeed3c5abc8eb9c827d680da42eac60a08a007292039d79edd80d5d0994e07",
+  "source_sha256": "0e8d07da2f992d11cdc11fe2961b5432e0282ba575843393b5e08c2317c3f8e5",
   "blocks": {
     "0": {
       "source_sha256": "bf45e24303781b6b158b2f3e66b56f44ec3dfae6c0e4c3fb4aa13eacbc36f5a7",
@@ -32,9 +32,9 @@
       "translation": "## 查找含糊的端点 {#selection}\n"
     },
     "7": {
-      "source_sha256": "bd8fbd073a0dd389a5d07861dcd8504e878bccf9283e78f53d05f5db3f929c01",
+      "source_sha256": "9d532682da04f784a5660e10a083c69e8542f0b58ab1429b7d780dd56d4eb3ae",
       "status": "reviewed",
-      "translation": "参考重复显示时，同时指定参考标识和所需显示实例。分面图需明确分面，嵌套图需提供完整面板路径。Dotplot 有两条来源轴，查询位置时可明确选择其中一轴。怀疑某端点缺失时，在修改源坐标之前先做[布局诊断](diagnostics.md)。\n"
+      "translation": "同一条参考重复显示时，同时指定参考标识和显示实例。分面图需指定分面，嵌套图需给出完整面板路径。跨面板连接可以落在序列骨架或已登记来源坐标的字符视图上。在比对点图中可以指定 x 轴或 y 轴查询位置；当前双轴面板不能作为跨面板连接的端点。若端点缺失，可查看[布局诊断](diagnostics.md)。\n"
     },
     "8": {
       "source_sha256": "6932371cfff915b8b82bdc551f4f4f96769d4a0e35ee93ec0a7bf746ed839542",

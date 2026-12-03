@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8c077b6568e18018615fc2336cb08195878c2bfbb0b6a0172f7f1ad851102975",
+  "source_sha256": "9ceceafe794bdb0090b6039c24758317d4d85bc6c5d975e63a804060b44accfa",
   "strings": {
     "title": {
       "source_sha256": "3dae9df0bcd52f7b79153e9d60c16ec82d9899fcc87119dabe6c9dfdef8303a1",
@@ -182,9 +182,9 @@
       "translation": "四序列、32 条原始 HSP 的双轴矩阵"
     },
     "fusion-alt": {
-      "source_sha256": "3ec7d1a10900c88d7cd698131e1c3502183b40aaf7036d510ab0b94d09943145",
+      "source_sha256": "8f64635d235c9388b342d16cd8cb46f17c33648ba0eabb1463701a216e1463b2",
       "status": "reviewed",
-      "translation": "六个面板从基因组比对逐步放大至核苷酸对齐"
+      "translation": "六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基"
     },
     "dotplot-caption": {
       "source_sha256": "178ffb5905b2c66af0417707fbf74dc73c26c8a90326552746f30e8c5d8e4140",
@@ -192,9 +192,9 @@
       "translation": "显示 32 条原始 HSP，颜色表示原始一致性，线宽表示原始比对长度。"
     },
     "fusion-caption": {
-      "source_sha256": "306d72a854364ec7d5ff1122f8c567a7e0badba79e99eedb02a61a209b9518a0",
+      "source_sha256": "d27b555688f9518530bf801010a6a3a343fc71b165134ecced086a426e26d359",
       "status": "reviewed",
-      "translation": "同一组关系先从三种视图观察，再沿源区间进入比对窗口，最后看到逐个碱基。用 Auto Magnify 派生详图窗口，或用 Manual Magnify 连接已准备好的字符视图。"
+      "translation": "A–C 从三个角度展示同一组比对。D 标出选中的 HSP，E 放大它两侧的基因组窗口。F 展示 OQ646790.1 上一条 CDS 的前 60 个碱基（11,006–11,065 bp），位于所选 HSP 上游。"
     },
     "dotplot-guide": {
       "source_sha256": "bfb1fc1ae841b7db4962192dcdb143f910db3d62692d89356f7787a925384ee8",

@@ -2,7 +2,7 @@ A drawing can show each local alignment, or one band summarising several alignme
 
 ## Validate one observed pair and choose rows {#validate}
 
-The installed BLAST table contains seven HSPs for one ordered pair of phages. Validate its link columns and reference bounds before selection. With `action = "report"`, validation returns `valid` and an `issues` table for inspection. If a reference ID is absent or an endpoint is outside the reference, compare that source line and the full reference dictionary before changing either.
+The installed BLAST table contains seven HSPs for one ordered pair of phages. The [drawing guide](multi-sequence-links.md) uses three of those HSPs from a preselected teaching dataset. Here, start with the seven file records and validate their link columns and reference bounds. With `action = "report"`, inspect `valid` and the `issues` table. If a reference ID is missing or an endpoint is out of range, compare the source line with the full reference dictionary.
 
 ## Check what went into a summary {#members}
 
