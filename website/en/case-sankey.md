@@ -1,23 +1,33 @@
-Four source sequences appear in both columns. This arrangement lets the eye follow the query end on the left and the subject end on the right even when the two accessions are far apart in the row order.
+Trace a query interval on the left to its subject interval on the right. Each of the four source sequences can appear in both columns, with the same accession and backbone colour.
 
 <a id="map"></a>
 
-## Draw the full map {#map}
+## Full figure and R download {#map}
 
-The figure uses a 10 × 16 in canvas at 144 dpi. The script returns the plot so you can pass it to `ggsave()` at the same size.
+The full-size figure uses 10 × 16 in at 144 dpi. Open the image to read the labels, or run its script with the [matching package](../../) to reproduce the plotted object.
 
 {{example:case-sankey}}
 
 <a id="reading"></a>
 
-## Read the figure {#reading}
+## Follow the evidence {#reading}
 
-The input includes ten selected HSPs and 16 CDS. Percent identity controls ribbon fill. Arrows mark CDS strand and the sequence colours identify repeated copies of each accession. A second copy of a sequence adds a display location for its features.
+Choose a ribbon, read its left interval and match its right interval to the target ticks. The width at each end comes from the interval span on that reference. A second copy of the backbone provides another display location for the same sequence.
+
+Read the CDS labels on the outside of each column. The plot assigns individual display instances to these labels, so changing the column gap moves the columns and their labels together. The position of a band across the page carries no count or flow unit.
+
+<a id="small-example"></a>
+
+## Try a smaller example {#small-example}
+
+The [two-column guide](sankey.md) draws one ordered sequence pair. Use the coloured references to locate its query and subject copies.
+
+{{preview:first-sankey}}
 
 <a id="inputs"></a>
 
 ## Source records and display choices {#inputs}
 
-The adjacent and cross-row tables come from the collinear display subset. `layout_sequences()` sets the column gap in millimetres. Both columns share the sequence and strand legends. For a narrower export, first check labels on the outer sides.
+The figure uses `flagship_comparison_example$sankey`: seven adjacent-row and three cross-row HSPs retained from the [linear comparison](case-collinear.md), plus 16 CDS. The input tables retain the same endpoint coordinates when the two-column layout is applied.
 
-[Read a two-column diagram](sankey.md) · [Compare the same rows in a linear layout](case-collinear.md)
+[Selection script](../../data-raw/generate_flagship_data.R) · [Input files and checksums](../../data-raw/flagship-data-sources.tsv)

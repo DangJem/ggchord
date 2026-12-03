@@ -1,0 +1,35 @@
+{
+  "source_sha256": "c70230faa9b9c7dfb60b198b5f65241ddb0b63e84c763886e6358d388d54c53e",
+  "blocks": {
+    "0": {
+      "source_sha256": "1ca0472277730635a58ba143ac3471e609f057be4a27abf12d33d167cf67debb",
+      "status": "reviewed",
+      "translation": "pUC19 的 379–481 bp 区间含有两段 M13 结合注释。可以在完整质粒总览中定位，再用直线详图放大。下方两种做法采用相同的闭区间边界。\n"
+    },
+    "1": {
+      "source_sha256": "708db67d662586fdc583477f4acec4d6665d95bb41e82e84a69261fb0ab7f55a",
+      "status": "reviewed",
+      "translation": "## 从总览派生注释窗口 {#auto}\n"
+    },
+    "2": {
+      "source_sha256": "1ae2a8263891821a38dc55f5e9deffc8c59a1fbcb6fbe6a1d9688913d5e974eb",
+      "status": "reviewed",
+      "translation": "将完整总览和源区间交给 `fusion_magnify_auto()`。设置 `level = \"feature\"` 可让新窗口显示注释。对照详图边界和圆上高亮的对应区间。若只展示 HSP 的一部分，要精确到比对列裁切，还需逐列证据。\n"
+    },
+    "4": {
+      "source_sha256": "4fb404d42a52a7b6089063d96793e76d3a1c7772bfe788df18eb2e2516a26008",
+      "status": "reviewed",
+      "translation": "## 分别准备总览和详图 {#manual}\n"
+    },
+    "5": {
+      "source_sha256": "4bc3b7ccbf9a68808ee091d73592b1664e7de84ea3c4ee56ac9e3320f25bc7bc",
+      "status": "reviewed",
+      "translation": "在第二个配方中，详图是一张独立的图。它只选两段结合注释，在明确的显示窗口内绘制引物箭头。`fusion_magnify_manual()` 按相同的源坐标将这幅图与总览关联起来。详图需要自己的图层或表现方式时，适合这种做法。\n"
+    },
+    "7": {
+      "source_sha256": "e38d8bf6359923917eec2c292dc59d0005155fe7f5831bbb64b9e3676feb3046",
+      "status": "reviewed",
+      "translation": "核对两个面板都实际含有请求的参考标识和位置。若需显示单个碱基，可继续阅读[真实字符详图](fusion-characters.md)。\n"
+    }
+  }
+}

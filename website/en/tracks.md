@@ -1,19 +1,19 @@
-Start with the GC percentages already measured in the bundled pUC19 bedGraph. A quantitative track gives those values a height axis alongside the sequence. The examples use the optional dplyr package for table preparation.
+The bundled bedGraph records pUC19 GC percentage in windows. Compare height against a numeric scale while keeping the reference and its unit in bp.
 
-<a id="domain"></a>
+## Read three measured windows {#domain}
 
-## Draw one bar per measured window {#domain}
-
-Read the installed file with `read_bedgraph()`. The first three 100 bp windows have GC contents of 60%, 57% and 59%. Draw one column from each window’s value. The layer creates a track. Set its thickness with `layout_track()` and give it a 0–100 percentage axis with `scale_y_continuous()`. The first bar begins at base 1 and ends at base 100.
+After `read_bedgraph()`, the first three 100 bp windows have values of 60%, 57% and 59%. Use one column per window. Drawing the linear track first makes it easy to check the span of the first bar (1–100 bp) and to locate 60% on the vertical scale.
 
 {{example:gc-bars}}
 
-<a id="shared-band"></a>
+## Overlay the same values within one band {#shared-band}
 
-## Add a line through the same window values {#shared-band}
-
-Compute the midpoint of each window. Keep the column layer and add a line using the midpoint for x and the measured value for y. Wrap both layers in `add_track()` to share their band and Y scale. The line passes the middle of each bar’s top edge.
+Compute each window midpoint, then let `add_track()` put columns and a line in the same band. A fixed 0–100 domain makes the heights comparable. The line crosses the top of each bar at its midpoint. Follow the same trace on the circular projection below.
 
 {{example:gc-shared-band}}
 
-The band’s `thickness` reserves 15 mm of drawing space. `scale_y_continuous()` maps values to heights within that space. Increasing the thickness makes a one-percentage-point change easier to see while preserving every measured percentage. Next, [compute coverage from alignment intervals](tracks-statistics.md) or [inspect the original bedGraph columns](import-signals.md).
+{{example:circular-gc-overlay}}
+
+## Separate thickness from the data value {#units}
+
+The circular example reserves 12 mm for the track. Increasing that physical thickness gives the same percentage difference more space on the page. Another signal with a different unit needs its own value domain and axis. Continue to [dense circular maps](circular-density.md), or inspect [the input signal file](import-signals.md).

@@ -250,7 +250,8 @@
     "caption": {
       "zh": "三条已观测比对连接两条全长序列上的区间。",
       "en": "Three observed alignments join intervals on two full-length sequences."
-    }
+    },
+    "preview_page": "collinear"
   },
   "first-radial": {
     "kind": "plot",
@@ -260,7 +261,8 @@
     "caption": {
       "zh": "两条 HSP 共用一根查询序列辐条，分别通向不同的目标序列。",
       "en": "Two observed HSPs share a query spoke and reach different subject spokes."
-    }
+    },
+    "preview_page": "radial-synteny"
   },
   "first-sankey": {
     "kind": "plot",
@@ -270,7 +272,8 @@
     "caption": {
       "zh": "三条比对分别连接一列的 query 区间与另一列的 subject 区间。",
       "en": "Three alignments link the query interval in one column to the subject interval in the other."
-    }
+    },
+    "preview_page": "sankey"
   },
   "first-circular": {
     "kind": "plot",
@@ -290,7 +293,8 @@
     "caption": {
       "zh": "一条线段连接 query 与 subject 的成对起点及成对终点。",
       "en": "An alignment segment connects the paired start and end coordinates."
-    }
+    },
+    "preview_page": "dotplot"
   },
   "first-fusion": {
     "kind": "plot",
@@ -432,7 +436,8 @@
       "zh": "pETDuet-1 · 20 个特征，54 个有标签的切割位置",
       "en": "pETDuet-1 · 20 features and 54 labelled cut positions"
     },
-    "background": "#FFFCF5"
+    "background": "#FFFCF5",
+    "preview_page": "plasmid-catalog"
   },
   "map-donr": {
     "kind": "plot",
@@ -519,7 +524,8 @@
     "caption": {
       "zh": "pUC19 环形骨架覆盖全长 2,686 bp。",
       "en": "The pUC19 ring spans all 2,686 bp."
-    }
+    },
+    "preview_page": "circular"
   },
   "dotplot-pair": {
     "kind": "plot",
@@ -539,7 +545,8 @@
     "caption": {
       "zh": "左侧以圆图展示 MT108731.1，右侧以直线骨架展示两条参考序列。",
       "en": "A circular MT108731.1 overview beside a linear view of both references."
-    }
+    },
+    "preview_page": "fusion"
   },
   "link-midpoints": {
     "kind": "plot",
@@ -632,5 +639,215 @@
       "en": "Green arrows mark the selected coding sequences along both backbones."
     },
     "preview_page": "chord"
+  },
+  "start-comparison": {
+    "kind": "plot",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "zh": "同一条局部比对连接两条完整参考序列。",
+      "en": "One HSP joins the two complete reference sequences."
+    }
+  },
+  "reader-reverse-paf": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "zh": "负链 PAF 区间保留了文件边界和链方向。",
+      "en": "Reverse-strand PAF targets retain their file boundaries and strand."
+    }
+  },
+  "evidence-members": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "zh": "第一条汇总区间包含来源行 2 和 1 的观测。",
+      "en": "The first summary contains the observations from source rows 2 and 1."
+    }
+  },
+  "focus-annotation": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "zh": "lacZα 在局部窗口中保留了原有链向。",
+      "en": "The lacZα interval has the same strand in its local window."
+    }
+  },
+  "alignment-gaps": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "zh": "比对第 343 列是缺口，片段位置 343 出现在下一列。",
+      "en": "Alignment column 343 is a gap. Fragment position 343 appears in the next column."
+    }
+  },
+  "wrapped-position-query": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "zh": "源碱基 11,027 落在显示第 21 至 40 列的行上。",
+      "en": "Source base 11,027 is on the displayed line for columns 21 to 40."
+    }
+  },
+  "measured-stages": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "zh": "观测连带图层逐项报告各请求阶段的可用状态。",
+      "en": "The observed ribbon layer reports the availability of each requested stage."
+    }
+  },
+  "chord-gene-lanes": {
+    "kind": "plot",
+    "width": 7,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "zh": "加入 OR222515.1 后，可在前两条参考之外同时看到实测正链和负链基因。",
+      "en": "OR222515.1 adds observed plus- and minus-strand genes to the two reference arcs."
+    }
+  },
+  "chord-scoped-colours": {
+    "kind": "plot",
+    "width": 8,
+    "height": 6.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "各参考上的首个 CDS 以起点编号。箭头填色表示链向，连带填色表示一致性。",
+      "en": "Start positions label the first CDS on each reference. Gene fill reads strand and ribbon fill reads identity."
+    }
+  },
+  "circular-split-origin": {
+    "kind": "plot",
+    "width": 6,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "pETDuet-1 的 T7 启动子在原点前占 17 个碱基，原点后占 2 个。",
+      "en": "The T7 promoter occupies 17 bases before the origin and two after it on pETDuet-1."
+    }
+  },
+  "circular-primer-sites": {
+    "kind": "plot",
+    "width": 6,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "zh": "pUC19 的 EcoRI 识别位点位于两个已注释的 M13 结合区间之间。",
+      "en": "The two annotated M13 binding intervals flank the EcoRI recognition site in pUC19."
+    }
+  },
+  "circular-cut-detail": {
+    "kind": "plot",
+    "width": 8,
+    "height": 3.6,
+    "dpi": 144,
+    "caption": {
+      "zh": "识别区间覆盖 396–401 号碱基，两条链的切口分别位于 396 和 400 号碱基之后。",
+      "en": "Recognition spans bases 396–401. The two cuts lie after bases 396 and 400."
+    }
+  },
+  "circular-gc-overlay": {
+    "kind": "plot",
+    "width": 7,
+    "height": 6,
+    "dpi": 144,
+    "caption": {
+      "zh": "柱和折线在 pUC19 的同一圈共用百分比值域。",
+      "en": "Columns and a line share the same ring and percentage domain on pUC19."
+    }
+  },
+  "dotplot-flip-axis": {
+    "kind": "plot",
+    "width": 7,
+    "height": 4.5,
+    "dpi": 144,
+    "caption": {
+      "zh": "只翻转目标轴，同一条 HSP 从上升线段变为下降线段。",
+      "en": "Reversing just the subject axis turns the same rising HSP into a falling segment."
+    }
+  },
+  "dotplot-length-filter": {
+    "kind": "plot",
+    "width": 8,
+    "height": 5.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "按 1,000 个比对列筛选后保留两条原始 HSP，分别长 24,856 和 4,412 列。",
+      "en": "The 1,000-column threshold retains two observed HSPs of 24,856 and 4,412 columns."
+    }
+  },
+  "dotplot-observed-pairs": {
+    "kind": "plot",
+    "width": 8,
+    "height": 6.4,
+    "dpi": 144,
+    "caption": {
+      "zh": "16 种有序配对中有 6 种含有输入的 32 条 HSP。",
+      "en": "Six of the sixteen ordered sequence pairs contain the 32 supplied HSPs."
+    }
+  },
+  "fusion-scales-and-guides": {
+    "kind": "plot",
+    "width": 9,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "zh": "两个面板共用参考标识的颜色标度，并收集外置图例。",
+      "en": "Both views train the accession colour scale together and collect their outside legend."
+    }
+  },
+  "fusion-auto-interval": {
+    "kind": "plot",
+    "width": 8,
+    "height": 7,
+    "dpi": 144,
+    "caption": {
+      "zh": "从环形 pUC19 总览自动派生的窗口覆盖两段 M13 注释。",
+      "en": "The automatically derived detail spans both M13 annotations on the circular pUC19 overview."
+    }
+  },
+  "fusion-manual-interval": {
+    "kind": "plot",
+    "width": 8,
+    "height": 7,
+    "dpi": 144,
+    "caption": {
+      "zh": "手工准备的详图在同一窗口内只绘制两个引物结合注释。",
+      "en": "A manually prepared detail draws only the two primer-binding annotations in the same window."
+    }
+  },
+  "fusion-character-window": {
+    "kind": "plot",
+    "width": 9,
+    "height": 4.5,
+    "dpi": 144,
+    "caption": {
+      "zh": "OQ646790.1 的 8 个实测字符显示在含 24 列的上下文下方。",
+      "en": "Eight observed letters from OQ646790.1 appear below their 24-column context."
+    }
+  },
+  "guide-four-views": {
+    "kind": "plot",
+    "width": 10,
+    "height": 7.6,
+    "dpi": 144,
+    "caption": {
+      "zh": "同一条实测 HSP 分别显示在圆弧、平行行、辐条和双列上。",
+      "en": "One observed HSP shown on arcs, rows, spokes and columns."
+    }
   }
 }

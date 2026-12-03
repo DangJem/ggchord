@@ -1,23 +1,19 @@
-The same five pUC19 features can answer two questions. A single fill shows where the intervals lie. Mapping fill to the recorded annotation type also tells you which class each interval belongs to.
+An arrow can use its fill to identify a strand while a ribbon uses fill to encode percentage identity. Decide what the reader should learn from each key before choosing colours.
 
-<a id="styles"></a>
+## Label the selected observations {#styles}
 
-## Use a fixed fill to show the intervals {#styles}
+The following plot retains every selected gene. It labels the first CDS on each reference by its start coordinate. A stable layer ID connects the labels to the coding layer. Check the labelled arrow on each backbone, then follow one ribbon between them.
 
-Select the two CDS, two primer-binding intervals and the multiple cloning site. Set `fill` directly on the feature layer. The long and short intervals all have the same teal fill, including those separated into lanes near the origin.
+{{example:chord-scoped-colours}}
+
+## Give each fill its own meaning {#categories}
+
+Here `scale_for()` applies a strand scale to the gene layer and a continuous identity scale to the ribbon layer. The selected annotations on these two references carry only the plus strand, so its key is the only strand entry. The numeric legend describes the HSPs. Setting a single `fill` outside the mapping gives every mark on that layer the same colour.
+
+For a single measurement-free comparison, examine the same five pUC19 features below. The first figure shows their locations in one colour. The second maps their recorded types to three named colours. The same palette names keep colours consistent after sorting.
 
 {{example:fixed-features}}
 
-<a id="categories"></a>
-
-## Map the type column to a named palette {#categories}
-
-Keep the same feature selection and placement. Put `fill = type` inside `aes()`, then name the colours in `scale_fill_manual()` with the three source values. The two CDS share one colour, as do the two primer-binding intervals. The third colour picks out the multiple cloning site.
-
 {{example:category-fill}}
 
-The palette names keep each colour attached to its type after sorting or filtering. To change typography or move the legend, use `theme()`. For differences between sequences in radius, offset or width, continue to [flexible parameters](parameters.md). To display measured values by height, try [a GC track](tracks.md).
-
-Use `scale_colour_sequence()` for reference IDs, `scale_fill_strand()` for strand, `scale_fill_feature_type()` for annotation classes and `scale_fill_pident()` for percentage identity. If genes and ribbons both map fill, give the gene layer `id = "genes"` and add `scale_for(scale_fill_strand(), layers = "genes")`. Use `scales_ggchord()` to opt into the traditional palettes for recognised mappings.
-
-The default canvas is warm ivory. Use `theme_ggchord_publication()` for a white panel. A ribbon has a fine green outline by default. Set `colour = NA` on its layer to omit the outline.
+Next, change [sequence order and display direction](multi-sequence-layout.md) while retaining these data meanings.

@@ -11,7 +11,7 @@ ggchord(record$seq_data) +
   geom_seq(geometry = "double", thickness = 1.3, show.legend = FALSE) +
   geom_feature(
     aes(fill = type), data = features,
-    position = position_feature_stack(base_position = position_offset(-3), direction = "negative")
+    position = position_feature_avoid_overlap(side = "negative", clearance = 3)
   ) +
   scale_fill_manual(
     name = "Feature", values = c(CDS = "#2B7580", primer_bind = "#C5753B",

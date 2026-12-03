@@ -1,35 +1,40 @@
 {
-  "source_sha256": "0a54662254b6a563af4454f9ad4ff56b0e63a7130c4f9593a944a324857c12d2",
+  "source_sha256": "51285cc9f539c761641ce1a071e68ac0b2d6910a69ff759c792787707c965460",
   "blocks": {
     "0": {
-      "source_sha256": "c1e76d829855cd4f9dd31ec3a13dd7dc7e288e07e5796bfd4bc70b809b0881db",
+      "source_sha256": "93229ece4b30927a9f62853b7a77726e1fb3ea68cc631fbff2069057d3cf07e5",
       "status": "reviewed",
-      "translation": "从随包 pUC19 bedGraph 已经记录的 GC 百分比开始。定量轨道在序列旁为这些数值提供一条高度轴。下面使用可选的 dplyr 包整理表格。\n"
+      "translation": "随包 bedGraph 按窗口记录 pUC19 的 GC 百分比。在保留碱基参考坐标的同时，可沿数值刻度读取高度。\n"
+    },
+    "1": {
+      "source_sha256": "87c080aeace9b72be3d5d09ec7bf0924b378391073b207608ce978c441163487",
+      "status": "reviewed",
+      "translation": "## 读出三个窗口的测量值 {#domain}\n"
     },
     "2": {
-      "source_sha256": "da48705eb5ef9f91b90497efd878824dd1dc905f2ac91a6c62a50c51f4eb1b16",
+      "source_sha256": "019a55ffaadf82add5d2583701c1250f4b4072c0b4d8b6d4a45930fc3acf38f7",
       "status": "reviewed",
-      "translation": "## 每个实测窗口画一根柱 {#domain}\n"
+      "translation": "经 `read_bedgraph()` 读取，前三个 100 bp 窗口的值分别为 60%、57% 和 59%。每个窗口绘制一根柱。先画直线轨道，便于核对第一根柱的跨度（1–100 bp），以及高度在纵轴上的 60% 位置。\n"
     },
-    "3": {
-      "source_sha256": "2e772cc9d591594272430e49fbb74cc4e7a02f0b7e05bbcdc790e5207387a41d",
+    "4": {
+      "source_sha256": "28d512c09351a4af6acffc461ff8473df084a34d1910232dab5a58d990619b19",
       "status": "reviewed",
-      "translation": "用 `read_bedgraph()` 读取已安装的文件。前三个 100 bp 窗口的 GC 含量分别为 60%、57% 和 59%。每个窗口的值画一根柱。图层自动创建轨带，用 `layout_track()` 设置厚度，用 `scale_y_continuous()` 把百分比轴设为 0–100。第一根柱从第 1 bp 延伸至第 100 bp。\n"
+      "translation": "## 在同一轨带叠加相同的值 {#shared-band}\n"
     },
-    "6": {
-      "source_sha256": "63ae02afa19d7434c480520b5887f4d386a9c99a51096035553273b8584ce9d7",
+    "5": {
+      "source_sha256": "50a656e9df0f3f03b7ce46e3a0f18dd433022e2e313b22fa58d5029cf7d4ef70",
       "status": "reviewed",
-      "translation": "## 沿同一组窗口值叠加折线 {#shared-band}\n"
+      "translation": "计算每个窗口的中点，用 `add_track()` 把柱和折线放在同一轨带。固定 0–100 的值域后，各高度可直接比较。折线在中点经过每根柱的顶部。再在下方圆形投影中找到同一个波动。\n"
     },
-    "7": {
-      "source_sha256": "9ec6a0263d754f61bc3493d85b294baa500ba19d9832716a215c21166e34fd70",
+    "8": {
+      "source_sha256": "8aed8ed66477b513b48311e4cd03b1a343b04c4c5e9dfb775ccc0646c5d609e8",
       "status": "reviewed",
-      "translation": "计算各窗口的中点。保留柱图层，再加一层折线，以中点为横坐标、实测值为纵坐标。用 `add_track()` 将两层放进同一轨带，共用 Y 标度。折线会经过每根柱顶边的中点。\n"
+      "translation": "## 区分轨带厚度和测量值 {#units}\n"
     },
     "9": {
-      "source_sha256": "a44f63cb010c761bf522e287664d297b3dc945f1a67cf317b0507281426583cd",
+      "source_sha256": "697da496677aabfd1f4d43af8bfe5689f0c3f1f08bd60fffee398c0f5b3b1f17",
       "status": "reviewed",
-      "translation": "轨带的 `thickness` 预留 15 mm 的绘制空间，`scale_y_continuous()` 把测量值映射为这段空间中的高度。加厚轨带可让一个百分点的差异更易辨认，测量值仍保持原样。下一步可[从比对区间计算覆盖率](tracks-statistics.md)，或[查看 bedGraph 的原始字段](import-signals.md)。\n"
+      "translation": "圆图示例为轨带预留 12 mm。增加物理厚度，可使相同百分比差异在图上占据更大空间。具有不同单位的信号需要自己的值域与数值轴。下一页介绍[密集圆图](circular-density.md)，也可查阅[信号输入文件](import-signals.md)。\n"
     }
   }
 }

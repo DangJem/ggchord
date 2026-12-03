@@ -13,12 +13,12 @@
   {
     "id": "start",
     "title": {
-      "zh": "开始使用",
-      "en": "Get started"
+      "zh": "认识 ggchord",
+      "en": "Meet ggchord"
     },
-    "landing": "installation",
+    "landing": "meet-ggchord",
     "pages": [
-      "installation"
+      "meet-ggchord"
     ],
     "navbar": "start"
   },
@@ -28,32 +28,49 @@
       "zh": "绘图指南",
       "en": "Plotting guide"
     },
-    "landing": "modes",
+    "landing": "installation",
     "pages": [
-      "modes",
+      "installation",
       "chord",
+      "chord-features",
+      "multi-sequence-links",
+      "styling",
+      "multi-sequence-layout",
       "collinear",
       "radial-synteny",
       "sankey",
-      "dotplot",
-      "circular",
-      "fusion",
       "multi-sequence-views",
-      "multi-sequence-layout",
-      "multi-sequence-links",
+      "case-chord",
+      "case-collinear",
+      "case-radial",
+      "case-sankey",
+      "circular",
+      "circular-intervals",
+      "circular-cuts",
       "annotations",
-      "styling",
-      "parameters",
       "tracks",
-      "tracks-statistics"
+      "circular-density",
+      "case-circular",
+      "plasmid-catalog",
+      "dotplot",
+      "dotplot-axes",
+      "dotplot-evidence",
+      "dotplot-matrix",
+      "case-dotplot",
+      "fusion",
+      "fusion-panels-guides",
+      "fusion-source-links",
+      "fusion-magnification",
+      "fusion-characters",
+      "case-fusion"
     ],
     "navbar": "plots"
   },
   {
     "id": "data",
     "title": {
-      "zh": "数据与操作",
-      "en": "Data and operations"
+      "zh": "数据与机制",
+      "en": "Data and mechanisms"
     },
     "landing": "formats",
     "pages": [
@@ -62,31 +79,16 @@
       "import-sequences",
       "import-relations",
       "import-signals",
+      "coordinates-identity",
+      "evidence-operations",
       "projection",
+      "residue-positions",
+      "layer-grammar",
+      "parameters",
       "output",
       "diagnostics"
     ],
     "navbar": "data"
-  },
-  {
-    "id": "cases",
-    "title": {
-      "zh": "案例图库",
-      "en": "Example gallery"
-    },
-    "landing": "gallery",
-    "pages": [
-      "gallery",
-      "case-chord",
-      "case-collinear",
-      "case-radial",
-      "case-sankey",
-      "case-circular",
-      "case-dotplot",
-      "case-fusion",
-      "plasmid-catalog"
-    ],
-    "navbar": "gallery"
   },
   {
     "id": "reference",
@@ -109,6 +111,7 @@
     "landing": "about",
     "pages": [
       "about",
+      "gallery",
       "migration"
     ]
   }

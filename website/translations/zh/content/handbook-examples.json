@@ -1,5 +1,5 @@
 {
-  "source_sha256": "97ff21bfe6420a4290e0b7c3d9208514f574744487678cc92e7bf6fb98e6807e",
+  "source_sha256": "faee35429b53e13bc11c4a46a1afcf35da644160c9f0d84f2926550955c0c175",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "f14827d731fc7e1f256aa6ddfd7712190ab5a9f472e20f9d861e1a431ce6206a",
@@ -305,6 +305,111 @@
       "source_sha256": "9f375b515c41edaf262b8ef43daf248d17bf577f335e182165a48b73cb71f278",
       "status": "reviewed",
       "translation": "绿色箭头标出两条骨架上选取的编码序列。"
+    },
+    "start-comparison/caption": {
+      "source_sha256": "4869edc22f572144632dccef29a2870b67070ae5aeff01f3b87e8e914ed174d8",
+      "status": "reviewed",
+      "translation": "同一条局部比对连接两条完整参考序列。"
+    },
+    "reader-reverse-paf/caption": {
+      "source_sha256": "e1b8e32c6631f782cfd60d11517668eea15d8757912fad530af23e5b23ba5f7d",
+      "status": "reviewed",
+      "translation": "负链 PAF 区间保留了文件边界和链方向。"
+    },
+    "evidence-members/caption": {
+      "source_sha256": "31030a243825d5dbd750a2b434d8996ac6ff1df6761bbea9ffdba23f7cdfbbc4",
+      "status": "reviewed",
+      "translation": "第一条汇总区间包含来源行 2 和 1 的观测。"
+    },
+    "focus-annotation/caption": {
+      "source_sha256": "558064dbb06ea1a06cdeb31ba700235f52aa89a380a5e5b3ce9693f9f4973af4",
+      "status": "reviewed",
+      "translation": "lacZα 在局部窗口中保留了原有链向。"
+    },
+    "alignment-gaps/caption": {
+      "source_sha256": "d078cc8a0ace682cf9df566c96c82b1da3ebfb5fb71a3b959f3ae598240a9d76",
+      "status": "reviewed",
+      "translation": "比对第 343 列是缺口，片段位置 343 出现在下一列。"
+    },
+    "wrapped-position-query/caption": {
+      "source_sha256": "d2e8289f0aa6de3323927ba8eaffa9b729201a1d7f6510d9348c28434ff37445",
+      "status": "reviewed",
+      "translation": "源碱基 11,027 落在显示第 21 至 40 列的行上。"
+    },
+    "measured-stages/caption": {
+      "source_sha256": "f068b9902375f278a97586dab60d1ea88b90fbb66fd7b3fd3218a5e2867e6707",
+      "status": "reviewed",
+      "translation": "观测连带图层逐项报告各请求阶段的可用状态。"
+    },
+    "chord-gene-lanes/caption": {
+      "source_sha256": "040b31376bee72109feae3baddeb609fbd731973bf19c03634bc78699d86e217",
+      "status": "reviewed",
+      "translation": "加入 OR222515.1 后，可在前两条参考之外同时看到实测正链和负链基因。"
+    },
+    "chord-scoped-colours/caption": {
+      "source_sha256": "a33c68e7317ec6647e475296e83968357afa009dc88889303745a5b31743c7ce",
+      "status": "reviewed",
+      "translation": "各参考上的首个 CDS 以起点编号。箭头填色表示链向，连带填色表示一致性。"
+    },
+    "circular-split-origin/caption": {
+      "source_sha256": "c5b54b103279513d2c71bc41e5fb0d42def402edd55f3f998f01db82235c3568",
+      "status": "reviewed",
+      "translation": "pETDuet-1 的 T7 启动子在原点前占 17 个碱基，原点后占 2 个。"
+    },
+    "circular-primer-sites/caption": {
+      "source_sha256": "5c7f028a1499141b9e1851b15dbbfa3b772cc0f2d956157c646bde9a4c5653c8",
+      "status": "reviewed",
+      "translation": "pUC19 的 EcoRI 识别位点位于两个已注释的 M13 结合区间之间。"
+    },
+    "circular-cut-detail/caption": {
+      "source_sha256": "5495d49422eda01db7f90f1c5d3b282276eae9a662363b39404d16f9a2d2a728",
+      "status": "reviewed",
+      "translation": "识别区间覆盖 396–401 号碱基，两条链的切口分别位于 396 和 400 号碱基之后。"
+    },
+    "circular-gc-overlay/caption": {
+      "source_sha256": "06a2031b419b5b2b429d5060d8fc2a41a6410ccc968b6e94f1e5d5b046583569",
+      "status": "reviewed",
+      "translation": "柱和折线在 pUC19 的同一圈共用百分比值域。"
+    },
+    "dotplot-flip-axis/caption": {
+      "source_sha256": "4da414387297e6472d1fb4f6caa8b19643c8e28536293e9a1b29ea199a56f529",
+      "status": "reviewed",
+      "translation": "只翻转目标轴，同一条 HSP 从上升线段变为下降线段。"
+    },
+    "dotplot-length-filter/caption": {
+      "source_sha256": "275b9789987dd6ec125a1f09958312730a9a651e9e91ef85eabb53cfdd5f4a08",
+      "status": "reviewed",
+      "translation": "按 1,000 个比对列筛选后保留两条原始 HSP，分别长 24,856 和 4,412 列。"
+    },
+    "dotplot-observed-pairs/caption": {
+      "source_sha256": "ba7468104c3907314d00b0207763faba1664a4f358a18e6200137474f4cd42a3",
+      "status": "reviewed",
+      "translation": "16 种有序配对中有 6 种含有输入的 32 条 HSP。"
+    },
+    "fusion-scales-and-guides/caption": {
+      "source_sha256": "b9018e79156ad89f489ccbd0bee843143bb9da85ff010eca9f0137b7b3d57626",
+      "status": "reviewed",
+      "translation": "两个面板共用参考标识的颜色标度，并收集外置图例。"
+    },
+    "fusion-auto-interval/caption": {
+      "source_sha256": "43c5e441fa4cace517de719d7bc7addf92c2014e140fc6fe22952f8ca2b91c3d",
+      "status": "reviewed",
+      "translation": "从环形 pUC19 总览自动派生的窗口覆盖两段 M13 注释。"
+    },
+    "fusion-manual-interval/caption": {
+      "source_sha256": "f7875ec5c972c94abec3779393bef3e59737776b177397a5d89fc0c28cff7aff",
+      "status": "reviewed",
+      "translation": "手工准备的详图在同一窗口内只绘制两个引物结合注释。"
+    },
+    "fusion-character-window/caption": {
+      "source_sha256": "57c7537c77029bfa9cfc3e5aa01997b0faf991535555e6251cd1d7a63a671973",
+      "status": "reviewed",
+      "translation": "OQ646790.1 的 8 个实测字符显示在含 24 列的上下文下方。"
+    },
+    "guide-four-views/caption": {
+      "source_sha256": "14b5b418dca7bb9d5f96f27dfaf6b5c8cfe52995f689600668860d5586fcf27a",
+      "status": "reviewed",
+      "translation": "同一条实测 HSP 分别显示在圆弧、平行行、辐条和双列上。"
     }
   }
 }

@@ -1,35 +1,35 @@
 {
-  "source_sha256": "f14f3712591da0732c26c62c82a615c1845aecc056ce8704aac1ca43a3519459",
+  "source_sha256": "21759c4111ab01ee61aa3b8472737a1d483d6df0b4a1b708cf0a8601188ba6e5",
   "blocks": {
     "0": {
-      "source_sha256": "c3075ec28799d9ae3c60c19c2867e6618b06b8a2149a7f96e5be3bb05c50e2af",
+      "source_sha256": "fd5f65e9ba5084b99328213f11f60b407da2bc47729835ea2734da6a4cf9a967",
       "status": "reviewed",
-      "translation": "单序列圆图可以显示特征在一条参考序列上的位置。随包的 pUC19 记录包含这条 2,686 bp 的质粒及其注释。下面两个示例都从这份记录开始。\n"
+      "translation": "单序列圆图沿闭合路径展开一条完整参考。先用有注释的 pUC19 质粒，全长 2,686 bp，可直接从随包记录作图。\n"
+    },
+    "1": {
+      "source_sha256": "21efd5cd1872f63ed0b7c49d7a6ef37fd3b6fa362407ad32a45e07dfe8fb0920",
+      "status": "reviewed",
+      "translation": "## 绘制并辨认 pUC19 骨架的方向 {#draw}\n"
     },
     "2": {
-      "source_sha256": "85a4c979cacec0d09a65b0c7b43ef2882644547095722a05e841ea4d237eb0be",
+      "source_sha256": "e0d0a820a0b0672b8d92c32c1d86f5b68d9eb48163e8730a8c54ab1665c04000",
       "status": "reviewed",
-      "translation": "## 画出 pUC19 骨架 {#draw}\n"
+      "translation": "参考表提供标识和全长，`geom_seq()` 绘制双线骨架。`coord_circular()` 的默认 `start_angle = 0` 将原点放在十二点钟方向。找到 500 bp 刻度，沿顺时针读出逐渐增大的数值。第 2,686 个碱基与第 1 个相邻。\n"
     },
-    "3": {
-      "source_sha256": "e87167fc789c068afc8361ef9a376b9096a32875818a71a98b4da56edbee5617",
+    "4": {
+      "source_sha256": "01041eac7e33fa242030d0fdd0018475e56c70589dd466bd4d4981d1d8ccc6b1",
       "status": "reviewed",
-      "translation": "把序列表交给 `ggchord()`，然后加上 `geom_seq()`。默认 `start_angle = 0`，起点位于十二点方向。沿顺时针方向，刻度上的坐标逐渐增大，首尾两个碱基在顶部相接。\n"
+      "translation": "## 保持原点位置，叠加注释 {#adapt}\n"
     },
-    "6": {
-      "source_sha256": "7ff422c8953f87996eb238815e29a698e78d35a28de320102fceaad9d7d4dbc1",
+    "5": {
+      "source_sha256": "e5d6a549974469470579f4053c2d1b7a398f76fa22ee51071644ebef613ed22d",
       "status": "reviewed",
-      "translation": "## 沿骨架画出九段注释区间 {#adapt}\n"
+      "translation": "将九条特征记录作为独立图层加入。较长的 AmpR CDS 覆盖 1,626–2,486 bp，另一侧多克隆位点附近聚集了几个短特征。换质粒时，同时更换参考表和特征表，并核对两者的参考标识一致。\n"
     },
     "7": {
-      "source_sha256": "0300852d6a931ef2976157326db773870ecb5cf624f2f6aaf553367156d6c505",
+      "source_sha256": "d6cf9fc3fcfbb34ce636971d847d6e9e5d284ec938ef58da0ebe51870d6b7de1",
       "status": "reviewed",
-      "translation": "显式传入同一记录的特征表。用 `position_feature_stack()` 分开重叠区间，用记录中的颜色或注释类型区分特征。AmpR 编码区横跨 1,626–2,486 bp。靠近序列起点的一组较短注释包括 M13 引物结合区和多克隆位点。\n"
-    },
-    "9": {
-      "source_sha256": "4cc9d1399487efe95acf06f8a38c43dfd1257aea77a27d4eae86110cb9f80da3",
-      "status": "reviewed",
-      "translation": "下一步可[保留九条注释并只标出两个 CDS 的名称](annotations.md)，或[沿 pUC19 绘制 GC 含量](tracks.md)。[完整质粒图](case-circular.md)在 33 个切割位置标出 39 条限制性位点记录，[质粒图集](plasmid-catalog.md)还收录了另外十二条参考序列的示例。\n"
+      "translation": "接着[阅读跨原点特征区间](circular-intervals.md)，也可在[pUC19 完整图](case-circular.md)中查找某条注释。\n"
     }
   }
 }

@@ -38,5 +38,5 @@ ggchord(reference) +
   geom_link_ribbon(aes(fill = pident), data = lower_hits) +
   scale_fill_pident() +
   scale_seq_continuous(guide = guide_seq_axis(side = "negative")) +
-  coord_collinear() +
+  coord_collinear(fit = "labels") +
   theme_ggchord_minimal()

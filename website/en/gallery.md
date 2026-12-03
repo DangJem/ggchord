@@ -1,5 +1,13 @@
-Choose a case by the relationship you want to show. Each entry links the finished plot to its data and R code.
+Choose a figure by what you want to read. The four multi-sequence examples follow intervals on arcs, parallel rows, spokes or two columns. A single-reference map locates annotations on one circle. A dot plot assigns one segment to each original HSP. A Fusion figure follows source intervals between independently scaled panels.
 
 {{case-gallery}}
 
-For maps of individual reference plasmids, open the [plasmid map collection](plasmid-catalog.md).
+<a id="reference-atlas"></a>
+
+## A second circular example {#reference-atlas}
+
+The pUC19 case above has nine feature intervals and no separately recorded reference primers. Compare the pETDuet-1 map below, which has twenty feature intervals, five reference primers and 58 selected restriction observations. Follow the image to its script in the [thirteen-reference atlas](plasmid-catalog.md#catalogduet).
+
+{{preview:map-duet}}
+
+The [selection script](../../data-raw/generate_flagship_data.R) records how each complete case was assembled. The small examples linked beside the figures use the same plotting ideas with fewer records; the exact figure scripts retain the selected data, visual settings and export sizes.

@@ -28,5 +28,5 @@ ggchord(reference) +
                   "MT118296.1" = c(1, 10000, 20000, 32090)),
     guide = guide_seq_axis(side = "negative")
   ) +
-  coord_collinear() +
+  coord_collinear(fit = "labels") +
   theme_ggchord_minimal()

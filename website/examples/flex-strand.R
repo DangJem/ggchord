@@ -7,13 +7,15 @@ cds <- gene_data_example |>
     (accver == "OR222515.1" & start %in% c(2624, 19246)) |
       (accver == "OQ646790.1" & start == 43765)
   ) |>
-  mutate(strand = source_strand)
-
-offsets <- list(
-  "OR222515.1" = c("+" = 5, "-" = -9),
-  "OQ646790.1" = 4
-)
-strand_position <- position_strand(offsets)
+  mutate(
+    strand = source_strand,
+    offset_mm = case_when(
+      accver == "OR222515.1" & strand == "+" ~ 5,
+      accver == "OR222515.1" & strand == "-" ~ -9,
+      strand == "+" ~ 4,
+      strand == "-" ~ -4
+    )
+  )
 
 ggchord(seq_data_example) +
   geom_seq(
@@ -25,11 +27,11 @@ ggchord(seq_data_example) +
     "OQ646790.1" = "#009E73", "OR222515.1" = "#CC79A7"
   )) +
   geom_gene(
-    data = filter(cds, strand == "+"), position = strand_position,
+    aes(position_offset = offset_mm), data = filter(cds, strand == "+"), position = position_feature_offset(),
     thickness = 2, fill = "#CE1536"
   ) +
   geom_gene(
-    data = filter(cds, strand == "-"), position = strand_position,
+    aes(position_offset = offset_mm), data = filter(cds, strand == "-"), position = position_feature_offset(),
     thickness = 5, fill = "#346B9D"
   ) +
   geom_seq_label(

@@ -9,9 +9,7 @@ ggchord(record$seq_data) +
     aes(shape = feature_shape, fill = feature_color),
     data = record$features, thickness = 3,
     colour = "#647273", linewidth = 0.22,
-    position = position_feature_stack(
-      spacing = 2, base_position = position_offset(-5), direction = "negative"
-    ),
+    position = position_feature_avoid_overlap(side = "negative", clearance = 5, lane_gap = 2),
     show.legend = FALSE
   ) +
   scale_shape_identity() +

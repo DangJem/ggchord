@@ -1,21 +1,17 @@
-Fusion combines plots that already have their own coordinate systems. Here a circle shows the full MT108731.1 genome, and two vertical backbones show it beside MT118296.1. An observed HSP will connect one interval on the circle to one on the second backbone.
+An overview and a detail may need different coordinate systems. Start with two working plots. Give each one a name so a later layer can identify exactly which panel to use.
 
-<a id="draw"></a>
+## Place the independent views side by side {#draw}
 
-## Place two independently built plots {#draw}
-
-Build the circular overview and linear detail first. Pass the named list `list(overview = overview, detail = detail)` to `ggchord_fusion()`. Add `layout_fusion_grid(ncol = 2, gap = 3)` to arrange the views in one row with a 3 mm gap. The names are the panel paths used by layers that connect them.
+The circular overview contains the full MT108731.1 phage. The vertical panel shows MT108731.1 with MT118296.1, each at its own full length. `ggchord_fusion()` receives the named plots and `layout_fusion_grid()` puts them in two columns with a 3 mm gap.
 
 {{example:fusion-panels}}
 
-<a id="adapt"></a>
+## Add a correspondence when the data support it {#adapt}
 
-## Route one HSP to the named panels {#adapt}
-
-Use the first query-to-subject HSP again. Map `qpanel_path` and `spanel_path` to the two view names in `geom_link_ribbon()`. Use `geom_link_line()` for observed point-to-point relationships. The query goes to MT108731.1 at 26,298–51,139 bp in `overview`, and the subject goes to MT118296.1 at 7,121–31,959 bp in `detail`. The accessions identify the source sequences and the panel paths select the intended views.
+The circled genome shares one observed HSP with the other phage in the vertical panel. A ribbon added to the Fusion root can project those two source intervals into the panels chosen in its mapping. Follow the added ribbon in this second figure while the child views keep their local coordinates.
 
 {{example:first-fusion}}
 
-<span id="shared-guides"></span>
+## Choose the next adjustment {#shared-guides}
 
-Each view must contain the specified source positions. Use `fusion_magnify_auto()` to derive a window from a sequence overview or `fusion_magnify_manual()` to mark the same source region in two prepared views. With real characters, Auto can show a residue detail when the panel fits the measured glyphs. Set `level = "feature"` to keep the annotation window or `level = "residue"` to request a character detail. For the latter, retain the reference strings with `read_fasta_lengths(keep_sequence = TRUE)` or start from a registered character plot. Set `guides = "collect"` in `ggchord_fusion()` to arrange outside legends together. Use `scale_for()` with a table of `panel_path` and `layer_id` values to train a visual scale across selected views. Next, follow [the six-panel case](case-fusion.md) from a genome overview to a short alignment, or [export the figure at its final width](output.md).
+Arrange space, colours and legends in [panel layout and shared guides](fusion-panels-guides.md). For biological endpoints follow [source-linked panels](fusion-source-links.md). To display the same source window at two sizes see [automatic and manual detail views](fusion-magnification.md).

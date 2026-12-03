@@ -1,45 +1,60 @@
 {
-  "source_sha256": "87aebf5fb300856534df024421133ea8dd4e9d6fc4fc53f042450cb6fbc649cf",
+  "source_sha256": "507d10907d7e2d0421d15c032d68b609683022792dc4cffe175fa3e2e47a7c33",
   "blocks": {
     "0": {
-      "source_sha256": "07cb57b087f9394823a588ff844f752cf79999d417c8843f5ff35f6a97b76de3",
+      "source_sha256": "f8bdac1c8686efd58551cc3bc62d8348a8b97abf0d59d29bd06111c2f97c89cd",
       "status": "reviewed",
-      "translation": "这是首页圆图预览所链接的完整 pUC19 图。它将来源注释与酶切位点共同放在 2,686 bp 的双线骨架上。\n"
+      "translation": "从骨架向外阅读这张 2,686 bp 的 pUC19 圆图。九条区间特征和限制性切口注释共用这条完整的环形参考。\n"
     },
     "2": {
-      "source_sha256": "647b1b27743b54f4a06675810939d0090818b00090dc7c72159ff29cd2eee532",
+      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
       "status": "reviewed",
-      "translation": "## 绘制完整图 {#map}\n"
+      "translation": "## 完整图与 R 脚本 {#map}\n"
     },
     "3": {
-      "source_sha256": "1b0aee9efe89c387ffba39360b74268312a021a48991ab3dde65d5f4c6e6b089",
+      "source_sha256": "9861b2f95bb51623c3c3d3ff6ce4ce994f7a63f7cd9f3a020a583ffa58a48937",
       "status": "reviewed",
-      "translation": "该图使用 10 × 8 英寸画布、110 dpi。脚本返回绘图对象，可传给 `ggsave()` 按相同尺寸保存。\n"
+      "translation": "完整图使用 10 × 8 英寸画布、110 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
     },
     "6": {
-      "source_sha256": "84a540c546a282c8238972eface9931f272ce56681f6a8548bf82160a1d72e0e",
+      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
       "status": "reviewed",
-      "translation": "## 读图 {#reading}\n"
+      "translation": "## 沿图追踪来源记录 {#reading}\n"
     },
     "7": {
-      "source_sha256": "9d8b77f3289c7fc8dc55951d917e59dbd5cb8a47afbab6399ab8d06eb727b2e5",
+      "source_sha256": "7bdb0862058167a527df416e372d54e54c4d118add6b0b0b7abad8c0360567ab",
       "status": "reviewed",
-      "translation": "九条特征均保留参考坐标和链。沿骨架刻度定位特征，再从圆环外侧读取酶切标签。39 条位点记录对应 33 个有标签的切割位置，同一位置的酶名并入一个标签。这份记录没有独立参考引物。\n"
+      "translation": "先找负链上 146 至 469 bp 的 lacZα 编码区，将它的箭头和标签与其他注释对照。重叠区间分道排布；文字即使移开，也仍然绑定相应的特征本体。\n"
     },
-    "9": {
+    "8": {
+      "source_sha256": "05ddfaf94f2fe908fc06d33552fc22c371963cd9672ace1f760f1dd84febe3c0",
+      "status": "reviewed",
+      "translation": "从圈外的引线回到对应切口边界。39 条记录合计占据 33 个带标签的边界，同一处可合并多个酶名。九条区间注释中含有引物结合特征，而独立记录参考引物的表有零行。\n"
+    },
+    "10": {
+      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
+      "status": "reviewed",
+      "translation": "## 先试画简图 {#small-example}\n"
+    },
+    "11": {
+      "source_sha256": "d191355df4d095c69f4b12b45334887e1da8cf9b8c9b6a0c4a035ab509b7520a",
+      "status": "reviewed",
+      "translation": "在[单序列指南](circular.md)中先画出空骨架。[质粒图谱集](plasmid-catalog.md)将完整配方应用于另外十二条参考。\n"
+    },
+    "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
       "status": "reviewed",
       "translation": "## 来源记录与展示选择 {#inputs}\n"
     },
-    "10": {
-      "source_sha256": "2ca76b38a2194314fc759fbf4ec92040c937017ec247293650e208c528c6f23a",
+    "15": {
+      "source_sha256": "afe34e34bb849c746563144dbe29279f526b01781d6149b9436eebca3eecbf91",
       "status": "reviewed",
-      "translation": "`flagship_circular_example$references[[\"pUC19\"]]` 中保存完整长度和三张用于绘图的表。特征层设置分道位置，标签层按图层标识跟随所用实体；代码会在参考记录包含引物行时加入引物层。\n"
+      "translation": "下载脚本选取 `flagship_circular_example$references[[\"pUC19\"]]`，并调用[随包安装的绘图配方](../../inst/examples/plasmid-map.R)。配方中可查到绘制特征、切口与引物的公开图层调用。特征保留原始链向和分段记录，切口边界与识别跨度的起点分别记录。\n"
     },
-    "11": {
-      "source_sha256": "7e93f63fadcca0d3f2b7f1c5d2f122306aef3ff3a6c6f59ffbcce60174eb1ed5",
+    "16": {
+      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
       "status": "reviewed",
-      "translation": "[只绘制九条特征](circular.md) · [对照十三张完整参考图](plasmid-catalog.md)\n"
+      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
     }
   }
 }

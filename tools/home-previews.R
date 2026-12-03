@@ -25,7 +25,7 @@ home_sankey <- home_relationship("sankey",
   coord_sankey(fit = "geometry", clip = "off") +
   theme(plot.margin = margin(33, 20, 32, 20))
 home_circular <- with(flagship_cases$circular,
-  draw_reference_map(reference, overview = TRUE) + home_theme)
+  draw_plasmid_map(reference$seq_data, reference$features, overview = TRUE) + home_theme)
 # Coordinates in the inter-sequence gaps have no source bases. Centre each accession on its own span.
 home_dotplot <- with(flagship_cases$dotplot, {
   offsets <- c(0, head(cumsum(sequences$length + observed$axis_gap), -1))

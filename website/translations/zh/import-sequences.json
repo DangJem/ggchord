@@ -1,30 +1,70 @@
 {
-  "source_sha256": "45ba1a89618bc8aef94cd4772eb39261102c1a6b6c13c78028783273e3285b24",
+  "source_sha256": "0b1931b06ad5ba77238db0effcb35674d6d126899d2f9dcf5f0c47f47c677560",
   "blocks": {
-    "1": {
-      "source_sha256": "8a3b6c878dfe9ecb9146b322efac1fea05cbf5e9f4bfeb57a5a6de93bc575ce9",
+    "0": {
+      "source_sha256": "0e28c5e1761b04deffc62e94b5438f6a87b19f96619cdf8e5f48f183fff20d9b",
       "status": "reviewed",
-      "translation": "## 从 GFF3 读取注释区间 {#gff3}\n"
+      "translation": "参考全长决定坐标轴延伸到哪里，注释文件描述具体特征位于何处。可按手中记录能回答的问题选取输入。\n"
+    },
+    "1": {
+      "source_sha256": "21a11854fdc87d51a67d632230991b07831226c7899465a24f27d02d305d9127",
+      "status": "reviewed",
+      "translation": "## 识别注释所属的参考 {#gff3}\n"
     },
     "2": {
-      "source_sha256": "1f4e7a5fc70c755513dc16e896957f253169328020ea3b926399ec4d9f51b127",
+      "source_sha256": "d1d77cca4c3a66d8fca75fab080fd096717edb93a90537efb05aa6787d45cebd",
       "status": "reviewed",
-      "translation": "随包 GFF3 记录了 MT108731.1 的 CDS 注释。位置、链向和原始行号应一起保留，绘图后可以追溯到单条记录。遇到链向未知的记录时，`unstranded = \"keep\"` 会保留其原始状态。\n"
+      "translation": "读取随包 GFF3 并查看 CDS 行。这里的参考为 MT108731.1；13,064 至 14,554 bp 的 CDS 记录了标识 cds-QIQ63803.1 和正链。处理分段 CDS 时应保留标识、阅读框相位和各段归属。\n"
+    },
+    "4": {
+      "source_sha256": "51928c2032ad67f81a33eac536d9b1f0b6a485d572b9601f536a7d7a37ab0f71",
+      "status": "reviewed",
+      "translation": "## 读取完整序列 {#reference}\n"
     },
     "5": {
-      "source_sha256": "48d14017a604b72a2882ce4ced975208f08f90013e190738a87ea21ac438c2f3",
+      "source_sha256": "1270a75f8af8bfd77ff66b786bc8b8eda987e85b7474a8debcb016098000ec8b",
       "status": "reviewed",
-      "translation": "## 补齐完整参考 {#reference}\n"
-    },
-    "6": {
-      "source_sha256": "a88e5e1f86b15bca53cdc3ef22509e005af05f15ee7c958404c64de2489d120f",
-      "status": "reviewed",
-      "translation": "用 `read_fasta_lengths()` 读取 FASTA 的 ID 和全长。一条序列的最后一个注释可能远在序列终点之前。对于此例，可以从 `seq_data_example` 选择 MT108731.1 得到完整参考，再把 GFF3 表交给 `geom_feature(data = features)`。换成自己的文件时，应核对两个表的 ID 拼写是否完全一致。\n"
+      "translation": "`read_fasta_lengths()` 从 FASTA 读取序列名称并统计字符长度。若后续详图需要真实字母，设置 `keep_sequence = TRUE`。随包 pUC19 FASTA 有 2,686 个碱基；与其他文件中的名称对应时，要同时核对文件头和长度。\n"
     },
     "7": {
-      "source_sha256": "823db8b467d9a7850e991f72c7c81a3b80aa23ba64e86cee234f8a77a3df0c65",
+      "source_sha256": "7b144cb18522d4c57ccc3be5f2c2bfa8b0d2a2fb36753f836db481333cb91b6a",
       "status": "reviewed",
-      "translation": "GenBank 记录同时包含序列和注释。安装 Biopython 后，`read_genbank()` 会在同一集合中返回 `sequences` 和 `features$annotation`。用编码区做[坐标投影](projection.md)时，请保留拼接片段及原始链向。对于 BED 区间或 VCF 变异，见 [read_bed()](../../man/read_bed.Rd) 和 [read_vcf()](../../man/read_vcf.Rd) 的坐标及返回表说明。\n"
+      "translation": "## 选择能保留来源语义的读取方法 {#formats}\n"
+    },
+    "8": {
+      "source_sha256": "b8943222c1e2da5651132c6c49c328cbc738589d3efec1d138b935a9f5e8511d",
+      "status": "reviewed",
+      "translation": "| 来源 | 取出的内容 | 核对事项 |\n"
+    },
+    "9": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "10": {
+      "source_sha256": "cbd417c840560ae7d72f1caf0cce6f9284f6de268f1d75c3d08b8774b5865cca",
+      "status": "reviewed",
+      "translation": "| GFF3 | [特征行](../../man/read_gff3.Rd) | 父级标识、链向与阅读框相位。未知链向保留未知。 |\n"
+    },
+    "11": {
+      "source_sha256": "97f5d7d0529433937eaa771859933c1bf9d039f0ebfc043c630764d11e08dfcc",
+      "status": "reviewed",
+      "translation": "| GenBank | [序列字典和注释](../../man/read_genbank.Rd) | 通过可选 Biopython 解码器取得 `sequences` 和 `features$annotation`，留意分段位置。 |\n"
+    },
+    "12": {
+      "source_sha256": "911e96eee3acb6017dc88b6854d0954c3b3d36567870916f579b3f268571f9c0",
+      "status": "reviewed",
+      "translation": "| BED | [特征区间](../../man/read_bed.Rd) | 文件中的左闭右开区间转为一基闭区间，BED12 的分块信息继续保留。 |\n"
+    },
+    "13": {
+      "source_sha256": "28fc3be76df3ca05be3a28af0b6c3dd05b00ffb67d6851c86432c888ce7648ee",
+      "status": "reviewed",
+      "translation": "| VCF | [变异与来源字典](../../man/read_vcf.Rd) | 可选的 VariantAnnotation 读取器保留参考等位跨度和替代等位记录。检查字典中缺失的全长以及未定位记录。 |\n"
+    },
+    "14": {
+      "source_sha256": "ca28d7a409e0e63860c3170fb9865b37be43b2b95bed55cc1c29f7f1939535fe",
+      "status": "reviewed",
+      "translation": "将标识与[参考表](data.md#fields)核对，再进入[局部编码窗口](projection.md)或[完整圆图](circular.md)。\n"
     }
   }
 }

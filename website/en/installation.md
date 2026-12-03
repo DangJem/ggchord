@@ -1,50 +1,45 @@
-ggchord uses sequence coordinates to show where features lie and how sequences match. Suppose you have two phage genomes and a local alignment between them. You can start with their lengths, add the aligned intervals and then see which coding sequences occupy those regions. You can also lay the same genomes out in parallel to compare their positions from left to right.
+Draw two complete phage genomes and join one pair of aligned intervals. You will use the package data and save a PDF that you can open outside R.
 
 <a id="requirements"></a>
 
-## Install ggchord {#requirements}
+## Install the package used by this manual {#requirements}
 
-To run the examples in this manual, [download the matching package source](../../) and unzip it. Open R in the extracted ggchord folder containing `DESCRIPTION`. Use R 4.1.0 or later and ggplot2 4.0.0 or later. The examples use dplyr to select and prepare records.
+Use R 4.1.0 or later and ggplot2 4.0.0 or later. [Download the matching source](../../), extract it, and open R in the extracted ggchord directory containing `DESCRIPTION`. The examples use dplyr for data selection.
 
 ```{.r}
-install.packages(c("ggplot2", "remotes", "dplyr"))
+install.packages(c("ggplot2", "dplyr", "remotes"))
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
+packageVersion("ggchord")
 ```
 
-For the stable release from CRAN, use the following command. Use the matching source download above for the examples in this manual.
+The source for this guide reports version 0.50.0. To install the release distributed by CRAN for use with its own documentation, run the following command in a separate library or R project.
 
 ```{.r}
 install.packages("ggchord")
 ```
 
+<a id="first-plot"></a>
+<a id="example-first-plot"></a>
 <a id="layers"></a>
 
-## Read a sequence comparison in three steps {#layers}
+## Run the first figure {#layers}
 
-The first picture shows two complete genomes. The longer arc is MT108731.1 (64,323 bp) and the shorter arc is MT118296.1 (32,090 bp). In the second picture, one ribbon joins the intervals reported by their first local alignment. In the third, green arrows mark coding sequences at their annotated positions. Follow an arrow along a backbone to read its strand, or look across the ribbon to see what the matching interval contains.
+Copy the whole example into a fresh R session. The reference table supplies the two complete lengths, 64,323 and 32,090 bp. The alignment table supplies one row with two endpoints on each genome. The final expression displays the plot stored as `comparison`.
 
-{{preview:first-backbones}}
+{{example:start-comparison}}
 
-{{preview:first-chord}}
-
-{{preview:first-features}}
+Follow the edge of the band to MT108731.1. It meets the backbone from 26,298 to 51,139 bp. On MT118296.1 the same alignment spans 7,121–31,959 bp. Both arcs extend beyond the band because they show the complete references.
 
 <a id="layouts"></a>
 
-## Read the same alignment on arcs and on parallel lines {#layouts}
+## Save your figure {#layouts}
 
-In a chord diagram you can follow either end of the ribbon around the circle. In a collinear plot you can compare the interval with the start and end of each genome along a straight backbone. The two pictures use the same genomes, alignment and endpoints.
+Run this in the same session. The PDF is written to your working directory. Change the path and dimensions to suit your manuscript. The [output guide](output.md) shows how to measure labels and margins at that physical size.
 
-{{preview:views-chord}}
+```{.r}
+ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, units = "mm")
+```
 
-{{preview:views-collinear}}
+## Choose what to draw next {#choose}
 
-[Draw your first chord diagram with the bundled data](chord.md#backbones). To learn what to put in your own tables, read the [data guide](data.md). To choose another view, open the [plotting guide](modes.md).
-
-Map an annotation category to fill or an alignment score to colour, and the scale supplies a legend for reading those values. A [quantitative track](tracks.md) can show GC content along a backbone. A [Fusion composition](fusion.md) can connect one interval in the overview to its own detail panel.
-
-<a id="first-plot"></a>
-
-<a id="example-first-plot"></a>
-
-To run the example with one alignment directly, go to [Join one pair of aligned intervals](chord.md#draw).
+Follow the [two backbones](chord.md#backbones) to build up a multi-sequence figure, map a single [circular reference](circular.md), inspect an [alignment dot plot](dotplot.md), or combine an overview and a detail with [Fusion](fusion.md). If you already have files, start at [Data and mechanisms](formats.md).

@@ -27,7 +27,7 @@ def motif(mode, css='mode-motif'):
 def responsive_image(key,lang,base='../assets',*,eager=False,css='',alt=None):
     entry=assets()[key]
     captions=json.loads((ROOT/'website/assets/captions.json').read_text())
-    description=alt or ('ggchord' if key=='logo' else captions[key][lang])
+    description=alt if alt is not None else ('ggchord' if key=='logo' else captions[key][lang])
     return '<img class="'+css+'" src="'+base+'/'+entry['file']+'" alt="'+html.escape(description,quote=True)+'" width="'+str(entry['width'])+'" height="'+str(entry['height'])+'" decoding="async" '+('loading="eager" fetchpriority="high"' if eager else 'loading="lazy"')+'>'
 
 def home_hero(lang,base):
@@ -106,11 +106,11 @@ def manual_home(lang, base):
         f'<a class="{style}" href="{escape(action["url"])}">{escape(action["label"][lang])}</a>'
         for action, style in zip(hero['actions'], ('primary-action', 'secondary-action'))
     )
-    logo = responsive_image('logo', lang, base, eager=True, css='home-logo')
+    logo = responsive_image('logo', lang, base, eager=True, css='home-logo', alt='')
     return (
         f'<div class="home-shell"><section class="home-introduction">{logo}'
         f'<div><h1>{escape(hero["title"][lang])}</h1>'
-        f'<p class="home-description">{escape(hero["description"][lang])}</p>'
-        f'<div class="home-actions">{actions}</div></div></section>'
+        f'<p class="home-description">{escape(hero["description"][lang])}</p></div>'
+        f'<div class="home-actions">{actions}</div></section>'
         f'<div class="home-capabilities" id="modules">{"".join(cards)}</div></div>'
     )

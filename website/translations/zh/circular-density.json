@@ -1,0 +1,45 @@
+{
+  "source_sha256": "c6e933674a0bda255bd4830559c94d68b656eaa012a33ed0e143704c38cd769c",
+  "blocks": {
+    "0": {
+      "source_sha256": "597c1fad19fa69d7d96ce60ac2c4d411c6a0532d4389cd74d9048c3ca9125f8f",
+      "status": "reviewed",
+      "translation": "按论文版面尺寸绘制质粒时，圆上可以容纳许多源位置，能清晰排入的名称却有限。先按计划的保存尺寸，检查 pUC19 的多克隆位点和周围切口。\n"
+    },
+    "1": {
+      "source_sha256": "6cbcf80f340c66eb72ed3de254e3840931b6422622407f423e80ae797de53947",
+      "status": "reviewed",
+      "translation": "## 保留观测，先减少标签 {#geometry}\n"
+    },
+    "2": {
+      "source_sha256": "2d7c62afdc9398035e2085df9478e1dbb189aa816942550fcb025b05d1044fc0",
+      "status": "reviewed",
+      "translation": "先只标两个 CDS。圈内图符仍显示九条注释的位置。沿每条引线从文字找到对应特征。在该特征簇中给每个短区间写上文字，会增加排版空间需求，但并没有新增观测。\n"
+    },
+    "4": {
+      "source_sha256": "98906d7d57121b2934012d7b6a3e44e10a6a49a2b28b412af1b2c8067d0b0722",
+      "status": "reviewed",
+      "translation": "## 按原尺寸读完整图 {#full}\n"
+    },
+    "5": {
+      "source_sha256": "84c8d9e5aed934b172ca67f10256a83f8f2711fce6c5501cb8841c751da25ba0",
+      "status": "reviewed",
+      "translation": "[pUC19 完整案例](case-circular.md)恢复选定的位点名称及特征。分别找出一个短特征、一个圈内标签及一组相邻切口，按身份追溯特征，按链边界追溯切口。共用边界的酶可以共用一条标签，源记录仍保留各自的名称。\n"
+    },
+    "6": {
+      "source_sha256": "60a5d686c6e16afa6db8d5faa73c492c85f56e5dd37a6fe8bd9e352027a39b1d",
+      "status": "reviewed",
+      "translation": "## 按目标尺寸检查拥挤区 {#size}\n"
+    },
+    "7": {
+      "source_sha256": "d17ca486e498f38e765503512ccc443cd04bc8ac6afd8f9ebb76339e34614926",
+      "status": "reviewed",
+      "translation": "检查最宽标签、到骨架的间隔及圈内相邻通道之间的空间。按目标设备尺寸运行 `diagnose_ggchord()`，可查找未放下的注释。先追踪所属对象，再调整标签优先级、允许区域或画布。直接缩放截图会沿用原有排版；设备、字体或尺寸改变时需重新测量原图。\n"
+    },
+    "8": {
+      "source_sha256": "e55a800a10d21f3f5a1f000eb80028e5c577c238da2977063b95f31ed092ee81",
+      "status": "reviewed",
+      "translation": "可以在[十三张质粒图谱](plasmid-catalog.md)中比较另一条参考，或按[输出指南](output.md)保存当前图形。\n"
+    }
+  }
+}

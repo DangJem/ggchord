@@ -1,45 +1,60 @@
 {
-  "source_sha256": "7ed717362482ee04af6788a57583891ece36bb171223275e24fd813ef1fbc3a4",
+  "source_sha256": "b7eed291e93b7f816610bd21d92caf7f77f613d63449dc59d2629b9597a7df76",
   "blocks": {
     "0": {
-      "source_sha256": "eee198f4ea3195116d452c139839e7ab570f50ae572bcbb4450992ba0f9a4574",
+      "source_sha256": "6501fcb2391de328616ea74964711c6fa83ddf61b15f3843ce192e600e8b9a4a",
       "status": "reviewed",
-      "translation": "四条全长参考序列组成 4 × 4 个有向序列对。图中完整保留随包比较数据中的 32 条 HSP。\n"
+      "translation": "四条完整参考序列构成 4 × 4 个有序查询–目标组合。每条原始 HSP 绘成一条线段，32 条输入记录全部保留。\n"
     },
     "2": {
-      "source_sha256": "647b1b27743b54f4a06675810939d0090818b00090dc7c72159ff29cd2eee532",
+      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
       "status": "reviewed",
-      "translation": "## 绘制完整图 {#map}\n"
+      "translation": "## 完整图与 R 脚本 {#map}\n"
     },
     "3": {
-      "source_sha256": "29daec49cc816cb23ef93788e965ccc861e39e98220ae515d87241cf82896ef6",
+      "source_sha256": "4fc74a3e07f1ff43e3880a236b49fd6a637581b2d33139ef9f2f943ba2eccb41",
       "status": "reviewed",
-      "translation": "该图使用 13 × 12 英寸画布、144 dpi。脚本返回绘图对象，可传给 `ggsave()` 按相同尺寸保存。\n"
+      "translation": "完整图使用 13 × 12 英寸画布、144 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
     },
     "6": {
-      "source_sha256": "84a540c546a282c8238972eface9931f272ce56681f6a8548bf82160a1d72e0e",
+      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
       "status": "reviewed",
-      "translation": "## 读图 {#reading}\n"
+      "translation": "## 沿图追踪来源记录 {#reading}\n"
     },
     "7": {
-      "source_sha256": "0c48115cdb1cf76b02e5f434f6f6b5f0cde4e924fb237c14bcdc14f0ee92def4",
+      "source_sha256": "0683ea3d18911f616ae9e5c5aff03bc2f086c10487c5eafa5ac5e700e8c4e5f7",
       "status": "reviewed",
-      "translation": "从列标题读取 query accession，从行标题读取 subject accession。在对应格内，线色表示一致性，线宽表示以 bp 计的比对长度，斜率由成对端点的顺序决定。格内文字给出该有向序列对的输入 HSP 条数。\n"
+      "translation": "找到 MT108731.1 列与 MT118296.1 行交叉的一格，其中有七条 HSP；其镜像格收到零条记录。输入对六对无序组合各提供一个比对方向，没有补做反向副本或自身比对。空格显示这批输入证据的覆盖情况。\n"
     },
-    "9": {
+    "8": {
+      "source_sha256": "222c0c57bed03e5910e9808c7f692a6e887140a781b3fdcc08c21a862c6e57d8",
+      "status": "reviewed",
+      "translation": "颜色表示记录的一致性百分比，线宽表示比对长度。线段斜率由生物学方向和两条轴的显示方向共同决定。轴上两个参考之间的间隔不对应来源碱基。\n"
+    },
+    "10": {
+      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
+      "status": "reviewed",
+      "translation": "## 先试画简图 {#small-example}\n"
+    },
+    "11": {
+      "source_sha256": "205ef5dc89dd97b14a08fa17771b5f9a19569670cb3799710e05b7839905b297",
+      "status": "reviewed",
+      "translation": "先在[单线段比对点图](dotplot.md)中逐一核对四个端点坐标，再回到完整矩阵。\n"
+    },
+    "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
       "status": "reviewed",
       "translation": "## 来源记录与展示选择 {#inputs}\n"
     },
-    "10": {
-      "source_sha256": "58e4cf22eaf34d3e289ca6642fb52f96449cd9cdfee353903d7a7144f440d008",
+    "15": {
+      "source_sha256": "b8e71e0e1206de282090c81a9c578f6873e072ea2ec59c5fdf583e146019b3f0",
       "status": "reviewed",
-      "translation": "六个无序序列组合都只在一个 query→subject 方向有记录。数据中没有自比对行或互换两端的副本。`flagship_dotplot_example$cell_labels` 在当前 4,000 bp 的轴间隙下提供全部 16 个单元格标签；若改变间隙或轴顺序，应重新确定标签位置。\n"
+      "translation": "脚本使用 `flagship_dotplot_example$links` 与 `flagship_dotplot_example$cell_labels`。后者保存间隔为 4,000 bp 时的格内计数和文字位置。调整轴顺序或间隔后应重新计算这些位置。连带使用的汇总区间缺少绘制点图所需的逐条 HSP 端点证据。\n"
     },
-    "11": {
-      "source_sha256": "e7fc7d33c390caa7b98e45994447ca5b1ad7cee6f67a78b0320b62f8bc5d97f4",
+    "16": {
+      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
       "status": "reviewed",
-      "translation": "[绘制一条 HSP](dotplot.md) · [点图坐标轴](../../man/coord_dotplot.Rd)\n"
+      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
     }
   }
 }

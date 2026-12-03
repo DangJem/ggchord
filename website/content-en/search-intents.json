@@ -71,12 +71,12 @@
       "计数",
       "count"
     ],
-    "url": "reference/geom_track.html#geom_track_col-ref-usage",
+    "url": "reference/geom_track.html#geom_track_bar-ref-usage",
     "title": {
-      "en": "Plot supplied count values"
+      "en": "Count observations in a track"
     },
     "summary": {
-      "en": "Map precomputed count values to a column track."
+      "en": "Use a bar track to count observations at each position. For counts already in the data, draw a column track."
     }
   },
   {
@@ -150,6 +150,111 @@
     },
     "summary": {
       "en": "Set supported geometry parameters by sequence name, display order or strand."
+    }
+  },
+  {
+    "url": "installation.html",
+    "queries": [
+      "first plot",
+      "install ggchord",
+      "安装",
+      "第一张图"
+    ],
+    "title": {
+      "en": "Draw your first plot"
+    },
+    "summary": {
+      "en": "Install the matching source, draw one observed alignment and save the result."
+    }
+  },
+  {
+    "url": "circular-cuts.html",
+    "queries": [
+      "restriction cut",
+      "interbase",
+      "酶切",
+      "碱基间"
+    ],
+    "title": {
+      "en": "Locate a cut between bases"
+    },
+    "summary": {
+      "en": "Compare recognition spans, residue centres and the two strand cuts."
+    }
+  },
+  {
+    "url": "dotplot-axes.html",
+    "queries": [
+      "reverse axis",
+      "slope",
+      "反向",
+      "斜率"
+    ],
+    "title": {
+      "en": "Explain a change in slope"
+    },
+    "summary": {
+      "en": "Use one source alignment to compare the four combinations of axis directions."
+    }
+  },
+  {
+    "url": "residue-positions.html",
+    "queries": [
+      "gapped alignment",
+      "line wrap",
+      "缺口",
+      "换行"
+    ],
+    "title": {
+      "en": "Find a residue in a wrapped alignment"
+    },
+    "summary": {
+      "en": "Trace a displayed character to its alignment column, source position and row."
+    }
+  },
+  {
+    "url": "evidence-operations.html",
+    "queries": [
+      "bundle",
+      "lineage",
+      "去重",
+      "成员溯源"
+    ],
+    "title": {
+      "en": "Trace a summary to its input rows"
+    },
+    "summary": {
+      "en": "Inspect the source members after selecting, deduplicating or grouping records."
+    }
+  },
+  {
+    "url": "fusion-magnification.html",
+    "queries": [
+      "zoom",
+      "detail",
+      "自动放大",
+      "手工对应"
+    ],
+    "title": {
+      "en": "Link an overview to a detail view"
+    },
+    "summary": {
+      "en": "Compare a derived detail view with two prepared panels that share a source interval."
+    }
+  },
+  {
+    "url": "gallery.html",
+    "queries": [
+      "gallery",
+      "examples",
+      "图库",
+      "旗舰图"
+    ],
+    "title": {
+      "en": "Browse complete figures"
+    },
+    "summary": {
+      "en": "Find the source, reproduction script and small working example for a figure."
     }
   }
 ]

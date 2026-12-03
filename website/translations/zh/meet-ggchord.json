@@ -1,0 +1,100 @@
+{
+  "source_sha256": "cb877af0efa2fbb9b47b1d0963806fb1bf42628e53618a520c252f5356d0a6fb",
+  "blocks": {
+    "0": {
+      "source_sha256": "7689a1d2e600635f9ffee5383d53556fda3d3f5d2572466aae3f75f127347569",
+      "status": "reviewed",
+      "translation": "两条组装序列共享一段很长的比对区间。它在两个基因组的什么位置，又覆盖了哪些基因？ggchord 起步时关心的就是这类问题。弦图可以同时展示两条完整参考序列及其匹配区间。同一组记录也可以放在平行行、径向辐条或相对的两列中阅读。\n"
+    },
+    "1": {
+      "source_sha256": "8cff1ec619661d37babfdfe27ccec453ab48010bd153b0ac770bca8d2303e038",
+      "status": "reviewed",
+      "translation": "早期的比对图把多条序列放在同一画面中。转向单条环形分子后，密集注释的排布变得突出；引入双轴视图后，单条比对的方向更容易追踪。总览与详图通过区间相连后，还可以从完整参考一路读到有记录的具体碱基。\n"
+    },
+    "2": {
+      "source_sha256": "7c6af507eeb800d6245e037ded43353a65c8ed17c011d204f5fb569ff068a8f3",
+      "status": "reviewed",
+      "translation": "## 序列图由哪些内容组成 {#ideas}\n"
+    },
+    "3": {
+      "source_sha256": "ff03d55824863d9f1be6de6962cf09a27fb004f1ca22a81b550f3e84507bc755",
+      "status": "reviewed",
+      "translation": "参考序列提供名称、全长和坐标单位。观测记录描述某个位置上的内容，例如一个基因、一个窗口的实测值，或与另一条序列对应的区间。每个图层选取并表示一组记录。布局安排参考序列及其注释，坐标系决定它们在画布上的路径。颜色和图例帮助读者在全图追踪同一类别或数值。\n"
+    },
+    "5": {
+      "source_sha256": "b2fe3fa633b15a102f7692a7c7d00acea179ba8c6cabded4edfd2103fc443fee",
+      "status": "reviewed",
+      "translation": "1. 确定参考与观测记录。\n"
+    },
+    "6": {
+      "source_sha256": "3f221ea7f298d04a031535707626b5c09c3dc44f53273785e0160b8e35560d3e",
+      "status": "reviewed",
+      "translation": "2. 选择图层并赋予视觉含义。\n"
+    },
+    "7": {
+      "source_sha256": "81e8f527c9a409566daf1568b728bd40492eb0b2931f00763be544900487d24e",
+      "status": "reviewed",
+      "translation": "3. 排布特征并投影坐标。\n"
+    },
+    "8": {
+      "source_sha256": "25e4330d423227d45e3f2fa3176b6c8815be5d6edd05d2d84481cb58d4c3dbe6",
+      "status": "reviewed",
+      "translation": "4. 阅读成图并追溯标记的来源。\n"
+    },
+    "10": {
+      "source_sha256": "8a8f1ad46e8a5a1346b70d3d7a0337efd75f95b2a59cb55d94911122b87fd673",
+      "status": "reviewed",
+      "translation": "把一行反向显示，骨架上的坐标便从左向右递减。原基因仍占据原来的碱基，仍属于原来的生物学链。把源位置和显示位置对应起来，就能在调整图的阅读方向后找回同一条证据。\n"
+    },
+    "11": {
+      "source_sha256": "c9904e343b4ff1aafaf75b7db331866b84dc0093872eccafad4b6930d47267b5",
+      "status": "reviewed",
+      "translation": "## 从四种问题进入图形 {#questions}\n"
+    },
+    "12": {
+      "source_sha256": "92d610eaa85cc3a9f08e25f3b8a6dd3c0c17416758cc9f978f3881ef8118c96c",
+      "status": "reviewed",
+      "translation": "| 想知道什么 | 从哪里开始 |\n"
+    },
+    "13": {
+      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "status": "reviewed",
+      "translation": "| --- | --- |\n"
+    },
+    "14": {
+      "source_sha256": "43b107868b1d30211560caa4b0fbefa33b55098f9f443665e3cd136375bc3651",
+      "status": "reviewed",
+      "translation": "| 多条参考之间哪些区段相互对应？ | [多序列关系](chord.md)从两个完整基因组上的一条匹配开始。 |\n"
+    },
+    "15": {
+      "source_sha256": "7e551f81f4fda2f159dbdb1e9992d5d0620d0614b373f5b196e11a687a8486de",
+      "status": "reviewed",
+      "translation": "| 一条质粒上有哪些注释？ | [单序列圆图](circular.md)沿同一个环排列注释和实测窗口。 |\n"
+    },
+    "16": {
+      "source_sha256": "4cb255cf8ed7ceb9c2efc3ad529162020830b49b25658b8f148dec5b5c02c3da",
+      "status": "reviewed",
+      "translation": "| 比对程序报告了哪些匹配，它们的方向如何？ | [比对点图](dotplot.md)在两条轴上追踪每个实测片段。 |\n"
+    },
+    "17": {
+      "source_sha256": "b0e23f713f2d7c71ebeaef7da02c1c3001d105e7dfc1b3551b3453b0a285a37c",
+      "status": "reviewed",
+      "translation": "| 总览图上圈定的区间中究竟有哪些碱基？ | [Fusion](fusion.md)把具名区间连到可独立阅读的详图。 |\n"
+    },
+    "18": {
+      "source_sha256": "cf23903522e4464e5b9c01ab2043c0fee964cee4cdc2bf1ccc77e433844abd77",
+      "status": "reviewed",
+      "translation": "## 了解图里的证据 {#origins}\n"
+    },
+    "19": {
+      "source_sha256": "2d7974cbb21f649701bff11f25d9a2b012d4224591b8b48c79e890f0b6520577",
+      "status": "reviewed",
+      "translation": "[案例图库](gallery.md)列出完整图的来源、记录筛选规则和复现方式。比对矩阵中的空格要结合该组比较实际提供的记录解读；详图中的字母需要有真实序列或字符比对作依据。把示例换成自己的数据时，这些区别仍然适用。\n"
+    },
+    "20": {
+      "source_sha256": "eb08db7d9a15f7f138b25923661db7769484b75ed7e61a01a0126a57a6235e62",
+      "status": "reviewed",
+      "translation": "进入[开始使用](installation.md)运行第一张图，或在[项目信息与来源](about.md)查看数据和图稿出处。\n"
+    }
+  }
+}

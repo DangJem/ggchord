@@ -1,30 +1,50 @@
 {
-  "source_sha256": "7e465e219268bafd95430f2d5db06a761dc60e626779f53c050cabca07f6b1f2",
+  "source_sha256": "0557e696320171483d9210d028da68efdf456530679615d748231572c509b96b",
   "blocks": {
-    "1": {
-      "source_sha256": "e9356e92d10d0a79487448a4d28640e0c767d1c30032b1683b76aa3406480f36",
+    "0": {
+      "source_sha256": "1cdeafac0d8ccf5a90fc9e5f270f7f6c5c1746132d28116926baa9168aa00643",
       "status": "reviewed",
-      "translation": "## 导入 HSP 端点 {#alignments}\n"
+      "translation": "先辨明一行是两个位置的对应、一条局部比对，还是某个家族的一个成员。这三类记录能为作图提供的证据不同。\n"
+    },
+    "1": {
+      "source_sha256": "84b4749071b0d0b082e7adc1b50778cf0ac4161dcb7414c72267aeed08a4b604",
+      "status": "reviewed",
+      "translation": "## 检查第一条 BLAST 比对 {#alignments}\n"
     },
     "2": {
-      "source_sha256": "4e209419939c4f626428a740942755d0f91a5781ba664f256b1a74d3f453354c",
+      "source_sha256": "ce896bb37264bf579ac8212c86e34aeb60d83792884e69f132bed5cd4536a205",
       "status": "reviewed",
-      "translation": "读取 MT108731.1 对 MT118296.1 的随包 BLAST 表。每条 HSP 是一个局部比对片段。四个端点指明两侧区间，`pident` 表示一致性百分数。比对文件若缺少序列全长，需要从序列表取得。\n"
+      "translation": "随包 BLAST 表记录 MT108731.1 对 MT118296.1 的局部匹配。首行在查询端为 26,298 至 51,139 bp，在目标端为 7,121 至 31,959 bp，一致性为 98.612%。文件未给出两条参考全长时，应另从完整参考表取得。\n"
     },
     "4": {
-      "source_sha256": "c6a1abbe41d6362656a602499c0a4c00fe04ebd3b8ecaf0f7ecee923f3b8d79b",
+      "source_sha256": "3056cec9fd5c69f293dd84810245382f48291b76c8654712f32a1b43b40de636",
       "status": "reviewed",
-      "translation": "若输入为 PAF，`read_paf()` 还能返回 query 与 subject 的全长。读取时会将文件边界换算为一基闭端点，并保留反向匹配。这些区间可直接交给[连接带图层](multi-sequence-links.md)。如果输入是 [BEDPE](../../man/read_bedpe.Rd)、[chain](../../man/read_chain.Rd) 或 [delta](../../man/read_delta.Rd)，可查阅相应接口，确认关系表的返回位置和解码依赖。\n"
+      "translation": "## 区分链向和有序坐标 {#reverse}\n"
     },
-    "6": {
-      "source_sha256": "f001dfde75d95d2ac1728ed9a13f93b0dc7f0e52d7e97440a2ecf3bfee26a301",
+    "5": {
+      "source_sha256": "75f73ded3cd304d16c2d6518c740e7da85f2b6b0533a7600cdb935974e703b5a",
       "status": "reviewed",
-      "translation": "## 读取已知分组的成员 {#members}\n"
+      "translation": "`read_blast()` 将原始四端点保存在 `source_qstart`、`source_qend`、`source_sstart` 和 `source_send`。用于绘图的两端区间分别按升序排列，方向记录在 `qstrand` 和 `sstrand`。PAF 使用独立方向字段和左闭右开边界。下面查看一份实际 PAF 文件中的第一条负链目标记录。\n"
     },
     "7": {
-      "source_sha256": "b6d04992ca0d0c27c6abb2423d90cb89c6bcbc2bc5cff235d332a9ff38e18429",
+      "source_sha256": "fd7993780d6c19fdcc223c2b74f295c3a0ab2541bbcb217adc962a7f21903492",
       "status": "reviewed",
-      "translation": "分组文件记录哪些特征属于同一组。本例首个具名组包含四个植物特征。后续若要匹配 GFF3 注释，请保留 ID 和原始行号。绘制两两关系时，需要已有的配对，或明确指定组内要比较的成员。\n"
+      "translation": "原文件中目标端边界 7,862、17,357 转成一基闭区间 7,863 至 17,357，负链信息继续保留。将单条 HSP 传给[比对点图](dotplot.md)。读取 [chain](../../man/read_chain.Rd) 或 [delta](../../man/read_delta.Rd) 后，比对块分别位于 `links$chain` 或 `links$delta`。前者需要 Biopython，后者需要 MUMmer 的 show-coords 可执行程序。若文件中已经逐行成对记录区间，[BEDPE](../../man/read_bedpe.Rd) 能保留这种配对。\n"
+    },
+    "8": {
+      "source_sha256": "bb92d244464cfdae05866d4a8f0a65e390dc20b6f5c8973555a542d1a9d5094b",
+      "status": "reviewed",
+      "translation": "## 建立配对前先检查成员关系 {#members}\n"
+    },
+    "9": {
+      "source_sha256": "0317ec2a42683b2c315307a359f1737ba4d1aedc308020ee7f5d4446a65b4ffe",
+      "status": "reviewed",
+      "translation": "这份植物数据的第一个组有四个成员。成员表提供特征标识与文件行号。要绘制连接，还需取得各特征位置，并说明选择哪些成员相连。\n"
+    },
+    "11": {
+      "source_sha256": "0b8d612048d308acd0f1b74fd2f4508dda0b154df78257006809d9b68ac94c48",
+      "status": "reviewed",
+      "translation": "[验证与汇总证据](evidence-operations.md) · [连接区间与位点](multi-sequence-links.md)\n"
     }
   }
 }

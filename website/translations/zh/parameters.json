@@ -1,140 +1,120 @@
 {
-  "source_sha256": "33a8d30d918badab306495a6ed561d3f1fbc5a871adc9ef0356d36117885c631",
+  "source_sha256": "e0fa4f0ba062050e0371687eec5fce362fbf5cfec203c94be6537e3931140e2c",
   "blocks": {
     "0": {
-      "source_sha256": "bd6eb524089ce8c919af211d10ddff958a3b2b7bd4c7a9eaee7f1888c82886d3",
+      "source_sha256": "cf717c01deae363f774ef7d8ca3c0bff3e40eeaa261c2318a886fdc2904b8fd9",
       "status": "reviewed",
-      "translation": "灵活参数允许对不同的参考序列或显示实例分别设置。推荐用具名向量按序列标识匹配。在指定物理位置时，数值以毫米为单位，也可按参数说明提供绝对 grid 单位。API 参考中的「【支持灵活参数】」标记会链接到下面的对应小节。\n"
+      "translation": "单值设置可以作用于全部参考；具名值可在重排后继续匹配同一登录号。先查明参数的匹配规则和单位。半径是比例，角间隔用度数，物理偏移用毫米。\n"
+    },
+    "1": {
+      "source_sha256": "45699e6a1151910702364a8cf48dee09b130a6b360f99080d01ab9d97b0b57cd",
+      "status": "reviewed",
+      "translation": "## 只移动一个标签 {#named-label}\n"
     },
     "2": {
-      "source_sha256": "a32dcddc48b8116671068d52c511ab0c115777bad6a7d1f237d1c34316ad45ad",
+      "source_sha256": "08eb6f3e2758ca7043dbd35c1c601776bb638b560b738aaa2f82b97c7c06c0c8",
       "status": "reviewed",
-      "translation": "## 移动一条噬菌体序列的标签 {#named-label}\n"
+      "translation": "两条基因组采用相同的骨架半径。只为 MT108731.1 设置 18 mm 的固定标签偏移，再对照两个标签到各自骨架的距离。\n"
     },
-    "3": {
-      "source_sha256": "2eee1be6f4e4abbd6db14d053be76a578a8d4200ad51559f1c11ac9c796a837c",
+    "4": {
+      "source_sha256": "b425bb6b7d3986af6e3ba9d44bee2d250776217c64681fcc0d03c2fbf5f8433e",
       "status": "reviewed",
-      "translation": "两条骨架半径保持为 1。固定标签采用水平方向，为 MT108731.1 指定 18 mm 的具名偏移，再用 `side = \"negative\"` 指定向内侧。只有具名的标签向内移动。\n"
+      "translation": "## 为一个或全部参考设置半径 {#scalar}\n"
     },
     "6": {
-      "source_sha256": "a0e68d5c588ebd74733b843549ed106aaf92bcc5d8914c224226b754f32b7276",
+      "source_sha256": "6992d38e4b1fce1c2042ad763ff36036ebc7063493e018eda2681b07ce3f43ef",
       "status": "reviewed",
-      "translation": "## 改变一条骨架的半径 {#scalar}\n"
+      "translation": "| `radius` 的值 | 匹配对象 |\n"
     },
-    "8": {
-      "source_sha256": "0e2d8eb418227f279d8201d07361f488a887f65f3194704d8139467bb9374da7",
-      "status": "reviewed",
-      "translation": "四条序列的默认半径均为 1。在 `layout_sequences()` 中设置 `radius`，即可让 MT118296.1 向内移动。半径取相对标准半径的比例。\n"
-    },
-    "10": {
-      "source_sha256": "9db1fc8409e6bed5f0c82822923694331a93768aa3fe9dfbabd8640b2182b93c",
-      "status": "reviewed",
-      "translation": "| `radius` 的取值 | 受影响的参考序列 |\n"
-    },
-    "11": {
+    "7": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
       "translation": "| --- | --- |\n"
     },
+    "8": {
+      "source_sha256": "b8ffd559ef0b77ac3ccd0f4440a9a395056217fa2933e5390f8582fa8d51e631",
+      "status": "reviewed",
+      "translation": "| `0.72` | 所有显示骨架。 |\n"
+    },
+    "9": {
+      "source_sha256": "6a04d1940e96ce4e915f6dd20280ef03db121b871de22d8dccd9b511fa08b790",
+      "status": "reviewed",
+      "translation": "| `c(\"MT118296.1\" = 0.72)` | 指定参考，其余骨架仍用常规半径。 |\n"
+    },
+    "10": {
+      "source_sha256": "f8370b8631d0c6c36e24250fbc60bdd7a3705d2372765a5e771844ffd0e158ba",
+      "status": "reviewed",
+      "translation": "| `c(1, 0.72, 1, 1)` | 四个排列位置中的第二个改变。 |\n"
+    },
     "12": {
-      "source_sha256": "c8d36e2e96435c143d87cfa0ec8b19cb0f7c1d9e70cd94f48e6be560ee2ec182",
+      "source_sha256": "67be2f636fd64e9b84ddc74bd064aef983c2681a90b427f85623952fa9e05d4d",
       "status": "reviewed",
-      "translation": "| `0.72` | 全部四条 |\n"
-    },
-    "13": {
-      "source_sha256": "730b6a93a89c794d6ed26ff72e468959fe63f6f535ba862ad29d2378119f4daf",
-      "status": "reviewed",
-      "translation": "| `c(\"MT118296.1\" = 0.72)` | 仅 MT118296.1 |\n"
-    },
-    "14": {
-      "source_sha256": "1dc86c5979eff0cb81499ef16c296fb443563763521d6c3c35395b2858425b96",
-      "status": "reviewed",
-      "translation": "| `c(1, 0.72, 1, 1)` | 第二条显示序列 |\n"
+      "translation": "## 重排参考并覆盖个别实例 {#reorder}\n"
     },
     "15": {
-      "source_sha256": "a6e18ab4a9c6f6c6ee93b010f87d98e1fed8853d26d6a934365f59a42b77ef4e",
+      "source_sha256": "83790e2d461baf9d7c18e5d085d256bdfaca14cc02e3147ec76edc1532fc2235",
       "status": "reviewed",
-      "translation": "| `list(source = c(\"MT118296.1\" = 0.72))` | 仅 MT118296.1 |\n"
+      "translation": "两个面板采用同一套新顺序。具名半径跟随 MT118296.1，无名向量则匹配第二个位置，现在那里是 MT108731.1。接受 `list(source = ..., instance = ...)` 的参数可以先按来源设置，再按精确实例 ID 覆盖某个显示副本。该副本优先使用实例值。\n"
     },
     "17": {
-      "source_sha256": "9a2d19ea22efde208c0476696df21f8a4c516c3d5342ca8855523171f81710fa",
+      "source_sha256": "e862f7fa49d6f1e65361cba2067bd4c2f0e1dc56e9dd8e8a71e23a2da0cfa86f",
       "status": "reviewed",
-      "translation": "## 按名称或显示顺序匹配 {#reorder}\n"
+      "translation": "## 将有符号偏移和物理厚度交给相应图层 {#strand}\n"
     },
-    "20": {
-      "source_sha256": "6b4fec812fe4bd7fadfb9e42eedc618eb71c2a6af772fcb62d5641b806d62ecf",
+    "21": {
+      "source_sha256": "cdca04ae19c579a6ed9085195e0fae95f70bb6d9bd5db6d2f86fc15c7358c2c1",
       "status": "reviewed",
-      "translation": "两个面板使用同一个重排后的布局。左图的小半径按序列标识匹配到 MT118296.1。右图的小半径按第二个显示位置匹配到 MT108731.1。无名向量须为每个显示实例提供一个值。要让实例设置覆盖共用的来源设置，可以用 `list(source = ..., instance = ...)`。\n"
+      "translation": "脚本读取各条 CDS 的链向并计算毫米偏移列。在 OR222515.1 上，正链和负链记录分别取 5 和 −9 mm。两层在 `position_feature_offset()` 中使用映射的 `position_offset`，并分别设置固定厚度。若要由链向自动决定放置的一侧，可用 `position_feature_by_strand()`。\n"
     },
     "23": {
-      "source_sha256": "cc67f87ec96c99b556ed1ed93bb88ba0b73e2e9e9b08fe236c177318714ff4ae",
+      "source_sha256": "d735f80995694cd72f3ecea1c128d1db37ca26cf3beedb8ec38a03619cc74f90",
       "status": "reviewed",
-      "translation": "## 设置链偏移和箭头厚度 {#strand}\n"
+      "translation": "## 参数未生效时核对匹配键 {#invalid-radius}\n"
     },
-    "27": {
-      "source_sha256": "acdd8875d477a789d710af219f7fa9c7bf43ebd1062443c18ba33a4ec2ffb667",
+    "24": {
+      "source_sha256": "552e37dbe96ac9baa0504d4bed0ecadeb4bbdb6839f7effd63eb49b56ed10c21",
       "status": "reviewed",
-      "translation": "这幅弦图中，OR222515.1 的正链和负链 CDS 分别偏移 5 mm 和 −9 mm。对 OQ646790.1 指定单值 4 mm，两条链将等距反向偏移。示例读取原始链向，用两个图层分别给正链和负链设置 2 mm 和 5 mm 的箭头厚度。\n"
+      "translation": "骨架按参考标识匹配。这个半径示例中的链符号被当作参考标识，因此布局报告存在未知键。遇到这种情况应先与选中的参考名逐项核对。\n"
+    },
+    "26": {
+      "source_sha256": "535b2b6a66150a94caee823d513c79bc87417977bbff2ae55c2b8642487edb43",
+      "status": "reviewed",
+      "translation": "## 按参数作用范围选择写法 {#scope}\n"
+    },
+    "29": {
+      "source_sha256": "caa303406ffa2aadd668d745977c7e9f182196307b2d3c46fd88a20dc6ef804b",
+      "status": "reviewed",
+      "translation": "| 调整 | 作用范围及单位 |\n"
     },
     "30": {
-      "source_sha256": "12bfef0c8148849b3d658f45d90f8facb4175a941dffe7fac03143b1fb8d09a2",
+      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
-      "translation": "## 半径以链符号命名会怎样？ {#invalid-radius}\n"
+      "translation": "| --- | --- |\n"
     },
     "31": {
-      "source_sha256": "a8436954bca4bef9b8f819a0ced5a177681306207d095bbbe65c771e82c81a81",
+      "source_sha256": "c7c0019c13cc6175861c336580072d9d121870ff2d01f457bf7ef221ba09e695",
       "status": "reviewed",
-      "translation": "骨架属于参考序列。用 `+` 和 `-` 作半径名称时，布局会查找两个输入中没有的序列标识。示例捕获此报错。按链移动特征时，使用 [position_strand()](../../man/position_strand.Rd)。\n"
+      "translation": "| 弧的半径、曲率或角间隔 | 序列布局；适用时按参考名称匹配。 |\n"
+    },
+    "32": {
+      "source_sha256": "76a6c0a936ec9bc6556bf62daf6b065cffb7c360dc5b94bfcceeffe0045d9044",
+      "status": "reviewed",
+      "translation": "| 比对点图的方向和间隔 | 两轴使用各自的顺序；方向为 1 或 −1，间隔用源单位。见[点图轴设置](../../man/layout_dotplot.Rd)。 |\n"
+    },
+    "33": {
+      "source_sha256": "92b94190a96c02928a25efa5d60beff6f7c4c734ae978fb8b330b9db3ca32017",
+      "status": "reviewed",
+      "translation": "| 固定排布、净距和道间距 | 按[位置调整家族](../../man/position_feature_offset.Rd)中的具体参数核对；物理间隔采用 mm。 |\n"
     },
     "34": {
-      "source_sha256": "a403959fe097fb63cc5db8ffa0c9a5f174a8710f6a1630702a09964f9eb73b35",
+      "source_sha256": "3545fef59e5680f0649370e93321918accf52aa89afcacc42238a56b97b025ec",
       "status": "reviewed",
-      "translation": "## 按任务查找参数 {#scope}\n"
+      "translation": "| 特征颜色或实测信号 | 映射数据列，再配置视觉标度。见[图形组件的分工](layer-grammar.md)。 |\n"
     },
-    "37": {
-      "source_sha256": "2ef705d65057027160239fc749db976e7aafc9268879264d8ef2b5cca31447f2",
+    "35": {
+      "source_sha256": "cb05dfc83d599dcdb8ba7407eb43709a28505fd711c277fc98f57f3e9e0dd2db",
       "status": "reviewed",
-      "translation": "| 任务 | 可查阅的参数 | 取值规则 |\n"
-    },
-    "38": {
-      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
-      "status": "reviewed",
-      "translation": "| --- | --- | --- |\n"
-    },
-    "39": {
-      "source_sha256": "e17b00e348c83b0206d3ab9fd76899cb654fde17e04f120646066333ba6e2861",
-      "status": "reviewed",
-      "translation": "| 调整弧形参考 | [layout_sequences()](../../man/layout_sequences.Rd) · `radius`、`curvature`、`angular_gap` | 半径取正比例值，曲率可带符号，角间距以度计。 |\n"
-    },
-    "40": {
-      "source_sha256": "967212d5431f4b61c6d14bae861e1a5a70d3d1906481cee10f0e9cc19a1438bc",
-      "status": "reviewed",
-      "translation": "| 调整直线型参考 | [layout_sequences()](../../man/layout_sequences.Rd) · `orientation`、`row_gap`、`column_gap` | 方向取 1 或 −1。共线性图和 Sankey 图的行距、Sankey 图的列距以毫米计。 |\n"
-    },
-    "41": {
-      "source_sha256": "9d08010ef42b04742ea12286ca6a2cba5195075e33403aa5e560897726c67eae",
-      "status": "reviewed",
-      "translation": "| 放置固定标签 | [layout_label_fixed()](../../man/layout_label_fixed.Rd) · `offset`、`along` | 垂直于参考的距离和沿参考的位移均以毫米计。在图层支持时可用具名值。 |\n"
-    },
-    "42": {
-      "source_sha256": "34677ff6889b76dfed4a14c217a687ad3dc4c962c4e05370691423f6227733ae",
-      "status": "reviewed",
-      "translation": "| 移动特征或分道 | [position_strand()](../../man/position_strand.Rd)、[position_offset()](../../man/position_offset.Rd) 和 [position_feature_stack()](../../man/position_feature_stack.Rd) | 按链偏移、共用偏移或指定道间距。 |\n"
-    },
-    "43": {
-      "source_sha256": "503a6edc40c07db8f6df4aaeaceb2dd9fecd6862d0e0447e9e97060c5e034687",
-      "status": "reviewed",
-      "translation": "| 设置特征厚度 | [geom_feature()](../../man/geom_feature.Rd) 和 [geom_gene()](../../man/geom_gene.Rd) · `thickness` | 取以毫米计的正值。可按参考命名，也可显式指定实例。 |\n"
-    },
-    "44": {
-      "source_sha256": "600ac9d41e2b40bd60ec36d6e28169804f2bbf3d214f4017874f4bd1e323be14",
-      "status": "reviewed",
-      "translation": "| 调整定量轨带尺寸 | [layout_track()](../../man/layout_track.Rd) · `thickness`、`gap` | 厚度取正值，间隙可为零。两者均为物理尺寸。 |\n"
-    },
-    "45": {
-      "source_sha256": "42405b4adb58a54731195ae09e670b6d37caa17fa33afca4684118005ecd1d8d",
-      "status": "reviewed",
-      "translation": "基于数据的颜色用[视觉映射与标度](styling.md)设置。[API 参考](reference.md)列出各函数的参数和默认值。\n"
+      "translation": "[API 参考](reference.md)在具体参数旁标出支持范围。把一种参数格式用于其他参数前，可查阅接收参数的条目。\n"
     }
   }
 }

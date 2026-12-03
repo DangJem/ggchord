@@ -1,35 +1,40 @@
 {
-  "source_sha256": "0f217a9db101f8893055cc3219ff22b925a98086f57ab3c2698e13af97a1c158",
+  "source_sha256": "b1474675c99d89ef51b4afc3a1bfafd9dd164ff32e887adc27b5524ef3104003",
   "blocks": {
     "0": {
-      "source_sha256": "310c05abf34c93d0d956477d386eaa7dc0556a701357058328f436dde088e518",
+      "source_sha256": "9321fccbd5c5423d7acf2d2da1b8b6c2e01052fdc0144d2ddc2319bb75a5e4db",
       "status": "reviewed",
-      "translation": "要区分比对的查询端和目标端，可以使用双列 Sankey 图。每条参考序列在左右两列各出现一次，每条输入记录把左列的查询区间连到右列的目标区间。\n"
+      "translation": "双列区间图的左侧表示查询参考，右侧表示目标参考。每条连带在两端各占据一个区间。\n"
+    },
+    "1": {
+      "source_sha256": "7f6a337b3da86e3fccd8875bf34b8c77fa7029905b4a95418388063b4cbda97f",
+      "status": "reviewed",
+      "translation": "## 追踪一条有方向的比较 {#draw}\n"
     },
     "2": {
-      "source_sha256": "2bae1d79720d90bf890e6fa7387769f180a60793c227d0862bfd4487b7e5acc0",
+      "source_sha256": "8c0026872278a3b22d242007328b89c68eab8f83c37827011d510e760ef6db90",
       "status": "reviewed",
-      "translation": "## 从左到右追踪一条带 {#draw}\n"
+      "translation": "两列都显示这两条噬菌体。第一条输入记录从左侧 MT108731.1 连到右侧 MT118296.1。其余副本提供可用的显示位置，互为反向的比较仍需实际观测记录。\n"
     },
-    "3": {
-      "source_sha256": "7d4e2bf30e5b63ff5ba0576eec874dfb74de8beb4345ac6b27d4cdfada4b1354",
+    "4": {
+      "source_sha256": "657a99abe6b6480073e5a852d58241b4791dc6b2ed41e0966d0173fc0a4c97b4",
       "status": "reviewed",
-      "translation": "沿用两条噬菌体序列与第一条 HSP。连接带从左上方的 MT108731.1 连到右下方的 MT118296.1。另两份序列也有坐标刻度，这条记录的端点均落在前两份上。\n"
+      "translation": "## 比较三条连带的跨度 {#adapt}\n"
     },
-    "6": {
-      "source_sha256": "d66e81005def89d0f610b5a43c364c002b0b135f5d98880709260dcd0d59b7f2",
+    "5": {
+      "source_sha256": "fb1e83a2b2b6bb8aafa4c85228bdcf5d675e580e649b9142721c4258970477e7",
       "status": "reviewed",
-      "translation": "## 比较三条 HSP 的带宽 {#adapt}\n"
+      "translation": "保留这一有序配对的另两条 HSP。最长区间在两端各覆盖约 25 kb，最短区间各覆盖 302 bp。各端宽度来自本端的源区间。流量与频率需要另外的测量来说明。\n"
     },
     "7": {
-      "source_sha256": "faa9efecff06f3efd361db2bd5035ccbf82a2d3f456b24804cdf394854d7121a",
+      "source_sha256": "f7925f1fa5abc6491147c28c3d3684d5d8d59a86e912c7c77c8175e5e97c16a2",
       "status": "reviewed",
-      "translation": "保留相同查询方向上的全部三行。每条带的两端分别按对应序列上的跨度确定宽度。最宽的一条在两端各覆盖约 25 kb，最窄的一条在两端各覆盖 302 bp。\n"
+      "translation": "## 拉开双列间距 {#copies}\n"
     },
-    "9": {
-      "source_sha256": "883dd123989b48d53cccbc99cbe0d7eca1290f3a80ace9c00192362e949a7a1d",
+    "8": {
+      "source_sha256": "a182e7b34b63bcc86fdf6ff4ecbb511685b4af7ea212d7525b8a9621dd00578b",
       "status": "reviewed",
-      "translation": "如果输入还含反向查询记录，它会生成另一条带，对应交换角色后的序列对。绘制较密的图时，可用 `layout_sequences(column_gap = ...)` 调整两列间距。下一步可[对照四种布局](multi-sequence-views.md)，或[在二维坐标中把 HSP 画成线段](dotplot.md)。[四基因组 Sankey 案例](case-sankey.md)还为重复显示的参考序列加上了注释。\n"
+      "translation": "在 `layout_sequences()` 中用 `column_gap` 调整以毫米计的列间距。边缘的箭头和标签较拥挤时，按最终尺寸检查成图。[四参考案例](case-sankey.md)展示了重复副本上的注释。最后可[并排比较四种坐标](multi-sequence-views.md)。\n"
     }
   }
 }

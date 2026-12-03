@@ -1,19 +1,19 @@
-An HSP supplies one interval on each of two sequences. Choose a ribbon if both spans matter. When you only need the location of each match, a line can join a representative position from each interval.
-
-<a id="intervals"></a>
+For the ordered pair MT108731.1 → MT118296.1, the input contains three HSPs. A span and a representative point answer different questions about each observation.
 
 ## Keep both interval spans {#intervals}
 
-The same directed pair has three HSPs. Map each one to a ribbon using its original endpoints. A fixed fill gives them all one colour, so it is easy to compare the widths. The shortest ribbon meets MT118296.1 close to base 1.
+First follow a single ribbon across the circle. On the query the two ends are 26,298 and 51,139 bp. On the subject they are 7,121 and 31,959 bp. Keep the accessions and four interval bounds together when selecting rows.
+
+{{example:first-chord}}
+
+Now draw the three records on parallel backbones for easier comparison. The shortest ribbon spans 302 bases on each reference. Use the strand fields to retain the biological direction while supplying ordered bounds.
 
 {{example:paired-ribbons}}
 
-<a id="points"></a>
+## Join the midpoints of the same observations {#points}
 
-## Join the midpoints of the same three records {#points}
-
-Compute one midpoint on the query and one on the subject, rounding down to whole bases. Pass these as `qpos` and `spos` to `geom_link_line()`. The rightmost line connects the midpoints of the longest HSP. With only the two midpoints the line no longer shows the interval widths or endpoint order.
+Average each start and end, then round down to a base position. `geom_link_line()` reads `qpos` and `spos`. Each line now carries one position at either end. To recover the width of a match later, retain the original HSP table.
 
 {{example:link-midpoints}}
 
-The collinear view retains nonadjacent links present in the data. To emphasize a subset, explicitly select the records and give them their own layer. Next, [inspect the input records of a layer](diagnostics.md) or [route records to repeated copies of a reference](multi-sequence-layout.md#instances).
+Continue to [labels, fill and legends](styling.md). For a repeated reference, [choose the display instance](multi-sequence-layout.md#instances) at each endpoint.

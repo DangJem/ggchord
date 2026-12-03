@@ -1,19 +1,19 @@
-On a dense circular map, the set of features you want to draw is often larger than the set you want to label. Keep the whole feature table for placement, then select labels by a recorded field.
+Show every feature you need, then choose which names to print. This pUC19 example labels two CDS while retaining all nine placed features.
 
-<a id="placement"></a>
+## Decide where feature bodies sit {#placement}
 
-## Locate the features before choosing labels {#placement}
-
-Draw the nine pUC19 annotations on their 2,686 bp backbone. Each feature row carries an accession, start and end, and a strand where known. In the cluster near the origin, several short intervals occupy overlapping spans.
+Inspect the cluster near the origin before adding text. A position on the feature layer separates overlapping shapes in millimetres. The reference and base coordinates still determine where each shape belongs along the ring.
 
 {{example:first-circular}}
 
-<a id="anchors"></a>
+## Bind two labels to the placed features {#anchors}
 
-## Label two CDS while placing all nine features {#anchors}
-
-Keep the source match ID as `feature_id`. The layer named `features` places overlapping intervals in lanes with `position_feature_stack()`. The label layer selects the two CDS and names the original layer in `anchor_layer` so each label follows its feature, even after the selection. `layout_label_repel()` arranges the text around those anchors. Set `leader` and `segment_colour` on the label layer to control the connecting lines.
+Keep `match_id` as `feature_id` and give the feature layer a name. The label data select the two CDS and specify that layer in `anchor_layer`. The label reads the placed arrow's identity and anchor, even though the other seven feature rows were omitted from the label data.
 
 {{example:feature-subset-labels}}
 
-Look for lacZα close to the origin and AmpR across the longer interval on the opposite side of the map. The seven unlabelled records still appear. Next, [map annotation types to a palette](styling.md), or [see how the full pUC19 map labels sites](case-circular.md).
+## Choose where the text may go {#placement-policy}
+
+A fixed `layout_label_fixed()` is useful for a few short labels when you know their offset. For longer labels, `layout_label_repel()` searches for room. Here outside columns keep the lacZα and AmpR names away from the short features. Set `leader` and its line style on the label layer so the line leads back to the same feature. Try [the dense map](circular-density.md) to compare available space at export size.
+
+Next, [add a quantitative ring](tracks.md) to the same reference.

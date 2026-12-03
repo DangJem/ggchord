@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9884b5b23a09dc9aeb78409fe9601aaaa5b094a5542343f3842a11373860b0fd",
+  "source_sha256": "ff7a58224691cd045a66a9371d0dc99652427d0c0340c5e704f1dde9279f723b",
   "strings": {
     "language": {
       "source_sha256": "c32944490008f275aff7c23daca5a531a58c48ad795bf1246870b29b2150c0cb",
@@ -60,11 +60,6 @@
       "source_sha256": "cec3a9b89b2e391393d0f68e4bc12a9fa6cf358b3cdf79496dc442d52b8dd528",
       "status": "reviewed",
       "translation": "数据与操作"
-    },
-    "compact_cases": {
-      "source_sha256": "352cfc749e55222e135ee48e67631ba33f834d936c137560fd39063d2e57e5cb",
-      "status": "reviewed",
-      "translation": "案例图库"
     },
     "chapters": {
       "source_sha256": "9831375bc65196d8c923455ec07c27aefa5761edfe4162dde1c7b36eec25a3ad",

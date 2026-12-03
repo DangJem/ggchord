@@ -1,23 +1,33 @@
-This is the full-size pUC19 map linked from the circular preview. It overlays the saved source annotations and restriction positions on a 2,686 bp double backbone.
+Read the 2,686 bp pUC19 circle from the backbone outwards. Nine feature intervals and the restriction annotations share this complete circular reference.
 
 <a id="map"></a>
 
-## Draw the full map {#map}
+## Full figure and R download {#map}
 
-The figure uses a 10 × 8 in canvas at 110 dpi. The script returns the plot so you can pass it to `ggsave()` at the same size.
+The full-size figure uses 10 × 8 in at 110 dpi. Open the image to read the labels, or run its script with the [matching package](../../) to reproduce the plotted object.
 
 {{example:case-circular}}
 
 <a id="reading"></a>
 
-## Read the figure {#reading}
+## Follow the evidence {#reading}
 
-The nine feature intervals retain the reference coordinates and strand. Follow the backbone ticks to read the features, then look outside the circle for the restriction-site names. The 39 site records occupy 33 labelled cut positions. Enzymes that share a position have a combined label. This record contains no independent reference primers.
+Locate the reverse-strand lacZα CDS from 146 to 469 bp. Compare its arrow and label with the other annotations. Feature tracks make room for overlapping intervals. Each bound label still refers to its own feature when it is moved away from the body.
+
+Follow an outer callout back to its cut boundary. The 39 recorded observations occupy 33 distinct labelled boundaries. Several enzyme names can share one callout. The file’s nine annotated intervals include a primer-binding feature; the separate reference-primer table contains zero observations.
+
+<a id="small-example"></a>
+
+## Try a smaller example {#small-example}
+
+Use the [single-sequence guide](circular.md) to draw the empty backbone. The [catalogue](plasmid-catalog.md) applies the full recipe to another twelve references.
+
+{{preview:puc-backbone}}
 
 <a id="inputs"></a>
 
 ## Source records and display choices {#inputs}
 
-`flagship_circular_example$references[["pUC19"]]` contains the complete length and the three stored plotting tables. The feature layer sets the stacking position, and the label layer follows it by ID. The code adds primer geometry only for a reference that has primer rows.
+The downloaded script selects `flagship_circular_example$references[["pUC19"]]` and calls the [installed map recipe](../../inst/examples/plasmid-map.R). The recipe exposes the public layer calls for features, cuts and primers. Features include their original strands and any segments; source cut boundaries stay distinct from the recorded start of recognition.
 
-[Draw only the nine features](circular.md) · [Compare all thirteen reference maps](plasmid-catalog.md)
+[Selection script](../../data-raw/generate_flagship_data.R) · [Input files and checksums](../../data-raw/flagship-data-sources.tsv)

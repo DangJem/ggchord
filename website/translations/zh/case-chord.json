@@ -1,45 +1,60 @@
 {
-  "source_sha256": "cf4141557d2a50a8b7c02d53526c5f49047f845f63d5f70f04e826997919e8d4",
+  "source_sha256": "fab9e640d3fbcf10a8cacd200cf129d4cc73fdfc25803e7375605838e53c810e",
   "blocks": {
     "0": {
-      "source_sha256": "b58fafdf4ec872d5220995e2d90c89ad6e39126b8baf1b8e266f118f7efe33c8",
+      "source_sha256": "f5a5664ad72882791b781088885b0609cd84a14cc47f3a946dd931d0e3438564",
       "status": "reviewed",
-      "translation": "四条组装序列长度各异，部分区间互相匹配。图中把直线和弧形骨架排在不同位置，以便同时读取 CDS 标签和跨序列连接。\n"
+      "translation": "四条基因组序列之间有哪些区间相互匹配？先沿一条连带从查询区间读到目标区间，再沿两条骨架查找附近的编码序列。\n"
     },
     "2": {
-      "source_sha256": "647b1b27743b54f4a06675810939d0090818b00090dc7c72159ff29cd2eee532",
+      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
       "status": "reviewed",
-      "translation": "## 绘制完整图 {#map}\n"
+      "translation": "## 完整图与 R 脚本 {#map}\n"
     },
     "3": {
-      "source_sha256": "ae75724f6fc93378b2be4cdce8f2c4249e2b573fe26d7247f2a9eb2a6a7cd425",
+      "source_sha256": "6904b95d70a70fa97097e857a1b009327f4c5f4c2774b85af5c07bd049e98d98",
       "status": "reviewed",
-      "translation": "该图使用 12 × 10 英寸画布、144 dpi。脚本返回绘图对象，可传给 `ggsave()` 按相同尺寸保存。\n"
+      "translation": "完整图使用 12 × 10 英寸画布、144 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
     },
     "6": {
-      "source_sha256": "84a540c546a282c8238972eface9931f272ce56681f6a8548bf82160a1d72e0e",
+      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
       "status": "reviewed",
-      "translation": "## 读图 {#reading}\n"
+      "translation": "## 沿图追踪来源记录 {#reading}\n"
     },
     "7": {
-      "source_sha256": "76b6794c7dbfbf9ab3f5c1c0a6ab2cc9ea63b825e4ef0c4d37b483d8e715983d",
+      "source_sha256": "96c66df9452ca755e78f8adb3c71df132936ef636363bb88819b3b9a4c66793f",
       "status": "reviewed",
-      "translation": "从序列标签开始，按骨架刻度读取 bp 位置。每条带的两端包围已观测的比对区间，填色表示一致性百分比。骨架两侧的箭头标出具有来源链记录的 CDS。连带图层通过 `avoid = \"smooth\"` 沿附近箭头朝向连带的一侧避让。默认的 `gap` 为 0.4 mm，在连带与轮廓之间留出缝隙。\n"
+      "translation": "先按骨架颜色找到 MT108731.1 和 MT118296.1。一条局部比对片段（HSP）把前者的 26,298–51,139 bp 与后者的 7,121–31,959 bp 相连。带的两端覆盖这两个区间，填色表示一致性百分比。单独的 Strand 图例说明各 CDS 箭头的链向。\n"
     },
-    "9": {
+    "8": {
+      "source_sha256": "2adc6d4c0035ff3021d79bcf4a5e303011e3a8d6dc5dca14dbabb9738b09a116",
+      "status": "reviewed",
+      "translation": "把一条 CDS 箭头与同一骨架上的刻度方向对照。图中有两条参考序列反向显示，原始坐标和生物学链向仍可在输入表中查到。骨架弯曲与连带绕行改变两端之间的可见路径。\n"
+    },
+    "10": {
+      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
+      "status": "reviewed",
+      "translation": "## 先试画简图 {#small-example}\n"
+    },
+    "11": {
+      "source_sha256": "5bca5d13f8def3a888616077d94fbb36dbc5b3c3874be9cf47415f52a6c715b6",
+      "status": "reviewed",
+      "translation": "在[单条连带示例](multi-sequence-links.md)中只画两条参考及其第一条比对，再对照上方完整图中连带两端的跨度和附近标签。\n"
+    },
+    "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
       "status": "reviewed",
       "translation": "## 来源记录与展示选择 {#inputs}\n"
     },
-    "10": {
-      "source_sha256": "c7e7d605ed7f111c8a64df99a973e383212e963b49f935ae492a45e163fb787d",
+    "15": {
+      "source_sha256": "6c5ace19b530731faa5199335e582e6b3737c12af5cc9a7eb1bf600f79c867b5",
       "status": "reviewed",
-      "translation": "`flagship_comparison_example$chord` 保存四条全长、12 条 HSP 和 20 条入图 CDS。先保留长度至少 900 bp 且一致性至少 75% 的比对，再从每对序列取最长的至多三条。`layout_sequences()` 的具名设置按序列标识匹配，控制各序列的显示方向、半径与曲率。\n"
+      "translation": "公开脚本读取 `flagship_comparison_example$chord`，绘出四条完整参考、12 条 HSP 和 20 条 CDS。来源筛选保留长度至少 900 bp 且一致性至少 75% 的 HSP，再从每对序列中选取最长的至多三条。选中的 CDS 保留原始链向。\n"
     },
-    "11": {
-      "source_sha256": "22892bd79d74d85d2418d10bbd93ef79bf7ca528fe63f7963e8259e97863b51c",
+    "16": {
+      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
       "status": "reviewed",
-      "translation": "[从一条比对带开始](chord.md) · [在径向辐条上查看同一输入](case-radial.md)\n"
+      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
     }
   }
 }

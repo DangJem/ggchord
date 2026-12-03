@@ -209,6 +209,7 @@ def build_site(out, args):
         shutil.copy2(source, assets/source.name)
     for name in ('website-data-sources.tsv', 'flagship-data-sources.tsv'):
         shutil.copy2(ROOT/'data-raw'/name, assets/name)
+    shutil.copy2(ROOT/'inst/examples/plasmid-map.R', assets/'plasmid-map.R')
     shutil.copy2(ROOT/'NEWS.md', assets/'NEWS.md')
     shutil.copy2(WEB/'ASSET-SOURCES.md', assets/'ASSET-SOURCES.md')
     copy_source_downloads(assets)

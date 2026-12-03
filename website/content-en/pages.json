@@ -13,28 +13,1594 @@
     "apis": [],
     "recipe_ids": [],
     "figure_ids": [
-      "showcasechord",
-      "showcasecollinear",
-      "showcaseplasmid"
+      "homechord",
+      "homecollinear",
+      "homeradial",
+      "homesankey",
+      "homecircular",
+      "homedotplot",
+      "homefusion"
     ],
     "translation_key": "index",
     "aliases": []
+  },
+  {
+    "slug": "meet-ggchord",
+    "id": "meet-ggchord",
+    "kind": "tutorial",
+    "canonical_path": "meet-ggchord.html",
+    "translation_key": "meet-ggchord",
+    "aliases": [],
+    "group": "start",
+    "module": "start",
+    "parent": "index",
+    "title": {
+      "en": "Meet ggchord"
+    },
+    "apis": [],
+    "recipe_ids": [],
+    "figure_ids": []
   },
   {
     "slug": "installation",
     "title": {
       "en": "Get started"
     },
-    "group": "start",
+    "group": "plots",
     "id": "installation",
     "kind": "tutorial",
     "canonical_path": "installation.html",
     "parent": "index",
-    "module": "start",
+    "module": "plots",
+    "apis": [
+      "ggchord",
+      "geom_seq",
+      "geom_link_ribbon",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "coord_chord"
+    ],
+    "recipe_ids": [
+      "start-comparison"
+    ],
+    "figure_ids": [
+      "start-comparison"
+    ],
+    "translation_key": "installation",
+    "aliases": []
+  },
+  {
+    "slug": "chord",
+    "title": {
+      "en": "Start with two sequence backbones"
+    },
+    "group": "plots",
+    "id": "chord",
+    "kind": "tutorial",
+    "canonical_path": "chord.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "geom_seq",
+      "coord_chord",
+      "ggchord",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "layout_sequences",
+      "theme_ggchord_minimal",
+      "geom_link_ribbon",
+      "scale_fill_pident",
+      "geom_gene"
+    ],
+    "recipe_ids": [
+      "first-backbones",
+      "first-features",
+      "first-chord"
+    ],
+    "figure_ids": [
+      "first-backbones",
+      "first-features",
+      "first-chord"
+    ],
+    "translation_key": "chord",
+    "aliases": []
+  },
+  {
+    "slug": "chord-features",
+    "id": "chord-features",
+    "kind": "tutorial",
+    "canonical_path": "chord-features.html",
+    "translation_key": "chord-features",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Genes on a chord backbone"
+    },
+    "apis": [
+      "position_feature_by_strand",
+      "ggchord",
+      "geom_seq",
+      "geom_gene",
+      "scale_fill_strand",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "coord_chord",
+      "geom_link_ribbon",
+      "scale_fill_pident",
+      "layout_sequences",
+      "theme_ggchord_minimal"
+    ],
+    "recipe_ids": [
+      "chord-gene-lanes",
+      "first-features"
+    ],
+    "figure_ids": [
+      "chord-gene-lanes",
+      "first-features"
+    ]
+  },
+  {
+    "slug": "multi-sequence-links",
+    "title": {
+      "en": "Connect positions and intervals"
+    },
+    "group": "plots",
+    "id": "multi-sequence-links",
+    "kind": "tutorial",
+    "canonical_path": "multi-sequence-links.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "geom_link_line",
+      "ggchord",
+      "geom_seq",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "geom_link_ribbon",
+      "scale_fill_pident",
+      "layout_sequences",
+      "coord_chord",
+      "theme_ggchord_minimal",
+      "scale_seq_continuous",
+      "guide_seq_axis",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "first-chord",
+      "paired-ribbons",
+      "link-midpoints"
+    ],
+    "figure_ids": [
+      "first-chord",
+      "paired-ribbons",
+      "link-midpoints"
+    ],
+    "translation_key": "multi-sequence-links",
+    "aliases": []
+  },
+  {
+    "slug": "styling",
+    "title": {
+      "en": "Label and colour a sequence comparison"
+    },
+    "group": "plots",
+    "id": "styling",
+    "kind": "tutorial",
+    "canonical_path": "styling.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "scale_for",
+      "ggchord",
+      "geom_seq",
+      "geom_link_ribbon",
+      "geom_gene",
+      "position_feature_by_strand",
+      "geom_gene_label",
+      "layout_label_repel",
+      "scale_fill_pident",
+      "scale_fill_strand",
+      "coord_chord",
+      "geom_feature",
+      "position_feature_avoid_overlap",
+      "coord_circular",
+      "theme_ggchord_minimal"
+    ],
+    "recipe_ids": [
+      "chord-scoped-colours",
+      "fixed-features",
+      "category-fill"
+    ],
+    "figure_ids": [
+      "chord-scoped-colours",
+      "fixed-features",
+      "category-fill"
+    ],
+    "translation_key": "styling",
+    "aliases": []
+  },
+  {
+    "slug": "multi-sequence-layout",
+    "title": {
+      "en": "Arrange and orient sequence backbones"
+    },
+    "group": "plots",
+    "id": "multi-sequence-layout",
+    "kind": "tutorial",
+    "canonical_path": "multi-sequence-layout.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "layout_sequences",
+      "ggchord",
+      "geom_seq",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "geom_link_ribbon",
+      "scale_fill_pident",
+      "scale_seq_continuous",
+      "guide_seq_axis",
+      "coord_collinear",
+      "theme_ggchord_minimal"
+    ],
+    "recipe_ids": [
+      "order-orientation",
+      "layout-equal",
+      "layout-instances"
+    ],
+    "figure_ids": [
+      "order-orientation",
+      "layout-equal",
+      "layout-instances"
+    ],
+    "translation_key": "multi-sequence-layout",
+    "aliases": []
+  },
+  {
+    "slug": "collinear",
+    "title": {
+      "en": "Compare sequences on parallel rows"
+    },
+    "group": "plots",
+    "id": "collinear",
+    "kind": "tutorial",
+    "canonical_path": "collinear.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "coord_collinear",
+      "ggchord",
+      "geom_seq",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "geom_link_ribbon",
+      "scale_fill_pident",
+      "layout_sequences",
+      "scale_seq_continuous",
+      "guide_seq_axis",
+      "theme_ggchord_minimal"
+    ],
+    "recipe_ids": [
+      "views-collinear",
+      "first-collinear"
+    ],
+    "figure_ids": [
+      "views-collinear",
+      "first-collinear"
+    ],
+    "translation_key": "collinear",
+    "aliases": []
+  },
+  {
+    "slug": "radial-synteny",
+    "title": {
+      "en": "Read a radial synteny plot"
+    },
+    "group": "plots",
+    "id": "radial-synteny",
+    "kind": "tutorial",
+    "canonical_path": "radial-synteny.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "ggchord",
+      "geom_seq",
+      "geom_link_ribbon",
+      "scale_fill_pident",
+      "coord_radial_synteny",
+      "theme_ggchord_minimal"
+    ],
+    "recipe_ids": [
+      "views-radial",
+      "first-radial"
+    ],
+    "figure_ids": [
+      "views-radial",
+      "first-radial"
+    ],
+    "translation_key": "radial-synteny",
+    "aliases": []
+  },
+  {
+    "slug": "sankey",
+    "title": {
+      "en": "Follow intervals across two columns"
+    },
+    "group": "plots",
+    "id": "sankey",
+    "kind": "tutorial",
+    "canonical_path": "sankey.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "layout_sequences",
+      "ggchord",
+      "geom_seq",
+      "geom_link_ribbon",
+      "scale_fill_pident",
+      "coord_sankey",
+      "theme_ggchord_minimal"
+    ],
+    "recipe_ids": [
+      "views-sankey",
+      "first-sankey"
+    ],
+    "figure_ids": [
+      "views-sankey",
+      "first-sankey"
+    ],
+    "translation_key": "sankey",
+    "aliases": []
+  },
+  {
+    "slug": "multi-sequence-views",
+    "title": {
+      "en": "Compare four coordinate systems"
+    },
+    "group": "plots",
+    "id": "multi-sequence-views",
+    "kind": "tutorial",
+    "canonical_path": "multi-sequence-views.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "ggchord",
+      "geom_seq",
+      "scale_seq_continuous",
+      "geom_link_ribbon",
+      "theme_ggchord_minimal",
+      "ggchord_fusion",
+      "coord_chord",
+      "coord_collinear",
+      "coord_radial_synteny",
+      "coord_sankey",
+      "layout_fusion_grid",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "scale_fill_pident",
+      "layout_sequences",
+      "guide_seq_axis"
+    ],
+    "recipe_ids": [
+      "guide-four-views",
+      "views-chord",
+      "views-collinear",
+      "views-radial"
+    ],
+    "figure_ids": [
+      "guide-four-views",
+      "views-chord",
+      "views-collinear",
+      "views-radial"
+    ],
+    "translation_key": "multi-sequence-views",
+    "aliases": []
+  },
+  {
+    "slug": "case-chord",
+    "id": "case-chord",
+    "group": "plots",
+    "module": "plots",
+    "canonical_path": "case-chord.html",
+    "parent": "installation",
+    "translation_key": "case-chord",
+    "aliases": [],
+    "title": {
+      "en": "Four-genome chord map"
+    },
+    "kind": "case",
+    "apis": [
+      "geom_seq_label",
+      "layout_label_fixed",
+      "ggchord",
+      "geom_link_ribbon",
+      "geom_seq_arrow",
+      "geom_gene",
+      "position_feature_offset",
+      "scale_fill_pident",
+      "scale_for",
+      "layout_sequences",
+      "coord_chord",
+      "theme_ggchord_publication",
+      "geom_gene_label",
+      "layout_label_repel",
+      "scale_seq_continuous"
+    ],
+    "recipe_ids": [
+      "case-chord"
+    ],
+    "figure_ids": [
+      "case-chord",
+      "first-chord"
+    ]
+  },
+  {
+    "slug": "case-collinear",
+    "id": "case-collinear",
+    "group": "plots",
+    "module": "plots",
+    "canonical_path": "case-collinear.html",
+    "parent": "installation",
+    "translation_key": "case-collinear",
+    "aliases": [],
+    "title": {
+      "en": "Four-genome collinearity map"
+    },
+    "kind": "case",
+    "apis": [
+      "geom_link_ribbon",
+      "ggchord",
+      "geom_seq_arrow",
+      "geom_gene",
+      "position_feature_offset",
+      "scale_fill_pident",
+      "scale_for",
+      "layout_sequences",
+      "coord_collinear",
+      "theme_ggchord_publication",
+      "geom_gene_label",
+      "layout_label_repel",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "annotation_seq_scalebar",
+      "scale_seq_continuous",
+      "guide_seq_axis"
+    ],
+    "recipe_ids": [
+      "case-collinear"
+    ],
+    "figure_ids": [
+      "case-collinear",
+      "first-collinear"
+    ]
+  },
+  {
+    "slug": "case-radial",
+    "id": "case-radial",
+    "group": "plots",
+    "module": "plots",
+    "canonical_path": "case-radial.html",
+    "parent": "installation",
+    "translation_key": "case-radial",
+    "aliases": [],
+    "title": {
+      "en": "Four-genome radial map"
+    },
+    "kind": "case",
+    "apis": [
+      "geom_seq_label",
+      "layout_label_fixed",
+      "ggchord",
+      "geom_link_ribbon",
+      "geom_seq_arrow",
+      "geom_gene",
+      "position_feature_offset",
+      "scale_fill_pident",
+      "scale_for",
+      "layout_sequences",
+      "coord_radial_synteny",
+      "theme_ggchord_publication",
+      "geom_gene_label",
+      "layout_label_repel",
+      "scale_seq_continuous"
+    ],
+    "recipe_ids": [
+      "case-radial"
+    ],
+    "figure_ids": [
+      "case-radial",
+      "first-radial"
+    ]
+  },
+  {
+    "slug": "case-sankey",
+    "id": "case-sankey",
+    "group": "plots",
+    "module": "plots",
+    "canonical_path": "case-sankey.html",
+    "parent": "installation",
+    "translation_key": "case-sankey",
+    "aliases": [],
+    "title": {
+      "en": "Four-genome mirrored interval map"
+    },
+    "kind": "case",
+    "apis": [
+      "ggchord",
+      "geom_link_ribbon",
+      "geom_seq_arrow",
+      "geom_gene",
+      "position_feature_offset",
+      "scale_fill_pident",
+      "scale_for",
+      "layout_sequences",
+      "coord_sankey",
+      "theme_ggchord_publication",
+      "geom_gene_label",
+      "layout_label_repel",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "scale_seq_continuous"
+    ],
+    "recipe_ids": [
+      "case-sankey"
+    ],
+    "figure_ids": [
+      "case-sankey",
+      "first-sankey"
+    ]
+  },
+  {
+    "slug": "circular",
+    "title": {
+      "en": "Draw a single-sequence circular map"
+    },
+    "group": "plots",
+    "id": "circular",
+    "kind": "tutorial",
+    "canonical_path": "circular.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "geom_seq",
+      "coord_circular",
+      "ggchord",
+      "theme_ggchord_minimal",
+      "geom_feature",
+      "position_feature_avoid_overlap"
+    ],
+    "recipe_ids": [
+      "puc-backbone",
+      "first-circular"
+    ],
+    "figure_ids": [
+      "puc-backbone",
+      "first-circular"
+    ],
+    "translation_key": "circular",
+    "aliases": []
+  },
+  {
+    "slug": "circular-intervals",
+    "id": "circular-intervals",
+    "kind": "tutorial",
+    "canonical_path": "circular-intervals.html",
+    "translation_key": "circular-intervals",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Circular features and the origin"
+    },
+    "apis": [
+      "ggchord",
+      "geom_seq",
+      "geom_feature",
+      "position_feature_avoid_overlap",
+      "coord_circular",
+      "theme_ggchord_minimal",
+      "geom_seq_label_center",
+      "scale_seq_continuous"
+    ],
+    "recipe_ids": [
+      "first-circular",
+      "circular-split-origin"
+    ],
+    "figure_ids": [
+      "first-circular",
+      "circular-split-origin"
+    ]
+  },
+  {
+    "slug": "circular-cuts",
+    "id": "circular-cuts",
+    "kind": "tutorial",
+    "canonical_path": "circular-cuts.html",
+    "translation_key": "circular-cuts",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Primer sites and cut boundaries"
+    },
+    "apis": [
+      "geom_site",
+      "geom_restriction_site",
+      "ggchord",
+      "geom_seq",
+      "geom_primer",
+      "geom_seq_label_center",
+      "coord_circular",
+      "layout_sequences",
+      "geom_seq_region",
+      "scale_seq_continuous",
+      "guide_seq_axis",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "circular-primer-sites",
+      "circular-cut-detail"
+    ],
+    "figure_ids": [
+      "circular-primer-sites",
+      "circular-cut-detail"
+    ]
+  },
+  {
+    "slug": "annotations",
+    "title": {
+      "en": "Arrange features and bind their labels"
+    },
+    "group": "plots",
+    "id": "annotations",
+    "kind": "tutorial",
+    "canonical_path": "annotations.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "layout_label_fixed",
+      "layout_label_repel",
+      "ggchord",
+      "geom_seq",
+      "geom_feature",
+      "position_feature_avoid_overlap",
+      "coord_circular",
+      "theme_ggchord_minimal",
+      "geom_feature_label"
+    ],
+    "recipe_ids": [
+      "first-circular",
+      "feature-subset-labels"
+    ],
+    "figure_ids": [
+      "first-circular",
+      "feature-subset-labels"
+    ],
+    "translation_key": "annotations",
+    "aliases": []
+  },
+  {
+    "slug": "tracks",
+    "title": {
+      "en": "Add quantitative tracks to a circle"
+    },
+    "group": "plots",
+    "id": "tracks",
+    "kind": "tutorial",
+    "canonical_path": "tracks.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "read_bedgraph",
+      "add_track",
+      "ggchord",
+      "geom_seq",
+      "geom_track_col",
+      "layout_track",
+      "coord_collinear",
+      "geom_track_line",
+      "geom_seq_label_center",
+      "coord_circular"
+    ],
+    "recipe_ids": [
+      "gc-bars",
+      "gc-shared-band",
+      "circular-gc-overlay"
+    ],
+    "figure_ids": [
+      "gc-bars",
+      "gc-shared-band",
+      "circular-gc-overlay"
+    ],
+    "translation_key": "tracks",
+    "aliases": []
+  },
+  {
+    "slug": "circular-density",
+    "id": "circular-density",
+    "kind": "tutorial",
+    "canonical_path": "circular-density.html",
+    "translation_key": "circular-density",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Read a crowded plasmid map"
+    },
+    "apis": [
+      "diagnose_ggchord",
+      "ggchord",
+      "geom_seq",
+      "geom_feature",
+      "position_feature_avoid_overlap",
+      "geom_feature_label",
+      "layout_label_repel",
+      "coord_circular",
+      "theme_ggchord_minimal"
+    ],
+    "recipe_ids": [
+      "feature-subset-labels"
+    ],
+    "figure_ids": [
+      "feature-subset-labels"
+    ]
+  },
+  {
+    "slug": "case-circular",
+    "id": "case-circular",
+    "group": "plots",
+    "module": "plots",
+    "canonical_path": "case-circular.html",
+    "parent": "installation",
+    "translation_key": "case-circular",
+    "aliases": [],
+    "title": {
+      "en": "Complete pUC19 reference map"
+    },
+    "kind": "case",
+    "apis": [],
+    "recipe_ids": [
+      "case-circular"
+    ],
+    "figure_ids": [
+      "case-circular",
+      "puc-backbone"
+    ]
+  },
+  {
+    "slug": "plasmid-catalog",
+    "title": {
+      "en": "Thirteen reference plasmid maps"
+    },
+    "group": "plots",
+    "id": "plasmid-catalog",
+    "kind": "tutorial",
+    "canonical_path": "plasmid-catalog.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [],
+    "recipe_ids": [
+      "map-psb",
+      "case-circular",
+      "map-pbr",
+      "map-blue",
+      "map-pet",
+      "map-duet",
+      "map-donr",
+      "map-pcdna",
+      "map-tre",
+      "map-tripz",
+      "map-cambia",
+      "map-earley",
+      "map-cas"
+    ],
+    "figure_ids": [
+      "map-psb",
+      "case-circular",
+      "map-pbr",
+      "map-blue",
+      "map-pet",
+      "map-duet",
+      "map-donr",
+      "map-pcdna",
+      "map-tre",
+      "map-tripz",
+      "map-cambia",
+      "map-earley",
+      "map-cas"
+    ],
+    "translation_key": "plasmid-catalog",
+    "aliases": []
+  },
+  {
+    "slug": "dotplot",
+    "title": {
+      "en": "Draw one aligned segment"
+    },
+    "group": "plots",
+    "id": "dotplot",
+    "kind": "tutorial",
+    "canonical_path": "dotplot.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "ggchord",
+      "geom_alignment_segment",
+      "layout_dotplot",
+      "coord_dotplot"
+    ],
+    "recipe_ids": [
+      "first-dotplot",
+      "dotplot-pair"
+    ],
+    "figure_ids": [
+      "first-dotplot",
+      "dotplot-pair"
+    ],
+    "translation_key": "dotplot",
+    "aliases": []
+  },
+  {
+    "slug": "dotplot-axes",
+    "id": "dotplot-axes",
+    "kind": "tutorial",
+    "canonical_path": "dotplot-axes.html",
+    "translation_key": "dotplot-axes",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Axis direction and slope"
+    },
+    "apis": [
+      "layout_dotplot",
+      "ggchord",
+      "geom_alignment_segment",
+      "coord_dotplot"
+    ],
+    "recipe_ids": [
+      "first-dotplot",
+      "dotplot-flip-axis"
+    ],
+    "figure_ids": [
+      "first-dotplot",
+      "dotplot-flip-axis"
+    ]
+  },
+  {
+    "slug": "dotplot-evidence",
+    "id": "dotplot-evidence",
+    "kind": "tutorial",
+    "canonical_path": "dotplot-evidence.html",
+    "translation_key": "dotplot-evidence",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Filter and encode HSPs"
+    },
+    "apis": [
+      "ggchord",
+      "geom_alignment_segment",
+      "layout_dotplot",
+      "coord_dotplot",
+      "scale_colour_link_pident"
+    ],
+    "recipe_ids": [
+      "dotplot-pair",
+      "dotplot-length-filter"
+    ],
+    "figure_ids": [
+      "dotplot-pair",
+      "dotplot-length-filter"
+    ]
+  },
+  {
+    "slug": "dotplot-matrix",
+    "id": "dotplot-matrix",
+    "kind": "tutorial",
+    "canonical_path": "dotplot-matrix.html",
+    "translation_key": "dotplot-matrix",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Read a comparison matrix"
+    },
+    "apis": [
+      "ggchord",
+      "geom_alignment_segment",
+      "scale_colour_link_pident",
+      "layout_dotplot",
+      "coord_dotplot"
+    ],
+    "recipe_ids": [
+      "dotplot-observed-pairs"
+    ],
+    "figure_ids": [
+      "dotplot-observed-pairs"
+    ]
+  },
+  {
+    "slug": "case-dotplot",
+    "id": "case-dotplot",
+    "group": "plots",
+    "module": "plots",
+    "canonical_path": "case-dotplot.html",
+    "parent": "installation",
+    "translation_key": "case-dotplot",
+    "aliases": [],
+    "title": {
+      "en": "Four-sequence alignment matrix"
+    },
+    "kind": "case",
+    "apis": [
+      "ggchord",
+      "geom_alignment_segment",
+      "layout_dotplot",
+      "pal_pident",
+      "coord_dotplot",
+      "theme_ggchord_publication"
+    ],
+    "recipe_ids": [
+      "case-dotplot"
+    ],
+    "figure_ids": [
+      "case-dotplot",
+      "first-dotplot"
+    ]
+  },
+  {
+    "slug": "fusion",
+    "title": {
+      "en": "Combine two independent plots"
+    },
+    "group": "plots",
+    "id": "fusion",
+    "kind": "tutorial",
+    "canonical_path": "fusion.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "ggchord_fusion",
+      "layout_fusion_grid",
+      "ggchord",
+      "geom_seq",
+      "coord_circular",
+      "theme_ggchord_minimal",
+      "layout_sequences",
+      "coord_collinear",
+      "geom_link_ribbon"
+    ],
+    "recipe_ids": [
+      "fusion-panels",
+      "first-fusion"
+    ],
+    "figure_ids": [
+      "fusion-panels",
+      "first-fusion"
+    ],
+    "translation_key": "fusion",
+    "aliases": []
+  },
+  {
+    "slug": "fusion-panels-guides",
+    "id": "fusion-panels-guides",
+    "kind": "tutorial",
+    "canonical_path": "fusion-panels-guides.html",
+    "translation_key": "fusion-panels-guides",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Panel layout, scales and guides"
+    },
+    "apis": [
+      "layout_fusion_grid",
+      "scale_for",
+      "ggchord",
+      "geom_seq",
+      "scale_seq_continuous",
+      "coord_chord",
+      "coord_collinear",
+      "ggchord_fusion",
+      "scale_colour_sequence"
+    ],
+    "recipe_ids": [
+      "fusion-scales-and-guides"
+    ],
+    "figure_ids": [
+      "fusion-scales-and-guides"
+    ]
+  },
+  {
+    "slug": "fusion-source-links",
+    "id": "fusion-source-links",
+    "kind": "tutorial",
+    "canonical_path": "fusion-source-links.html",
+    "translation_key": "fusion-source-links",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Connect source intervals across panels"
+    },
+    "apis": [
+      "geom_link_line",
+      "ggchord",
+      "geom_seq",
+      "coord_circular",
+      "theme_ggchord_minimal",
+      "layout_sequences",
+      "coord_collinear",
+      "ggchord_fusion",
+      "layout_fusion_grid",
+      "geom_link_ribbon"
+    ],
+    "recipe_ids": [
+      "first-fusion"
+    ],
+    "figure_ids": [
+      "first-fusion"
+    ]
+  },
+  {
+    "slug": "fusion-magnification",
+    "id": "fusion-magnification",
+    "kind": "tutorial",
+    "canonical_path": "fusion-magnification.html",
+    "translation_key": "fusion-magnification",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Automatic and manual detail views"
+    },
+    "apis": [
+      "fusion_magnify_auto",
+      "fusion_magnify_manual",
+      "ggchord",
+      "geom_seq",
+      "geom_feature",
+      "coord_circular",
+      "layout_fusion_grid",
+      "layout_sequences",
+      "geom_primer",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "fusion-auto-interval",
+      "fusion-manual-interval"
+    ],
+    "figure_ids": [
+      "fusion-auto-interval",
+      "fusion-manual-interval"
+    ]
+  },
+  {
+    "slug": "fusion-characters",
+    "id": "fusion-characters",
+    "kind": "tutorial",
+    "canonical_path": "fusion-characters.html",
+    "translation_key": "fusion-characters",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "en": "Zoom to observed characters"
+    },
+    "apis": [
+      "register_ggchord_alignment",
+      "geom_residue",
+      "scale_fill_residue",
+      "fusion_magnify_auto",
+      "layout_fusion_grid"
+    ],
+    "recipe_ids": [
+      "fusion-character-window"
+    ],
+    "figure_ids": [
+      "fusion-character-window"
+    ]
+  },
+  {
+    "slug": "case-fusion",
+    "id": "case-fusion",
+    "group": "plots",
+    "module": "plots",
+    "canonical_path": "case-fusion.html",
+    "parent": "installation",
+    "translation_key": "case-fusion",
+    "aliases": [],
+    "title": {
+      "en": "Six-panel comparison and sequence detail"
+    },
+    "kind": "case",
+    "apis": [
+      "fusion_magnify_manual",
+      "theme_ggchord_publication",
+      "ggchord",
+      "geom_link_ribbon",
+      "geom_seq",
+      "geom_gene",
+      "position_feature_offset",
+      "scale_fill_pident",
+      "scale_for",
+      "render_policy",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "scale_seq_continuous",
+      "layout_sequences",
+      "coord_chord",
+      "guide_seq_axis",
+      "coord_collinear",
+      "coord_radial_synteny",
+      "geom_gene_label",
+      "layout_label_repel",
+      "geom_residue",
+      "scale_fill_residue",
+      "register_ggchord_alignment",
+      "ggchord_fusion",
+      "layout_fusion"
+    ],
+    "recipe_ids": [
+      "case-fusion"
+    ],
+    "figure_ids": [
+      "case-fusion",
+      "fusion-panels"
+    ]
+  },
+  {
+    "slug": "formats",
+    "title": {
+      "en": "Data and mechanisms"
+    },
+    "group": "data",
+    "id": "formats",
+    "kind": "tutorial",
+    "canonical_path": "formats.html",
+    "parent": "index",
+    "module": "data",
     "apis": [],
     "recipe_ids": [],
     "figure_ids": [],
-    "translation_key": "installation",
+    "translation_key": "formats",
+    "aliases": []
+  },
+  {
+    "slug": "data",
+    "title": {
+      "en": "Data models and minimal tables"
+    },
+    "group": "data",
+    "id": "data",
+    "kind": "tutorial",
+    "canonical_path": "data.html",
+    "parent": "formats",
+    "module": "data",
+    "apis": [
+      "ggchord",
+      "ggchord_data"
+    ],
+    "recipe_ids": [
+      "prepared-tables"
+    ],
+    "figure_ids": [],
+    "translation_key": "data",
+    "aliases": []
+  },
+  {
+    "slug": "import-sequences",
+    "title": {
+      "en": "Read sequences and annotations"
+    },
+    "group": "data",
+    "id": "import-sequences",
+    "kind": "tutorial",
+    "canonical_path": "import-sequences.html",
+    "parent": "formats",
+    "module": "data",
+    "apis": [
+      "read_fasta_lengths",
+      "read_gff3"
+    ],
+    "recipe_ids": [
+      "installed-gff"
+    ],
+    "figure_ids": [],
+    "translation_key": "import-sequences",
+    "aliases": []
+  },
+  {
+    "slug": "import-relations",
+    "title": {
+      "en": "Read alignments and relationships"
+    },
+    "group": "data",
+    "id": "import-relations",
+    "kind": "tutorial",
+    "canonical_path": "import-relations.html",
+    "parent": "formats",
+    "module": "data",
+    "apis": [
+      "read_blast",
+      "read_paf",
+      "read_feature_relations"
+    ],
+    "recipe_ids": [
+      "installed-blast",
+      "reader-reverse-paf",
+      "installed-members"
+    ],
+    "figure_ids": [],
+    "translation_key": "import-relations",
+    "aliases": []
+  },
+  {
+    "slug": "import-signals",
+    "title": {
+      "en": "Read signals and window statistics"
+    },
+    "group": "data",
+    "id": "import-signals",
+    "kind": "tutorial",
+    "canonical_path": "import-signals.html",
+    "parent": "formats",
+    "module": "data",
+    "apis": [
+      "read_bedgraph",
+      "ggchord",
+      "geom_seq",
+      "layout_track",
+      "geom_track_col",
+      "coord_collinear",
+      "facet_wrap",
+      "stat_coverage",
+      "export_ggchord_layout"
+    ],
+    "recipe_ids": [
+      "installed-signal",
+      "coverage-pair",
+      "coverage-facets",
+      "window-members"
+    ],
+    "figure_ids": [
+      "coverage-pair",
+      "coverage-facets"
+    ],
+    "translation_key": "import-signals",
+    "aliases": []
+  },
+  {
+    "slug": "coordinates-identity",
+    "id": "coordinates-identity",
+    "kind": "tutorial",
+    "canonical_path": "coordinates-identity.html",
+    "translation_key": "coordinates-identity",
+    "aliases": [],
+    "group": "data",
+    "module": "data",
+    "parent": "formats",
+    "title": {
+      "en": "Coordinates, units and identities"
+    },
+    "apis": [
+      "ggchord",
+      "layout_sequences",
+      "geom_seq",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "geom_link_ribbon",
+      "scale_fill_pident",
+      "scale_seq_continuous",
+      "guide_seq_axis",
+      "coord_collinear",
+      "theme_ggchord_minimal"
+    ],
+    "recipe_ids": [
+      "layout-instances"
+    ],
+    "figure_ids": [
+      "layout-instances"
+    ]
+  },
+  {
+    "slug": "evidence-operations",
+    "id": "evidence-operations",
+    "kind": "tutorial",
+    "canonical_path": "evidence-operations.html",
+    "translation_key": "evidence-operations",
+    "aliases": [],
+    "group": "data",
+    "module": "data",
+    "parent": "formats",
+    "title": {
+      "en": "Validate, filter and aggregate evidence"
+    },
+    "apis": [
+      "read_blast",
+      "validate_ggchord_data",
+      "filter_ggchord_links",
+      "deduplicate_ggchord_links",
+      "merge_ggchord_links",
+      "data_report"
+    ],
+    "recipe_ids": [
+      "evidence-members"
+    ],
+    "figure_ids": []
+  },
+  {
+    "slug": "projection",
+    "title": {
+      "en": "Locate, focus and project a region"
+    },
+    "group": "data",
+    "id": "projection",
+    "kind": "tutorial",
+    "canonical_path": "projection.html",
+    "parent": "formats",
+    "module": "data",
+    "apis": [
+      "find_ggchord_loci",
+      "translate_ggchord_cds",
+      "ggchord_data",
+      "focus_ggchord_data",
+      "build_ggchord_cds",
+      "project_ggchord_features"
+    ],
+    "recipe_ids": [
+      "focus-annotation",
+      "project-residues"
+    ],
+    "figure_ids": [],
+    "translation_key": "projection",
+    "aliases": []
+  },
+  {
+    "slug": "residue-positions",
+    "id": "residue-positions",
+    "kind": "tutorial",
+    "canonical_path": "residue-positions.html",
+    "translation_key": "residue-positions",
+    "aliases": [],
+    "group": "data",
+    "module": "data",
+    "parent": "formats",
+    "title": {
+      "en": "Query positions in a character alignment"
+    },
+    "apis": [
+      "read_aligned_fasta",
+      "geom_residue_text",
+      "register_ggchord_alignment",
+      "measure_ggchord_layout",
+      "map_ggchord_position"
+    ],
+    "recipe_ids": [
+      "alignment-gaps",
+      "wrapped-position-query"
+    ],
+    "figure_ids": []
+  },
+  {
+    "slug": "layer-grammar",
+    "id": "layer-grammar",
+    "kind": "tutorial",
+    "canonical_path": "layer-grammar.html",
+    "translation_key": "layer-grammar",
+    "aliases": [],
+    "group": "data",
+    "module": "data",
+    "parent": "formats",
+    "title": {
+      "en": "How plotting components work together"
+    },
+    "apis": [
+      "ggchord",
+      "scale_for",
+      "geom_seq",
+      "geom_feature",
+      "position_feature_avoid_overlap",
+      "coord_circular",
+      "theme_ggchord_minimal"
+    ],
+    "recipe_ids": [
+      "fixed-features",
+      "category-fill"
+    ],
+    "figure_ids": [
+      "fixed-features",
+      "category-fill"
+    ]
+  },
+  {
+    "slug": "parameters",
+    "title": {
+      "en": "Flexible parameters and their scope"
+    },
+    "group": "data",
+    "id": "parameters",
+    "kind": "tutorial",
+    "canonical_path": "parameters.html",
+    "parent": "formats",
+    "module": "data",
+    "apis": [
+      "position_feature_offset",
+      "position_feature_by_strand",
+      "ggchord",
+      "geom_seq",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "layout_sequences",
+      "coord_chord",
+      "theme_ggchord_minimal",
+      "ggchord_fusion",
+      "geom_gene"
+    ],
+    "recipe_ids": [
+      "flex-labels",
+      "flex-radius",
+      "flex-radius-order",
+      "flex-strand",
+      "flex-radius-error"
+    ],
+    "figure_ids": [
+      "flex-labels",
+      "flex-radius",
+      "flex-radius-order",
+      "flex-strand"
+    ],
+    "translation_key": "parameters",
+    "aliases": []
+  },
+  {
+    "slug": "output",
+    "title": {
+      "en": "Preview and save at the final size"
+    },
+    "group": "data",
+    "id": "output",
+    "kind": "tutorial",
+    "canonical_path": "output.html",
+    "parent": "formats",
+    "module": "data",
+    "apis": [
+      "view_ggchord",
+      "measure_ggchord_layout",
+      "ggchord",
+      "geom_seq",
+      "geom_seq_label",
+      "layout_label_fixed",
+      "layout_sequences",
+      "coord_chord",
+      "theme_ggchord_minimal"
+    ],
+    "recipe_ids": [
+      "export-size"
+    ],
+    "figure_ids": [
+      "export-size"
+    ],
+    "translation_key": "output",
+    "aliases": []
+  },
+  {
+    "slug": "diagnostics",
+    "title": {
+      "en": "Provenance, diagnostics and performance"
+    },
+    "group": "data",
+    "id": "diagnostics",
+    "kind": "tutorial",
+    "canonical_path": "diagnostics.html",
+    "parent": "formats",
+    "module": "data",
+    "apis": [
+      "diagnose_ggchord",
+      "ggchord",
+      "geom_seq",
+      "geom_link_ribbon",
+      "coord_collinear",
+      "export_ggchord_layout",
+      "measure_ggchord_layout"
+    ],
+    "recipe_ids": [
+      "inspect-source",
+      "measured-stages"
+    ],
+    "figure_ids": [],
+    "translation_key": "diagnostics",
+    "aliases": []
+  },
+  {
+    "slug": "reference",
+    "title": {
+      "en": "API reference"
+    },
+    "group": "reference",
+    "id": "reference",
+    "kind": "index",
+    "canonical_path": "reference/index.html",
+    "parent": "index",
+    "module": "reference",
+    "apis": [],
+    "recipe_ids": [],
+    "figure_ids": [],
+    "translation_key": "reference",
+    "aliases": []
+  },
+  {
+    "slug": "about",
+    "title": {
+      "en": "Project information and sources"
+    },
+    "group": "information",
+    "id": "about",
+    "kind": "tutorial",
+    "canonical_path": "about.html",
+    "parent": "index",
+    "module": "information",
+    "apis": [],
+    "recipe_ids": [],
+    "figure_ids": [],
+    "translation_key": "about",
+    "aliases": []
+  },
+  {
+    "slug": "gallery",
+    "title": {
+      "en": "Example gallery"
+    },
+    "group": "information",
+    "id": "gallery",
+    "kind": "index",
+    "canonical_path": "gallery.html",
+    "parent": "about",
+    "module": "information",
+    "apis": [],
+    "recipe_ids": [],
+    "figure_ids": [
+      "case-chord",
+      "case-collinear",
+      "case-radial",
+      "case-sankey",
+      "case-circular",
+      "case-dotplot",
+      "case-fusion",
+      "map-duet"
+    ],
+    "translation_key": "gallery",
+    "aliases": []
+  },
+  {
+    "slug": "migration",
+    "title": {
+      "en": "Version choice"
+    },
+    "group": "information",
+    "id": "migration",
+    "kind": "tutorial",
+    "canonical_path": "migration.html",
+    "parent": "about",
+    "module": "information",
+    "apis": [],
+    "recipe_ids": [],
+    "figure_ids": [],
+    "translation_key": "migration",
     "aliases": []
   },
   {
@@ -44,7 +1610,7 @@
     },
     "group": "plots",
     "id": "modes",
-    "kind": "index",
+    "kind": "alias",
     "canonical_path": "modes.html",
     "parent": "index",
     "module": "plots",
@@ -55,731 +1621,13 @@
     "aliases": []
   },
   {
-    "slug": "chord",
-    "title": {
-      "en": "Chord diagrams"
-    },
-    "group": "plots",
-    "id": "chord",
-    "kind": "tutorial",
-    "canonical_path": "chord.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "c",
-      "ggchord",
-      "prepare_ggchord_data",
-      "geom_link_ribbon",
-      "layout_sequences",
-      "geom_seq",
-      "geom_feature",
-      "geom_gene_label_repel",
-      "geom_seq_label",
-      "scale_seq_colour_manual",
-      "scale_gene_fill_manual",
-      "guides",
-      "doc_axis",
-      "coord_chord",
-      "labs",
-      "ggsave",
-      "setNames",
-      "theme",
-      "element_text",
-      "unit",
-      "margin",
-      "guide_ggchord_legend",
-      "list",
-      "guide_coloursteps",
-      "theme_ggchord_publication",
-      "element_rect",
-      "element_blank",
-      "function",
-      "scale_seq_position_continuous",
-      "format",
-      "library",
-      "read_fasta_lengths",
-      "select",
-      "read_gff3",
-      "filter",
-      "read_blast",
-      "group_by",
-      "slice_max",
-      "ungroup",
-      "arrange",
-      "mutate",
-      "ntile",
-      "row_number",
-      "is.na",
-      "desc",
-      "slice_head",
-      "slice",
-      "n",
-      "bind_rows",
-      "distinct",
-      "optimize_ggchord_layout",
-      "transmute",
-      "pmin",
-      "pmax",
-      "semi_join",
-      "join_by",
-      "overlaps",
-      "left_join",
-      "if",
-      "first",
-      "coalesce",
-      "position_strand"
-    ],
-    "recipe_ids": [
-      "showcasechord",
-      "courseblockd",
-      "sequencepalette",
-      "docstyle",
-      "showcasedata",
-      "chordshowcasegenes"
-    ],
-    "figure_ids": [
-      "showcasechord"
-    ],
-    "translation_key": "chord",
-    "aliases": []
-  },
-  {
-    "slug": "collinear",
-    "title": {
-      "en": "Collinear sequence comparisons"
-    },
-    "group": "plots",
-    "id": "collinear",
-    "kind": "tutorial",
-    "canonical_path": "collinear.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "filter",
-      "c",
-      "mutate",
-      "match",
-      "abs",
-      "group_by",
-      "slice_max",
-      "ungroup",
-      "coord_collinear",
-      "ggchord",
-      "layout_sequences",
-      "geom_seq",
-      "get_chord_layout",
-      "map2",
-      "function",
-      "seq",
-      "min",
-      "max",
-      "mean",
-      "if",
-      "prepare_ggchord_data",
-      "geom_link_ribbon",
-      "aes",
-      "geom_feature",
-      "position_strand",
-      "geom_gene_label_repel",
-      "arrange",
-      "desc",
-      "nchar",
-      "geom_seq_label",
-      "geom_seq_scale",
-      "unit",
-      "scale_seq_colour_manual",
-      "scale_gene_fill_manual",
-      "guides",
-      "doc_axis",
-      "labs",
-      "ggsave",
-      "setNames",
-      "theme",
-      "element_text",
-      "margin",
-      "guide_ggchord_legend",
-      "list",
-      "guide_coloursteps",
-      "theme_ggchord_publication",
-      "element_rect",
-      "element_blank",
-      "scale_seq_position_continuous",
-      "format",
-      "library",
-      "read_fasta_lengths",
-      "select",
-      "read_gff3",
-      "read_blast",
-      "ntile",
-      "row_number",
-      "is.na",
-      "slice_head",
-      "slice",
-      "n",
-      "bind_rows",
-      "distinct",
-      "optimize_ggchord_layout"
-    ],
-    "recipe_ids": [
-      "showcasecollinear",
-      "courseblockf",
-      "sequencepalette",
-      "docstyle",
-      "showcasedata"
-    ],
-    "figure_ids": [
-      "showcasecollinear"
-    ],
-    "translation_key": "collinear",
-    "aliases": []
-  },
-  {
-    "slug": "radial-synteny",
-    "title": {
-      "en": "Radial synteny"
-    },
-    "group": "plots",
-    "id": "radial-synteny",
-    "kind": "tutorial",
-    "canonical_path": "radial-synteny.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "library",
-      "select",
-      "mutate",
-      "paste0",
-      "row_number",
-      "filter",
-      "group_by",
-      "slice_max",
-      "ungroup",
-      "transmute",
-      "ggchord",
-      "prepare_ggchord_data",
-      "geom_seq",
-      "geom_link_ribbon",
-      "geom_feature",
-      "position_strand",
-      "geom_seq_label",
-      "geom_track",
-      "track_band",
-      "unit",
-      "coord_radial_synteny",
-      "coord_chord",
-      "coord_collinear",
-      "coord_sankey",
-      "export_ggchord_layout",
-      "map_ggchord_position",
-      "c"
-    ],
-    "recipe_ids": [
-      "radialdata",
-      "radialview",
-      "coursecomparison",
-      "courseradialangle",
-      "radialmap"
-    ],
-    "figure_ids": [
-      "viewradial",
-      "courseradialangle"
-    ],
-    "translation_key": "radial-synteny",
-    "aliases": []
-  },
-  {
-    "slug": "sankey",
-    "title": {
-      "en": "Two-column interval links"
-    },
-    "group": "plots",
-    "id": "sankey",
-    "kind": "tutorial",
-    "canonical_path": "sankey.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "library",
-      "mutate",
-      "paste0",
-      "row_number",
-      "slice_head",
-      "select",
-      "c",
-      "filter",
-      "transmute",
-      "ggchord",
-      "prepare_ggchord_data",
-      "geom_seq",
-      "geom_seq_label",
-      "geom_link_ribbon",
-      "coord_sankey",
-      "get_chord_layout"
-    ],
-    "recipe_ids": [
-      "foundationdata",
-      "foundationsankey",
-      "coursesankeygap",
-      "courseblockae"
-    ],
-    "figure_ids": [
-      "foundationsankey",
-      "coursesankeygap"
-    ],
-    "translation_key": "sankey",
-    "aliases": []
-  },
-  {
-    "slug": "circular",
-    "title": {
-      "en": "Single-sequence circular maps"
-    },
-    "group": "plots",
-    "id": "circular",
-    "kind": "tutorial",
-    "canonical_path": "circular.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": [
-      "showcaseplasmid"
-    ],
-    "translation_key": "circular",
-    "aliases": []
-  },
-  {
-    "slug": "dotplot",
-    "title": {
-      "en": "Alignment dotplots"
-    },
-    "group": "plots",
-    "id": "dotplot",
-    "kind": "tutorial",
-    "canonical_path": "dotplot.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": [
-      "viewdotplot"
-    ],
-    "translation_key": "dotplot",
-    "aliases": []
-  },
-  {
-    "slug": "fusion",
-    "title": {
-      "en": "Linked sequence panels"
-    },
-    "group": "plots",
-    "id": "fusion",
-    "kind": "tutorial",
-    "canonical_path": "fusion.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": [
-      "coursefusion"
-    ],
-    "translation_key": "fusion",
-    "aliases": []
-  },
-  {
-    "slug": "multi-sequence-views",
-    "title": {
-      "en": "Compare four layouts"
-    },
-    "group": "plots",
-    "id": "multi-sequence-views",
-    "kind": "tutorial",
-    "canonical_path": "multi-sequence-views.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "setNames",
-      "c",
-      "theme",
-      "element_text",
-      "unit",
-      "margin",
-      "guide_ggchord_legend",
-      "list",
-      "guide_coloursteps",
-      "theme_ggchord_publication",
-      "element_rect",
-      "element_blank",
-      "function",
-      "scale_seq_position_continuous",
-      "format",
-      "library",
-      "read_fasta_lengths",
-      "select",
-      "read_gff3",
-      "filter",
-      "read_blast",
-      "group_by",
-      "slice_max",
-      "ungroup",
-      "arrange",
-      "mutate",
-      "ntile",
-      "row_number",
-      "is.na",
-      "desc",
-      "slice_head",
-      "slice",
-      "n",
-      "bind_rows",
-      "distinct",
-      "optimize_ggchord_layout",
-      "transmute",
-      "pmin",
-      "pmax",
-      "semi_join",
-      "join_by",
-      "overlaps",
-      "left_join",
-      "if",
-      "first",
-      "coalesce",
-      "position_strand",
-      "ggchord",
-      "prepare_ggchord_data",
-      "geom_link_ribbon",
-      "layout_sequences",
-      "geom_seq",
-      "geom_feature",
-      "geom_gene_label_repel",
-      "geom_seq_label",
-      "scale_seq_colour_manual",
-      "scale_gene_fill_manual",
-      "guides",
-      "doc_axis",
-      "coord_chord",
-      "labs",
-      "match",
-      "abs",
-      "coord_collinear",
-      "get_chord_layout",
-      "map2",
-      "seq",
-      "min",
-      "max",
-      "mean",
-      "aes",
-      "nchar",
-      "geom_seq_scale",
-      "coord_radial_synteny",
-      "grepl",
-      "geom_gene_label",
-      "coord_sankey",
-      "paste0",
-      "lapply",
-      "export_ggchord_layout",
-      "names"
-    ],
-    "recipe_ids": [
-      "sequencepalette",
-      "docstyle",
-      "showcasedata",
-      "chordshowcasegenes",
-      "showcasechord",
-      "showcasecollinear",
-      "flagshipmulti",
-      "radialdata",
-      "coursecomparison",
-      "coursecomparisonreport",
-      "foundationdata",
-      "foundationequal",
-      "foundationarrow"
-    ],
-    "figure_ids": [
-      "coursechord",
-      "courselinear",
-      "courseradial",
-      "coursesankey",
-      "foundationequal",
-      "foundationarrow"
-    ],
-    "translation_key": "multi-sequence-views",
-    "aliases": []
-  },
-  {
-    "slug": "multi-sequence-layout",
-    "title": {
-      "en": "Order and orient sequences"
-    },
-    "group": "plots",
-    "id": "multi-sequence-layout",
-    "kind": "tutorial",
-    "canonical_path": "multi-sequence-layout.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "library",
-      "ggchord",
-      "geom_seq",
-      "geom_seq_label",
-      "coord_chord",
-      "c",
-      "layout_sequences"
-    ],
-    "recipe_ids": [
-      "courseblockaf",
-      "frontbackbone",
-      "frontorientation",
-      "frontorder"
-    ],
-    "figure_ids": [
-      "frontorientation",
-      "frontorder"
-    ],
-    "translation_key": "multi-sequence-layout",
-    "aliases": []
-  },
-  {
-    "slug": "multi-sequence-links",
-    "title": {
-      "en": "Connect intervals and positions"
-    },
-    "group": "plots",
-    "id": "multi-sequence-links",
-    "kind": "tutorial",
-    "canonical_path": "multi-sequence-links.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "library",
-      "ggchord",
-      "geom_seq",
-      "geom_seq_label",
-      "coord_chord",
-      "head",
-      "geom_link_ribbon",
-      "c",
-      "subset",
-      "geom_feature",
-      "position_strand",
-      "data.frame",
-      "transform",
-      "floor",
-      "geom_seq_region",
-      "geom_link_line",
-      "arrow",
-      "unit",
-      "coord_collinear",
-      "prepare_ggchord_data"
-    ],
-    "recipe_ids": [
-      "courseblockag",
-      "frontbackbone",
-      "frontlinks",
-      "frontribbon",
-      "frontroute",
-      "frontobstacle",
-      "frontnoavoid",
-      "frontsmooth",
-      "frontmarkers",
-      "frontlinearbase",
-      "frontlinearlink",
-      "frontlinearcross",
-      "frontcrosswidth",
-      "frontcrosssame",
-      "comparebranchdata",
-      "comparebranchnone",
-      "comparebranchquery",
-      "comparebranchfraction",
-      "comparepointdata",
-      "comparelinkcurve",
-      "comparelinkstraight",
-      "ribboninputs",
-      "pointlinks"
-    ],
-    "figure_ids": [
-      "frontribbon",
-      "frontroute",
-      "frontnoavoid",
-      "frontsmooth",
-      "frontmarkers",
-      "frontlinearcross",
-      "frontcrosswidth",
-      "frontcrosssame",
-      "comparebranchnone",
-      "comparebranchquery",
-      "comparebranchfraction",
-      "comparelinkcurve",
-      "comparelinkstraight"
-    ],
-    "translation_key": "multi-sequence-links",
-    "aliases": []
-  },
-  {
-    "slug": "annotations",
-    "title": {
-      "en": "Features and subset labels"
-    },
-    "group": "plots",
-    "id": "annotations",
-    "kind": "tutorial",
-    "canonical_path": "annotations.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "head",
-      "find_common_features",
-      "position_feature_stack",
-      "position_offset",
-      "ggchord",
-      "geom_seq",
-      "geom_seq_center_label",
-      "geom_feature",
-      "geom_feature_label",
-      "coord_circular",
-      "subset",
-      "geom_seq_region",
-      "library",
-      "c",
-      "coord_chord",
-      "slice_head",
-      "transmute",
-      "pmin",
-      "pmax"
-    ],
-    "recipe_ids": [
-      "featurestack",
-      "decorations",
-      "comparefinishchord",
-      "compareregioninside",
-      "compareregionoutside",
-      "compareregionwidth",
-      "compareregionoffset"
-    ],
-    "figure_ids": [
-      "featurestack",
-      "decorations",
-      "compareregioninside",
-      "compareregionoutside",
-      "compareregionwidth",
-      "compareregionoffset"
-    ],
-    "translation_key": "annotations",
-    "aliases": []
-  },
-  {
-    "slug": "parameters",
-    "title": {
-      "en": "Flexible parameters"
-    },
-    "group": "plots",
-    "id": "parameters",
-    "kind": "tutorial",
-    "canonical_path": "parameters.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "ggchord",
-      "geom_seq",
-      "geom_seq_label",
-      "coord_chord",
-      "c",
-      "subset",
-      "geom_feature",
-      "position_strand"
-    ],
-    "recipe_ids": [
-      "parameteruniform",
-      "parameters",
-      "parametervector",
-      "parametergenes",
-      "parameterstrand",
-      "parameterwidth",
-      "parameterlabels"
-    ],
-    "figure_ids": [
-      "parameteruniform",
-      "parameterexample",
-      "parametervector",
-      "parameterstrand",
-      "parameterwidth",
-      "parameterlabels"
-    ],
-    "translation_key": "parameters",
-    "aliases": []
-  },
-  {
-    "slug": "tracks",
-    "title": {
-      "en": "Share a quantitative track"
-    },
-    "group": "plots",
-    "id": "tracks",
-    "kind": "tutorial",
-    "canonical_path": "tracks.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "c",
-      "seq.int",
-      "data.frame",
-      "pmin",
-      "vapply",
-      "seq_len",
-      "nrow",
-      "function",
-      "strsplit",
-      "substr",
-      "mean",
-      "numeric",
-      "head",
-      "ggchord",
-      "geom_seq",
-      "geom_track_col",
-      "aes",
-      "track_band",
-      "unit",
-      "scale_track_value_continuous",
-      "coord_circular",
-      "transform",
-      "floor",
-      "as.numeric",
-      "filter",
-      "rep",
-      "subset",
-      "is.finite",
-      "geom_track_line",
-      "focus_ggchord_track",
-      "geom_track_tile",
-      "scale_track_fill_gradientn",
-      "ggsave"
-    ],
-    "recipe_ids": [
-      "trackdata",
-      "frontgctable",
-      "tracks",
-      "multitrack",
-      "tracktile",
-      "comparetrackthin",
-      "courseblockv"
-    ],
-    "figure_ids": [
-      "tracks",
-      "multitrack",
-      "tracktile",
-      "comparetrackthin"
-    ],
-    "translation_key": "tracks",
-    "aliases": []
-  },
-  {
     "slug": "tracks-statistics",
     "title": {
       "en": "Coverage and facets"
     },
     "group": "plots",
     "id": "tracks-statistics",
-    "kind": "tutorial",
+    "kind": "alias",
     "canonical_path": "tracks-statistics.html",
     "parent": "index",
     "module": "plots",
@@ -840,690 +1688,6 @@
       "comparetrackorder"
     ],
     "translation_key": "tracks-statistics",
-    "aliases": []
-  },
-  {
-    "slug": "styling",
-    "title": {
-      "en": "Colour, legends and themes"
-    },
-    "group": "plots",
-    "id": "styling",
-    "kind": "tutorial",
-    "canonical_path": "styling.html",
-    "parent": "index",
-    "module": "plots",
-    "apis": [
-      "ggchord",
-      "geom_seq",
-      "geom_link_ribbon",
-      "aes",
-      "head",
-      "scale_ribbon_fill_manual",
-      "c",
-      "coord_chord",
-      "library",
-      "select",
-      "prepare_ggchord_data",
-      "adapt_ggchord",
-      "diagnose_ggchord",
-      "data",
-      "seq.int",
-      "tibble",
-      "pmin",
-      "rowwise",
-      "mutate",
-      "mean",
-      "strsplit",
-      "substr",
-      "ungroup",
-      "geom_track",
-      "track_band",
-      "unit",
-      "scale_track_value_continuous",
-      "guide_axis",
-      "theme",
-      "element_text",
-      "coord_circular",
-      "theme_ggchord_dark"
-    ],
-    "recipe_ids": [
-      "styling",
-      "courseblockw",
-      "courseblockx",
-      "adjustments"
-    ],
-    "figure_ids": [
-      "styling",
-      "mappingexample"
-    ],
-    "translation_key": "styling",
-    "aliases": []
-  },
-  {
-    "slug": "formats",
-    "title": {
-      "en": "Data and operations"
-    },
-    "group": "data",
-    "id": "formats",
-    "kind": "tutorial",
-    "canonical_path": "formats.html",
-    "parent": "index",
-    "module": "data",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": [],
-    "translation_key": "formats",
-    "aliases": []
-  },
-  {
-    "slug": "data",
-    "title": {
-      "en": "Reference and layer tables"
-    },
-    "group": "data",
-    "id": "data",
-    "kind": "tutorial",
-    "canonical_path": "data.html",
-    "parent": "index",
-    "module": "data",
-    "apis": [
-      "library",
-      "select",
-      "transmute",
-      "head",
-      "c",
-      "read_fasta_lengths",
-      "read_blast",
-      "read_gff3",
-      "validate_ggchord_data",
-      "clean_ggchord_data",
-      "prepare_ggchord_data",
-      "list",
-      "slice_head",
-      "mutate",
-      "replace",
-      "tibble",
-      "validate_ggchord_hierarchy",
-      "paste0",
-      "row_number",
-      "filter"
-    ],
-    "recipe_ids": [
-      "setup",
-      "frontseqtable",
-      "frontlinktable",
-      "frontgenetable",
-      "imports",
-      "validation",
-      "cleaning",
-      "hierarchy",
-      "foundationdata"
-    ],
-    "figure_ids": [],
-    "translation_key": "data",
-    "aliases": []
-  },
-  {
-    "slug": "import-sequences",
-    "title": {
-      "en": "Read sequences and annotations"
-    },
-    "group": "data",
-    "id": "import-sequences",
-    "kind": "tutorial",
-    "canonical_path": "import-sequences.html",
-    "parent": "index",
-    "module": "data",
-    "apis": [
-      "library",
-      "select",
-      "transmute",
-      "rename",
-      "as_ggchord_seq",
-      "c",
-      "as_ggchord_feature",
-      "as_ggchord_link",
-      "if",
-      "nzchar",
-      "Sys.which",
-      "identical",
-      "suppressWarnings",
-      "system2",
-      "shQuote",
-      "read_genbank",
-      "head",
-      "read_fasta_lengths",
-      "read_gff3",
-      "read_blast",
-      "GRanges",
-      "IRanges",
-      "GInteractions"
-    ],
-    "recipe_ids": [
-      "courseblockan",
-      "setup",
-      "adapters",
-      "genbank",
-      "frontimportseq",
-      "frontimportgff",
-      "frontimportblast",
-      "frontimportgr",
-      "frontimportgi"
-    ],
-    "figure_ids": [],
-    "translation_key": "import-sequences",
-    "aliases": []
-  },
-  {
-    "slug": "import-relations",
-    "title": {
-      "en": "Read alignments and feature groups"
-    },
-    "group": "data",
-    "id": "import-relations",
-    "kind": "tutorial",
-    "canonical_path": "import-relations.html",
-    "parent": "index",
-    "module": "data",
-    "apis": [
-      "library",
-      "select",
-      "transmute",
-      "if",
-      "requireNamespace",
-      "system.file",
-      "read_vcf",
-      "head",
-      "Sys.getenv",
-      "nzchar",
-      "Sys.which",
-      "identical",
-      "suppressWarnings",
-      "system2",
-      "c",
-      "shQuote",
-      "hasattr",
-      "read_maf",
-      "filter",
-      "between",
-      "ggplot",
-      "aes",
-      "geom_residue",
-      "scale_fill_manual",
-      "labs",
-      "theme_minimal",
-      "read_chain",
-      "read_delta",
-      "unique",
-      "ggchord",
-      "geom_seq",
-      "geom_seq_label",
-      "geom_link_ribbon",
-      "coord_collinear",
-      "read_signature_matches",
-      "geom_feature",
-      "position_feature_stack",
-      "read.table",
-      "character",
-      "read_feature_relations"
-    ],
-    "recipe_ids": [
-      "courseblockaz",
-      "setup",
-      "courseblockba",
-      "courseblockbb",
-      "courseblockbc",
-      "courseblockbd",
-      "courseblockbe",
-      "courseblockbf"
-    ],
-    "figure_ids": [],
-    "translation_key": "import-relations",
-    "aliases": []
-  },
-  {
-    "slug": "import-signals",
-    "title": {
-      "en": "Read quantitative signals"
-    },
-    "group": "data",
-    "id": "import-signals",
-    "kind": "tutorial",
-    "canonical_path": "import-signals.html",
-    "parent": "index",
-    "module": "data",
-    "apis": [
-      "library",
-      "select",
-      "transmute",
-      "system.file",
-      "read_bedgraph",
-      "data",
-      "track_band",
-      "unit",
-      "ggchord",
-      "geom_seq",
-      "geom_track",
-      "aes",
-      "scale_track_value_continuous",
-      "c",
-      "GC",
-      "scale_track_fill_gradientn",
-      "coord_circular",
-      "if",
-      "requireNamespace",
-      "read_bigwig",
-      "data.frame",
-      "ScanBamParam",
-      "scanBamFlag",
-      "readGAlignments",
-      "coverage",
-      "bind_rows",
-      "lapply",
-      "names",
-      "function",
-      "cumsum",
-      "runLength",
-      "head",
-      "runValue"
-    ],
-    "recipe_ids": [
-      "courseblockaw",
-      "setup",
-      "courseblockax",
-      "courseblockay"
-    ],
-    "figure_ids": [],
-    "translation_key": "import-signals",
-    "aliases": []
-  },
-  {
-    "slug": "projection",
-    "title": {
-      "en": "Project protein residues onto a CDS"
-    },
-    "group": "data",
-    "id": "projection",
-    "kind": "tutorial",
-    "canonical_path": "projection.html",
-    "parent": "index",
-    "module": "data",
-    "apis": [
-      "mutate",
-      "build_ggchord_cds",
-      "tibble",
-      "project_ggchord_features",
-      "slice_head",
-      "project_ggchord_links",
-      "library",
-      "bind_rows",
-      "select",
-      "find_common_features",
-      "filter",
-      "paste0",
-      "function",
-      "rev",
-      "strsplit",
-      "chartr",
-      "paste",
-      "left_join",
-      "rowwise",
-      "substr",
-      "if",
-      "reverse_complement",
-      "ungroup",
-      "data.frame",
-      "nchar",
-      "match",
-      "unique",
-      "link_ggchord_clusters"
-    ],
-    "recipe_ids": [
-      "projection",
-      "linkprojection",
-      "homologinput",
-      "homologdna",
-      "homologmembership"
-    ],
-    "figure_ids": [],
-    "translation_key": "projection",
-    "aliases": []
-  },
-  {
-    "slug": "output",
-    "title": {
-      "en": "Preview and export"
-    },
-    "group": "data",
-    "id": "output",
-    "kind": "tutorial",
-    "canonical_path": "output.html",
-    "parent": "index",
-    "module": "data",
-    "apis": [
-      "ggchord",
-      "geom_seq",
-      "geom_seq_label",
-      "coord_collinear",
-      "view_ggchord",
-      "ggsave"
-    ],
-    "recipe_ids": [
-      "frontlinearbase",
-      "frontpreview",
-      "frontsave"
-    ],
-    "figure_ids": [
-      "frontlinearbase"
-    ],
-    "translation_key": "output",
-    "aliases": []
-  },
-  {
-    "slug": "diagnostics",
-    "title": {
-      "en": "Query layers and diagnose output"
-    },
-    "group": "data",
-    "id": "diagnostics",
-    "kind": "tutorial",
-    "canonical_path": "diagnostics.html",
-    "parent": "index",
-    "module": "data",
-    "apis": [
-      "library",
-      "ggchord",
-      "geom_seq",
-      "geom_seq_label",
-      "coord_collinear",
-      "export_ggchord_layout",
-      "head",
-      "unique",
-      "c",
-      "setNames",
-      "prepare_ggchord_data",
-      "coord_chord",
-      "geom_link_ribbon",
-      "aes",
-      "diagnose_ggchord",
-      "get_chord_layout",
-      "optimize_ggchord_layout",
-      "list"
-    ],
-    "recipe_ids": [
-      "courseblockbj",
-      "frontlinearbase",
-      "frontgeometry",
-      "comparescaledata",
-      "comparediagnostics"
-    ],
-    "figure_ids": [],
-    "translation_key": "diagnostics",
-    "aliases": []
-  },
-  {
-    "slug": "gallery",
-    "title": {
-      "en": "Example gallery"
-    },
-    "group": "cases",
-    "id": "gallery",
-    "kind": "index",
-    "canonical_path": "gallery.html",
-    "parent": "index",
-    "module": "cases",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": [],
-    "translation_key": "gallery",
-    "aliases": []
-  },
-  {
-    "slug": "case-chord",
-    "id": "case-chord",
-    "group": "cases",
-    "module": "cases",
-    "canonical_path": "case-chord.html",
-    "parent": "index",
-    "translation_key": "case-chord",
-    "aliases": [],
-    "title": {
-      "en": "Four-genome chord map"
-    },
-    "kind": "case",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": []
-  },
-  {
-    "slug": "case-collinear",
-    "id": "case-collinear",
-    "group": "cases",
-    "module": "cases",
-    "canonical_path": "case-collinear.html",
-    "parent": "index",
-    "translation_key": "case-collinear",
-    "aliases": [],
-    "title": {
-      "en": "Four-genome collinearity map"
-    },
-    "kind": "case",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": []
-  },
-  {
-    "slug": "case-radial",
-    "id": "case-radial",
-    "group": "cases",
-    "module": "cases",
-    "canonical_path": "case-radial.html",
-    "parent": "index",
-    "translation_key": "case-radial",
-    "aliases": [],
-    "title": {
-      "en": "Four-genome radial map"
-    },
-    "kind": "case",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": []
-  },
-  {
-    "slug": "case-sankey",
-    "id": "case-sankey",
-    "group": "cases",
-    "module": "cases",
-    "canonical_path": "case-sankey.html",
-    "parent": "index",
-    "translation_key": "case-sankey",
-    "aliases": [],
-    "title": {
-      "en": "Four-genome mirrored interval map"
-    },
-    "kind": "case",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": []
-  },
-  {
-    "slug": "case-circular",
-    "id": "case-circular",
-    "group": "cases",
-    "module": "cases",
-    "canonical_path": "case-circular.html",
-    "parent": "index",
-    "translation_key": "case-circular",
-    "aliases": [],
-    "title": {
-      "en": "Complete pUC19 reference map"
-    },
-    "kind": "case",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": []
-  },
-  {
-    "slug": "case-dotplot",
-    "id": "case-dotplot",
-    "group": "cases",
-    "module": "cases",
-    "canonical_path": "case-dotplot.html",
-    "parent": "index",
-    "translation_key": "case-dotplot",
-    "aliases": [],
-    "title": {
-      "en": "Four-sequence alignment matrix"
-    },
-    "kind": "case",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": []
-  },
-  {
-    "slug": "case-fusion",
-    "id": "case-fusion",
-    "group": "cases",
-    "module": "cases",
-    "canonical_path": "case-fusion.html",
-    "parent": "index",
-    "translation_key": "case-fusion",
-    "aliases": [],
-    "title": {
-      "en": "Six-panel comparison and sequence detail"
-    },
-    "kind": "case",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": []
-  },
-  {
-    "slug": "plasmid-catalog",
-    "title": {
-      "en": "Thirteen reference plasmid maps"
-    },
-    "group": "cases",
-    "id": "plasmid-catalog",
-    "kind": "tutorial",
-    "canonical_path": "plasmid-catalog.html",
-    "parent": "index",
-    "module": "cases",
-    "apis": [
-      "library",
-      "function",
-      "find_common_features",
-      "find_restriction_sites",
-      "attr",
-      "filter_restriction_sites",
-      "if",
-      "nrow",
-      "find_primer_bindings",
-      "position_feature_stack",
-      "position_offset",
-      "ggchord",
-      "prepare_ggchord_data",
-      "c",
-      "geom_seq",
-      "geom_feature",
-      "geom_feature_label",
-      "geom_seq_center_label",
-      "coord_circular",
-      "theme_ggchord_plasmid",
-      "geom_restriction_site",
-      "geom_primer",
-      "geom_primer_label_repel",
-      "theme",
-      "element_rect",
-      "list",
-      "make_reference_map",
-      "view_ggchord"
-    ],
-    "recipe_ids": [
-      "courseblockg",
-      "referencebuilder",
-      "courseblockh",
-      "courseblocki",
-      "courseblockj",
-      "courseblockk",
-      "courseblockl",
-      "courseblockm",
-      "courseblockn",
-      "courseblocko",
-      "courseblockp",
-      "courseblockq",
-      "courseblockr",
-      "courseblocks",
-      "courseblockt"
-    ],
-    "figure_ids": [
-      "catalogpsb",
-      "catalogpuc",
-      "catalogpbr",
-      "catalogblue",
-      "catalogpet",
-      "catalogduet",
-      "catalogdonr",
-      "catalogpcdna",
-      "catalogtre",
-      "catalogtripz",
-      "catalogcambia",
-      "catalogearley",
-      "catalogcas"
-    ],
-    "translation_key": "plasmid-catalog",
-    "aliases": []
-  },
-  {
-    "slug": "reference",
-    "title": {
-      "en": "API reference"
-    },
-    "group": "reference",
-    "id": "reference",
-    "kind": "index",
-    "canonical_path": "reference/index.html",
-    "parent": "index",
-    "module": "reference",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": [],
-    "translation_key": "reference",
-    "aliases": []
-  },
-  {
-    "slug": "about",
-    "title": {
-      "en": "Project information and sources"
-    },
-    "group": "information",
-    "id": "about",
-    "kind": "tutorial",
-    "canonical_path": "about.html",
-    "parent": "index",
-    "module": "information",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": [],
-    "translation_key": "about",
-    "aliases": []
-  },
-  {
-    "slug": "migration",
-    "title": {
-      "en": "Version choice"
-    },
-    "group": "information",
-    "id": "migration",
-    "kind": "tutorial",
-    "canonical_path": "migration.html",
-    "parent": "index",
-    "module": "information",
-    "apis": [],
-    "recipe_ids": [],
-    "figure_ids": [],
-    "translation_key": "migration",
     "aliases": []
   },
   {

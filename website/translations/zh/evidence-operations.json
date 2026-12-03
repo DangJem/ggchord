@@ -1,0 +1,50 @@
+{
+  "source_sha256": "5e14b1d6d7d0abdeb51e6210a475dea72043db727474168fbcf4972872f4557d",
+  "blocks": {
+    "0": {
+      "source_sha256": "598e2f524d4d628efb00543fd5ca54713c5e828e59e7c860cbaddcca8c4b27c9",
+      "status": "reviewed",
+      "translation": "一张图可以逐条表示局部比对，也可以用一条带概括多条比对。保留原始记录并为派生表另取名称，两种画法就能从同一份文件复现。\n"
+    },
+    "1": {
+      "source_sha256": "e78176c33cc52cb4ff38a84fe735e84abf8879f64ce94ba992267cdbab8762db",
+      "status": "reviewed",
+      "translation": "## 核验一对参考并选择记录 {#validate}\n"
+    },
+    "2": {
+      "source_sha256": "9ac64f71830372cf46863f712f93c1424dc6b2cd36bd312e026f4c70515b8c2b",
+      "status": "reviewed",
+      "translation": "随包 BLAST 表含同一对噬菌体在一个查询方向上的七条 HSP。筛选前先核验连接列和参考边界。设置 `action = \"report\"` 时，可从 `valid` 和 `issues` 表检查结果。若参考标识缺失或端点越界，先逐行对照源记录和完整参考表。\n"
+    },
+    "3": {
+      "source_sha256": "54ed9a1a21d2229aa9d24663c4d3215bae28b220b28706ec0860e00d5a02d7e9",
+      "status": "reviewed",
+      "translation": "## 查回汇总记录中的成员 {#members}\n"
+    },
+    "4": {
+      "source_sha256": "a762da4e167479ff17504f62deb995884b47ea792972c6d410d27323b8a1ae37",
+      "status": "reviewed",
+      "translation": "保留一致性至少为 90% 的比对，按比对长度降序排列，去掉完全重复项，再在间隔允许 500 bp 时合并相容区间。对照 `n_members`、`is_summary` 和原始行号查看结果。\n"
+    },
+    "6": {
+      "source_sha256": "db2a8cbc7bd41a86a32f2c5767d61f3eda16e52e2c64bcdb7c4976cd7bf0e51d",
+      "status": "reviewed",
+      "translation": "第一条合并记录在查询端覆盖 21,513 至 51,139 bp，对应文件中第二条和第一条记录。只有一个成员的那一行保留原始观测身份。多文件输入时，可检查来源报告中的 `source_member_locations`，区分来自不同文件的“第 1 行”。变更历史记录操作过程，来源表则与当前结果逐行对应。\n"
+    },
+    "7": {
+      "source_sha256": "8aec977c97d2a4e423e98cbf51cacabdd0f577be8f578e379ac7159a43c8feb4",
+      "status": "reviewed",
+      "translation": "## 按图选择输出表 {#draw}\n"
+    },
+    "8": {
+      "source_sha256": "72fcde61bb46bdc0f70b020fa29ff64430f131f526a73dbd333f3a075b8717c8",
+      "status": "reviewed",
+      "translation": "将逐条观测的记录交给[比对点图](dotplot.md)。汇总区间可以画成连带，应在图注中说明它怎样形成。[对连接分箱](../../man/bundle_ggchord_links.Rd)按参考区间分组，应记录箱数和最低成员数。用颜色表示一致性时，先明确哪一个实测值或汇总量对应图例。\n"
+    },
+    "9": {
+      "source_sha256": "a7c44e65eeb29142db787014e5c352492a405637aeca427a81ed973a5bcc17a6",
+      "status": "reviewed",
+      "translation": "[查验原始端点](import-relations.md) · [追踪具名图层的输出](diagnostics.md)\n"
+    }
+  }
+}

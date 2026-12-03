@@ -1,21 +1,19 @@
-In radial synteny, each reference is a straight spoke with its own position scale. Follow a ribbon to the two spokes to find the intervals it connects.
+A spoke gives one sequence a straight position scale while leaving an open region between references. Use this view to follow relationships radiating from one query to several subjects.
 
-<a id="draw"></a>
+## Trace a ribbon between two spokes {#draw}
 
-## Read one HSP on two spokes {#draw}
-
-Use the first alignment from MT108731.1 to MT118296.1. The data and layers match the [two-row comparison](collinear.md). Use the radial projection and its spoke layout for this view.
+Start with the two complete phages and the first HSP. The arrows indicate the direction along each displayed backbone. Read along each spoke separately; the subject end of the band nearly reaches its terminal tick at 32,090 bp.
 
 {{example:views-radial}}
 
-With two references the spokes point in opposite directions. Read outward from the central gap on each one. The subject end of the ribbon reaches almost to the outer end of MT118296.1 at 32,090 bp.
+## Give the query a second subject {#adapt}
 
-<a id="adapt"></a>
-
-## Add a second subject spoke {#adapt}
-
-Add OQ646790.1 to the references. Group hits by subject before selecting the first row so each subject contributes one observed interval pair. MT108731.1 now connects to two separate spokes, with different widths at the query end.
+Add OQ646790.1. Within each subject group take one observed match. Two bands now leave MT108731.1, each ending on a different subject; the query spans can have different widths. Changing `start_angle` rotates the view while `inner_radius` controls the opening around its centre.
 
 {{example:first-radial}}
 
-The first spoke starts at noon. In larger maps, set `start_angle` in `coord_radial_synteny()` to rotate the spokes, and `inner_radius` in `layout_sequences()` to change the central opening. Next, [separate query and subject into columns](sankey.md), or [add genes to a four-spoke map](case-radial.md).
+## Read a relation that crosses intermediate spokes {#routing}
+
+A longer route in the [four-spoke case](case-radial.md) gives the ribbon room to pass around intermediate spokes. Compare its endpoints on the [chord case](case-chord.md), which uses the same observations. Route length on the page does not estimate alignment length.
+
+Continue to [two columns for query and subject](sankey.md).

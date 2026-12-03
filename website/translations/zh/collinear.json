@@ -1,40 +1,45 @@
 {
-  "source_sha256": "c55a7292380ec6f196106f70bc01498087cdfb01e7987b8a05df59cae9cd5755",
+  "source_sha256": "530420abcaa6041a758326754c69d0f2df9679769a2e09d67af5103bcfcdbab9",
   "blocks": {
     "0": {
-      "source_sha256": "5592930cd0238e9c530c8c01fb7bacb731eafb02b261a45fafbe7cf6167be59b",
+      "source_sha256": "63a841572f2802b70bd81007ebcbb17a1ab83a8fe0a2868a8c6b384272cc3e3e",
       "status": "reviewed",
-      "translation": "要比较两个基因组上的位置，可以把各自的骨架排成平行的两行。先沿用[弦图](chord.md)中的两条噬菌体序列及一条局部比对（HSP）。\n"
+      "translation": "当问题涉及基因顺序或沿序列的距离时，可以将骨架排成平行行。找到[弦图](chord.md)中的两条噬菌体，沿各行从左到右读取坐标。\n"
+    },
+    "1": {
+      "source_sha256": "bb602154c3b768a0b7ceab5df50b1fc45a8d30a1244b673a5a48685d9df6eebc",
+      "status": "reviewed",
+      "translation": "## 在两行上找到原来的 HSP {#draw}\n"
     },
     "2": {
-      "source_sha256": "d088b69d48f4ea2da4b8984573c3547d4690bb263a8455110d8591a31cce70e1",
+      "source_sha256": "abed4c5b823133fbfe715445286161a254b1b0b0451ee3619c04e179d11945e0",
       "status": "reviewed",
-      "translation": "## 在两行骨架上找到同一条比对 {#draw}\n"
+      "translation": "沿用相同的查询序列、目标序列及四个端点。`coord_collinear()` 让每条参考各占一行。按实际长度比例显示时，下行约为上行的一半，宽连带在目标序列上的一端几乎抵达右端。\n"
     },
-    "3": {
-      "source_sha256": "bf72af0ddee304ee2ed75651f6c98fcf8443782e82c0c79680aa3b4b9c32ac3d",
+    "4": {
+      "source_sha256": "ffdaead73dcfd7e633a25c1116f27d2a442c6bb5ae470346cd7a23cc46b8c5c7",
       "status": "reviewed",
-      "translation": "从 MT108731.1 到 MT118296.1 的比对中选第一条 HSP。连接带图层读取它的四个端点，最后一行用 `coord_collinear()` 为两条参考序列各画一条以 bp 为单位的水平轴。\n"
+      "translation": "## 加入余下两条比对 {#adapt}\n"
     },
     "5": {
-      "source_sha256": "f9fbac4e223f88aed59fd9c0b8975d1a882a2359910081ed3d052fa0c4751d50",
+      "source_sha256": "b422b5ac6ddfedd45b080e4cbe52221795afb64d27726e0d47bb65f0aeb9a5e4",
       "status": "reviewed",
-      "translation": "上方区间为 26,298–51,139 bp。下方区间为 7,121–31,959 bp，几乎延伸到目标序列的末端 32,090 bp。下方骨架较短，反映了两条基因组的全长差异。\n"
+      "translation": "选出同一有序配对的所有 HSP。观察宽连带左侧，最窄的一条连接 20,376–20,677 bp 和 403–704 bp。在这一尺度下，短比对可能只占几个像素。若要看清该区间，可按源坐标选取局部窗口。\n"
     },
     "7": {
-      "source_sha256": "7d3df80c6856cc7e115c7bd1b8cebfeda880f93d9c29cea18617edc796f613c8",
+      "source_sha256": "308901852cb71fe509ca4fa8ab429942debc8fc25e865a764262fb07bd5e7e1d",
       "status": "reviewed",
-      "translation": "## 保留这对序列在同一方向上的全部比对 {#adapt}\n"
+      "translation": "## 阅读跨行关系 {#neighbours}\n"
     },
     "8": {
-      "source_sha256": "dfacfc059e92dd75107d16c8d2dd109e9fffb5a4ffa42b9bcb6b5328fc2fcac3",
+      "source_sha256": "bb6b75eb99328c33663258bd6806fb6c80ad5b8b6e33ebf4dd0b041fbb898f79",
       "status": "reviewed",
-      "translation": "保留对两个登录号的筛选，去掉只取一行的步骤。长带左侧会多出两条较窄的带。最窄的一条连接查询序列的 20,376–20,677 bp 和目标序列的 403–704 bp。\n"
+      "translation": "[四基因组案例](case-collinear.md)分别用两个图层处理相邻行和跨行关系。沿绕至外侧的连带回到两端各自的骨架。如果翻转或移走某一行，用参考标识和刻度重新定位每个端点。\n"
     },
-    "10": {
-      "source_sha256": "47845f0ef6d4befa842600ca59ae6bacbd9d90c1988258dffc1c2b694f0019b2",
+    "9": {
+      "source_sha256": "9d8c6e1c2588c5a3e8b24db60bc95cfe824471c24351df50b808ce4638c538a7",
       "status": "reviewed",
-      "translation": "下一步可[沿径向辐条读取第一条比对](radial-synteny.md)。要翻转某一行或重复显示一条序列，可试画[序列布局](multi-sequence-layout.md)。[四个基因组的案例](case-collinear.md)进一步加入 CDS 注释和非相邻行的比较。\n"
+      "translation": "可以对比[等长显示](multi-sequence-layout.md#length)，再将这些匹配放到[径向辐条](radial-synteny.md)上阅读。\n"
     }
   }
 }

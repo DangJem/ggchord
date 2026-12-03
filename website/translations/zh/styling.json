@@ -1,45 +1,40 @@
 {
-  "source_sha256": "b38a7dd039ed2aebccc524dfc1f11865389017728965ef6ec0675a8ee9a3388b",
+  "source_sha256": "d00d464298e0921fa2548d0f45d85a13bfd4e842cc808956143e0faf391cf43c",
   "blocks": {
     "0": {
-      "source_sha256": "441223939bf23846bb93de393b385dedcbc77fb50efc1885f1cad640a2f06432",
+      "source_sha256": "eee1e68d6499dd5d3b22367e55d5f97ceb21778efd688e573d98679fd502b37a",
       "status": "reviewed",
-      "translation": "同样的五条 pUC19 特征可以回答两个问题。统一填色可显示区间的位置。再把填色映射到记录中的注释类型，就能同时看出每个区间属于哪一类。\n"
+      "translation": "箭头的填色可表示链向，连带的填色可表示一致性百分比。先明确每个图例键要告诉读者什么，再选颜色。\n"
+    },
+    "1": {
+      "source_sha256": "4feffb98dc1bb0fcf438ed70e5916f5b94e0bc38e6ed855d33437a9e6f18612a",
+      "status": "reviewed",
+      "translation": "## 标出选定的观测 {#styles}\n"
     },
     "2": {
-      "source_sha256": "827e00ef7a6297e1f444af8af5231a041b373a8528204f3afbc6bb56f78457e6",
+      "source_sha256": "f70276354f0c905ca092de802c4ad48dc4433baecaf90427fa159254533b4a28",
       "status": "reviewed",
-      "translation": "## 用固定填色观察区间位置 {#styles}\n"
+      "translation": "下图保留选定的全部基因，取各参考上起点最小的 CDS，用它的起始坐标作标签。标签通过图层 ID 绑定到编码层。先找到两条骨架上带标签的箭头，再沿连带从一端看到另一端。\n"
     },
-    "3": {
-      "source_sha256": "d100f718e20c1e6c2a712f35d764cbcd39c5378b100984419268bdc2aa2d1413",
+    "4": {
+      "source_sha256": "8603bb57122d869481d7ab7e6eba0598462af452311604cdff025f4c746f6ee4",
       "status": "reviewed",
-      "translation": "选取两个 CDS、两个引物结合区和一个多克隆位点，直接在特征图层设置 `fill`。长短区间都呈相同的蓝绿色，靠近起点、已经分道的区间也是如此。\n"
+      "translation": "## 分别定义两种填色的含义 {#categories}\n"
+    },
+    "5": {
+      "source_sha256": "9a114f3fec5a581f9a1627108b3054c1f4239f5a56511b922ea90835793ed212",
+      "status": "reviewed",
+      "translation": "这里用 `scale_for()` 把链向标度限定在基因层，把连续的一致性标度限定在连带层。这两条参考的选定注释只有正链，因此链向图例只出现正链键。数值图例对应 HSP。在映射外设置固定的 `fill`，该层的各个对象会使用同一颜色。\n"
     },
     "6": {
-      "source_sha256": "322e4873475bd51b15da8c4adb6c63145f81c5df75952cf687a3c1978959a1af",
+      "source_sha256": "65120bc996204e3e60b588d88e3e21f63318c7c47db74379a9aca94c5f407dc3",
       "status": "reviewed",
-      "translation": "## 把类型列映射到具名调色板 {#categories}\n"
-    },
-    "7": {
-      "source_sha256": "3fdad470400a2158782e0aeef3a1ebca064b29c99faa3e491aca87cb48f8bd5e",
-      "status": "reviewed",
-      "translation": "沿用同样的筛选和位置设置。把 `fill = type` 写进 `aes()`，在 `scale_fill_manual()` 中用三个原始类别值给颜色命名。两个 CDS 使用同一种颜色，两个引物结合区也各自同色，第三种颜色单独标出了多克隆位点。\n"
+      "translation": "可以用不涉及连续测量的例子单独比较这两种写法。下方两张图画的是 pUC19 上相同的五个特征。先用单色看位置，再将记录中的类别映射到三种具名颜色。重新排序后，同名类别仍使用原来的颜色。\n"
     },
     "9": {
-      "source_sha256": "c2bacac2d912c54c9f9a92e1e37dea0f9c078af58aabf6c1d989bae29ecee62e",
+      "source_sha256": "a559d350235cc2a2bdf90abd0a82d371731ceedebed5bd228b6d65d65bcee2dd",
       "status": "reviewed",
-      "translation": "调色板中的名称使重新排序或筛选后的类别仍对应原来的颜色。要调整字体或移动图例，可使用 `theme()`。调整不同序列的半径、偏移或宽度，请继续看[灵活参数](parameters.md)。要用高度表示实测值，可试画 [GC 轨道](tracks.md)。\n"
-    },
-    "10": {
-      "source_sha256": "6e371dda95f3ab87c3f5e161d54265590b84f355deb59d7c3ea1b2c9e63fce78",
-      "status": "reviewed",
-      "translation": "用 `scale_colour_sequence()` 为参考 ID 配色，用 `scale_fill_strand()` 为链方向配色，用 `scale_fill_feature_type()` 为注释类型配色，用 `scale_fill_pident()` 为百分比一致性配色。基因与连带都映射填色时，为基因层设置 `id = \"genes\"`，再添加 `scale_for(scale_fill_strand(), layers = \"genes\")`。使用 `scales_ggchord()` 可为识别到的映射启用传统配色。\n"
-    },
-    "11": {
-      "source_sha256": "8053865451d0d4fde354b7abca89665abb20ec80d30aabe5b55fdb10b39c6f49",
-      "status": "reviewed",
-      "translation": "默认画布为暖白色。需要纯白绘图区时可使用 `theme_ggchord_publication()`。连带默认带有细绿色描边，在连带图层设置 `colour = NA` 即可隐藏描边。\n"
+      "translation": "接着调整[序列顺序和显示方向](multi-sequence-layout.md)，颜色所代表的数据含义仍然相同。\n"
     }
   }
 }

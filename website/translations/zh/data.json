@@ -1,365 +1,275 @@
 {
-  "source_sha256": "3a63c053363a0db314b257c2b0b5766b5bdd92e239b1a6c9a86bf05301186a7f",
+  "source_sha256": "60d91c16df20d139bd8e2c8318648a31c77ea3b885278da9d52afb4f3eb39471",
   "blocks": {
     "0": {
-      "source_sha256": "9443c12108d2803c7d329e38c07bc57b6c9afe8eccd6c8aa2a58631eb2aaebec",
+      "source_sha256": "d1652b3f795863dd777f14974d118c4d47050bda9876a798f5184c9386aa09c8",
       "status": "reviewed",
-      "translation": "先为每条参考序列准备一行记录。知道一条参考上的注释位置，就可以添加特征；知道两条参考上相互对应的位置，就可以添加连接；已有测量值或想对观察记录计数时，可以添加轨道。第一张弦图只用两行参考记录和一行比对记录。\n"
+      "translation": "选表时先问一行代表什么。参考表的一行是一条完整序列。特征、信号与字符各占据参考上的位置；连接要在两端分别定位。以下记录来自随包噬菌体比较、注释和 pUC19 信号。\n"
     },
-    "2": {
-      "source_sha256": "c14ecaa5e2fe7aba6cc57c7840ec0d5991e4a753159cd78d5a0656f843d1acdc",
+    "1": {
+      "source_sha256": "e90a866ec605aff7709f51b4ca765e9c9af3c2dd3896a947212c3b62886f4e30",
       "status": "reviewed",
-      "translation": "## 参考序列 {#fields}\n"
+      "translation": "## 声明完整参考 {#fields}\n"
     },
     "3": {
-      "source_sha256": "2dfb8ce661a192037da34fe73cf261855bc3271683c2a7303fcc0a3930548a06",
+      "source_sha256": "a6bbd6d928f809e888c8c00c5e6998082db9c6d98bf4c1200b99117b089dac58",
       "status": "reviewed",
-      "translation": "从 `seq_data_example` 选取的两行给出完整的基因组长度，包括比对区间以外的部分。其他表中的标识必须与参考序列完全一致，包括 accession 的版本号。也可以使用本地标识，例如 contig 名称。\n"
+      "translation": "| 字段 | 需求 | 含义 |\n"
     },
-    "5": {
-      "source_sha256": "dcf108718fef8550e52a91bdda89aa0cd427207b907289b75f4cfbbac5e9f3aa",
-      "status": "reviewed",
-      "translation": "| 列 | 何时需要 | 含义与单位 |\n"
-    },
-    "6": {
+    "4": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "7": {
-      "source_sha256": "317174f0694a8f33a7e1b253ce6c175e6e57fbac1049c0f1d8e89d4254c8e5c7",
+    "5": {
+      "source_sha256": "849a876863893bc061112c6887edd027de3408f2f422e5051b86317309af99a2",
       "status": "reviewed",
-      "translation": "| `accver` | 必需 | 序列标识必须唯一且非空，以文本保存。 |\n"
+      "translation": "| `accver` | 必需 | 序列的完整标识；来源给出登录号版本时一并保留。 |\n"
     },
-    "8": {
-      "source_sha256": "1a8fd8f04e48e0fd49544470b2a7a7ac7bc80afe0561bc43f67ee0861707d738",
+    "6": {
+      "source_sha256": "9530e0783d2d5d9fbffba32e0f58eb3b11bc3b65ffb2abe61dc7d4ef2e2fc8f1",
       "status": "reviewed",
-      "translation": "| `length` | 必需 | 完整序列长度，必须大于零。核酸以碱基对计，蛋白质以残基计。 |\n"
+      "translation": "| `length` | 必需 | 参考序列全长，采用声明的单位。 |\n"
+    },
+    "7": {
+      "source_sha256": "3c06696f227cd33fcee0300f596e93162a59f1121021efe902cb60dd22991792",
+      "status": "reviewed",
+      "translation": "| `sequence_unit` | 原生蛋白坐标需要 | `\"aa\"` 按氨基酸计数；核酸默认单位为 `\"bp\"`。 |\n"
     },
     "9": {
-      "source_sha256": "a70e11e87c3f8ea42c58127c34a5b56d7390fbfcaed554847c2baba7c92f1765",
-      "status": "reviewed",
-      "translation": "| `sequence_unit` | 原生蛋白坐标必需，核酸坐标可选 | `\"aa\"` 表示残基，`\"bp\"` 表示碱基对，省略时按 bp 处理。同一张图中的参考序列使用同一单位。 |\n"
-    },
-    "11": {
       "source_sha256": "5543de358750b8cc5b9446b354e529fd53bd8215cf1aade4fa6a1e351f8997bd",
       "status": "reviewed",
-      "translation": "| accver | length（bp） |\n"
+      "translation": "| accver | 全长（bp） |\n"
     },
-    "12": {
+    "10": {
       "source_sha256": "68d5d2430e1e4dc47e0eeaf3a4988a6b73e5693f9bca7889f13cb717ff83317a",
       "status": "reviewed",
       "translation": "| --- | ---: |\n"
     },
-    "13": {
+    "11": {
       "source_sha256": "96b512fa598e5cc84980e1d5de9672c7b010aac4415aa66118453591e5c1a991",
       "status": "reviewed",
       "translation": "| MT108731.1 | 64,323 |\n"
     },
-    "14": {
+    "12": {
       "source_sha256": "86ed423556f0e78a5680694e71ccb4ce7f3824100872c118fec107528f6e265e",
       "status": "reviewed",
       "translation": "| MT118296.1 | 32,090 |\n"
     },
-    "15": {
-      "source_sha256": "86fbeb37483a5438754b81c433c4a58ad0263504a3dc9f11170db1d44a8fcac4",
+    "13": {
+      "source_sha256": "37187fc6c1f3ae8e563f55540e51539eb1c4acf015df4f3c20a71b8c40f88438",
       "status": "reviewed",
-      "translation": "坐标从 1 起算，区间包含两端。位置 1–100 覆盖 100 个单位，1–1 表示第一个碱基或残基。要把蛋白区间投影到核酸骨架上，请使用 [CDS 坐标模型](projection.md)。\n"
+      "translation": "把完整参考表交给 `ggchord()`。即使一条序列没有匹配区间，也可以显示；此时全长仍能确定坐标轴的终点。\n"
+    },
+    "14": {
+      "source_sha256": "ba7f8b929242b4c21e0bc7e3e9b2f4b9eb40ebbea9739557eee20ca7ba61110d",
+      "status": "reviewed",
+      "translation": "## 定位一个特征 {#features}\n"
+    },
+    "16": {
+      "source_sha256": "51683a8baa6bb72ddd8b60f4ce8b4f1b5cda88c137ecb94c8af66d9688b76e30",
+      "status": "reviewed",
+      "translation": "| 字段 | 位置类型 | 含义 |\n"
     },
     "17": {
-      "source_sha256": "bd721ed76c926ea7052ffdb37ec07e493a7c58249008094a967d761fc274804c",
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
-      "translation": "## 一条序列上的特征 {#features}\n"
+      "translation": "| --- | --- | --- |\n"
     },
     "18": {
-      "source_sha256": "b920168bec7fb16c244bc9655270dc2de7b2341e41f92f1e15919691353dfd62",
+      "source_sha256": "6c06e9c91f36aa517f6f5290d529d0dff885c5e9a884433b4dac567ef8f0b398",
       "status": "reviewed",
-      "translation": "每行特征记录表示一段编码序列（CDS）、一个启动子、一段重复序列或其他注释。随包的 MT108731.1 GFF3 文件首条记录覆盖整条基因组，随后才是下表中的 CDS。要选取编码序列，请按类型筛选。\n"
+      "translation": "| `accver`、`start`、`end` | 区间 | 同一参考上的一基闭区间；多段特征按同一实体保留各段。 |\n"
+    },
+    "19": {
+      "source_sha256": "0e003d562e40eeea409776b0d7b8e7f1dff23764f8cd139098c4957d61111dc4",
+      "status": "reviewed",
+      "translation": "| `pos` | 位点 | 已知碱基或残基的位置，锚定其中心。 |\n"
     },
     "20": {
-      "source_sha256": "dcf108718fef8550e52a91bdda89aa0cd427207b907289b75f4cfbbac5e9f3aa",
+      "source_sha256": "861a0e7b316204ff04195058a0bb4db6b794f07f8ef66d996b79a462d6d7f5e6",
       "status": "reviewed",
-      "translation": "| 列 | 何时需要 | 含义与单位 |\n"
+      "translation": "| `cut_top`、`cut_bottom` | 切口 | 两条链各自的碱基间边界，从零开始计数；未知边界保留为 `NA`。 |\n"
     },
     "21": {
-      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "source_sha256": "bb1511804f83227de27f05f877c54e883c46dfc3fc863d348faa4b69d435f30a",
       "status": "reviewed",
-      "translation": "| --- | --- | --- |\n"
-    },
-    "22": {
-      "source_sha256": "5aaa5d911d8d73564d8eecb38dcaea1dba1f9a8ed8eee14c79439957472fb5e1",
-      "status": "reviewed",
-      "translation": "| `accver` | 必需 | 特征所在参考序列的标识。 |\n"
+      "translation": "| `feature_id`、`strand`、`type` | 注释 | 来源记录的特征身份、生物学链向及类别。 |\n"
     },
     "23": {
-      "source_sha256": "7efc597c96e54cbca1e53174b7397d1e3a9efcfa0f640acf8a654e7be45c6831",
+      "source_sha256": "1b842fc3ef677c03d06037daea2e272603d01ad8683431b168aec581614ab6fa",
       "status": "reviewed",
-      "translation": "| `start` | 必需 | 区间起点，采用参考序列的单位。 |\n"
+      "translation": "| accver | start (bp) | end (bp) | strand | feature_id | type |\n"
     },
     "24": {
-      "source_sha256": "ae82b312ddfff1922e333374cf742c2ea0d475963e55e12d07b045db4f3ccd0e",
+      "source_sha256": "ebff03913a0e6f00ef50b5d70c2023e3b0e2e0e39e6a0fa306e9a191fe0511c8",
       "status": "reviewed",
-      "translation": "| `end` | 必需 | 区间终点，单位与起点相同，包含该位置。 |\n"
+      "translation": "| --- | ---: | ---: | --- | --- | --- |\n"
     },
     "25": {
-      "source_sha256": "8c7a79d327c1aa0c1381c1c0734b07e358b7a092026c293b2df5700fb2a1041b",
+      "source_sha256": "d7a8e3035a36371e10d1dab8ee6853732ed076e24c2607e2fe893e0625f30573",
       "status": "reviewed",
-      "translation": "| `strand` | 绘制方向形状时使用 | 链向已知时用 `\"+\"` 或 `\"-\"`。特征不带箭头时用 `\".\"`。 |\n"
+      "translation": "| MT108731.1 | 13,064 | 14,554 | + | cds-QIQ63803.1 | CDS |\n"
     },
     "26": {
-      "source_sha256": "4d8c33442540b2baad1658006bc3282a02e5f330beb87d40686254cdba51d490",
+      "source_sha256": "a56fc804b69d9356b4e096022e8fdd0e6c5d6f404eb7cb3a38fdcfc9948d932d",
       "status": "reviewed",
-      "translation": "| `directionality` | 传给 `as_ggchord_feature()` 的可选输入字段 | 取 `\"forward\"`、`\"reverse\"`、`\"bidirectional\"` 或 `\"none\"`。若同时提供 `strand`，两者须一致。 |\n"
+      "translation": "这条 CDS 来自随包 GFF3，含两端共 1,491 bp。即使标签只选一个子集，也可以沿用特征层中的 `feature_id`。\n"
     },
     "27": {
-      "source_sha256": "e28f47f35409d305b3d00832453e76cdd01795e512ece4f47c483b0202225a1a",
+      "source_sha256": "4428f5b5d1f49c8517f72dcbbff177ce7864f5a74fe1985fc3a989e0bf992d39",
       "status": "reviewed",
-      "translation": "| `type` | 一般特征可选；按类型筛选时需要此列或其他分类字段 | 特征类别，例如 CDS。 |\n"
-    },
-    "28": {
-      "source_sha256": "be07880c9b5b6f8064649fd755bba4e18ecc4f00beb123649f4f2cfb01963552",
-      "status": "reviewed",
-      "translation": "| `anno` | 可选 | 来源注释或产物描述。 |\n"
+      "translation": "## 建立两个区间的对应 {#alignments}\n"
     },
     "29": {
-      "source_sha256": "80c794dd528fb17c70ee4defd98de635658efe6a472f53554a248122bca06ae5",
+      "source_sha256": "c0e267751336ebdf57ad881ed6c46c5ae9a8e74253b9e4802cc1219516662ea7",
       "status": "reviewed",
-      "translation": "| `feature_id` | 按 ID 关联时需要 | 来源中的稳定特征标识，可用来把标签关联到选定记录。 |\n"
+      "translation": "| 字段 | 角色 | 含义 |\n"
     },
-    "31": {
-      "source_sha256": "8c8d326b49d80c97d71173714614991ef359964b635466b3e2721b46f8875d21",
-      "status": "reviewed",
-      "translation": "| accver | start（bp） | end（bp） | strand | type | GFF3 ID | 产物 |\n"
-    },
-    "32": {
-      "source_sha256": "83be698582b8447730bf0d7f19bc96af2922acea79ab38e177aa9f244cc0e58d",
-      "status": "reviewed",
-      "translation": "| --- | ---: | ---: | --- | --- | --- | --- |\n"
-    },
-    "33": {
-      "source_sha256": "008d925427992f1e562cc6187678827ecc6fc6741c12d6959d6c8925b3b8e106",
-      "status": "reviewed",
-      "translation": "| MT108731.1 | 13,064 | 14,554 | + | CDS | cds-QIQ63803.1 | hypothetical protein |\n"
-    },
-    "34": {
-      "source_sha256": "f78c48e88d1e59c73114b5fb0f1922a6e203e462d6332bb813de8335eb612096",
-      "status": "reviewed",
-      "translation": "用 `as_ggchord_feature()` 规范化注释表。它可以把原字段名映射到标准字段，缺少链信息时会把无链区间记为 `\".\"`。绘制带方向的形状时，保留原始链或提供明确方向。随包表 `gene_data_example` 在 `source_strand` 中记录原注释的链向。\n"
-    },
-    "35": {
-      "source_sha256": "630399c1b0e5dd3c522bce20864c309680c9b24d218285ccbfad7b14aeb69b19",
-      "status": "reviewed",
-      "translation": "先按记录中的类型筛选数据，再添加图层。链向已知的编码区可用 `geom_gene()` 绘制。一般区间用 `geom_feature()` 绘制，多种注释共用一层时可以把类型列映射到 `shape`。\n"
-    },
-    "36": {
-      "source_sha256": "693541f4b20d85c61636f7438b55130721528c6d19ecda45efae864b3a074b58",
-      "status": "reviewed",
-      "translation": "用 `pos` 表示对应一个碱基或残基的位点。切口记录用 `pos` 保留这一锚点，并在 `cut_top` 和 `cut_bottom` 中分别记录切口边界。切口边界位于碱基之间，取值范围为 0 到所声明的参考长度。可用 `location = \"site\"` 或 `location = \"cut\"` 显式声明位点表或切口表。不同位置类型分别存表。\n"
-    },
-    "37": {
-      "source_sha256": "60b19d8be8da484e882a979451bffdc954887df8c85c7b755ec10529b5a31fd0",
-      "status": "reviewed",
-      "translation": "有稳定注释标识时可使用 `entity_id`。区间和位点也可分别沿用 `feature_id` 和 `site_id`。筛选标签输入时应保留来源标识及分段成员，尤其是在同一注释由多个源分段组成或显示于多个窗口时。\n"
-    },
-    "39": {
-      "source_sha256": "e11da6b3d30a614eeddc9fca859cd96c43d726818eb557d5b210a1d0db328ac2",
-      "status": "reviewed",
-      "translation": "## 两个区间之间的比对 {#alignments}\n"
-    },
-    "40": {
-      "source_sha256": "feefdbd4159521f05f4ef5873dabab9f1b190705a028b9028abf58e19d458f6d",
-      "status": "reviewed",
-      "translation": "一个高分片段对（HSP）表示一条局部比对。ggchord 最初用于绘制 BLAST 表格，因此沿用了紧凑的字段名。前缀 q 表示查询序列（query），s 表示目标序列（subject），accver 表示带版本号的 accession。其他来源的比对也可以使用同一组列。\n"
-    },
-    "41": {
-      "source_sha256": "5035570daea2545fd5c58ada6c628c44bebab4ffefda59aaae7f218442e10aaf",
-      "status": "reviewed",
-      "translation": "BLAST 表格格式 6 和 7 默认都有 12 个字段，格式 7 还包含注释行。随包示例的原文件采用定制的格式 7，共 17 个字段，还记录了查询和目标序列的全长及目标链向。连接带只需用两项序列标识和四个端点定位。安装包中的教程 TSV 也用标准的 12 列格式保存了同一条首行比对。\n"
-    },
-    "43": {
-      "source_sha256": "dcf108718fef8550e52a91bdda89aa0cd427207b907289b75f4cfbbac5e9f3aa",
-      "status": "reviewed",
-      "translation": "| 列 | 何时需要 | 含义与单位 |\n"
-    },
-    "44": {
+    "30": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "45": {
-      "source_sha256": "bcaaf0296375e74d82e01ce0be0335acd46d56daa2900349b422f8483b73fe86",
+    "31": {
+      "source_sha256": "7b722e1b4c32ab22e4df15d8cc60856dba41d09ebeb3177cd645c0d6730a4ed8",
       "status": "reviewed",
-      "translation": "| `qaccver` | 必需 | 查询侧的参考标识。 |\n"
+      "translation": "| `qaccver`、`saccver` | 必需 | 查询端和目标端的参考标识。 |\n"
     },
-    "46": {
-      "source_sha256": "c5199052e418c45460ced439f40c0a2177ff33ca69e83b2bb830d0a43820905d",
+    "32": {
+      "source_sha256": "d488149d73e2c8c2f66924982896d7c551cb522ff8a2fa5996de3e3595132150",
       "status": "reviewed",
-      "translation": "| `saccver` | 必需 | 目标侧的参考标识。 |\n"
+      "translation": "| `qstart`、`qend`、`sstart`、`send` | 表示区间时必需 | 规范化比对两端的下界和上界，两端均计入。 |\n"
     },
-    "47": {
-      "source_sha256": "f1b3a75f372430480bfb793bd4b4639b4faf67c9b2a33a91ca61171eac827855",
+    "33": {
+      "source_sha256": "11952952ba2fa403537483da5ddd43ed1c61b7ff619f4bd98b215f7c6916a3ed",
       "status": "reviewed",
-      "translation": "| `qstart` | 必需 | 来源报告的查询区间起点，使用查询参考的单位。 |\n"
+      "translation": "| `qstrand`、`sstrand`、`pident` | 据来源提供 | 两端各自的生物学链向及实测一致性百分比。 |\n"
     },
-    "48": {
-      "source_sha256": "12546e84011eebe6004afd97e304bccac63a2a1babc62a75c9dac690c144efc9",
+    "35": {
+      "source_sha256": "2e0b4c9f16153d9d7d3bb05bad8d93a47ffbe7aa2ee19bf2ce592400ca34e122",
       "status": "reviewed",
-      "translation": "| `qend` | 必需 | 来源报告的查询区间终点，包含该位置。 |\n"
+      "translation": "| qaccver | qstart | qend | saccver | sstart | send | pident (%) |\n"
     },
-    "49": {
-      "source_sha256": "75ba461e752f63805e515df3ce84ea9c0d9287806b2d6b301bdd021686c18edc",
-      "status": "reviewed",
-      "translation": "| `sstart` | 必需 | 来源报告的目标区间起点，使用目标参考的单位。 |\n"
-    },
-    "50": {
-      "source_sha256": "f8a8f59d1a4b71bc0dc07ab284c5e6ff004c45be93a8baa6ee24c238f77a41b8",
-      "status": "reviewed",
-      "translation": "| `send` | 必需 | 来源报告的目标区间终点，包含该位置。 |\n"
-    },
-    "51": {
-      "source_sha256": "468a5a3ffd8ddfa76975312af85996234758b9c7387b4379b8ecab80f595deb9",
-      "status": "reviewed",
-      "translation": "| `pident` | 可选；按实测一致性着色时需要 | 比对中相同位置所占的百分比，取值为 0 至 100。 |\n"
-    },
-    "52": {
-      "source_sha256": "854026f05db08a4fae78684945923c332efb145e25c4241a6e0487d65903546d",
-      "status": "reviewed",
-      "translation": "| `length` | 可选 | 比对列数，包括缺口。参考表中的同名列则表示完整序列长度。 |\n"
-    },
-    "54": {
-      "source_sha256": "0edab905ad9ac6f36f501509b3af2a2f01f6131f952ea4ac1269038d053e4b81",
-      "status": "reviewed",
-      "translation": "`ribbon_data_example` 的第一行来自教程中这对序列的第一条 BLAST 比对，两侧坐标在源记录中均递增。如果一侧递增、另一侧递减，两者的相对方向就相反。应按来源报告的顺序保留四个端点。特征本身的生物学链向和骨架的显示方向各有其含义。\n"
-    },
-    "55": {
-      "source_sha256": "958a9ebc17bcbb625d8aed40768bfed7d6e671bf746c64b916023c5fceed43c9",
-      "status": "reviewed",
-      "translation": "| 查询序列 | 查询起点（bp） | 查询终点（bp） | 目标序列 | 目标起点（bp） | 目标终点（bp） | 一致性（%） |\n"
-    },
-    "56": {
+    "36": {
       "source_sha256": "fa76794e0bac5598ca623d43bcaef0e5af1930bdb1018d916e9829a482e1b393",
       "status": "reviewed",
       "translation": "| --- | ---: | ---: | --- | ---: | ---: | ---: |\n"
     },
-    "57": {
+    "37": {
       "source_sha256": "9fd814e556bbe4233bf20b6943a8cc4a649b474688887f121808ffedbc73e28d",
       "status": "reviewed",
       "translation": "| MT108731.1 | 26,298 | 51,139 | MT118296.1 | 7,121 | 31,959 | 98.612 |\n"
     },
-    "59": {
-      "source_sha256": "8299b40e04d8083ecc8235867a004484861b382f94e80d1015ca1b32a95338ee",
+    "38": {
+      "source_sha256": "fb62e950e20efd72541de64d7bc61566cbb8108b06aaaf199bf10de69130207a",
       "status": "reviewed",
-      "translation": "## 两个位置之间的点连接 {#points}\n"
+      "translation": "这些数值来自随包 BLAST 表的第一条 HSP。读取后可从链列取得方向，来源列保留原始端点。[检查一个反向记录](import-relations.md#reverse)。\n"
+    },
+    "39": {
+      "source_sha256": "b1dea0b081187e17b9b9ad80fce4ae3a3c64112ac2a887e67f6e472930b45d4d",
+      "status": "reviewed",
+      "translation": "## 连接两个独立位置 {#points}\n"
+    },
+    "41": {
+      "source_sha256": "c0e267751336ebdf57ad881ed6c46c5ae9a8e74253b9e4802cc1219516662ea7",
+      "status": "reviewed",
+      "translation": "| 字段 | 角色 | 含义 |\n"
+    },
+    "42": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "43": {
+      "source_sha256": "11ca7d255a92604cb0c0d983255139d03b02c06134656ffed26c5cdb8cdd7704",
+      "status": "reviewed",
+      "translation": "| `qaccver`、`qpos` | 第一端 | 参考标识和单个位置。 |\n"
+    },
+    "44": {
+      "source_sha256": "febfe341de1ee36ba17e79a95cafb45aff3f91769bb7209026bc7bb8b475772a",
+      "status": "reviewed",
+      "translation": "| `saccver`、`spos` | 第二端 | 采用相同单位的参考标识及单个位置。 |\n"
+    },
+    "46": {
+      "source_sha256": "c5c70fa3f0c8afab02be94e30bed2b7574237781a7924d4b8a35c1c65f35a292",
+      "status": "reviewed",
+      "translation": "| qaccver | qpos (bp) | saccver | spos (bp) |\n"
+    },
+    "47": {
+      "source_sha256": "b8282b01ae85d908f38e83ed1c2b06d5f6aceda520f8a1dd891b4f58f4771029",
+      "status": "reviewed",
+      "translation": "| --- | ---: | --- | ---: |\n"
+    },
+    "48": {
+      "source_sha256": "e23d07aacc70c97727db19555ee975bca78236db9323afb101c0e6af04583146",
+      "status": "reviewed",
+      "translation": "| MT108731.1 | 38,718 | MT118296.1 | 19,540 |\n"
+    },
+    "49": {
+      "source_sha256": "a214016d718ce306546f0a8c6e98609e06b72e8da9070fe6f035409fa506dee1",
+      "status": "reviewed",
+      "translation": "这两个位置均由上一条 HSP 的区间**取中点再向下取整**得到。将区间转成连线时，应记下这一推导。线显示两个代表位置，连带还可显示两端完整的区间跨度。\n"
+    },
+    "50": {
+      "source_sha256": "3c8a37d6e5c4b6830a388eca03e0be8b74a1857bca60540a099906bf369d9c32",
+      "status": "reviewed",
+      "translation": "## 保存实测值或比对字符 {#measurements}\n"
+    },
+    "52": {
+      "source_sha256": "ab134f6220aba3d8bdbd09120a617cbb7e8cf2b70a0003aca7c7b15c19a04b47",
+      "status": "reviewed",
+      "translation": "| 字段 | 数据角色 | 含义 |\n"
+    },
+    "53": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "54": {
+      "source_sha256": "8481906ce9a634004786949ce93d3ee0c5548ed430c5c9ba2f2e4cd8d99c193a",
+      "status": "reviewed",
+      "translation": "| `accver`、`start`、`end`、`value` | 区间测量 | 实测值、来源窗口以及相应测量单位。 |\n"
+    },
+    "55": {
+      "source_sha256": "3d70a775984b61beeb2212f71206fcdacfb1cbaf382629a3f9ea106c323d1012",
+      "status": "reviewed",
+      "translation": "| `accver`、`alignment_column`、`symbol` | 字符比对 | 比对行标识、列号以及实际字符（包括缺口）。 |\n"
+    },
+    "57": {
+      "source_sha256": "49750d2f914b26a368cdc97db43e6ff6c3f46120f131b70ae38cedcace069756",
+      "status": "reviewed",
+      "translation": "| accver | start (bp) | end (bp) | GC (%) |\n"
+    },
+    "58": {
+      "source_sha256": "b011617c27b69ea99d7d58f0bc7363e52f04add28fec4bf4be3e5d17d5547f40",
+      "status": "reviewed",
+      "translation": "| --- | ---: | ---: | ---: |\n"
+    },
+    "59": {
+      "source_sha256": "6e7e8d3cb1b4a4d3cd20ee37f1803e4e5923dba01c082b5ce544c7f9e03bf467",
+      "status": "reviewed",
+      "translation": "| pUC19 | 1 | 100 | 60 |\n"
     },
     "60": {
-      "source_sha256": "99ee25a5d7204f569ea461549754dbdf7d89610863117e5aa63c518292755fa5",
+      "source_sha256": "3e3e83f6765fb39477981013ccfe3240e0321ba9f613f91814bb9f61cea2a6ef",
       "status": "reviewed",
-      "translation": "连接线可以把一条参考上的位点与另一条参考上的位点相连。若决定用一个点代表一段区间，应记录取点方法。例如，分别求出上述 HSP 两侧区间的中点并向下取整，得到 MT108731.1 上的 38,718 bp 和 MT118296.1 上的 19,540 bp。连接线表示这两个位置；要保留比对区间的实际跨度，可以绘制连接带。\n"
+      "translation": "窗口值可以像这条 bedGraph 记录一样来自已有测量。选择统计分母前可阅读[信号和计数](import-signals.md)；要查看真实字符和缺口，参见[已对齐 FASTA 示例](residue-positions.md)。\n"
+    },
+    "61": {
+      "source_sha256": "ed08f14b7bcee36bfec2a6b4936d790764a5f1150ed64085b6568fe377d8d81d",
+      "status": "reviewed",
+      "translation": "## 把观测交给相应图层 {#prepared}\n"
     },
     "62": {
-      "source_sha256": "dcf108718fef8550e52a91bdda89aa0cd427207b907289b75f4cfbbac5e9f3aa",
+      "source_sha256": "906ee4d5926d2e35304ef4061d0accedf1b524b072329c6af12a141de8edd128",
       "status": "reviewed",
-      "translation": "| 列 | 何时需要 | 含义与单位 |\n"
-    },
-    "63": {
-      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
-      "status": "reviewed",
-      "translation": "| --- | --- | --- |\n"
+      "translation": "数据集合可保存参考及具名的观测表。示例选取两条参考上的编码记录，把它们登记在 `features$cds`，再打印这个分量的前四行。绘图时可将该表作为相应图层的数据。\n"
     },
     "64": {
-      "source_sha256": "078eb900e70a4a616924d901ce0cbf9d4f6ac7eb618654eda32d68d290c892b9",
+      "source_sha256": "5b95463c4f1f8dac3b27b4c9228ee6829d2ec6981de9ff5e5247ce33936bf029",
       "status": "reviewed",
-      "translation": "| `qaccver` | 必需 | 第一个点所在的参考序列标识。 |\n"
-    },
-    "65": {
-      "source_sha256": "bb8d3b12a743d5d3e5796b712c83e1df876584249161d4b0b4733eb2f7d9bbaa",
-      "status": "reviewed",
-      "translation": "| `qpos` | 必需 | 第一个点的位置，采用参考序列的单位。 |\n"
-    },
-    "66": {
-      "source_sha256": "523fd455d6227d162405c8741d14adb5f4e4c772ef75a77c44e67a3f6e12d010",
-      "status": "reviewed",
-      "translation": "| `saccver` | 必需 | 第二个点所在的参考序列标识。 |\n"
-    },
-    "67": {
-      "source_sha256": "084156a5c5db3fe5789d62308a93ab733f86334988c2a6a358904798aa54b209",
-      "status": "reviewed",
-      "translation": "| `spos` | 必需 | 第二个点的位置，采用参考序列的单位。 |\n"
-    },
-    "68": {
-      "source_sha256": "d2cc85afcb76b5c7ff9ac80fb0c2e16247d98329837aa1da34e827bf19adf07e",
-      "status": "reviewed",
-      "translation": "| `sequence_unit` | 可选 | 提供时必须与两端骨架所用的单位一致。 |\n"
-    },
-    "71": {
-      "source_sha256": "c951c53cf4fdb7b2a8dcbc65424983ef2c52fc2443cc75cf22634b24225e83b8",
-      "status": "reviewed",
-      "translation": "## 测量值、窗口与计数 {#measurements}\n"
-    },
-    "72": {
-      "source_sha256": "121915820919f67aea0bdb757191db7c4aa1e8d3feeead3dab37b4cf3eb90375",
-      "status": "reviewed",
-      "translation": "当一个位点或区间已有数值时，可以按该值绘图。随包 pUC19 bedGraph 的第一个窗口记录了 60% 的 GC 含量。原文件采用从 0 起算的左闭右开区间 0–100；读入后，同样的 100 个碱基记为从 1 到 100，包含两端。这里的 GC 百分比描述这个窗口中的序列组成。\n"
-    },
-    "74": {
-      "source_sha256": "dcf108718fef8550e52a91bdda89aa0cd427207b907289b75f4cfbbac5e9f3aa",
-      "status": "reviewed",
-      "translation": "| 列 | 何时需要 | 含义与单位 |\n"
-    },
-    "75": {
-      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
-      "status": "reviewed",
-      "translation": "| --- | --- | --- |\n"
-    },
-    "76": {
-      "source_sha256": "e3b6925fe21f05151aeeb34f9dca795cb1d6ec6071419189bb30a1ff1b9573e2",
-      "status": "reviewed",
-      "translation": "| `accver` | 必需 | 观察记录或统计窗口所在的参考序列。 |\n"
-    },
-    "77": {
-      "source_sha256": "4404d50db0d9f06f6e386cbdc9117f11d81cd767934605efcbb233d9ae76a9fd",
-      "status": "reviewed",
-      "translation": "| `start` | 区间或显式窗口需要 | 纳入的第一个碱基或残基。 |\n"
-    },
-    "78": {
-      "source_sha256": "16e068ba97756c1f4676a9c367175d01e61f31ebf1a6a64acd8dd2a711b64340",
-      "status": "reviewed",
-      "translation": "| `end` | 区间或显式窗口需要 | 纳入的最后一个碱基或残基。 |\n"
-    },
-    "79": {
-      "source_sha256": "0129182af6273ca814444baa1ffa99ee804c1faf7ca7839b7e22e461f4a15f55",
-      "status": "reviewed",
-      "translation": "| `pos` | 点测量值或单个位置上的事件需要 | 以参考序列单位表示的位置。也可以将自定义列映射到 `x`。 |\n"
-    },
-    "80": {
-      "source_sha256": "7d93d9e36c67dea351bedec5dfcc9325278209ad744e8ce70fdb0d16b65dd7f4",
-      "status": "reviewed",
-      "translation": "| `value` | 已有测量值的信号需要 | 实测数量及其自身单位，例如 GC 百分比。可把数值列映射到高度或填色。 |\n"
-    },
-    "81": {
-      "source_sha256": "381bfab73981073652105e3b6058c84557494496ed702fad6095074acd5edbca",
-      "status": "reviewed",
-      "translation": "| `window_id` | 显式窗口可选 | 每个窗口的唯一标识，用于关联其统计结果。 |\n"
-    },
-    "83": {
-      "source_sha256": "dd75ed1667436ebb4b4bba512b7a706aa8063b407233cec5da3bc549af5c137b",
-      "status": "reviewed",
-      "translation": "要统计事件数，每个事件保留一行。同一位置的两条观察计为两次。要统计区间覆盖率，提供来源区间，并指定窗口宽度或显式窗口。重叠区间中的每个被覆盖碱基只计一次，用覆盖碱基数除以窗口实际长度可得到覆盖比例。[定量轨道](tracks.md)示范如何绘制测量值，[窗口统计](tracks-statistics.md)展示如何从区间计算覆盖率。\n"
-    },
-    "85": {
-      "source_sha256": "22f1d93323418feabc121ee0bac9b381d8ce8e260b424c2b818003f1185ce1a1",
-      "status": "reviewed",
-      "translation": "## 将数据表交给图层 {#prepared}\n"
-    },
-    "86": {
-      "source_sha256": "a27482015cf5ecf1255db3be827db742746ac82e659b0b83f2e2a3305980ec98",
-      "status": "reviewed",
-      "translation": "从 `ggchord(reference)` 开始，把各观察表传给相应图层的 `data` 参数。这个示例用 `ggchord_data()` 打包参考表和 CDS 表，绘图前先查看 `features$cds`。要绘制这些特征时，将该表显式传给特征图层。\n"
-    },
-    "88": {
-      "source_sha256": "a250a149480ba545f1f500928e9114e012c22f5e6a5f12ae9d8d9e5380d44dd8",
-      "status": "reviewed",
-      "translation": "接下来可以绘制[两条参考序列的弦图](chord.md#backbones)。如果从文件开始，参见[序列与注释](import-sequences.md)、[比对与关系](import-relations.md)或[测量信号](import-signals.md)。\n"
+      "translation": "[画第一张图](installation.md#layers) · [读取序列与注释](import-sequences.md) · [追踪筛选后的证据](evidence-operations.md)\n"
     }
   }
 }

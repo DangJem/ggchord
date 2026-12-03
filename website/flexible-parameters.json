@@ -31,15 +31,6 @@
   "layout_label_repel": {
     "offset": "fixed-label"
   },
-  "position_offset": {
-    "offset": "sequence"
-  },
-  "position_strand": {
-    "offset": "strand-offset"
-  },
-  "position_feature_stack": {
-    "spacing": "band"
-  },
   "layout_track": {
     "thickness": "band",
     "gap": "band"

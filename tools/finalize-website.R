@@ -197,6 +197,8 @@ for(lang in c('en','zh')) {
       other <- setdiff(keys, listed)
       contents <- paste0(paste(blocks, collapse = ''), if (length(other))
         paste0('<li class="menu-group"><ul>', section_links(other), '</ul></li>'))
+      if (identical(g$id, 'plots'))
+        contents <- paste0('<li class="menu-landing">',page_link(g$landing),'</li>',contents)
       menu <- if(length(keys)) paste0('<button type="button" class="site-nav-toggle" aria-expanded="false" aria-controls="site-menu-',
         escape(g$id,attribute=TRUE),'" aria-label="',escape(paste(nav_text$toggle, g$title[[lang]], sep=' · '),attribute=TRUE),'"><span aria-hidden="true">▾</span></button>',
         '<ul class="site-nav-menu" id="site-menu-',escape(g$id,attribute=TRUE),'">',
@@ -224,8 +226,12 @@ for(lang in c('en','zh')) {
       blocks <- vapply(sections,function(section) {
         members <- intersect(unlist(section$pages),keys)
         if(!length(members)) return('')
-        paste0('<span class="manual-section-title">',escape(section$title[[lang]]),
-          '</span><ul>',section_links(members,section,numbers),'</ul>')
+        label <- escape(section$title[[lang]])
+        items <- paste0('<ul>',section_links(members,section,numbers),'</ul>')
+        if (length(sections) > 1L) {
+          paste0('<details class="chapter-section"', if(current_page %in% members) ' open',
+            '><summary>',label,'</summary>',items,'</details>')
+        } else paste0('<span class="manual-section-title">',label,'</span>',items)
       },'')
       remaining <- setdiff(keys,unlist(lapply(sections,`[[`,'pages')))
       content <- paste0(paste(blocks,collapse=''),
@@ -237,8 +243,10 @@ for(lang in c('en','zh')) {
           '">',escape(label),'</a>')
       }
       title <- chapter$title[[lang]]
+      entry_title <- if (identical(chapter$id, 'plots'))
+        paste(title, page_record(chapter$landing)$title[[lang]], sep=' · ') else title
       paste0('<div class="chapter-group" data-chapter="',chapter$id,'">',
-        page_link(chapter$landing,title,'chapter-home',number=index),
+        page_link(chapter$landing,entry_title,'chapter-home',number=index),
         if(nzchar(content)) paste0('<details class="chapter-children"',if(active)' open',
           '><summary aria-label="',escape(paste(nav_text$toggle,title,sep=' · '),attribute=TRUE),
           '"></summary>',content,'</details>'),'</div>')
@@ -259,8 +267,9 @@ for(lang in c('en','zh')) {
   }
   footer <- xml2::xml_find_first(doc,'//footer')
   if(!inherits(footer,'xml_missing')) {
-    project <- page_link('about',class='project-link')
-    xml2::xml_add_child(footer,nav_fragment(paste0('<p>',project,'</p>')))
+    resources <- vapply(c('gallery','about','migration'), page_link, '', class='project-link')
+    xml2::xml_add_child(footer,nav_fragment(paste0('<p class="project-resources">',
+      paste(resources,collapse=' · '),'</p>')))
   }
   if(lang=='zh') {
    # Finalize native interface prose independently of runner gettext locales.

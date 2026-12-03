@@ -1,40 +1,40 @@
 {
-  "source_sha256": "16c8a546a7eacf91f198e197e8df53438a3a6525d7d449d1ed76911e5a260478",
+  "source_sha256": "a83a1a7692bac94edc635c6b83945d6ef5b157f898f456c72bf46aa7f332e9f4",
   "blocks": {
     "0": {
-      "source_sha256": "8ca4e98e02e0f3c25fa08936432106067c15df9778b59aead615c7629fde0eb9",
+      "source_sha256": "805722c3d84e45507894288838bed59a579fd4b82d3684e6087045618d2279cb",
       "status": "reviewed",
-      "translation": "点阵图的横轴是查询序列位置，纵轴是目标序列位置。画连接带用到的四个 HSP 端点，在这张图上组成一条线段的起点和终点。\n"
+      "translation": "一条局部比对（HSP）在平面中画成一段线。横坐标来自查询序列，纵坐标来自目标序列。这种图需要两条参考的完整长度，以及一对有实测记录的区间。\n"
+    },
+    "1": {
+      "source_sha256": "02857945ff0bd71e0ada3d2f2c9fb0928f5e50e2e55096a0685564acbdc3ee4b",
+      "status": "reviewed",
+      "translation": "## 用四个坐标读懂一条线段 {#draw}\n"
     },
     "2": {
-      "source_sha256": "069f1d856209b71117769ea10e4a6775ac591319ec59bbbf188daab54458b5ad",
+      "source_sha256": "32451efdcbbacac6abe2bcfe37ada193f190efb0d3c12ef7f5ec710a4b3bcab7",
       "status": "reviewed",
-      "translation": "## 把一条实测比对画成线段 {#draw}\n"
+      "translation": "选取 MT108731.1 和 MT118296.1 以及该查询方向的第一条 HSP。两轴都按通常方向递增时，这条同向记录从 (26,298, 7,121) 上升到 (51,139, 31,959) bp。在两条轴上找到区间，沿两端之间的线段追踪它。\n"
     },
-    "3": {
-      "source_sha256": "7ca7868053a6b7224207bdb6c92e82984cb2691410dc85e7f9877c6f12f5eea7",
+    "4": {
+      "source_sha256": "f77d01eef03ffffe90af03327adc67700b6777019220dc3d5895a56046c73981",
       "status": "reviewed",
-      "translation": "选择两条完整参考及其第一条 HSP。用 `layout_dotplot()` 指定两轴的序列顺序，用 `coord_dotplot()` 投影 `geom_alignment_segment()` 接收的端点。这幅图只需一个线段图层。\n"
+      "translation": "图中每条参考上的区间都使用升序边界，链向证据决定如何配对线段端点。读取 HSP 时保留来源字段，便于以后核对原始顺序和链向。\n"
     },
     "5": {
-      "source_sha256": "f2d1ffa1818fdecb273191ae125f4fc862655aa97d6a98c5ecfce418ccb657da",
+      "source_sha256": "aeb69d885b9dd3ede455da0b68ea5e17c1a9476ef08a1f40bbb346cba98ae958",
       "status": "reviewed",
-      "translation": "线段从 (26,298, 7,121) 延伸到 (51,139, 31,959) bp。两个坐标都随比对方向增大，因此线段向右上方延伸。读取含反向比对的表时，应保留记录中的端点顺序，才能辨认这种方向关系。\n"
+      "translation": "## 找到另两条实测线段 {#adapt}\n"
     },
-    "7": {
-      "source_sha256": "1780747aabdedf89d337338a204189b75a0af61ab7e07c2ec772204a3c6281f6",
+    "6": {
+      "source_sha256": "42d48f6ffd971f68bde5649eadd11ab47f4325efda77062585ed62b0e77d0671",
       "status": "reviewed",
-      "translation": "## 沿用这两条轴，加入较短的比对 {#adapt}\n"
+      "translation": "保留这一有序配对的全部记录。另两条 HSP 位于长线的左下方。在查询位置 20,376 bp、目标位置 403 bp 附近，长 302 bp 的 HSP 在此尺度下很短。\n"
     },
     "8": {
-      "source_sha256": "af1c4e20d26b32943c3b499dc3af7fe896c351d91433d2e1a483301a8a739bae",
+      "source_sha256": "171355c375dd48d7dff65682362fc178276bf7933fa6448bcf4ab8c75b87e327",
       "status": "reviewed",
-      "translation": "去掉只取首行的步骤，保留相同的两条轴。新增的两段都位于长线段的左下方。其中 302 bp 的一段从查询坐标 20,376 bp、目标坐标 403 bp 附近起始，在全基因组尺度下几乎是一个点。\n"
-    },
-    "10": {
-      "source_sha256": "b54047cb20501cf106452b1151499b8e716c21ae7c8804768b7880f9afce53db",
-      "status": "reviewed",
-      "translation": "下一步可[阅读四条参考序列组成的点阵矩阵](case-dotplot.md)。有线段的单元格显示一对有向序列的 HSP，空白单元格表示输入表中没有该组合的记录。要把不同坐标系的图连接起来，可以继续看 [Fusion](fusion.md)。\n"
+      "translation": "要解释一条下降线段，可以对照[源链向与显示轴方向](dotplot-axes.md)。\n"
     }
   }
 }

@@ -1,0 +1,40 @@
+{
+  "source_sha256": "8d1c4d197577b5cc0be608cc906ff6435c9133611b8184f24e6c0c3c065bcb59",
+  "blocks": {
+    "0": {
+      "source_sha256": "c4bd5a3e7de9f5c17b25190ba43b7988adc685811a80f7a5a0aea075e7b75b47",
+      "status": "reviewed",
+      "translation": "源序列可提供特定位点实有的字符，现成比对还可保留缺口列。详图需要比区间边界更精细的证据时，应使用这些输入。\n"
+    },
+    "1": {
+      "source_sha256": "d183b47d840f6a71c8a58e0864a2e6e7572dedc545b3382a5ffdb4428fca864d",
+      "status": "reviewed",
+      "translation": "## 登记字符到源坐标的对应 {#register}\n"
+    },
+    "2": {
+      "source_sha256": "4c5ee48a7f085873cd0f122c9f6b1b1c4c5d41d95ab6ba36b51074def1d66cc5",
+      "status": "reviewed",
+      "translation": "随包详图表包含 OQ646790.1 上带源位置的碱基。取前 24 行，将各字符映射到自己的比对列，用 `register_ggchord_alignment()` 将已有的源坐标登记到字符图。在这个窗口中，前三个字符是位于 11,006–11,008 的 A、T、G。\n"
+    },
+    "3": {
+      "source_sha256": "f2f17c2db30001cda15bb27a9df3e7448d2f016afc16f3547ddbb094c3a808e2",
+      "status": "reviewed",
+      "translation": "## 在详图中读出八个真实碱基 {#zoom}\n"
+    },
+    "4": {
+      "source_sha256": "18d5496e596ca23cfa33557e08d9065ac2b15c483fa223704760c3642de5b1dd",
+      "status": "reviewed",
+      "translation": "选出第 9–16 个比对列，取这些列的源区间并指定 `level = \"residue\"`。下方面板放大 11,014–11,021 bp。可以读出 ATCCAAGG，再沿标示区域回到上排相同的八个位置。\n"
+    },
+    "6": {
+      "source_sha256": "993fc7bf2b8568d7e1a63216c40f020e95847f7c31ad8dd12e0917cd02ed3ed4",
+      "status": "reviewed",
+      "translation": "## 按导出尺寸决定详图层次 {#fit}\n"
+    },
+    "7": {
+      "source_sha256": "4a48d2e81b446350c2a9d016420873daf9bb60b4cf6324e41d12ddadb0c2aac1",
+      "status": "reviewed",
+      "translation": "采用 `level = \"auto\"` 时，可用字符和实测字形大小共同用于选择详图层次；较小的面板可能回到特征窗口。缺口占据比对列，却没有对应的源残基。换行后每个显示行各有实例。可按[残基位置](residue-positions.md)查询特定副本，也可沿[六面板案例](case-fusion.md)从基因组总览一直追踪到最后的碱基窗口。\n"
+    }
+  }
+}

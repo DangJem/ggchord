@@ -1,45 +1,60 @@
 {
-  "source_sha256": "abdae23a298fe0a65d2064bd4a227978f05338695d98401a1e7f3c9eced7d7ed",
+  "source_sha256": "0cc854f81f2613bc2a85a54c8883174c80a69c90eae012e0993b38991d892662",
   "blocks": {
     "0": {
-      "source_sha256": "e390c229f9dee34fc2a97809c02312d35cdd167dd45b40550b230299c3fa23c5",
+      "source_sha256": "f431c6aed46373f78a64eca2da5409d4cba134fce954ef3f58de42c6fd733cda",
       "status": "reviewed",
-      "translation": "四行分别显示已比对区间在整条序列上的位置。CDS 沿骨架标注，可将这些区间与基因排列顺序和方向对照。\n"
+      "translation": "哪些比对区间在平行的骨架上保持相同次序？先读四条参考各自的 bp 刻度，再沿连带查看各行之间的对应。\n"
     },
     "2": {
-      "source_sha256": "647b1b27743b54f4a06675810939d0090818b00090dc7c72159ff29cd2eee532",
+      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
       "status": "reviewed",
-      "translation": "## 绘制完整图 {#map}\n"
+      "translation": "## 完整图与 R 脚本 {#map}\n"
     },
     "3": {
-      "source_sha256": "ff7e06c9df2f3a5f7a2767c907d7b55bdcdb06c92256f6f815164a9a34efffe5",
+      "source_sha256": "31c5d1a07f5eb0afc25a986e5232a20d62d7afb9f26327efe99a9062adae9a3e",
       "status": "reviewed",
-      "translation": "该图使用 12 × 8 英寸画布、144 dpi。脚本返回绘图对象，可传给 `ggsave()` 按相同尺寸保存。\n"
+      "translation": "完整图使用 12 × 8 英寸画布、144 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
     },
     "6": {
-      "source_sha256": "84a540c546a282c8238972eface9931f272ce56681f6a8548bf82160a1d72e0e",
+      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
       "status": "reviewed",
-      "translation": "## 读图 {#reading}\n"
+      "translation": "## 沿图追踪来源记录 {#reading}\n"
     },
     "7": {
-      "source_sha256": "3d3806c29a78c2e8b93158835fc1cfd66a83d81bc95ced71fd1bbbe5b7c6d2a7",
+      "source_sha256": "5dd13d437d87e978682bd299591d037dfb8f2a785867afc584e350b82383576f",
       "status": "reviewed",
-      "translation": "七条精选 HSP 连接相邻行，另一个图层绘制三条跨行的长程连带。跨越中间行的连带用虚线描边，相邻行之间的连带用实线描边。沿带子两端读取来源坐标，再用附近的 CDS 箭头和标签识别特征。\n"
+      "translation": "从相邻两行间一条实线轮廓的连带开始。沿两侧边缘观察原始区间在各条参考上的长度，再找一条跨越中间行的虚线轮廓。绕行使远距离连接便于辨认，其端点仍对应原来的来源区间。\n"
     },
-    "9": {
+    "8": {
+      "source_sha256": "c99acbf55aa29eee6b51496088b7de4bfda82408c21d8e9a6373b5532166b60b",
+      "status": "reviewed",
+      "translation": "在一行内以 10,000 bp 比例尺比较距离。CDS 箭头给出链向和基因次序，连带使用单独的一致性图例。即使文字为避让而移开，标签仍关联原有 CDS。\n"
+    },
+    "10": {
+      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
+      "status": "reviewed",
+      "translation": "## 先试画简图 {#small-example}\n"
+    },
+    "11": {
+      "source_sha256": "d48cb63076e01001bdbd3fec3067db8a1109a1deec571dc9f0e2885f16ef8f4d",
+      "status": "reviewed",
+      "translation": "在[双行示例](collinear.md)中先比较一对序列，再回到完整图查看跨行连接。\n"
+    },
+    "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
       "status": "reviewed",
       "translation": "## 来源记录与展示选择 {#inputs}\n"
     },
-    "10": {
-      "source_sha256": "e1ef561148d5d12309fe26002a2d2b36126c7f52264920f7abed7f4ebff16957",
+    "15": {
+      "source_sha256": "c8b7a3bd9fc9229f5ac6ada7ea6327da7874c0aca060d7956b4fbf39efd328dd",
       "status": "reviewed",
-      "translation": "共线性子集含 16 条 CDS。两张连接表保留相同的六个端点字段，可独立配置样式与走线。改变行序或间距后，应重新查看跨行带的走线，并核对两端仍对应原始区间。\n"
+      "translation": "脚本使用 `flagship_comparison_example$collinear`。七条 HSP 连接相邻行，另有三条跨行。四条参考的全长和选中的 16 条 CDS 与[双列案例](case-sankey.md)相同；行序决定哪些连接需要跨行。\n"
     },
-    "11": {
-      "source_sha256": "839d437ba8e58da1305babc6316f4a661661e2a2f8ab6fc79e1714e1c0495a78",
+    "16": {
+      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
       "status": "reviewed",
-      "translation": "[从两行序列的比较开始](collinear.md) · [在双列图查看相同区间](case-sankey.md)\n"
+      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
     }
   }
 }

@@ -225,7 +225,8 @@
     "dpi": 120,
     "caption": {
       "en": "Three observed alignments join intervals on two full-length sequences."
-    }
+    },
+    "preview_page": "collinear"
   },
   "first-radial": {
     "kind": "plot",
@@ -234,7 +235,8 @@
     "dpi": 120,
     "caption": {
       "en": "Two observed HSPs share a query spoke and reach different subject spokes."
-    }
+    },
+    "preview_page": "radial-synteny"
   },
   "first-sankey": {
     "kind": "plot",
@@ -243,7 +245,8 @@
     "dpi": 120,
     "caption": {
       "en": "Three alignments link the query interval in one column to the subject interval in the other."
-    }
+    },
+    "preview_page": "sankey"
   },
   "first-circular": {
     "kind": "plot",
@@ -261,7 +264,8 @@
     "dpi": 120,
     "caption": {
       "en": "An alignment segment connects the paired start and end coordinates."
-    }
+    },
+    "preview_page": "dotplot"
   },
   "first-fusion": {
     "kind": "plot",
@@ -390,7 +394,8 @@
     "caption": {
       "en": "pETDuet-1 · 20 features and 54 labelled cut positions"
     },
-    "background": "#FFFCF5"
+    "background": "#FFFCF5",
+    "preview_page": "plasmid-catalog"
   },
   "map-donr": {
     "kind": "plot",
@@ -469,7 +474,8 @@
     "dpi": 144,
     "caption": {
       "en": "The pUC19 ring spans all 2,686 bp."
-    }
+    },
+    "preview_page": "circular"
   },
   "dotplot-pair": {
     "kind": "plot",
@@ -487,7 +493,8 @@
     "dpi": 144,
     "caption": {
       "en": "A circular MT108731.1 overview beside a linear view of both references."
-    }
+    },
+    "preview_page": "fusion"
   },
   "link-midpoints": {
     "kind": "plot",
@@ -571,5 +578,194 @@
       "en": "Green arrows mark the selected coding sequences along both backbones."
     },
     "preview_page": "chord"
+  },
+  "start-comparison": {
+    "kind": "plot",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "en": "One HSP joins the two complete reference sequences."
+    }
+  },
+  "reader-reverse-paf": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "en": "Reverse-strand PAF targets retain their file boundaries and strand."
+    }
+  },
+  "evidence-members": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "en": "The first summary contains the observations from source rows 2 and 1."
+    }
+  },
+  "focus-annotation": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "en": "The lacZα interval has the same strand in its local window."
+    }
+  },
+  "alignment-gaps": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "en": "Alignment column 343 is a gap. Fragment position 343 appears in the next column."
+    }
+  },
+  "wrapped-position-query": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "en": "Source base 11,027 is on the displayed line for columns 21 to 40."
+    }
+  },
+  "measured-stages": {
+    "kind": "data",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "en": "The observed ribbon layer reports the availability of each requested stage."
+    }
+  },
+  "chord-gene-lanes": {
+    "kind": "plot",
+    "width": 7,
+    "height": 5.8,
+    "dpi": 144,
+    "caption": {
+      "en": "OR222515.1 adds observed plus- and minus-strand genes to the two reference arcs."
+    }
+  },
+  "chord-scoped-colours": {
+    "kind": "plot",
+    "width": 8,
+    "height": 6.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Start positions label the first CDS on each reference. Gene fill reads strand and ribbon fill reads identity."
+    }
+  },
+  "circular-split-origin": {
+    "kind": "plot",
+    "width": 6,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "en": "The T7 promoter occupies 17 bases before the origin and two after it on pETDuet-1."
+    }
+  },
+  "circular-primer-sites": {
+    "kind": "plot",
+    "width": 6,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "en": "The two annotated M13 binding intervals flank the EcoRI recognition site in pUC19."
+    }
+  },
+  "circular-cut-detail": {
+    "kind": "plot",
+    "width": 8,
+    "height": 3.6,
+    "dpi": 144,
+    "caption": {
+      "en": "Recognition spans bases 396–401. The two cuts lie after bases 396 and 400."
+    }
+  },
+  "circular-gc-overlay": {
+    "kind": "plot",
+    "width": 7,
+    "height": 6,
+    "dpi": 144,
+    "caption": {
+      "en": "Columns and a line share the same ring and percentage domain on pUC19."
+    }
+  },
+  "dotplot-flip-axis": {
+    "kind": "plot",
+    "width": 7,
+    "height": 4.5,
+    "dpi": 144,
+    "caption": {
+      "en": "Reversing just the subject axis turns the same rising HSP into a falling segment."
+    }
+  },
+  "dotplot-length-filter": {
+    "kind": "plot",
+    "width": 8,
+    "height": 5.4,
+    "dpi": 144,
+    "caption": {
+      "en": "The 1,000-column threshold retains two observed HSPs of 24,856 and 4,412 columns."
+    }
+  },
+  "dotplot-observed-pairs": {
+    "kind": "plot",
+    "width": 8,
+    "height": 6.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Six of the sixteen ordered sequence pairs contain the 32 supplied HSPs."
+    }
+  },
+  "fusion-scales-and-guides": {
+    "kind": "plot",
+    "width": 9,
+    "height": 5,
+    "dpi": 144,
+    "caption": {
+      "en": "Both views train the accession colour scale together and collect their outside legend."
+    }
+  },
+  "fusion-auto-interval": {
+    "kind": "plot",
+    "width": 8,
+    "height": 7,
+    "dpi": 144,
+    "caption": {
+      "en": "The automatically derived detail spans both M13 annotations on the circular pUC19 overview."
+    }
+  },
+  "fusion-manual-interval": {
+    "kind": "plot",
+    "width": 8,
+    "height": 7,
+    "dpi": 144,
+    "caption": {
+      "en": "A manually prepared detail draws only the two primer-binding annotations in the same window."
+    }
+  },
+  "fusion-character-window": {
+    "kind": "plot",
+    "width": 9,
+    "height": 4.5,
+    "dpi": 144,
+    "caption": {
+      "en": "Eight observed letters from OQ646790.1 appear below their 24-column context."
+    }
+  },
+  "guide-four-views": {
+    "kind": "plot",
+    "width": 10,
+    "height": 7.6,
+    "dpi": 144,
+    "caption": {
+      "en": "One observed HSP shown on arcs, rows, spokes and columns."
+    }
   }
 }

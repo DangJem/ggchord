@@ -1,25 +1,35 @@
 {
-  "source_sha256": "0a374ba840ef1fcdc5eb025c31e9e06872bf669f1f0124ba211d24c421baa85a",
+  "source_sha256": "c2f520d1f5aad602b3ef207189394154226b101eaa40db5b88ee3145e3257d7f",
   "blocks": {
-    "1": {
-      "source_sha256": "4a8399e40950dedbb3a1b97b6276a39c2c037846e9e85e8e4baacb3f8c28f201",
+    "0": {
+      "source_sha256": "6bdc6dd48d879fdd2e87e078744b79676160b80bb3c562c0ce3354778a20a854",
       "status": "reviewed",
-      "translation": "## 数据与图稿 {#sources}\n"
+      "translation": "本手册的可复现图使用有来源记录的序列、注释、比对和信号。各案例列出输入，并说明读取之后的展示取舍。\n"
     },
     "2": {
-      "source_sha256": "5ebe0ac9e9b0aefb018ed84d16a959bb9b2b6213650bbe5d16f9f7ff6b6ed881",
+      "source_sha256": "a395f4371492190e247db76ad8bd1910d991ab1f487647ec02df81bd19077684",
       "status": "reviewed",
-      "translation": "[数据与视觉资产来源](../ASSET-SOURCES.md)记录了序列、注释目录和 ggchord 图稿的来源。要追查某张图的输入和绘图代码，可从[案例图库](gallery.md)打开对应条目。\n"
+      "translation": "## 从一张图追溯来源 {#sources}\n"
+    },
+    "3": {
+      "source_sha256": "e51cacf087acf234ca1509961289cf73efecf3b03596db37347e39dcd4915601",
+      "status": "reviewed",
+      "translation": "从[图库](gallery.md)选一张完整图并下载 R 脚本。案例列出随包数据对象及使用的子集。[输入清单与校验和](../../data-raw/flagship-data-sources.tsv)标明完整案例使用的文件，[数据选取脚本](../../data-raw/generate_flagship_data.R)记录过滤与排序。其他教程输入可查[教学数据来源](../../data-raw/website-data-sources.tsv)。\n"
     },
     "4": {
-      "source_sha256": "89a19b405f7d2a7193cbe3b5c014ff47459882a092ce9d43c7030635a9b79f4d",
+      "source_sha256": "0a6b074e89464639a927d4f0ea074bb4569aac43e14877fe9eca59f57e8a8218",
       "status": "reviewed",
-      "translation": "## 反馈问题 {#feedback}\n"
+      "translation": "[图稿与数据来源](../ASSET-SOURCES.md)列出 ggchord 原画以及网站资产的来源和许可证。[配套包源码](../../)包含示例所用的代码及随包安装的质粒绘图配方。\n"
     },
-    "5": {
-      "source_sha256": "621d646f787db76a3d02f1d1bfc4e15ae32428001fbd9fd5a3dd5a58b4d557ee",
+    "6": {
+      "source_sha256": "8f478006d6c9316fdc310b2ce96dd06b2b825de1287e543a48a128c6dd1899f0",
       "status": "reviewed",
-      "translation": "请提供能复现问题的最小输入、R 代码和 `packageVersion(\"ggchord\")` 的结果。反馈绘图问题时，请附上图片并注明预期宽高。[在 GitHub 上反馈](https://github.com/DangJem/ggchord/issues)\n"
+      "translation": "## 反馈可复现的问题 {#feedback}\n"
+    },
+    "7": {
+      "source_sha256": "296b15e46d5b3a7bdfe64c1af786d707158312b7a60355a600defaa28e96a2d8",
+      "status": "reviewed",
+      "translation": "请附上可复现现象的最小输入、单位、绘图代码及 `packageVersion(\"ggchord\")` 的结果。对位置或裁切问题，请同时提供输出宽高、设备和实际成图。对比对方向的问题，请提供查询和目标端的原始起止值及链向字段。[反馈问题](https://github.com/DangJem/ggchord/issues)\n"
     }
   }
 }

@@ -1,10 +1,10 @@
 {
-  "source_sha256": "2308434d4c1f328f4292c8e2a064a142c84986a6a218cb2aa19e726f79aafedf",
+  "source_sha256": "c1f1cefba9b9a99ff8dc3639755d069bc9745aadf4ee67837c20dcd979b71ebd",
   "blocks": {
     "0": {
-      "source_sha256": "20434aaa9866a7879edf8021b1e839746bd25ba425ad5521570abd32f2adf61e",
+      "source_sha256": "250c088a6c5672b5897161fa41c0835bf9e1a60dce52424a829984e5032eaa17",
       "status": "reviewed",
-      "translation": "本图集将同一套注释图层用于十三条参考序列。可从表中选择一条记录，或在完整图旁复制可独立运行的代码。图集通常使用 10 × 8 英寸画布、110 dpi。注释较密的 pETDuet-1 使用 11 × 9 英寸画布，分辨率相同。\n"
+      "translation": "从十三条完整环形参考中任选一条。表中依次列出全长、区间特征数、独立参考引物数和所选限制性位点记录数。末列按切口边界去重计数。\n"
     },
     "2": {
       "source_sha256": "d6f8cffc29596de602f8ccab487928b51d32d3c76792c6cffff215019cd46222",
@@ -87,89 +87,149 @@
       "translation": "| [pSpCas9(BB)-2A-GFP (PX458)](#catalogcas) | 9288 | 19 | 0 | 4 | 4 |\n"
     },
     "18": {
-      "source_sha256": "2a1434db6d7d0ef1ef19549894e85070bdcb57f5e1655ee27f17a855086d195f",
+      "source_sha256": "4ab1dfa879d9234101248a09b3c6ac4e113a092bd1bf5717dfcdbcd0e5edf0ab",
       "status": "reviewed",
-      "translation": "图集沿用各参考保存的酶集合和原先的展示选择。pETDuet-1 的参考文件没有选择酶集合，因此使用识别序列至少 6 bp 的单切酶集合。位点层保留两条链有记录的切口。外侧标签按上链切口合并酶名，仅有下链切口时使用下链坐标。引物列统计独立参考引物。\n"
+      "translation": "每张完整图都有独立的 R 下载脚本。脚本从 `flagship_circular_example$references` 选取参考，使用同一份[绘图配方](../../inst/examples/plasmid-map.R)。普通图按 10 × 8 英寸、110 dpi 绘制，pETDuet-1 按 11 × 9 英寸、110 dpi 绘制。[输入校验和](../../data-raw/flagship-data-sources.tsv)与[选取规则](../../data-raw/generate_flagship_data.R)可用于核对图集的来源。\n"
     },
     "19": {
-      "source_sha256": "ba17d6cae11c5c9ef5094ffabf4074625b1a02ceeb938099184d516fb1ea5125",
+      "source_sha256": "b7f491efb54e9ed44826486d69d179da424bde1081cc469f7ff44bd09be87d5b",
       "status": "reviewed",
-      "translation": "骨架内侧的相邻特征名可分布在不同的文字轨道上。径向线与可见字符相交时，引线沿特征所在的径向接到该字符旁。自动内向引线穿过其他标签时用虚线绘制。圈外特征名默认使用粗体，带底色的标签带有描边。\n"
+      "translation": "读圈外酶名时，沿引线找到上链切口边界；上链未知时使用下链切口边界。绘图配方合并同一边界的酶名，并保留各条来源记录的位点 ID。各参考所保存的筛选方案决定位点的选取，pETDuet-1 使用记录中识别长度至少六个碱基的单切酶筛选方案。\n"
     },
     "21": {
       "source_sha256": "40ed268a44b927ad12580c3cf127cd146f5ccfd0301c21649a2c931410bd1936",
       "status": "reviewed",
       "translation": "## pSB1C3 {#catalogpsb}\n"
     },
-    "24": {
+    "22": {
+      "source_sha256": "80aa009d9a2b97cd99ec7fde33af1a6e1ffcae6d2c37e0a12b6048453aca6f55",
+      "status": "reviewed",
+      "translation": "分别追踪两条独立参考引物的注释。它们的方向与 bp 跨度可同 33 个切口边界标签分开读取。\n"
+    },
+    "25": {
       "source_sha256": "ccf57a2f7852d88760060604e3fa80f53398ca6429183d535bb17f8e1780c914",
       "status": "reviewed",
       "translation": "## pUC19 {#catalogpuc}\n"
     },
-    "27": {
+    "26": {
+      "source_sha256": "d0b5e30f6087db06c95b9b0369f4858d7f4d7c13f0d4c65731627f8bc223b2e7",
+      "status": "reviewed",
+      "translation": "对照 lacZα 箭头与圆形坐标轴。[pUC19 完整案例](case-circular.md)逐步解读同一幅图中的九条特征及 33 个切口边界标签。\n"
+    },
+    "29": {
       "source_sha256": "d307953401431159e4c987b23bca8e898ac0a9238cf3cce69ba32828111bf837",
       "status": "reviewed",
       "translation": "## pBR322 {#catalogpbr}\n"
     },
     "30": {
+      "source_sha256": "aff2444a2ed24533261fc3cd97aef874d3be57fde21f82d7c41c382b52059aa5",
+      "status": "reviewed",
+      "translation": "六条区间之间留出的位置便于将骨架刻度与圈外文字对照。47 条所选位点记录对应 42 个不同的边界位置。\n"
+    },
+    "33": {
       "source_sha256": "73345e2d2276d97161b94ce6650341a18d406d96c7dc9a62289c44c0281185ac",
       "status": "reviewed",
       "translation": "## pBluescript II SK(+) {#catalogblue}\n"
     },
-    "33": {
+    "34": {
+      "source_sha256": "12e472a1d3f681eaf7c33ed495b5ccaff13edca94e7d39a98180b53fa97d5071",
+      "status": "reviewed",
+      "translation": "先在圆心读取参考全长，再从外侧文字沿引线回到环上。文字为便于阅读而留出的距离可以与来源切口之间的距离不同。\n"
+    },
+    "37": {
       "source_sha256": "c0d35094b70c107c4afad675eb6f5e805394069af2ce057728025c9977e3c199",
       "status": "reviewed",
       "translation": "## pET-28a(+) {#catalogpet}\n"
     },
-    "36": {
+    "38": {
+      "source_sha256": "7191b237756fff24611ab4201dc9ed091e7872fc86639bac7119acc2b6a38f4c",
+      "status": "reviewed",
+      "translation": "读取短区间时沿文字引线回到相应轨道，来源表分别保留十六个特征各自的起点与终点。\n"
+    },
+    "41": {
       "source_sha256": "ab9db4df90f28e44ce89294d4de6f8b07188c19ae7fc4bc66ea27a37c73a7d3b",
       "status": "reviewed",
       "translation": "## pETDuet-1 {#catalogduet}\n"
     },
-    "39": {
+    "42": {
+      "source_sha256": "1c692c4064028eebe6023bd7511fae10150a375a1632dd43459b14dcebb81b23",
+      "status": "reviewed",
+      "translation": "较宽的 11 × 9 英寸画布容纳二十条特征、五条参考引物和 54 个带标签的切口边界。本图集使用 58 条所选位点记录，README 的密集型 pETDuet-1 示例单独选用了 139 条。\n"
+    },
+    "45": {
       "source_sha256": "dd9ea0a71ea5cc2b941611f4657db6614139e6f6ba2c948af96914b2e670dd02",
       "status": "reviewed",
       "translation": "## pDONR221 {#catalogdonr}\n"
     },
-    "42": {
+    "46": {
+      "source_sha256": "f58916d7514fe4521fcefb8146d649261504eaadcef0e2a9d3d89720c6c3a522",
+      "status": "reviewed",
+      "translation": "先读内侧轨道上的区间，再看圈外的 42 个切口位置。切口边界重合的酶名会共用一条标注。\n"
+    },
+    "49": {
       "source_sha256": "19d42676b1e892d3c9f3ee68fd81de3ddd1c8e1a50807c73b1969a118cf5f724",
       "status": "reviewed",
       "translation": "## pcDNA3.1(+) {#catalogpcdna}\n"
     },
-    "45": {
+    "50": {
+      "source_sha256": "34d507022c38a90910d45627e16c43c11dc4d463ce4a66123cebe4d62d791ea5",
+      "status": "reviewed",
+      "translation": "十三条区间特征与 51 条限制性位点记录采用不同的位置类型。即使多个位点共用圈外文字，上表仍逐条统计来源记录。\n"
+    },
+    "53": {
       "source_sha256": "1fc9a0932ef1ced2e4b5c5546f5e7e72bce1bc9a4467f1e01b377e8ee0ea55eb",
       "status": "reviewed",
       "translation": "## pTRE-Tight-BI {#catalogtre}\n"
     },
-    "46": {
-      "source_sha256": "cbfaee75d1b94c05ae4b64546da1eee53c713d2de62ffb5937c504a87aeff452",
+    "54": {
+      "source_sha256": "839ee4ea048be0953bc79811afb6fec574940e80a7de88495515371d2aa0cf06",
       "status": "reviewed",
-      "translation": "双向 TRE 启动子以区间显示。示例表保留其来源链向。\n"
+      "translation": "找到标有双向 TRE 启动子的区间，将记录中的链向与显示形状对照，并在参考刻度上分别定位区间两端。\n"
     },
-    "49": {
+    "57": {
       "source_sha256": "d259139f3a146d6cceeb164e393fd2a3ada41e9707e47654243fccc6724665f0",
       "status": "reviewed",
       "translation": "## pTRIPZ {#catalogtripz}\n"
     },
-    "52": {
+    "58": {
+      "source_sha256": "7a1585f3552c2ede4c4dee57b195600f05ebd624558e15cacd8aa255e01cfc9e",
+      "status": "reviewed",
+      "translation": "33 条区间中有多个名称要共同排布。脚本按特征 ID 为 tet operator 选用圈外标签，沿引线可以回到原轨道上对应的区间。\n"
+    },
+    "61": {
       "source_sha256": "9c4405b4fd0d74f4e5c913c3871dbcad4dac0a3e2e57deb5a03aae112985d594",
       "status": "reviewed",
       "translation": "## pCAMBIA1300 {#catalogcambia}\n"
     },
-    "55": {
+    "62": {
+      "source_sha256": "0dede5d2bdb6b934fbe10e2f2f0de5f18d445bf1f1ebb42d0dc23601de31af16",
+      "status": "reviewed",
+      "translation": "用 8,959 bp 骨架刻度定位一个特征标签，再从邻近的圈外酶名沿引线回到切口。两类注释即使在页面上接近，也可能对应不同类型的来源位置。\n"
+    },
+    "65": {
       "source_sha256": "333528de2afaabffccedfb7fa825d0cd0c33782b4eb897f8b9fdd3ff3ee344fe",
       "status": "reviewed",
       "translation": "## pEarleyGate 201 {#catalogearley}\n"
     },
-    "58": {
+    "66": {
+      "source_sha256": "d44cc50840adb14b3417e0e4e12dd58226c833341fd7b9bc5e24975a0a539dcf",
+      "status": "reviewed",
+      "translation": "在名称密集的扇区中，逐条追踪短引线以识别本体。即使极短区间在当前尺寸上仅占很小的标记，来源分段的端点与链向仍可查阅。\n"
+    },
+    "69": {
       "source_sha256": "db13e47b80b03ab0d34a5ab81494b0bec6aac67da6e598e3f750fe9b58d93f84",
       "status": "reviewed",
       "translation": "## pSpCas9(BB)-2A-GFP (PX458) {#catalogcas}\n"
     },
-    "60": {
-      "source_sha256": "ef9fd796f3683ffcc2db048d287593a1972351bd6d787dc93436c6fec56ffdfe",
+    "70": {
+      "source_sha256": "9541681d534e10f2c01c985e90f22aeb56352d664343d230d5d4fdbeac394769",
       "status": "reviewed",
-      "translation": "[单序列圆图指南](circular.md) · [阅读 pUC19 的各层](case-circular.md)\n"
+      "translation": "此图选中的四条限制性位点记录占据四个边界，可见注释名主要来自十九条区间特征。可与 pETDuet-1 更密集的圈外文字分布对照。\n"
+    },
+    "72": {
+      "source_sha256": "0edbecd3a8cd3675480e24190507d682ac2fa9d5f6873194e970e159b7c03be2",
+      "status": "reviewed",
+      "translation": "[绘制单序列骨架](circular.md) · [解读 pUC19 图层](case-circular.md)\n"
     }
   }
 }

@@ -1,23 +1,33 @@
-The radial map places four full-length sequences on separate spokes. It uses the same 12 HSPs and 20 CDS as the chord case, so the two geometries can be compared directly.
+Choose one of the four spokes and trace its alignments to the other references. The spoke view and the [chord case](case-chord.md) use the same 12 HSPs and 20 CDS.
 
 <a id="map"></a>
 
-## Draw the full map {#map}
+## Full figure and R download {#map}
 
-The figure uses a 12 × 10.5 in canvas at 144 dpi. The script returns the plot so you can pass it to `ggsave()` at the same size.
+The full-size figure uses 12 × 10.5 in at 144 dpi. Open the image to read the labels, or run its script with the [matching package](../../) to reproduce the plotted object.
 
 {{example:case-radial}}
 
 <a id="reading"></a>
 
-## Read the figure {#reading}
+## Follow the evidence {#reading}
 
-A coloured sequence backbone carries its own bp scale. The arrow and label beside it locate a CDS. For ribbons between non-neighbouring spokes, the outward bend gives the connection room to pass around intermediate spokes.
+Read from the sequence name towards the inner end of a spoke. Use that spoke’s ticks to find a CDS or a ribbon endpoint. The solid outline joins neighbouring spokes. A dashed outline joins non-neighbours and bends outward past an intervening spoke.
+
+Match the MT108731.1–MT118296.1 band to the chord view. The stored directions differ between the displays. At both ends the original reference ID and bp interval remain available, so the geometry can be compared with the alignment record.
+
+<a id="small-example"></a>
+
+## Try a smaller example {#small-example}
+
+Use the [spoke example](radial-synteny.md) to compare the query with a second subject. Match its backbone colours with the Reference legend.
+
+{{preview:first-radial}}
 
 <a id="inputs"></a>
 
 ## Source records and display choices {#inputs}
 
-Use the stored orientation vector in `layout_sequences()`, which also controls the size of the central opening. Set `start_angle = 45` in `coord_radial_synteny()`. Ribbon curvature and the outward bend are controlled on the ribbon layer. The recorded endpoints remain in source coordinates.
+The script reads `flagship_comparison_example$radial`. Source order supplies the spoke neighbours. The plot starts at 45 degrees and leaves an inner opening; line type is mapped from the distance between spoke indices. Identity is read from ribbon fill.
 
-[First radial comparison](radial-synteny.md) · [Chord view of these sequences](case-chord.md)
+[Selection script](../../data-raw/generate_flagship_data.R) · [Input files and checksums](../../data-raw/flagship-data-sources.tsv)

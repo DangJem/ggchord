@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9456c205a5188d6f72ea190da2ce8bc1c3a0c526aa27fe89637b41c69a22682a",
+  "source_sha256": "b647605b1f6a09c9cd9b8c3acfe6b556ae7b547c75f9ebd00c48259a3f05fac6",
   "strings": {
     "0/title": {
       "source_sha256": "3a78695388b38b5cceefaf6796b0137877514593543b91af2752d5a17e3d736c",
@@ -7,9 +7,9 @@
       "translation": "首页"
     },
     "1/title": {
-      "source_sha256": "61e8d44ad423a4a0951b21b9d11440a1c23a881fe79335c367f63be251c64800",
+      "source_sha256": "23234d1b38ddae96b845c0090a9fcf22e00c0f46f50009fb1b6259a822dd3ce6",
       "status": "reviewed",
-      "translation": "开始使用"
+      "translation": "认识 ggchord"
     },
     "2/title": {
       "source_sha256": "94ec411fb9d7e5870d4c542b6321c0197176d2d77804d2bd1e2664fddf750066",
@@ -17,21 +17,16 @@
       "translation": "绘图指南"
     },
     "3/title": {
-      "source_sha256": "5646f1467a5827a5854bbf2316b7271cafbf811a4df12062956177a8a29be39c",
+      "source_sha256": "177b2f57f590dd4964cfa3c8b52b398609c2bc0bb02c70b09f3ecdc9d50f321d",
       "status": "reviewed",
-      "translation": "数据与操作"
+      "translation": "数据与机制"
     },
     "4/title": {
-      "source_sha256": "8a8b68ec7d86a8c63ecf86867207231b9a3af89f2a1e328803c2f28053551b49",
-      "status": "reviewed",
-      "translation": "案例图库"
-    },
-    "5/title": {
       "source_sha256": "484ee9bb6e51e328b73f0db584c797bccfccf6c93a3b1157ec160f5d5950ff0d",
       "status": "reviewed",
       "translation": "API 参考"
     },
-    "6/title": {
+    "5/title": {
       "source_sha256": "d8b267a5dc4c5079256cf92eb38ae9dd62b00a99c3cbbbbdcc5021592ac16f8b",
       "status": "reviewed",
       "translation": "项目信息"

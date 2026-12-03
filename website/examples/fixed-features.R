@@ -8,6 +8,9 @@ features <- record$features |>
 
 ggchord(record$seq_data) +
   geom_seq(geometry = "double", thickness = 1.3, show.legend = FALSE) +
-  geom_feature(data = features, fill = "#2B7580", position = position_feature_stack(base_position = position_offset(-3), direction = "negative")) +
+  geom_feature(
+    data = features, fill = "#2B7580",
+    position = position_feature_avoid_overlap(side = "negative", clearance = 3)
+  ) +
   coord_circular() +
   theme_ggchord_minimal()

@@ -1,21 +1,19 @@
-To compare positions along two genomes, lay their backbones on parallel rows. Start with the two phages and the single local alignment (HSP) from the [chord diagram](chord.md).
+Use parallel backbones when gene order or distance along a sequence is the main question. Find the two phages from the [chord diagram](chord.md) and read their coordinates from left to right.
 
-<a id="draw"></a>
+## Find the original HSP on two rows {#draw}
 
-## Locate one alignment on two rows {#draw}
-
-Select the first HSP from MT108731.1 to MT118296.1. The ribbon layer reads its four endpoints. Changing the last line to `coord_collinear()` gives each reference its own horizontal axis in bp.
+Keep the same query, subject and four endpoints. `coord_collinear()` puts each reference on its own line. With proportional lengths the lower row is about half as long as the upper row; the subject end of the long band nearly reaches its right end.
 
 {{example:views-collinear}}
 
-The upper interval runs from 26,298 to 51,139 bp. The lower one runs from 7,121 to 31,959 bp and nearly reaches the end of the 32,090 bp subject. The shorter lower backbone shows the difference in genome lengths.
+## Add the remaining alignments {#adapt}
 
-<a id="adapt"></a>
-
-## Keep every HSP for this ordered pair {#adapt}
-
-Keep the two accession filters and drop the one-row selection. Two shorter ribbons now lie to the left of the long ribbon. The narrowest links 20,376–20,677 bp on the query to 403–704 bp on the subject.
+Select all HSPs for the same ordered pair. Look left of the long ribbon: the narrowest band joins 20,376–20,677 bp to 403–704 bp. At this scale a short alignment can occupy only a few pixels. Use a source window to examine the interval at greater size.
 
 {{example:first-collinear}}
 
-Next, [read the first alignment along radial spokes](radial-synteny.md). To reverse a row or repeat a reference, try [sequence layout](multi-sequence-layout.md). The [four-genome case](case-collinear.md) adds CDS annotations and nonadjacent comparisons.
+## Read nonadjacent rows {#neighbours}
+
+In the [four-genome case](case-collinear.md), one layer connects adjacent rows and another draws longer-range relations. Trace both ends of an outer ribbon back to their own rows. If a row is reversed or moved, use its accession and tick labels to relocate each endpoint.
+
+Compare [equal visual lengths](multi-sequence-layout.md#length), then read these matches on [radial spokes](radial-synteny.md).

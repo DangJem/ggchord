@@ -1,30 +1,65 @@
 {
-  "source_sha256": "b009f9087265138c9db43a38dbb58d9ce4403b1b1dbb88f0506f6eb1bd0d994d",
+  "source_sha256": "90819f269523d7269f9f60fa2a7053efae96d88dbab6b3f3e7738339177ef774",
   "blocks": {
-    "1": {
-      "source_sha256": "48d1973fcdae3d339cadb434b59a6e9c5cd922dd7b71620215f51c9828c75619",
+    "0": {
+      "source_sha256": "13ae3c4333e776a7d5af15e5244175b0f9e1be24e1233ea75cf89e07e2901f7f",
       "status": "reviewed",
-      "translation": "## 核对第一个窗口 {#coordinates}\n"
+      "translation": "GC 百分比本身就是测量值；HSP 提供可用于计算覆盖率的区间。先分清文件中的一行属于哪一种。\n"
+    },
+    "1": {
+      "source_sha256": "27e58bec46113425b7458bfdaff7aa6b82577e24ca7cb932eeadb20aeef9d080",
+      "status": "reviewed",
+      "translation": "## 读取实测窗口的边界 {#coordinates}\n"
     },
     "2": {
-      "source_sha256": "d4ee289e62b7d4530ab107e2f2dcac71125886fd92f36e24233dca06f5c5ae80",
+      "source_sha256": "1761856911f9db1264656d1b50b1ba3392a7585bec246e6c3500adbc19ac72ba",
       "status": "reviewed",
-      "translation": "这份 pUC19 bedGraph 记录每个 100 bp 窗口的 GC 百分数，末窗较短。文件第一个区间是 `[0, 100)`。读取后，`chromStart, chromEnd` 保留文件边界，供绘图的坐标是 `start = 1, end = 100`。数值 60 表示 GC 为 60%。\n"
+      "translation": "随包 pUC19 bedGraph 记录的是 GC 百分比。首个窗口从 0 开始、至 100 之前结束。读表后，原文件边界和用于绘图的一基闭区间 1 至 100 并列保留，实测值为 60。最后一个窗口较短，到序列末端结束。\n"
+    },
+    "4": {
+      "source_sha256": "0f47e067416b092dd3209fae9d0367393edb866fae3f03fef4328ff57091405a",
+      "status": "reviewed",
+      "translation": "## 绘制实测信号 {#display}\n"
     },
     "5": {
-      "source_sha256": "6b1a29ba778914400622976012959a5c7c171f686dd2d384ad8649d858be2208",
+      "source_sha256": "cb88a6fbd601fba70e177a190e30b735a0e3abc3c665914717e4e9b76d2c7456",
       "status": "reviewed",
-      "translation": "## 选择信号的几何表示 {#display}\n"
+      "translation": "绘制覆盖整个区间的柱时，中点映射到 `x`，闭区间长度映射到 `width`，实测值映射到 `y`。连续色带则把实测值映射到 `fill`。在数值轴或色键上注明单位。[共享轨带](tracks.md)示范折线与柱如何使用同一数值标度。BigWig 通过[可选的 rtracklayer 读取器](../../man/read_bigwig.Rd)得到相同的核心字段。文件里缺少的区间可能原本就没有测量值。\n"
     },
     "6": {
-      "source_sha256": "9c4f4d44a1ca43b27eecaa1ad8a9683982fa852c7a4555168be5cd63cdcd3484",
+      "source_sha256": "678a5b994d82f627a9cfe67d646f7c4cb07d304576816b9890ccb6b6a67e004a",
       "status": "reviewed",
-      "translation": "用 `geom_track_col()` 绘制覆盖实测区间的柱时，将区间中点映射到 `x`，一基闭区间的长度映射到 `width`，测量值映射到 `y`。如果用色带，可以在 `geom_track_tile()` 中设置每格的位置和宽度，再用 `fill = value` 映射颜色。在标度上注明测量单位。[叠加柱与折线](tracks.md)有使用这份数据的完整图。\n"
+      "translation": "## 根据实测区间计算覆盖率 {#coverage}\n"
     },
     "7": {
-      "source_sha256": "407242d625b0a4e987ffa8e9cc3eb8cd8b5451e9fbf25bbefb778697efcf4698",
+      "source_sha256": "18e47d6c9d281145f90f8016a1ec195e762787525583c4cec5d5e4cf67a308ee",
       "status": "reviewed",
-      "translation": "`read_bigwig()` 可从二进制信号文件读取相同的核心列。根据输入信号说明确定单位。若要计算一组区间占窗口的比例，应把原始区间交给[覆盖统计](tracks-statistics.md)。\n"
+      "translation": "在查询参考 MT108731.1 上先选取与 MT118296.1 的匹配，再对查询参考按 10,000 bp 分窗。窗口覆盖率等于至少被一条输入区间覆盖的不同碱基数除以实际窗长。两条匹配重叠的碱基在分子中计一次。\n"
+    },
+    "9": {
+      "source_sha256": "88e8f7639f8412cf0c0748d2909049f0c98f676a0a150298f8ea61169c6b8489",
+      "status": "reviewed",
+      "translation": "## 在同一标度上比较目标序列 {#domains}\n"
+    },
+    "10": {
+      "source_sha256": "66817bfe60b52384bd171a59105e97e41602960a3d7b61cb0b32dc7f331b176a",
+      "status": "reviewed",
+      "translation": "保留所有目标序列，按目标序列分面。各面板采用同一参考以及从零到一的数值标度。上下对照相同横向窗口，即可看出不同目标序列在该处的覆盖率差异。\n"
+    },
+    "12": {
+      "source_sha256": "ec7aae7bb9ec071b0642cbdaff62a636aac39ea5a6296e6eb366aa98faa30ec5",
+      "status": "reviewed",
+      "translation": "## 查验分母和贡献记录 {#members}\n"
+    },
+    "13": {
+      "source_sha256": "43f8750242614a6c58052ea02b90078a3eeea2bc6cccde7566c075ba35c2c5c2",
+      "status": "reviewed",
+      "translation": "导出具名图层的统计结果，查看 `covered`、`denominator` 和 `source_rows`。在这条全长 64,323 bp 的基因组上，最后一个窗口有 4,323 个碱基。若要计入重叠观测的重复贡献，可以计算平均深度，并单独说明其数值标度。\n"
+    },
+    "15": {
+      "source_sha256": "82c0c772d82318562fd76476d1a4b3478cf9f64911b135f1fe01ba90ee50efbf",
+      "status": "reviewed",
+      "translation": "[追踪五个阶段](diagnostics.md) · [选择实际输出尺寸](output.md)\n"
     }
   }
 }

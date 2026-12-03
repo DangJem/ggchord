@@ -1,45 +1,60 @@
 {
-  "source_sha256": "e5ffaa083006b0f068cf5e229ef4cfa8128ec1c0994158e57ad99907975df045",
+  "source_sha256": "27ad010abe4af2164ae24ced977b92414f99be8c7270d9e142c11ecd89f72133",
   "blocks": {
     "0": {
-      "source_sha256": "80ff62fea28b207b3bfc42b65e6fd8f2349f20f8167e57f27fad31048de6221d",
+      "source_sha256": "eaff21b9b5ac463351dd3d1320ed45479309648665c0df6cf42f87ffcfe7dea6",
       "status": "reviewed",
-      "translation": "四条来源序列都在左右两列出现。即使两个 accession 在行序中相距较远，也能从左列 query 端追踪到右列 subject 端。\n"
+      "translation": "从左列的查询区间追踪到右列的目标区间。四条来源序列都可以在两列出现，同一条参考序列在两列使用相同的标识和骨架颜色。\n"
     },
     "2": {
-      "source_sha256": "647b1b27743b54f4a06675810939d0090818b00090dc7c72159ff29cd2eee532",
+      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
       "status": "reviewed",
-      "translation": "## 绘制完整图 {#map}\n"
+      "translation": "## 完整图与 R 脚本 {#map}\n"
     },
     "3": {
-      "source_sha256": "974985a6279d71be7090d1de65aea9e0b4443197d3e8712b3054458598f27247",
+      "source_sha256": "8d775a691c26f9604584d980a24d7fca2a15e85d1b273cf6deed3c5cee849c0f",
       "status": "reviewed",
-      "translation": "该图使用 10 × 16 英寸画布、144 dpi。脚本返回绘图对象，可传给 `ggsave()` 按相同尺寸保存。\n"
+      "translation": "完整图使用 10 × 16 英寸画布、144 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
     },
     "6": {
-      "source_sha256": "84a540c546a282c8238972eface9931f272ce56681f6a8548bf82160a1d72e0e",
+      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
       "status": "reviewed",
-      "translation": "## 读图 {#reading}\n"
+      "translation": "## 沿图追踪来源记录 {#reading}\n"
     },
     "7": {
-      "source_sha256": "6105255c0f6873a9b5925beda64c169c2b830f795f31ce1fe1af83e73076c453",
+      "source_sha256": "2828149e5f485c960bf6f4f5bd061879fa2f184e391ad9396df9b119e212d4b3",
       "status": "reviewed",
-      "translation": "输入含十条精选 HSP 和 16 条 CDS。带的填色表示一致性百分比，箭头标出 CDS 的链方向，序列配色帮助识别两列中同一 accession 的副本。另一列中的同一序列为这些特征提供了第二个显示位置。\n"
+      "translation": "选一条带，先读左侧区间，再按右侧目标序列的刻度核对另一端。带端宽度反映该参考上的区间跨度。骨架在另一列重复出现，为同一条序列提供另一个显示位置。\n"
     },
-    "9": {
+    "8": {
+      "source_sha256": "c068b9c8c87aa7feb0519d954fb01f2cdee91fd0193bd898759e724648352c1c",
+      "status": "reviewed",
+      "translation": "两列的 CDS 名称均朝外排布。图中为这些标签指定了显示实例，因此改变列间距时，骨架与各自的标签一起移动。带在页面上的横向位置不表示数量或流量。\n"
+    },
+    "10": {
+      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
+      "status": "reviewed",
+      "translation": "## 先试画简图 {#small-example}\n"
+    },
+    "11": {
+      "source_sha256": "3971c69c82499bf0925cea7393135add9bb16d6596ca63f49f4b5c63194b4981",
+      "status": "reviewed",
+      "translation": "在[双列指南](sankey.md)中先画一对有序序列，按骨架颜色定位其查询副本和目标副本。\n"
+    },
+    "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
       "status": "reviewed",
       "translation": "## 来源记录与展示选择 {#inputs}\n"
     },
-    "10": {
-      "source_sha256": "06fa4812417bc96e728438e54d68f1547996eddaf396fec88b143ea48b3fa8ee",
+    "15": {
+      "source_sha256": "8468f860ec5c7014c97cb7779417e2c7563ff15b7b90b1b8ddc6018c2a08ab54",
       "status": "reviewed",
-      "translation": "相邻行和跨行连接均来自共线性图的展示子集。两列间距由 `layout_sequences()` 按毫米指定。两列共用序列及链向图例。若缩小导出宽度，先检查两列外侧的标签空间。\n"
+      "translation": "此图使用 `flagship_comparison_example$sankey`，沿用[平行行比较](case-collinear.md)中的七条相邻行 HSP、三条跨行 HSP，以及 16 条 CDS。换成双列布局后，输入表中的端点坐标仍可逐条对应。\n"
     },
-    "11": {
-      "source_sha256": "6e5490a665c2f6d9989c53bbedbe950ca6f21b36d75a607c5f7a27b5a844b396",
+    "16": {
+      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
       "status": "reviewed",
-      "translation": "[双列区间图读法](sankey.md) · [对照线性布局](case-collinear.md)\n"
+      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
     }
   }
 }

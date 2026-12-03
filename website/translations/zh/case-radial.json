@@ -1,45 +1,60 @@
 {
-  "source_sha256": "f97c93b506b68a211dfc20116fa414969b3c6f49e6725dc3bee4cd1b6ce06562",
+  "source_sha256": "7acbb7a9994b94cf1821dbfa7950fdc24e481d6dcf02a35bdd50be4035eb6dbd",
   "blocks": {
     "0": {
-      "source_sha256": "5fdd5bff443d1d5726c875d7f7a6656b15800603df83e7ad99681a8862ffa097",
+      "source_sha256": "43cfde2cc865e18623f6f1a8774f8abf6e22c61e78d74e0437e8ac23084ecc4d",
       "status": "reviewed",
-      "translation": "这张径向图在四根辐条上分别排列四条全长序列。输入与弦图案例相同，均为 12 条 HSP 和 20 条 CDS，可以直接对照两种布局。\n"
+      "translation": "任选一根辐条，沿其比对关系定位到其他参考序列。此图与[弦图案例](case-chord.md)使用相同的 12 条 HSP 和 20 条 CDS。\n"
     },
     "2": {
-      "source_sha256": "647b1b27743b54f4a06675810939d0090818b00090dc7c72159ff29cd2eee532",
+      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
       "status": "reviewed",
-      "translation": "## 绘制完整图 {#map}\n"
+      "translation": "## 完整图与 R 脚本 {#map}\n"
     },
     "3": {
-      "source_sha256": "4b02a1a1e3cc25035ab157bf00e239bb1e8bebac70eb7ddcba39a143a076b275",
+      "source_sha256": "289c63b020fd660169211a62635e78405dfff4021a5ddb33836f01b8c37f9403",
       "status": "reviewed",
-      "translation": "该图使用 12 × 10.5 英寸画布、144 dpi。脚本返回绘图对象，可传给 `ggsave()` 按相同尺寸保存。\n"
+      "translation": "完整图使用 12 × 10.5 英寸画布、144 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
     },
     "6": {
-      "source_sha256": "84a540c546a282c8238972eface9931f272ce56681f6a8548bf82160a1d72e0e",
+      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
       "status": "reviewed",
-      "translation": "## 读图 {#reading}\n"
+      "translation": "## 沿图追踪来源记录 {#reading}\n"
     },
     "7": {
-      "source_sha256": "7f6cd08c81e8eb344d3804a1558bbe79938b618b4d050c23a2bc5ec58c60bd07",
+      "source_sha256": "aaf228ee246e7838e224b7ed65c1af2a6f993ef0e346e5d83ca0daf48b8873fb",
       "status": "reviewed",
-      "translation": "每条彩色骨架有自己的 bp 刻度，旁边的箭头和标签给出 CDS 位置。连接非相邻辐条时，带子向外弯曲，为绕过中间辐条留出空间。\n"
+      "translation": "从序列名沿辐条向内读，利用这根辐条上的刻度寻找一条 CDS 或一个连带端点。实线轮廓连接相邻辐条；虚线轮廓连接不相邻的辐条，并向外绕过中间辐条。\n"
     },
-    "9": {
+    "8": {
+      "source_sha256": "3c6aaec8c82ead080ad711aeb1f537af2d25e9b60f4780774fd5fa6e8a5f152f",
+      "status": "reviewed",
+      "translation": "将 MT108731.1 与 MT118296.1 之间的连带同弦图对照。两幅图设置的显示方向有所不同，两端仍保留各自的参考标识和 bp 区间，可以回到同一条比对记录核查。\n"
+    },
+    "10": {
+      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
+      "status": "reviewed",
+      "translation": "## 先试画简图 {#small-example}\n"
+    },
+    "11": {
+      "source_sha256": "73036750d699976f5efc67f4ddba1c7e9ac5996c78752ce2ab97e44f831540e4",
+      "status": "reviewed",
+      "translation": "在[辐条示例](radial-synteny.md)中为查询序列增加第二条目标序列，使用 Reference 图例辨认骨架。\n"
+    },
+    "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
       "status": "reviewed",
       "translation": "## 来源记录与展示选择 {#inputs}\n"
     },
-    "10": {
-      "source_sha256": "2fdd6dc843ea8da33aee001bb2f0536d15b9252b50e93fc587cf8ba4019a7e4c",
+    "15": {
+      "source_sha256": "108643edbed480dacd07f2ef0f425e5b468f83d52247e25e8000eb5f6e5fb7df",
       "status": "reviewed",
-      "translation": "在 `layout_sequences()` 中使用随包记录的序列方向，并设置中央开口大小。在 `coord_radial_synteny()` 中用 `start_angle = 45` 旋转布局。连接带图层控制曲率和外拱，端点仍取原始坐标。\n"
+      "translation": "脚本读取 `flagship_comparison_example$radial`。参考次序决定辐条之间的相邻关系，此图从 45 度起排并留出中心空隙。轮廓线型按辐条之间的序位距离映射，连带填色表示比对一致性。\n"
     },
-    "11": {
-      "source_sha256": "f644d748feba420052ba3f74cae5ac6d1313af748b2cb12e1f87526131cfea86",
+    "16": {
+      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
       "status": "reviewed",
-      "translation": "[首张径向比较图](radial-synteny.md) · [同组序列的弦图](case-chord.md)\n"
+      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
     }
   }
 }

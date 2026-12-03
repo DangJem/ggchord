@@ -1,33 +1,25 @@
-A chord diagram wraps the sequence coordinates around a circle. Follow an arc to read positions along one reference. Follow a ribbon across the circle to find the corresponding interval on another reference. Each example below runs in a fresh R session with ggchord and dplyr installed.
+Start with two complete phage genomes. An arc measures positions along one genome. You can read their lengths before adding any observations.
 
-<a id="backbones"></a>
+## Place the two references on the circle {#backbones}
 
-## Draw the two references {#backbones}
-
-The first two phage genomes in the bundled sequence table are MT108731.1 (64,323 bp) and MT118296.1 (32,090 bp). Select those accessions so the figure contains exactly the sequences you will compare. The longer genome takes up about twice as much of the circle. At this stage the empty centre tells you nothing about how well the genomes match.
+Select MT108731.1 (64,323 bp) and MT118296.1 (32,090 bp) from the bundled reference table. `geom_seq()` draws the backbones and `coord_chord()` projects them onto arcs. The accession labels identify the arcs after they move. The longer arc occupies about twice the length of the shorter one.
 
 {{example:first-backbones}}
 
-<a id="draw"></a>
+Find 20,000 bp on both arcs. It lies much closer to the end of the shorter genome. An interval table alone cannot tell you where a genome ends; supply a complete length for every accession.
 
-## Join one pair of aligned intervals {#draw}
+## Locate a coding interval {#features}
 
-The first alignment for this pair is a local match, also called a high-scoring segment pair (HSP). It joins positions 26,298–51,139 bp on the query MT108731.1 to 7,121–31,959 bp on the subject MT118296.1. The two ends of the ribbon span those intervals on their respective arcs. The rest of each genome stays visible.
-
-{{example:first-chord}}
-
-<a id="features"></a>
-
-## Locate the coding sequences {#features}
-
-Keep the same references and the same ribbon. Add the selected coding sequences from the bundled annotation table to see which features lie inside or outside each ribbon end. Arrow direction comes from the original annotation in `source_strand`. The first arrow on MT108731.1 spans 13,064–14,554 bp on the plus strand, before the aligned interval begins.
+The CDS at 13,064–14,554 bp on MT108731.1 lies on the plus strand. [Add the first gene layer](chord-features.md) to place the arrow. The worked plot below includes the comparison interval as a landmark.
 
 {{example:first-features}}
 
-<a id="adapt"></a>
+## Trace one observed alignment {#draw}
 
-## Draw your own alignments {#adapt}
+The first HSP for this ordered pair connects 26,298–51,139 bp on the longer reference to 7,121–31,959 bp on the shorter one. Follow the edges of the ribbon and read both intervals against the ticks.
 
-Replace the reference table with one row per sequence and its full length. Give the ribbon layer the original endpoints on both references, retaining their order for reverse alignments. The [data guide](data.md#alignments) describes all six required columns and the optional identity field. To read the same pair left to right, continue to the [collinear guide](collinear.md). For a complete figure with multiple genomes, see the [four-genome chord map](case-chord.md).
+{{example:first-chord}}
 
-[Sequence layer](../../man/geom_seq.Rd) · [Ribbon layer](../../man/geom_link_ribbon.Rd) · [Chord coordinates](../../man/coord_chord.Rd)
+## Use your own references {#adapt}
+
+Supply `accver` and the complete `length` in matching units. Select observations by the same accession strings, including any version suffix. The [data tables](data.md) show these fields side by side. Continue to [strand and gene placement](chord-features.md).

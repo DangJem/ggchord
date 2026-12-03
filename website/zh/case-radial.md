@@ -1,23 +1,33 @@
-这张径向图在四根辐条上分别排列四条全长序列。输入与弦图案例相同，均为 12 条 HSP 和 20 条 CDS，可以直接对照两种布局。
+任选一根辐条，沿其比对关系定位到其他参考序列。此图与[弦图案例](case-chord.md)使用相同的 12 条 HSP 和 20 条 CDS。
 
 <a id="map"></a>
 
-## 绘制完整图 {#map}
+## 完整图与 R 脚本 {#map}
 
-该图使用 12 × 10.5 英寸画布、144 dpi。脚本返回绘图对象，可传给 `ggsave()` 按相同尺寸保存。
+完整图使用 12 × 10.5 英寸画布、144 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。
 
 {{example:case-radial}}
 
 <a id="reading"></a>
 
-## 读图 {#reading}
+## 沿图追踪来源记录 {#reading}
 
-每条彩色骨架有自己的 bp 刻度，旁边的箭头和标签给出 CDS 位置。连接非相邻辐条时，带子向外弯曲，为绕过中间辐条留出空间。
+从序列名沿辐条向内读，利用这根辐条上的刻度寻找一条 CDS 或一个连带端点。实线轮廓连接相邻辐条；虚线轮廓连接不相邻的辐条，并向外绕过中间辐条。
+
+将 MT108731.1 与 MT118296.1 之间的连带同弦图对照。两幅图设置的显示方向有所不同，两端仍保留各自的参考标识和 bp 区间，可以回到同一条比对记录核查。
+
+<a id="small-example"></a>
+
+## 先试画简图 {#small-example}
+
+在[辐条示例](radial-synteny.md)中为查询序列增加第二条目标序列，使用 Reference 图例辨认骨架。
+
+{{preview:first-radial}}
 
 <a id="inputs"></a>
 
 ## 来源记录与展示选择 {#inputs}
 
-在 `layout_sequences()` 中使用随包记录的序列方向，并设置中央开口大小。在 `coord_radial_synteny()` 中用 `start_angle = 45` 旋转布局。连接带图层控制曲率和外拱，端点仍取原始坐标。
+脚本读取 `flagship_comparison_example$radial`。参考次序决定辐条之间的相邻关系，此图从 45 度起排并留出中心空隙。轮廓线型按辐条之间的序位距离映射，连带填色表示比对一致性。
 
-[首张径向比较图](radial-synteny.md) · [同组序列的弦图](case-chord.md)
+[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)

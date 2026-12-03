@@ -1,45 +1,65 @@
 {
-  "source_sha256": "e4c702617db499df0179b8dc68a23eef1350ec6db1c09096427d07889616dfb2",
+  "source_sha256": "a128a98e911ab6053fc1a813d2a19061fe83749dff89bb3ecfc1a7da2f076bc2",
   "strings": {
     "plots/0/title": {
-      "source_sha256": "505636727e6e171a772014bb7157aa724af37df2f667c6cb8da2367b1f79b259",
+      "source_sha256": "139441b5e05cbb6b9661e2edac3baa874aff978a2b263243eba94529428d7b3b",
       "status": "reviewed",
-      "translation": "图形类型"
+      "translation": "多序列关系"
     },
-    "plots/0/subheading_before/fusion": {
-      "source_sha256": "c0266ecccf107a89ab2fb5239ed0886e9fec6c1294c909ab806469f549cc7c7d",
+    "plots/0/subheading_before/case-chord": {
+      "source_sha256": "936698aa19410efc088439217f04f509021920dc8e42c0438c6dee3ce1f21680",
       "status": "reviewed",
-      "translation": "多图组合"
+      "translation": "完整案例"
     },
     "plots/1/title": {
-      "source_sha256": "bf4a256cbbcd7b3f919112311b0cc409d72281792e50e71851e986e6ecdffedf",
+      "source_sha256": "8e89ea00d8a295af5d9641c6854745b0022a45268e5f0a89b3be758226ca26d7",
       "status": "reviewed",
-      "translation": "图层与外观"
+      "translation": "单序列圆图"
+    },
+    "plots/1/subheading_before/case-circular": {
+      "source_sha256": "936698aa19410efc088439217f04f509021920dc8e42c0438c6dee3ce1f21680",
+      "status": "reviewed",
+      "translation": "完整案例"
+    },
+    "plots/2/title": {
+      "source_sha256": "ba6f8f110ee920a34b17d4f370dc6ff64f2a93582960c86a192b40461cff5c02",
+      "status": "reviewed",
+      "translation": "序列比对点图"
+    },
+    "plots/2/subheading_before/case-dotplot": {
+      "source_sha256": "936698aa19410efc088439217f04f509021920dc8e42c0438c6dee3ce1f21680",
+      "status": "reviewed",
+      "translation": "完整案例"
+    },
+    "plots/3/title": {
+      "source_sha256": "383bf6010be40ff367e47e827a80780107dc23a52dc81b7ff1d5519eb10716f8",
+      "status": "reviewed",
+      "translation": "Fusion 多视图组合"
+    },
+    "plots/3/subheading_before/case-fusion": {
+      "source_sha256": "936698aa19410efc088439217f04f509021920dc8e42c0438c6dee3ce1f21680",
+      "status": "reviewed",
+      "translation": "完整案例"
     },
     "data/0/title": {
-      "source_sha256": "1544ff48d76c47ce5e9fa6525eb822ab98737bc4abefc6743ef1936c9b8e9a63",
+      "source_sha256": "82d7b5415f90ae140e418beb57af9afc3af867a544ddd47ee5be9588a52a02f8",
       "status": "reviewed",
-      "translation": "数据与文件"
+      "translation": "表格与文件"
     },
     "data/1/title": {
-      "source_sha256": "affd0cfbcc2377e47888ae10418881c93da98b13cb3756cf879c417dd50323fb",
+      "source_sha256": "9edd66bd04ce7012ed4d02647ac402e34b6146865a087ebb160c5940d46e06d0",
       "status": "reviewed",
-      "translation": "检查与输出"
+      "translation": "坐标与证据"
     },
-    "cases/0/title": {
-      "source_sha256": "0a9418a152d4355edc52e98d8bad40188c3d119e1615c102c1ebe6965e65d3e0",
+    "data/2/title": {
+      "source_sha256": "85a285829937381f8ccb0702d699ba97bfa4a70d1eac368863928f237b308333",
       "status": "reviewed",
-      "translation": "旗舰案例"
-    },
-    "cases/1/title": {
-      "source_sha256": "d8c1c607aa753fbce117cb8f40646f5020b9a211c42a16222ab55666a4b65e75",
-      "status": "reviewed",
-      "translation": "质粒图谱"
+      "translation": "绘图机制与输出"
     },
     "information/0/title": {
-      "source_sha256": "cc149190687e0c3fcc7a9ee1c83d2da2a0dbbd63a897daeb4f217f8f5b79388b",
+      "source_sha256": "e89b30aa1dc30a6ad8c34610689bede83b3ef645a24c3a84a0990826687fb735",
       "status": "reviewed",
-      "translation": "迁移"
+      "translation": "项目资源"
     }
   }
 }

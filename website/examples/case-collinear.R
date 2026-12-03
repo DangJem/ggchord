@@ -32,8 +32,11 @@ overview <- ggchord(comparison$seq_data) +
     alpha = 0.50) +
   cross_ribbons +
   geom_seq_arrow(aes(colour = accver), linewidth = 1.1) +
-  geom_gene(aes(fill = strand), data = genes, id = "genes",
-    position = position_strand(offset = 2.2), thickness = 2.2, colour = "#454842",
+  geom_gene(
+    aes(fill = strand, position_offset = case_when(
+      strand == "+" ~ 2.2, strand == "-" ~ -2.2, TRUE ~ 0
+    )),
+    data = genes, id = "genes", position = position_feature_offset(), thickness = 2.2, colour = "#454842",
     linewidth = 0.15) +
   scale_colour_manual(name = "Sequence", values = sequence_colours,
     guide = guide_legend(nrow = 1, order = 2)) +

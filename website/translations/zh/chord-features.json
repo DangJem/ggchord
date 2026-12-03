@@ -1,0 +1,45 @@
+{
+  "source_sha256": "21ab5e0f8f00c01b74cba189109fa4f799c83dd256d70bfece82db9dd0421488",
+  "blocks": {
+    "0": {
+      "source_sha256": "766116d94fc107208aa755468af14116eb93b53640b6b8df8c47f84907a20ee5",
+      "status": "reviewed",
+      "translation": "沿用[骨架图](chord.md)中的两条基因组，找出编码区间的位置及转录方向。\n"
+    },
+    "1": {
+      "source_sha256": "41fb0d1ed714d036ed8cf1711a1ec98387ec48d8e990c3d5fbcac894f6e4fc00",
+      "status": "reviewed",
+      "translation": "## 先读一条 CDS 记录 {#fields}\n"
+    },
+    "2": {
+      "source_sha256": "f6f8767b8e2c6d6211b7206960f7f0166ed9132a357ee2811ceeb9e752f40cc6",
+      "status": "reviewed",
+      "translation": "每条记录给出参考标识、包含两端的起止坐标及链向。在随包教学表中，`source_strand` 保存原注释的链向，作图时作为 `strand` 传给基因层。MT108731.1 的第一段 CDS 从 13,064 延伸至 14,554 bp，共 1,491 个碱基。\n"
+    },
+    "3": {
+      "source_sha256": "d234b0d862167be0e4205344ec170d76c8e4fe5caa04d01788197a18c2cb7490",
+      "status": "reviewed",
+      "translation": "## 分开两条链的基因 {#lanes}\n"
+    },
+    "4": {
+      "source_sha256": "29411497bfaa61c7a9b1e129da3d322119b1bd481ebccecd8d08e18b2f09c223",
+      "status": "reviewed",
+      "translation": "前两条噬菌体的教学子集仅含正链注释。加入随包的 OR222515.1，其正负链各有四条选定基因。`position_feature_by_strand()` 按链向分配局部通道。比较第三段弧上箭头的尖端，再沿该参考自己的刻度定位。\n"
+    },
+    "6": {
+      "source_sha256": "85da94cbe92c39858eb297f7f74e7a6e0e33dc747ba5b9bbd1c31365fe4abbd8",
+      "status": "reviewed",
+      "translation": "## 对照比对区间阅读基因 {#compare}\n"
+    },
+    "7": {
+      "source_sha256": "204659f3528bc348174b485b6759157bfbe9be189ba1f51a40bc91de16b7cb52",
+      "status": "reviewed",
+      "translation": "叠加第一条实测比对。起于 13,064 bp 的 CDS 位于查询端连带起点 26,298 bp 之前。需要另外的注释或比对证据，才能判断连带附近的基因与另一条序列上的哪个基因对应。\n"
+    },
+    "9": {
+      "source_sha256": "8b613d0d27854486cadb382313871bc15cf1c3a1c4109baffa68fab41e358810",
+      "status": "reviewed",
+      "translation": "下一步用同一组 HSP 绘制[位点连接和区间连带](multi-sequence-links.md)。\n"
+    }
+  }
+}

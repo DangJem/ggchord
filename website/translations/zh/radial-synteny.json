@@ -1,40 +1,45 @@
 {
-  "source_sha256": "76cd670fd0091360e91e3432ddcfa09f5b48a12802b00a833b5398b8071199fe",
+  "source_sha256": "adab1ddc096e175284956afa1a153985f94a9832a6f72ff629b23e5113ae8211",
   "blocks": {
     "0": {
-      "source_sha256": "4b3cc83da66df91cad6ed5c13bf8f70c72569c98eddf7d81cccf73b2a43c5331",
+      "source_sha256": "dc39f32dc151f9a8edcfdc993dfcd1dc6a6032768d59921c37e9e3d1dfaf7431",
       "status": "reviewed",
-      "translation": "在径向共线性图中，每条参考序列占一根直辐条，有自己的位置刻度。沿连接带找到两端所在的辐条，即可读出对应区间。\n"
+      "translation": "每根辐条给一条序列提供直线刻度，参考之间留出空区。要从一条查询序列追踪多个目标，可从这种布局入手。\n"
+    },
+    "1": {
+      "source_sha256": "cdaa9cdec8ffd7f7121d7eef9a2d09f6c245d4dada7d6644a97ad6144ef5386d",
+      "status": "reviewed",
+      "translation": "## 沿连带找到两根辐条 {#draw}\n"
     },
     "2": {
-      "source_sha256": "f180b4c0b0330e690be1544caf08bf307530c2b561536b333b9b62c693366c52",
+      "source_sha256": "077b277e9c6bb21c6ca770844bcf213764193d184c1028883c06df878b62bdb3",
       "status": "reviewed",
-      "translation": "## 在两根辐条上读取一条 HSP {#draw}\n"
+      "translation": "先选两条完整的噬菌体及其第一条 HSP。箭头指示各显示骨架的行进方向。分别沿两根辐条读数，连带的目标端几乎抵达 32,090 bp 的末端。\n"
     },
-    "3": {
-      "source_sha256": "84a5caedd8acddddc068c6f5fd4229d35c269481ae2a89a7276e69a2d6044969",
+    "4": {
+      "source_sha256": "4f33856a1332adb4443540e16be16cfdacc9013621ce6819e98e58b48df05af9",
       "status": "reviewed",
-      "translation": "取 MT108731.1 到 MT118296.1 的第一条比对。数据和图层与[两行共线性图](collinear.md)相同，这里使用径向投影和辐条布局。\n"
+      "translation": "## 给同一查询增加一个目标 {#adapt}\n"
     },
     "5": {
-      "source_sha256": "7a5c38866fbea913aff874cae5c7923559c43447bc7468d4dc222fcd7c924195",
+      "source_sha256": "0df882d8cd8b1228a6a314c2768ae75bbdc9e8fa8e523c0b23c825deac2d9e0c",
       "status": "reviewed",
-      "translation": "只有两条参考序列时，辐条伸向相反的方向。分别从中央空隙向外读数，连接带在 MT118296.1 上一直延伸到接近外端 32,090 bp 的位置。\n"
+      "translation": "加入 OQ646790.1。在每个目标组内选取一条实测匹配。现在两条连带从 MT108731.1 通向不同的目标，其查询区间也可以宽窄不同。改变 `start_angle` 可以旋转整图，`inner_radius` 则调整中央开口。\n"
     },
     "7": {
-      "source_sha256": "109c1abd45e73b107508a5b1b1d0c3dca2c23da768a58b1182becf51ba24a5f9",
+      "source_sha256": "e16a7795dd6adf9291e2d95b1b28ae9e0213909f39378de30b5ce0f394fa6079",
       "status": "reviewed",
-      "translation": "## 加入第二根目标序列辐条 {#adapt}\n"
+      "translation": "## 追踪跨越中间辐条的关系 {#routing}\n"
     },
     "8": {
-      "source_sha256": "b5b24da5ccf4c91bbd2acfc851bc70c6056b041db9a3e0aaf43eccd3f41a1636",
+      "source_sha256": "a9f1052739d86a0edf7148a20ce9b0c7c9ef35c5c604ce41903077ad1249704f",
       "status": "reviewed",
-      "translation": "将 OQ646790.1 加入参考序列。先按目标序列分组，再取各组首行，每条目标序列各提供一对实测区间。现在有两条带从 MT108731.1 连向不同辐条，它们在查询序列上覆盖的宽度也不同。\n"
+      "translation": "在[四辐条案例](case-radial.md)中，较长的路线给连带留出了绕过中间辐条的空间。可以在采用同一组观测的[弦图案例](case-chord.md)中对照端点。纸面上的路径长度不能用来估计比对长度。\n"
     },
-    "10": {
-      "source_sha256": "5020db42cfc8afeffd07c415610d11cc0d6985537665e6c4a552c5cd5e9df3db",
+    "9": {
+      "source_sha256": "d3e50a634383e9e841db98236e1409a24d947a85d0ad3f01e772cec1a6f395e0",
       "status": "reviewed",
-      "translation": "第一条辐条从十二点方向开始。用 `coord_radial_synteny()` 的 `start_angle` 旋转辐条，用 `layout_sequences()` 的 `inner_radius` 调整中央开口。接下来可以[将查询和目标分列](sankey.md)，或[为四条辐条添加基因](case-radial.md)。\n"
+      "translation": "下一步把[查询端与目标端排成两列](sankey.md)。\n"
     }
   }
 }

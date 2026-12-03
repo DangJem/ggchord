@@ -367,6 +367,8 @@ def main():
             if child.get('parent')==group['id']:
                 keys.extend([child['landing'],*child['pages']])
         paths = [pages[key]['canonical_path'] for key in dict.fromkeys(keys) if key!=group['landing']]
+        if group['id']=='plots':
+            paths.insert(0, pages[group['landing']]['canonical_path'])
         if paths:
             menus['site-menu-'+group['id']] = paths
     for path in sorted(site.rglob('*.html')):
@@ -429,7 +431,7 @@ def main():
             sections = menu_sections.get(group_id, [])
             landing = next(g['landing'] for g in groups if g['id']==group_id)
             sections = [s for s in sections if any(key!=landing for key in s['pages'])]
-            columns = menu.findall('./li')
+            columns = styled(menu, 'menu-group', 'li')
             require(len(columns)==len(sections), rel+': incorrect menu group count for '+group_id)
             for column, section in zip(columns, sections):
                 expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in section['pages'] if k!=landing]
@@ -470,11 +472,12 @@ def main():
                     rel+': menu button has no matching controlled menu')
         if local == 'data.html':
             definitions = styled(main_content, 'field-definitions', 'div')
-            require(len(definitions)==5 and all(
+            table_source = (WEB/lang/'data.md').read_text()
+            require(len(definitions)==table_source.count('class="field-definitions"') and len(definitions)>=5 and all(
                 'table-scroll' in block.get('class','').split() and
                 len(block.findall('./table/thead/tr/th'))==3 for block in definitions),
-                rel+': expected five independently sized field-definition tables')
-            require(len(list(main_content.iter('table')))==len(definitions)+3 and
+                rel+': incomplete field-definition tables')
+            require(len(list(main_content.iter('table')))>len(definitions) and
                     main_content.find('.//table/colgroup/col[@style]') is None,
                     rel+': data records or field descriptions still have inferred column widths')
         for table in main_content.iter('table'):
@@ -655,8 +658,6 @@ def main():
             require(not re.search(r'Input tables|Shared example data|输入表|共用示例数据',
                                   ' '.join(text(g.find('./h2')) for g in groups_here), re.I),
                     rel+': removed reference groups are present')
-        if slug=='parameters':
-            require(heading==('Flexible parameters' if lang=='en' else '灵活参数'),rel+': incorrect flexible-parameter guide heading')
         source = (WEB/lang/(slug+'.md')).read_text()
         expected = MARKER.findall(source)
         previews_here = PREVIEW.findall(source)
@@ -673,13 +674,14 @@ def main():
                     and link is not None and destination(rel,link.get('href',''))==
                     (lang+'/'+spec['preview_page']+'.html','example-'+name),
                     rel+': preview caption or code link differs for '+name)
+        if slug=='meet-ggchord':
+            require(not expected and not list(main_content.iter('code')), rel+': project introduction contains API or code')
         if slug=='installation':
-            require(bool(previews_here) and not expected,rel+': the introduction should illustrate the steps without plotting code')
-            require(not any(re.search(r'\b(ggchord|geom_\w+|coord_\w+)\s*\(',text(pre)) for pre in main_content.iter('pre')),
-                    rel+': plotting code embedded in the introduction')
+            require('start-comparison' in expected and 'ggsave' in text(main_content),
+                    rel+': getting started should draw and save the first plot')
             require('install.packages("ggchord")' in text(main_content) and
                     any(destination(rel,a.get('href',''))==('assets/ggchord-source.zip','') for a in main_content.iter('a')),
-                    rel+': missing CRAN or matching-source installation path')
+                    rel+': missing installation instructions or the matching package source')
         blocks = [n for n in main_content.iter() if n.get('data-example-kind')]
         dl_links = styled(main_content,'example-download','a')
         require(len(expected)==len(blocks)==len(dl_links),f'{rel}: marker/code/download counts {len(expected)}/{len(blocks)}/{len(dl_links)}')
@@ -762,7 +764,8 @@ def main():
                     images = [destination(rel,img.get('src','')) for img in card.iter('img')]
                     require(images==[('assets/handbook/'+key+'.png','') for key in case_plots],
                             rel+': gallery thumbnail differs from the complete example '+case)
-            require(len(linked_cases)==len(set(linked_cases))==7 and set(linked_cases)==set(example_cases),
+            require(previews_here==['map-duet'] and
+                    len(linked_cases)==len(set(linked_cases))==7 and set(linked_cases)==set(example_cases),
                     rel+': missing one of the seven public figure families')
         require(not re.search(r'\{\{(?:example:|preview:|case-gallery|manualhome)',text(main_content)),
                 rel+': unresolved handbook directive')

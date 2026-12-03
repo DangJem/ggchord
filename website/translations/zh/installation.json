@@ -1,60 +1,60 @@
 {
-  "source_sha256": "0d8963e3d837d9a77b7f9ce90a70e101034dd8b0ec956a1f811568495bd7446a",
+  "source_sha256": "4a7672b6990e18fa3bdc3413d423bb2276d8ac300a1881a56265ff49e60e5e3d",
   "blocks": {
     "0": {
-      "source_sha256": "def764a3191e9fb431055bd36bd79711b1b61e513c34e522074c09444ab5785c",
+      "source_sha256": "1c87003c0ec4cb75c6646ba12f6e957e4bd794852aa027a3dc49d201920d6bfb",
       "status": "reviewed",
-      "translation": "ggchord 根据序列坐标展示特征的位置，以及不同序列之间的比对关系。假设你有两条噬菌体基因组及它们之间的一条局部比对。可以先按全长画出两条基因组，再标出相互匹配的区间，最后查看这些区间内有哪些编码序列。也可以把同一对基因组平行排开，从左到右比较它们的位置。\n"
+      "translation": "用随包数据画出两条完整噬菌体基因组，以一条连带连接两个比对区间，再保存一份可在 R 之外打开的 PDF。\n"
     },
     "2": {
-      "source_sha256": "0c386c9fa6cf6d7a8018ec558f6b85af517375ae879239539157b174c040a867",
+      "source_sha256": "b412e294c0ad9066a1eb18326856db1902c28d2987d212178974b4b325f075dc",
       "status": "reviewed",
-      "translation": "## 安装 ggchord {#requirements}\n"
+      "translation": "## 安装本手册配套的软件包 {#requirements}\n"
     },
     "3": {
-      "source_sha256": "d3594cdd63ad43303f67c757c216f06693c695f5bb4cc9635c118de7baf78666",
+      "source_sha256": "4b182b492694573cb9f006d6d6106e0cd31a060134fd17b6ed32b1e1064d55e4",
       "status": "reviewed",
-      "translation": "要运行本站示例，请[下载与手册配套的包源码](../../)并解压。在含有 `DESCRIPTION` 的 ggchord 目录中打开 R。使用 R 4.1.0 或更新版本和 ggplot2 4.0.0 或更新版本。示例使用 dplyr 筛选和整理记录。\n"
+      "translation": "使用 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。[下载配套源码](../../)，解压后在含有 `DESCRIPTION` 的 ggchord 目录中打开 R。示例使用 dplyr 选择数据。\n"
     },
     "5": {
-      "source_sha256": "794446dfe5384b1e4c91b6d326d4983201d1c96a08c91989302d0cc09564c7e8",
+      "source_sha256": "390aef213c3c61051a585e929197d8be52e85afd20894acb596cf97b4a40bb5f",
       "status": "reviewed",
-      "translation": "如需安装 CRAN 的稳定发布版，可使用以下命令。运行本手册的示例请使用上面提供的配套源码。\n"
+      "translation": "本手册配套源码的版本为 0.50.0。若要使用 CRAN 发布版及其配套文档，可在独立的包库或 R 项目中运行下列命令。\n"
     },
-    "8": {
-      "source_sha256": "fb53695061bb74b9dcefad304b35573e89b7dd7432a02e1edb2da9f626b1c0e9",
+    "10": {
+      "source_sha256": "84ca942c9c403e9f238e80c8026f80c782f84c83b3a9d5a64e4d760ed1cbb37b",
       "status": "reviewed",
-      "translation": "## 分三步读懂序列比较图 {#layers}\n"
+      "translation": "## 运行第一张图 {#layers}\n"
     },
-    "9": {
-      "source_sha256": "47b446469f82f5eed4cd351060b471178861e42f74d0566a94c0d657ac89bd6e",
+    "11": {
+      "source_sha256": "edeeb8686f1f7b6d8f3e8eb53f52125620d841c788be3d1d3d7604134c3c031d",
       "status": "reviewed",
-      "translation": "第一幅图画出两条完整基因组。长弧是 MT108731.1（64,323 bp），短弧是 MT118296.1（32,090 bp）。第二幅图增加一条连接带，带的两端标出第一条局部比对所报告的两个区间。第三幅图中的绿色箭头标出各条编码序列的注释位置。沿着骨架观察箭头的指向，可以读出编码序列所在的链；顺着连接带看向另一端，可以找到对应区间内的特征。\n"
+      "translation": "把完整示例复制到新的 R 会话。参考表给出两条基因组全长，分别为 64,323 和 32,090 bp。比对表提供一行记录，其中每条基因组各有两个端点。最后一行显示保存在 `comparison` 中的图。\n"
     },
-    "14": {
-      "source_sha256": "200950e46d13d7b98af61df476c99e04e76c5ce0f61527c02fe4534abc716153",
+    "13": {
+      "source_sha256": "4e934eeca7d005d29dd25f0a0ff58e0e5e71b92ac30c2e176daac4224d9fa1c4",
       "status": "reviewed",
-      "translation": "## 在弧线和平行直线上对照同一条比对 {#layouts}\n"
+      "translation": "沿带边看到 MT108731.1 一侧，带与骨架相交的范围是 26,298 至 51,139 bp。在 MT118296.1 上，同一条比对覆盖 7,121 至 31,959 bp。两个弧都越过带边继续延伸，因为骨架表示完整参考序列。\n"
     },
     "15": {
-      "source_sha256": "33adea6595df955e7f09926022ff7df793d849edde1ce184f0fe019579f91bde",
+      "source_sha256": "069489a5d3f979150e1c7faf427f5b30c41c70522fe6e50f32e939991ff6cda8",
       "status": "reviewed",
-      "translation": "在弦图上，可以从连接带的任一端沿圆周查看对应的序列区间。在共线性图上，可以沿直线骨架比较该区间与基因组两端的距离。两幅图所用的基因组、比对记录和端点坐标相同。\n"
+      "translation": "## 保存这张图 {#layouts}\n"
+    },
+    "16": {
+      "source_sha256": "f83becc7485debbb089a93acdb63dd4a3e3c4383fae63d60fbadc2011663047b",
+      "status": "reviewed",
+      "translation": "在同一会话运行下列代码，PDF 将写入当前工作目录。可按稿件要求修改路径和尺寸。[输出指南](output.md)说明怎样在实际尺寸下测量标签和边距。\n"
     },
     "18": {
-      "source_sha256": "17f61ec72e241abf8c3b12aeecab9464dede4f2726cb1f32c26bda7da950dafe",
+      "source_sha256": "3437613ae9db37899353c48ed2ce71d257b69c88d26f73d4d7207b16e405db89",
       "status": "reviewed",
-      "translation": "[用随包数据绘制第一张弦图](chord.md#backbones)。准备自己的表格时，可先读[数据指南](data.md)；要挑选其他图形，可查阅[绘图指南](modes.md)。\n"
+      "translation": "## 选择下一种图形 {#choose}\n"
     },
     "19": {
-      "source_sha256": "2dd76267c0025b438edf1843cf6b327a1284b69096fd5c3cb51db817e289221a",
+      "source_sha256": "aac65915acf609512cdf5573f03a4fd60ba82a021eba15e0f908e9e6c438fd8e",
       "status": "reviewed",
-      "translation": "把注释类别映射到填色，或把比对得分映射到颜色，标度就会提供解读这些值的图例。[定量轨道](tracks.md)可以沿骨架展示 GC 含量；[Fusion 组合图](fusion.md)可以把总览中的一个区间连到单独的细节面板。\n"
-    },
-    "22": {
-      "source_sha256": "b9667013549923f9f3cfe57c74f479f6467da77b43e3f4f9e4dffb86754b8592",
-      "status": "reviewed",
-      "translation": "要直接运行一条比对的示例，可前往[连接一对比对区间](chord.md#draw)。\n"
+      "translation": "从[两条骨架](chord.md#backbones)逐步搭建多序列图，绘制[单序列圆图](circular.md)，在[比对点图](dotplot.md)上检查匹配，或用 [Fusion](fusion.md)连接总览图和详图。手头已有文件时，可以从[数据与机制](formats.md)开始。\n"
     }
   }
 }

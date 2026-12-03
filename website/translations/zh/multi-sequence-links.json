@@ -1,35 +1,40 @@
 {
-  "source_sha256": "5ca4f9949459bf64eacafeb412a0c42253f60a97f4fae2c04fbd8d177e5971ed",
+  "source_sha256": "3db69935c7ccd4c584e501feac5b19b53bb837d0988fc3b4e94aa408ab99f805",
   "blocks": {
     "0": {
-      "source_sha256": "f64682cc46a3d3dc0625b721ba945aec2780ce88ea2fd2cdd625cd98b8c70798",
+      "source_sha256": "ebdc4daa8d5063cb8a7d3d681598e629aad5a086ec776cd192f49d02d47404f7",
       "status": "reviewed",
-      "translation": "每条 HSP 在两条序列上各有一个区间。两端的跨度都重要时，可以用连接带。如果只想标出每段匹配的大致位置，可以从两个区间各取一个代表位置，用线连接。\n"
+      "translation": "MT108731.1 → MT118296.1 这对参考有三条 HSP。每个观测的跨度和代表点可用于回答不同的问题。\n"
     },
-    "2": {
+    "1": {
       "source_sha256": "ae4937ab6f455c116bfa8056a7d3486c85fadb6fe38dda5d1ccb21f08778f6cd",
       "status": "reviewed",
-      "translation": "## 保留两个区间的跨度 {#intervals}\n"
+      "translation": "## 保留两端的区间跨度 {#intervals}\n"
     },
-    "3": {
-      "source_sha256": "204fca299788e6e43510d2fa99058ac3d2fed4fa7b660d63659bc1be33d54a8b",
+    "2": {
+      "source_sha256": "d9591aae4318b47b4bf429619a0e70029c56f73523449ddede233e34f8914f88",
       "status": "reviewed",
-      "translation": "这对有向序列有三条 HSP。用每条记录的原始端点画连接带，给所有带使用同一固定填色，便于比较宽度。最短的一条在靠近第 1 bp 的位置接到 MT118296.1 上。\n"
+      "translation": "先沿一条弦图连带找到两段弧。查询区间的两端为 26,298 和 51,139 bp，目标区间为 7,121 和 31,959 bp。选择记录时，需将两个参考标识和四个区间边界作为整行保留。\n"
+    },
+    "4": {
+      "source_sha256": "80f7f6988412809c993fe67da163db052fa4f5ceec72926e8056dcc028b97264",
+      "status": "reviewed",
+      "translation": "再将这三条记录画在平行骨架上，便于比较。最短的连带在两条参考上各覆盖 302 个碱基。区间边界按升序提供，生物学方向由链字段保存。\n"
     },
     "6": {
-      "source_sha256": "691e0d9da941f8daf27fe06ab47fdefe20b1397a748cb3ecb70f09a741948371",
+      "source_sha256": "cdc4949e2eacf940a5f1cd613638ca283f63bf51325073ef3fcb524ddf137fe9",
       "status": "reviewed",
-      "translation": "## 连接同三条记录的区间中点 {#points}\n"
+      "translation": "## 连接同一组观测的中点 {#points}\n"
     },
     "7": {
-      "source_sha256": "ff798f6f1a3837ab981f61e873a9d8d86a7cb9716d57e737cab01129c830c103",
+      "source_sha256": "e65666b16f20071ed9b7916c7b0e9f3deaac4f8016e7fd7540ffd7f5af782d7b",
       "status": "reviewed",
-      "translation": "对查询端和目标端分别计算区间中点，向下取整到碱基位置。将两个位置作为 `qpos` 和 `spos` 传入 `geom_link_line()`。最右侧的线连接最长 HSP 的两个中点。只保留中点后，图中看不到两端的跨度及端点顺序。\n"
+      "translation": "分别计算两端区间的起止均值，向下取整得到碱基位置。`geom_link_line()` 读取 `qpos` 和 `spos`。每条连线在两端各定位一个点。如果还需要查阅跨度，应保留原始 HSP 表。\n"
     },
     "9": {
-      "source_sha256": "06babbadce58bbc075bf81d8df9b0f18d49a4322393f280bce1f01516240334d",
+      "source_sha256": "6e37feb021cd2309c738eb0aace26d42e0ee29c987f1d3b4305471110a551885",
       "status": "reviewed",
-      "translation": "共线性图会绘制输入中的非相邻连接。要突出其中一组，可先筛选记录，再交给独立图层。下一步可[检查图层的来源记录](diagnostics.md)，或[把连接分配给重复显示的参考实例](multi-sequence-layout.md#instances)。\n"
+      "translation": "下一页介绍[标签、填色和图例](styling.md)。对于重复显示的参考，可分别[选定连接两端的显示实例](multi-sequence-layout.md#instances)。\n"
     }
   }
 }

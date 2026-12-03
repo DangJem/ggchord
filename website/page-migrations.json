@@ -1,7 +1,7 @@
 {
   "installation.html": {
-    "first-plot": "chord.html#draw",
-    "example-first-plot": "chord.html#draw"
+    "first-plot": "installation.html#example-start-comparison",
+    "example-first-plot": "installation.html#example-start-comparison"
   },
   "chord-start.html": {
     "": "chord.html",
@@ -13,14 +13,14 @@
   },
   "chord-build.html": {
     "": "chord.html",
-    "bundled": "chord.html",
-    "backbones": "chord.html",
-    "links": "chord.html",
-    "add-genes": "chord.html",
+    "bundled": "chord.html#backbones",
+    "backbones": "chord.html#backbones",
+    "links": "multi-sequence-links.html#intervals",
+    "add-genes": "chord-features.html#fields",
     "prepare": "chord.html",
-    "inspect-genes": "chord.html",
-    "genes": "chord.html",
-    "labels": "chord.html",
+    "inspect-genes": "chord-features.html#fields",
+    "genes": "chord-features.html#fields",
+    "labels": "styling.html#styles",
     "moved": "chord.html"
   },
   "collinear-start.html": {
@@ -33,14 +33,14 @@
   },
   "collinear-build.html": {
     "": "collinear.html",
-    "bundled": "chord.html",
-    "prepare": "chord.html",
-    "switch": "chord.html",
-    "backbones": "chord.html",
-    "links": "chord.html",
-    "inspect-genes": "chord.html",
-    "add-genes": "chord.html",
-    "labels": "chord.html",
+    "bundled": "collinear.html",
+    "prepare": "collinear.html",
+    "switch": "multi-sequence-views.html#comparison",
+    "backbones": "collinear.html",
+    "links": "multi-sequence-links.html#intervals",
+    "inspect-genes": "chord-features.html#fields",
+    "add-genes": "chord-features.html#fields",
+    "labels": "styling.html#styles",
     "moved": "collinear.html"
   },
   "chord-data.html": {
@@ -61,38 +61,38 @@
     "moved": "data.html"
   },
   "chord-tuning.html": {
-    "orientation": "chord.html",
-    "parameters": "chord.html",
-    "": "chord.html",
-    "prepare": "chord.html",
-    "clearance": "chord.html",
-    "guides": "chord.html",
-    "moved": "chord.html"
+    "orientation": "multi-sequence-layout.html#direction",
+    "parameters": "parameters.html#scope",
+    "": "multi-sequence-layout.html",
+    "prepare": "multi-sequence-layout.html#direction",
+    "clearance": "multi-sequence-links.html#intervals",
+    "guides": "styling.html#categories",
+    "moved": "multi-sequence-layout.html"
   },
   "chord-geometry.html": {
-    "direction": "multi-sequence-layout.html",
-    "order": "multi-sequence-layout.html",
-    "": "chord.html",
-    "shape": "chord.html",
-    "curvature": "chord.html",
-    "parameters": "chord.html",
-    "orientation": "chord.html"
+    "direction": "multi-sequence-layout.html#direction",
+    "order": "multi-sequence-layout.html#direction",
+    "": "multi-sequence-layout.html",
+    "shape": "parameters.html#scalar",
+    "curvature": "parameters.html#scalar",
+    "parameters": "parameters.html#scalar",
+    "orientation": "multi-sequence-layout.html#direction"
   },
   "collinear-tuning.html": {
-    "gap": "collinear.html",
-    "": "collinear.html",
-    "baseline": "collinear.html",
-    "scale": "collinear.html",
-    "moved": "collinear.html"
+    "gap": "collinear.html#neighbours",
+    "": "multi-sequence-layout.html",
+    "baseline": "multi-sequence-layout.html",
+    "scale": "multi-sequence-layout.html#length",
+    "moved": "multi-sequence-layout.html"
   },
   "chord-routing.html": {
-    "control": "multi-sequence-links.html",
-    "clearance": "multi-sequence-links.html",
-    "point-markers": "multi-sequence-links.html",
-    "branch-contract": "multi-sequence-links.html",
-    "": "multi-sequence-links.html",
-    "region-parameters": "annotations.html",
-    "moved": "multi-sequence-links.html"
+    "control": "multi-sequence-links.html#intervals",
+    "clearance": "multi-sequence-links.html#intervals",
+    "point-markers": "multi-sequence-links.html#points",
+    "branch-contract": "multi-sequence-links.html#intervals",
+    "": "multi-sequence-links.html#intervals",
+    "region-parameters": "parameters.html#scope",
+    "moved": "multi-sequence-links.html#intervals"
   },
   "chord-branches.html": {
     "input": "multi-sequence-links.html",
@@ -104,39 +104,39 @@
     "moved": "multi-sequence-links.html"
   },
   "collinear-routing.html": {
-    "routes": "multi-sequence-links.html",
-    "width": "multi-sequence-links.html",
-    "": "multi-sequence-links.html",
-    "prepare": "multi-sequence-links.html",
-    "clearance": "multi-sequence-links.html",
-    "ruler": "multi-sequence-links.html",
-    "next": "multi-sequence-links.html",
-    "moved": "multi-sequence-links.html"
+    "routes": "collinear.html#neighbours",
+    "width": "multi-sequence-links.html#intervals",
+    "": "collinear.html#neighbours",
+    "prepare": "collinear.html#neighbours",
+    "clearance": "multi-sequence-links.html#intervals",
+    "ruler": "multi-sequence-layout.html#direction",
+    "next": "collinear.html#neighbours",
+    "moved": "collinear.html#neighbours"
   },
   "chord-labels.html": {
-    "sequence-labels": "annotations.html",
-    "gene-labels": "annotations.html",
-    "sequence-parameters": "annotations.html",
-    "": "annotations.html",
-    "moved": "annotations.html"
+    "sequence-labels": "styling.html#styles",
+    "gene-labels": "annotations.html#anchors",
+    "sequence-parameters": "parameters.html#named-label",
+    "": "styling.html#styles",
+    "moved": "styling.html#styles"
   },
   "plasmid-start.html": {
-    "draw": "circular.html",
-    "features": "circular.html",
-    "adapt": "circular.html",
-    "": "circular.html",
-    "moved": "circular.html"
+    "draw": "circular.html#draw",
+    "features": "circular-intervals.html#directions",
+    "adapt": "circular.html#draw",
+    "": "circular.html#draw",
+    "moved": "circular.html#draw"
   },
   "plasmid-build.html": {
-    "origin": "circular.html",
-    "features": "circular.html",
-    "add-label": "circular.html",
+    "origin": "circular-intervals.html#origin",
+    "features": "circular-intervals.html#directions",
+    "add-label": "annotations.html#anchors",
     "adapt": "circular.html",
     "": "circular.html",
     "prepare": "circular.html",
     "backbone": "circular.html",
-    "labels": "circular.html",
-    "details": "circular.html",
+    "labels": "annotations.html#anchors",
+    "details": "case-circular.html#map",
     "moved": "circular.html"
   },
   "plasmid-data.html": {
@@ -150,12 +150,12 @@
   "circular-layers.html": {
     "input": "circular.html",
     "backbones": "circular.html",
-    "band-rendering": "circular.html",
+    "band-rendering": "tracks.html#domain",
     "coordinates": "circular.html",
     "center": "circular.html",
-    "feature-shapes": "annotations.html",
-    "stacking": "annotations.html",
-    "adapt": "annotations.html",
+    "feature-shapes": "circular-intervals.html#directions",
+    "stacking": "annotations.html#placement",
+    "adapt": "circular.html",
     "": "circular.html",
     "moved": "circular.html"
   },
@@ -183,12 +183,12 @@
     "features": "case-circular.html"
   },
   "view-expansion.html": {
-    "dotplot": "dotplot.html",
-    "support": "dotplot.html",
-    "radial": "radial-synteny.html",
-    "export": "radial-synteny.html",
-    "": "dotplot.html",
-    "moved": "dotplot.html"
+    "dotplot": "dotplot.html#draw",
+    "support": "multi-sequence-views.html",
+    "radial": "radial-synteny.html#draw",
+    "export": "output.html#size",
+    "": "multi-sequence-views.html",
+    "moved": "multi-sequence-views.html"
   },
   "formats.html": {
     "adapters": "import-sequences.html",
@@ -211,24 +211,24 @@
     "graph-paths": "import-relations.html"
   },
   "chord-import.html": {
-    "files": "import-sequences.html",
-    "blast": "import-sequences.html",
-    "alternatives": "import-sequences.html",
-    "": "import-sequences.html",
-    "moved": "import-sequences.html"
+    "files": "import-sequences.html#gff3",
+    "blast": "import-relations.html#alignments",
+    "alternatives": "formats.html#inputs",
+    "": "import-relations.html#alignments",
+    "moved": "import-relations.html#alignments"
   },
   "tracks.html": {
-    "independent-bands": "tracks-statistics.html",
-    "window-policy": "tracks-statistics.html",
-    "estimates": "tracks-statistics.html"
+    "independent-bands": "import-signals.html#coverage",
+    "window-policy": "import-signals.html#coverage",
+    "estimates": "import-signals.html#coverage"
   },
   "foundation.html": {
-    "tracks": "tracks-statistics.html",
-    "source": "data.html",
-    "instances": "multi-sequence-layout.html",
+    "tracks": "tracks.html",
+    "source": "coordinates-identity.html#identity",
+    "instances": "coordinates-identity.html#identity",
     "sankey": "sankey.html",
-    "projection": "multi-sequence-views.html",
-    "tip": "multi-sequence-views.html",
+    "projection": "projection.html",
+    "tip": "installation.html",
     "": "installation.html",
     "moved": "installation.html"
   },
@@ -239,27 +239,27 @@
     "label-quality": "diagnostics.html"
   },
   "workflow-tools.html": {
-    "input": "data.html",
-    "catalog": "annotations.html",
-    "diagnostics": "diagnostics.html",
-    "track-focus": "tracks-statistics.html",
-    "tools": "data.html",
-    "adapt": "data.html",
-    "": "data.html",
-    "moved": "data.html"
+    "input": "formats.html#results",
+    "catalog": "plasmid-catalog.html#inputs",
+    "diagnostics": "diagnostics.html#checks",
+    "track-focus": "projection.html#window",
+    "tools": "formats.html#results",
+    "adapt": "formats.html#results",
+    "": "formats.html#results",
+    "moved": "formats.html#results"
   },
   "adjustments.html": {
-    "grammar": "styling.html",
-    "mapping": "styling.html",
-    "position": "styling.html",
-    "check-result": "styling.html",
-    "": "styling.html",
-    "prepare": "styling.html",
-    "moved": "styling.html"
+    "grammar": "layer-grammar.html#roles",
+    "mapping": "layer-grammar.html#scales",
+    "position": "parameters.html#scope",
+    "check-result": "layer-grammar.html#roles",
+    "": "layer-grammar.html#roles",
+    "prepare": "layer-grammar.html#roles",
+    "moved": "layer-grammar.html#roles"
   },
   "fusion.html": {},
   "about.html": {
-    "modules": "modes.html",
+    "modules": "installation.html#choose",
     "path-techniques": "installation.html",
     "path-chord": "chord.html",
     "path-collinear": "chord.html",
@@ -276,27 +276,27 @@
     "moved": "reference/index.html"
   },
   "ribbon-statistics.html": {
-    "": "tracks-statistics.html",
-    "input": "multi-sequence-links.html",
-    "density": "multi-sequence-links.html",
-    "bundle": "multi-sequence-links.html",
-    "parameters": "multi-sequence-links.html",
-    "adapt": "multi-sequence-links.html",
-    "moved": "tracks-statistics.html"
+    "": "evidence-operations.html#draw",
+    "input": "evidence-operations.html#draw",
+    "density": "import-signals.html#coverage",
+    "bundle": "evidence-operations.html#members",
+    "parameters": "parameters.html#scope",
+    "adapt": "evidence-operations.html#draw",
+    "moved": "evidence-operations.html#draw"
   },
   "ribbons.html": {
-    "points": "multi-sequence-links.html",
+    "points": "multi-sequence-links.html#points",
     "": "multi-sequence-links.html",
-    "statistics-density": "multi-sequence-links.html",
-    "statistics-bundle": "multi-sequence-links.html",
-    "transformations": "multi-sequence-links.html",
-    "statistics-parameters": "multi-sequence-links.html",
-    "density": "multi-sequence-links.html",
-    "statistics-adapt": "multi-sequence-links.html",
-    "check-result": "multi-sequence-links.html",
+    "statistics-density": "evidence-operations.html#draw",
+    "statistics-bundle": "evidence-operations.html#members",
+    "transformations": "evidence-operations.html#members",
+    "statistics-parameters": "evidence-operations.html#draw",
+    "density": "evidence-operations.html#draw",
+    "statistics-adapt": "evidence-operations.html#members",
+    "check-result": "evidence-operations.html#members",
     "input": "multi-sequence-links.html",
     "prepare": "multi-sequence-links.html",
-    "statistics": "multi-sequence-links.html"
+    "statistics": "evidence-operations.html#members"
   },
   "reference.html": {
     "": "reference/index.html",
@@ -304,13 +304,13 @@
   },
   "learn.html": {
     "": "installation.html",
-    "modules": "modes.html",
+    "modules": "installation.html#choose",
     "foundations": "installation.html",
     "tasks": "reference/index.html",
     "paths": "installation.html"
   },
   "index.html": {
-    "choose": "modes.html",
+    "choose": "installation.html#choose",
     "quick-start": "installation.html",
     "results": "gallery.html",
     "chord": "case-chord.html",
@@ -347,41 +347,41 @@
     "minimal-fields": "case-chord.html"
   },
   "homology.html": {
-    "": "projection.html",
-    "links": "projection.html",
-    "membership": "projection.html",
-    "focus": "projection.html",
-    "save-result": "projection.html",
-    "projection": "projection.html",
-    "check-result": "projection.html"
+    "": "import-relations.html#members",
+    "links": "import-relations.html#members",
+    "membership": "import-relations.html#members",
+    "focus": "projection.html#window",
+    "save-result": "output.html#size",
+    "projection": "projection.html#segments",
+    "check-result": "evidence-operations.html#members"
   },
   "views.html": {
-    "": "projection.html",
-    "focus": "projection.html",
-    "homology": "projection.html",
-    "mapping": "projection.html",
-    "check-result": "projection.html",
-    "segments": "projection.html"
+    "": "projection.html#window",
+    "focus": "projection.html#window",
+    "homology": "import-relations.html#members",
+    "mapping": "projection.html#segments",
+    "check-result": "projection.html#window",
+    "segments": "projection.html#segments"
   },
   "recognition.html": {
-    "": "annotations.html",
-    "restriction": "annotations.html",
-    "catalog": "annotations.html",
-    "prepare": "annotations.html",
-    "check-result": "annotations.html",
-    "search": "annotations.html",
-    "features": "annotations.html",
-    "reference": "annotations.html"
+    "": "circular-cuts.html#boundaries",
+    "restriction": "circular-cuts.html#boundaries",
+    "catalog": "plasmid-catalog.html#inputs",
+    "prepare": "circular-cuts.html#boundaries",
+    "check-result": "circular-cuts.html#boundaries",
+    "search": "circular-cuts.html#binding",
+    "features": "circular-cuts.html#binding",
+    "reference": "circular.html#draw"
   },
   "alignments.html": {
-    "": "import-relations.html",
-    "minimal": "import-relations.html",
-    "source": "import-relations.html",
-    "prepare": "import-relations.html",
-    "projection": "import-relations.html",
-    "check-result": "import-relations.html",
-    "standard": "import-relations.html",
-    "protein": "import-relations.html"
+    "": "import-relations.html#alignments",
+    "minimal": "import-relations.html#alignments",
+    "source": "import-relations.html#alignments",
+    "prepare": "import-relations.html#alignments",
+    "projection": "projection.html#segments",
+    "check-result": "evidence-operations.html#validate",
+    "standard": "import-relations.html#alignments",
+    "protein": "projection.html#segments"
   },
   "labels.html": {
     "": "annotations.html",
@@ -393,31 +393,31 @@
     "layout": "annotations.html"
   },
   "faq.html": {
-    "": "diagnostics.html",
-    "removed": "diagnostics.html",
-    "report": "diagnostics.html",
-    "quality": "diagnostics.html",
-    "resize": "diagnostics.html",
-    "strand": "diagnostics.html",
-    "ribbons": "diagnostics.html",
-    "biology": "diagnostics.html"
+    "": "diagnostics.html#checks",
+    "removed": "migration.html",
+    "report": "evidence-operations.html#validate",
+    "quality": "diagnostics.html#checks",
+    "resize": "output.html#size",
+    "strand": "coordinates-identity.html#units",
+    "ribbons": "multi-sequence-links.html#intervals",
+    "biology": "coordinates-identity.html#units"
   },
   "protein-alignments.html": {
-    "": "import-relations.html",
-    "source": "import-relations.html",
-    "protein": "import-relations.html",
-    "projection": "import-relations.html",
-    "check-result": "import-relations.html"
+    "": "residue-positions.html#gap",
+    "source": "import-relations.html#alignments",
+    "protein": "projection.html#cds",
+    "projection": "projection.html#cds",
+    "check-result": "residue-positions.html#query"
   },
   "collinear-layout.html": {
-    "": "collinear.html",
-    "gap": "collinear.html",
-    "anchor": "collinear.html",
-    "parameters": "collinear.html",
-    "adapt": "collinear.html",
-    "baseline": "collinear.html",
-    "orientation": "collinear.html",
-    "alignment": "collinear.html"
+    "": "multi-sequence-layout.html",
+    "gap": "collinear.html#neighbours",
+    "anchor": "multi-sequence-layout.html#instances",
+    "parameters": "parameters.html#scope",
+    "adapt": "multi-sequence-layout.html",
+    "baseline": "multi-sequence-layout.html",
+    "orientation": "multi-sequence-layout.html#direction",
+    "alignment": "multi-sequence-layout.html"
   },
   "compatibility.html": {
     "": "migration.html",
@@ -430,54 +430,54 @@
     "layers": "migration.html"
   },
   "feature-geometry.html": {
-    "": "annotations.html",
-    "locus-selection": "annotations.html",
-    "arrow-heads": "annotations.html",
-    "parameters": "annotations.html",
-    "input": "annotations.html",
-    "adapt": "annotations.html",
-    "short-features": "annotations.html"
+    "": "chord-features.html#fields",
+    "locus-selection": "projection.html#window",
+    "arrow-heads": "circular-intervals.html#directions",
+    "parameters": "parameters.html#scope",
+    "input": "chord-features.html#fields",
+    "adapt": "chord-features.html#fields",
+    "short-features": "circular-intervals.html#directions"
   },
   "circular-labels.html": {
     "": "annotations.html",
-    "consecutive-repeats": "annotations.html",
-    "automatic-labels": "annotations.html",
-    "fixed-parameters": "annotations.html",
+    "consecutive-repeats": "circular-density.html#geometry",
+    "automatic-labels": "annotations.html#placement-policy",
+    "fixed-parameters": "annotations.html#anchors",
     "input": "annotations.html",
     "adapt": "annotations.html",
-    "fitting": "annotations.html",
-    "fixed-labels": "annotations.html",
-    "automatic-parameters": "annotations.html"
+    "fitting": "annotations.html#placement-policy",
+    "fixed-labels": "annotations.html#anchors",
+    "automatic-parameters": "annotations.html#placement-policy"
   },
   "primers.html": {
-    "": "annotations.html",
-    "primer-labels": "annotations.html",
-    "parameters": "annotations.html",
-    "input": "annotations.html",
-    "adapt": "annotations.html",
-    "primer-arcs": "annotations.html"
+    "": "circular-cuts.html#binding",
+    "primer-labels": "annotations.html#anchors",
+    "parameters": "parameters.html#scope",
+    "input": "circular-cuts.html#binding",
+    "adapt": "circular-cuts.html#binding",
+    "primer-arcs": "circular-cuts.html#binding"
   },
   "restriction-sites.html": {
-    "": "annotations.html",
-    "parameters": "annotations.html",
-    "input": "annotations.html",
-    "text-content": "annotations.html",
-    "adapt": "annotations.html",
-    "restriction-labels": "annotations.html"
+    "": "circular-cuts.html#boundaries",
+    "parameters": "circular-cuts.html#boundaries",
+    "input": "circular-cuts.html#boundaries",
+    "text-content": "annotations.html#anchors",
+    "adapt": "circular-cuts.html#boundaries",
+    "restriction-labels": "annotations.html#anchors"
   },
   "scale-families.html": {
-    "": "styling.html",
-    "categories": "styling.html",
-    "rings": "styling.html",
-    "themes": "styling.html",
-    "tracks": "styling.html",
-    "guides": "styling.html",
-    "identity": "styling.html",
-    "adapt": "styling.html",
-    "point-links": "styling.html",
-    "features": "styling.html",
-    "input": "styling.html",
-    "numeric": "styling.html"
+    "": "styling.html#categories",
+    "categories": "styling.html#categories",
+    "rings": "tracks.html#domain",
+    "themes": "layer-grammar.html#scales",
+    "tracks": "tracks.html#domain",
+    "guides": "layer-grammar.html#scales",
+    "identity": "styling.html#categories",
+    "adapt": "styling.html#categories",
+    "point-links": "multi-sequence-links.html#points",
+    "features": "styling.html#categories",
+    "input": "styling.html#categories",
+    "numeric": "layer-grammar.html#scales"
   },
   "api-curriculum.html": {
     "": "reference/index.html",
@@ -486,27 +486,27 @@
   },
   "multi-sequence.html": {
     "": "chord.html",
-    "path": "chord.html",
-    "sankey": "chord.html",
-    "radial": "chord.html",
-    "inputs": "chord.html",
+    "path": "multi-sequence-views.html#comparison",
+    "sankey": "sankey.html#draw",
+    "radial": "radial-synteny.html#draw",
+    "inputs": "data.html#alignments",
     "chord": "chord.html",
-    "collinear": "chord.html",
-    "task": "chord.html"
+    "collinear": "collinear.html#draw",
+    "task": "multi-sequence-views.html#comparison"
   },
   "multi-sequence-start.html": {
-    "": "chord.html",
-    "add-genes": "chord.html",
-    "labels": "chord.html",
-    "read": "chord.html",
-    "collinear": "chord.html",
-    "adapt": "chord.html",
-    "try": "chord.html",
-    "draw": "chord.html",
-    "genes": "chord.html",
-    "links": "chord.html",
-    "inspect-genes": "chord.html",
-    "prepare": "chord.html"
+    "": "chord.html#backbones",
+    "add-genes": "chord-features.html#fields",
+    "labels": "styling.html#styles",
+    "read": "chord.html#backbones",
+    "collinear": "collinear.html#draw",
+    "adapt": "chord.html#backbones",
+    "try": "chord.html#backbones",
+    "draw": "chord.html#backbones",
+    "genes": "chord-features.html#fields",
+    "links": "multi-sequence-links.html#intervals",
+    "inspect-genes": "chord-features.html#fields",
+    "prepare": "chord.html#backbones"
   },
   "instances.html": {
     "": "multi-sequence-layout.html",
@@ -514,10 +514,10 @@
     "input": "multi-sequence-layout.html"
   },
   "multi-sequence-labels.html": {
-    "": "annotations.html",
-    "sequence-parameters": "annotations.html",
-    "gene-labels": "annotations.html",
-    "sequence-labels": "annotations.html"
+    "": "styling.html#styles",
+    "sequence-parameters": "parameters.html#named-label",
+    "gene-labels": "annotations.html#anchors",
+    "sequence-labels": "styling.html#styles"
   },
   "circular-start.html": {
     "": "circular.html",
@@ -526,11 +526,11 @@
     "input": "circular.html"
   },
   "circular-data.html": {
-    "": "data.html",
-    "inspect": "data.html",
-    "path": "data.html",
-    "import": "data.html",
-    "tables": "data.html"
+    "": "data.html#features",
+    "inspect": "data.html#features",
+    "path": "circular.html#draw",
+    "import": "import-sequences.html#formats",
+    "tables": "data.html#features"
   },
   "circular-layout.html": {
     "": "circular.html",
@@ -538,107 +538,109 @@
     "backbones": "circular.html",
     "center": "circular.html",
     "input": "circular.html",
-    "band-rendering": "circular.html",
-    "rotation": "circular.html",
-    "coordinates": "circular.html"
+    "band-rendering": "tracks.html#domain",
+    "rotation": "circular-intervals.html#origin",
+    "coordinates": "circular-intervals.html#origin"
   },
   "circular-features.html": {
-    "": "annotations.html",
-    "adapt": "annotations.html",
-    "feature-shapes": "annotations.html",
-    "stacking": "annotations.html"
+    "": "circular-intervals.html",
+    "adapt": "circular-intervals.html",
+    "feature-shapes": "circular-intervals.html",
+    "stacking": "annotations.html#placement"
   },
   "circular-dense-case.html": {
-    "": "case-circular.html",
-    "complex": "case-circular.html",
-    "size": "case-circular.html",
-    "next": "case-circular.html",
-    "layout": "case-circular.html",
-    "source-profile": "case-circular.html"
+    "": "circular-density.html",
+    "complex": "circular-density.html",
+    "size": "circular-density.html#size",
+    "next": "plasmid-catalog.html#inputs",
+    "layout": "circular-density.html#geometry",
+    "source-profile": "plasmid-catalog.html#inputs"
   },
   "dotplot-start.html": {
-    "": "dotplot.html",
-    "support": "dotplot.html",
-    "dotplot": "dotplot.html",
-    "matrix": "case-dotplot.html",
-    "mapping": "dotplot.html",
-    "direction": "dotplot.html"
+    "": "dotplot.html#draw",
+    "support": "dotplot.html#draw",
+    "dotplot": "dotplot.html#draw",
+    "matrix": "dotplot-matrix.html#domains",
+    "mapping": "dotplot-evidence.html#before",
+    "direction": "dotplot-axes.html#flip"
   },
   "import-intervals.html": {
-    "": "import-sequences.html",
-    "zero-based": "import-sequences.html",
-    "bedpe": "import-sequences.html",
-    "ranges": "import-sequences.html"
+    "": "import-sequences.html#formats",
+    "zero-based": "coordinates-identity.html#units",
+    "bedpe": "import-relations.html#alignments",
+    "ranges": "import-sequences.html#formats"
   },
   "aligned-sequences.html": {
-    "": "import-sequences.html",
-    "aligned-protein": "import-sequences.html",
-    "aligned-source": "import-sequences.html",
-    "cds-translation": "import-sequences.html",
-    "aligned-characters": "import-sequences.html",
-    "characters": "import-sequences.html",
-    "wrapped-residues": "import-sequences.html",
-    "read-alignment": "import-sequences.html",
-    "gap-to-display": "import-sequences.html"
+    "": "residue-positions.html",
+    "aligned-protein": "residue-positions.html",
+    "aligned-source": "residue-positions.html#gap",
+    "cds-translation": "projection.html#cds",
+    "aligned-characters": "residue-positions.html#gap",
+    "characters": "residue-positions.html#gap",
+    "wrapped-residues": "residue-positions.html#query",
+    "read-alignment": "residue-positions.html#gap",
+    "gap-to-display": "residue-positions.html#query"
   },
   "workflows.html": {
-    "": "data.html",
-    "examples": "data.html",
-    "choose-operation": "data.html",
-    "checks": "data.html",
-    "tools": "data.html"
+    "": "formats.html#results",
+    "examples": "formats.html#results",
+    "choose-operation": "formats.html#results",
+    "checks": "evidence-operations.html#validate",
+    "tools": "formats.html#results",
+    "input": "formats.html#inputs"
   },
   "fusion-routing.html": {
-    "": "fusion.html",
-    "export": "fusion.html",
-    "panels": "fusion.html",
-    "routing": "fusion.html",
-    "intervals": "fusion.html"
+    "": "fusion-source-links.html",
+    "export": "diagnostics.html#stages",
+    "panels": "fusion-panels-guides.html#space",
+    "routing": "fusion-source-links.html#endpoints",
+    "intervals": "fusion-source-links.html#endpoints"
   },
   "fusion-layout.html": {
-    "": "fusion.html",
-    "flagship": "case-fusion.html",
-    "outer-guides": "fusion.html",
-    "auto-perimeter": "fusion.html",
-    "plot-furniture": "fusion.html",
-    "advanced-placement": "fusion.html",
-    "styles": "fusion.html"
+    "": "fusion-panels-guides.html#space",
+    "flagship": "case-fusion.html#map",
+    "outer-guides": "fusion-panels-guides.html#legends",
+    "auto-perimeter": "fusion-panels-guides.html#space",
+    "plot-furniture": "fusion-panels-guides.html#space",
+    "advanced-placement": "fusion-panels-guides.html#space",
+    "styles": "fusion-panels-guides.html#colour"
   },
   "fusion-details.html": {
-    "": "fusion.html",
-    "paired-detail": "fusion.html",
-    "multiple-details": "fusion.html",
-    "character-detail": "fusion.html",
-    "magnify": "fusion.html",
-    "source-frame": "fusion.html"
+    "": "fusion-magnification.html",
+    "paired-detail": "fusion-magnification.html#manual",
+    "multiple-details": "fusion-magnification.html",
+    "character-detail": "fusion-characters.html#zoom",
+    "magnify": "fusion-magnification.html#auto",
+    "source-frame": "fusion-source-links.html#selection"
   },
   "fusion-advanced.html": {
-    "": "fusion.html",
-    "nested-detail": "fusion.html",
-    "origin-detail": "fusion.html"
+    "": "fusion-magnification.html",
+    "nested-detail": "case-fusion.html#reading",
+    "origin-detail": "circular-intervals.html#origin"
   },
   "fusion-start.html": {
-    "": "fusion.html",
-    "panels": "fusion.html",
-    "save": "fusion.html",
-    "intervals": "fusion.html"
+    "": "fusion.html#draw",
+    "panels": "fusion.html#draw",
+    "save": "output.html#size",
+    "intervals": "fusion-source-links.html#endpoints"
   },
   "flagship-data.html": {
     "": "gallery.html",
-    "comparison": "gallery.html",
-    "sources": "gallery.html",
+    "comparison": "case-chord.html#inputs",
+    "sources": "about.html#sources",
     "rebuild": "gallery.html",
     "plots": "gallery.html",
-    "circular": "case-circular.html",
-    "composition": "gallery.html",
-    "datasets": "gallery.html"
+    "circular": "plasmid-catalog.html#inputs",
+    "composition": "case-fusion.html#inputs",
+    "datasets": "about.html#sources"
   },
   "multi-sequence-views.html": {
     "flagship": "case-chord.html",
     "flagship-chord": "case-chord.html",
     "flagship-collinear": "case-collinear.html",
     "flagship-radial": "case-radial.html",
-    "flagship-sankey": "case-sankey.html"
+    "flagship-sankey": "case-sankey.html",
+    "example-views-sankey": "sankey.html#example-views-sankey"
   },
   "reference/adapt_ggchord.html": {
     "": "migration.html#api"
@@ -1193,5 +1195,20 @@
     "parameter-direction": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-side",
     "arg-order": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-order",
     "parameter-order": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-order"
+  },
+  "modes.html": {
+    "": "installation.html#choose",
+    "reading-order": "multi-sequence-views.html#comparison",
+    "modules": "installation.html#choose",
+    "adjust": "parameters.html#scope"
+  },
+  "tracks-statistics.html": {
+    "": "import-signals.html#coverage",
+    "coverage": "import-signals.html#coverage",
+    "domains": "import-signals.html#domains",
+    "members": "import-signals.html#members",
+    "example-coverage-pair": "import-signals.html#example-coverage-pair",
+    "example-coverage-facets": "import-signals.html#example-coverage-facets",
+    "example-window-members": "import-signals.html#example-window-members"
   }
 }

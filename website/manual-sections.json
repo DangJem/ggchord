@@ -2,101 +2,139 @@
   "plots": [
     {
       "title": {
-        "zh": "图形类型",
-        "en": "Plot types"
+        "zh": "多序列关系",
+        "en": "Multi-sequence relationships"
       },
       "pages": [
         "chord",
+        "chord-features",
+        "multi-sequence-links",
+        "styling",
+        "multi-sequence-layout",
         "collinear",
         "radial-synteny",
         "sankey",
-        "dotplot",
-        "circular",
-        "fusion"
+        "multi-sequence-views",
+        "case-chord",
+        "case-collinear",
+        "case-radial",
+        "case-sankey"
       ],
       "subheading_before": {
-        "fusion": {
-          "zh": "多图组合",
-          "en": "Multi-panel composition"
+        "case-chord": {
+          "zh": "完整案例",
+          "en": "Worked examples"
         }
       }
     },
     {
       "title": {
-        "zh": "图层与外观",
-        "en": "Layers and appearance"
+        "zh": "单序列圆图",
+        "en": "Single-sequence circular maps"
       },
       "pages": [
-        "multi-sequence-views",
-        "multi-sequence-layout",
-        "multi-sequence-links",
+        "circular",
+        "circular-intervals",
+        "circular-cuts",
         "annotations",
-        "styling",
-        "parameters",
         "tracks",
-        "tracks-statistics"
-      ]
+        "circular-density",
+        "case-circular",
+        "plasmid-catalog"
+      ],
+      "subheading_before": {
+        "case-circular": {
+          "zh": "完整案例",
+          "en": "Worked examples"
+        }
+      }
+    },
+    {
+      "title": {
+        "zh": "序列比对点图",
+        "en": "Alignment dot plots"
+      },
+      "pages": [
+        "dotplot",
+        "dotplot-axes",
+        "dotplot-evidence",
+        "dotplot-matrix",
+        "case-dotplot"
+      ],
+      "subheading_before": {
+        "case-dotplot": {
+          "zh": "完整案例",
+          "en": "Worked examples"
+        }
+      }
+    },
+    {
+      "title": {
+        "zh": "Fusion 多视图组合",
+        "en": "Fusion composition"
+      },
+      "pages": [
+        "fusion",
+        "fusion-panels-guides",
+        "fusion-source-links",
+        "fusion-magnification",
+        "fusion-characters",
+        "case-fusion"
+      ],
+      "subheading_before": {
+        "case-fusion": {
+          "zh": "完整案例",
+          "en": "Worked examples"
+        }
+      }
     }
   ],
   "data": [
     {
       "title": {
-        "zh": "数据与文件",
-        "en": "Data and files"
+        "zh": "表格与文件",
+        "en": "Tables and files"
       },
       "pages": [
         "data",
         "import-sequences",
         "import-relations",
-        "import-signals",
-        "projection"
+        "import-signals"
       ]
     },
     {
       "title": {
-        "zh": "检查与输出",
-        "en": "Checks and output"
+        "zh": "坐标与证据",
+        "en": "Coordinates and evidence"
       },
       "pages": [
+        "coordinates-identity",
+        "evidence-operations",
+        "projection",
+        "residue-positions"
+      ]
+    },
+    {
+      "title": {
+        "zh": "绘图机制与输出",
+        "en": "Plot construction and output"
+      },
+      "pages": [
+        "layer-grammar",
+        "parameters",
         "output",
         "diagnostics"
       ]
     }
   ],
-  "cases": [
-    {
-      "title": {
-        "zh": "旗舰案例",
-        "en": "Flagship cases"
-      },
-      "pages": [
-        "case-chord",
-        "case-collinear",
-        "case-radial",
-        "case-sankey",
-        "case-circular",
-        "case-dotplot",
-        "case-fusion"
-      ]
-    },
-    {
-      "title": {
-        "zh": "质粒图谱",
-        "en": "Plasmid catalogue"
-      },
-      "pages": [
-        "plasmid-catalog"
-      ]
-    }
-  ],
-  "reference": [],
   "information": [
     {
       "title": {
-        "zh": "迁移",
-        "en": "Migration"
+        "zh": "项目资源",
+        "en": "Resources"
       },
       "pages": [
+        "gallery",
         "migration"
       ]
     }

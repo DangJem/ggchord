@@ -1,0 +1,45 @@
+{
+  "source_sha256": "46aeed3c5abc8eb9c827d680da42eac60a08a007292039d79edd80d5d0994e07",
+  "blocks": {
+    "0": {
+      "source_sha256": "bf45e24303781b6b158b2f3e66b56f44ec3dfae6c0e4c3fb4aa13eacbc36f5a7",
+      "status": "reviewed",
+      "translation": "跨面板连带记录两段有证据的区间。面板名指定去哪里查，参考标识和坐标说明各端代表什么。\n"
+    },
+    "1": {
+      "source_sha256": "ffb664273e0839329f4b87b297b951b8cce0d9c6296ea03d937abf09ab15df4e",
+      "status": "reviewed",
+      "translation": "## 解析 HSP 的两个端点 {#endpoints}\n"
+    },
+    "2": {
+      "source_sha256": "e8441a4033afa6ae437322f79282f7270577fdb94b31e996367f03719d2b3ffd",
+      "status": "reviewed",
+      "translation": "查询端位于 `overview` 面板的 MT108731.1 上，区间为 26,298–51,139 bp。目标端位于 `detail` 面板的 MT118296.1 上，区间为 7,121–31,959 bp。`qpanel_path` 和 `spanel_path` 分别选择两幅视图。连带跨过面板边界，因此加在组合根部。\n"
+    },
+    "4": {
+      "source_sha256": "af3b4c90b1423623236a41875e16d01bc928b9e6a91f5cfbbf1a9baaa06ce561",
+      "status": "reviewed",
+      "translation": "## 选择位点或区间 {#point}\n"
+    },
+    "5": {
+      "source_sha256": "9fd60b8cc21a04e1037dbbbf085e869de137b30446581dfebd03a291617b438f",
+      "status": "reviewed",
+      "translation": "若有两个实测位点，可将 `qpos` 和 `spos` 传给 `geom_link_line()`，并像上例那样分别标明面板。由区间计算的中点是派生位置；若源跨度很重要，应说明这个选择。需要读出两端跨度时，可使用区间连带。\n"
+    },
+    "6": {
+      "source_sha256": "7cd4257a5fb443e22ad37fa7d279d256e49443b4dd82761c44f1ba50f5fb6c9d",
+      "status": "reviewed",
+      "translation": "## 查找含糊的端点 {#selection}\n"
+    },
+    "7": {
+      "source_sha256": "bd8fbd073a0dd389a5d07861dcd8504e878bccf9283e78f53d05f5db3f929c01",
+      "status": "reviewed",
+      "translation": "参考重复显示时，同时指定参考标识和所需显示实例。分面图需明确分面，嵌套图需提供完整面板路径。Dotplot 有两条来源轴，查询位置时可明确选择其中一轴。怀疑某端点缺失时，在修改源坐标之前先做[布局诊断](diagnostics.md)。\n"
+    },
+    "8": {
+      "source_sha256": "6932371cfff915b8b82bdc551f4f4f96769d4a0e35ee93ec0a7bf746ed839542",
+      "status": "reviewed",
+      "translation": "要按两种尺度展示同一区间，请继续阅读[局部放大](fusion-magnification.md)。\n"
+    }
+  }
+}

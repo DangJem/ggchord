@@ -1,0 +1,45 @@
+{
+  "source_sha256": "4651bf3613c1901d97b4a4e9aae378b38fa828d62857dd57d6399343fa226bb6",
+  "blocks": {
+    "0": {
+      "source_sha256": "f240e1e6649940038121ed08fdb04b85b55e555638c2f5e393bbe8875fa43cfc",
+      "status": "reviewed",
+      "translation": "生物学链向和显示轴翻转均可使线段呈下降趋势。用一条方向已知的 HSP 可以分别观察这两种作用。\n"
+    },
+    "1": {
+      "source_sha256": "df006b528d5592cbbb94cb0188a1053960f185680512d5bcf9a25ba5d64fe45d",
+      "status": "reviewed",
+      "translation": "## 固定一条源记录 {#baseline}\n"
+    },
+    "2": {
+      "source_sha256": "b6a234366e14d75427e3cfffd6bf5a2b2da6a68a91e0569ff50e82747101a2cc",
+      "status": "reviewed",
+      "translation": "选定 MT108731.1 → MT118296.1 的同一条 HSP，其查询区间为 26,298–51,139 bp。原始匹配中两条序列的坐标同向增加，正常显示两轴时，线段上升。\n"
+    },
+    "4": {
+      "source_sha256": "44d5572cd8d91c1a63464e4079e61d4947b0bf99cb795e53cbde0451aaaf0d7a",
+      "status": "reviewed",
+      "translation": "## 只翻转目标轴 {#flip}\n"
+    },
+    "5": {
+      "source_sha256": "3ba3a3db434ecaf1fe78f65f96da1371176ee211a34c21901a6a0385ac93b70c",
+      "status": "reviewed",
+      "translation": "在 `layout_dotplot()` 中设置 `y_orientation = -1`，同一线段现在下降。只翻转 x 轴也会下降，同时翻转两轴则恢复上升。四种显示均使用相同的源坐标和链向证据。比较不同图中的斜率前，应先核对两轴的显示方向。\n"
+    },
+    "7": {
+      "source_sha256": "d1c8c54732e343ecbdd050ceb32a63d824aa3c59a9349505cb8c7189f1d61932",
+      "status": "reviewed",
+      "translation": "## 分别选择两轴的顺序和间隔 {#orders}\n"
+    },
+    "8": {
+      "source_sha256": "10c82c31ea2e5542e7af0652c50f005cbce66a7c9065243f4f6ee55fc6545c79",
+      "status": "reviewed",
+      "translation": "多条参考共用一条轴时，分别用 `x_order` 和 `y_order` 排列。`x_gap` 和 `y_gap` 按源单位在参考区块间留出间隔。按名称设置方向或间隔时，值跟随对应轴上的同名参考。这些设置改变画布位置；查询和目标角色仍来自输入行。\n"
+    },
+    "9": {
+      "source_sha256": "39ed727fbbdd63598256667b8cf22681f239a2111824eba29ab887a16390b359",
+      "status": "reviewed",
+      "translation": "下一步[筛选原始 HSP 并设置视觉映射](dotplot-evidence.md)。\n"
+    }
+  }
+}

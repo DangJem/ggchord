@@ -1,0 +1,70 @@
+{
+  "source_sha256": "9b9ee1f134b7dbbbfe1dcf9ba1e4e95b1c10e6069e5fb5647b3fbfee8caeb775",
+  "blocks": {
+    "0": {
+      "source_sha256": "2dcf0cb288f8123aaf1182073fb0e65de6f95c16c3406e91a375f550898bf697",
+      "status": "reviewed",
+      "translation": "先说清图上哪一样东西应当改变，就容易找到应调整的组件。下面两次都使用相同的 pUC19 注释：先看位置，再利用记录中的类别解释颜色。\n"
+    },
+    "1": {
+      "source_sha256": "1d245355797ebce70957620f85f744753ccbbef56171583e2e4bcd9470b7a237",
+      "status": "reviewed",
+      "translation": "## 提供观测并画出范围 {#layers}\n"
+    },
+    "2": {
+      "source_sha256": "46d07fa72173f002c46dca4a43efbd917f88141751106e5b04e5332ef626f74b",
+      "status": "reviewed",
+      "translation": "参考表给出完整环形序列，特征图层另行提供区间表。示例给所有区间相同的固定填色，位置和长度取自表格。图层继承图级数据时得到的是交给 `ggchord()` 的表。空图上的骨架层可以声明坐标参考，观测层仍可携带自己的表格。\n"
+    },
+    "4": {
+      "source_sha256": "3e3984b4a59d0a49df81257670b94feb919dd0c4a1feb24576c4220f34520ab4",
+      "status": "reviewed",
+      "translation": "## 改变映射并阅读图例 {#scales}\n"
+    },
+    "5": {
+      "source_sha256": "1852392864fbff6e2be1b7006fc4b8f349afce76ac8bf534618c5012f21690a5",
+      "status": "reviewed",
+      "translation": "将 `fill` 映射到实测 `type` 列，再应用具名颜色。同一区间的形状和位置保持一致，图例给出它所属的类别。固定颜色可以直接设置在几何图层；差异来自数据时，在 `aes()` 中映射相应列。\n"
+    },
+    "7": {
+      "source_sha256": "80edb445ca92400c09cd6b2d2dd057284de1b5e1c269d08859b3d5e1fd8e9c42",
+      "status": "reviewed",
+      "translation": "## 按职责选择调整入口 {#roles}\n"
+    },
+    "8": {
+      "source_sha256": "d56412f1771f548eb0948d8af9c3e125852de61bb3d7d690fd3256c18a5707d5",
+      "status": "reviewed",
+      "translation": "| 想改什么 | 组件 | 输出中的核对方式 |\n"
+    },
+    "9": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "10": {
+      "source_sha256": "0ae21b166b1509794eade16c238b4e7c29263a3ead58803b1394ae7744f773cd",
+      "status": "reviewed",
+      "translation": "| 计算窗口内被覆盖的不同碱基数 | Stat | 为柱设置样式之前先核对计数和分母。 |\n"
+    },
+    "11": {
+      "source_sha256": "8846b1a01e21038a79c65396eea790e56dc5f580a9ab4d909e7b3ddce0ff755b",
+      "status": "reviewed",
+      "translation": "| 分开相邻特征或放置绑定标签 | Position 和标签布局 | 对照源锚点、排布后的特征和文字。 |\n"
+    },
+    "12": {
+      "source_sha256": "07543793405bc1d0b389c73abb982667c6b7babb481f82c128cd1e9437d03d8d",
+      "status": "reviewed",
+      "translation": "| 排列序列行或把序列画成弧 | 序列布局和 Coord | 共用同一套观测，在两个视图中追踪同样的端点。 |\n"
+    },
+    "13": {
+      "source_sha256": "632e8a42dc8a94553dce6e96784b4165c58b5d1567e7d4fa74c16b26b63b5060",
+      "status": "reviewed",
+      "translation": "| 改变数值的表达或图的外观 | 标度、guide 和主题 | 核对数值如何映射到颜色，图例怎样解释它们，以及文字怎样排版。 |\n"
+    },
+    "14": {
+      "source_sha256": "569d4d626ee1c2f9c92d7e3dda017489c5ad49276fee74b58a588e2453e00d2f",
+      "status": "reviewed",
+      "translation": "普通视觉标度在参与同一视觉属性映射的图层间训练；`scale_for()` 可选择特定图层或轨带。输入格式和准确默认值可查[API 参考](reference.md)。如需查看统计或位置调整后的数据，可[检查图层输出阶段](diagnostics.md)。\n"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "source_sha256": "7926af6c1d97df3be39d5697e10c0654bd11ba5c7cb73978c5e2c704feda481a",
+  "blocks": {
+    "0": {
+      "source_sha256": "4ac611f8b5ed9885045eb5202526576c86a9ab3c4745e886c0729f3ef240f1e4",
+      "status": "reviewed",
+      "translation": "面板布局、颜色共享和图例收集可分别调整。先将同一对噬菌体分别绘成弧线和两行平行骨架。\n"
+    },
+    "1": {
+      "source_sha256": "8ab84b2c5081c7c9695a52c4cf1a839be5e25a83a4a0353f5efa3f92a578d040",
+      "status": "reviewed",
+      "translation": "## 按阅读任务分配空间 {#space}\n"
+    },
+    "2": {
+      "source_sha256": "eb6904271a4f592742e132a4d11e21a8065a21f23dc94f97c662c7d8cc72482a",
+      "status": "reviewed",
+      "translation": "行视图需要横向空间以沿直线刻度比较位置。双列 `layout_fusion_grid()` 让行视图的宽度为弧线视图的 1.4 倍，列间留出 4 mm。调整面板宽度时，原始参考长度和各视图的几何规则仍适用。\n"
+    },
+    "4": {
+      "source_sha256": "d51895dfbdc140df868442ffe51926a7c9774c977565fafc8479f2b9839ff0aa",
+      "status": "reviewed",
+      "translation": "## 在选定图层间共同训练颜色 {#colour}\n"
+    },
+    "5": {
+      "source_sha256": "49d8a4087bedb403d993b8735e52fe64a1add3b307071eee5d485a63d425230b",
+      "status": "reviewed",
+      "translation": "两处图层 ID 均为 `backbone`。由 `panel_path` 和 `layer_id` 组成的表，在每个视图中分别选定一个图层。`scale_for()` 在选出的图层上共同训练颜色标度。若只在其中一幅图中再加入一条序列，联合值域也可以包含该序列。\n"
+    },
+    "6": {
+      "source_sha256": "da726a26b6375a3f4141f8a95df6eb899fcfcecd52a69dafc086e601e9018b0d",
+      "status": "reviewed",
+      "translation": "## 安排图例键的位置 {#legends}\n"
+    },
+    "7": {
+      "source_sha256": "dba8078b390dd5828c8646880a71b94dace97ee22d21ac8b607d3c72e65ba86d",
+      "status": "reviewed",
+      "translation": "`guides = \"collect\"` 收集合适的外置图例。图例收集本身不会训练共享标度。在嵌套组合中，为子图指定稳定名称，将逐级名称写入路径，再决定哪个子树保留自己的图例。下一步[连接两个源区间](fusion-source-links.md)。\n"
+    }
+  }
+}

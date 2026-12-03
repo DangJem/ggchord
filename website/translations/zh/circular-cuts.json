@@ -1,0 +1,35 @@
+{
+  "source_sha256": "97873f79409ee8e6e9506b82e25b487e343fb745998bcc1cf174fa9628072d48",
+  "blocks": {
+    "0": {
+      "source_sha256": "772f92ff700856765cb2ec54c58293a16248f1399271ae85c850fa7d875e26c5",
+      "status": "reviewed",
+      "translation": "注释的结合区间、识别序列和链上的切口分别定位不同的对象。pUC19 的 EcoRI 识别位点两侧各有一段 M13 结合区间注释。\n"
+    },
+    "1": {
+      "source_sha256": "d518fa47de387d768b88989b58dd453f35cfa38a8a689e78bde2b94ea0a38ccc",
+      "status": "reviewed",
+      "translation": "## 定位已经注释的结合区间 {#binding}\n"
+    },
+    "2": {
+      "source_sha256": "233bd1ef6c0a92ea2cf8a2e75bb751383460ea11d3bf3a80a16a30ec51b8269d",
+      "status": "reviewed",
+      "translation": "注释中 M13 fwd 位于正链 379–395 bp，M13 rev 位于负链 465–481 bp。按各自的边界和链向绘制箭头。图上的位置直接来自已有注释。\n"
+    },
+    "4": {
+      "source_sha256": "0c7c2660e7630fe814f1220beaebf643c64777edea202191ca432ba7b199cb8e",
+      "status": "reviewed",
+      "translation": "## 逐碱基读出两条链的切口 {#boundaries}\n"
+    },
+    "5": {
+      "source_sha256": "40cb2801d4be337b02abc91ebf3056bb45ff811f0befe601ec29661d247db69a",
+      "status": "reviewed",
+      "translation": "放大到 394–403 号碱基。底色标记 396–401 bp 的识别区间，`pos` 处的圆点表示识别区间的首个碱基。顶链切口刚好在 396 号碱基之后，底链切口在 400 号之后。`cut_top` 和 `cut_bottom` 表示切口之前的碱基数。按这种约定，边界 0 位于第 1 个碱基之前；缺失切口值表示边界未知。\n"
+    },
+    "7": {
+      "source_sha256": "560f78ac02afc2b0a85e5f8ea40dc7ee7525233ab49786973ad144fe9500c767",
+      "status": "reviewed",
+      "translation": "单个碱基位置用 `geom_site()`，两条链的边界用 `geom_restriction_site()`。完整图中多个酶名挤在一起时，可以保留各自锚点，再[安排标签](annotations.md)。\n"
+    }
+  }
+}

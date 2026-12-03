@@ -32,8 +32,11 @@ relationship_view <- function(sequences, links, genes) {
     geom_seq(aes(colour = accver), linewidth = 1,
       show.legend = c(colour = TRUE, fill = FALSE),
       arrow = arrow(length = unit(1.6, "mm"), type = "closed")) +
-    geom_gene(aes(fill = strand), data = genes, id = "genes",
-      position = position_strand(1.3), thickness = 1.55, linewidth = 0.17,
+    geom_gene(
+      aes(fill = strand, position_offset = case_when(
+        strand == "+" ~ 1.3, strand == "-" ~ -1.3, TRUE ~ 0
+      )),
+      data = genes, id = "genes", position = position_feature_offset(), thickness = 1.55, linewidth = 0.17,
       show.legend = c(fill = TRUE, colour = FALSE)) +
     scale_colour_manual(name = "Sequence", values = sequence_colours,
       limits = names(sequence_colours), drop = FALSE, guide = guide_legend(nrow = 2, order = 2)) +
@@ -49,10 +52,10 @@ relationship_view <- function(sequences, links, genes) {
 }
 overview <- relationship_view(study$seq_data, study$links, study$features)
 seq_names <- geom_seq_label(aes(label = accver), anchor = "start", hjust = 1, size = 3.25,
-  label_layout = layout_label_fixed(orientation = "horizontal", along = -2.2, offset = 0))
+  label_layout = layout_label_fixed(orientation = "horizontal", along = -5, side = "negative", offset = 3))
 chord <- overview +
   geom_seq_label(aes(label = accver), size = 3.3,
-    label_layout = layout_label_fixed(orientation = "horizontal", offset = 8)) +
+    label_layout = layout_label_fixed(orientation = "tangent", offset = 10)) +
   scale_seq_continuous(guide = "none") +
   layout_sequences(angular_gap = 7, orientation = study$orientation) +
   coord_chord(start_angle = 45, fit = "labels") +
@@ -108,7 +111,8 @@ detail_label <- function(features, side, hjust = 0) {
     anchor_layer = "genes", size = 2.9, hjust = hjust, segment_colour = "#70766B",
     segment_linewidth = 0.18,
     label_layout = layout_label_repel(arrangement = "local", side = side,
-      orientation = "horizontal", offset = 6, padding = 1.2, wrap = 19, max_lines = 3))
+      orientation = "horizontal", offset = 6, padding = 1.2,
+      fit = "wrap", wrap = 19, max_lines = 3))
 }
 # Place the labels for the F-linked row above its backbone, clear of the zoom leaders.
 linked_label <- detail_genes |>

@@ -1,55 +1,60 @@
 {
-  "source_sha256": "4167324c8a22de724d675b5979fdab9667df7353e0dcebd511b3e5a481fddcff",
+  "source_sha256": "8acee6fba88eb0aadecc19d3f529bc73986fbd25a37f74b1602c711011543232",
   "blocks": {
-    "1": {
-      "source_sha256": "39098e98361b2b95c331dfd496e14e45af872cac3c34349eae5110c283befeb5",
+    "0": {
+      "source_sha256": "55302332b5e4e3607576dfb4182efe55922b68d7880193b94e39e72aff753058",
       "status": "reviewed",
-      "translation": "## 在四种坐标系中追踪同一条比对 {#comparison}\n"
+      "translation": "在各面板对照同一查询区间（26,298–51,139 bp）和同一目标区间（7,121–31,959 bp）。四种布局保留同一条 HSP。下方各视图的配方也可独立运行。\n"
+    },
+    "1": {
+      "source_sha256": "8ad15aba6e0ff2bd37edcd910e5ca3e1f92da56e078132df1ba09cfea0d5321d",
+      "status": "reviewed",
+      "translation": "## 按问题选择视图 {#comparison}\n"
     },
     "2": {
-      "source_sha256": "91ad0f2c95c515e5dd23fde76998bef1c85372dc04e8fe14eeb67c101f08e960",
+      "source_sha256": "0a5ab112bc3cc881d401cdf4ca65bc632f16e388e7fd0c54fa78268da1f861bb",
       "status": "reviewed",
-      "translation": "四幅图都使用 MT108731.1（64,323 bp）和 MT118296.1（32,090 bp）的全长，以及从前者到后者的第一条局部比对。每段示例均可独立运行，各图层使用相同的参考及比对区间，由各视图选择自己的间距和坐标系。\n"
+      "translation": "先定位端点，再比较形状。圆弧便于总览，平行行便于阅读区间顺序，辐条便于追踪多条参考之间的关系，双列便于区分查询和目标角色。\n"
     },
     "4": {
-      "source_sha256": "96d674428129a9e7c2fae1b58bc5b6d89c2db11437a6b5fb260b35463cc6f354",
+      "source_sha256": "cfe2b348f8ae29646e5d78412a09e8553391d85e0df13d081d5e37a9de79cc98",
       "status": "reviewed",
-      "translation": "### 在两段圆弧上找到端点区间 {#chord}\n"
+      "translation": "### 用圆弧总览关系 {#chord}\n"
     },
-    "6": {
-      "source_sha256": "70bb42477154e6afd2e8c28a8ccebf415c29888e4cb8b1ef17c3ff23bdecaa2f",
+    "5": {
+      "source_sha256": "ea19584e6d7aef1a871759994e84a73ae623bbc4ed05d89e3b200db9262229bc",
       "status": "reviewed",
-      "translation": "较长的蓝色圆弧是 MT108731.1。带子从这条弧的 26,298–51,139 bp 连到较短橙色弧的 7,121–31,959 bp。骨架上的箭头标出显示方向。[逐层画出这幅弦图](chord.md)。\n"
+      "translation": "连带在短橙弧上的一端接近末端刻度，沿连带可回到蓝色长弧的中段。[阅读弧线坐标](chord.md)。\n"
+    },
+    "7": {
+      "source_sha256": "8d3238af6b28c8992e0ffcb7c28f4177ab005291282a7254ad65aa7853d1559b",
+      "status": "reviewed",
+      "translation": "### 用平行行读取顺序与距离 {#collinear}\n"
     },
     "8": {
-      "source_sha256": "89fb11969370199dff7fed80d53b0358f9601cddd7c0322661943245e06d2d8a",
+      "source_sha256": "faa6e5da0f170753663810270e2490646dd81cd06130f4e0b455ce19c25fe717",
       "status": "reviewed",
-      "translation": "### 沿两条直线轴读取区间 {#collinear}\n"
+      "translation": "本例的两行均从左侧起始。较短的目标行便于看出该区间占序列总长的比例。[加入另外两条 HSP](collinear.md#adapt)。\n"
     },
     "10": {
-      "source_sha256": "daed2e3f503cb51d9ebb8e99d76f741ed83d7e26fd597b44601bf5bd8a27a499",
+      "source_sha256": "a49d694a1661a6f2aeaf506e491287325f9b96ed602b266bfee6d20fc47f8531",
       "status": "reviewed",
-      "translation": "较短的序列现在位于较长序列下方。两行的左端都是第 1 bp。连接带的下端几乎延伸到该行骨架的右端。[加入另外两条比对](collinear.md#adapt)。\n"
+      "translation": "### 沿辐条追踪关系 {#radial}\n"
     },
-    "12": {
-      "source_sha256": "3ef60c10801c2e1950b7f59f791778c2fe08cafa6db2224e44253ddb380b04b1",
+    "11": {
+      "source_sha256": "bb48f6e5a95ecf519d089f805b8a908b1ab351708a96e2cfc0b023b030418ec5",
       "status": "reviewed",
-      "translation": "### 从中心向外沿辐条读数 {#radial}\n"
+      "translation": "两条参考均从中心开口向外延伸。先比较方向箭头，再沿各辐条读取区间。[加入另一根辐条](radial-synteny.md#adapt)。\n"
+    },
+    "13": {
+      "source_sha256": "2c5833123f10e37fc71679c657a0caa1cb09f7062b9c292d62238cd5925345b0",
+      "status": "reviewed",
+      "translation": "### 用双列区分两端角色 {#sankey}\n"
     },
     "14": {
-      "source_sha256": "333639d7ecdf6b820ea392212ea23b38665d7b237b28dc0d772b0ab53a45089c",
+      "source_sha256": "3133c1eded49e799108a8459ba7c21cc56c3bdad7294809a9dd4b905c2662de8",
       "status": "reviewed",
-      "translation": "现在两根辐条的第 1 bp 都朝向中央空隙。沿带子在上下两根辐条之间移动，可以找到相同的两个区间。[加入第三根辐条](radial-synteny.md#adapt)，可观察两条比对如何共用一条查询序列。\n"
-    },
-    "16": {
-      "source_sha256": "5b47875579308214f4b06016af76550b635b2192357e5b19ab8669ca9ee4d3ff",
-      "status": "reviewed",
-      "translation": "### 从左侧查询序列读到右侧目标序列 {#sankey}\n"
-    },
-    "18": {
-      "source_sha256": "9af73a3e4ac4c782020482d3c31b5337707a532189d033039d703b7367fd1061",
-      "status": "reviewed",
-      "translation": "每个登录号在左右两列各显示一次。唯一的输入记录从左上方的骨架连向右下方的骨架。下一步可[比较这对序列的三条连接带](sankey.md#adapt)，或[在点阵图的两条轴上读取比对坐标](dotplot.md)。\n"
+      "translation": "在左列找到 MT108731.1，再在右列找到 MT118296.1。未接收此端点的副本仍显示出来，便于区分每一端的角色。[在双列中比较三条 HSP](sankey.md#adapt)，或[将四个坐标投影到两条轴上](dotplot.md)。\n"
     }
   }
 }

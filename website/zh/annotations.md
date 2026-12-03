@@ -1,19 +1,19 @@
-当圆图上的注释较密时，通常希望保留全部特征，只给其中一部分加标签。可以先用完整的特征表安排布局，再按记录中的字段选择要标注的条目。
+先画出需要的完整特征集合，再选择要印出的名称。本例保留 pUC19 上九个特征的布局，只给两个 CDS 加标签。
 
-<a id="placement"></a>
+## 决定特征图形的通道 {#placement}
 
-## 先确定特征位置，再选择标签 {#placement}
-
-在 2,686 bp 的 pUC19 骨架上画出九条注释。每一行特征都有登录号和起止位置，方向已知时也记录链别。靠近序列起点的一组短区间有多处重叠。
+添加文字前先观察原点附近的特征簇。特征层上的位置调整按毫米分开重叠图形。各特征在环上的位置仍取决于参考标识和碱基坐标。
 
 {{example:first-circular}}
 
-<a id="anchors"></a>
+## 将两个标签绑定到已排好的特征 {#anchors}
 
-## 保留九条特征，只标注两个 CDS {#anchors}
-
-保留源记录的匹配标识作为 `feature_id`。将实体层命名为 `features`，用 `position_feature_stack()` 把重叠区间分到不同的道上。标签层只取两个 CDS，再通过 `anchor_layer` 指定原实体层。这样筛选之后，每个标签仍跟随各自的特征。`layout_label_repel()` 在锚点周围排布文字。可在标签层上设置 `leader` 和 `segment_colour` 来控制引导线。
+把 `match_id` 保留为 `feature_id`，并为特征层命名。标签数据选出两个 CDS，在 `anchor_layer` 中指定特征层。标签依照已排好位置的箭头身份和锚点定位；另外七个特征虽然未进入标签数据，仍参与排布。
 
 {{example:feature-subset-labels}}
 
-在起点附近可以找到 lacZα，圆图另一侧较长的区间标有 AmpR。其余七条记录仍然可见。下一步可[按注释类型设置配色](styling.md)，也可以查看[完整 pUC19 图的位点标记](case-circular.md)。
+## 选择文字可放置的区域 {#placement-policy}
+
+少量短标签且偏移已知时，可以用 `layout_label_fixed()` 固定放置。较长标签可用 `layout_label_repel()` 寻找空间。此处的圈外分栏使 lacZα 和 AmpR 名称避开短特征。在标签层设置 `leader` 及线型，引线即可指回同一特征。可结合[密集图谱](circular-density.md)比较导出尺寸下的可用空间。
+
+接着为同一条参考[添加定量轨道](tracks.md)。

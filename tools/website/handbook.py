@@ -77,12 +77,16 @@ def case_figure(page):
 
 def case_gallery(lang, base):
     pages = {p['slug']: p for p in json.loads((WEB / 'pages.json').read_text())}
+    home = json.loads((WEB / 'home.json').read_text())
+    titles = {key.removeprefix('home'): home['figure_titles'][key][lang]
+              for key in home['modules'][0]['figures']}
+    titles.update({module['slug']: module['title'][lang] for module in home['modules'][1:]})
     specs = manifest()
     entries = []
     for guide in ('chord', 'collinear', 'radial-synteny', 'sankey', 'circular', 'dotplot', 'fusion'):
         case = 'case-' + ('radial' if guide == 'radial-synteny' else guide)
         key = case_figure(case)
-        title = html.escape(pages[guide]['title'][lang])
+        title = html.escape(titles[case.removeprefix('case-')])
         caption = html.escape(specs[key]['caption'][lang], quote=True)
         label = html.escape(pages[case]['title'][lang])
         action = '试画简图' if lang == 'zh' else 'Draw a small example'

@@ -1,19 +1,17 @@
-Use a two-column Sankey view when you want to distinguish the query and subject ends of an alignment. Each reference appears in both columns, and each input row connects a left query interval to a right subject interval.
+In a two-column interval diagram the left side identifies the query and the right identifies the subject. Every ribbon has a coordinate span on both sides.
 
-<a id="draw"></a>
+## Follow one directed comparison {#draw}
 
-## Trace one band across the two columns {#draw}
-
-Keep the two phages and the first HSP. Read the band from MT108731.1 on the upper left to MT118296.1 on the lower right. The two other copies provide coordinate context and carry no endpoint for this record.
+Each phage appears in both columns. The first input row connects MT108731.1 on the left to MT118296.1 on the right. The unused copies identify available display positions; they do not supply reciprocal observations.
 
 {{example:views-sankey}}
 
-<a id="adapt"></a>
+## Compare three interval widths {#adapt}
 
-## Compare the widths of three HSPs {#adapt}
-
-Include all three rows in the same query-to-subject direction. Each band takes its width from the span on that particular reference. The broad band covers roughly 25 kb on each side. The shortest covers just 302 bp on each side.
+Keep the other two HSPs for that ordered pair. The longest interval covers roughly 25 kb per side; the shortest covers 302 bp per side. Each width comes from its local source interval. A flow amount or a frequency would require separate measurements.
 
 {{example:first-sankey}}
 
-A reciprocal row in the input would give a separate band in the opposite sequence pairing. For a denser layout, `layout_sequences(column_gap = ...)` sets the distance between columns in millimetres. Next, [compare all four layouts](multi-sequence-views.md) or [plot the HSP as an x–y segment](dotplot.md). The [four-genome Sankey case](case-sankey.md) adds annotations to the repeated references.
+## Separate the columns without moving source positions {#copies}
+
+Use `column_gap` in `layout_sequences()` to change the distance between the columns in millimetres. When arrows and labels crowd each other at the edges, inspect the figure at its final size. The [four-reference case](case-sankey.md) shows annotations on repeated copies. Finish by [comparing all four coordinates](multi-sequence-views.md).

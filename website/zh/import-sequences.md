@@ -1,15 +1,28 @@
-<a id="gff3"></a>
+参考全长决定坐标轴延伸到哪里，注释文件描述具体特征位于何处。可按手中记录能回答的问题选取输入。
 
-## 从 GFF3 读取注释区间 {#gff3}
+## 识别注释所属的参考 {#gff3}
 
-随包 GFF3 记录了 MT108731.1 的 CDS 注释。位置、链向和原始行号应一起保留，绘图后可以追溯到单条记录。遇到链向未知的记录时，`unstranded = "keep"` 会保留其原始状态。
+读取随包 GFF3 并查看 CDS 行。这里的参考为 MT108731.1；13,064 至 14,554 bp 的 CDS 记录了标识 cds-QIQ63803.1 和正链。处理分段 CDS 时应保留标识、阅读框相位和各段归属。
 
 {{example:installed-gff}}
 
-<a id="reference"></a>
+## 读取完整序列 {#reference}
 
-## 补齐完整参考 {#reference}
+`read_fasta_lengths()` 从 FASTA 读取序列名称并统计字符长度。若后续详图需要真实字母，设置 `keep_sequence = TRUE`。随包 pUC19 FASTA 有 2,686 个碱基；与其他文件中的名称对应时，要同时核对文件头和长度。
 
-用 `read_fasta_lengths()` 读取 FASTA 的 ID 和全长。一条序列的最后一个注释可能远在序列终点之前。对于此例，可以从 `seq_data_example` 选择 MT108731.1 得到完整参考，再把 GFF3 表交给 `geom_feature(data = features)`。换成自己的文件时，应核对两个表的 ID 拼写是否完全一致。
+```{.r}
+library(ggchord)
+file <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
+read_fasta_lengths(file)
+```
 
-GenBank 记录同时包含序列和注释。安装 Biopython 后，`read_genbank()` 会在同一集合中返回 `sequences` 和 `features$annotation`。用编码区做[坐标投影](projection.md)时，请保留拼接片段及原始链向。对于 BED 区间或 VCF 变异，见 [read_bed()](../../man/read_bed.Rd) 和 [read_vcf()](../../man/read_vcf.Rd) 的坐标及返回表说明。
+## 选择能保留来源语义的读取方法 {#formats}
+
+| 来源 | 取出的内容 | 核对事项 |
+| --- | --- | --- |
+| GFF3 | [特征行](../../man/read_gff3.Rd) | 父级标识、链向与阅读框相位。未知链向保留未知。 |
+| GenBank | [序列字典和注释](../../man/read_genbank.Rd) | 通过可选 Biopython 解码器取得 `sequences` 和 `features$annotation`，留意分段位置。 |
+| BED | [特征区间](../../man/read_bed.Rd) | 文件中的左闭右开区间转为一基闭区间，BED12 的分块信息继续保留。 |
+| VCF | [变异与来源字典](../../man/read_vcf.Rd) | 可选的 VariantAnnotation 读取器保留参考等位跨度和替代等位记录。检查字典中缺失的全长以及未定位记录。 |
+
+将标识与[参考表](data.md#fields)核对，再进入[局部编码窗口](projection.md)或[完整圆图](circular.md)。

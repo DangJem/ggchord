@@ -1,27 +1,23 @@
-Use sequence layout to decide how a reference is displayed. Begin with the two-row comparison of MT108731.1 and MT118296.1, then try a change of order, a second copy of a reference, or equal visual lengths.
-
-<a id="direction"></a>
+Choose a layout after identifying your source references. Keep one original HSP open alongside the figures as you change its visual context.
 
 ## Reverse one displayed sequence {#direction}
 
-The [original arrangement](collinear.md#adapt) has MT108731.1 on top, with both arrows pointing right. Place MT118296.1 first and assign a named orientation of −1 to MT108731.1. Now the longer backbone is below the shorter one and its arrow points left. All three HSPs keep their original coordinates.
+Start with the three matches on parallel backbones. Move MT118296.1 to the top and set the orientation of MT108731.1 to −1 by accession. The longer row moves down and its arrow points left. The interval coordinates and biological strands in the source file are unchanged.
 
 {{example:order-orientation}}
 
-<a id="length"></a>
+In a chord view, use `layout_sequences()` for `radius`, `curvature` and `angular_gap`. A smaller radius brings one backbone inward; angular spacing opens a gap between neighbours. Compare a single change at a time with [the named radius example](parameters.md#scalar).
 
-## Compare relative positions on equal-length rows {#length}
+## Compare proportions on equal-length rows {#length}
 
-Look at the first HSP on its own and set `length_mode = "equal"`. The query and subject rows now occupy the same visual width. Read the terminal ticks to see that the rows still represent 64,323 bp and 32,090 bp. The subject interval covers a larger proportion of its sequence.
+With `length_mode = "equal"`, both rows have the same visual width. Their end ticks still show 64,323 and 32,090 bp. The longest HSP fills a larger fraction of the subject than of the query. To compare physical sequence lengths, draw the original proportional rows.
 
 {{example:layout-equal}}
 
-<a id="instances"></a>
+## Choose the receiving copy of a reference {#instances}
 
-## Choose which displayed copy receives each ribbon {#instances}
-
-Declare three full-length display windows with distinct `instance_id` values, `top`, `middle` and `bottom`. The top and bottom windows share the source accession MT108731.1. The link table's `qinstance` and `sinstance` columns choose the displayed endpoints. The longest HSP starts at the top copy, and the other two start at the bottom copy.
+The windows called `top` and `bottom` both display MT108731.1. `qinstance` and `sinstance` assign the first match to the top copy and two shorter matches to the bottom copy. The middle row displays MT118296.1 once. This accounts for all three records without duplicating them.
 
 {{example:layout-instances}}
 
-Next, [compare interval ribbons and midpoint lines](multi-sequence-links.md). For spacing, orientation and per-sequence geometry, see [flexible parameters](parameters.md) and [the layout reference](../../man/layout_sequences.Rd).
+Use [collinear coordinates](collinear.md) to compare gene order and alignments on rows, or inspect [coordinate identities](coordinates-identity.md) for windows and instances.

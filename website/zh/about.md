@@ -1,11 +1,15 @@
+本手册的可复现图使用有来源记录的序列、注释、比对和信号。各案例列出输入，并说明读取之后的展示取舍。
+
 <a id="sources"></a>
 
-## 数据与图稿 {#sources}
+## 从一张图追溯来源 {#sources}
 
-[数据与视觉资产来源](../ASSET-SOURCES.md)记录了序列、注释目录和 ggchord 图稿的来源。要追查某张图的输入和绘图代码，可从[案例图库](gallery.md)打开对应条目。
+从[图库](gallery.md)选一张完整图并下载 R 脚本。案例列出随包数据对象及使用的子集。[输入清单与校验和](../../data-raw/flagship-data-sources.tsv)标明完整案例使用的文件，[数据选取脚本](../../data-raw/generate_flagship_data.R)记录过滤与排序。其他教程输入可查[教学数据来源](../../data-raw/website-data-sources.tsv)。
+
+[图稿与数据来源](../ASSET-SOURCES.md)列出 ggchord 原画以及网站资产的来源和许可证。[配套包源码](../../)包含示例所用的代码及随包安装的质粒绘图配方。
 
 <a id="feedback"></a>
 
-## 反馈问题 {#feedback}
+## 反馈可复现的问题 {#feedback}
 
-请提供能复现问题的最小输入、R 代码和 `packageVersion("ggchord")` 的结果。反馈绘图问题时，请附上图片并注明预期宽高。[在 GitHub 上反馈](https://github.com/DangJem/ggchord/issues)
+请附上可复现现象的最小输入、单位、绘图代码及 `packageVersion("ggchord")` 的结果。对位置或裁切问题，请同时提供输出宽高、设备和实际成图。对比对方向的问题，请提供查询和目标端的原始起止值及链向字段。[反馈问题](https://github.com/DangJem/ggchord/issues)

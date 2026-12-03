@@ -26,5 +26,5 @@ ggchord(reference) +
   geom_link_line(data = midpoints, colour = "#316774", linewidth = .85, alpha = 1) +
   layout_sequences(row_gap = 35) +
   scale_seq_continuous(guide = guide_seq_axis(side = "negative")) +
-  coord_collinear() +
+  coord_collinear(fit = "labels") +
   theme_ggchord_minimal()

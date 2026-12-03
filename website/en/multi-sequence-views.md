@@ -1,37 +1,29 @@
-<a id="comparison"></a>
+Compare the same query interval (26,298–51,139 bp) and the same subject interval (7,121–31,959 bp) in each panel. The four layouts preserve one HSP. Each individual recipe below can also be run on its own.
 
-## Follow one alignment through four coordinate systems {#comparison}
+## Choose a view by the question {#comparison}
 
-All four plots use the full lengths of MT108731.1 (64,323 bp) and MT118296.1 (32,090 bp) and the first local alignment between them in that direction. Each example runs on its own. The same layers supply references and alignment intervals. Each view chooses its own spacing and coordinate system.
+Locate the endpoints before comparing shapes. Use arcs for a global overview, parallel rows for the order of intervals, spokes to follow a reference on its own radial axis, and columns when the query and subject roles matter.
 
-<a id="chord"></a>
+{{example:guide-four-views}}
 
-### Find the two endpoint intervals on arcs {#chord}
+### Arcs for global relationships {#chord}
+
+The outer end of the ribbon on the short orange reference falls close to its final tick. Follow it back to the middle of the long blue reference. [Read the arc coordinates](chord.md).
 
 {{example:views-chord}}
 
-The longer blue arc belongs to MT108731.1. The band joins 26,298–51,139 bp on that arc to 7,121–31,959 bp on the shorter orange arc. The arrow on each backbone shows its display direction. [Build this diagram a layer at a time](chord.md).
+### Rows for order and distance {#collinear}
 
-<a id="collinear"></a>
-
-### Read both intervals against straight axes {#collinear}
+Both rows begin at the left in this example. The shorter subject row exposes how much of its length is covered. [Add the other two HSPs](collinear.md#adapt).
 
 {{example:views-collinear}}
 
-The shorter sequence now lies below the longer one. Both rows begin at base 1 on the left. The lower end of the band reaches nearly to the right end of its backbone. [Add the other two alignments](collinear.md#adapt).
+### Spokes for relationships around a centre {#radial}
 
-<a id="radial"></a>
-
-### Read from the centre out along each spoke {#radial}
+Both references extend outwards from the central opening. Compare the direction arrows before reading either interval. [Add another spoke](radial-synteny.md#adapt).
 
 {{example:views-radial}}
 
-Here base 1 on each spoke faces the central gap. Follow the band between the upper and lower spokes to find the same two intervals. [Add a third spoke](radial-synteny.md#adapt) to see how two alignments can share a query.
+### Columns for endpoint roles {#sankey}
 
-<a id="sankey"></a>
-
-### Follow query on the left to subject on the right {#sankey}
-
-{{example:views-sankey}}
-
-Each accession appears in both columns. The single input row links the upper left copy to the lower right copy. Next, [compare the three bands for this pair](sankey.md#adapt), or [use their coordinates on two dotplot axes](dotplot.md).
+Look for MT108731.1 in the left column and MT118296.1 in the right. The unused copies remain visible so the role of each end is explicit. [Compare all three HSPs in columns](sankey.md#adapt), or [plot their four coordinates on two axes](dotplot.md).

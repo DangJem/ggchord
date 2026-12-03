@@ -1,5 +1,5 @@
 {
-  "source_sha256": "de673e0f5d9e5a948f49c4b7ac59293f6902ff2f048a202d05f8c7b764034f49",
+  "source_sha256": "cbd9aa46632d7008041115adee3353d95df7956fb014e5449582f95c23c30aa8",
   "strings": {
     "0/title": {
       "source_sha256": "6f64915e45df7493a2be3fdaf9f028f35b47a51a193d17c6dff5cb89d80d8eb4",
@@ -52,14 +52,14 @@
       "translation": "将已有数值映射到序列局部柱形轨道。"
     },
     "5/title": {
-      "source_sha256": "c91c228ad9ad3b51b347dca0aebe83e472333dabd1c89bd3a9d1251ad2437396",
+      "source_sha256": "ef7301596b7ac3eb77929ce09a0942ed29e85618e8b37236873e3119dac3387a",
       "status": "reviewed",
-      "translation": "绘制已有计数值"
+      "translation": "在轨道中统计观测条数"
     },
     "5/summary": {
-      "source_sha256": "b465782de937a3a843de1ae455d4e92eed2bd2be01dfb112d38ba950c23ecc1c",
+      "source_sha256": "169105de60dc782ffa6c8f585d936703ba73e5f05d1dbc9d22e8b2ffc6150b36",
       "status": "reviewed",
-      "translation": "将已计算的计数值作为数值映射到柱形轨道。"
+      "translation": "用条形轨道按位置统计观测条数。已有计数列可用柱形轨道显示。"
     },
     "6/title": {
       "source_sha256": "0793bb43da5b96da953132b34cafecf79f177e984c67c54a438fa7406f95a7fc",
@@ -110,6 +110,76 @@
       "source_sha256": "a82695f29dc4595f01b778bb34e4db33cee5c5a2723e0aadcf6a0f634d6c7bf3",
       "status": "reviewed",
       "translation": "按序列名称、显示顺序或链指定支持的几何参数。"
+    },
+    "11/title": {
+      "source_sha256": "a708068496bb05b6a40e89736e01834a57700511490d7ba00ee852aa544b63d9",
+      "status": "reviewed",
+      "translation": "开始使用"
+    },
+    "11/summary": {
+      "source_sha256": "8033cd9789e4ee16e6d1dd6c62ecc069e7fec7d62467c6f1bebf004b3636504f",
+      "status": "reviewed",
+      "translation": "安装配套源码，绘制一条实测比对并保存成图。"
+    },
+    "12/title": {
+      "source_sha256": "3aa432ec820ce812437f9566d4632888270393604928c2434105ec02773696e1",
+      "status": "reviewed",
+      "translation": "定位碱基间的切口"
+    },
+    "12/summary": {
+      "source_sha256": "5ce28225eaa42538f3e7b892e7f8231869d4ae6c003916519a7651b3dc3e3510",
+      "status": "reviewed",
+      "translation": "对照识别区间、碱基中心和双链切口。"
+    },
+    "13/title": {
+      "source_sha256": "225c8a4f4c6cc1130ed71382d7f6edbd077fdb5f23c3ef847aa85175294a9081",
+      "status": "reviewed",
+      "translation": "解释点图斜率的变化"
+    },
+    "13/summary": {
+      "source_sha256": "863677b3a2344d7721d88cc4999c40b6f0a85ce16304c3fa8d7a0a5ba5b719e7",
+      "status": "reviewed",
+      "translation": "用同一条比对记录比较两条轴的四种显示方向组合。"
+    },
+    "14/title": {
+      "source_sha256": "c41b10dba873cd04962ea96f3be1f5fdc38d0ba0a7d52f57d6459732481cdba9",
+      "status": "reviewed",
+      "translation": "在换行比对中定位残基"
+    },
+    "14/summary": {
+      "source_sha256": "82d0f6c8e214eda04f08bba2e24f4c7760bb91493542b64f0ea0999085b02283",
+      "status": "reviewed",
+      "translation": "从显示字符找回比对列、源位置及所在行。"
+    },
+    "15/title": {
+      "source_sha256": "38026c187d3b8e9b1a5f22d6b9b5982ff3435ba5109bd816d42c6e81c60b169e",
+      "status": "reviewed",
+      "translation": "追溯汇总区间的来源"
+    },
+    "15/summary": {
+      "source_sha256": "7b2e4f8537f693c771af9030530a3833626015b41aec2df3ec06ec62d1b88342",
+      "status": "reviewed",
+      "translation": "核对筛选、去重或分组后保留的原始成员。"
+    },
+    "16/title": {
+      "source_sha256": "d586b81ac03b05759977cf2fe5f1fa3afd92f7d5a37bea3c9f6141b3362674d8",
+      "status": "reviewed",
+      "translation": "连接总览与局部详图"
+    },
+    "16/summary": {
+      "source_sha256": "20a8ab7a3bac26b317c8e88dff4a1bc5af02df20b47ff6f63db244e64d0a52d1",
+      "status": "reviewed",
+      "translation": "比较自动派生详图与两个已准备面板之间的源区间对应。"
+    },
+    "17/title": {
+      "source_sha256": "48de7b5174e2a886df1ecda9443a7cf0e5a53df69a90fb25fa50dc689f7e6847",
+      "status": "reviewed",
+      "translation": "浏览完整案例"
+    },
+    "17/summary": {
+      "source_sha256": "f24ee4bf29528278522c390cd28294843fc7454ee8f1cb47801795afdfdf8a22",
+      "status": "reviewed",
+      "translation": "查找成图使用的数据、精确复现脚本和简图。"
     }
   }
 }

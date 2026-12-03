@@ -518,6 +518,86 @@
       "source": "README.md",
       "translations": "translations/zh/maintainer-manual.json",
       "output": "README-Hans.md"
+    },
+    {
+      "source": "en/meet-ggchord.md",
+      "translations": "translations/zh/meet-ggchord.json",
+      "output": "zh/meet-ggchord.md"
+    },
+    {
+      "source": "en/chord-features.md",
+      "translations": "translations/zh/chord-features.json",
+      "output": "zh/chord-features.md"
+    },
+    {
+      "source": "en/circular-intervals.md",
+      "translations": "translations/zh/circular-intervals.json",
+      "output": "zh/circular-intervals.md"
+    },
+    {
+      "source": "en/circular-cuts.md",
+      "translations": "translations/zh/circular-cuts.json",
+      "output": "zh/circular-cuts.md"
+    },
+    {
+      "source": "en/circular-density.md",
+      "translations": "translations/zh/circular-density.json",
+      "output": "zh/circular-density.md"
+    },
+    {
+      "source": "en/dotplot-axes.md",
+      "translations": "translations/zh/dotplot-axes.json",
+      "output": "zh/dotplot-axes.md"
+    },
+    {
+      "source": "en/dotplot-evidence.md",
+      "translations": "translations/zh/dotplot-evidence.json",
+      "output": "zh/dotplot-evidence.md"
+    },
+    {
+      "source": "en/dotplot-matrix.md",
+      "translations": "translations/zh/dotplot-matrix.json",
+      "output": "zh/dotplot-matrix.md"
+    },
+    {
+      "source": "en/fusion-panels-guides.md",
+      "translations": "translations/zh/fusion-panels-guides.json",
+      "output": "zh/fusion-panels-guides.md"
+    },
+    {
+      "source": "en/fusion-source-links.md",
+      "translations": "translations/zh/fusion-source-links.json",
+      "output": "zh/fusion-source-links.md"
+    },
+    {
+      "source": "en/fusion-magnification.md",
+      "translations": "translations/zh/fusion-magnification.json",
+      "output": "zh/fusion-magnification.md"
+    },
+    {
+      "source": "en/fusion-characters.md",
+      "translations": "translations/zh/fusion-characters.json",
+      "output": "zh/fusion-characters.md"
+    },
+    {
+      "source": "en/coordinates-identity.md",
+      "translations": "translations/zh/coordinates-identity.json",
+      "output": "zh/coordinates-identity.md"
+    },
+    {
+      "source": "en/evidence-operations.md",
+      "translations": "translations/zh/evidence-operations.json",
+      "output": "zh/evidence-operations.md"
+    },
+    {
+      "source": "en/residue-positions.md",
+      "translations": "translations/zh/residue-positions.json",
+      "output": "zh/residue-positions.md"
+    },
+    {
+      "source": "en/layer-grammar.md",
+      "translations": "translations/zh/layer-grammar.json",
+      "output": "zh/layer-grammar.md"
     }
   ],
   "structured": [

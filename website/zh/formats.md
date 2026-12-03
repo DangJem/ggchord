@@ -1,19 +1,22 @@
+手头有原始文件时按文件选入口；已经画出图时按问题查找。示例采用随包安装的文件，读者可以用实际输出逐行比对。
+
 <a id="inputs"></a>
 
-## 按手头的数据找入口 {#inputs}
+## 按文件内的记录选择读取方法 {#inputs}
 
-| 手中的数据 | 需要得到的结果 | 从哪里开始 |
+| 输入 | 能提供的内容 | 对应说明 |
 | --- | --- | --- |
-| 完整序列长度、特征区间或双端记录 | 标识可匹配、单位明确的绘图表格 | [参考表与图层表](data.md) |
-| FASTA、GenBank 或 GFF3 | 长度表或注释区间 | [读取序列与注释文件](import-sequences.md) |
-| BLAST、PAF 或特征分组文件 | 比对端点或明确记录的组成员 | [读取关系](import-relations.md) |
-| bedGraph 或 BigWig | 区间及其测量数值 | [读取连续信号](import-signals.md) |
-| 氨基酸区间及其父 CDS | 对应的基因组碱基与链向 | [将残基投影到 CDS](projection.md) |
+| FASTA、GFF3、GenBank、BED、VCF | 完整参考序列、注释片段或变异的源位置 | [读取序列与注释](import-sequences.md) |
+| BLAST、PAF、BEDPE、chain、delta、成员表 | 成对区间、比对块或成员归属 | [读取比对与关系](import-relations.md) |
+| bedGraph、BigWig、待计数区间 | 实测值或供窗口统计使用的区间 | [读取信号与窗口统计](import-signals.md) |
+| 已对齐 FASTA、登记的字符、CDS 注释 | 比对列及其源位置，或蛋白到基因组的坐标对应 | [字符位置](residue-positions.md) · [投影](projection.md) |
 
 <span id="reader-results"></span>
-
 <a id="results"></a>
 
-## 从源记录追到图上 {#results}
+## 沿一条记录查到图形 {#results}
 
-用 `ggchord()` 登记完整参考表，再把观察数据显式传给各图层。用 `ggchord_data()` 将相关的参考表、特征表和连接表组成一个集合。筛选记录时保留标识及原始端点。用 `validate_ggchord_data()` 检查输入角色，用 `data_report()` 查看读取器或数据操作保留的来源证据。[布局与来源查询](diagnostics.md)可核对图层的输入，[预览与导出](output.md)说明如何指定图形的最终尺寸。
+1. [识别所需表格](data.md)并确认其[坐标单位和身份](coordinates-identity.md)。将一个已知端点与原文件核对。
+2. [核验和筛选证据](evidence-operations.md)；如果关心某个局部区域，再[切窗或投影残基](projection.md)。
+3. [选择承载数据的图层或标度](layer-grammar.md)。[灵活参数](parameters.md)说明具名值怎样匹配某条参考或某个显示实例。
+4. 在目标物理尺寸下[测量并保存](output.md)。要寻找未显示的观测或核对统计结果，可查阅[来源、诊断与性能](diagnostics.md)。

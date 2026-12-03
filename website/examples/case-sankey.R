@@ -22,8 +22,11 @@ overview <- ggchord(comparison$seq_data) +
   geom_link_ribbon(aes(fill = pident), data = comparison$cross_links, avoid = "smooth",
     alpha = 0.33, colour = "#547568", linewidth = 0.28) +
   geom_seq_arrow(aes(colour = accver), linewidth = 1.1) +
-  geom_gene(aes(fill = strand), data = genes, id = "genes",
-    position = position_strand(offset = 2.1), thickness = 2.1, colour = "#454842",
+  geom_gene(
+    aes(fill = strand, position_offset = case_when(
+      strand == "+" ~ 2.1, strand == "-" ~ -2.1, TRUE ~ 0
+    )),
+    data = genes, id = "genes", position = position_feature_offset(), thickness = 2.1, colour = "#454842",
     linewidth = 0.15) +
   scale_colour_manual(name = "Sequence", values = sequence_colours,
     guide = guide_legend(nrow = 1, order = 2)) +
@@ -32,7 +35,7 @@ overview <- ggchord(comparison$seq_data) +
     breaks = c("+", "-"),
     guide = guide_legend(nrow = 1, order = 1)), layers = "genes") +
   layout_sequences(column_gap = 145, row_gap = 20) +
-  coord_sankey(fit = "geometry", clip = "off") +
+  coord_sankey(fit = "labels", clip = "off") +
   theme_ggchord_publication() +
   theme(plot.background = element_rect(fill = "#FFFCF5", colour = NA),
     panel.background = element_blank(), legend.position = "bottom",
@@ -47,7 +50,7 @@ column_labels <- lapply(c("left", "right"), function(column) {
     segment_colour = "#767A73", segment_linewidth = 0.18,
     label_layout = layout_label_repel(arrangement = "local", orientation = "horizontal",
       side = if (column == "left") "negative" else "positive",
-      offset = 7, padding = 1, wrap = 22, max_lines = 3))
+      offset = 7, padding = 1, fit = "wrap", wrap = 22, max_lines = 3))
 })
 sequence_labels <- function(size = 3.9) {
   lapply(c("left", "right"), function(column) {

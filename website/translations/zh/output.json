@@ -1,30 +1,45 @@
 {
-  "source_sha256": "20ab89b575447f02373cfb2cd55462e6ba19c81bd57822b9789838a0da544bf6",
+  "source_sha256": "f9ade2d9de5fa799560423327dfd9c8d45dfd86b8d883a3e5370ba851d53f7b4",
   "blocks": {
-    "1": {
-      "source_sha256": "413443509cab437a1c78304f39b48bd2e75ed36448f5f2b2fdae8f994cf65fb5",
+    "0": {
+      "source_sha256": "c1d02c322d93884b026ebae5b210f1e8d616183667a1e7612c02077950aa0462",
       "status": "reviewed",
-      "translation": "## 按最终宽度保存 {#size}\n"
+      "translation": "在还能调整图时就确定实际画布尺寸。R 窗口中看起来宽松的标签，缩到稿件栏宽后可能放不下。\n"
+    },
+    "1": {
+      "source_sha256": "c1257f4b937bd6f6d0cbe9222c20b528df387e6369012355e32b1d319f71e271",
+      "status": "reviewed",
+      "translation": "## 按最终尺寸保存具名图对象 {#size}\n"
     },
     "2": {
-      "source_sha256": "51beea8609597fb0b4fc93fb6de9611bcec02afd85be7a8948097c4762108cc6",
+      "source_sha256": "0e4ef9bb13f5a878818247d02a66c36dcc32e2659e14a585a3754fddae69818f",
       "status": "reviewed",
-      "translation": "示例以 160 × 110 mm 保存四序列图，在当前 R 会话的临时目录写入 `sequence-backbones.pdf`。用于论文时，可将 `output_file` 改为长期保存路径。显式传入图对象，可以准确指定要保存哪一幅图。\n"
+      "translation": "脚本绘制四条带标签的参考序列，并以 160 × 110 mm 写入临时 PDF。要保留自己的稿件图，请把代码中 `output_file` 的临时路径换成正式文件路径。显式传入具名图对象，也能记录这次保存的是哪幅图。\n"
+    },
+    "5": {
+      "source_sha256": "6412e0bef053969d5dc2c150610ebb8d6e73cc1941e629a29de64ffc1c4ad83c",
+      "status": "reviewed",
+      "translation": "## 预览标签并测量布局 {#preview}\n"
     },
     "6": {
-      "source_sha256": "20ab43d1d41fe7fc0091a1e173dddb977a24a1680a66d7ca0cd047d311a96b5d",
+      "source_sha256": "ea2f06f432481746387c0b5aa4b47bd00fd03b171a951edd01f3cd9c6ec3139d",
       "status": "reviewed",
-      "translation": "## 按相同尺寸检查文字和间距 {#preview}\n"
+      "translation": "用 `view_ggchord()` 按相同宽高和单位静态预览，先检查外围标签、坐标轴端点和图例边距。测量 PDF 布局时，向 `measure_ggchord_layout()` 提供最终页面尺寸和 `device = \"pdf\"`。栅格输出则选 PNG 并记录 DPI。物理尺寸决定文字可用空间，DPI 决定栅格分辨率。\n"
     },
     "7": {
-      "source_sha256": "f478bce11da764d97a098558393d36c6adac9b5a2980e382583df168ec5b5adc",
+      "source_sha256": "b99a8edc919faf6897edb51be12ddb64914628f878bc42c2534f5ed05f81db04",
       "status": "reviewed",
-      "translation": "要静态预览，可给 `view_ggchord()` 传相同的图、宽、高和单位，`dpi` 控制栅格分辨率。最终用 `ggsave()` 保存，并按目标设备选择文件扩展名。印刷用 PNG 可显式设置 `dpi`，仍须保留要求的物理尺寸。\n"
+      "translation": "## 重用测量结果进行查询 {#reuse}\n"
     },
     "8": {
-      "source_sha256": "4b0e31b860ea1e3043a590b1170644b6345d7ce0e26eea84f0ed42e526a4c594",
+      "source_sha256": "da838d531782f99ba4a631c5521f94d806e2f8c9029cf98b54ea1b7999a288a8",
       "status": "reviewed",
-      "translation": "查看画布边缘的标签、面板标题与轴的距离，以及图例键是否清晰。字体度量与可用空间共同决定文字能否放下。需要留下测量结果时，见[布局诊断](diagnostics.md)。\n"
+      "translation": "同一份实测快照可用于位置查询、阶段导出和诊断，以便三者检查同一次排布。[完整示例](diagnostics.md#stages)只测量一次 160 × 110 mm 的 PDF。数据、布局、设备、字体或尺寸改变后，应重新测量修改后的图。最终成图对图对象使用 `ggsave()`。\n"
+    },
+    "9": {
+      "source_sha256": "e5bfaeecbed9ce6c69bf7bef1f096e0a02bb8f173e172adb95a7891942ea5374",
+      "status": "reviewed",
+      "translation": "PDF 保存设备绘制的线条和文字；PNG 按所选物理尺寸固定像素网格。比较两次输出时，应把宽高、设备与脚本、数据筛选规则和图例一并记录。\n"
     }
   }
 }

@@ -2,93 +2,127 @@
   "plots": [
     {
       "title": {
-        "en": "Plot types"
+        "en": "Multi-sequence relationships"
       },
       "pages": [
         "chord",
+        "chord-features",
+        "multi-sequence-links",
+        "styling",
+        "multi-sequence-layout",
         "collinear",
         "radial-synteny",
         "sankey",
-        "dotplot",
-        "circular",
-        "fusion"
+        "multi-sequence-views",
+        "case-chord",
+        "case-collinear",
+        "case-radial",
+        "case-sankey"
       ],
       "subheading_before": {
-        "fusion": {
-          "en": "Multi-panel composition"
+        "case-chord": {
+          "en": "Worked examples"
         }
       }
     },
     {
       "title": {
-        "en": "Layers and appearance"
+        "en": "Single-sequence circular maps"
       },
       "pages": [
-        "multi-sequence-views",
-        "multi-sequence-layout",
-        "multi-sequence-links",
+        "circular",
+        "circular-intervals",
+        "circular-cuts",
         "annotations",
-        "styling",
-        "parameters",
         "tracks",
-        "tracks-statistics"
-      ]
+        "circular-density",
+        "case-circular",
+        "plasmid-catalog"
+      ],
+      "subheading_before": {
+        "case-circular": {
+          "en": "Worked examples"
+        }
+      }
+    },
+    {
+      "title": {
+        "en": "Alignment dot plots"
+      },
+      "pages": [
+        "dotplot",
+        "dotplot-axes",
+        "dotplot-evidence",
+        "dotplot-matrix",
+        "case-dotplot"
+      ],
+      "subheading_before": {
+        "case-dotplot": {
+          "en": "Worked examples"
+        }
+      }
+    },
+    {
+      "title": {
+        "en": "Fusion composition"
+      },
+      "pages": [
+        "fusion",
+        "fusion-panels-guides",
+        "fusion-source-links",
+        "fusion-magnification",
+        "fusion-characters",
+        "case-fusion"
+      ],
+      "subheading_before": {
+        "case-fusion": {
+          "en": "Worked examples"
+        }
+      }
     }
   ],
   "data": [
     {
       "title": {
-        "en": "Data and files"
+        "en": "Tables and files"
       },
       "pages": [
         "data",
         "import-sequences",
         "import-relations",
-        "import-signals",
-        "projection"
+        "import-signals"
       ]
     },
     {
       "title": {
-        "en": "Checks and output"
+        "en": "Coordinates and evidence"
       },
       "pages": [
+        "coordinates-identity",
+        "evidence-operations",
+        "projection",
+        "residue-positions"
+      ]
+    },
+    {
+      "title": {
+        "en": "Plot construction and output"
+      },
+      "pages": [
+        "layer-grammar",
+        "parameters",
         "output",
         "diagnostics"
       ]
     }
   ],
-  "cases": [
-    {
-      "title": {
-        "en": "Flagship cases"
-      },
-      "pages": [
-        "case-chord",
-        "case-collinear",
-        "case-radial",
-        "case-sankey",
-        "case-circular",
-        "case-dotplot",
-        "case-fusion"
-      ]
-    },
-    {
-      "title": {
-        "en": "Plasmid catalogue"
-      },
-      "pages": [
-        "plasmid-catalog"
-      ]
-    }
-  ],
-  "reference": [],
   "information": [
     {
       "title": {
-        "en": "Migration"
+        "en": "Resources"
       },
       "pages": [
+        "gallery",
         "migration"
       ]
     }

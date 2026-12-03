@@ -1,35 +1,40 @@
 {
-  "source_sha256": "9ffb91fe14c53afe893f8d65da8595e2e745027e68f0648cd7d1c027a3cb381b",
+  "source_sha256": "dd7289165befa1044021c0ff859d7299ac12c4dba9328175753ebe688403fc15",
   "blocks": {
     "0": {
-      "source_sha256": "1e9af62751d6a71b6cdf4a363625fbdd0da2e17c2a318dab739b91de4d84ad0a",
+      "source_sha256": "d4095dcf3ca6786af7dde493c81d03f43edfc895c56e44c290e6d0f92a77a359",
       "status": "reviewed",
-      "translation": "Fusion 组合使用各自坐标系的独立图。这里的圆图展示完整的 MT108731.1 基因组，两条竖直骨架并列展示该基因组和 MT118296.1。一条实测 HSP 将圆图中的源区间连到第二条骨架。\n"
+      "translation": "总览和详图可能需要不同的坐标系。先制作两张各自可画出的图，再分别命名，后续图层即可准确指定目标面板。\n"
+    },
+    "1": {
+      "source_sha256": "43f927480e2fe97d1a66533627a45b36572a0f0633e7215e580cc035b59c9d7a",
+      "status": "reviewed",
+      "translation": "## 并排放置两张独立视图 {#draw}\n"
     },
     "2": {
-      "source_sha256": "ec51f35fb2dc55cfe81d4c17e659eed5a4b5b54805bff61d50b1236b941a1734",
+      "source_sha256": "5c696ec2a62bed128c2e978b26bb9820f524829d021adc6c3e95b69c75e607ab",
       "status": "reviewed",
-      "translation": "## 排列两幅独立图 {#draw}\n"
+      "translation": "圆形总览显示完整的 MT108731.1 噬菌体。竖排面板同时显示 MT108731.1 和 MT118296.1，各自保留完整长度。`ggchord_fusion()` 接收具名子图，`layout_fusion_grid()` 将它们排成两列，间隔 3 mm。\n"
     },
-    "3": {
-      "source_sha256": "6a593cf2c1ba57856246a2f34a5429fbc3b0b426e81331d20cc7b2429ae5a797",
+    "4": {
+      "source_sha256": "6bcc55c3876f8af258e271f6bf3d71f1cf271b580f6900cb5ea3a84f6ec7fbae",
       "status": "reviewed",
-      "translation": "先构建环形总览和直线详图。将具名列表 `list(overview = overview, detail = detail)` 传给 `ggchord_fusion()`。添加 `layout_fusion_grid(ncol = 2, gap = 3)`，将两个视图排在一行，中间留出 3 mm。列表名称用于标识连接图层中的视图路径。\n"
+      "translation": "## 有来源记录时添加对应关系 {#adapt}\n"
     },
-    "6": {
-      "source_sha256": "5a92ceff69f45dd886c429a7e37081b338bf6d7dc67c1c5e292347aedd573a92",
+    "5": {
+      "source_sha256": "a7bc92586bd37e5ba23dc92c6a33f383e690b3256717aa1a18892b269bd9e33d",
       "status": "reviewed",
-      "translation": "## 连接指定视图中的 HSP {#adapt}\n"
+      "translation": "圆形总览中的基因组与竖排面板中的另一条噬菌体有一条实测 HSP。把连带加入 Fusion 根部，在映射中选定面板后，就可把两段源区间投影到各自面板中。观察第二幅图新增的连带，子图仍使用各自的局部坐标。\n"
     },
     "7": {
-      "source_sha256": "83c7bc0f82c2b06ad4bb6a90ca8d128811445f07a9a02e8aa336c199b977501d",
+      "source_sha256": "ea25e3ce2803b9af5a108075c426bc6e2fbb732eb619bbaeb5cb84a428a0908c",
       "status": "reviewed",
-      "translation": "继续使用这个查询方向的第一条 HSP。在 `geom_link_ribbon()` 中将 `qpanel_path` 和 `spanel_path` 映射到两个视图的名称。实测点对点关系可用 `geom_link_line()`。查询端连到 `overview` 中 MT108731.1 的 26,298–51,139 bp，目标端连到 `detail` 中 MT118296.1 的 7,121–31,959 bp。参考序列标识指定来源，面板路径指定视图。\n"
+      "translation": "## 选择下一步操作 {#shared-guides}\n"
     },
-    "10": {
-      "source_sha256": "14b5c472b6fcf3a37b32757c0139c3a8bc7c5741b37c260729dc095a17ec4ce5",
+    "8": {
+      "source_sha256": "f60513d370e6b251573be3fc9ce55a820fe8fb3b32c9639b9481ef2c5c007432",
       "status": "reviewed",
-      "translation": "每个视图须包含指定的源位置。用 `fusion_magnify_auto()` 从序列总览派生窗口，或用 `fusion_magnify_manual()` 在两幅已准备好的视图中标记同一源区间。有真实字符时，Auto 会在面板容得下实测字形时显示残基详图。设 `level = \"feature\"` 保持注释窗口，或设 `level = \"residue\"` 指定字符详图。字符详图可用 `read_fasta_lengths(keep_sequence = TRUE)` 保留参考字符，也可从已登记的字符图开始。在 `ggchord_fusion()` 中设置 `guides = \"collect\"` 可共同排布外置图例。给 `scale_for()` 传入含 `panel_path` 和 `layer_id` 的表，可以对所选视图共同训练视觉标度。下一步可沿[六面板案例](case-fusion.md)从基因组总览读到局部比对，或[按最终宽度导出图形](output.md)。\n"
+      "translation": "要调整空间、颜色和图例，可看[面板排列与共享图例](fusion-panels-guides.md)。生物学端点详见[跨面板源区间连接](fusion-source-links.md)。同一源窗口的两种显示尺度可看[自动放大与手工对应](fusion-magnification.md)。\n"
     }
   }
 }

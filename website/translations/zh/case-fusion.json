@@ -1,45 +1,60 @@
 {
-  "source_sha256": "fcc89de34eff6397ff95fff5c98c526f7e8922f467d222f392c7dd1eee758c20",
+  "source_sha256": "f286d510175dd84efe767b2795399f387942a17ec10d98c83649ddf011f90958",
   "blocks": {
     "0": {
-      "source_sha256": "8d23103772c0ba0289cdc1584503ebd625d3252c8d898ec758dfb5ae902df91d",
+      "source_sha256": "d1a4afad93b54ec4429bf407082e45581f409375f7ca828f72149d933513d804",
       "status": "reviewed",
-      "translation": "这张组合图从四序列总览追踪一条真实比对到局部区域。三个总览面板共用一组 HSP 和 CDS，其他面板分别展示相关的两条全长参考序列、局部邻域和一行来源碱基。\n"
+      "translation": "从四条参考的总览开始，沿一条实测比对进入局部窗口，最后找到 60 个实际记录的来源碱基。六个面板采用不同尺度，并分别保留来源坐标。\n"
     },
     "2": {
-      "source_sha256": "647b1b27743b54f4a06675810939d0090818b00090dc7c72159ff29cd2eee532",
+      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
       "status": "reviewed",
-      "translation": "## 绘制完整图 {#map}\n"
+      "translation": "## 完整图与 R 脚本 {#map}\n"
     },
     "3": {
-      "source_sha256": "f3b2f54bb092006150a872bf8d8c43edc7ab41f95a34c5b54877052c2f5a6f1d",
+      "source_sha256": "7ba95182e08f5ada0a3b5df19f63c5905d08127dc4982dbc6108e6d078cf1c70",
       "status": "reviewed",
-      "translation": "该图使用 16 × 14 英寸画布、120 dpi。脚本返回绘图对象，可传给 `ggsave()` 按相同尺寸保存。\n"
+      "translation": "完整图使用 16 × 14 英寸画布、120 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
     },
     "6": {
-      "source_sha256": "84a540c546a282c8238972eface9931f272ce56681f6a8548bf82160a1d72e0e",
+      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
       "status": "reviewed",
-      "translation": "## 读图 {#reading}\n"
+      "translation": "## 沿图追踪来源记录 {#reading}\n"
     },
     "7": {
-      "source_sha256": "a18511c976a01147f4caffc6726bc970f2242066ccfc5090dd796798b472b4b7",
+      "source_sha256": "434712ece5f77970c016d916c832251b9ebe70fdbcd9f8ffa779bf7a9e51c809",
       "status": "reviewed",
-      "translation": "先读 A（弦图）、B（共线性）和 C（径向）。跨面板带连接对应区间。D 中的框标出 E 放大的窗口。两个 `fusion_magnify_manual()` 组件分别从 D 连到 E、从 E 连到 F，虚线指向详图外框。F 用带描边的方格显示来源碱基，原始坐标标在方格下方。面板内比对的一致性色标与跨面板的对应关系图例分别说明各自的连接。\n"
+      "translation": "先读 A（弦图）、B（共线性图）与 C（径向图）。六条 HSP 和十二条选中的 CDS 构成总览。跨面板连带标记选定的源区间对应，其图例与面板内连带的一致性标度分别阅读。\n"
     },
-    "9": {
+    "8": {
+      "source_sha256": "b9cb46ea19d0b449aac5fc3a8c1b6ba2f5940130681656669acfd3b03c7b3c98",
+      "status": "reviewed",
+      "translation": "在 D 中，选中区间位于 MT118296.1 的 7,922–10,392 bp 和 OQ646790.1 的 11,415–13,891 bp。沿窗口边框进入 E，其刻度沿用基因组坐标。再按虚线引导线定位 F 所示的 60 个实际碱基，字母取自来源序列。\n"
+    },
+    "10": {
+      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
+      "status": "reviewed",
+      "translation": "## 先试画简图 {#small-example}\n"
+    },
+    "11": {
+      "source_sha256": "594a37897b60971c97dfdfcc557c1eaba28e4b013f0634bb9f4ef150eec82cf9",
+      "status": "reviewed",
+      "translation": "先在[双面板指南](fusion.md)中排好两个独立视图，再回到这里把真实源区间连带与标识放大窗口的边框和引线作对照。\n"
+    },
+    "14": {
       "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
       "status": "reviewed",
       "translation": "## 来源记录与展示选择 {#inputs}\n"
     },
-    "10": {
-      "source_sha256": "85e81f0b160636b2a91cf3d4a75187be063c63cfe914124c332ae41effb922d8",
+    "15": {
+      "source_sha256": "50b362fc34e1c2c93c5b3cb7763767474c3d98a0cb3a8f5fbaac823f1addb8d0",
       "status": "reviewed",
-      "translation": "总览对每个序列组合选一条长度最接近 4,000 bp 的已观测 HSP，每条序列选三条 CDS。`flagship_fusion_example` 提供精选端点、局部窗口和 F 中有来源位置的 60 个碱基。E 只显示窗口范围，其刻度仍使用原始坐标。\n"
+      "translation": "公开脚本读取 `flagship_fusion_example`。其中每对序列各取一条长度最接近 4,000 bp 的 HSP，每条序列各取三条 CDS，并保留实际窗口与字符单元。两次 `fusion_magnify_manual()` 调用分别关联已经准备好的 D→E、E→F 详图。\n"
     },
-    "11": {
-      "source_sha256": "b60dd03e73e6c4f965f2df8b2597fa8ddb535c8fa37d1684c5191b15df7f5dea",
+    "16": {
+      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
       "status": "reviewed",
-      "translation": "[构建双面板组合图](fusion.md) · [登记字符面板](../../man/register_ggchord_alignment.Rd)\n"
+      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
     }
   }
 }

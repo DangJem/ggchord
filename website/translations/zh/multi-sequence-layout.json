@@ -1,45 +1,50 @@
 {
-  "source_sha256": "68a32d10ffb1ae7be6ce4afd2dc39beb042d2f32a97dd3fc1033066d50381234",
+  "source_sha256": "95a4d1e84e0e1c0defd863c2038b0cd869b02783f322fb4cbff499c0b618c619",
   "blocks": {
     "0": {
-      "source_sha256": "f4ea1b0e3a7b8cf7437c6ba80c0a222a7895fab4afa23c51b7629d035734d7e7",
+      "source_sha256": "f6bfc359b4a4d903a5478b88f5b974099ed52bb76f545f00a0233eae61302c8f",
       "status": "reviewed",
-      "translation": "序列布局决定参考序列如何显示。先从 MT108731.1 和 MT118296.1 的两行对照图开始，再尝试调换行序、重复显示一条参考序列，或将骨架画成等长。\n"
+      "translation": "确定源参考之后再选择排列方式。对照同一条原始 HSP，观察改变显示环境产生的效果。\n"
     },
-    "2": {
+    "1": {
       "source_sha256": "9d4ae082582de8fc2fd6dbbaa5da528eba9ef3efe18c065e17ac72c1db7ab634",
       "status": "reviewed",
-      "translation": "## 翻转一条序列的显示方向 {#direction}\n"
+      "translation": "## 翻转一条参考的显示方向 {#direction}\n"
     },
-    "3": {
-      "source_sha256": "720a8d044fe6f0efef4fe73996d2a7cbeee09b4db341dc7716e60fea6e707df0",
+    "2": {
+      "source_sha256": "58211aeea9724a9bddf6d6b9e9e70143ae0c026f79da376ebb063840ee38b485",
       "status": "reviewed",
-      "translation": "在[起始布局](collinear.md#adapt)中，MT108731.1 位于上方，两个箭头都指向右侧。把 MT118296.1 排在首位，再用具名向量将 MT108731.1 的方向设为 −1。现在较长的骨架在下方，箭头朝左，三条 HSP 仍沿用原始坐标。\n"
+      "translation": "先在平行骨架上找到三条比对。把 MT118296.1 移到上方，再按参考标识把 MT108731.1 的显示方向设为 −1。长行移到下方且箭头向左，源文件中的区间坐标与生物学链向仍保持原值。\n"
+    },
+    "4": {
+      "source_sha256": "cae328413bf6ba6589c43415549643c398ee55f427144fdf81c778f5e47ee94e",
+      "status": "reviewed",
+      "translation": "在弦图中，用 `layout_sequences()` 设置 `radius`、`curvature` 和 `angular_gap`。减小半径会将骨架移向内侧，调整角间隔会改变相邻参考间的空隙。对照[按名称指定半径的例子](parameters.md#scalar)，一次观察一个变化。\n"
+    },
+    "5": {
+      "source_sha256": "c087505685039dea7701387a8d7ad7360897875eaba601da2abb00f7ca0574b6",
+      "status": "reviewed",
+      "translation": "## 用等长的行比较区间占比 {#length}\n"
     },
     "6": {
-      "source_sha256": "7b075c09b14c5e65e2993c5910a9087b4e99fd42abd441322b3c4224018c1351",
+      "source_sha256": "32956a89c427ed01945c4b8d0ff450b041aabe2abb8b28da0fdd580ff9f8d50f",
       "status": "reviewed",
-      "translation": "## 用等长骨架比较相对位置 {#length}\n"
+      "translation": "使用 `length_mode = \"equal\"` 后，两行的显示宽度相同，但末端刻度仍分别为 64,323 和 32,090 bp。最长 HSP 在目标序列中占据的比例更大。需要比较序列本身的长度时，可回到按原长度比例绘制的图。\n"
     },
-    "7": {
-      "source_sha256": "0a17a783acc6bd0025e4b228c43290f5d3fcee78beab3c6d21f3aac1946ea9cd",
+    "8": {
+      "source_sha256": "376cc778435ad119389eddda462c534158f09916a58863837ac01f633571f0e1",
       "status": "reviewed",
-      "translation": "只看第一条 HSP，将 `length_mode = \"equal\"`。两行现在有相同的显示宽度，但末端刻度分别仍为 64,323 bp 和 32,090 bp。这条 HSP 在目标序列上覆盖的相对比例更大。\n"
+      "translation": "## 选定接收连接的参考副本 {#instances}\n"
     },
-    "10": {
-      "source_sha256": "cad7bb7b7e5c5f3f0fc9acd01ecbd567e784c6bdd4c59ef110e00d64b2c9c150",
+    "9": {
+      "source_sha256": "de8fd9500161f3e49b49f6ba221742e83cbb659d23f2052863a974d34f142c77",
       "status": "reviewed",
-      "translation": "## 指定哪一份骨架接收连接带 {#instances}\n"
+      "translation": "名为 `top` 和 `bottom` 的窗口都显示 MT108731.1。`qinstance` 和 `sinstance` 把第一条匹配分配给上方副本，另外两条较短匹配分配给下方副本。中间一行只显示一次 MT118296.1。这样能逐一找到三条记录，数据行也没有重复。\n"
     },
     "11": {
-      "source_sha256": "9e8722c253b5512ae0628fc22eab9d8deda8e3ba9e4199941455cfc1ddf61116",
+      "source_sha256": "706a5841c94ccf29f7992aa2929c0e8a152a713cff2a8be8d7f4d683c2803423",
       "status": "reviewed",
-      "translation": "声明三个全长显示窗口，分别将 `instance_id` 设为 `top`、`middle` 和 `bottom`。最上和最下的窗口来自同一条序列 MT108731.1。连接表中的 `qinstance` 和 `sinstance` 列分别指定两端的显示实例。最长的 HSP 从上方副本连出，另外两条从下方副本连出。\n"
-    },
-    "13": {
-      "source_sha256": "a85e073ec5532c91020b392cd30d2792b67c138effea673ea6752b90ce95bd23",
-      "status": "reviewed",
-      "translation": "下一步可[比较区间连接带和中点连线](multi-sequence-links.md)。要调整间距、方向或逐序列几何参数，请查阅[灵活参数](parameters.md)和[序列布局参考](../../man/layout_sequences.Rd)。\n"
+      "translation": "可用[共线性坐标](collinear.md)沿各行比较基因顺序与比对区间，也可查阅[坐标与身份](coordinates-identity.md)了解窗口和实例。\n"
     }
   }
 }

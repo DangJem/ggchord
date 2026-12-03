@@ -1,0 +1,35 @@
+{
+  "source_sha256": "d013ad9bfabc8ce623a9d3d1f7c8322eafaa0493fe79a956752cc86e3be80c0f",
+  "blocks": {
+    "0": {
+      "source_sha256": "ad83e649f782e3b5d3029d2c8a48548a926bd5f2fe8af6c2e666450243ac8fab",
+      "status": "reviewed",
+      "translation": "先读源记录，再判断环上特征所占的空间。形状、厚度和通道用于显示；链向和各段区间来自注释。\n"
+    },
+    "1": {
+      "source_sha256": "ea576cfc9c9f4a883a68efd11bd457d7944813f857ce8a65acbca6d8a4fcdf8c",
+      "status": "reviewed",
+      "translation": "## 比较长基因和短区间 {#directions}\n"
+    },
+    "2": {
+      "source_sha256": "fc52911feeccb0e732b8103e51b3ad6759911d3b1901ad310303a1a0dc991fbc",
+      "status": "reviewed",
+      "translation": "在同一张 pUC19 圆图中，lacZα CDS（146–469 bp，负链）旁有很短的引物结合区间，另有一段长得多的 AmpR CDS。沿箭头尖端读方向。特征重叠时，调整通道可使轮廓清晰，同时保留其坐标。\n"
+    },
+    "4": {
+      "source_sha256": "8fbf628a028a7ba5c3b02af83295766923814bc9de899a28506da5c549403b6d",
+      "status": "reviewed",
+      "translation": "## 沿分段注释跨越第一个碱基 {#origin}\n"
+    },
+    "5": {
+      "source_sha256": "ea82008b1189d0805b21a2647f5fd2e596a1a39cabb3c2a9fe784b09861cc5f8",
+      "status": "reviewed",
+      "translation": "pETDuet-1 的 T7 启动子由 5,404–5,420 bp 和 1–2 bp 两段组成。原点前的 17 个碱基与原点后的 2 个碱基合计 19 个。筛选随包特征表时保留 `segments` 列。如果只取最小和最大端点，就会误将整条质粒都圈入。\n"
+    },
+    "7": {
+      "source_sha256": "7d7c23f21645178d531170ec6ed166191a5b96d9e59e0d6850de848735049151",
+      "status": "reviewed",
+      "translation": "在完整圆图上，启动子只是十二点钟方向附近的一个小标记。纸面图符太短时，可从分段表读取实际长度。下一页区分[普通位点和切口边界](circular-cuts.md)。\n"
+    }
+  }
+}
