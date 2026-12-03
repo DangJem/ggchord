@@ -212,7 +212,8 @@ def prepare_examples(structure):
         names = page.get('example_fixtures', [])
         if names != [name for name in blocks if name in names]:
             raise ValueError(f'{topic}: fixtures must be unique and in setup order')
-        scripts[topic] = '\n\n'.join([imports, *(blocks[name] for name in names),
+        libraries = [imports, *(f'library({pkg})' for pkg in page.get('example_packages', []))]
+        scripts[topic] = '\n\n'.join(['\n'.join(libraries), *(blocks[name] for name in names),
                                       page['examples']]) + '\n'
     return scripts
 

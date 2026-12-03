@@ -1,6 +1,6 @@
 {
-  "source_sha256": "e936135c36fb010a8d170ca2336d1ff8e7dc07d83b722db83470112d18ea3ee3",
-  "description": "按任务浏览，或输入函数名筛选索引。每篇文档列出同一主题中的函数，方便对照参数、运行示例并查看结果。",
+  "source_sha256": "a053defc466f5b16b224d85664699b29acc57bbf9144402836c5ac5da63455b6",
+  "description": "按任务浏览，或输入函数名筛选索引。每篇文档列出同一主题中的函数，方便对照参数、运行示例并查看结果。 除注明文件或来源序列的例子外，绘图示例均使用直接构造的小型教学记录。A、B 等标识和相应数值用于说明这些例子。",
   "groups": {
     "construct": {
       "title": "构造器与图层身份",
@@ -350,7 +350,7 @@
       "details": "将高分片段对（HSP）画成线段，横轴为查询位置，纵轴为目标位置。用 [`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) 分别设置两轴的参考顺序、方向和段间隙，由 [`geom_alignment_segment()`](geom_alignment_segment.html#api-geom_alignment_segment) 绘制原始 HSP 端点。轴范围由已登记的参考长度确定。默认 `ratio = 1`，两轴单位在设备上的物理长度相同。原生分面要使用自由轴时设 `ratio = NULL`。序列路径图层和 `layout_sequences()` 不适用于 Dotplot。",
       "errors": "每条 HSP 须包含两个合法区间和链向或相对方向证据。原生自由轴分面要求 `ratio = NULL`。查询显示位置时，通过 `axis = \"x\"` 或 `axis = \"y\"` 指定要查询的轴。",
       "roles": [],
-      "example_setup": "选择 A 作为查询轴的参考、B 作为目标轴的参考，并按百分比一致性给 HSP 线段着色。"
+      "example_setup": "A 和 B 分别提供横轴和纵轴坐标。两端链向相反的那条比对线段向下倾斜。"
     },
     "facet_null": {
       "title": "使用单个面板",
@@ -3690,7 +3690,7 @@
       "details": "1. 所有非空条件取交集。“单切且六碱基以上”可直接写 cuts=1,min_site_length=6。\n\n2. 参考 profile 是用户明确请求的数据筛选政策，不由酶名列存在或质粒 Coord 自动触发。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "输入含两个 EcoRI 识别序列和一个 BamHI 识别序列。筛选后只保留切割一次的酶。"
     },
     "find_common_features": {
       "title": "按明确证据方式发现常见注释",
@@ -3741,7 +3741,7 @@
       "details": "区间表可直接传给 `geom_feature()` 或 `geom_feature_label()`。跨原点或由多个片段组成的特征在 `segments` 列保存各段跨度。`confidence`、`identity` 和 `coverage` 描述匹配证据。蛋白模式逐一检查阅读框，须显式声明遗传密码表。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "随包的 pUC19 文件提供搜索所用的碱基。查看前几条匹配及其区间。"
     },
     "build_ggchord_cds": {
       "title": "构建明确的剪接 CDS 坐标模型",
@@ -3991,7 +3991,7 @@
       "details": "读取标准 12 列 outfmt 6、声明字段的 outfmt 7，或已指定列名的自定义表。结果使用从小到大排列的一基闭区间。`source_qstart`、`source_qend`、`source_sstart` 和 `source_send` 保留输入端点顺序，链列保留方向证据。文件缺少完整参考长度时需另行提供。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "这条自拟 outfmt6 记录的查询端正向，目标端反向。对照原始目标端点 55、35 与读取器返回的有序边界和链向。"
     },
     "read_chain": {
       "title": "读取 chain 的分块坐标关系",
@@ -4281,7 +4281,7 @@
       "details": "1. 带缺失长度的 sequences 是部分导入字典，尚不是合法权威参考；先用 as_ggchord_seq(lengths=..., sequence_unit=\"bp\") 明确补全再起图。\n\n2. 多等位记录保持一条来源记录与 ALT 列表，不静默归一化/拆分样本。结构端点的导数链方向与同源比对方向不同，不赋造 q/s 同源 strand 或 identity。\n\n3. BCF 通过指定环境的现有解码器转换；文本行号不冒充原二进制物理位置。不可定位/越界记录保留在 report，不夹到边界制造精确位点。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "本例使用可选的 Bioconductor 包 VariantAnnotation。一行输入含两个替代等位基因。"
     },
     "ggchord_fusion": {
       "title": "组合独立视图",
@@ -5820,7 +5820,7 @@
       },
       "roles": "参考表通过 `accver` 和 `length` 定义序列身份与长度，也可声明 `sequence_unit` 和 `topology`。用 `aes()` 映射视觉属性，两个入口都接受 `colour`、`linewidth`、`linetype` 和 `alpha`。如需映射 `fill`，在 `geom_seq()` 中设置 `geometry = \"band\"`。",
       "details": "两个入口都返回 ggplot2 图层。给骨架层传入完整参考表，可以为原本为空的 `ggchord()` 图登记参考。登记后，其他骨架层可以选取参考的子集或独立设置样式。参考定义冲突或使用未知的序列 ID 会报错。",
-      "example_intro": "以下示例共用两条用于演示的参考序列。",
+      "example_intro": "第一个示例绘制一条带状骨架。第二个示例绘制两条有向骨架，以比较箭头的朝向。",
       "examples": {
         "geom_seq": {
           "title": "将参考绘制成带",
@@ -5872,16 +5872,16 @@
           "description": "把类型映射到填充，并把区间画成方块。"
         },
         "geom_gene": {
-          "title": "按链放置基因箭头",
-          "description": "使用基因快捷入口，按记录的特征类型分别着色。"
+          "title": "读出两个基因的方向",
+          "description": "第一段位于正链，第二段位于负链。沿 A 的骨架观察两支箭头的朝向。"
         },
         "geom_primer": {
-          "title": "绘制有方向的引物标记",
-          "description": "使用方向相反的两条链，并将圆图双圈间的引物标记设细。"
+          "title": "绘制两个引物区间",
+          "description": "A 上两段短区间的链向相反。"
         },
         "geom_seq_region": {
-          "title": "在骨架下方高亮区间",
-          "description": "先画较宽的半透明区域，再在其上叠加序列骨架。"
+          "title": "突出一个区间",
+          "description": "先画出 25 至 60 的区间，再添加骨架。"
         },
         "geom_site": {
           "title": "标记序列位点",
@@ -5892,8 +5892,8 @@
           "description": "在五碱基参考上，色带覆盖前两个碱基，圆点标在第一个碱基中心，两条切口线分别标在它的前后边界。"
         },
         "shape_feature": {
-          "title": "在两种坐标中对照区间形状",
-          "description": "各编号区间等长且均在正链。形状标度单独指定带肩箭头的头部长度。"
+          "title": "设置箭头头部长度，再对照预设形状",
+          "description": "第一幅图给一支箭头指定头部长度。另两幅图沿图例顺序，把相同的 11 段等长区间分别排列在直线和圆上，以比较轮廓。"
         }
       }
     },
@@ -5952,8 +5952,8 @@
       "example_intro": "先绘制原始区间，再按汇总成员数量或计算出的密度着色。",
       "examples": {
         "geom_link_ribbon": {
-          "title": "绘制实测区间连带",
-          "description": "将一致性百分比映射到填充。"
+          "title": "画一条区间连带",
+          "description": "连带的两条边连接 A 的 20–45 与 B 的 10–35。"
         },
         "stat_link_bundle": {
           "title": "按双端分箱汇总连接",
@@ -6036,8 +6036,8 @@
           "description": "用相对画布坐标给出具名矩形。"
         },
         "layout_fusion_grid": {
-          "title": "让网格的一列更宽",
-          "description": "使用面板名称矩阵和各列的相对权重。"
+          "title": "为其中一列分配更多宽度",
+          "description": "给两个具名面板分配 2 比 1 的相对列宽。"
         }
       }
     },
@@ -6049,11 +6049,11 @@
         "detail": "Auto 接收编辑函数。Manual 在独立构图时接收已准备的图。",
         "guides": "独立构图时 Auto 默认收集，Manual 默认本地保留。"
       },
-      "example_intro": "先比较自动生成的窗口与手工准备的窗口，再看真实碱基的放大。",
+      "example_intro": "比较自动生成的特征窗口、自行准备的详图，以及已注册且字母已知的字符视图。",
       "examples": {
         "fusion_magnify_auto": {
-          "title": "自动派生窗口和残基",
-          "description": "第一个调用在所选区间两侧各加 80 bp。第二个调用放大已登记比对中的 8 个真实碱基。"
+          "title": "生成特征窗口或查看字符",
+          "description": "特征窗口在所选区间两端各扩展 5 bp。第二个调用放大八字符教学序列的第 3 至 6 位。"
         },
         "fusion_magnify_manual": {
           "title": "关联已准备的窗口",

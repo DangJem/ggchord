@@ -292,7 +292,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_gene(data = genes) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) + geom_seq() + coord_collinear()",
       "related": [
         "geom_seq",
         "as_ggchord_seq",
@@ -309,8 +309,7 @@
         "...": ""
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq"
       ]
     },
     "ggchord_data": {
@@ -333,7 +332,7 @@
         ]
       ],
       "roles": [],
-      "examples": "d <- ggchord_data(seqs,\n  features = list(genes = genes), links = list(blast = links))\nggchord(d$sequences) + geom_seq() +\n  geom_gene(data = d$features$genes) +\n  geom_link_ribbon(data = d$links$blast)",
+      "examples": "collection <- ggchord_data(seqs, features = list(genes = genes), links = list(matches = link))\ncollection$sequences[c(\"accver\", \"length\")]\ncollection$features$genes[c(\"accver\", \"start\", \"end\")]\ncollection$links$matches[c(\"qaccver\", \"saccver\", \"qstart\", \"sstart\")]",
       "related": [
         "data_report",
         "validate_ggchord_data",
@@ -351,7 +350,7 @@
       "example_fixtures": [
         "seqs",
         "genes",
-        "links"
+        "link"
       ]
     },
     "layer_id": {
@@ -365,7 +364,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) + geom_seq() +\n  layer_id(geom_point(data = data.frame(x = 0, y = 0),\n    aes(x, y), inherit.aes = FALSE), \"canvas_points\")",
+      "examples": "ggchord(one_seq) + geom_seq() +\n  layer_id(geom_point(data = data.frame(x = 0, y = 0),\n    aes(x, y), inherit.aes = FALSE), \"canvas_points\")",
       "related": [
         "auto_id",
         "scale_for",
@@ -377,7 +376,10 @@
         "id": ""
       },
       "example_fixtures": [
-        "seqs"
+        "one_seq"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "coord_chord": {
@@ -404,7 +406,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(data = seqs) +\n  geom_seq() +\n  geom_gene(data = genes, aes(fill = type)) +\n  geom_link_ribbon(data = links) +\n  coord_chord(start_angle = 90)",
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = link) +\n  coord_chord(start_angle = 90)",
       "related": [
         "layout_sequences",
         "coord_collinear",
@@ -425,8 +427,7 @@
       },
       "example_fixtures": [
         "seqs",
-        "genes",
-        "links"
+        "link"
       ]
     },
     "coord_circular": {
@@ -453,7 +454,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  coord_circular()",
+      "examples": "ggchord(circle) + geom_seq() + coord_circular()",
       "related": [
         "geom_seq",
         "geom_gene",
@@ -472,8 +473,7 @@
         "fit": "\"geometry\""
       },
       "example_fixtures": [
-        "seqs",
-        "one_seq"
+        "circle"
       ]
     },
     "coord_collinear": {
@@ -500,7 +500,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = links) +\n  coord_collinear()",
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = link) +\n  coord_collinear()",
       "related": [
         "layout_sequences",
         "suggest_sequence_layout",
@@ -518,7 +518,7 @@
       },
       "example_fixtures": [
         "seqs",
-        "links"
+        "link"
       ]
     },
     "coord_radial_synteny": {
@@ -545,7 +545,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = links) +\n  coord_radial_synteny(start_angle = 35)",
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = link) +\n  coord_radial_synteny(start_angle = 35)",
       "related": [
         "layout_sequences",
         "geom_link_ribbon",
@@ -563,7 +563,7 @@
       },
       "example_fixtures": [
         "seqs",
-        "links"
+        "link"
       ]
     },
     "coord_sankey": {
@@ -590,7 +590,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = links) +\n  coord_sankey()",
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = link) +\n  coord_sankey()",
       "related": [
         "layout_sequences",
         "geom_link_ribbon",
@@ -608,7 +608,7 @@
       },
       "example_fixtures": [
         "seqs",
-        "links"
+        "link"
       ]
     },
     "coord_dotplot": {
@@ -632,7 +632,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(data = seqs) +\n  geom_alignment_segment(data = links, aes(colour = pident)) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(ratio = 1)",
+      "examples": "ggchord(seqs) +\n  geom_alignment_segment(data = hits) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(expand = TRUE)",
       "related": [
         "layout_dotplot",
         "geom_alignment_segment",
@@ -649,7 +649,7 @@
       },
       "example_fixtures": [
         "seqs",
-        "links"
+        "hits"
       ]
     },
     "facet_null": {
@@ -660,7 +660,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) + geom_seq() + geom_gene(data = genes) +\n  coord_collinear() + facet_null()",
+      "examples": "ggchord(seqs) + geom_seq() + coord_collinear() + facet_null()",
       "related": [
         "facet_wrap",
         "facet_grid",
@@ -671,8 +671,10 @@
         "shrink": "TRUE"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "seqs"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "facet_wrap": {
@@ -720,7 +722,7 @@
         ]
       ],
       "roles": [],
-      "examples": "# 每条序列一个圆形面板；两张表均明确包含accver\nggchord(seqs) + geom_seq() + geom_gene(data = genes) +\n  coord_circular() + facet_wrap(vars(accver))",
+      "examples": "ggchord(seqs) + geom_seq() + coord_circular() + facet_wrap(vars(accver))",
       "related": [
         "facet_null",
         "facet_grid",
@@ -744,8 +746,10 @@
         "axis.labels": "\"all\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "seqs"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "facet_grid": {
@@ -790,7 +794,7 @@
         ]
       ],
       "roles": [],
-      "examples": "g <- genes\ng$sample <- c(\"s1\", \"s2\", \"s1\")\nggchord(seqs) + geom_seq() + geom_gene(data = g) +\n  coord_collinear() + facet_grid(cols = vars(sample))",
+      "examples": "observations <- data.frame(accver = \"A\", start = c(10, 50), end = c(30, 70),\n                           sample = c(\"s1\", \"s2\"))\nggchord(one_seq) + geom_seq() +\n  geom_feature(data = observations) +\n  coord_collinear() + facet_grid(cols = vars(sample))",
       "related": [
         "facet_wrap",
         "ggchord_fusion"
@@ -812,8 +816,10 @@
         "facets": "deprecated()"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "layout_sequences": {
@@ -860,7 +866,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_gene(data = genes) +\n  layout_sequences(order = c(\"B\", \"A\"), orientation = c(A = 1, B = -1)) +\n  coord_collinear()",
+      "examples": "ggchord(seqs) + geom_seq_arrow() +\n  layout_sequences(order = c(\"B\", \"A\"), orientation = c(B = -1, A = 1)) +\n  coord_collinear()",
       "related": [
         "layout_dotplot",
         "suggest_sequence_layout",
@@ -887,8 +893,7 @@
         "windows": "NULL"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "seqs"
       ]
     },
     "layout_dotplot": {
@@ -908,7 +913,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(data = seqs) +\n  geom_alignment_segment(data = links) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\", y_orientation = -1) +\n  coord_dotplot()",
+      "examples": "ggchord(seqs) +\n  geom_alignment_segment(data = hits) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\", y_orientation = -1) +\n  coord_dotplot(expand = TRUE)",
       "related": [
         "coord_dotplot",
         "geom_alignment_segment",
@@ -925,7 +930,7 @@
       },
       "example_fixtures": [
         "seqs",
-        "links"
+        "hits"
       ]
     },
     "suggest_sequence_layout": {
@@ -951,7 +956,7 @@
         ]
       ],
       "roles": [],
-      "examples": "suggestion <- suggest_sequence_layout(seqs, links, weight = \"count\")\nsuggestion$layout",
+      "examples": "seqs <- data.frame(accver = c(\"A\", \"B\", \"C\"), length = c(100, 80, 60))\nmatches <- data.frame(qaccver = c(\"A\", \"A\", \"B\"), saccver = c(\"C\", \"C\", \"C\"),\n                      qstart = c(10, 30, 10), qend = c(20, 40, 20),\n                      sstart = c(5, 20, 35), send = c(15, 30, 45))\nsuggest_sequence_layout(seqs, matches, weight = \"count\")$layout",
       "related": [
         "layout_sequences",
         "coord_collinear",
@@ -966,10 +971,7 @@
         "weight": "\"aligned_length\"",
         "min_support": "0.1"
       },
-      "example_fixtures": [
-        "seqs",
-        "links"
-      ]
+      "example_fixtures": []
     },
     "geom_seq": {
       "usage": "geom_seq(\n  mapping = NULL,\n  data = NULL,\n  geometry = \"auto\",\n  thickness = 1,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
@@ -1012,7 +1014,7 @@
         "`colour, linewidth, linetype, alpha`",
         "`fill`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq(geometry = \"band\", thickness = 2) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq(geometry = \"band\", thickness = 2) +\n  coord_collinear()",
       "related": [
         "geom_seq_arrow",
         "ggchord",
@@ -1035,7 +1037,7 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs"
+        "one_seq"
       ]
     },
     "geom_seq_label": {
@@ -1101,6 +1103,9 @@
       },
       "example_fixtures": [
         "seqs"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_seq_label_center": {
@@ -1138,7 +1143,7 @@
         "`label`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
-      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_seq_label_center(aes(label = accver), size = 5) +\n  coord_circular()",
+      "examples": "ggchord(circle) +\n  geom_seq() +\n  geom_seq_label_center(aes(label = accver), size = 5) +\n  coord_circular()",
       "related": [
         "geom_seq",
         "geom_seq_label",
@@ -1157,8 +1162,10 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
-        "one_seq"
+        "circle"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_seq_break": {
@@ -1198,7 +1205,7 @@
       "roles": [
         "`colour, linewidth, linetype, alpha`"
       ],
-      "examples": "display_windows <- data.frame(\n  instance_id = c(\"A_left\", \"A_right\"), accver = \"A\",\n  start = c(1, 600), end = c(300, 1000), row_id = \"A\"\n)\nggchord(one_seq) +\n  layout_sequences(windows = display_windows, segment_gap = 3) +\n  geom_seq() +\n  geom_seq_break(mark = \"double_slash\") +\n  coord_collinear()",
+      "examples": "display_windows <- data.frame(\n  instance_id = c(\"A_left\", \"A_right\"), accver = \"A\",\n  start = c(1, 60), end = c(30, 100), row_id = \"A\"\n)\nggchord(one_seq) +\n  layout_sequences(windows = display_windows, segment_gap = 3) +\n  geom_seq() +\n  geom_seq_break(mark = \"double_slash\") +\n  coord_collinear()",
       "related": [
         "layout_sequences",
         "geom_seq",
@@ -1218,7 +1225,6 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
         "one_seq"
       ]
     },
@@ -1270,7 +1276,7 @@
         "`fill, colour, alpha, linewidth, linetype`",
         "`group`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_feature(aes(fill = type), data = genes, shape = \"block\") +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_feature(aes(fill = type), data = types, shape = \"block\") +\n  coord_collinear()",
       "related": [
         "geom_gene",
         "geom_primer",
@@ -1294,8 +1300,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "types"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_gene": {
@@ -1343,7 +1352,7 @@
         "`fill, colour, alpha, linewidth, linetype`",
         "`group`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_gene(aes(fill = type), data = genes) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) + geom_seq() +\n  geom_gene(data = genes) + coord_collinear()",
       "related": [
         "geom_feature",
         "geom_primer",
@@ -1369,7 +1378,7 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "genes"
       ]
     },
@@ -1418,7 +1427,7 @@
         "`fill, colour, alpha, linewidth, linetype`",
         "`group`"
       ],
-      "examples": "primers <- data.frame(accver = \"A\", start = c(80, 700),\n  end = c(100, 720), strand = c(\"+\", \"-\"))\nggchord(one_seq) +\n  geom_seq() +\n  geom_primer(data = primers) +\n  coord_circular()",
+      "examples": "primers <- data.frame(accver = \"A\", start = c(10, 65), end = c(25, 80), strand = c(\"+\", \"-\"))\nggchord(circle) + geom_seq() + geom_primer(data = primers) + coord_circular()",
       "related": [
         "geom_feature",
         "geom_gene",
@@ -1441,8 +1450,7 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
-        "one_seq"
+        "circle"
       ]
     },
     "geom_seq_region": {
@@ -1493,7 +1501,7 @@
         "`fill, colour, alpha, linewidth, linetype`",
         "`group`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq_region(data = genes, fill = \"#E5B66A\", thickness = 4) +\n  geom_seq() +\n  coord_collinear()",
+      "examples": "region <- data.frame(accver = \"A\", start = 25, end = 60)\nggchord(one_seq) + geom_seq_region(data = region) + geom_seq() + coord_collinear()",
       "related": [
         "geom_feature",
         "geom_gene",
@@ -1517,8 +1525,7 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq"
       ]
     },
     "geom_feature_label": {
@@ -1577,7 +1584,7 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_gene(data = genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), anchor_layer = \"genes\") +\n  coord_collinear(fit = \"labels\")\n\nrepeats <- data.frame(\n  accver = \"p\", start = c(10, 44, 78), end = c(28, 62, 96),\n  strand = \".\", label = \"repeat\"\n)\nggchord(data.frame(accver = \"p\", length = 2400, topology = \"circular\")) +\n  geom_feature(data = repeats, id = \"features\", position = position_plasmid_inside()) +\n  geom_feature_label(\n    aes(label = label), anchor_layer = \"features\", repeats = \"collect\",\n    label_layout = layout_label_repel(region = \"inside\")\n  ) +\n  coord_circular()",
+      "examples": "ggchord(one_seq) +\n  geom_gene(data = named_genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), anchor_layer = \"genes\") +\n  coord_collinear(fit = \"labels\")\n\nrepeats <- data.frame(\n  accver = \"p\", start = c(10, 44, 78), end = c(28, 62, 96),\n  strand = \".\", label = \"repeat\"\n)\nggchord(data.frame(accver = \"p\", length = 2400, topology = \"circular\")) +\n  geom_feature(data = repeats, id = \"features\", position = position_plasmid_inside()) +\n  geom_feature_label(\n    aes(label = label), anchor_layer = \"features\", repeats = \"collect\",\n    label_layout = layout_label_repel(region = \"inside\")\n  ) +\n  coord_circular()",
       "related": [
         "auto_anchor",
         "geom_gene_label",
@@ -1603,8 +1610,11 @@
         "repeats": "\"individual\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "named_genes"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_gene_label": {
@@ -1660,7 +1670,7 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "label_plot +\n  geom_gene_label(aes(label = label), label_layout = layout_label_repel())",
+      "examples": "ggchord(one_seq) + geom_gene(data = crowded) +\n  geom_gene_label(aes(label = label), label_layout = layout_label_repel()) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "auto_anchor",
         "geom_feature_label",
@@ -1686,9 +1696,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "label_seq",
-        "crowded_genes",
-        "label_plot"
+        "one_seq",
+        "crowded"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_primer_label": {
@@ -1744,7 +1756,7 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "primers <- transform(genes, label = paste0(\"primer_\", feature_id))\nggchord(seqs) +\n  geom_primer(data = primers) +\n  geom_primer_label(aes(label = label)) +\n  coord_collinear(fit = \"labels\")",
+      "examples": "primer <- data.frame(accver = \"A\", start = 30, end = 50, strand = \"-\", label = \"P1\")\nggchord(one_seq) + geom_primer(data = primer) +\n  geom_primer_label(aes(label = label)) + coord_collinear(fit = \"labels\")",
       "related": [
         "auto_anchor",
         "geom_feature_label",
@@ -1770,8 +1782,10 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_site": {
@@ -1839,7 +1853,6 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
         "one_seq",
         "sites"
       ]
@@ -1985,9 +1998,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
         "one_seq",
         "sites"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_link_line": {
@@ -2107,7 +2122,7 @@
         "`fill_from, fill_to`",
         "`group`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(aes(fill = pident), data = links) +\n  coord_chord()",
+      "examples": "ggchord(seqs) + geom_seq() + geom_link_ribbon(data = link) + coord_chord()",
       "related": [
         "geom_link_line",
         "stat_link_bundle",
@@ -2133,7 +2148,7 @@
       },
       "example_fixtures": [
         "seqs",
-        "links"
+        "link"
       ]
     },
     "geom_alignment_segment": {
@@ -2172,7 +2187,7 @@
         "`qstrand, sstrand, direction`",
         "`colour, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_alignment_segment(aes(colour = pident), data = links) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(ratio = 1) +\n  scale_colour_gradient(limits = c(0, 100))",
+      "examples": "ggchord(seqs) +\n  geom_alignment_segment(data = hits) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(expand = TRUE)",
       "related": [
         "coord_dotplot",
         "layout_dotplot",
@@ -2193,7 +2208,7 @@
       },
       "example_fixtures": [
         "seqs",
-        "links"
+        "hits"
       ]
     },
     "geom_residue": {
@@ -2263,7 +2278,10 @@
         "show.legend": "FALSE",
         "inherit.aes": "TRUE",
         "id": "auto_id()"
-      }
+      },
+      "example_packages": [
+        "ggplot2"
+      ]
     },
     "geom_residue_text": {
       "usage": "geom_residue_text(\n  mapping = NULL,\n  data = NULL,\n  overflow = \"hide\",\n  line_width = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
@@ -2328,7 +2346,10 @@
         "show.legend": "FALSE",
         "inherit.aes": "TRUE",
         "id": "auto_id()"
-      }
+      },
+      "example_packages": [
+        "ggplot2"
+      ]
     },
     "geom_residue_tile": {
       "usage": "geom_residue_tile(\n  mapping = NULL,\n  data = NULL,\n  line_width = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
@@ -2389,7 +2410,10 @@
         "show.legend": "FALSE",
         "inherit.aes": "TRUE",
         "id": "auto_id()"
-      }
+      },
+      "example_packages": [
+        "ggplot2"
+      ]
     },
     "geom_track": {
       "usage": "geom_track(\n  mapping = NULL,\n  data = NULL,\n  geom = \"point\",\n  stat = NULL,\n  position = NULL,\n  track = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
@@ -2436,7 +2460,7 @@
         "`colour, fill, alpha, linewidth, linetype`",
         "`start, end`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_track(aes(x = pos, y = value), data = signal, geom = \"line\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_track(aes(x = pos, y = value), data = signal, geom = \"line\") +\n  scale_y_continuous(name = \"Signal\") +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "geom_track_line",
         "geom_track_col",
@@ -2459,8 +2483,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_track_point": {
@@ -2504,7 +2531,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_track_point(aes(x = pos, y = value), data = signal, size = 2) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_track_point(aes(x = pos, y = value), data = signal, size = 2) +\n  scale_y_continuous(name = \"Signal\") +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -2525,8 +2552,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_track_line": {
@@ -2570,7 +2600,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_track_line(aes(x = pos, y = value), data = unordered_signal) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_track_line(aes(x = pos, y = value), data = unordered) +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -2591,9 +2621,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
-        "signal",
-        "unordered_signal"
+        "one_seq",
+        "unordered"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_track_path": {
@@ -2637,7 +2669,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_track_path(aes(x = pos, y = value), data = unordered_signal) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_track_path(aes(x = pos, y = value), data = unordered) +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -2658,9 +2690,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
-        "signal",
-        "unordered_signal"
+        "one_seq",
+        "unordered"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_track_step": {
@@ -2704,7 +2738,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_track_step(aes(x = pos, y = value), data = signal, direction = \"hv\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_track_step(aes(x = pos, y = value), data = signal, direction = \"hv\") +\n  scale_y_continuous(name = \"Signal\") +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -2725,8 +2759,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_track_col": {
@@ -2770,7 +2807,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_track_col(aes(x = pos, y = value), data = signal, width = 40) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_track_col(aes(x = pos, y = value), data = signal, width = 10) +\n  scale_y_continuous(name = \"Signal\") +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -2791,8 +2828,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_track_bar": {
@@ -2836,7 +2876,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_track_bar(aes(x = pos), data = signal, width = 40) +\n  scale_y_continuous(name = \"Count\") +\n  coord_collinear()",
+      "examples": "events <- data.frame(accver = \"A\", pos = c(20, 20, 70))\nggchord(one_seq) + geom_seq() +\n  geom_track_bar(aes(x = pos), data = events, width = 8) +\n  scale_y_continuous(name = \"Count\") + layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -2857,8 +2897,10 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
-        "signal"
+        "one_seq"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_track_area": {
@@ -2902,7 +2944,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_track_area(aes(x = pos, y = value), data = signal, position = \"identity\") +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_track_area(aes(x = pos, y = value), data = signal, position = \"identity\") +\n  scale_y_continuous(name = \"Signal\") +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -2923,8 +2965,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_track_tile": {
@@ -2968,7 +3013,7 @@
         "`group`",
         "`colour, fill, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_track_tile(aes(x = pos, y = value, fill = value), data = signal, width = 40, height = 0.5) +\n  scale_y_continuous(name = \"Signal\") +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_track_tile(aes(x = pos, y = value, fill = value), data = signal, width = 10, height = 0.5) +\n  scale_y_continuous(name = \"Signal\") +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -2989,8 +3034,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_track_interval": {
@@ -3031,7 +3079,7 @@
         "`accver, start, end`",
         "`fill, colour, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_track_interval(aes(fill = type), data = states) +\n  scale_fill_manual(values = gene_colours) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) + geom_seq() +\n  geom_track_interval(aes(fill = type), data = types) + coord_collinear()",
       "related": [
         "geom_track",
         "layout_track",
@@ -3052,10 +3100,11 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "states",
-        "gene_colours"
+        "one_seq",
+        "types"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "annotation_seq_scalebar": {
@@ -3090,7 +3139,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  coord_collinear() +\n  annotation_seq_scalebar(length = 100, sequence = \"A\")",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  coord_collinear() +\n  annotation_seq_scalebar(length = 20, sequence = \"A\")",
       "related": [
         "scale_seq_continuous",
         "geom_seq",
@@ -3109,7 +3158,6 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
         "one_seq"
       ]
     },
@@ -3139,7 +3187,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_gene(data = genes) +\n  geom_gene_label(aes(label = label), label_layout = layout_label_fixed(offset = 5)) +\n  coord_collinear(fit = \"labels\")",
+      "examples": "ggchord(one_seq) +\n  geom_gene(data = named_genes) +\n  geom_gene_label(aes(label = label), label_layout = layout_label_fixed(offset = 5)) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "layout_label_repel",
         "geom_feature_label",
@@ -3156,8 +3204,11 @@
         "wrap": "NULL"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "named_genes"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "layout_label_repel": {
@@ -3201,7 +3252,7 @@
         ]
       ],
       "roles": [],
-      "examples": "label_plot +\n  geom_gene_label(aes(label = label), label_layout = layout_label_repel())",
+      "examples": "ggchord(one_seq) + geom_gene(data = crowded) +\n  geom_gene_label(aes(label = label), label_layout = layout_label_repel()) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "layout_label_fixed",
         "geom_feature_label",
@@ -3223,9 +3274,11 @@
         "overflow": "\"report\""
       },
       "example_fixtures": [
-        "label_seq",
-        "crowded_genes",
-        "label_plot"
+        "one_seq",
+        "crowded"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "stat_coverage": {
@@ -3277,7 +3330,7 @@
         "`y`",
         "`fill, colour, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  stat_coverage(data = intervals, binwidth = 100) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  stat_coverage(data = intervals, binwidth = 25) +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "geom_track",
         "geom_track_interval",
@@ -3302,8 +3355,7 @@
         "id": "auto_id()"
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
+        "one_seq",
         "intervals"
       ]
     },
@@ -3350,7 +3402,7 @@
         "`group`",
         "`fill, colour, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  stat_link_bundle(aes(fill = after_stat(n_members)),\n    data = nearby_links, bins = 5, min_bundle = 2) +\n  coord_chord()",
+      "examples": "ggchord(seqs) +\n  stat_link_bundle(aes(fill = after_stat(n_members)),\n    data = nearby, bins = 5, min_bundle = 2) +\n  coord_chord()",
       "related": [
         "bundle_ggchord_links",
         "stat_link_density",
@@ -3372,8 +3424,10 @@
       },
       "example_fixtures": [
         "seqs",
-        "links",
-        "nearby_links"
+        "nearby"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "stat_link_density": {
@@ -3418,7 +3472,7 @@
         "`weight, group`",
         "`fill, colour, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  stat_link_density(aes(fill = after_stat(density)), data = nearby_links,\n    bins = 5, normalization = \"pair_max\") +\n  coord_chord()",
+      "examples": "ggchord(seqs) +\n  stat_link_density(aes(fill = after_stat(density)), data = nearby,\n    bins = 5, normalization = \"pair_max\") +\n  coord_chord()",
       "related": [
         "stat_link_bundle",
         "geom_link_ribbon",
@@ -3440,8 +3494,10 @@
       },
       "example_fixtures": [
         "seqs",
-        "links",
-        "nearby_links"
+        "nearby"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_for": {
@@ -3461,7 +3517,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_link_ribbon(aes(fill = pident), data = links) +\n  geom_gene(aes(fill = strand), data = genes, id = \"genes\") +\n  scale_for(scale_fill_strand(), layers = \"genes\")",
+      "examples": "ggchord(seqs) +\n  geom_link_ribbon(aes(fill = pident), data = hits) +\n  geom_gene(aes(fill = strand), data = genes, id = \"genes\") +\n  scale_for(scale_fill_strand(), layers = \"genes\")",
       "related": [
         "auto_id",
         "layout_track",
@@ -3484,7 +3540,10 @@
       "example_fixtures": [
         "seqs",
         "genes",
-        "links"
+        "hits"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_fill_residue": {
@@ -3524,7 +3583,10 @@
         "na.value": "\"#B8C1C5\"",
         "guide": "\"legend\"",
         "...": ""
-      }
+      },
+      "example_packages": [
+        "ggplot2"
+      ]
     },
     "track_limits": {
       "usage": "track_limits(\n  plots,\n  tracks = NULL\n)",
@@ -3537,7 +3599,7 @@
         ]
       ],
       "roles": [],
-      "examples": "p1 <- ggchord(data = seqs) +\n  geom_track_line(data = signal, aes(x = pos, y = value)) + coord_collinear()\nsignal2 <- transform(signal, value = value * 2)\np2 <- ggchord(data = seqs) +\n  geom_track_line(data = signal2, aes(x = pos, y = value)) + coord_collinear()\nrng <- track_limits(list(first = p1, second = p2))\np1 + scale_y_continuous(limits = rng$limits[[1]])\np2 + scale_y_continuous(limits = rng$limits[[1]])",
+      "examples": "stronger <- data.frame(accver = \"A\", pos = c(20, 50, 80), value = c(4, 10, 6))\nbase <- ggchord(one_seq) + coord_collinear()\np1 <- base + geom_track_line(aes(x = pos, y = value), data = signal) + layout_track(thickness = 16)\np2 <- base + geom_track_line(aes(x = pos, y = value), data = stronger) + layout_track(thickness = 16)\nranges <- track_limits(list(first = p1, second = p2))\np1 + scale_y_continuous(limits = ranges$limits[[1]])\np2 + scale_y_continuous(limits = ranges$limits[[1]])",
       "related": [
         "ggchord_fusion",
         "export_ggchord_layout"
@@ -3548,8 +3610,11 @@
         "tracks": "NULL"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "guide_seq_axis": {
@@ -3618,7 +3683,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_track_line(aes(x = pos, y = value), data = signal) +\n  scale_y_continuous(guide = guide_track_axis(position = \"end\")) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_track_line(aes(x = pos, y = value), data = signal) +\n  scale_y_continuous(guide = guide_track_axis(position = \"end\")) +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [
         "track_limits",
         "layout_track",
@@ -3635,8 +3700,11 @@
         "theme": "NULL"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "theme_ggchord": {
@@ -3650,7 +3718,7 @@
         ]
       ],
       "roles": [],
-      "examples": "p_basic + theme_ggchord(base_size = 12)",
+      "examples": "small_plot + theme_ggchord(base_size = 12)",
       "related": [
         "theme_ggchord_minimal",
         "theme_ggchord_dark",
@@ -3665,9 +3733,8 @@
         "base_family": "\"\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq",
+        "small_plot"
       ]
     },
     "theme_ggchord_minimal": {
@@ -3681,7 +3748,7 @@
         ]
       ],
       "roles": [],
-      "examples": "p_basic + theme_ggchord_minimal(base_size = 11)",
+      "examples": "small_plot + theme_ggchord_minimal(base_size = 11)",
       "related": [
         "theme_ggchord",
         "guide_seq_axis",
@@ -3693,9 +3760,8 @@
         "base_family": "\"\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq",
+        "small_plot"
       ]
     },
     "theme_ggchord_dark": {
@@ -3709,7 +3775,7 @@
         ]
       ],
       "roles": [],
-      "examples": "p_basic + theme_ggchord_dark(base_size = 11)",
+      "examples": "small_plot + theme_ggchord_dark(base_size = 11)",
       "related": [
         "theme_ggchord",
         "guide_seq_axis",
@@ -3721,9 +3787,8 @@
         "base_family": "\"\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq",
+        "small_plot"
       ]
     },
     "theme_ggchord_publication": {
@@ -3737,7 +3802,7 @@
         ]
       ],
       "roles": [],
-      "examples": "p_basic + theme_ggchord_publication(base_size = 10)",
+      "examples": "small_plot + theme_ggchord_publication(base_size = 10)",
       "related": [
         "theme_ggchord",
         "guide_seq_axis",
@@ -3749,9 +3814,8 @@
         "base_family": "\"\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq",
+        "small_plot"
       ]
     },
     "theme_ggchord_plasmid": {
@@ -3765,7 +3829,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(data = one_seq) + geom_seq() +\n  geom_gene(data = subset(genes, accver == \"A\")) +\n  coord_circular() + theme_ggchord_plasmid()",
+      "examples": "ggchord(circle) + geom_seq() + geom_gene(data = genes) +\n  coord_circular() + theme_ggchord_plasmid()",
       "related": [
         "theme_ggchord",
         "guide_seq_axis",
@@ -3777,8 +3841,7 @@
         "base_family": "\"\""
       },
       "example_fixtures": [
-        "seqs",
-        "one_seq",
+        "circle",
         "genes"
       ]
     },
@@ -3871,7 +3934,7 @@
         ]
       ],
       "roles": [],
-      "examples": "paired <- as_ggchord_link(links, kind = \"interval\", sequence_unit = \"bp\")\npaired[c(\"qaccver\", \"qstart\", \"qend\", \"saccver\", \"sstart\", \"send\")]",
+      "examples": "paired <- as_ggchord_link(link, kind = \"interval\", sequence_unit = \"bp\")\npaired[c(\"qaccver\", \"qstart\", \"qend\", \"saccver\", \"sstart\", \"send\")]",
       "related": [
         "geom_link_line",
         "geom_link_ribbon",
@@ -3886,7 +3949,7 @@
         "sequence_unit": "NULL"
       },
       "example_fixtures": [
-        "links"
+        "link"
       ]
     },
     "as_ggchord_alignment": {
@@ -3941,7 +4004,7 @@
         ]
       ],
       "roles": [],
-      "examples": "outside <- transform(genes[1, ], end = 1050)\nreport <- validate_ggchord_data(outside, role = \"feature\", sequences = seqs)\nreport$issues[c(\"code\", \"row\", \"column\")]",
+      "examples": "outside <- data.frame(accver = \"A\", start = 90, end = 110)\nreport <- validate_ggchord_data(outside, role = \"feature\", sequences = one_seq)\nreport$issues[c(\"code\", \"row\", \"column\")]",
       "related": [
         "validate_ggchord_hierarchy",
         "clean_ggchord_data",
@@ -3956,8 +4019,7 @@
         "checks": "c(\"schema\", \"coordinates\", \"units\", \"references\", \"provenance\")"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq"
       ]
     },
     "validate_ggchord_hierarchy": {
@@ -3974,7 +4036,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ref <- seqs\nref$genome_id <- c(\"genomeA\", \"genomeB\")\ngenomes <- data.frame(genome_id=c(\"genomeA\", \"genomeB\"))\nvalidate_ggchord_hierarchy(ref, genomes)",
+      "examples": "ref <- data.frame(accver = c(\"A\", \"B\"), length = c(100, 80), genome_id = c(\"g1\", \"g2\"))\ngenomes <- data.frame(genome_id = c(\"g1\", \"g2\"))\nvalidate_ggchord_hierarchy(ref, genomes)",
       "related": [
         "validate_ggchord_data",
         "layout_sequences"
@@ -3985,9 +4047,7 @@
         "genomes": "",
         "action": "\"report\""
       },
-      "example_fixtures": [
-        "seqs"
-      ]
+      "example_fixtures": []
     },
     "clean_ggchord_data": {
       "usage": "clean_ggchord_data(\n  x,\n  unknown_id = \"error\",\n  out_of_range = \"error\",\n  reversed_interval = \"error\",\n  invalid_pident = \"error\",\n  empty_label = \"keep\",\n  replacement_label = \"unannotated\"\n)",
@@ -4015,7 +4075,7 @@
         ]
       ],
       "roles": [],
-      "examples": "outside <- transform(genes[1, ], end = 1050)\ndata <- ggchord_data(seqs, features = list(genes = outside))\ncleaned <- clean_ggchord_data(data, out_of_range = \"clip\")\ndata_report(cleaned)$changes[c(\"column\", \"before\", \"after\")]",
+      "examples": "outside <- data.frame(accver = \"A\", start = 90, end = 110)\ncollection <- ggchord_data(one_seq, features = list(regions = outside))\ncleaned <- clean_ggchord_data(collection, out_of_range = \"clip\")\ndata_report(cleaned)$changes[c(\"column\", \"before\", \"after\")]",
       "related": [
         "validate_ggchord_data",
         "focus_ggchord_data",
@@ -4032,8 +4092,7 @@
         "replacement_label": "\"unannotated\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq"
       ]
     },
     "data_report": {
@@ -4047,7 +4106,7 @@
         ]
       ],
       "roles": [],
-      "examples": "selected <- filter_ggchord_links(links, min_pident = 95)\ndata_report(selected, sections = \"lineage\")$lineage",
+      "examples": "selected <- filter_ggchord_links(hits, min_pident = 95)\ndata_report(selected, sections = \"lineage\")$lineage",
       "related": [
         "validate_ggchord_data",
         "filter_ggchord_links",
@@ -4059,7 +4118,7 @@
         "sections": "NULL"
       },
       "example_fixtures": [
-        "links"
+        "hits"
       ]
     },
     "filter_ggchord_links": {
@@ -4103,7 +4162,7 @@
         ]
       ],
       "roles": [],
-      "examples": "strong <- filter_ggchord_links(links, min_pident = 95)\nstrong[c(\"qaccver\", \"saccver\", \"pident\")]",
+      "examples": "strong <- filter_ggchord_links(hits, min_pident = 95)\nstrong[c(\"qaccver\", \"saccver\", \"pident\")]",
       "related": [
         "deduplicate_ggchord_links",
         "merge_ggchord_links",
@@ -4125,7 +4184,7 @@
         "sort_by": "NULL"
       },
       "example_fixtures": [
-        "links"
+        "hits"
       ]
     },
     "deduplicate_ggchord_links": {
@@ -4148,7 +4207,7 @@
         ]
       ],
       "roles": [],
-      "examples": "duplicated_input <- rbind(links, links[1, ])\nunique_links <- deduplicate_ggchord_links(duplicated_input, by=\"exact\")\ndata_report(unique_links)$changes",
+      "examples": "duplicated_input <- rbind(hits, hits[1, ])\nunique_links <- deduplicate_ggchord_links(duplicated_input, by = \"exact\")\ndata_report(unique_links)$changes",
       "related": [
         "filter_ggchord_links",
         "merge_ggchord_links",
@@ -4163,7 +4222,7 @@
         "min_reciprocal_overlap": "0.9"
       },
       "example_fixtures": [
-        "links"
+        "hits"
       ]
     },
     "merge_ggchord_links": {
@@ -4189,7 +4248,7 @@
         ]
       ],
       "roles": [],
-      "examples": "merged <- merge_ggchord_links(nearby_links, max_gap = 20)\nmerged[c(\"qstart\", \"qend\", \"sstart\", \"send\", \"n_members\", \"is_summary\")]\ndata_report(merged, sections = \"lineage\")$lineage",
+      "examples": "merged <- merge_ggchord_links(nearby, max_gap = 5)\nmerged[c(\"qstart\", \"qend\", \"sstart\", \"send\", \"n_members\", \"is_summary\")]\ndata_report(merged, sections = \"lineage\")$lineage",
       "related": [
         "bundle_ggchord_links",
         "deduplicate_ggchord_links",
@@ -4205,8 +4264,7 @@
         "identity_summary": "\"none\""
       },
       "example_fixtures": [
-        "links",
-        "nearby_links"
+        "nearby"
       ]
     },
     "bundle_ggchord_links": {
@@ -4232,7 +4290,7 @@
         ]
       ],
       "roles": [],
-      "examples": "bundled <- bundle_ggchord_links(nearby_links, seqs, bins = 5, min_bundle = 2)\nbundled[c(\"qaccver\", \"saccver\", \"n_members\", \"is_summary\", \"source_members\")]",
+      "examples": "bundled <- bundle_ggchord_links(nearby, seqs, bins = 5, min_bundle = 2)\nbundled[c(\"qaccver\", \"saccver\", \"n_members\", \"is_summary\", \"source_members\")]",
       "related": [
         "stat_link_bundle",
         "merge_ggchord_links",
@@ -4249,8 +4307,7 @@
       },
       "example_fixtures": [
         "seqs",
-        "links",
-        "nearby_links"
+        "nearby"
       ]
     },
     "link_ggchord_clusters": {
@@ -4279,7 +4336,7 @@
         ]
       ],
       "roles": [],
-      "examples": "groups <- data.frame(feature_id = c(\"g1\", \"g3\"), cluster_id = \"c1\")\npairs <- data.frame(qaccver = \"A\", saccver = \"B\")\nlink_ggchord_clusters(genes, groups, pairs)",
+      "examples": "features <- data.frame(accver = c(\"A\", \"B\"), start = c(15, 20), end = c(30, 35),\n                       strand = \"+\", feature_id = c(\"g1\", \"g2\"))\ngroups <- data.frame(feature_id = c(\"g1\", \"g2\"), cluster_id = \"family1\")\npairs <- data.frame(qaccver = \"A\", saccver = \"B\")\nlink_ggchord_clusters(features, groups, pairs)",
       "related": [
         "read_feature_relations",
         "find_common_features",
@@ -4295,9 +4352,7 @@
         "unmatched": "\"error\"",
         "max_links": "10000"
       },
-      "example_fixtures": [
-        "genes"
-      ]
+      "example_fixtures": []
     },
     "find_ggchord_loci": {
       "usage": "find_ggchord_loci(\n  sequences,\n  features,\n  targets,\n  upstream = 0,\n  downstream = 0\n)",
@@ -4319,7 +4374,7 @@
         ]
       ],
       "roles": [],
-      "examples": "loci <- find_ggchord_loci(seqs, genes, targets=\"g1\", upstream=50, downstream=100)\nloci",
+      "examples": "find_ggchord_loci(one_seq, named_genes, targets = \"g1\", upstream = 5, downstream = 10)",
       "related": [
         "focus_ggchord_data",
         "segment_ggchord_data",
@@ -4334,8 +4389,8 @@
         "downstream": "0"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "named_genes"
       ]
     },
     "focus_ggchord_data": {
@@ -4355,7 +4410,7 @@
         ]
       ],
       "roles": [],
-      "examples": "bundle <- ggchord_data(seqs, features=list(genes=genes), links=list(matches=links))\nloci <- data.frame(accver=c(\"A\",\"B\"), start=c(50,100), end=c(700,700),\n                   locus_id=c(\"A_window\",\"B_window\"))\nlocal <- focus_ggchord_data(bundle, loci)\nggchord(local$sequences) + geom_gene(data=local$features$genes)",
+      "examples": "collection <- ggchord_data(one_seq, features = list(genes = named_genes))\nwindow <- data.frame(accver = \"A\", start = 10, end = 40, locus_id = \"view\")\nlocal <- focus_ggchord_data(collection, window)\nlocal$features$genes[c(\"feature_id\", \"source_start\", \"source_end\", \"start\", \"end\")]",
       "related": [
         "find_ggchord_loci",
         "focus_ggchord_track",
@@ -4370,9 +4425,8 @@
         "boundary": "\"trim\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "links"
+        "one_seq",
+        "named_genes"
       ]
     },
     "focus_ggchord_track": {
@@ -4395,7 +4449,7 @@
         ]
       ],
       "roles": [],
-      "examples": "loci <- data.frame(accver=\"A\", start=50, end=500, locus_id=\"A_local\")\nlocal_signal <- focus_ggchord_track(signal, seqs, loci, type=\"point\")\ndata_report(local_signal)$lineage",
+      "examples": "loci <- data.frame(accver = \"A\", start = 10, end = 60, locus_id = \"A_local\")\nlocal_signal <- focus_ggchord_track(signal, one_seq, loci, type = \"point\")\ndata_report(local_signal)$lineage",
       "related": [
         "focus_ggchord_data",
         "geom_track_line",
@@ -4410,7 +4464,7 @@
         "boundary": "\"trim\""
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
       ]
     },
@@ -4434,7 +4488,7 @@
         ]
       ],
       "roles": [],
-      "examples": "bundle <- ggchord_data(seqs, features=list(genes=genes))\nloci <- data.frame(accver=c(\"A\",\"A\"), start=c(1,400), end=c(300,700),\n                   locus_id=c(\"left\",\"right\"), row_id=\"row1\")\nseg <- segment_ggchord_data(bundle, loci)\nggchord(seg$data$sequences) + geom_gene(data=seg$data$features$genes) +\n  seg$layout + coord_collinear()",
+      "examples": "bundle <- ggchord_data(one_seq, features = list(genes = named_genes))\nloci <- data.frame(accver = c(\"A\",\"A\"), start = c(1,45), end = c(35,90),\n                   locus_id = c(\"left\",\"right\"), row_id = \"row1\")\nseg <- segment_ggchord_data(bundle, loci)\nggchord(seg$data$sequences) + geom_gene(data = seg$data$features$genes) +\n  seg$layout + coord_collinear()",
       "related": [
         "focus_ggchord_data",
         "layout_sequences",
@@ -4449,8 +4503,8 @@
         "segment_gap": "2"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "named_genes"
       ]
     },
     "primer_catalog": {
@@ -4464,7 +4518,7 @@
         ]
       ],
       "roles": [],
-      "examples": "catalog <- primer_catalog(set=\"universal\")\nhead(catalog[c(\"primer_id\", \"name\", \"sequence\")])\nhead(primer_catalog(set = \"universal\", aliases = TRUE))",
+      "examples": "catalog <- primer_catalog(set = \"universal\")\nhead(catalog[c(\"primer_id\", \"name\", \"sequence\")], 2)",
       "related": [
         "find_primer_bindings",
         "geom_primer",
@@ -4474,7 +4528,8 @@
       "defaults": {
         "set": "\"all\"",
         "aliases": "FALSE"
-      }
+      },
+      "example_fixtures": []
     },
     "find_primer_bindings": {
       "usage": "find_primer_bindings(\n  sequence,\n  primers = NULL,\n  set = \"universal\",\n  match = \"exact\",\n  min_annealed_bases = 15L,\n  circular = NULL,\n  unique_only = FALSE\n)",
@@ -4587,7 +4642,7 @@
         ]
       ],
       "roles": [],
-      "examples": "found <- find_restriction_sites(c(A=\"ACGGAATTCGTT\"), enzymes=\"EcoRI\", circular=FALSE)\nshown <- filter_restriction_sites(found, cuts=1, min_site_length=6)\nshown[c(\"label\", \"pos\", \"cut_top\", \"cut_bottom\")]",
+      "examples": "sites <- find_restriction_sites(\n  c(A = \"GAATTCAAAGAATTCAAAGGATCC\"), enzymes = c(\"EcoRI\", \"BamHI\"), circular = FALSE\n)\ntable(sites$label)\nsingle_cutters <- filter_restriction_sites(sites, cuts = 1)\nsingle_cutters[c(\"label\", \"pos\")]",
       "related": [
         "find_restriction_sites",
         "geom_restriction_site",
@@ -4603,7 +4658,8 @@
         "commercial_only": "FALSE",
         "representatives": "\"all\"",
         "profile": "NULL"
-      }
+      },
+      "example_fixtures": []
     },
     "find_common_features": {
       "usage": "find_common_features(\n  sequence,\n  database = NULL,\n  types = NULL,\n  features = NULL,\n  circular = NULL,\n  mode = \"dna\",\n  genetic_code = NULL,\n  min_protein_identity = 0.9,\n  min_protein_coverage = 0.8,\n  resolve = \"best\"\n)",
@@ -4640,7 +4696,7 @@
         ]
       ],
       "roles": [],
-      "examples": "file <- system.file(\"extdata\", \"tutorial\", \"pUC19.fna\", package = \"ggchord\")\nref <- read_fasta_lengths(file, sequence_unit = \"bp\", keep_sequence = TRUE)\nfeatures <- find_common_features(ref, mode = \"dna\", circular = TRUE)\nggchord(ref) +\n  geom_feature(aes(fill = type), data = features) +\n  coord_circular()",
+      "examples": "file <- system.file(\"extdata\", \"tutorial\", \"pUC19.fna\", package = \"ggchord\")\nreference <- read_fasta_lengths(file, sequence_unit = \"bp\", keep_sequence = TRUE)\nmatched <- find_common_features(reference, mode = \"dna\", circular = TRUE)\nhead(matched[c(\"accver\", \"start\", \"end\", \"type\")], 3)",
       "related": [
         "find_primer_bindings",
         "find_restriction_sites",
@@ -4659,7 +4715,8 @@
         "min_protein_identity": "0.9",
         "min_protein_coverage": "0.8",
         "resolve": "\"best\""
-      }
+      },
+      "example_fixtures": []
     },
     "build_ggchord_cds": {
       "usage": "build_ggchord_cds(\n  cds_data,\n  genetic_code = NULL,\n  partial = \"error\"\n)",
@@ -4675,7 +4732,7 @@
         ]
       ],
       "roles": [],
-      "examples": "coding <- data.frame(feature_id=\"cds1\", accver=\"A\", start=1, end=9,\n                     strand=\"+\", phase=0)\ncds <- build_ggchord_cds(coding, genetic_code=11)\ncds$models",
+      "examples": "coding <- data.frame(feature_id = \"cds1\", accver = \"A\", start = 1, end = 9,\n                     strand = \"+\", phase = 0)\ncds <- build_ggchord_cds(coding, genetic_code = 11)\ncds$models",
       "related": [
         "project_ggchord_features",
         "project_ggchord_links",
@@ -4705,7 +4762,7 @@
         ]
       ],
       "roles": [],
-      "examples": "coding <- data.frame(feature_id=\"cds1\", accver=\"A\", start=1, end=9, strand=\"+\", phase=0)\ncds <- build_ggchord_cds(coding, genetic_code=11)\ndomain <- data.frame(feature_id=\"domain1\", parent_id=\"cds1\", start=2, end=3)\ngenomic <- project_ggchord_features(domain, cds, from=\"protein\")\ngenomic",
+      "examples": "coding <- data.frame(feature_id = \"cds1\", accver = \"A\", start = 1, end = 9, strand = \"+\", phase = 0)\ncds <- build_ggchord_cds(coding, genetic_code = 11)\ndomain <- data.frame(feature_id = \"domain1\", parent_id = \"cds1\", start = 2, end = 3)\ngenomic <- project_ggchord_features(domain, cds, from = \"protein\")\ngenomic",
       "related": [
         "build_ggchord_cds",
         "project_ggchord_links",
@@ -4733,7 +4790,7 @@
         ]
       ],
       "roles": [],
-      "examples": "coding <- data.frame(feature_id=c(\"ca\",\"cb\"), accver=c(\"A\",\"B\"),\n  start=c(1,10), end=c(9,18), strand=c(\"+\",\"-\"), phase=0)\ncds <- build_ggchord_cds(coding, genetic_code=11)\nprotein_links <- data.frame(qfeature_id=\"ca\", sfeature_id=\"cb\",\n  qstart=1, qend=3, sstart=1, send=3)\nproject_ggchord_links(protein_links, cds, ungapped=TRUE)",
+      "examples": "coding <- data.frame(feature_id = c(\"ca\",\"cb\"), accver = c(\"A\",\"B\"),\n  start = c(1,10), end = c(9,18), strand = c(\"+\",\"-\"), phase = 0)\ncds <- build_ggchord_cds(coding, genetic_code = 11)\nprotein_links <- data.frame(qfeature_id = \"ca\", sfeature_id = \"cb\",\n  qstart = 1, qend = 3, sstart = 1, send = 3)\nproject_ggchord_links(protein_links, cds, ungapped = TRUE)",
       "related": [
         "build_ggchord_cds",
         "project_ggchord_features",
@@ -4766,7 +4823,7 @@
         ]
       ],
       "roles": [],
-      "examples": "coding <- data.frame(feature_id=\"cds1\", accver=\"A\", start=1, end=9, strand=\"+\", phase=0)\ncds <- build_ggchord_cds(coding, genetic_code=11)\ntranslated <- translate_ggchord_cds(cds, c(A=\"ATGAAATAA\"), alphabet=\"DNA\")\ntranslated$models\ntranslated$residues",
+      "examples": "coding <- data.frame(feature_id = \"cds1\", accver = \"A\", start = 1, end = 9, strand = \"+\", phase = 0)\ncds <- build_ggchord_cds(coding, genetic_code = 11)\ntranslated <- translate_ggchord_cds(cds, c(A = \"ATGAAATAA\"), alphabet = \"DNA\")\ntranslated$models\ntranslated$residues",
       "related": [
         "build_ggchord_cds",
         "geom_residue",
@@ -4802,7 +4859,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext = \".fa\")\nwriteLines(c(\">A\", \"AC-G\", \">B\", \"ACTG\"), f)\ncells <- read_aligned_fasta(f, alphabet = \"DNA\")\ninvisible(unlink(f))\ncells",
+      "examples": "f <- tempfile(fileext = \".fa\")\nwriteLines(c(\">A\", \"AC-G\", \">B\", \"ACTG\"), f)\ncells <- read_aligned_fasta(f, alphabet = \"DNA\")\ncells",
       "related": [
         "as_ggchord_alignment",
         "read_maf",
@@ -4851,7 +4908,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext = \".bedgraph\")\nwriteLines(c(\"A\\t0\\t100\\t0.4\", \"A\\t100\\t200\\t0.6\"), f)\nsignal_intervals <- read_bedgraph(f)\ninvisible(unlink(f))\nsignal_intervals",
+      "examples": "f <- tempfile(fileext = \".bedgraph\")\nwriteLines(c(\"A\\t0\\t100\\t0.4\", \"A\\t100\\t200\\t0.6\"), f)\nsignal_intervals <- read_bedgraph(f)\nsignal_intervals",
       "related": [
         "read_bigwig",
         "geom_track_interval",
@@ -4877,7 +4934,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext = \".bedpe\")\nwriteLines(\"A\\t99\\t240\\tB\\t149\\t290\\tpair1\\t10\\t+\\t-\", f)\npaired <- read_bedpe(f)\ninvisible(unlink(f))\npaired",
+      "examples": "f <- tempfile(fileext = \".bedpe\")\nwriteLines(\"A\\t99\\t240\\tB\\t149\\t290\\tpair1\\t10\\t+\\t-\", f)\npaired <- read_bedpe(f)\npaired",
       "related": [
         "as_ggchord_link",
         "geom_link_ribbon",
@@ -4904,7 +4961,7 @@
         ]
       ],
       "roles": [],
-      "examples": "file <- system.file(\"extdata\", \"pUC19-gc-100.bw\", package = \"ggchord\")\nbw <- read_bigwig(file, which = data.frame(accver = \"pUC19\", start=1, end=500))\nbw[c(\"accver\", \"start\", \"end\", \"value\")]",
+      "examples": "file <- system.file(\"extdata\", \"pUC19-gc-100.bw\", package = \"ggchord\")\nbw <- read_bigwig(file, which = data.frame(accver = \"pUC19\", start = 1, end = 500))\nbw[c(\"accver\", \"start\", \"end\", \"value\")]",
       "related": [
         "read_bedgraph",
         "geom_track_interval",
@@ -4937,7 +4994,7 @@
         ]
       ],
       "roles": [],
-      "examples": "file <- system.file(\n  \"extdata\", \"tutorial\", \"MT108731.1__MT118296.1.tsv\", package = \"ggchord\"\n)\nhsps <- read_blast(file, format = \"outfmt6\")\nhead(hsps[c(\"qaccver\", \"saccver\", \"qstart\", \"qend\", \"sstrand\", \"pident\")], 3)",
+      "examples": "file <- tempfile(fileext = \".tsv\")\nwriteLines(\"A\\tB\\t100\\t21\\t0\\t0\\t10\\t30\\t55\\t35\\t1e-6\\t42\", file)\nhit <- read_blast(file, format = \"outfmt6\")\nhit[c(\"qaccver\", \"qstart\", \"qend\", \"saccver\", \"sstart\", \"send\", \"sstrand\")]",
       "related": [
         "as_ggchord_link",
         "filter_ggchord_links",
@@ -4950,7 +5007,8 @@
         "col_names": "NULL",
         "comment": "\"#\"",
         "source_file": "FALSE"
-      }
+      },
+      "example_fixtures": []
     },
     "read_chain": {
       "usage": "read_chain(\n  file,\n  query_ids = NULL,\n  subject_ids = NULL,\n  sequence_unit = \"bp\",\n  python = \"python3\",\n  source_file = FALSE\n)",
@@ -5046,7 +5104,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext=\".fa\")\nwriteLines(c(\">A\", \"ACGTACGT\"), f)\nref <- read_fasta_lengths(f, sequence_unit=\"bp\", keep_sequence=TRUE)\ninvisible(unlink(f))\nref",
+      "examples": "f <- tempfile(fileext = \".fa\")\nwriteLines(c(\">A\", \"ACGTACGT\"), f)\nref <- read_fasta_lengths(f, sequence_unit = \"bp\", keep_sequence = TRUE)\nref",
       "related": [
         "as_ggchord_seq",
         "read_aligned_fasta",
@@ -5081,7 +5139,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile()\nwriteLines(\"g1 g3\", f)\nread_feature_relations(f, features = genes)$links$feature_relations",
+      "examples": "features <- data.frame(accver = c(\"A\", \"B\"), start = c(15, 20), end = c(30, 35),\n                       strand = \"+\", feature_id = c(\"g1\", \"g2\"))\nfile <- tempfile()\nwriteLines(\"g1 g2\", file)\nread_feature_relations(file, features = features)$links$feature_relations",
       "related": [
         "link_ggchord_clusters",
         "as_ggchord_link",
@@ -5095,9 +5153,7 @@
         "unmatched": "\"error\"",
         "source_file": "FALSE"
       },
-      "example_fixtures": [
-        "genes"
-      ]
+      "example_fixtures": []
     },
     "read_genbank": {
       "usage": "read_genbank(\n  file,\n  feature_types = NULL,\n  lengths = NULL,\n  python = \"python3\",\n  unsupported = \"error\",\n  source_file = FALSE\n)",
@@ -5158,7 +5214,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext=\".gff3\")\nwriteLines(c(\"##gff-version 3\",\n \"A\\tsource\\tCDS\\t100\\t240\\t.\\t+\\t0\\tID=g1;Name=example\"), f)\nann <- read_gff3(f, feature_types=\"CDS\")\ninvisible(unlink(f))\nann",
+      "examples": "f <- tempfile(fileext = \".gff3\")\nwriteLines(c(\"##gff-version 3\",\n \"A\\tsource\\tCDS\\t100\\t240\\t.\\t+\\t0\\tID=g1;Name=example\"), f)\nann <- read_gff3(f, feature_types = \"CDS\")\nann",
       "related": [
         "as_ggchord_feature",
         "build_ggchord_cds",
@@ -5215,7 +5271,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext=\".paf\")\nwriteLines(\"A\\t1000\\t99\\t240\\t+\\tB\\t800\\t149\\t290\\t138\\t141\\t60\", f)\npaf <- read_paf(f)\ninvisible(unlink(f))\npaf",
+      "examples": "f <- tempfile(fileext = \".paf\")\nwriteLines(\"A\\t1000\\t99\\t240\\t+\\tB\\t800\\t149\\t290\\t138\\t141\\t60\", f)\npaf <- read_paf(f)\npaf",
       "related": [
         "read_blast",
         "as_ggchord_link",
@@ -5271,7 +5327,7 @@
         ]
       ],
       "roles": [],
-      "examples": "file <- tempfile(fileext = \".vcf\")\nwriteLines(c(\n  \"##fileformat=VCFv4.2\",\n  \"#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\",\n  \"A\\t35\\t.\\tA\\tC,G\\t.\\tPASS\\t.\"\n), file)\nvariants <- read_vcf(file, structural = FALSE)\nvariants$features$variant\ninvisible(unlink(file))",
+      "examples": "file <- tempfile(fileext = \".vcf\")\nwriteLines(c(\n  \"##fileformat=VCFv4.2\",\n  \"#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\",\n  \"A\\t35\\t.\\tA\\tC,G\\t.\\tPASS\\t.\"\n), file)\nvariants <- read_vcf(file, structural = FALSE)\nvariants$features$variant",
       "related": [
         "as_ggchord_seq",
         "read_bedpe",
@@ -5299,7 +5355,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord_fusion(list(overview = p_basic, detail = p_basic)) +\n  layout_fusion_grid(ncol = 2, gap = 3)",
+      "examples": "base <- ggchord(one_seq) + geom_seq()\nviews <- list(ring = base + coord_circular(), row = base + coord_collinear())\nggchord_fusion(views)",
       "related": [
         "layout_fusion",
         "fusion_magnify_auto",
@@ -5313,9 +5369,7 @@
         "guides": "\"auto\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq"
       ]
     },
     "layout_fusion": {
@@ -5332,7 +5386,7 @@
         ]
       ],
       "roles": [],
-      "examples": "areas <- data.frame(panel = c(\"left\", \"right\"),\n  xmin = c(0, .65), xmax = c(.6, 1), ymin = 0, ymax = 1)\nggchord_fusion(list(left = p_basic, right = p_basic),\n  layout = layout_fusion(areas))",
+      "examples": "base <- ggchord(one_seq) + geom_seq()\nviews <- list(ring = base + coord_circular(), row = base + coord_collinear())\nareas <- data.frame(panel = c(\"ring\", \"row\"), xmin = c(0, .65), xmax = c(.6, 1),\n                    ymin = 0, ymax = 1)\nggchord_fusion(views, layout = layout_fusion(areas))",
       "related": [
         "layout_fusion_grid",
         "ggchord_fusion"
@@ -5344,9 +5398,7 @@
         "allow_overlap": "FALSE"
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq"
       ]
     },
     "layout_fusion_grid": {
@@ -5372,7 +5424,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord_fusion(list(a = p_basic, b = p_basic)) +\n  layout_fusion_grid(ncol = 2, widths = c(2, 1), gap = 3)",
+      "examples": "base <- ggchord(one_seq) + geom_seq()\nviews <- list(ring = base + coord_circular(), row = base + coord_collinear())\nggchord_fusion(views) + layout_fusion_grid(ncol = 2, widths = c(2, 1))",
       "related": [
         "layout_fusion"
       ],
@@ -5386,9 +5438,7 @@
         "gap": "0"
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq"
       ]
     },
     "register_ggchord_alignment": {
@@ -5413,7 +5463,10 @@
       "defaults": {
         "plot": "",
         "data": ""
-      }
+      },
+      "example_packages": [
+        "ggplot2"
+      ]
     },
     "map_alignment_position": {
       "usage": "map_alignment_position(alignment, positions, from = \"source\",\n                       to = \"alignment\", instance = NULL)",
@@ -5467,7 +5520,7 @@
         ]
       ],
       "roles": [],
-      "examples": "p_basic + render_policy(mode = \"adaptive\", text_scale_range = c(.9, 1.1))",
+      "examples": "small_plot + render_policy(mode = \"adaptive\", text_scale_range = c(.9, 1.1))",
       "related": [
         "view_ggchord",
         "diagnose_ggchord",
@@ -5482,9 +5535,8 @@
         "min_text_size": "NULL"
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq",
+        "small_plot"
       ]
     },
     "export_ggchord_layout": {
@@ -5514,7 +5566,7 @@
         ]
       ],
       "roles": [],
-      "examples": "stages <- c(\"source\", \"mapped\", \"statistic\", \"position\", \"geometry\")\nresult <- export_ggchord_layout(\n  p_basic, stages = stages, width = 8, height = 5, device = \"pdf\"\n)\nresult$stage_status[c(\"layer_id\", \"stage\", \"status\")]\nresult$position[c(\"owner_layer\", \"entity_id\", \"position_lane\", \"status\")]",
+      "examples": "region <- data.frame(accver = \"A\", start = 20, end = 50)\nplot <- ggchord(one_seq) + geom_feature(data = region, id = \"region\") + coord_collinear()\nlayout <- export_ggchord_layout(plot, layers = \"region\", stages = c(\"source\", \"geometry\"),\n                                width = 6, height = 4, device = \"pdf\")\nlayout$stage_status[c(\"layer_id\", \"stage\", \"status\")]",
       "related": [
         "map_ggchord_position",
         "diagnose_ggchord",
@@ -5532,9 +5584,7 @@
         "dpi": "300"
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq"
       ]
     },
     "map_ggchord_position": {
@@ -5597,7 +5647,10 @@
         "device": "NULL",
         "dpi": "300",
         "facet": "NULL"
-      }
+      },
+      "example_packages": [
+        "ggplot2"
+      ]
     },
     "view_ggchord": {
       "usage": "view_ggchord(plot, width = 8, height = 6, units = \"in\",\n            device = \"png\", dpi = 150)",
@@ -5620,7 +5673,7 @@
         ]
       ],
       "roles": [],
-      "examples": "preview <- view_ggchord(p_basic, width = 180, height = 100, units = \"mm\")\npreview$plot\npreview$measurement",
+      "examples": "preview <- view_ggchord(small_plot, width = 180, height = 100, units = \"mm\")\npreview$plot\npreview$measurement",
       "related": [
         "diagnose_ggchord",
         "export_ggchord_layout"
@@ -5635,9 +5688,8 @@
         "dpi": "150"
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq",
+        "small_plot"
       ]
     },
     "diagnose_ggchord": {
@@ -5664,7 +5716,7 @@
         ]
       ],
       "roles": [],
-      "examples": "diagnose_ggchord(p_basic, width = 8, height = 4, device = \"pdf\")",
+      "examples": "diagnose_ggchord(small_plot, width = 8, height = 4, device = \"pdf\")",
       "related": [
         "validate_ggchord_data",
         "render_policy",
@@ -5681,9 +5733,8 @@
         "action": "\"report\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq",
+        "small_plot"
       ]
     },
     "geom_seq_arrow": {
@@ -5744,6 +5795,9 @@
       },
       "example_fixtures": [
         "seqs"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_colour_sequence": {
@@ -5775,6 +5829,9 @@
       },
       "example_fixtures": [
         "seqs"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_fill_strand": {
@@ -5791,7 +5848,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_gene(aes(fill = strand), data = genes) +\n  scale_fill_strand(name = \"Strand\")",
+      "examples": "ggchord(one_seq) +\n  geom_gene(aes(fill = strand), data = genes) +\n  scale_fill_strand(name = \"Strand\")",
       "related": [
         "scale_for",
         "geom_gene"
@@ -5803,8 +5860,11 @@
         "aesthetics": "\"fill\""
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "genes"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_fill_feature_type": {
@@ -5821,7 +5881,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_feature(aes(fill = type), data = genes) +\n  scale_fill_feature_type()",
+      "examples": "ggchord(one_seq) +\n  geom_feature(aes(fill = type), data = types) +\n  scale_fill_feature_type()",
       "related": [
         "scale_for",
         "geom_feature"
@@ -5833,8 +5893,11 @@
         "aesthetics": "\"fill\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "types"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_fill_pident": {
@@ -5857,7 +5920,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_link_ribbon(aes(fill = pident), data = links) +\n  scale_fill_pident()",
+      "examples": "ggchord(seqs) +\n  geom_link_ribbon(aes(fill = pident), data = hits) +\n  scale_fill_pident()",
       "related": [
         "scale_for",
         "geom_link_ribbon"
@@ -5872,14 +5935,17 @@
       },
       "example_fixtures": [
         "seqs",
-        "links"
+        "hits"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "auto_id": {
       "usage": "auto_id()",
       "arguments": [],
       "roles": [],
-      "examples": "ggchord(seqs) + geom_seq(id = auto_id())",
+      "examples": "ggchord(one_seq) + geom_seq(id = auto_id())",
       "related": [
         "layer_id",
         "scale_for",
@@ -5890,14 +5956,14 @@
       "native": false,
       "defaults": {},
       "example_fixtures": [
-        "seqs"
+        "one_seq"
       ]
     },
     "auto_anchor": {
       "usage": "auto_anchor()",
       "arguments": [],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_gene(data = genes) +\n  geom_gene_label(aes(label = label), anchor_layer = auto_anchor()) +\n  coord_collinear(fit = \"labels\")",
+      "examples": "ggchord(one_seq) +\n  geom_gene(data = named_genes) +\n  geom_gene_label(aes(label = label), anchor_layer = auto_anchor()) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "geom_feature_label",
         "geom_gene_label",
@@ -5908,8 +5974,11 @@
       "native": false,
       "defaults": {},
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "named_genes"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "layout_track": {
@@ -5932,7 +6001,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_track_line(aes(x = pos, y = value), data = signal, track = \"signal\") +\n  layout_track(\"signal\", thickness = 8, gap = 2) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_track_line(aes(x = pos, y = value), data = signal, track = \"signal\") +\n  layout_track(\"signal\", thickness = 8, gap = 2) +\n  coord_collinear()",
       "related": [
         "add_track",
         "geom_track",
@@ -5949,8 +6018,11 @@
         "gap": "NULL"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_seq_continuous": {
@@ -5976,7 +6048,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(data = seqs) + geom_seq() +\n  scale_seq_continuous(\n    breaks = scales::breaks_width(200),\n    labels = scales::label_number(suffix = \" bp\")\n  ) + coord_collinear()",
+      "examples": "ggchord(one_seq) + geom_seq() +\n  scale_seq_continuous(breaks = c(1, 50, 100), name = \"Position (bp)\") +\n  coord_collinear()",
       "related": [
         "guide_seq_axis",
         "layout_sequences",
@@ -5993,7 +6065,7 @@
         "guide": "guide_seq_axis()"
       },
       "example_fixtures": [
-        "seqs"
+        "one_seq"
       ]
     },
     "add_track": {
@@ -6019,7 +6091,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(data = seqs) + geom_seq() +\n  add_track(\n    geom_track_col(aes(x = pos, y = value), data = signal, width = 50),\n    geom_track_line(aes(x = pos, y = value), data = signal), thickness = 6\n  ) +\n  scale_y_continuous() + coord_collinear()",
+      "examples": "ggchord(data = one_seq) + geom_seq() +\n  add_track(\n    geom_track_col(aes(x = pos, y = value), data = signal, width = 10),\n    geom_track_line(aes(x = pos, y = value), data = signal), thickness = 6\n  ) +\n  scale_y_continuous() + coord_collinear()",
       "related": [
         "layout_track",
         "geom_track",
@@ -6036,8 +6108,11 @@
         "gap": "NULL"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scales_ggchord": {
@@ -6048,7 +6123,7 @@
         ]
       ],
       "roles": [],
-      "examples": "p <- ggchord(seq_data_example) + geom_seq(aes(colour = accver))\np + labs(title = \"ggplot2 default colours\")\np + scales_ggchord() + labs(title = \"Traditional ggchord colours\")",
+      "examples": "p <- ggchord(seqs) + geom_seq(aes(colour = accver))\np + labs(title = \"ggplot2 default colours\")\np + scales_ggchord() + labs(title = \"Traditional ggchord colours\")",
       "related": [
         "scale_for",
         "scale_colour_sequence",
@@ -6058,7 +6133,13 @@
       "native": false,
       "defaults": {
         "roles": "\"auto\""
-      }
+      },
+      "example_fixtures": [
+        "seqs"
+      ],
+      "example_packages": [
+        "ggplot2"
+      ]
     },
     "pal_ggchord": {
       "usage": "pal_ggchord(n)",
@@ -6189,6 +6270,9 @@
       },
       "example_fixtures": [
         "seqs"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_fill_ggchord": {
@@ -6202,7 +6286,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_gene(aes(fill = type), data = genes) +\n  scale_fill_ggchord()",
+      "examples": "ggchord(one_seq) +\n  geom_gene(aes(fill = type), data = types) +\n  scale_fill_ggchord()",
       "related": [],
       "native": false,
       "defaults": {
@@ -6210,8 +6294,11 @@
         "aesthetics": "\"fill\""
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "types"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_fill_plasmid": {
@@ -6222,15 +6309,18 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_feature(aes(fill = type), data = genes) +\n  scale_fill_plasmid()",
+      "examples": "ggchord(one_seq) +\n  geom_feature(aes(fill = type), data = types) +\n  scale_fill_plasmid()",
       "related": [],
       "native": false,
       "defaults": {
         "...": ""
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "types"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_colour_link_pident": {
@@ -6241,15 +6331,17 @@
         ]
       ],
       "roles": [],
-      "examples": "hits <- transform(points[c(1, 1), ], qpos = c(200, 600), spos = c(220, 620),\n  pident = c(84, 98))\nggchord(seqs) +\n  geom_link_line(aes(colour = pident), data = hits) +\n  scale_colour_link_pident()",
+      "examples": "ends <- data.frame(qaccver = \"A\", qpos = c(20, 75), saccver = \"B\",\n                   spos = c(15, 50), pident = c(85, 98))\nggchord(seqs) + geom_link_line(aes(colour = pident), data = ends) +\n  scale_colour_link_pident()",
       "related": [],
       "native": false,
       "defaults": {
         "...": ""
       },
       "example_fixtures": [
-        "seqs",
-        "points"
+        "seqs"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_fill_signal": {
@@ -6260,15 +6352,18 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_track_point(aes(x = pos, y = value, fill = value), data = signal, shape = 21) +\n  scale_fill_signal()",
+      "examples": "ggchord(one_seq) +\n  geom_track_point(aes(x = pos, y = value, fill = value), data = signal, shape = 21) +\n  scale_fill_signal() +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [],
       "native": false,
       "defaults": {
         "...": ""
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "scale_colour_signal": {
@@ -6279,15 +6374,18 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_track_point(aes(x = pos, y = value, colour = value), data = signal) +\n  scale_colour_signal()",
+      "examples": "ggchord(one_seq) +\n  geom_track_point(aes(x = pos, y = value, colour = value), data = signal) +\n  scale_colour_signal() +\n  layout_track(thickness = 16) + coord_collinear()",
       "related": [],
       "native": false,
       "defaults": {
         "...": ""
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "signal"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "shape_feature": {
@@ -6339,7 +6437,7 @@
         ]
       ],
       "roles": [],
-      "examples": "shapes <- c(\"block\", \"arrow\", \"arrow_flush\", \"arrow_triangle\", \"diamond\",\n  \"capped_line\", \"arrow_arc\", \"chevron\", \"lollipop\", \"point\", \"tick\")\nprofiles <- setNames(shapes, shapes)\nprofiles[\"arrow\"] <- shape_feature(\"arrow\", head_length = 2)\nreference <- data.frame(accver = \"A\", length = 2650L, topology = \"circular\")\nmarks <- data.frame(accver = \"A\", start = seq(45L, by = 240L, length.out = length(shapes)),\n  strand = \"+\", glyph = factor(shapes, levels = shapes), number = seq_along(shapes))\nmarks$end <- marks$start + 165L\n\np <- ggchord(reference) +\n  geom_seq(geometry = \"line\", colour = \"#89979A\") +\n  geom_feature(aes(shape = glyph), data = marks, id = \"marks\",\n    position = position_feature_offset(5), thickness = 3, fill = \"#77B5AE\") +\n  geom_feature_label(aes(label = number), anchor_layer = \"marks\", leader = \"none\",\n    label_layout = layout_label_fixed(orientation = \"horizontal\", offset = 5)) +\n  scale_shape_manual(name = \"Shape\", values = profiles, breaks = shapes,\n    labels = paste(seq_along(shapes), shapes), guide = guide_legend(nrow = 3)) +\n  scale_seq_continuous(guide = \"none\") +\n  theme_ggchord_minimal() +\n  theme(legend.position = \"bottom\")\n\np + coord_collinear(fit = \"labels\")\np + coord_circular(xlim = c(-1.5, 1.5), ylim = c(-1.5, 1.5), fit = \"manual\")",
+      "examples": "mark <- data.frame(accver = \"A\", start = 25, end = 65, strand = \"+\")\nggchord(one_seq) + geom_seq() +\n  geom_feature(data = mark, shape = shape_feature(\"arrow\", head_length = 3), thickness = 4) +\n  coord_collinear()\n\nshapes <- c(\"block\", \"arrow\", \"arrow_flush\", \"arrow_triangle\", \"diamond\",\n            \"capped_line\", \"arrow_arc\", \"chevron\", \"lollipop\", \"point\", \"tick\")\nreference <- data.frame(accver = \"A\", length = 1100)\nstarts <- seq(15, 1015, by = 100)\nmarks <- data.frame(accver = \"A\", start = starts, end = starts + 65,\n                    strand = \"+\", glyph = factor(shapes, levels = shapes))\nprofiles <- setNames(shapes, shapes)\ngallery <- ggchord(reference) + geom_seq() +\n  geom_feature(aes(shape = glyph), data = marks, thickness = 3, position = position_feature_offset(5)) +\n  scale_shape_manual(values = profiles) + scale_seq_continuous(guide = \"none\")\ngallery + coord_collinear()\ngallery + coord_circular(fit = \"labels\")",
       "related": [
         "geom_feature",
         "geom_gene",
@@ -6365,7 +6463,13 @@
         "head_colour": "NULL",
         "tail_fill": "NULL",
         "tail_colour": "NULL"
-      }
+      },
+      "example_fixtures": [
+        "one_seq"
+      ],
+      "example_packages": [
+        "ggplot2"
+      ]
     },
     "fusion_magnify_auto": {
       "usage": "fusion_magnify_auto(overview = NULL, region,\n  detail_coord = coord_collinear(), expand = 0, layout = NULL,\n  guides = \"collect\", ..., detail = NULL, from = NULL, to = NULL,\n  level = \"auto\")",
@@ -6403,7 +6507,7 @@
         ]
       ],
       "roles": [],
-      "examples": "fusion_magnify_auto(zoom_overview, zoom_region, level = \"feature\", expand = 80,\n  layout = layout_fusion_grid(ncol = 1))\n\ncells <- head(flagship_fusion_example$base_cells, 24)\np <- ggplot(cells, aes(alignment_column, accver, label = symbol)) +\n  geom_residue(aes(fill = symbol)) + scale_fill_residue(\"DNA\") +\n  coord_fixed() + theme_void()\np <- register_ggchord_alignment(p, cells)\nregion <- data.frame(accver = cells$source_accver[1],\n  start = cells$source_position[9], end = cells$source_position[16])\nfusion_magnify_auto(p, region, level = \"residue\", layout = layout_fusion_grid(ncol = 1))",
+      "examples": "fusion_magnify_auto(zoom_overview, zoom_region, level = \"feature\", expand = 5,\n                    layout = layout_fusion_grid(ncol = 1))\n\nbases <- c(A = \"ACGTTGCA\")\nsource <- data.frame(accver = \"A\", start = 1, strand = \"+\", sequence = unname(bases))\ncells <- as_ggchord_alignment(bases, alphabet = \"DNA\", source_data = source)\nletters <- ggplot(cells, aes(alignment_column, accver, label = symbol)) + geom_residue_text()\nregistered <- register_ggchord_alignment(letters, cells)\nregion <- data.frame(accver = \"A\", start = 3, end = 6)\nfusion_magnify_auto(registered, region, level = \"residue\",\n                    layout = layout_fusion_grid(ncol = 1))",
       "related": [
         "fusion_magnify_manual",
         "ggchord_fusion",
@@ -6425,8 +6529,12 @@
         "level": "\"auto\""
       },
       "example_fixtures": [
-        "zoom_overview",
-        "zoom_region"
+        "one_seq",
+        "zoom_region",
+        "zoom_overview"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "fusion_magnify_manual": {
@@ -6456,7 +6564,7 @@
         ]
       ],
       "roles": [],
-      "examples": "detail <- zoom_overview +\n  layout_sequences(windows = data.frame(instance_id = \"detail\", accver = \"A\",\n    start = 250, end = 720))\nfusion_magnify_manual(zoom_overview, detail, zoom_region,\n  layout = layout_fusion_grid(ncol = 1))",
+      "examples": "detail <- zoom_overview +\n  layout_sequences(windows = data.frame(instance_id = \"detail\", accver = \"A\",\n    start = 30, end = 70))\nfusion_magnify_manual(zoom_overview, detail, zoom_region,\n  layout = layout_fusion_grid(ncol = 1))",
       "related": [
         "fusion_magnify_auto",
         "ggchord_fusion",
@@ -6475,8 +6583,9 @@
         "to": "NULL"
       },
       "example_fixtures": [
-        "zoom_overview",
-        "zoom_region"
+        "one_seq",
+        "zoom_region",
+        "zoom_overview"
       ]
     },
     "position_feature_offset": {
@@ -6487,7 +6596,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_feature(data = genes, position = position_feature_offset(c(A = 2, B = -1))) +\n  coord_collinear()",
+      "examples": "marks <- data.frame(accver = c(\"A\", \"B\"), start = 20, end = 50)\nggchord(seqs) + geom_seq() +\n  geom_feature(data = marks, position = position_feature_offset(c(A = 2, B = -1))) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6498,8 +6607,7 @@
         "offset": "0"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "seqs"
       ]
     },
     "position_feature_avoid_overlap": {
@@ -6531,7 +6639,7 @@
         ]
       ],
       "roles": [],
-      "examples": "overlaps <- transform(genes[1:2, ], start = c(100, 160), end = c(250, 315))\n\nggchord(seqs) +\n  geom_seq() +\n  geom_feature(data = overlaps, position = position_feature_avoid_overlap()) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_feature(data = overlaps, position = position_feature_avoid_overlap()) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6549,8 +6657,8 @@
         "collision_scope": "NULL"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "overlaps"
       ]
     },
     "position_feature_by_category": {
@@ -6597,7 +6705,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_feature(aes(position_category = type, fill = type), data = genes, position = position_feature_by_category(levels = c(\"CDS\", \"tRNA\"))) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_feature(aes(position_category = type, fill = type), data = types, position = position_feature_by_category(levels = c(\"CDS\", \"tRNA\"))) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6620,8 +6728,11 @@
         "collision_scope": "NULL"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "types"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "position_feature_manual_lanes": {
@@ -6641,7 +6752,7 @@
         ]
       ],
       "roles": [],
-      "examples": "overlaps <- transform(genes[1:2, ], start = c(100, 160), end = c(250, 315))\noverlaps$lane <- c(1, 3)\n\nggchord(seqs) +\n  geom_seq() +\n  geom_feature(aes(position_lane = lane), data = overlaps, position = position_feature_manual_lanes(lane_pitch = 4)) +\n  coord_collinear()",
+      "examples": "overlaps$lane <- c(1, 3)\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_feature(aes(position_lane = lane), data = overlaps, position = position_feature_manual_lanes(lane_pitch = 4)) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6655,8 +6766,11 @@
         "lane_gap": "1"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "overlaps"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "position_feature_follow": {
@@ -6673,7 +6787,7 @@
         ]
       ],
       "roles": [],
-      "examples": "overlaps <- transform(genes[1:2, ], start = c(100, 160), end = c(250, 315))\noverlay <- overlaps[2, , drop = FALSE]\n\nggchord(seqs) +\n  geom_seq() +\n  geom_feature(data = overlaps, id = \"features\", position = position_feature_avoid_overlap()) +\n  geom_feature(data = overlay, fill = \"#64ADB2\", thickness = 1,\n    position = position_feature_follow(\"features\", by = \"feature_id\")) +\n  coord_collinear()",
+      "examples": "overlay <- overlaps[2, , drop = FALSE]\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_feature(data = overlaps, id = \"features\", position = position_feature_avoid_overlap()) +\n  geom_feature(data = overlay, fill = \"#64ADB2\", thickness = 1,\n    position = position_feature_follow(\"features\", by = \"feature_id\")) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6686,8 +6800,8 @@
         "offset": "0"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq",
+        "overlaps"
       ]
     },
     "position_feature_by_strand": {
@@ -6725,7 +6839,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_feature(data = genes, shape = \"arrow_flush\", position = position_feature_by_strand()) +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_feature(data = genes, shape = \"arrow_flush\", position = position_feature_by_strand()) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6745,7 +6859,7 @@
         "collision_scope": "NULL"
       },
       "example_fixtures": [
-        "seqs",
+        "one_seq",
         "genes"
       ]
     },
@@ -6775,7 +6889,7 @@
         ]
       ],
       "roles": [],
-      "examples": "circle <- transform(one_seq, topology = \"circular\")\n\nggchord(circle) +\n  geom_seq() +\n  geom_feature(data = genes[1:2, ], position = position_plasmid_inside()) +\n  coord_circular()",
+      "examples": "ggchord(circle) +\n  geom_seq() +\n  geom_feature(data = genes, position = position_plasmid_inside()) +\n  coord_circular()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6792,8 +6906,7 @@
         "collision_scope": "NULL"
       },
       "example_fixtures": [
-        "seqs",
-        "one_seq",
+        "circle",
         "genes"
       ]
     },
@@ -6823,7 +6936,7 @@
         ]
       ],
       "roles": [],
-      "examples": "circle <- transform(one_seq, topology = \"circular\")\n\nggchord(circle) +\n  geom_seq() +\n  geom_feature(data = genes[1:2, ], position = position_plasmid_outside()) +\n  coord_circular()",
+      "examples": "ggchord(circle) +\n  geom_seq() +\n  geom_feature(data = genes, position = position_plasmid_outside()) +\n  coord_circular()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6840,8 +6953,7 @@
         "collision_scope": "NULL"
       },
       "example_fixtures": [
-        "seqs",
-        "one_seq",
+        "circle",
         "genes"
       ]
     },
@@ -6877,7 +6989,7 @@
         ]
       ],
       "roles": [],
-      "examples": "parts <- data.frame(\n  accver = \"A\", start = c(100, 300, 130, 330), end = c(160, 380, 170, 410),\n  transcript = rep(c(\"t1\", \"t2\"), each = 2)\n)\n\nggchord(seqs) +\n  geom_seq() +\n  geom_feature(aes(position_unit = transcript, fill = transcript), data = parts,\n    position = position_transcript_lanes()) +\n  coord_collinear()",
+      "examples": "parts <- data.frame(\n  accver = \"A\", start = c(10, 40, 15, 45), end = c(20, 55, 25, 60),\n  transcript = rep(c(\"t1\", \"t2\"), each = 2)\n)\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_feature(aes(position_unit = transcript, fill = transcript), data = parts,\n    position = position_transcript_lanes()) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6896,7 +7008,10 @@
         "collision_scope": "NULL"
       },
       "example_fixtures": [
-        "seqs"
+        "one_seq"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "position_reading_frames": {
@@ -6913,7 +7028,7 @@
         ]
       ],
       "roles": [],
-      "examples": "orfs <- transform(genes, frame = c(1, -3, 2))\n\nggchord(seqs) +\n  geom_seq() +\n  geom_feature(aes(position_frame = frame), data = orfs, shape = \"arrow_flush\",\n    position = position_reading_frames(lane_pitch = 4)) +\n  coord_collinear()",
+      "examples": "orfs <- data.frame(accver = \"A\", start = c(10, 35, 65), end = c(25, 50, 80),\n                   strand = c(\"+\", \"-\", \"+\"), frame = c(1, -3, 2))\nggchord(one_seq) + geom_seq() +\n  geom_feature(aes(position_frame = frame), data = orfs,\n               position = position_reading_frames()) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6926,8 +7041,10 @@
         "lane_gap": "1"
       },
       "example_fixtures": [
-        "seqs",
-        "genes"
+        "one_seq"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "position_site_spread": {
@@ -6953,7 +7070,7 @@
         ]
       ],
       "roles": [],
-      "examples": "neighbours <- transform(sites[c(1, 1), ], pos = c(300, 303), site_id = c(\"s1\", \"s2\"))\n\nggchord(seqs) +\n  geom_seq() +\n  geom_site(data = neighbours, shape = \"point\",\n    position = position_site_spread(direction = \"tangent\", side = \"both\")) +\n  coord_collinear()",
+      "examples": "neighbours <- data.frame(accver = \"A\", pos = c(30, 31), site_id = c(\"s1\", \"s2\"))\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_site(data = neighbours, shape = \"point\",\n    position = position_site_spread(direction = \"tangent\", side = \"both\")) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6969,8 +7086,7 @@
         "collision_scope": "NULL"
       },
       "example_fixtures": [
-        "seqs",
-        "sites"
+        "one_seq"
       ]
     },
     "position_link_endpoints": {
@@ -7023,7 +7139,7 @@
         ]
       ],
       "roles": [],
-      "examples": "circle <- transform(one_seq, topology = \"circular\")\n\np <- ggchord(circle) +\n  geom_seq() +\n  geom_gene(data = genes[1:2, ], id = \"genes\") +\n  geom_gene_label(aes(label = label), anchor_layer = \"genes\",\n    label_layout = layout_label_repel(region = \"outside\")) +\n  coord_circular(fit = \"labels\")\n\np + layout_annotations(scenario = \"plasmid\")\np + layout_annotations(scenario = \"plasmid\", outside = \"perimeter\")",
+      "examples": "p <- ggchord(circle) +\n  geom_seq() +\n  geom_gene(data = named_genes, id = \"genes\") +\n  geom_gene_label(aes(label = label), anchor_layer = \"genes\",\n    label_layout = layout_label_repel(region = \"outside\")) +\n  coord_circular(fit = \"labels\")\n\np + layout_annotations(scenario = \"plasmid\")\np + layout_annotations(scenario = \"plasmid\", outside = \"perimeter\")",
       "related": [
         "position_feature_offset",
         "layout_label_repel",
@@ -7039,9 +7155,11 @@
         "outside": "NULL"
       },
       "example_fixtures": [
-        "seqs",
-        "one_seq",
-        "genes"
+        "circle",
+        "named_genes"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "measure_ggchord_layout": {
@@ -7065,7 +7183,7 @@
         ]
       ],
       "roles": [],
-      "examples": "measured <- measure_ggchord_layout(p_basic, width = 6, height = 4, device = \"pdf\")\nmeasured\ndiagnose_ggchord(measured)$measurement$status\nexport_ggchord_layout(measured, stages = \"geometry\")$geometry$metrics",
+      "examples": "measured <- measure_ggchord_layout(small_plot, width = 6, height = 4, device = \"pdf\")\nmeasured\ndiagnose_ggchord(measured)$measurement$status\nexport_ggchord_layout(measured, stages = \"geometry\")$geometry$metrics",
       "related": [
         "diagnose_ggchord",
         "map_ggchord_position",
@@ -7081,13 +7199,12 @@
         "dpi": "300"
       },
       "example_fixtures": [
-        "seqs",
-        "genes",
-        "p_basic"
+        "one_seq",
+        "small_plot"
       ]
     }
   },
-  "setup": "library(ggplot2)\nlibrary(ggchord)\n\nseqs <- data.frame(\n  accver = c(\"A\", \"B\"), length = c(1000, 800),\n  sequence_unit = \"bp\", topology = \"linear\"\n)\none_seq <- seqs[1, , drop = FALSE]\ngenes <- data.frame(\n  accver = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\nlinks <- data.frame(\n  qaccver = \"A\", saccver = \"B\", qstart = c(100, 400),\n  qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),\n  qstrand = \"+\", sstrand = c(\"+\", \"-\"),\n  pident = c(98, 90), link_id = c(\"l1\", \"l2\")\n)\npoints <- data.frame(qaccver = \"A\", qpos = 200, saccver = \"B\", spos = 220)\nsites <- data.frame(accver = \"A\", pos = 300, site_id = \"s1\", label = \"EcoRI\")\nsignal <- data.frame(accver = rep(c(\"A\", \"B\"), each = 3),\n  pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))\nunordered_signal <- signal[c(1, 3, 2, 4, 6, 5), ]\nintervals <- genes[c(\"accver\", \"start\", \"end\")]\nstates <- genes[c(\"accver\", \"start\", \"end\", \"type\")]\ngene_colours <- c(CDS = \"#187B77\", tRNA = \"#CC7D3A\")\nwindows <- data.frame(accver = \"A\", start = 1, end = 500, window_id = \"w1\")\np_basic <- ggchord(seqs) + geom_seq() +\n  geom_gene(data = genes) + coord_collinear()\n\nlabel_seq <- data.frame(accver = \"A\", length = 1000, sequence_unit = \"bp\")\ncrowded_genes <- data.frame(\n  accver = \"A\",\n  feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(425, 478, 531),\n  end = c(467, 520, 573),\n  strand = \"+\",\n  label = c(\"Gene alpha\", \"Gene beta\", \"Gene gamma\")\n)\nlabel_plot <- ggchord(label_seq) +\n  geom_seq() +\n  geom_gene(data = crowded_genes, fill = \"#187B77\") +\n  coord_collinear()\n\nzoom_overview <- ggchord(data.frame(accver = \"A\", length = 1000)) +\n  geom_seq() +\n  geom_gene(data = data.frame(accver = \"A\", start = 380, end = 550, strand = \"+\")) +\n  coord_collinear()\nzoom_region <- data.frame(accver = \"A\", start = 380, end = 550)\n\nnearby_links <- transform(links[c(1, 1, 1), ],\n  qstart = c(100, 105, 400), qend = c(240, 245, 540),\n  sstart = c(150, 155, 450), send = c(290, 295, 590),\n  link_id = c(\"l1\", \"l2\", \"l3\"))\n",
+  "setup": "library(ggchord)\n\nseqs <- data.frame(accver = c(\"A\", \"B\"), length = c(100, 80))\none_seq <- data.frame(accver = \"A\", length = 100)\ncircle <- data.frame(accver = \"A\", length = 100, topology = \"circular\")\ngenes <- data.frame(\n  accver = \"A\", start = c(10, 55), end = c(30, 80), strand = c(\"+\", \"-\")\n)\ntypes <- data.frame(\n  accver = \"A\", start = c(10, 55), end = c(30, 80), type = c(\"CDS\", \"tRNA\")\n)\nnamed_genes <- data.frame(\n  accver = \"A\", feature_id = c(\"g1\", \"g2\"), start = c(15, 55),\n  end = c(30, 70), strand = c(\"+\", \"-\"), label = c(\"alpha\", \"beta\")\n)\noverlaps <- data.frame(\n  accver = \"A\", feature_id = c(\"g1\", \"g2\"), start = c(20, 35), end = c(50, 65)\n)\nlink <- data.frame(\n  qaccver = \"A\", qstart = 20, qend = 45, saccver = \"B\", sstart = 10, send = 35\n)\nhits <- data.frame(\n  qaccver = \"A\", qstart = c(10, 55), qend = c(30, 75),\n  saccver = \"B\", sstart = c(10, 45), send = c(30, 65),\n  qstrand = \"+\", sstrand = c(\"+\", \"-\"), pident = c(98, 85)\n)\nnearby <- data.frame(\n  qaccver = \"A\", qstart = c(2, 4, 72), qend = c(10, 12, 80),\n  saccver = \"B\", sstart = c(2, 4, 52), send = c(10, 12, 60),\n  qstrand = \"+\", sstrand = \"+\", link_id = c(\"a\", \"b\", \"c\")\n)\npoints <- data.frame(qaccver = \"A\", qpos = 30, saccver = \"B\", spos = 45)\nsites <- data.frame(accver = \"A\", pos = 35, label = \"site 1\")\nsignal <- data.frame(accver = \"A\", pos = c(20, 50, 80), value = c(2, 5, 3))\nunordered <- data.frame(accver = \"A\", pos = c(20, 80, 50), value = c(2, 3, 5))\nintervals <- data.frame(accver = \"A\", start = c(1, 16), end = c(20, 30))\ncrowded <- data.frame(\n  accver = \"A\", start = c(45, 50, 55), end = c(48, 53, 58),\n  strand = \"+\", label = c(\"Gene alpha\", \"Gene beta\", \"Gene gamma\")\n)\nsmall_plot <- ggchord(one_seq) + geom_seq() + coord_collinear()\nzoom_region <- data.frame(accver = \"A\", start = 40, end = 55)\nzoom_overview <- ggchord(one_seq) +\n  geom_seq() +\n  geom_seq_region(data = zoom_region) +\n  coord_collinear()\n",
   "articles": {
     "geom_seq": {
       "related": [
