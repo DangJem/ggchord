@@ -1,5 +1,6 @@
 #' Preview a plot using explicit device dimensions
 #' @inheritParams export_ggchord_layout
+#' @param plot A ggchord plot, Fusion or registered character plot.
 #' @return Invisibly, the plot, measurement metadata and diagnostics.
 #' @export
 #' @examples

@@ -51,10 +51,8 @@ ggchord_seq_style_geometry <- function(seq_arcs, params, layout) {
     accver = character(), group = character(), .component = character()))
   ids <- names(seq_arcs)
   physical <- params$seq_thickness_mm
-  if (!is.null(names(physical)) && (anyDuplicated(names(physical)) ||
-      any(!names(physical) %in% (params$geometry_reference_ids %||% ids))))
-    ggchord_stop("geom_seq(): invalid or unknown thickness keys")
-  thickness <- process_sequence_param(physical, ids, "thickness", 1)
+  thickness <- process_sequence_param(physical, params$geometry_reference_ids %||% ids,
+    "thickness", 1)[ids]
   offset <- setNames(ggchord_position_values(params$feature_position, "offset",
     data.frame(accver = ids), layout), ids)
   pieces <- lapply(names(seq_arcs), function(id) {
@@ -149,7 +147,8 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #'   [coord_circular()] and a single path elsewhere. Set `"line"`, `"double"`
 #'   or `"band"` to choose the geometry explicitly.
 #' @param thickness Physical thickness in mm or absolute grid units. Named values select references.
-#' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
+#' @param stat The identity statistic (`"identity"` or `ggplot2::StatIdentity`).
+#'   The backbone uses the full length of each selected reference.
 #' @param position The identity Position or [position_feature_offset()] to
 #'   move the visible backbone along the local normal.
 #' @param ... Additional named visual styles and parameters accepted by this layer.

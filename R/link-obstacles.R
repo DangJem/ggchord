@@ -14,7 +14,8 @@ ggchord_outline_half_mm <- function(layer, mapping = NULL) {
 }
 
 ggchord_ribbon_gap_mm <- function(params, ids, layer = NULL, mapping = NULL) {
-  gap <- process_sequence_param(params$front_gap_mm, ids, "gap", .15)
+  default <- if (is.null(params$front_gap_mm)) .15 else .4
+  gap <- process_sequence_param(params$front_gap_mm, ids, "gap", default)
   if (!is.null(layer) && !is.null(params$front_gap_mm))
     gap <- gap + ggchord_outline_half_mm(layer, mapping)
   gap

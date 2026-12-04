@@ -29,7 +29,8 @@ or \code{"band"} to choose the geometry explicitly.}
 
 \item{thickness}{Physical thickness in mm or absolute grid units. Named values select references.}
 
-\item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
+\item{stat}{The identity statistic (\code{"identity"} or \code{ggplot2::StatIdentity}).
+The backbone uses the full length of each selected reference.}
 
 \item{position}{The identity Position or \code{\link[=position_feature_offset]{position_feature_offset()}} to
 move the visible backbone along the local normal.}

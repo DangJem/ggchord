@@ -6,6 +6,9 @@
     "radius": "sequence",
     "curvature": "sequence"
   },
+  "segment_ggchord_data": {
+    "orientation": "sequence"
+  },
   "geom_seq": {
     "thickness": "sequence"
   },

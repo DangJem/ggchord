@@ -281,7 +281,9 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
 #' @param x A data collection with a complete reference.
 #' @param loci Window table, optionally containing row_id.
 #' @param boundary Trim overlaps or retain only complete observations.
-#' @param orientation Display orientation for the local references.
+#' @param orientation Display orientation (1 or -1) for the local references.
+#'   Name values by the resulting locus identifiers, or give one in each
+#'   local reference's order. Unspecified loci have orientation 1.
 #' @param segment_gap Physical gap between segments in the same row.
 #' @return A list with local data, a sequence layout, and the crop report.
 #' @export

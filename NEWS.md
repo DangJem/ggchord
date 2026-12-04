@@ -1,5 +1,11 @@
 # ggchord 0.50.0 (development)
 
+- A filtered backbone and a facet can use thickness or ribbon clearance
+  settings keyed to the full set of references. Unnamed backbone, ribbon and
+  track lengths follow the full display order across facets. In a partially
+  named ribbon gap, the remaining ends keep the documented 0.4 mm clearance.
+  Physical length settings reject repeated or empty keys.
+
 - Interval layers accept physical thicknesses keyed by strand, including a
   separate pair for each reference. Unspecified strands keep the 2 mm default.
   Setting track thickness for just one reference leaves other references at

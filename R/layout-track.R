@@ -42,29 +42,11 @@ ggchord_prepare_track_layout <- function(plot) {
 }
 
 ggchord_track_band_dimensions <- function(band, seqs, plot) {
-  instances <- plot$ggchord$complete_display_instances
-  available <- instances$key %||% plot$ggchord$complete_reference_ids %||% seqs
-  resolve <- function(value, field) {
-    if (!is.null(instances)) value <- ggchord_instance_param(value, instances)
-    keys <- names(value)
-    if (!is.null(keys)) {
-      if (anyDuplicated(keys) || any(!keys %in% available))
-        ggchord_stop("layout_track(): invalid or unknown ", field, " keys")
-      value <- value[keys %in% seqs]
-    }
-    ggchord_track_dimension(if (length(value)) value, seqs, field)
+  resolve <- function(value, field, default) {
+    mm <- ggchord_geometry_parameter(value, seqs, plot$ggchord, field, default)
+    list(native = setNames(rep(0, length(seqs)), seqs), mm = mm)
   }
-  list(width = resolve(band$width, "thickness"), gap = resolve(band$gap, "gap"))
-}
-
-# Small explicit band allocator. It shares source frames, not pseudo radii.
-ggchord_track_dimension <- function(value, seqs, name) {
-  if (!is.null(names(value)) && (anyDuplicated(names(value)) || any(!names(value) %in% seqs)))
-    ggchord_stop("layout_track(): invalid or unknown ", name, " keys")
-  fallback <- if (name == "thickness") 4 else 1
-  mm <- process_sequence_param(if (is.list(value)) unlist(value) else value,
-    seqs, name, fallback)
-  list(native = setNames(rep(0, length(seqs)), seqs), mm = mm)
+  list(width = resolve(band$width, "thickness", 4), gap = resolve(band$gap, "gap", 1))
 }
 
 ggchord_track_frame <- function(pos, id, layout) {

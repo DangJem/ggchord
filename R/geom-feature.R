@@ -149,6 +149,9 @@ ggchord_feature_heads <- c("arrow", "arrow_flush", "arrow_triangle", "arrow_arc"
 # Convert absolute device units without opening a graphics device. Keep the
 # names in a flexible parameter so layout can resolve them against instances.
 ggchord_physical_mm <- function(value, caller, nonnegative = FALSE) {
+  keys <- names(value)
+  if (length(keys) && (anyNA(keys) || any(!nzchar(keys)) || anyDuplicated(keys)))
+    ggchord_stop(caller, ": expected unique, nonempty keys")
   if (inherits(value, "unit")) {
     conversion <- c(mm = 1, cm = 10, inches = 25.4, points = 25.4 / 72.27,
       picas = 25.4 / 6.0225, bigpts = 25.4 / 72)
@@ -173,7 +176,7 @@ ggchord_units_per_mm <- function(axis = NULL) {
 
 ggchord_geometry_parameter <- function(value, seqs, chord, field, default, strands = FALSE) {
   instances <- chord$complete_display_instances %||% chord$display_instances
-  ids <- instances$key %||% chord$complete_reference_ids %||% seqs
+  ids <- chord$complete_display_order %||% instances$key %||% chord$complete_reference_ids %||% seqs
   if (setequal(ids, seqs)) ids <- seqs
   if (anyDuplicated(names(value))) ggchord_stop("Repeated ", field, " keys")
   # Plain +/- keys refer to biological strands. A list keeps its outer

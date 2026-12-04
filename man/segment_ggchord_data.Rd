@@ -19,7 +19,9 @@ segment_ggchord_data(
 
 \item{boundary}{Trim overlaps or retain only complete observations.}
 
-\item{orientation}{Display orientation for the local references.}
+\item{orientation}{Display orientation (1 or -1) for the local references.
+Name values by the resulting locus identifiers, or give one in each
+local reference's order. Unspecified loci have orientation 1.}
 
 \item{segment_gap}{Physical gap between segments in the same row.}
 }

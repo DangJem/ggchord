@@ -244,6 +244,7 @@ ggchord_facet_layout <- function(plot) {
     sub$ggchord$interval_marker_ink <- plot$ggchord$interval_marker_ink[panel]
     sub$ggchord$complete_reference_ids <- plot$ggchord$complete_reference_ids %||%
       plot$ggchord$data$seq_data$accver
+    sub$ggchord$complete_display_order <- backbones[[panel]]$order
     sub$ggchord$data$seq_data <- sub$ggchord$data$seq_data[
       match(local, sub$ggchord$data$seq_data$accver), , drop = FALSE]
     if (!is.null(sub$ggchord$display_instances))
@@ -256,6 +257,14 @@ ggchord_facet_layout <- function(plot) {
       layer <- plot$layers[[i]]
       if (is.null(layer$ggchord_type)) return(layer)
       copy <- reconstruct_layer(layer, layer$data, mapping = layer$mapping)
+      # Resolve length-matched and named values in the full display order
+      # before selecting the references drawn in this panel.
+      if (identical(layer$ggchord_type, "seq"))
+        copy$ggchord_params$seq_thickness_mm <- process_sequence_param(
+          layer$ggchord_params$seq_thickness_mm, backbones[[panel]]$order, "thickness", 1)[local]
+      if (identical(layer$ggchord_type, "ribbon") && !is.null(layer$ggchord_params$front_gap_mm))
+        copy$ggchord_params$front_gap_mm <- process_sequence_param(
+          layer$ggchord_params$front_gap_mm, backbones[[panel]]$order, "gap", .4)[local]
       if (identical(layer$ggchord_type, "seq") && !is.null(sub$ggchord$display_instances)) {
         for (field in c("seq_labels", "seq_colors")) {
           value <- copy$ggchord_params[[field]]
