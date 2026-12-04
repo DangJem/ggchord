@@ -418,7 +418,7 @@ body[data-page=index] footer .project-resources{margin-inline-start:auto}
 .home-case:hover{color:var(--color-brand)}
 .home-preview .figure-link{
   position:relative;display:grid;place-items:center;height:var(--art-height);
-  border-radius:var(--radius-small);background:#fffcf5
+  padding-inline-end:28px;border-radius:var(--radius-small);background:#fffcf5
 }
 .home-art-frame{
   position:relative;display:block;overflow:hidden;
