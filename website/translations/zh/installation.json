@@ -1,5 +1,5 @@
 {
-  "source_sha256": "28413d5df90840de807cce3e228d5b8bd0e9cff190d4b798d5f271f841a45076",
+  "source_sha256": "888f12f08e2b3bbce201042ac9e39af002a478a42c3d36d27fd51fee4011ec34",
   "blocks": {
     "0": {
       "source_sha256": "b2b9279fb75402ebb45aca682cb11d4ffd8601f824bec5f23f18502cf5dc9e2a",
@@ -75,6 +75,16 @@
       "source_sha256": "aac65915acf609512cdf5573f03a4fd60ba82a021eba15e0f908e9e6c438fd8e",
       "status": "reviewed",
       "translation": "从[两条骨架](chord.md#backbones)逐步搭建多序列图，绘制[单序列圆图](circular.md)，在[比对点图](dotplot.md)上检查匹配，或用 [Fusion](fusion.md)连接总览图和详图。手头已有文件时，可以从[数据与机制](formats.md)开始。\n"
+    },
+    "24": {
+      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "status": "reviewed",
+      "translation": "## 旗舰图 {#flagships}\n"
+    },
+    "25": {
+      "source_sha256": "f14cd452d872c470d302f0b7a00c137d252103150dd2a0f62113808b5317e2a9",
+      "status": "reviewed",
+      "translation": "先想一想自己要回答什么问题，再选一幅图。每篇案例从一个具体问题出发，拆开讲解各个图层，最后给出完整代码和成图。\n"
     }
   }
 }

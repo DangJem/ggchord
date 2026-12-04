@@ -8,6 +8,7 @@ comparison <- flagship_comparison_example$sankey
 # Stable entity keys let the selected names follow their own CDS arrows.
 genes <- comparison$features |>
   mutate(feature_id = paste(accver, start, end, strand, sep = "/"))
+# @step routes-count data c(adjacent = nrow(comparison$adjacent_links), crossing = nrow(comparison$cross_links))
 # @section palette
 sequence_colours <- c(
   "MT108731.1" = "#E64B35", "MT118296.1" = "#233E4A",

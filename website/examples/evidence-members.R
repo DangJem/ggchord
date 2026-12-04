@@ -10,8 +10,11 @@ hits <- data.frame(
 report <- validate_ggchord_data(hits, role = "link", sequences = reference)
 stopifnot(report$valid)
 
+# @step observations data hits[c("qstart", "qend", "pident")]
+# @section kept
 selected <- filter_ggchord_links(hits, min_pident = 90)
 unique_hits <- deduplicate_ggchord_links(selected, by = "exact")
+# @step kept data c(above_threshold = nrow(selected), distinct = nrow(unique_hits))
 merged <- merge_ggchord_links(unique_hits, max_gap = 2)
 merged |>
   select(qstart, qend, sstart, send, n_members, is_summary, source_members)

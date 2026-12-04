@@ -1,5 +1,5 @@
 {
-  "source_sha256": "aa6a58addbb9229ffc0367968917adbf04f61e0c37075f80491162dded286fea",
+  "source_sha256": "e9038bd6ee18ed7f417b6a18458bae2d446847c910563035577c7ab5e19b1a88",
   "blocks": {
     "0": {
       "source_sha256": "69d73819241cae50ca1297e0d7815d8d321158bca43ca780d341d664d1514bc6",
@@ -46,7 +46,17 @@
       "status": "reviewed",
       "translation": "`top` 和 `bottom` 两个窗口都显示 A，中间行显示 B。两行连接数据直接给出 `qinstance` 与 `sinstance`，一条带从上方连向中间，另一条从下方连向中间。\n"
     },
-    "12": {
+    "11": {
+      "source_sha256": "e43ce29330f4a0dec1d890c8fadca2b0da605ca0d4687767d718cfdbada9d87d",
+      "status": "reviewed",
+      "translation": "绘图前先读两对实例标识。上方和下方的 A 各与中间的 B 相连一次，由此就能预判两条带分别会落到哪一行。\n"
+    },
+    "13": {
+      "source_sha256": "065178b407768e2102aa7ca1d2b575a2d989e96d045c5a44363111f3b8056f4e",
+      "status": "reviewed",
+      "translation": "现在把这些实例标识分别交给布局和连接层。沿每条带就能找到它指定的副本。\n"
+    },
+    "15": {
       "source_sha256": "706a5841c94ccf29f7992aa2929c0e8a152a713cff2a8be8d7f4d683c2803423",
       "status": "reviewed",
       "translation": "可用[共线性坐标](collinear.md)沿各行比较基因顺序与比对区间，也可查阅[坐标与身份](coordinates-identity.md)了解窗口和实例。\n"

@@ -52,6 +52,7 @@ position_breaks <- as.vector(rbind(first, last))
 position_labels <- as.vector(rbind("1", scales::label_comma()(sequences$length)))
 # @section labels
 counts <- observed$cell_labels
+# @step pair-count data counts[counts$qaccver == "MT108731.1" & counts$saccver == "MT118296.1", c("qaccver", "saccver", "HSP")]
 count_labels <- aes(x = x, y = y, label = label)
 
 overview +

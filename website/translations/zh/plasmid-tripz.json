@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3b80e86321c890c0fe448a765961ff6ac85d3e007f3009953983cdcb5da24222",
+  "source_sha256": "3ef912acb9d115c20dffa18f46d144695c92b6085891d8389e1572a83b8336a5",
   "blocks": {
     "0": {
       "source_sha256": "ba26806e09cf890e8b805468c8e1d91c8e701489b8ed7c72adfd6a1e1cce3fe8",
@@ -12,16 +12,26 @@
       "translation": "## 只把一个名称移到圈外 {#layers}\n"
     },
     "2": {
+      "source_sha256": "f72ffc5500885d9807ea763005b9939fdcd04ad3378be2bc3874e610c7220e7e",
+      "status": "reviewed",
+      "translation": "先取出当前质粒的参考记录，准备要绘制的特征行。计算跨度时，首尾都计入。\n"
+    },
+    "4": {
       "source_sha256": "1270e67dac600a841b6af51ffa0516d6fe0fd84a571fe30cb23af1cf9d28cd6e",
       "status": "reviewed",
       "translation": "完整代码先把 tet operator 的名称放到独立的标签列，并留空它原来的标签。下面的图层读取这个独立列，并以排布好的特征为锚点。这样名称移到外侧后，引线仍能落回同一区间。\n"
     },
-    "4": {
+    "6": {
+      "source_sha256": "6940422b7efcae1511d45bdd2d4140c81e58892ebeb97e65b6ec5ea2ec73b715",
+      "status": "reviewed",
+      "translation": "找到交给独立标签层的几行。只有这些行的普通标签为空，区间端点仍然保留，可据此在原圆图上定位特征。\n"
+    },
+    "8": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "5": {
+    "9": {
       "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
       "status": "reviewed",
       "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"

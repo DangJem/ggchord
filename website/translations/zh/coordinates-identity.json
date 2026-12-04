@@ -1,5 +1,5 @@
 {
-  "source_sha256": "95c6389d6db022cdbf0ec3895a60cef25e4642cc1ddedb59bb58852b0b1c42de",
+  "source_sha256": "8667f1fe575622124a82b77c5fd5d4b6e886cbaa6fa8452f28f96dffd35e5107",
   "blocks": {
     "0": {
       "source_sha256": "62fc544bfbab9a1943c6e171c9141d190e3ab447749ccb9cbb94af3eeaf43861",
@@ -56,7 +56,17 @@
       "status": "reviewed",
       "translation": "布局把 A 显示为 `top` 和 `bottom` 两个实例，B 显示为 `middle`。第一条带从顶部 A 的 20–40 连到中间 B 的 30–50；第二条从底部 A 的 70–75 连到中间 B 的 10–15。每个端点都指定其显示实例。\n"
     },
-    "12": {
+    "11": {
+      "source_sha256": "b437418e103553c35822d404c4e8038d595268e171b23871add130534f60ca4a",
+      "status": "reviewed",
+      "translation": "把每条带读成一对地址。两行都写着 A 和 B，A 对应的显示副本却不同。画完后沿两条带回去核对这一区别。\n"
+    },
+    "13": {
+      "source_sha256": "2502b958cf96802dd8684cbcb9d64897a971a5e61085925e2419bbc3cca7bb34",
+      "status": "reviewed",
+      "translation": "画出两条带。分别从两个 A 的副本出发，沿着带追踪到中间一行。\n"
+    },
+    "15": {
       "source_sha256": "dd46242131eb28a0b188a386255162db5fdc486aa649a876b396112d2cabb1b1",
       "status": "reviewed",
       "translation": "用 `accver` 识别序列，用注释标识识别特征，用图层标识选择查询对象。位置查询返回的 `instance_id` 可用于找回一份窗口或一行换行显示的字符。在 Fusion 中由面板路径指定子图，在比对点图上还需指定查询轴。[查询换行后的字符](residue-positions.md#query)。\n"

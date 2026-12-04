@@ -1,5 +1,5 @@
 {
-  "source_sha256": "20d2408973ce5c92d0166419e651701eb3f95890f6814ef4ecc394d7e7630883",
+  "source_sha256": "b1112d077739f41aec2834c72c2fdcadc84a72625ea506d13a47ee5696cf84a9",
   "blocks": {
     "0": {
       "source_sha256": "e2d5af36e3ce9ca826a89d6cfb99edd9dd1901ca73e58cdd3dad313f0d416f4a",
@@ -26,82 +26,92 @@
       "status": "reviewed",
       "translation": "按 160 × 110 mm 的 PDF 尺寸测量同一张单带图，再从这份快照导出 `observed` 层的五个阶段。结果中的每一行给出图层、阶段和可用状态，几何结果对应这次测量的布局。\n"
     },
-    "7": {
+    "6": {
+      "source_sha256": "a73bd6131af1177b302afcb9dfd92d61fdfa13de4cab2accd704874bde4316bb",
+      "status": "reviewed",
+      "translation": "先辨认要追踪的那一条带，它所在的层名叫 `observed`。下方完整代码中的测量和阶段导出都针对这条带。\n"
+    },
+    "8": {
+      "source_sha256": "b4fef14dc78feb76daa378e6f48ce984ae3dddc7b2aadc7d6c4e2bacec23435e",
+      "status": "reviewed",
+      "translation": "测量这幅图并请求五个阶段。最后的表说明该层的每个阶段是否有可查询的结果。\n"
+    },
+    "10": {
       "source_sha256": "1bfa62b297e67d378db521aac4db2834396cf0d8d0c35be843cf914cd78bfbc8",
       "status": "reviewed",
       "translation": "| 阶段 | 关注内容 |\n"
     },
-    "8": {
+    "11": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
       "translation": "| --- | --- |\n"
     },
-    "9": {
+    "12": {
       "source_sha256": "fa94b66e7f8772ac99b8a5bacb13382929799d943306c4ea071bf03e359bb661",
       "status": "reviewed",
       "translation": "| `source` | 进入该层的数据行和原始标识。 |\n"
     },
-    "10": {
+    "13": {
       "source_sha256": "034e8d22d41664439fa151bef8060772b3953ff6345a70716560df118964efb7",
       "status": "reviewed",
       "translation": "| `mapped` | 按图层的视觉映射求值得到的变量。 |\n"
     },
-    "11": {
+    "14": {
       "source_sha256": "92c1d7f830780828cd568730a3e23b5bac63ca3d2899fffcc2c775de2a02a1fa",
       "status": "reviewed",
       "translation": "| `statistic` | 统计过程生成的值，例如覆盖率的分母。 |\n"
     },
-    "12": {
+    "15": {
       "source_sha256": "c25a90efc1d644c85ae331ac3d4fc6e44202a3d267a032c7399374b2e9c7f68c",
       "status": "reviewed",
       "translation": "| `position` | 图层提供的实体位置、锚点和显示实例。 |\n"
     },
-    "13": {
+    "16": {
       "source_sha256": "e3f977aeb0da3640d73e042db27204fad9751c6afcc1547a72c561a200015977",
       "status": "reviewed",
       "translation": "| `geometry` | 最终视图中的几何表达。 |\n"
     },
-    "14": {
+    "17": {
       "source_sha256": "31fa9bff38655ffdf451a37f2c2aa77ff2aa2caa33e26bc6298c1935c81bdc5a",
       "status": "reviewed",
       "translation": "## 按症状选择核对方法 {#checks}\n"
     },
-    "15": {
+    "18": {
       "source_sha256": "72d674a44bbdbe47a1edb6703dcc307af3ef45b591b70a7d0d700ef7c6e2ea72",
       "status": "reviewed",
       "translation": "| 症状 | 下一步查看什么 |\n"
     },
-    "16": {
+    "19": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
       "translation": "| --- | --- |\n"
     },
-    "17": {
+    "20": {
       "source_sha256": "57553a070dffa7c060d88aca7042b8b90ae9e2580a128400e461de967f1cc7d1",
       "status": "reviewed",
       "translation": "| 切换窗口后连带消失。 | 对照源端点、所选窗口和显示实例；同一参考有多个副本时显式指定两端。 |\n"
     },
-    "18": {
+    "21": {
       "source_sha256": "504b97ab426937fef7ad88842c73da1dede7dba3a4d8b2c3cc3ff202d4d6ff01",
       "status": "reviewed",
       "translation": "| 改变尺寸后一个标签消失。 | 以最终尺寸调用 `diagnose_ggchord()`，查看问题记录、排布状态及锚点附近的冲突。 |\n"
     },
-    "19": {
+    "22": {
       "source_sha256": "f2b22f605f2177e9b19e27c58d5dc601f69253c081d3e1c93dc9224b10ea4cff",
       "status": "reviewed",
       "translation": "| 比对点图的斜率看似反向。 | 将生物学链向与两条显示轴各自的翻转设置对照。[查验文件记录](import-relations.md#reverse)。 |\n"
     },
-    "20": {
+    "23": {
       "source_sha256": "2e196009fa239925f48f6567bbe5eb2de2e4dc952882107223baff8eb6fef84d",
       "status": "reviewed",
       "translation": "| 一个源位置匹配多个副本。 | 按情况指定面板路径、轴或实例，保留返回的身份。[查看换行查询](residue-positions.md#query)。 |\n"
     },
-    "21": {
+    "24": {
       "source_sha256": "bc9723b42a80e9b692317a1bec9e4bfb42fa29df4473ae349cba594d0bc14f64",
       "status": "reviewed",
       "translation": "## 连续检查一幅图时减少重复计算 {#performance}\n"
     },
-    "22": {
+    "25": {
       "source_sha256": "9b2aea3fbb9c27dbac56e37be980b67bdfdbb9745cc07aafd59bdd13724aae40",
       "status": "reviewed",
       "translation": "先分清耗时环节：保持记录和设备一致，分别观察读文件、准备统计和最终布局的耗时。文件可先读入具名表中，多个独立图层再复用这张表。连续查询几何、位置和诊断时，把已有测量结果传给各次操作。图形或尺寸变化后重新测量。采用更快的流程之前，应核对输出记录以及图中可见的标签。\n"

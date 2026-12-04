@@ -7,6 +7,7 @@ reference <- flagship_circular_example$references[["pET-28a(+)"]]
 features <- reference$features |>
   mutate(span = end - start + 1)
 
+# @step check data filter(features, label == "T7 terminator") |> select(label, start, end, strand)
 # @section draw
 source("plasmid/features.R")
 source("plasmid/cuts.R")

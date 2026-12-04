@@ -20,6 +20,7 @@ spokes <- comparison$seq_data$accver
 relationships <- comparison$links |>
   mutate(distance = abs(match(qaccver, spokes) - match(saccver, spokes)),
     route_class = if_else(distance %in% c(1, length(spokes) - 1L), "neighbour", "across"))
+# @step routes-count data count(relationships, route_class)
 # @section names
 # Sequence names sit beyond the spoke tips, facing the nearest plot margin.
 spoke_angles <- (45 - (seq_along(spokes) - 1) * 360 / length(spokes)) * pi / 180

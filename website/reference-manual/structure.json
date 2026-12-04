@@ -1205,7 +1205,7 @@
       "roles": [
         "`colour, linewidth, linetype, alpha`"
       ],
-      "examples": "display_windows <- data.frame(\n  instance_id = c(\"A_left\", \"A_right\"), accver = \"A\",\n  start = c(1, 60), end = c(30, 100), row_id = \"A\"\n)\nggchord(one_seq) +\n  layout_sequences(windows = display_windows, segment_gap = 3) +\n  geom_seq() +\n  geom_seq_break(mark = \"double_slash\") +\n  coord_collinear()",
+      "examples": "display_windows <- data.frame(\n  instance_id = c(\"A_left\", \"A_right\"), accver = \"A\",\n  start = c(1, 60), end = c(30, 100), row_id = \"A\"\n)\ndisplay_windows\n\nggchord(one_seq) +\n  layout_sequences(windows = display_windows, segment_gap = 3) +\n  geom_seq() +\n  geom_seq_break(mark = \"double_slash\") +\n  coord_collinear()",
       "related": [
         "layout_sequences",
         "geom_seq",
@@ -1584,7 +1584,7 @@
         "`label`",
         "`colour, fill, size, family, fontface, angle, alpha`"
       ],
-      "examples": "ggchord(one_seq) +\n  geom_gene(data = named_genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), anchor_layer = \"genes\") +\n  coord_collinear(fit = \"labels\")\n\nrepeats <- data.frame(\n  accver = \"p\", start = c(10, 44, 78), end = c(28, 62, 96),\n  strand = \".\", label = \"repeat\"\n)\nggchord(data.frame(accver = \"p\", length = 2400, topology = \"circular\")) +\n  geom_feature(data = repeats, id = \"features\", position = position_plasmid_inside()) +\n  geom_feature_label(\n    aes(label = label), anchor_layer = \"features\", repeats = \"collect\",\n    label_layout = layout_label_repel(region = \"inside\")\n  ) +\n  coord_circular()",
+      "examples": "ggchord(one_seq) +\n  geom_gene(data = named_genes, id = \"genes\") +\n  geom_feature_label(aes(label = label), anchor_layer = \"genes\") +\n  coord_collinear(fit = \"labels\")\n\nrepeats <- data.frame(\n  accver = \"p\", start = c(10, 44, 78), end = c(28, 62, 96),\n  strand = \".\", label = \"repeat\"\n)\nrepeats\n\nggchord(data.frame(accver = \"p\", length = 2400, topology = \"circular\")) +\n  geom_feature(data = repeats, id = \"features\", position = position_plasmid_inside()) +\n  geom_feature_label(\n    aes(label = label), anchor_layer = \"features\", repeats = \"collect\",\n    label_layout = layout_label_repel(region = \"inside\")\n  ) +\n  coord_circular()",
       "related": [
         "auto_anchor",
         "geom_gene_label",
@@ -1901,7 +1901,7 @@
         "`shape`",
         "`colour, fill, alpha, size, linewidth, linetype`"
       ],
-      "examples": "reference <- data.frame(accver = \"A\", length = 5L, sequence_unit = \"bp\")\nregion <- data.frame(accver = \"A\", start = 1L, end = 2L)\nsite <- data.frame(accver = \"A\", pos = 1L)\ncut <- data.frame(accver = \"A\", pos = 1L, cut_top = 0L, cut_bottom = 1L)\n\nggchord(reference) +\n  geom_seq_region(data = region, fill = \"#5AAEA3\", thickness = 6) +\n  geom_seq() +\n  geom_site(data = site, shape = \"point\", size = 2.5, fill = \"#283236\") +\n  geom_restriction_site(data = cut, colour = \"#943D2C\", linewidth = 0.7, size = 6) +\n  scale_seq_continuous(breaks = 1:5,\n    guide = guide_seq_axis(gap = grid::unit(6, \"mm\"), check.overlap = FALSE)) +\n  coord_collinear()",
+      "examples": "reference <- data.frame(accver = \"A\", length = 5L, sequence_unit = \"bp\")\nregion <- data.frame(accver = \"A\", start = 1L, end = 2L)\nsite <- data.frame(accver = \"A\", pos = 1L)\ncut <- data.frame(accver = \"A\", pos = 1L, cut_top = 0L, cut_bottom = 1L)\n\ncut\n\nggchord(reference) +\n  geom_seq_region(data = region, fill = \"#5AAEA3\", thickness = 6) +\n  geom_seq() +\n  geom_site(data = site, shape = \"point\", size = 2.5, fill = \"#283236\") +\n  geom_restriction_site(data = cut, colour = \"#943D2C\", linewidth = 0.7, size = 6) +\n  scale_seq_continuous(breaks = 1:5,\n    guide = guide_seq_axis(gap = grid::unit(6, \"mm\"), check.overlap = FALSE)) +\n  coord_collinear()",
       "related": [
         "geom_site",
         "geom_site_label",
@@ -2257,7 +2257,7 @@
         "`fill`",
         "`colour, size, family, fontface, alpha`"
       ],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\nggplot(cells, aes(alignment_column, accver, label = symbol)) +\n  geom_residue(aes(fill = symbol)) +\n  scale_fill_residue(alphabet = \"DNA\") +\n  coord_fixed(ratio = 1)",
+      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue()",
       "related": [
         "as_ggchord_alignment",
         "scale_fill_residue",
@@ -2278,10 +2278,7 @@
         "show.legend": "FALSE",
         "inherit.aes": "TRUE",
         "id": "auto_id()"
-      },
-      "example_packages": [
-        "ggplot2"
-      ]
+      }
     },
     "geom_residue_text": {
       "usage": "geom_residue_text(\n  mapping = NULL,\n  data = NULL,\n  overflow = \"hide\",\n  line_width = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
@@ -2326,7 +2323,7 @@
         "`fill`",
         "`colour, size, family, fontface, alpha`"
       ],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\nggplot(cells, aes(alignment_column, accver, label = symbol)) +\n  scale_x_continuous(breaks = 1:2, minor_breaks = NULL, expand = expansion(add = 0.5)) +\n  geom_residue_text(line_width = 2, size = 5) +\n  coord_fixed(ratio = 1) +\n  theme_minimal()",
+      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue_text(line_width = 2)",
       "related": [
         "as_ggchord_alignment",
         "scale_fill_residue",
@@ -2346,10 +2343,7 @@
         "show.legend": "FALSE",
         "inherit.aes": "TRUE",
         "id": "auto_id()"
-      },
-      "example_packages": [
-        "ggplot2"
-      ]
+      }
     },
     "geom_residue_tile": {
       "usage": "geom_residue_tile(\n  mapping = NULL,\n  data = NULL,\n  line_width = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
@@ -2391,7 +2385,7 @@
         "`fill, alpha`",
         "`cell_colour, cell_linewidth`"
       ],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\nggplot(cells, aes(alignment_column, accver, label = symbol)) +\n  geom_residue_tile(aes(fill = symbol)) +\n  scale_fill_residue(alphabet = \"DNA\") +\n  coord_fixed(ratio = 1)",
+      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue_tile(aes(fill = symbol)) +\n  scale_fill_residue(\"DNA\")",
       "related": [
         "as_ggchord_alignment",
         "scale_fill_residue",
@@ -2410,10 +2404,7 @@
         "show.legend": "FALSE",
         "inherit.aes": "TRUE",
         "id": "auto_id()"
-      },
-      "example_packages": [
-        "ggplot2"
-      ]
+      }
     },
     "geom_track": {
       "usage": "geom_track(\n  mapping = NULL,\n  data = NULL,\n  geom = \"point\",\n  stat = NULL,\n  position = NULL,\n  track = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
@@ -3402,7 +3393,7 @@
         "`group`",
         "`fill, colour, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  stat_link_bundle(aes(fill = after_stat(n_members)),\n    data = nearby, bins = 5, min_bundle = 2) +\n  coord_chord()",
+      "examples": "nearby[c(\"link_id\", \"qstart\", \"sstart\")]\n\nggchord(seqs) +\n  stat_link_bundle(aes(fill = after_stat(n_members)),\n    data = nearby, bins = 5, min_bundle = 2) +\n  coord_chord()",
       "related": [
         "bundle_ggchord_links",
         "stat_link_density",
@@ -3472,7 +3463,7 @@
         "`weight, group`",
         "`fill, colour, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  stat_link_density(aes(fill = after_stat(density)), data = nearby,\n    bins = 5, normalization = \"pair_max\") +\n  coord_chord()",
+      "examples": "nearby[c(\"link_id\", \"qstart\", \"sstart\")]\n\nggchord(seqs) +\n  stat_link_density(aes(fill = after_stat(density)), data = nearby,\n    bins = 5, normalization = \"pair_max\") +\n  coord_chord()",
       "related": [
         "stat_link_bundle",
         "geom_link_ribbon",
@@ -3517,7 +3508,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_link_ribbon(aes(fill = pident), data = hits) +\n  geom_gene(aes(fill = strand), data = genes, id = \"genes\") +\n  scale_for(scale_fill_strand(), layers = \"genes\")",
+      "examples": "genes[c(\"start\", \"strand\")]\n\nggchord(seqs) +\n  geom_link_ribbon(aes(fill = pident), data = hits) +\n  geom_gene(aes(fill = strand), data = genes, id = \"genes\") +\n  scale_for(scale_fill_strand(), layers = \"genes\")",
       "related": [
         "auto_id",
         "layout_track",
@@ -3569,7 +3560,7 @@
         ]
       ],
       "roles": [],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-GT\", B = \"ACTGT\"), alphabet = \"DNA\")\nggplot(cells, aes(alignment_column, accver, label = symbol)) +\n  geom_residue(aes(fill = symbol)) +\n  scale_fill_residue(\"DNA\", values = c(G = \"#D9A400\"))",
+      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-GT\", B = \"ACTGT\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue(aes(fill = symbol)) +\n  scale_fill_residue(\"DNA\", values = c(G = \"#D9A400\"))",
       "related": [
         "geom_residue",
         "as_ggchord_alignment",
@@ -3583,10 +3574,7 @@
         "na.value": "\"#B8C1C5\"",
         "guide": "\"legend\"",
         "...": ""
-      },
-      "example_packages": [
-        "ggplot2"
-      ]
+      }
     },
     "track_limits": {
       "usage": "track_limits(\n  plots,\n  tracks = NULL\n)",
@@ -3599,7 +3587,7 @@
         ]
       ],
       "roles": [],
-      "examples": "stronger <- data.frame(accver = \"A\", pos = c(20, 50, 80), value = c(4, 10, 6))\nbase <- ggchord(one_seq) + coord_collinear()\np1 <- base + geom_track_line(aes(x = pos, y = value), data = signal) + layout_track(thickness = 16)\np2 <- base + geom_track_line(aes(x = pos, y = value), data = stronger) + layout_track(thickness = 16)\nranges <- track_limits(list(first = p1, second = p2))\np1 + scale_y_continuous(limits = ranges$limits[[1]])\np2 + scale_y_continuous(limits = ranges$limits[[1]])",
+      "examples": "stronger <- data.frame(accver = \"A\", pos = c(20, 50, 80), value = c(4, 10, 6))\nbase <- ggchord(one_seq) + coord_collinear()\np1 <- base + geom_track_line(aes(x = pos, y = value), data = signal) + layout_track(thickness = 16)\np2 <- base + geom_track_line(aes(x = pos, y = value), data = stronger) + layout_track(thickness = 16)\nranges <- track_limits(list(first = p1, second = p2))\nranges$limits\n\np1 + scale_y_continuous(limits = ranges$limits[[1]])\np2 + scale_y_continuous(limits = ranges$limits[[1]])",
       "related": [
         "ggchord_fusion",
         "export_ggchord_layout"
@@ -4410,7 +4398,7 @@
         ]
       ],
       "roles": [],
-      "examples": "collection <- ggchord_data(one_seq, features = list(genes = named_genes))\nwindow <- data.frame(accver = \"A\", start = 10, end = 40, locus_id = \"view\")\nlocal <- focus_ggchord_data(collection, window)\nlocal$features$genes[c(\"feature_id\", \"source_start\", \"source_end\", \"start\", \"end\")]",
+      "examples": "collection <- ggchord_data(one_seq, features = list(genes = named_genes))\nwindow <- data.frame(accver = \"A\", start = 10, end = 40, locus_id = \"view\")\nwindow\n\nlocal <- focus_ggchord_data(collection, window)\nlocal$features$genes[c(\"feature_id\", \"source_start\", \"source_end\", \"start\", \"end\")]",
       "related": [
         "find_ggchord_loci",
         "focus_ggchord_track",
@@ -4488,7 +4476,7 @@
         ]
       ],
       "roles": [],
-      "examples": "bundle <- ggchord_data(one_seq, features = list(genes = named_genes))\nloci <- data.frame(accver = c(\"A\",\"A\"), start = c(1,45), end = c(35,90),\n                   locus_id = c(\"left\",\"right\"), row_id = \"row1\")\nseg <- segment_ggchord_data(bundle, loci)\nggchord(seg$data$sequences) + geom_gene(data = seg$data$features$genes) +\n  seg$layout + coord_collinear()",
+      "examples": "bundle <- ggchord_data(one_seq, features = list(genes = named_genes))\nloci <- data.frame(accver = c(\"A\",\"A\"), start = c(1,45), end = c(35,90),\n                   locus_id = c(\"left\",\"right\"), row_id = \"row1\")\nloci\n\nseg <- segment_ggchord_data(bundle, loci)\nggchord(seg$data$sequences) + geom_gene(data = seg$data$features$genes) +\n  seg$layout + coord_collinear()",
       "related": [
         "focus_ggchord_data",
         "layout_sequences",
@@ -5452,7 +5440,7 @@
         ]
       ],
       "roles": [],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\np <- ggplot(cells, aes(alignment_column, accver, label = symbol)) +\n  geom_residue(aes(fill = symbol)) + scale_fill_residue(\"DNA\")\nregister_ggchord_alignment(p, cells)",
+      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\")]\n\np <- ggplot(cells, aes(alignment_column, accver, label = symbol)) +\n  geom_residue(aes(fill = symbol)) + scale_fill_residue(\"DNA\")\nregister_ggchord_alignment(p, cells)",
       "related": [
         "as_ggchord_alignment",
         "geom_residue",
@@ -5627,7 +5615,7 @@
         ]
       ],
       "roles": [],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"ACTG\"), alphabet = \"DNA\")\np <- ggplot(cells, aes(alignment_column, accver, label = symbol)) +\n  geom_residue_text(line_width = 2)\np <- register_ggchord_alignment(p, cells)\nmeasured <- measure_ggchord_layout(p, width = 6, height = 4, device = \"pdf\")\n\nquery <- data.frame(source_accver = \"A\", source_position = 3)\nhit <- map_ggchord_position(measured, query)\nmap_ggchord_position(measured, query, instance = hit$instance_id[1])[\n  c(\"instance_id\", \"source_position\", \"pos\", \"status\")\n]",
+      "examples": "cells <- as_ggchord_alignment(c(A = \"ACTG\"), alphabet = \"DNA\")\np <- ggchord(cells) + geom_residue_text(line_width = 2)\nmeasured <- measure_ggchord_layout(p, width = 6, height = 4, device = \"pdf\")\n\nquery <- data.frame(source_accver = \"A\", source_position = 3)\nhit <- map_ggchord_position(measured, query)\nhit[c(\"instance_id\", \"source_position\", \"status\")]\n\nmap_ggchord_position(measured, query, instance = hit$instance_id[1])[\n  c(\"instance_id\", \"source_position\", \"pos\", \"status\")\n]",
       "related": [
         "export_ggchord_layout",
         "map_alignment_position"
@@ -5647,10 +5635,7 @@
         "device": "NULL",
         "dpi": "300",
         "facet": "NULL"
-      },
-      "example_packages": [
-        "ggplot2"
-      ]
+      }
     },
     "view_ggchord": {
       "usage": "view_ggchord(plot, width = 8, height = 6, units = \"in\",\n            device = \"png\", dpi = 150)",
@@ -6437,7 +6422,7 @@
         ]
       ],
       "roles": [],
-      "examples": "mark <- data.frame(accver = \"A\", start = 25, end = 65, strand = \"+\")\nggchord(one_seq) + geom_seq() +\n  geom_feature(data = mark, shape = shape_feature(\"arrow\", head_length = 3), thickness = 4) +\n  coord_collinear()\n\nshapes <- c(\"block\", \"arrow\", \"arrow_flush\", \"arrow_triangle\", \"diamond\",\n            \"capped_line\", \"arrow_arc\", \"chevron\", \"lollipop\", \"point\", \"tick\")\nreference <- data.frame(accver = \"A\", length = 1100)\nstarts <- seq(15, 1015, by = 100)\nmarks <- data.frame(accver = \"A\", start = starts, end = starts + 65,\n                    strand = \"+\", glyph = factor(shapes, levels = shapes))\nprofiles <- setNames(shapes, shapes)\ngallery <- ggchord(reference) + geom_seq() +\n  geom_feature(aes(shape = glyph), data = marks, thickness = 3, position = position_feature_offset(5)) +\n  scale_shape_manual(values = profiles) + scale_seq_continuous(guide = \"none\")\ngallery + coord_collinear()\ngallery + coord_circular(fit = \"labels\")",
+      "examples": "mark <- data.frame(accver = \"A\", start = 25, end = 65, strand = \"+\")\nggchord(one_seq) + geom_seq() +\n  geom_feature(data = mark, shape = shape_feature(\"arrow\", head_length = 3), thickness = 4) +\n  coord_collinear()\n\nshapes <- c(\"block\", \"arrow\", \"arrow_flush\", \"arrow_triangle\", \"diamond\",\n            \"capped_line\", \"arrow_arc\", \"chevron\", \"lollipop\", \"point\", \"tick\")\nreference <- data.frame(accver = \"A\", length = 1100)\nstarts <- seq(15, 1015, by = 100)\nmarks <- data.frame(accver = \"A\", start = starts, end = starts + 65,\n                    strand = \"+\", glyph = factor(shapes, levels = shapes))\nprofiles <- setNames(shapes, shapes)\nmarks[c(\"start\", \"end\", \"glyph\")]\n\ngallery <- ggchord(reference) + geom_seq() +\n  geom_feature(aes(shape = glyph), data = marks, thickness = 3, position = position_feature_offset(5)) +\n  scale_shape_manual(values = profiles) + scale_seq_continuous(guide = \"none\")\ngallery + coord_collinear()\ngallery + coord_circular(fit = \"labels\")",
       "related": [
         "geom_feature",
         "geom_gene",
@@ -6507,7 +6492,7 @@
         ]
       ],
       "roles": [],
-      "examples": "fusion_magnify_auto(zoom_overview, zoom_region, level = \"feature\", expand = 5,\n                    layout = layout_fusion_grid(ncol = 1))\n\nbases <- c(A = \"ACGTTGCA\")\nsource <- data.frame(accver = \"A\", start = 1, strand = \"+\", sequence = unname(bases))\ncells <- as_ggchord_alignment(bases, alphabet = \"DNA\", source_data = source)\nletters <- ggplot(cells, aes(alignment_column, accver, label = symbol)) + geom_residue_text()\nregistered <- register_ggchord_alignment(letters, cells)\nregion <- data.frame(accver = \"A\", start = 3, end = 6)\nfusion_magnify_auto(registered, region, level = \"residue\",\n                    layout = layout_fusion_grid(ncol = 1))",
+      "examples": "fusion_magnify_auto(zoom_overview, zoom_region, level = \"feature\", expand = 5,\n                    layout = layout_fusion_grid(ncol = 1))\n\nbases <- c(A = \"ACGTTGCA\")\nsource <- data.frame(accver = \"A\", start = 1, strand = \"+\", sequence = unname(bases))\ncells <- as_ggchord_alignment(bases, alphabet = \"DNA\", source_data = source)\ncells[c(\"source_position\", \"symbol\")]\n\nletters <- ggchord(cells) + geom_residue()\nregion <- data.frame(accver = \"A\", start = 3, end = 6)\nfusion_magnify_auto(letters, region, level = \"residue\",\n                    layout = layout_fusion_grid(ncol = 1))",
       "related": [
         "fusion_magnify_manual",
         "ggchord_fusion",
@@ -6532,9 +6517,6 @@
         "one_seq",
         "zoom_region",
         "zoom_overview"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "fusion_magnify_manual": {
@@ -6564,7 +6546,7 @@
         ]
       ],
       "roles": [],
-      "examples": "detail <- zoom_overview +\n  layout_sequences(windows = data.frame(instance_id = \"detail\", accver = \"A\",\n    start = 30, end = 70))\nfusion_magnify_manual(zoom_overview, detail, zoom_region,\n  layout = layout_fusion_grid(ncol = 1))",
+      "examples": "zoom_region\n\ndetail <- zoom_overview +\n  layout_sequences(windows = data.frame(instance_id = \"detail\", accver = \"A\",\n    start = 30, end = 70))\nfusion_magnify_manual(zoom_overview, detail, zoom_region,\n  layout = layout_fusion_grid(ncol = 1))",
       "related": [
         "fusion_magnify_auto",
         "ggchord_fusion",
@@ -6752,7 +6734,7 @@
         ]
       ],
       "roles": [],
-      "examples": "overlaps$lane <- c(1, 3)\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_feature(aes(position_lane = lane), data = overlaps, position = position_feature_manual_lanes(lane_pitch = 4)) +\n  coord_collinear()",
+      "examples": "overlaps$lane <- c(1, 3)\n\noverlaps\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_feature(aes(position_lane = lane), data = overlaps, position = position_feature_manual_lanes(lane_pitch = 4)) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6787,7 +6769,7 @@
         ]
       ],
       "roles": [],
-      "examples": "overlay <- overlaps[2, , drop = FALSE]\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_feature(data = overlaps, id = \"features\", position = position_feature_avoid_overlap()) +\n  geom_feature(data = overlay, fill = \"#64ADB2\", thickness = 1,\n    position = position_feature_follow(\"features\", by = \"feature_id\")) +\n  coord_collinear()",
+      "examples": "overlay <- overlaps[2, , drop = FALSE]\n\noverlay\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_feature(data = overlaps, id = \"features\", position = position_feature_avoid_overlap()) +\n  geom_feature(data = overlay, fill = \"#64ADB2\", thickness = 1,\n    position = position_feature_follow(\"features\", by = \"feature_id\")) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -6989,7 +6971,7 @@
         ]
       ],
       "roles": [],
-      "examples": "parts <- data.frame(\n  accver = \"A\", start = c(10, 40, 15, 45), end = c(20, 55, 25, 60),\n  transcript = rep(c(\"t1\", \"t2\"), each = 2)\n)\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_feature(aes(position_unit = transcript, fill = transcript), data = parts,\n    position = position_transcript_lanes()) +\n  coord_collinear()",
+      "examples": "parts <- data.frame(\n  accver = \"A\", start = c(10, 40, 15, 45), end = c(20, 55, 25, 60),\n  transcript = rep(c(\"t1\", \"t2\"), each = 2)\n)\n\nparts\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_feature(aes(position_unit = transcript, fill = transcript), data = parts,\n    position = position_transcript_lanes()) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -7139,7 +7121,7 @@
         ]
       ],
       "roles": [],
-      "examples": "p <- ggchord(circle) +\n  geom_seq() +\n  geom_gene(data = named_genes, id = \"genes\") +\n  geom_gene_label(aes(label = label), anchor_layer = \"genes\",\n    label_layout = layout_label_repel(region = \"outside\")) +\n  coord_circular(fit = \"labels\")\n\np + layout_annotations(scenario = \"plasmid\")\np + layout_annotations(scenario = \"plasmid\", outside = \"perimeter\")",
+      "examples": "named_genes[c(\"start\", \"end\", \"label\")]\n\np <- ggchord(circle) +\n  geom_seq() +\n  geom_gene(data = named_genes, id = \"genes\") +\n  geom_gene_label(aes(label = label), anchor_layer = \"genes\",\n    label_layout = layout_label_repel(region = \"outside\")) +\n  coord_circular(fit = \"labels\")\n\np + layout_annotations(scenario = \"plasmid\")\np + layout_annotations(scenario = \"plasmid\", outside = \"perimeter\")",
       "related": [
         "position_feature_offset",
         "layout_label_repel",

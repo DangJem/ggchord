@@ -1,16 +1,22 @@
+# @section source
 library(ggchord)
-library(ggplot2)
 
 bases <- c("cds-WGH15551.1" = "ATGAGCGAATCCAAGGCCGTCTCC")
-source <- data.frame(accver = names(bases), source_accver = "OQ646790.1",
-                     start = 11006, strand = "+", source_length = 57367)
-cells <- as_ggchord_alignment(bases, alphabet = "DNA", source_data = source)
+origins <- data.frame(accver = names(bases), source_accver = "OQ646790.1",
+                      start = 11006, strand = "+", source_length = 57367)
+# @step source data origins
 
-alignment <- ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-  geom_residue() +
-  coord_fixed()
-alignment <- register_ggchord_alignment(alignment, cells)
+# @section cells
+cells <- as_ggchord_alignment(bases, alphabet = "DNA", source_data = origins)
+# @step cells data head(cells[c("alignment_column", "symbol", "source_position")], 3)
 
-region <- data.frame(accver = "OQ646790.1", start = 11014, end = 11021)
-fusion_magnify_auto(alignment, region, level = "residue",
+# @section overview
+overview <- ggchord(cells) + geom_residue()
+# @step overview plot overview
+
+# @section window
+window <- data.frame(accver = "OQ646790.1", start = 11014, end = 11021)
+# @step window data paste(cells$symbol[cells$source_position %in% seq(window$start, window$end)], collapse = "")
+
+fusion_magnify_auto(overview, window, level = "residue",
                     layout = layout_fusion_grid(ncol = 1))

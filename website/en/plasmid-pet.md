@@ -2,9 +2,17 @@ The T7 terminator covers 26–73 bp on pET-28a(+). Against the full 5,369 bp cir
 
 ## Give short intervals room for a name {#layers}
 
+Load the selected reference and prepare its feature rows. The span counts both endpoints.
+
+{{snippet:map-pet:inputs}}
+
 The feature layer keeps the recorded colour and shape for all sixteen features. Naming the layer allows the label layer to reuse their final positions. In the complete code below, a name can move to another lane when it cannot fit on its own feature; the feature endpoints stay on the same ruler.
 
 {{snippet:plasmid-features:feature-layer}}
+
+Look up the terminator in the interval table. Locate its two ends on the circle, then follow its name if the label is drawn away from the feature.
+
+{{step:map-pet:check}}
 
 ## Complete code and figure {#map}
 

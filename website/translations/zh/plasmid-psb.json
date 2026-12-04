@@ -1,5 +1,5 @@
 {
-  "source_sha256": "1ad4e2c20c4701d2e2a98b456533f650dc550d433145ed633a7179df99dbcf35",
+  "source_sha256": "c3d8420e3a5779b20cd3099697ead70214f22a82684d47ec5ecc547a8a3d893e",
   "blocks": {
     "0": {
       "source_sha256": "e2e20a369cea14e87a0f40cd74cd075ce6f7f388078b91c52d1566a24432ab39",
@@ -12,16 +12,26 @@
       "translation": "## 把引物画在单独的图层 {#layers}\n"
     },
     "2": {
+      "source_sha256": "8cdc02ad84d69b4799595d84892c2c42b279376e8f95c3d751bbc195c7032aec",
+      "status": "reviewed",
+      "translation": "先取出这张图使用的随包质粒记录。它提供完整参考长度，并把各类注释放在单独的表中。\n"
+    },
+    "4": {
       "source_sha256": "4a2705ecc246ff3f091d75446b1dcae513cfaa2176f0366d056322ab66459b57",
       "status": "reviewed",
       "translation": "引物表已给出方向、起点和终点。下面的代码把两个端点附在名称后，为每条记录画一个箭头，再把紫色标签绑定到这个图层。沿着紫色引线往回找，即使这段区间同时覆盖其他特征，也能找到对应的引物。\n"
     },
-    "4": {
+    "6": {
+      "source_sha256": "f2411b7a534a25cdef3c67e5b38f9a7c2361c2f5531b058f0ab893bc2ead185b",
+      "status": "reviewed",
+      "translation": "先用这张小表区分两个紫色箭头。逐项核对名称和两端坐标，再读各自的箭头方向。\n"
+    },
+    "8": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "5": {
+    "9": {
       "source_sha256": "dc8a2e7932fdfb847c9ca8f0dd031c1ba8072f635066206d9ab8b923d2a5f92e",
       "status": "reviewed",
       "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称、切口标记和独立的引物层。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"

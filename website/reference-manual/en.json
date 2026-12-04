@@ -73,12 +73,12 @@
   },
   "topics": {
     "ggchord": {
-      "title": "Start a plot with an authoritative sequence reference",
+      "title": "Start a reference plot or a character panel",
       "intro": "Start a sequence plot with a reference table. Add layers for observations such as genes and alignments, then choose a coordinate system.\n\nThink of A as a ruler with marks from 1 to 100. Register its full length first, then place observations on that ruler. A gene ending at 75 tells you where the gene stops, but says nothing about the last base of A.",
       "arguments": [
         {
           "format": "data.frame / NULL",
-          "description": "A complete reference table with `accver` and `length`. Omitted units default to bp. An explicit reference table supplied to `geom_seq()` can also define the reference when the plot has no data."
+          "description": "Supply a reference table with `accver` and full `length` (in bp by default), or the complete cell table returned by `as_ggchord_alignment()`. With no plot data, a backbone layer may supply the reference."
         },
         {
           "format": "aes()",
@@ -89,8 +89,8 @@
           "description": "Must be empty."
         }
       ],
-      "value": "A ggchord plot that inherits from ggplot. Add layers with `+`. Building, printing or saving the plot resolves its layout.",
-      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nThe default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.",
+      "value": "A reference table starts a ggchord plot. An alignment table starts an editable Cartesian ggplot with its cells registered to source positions. Both accept layers with `+`.",
+      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nWith a reference table the default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nPass the result of `as_ggchord_alignment()` to `ggchord(cells)` to start a Cartesian character panel with the column, sequence ID and symbol mappings already supplied. The plot registers the cell-to-source relationship for Fusion and position queries. Add `geom_residue()` to draw the cells. An ordinary ggplot can use the same layer with explicit mappings.",
       "errors": "Conflicting reference lengths, units or topology are errors. A graph without a complete reference cannot infer lengths from feature or link positions.",
       "roles": [],
       "example_setup": "A single row gives A its full length of 100 bp. The backbone uses that length even when there are no feature rows."
@@ -826,7 +826,11 @@
       "roles": [
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": "The two windows retain bases 1–30 and 60–100 of A. The double slash marks where the drawing skips the intervening bases."
+      "example_setup": "The two windows retain bases 1–30 and 60–100 of A. The double slash marks where the drawing skips the intervening bases.",
+      "example_steps": [
+        "Read the two windows. Both borrow positions from A and occupy the same display row. Positions 31–59 are left out.",
+        "Draw those windows and mark the join. The slash separates two pieces of one source sequence."
+      ]
     },
     "geom_feature": {
       "title": "Draw annotations at their source locations",
@@ -1159,7 +1163,12 @@
         "Label text.",
         "Map or set text aesthetics. An explicit angle sets the text direction. On a circular map, fill supplies the colour for an exterior feature callout. If colour is omitted, the text contrasts with the mapped fill."
       ],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Draw the two genes and label each by its own name. The anchor ID tells the labels which layer to follow.",
+        "Now read three nearby intervals on a circular reference. All three have the same label.",
+        "Collect the repeated name inside the circle. Compare the three input records with the label displayed on the map."
+      ]
     },
     "geom_gene_label": {
       "title": "Label genes with horizontal defaults",
@@ -1427,7 +1436,11 @@
         "A symbol or domain shape supported by the selected mark.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Read the two cut boundaries in the single input row. Boundary 0 precedes base 1 and boundary 1 follows it.",
+        "Use the base ticks to locate the point at position 1 and the two cut boundaries on either side of it."
+      ]
     },
     "geom_site_label": {
       "title": "Label a source point",
@@ -1680,7 +1693,7 @@
     },
     "geom_residue": {
       "title": "Draw true alignment cells",
-      "intro": "Draw true alignment cells.",
+      "intro": "Draw one observed symbol per alignment column. Start with ggchord(cells) to display the positions and characters produced by as_ggchord_alignment().",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -1731,8 +1744,8 @@
           "description": "Use a character ID to select the residue layer for export. Its native Cartesian character panel uses ordinary ggplot2 scales."
         }
       ],
-      "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Draw symbols, tiles, or both in a Cartesian character panel. Alignment columns identify actual cells; gaps have a column and no source residue position. Display wrapping preserves origin data. A visible discrete colour or fill guide shows the actual character when mapped directly to the same column as `label`.",
+      "value": "A ggplot2 layer for addition to the character panel.",
+      "details": "Start with `ggchord(cells)` to inherit the alignment columns, sequence rows and symbols in a registered Cartesian panel. Each gap has an alignment column and no source position. `line_width` changes the display rows and preserves the original column and source position. An ordinary ggplot with explicit mappings can also use this layer; register that plot when Fusion needs to locate source intervals.\n\nWhen no size is set or mapped, letters scale with the physical cell dimensions. The overflow policy applies when a legible letter cannot fit. A fixed size or a size mapping takes precedence. A registered character panel with one declared alphabet uses its palette for otherwise unspecified cell fills. An explicit fill mapping, fixed colour or user scale can select a different appearance.",
       "errors": "Cells must be unique within each facet. Non-Cartesian sequence layouts and contradictory gap records are invalid.",
       "roles": [
         "Displayed Cartesian cell column and row.",
@@ -1740,7 +1753,11 @@
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": "Look at column three: A has a gap and B has a T. Both occupy the same alignment column, although only B supplies a residue there."
+      "example_setup": "Look at column three: A has a gap and B has a T. Both occupy the same alignment column, although only B supplies a residue there.",
+      "example_steps": [
+        "Read down the two records. The gap in A has an alignment column and no source position; the next letter still has its own source position.",
+        "Draw the cells from this table. Find column three in each sequence and compare the marks with the two printed symbols."
+      ]
     },
     "geom_residue_text": {
       "title": "Draw alignment characters as text",
@@ -1791,8 +1808,8 @@
           "description": "Use a character ID to select the residue layer for export. Its native Cartesian character panel uses ordinary ggplot2 scales."
         }
       ],
-      "value": "A ggplot2 layer for addition to a plot.",
-      "details": "This shortcut uses the text representation. An explicit overflow policy controls what happens when the character cannot fit. Text retains the actual alignment column and symbol. A visible discrete colour or fill guide shows the actual character when mapped directly to the same column as `label`.",
+      "value": "A ggplot2 layer for addition to the character panel.",
+      "details": "Start with `ggchord(cells)` to inherit the alignment columns, sequence rows and symbols in a registered Cartesian panel. Each gap has an alignment column and no source position. `line_width` changes the display rows and preserves the original column and source position. An ordinary ggplot with explicit mappings can also use this layer; register that plot when Fusion needs to locate source intervals.\n\nWhen no size is set or mapped, letters scale with the physical cell dimensions. The overflow policy applies when a legible letter cannot fit. A fixed size or a size mapping takes precedence.",
       "errors": "Use a supported Cartesian position scale and real single-character cells.",
       "roles": [
         "Displayed Cartesian cell column and row.",
@@ -1800,7 +1817,11 @@
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Read down the two records. The gap in A has an alignment column and no source position; the next letter still has its own source position.",
+        "Read across each wrapped pair of columns. The third alignment column starts the second line of that record."
+      ]
     },
     "geom_residue_tile": {
       "title": "Draw alignment characters as tiles",
@@ -1847,8 +1868,8 @@
           "description": "Use a character ID to select the residue layer for export. Its native Cartesian character panel uses ordinary ggplot2 scales."
         }
       ],
-      "value": "A ggplot2 layer for addition to a plot.",
-      "details": "This shortcut uses the tile representation. Use an alphabet palette or other explicit fill scale. The displayed cells still represent actual aligned columns.",
+      "value": "A ggplot2 layer for addition to the character panel.",
+      "details": "Start with `ggchord(cells)` to inherit the alignment columns, sequence rows and symbols in a registered Cartesian panel. Each gap has an alignment column and no source position. `line_width` changes the display rows and preserves the original column and source position. An ordinary ggplot with explicit mappings can also use this layer; register that plot when Fusion needs to locate source intervals.\n\nA registered character panel with one declared alphabet uses its palette for otherwise unspecified cell fills. An explicit fill mapping, fixed colour or user scale can select a different appearance. Tiles display the cell colour alone. The stored symbol still identifies the source record.",
       "errors": "Text-only arguments are inapplicable. The same per-panel cell uniqueness checks apply.",
       "roles": [
         "Displayed Cartesian cell column and row.",
@@ -1856,7 +1877,11 @@
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Read down the two records. The gap in A has an alignment column and no source position; the next letter still has its own source position.",
+        "Draw the cells from this table. Find column three in each sequence and compare the marks with the two printed symbols."
+      ]
     },
     "geom_track": {
       "title": "Draw measurements or intervals in a band",
@@ -2701,7 +2726,11 @@
         "Observation grouping within the reference and panel.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Compare the start positions. Matches a and b start near one another on both sequences, whereas c starts farther away.",
+        "Group the matches by position in the two sequences. Compare the rendered groups with the nearby input records."
+      ]
     },
     "stat_link_density": {
       "title": "Attach two-axis relationship density",
@@ -2760,7 +2789,11 @@
         "Nonnegative weights and independent groups.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Compare the start positions. Matches a and b start near one another on both sequences, whereas c starts farther away.",
+        "Group the matches by position in the two sequences. Compare the rendered groups with the nearby input records."
+      ]
     },
     "scale_for": {
       "title": "Scope a scale to layers or tracks",
@@ -2787,7 +2820,11 @@
       "details": "The scoped scale takes precedence on the selected mappings. Other layers keep training together by aesthetic under the ordinary scale. Put Guide settings on the scoped scale. Custom Stats still receive public aesthetic names such as `colour`.\n\nScope controls training. Compatible discrete colour and fill guides for genomic layers can use one legend when both map the same category column and the trained breaks, order, labels and Guide settings agree. Each category key can compose both glyphs with their own mapped palettes and fixed styles. Other independently scoped palettes can have separate guides. If a native shared Guide has no verified common category identity, the glyphs use separate slots.\n\nFor track Y, use a native continuous scale. One declaration can give several tracks a common domain, or train that selection separately in each facet with `by = \"panel\"`.",
       "errors": "Each selected layer needs a mapped aesthetic handled by the scale. Use a colour scale for `aes(colour = ...)` and a fill scale for `aes(fill = ...)`. Unknown targets and overlapping explicit scopes for the same aesthetic raise an error.",
       "roles": [],
-      "example_setup": "Apply the strand fill scale only to the named gene layer. The ribbon retains its own identity scale."
+      "example_setup": "Apply the strand fill scale only to the named gene layer. The ribbon retains its own identity scale.",
+      "example_steps": [
+        "Read the two strand values. The genes need a discrete fill scale while the ribbons carry numerical identity percentages.",
+        "Name the gene layer and apply the strand palette to that layer. The ribbon can still use a continuous fill scale."
+      ]
     },
     "scale_fill_residue": {
       "title": "Choose an alphabet palette for residue cells",
@@ -2822,7 +2859,11 @@
       "details": "Use the selected DNA, RNA or amino-acid palette with the standard fill scale. Gaps and ambiguous symbols can retain separate styles.\n\nThe DNA defaults are A #FF6D6D, C #769DCC, G #F2BE3C and T #74CE98.",
       "errors": "Choose a supported alphabet and compatible palette keys.",
       "roles": [],
-      "example_setup": "Compare a column where the rows share a letter with column three, where one row has a gap. The same DNA symbol keeps the same fill in both rows."
+      "example_setup": "Compare a column where the rows share a letter with column three, where one row has a gap. The same DNA symbol keeps the same fill in both rows.",
+      "example_steps": [
+        "Read down the two records. The gap in A has an alignment column and no source position; the next letter still has its own source position.",
+        "Map the fill to the observed symbol. The named override changes G in either record; the other letters keep the alphabet colours."
+      ]
     },
     "track_limits": {
       "title": "Compare the current value ranges of several plots",
@@ -2841,7 +2882,12 @@
       "details": "Query explicit independent plots and track IDs. The returned snapshot records the common limits and available measurement metadata. Apply those limits explicitly to compare later plots.",
       "errors": "Known conflicting measures or units cannot be combined. Query again after changing the data.",
       "roles": [],
-      "example_setup": "The second signal has twice the height of the first at the same three positions. A shared value range lets you compare the two peaks directly."
+      "example_setup": "The second signal has twice the height of the first at the same three positions. A shared value range lets you compare the two peaks directly.",
+      "example_steps": [
+        "Read the limits calculated for the two tracks together. Sharing that range lets the same height mean the same value.",
+        "Apply the shared range to the first signal and find its middle peak.",
+        "Apply exactly the same limits to the stronger signal and compare the middle peaks."
+      ]
     },
     "guide_seq_axis": {
       "title": "Draw position axes along reference paths",
@@ -3491,7 +3537,11 @@
       "details": "Use explicit loci to produce local reference IDs and coordinates while retaining original source positions. Trim or drop at boundaries according to policy. Clipped HSPs preserve source evidence and report estimated geometry.\n\nA cut goes into a window through its residue anchor. The local table keeps only cut boundaries inside the window. `cut_status` describes the local boundaries and `source_cut_status` retains the source status.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Select positions 10–40 on the source. Use the gene table to predict which interval intersects this window.",
+        "Inspect the surviving record. Compare its original endpoints with the coordinates in the local view."
+      ]
     },
     "focus_ggchord_track": {
       "title": "Crop a track without inventing samples",
@@ -3553,7 +3603,11 @@
       "details": "Focus on specified source loci and return the resulting data, layout and report. Give each local display segment an explicit identity.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Read the two selected intervals. Each has an instance ID, and the shared row ID places them on the same display row.",
+        "Apply the selected windows and their layout together. Trace the features that fall inside each segment."
+      ]
     },
     "primer_catalog": {
       "title": "Read an explicit primer catalogue",
@@ -4380,7 +4434,11 @@
       "details": "Associate displayed Cartesian alignment cells with the supplied source and column table. The registration lets Fusion and mapping queries resolve those positions.",
       "errors": "The displayed cells, coordinates and wrap rules must agree with the declared character map.",
       "roles": [],
-      "example_setup": "Keep the alignment table alongside the plot. The registration makes its column-to-residue information available to later position queries."
+      "example_setup": "Keep the alignment table alongside the plot. The registration makes its column-to-residue information available to later position queries.",
+      "example_steps": [
+        "Locate column three in each record. Both rows have a displayed cell even though only one contains a base.",
+        "This example starts with an ordinary ggplot. Attach the exact cells used by its residue layer so the plot can answer source-position queries. A plot started with ggchord(cells) already carries this information."
+      ]
     },
     "map_alignment_position": {
       "title": "Query matching source residues and alignment columns",
@@ -4532,7 +4590,11 @@
       "details": "Choose source, local or display coordinates. Display queries use the target device dimensions or a measured layout. Each matching copy has an `instance_id`. Pass it unchanged to `instance` when selecting the same window or the same wrapped character row. An unavailable correspondence has a reason.",
       "errors": "A Dotplot requires an axis and a Fusion requires a leaf view path. An unknown instance ID, incomplete width/height pair or invalid coordinate raises an error.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Wrap after two letters, measure the resulting plot and ask where source position 3 appears. Read its instance ID from the result.",
+        "Use that ID to repeat the query on the same line. Compare the source position with the coordinate reported in the view."
+      ]
     },
     "view_ggchord": {
       "title": "Preview a plot at specified dimensions",
@@ -5162,7 +5224,13 @@
         }
       ],
       "roles": [],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Draw one interval with an arrow profile. The head length controls its pointed end.",
+        "Build one interval per profile. Read the ordered names beside their positions to identify the gallery from left to right.",
+        "Draw the gallery along a straight reference. All marks span the same coordinate distance.",
+        "Keep the same marks and switch to a circle. Trace the same sequence of profiles around the reference."
+      ]
     },
     "fusion_magnify_auto": {
       "title": "Derive an editable display window from an existing sequence plot",
@@ -5210,10 +5278,15 @@
         }
       ],
       "value": "A Fusion or a Magnify declaration for +.",
-      "details": "Auto preserves the source observations and parent visual domains. The guide can connect interval fronts or the detail border.\n\nResidue mode uses a registered character plot or true ungapped reference strings. Specify the alphabet when the reference cannot distinguish DNA and RNA. Existing alignment gaps retain their columns and lack a source position. Use ordered regions on each side of a circular origin.",
+      "details": "Auto preserves the source observations and parent visual domains. The guide can connect interval fronts or the detail border.\n\nResidue mode uses a registered character plot or true ungapped reference strings. Specify the alphabet when the reference cannot distinguish DNA and RNA. Existing alignment gaps retain their columns and lack a source position. Use ordered regions on each side of a circular origin.\n\nA generated residue detail keeps the cells square. On a spacious device the default caps each cell at 10 mm and scales the letter to its cell. A longer row uses the width available. Explicit panel dimensions, a replacement coordinate system or an explicit residue text size take precedence.",
       "errors": "Complex faceted feature geometry needs Manual. Explicit residue requires a supported alphabet and real source-mapped characters. Auto falls back to Feature when characters are absent or cannot fit.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Start with a reference length and a marked interval. The detail keeps five extra positions at either end so the highlighted region has context.",
+        "For a letter-level detail, supply an actual character at each source position. Read positions 3 through 6 in the printed table and predict the four-letter result.",
+        "Select those positions and draw the detail. Trace the two ends of the window and read G, T, T, G in order."
+      ]
     },
     "fusion_magnify_manual": {
       "title": "Mark a shared source region in two prepared views",
@@ -5252,7 +5325,11 @@
       "details": "Both views must show the same declared source region. A registered character panel can provide a detail.",
       "errors": "Unknown views, ambiguous endpoints and conflicting units are errors.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Read the interval to connect. Both views must contain this complete source interval.",
+        "Prepare the detail window, then connect the marked interval across the two independently prepared views."
+      ]
     },
     "position_feature_offset": {
       "title": "Offset an annotation along the reference normal",
@@ -5400,7 +5477,11 @@
       "details": "Map `position_lane` to one-based lane numbers. Numbers 1, 3 and 6 leave room for the unused lanes. Use `lane_pitch` to set an exact physical distance between consecutive lane centres.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Give each interval a lane number. Lane 2 stays free.",
+        "Map the lane column and follow the vertical spacing between the two intervals."
+      ]
     },
     "position_feature_follow": {
       "title": "Reuse the placement of a target layer",
@@ -5423,7 +5504,11 @@
       "details": "Name the target layer and match by stable identity or declared `by` columns. The follower inherits the final placement before adding its offset. Cyclic or ambiguous dependencies fail.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Select the second feature for a thin overlay. Keep its ID so the overlay can locate the corresponding body.",
+        "Let the first layer place both bodies. The second uses the matching ID to follow the body after overlaps have been resolved."
+      ]
     },
     "position_feature_by_strand": {
       "title": "Separate biological strands into bands",
@@ -5599,7 +5684,11 @@
       "details": "Map a transcript identifier to `position_unit`. Exons and other parts of that transcript retain their relative positions. Each transcript receives its own lane unless compaction is explicitly enabled.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Read the transcript column. The first two pieces belong to t1 and the next two to t2.",
+        "Follow one colour along the row; the two pieces of the same transcript stay in the same lane."
+      ]
     },
     "position_reading_frames": {
       "title": "Place annotations in six biological frame slots",
@@ -5711,7 +5800,12 @@
       "details": "The generic scene keeps ordinary interval features on the reference and gives genes strand-specific lanes. The plasmid scene defaults to inner interval features and genes and chooses label regions from each anchor's body region. An explicit Position or label layout wins. Each Fusion view uses its own policy. The default for a plasmid is \"contour\". Nearby exterior anchors share space along the curved outline. In the generic scenario the default is \"perimeter\".",
       "errors": "",
       "roles": [],
-      "example_setup": "Both drawings contain the same two genes. Follow a leader from its name back to the feature and compare the outside label arrangements."
+      "example_setup": "Both drawings contain the same two genes. Follow a leader from its name back to the feature and compare the outside label arrangements.",
+      "example_steps": [
+        "Read the two gene names and note their endpoints before deciding how the exterior labels should be arranged.",
+        "Build the circular map once and inspect the default arrangement for the plasmid scenario.",
+        "Keep the same map and arrange exterior labels around the perimeter. Compare the label positions and leaders."
+      ]
     },
     "measure_ggchord_layout": {
       "title": "Measure once for repeated inspection",
@@ -6043,7 +6137,7 @@
     "fusion_magnify_auto": {
       "intro": "Use Auto to derive a feature or residue detail. Use Manual to connect independent views you have prepared.\n\nA magnifier needs a source region and a detail view. Use the automatic helper when the source plot already supplies the detail; use the manual helper when you have prepared the second view separately.",
       "roles": "Both modes use one-based closed source intervals and optional instance selectors.",
-      "details": "The connector marks the same one-based closed source interval in both views. In Auto, padding expands the detail window within the visible source while the highlight stays on the requested interval. Feature detail preserves the parent’s effective visual scales and source statistics. Fully visible HSPs retain their source endpoints. Partially visible HSPs are omitted and reported in the layout export. For Manual, both prepared views must show the complete requested interval with compatible source identities and units.\n\nUse `level = \"feature\"` for an annotation window or `level = \"residue\"` for real DNA, RNA or amino-acid characters from a stored reference sequence or a registered character plot. Residue mode requires source-mapped characters. Set the reference alphabet explicitly when the available characters cannot distinguish DNA and RNA. A registered alignment keeps its observed columns and gaps. Provide separate intervals on each side of a circular origin. With `level = \"auto\"`, the output device and glyph measurements determine if the characters fit. Without characters or enough space, a sequence source yields a Feature view. The layout export records the choice.\n\nTo add the next level to an existing Fusion, set `from` to a registered view path and `to` to a new direct child ID. The new detail can serve as the source for another level. Manual can also use `from` and `to` to connect two registered views.",
+      "details": "The connector marks the same one-based closed source interval in both views. In Auto, padding expands the detail window within the visible source while the highlight stays on the requested interval. Feature detail preserves the parent’s effective visual scales and source statistics. Fully visible HSPs retain their source endpoints. Partially visible HSPs are omitted and reported in the layout export. For Manual, both prepared views must show the complete requested interval with compatible source identities and units.\n\nUse `level = \"feature\"` for an annotation window or `level = \"residue\"` for real DNA, RNA or amino-acid characters from a stored reference sequence or a registered character plot. Residue mode requires source-mapped characters. Set the reference alphabet explicitly when the available characters cannot distinguish DNA and RNA. A registered alignment keeps its observed columns and gaps. Provide separate intervals on each side of a circular origin. With `level = \"auto\"`, the output device and glyph measurements determine if the characters fit. Without characters or enough space, a sequence source yields a Feature view. The layout export records the choice.\n\nTo add the next level to an existing Fusion, set `from` to a registered view path and `to` to a new direct child ID. The new detail can serve as the source for another level. Manual can also use `from` and `to` to connect two registered views.\n\nA generated residue detail keeps the cells square. On a spacious device the default caps each cell at 10 mm and scales the letter to its cell. A longer row uses the width available. Explicit panel dimensions, a replacement coordinate system or an explicit residue text size take precedence.",
       "arguments": {
         "detail": "Auto accepts an editing function. Manual accepts a prepared plot in standalone mode.",
         "guides": "Standalone Auto defaults to collect and Manual defaults to keep."
@@ -6077,7 +6171,7 @@
     },
     "geom_residue": {
       "intro": "Draw aligned characters, colored cells, or both in a Cartesian panel.\n\nIn a character alignment one column can show a base in A and a gap in B. Keep track of the printed column and the biological position separately when locating a letter on its reference.",
-      "details": "`geom_residue()` controls representation and overflow explicitly. `geom_residue_text()` and `geom_residue_tile()` select one representation. Use a fixed aspect ratio for square cells and `scale_fill_residue()` for an alphabet palette. Gaps retain their alignment columns and have no source position.\n\nUse `line_width` to wrap after a given number of displayed columns. Each displayed line receives its own instance ID, while the alignment column and source residue position stay attached to the cell. [`map_ggchord_position()`](map_ggchord_position.html#api-map_ggchord_position) accepts that returned ID in `instance` for querying the same wrapped line.",
+      "details": "Start with `ggchord(cells)` to inherit the alignment columns, sequence rows and symbols in a registered Cartesian panel. Each gap has an alignment column and no source position. `line_width` changes the display rows and preserves the original column and source position. An ordinary ggplot with explicit mappings can also use this layer; register that plot when Fusion needs to locate source intervals.\n\nWhen no size is set or mapped, letters scale with the physical cell dimensions. The overflow policy applies when a legible letter cannot fit. A fixed size or a size mapping takes precedence. A registered character panel with one declared alphabet uses its palette for otherwise unspecified cell fills. An explicit fill mapping, fixed colour or user scale can select a different appearance.\n\nChoose `geom_residue_text()` for letters or `geom_residue_tile()` for tiles. `geom_residue()` combines both by default. Wrapped rows have separate instance IDs; pass a returned ID to `map_ggchord_position()` to query that display row again.",
       "value": "A ggplot2 layer for aligned character cells."
     },
     "layout_label_fixed": {
@@ -6167,7 +6261,7 @@
     },
     "register_ggchord_alignment": {
       "intro": "Register a character panel for source-aware graphics or query coordinates in its data.\n\nA letter can have a column number in an alignment, a position on its reference and a cell in a wrapped panel. Register the alignment so that a query can translate between these positions.",
-      "details": "`register_ggchord_alignment()` attaches the character-to-source contract to a plot. `map_alignment_position()` queries alignment columns and source positions from the character table. Gap cells do not acquire a source position.",
+      "details": "`register_ggchord_alignment()` attaches the character-to-source contract to a plot. `map_alignment_position()` queries alignment columns and source positions from the character table. Gap cells do not acquire a source position. A character panel started with `ggchord(cells)` is registered at construction.",
       "value": "A registered plot or a coordinate mapping table."
     },
     "view_ggchord": {

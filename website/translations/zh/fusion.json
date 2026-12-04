@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a0756b38c1dca85a509c1b8664a36677dc42f1bc051efe35c80e7a17fe422eb2",
+  "source_sha256": "1789e8772d253142ae2c1cc3cd3fe31bfe6b37c7b30445899a4caa2eec874aad",
   "blocks": {
     "0": {
       "source_sha256": "c913e5faded123d8e788d09b3161660dbab23ba587e51dcb73a5e18a6b90da14",
@@ -45,6 +45,16 @@
       "source_sha256": "f60513d370e6b251573be3fc9ce55a820fe8fb3b32c9639b9481ef2c5c007432",
       "status": "reviewed",
       "translation": "要调整空间、颜色和图例，可看[面板排列与共享图例](fusion-panels-guides.md)。生物学端点详见[跨面板源区间连接](fusion-source-links.md)。同一源窗口的两种显示尺度可看[自动放大与手工对应](fusion-magnification.md)。\n"
+    },
+    "11": {
+      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "status": "reviewed",
+      "translation": "## 旗舰图 {#flagships}\n"
+    },
+    "12": {
+      "source_sha256": "908ae8ef9733f5e07ed89ac852155716f1c74c892ef6c6522b17abf5b8e6fdde",
+      "status": "reviewed",
+      "translation": "从总览里选中的一段出发，先找到展示该区间的基因面板，再读局部碱基。案例展示各面板怎样使用自己的比例尺，以及连接的两端怎样落到具体序列位置。\n"
     }
   }
 }

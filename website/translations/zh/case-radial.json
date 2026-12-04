@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f95b9c407a3257b8a60ef40669cebcc64b53bbf381bd67d67b4f144922ab5abc",
+  "source_sha256": "eba572671eee7fc3018f6c7b8f03ba4714bfd9cffcdba91ed141778d3b621a33",
   "blocks": {
     "0": {
       "source_sha256": "5ce635f88f859b12c94399d7399b75247679a571d6d39d601cad29d6d973600d",
@@ -36,17 +36,22 @@
       "status": "reviewed",
       "translation": "这里共有四条辐条。序号差一的是邻居；差三的第四条和第一条在绕回起点时也相邻。差二则中间隔着一条辐条。连带层把这个类别映射为轮廓线型，同时用填色表示一致性。\n"
     },
-    "12": {
+    "11": {
+      "source_sha256": "c977b000a27b4d30777e05acc0ab8590919e595413d6ba4f0093f4cac10156a1",
+      "status": "reviewed",
+      "translation": "按路径类型数一数记录。辐条两侧都可能有相邻辐条，第一根和最后一根也彼此相邻；其余配对需要穿过内侧。\n"
+    },
+    "14": {
       "source_sha256": "8847836fd8f23ca74ff5525ce4adf391c056fbea096723e0d8a3fb4bda6aba90",
       "status": "reviewed",
       "translation": "找到 MT108731.1 与 MT118296.1 之间的带，分别对照两根辐条上的刻度读取端点。弦图案例把这两个区间放在弧上，可以直接比较两种布局。\n"
     },
-    "13": {
+    "15": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "14": {
+    "16": {
       "source_sha256": "74a91f9d6fbf7c590f227971df646a9319adfcc699d0a8b7be0dbf353d13e7bc",
       "status": "reviewed",
       "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 12 × 10.5 英寸画布、144 dpi。\n"

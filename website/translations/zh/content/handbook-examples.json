@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6f6bce5e96e0b2defabe6d46847222c485776d6450bd770c0f7d3ac22cee30f7",
+  "source_sha256": "f37a39f9fd04094de33e49463621e84790809310432500c6c4addec83de4d7bb",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -336,10 +336,20 @@
       "status": "reviewed",
       "translation": "OQ646790.1 的碱基 11,018 映射到比对第 13 列，位于显示第 13–24 列的折行。"
     },
+    "wrapped-position-query/steps/wrapped": {
+      "source_sha256": "bf25bcd41f98d1e9a4bc229a8b01972716b2092baed129f0207a6c1e0e2117bd",
+      "status": "reviewed",
+      "translation": "24 个碱基排成两行，每行 12 列。"
+    },
     "measured-stages/caption": {
       "source_sha256": "115fddf18017c7351404af495db2bfb7cd333cd9f104baa5d7520cc1de21fe8c",
       "status": "reviewed",
       "translation": "在 160 × 110 mm 下测量得到的快照中，observed 层的五个阶段均可查询。"
+    },
+    "measured-stages/steps/observed": {
+      "source_sha256": "bd957dfdf9dd6bcc84593d0ff549840e394b5c162f6ac3a9f490871fc7358e3a",
+      "status": "reviewed",
+      "translation": "两条参考行之间待追踪的一条观测带。"
     },
     "chord-gene-lanes/caption": {
       "source_sha256": "b015333f2b87710f028ebf27b6eb1fbe0215bf10cbbe9a531e80c272c86b2ae6",
@@ -396,15 +406,30 @@
       "status": "reviewed",
       "translation": "R 上的两个特征中，只有 20–35 bp 的那条落在自动生成的 15–40 bp 详图窗口内。"
     },
+    "fusion-auto-interval/steps/overview": {
+      "source_sha256": "b6e569bf4405e4edbeb77d838116f21b4cbbef92eaaf47e6d952d2f0da17eaad",
+      "status": "reviewed",
+      "translation": "选取窗口前完整的 100 bp 参考序列。"
+    },
     "fusion-manual-interval/caption": {
       "source_sha256": "d9b26ba5fa713752d3ff0fdac01c0abe95708121ad1197580fe56224065911c7",
       "status": "reviewed",
       "translation": "手工准备的详图在 R 的 15–40 bp 窗口内标出 25 bp 位点。"
     },
+    "fusion-manual-interval/steps/detail": {
+      "source_sha256": "bdd3d3ab66cd41652b008244a29ae97f75e9e2337d05f1fc5cdaaaad18da2e02",
+      "status": "reviewed",
+      "translation": "预先画好的 15–40 bp 详图，点位于 25 bp。"
+    },
     "fusion-character-window/caption": {
       "source_sha256": "43f39f2c7e96d29563aaf334299734d34e78125a4ee8722f387b3c958a9debfb",
       "status": "reviewed",
       "translation": "详图显示 OQ646790.1 的第 11,014–11,021 个碱基，依次为 ATCCAAGG。"
+    },
+    "fusion-character-window/steps/overview": {
+      "source_sha256": "502e6ffd03516ece0d21c37fefc23458699b7366b252b0227da9de1afdec2f3f",
+      "status": "reviewed",
+      "translation": "24 个实际碱基，横轴按比对列编号。"
     },
     "guide-four-views/caption": {
       "source_sha256": "dbb69a2a0c14467ed35d1afa69044636595d150e49ef0da1d4321c9ec85abe86",

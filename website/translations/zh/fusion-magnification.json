@@ -1,5 +1,5 @@
 {
-  "source_sha256": "94b4332577ab73a38394c50072ff73c0a3fab60ca7acd872bb0552a8efd7c271",
+  "source_sha256": "28c15ed010efc0d0aa096a7bf93bae2be7bcfc46f577822b4a6032d32e8f86cb",
   "blocks": {
     "0": {
       "source_sha256": "efbb9f5c4c263b6ef05b46553feb515332ff129d36bc9bba0b409d61ce099954",
@@ -16,17 +16,37 @@
       "status": "reviewed",
       "translation": "将完整总览和源区间交给 `fusion_magnify_auto()`。设置 `level = \"feature\"` 可让新窗口显示注释。对照详图边界和圆上高亮的对应区间。若只展示 HSP 的一部分，要精确到比对列裁切，还需逐列证据。\n"
     },
-    "4": {
+    "3": {
+      "source_sha256": "cb230a148ab26045d82e80d359d8fd7e78eb877b7751b1c3aad808e52cec7a42",
+      "status": "reviewed",
+      "translation": "先看完整圆图，找出上面的两处特征。然后打开 15–40 bp 窗口，下方完整示例的详图中应当只剩 20–35 bp 这一处。\n"
+    },
+    "5": {
+      "source_sha256": "7b9a09e4962023b8d0a417aa6aaca52a37eb161e1b507e23028fe6f67f63c2aa",
+      "status": "reviewed",
+      "translation": "现在从这张总览图打开窗口，比较两幅图各自还看得到几处特征。\n"
+    },
+    "7": {
       "source_sha256": "4fb404d42a52a7b6089063d96793e76d3a1c7772bfe788df18eb2e2516a26008",
       "status": "reviewed",
       "translation": "## 分别准备总览和详图 {#manual}\n"
     },
-    "5": {
+    "8": {
       "source_sha256": "34f187b769fc419ec8ee37db02d6d7ec64ee3b7d3c9bd288a9c0ebc7ee981c52",
       "status": "reviewed",
       "translation": "在线性详图中标出该特征内的 25 bp 位点，为显示窗口指定实例标识。`fusion_magnify_manual()` 把准备好的详图连到圆形总览中相同的 15–40 bp 区间。需要自行决定详图的图层时，可以采用这种方式。\n"
     },
-    "7": {
+    "9": {
+      "source_sha256": "0d08539bc80305293e21b3f8ff3ff3a265e95808cac268aedc488eb407fe1251",
+      "status": "reviewed",
+      "translation": "先单独检查线形详图。点位于 25 bp，坐标范围只取 15–40 bp。随后手动放大函数才把这幅准备好的详图接到圆图中的相同区间。\n"
+    },
+    "11": {
+      "source_sha256": "bd4b1649636cd899483ccc3216e232c5d15525ea2203e85b624836d72408f887",
+      "status": "reviewed",
+      "translation": "运行完整组合后，沿高亮圆弧的两端找到详图对应的两个边界。\n"
+    },
+    "13": {
       "source_sha256": "e38d8bf6359923917eec2c292dc59d0005155fe7f5831bbb64b9e3676feb3046",
       "status": "reviewed",
       "translation": "核对两个面板都实际含有请求的参考标识和位置。若需显示单个碱基，可继续阅读[真实字符详图](fusion-characters.md)。\n"

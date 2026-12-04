@@ -16,6 +16,12 @@ A one-based closed interval from 1 to 100 contains 100 bases or amino acids. The
 
 The layout displays A twice, as `top` and `bottom`, with B as `middle`. The first ribbon connects A 20–40 at the top to B 30–50 in the middle. The second connects A 70–75 at the bottom to B 10–15 in the middle. Each endpoint names the copy where it should appear.
 
+Read each ribbon as a pair of addresses. Both rows name A and B, but they name different displayed copies of A. Check that difference against the two ribbons in the final plot.
+
+{{step:layout-instances:addresses}}
+
+Draw the two ribbons. For each one, start at a copy of A and trace its other end to the middle row.
+
 {{example:layout-instances}}
 
 Use `accver` to identify the sequence, an annotation ID to identify a feature, and a layer ID to specify which layer to query. Select `instance_id` from a position query to recover an individual window or wrapped line. In a Fusion, the panel path identifies the child view; on a dot plot the query must specify the axis. [Query a wrapped line](residue-positions.md#query).

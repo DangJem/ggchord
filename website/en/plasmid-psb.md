@@ -2,9 +2,17 @@ How do you tell a primer from a nearby feature? On this 2,070 bp map, locate the
 
 ## Give the primers their own layer {#layers}
 
+Start with the bundled record for this plasmid. It contains the reference length and separate annotation tables used by the drawing.
+
+{{snippet:map-psb:inputs}}
+
 The primer table already supplies the direction, start and end. The code appends the endpoints to each name, draws an arrow for each row, and binds the purple labels to that layer. Following a purple leader therefore takes you back to a primer, even if another feature covers that interval.
 
 {{snippet:plasmid-primers:primer-layer}}
+
+Use this short table to distinguish the two purple arrows. Match the name and both endpoints before interpreting the direction of each arrow.
+
+{{step:map-psb:check}}
 
 ## Complete code and figure {#map}
 

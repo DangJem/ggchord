@@ -4,6 +4,12 @@ If A is green in an overview, a reader will usually look for that same green whe
 
 The row view needs room to compare positions along a straight axis. A two-column `layout_fusion_grid()` gives it 1.4 times the width of the arc view and leaves 4 mm between them. Change the widths while retaining the original accession lengths and geometry rules.
 
+The scale needs an address for each layer it will train. Both layers have the ID backbone; the two panel names tell them apart. In the final figure the shared key associates the same colour with the same reference in either panel.
+
+{{step:fusion-scales-and-guides:targets}}
+
+Use those addresses to select both backbones in the combined plot; read the shared key alongside the panels.
+
 {{example:fusion-scales-and-guides}}
 
 ## Train colours on selected layers {#colour}

@@ -19,3 +19,9 @@ Try following the same accession in each panel. A and B belong to different refe
 ## Choose the next adjustment {#shared-guides}
 
 Arrange space, colours and legends in [panel layout and shared guides](fusion-panels-guides.md). For biological endpoints follow [source-linked panels](fusion-source-links.md). To display the same source window at two sizes see [automatic and manual detail views](fusion-magnification.md).
+
+## Flagship figures {#flagships}
+
+Start with a region in the overview, follow it into the gene panel and then into the base-level detail. The example shows how each panel keeps its own scale while both ends of a connector refer to real sequence positions.
+
+{{flagships:fusion}}

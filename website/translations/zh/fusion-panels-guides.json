@@ -1,5 +1,5 @@
 {
-  "source_sha256": "4c4ad47aae7b67a9db479ed38b86b3c8acd79c21f00de3c38372c4b3ea31bb59",
+  "source_sha256": "faabf59ddf7d97cf01bb20a00d7be7cbb1fd7e5369bf0f996ee2a0fe60895a11",
   "blocks": {
     "0": {
       "source_sha256": "650cfdcba74012b3b1f88fc0177b8e0f0f57629f958e57e508b1a13343097e3d",
@@ -16,22 +16,32 @@
       "status": "reviewed",
       "translation": "行视图需要横向空间以沿直线刻度比较位置。双列 `layout_fusion_grid()` 让行视图的宽度为弧线视图的 1.4 倍，列间留出 4 mm。调整面板宽度时，原始参考长度和各视图的几何规则仍适用。\n"
     },
-    "4": {
+    "3": {
+      "source_sha256": "48d8b2c708d26fb695730eb81319d32fdff67199c021f390bcfd9036307f247f",
+      "status": "reviewed",
+      "translation": "给标度指出它要训练的每个图层的地址。两层都叫 backbone，要靠面板名加以区分。最后两幅图共用图例，用相同颜色表示同一条参考序列。\n"
+    },
+    "5": {
+      "source_sha256": "7fbcba0870cd8c020fe65de67fa4969365cd61c6162bc983cf34c4615c04aa37",
+      "status": "reviewed",
+      "translation": "按这两条地址选中组合图中的骨架，再对照两个面板读共用的图例。\n"
+    },
+    "7": {
       "source_sha256": "d51895dfbdc140df868442ffe51926a7c9774c977565fafc8479f2b9839ff0aa",
       "status": "reviewed",
       "translation": "## 在选定图层间共同训练颜色 {#colour}\n"
     },
-    "5": {
+    "8": {
       "source_sha256": "49d8a4087bedb403d993b8735e52fe64a1add3b307071eee5d485a63d425230b",
       "status": "reviewed",
       "translation": "两处图层 ID 均为 `backbone`。由 `panel_path` 和 `layer_id` 组成的表，在每个视图中分别选定一个图层。`scale_for()` 在选出的图层上共同训练颜色标度。若只在其中一幅图中再加入一条序列，联合值域也可以包含该序列。\n"
     },
-    "6": {
+    "9": {
       "source_sha256": "da726a26b6375a3f4141f8a95df6eb899fcfcecd52a69dafc086e601e9018b0d",
       "status": "reviewed",
       "translation": "## 安排图例键的位置 {#legends}\n"
     },
-    "7": {
+    "10": {
       "source_sha256": "dba8078b390dd5828c8646880a71b94dace97ee22d21ac8b607d3c72e65ba86d",
       "status": "reviewed",
       "translation": "`guides = \"collect\"` 收集合适的外置图例。图例收集本身不会训练共享标度。在嵌套组合中，为子图指定稳定名称，将逐级名称写入路径，再决定哪个子树保留自己的图例。下一步[连接两个源区间](fusion-source-links.md)。\n"

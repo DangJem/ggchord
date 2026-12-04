@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a4891712186fa27d699d0760e3e6f922aaaa3b7f068cfe7f8c7f4298c67b6255",
+  "source_sha256": "8a3b073dc354f58d99bdf5066cd940574c511a3203ddb93cf1f15a2a51b9a6cf",
   "blocks": {
     "0": {
       "source_sha256": "899ae99475ac383c97c11581e5e8144043e2af6c15ec45691d07b0316e04180d",
@@ -36,17 +36,22 @@
       "status": "reviewed",
       "translation": "三组来源区间分别连 A–B、A–C 和 C–D。每行先补全两端的面板路径，再合成一张关系表；最终由组合根部的连带层读取。另有两次手动放大按记录的窗口对应 D 与 E、E 与 F，用边框和引导线标出换了比例的区域。\n"
     },
-    "12": {
+    "11": {
+      "source_sha256": "d7e05bd4699bd391aa1cbe7be8d4a95c313a4f43423f9b8c9e46123513ca7964",
+      "status": "reviewed",
+      "translation": "每行读一对面板名，计数告诉你应在这两幅图之间找到多少条区间连接。D→E 和 E→F 使用放大窗口，可以沿边框与引线辨认。\n"
+    },
+    "14": {
       "source_sha256": "3893792d894b5a87e301c9349b6bdc8af624564917f9b8408bc984a1c7053358",
       "status": "reviewed",
       "translation": "D 中选定的 HSP 在 OQ646790.1 上跨 11,415–13,891 bp。E 向两端各扩展 800 bp，显示 10,615–14,691 bp。顺虚线到 F，可以读出 CDS 开头 11,006–11,065 bp 的 60 个碱基。每一步都对应不同的放大尺度。\n"
     },
-    "13": {
+    "15": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "14": {
+    "16": {
       "source_sha256": "3226c6c4ff3bebe6dc4f386140138bd7b83d9f8fd3476da92773b28daf4997f0",
       "status": "reviewed",
       "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 16 × 14 英寸画布、120 dpi。\n"

@@ -20,6 +20,10 @@ Three sets of source intervals connect A–B, A–C and C–D. The code gives ea
 
 {{snippet:case-fusion:connections}}
 
+Read one row per pair of panel names. The count tells you how many interval connections to follow between those two views. D→E and E→F use magnification windows and have a different visual cue: the outlines and leaders.
+
+{{step:case-fusion:panel-pairs}}
+
 <a id="reading"></a>
 
 In D the selected HSP spans 11,415–13,891 bp on OQ646790.1. E adds 800 bp on either side to show 10,615–14,691 bp. Follow the dashed leaders to F to read the first 60 bases of the CDS at 11,006–11,065 bp. The window changes scale at each step.

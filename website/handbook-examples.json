@@ -698,6 +698,12 @@
     "caption": {
       "zh": "OQ646790.1 的碱基 11,018 映射到比对第 13 列，位于显示第 13–24 列的折行。",
       "en": "OQ646790.1 base 11,018 maps to alignment column 13 on the wrapped line for columns 13–24."
+    },
+    "steps": {
+      "wrapped": {
+        "zh": "24 个碱基排成两行，每行 12 列。",
+        "en": "A 24-base excerpt displayed as two rows of 12 columns."
+      }
     }
   },
   "measured-stages": {
@@ -708,6 +714,12 @@
     "caption": {
       "zh": "在 160 × 110 mm 下测量得到的快照中，observed 层的五个阶段均可查询。",
       "en": "All five stages of the observed layer are available in the snapshot measured at 160 × 110 mm."
+    },
+    "steps": {
+      "observed": {
+        "zh": "两条参考行之间待追踪的一条观测带。",
+        "en": "The single observed ribbon between two reference rows."
+      }
     }
   },
   "chord-gene-lanes": {
@@ -818,6 +830,12 @@
     "caption": {
       "zh": "R 上的两个特征中，只有 20–35 bp 的那条落在自动生成的 15–40 bp 详图窗口内。",
       "en": "Of the two features on R, only 20–35 bp falls inside the automatic 15–40 bp detail."
+    },
+    "steps": {
+      "overview": {
+        "zh": "选取窗口前完整的 100 bp 参考序列。",
+        "en": "The complete 100 bp reference before the window is selected."
+      }
     }
   },
   "fusion-manual-interval": {
@@ -828,6 +846,12 @@
     "caption": {
       "zh": "手工准备的详图在 R 的 15–40 bp 窗口内标出 25 bp 位点。",
       "en": "The prepared detail marks a single site at 25 bp in R's 15–40 bp window."
+    },
+    "steps": {
+      "detail": {
+        "zh": "预先画好的 15–40 bp 详图，点位于 25 bp。",
+        "en": "The prepared 15–40 bp detail with one site at 25 bp."
+      }
     }
   },
   "fusion-character-window": {
@@ -838,6 +862,12 @@
     "caption": {
       "zh": "详图显示 OQ646790.1 的第 11,014–11,021 个碱基，依次为 ATCCAAGG。",
       "en": "The detail reads ATCCAAGG at bases 11,014–11,021 on OQ646790.1."
+    },
+    "steps": {
+      "overview": {
+        "zh": "24 个实际碱基，横轴按比对列编号。",
+        "en": "The 24 observed bases, numbered by alignment column."
+      }
     }
   },
   "guide-four-views": {

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d8244d762393d70f2e53ac2912962110ebc0a2c48faf4750171767cd4a8d7d1b",
+  "source_sha256": "41e2876344daa05bbf124bb22693490d4a44c1e88c4271d64dc091a4eaaff8df",
   "blocks": {
     "0": {
       "source_sha256": "635bd1688d0af79a1430e18736446c827069aca45bbeed143d4e113c8b38f426",
@@ -36,17 +36,22 @@
       "status": "reviewed",
       "translation": "每条参考之后预留相当于 4,000 bp 的绘图间距。将前面各段的长度与间距累加后再加一，就是下一条参考的显示起点。各段两端标回自己的首末碱基编号，参考号位于该段中点。独立计数表包含全部十六个单元格，也标出零条记录的格子。\n"
     },
-    "12": {
+    "11": {
+      "source_sha256": "37ce94cf7c7e03e2d6e8fcc7868f7764bae0cd44e33381f618440389fd0f4e9f",
+      "status": "reviewed",
+      "translation": "在计数表中找到一对有方向的参考序列。在横轴找查询序列，在纵轴找目标序列。即使线段发生重叠，单元格内的数字也应与这行记录相同。\n"
+    },
+    "14": {
       "source_sha256": "0400060208938664eca79fa61b6cb19b893eba17fff959d53665a666cfcf2f98",
       "status": "reviewed",
       "translation": "找到 MT108731.1 列与 MT118296.1 行的交叉格。七条线段代表七条 HSP。输入只提供每次比较的一个方向，因此转置格为空。颜色表示一致性百分比，线宽表示比对长度。\n"
     },
-    "13": {
+    "15": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "14": {
+    "16": {
       "source_sha256": "237d52ac0c8f37041f311a2ae1e2913c16f6f774ebad4b826ce0894af33bb394",
       "status": "reviewed",
       "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 13 × 12 英寸画布、144 dpi。\n"

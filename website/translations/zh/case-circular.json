@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cca18cc08872fb4a8c4a6c660d54639fbfd9be6706cba264897c62c7703c0b43",
+  "source_sha256": "61cbbd08c9561e4f58ab16eef713d098ea664fdfd46e56c60f0d671bc587bd03",
   "blocks": {
     "0": {
       "source_sha256": "2e4c9a37b0ebbfaa834fb105d57ecf31651771b70d9d178d55f6db9adb4c9e4f",
@@ -36,17 +36,22 @@
       "status": "reviewed",
       "translation": "配方优先使用上链切口，缺少上链记录时才取下链切口。按参考号与边界合并名称，同时保留参与的位点 ID。切口层仍然绘制原始观测，所以一个文字标签可以表示落在同一处的多条记录。\n"
     },
-    "12": {
+    "11": {
+      "source_sha256": "57905fb7ec6e89d73d53f7a8c31d6da2c36596f456b66e15abe4913f79246926",
+      "status": "reviewed",
+      "translation": "比较切位观测数和标注的不同边界数。在 pUC19 外圈找一个合并了多个酶名的标签，沿线找到它所指的那一个位置。\n"
+    },
+    "14": {
       "source_sha256": "d1d9bc636a337df1bc7aac1ffa4a9fb9eb39fef779456740b4c0290788a11b5c",
       "status": "reviewed",
       "translation": "图中负链上的 lacZα 箭头跨 146–469 bp。邻近特征即使分道绘制，名称仍跟随自己的箭头。外圈的每个切口标签指向一个边界，因此多个酶名可以共用一条引线。\n"
     },
-    "13": {
+    "15": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "14": {
+    "16": {
       "source_sha256": "c9dce8390bc994dc597128d9fe88ce8ae598cf2d8c0f938f1ea84c1e63870214",
       "status": "reviewed",
       "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 10 × 8 英寸画布、110 dpi。可以从载入三个包的语句开始复制。末尾的 `view_ggchord()` 为标签预留上述空间，即使当前绘图窗格较小，也能按指定尺寸预览。\n"

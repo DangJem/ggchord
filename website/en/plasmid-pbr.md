@@ -2,9 +2,17 @@ On pBR322, six feature intervals share a 4,361 bp ruler. Find the TcR arrow and 
 
 ## Read one label for a shared cut {#layers}
 
+Start with the bundled record for this plasmid. It contains the reference length and separate annotation tables used by the drawing.
+
+{{snippet:map-pbr:inputs}}
+
 Now look outside the circle at boundary 1,357. Multiple selected cuts coincide there. The code groups the names at each boundary for display and retains the original observations for the cut marks. This explains why 47 records produce only 42 labelled positions.
 
 {{snippet:plasmid-cuts:site-labels}}
+
+Inspect the displayed name at 1,357 and match it to the outer label. The names on that line share one boundary.
+
+{{step:map-pbr:check}}
 
 ## Complete code and figure {#map}
 

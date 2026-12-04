@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f225ab91e105443eaea176f6cb860682d2cee86bc39741e70c97253a0ae33e96",
+  "source_sha256": "045e92a84c376ca613bec424312743dd53afe5caa8b4e68cb5f4fc0a38e91f65",
   "blocks": {
     "0": {
       "source_sha256": "d21179edd12ed388145a8b2b981f960d1a6271aad412a22e1a5360cdc91460e9",
@@ -17,36 +17,51 @@
       "translation": "五行都连接 A（100 bp）和 B（80 bp），两端均在正链。前两行相同，第三行紧随其后，第四行距离较远，第五行一致性仅为 75%。合并前先检查标识符和坐标边界。文件中的原始字段可对照[一条 BLAST 记录](import-relations.md#alignments)。\n"
     },
     "3": {
+      "source_sha256": "5bf989f5a95f111d0c3b8761797cf47439bf9677a6eb631a918fecfda96c33ff",
+      "status": "reviewed",
+      "translation": "先看筛选前的五条记录。对比头两行，再判断按 90% 筛选会舍去哪一行。\n"
+    },
+    "5": {
       "source_sha256": "54ed9a1a21d2229aa9d24663c4d3215bae28b220b28706ec0860e00d5a02d7e9",
       "status": "reviewed",
       "translation": "## 查回汇总记录中的成员 {#members}\n"
     },
-    "4": {
+    "6": {
       "source_sha256": "64aaae98a1d27ecb4a68a7d30e83d8812c1fa9052bdf5b808a4d9cfd41f81f6c",
       "status": "reviewed",
       "translation": "先保留一致性至少为 90% 的行，再删除完全相同的重复行，最后合并两端间距都不超过 2 bp 的共线区间。在结果中查看 `n_members`、`is_summary` 和 `source_members`。\n"
     },
-    "6": {
+    "7": {
+      "source_sha256": "7a271c446c8649174c367e13b60315a3e617fd9e455a48887e5f8c62215be8bf",
+      "status": "reviewed",
+      "translation": "核对两次操作分别留下多少行。四行达到阈值，其中一行与另一行完全重复，因此最后只有三条记录能提供合并区间。\n"
+    },
+    "9": {
+      "source_sha256": "27e5eda99e578652643baf68cb270097b374e8eeda895797062654435c962471",
+      "status": "reviewed",
+      "translation": "合并这三条留下的观测。沿结果最后一列的成员标识回查，就能知道哪些记录共用了一条带。\n"
+    },
+    "11": {
       "source_sha256": "d45b4e39afa10eb88b353d2c9d7db6e4783f0a35fad63ed1b8abd5d286c4fd68",
       "status": "reviewed",
       "translation": "还可以反过来找消失的两行。第 5 行未达到一致性阈值，第 2 行与第 1 行完全重复，它们都没有给汇总增加新区间。保留下来的相邻匹配即使中间留有空隙，合并后的外边界也会跨过空隙。给成图写图注时，这项区别就很重要。\n"
     },
-    "7": {
+    "12": {
       "source_sha256": "161981ab700e0584752656d0b23b4002dcdd7843c7d4f7630dd21b38c82312fd",
       "status": "reviewed",
       "translation": "合并后的一行覆盖 A 的 10–20 和 B 的 20–30。较远的一行覆盖 A 的 60–65 和 B 的 50–55，保留其观测记录身份。来源成员编号显示，汇总行来自原表第 1、3 行，单独观测来自第 4 行。\n"
     },
-    "8": {
+    "13": {
       "source_sha256": "8aec977c97d2a4e423e98cbf51cacabdd0f577be8f578e379ac7159a43c8feb4",
       "status": "reviewed",
       "translation": "## 按图选择输出表 {#draw}\n"
     },
-    "9": {
+    "14": {
       "source_sha256": "72fcde61bb46bdc0f70b020fa29ff64430f131f526a73dbd333f3a075b8717c8",
       "status": "reviewed",
       "translation": "将逐条观测的记录交给[比对点图](dotplot.md)。汇总区间可以画成连带，应在图注中说明它怎样形成。[对连接分箱](../../man/bundle_ggchord_links.Rd)按参考区间分组，应记录箱数和最低成员数。用颜色表示一致性时，先明确哪一个实测值或汇总量对应图例。\n"
     },
-    "10": {
+    "15": {
       "source_sha256": "a7c44e65eeb29142db787014e5c352492a405637aeca427a81ed973a5bcc17a6",
       "status": "reviewed",
       "translation": "[查验原始端点](import-relations.md) · [追踪具名图层的输出](diagnostics.md)\n"

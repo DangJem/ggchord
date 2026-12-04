@@ -14,4 +14,10 @@ The next table adds two genes on R. The plus-strand arrow runs from 12 to 40 bp.
 
 Between 32 and 40 you can see both arrows at once. Draw an imaginary line from the centre through one of those bases: it passes through two features on the same reference. Moving one arrow closer to the centre separates their shapes while keeping that position common to both.
 
-Next, [read feature intervals across the origin](circular-intervals.md), or open [the complete pUC19 map](case-circular.md) to find a specific annotation.
+Next, [read feature intervals across the origin](circular-intervals.md).
+
+## Flagship figures {#flagships}
+
+Find the origin, a gene arrow and its name on the pUC19 map. The plasmid directory lets you try the same reading sequence on a larger circle or one with more annotations.
+
+{{flagships:circular}}

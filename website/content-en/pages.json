@@ -1494,10 +1494,10 @@
       "en": "Zoom to observed characters"
     },
     "apis": [
-      "as_ggchord_alignment",
-      "register_ggchord_alignment",
+      "ggchord",
       "geom_residue",
       "fusion_magnify_auto",
+      "as_ggchord_alignment",
       "layout_fusion_grid"
     ],
     "recipe_ids": [
@@ -1543,7 +1543,6 @@
       "coord_collinear",
       "geom_residue",
       "scale_fill_residue",
-      "register_ggchord_alignment",
       "ggchord_fusion",
       "layout_fusion"
     ],
@@ -1777,8 +1776,8 @@
     "apis": [
       "read_aligned_fasta",
       "as_ggchord_alignment",
+      "ggchord",
       "geom_residue_text",
-      "register_ggchord_alignment",
       "measure_ggchord_layout",
       "map_ggchord_position"
     ],

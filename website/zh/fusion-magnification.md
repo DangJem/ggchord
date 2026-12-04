@@ -4,11 +4,23 @@
 
 将完整总览和源区间交给 `fusion_magnify_auto()`。设置 `level = "feature"` 可让新窗口显示注释。对照详图边界和圆上高亮的对应区间。若只展示 HSP 的一部分，要精确到比对列裁切，还需逐列证据。
 
+先看完整圆图，找出上面的两处特征。然后打开 15–40 bp 窗口，下方完整示例的详图中应当只剩 20–35 bp 这一处。
+
+{{step:fusion-auto-interval:overview}}
+
+现在从这张总览图打开窗口，比较两幅图各自还看得到几处特征。
+
 {{example:fusion-auto-interval}}
 
 ## 分别准备总览和详图 {#manual}
 
 在线性详图中标出该特征内的 25 bp 位点，为显示窗口指定实例标识。`fusion_magnify_manual()` 把准备好的详图连到圆形总览中相同的 15–40 bp 区间。需要自行决定详图的图层时，可以采用这种方式。
+
+先单独检查线形详图。点位于 25 bp，坐标范围只取 15–40 bp。随后手动放大函数才把这幅准备好的详图接到圆图中的相同区间。
+
+{{step:fusion-manual-interval:detail}}
+
+运行完整组合后，沿高亮圆弧的两端找到详图对应的两个边界。
 
 {{example:fusion-manual-interval}}
 

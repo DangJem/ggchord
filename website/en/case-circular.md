@@ -20,6 +20,10 @@ For a callout, the recipe chooses the top-strand cut when available and otherwis
 
 {{snippet:plasmid-cuts:site-labels}}
 
+Compare the number of cut observations with the number of distinct labelled boundaries. Find a combined enzyme label outside pUC19 and follow it to the single position it identifies.
+
+{{step:case-circular:check}}
+
 <a id="reading"></a>
 
 On the map, the reverse-strand lacZα arrow spans 146–469 bp. Its label stays bound to that arrow even where nearby features occupy separate lanes. In the outer ring, each cut label points back to one boundary, so several enzyme names can share a leader.

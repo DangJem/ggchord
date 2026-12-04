@@ -11,4 +11,5 @@ features <- reference$features |>
 source("plasmid/features.R")
 source("plasmid/cuts.R")
 source("plasmid/primers.R")
+# @step check data select(primers, name, start, end, strand)
 view_ggchord(map, width = 10, height = 8, dpi = 110)

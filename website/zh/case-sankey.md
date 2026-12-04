@@ -8,6 +8,10 @@
 
 {{snippet:case-sankey:inputs}}
 
+先看两类输入记录各有多少项。相邻列之间的带和跨越中间列的带来自不同记录。可在成图中各找一条，沿带核对。
+
+{{step:case-sankey:routes-count}}
+
 相邻与跨行两组记录源自平行行视图的选取。在此两层都从查询列连到目标列。分别绘制后，第二组可用更淡的填色和单独的轮廓，两端仍为原坐标。
 
 {{snippet:case-sankey:drawing}}

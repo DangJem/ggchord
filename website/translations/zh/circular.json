@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ebaab45862477f9a802147c2165650205859f7d478dd301b470b7c3e3f3651bc",
+  "source_sha256": "b273fa95fd2e224bc5c739c0aaf8aa04c7dd0f517ef2c9a7b68e8b7bab4aa07e",
   "blocks": {
     "0": {
       "source_sha256": "d3cf952417cecd2e7b8032715a27f6c401e2019335157c2ee7c2ac22b1046382",
@@ -32,9 +32,19 @@
       "translation": "在 32 到 40 之间，两支箭可以同时看到。想象从圆心穿过其中一个碱基画一条直线，你会遇到同一条参考序列上的两个特征。把一支箭往圆心挪一层，可以分开它们的形状，同一个碱基依然同时属于两者。\n"
     },
     "8": {
-      "source_sha256": "d6cf9fc3fcfbb34ce636971d847d6e9e5d284ec938ef58da0ebe51870d6b7de1",
+      "source_sha256": "2b7f94bbbd3be7f8f879b96b9e2f686765413f0c71cdfb42aaa16ee9b88c823f",
       "status": "reviewed",
-      "translation": "接着[阅读跨原点特征区间](circular-intervals.md)，也可在[pUC19 完整图](case-circular.md)中查找某条注释。\n"
+      "translation": "接着[阅读跨原点特征区间](circular-intervals.md)。\n"
+    },
+    "9": {
+      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "status": "reviewed",
+      "translation": "## 旗舰图 {#flagships}\n"
+    },
+    "10": {
+      "source_sha256": "7e06d402b7e8f849bde8c6baedbce6d702f1e5d494f35ea6d909f576106bafe5",
+      "status": "reviewed",
+      "translation": "先在 pUC19 图上找到原点，再挑一个基因箭头，顺着它找到名称。在质粒目录中，可以换一张更大或注释更密的圆图，试试能否按同样的顺序读出来。\n"
     }
   }
 }

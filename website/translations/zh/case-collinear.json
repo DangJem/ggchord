@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a073d1caef2979515ad9396439f9a4d3d49c21ff9e93e053ff40ab9095c23fea",
+  "source_sha256": "39dd6c57c7dfb929b95d28126c27552e11de0e9c76f1d1205a3eb3ad9a7dcfda",
   "blocks": {
     "0": {
       "source_sha256": "3a2a9d31cfc2f753a1aa9c4ea46ff2d9f24641c8db3b7a2b9aec911ea6da1e20",
@@ -36,17 +36,22 @@
       "status": "reviewed",
       "translation": "相邻行的连带由同一层绘制。其余每条连接先找出两端的行号，再以行号差和起始行号决定向外弯曲的程度。虚线轮廓标出这类跨行连接。弯曲程度只影响绘图路径，四个端点坐标仍取自同一条记录。\n"
     },
-    "12": {
+    "11": {
+      "source_sha256": "3d408101913b1b1db6eedec4b37e3e0b6a43537e0f9f0113f293ab86a631727c",
+      "status": "reviewed",
+      "translation": "加图层之前先数清两类路径。相邻行的记录直接画在两行之间；第二个计数中的每一项都要单独跨过中间的行。\n"
+    },
+    "14": {
       "source_sha256": "bee8b8531dfe0de51df9e933e4b9de3f36c44f116387724e27a4d6c1623ccfe5",
       "status": "reviewed",
       "translation": "在成图中，对照相邻两行之间的实线连带和绕过中间行的虚线连带。两种带宽都可以对照行上的坐标读取；同行的距离可以用 10,000 bp 比例尺比较。\n"
     },
-    "13": {
+    "15": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "14": {
+    "16": {
       "source_sha256": "6c65223e40f732577018716592ac6085a2a092947f4bb442f4c1dc88b532c5f9",
       "status": "reviewed",
       "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 12 × 8 英寸画布、144 dpi。\n"

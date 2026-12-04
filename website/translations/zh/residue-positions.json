@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a33a4221008f1111661441ee779127dd3a11b0c3584cf9254e34be59d43c7ca3",
+  "source_sha256": "df39226f4c324609c18caca353d5a22a0f8977db9261557f9b255b8f2902c0a6",
   "blocks": {
     "0": {
       "source_sha256": "ae6dfc850e4296425c163e802878dc6dc3705670eaff7a4d201d43beda257193",
@@ -31,7 +31,22 @@
       "status": "reviewed",
       "translation": "下方 24 个字符来自 `examples/fasta/OQ646790.1.fna`，对应 OQ646790.1 正链第 11,006–11,029 位。给出片段首位的来源坐标和链方向，每 12 列折行，然后测量已注册的图。两次查询使用同一份测量快照。[来源文件与校验和](../../data-raw/website-data-sources.tsv)。\n"
     },
-    "9": {
+    "8": {
+      "source_sha256": "064d7faf0ddcba0c4cb43b764051120edf60edc99797a5121556066f2ddc5815",
+      "status": "reviewed",
+      "translation": "把逐格记录交给字符面板，每 12 列换行。在图里找到第二行的第一格。它虽然回到左边，原始比对列号仍是 13。\n"
+    },
+    "10": {
+      "source_sha256": "54b63db7978d4f07463dddb17ee39eda439390041f4ce5085233483b71e8b9d0",
+      "status": "reviewed",
+      "translation": "向测量后的图查询来源碱基 11,018。返回的实例标识会指出它具体在哪一行。完整代码的最后一次查询把该标识传回去，指定要找的就是这份副本。\n"
+    },
+    "12": {
+      "source_sha256": "65f4a78c3542c5e6e3114eb862035ac447ea48223b43a433ac8251e018806b60",
+      "status": "reviewed",
+      "translation": "运行完整查询，最后把返回状态与来源位置、显示实例放在一起核对。\n"
+    },
+    "14": {
       "source_sha256": "13796089e16ff15adc0feff5808e80a538acbf96e9135af72bb94c59a60bdf81",
       "status": "reviewed",
       "translation": "来源碱基 11,018 对应第 13 列，即第二行的首个字符。返回的实例 ID 指向第 13–24 列所在的行。如果只需在数据中查来源位置与列的对应关系，可[查询比对表](../../man/map_alignment_position.Rd)。[查看六面板案例](case-fusion.md)。\n"

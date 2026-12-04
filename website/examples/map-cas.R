@@ -10,4 +10,5 @@ features <- reference$features |>
 # @section draw
 source("plasmid/features.R")
 source("plasmid/cuts.R")
+# @step check data select(cut_labels, boundary, enzyme_label)
 view_ggchord(map, width = 10, height = 8, dpi = 110)

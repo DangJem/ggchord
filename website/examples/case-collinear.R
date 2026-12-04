@@ -28,6 +28,7 @@ cross_ribbons <- lapply(seq_len(nrow(comparison$cross_links)), function(i) {
   geom_link_ribbon(aes(fill = pident), data = record, bulge = bulge, avoid = "smooth",
     alpha = 0.33, colour = "#496B5D", linewidth = 0.33, linetype = "dashed")
 })
+# @step routes-count data c(adjacent = nrow(comparison$adjacent_links), crossing = length(cross_ribbons))
 # @section overview
 overview <- ggchord(comparison$seq_data) +
 # @section drawing

@@ -20,6 +20,10 @@ The script draws adjacent links together. For each remaining link it looks up bo
 
 {{snippet:case-collinear:routes}}
 
+Count the two kinds of routes before adding layers. Adjacent-row observations draw between neighbours. Each entry in the second count gets its own path across one or more intervening rows.
+
+{{step:case-collinear:routes-count}}
+
 <a id="reading"></a>
 
 In the finished plot, compare a solid ribbon between neighbours with a dashed ribbon crossing a middle row. Both widths can be read against the row coordinates. The 10,000 bp scale bar helps compare distances along a single row.

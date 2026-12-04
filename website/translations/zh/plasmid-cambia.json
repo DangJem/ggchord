@@ -1,5 +1,5 @@
 {
-  "source_sha256": "54c332809d900a48a0cfeede54d76b3c431e013e23fc2f7f8d8397b2123eef20",
+  "source_sha256": "2b5645319d65b7af71a69ba16e91ac16bee4721c90a0bc6f1e42d6e96e6ddb84",
   "blocks": {
     "0": {
       "source_sha256": "dd68dc3d2990665813101c84aaf1f93b9fcf4cc95b9a5b38621c5d4bb509fc37",
@@ -12,16 +12,26 @@
       "translation": "## 把多段记录读作一个特征 {#layers}\n"
     },
     "2": {
+      "source_sha256": "f72ffc5500885d9807ea763005b9939fdcd04ad3378be2bc3874e610c7220e7e",
+      "status": "reviewed",
+      "translation": "先取出当前质粒的参考记录，准备要绘制的特征行。计算跨度时，首尾都计入。\n"
+    },
+    "4": {
       "source_sha256": "47cd25843beb136a331a958f60bbdcce1fc12924a5ed25c021ebd82177b5e2da",
       "status": "reviewed",
       "translation": "lacZα 和 MCS 各自都含有多个记录片段。特征层按记录绘制形状和颜色，并标出各片段的边界。即使一个特征由多个区间组成，它们仍可共用绑定到该特征的名称。\n"
     },
-    "4": {
+    "6": {
+      "source_sha256": "904df5f46e39f18283e348c28d2fa03ec353c47f5f804c4b34a2a13723761a5f",
+      "status": "reviewed",
+      "translation": "核对这两项分段特征。每行只有一个名称，却对应多个区段。在最终圆图中可以看到各自内部的区段边界。\n"
+    },
+    "8": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "5": {
+    "9": {
       "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
       "status": "reviewed",
       "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"

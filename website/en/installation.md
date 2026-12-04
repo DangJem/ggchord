@@ -50,3 +50,9 @@ ggplot2::ggsave("first-comparison.pdf", plot = comparison, width = 160, height =
 ## Choose what to draw next {#choose}
 
 Follow the [two backbones](chord.md#backbones) to build up a multi-sequence figure, map a single [circular reference](circular.md), inspect an [alignment dot plot](dotplot.md), or combine an overview and a detail with [Fusion](fusion.md). If you already have files, start at [Data and mechanisms](formats.md).
+
+## Flagship figures {#flagships}
+
+Choose a figure by the question you want to answer. Each worked example starts with the biological question, explains the layers, then brings them together in a complete plot.
+
+{{flagships:all}}

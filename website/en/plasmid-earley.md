@@ -2,9 +2,17 @@ On the 11,779 bp pEarleyGate 201 circle the LB T-DNA repeat spans just 1–25 bp
 
 ## Separate text placement from feature size {#layers}
 
+Load the selected reference and prepare its feature rows. The span counts both endpoints.
+
+{{snippet:map-earley:inputs}}
+
 The features keep their recorded endpoints when the layout sends their labels to an adjacent lane. In the code, the feature layer receives an ID so later label calls can find the bodies already placed on the circle. The 37 outer cut labels point to boundaries on the same ruler.
 
 {{snippet:plasmid-features:feature-layer}}
+
+Read the short interval before looking at its name on the circle. The feature occupies exactly the span in this row even if its label needs more room.
+
+{{step:map-earley:check}}
 
 ## Complete code and figure {#map}
 

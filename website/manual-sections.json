@@ -19,6 +19,12 @@
         "case-collinear",
         "case-radial",
         "case-sankey"
+      ],
+      "flagships": [
+        "case-chord",
+        "case-collinear",
+        "case-radial",
+        "case-sankey"
       ]
     },
     {
@@ -47,7 +53,11 @@
         "plasmid-cambia",
         "plasmid-earley",
         "plasmid-cas"
-      ]
+      ],
+      "flagships": [
+        "case-circular"
+      ],
+      "flagship_catalog": "plasmid-catalog"
     },
     {
       "title": {
@@ -59,6 +69,9 @@
         "dotplot-axes",
         "dotplot-evidence",
         "dotplot-matrix",
+        "case-dotplot"
+      ],
+      "flagships": [
         "case-dotplot"
       ]
     },
@@ -73,6 +86,9 @@
         "fusion-source-links",
         "fusion-magnification",
         "fusion-characters",
+        "case-fusion"
+      ],
+      "flagships": [
         "case-fusion"
       ]
     }

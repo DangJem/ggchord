@@ -20,6 +20,12 @@
 
 `top` 和 `bottom` 两个窗口都显示 A，中间行显示 B。两行连接数据直接给出 `qinstance` 与 `sinstance`，一条带从上方连向中间，另一条从下方连向中间。
 
+绘图前先读两对实例标识。上方和下方的 A 各与中间的 B 相连一次，由此就能预判两条带分别会落到哪一行。
+
+{{step:layout-instances:addresses}}
+
+现在把这些实例标识分别交给布局和连接层。沿每条带就能找到它指定的副本。
+
 {{example:layout-instances}}
 
 可用[共线性坐标](collinear.md)沿各行比较基因顺序与比对区间，也可查阅[坐标与身份](coordinates-identity.md)了解窗口和实例。

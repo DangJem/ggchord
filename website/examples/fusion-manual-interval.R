@@ -15,4 +15,5 @@ detail <- ggchord(reference) +
   layout_sequences(windows = window) +
   coord_collinear()
 
+# @step detail plot detail
 fusion_magnify_manual(overview, detail, window)

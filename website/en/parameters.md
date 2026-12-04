@@ -25,6 +25,12 @@ References A and B keep their backbone radii. In the fixed label layout, set the
 
 Both panels reorder A, B, C to B, A, C. The named value still moves B inward on the left. The unnamed vector moves the second slot, now A, inward on the right. For sequence layouts that accept `list(source = ..., instance = ...)`, an exact instance ID overrides the source value for that copy. Position adjustments that support keyed lists use `list(default = ..., sequence = ..., instance = ...)`. Check the parameter before moving a list between these functions.
 
+Inspect the numbering of the displayed slots before drawing. Slot 2 now belongs to A, while the name B still identifies B in slot 1.
+
+{{step:flex-radius-order:order}}
+
+Run both radius settings against the same backbones. Compare the reduced arc in the two panels.
+
 {{example:flex-radius-order}}
 
 ## Put signed offsets and physical widths on the correct layer {#strand}

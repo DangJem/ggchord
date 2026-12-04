@@ -1,5 +1,5 @@
 {
-  "source_sha256": "e083d234bb50cb985eaf7202d64ce05458486f90695b07d8cd3284a4da7d83df",
+  "source_sha256": "1f5aef8923c44ef45d3e31c87fac40d5464c536331f25e1bb034850af1daa76d",
   "blocks": {
     "0": {
       "source_sha256": "07bdfe44ea981ffe7a8ab552d37e8ea35b2ab777e3b3c4ff5c47819f957a632b",
@@ -12,16 +12,26 @@
       "translation": "## 分别处理文字位置和特征长度 {#layers}\n"
     },
     "2": {
+      "source_sha256": "f72ffc5500885d9807ea763005b9939fdcd04ad3378be2bc3874e610c7220e7e",
+      "status": "reviewed",
+      "translation": "先取出当前质粒的参考记录，准备要绘制的特征行。计算跨度时，首尾都计入。\n"
+    },
+    "4": {
       "source_sha256": "2e75cc7da8946e4a5020adb9e220360c2631167ad5d348fd5644583d93b1ce86",
       "status": "reviewed",
       "translation": "标签被移到相邻轨道时，特征的原始端点仍保持不变。下面给特征图层指定一个名称，使后续标签层能够找到圆周上已排好的图形。更外侧还有 37 个切口标签，都指向同一把刻度尺上的边界。\n"
     },
-    "4": {
+    "6": {
+      "source_sha256": "ae1042bbee9c16f41ebfc8fedd35934522f7f9ca6fe1baa5ddf86a8352e7fa75",
+      "status": "reviewed",
+      "translation": "看图中的名称之前先读这段短区间。即使标签需要更多空间，特征本身也只占这一行给出的长度。\n"
+    },
+    "8": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "5": {
+    "9": {
       "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
       "status": "reviewed",
       "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"

@@ -20,6 +20,10 @@ There are four spokes. A distance of one index joins neighbours. A distance of t
 
 {{snippet:case-radial:routes}}
 
+Count how many observations use each route. A neighbour can sit on either side of a spoke, including across the boundary between the first and last spoke. The remaining pairs cross the interior.
+
+{{step:case-radial:routes-count}}
+
 <a id="reading"></a>
 
 Read the ribbon between MT108731.1 and MT118296.1 against the ticks on each spoke. The chord case shows the same two intervals on arcs, allowing a direct comparison of the two layouts.

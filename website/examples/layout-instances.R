@@ -12,6 +12,7 @@ hits <- data.frame(
   qinstance = c("top", "bottom"), sinstance = "middle"
 )
 
+# @step addresses data hits[c("qaccver", "qinstance", "saccver", "sinstance")]
 ggchord(reference) +
   layout_sequences(order = windows$instance_id, windows = windows) +
   geom_seq_arrow() +

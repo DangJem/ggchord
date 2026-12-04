@@ -166,20 +166,21 @@ article_outline <- function(main, page_number, lang) {
   data.frame(level=xml2::xml_name(headings), id=xml2::xml_attr(headings,'id'),
              title=vapply(headings, heading_label, ''), number=numbers)
 }
-landing_outline <- function(group, lang) {
+landing_outline <- function(group, lang, required_id=NULL) {
   page <- page_record(group$landing)
   paths <- file.path(c(site, navigation_site), lang, page$canonical_path)
   available <- paths[file.exists(paths)]
   if (length(available)) {
     main <- xml2::xml_find_first(xml2::read_html(available[[1L]]), '//main')
-  } else {
-    # A clean reference-only build has not rendered the introductory handbook chapter.
-    source <- file.path('website',lang,paste0(page$slug,'.md'))
-    converted <- tempfile(fileext='.html')
-    on.exit(unlink(converted))
-    rmarkdown::pandoc_convert(source, from='markdown', to='html5', output=converted)
-    main <- xml2::xml_find_first(xml2::read_html(converted),'//body')
+    outline <- article_outline(main,page_numbers[[page$slug]],lang)
+    if (is.null(required_id) || required_id %in% outline$id) return(outline)
   }
+  # A partial build can omit the handbook page or retain an older heading list.
+  source <- file.path('website',lang,paste0(page$slug,'.md'))
+  converted <- tempfile(fileext='.html')
+  on.exit(unlink(converted))
+  rmarkdown::pandoc_convert(source, from='markdown', to='html5', output=converted)
+  main <- xml2::xml_find_first(xml2::read_html(converted),'//body')
   article_outline(main,page_numbers[[page$slug]],lang)
 }
 for(lang in c('en','zh')) {
@@ -187,6 +188,13 @@ for(lang in c('en','zh')) {
  solo <- Filter(function(g) length(g$pages)==1L &&
    !any(vapply(navigation, function(child) identical(child$parent,g$id), logical(1))), primary_groups)
  menu_outlines <- lapply(solo, landing_outline, lang=lang)
+ flagship_modules <- vapply(manual_sections$plots, function(section) section$pages[[1L]], '')
+ flagship_headings <- lapply(setNames(flagship_modules, flagship_modules), function(module) {
+   outline <- landing_outline(list(landing=module), lang, required_id='flagships')
+   heading <- outline[outline$id=='flagships' & outline$level=='h2', ]
+   stopifnot(nrow(heading)==1L, heading$title==nav_text$flagships)
+   heading
+ })
  family_titles <- jsonlite::fromJSON(file.path('website/reference-manual',paste0(lang,'.json')),simplifyVector=FALSE)$families
  root<-file.path(site,lang)
  paths <- if (partial) file.path(root, paste0(vapply(payload[[lang]], `[[`, '', 'slug'), '.html')) else
@@ -274,6 +282,21 @@ for(lang in c('en','zh')) {
         paste(vapply(members, item, ''), collapse=''), expand_current && current_page %in% members)
     }, ''), collapse='')
   }
+  manual_section_links <- function(keys, section, expand_current=FALSE) {
+    flagship <- intersect(unlist(section$flagships), keys)
+    if (!length(flagship)) return(paste0('<ul>', section_links(keys, expand_current), '</ul>'))
+    catalog <- intersect(section$flagship_catalog, keys)
+    other_cases <- intersect(unlist(cases_by_parent[catalog]), setdiff(keys, flagship))
+    lesson_keys <- setdiff(keys, c(flagship, catalog, other_cases))
+    module <- section$pages[[1L]]
+    heading <- flagship_headings[[module]]
+    href <- paste0(page_href(page_record(module)$canonical_path),'#',heading$id)
+    paste0('<ul>', section_links(lesson_keys, expand_current), '</ul>',
+      '<div class="flagship-links" role="group" aria-label="', escape(nav_text$flagships, attribute=TRUE),
+      '"><a class="flagship-nav-title" href="',escape(href, attribute=TRUE),'">',rail_number(heading$number),
+      escape(heading$title),'</a><ul>',section_links(flagship, expand_current),
+      section_links(c(catalog, other_cases), expand_current), '</ul></div>')
+  }
   outline_links <- function(entries, href='') {
     paste(vapply(seq_len(nrow(entries)), function(i) {
       paste0('<li class="outline-',entries$level[i],'"><a href="',
@@ -315,7 +338,7 @@ for(lang in c('en','zh')) {
         items <- intersect(unlist(section$pages), keys)
         if (!length(items)) return('')
         paste0('<li class="menu-group"><span class="menu-section-title">', rail_number(section$number),escape(section$title[[lang]]),
-               '</span><ul>', section_links(items), '</ul></li>')
+               '</span>', manual_section_links(items, section), '</li>')
       }, '')
       listed <- unlist(lapply(sections, function(section) section$pages))
       other <- setdiff(keys, listed)
@@ -356,7 +379,7 @@ for(lang in c('en','zh')) {
         members <- intersect(unlist(section$pages),keys)
         if(!length(members)) return('')
         label <- paste0(rail_number(section$number),escape(section$title[[lang]]))
-        items <- paste0('<ul>',section_links(members,expand_current=TRUE),'</ul>')
+        items <- manual_section_links(members, section, expand_current=TRUE)
         if (length(sections) > 1L) {
           paste0('<details class="chapter-section"', if(current_page %in% members) ' open',
             '><summary>',label,'</summary>',items,'</details>')

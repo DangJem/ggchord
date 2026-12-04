@@ -66,6 +66,7 @@ nearby_labels <- genes |>
   arrange(start, .by_group = TRUE) |>
   mutate(text_side = if_else(row_number() == 1L, "left", "right")) |>
   ungroup()
+# @step anchors data select(nearby_labels, accver, start, text_side)
 # @section label-layer
 outside_labels <- function(records, hjust = 0.5) {
   geom_gene_label(aes(label = anno), data = records, anchor_layer = "genes", hjust = hjust,

@@ -82,20 +82,29 @@ if (length(args) < 3L || args[[3L]] != "--example") {
   work <- tempfile("handbook-example-")
   dir.create(work)
   setwd(root)
-  script <- file.path(work, paste0(id, ".R"))
-  status <- system2("python3", c("-m", "tools.website.handbook", shQuote(id)), stdout = script)
+  plan_file <- file.path(work, "plan.json")
+  status <- system2("python3", c("-m", "tools.website.handbook", shQuote(id), "--plan"), stdout = plan_file)
   if (status != 0L) stop(id, ": could not prepare the published example")
+  plan <- jsonlite::fromJSON(plan_file, simplifyVector = FALSE)
   setwd(work)
-  value <- source(script, local = .GlobalEnv)$value
-  if (is.list(value) && inherits(value[["diagnostics"]], "ggchord_diagnostics"))
-    value <- value[["plot"]]
-  if (spec$kind == "data") {
-    writeLines(capture.output(print(value)), file.path(out, paste0(id, ".txt")), useBytes = TRUE)
-  } else {
+  write_result <- function(value, kind, stem) {
+    if (kind == "data") {
+      writeLines(capture.output(print(value)), file.path(out, paste0(stem, ".txt")), useBytes = TRUE)
+      return(invisible())
+    }
+    if (is.list(value) && inherits(value[["diagnostics"]], "ggchord_diagnostics"))
+      value <- value[["plot"]]
     if (!inherits(value, c("ggplot", "ggchord_fusion", "grob", "gtable"))) stop(id, ": expected a plot")
-    if (identical(id, "case-fusion")) value <- checked_fusion_grob(value)
+    if (identical(stem, "case-fusion")) value <- checked_fusion_grob(value)
     background <- if (is.null(spec$background)) "white" else spec$background
-    ggplot2::ggsave(file.path(out, paste0(id, ".png")), value, width = spec$width, height = spec$height,
+    ggplot2::ggsave(file.path(out, paste0(stem, ".png")), value, width = spec$width, height = spec$height,
                     dpi = spec$dpi, units = "in", bg = background, limitsize = FALSE)
   }
+  lesson <- new.env(parent = .GlobalEnv)
+  evaluate <- function(code) eval(parse(text = code, keep.source = FALSE), envir = lesson)
+  for (step in plan$steps) {
+    evaluate(step$chunk)
+    write_result(evaluate(step$expression), step$kind, paste(id, step$key, sep = "--"))
+  }
+  write_result(evaluate(plan$final), spec$kind, id)
 }

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "18e8440c888cdbbf7483f28aed06f03074ab0dd8c66462ad552c4f60eeff8cc0",
+  "source_sha256": "c3a81ca8a42d8e1db4a51b86b37d3a7c6f77035a1f49314255523aefd050c758",
   "blocks": {
     "0": {
       "source_sha256": "737e20f78c68e6a9d06ec761b26cf6eed949a833051bfc20e6c3fe0e7aaca0e3",
@@ -12,16 +12,26 @@
       "translation": "## 给短区间的名称留出空间 {#layers}\n"
     },
     "2": {
+      "source_sha256": "f72ffc5500885d9807ea763005b9939fdcd04ad3378be2bc3874e610c7220e7e",
+      "status": "reviewed",
+      "translation": "先取出当前质粒的参考记录，准备要绘制的特征行。计算跨度时，首尾都计入。\n"
+    },
+    "4": {
       "source_sha256": "9d6252ce8a4d7f39cc9195b37b23fcaee07b9f9a56be687f621bd9ba85343657",
       "status": "reviewed",
       "translation": "特征层使用十六条特征各自记录的颜色和形状。给这个图层命名后，标签层就能找到每个特征排布后的实际位置。下方完整代码允许放不下的名称移到其他轨道，特征的两个端点仍由原刻度尺确定。\n"
     },
-    "4": {
+    "6": {
+      "source_sha256": "f4cbedb36d1c54037db839a5299e28c28fab940ad8280e9e3b8d68a762568301",
+      "status": "reviewed",
+      "translation": "在区间表中找到终止子。先在圆图上定位两个端点；如果名称移到了特征以外，再沿标注回去核对。\n"
+    },
+    "8": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "5": {
+    "9": {
       "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
       "status": "reviewed",
       "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"

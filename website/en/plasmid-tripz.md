@@ -2,9 +2,17 @@ With 33 features on a 13,320 bp circle, a name can be harder to place than its f
 
 ## Move one name outside the circle {#layers}
 
+Load the selected reference and prepare its feature rows. The span counts both endpoints.
+
+{{snippet:map-tripz:inputs}}
+
 The data step assigns the tet operator name to a separate label column and leaves its ordinary label empty. The extra label layer below reads that column. Because it anchors to the placed features, the leader stays attached to the same interval when the text moves.
 
 {{snippet:plasmid-outside:outside-label}}
+
+Find the rows routed to the separate label layer. The ordinary name is empty only for these rows. Their endpoints still locate the features on the original circle.
+
+{{step:map-tripz:check}}
 
 ## Complete code and figure {#map}
 

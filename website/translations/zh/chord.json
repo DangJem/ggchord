@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ac2a6c6fea2309bb96ad09a2da6756500c3e621cbed7412507728e5a8ffaab3e",
+  "source_sha256": "82b1ce8b085d57a3ede93ba50b44ba6f8fcac9ce9d355dfd578d20624f9bc0cf",
   "blocks": {
     "0": {
       "source_sha256": "efa617dbe1fd538f3fa95955a43e12a2c077332195bd691a7186c8b3f0f2a300",
@@ -60,6 +60,16 @@
       "source_sha256": "55aaad85ce865a856cee018acd1ec65edcb85682ec0d483c1012283b96f221c2",
       "status": "reviewed",
       "translation": "提供 `accver` 和采用相同单位的完整 `length`，再按同一标识选取观测，包括原有的版本后缀。[数据表](data.md)并列展示这些字段。接着看[链向与基因位置](chord-features.md)。\n"
+    },
+    "15": {
+      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "status": "reviewed",
+      "translation": "## 旗舰图 {#flagships}\n"
+    },
+    "16": {
+      "source_sha256": "10f4f1131cfd02f8a86d2c8a8dc023fbb16f1618c45e39be9483c04b18372509",
+      "status": "reviewed",
+      "translation": "四幅图比较同一组基因组，选取的匹配有所不同。先在弦图里选一条连带，沿着它找到两端。再到直线、径向和左右排列的骨架上分别挑一条带，试试哪种排法更容易读出两端的位置。\n"
     }
   }
 }

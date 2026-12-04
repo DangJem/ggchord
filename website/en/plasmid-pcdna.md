@@ -2,9 +2,17 @@ Read the CMV enhancer on pcDNA3.1(+) as an interval from 235 to 614 bp. Then fin
 
 ## Count observations and labelled positions {#layers}
 
+Start with the bundled record for this plasmid. It contains the reference length and separate annotation tables used by the drawing.
+
+{{snippet:map-pcdna:inputs}}
+
 The table of cuts contains 51 selected observations. Here the code chooses a boundary for each observation and groups observations with the same reference and boundary. When you count the labels on the perimeter, the result is 47 distinct positions.
 
 {{snippet:plasmid-cuts:site-labels}}
+
+Compare the two counts. The outer ring needs a label for each distinct boundary, while the cut layer still receives every recorded observation.
+
+{{step:map-pcdna:check}}
 
 ## Complete code and figure {#map}
 

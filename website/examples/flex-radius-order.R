@@ -3,6 +3,7 @@ library(ggchord)
 reference <- data.frame(accver = c("A", "B", "C"), length = c(100, 80, 60))
 
 display_order <- c("B", "A", "C")
+# @step order data data.frame(slot = seq_along(display_order), accver = display_order)
 backbones <- ggchord(reference) +
   geom_seq_arrow() +
   geom_seq_label() +

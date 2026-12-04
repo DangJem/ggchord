@@ -631,6 +631,11 @@
     "dpi": 144,
     "caption": {
       "en": "OQ646790.1 base 11,018 maps to alignment column 13 on the wrapped line for columns 13–24."
+    },
+    "steps": {
+      "wrapped": {
+        "en": "A 24-base excerpt displayed as two rows of 12 columns."
+      }
     }
   },
   "measured-stages": {
@@ -640,6 +645,11 @@
     "dpi": 144,
     "caption": {
       "en": "All five stages of the observed layer are available in the snapshot measured at 160 × 110 mm."
+    },
+    "steps": {
+      "observed": {
+        "en": "The single observed ribbon between two reference rows."
+      }
     }
   },
   "chord-gene-lanes": {
@@ -739,6 +749,11 @@
     "dpi": 144,
     "caption": {
       "en": "Of the two features on R, only 20–35 bp falls inside the automatic 15–40 bp detail."
+    },
+    "steps": {
+      "overview": {
+        "en": "The complete 100 bp reference before the window is selected."
+      }
     }
   },
   "fusion-manual-interval": {
@@ -748,6 +763,11 @@
     "dpi": 144,
     "caption": {
       "en": "The prepared detail marks a single site at 25 bp in R's 15–40 bp window."
+    },
+    "steps": {
+      "detail": {
+        "en": "The prepared 15–40 bp detail with one site at 25 bp."
+      }
     }
   },
   "fusion-character-window": {
@@ -757,6 +777,11 @@
     "dpi": 144,
     "caption": {
       "en": "The detail reads ATCCAAGG at bases 11,014–11,021 on OQ646790.1."
+    },
+    "steps": {
+      "overview": {
+        "en": "The 24 observed bases, numbered by alignment column."
+      }
     }
   },
   "guide-four-views": {

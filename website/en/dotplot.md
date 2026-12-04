@@ -17,3 +17,9 @@ Add two more illustrative rows. The six-base match at A 70–75 bp and B 10–15
 Keep the smaller subject coordinate in `sstart` even on the minus strand. In the falling example, the query starts at 45 and pairs with subject position 71. The other end pairs 56 with 60. This distinguishes a reversal in the alignment from changing the direction of a display axis.
 
 To explain a falling segment, compare [source strand and displayed axis direction](dotplot-axes.md).
+
+## Flagship figures {#flagships}
+
+Read one cell in the four-sequence matrix as a two-axis plot. Then find the same two sequence names with their positions swapped and compare the directions of the matching segments.
+
+{{flagships:dotplot}}

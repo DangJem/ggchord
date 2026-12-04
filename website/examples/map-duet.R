@@ -11,4 +11,5 @@ features <- reference$features |>
 source("plasmid/features.R")
 source("plasmid/cuts.R")
 source("plasmid/primers.R")
+# @step check data filter(primers, name == "T7 Terminator Primer") |> select(name, start, end, strand)
 view_ggchord(map, width = 11, height = 9, dpi = 110)

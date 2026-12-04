@@ -53,6 +53,25 @@ def task_cards(lang):
 def manual_figures():
     return {r['id']:r for r in json.loads((ROOT/'website/manual-figures.json').read_text())}
 
+def flagship_links(module, lang):
+    sections = json.loads((ROOT / 'website/manual-sections.json').read_text())['plots']
+    pages = {p['slug']: p for p in json.loads((ROOT / 'website/pages.json').read_text())}
+    selected = [s for s in sections if module == 'all' or module == s['pages'][0]]
+    if not selected:
+        raise ValueError(f'No flagship directory for {module}')
+    groups = []
+    for section in selected:
+        keys = list(section['flagships'])
+        if 'flagship_catalog' in section:
+            keys.append(section['flagship_catalog'])
+        links = ''.join(
+            f'<li><a href="{html.escape(pages[key]["canonical_path"], quote=True)}">'
+            f'{html.escape(pages[key]["title"][lang])}</a></li>' for key in keys
+        )
+        label = f'<strong>{html.escape(section["title"][lang])}</strong>' if module == 'all' else ''
+        groups.append(f'<div data-flagship-module="{section["pages"][0]}">{label}<ul>{links}</ul></div>')
+    return '<div class="flagship-guide">' + ''.join(groups) + '</div>'
+
 def manual_figure(key,lang,base='../assets'):
     r=manual_figures()[key];caption=html.escape(r['caption'][lang])
     target=base+'/'+key+'.png'

@@ -140,6 +140,10 @@ def load():
                 raise ValueError(f'{lang}/{head}: incomplete or mismatched shared article')
         for key, part in topics.items():
             body = locale['topics'][key]
+            cues = body.get('example_steps', [])
+            if (len(cues) != len(locales['en']['topics'][key].get('example_steps', [])) or
+                    any(not cue.strip() for cue in cues)):
+                raise ValueError(f'{lang}/{key}: incomplete example walkthrough')
             if not re.fullmatch(r'[a-z][a-z0-9_]+', key) or not set(part['related']) <= set(topics):
                 raise ValueError(f'{key}: invalid topic identity or related link')
             if not part['usage'].startswith(('ggplot2::' if part['native'] else '') + key + '('):
@@ -248,11 +252,15 @@ def render_examples(assets, structure):
     return results
 
 
-def example_content(output, name, lang):
+def example_content(output, name, lang, cues):
     rendered = output['topics'][name]
     titles = LABELS[lang]
     blocks = [f'<div class="reference-example" id="source-{name}">']
-    for step in rendered['steps']:
+    if cues and len(cues) != len(rendered['steps']):
+        raise ValueError(f'{lang}/{name}: expected {len(cues)} explained steps, got {len(rendered["steps"])}')
+    for index, step in enumerate(rendered['steps']):
+        if cues:
+            blocks.append(f'<p class="example-step-intro">{html.escape(cues[index])}</p>')
         blocks.append(snippet(step['code'][lang], 'r', titles['examples']))
         if step['console']:
             blocks.append(f'<figure class="data-output"><figcaption>{titles["console"]}</figcaption>'
@@ -384,7 +392,7 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
         lead = markdown(example_note, pandoc) if example_note else ''
         alias = anchors(['example-' + name]) if prefix else ''
         examples[name] = section(example_id, note['title'],
-                                 alias + lead + example_content(output, name, lang), level=3)
+                                 alias + lead + example_content(output, name, lang, text.get('example_steps')), level=3)
         search.append(example_search(url, name, note['title'], example_id, lang,
                                      example_note or text['intro']))
         search.append(dict(url=f'{url}#api-{name}', title=f'{name}() — {text["title"]}',
@@ -639,7 +647,7 @@ def prepare(root, pandoc):
                 if text['errors']:
                     add('errors', markdown(text['errors'], pandoc))
                 example_note = markdown(text['example_setup'],pandoc) if text['example_setup'] else ''
-                add('examples', example_note + example_content(output, name, lang))
+                add('examples', example_note + example_content(output, name, lang, text.get('example_steps')))
                 search.append(example_search(url, name, titles['examples'], prefix + 'ref-examples',
                                              lang, text['example_setup'] or text['intro']))
                 add('related', '<ul>' + ''.join(f'<li>{topic_link(target, owners)}</li>' for target in shared['related']) + '</ul>')

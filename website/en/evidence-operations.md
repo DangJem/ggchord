@@ -4,9 +4,19 @@ A wide band in a figure could come from one observed alignment. It could also ou
 
 All five rows connect A (100 bp) to B (80 bp) on the plus strand. The first two rows are identical. The third follows near them, the fourth is distant, and the fifth has only 75% identity. Validate their identifiers and coordinate bounds before combining them. For raw file fields, [inspect a BLAST record](import-relations.md#alignments).
 
+Read the five observations before choosing any. Compare the first two rows, then predict which row the 90% test will discard.
+
+{{step:evidence-members:observations}}
+
 ## Check what went into a summary {#members}
 
 Keep rows with at least 90% identity, remove exact duplicates, then merge collinear intervals separated by at most 2 bp on each reference. Check `n_members`, `is_summary` and `source_members` in the result.
+
+Check the two intermediate counts. Four rows passed the threshold, but one was an exact duplicate. Only three records can contribute intervals to the merge.
+
+{{step:evidence-members:kept}}
+
+Merge those three surviving observations. Read the member IDs in the final column to identify which ones shared a band.
 
 {{example:evidence-members}}
 

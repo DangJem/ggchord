@@ -20,6 +20,10 @@ After each full reference the drawing reserves a 4,000 bp plotting gap. The next
 
 {{snippet:case-dotplot:axes}}
 
+Locate one ordered pair in the count table. Read the query on the horizontal axis and the subject on the vertical axis. The number in that cell should agree even if some plotted segments overlap.
+
+{{step:case-dotplot:pair-count}}
+
 <a id="reading"></a>
 
 Look at the MT108731.1 column and MT118296.1 row. Its seven segments represent seven HSPs. The transposed cell is empty because this input provides one direction of each comparison. Colour shows percent identity and line width shows alignment length.

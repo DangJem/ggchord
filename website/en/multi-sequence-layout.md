@@ -20,6 +20,12 @@ Keep a distinction between fraction and distance here. The same 21 bp is about a
 
 Windows `top` and `bottom` both display A. The middle row displays B. The two connection rows name `qinstance` and `sinstance` directly. One ribbon runs from top to middle and the other from bottom to middle.
 
+Before drawing, read the two pairs of instance IDs. The top and bottom copies of A each connect once to the middle copy of B. This predicts which rows the two ribbons will meet.
+
+{{step:layout-instances:addresses}}
+
+Use those instance IDs in the layout and the ribbons. Each ribbon should reach its designated copy.
+
 {{example:layout-instances}}
 
 Use [collinear coordinates](collinear.md) to compare gene order and alignments on rows, or inspect [coordinate identities](coordinates-identity.md) for windows and instances.

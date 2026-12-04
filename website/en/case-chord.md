@@ -20,6 +20,10 @@ The plot draws ribbons before sequence arrows. Ribbon fill maps to percent ident
 
 {{snippet:case-chord:labels}}
 
+Check the four selected anchors. On each of these references the earlier label extends left and the next extends right. The leader still ends at its own CDS.
+
+{{step:case-chord:anchors}}
+
 <a id="reading"></a>
 
 On the finished plot, the ribbon from MT108731.1 at 26,298–51,139 bp meets MT118296.1 at 7,121–31,959 bp. Read its fill against the identity legend and each nearby CDS arrow against the strand legend.

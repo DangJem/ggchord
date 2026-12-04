@@ -19,6 +19,16 @@ The file supplies fragment strings. Without a genomic start and strand, the read
 
 The 24 letters below are the forward-strand bases 11,006–11,029 of OQ646790.1, copied from `examples/fasta/OQ646790.1.fna`. Supply the first source base and strand, wrap every 12 columns and measure the registered plot. Use the same snapshot for both queries. [Source files and checksums](../../data-raw/website-data-sources.tsv).
 
+Give the cells to the character panel and wrap after column 12. Find the first cell on the second row. Its alignment column is 13 even though it appears at the left edge again.
+
+{{step:wrapped-position-query:wrapped}}
+
+Ask the measured plot for source base 11,018. Its instance ID identifies the displayed row. The last call in the complete script uses that returned ID to query this particular copy again.
+
+{{step:wrapped-position-query:instance}}
+
+Run the complete lookup and check the returned status together with the source position and display instance.
+
 {{example:wrapped-position-query}}
 
 Source base 11,018 is column 13, the first character on the second line. The returned instance ID identifies the line for columns 13–24. For a source-to-column lookup on the data alone, [query the alignment table](../../man/map_alignment_position.Rd). [Explore the six-panel figure](case-fusion.md).

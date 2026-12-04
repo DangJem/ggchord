@@ -7,6 +7,7 @@ reference <- flagship_circular_example$references[["pTRE-Tight-BI"]]
 features <- reference$features |>
   mutate(span = vapply(segments, function(s) sum(s$length_bp), numeric(1)))
 
+# @step check data filter(features, label == "bidirectional TRE promoter") |> select(label, segment_count, span)
 # @section draw
 source("plasmid/features.R")
 source("plasmid/cuts.R")

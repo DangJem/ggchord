@@ -2,9 +2,17 @@ The f1 ori feature on pBluescript II SK(+) extends from 3 to 458 bp on the rever
 
 ## Follow the leader back to the ruler {#layers}
 
+Start with the bundled record for this plasmid. It contains the reference length and separate annotation tables used by the drawing.
+
+{{snippet:map-blue:inputs}}
+
 An enzyme name may have been shifted sideways to leave room for its neighbours. Its leader still ends at the recorded boundary. For example, the outer annotation at 227 combines coincident records. In the code, the cut marks are drawn first and the labels refer back to that layer by name.
 
 {{snippet:plasmid-cuts:cut-layers}}
+
+Look up boundary 227, then follow the matching outer label to its mark. All names in this row share that one position.
+
+{{step:map-blue:check}}
 
 ## Complete code and figure {#map}
 

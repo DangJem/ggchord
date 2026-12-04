@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c5960636b71206b7e6669c0989150e3fec4f9711bc2568364842dc720f849918",
+  "source_sha256": "f3ab462e2ba13d2fb63cd5e3cf240bac6a7fea715bfcc9050ddfa28ab5b95957",
   "blocks": {
     "0": {
       "source_sha256": "d8d4ea3698b1d78156b12e8d8fd5201a78e8a1c56734e6716e81e328fdd03e7f",
@@ -40,6 +40,16 @@
       "source_sha256": "171355c375dd48d7dff65682362fc178276bf7933fa6448bcf4ab8c75b87e327",
       "status": "reviewed",
       "translation": "要解释一条下降线段，可以对照[源链向与显示轴方向](dotplot-axes.md)。\n"
+    },
+    "10": {
+      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "status": "reviewed",
+      "translation": "## 旗舰图 {#flagships}\n"
+    },
+    "11": {
+      "source_sha256": "974faaf10574bd9106ec9f5755ca65cce94caf499d2b3a2b8968261403244762",
+      "status": "reviewed",
+      "translation": "先把四序列矩阵中的一格当作独立的两轴图，认出两轴的序列名称。再找到横纵轴名字对调的那一格，比较对应线段的走向。\n"
     }
   }
 }

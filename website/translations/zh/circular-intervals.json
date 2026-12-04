@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9027cc12018a3b03333f5b69b3f1779401d292673628b8a4099e8bf86858cf6b",
+  "source_sha256": "233f9220d0e244552a5a478b9401ffb0641f25a728adf9cc0d71e9991dab958b",
   "blocks": {
     "0": {
       "source_sha256": "f288dfb38b653c17781cbace14907bf587b1f6b21ec53873e8318955d849c13d",
@@ -26,12 +26,22 @@
       "status": "reviewed",
       "translation": "[pETDuet-1 图谱](plasmid-duet.md)记录的一条 T7 启动子横跨 5,404–5,420 bp 和 1–2 bp。把两段写入同一条特征记录的 `segments` 列，原点两侧合计 19 个碱基。这一行的外包区间则覆盖整条 5,420 bp 的质粒。\n"
     },
-    "7": {
+    "6": {
+      "source_sha256": "6b84bf3bd8aa8e708b4054c755ed4bdbec4cff6e2c169813cc85ffe05a04dd64",
+      "status": "reviewed",
+      "translation": "先看这个启动子实际包含哪两段。一段在 5,420 结束，另一段从 1 开始；圆形序列的这两个位置相邻。\n"
+    },
+    "8": {
+      "source_sha256": "65340b58b1edb1524c3117d7ed6f54090ef69b2a68cf4f88102dea5753c4df56",
+      "status": "reviewed",
+      "translation": "运行完整代码，可在圆图的起点附近找到跨过原点的那一个特征。\n"
+    },
+    "10": {
       "source_sha256": "29d0c7130402f3ef0ad09e8cf0d3abf5f50df15d7f0ec328e67cda02ebf4bcb9",
       "status": "reviewed",
       "translation": "从 5,404 数到 5,420，顺着圆周接着读 1 和 2，就走完了这个启动子。一侧有 17 个碱基，另一侧有 2 个。如果只取最小和最大坐标画成一个连续区间，本来只有 19 个碱基的注释，就会误画成覆盖整个质粒。\n"
     },
-    "8": {
+    "11": {
       "source_sha256": "7d7c23f21645178d531170ec6ed166191a5b96d9e59e0d6850de848735049151",
       "status": "reviewed",
       "translation": "在完整圆图上，启动子只是十二点钟方向附近的一个小标记。纸面图符太短时，可从分段表读取实际长度。下一页区分[普通位点和切口边界](circular-cuts.md)。\n"

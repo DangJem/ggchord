@@ -15,7 +15,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
-from website.handbook import SNIPPET, WEB, displayed_source
+from website.handbook import SNIPPET, STEP, WEB, displayed_source, recipe_steps, step_provenance, step_source
 from website.reference_manual import prepare_examples
 from website.example_text import localize_r
 LANGUAGES = ('en','zh')
@@ -95,7 +95,7 @@ def local_section_label(n, lang):
     return label+'.'
 
 
-def check_article_directories(doc, main_content, rel, lang, local, navigation, pages, require):
+def check_article_directories(doc, main_content, rel, lang, local, navigation, pages, require, section_targets=()):
     layouts = styled(doc, 'doc-layout')
     require(len(layouts)==1,rel+': expected a single article layout')
     if len(layouts)!=1:
@@ -138,6 +138,7 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
     require(expanded==([group] if group is not None and group.find('./details') is not None else []),
             rel+': initial chapter expansion does not match the current page')
     page_targets = {(lang+'/'+page['canonical_path'],'') for page in pages.values()} | {(rel,'')}
+    page_targets.update(section_targets)
     api_menu = doc.find('.//ul[@id="site-menu-reference"]')
     if api_menu is not None:
         page_targets |= {target(rel,a.get('href','')) for a in api_menu.iter('a')}
@@ -155,6 +156,44 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
                 rel+': outline must follow all numbered article headings')
     require([node for node in layout if node in chapters+outlines+[main_content]]==chapters+outlines+[main_content],
             rel+': expected chapter directory, page outline and article in reading order')
+
+
+def check_step_outputs(main, source, lang, rel, specs, output, siblings, require, destination):
+    requested = STEP.findall(source)
+    ids = [f'{name}:{key}' for name, key in requested]
+    blocks = [node for node in main.iter() if node.get('data-step') and not node.get('data-step-kind')]
+    results = styled(main, 'handbook-step-output', 'figure')
+    require([b.get('data-step') for b in blocks] == ids and [r.get('data-step') for r in results] == ids,
+            rel + ': displayed checkpoints or output order differ from the article')
+    for name in dict.fromkeys(name for name, _ in requested):
+        keys = [key for recipe, key in requested if recipe == name]
+        require(keys == [k for k in recipe_steps(name) if k in keys],
+                rel + ': checkpoints repeat or run out of source order in ' + name)
+        require(name in MARKER.findall(source), rel + ': missing complete runnable example for ' + name)
+    for (name, key), block, result in zip(requested, blocks, results):
+        kind = recipe_steps(name)[key]['kind']
+        stem = f'{name}--{key}'
+        require(siblings.get(block) is result and result.get('data-step-kind') == kind,
+                rel + ': expected adjacent ' + kind + ' result for ' + stem)
+        require(text(block.find('.//pre/code')) == step_source(name, key, lang),
+                rel + ': checkpoint code differs from the executed source for ' + stem)
+        if kind == 'data':
+            raw = (output / (stem + '.txt')).read_text().strip()
+            require(bool(raw) and console_text(text(result.find('pre')).strip()) == console_text(raw),
+                    rel + ': console output differs from the actual R result for ' + stem)
+        else:
+            img = result.find('.//img')
+            link = result.find('a')
+            label = specs[name]['steps'][key][lang]
+            target = ('assets/handbook/' + stem + '.png', '')
+            png = output / (stem + '.png')
+            with png.open('rb') as handle:
+                dims = tuple(map(str, struct.unpack('>II', handle.read(24)[16:])))
+            require(img is not None and link is not None and destination(rel, img.get('src', '')) == target
+                    and destination(rel, link.get('href', '')) == target and img.get('alt') == label
+                    and text(result.find('figcaption')) == label and (img.get('width'), img.get('height')) == dims,
+                    rel + ': wrong image, caption or dimensions for ' + stem)
+    return len(requested)
 
 
 def target(page, url):
@@ -237,6 +276,26 @@ def main():
     navigation = read(WEB/'navigation.json')
     menu_sections = read(WEB/'manual-sections.json')
     nav_ui = read(WEB/'navigation-ui.json')
+    plot_sections = menu_sections['plots']
+    def flagship_listing(section):
+        keys = list(section.get('flagships', []))
+        catalog = section.get('flagship_catalog')
+        return keys + ([catalog] if catalog else [])
+
+    def flagship_menu_keys(section):
+        keys = flagship_listing(section)
+        catalog = section.get('flagship_catalog')
+        children = [k for k in section['pages'] if catalog and pages[k].get('parent')==catalog and k not in keys]
+        return keys + children
+
+    def section_menu_keys(section):
+        flagships = flagship_menu_keys(section)
+        heading = [section['pages'][0]+'#flagships'] if flagships else []
+        return [k for k in section['pages'] if k not in flagships] + heading + flagships
+
+    def section_destination(key, lang):
+        slug, _, anchor = key.partition('#')
+        return (lang+'/'+pages[slug]['canonical_path'], anchor)
     groups = [g for g in navigation if g.get('navbar')]
     specs = read(WEB/'handbook-examples.json')
     home = read(WEB/'home.json')
@@ -330,6 +389,19 @@ def main():
         if not ok:
             errors.append(message)
 
+    expected_cases = [pages[k]['canonical_path'] for s in plot_sections for k in s['flagships']]
+    require(len(expected_cases)==len(set(expected_cases)) and
+            set(expected_cases)=={full_cases[p['full']] for p in previews.values()},
+            'The plotting guide and home page must feature the same flagship figures once each')
+    flagship_headings = {lang:{} for lang in LANGUAGES}
+    for lang in LANGUAGES:
+        for section in plot_sections:
+            dest = section_destination(section['pages'][0]+'#flagships',lang)
+            page = Document(site/dest[0]).root
+            heading = numbered_link(page.find('.//main//h2[@id="flagships"]'))
+            require(bool(heading[0]) and heading[1]==nav_ui['flagships'][lang],dest[0]+': missing numbered flagship heading')
+            flagship_headings[lang][dest] = heading
+
     def destination(page, url):
         try:
             return target(page,url)
@@ -360,6 +432,17 @@ def main():
     plots = {key for key,s in specs.items() if s['kind']=='plot'}
     png_dimensions = {}
     if not args.reference_only:
+        observed = read(site / 'assets/handbook/step-outputs.json')
+        provenance = step_provenance()
+        for lang in LANGUAGES:
+            used = {f'{name}:{key}' for page in pages.values()
+                    for name, key in STEP.findall((WEB / lang / (page['slug'] + '.md')).read_text())}
+            require(used == set(provenance), lang + ': missing or unknown intermediate examples')
+        require(set(observed) == set(provenance), 'Rendered checkpoint inventory differs from the teaching scripts')
+        for step_id, record in provenance.items():
+            artifact = site / 'assets/handbook' / record['file']
+            require(artifact.is_file() and observed.get(step_id) == dict(record, output_sha256=digest(artifact)),
+                    step_id + ': result or cumulative source digest differs from the render manifest')
         require(set(rendered)==plots, 'Rendered plot inventory differs from registered plotting scripts')
         for name in sorted(plots):
             png = site/'assets/handbook'/(name+'.png')
@@ -397,6 +480,9 @@ def main():
             if child.get('parent')==group['id']:
                 keys.extend([child['landing'],*child['pages']])
         keys = list(dict.fromkeys(keys))
+        if group['id']=='plots':
+            ordered = [k for section in plot_sections for k in section_menu_keys(section)]
+            keys = [landing, *[k for k in ordered if k!=landing]]
         for lang in LANGUAGES:
             path = lang+'/'+pages[landing]['canonical_path']
             doc = Document(site/path).root
@@ -404,7 +490,7 @@ def main():
             labels = {target(path,a.get('href','')):numbered_link(a)
                       for tree in styled(doc,'chapter-nav') for a in tree.iter('a')}
             for key in keys:
-                dest = (lang+'/'+pages[key]['canonical_path'],'')
+                dest = section_destination(key, lang)
                 number, label = labels.get(dest,('',''))
                 require(bool(number),path+': missing chapter number for '+key)
                 menu.append((dest,number,label))
@@ -467,7 +553,30 @@ def main():
         if local in reference_pages:
             require(stylesheets(doc,rel)==theme_styles[lang],rel+': API article does not use the handbook stylesheets')
         main_ids = {n.get('id') for n in main_content.iter() if n.get('id')}
-        check_article_directories(doc,main_content,rel,lang,local,navigation,pages,require)
+        check_article_directories(doc,main_content,rel,lang,local,navigation,pages,require,flagship_headings[lang])
+        scope = [s for s in plot_sections if local in ('installation.html', pages[s['pages'][0]]['canonical_path'])]
+        if scope:
+            require('flagships' in main_ids, rel+': missing flagship figures section')
+            listings = main_content.findall('.//div[@data-flagship-module]')
+            require([n.get('data-flagship-module') for n in listings]==[s['pages'][0] for s in scope],
+                    rel+': flagship figures differ from the module directory')
+            for listing, section in zip(listings,scope):
+                expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in flagship_listing(section)]
+                require([destination(rel,a.get('href','')) for a in listing.iter('a')]==expected,
+                        rel+': incorrect flagship links on module overview')
+        trees = styled(doc, 'chapter-nav') + styled(doc, 'site-primary-nav')
+        for tree in trees:
+            groups_here = styled(tree, 'flagship-links')
+            require(len(groups_here)==len(plot_sections), rel+': missing flagship navigation group')
+            for node, section in zip(groups_here, plot_sections):
+                expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in flagship_menu_keys(section)]
+                dest = section_destination(section['pages'][0]+'#flagships',lang)
+                heading = node.find('./a[@class="flagship-nav-title"]')
+                require(node.get('aria-label')==nav_ui['flagships'][lang] and
+                        heading is not None and destination(rel,heading.get('href',''))==dest and
+                        numbered_link(heading)==flagship_headings[lang][dest] and
+                        [destination(rel,a.get('href','')) for a in node.findall('./ul//a')]==expected,
+                        rel+': incorrect flagship navigation for '+section['pages'][0])
         body_anchors[rel] = main_ids
         require({'main','site-search','site-language'} <= identifiers[rel], rel+': missing accessibility, search or language entry')
         nav = styled(doc,'site-primary-nav')
@@ -487,7 +596,7 @@ def main():
             columns = styled(menu, 'menu-group', 'li')
             require(len(columns)==len(sections), rel+': incorrect menu group count for '+group_id)
             for column, section in zip(columns, sections):
-                expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in section['pages'] if k!=landing]
+                expected = [section_destination(k,lang) for k in section_menu_keys(section) if k!=landing]
                 require('menu-group' in column.get('class','').split() and
                         numbered_link(column.find('./span')) == (f"{chapter_labels[group_id]}.{sections.index(section)+2}", section['title'][lang]) and
                         [destination(rel,a.get('href','')) for a in column.iter('a')]==expected,
@@ -641,7 +750,11 @@ def main():
                 copied = ''.join(clipboard(node) for node in blocks)
                 require(copied==source, rel+': complete copy differs from the reviewed source for '+topic)
                 references[(lang,topic)] = copied
-                for step in steps:
+                cues = locales[lang]['topics'][topic].get('example_steps', [])
+                require(not cues or len(cues) == len(steps), rel+': walkthrough no longer matches '+topic)
+                for index, step in enumerate(steps):
+                    if index < len(cues):
+                        expected_order.append(('intro', cues[index]))
                     snippet = ''.join(source_lines[step['from']-1:step['to']])
                     expected_order.append(('code', snippet))
                     if step['console']:
@@ -649,7 +762,9 @@ def main():
                     expected_order.extend(('plot','../../assets/reference-examples/'+f) for f in step['figures'])
                 actual_order = []
                 for node in nodes:
-                    if node.get('data-code-kind')=='r':
+                    if 'example-step-intro' in node.get('class','').split():
+                        actual_order.append(('intro', text(node).strip()))
+                    elif node.get('data-code-kind')=='r':
                         actual_order.append(('code', clipboard(node)))
                     elif 'data-output' in node.get('class','').split():
                         actual_order.append(('console', console_text(text(node.find('.//pre/code')))))
@@ -803,6 +918,8 @@ def main():
         require(actual_figs==[('assets/handbook/'+name+'.png','') for name in expected if specs[name]['kind']=='plot'],
                 rel+': missing, reordered or unrelated handbook plot output')
         siblings = {a:b for parent in main_content.iter() for a,b in zip(parent, list(parent)[1:])}
+        counts['handbook_checkpoints'] += check_step_outputs(
+            main_content, source, lang, rel, specs, site / 'assets/handbook', siblings, require, destination)
         for name,block in zip(expected,blocks):
             handbook_inputs += 1
             kind = specs[name]['kind']
@@ -875,7 +992,7 @@ def main():
             require(previews_here==['map-duet'] and
                     len(linked_cases)==len(set(linked_cases))==7 and set(linked_cases)==set(example_cases),
                     rel+': missing one of the seven public figure families')
-        require(not re.search(r'\{\{(?:example:|snippet:|preview:|case-gallery|manualhome)',text(main_content)),
+        require(not re.search(r'\{\{(?:example:|snippet:|step:|preview:|case-gallery|manualhome|flagships:)',text(main_content)),
                 rel+': unresolved handbook directive')
     all_html = set(identifiers)
     for lang in LANGUAGES:

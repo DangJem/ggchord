@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5fb0af7d1c8ce9b3ac440e0f5e2ab0f06d62c6d23c4bee016c4d0fbe697e569c",
+  "source_sha256": "a385f821519d55874edfcec0e2392db742e6b07af2c570e6a3a68be07e26b822",
   "blocks": {
     "0": {
       "source_sha256": "606899a8041c85fdc570781925c64941498e1e99912c976bca1ab525830af1ce",
@@ -12,16 +12,26 @@
       "translation": "## 用端点区分邻近的引物标注 {#layers}\n"
     },
     "2": {
+      "source_sha256": "8cdc02ad84d69b4799595d84892c2c42b279376e8f95c3d751bbc195c7032aec",
+      "status": "reviewed",
+      "translation": "先取出这张图使用的随包质粒记录。它提供完整参考长度，并把各类注释放在单独的表中。\n"
+    },
+    "4": {
       "source_sha256": "7f4c4f67878550b64ae4fc123c30d0866e376332cce40c5f34e4acf15a38c630",
       "status": "reviewed",
       "translation": "两条引物记录都叫 T7 Terminator Primer。在名称后附上起点和终点，便能区分它们。每个标签各自指向对应的箭头。同样排列在外侧的酶名则指向切口，58 条选中的切口记录占据 54 个不同边界。\n"
     },
-    "4": {
+    "6": {
+      "source_sha256": "1c8c610c9e084e36dffe7748a0e55236133b84fc8bbbeb2b9c6abb1b7af9debf",
+      "status": "reviewed",
+      "translation": "同一个名字出现两次。对照两段区间，再按打印的端点到图中分辨两个分别定位的引物箭头。\n"
+    },
+    "8": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "5": {
+    "9": {
       "source_sha256": "31d21374063ce09b86c88de75199b985e9226871afc07fcd774489fe43ee357d",
       "status": "reviewed",
       "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称、切口标记和独立的引物层。可以直接复制到新的 R 会话中运行。最后一行按 11 × 9 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"

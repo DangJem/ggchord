@@ -9,6 +9,7 @@ plot <- ggchord(reference) +
   geom_seq_arrow() +
   geom_link_ribbon(data = hit, id = "observed") +
   coord_collinear()
+# @step observed plot plot
 snapshot <- measure_ggchord_layout(plot, width = 160, height = 110,
                                    units = "mm", device = "pdf")
 result <- export_ggchord_layout(

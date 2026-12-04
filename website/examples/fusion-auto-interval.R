@@ -9,4 +9,5 @@ overview <- ggchord(reference) +
   geom_feature(data = features) +
   coord_circular()
 
+# @step overview plot overview
 fusion_magnify_auto(overview, window, level = "feature")

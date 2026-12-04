@@ -8,6 +8,10 @@ The query and subject are already recorded in each alignment row. The two ribbon
 
 {{snippet:case-sankey:inputs}}
 
+Inspect the two input counts. A band between neighbouring columns and a routed band between non-neighbours use different rows. Trace one of each in the finished figure.
+
+{{step:case-sankey:routes-count}}
+
 The adjacent and cross-row tables were selected in the linear view. Here both layers run from the query column to the subject column. Keeping the two sets separate lets the second use a lighter, outlined ribbon without changing its endpoints.
 
 {{snippet:case-sankey:drawing}}

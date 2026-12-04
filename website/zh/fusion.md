@@ -19,3 +19,9 @@
 ## 选择下一步操作 {#shared-guides}
 
 要调整空间、颜色和图例，可看[面板排列与共享图例](fusion-panels-guides.md)。生物学端点详见[跨面板源区间连接](fusion-source-links.md)。同一源窗口的两种显示尺度可看[自动放大与手工对应](fusion-magnification.md)。
+
+## 旗舰图 {#flagships}
+
+从总览里选中的一段出发，先找到展示该区间的基因面板，再读局部碱基。案例展示各面板怎样使用自己的比例尺，以及连接的两端怎样落到具体序列位置。
+
+{{flagships:fusion}}

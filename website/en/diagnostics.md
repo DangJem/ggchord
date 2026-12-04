@@ -10,6 +10,12 @@ Name the ribbon layer `observed` and request its source table. The one row shoul
 
 Measure the same one-ribbon plot for a 160 × 110 mm PDF. Export all five stages from that snapshot for the `observed` layer. Each row of the result gives the layer, stage and availability; the geometry comes from that measured layout.
 
+First locate the one ribbon you are diagnosing. Its layer has the ID `observed`. In the full run below the measurement and stage export use that same layer.
+
+{{step:measured-stages:observed}}
+
+Measure the figure and request its five stages. The final table reports whether each stage can be inspected for this layer.
+
 {{example:measured-stages}}
 
 | Stage | What to look for |

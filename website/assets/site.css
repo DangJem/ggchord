@@ -566,6 +566,9 @@ main .reference-index-row dd > a > code{overflow-wrap:normal}
 .site-nav-menu .menu-group + .menu-group {border-inline-start:1px solid var(--color-rule);padding-inline-start:8px}
 .site-nav-menu ul {margin:0;padding:0;list-style:none}
 .menu-section-title {display:block;padding:5px 10px;border-bottom:1px solid var(--color-rule);color:var(--text-strong);font-size:.88rem;font-weight:700}
+.flagship-links > .flagship-nav-title {display:flex;align-items:baseline;gap:.35em;margin-top:.45rem;padding-top:.3rem;border-top:1px solid var(--color-rule);font-size:.85em;font-weight:700;color:var(--text-strong)}
+.flagship-guide {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.25rem 1.25rem}
+.flagship-guide ul {margin:.3rem 0 .6rem;padding-inline-start:1.3rem}
 .site-nav-menu a {display:flex;align-items:baseline;gap:.55em;padding:7px 10px;color:var(--text-main);line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
 .site-nav-menu a:is(:hover,:focus-visible,[aria-current]) {background:var(--surface-soft);color:var(--text-strong);text-decoration:underline}
 @media(min-width:992px) {

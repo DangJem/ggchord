@@ -1,5 +1,5 @@
 {
-  "source_sha256": "1b8ee06d619de96477815acb3f6c629f6acbce537d2e9ae7b837bedb5ed731db",
+  "source_sha256": "5b3ddd8a0074c3a7d76dec273a8870c737ba8d8a8a90fe74e0ceb42090aba4a7",
   "blocks": {
     "0": {
       "source_sha256": "4e01228fd068c26efd0649d58d17cff15affb57af840d5d4dafce12c859b0a27",
@@ -22,31 +22,36 @@
       "translation": "每条比对记录已有查询端和目标端。两组观测由两个连带层绘制，共用一致性标度；双列布局让每条参考在左右两侧各显示一次。\n"
     },
     "5": {
+      "source_sha256": "251caa15c3a0b5e5649894b9d7cb319097d446fba898dfba852e92245990cef0",
+      "status": "reviewed",
+      "translation": "先看两类输入记录各有多少项。相邻列之间的带和跨越中间列的带来自不同记录。可在成图中各找一条，沿带核对。\n"
+    },
+    "7": {
       "source_sha256": "b9d56f1fcc77fb077a3b95ff36228c14e21df02776892e38db55a3a201f41bd2",
       "status": "reviewed",
       "translation": "相邻与跨行两组记录源自平行行视图的选取。在此两层都从查询列连到目标列。分别绘制后，第二组可用更淡的填色和单独的轮廓，两端仍为原坐标。\n"
     },
-    "8": {
+    "10": {
       "source_sha256": "b6d963d64badb199feb2d17ea0b48cd7806a5f7caf19ac11f66f1340286332c1",
       "status": "reviewed",
       "translation": "## 把名称绑定到正确的副本 {#layers}\n"
     },
-    "9": {
+    "11": {
       "source_sha256": "440d03cf7fab407bca95f04797537dcb82a15f683410ed8c947e1d5ecce80543",
       "status": "reviewed",
       "translation": "同一条 CDS 能在两个副本上出现。标签表用列名和参考号组成显示实例名，将名称锚定在对应基因箭头的尾部。左列标签向左排，右列向右排，中间留给连带。\n"
     },
-    "12": {
+    "14": {
       "source_sha256": "fd7d6aecdde8990bfac552175a3363661b298bd71ce54721f59849b25159cb03",
       "status": "reviewed",
       "translation": "沿两列外侧读 CDS 名称，再顺着一条带穿过列间空隙。每个带端的宽度表示它在本条参考上的跨度。左右两列相同的骨架颜色表示同一条参考的两个显示副本。\n"
     },
-    "13": {
+    "15": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "14": {
+    "16": {
       "source_sha256": "54295cbb9d437d8a0a68d51c65c3d37be6cd6cda64a5ea5537d8519b13c935b6",
       "status": "reviewed",
       "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 10 × 16 英寸画布、144 dpi。\n"

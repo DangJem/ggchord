@@ -1,15 +1,33 @@
-An interval tells you where to look, but its endpoints cannot tell you which letters are there. To show actual bases in a detail panel, give ggchord both the letters and a way to find the source position of each one. This example needs only 24 letters. We will locate their first base on the full reference and then read an eight-base window back from the figure.
+A match can tell us that two intervals correspond. What does the DNA actually say at a particular position in one of them? To answer that question, start with the letters themselves and their address. We will draw a row of 24 bases, open a window on eight of them and check exactly what the detail should read.
 
-## Register the character-to-source correspondence {#register}
+## Give the excerpt an address {#register}
 
-The 24 letters in the script come from the positive strand of OQ646790.1 at 11,006–11,029 bp, at the start of CDS WGH15551.1. The reference is 57,367 bp long. `as_ggchord_alignment()` uses the recorded start and strand to map letters to positions, and `register_ggchord_alignment()` attaches that map to the plot. The first three positions read A, T, G. [See the source case](case-fusion.md#inputs).
+The first 24 letters of CDS WGH15551.1 come from the positive strand of reference OQ646790.1. Name the short string after the CDS. In the source table, `accver` identifies that string and `source_accver` identifies the complete reference on which it was read. Its first base is 11,006, while the reference continues to 57,367 bp. [See this CDS in the six-panel study](case-fusion.md#inputs).
+
+{{step:fusion-character-window:source}}
+
+Now turn the string into one cell per letter. Inspect the first three cells. Column 1 is A at source base 11,006; T and G take the next two addresses. Here there are no gaps and the strand is positive, so each step to the right adds one to the source position.
+
+{{step:fusion-character-window:cells}}
+
+## Draw the row before choosing a window {#overview}
+
+Give the cell table to `ggchord()`. It keeps the source addresses for later queries. `geom_residue()` draws the cells and letters. Read the first three cells against the printed rows above. The horizontal numbers in this overview count columns in the excerpt.
+
+{{step:fusion-character-window:overview}}
 
 ## Read eight actual bases in the detail {#zoom}
 
-Give `level = "residue"` the source window 11,014–11,021 bp. Those eight positions correspond to columns 9–16 in the excerpt. Read ATCCAAGG in the detail panel and trace the same letters in the overview.
+Request source bases 11,014 through 11,021. Counting both ends gives eight bases. The first is eight places to the right of 11,006, so it is column 9; the last is column 16. Read those letters from the data before comparing the two panels.
+
+{{step:fusion-character-window:window}}
+
+## Run the complete example {#complete}
+
+`fusion_magnify_auto()` uses the reference name and the two bounds to find that part of the overview. `level = "residue"` asks for letters. With one column the new panel sits below the original. Follow the leaders from overview columns 9–16 down to the eight enlarged cells. The detail axis gives their source positions and the letters spell ATCCAAGG.
 
 {{example:fusion-character-window}}
 
 ## Decide what to show at export size {#fit}
 
-With `level = "auto"`, the available characters and their measured size help select the detail level. A smaller panel can return to a feature window. A gap occupies an alignment column but has no source residue. A wrapped row has its own display instance. Follow [residue positions](residue-positions.md) to query a specific copy, or trace [the six-panel case](case-fusion.md) from the genome overview to the final base window.
+Use `level = "auto"` when the available space should help decide whether to show letters or features. If the source provides only interval endpoints, those bounds alone cannot recover the DNA between them. An actual alignment may also contain gaps, which occupy a column without consuming a source base. [Follow a gapped or wrapped row](residue-positions.md), or [trace the same CDS through the six-panel case](case-fusion.md).

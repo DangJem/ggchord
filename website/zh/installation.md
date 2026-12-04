@@ -50,3 +50,9 @@ ggplot2::ggsave("first-comparison.pdf", plot = comparison, width = 160, height =
 ## 选择下一种图形 {#choose}
 
 从[两条骨架](chord.md#backbones)逐步搭建多序列图，绘制[单序列圆图](circular.md)，在[比对点图](dotplot.md)上检查匹配，或用 [Fusion](fusion.md)连接总览图和详图。手头已有文件时，可以从[数据与机制](formats.md)开始。
+
+## 旗舰图 {#flagships}
+
+先想一想自己要回答什么问题，再选一幅图。每篇案例从一个具体问题出发，拆开讲解各个图层，最后给出完整代码和成图。
+
+{{flagships:all}}

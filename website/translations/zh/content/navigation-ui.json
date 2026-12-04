@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ff7a58224691cd045a66a9371d0dc99652427d0c0340c5e704f1dde9279f723b",
+  "source_sha256": "abb7aa6f4729895c101e2f36b2a6738a8b8dae35abf83fb4bf01a5f02eb4207d",
   "strings": {
     "language": {
       "source_sha256": "c32944490008f275aff7c23daca5a531a58c48ad795bf1246870b29b2150c0cb",
@@ -70,6 +70,11 @@
       "source_sha256": "b5658fc8edda24f9c94eabac9e536e0a18e3055a8ca255f9d1b8f256ea02a6cc",
       "status": "reviewed",
       "translation": "本页目录"
+    },
+    "flagships": {
+      "source_sha256": "3c1cf7b4fc476cc74602f3395e567f9cd486f062cd85321e46ae0ca443e35140",
+      "status": "reviewed",
+      "translation": "旗舰图"
     }
   }
 }

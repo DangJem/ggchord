@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0ed97dfded098267e7faba996576f0b8d2026b87273b0d276ce59b81c8d87ff6",
+  "source_sha256": "6274cbc6324cd3169bb2c2ad8aeabb4be038429fc27d710724b3d3c3a2ad9628",
   "blocks": {
     "0": {
       "source_sha256": "294a76eafd0fe82864739aad1cb0ff684787e5344c662b3de8dc55ea8b36d26b",
@@ -16,27 +16,47 @@
       "status": "reviewed",
       "translation": "将特征 ID g1 传给 `find_ggchord_loci()`，并在两侧各保留五个碱基。在 100 bp 的参考序列上得到窗口 26–53。按此窗口截取集合后即可查看特征行。\n"
     },
-    "4": {
+    "3": {
+      "source_sha256": "1640557bdac8c799ea18b954cb668a21e38b4432e72d2c3700ad78a36b9a6f51",
+      "status": "reviewed",
+      "translation": "裁切前先看选中了哪个窗口。基因两端各向外延伸了 5 bp。下方最后一张输出表可以对照原始区间和它在窗口中的位置。\n"
+    },
+    "5": {
+      "source_sha256": "cf57f23e1cf2fcd166600150d7721b48c44d836809448a43c7865e4e5008bb20",
+      "status": "reviewed",
+      "translation": "将数据集合裁切到这个窗口，在返回的特征行中对照两列原始坐标与两列局部坐标。\n"
+    },
+    "7": {
       "source_sha256": "76737c49300bbd6ab3a23df86c8a66f2c559b3d59ab778ccc776444cdff43f9d",
       "status": "reviewed",
       "translation": "来源序列第 26 位对应局部位置 1。两个端点各减 25，31–48 就变成了 6–23。输出同时保留原端点、特征 ID 和反链方向。\n"
     },
-    "5": {
+    "8": {
       "source_sha256": "011213dccb1d526984aa9cdbddad8118516482043744bc47a8e3c2152a8f4fea",
       "status": "reviewed",
       "translation": "## 经 CDS 投影蛋白区间 {#cds}\n"
     },
-    "6": {
+    "9": {
       "source_sha256": "a6fbe19a259fab3515c8db2f9fa8a5589599d20f8f3d667ef12bd665fcd2f733",
       "status": "reviewed",
       "translation": "相位为零时，反链第一个密码子从第 48 位读到 46 位。第 2 个氨基酸占据 43–45 bp，第 3 个占据 40–42 bp。因此将氨基酸区间 2–3 投影回去，得到 A 反链上的 40–45 bp。\n"
     },
-    "8": {
+    "10": {
+      "source_sha256": "aed673684b68267fd329c1f29a592c7156cada218840966be6d4b7176fac82b1",
+      "status": "reviewed",
+      "translation": "先按氨基酸单位读输入。第 2–3 个残基沿亲本的翻译方向计数。此 CDS 位于负链，所以沿蛋白质向前走，对应的 DNA 坐标会逐渐减小。再对照下方投影得到的碱基端点。\n"
+    },
+    "12": {
+      "source_sha256": "a25c07b0a10219f8bccd2b00adbb198f8321e0110bff38a3283aae860641860f",
+      "status": "reviewed",
+      "translation": "建立 CDS 模型，再把这段蛋白质区间投影回去。最后一行中的 DNA 端点要与链方向一起读。\n"
+    },
+    "14": {
       "source_sha256": "03af58ea8d468e1d1264b119f4c365ed19810c0f4311b78be73cee01417219b0",
       "status": "reviewed",
       "translation": "## 保留分段并检查翻译的依据 {#segments}\n"
     },
-    "9": {
+    "15": {
       "source_sha256": "da498c524d345c622f3e0bc742fda3d3b1b11a7916a76bb81bf328c50d13c945",
       "status": "reviewed",
       "translation": "分段 CDS 应按转录顺序保留所有注释片段、链向和相位。跨连接点的投影可能得到多个基因组片段。使用 `translate_ggchord_cds()` 取得氨基酸还需真实核苷酸序列，并应记录遗传密码表。带缺口的蛋白 HSP 可能只能确定外侧跨度。需要逐列精确对应时，应使用[字符比对](residue-positions.md)。\n"

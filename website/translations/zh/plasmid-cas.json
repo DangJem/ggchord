@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9f69123fb58cf1c0ac52fd6a3a476f53d4a483cfb8dd29627010aa8f99628818",
+  "source_sha256": "6da3a18c45a684616709ce2f4f460280eef695f96f8a1ace3076e13ff12a3ed4",
   "blocks": {
     "0": {
       "source_sha256": "41f5947109f8336d8f7b46eb40af1dbd16e7298c2c4bb0bfa2135888bbcbfae1",
@@ -12,16 +12,26 @@
       "translation": "## 阅读稀疏的切口标注 {#layers}\n"
     },
     "2": {
+      "source_sha256": "8cdc02ad84d69b4799595d84892c2c42b279376e8f95c3d751bbc195c7032aec",
+      "status": "reviewed",
+      "translation": "先取出这张图使用的随包质粒记录。它提供完整参考长度，并把各类注释放在单独的表中。\n"
+    },
+    "4": {
       "source_sha256": "24961ea0bc77f87ea6f5a931e490faad63df03a19faca58aeb90cb9ce1d9a99f",
       "status": "reviewed",
       "translation": "四条选中的切口各占不同边界，因此各有自己的标签。可以与 [pETDuet-1](plasmid-duet.md) 对读，那张图里多条观测会共用一个边界。两张图使用相同的切口层和标签层，标注疏密的差别来自各自选取的记录。\n"
     },
-    "4": {
+    "6": {
+      "source_sha256": "59a2249f6ce5c70da7b9454b1d3e7bf4d7e9c55351040a028381717a181090b5",
+      "status": "reviewed",
+      "translation": "对照这四行读外圈标注。先读出每行的边界，再在完整圆图上找到相应标签。\n"
+    },
+    "8": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "5": {
+    "9": {
       "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
       "status": "reviewed",
       "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"

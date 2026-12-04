@@ -1,40 +1,65 @@
 {
-  "source_sha256": "da8ad297672fbf34444f5fcbcc66df1ceb1817eeb40ec269c02b626fdb1d468d",
+  "source_sha256": "ec9f6983cf186a681687e57b40ad62049fb330e8eb8772ad0fe2302b49aa4466",
   "blocks": {
     "0": {
-      "source_sha256": "2c1d533a645d5892d948f2eb04439fe915658f943eb9b0b06928d084257d3e9f",
+      "source_sha256": "74e489d86828c8fbb879d1d190879f8ffc5d57ae52db99bd28b6b86b7176d29d",
       "status": "reviewed",
-      "translation": "一个区间能告诉你该往哪里找，只看起点和终点却推不出中间的字母。要让局部面板真正显示碱基，需要提供字母，还要知道怎样从每个字母找到它在参考序列上的位置。本例只需 24 个字母。先给第一个碱基在全长序列上定位，再从画出的图中读出一段 8 个碱基的窗口。\n"
+      "translation": "一条比对记录可以告诉我们，两段区间相互对应。那么，在其中一条序列上，某个位置究竟是什么碱基？要回答这个问题，需要同时知道字母及其在原参考序列上的地址。我们先画出连续的 24 个碱基，再从中放大 8 个，最后核对详图里究竟该读到什么。\n"
     },
     "1": {
-      "source_sha256": "d183b47d840f6a71c8a58e0864a2e6e7572dedc545b3382a5ffdb4428fca864d",
+      "source_sha256": "7fb7cfddb5626c7ce0bf78753d380f72d5c8ffbe15cad61e8a1037e810463843",
       "status": "reviewed",
-      "translation": "## 登记字符到源坐标的对应 {#register}\n"
+      "translation": "## 给这段序列标明出处 {#register}\n"
     },
     "2": {
-      "source_sha256": "f79d97722bf8bf8a72adfbe8c5f04a13109e8186d0cc287b92fae08956a908b3",
+      "source_sha256": "f93b521ca1bd797b34f6f8a4503b3b7a633fa6de365d0ae2b060a6a46d7debd5",
       "status": "reviewed",
-      "translation": "脚本中的 24 个字母取自 OQ646790.1 正链的 11,006–11,029 bp，是 CDS WGH15551.1 的开头。完整参考长 57,367 bp。`as_ggchord_alignment()` 根据记录的起点和链向建立字母与位置的对应，`register_ggchord_alignment()` 将这份对应关系登记到图中。前三位分别是 A、T、G。[查阅来源案例](case-fusion.md#inputs)。\n"
-    },
-    "3": {
-      "source_sha256": "f2f17c2db30001cda15bb27a9df3e7448d2f016afc16f3547ddbb094c3a808e2",
-      "status": "reviewed",
-      "translation": "## 在详图中读出八个真实碱基 {#zoom}\n"
+      "translation": "CDS WGH15551.1 的开头 24 个字母来自参考序列 OQ646790.1 的正链。我们用 CDS 的名字给短序列命名。来源表中，`accver` 标识这段短序列，`source_accver` 标识读出它的完整参考序列。这段序列从第 11,006 个碱基开始，而整条参考序列长 57,367 bp。[在六面板案例中查看这段 CDS](case-fusion.md#inputs)。\n"
     },
     "4": {
-      "source_sha256": "cc1b243cc16deac975cd41104f0d85e641b2270eba2ab545330705309db0836d",
+      "source_sha256": "9aac824c23dcd584dd27a49c63aead37674b91dfc820afecf010a90067d99e8f",
       "status": "reviewed",
-      "translation": "给 `level = \"residue\"` 指定源窗口 11,014–11,021 bp，它对应摘录的第 9–16 列。详图显示 ATCCAAGG，可在总览中逐个找到相同的八个字母。\n"
+      "translation": "接下来，把字母串拆成逐格记录。看最先打印的三格：第 1 列是 A，位于参考序列的第 11,006 个碱基；后面两个地址依次是 T 和 G。这段序列位于正链且没有空位，所以每向右移动一格，来源位置就加一。\n"
     },
     "6": {
-      "source_sha256": "993fc7bf2b8568d7e1a63216c40f020e95847f7c31ad8dd12e0917cd02ed3ed4",
+      "source_sha256": "ca0dace0e33fdbe211b572446f231cd9f935869b312f073c1fc920d4bf2689dd",
       "status": "reviewed",
-      "translation": "## 按导出尺寸决定详图层次 {#fit}\n"
+      "translation": "## 先画出整行字母 {#overview}\n"
     },
     "7": {
-      "source_sha256": "4a48d2e81b446350c2a9d016420873daf9bb60b4cf6324e41d12ddadb0c2aac1",
+      "source_sha256": "ecc4e944382caf6dae6b81ec13e2807bfc4c9b6ecfc225207e8aee82ac224f8f",
       "status": "reviewed",
-      "translation": "采用 `level = \"auto\"` 时，可用字符和实测字形大小共同用于选择详图层次；较小的面板可能回到特征窗口。缺口占据比对列，却没有对应的源残基。换行后每个显示行各有实例。可按[残基位置](residue-positions.md)查询特定副本，也可沿[六面板案例](case-fusion.md)从基因组总览一直追踪到最后的碱基窗口。\n"
+      "translation": "把逐格记录交给 `ggchord()`，之后查询时仍能用到每一格的来源地址。`geom_residue()` 画出格子及其中的字母。先从左向右读前三格，与上方打印的三条记录对照。此时横轴上的数字是字母在这段短序列中的列号。\n"
+    },
+    "9": {
+      "source_sha256": "f2f17c2db30001cda15bb27a9df3e7448d2f016afc16f3547ddbb094c3a808e2",
+      "status": "reviewed",
+      "translation": "## 在详图中读出八个碱基 {#zoom}\n"
+    },
+    "10": {
+      "source_sha256": "322e79373a30a779aa378a93622af6175262ba67a4a0225eb945a2ed5b1ce1ab",
+      "status": "reviewed",
+      "translation": "选择参考序列上的 11,014 至 11,021 bp。首尾都算，一共 8 个碱基。第一个地址比 11,006 大 8，所以它在短序列的第 9 列，终点在第 16 列。先从数据中读出这些字母，稍后就能对照两幅图。\n"
+    },
+    "12": {
+      "source_sha256": "3b8609f97c9f42c5680a0f295769e23805df0127f66e717f75b8304b15ab08bb",
+      "status": "reviewed",
+      "translation": "## 运行完整示例 {#complete}\n"
+    },
+    "13": {
+      "source_sha256": "3114d4c43d87c53396cc7b39b0bd00f45ebb863490368f81b60d263a8c26b75a",
+      "status": "reviewed",
+      "translation": "`fusion_magnify_auto()` 按参考序列的名字和两个端点在原图中找到这个区间。`level = \"residue\"` 要求显示字母。布局设为一列，详图就排在原图下方。沿引线从上图的第 9–16 列看到下图放大的八格。下图横轴给出它们在参考序列上的位置，从左向右应读出 ATCCAAGG。\n"
+    },
+    "15": {
+      "source_sha256": "993fc7bf2b8568d7e1a63216c40f020e95847f7c31ad8dd12e0917cd02ed3ed4",
+      "status": "reviewed",
+      "translation": "## 根据导出尺寸决定显示内容 {#fit}\n"
+    },
+    "16": {
+      "source_sha256": "9ccb078d5f566ce4bc7ad10cb86b74393c1c6efc1b90d83ccd6a36da1cdfc0e7",
+      "status": "reviewed",
+      "translation": "如果希望依据实际可用的空间决定显示字母还是特征，可使用 `level = \"auto\"`。如果输入只记录区间端点，光靠这两个数字无法推算中间的 DNA 字母。真实比对中还可能有空位，它占用一列，却不消耗来源序列中的碱基。[查看带空位或换行的行](residue-positions.md)，或[在六面板案例中逐层找到同一段 CDS](case-fusion.md)。\n"
     }
   }
 }

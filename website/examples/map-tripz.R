@@ -10,6 +10,7 @@ features <- features |>
   mutate(outer_label = if_else(label == "tet operator", label, NA_character_),
     label = if_else(is.na(outer_label), label, NA_character_))
 
+# @step check data filter(features, !is.na(outer_label)) |> select(outer_label, label, start, end)
 # @section draw
 source("plasmid/features.R")
 source("plasmid/outside.R")

@@ -2,9 +2,17 @@ This 9,288 bp reference has nineteen interval features and only four selected cu
 
 ## Read a sparse ring of cut labels {#layers}
 
+Start with the bundled record for this plasmid. It contains the reference length and separate annotation tables used by the drawing.
+
+{{snippet:map-cas:inputs}}
+
 Each selected cut occurs at a different boundary, so each gets its own label. Compare this with [pETDuet-1](plasmid-duet.md), where several observations share a boundary. The two maps use the same cut and label layers; their different densities come from the records selected for each figure.
 
 {{snippet:plasmid-cuts:cut-layers}}
+
+Use these four rows as a reading key for the outer callouts. Read the boundary in each row, then locate the corresponding label on the full circle.
+
+{{step:map-cas:check}}
 
 ## Complete code and figure {#map}
 

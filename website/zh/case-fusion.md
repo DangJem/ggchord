@@ -20,6 +20,10 @@
 
 {{snippet:case-fusion:connections}}
 
+每行读一对面板名，计数告诉你应在这两幅图之间找到多少条区间连接。D→E 和 E→F 使用放大窗口，可以沿边框与引线辨认。
+
+{{step:case-fusion:panel-pairs}}
+
 <a id="reading"></a>
 
 D 中选定的 HSP 在 OQ646790.1 上跨 11,415–13,891 bp。E 向两端各扩展 800 bp，显示 10,615–14,691 bp。顺虚线到 F，可以读出 CDS 开头 11,006–11,065 bp 的 60 个碱基。每一步都对应不同的放大尺度。

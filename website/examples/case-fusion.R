@@ -130,6 +130,7 @@ connections <- bind_rows(
   mutate(study$relation_ac, qpanel_path = "chord", spanel_path = "radial"),
   mutate(study$relation_cd, qpanel_path = "radial", spanel_path = "center")
 )
+# @step panel-pairs data count(connections, qpanel_path, spanel_path)
 # @section assembly
 draw_fusion <- function(panel_layout = areas, linear_gap = 27, context_gap = 33,
                         zoom_gap = 36, zoom_top = 0.26, zoom_axis_offset = 2.2,
@@ -163,7 +164,7 @@ draw_fusion <- function(panel_layout = areas, linear_gap = 27, context_gap = 33,
     labs(title = "E  |  Local zoom", subtitle = "Source windows + 800 bp flanks")
 
   # Fixed aspect keeps the bordered cells square. The source ruler shares their frame.
-  bases <- ggplot(cells, aes(alignment_column, accver, label = symbol)) +
+  bases <- ggchord(cells) +
     geom_residue(aes(fill = symbol), size = residue_size, fontface = "bold",
       cell_colour = "#64566F", cell_linewidth = 0.24,
       overflow = "error", show.legend = FALSE) +
@@ -189,7 +190,6 @@ draw_fusion <- function(panel_layout = areas, linear_gap = 27, context_gap = 33,
       plot.title = element_text(size = 16, face = "bold", hjust = 0.5),
       plot.subtitle = element_text(size = 10, colour = "#52646A", hjust = 0.5),
       plot.margin = margin(3, 5, 3, 5))
-  bases <- register_ggchord_alignment(bases, cells)
 
   views <- list(chord = chord, linear = linear, radial = radial,
                 center = center, zoom = zoom, bases = bases)
