@@ -411,8 +411,8 @@ body[data-page=index] footer .project-resources{margin-inline-start:auto}
 .home-module[data-module=multi-sequence] .home-module-art{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px
 }
-.home-preview{min-width:0;margin:0;--art-height:clamp(155px,23vh,245px)}
-.home-module:not([data-module=multi-sequence]) .home-preview{--art-height:clamp(180px,26vh,288px)}
+.home-preview{min-width:0;margin:0;--art-height:clamp(155px,min(23vh,12.5vw),245px)}
+.home-module:not([data-module=multi-sequence]) .home-preview{--art-height:clamp(180px,min(26vh,14.4vw),288px)}
 .home-preview figcaption{padding-bottom:4px;font-size:.96rem;line-height:1.35;font-weight:650}
 .home-case{color:var(--text-strong);text-decoration-color:var(--nav-start-edge);text-underline-offset:.18em}
 .home-case:hover{color:var(--color-brand)}
@@ -443,8 +443,8 @@ body[data-page=index] footer .project-resources{margin-inline-start:auto}
 }
 @media(min-width:1200px) and (max-height:800px){
   .home-introduction h1{font-size:clamp(1.625rem,2.07vw,1.8125rem)}
-  .home-preview{--art-height:clamp(114px,17vh,138px)}
-  .home-module:not([data-module=multi-sequence]) .home-preview{--art-height:clamp(135px,20vh,160px)}
+  .home-preview{--art-height:clamp(110px,15.8vh,136px)}
+  .home-module:not([data-module=multi-sequence]) .home-preview{--art-height:clamp(128px,18.8vh,155px)}
 }
 @media(max-width:1000px){
   .home-module[data-module=multi-sequence] .home-module-art{grid-template-columns:repeat(2,minmax(0,1fr))}
