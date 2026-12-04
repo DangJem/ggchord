@@ -1,0 +1,17 @@
+"task","n","engine","layer_rows","marks"
+"arrows",24,"ggchord",1752,24
+"arrows",24,"gggenes",24,24
+"arrows",120,"ggchord",8760,120
+"arrows",120,"gggenes",120,120
+"collinear",24,"ggchord",192,24
+"collinear",24,"gggenomes",24,24
+"collinear",120,"ggchord",960,120
+"collinear",120,"gggenomes",120,120
+"chord",24,"ggchord",4800,24
+"chord",24,"circlize",NA,24
+"chord",120,"ggchord",24000,120
+"chord",120,"circlize",NA,120
+"dotplot",64,"ggchord",64,64
+"dotplot",64,"ggplot2",64,64
+"dotplot",1024,"ggchord",1024,1024
+"dotplot",1024,"ggplot2",1024,1024

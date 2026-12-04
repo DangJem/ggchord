@@ -1,0 +1,15 @@
+R version 4.6.0 (2026-04-24)
+Darwin 27.2.0 arm64
+69f35a2b3512d7ced85c0db96e7b46ad5e84a83e
+package source SHA256 f0503f427f92e6cfc786296fc5e512dc620875e40e6c42b392ec64aae111fdf4
+ggchord 0.50.0
+ggplot2 4.0.3
+gggenes 0.7.0
+gggenomes 1.2.0
+circlize 0.4.18
+ragg 1.5.2
+png 0.1.9
+GenomicRanges 1.64.0
+IRanges 2.46.0
+S4Vectors 0.50.3
+Biostrings 2.80.2

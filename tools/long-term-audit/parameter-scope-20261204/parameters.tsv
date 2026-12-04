@@ -1,0 +1,979 @@
+api	package	group	parameter	default	decision	scope	reason
+ggchord	ggchord	construct	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+ggchord	ggchord	construct	mapping	aes()	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+ggchord	ggchord	construct	...		reserved	empty	当前构造器要求此处留空。
+ggchord_data	ggchord	construct	sequences		keep	registered object	定义数据集合、图层身份或整个绘图对象。
+ggchord_data	ggchord	construct	features	list()	keep	registered object	定义数据集合、图层身份或整个绘图对象。
+ggchord_data	ggchord	construct	links	list()	keep	registered object	定义数据集合、图层身份或整个绘图对象。
+ggchord_data	ggchord	construct	tracks	list()	keep	registered object	定义数据集合、图层身份或整个绘图对象。
+ggchord_data	ggchord	construct	alignments	list()	keep	registered object	定义数据集合、图层身份或整个绘图对象。
+layer_id	ggchord	construct	layer		keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+layer_id	ggchord	construct	id		keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+coord_chord	ggchord	coord	start_angle	0	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_chord	ggchord	coord	direction	"""counterclockwise"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_chord	ggchord	coord	xlim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_chord	ggchord	coord	ylim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_chord	ggchord	coord	expand	FALSE	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_chord	ggchord	coord	clip	"""on"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_chord	ggchord	coord	fit	"""geometry"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_circular	ggchord	coord	start_angle	0	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_circular	ggchord	coord	direction	"""clockwise"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_circular	ggchord	coord	xlim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_circular	ggchord	coord	ylim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_circular	ggchord	coord	expand	FALSE	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_circular	ggchord	coord	clip	"""on"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_circular	ggchord	coord	fit	"""geometry"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_collinear	ggchord	coord	axis	"""x"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_collinear	ggchord	coord	ratio	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_collinear	ggchord	coord	xlim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_collinear	ggchord	coord	ylim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_collinear	ggchord	coord	expand	FALSE	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_collinear	ggchord	coord	clip	"""on"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_collinear	ggchord	coord	fit	"""geometry"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_radial_synteny	ggchord	coord	start_angle	0	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_radial_synteny	ggchord	coord	direction	"""clockwise"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_radial_synteny	ggchord	coord	xlim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_radial_synteny	ggchord	coord	ylim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_radial_synteny	ggchord	coord	expand	FALSE	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_radial_synteny	ggchord	coord	clip	"""on"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_radial_synteny	ggchord	coord	fit	"""geometry"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_sankey	ggchord	coord	axis	"""y"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_sankey	ggchord	coord	ratio	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_sankey	ggchord	coord	xlim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_sankey	ggchord	coord	ylim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_sankey	ggchord	coord	expand	FALSE	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_sankey	ggchord	coord	clip	"""on"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_sankey	ggchord	coord	fit	"""geometry"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_dotplot	ggchord	coord	ratio	1	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_dotplot	ggchord	coord	xlim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_dotplot	ggchord	coord	ylim	NULL	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_dotplot	ggchord	coord	expand	FALSE	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_dotplot	ggchord	coord	clip	"""on"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+coord_dotplot	ggchord	coord	fit	"""geometry"""	keep	coordinate system	此选项控制整幅投影或视口，参考间差异可使用序列布局。
+facet_null	ggplot2	facet	shrink	TRUE	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	facets		keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	nrow	NULL	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	ncol	NULL	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	scales	"""fixed"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	space	"""fixed"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	shrink	TRUE	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	labeller	"""label_value"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	as.table	TRUE	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	switch	deprecated()	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	drop	TRUE	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	dir	"""h"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	strip.position	"""top"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	axes	"""margins"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_wrap	ggplot2	facet	axis.labels	"""all"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	rows	NULL	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	cols	NULL	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	scales	"""fixed"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	space	"""fixed"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	shrink	TRUE	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	labeller	"""label_value"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	as.table	TRUE	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	switch	NULL	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	drop	TRUE	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	margins	FALSE	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	axes	"""margins"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	axis.labels	"""all"""	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+facet_grid	ggplot2	facet	facets	deprecated()	keep	native ggplot2 facet	保持 ggplot2 原生分面的面板、轴和标签控制。
+layout_sequences	ggchord	layout	order	NULL	dedicated	source / window table	已有排列、锚点或显示窗口的专用结构；匹配规则由该参数自己的契约决定。
+layout_sequences	ggchord	layout	orientation	1	supported	sequence	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_sequences	ggchord	layout	length_mode	"""proportional"""	keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+layout_sequences	ggchord	layout	angular_gap	NULL	supported	sequence	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_sequences	ggchord	layout	row_gap	NULL	supported	sequence	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_sequences	ggchord	layout	segment_gap	NULL	defer	adjacent pair	两段共用的间隙需要规定由前一段、后一段还是一个区间对作键。
+layout_sequences	ggchord	layout	column_gap	NULL	keep	coordinate frame	一个投影共用一个中心孔或两列共用一个间距。
+layout_sequences	ggchord	layout	radius	NULL	supported	sequence	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_sequences	ggchord	layout	inner_radius	NULL	keep	coordinate frame	一个投影共用一个中心孔或两列共用一个间距。
+layout_sequences	ggchord	layout	curvature	NULL	supported	sequence	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_sequences	ggchord	layout	align	NULL	keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+layout_sequences	ggchord	layout	anchor	NULL	dedicated	source / window table	已有排列、锚点或显示窗口的专用结构；匹配规则由该参数自己的契约决定。
+layout_sequences	ggchord	layout	windows	NULL	dedicated	source / window table	已有排列、锚点或显示窗口的专用结构；匹配规则由该参数自己的契约决定。
+layout_dotplot	ggchord	layout	x_order	NULL	dedicated	axis ordering	列表给出轴的完整顺序，逐项标量覆盖不适用。
+layout_dotplot	ggchord	layout	y_order	NULL	dedicated	axis ordering	列表给出轴的完整顺序，逐项标量覆盖不适用。
+layout_dotplot	ggchord	layout	x_orientation	1	supported	axis	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_dotplot	ggchord	layout	y_orientation	1	supported	axis	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_dotplot	ggchord	layout	x_gap	0	supported	axis	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_dotplot	ggchord	layout	y_gap	0	supported	axis	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+suggest_sequence_layout	ggchord	layout	sequences		keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+suggest_sequence_layout	ggchord	layout	links		keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+suggest_sequence_layout	ggchord	layout	order	NULL	keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+suggest_sequence_layout	ggchord	layout	reference	NULL	keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+suggest_sequence_layout	ggchord	layout	weight	"""aligned_length"""	keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+suggest_sequence_layout	ggchord	layout	min_support	0.1	keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+geom_seq	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq	ggchord	geom	geometry	"""auto"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_seq	ggchord	geom	thickness	1	supported	sequence	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+geom_seq	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_seq	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq_label	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq_label	ggchord	geom	anchor	"""middle"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_seq_label	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label	ggchord	geom	label_layout	"layout_label_fixed(orientation = ""horizontal"", offset = 3)"	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label	ggchord	geom	leader	"""auto"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_seq_label	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_seq_label	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label	ggchord	geom	show.legend	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label_center	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq_label_center	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq_label_center	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label_center	ggchord	geom	label_layout	"layout_label_fixed(orientation = ""horizontal"", offset = 0)"	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label_center	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_seq_label_center	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label_center	ggchord	geom	show.legend	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label_center	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_label_center	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_break	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq_break	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq_break	ggchord	geom	mark	"""slash"""	keep	layer	跨窗口改变断裂符型目前可拆层；保持已有形状与图层语义。
+geom_seq_break	ggchord	geom	size	2	priority	source / instance	断口印记大小具有物理单位，可按窗口或参考控制；当前可拆层。
+geom_seq_break	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_break	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_seq_break	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_break	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_break	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_break	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_feature	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_feature	ggchord	geom	location	"""auto"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_feature	ggchord	geom	shape	NULL	dedicated	aesthetic	固定轮廓由 geom 定义；资料驱动的轮廓使用 shape 映射及标度。
+geom_feature	ggchord	geom	thickness	2	supported	strand	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+geom_feature	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature	ggchord	geom	position	ggplot2::waiver()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_feature	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_gene	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_gene	ggchord	geom	shape	"""arrow_flush"""	dedicated	aesthetic	固定轮廓由 geom 定义；资料驱动的轮廓使用 shape 映射及标度。
+geom_gene	ggchord	geom	thickness	2	supported	strand	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+geom_gene	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene	ggchord	geom	position	ggplot2::waiver()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_gene	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_primer	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_primer	ggchord	geom	shape	"""arrow_arc"""	dedicated	aesthetic	固定轮廓由 geom 定义；资料驱动的轮廓使用 shape 映射及标度。
+geom_primer	ggchord	geom	thickness	2	supported	strand	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+geom_primer	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer	ggchord	geom	position	ggplot2::waiver()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_primer	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_region	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq_region	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq_region	ggchord	geom	shape	"""block"""	dedicated	aesthetic	固定轮廓由 geom 定义；资料驱动的轮廓使用 shape 映射及标度。
+geom_seq_region	ggchord	geom	thickness	2	supported	strand	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+geom_seq_region	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_region	ggchord	geom	position	ggplot2::waiver()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_region	ggchord	geom	alpha	0.25	dedicated	aesthetic	逐观测透明度使用 alpha 映射。
+geom_seq_region	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_seq_region	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_region	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_region	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_region	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature_label	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_feature_label	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_feature_label	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature_label	ggchord	geom	anchor_layer	auto_anchor()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature_label	ggchord	geom	anchor	"""auto"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_feature_label	ggchord	geom	position	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature_label	ggchord	geom	label_layout	ggplot2::waiver()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature_label	ggchord	geom	leader	"""auto"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_feature_label	ggchord	geom	outer_size	NULL	keep	label style	同一批外围标签的固定字号；可拆标签层或使用对应的文字样式。
+geom_feature_label	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_feature_label	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature_label	ggchord	geom	show.legend	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature_label	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature_label	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_feature_label	ggchord	geom	repeats	"""individual"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_gene_label	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_gene_label	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_gene_label	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene_label	ggchord	geom	anchor_layer	auto_anchor()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene_label	ggchord	geom	anchor	"""middle"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_gene_label	ggchord	geom	position	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene_label	ggchord	geom	label_layout	ggplot2::waiver()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene_label	ggchord	geom	leader	"""auto"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_gene_label	ggchord	geom	outer_size	NULL	keep	label style	同一批外围标签的固定字号；可拆标签层或使用对应的文字样式。
+geom_gene_label	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_gene_label	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene_label	ggchord	geom	show.legend	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene_label	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_gene_label	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer_label	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_primer_label	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_primer_label	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer_label	ggchord	geom	anchor_layer	auto_anchor()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer_label	ggchord	geom	anchor	"""head"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_primer_label	ggchord	geom	position	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer_label	ggchord	geom	label_layout	ggplot2::waiver()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer_label	ggchord	geom	leader	"""auto"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_primer_label	ggchord	geom	outer_size	NULL	keep	label style	同一批外围标签的固定字号；可拆标签层或使用对应的文字样式。
+geom_primer_label	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_primer_label	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer_label	ggchord	geom	show.legend	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer_label	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_primer_label	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_site	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_site	ggchord	geom	shape	"""tick"""	dedicated	aesthetic	固定轮廓由 geom 定义；资料驱动的轮廓使用 shape 映射及标度。
+geom_site	ggchord	geom	size	2	dedicated	aesthetic	逐观测大小使用 size 映射。
+geom_site	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site	ggchord	geom	position	ggplot2::waiver()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_site	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_restriction_site	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_restriction_site	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_restriction_site	ggchord	geom	shape	"""cut"""	dedicated	aesthetic	固定轮廓由 geom 定义；资料驱动的轮廓使用 shape 映射及标度。
+geom_restriction_site	ggchord	geom	size	2	dedicated	aesthetic	逐观测大小使用 size 映射。
+geom_restriction_site	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_restriction_site	ggchord	geom	position	ggplot2::waiver()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_restriction_site	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_restriction_site	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_restriction_site	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_restriction_site	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_restriction_site	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site_label	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_site_label	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_site_label	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site_label	ggchord	geom	anchor_layer	auto_anchor()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site_label	ggchord	geom	position	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site_label	ggchord	geom	label_layout	ggplot2::waiver()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site_label	ggchord	geom	leader	"""auto"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_site_label	ggchord	geom	outer_size	NULL	keep	label style	同一批外围标签的固定字号；可拆标签层或使用对应的文字样式。
+geom_site_label	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_site_label	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site_label	ggchord	geom	show.legend	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site_label	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_site_label	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_line	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_link_line	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_link_line	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_line	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_line	ggchord	geom	route	"""curve"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_link_line	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_link_line	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_line	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_line	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_line	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_ribbon	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_link_ribbon	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_link_ribbon	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_ribbon	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_ribbon	ggchord	geom	route	"""curve"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_link_ribbon	ggchord	geom	fill_mode	"""solid"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_link_ribbon	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_link_ribbon	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_ribbon	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_ribbon	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_ribbon	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_link_ribbon	ggchord	geom	gap	0.4	supported	sequence	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+geom_link_ribbon	ggchord	geom	avoid	"""none"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_link_ribbon	ggchord	geom	avoid_strength	0.5	defer	relationship	平滑程度影响一条关系的两端和沿程；在端点与整条关系间先定义明确的作用域。
+geom_alignment_segment	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_alignment_segment	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_alignment_segment	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_alignment_segment	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_alignment_segment	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_alignment_segment	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_alignment_segment	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_alignment_segment	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_alignment_segment	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_residue	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_residue	ggchord	geom	representation	"""tile_text"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_residue	ggchord	geom	overflow	"""tile"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_residue	ggchord	geom	line_width	NULL	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_residue	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_residue	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue	ggchord	geom	show.legend	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_text	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_residue_text	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_residue_text	ggchord	geom	overflow	"""hide"""	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_residue_text	ggchord	geom	line_width	NULL	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_residue_text	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_text	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_text	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_residue_text	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_text	ggchord	geom	show.legend	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_text	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_text	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_tile	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_residue_tile	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_residue_tile	ggchord	geom	line_width	NULL	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_residue_tile	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_tile	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_tile	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_residue_tile	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_tile	ggchord	geom	show.legend	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_tile	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_residue_tile	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track	ggchord	geom	geom	"""point"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track	ggchord	geom	stat	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track	ggchord	geom	position	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track	ggchord	geom	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_track	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_point	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_point	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_point	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_point	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_point	ggchord	geom	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_point	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_track_point	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_point	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_point	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_point	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_line	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_line	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_line	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_line	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_line	ggchord	geom	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_line	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_track_line	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_line	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_line	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_line	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_path	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_path	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_path	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_path	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_path	ggchord	geom	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_path	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_track_path	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_path	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_path	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_path	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_step	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_step	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_step	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_step	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_step	ggchord	geom	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_step	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_track_step	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_step	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_step	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_step	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_col	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_col	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_col	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_col	ggchord	geom	position	"""stack"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_col	ggchord	geom	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_col	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_track_col	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_col	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_col	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_col	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_bar	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_bar	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_bar	ggchord	geom	stat	"""count"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_bar	ggchord	geom	position	"""stack"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_bar	ggchord	geom	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_bar	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_track_bar	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_bar	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_bar	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_bar	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_area	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_area	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_area	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_area	ggchord	geom	position	"""stack"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_area	ggchord	geom	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_area	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_track_area	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_area	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_area	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_area	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_tile	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_tile	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_tile	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_tile	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_tile	ggchord	geom	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_tile	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_track_tile	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_tile	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_tile	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_tile	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_interval	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_interval	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_track_interval	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_interval	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_interval	ggchord	geom	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_interval	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_track_interval	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_interval	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_interval	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_track_interval	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+annotation_seq_scalebar	ggchord	annotation	length		keep	one scale bar	每个比例尺标注选择一个位置和度量，多个比例尺分别声明。
+annotation_seq_scalebar	ggchord	annotation	sequence	NULL	keep	one scale bar	每个比例尺标注选择一个位置和度量，多个比例尺分别声明。
+annotation_seq_scalebar	ggchord	annotation	instance	NULL	keep	one scale bar	每个比例尺标注选择一个位置和度量，多个比例尺分别声明。
+annotation_seq_scalebar	ggchord	annotation	location	"""bottomleft"""	keep	one scale bar	每个比例尺标注选择一个位置和度量，多个比例尺分别声明。
+annotation_seq_scalebar	ggchord	annotation	label	NULL	keep	one scale bar	每个比例尺标注选择一个位置和度量，多个比例尺分别声明。
+annotation_seq_scalebar	ggchord	annotation	height	1	keep	one scale bar	每个比例尺标注选择一个位置和度量，多个比例尺分别声明。
+annotation_seq_scalebar	ggchord	annotation	text_size	3	keep	one scale bar	每个比例尺标注选择一个位置和度量，多个比例尺分别声明。
+annotation_seq_scalebar	ggchord	annotation	colour	"""black"""	keep	one scale bar	每个比例尺标注选择一个位置和度量，多个比例尺分别声明。
+annotation_seq_scalebar	ggchord	annotation	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+layout_label_fixed	ggchord	label_layout	orientation	"""feature"""	defer	label	逐项文字方向可用 angle 映射或分层；自动与切线排版还要协调旋转和防倒置。
+layout_label_fixed	ggchord	label_layout	side	"""positive"""	priority	source / instance	每个显示副本可以独立标在骨架一侧；当前可拆标签层指定侧别。
+layout_label_fixed	ggchord	label_layout	offset	1	supported	fixed-label	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_label_fixed	ggchord	label_layout	along	0	supported	fixed-label	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_label_fixed	ggchord	label_layout	overlap	"""allow"""	keep	label strategy	该标签策略的方位、碰撞或回退规则；不同规则可用不同标签层。
+layout_label_fixed	ggchord	label_layout	fit	"""none"""	keep	label strategy	该标签策略的方位、碰撞或回退规则；不同规则可用不同标签层。
+layout_label_fixed	ggchord	label_layout	wrap	NULL	keep	label strategy	该标签策略的方位、碰撞或回退规则；不同规则可用不同标签层。
+layout_label_repel	ggchord	label_layout	region	"""adjacent"""	keep	label strategy	该标签策略的方位、碰撞或回退规则；不同规则可用不同标签层。
+layout_label_repel	ggchord	label_layout	fallback	character()	keep	label strategy	该标签策略的方位、碰撞或回退规则；不同规则可用不同标签层。
+layout_label_repel	ggchord	label_layout	arrangement	"""auto"""	keep	label strategy	该标签策略的方位、碰撞或回退规则；不同规则可用不同标签层。
+layout_label_repel	ggchord	label_layout	orientation	"""auto"""	defer	label	逐项文字方向可用 angle 映射或分层；自动与切线排版还要协调旋转和防倒置。
+layout_label_repel	ggchord	label_layout	side	"""both"""	keep	label strategy	该标签策略的方位、碰撞或回退规则；不同规则可用不同标签层。
+layout_label_repel	ggchord	label_layout	offset	1	supported	fixed-label	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_label_repel	ggchord	label_layout	padding	1	defer	overlapping labels	两个文字框共同决定净距，需先规定不同间距的合并方式。
+layout_label_repel	ggchord	label_layout	fit	"""none"""	keep	label strategy	该标签策略的方位、碰撞或回退规则；不同规则可用不同标签层。
+layout_label_repel	ggchord	label_layout	wrap	NULL	keep	label-fitting policy	单层的适配或回退策略；不同类别可用独立的标签层。
+layout_label_repel	ggchord	label_layout	max_lines	2	keep	label-fitting policy	单层的适配或回退策略；不同类别可用独立的标签层。
+layout_label_repel	ggchord	label_layout	min_size	1.5	keep	label-fitting policy	单层的适配或回退策略；不同类别可用独立的标签层。
+layout_label_repel	ggchord	label_layout	overflow	"""report"""	keep	label strategy	该标签策略的方位、碰撞或回退规则；不同规则可用不同标签层。
+stat_coverage	ggchord	stat	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+stat_coverage	ggchord	stat	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+stat_coverage	ggchord	stat	geom	"""track_col"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_coverage	ggchord	stat	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_coverage	ggchord	stat	binwidth	NULL	candidate	source	不同长度的参考可能需要不同的源单位窗口宽度。现有 windows 表已经可以逐参考给出区间。
+stat_coverage	ggchord	stat	windows	NULL	keep	statistical definition	定义统计量的边界或取样方式，逐记录替代方案通过观测表提供。
+stat_coverage	ggchord	stat	bounds	"""error"""	keep	statistical definition	定义统计量的边界或取样方式，逐记录替代方案通过观测表提供。
+stat_coverage	ggchord	stat	track	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_coverage	ggchord	stat	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+stat_coverage	ggchord	stat	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_coverage	ggchord	stat	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_coverage	ggchord	stat	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_coverage	ggchord	stat	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_bundle	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+stat_link_bundle	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+stat_link_bundle	ggchord	geom	geom	"""link_ribbon"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_bundle	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_bundle	ggchord	geom	bins	80	keep	relationship aggregation	同一关系有查询与目标两端，分箱、归一化与阈值属于统计方案。
+stat_link_bundle	ggchord	geom	min_bundle	2	keep	relationship aggregation	同一关系有查询与目标两端，分箱、归一化与阈值属于统计方案。
+stat_link_bundle	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+stat_link_bundle	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_bundle	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_bundle	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_bundle	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_density	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+stat_link_density	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+stat_link_density	ggchord	geom	geom	"""link_ribbon"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_density	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_density	ggchord	geom	bins	80	keep	relationship aggregation	同一关系有查询与目标两端，分箱、归一化与阈值属于统计方案。
+stat_link_density	ggchord	geom	normalization	"""none"""	keep	relationship aggregation	同一关系有查询与目标两端，分箱、归一化与阈值属于统计方案。
+stat_link_density	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+stat_link_density	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_density	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_density	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+stat_link_density	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+scale_for	ggchord	scale	scale		keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_for	ggchord	scale	layers	NULL	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_for	ggchord	scale	tracks	NULL	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_for	ggchord	scale	by	"""shared"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_residue	ggchord	scale	alphabet	"""DNA"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_residue	ggchord	scale	name	waiver()	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_residue	ggchord	scale	values	NULL	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_residue	ggchord	scale	na.value	"""#B8C1C5"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_residue	ggchord	scale	guide	"""legend"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_residue	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+track_limits	ggchord	scale	plots		keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+track_limits	ggchord	scale	tracks	NULL	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+guide_seq_axis	ggchord	guide	sequences	NULL	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+guide_seq_axis	ggchord	guide	side	"""positive"""	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+guide_seq_axis	ggchord	guide	angle	"""auto"""	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+guide_seq_axis	ggchord	guide	check.overlap	TRUE	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+guide_seq_axis	ggchord	guide	theme	NULL	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+guide_seq_axis	ggchord	guide	gap	NULL	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+guide_seq_axis	ggchord	guide	orientation	"""auto"""	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+guide_track_axis	ggchord	guide	position	"""start"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+guide_track_axis	ggchord	guide	sequences	NULL	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+guide_track_axis	ggchord	guide	angle	waiver()	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+guide_track_axis	ggchord	guide	check.overlap	FALSE	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+guide_track_axis	ggchord	guide	theme	NULL	keep	guide	按该 guide 的选择器及标注规则控制；可按其接受的域给出选择集。
+theme_ggchord	ggchord	theme	base_size	11	keep	theme	控制全图非数据外观；每个面板可使用独立 theme。
+theme_ggchord	ggchord	theme	base_family	""""""	keep	theme	控制全图非数据外观；每个面板可使用独立 theme。
+theme_ggchord_minimal	ggchord	theme	base_size	11	keep	theme	控制全图非数据外观；每个面板可使用独立 theme。
+theme_ggchord_minimal	ggchord	theme	base_family	""""""	keep	theme	控制全图非数据外观；每个面板可使用独立 theme。
+theme_ggchord_dark	ggchord	theme	base_size	11	keep	theme	控制全图非数据外观；每个面板可使用独立 theme。
+theme_ggchord_dark	ggchord	theme	base_family	""""""	keep	theme	控制全图非数据外观；每个面板可使用独立 theme。
+theme_ggchord_publication	ggchord	theme	base_size	10	keep	theme	控制全图非数据外观；每个面板可使用独立 theme。
+theme_ggchord_publication	ggchord	theme	base_family	""""""	keep	theme	控制全图非数据外观；每个面板可使用独立 theme。
+theme_ggchord_plasmid	ggchord	theme	base_size	11	keep	theme	控制全图非数据外观；每个面板可使用独立 theme。
+theme_ggchord_plasmid	ggchord	theme	base_family	""""""	keep	theme	控制全图非数据外观；每个面板可使用独立 theme。
+as_ggchord_seq	ggchord	data	x		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_seq	ggchord	data	columns	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_seq	ggchord	data	lengths	NULL	dedicated	reference input	定义参考长度和身份的输入，不属于绘图布局设置。
+as_ggchord_seq	ggchord	data	ids	NULL	dedicated	reference input	定义参考长度和身份的输入，不属于绘图布局设置。
+as_ggchord_seq	ggchord	data	sequence_unit	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_seq	ggchord	data	topology	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_feature	ggchord	data	x		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_feature	ggchord	data	columns	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_feature	ggchord	data	sequence_unit	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_feature	ggchord	data	location	"""auto"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_link	ggchord	data	x		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_link	ggchord	data	columns	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_link	ggchord	data	kind	"""interval"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_link	ggchord	data	sequence_unit	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_alignment	ggchord	data	sequences		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_alignment	ggchord	data	alphabet		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_alignment	ggchord	data	source_data	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+as_ggchord_alignment	ggchord	data	circular	FALSE	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+validate_ggchord_data	ggchord	data	x		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+validate_ggchord_data	ggchord	data	role	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+validate_ggchord_data	ggchord	data	sequences	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+validate_ggchord_data	ggchord	data	action	"""report"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+validate_ggchord_data	ggchord	data	checks	"c(""schema"", ""coordinates"", ""units"", ""references"", ""provenance"")"	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+validate_ggchord_hierarchy	ggchord	data	sequences		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+validate_ggchord_hierarchy	ggchord	data	genomes		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+validate_ggchord_hierarchy	ggchord	data	action	"""report"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+clean_ggchord_data	ggchord	data	x		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+clean_ggchord_data	ggchord	data	unknown_id	"""error"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+clean_ggchord_data	ggchord	data	out_of_range	"""error"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+clean_ggchord_data	ggchord	data	reversed_interval	"""error"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+clean_ggchord_data	ggchord	data	invalid_pident	"""error"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+clean_ggchord_data	ggchord	data	empty_label	"""keep"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+clean_ggchord_data	ggchord	data	replacement_label	"""unannotated"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+data_report	ggchord	data	x		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+data_report	ggchord	data	sections	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	data		dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+filter_ggchord_links	ggchord	data	seq_ids	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	min_pident	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	max_pident	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	min_length	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	max_evalue	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	min_bitscore	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	min_query_coverage	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	min_subject_coverage	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	keep_pairs	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	drop_self_links	FALSE	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_ggchord_links	ggchord	data	sort_by	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+deduplicate_ggchord_links	ggchord	data	data		dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+deduplicate_ggchord_links	ggchord	data	by	"""exact"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+deduplicate_ggchord_links	ggchord	data	tolerance	0	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+deduplicate_ggchord_links	ggchord	data	keep	"""first"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+deduplicate_ggchord_links	ggchord	data	min_reciprocal_overlap	0.9	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+merge_ggchord_links	ggchord	data	data		dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+merge_ggchord_links	ggchord	data	max_gap	0	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+merge_ggchord_links	ggchord	data	max_pident_difference	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+merge_ggchord_links	ggchord	data	group_by	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+merge_ggchord_links	ggchord	data	extra_columns	"""consistent"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+merge_ggchord_links	ggchord	data	identity_summary	"""none"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+bundle_ggchord_links	ggchord	data	data		dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+bundle_ggchord_links	ggchord	data	sequences		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+bundle_ggchord_links	ggchord	data	bins	80	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+bundle_ggchord_links	ggchord	data	min_bundle	2	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+bundle_ggchord_links	ggchord	data	weight	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+bundle_ggchord_links	ggchord	data	group_by	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+link_ggchord_clusters	ggchord	data	features		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+link_ggchord_clusters	ggchord	data	membership		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+link_ggchord_clusters	ggchord	data	pairs		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+link_ggchord_clusters	ggchord	data	paralogs	"""drop"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+link_ggchord_clusters	ggchord	data	segment_policy	"""error"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+link_ggchord_clusters	ggchord	data	unmatched	"""error"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+link_ggchord_clusters	ggchord	data	max_links	10000	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_ggchord_loci	ggchord	data	sequences		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_ggchord_loci	ggchord	data	features		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_ggchord_loci	ggchord	data	targets		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_ggchord_loci	ggchord	data	upstream	0	candidate	target locus	不同目标的上下游范围有意义；应按目标身份匹配或用目标表中的列，需规定同名多段与循环边界。
+find_ggchord_loci	ggchord	data	downstream	0	candidate	target locus	不同目标的上下游范围有意义；应按目标身份匹配或用目标表中的列，需规定同名多段与循环边界。
+focus_ggchord_data	ggchord	data	x		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+focus_ggchord_data	ggchord	data	loci		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+focus_ggchord_data	ggchord	data	expand	0	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+focus_ggchord_data	ggchord	data	boundary	"""trim"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+focus_ggchord_track	ggchord	data	data		dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+focus_ggchord_track	ggchord	data	sequences		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+focus_ggchord_track	ggchord	data	loci		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+focus_ggchord_track	ggchord	data	type	"""point"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+focus_ggchord_track	ggchord	data	boundary	"""trim"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+segment_ggchord_data	ggchord	data	x		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+segment_ggchord_data	ggchord	data	loci		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+segment_ggchord_data	ggchord	data	boundary	"""trim"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+segment_ggchord_data	ggchord	data	orientation	1	supported	sequence	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+segment_ggchord_data	ggchord	data	segment_gap	2	defer	adjacent pair	两段共用的间隙需要规定由前一段、后一段还是一个区间对作键。
+primer_catalog	ggchord	data	set	"""all"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+primer_catalog	ggchord	data	aliases	FALSE	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_primer_bindings	ggchord	data	sequence		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_primer_bindings	ggchord	data	primers	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_primer_bindings	ggchord	data	set	"""universal"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_primer_bindings	ggchord	data	match	"""exact"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_primer_bindings	ggchord	data	min_annealed_bases	15L	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_primer_bindings	ggchord	data	circular	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_primer_bindings	ggchord	data	unique_only	FALSE	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_restriction_sites	ggchord	data	sequence		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_restriction_sites	ggchord	data	enzymes	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_restriction_sites	ggchord	data	patterns	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_restriction_sites	ggchord	data	circular	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_restriction_sites	ggchord	data	database	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_restriction_sites	ggchord	data	methylation	"""unknown"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_restriction_sites	ggchord	data	sites		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_restriction_sites	ggchord	data	enzymes	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_restriction_sites	ggchord	data	min_site_length	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_restriction_sites	ggchord	data	cuts	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_restriction_sites	ggchord	data	window	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_restriction_sites	ggchord	data	commercial_only	FALSE	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_restriction_sites	ggchord	data	representatives	"""all"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+filter_restriction_sites	ggchord	data	profile	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_common_features	ggchord	data	sequence		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_common_features	ggchord	data	database	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_common_features	ggchord	data	types	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_common_features	ggchord	data	features	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_common_features	ggchord	data	circular	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_common_features	ggchord	data	mode	"""dna"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_common_features	ggchord	data	genetic_code	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_common_features	ggchord	data	min_protein_identity	0.9	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_common_features	ggchord	data	min_protein_coverage	0.8	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+find_common_features	ggchord	data	resolve	"""best"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+build_ggchord_cds	ggchord	data	cds_data		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+build_ggchord_cds	ggchord	data	genetic_code	NULL	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+build_ggchord_cds	ggchord	data	partial	"""error"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+project_ggchord_features	ggchord	data	features		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+project_ggchord_features	ggchord	data	cds		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+project_ggchord_features	ggchord	data	from	"""protein"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+project_ggchord_features	ggchord	data	codon_boundary	"""error"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+project_ggchord_links	ggchord	data	links		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+project_ggchord_links	ggchord	data	cds		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+project_ggchord_links	ggchord	data	ungapped	FALSE	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+translate_ggchord_cds	ggchord	data	cds		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+translate_ggchord_cds	ggchord	data	sequences		keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+translate_ggchord_cds	ggchord	data	alphabet	"""DNA"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+translate_ggchord_cds	ggchord	data	initiation	"""literal"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+translate_ggchord_cds	ggchord	data	ambiguous	"""error"""	keep	data operation	定义输入、选择器、分组或数据运算规则；逐记录信息放入表或现有专用结构。
+read_aligned_fasta	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_aligned_fasta	ggchord	read	alphabet		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_aligned_fasta	ggchord	read	source_data	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_aligned_fasta	ggchord	read	circular	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_aligned_fasta	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_bed	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_bed	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_bedgraph	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_bedgraph	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_bedpe	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_bedpe	ggchord	read	sequence_unit	"""bp"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_bedpe	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_bigwig	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_bigwig	ggchord	read	which	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_bigwig	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_blast	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_blast	ggchord	read	format	"""auto"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_blast	ggchord	read	col_names	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_blast	ggchord	read	comment	"""#"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_blast	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_chain	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_chain	ggchord	read	query_ids	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_chain	ggchord	read	subject_ids	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_chain	ggchord	read	sequence_unit	"""bp"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_chain	ggchord	read	python	"""python3"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_chain	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_delta	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_delta	ggchord	read	executable	"""show-coords"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_delta	ggchord	read	query_ids	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_delta	ggchord	read	subject_ids	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_delta	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_fasta_lengths	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_fasta_lengths	ggchord	read	sequence_unit		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_fasta_lengths	ggchord	read	header_delim	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_fasta_lengths	ggchord	read	keep_sequence	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_fasta_lengths	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_feature_relations	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_feature_relations	ggchord	read	format	"""pairs"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_feature_relations	ggchord	read	features	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_feature_relations	ggchord	read	unmatched	"""error"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_feature_relations	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_genbank	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_genbank	ggchord	read	feature_types	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_genbank	ggchord	read	lengths	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_genbank	ggchord	read	python	"""python3"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_genbank	ggchord	read	unsupported	"""error"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_genbank	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_gff3	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_gff3	ggchord	read	feature_types	NULL	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_gff3	ggchord	read	label_from	"c(""product"", ""Name"", ""gene"", ""ID"")"	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_gff3	ggchord	read	unstranded	"""keep"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_gff3	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_maf	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_maf	ggchord	read	alphabet	"""DNA"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_maf	ggchord	read	python	"""python3"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_maf	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_paf	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_paf	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_signature_matches	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_signature_matches	ggchord	read	format	"""scan_tsv"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_signature_matches	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_vcf	ggchord	read	file		keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_vcf	ggchord	read	structural	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_vcf	ggchord	read	python	"""python3"""	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+read_vcf	ggchord	read	source_file	FALSE	keep	reader / source schema	选择文件、输入列、单位或解析规则，作用域为来源记录与文件。
+ggchord_fusion	ggchord	composition	panels		keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+ggchord_fusion	ggchord	composition	layout	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+ggchord_fusion	ggchord	composition	guides	"""auto"""	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+layout_fusion	ggchord	composition	areas		keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+layout_fusion	ggchord	composition	units	"""relative"""	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+layout_fusion	ggchord	composition	allow_overlap	FALSE	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+layout_fusion_grid	ggchord	composition	design	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+layout_fusion_grid	ggchord	composition	widths	1	dedicated	grid tracks	每列宽或每行高已有网格向量，键是网格位置。
+layout_fusion_grid	ggchord	composition	heights	1	dedicated	grid tracks	每列宽或每行高已有网格向量，键是网格位置。
+layout_fusion_grid	ggchord	composition	nrow	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+layout_fusion_grid	ggchord	composition	ncol	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+layout_fusion_grid	ggchord	composition	gap	0	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+register_ggchord_alignment	ggchord	alignment	plot		keep	coordinate correspondence	输入映射与选择器对应来源位置、字符列或显示实例。
+register_ggchord_alignment	ggchord	alignment	data		dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+map_alignment_position	ggchord	alignment	alignment		keep	coordinate correspondence	输入映射与选择器对应来源位置、字符列或显示实例。
+map_alignment_position	ggchord	alignment	positions		keep	coordinate correspondence	输入映射与选择器对应来源位置、字符列或显示实例。
+map_alignment_position	ggchord	alignment	from	"""source"""	keep	coordinate correspondence	输入映射与选择器对应来源位置、字符列或显示实例。
+map_alignment_position	ggchord	alignment	to	"""alignment"""	keep	coordinate correspondence	输入映射与选择器对应来源位置、字符列或显示实例。
+map_alignment_position	ggchord	alignment	instance	NULL	keep	coordinate correspondence	输入映射与选择器对应来源位置、字符列或显示实例。
+render_policy	ggchord	output	mode	"""fixed"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+render_policy	ggchord	output	reference_size	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+render_policy	ggchord	output	units	"""in"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+render_policy	ggchord	output	text_scale_range	c(0.8, 1.2)	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+render_policy	ggchord	output	min_text_size	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+export_ggchord_layout	ggchord	output	plot		keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+export_ggchord_layout	ggchord	output	layers	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+export_ggchord_layout	ggchord	output	stages	"""geometry"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+export_ggchord_layout	ggchord	output	width	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+export_ggchord_layout	ggchord	output	height	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+export_ggchord_layout	ggchord	output	units	"""in"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+export_ggchord_layout	ggchord	output	device	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+export_ggchord_layout	ggchord	output	dpi	300	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	plot		keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	data		dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+map_ggchord_position	ggchord	output	from	"""source"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	to	"""display"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	axis	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	panel	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	instance	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	width	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	height	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	units	"""in"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	device	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	dpi	300	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+map_ggchord_position	ggchord	output	facet	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+view_ggchord	ggchord	output	plot		keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+view_ggchord	ggchord	output	width	8	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+view_ggchord	ggchord	output	height	6	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+view_ggchord	ggchord	output	units	"""in"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+view_ggchord	ggchord	output	device	"""png"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+view_ggchord	ggchord	output	dpi	150	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+diagnose_ggchord	ggchord	output	plot		keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+diagnose_ggchord	ggchord	output	width	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+diagnose_ggchord	ggchord	output	height	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+diagnose_ggchord	ggchord	output	units	"""in"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+diagnose_ggchord	ggchord	output	device	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+diagnose_ggchord	ggchord	output	dpi	300	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+diagnose_ggchord	ggchord	output	action	"""report"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+geom_seq_arrow	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq_arrow	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
+geom_seq_arrow	ggchord	geom	stat	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_arrow	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_arrow	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+geom_seq_arrow	ggchord	geom	arrow	"grid::arrow(length = grid::unit(2, ""mm""), type = ""closed"")"	keep	layer geometry	本图层几何的选择或固定样式；记录级差异可用公开映射、专用几何规范或分层。
+geom_seq_arrow	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_arrow	ggchord	geom	show.legend	NA	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_arrow	ggchord	geom	inherit.aes	TRUE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+geom_seq_arrow	ggchord	geom	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+scale_colour_sequence	ggchord	scale	name	waiver()	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_colour_sequence	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+scale_colour_sequence	ggchord	scale	aesthetics	"""colour"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_strand	ggchord	scale	name	waiver()	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_strand	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+scale_fill_strand	ggchord	scale	aesthetics	"""fill"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_feature_type	ggchord	scale	name	waiver()	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_feature_type	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+scale_fill_feature_type	ggchord	scale	aesthetics	"""fill"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_pident	ggchord	scale	name	"""Identity (%)"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_pident	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+scale_fill_pident	ggchord	scale	limits	c(0, 100)	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_pident	ggchord	scale	breaks	c(0, 50, 80, 90, 95, 100)	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_pident	ggchord	scale	guide	waiver()	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+auto_id	ggchord	construct			no_formals		此入口没有公开形参。
+auto_anchor	ggchord	construct			no_formals		此入口没有公开形参。
+layout_track	ggchord	layout	id	NULL	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+layout_track	ggchord	layout	side	NULL	keep	track	一个具名轨带的侧别和顺序是父级布局，分别声明轨带可表达不同的设计。
+layout_track	ggchord	layout	order	NULL	keep	track	一个具名轨带的侧别和顺序是父级布局，分别声明轨带可表达不同的设计。
+layout_track	ggchord	layout	thickness	NULL	supported	band	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_track	ggchord	layout	gap	NULL	supported	band	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+scale_seq_continuous	ggchord	scale	name	waiver()	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_seq_continuous	ggchord	scale	breaks	waiver()	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_seq_continuous	ggchord	scale	minor_breaks	waiver()	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_seq_continuous	ggchord	scale	labels	waiver()	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_seq_continuous	ggchord	scale	coordinates	"""local"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_seq_continuous	ggchord	scale	guide	guide_seq_axis()	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+add_track	ggchord	layout	...		dedicated	ordered track members	按绘图顺序列出此轨带的对象；具名物理厚度与间距由显式参数处理。
+add_track	ggchord	layout	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+add_track	ggchord	layout	side	NULL	keep	track	一个具名轨带的侧别和顺序是父级布局，分别声明轨带可表达不同的设计。
+add_track	ggchord	layout	order	NULL	keep	track	一个具名轨带的侧别和顺序是父级布局，分别声明轨带可表达不同的设计。
+add_track	ggchord	layout	thickness	NULL	supported	band	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+add_track	ggchord	layout	gap	NULL	supported	band	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+scales_ggchord	ggchord	scale	roles	"""auto"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+pal_ggchord	ggchord	scale	n		dedicated	palette domain	颜色按其类别、字母表或指定数量生成。
+pal_sequence	ggchord	scale	ids		dedicated	palette domain	颜色按其类别、字母表或指定数量生成。
+pal_strand	ggchord	scale			no_formals		此入口没有公开形参。
+pal_feature_type	ggchord	scale	types		dedicated	palette domain	颜色按其类别、字母表或指定数量生成。
+pal_plasmid	ggchord	scale			no_formals		此入口没有公开形参。
+pal_pident	ggchord	scale			no_formals		此入口没有公开形参。
+pal_link_pident	ggchord	scale			no_formals		此入口没有公开形参。
+pal_signal	ggchord	scale			no_formals		此入口没有公开形参。
+pal_residue	ggchord	scale	alphabet	"""DNA"""	dedicated	palette domain	颜色按其类别、字母表或指定数量生成。
+pal_residue	ggchord	scale	values	NULL	dedicated	palette domain	颜色按其类别、字母表或指定数量生成。
+scale_colour_ggchord	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+scale_colour_ggchord	ggchord	scale	aesthetics	"""colour"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_ggchord	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+scale_fill_ggchord	ggchord	scale	aesthetics	"""fill"""	keep	scale	标度拥有自身的离散值、变换、作用域或 guide 规则。
+scale_fill_plasmid	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+scale_colour_link_pident	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+scale_fill_signal	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+scale_colour_signal	ggchord	scale	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
+shape_feature	ggchord	geom	name		keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	head_length	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	head_width	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	short_feature	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	body_width	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	body_fill	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	body_colour	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	body_shape	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	head_shape	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	tail_shape	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	tail_length	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	tail_width	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	cap_length	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	cap_width	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	head_fill	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	head_colour	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	tail_fill	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+shape_feature	ggchord	geom	tail_colour	NULL	keep	shape specification	整套轮廓共享此尺寸、颜色或预设；按特征类型变化可选不同的 shape 规范。
+fusion_magnify_auto	ggchord	composition	overview	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_auto	ggchord	composition	region		keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_auto	ggchord	composition	detail_coord	coord_collinear()	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_auto	ggchord	composition	expand	0	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_auto	ggchord	composition	layout	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_auto	ggchord	composition	guides	"""collect"""	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_auto	ggchord	composition	...		forwarded	panel decoration	传给连接件、突出显示与固定样式，按面板区域定义。
+fusion_magnify_auto	ggchord	composition	detail	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_auto	ggchord	composition	from	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_auto	ggchord	composition	to	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_auto	ggchord	composition	level	"""auto"""	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_manual	ggchord	composition	overview	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_manual	ggchord	composition	detail	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_manual	ggchord	composition	region		keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_manual	ggchord	composition	layout	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_manual	ggchord	composition	guides	"""keep"""	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_manual	ggchord	composition	...		forwarded	panel decoration	传给连接件、突出显示与固定样式，按面板区域定义。
+fusion_magnify_manual	ggchord	composition	from	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+fusion_magnify_manual	ggchord	composition	to	NULL	keep	panel composition	对象使用面板、路径、区间或布局格，有独立的键和物理单位。
+position_feature_offset	ggchord	position	offset	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_avoid_overlap	ggchord	position	side	"""positive"""	candidate	source / instance	同层各参考可以向不同侧排布；要先明确共享避让池按侧分区，以及 both 的适用范围。
+position_feature_avoid_overlap	ggchord	position	clearance	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_avoid_overlap	ggchord	position	lane_gap	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_avoid_overlap	ggchord	position	padding	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_avoid_overlap	ggchord	position	collision	"""geometry"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_avoid_overlap	ggchord	position	order	"""source"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_avoid_overlap	ggchord	position	max_lanes	Inf	candidate	allocation partition	应在分道分区上定义整数上限和共享池冲突规则；当前可分层。
+position_feature_avoid_overlap	ggchord	position	collision_scope	NULL	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_category	ggchord	position	levels	NULL	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_category	ggchord	position	side	"""positive"""	candidate	source / instance	同层各参考可以向不同侧排布；要先明确共享避让池按侧分区，以及 both 的适用范围。
+position_feature_by_category	ggchord	position	clearance	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_by_category	ggchord	position	band_gap	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_by_category	ggchord	position	lane_gap	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_by_category	ggchord	position	padding	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_by_category	ggchord	position	overlap	"""separate"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_category	ggchord	position	collision	"""geometry"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_category	ggchord	position	order	"""source"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_category	ggchord	position	domain	"""plot"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_category	ggchord	position	drop	FALSE	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_category	ggchord	position	max_lanes	Inf	candidate	allocation partition	应在分道分区上定义整数上限和共享池冲突规则；当前可分层。
+position_feature_by_category	ggchord	position	collision_scope	NULL	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_manual_lanes	ggchord	position	side	"""positive"""	candidate	source / instance	同层各参考可以向不同侧排布；要先明确共享避让池按侧分区，以及 both 的适用范围。
+position_feature_manual_lanes	ggchord	position	lane_pitch	NULL	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_manual_lanes	ggchord	position	clearance	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_manual_lanes	ggchord	position	lane_gap	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_follow	ggchord	position	layer		keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
+position_feature_follow	ggchord	position	by	NULL	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_follow	ggchord	position	offset	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_by_strand	ggchord	position	clearance	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_by_strand	ggchord	position	lane_gap	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_by_strand	ggchord	position	padding	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_feature_by_strand	ggchord	position	overlap	"""separate"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_strand	ggchord	position	neutral	"""center"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_strand	ggchord	position	bidirectional	"""center"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_strand	ggchord	position	collision	"""geometry"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_strand	ggchord	position	order	"""source"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_feature_by_strand	ggchord	position	max_lanes	Inf	candidate	allocation partition	应在分道分区上定义整数上限和共享池冲突规则；当前可分层。
+position_feature_by_strand	ggchord	position	collision_scope	NULL	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_plasmid_inside	ggchord	position	clearance	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_plasmid_inside	ggchord	position	lane_gap	7	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_plasmid_inside	ggchord	position	padding	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_plasmid_inside	ggchord	position	collision	"""geometry"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_plasmid_inside	ggchord	position	order	"""source"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_plasmid_inside	ggchord	position	max_lanes	Inf	candidate	allocation partition	应在分道分区上定义整数上限和共享池冲突规则；当前可分层。
+position_plasmid_inside	ggchord	position	collision_scope	NULL	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_plasmid_outside	ggchord	position	clearance	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_plasmid_outside	ggchord	position	lane_gap	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_plasmid_outside	ggchord	position	padding	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_plasmid_outside	ggchord	position	collision	"""geometry"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_plasmid_outside	ggchord	position	order	"""source"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_plasmid_outside	ggchord	position	max_lanes	Inf	candidate	allocation partition	应在分道分区上定义整数上限和共享池冲突规则；当前可分层。
+position_plasmid_outside	ggchord	position	collision_scope	NULL	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_transcript_lanes	ggchord	position	side	"""positive"""	candidate	source / instance	同层各参考可以向不同侧排布；要先明确共享避让池按侧分区，以及 both 的适用范围。
+position_transcript_lanes	ggchord	position	compact	FALSE	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_transcript_lanes	ggchord	position	clearance	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_transcript_lanes	ggchord	position	lane_gap	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_transcript_lanes	ggchord	position	padding	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_transcript_lanes	ggchord	position	collision	"""span"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_transcript_lanes	ggchord	position	order	"""source"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_transcript_lanes	ggchord	position	max_lanes	Inf	candidate	allocation partition	应在分道分区上定义整数上限和共享池冲突规则；当前可分层。
+position_transcript_lanes	ggchord	position	collision_scope	NULL	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_reading_frames	ggchord	position	clearance	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_reading_frames	ggchord	position	lane_pitch	NULL	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_reading_frames	ggchord	position	lane_gap	1	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_site_spread	ggchord	position	direction	"""normal"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_site_spread	ggchord	position	side	"""positive"""	candidate	source / instance	同层各参考可以向不同侧排布；要先明确共享避让池按侧分区，以及 both 的适用范围。
+position_site_spread	ggchord	position	max_displacement	5	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_site_spread	ggchord	position	padding	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_site_spread	ggchord	position	order	"""source"""	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_site_spread	ggchord	position	collision_scope	NULL	keep	placement strategy	此项定义分配、分组、目标选择或共享池规则；距离由该策略的物理参数控制。
+position_link_endpoints	ggchord	position	query_offset	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+position_link_endpoints	ggchord	position	subject_offset	0	supported	position	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
+layout_annotations	ggchord	layout	scenario	"""generic"""	keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+layout_annotations	ggchord	layout	center_radius	NULL	keep	shared annotation layout	多个轨道或标签共享的中心区/净空，独立值会对同一空间给出相互矛盾的约束。
+layout_annotations	ggchord	layout	center_padding	2	keep	shared annotation layout	多个轨道或标签共享的中心区/净空，独立值会对同一空间给出相互矛盾的约束。
+layout_annotations	ggchord	layout	band_gap	1	keep	shared annotation layout	多个轨道或标签共享的中心区/净空，独立值会对同一空间给出相互矛盾的约束。
+layout_annotations	ggchord	layout	on_failure	"""error"""	keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+layout_annotations	ggchord	layout	outside	NULL	keep	layout policy	整体布局、排序、共享约束或训练方法；参考观测由输入表提供。
+measure_ggchord_layout	ggchord	output	plot		keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+measure_ggchord_layout	ggchord	output	width		keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+measure_ggchord_layout	ggchord	output	height		keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+measure_ggchord_layout	ggchord	output	units	"""in"""	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+measure_ggchord_layout	ggchord	output	device	NULL	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。
+measure_ggchord_layout	ggchord	output	dpi	300	keep	output request	用于一次设备、导出、查询或诊断请求，已有层、面板、分面等选择器。

@@ -1,0 +1,59 @@
+职责,函数族入口,成员数,本轮口径,代表源码显式调用的成员,本轮工作流,相关历史脚本,边界
+构图与集合,ggchord,1,工作流包含,ggchord,基础绘图与数据、径向旗舰、桑基旗舰、Fusion 旗舰、质粒旗舰,既有分窗、轨道统计及 Fusion 查询、既有设备测量与导出,对象创建计入各图总时间。
+构图与集合,ggchord_data,1,本轮未直接计时,,,既有数据与导入、既有分窗、轨道统计及 Fusion 查询,本轮针对代表工作流计时，独立调用成本未测。
+构图与集合,layer_id,3,本轮未直接计时,,,,薄声明；默认 ID 的开销归于其消费者。
+坐标,coord_chord,1,工作流包含,coord_chord,基础绘图与数据、Fusion 旗舰,,本轮针对代表工作流计时，独立调用成本未测。
+坐标,coord_circular,1,工作流包含,coord_circular,质粒旗舰,既有设备测量与导出,本轮针对代表工作流计时，独立调用成本未测。
+坐标,coord_collinear,1,工作流包含,coord_collinear,基础绘图与数据、Fusion 旗舰,既有分窗、轨道统计及 Fusion 查询、既有设备测量与导出,本轮针对代表工作流计时，独立调用成本未测。
+坐标,coord_radial_synteny,1,工作流包含,coord_radial_synteny,径向旗舰、Fusion 旗舰,既有设备测量与导出,本轮针对代表工作流计时，独立调用成本未测。
+坐标,coord_sankey,1,工作流包含,coord_sankey,桑基旗舰,,本轮针对代表工作流计时，独立调用成本未测。
+坐标,coord_dotplot,1,工作流包含,coord_dotplot,基础绘图与数据,,本轮针对代表工作流计时，独立调用成本未测。
+分面,facet_null,3,本轮未直接计时,,,既有设备测量与导出,本轮同类图使用单面板；未单测分面规模。
+布局,layout_sequences,2,工作流包含,layout_sequences,径向旗舰、桑基旗舰、Fusion 旗舰,,旗舰中的布局声明随构图执行。
+布局,layout_dotplot,1,工作流包含,layout_dotplot,基础绘图与数据,,本轮针对代表工作流计时，独立调用成本未测。
+几何,geom_seq,2,工作流包含,geom_seq、geom_seq_arrow,基础绘图与数据、径向旗舰、桑基旗舰、Fusion 旗舰、质粒旗舰,既有分窗、轨道统计及 Fusion 查询、既有设备测量与导出,本轮针对代表工作流计时，独立调用成本未测。
+几何,geom_seq_label,2,工作流包含,geom_seq_label、geom_seq_label_center,径向旗舰、桑基旗舰、Fusion 旗舰、质粒旗舰,,本轮针对代表工作流计时，独立调用成本未测。
+几何,geom_seq_break,1,本轮未直接计时,,,,断口图元独立成本未测。
+几何,geom_feature,7,工作流包含,geom_feature、geom_gene、geom_primer、geom_restriction_site、shape_feature,基础绘图与数据、径向旗舰、桑基旗舰、Fusion 旗舰、质粒旗舰,既有设备测量与导出,本轮针对代表工作流计时，独立调用成本未测。
+几何,geom_feature_label,4,工作流包含,geom_feature_label、geom_gene_label、geom_primer_label、geom_site_label,径向旗舰、桑基旗舰、Fusion 旗舰、质粒旗舰,既有设备测量与导出,本轮针对代表工作流计时，独立调用成本未测。
+几何,geom_link_line,1,本轮未直接计时,,,,本轮成对比较使用区间带，没有对单位置的连线单独计时。
+几何,geom_link_ribbon,3,工作流包含,geom_link_ribbon,基础绘图与数据、径向旗舰、桑基旗舰、Fusion 旗舰,,本轮针对代表工作流计时，独立调用成本未测。
+几何,geom_alignment_segment,1,工作流包含,geom_alignment_segment,基础绘图与数据,,本轮针对代表工作流计时，独立调用成本未测。
+几何,geom_residue,3,工作流包含,geom_residue,Fusion 旗舰,,本轮针对代表工作流计时，独立调用成本未测。
+几何,geom_track,10,本轮未直接计时,,,,本轮同类绘图均未加入信号轨带。
+注释,annotation_seq_scalebar,1,本轮未直接计时,,,,比例尺图元未单测。
+标签布局,layout_label_fixed,2,工作流包含,layout_label_fixed、layout_label_repel,径向旗舰、桑基旗舰、Fusion 旗舰、质粒旗舰,,本轮针对代表工作流计时，独立调用成本未测。
+位置,position_feature_offset,12,工作流包含,position_feature_offset、position_plasmid_inside,基础绘图与数据、径向旗舰、桑基旗舰、Fusion 旗舰、质粒旗舰,,普通直箭头显式使用零偏移；其余策略并未逐一计时。
+统计,stat_coverage,1,本轮未直接计时,,,既有分窗、轨道统计及 Fusion 查询,另有区间覆盖统计加阶段导出的历史记录。
+标度,scale_for,1,工作流包含,scale_for,径向旗舰、桑基旗舰、Fusion 旗舰,,本轮针对代表工作流计时，独立调用成本未测。
+标度,scale_colour_sequence,4,工作流包含,scale_fill_pident,径向旗舰、桑基旗舰、Fusion 旗舰,,本轮针对代表工作流计时，独立调用成本未测。
+标度,scale_fill_residue,1,工作流包含,scale_fill_residue,Fusion 旗舰,,本轮针对代表工作流计时，独立调用成本未测。
+导引,guide_seq_axis,2,工作流包含,guide_seq_axis,Fusion 旗舰、质粒旗舰,,旗舰加入序列轴；未单测轨带轴。
+主题,theme_ggchord,5,工作流包含,theme_ggchord_publication、theme_ggchord_plasmid,径向旗舰、桑基旗舰、Fusion 旗舰、质粒旗舰,,主题声明与最终渲染取用合计在图中。
+数据处理,as_ggchord_seq,4,工作流包含,as_ggchord_seq、as_ggchord_feature,质粒旗舰,既有数据与导入,质粒配方适配序列及特征的成本包含在创建阶段。
+数据处理,validate_ggchord_data,4,工作流包含,data_report,基础绘图与数据,既有数据与导入,本轮分窗比较通过 data_report 取回行来源。
+数据处理,filter_ggchord_links,5,本轮未直接计时,,,既有数据与导入,本轮针对代表工作流计时，独立调用成本未测。
+数据处理,find_ggchord_loci,4,公开数据入口对照,focus_ggchord_track,基础绘图与数据,既有分窗、轨道统计及 Fusion 查询,直接对照只计 focus_ggchord_track 点轨道；其它返回契约单列。
+数据处理,primer_catalog,2,本轮未直接计时,,,既有数据与导入,本轮针对代表工作流计时，独立调用成本未测。
+数据处理,find_restriction_sites,2,本轮未直接计时,,,既有数据与导入,本轮针对代表工作流计时，独立调用成本未测。
+数据处理,find_common_features,1,本轮未直接计时,,,既有数据与导入,本轮针对代表工作流计时，独立调用成本未测。
+数据处理,build_ggchord_cds,2,本轮未直接计时,,,,CDS 构建及翻译未在本轮计时。
+数据处理,project_ggchord_features,2,本轮未直接计时,,,,特征/连接的坐标投影未做同类计时。
+读取,read_fasta_lengths,2,公开数据入口对照,read_fasta_lengths,基础绘图与数据,既有数据与导入、既有分窗、轨道统计及 Fusion 查询,直接对照只计 read_fasta_lengths；比对 FASTA 有历史记录。
+读取,read_bed,4,本轮未直接计时,,,既有 VCF 读入基准,四种不同文件格式未在这轮统一输入上分别对照。
+读取,read_blast,5,本轮未直接计时,,,既有数据与导入,不同链向/格式与多块输入仍需单独测量。
+读取,read_genbank,4,本轮未直接计时,,,既有数据与导入,历史 GFF3 测量不能代表同家族的全部格式。
+读取,read_vcf,1,本轮未直接计时,,,既有 VCF 读入基准,变异体量和多样本列会改变解析成本。
+组合,ggchord_fusion,1,工作流包含,ggchord_fusion,Fusion 旗舰,既有分窗、轨道统计及 Fusion 查询、既有设备测量与导出,本轮针对代表工作流计时，独立调用成本未测。
+组合,layout_fusion,2,工作流包含,layout_fusion,Fusion 旗舰,,面板布局与子图构建合计在 Fusion 图中。
+比对,register_ggchord_alignment,2,工作流包含,register_ggchord_alignment,Fusion 旗舰,既有分窗、轨道统计及 Fusion 查询,Fusion 运行包括字符注册；批量位置查询另有历史测量。
+输出与查询,view_ggchord,2,工作流包含,render_policy,Fusion 旗舰,,本轮 Fusion 使用 render_policy；交互式 view_ggchord 未单测。
+输出与查询,export_ggchord_layout,4,本轮未直接计时,,,既有分窗、轨道统计及 Fusion 查询、既有设备测量与导出,设备查询和导出未计入同类软件比值；另有共享测量与独立调用的历史实验。
+布局,layout_track,2,本轮未直接计时,,,既有分窗、轨道统计及 Fusion 查询,本轮针对代表工作流计时，独立调用成本未测。
+标度,scale_seq_continuous,1,工作流包含,scale_seq_continuous,基础绘图与数据、径向旗舰、桑基旗舰、Fusion 旗舰、质粒旗舰,,本轮针对代表工作流计时，独立调用成本未测。
+标度,track_limits,1,本轮未直接计时,,,,范围声明未单测。
+标度,scales_ggchord,1,本轮未直接计时,,,,标度组合快捷入口未单测。
+标度,pal_ggchord,9,工作流包含,pal_feature_type,质粒旗舰,,配方使用的调色函数属于薄包装，未单独计时。
+标度,scale_colour_ggchord,6,本轮未直接计时,,,,未直接测量快捷标度构造。
+组合,fusion_magnify_auto,2,工作流包含,fusion_magnify_manual,Fusion 旗舰,,本轮旗舰中实际执行的放大成员见对应列；未覆盖所有层级。
+布局,layout_annotations,1,工作流包含,layout_annotations,质粒旗舰,,本轮针对代表工作流计时，独立调用成本未测。

@@ -1,0 +1,6 @@
+"case","png","setup","build","gtable","draw_close","total","cpu","md5","version","iteration"
+"radial","radial-profile-1.png",0.237,1.415,1.915,0.0880000000000001,3.655,3.651,"39b8cbb9aab81581e9b57e22f89dbcc9","",1
+"sankey","sankey-profile-1.png",0.154999999999999,0.784000000000001,2.44,0.103999999999999,3.483,3.462,"c1802574b5a245a25171d59e950afa2e","",1
+"fusion","fusion-profile-1.png",0.284000000000001,NA,NA,7.217,7.501,7.494,"e5c8fac595eb9737b4197dae131ea756","",1
+"puc19","puc19-profile-1.png",0.0640000000000001,1.412,2.615,0.0549999999999997,4.146,4.143,"56ce9ba4f7d4b59408780d100dc18fad","",1
+"circular","circular-profile-1.png",0.193999999999999,6.198,82.031,0.132999999999996,88.556,88.252,"85c6f4db83fd3534b94d5d3338bd59c2","",1
