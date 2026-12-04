@@ -4,8 +4,8 @@
     "en": "ggchord: sequences, annotations and relationships"
   },
   "intro": {
-    "zh": "基于 ggplot2 的 R 可视化包：比较多序列关系、组织单序列注释、展示 HSP 比对，并组合全局与局部视图。",
-    "en": "Build layered sequence figures in R with ggplot2: compare multiple sequences, annotate a circular map, inspect HSP alignments and connect independent views."
+    "zh": "ggchord 可以在不同视图之间追踪同一段基因组区间。在 R 中可以比较序列、在圆图上标注基因、查看局部比对，也可以从总览图找到相应位置的字母。",
+    "en": "Use ggchord to follow the same genomic interval from one view to another. In R you can compare sequences, label genes on a circular map, inspect local alignments or connect an overview to its sequence letters."
   },
   "website": {
     "zh": "网站",
@@ -72,8 +72,8 @@
     "en": "Connect independent plots through explicit source intervals."
   },
   "grammar": {
-    "zh": "多序列模块包含四种 Coord；Circular、Dotplot 各有专属坐标系，Fusion 负责组合独立图形。图层、映射、标度、局部位置与主题各司其职，沿用 ggplot2 的绘图语法。",
-    "en": "The multi-sequence module has four Coord types. Circular and Dotplot add two more; Fusion is the composition layer. Layers, mappings, scales, positions and themes retain their ggplot2 roles."
+    "zh": "四种多序列坐标可以用不同方式排列同一批序列区间。单序列圆图使用一条参考，点图则有查询轴和目标轴。Fusion 可以把独立绘制的面板组合到一张图中。传入已比对的字符表时，`ggchord(cells)` 会建立独立的方格面板。",
+    "en": "The four multi-sequence coordinates arrange the same sequence intervals differently. Circular maps use one reference, and a dotplot uses a query and a subject axis. Fusion places independently constructed panels on one page. A table of aligned letters starts its own square-cell panel with `ggchord(cells)`."
   },
   "examples": {
     "zh": "真实数据综合示例",
@@ -140,20 +140,20 @@
     "en": "Alignment matrices and linked views"
   },
   "dotplot-alt": {
-    "zh": "四序列、32 条原始 HSP 的双轴矩阵",
-    "en": "Four-sequence matrix of 32 original HSPs"
+    "zh": "四条参考序列相互比对得到的四乘四局部比对矩阵",
+    "en": "Four-by-four matrix of observed local alignments between the four reference sequences"
   },
   "fusion-alt": {
     "zh": "六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基",
     "en": "Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS"
   },
   "dotplot-caption": {
-    "zh": "显示 32 条原始 HSP，颜色表示原始一致性，线宽表示原始比对长度。",
-    "en": "The original 32 HSPs use colour for reported identity and line width for reported alignment length."
+    "zh": "每条查询序列都与四条目标序列分别比对，包括与自身的比对。每条线段对应一条实际报告的局部比对，颜色表示一致性百分比，线宽表示比对长度。",
+    "en": "Every query is compared with all four subjects, including itself. A segment represents one reported local alignment. Colour encodes percent identity and line width encodes alignment length."
   },
   "fusion-caption": {
-    "zh": "A–C 从三个角度展示同一组比对。D 标出选中的 HSP，E 放大它两侧的基因组窗口。F 展示 OQ646790.1 上一条 CDS 的前 60 个碱基（11,006–11,065 bp），位于所选 HSP 上游。",
-    "en": "A–C show three views of the same alignments. D locates the selected HSP and E magnifies its genomic context. F shows the first 60 bases of a CDS on OQ646790.1 (11,006–11,065 bp), upstream of the selected HSP."
+    "zh": "先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。",
+    "en": "Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp)."
   },
   "dotplot-guide": {
     "zh": "双轴、方向与映射 →",
@@ -164,8 +164,8 @@
     "en": "Local magnification and character detail →"
   },
   "source-note": {
-    "zh": "图像的输入、显示选择与绘图定义均可追溯：",
-    "en": "Figures share traceable inputs and plot definitions. See the source records and reproduction notes:"
+    "zh": "上方图例使用的输入、绘图脚本与来源记录见下方链接。",
+    "en": "The gallery uses the following inputs, figure scripts and source records."
   },
   "source-inputs": {
     "zh": "输入文件",
@@ -184,20 +184,20 @@
     "en": "Installation"
   },
   "optional-deps": {
-    "zh": "入门图使用随包数据和 ggplot2。旗舰图复现脚本还使用 dplyr。",
-    "en": "The first plot uses bundled tables and ggplot2. The figure reproduction script also uses dplyr."
+    "zh": "下面的第一幅图只需加载 ggchord，数据直接写在代码里。复现上方图库的脚本还用到 dplyr。",
+    "en": "The first figure uses only ggchord and data entered below. The script for reproducing the gallery also uses dplyr."
   },
   "quick-start": {
     "zh": "绘制第一张图",
     "en": "Draw a first plot"
   },
   "quick-intro": {
-    "zh": "使用随包表格绘制序列骨架、比对连接带和序列名称，无需下载文件或运行比对程序。",
-    "en": "Use bundled tables to draw sequence backbones, alignment ribbons and sequence names. No file download or alignment program is needed."
+    "zh": "序列 A 长 100 bp，B 长 80 bp。下面用一条带把 A 的第 20–40 位与 B 的第 30–50 位连接起来。",
+    "en": "Sequence A is 100 bp long and B is 80 bp long. Draw one ribbon from bases 20–40 on A to bases 30–50 on B."
   },
   "quick-note": {
-    "zh": "观察层各自接收数据。切换坐标系时，序列参考定义保持一致。",
-    "en": "Each observation layer receives its own data. The coordinate system can change without redefining the sequence reference."
+    "zh": "沿着连接带看两支箭头上的刻度，就能找到刚才写下的两段位置。运行 `p + coord_collinear()`，可以把同一对区间放到两条平行的序列上比较。",
+    "en": "Follow the ribbon to the scale on each arrow. To compare the same intervals on parallel rows, run `p + coord_collinear()`."
   },
   "output": {
     "zh": "预览与保存",

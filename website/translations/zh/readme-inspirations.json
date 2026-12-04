@@ -1,105 +1,35 @@
 {
-  "source_sha256": "c64413ada351533f55f342d0283f0159f90cbe87709f412caf4947ed33afea5e",
+  "source_sha256": "7dd14f2965c63dbe550c5d07f2d829e853f903729af3cdf0ac8cc092abd1ef45",
   "blocks": {
     "0": {
-      "source_sha256": "f55c75a6e010f2ff186f631a6d8f3bf07ee20395e8267fe517440b995c336a20",
+      "source_sha256": "fb360b2b14f46bebccbb3db2c6498ca42b51842bc9853b63bae4d53ca22f5228",
       "status": "reviewed",
-      "translation": "## 设计参考\n"
+      "translation": "## 设计借鉴\n"
     },
     "1": {
-      "source_sha256": "19a51176acae43268ab969d769fd7b930dc711ccc7d3d934e612d6a0daef4c85",
+      "source_sha256": "f6a34740a73e89fae9129be3ea291ef79466f9ac557b4b491e13db276da9ba8d",
       "status": "reviewed",
-      "translation": "ggchord 的设计参考了成熟的开源项目及科学可视化方法。这些参考涵盖绘图语法、基因组布局、注释策略和多视图组合等方面。以下分别说明各项目对 ggchord 设计过程的具体参考价值；列出参考对象不代表直接复用了其算法或实现。\n"
+      "translation": "**从输入表到图层。** ggchord 建立在 ggplot2 的分层绘图语法上。序列表给出参考范围，观测表给出某一层要画的记录，坐标系决定这一层画在哪里。区间及链向字段沿用 BLAST 区分查询端和目标端的命名。gggenomes 的多表设计则启发了另一项选择：在截取、翻转或对齐一段序列时，让序列、特征与连接仍能互相对应。[ggplot2](https://ggplot2.tidyverse.org/) · [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) · [gggenomes](https://thackl.github.io/gggenomes/)\n"
     },
     "2": {
-      "source_sha256": "ed98c41b758bf76207ca95b1735f9e94a1a202a9ce5485ce6753ef3f37ed3659",
+      "source_sha256": "b95b2131b401d368aa9c0d3eac1f2bf62a3d2b047f13ec85ac2178d2f55ae820",
       "status": "reviewed",
-      "translation": "### 绘图语法与 API 架构\n"
+      "translation": "**比较完整基因组与基因顺序。** 环图用扇区放置序列、用连接带追踪两端区间，这一读图方式借鉴了 Circos。项目也参考了 circlize 如何安排同心轨道，以及 trackViewer 如何展示定量信号。在线性视图里，clinker 展示了怎样用箭头和连接让人认出保守的基因顺序。gggenes 和 genoPlotR 则为箭头方向、区段对齐及共用基因组标尺提供了对照。[Circos](https://circos.ca/) · [circlize](https://jokergoo.github.io/circlize_book/book/) · [trackViewer](https://bioconductor.org/packages/trackViewer/) · [clinker](https://github.com/gamcil/clinker) · [gggenes](https://wilkox.org/gggenes/) · [genoPlotR](https://genoplotr.r-forge.r-project.org/)\n"
     },
     "3": {
-      "source_sha256": "7500b1456b5eecc2fd7f43ad5574fc396effdfa009fd6dcb1262ac1115febcbc",
+      "source_sha256": "c398c48ddd234bcc62e1cc557e4862beed8be46b76ea57c053327a96ac16f77d",
       "status": "reviewed",
-      "translation": "- [ggplot2](https://ggplot2.tidyverse.org/) — 提供分层绘图语法基础，明确数据映射、几何、统计、位置、标度、图例、坐标与主题的职责。ggchord 在这一架构上扩展基因组可视化能力，支持图层组合和用户自定义样式。\n"
+      "translation": "**让短特征也看得清。** 早期的注释放置参考了 DNA Features Viewer。后续排版审计比较了 CGView.js 怎样沿圆周安排相邻标签，以及 ggrepel 怎样把文字的实际尺寸纳入避让。在 ggchord 中，移到圈外的标签仍通过引线指回原来的区间。按最终导出尺寸预览图形的工作方式借鉴了 ggview。[DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer) · [CGView.js](https://js.cgview.ca/) · [ggrepel](https://ggrepel.slowkow.com/reference/geom_text_repel.html) · [ggview](https://github.com/idmn/ggview)\n"
     },
     "4": {
-      "source_sha256": "1d60381886f6d931954b98dcd646d0e6c294caf8a47ef7ad7885b1adbaffcff4",
+      "source_sha256": "3caab3c12a6c42b2ba5d8b09b354c7477d405a0e335c14b1a1a182502785447e",
       "status": "reviewed",
-      "translation": "- [gggenomes](https://thackl.github.io/gggenomes/) — 为基因组序列与注释的数据组织、链方向布局、特征堆叠、序列方向调整、锚点对齐和局部聚焦工作流提供重要参考。ggchord 借鉴这些领域设计理念，同时保留独立的参考坐标与图层数据契约。\n"
+      "translation": "**从总览找到局部。** 早期 Fusion 方案研究了 patchwork 的面板命名、布局与共用图例，也比较了 aplot 对齐相邻图的方式。ggmagnify 为怎样在总览中指明放大区域提供了视觉参考。Fusion 根据序列标识、来源区间以及它出现在哪个面板中，分别确定连接线的两个端点。[patchwork](https://patchwork.data-imaginist.com/articles/guides/layout.html) · [aplot](https://yulab-smu.top/aplot/) · [ggmagnify](https://hughjonesd.github.io/ggmagnify/)\n"
     },
     "5": {
-      "source_sha256": "8b7049ae96c6277050ce87f2b037c8550bf380bb0f36205cb098b0addf101651",
+      "source_sha256": "b9d72d174315eaedb9936b08d02480af891735e96086f55e2818fc165d75ba09",
       "status": "reviewed",
-      "translation": "- [gggenes](https://wilkox.org/gggenes/) — 为具有生物学方向的基因箭头、链方向相关的位置调整，以及基因组区间长度与图形物理尺寸的区分提供参考。\n"
-    },
-    "6": {
-      "source_sha256": "0f6735029efce867e8c6137db9dd0501083bdac763f915df7c5e223f6704c021",
-      "status": "reviewed",
-      "translation": "### 环形与比较基因组可视化\n"
-    },
-    "7": {
-      "source_sha256": "f7cbe79690cddf0270f89e30131a86d54fc0cb75ea41ab28ed73351c2f5150fe",
-      "status": "reviewed",
-      "translation": "- [Circos](https://circos.ca/) — 为环形基因组信息的视觉组织提供灵感，包括序列扇区、多层注释和表示基因组区间关系的连接带。\n"
-    },
-    "8": {
-      "source_sha256": "5d63cd632913ef8b7f69e1624ca9c885a61e27bbac5667532a4a52531a7a0871",
-      "status": "reviewed",
-      "translation": "- [circlize](https://github.com/jokergoo/circlize) — 为灵活的环形轨道组织、环层排列和多层基因组可视化提供设计参考。\n"
-    },
-    "9": {
-      "source_sha256": "2d47a3316a8ba59939ff6584f72a8d5ed9cb90bd372fe3675d6cd488a6329e3a",
-      "status": "reviewed",
-      "translation": "- [clinker](https://github.com/gamcil/clinker) — 为基因簇比较、方向性基因箭头，以及基因组相似性和共线性关系的清晰表达提供视觉参考。\n"
-    },
-    "10": {
-      "source_sha256": "6068a63f230655a4d08d90bfe3f9685dfadc03023422d42bdcfb50e61fa77d05",
-      "status": "reviewed",
-      "translation": "- [genoPlotR](https://genoplotr.r-forge.r-project.org/) — 为线性比较基因组布局、序列区域对齐、基因组坐标表达和多个基因组片段之间的关系展示提供参考。\n"
-    },
-    "11": {
-      "source_sha256": "24e029013882e1ca38e4e03decbd31b6a9b9dba61cf40f1b69d280fdde46af7e",
-      "status": "reviewed",
-      "translation": "### 基因组注释与多尺度可视化\n"
-    },
-    "12": {
-      "source_sha256": "70373896874ae4ed88f44f53803e7d17da85c6a198f7bad7d286f5d702650e83",
-      "status": "reviewed",
-      "translation": "- [DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer) — 为基因组特征展示、注释几何、标签位置以及高密度注释区域中的碰撞处理提供参考。\n"
-    },
-    "13": {
-      "source_sha256": "92b6136d7b2713b0f74ccc59a3ac23e1a9114edb2d40f39832dbcf6137005e30",
-      "status": "reviewed",
-      "translation": "- [ggmagnify](https://github.com/hughjonesd/ggmagnify) — 为整体图与局部放大视图之间的关联表达提供参考。ggchord 进一步围绕明确的来源区间和独立构建的子视图实现跨视图连接。\n"
-    },
-    "14": {
-      "source_sha256": "d06f4af0846d21b05820aceaa9d5b182ab395d962b801effb47e49c180c8d5a0",
-      "status": "reviewed",
-      "translation": "- [ggmsa](https://bioconductor.org/packages/ggmsa/) — 为核酸与氨基酸比对可视化、紧凑残基单元格及化学性质配色提供参考。部分残基颜色值经过适配并在 [NOTICE](../inst/NOTICE) 中注明来源；序列注册与图形渲染由 ggchord 独立实现。\n"
-    },
-    "15": {
-      "source_sha256": "0ea048d44e179f0ba5efabec07d3816a3092e2130465d5cd29020d6075d73fbb",
-      "status": "reviewed",
-      "translation": "- [ggview](https://github.com/idmn/ggview) — 为按照预定输出尺寸预览科研图形的工作流提供参考。ggchord 通过 `view_ggchord()` 提供尺寸感知的预览，并继续使用标准 `ggsave()` 保存图形。\n"
-    },
-    "16": {
-      "source_sha256": "6a074e076013e9c12226fa389569b99bcc6018b9ccf29c866c41357129cd61ef",
-      "status": "reviewed",
-      "translation": "### 数据规范与相关研究\n"
-    },
-    "17": {
-      "source_sha256": "615a56fcf5c3e11823b8e11806277cb0d48c6fe4d18f9db888ee2e247fb01ac2",
-      "status": "reviewed",
-      "translation": "- [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) — 其成熟的 query/subject 术语为 ggchord 的比对数据字段规范提供参考。ggchord 负责可视化已有比对结果，不在绘图过程中执行序列比对。\n"
-    },
-    "18": {
-      "source_sha256": "3cb4f661b332963dec46ece4bc47c2a8edd20ae7a9297e99de1d9c0e15ccd3d0",
-      "status": "reviewed",
-      "translation": "- [trackViewer](https://bioconductor.org/packages/trackViewer/) — 作为基因组信号轨道、区间测量及定量注释展示的研究参考对象。\n"
-    },
-    "19": {
-      "source_sha256": "bf2beb2821607fcfbdf374bac3c74ef7d52641b5ae7798116268599d02d2acb4",
-      "status": "reviewed",
-      "translation": "- [ggseqalign](https://bioconductor.org/packages/ggseqalign/)、[ggseqlogo](https://omarwagih.github.io/ggseqlogo/)、[Jalview](https://www.jalview.org/) 和 [ESPript](https://espript.ibcp.fr/ESPript/ESPript/) — 作为序列比对可视化、序列 Logo、残基注释及发表级序列图形的相关研究与比较对象。列入此处不代表已完成工具集成或采用其图形渲染算法。\n"
+      "translation": "**逐列读出字母。** 紧凑的字符比对格参考了 ggmsa。核苷酸和氨基酸的化学性质配色沿用了 ggmsa 的部分色值，包内保留了署名及许可说明。在研究比对结果的表达方式时，项目也考察了 ggseqalign 的成对比对和 ggseqlogo 对每列字符分布的概括，并将 Jalview 与 ESPript 列为比对注释的延伸参考。[ggmsa](https://bioconductor.org/packages/ggmsa/) · [配色来源与署名](../inst/NOTICE) · [ggseqalign](https://bioconductor.org/packages/ggseqalign/) · [ggseqlogo](https://omarwagih.github.io/ggseqlogo/) · [Jalview](https://www.jalview.org/) · [ESPript](https://espript.ibcp.fr/ESPript/ESPript/)\n"
     }
   }
 }

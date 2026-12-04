@@ -102,14 +102,15 @@ remotes::install_local(".", dependencies = NA)
 
 ```r
 library(ggchord)
-library(ggplot2)
 
-p <- ggchord(seq_data_example) +
-  geom_seq() +
-  geom_link_ribbon(aes(fill = pident), data = ribbon_data_example) +
-  scale_fill_pident() +
-  geom_seq_label() +
-  coord_chord()
+seqs <- data.frame(accver = c("A", "B"), length = c(100, 80))
+hit <- data.frame(qaccver = "A", qstart = 20, qend = 40,
+                  saccver = "B", sstart = 30, send = 50)
+
+p <- ggchord(seqs) +
+  geom_seq_arrow() +
+  geom_link_ribbon(data = hit) +
+  geom_seq_label()
 
 p
 ```
@@ -123,7 +124,7 @@ p
 
 ```r
 view_ggchord(p, width = 10, height = 8, units = "in")
-ggsave("ggchord.png", p, width = 10, height = 8, units = "in", dpi = 144)
+ggplot2::ggsave("ggchord.png", p, width = 10, height = 8, units = "in", dpi = 144)
 ```
 
 <a id="design-inspiration"></a>

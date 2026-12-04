@@ -3,7 +3,7 @@
     "en": "ggchord: sequences, annotations and relationships"
   },
   "intro": {
-    "en": "Build layered sequence figures in R with ggplot2: compare multiple sequences, annotate a circular map, inspect HSP alignments and connect independent views."
+    "en": "Use ggchord to follow the same genomic interval from one view to another. In R you can compare sequences, label genes on a circular map, inspect local alignments or connect an overview to its sequence letters."
   },
   "website": {
     "en": "Website"
@@ -54,7 +54,7 @@
     "en": "Connect independent plots through explicit source intervals."
   },
   "grammar": {
-    "en": "The multi-sequence module has four Coord types. Circular and Dotplot add two more; Fusion is the composition layer. Layers, mappings, scales, positions and themes retain their ggplot2 roles."
+    "en": "The four multi-sequence coordinates arrange the same sequence intervals differently. Circular maps use one reference, and a dotplot uses a query and a subject axis. Fusion places independently constructed panels on one page. A table of aligned letters starts its own square-cell panel with `ggchord(cells)`."
   },
   "examples": {
     "en": "Real-data figures"
@@ -105,16 +105,16 @@
     "en": "Alignment matrices and linked views"
   },
   "dotplot-alt": {
-    "en": "Four-sequence matrix of 32 original HSPs"
+    "en": "Four-by-four matrix of observed local alignments between the four reference sequences"
   },
   "fusion-alt": {
     "en": "Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS"
   },
   "dotplot-caption": {
-    "en": "The original 32 HSPs use colour for reported identity and line width for reported alignment length."
+    "en": "Every query is compared with all four subjects, including itself. A segment represents one reported local alignment. Colour encodes percent identity and line width encodes alignment length."
   },
   "fusion-caption": {
-    "en": "A–C show three views of the same alignments. D locates the selected HSP and E magnifies its genomic context. F shows the first 60 bases of a CDS on OQ646790.1 (11,006–11,065 bp), upstream of the selected HSP."
+    "en": "Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp)."
   },
   "dotplot-guide": {
     "en": "Axes, direction and mappings →"
@@ -123,7 +123,7 @@
     "en": "Local magnification and character detail →"
   },
   "source-note": {
-    "en": "Figures share traceable inputs and plot definitions. See the source records and reproduction notes:"
+    "en": "The gallery uses the following inputs, figure scripts and source records."
   },
   "source-inputs": {
     "en": "Input files"
@@ -138,16 +138,16 @@
     "en": "Installation"
   },
   "optional-deps": {
-    "en": "The first plot uses bundled tables and ggplot2. The figure reproduction script also uses dplyr."
+    "en": "The first figure uses only ggchord and data entered below. The script for reproducing the gallery also uses dplyr."
   },
   "quick-start": {
     "en": "Draw a first plot"
   },
   "quick-intro": {
-    "en": "Use bundled tables to draw sequence backbones, alignment ribbons and sequence names. No file download or alignment program is needed."
+    "en": "Sequence A is 100 bp long and B is 80 bp long. Draw one ribbon from bases 20–40 on A to bases 30–50 on B."
   },
   "quick-note": {
-    "en": "Each observation layer receives its own data. The coordinate system can change without redefining the sequence reference."
+    "en": "Follow the ribbon to the scale on each arrow. To compare the same intervals on parallel rows, run `p + coord_collinear()`."
   },
   "output": {
     "en": "Preview and save"

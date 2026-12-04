@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9ceceafe794bdb0090b6039c24758317d4d85bc6c5d975e63a804060b44accfa",
+  "source_sha256": "cfad6b697bbea019cb54420ca103b75806f7d844fcc1a0881985c86e3c66a39c",
   "strings": {
     "title": {
       "source_sha256": "3dae9df0bcd52f7b79153e9d60c16ec82d9899fcc87119dabe6c9dfdef8303a1",
@@ -7,9 +7,9 @@
       "translation": "ggchord：序列、注释与关系"
     },
     "intro": {
-      "source_sha256": "6acce7b4e6f50f8c962980e6b54d47bd80b433a0d7cbe00485185030f5a4f44e",
+      "source_sha256": "7568e9cc1eb92a215d86dba83162c2089777f78ff66df788e53beecef33ffdaf",
       "status": "reviewed",
-      "translation": "基于 ggplot2 的 R 可视化包：比较多序列关系、组织单序列注释、展示 HSP 比对，并组合全局与局部视图。"
+      "translation": "ggchord 可以在不同视图之间追踪同一段基因组区间。在 R 中可以比较序列、在圆图上标注基因、查看局部比对，也可以从总览图找到相应位置的字母。"
     },
     "website": {
       "source_sha256": "b5a229ac8becc6035511f432ca6018f581f0627233eada6ae8e12b505d44af7f",
@@ -92,9 +92,9 @@
       "translation": "用明确的来源区间连接独立图形。"
     },
     "grammar": {
-      "source_sha256": "fe046083a07eade7747cfebc8d3c4e62679a0240e63e30917e2ed4e60de90628",
+      "source_sha256": "d025911602b3961be670650ef1ea31f934ce3f2172158b59e39b8accc8b9d62a",
       "status": "reviewed",
-      "translation": "多序列模块包含四种 Coord；Circular、Dotplot 各有专属坐标系，Fusion 负责组合独立图形。图层、映射、标度、局部位置与主题各司其职，沿用 ggplot2 的绘图语法。"
+      "translation": "四种多序列坐标可以用不同方式排列同一批序列区间。单序列圆图使用一条参考，点图则有查询轴和目标轴。Fusion 可以把独立绘制的面板组合到一张图中。传入已比对的字符表时，`ggchord(cells)` 会建立独立的方格面板。"
     },
     "examples": {
       "source_sha256": "f5e11e0faae6af4c275ea42eba1d7bf444725e4dbcfba9950830c1ddfcf94583",
@@ -177,9 +177,9 @@
       "translation": "HSP 矩阵与多视图组合"
     },
     "dotplot-alt": {
-      "source_sha256": "3e27189d06d44e641f97ae3d097158fa218b78f1ea276cc3d11c8cb4a2cb8b92",
+      "source_sha256": "85a8d80843d0edcba1678ebdd26c06d3a477cab657ecae765b1330e69c18ee68",
       "status": "reviewed",
-      "translation": "四序列、32 条原始 HSP 的双轴矩阵"
+      "translation": "四条参考序列相互比对得到的四乘四局部比对矩阵"
     },
     "fusion-alt": {
       "source_sha256": "8f64635d235c9388b342d16cd8cb46f17c33648ba0eabb1463701a216e1463b2",
@@ -187,14 +187,14 @@
       "translation": "六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基"
     },
     "dotplot-caption": {
-      "source_sha256": "178ffb5905b2c66af0417707fbf74dc73c26c8a90326552746f30e8c5d8e4140",
+      "source_sha256": "ad472091d2f8b4d3cb960c5835a891d6e8e1a5b18056520cd8d90dc58c92a20a",
       "status": "reviewed",
-      "translation": "显示 32 条原始 HSP，颜色表示原始一致性，线宽表示原始比对长度。"
+      "translation": "每条查询序列都与四条目标序列分别比对，包括与自身的比对。每条线段对应一条实际报告的局部比对，颜色表示一致性百分比，线宽表示比对长度。"
     },
     "fusion-caption": {
-      "source_sha256": "d27b555688f9518530bf801010a6a3a343fc71b165134ecced086a426e26d359",
+      "source_sha256": "2987fda8f60554b1dd8babec6b47d3202f0034056a96a714937da89e688df2ca",
       "status": "reviewed",
-      "translation": "A–C 从三个角度展示同一组比对。D 标出选中的 HSP，E 放大它两侧的基因组窗口。F 展示 OQ646790.1 上一条 CDS 的前 60 个碱基（11,006–11,065 bp），位于所选 HSP 上游。"
+      "translation": "先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。"
     },
     "dotplot-guide": {
       "source_sha256": "bfb1fc1ae841b7db4962192dcdb143f910db3d62692d89356f7787a925384ee8",
@@ -207,9 +207,9 @@
       "translation": "局部放大与字符细节 →"
     },
     "source-note": {
-      "source_sha256": "c149e474c9aa7c2e6eb9d685f0ca07faee456c10878b51ae667a8221931db91d",
+      "source_sha256": "a39ec61edaad1b4034c90b9cb40f04f141dd39271ba4137fee9c8fcc7e90001c",
       "status": "reviewed",
-      "translation": "图像的输入、显示选择与绘图定义均可追溯："
+      "translation": "上方图例使用的输入、绘图脚本与来源记录见下方链接。"
     },
     "source-inputs": {
       "source_sha256": "dc3ca68538d9224a89c56a31f779289424e810f865bb4409f440eefe54ceb564",
@@ -232,9 +232,9 @@
       "translation": "安装"
     },
     "optional-deps": {
-      "source_sha256": "f97959f36be4e98d5e60f5f75d974a29884f3067d8d6df330bbbb5610bcb1010",
+      "source_sha256": "eb89ea06b332d5160278ff6fc0dfd3378e6cf6e768c412ecbcb564e981d04ea0",
       "status": "reviewed",
-      "translation": "入门图使用随包数据和 ggplot2。旗舰图复现脚本还使用 dplyr。"
+      "translation": "下面的第一幅图只需加载 ggchord，数据直接写在代码里。复现上方图库的脚本还用到 dplyr。"
     },
     "quick-start": {
       "source_sha256": "03a453b92c7a804ad58f69f7de6ce39f8da4aa1638303f50eb0f3ceb7d273a22",
@@ -242,14 +242,14 @@
       "translation": "绘制第一张图"
     },
     "quick-intro": {
-      "source_sha256": "c9c34091972a2ed19177b85c0d634de4834e6182eee227a039bb696446cfc895",
+      "source_sha256": "fc85e2264958c53cb0f31f25db8279353b0d76f74b9d69b0ef7ae221e1c84482",
       "status": "reviewed",
-      "translation": "使用随包表格绘制序列骨架、比对连接带和序列名称，无需下载文件或运行比对程序。"
+      "translation": "序列 A 长 100 bp，B 长 80 bp。下面用一条带把 A 的第 20–40 位与 B 的第 30–50 位连接起来。"
     },
     "quick-note": {
-      "source_sha256": "26b5e23b4e771837e55f0277e70b5ab4fd223017837f238c47ebed735d812b2e",
+      "source_sha256": "6a4b668e74d94e935d8ca27bce9bbe5cba2a4863277acb6281dc3c408cff501f",
       "status": "reviewed",
-      "translation": "观察层各自接收数据。切换坐标系时，序列参考定义保持一致。"
+      "translation": "沿着连接带看两支箭头上的刻度，就能找到刚才写下的两段位置。运行 `p + coord_collinear()`，可以把同一对区间放到两条平行的序列上比较。"
     },
     "output": {
       "source_sha256": "4dece8cdf01a2606c1566f058322792909809d833d29809a81b2484235590880",

@@ -1,29 +1,11 @@
-## 设计参考
+## 设计借鉴
 
-ggchord 的设计参考了成熟的开源项目及科学可视化方法。这些参考涵盖绘图语法、基因组布局、注释策略和多视图组合等方面。以下分别说明各项目对 ggchord 设计过程的具体参考价值；列出参考对象不代表直接复用了其算法或实现。
+**从输入表到图层。** ggchord 建立在 ggplot2 的分层绘图语法上。序列表给出参考范围，观测表给出某一层要画的记录，坐标系决定这一层画在哪里。区间及链向字段沿用 BLAST 区分查询端和目标端的命名。gggenomes 的多表设计则启发了另一项选择：在截取、翻转或对齐一段序列时，让序列、特征与连接仍能互相对应。[ggplot2](https://ggplot2.tidyverse.org/) · [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) · [gggenomes](https://thackl.github.io/gggenomes/)
 
-### 绘图语法与 API 架构
+**比较完整基因组与基因顺序。** 环图用扇区放置序列、用连接带追踪两端区间，这一读图方式借鉴了 Circos。项目也参考了 circlize 如何安排同心轨道，以及 trackViewer 如何展示定量信号。在线性视图里，clinker 展示了怎样用箭头和连接让人认出保守的基因顺序。gggenes 和 genoPlotR 则为箭头方向、区段对齐及共用基因组标尺提供了对照。[Circos](https://circos.ca/) · [circlize](https://jokergoo.github.io/circlize_book/book/) · [trackViewer](https://bioconductor.org/packages/trackViewer/) · [clinker](https://github.com/gamcil/clinker) · [gggenes](https://wilkox.org/gggenes/) · [genoPlotR](https://genoplotr.r-forge.r-project.org/)
 
-- [ggplot2](https://ggplot2.tidyverse.org/) — 提供分层绘图语法基础，明确数据映射、几何、统计、位置、标度、图例、坐标与主题的职责。ggchord 在这一架构上扩展基因组可视化能力，支持图层组合和用户自定义样式。
-- [gggenomes](https://thackl.github.io/gggenomes/) — 为基因组序列与注释的数据组织、链方向布局、特征堆叠、序列方向调整、锚点对齐和局部聚焦工作流提供重要参考。ggchord 借鉴这些领域设计理念，同时保留独立的参考坐标与图层数据契约。
-- [gggenes](https://wilkox.org/gggenes/) — 为具有生物学方向的基因箭头、链方向相关的位置调整，以及基因组区间长度与图形物理尺寸的区分提供参考。
+**让短特征也看得清。** 早期的注释放置参考了 DNA Features Viewer。后续排版审计比较了 CGView.js 怎样沿圆周安排相邻标签，以及 ggrepel 怎样把文字的实际尺寸纳入避让。在 ggchord 中，移到圈外的标签仍通过引线指回原来的区间。按最终导出尺寸预览图形的工作方式借鉴了 ggview。[DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer) · [CGView.js](https://js.cgview.ca/) · [ggrepel](https://ggrepel.slowkow.com/reference/geom_text_repel.html) · [ggview](https://github.com/idmn/ggview)
 
-### 环形与比较基因组可视化
+**从总览找到局部。** 早期 Fusion 方案研究了 patchwork 的面板命名、布局与共用图例，也比较了 aplot 对齐相邻图的方式。ggmagnify 为怎样在总览中指明放大区域提供了视觉参考。Fusion 根据序列标识、来源区间以及它出现在哪个面板中，分别确定连接线的两个端点。[patchwork](https://patchwork.data-imaginist.com/articles/guides/layout.html) · [aplot](https://yulab-smu.top/aplot/) · [ggmagnify](https://hughjonesd.github.io/ggmagnify/)
 
-- [Circos](https://circos.ca/) — 为环形基因组信息的视觉组织提供灵感，包括序列扇区、多层注释和表示基因组区间关系的连接带。
-- [circlize](https://github.com/jokergoo/circlize) — 为灵活的环形轨道组织、环层排列和多层基因组可视化提供设计参考。
-- [clinker](https://github.com/gamcil/clinker) — 为基因簇比较、方向性基因箭头，以及基因组相似性和共线性关系的清晰表达提供视觉参考。
-- [genoPlotR](https://genoplotr.r-forge.r-project.org/) — 为线性比较基因组布局、序列区域对齐、基因组坐标表达和多个基因组片段之间的关系展示提供参考。
-
-### 基因组注释与多尺度可视化
-
-- [DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer) — 为基因组特征展示、注释几何、标签位置以及高密度注释区域中的碰撞处理提供参考。
-- [ggmagnify](https://github.com/hughjonesd/ggmagnify) — 为整体图与局部放大视图之间的关联表达提供参考。ggchord 进一步围绕明确的来源区间和独立构建的子视图实现跨视图连接。
-- [ggmsa](https://bioconductor.org/packages/ggmsa/) — 为核酸与氨基酸比对可视化、紧凑残基单元格及化学性质配色提供参考。部分残基颜色值经过适配并在 [NOTICE](../inst/NOTICE) 中注明来源；序列注册与图形渲染由 ggchord 独立实现。
-- [ggview](https://github.com/idmn/ggview) — 为按照预定输出尺寸预览科研图形的工作流提供参考。ggchord 通过 `view_ggchord()` 提供尺寸感知的预览，并继续使用标准 `ggsave()` 保存图形。
-
-### 数据规范与相关研究
-
-- [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) — 其成熟的 query/subject 术语为 ggchord 的比对数据字段规范提供参考。ggchord 负责可视化已有比对结果，不在绘图过程中执行序列比对。
-- [trackViewer](https://bioconductor.org/packages/trackViewer/) — 作为基因组信号轨道、区间测量及定量注释展示的研究参考对象。
-- [ggseqalign](https://bioconductor.org/packages/ggseqalign/)、[ggseqlogo](https://omarwagih.github.io/ggseqlogo/)、[Jalview](https://www.jalview.org/) 和 [ESPript](https://espript.ibcp.fr/ESPript/ESPript/) — 作为序列比对可视化、序列 Logo、残基注释及发表级序列图形的相关研究与比较对象。列入此处不代表已完成工具集成或采用其图形渲染算法。
+**逐列读出字母。** 紧凑的字符比对格参考了 ggmsa。核苷酸和氨基酸的化学性质配色沿用了 ggmsa 的部分色值，包内保留了署名及许可说明。在研究比对结果的表达方式时，项目也考察了 ggseqalign 的成对比对和 ggseqlogo 对每列字符分布的概括，并将 Jalview 与 ESPript 列为比对注释的延伸参考。[ggmsa](https://bioconductor.org/packages/ggmsa/) · [配色来源与署名](../inst/NOTICE) · [ggseqalign](https://bioconductor.org/packages/ggseqalign/) · [ggseqlogo](https://omarwagih.github.io/ggseqlogo/) · [Jalview](https://www.jalview.org/) · [ESPript](https://espript.ibcp.fr/ESPript/ESPript/)
