@@ -407,6 +407,12 @@ print.ggchord <- function(x, newpage = is.null(vp), vp = NULL, ...) {
 print.ggchord_alignment_plot <- print.ggchord
 
 #' @export
+ggplot_build.ggchord_alignment_plot <- function(plot, ...) {
+  plot <- ggchord_frame_facets(plot)
+  NextMethod()
+}
+
+#' @export
 ggplot_build.ggchord <- function(plot, ...) {
   ggchord_local_console_errors()
   if (is.null(.ggchord_render_state$text_metrics)) {
@@ -418,7 +424,7 @@ ggplot_build.ggchord <- function(plot, ...) {
          "Please build the plot with ggchord().")
   }
   source <- ggchord_render_track_source(ggchord_render_inputs(plot))
-  plot <- ggchord_apply_adaptive_styles(source)
+  plot <- ggchord_frame_facets(ggchord_apply_adaptive_styles(source))
   plot$ggchord$ref <- new.env(parent = emptyenv())
   plot <- prepare_ggchord_plot(plot)
   plot$ggchord$ref$layout$adaptive_layout <- plot$ggchord$adaptive_report

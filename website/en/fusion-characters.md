@@ -16,7 +16,7 @@ Give the cell table to `ggchord()`. It keeps the source addresses for later quer
 
 {{step:fusion-character-window:overview}}
 
-Each alignment column needs a place on the page, even a gap with no base at that source position. The cell table therefore opens a square grid with one row per sequence. A table of reference lengths opens a chord diagram instead. To show both views in one figure, keep the letters in their own panel. [Compare the coordinate choices](../../man/geom_residue.Rd).
+This grid keeps every alignment column, including a gap with no source base. If you want the letters on the overview itself, give a short reference its `sequence` and place `geom_residue()` over `geom_seq()`. That draws each letter along the sequence path. Here two panels let you keep all 24 positions in view while enlarging just eight of them. [See the circular backbone example](../../man/geom_residue.Rd).
 
 ## Read eight actual bases in the detail {#zoom}
 

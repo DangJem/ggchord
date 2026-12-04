@@ -15,8 +15,11 @@ theme_ggchord(base_size = 11, base_family = "")
 A ggplot2 theme.
 }
 \description{
-A warm ivory (#FFFCF5), borderless panel and centred bold plot title keep the focus on
-the sequence geometry. Sequence views, registered character panels and the
+A warm ivory (#FFFCF5) panel and centred bold plot title keep the focus on
+the sequence geometry. Individual plots have an open panel. Native facets
+in a ggchord plot have a thin frame around each panel. Set
+\code{theme(panel.border = element_blank())} to remove those frames.
+Sequence views, registered character panels and the
 Fusion canvas use the same default paper colour. Use standard ggplot2 theme
 elements to change the plot and panel backgrounds independently.
 }

@@ -13,7 +13,7 @@ CCTAT-GATCC
 
 {{example:alignment-gaps}}
 
-该文件提供的是片段字符串。缺少基因组起点和链向时，读取结果标注 `source_scope = "fragment"`。若要对应到完整基因组，应提供已知来源标识、首个非缺口字符的位置及链向，也可以提供完整正向序列供核对。见[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd)。
+该文件提供的是片段字符串。缺少基因组起点和链向时，读取结果标注 `source_scope = "fragment"`。要将这些字母画在参考骨架上，请通过 `source_data` 给出已知的来源标识、首个非空位字符的位置和链向，再把得到的逐格记录交给 `geom_residue(data = cells)`。只有字母拥有来源位置；比对格仍保留空位。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [残基图层](../../man/geom_residue.Rd)。
 
 ## 查询换行显示中的一个位置 {#query}
 

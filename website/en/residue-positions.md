@@ -13,7 +13,7 @@ CCTAT-GATCC
 
 {{example:alignment-gaps}}
 
-The file supplies fragment strings. Without a genomic start and strand, the reader reports `source_scope = "fragment"`. For coordinates on a complete genome, provide the known source identity, first nongap position and strand; a complete forward sequence can also be supplied for verification. See [the aligned FASTA reader](../../man/read_aligned_fasta.Rd).
+The file supplies fragment strings. Without a genomic start and strand, the reader reports `source_scope = "fragment"`. To draw these letters on a reference backbone, supply the known source identity, first nongap position and strand as `source_data` and give the resulting cells to `geom_residue(data = cells)`. Only letters have a source position; the alignment grid still preserves the gap. [Aligned FASTA reader](../../man/read_aligned_fasta.Rd) · [Residue layers](../../man/geom_residue.Rd).
 
 ## Query a position on a wrapped display {#query}
 

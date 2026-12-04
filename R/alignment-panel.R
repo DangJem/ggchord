@@ -52,9 +52,12 @@ register_ggchord_alignment <- function(plot, data) {
 ggchord_alignment_columns <- c("accver", "alignment_column", "source_accver", "source_position",
   "symbol", "is_gap", "strand", "sequence_unit", "alphabet")
 
-ggchord_alignment_cells <- function(data, caller) {
+ggchord_alignment_cells <- function(data, caller, register_grid = TRUE) {
   ggchord_require_columns(data, ggchord_alignment_columns, caller)
-  if (!nrow(data)) ggchord_stop(caller, ": data must contain displayed character cells")
+  if (!nrow(data)) {
+    if (register_grid) ggchord_stop(caller, ": data must contain displayed character cells")
+    return(as.data.frame(data))
+  }
   for (name in c("accver", "source_accver", "symbol", "strand", "sequence_unit", "alphabet"))
     if (anyNA(data[[name]]) || any(!nzchar(as.character(data[[name]]))))
       ggchord_stop(caller, ": missing cell metadata: ", name)
@@ -75,9 +78,10 @@ ggchord_alignment_cells <- function(data, caller) {
     if (is.null(allowed) || any(!toupper(d$symbol) %in% strsplit(allowed, "", fixed = TRUE)[[1L]]) ||
         any(d$sequence_unit != if (alphabet == "AA") "aa" else "bp"))
       ggchord_stop(caller, ": inconsistent declared alphabet for '", id, "'")
-    if (anyDuplicated(d$alignment_column) || anyDuplicated(d$source_position[!d$is_gap]) ||
+    # A backbone resolves duplicates within each displayed instance and facet.
+    if (register_grid && (anyDuplicated(d$alignment_column) || anyDuplicated(d$source_position[!d$is_gap]) ||
         length(unique(d$source_accver)) != 1L || length(unique(d$strand)) != 1L ||
-        length(unique(d$sequence_unit)) != 1L || all(d$is_gap))
+        length(unique(d$sequence_unit)) != 1L || all(d$is_gap)))
       ggchord_stop(caller, ": ambiguous source/column registration for '", id, "'")
   }
   as.data.frame(data)

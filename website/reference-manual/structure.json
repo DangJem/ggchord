@@ -2259,7 +2259,7 @@
         "`alpha`",
         "`colour, size, family, fontface, lineheight`"
       ],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue()",
+      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue()\n\nring <- data.frame(\n  accver = \"ring\", length = 8, sequence = \"ACGTTGCA\", alphabet = \"DNA\"\n)\nggchord(ring) +\n  geom_seq() +\n  geom_residue() +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()",
       "related": [
         "as_ggchord_alignment",
         "scale_fill_residue",
@@ -7383,6 +7383,8 @@
     },
     "geom_residue": {
       "related": [
+        "geom_seq",
+        "coord_circular",
         "as_ggchord_alignment",
         "scale_fill_residue",
         "register_ggchord_alignment",

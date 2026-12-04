@@ -1,5 +1,13 @@
 # ggchord 0.50.0 (development)
 
+- On short references, add `geom_residue()` after `geom_seq()` to draw the
+  observed letters on a chord, circular, collinear, radial or Sankey backbone.
+  Supply reference strings or character rows with explicit source positions.
+  Each window shows its own bases, including on reversed paths and repeated
+  copies. Gaps still occupy columns in a standalone alignment. Dotplots
+  retain their paired query and subject coordinates.
+- The default ggchord theme gives native wrapped and grid facets a thin frame.
+  Single plots use the open panel, and explicit panel borders take precedence.
 - Draw a source-registered character panel with `ggchord(cells) + geom_residue()`.
   Alignment columns use square, outlined cells and the declared alphabet's
   colours. Letter size follows cell size on the output device. Explicit

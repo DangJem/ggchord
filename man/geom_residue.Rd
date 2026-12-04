@@ -2,7 +2,7 @@
 % Please edit documentation in R/geom-residue.R
 \name{geom_residue}
 \alias{geom_residue}
-\title{Draw true aligned character cells}
+\title{Draw observed characters on sequence paths or in an alignment}
 \usage{
 geom_residue(
   mapping = NULL,
@@ -28,7 +28,7 @@ geom_residue(
 
 \item{overflow}{Hide text, use tile fallback, or report a failure if the character does not fit.}
 
-\item{line_width}{Maximum number of displayed alignment columns per wrapped row.}
+\item{line_width}{Maximum number of columns per wrapped row in a Cartesian alignment panel.}
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
@@ -48,7 +48,7 @@ geom_residue(
 A ggplot2 layer for addition to a plot.
 }
 \description{
-Draw true aligned character cells
+Draw observed characters on sequence paths or in an alignment
 }
 \details{
 A gap occupies one alignment column and has no source position.
@@ -65,14 +65,21 @@ a visible legend displays the corresponding residue characters.
 \code{ggchord(cells)} uses \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}} with ratio 1. Columns run
 along x and sequences occupy rows on y. Add \code{\link[ggplot2:coord_cartesian]{ggplot2::coord_cartesian()}}
 to let the panel stretch, or change the ratio with \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}}.
-The six ggchord sequence coordinates cannot draw this grid directly.
-For example, a gap occupies a column but has no position on a sequence
-path. Use \code{\link[=geom_site_label]{geom_site_label()}} for a known letter at a source position.
-Use a separate registered alignment panel in Fusion to show consecutive
-letters alongside a sequence overview. A \code{\link[=coord_dotplot]{coord_dotplot()}} panel can be
-displayed alongside the alignment; its paired query and subject axes
-do not supply single-interval Fusion endpoints. For source queries and
-registration requirements, see \code{\link[=register_ggchord_alignment]{register_ggchord_alignment()}}.
+On a sequence plot, add \code{geom_residue()} above \code{\link[=geom_seq]{geom_seq()}}. Supply a
+reference table with real ungapped \code{sequence} strings. Set \code{alphabet}
+to DNA, RNA or AA when the unit and letters do not distinguish it.
+Alternatively, pass a source-registered table from
+\code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} as layer data. Letters follow the path in
+\code{\link[=coord_chord]{coord_chord()}}, \code{\link[=coord_circular]{coord_circular()}}, \code{\link[=coord_collinear]{coord_collinear()}},
+\code{\link[=coord_radial_synteny]{coord_radial_synteny()}} and \code{\link[=coord_sankey]{coord_sankey()}}. Each visible copy of a
+source base gets its observed symbol, oriented to the local tangent.
+A reversed path moves the symbol with its address. The layer preserves
+the supplied strand's letters and skips gaps. A layer-data column
+\code{instance_id} selects a particular display copy.
+\code{\link[=coord_dotplot]{coord_dotplot()}} needs both query and subject coordinates. Display its
+letters in a separate Cartesian alignment panel. Only the independent
+alignment grid supports wrapping with \code{line_width}.
+See \code{\link[=register_ggchord_alignment]{register_ggchord_alignment()}} for source queries on that grid.
 }
 
 \examples{
@@ -80,4 +87,8 @@ library(ggplot2)
 
 cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
 ggchord(cells) + geom_residue()
+
+seqs <- data.frame(accver = "A", length = 8, sequence = "ACGTTGCA", alphabet = "DNA")
+ggchord(seqs) + geom_seq() + geom_residue() +
+  scale_seq_continuous(guide = "none") + coord_circular()
 }

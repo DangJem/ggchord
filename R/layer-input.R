@@ -114,12 +114,19 @@ ggchord_render_inputs <- function(plot) {
     if (identical(layer$ggchord_type, "annotation"))
       plot$layers[[i]] <- ggchord_materialize_annotation(layer, plot)
   }
-  ggchord_cache_render_inputs(ggchord_configure_layout(plot))
+  ggchord_cache_render_inputs(ggchord_configure_layout(plot), prepare_residues = TRUE)
 }
 
-ggchord_cache_render_inputs <- function(plot) {
+ggchord_cache_render_inputs <- function(plot, prepare_residues = FALSE) {
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
+    if (inherits(layer, "LayerResidue") && !isTRUE(layer$ggchord_backbone_residue)) {
+      # Stage capture first visits a plot before its references and windows
+      # are resolved. Materialize letters only once those inputs are ready.
+      if (!prepare_residues) next
+      layer <- ggchord_backbone_residues(layer, plot)
+      plot$layers[[i]] <- layer
+    }
     # A native layer may introduce or rename samples. Facet selection and
     # ggplot2 drawing must see the same result from its layer_data() method.
     if (is.null(layer$ggchord_type) && !inherits(plot$facet, "FacetNull") &&

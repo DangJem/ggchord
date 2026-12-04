@@ -1,7 +1,10 @@
 #' Common appearance for sequence visualizations
 #'
-#' A warm ivory (#FFFCF5), borderless panel and centred bold plot title keep the focus on
-#' the sequence geometry. Sequence views, registered character panels and the
+#' A warm ivory (#FFFCF5) panel and centred bold plot title keep the focus on
+#' the sequence geometry. Individual plots have an open panel. Native facets
+#' in a ggchord plot have a thin frame around each panel. Set
+#' `theme(panel.border = element_blank())` to remove those frames.
+#' Sequence views, registered character panels and the
 #' Fusion canvas use the same default paper colour. Use standard ggplot2 theme
 #' elements to change the plot and panel backgrounds independently.
 #'
@@ -233,7 +236,7 @@ ggchord_make_theme <- function(base_size, base_family, variant) {
       panel.grid = blank,
       panel.background = background,
       plot.background = background,
-      panel.border = blank,
+      panel.border = if (variant == "default") structure(blank, ggchord_facet_frame = TRUE) else blank,
       legend.position = if (variant %in% c("publication", "plasmid")) "bottom" else "right",
       legend.background = element_rect(fill = NA, colour = NA),
       legend.key = element_rect(fill = NA, colour = NA),
@@ -259,6 +262,17 @@ ggchord_make_theme <- function(base_size, base_family, variant) {
   if (publication) out <- out + theme(plot.margin = margin(4, 4, 4, 4, unit = "mm"))
   attr(out, "ggchord.explicit_theme") <- list()
   out
+}
+
+# Only the default blank carries this marker. An explicit element_blank(),
+# a styled border or a replacement theme retains its usual ggplot2 meaning.
+ggchord_frame_facets <- function(plot) {
+  if (inherits(plot$facet, c("FacetWrap", "FacetGrid")) &&
+      isTRUE(attr(plot$theme$panel.border, "ggchord_facet_frame"))) {
+    plot$theme <- plot$theme + theme(panel.border =
+      element_rect(colour = "#879196", fill = NA, linewidth = .35))
+  }
+  plot
 }
 
 ggchord_check_axis_unit <- function(x, field, nonnegative = FALSE) {

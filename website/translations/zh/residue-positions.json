@@ -1,5 +1,5 @@
 {
-  "source_sha256": "df39226f4c324609c18caca353d5a22a0f8977db9261557f9b255b8f2902c0a6",
+  "source_sha256": "8cde722d982962369b188d57faec04a70adf07380e12f08ccee1622c0467425b",
   "blocks": {
     "0": {
       "source_sha256": "ae6dfc850e4296425c163e802878dc6dc3705670eaff7a4d201d43beda257193",
@@ -17,9 +17,9 @@
       "translation": "下面两行序列仅摘录随包比对的第 338–348 列。代码读取完整文件，显示第一行序列的第 341–345 列。第 343 列为缺口，没有来源位置；第 344 列的 T 对应该片段第 343 个碱基。\n"
     },
     "5": {
-      "source_sha256": "57295d5ffdb26623585e7e76113b5a78c68c09499a2628063e2b0c632c139024",
+      "source_sha256": "154bab3c31e7848727e8aca4d82af0f578025cd57dc72ff6b98736141b975fc8",
       "status": "reviewed",
-      "translation": "该文件提供的是片段字符串。缺少基因组起点和链向时，读取结果标注 `source_scope = \"fragment\"`。若要对应到完整基因组，应提供已知来源标识、首个非缺口字符的位置及链向，也可以提供完整正向序列供核对。见[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd)。\n"
+      "translation": "该文件提供的是片段字符串。缺少基因组起点和链向时，读取结果标注 `source_scope = \"fragment\"`。要将这些字母画在参考骨架上，请通过 `source_data` 给出已知的来源标识、首个非空位字符的位置和链向，再把得到的逐格记录交给 `geom_residue(data = cells)`。只有字母拥有来源位置；比对格仍保留空位。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [残基图层](../../man/geom_residue.Rd)。\n"
     },
     "6": {
       "source_sha256": "ceec4d8f6fa9850a4fd95a5739447c2fbece53dc40d0af6d38f3ed0ed75c6a8c",
