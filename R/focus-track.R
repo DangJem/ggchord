@@ -52,7 +52,16 @@ focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary 
   hits <- ggchord_track_window_hits(at, start, end, match(windows$.source_accver, seq_data$accver),
     windows$.focus_start, windows$.focus_end, boundary)
   lineage <- hits$input
-  out <- data[lineage, , drop = FALSE]
+  # Row binding can reconstruct dimnames, POSIXlt fields and subclass
+  # attributes. Keep those input methods when gathering structured metadata.
+  standard_attributes <- c("names", "row.names", "class", "groups", "ggchord_track_focus", "ggchord_data_report")
+  bind_rows <- length(lineage) > 1L && (
+    !all(names(attributes(data)) %in% standard_attributes) ||
+    any(vapply(data, function(x) !is.null(dim(x)) || inherits(x, "POSIXlt"), logical(1)))
+  )
+  out <- if (bind_rows) {
+    ggchord_rbind_fill(lapply(lineage, function(i) data[i, , drop = FALSE]))
+  } else data[lineage, , drop = FALSE]
   if (length(lineage)) {
     lo <- windows$.focus_start[hits$window]
     hi <- unname(windows$.focus_end[hits$window])

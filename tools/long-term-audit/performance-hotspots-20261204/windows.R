@@ -49,6 +49,13 @@ intervals <- data.frame(accver = factor(c("A","A","B","B","A","A","A")),
   value = c(5,3,6,2,1,4,7))
 intervals$tag <- I(as.list(seq_len(nrow(intervals))))
 points <- transform(intervals, pos = start)
+matrix_track <- points
+matrix_track$sample_time <- as.POSIXlt(as.Date("2024-01-01") + seq_len(nrow(points)))
+attr(matrix_track, "experiment") <- "sample"
+matrix_track$measurements <- I(matrix(seq_len(2L * nrow(points)), ncol = 2L))
+for (data in list(matrix_track, tibble::as_tibble(matrix_track))) {
+  invisible(compare(data, win, "point"))
+}
 for (boundary in c("trim","drop")) for (type in c("interval","point")) {
   dat <- if (type == "interval") intervals else points
   focused <- compare(dat, win, type, boundary)
