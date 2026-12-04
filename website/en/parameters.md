@@ -33,6 +33,16 @@ Run both radius settings against the same backbones. Compare the reduced arc in 
 
 {{example:flex-radius-order}}
 
+Now use two displayed copies of a single reference. A is 100 bp long. The first window stops at 40, so only its far end was cut. The last window starts at 61, so only its near end was cut. Check the two addresses before changing their appearance.
+
+{{step:flex-window-breaks:windows}}
+
+Name just the last instance in both settings. Its break mark grows to 4 mm and its label moves to the negative side of the local path. The first copy keeps a 2 mm mark and a label on the positive side. Read the two marks independently of the direction of the sequence arrow. On a copy cropped at both ends, both marks take that copy’s size.
+
+{{example:flex-window-breaks}}
+
+For fixed feature labels, `side = c("+" = "positive", "-" = "negative")` can follow biological strand even when a view is reversed. Reference names and instance IDs remain available for fixed sequence and site labels; their rows have no feature strand. [Fixed label placement](../../man/layout_label_fixed.Rd) · [Mark cropped ends](../../man/geom_seq_break.Rd)
+
 ## Put signed offsets and physical widths on the correct layer {#strand}
 
 <span id="genes"></span>

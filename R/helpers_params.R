@@ -181,7 +181,10 @@ process_gene_param <- function(param, seqs, param_name, default_value, is_logica
     if (is_logical && !is.logical(val)) {
       ggchord_stop(param_name, " is a logical parameter and must be TRUE/FALSE (", where, ")")
     }
-    if (!is_logical && (!is.numeric(val) || !is.finite(val))) {
+    if (is.character(default_value) && !is.character(val)) {
+      ggchord_stop(param_name, " must be a character value (", where, ")")
+    }
+    if (!is_logical && !is.character(default_value) && (!is.numeric(val) || !is.finite(val))) {
       ggchord_stop(param_name, " is a numeric parameter and must be finite (", where, ")")
     }
     unname(val)
@@ -194,7 +197,8 @@ process_gene_param <- function(param, seqs, param_name, default_value, is_logica
       ggchord_stop("List element for ", param_name, " (", where, ") cannot be empty")
     }
     if (is.null(names(elem))) {
-      if (length(elem) == 2 && (is.numeric(elem) || is.logical(elem))) {
+      if (length(elem) == 2 && (is.numeric(elem) || is.logical(elem) ||
+          (is.character(default_value) && is.character(elem)))) {
         elem <- c("+" = elem[1], "-" = elem[2])
       } else {
         ggchord_stop("List element for ", param_name, " (", where,

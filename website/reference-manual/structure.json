@@ -1205,7 +1205,7 @@
       "roles": [
         "`colour, linewidth, linetype, alpha`"
       ],
-      "examples": "display_windows <- data.frame(\n  instance_id = c(\"A_left\", \"A_right\"), accver = \"A\",\n  start = c(1, 60), end = c(30, 100), row_id = \"A\"\n)\ndisplay_windows\n\nggchord(one_seq) +\n  layout_sequences(windows = display_windows, segment_gap = 3) +\n  geom_seq() +\n  geom_seq_break(mark = \"double_slash\") +\n  coord_collinear()",
+      "examples": "display_windows <- data.frame(\n  instance_id = c(\"A_left\", \"A_right\"), accver = \"A\",\n  start = c(1, 60), end = c(30, 100)\n)\ndisplay_windows\n\nggchord(one_seq) +\n  layout_sequences(windows = display_windows) +\n  geom_seq() +\n  geom_seq_break(mark = \"double_slash\", size = c(A = 2, A_right = 4)) +\n  coord_collinear()",
       "related": [
         "layout_sequences",
         "geom_seq",
@@ -3178,7 +3178,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(one_seq) +\n  geom_gene(data = named_genes) +\n  geom_gene_label(aes(label = label), label_layout = layout_label_fixed(offset = 5)) +\n  coord_collinear(fit = \"labels\")",
+      "examples": "ggchord(one_seq) +\n  geom_gene(data = named_genes) +\n  geom_gene_label(aes(label = label), label_layout = layout_label_fixed(\n    side = c(\"+\" = \"positive\", \"-\" = \"negative\"), offset = 5\n  )) +\n  coord_collinear(fit = \"labels\")",
       "related": [
         "layout_label_repel",
         "geom_feature_label",

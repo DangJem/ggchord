@@ -24,7 +24,10 @@ geom_seq_break(
 
 \item{mark}{Symbol used at a display discontinuity.}
 
-\item{size}{Physical size of the symbol in millimetres.}
+\item{size}{Positive physical size in millimetres, or an absolute grid unit.
+Use one size, a vector in display order, or sizes named by reference or
+display instance. An instance overrides its source. Unspecified copies
+use 2 mm. Both ends of a given copy use the same size.}
 
 \item{position}{The identity Position or \code{\link[=position_feature_offset]{position_feature_offset()}} to
 move the mark along the local normal.}
@@ -56,8 +59,6 @@ seqs <- data.frame(
 
 one_seq <- seqs[1, , drop = FALSE]
 
-windows <- data.frame(accver = "A", start = 1, end = 500, window_id = "w1")
-
 display_windows <- data.frame(
   instance_id = c("A_left", "A_right"), accver = "A",
   start = c(1, 600), end = c(300, 1000), row_id = "A"
@@ -65,6 +66,6 @@ display_windows <- data.frame(
 ggchord(one_seq) +
   layout_sequences(windows = display_windows, segment_gap = 3) +
   geom_seq() +
-  geom_seq_break(mark = "double_slash") +
+  geom_seq_break(mark = "double_slash", size = c(A = 2, A_right = 4)) +
   coord_collinear()
 }

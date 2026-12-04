@@ -183,8 +183,17 @@ ggchord_geometry_parameter <- function(value, seqs, chord, field, default, stran
   # reference keys, even when a reference itself is named '+' or '-'.
   strand_pair <- strands && !is.list(value) && length(names(value)) &&
     all(names(value) %in% c("+", "-"))
+  scoped <- is.list(value) && length(names(value)) && all(names(value) %in% c("source", "instance"))
+  if (scoped && is.null(instances) && !all(names(value) %in% ids)) {
+    # With a single displayed copy its instance and reference have the same ID.
+    instances <- data.frame(accver = ids, instance_id = ids, key = ids)
+  }
   if (!strand_pair && !is.null(instances)) value <- ggchord_instance_param(value, instances)
-  if (!strands) return(process_sequence_param(value, ids, field, default)[seqs])
+  if (!strands) {
+    if (is.list(value) && any(vapply(value, function(x) length(names(x)) > 0L, logical(1))))
+      ggchord_stop(field, ": each reference or instance takes a single value without strand keys")
+    return(process_sequence_param(value, ids, field, default)[seqs])
+  }
   if (is.list(value)) value <- lapply(value, function(x) {
     if (anyDuplicated(names(x))) ggchord_stop("Repeated ", field, " keys")
     if (length(x) == 1L && is.null(names(x))) rep(x, 2L) else x

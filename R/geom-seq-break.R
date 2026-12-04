@@ -5,7 +5,10 @@
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Optional reference table or function selecting from the registered reference.
 #' @param mark Symbol used at a display discontinuity.
-#' @param size Physical size of the symbol in millimetres.
+#' @param size Positive physical size in millimetres, or an absolute grid unit.
+#'   Use one size, a vector in display order, or sizes named by reference or
+#'   display instance. An instance overrides its source. Unspecified copies
+#'   use 2 mm. Both ends of a given copy use the same size.
 #' @param position The identity Position or [position_feature_offset()] to
 #'   move the mark along the local normal.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
@@ -23,8 +26,6 @@
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
-#' windows <- data.frame(accver = "A", start = 1, end = 500, window_id = "w1")
-#'
 #' display_windows <- data.frame(
 #'   instance_id = c("A_left", "A_right"), accver = "A",
 #'   start = c(1, 600), end = c(300, 1000), row_id = "A"
@@ -32,7 +33,7 @@
 #' ggchord(one_seq) +
 #'   layout_sequences(windows = display_windows, segment_gap = 3) +
 #'   geom_seq() +
-#'   geom_seq_break(mark = "double_slash") +
+#'   geom_seq_break(mark = "double_slash", size = c(A = 2, A_right = 4)) +
 #'   coord_collinear()
 geom_seq_break <- function(mapping = NULL, data = NULL, mark = "slash", size = 2,
     position = "identity", ..., na.rm = FALSE, show.legend = NA,
@@ -41,8 +42,9 @@ geom_seq_break <- function(mapping = NULL, data = NULL, mark = "slash", size = 2
   ggchord_check_argument_names(sys.call(), sys.function())
   mark <- ggchord_match_arg(mark, c("slash", "double_slash", "zigzag"))
   size <- ggchord_physical_mm(size, "geom_seq_break(size)", nonnegative = TRUE)
-  if (length(size) != 1L || size <= 0)
-    ggchord_stop("geom_seq_break(): size must be a positive scalar")
+  flat_size <- unlist(size, use.names = FALSE)
+  if (!length(flat_size) || any(flat_size <= 0))
+    ggchord_stop("geom_seq_break(): size must contain positive physical sizes")
   position <- ggchord_as_feature_position(position, "geom_seq_break()",
     allowed = "feature_offset")
   dots <- ggchord_colour_dots(list(...), "geom_seq_break()")
@@ -115,20 +117,21 @@ ggchord_seq_break_flags <- function(data) {
   list(left = left, right = right)
 }
 
-ggchord_seq_break_geometry <- function(data, params, layout) {
+ggchord_seq_break_geometry <- function(data, params, layout, chord) {
   if (is.null(data) || !nrow(data)) return(ggchord_empty_seq_break_geometry())
   ggchord_require_columns(data, "accver", "geom_seq_break()")
   ids <- as.character(data$accver)
   ref <- layout$sequence_reference
   flags <- ggchord_seq_break_flags(data)
-  row_breaks <- layout$segment_positions
-  size <- params$size_mm * ggchord_units_per_mm()
+  sizes <- ggchord_geometry_parameter(params$size_mm, layout$seqs, chord, "geom_seq_break(size)", 2)
+  units <- ggchord_units_per_mm()
   offsets <- ggchord_position_values(params$feature_position, "offset", data, layout)
   result <- list()
   add <- function(id, row, side, position) {
     basis <- ggchord_track_frame(position, id, layout)
     normal <- drop(basis$normal); tangent <- c(normal[2L], -normal[1L])
-    center <- drop(basis$base) + normal * offsets[row] * ggchord_units_per_mm()
+    center <- drop(basis$base) + normal * offsets[row] * units
+    size <- sizes[[id]] * units
     pattern <- switch(params$mark,
       slash = list(rbind(c(-.25, -.5), c(.25, .5))),
       double_slash = list(rbind(c(-.50, -.5), c(0, .5)),
@@ -139,7 +142,8 @@ ggchord_seq_break_geometry <- function(data, params, layout) {
       result[[length(result) + 1L]] <<- data.frame(
         x = center[1L] + xy[, 1L], y = center[2L] + xy[, 2L],
         group = length(result) + 1L, source_row = row, accver = id,
-        source_end = side, display_end = side, .component = "display_break")
+        source_end = side, display_end = if (ref$orientation[[id]] == -1)
+          switch(side, left = "right", right = "left") else side, .component = "display_break")
     }
   }
   for (i in seq_along(ids)) {

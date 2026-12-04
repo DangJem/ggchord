@@ -198,11 +198,11 @@
       "coord_circular",
       "geom_seq_arrow",
       "geom_link_ribbon",
+      "scale_fill_pident",
+      "coord_chord",
       "geom_gene",
       "geom_gene_label",
-      "scale_fill_pident",
-      "scale_fill_strand",
-      "coord_chord"
+      "scale_fill_strand"
     ],
     "recipe_ids": [
       "fixed-features",
@@ -1898,6 +1898,8 @@
       "coord_chord",
       "layout_sequences",
       "ggchord_fusion",
+      "geom_seq_break",
+      "coord_collinear",
       "geom_seq",
       "geom_gene",
       "coord_circular"
@@ -1906,6 +1908,7 @@
       "flex-labels",
       "flex-radius",
       "flex-radius-order",
+      "flex-window-breaks",
       "flex-strand",
       "flex-radius-error"
     ],
@@ -1913,6 +1916,7 @@
       "flex-labels",
       "flex-radius",
       "flex-radius-order",
+      "flex-window-breaks",
       "flex-strand"
     ],
     "translation_key": "parameters",

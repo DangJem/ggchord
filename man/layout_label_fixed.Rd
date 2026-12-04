@@ -18,7 +18,11 @@ layout_label_fixed(
 \item{orientation}{Text orientation relative to the reference path or the canvas. Use
 \code{"tangent"} along the path or \code{"normal"} perpendicular to it.}
 
-\item{side}{Side of the reference path on which to lay out labels.}
+\item{side}{Side of the local reference path, \code{"positive"} or \code{"negative"}.
+Supply one value, values in display order, or values named by reference
+or instance (the instance takes precedence). On fixed feature labels
+\code{+} and \code{-} keys follow the biological strand even on a reversed view.
+Unspecified entries use \code{"positive"}.}
 
 \item{offset}{Physical distance from the anchor in millimetres. Name values by
 reference or display instance. Fixed feature labels can also use strand keys.}
@@ -62,7 +66,8 @@ ggchord(seqs) +
   geom_feature_label(
     aes(label = label), anchor_layer = "genes",
     label_layout = layout_label_fixed(
-      orientation = "horizontal", offset = 2, overlap = "allow"
+      orientation = "horizontal", side = c("+" = "positive", "-" = "negative"),
+      offset = 2
     )
   ) +
   coord_collinear(fit = "labels")

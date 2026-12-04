@@ -896,5 +896,15 @@
       "zh": "这份 GFF3 的八条 CDS 位于同一条全长 64,323 bp 的参考上，第一条从第 13,064 个碱基开始。",
       "en": "The eight CDS records in this GFF3 file lie on a single 64,323 bp reference. The first starts at base 13,064."
     }
+  },
+  "flex-window-breaks": {
+    "kind": "plot",
+    "width": 7,
+    "height": 4,
+    "dpi": 144,
+    "caption": {
+      "zh": "A 的两个窗口。后一个窗口的截断记号更大，名称在骨架负侧。",
+      "en": "Two windows of A. The last window has a larger cut mark and its name on the negative side."
+    }
   }
 }

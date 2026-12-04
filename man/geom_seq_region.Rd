@@ -59,7 +59,7 @@ Provide one-based closed intervals with \code{accver}, \code{start} and
 This shortcut uses the interval shapes listed in \code{\link[=geom_feature]{geom_feature()}}.
 The default \code{"block"} is drawn with \code{alpha = 0.25}.
 It covers the complete cells from \code{start} through \code{end}, including both
-ends. Thus \code{start = 1L, end = 2L} covers interbase boundaries 0 through 2.
+ends. Thus \verb{start = 1L, end = 2L} covers interbase boundaries 0 through 2.
 Set both endpoints to 1 to highlight all of the first base.
 }
 \examples{

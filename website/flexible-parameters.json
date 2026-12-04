@@ -29,7 +29,8 @@
   },
   "layout_label_fixed": {
     "offset": "fixed-label",
-    "along": "fixed-label"
+    "along": "fixed-label",
+    "side": "fixed-label"
   },
   "layout_label_repel": {
     "offset": "fixed-label"
@@ -102,5 +103,8 @@
   "position_link_endpoints": {
     "query_offset": "position",
     "subject_offset": "position"
+  },
+  "geom_seq_break": {
+    "size": "sequence"
   }
 }

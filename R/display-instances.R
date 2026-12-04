@@ -4,6 +4,11 @@ ggchord_instance_param <- function(value, instances) {
   if (is.null(value) || is.unit(value)) return(value)
   scoped <- is.list(value) && length(names(value)) &&
     all(names(value) %in% c("source", "instance"))
+  if (scoped) {
+    for (scope in names(value)) {
+      if (length(value[[scope]])) ggchord_position_keys(value[[scope]], paste(scope, "parameter"))
+    }
+  }
   parent <- attr(instances, "magnify_reference")
   if (!is.null(parent)) {
     if (scoped) {
@@ -392,6 +397,13 @@ ggchord_prepare_instances <- function(plot, seqs) {
       expanded <- ggchord_instance_expand(input, instances,
         reference = ggchord_reference_layer(type, p$label_kind), location = location,
         check_window = !follow_target)
+      if (type == "seq_break" && "window_start" %in% names(instances) && nrow(expanded$data)) {
+        window <- instances[match(expanded$data$accver, instances$key), , drop = FALSE]
+        flags <- ggchord_seq_break_flags(input)
+        full_length <- seqs$length[match(window$accver, seqs$accver)]
+        expanded$data$.truncated_left <- flags$left[expanded$rows] | window$window_start > 1
+        expanded$data$.truncated_right <- flags$right[expanded$rows] | window$window_end < full_length
+      }
       # A separate label table follows its target's visibility in each window.
       if (follow_target && NROW(expanded$data)) {
         matching <- ggchord_label_match(input, p$anchor_data, p$label_kind,

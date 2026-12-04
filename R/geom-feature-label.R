@@ -9,7 +9,11 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #' @export
 #' @param orientation Text orientation relative to the reference path or the canvas. Use
 #'   `"tangent"` along the path or `"normal"` perpendicular to it.
-#' @param side Side of the reference path on which to lay out labels.
+#' @param side Side of the local reference path, `"positive"` or `"negative"`.
+#'   Supply one value, values in display order, or values named by reference
+#'   or instance (the instance takes precedence). On fixed feature labels
+#'   `+` and `-` keys follow the biological strand even on a reversed view.
+#'   Unspecified entries use `"positive"`.
 #' @param offset Physical distance from the anchor in millimetres. Name values by
 #'   reference or display instance. Fixed feature labels can also use strand keys.
 #' @param along Signed displacement in millimetres along the reference path.
@@ -40,7 +44,8 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #'   geom_feature_label(
 #'     aes(label = label), anchor_layer = "genes",
 #'     label_layout = layout_label_fixed(
-#'       orientation = "horizontal", offset = 2, overlap = "allow"
+#'       orientation = "horizontal", side = c("+" = "positive", "-" = "negative"),
+#'       offset = 2
 #'     )
 #'   ) +
 #'   coord_collinear(fit = "labels")
@@ -49,7 +54,7 @@ layout_label_fixed <- function(orientation = "feature", side = "positive",
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   orientation <- ggchord_match_arg(orientation, c("feature", "tangent", "normal", "horizontal", "vertical"))
-  side <- ggchord_match_arg(side, c("positive", "negative"))
+  side <- ggchord_fixed_label_side(side)
   overlap <- ggchord_match_arg(overlap, c("hide", "allow"))
   fit <- ggchord_match_arg(fit, c("none", "wrap"))
   if (!is.null(wrap)) {
@@ -60,6 +65,20 @@ layout_label_fixed <- function(orientation = "feature", side = "positive",
     offset = ggchord_physical_mm(offset, "label offset", TRUE),
     along = ggchord_physical_mm(along, "label along"), fit = fit, wrap = wrap),
     class = c("LabelLayoutFixed", "ggchord_label_layout"))
+}
+
+ggchord_fixed_label_side <- function(side) {
+  if (!is.null(names(side))) ggchord_position_keys(side, "layout_label_fixed(side)")
+  if (is.list(side)) {
+    if (!length(side)) ggchord_stop("layout_label_fixed(side): expected at least one value")
+    return(lapply(side, ggchord_fixed_label_side))
+  }
+  choices <- c("positive", "negative")
+  if (is.null(side)) return(choices[1L])
+  if (!is.character(side) || !length(side) || anyNA(side) || any(!nzchar(side)))
+    ggchord_stop("layout_label_fixed(side): use 'positive' or 'negative'")
+  setNames(vapply(side, ggchord_match_arg, character(1), choices = choices,
+    USE.NAMES = FALSE), names(side))
 }
 
 #' Declare collision-aware label placement

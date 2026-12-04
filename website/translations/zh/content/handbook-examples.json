@@ -1,5 +1,5 @@
 {
-  "source_sha256": "934bb9032f2620601e7bc080660fa08c9fe8622f3cb93ebe08a0575d520a042d",
+  "source_sha256": "7bac575325eff68e0d76badb867b818ac4d305d7c0738533b86fb2232aeace58",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -445,6 +445,11 @@
       "source_sha256": "0011e4d4871cd6fc9fdfababf79fa5e76271ad39893b706d8704eb7e664b47d7",
       "status": "reviewed",
       "translation": "这份 GFF3 的八条 CDS 位于同一条全长 64,323 bp 的参考上，第一条从第 13,064 个碱基开始。"
+    },
+    "flex-window-breaks/caption": {
+      "source_sha256": "3c635d1acc293ba4c5279f1ab0370ed3e829f025442fc4f1719c2a67e84e93b3",
+      "status": "reviewed",
+      "translation": "A 的两个窗口。后一个窗口的截断记号更大，名称在骨架负侧。"
     }
   }
 }

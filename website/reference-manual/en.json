@@ -90,7 +90,7 @@
         }
       ],
       "value": "A reference table starts a ggchord plot. An alignment table starts an editable Cartesian ggplot with its cells registered to source positions. Both accept layers with `+`.",
-      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nWith a reference table the default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nPass the result of `as_ggchord_alignment()` to `ggchord(cells)` to start a Cartesian character panel with the column, sequence ID and symbol mappings already supplied. The plot registers the cell-to-source relationship for Fusion and position queries. Add `geom_residue()` to draw the cells. An ordinary ggplot can use the same layer with explicit mappings.",
+      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nWith a reference table the default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nPass the result of `as_ggchord_alignment()` to `ggchord(cells)` to start a Cartesian character panel with the column, sequence ID and symbol mappings already supplied. The plot registers the cell-to-source relationship for Fusion and position queries. Add `geom_residue()` to draw the cells. An ordinary ggplot can use the same layer with explicit mappings. Both kinds of plot start on the same ivory canvas.",
       "errors": "Conflicting reference lengths, units or topology are errors. A graph without a complete reference cannot infer lengths from feature or link positions.",
       "roles": [],
       "example_setup": "A single row gives A its full length of 100 bp. The backbone uses that length even when there are no feature rows."
@@ -792,8 +792,8 @@
           "description": "Symbol used at a display discontinuity."
         },
         {
-          "format": "positive physical size",
-          "description": "Physical size of the symbol in millimetres."
+          "format": "positive physical size / flexible by reference or instance",
+          "description": "Millimetres or absolute grid units. Supply one value, a vector in display order, or sizes named by reference or instance. An instance overrides its source. Both cropped ends of that copy use the same size; a copy with no setting uses 2 mm. A complete copy has no cut marks."
         },
         {
           "format": "identity / position_feature_offset",
@@ -826,10 +826,10 @@
       "roles": [
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": "The two windows retain bases 1–30 and 60–100 of A. The double slash marks where the drawing skips the intervening bases.",
+      "example_setup": "The two rows show bases 1–30 and 60–100 of A. The right cut on the first row uses the 2 mm source size. The left cut on A_right uses a 4 mm instance override.",
       "example_steps": [
-        "Read the two windows. Both borrow positions from A and occupy the same display row. Positions 31–59 are left out.",
-        "Draw those windows and mark the join. The slash separates two pieces of one source sequence."
+        "Print the two displayed windows. Bases 31–59 are omitted.",
+        "Draw each copy on its own row. At the two cropped ends, compare the size of the double slash."
       ]
     },
     "geom_feature": {
@@ -2511,8 +2511,8 @@
           "description": "Text orientation relative to the reference path or the canvas. Use tangent along the backbone or normal perpendicular to it."
         },
         {
-          "format": "character(1)",
-          "description": "Side of the reference path on which to lay out labels."
+          "format": "character / flexible by reference, instance or feature strand",
+          "description": "Use positive or negative on the local reference path. Supply one value, a vector in display order, or names keyed by reference or instance. An instance overrides its source. Fixed feature labels also accept biological +/− strand keys, which keep their meaning in a reversed view. Unspecified entries use positive."
         },
         {
           "format": "nonnegative physical size / flexible",
@@ -2539,7 +2539,7 @@
       "details": "Use a fixed anchor and explicit physical offsets to place text. Named values can target references where the receiving layer permits them.",
       "errors": "Use valid physical sizes and choices supported by the receiving label layer.",
       "roles": [],
-      "example_setup": "The first example places both names 5 mm from their feature anchors. Use the repelled example to see how labels can search for space when several names are close together."
+      "example_setup": "Find the two gene arrows. Their strands are opposite. Place each name 5 mm from its feature anchor and select the side by biological strand."
     },
     "layout_label_repel": {
       "title": "Configure repelling label placement",
@@ -4354,7 +4354,7 @@
         }
       ],
       "value": "A composition accepted by print and ggsave().",
-      "details": "Add a grid or rectangular layout. Use Link Geoms at the root for observed relationships and Magnify to mark a shared source interval. Root visual scales apply to root Links. Structured scale_for() selectors can train selected child layers together. Root theme and labs control composition furniture and its outside legends.",
+      "details": "Add a grid or rectangular layout. Use Link Geoms at the root for observed relationships and Magnify to mark a shared source interval. Root visual scales apply to root Links. Structured scale_for() selectors can train selected child layers together. Root theme and labs control composition furniture and its outside legends. The composition starts with an ivory canvas, visible between panels. Set its colour with `theme(plot.background = element_rect(fill = ..., colour = NA))` on the composition.",
       "errors": "At final build every direct view requires a valid area. An unregistered ordinary ggplot can be placed in a layout but cannot identify a biological endpoint.",
       "roles": [],
       "example_setup": "The ring and the row both depict A. Giving the plots distinct panel names makes it possible to place and refer to them independently."
@@ -5278,14 +5278,14 @@
         }
       ],
       "value": "A Fusion or a Magnify declaration for +.",
-      "details": "Auto preserves the source observations and parent visual domains. The guide can connect interval fronts or the detail border.\n\nResidue mode uses a registered character plot or true ungapped reference strings. Specify the alphabet when the reference cannot distinguish DNA and RNA. Existing alignment gaps retain their columns and lack a source position. Use ordered regions on each side of a circular origin.\n\nA generated residue detail keeps the cells square. On a spacious device the default caps each cell at 10 mm and scales the letter to its cell. A longer row uses the width available. Explicit panel dimensions, a replacement coordinate system or an explicit residue text size take precedence.",
+      "details": "Auto preserves the source observations and parent visual domains. The guide can connect interval fronts or the detail border.\n\nResidue mode uses a registered character plot or true ungapped reference strings. Specify the alphabet when the reference cannot distinguish DNA and RNA. Existing alignment gaps retain their columns and lack a source position. Use ordered regions on each side of a circular origin.\n\nCompare the width of one letter cell in each panel. When the source is a registered character panel with its default coordinates, Auto fits its cells to at most three quarters of the width of a detail cell. Both rows stay centred and the detail cells remain square. Short details grow up to 10 mm per cell. Longer rows fit the available space. Explicit panel dimensions, coordinates and letter sizes retain their own settings.",
       "errors": "Complex faceted feature geometry needs Manual. Explicit residue requires a supported alphabet and real source-mapped characters. Auto falls back to Feature when characters are absent or cannot fit.",
       "roles": [],
       "example_setup": "",
       "example_steps": [
         "Start with a reference length and a marked interval. The detail keeps five extra positions at either end so the highlighted region has context.",
         "For a letter-level detail, supply an actual character at each source position. Read positions 3 through 6 in the printed table and predict the four-letter result.",
-        "Select those positions and draw the detail. Trace the two ends of the window and read G, T, T, G in order."
+        "Select those positions and draw the detail. Follow the guides from columns 3 and 6 to the larger cells below, then read G, T, T, G."
       ]
     },
     "fusion_magnify_manual": {

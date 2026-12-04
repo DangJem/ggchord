@@ -239,7 +239,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       break_layer <- plot$layers[[idx[1L]]]
       sub_layout$seq_breaks <- ggchord_seq_break_geometry(
         ggchord_resolve_layer_input(break_layer, chord$data$seq_data),
-        break_layer$ggchord_params, primary)
+        break_layer$ggchord_params, primary, chord)
     }
     if (main_type == "seq_scale") {
       scale_layer <- plot$layers[[idx[1L]]]

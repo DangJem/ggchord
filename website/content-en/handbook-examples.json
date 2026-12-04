@@ -807,5 +807,14 @@
     "caption": {
       "en": "The eight CDS records in this GFF3 file lie on a single 64,323 bp reference. The first starts at base 13,064."
     }
+  },
+  "flex-window-breaks": {
+    "kind": "plot",
+    "width": 7,
+    "height": 4,
+    "dpi": 144,
+    "caption": {
+      "en": "Two windows of A. The last window has a larger cut mark and its name on the negative side."
+    }
   }
 }
