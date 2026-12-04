@@ -53,6 +53,12 @@ ggchord_backbone_residues <- function(layer, plot) {
       d <- cells[keep, , drop = FALSE]
       if (any(d$sequence_unit != ref$sequence_unit))
         ggchord_stop(caller, ": character and reference units differ for ", ref$accver)
+      alphabet <- ref[["alphabet"]]
+      if (length(alphabet) && !is.na(alphabet) && any(d$alphabet != toupper(alphabet)))
+        ggchord_stop(caller, ": character and reference alphabets differ for ", ref$accver)
+      if (is.finite(roots$length[i]) &&
+          any(d$source_length != roots$length[i], na.rm = TRUE))
+        ggchord_stop(caller, ": character and reference source lengths differ for ", ref$accver)
       if (is.finite(roots$length[i]) && any(d$source_position > roots$length[i]))
         ggchord_stop(caller, ": character outside the source reference ", roots$accver[i])
       pos <- d$source_position - roots$origin[i] + 1
