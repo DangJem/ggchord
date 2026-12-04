@@ -4,7 +4,7 @@ Where did a particular mark in a figure come from? In the short lessons you can 
 
 ## Trace a figure to its source {#sources}
 
-Open a full figure in the [gallery](gallery.md). Its case identifies the data object, which observations were selected, and how those observations become marks on the page. For example, the [four-genome dot plot](case-dotplot.md) uses every supplied HSP and labels the empty cells as well as the populated ones.
+Open a full figure in the [gallery](gallery.md). Its case identifies the data object, which observations were selected, and how those observations become marks on the page. For example, the [four-genome dot plot](case-dotplot.md) shows all 78 HSPs from the sixteen ordered comparisons and prints a count in each cell.
 
 The [artwork and data credits](../ASSET-SOURCES.md) identify the original ggchord illustration and the sources and licences of website assets. The [pUC19 case](case-circular.md) explains how one reference record becomes a circular map.
 

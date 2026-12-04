@@ -93,7 +93,7 @@
     "dpi": 160,
     "file": "man/figures/homedotplot.png",
     "full": "flagdotplot",
-    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "source": "The four bundled FASTA records compared in all 16 query–subject combinations. The preview uses the same 78 observed alignment segments as the complete dotplot.",
     "preview_box": [
       39,
       4,
@@ -110,7 +110,7 @@
     "dpi": 160,
     "file": "man/figures/homefusion.png",
     "full": "flagfusion",
-    "source": "Shared six-panel flagship; original HSPs and CDS retained. The second CDS on E lower sequence supplies 60 verified coding bases in F; registered source-window and nucleotide magnification use exact source intervals. No image cropping.",
+    "source": "Six linked views of the same study. B shows the horizontal Sankey, D the four collinear reference rows, E the two source windows and F the 60 registered coding bases from E.",
     "preview_box": [
       30,
       10,

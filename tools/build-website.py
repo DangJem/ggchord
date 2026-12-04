@@ -88,7 +88,9 @@ def render_source_snapshot():
         'tools/render-website.R', 'tools/finalize-website.R',
         'tools/website-dependencies.R', 'tools/check-documentation.py', 'tools/site-audit/check-built.py',
         'tools/sync-website-languages.py', 'man/figures/logo.png', 'man/figures/logo.svg'])
-    files.update(ROOT/'data-raw'/name for name in DATA_SOURCES)
+    files.update(ROOT/'data-raw'/name for name in (
+        *DATA_SOURCES, 'generate_flagship_data.R', 'prepare-dotplot-alignments.sh',
+        'dotplot-all-pairs.tsv'))
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(files)}
 

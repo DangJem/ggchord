@@ -11,7 +11,7 @@ overview <- ggchord(sequences) +
     data = observed$links, alpha = 0.95) +
 # @section detail
   scale_linewidth_continuous(
-    range = c(0.72, 1.65), breaks = c(1000, 5000, 10000, 20000),
+    range = c(0.72, 1.65), breaks = c(1000, 10000, 40000, 80000),
     labels = scales::label_comma(), name = "HSP length (bp)",
     guide = guide_legend(nrow = 1, order = 2,
       override.aes = list(colour = "#465F58"),
@@ -52,7 +52,7 @@ position_breaks <- as.vector(rbind(first, last))
 position_labels <- as.vector(rbind("1", scales::label_comma()(sequences$length)))
 # @section labels
 counts <- observed$cell_labels
-# @step pair-count data counts[counts$qaccver == "MT108731.1" & counts$saccver == "MT118296.1", c("qaccver", "saccver", "HSP")]
+# @step pair-count data subset(counts, qaccver %in% c("MT108731.1", "MT118296.1") & saccver %in% c("MT108731.1", "MT118296.1"), select = c(qaccver, saccver, HSP))
 count_labels <- aes(x = x, y = y, label = label)
 
 overview +
@@ -63,9 +63,7 @@ overview +
   scale_y_continuous("Subject sequence", breaks = centres, labels = sequences$accver,
     sec.axis = dup_axis(name = "Subject position (bp)", breaks = position_breaks,
       labels = position_labels, guide = guide_axis(check.overlap = TRUE))) +
-  geom_text(count_labels, data = dplyr::filter(counts, HSP > 0),
+  geom_text(count_labels, data = counts,
     inherit.aes = FALSE, hjust = 0, vjust = 1, size = 3.45, colour = "#284A3D", fontface = "bold") +
-  geom_text(count_labels, data = dplyr::filter(counts, HSP == 0),
-    inherit.aes = FALSE, hjust = 0, vjust = 1, size = 3.1, colour = "#697F75") +
   labs(title = "Alignment dotplot",
-    subtitle = "32 HSPs across six observed sequence pairs · One query–subject ordering per pair")
+    subtitle = sprintf("%d reported HSPs · All 16 query–subject pairs, including self-alignments", nrow(observed$links)))

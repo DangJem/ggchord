@@ -1,8 +1,8 @@
-How many local matches were actually supplied for a particular pair of genomes? This figure uses the horizontal axis to choose a query and the vertical axis to choose its subject. Four references on each axis make sixteen cells. Each supplied local alignment (HSP) draws one segment in exactly one cell. The numbers printed inside the cells let you check what you see, including where several segments are close enough to overlap. If a cell is hard to interpret, [read the two endpoints of a single segment](dotplot.md#draw) before comparing counts across this matrix.
+What does a genome match when you compare it with each of the other three, or with itself? Choose the query on the horizontal axis and its subject on the vertical axis. Four choices on either axis give sixteen cells. One segment represents one reported local alignment (HSP). The number in the corner counts every HSP, including segments that overlap. To practise reading one segment, [follow its two endpoints](dotplot.md#draw).
 
 ## Keep one row for each alignment {#inputs}
 
-The script uses `flagship_dotplot_example$links` and `flagship_dotplot_example$cell_labels`. The latter records the counts and label positions for a 4,000 bp gap. Recompute the label positions if you change axis order or spacing. Summary envelopes used for ribbons lack the per-HSP endpoint evidence required by this plot.
+We compared the four bundled FASTA records in all sixteen query–subject combinations with BLASTN 2.16.0+ (megablast). The 78 reported alignments and their endpoints are already in `flagship_dotplot_example$links`. Its `cell_labels` table gives the count in each cell and where to print it for the 4,000 bp plotting gap. Recalculate these positions if you change reference order or gap size.
 
 Use the reference lengths to set both axis ranges and the original HSP table for the segments. The geometries use each pair of ordered intervals and their strands. Identity supplies colour and alignment length supplies line width.
 
@@ -16,17 +16,17 @@ Here is the layer that converts the table to visible evidence. Each original row
 
 ## Place the cell counts and reference ticks {#layers}
 
-After each full reference the drawing reserves a 4,000 bp plotting gap. The next reference therefore starts one plotting unit after the accumulated lengths and gaps. The code labels the first and last base of each block in its own coordinates and centres the accession on that block. A separate count table supplies all sixteen cells, including the zeros.
+A genome has its own numbering, starting at 1. Here the four references share one axis. We leave a 4,000 bp plotting gap after each block so its endpoint is easy to distinguish from the start of the next reference. The code places ticks at the first and last base and centres the accession over its own block.
 
 {{snippet:case-dotplot:axes}}
 
-Locate one ordered pair in the count table. Read the query on the horizontal axis and the subject on the vertical axis. The number in that cell should agree even if some plotted segments overlap.
+Read the four counts for the first two references. Two rows in this table compare a reference with itself. The other two swap query and subject. Each count comes from its own run.
 
 {{step:case-dotplot:pair-count}}
 
 <a id="reading"></a>
 
-Look at the MT108731.1 column and MT118296.1 row. Its seven segments represent seven HSPs. The transposed cell is empty because this input provides one direction of each comparison. Colour shows percent identity and line width shows alignment length.
+MT108731.1 as query against MT118296.1 gives seven HSPs. Swapping their roles gives eight, so copying the first cell across the diagonal would miss an alignment. Each of the four self-comparisons includes a full-length, 100% identity line. Where a sequence also matches another part of itself, its diagonal cell contains additional shorter segments.
 
 ## Complete code and figure {#map}
 

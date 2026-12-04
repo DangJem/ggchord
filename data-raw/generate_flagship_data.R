@@ -43,7 +43,10 @@ flagship_comparison_example <- list(
 flagship_sequences <- genome_comparison_example$seq_data
 flagship_hsp <- genome_comparison_example$source_alignments
 flagship_features <- filter(genome_comparison_example$annotations, type == "CDS")
-dotplot_pair_counts <- flagship_hsp |>
+dotplot_input <- "data-raw/dotplot-all-pairs.tsv"
+dotplot_hsp <- read_blast(dotplot_input) |>
+  mutate(.source_file = dotplot_input, source_hsp_id = paste0("all-pairs-HSP-", .source_line))
+dotplot_pair_counts <- dotplot_hsp |>
   count(qaccver, saccver, name = "HSP")
 dotplot_gap <- 4000
 dotplot_frames <- flagship_sequences |>
@@ -52,17 +55,16 @@ dotplot_frames <- flagship_sequences |>
 dotplot_cells <- tidyr::expand_grid(
   qaccver = flagship_sequences$accver, saccver = flagship_sequences$accver
 ) |>
-  left_join(dotplot_pair_counts, by = c("qaccver", "saccver")) |>
-  mutate(HSP = coalesce(HSP, 0L)) |>
+  inner_join(dotplot_pair_counts, by = c("qaccver", "saccver"), unmatched = "error") |>
   left_join(dotplot_frames |>
     transmute(qaccver = accver, x = min, xmax = max), by = "qaccver") |>
   left_join(dotplot_frames |>
     transmute(saccver = accver, y = max, ymin = min), by = "saccver") |>
   mutate(x = x + (xmax - x) * 0.04, y = y - (y - ymin) * 0.05,
-    label = if_else(HSP > 0L, paste(HSP, "HSP"), "No input HSP"))
+    label = paste(HSP, "HSP"))
 
 flagship_dotplot_example <- list(seq_data = flagship_sequences,
-  links = flagship_hsp, cell_labels = dotplot_cells, pair_counts = dotplot_pair_counts,
+  links = dotplot_hsp, cell_labels = dotplot_cells, pair_counts = dotplot_pair_counts,
   axis_gap = dotplot_gap)
 fusion_orientation <- setNames(rep(1, nrow(flagship_sequences)), flagship_sequences$accver)
 fusion_display_hsp <- flagship_hsp |>
@@ -200,7 +202,7 @@ for (name in c("flagship_comparison_example", "flagship_dotplot_example",
   stopifnot(file.copy(temporary, destination, overwrite = TRUE))
   unlink(temporary)
 }
-inputs <- c("data/genome_comparison_example.rda", "R/sysdata.rda",
+inputs <- c("data/genome_comparison_example.rda", dotplot_input, "R/sysdata.rda",
   paste0("data/", objects, ".rda"))
 write.table(data.frame(file = inputs, md5 = unname(tools::md5sum(inputs))),
   "data-raw/flagship-data-sources.tsv", sep = "\t", quote = FALSE, row.names = FALSE)

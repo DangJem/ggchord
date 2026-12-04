@@ -118,37 +118,39 @@ base_ticks <- cells |>
 areas <- tribble(
   ~panel,     ~xmin, ~xmax, ~ymin, ~ymax,
   "chord",    0.01,  0.46,  0.62,  0.99,
-  "linear",   0.465, 0.99,  0.615, 0.99,
+  "sankey",   0.465, 0.99,  0.697, 0.99,
   "radial",   0.01,  0.46,  0.20,  0.60,
-  "center",   0.465, 0.99,  0.405, 0.605,
+  "center",   0.465, 0.99,  0.405, 0.69,
   "zoom",     0.48,  0.99,  0.17,  0.395,
   "bases",    0.025, 0.98,  0.005, 0.126
 )
 # @section connections
 connections <- bind_rows(
-  mutate(study$relation_ab, qpanel_path = "chord", spanel_path = "linear"),
+  mutate(study$relation_ab, qpanel_path = "chord", spanel_path = "sankey",
+    sinstance = paste0("right:", saccver)),
   mutate(study$relation_ac, qpanel_path = "chord", spanel_path = "radial"),
   mutate(study$relation_cd, qpanel_path = "radial", spanel_path = "center")
 )
 # @step panel-pairs data count(connections, qpanel_path, spanel_path)
-# @section assembly
-draw_fusion <- function(panel_layout = areas, linear_gap = 27, context_gap = 33,
-                        zoom_gap = 36, zoom_top = 0.26, zoom_axis_offset = 2.2,
-                        row_xlim = c(-1.42, 1.12), context_coord = coord_collinear(xlim = row_xlim, ylim = c(-0.77, 0.16),
-                          fit = "manual", clip = "off"),
-                        residue_size = 5.4, legend_title = "Correspondence") {
-  linear <- overview + seq_names +
-    layout_sequences(row_gap = linear_gap, align = "center", orientation = study$orientation) +
-    coord_collinear(xlim = row_xlim, ylim = c(-0.62, 0.06), fit = "manual", clip = "off") +
-    overview_axis +
-    labs(title = "B  |  Collinear", subtitle = "The same intervals in linear coordinates")
+# @section sankey
+sankey <- overview +
+  geom_seq_label(aes(label = accver), size = 2.9,
+    label_layout = layout_label_fixed(orientation = "horizontal", offset = 3.7)) +
+  scale_seq_continuous(guide = "none") +
+  layout_sequences(column_gap = 32, row_gap = 8, orientation = study$orientation) +
+  coord_sankey(axis = "x", fit = "labels", clip = "off") +
+  labs(title = "B  |  Horizontal Sankey", subtitle = "Query and subject copies of the four genomes")
 
 # @section drawing
-  center <- relationship_view(study$context_sequences, study$selected, study$context_features) +
-    seq_names + layout_sequences(row_gap = context_gap, align = "center") +
-    overview_axis +
-    context_coord +
-    labs(title = "D  |  Two-genome context", subtitle = "Full-length sequences; windows enlarged in E")
+linear <- overview + seq_names + overview_axis +
+  layout_sequences(row_gap = 14, align = "center", orientation = study$orientation) +
+  coord_collinear(fit = "labels", clip = "off") +
+  labs(title = "D  |  Collinear", subtitle = "Four full-length rows; two source windows enlarged in E")
+
+# @section assembly
+draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view = sankey,
+                        zoom_gap = 36, zoom_top = 0.26, zoom_axis_offset = 2.2,
+                        residue_size = 5.4, legend_title = "Correspondence") {
 # @section zoom
   zoom <- relationship_view(study$context_sequences, study$selected, detail_genes) +
     seq_names +
@@ -191,8 +193,8 @@ draw_fusion <- function(panel_layout = areas, linear_gap = 27, context_gap = 33,
       plot.subtitle = element_text(size = 10, colour = "#52646A", hjust = 0.5),
       plot.margin = margin(3, 5, 3, 5))
 
-  views <- list(chord = chord, linear = linear, radial = radial,
-                center = center, zoom = zoom, bases = bases)
+  views <- list(chord = chord, sankey = sankey_view, radial = radial,
+                center = linear_view, zoom = zoom, bases = bases)
   ggchord_fusion(views, guides = "collect") +
     layout_fusion(panel_layout) +
     geom_link_ribbon(aes(fill = relation), data = filter(connections, relation == "A - B"),

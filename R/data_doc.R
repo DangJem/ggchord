@@ -235,8 +235,9 @@ NULL
 #'     Collinear/Sankey separate `adjacent_links` and `cross_links`.
 #'     The additional `comparison` entry retains the original four-coordinate
 #'     teaching inputs as `seq_data`, `links`, `features` and `events`.}
-#'   \item{flagship_dotplot_example}{Complete `seq_data` and `links`, the
-#'     `pair_counts`, and ready `cell_labels` for all 16 sequence combinations.
+#'   \item{flagship_dotplot_example}{The four reference sequences in `seq_data`,
+#'     all 78 reported HSPs in `links`, and `pair_counts` and `cell_labels` for
+#'     the 16 ordered query-subject comparisons, including self-comparisons.
 #'     Label coordinates use the declared `axis_gap` of 4000 bp.}
 #'   \item{flagship_fusion_example}{Selected overview `links`, `features` and
 #'     display `orientation`; complete `all_features`; three labelled relation

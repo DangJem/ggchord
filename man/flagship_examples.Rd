@@ -17,8 +17,9 @@ and ordered \code{labels}. Chord/Radial also contain display \code{orientation};
 Collinear/Sankey separate \code{adjacent_links} and \code{cross_links}.
 The additional \code{comparison} entry retains the original four-coordinate
 teaching inputs as \code{seq_data}, \code{links}, \code{features} and \code{events}.}
-\item{flagship_dotplot_example}{Complete \code{seq_data} and \code{links}, the
-\code{pair_counts}, and ready \code{cell_labels} for all 16 sequence combinations.
+\item{flagship_dotplot_example}{The four reference sequences in \code{seq_data},
+all 78 reported HSPs in \code{links}, and \code{pair_counts} and \code{cell_labels} for
+the 16 ordered query-subject comparisons, including self-comparisons.
 Label coordinates use the declared \code{axis_gap} of 4000 bp.}
 \item{flagship_fusion_example}{Selected overview \code{links}, \code{features} and
 display \code{orientation}; complete \code{all_features}; three labelled relation

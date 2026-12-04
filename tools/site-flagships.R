@@ -1,10 +1,11 @@
-# Each download is the canonical, standalone source for one complete website figure.
+# Use the same expanded standalone code that the website displays.
 # Keep its intermediate plots available to the homepage preview at a smaller size.
 flagship_cases <- lapply(c("chord", "collinear", "radial", "sankey", "circular",
   "dotplot", "fusion"), function(view) {
   env <- new.env(parent = globalenv())
-  env$complete <- source(file.path("website/examples", paste0("case-", view, ".R")),
-    local = env)$value
+  code <- system2("python3", c("-m", "tools.website.handbook", paste0("case-", view)), stdout = TRUE)
+  if (!is.null(attr(code, "status"))) stop("Could not read flagship example: ", view)
+  env$complete <- eval(parse(text = code), envir = env)
   env
 })
 names(flagship_cases) <- c("chord", "collinear", "radial", "sankey", "circular", "dotplot", "fusion")

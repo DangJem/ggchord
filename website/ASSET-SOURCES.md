@@ -15,6 +15,12 @@ The seven current homepage previews, the complete cases and the README figures h
 
 首页七张预览图、网站完整案例和 README 图各有绘制入口。README 中六张图复用网站完整案例。README 的 pETDuet-1 密集圆图使用 139 条酶记录，图集中同一质粒使用 58 条。数据选择规则见 `data-raw/generate_flagship_data.R`。
 
+### All sixteen dotplot comparisons / 点图的十六次比对
+
+The dotplot compares the four FASTA records in `examples/fasta/` in both directions and against themselves. `data-raw/prepare-dotplot-alignments.sh` runs BLASTN 2.16.0+ with the megablast task on each ordered pair. The 78 rows of the unfiltered, standard twelve-column output are preserved in `data-raw/dotplot-all-pairs.tsv` (SHA-256 `ecd89c11444011e9ef08c492819a47419fb3075b884919e9e2be6da759ea6d8b`). Each plotted segment keeps its source line. Run `data-raw/generate_flagship_data.R` to rebuild the packaged table. The original six archived comparisons remain the source for the other figures. All 32 archived HSPs reproduce their coordinates, length, identity and score. One MT118296.1 → OQ646790.1 record reports 126 gap openings in the new run and 128 in the archive.
+
+点图对 `examples/fasta/` 的四份 FASTA 分别做正向、反向和自身比对。脚本 `data-raw/prepare-dotplot-alignments.sh` 用 BLASTN 2.16.0+ 的 megablast 模式运行十六个有序组合。标准十二列输出原样保存为 `data-raw/dotplot-all-pairs.tsv`，共 78 条。每条线段可以追溯到这张原表的行号。随包表由 `data-raw/generate_flagship_data.R` 生成。其他图继续使用原来归档的六次比对。归档的 32 条 HSP 在本次重算中的端点、长度、一致性及得分均吻合。MT118296.1 → OQ646790.1 有一条记录的缺口开启数在新输出中为 126，在归档中为 128。
+
 原生模板另带以下浏览器依赖，均保留分发文件中的许可头：
 
 | 依赖 / Dependency | 来源与许可 / Source and license |
@@ -26,13 +32,15 @@ The seven current homepage previews, the complete cases and the README figures h
 | Fuse.js | [krisk/Fuse](https://github.com/krisk/Fuse)，本次分发的 v6.4.6 为 Apache-2.0 / Bundled v6.4.6: Apache-2.0 |
 | mark.js | [julkue/mark.js](https://github.com/julkue/mark.js)，MIT |
 
-系统正文字体不随仓库分发。网页 CSS/JS 只在原生模板上补充语言切换、代码折叠和本地
-搜索和图片查看；不复制参考站文章或图片，数据仅复用下文列明的原始记录。结构参考 gggenomes、ggplot2 等成熟包站的科研
-文章阅读方式；调查与配置来源见 `design-roadmap/DOCUMENTATION-REVIEW-v0.16.5.md`。
+System text fonts are supplied by the reader's device. The documentation adds
+language switching, local search, full-size figures and copy controls to the
+package template. Examples display their code and results in reading order.
+The gggenomes and ggplot2 documentation informed the article structure. The
+original data records used on this site are credited below.
 
-System text fonts are not redistributed. Custom additions provide language
-switching, code disclosure and local search without copying reference-site text
-or figures; only attributed source records listed below are reused. The review records the R-package documentation sites used as design references.
+网页使用读者设备上的正文字体，在原生包模板上提供语种切换、本地搜索、原图查看和复制功能。
+每个示例按阅读顺序展示代码和结果。文章结构借鉴 gggenomes 和 ggplot2 文档的组织方式。
+本网站采用的原始数据记录在下文列明来源。
 
 本轮新增格式输入来自 gggenomes 公开 EMALE 教程数据归档（MIT，copyright 2018
 Thomas Hackl）与 NCBI GenBank L09137.2；没有复用其图片或绘图代码。具体下载 URL、

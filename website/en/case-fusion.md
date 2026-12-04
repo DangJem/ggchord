@@ -1,14 +1,16 @@
-Imagine spotting a match in a four-genome overview and asking, “What is actually written near that location?” You would first isolate the matched pair, then narrow the range to the surrounding genes, then read a few bases from one coding sequence. This figure puts those steps on one page. Panels A–C help you find the pair; D, E and F progressively narrow the question until the first 60 bases of the selected coding sequence can be read. To see why a band between panels needs its own data, [connect two small panels with one interval pair](fusion.md#adapt) before following the six views in this figure.
+Start with the same four genomes shown four ways. A chord diagram (A), a horizontal Sankey diagram (B) and a radial view (C) help you spot the shared intervals. The four collinear rows in D put each genome on a straight ruler. From there, follow one matched pair into E to see neighbouring genes, then follow one of those genes into F to read 60 bases. To practise tracing a connection, [connect two small panels with one interval pair](fusion.md#adapt).
 
 ## Choose the six views of the study {#inputs}
 
-The script reads `flagship_fusion_example`. Its selection includes one HSP per sequence pair chosen closest to 4,000 bp, three CDS per sequence, the actual windows and the character cells. The two `fusion_magnify_manual()` calls link the prepared detail views D→E and E→F.
+The four overview panels use the same data from `flagship_fusion_example`. We choose one observed HSP per sequence pair (the one closest to 4,000 bp) and three coding sequences (CDS) per genome. The result is six ribbons and twelve gene arrows on each overview, even though their positions on the page change.
 
-The study object supplies the four full references, selected HSP and CDS tables, detail windows and character cells. A–C use the same observations. D selects an aligned pair, E shows the surrounding CDS context, and F plots letters from the reference. The display names in the layout identify these six independent views.
+The study also stores the two smaller windows, the genes in those windows and the 60 character cells. These supply E and F. The magnification leaders use the original reference accessions and coordinates to connect the drawings.
 
 {{snippet:case-fusion:inputs}}
 
-For example, the code for D reuses the relationship layers with the two full reference lengths and the selected HSP. It then places the two rows in collinear coordinates. E will use only the local windows on those same references.
+In B the upper bank carries the query copies and the lower bank carries the subject copies. A band joins the matching intervals across the two banks. In D each sequence appears once, on its own full-length row. This makes it easier to locate the two windows that E will enlarge.
+
+{{snippet:case-fusion:sankey}}
 
 {{snippet:case-fusion:drawing}}
 
@@ -16,7 +18,7 @@ For example, the code for D reuses the relationship layers with the two full ref
 
 ## Distinguish a relationship from a magnified window {#layers}
 
-Three sets of source intervals connect A–B, A–C and C–D. The code gives each end its panel path before combining the rows. In the final assembly the root ribbon layers read those paths. Two manual magnifications then pair D with E and E with F using the study windows; their outlines and leaders mark which region is being shown at another scale.
+Three sets of intervals connect A–B, A–C and C–D. Each end names its panel. B shows each accession twice, so `sinstance` selects its subject copy. Internally this bank keeps the name `right:` even when the Sankey is horizontal and the bank is drawn below. The D→E and E→F leaders instead outline the intervals enlarged in the next view.
 
 {{snippet:case-fusion:connections}}
 
@@ -26,7 +28,7 @@ Read one row per pair of panel names. The count tells you how many interval conn
 
 <a id="reading"></a>
 
-In D the selected HSP spans 11,415–13,891 bp on OQ646790.1. E adds 800 bp on either side to show 10,615–14,691 bp. Follow the dashed leaders to F to read the first 60 bases of the CDS at 11,006–11,065 bp. The window changes scale at each step.
+Find MT118296.1 and OQ646790.1 in D. E enlarges 7,122–11,192 bp on the first reference and 10,615–14,691 bp on the second. On OQ646790.1 the selected HSP spans 11,415–13,891 bp, leaving 800 bp at either end. In that same window, follow the CDS to F and read its first 60 bases at 11,006–11,065 bp.
 
 ## Complete code and figure {#map}
 

@@ -312,15 +312,17 @@ ggchord_prepare_instances <- function(plot, seqs) {
   }
   original <- plot$ggchord$data
   virtual <- seqs[match(instances$accver, seqs$accver), , drop = FALSE]
+  # Keep the biological reference when display keys acquire an instance prefix.
+  provenance <- ggchord_focus_source(virtual)
+  virtual$.source_accver <- provenance$accver
+  virtual$.source_origin <- provenance$origin
+  virtual$.source_length <- provenance$length
   if (!is.null(windows)) {
     at <- rep(seq_len(nrow(windows)), if (mirrored) 2L else 1L)
     instances$window_start <- windows$start[at]
     instances$window_end <- windows$end[at]
     if (!is.null(windows$ring_id)) instances$ring_id <- windows$ring_id[at]
-    provenance <- ggchord_focus_source(virtual)
-    virtual$.source_accver <- provenance$accver
     virtual$.source_origin <- provenance$origin + instances$window_start - 1L
-    virtual$.source_length <- provenance$length
     virtual$length <- as.numeric(instances$window_end - instances$window_start + 1L)
     for (field in setdiff(names(windows), c("instance_id", "accver", "start", "end", "orientation", "ring_id", "row_id")))
       virtual[[field]] <- windows[[field]][at]

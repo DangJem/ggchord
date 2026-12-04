@@ -1,5 +1,6 @@
 file	md5
 data/genome_comparison_example.rda	80b11232c8ddb56d5a05611c58b3a4b3
+data-raw/dotplot-all-pairs.tsv	01d0558ce5ad71dd5c984a15cf1d3699
 R/sysdata.rda	eaa3dd1bb984b7259c687233c12a5e39
 data/plasmid_example_pSB1C3.rda	5049e67116a4b81b6aa5f0508473bede
 data/plasmid_example_pUC19.rda	2cc5ab71943b4349da972913f0fde834

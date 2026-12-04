@@ -1,5 +1,5 @@
 {
-  "source_sha256": "efba68d4a13a08bb416c636217e2903ff5ed335dcd932b02a79eeee061f926cb",
+  "source_sha256": "0c633fded3a69db3ac1735815023c6ec82f818ecb6ac9bf67c645a4cbe63e952",
   "blocks": {
     "0": {
       "source_sha256": "451825f0e5bfaafd0816c23a4fe6c7056077db3ab912eb4af9718d4c4347f3b8",
@@ -12,9 +12,9 @@
       "translation": "## 从一张图追溯来源 {#sources}\n"
     },
     "3": {
-      "source_sha256": "18eb2442241746bbc89000f81faa974c73ffe6cb3b1d33ebe56ef474fcaab3f9",
+      "source_sha256": "cbf929e583735481affc9170a0d7464ff18d9e66d569047bd5e509d75eab836b",
       "status": "reviewed",
-      "translation": "从[图库](gallery.md)打开一张完整图。每个案例说明使用哪个数据对象、选取了哪些观测，以及这些观测怎样变成图上的标记。例如，[四基因组比对点图](case-dotplot.md)绘制输入中全部 HSP，同时标出没有记录和有记录的单元格。\n"
+      "translation": "从[图库](gallery.md)打开一张完整图。每个案例说明使用哪个数据对象、选取了哪些观测，以及这些观测怎样变成图上的标记。例如，[四基因组比对点图](case-dotplot.md)绘制十六次有方向的比对报告的全部 78 条 HSP，每格都标出了对应的条数。\n"
     },
     "4": {
       "source_sha256": "3c533ef09f0bb828abe4886a549b36696f600766257fc6c1b56b7d041172189c",

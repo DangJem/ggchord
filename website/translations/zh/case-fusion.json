@@ -1,10 +1,10 @@
 {
-  "source_sha256": "8a3b073dc354f58d99bdf5066cd940574c511a3203ddb93cf1f15a2a51b9a6cf",
+  "source_sha256": "0351b8b597b45af2724c58a4b4a1dcf77727e8ee0d5a385060fec78d7149ae6f",
   "blocks": {
     "0": {
-      "source_sha256": "899ae99475ac383c97c11581e5e8144043e2af6c15ec45691d07b0316e04180d",
+      "source_sha256": "fba6f464915ba34e5e4bf4d4cc3670ce7277f1777a2c3304d7608d79d3c14297",
       "status": "reviewed",
-      "translation": "如果在四基因组总览里看到一处匹配，你可能会想：“这个位置附近具体写着哪些碱基？”先把这对匹配单独拿出来，再缩小到周围的基因，最后从其中一个编码区读几行碱基。这个案例把这些步骤放在同一页：A、B、C 帮你找到那对匹配，D、E、F 逐步缩小要看的范围，直到能读出选定编码区的头 60 个碱基。 想知道面板间的一条带为何需要自己的数据，可以先[用一对区间连接两个小面板](fusion.md#adapt)，再来追踪这幅图中的六个视图。\n"
+      "translation": "同样的四条基因组可以有四种读法。先在弦图（A）、横向桑基图（B）和径向图（C）中找到相似区段，再看共线性图（D），每条基因组都摊开在一把直尺上。从这四行里选一对匹配，沿引导线到 E 看附近的基因，再由其中一个基因到 F 读出 60 个碱基。想先试试追踪一条带，可以[用一对区间连接两个小面板](fusion.md#adapt)。\n"
     },
     "1": {
       "source_sha256": "076d076576b40daced8e1385236dd47c16f82c6eaea3f43b3497733c9f3e70a5",
@@ -12,46 +12,46 @@
       "translation": "## 确定同一数据的六种读法 {#inputs}\n"
     },
     "2": {
-      "source_sha256": "3e97f9fea5312bb94a062e57fa1f27e2adf278eca1f4850abdb0752a645e6235",
+      "source_sha256": "70c4d076e8ad8696214bd04bed1433b99c44d90ed88ed1a2f96cf66ab7bc4497",
       "status": "reviewed",
-      "translation": "脚本读取 `flagship_fusion_example`。其中每对序列各取一条长度最接近 4,000 bp 的 HSP，每条序列各取三条 CDS，并保留实际窗口与字符单元。两次 `fusion_magnify_manual()` 调用分别关联已经准备好的 D→E、E→F 详图。\n"
+      "translation": "前四幅总览都取自 `flagship_fusion_example`。每对参考选一条长度最接近 4,000 bp 的实际匹配（HSP），每条基因组选三个编码区（CDS）。这样，一幅总览就有六条匹配带和十二个基因箭头。四幅图改变的是它们在纸上的摆法。\n"
     },
     "3": {
-      "source_sha256": "54f10f859266c2cb493cf58d3f570a58fd662590d7803883b78e3cee95298c2f",
+      "source_sha256": "5e0d2e2a26978ce317827cf990fa0d80c74e20f468fc12def6d2111268752f77",
       "status": "reviewed",
-      "translation": "案例对象包含四条完整参考、选定的 HSP 和 CDS、细节窗口及字符格。A–C 使用同一批观测；D 选中一对比对区间，E 显示周边的 CDS，F 显示来自参考的字母。布局中的名称分别标识六幅独立的子图。\n"
+      "translation": "案例对象里还装有两个局部窗口、窗口里的基因和 60 个字符格，分别用来画 E 和 F。放大引导线按原参考号及碱基坐标把几幅图连起来。\n"
     },
     "5": {
-      "source_sha256": "4ab88b63a0e505a718bac1cc901cd23c500af22cd1e3618899b7cb3db7968248",
+      "source_sha256": "946f39f1276226c266a3eeca1b13a3e09c61ba35f57486037ca9a1c3b730c642",
       "status": "reviewed",
-      "translation": "以 D 为例，这个面板复用关系图层，输入两条完整参考和选中的 HSP，再将两行放在共线性坐标中。接下来的 E 只显示这两条参考上的局部窗口。\n"
+      "translation": "在 B 中，上排是四条参考的查询副本，下排是它们的目标副本。一条带把上下两排中对应的区间连起来。在 D 中，每条参考只出现一次，各占一行并按全长展开，于是很容易找到接下来 E 要放大的两个窗口。\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "fa308800f3c97ecd57dce1b5b472b51374c11c52a22f8e892f5e0924b2ee6d2f",
       "status": "reviewed",
       "translation": "## 区分跨面板关系与放大窗口 {#layers}\n"
     },
-    "9": {
-      "source_sha256": "9dcc108e687eb7c3e837a072d7eae421a0d13b76607e954b48eefd3d27a5857a",
+    "10": {
+      "source_sha256": "05823a3eef0e19577b94e2188ae9851d6c4ff80c4041fda9b7cec6c4173109c9",
       "status": "reviewed",
-      "translation": "三组来源区间分别连 A–B、A–C 和 C–D。每行先补全两端的面板路径，再合成一张关系表；最终由组合根部的连带层读取。另有两次手动放大按记录的窗口对应 D 与 E、E 与 F，用边框和引导线标出换了比例的区域。\n"
+      "translation": "三组区间分别连接 A–B、A–C 和 C–D。每一端都要指明面板。B 把每条参考画了两次，因此还用 `sinstance` 选中目标副本。横向桑基把目标副本排在下方，代码中这个副本仍沿用 `right:` 前缀。接下来的 D→E 和 E→F 用边框和引导线标出下一幅图要放大的区间。\n"
     },
-    "11": {
+    "12": {
       "source_sha256": "d7e05bd4699bd391aa1cbe7be8d4a95c313a4f43423f9b8c9e46123513ca7964",
       "status": "reviewed",
       "translation": "每行读一对面板名，计数告诉你应在这两幅图之间找到多少条区间连接。D→E 和 E→F 使用放大窗口，可以沿边框与引线辨认。\n"
     },
-    "14": {
-      "source_sha256": "3893792d894b5a87e301c9349b6bdc8af624564917f9b8408bc984a1c7053358",
-      "status": "reviewed",
-      "translation": "D 中选定的 HSP 在 OQ646790.1 上跨 11,415–13,891 bp。E 向两端各扩展 800 bp，显示 10,615–14,691 bp。顺虚线到 F，可以读出 CDS 开头 11,006–11,065 bp 的 60 个碱基。每一步都对应不同的放大尺度。\n"
-    },
     "15": {
+      "source_sha256": "5357b529cdfa8f5a70f680c018601f36b68ce63836bb77254d959a2cd705528e",
+      "status": "reviewed",
+      "translation": "在 D 中找到 MT118296.1 和 OQ646790.1 两行。E 分别放大前者的 7,122–11,192 bp 和后者的 10,615–14,691 bp。OQ646790.1 上选中的 HSP 跨 11,415–13,891 bp，两端各保留 800 bp。就在这个窗口里，顺着编码区到 F，可以读出它的头 60 个碱基，来源位置为 11,006–11,065 bp。\n"
+    },
+    "16": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "16": {
+    "17": {
       "source_sha256": "3226c6c4ff3bebe6dc4f386140138bd7b83d9f8fd3476da92773b28daf4997f0",
       "status": "reviewed",
       "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 16 × 14 英寸画布、120 dpi。\n"

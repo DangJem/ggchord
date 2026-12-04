@@ -5,6 +5,12 @@
   colours. Letter size follows cell size on the output device. Explicit
   sizes, mappings and scales take precedence. Uppercase and lowercase symbols
   retain their labels and share a palette colour.
+- Fusion interval links can select either copy of a Sankey sequence by its
+  original accession and display instance, including on an unwindowed panel.
+- The four-reference flagship dotplot includes all 78 reported HSPs from
+  16 ordered comparisons. Each matrix cell shows its own count. The Fusion
+  flagship pairs a horizontal Sankey view with a four-row collinear view
+  and traces the same source windows through to the nucleotide detail.
 - In a stacked Fusion magnification, interval guides now meet the facing
   corners of the selected character cells in each panel. Single-row Auto
   character details label their source axis with its unit. Short Auto details

@@ -24,8 +24,10 @@ home_sankey <- home_relationship("sankey",
   layout_sequences(column_gap = 58, row_gap = 5) +
   coord_sankey(fit = "labels", clip = "off") +
   theme(plot.margin = margin(13, 10, 12, 10))
-home_circular <- with(flagship_cases$circular,
-  draw_plasmid_map(reference$seq_data, reference$features, overview = TRUE) + home_theme)
+home_circular <- with(flagship_cases$circular, {
+  source("inst/examples/plasmid-map.R", local = TRUE)
+  draw_plasmid_map(reference$seq_data, reference$features, overview = TRUE) + home_theme
+})
 # Coordinates in the inter-sequence gaps have no source bases. Centre each accession on its own span.
 home_dotplot <- with(flagship_cases$dotplot, {
   overview +
@@ -42,8 +44,13 @@ home_fusion <- with(flagship_cases$fusion, {
   compact_areas$ymax[compact_areas$panel == "radial"] <- 0.58
   compact_areas$ymin[compact_areas$panel == "zoom"] <- 0.16
   compact_areas$ymax[compact_areas$panel == "bases"] <- 0.145
-  draw_fusion(panel_layout = compact_areas, linear_gap = 16, context_gap = 14,
+  compact_linear <- linear +
+    layout_sequences(row_gap = 12, align = "center", orientation = study$orientation) +
+    coord_collinear(fit = "manual", clip = "off",
+      xlim = c(-1.73, 1.31), ylim = c(-0.85, 0.10))
+  compact_sankey <- sankey +
+    layout_sequences(column_gap = 18, row_gap = 8, orientation = study$orientation)
+  draw_fusion(panel_layout = compact_areas, linear_view = compact_linear, sankey_view = compact_sankey,
     zoom_gap = 18, zoom_top = 0.48, zoom_axis_offset = 0.8, residue_size = 4.15,
-    row_xlim = c(-1.90, 1.65), context_coord = coord_collinear(fit = "labels", clip = "off"),
     legend_title = "Links")
 })
