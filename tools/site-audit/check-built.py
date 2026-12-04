@@ -191,7 +191,7 @@ def check_step_outputs(main, source, lang, rel, specs, output, siblings, require
                 dims = tuple(map(str, struct.unpack('>II', handle.read(24)[16:])))
             require(img is not None and link is not None and destination(rel, img.get('src', '')) == target
                     and destination(rel, link.get('href', '')) == target and img.get('alt') == label
-                    and text(result.find('figcaption')) == label and (img.get('width'), img.get('height')) == dims,
+                    and text(result.find('figcaption')).strip() == label and (img.get('width'), img.get('height')) == dims,
                     rel + ': wrong image, caption or dimensions for ' + stem)
     return len(requested)
 
