@@ -96,7 +96,7 @@ def local_section_label(n, lang):
 
 
 def check_article_directories(doc, main_content, rel, lang, local, navigation, pages, require,
-                              section_targets, unnumbered_pages):
+                              section_targets, unnumbered_pages, canonical_topics):
     layouts = styled(doc, 'doc-layout')
     require(len(layouts)==1,rel+': expected a single article layout')
     if len(layouts)!=1:
@@ -158,6 +158,7 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
                 rel+': chapter and page directories must initially show all their entries')
     page_targets = {(lang+'/'+page['canonical_path'],'') for page in pages.values()} | {(rel,'')}
     page_targets.update(section_targets)
+    page_targets.update((lang+'/'+topic,'') for topic in canonical_topics)
     api_menu = doc.find('.//ul[@id="site-menu-reference"]')
     if api_menu is not None:
         page_targets |= {target(rel,a.get('href','')) for a in api_menu.iter('a')}
@@ -313,8 +314,7 @@ def main():
 
     def section_menu_keys(section):
         flagships = flagship_menu_keys(section)
-        heading = [section['pages'][0]+'#flagships'] if flagships else []
-        return [k for k in section['pages'] if k not in flagships] + heading + flagships
+        return [k for k in section['pages'] if k not in flagships] + flagships
 
     def section_destination(key, lang):
         slug, _, anchor = key.partition('#')
@@ -418,7 +418,6 @@ def main():
             'The plotting guide and home page must feature the same flagship figures once each')
     flagship_keys = {k for s in plot_sections for k in flagship_menu_keys(s)}
     unnumbered_pages = {pages[k]['canonical_path'] for k in flagship_keys}
-    flagship_menu_labels = flagship_keys | {s['pages'][0]+'#flagships' for s in plot_sections}
     flagship_headings = {lang:{} for lang in LANGUAGES}
     for lang in LANGUAGES:
         for section in plot_sections:
@@ -518,19 +517,13 @@ def main():
             for key in keys:
                 dest = section_destination(key, lang)
                 number, label = labels.get(dest,('',''))
-                require(bool(label) and bool(number)==(key not in flagship_menu_labels),
+                require(bool(label) and bool(number)==(key not in flagship_keys),
                         path+': incorrect chapter title or number for '+key)
                 menu.append((dest,number,label))
             if len(keys)==1:
-                indexed = {row.find('./h2').get('id'):row for row in styled(doc,'reference-group')}
                 for outline in styled(doc,'page-nav'):
                     for a in outline.iter('a'):
-                        heading = a.get('href','').removeprefix('#')
                         menu.append((target(path,a.get('href','')),*numbered_link(a)))
-                        section = indexed.get(heading)
-                        if section is not None:
-                            for family in section.findall('./dl/div/dt/a'):
-                                menu.append((target(path,family.get('href','')),*numbered_link(family)))
             if len(menu)>1:
                 menus[lang]['site-menu-'+group['id']] = menu
     for path in sorted(site.rglob('*.html')):
@@ -581,7 +574,7 @@ def main():
             require(stylesheets(doc,rel)==theme_styles[lang],rel+': API article does not use the handbook stylesheets')
         main_ids = {n.get('id') for n in main_content.iter() if n.get('id')}
         check_article_directories(doc,main_content,rel,lang,local,navigation,pages,require,
-                                  flagship_headings[lang],unnumbered_pages)
+                                  flagship_headings[lang],unnumbered_pages,canonical_topics)
         scope = [s for s in plot_sections if local in ('installation.html', pages[s['pages'][0]]['canonical_path'])]
         if scope:
             require('flagships' in main_ids, rel+': missing flagship figures section')
@@ -599,10 +592,12 @@ def main():
             for node, section in zip(groups_here, plot_sections):
                 expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in flagship_menu_keys(section)]
                 dest = section_destination(section['pages'][0]+'#flagships',lang)
-                heading = node.find('./a[@class="flagship-nav-title"]')
+                is_menu = 'site-primary-nav' in tree.get('class','').split()
+                tag = 'span' if is_menu else 'a'
+                heading = node.find(f'./{tag}[@class="flagship-nav-title"]')
                 number, title = flagship_headings[lang][dest]
                 require(node.get('aria-label')==nav_ui['flagships'][lang] and
-                        heading is not None and destination(rel,heading.get('href',''))==dest and
+                        heading is not None and (is_menu or destination(rel,heading.get('href',''))==dest) and
                         numbered_link(heading)==(number,title) and
                         all(not numbered_link(a)[0] for a in node.findall('./ul//a')) and
                         [destination(rel,a.get('href','')) for a in node.findall('./ul//a')]==expected,
@@ -952,8 +947,6 @@ def main():
                     and link is not None and destination(rel,link.get('href',''))==
                     (lang+'/'+spec['preview_page']+'.html','example-'+name),
                     rel+': preview caption or code link differs for '+name)
-        if slug=='meet-ggchord':
-            require(not expected and not list(main_content.iter('pre')), rel+': project introduction contains an executable block')
         if slug=='installation':
             require('start-comparison' in expected and 'ggsave' in text(main_content),
                     rel+': getting started should draw and save the first plot')

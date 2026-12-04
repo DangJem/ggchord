@@ -290,7 +290,7 @@ for(lang in c('en','zh')) {
         paste(vapply(members, item, ''), collapse=''))
     }, ''), collapse='')
   }
-  manual_section_links <- function(keys, section) {
+  manual_section_links <- function(keys, section, link_heading = TRUE) {
     flagship <- intersect(unlist(section$flagships), keys)
     if (!length(flagship)) return(paste0('<ul>', section_links(keys), '</ul>'))
     catalog <- intersect(section$flagship_catalog, keys)
@@ -299,11 +299,14 @@ for(lang in c('en','zh')) {
     lesson_keys <- setdiff(keys, case_keys)
     module <- section$pages[[1L]]
     heading <- flagship_headings[[module]]
-    href <- paste0(page_href(page_record(module)$canonical_path),'#',heading$id)
+    heading_html <- if (link_heading) {
+      href <- paste0(page_href(page_record(module)$canonical_path),'#',heading$id)
+      paste0('<a class="flagship-nav-title" href="', escape(href, attribute=TRUE),
+             '">', escape(heading$title), '</a>')
+    } else paste0('<span class="flagship-nav-title">', escape(heading$title), '</span>')
     paste0('<ul>', section_links(lesson_keys), '</ul>',
       '<div class="flagship-links" role="group" aria-label="', escape(nav_text$flagships, attribute=TRUE),
-      '"><a class="flagship-nav-title" href="',escape(href, attribute=TRUE),'">',
-      escape(heading$title),'</a><ul>',section_links(case_keys), '</ul></div>')
+      '">', heading_html, '<ul>', section_links(case_keys), '</ul></div>')
   }
   outline_label <- function(label) {
     label <- as.character(escape(label))
@@ -322,8 +325,7 @@ for(lang in c('en','zh')) {
         outline_label(entries$title[i]),'</a></li>')
     },''),collapse='')
   }
-  # Keep category anchors directly navigable. The separate disclosure exposes
-  # their family pages in the menu and in the chapter rail.
+  # Each category in the chapter rail lists all its family pages.
   reference_tree <- function() {
     entries <- menu_outlines$reference
     paste(vapply(seq_len(nrow(entries)),function(i) {
@@ -355,7 +357,7 @@ for(lang in c('en','zh')) {
         items <- intersect(unlist(section$pages), keys)
         if (!length(items)) return('')
         paste0('<li class="menu-group"><span class="menu-section-title">', rail_number(section$number),escape(section$title[[lang]]),
-               '</span>', manual_section_links(items, section), '</li>')
+               '</span>', manual_section_links(items, section, link_heading=FALSE), '</li>')
       }, '')
       listed <- unlist(lapply(sections, function(section) section$pages))
       other <- setdiff(keys, listed)
@@ -364,7 +366,7 @@ for(lang in c('en','zh')) {
       outline <- menu_outlines[[g$id]]
       if (!is.null(outline) && nrow(outline))
         contents <- paste0('<li class="menu-outline"><ul>',
-          if (g$id=='reference') reference_tree() else outline_links(outline,page_href(page_record(g$landing)$canonical_path)),
+          outline_links(outline,page_href(page_record(g$landing)$canonical_path)),
           '</ul></li>')
       if (nzchar(contents))
         contents <- paste0('<li class="menu-landing">',page_link(g$landing,

@@ -22,7 +22,8 @@
     if (getComputedStyle(menu).position !== 'absolute') return;
     const rect = item.getBoundingClientRect();
     const viewport = document.documentElement.clientWidth;
-    const left = Math.max(16, Math.min(rect.left, viewport - menu.offsetWidth - 16));
+    const centered = rect.left + (rect.width - menu.offsetWidth) / 2;
+    const left = Math.max(16, Math.min(centered, viewport - menu.offsetWidth - 16));
     menu.style.setProperty('--menu-left', (left - rect.left) + 'px');
     menu.style.setProperty('--menu-height', Math.max(0, innerHeight - rect.bottom - 12) + 'px');
   }
