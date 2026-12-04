@@ -61,9 +61,10 @@ def flagship_links(module, lang):
         raise ValueError(f'No flagship directory for {module}')
     groups = []
     for section in selected:
+        catalog = section.get('flagship_catalog')
         keys = list(section['flagships'])
-        if 'flagship_catalog' in section:
-            keys.append(section['flagship_catalog'])
+        if catalog:
+            keys = [key for key in keys if pages[key].get('parent') != catalog] + [catalog]
         links = ''.join(
             f'<li><a href="{html.escape(pages[key]["canonical_path"], quote=True)}">'
             f'{html.escape(pages[key]["title"][lang])}</a></li>' for key in keys

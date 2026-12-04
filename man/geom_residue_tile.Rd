@@ -52,9 +52,14 @@ Provide an aligned character table with source or alignment identity. Display wr
 \code{ggchord(cells)} uses \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}} with ratio 1. Columns run
 along x and sequences occupy rows on y. Add \code{\link[ggplot2:coord_cartesian]{ggplot2::coord_cartesian()}}
 to let the panel stretch, or change the ratio with \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}}.
-Use a separate Fusion panel for a sequence layout, including
-\code{\link[=coord_collinear]{coord_collinear()}} and \code{\link[=coord_dotplot]{coord_dotplot()}}. For the additional requirements
-of source queries and Fusion, see \code{\link[=register_ggchord_alignment]{register_ggchord_alignment()}}.
+The six ggchord sequence coordinates cannot draw this grid directly.
+For example, a gap occupies a column but has no position on a sequence
+path. Use \code{\link[=geom_site_label]{geom_site_label()}} for a known letter at a source position.
+Use a separate registered alignment panel in Fusion to show consecutive
+letters alongside a sequence overview. A \code{\link[=coord_dotplot]{coord_dotplot()}} panel can be
+displayed alongside the alignment; its paired query and subject axes
+do not supply single-interval Fusion endpoints. For source queries and
+registration requirements, see \code{\link[=register_ggchord_alignment]{register_ggchord_alignment()}}.
 }
 
 \examples{

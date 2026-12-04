@@ -1,5 +1,5 @@
 {
-  "source_sha256": "df2c470aabe0473daba5094cd23af1609565f8ff0370ee5ae4972245c18d3e30",
+  "source_sha256": "96531bc38b0ae9cb82d6b7026a652fae93bea4f45b32e10a413e56466e89e648",
   "blocks": {
     "0": {
       "source_sha256": "74e489d86828c8fbb879d1d190879f8ffc5d57ae52db99bd28b6b86b7176d29d",
@@ -32,31 +32,36 @@
       "translation": "把逐格记录交给 `ggchord()`，之后查询时仍能用到每一格的来源地址。`geom_residue()` 画出格子及其中的字母。先从左向右读前三格，与上方打印的三条记录对照。此时横轴上的数字是字母在这段短序列中的列号。\n"
     },
     "9": {
+      "source_sha256": "9e2d9d376ba286c06f9ab6a7b8adc190c6d7d39d517f8b600823e88ad62b832f",
+      "status": "reviewed",
+      "translation": "比对中的每一列都要占一个位置，连没有对应来源碱基的空位也要保留。因此，把字符表交给构造器，会得到每条序列占一行的方格图。传入完整参考序列的长度表，默认画出来的才是弦图。一张图里想同时看全局关系和逐个字母，可以给字母单独留一个面板。[查看残基图层适用的坐标](../../man/geom_residue.Rd)。\n"
+    },
+    "10": {
       "source_sha256": "f2f17c2db30001cda15bb27a9df3e7448d2f016afc16f3547ddbb094c3a808e2",
       "status": "reviewed",
       "translation": "## 在详图中读出八个碱基 {#zoom}\n"
     },
-    "10": {
+    "11": {
       "source_sha256": "322e79373a30a779aa378a93622af6175262ba67a4a0225eb945a2ed5b1ce1ab",
       "status": "reviewed",
       "translation": "选择参考序列上的 11,014 至 11,021 bp。首尾都算，一共 8 个碱基。第一个地址比 11,006 大 8，所以它在短序列的第 9 列，终点在第 16 列。先从数据中读出这些字母，稍后就能对照两幅图。\n"
     },
-    "12": {
+    "13": {
       "source_sha256": "3b8609f97c9f42c5680a0f295769e23805df0127f66e717f75b8304b15ab08bb",
       "status": "reviewed",
       "translation": "## 运行完整示例 {#complete}\n"
     },
-    "13": {
+    "14": {
       "source_sha256": "7b8ed79b1edebe2c1f4d18a1dfa6e6d160eaf8e484ae75af716c372405a6605c",
       "status": "reviewed",
       "translation": "`fusion_magnify_auto()` 按参考序列的名字和两个端点在原图中找到这个区间。`level = \"residue\"` 要求显示字母。布局设为一列，详图就排在原图下方。沿引线从上图的第 9–16 列看到下图放大的八格。下图横轴给出它们在参考序列上的位置，从左向右应读出 ATCCAAGG。两排都使用默认设置时，总览每格的宽度最多是详图对应格子的四分之三。于是，下排的字母看得更清楚，源位置也能逐个对上。\n"
     },
-    "15": {
+    "16": {
       "source_sha256": "993fc7bf2b8568d7e1a63216c40f020e95847f7c31ad8dd12e0917cd02ed3ed4",
       "status": "reviewed",
       "translation": "## 根据导出尺寸决定显示内容 {#fit}\n"
     },
-    "16": {
+    "17": {
       "source_sha256": "9ccb078d5f566ce4bc7ad10cb86b74393c1c6efc1b90d83ccd6a36da1cdfc0e7",
       "status": "reviewed",
       "translation": "如果希望依据实际可用的空间决定显示字母还是特征，可使用 `level = \"auto\"`。如果输入只记录区间端点，光靠这两个数字无法推算中间的 DNA 字母。真实比对中还可能有空位，它占用一列，却不消耗来源序列中的碱基。[查看带空位或换行的行](residue-positions.md)，或[在六面板案例中逐层找到同一段 CDS](case-fusion.md)。\n"

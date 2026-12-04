@@ -18,6 +18,6 @@ Next, [read feature intervals across the origin](circular-intervals.md).
 
 ## Flagship figures {#flagships}
 
-Find the origin, a gene arrow and its name on the pUC19 map. The plasmid directory lets you try the same reading sequence on a larger circle or one with more annotations.
+Open the plasmid directory and choose pUC19. Find the origin, pick a gene arrow and follow it to its name. Then choose a larger or more densely annotated circle and try the same reading sequence.
 
 {{flagships:circular}}

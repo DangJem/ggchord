@@ -17,9 +17,14 @@
 #'   `ggchord(cells)` uses [ggplot2::coord_fixed()] with ratio 1. Columns run
 #'   along x and sequences occupy rows on y. Add [ggplot2::coord_cartesian()]
 #'   to let the panel stretch, or change the ratio with [ggplot2::coord_fixed()].
-#'   Use a separate Fusion panel for a sequence layout, including
-#'   [coord_collinear()] and [coord_dotplot()]. For the additional requirements
-#'   of source queries and Fusion, see [register_ggchord_alignment()].
+#'   The six ggchord sequence coordinates cannot draw this grid directly.
+#'   For example, a gap occupies a column but has no position on a sequence
+#'   path. Use [geom_site_label()] for a known letter at a source position.
+#'   Use a separate registered alignment panel in Fusion to show consecutive
+#'   letters alongside a sequence overview. A [coord_dotplot()] panel can be
+#'   displayed alongside the alignment; its paired query and subject axes
+#'   do not supply single-interval Fusion endpoints. For source queries and
+#'   registration requirements, see [register_ggchord_alignment()].
 #' @details A gap occupies one alignment column and has no source position.
 #'   In a character panel started with [ggchord()], tiles use the declared
 #'   alphabet palette when fill is unspecified and all rows share an alphabet.
@@ -60,7 +65,8 @@ geom_residue <- function(mapping = NULL, data = NULL, representation = "tile_tex
       coord <- plot$coordinates
       if (!inherits(coord, "CoordCartesian") || isTRUE(coord$ggchord_coord) ||
           isTRUE(coord$ggchord_dotplot))
-        ggchord_stop("geom_residue(): use a separate Cartesian character panel")
+        ggchord_stop("geom_residue(): aligned letters require a Cartesian character panel. ",
+          "Start with ggchord(cells) + geom_residue(); put a sequence overview in a separate Fusion panel.")
       for (axis in c("x", "y")) {
         scale <- plot$scales$get_scales(axis)
         if (!is.null(scale) && !scale$is_discrete() &&

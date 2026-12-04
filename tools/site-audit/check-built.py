@@ -95,7 +95,8 @@ def local_section_label(n, lang):
     return label+'.'
 
 
-def check_article_directories(doc, main_content, rel, lang, local, navigation, pages, require, section_targets=()):
+def check_article_directories(doc, main_content, rel, lang, local, navigation, pages, require,
+                              section_targets, unnumbered_pages):
     layouts = styled(doc, 'doc-layout')
     require(len(layouts)==1,rel+': expected a single article layout')
     if len(layouts)!=1:
@@ -104,12 +105,24 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
     chapters = styled(layout, 'chapter-nav')
     outlines = styled(layout, 'page-nav')
     page_number, _ = numbered_link(main_content.find('.//h1'))
-    require(bool(re.fullmatch(r'[1-9]\d*(?:\.[1-9]\d*){0,2}',page_number)),rel+': article title has no page number')
+    if local in unnumbered_pages:
+        require(not page_number, rel+': flagship title should have no number')
+        crumb = next(iter(styled(main_content, 'breadcrumb')), None)
+        require(crumb is not None and not numbered_link(crumb.find('./span[@aria-current="page"]'))[0],
+                rel+': flagship breadcrumb should have no number')
+    else:
+        require(bool(re.fullmatch(r'[1-9]\d*(?:\.[1-9]\d*){0,2}',page_number)),rel+': article title has no page number')
     headings = [h for h in main_content.iter() if h.tag in {'h2','h3','h4','h5','h6'}]
+    unnumbered_sections = {'flagships', *(h.get('id') for card in styled(main_content,'gallery-card')
+                                         for h in card.findall('./h2'))}
     counters = [0]*7
     for heading in headings:
         level = int(heading.tag[1])
         require(level<=3,rel+': article headings must stop at H3')
+        if heading.get('id') in unnumbered_sections:
+            require(heading.get('id') and not numbered_link(heading)[0],
+                    rel+': flagship heading must have an anchor and no number')
+            continue
         counters[level] += 1
         counters[level+1:] = [0]*(6-level)
         if local in ('index.html','reference/index.html'):
@@ -120,6 +133,13 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
             number = ('（%d）' if lang=='zh' else '(%d)') % counters[level]
         require(heading.get('id') and numbered_link(heading)[0]==number,
                 rel+': heading number or anchor differs at '+str(heading.get('id')))
+    require(not list(main_content.iter('details')), rel+': article content must remain visible in normal reading order')
+    panels = styled(main_content, 'code-panel')
+    require(len(panels)==sum(1 for _ in main_content.iter('pre')),
+            rel+': every displayed code or output block needs a copy toolbar')
+    for panel in panels:
+        require([n.tag for n in panel]==['div','pre'] and panel[0].get('class')=='code-toolbar',
+                rel+': code and console output need a static toolbar directly adjoining their contents')
     if local == 'index.html':
         require(not chapters and not outlines, rel+': homepage contains article directories')
         return
@@ -133,10 +153,9 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
     current = [a for a in tree.iter('a') if a.get('aria-current')=='page']
     require(len(current)==1 and target(rel,current[0].get('href',''))==(rel,''),
             rel+': chapter directory must identify this page')
-    group = next((g for g in groups if current and current[0] in g.iter('a')),None)
-    expanded = [g for g in groups if any('open' in d.attrib for d in g.findall('./details'))]
-    require(expanded==([group] if group is not None and group.find('./details') is not None else []),
-            rel+': initial chapter expansion does not match the current page')
+    for nav in [*chapters, *outlines]:
+        require(all('open' in node.attrib for node in nav.iter('details')),
+                rel+': chapter and page directories must initially show all their entries')
     page_targets = {(lang+'/'+page['canonical_path'],'') for page in pages.values()} | {(rel,'')}
     page_targets.update(section_targets)
     api_menu = doc.find('.//ul[@id="site-menu-reference"]')
@@ -179,7 +198,7 @@ def check_step_outputs(main, source, lang, rel, specs, output, siblings, require
                 rel + ': checkpoint code differs from the executed source for ' + stem)
         if kind == 'data':
             raw = (output / (stem + '.txt')).read_text().rstrip('\n')
-            # The final template wraps pre in the same disclosure as the other console results.
+            # The final template wraps pre in the same panel as the other console results.
             console = result.findall('.//pre')
             require(len(console) == 1 and bool(raw) and console_text(text(console[0])) == console_text(raw),
                     rel + ': console output differs from the actual R result for ' + stem)
@@ -219,7 +238,7 @@ def clipboard(details):
     if code is None:
         code = details.find('.//pre')
     if code is None:
-        raise ValueError('A code disclosure has no preformatted content')
+        raise ValueError('A code panel has no preformatted content')
     lines = styled(code, 'r-in', 'span')
     return '\n'.join(map(text,lines)) if lines else text(code)
 
@@ -282,7 +301,9 @@ def main():
     def flagship_listing(section):
         keys = list(section.get('flagships', []))
         catalog = section.get('flagship_catalog')
-        return keys + ([catalog] if catalog else [])
+        if catalog:
+            return [k for k in keys if pages[k].get('parent')!=catalog] + [catalog]
+        return keys
 
     def flagship_menu_keys(section):
         keys = flagship_listing(section)
@@ -395,14 +416,16 @@ def main():
     require(len(expected_cases)==len(set(expected_cases)) and
             set(expected_cases)=={full_cases[p['full']] for p in previews.values()},
             'The plotting guide and home page must feature the same flagship figures once each')
-    flagship_menu_labels = {k for s in plot_sections for k in [s['pages'][0]+'#flagships', *s['flagships']]}
+    flagship_keys = {k for s in plot_sections for k in flagship_menu_keys(s)}
+    unnumbered_pages = {pages[k]['canonical_path'] for k in flagship_keys}
+    flagship_menu_labels = flagship_keys | {s['pages'][0]+'#flagships' for s in plot_sections}
     flagship_headings = {lang:{} for lang in LANGUAGES}
     for lang in LANGUAGES:
         for section in plot_sections:
             dest = section_destination(section['pages'][0]+'#flagships',lang)
             page = Document(site/dest[0]).root
             heading = numbered_link(page.find('.//main//h2[@id="flagships"]'))
-            require(bool(heading[0]) and heading[1]==nav_ui['flagships'][lang],dest[0]+': missing numbered flagship heading')
+            require(heading==('',nav_ui['flagships'][lang]),dest[0]+': expected an unnumbered flagship heading')
             flagship_headings[lang][dest] = heading
 
     def destination(page, url):
@@ -495,8 +518,9 @@ def main():
             for key in keys:
                 dest = section_destination(key, lang)
                 number, label = labels.get(dest,('',''))
-                require(bool(number),path+': missing chapter number for '+key)
-                menu.append((dest,'' if group['id']=='plots' and key in flagship_menu_labels else number,label))
+                require(bool(label) and bool(number)==(key not in flagship_menu_labels),
+                        path+': incorrect chapter title or number for '+key)
+                menu.append((dest,number,label))
             if len(keys)==1:
                 indexed = {row.find('./h2').get('id'):row for row in styled(doc,'reference-group')}
                 for outline in styled(doc,'page-nav'):
@@ -546,7 +570,7 @@ def main():
             if handoff:
                 scripts[rel] = handoff[0]
         if lang and local in alias_pages:
-            require(rel in scripts and not styled(doc,'code-disclosure') and not styled(doc,'site-primary-nav'),
+            require(rel in scripts and not styled(doc,'code-panel') and not styled(doc,'site-primary-nav'),
                     rel+': historical article must be a redirect')
         if not lang or local not in expected_pages:
             continue
@@ -556,7 +580,8 @@ def main():
         if local in reference_pages:
             require(stylesheets(doc,rel)==theme_styles[lang],rel+': API article does not use the handbook stylesheets')
         main_ids = {n.get('id') for n in main_content.iter() if n.get('id')}
-        check_article_directories(doc,main_content,rel,lang,local,navigation,pages,require,flagship_headings[lang])
+        check_article_directories(doc,main_content,rel,lang,local,navigation,pages,require,
+                                  flagship_headings[lang],unnumbered_pages)
         scope = [s for s in plot_sections if local in ('installation.html', pages[s['pages'][0]]['canonical_path'])]
         if scope:
             require('flagships' in main_ids, rel+': missing flagship figures section')
@@ -576,13 +601,20 @@ def main():
                 dest = section_destination(section['pages'][0]+'#flagships',lang)
                 heading = node.find('./a[@class="flagship-nav-title"]')
                 number, title = flagship_headings[lang][dest]
-                if 'site-primary-nav' in tree.get('class','').split():
-                    number = ''
                 require(node.get('aria-label')==nav_ui['flagships'][lang] and
                         heading is not None and destination(rel,heading.get('href',''))==dest and
                         numbered_link(heading)==(number,title) and
+                        all(not numbered_link(a)[0] for a in node.findall('./ul//a')) and
                         [destination(rel,a.get('href','')) for a in node.findall('./ul//a')]==expected,
                         rel+': incorrect flagship navigation for '+section['pages'][0])
+                catalog = section.get('flagship_catalog')
+                if catalog:
+                    wrappers = styled(node,'nav-directory','li')
+                    require(len(wrappers)==1 and
+                            destination(rel,wrappers[0].find('a').get('href',''))==(lang+'/'+pages[catalog]['canonical_path'],'') and
+                            [destination(rel,a.get('href','')) for a in wrappers[0].findall('./details/ul/li/a')]==
+                            [(lang+'/'+path,'') for path in plasmid_cases],
+                            rel+': the plasmid directory must own all thirteen cases once')
         body_anchors[rel] = main_ids
         require({'main','site-search','site-language'} <= identifiers[rel], rel+': missing accessibility, search or language entry')
         nav = styled(doc,'site-primary-nav')
@@ -714,7 +746,7 @@ def main():
                 require(headings==[id_ for id_ in order if id_ in headings] and
                         {'ref-usage','ref-value','ref-details','ref-examples'} <= set(headings),
                         rel+': incorrect shared API sections')
-                usage = scope.findall('./section[@aria-labelledby="ref-usage"]/pre/code')
+                usage = scope.findall('./section[@aria-labelledby="ref-usage"]/div[@data-code-kind="signature"]/pre/code')
                 signature_nodes = usage[0].findall('./span[@data-api-signature]') if len(usage)==1 else []
                 require([node.get('data-api-signature') for node in signature_nodes]==members,
                         rel+': signatures must appear in one usage block')
@@ -726,15 +758,8 @@ def main():
                 require(visible==['example-'+name if name==path.stem else bookmark(name,'ref-examples')
                                  for name in order], rel+': every member example needs a visible heading')
                 for topic, node in zip(order, sections_here):
-                    body = node.find('./details[@class="reference-example-body"]')
-                    require(node.find('p') is not None and (body is None)==(topic in featured),
-                            rel+': missing visible purpose or incorrect disclosure for '+topic)
-                    if body is not None:
-                        toggle = body.find('./summary')
-                        require('open' not in body.attrib and toggle is not None and
-                                topic+'()' in toggle.get('aria-label','') and
-                                body.find('./div[@class="reference-example"]') is not None,
-                                rel+': each secondary example must keep its code and output together')
+                    require(node.find('p') is not None and node.find('./div[@class="reference-example"]') is not None,
+                            rel+': every example needs a visible purpose, code and output for '+topic)
                 behavior = scope.find('./section[@aria-labelledby="ref-details"]')
                 require(behavior is not None and not list(behavior.iter('details')) and
                         {name+'-ref-details' for name in members} <=
@@ -815,7 +840,7 @@ def main():
                     folder.mkdir(parents=True, exist_ok=True)
                     (folder/(topic+'.R')).write_text(copied)
                 sigs = ([text(entry)] if shared else
-                        [clipboard(b) for b in styled(entry,'code-disclosure','details') if b.get('data-code-kind')=='signature'])
+                        [clipboard(b) for b in styled(entry,'code-panel','div') if b.get('data-code-kind')=='signature'])
                 signatures[(lang,topic)] = sigs
                 callable_name = api[topic]['usage'].split('(',1)[0]
                 args_shown = ['  '+key+(' = '+value if value else '') for key,value in api[topic]['defaults'].items()]

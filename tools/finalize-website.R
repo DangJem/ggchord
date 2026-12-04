@@ -97,6 +97,9 @@ page_record <- function(key) page_index[[key]]
 cases <- Filter(function(page) identical(page$kind, 'case'), page_index)
 cases_by_parent <- split(names(cases), vapply(cases, function(page) page$parent, ''))
 manual_sections <- jsonlite::fromJSON('website/manual-sections.json', simplifyVector=FALSE)
+flagship_catalogs <- unlist(lapply(manual_sections$plots, `[[`, 'flagship_catalog'), use.names=FALSE)
+flagship_pages <- unique(c(unlist(lapply(manual_sections$plots, `[[`, 'flagships'), use.names=FALSE),
+                           flagship_catalogs, unlist(cases_by_parent[flagship_catalogs], use.names=FALSE)))
 navigation <- setNames(navigation, vapply(navigation, function(group) group$id, ''))
 primary_groups <- Filter(function(group) !is.null(group$navbar), navigation)
 # Assign numbers from the chapter tree, manual groups and native API catalogue.
@@ -114,7 +117,9 @@ for (chapter in navigation) {
     position <- position + 1L
     section$number <- child_number(prefix, position)
     members <- setdiff(unlist(section$pages), chapter$landing)
-    if (length(members)) page_numbers[members] <- child_number(section$number, seq_along(members))
+    lessons <- setdiff(members, flagship_pages)
+    page_numbers[intersect(members, flagship_pages)] <- ''
+    if (length(lessons)) page_numbers[lessons] <- child_number(section$number, seq_along(lessons))
     manual_sections[[chapter$id]][[i]] <- section
   }
   remaining <- setdiff(unlist(chapter$pages), names(page_numbers))
@@ -147,10 +152,13 @@ section_label <- function(n, lang) {
 }
 article_outline <- function(main, page_number, lang) {
   headings <- xml2::xml_find_all(main, './/*[self::h2 or self::h3 or self::h4 or self::h5 or self::h6]')
+  gallery_ids <- xml2::xml_attr(xml2::xml_find_all(main,'.//section[@class="gallery-card"]/h2'),'id')
+  unnumbered <- c('flagships', gallery_ids)
   levels <- as.integer(sub('h', '', xml2::xml_name(headings)))
   counters <- integer(6L)
   numbers <- character(length(headings))
   for (i in seq_along(headings)) {
+    if (xml2::xml_attr(headings[[i]],'id') %in% unnumbered) next
     level <- levels[[i]]
     counters[level] <- counters[level] + 1L
     if (level < 6L) counters[(level+1L):6L] <- 0L
@@ -248,7 +256,7 @@ for(lang in c('en','zh')) {
   nav_fragment <- function(html) xml2::xml_find_first(xml2::read_html(paste0('<html><body>',html,'</body></html>')),'//body/*')
   escape <- htmltools::htmlEscape
   rail_number <- function(number) {
-    if(!length(number)) return('')
+    if(!length(number) || !nzchar(number)) return('')
     paste0('<span class="rail-number" aria-hidden="true">',number,'</span> ')
   }
   page_link <- function(key, label = NULL, class = NULL, compact = NULL, number = NULL) {
@@ -266,48 +274,57 @@ for(lang in c('en','zh')) {
   }
 
   # Keep each destination directly clickable and use a separate menu button.
-  directory_item <- function(link, label, children, expanded) {
-    paste0('<li class="nav-directory">',link,'<details class="nav-directory-pages"',
-      if (expanded) ' open','><summary aria-label="',
+  directory_item <- function(link, label, children) {
+    paste0('<li class="nav-directory">',link,'<details class="nav-directory-pages" open><summary aria-label="',
       escape(paste(nav_text$toggle,label,sep=' · '),attribute=TRUE),
       '"></summary><ul>',children,'</ul></details></li>')
   }
-  section_links <- function(keys, expand_current=FALSE, numbered=TRUE) {
+  section_links <- function(keys) {
     children <- cases_by_parent[intersect(keys, names(cases_by_parent))]
-    link <- function(key) page_link(key, number=if (numbered) page_numbers[[key]])
+    link <- function(key) page_link(key, number=page_numbers[[key]])
     item <- function(key) paste0('<li>', link(key), '</li>')
     paste(vapply(setdiff(keys, unlist(children)), function(key) {
       members <- intersect(keys, children[[key]])
       if (!length(members)) return(item(key))
       directory_item(link(key), page_record(key)$title[[lang]],
-        paste(vapply(members, item, ''), collapse=''), expand_current && current_page %in% members)
+        paste(vapply(members, item, ''), collapse=''))
     }, ''), collapse='')
   }
-  manual_section_links <- function(keys, section, expand_current=FALSE, number_flagships=TRUE) {
+  manual_section_links <- function(keys, section) {
     flagship <- intersect(unlist(section$flagships), keys)
-    if (!length(flagship)) return(paste0('<ul>', section_links(keys, expand_current), '</ul>'))
+    if (!length(flagship)) return(paste0('<ul>', section_links(keys), '</ul>'))
     catalog <- intersect(section$flagship_catalog, keys)
-    other_cases <- intersect(unlist(cases_by_parent[catalog]), setdiff(keys, flagship))
-    lesson_keys <- setdiff(keys, c(flagship, catalog, other_cases))
+    catalog_cases <- intersect(keys, unlist(cases_by_parent[catalog]))
+    case_keys <- c(setdiff(flagship, catalog_cases), catalog, catalog_cases)
+    lesson_keys <- setdiff(keys, case_keys)
     module <- section$pages[[1L]]
     heading <- flagship_headings[[module]]
     href <- paste0(page_href(page_record(module)$canonical_path),'#',heading$id)
-    paste0('<ul>', section_links(lesson_keys, expand_current), '</ul>',
+    paste0('<ul>', section_links(lesson_keys), '</ul>',
       '<div class="flagship-links" role="group" aria-label="', escape(nav_text$flagships, attribute=TRUE),
-      '"><a class="flagship-nav-title" href="',escape(href, attribute=TRUE),'">',rail_number(if (number_flagships) heading$number),
-      escape(heading$title),'</a><ul>',section_links(flagship, expand_current, numbered=number_flagships),
-      section_links(c(catalog, other_cases), expand_current), '</ul></div>')
+      '"><a class="flagship-nav-title" href="',escape(href, attribute=TRUE),'">',
+      escape(heading$title),'</a><ul>',section_links(case_keys), '</ul></div>')
+  }
+  outline_label <- function(label) {
+    label <- as.character(escape(label))
+    locations <- gregexpr('[[:alpha:]][[:alnum:]_]*\\(\\)', label, perl=TRUE)
+    matches <- regmatches(label, locations)
+    regmatches(label, locations) <- lapply(matches, function(tokens) vapply(tokens, function(token) {
+      parts <- strsplit(token, '_', fixed=TRUE)[[1L]]
+      paste0('<span class="nav-token">',paste0('<span>', parts, '</span>', collapse='_<wbr>'),'</span>')
+    }, character(1)))
+    paste0('<span class="outline-label">',label,'</span>')
   }
   outline_links <- function(entries, href='') {
     paste(vapply(seq_len(nrow(entries)), function(i) {
       paste0('<li class="outline-',entries$level[i],'"><a href="',
         escape(paste0(href,'#',entries$id[i]),attribute=TRUE),'">',rail_number(entries$number[i]),
-        escape(entries$title[i]),'</a></li>')
+        outline_label(entries$title[i]),'</a></li>')
     },''),collapse='')
   }
   # Keep category anchors directly navigable. The separate disclosure exposes
   # their family pages in the menu and in the chapter rail.
-  reference_tree <- function(expand_current=FALSE) {
+  reference_tree <- function() {
     entries <- menu_outlines$reference
     paste(vapply(seq_len(nrow(entries)),function(i) {
       anchor <- entries$id[i]
@@ -321,8 +338,7 @@ for(lang in c('en','zh')) {
           'href="',escape(page_href(path),attribute=TRUE),'">',rail_number(api_numbers[[key]]),
           escape(family_titles[[key]]),'</a></li>')
       },'')
-      directory_item(category, entries$title[i], paste(links,collapse=''),
-        expand_current && startsWith(relative,'reference/') && slug %in% names)
+      directory_item(category, entries$title[i], paste(links,collapse=''))
     },''),collapse='')
   }
   nav_items <- c(paste0('<li class="site-nav-item site-nav-home">',
@@ -339,7 +355,7 @@ for(lang in c('en','zh')) {
         items <- intersect(unlist(section$pages), keys)
         if (!length(items)) return('')
         paste0('<li class="menu-group"><span class="menu-section-title">', rail_number(section$number),escape(section$title[[lang]]),
-               '</span>', manual_section_links(items, section, number_flagships=FALSE), '</li>')
+               '</span>', manual_section_links(items, section), '</li>')
       }, '')
       listed <- unlist(lapply(sections, function(section) section$pages))
       other <- setdiff(keys, listed)
@@ -380,10 +396,9 @@ for(lang in c('en','zh')) {
         members <- intersect(unlist(section$pages),keys)
         if(!length(members)) return('')
         label <- paste0(rail_number(section$number),escape(section$title[[lang]]))
-        items <- manual_section_links(members, section, expand_current=TRUE)
+        items <- manual_section_links(members, section)
         if (length(sections) > 1L) {
-          paste0('<details class="chapter-section"', if(current_page %in% members) ' open',
-            '><summary>',label,'</summary>',items,'</details>')
+          paste0('<details class="chapter-section" open><summary>',label,'</summary>',items,'</details>')
         } else paste0('<span class="manual-section-title">',label,'</span>',items)
       },'')
       remaining <- setdiff(keys,unlist(lapply(sections,`[[`,'pages')))
@@ -391,7 +406,7 @@ for(lang in c('en','zh')) {
         if(length(remaining)) paste0('<ul>',section_links(remaining),'</ul>'))
       if (length(sections))
         content <- paste0(page_link(chapter$landing,number=page_numbers[[chapter$landing]]),content)
-      if (chapter$id=='reference') content <- paste0('<ul>',reference_tree(expand_current=TRUE),'</ul>')
+      if (chapter$id=='reference') content <- paste0('<ul>',reference_tree(),'</ul>')
       active <- identical(chapter$id,module)
       if(active && !is_known_page) {
         label <- xml2::xml_text(xml2::xml_find_first(main,'.//h1'))
@@ -403,7 +418,7 @@ for(lang in c('en','zh')) {
         if (length(sections)) paste0('<span class="chapter-home">',rail_number(chapter_numbers[[chapter$id]]),
           escape(title),'</span>') else
           page_link(chapter$landing,chapter$title[[lang]],'chapter-home',number=page_numbers[[chapter$landing]]),
-        if(nzchar(content)) paste0('<details class="chapter-children"',if(active)' open',
+        if(nzchar(content)) paste0('<details class="chapter-children" open',
           '><summary aria-label="',escape(paste(nav_text$toggle,title,sep=' · '),attribute=TRUE),
           '"></summary>',content,'</details>'),'</div>')
     },'')
@@ -461,6 +476,7 @@ for(lang in c('en','zh')) {
   if(relative != 'index.html' && nrow(outline))
     add_rail('page-nav',nav_text$on_this_page,paste0('<ul>',outline_links(outline),'</ul>'))
   mark_heading <- function(node, number) {
+    if (!nzchar(number)) return(invisible(NULL))
     xml2::xml_add_sibling(xml2::xml_contents(node)[[1L]],'span',paste0(number,' '),
                           class='rail-number',.where='before')
   }
@@ -547,8 +563,7 @@ for(lang in c('en','zh')) {
   remove_code_links(doc)
   for(pre in xml2::xml_find_all(main,'.//pre')) {
    parent<-xml2::xml_parent(pre)
-   if(xml2::xml_name(parent)=='details' ||
-      grepl('(^| )reference-usage( |$)', xml2::xml_attr(pre,'class') %||% ''))next
+   if(xml2::xml_has_attr(parent, 'data-code-kind'))next
    is_r <- grepl('sourceCode|r-output|usage',paste(xml2::xml_attr(pre,'class'),xml2::xml_attr(parent,'class')))
    usage <- length(xml2::xml_find_all(pre, "ancestor::div[h2[@id='ref-usage']]")) > 0L
    code_kind <- if (usage) 'signature' else if (is_r) 'r' else 'output'
@@ -564,8 +579,8 @@ for(lang in c('en','zh')) {
        xml2::xml_remove(caption)
      }
    }
-   details<-fragment(paste0('<details class="code-disclosure" data-code-kind="',code_kind,'" open><summary>',label,'</summary>',as.character(pre),'</details>'))
-   xml2::xml_add_sibling(pre,details,.where='before')
+   panel<-fragment(paste0('<div class="code-panel" data-code-kind="',code_kind,'"><div class="code-toolbar">',label,'</div>',as.character(pre),'</div>'))
+   xml2::xml_add_sibling(pre,panel,.where='before')
    xml2::xml_remove(pre)
   }
   for(table in xml2::xml_find_all(main,'.//table')) {

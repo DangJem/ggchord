@@ -16,6 +16,8 @@ Give the cell table to `ggchord()`. It keeps the source addresses for later quer
 
 {{step:fusion-character-window:overview}}
 
+Each alignment column needs a place on the page, even a gap with no base at that source position. The cell table therefore opens a square grid with one row per sequence. A table of reference lengths opens a chord diagram instead. To show both views in one figure, keep the letters in their own panel. [Compare the coordinate choices](../../man/geom_residue.Rd).
+
 ## Read eight actual bases in the detail {#zoom}
 
 Request source bases 11,014 through 11,021. Counting both ends gives eight bases. The first is eight places to the right of 11,006, so it is column 9; the last is column 16. Read those letters from the data before comparing the two panels.

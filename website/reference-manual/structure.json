@@ -2255,7 +2255,9 @@
         "`x, y`",
         "`label`",
         "`fill`",
-        "`colour, size, family, fontface, alpha`"
+        "`cell_colour, cell_linewidth`",
+        "`alpha`",
+        "`colour, size, family, fontface, lineheight`"
       ],
       "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue()",
       "related": [
@@ -2321,7 +2323,9 @@
         "`x, y`",
         "`label`",
         "`fill`",
-        "`colour, size, family, fontface, alpha`"
+        "`cell_colour, cell_linewidth`",
+        "`alpha`",
+        "`colour, size, family, fontface, lineheight`"
       ],
       "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue_text(line_width = 2)",
       "related": [
@@ -2382,8 +2386,9 @@
       "roles": [
         "`x, y`",
         "`label`",
-        "`fill, alpha`",
-        "`cell_colour, cell_linewidth`"
+        "`fill`",
+        "`cell_colour, cell_linewidth`",
+        "`alpha`"
       ],
       "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue_tile(ggplot2::aes(fill = symbol)) +\n  scale_fill_residue(\"DNA\")",
       "related": [

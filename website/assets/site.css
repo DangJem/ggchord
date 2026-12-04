@@ -12,9 +12,10 @@
   --nav-reference-tint:#f1eef8; --nav-reference-hover:#dcd3ef; --nav-reference-edge:#66518b;
   --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-6:1.5rem; --space-8:2rem; --space-12:3rem;
   --radius-small:5px; --radius-panel:10px; --shadow-dialog:0 16px 60px #0e282d40;
-  --topics-width:clamp(218px,17.5vw,278px); --toc-width:clamp(185px,14.5vw,224px);
+  --topics-width:clamp(13rem,16.5vw,16rem); --toc-width:clamp(11rem,13.5vw,13rem);
+  --doc-gutter:clamp(1rem,2vw,2rem); --doc-gap:clamp(.75rem,1.3vw,1.25rem); --reading-width:58rem;
   --plot-paper:#fffcf5; --example-width:51rem; --plot-width:39rem;
-  --header-height:76px; --header-min:76px; --code-font-size:16px;
+  --header-height:76px; --header-min:76px; --code-font-size:.95rem;
   --bs-body-color:var(--text-main); --bs-body-bg:var(--surface-canvas); --bs-link-color:var(--color-brand); --bs-link-hover-color:var(--text-strong);
 }
 [data-bs-theme=dark] {
@@ -105,29 +106,40 @@ button,summary {touch-action:manipulation}
 .search-field kbd {pointer-events:none;position:absolute;right:8px;font-size:.72rem;
   background:var(--surface-paper);color:var(--text-muted);border:1px solid var(--color-rule);padding:0 4px}
 /* Article columns share one left edge as the viewport grows. */
-body:not([data-page=index]) > .container {max-width:1540px;margin-inline:0 auto;padding-inline:24px}
+body:not([data-page=index]) {
+  --doc-width:calc(var(--topics-width) + var(--toc-width) + var(--reading-width) + 2 * var(--doc-gap) + 2 * var(--doc-gutter));
+  font-size:1rem;line-height:1.65
+}
+body:not([data-page=index]) > .container,
+body:not([data-page=index]) .navbar .container {
+  max-width:var(--doc-width);margin-inline:auto;padding-inline:var(--doc-gutter)
+}
 .doc-layout {
   display:grid;grid-template-columns:var(--topics-width) minmax(0,1fr);
-  gap:16px;align-items:start;margin-inline:0
+  gap:var(--doc-gap);align-items:start;margin-inline:0
 }
 .doc-layout:has(> .page-nav) {grid-template-columns:var(--topics-width) var(--toc-width) minmax(0,1fr)}
-.doc-layout > main.col-md-9 {width:100%;max-width:60rem}
+.doc-layout > main.col-md-9 {width:100%;max-width:var(--reading-width)}
 .doc-layout > main {
-  grid-column:-2/-1;grid-row:1;min-width:0;margin-top:0;padding:28px clamp(20px,2vw,32px) 64px;
+  grid-column:-2/-1;grid-row:1;min-width:0;margin-top:0;padding:1.5rem clamp(1rem,2vw,2rem) 2.5rem;
   background:var(--surface-paper);min-height:78vh;border:1px solid var(--color-rule);
   border-radius:var(--radius-panel);overflow-wrap:normal;word-break:normal
 }
 .chapter-nav,.page-nav {
   position:sticky;top:calc(var(--header-height) + 16px);grid-row:1;min-width:0;
   max-height:calc(100dvh - var(--header-height) - 32px);overflow:auto;overscroll-behavior:contain;
-  scrollbar-width:thin;padding:8px 4px 16px;margin:0;line-height:1.45;font-size:1rem
+  scrollbar-width:thin;padding:6px 4px 16px;margin:0;line-height:1.4;font-size:.92rem
 }
 .chapter-nav {grid-column:1}
-.page-nav {grid-column:2;border-inline-start:1px solid var(--color-rule);padding-inline-start:10px}
-.navigation-title {color:var(--text-strong);font-size:1.12rem;font-weight:750;cursor:pointer;padding:4px 0 12px}
-.rail-links {overflow-wrap:anywhere}
+.page-nav {grid-column:2;border-inline-start:1px solid var(--color-rule);padding-inline-start:.75rem}
+.navigation-title {color:var(--text-strong);font-size:1rem;font-weight:700;cursor:pointer;margin:0;padding:.25rem 0 .5rem}
+.rail-links {overflow-wrap:break-word;line-break:strict}
+.rail-links details,.rail-links summary,.rail-panel {margin-block:0}
 .rail-links ul {list-style:none;padding:0;margin:0}
-.rail-links a {display:flex;align-items:baseline;gap:.48em;padding:6px 7px;text-decoration:none;color:var(--text-muted)}
+.rail-links a {display:flex;align-items:baseline;gap:.4em;padding:.27rem .35rem;text-decoration:none;color:var(--text-muted)}
+.outline-label {min-width:0}
+.nav-token {overflow-wrap:normal}
+.nav-token > span {white-space:nowrap}
 .rail-number {flex:none;color:var(--color-brand);font-weight:650;font-size:.87em;font-variant-numeric:tabular-nums}
 .rail-links a:hover {color:var(--text-strong);text-decoration:underline}
 .rail-links a[aria-current] {
@@ -157,7 +169,7 @@ body:not([data-page=index]) > .container {max-width:1540px;margin-inline:0 auto;
 .nav-directory-pages[open] > summary::before {transform:rotate(45deg)}
 .nav-directory-pages > summary:focus-visible {outline:2px solid var(--color-brand)}
 .nav-directory-pages > ul {margin-inline-start:.6rem;border-inline-start:1px solid var(--color-rule)}
-.chapter-children {font-size:1rem}
+.chapter-children {font-size:inherit}
 .chapter-section{margin-inline-start:5px}
 .chapter-section > summary{cursor:pointer;padding:6px 4px;color:var(--text-strong);font-weight:650}
 .chapter-section > summary:focus-visible{outline:2px solid var(--color-brand)}
@@ -173,12 +185,12 @@ main :is(h1,h2,h3,h4,h5,h6) > .rail-number {font-size:.74em;white-space:nowrap;l
 .breadcrumb a {color:var(--text-muted)}
 .breadcrumb span[aria-current] {font-weight:650}
 main h1 {font-size:clamp(1.8rem,2.3vw,2.5rem);line-height:1.3;font-weight:780;letter-spacing:-.035em;color:var(--text-strong);margin:0 0 22px}
-main h2 {font-size:1.45rem;line-height:1.4;color:var(--text-strong);margin:40px 0 20px;padding-top:26px;border-top:1px solid var(--color-rule)}
-main h3 {font-size:1.12rem;line-height:1.5;color:var(--text-strong);margin:30px 0 16px}
+main h2 {font-size:1.4rem;line-height:1.35;color:var(--text-strong);margin:2rem 0 .8rem;padding-top:0;border:0}
+main h3 {font-size:1.12rem;line-height:1.45;color:var(--text-strong);margin:1.5rem 0 .55rem}
 main :is(h1,h2,h3,h4,[id]) {scroll-margin-top:0}
-main p {margin-bottom:20px}
-main :is(div.sourceCode,.code-disclosure,.data-output,pre) {width:min(100%,var(--example-width));max-width:100%}
-main :is(div.sourceCode,.code-disclosure,.data-output) pre {width:100%}
+main p {margin-block:0 .85rem}
+main :is(div.sourceCode,.code-panel,.data-output,pre) {width:min(100%,var(--example-width));max-width:100%}
+main :is(div.sourceCode,.code-panel,.data-output) pre {width:100%}
 body:not([data-page=index]) main .documentation-figure {max-width:min(100%,var(--plot-width))}
 body:not([data-page=index]) main .wide-output {max-width:100%}
 body:not([data-page=index]) main pre .r-plt img {display:block;max-width:min(100%,var(--plot-width));height:auto}
@@ -190,18 +202,25 @@ main code {font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;fon
 main :not(pre) > code {overflow-wrap:anywhere;color:var(--color-brand)}
 .template-reference-index main code,
 .template-reference-index main code a {overflow-wrap:anywhere}
-main pre {overflow-x:auto;white-space:pre;max-width:100%;padding:20px;background:var(--surface-code);font:var(--code-font-size)/1.65 "SFMono-Regular",Consolas,monospace;color:var(--text-main);border:0}
+main pre {overflow-x:auto;white-space:pre;max-width:100%;padding:1rem;background:var(--surface-code);font:var(--code-font-size)/1.5 "SFMono-Regular",Consolas,monospace;color:var(--text-main);border:0}
 main pre code {font-size:inherit;line-height:inherit;overflow-wrap:normal;color:inherit;background:transparent}
 main .package-logo,main img.logo {display:none}
 .candidate-note {font: .72rem/1.6 ui-monospace,monospace;color:var(--text-muted);margin-bottom:18px}
 .reference-language-note {padding:12px 16px;border-left:3px solid var(--color-brand);background:var(--surface-soft);font-size:.85rem}
 /* A step copies its own range; page-level controls copy a generated complete script. */
-.code-disclosure {position:relative;margin-block:24px;border:1px solid var(--color-rule);border-radius:var(--radius-small);overflow:hidden}
-.code-disclosure summary {min-height:44px;padding:10px 120px 10px 14px;cursor:pointer;font-size:.77rem;color:var(--text-muted);background:var(--surface-code)}
-.code-disclosure pre {margin:0;border-radius:0}
+.code-panel {margin-block:1rem;border:1px solid var(--color-rule);border-radius:var(--radius-small);overflow:hidden;background:var(--surface-code)}
+.code-toolbar {
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:2.1rem;
+  margin:0;padding:.15rem .4rem .15rem .85rem;color:var(--text-muted);font-size:.84rem;line-height:1.35
+}
+main .code-panel > pre {margin:0;padding:.45rem .85rem .75rem;border:0;border-radius:0;background:transparent}
 .btn-copy-ex {display:none}
-.copy-code:focus-visible {outline-offset:-5px}
-.copy-code {position:absolute;right:4px;top:2px;min-height:40px;min-width:44px;padding:6px 10px;border:1px solid var(--color-rule);border-radius:var(--radius-small);font-size:.72rem;color:var(--text-strong);background:var(--surface-paper)}
+.copy-code:focus-visible {outline-offset:-2px}
+.copy-code {
+  flex:none;margin:0;padding:.18rem .5rem;min-height:1.8rem;border:1px solid var(--color-control);
+  border-radius:var(--radius-small);font-size:inherit;line-height:1.3;color:var(--text-main);background:transparent
+}
+.copy-code:hover {color:var(--text-strong);background:var(--surface-paper)}
 .example-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-block:18px;font-size:.8rem}
 .example-actions button,.viewer-button {padding:9px 12px;min-height:44px;border:1px solid var(--color-rule);border-radius:var(--radius-small);background:var(--surface-soft);color:var(--text-strong)}
 .example-actions small {flex-basis:100%;color:var(--text-muted)}
@@ -228,17 +247,17 @@ figcaption {padding:12px 6px 4px;color:var(--text-muted);font-size:.79rem;line-h
 .figure-hint {white-space:nowrap;text-decoration:underline}
 /* Keep each input beside the result it produced, including repeated API calls. */
 main div:is([data-example-kind],[data-step]) {margin:18px 0 0}
-main div:is([data-example-kind],[data-step]) > .code-disclosure {margin:0}
+main div:is([data-example-kind],[data-step]) > .code-panel {margin:0}
 main div:is([data-example-kind],[data-step]) + :is(.documentation-figure,.data-output),
-main .reference-example > .code-disclosure + :is(.documentation-figure,.data-output) {margin:4px 0 18px}
-main .reference-example > .code-disclosure {margin:12px 0 0}
-main .data-output pre {margin-block:0;padding:10px 14px}
-main .data-output .code-disclosure {margin:0}
+main .reference-example > .code-panel + :is(.documentation-figure,.data-output) {margin:4px 0 18px}
+main .reference-example > .code-panel {margin:12px 0 0}
+main .data-output pre {margin:0}
+main .data-output .code-panel {margin:0}
 main .documentation-figure figcaption {padding:5px 10px}
 .figure-comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:24px}
 .figure-panel {min-width:0}
 .figure-panel .documentation-figure {margin-top:10px}
-.figure-panel .code-disclosure {margin-top:0}
+.figure-panel .code-panel {margin-top:0}
 .mode-grid,.route-grid,.showcase-overview,.gallery-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-block:24px}
 .route-grid > p {display:contents}
 .route-card {padding:20px;border:1px solid var(--color-rule);border-top:3px solid var(--color-brand);border-radius:var(--radius-small);text-decoration:none;color:var(--text-main)}
@@ -485,7 +504,6 @@ main pre span.co{color:#506466}
 .gallery-family .gallery-card h3 {min-height:0;font-size:1rem}
 .gallery-family .gallery-card figure {margin:1rem 0}
 .gallery-family .gallery-card img {width:100%;height:clamp(12rem,23vw,20rem);object-fit:contain}
-.gallery-more > summary {color:var(--color-brand);cursor:pointer;padding-block:.5rem}
 .gallery-family[hidden],.gallery-controls[hidden] {display:none}
 
 .navbar .nav-link[aria-current] {
@@ -508,15 +526,16 @@ main pre span.co{color:#506466}
 main .reference-index-row dd > a > code{overflow-wrap:normal}
 @container (max-width:32rem){.reference-index-row{grid-template-columns:minmax(0,1fr)}}
 .reference-signature{scroll-margin-top:calc(var(--header-height) + 1rem)}
-.reference-rules dt {margin-top:.8rem}
-.reference-example-body > summary {width:fit-content;color:var(--text-strong);font-weight:600;cursor:pointer}
-.reference-member-names{font-weight:650}
+.reference-rules {margin:1rem 0}
+.reference-rules dt {margin:.7rem 0 .15rem}
+.reference-rules dd {padding:0;margin:0}
+.reference-rules dd p {margin:0 0 .4rem}
 .reference-parameter-scope{display:inline-flex;flex-wrap:wrap;gap:.2em;margin-inline-start:.5em}
-.reference-related{margin-top:2.5rem}
+.reference-related{margin-top:1.75rem}
 
 .gallery-families {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.5rem}
 .gallery-families .gallery-family {min-width:0;margin-block:.5rem 1rem}
-.gallery-family:has(.gallery-more[open]) {grid-column:1/-1}
+.gallery-family:has(.gallery-card:nth-child(n + 3)) {grid-column:1/-1}
 .gallery-family .gallery-grid:has(.gallery-card:only-child) {grid-template-columns:1fr}
 
 /* Navigation colours echo the original logo while each link stays direct. */
@@ -648,31 +667,24 @@ main .reference-index-row dd > a > code{overflow-wrap:normal}
 .handbook-previews .handbook-preview {margin: 0}
 .handbook-preview a:focus-visible {display: block; outline: 3px solid var(--color-brand)}
 .argument-anchor {scroll-margin-top: 7rem}
-section[aria-labelledby$="ref-arguments"] {container:argument-list / inline-size}
-main .reference-arguments {
-  display:grid;
-  grid-template-columns:fit-content(13rem) minmax(0,1fr);
-  column-gap:clamp(1rem,3%,2rem);
-  margin-block:1rem 1.5rem;
+section:is([aria-labelledby$="ref-arguments"],[aria-labelledby$="ref-roles"]) {container:reference-list / inline-size}
+main :is(.reference-arguments,.reference-roles) {
+  display:grid;grid-template-columns:fit-content(11rem) minmax(0,1fr);margin:0 0 1rem
 }
-.reference-arguments > dt,.reference-arguments > dd {
-  min-width:0;
-  margin:0;
-  padding-block:.8rem;
-  border-bottom:1px solid var(--color-rule);
+main :is(.reference-arguments,.reference-roles) > :is(dt,dd) {
+  min-width:0;margin:0;padding:.55rem 0;border-bottom:1px solid var(--color-rule);line-height:1.55
 }
-.reference-arguments > dt {line-height:1.55}
-.reference-arguments > dd,.argument-description p {line-height:1.65}
-.reference-arguments .argument-description p {margin:0 0 .4em}
-.reference-arguments .argument-description > :last-child {margin-bottom:0}
+main :is(.reference-arguments,.reference-roles) > dt {padding-inline-end:1rem;font-weight:650}
+main :is(.reference-arguments,.reference-roles) dd p {margin:0 0 .35em}
+main :is(.reference-arguments,.reference-roles) dd p:last-child {margin-bottom:0}
 .argument-description + .argument-description {margin-top:.4em}
 .argument-owners {font-weight:600}
-.argument-owners code {overflow-wrap:anywhere}
-.argument-spec {margin-inline-start:.6em;color:var(--text-muted);font-size:1em;overflow-wrap:anywhere}
-@container argument-list (max-width:34rem) {
-  main .reference-arguments {display:block}
-  .reference-arguments > dt {padding:.85rem 0 .2rem;border:0}
-  .reference-arguments > dd {padding:0 0 .85rem}
+.argument-owners code {overflow-wrap:break-word}
+.argument-spec {margin-inline-start:.35em;color:var(--text-muted);font-size:.95em;overflow-wrap:break-word}
+@container reference-list (max-width:34rem) {
+  main :is(.reference-arguments,.reference-roles) {display:block}
+  main :is(.reference-arguments,.reference-roles) > dt {padding:.65rem 0 .1rem;border:0}
+  main :is(.reference-arguments,.reference-roles) > dd {padding:0 0 .55rem}
 }
 .argument-term {display: inline-flex; align-items: baseline; flex-wrap: wrap}
 .argument-term code {font-weight: 650; overflow-wrap: anywhere}

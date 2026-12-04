@@ -94,17 +94,17 @@
     button.textContent=ok?(zh?'已复制':'Copied'):(zh?'请选中代码并复制':'Select the code and copy');
     setTimeout(()=>{button.textContent=label;},2200);
   };
-  document.querySelectorAll('details.code-disclosure').forEach(details=>{
-    const code=details.querySelector('pre code')||details.querySelector('pre');if(!code)return;
+  document.querySelectorAll('.code-panel').forEach(panel=>{
+    const code=panel.querySelector('pre code')||panel.querySelector('pre');if(!code)return;
     const button=document.createElement('button');button.type='button';button.className='copy-code';
-    const family = details.closest('.reference-example');
-    const inputs = family ? [...family.querySelectorAll(':scope > details[data-code-kind="r"] pre code')] : [];
-    const full = inputs.length > 1 && details.dataset.codeKind === 'r' && code === inputs[0];
+    const family = panel.closest('.reference-example');
+    const inputs = family ? [...family.querySelectorAll(':scope > .code-panel[data-code-kind="r"] pre code')] : [];
+    const full = inputs.length > 1 && panel.dataset.codeKind === 'r' && code === inputs[0];
     const label = full ? (zh ? '复制完整示例' : 'Copy full example') :
-      details.dataset.codeKind === 'signature' ? (zh ? '复制调用格式' : 'Copy usage syntax') :
-      details.dataset.codeKind === 'output' ? (zh ? '复制输出' : 'Copy output') : (zh ? '复制代码' : 'Copy code');
+      panel.dataset.codeKind === 'signature' ? (zh ? '复制调用格式' : 'Copy usage syntax') :
+      panel.dataset.codeKind === 'output' ? (zh ? '复制输出' : 'Copy output') : (zh ? '复制代码' : 'Copy code');
     button.textContent=label;button.setAttribute('aria-live','polite');
-    details.querySelector('summary').after(button);
+    panel.querySelector('.code-toolbar').append(button);
     button.addEventListener('click', () => {
       const inputLines = [...code.querySelectorAll('span.r-in')];
       const text = inputLines.length ? inputLines.map(line => line.textContent).join('\n') : code.textContent;
@@ -256,18 +256,18 @@
     function report() {
       const shown = groups.filter(group => !group.hidden).reduce((total, group) =>
         total + [...group.querySelectorAll('.gallery-card')].filter(card =>
-          !card.hidden && !card.closest('details:not([open])')).length, 0);
+          !card.hidden).length, 0);
       status.textContent = shown ? (zh ? `显示 ${shown} 张图` : `Showing ${shown} figures`) :
         (zh ? '此分类没有参数对照图。' : 'No parameter comparisons in this category.');
     }
     function apply() {
       groups.forEach(group => {
         const cards = [...group.querySelectorAll('.gallery-card')];
-        cards.forEach(card => {card.hidden = scope.value === 'comparison' && card.dataset.comparison !== 'true';});
+        cards.forEach(card => {
+          card.hidden = scope.value !== 'all' && card.dataset[scope.value] !== 'true';
+        });
         group.hidden = (family.value !== 'all' && group.dataset.family !== family.value) ||
           cards.every(card => card.hidden);
-        const more = group.querySelector('details');
-        if (more) more.open = scope.value !== 'featured';
       });
       report();
     }
@@ -277,11 +277,10 @@
       const target = document.getElementById(id);
       if (!target?.closest('.gallery-family')) return;
       family.value = 'all';
-      scope.value = target.closest('.gallery-more') ? 'all' : 'featured';
+      scope.value = 'all';
       apply();
       target.scrollIntoView({block: 'start'});
     }
-    groups.forEach(group => group.querySelector('details')?.addEventListener('toggle', report));
     galleryControls.hidden = false;
     galleryControls.addEventListener('change', apply);
     apply();
@@ -302,14 +301,14 @@
     canvas.addEventListener('pointermove',e=>{if(drag){canvas.scrollLeft=drag.left-e.clientX+drag.x;canvas.scrollTop=drag.top-e.clientY+drag.y;}});canvas.addEventListener('pointerup',()=>{drag=null;});
     figures.forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();invoker=a;image.src=a.href;image.alt=a.querySelector('img')?.alt||'';viewer.querySelector('strong').textContent=image.alt;original.href=a.href;codeLink.hidden=!a.dataset.codeUrl;if(a.dataset.codeUrl)codeLink.href=a.dataset.codeUrl;fit();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';viewer.showModal();close.focus();}));
   }
-  // Keep one copy of each directory when it moves above the article.
-  for (const [selector, threshold] of [['.chapter-nav', 899.98], ['.page-nav', 1099.98]]) {
-    const disclosure = document.querySelector(selector + ' > details');
-    if (!disclosure) continue;
-    const narrow = matchMedia(`(max-width: ${threshold}px)`);
-    function setDisclosure() { disclosure.open = !narrow.matches; }
-    setDisclosure();
-    narrow.addEventListener('change', setDisclosure);
+  // Locate the current page within the open directory without moving the article.
+  const chapterNav = document.querySelector('.chapter-nav');
+  const currentChapterLink = chapterNav?.querySelector('a[aria-current="page"]');
+  if (currentChapterLink) {
+    const links = chapterNav.querySelector('.rail-links');
+    const scroller = links.scrollHeight > links.clientHeight ? links : chapterNav;
+    const offset = currentChapterLink.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (offset > scroller.clientHeight * .75) scroller.scrollTop += offset - scroller.clientHeight * .35;
   }
 
   const outline = [...document.querySelectorAll('.page-nav a')].map(link => ({
@@ -351,16 +350,6 @@
     if(parameterFilter&&target&&/^(param-|api-)/.test(target.id)){
       parameterFilter.value='';parameterFilter.dispatchEvent(new Event('input'));
     }
-    const following=target?.nextElementSibling||target?.closest('p')?.nextElementSibling;
-    const example=target?.closest('section[aria-labelledby]');
-    const memberBody=example?.querySelector(':scope > details.reference-example-body');
-    let section=target?.closest('details')||memberBody||(following?.tagName==='DETAILS'?following:null);
-    let revealed=false;
-    while(section){
-      if(!section.open){section.open=true;revealed=true;}
-      section=section.parentElement?.closest('details');
-    }
-    if(revealed)target.scrollIntoView();
   }
   openLinkedSection();addEventListener('hashchange',openLinkedSection);
 })();

@@ -41,14 +41,14 @@ def gallery(assets, lang, render_figure):
     for row in assets:
         grouped[row['coordinate']].append(row)
 
-    def card(row):
+    def card(row, featured=False):
         key = row['id']
         slug, _, anchor = destinations[key].partition('#')
         url = canonical(slug + '.html' + ('#' + anchor if anchor else ''))
         caption = captions[key][lang]
         title = html.escape(word(*REPRESENTATIVES[key]) if key in REPRESENTATIVES else
                             re.split(r'[:：。；]|; |[.] ', caption, maxsplit=1)[0])
-        return (f'<article class="gallery-card" data-comparison="{str(key in comparisons).lower()}">'
+        return (f'<article class="gallery-card" data-featured="{str(featured).lower()}" data-comparison="{str(key in comparisons).lower()}">'
                 f'<h3 id="{key}">{title}</h3>{render_figure(key, url)}'
                 f'<a href="{url}">{word("查看对应条目", "Open related entry")}</a></article>')
 
@@ -58,20 +58,16 @@ def gallery(assets, lang, render_figure):
                 f'<label>{word("图形", "Plot type")}<select name="family">'
                 f'<option value="all">{word("所有图形", "All plot types")}</option>{options}</select></label>'
                 f'<label>{word("显示", "Show")}<select name="scope">'
-                f'<option value="featured">{word("代表图", "Selected figures")}</option>'
                 f'<option value="all">{word("全部案例", "All figures")}</option>'
+                f'<option value="featured">{word("代表图", "Selected figures")}</option>'
                 f'<option value="comparison">{word("参数对照", "Parameter comparisons")}</option>'
                 '</select></label><p class="gallery-count" role="status" aria-live="polite"></p></div>')
     groups = []
     for key, (cn, en, selected) in GROUPS.items():
         rows = {row['id']: row for row in grouped[key]}
-        featured = ''.join(card(rows.pop(asset_id)) for asset_id in selected)
-        remainder = ''
-        if rows:
-            label = word(f'展开其余 {len(rows)} 张图', f'Browse {len(rows)} more figures')
-            remainder = (f'<details class="gallery-more"><summary>{label}</summary>'
-                         '<div class="gallery-grid">' + ''.join(map(card, rows.values())) + '</div></details>')
+        cards = [card(rows.pop(asset_id), featured=True) for asset_id in selected]
+        cards.extend(card(row) for row in rows.values())
         groups.append(f'<section class="gallery-family" data-family="{key}">'
                       f'<h2 id="gallery-{key}">{word(cn, en)}</h2>'
-                      f'<div class="gallery-grid">{featured}</div>{remainder}</section>')
+                      f'<div class="gallery-grid">{"".join(cards)}</div></section>')
     return controls + '<div class="gallery-families">' + ''.join(groups) + '</div>'

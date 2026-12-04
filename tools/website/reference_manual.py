@@ -25,7 +25,6 @@ LABELS = {
         roles='Data roles and aesthetics', examples='Examples', related='See also',
         source='Native ggplot2', filter='Filter by function name or purpose',
         console='Console output', figure='Plot from the example for',
-        example_body='Code and output',
         upstream='Native ggplot2 tools',
         archived='Historical API address', current='Open the current API reference'),
     'zh': dict(reference='API 参考',
@@ -34,7 +33,6 @@ LABELS = {
         roles='数据角色与视觉映射', examples='示例', related='相关接口',
         source='原生 ggplot2', filter='按函数名或用途筛选',
         console='控制台输出', figure='示例绘图',
-        example_body='代码与输出',
         upstream='原生 ggplot2 工具',
         archived='历史 API 地址', current='打开当前 API 参考'),
 }
@@ -192,9 +190,9 @@ def section(id, title, body, level=2):
 
 def snippet(markup, kind, caption):
     # Keep the prepared token spans through pkgdown's article rendering pass.
-    return (f'<details class="code-disclosure" data-code-kind="{kind}" open>'
-            f'<summary>{html.escape(caption)}</summary><pre class="downlit"><code>{markup}'
-            '</code></pre></details>')
+    return (f'<div class="code-panel" data-code-kind="{kind}">'
+            f'<div class="code-toolbar">{html.escape(caption)}</div><pre class="downlit"><code>{markup}'
+            '</code></pre></div>')
 
 
 def topic_link(topic, owners):
@@ -352,10 +350,12 @@ def member_notes(uses, members, pandoc):
             by_description.setdefault(description, []).append(name)
     parts = []
     for description, names in by_description.items():
+        body = markdown(description, pandoc).strip()
         if names != members:
-            labels = ' '.join(code(name + '()') for name in names)
-            parts.append(f'<p class="reference-member-names">{labels}</p>')
-        parts.append(markdown(description, pandoc))
+            labels = ', '.join(code(name + '()') for name in names)
+            owner = f'<span class="argument-owners">{labels}</span> '
+            body = body.replace('<p>', '<p>' + owner, 1) if body.startswith('<p>') else owner + body
+        parts.append(body)
     return ''.join(parts)
 
 
@@ -504,15 +504,7 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
         lead = markdown(example_note, pandoc) if example_note else ''
         alias = anchors(['example-' + name]) if prefix else ''
         body = example_content(output, name, lang, text.get('example_steps'))
-        if name not in plan['featured_examples']:
-            label = titles['example_body']
-            body = (f'<details class="reference-example-body"><summary aria-label="{name}() · {label}">'
-                    f'{label}</summary>'
-                    f'{body}</details>')
-        heading = note['title']
-        if name not in plan['featured_examples'] and name not in heading:
-            heading += f' · {name}()'
-        examples[name] = section(example_id, heading, alias + lead + body, level=3)
+        examples[name] = section(example_id, note['title'], alias + lead + body, level=3)
         search.append(example_search(url, name, note['title'], example_id, lang,
                                      example_note or text['intro']))
         search.append(dict(url=f'{url}#api-{name}', title=f'{name}() — {text["title"]}',
@@ -571,7 +563,7 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
     if overview := article.get('roles'):
         roles_body = markdown(overview, pandoc)
     elif roles:
-        roles_body = '<dl>' + ''.join(
+        roles_body = '<dl class="reference-roles">' + ''.join(
             f'<dt>{html.escape(role.replace(chr(96), ""))}</dt><dd>'
             f'{member_notes(uses, members, pandoc)}</dd>'
             for role, uses in roles.items()) + '</dl>'
@@ -592,8 +584,7 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
                             for key in ('purpose', 'description'))
     body = (
         intro_aliases + markdown(article['intro'], pandoc) +
-        section('ref-usage', titles['usage'],
-                '<pre class="downlit reference-usage"><code>' + '\n\n'.join(signatures) + '</code></pre>') +
+        section('ref-usage', titles['usage'], snippet('\n\n'.join(signatures), 'signature', titles['usage'])) +
         common('arguments', f'<dl class="reference-arguments">{"".join(rows)}</dl>' if rows else '') +
         common('roles', roles_body) +
         common('value', value_body) +
@@ -749,7 +740,7 @@ def prepare(root, pandoc):
                 if shared['roles']:
                     roles = ''.join(f'<dt>{html.escape(tag.replace(chr(96), ""))}</dt>'
                                     f'<dd>{markdown(desc,pandoc)}</dd>' for tag,desc in zip(shared['roles'], text['roles']))
-                    add('roles', f'<dl>{roles}</dl>')
+                    add('roles', f'<dl class="reference-roles">{roles}</dl>')
                 add('value', markdown(text['value'], pandoc))
                 add('details', markdown(text['details'], pandoc))
                 search.append(rule_search(url, name, prefix+'ref-details', lang, text['intro'], text['details']))

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b273fa95fd2e224bc5c739c0aaf8aa04c7dd0f517ef2c9a7b68e8b7bab4aa07e",
+  "source_sha256": "c5c2abd8b42eaa9cf53c7e62b08c454823aea136ac5c426bed24d80007d8598d",
   "blocks": {
     "0": {
       "source_sha256": "d3cf952417cecd2e7b8032715a27f6c401e2019335157c2ee7c2ac22b1046382",
@@ -42,9 +42,9 @@
       "translation": "## 旗舰图 {#flagships}\n"
     },
     "10": {
-      "source_sha256": "7e06d402b7e8f849bde8c6baedbce6d702f1e5d494f35ea6d909f576106bafe5",
+      "source_sha256": "fa17a65f6fdbd613c2b2de9b633f45f33990d497817c5f8198c709874c8817c6",
       "status": "reviewed",
-      "translation": "先在 pUC19 图上找到原点，再挑一个基因箭头，顺着它找到名称。在质粒目录中，可以换一张更大或注释更密的圆图，试试能否按同样的顺序读出来。\n"
+      "translation": "打开质粒图目录，选择 pUC19。在圆图上找到原点，再挑一个基因箭头，顺着它找到名称。随后换一张更大或注释更密的圆图，试着按相同的顺序阅读。\n"
     }
   }
 }
