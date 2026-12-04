@@ -178,8 +178,10 @@ def check_step_outputs(main, source, lang, rel, specs, output, siblings, require
         require(text(block.find('.//pre/code')) == step_source(name, key, lang),
                 rel + ': checkpoint code differs from the executed source for ' + stem)
         if kind == 'data':
-            raw = (output / (stem + '.txt')).read_text().strip()
-            require(bool(raw) and console_text(text(result.find('pre')).strip()) == console_text(raw),
+            raw = (output / (stem + '.txt')).read_text().rstrip('\n')
+            # The final template wraps pre in the same disclosure as the other console results.
+            console = result.findall('.//pre')
+            require(len(console) == 1 and bool(raw) and console_text(text(console[0])) == console_text(raw),
                     rel + ': console output differs from the actual R result for ' + stem)
         else:
             img = result.find('.//img')
@@ -1182,7 +1184,8 @@ def main():
     if args.report:
         source = dict(api_manifest_sha256=digest(site/'api-reference-manifest.json')) if args.reference_only else dict(
             source_commit=manifest.get('source_commit'))
-        args.report.write_text(json.dumps(dict(**source, counts=counts, errors=errors),ensure_ascii=False,indent=2)+'\n')
+        args.report.write_text(json.dumps(dict(**source, validator_sha256=digest(Path(__file__)),
+            counts=counts, errors=errors),ensure_ascii=False,indent=2)+'\n')
     if errors:
         raise SystemExit('\n'.join(dict.fromkeys(errors)))
     print('PASS:',json.dumps(counts,sort_keys=True))
