@@ -51,8 +51,5 @@ Provide an aligned character table with source or alignment identity. Display wr
 library(ggplot2)
 
 cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-  geom_residue_tile(aes(fill = symbol)) +
-  scale_fill_residue(alphabet = "DNA") +
-  coord_fixed(ratio = 1)
+ggchord(cells) + geom_residue_tile()
 }

@@ -64,8 +64,7 @@ ggchord_alignment_invalid_length <- function(value) {
 #' library(ggplot2)
 #'
 #' cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-#'   geom_residue(aes(fill = symbol))
+#' ggchord(cells) + geom_residue()
 as_ggchord_alignment <- function(sequences, alphabet, source_data = NULL, circular = FALSE) {
   ggchord_local_console_errors()
   caller <- "as_ggchord_alignment()"

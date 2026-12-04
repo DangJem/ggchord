@@ -82,7 +82,10 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #'   character plot. Set `alphabet` in the reference when its unit and
 #'   characters cannot identify DNA, RNA or amino acids. Observed alignment
 #'   cells retain their original columns and gaps, and reference windows are
-#'   shown on independent rows. Split selections at a circular origin.
+#'   shown on independent rows. The default Auto character detail keeps cells
+#'   square and at most 10 mm wide on a large canvas. An explicit coordinate,
+#'   text size or panel size in the detail editor takes precedence.
+#'   Split selections at a circular origin.
 #'   Use Manual for complex faceted or third-party feature geometry.
 #'   Manual accepts a registered character detail and requires the same source
 #'   interval in both views. A standalone composition gives overview and detail
@@ -99,11 +102,7 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #' fusion_magnify_manual(overview, detail, region, connector = "border")
 #'
 #' cells <- flagship_fusion_example$base_cells
-#' characters <- ggplot2::ggplot(cells,
-#'   ggplot2::aes(alignment_column, accver, label = symbol)) +
-#'   geom_residue(ggplot2::aes(fill = symbol)) +
-#'   scale_fill_residue("DNA")
-#' characters <- register_ggchord_alignment(characters, cells)
+#' characters <- ggchord(cells) + geom_residue()
 #' first <- min(cells$source_position, na.rm = TRUE)
 #' bases <- data.frame(accver = cells$source_accver[1], start = first, end = first + 9)
 #' fusion_magnify_auto(characters, bases, level = "residue")
@@ -438,6 +437,29 @@ ggchord_render_zoom <- function(layer, panels) {
       gp = gpar(fill = alpha(layer$fill, layer$alpha),
         col = layer$colour, lwd = layer$linewidth * ggplot2::.pt))
   }
+  bounds <- function(panel, facet) {
+    context <- panel$context
+    result <- context$panel_bounds_mm
+    leaf <- if (length(context$facet_contexts) >= facet) context$facet_contexts[[facet]]
+    if (!is.null(leaf))
+      result <- leaf$panel_bounds_mm - (context$device_panel_bounds_mm - result)
+    matrix(result, nrow = 2L)
+  }
+  facing_axis <- function(from, to) {
+    gap <- pmax(from[1L, ] - to[2L, ], to[1L, ] - from[2L, ], 0)
+    if (any(gap > 0)) which.max(gap) else which.max(abs(colMeans(to) - colMeans(from)))
+  }
+  cell_edge <- function(front, axis, direction) {
+    if (is.null(front$cell_half_height_mm)) return(front)
+    if (axis == 2L) {
+      front$y <- front$y + direction * front$cell_half_height_mm
+    } else {
+      tip <- if (direction > 0) which.max(front$x) else which.min(front$x)
+      front$x <- front$x[tip]
+      front$y <- front$y[tip] + c(-1, 1) * front$cell_half_height_mm[tip]
+    }
+    front
+  }
   regions <- ggchord_magnify_source(layer)
   parts <- lapply(seq_len(nrow(regions)), function(i) {
     region <- regions[i, , drop = FALSE]
@@ -463,7 +485,23 @@ ggchord_render_zoom <- function(layer, panels) {
     region$composition_id <- ""
     path <- grob <- NULL
     if (connector == "interval") {
-      xy <- ggchord_fusion_path(qf, sf, curvature = 0)
+      source_edge <- qf
+      detail_edge <- sf
+      if (!is.null(qf$cell_half_height_mm) || !is.null(sf$cell_half_height_mm)) {
+        from <- bounds(panels[[q$panel]], q$facet %||% 1L)
+        to <- bounds(panels[[s$panel]], s$facet %||% 1L)
+        axis <- facing_axis(from, to)
+        direction <- sign(mean(to[, axis]) - mean(from[, axis]))
+        source_edge <- cell_edge(qf, axis, direction)
+        detail_edge <- cell_edge(sf, axis, -direction)
+        # A magnification outlines a region. Reversing a display axis changes
+        # endpoint order but must not twist this decoration across itself.
+        a <- as.matrix(source_edge[c(1, nrow(source_edge)), c("x", "y")])
+        b <- as.matrix(detail_edge[c(1, nrow(detail_edge)), c("x", "y")])
+        if (sum(sqrt(rowSums((a - b[2:1, , drop = FALSE])^2))) < sum(sqrt(rowSums((a - b)^2))))
+          detail_edge <- detail_edge[rev(seq_len(nrow(detail_edge))), , drop = FALSE]
+      }
+      xy <- ggchord_fusion_path(source_edge, detail_edge, curvature = 0)
       path <- data.frame(x = xy[, 1L], y = xy[, 2L], layer_id = layer$id,
         source_row = i, component_type = "decoration", composition_id = "", units = "mm")
       grob <- polygonGrob(path$x, path$y, default.units = "mm", gp = outline)
@@ -478,25 +516,16 @@ ggchord_render_zoom <- function(layer, panels) {
   # Preserve each source highlight and interval in the exported region table.
   groups <- split(seq_along(parts), vapply(parts, function(part)
     paste(part$source_facet, part$target_facet, sep = ":"), character(1)))
-  bounds <- function(panel, facet) {
-    context <- panel$context
-    result <- context$panel_bounds_mm
-    leaf <- if (length(context$facet_contexts) >= facet) context$facet_contexts[[facet]]
-    if (!is.null(leaf))
-      result <- leaf$panel_bounds_mm - (context$device_panel_bounds_mm - result)
-    matrix(result, nrow = 2L)
-  }
   for (where in groups) {
     first <- parts[[where[1L]]]
     from <- bounds(panels[[layer$from_key]], first$source_facet)
     to <- bounds(panels[[layer$to_key]], first$target_facet)
     direction <- colMeans(from) - colMeans(to)
-    separating <- pmax(from[1L, ] - to[2L, ], to[1L, ] - from[2L, ], 0)
-    normal <- if (any(separating > 0)) which.max(separating) else which.max(abs(direction))
+    normal <- facing_axis(from, to)
     side <- if (direction[normal] > 0) 2L else 1L
     along <- 3L - normal
     tips <- do.call(rbind, lapply(where, function(i) {
-      front <- parts[[i]]$front
+      front <- cell_edge(parts[[i]]$front, normal, sign(-direction[normal]))
       data.frame(x = front$x, y = front$y, source_row = i)
     }))
     pick <- c(which.min(tips[[along]]), which.max(tips[[along]]))

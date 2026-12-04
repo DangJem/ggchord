@@ -56,7 +56,5 @@ a visible legend displays the corresponding residue characters.
 library(ggplot2)
 
 cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-  geom_residue_text() +
-  coord_fixed(ratio = 1)
+ggchord(cells) + geom_residue_text()
 }

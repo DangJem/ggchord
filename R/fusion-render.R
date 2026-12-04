@@ -177,6 +177,11 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
           layout <- if (character_panel) ggchord_alignment_layout(built, plot$ggchord_alignment)
           table <- ggchord_output_render_stage(ggplot_gtable(ggchord_fusion_hide_guides(built)))
           context <- ggchord_panel_context(table, built)
+          compact <- ggchord_magnify_compact_cells(table, built, context)
+          if (!is.null(compact)) {
+            table <- compact
+            context <- ggchord_panel_context(table, built)
+          }
           context$geometry_metric_status <- "measured_positions; glyph_fit_at_draw"
           context$converged <- TRUE
           attr(table, "ggchord_render_context") <- context

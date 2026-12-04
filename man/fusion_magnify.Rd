@@ -80,7 +80,10 @@ Residue detail uses the reference \code{sequence} column or a registered
 character plot. Set \code{alphabet} in the reference when its unit and
 characters cannot identify DNA, RNA or amino acids. Observed alignment
 cells retain their original columns and gaps, and reference windows are
-shown on independent rows. Split selections at a circular origin.
+shown on independent rows. The default Auto character detail keeps cells
+square and at most 10 mm wide on a large canvas. An explicit coordinate,
+text size or panel size in the detail editor takes precedence.
+Split selections at a circular origin.
 Use Manual for complex faceted or third-party feature geometry.
 Manual accepts a registered character detail and requires the same source
 interval in both views. A standalone composition gives overview and detail
@@ -97,11 +100,7 @@ detail <- overview + layout_sequences(windows = data.frame(
 fusion_magnify_manual(overview, detail, region, connector = "border")
 
 cells <- flagship_fusion_example$base_cells
-characters <- ggplot2::ggplot(cells,
-  ggplot2::aes(alignment_column, accver, label = symbol)) +
-  geom_residue(ggplot2::aes(fill = symbol)) +
-  scale_fill_residue("DNA")
-characters <- register_ggchord_alignment(characters, cells)
+characters <- ggchord(cells) + geom_residue()
 first <- min(cells$source_position, na.rm = TRUE)
 bases <- data.frame(accver = cells$source_accver[1], start = first, end = first + 9)
 fusion_magnify_auto(characters, bases, level = "residue")

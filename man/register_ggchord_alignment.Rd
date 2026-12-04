@@ -34,7 +34,8 @@ Attaches an explicit source/column map to an ordinary Cartesian ggplot.
 It remains editable and independently printable. Fusion and magnify rebuild
 the plot at its final physical size, check registered cells against actual
 geom_residue positions/labels, and project exact source boundaries. No HSP
-interpolation or implicit alignment is performed.
+interpolation or implicit alignment is performed. A character panel created
+with \code{ggchord(cells) + geom_residue()} already carries this registration.
 }
 \examples{
 library(ggplot2)

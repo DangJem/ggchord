@@ -64,6 +64,5 @@ Missing full source strings mean unverified characters, not invented data.
 library(ggplot2)
 
 cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-  geom_residue(aes(fill = symbol))
+ggchord(cells) + geom_residue()
 }

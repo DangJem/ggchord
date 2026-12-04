@@ -44,11 +44,14 @@ globalVariables(c(
 #' @param data A complete reference table with `accver` and `length`.
 #'   Omitted units default to bp. An explicit reference table supplied to
 #'   [geom_seq()] can also define the reference when the plot has no data.
+#'   A complete character table from [as_ggchord_alignment()] instead starts
+#'   a registered Cartesian alignment panel. Add [geom_residue()] to draw it.
 #' @param mapping Default aesthetic mapping, constructed with [`aes()`][ggplot2::aes] from ggplot2.
 #'   Evaluate inherited mappings on the data of each layer.
 #' @param ... Must be empty.
 #'
-#' @return A ggchord object (inherits from ggplot) to which geom_* layers can be added with +
+#' @return A ggchord plot for a reference table, or an editable Cartesian
+#'   ggplot with source registration for an alignment table. Both accept layers with `+`.
 #' @seealso [ggchord_api_contract], [ggchord_data_contract],
 #'   [ggchord_layout_contract], [view_ggchord()]
 #' @importFrom utils head
@@ -76,11 +79,22 @@ globalVariables(c(
 #'   geom_seq(data = seqs) + geom_gene(data = genes) + coord_chord()
 #'
 #' ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
+#'
+#' cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
+#' ggchord(cells) + geom_residue()
 ggchord <- function(data = NULL, mapping = aes(), ...) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   if (length(list(...))) ggchord_stop("ggchord(): `...` must be empty")
   if (!ggplot2::is_mapping(mapping)) ggchord_stop("ggchord(): mapping must be aes()")
+  if (is.data.frame(data) && all(ggchord_alignment_columns %in% names(data))) {
+    cells <- ggchord_alignment_cells(data, "ggchord()")
+    plot <- ggplot(cells, mapping) + ggplot2::coord_fixed() + ggplot2::theme_minimal() +
+      theme(panel.grid = element_blank(), axis.title.y = element_blank())
+    plot$coordinates$default <- TRUE
+    plot$ggchord_alignment <- cells
+    return(plot)
+  }
   if (!is.null(data)) data <- ggchord_reference_table(data, "ggchord()")
 
   p <- ggplot(data = data, mapping = ggchord_normalize_mapping(mapping)) +

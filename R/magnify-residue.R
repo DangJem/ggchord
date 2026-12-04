@@ -125,27 +125,45 @@ ggchord_magnify_residue_plot <- function(recipe) {
   cells$accver <- factor(cells$accver, levels = rev(recipe$windows$instance_id))
   labels <- with(recipe$windows, setNames(paste0(source_accver, " ",
     start + source_origin - 1, "-", end + source_origin - 1), instance_id))
+  columns <- sort(unique(cells$alignment_column))
   positions <- if (nrow(recipe$windows) == 1L)
-    cells$source_position[match(unique(cells$alignment_column), cells$alignment_column)]
+    cells$source_position[match(columns, cells$alignment_column)]
   x_scale <- if (is.null(positions)) ggplot2::scale_x_continuous(breaks = NULL,
     expand = ggplot2::expansion(add = .5)) else {
-    columns <- unique(cells$alignment_column)
-    ticks <- function(limits) {
-      wanted <- round(scales::breaks_extended(n = 5)(range(columns)))
-      sort(unique(c(min(columns), wanted[wanted %in% columns], max(columns))))
-    }
-    ggplot2::scale_x_continuous(breaks = ticks,
+    occupied <- columns[!is.na(positions)]
+    n <- length(occupied)
+    ticks <- occupied[round(seq(1, n, length.out = min(5L, max(2L, ceiling(n / 2L)))))]
+    ggplot2::scale_x_continuous(breaks = unique(ticks), guide = ggplot2::guide_axis(check.overlap = TRUE),
       labels = function(x) ifelse(is.na(positions[match(x, columns)]), "", positions[match(x, columns)]),
       expand = ggplot2::expansion(add = .5))
   }
-  plot <- ggplot(cells, aes(x = alignment_column, y = accver, label = symbol)) +
-    geom_residue(aes(fill = toupper(symbol)), id = "residues", cell_colour = "grey60") +
-    scale_fill_residue(recipe$alphabet) + x_scale +
+  plot <- ggchord(cells) + x_scale +
     ggplot2::scale_y_discrete(labels = labels, expand = ggplot2::expansion(add = .55)) +
-    ggplot2::labs(x = if (!is.null(positions)) "Source position") +
-    ggplot2::coord_fixed(ratio = 1) +
-    ggplot2::theme_minimal() + theme(axis.title.y = element_blank(), panel.grid = element_blank())
-  register_ggchord_alignment(plot, cells)
+    geom_residue(id = "residues") +
+    ggplot2::labs(x = if (!is.null(positions))
+      paste0("Source position (", cells$sequence_unit[1L], ")"))
+  plot$coordinates$ggchord_max_cell_mm <- 10
+  plot
+}
+
+ggchord_magnify_compact_cells <- function(table, built, context) {
+  limit <- built$layout$coord$ggchord_max_cell_mm
+  if (is.null(limit) || !identical(context$status, "measured") ||
+      !is.null(built$plot$theme$panel.widths) || !is.null(built$plot$theme$panel.heights))
+    return(NULL)
+  residues <- Filter(function(layer) inherits(layer, "LayerResidue"), built$plot$layers)
+  if (!length(residues) || any(!vapply(residues,
+      function(layer) isTRUE(layer$geom_params$auto_size), logical(1)))) return(NULL)
+  # Keep all ranges, scales and annotations. Only the single panel's physical
+  # grid allocation changes, so its axes and the measured Fusion fronts agree.
+  cell_mm <- context$panel_mm / c(diff(context$x_range), diff(context$y_range))
+  shrink <- limit / max(abs(cell_mm))
+  if (!is.finite(shrink) || shrink >= 1) return(NULL)
+  entry <- table$layout[table$layout$name == "panel", ]
+  if (nrow(entry) != 1L) return(NULL)
+  table$widths[entry$l] <- unit(context$panel_mm[1L] * shrink, "mm")
+  table$heights[entry$t] <- unit(context$panel_mm[2L] * shrink, "mm")
+  table
 }
 
 ggchord_magnify_residue_fit <- function(recipe, dimensions) {

@@ -9,7 +9,9 @@ ggchord(data = NULL, mapping = aes(), ...)
 \arguments{
 \item{data}{A complete reference table with \code{accver} and \code{length}.
 Omitted units default to bp. An explicit reference table supplied to
-\code{\link[=geom_seq]{geom_seq()}} can also define the reference when the plot has no data.}
+\code{\link[=geom_seq]{geom_seq()}} can also define the reference when the plot has no data.
+A complete character table from \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} instead starts
+a registered Cartesian alignment panel. Add \code{\link[=geom_residue]{geom_residue()}} to draw it.}
 
 \item{mapping}{Default aesthetic mapping, constructed with \code{\link[ggplot2:aes]{aes()}} from ggplot2.
 Evaluate inherited mappings on the data of each layer.}
@@ -17,7 +19,8 @@ Evaluate inherited mappings on the data of each layer.}
 \item{...}{Must be empty.}
 }
 \value{
-A ggchord object (inherits from ggplot) to which geom_* layers can be added with +
+A ggchord plot for a reference table, or an editable Cartesian
+ggplot with source registration for an alignment table. Both accept layers with \code{+}.
 }
 \description{
 Compare multiple sequences with \code{\link[=coord_chord]{coord_chord()}}, \code{\link[=coord_collinear]{coord_collinear()}},
@@ -48,6 +51,9 @@ ggchord() +
   geom_seq(data = seqs) + geom_gene(data = genes) + coord_chord()
 
 ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
+
+cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
+ggchord(cells) + geom_residue()
 }
 \seealso{
 \link{ggchord_api_contract}, \link{ggchord_data_contract},

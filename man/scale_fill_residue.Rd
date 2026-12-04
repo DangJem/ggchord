@@ -34,13 +34,13 @@ Colour residue cells by alphabet
 }
 \details{
 The DNA defaults are red A, blue C, yellow G and green T.
-Supply named \code{values} to replace individual symbol colours.
+A symbol receives the same colour in either case. Supply named \code{values}
+to replace individual symbol colours.
 }
 \examples{
 library(ggplot2)
 
 cells <- as_ggchord_alignment(c(A = "AC-GT", B = "ACTGT"), alphabet = "DNA")
-ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-  geom_residue(aes(fill = symbol)) +
+ggchord(cells) + geom_residue() +
   scale_fill_residue("DNA", values = c(G = "#D9A400"))
 }

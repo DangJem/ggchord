@@ -8,14 +8,14 @@
 #' @param ... Additional options for a discrete fill scale.
 #' @return An ordinary ggplot2 fill scale.
 #' @details The DNA defaults are red A, blue C, yellow G and green T.
-#'   Supply named `values` to replace individual symbol colours.
+#'   A symbol receives the same colour in either case. Supply named `values`
+#'   to replace individual symbol colours.
 #' @export
 #' @examples
 #' library(ggplot2)
 #'
 #' cells <- as_ggchord_alignment(c(A = "AC-GT", B = "ACTGT"), alphabet = "DNA")
-#' ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-#'   geom_residue(aes(fill = symbol)) +
+#' ggchord(cells) + geom_residue() +
 #'   scale_fill_residue("DNA", values = c(G = "#D9A400"))
 scale_fill_residue <- function(alphabet = "DNA", name = waiver(), values = NULL,
     na.value = "#B8C1C5", guide = "legend", ...) {
@@ -26,6 +26,8 @@ scale_fill_residue <- function(alphabet = "DNA", name = waiver(), values = NULL,
   ggchord_check_param_names(dots, c("breaks", "labels", "limits", "drop", "na.translate",
     "expand", "call", "super"), "scale_fill_residue()")
   palette <- pal_residue(alphabet, values)
+  letters <- palette[names(palette) != tolower(names(palette))]
+  palette <- c(palette, setNames(letters, tolower(names(letters))))
   if (!is.character(na.value) || length(na.value) != 1L || is.na(na.value))
     ggchord_stop("na.value must be one colour")
   tryCatch(col2rgb(c(palette, na.value)), error = function(e)

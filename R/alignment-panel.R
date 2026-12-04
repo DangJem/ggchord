@@ -4,7 +4,8 @@
 #' It remains editable and independently printable. Fusion and magnify rebuild
 #' the plot at its final physical size, check registered cells against actual
 #' geom_residue positions/labels, and project exact source boundaries. No HSP
-#' interpolation or implicit alignment is performed.
+#' interpolation or implicit alignment is performed. A character panel created
+#' with `ggchord(cells) + geom_residue()` already carries this registration.
 #'
 #' @param plot A single-panel Cartesian ggplot with geom_residue layers mapping
 #'   x = alignment_column, y = accver, label = symbol. Identity/reverse x scales
@@ -39,8 +40,17 @@ register_ggchord_alignment <- function(plot, data) {
       !inherits(plot$coordinates, "CoordCartesian") || inherits(plot$coordinates, "CoordFlip") ||
       !inherits(plot$facet, "FacetNull"))
     ggchord_stop(caller, ": use an ordinary single-panel Cartesian character plot")
-  ggchord_require_columns(data, c("accver", "alignment_column", "source_accver", "source_position",
-    "symbol", "is_gap", "strand", "sequence_unit", "alphabet"), caller)
+  plot$ggchord_alignment <- ggchord_alignment_cells(data, caller)
+  # Check the existing layers now, then check again if the plot is edited.
+  ggchord_alignment_layout(ggplot_build(plot), data)
+  plot
+}
+
+ggchord_alignment_columns <- c("accver", "alignment_column", "source_accver", "source_position",
+  "symbol", "is_gap", "strand", "sequence_unit", "alphabet")
+
+ggchord_alignment_cells <- function(data, caller) {
+  ggchord_require_columns(data, ggchord_alignment_columns, caller)
   if (!nrow(data)) ggchord_stop(caller, ": data must contain displayed character cells")
   for (name in c("accver", "source_accver", "symbol", "strand", "sequence_unit", "alphabet"))
     if (anyNA(data[[name]]) || any(!nzchar(as.character(data[[name]]))))
@@ -67,10 +77,7 @@ register_ggchord_alignment <- function(plot, data) {
         length(unique(d$sequence_unit)) != 1L || all(d$is_gap))
       ggchord_stop(caller, ": ambiguous source/column registration for '", id, "'")
   }
-  plot$ggchord_alignment <- as.data.frame(data)
-  # Build immediately for useful feedback; also repeat after user edits at render.
-  ggchord_alignment_layout(ggplot_build(plot), data)
-  plot
+  as.data.frame(data)
 }
 
 ggchord_alignment_layout <- function(built, data) {

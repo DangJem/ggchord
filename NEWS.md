@@ -1,5 +1,15 @@
 # ggchord 0.50.0 (development)
 
+- Draw a source-registered character panel with `ggchord(cells) + geom_residue()`.
+  Alignment columns use square, outlined cells and the declared alphabet's
+  colours. Letter size follows cell size on the output device. Explicit
+  sizes, mappings and scales take precedence. Uppercase and lowercase symbols
+  retain their labels and share a palette colour.
+- In a stacked Fusion magnification, interval guides now meet the facing
+  corners of the selected character cells in each panel. Single-row Auto
+  character details label their source axis with its unit. Short Auto details
+  centre the row and limit default cells to 10 mm on a large canvas.
+
 - A filtered backbone and a facet can use thickness or ribbon clearance
   settings keyed to the full set of references. Unnamed backbone, ribbon and
   track lengths follow the full display order across facets. In a partially

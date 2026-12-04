@@ -51,7 +51,12 @@ A ggplot2 layer for addition to a plot.
 Draw true aligned character cells
 }
 \details{
-Provide an aligned character table with source or alignment identity. Display wrapping does not change alignment columns, and a gap has no source position. Pair text and tiles explicitly with a residue fill scale when colour conveys alphabet symbols.
+A gap occupies one alignment column and has no source position.
+In a character panel started with \code{\link[=ggchord]{ggchord()}}, tiles use the declared
+alphabet palette when fill is unspecified and all rows share an alphabet.
+Default letters grow with the smaller cell dimension on the output device.
+Set or map \code{size} to choose a fixed physical size or a data-driven size.
+When a cell is too small for a legible letter, \code{overflow} controls the result.
 With a discrete colour or fill scale mapped directly to the label column,
 a visible legend displays the corresponding residue characters.
 }
@@ -59,8 +64,5 @@ a visible legend displays the corresponding residue characters.
 library(ggplot2)
 
 cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-  geom_residue(aes(fill = symbol)) +
-  scale_fill_residue(alphabet = "DNA") +
-  coord_fixed(ratio = 1)
+ggchord(cells) + geom_residue()
 }
