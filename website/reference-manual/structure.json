@@ -2385,7 +2385,7 @@
         "`fill, alpha`",
         "`cell_colour, cell_linewidth`"
       ],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue_tile(aes(fill = symbol)) +\n  scale_fill_residue(\"DNA\")",
+      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue_tile(ggplot2::aes(fill = symbol)) +\n  scale_fill_residue(\"DNA\")",
       "related": [
         "as_ggchord_alignment",
         "scale_fill_residue",
@@ -3560,7 +3560,7 @@
         ]
       ],
       "roles": [],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-GT\", B = \"ACTGT\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue(aes(fill = symbol)) +\n  scale_fill_residue(\"DNA\", values = c(G = \"#D9A400\"))",
+      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-GT\", B = \"ACTGT\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"alignment_column\", \"symbol\", \"source_position\")]\n\nggchord(cells) + geom_residue(ggplot2::aes(fill = symbol)) +\n  scale_fill_residue(\"DNA\", values = c(G = \"#D9A400\"))",
       "related": [
         "geom_residue",
         "as_ggchord_alignment",

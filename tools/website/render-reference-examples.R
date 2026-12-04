@@ -5,7 +5,8 @@ output_dir <- args[[2]]
 plot_width <- 1000L
 plot_height <- 625L
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-pkgload::load_all(".", export_all = FALSE, quiet = TRUE)
+pkgload::load_all(".", export_all = FALSE, attach_testthat = FALSE, quiet = TRUE)
+initial_search <- search()
 
 highlight <- function(source) {
   markup <- downlit::highlight(source, classes = downlit::classes_pandoc())
@@ -46,6 +47,14 @@ render <- function(topic, entry) {
   }
   old_options <- options(device = open_png, width = 98, max.print = 240)
   on.exit({ close_png(); options(old_options) }, add = TRUE)
+  # library() changes the process search path even when eval() uses a fresh
+  # environment. Detach this example's packages while retaining their namespaces.
+  on.exit({
+    for (attached in base::setdiff(search(), initial_search)) {
+      detach(attached, character.only = TRUE, unload = FALSE)
+    }
+    if (!identical(search(), initial_search)) stop("Example changed the initial R search path")
+  }, add = TRUE)
   steps <- list()
   image_count <- 0L
   first <- 1L
