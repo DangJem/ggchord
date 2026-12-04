@@ -87,7 +87,7 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
     part_index <- 0L
     add_part <- function(xy, component = "polygon", boundary = NA_character_) {
       part_index <<- part_index + 1L
-      out[[length(out) + 1L]] <<- data.frame(
+      out[[length(out) + 1L]] <<- list(
         x = xy[, 1L], y = xy[, 2L], group = i * 100L + part_index,
         anno = as.character(row$anno), strand = strand,
         feature_shape = if (identical(component, "point")) "point" else shape,
@@ -110,7 +110,7 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
         boundary_linetype = boundary,
         boundary_draw_linetype = if (boundary %in% c("dotted", "dashed"))
           "solid" else boundary,
-        .component = component, stringsAsFactors = FALSE
+        .component = component
       )
     }
     if (!full_cells && row$start == row$end && !shape %in% ggchord_midpoint_shapes) {
@@ -157,7 +157,16 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
       }
     }
   }
-  if (length(out)) ggchord_rbind_fill(out) else data.frame()
+  if (!length(out)) return(data.frame())
+  # A part has many vertices but only one source, strand and placement.
+  # Expand each metadata column once, keeping the original drawing order.
+  fields <- names(out[[1L]])
+  vertices <- vapply(out, function(part) length(part$x), integer(1))
+  columns <- lapply(fields, function(field) {
+    values <- unlist(lapply(out, `[[`, field), use.names = FALSE)
+    if (field %in% c("x", "y", "ord")) values else rep(values, vertices)
+  })
+  list2DF(setNames(columns, fields))
 }
 
 ggchord_collinear_region_geometry <- function(p, layout) {

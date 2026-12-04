@@ -1406,7 +1406,7 @@ ggchord_attach_body_positions <- function(geometry, plan, layer) {
 
 ggchord_body_position_records <- function(plan, layout) {
   if (!length(plan$units)) return(NULL)
-  records <- ggchord_rbind_fill(lapply(plan$units, function(unit) {
+  rows <- lapply(plan$units, function(unit) {
     spec <- plan$specs[[unit$layer]]
     declaration <- if (spec$origin == "explicit") unit$strategy else NA_character_
     coords <- unit$data
@@ -1416,19 +1416,23 @@ ggchord_body_position_records <- function(plan, layout) {
     frame <- ggchord_panel_backbone_frame(layout, unit$sid, pos$along)
     point <- as.numeric(frame$xy + frame$normal * unit$center * plan$metric)
     if (length(point) != 2L) point <- c(NA_real_, NA_real_)
-    data.frame(owner_layer = unit$layer, entity_id = paste(unit$entity, collapse = ", "),
+    list(owner_layer = unit$layer, entity_id = paste(unit$entity, collapse = ", "),
       placement_unit_id = unit$id, reference_id = unit$source,
       display_instance = unit$instance, declared_position = declaration,
       resolved_position = unit$strategy, default_origin = spec$origin,
-      resolved_position_settings = I(list(unit$settings)), position_priority = unit$priority,
+      resolved_position_settings = unit$settings, position_priority = unit$priority,
       body_region = unit$region, partition = unit$partition, position_lane = unit$lane,
       position_frame = unit$frame, normal_offset_mm = unit$center, tangent_offset_mm = 0,
       anchor_owner = unit$anchor_owner %||% NA_character_,
       status = "placed", reason_code = NA_character_,
-      source_anchor = I(list(list(accver = unit$source, intervals = unit$source_bounds))),
-      source_members = I(list(unit$members)),
-      display_anchor = I(list(setNames(point, c("x", "y")))), stringsAsFactors = FALSE)
-  }))
-  rownames(records) <- NULL
-  records
+      source_anchor = list(accver = unit$source, intervals = unit$source_bounds),
+      source_members = unit$members, display_anchor = setNames(point, c("x", "y")))
+  })
+  fields <- names(rows[[1L]])
+  nested <- c("resolved_position_settings", "source_anchor", "source_members", "display_anchor")
+  columns <- lapply(fields, function(field) {
+    values <- unname(lapply(rows, `[[`, field))
+    if (field %in% nested) I(values) else unlist(values, use.names = FALSE)
+  })
+  list2DF(setNames(columns, fields))
 }

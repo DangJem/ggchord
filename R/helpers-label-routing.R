@@ -124,7 +124,7 @@ ggchord_backbone_neighbours <- function(index, xr, yr) {
 }
 
 # Clip one segment against many glyphs or many segments against one glyph.
-ggchord_clip_glyphs <- function(x0, y0, x1, y1, cx, cy, cos_a, sin_a, hw, hh) {
+ggchord_clip_glyphs <- function(x0, y0, x1, y1, cx, cy, cos_a, sin_a, hw, hh, pierced = FALSE) {
   rel_x <- x0 - cx; rel_y <- y0 - cy
   dx <- x1 - x0; dy <- y1 - y0
   ox <- rel_x * cos_a + rel_y * sin_a
@@ -146,6 +146,7 @@ ggchord_clip_glyphs <- function(x0, y0, x1, y1, cx, cy, cos_a, sin_a, hw, hh) {
   start <- pmax.int(0, pmin.int(x0, x1), pmin.int(y0, y1))
   end <- pmin.int(1, pmax.int(x0, x1), pmax.int(y0, y1))
   valid <- start < end - 1e-10 & !(px & abs(ox) >= hw | py & abs(oy) >= hh)
+  if (pierced) return(valid & start < 1 - 1e-7 & end > 1e-7)
   list(start = start[valid], end = end[valid])
 }
 
@@ -380,6 +381,93 @@ ggchord_callout_bounds_overlap <- function(a, b) {
     a[3L] <= b[4L] + 1e-9 && b[3L] <= a[4L] + 1e-9
 }
 
+# A word has several rotated glyph boxes and a leader has at most a few
+# segments. Pack a pool once so a fixed option can test many other options
+# in numeric vectors. Each row keeps its option number.
+ggchord_callout_pack <- function(pool, part, fields) {
+  parts <- lapply(pool, function(item) if (part == "ink") item$ink %||% item$box else item[[part]])
+  counts <- vapply(parts, NROW, integer(1))
+  out <- lapply(fields, function(field)
+    unlist(lapply(parts, `[[`, field), use.names = FALSE))
+  names(out) <- fields
+  out$owner <- rep(seq_along(pool), counts)
+  out$start <- cumsum(counts) - counts
+  out$count <- counts
+  out
+}
+
+ggchord_callout_rows <- function(packed, options) {
+  counts <- packed$count[options]
+  rep(packed$start[options], counts) + sequence(counts)
+}
+
+# Return the owners whose glyph is pierced by the corresponding segment.
+# Retain the endpoint and parallel-slab tolerances of the scalar path.
+ggchord_callout_pierced <- function(lines, i, boxes, j, owner) {
+  angle <- boxes$angle[j]
+  ca <- cos(angle); sa <- sin(angle)
+  hw <- boxes$ow[j] / 2; hh <- boxes$oh[j] / 2
+  x0 <- lines$x0[i]; x1 <- lines$x1[i]
+  y0 <- lines$y0[i]; y1 <- lines$y1[i]
+  cx <- boxes$cx[j]; cy <- boxes$cy[j]
+  ex <- abs(ca)*hw + abs(sa)*hh; ey <- abs(sa)*hw + abs(ca)*hh
+  near <- which(cx - ex <= pmax.int(x0,x1) + 1e-9 & cx + ex >= pmin.int(x0,x1) - 1e-9 &
+    cy - ey <= pmax.int(y0,y1) + 1e-9 & cy + ey >= pmin.int(y0,y1) - 1e-9)
+  if (!length(near)) return(integer())
+  # Expand the scalar side only after the word-level bounds accepted a pair.
+  if (length(i) > 1L) { x0 <- x0[near]; y0 <- y0[near]; x1 <- x1[near]; y1 <- y1[near] }
+  if (length(j) > 1L) { cx <- cx[near]; cy <- cy[near]; ca <- ca[near]; sa <- sa[near]; hw <- hw[near]; hh <- hh[near] }
+  hit <- ggchord_clip_glyphs(x0, y0, x1, y1, cx, cy, ca, sa, hw, hh, pierced = TRUE)
+  owner[near[which(hit)]]
+}
+
+ggchord_callout_batch <- function(left, right, bs, reverse, ordered, crossing_cost) {
+  # Only combinations overlapping on both axes need glyph/segment tests.
+  intersects <- function(bounds, peers, k) bounds[1L] <= peers[2L,k] + 1e-9 &
+    peers[1L,k] <= bounds[2L] + 1e-9 & bounds[3L] <= peers[4L,k] + 1e-9 &
+    peers[3L,k] <= bounds[4L] + 1e-9
+  blocked <- rep(FALSE, length(right$track))
+  if (ordered) blocked[bs[reverse]] <- TRUE
+  near <- bs[!blocked[bs] & intersects(left$box_bounds, right$box_bounds, bs)]
+  box <- right$box
+  rows <- ggchord_callout_rows(box, near)
+  for (i in seq_len(nrow(left$box))) {
+    if (!length(rows)) break
+    hit <- ggchord_box_pairs_overlap(left$box, box, i, rows)
+    blocked[box$owner[rows[hit]]] <- TRUE
+    rows <- rows[!blocked[box$owner[rows]]]
+  }
+  line <- right$line
+  near <- bs[!blocked[bs] & intersects(left$line_bounds, right$line_bounds, bs)]
+  rows <- ggchord_callout_rows(line, near)
+  for (i in seq_len(NROW(left$line))) {
+    if (!length(rows)) break
+    hit <- ggchord_segments_cross(left$line$x0[i], left$line$y0[i], left$line$x1[i], left$line$y1[i],
+      line$x0[rows], line$y0[rows], line$x1[rows], line$y1[rows])
+    blocked[line$owner[rows[hit]]] <- TRUE
+  }
+  value <- 3 * reverse
+  value[blocked[bs]] <- Inf
+  pierced <- rep(FALSE, length(blocked))
+  ink <- right$ink
+  near <- bs[!blocked[bs] & intersects(left$line_bounds, right$box_bounds, bs)]
+  rows <- ggchord_callout_rows(ink, near)
+  for (i in seq_len(NROW(left$line))) {
+    if (!length(rows)) break
+    pierced[ggchord_callout_pierced(left$line, i, ink, rows, ink$owner[rows])] <- TRUE
+  }
+  first <- pierced[bs]
+  pierced[] <- FALSE
+  near <- bs[!blocked[bs] & intersects(left$box_bounds, right$line_bounds, bs)]
+  rows <- ggchord_callout_rows(line, near)
+  left_ink <- left$ink %||% left$box
+  for (i in seq_len(NROW(left_ink))) {
+    if (!length(rows)) break
+    pierced[ggchord_callout_pierced(line, rows, left_ink, i, line$owner[rows])] <- TRUE
+  }
+  value + crossing_cost * (first + pierced[bs])
+}
+
 ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     ordered = FALSE, crossing_cost = 6, pair_cache = NULL) {
   angles <- (angles - angles[1L]) %% (2 * pi)
@@ -427,14 +515,36 @@ ggchord_choose_circular_callouts <- function(options, angles, beam_width = 0L,
     cache[[key]] <- value
     value
   }
+  packed <- new.env(parent = emptyenv())
   pair_values <- function(i, j, a, bs) {
     if (length(bs) == 1L) return(pair_cost(i, j, a, bs))
-    cached <- mget(keys[[j]][bs], caches[[i]][[a]], ifnotfound = list(NA_real_),
-      inherits = FALSE)
-    values <- unlist(cached, use.names = FALSE)
+    keys_here <- keys[[j]][bs]
+    cache <- caches[[i]][[a]]
+    values <- unlist(mget(keys_here, cache, ifnotfound = list(NA_real_), inherits = FALSE), use.names = FALSE)
     missing <- which(is.na(values))
-    if (length(missing)) values[missing] <- vapply(bs[missing], function(b)
-      pair_cost(i, j, a, b), numeric(1L))
+    if (length(missing) < 12L) {
+      if (length(missing)) values[missing] <- vapply(bs[missing], function(b)
+        pair_cost(i, j, a, b), numeric(1L))
+    } else {
+      id <- as.character(j)
+      pool <- packed[[id]]
+      if (is.null(pool)) {
+        boxes <- c("xmin","xmax","ymin","ymax","cx","cy","angle","ow","oh")
+        items <- options[[j]]
+        pool <- list(box = ggchord_callout_pack(items,"box",boxes),
+          ink = ggchord_callout_pack(items,"ink",c("cx","cy","angle","ow","oh")),
+          line = ggchord_callout_pack(items,"line",c("x0","y0","x1","y1")),
+          box_bounds = vapply(items,`[[`, numeric(4L), "box_bounds"),
+          line_bounds = vapply(items,`[[`, numeric(4L), "line_bounds"),
+          angle = vapply(items,`[[`, numeric(1L), "angle"), track = tracks[[j]])
+        packed[[id]] <- pool
+      }
+      left <- options[[i]][[a]]
+      b <- bs[missing]
+      reverse <- left$track > 0L & left$track == pool$track[b] & angles[i] + left$angle > angles[j] + pool$angle[b]
+      values[missing] <- ggchord_callout_batch(left, pool, b, reverse, ordered, crossing_cost)
+      list2env(setNames(as.list(values[missing]), keys_here[missing]), cache)
+    }
     values
   }
   selected <- rep(1L, n)
