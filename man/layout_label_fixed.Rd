@@ -20,9 +20,11 @@ layout_label_fixed(
 
 \item{side}{Side of the reference path on which to lay out labels.}
 
-\item{offset}{Physical distance from the anchor in millimetres.}
+\item{offset}{Physical distance from the anchor in millimetres. Name values by
+reference or display instance. Fixed feature labels can also use strand keys.}
 
-\item{along}{Signed displacement in millimetres along the reference path.}
+\item{along}{Signed displacement in millimetres along the reference path.
+The matching rules are the same as for \code{offset}.}
 
 \item{overlap}{Use \code{"allow"} for intentional overlap between consenting
 labels or \code{"hide"} to hide lower-priority conflicting labels.}

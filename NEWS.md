@@ -1,5 +1,14 @@
 # ggchord 0.50.0 (development)
 
+- Interval layers accept physical thicknesses keyed by strand, including a
+  separate pair for each reference. Unspecified strands keep the 2 mm default.
+  Setting track thickness for just one reference leaves other references at
+  their documented 4 mm thickness.
+- Named fixed-label offsets and along-path displacements now follow their
+  reference or biological strand. Repelled-label search distances follow
+  their reference. Physical lengths retain their keys when converted from
+  absolute grid units.
+
 - Link filtering and deduplication keep source members with their rows.
   After sorting or subsetting the result, `data_report()` and source-stage
   exports identify the members in the current row order. Repeated merging

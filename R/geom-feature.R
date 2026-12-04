@@ -155,7 +155,7 @@ ggchord_physical_mm <- function(value, caller, nonnegative = FALSE) {
     unit_type <- unitType(value)
     if (any(!unit_type %in% names(conversion)))
       ggchord_stop(caller, ": use absolute physical units")
-    value <- as.numeric(value) * unname(conversion[unit_type])
+    value <- setNames(as.numeric(value) * unname(conversion[unit_type]), names(value))
   }
   if (is.list(value)) return(lapply(value, ggchord_physical_mm,
     caller = caller, nonnegative = nonnegative))
@@ -169,6 +169,24 @@ ggchord_units_per_mm <- function(axis = NULL) {
   if (!is.null(axis)) units <- units[axis]
   units <- units[is.finite(units) & units > 0]
   if (length(units)) max(units) else .35 / 25.4
+}
+
+ggchord_geometry_parameter <- function(value, seqs, chord, field, default, strands = FALSE) {
+  instances <- chord$complete_display_instances %||% chord$display_instances
+  ids <- instances$key %||% chord$complete_reference_ids %||% seqs
+  if (setequal(ids, seqs)) ids <- seqs
+  if (anyDuplicated(names(value))) ggchord_stop("Repeated ", field, " keys")
+  # Plain +/- keys refer to biological strands. A list keeps its outer
+  # reference keys, even when a reference itself is named '+' or '-'.
+  strand_pair <- strands && !is.list(value) && length(names(value)) &&
+    all(names(value) %in% c("+", "-"))
+  if (!strand_pair && !is.null(instances)) value <- ggchord_instance_param(value, instances)
+  if (!strands) return(process_sequence_param(value, ids, field, default)[seqs])
+  if (is.list(value)) value <- lapply(value, function(x) {
+    if (anyDuplicated(names(x))) ggchord_stop("Repeated ", field, " keys")
+    if (length(x) == 1L && is.null(names(x))) rep(x, 2L) else x
+  })
+  process_gene_param(value, ids, field, default)[seqs]
 }
 
 ggchord_identity_stat <- function(stat) {
@@ -347,8 +365,9 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #'   categories with `aes(shape = ...)` and [ggplot2::scale_shape_manual()],
 #'   or to use the default listed below. A fixed shape takes priority over
 #'   the mapping.
-#' @param thickness Physical thickness in mm or absolute grid units. Named
-#'   values select references for intervals. For a site, use a single value
+#' @param thickness Interval thickness in mm or absolute grid units. Named values select
+#'   references or biological strands, e.g. `c("+" = 2, "-" = 5)`. A missing
+#'   strand uses 2 mm. For a site, use a single value
 #'   to set the symbol size, as with the `size` argument to [geom_site()].
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
 #'   A custom Stat works on source intervals. An explicit group takes priority;

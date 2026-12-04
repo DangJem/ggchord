@@ -2,13 +2,15 @@
 # unique private keys, while public data and scales retain biological IDs.
 ggchord_instance_param <- function(value, instances) {
   if (is.null(value) || is.unit(value)) return(value)
+  scoped <- is.list(value) && length(names(value)) &&
+    all(names(value) %in% c("source", "instance"))
   parent <- attr(instances, "magnify_reference")
   if (!is.null(parent)) {
-    if (is.list(value) && all(names(value) %in% c("source", "instance"))) {
+    if (scoped) {
       at <- match(instances$source_instance_id, names(value$instance))
-      local <- value$instance[at]
-      names(local) <- instances$instance_id
-      local <- local[!is.na(at)]
+      selected <- !is.na(at)
+      local <- if (any(selected)) setNames(value$instance[at[selected]],
+        instances$instance_id[selected])
       value <- list(source = value$source[intersect(names(value$source), instances$accver)],
         instance = local)
     } else if (length(names(value)) && any(names(value) %in%
@@ -23,21 +25,22 @@ ggchord_instance_param <- function(value, instances) {
       names(value) <- instances$instance_id
     }
   }
-  if (is.list(value) && all(names(value) %in% c("source", "instance"))) {
+  if (scoped) {
     source <- value$source
     local <- value$instance
     if (anyDuplicated(names(source)) || anyDuplicated(names(local)) ||
         any(!names(source) %in% instances$accver) ||
         any(!names(local) %in% instances$instance_id))
       ggchord_stop("Unknown or repeated source/instance parameter keys")
-    out <- vector("list", nrow(instances))
-    for (i in seq_len(nrow(instances))) {
-      out[[i]] <- list(local[[instances$instance_id[i]]] %||% source[[instances$accver[i]]])
-    }
-    out <- lapply(out, `[[`, 1L)
+    out <- lapply(seq_len(nrow(instances)), function(i) {
+      id <- instances$instance_id[i]
+      accver <- instances$accver[i]
+      if (id %in% names(local)) local[[id]] else if (accver %in% names(source)) source[[accver]]
+    })
     names(out) <- instances$key
     out <- Filter(Negate(is.null), out)
-    if (all(lengths(out) == 1L)) return(unlist(out, use.names = TRUE))
+    if (all(lengths(out) == 1L) && all(vapply(out, function(x) is.null(names(x)), logical(1))))
+      return(unlist(out, use.names = TRUE))
     return(out)
   }
   if (is.null(names(value))) return(value)

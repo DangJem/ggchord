@@ -33,8 +33,9 @@ categories with \code{aes(shape = ...)} and \code{\link[ggplot2:scale_shape_manu
 or to use the default listed below. A fixed shape takes priority over
 the mapping.}
 
-\item{thickness}{Physical thickness in mm or absolute grid units. Named
-values select references for intervals. For a site, use a single value
+\item{thickness}{Interval thickness in mm or absolute grid units. Named values select
+references or biological strands, e.g. \code{c("+" = 2, "-" = 5)}. A missing
+strand uses 2 mm. For a site, use a single value
 to set the symbol size, as with the \code{size} argument to \code{\link[=geom_site]{geom_site()}}.}
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.

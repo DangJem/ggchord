@@ -26,7 +26,9 @@ geom_seq_region(
 
 \item{shape}{Preset name or \code{\link[=shape_feature]{shape_feature()}} specification. A fixed shape takes priority over its mapping.}
 
-\item{thickness}{Physical thickness in mm or absolute grid units. Named values select references.}
+\item{thickness}{Interval thickness in mm or absolute grid units. Named values select
+references or biological strands, e.g. \code{c("+" = 2, "-" = 5)}. A missing
+strand uses 2 mm.}
 
 \item{stat}{A compatible ggplot2 Stat or its name. See \code{\link[=geom_feature]{geom_feature()}} for
 source grouping and reuse during rendering.}

@@ -66,6 +66,30 @@ ggchord_label_styles <- function(layer, input, plot) {
   styles
 }
 
+# Candidate generation and centre reservations need a single physical distance
+# for each label. Keep unnamed scalar policies on their usual direct path.
+ggchord_label_distances <- function(policy, kind, source, plot, layout) {
+  result <- list()
+  ids <- as.character(source$accver)
+  use_strand <- kind == "feature" && inherits(policy, "LabelLayoutFixed")
+  for (field in intersect(c("offset", "along"), names(policy))) {
+    value <- policy[[field]]
+    if (!is.list(value) && length(value) == 1L && is.null(names(value))) next
+    default <- if (field == "along") 0 else 1
+    values <- ggchord_geometry_parameter(value, layout$seqs, plot$ggchord,
+      paste("label", field), default, strands = use_strand)
+    if (use_strand) {
+      strand <- source$.feature_biological_strand %||% source$strand %||% rep(".", length(ids))
+      result[[field]] <- vapply(seq_along(ids), function(i) {
+        pair <- values[[ids[i]]]
+        if (strand[i] %in% c("+", "-")) return(unname(pair[strand[i]]))
+        if (pair[1L] == pair[2L]) unname(pair[1L]) else default
+      }, numeric(1))
+    } else result[[field]] <- unname(values[ids])
+  }
+  result
+}
+
 ggchord_label_center_resources <- function(plot, layout) {
   policy <- ggchord_annotation_policy(plot)
   metric <- ggchord_annotation_metric(layout) * 25.4
@@ -80,6 +104,8 @@ ggchord_label_center_resources <- function(plot, layout) {
     text <- as.character(input$label %||% input$source_accver %||% input$accver)
     strategy <- ggchord_resolve_label_policy(p$label_layout, policy$scenario,
       "sequence", NULL, NA_character_, TRUE)$layout
+    distances <- ggchord_label_distances(strategy, "sequence", input, plot, layout)
+    strategy[names(distances)] <- distances
     if (strategy$fit == "wrap") text <- ggchord_label_wrap_text(text, strategy$wrap)
     hjust <- ifelse(is.finite(styles$hjust), styles$hjust, .5)
     vjust <- ifelse(is.finite(styles$vjust), styles$vjust, .5)
@@ -211,6 +237,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   draw_pos <- if (kind == "feature") feature_position$along else if (kind == "site" && !isTRUE(cut_anchor))
     ggchord_residue_center(pos) else pos
   marker_rows <- target_geometry$source_row[target_geometry$.component %in% "interval_marker"]
+  distances <- ggchord_label_distances(p$label_layout, kind, source, plot, layout)
   lapply(rows, function(i) {
     id <- ids[i]
     frame <- ggchord_panel_backbone_frame(layout, id, draw_pos[i])
@@ -250,6 +277,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     resolved <- ggchord_resolve_label_policy(p$label_layout, scenario, kind, p$anchor_role,
       body_region, center)
     strategy <- resolved$layout
+    for (field in names(distances)) strategy[[field]] <- distances[[field]][i]
     regions <- if (inherits(strategy, "LabelLayoutRepel"))
       c(strategy$region, strategy$fallback) else "fixed"
     if (!isTRUE(layout$circular) && any(regions %in% c("inside", "outside")))

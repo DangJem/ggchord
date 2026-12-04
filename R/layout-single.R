@@ -448,18 +448,11 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   inward_axis <- circular && (!isTRUE(position_scale$ggchord_axis_guide_explicit) ||
     identical(seq_guide$side, "negative"))
   show_axis <- !isTRUE(axis_theme$hidden)
-  thickness <- gene_params$feature_mm
-  if (!is.null(thickness)) {
-    if (!is.null(chord$display_instances))
-      thickness <- ggchord_instance_param(thickness, chord$display_instances)
-    if (!is.null(names(thickness)) &&
-        (anyDuplicated(names(thickness)) || any(!names(thickness) %in% seqs)))
-      ggchord_stop("geom_feature(): invalid or unknown thickness keys")
-    gene_w <- if (is.list(thickness)) unlist(thickness) else thickness
-    gene_w <- gene_w * normal_metric
-  }
-  geneWidth <- process_gene_param(gene_w, seqs, "thickness",
-    2 * normal_metric, FALSE)
+  geneWidth <- if (!is.null(gene_params$feature_mm)) {
+    widths <- ggchord_geometry_parameter(gene_params$feature_mm, seqs, chord,
+      "thickness", 2, strands = TRUE)
+    lapply(widths, `*`, normal_metric)
+  } else process_gene_param(gene_w, seqs, "thickness", 2 * normal_metric)
 
   # Feature geometry is resolved before coordinate generation because these
   # values change the actual polygon, not only its appearance. A user-supplied

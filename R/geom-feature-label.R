@@ -10,8 +10,10 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #' @param orientation Text orientation relative to the reference path or the canvas. Use
 #'   `"tangent"` along the path or `"normal"` perpendicular to it.
 #' @param side Side of the reference path on which to lay out labels.
-#' @param offset Physical distance from the anchor in millimetres.
+#' @param offset Physical distance from the anchor in millimetres. Name values by
+#'   reference or display instance. Fixed feature labels can also use strand keys.
 #' @param along Signed displacement in millimetres along the reference path.
+#'   The matching rules are the same as for `offset`.
 #' @param overlap Use `"allow"` for intentional overlap between consenting
 #'   labels or `"hide"` to hide lower-priority conflicting labels.
 #' @param fit Whether and how to fit text to available space.
@@ -72,7 +74,8 @@ layout_label_fixed <- function(orientation = "feature", side = "positive",
 #'   side queues and local top or bottom fans.
 #' @param orientation Text orientation relative to the reference path or the canvas.
 #' @param side Side of the reference path on which to lay out labels.
-#' @param offset Physical distance from the anchor in millimetres.
+#' @param offset Physical distance from the anchor in millimetres. Name values by
+#'   reference or display instance to vary the initial search distance.
 #' @param padding Minimum clearance around a label in millimetres.
 #' @param fit Whether and how to fit text to available space.
 #'   `"wrap"` and the default `"none"` keep the label size as supplied.

@@ -34,7 +34,8 @@ side queues and local top or bottom fans.}
 
 \item{side}{Side of the reference path on which to lay out labels.}
 
-\item{offset}{Physical distance from the anchor in millimetres.}
+\item{offset}{Physical distance from the anchor in millimetres. Name values by
+reference or display instance to vary the initial search distance.}
 
 \item{padding}{Minimum clearance around a label in millimetres.}
 

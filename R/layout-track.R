@@ -61,7 +61,7 @@ ggchord_track_band_dimensions <- function(band, seqs, plot) {
 ggchord_track_dimension <- function(value, seqs, name) {
   if (!is.null(names(value)) && (anyDuplicated(names(value)) || any(!names(value) %in% seqs)))
     ggchord_stop("layout_track(): invalid or unknown ", name, " keys")
-  fallback <- if (name == "width") 4 else 1
+  fallback <- if (name == "thickness") 4 else 1
   mm <- process_sequence_param(if (is.list(value)) unlist(value) else value,
     seqs, name, fallback)
   list(native = setNames(rep(0, length(seqs)), seqs), mm = mm)

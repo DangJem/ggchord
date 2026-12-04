@@ -177,8 +177,8 @@ ggchord_layout_values <- function(value, source, instance = source, field, defau
 
 ggchord_layout_mm <- function(value, field) {
   if (is.unit(value)) {
-    value <- vapply(seq_along(value), function(i) ggchord_unit_inches(value[i]) * 25.4,
-      numeric(1))
+    value <- setNames(vapply(seq_along(value), function(i)
+      ggchord_unit_inches(value[i]) * 25.4, numeric(1)), names(value))
   } else if (is.list(value)) {
     value <- lapply(value, ggchord_layout_mm, field = field)
   }
