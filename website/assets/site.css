@@ -348,38 +348,37 @@ main table code{font-size:.9em}
 .sequence-workflow li + li::before{content:"→";margin-inline:12px;color:var(--color-brand)}
 /* Homepage introduction and flagship gallery. */
 body[data-page=index]{
-  --logo-wash:rgba(255,252,245,.72);
+  --logo-opacity:.28;
   --logo-size:min(380px, max(230px, 28vw), 98vw);
-  background-color:var(--surface-home);
-  background-image:linear-gradient(var(--logo-wash),var(--logo-wash)),url("logo.webp");
-  background-size:var(--logo-size) var(--logo-size);
-  background-position:left 2px top calc(var(--header-height) + 8px);
-  background-repeat:no-repeat
+  background-color:var(--surface-home)
 }
-[data-bs-theme=dark] body[data-page=index],body[data-page=index][data-bs-theme=dark]{--logo-wash:rgba(16,29,34,.68)}
-@media(forced-colors:active){body[data-page=index]{background-image:none}}
+[data-bs-theme=dark] body[data-page=index],body[data-page=index][data-bs-theme=dark]{--logo-opacity:.32}
 body[data-page=index] > .container{max-width:1380px}
 body[data-page=index] .doc-layout{margin-block:0;min-height:0}
 body[data-page=index] main.col-md-9{max-width:none;background:transparent;border:0;border-radius:0;padding:12px 0 24px;min-height:0}
 /* The first opaque card clears the wide watermark horizontally. Its position
    does not impose a height on the introduction or on the gallery. */
 @media(min-width:992px){
+  body[data-page=index] > .container{position:relative;isolation:isolate;max-width:none}
+  body[data-page=index] .doc-layout{max-width:1324px;margin-inline:auto}
+  body[data-page=index] > .container::before{
+    content:"";position:absolute;z-index:-1;pointer-events:none;top:8px;left:2px;
+    width:var(--logo-size);aspect-ratio:1;background:url("logo.webp") center / contain no-repeat;opacity:var(--logo-opacity)
+  }
   .home-shell{--logo-clearance:max(0px,calc(var(--logo-size) - 14px - max(0px,(100vw - 1380px) / 2)))}
   .home-introduction,.home-module[data-module=multi-sequence]{margin-inline-start:var(--logo-clearance)}
 }
 /* A narrow introduction supplies the natural paint area. The complete mark
    scales into that area even when the navigation is expanded without JS. */
-@media(max-width:991.98px){
-  body[data-page=index]{background-image:none}
+@media(width < 992px){
   body[data-page=index] > .container{padding-inline:18px}
   .home-introduction{position:relative;isolation:isolate}
   .home-introduction::before{
     content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 auto 0 -16px;
-    width:var(--logo-size);background:url("logo.webp") left top / contain no-repeat;opacity:.28
+    width:var(--logo-size);background:url("logo.webp") left top / contain no-repeat;opacity:var(--logo-opacity)
   }
-  [data-bs-theme=dark] .home-introduction::before{opacity:.32}
 }
-@media(forced-colors:active){.home-introduction::before{display:none}}
+@media(forced-colors:active){body[data-page=index] > .container::before,.home-introduction::before{display:none}}
 .home-introduction{
   display:grid;align-items:center;gap:8px 24px;
   padding:18px clamp(8px,2vw,24px) 22px

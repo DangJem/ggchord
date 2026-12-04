@@ -465,6 +465,7 @@ for(lang in c('en','zh')) {
   xml2::xml_add_child(no_script,'style',paste0(
     '.navbar .navbar-toggler,.navbar .local-search,.navbar #dropdown-lightswitch,.site-nav-toggle{display:none}',
     '.site-nav-item:hover .site-nav-menu,.site-nav-item:focus-within .site-nav-menu{display:grid}',
+    'body[data-page=index]{padding-top:0}body[data-page=index] .navbar.fixed-top{position:static}',
     '@media(max-width:991.98px){',
     'body{padding-top:0}.navbar.fixed-top{position:static}',
     '.navbar .navbar-collapse.collapse{display:block;max-height:none}',
