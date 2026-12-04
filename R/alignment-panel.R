@@ -10,7 +10,10 @@
 #' @param plot A single-panel Cartesian ggplot with geom_residue layers mapping
 #'   x = alignment_column, y = accver, label = symbol. Identity/reverse x scales
 #'   and a discrete y scale are supported. Additional independent annotations
-#'   are allowed. Facets, nonlinear scales, flipped coordinates and position
+#'   are allowed. Both [ggplot2::coord_fixed()] and [ggplot2::coord_cartesian()]
+#'   can retain this map. All registered cell centres must stay visible, along
+#'   with both outer cell edges of an interval used for a Fusion connection.
+#'   Facets, nonlinear scales, flipped coordinates and position
 #'   adjustments moving registered cells are rejected.
 #'   geom_residue(line_width = ...) is supported. Each selected source interval
 #'   must lie within one displayed line; split cross-line selections explicitly.

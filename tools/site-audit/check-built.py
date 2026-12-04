@@ -675,18 +675,32 @@ def main():
             for dl in styled(main_content,'reference-arguments','dl'):
                 for term,definition in zip(dl.findall('dt'),dl.findall('dd')):
                     keys = {text(node) for node in styled(term,'argument-anchor','code')}
-                    for line in styled(definition,'argument-default','p'):
+                    for line in styled(definition,'argument-contract','span'):
                         for name in line.get('data-functions','').split():
                             for key in line.get('data-parameters','').split():
-                                require(key in keys and (name,key) not in defaults,rel+': misplaced default for '+key)
+                                require(key in keys and (name,key) not in defaults,rel+': misplaced parameter contract for '+key)
                                 value = api.get(name,{}).get('defaults',{}).get(key)
-                                printed = text(line).strip()
-                                require(value is not None and printed.endswith(
-                                    (('默认值 ' if lang=='zh' else 'Default ')+value) if value else
-                                    ('无默认值' if lang=='zh' else 'No default')),rel+': incorrect default for '+name+' '+key)
+                                matching = [row for keys_here, row in zip(api[name]['arguments'],
+                                            locales[lang]['topics'][name]['arguments']) if key in keys_here]
+                                require(value is not None and line.get('data-default') == value and len(matching) == 1
+                                        and line.get('data-format') == matching[0]['format'],
+                                        rel+': missing input form or incorrect default for '+name+' '+key)
+                                if key != '...':
+                                    printed = text(definition) if not text(line).strip() else text(line)
+                                    printed_default = value or ('无默认值' if lang=='zh' else 'No default')
+                                    require(printed_default in printed, rel+': default missing from the readable text for '+name+' '+key)
                                 defaults[name,key] = value
-            require(set(defaults)=={(name,key) for name in members for key in api[name]['defaults'] if key!='...'},
-                    rel+': incomplete per-parameter default lookup')
+                    require(bool(styled(definition, 'argument-description')) and
+                            not styled(definition, 'reference-member-names'),
+                            rel+': argument explanations must run beside their member names')
+                    if path.stem == 'geom_residue' and keys & {'mapping','data','representation','overflow'}:
+                        require(len(styled(definition,'argument-description')) == 1,
+                                rel+': the residue argument must have one shared explanation')
+                        if keys & {'mapping','data'}:
+                            require(not styled(definition,'argument-spec'),
+                                    rel+': mappings and cell data repeat a type/default already explained in prose')
+            require(set(defaults)=={(name,key) for name in members for key in api[name]['defaults']},
+                    rel+': incomplete per-parameter contract lookup')
             scope = main_content
             if shared:
                 articles = main_content.findall(f'.//div[@data-api-article="{path.stem}"]')
@@ -706,12 +720,26 @@ def main():
                         rel+': signatures must appear in one usage block')
                 examples = scope.find('./section[@aria-labelledby="ref-examples"]')
                 featured = shared_articles[path.stem]['featured_examples']
-                visible = [h.get('id') for h in examples.findall('./section/h3')] if examples is not None else []
+                order = [*featured, *(name for name in members if name not in featured)]
+                sections_here = examples.findall('./section') if examples is not None else []
+                visible = [node.find('h3').get('id') for node in sections_here if node.find('h3') is not None]
                 require(visible==['example-'+name if name==path.stem else bookmark(name,'ref-examples')
-                                  for name in featured],
-                        rel+': representative examples differ from the family plan')
-                require(len(styled(scope,'reference-more-examples','details'))==int(len(featured)<len(members)),
-                        rel+': other examples must be available in one disclosure')
+                                 for name in order], rel+': every member example needs a visible heading')
+                for topic, node in zip(order, sections_here):
+                    body = node.find('./details[@class="reference-example-body"]')
+                    require(node.find('p') is not None and (body is None)==(topic in featured),
+                            rel+': missing visible purpose or incorrect disclosure for '+topic)
+                    if body is not None:
+                        toggle = body.find('./summary')
+                        require('open' not in body.attrib and toggle is not None and
+                                topic+'()' in toggle.get('aria-label','') and
+                                body.find('./div[@class="reference-example"]') is not None,
+                                rel+': each secondary example must keep its code and output together')
+                behavior = scope.find('./section[@aria-labelledby="ref-details"]')
+                require(behavior is not None and not list(behavior.iter('details')) and
+                        {name+'-ref-details' for name in members} <=
+                        {n.get('id') for n in behavior.iter()},
+                        rel+': member rules must be visible and directly addressable')
                 terms = styled(scope,'argument-term')
                 expected_terms = list(dict.fromkeys(key for name in members for key in api[name]['defaults']))
                 require([text(term.find('code')) for term in terms]==expected_terms,
@@ -1031,6 +1059,10 @@ def main():
                 anchor = bookmark(name,formals[name,key]['anchor'])
                 require(parameter_queries.get(f'{name} {key}')==api_path(name)+'#'+anchor,
                         f'{lang}: exact parameter search must open {name}({key})')
+            phrase = name+' '+('rules' if lang=='en' else '规则')
+            anchor = name+'-ref-details' if owner[name] in shared_articles else 'ref-details'
+            require(example_queries.get(phrase)==api_path(name)+'#'+anchor,
+                    f'{lang}: behavior search must open this member’s rule for {name}')
             phrase = name+' '+('example' if lang=='en' else '示例')
             anchor = 'example-'+name if name in shared_articles else bookmark(name,'ref-examples')
             require(example_queries.get(phrase)==api_path(name)+'#'+anchor,

@@ -351,7 +351,9 @@
       parameterFilter.value='';parameterFilter.dispatchEvent(new Event('input'));
     }
     const following=target?.nextElementSibling||target?.closest('p')?.nextElementSibling;
-    let section=target?.closest('details')||(following?.tagName==='DETAILS'?following:null);
+    const example=target?.closest('section[aria-labelledby]');
+    const memberBody=example?.querySelector(':scope > details.reference-example-body');
+    let section=target?.closest('details')||memberBody||(following?.tagName==='DETAILS'?following:null);
     let revealed=false;
     while(section){
       if(!section.open){section.open=true;revealed=true;}

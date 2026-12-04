@@ -52,6 +52,16 @@ Provide an aligned character table with source or alignment identity. Display wr
 With a discrete colour or fill scale mapped directly to the label column,
 a visible legend displays the corresponding residue characters.
 }
+\section{Coordinates}{
+
+\code{ggchord(cells)} uses \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}} with ratio 1. Columns run
+along x and sequences occupy rows on y. Add \code{\link[ggplot2:coord_cartesian]{ggplot2::coord_cartesian()}}
+to let the panel stretch, or change the ratio with \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}}.
+Use a separate Fusion panel for a sequence layout, including
+\code{\link[=coord_collinear]{coord_collinear()}} and \code{\link[=coord_dotplot]{coord_dotplot()}}. For the additional requirements
+of source queries and Fusion, see \code{\link[=register_ggchord_alignment]{register_ggchord_alignment()}}.
+}
+
 \examples{
 library(ggplot2)
 

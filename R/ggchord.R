@@ -45,7 +45,9 @@ globalVariables(c(
 #'   Omitted units default to bp. An explicit reference table supplied to
 #'   [geom_seq()] can also define the reference when the plot has no data.
 #'   A complete character table from [as_ggchord_alignment()] instead starts
-#'   a registered Cartesian alignment panel. Add [geom_residue()] to draw it.
+#'   a registered character panel with [ggplot2::coord_fixed()] at ratio 1.
+#'   One alignment column and one sequence row have equal physical size.
+#'   Add [geom_residue()] to draw the cells. A reference table uses [coord_chord()] by default.
 #'   Both kinds use the warm ivory canvas of [theme_ggchord()].
 #' @param mapping Default aesthetic mapping, constructed with [`aes()`][ggplot2::aes] from ggplot2.
 #'   Evaluate inherited mappings on the data of each layer.

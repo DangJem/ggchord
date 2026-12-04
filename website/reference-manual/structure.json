@@ -7202,7 +7202,13 @@
       "featured_examples": [
         "geom_seq",
         "geom_seq_arrow"
-      ]
+      ],
+      "member_rules": {
+        "geom_seq_arrow": [
+          "details",
+          "errors"
+        ]
+      }
     },
     "geom_seq_label": {
       "related": [
@@ -7213,7 +7219,8 @@
       "featured_examples": [
         "geom_seq_label",
         "geom_seq_label_center"
-      ]
+      ],
+      "member_rules": true
     },
     "geom_feature": {
       "related": [
@@ -7228,7 +7235,30 @@
         "geom_feature",
         "geom_site",
         "geom_restriction_site"
-      ]
+      ],
+      "member_rules": {
+        "geom_feature": [
+          "errors"
+        ],
+        "geom_gene": [
+          "errors"
+        ],
+        "geom_primer": [
+          "errors"
+        ],
+        "geom_seq_region": [
+          "errors"
+        ],
+        "geom_site": [
+          "errors"
+        ],
+        "geom_restriction_site": [
+          "errors"
+        ],
+        "shape_feature": [
+          "errors"
+        ]
+      }
     },
     "geom_feature_label": {
       "related": [
@@ -7240,7 +7270,8 @@
       "featured_examples": [
         "geom_feature_label",
         "geom_site_label"
-      ]
+      ],
+      "member_rules": true
     },
     "geom_link_ribbon": {
       "related": [
@@ -7252,7 +7283,8 @@
         "geom_link_ribbon",
         "stat_link_bundle",
         "stat_link_density"
-      ]
+      ],
+      "member_rules": true
     },
     "geom_track": {
       "related": [
@@ -7266,7 +7298,8 @@
         "geom_track_line",
         "geom_track_bar",
         "geom_track_interval"
-      ]
+      ],
+      "member_rules": true
     },
     "layout_fusion": {
       "related": [
@@ -7276,7 +7309,8 @@
       "featured_examples": [
         "layout_fusion",
         "layout_fusion_grid"
-      ]
+      ],
+      "member_rules": true
     },
     "fusion_magnify_auto": {
       "related": [
@@ -7288,7 +7322,15 @@
       "featured_examples": [
         "fusion_magnify_auto",
         "fusion_magnify_manual"
-      ]
+      ],
+      "member_rules": {
+        "fusion_magnify_auto": [
+          "errors"
+        ],
+        "fusion_magnify_manual": [
+          "errors"
+        ]
+      }
     },
     "layer_id": {
       "related": [
@@ -7344,7 +7386,17 @@
       "featured_examples": [
         "geom_residue"
       ],
-      "member_rules": true
+      "member_rules": {
+        "geom_residue": [
+          "errors"
+        ],
+        "geom_residue_text": [
+          "errors"
+        ],
+        "geom_residue_tile": [
+          "errors"
+        ]
+      }
     },
     "layout_label_fixed": {
       "related": [
@@ -7386,7 +7438,11 @@
         "scale_fill_strand",
         "scale_fill_pident"
       ],
-      "member_rules": true
+      "member_rules": {
+        "scale_colour_sequence": [
+          "details"
+        ]
+      }
     },
     "guide_seq_axis": {
       "related": [
@@ -7412,7 +7468,20 @@
         "theme_ggchord_minimal",
         "theme_ggchord_dark"
       ],
-      "member_rules": true
+      "member_rules": {
+        "theme_ggchord": [
+          "errors"
+        ],
+        "theme_ggchord_dark": [
+          "errors"
+        ],
+        "theme_ggchord_publication": [
+          "errors"
+        ],
+        "theme_ggchord_plasmid": [
+          "errors"
+        ]
+      }
     },
     "as_ggchord_seq": {
       "related": [
@@ -7647,8 +7716,7 @@
       "featured_examples": [
         "scale_colour_ggchord",
         "scale_fill_signal"
-      ],
-      "member_rules": true
+      ]
     }
   },
   "previous_family_members": {

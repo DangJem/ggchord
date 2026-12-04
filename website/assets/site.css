@@ -508,7 +508,8 @@ main pre span.co{color:#506466}
 main .reference-index-row dd > a > code{overflow-wrap:normal}
 @container (max-width:32rem){.reference-index-row{grid-template-columns:minmax(0,1fr)}}
 .reference-signature{scroll-margin-top:calc(var(--header-height) + 1rem)}
-.reference-member-rules,.reference-more-examples{margin-block:1rem}
+.reference-rules dt {margin-top:.8rem}
+.reference-example-body > summary {width:fit-content;color:var(--text-strong);font-weight:600;cursor:pointer}
 .reference-member-names{font-weight:650}
 .reference-parameter-scope{display:inline-flex;flex-wrap:wrap;gap:.2em;margin-inline-start:.5em}
 .reference-related{margin-top:2.5rem}
@@ -647,11 +648,32 @@ main .reference-index-row dd > a > code{overflow-wrap:normal}
 .handbook-previews .handbook-preview {margin: 0}
 .handbook-preview a:focus-visible {display: block; outline: 3px solid var(--color-brand)}
 .argument-anchor {scroll-margin-top: 7rem}
-main .reference-arguments {margin-block:1.25rem}
-.reference-arguments dt {margin-block:1.2rem .35rem; line-height:1.45}
-.reference-arguments dd {margin:0 0 1.25rem 1rem}
-.reference-arguments :is(.argument-format,.argument-default) {margin-block:0 .4rem;color:var(--text-muted);font-size:.9rem}
-.reference-arguments dd > :last-child {margin-bottom:0}
+section[aria-labelledby$="ref-arguments"] {container:argument-list / inline-size}
+main .reference-arguments {
+  display:grid;
+  grid-template-columns:fit-content(13rem) minmax(0,1fr);
+  column-gap:clamp(1rem,3%,2rem);
+  margin-block:1rem 1.5rem;
+}
+.reference-arguments > dt,.reference-arguments > dd {
+  min-width:0;
+  margin:0;
+  padding-block:.8rem;
+  border-bottom:1px solid var(--color-rule);
+}
+.reference-arguments > dt {line-height:1.55}
+.reference-arguments > dd,.argument-description p {line-height:1.65}
+.reference-arguments .argument-description p {margin:0 0 .4em}
+.reference-arguments .argument-description > :last-child {margin-bottom:0}
+.argument-description + .argument-description {margin-top:.4em}
+.argument-owners {font-weight:600}
+.argument-owners code {overflow-wrap:anywhere}
+.argument-spec {margin-inline-start:.6em;color:var(--text-muted);font-size:1em;overflow-wrap:anywhere}
+@container argument-list (max-width:34rem) {
+  main .reference-arguments {display:block}
+  .reference-arguments > dt {padding:.85rem 0 .2rem;border:0}
+  .reference-arguments > dd {padding:0 0 .85rem}
+}
 .argument-term {display: inline-flex; align-items: baseline; flex-wrap: wrap}
 .argument-term code {font-weight: 650; overflow-wrap: anywhere}
 .argument-term .flexible-parameter {

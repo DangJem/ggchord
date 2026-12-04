@@ -25,7 +25,7 @@ LABELS = {
         roles='Data roles and aesthetics', examples='Examples', related='See also',
         source='Native ggplot2', filter='Filter by function name or purpose',
         console='Console output', figure='Plot from the example for',
-        more_examples='Examples for other functions', member_rules='Rules for specific functions',
+        example_body='Code and output',
         upstream='Native ggplot2 tools',
         archived='Historical API address', current='Open the current API reference'),
     'zh': dict(reference='API 参考',
@@ -34,7 +34,7 @@ LABELS = {
         roles='数据角色与视觉映射', examples='示例', related='相关接口',
         source='原生 ggplot2', filter='按函数名或用途筛选',
         console='控制台输出', figure='示例绘图',
-        more_examples='其他函数的示例', member_rules='各函数的具体规则',
+        example_body='代码与输出',
         upstream='原生 ggplot2 工具',
         archived='历史 API 地址', current='打开当前 API 参考'),
 }
@@ -113,6 +113,12 @@ def load():
         if (not featured or len(set(featured)) != len(featured) or
                 not set(featured) <= set(families[head]) or not set(spec['related']) <= set(topics)):
             raise ValueError(f'{head}: invalid family examples or related links')
+        rule_fields = spec.get('member_rules', {})
+        if rule_fields is not True and (
+                not isinstance(rule_fields, dict) or not set(rule_fields) <= set(families[head]) or
+                any(not isinstance(fields, list) or not set(fields) <= {'details', 'errors'}
+                    or len(fields) != len(set(fields)) for fields in rule_fields.values())):
+            raise ValueError(f'{head}: invalid member rule selection')
     for lang, locale in locales.items():
         if set(locale['families']) != set(families) or not all(locale['families'].values()):
             raise ValueError(f'{lang}: missing API family titles')
@@ -154,6 +160,13 @@ def load():
             if len(body['arguments']) != len(part['arguments']) or not all(
                     row['description'].strip() and row['format'].strip() for row in body['arguments']):
                 raise ValueError(f'{lang}/{key}: argument descriptions missing')
+            for keys, row in zip(part['arguments'], body['arguments']):
+                covered = row.get('in_prose', [])
+                if not set(covered) <= {'format', 'default'} or len(covered) != len(set(covered)):
+                    raise ValueError(f'{lang}/{key}: unknown or repeated parameter contract fields')
+                if 'default' in covered and any(not part['defaults'][arg] or
+                        part['defaults'][arg] not in row['description'] for arg in keys):
+                    raise ValueError(f'{lang}/{key}: the stated default must be present in the explanation of {keys}')
             if len(body['roles']) != len(part['roles']) or not all(body['roles']):
                 raise ValueError(f'{lang}/{key}: data roles missing')
             if not all(re.fullmatch(r'(?:[A-Za-z_.][A-Za-z_.0-9]*|\.\.\.)', name)
@@ -281,6 +294,12 @@ def example_search(url, name, title, anchor, lang, note):
                 queries=[f'{name} {word}' for word in ('example', 'examples', '示例')])
 
 
+def rule_search(url, name, anchor, lang, summary, prose):
+    return dict(url=f'{url}#{anchor}', kind='tool', title=f'{name}() · {LABELS[lang]["details"]}',
+                keywords=name, summary=summary, text=prose,
+                queries=[f'{name} {word}' for word in ('behavior', 'rules', '规则', '行为规则')])
+
+
 def bookmark_moves(structure, locale, primary, owners):
     # Match member bookmarks from the old landing page to their current
     # targets. The old landing page can now be a function alias itself.
@@ -340,31 +359,123 @@ def member_notes(uses, members, pandoc):
     return ''.join(parts)
 
 
-def argument_defaults(declarations, members, lang):
-    """Group identical accepted forms and signature defaults at the point of lookup."""
+def argument_definition(declarations, members, lang, pandoc):
+    """Put the explanation first and name owners only where their rules differ."""
+    by_description = {}
+    for function, key, default, param in declarations:
+        by_description.setdefault(param['description'], []).append((function, key, default, param))
+
+    def scope(entries, key_names=False):
+        names = dict.fromkeys(key if key_names else name for name, key, _, _ in entries)
+        return '<span class="argument-owners">' + ', '.join(
+            code(name if key_names else name + '()') for name in names) + '</span>'
+
+    def contract(entries, form, default, covered, owner=''):
+        names = ' '.join(dict.fromkeys(row[0] for row in entries))
+        keys = ' '.join(dict.fromkeys(row[1] for row in entries))
+        attrs = (f'data-functions="{names}" data-parameters="{keys}" '
+                 f'data-format="{html.escape(form, quote=True)}" data-default="{html.escape(default, quote=True)}"')
+        parts = []
+        if form and 'format' not in covered:
+            parts.append(html.escape(form))
+        if keys != '...' and 'default' not in covered:
+            parts.append((('默认值 ' if lang == 'zh' else 'Default ') + code(default)) if default else
+                         ('无默认值' if lang == 'zh' else 'No default'))
+        content = ' · '.join(parts)
+        if content and owner:
+            content = owner + ' ' + content
+        return f'<span class="argument-contract" {attrs}>{content}</span>', bool(content)
+
+    blocks = []
+    for description, entries in by_description.items():
+        owners = list(dict.fromkeys(row[0] for row in entries))
+        variants = {}
+        for row in entries:
+            form = re.split(r'\s*[;；]\s*(?:default\b|默认)', row[3]['format'], flags=re.I)[0].strip()
+            covered = tuple(sorted(row[3].get('in_prose', [])))
+            variants.setdefault((form, row[2], covered), []).append(row)
+        visible = []
+        markers = []
+        # Several functions can share every rule except their default value.
+        # Print a common input form once and reserve their names for the differences.
+        forms = {form for form, _, covered in variants if 'format' not in covered}
+        common_form = next(iter(forms)) if len(forms) == 1 and len(variants) > 1 else None
+        if common_form:
+            visible.append(html.escape(common_form))
+        for (form, default, covered), rows in variants.items():
+            owner = ''
+            if len(variants) > 1:
+                owner = scope(rows, key_names=len(owners) == 1 and len({r[1] for r in entries}) > 1)
+            embedded = set(covered)
+            if form == common_form:
+                embedded.add('format')
+            note, printed = contract(rows, form, default, embedded, owner)
+            (visible if printed else markers).append(note)
+        prefix = ''
+        if owners != members and (len(variants) == 1 or len(owners) == 1):
+            prefix = scope(entries) + ' '
+        suffix = ''.join(markers)
+        if visible:
+            suffix += ' <span class="argument-spec">' + ' · '.join(visible) + '</span>'
+        body = markdown(description, pandoc).strip()
+        if prefix:
+            body = body.replace('<p>', '<p>' + prefix, 1) if body.startswith('<p>') else prefix + body
+        if suffix:
+            body = body[:-4] + suffix + '</p>' if body.endswith('</p>') else body + suffix
+        blocks.append(f'<div class="argument-description">{body}</div>')
+    return ''.join(blocks)
+
+
+def family_behavior(members, plan, article, topics, pandoc):
+    """Show shared prose once and put each legacy member bookmark on its own rule."""
+    def paragraphs(text):
+        return [p.strip() for p in text.split('\n\n') if p.strip()]
+
+    shared = paragraphs(article['details'])
+    fields = plan.get('member_rules', {})
+    uses = {}
+    by_member = {}
+    for name in members:
+        include = ('details', 'errors') if fields is True else fields.get(name, ())
+        by_member[name] = {}
+        for field in include:
+            content = paragraphs(topics[name][field])
+            by_member[name][field] = [p for p in content if p not in shared]
+            for p in by_member[name][field]:
+                if name not in uses.setdefault(p, []):
+                    uses[p].append(name)
+
+    # Group paragraphs that apply to exactly the same functions. When an
+    # error is shared, its old bookmark travels with the shared explanation.
     groups = {}
-    for function, key, value, form in declarations:
-        form = re.split(r'\s*[;；]\s*(?:default\b|默认)', form, flags=re.I)[0].strip()
-        groups.setdefault((value, form), []).append((function, key))
-    rows = []
-    for (value, form), entries in groups.items():
-        functions = list(dict.fromkeys(function for function, _ in entries))
-        keys = list(dict.fromkeys(key for _, key in entries))
-        labels = []
-        if functions != members:
-            labels.extend(code(name+'()') for name in functions)
-        if len({declaration[1] for declaration in declarations})>1 and len(groups)>1:
-            labels.extend(code(key) for key in keys)
-        labels.append(f'<span class="argument-input">{html.escape(form)}</span>')
-        style = 'argument-format'
-        if keys!=['...']:
-            default = (('默认值 ' if lang=='zh' else 'Default ')+code(value) if value else
-                       ('无默认值' if lang=='zh' else 'No default'))
-            labels.append(default)
-            style = 'argument-default'
-        rows.append(f'<p class="{style}" data-functions="{" ".join(functions)}" '
-                    f'data-parameters="{" ".join(keys)}">{" · ".join(labels)}</p>')
-    return ''.join(rows)
+    for paragraph, names in uses.items():
+        groups.setdefault(tuple(names), []).append(paragraph)
+    aliases = {group: [] for group in groups}
+    aliases[()] = []
+    for name in members:
+        notes = by_member[name]
+        for key, fields_here in [('details', ('details', 'errors')), ('errors', ('errors', 'details'))]:
+            paragraphs_here = next((notes[f] for f in fields_here if notes.get(f)), [])
+            scopes = [tuple(uses[p]) for p in paragraphs_here]
+            target = min(scopes, key=len) if scopes else ()
+            aliases[target].append(name+'-ref-'+key)
+            if key=='errors' and name==members[0]:
+                aliases[target].append('ref-errors')
+
+    result = anchors(aliases[()]) + markdown(article['details'], pandoc)
+    groups_all = tuple(members)
+    if groups_all in groups:
+        result += anchors(aliases[groups_all]) + markdown('\n\n'.join(groups.pop(groups_all)), pandoc)
+    if groups:
+        rows = []
+        for group, notes in groups.items():
+            labels = ' '.join(code(name+'()') for name in group)
+            rows.append('<dt>'+anchors(aliases[group])+labels+'</dt><dd>'+
+                        markdown('\n\n'.join(notes), pandoc)+'</dd>')
+        result += '<dl class="reference-rules">'+''.join(rows)+'</dl>'
+    indexed = {name: '\n\n'.join([*shared, *(p for p, owners in uses.items() if name in owners)])
+               for name in members}
+    return result, indexed
 
 
 def render_shared_article(primary, structure, locale, lang, owners, output, flexible, pandoc):
@@ -377,8 +488,9 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
     prefixes = {name: member_prefix(name, primary) for name in members}
     search = []
     signatures, examples = [], {}
-    arguments, formats, roles = {}, {}, {}
+    arguments, roles = {}, {}
 
+    details, member_rules = family_behavior(members, plan, article, locale['topics'], pandoc)
     for name, prefix in prefixes.items():
         shared = topics[name]
         text = locale['topics'][name]
@@ -388,32 +500,39 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
         note = article.get('examples', {}).get(name, {
             'title': text['title'], 'description': text['example_setup']})
         example_id = prefix + 'ref-examples' if prefix else 'example-' + name
-        example_note = note['description']
+        example_note = note.get('description') or text['example_setup'] or text['intro']
         lead = markdown(example_note, pandoc) if example_note else ''
         alias = anchors(['example-' + name]) if prefix else ''
-        examples[name] = section(example_id, note['title'],
-                                 alias + lead + example_content(output, name, lang, text.get('example_steps')), level=3)
+        body = example_content(output, name, lang, text.get('example_steps'))
+        if name not in plan['featured_examples']:
+            label = titles['example_body']
+            body = (f'<details class="reference-example-body"><summary aria-label="{name}() · {label}">'
+                    f'{label}</summary>'
+                    f'{body}</details>')
+        heading = note['title']
+        if name not in plan['featured_examples'] and name not in heading:
+            heading += f' · {name}()'
+        examples[name] = section(example_id, heading, alias + lead + body, level=3)
         search.append(example_search(url, name, note['title'], example_id, lang,
                                      example_note or text['intro']))
         search.append(dict(url=f'{url}#api-{name}', title=f'{name}() — {text["title"]}',
                            kind='function', summary=text['intro'], text=article['intro'],
                            keywords=' '.join([name, locale['families'][primary], *shared['defaults']]),
                            queries=[name, name + '()']))
+        search.append(rule_search(url, name, name+'-ref-details', lang, text['intro'], member_rules[name]))
         by_key = {key: param for keys,param in zip(shared['arguments'], text['arguments']) for key in keys}
         for key in shared['defaults']:
-            arguments.setdefault(key, {})[name] = by_key[key]['description']
-            formats[name,key] = by_key[key]['format']
+            arguments.setdefault(key, {})[name] = by_key[key]
         for role, description in zip(shared['roles'], text['roles']):
             roles.setdefault(role, {})[name] = description
 
     rows = []
     for key, uses in arguments.items():
         override = article.get('arguments', {}).get(key)
-        description = markdown(override, pandoc) if override else member_notes(uses, members, pandoc)
         term_ids = []
         kinds = {}
         for name in uses:
-            member_description = override or uses[name]
+            member_description = override or uses[name]['description']
             summary = ' '.join(html.unescape(re.sub(r'<[^>]*>', ' ',
                                                    markdown(member_description, pandoc))).split())
             prefix = prefixes[name]
@@ -433,11 +552,13 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
                      f' href="{FLEXIBLE_LINKS[kind]}">{titles["flexible"]}</a>')
             badges.append(f'<span class="reference-parameter-scope">{scope}{badge}</span>' if scope else badge)
         canonical, *aliases = term_ids
-        defaults = argument_defaults([(name, key, topics[name]['defaults'][key], formats[name,key])
-                                      for name in uses], members, lang)
+        declarations = [(name, key, topics[name]['defaults'][key],
+                         dict(param, description=override, in_prose=[]) if override else param)
+                        for name, param in uses.items()]
+        description = argument_definition(declarations, members, lang, pandoc)
         rows.append(f'<dt><span class="argument-term">{anchors(aliases)}'
                     f'<code id="{canonical}" class="argument-anchor">{html.escape(key)}</code>'
-                    f'{"".join(badges)}</span></dt><dd>{defaults}{description}</dd>')
+                    f'{"".join(badges)}</span></dt><dd>{description}</dd>')
 
     def common(key, content):
         id_ = 'ref-' + key
@@ -455,33 +576,20 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
             f'{member_notes(uses, members, pandoc)}</dd>'
             for role, uses in roles.items()) + '</dl>'
 
-    details = markdown(article['details'], pandoc)
-    if plan.get('member_rules'):
-        rules = {}
-        for name in members:
-            text = locale['topics'][name]
-            rules[name] = '\n\n'.join(dict.fromkeys(filter(None, (text['details'], text['errors']))))
-        if rules_body := member_notes(rules, members, pandoc):
-            details += (f'<details class="reference-member-rules"><summary>{titles["member_rules"]}</summary>'
-                        + rules_body + '</details>')
     value = article.get('value')
     value_body = markdown(value, pandoc) if value else member_notes(
         {name: locale['topics'][name]['value'] for name in members}, members, pandoc)
 
     featured = plan['featured_examples']
     sample = article.get('example_intro', '')
-    example_body = (markdown(sample, pandoc) if sample else '') + ''.join(examples[name] for name in featured)
-    other = ''.join(examples[name] for name in members if name not in featured)
-    if other:
-        example_body += (f'<details class="reference-more-examples"><summary>{titles["more_examples"]}</summary>'
-                         + other + '</details>')
+    order = [*featured, *(name for name in members if name not in featured)]
+    example_body = (markdown(sample, pandoc) if sample else '') + ''.join(examples[name] for name in order)
 
     related = [topic_link(name, owners) for name in plan['related']]
     related.extend(link('https://ggplot2.tidyverse.org/reference/' + name + '.html', name + '() · ggplot2')
                    for name in members if topics[name]['native'])
     intro_aliases = anchors(prefix + 'ref-' + key for prefix in prefixes.values()
                             for key in ('purpose', 'description'))
-    error_aliases = anchors(prefix + 'ref-errors' for prefix in prefixes.values())
     body = (
         intro_aliases + markdown(article['intro'], pandoc) +
         section('ref-usage', titles['usage'],
@@ -489,7 +597,7 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
         common('arguments', f'<dl class="reference-arguments">{"".join(rows)}</dl>' if rows else '') +
         common('roles', roles_body) +
         common('value', value_body) +
-        common('details', error_aliases + details) +
+        section('ref-details', titles['details'], details) +
         section('ref-examples', titles['examples'], example_body) +
         common('related', '<ul>' + ''.join(f'<li>{item}</li>' for item in related) + '</ul>' if related else '')
     )
@@ -633,9 +741,9 @@ def prepare(root, pandoc):
                                            title=f'{name}() · {key}', keywords=f'{name} {key}',
                                            text=f'{param["format"]} {summary}', summary=summary,
                                            queries=[f'{name} {key}']))
-                    defaults = argument_defaults([(name, key, shared['defaults'][key], param['format'])
-                                                  for key in keys], [name], lang)
-                    rows.append(f'<dt>{", ".join(names)}</dt><dd>{defaults}{description}</dd>')
+                    declarations = [(name, key, shared['defaults'][key], param) for key in keys]
+                    description = argument_definition(declarations, [name], lang, pandoc)
+                    rows.append(f'<dt>{", ".join(names)}</dt><dd>{description}</dd>')
                 if rows:
                     add('arguments', f'<dl class="reference-arguments">{"".join(rows)}</dl>')
                 if shared['roles']:
@@ -644,6 +752,7 @@ def prepare(root, pandoc):
                     add('roles', f'<dl>{roles}</dl>')
                 add('value', markdown(text['value'], pandoc))
                 add('details', markdown(text['details'], pandoc))
+                search.append(rule_search(url, name, prefix+'ref-details', lang, text['intro'], text['details']))
                 if text['errors']:
                     add('errors', markdown(text['errors'], pandoc))
                 example_note = markdown(text['example_setup'],pandoc) if text['example_setup'] else ''

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "fa213d2134086fdbfcc20ea5b2f9f5518b6c6746db7c82dc626514a4f118290e",
+  "source_sha256": "0a058ce52c8c8d2b0f5efc9dc80271d8748e1fd090c3d9815948f950d624e150",
   "description": "按任务浏览，或输入函数名筛选索引。每篇文档列出同一主题中的函数，方便对照参数、运行示例并查看结果。 除注明文件或来源序列的例子外，绘图示例均使用直接构造的小型教学记录。A、B 等标识和相应数值用于说明这些例子。可以先看手里的一行数据写了什么：一条参考的全长、某条序列上的位置，还是两端各有坐标的一次匹配。进入相关函数页后，可以把第一份输入表、正文中的读图提示和实际输出对照起来。",
   "groups": {
     "construct": {
@@ -91,7 +91,7 @@
         }
       ],
       "value": "传入参考表时返回 ggchord 图对象。传入比对字符表时返回可编辑的直角坐标 ggplot，其中已登记字符与来源位置的对应关系。两种对象都可用 `+` 添加图层。",
-      "details": "在 `ggchord(data = ...)` 中提供完整参考表，或在空图上通过骨架图层声明参考。已提供图级参考时，骨架层可以绘制与之一致的子集。在空图上由多层骨架声明参考时，各层提供的完整参考表须一致。普通观测层可以提供自己的数据。使用继承数据时，读取的是传给 `ggchord(data = ...)` 的图级表。骨架层声明的表为坐标系提供参考，图级数据保持原值。\n\n传入参考表时，默认视图为弦图。未指定排列时，参考序列按 `accver` 排序。用 `layout_sequences(order = ...)` 设置序列路径的顺序，用 `layout_dotplot()` 分别排列点图的两条轴。\n\n普通视觉标度按美学通道跨图层训练。图层 ID 用于绑定和导出。用 `scale_for()` 指定参与标度训练的图层或轨带，用 `scales_ggchord()` 选用传统配色。\n\n把 `as_ggchord_alignment()` 生成的表传给 `ggchord(cells)`，即可建立带有比对列、序列标识和字符映射的直角坐标面板。图形也会登记字符到来源位置的对应关系，供 Fusion 放大或查询坐标。加上 `geom_residue()` 就能画出字符格。如果已有普通 ggplot，也可以显式映射这三项后使用同一图层。 参考图和字符图默认都使用米白色画布。",
+      "details": "在 `ggchord(data = ...)` 中提供完整参考表，或在空图上通过骨架图层声明参考。已提供图级参考时，骨架层可以绘制与之一致的子集。在空图上由多层骨架声明参考时，各层提供的完整参考表须一致。普通观测层可以提供自己的数据。使用继承数据时，读取的是传给 `ggchord(data = ...)` 的图级表。骨架层声明的表为坐标系提供参考，图级数据保持原值。\n\n传入参考表时，默认视图为弦图。未指定排列时，参考序列按 `accver` 排序。用 `layout_sequences(order = ...)` 设置序列路径的顺序，用 `layout_dotplot()` 分别排列点图的两条轴。\n\n普通视觉标度按美学通道跨图层训练。图层 ID 用于绑定和导出。用 `scale_for()` 指定参与标度训练的图层或轨带，用 `scales_ggchord()` 选用传统配色。\n\n将 `as_ggchord_alignment()` 的结果交给 `ggchord(cells)`，即可建立字符面板。默认采用 `ggplot2::coord_fixed(ratio = 1)`，一个比对列的宽度等于一行序列的高度。加上 `geom_residue()` 即可绘出字符。字符表与来源位置的对应关系已经登记，可用于位置查询和 Fusion。用参考表或字符表建立的 `ggchord()` 图都采用米白底。原生 `ggplot2::ggplot(cells)` 也能绘制同样的字符图层，并沿用自己的主题与坐标。",
       "errors": "参考长度、单位或拓扑互相冲突时会报错。构建图形需要完整参考，不能从特征或连接的端点推断序列全长。",
       "roles": [],
       "example_setup": "一行参考数据就把 A 的全长定为 100 bp。即使没有任何特征记录，骨架也能按这个长度绘制。"
@@ -151,27 +151,27 @@
       "intro": "把多个参考序列分配为圆周上的弧段，在共同参考框架中投影特征、轨道和两端关系。弧段顺序、长度模式、间隙与半径由 layout_sequences() 声明。\n\n从 A 沿连带的一侧走到 B，再沿另一侧回来，就找到了两个区间。序列坐标在弧线上；两条弧之间的空白没有碱基位置。",
       "arguments": [
         {
-          "format": "numeric(1)；默认 0",
+          "format": "numeric(1)",
           "description": "第一个正向参考方向的画布角度，单位度；0 指向右方，正角逆时针。允许任意有限值，按 360 度取等价方向。"
         },
         {
-          "format": "character；默认 \"counterclockwise\"",
+          "format": "character",
           "description": "\"clockwise\" 或 \"counterclockwise\"；定义正向参考框架。逐参考 orientation 再相对这个框架反转；不改变 biological strand。"
         },
         {
-          "format": "numeric(2) / NULL；默认 NULL",
+          "format": "numeric(2) / NULL",
           "description": "每轴可提供两个递增的有限值，或用 `NULL` 自动取限。视口限制使用投影后的坐标。选择源区间时使用布局或输入数据。"
         },
         {
-          "format": "logical；默认 FALSE",
+          "format": "logical",
           "description": "是否在未显式给定的视口边界增加 5% 显示留白；不扩大生物学参考长度。显式 xlim/ylim 的边界不再扩展。"
         },
         {
-          "format": "character；默认 \"on\"",
+          "format": "character",
           "description": "\"on\" 将绘制裁剪到面板视口，\"off\" 允许越界显示。不会移除来源记录或重算统计。"
         },
         {
-          "format": "character；默认 \"geometry\"",
+          "format": "character",
           "description": "用默认值 `\"geometry\"` 拟合图形几何，用 `\"labels\"` 将标签也纳入拟合，或用 `\"manual\"` 并同时给出 `xlim` 和 `ylim`。"
         }
       ],
@@ -186,27 +186,27 @@
       "intro": "把每个面板的一条参考序列投影为完整或带开口的圆形路径。适用于质粒、环状基因组和单序列环形注释；投影形状不自动证明来源具有环状生物学拓扑。\n\n在一条 100 bp 的环状参考上，从 100 再向前一步就回到 1。碰到某个特征分布在起始刻度两侧时，先看看它是否跨过了这条接缝。",
       "arguments": [
         {
-          "format": "numeric(1)；默认 0",
+          "format": "numeric(1)",
           "description": "从十二点方向逆时针量取的起始角度，单位为度。0° 将序列起点放在顶部。"
         },
         {
-          "format": "character；默认 \"clockwise\"",
+          "format": "character",
           "description": "\"clockwise\" 或 \"counterclockwise\"；定义正向参考框架。逐参考 orientation 再相对这个框架反转；不改变 biological strand。"
         },
         {
-          "format": "numeric(2) / NULL；默认 NULL",
+          "format": "numeric(2) / NULL",
           "description": "每轴可提供两个递增的有限值，或用 `NULL` 自动取限。视口限制使用投影后的坐标。选择源区间时使用布局或输入数据。"
         },
         {
-          "format": "logical；默认 FALSE",
+          "format": "logical",
           "description": "是否在未显式给定的视口边界增加 5% 显示留白；不扩大生物学参考长度。显式 xlim/ylim 的边界不再扩展。"
         },
         {
-          "format": "character；默认 \"on\"",
+          "format": "character",
           "description": "\"on\" 将绘制裁剪到面板视口，\"off\" 允许越界显示。不会移除来源记录或重算统计。"
         },
         {
-          "format": "character；默认 \"geometry\"",
+          "format": "character",
           "description": "用默认值 `\"geometry\"` 拟合图形几何，用 `\"labels\"` 将标签也纳入拟合，或用 `\"manual\"` 并同时给出 `xlim` 和 `ylim`。"
         }
       ],
@@ -221,27 +221,27 @@
       "intro": "将多条序列沿平行轴排列，显示区间特征与序列关系。排列顺序、行距、对齐、弯曲和显示反向由布局控制。\n\n要判断沿序列先遇到哪个特征，可以把序列排成平行的行。先分别读各行的刻度，再沿连带对照两端特征的先后顺序。",
       "arguments": [
         {
-          "format": "character；默认 \"x\"",
+          "format": "character",
           "description": "\"x\" 表示源位置沿水平参考路径递增，\"y\" 表示沿垂直参考路径递增；具体反向由 layout_sequences(orientation=...) 控制。"
         },
         {
-          "format": "numeric(1) / NULL；默认 NULL",
+          "format": "numeric(1) / NULL",
           "description": "画布 y 单位相对于 x 单位的显示比例。NULL 使用可用面板比例；正数固定比例。它不改变源单位，也不缩放物理 mm 厚度。"
         },
         {
-          "format": "numeric(2) / NULL；默认 NULL",
+          "format": "numeric(2) / NULL",
           "description": "每轴可提供两个递增的有限值，或用 `NULL` 自动取限。视口限制使用投影后的坐标。选择源区间时使用布局或输入数据。"
         },
         {
-          "format": "logical；默认 FALSE",
+          "format": "logical",
           "description": "是否在未显式给定的视口边界增加 5% 显示留白；不扩大生物学参考长度。显式 xlim/ylim 的边界不再扩展。"
         },
         {
-          "format": "character；默认 \"on\"",
+          "format": "character",
           "description": "\"on\" 将绘制裁剪到面板视口，\"off\" 允许越界显示。不会移除来源记录或重算统计。"
         },
         {
-          "format": "character；默认 \"geometry\"",
+          "format": "character",
           "description": "用默认值 `\"geometry\"` 拟合图形几何，用 `\"labels\"` 将标签也纳入拟合，或用 `\"manual\"` 并同时给出 `xlim` 和 `ylim`。"
         }
       ],
@@ -256,27 +256,27 @@
       "intro": "将多个参考序列从中心向外排列，显示真实的区间或点关系。序列默认沿直线排列，也可分别设置弯曲。\n\n每根辐条都有自己的尺子。先在一根辐条上找到带端，再去另一根读取对应区间。两根辐条之间的夹角不能用来读比对长度。",
       "arguments": [
         {
-          "format": "numeric(1)；默认 0",
+          "format": "numeric(1)",
           "description": "第一个正向参考方向的画布角度，单位度；0 指向右方，正角逆时针。允许任意有限值，按 360 度取等价方向。"
         },
         {
-          "format": "character；默认 \"clockwise\"",
+          "format": "character",
           "description": "\"clockwise\" 或 \"counterclockwise\"；定义正向参考框架。逐参考 orientation 再相对这个框架反转；不改变 biological strand。"
         },
         {
-          "format": "numeric(2) / NULL；默认 NULL",
+          "format": "numeric(2) / NULL",
           "description": "每轴可提供两个递增的有限值，或用 `NULL` 自动取限。视口限制使用投影后的坐标。选择源区间时使用布局或输入数据。"
         },
         {
-          "format": "logical；默认 FALSE",
+          "format": "logical",
           "description": "是否在未显式给定的视口边界增加 5% 显示留白；不扩大生物学参考长度。显式 xlim/ylim 的边界不再扩展。"
         },
         {
-          "format": "character；默认 \"on\"",
+          "format": "character",
           "description": "\"on\" 将绘制裁剪到面板视口，\"off\" 允许越界显示。不会移除来源记录或重算统计。"
         },
         {
-          "format": "character；默认 \"geometry\"",
+          "format": "character",
           "description": "用默认值 `\"geometry\"` 拟合图形几何，用 `\"labels\"` 将标签也纳入拟合，或用 `\"manual\"` 并同时给出 `xlim` 和 `ylim`。"
         }
       ],
@@ -291,27 +291,27 @@
       "intro": "将参考序列显示为两列对应的线性实例，query 端连接第一列，subject 端连接第二列。区间前沿宽度由真实端点决定；这不是表示守恒数量的多阶段 Sankey 流量图。\n\n从左列的查询区间沿带读到右列的目标区间。每端的带宽取自本端的跨度，两端可以宽窄不同。",
       "arguments": [
         {
-          "format": "character；默认 \"y\"",
+          "format": "character",
           "description": "\"y\" 使用左右两列、参考沿垂直方向；\"x\" 使用上下两行、参考沿水平方向。第一列/行承接 query，第二列/行承接 subject。"
         },
         {
-          "format": "numeric(1) / NULL；默认 NULL",
+          "format": "numeric(1) / NULL",
           "description": "画布 y 单位相对于 x 单位的显示比例。NULL 使用可用面板比例；正数固定比例。它不改变源单位，也不缩放物理 mm 厚度。"
         },
         {
-          "format": "numeric(2) / NULL；默认 NULL",
+          "format": "numeric(2) / NULL",
           "description": "每轴可提供两个递增的有限值，或用 `NULL` 自动取限。视口限制使用投影后的坐标。选择源区间时使用布局或输入数据。"
         },
         {
-          "format": "logical；默认 FALSE",
+          "format": "logical",
           "description": "是否在未显式给定的视口边界增加 5% 显示留白；不扩大生物学参考长度。显式 xlim/ylim 的边界不再扩展。"
         },
         {
-          "format": "character；默认 \"on\"",
+          "format": "character",
           "description": "\"on\" 将绘制裁剪到面板视口，\"off\" 允许越界显示。不会移除来源记录或重算统计。"
         },
         {
-          "format": "character；默认 \"geometry\"",
+          "format": "character",
           "description": "用默认值 `\"geometry\"` 拟合图形几何，用 `\"labels\"` 将标签也纳入拟合，或用 `\"manual\"` 并同时给出 `xlim` 和 `ylim`。"
         }
       ],
@@ -326,23 +326,23 @@
       "intro": "建立 query 与 subject 两条分段参考轴，使用 HSP 的四个端点绘制比对线段。参考排序与轴内反向由 layout_dotplot() 决定。\n\n点图的横轴和纵轴各表示一条序列。把一条线段的两端分别投到两条轴上，所得四个坐标就说明这次比对覆盖了哪两段序列。",
       "arguments": [
         {
-          "format": "numeric(1) / NULL；默认 1",
+          "format": "numeric(1) / NULL",
           "description": "y 轴一个源单位相对于 x 轴一个源单位的物理长度比。1 只表示数值单位等长；bp 与 aa 不同单位时不能据此宣称生物学长度等价。NULL 不固定比例。"
         },
         {
-          "format": "numeric(2) / NULL；默认 NULL",
+          "format": "numeric(2) / NULL",
           "description": "每轴可提供两个递增的有限值，或用 `NULL` 自动取限。视口限制使用投影后的坐标。选择源区间时使用布局或输入数据。"
         },
         {
-          "format": "logical；默认 FALSE",
+          "format": "logical",
           "description": "是否在未显式给定的视口边界增加 5% 显示留白；不扩大生物学参考长度。显式 xlim/ylim 的边界不再扩展。"
         },
         {
-          "format": "character；默认 \"on\"",
+          "format": "character",
           "description": "\"on\" 将绘制裁剪到面板视口，\"off\" 允许越界显示。不会移除来源记录或重算统计。"
         },
         {
-          "format": "character；默认 \"geometry\"",
+          "format": "character",
           "description": "用默认值 `\"geometry\"` 拟合图形几何，用 `\"labels\"` 将标签也纳入拟合，或用 `\"manual\"` 并同时给出 `xlim` 和 `ylim`。"
         }
       ],
@@ -365,7 +365,7 @@
       "details": "1. 本页记录原生 ggplot2 签名及其在 ggchord 图中的集成规则。\n\n2. 完整参考先于分面登记；分面仅确定成员，不能从本面板观察端点重新推断参考长度。缺少分面字段的参考或图层按正常分面规则重复。\n\n3. 六类 Coord 支持 scales=\"fixed\"；自由原生轴只对 Dotplot 有意义。路径类Coord的轨道值自由范围用 scale_y_continuous(domain=\"panel\")。\n\n4. Circular要求每面板恰有一个有效参考。用明确的参考分面字段（例如accver）满足此条件，不从基因数据碰巧出现的ID猜参考。\n\n5. Facet组织同一构图规则的数据子集；不同Coord/独立图的数据组合用ggchord_fusion。",
       "errors": "- Circular单面板内存在多于一条有效参考。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "把两条参考箭头放在同一面板中，便于比较长度。"
     },
     "facet_wrap": {
       "title": "把分组面板排成网格",
@@ -487,22 +487,22 @@
       "details": "1. 本页记录原生 ggplot2 签名及其在 ggchord 图中的集成规则。\n\n2. 完整参考先于分面登记；分面仅确定成员，不能从本面板观察端点重新推断参考长度。缺少分面字段的参考或图层按正常分面规则重复。\n\n3. 六类 Coord 支持 scales=\"fixed\"；自由原生轴只对 Dotplot 开放，且必须使用 coord_dotplot(ratio=NULL)。路径类 Coord 的轨道值自由范围用 scale_y_continuous(domain=\"panel\")。这是待实现的集成合同。\n\n4. Circular要求每面板恰有一个有效参考。用明确的参考分面字段（例如accver）满足此条件，不从基因数据碰巧出现的ID猜参考。\n\n5. Facet组织同一构图规则的数据子集；不同Coord/独立图的数据组合用ggchord_fusion。\n\n6. margins合并的Circular面板若包含多条参考仍报错；不能忽略该限制。",
       "errors": "- 自由轴与Coord不兼容。\n\n- 总计面板不满足该Coord参考数量要求。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "每个样本占一列，对照两列可以看出各自的区间位于参考 A 的哪里。"
     },
     "layout_sequences": {
       "title": "声明参考路径的排列与显示实例",
       "intro": "在唯一的完整参考基础上声明顺序、显示反向、路径间隔、半径、线性对齐和窗口实例。此对象不接收观察数据，不推断完整长度，不改变科学统计的计算域。",
       "arguments": [
         {
-          "format": "character / NULL；默认 NULL",
+          "format": "character / NULL",
           "description": "显示参考或窗口实例的完整顺序。NULL 按参考 accver 的稳定规范顺序；有 windows 时按其 instance_id 稳定顺序。显式 order 必须恰好列出本次显示集合，不通过省略 ID 隐式筛数据。"
         },
         {
-          "format": "±1 配置；默认 1",
+          "format": "±1 配置",
           "description": "逐参考的显示反向；标量、按 source 命名向量或 list(source=...,instance=...)。未知/重复键报错。不能使用 'auto'；证据推断用 suggest_sequence_layout()。"
         },
         {
-          "format": "character；默认 \"proportional\"",
+          "format": "character",
           "description": "\"proportional\" 保留同单位参考的长度比例；\"equal\" 让每个参考/窗口占相同显示长度。equal 不改变源坐标，只使跨参考统一物理长度尺失效。"
         },
         {
@@ -557,15 +557,15 @@
       "intro": "分别选择并排序 query 和 subject 轴上的参考序列，配置各自显示反向及源单位间隔。保留每条轴与原始来源之间的可逆映射。\n\n在一条轴上把 A 排在 B 前面，两者之间留出的空隙用来分隔两段坐标。读比对端点时要找到它落入的那段参考。",
       "arguments": [
         {
-          "format": "character / NULL；默认 NULL",
+          "format": "character / NULL",
           "description": "对应轴的参考ID顺序。NULL使用完整权威参考的规范顺序；显式向量可以选择一个明确子集，各ID仅出现一次。被排除端点不参与显示并在报告记录，不重新定义原参考长度。"
         },
         {
-          "format": "±1 / 命名向量；默认1",
+          "format": "±1 / 命名向量",
           "description": "1 表示正向显示，-1 表示反向显示。两轴独立设置，每轴可用单值、按参考标识命名的向量或按该轴顺序给每条参考一个值。"
         },
         {
-          "format": "非负数值 / 命名向量；默认0",
+          "format": "非负数值 / 命名向量",
           "description": "同一轴上某条参考之后的间隔，以轴的 bp 或 aa 为单位。可用单值、按参考标识命名的向量或按该轴参考顺序排列的值。"
         }
       ],
@@ -588,7 +588,7 @@
           "description": "包含q/s参考、四端点及方向证据。已知同向/反向证据用于orientation建议；未知方向仍可用于邻近/连通性信息，但不能被伪造为正链。"
         },
         {
-          "format": "character / NULL；默认NULL",
+          "format": "character / NULL",
           "description": "NULL允许根据关系权重建议顺序；显式完整顺序则锁定排序，只建议相对方向。平局按规范ID顺序确定，输入行重排不改变结果。"
         },
         {
@@ -596,11 +596,11 @@
           "description": "显示正向的锚参考；NULL使用最终建议顺序的第一条。必须是参考表中的ID。它设定显示框架，不声称生物学正链。"
         },
         {
-          "format": "character(1)；默认\"aligned_length\"",
+          "format": "character(1)",
           "description": "\"count\"每条关系权重1；\"aligned_length\"使用两端闭区间长度的较小值，要求两端单位相同；其他字符串明确指向非负有限权重列。不得根据pident列存在自动选择它。"
         },
         {
-          "format": "numeric(1)；默认0.1",
+          "format": "numeric(1)",
           "description": "方向翻转所需的最小支持不平衡度abs(forward-reverse)/(forward+reverse)，范围[0,1]。平局或没有支持始终标为未解决，而非凭阈值0任意翻转。"
         }
       ],
@@ -608,7 +608,7 @@
       "details": "1. 相冲突或不足的证据在evidence中显式记录；未解决参考保留+1显示方向，并标记unresolved，不能称为预测了其生物学strand。\n\n2. 本函数不隐含focus、过滤、对齐或构建HSP，也不改变旧图对象。将建议应用到图需要显式添加返回的Layout。\n\n3. 建议顺序是确定性的显示启发式。反向HSP计数和source_members不因方向建议发生变化。",
       "errors": "- order不完整、reference未知、权重列缺失或含负数。\n\n- aligned_length模式的两端单位不可比较。\n\n- min_support超出[0,1]。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "A 与 C 有两条匹配，B 与 C 有一条。查看按匹配条数加权后建议的排列。"
     },
     "geom_seq": {
       "title": "绘制参考序列骨架",
@@ -616,7 +616,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -648,7 +652,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -674,7 +678,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -706,7 +714,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -732,7 +740,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -756,7 +768,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -782,7 +794,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -810,7 +826,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -839,7 +855,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -859,7 +879,7 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
+          "description": "可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
         },
         {
           "format": "相容 Position 或省略",
@@ -875,7 +895,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -905,7 +925,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -921,7 +945,7 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
+          "description": "可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
         },
         {
           "format": "相容 Position 或省略",
@@ -937,7 +961,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -967,7 +991,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -983,7 +1011,7 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
+          "description": "可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
         },
         {
           "format": "相容 Position 或省略",
@@ -999,7 +1027,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1029,7 +1057,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1045,7 +1077,7 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
+          "description": "可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
         },
         {
           "format": "相容 Position 或省略",
@@ -1053,7 +1085,7 @@
         },
         {
           "format": "[0, 1] 范围内的数值 / 映射的视觉属性",
-          "description": "默认 0.25；该快捷式的可覆盖透明度默认。显式 alpha 固定值覆盖映射，省略时映射仍可生效。"
+          "description": "该快捷式的可覆盖透明度默认。显式 alpha 固定值覆盖映射，省略时映射仍可生效。"
         },
         {
           "format": "具名参数",
@@ -1065,7 +1097,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1095,7 +1127,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1139,7 +1175,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1177,7 +1213,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1221,7 +1261,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1250,7 +1290,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1294,7 +1338,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1323,7 +1367,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1339,7 +1387,7 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；输出须保留点位身份和规范来源坐标。"
+          "description": "输出须保留点位身份和规范来源坐标。"
         },
         {
           "format": "相容 Position 或省略",
@@ -1355,7 +1403,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1384,7 +1432,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1400,7 +1452,7 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；输出须保留点位身份和规范来源坐标。"
+          "description": "输出须保留点位身份和规范来源坐标。"
         },
         {
           "format": "相容 Position 或省略",
@@ -1416,7 +1468,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1449,7 +1501,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1457,7 +1513,7 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；绑定时仅支持 identity，独立标签 Stat 必须输出点位与标签角色。"
+          "description": "绑定时仅支持 identity，独立标签 Stat 必须输出点位与标签角色。"
         },
         {
           "format": "auto_anchor() / 单个字符串 / NULL",
@@ -1489,7 +1545,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1518,7 +1574,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1526,7 +1586,7 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；只能使用明确输出 qaccver/qpos/saccver/spos 的点关系 Stat。"
+          "description": "只能使用明确输出 qaccver/qpos/saccver/spos 的点关系 Stat。"
         },
         {
           "format": "相容 Position 或省略",
@@ -1546,7 +1606,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1574,7 +1634,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1582,7 +1646,7 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；可选 link_bundle 或 link_density 等输出规范区间关系的 Stat。Stat 的 bins/min_bundle 等通过 ... 明确传入。"
+          "description": "可选 link_bundle 或 link_density 等输出规范区间关系的 Stat。Stat 的 bins/min_bundle 等通过 ... 明确传入。"
         },
         {
           "format": "相容 Position 或省略",
@@ -1606,7 +1670,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1647,7 +1711,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1671,7 +1739,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1698,56 +1766,102 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 把单元表中的列映射到视觉属性。默认 `NULL` 表示本层没有新增映射。局部映射可覆盖继承的同名属性；如果在图层里显式指定了固定样式，则以固定值为准。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "真实字符单元表、函数或 NULL；在普通 ggplot 中 NULL 继承图级字符数据。可以是 as_ggchord_alignment/read_aligned_fasta 的结果，必须保留真实 symbol、alignment_column、来源和 gap 元数据。"
+          "description": "提供比对单元数据框，或返回该数据框的函数。默认 `NULL` 使用图级数据。`as_ggchord_alignment()` 和 `read_aligned_fasta()` 返回的表保留了这些图层使用的字母、比对列、来源位置与空位。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "character(1)",
-          "description": "text、tile 或 tile_text，默认 tile_text；选择同一真实单元的文字、填充矩形或组合。"
+          "description": "用一个字符串选择画法。默认 `\"tile_text\"` 在色块上画字母；`\"text\"` 只画字母，`\"tile\"` 只画色块。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "character(1)",
-          "description": "默认 tile；tile、hide 或 error。文字无法在最终物理单元中容纳时，tile 保留/绘制单元色块而省略文字，hide 仅省略文字，error 中止并要求增加图宽/高度或改字号。tile 表示已明确选择的显示降级，必须写入导出状态。"
+          "description": "用一个字符串指定绘制时字母放不进格子的处理方式。`\"tile\"` 保留色块或用色块代替字母；`\"hide\"` 省略该字母，保留原本就要绘制的色块；`\"error\"` 停止绘图，便于增大面板或减小字号。该参数仅用于绘制文字时。",
+          "in_prose": [
+            "format"
+          ]
         },
         {
           "format": "正整数 / NULL",
-          "description": "每显示行的最大对齐列数；NULL 不换行。按最小已显示对齐列作为起点，所有序列共享换行边界；不截断来源字符。"
+          "description": "用正整数指定每行容纳多少个比对列。从显示的第一列开始计算，所有序列在相同位置换行。默认 `NULL` 让每条序列各占一行。换行保留原来的来源位置。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "使用 identity Stat 绘制输入的比对单元。"
+          "description": "使用默认的 `\"identity\"` 或 identity Stat，直接把输入的每行记录画成一格。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "使用 identity Position 保留比对单元的位置。"
+          "description": "使用默认的 `\"identity\"` 或 identity Position，让每个单元保留在自己的比对列。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "具名参数",
-          "description": "文字 size=3（mm）、colour=\"black\"、family=\"mono\"、fontface=\"plain\"、alpha=1；tile 的 fill=\"grey95\"、cell_colour=NA、cell_linewidth=0.2 mm。text 且 overflow 不是 tile 时不接受显式 fill/cell_*；tile 专用几何不接受显式文字 size/family/fontface 或 overflow。"
+          "description": "按名称为实际绘制的元素指定样式。文字可设 `size`、`colour`、`family`、`fontface` 和 `lineheight`；色块可设 `fill`、`cell_colour` 和 `cell_linewidth`。文字层使用色块作为显示后备时也可设色块样式。只画色块的图层只接受相应的样式。\n\n文字初始为 3 mm 的黑色粗体等宽字，未指定字号时会随格子放大。默认边框色为 `#64566F`，宽 0.24 mm。注册了单一字母表的字符面板可按字母给色块着色；普通 ggplot 中未映射填充的色块使用 `grey95`。默认不透明度为 1。",
+          "in_prose": [
+            "format"
+          ]
         },
         {
           "format": "logical",
-          "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
+          "description": "默认 `FALSE` 会在 ggplot2 移除缺失观测时提示。设为 `TRUE` 可静默移除这些观测。违反数据契约的错误仍会中止绘图。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "默认 `FALSE` 不让该层提供图例键。设为 `TRUE` 可请求图例键，`NA` 让映射决定，也可以用按视觉属性命名的逻辑向量分别控制。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical",
-          "description": "TRUE 合并图级 aes；FALSE 仅使用局部 aes 和该 Geom 公开的规范角色默认。即使显式给 data，默认也仍然继承映射；缺列不自动从参考表连接补齐。"
+          "description": "默认 `TRUE` 合并图级与局部映射，并在本层数据上求值。设为 `FALSE` 时使用局部映射及图层的默认单元坐标。若另给数据表，映射用到的列也需要存在于该表中。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "auto_id() / 单个字符串 / NULL / NA",
-          "description": "使用字符串 ID 可在导出时选择此残基层。原生笛卡尔字符面板沿用 ggplot2 的普通标度。"
+          "description": "如需在导出时指定本层，可给它一个唯一的非空字符串名称。默认的 `auto_id()` 在图内分配标识；`NULL` 和 `NA` 也表示自动命名。字符面板使用普通 ggplot2 标度。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         }
       ],
       "value": "一个可加到字符面板上的 ggplot2 图层。",
-      "details": "用 `ggchord(cells)` 起图即可在已登记的直角坐标面板中使用字符表的比对列、序列行和符号。缺口占一个比对列，来源位置为 NA。`line_width` 改变显示的行数，原来的比对列和来源位置仍然保留。普通 ggplot 也可以显式映射这些字段；如需在 Fusion 中追踪该图的来源区间，可为它登记字符表。\n\n省略字号及其映射时，字符大小随输出画布上格子的实际尺寸调整。格内放不下可读字符时，按 overflow 的设置处理。显式字号或字号映射优先。如果登记的字符表使用同一字母表，省略填色会采用该字母表的配色。可以显式映射填色、设置固定颜色或提供自己的标度。",
-      "errors": "- 非 Cartesian 或非 identity/reverse 位置变换，移动注册单元的 Position。\n\n- 非真实单字符输入、gap 元数据冲突或重复的同一行/列单元。\n\n- 在指定设备下不可读且 overflow=\"error\"；同一字符面板多层换行规则冲突。",
+      "details": "输入表每行是一条实际观察到的字符记录。横向位置取比对列，纵向位置取序列所在行，格内文字取字符本身。空位占一个比对列，来源位置为 NA。`line_width` 控制显示时的换行，原比对列及来源位置均保留。\n\n`ggchord(cells)` 默认使用 `ggplot2::coord_fixed(ratio = 1)`，每格都是正方形。换成 `ggplot2::coord_cartesian()` 可让格子随面板伸缩成矩形，也可指定其他固定比例。原生 ggplot 同样能添加这一图层。若要在 Fusion 中连接来源区间，先用 `register_ggchord_alignment()` 登记该图。`coord_chord()`、`coord_collinear()`、`coord_radial_synteny()`、`coord_sankey()`、`coord_circular()` 和 `coord_dotplot()` 分别作用于独立的参考序列图。可用 Fusion 将相应的参考序列图连接到字符面板。\n\n省略字号及其映射时，字符大小随输出画布上格子的实际尺寸调整。格内放不下可读字符时，按 overflow 的设置处理。显式字号或字号映射优先。如果登记的字符表使用同一字母表，省略填色会采用该字母表的配色。可以显式映射填色、设置固定颜色或提供自己的标度。",
+      "errors": "使用已登记的直角坐标面板，或在普通直角坐标 ggplot 中显式指定格子的映射。",
       "roles": [
         "单元所在对齐列和序列行；未映射时唯一默认约定为 x=alignment_column、y=accver。",
         "真实残基字符；默认 symbol。不能由 HSP 插值生成。",
@@ -1766,59 +1880,101 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 把单元表中的列映射到视觉属性。默认 `NULL` 表示本层没有新增映射。局部映射可覆盖继承的同名属性；如果在图层里显式指定了固定样式，则以固定值为准。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "真实字符单元表、函数或 NULL；在普通 ggplot 中 NULL 继承图级字符数据。可以是 as_ggchord_alignment/read_aligned_fasta 的结果，必须保留真实 symbol、alignment_column、来源和 gap 元数据。"
+          "description": "提供比对单元数据框，或返回该数据框的函数。默认 `NULL` 使用图级数据。`as_ggchord_alignment()` 和 `read_aligned_fasta()` 返回的表保留了这些图层使用的字母、比对列、来源位置与空位。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "character(1)",
-          "description": "默认 hide；tile、hide 或 error。文字无法在最终物理单元中容纳时，tile 保留/绘制单元色块而省略文字，hide 仅省略文字，error 中止并要求增加图宽/高度或改字号。tile 表示已明确选择的显示降级，必须写入导出状态。"
+          "description": "用一个字符串指定绘制时字母放不进格子的处理方式。`\"tile\"` 保留色块或用色块代替字母；`\"hide\"` 省略该字母，保留原本就要绘制的色块；`\"error\"` 停止绘图，便于增大面板或减小字号。该参数仅用于绘制文字时。",
+          "in_prose": [
+            "format"
+          ]
         },
         {
           "format": "正整数 / NULL",
-          "description": "每显示行的最大对齐列数；NULL 不换行。按最小已显示对齐列作为起点，所有序列共享换行边界；不截断来源字符。"
+          "description": "用正整数指定每行容纳多少个比对列。从显示的第一列开始计算，所有序列在相同位置换行。默认 `NULL` 让每条序列各占一行。换行保留原来的来源位置。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "使用 identity Stat 绘制输入的比对单元。"
+          "description": "使用默认的 `\"identity\"` 或 identity Stat，直接把输入的每行记录画成一格。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "使用 identity Position 保留比对单元的位置。"
+          "description": "使用默认的 `\"identity\"` 或 identity Position，让每个单元保留在自己的比对列。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "具名参数",
-          "description": "文字 size=3（mm）、colour=\"black\"、family=\"mono\"、fontface=\"plain\"、alpha=1；tile 的 fill=\"grey95\"、cell_colour=NA、cell_linewidth=0.2 mm。text 且 overflow 不是 tile 时不接受显式 fill/cell_*；tile 专用几何不接受显式文字 size/family/fontface 或 overflow。"
+          "description": "按名称为实际绘制的元素指定样式。文字可设 `size`、`colour`、`family`、`fontface` 和 `lineheight`；色块可设 `fill`、`cell_colour` 和 `cell_linewidth`。文字层使用色块作为显示后备时也可设色块样式。只画色块的图层只接受相应的样式。\n\n文字初始为 3 mm 的黑色粗体等宽字，未指定字号时会随格子放大。默认边框色为 `#64566F`，宽 0.24 mm。注册了单一字母表的字符面板可按字母给色块着色；普通 ggplot 中未映射填充的色块使用 `grey95`。默认不透明度为 1。",
+          "in_prose": [
+            "format"
+          ]
         },
         {
           "format": "logical",
-          "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
+          "description": "默认 `FALSE` 会在 ggplot2 移除缺失观测时提示。设为 `TRUE` 可静默移除这些观测。违反数据契约的错误仍会中止绘图。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "默认 `FALSE` 不让该层提供图例键。设为 `TRUE` 可请求图例键，`NA` 让映射决定，也可以用按视觉属性命名的逻辑向量分别控制。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical",
-          "description": "TRUE 合并图级 aes；FALSE 仅使用局部 aes 和该 Geom 公开的规范角色默认。即使显式给 data，默认也仍然继承映射；缺列不自动从参考表连接补齐。"
+          "description": "默认 `TRUE` 合并图级与局部映射，并在本层数据上求值。设为 `FALSE` 时使用局部映射及图层的默认单元坐标。若另给数据表，映射用到的列也需要存在于该表中。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "auto_id() / 单个字符串 / NULL / NA",
-          "description": "使用字符串 ID 可在导出时选择此残基层。原生笛卡尔字符面板沿用 ggplot2 的普通标度。"
+          "description": "如需在导出时指定本层，可给它一个唯一的非空字符串名称。默认的 `auto_id()` 在图内分配标识；`NULL` 和 `NA` 也表示自动命名。字符面板使用普通 ggplot2 标度。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         }
       ],
       "value": "一个可加到字符面板上的 ggplot2 图层。",
-      "details": "用 `ggchord(cells)` 起图即可在已登记的直角坐标面板中使用字符表的比对列、序列行和符号。缺口占一个比对列，来源位置为 NA。`line_width` 改变显示的行数，原来的比对列和来源位置仍然保留。普通 ggplot 也可以显式映射这些字段；如需在 Fusion 中追踪该图的来源区间，可为它登记字符表。\n\n省略字号及其映射时，字符大小随输出画布上格子的实际尺寸调整。格内放不下可读字符时，按 overflow 的设置处理。显式字号或字号映射优先。",
-      "errors": "- 非 Cartesian 或非 identity/reverse 位置变换，移动注册单元的 Position。\n\n- 非真实单字符输入、gap 元数据冲突或重复的同一行/列单元。\n\n- 在指定设备下不可读且 overflow=\"error\"；同一字符面板多层换行规则冲突。",
+      "details": "输入表每行是一条实际观察到的字符记录。横向位置取比对列，纵向位置取序列所在行，格内文字取字符本身。空位占一个比对列，来源位置为 NA。`line_width` 控制显示时的换行，原比对列及来源位置均保留。\n\n`ggchord(cells)` 默认使用 `ggplot2::coord_fixed(ratio = 1)`，每格都是正方形。换成 `ggplot2::coord_cartesian()` 可让格子随面板伸缩成矩形，也可指定其他固定比例。原生 ggplot 同样能添加这一图层。若要在 Fusion 中连接来源区间，先用 `register_ggchord_alignment()` 登记该图。\n\n省略字号及其映射时，字符大小随输出画布上格子的实际尺寸调整。格内放不下可读字符时，按 overflow 的设置处理。显式字号或字号映射优先。",
+      "errors": "每个非缺口格内需要一个实际观测到的字符。",
       "roles": [
         "单元所在对齐列和序列行；未映射时唯一默认约定为 x=alignment_column、y=accver。",
         "真实残基字符；默认 symbol。不能由 HSP 插值生成。",
         "单元填充；需显式 aes(fill=symbol) 或固定值，不自动猜 alphabet 配色。",
         "文字及单元外观；colour 为文字颜色，边界使用明确 cell_colour。"
       ],
-      "example_setup": "",
+      "example_setup": "以字母显示两条 DNA，每行容纳两个比对列。缺口也占一列。",
       "example_steps": [
         "先读两条记录。A 中的缺口占一个比对列，来源位置是 NA。缺口后面的字母仍有自己的来源位置。",
         "每行读两个比对列。原来的第 3 列出现在这条记录的第二行开头。"
@@ -1830,55 +1986,94 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 把单元表中的列映射到视觉属性。默认 `NULL` 表示本层没有新增映射。局部映射可覆盖继承的同名属性；如果在图层里显式指定了固定样式，则以固定值为准。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "真实字符单元表、函数或 NULL；在普通 ggplot 中 NULL 继承图级字符数据。可以是 as_ggchord_alignment/read_aligned_fasta 的结果，必须保留真实 symbol、alignment_column、来源和 gap 元数据。"
+          "description": "提供比对单元数据框，或返回该数据框的函数。默认 `NULL` 使用图级数据。`as_ggchord_alignment()` 和 `read_aligned_fasta()` 返回的表保留了这些图层使用的字母、比对列、来源位置与空位。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "正整数 / NULL",
-          "description": "每显示行的最大对齐列数；NULL 不换行。按最小已显示对齐列作为起点，所有序列共享换行边界；不截断来源字符。"
+          "description": "用正整数指定每行容纳多少个比对列。从显示的第一列开始计算，所有序列在相同位置换行。默认 `NULL` 让每条序列各占一行。换行保留原来的来源位置。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "使用 identity Stat 绘制输入的比对单元。"
+          "description": "使用默认的 `\"identity\"` 或 identity Stat，直接把输入的每行记录画成一格。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "使用 identity Position 保留比对单元的位置。"
+          "description": "使用默认的 `\"identity\"` 或 identity Position，让每个单元保留在自己的比对列。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "具名参数",
-          "description": "文字 size=3（mm）、colour=\"black\"、family=\"mono\"、fontface=\"plain\"、alpha=1；tile 的 fill=\"grey95\"、cell_colour=NA、cell_linewidth=0.2 mm。text 且 overflow 不是 tile 时不接受显式 fill/cell_*；tile 专用几何不接受显式文字 size/family/fontface 或 overflow。"
+          "description": "按名称为实际绘制的元素指定样式。文字可设 `size`、`colour`、`family`、`fontface` 和 `lineheight`；色块可设 `fill`、`cell_colour` 和 `cell_linewidth`。文字层使用色块作为显示后备时也可设色块样式。只画色块的图层只接受相应的样式。\n\n文字初始为 3 mm 的黑色粗体等宽字，未指定字号时会随格子放大。默认边框色为 `#64566F`，宽 0.24 mm。注册了单一字母表的字符面板可按字母给色块着色；普通 ggplot 中未映射填充的色块使用 `grey95`。默认不透明度为 1。",
+          "in_prose": [
+            "format"
+          ]
         },
         {
           "format": "logical",
-          "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
+          "description": "默认 `FALSE` 会在 ggplot2 移除缺失观测时提示。设为 `TRUE` 可静默移除这些观测。违反数据契约的错误仍会中止绘图。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "默认 `FALSE` 不让该层提供图例键。设为 `TRUE` 可请求图例键，`NA` 让映射决定，也可以用按视觉属性命名的逻辑向量分别控制。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical",
-          "description": "TRUE 合并图级 aes；FALSE 仅使用局部 aes 和该 Geom 公开的规范角色默认。即使显式给 data，默认也仍然继承映射；缺列不自动从参考表连接补齐。"
+          "description": "默认 `TRUE` 合并图级与局部映射，并在本层数据上求值。设为 `FALSE` 时使用局部映射及图层的默认单元坐标。若另给数据表，映射用到的列也需要存在于该表中。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "auto_id() / 单个字符串 / NULL / NA",
-          "description": "使用字符串 ID 可在导出时选择此残基层。原生笛卡尔字符面板沿用 ggplot2 的普通标度。"
+          "description": "如需在导出时指定本层，可给它一个唯一的非空字符串名称。默认的 `auto_id()` 在图内分配标识；`NULL` 和 `NA` 也表示自动命名。字符面板使用普通 ggplot2 标度。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         }
       ],
       "value": "一个可加到字符面板上的 ggplot2 图层。",
-      "details": "用 `ggchord(cells)` 起图即可在已登记的直角坐标面板中使用字符表的比对列、序列行和符号。缺口占一个比对列，来源位置为 NA。`line_width` 改变显示的行数，原来的比对列和来源位置仍然保留。普通 ggplot 也可以显式映射这些字段；如需在 Fusion 中追踪该图的来源区间，可为它登记字符表。\n\n如果登记的字符表使用同一字母表，省略填色会采用该字母表的配色。可以显式映射填色、设置固定颜色或提供自己的标度。色块只显示颜色，保留的字符仍用于核对来源记录。",
-      "errors": "- 非 Cartesian 或非 identity/reverse 位置变换，移动注册单元的 Position。\n\n- 非真实单字符输入、gap 元数据冲突或重复的同一行/列单元。\n\n- 在指定设备下不可读且 overflow=\"error\"；同一字符面板多层换行规则冲突。",
+      "details": "输入表每行是一条实际观察到的字符记录。横向位置取比对列，纵向位置取序列所在行，格内文字取字符本身。空位占一个比对列，来源位置为 NA。`line_width` 控制显示时的换行，原比对列及来源位置均保留。\n\n`ggchord(cells)` 默认使用 `ggplot2::coord_fixed(ratio = 1)`，每格都是正方形。换成 `ggplot2::coord_cartesian()` 可让格子随面板伸缩成矩形，也可指定其他固定比例。原生 ggplot 同样能添加这一图层。若要在 Fusion 中连接来源区间，先用 `register_ggchord_alignment()` 登记该图。\n\n如果登记的字符表使用同一字母表，省略填色会采用该字母表的配色。可以显式映射填色、设置固定颜色或提供自己的标度。色块只显示颜色，保留的字符仍用于核对来源记录。",
+      "errors": "字号等文字参数用于绘制字符的图层。",
       "roles": [
         "单元所在对齐列和序列行；未映射时唯一默认约定为 x=alignment_column、y=accver。",
         "真实残基字符；默认 symbol。不能由 HSP 插值生成。",
         "单元填充与透明度；纯 tile 不消费文字 size/family/fontface/angle。",
         "单元边界的明确视觉属性。"
       ],
-      "example_setup": "",
+      "example_setup": "按 DNA 字符给格子着色，对照两行在缺口那一列的颜色。",
       "example_steps": [
         "先读两条记录。A 中的缺口占一个比对列，来源位置是 NA。缺口后面的字母仍有自己的来源位置。",
         "用这张表画字符格。在两条序列中分别找到比对第 3 列，对照刚才打印出的两个符号。"
@@ -1922,7 +2117,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -1952,7 +2147,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1960,11 +2159,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
           "format": "Position / character",
-          "description": "默认 identity；使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
         },
         {
           "format": "字符串或 NULL",
@@ -1980,7 +2179,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -2009,7 +2208,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2017,11 +2220,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
           "format": "Position / character",
-          "description": "默认 identity；使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
         },
         {
           "format": "字符串或 NULL",
@@ -2037,7 +2240,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -2066,7 +2269,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2074,11 +2281,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
           "format": "Position / character",
-          "description": "默认 identity；使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
         },
         {
           "format": "字符串或 NULL",
@@ -2094,7 +2301,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -2123,7 +2330,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2131,11 +2342,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
           "format": "Position / character",
-          "description": "默认 identity；使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
         },
         {
           "format": "字符串或 NULL",
@@ -2151,7 +2362,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -2180,7 +2391,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2188,11 +2403,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
           "format": "Position / character",
-          "description": "默认 stack；使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
         },
         {
           "format": "字符串或 NULL",
@@ -2208,7 +2423,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -2237,7 +2452,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2245,11 +2464,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 count；显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
           "format": "Position / character",
-          "description": "默认 stack；使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
         },
         {
           "format": "字符串或 NULL",
@@ -2265,7 +2484,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -2294,7 +2513,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2302,11 +2525,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
           "format": "Position / character",
-          "description": "默认 stack；使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
         },
         {
           "format": "字符串或 NULL",
@@ -2322,7 +2545,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -2351,7 +2574,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2359,11 +2586,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
           "format": "Position / character",
-          "description": "默认 identity；使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
         },
         {
           "format": "字符串或 NULL",
@@ -2379,7 +2606,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -2408,7 +2635,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2416,11 +2647,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "默认 identity；显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
           "format": "Position / character",
-          "description": "默认 identity；使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
         },
         {
           "format": "字符串或 NULL",
@@ -2436,7 +2667,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -2584,7 +2815,7 @@
         },
         {
           "format": "正整数",
-          "description": "默认 2；换行后的最大行数，不接受截断后冒充完整内容。无法满足时产生受约束的排版失败/隐藏状态。"
+          "description": "换行后的最大行数，不接受截断后冒充完整内容。无法满足时产生受约束的排版失败/隐藏状态。"
         },
         {
           "format": "正的物理尺寸",
@@ -2599,22 +2830,22 @@
       "details": "标签可依次尝试本体允许区、锚点附近，或圆形参考内外的空位。回退时保留原标签身份及源锚点。邻近模式的搜索范围有限。候选度量考虑文字、边距及文字框。所有允许区域尝试完毕后，按重叠策略决定最终状态。\n\n自动环形特征标签在 side=\"both\" 时优先选择本体的向心一侧。非最内侧质粒特征道的向心标签可按声明使用本体及紧邻的内侧道间，整段文字须完全位于选中的区域。实排放不下时，本体布局可拓宽道间并重新排字，再按溢出设置处理。拥挤处文字可沿弧错位；若能改善布局，自动引线可先向圆心再转向一次。显式首选圈外的标签共用外围队列，自动外围引线至多一个折点。切点的长引线可在队列内缩短，保留原锚点与顺序。",
       "errors": "列排要求圈外区域。圈内及圈外需要径向参考框架。本体内摆放需要绑定可测量本体。显式布局只使用指定的区域及回退顺序。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "相邻基因的名称会争用空间。沿引线可把移开的标签对应回各自的基因。"
     },
     "stat_coverage": {
       "title": "计算闭区间窗口的覆盖比例与平均深度",
       "intro": "将源区间聚合到明确窗口，分别计算不重复的覆盖长度和保留重叠次数的总深度。窗口、分母、来源成员及度量单位均是公开统计结果。\n\n把每个观测区间涂在尺上，再看其中一个窗口。问覆盖比例时，一处碱基涂两次也只占一个位置；问深度时，两次覆盖都要算。",
       "arguments": [
         {
-          "format": "aes / NULL；默认NULL",
+          "format": "aes / NULL",
           "description": "本层数据角色与视觉映射。显式本层映射覆盖同名全局映射；after_stat()可引用下文列出的计算变量。"
         },
         {
-          "format": "data.frame / function / NULL；默认NULL",
+          "format": "data.frame / function / NULL",
           "description": "本层观察表。NULL仅继承ggchord图级data（通常为参考表），不自动取得某张links/features表；缺必需角色报错。函数式data接收图级data。"
         },
         {
-          "format": "兼容Geom；默认\"track_col\"",
+          "format": "兼容Geom",
           "description": "消费统计输出的几何。只接受输入角色兼容的Geom；不通过默默取区间中点把输出改成点连接。"
         },
         {
@@ -2622,15 +2853,15 @@
           "description": "统计输出后的摆放。显式选择优先；本Stat默认identity，不隐式堆叠覆盖比例或区间前沿。"
         },
         {
-          "format": "正整数源单位 / NULL；默认NULL",
+          "format": "正整数源单位 / NULL",
           "description": "按各完整参考从位置1起建立窗口的长度，单位bp或aa；最后短窗口使用实际长度。与windows恰好指定一个。"
         },
         {
-          "format": "data.frame / NULL；默认NULL",
+          "format": "data.frame / NULL",
           "description": "明确窗口表，必需accver/start/end，window_id可省略后确定性生成。端点为1基闭区间正整数，ID唯一；窗口可以重叠，各自独立统计。"
         },
         {
-          "format": "character；默认\"error\"",
+          "format": "character",
           "description": "\"error\"拒绝超出完整参考的输入区间；\"clip\"显式截断并记录原端点和被截长度。窗口本身非法仍报错。"
         },
         {
@@ -2642,15 +2873,15 @@
           "description": "例如fill/colour/alpha/linewidth及该Geom公开的几何参数；未知名称或Geom/Stat归属歧义报错。它不能传入另一个数据来源或改变参考长度。"
         },
         {
-          "format": "logical；默认FALSE",
+          "format": "logical",
           "description": "FALSE时删除本层必需观测变量的缺失值并提示；TRUE静默删除。结构、单位、未知参考和越界错误不受此参数豁免。"
         },
         {
-          "format": "logical / 命名logical；默认NA",
+          "format": "logical / 命名logical",
           "description": "本层是否提供已映射视觉通道的图例键；NA按映射决定。不会创建或共享尺度域。"
         },
         {
-          "format": "logical；默认TRUE",
+          "format": "logical",
           "description": "是否合并图级映射。合并后的表达式在本层实际data上求值，不自动把参考元数据join到观察表。"
         },
         {
@@ -2674,15 +2905,19 @@
       "intro": "将同一序列对、方向证据和用户组内落入相同双端中点网格的关系聚合，生成包围区间及来源成员。它是数据聚合，不是仅让多条路径共享绘制走廊。",
       "arguments": [
         {
-          "format": "aes / NULL；默认NULL",
-          "description": "本层数据角色与视觉映射。显式本层映射覆盖同名全局映射；after_stat()可引用下文列出的计算变量。"
+          "format": "aes / NULL",
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。本层数据角色与视觉映射。显式本层映射覆盖同名全局映射；after_stat()可引用下文列出的计算变量。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
-          "format": "data.frame / function / NULL；默认NULL",
+          "format": "data.frame / function / NULL",
           "description": "本层观察表。NULL仅继承ggchord图级data（通常为参考表），不自动取得某张links/features表；缺必需角色报错。函数式data接收图级data。"
         },
         {
-          "format": "兼容Geom；默认\"link_ribbon\"",
+          "format": "兼容Geom",
           "description": "消费统计输出的几何。只接受输入角色兼容的Geom；不通过默默取区间中点把输出改成点连接。"
         },
         {
@@ -2690,11 +2925,11 @@
           "description": "统计输出后的摆放。显式选择优先；本Stat默认identity，不隐式堆叠覆盖比例或区间前沿。"
         },
         {
-          "format": "正整数或c(q=...,s=...)；默认80",
+          "format": "正整数或c(q=...,s=...)",
           "description": "把两端各自的完整参考均分为多少格；一个整数同时用于q/s。网格始终依赖完整参考，不能随本层端点最小/最大值改变。"
         },
         {
-          "format": "整数≥2；默认2",
+          "format": "整数≥2",
           "description": "同一格及必要分组内达到此成员数才聚合；不足者保留原记录，不自动筛掉。"
         },
         {
@@ -2702,15 +2937,15 @@
           "description": "例如fill/colour/alpha/linewidth及该Geom公开的几何参数；未知名称或Geom/Stat归属歧义报错。它不能传入另一个数据来源或改变参考长度。"
         },
         {
-          "format": "logical；默认FALSE",
+          "format": "logical",
           "description": "FALSE时删除本层必需观测变量的缺失值并提示；TRUE静默删除。结构、单位、未知参考和越界错误不受此参数豁免。"
         },
         {
-          "format": "logical / 命名logical；默认NA",
+          "format": "logical / 命名logical",
           "description": "本层是否提供已映射视觉通道的图例键；NA按映射决定。不会创建或共享尺度域。"
         },
         {
-          "format": "logical；默认TRUE",
+          "format": "logical",
           "description": "是否合并图级映射。合并后的表达式在本层实际data上求值，不自动把参考元数据join到观察表。"
         },
         {
@@ -2738,15 +2973,19 @@
       "intro": "在完整参考的双端网格内计算关系权重密度，再把该格的统计值附回原始关系。默认保留原行和原端点，适合用显式颜色映射表达哪些位置关系密集。",
       "arguments": [
         {
-          "format": "aes / NULL；默认NULL",
-          "description": "本层数据角色与视觉映射。显式本层映射覆盖同名全局映射；after_stat()可引用下文列出的计算变量。"
+          "format": "aes / NULL",
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。本层数据角色与视觉映射。显式本层映射覆盖同名全局映射；after_stat()可引用下文列出的计算变量。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
-          "format": "data.frame / function / NULL；默认NULL",
+          "format": "data.frame / function / NULL",
           "description": "本层观察表。NULL仅继承ggchord图级data（通常为参考表），不自动取得某张links/features表；缺必需角色报错。函数式data接收图级data。"
         },
         {
-          "format": "兼容Geom；默认\"link_ribbon\"",
+          "format": "兼容Geom",
           "description": "消费统计输出的几何。只接受输入角色兼容的Geom；不通过默默取区间中点把输出改成点连接。"
         },
         {
@@ -2754,11 +2993,11 @@
           "description": "统计输出后的摆放。显式选择优先；本Stat默认identity，不隐式堆叠覆盖比例或区间前沿。"
         },
         {
-          "format": "正整数或c(q=...,s=...)；默认80",
+          "format": "正整数或c(q=...,s=...)",
           "description": "q/s完整参考的等宽分箱数量；按两端中点归格，与stat_link_bundle相同的网格坐标合同。"
         },
         {
-          "format": "character；默认\"none\"",
+          "format": "character",
           "description": "\"none\"使density等于density_raw；\"pair_max\"使density为本序列对及统计组内相对于最大density_raw的0–1分数。全零组返回0并保留状态。"
         },
         {
@@ -2766,15 +3005,15 @@
           "description": "例如fill/colour/alpha/linewidth及该Geom公开的几何参数；未知名称或Geom/Stat归属歧义报错。它不能传入另一个数据来源或改变参考长度。"
         },
         {
-          "format": "logical；默认FALSE",
+          "format": "logical",
           "description": "FALSE时删除本层必需观测变量的缺失值并提示；TRUE静默删除。结构、单位、未知参考和越界错误不受此参数豁免。"
         },
         {
-          "format": "logical / 命名logical；默认NA",
+          "format": "logical / 命名logical",
           "description": "本层是否提供已映射视觉通道的图例键；NA按映射决定。不会创建或共享尺度域。"
         },
         {
-          "format": "logical；默认TRUE",
+          "format": "logical",
           "description": "是否合并图级映射。合并后的表达式在本层实际data上求值，不自动把参考元数据join到观察表。"
         },
         {
@@ -2832,7 +3071,7 @@
       "intro": "根据明确的DNA、RNA或AA字母表，返回普通离散fill Scale。它只配置字符到颜色的映射，不推断字符、不执行翻译，也不自动建立仅residue可见的私有域。\n\n先按格子里字母的含义选择字母表。相同字母便能用相同填色表示，沿多行比较时容易看出连续匹配的字符。",
       "arguments": [
         {
-          "format": "character；默认\"DNA\"",
+          "format": "character",
           "description": "DNA、RNA或AA。必须与真实字符数据声明相容；RNA使用U而不是把T静默转U。"
         },
         {
@@ -2844,11 +3083,11 @@
           "description": "NULL使用本文明确的默认色板；显式值按字符名称覆盖默认，大小写规范为大写。未知符号键报错，缺失键保留默认。"
         },
         {
-          "format": "颜色；默认#B8C1C5",
+          "format": "颜色",
           "description": "缺失或无法映射字符的显示色。gap字符有独立的默认透明色，不自动等同NA。"
         },
         {
-          "format": "Guide对象/名称；默认\"legend\"",
+          "format": "Guide对象/名称",
           "description": "普通离散图例说明，也可none。图例不会自动显示未要求的未知字符。"
         },
         {
@@ -2895,19 +3134,19 @@
       "intro": "把scale_seq_continuous产生的断点解释为沿参考路径的刻度、标签与标题。它选择解释哪些参考和哪一侧，不筛掉序列、特征或关系。",
       "arguments": [
         {
-          "format": "选择向量/列表 / NULL；默认NULL",
+          "format": "选择向量/列表 / NULL",
           "description": "NULL解释所有有效参考/显示实例。字符向量明确选择source ID；list(source=...,instance=...)可再指定显示实例，两个命名空间不得混猜。未知或重复键报错。"
         },
         {
-          "format": "character；默认\"positive\"",
+          "format": "character",
           "description": "positive或negative，选择该参考的局部法向侧。它决定轴挂载侧，不改对象的Position。"
         },
         {
-          "format": "有限度数 / \"auto\"；默认auto",
+          "format": "有限度数 / \"auto\"",
           "description": "刻度文字的画布角度。auto沿投影选择可读方向并避免倒置；显式度数不再被自动翻转。"
         },
         {
-          "format": "logical；默认TRUE",
+          "format": "logical",
           "description": "检查刻度文字是否相互重叠。默认会错开相邻端点的文字，也可隐藏拥挤的内部刻度文字。设为 `FALSE` 可关闭此项自动检查。"
         },
         {
@@ -2934,19 +3173,19 @@
       "intro": "为一条数值轨带绘制局部高度轴，选择挂载参考、路径端部和文字外观。它不决定带宽、不计算limits，也不为不同轨道自动统一范围。",
       "arguments": [
         {
-          "format": "character；默认\"start\"",
+          "format": "character",
           "description": "start或end，表示显示参考路径的起端或末端。按最终Layout方向解释，和生物学正负链无关。"
         },
         {
-          "format": "选择向量/列表 / NULL；默认NULL",
+          "format": "选择向量/列表 / NULL",
           "description": "NULL在每个panel按Layout显示顺序的第一条参考挂载数值轴。字符向量明确选择source ID；list(source=...,instance=...)可再指定显示实例，两个命名空间不得混猜。未知或重复键报错。"
         },
         {
-          "format": "有限度数 / waiver；默认waiver",
+          "format": "有限度数 / waiver",
           "description": "数值刻度文字画布角度；waiver采用局部Guide/theme的可读默认。它不指定轴挂载到圆周的角度。"
         },
         {
-          "format": "logical；默认FALSE",
+          "format": "logical",
           "description": "TRUE时隐藏重叠数值标签；不会改变轨道limits、breaks或原始值。"
         },
         {
@@ -2958,37 +3197,37 @@
       "details": "在轨带的原生 `scale_y_*()` 上设置此 Guide，也可将设置后的标度放进 `scale_for()`，应用到具名轨带。标度提供范围、断点、单位和标题，Guide 将它们放到参考路径上，主题设置其外观。轨带尺寸由 `layout_track()` 配置。\n\n原生 `guide_axis()` 可控制局部投影轴的文字角度、重叠检查、局部主题、文本标题、次刻度和轴线端点。选择参考或路径端部时用轨道专用入口。",
       "errors": "- 挂载参考/实例不存在、position非start/end。\n\n- 没有数值层却要求局部数值轴。\n\n- 把文字angle误用作数据布局参数。\n\n局部投影会拒绝 `n.dodge`、`order`、普通面板 `position` 和数学表达式标题。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "在轨道末端的数值轴上读取折线信号的高度。"
     },
     "theme_ggchord": {
       "title": "ggchord 的共同非数据外观",
       "intro": "提供暖白底、清晰文字和克制的轴/图例默认，作为各主题快捷式的母配置。主题不决定颜色变量、箭头形状、序列排列或标签避让算法。",
       "arguments": [
         {
-          "format": "正numeric(1)；默认11 pt",
+          "format": "正numeric(1)",
           "description": "共同主题基础字号。影响主题文字及按相对比例派生的轴/图例文字，不改变Geom显式size或特征thickness。"
         },
         {
-          "format": "character(1)；默认空字符串",
+          "format": "character(1)",
           "description": "共同字体族；空字符串使用当前设备默认字体。实际测量依赖设备能否提供所选字体。"
         }
       ],
       "value": "完整的ggplot2 theme对象，可用+添加到普通ggplot或ggchord；注册的领域元素仅在相关Guide存在时生效。",
       "details": "主题预设提供基础外观。用 `theme()` 配置已注册的 ggchord 元素和普通 ggplot2 元素。",
-      "errors": "- 字号非正或字体参数非标量。\n\n- 未知theme元素、传入preset/position等非外观配置。",
+      "errors": "数据颜色由视觉标度控制，图层的实际尺寸由对应图层或布局控制。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "给已有图应用基础主题，将基础字号设为 12。"
     },
     "theme_ggchord_minimal": {
       "title": "最简背景主题",
       "intro": "去掉母主题的面板边框和参考轴线，保留必要刻度文字与图例。",
       "arguments": [
         {
-          "format": "正numeric(1)；默认11 pt",
+          "format": "正numeric(1)",
           "description": "共同主题基础字号。影响主题文字及按相对比例派生的轴/图例文字，不改变Geom显式size或特征thickness。"
         },
         {
-          "format": "character(1)；默认空字符串",
+          "format": "character(1)",
           "description": "共同字体族；空字符串使用当前设备默认字体。实际测量依赖设备能否提供所选字体。"
         }
       ],
@@ -3003,57 +3242,57 @@
       "intro": "提供深色背景与浅色说明文字；不会自动重配fill/colour数据色板。",
       "arguments": [
         {
-          "format": "正numeric(1)；默认11 pt",
+          "format": "正numeric(1)",
           "description": "共同主题基础字号。影响主题文字及按相对比例派生的轴/图例文字，不改变Geom显式size或特征thickness。"
         },
         {
-          "format": "character(1)；默认空字符串",
+          "format": "character(1)",
           "description": "共同字体族；空字符串使用当前设备默认字体。实际测量依赖设备能否提供所选字体。"
         }
       ],
       "value": "一个完整的纯外观theme对象；与母主题按下列元素展开后的结果等价。",
       "details": "主题预设提供基础外观。用 `theme()` 配置已注册的 ggchord 元素和普通 ggplot2 元素。",
-      "errors": "- 非法字号、未知主题元素或试图通过主题修改统计/几何/位置。",
+      "errors": "检查配色与深色背景之间的对比度，尤其是细线和文字。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "将已有图切换为深色背景，基础字号设为 11。"
     },
     "theme_ggchord_publication": {
       "title": "面向排版输出的清晰主题",
       "intro": "使用较紧凑的字号和高对比说明，方便在明确尺寸的图稿中使用。它不保证任何期刊的自动合规，也不自动修改导出设备。",
       "arguments": [
         {
-          "format": "正numeric(1)；默认10 pt",
+          "format": "正numeric(1)",
           "description": "共同主题基础字号。影响主题文字及按相对比例派生的轴/图例文字，不改变Geom显式size或特征thickness。"
         },
         {
-          "format": "character(1)；默认空字符串",
+          "format": "character(1)",
           "description": "共同字体族；空字符串使用当前设备默认字体。实际测量依赖设备能否提供所选字体。"
         }
       ],
       "value": "一个完整的纯外观theme对象；与母主题按下列元素展开后的结果等价。",
       "details": "主题预设提供基础外观。用 `theme()` 配置已注册的 ggchord 元素和普通 ggplot2 元素。",
-      "errors": "- 非法字号、未知主题元素或试图通过主题修改统计/几何/位置。",
+      "errors": "图例与图层各自保留原有映射和位置。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "给已有图应用出版主题，基础字号设为 10。"
     },
     "theme_ggchord_plasmid": {
       "title": "圆形注释图的纯外观快捷主题",
       "intro": "提供适合紧凑单序列注释的外观默认。名称表示常见使用情境，但不会选择Circular坐标、箭头、特征堆叠或标签避让。",
       "arguments": [
         {
-          "format": "正numeric(1)；默认11 pt",
+          "format": "正numeric(1)",
           "description": "共同主题基础字号。影响主题文字及按相对比例派生的轴/图例文字，不改变Geom显式size或特征thickness。"
         },
         {
-          "format": "character(1)；默认空字符串",
+          "format": "character(1)",
           "description": "共同字体族；空字符串使用当前设备默认字体。实际测量依赖设备能否提供所选字体。"
         }
       ],
       "value": "一个完整的纯外观theme对象；与母主题按下列元素展开后的结果等价。",
       "details": "主题预设提供基础外观。用 `theme()` 配置已注册的 ggchord 元素和普通 ggplot2 元素。",
-      "errors": "- 非法字号、未知主题元素或试图通过主题修改统计/几何/位置。",
+      "errors": "环形拓扑、特征样式与来源注释仍需由参考数据和图层提供。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "先在圆形骨架上画基因，再给整幅图应用质粒主题。"
     },
     "as_ggchord_seq": {
       "title": "适配完整参考序列表",
@@ -3115,7 +3354,7 @@
       "details": "区间使用从 1 开始且包含两端的 `start`、`end`，并可含多个分段。位点用从 1 开始的 `pos`。切口保留 `pos` 残基锚点，`cut_top` 和 `cut_bottom` 则记录 0 到所声明参考长度之间的残基间边界。可按记录类型提供稳定的 `entity_id`、`feature_id` 或 `site_id`。 一条切口记录可以缺失一个或两个边界。`cut_status` 字段记录已知边界的状态。",
       "errors": "- 字段缺失、非有限坐标、分段与父区间矛盾，或无证据却要求恢复未知链向。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "源表用 begin 和 finish 表示坐标。指定列名对应关系，查看转换出的区间。"
     },
     "as_ggchord_link": {
       "title": "适配点关系或区间关系表",
@@ -3142,7 +3381,7 @@
       "details": "成对位点选 `kind = \"point\"`，成对区间选 `\"interval\"`。区间转换将输入端点保存在 `source_*` 列，返回按升序排列的边界。绘制点图线段时须提供观测链向或相对方向证据。",
       "errors": "- 必需的两端角色缺失、ID/单位矛盾，或方向信息在标准化中无法无损保存。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "打印一条区间连接两端的参考名称和起止位置。"
     },
     "as_ggchord_alignment": {
       "title": "适配真实字符对齐与来源位置",
@@ -3169,7 +3408,7 @@
       "details": "提供等宽的已比对字符串或受支持的比对对象。有 `source_data` 时，每个非空位字符映射到声明的参考和链。省略时，各输入片段内的非空位字符从 1 编号（`source_scope = \"fragment\"`）。空位保留比对列号，没有对应的源残基。",
       "errors": "- 不等长对齐、全 gap 行、不合法字母、来源坐标冲突，或循环来源未给完整长度。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "对照 symbol 和 is_gap 两列，找出这段四列比对中的缺口。"
     },
     "validate_ggchord_data": {
       "title": "检查数据合同并返回问题表",
@@ -3223,7 +3462,7 @@
       "details": "1. 一条参考属于一个 genome_id；参考 ID 在整张权威表中唯一。不同基因组复用同名 contig 时由用户显式重命名。\n\n2. 没有 contig 的 genome 作为 warning 保留；真正外键错误不通过改变显示顺序掩盖。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "检查两条参考序列声明的所属基因组是否都出现在基因组表中。"
     },
     "clean_ggchord_data": {
       "title": "按明确政策修复数据容器",
@@ -3262,7 +3501,7 @@
       "details": "1. 所有具名表遵守相同处理规则，不保留 primary 表和备用表的不同权利。\n\n2. 端点裁剪不重新计算 identity。被裁剪关系的原统计保留为 source_*，任何显示推算明确标为 estimated。清理不推断未知链向、缺失字符或完整长度。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "一个区间超出了 A 的末端。裁剪后在变更记录中核对原值和新值。"
     },
     "data_report": {
       "title": "读取统一的数据来源和变换报告",
@@ -3281,7 +3520,7 @@
       "details": "读取数据对象已有的来源记录、问题和转换报告。普通数据框的显式来源列也可在 `lineage` 段查看。已选段在对象中缺失时，`section_status` 会标为 `unavailable`。\n\n筛选、去重或汇总后的连接表保留来源成员列时，lineage 与当前行序一致。changes 记录执行该次操作时发生的变更。汇总前有文件、行号等来源信息时，可在 `source_member_locations` 中逐个核对成员的出处。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "按 95% 一致性筛选比对后，查看保留记录分别来自哪些输入行。"
     },
     "filter_ggchord_links": {
       "title": "筛选关系记录而不改变其端点",
@@ -3371,7 +3610,7 @@
       "details": "在各参考序列配对和方向内，按指定的比较规则保留第一条、最长或一致性最高的代表记录。`data_report(result)$changes` 列出被删输入行及对应的代表行。每条代表记录保留自身的来源成员。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "加入一条完全相同的记录，去重后通过变更记录找出保留的观测。"
     },
     "merge_ggchord_links": {
       "title": "合并相邻的兼容关系区间",
@@ -3406,7 +3645,7 @@
       "details": "1. 相反方向、交叉进展或不具备足够方向证据的块不合并。已知方向的单残基仍可验证，未知方向不能靠端点大小决定。\n\n2. summary_pident 若请求，只是明确权重公式的描述量；重叠可能重复计数、gap 可能被包围，不能作为新比对 identity 使用。\n\n已有汇总区间单独作为一组再次合并或分箱时，仍保留原始成员和汇总标记。输入带有来源信息时，`source_member_locations` 可区分不同文件中行号相同的成员。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "将间隔不超过 5 的相邻区间合并，比较合并后的边界，再追溯来源行。"
     },
     "bundle_ggchord_links": {
       "title": "按来源网格聚合密集区间关系",
@@ -3441,7 +3680,7 @@
       "details": "按参考配对、方向、可选分组列和两轴的区间中点分箱。方向已知且行数达到 `min_bundle` 的格子生成汇总范围。其余输入逐行保留，其中可以包括此前生成的汇总。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "将每条参考分为五个区段，查看包含至少两条连接的分组及其成员。"
     },
     "link_ggchord_clusters": {
       "title": "由明确簇成员产生特征关系",
@@ -3480,7 +3719,7 @@
       "details": "1. 负链信息保留为 qstrand/sstrand，端点仍有序。特征关系不是碱基逐列比对，不能据此投影真实字符。\n\n2. 重复或反向 pairs 不自动去重；应由用户明确目标比较。span 的包围区间只是显示锚点，不表示其内部所有位置都有对应关系。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "把 A 和 B 上各一个特征归入同一家族，查看由成员关系生成的连接。"
     },
     "find_ggchord_loci": {
       "title": "按稳定特征 ID 定位源窗口",
@@ -3538,7 +3777,7 @@
       "details": "1. 重复 focus 仍能回溯最初来源；局部 reference 身份与重复显示 instance 身份分开。序列字符只截取，不因负链 feature 而自动反向互补。\n\n2. 分段与点轨道分别按自身合同裁剪；不插值制造边界样本。HSP 只有端点时的裁剪属于显示投影，明确标 estimated；被裁剪行的原 pident/length 以 source_* 保留，不冒充重算的局部比对统计。\n\n3. 字符 alignment 使用已有 source/column 对应选择，gap 仍无源位置。窗口重复可产生多个局部副本，但不创造新的生物学证据。\n\n切口按其残基锚点选择窗口。局部表只保留窗口内的切口边界。`cut_status` 记录局部边界的状态，`source_cut_status` 保留来源状态。",
       "errors": "",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "截取 A 上 10–40 的窗口，对照每个基因的局部起止位置与来源坐标。",
       "example_steps": [
         "选中来源的第 10 至 40 位。先用基因表判断哪一段与这个窗口相交。",
         "检查留下的记录，把原始端点和局部视图中的坐标并排比较。"
@@ -3573,7 +3812,7 @@
       "details": "1. 分离的局部窗口是不同参考，后续 line/path 不能跨窗口自动连线。\n\n2. 不做平均、平滑、补零或插值，也不因选窗口而更改测量单位。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "保留 10–60 范围内观测到的信号点，再查来源记录找到原始行。"
     },
     "segment_ggchord_data": {
       "title": "组合局部数据与分行显示建议",
@@ -3604,7 +3843,7 @@
       "details": "1. 没有 row_id 时每个 locus 独立一行；有 row_id 时按输入的明确分组排列，组内顺序使用 loci 顺序。\n\n2. recipe 不使 Coord 获得裁剪职责；可展开为 focus_ggchord_data()＋layout_sequences()，两种路径的最终数据与布局等价。",
       "errors": "",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "从 A 上选两个窗口，按照返回的布局把其中的基因画在同一行。",
       "example_steps": [
         "读两段选区。每段有独立的实例标识，共用的行标识让它们画在同一行。",
         "把截出的数据与它们的排布一起交给图形，对照每段窗口中的特征。"
@@ -3666,7 +3905,7 @@
       "details": "1. 源 DNA 按两条链搜索，结合 strand 来自目标匹配；不采用目录名称中的 Forward/Reverse 作为事实。\n\n2. 跨原点的命中保留分段；three_prime 的坐标只指实际退火部分。若附 Tm 估计，明确记录公式/来源，不当成实测温度。\n\n3. 显式提供 primers 时 set 不再选择目录；若同时显式要求 reference 等相冲突的来源，则报错。",
       "errors": "- 目标不是明确 DNA、目录/自定义来源冲突、无合法 3′ 阈值，或 reference 模式未找到完全一致的来源。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "查看圆形参考上跨过坐标原点的结合区间，以及它拆分后的各段记录。"
     },
     "find_restriction_sites": {
       "title": "寻找识别位点与明确的两链切口",
@@ -3868,7 +4107,7 @@
       "details": "1. 要求两端观察残基跨度相等且方向证据一致；有 gap 的一般比对需逐列字符/映射，不能靠端点线性插值。\n\n2. 原蛋白 pident/length 重命名为明确 source_* 字段；不生成新的核酸 pident 或声称核酸 alignment length。",
       "errors": "- ungapped 未明确为TRUE、两端跨度不等、来源gap证据冲突、模型或密码子对应缺失。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "从两个方向相反的编码区间之间的一段三残基匹配，找回两端的核酸坐标。"
     },
     "translate_ggchord_cds": {
       "title": "按实际来源字符翻译 CDS",
@@ -3899,7 +4138,7 @@
       "details": "1. DNA/RNA 负链按生物学方向互补，AA 不是这里的输入。终止符保留为“*”，包括内部终止，不自动删除或改写。\n\n2. partial trim 完全沿用 CDS 模型，残基1表示首个完整观察到的密码子。输出是来源支持的翻译，不能作为预测完整蛋白或基因功能验证。\n\n3. 依赖相应字符/密码表库时只在显式调用该函数时检查，不使绘图层自动运行翻译。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "翻译一段很短的编码区间，对照模型摘要与逐残基结果表。"
     },
     "read_aligned_fasta": {
       "title": "读取已有 FASTA 字符对齐",
@@ -3930,7 +4169,7 @@
       "details": "1. 缺少 source_data 时坐标属于各输入片段，不能据此登记为完整基因组。\n\n2. 不把多个 MAF block 或多个独立 FASTA 对齐直接首尾拼接。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "从小型 FASTA 文件读取两条已对齐的字符序列，在格子表中找到缺口。"
     },
     "read_bed": {
       "title": "读取 BED 区间及分段结构",
@@ -3968,7 +4207,7 @@
       "details": "1. 不插值、不补零、不推断信号单位，缺失区域仍然缺失。\n\n2. 没有完整参考长度时需另读 FASTA 或提供权威参考。用 geom_track_interval(aes(fill=value)) 表示满带色块，不能自动将区间变为点轨道。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "读取数值分别为 0.4 和 0.6 的两个相邻信号区间，对照它们的边界。"
     },
     "read_bedpe": {
       "title": "读取 BEDPE 双端区间",
@@ -3991,7 +4230,7 @@
       "details": "1. score 保持来源分数，不更名为 pident；strand1/strand2 保留为独立方向证据。\n\n2. 不能通过两端距离或区间长度推断读段支持数。缺失端点/未定位染色体记录在报告中明确处理，不静默移到坐标 1。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "读取一行 BEDPE，查看两端的参考区间与链方向。"
     },
     "read_bigwig": {
       "title": "读取带索引的 BigWig 信号",
@@ -4173,7 +4412,7 @@
       "details": "1. 数值形状的 ID 仍为字符串；原 score 为来源字符串或数值，不升级为 pident。\n\n2. 分段特征需明确提供连续 anchor，不能默认用外包围区间代替真正的逐段比对。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "读取 g1 与 g2 这一对标识，再用特征表确定连接两端的位置。"
     },
     "read_genbank": {
       "title": "读取 GenBank 的参考与注释",
@@ -4239,7 +4478,7 @@
       "details": "1. 重复 ID 可能代表同一不连续实体，多个 Parent 按列表保留；不擅自合并成连续 envelope。\n\n2. phase=\".\" 保持未知，不能默认补 0；序列长度只接受文件明确序列字典或另给参考，不从注释端点推断。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "读取一个 GFF3 编码特征，在结果中找到其标识、链方向和区间。"
     },
     "read_maf": {
       "title": "读取 MAF 的真实字符块与关系",
@@ -4285,7 +4524,7 @@
       "details": "1. 对来源提供的匹配数/比对块长，可产生明确标为该定义的 pident=100×match_count/alignment_block_length；mapq 不被用作 identity。\n\n2. PAF 链向为两端相对方向证据；query 采用格式的前向框架，subject 方向由该证据确定，原字段同时保留。cg/cs 字符串不等于已经持有完整源字符。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "读取一行 PAF 比对，在结果中查看查询端与目标端的坐标。"
     },
     "read_signature_matches": {
       "title": "读取已有蛋白签名匹配",
@@ -4308,7 +4547,7 @@
       "details": "1. 不同成员数据库的 score/evalue 保留各自类型和来源，不合并成通用 confidence 或 pident。\n\n2. JSON location 中的 fragments 保留 segments，不填补片段间空隙；模型 ID 是标签，不当成唯一观测 feature_id。缓存中有下一页链接也不会自动联网补取。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "读取 ggchord 安装时自带的示例文件，查看前三条蛋白质特征匹配区间。"
     },
     "read_vcf": {
       "title": "读取变异及可选结构变异端点",
@@ -4432,7 +4671,7 @@
         }
       ],
       "value": "保留独立可编辑/可打印性质、附有来源注册的ggplot副本。",
-      "details": "1. 本版接受单面板、identity/reverse x尺度、离散y、显式字符换行；拒绝会破坏已登记单元一对一关系的Position与非线性变换。\n\n2. gap有alignment_column但source_position为NA；不能将空缺当成某个相邻残基。\n\n3. 图编辑后最终构建要重新检查实际单元，不使用永久valid缓存。\n\n4. 同一source跨多行/剪接段时，连接区间需按有效显示段显式拆分。\n\n5. 没有显式 source_data 的适配结果只有片段局部来源；允许登记局部坐标，但不能仅因 accver 与完整参考同名就视为同一基因组。连接到完整参考必须已有明确的来源映射。",
+      "details": "登记时使用单面板直角坐标。横轴表示比对列，采用连续的恒等或反向标度，纵轴采用离散的序列标识。`ggplot2::coord_fixed()` 和 `ggplot2::coord_cartesian()` 都可登记。所有已登记格子的中心都要可见，在 Fusion 中连接区间时，两端格子的外边缘也要可见。分面图或使用翻转坐标的图可以独立绘制字符，但无法提供已登记的来源位置。\n\n同一序列的一个比对列只对应一个字符。空位占列，来源位置为 NA。修改图后，Fusion 会重新核对实际显示的单元。如果区间跨越换行或剪接边界，且没有一条显示行容纳整个区间，需要将它拆开。没有显式来源信息时，位置从输入片段内部计数。连接到完整参考序列前，需提供其标识、首个来源位置和链向。",
       "errors": "- 重复或不一致来源单元、字符/位置映射与登记不符、被禁止的图坐标变换。",
       "roles": [],
       "example_setup": "将比对表登记到图上，后续位置查询就能使用其中的比对列与残基位置的对应关系。",
@@ -4466,7 +4705,7 @@
       "details": "1. 没有配对的残基不按距离补配。\n\n2. 反向链按登记的strand与source_position解释，alignment_column始终是对齐列身份。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "查询 AC-G 的第三列，查看缺口没有对应来源残基时的结果。"
     },
     "render_policy": {
       "title": "声明物理样式和文字排版的适应政策",
@@ -4497,7 +4736,7 @@
       "details": "目标尺寸取自实际绘图设备，Fusion 的子图以分配给它的区域为准。scale 模式取宽、高相对于参考尺寸的两个缩放比例中的较小值。adaptive 模式先对面积比例取四次方根，再将文字倍率限制在 text_scale_range 内，未锁定的线宽和间距使用该倍率的平方根。显式指定或映射的字号、特征厚度、偏移都保留原值，显式图例设置优先。要调整某个 Fusion 子图，将策略加到该子图。加到组合图对象时调整组合图自身的外部装饰和图例。",
       "errors": "- scale没有reference_size、倍率范围倒置、物理尺寸非正。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "启用自适应文字，将可调整范围设为原字号的 90%–110%。"
     },
     "export_ggchord_layout": {
       "title": "导出源数据、映射、统计、位置和几何阶段",
@@ -4591,7 +4830,7 @@
       "details": "可在来源、局部或显示坐标间查询。查询显示位置时使用目标设备尺寸或已有测量结果。每个匹配的显示副本具有 `instance_id`，将其原样传给 `instance` 即可选中同一窗口或同一条换行字符行。无法建立对应时，结果会说明原因。",
       "errors": "Dotplot 需要指定轴，Fusion 需要指定叶视图路径。实例标识未知、只给出宽高之一或坐标无效时会报错。",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "在换行的字符面板中找到来源位置 3，再用返回的实例标识重新查询同一行。",
       "example_steps": [
         "每行放两个字母，按指定尺寸测量图，再询问来源第 3 位出现在哪里。从结果中读出它所属的显示实例。",
         "用查到的实例标识限定在同一行再查一次，对照来源位置和视图返回的坐标。"
@@ -4615,7 +4854,7 @@
         },
         {
           "format": "设备名称/函数",
-          "description": "默认png；明确选择字体测量设备。"
+          "description": "明确选择字体测量设备。"
         },
         {
           "format": "正数",
@@ -4661,7 +4900,7 @@
       "details": "1. 数据结构校验由validate_ggchord_data负责；本函数不把科学数据合理性和设备拥挤混成同一种失败。\n\n2. 字号、标签拟合、带间距不足等给出可定位建议，不反向改变feature端点或统计值。\n\n无目标尺寸时可判定特征越界和 Fusion 连接引用不存在的叶面板。\n\n在目标画布尺寸下查看已放置、回退、隐藏及未放置的结果。\n\n提供尺寸时，`positions` 返回与位置导出一致的本体和标签记录。`placement_summary` 统计标签终态，并标注是否使用回退区域。标签放置失败时仍可保留设备实测结果。\n\n若多数候选受到边界限制，诊断会指出受限坐标轴，并区分显式范围和仅按几何拟合的范围。设备诊断会检查同面板内可见的 ggplot2 原生文字框与领域标签的重叠，以提示信息保留主动叠字的用途。部分裁剪的文字、绘制时自动隐藏的文字及任意扩展 grob 超出这项检查范围。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "查看这幅图在 8 × 4 英寸 PDF 设备上的布局诊断。"
     },
     "geom_seq_arrow": {
       "title": "绘制定向序列骨架",
@@ -4669,7 +4908,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -4697,7 +4940,7 @@
         },
         {
           "format": "logical / 具名逻辑向量",
-          "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
           "format": "logical",
@@ -4734,7 +4977,7 @@
         }
       ],
       "value": "一个 ggplot2 视觉标度。",
-      "details": "直接添加此标度可跨图层共享映射，用 `scale_for()` 包装时可对指定图层独立训练。骨架 colour 和特征 fill 都映射到 `accver` 时，如果类别、顺序和 Guide 设置一致，可在同一图例键中组合两个图元，各通道保留自己的色板。需要两种通道共用颜色值、范围或标题时，可用 `aesthetics = c(\"colour\", \"fill\")` 让一个标度管理两者。",
+      "details": "骨架 colour 和特征 fill 都映射到 `accver` 时，如果类别、顺序和 Guide 设置一致，可在同一图例键中组合两个图元，各通道保留自己的色板。需要两种通道共用颜色值、范围或标题时，可用 `aesthetics = c(\"colour\", \"fill\")` 让一个标度管理两者。",
       "errors": "",
       "roles": [],
       "example_setup": "颜色图例列出 A 和 B。沿一种颜色找到对应的序列箭头，箭头长度仍由参考表给出。"
@@ -4760,7 +5003,7 @@
       "details": "将标度直接加到图中可共享映射，也可用 scale_for() 为选定图层独立训练。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "对照 Strand 图例，辨认两条链上的基因分别用了哪种填色。"
     },
     "scale_fill_feature_type": {
       "title": "按特征类型填色",
@@ -4783,7 +5026,7 @@
       "details": "将标度直接加到图中可共享映射，也可用 scale_for() 为选定图层独立训练。\n\n名称区分大小写，不同名称可能同色。保留表中的来源颜色时，把颜色列映射到 fill 并加上 `scale_fill_identity()`。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "把特征类型映射到填色，再从图例读取类型与颜色的对应关系。"
     },
     "scale_fill_pident": {
       "title": "按比对一致性百分比填色",
@@ -4814,7 +5057,7 @@
       "details": "将标度直接加到图中可共享映射，也可用 scale_for() 为选定图层独立训练。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "按比对的一致性百分比给连接带填色，在阶梯色条上读出所属区间。"
     },
     "auto_id": {
       "title": "分配图内图层 ID",
@@ -4824,7 +5067,7 @@
       "details": "添加图层时分配身份。普通视觉标度按映射通道共同训练。",
       "errors": "具名 ID 必须是图内唯一的单个非空字符串。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "只画一条骨架，让图层自行分配标识。"
     },
     "auto_anchor": {
       "title": "让标签自动跟随唯一兼容的图层",
@@ -4834,7 +5077,7 @@
       "details": "基因、引物和位点标签分别查找对应类型的图层。通用特征标签可跟随区间、位点或切口。目标层可位于标签层之前或之后。\n\n标签表提供匹配的实体 ID 或来源行时，可省略坐标并跟随唯一目标。已有完整坐标的表、数据回调、非恒等 Stat 或显式 Position 默认独立定位。用 `anchor_layer = NULL` 可明确独立定位。",
       "errors": "多个图层符合条件时，错误提示会列出候选 ID。像第二个示例那样，为目标层命名并通过 `anchor_layer` 指定。没有兼容层时，可添加目标层或提供可用的独立标签数据。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "标签直接使用骨架上已经画出的基因，绘制标签时可以省去第二份基因表。"
     },
     "layout_track": {
       "title": "配置轨带布局",
@@ -4880,7 +5123,7 @@
           "description": "源位置断点；一个数值是一个断点，不是间距。函数接收当前合法坐标范围。按source命名列表可分别配置；NULL不生成主断点，waiver自动选择。"
         },
         {
-          "format": "同breaks；默认waiver",
+          "format": "同breaks",
           "description": "次断点的生成规则。默认在主断点之间自动选择，NULL关闭；所有断点都必须在声明参考的合法坐标内。"
         },
         {
@@ -4888,7 +5131,7 @@
           "description": "主断点的文字。向量长度必须与最终breaks一致；函数接收对应coordinates域中的数值。NULL只隐藏文字，不删除几何或刻度数据。"
         },
         {
-          "format": "character；默认\"local\"",
+          "format": "character",
           "description": "\"local\"使用当前规范参考坐标（例如显式focus后的1起点）；\"source\"使用已保存的最初来源坐标。Layout windows只裁剪显示，不重新编号。"
         },
         {
@@ -4935,7 +5178,7 @@
       "details": "成员共用轨带的物理空间和 Y 数值域。可在这里或用 `layout_track()` 配置布局，两处都只更新显式提供的字段。组合添加后用原生 `scale_y_*()` 设置其数值域。普通视觉映射仍使用全图标度，也可用 `scale_for()` 限定范围。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "把同一组信号画成柱形和折线，叠放在一条 6 mm 厚的轨道内。"
     },
     "scales_ggchord": {
       "title": "启用传统 ggchord 配色",
@@ -4965,7 +5208,7 @@
       "details": "ggchord 分类配色。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "请求六个分类颜色，查看返回的颜色值。"
     },
     "pal_sequence": {
       "title": "序列标识配色",
@@ -4990,7 +5233,7 @@
       "details": "链方向配色。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "按链方向类别的名字查找对应颜色。"
     },
     "pal_feature_type": {
       "title": "特征类型配色",
@@ -5005,7 +5248,7 @@
       "details": "特征类型配色。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "查找 CDS 和 tRNA 在特征类型色板中的颜色。"
     },
     "pal_plasmid": {
       "title": "质粒特征配色",
@@ -5015,7 +5258,7 @@
       "details": "质粒特征配色。\n\n色板为 28 个名称指定了 12 种颜色，其余可用 `pal_feature_type()` 解析。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "打印质粒色板的前几项，查看颜色所对应的特征名称。"
     },
     "pal_pident": {
       "title": "连带一致性配色",
@@ -5025,7 +5268,7 @@
       "details": "连带一致性配色。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "查看连接带的一致性百分比所用的颜色。"
     },
     "pal_link_pident": {
       "title": "点连接一致性配色",
@@ -5035,7 +5278,7 @@
       "details": "点连接一致性配色。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "查看点位置之间的连接线按一致性着色时所用的颜色。"
     },
     "pal_signal": {
       "title": "定量信号配色",
@@ -5045,7 +5288,7 @@
       "details": "定量信号配色。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "按信号数值递增的方向查看色板中的颜色。"
     },
     "pal_residue": {
       "title": "残基符号配色",
@@ -5064,7 +5307,7 @@
       "details": "残基符号配色。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "选择 DNA 色板，按名称查找 A、C、G 和 T 的颜色。"
     },
     "scale_colour_ggchord": {
       "title": "ggchord 分类线色标度",
@@ -5102,7 +5345,7 @@
       "details": "ggchord 分类填色标度。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "将基因类型映射到填色，对照图例中的分类颜色。"
     },
     "scale_fill_plasmid": {
       "title": "质粒特征填色标度",
@@ -5117,7 +5360,7 @@
       "details": "质粒特征填色标度。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "将特征类型映射到质粒色板，查看每种类型的填色。"
     },
     "scale_colour_link_pident": {
       "title": "点连接一致性线色标度",
@@ -5132,7 +5375,7 @@
       "details": "点连接一致性线色标度。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "比较分别按 85% 和 98% 一致性着色的两条点连接。"
     },
     "scale_fill_signal": {
       "title": "连续信号填色标度",
@@ -5147,7 +5390,7 @@
       "details": "连续信号填色标度。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "根据各位置的测量值给轨道点的内部填色。"
     },
     "scale_colour_signal": {
       "title": "连续信号线色标度",
@@ -5162,7 +5405,7 @@
       "details": "连续信号线色标度。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "把信号值映射到点的颜色，沿参考序列查看颜色如何变化。"
     },
     "shape_feature": {
       "title": "配置特征原型或分型",
@@ -5345,7 +5588,7 @@
       "details": "传入带符号的物理距离，或把以 mm 为单位的逐单元距离映射到 `position_offset`。源区间、位点或独立标签锚点保留原坐标。需要分隔本体时使用自动分道策略。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "在 A、B 上画相同区间，再把 A 上的图形偏移 +2 mm、B 上的偏移 −1 mm。"
     },
     "position_feature_avoid_overlap": {
       "title": "为重叠特征本体分道",
@@ -5451,7 +5694,7 @@
       "details": "独立于颜色和填充映射 `position_category`。类别顺序可由 `levels` 指定，也可采用因子水平或排序后的字符值。默认在兼容面板之间共享类别域，保留空类别带。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "给 CDS 和 tRNA 分配各自的条带，并显式指定两条带的顺序。"
     },
     "position_feature_manual_lanes": {
       "title": "将注释放到指定编号的车道",
@@ -5478,7 +5721,7 @@
       "details": "将从 1 开始的车道编号映射到 `position_lane`。只用第 1、3、6 道时保留中间空道。用 `lane_pitch` 指定相邻车道中心的物理距离。",
       "errors": "",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "把重叠区间放在第 1 和第 3 道，中间的第 2 道留空。",
       "example_steps": [
         "先给每个区间指定轨道号，这里把第 2 道留空。",
         "把轨道号映射给位置参数，在图上找到两个区间之间留出的空道。"
@@ -5505,7 +5748,7 @@
       "details": "指定目标层 ID，并按稳定的实体身份或 `by` 列匹配。跟随层先读取目标的最终位置，再应用偏移。循环或歧义依赖会报错。",
       "errors": "",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "按特征标识找到第二个区间已经分到的道，再把叠加图层画在同一位置。",
       "example_steps": [
         "选出第二条特征加一条窄标记，保留它的标识以便找到对应的图形。",
         "先让第一层把两条特征错开。第二层按标识寻找排好位置的特征，把窄标记叠在它上面。"
@@ -5560,7 +5803,7 @@
       "details": "正负链分别使用参考路径的正负侧。中性和双向单元默认放在以骨架为中心的带内。反转显示时保持生物链不变。这是通用场景的基因默认策略。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "观察正、负链箭头分别落在骨架的哪一侧。"
     },
     "position_plasmid_inside": {
       "title": "将特征本体放入参考圈内",
@@ -5599,7 +5842,7 @@
       "details": "本体在圆形骨架内部分道，并避开中心保留区。几何碰撞检查包括实际描边。在闭合圆上，区间图形的端部为自身描边预留空间。圈内特征道默认留白 7 mm，没有标签时也保留。闭合质粒可按邻近文字的竞争情况拓宽间距。只要还有下一条内道，外道本体的向心标签就必须完整落在相邻道间。显式指定圈外优先的标签可以进入外围队列。 向心标签实排失败时，将实测文字高度反馈给本体布局，更内侧的道可以一起内移，然后重新排字。溢出策略在重试后生效。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "把基因区间放在同一参考圆环内侧，沿环比较它们的位置。"
     },
     "position_plasmid_outside": {
       "title": "将特征本体放在参考圈外",
@@ -5638,7 +5881,7 @@
       "details": "正负链本体均在圆形骨架外分道。在质粒场景中，省略布局的绑定标签依次尝试本体和圈外引线位置。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "把相同的基因区间放到圆形骨架的外侧。"
     },
     "position_transcript_lanes": {
       "title": "将转录本各部件放在同一车道",
@@ -5685,7 +5928,7 @@
       "details": "将转录本标识映射到 `position_unit`。该转录本的外显子等部件保留相对位置。默认每个转录本独占一条道，显式开启紧凑模式才允许复用。",
       "errors": "",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "四段区间属于两个转录本，同一转录本的两段排在同一道上。",
       "example_steps": [
         "读 transcript 列。前两段来自 t1，后两段来自 t2。",
         "沿着一种颜色看，同一转录本的两段留在同一条轨道上。"
@@ -5712,7 +5955,7 @@
       "details": "映射 −3 到 +3 的带符号读框，排除零值。绝对值是相应侧的车道编号。筛选和反转显示均保留读框。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "把三段区间分别放进对应于 +1、−3 和 +2 阅读框的道。"
     },
     "position_site_spread": {
       "title": "分散位点图符并保留真实锚点",
@@ -5747,7 +5990,7 @@
       "details": "在物理位移上限内，沿法向或切向确定性地分散位点图符。连线把移动后的图符连回真实位点。标签仍绑定真实位点。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "两个位点只相隔一个碱基。让符号沿骨架错开，再沿连接线找到原位置 30 和 31。"
     },
     "position_link_endpoints": {
       "title": "独立设置查询端与目标端偏移",
@@ -5766,7 +6009,7 @@
       "details": "给两端分别设置以 mm 为单位的有符号法向偏移。即使两端处于同一参考，也可以使用不同偏移。源坐标、配对与方向仍可查询。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "为每条线的查询端设置 +2 mm 偏移，为目标端设置 −2 mm 偏移。"
     },
     "layout_annotations": {
       "title": "设置视图级注释默认策略",
@@ -5837,7 +6080,7 @@
       "details": "一次测量保存各面板的图层数据、统计、位置、诊断及几何。后续查询沿用这次解析的数据和设备条件。输入、尺寸、字体设置或设备改变后，重新测量原图。",
       "errors": "使用不同的设备或尺寸时需要重新测量。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "按 6 × 4 英寸测量一次绘图，再从这份结果中读取设备状态和几何指标。"
     }
   },
   "families": {
@@ -6015,7 +6258,7 @@
         },
         "geom_gene_label": {
           "title": "绘制避让基因标签",
-          "description": "对靠近的基因应用标签避让布局。"
+          "description": "基因箭头已经画好。给基因图层附上名称，沿标签找到对应的箭头。"
         },
         "geom_primer_label": {
           "title": "标注引物的 3′ 端",
@@ -6172,7 +6415,7 @@
     },
     "geom_residue": {
       "intro": "在笛卡尔面板绘制比对字符、色块，或同时绘制两者。\n\n字符比对的某一列可能在 A 上是一个碱基，在 B 上却是空位。要把一个字母找回原序列，需要分清它在版面上的列号和它在参考上的位置。",
-      "details": "用 `ggchord(cells)` 起图即可在已登记的直角坐标面板中使用字符表的比对列、序列行和符号。缺口占一个比对列，来源位置为 NA。`line_width` 改变显示的行数，原来的比对列和来源位置仍然保留。普通 ggplot 也可以显式映射这些字段；如需在 Fusion 中追踪该图的来源区间，可为它登记字符表。\n\n省略字号及其映射时，字符大小随输出画布上格子的实际尺寸调整。格内放不下可读字符时，按 overflow 的设置处理。显式字号或字号映射优先。如果登记的字符表使用同一字母表，省略填色会采用该字母表的配色。可以显式映射填色、设置固定颜色或提供自己的标度。\n\n只画字符可用 `geom_residue_text()`，只画色块可用 `geom_residue_tile()`；`geom_residue()` 默认合画两者。换行后的各行有各自的实例标识，可将查到的标识交给 `map_ggchord_position()` 再次查询同一行。",
+      "details": "用 `ggchord(cells)` 起图即可在已登记的直角坐标面板中使用字符表的比对列、序列行和符号。缺口占一个比对列，来源位置为 NA。`line_width` 改变显示的行数，原来的比对列和来源位置仍然保留。普通 ggplot 也可以显式映射这些字段；如需在 Fusion 中追踪该图的来源区间，可为它登记字符表。\n\n省略字号及其映射时，字符大小随输出画布上格子的实际尺寸调整。格内放不下可读字符时，按 overflow 的设置处理。显式字号或字号映射优先。如果登记的字符表使用同一字母表，省略填色会采用该字母表的配色。可以显式映射填色、设置固定颜色或提供自己的标度。\n\n只画字符可用 `geom_residue_text()`，只画色块可用 `geom_residue_tile()`；`geom_residue()` 默认合画两者。换行后的各行有各自的实例标识，可将查到的标识交给 `map_ggchord_position()` 再次查询同一行。\n\n默认的 `ggplot2::coord_fixed(ratio = 1)` 使格子呈正方形。调整比例或改用 `ggplot2::coord_cartesian()` 可画出矩形格。序列坐标系需要单独的参考图，可用 Fusion 将它与字符面板相连。色块仅显示颜色时，仍保留来源字符。\n\n同一分面中的每个序列行和比对列组合应当唯一。在已登记的面板中，横轴使用恒等或反向变换，纵轴按序列分类，各格须保留已登记的位置。缺口证据或换行设置冲突会报错。当文字小到无法辨认时，设置 `overflow = \"error\"` 也会报错。",
       "value": "返回比对字符单元图层。"
     },
     "layout_label_fixed": {
@@ -6187,7 +6430,7 @@
     },
     "scale_colour_sequence": {
       "intro": "为参考标识、链方向、特征类型或比对一致性应用配色。\n\n在图例里选一个参考名，再找图上同色的标记。要让这种读法跨图层成立，每层都应按同一个参考标识映射颜色。",
-      "details": "`scale_colour_sequence()` 将参考标识映射到颜色。填充标度将链方向和特征类型作为分类映射，将比对一致性百分比作为连续量映射。先在 `aes()` 中声明数据映射，再添加对应标度。\n\n使用 `scale_fill_feature_type()` 时，已知类型使用质粒色板，其他类型按名称获得稳定配色，名称区分大小写。如果文件已为各特征指定颜色，将颜色列映射到 `fill` 并添加 `scale_fill_identity()`。一致性百分比用 `scale_fill_pident()`，默认阶梯色条的分界是 0、50、80、90、95 和 100。",
+      "details": "`scale_colour_sequence()` 将参考标识映射到颜色。填充标度将链方向和特征类型作为分类映射，将比对一致性百分比作为连续量映射。先在 `aes()` 中声明数据映射，再添加对应标度。\n\n使用 `scale_fill_feature_type()` 时，已知类型使用质粒色板，其他类型按名称获得稳定配色，名称区分大小写。如果文件已为各特征指定颜色，将颜色列映射到 `fill` 并添加 `scale_fill_identity()`。一致性百分比用 `scale_fill_pident()`，默认阶梯色条的分界是 0、50、80、90、95 和 100。\n\n直接添加标度可在图层之间共享映射。用 `scale_for()` 包装，可为指定图层独立训练。不同特征名可能得到相同的颜色。",
       "value": "返回相应数据角色的 ggplot2 标度。"
     },
     "guide_seq_axis": {
@@ -6197,7 +6440,7 @@
     },
     "theme_ggchord": {
       "intro": "用主题预设设置 ggchord 图的外观。\n\n把同一张图放在浅色和深色背景上对照。主题管的是背景、文字等外观，两张图仍可按同一套观测和坐标来读。",
-      "details": "基础、简洁、深色、出版和质粒主题各自提供一组外观设置。构建图层后添加预设，可用 `theme()` 单独调整元素。",
+      "details": "基础、简洁、深色、出版和质粒主题各自提供一组外观设置。构建图层后添加预设，可用 `theme()` 单独调整元素。\n\n基础字号取正值，字体族使用单个名称。主题元素须是已登记的外观设置。",
       "value": "返回 ggplot2 主题。"
     },
     "as_ggchord_seq": {
@@ -6282,7 +6525,7 @@
     },
     "pal_ggchord": {
       "intro": "取得 ggchord 的预设颜色向量，用于分类、残基符号或连续映射。\n\n需要为图挑选具体颜色时，可以直接查看返回的颜色值。如果一个类别在多个面板中都要保持同色，就把颜色与类别名对应起来。",
-      "details": "| 用途 | 函数 | 结果 |\n| --- | --- | --- |\n| 通用分类 | `pal_ggchord()` | 每个所需类别一个颜色。 |\n| 具名分类 | `pal_sequence()`、`pal_strand()`、`pal_feature_type()`、`pal_plasmid()` | 按标识、链方向或特征类型命名的颜色。 |\n| 连续数值 | `pal_pident()`、`pal_link_pident()`、`pal_signal()` | 供连带一致性、点连接一致性或数值信号使用的有序颜色节点。 |\n| 残基符号 | `pal_residue()` | 按 DNA、RNA 或氨基酸字母表符号命名的颜色，含缺口。 |\n\n具名分类配色可传给手动标度的 `values`，有序颜色节点可传给渐变标度的 `colours`。",
+      "details": "| 用途 | 函数 | 结果 |\n| --- | --- | --- |\n| 通用分类 | `pal_ggchord()` | 每个所需类别一个颜色。 |\n| 具名分类 | `pal_sequence()`、`pal_strand()`、`pal_feature_type()`、`pal_plasmid()` | 按标识、链方向或特征类型命名的颜色。 |\n| 连续数值 | `pal_pident()`、`pal_link_pident()`、`pal_signal()` | 供连带一致性、点连接一致性或数值信号使用的有序颜色节点。 |\n| 残基符号 | `pal_residue()` | 按 DNA、RNA 或氨基酸字母表符号命名的颜色，含缺口。 |\n\n具名分类配色可传给手动标度的 `values`，有序颜色节点可传给渐变标度的 `colours`。\n\n质粒色板用 12 种颜色表示 28 个有名字的特征类型，有些类型会同色。更多类型可按名称用 `pal_feature_type()` 查询。",
       "value": "返回颜色值字符向量。具名分类和残基配色保留查找键。",
       "examples": {
         "pal_sequence": {
@@ -6301,7 +6544,7 @@
     },
     "scale_colour_ggchord": {
       "intro": "用 ggplot2 原生标度应用 ggchord 预设配色。\n\n先决定颜色用来区分类别，还是表示测量值。读参考名称图例是在找“哪条序列”，读一致性图例则是在看“有多相似”。",
-      "details": "按 `aes()` 的映射选择轮廓颜色或填充通道。分类标度使用离散配色或特征类型配色，点连接一致性百分比及数值信号使用连续渐变。",
+      "details": "按 `aes()` 中映射的通道选择标度。对分类数据，`scale_colour_ggchord()` 控制线条和轮廓，`scale_fill_ggchord()` 控制内部填色。对质粒特征类型，`scale_fill_plasmid()` 提供对应的特征填色。\n\n对数值数据，`scale_colour_link_pident()` 按一致性百分比为两个位置之间的连接线着色。在信号轨道中，`scale_fill_signal()` 把测量值映射到填色，`scale_colour_signal()` 把它映射到颜色。",
       "value": "返回 ggplot2 标度。"
     }
   }

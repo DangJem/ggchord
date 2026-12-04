@@ -13,6 +13,13 @@
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Optional layer name for export. The native Cartesian character panel uses ordinary ggplot2 scales.
 #' @return A ggplot2 layer for addition to a plot.
+#' @section Coordinates:
+#'   `ggchord(cells)` uses [ggplot2::coord_fixed()] with ratio 1. Columns run
+#'   along x and sequences occupy rows on y. Add [ggplot2::coord_cartesian()]
+#'   to let the panel stretch, or change the ratio with [ggplot2::coord_fixed()].
+#'   Use a separate Fusion panel for a sequence layout, including
+#'   [coord_collinear()] and [coord_dotplot()]. For the additional requirements
+#'   of source queries and Fusion, see [register_ggchord_alignment()].
 #' @details A gap occupies one alignment column and has no source position.
 #'   In a character panel started with [ggchord()], tiles use the declared
 #'   alphabet palette when fill is unspecified and all rows share an alphabet.
@@ -126,6 +133,7 @@ ggchord_residue_validate_styles <- function(styles, representation, overflow) {
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Optional layer name for export. The native Cartesian character panel uses ordinary ggplot2 scales.
 #' @return A ggplot2 layer for addition to a plot.
+#' @inheritSection geom_residue Coordinates
 #' @details Provide an aligned character table with source or alignment identity. Display wrapping does not change alignment columns, and a gap has no source position. Pair text and tiles explicitly with a residue fill scale when colour conveys alphabet symbols.
 #'   With a discrete colour or fill scale mapped directly to the label column,
 #'   a visible legend displays the corresponding residue characters.
@@ -157,6 +165,7 @@ geom_residue_text <- function(mapping = NULL, data = NULL, overflow = "hide",
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Optional layer name for export. The native Cartesian character panel uses ordinary ggplot2 scales.
 #' @return A ggplot2 layer for addition to a plot.
+#' @inheritSection geom_residue Coordinates
 #' @details Provide an aligned character table with source or alignment identity. Display wrapping does not change alignment columns, and a gap has no source position. Pair text and tiles explicitly with a residue fill scale when colour conveys alphabet symbols.
 #' @examples
 #' library(ggplot2)

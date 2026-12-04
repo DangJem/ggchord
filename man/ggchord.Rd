@@ -11,7 +11,9 @@ ggchord(data = NULL, mapping = aes(), ...)
 Omitted units default to bp. An explicit reference table supplied to
 \code{\link[=geom_seq]{geom_seq()}} can also define the reference when the plot has no data.
 A complete character table from \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} instead starts
-a registered Cartesian alignment panel. Add \code{\link[=geom_residue]{geom_residue()}} to draw it.
+a registered character panel with \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}} at ratio 1.
+One alignment column and one sequence row have equal physical size.
+Add \code{\link[=geom_residue]{geom_residue()}} to draw the cells. A reference table uses \code{\link[=coord_chord]{coord_chord()}} by default.
 Both kinds use the warm ivory canvas of \code{\link[=theme_ggchord]{theme_ggchord()}}.}
 
 \item{mapping}{Default aesthetic mapping, constructed with \code{\link[ggplot2:aes]{aes()}} from ggplot2.

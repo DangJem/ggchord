@@ -90,7 +90,7 @@
         }
       ],
       "value": "A reference table starts a ggchord plot. An alignment table starts an editable Cartesian ggplot with its cells registered to source positions. Both accept layers with `+`.",
-      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nWith a reference table the default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nPass the result of `as_ggchord_alignment()` to `ggchord(cells)` to start a Cartesian character panel with the column, sequence ID and symbol mappings already supplied. The plot registers the cell-to-source relationship for Fusion and position queries. Add `geom_residue()` to draw the cells. An ordinary ggplot can use the same layer with explicit mappings. Both kinds of plot start on the same ivory canvas.",
+      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nWith a reference table the default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nPass the result of `as_ggchord_alignment()` to `ggchord(cells)` for a character panel. It starts with `ggplot2::coord_fixed(ratio = 1)`, so one alignment column is as wide as a sequence row is tall. Add `geom_residue()` to draw the symbols. The character table is already registered for source queries and Fusion. Both the reference and character forms of `ggchord()` use the ivory canvas. A native `ggplot2::ggplot(cells)` can draw the same residue layers using its own theme and coordinates.",
       "errors": "Conflicting reference lengths, units or topology are errors. A graph without a complete reference cannot infer lengths from feature or link positions.",
       "roles": [],
       "example_setup": "A single row gives A its full length of 100 bp. The backbone uses that length even when there are no feature rows."
@@ -150,27 +150,27 @@
       "intro": "Project sequence relationships into a chord diagram.\n\nFollow one edge of a ribbon from A to B and return along its other edge. You have now located two intervals. The arcs carry sequence coordinates; the empty space between the arcs has no base positions.",
       "arguments": [
         {
-          "format": "numeric(1); default 0",
+          "format": "numeric(1)",
           "description": "Initial angle in degrees counterclockwise from the right."
         },
         {
-          "format": "character; default \"counterclockwise\"",
+          "format": "character",
           "description": "Direction of the positive reference frame."
         },
         {
-          "format": "numeric(2) / NULL; default NULL",
+          "format": "numeric(2) / NULL",
           "description": "Two increasing finite limits per axis or `NULL` for automatic limits. Limits change the viewport in projected coordinates. Select source intervals in the layout or the input data."
         },
         {
-          "format": "logical; default FALSE",
+          "format": "logical",
           "description": "Whether to expand automatic view limits."
         },
         {
-          "format": "character; default \"on\"",
+          "format": "character",
           "description": "Panel clipping, `\"on\"` or `\"off\"`."
         },
         {
-          "format": "character; default \"geometry\"",
+          "format": "character",
           "description": "Use `\"geometry\"` (default) to fit the drawing, `\"labels\"` to include labels, or `\"manual\"` with both `xlim` and `ylim` supplied."
         }
       ],
@@ -185,27 +185,27 @@
       "intro": "Draw a circular view of a single reference.\n\nOn a 100-base circular reference, moving forward from 100 takes you back to 1. Look for this seam when a feature appears on both sides of the first tick.",
       "arguments": [
         {
-          "format": "numeric(1); default 0",
+          "format": "numeric(1)",
           "description": "Initial angle in degrees counterclockwise from twelve o’clock. Zero places the sequence origin at the top."
         },
         {
-          "format": "character; default \"clockwise\"",
+          "format": "character",
           "description": "Direction of the positive reference frame."
         },
         {
-          "format": "numeric(2) / NULL; default NULL",
+          "format": "numeric(2) / NULL",
           "description": "Two increasing finite limits per axis or `NULL` for automatic limits. Limits change the viewport in projected coordinates. Select source intervals in the layout or the input data."
         },
         {
-          "format": "logical; default FALSE",
+          "format": "logical",
           "description": "Whether to expand automatic view limits."
         },
         {
-          "format": "character; default \"on\"",
+          "format": "character",
           "description": "Panel clipping, `\"on\"` or `\"off\"`."
         },
         {
-          "format": "character; default \"geometry\"",
+          "format": "character",
           "description": "Use `\"geometry\"` (default) to fit the drawing, `\"labels\"` to include labels, or `\"manual\"` with both `xlim` and `ylim` supplied."
         }
       ],
@@ -220,27 +220,27 @@
       "intro": "Draw collinear sequences on parallel paths.\n\nUse parallel rows when you want to ask which feature comes first along a sequence. Read positions on each row separately, then compare the order at the two ends of a ribbon.",
       "arguments": [
         {
-          "format": "character; default \"x\"",
+          "format": "character",
           "description": "Direction of the reference paths, either `\"x\"` or `\"y\"`."
         },
         {
-          "format": "numeric(1) / NULL; default NULL",
+          "format": "numeric(1) / NULL",
           "description": "Positive ratio of y to x units on the device, or NULL."
         },
         {
-          "format": "numeric(2) / NULL; default NULL",
+          "format": "numeric(2) / NULL",
           "description": "Two increasing finite limits per axis or `NULL` for automatic limits. Limits change the viewport in projected coordinates. Select source intervals in the layout or the input data."
         },
         {
-          "format": "logical; default FALSE",
+          "format": "logical",
           "description": "Whether to expand automatic view limits."
         },
         {
-          "format": "character; default \"on\"",
+          "format": "character",
           "description": "Panel clipping, `\"on\"` or `\"off\"`."
         },
         {
-          "format": "character; default \"geometry\"",
+          "format": "character",
           "description": "Use `\"geometry\"` (default) to fit the drawing, `\"labels\"` to include labels, or `\"manual\"` with both `xlim` and `ylim` supplied."
         }
       ],
@@ -255,27 +255,27 @@
       "intro": "Draw synteny along radial sequence paths.\n\nEach spoke has its own ruler. Locate one ribbon end on its spoke before moving to the other; the angle between the spokes does not measure the length of the alignment.",
       "arguments": [
         {
-          "format": "numeric(1); default 0",
+          "format": "numeric(1)",
           "description": "Initial angle in degrees counterclockwise from the right."
         },
         {
-          "format": "character; default \"clockwise\"",
+          "format": "character",
           "description": "Direction of the positive reference frame."
         },
         {
-          "format": "numeric(2) / NULL; default NULL",
+          "format": "numeric(2) / NULL",
           "description": "Two increasing finite limits per axis or `NULL` for automatic limits. Limits change the viewport in projected coordinates. Select source intervals in the layout or the input data."
         },
         {
-          "format": "logical; default FALSE",
+          "format": "logical",
           "description": "Whether to expand automatic view limits."
         },
         {
-          "format": "character; default \"on\"",
+          "format": "character",
           "description": "Panel clipping, `\"on\"` or `\"off\"`."
         },
         {
-          "format": "character; default \"geometry\"",
+          "format": "character",
           "description": "Use `\"geometry\"` (default) to fit the drawing, `\"labels\"` to include labels, or `\"manual\"` with both `xlim` and `ylim` supplied."
         }
       ],
@@ -290,27 +290,27 @@
       "intro": "Draw mirrored sequence paths and links.\n\nRead a band from its query interval on the left to its subject interval on the right. The width at either end comes from the span on that sequence, so the two ends need not have the same width.",
       "arguments": [
         {
-          "format": "character; default \"y\"",
+          "format": "character",
           "description": "Direction of the reference paths, either `\"x\"` or `\"y\"`."
         },
         {
-          "format": "numeric(1) / NULL; default NULL",
+          "format": "numeric(1) / NULL",
           "description": "Positive ratio of y to x units on the device, or NULL."
         },
         {
-          "format": "numeric(2) / NULL; default NULL",
+          "format": "numeric(2) / NULL",
           "description": "Two increasing finite limits per axis or `NULL` for automatic limits. Limits change the viewport in projected coordinates. Select source intervals in the layout or the input data."
         },
         {
-          "format": "logical; default FALSE",
+          "format": "logical",
           "description": "Whether to expand automatic view limits."
         },
         {
-          "format": "character; default \"on\"",
+          "format": "character",
           "description": "Panel clipping, `\"on\"` or `\"off\"`."
         },
         {
-          "format": "character; default \"geometry\"",
+          "format": "character",
           "description": "Use `\"geometry\"` (default) to fit the drawing, `\"labels\"` to include labels, or `\"manual\"` with both `xlim` and `ylim` supplied."
         }
       ],
@@ -325,23 +325,23 @@
       "intro": "Draw HSPs on two reference axes.\n\nA dot plot puts one sequence on each axis. To read a segment, project its ends onto both axes: those four coordinates tell you which parts of the two sequences were aligned.",
       "arguments": [
         {
-          "format": "numeric(1) / NULL; default 1",
+          "format": "numeric(1) / NULL",
           "description": "Positive ratio of y to x units on the device, or NULL."
         },
         {
-          "format": "numeric(2) / NULL; default NULL",
+          "format": "numeric(2) / NULL",
           "description": "Two increasing finite limits per axis or `NULL` for automatic limits. Limits change the viewport in projected coordinates. Select source intervals in the layout or the input data."
         },
         {
-          "format": "logical; default FALSE",
+          "format": "logical",
           "description": "Whether to expand automatic view limits."
         },
         {
-          "format": "character; default \"on\"",
+          "format": "character",
           "description": "Panel clipping, `\"on\"` or `\"off\"`."
         },
         {
-          "format": "character; default \"geometry\"",
+          "format": "character",
           "description": "Use `\"geometry\"` (default) to fit the drawing, `\"labels\"` to include labels, or `\"manual\"` with both `xlim` and `ylim` supplied."
         }
       ],
@@ -364,7 +364,7 @@
       "details": "This is the native ggplot2 facet. The complete reference is registered before facet membership is assigned. The shrink policy does not shorten a declared reference.",
       "errors": "A Circular panel must have exactly one effective reference.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Keep both reference arrows in one panel so you can compare their lengths."
     },
     "facet_wrap": {
       "title": "Wrap grouped observations across panels",
@@ -486,22 +486,22 @@
       "details": "This is the native ggplot2 grid facet. Empty cells and margins follow native facet membership. Statistics for a margin run on its combined source observations.",
       "errors": "Use fixed scales except with `coord_dotplot(ratio = NULL)`. Each Circular panel needs one effective reference.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Each sample gets a column. Compare where its single interval falls on reference A."
     },
     "layout_sequences": {
       "title": "Arrange reference paths and display windows",
       "intro": "Arrange reference paths and display windows.",
       "arguments": [
         {
-          "format": "character / NULL; default NULL",
+          "format": "character / NULL",
           "description": "Complete display order of references or instances."
         },
         {
-          "format": "±1 specification; default 1",
+          "format": "±1 specification",
           "description": "Display orientation (1 or -1) by reference or instance."
         },
         {
-          "format": "character; default \"proportional\"",
+          "format": "character",
           "description": "Proportional or equal display lengths."
         },
         {
@@ -556,15 +556,15 @@
       "intro": "Arrange the query and subject axes.\n\nPut A before B on one axis and look at the space between them. That gap separates two labelled stretches of coordinates; an alignment endpoint must fall on one of the stretches.",
       "arguments": [
         {
-          "format": "character / NULL; default NULL",
+          "format": "character / NULL",
           "description": "Unique reference IDs in query and subject order."
         },
         {
-          "format": "±1 / named vector; default 1",
+          "format": "±1 / named vector",
           "description": "Use 1 for forward display or -1 for reverse display. Set each axis independently using one value, a vector named by reference ID, or one value per reference in axis order."
         },
         {
-          "format": "nonnegative numeric value / named vector; default 0",
+          "format": "nonnegative numeric value / named vector",
           "description": "Space after a reference in axis units (bp or aa). Use one value, a vector named by reference ID, or values in that axis’s reference order."
         }
       ],
@@ -587,7 +587,7 @@
           "description": "An interval relationship table supplying direction evidence."
         },
         {
-          "format": "character / NULL; default NULL",
+          "format": "character / NULL",
           "description": "Optional complete display order."
         },
         {
@@ -595,11 +595,11 @@
           "description": "Optional source accession to keep in the positive orientation."
         },
         {
-          "format": "character(1); default \"aligned_length\"",
+          "format": "character(1)",
           "description": "Use aligned length, observation count, or a numeric input column."
         },
         {
-          "format": "numeric(1); default 0.1",
+          "format": "numeric(1)",
           "description": "Minimum relative imbalance required to choose a direction."
         }
       ],
@@ -607,7 +607,7 @@
       "details": "Return a layout proposal with evidence for the suggested order and orientations. The result can be inspected before applying the proposed layout. The source records and biological strands remain unchanged.",
       "errors": "Supply eligible interval relationships and complete reference lengths. Ambiguous or weak evidence remains visible in the report.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "A has two matches to C and B has one. Inspect the proposed layout using match counts as weights."
     },
     "geom_seq": {
       "title": "Draw sequence backbones",
@@ -615,7 +615,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -673,7 +677,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -731,7 +739,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -781,7 +793,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -838,7 +854,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -904,7 +924,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -966,7 +990,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1028,7 +1056,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1094,7 +1126,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1176,7 +1212,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1249,7 +1289,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1322,7 +1366,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1383,7 +1431,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1448,7 +1500,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1517,7 +1573,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1573,7 +1633,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1646,7 +1710,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -1697,56 +1765,102 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` to map columns from the cell table. The default `NULL` adds no local mapping. A local mapping replaces the same inherited aesthetic. A fixed style supplied to the layer takes precedence over a mapping for that aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "Observation table or a data function. For ggchord layers, provide the required data-role columns."
+          "description": "Supply an aligned-cell data frame or a function returning one. The default `NULL` uses the plot data. Tables from `as_ggchord_alignment()` and `read_aligned_fasta()` retain the letters, alignment columns, source addresses and gaps used by these layers.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "character(1)",
-          "description": "Draw text, filled tiles, or both."
+          "description": "Choose one string. The default `\"tile_text\"` puts a letter on a tile. Use `\"text\"` for letters alone or `\"tile\"` for tiles alone.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "character(1)",
-          "description": "Hide text, use tile fallback, or report a failure if the character does not fit."
+          "description": "Choose one string for letters that cannot fit on the current drawing device. With `\"tile\"`, a tile remains or is drawn in place of the letter. With `\"hide\"`, the letter is omitted and existing tiles remain. With `\"error\"`, drawing stops so you can enlarge the panel or reduce the text size. This setting applies only when the layer draws letters.",
+          "in_prose": [
+            "format"
+          ]
         },
         {
           "format": "positive integer / NULL",
-          "description": "Maximum number of displayed alignment columns per wrapped row."
+          "description": "Set a positive integer to wrap after that many alignment columns. All sequences wrap at the same boundaries, counted from the first displayed column. The default `NULL` keeps each sequence on one row. Wrapping preserves the source addresses.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "Use the identity Stat to draw the supplied alignment cells."
+          "description": "Use the default `\"identity\"` or the identity Stat. Each supplied record is drawn as a cell.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "Use the identity Position to preserve alignment-cell positions."
+          "description": "Use the default `\"identity\"` or the identity Position so each cell stays in its alignment column.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "named arguments",
-          "description": "Additional named visual styles and parameters accepted by this layer."
+          "description": "Supply named styles for the marks being drawn. Letter styles include `size`, `colour`, `family`, `fontface` and `lineheight`. Tile styles include `fill`, `cell_colour` and `cell_linewidth`. A text-only layer can use tile styles when its overflow policy draws fallback tiles. A tile-only layer accepts tile styles and omits text controls.\n\nLetters start at 3 mm, in black bold monospace, and grow with the cell when size is unspecified. The default border is `#64566F` at 0.24 mm. A registered single-alphabet character panel can assign tile fills by letter. An unmapped tile in an ordinary ggplot has the neutral fill `grey95`. The default alpha is 1.",
+          "in_prose": [
+            "format"
+          ]
         },
         {
           "format": "logical",
-          "description": "Suppress warnings for missing observations that the layer can omit."
+          "description": "The default `FALSE` warns when ggplot2 removes a missing observation. Use `TRUE` to omit such observations quietly. Data-contract errors still stop the layer.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical / named logical",
-          "description": "Logical or named logical indicating whether the layer contributes legend keys."
+          "description": "The default `FALSE` omits this layer from the legend. Use `TRUE` to request keys, `NA` to let mapped aesthetics decide, or a named logical vector to control individual aesthetics.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical",
-          "description": "Whether to inherit plot mappings and evaluate them on the layer data."
+          "description": "The default `TRUE` combines local mappings with the plot mappings and evaluates them on this layer’s data. Use `FALSE` to use local mappings and the layer’s cell-coordinate defaults. Supplying a separate data table still requires the mapped columns to exist there.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "auto_id() / character(1) / NULL / NA",
-          "description": "Use a character ID to select the residue layer for export. Its native Cartesian character panel uses ordinary ggplot2 scales."
+          "description": "Use a unique, nonempty string to select this layer when exporting. The default `auto_id()` assigns a plot-local identifier. `NULL` and `NA` also request automatic naming. The character panel uses ordinary ggplot2 scales.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         }
       ],
       "value": "A ggplot2 layer for addition to the character panel.",
-      "details": "Start with `ggchord(cells)` to inherit the alignment columns, sequence rows and symbols in a registered Cartesian panel. Each gap has an alignment column and no source position. `line_width` changes the display rows and preserves the original column and source position. An ordinary ggplot with explicit mappings can also use this layer; register that plot when Fusion needs to locate source intervals.\n\nWhen no size is set or mapped, letters scale with the physical cell dimensions. The overflow policy applies when a legible letter cannot fit. A fixed size or a size mapping takes precedence. A registered character panel with one declared alphabet uses its palette for otherwise unspecified cell fills. An explicit fill mapping, fixed colour or user scale can select a different appearance.",
-      "errors": "Cells must be unique within each facet. Non-Cartesian sequence layouts and contradictory gap records are invalid.",
+      "details": "The input is a table of observed characters. Horizontal position is the alignment column, vertical position is the sequence row, and the label is the symbol. A gap occupies a column and has no source position. `line_width` wraps the display while preserving both the original columns and the source positions.\n\nThe default in `ggchord(cells)` is `ggplot2::coord_fixed(ratio = 1)`, which makes each cell square. Replace it with `ggplot2::coord_cartesian()` for rectangular cells or choose another fixed ratio. A native ggplot can use the same layer. Register it with `register_ggchord_alignment()` before using source intervals in Fusion. The sequence coordinates `coord_chord()`, `coord_collinear()`, `coord_radial_synteny()`, `coord_sankey()`, `coord_circular()` and `coord_dotplot()` each require a separate reference plot. Use Fusion to connect that plot to a character panel.\n\nWhen no size is set or mapped, letters scale with the physical cell dimensions. The overflow policy applies when a legible letter cannot fit. A fixed size or a size mapping takes precedence. A registered character panel with one declared alphabet uses its palette for otherwise unspecified cell fills. An explicit fill mapping, fixed colour or user scale can select a different appearance.",
+      "errors": "Use a registered Cartesian panel or an ordinary Cartesian ggplot with explicit cell mappings.",
       "roles": [
         "Displayed Cartesian cell column and row.",
         "Label text.",
@@ -1765,59 +1879,101 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` to map columns from the cell table. The default `NULL` adds no local mapping. A local mapping replaces the same inherited aesthetic. A fixed style supplied to the layer takes precedence over a mapping for that aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "Observation table or a data function. For ggchord layers, provide the required data-role columns."
+          "description": "Supply an aligned-cell data frame or a function returning one. The default `NULL` uses the plot data. Tables from `as_ggchord_alignment()` and `read_aligned_fasta()` retain the letters, alignment columns, source addresses and gaps used by these layers.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "character(1)",
-          "description": "Hide text, use tile fallback, or report a failure if the character does not fit."
+          "description": "Choose one string for letters that cannot fit on the current drawing device. With `\"tile\"`, a tile remains or is drawn in place of the letter. With `\"hide\"`, the letter is omitted and existing tiles remain. With `\"error\"`, drawing stops so you can enlarge the panel or reduce the text size. This setting applies only when the layer draws letters.",
+          "in_prose": [
+            "format"
+          ]
         },
         {
           "format": "positive integer / NULL",
-          "description": "Maximum number of displayed alignment columns per wrapped row."
+          "description": "Set a positive integer to wrap after that many alignment columns. All sequences wrap at the same boundaries, counted from the first displayed column. The default `NULL` keeps each sequence on one row. Wrapping preserves the source addresses.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "Use the identity Stat to draw the supplied alignment cells."
+          "description": "Use the default `\"identity\"` or the identity Stat. Each supplied record is drawn as a cell.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "Use the identity Position to preserve alignment-cell positions."
+          "description": "Use the default `\"identity\"` or the identity Position so each cell stays in its alignment column.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "named arguments",
-          "description": "Additional named visual styles and parameters accepted by this layer."
+          "description": "Supply named styles for the marks being drawn. Letter styles include `size`, `colour`, `family`, `fontface` and `lineheight`. Tile styles include `fill`, `cell_colour` and `cell_linewidth`. A text-only layer can use tile styles when its overflow policy draws fallback tiles. A tile-only layer accepts tile styles and omits text controls.\n\nLetters start at 3 mm, in black bold monospace, and grow with the cell when size is unspecified. The default border is `#64566F` at 0.24 mm. A registered single-alphabet character panel can assign tile fills by letter. An unmapped tile in an ordinary ggplot has the neutral fill `grey95`. The default alpha is 1.",
+          "in_prose": [
+            "format"
+          ]
         },
         {
           "format": "logical",
-          "description": "Suppress warnings for missing observations that the layer can omit."
+          "description": "The default `FALSE` warns when ggplot2 removes a missing observation. Use `TRUE` to omit such observations quietly. Data-contract errors still stop the layer.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical / named logical",
-          "description": "Logical or named logical indicating whether the layer contributes legend keys."
+          "description": "The default `FALSE` omits this layer from the legend. Use `TRUE` to request keys, `NA` to let mapped aesthetics decide, or a named logical vector to control individual aesthetics.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical",
-          "description": "Whether to inherit plot mappings and evaluate them on the layer data."
+          "description": "The default `TRUE` combines local mappings with the plot mappings and evaluates them on this layer’s data. Use `FALSE` to use local mappings and the layer’s cell-coordinate defaults. Supplying a separate data table still requires the mapped columns to exist there.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "auto_id() / character(1) / NULL / NA",
-          "description": "Use a character ID to select the residue layer for export. Its native Cartesian character panel uses ordinary ggplot2 scales."
+          "description": "Use a unique, nonempty string to select this layer when exporting. The default `auto_id()` assigns a plot-local identifier. `NULL` and `NA` also request automatic naming. The character panel uses ordinary ggplot2 scales.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         }
       ],
       "value": "A ggplot2 layer for addition to the character panel.",
-      "details": "Start with `ggchord(cells)` to inherit the alignment columns, sequence rows and symbols in a registered Cartesian panel. Each gap has an alignment column and no source position. `line_width` changes the display rows and preserves the original column and source position. An ordinary ggplot with explicit mappings can also use this layer; register that plot when Fusion needs to locate source intervals.\n\nWhen no size is set or mapped, letters scale with the physical cell dimensions. The overflow policy applies when a legible letter cannot fit. A fixed size or a size mapping takes precedence.",
-      "errors": "Use a supported Cartesian position scale and real single-character cells.",
+      "details": "The input is a table of observed characters. Horizontal position is the alignment column, vertical position is the sequence row, and the label is the symbol. A gap occupies a column and has no source position. `line_width` wraps the display while preserving both the original columns and the source positions.\n\nThe default in `ggchord(cells)` is `ggplot2::coord_fixed(ratio = 1)`, which makes each cell square. Replace it with `ggplot2::coord_cartesian()` for rectangular cells or choose another fixed ratio. A native ggplot can use the same layer. Register it with `register_ggchord_alignment()` before using source intervals in Fusion.\n\nWhen no size is set or mapped, letters scale with the physical cell dimensions. The overflow policy applies when a legible letter cannot fit. A fixed size or a size mapping takes precedence.",
+      "errors": "Each nongap cell needs one observed character.",
       "roles": [
         "Displayed Cartesian cell column and row.",
         "Label text.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": "",
+      "example_setup": "Read the two DNA strings as letters, two alignment columns per line. The gap still occupies a column.",
       "example_steps": [
         "Read down the two records. The gap in A has an alignment column and no source position; the next letter still has its own source position.",
         "Read across each wrapped pair of columns. The third alignment column starts the second line of that record."
@@ -1829,55 +1985,94 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` to map columns from the cell table. The default `NULL` adds no local mapping. A local mapping replaces the same inherited aesthetic. A fixed style supplied to the layer takes precedence over a mapping for that aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "Observation table or a data function. For ggchord layers, provide the required data-role columns."
+          "description": "Supply an aligned-cell data frame or a function returning one. The default `NULL` uses the plot data. Tables from `as_ggchord_alignment()` and `read_aligned_fasta()` retain the letters, alignment columns, source addresses and gaps used by these layers.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "positive integer / NULL",
-          "description": "Maximum number of displayed alignment columns per wrapped row."
+          "description": "Set a positive integer to wrap after that many alignment columns. All sequences wrap at the same boundaries, counted from the first displayed column. The default `NULL` keeps each sequence on one row. Wrapping preserves the source addresses.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "Use the identity Stat to draw the supplied alignment cells."
+          "description": "Use the default `\"identity\"` or the identity Stat. Each supplied record is drawn as a cell.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "identity",
-          "description": "Use the identity Position to preserve alignment-cell positions."
+          "description": "Use the default `\"identity\"` or the identity Position so each cell stays in its alignment column.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "named arguments",
-          "description": "Additional named visual styles and parameters accepted by this layer."
+          "description": "Supply named styles for the marks being drawn. Letter styles include `size`, `colour`, `family`, `fontface` and `lineheight`. Tile styles include `fill`, `cell_colour` and `cell_linewidth`. A text-only layer can use tile styles when its overflow policy draws fallback tiles. A tile-only layer accepts tile styles and omits text controls.\n\nLetters start at 3 mm, in black bold monospace, and grow with the cell when size is unspecified. The default border is `#64566F` at 0.24 mm. A registered single-alphabet character panel can assign tile fills by letter. An unmapped tile in an ordinary ggplot has the neutral fill `grey95`. The default alpha is 1.",
+          "in_prose": [
+            "format"
+          ]
         },
         {
           "format": "logical",
-          "description": "Suppress warnings for missing observations that the layer can omit."
+          "description": "The default `FALSE` warns when ggplot2 removes a missing observation. Use `TRUE` to omit such observations quietly. Data-contract errors still stop the layer.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical / named logical",
-          "description": "Logical or named logical indicating whether the layer contributes legend keys."
+          "description": "The default `FALSE` omits this layer from the legend. Use `TRUE` to request keys, `NA` to let mapped aesthetics decide, or a named logical vector to control individual aesthetics.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "logical",
-          "description": "Whether to inherit plot mappings and evaluate them on the layer data."
+          "description": "The default `TRUE` combines local mappings with the plot mappings and evaluates them on this layer’s data. Use `FALSE` to use local mappings and the layer’s cell-coordinate defaults. Supplying a separate data table still requires the mapped columns to exist there.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "auto_id() / character(1) / NULL / NA",
-          "description": "Use a character ID to select the residue layer for export. Its native Cartesian character panel uses ordinary ggplot2 scales."
+          "description": "Use a unique, nonempty string to select this layer when exporting. The default `auto_id()` assigns a plot-local identifier. `NULL` and `NA` also request automatic naming. The character panel uses ordinary ggplot2 scales.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         }
       ],
       "value": "A ggplot2 layer for addition to the character panel.",
-      "details": "Start with `ggchord(cells)` to inherit the alignment columns, sequence rows and symbols in a registered Cartesian panel. Each gap has an alignment column and no source position. `line_width` changes the display rows and preserves the original column and source position. An ordinary ggplot with explicit mappings can also use this layer; register that plot when Fusion needs to locate source intervals.\n\nA registered character panel with one declared alphabet uses its palette for otherwise unspecified cell fills. An explicit fill mapping, fixed colour or user scale can select a different appearance. Tiles display the cell colour alone. The stored symbol still identifies the source record.",
-      "errors": "Text-only arguments are inapplicable. The same per-panel cell uniqueness checks apply.",
+      "details": "The input is a table of observed characters. Horizontal position is the alignment column, vertical position is the sequence row, and the label is the symbol. A gap occupies a column and has no source position. `line_width` wraps the display while preserving both the original columns and the source positions.\n\nThe default in `ggchord(cells)` is `ggplot2::coord_fixed(ratio = 1)`, which makes each cell square. Replace it with `ggplot2::coord_cartesian()` for rectangular cells or choose another fixed ratio. A native ggplot can use the same layer. Register it with `register_ggchord_alignment()` before using source intervals in Fusion.\n\nA registered character panel with one declared alphabet uses its palette for otherwise unspecified cell fills. An explicit fill mapping, fixed colour or user scale can select a different appearance. Tiles display the cell colour alone. The stored symbol still identifies the source record.",
+      "errors": "Text-only arguments apply to the letter layers.",
       "roles": [
         "Displayed Cartesian cell column and row.",
         "Label text.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": "",
+      "example_setup": "Colour each alignment cell by its DNA symbol and compare the two rows at the gap column.",
       "example_steps": [
         "Read down the two records. The gap in A has an alignment column and no source position; the next letter still has its own source position.",
         "Draw the cells from this table. Find column three in each sequence and compare the marks with the two printed symbols."
@@ -1951,7 +2146,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2008,7 +2207,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2065,7 +2268,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2122,7 +2329,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2179,7 +2390,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2236,7 +2451,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2293,7 +2512,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2350,7 +2573,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2407,7 +2634,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -2598,38 +2829,38 @@
       "details": "A label can try its body's text area, nearby space, or the free space inside or outside a circular reference. Fallback uses the same label identity and source anchor. Adjacent placement searches a bounded neighbourhood. Candidates are measured with their text, padding and any box. Overlap policies decide the final status when the permitted region choices run out.\n\nAutomatic circular feature labels prefer the inward side when side=\"both\". For a non-innermost plasmid lane, the body and the adjacent inward gap are the available choices for an inward label. The entire text must fit. If placement fails, the body layout can widen the gap and retry before applying overflow settings. Crowded labels can slide along the arc. An automatic inward leader may turn once after departing toward the centre when that improves placement. Outside-first labels share the exterior queue. Automatic exterior leaders have at most one bend. Long cut-site leaders can shorten within the queue while retaining their anchor and order.",
       "errors": "Columns require an outside region. Inside and outside need a radial reference frame. On-feature placement uses a bound, measurable body. An explicit strategy uses exactly its declared region and fallback order.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Nearby genes compete for label space. Follow each displaced label back to its gene."
     },
     "stat_coverage": {
       "title": "Compute coverage and mean depth in source windows",
       "intro": "Compute coverage and mean depth in source windows.\n\nImagine painting each observed interval on a ruler, then looking at one window. A base covered twice counts once when asking what fraction of the window is covered, but twice when counting depth.",
       "arguments": [
         {
-          "format": "aes / NULL; default NULL",
+          "format": "aes / NULL",
           "description": "Standard layer input. Supply accver and source positions through x/pos, or interval start/end. Map y/track_value for identity values. Start-stage expressions read the layer's source columns, including the original accession when `accver` is mapped. A zero-row input must still provide the columns used by these expressions."
         },
         {
-          "format": "data.frame / function / NULL; default NULL",
+          "format": "data.frame / function / NULL",
           "description": "Standard layer input. Supply accver and source positions through x/pos, or interval start/end. Map y/track_value for identity values. Start-stage expressions read the layer's source columns, including the original accession when `accver` is mapped. A zero-row input must still provide the columns used by these expressions."
         },
         {
-          "format": "compatible Geom; default \"track_col\"",
+          "format": "compatible Geom",
           "description": "Track geometry, e.g. `\"track_col\"`, `\"track_line\"`, or `\"track_tile\"` for a full-band interval coloured by a window statistic."
         },
         {
-          "format": "Position name or object; default \"identity\"",
+          "format": "Position name or object",
           "description": "Native data adjustment such as `\"identity\"`, `\"stack\"` or `ggplot2::position_dodge(width = 10)`. Source x uses sequence units. Feature placement belongs on feature layers."
         },
         {
-          "format": "positive integer source units / NULL; default NULL",
+          "format": "positive integer source units / NULL",
           "description": "A positive whole number of sequence units, starting at 1. Supply exactly one of `binwidth` and `windows`."
         },
         {
-          "format": "data.frame / NULL; default NULL",
+          "format": "data.frame / NULL",
           "description": "A data frame of `accver`, `start`, `end` and optional unique `window_id` and `sequence_unit`. Windows may overlap. Each independently records its contributing interval rows. Window coordinates refer to the input reference, including the local coordinates of a focused reference."
         },
         {
-          "format": "character; default \"error\"",
+          "format": "character",
           "description": "Coordinate error/clip policy."
         },
         {
@@ -2641,15 +2872,15 @@
           "description": "Track geometry parameters, including fixed styles."
         },
         {
-          "format": "logical; default FALSE",
+          "format": "logical",
           "description": "Suppress warnings for missing observations that the layer can omit."
         },
         {
-          "format": "logical / named logical; default NA",
+          "format": "logical / named logical",
           "description": "Standard ggplot2 layer legend selection. A named logical vector such as `c(fill = FALSE, colour = TRUE)` controls this layer's contribution to each guide, including guides on named track scales."
         },
         {
-          "format": "logical; default TRUE",
+          "format": "logical",
           "description": "Whether to inherit the plot mapping."
         },
         {
@@ -2673,27 +2904,31 @@
       "intro": "Aggregate intervals by both endpoint bins.",
       "arguments": [
         {
-          "format": "aes / NULL; default NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "format": "aes / NULL",
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
-          "format": "data.frame / function / NULL; default NULL",
+          "format": "data.frame / function / NULL",
           "description": "Observation table or a data function. For ggchord layers, provide the required data-role columns."
         },
         {
-          "format": "compatible Geom; default \"link_ribbon\"",
+          "format": "compatible Geom",
           "description": "Compatible geometry to consume this statistic."
         },
         {
-          "format": "Position name or object; default \"identity\"",
+          "format": "Position name or object",
           "description": "A compatible Position for placement of the layer geometry."
         },
         {
-          "format": "positive integer or c(q=...,s=...); default 80",
+          "format": "positive integer or c(q=...,s=...)",
           "description": "Number of bins for both axes, or a named vector with q and s counts."
         },
         {
-          "format": "integer ≥2; default 2",
+          "format": "integer ≥2",
           "description": "Minimum number of source records required to aggregate a bin."
         },
         {
@@ -2701,15 +2936,15 @@
           "description": "Additional named visual styles and parameters accepted by this layer."
         },
         {
-          "format": "logical; default FALSE",
+          "format": "logical",
           "description": "Omit records with missing endpoint coordinates or weights. Set to `TRUE` to omit them silently. Invalid references, units and out-of-bounds coordinates remain errors."
         },
         {
-          "format": "logical / named logical; default NA",
+          "format": "logical / named logical",
           "description": "Logical or named logical indicating whether the layer contributes legend keys."
         },
         {
-          "format": "logical; default TRUE",
+          "format": "logical",
           "description": "Whether to inherit plot mappings and evaluate them on the layer data."
         },
         {
@@ -2737,27 +2972,31 @@
       "intro": "Attach two-axis relationship density.",
       "arguments": [
         {
-          "format": "aes / NULL; default NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "format": "aes / NULL",
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
-          "format": "data.frame / function / NULL; default NULL",
+          "format": "data.frame / function / NULL",
           "description": "Observation table or a data function. For ggchord layers, provide the required data-role columns."
         },
         {
-          "format": "compatible Geom; default \"link_ribbon\"",
+          "format": "compatible Geom",
           "description": "Compatible geometry to consume this statistic."
         },
         {
-          "format": "Position name or object; default \"identity\"",
+          "format": "Position name or object",
           "description": "A compatible Position for placement of the layer geometry."
         },
         {
-          "format": "positive integer or c(q=...,s=...); default 80",
+          "format": "positive integer or c(q=...,s=...)",
           "description": "Number of bins for both axes, or a named vector with q and s counts."
         },
         {
-          "format": "character; default \"none\"",
+          "format": "character",
           "description": "Return raw bin density or also normalize relative to the pair maximum."
         },
         {
@@ -2765,15 +3004,15 @@
           "description": "Additional named visual styles and parameters accepted by this layer."
         },
         {
-          "format": "logical; default FALSE",
+          "format": "logical",
           "description": "Omit records with missing endpoint coordinates or weights. Set to `TRUE` to omit them silently. Invalid references, units and out-of-bounds coordinates remain errors."
         },
         {
-          "format": "logical / named logical; default NA",
+          "format": "logical / named logical",
           "description": "Logical or named logical indicating whether the layer contributes legend keys."
         },
         {
-          "format": "logical; default TRUE",
+          "format": "logical",
           "description": "Whether to inherit plot mappings and evaluate them on the layer data."
         },
         {
@@ -2831,7 +3070,7 @@
       "intro": "Choose an alphabet palette for residue cells.\n\nChoose the alphabet to match the letters in the cells. Then a repeated letter has a consistent fill, making runs of matching symbols easier to see across rows.",
       "arguments": [
         {
-          "format": "character; default \"DNA\"",
+          "format": "character",
           "description": "DNA, RNA or AA."
         },
         {
@@ -2843,11 +3082,11 @@
           "description": "Optional named colours overriding the defaults for those symbols."
         },
         {
-          "format": "colour ; default #B8C1C5",
+          "format": "colour",
           "description": "Colour for missing or unmapped values."
         },
         {
-          "format": "Guide object/name; default \"legend\"",
+          "format": "Guide object/name",
           "description": "A standard discrete guide."
         },
         {
@@ -2894,19 +3133,19 @@
       "intro": "Draw position axes along reference paths.",
       "arguments": [
         {
-          "format": "selection vector/list / NULL; default NULL",
+          "format": "selection vector/list / NULL",
           "description": "Source accessions, or a list with source and instance IDs."
         },
         {
-          "format": "character; default \"positive\"",
+          "format": "character",
           "description": "Positive or negative local side of the reference path."
         },
         {
-          "format": "finite degrees / \"auto\"; default auto",
+          "format": "finite degrees / \"auto\"",
           "description": "Automatic label orientation, or a numeric angle in degrees."
         },
         {
-          "format": "logical; default TRUE",
+          "format": "logical",
           "description": "Check for overlaps between tick labels. The default repositions nearby endpoint labels and can suppress crowded interior labels. Set `FALSE` to turn off this automatic check."
         },
         {
@@ -2933,19 +3172,19 @@
       "intro": "Explain measurement height on a track.",
       "arguments": [
         {
-          "format": "character; default \"start\"",
+          "format": "character",
           "description": "Display start or end of the reference path."
         },
         {
-          "format": "selection vector/list / NULL; default NULL",
+          "format": "selection vector/list / NULL",
           "description": "Source accessions, or a list of source and instance IDs."
         },
         {
-          "format": "finite degrees / waiver; default waiver",
+          "format": "finite degrees / waiver",
           "description": "Tick label angle or the default waiver."
         },
         {
-          "format": "logical; default FALSE",
+          "format": "logical",
           "description": "Hide overlapping tick labels."
         },
         {
@@ -2957,18 +3196,18 @@
       "details": "Set the guide on the band's native `scale_y_*()`, or set it on that scale within `scale_for()` for named tracks. The scale supplies limits, breaks, units and title. The guide places them on the reference path and the theme sets their appearance. Change band dimensions with `layout_track()`.\n\nA native `guide_axis()` can set text angle, overlap, local theme, a text title, minor ticks and axis caps on the projected local axis. Use the track-specific helper to choose a reference or a path endpoint.",
       "errors": "The guide needs a numerical track domain. An interval-only band cannot train it.\n\nThe local projection rejects `n.dodge`, `order`, ordinary panel `position` and mathematical-expression titles.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Read the signal height from a value axis placed at the end of the track."
     },
     "theme_ggchord": {
       "title": "Set the shared appearance of a plot",
       "intro": "Set the shared appearance of a plot.",
       "arguments": [
         {
-          "format": "positive numeric(1); default 11 pt",
+          "format": "positive numeric(1)",
           "description": "Base font size in points."
         },
         {
-          "format": "character(1); default empty string",
+          "format": "character(1)",
           "description": "Base font family."
         }
       ],
@@ -2976,18 +3215,18 @@
       "details": "Use the preset for base appearance. Add `theme()` for changes to registered ggchord and ordinary ggplot2 elements.",
       "errors": "Set data colours through aesthetic scales and provide physical layer dimensions through the corresponding layer or layout.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Apply the base theme to an existing plot with a base text size of 12."
     },
     "theme_ggchord_minimal": {
       "title": "Use a minimal plot appearance",
       "intro": "Use a minimal plot appearance.",
       "arguments": [
         {
-          "format": "positive numeric(1); default 11 pt",
+          "format": "positive numeric(1)",
           "description": "Base font size in points."
         },
         {
-          "format": "character(1); default empty string",
+          "format": "character(1)",
           "description": "Base font family."
         }
       ],
@@ -3002,11 +3241,11 @@
       "intro": "Use a dark plot appearance.",
       "arguments": [
         {
-          "format": "positive numeric(1); default 11 pt",
+          "format": "positive numeric(1)",
           "description": "Base font size in points."
         },
         {
-          "format": "character(1); default empty string",
+          "format": "character(1)",
           "description": "Base font family."
         }
       ],
@@ -3014,18 +3253,18 @@
       "details": "Use the preset for base appearance. Add `theme()` for changes to registered ggchord and ordinary ggplot2 elements.",
       "errors": "Check that the chosen scales provide enough contrast for the target background.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "View the same plot against a dark background with a base text size of 11."
     },
     "theme_ggchord_publication": {
       "title": "Use a publication-oriented appearance",
       "intro": "Use a publication-oriented appearance.",
       "arguments": [
         {
-          "format": "positive numeric(1); default 10 pt",
+          "format": "positive numeric(1)",
           "description": "Base font size in points."
         },
         {
-          "format": "character(1); default empty string",
+          "format": "character(1)",
           "description": "Base font family."
         }
       ],
@@ -3033,18 +3272,18 @@
       "details": "Use the preset for base appearance. Add `theme()` for changes to registered ggchord and ordinary ggplot2 elements.",
       "errors": "The theme controls appearance; guides and layers retain their own mappings and placement.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Apply the publication preset to the existing plot with a base text size of 10."
     },
     "theme_ggchord_plasmid": {
       "title": "Use a circular annotation appearance",
       "intro": "Use a circular annotation appearance.",
       "arguments": [
         {
-          "format": "positive numeric(1); default 11 pt",
+          "format": "positive numeric(1)",
           "description": "Base font size in points."
         },
         {
-          "format": "character(1); default empty string",
+          "format": "character(1)",
           "description": "Base font family."
         }
       ],
@@ -3052,7 +3291,7 @@
       "details": "Use the preset for base appearance. Add `theme()` for changes to registered ggchord and ordinary ggplot2 elements.",
       "errors": "The theme does not supply reference topology, feature styles or source annotations.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Draw genes on a circular backbone and apply the plasmid theme to the assembled plot."
     },
     "as_ggchord_seq": {
       "title": "Adapt a complete sequence dictionary",
@@ -3114,7 +3353,7 @@
       "details": "Intervals use one-based inclusive `start` and `end` and may contain multiple segments. Sites use one-based `pos`. Cuts retain their residue anchor in `pos` and interbase boundaries in `cut_top` and `cut_bottom`, from 0 through the declared reference length. Stable identities can be provided in `entity_id`, `feature_id` or `site_id` as appropriate. An input cut may have one or both boundaries missing. The `cut_status` column records which boundaries are known.",
       "errors": "Explicit column correspondences must exist. Coordinate and unit checks apply to the chosen convention.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "A source file calls the coordinate columns begin and finish. Map those names and inspect the returned interval."
     },
     "as_ggchord_link": {
       "title": "Adapt point or interval relationships",
@@ -3141,7 +3380,7 @@
       "details": "Select `kind = \"point\"` for paired positions or `\"interval\"` for paired spans. Interval conversion retains the input endpoints in the `source_*` columns and returns ascending bounds. Supply observed strand or relative-direction evidence for Dotplot segments.",
       "errors": "Supply compatible endpoint roles for the selected kind. Incomplete column correspondences are errors.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Print the reference names and bounds at both ends of one interval link."
     },
     "as_ggchord_alignment": {
       "title": "Adapt a true character alignment",
@@ -3168,7 +3407,7 @@
       "details": "Supply equal-width aligned strings or a supported alignment object. With `source_data`, each nongap cell maps to the declared reference and strand. Without it, numbering starts at one within each ungapped input fragment (`source_scope = \"fragment\"`). A gap retains its alignment column and has no source residue.",
       "errors": "A gap has no source position. Inconsistent alphabet, width, strand or verification evidence is rejected.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Find the gap in the four-column alignment by reading the symbol and is_gap columns together."
     },
     "validate_ggchord_data": {
       "title": "Validate biological data and return issues",
@@ -3222,7 +3461,7 @@
       "details": "Check explicit membership keys, bounds and ordering claims for the declared genome and contig hierarchy.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Check that each reference names one of the two declared genomes."
     },
     "clean_ggchord_data": {
       "title": "Apply an explicit cleaning policy",
@@ -3261,7 +3500,7 @@
       "details": "Apply the requested handling of erroneous or reversed records. Retain a change report and source information so the input can be audited.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "An interval ends past the end of A. Clip it and inspect the before and after values in the change report."
     },
     "data_report": {
       "title": "Inspect source and transformation metadata",
@@ -3280,7 +3519,7 @@
       "details": "Inspect the source evidence, issues or transformation report available on a data object. A plain data frame can expose its explicit provenance columns in the lineage section. The available sections are `operation`, `inputs`, `lineage`, `issues`, `changes` and `metadata`.\n\nOn a filtered, deduplicated or summarized link table, lineage follows the current row order when the source member column is retained. The changes section describes the recorded operation. For summaries with source locations, `source_member_locations` identifies the file, line or other location for each member.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "After filtering alignments at 95% identity, inspect which input rows contributed to the retained records."
     },
     "filter_ggchord_links": {
       "title": "Filter relationship records",
@@ -3370,7 +3609,7 @@
       "details": "Within each reference pair and direction, select the first, longest or highest-identity representative under the chosen comparison rule. `data_report(result)$changes` lists the removed input rows and their representatives. The retained representative keeps its own source members.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Add one exact duplicate, remove it and inspect the change report to see which observation was retained."
     },
     "merge_ggchord_links": {
       "title": "Merge neighbouring compatible intervals",
@@ -3405,7 +3644,7 @@
       "details": "Merge only compatible directions and window gaps on both references. Retain the source members and separate any explicit summary statistics.\n\nA previously summarized interval retains its source membership and summary status when it passes through another merge or bundle on its own. Where source locations are available, `source_member_locations` distinguishes identical row numbers from different files.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Merge nearby intervals with a maximum gap of five. Compare their new bounds and trace the source rows."
     },
     "bundle_ggchord_links": {
       "title": "Aggregate dense interval links in a source grid",
@@ -3440,7 +3679,7 @@
       "details": "Group interval midpoints by reference pair, direction, optional grouping columns and the bins on both axes. Cells meeting `min_bundle` with known direction form envelopes. Other inputs retain individual rows, including any summaries produced earlier.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Divide each reference into five bins and inspect the members of groups containing at least two links."
     },
     "link_ggchord_clusters": {
       "title": "Construct relationships from explicit feature clusters",
@@ -3479,7 +3718,7 @@
       "details": "Join explicit feature and cluster identities to derive member relationships. The reporting table records where each pair came from.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Put one feature from A and one from B in the same family and inspect the link inferred from that membership."
     },
     "find_ggchord_loci": {
       "title": "Locate source windows by feature ID",
@@ -3537,7 +3776,7 @@
       "details": "Use explicit loci to produce local reference IDs and coordinates while retaining original source positions. Trim or drop at boundaries according to policy. Clipped HSPs preserve source evidence and report estimated geometry.\n\nA cut goes into a window through its residue anchor. The local table keeps only cut boundaries inside the window. `cut_status` describes the local boundaries and `source_cut_status` retains the source status.",
       "errors": "",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "Crop A to positions 10–40. Compare the local start and end of each gene with its source coordinates.",
       "example_steps": [
         "Select positions 10–40 on the source. Use the gene table to predict which interval intersects this window.",
         "Inspect the surviving record. Compare its original endpoints with the coordinates in the local view."
@@ -3572,7 +3811,7 @@
       "details": "Select observations from the given source windows, adjust to local coordinates and retain source positions. Interval observations can be trimmed by policy.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Keep observed signal points in positions 10–60 and use the lineage report to identify their source rows."
     },
     "segment_ggchord_data": {
       "title": "Return local data and a row layout proposal",
@@ -3603,7 +3842,7 @@
       "details": "Focus on specified source loci and return the resulting data, layout and report. Give each local display segment an explicit identity.",
       "errors": "",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "Select two windows from A and draw their genes in the row specified by the returned layout.",
       "example_steps": [
         "Read the two selected intervals. Each has an instance ID, and the shared row ID places them on the same display row.",
         "Apply the selected windows and their layout together. Trace the features that fall inside each segment."
@@ -3665,7 +3904,7 @@
       "details": "Return documented binding candidates with source coordinates, strand and matching evidence. Circular search uses the declared complete reference.",
       "errors": "Provide valid DNA inputs and matching settings. Binding evidence is kept separate from the rendering geometry.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Inspect the segment rows of a binding interval that crosses the origin of a circular reference."
     },
     "find_restriction_sites": {
       "title": "Locate recognition sites and known cut boundaries",
@@ -3867,7 +4106,7 @@
       "details": "Use CDS models on both endpoints to project the reported protein relation. Preserve aligned source evidence and identity metadata.",
       "errors": "An exact projection needs suitable ungapped correspondence and compatible models.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Recover the nucleotide intervals for a three-residue match between two coding sequences on opposite strands."
     },
     "translate_ggchord_cds": {
       "title": "Translate CDS from its actual source residues",
@@ -3898,7 +4137,7 @@
       "details": "Extract coding residues by model, phase and strand, then translate using the selected genetic code. Keep the source positions for codons and residues.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Translate one short coding interval, then compare the model summary with its residue-by-residue table."
     },
     "read_aligned_fasta": {
       "title": "Read a FASTA character alignment",
@@ -3929,7 +4168,7 @@
       "details": "Read existing equal-width aligned records and adapt them to real cells. Optional source metadata locates the residues on their original reference.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Read two aligned strings from a tiny FASTA file and locate the gap in the returned cells."
     },
     "read_bed": {
       "title": "Read BED intervals and blocks",
@@ -3967,7 +4206,7 @@
       "details": "Convert half-open coordinates and retain the reported interval values and source records. Supply reference lengths separately where needed.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Read consecutive signal intervals with values 0.4 and 0.6 and compare their bounds."
     },
     "read_bedpe": {
       "title": "Read paired BED intervals",
@@ -3990,7 +4229,7 @@
       "details": "Read and convert both half-open interval ends independently. Retain pair identity and source metadata.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Read one BEDPE row and inspect both reference intervals and their strands."
     },
     "read_bigwig": {
       "title": "Read indexed BigWig signal",
@@ -4172,7 +4411,7 @@
       "details": "Parse the provided relationship format into its pairs, cluster membership, link and report components as applicable.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Read the pair g1–g2, then use the feature table to locate both ends of the link."
     },
     "read_genbank": {
       "title": "Read GenBank references and annotations",
@@ -4238,7 +4477,7 @@
       "details": "Use the one-based closed positions, strand and attributes from GFF3. Unknown strand is preserved as unknown. Keep relevant hierarchy and phase metadata when present.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Read one GFF3 coding feature and locate its ID, strand and interval in the result."
     },
     "read_maf": {
       "title": "Read real MAF alignment blocks",
@@ -4284,7 +4523,7 @@
       "details": "Convert each endpoint from the PAF half-open convention while retaining lengths, direction and optional tags.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Read one PAF alignment and inspect the query and subject coordinates in the returned table."
     },
     "read_signature_matches": {
       "title": "Read prepared protein signature matches",
@@ -4307,7 +4546,7 @@
       "details": "Adapt supported scanner output to protein intervals. Keep reported signature IDs, references, evidence and metadata.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Inspect the first three protein signature intervals from the example file installed with ggchord."
     },
     "read_vcf": {
       "title": "Read variants and optional structural endpoints",
@@ -4431,7 +4670,7 @@
         }
       ],
       "value": "The ordinary editable plot with a source registration suitable for `ggchord_fusion()`. Select a display instance if several alignment rows represent the same source interval. Registrations assert supplied provenance; source_verified is not an independent biological validation. Exported source layouts retain data.",
-      "details": "Associate displayed Cartesian alignment cells with the supplied source and column table. The registration lets Fusion and mapping queries resolve those positions.",
+      "details": "Use a single Cartesian panel with alignment columns on a continuous identity or reverse x scale and sequence IDs on a discrete y scale. Both `ggplot2::coord_fixed()` and `ggplot2::coord_cartesian()` support registration. All registered cell centres must remain visible. Connecting an interval in Fusion also needs both outer cell edges. A faceted or flipped plot can draw characters independently, but cannot supply registered positions.\n\nThe map holds one character per sequence and alignment column. A gap occupies a column and has no source position. Fusion rechecks the visible cells after edits. Split an interval at a wrap or a splice if no single displayed row contains it. Without explicit source metadata the positions are fragment-local. Supply a source identity, first source position and strand before linking to a complete reference.",
       "errors": "The displayed cells, coordinates and wrap rules must agree with the declared character map.",
       "roles": [],
       "example_setup": "Keep the alignment table alongside the plot. The registration makes its column-to-residue information available to later position queries.",
@@ -4465,7 +4704,7 @@
       "details": "Use a query table in an explicit coordinate space. A true alignment gap has an alignment column and no source residue. Ambiguous source matches can return multiple records.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Query column three of AC-G and inspect what is returned when a gap has no corresponding source residue."
     },
     "render_policy": {
       "title": "Configure physical rendering and label adaptation",
@@ -4496,7 +4735,7 @@
       "details": "The target is the actual graphics device or the region allocated to a child plot in Fusion. Scale mode uses the smaller of the width and height ratios. Adaptive mode uses the fourth root of the target-to-reference area ratio, limited by text_scale_range. Unlocked line widths and spacing use the square root of the adaptive text factor. Explicit or mapped text sizes, feature thickness and offsets keep their declared values. Explicit guide settings take priority. Add the policy to an individual child plot to adapt that child, or to Fusion to adapt its own outer decorations and guides.",
       "errors": "The policy must honor fixed dimensions and hard placement constraints.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Allow adaptive text sizing between 90% and 110% of the original size."
     },
     "export_ggchord_layout": {
       "title": "Export source, mapped, statistic, position and geometry stages",
@@ -4590,7 +4829,7 @@
       "details": "Choose source, local or display coordinates. Display queries use the target device dimensions or a measured layout. Each matching copy has an `instance_id`. Pass it unchanged to `instance` when selecting the same window or the same wrapped character row. An unavailable correspondence has a reason.",
       "errors": "A Dotplot requires an axis and a Fusion requires a leaf view path. An unknown instance ID, incomplete width/height pair or invalid coordinate raises an error.",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "Find source position 3 in the wrapped text panel, then use the returned instance ID to query that same line.",
       "example_steps": [
         "Wrap after two letters, measure the resulting plot and ask where source position 3 appears. Read its instance ID from the result.",
         "Use that ID to repeat the query on the same line. Compare the source position with the coordinate reported in the view."
@@ -4660,7 +4899,7 @@
       "details": "Without dimensions, check structural conditions such as feature bounds and Fusion leaf references. With a target device and dimensions, inspect fit, guides and text metrics. Severity, component and location are reported.\n\nInspect placement, fallback, hidden and unplaced results at the intended size.\n\nWith dimensions, `positions` contains the same resolved body and label records as the position export. `placement_summary` counts label outcomes and indicates whether they used another region. A failed label can be diagnosed on a measured device.\n\nIf most candidates hit a fitted boundary, the issue identifies the limiting axis and distinguishes an explicit limit from geometry-only fitting. Device diagnostics report visible native ggplot2 text bounds that overlap a domain label in the same panel. Deliberate overlays are reported as information. Partially clipped text, draw-time overlap suppression and arbitrary extension grobs are outside that check.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Inspect layout diagnostics for an 8-by-4-inch PDF device."
     },
     "geom_seq_arrow": {
       "title": "Draw directional sequence backbones",
@@ -4668,7 +4907,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel."
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
         },
         {
           "format": "data.frame / function / NULL",
@@ -4733,7 +4976,7 @@
         }
       ],
       "value": "A ggplot2 visual scale.",
-      "details": "Add the scale directly to share a mapping across layers, or wrap it in `scale_for()` to train selected layers independently. Mapping backbone colour and feature fill to `accver` can compose them in one legend when the ordered categories and Guide settings agree. Each channel retains its own palette. Use `aesthetics = c(\"colour\", \"fill\")` to supply one scale for both channels when you want common colour values, limits or a title.",
+      "details": "Mapping backbone colour and feature fill to `accver` can compose them in one legend when the ordered categories and Guide settings agree. Each channel retains its own palette. Use `aesthetics = c(\"colour\", \"fill\")` to supply one scale for both channels when you want common colour values, limits or a title.",
       "errors": "",
       "roles": [],
       "example_setup": "The colour key names A and B. Follow one colour to its sequence arrow; the arrow’s length still comes from the reference table."
@@ -4759,7 +5002,7 @@
       "details": "Add the scale to the plot to share one mapping, or wrap it in scale_for() to train selected layers independently.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Compare the fill of genes on the two strands with the entries in the Strand legend."
     },
     "scale_fill_feature_type": {
       "title": "Colour genomic feature types",
@@ -4782,7 +5025,7 @@
       "details": "Add the scale to the plot to share one mapping, or wrap it in scale_for() to train selected layers independently.\n\nNames are case-sensitive. Different names can share a colour. To use colours stored in a table, map the colour column to fill and add `scale_fill_identity()`.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Map each feature’s type to fill and read the resulting type colours from the legend."
     },
     "scale_fill_pident": {
       "title": "Colour ribbons by percentage identity",
@@ -4813,7 +5056,7 @@
       "details": "Add the scale to the plot to share one mapping, or wrap it in scale_for() to train selected layers independently.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Map the identity of each alignment to ribbon fill and read its interval from the stepped colour bar."
     },
     "auto_id": {
       "title": "Assign a plot-local layer ID",
@@ -4823,7 +5066,7 @@
       "details": "Identity is assigned when the layer is added. Ordinary visual scales train together by aesthetic.",
       "errors": "A named ID must be a single nonempty string, unique within the plot.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Draw one backbone and let the layer choose its identifier."
     },
     "auto_anchor": {
       "title": "Attach labels to the only compatible layer",
@@ -4833,7 +5076,7 @@
       "details": "Gene, primer and site labels look for gene, primer and site layers respectively. A generic feature label can follow interval, site or cut annotations. The target may appear before or after the labels.\n\nA label table that supplies matching entity IDs or source rows can follow the unique target without supplying coordinates. A table with its own coordinates, a data callback, a non-identity Stat or an explicit Position uses independent placement by default. Set `anchor_layer = NULL` to request independent placement.",
       "errors": "If several layers qualify, the error lists their IDs. Name the intended target and set `anchor_layer` to that name, as in the second example. When there is no compatible layer, supply a target or usable independent label data.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The labels use the genes already drawn on the reference. No second gene table is needed."
     },
     "layout_track": {
       "title": "Configure track layout",
@@ -4879,7 +5122,7 @@
           "description": "Position vectors, functions or named lists."
         },
         {
-          "format": "same as breaks; default waiver",
+          "format": "same as breaks",
           "description": "Position vectors, functions or named lists."
         },
         {
@@ -4887,7 +5130,7 @@
           "description": "Labels or a labelling function, optionally by source or instance."
         },
         {
-          "format": "character; default \"local\"",
+          "format": "character",
           "description": "Use local or original source coordinates for axis labels."
         },
         {
@@ -4934,7 +5177,7 @@
       "details": "Members share the band's physical space and Y domain. Configure the band here or with `layout_track()`; both apply only supplied layout fields. Add a native `scale_y_*()` after the group to set its numeric domain. Ordinary visual aesthetics still follow the plot's scales unless scoped with `scale_for()`.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Draw the same signal as columns and a line in a single 6 mm band."
     },
     "scales_ggchord": {
       "title": "Opt into traditional ggchord palettes",
@@ -4964,7 +5207,7 @@
       "details": "Categorical ggchord colours.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Request six categorical colours and inspect the returned values."
     },
     "pal_sequence": {
       "title": "Sequence identifier colours",
@@ -4989,7 +5232,7 @@
       "details": "Strand colours.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Read the colour assigned to each named strand category."
     },
     "pal_feature_type": {
       "title": "Feature type colours",
@@ -5004,7 +5247,7 @@
       "details": "Feature type colours.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Look up the palette entries for CDS and tRNA."
     },
     "pal_plasmid": {
       "title": "Plasmid feature colours",
@@ -5014,7 +5257,7 @@
       "details": "Plasmid feature colours.\n\nThe palette defines 28 names with 12 colours. Other names can be resolved with `pal_feature_type()`.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Print the first entries of the plasmid palette and inspect their feature names."
     },
     "pal_pident": {
       "title": "Ribbon identity colours",
@@ -5024,7 +5267,7 @@
       "details": "Ribbon identity colours.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Inspect the colours used for ribbon identity values."
     },
     "pal_link_pident": {
       "title": "Point-link identity colours",
@@ -5034,7 +5277,7 @@
       "details": "Point-link identity colours.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Inspect the colours used for identity on links between point positions."
     },
     "pal_signal": {
       "title": "Quantitative signal colours",
@@ -5044,7 +5287,7 @@
       "details": "Quantitative signal colours.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Inspect the colours used to represent increasing signal values."
     },
     "pal_residue": {
       "title": "Residue symbol colours",
@@ -5063,7 +5306,7 @@
       "details": "Residue symbol colours.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Request the DNA palette and look up the colours of A, C, G and T by name."
     },
     "scale_colour_ggchord": {
       "title": "Categorical ggchord colour scale",
@@ -5101,7 +5344,7 @@
       "details": "Categorical ggchord fill scale.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Map gene type to fill and compare the categorical colours in the legend."
     },
     "scale_fill_plasmid": {
       "title": "Plasmid feature fill scale",
@@ -5116,7 +5359,7 @@
       "details": "Plasmid feature fill scale.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Map feature types to the plasmid palette and inspect the resulting fills."
     },
     "scale_colour_link_pident": {
       "title": "Point-link identity colour scale",
@@ -5131,7 +5374,7 @@
       "details": "Point-link identity colour scale.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Compare two point links coloured by 85% and 98% identity."
     },
     "scale_fill_signal": {
       "title": "Continuous signal fill scale",
@@ -5146,7 +5389,7 @@
       "details": "Continuous signal fill scale.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Fill the centres of track points according to the measured value at each position."
     },
     "scale_colour_signal": {
       "title": "Continuous signal colour scale",
@@ -5161,7 +5404,7 @@
       "details": "Continuous signal colour scale.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Map the signal value to point colour and follow the gradient along the reference."
     },
     "shape_feature": {
       "title": "Configure a feature prototype or preset",
@@ -5344,7 +5587,7 @@
       "details": "Supply a signed length or map a per-unit `position_offset` in millimetres. This leaves the source interval, site or independent label anchor in its coordinate system. Use an automatic lane policy when you need body separation.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Draw the same interval on A and B, then move its body by +2 mm on A and −1 mm on B."
     },
     "position_feature_avoid_overlap": {
       "title": "Separate overlapping feature bodies",
@@ -5450,7 +5693,7 @@
       "details": "Map `position_category` independently of colour and fill. Set an explicit order with `levels`, or use factor levels or sorted character values. By default, compatible panels share the category domain and retain empty bands.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Put CDS and tRNA features in separate bands and supply the order explicitly."
     },
     "position_feature_manual_lanes": {
       "title": "Place annotations in numbered lanes",
@@ -5477,7 +5720,7 @@
       "details": "Map `position_lane` to one-based lane numbers. Numbers 1, 3 and 6 leave room for the unused lanes. Use `lane_pitch` to set an exact physical distance between consecutive lane centres.",
       "errors": "",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "Assign the overlapping intervals to lanes 1 and 3. The empty middle lane is intentional.",
       "example_steps": [
         "Give each interval a lane number. Lane 2 stays free.",
         "Map the lane column and follow the vertical spacing between the two intervals."
@@ -5504,7 +5747,7 @@
       "details": "Name the target layer and match by stable identity or declared `by` columns. The follower inherits the final placement before adding its offset. Cyclic or ambiguous dependencies fail.",
       "errors": "",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "Overlay the second feature on its counterpart using the feature ID to find the lane already chosen.",
       "example_steps": [
         "Select the second feature for a thin overlay. Keep its ID so the overlay can locate the corresponding body.",
         "Let the first layer place both bodies. The second uses the matching ID to follow the body after overlaps have been resolved."
@@ -5559,7 +5802,7 @@
       "details": "Positive and negative strands use the corresponding sides of the reference path. Neutral and bidirectional units default to a band centred on the backbone. Display reversal preserves biological strand. This is the generic gene default.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Compare where the plus- and minus-strand arrows sit relative to the backbone."
     },
     "position_plasmid_inside": {
       "title": "Place feature bodies inside the circular reference",
@@ -5598,7 +5841,7 @@
       "details": "Allocate the body inside the circular backbone and outside reserved centre space. Geometry collision checks include the drawn outlines. On a closed circle, the ends of an interval glyph allow room for its stroke. Inside lanes reserve a 7 mm gap by default, including where no labels are drawn. A closed plasmid can widen the gap for competing labels. An inward label for any lane with another lane inside it must fit between those lanes. An outside-first label can use the exterior queue. A failed inward placement feeds the measured text height back to the body layout. Deeper lanes can move together, and the labels are laid out again before any overflow decision.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Place the gene bodies inside one circular reference and compare their positions along the ring."
     },
     "position_plasmid_outside": {
       "title": "Place feature bodies outside the circular reference",
@@ -5637,7 +5880,7 @@
       "details": "Allocate both strands outside the circular backbone. In the plasmid scene an omitted label layout tries the feature and then an outside callout.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Place the same gene intervals outside the circular backbone."
     },
     "position_transcript_lanes": {
       "title": "Keep transcript components together",
@@ -5684,7 +5927,7 @@
       "details": "Map a transcript identifier to `position_unit`. Exons and other parts of that transcript retain their relative positions. Each transcript receives its own lane unless compaction is explicitly enabled.",
       "errors": "",
       "roles": [],
-      "example_setup": "",
+      "example_setup": "The four intervals belong to two transcripts. Both parts of each transcript share a lane.",
       "example_steps": [
         "Read the transcript column. The first two pieces belong to t1 and the next two to t2.",
         "Follow one colour along the row; the two pieces of the same transcript stay in the same lane."
@@ -5711,7 +5954,7 @@
       "details": "Map a signed frame from −3 to +3, excluding zero. The magnitude identifies the lane on the matching side. The frame stays fixed through subset selection and display reversal.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Place three intervals on the lanes for frames +1, −3 and +2."
     },
     "position_site_spread": {
       "title": "Separate site symbols while preserving true anchors",
@@ -5746,7 +5989,7 @@
       "details": "Move site symbols deterministically within a physical limit along the normal or tangent. A stem connects a moved symbol to its true site. Label anchors remain at the site.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Two sites are only one base apart. Spread their markers along the reference and follow them to positions 30 and 31."
     },
     "position_link_endpoints": {
       "title": "Set independent query and subject offsets",
@@ -5765,7 +6008,7 @@
       "details": "Give each endpoint its own signed normal offset in millimetres. The endpoints can use different offsets on the same reference. Source coordinates, pairing and direction remain queryable.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Use a +2 mm offset at the query end and −2 mm at the subject end of each link."
     },
     "layout_annotations": {
       "title": "Set view-level annotation defaults",
@@ -5836,7 +6079,7 @@
       "details": "Measurement captures layer data, statistics, placement records, diagnostics and geometry for all panels. Repeated queries use the same resolved data and device conditions. Measure the original plot again after changing its inputs, dimensions, font settings or device.",
       "errors": "A new device or size requires a new measurement.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Measure a 6-by-4-inch plot once, then inspect both its device status and its geometry from the saved result."
     }
   },
   "families": {
@@ -6014,7 +6257,7 @@
         },
         "geom_gene_label": {
           "title": "Repel gene labels",
-          "description": "Use repelling labels for nearby features."
+          "description": "The genes are already drawn. Attach their names to that gene layer, then follow each label to the corresponding arrow."
         },
         "geom_primer_label": {
           "title": "Label a primer at its 3′ end",
@@ -6171,7 +6414,7 @@
     },
     "geom_residue": {
       "intro": "Draw aligned characters, colored cells, or both in a Cartesian panel.\n\nIn a character alignment one column can show a base in A and a gap in B. Keep track of the printed column and the biological position separately when locating a letter on its reference.",
-      "details": "Start with `ggchord(cells)` to inherit the alignment columns, sequence rows and symbols in a registered Cartesian panel. Each gap has an alignment column and no source position. `line_width` changes the display rows and preserves the original column and source position. An ordinary ggplot with explicit mappings can also use this layer; register that plot when Fusion needs to locate source intervals.\n\nWhen no size is set or mapped, letters scale with the physical cell dimensions. The overflow policy applies when a legible letter cannot fit. A fixed size or a size mapping takes precedence. A registered character panel with one declared alphabet uses its palette for otherwise unspecified cell fills. An explicit fill mapping, fixed colour or user scale can select a different appearance.\n\nChoose `geom_residue_text()` for letters or `geom_residue_tile()` for tiles. `geom_residue()` combines both by default. Wrapped rows have separate instance IDs; pass a returned ID to `map_ggchord_position()` to query that display row again.",
+      "details": "Start with `ggchord(cells)` to inherit the alignment columns, sequence rows and symbols in a registered Cartesian panel. Each gap has an alignment column and no source position. `line_width` changes the display rows and preserves the original column and source position. An ordinary ggplot with explicit mappings can also use this layer; register that plot when Fusion needs to locate source intervals.\n\nWhen no size is set or mapped, letters scale with the physical cell dimensions. The overflow policy applies when a legible letter cannot fit. A fixed size or a size mapping takes precedence. A registered character panel with one declared alphabet uses its palette for otherwise unspecified cell fills. An explicit fill mapping, fixed colour or user scale can select a different appearance.\n\nChoose `geom_residue_text()` for letters or `geom_residue_tile()` for tiles. `geom_residue()` combines both by default. Wrapped rows have separate instance IDs; pass a returned ID to `map_ggchord_position()` to query that display row again.\n\nThe default `ggplot2::coord_fixed(ratio = 1)` makes the cells square. Set another ratio or use `ggplot2::coord_cartesian()` for rectangular cells. A sequence coordinate system requires a separate reference plot, which Fusion can connect to this panel. A tile retains the source symbol even when only its colour is drawn.\n\nEach cell has a unique row and alignment column within its facet. On a registered panel, use an identity or reversed x scale and a discrete sequence y scale. Keep cells at their registered positions. Conflicting gap data or wrap settings are invalid; an unreadable letter with `overflow = \"error\"` raises an error.",
       "value": "A ggplot2 layer for aligned character cells."
     },
     "layout_label_fixed": {
@@ -6186,7 +6429,7 @@
     },
     "scale_colour_sequence": {
       "intro": "Apply palettes for reference IDs, strands, feature types, or alignment identity.\n\nPick a reference name in the legend and find every mark that carries its colour. This works across layers only when each uses the same reference identity for the mapping.",
-      "details": "`scale_colour_sequence()` maps reference IDs to colour. The fill scales map strand and feature type as categories, and alignment percent identity as a continuous measure. Map the corresponding variable in `aes()` before adding its scale.\n\nFor `scale_fill_feature_type()`, known type names use the plasmid palette and other names get stable colours based on their spelling. Names are case-sensitive. When a file already specifies each feature’s colour, map that column to `fill` and add `scale_fill_identity()`. For percentage identity, `scale_fill_pident()` uses a stepped colour bar with boundaries at 0, 50, 80, 90, 95 and 100 by default.",
+      "details": "`scale_colour_sequence()` maps reference IDs to colour. The fill scales map strand and feature type as categories, and alignment percent identity as a continuous measure. Map the corresponding variable in `aes()` before adding its scale.\n\nFor `scale_fill_feature_type()`, known type names use the plasmid palette and other names get stable colours based on their spelling. Names are case-sensitive. When a file already specifies each feature’s colour, map that column to `fill` and add `scale_fill_identity()`. For percentage identity, `scale_fill_pident()` uses a stepped colour bar with boundaries at 0, 50, 80, 90, 95 and 100 by default.\n\nAdd a scale directly to share it across layers. Wrap it in `scale_for()` to train selected layers independently. Different feature names may share a colour.",
       "value": "A ggplot2 scale for the selected data role."
     },
     "guide_seq_axis": {
@@ -6196,7 +6439,7 @@
     },
     "theme_ggchord": {
       "intro": "Set the appearance of a ggchord plot with a theme preset.\n\nCompare the same plot against a light and a dark background. The theme controls how the surrounding text and background look; the observations and coordinates remain available for comparison.",
-      "details": "The base, minimal, dark, publication, and plasmid presets select presentation defaults. Add a preset to the finished layers and use `theme()` for individual elements.",
+      "details": "The base, minimal, dark, publication, and plasmid presets select presentation defaults. Add a preset to the finished layers and use `theme()` for individual elements.\n\nUse a positive base text size and a single font family. Themes accept registered appearance elements.",
       "value": "A ggplot2 theme."
     },
     "as_ggchord_seq": {
@@ -6281,7 +6524,7 @@
     },
     "pal_ggchord": {
       "intro": "Get ggchord’s preset colours as vectors for categories, residue symbols, or continuous mappings.\n\nInspect the returned colour values when you need specific colours for a figure. If a category must keep its colour across several panels, pair the colour with its category name.",
-      "details": "| Use | Functions | Result |\n| --- | --- | --- |\n| General categories | `pal_ggchord()` | One colour per requested category. |\n| Named categories | `pal_sequence()`, `pal_strand()`, `pal_feature_type()`, `pal_plasmid()` | Colours keyed by identifiers, strands or feature types. |\n| Continuous values | `pal_pident()`, `pal_link_pident()`, `pal_signal()` | Ordered colour stops for ribbon identity, point-link identity or numeric signal. |\n| Residue symbols | `pal_residue()` | Colours keyed by symbols in the selected DNA, RNA or amino-acid alphabet, including gaps. |\n\nUse a named categorical palette as the `values` of a manual scale. Pass ordered stops as `colours` to a gradient scale.",
+      "details": "| Use | Functions | Result |\n| --- | --- | --- |\n| General categories | `pal_ggchord()` | One colour per requested category. |\n| Named categories | `pal_sequence()`, `pal_strand()`, `pal_feature_type()`, `pal_plasmid()` | Colours keyed by identifiers, strands or feature types. |\n| Continuous values | `pal_pident()`, `pal_link_pident()`, `pal_signal()` | Ordered colour stops for ribbon identity, point-link identity or numeric signal. |\n| Residue symbols | `pal_residue()` | Colours keyed by symbols in the selected DNA, RNA or amino-acid alphabet, including gaps. |\n\nUse a named categorical palette as the `values` of a manual scale. Pass ordered stops as `colours` to a gradient scale.\n\nThe plasmid palette gives 28 named feature types 12 colours, so some types share a colour. Use `pal_feature_type()` to look up additional names.",
       "value": "A character vector of colour values. Categorical lookups and residue palettes retain their keys as names.",
       "examples": {
         "pal_sequence": {
@@ -6300,7 +6543,7 @@
     },
     "scale_colour_ggchord": {
       "intro": "Apply ggchord’s preset colours as native ggplot2 scales.\n\nDecide whether a colour distinguishes categories or represents a measured quantity. A legend for reference names and one for percent identity should let the reader answer different questions.",
-      "details": "Choose colour or fill to match the mapping in `aes()`. The categorical scales use discrete colours or the feature-type palette. Point-link percent identity and signal scales use continuous gradients.",
+      "details": "Choose the scale for the aesthetic you mapped in `aes()`. For categories, `scale_colour_ggchord()` colours strokes and `scale_fill_ggchord()` colours interiors. For plasmid feature types, `scale_fill_plasmid()` assigns their feature colours.\n\nFor numeric values, `scale_colour_link_pident()` colours links between point positions by percent identity. On a signal track, `scale_fill_signal()` maps measurements to fill and `scale_colour_signal()` maps them to colour.",
       "value": "A ggplot2 scale."
     }
   }
