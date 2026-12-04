@@ -149,14 +149,15 @@
         const terms=tokens(query);
         const ranked=records.filter(r=>filter==='all'||(r.kind||'guide')===filter).map(r=>{
           const title=r.title.toLocaleLowerCase(),keywords=(r.keywords||'').toLocaleLowerCase(),body=(r.text||'').toLocaleLowerCase();
-          if(!terms.length||!terms.every(t=>(title+' '+keywords+' '+body).includes(t)))return null;
+          const exact=(r.queries||[]).some(q=>q.toLocaleLowerCase()===query);
+          if(!exact&&(!terms.length||!terms.every(t=>(title+' '+keywords+' '+body).includes(t))))return null;
           let score=title===query?1000:title.includes(query)?150:0;
           score+=terms.reduce((n,t)=>n+(title.includes(t)?20:0)+(keywords.includes(t)?15:0),0);
           if(r.kind==='guide')score+=100;
           if(r.kind==='parameter')score-=40;
           if(r.kind==='function'&&query.includes('_')&&title.startsWith(query))score+=1800;
           if(r.kind==='parameter'&&title.split(' · ').at(-1)===query)score+=1200;
-          if((r.queries||[]).some(q=>q.toLocaleLowerCase()===query))score+=2200;
+          if(exact)score+=2200;
           return {r,score};
         }).filter(Boolean).sort((a,b)=>b.score-a.score);
         const seenPages=new Set();
