@@ -137,7 +137,7 @@ geom_seq_label_center	ggchord	geom	id	auto_id()	keep	layer declaration	这个对
 geom_seq_break	ggchord	geom	mapping	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
 geom_seq_break	ggchord	geom	data	NULL	dedicated	observations / mapping	可按记录提供表、数据函数或美学映射；无需另一套逐参考匹配。
 geom_seq_break	ggchord	geom	mark	"""slash"""	keep	layer	跨窗口改变断裂符型目前可拆层；保持已有形状与图层语义。
-geom_seq_break	ggchord	geom	size	2	priority	source / instance	断口印记大小具有物理单位，可按窗口或参考控制；当前可拆层。
+geom_seq_break	ggchord	geom	size	2	supported	source / instance	按参考或显示实例选择断口记号的正物理尺寸；同一副本两端共用，未指定回退 2 mm。
 geom_seq_break	ggchord	geom	position	"""identity"""	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
 geom_seq_break	ggchord	geom	...		forwarded	receiving object	按被调用 geom、stat、scale 或组合对象自身的契约传递，不引入统一的逐参考语法。
 geom_seq_break	ggchord	geom	na.rm	FALSE	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
@@ -445,7 +445,7 @@ annotation_seq_scalebar	ggchord	annotation	text_size	3	keep	one scale bar	每个
 annotation_seq_scalebar	ggchord	annotation	colour	"""black"""	keep	one scale bar	每个比例尺标注选择一个位置和度量，多个比例尺分别声明。
 annotation_seq_scalebar	ggchord	annotation	id	auto_id()	keep	layer declaration	这个对象、标识或开关选择整层的策略、依赖、可见性或缺失值规则。
 layout_label_fixed	ggchord	label_layout	orientation	"""feature"""	defer	label	逐项文字方向可用 angle 映射或分层；自动与切线排版还要协调旋转和防倒置。
-layout_label_fixed	ggchord	label_layout	side	"""positive"""	priority	source / instance	每个显示副本可以独立标在骨架一侧；当前可拆标签层指定侧别。
+layout_label_fixed	ggchord	label_layout	side	"""positive"""	supported	source / instance / fixed feature biological strand	按参考、实例或固定特征的原始生物链选侧；未指定回退 positive。
 layout_label_fixed	ggchord	label_layout	offset	1	supported	fixed-label	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
 layout_label_fixed	ggchord	label_layout	along	0	supported	fixed-label	已按该接口声明的作用域匹配；具体格式与验证见同目录报告。
 layout_label_fixed	ggchord	label_layout	overlap	"""allow"""	keep	label strategy	该标签策略的方位、碰撞或回退规则；不同规则可用不同标签层。

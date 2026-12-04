@@ -63,6 +63,12 @@ geometry_plot <- function(api, field, value) {
     coord <- if (field == "row_gap") coord_collinear() else coord_chord()
     return(base + geom_seq_arrow() + do.call(api, args) + coord)
   }
+  if (api == "geom_seq_break") {
+    windows <- data.frame(accver = c("A", "B"), instance_id = c("first", "last"),
+                          start = c(1, 20), end = c(75, 100))
+    return(base + layout_sequences(windows = windows) + geom_seq_arrow() +
+      do.call(geom_seq_break, args) + coord_collinear())
+  }
   if (api == "geom_seq") {
     args$geometry <- "band"
     return(base + do.call(api, args) + coord_collinear())
@@ -77,7 +83,7 @@ geometry_plot <- function(api, field, value) {
   }
   if (api %in% c("layout_label_fixed", "layout_label_repel")) {
     if (field == "along") args$offset <- 5
-    args$side <- "negative"
+    if (field != "side") args$side <- "negative" else args$offset <- 6
     return(base + geom_seq_arrow() + geom_seq_label(label_layout = do.call(api, args)) +
       coord_chord(fit = "labels"))
   }
@@ -102,14 +108,14 @@ observe <- function(plot) {
   }, error = function(e) paste("ERROR", conditionMessage(e)))
 }
 
-values <- c(orientation = -1, x_orientation = -1, y_orientation = -1, x_gap = 12,
+values <- c(size = 4, orientation = -1, x_orientation = -1, y_orientation = -1, x_gap = 12,
   y_gap = 12, angular_gap = 30, row_gap = 15, radius = .75, curvature = .6, thickness = 7,
   gap = 7, offset = 6, along = 8, max_displacement = 7, lane_gap = 4, padding = 6,
   clearance = 6, band_gap = 6, lane_pitch = 6, query_offset = 6, subject_offset = 6)
 results <- list()
 for (api in names(registry)) for (field in names(registry[[api]])) {
   make_plot <- if (startsWith(api, "position_")) position_plot else geometry_plot
-  value <- unname(values[[field]])
+  value <- if (field == "side") "negative" else unname(values[[field]])
   if (api == "position_site_spread" && field == "padding") value <- 1
   if (startsWith(api, "position_plasmid_") && field == "padding") value <- 12
   keyed <- c(A = value)
@@ -125,7 +131,7 @@ for (api in names(registry)) for (field in names(registry[[api]])) {
     equivalent <- list(source = keyed)
   } else if (api == "layout_dotplot") {
     equivalent <- c(B = if (endsWith(field, "orientation")) 1 else 0, keyed)
-  } else if (startsWith(api, "layout_label_")) {
+  } else if (startsWith(api, "layout_label_") && field != "side") {
     keyed <- c(A = 8, B = 4)
     equivalent <- as.list(keyed)
     control <- c(A = 4, B = 8)
