@@ -1,23 +1,19 @@
 {
   "title": {
-    "zh": "ggchord：序列、注释与关系",
-    "en": "ggchord: sequences, annotations and relationships"
+    "zh": "ggchord",
+    "en": "ggchord"
   },
   "intro": {
-    "zh": "ggchord 可以在不同视图之间追踪同一段基因组区间。在 R 中可以比较序列、在圆图上标注基因、查看局部比对，也可以从总览图找到相应位置的字母。",
-    "en": "Use ggchord to follow the same genomic interval from one view to another. In R you can compare sequences, label genes on a circular map, inspect local alignments or connect an overview to its sequence letters."
+    "zh": "用 R 比较序列，从基因组总览一直读到局部的碱基。ggchord 按序列位置绘制基因、比对连带和定量轨道。同一段区间可以在弦图、平行排列的序列或放大的局部图中找到。",
+    "en": "Draw sequence comparisons in R and follow a region from a whole genome down to its letters. ggchord places genes, alignment ribbons and quantitative tracks on sequence coordinates. You can follow the same interval in a chord diagram, on parallel rows or in a magnified detail."
   },
   "website": {
-    "zh": "网站",
-    "en": "Website"
+    "zh": "已上线的网站（v0.28.2）",
+    "en": "Published website (v0.28.2)"
   },
   "manual": {
-    "zh": "教程",
-    "en": "Tutorial"
-  },
-  "gallery": {
-    "zh": "示例图集",
-    "en": "Figure gallery"
+    "zh": "开发版教程",
+    "en": "Development tutorial"
   },
   "issues": {
     "zh": "问题反馈",
@@ -44,36 +40,32 @@
     "en": "I · Multi-sequence relationships"
   },
   "multi-purpose": {
-    "zh": "比较序列区间、基因顺序与已有连接关系。",
-    "en": "Compare sequence intervals, gene order and observed relationships."
+    "zh": "比较不同参考序列上的匹配区间与基因顺序。",
+    "en": "Compare matched intervals and the order of genes across references."
   },
   "circular": {
     "zh": "II · 单序列圆图",
     "en": "II · Single-sequence circular maps"
   },
   "circular-purpose": {
-    "zh": "在同一条序列上绘制区间、位点和切口，标签可固定放置或避让排布。",
-    "en": "Draw intervals, sites and cuts on one sequence and label them with fixed or repelling placement."
+    "zh": "沿一个分子的圆周查找基因、引物和切口。",
+    "en": "Locate genes, primers and cuts around a single molecule."
   },
   "dotplot": {
-    "zh": "III · HSP 点图",
-    "en": "III · HSP Dotplot"
+    "zh": "III · 序列比对点图",
+    "en": "III · Alignment dot plots"
   },
   "dotplot-purpose": {
-    "zh": "在 query 与 subject 双轴上查看比对区间。",
-    "en": "Inspect alignment intervals on query and subject axes."
+    "zh": "在查询轴和目标轴上查看局部匹配的位置与方向。",
+    "en": "Read the position and direction of each local match on query and subject axes."
   },
   "fusion": {
     "zh": "IV · 多视图组合",
     "en": "IV · Multi-view composition"
   },
   "fusion-purpose": {
-    "zh": "用明确的来源区间连接独立图形。",
-    "en": "Connect independent plots through explicit source intervals."
-  },
-  "grammar": {
-    "zh": "四种多序列坐标可以用不同方式排列同一批序列区间。单序列圆图使用一条参考，点图则有查询轴和目标轴。Fusion 可以把独立绘制的面板组合到一张图中。传入已比对的字符表时，`ggchord(cells)` 会建立独立的方格面板。",
-    "en": "The four multi-sequence coordinates arrange the same sequence intervals differently. Circular maps use one reference, and a dotplot uses a query and a subject axis. Fusion places independently constructed panels on one page. A table of aligned letters starts its own square-cell panel with `ggchord(cells)`."
+    "zh": "按序列名和区间，将总览与局部详图相连。",
+    "en": "Connect an overview to a detail by its sequence and interval."
   },
   "examples": {
     "zh": "真实数据综合示例",
@@ -96,16 +88,12 @@
     "en": "Collinear · order, orientation and cross-row links"
   },
   "linear-caption": {
-    "zh": "同一组源区间使用共同的碱基位置比例，按显式声明的显示方向排列。",
-    "en": "The same source intervals share a base-pair scale. The declared display orientation orders each strand along its reference."
+    "zh": "平行排列的序列共用碱基对标尺。顺着连带从一行读到下一行，可以比较匹配区段的先后顺序。",
+    "en": "Parallel rows share a base-pair scale. Trace a ribbon from one row to the next to compare the order of matching regions."
   },
   "linear-alt": {
     "zh": "四条基因组的共线性旗舰：分链基因与跨行连接带",
     "en": "Four-genome Collinear flagship with strand-separated genes and cross-row ribbons"
-  },
-  "circular-title": {
-    "zh": "Circular · pETDuet-1 密集注释",
-    "en": "Circular · dense pETDuet-1 annotations"
   },
   "circular-caption": {
     "zh": "pETDuet-1 密集图在环内标出特征和引物，在环外标注酶名与切点坐标。",
@@ -115,29 +103,9 @@
     "zh": "pETDuet-1 圆图，含特征、引物和酶切位点标签",
     "en": "pETDuet-1 circular map with features, primers and cut-site labels"
   },
-  "case": {
-    "zh": "完整案例",
-    "en": "Complete example"
-  },
-  "four-views": {
-    "zh": "四种关系视图转换",
-    "en": "Chord / Collinear / Radial / Sankey"
-  },
   "plot-source": {
     "zh": "绘图源码",
     "en": "Figure source"
-  },
-  "layout": {
-    "zh": "对齐与排列",
-    "en": "Alignment and arrangement"
-  },
-  "reference-maps": {
-    "zh": "13 个完整参考图",
-    "en": "13 complete reference maps"
-  },
-  "more-views": {
-    "zh": "HSP 矩阵与多视图组合",
-    "en": "Alignment matrices and linked views"
   },
   "dotplot-alt": {
     "zh": "四条参考序列相互比对得到的四乘四局部比对矩阵",
@@ -155,18 +123,6 @@
     "zh": "先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。",
     "en": "Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp)."
   },
-  "dotplot-guide": {
-    "zh": "双轴、方向与映射 →",
-    "en": "Axes, direction and mappings →"
-  },
-  "fusion-guide": {
-    "zh": "局部放大与字符细节 →",
-    "en": "Local magnification and character detail →"
-  },
-  "source-note": {
-    "zh": "上方图例使用的输入、绘图脚本与来源记录见下方链接。",
-    "en": "The gallery uses the following inputs, figure scripts and source records."
-  },
   "source-inputs": {
     "zh": "输入文件",
     "en": "Input files"
@@ -183,29 +139,25 @@
     "zh": "安装",
     "en": "Installation"
   },
-  "optional-deps": {
-    "zh": "下面的第一幅图只需加载 ggchord，数据直接写在代码里。复现上方图库的脚本还用到 dplyr。",
-    "en": "The first figure uses only ggchord and data entered below. The script for reproducing the gallery also uses dplyr."
-  },
   "quick-start": {
     "zh": "绘制第一张图",
     "en": "Draw a first plot"
   },
   "quick-intro": {
-    "zh": "序列 A 长 100 bp，B 长 80 bp。下面用一条带把 A 的第 20–40 位与 B 的第 30–50 位连接起来。",
-    "en": "Sequence A is 100 bp long and B is 80 bp long. Draw one ribbon from bases 20–40 on A to bases 30–50 on B."
+    "zh": "序列 A 长 100 bp，B 长 80 bp。第一张表记录两条序列的全长。第二张表只有一条记录，表示 A 的第 20–40 位与 B 的第 30–50 位匹配。",
+    "en": "Sequence A is 100 bp long and B is 80 bp long. The first table gives their lengths. The single row in the second table says that positions 20–40 on A match positions 30–50 on B."
   },
   "quick-note": {
-    "zh": "沿着连接带看两支箭头上的刻度，就能找到刚才写下的两段位置。运行 `p + coord_collinear()`，可以把同一对区间放到两条平行的序列上比较。",
-    "en": "Follow the ribbon to the scale on each arrow. To compare the same intervals on parallel rows, run `p + coord_collinear()`."
+    "zh": "沿连带看两支箭头上的刻度，就能找到表中记录的两段位置。把代码中的 `coord_chord()` 换成 `coord_collinear()`，即可把同一对区间排成平行行来比较。",
+    "en": "Follow the ribbon to the scale on each arrow. To see the same intervals on parallel rows, replace `coord_chord()` in the example with `coord_collinear()`."
   },
   "output": {
     "zh": "预览与保存",
     "en": "Preview and save"
   },
   "output-intro": {
-    "zh": "按相同的明确宽高预览并保存，让标签按预定成图尺寸排布。",
-    "en": "Preview and save at the same explicit dimensions so labels are arranged for the intended figure size."
+    "zh": "下方命令按上图的实际尺寸预览和保存，两次绘图都为标签留出同样的空间。",
+    "en": "The preview below uses the same size as the image above. Save at those dimensions to give the labels the same space in the exported figure."
   },
   "license": {
     "zh": "许可证",
@@ -216,8 +168,8 @@
     "en": "Radial · synteny along radial spokes"
   },
   "radial-caption": {
-    "zh": "同一组观察投影到径向辐条，保留参考身份与源区间端点。",
-    "en": "The same observations project onto radial spokes, preserving the reference identities and source interval endpoints."
+    "zh": "每根辐条承载一条参考序列。沿连带从一根辐条读到另一根，可以找到对应的区间。",
+    "en": "Each spoke carries one reference. Follow a ribbon between spokes to locate the corresponding intervals."
   },
   "radial-alt": {
     "zh": "从四基因组弦图派生的 Radial 旗舰",
@@ -228,8 +180,8 @@
     "en": "Sankey · source intervals across two mirrored columns"
   },
   "sankey-caption": {
-    "zh": "各参考在查询列和目标列各显示一次，连带颜色沿用其他比较视图的一致性标度。",
-    "en": "Each source reference has a query and subject copy. Colours retain the same identity scale as the other comparison views."
+    "zh": "每条参考在查询列和目标列各出现一次。连带的颜色表示比对中相同字母的百分比。",
+    "en": "Each reference appears once in the query column and once in the subject column. Ribbon colour shows the percentage of identical letters in the alignment."
   },
   "sankey-alt": {
     "zh": "从四基因组共线性图派生的 Sankey 旗舰",
@@ -239,20 +191,28 @@
     "zh": "开始使用",
     "en": "Get started"
   },
-  "install-cran": {
-    "zh": "从 [CRAN](https://CRAN.R-project.org/package=ggchord) 安装稳定版：",
-    "en": "Install the stable release from [CRAN](https://CRAN.R-project.org/package=ggchord):"
-  },
   "install-development": {
-    "zh": "在当前检出目录的根目录安装开发版源码。",
-    "en": "From the root of this checkout, install the development source."
+    "zh": "这些示例需要 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。从 GitHub 安装 v0.50.0 分支后，开启新的 R 会话。",
+    "en": "The examples require R 4.1.0 or later and ggplot2 4.0.0 or later. Install the v0.50.0 branch from GitHub, then start a fresh R session."
   },
   "development-status": {
-    "zh": "此 README 对应开发中的 v0.50.0 源码。请从当前检出目录安装后运行示例。",
-    "en": "This README describes the in-development v0.50.0 source. Install from this checkout to run its examples."
+    "zh": "本页和下方教程使用**开发版 v0.50.0 的 API**。运行示例前，请先[安装开发分支](#installation)。[GitHub 正式版 v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) 和 [CRAN 版 v0.28.2](https://CRAN.R-project.org/package=ggchord) 使用早期绘图接口。已上线的网站对应 v0.28.2。",
+    "en": "This README and the tutorial linked below use the **v0.50.0 development API**. To run the examples, [install the development branch](#installation). The [v0.29.0 GitHub release](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) and [v0.28.2 on CRAN](https://CRAN.R-project.org/package=ggchord) use the earlier plotting API. The published website documents v0.28.2."
   },
   "tutorial-path": {
     "zh": "vignettes/ggchord_guide_hans.Rmd",
     "en": "vignettes/ggchord_vignette.Rmd"
+  },
+  "language-switch": {
+    "zh": "切换语言",
+    "en": "Switch language"
+  },
+  "install-local": {
+    "zh": "如果已经下载了这个分支，在仓库根目录运行 `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)` 即可。在新会话中用 `packageVersion(\"ggchord\")` 核对版本。",
+    "en": "If you already have this branch checked out, run `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)` from its root. Check the version in the new session with `packageVersion(\"ggchord\")`."
+  },
+  "quick-alt": {
+    "zh": "A、B 两支序列箭头围成两段圆弧，一条连带把 A 的第 20–40 位与 B 的第 30–50 位相连。",
+    "en": "Arrows labelled A and B form two arcs. One ribbon joins positions 20–40 on A to 30–50 on B."
   }
 }

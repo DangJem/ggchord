@@ -37,6 +37,8 @@ def readme(lang):
 
     def replace(match):
         key = match[1]
+        if key == 'first-plot-code':
+            return (WEB / 'examples/start-comparison.R').read_text().strip()
         if key == 'design-references':
             fragment = (WEB / f'readme-inspirations-{lang}.md').read_text()
             return fragment.strip().replace('](../inst/NOTICE)', '](inst/NOTICE)')

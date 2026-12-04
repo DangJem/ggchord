@@ -1,30 +1,25 @@
 {
-  "source_sha256": "cfad6b697bbea019cb54420ca103b75806f7d844fcc1a0881985c86e3c66a39c",
+  "source_sha256": "7ef6376fa5af4afa57a5ddf247d687ef4c3e1774bfdfb5bafc348a59d3161818",
   "strings": {
     "title": {
-      "source_sha256": "3dae9df0bcd52f7b79153e9d60c16ec82d9899fcc87119dabe6c9dfdef8303a1",
+      "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
       "status": "reviewed",
-      "translation": "ggchord：序列、注释与关系"
+      "translation": "ggchord"
     },
     "intro": {
-      "source_sha256": "7568e9cc1eb92a215d86dba83162c2089777f78ff66df788e53beecef33ffdaf",
+      "source_sha256": "f666fb2c701a258e48da96c19b2e92b105352dc970542413caf595cec9637441",
       "status": "reviewed",
-      "translation": "ggchord 可以在不同视图之间追踪同一段基因组区间。在 R 中可以比较序列、在圆图上标注基因、查看局部比对，也可以从总览图找到相应位置的字母。"
+      "translation": "用 R 比较序列，从基因组总览一直读到局部的碱基。ggchord 按序列位置绘制基因、比对连带和定量轨道。同一段区间可以在弦图、平行排列的序列或放大的局部图中找到。"
     },
     "website": {
-      "source_sha256": "b5a229ac8becc6035511f432ca6018f581f0627233eada6ae8e12b505d44af7f",
+      "source_sha256": "8d838f68538426c8ecf9e8e2ed4ef24ab915995a1eee4e88fd8476a39df90a8e",
       "status": "reviewed",
-      "translation": "网站"
+      "translation": "已上线的网站（v0.28.2）"
     },
     "manual": {
-      "source_sha256": "c26982b1425da26a9637dd69da684a036c8b67a1ddf2c3d09b915a96e4b58037",
+      "source_sha256": "5a56125d8b5aede8b9eca9a6244071ac5434a7c1b10f6ebf8b5598a3d06fce0a",
       "status": "reviewed",
-      "translation": "教程"
-    },
-    "gallery": {
-      "source_sha256": "61dbfc53e3ccbc10b46c1d39f3d381d05d70e9db6da31026d454c42984007019",
-      "status": "reviewed",
-      "translation": "示例图集"
+      "translation": "开发版教程"
     },
     "issues": {
       "source_sha256": "635ae219ad13dc7102f5c3238921479a443419e1d7ef03ebcaafefbf53e1e47e",
@@ -57,9 +52,9 @@
       "translation": "I · 多序列关系"
     },
     "multi-purpose": {
-      "source_sha256": "a4ccc5d290a23aa963b8699974e37fc32fe9c5c983c47cfecf175a12157cc304",
+      "source_sha256": "0acf854a6e3ee2a4b1c1c8904a79031b935d3110a4553e1ad804339160548d9f",
       "status": "reviewed",
-      "translation": "比较序列区间、基因顺序与已有连接关系。"
+      "translation": "比较不同参考序列上的匹配区间与基因顺序。"
     },
     "circular": {
       "source_sha256": "0bf4abb6ecb0e8ab82555fdc1d1fe665725fa540bbf00f72eac22129997fab30",
@@ -67,19 +62,19 @@
       "translation": "II · 单序列圆图"
     },
     "circular-purpose": {
-      "source_sha256": "f7c68408c94d6a4b946ecfb24de7abeeca5852775e3fb399682b984bb439971a",
+      "source_sha256": "2b4694f07b93c8ab563db5081893a28ccb23ab1be0a820a9cb83c7f3d97260b5",
       "status": "reviewed",
-      "translation": "在同一条序列上绘制区间、位点和切口，标签可固定放置或避让排布。"
+      "translation": "沿一个分子的圆周查找基因、引物和切口。"
     },
     "dotplot": {
-      "source_sha256": "de5beeb788cc39513dcfad236f687ce7ce0eae4300347bfaadf16f96d19c599f",
+      "source_sha256": "78c8074a98023689a79bd389ae0827a10bb2dee0be6dd77131f7241996cdea1e",
       "status": "reviewed",
-      "translation": "III · HSP 点图"
+      "translation": "III · 序列比对点图"
     },
     "dotplot-purpose": {
-      "source_sha256": "f634ef8d4fc123d9f9b68367f6fc4445d680770042d9cbb26699f8de6f511063",
+      "source_sha256": "0ae13287c1c9b8bf930897e15902048a53a3a2337b825079b87972ace53cd860",
       "status": "reviewed",
-      "translation": "在 query 与 subject 双轴上查看比对区间。"
+      "translation": "在查询轴和目标轴上查看局部匹配的位置与方向。"
     },
     "fusion": {
       "source_sha256": "adca8a4b780b215d7d063e2a9982c4dda725a712c3a1b21013302e633ac61b12",
@@ -87,14 +82,9 @@
       "translation": "IV · 多视图组合"
     },
     "fusion-purpose": {
-      "source_sha256": "7a469bbe38a33dbab003506998b099043541c4625390ac5aab51f360ce9277a1",
+      "source_sha256": "482133a7d0bcd5da9b96f234e54ae12659e2247b6cb6eb3b6211886873bcad2a",
       "status": "reviewed",
-      "translation": "用明确的来源区间连接独立图形。"
-    },
-    "grammar": {
-      "source_sha256": "d025911602b3961be670650ef1ea31f934ce3f2172158b59e39b8accc8b9d62a",
-      "status": "reviewed",
-      "translation": "四种多序列坐标可以用不同方式排列同一批序列区间。单序列圆图使用一条参考，点图则有查询轴和目标轴。Fusion 可以把独立绘制的面板组合到一张图中。传入已比对的字符表时，`ggchord(cells)` 会建立独立的方格面板。"
+      "translation": "按序列名和区间，将总览与局部详图相连。"
     },
     "examples": {
       "source_sha256": "f5e11e0faae6af4c275ea42eba1d7bf444725e4dbcfba9950830c1ddfcf94583",
@@ -122,19 +112,14 @@
       "translation": "Collinear · 顺序、方向与跨行连接"
     },
     "linear-caption": {
-      "source_sha256": "faf37d2c025b0aab6704df87315473544cd93a750ffe889e8f1078a066d0d2ae",
+      "source_sha256": "b6a446ccb840264651621276fd6ba15db49b1f1919c196c629289060c3afae6f",
       "status": "reviewed",
-      "translation": "同一组源区间使用共同的碱基位置比例，按显式声明的显示方向排列。"
+      "translation": "平行排列的序列共用碱基对标尺。顺着连带从一行读到下一行，可以比较匹配区段的先后顺序。"
     },
     "linear-alt": {
       "source_sha256": "404ce816052f8f5fe4e550f7c36b8b59520c4a1fc7b24a3b819a629f1ba7ee30",
       "status": "reviewed",
       "translation": "四条基因组的共线性旗舰：分链基因与跨行连接带"
-    },
-    "circular-title": {
-      "source_sha256": "fef93c8f508ef947d3c1829fc16eef0aa2053dbb51a00be4c05f3fddc2a546fc",
-      "status": "reviewed",
-      "translation": "Circular · pETDuet-1 密集注释"
     },
     "circular-caption": {
       "source_sha256": "6392bc8e54e243d9d50c37e897170a19a2ea4346587a0ab145c7fa916115c9c6",
@@ -146,35 +131,10 @@
       "status": "reviewed",
       "translation": "pETDuet-1 圆图，含特征、引物和酶切位点标签"
     },
-    "case": {
-      "source_sha256": "9e46ca429e2e480ce9c88117ae767fb55aa8dd6bd739c60f048b7b51e6909b51",
-      "status": "reviewed",
-      "translation": "完整案例"
-    },
-    "four-views": {
-      "source_sha256": "b2efb8e11d2ac19487f9d21475b6ba9dd93f59134cd172e43e1d40eee95b16be",
-      "status": "reviewed",
-      "translation": "四种关系视图转换"
-    },
     "plot-source": {
       "source_sha256": "8c428bd76f647037611919807f75bddcef6a2ebb43efadf0cf6b827105d26492",
       "status": "reviewed",
       "translation": "绘图源码"
-    },
-    "layout": {
-      "source_sha256": "0be9c829dfb648a00ec5fb1b1f88247e458c998c1fa334e03de5b84fcf366c55",
-      "status": "reviewed",
-      "translation": "对齐与排列"
-    },
-    "reference-maps": {
-      "source_sha256": "eec048e596b16ffcdcb65cd0ac4592b5bc1e0ac6df2bfe4202ae218c02fc76dd",
-      "status": "reviewed",
-      "translation": "13 个完整参考图"
-    },
-    "more-views": {
-      "source_sha256": "21866e70d43707897f91b3d7adac2652080b72a78a6ebe1a3c8f9e16ef603504",
-      "status": "reviewed",
-      "translation": "HSP 矩阵与多视图组合"
     },
     "dotplot-alt": {
       "source_sha256": "85a8d80843d0edcba1678ebdd26c06d3a477cab657ecae765b1330e69c18ee68",
@@ -196,21 +156,6 @@
       "status": "reviewed",
       "translation": "先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。"
     },
-    "dotplot-guide": {
-      "source_sha256": "bfb1fc1ae841b7db4962192dcdb143f910db3d62692d89356f7787a925384ee8",
-      "status": "reviewed",
-      "translation": "双轴、方向与映射 →"
-    },
-    "fusion-guide": {
-      "source_sha256": "97844174c799e057a4998cafde09a6b024e04b31e54be7caa5a1dc912c741ba2",
-      "status": "reviewed",
-      "translation": "局部放大与字符细节 →"
-    },
-    "source-note": {
-      "source_sha256": "a39ec61edaad1b4034c90b9cb40f04f141dd39271ba4137fee9c8fcc7e90001c",
-      "status": "reviewed",
-      "translation": "上方图例使用的输入、绘图脚本与来源记录见下方链接。"
-    },
     "source-inputs": {
       "source_sha256": "dc3ca68538d9224a89c56a31f779289424e810f865bb4409f440eefe54ceb564",
       "status": "reviewed",
@@ -231,25 +176,20 @@
       "status": "reviewed",
       "translation": "安装"
     },
-    "optional-deps": {
-      "source_sha256": "eb89ea06b332d5160278ff6fc0dfd3378e6cf6e768c412ecbcb564e981d04ea0",
-      "status": "reviewed",
-      "translation": "下面的第一幅图只需加载 ggchord，数据直接写在代码里。复现上方图库的脚本还用到 dplyr。"
-    },
     "quick-start": {
       "source_sha256": "03a453b92c7a804ad58f69f7de6ce39f8da4aa1638303f50eb0f3ceb7d273a22",
       "status": "reviewed",
       "translation": "绘制第一张图"
     },
     "quick-intro": {
-      "source_sha256": "fc85e2264958c53cb0f31f25db8279353b0d76f74b9d69b0ef7ae221e1c84482",
+      "source_sha256": "f444cd4a82d59ec9a5a9161a12db422090b4f978924fac5a0faea04801f2ceda",
       "status": "reviewed",
-      "translation": "序列 A 长 100 bp，B 长 80 bp。下面用一条带把 A 的第 20–40 位与 B 的第 30–50 位连接起来。"
+      "translation": "序列 A 长 100 bp，B 长 80 bp。第一张表记录两条序列的全长。第二张表只有一条记录，表示 A 的第 20–40 位与 B 的第 30–50 位匹配。"
     },
     "quick-note": {
-      "source_sha256": "6a4b668e74d94e935d8ca27bce9bbe5cba2a4863277acb6281dc3c408cff501f",
+      "source_sha256": "4002f2f3176cd561bb6dd870bfdd9b7d752196229bc944f63195820bb67a5d6f",
       "status": "reviewed",
-      "translation": "沿着连接带看两支箭头上的刻度，就能找到刚才写下的两段位置。运行 `p + coord_collinear()`，可以把同一对区间放到两条平行的序列上比较。"
+      "translation": "沿连带看两支箭头上的刻度，就能找到表中记录的两段位置。把代码中的 `coord_chord()` 换成 `coord_collinear()`，即可把同一对区间排成平行行来比较。"
     },
     "output": {
       "source_sha256": "4dece8cdf01a2606c1566f058322792909809d833d29809a81b2484235590880",
@@ -257,9 +197,9 @@
       "translation": "预览与保存"
     },
     "output-intro": {
-      "source_sha256": "15cd777f5206d760d484f2d8b6f5c8d1dd683b73223694f17c6311ca92dbfb82",
+      "source_sha256": "99f9717a494bece2c25e97763de5b39cc50c811ba27222442be85b1daa0636c0",
       "status": "reviewed",
-      "translation": "按相同的明确宽高预览并保存，让标签按预定成图尺寸排布。"
+      "translation": "下方命令按上图的实际尺寸预览和保存，两次绘图都为标签留出同样的空间。"
     },
     "license": {
       "source_sha256": "cc1d3b0234846714b0aeda6cc34b057b4305bb83dd447fb88f816efeb59a4e96",
@@ -272,9 +212,9 @@
       "translation": "Radial · 径向辐条上的共线性"
     },
     "radial-caption": {
-      "source_sha256": "7cfde391038760ff2fe93d7334f015b213d576f4df7beba12f1724ae997d55f1",
+      "source_sha256": "bea07d2f1b2c6dcf8b6b50613b907751dea2e89ec04c640d5bd68be080f0e413",
       "status": "reviewed",
-      "translation": "同一组观察投影到径向辐条，保留参考身份与源区间端点。"
+      "translation": "每根辐条承载一条参考序列。沿连带从一根辐条读到另一根，可以找到对应的区间。"
     },
     "radial-alt": {
       "source_sha256": "a86b179a58c5d2ca3070448470207dc29edad6ab4d9453ebec89c9d997faf31f",
@@ -287,9 +227,9 @@
       "translation": "Sankey · 镜像双列中的来源区间"
     },
     "sankey-caption": {
-      "source_sha256": "a8233c6f310b0249c17819acd24c3eaf70041142f2cfae40718729d358928847",
+      "source_sha256": "65b2f144625a5fca69be769f1efc999f7c238da28f17e7594697e574c1212791",
       "status": "reviewed",
-      "translation": "各参考在查询列和目标列各显示一次，连带颜色沿用其他比较视图的一致性标度。"
+      "translation": "每条参考在查询列和目标列各出现一次。连带的颜色表示比对中相同字母的百分比。"
     },
     "sankey-alt": {
       "source_sha256": "574807b3bac2fc6c48b8f9210e54c7f80a8531c4a334ee1bec1c7244cb6d0071",
@@ -301,25 +241,35 @@
       "status": "reviewed",
       "translation": "开始使用"
     },
-    "install-cran": {
-      "source_sha256": "31367e85c57711eb2b46f6d83ddc34965d816df3226b33bad4291b4cf74e4266",
-      "status": "reviewed",
-      "translation": "从 [CRAN](https://CRAN.R-project.org/package=ggchord) 安装稳定版："
-    },
     "install-development": {
-      "source_sha256": "507a00aa1934432cb7af1be7f740125fb185f53af75d3bd7de88a7cdaffd2b61",
+      "source_sha256": "60616eeca156607f1e0df4b34f5603584d66732d647b03fd4ad9edb84294fcfe",
       "status": "reviewed",
-      "translation": "在当前检出目录的根目录安装开发版源码。"
+      "translation": "这些示例需要 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。从 GitHub 安装 v0.50.0 分支后，开启新的 R 会话。"
     },
     "development-status": {
-      "source_sha256": "b4a192dea86157383ee2c2f205385143fb864ce265aaab52cddea1c13702813b",
+      "source_sha256": "ea58bd5b3fd45e60db7bc96da28f7b906b947b70786cb63363566e99b67f3cb8",
       "status": "reviewed",
-      "translation": "此 README 对应开发中的 v0.50.0 源码。请从当前检出目录安装后运行示例。"
+      "translation": "本页和下方教程使用**开发版 v0.50.0 的 API**。运行示例前，请先[安装开发分支](#installation)。[GitHub 正式版 v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) 和 [CRAN 版 v0.28.2](https://CRAN.R-project.org/package=ggchord) 使用早期绘图接口。已上线的网站对应 v0.28.2。"
     },
     "tutorial-path": {
       "source_sha256": "7e6f4823dc0b74cab367f8fce31577bd11e22fde392fb97f279d3dcd4126c3aa",
       "status": "reviewed",
       "translation": "vignettes/ggchord_guide_hans.Rmd"
+    },
+    "language-switch": {
+      "source_sha256": "361335922f0b62e6b0cea50507a3093512eb196d87c1ebd4258122c5468d93eb",
+      "status": "reviewed",
+      "translation": "切换语言"
+    },
+    "install-local": {
+      "source_sha256": "c33907dc4e188bfd9284e6204ab5950ef533d1de27f134bbe13e5fa0539a5ffe",
+      "status": "reviewed",
+      "translation": "如果已经下载了这个分支，在仓库根目录运行 `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)` 即可。在新会话中用 `packageVersion(\"ggchord\")` 核对版本。"
+    },
+    "quick-alt": {
+      "source_sha256": "46e38647827277968713554e5a33d311c5cc8214bc157eabfbe06a3619cd70e7",
+      "status": "reviewed",
+      "translation": "A、B 两支序列箭头围成两段圆弧，一条连带把 A 的第 20–40 位与 B 的第 30–50 位相连。"
     }
   }
 }

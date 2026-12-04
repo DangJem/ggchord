@@ -3,74 +3,69 @@
   <img src="man/figures/logo.png" alt="ggchord" width="280">
 </p>
 
-[English](README.md) · [现代汉语](README-Hans.md)
+🌐 **Switch language** · [English](README.md) · [现代汉语](README-Hans.md)
 
-# ggchord: sequences, annotations and relationships
+# ggchord
 
-Use ggchord to follow the same genomic interval from one view to another. In R you can compare sequences, label genes on a circular map, inspect local alignments or connect an overview to its sequence letters.
+Draw sequence comparisons in R and follow a region from a whole genome down to its letters. ggchord places genes, alignment ribbons and quantitative tracks on sequence coordinates. You can follow the same interval in a chord diagram, on parallel rows or in a magnified detail.
 
 > [!IMPORTANT]
-> This README describes the in-development v0.50.0 source. Install from this checkout to run its examples.
+> This README and the tutorial linked below use the **v0.50.0 development API**. To run the examples, [install the development branch](#installation). The [v0.29.0 GitHub release](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) and [v0.28.2 on CRAN](https://CRAN.R-project.org/package=ggchord) use the earlier plotting API. The published website documents v0.28.2.
 
-[Website](https://dangjem.github.io/ggchord/) · [Tutorial](vignettes/ggchord_vignette.Rmd) · [Report an issue](https://github.com/DangJem/ggchord/issues)
+[Draw a first plot](#quick-start) · [Development tutorial](vignettes/ggchord_vignette.Rmd) · [Published website (v0.28.2)](https://dangjem.github.io/ggchord/)
 
 <a id="modules"></a>
 ## Four plotting modules
 
 | Module | Use it to | Views |
 | --- | --- | --- |
-| I · Multi-sequence relationships | Compare sequence intervals, gene order and observed relationships. | Chord · Collinear · Radial · Sankey |
-| II · Single-sequence circular maps | Draw intervals, sites and cuts on one sequence and label them with fixed or repelling placement. | Circular |
-| III · HSP Dotplot | Inspect alignment intervals on query and subject axes. | Dotplot |
-| IV · Multi-view composition | Connect independent plots through explicit source intervals. | Fusion |
-
-The four multi-sequence coordinates arrange the same sequence intervals differently. Circular maps use one reference, and a dotplot uses a query and a subject axis. Fusion places independently constructed panels on one page. A table of aligned letters starts its own square-cell panel with `ggchord(cells)`.
+| [I · Multi-sequence relationships](#multi-sequence) | Compare matched intervals and the order of genes across references. | Chord · Collinear · Radial · Sankey |
+| [II · Single-sequence circular maps](#single-sequence) | Locate genes, primers and cuts around a single molecule. | Circular |
+| [III · Alignment dot plots](#alignment) | Read the position and direction of each local match on query and subject axes. | Dotplot |
+| [IV · Multi-view composition](#composition) | Connect an overview to a detail by its sequence and interval. | Fusion |
 
 <a id="examples"></a>
 ## Real-data figures
 
+<a id="multi-sequence"></a>
 ### I · Multi-sequence relationships
 
 <table>
   <tr>
-    <td width="50%"><strong>Chord · relationships across four genomes</strong><br><a href="man/figures/showcasechord.png"><img src="man/figures/showcasechord.png" alt="Four-genome Chord flagship with labelled genes and alignment ribbons" width="460"></a><br>Compare four genome references with strand-aware gene arrows and ribbons coloured by reported alignment identity.<br><a href="examples/make_readme_plots.R">Complete example →</a></td>
-    <td width="50%"><strong>Collinear · order, orientation and cross-row links</strong><br><a href="man/figures/showcasecollinear.png"><img src="man/figures/showcasecollinear.png" alt="Four-genome Collinear flagship with strand-separated genes and cross-row ribbons" width="460"></a><br>The same source intervals share a base-pair scale. The declared display orientation orders each strand along its reference.<br><a href="examples/make_readme_plots.R">Complete example →</a></td>
+    <td width="50%"><strong>Chord · relationships across four genomes</strong><br><a href="man/figures/showcasechord.png"><img src="man/figures/showcasechord.png" alt="Four-genome Chord flagship with labelled genes and alignment ribbons" width="460"></a><br>Compare four genome references with strand-aware gene arrows and ribbons coloured by reported alignment identity.</td>
+    <td width="50%"><strong>Collinear · order, orientation and cross-row links</strong><br><a href="man/figures/showcasecollinear.png"><img src="man/figures/showcasecollinear.png" alt="Four-genome Collinear flagship with strand-separated genes and cross-row ribbons" width="460"></a><br>Parallel rows share a base-pair scale. Trace a ribbon from one row to the next to compare the order of matching regions.</td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="50%"><strong>Radial · synteny along radial spokes</strong><br><a href="man/figures/flagradial.png"><img src="man/figures/flagradial.png" alt="Radial flagship derived from the four-genome Chord example" width="460"></a><br>The same observations project onto radial spokes, preserving the reference identities and source interval endpoints.<br><a href="examples/make_readme_plots.R">Complete example →</a></td>
-    <td width="50%"><strong>Sankey · source intervals across two mirrored columns</strong><br><a href="man/figures/flagsankey.png"><img src="man/figures/flagsankey.png" alt="Sankey flagship derived from the four-genome Collinear example" width="460"></a><br>Each source reference has a query and subject copy. Colours retain the same identity scale as the other comparison views.<br><a href="examples/make_readme_plots.R">Complete example →</a></td>
+    <td width="50%"><strong>Radial · synteny along radial spokes</strong><br><a href="man/figures/flagradial.png"><img src="man/figures/flagradial.png" alt="Radial flagship derived from the four-genome Chord example" width="460"></a><br>Each spoke carries one reference. Follow a ribbon between spokes to locate the corresponding intervals.</td>
+    <td width="50%"><strong>Sankey · source intervals across two mirrored columns</strong><br><a href="man/figures/flagsankey.png"><img src="man/figures/flagsankey.png" alt="Sankey flagship derived from the four-genome Collinear example" width="460"></a><br>Each reference appears once in the query column and once in the subject column. Ribbon colour shows the percentage of identical letters in the alignment.</td>
   </tr>
 </table>
 
+<a id="single-sequence"></a>
 ### II · Single-sequence circular maps
 
 <a href="man/figures/showcaseplasmid.png"><img src="man/figures/showcaseplasmid.png" alt="pETDuet-1 circular map with features, primers and cut-site labels" width="460"></a>
 
 The dense pETDuet-1 map shows features and primers inside the backbone, with labelled cut positions around the perimeter.
 
-[Complete example](examples/make_readme_plots.R)
-
-### III · HSP Dotplot
+<a id="alignment"></a>
+### III · Alignment dot plots
 
 <a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="Four-by-four matrix of observed local alignments between the four reference sequences" width="460"></a>
 
 Every query is compared with all four subjects, including itself. A segment represents one reported local alignment. Colour encodes percent identity and line width encodes alignment length.
 
-[Complete example](examples/make_readme_plots.R)
-
+<a id="composition"></a>
 ### IV · Multi-view composition
 
 <a href="man/figures/flagfusion.png"><img src="man/figures/flagfusion.png" alt="Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS" width="460"></a>
 
 Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp).
 
-[Complete example](examples/make_readme_plots.R)
-
-The gallery uses the following inputs, figure scripts and source records.
-[Input files](examples/) · [Figure source](examples/make_readme_plots.R) · [Data preparation](data-raw/) · [Data sources and attribution](website/ASSET-SOURCES.md)
+[Input files](examples/) · [Figure source](tools/make-readme-plots.R) · [Data preparation](data-raw/) · [Data sources and attribution](website/ASSET-SOURCES.md)
 
 <a id="get-started"></a>
 ## Get started
@@ -78,66 +73,59 @@ The gallery uses the following inputs, figure scripts and source records.
 <a id="installation"></a>
 ### Installation
 
-R ≥ 4.1.0 · ggplot2 ≥ 4.0.0
-
-Install the stable release from [CRAN](https://CRAN.R-project.org/package=ggchord):
-
-```r
-install.packages("ggchord")
-```
-
-From the root of this checkout, install the development source.
+The examples require R 4.1.0 or later and ggplot2 4.0.0 or later. Install the v0.50.0 branch from GitHub, then start a fresh R session.
 
 ```r
 install.packages("remotes")
-remotes::install_local(".", dependencies = NA)
+remotes::install_github("DangJem/ggchord", ref = "v0.50.0", upgrade = "never")
 ```
 
-The first figure uses only ggchord and data entered below. The script for reproducing the gallery also uses dplyr.
+If you already have this branch checked out, run `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)` from its root. Check the version in the new session with `packageVersion("ggchord")`.
 
 <a id="quick-start"></a>
 ### Draw a first plot
 
-Sequence A is 100 bp long and B is 80 bp long. Draw one ribbon from bases 20–40 on A to bases 30–50 on B.
+Sequence A is 100 bp long and B is 80 bp long. The first table gives their lengths. The single row in the second table says that positions 20–40 on A match positions 30–50 on B.
 
 ```r
 library(ggchord)
 
-seqs <- data.frame(accver = c("A", "B"), length = c(100, 80))
-hit <- data.frame(qaccver = "A", qstart = 20, qend = 40,
-                  saccver = "B", sstart = 30, send = 50)
+reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart = 30, send = 50)
 
-p <- ggchord(seqs) +
+comparison <- ggchord(reference) +
   geom_seq_arrow() +
   geom_link_ribbon(data = hit) +
-  geom_seq_label()
-
-p
+  geom_seq_label() +
+  coord_chord()
+comparison
 ```
 
-Follow the ribbon to the scale on each arrow. To compare the same intervals on parallel rows, run `p + coord_collinear()`.
+<a href="man/figures/readme-first-plot.png"><img src="man/figures/readme-first-plot.png" alt="Arrows labelled A and B form two arcs. One ribbon joins positions 20–40 on A to 30–50 on B." width="540"></a>
+
+Follow the ribbon to the scale on each arrow. To see the same intervals on parallel rows, replace `coord_chord()` in the example with `coord_collinear()`.
 
 <a id="output"></a>
 ### Preview and save
 
-Preview and save at the same explicit dimensions so labels are arranged for the intended figure size.
+The preview below uses the same size as the image above. Save at those dimensions to give the labels the same space in the exported figure.
 
 ```r
-view_ggchord(p, width = 10, height = 8, units = "in")
-ggplot2::ggsave("ggchord.png", p, width = 10, height = 8, units = "in", dpi = 144)
+view_ggchord(comparison, width = 7, height = 5, units = "in")
+ggplot2::ggsave("ggchord.png", comparison, width = 7, height = 5, units = "in", dpi = 144)
 ```
 
 <a id="design-inspiration"></a>
 ## Design inspiration
 
-**From tables to layers.** ggchord builds on the layered grammar of ggplot2. A sequence table supplies the reference, an observation table supplies a layer, and a coordinate system determines where that layer appears. BLAST supplied the query/subject vocabulary for intervals and strand. The multi-table design of gggenomes informed how ggchord keeps sequences, features and links together when users focus, orient or align a region. [ggplot2](https://ggplot2.tidyverse.org/) · [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) · [gggenomes](https://thackl.github.io/gggenomes/)
+**From tables to layers.** ggchord adopts the layered grammar of [ggplot2](https://ggplot2.tidyverse.org/). A sequence table supplies the rulers, an observation table supplies the marks, and a coordinate system places them on the page. Fields for the two ends of a match use the query and subject vocabulary of [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/). The multi-table design of [gggenomes](https://thackl.github.io/gggenomes/) informed how sequences, features and links stay associated when a region is selected or reversed.
 
-**Reading whole genomes and gene order.** Circos informed the use of sectors and ribbons to follow a relationship around a circle. The project compared circlize for arranging concentric tracks and trackViewer for quantitative tracks. For linear comparisons, clinker showed how arrows and links can make conserved gene order visible. gggenes and genoPlotR provided comparisons for arrow direction, aligned regions and shared genomic scales. [Circos](https://circos.ca/) · [circlize](https://jokergoo.github.io/circlize_book/book/) · [trackViewer](https://bioconductor.org/packages/trackViewer/) · [clinker](https://github.com/gamcil/clinker) · [gggenes](https://wilkox.org/gggenes/) · [genoPlotR](https://genoplotr.r-forge.r-project.org/)
+**Whole genomes and gene order.** [Circos](https://circos.ca/) showed how sectors and ribbons can make relationships visible around a circle. The project compared [circlize](https://jokergoo.github.io/circlize_book/book/) for concentric track layouts and [trackViewer](https://bioconductor.org/packages/trackViewer/) for quantitative tracks. In linear views, [clinker](https://github.com/gamcil/clinker) illustrated how arrows and links reveal conserved gene order. [gggenes](https://wilkox.org/gggenes/) and [genoPlotR](https://genoplotr.r-forge.r-project.org/) provided comparisons for arrow direction, aligned regions and genomic scales.
 
-**Making small features legible.** DNA Features Viewer informed the early work on annotation placement. Later reviews compared how CGView.js arranges neighbouring labels around a circle and how ggrepel accounts for the physical size of text. In ggchord, an outside label keeps a leader to its source interval. The ggview workflow informed the choice to preview a figure at its intended export size. [DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer) · [CGView.js](https://js.cgview.ca/) · [ggrepel](https://ggrepel.slowkow.com/reference/geom_text_repel.html) · [ggview](https://github.com/idmn/ggview)
+**Labels that remain legible.** [DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer) informed the early placement of annotations. Later work compared the circular label layout of [CGView.js](https://js.cgview.ca/) and the way [ggrepel](https://ggrepel.slowkow.com/reference/geom_text_repel.html) accounts for text dimensions. The [ggview](https://github.com/idmn/ggview) workflow informed previews at the intended export size.
 
-**Connecting an overview to a detail.** Early Fusion proposals considered named panel areas and shared guides in patchwork, and the alignment of adjacent plots in aplot. ggmagnify provided a visual reference for showing which part of an overview has been enlarged. Fusion locates both ends of its connectors from the sequence identifier, source interval and displayed panel. [patchwork](https://patchwork.data-imaginist.com/articles/guides/layout.html) · [aplot](https://yulab-smu.top/aplot/) · [ggmagnify](https://hughjonesd.github.io/ggmagnify/)
+**From overview to detail.** Early Fusion designs considered the named panel areas and shared guides of [patchwork](https://patchwork.data-imaginist.com/articles/guides/layout.html) and the alignment of adjacent plots in [aplot](https://yulab-smu.top/aplot/). [ggmagnify](https://hughjonesd.github.io/ggmagnify/) provided a visual reference for indicating which region an inset enlarges. Fusion locates the ends of each connector using the panel, sequence and source interval.
 
-**Reading individual letters.** ggmsa informed the compact alignment grid. The nucleotide and amino-acid chemistry palettes adapt colour values from ggmsa, with attribution in the package notice. The alignment design review also considered ggseqalign for pairwise displays and ggseqlogo for summarising columns. Jalview and ESPript were listed as further references for annotated alignments. [ggmsa](https://bioconductor.org/packages/ggmsa/) · [Palette credits](inst/NOTICE) · [ggseqalign](https://bioconductor.org/packages/ggseqalign/) · [ggseqlogo](https://omarwagih.github.io/ggseqlogo/) · [Jalview](https://www.jalview.org/) · [ESPript](https://espript.ibcp.fr/ESPript/ESPript/)
+**Reading individual letters.** The compact alignment grid draws on [ggmsa](https://bioconductor.org/packages/ggmsa/). The nucleotide and amino-acid chemistry palettes adapt some of its colour values, with [attribution in the package notice](inst/NOTICE). The design review considered [ggseqalign](https://bioconductor.org/packages/ggseqalign/) for pairwise displays and [ggseqlogo](https://omarwagih.github.io/ggseqlogo/) for column summaries. It also listed [Jalview](https://www.jalview.org/) and [ESPript](https://espript.ibcp.fr/ESPript/ESPript/) as further references for annotated alignments.
 
-[Report an issue](https://github.com/DangJem/ggchord/issues) · [MIT license](LICENSE)
+[Report an issue](https://github.com/DangJem/ggchord/issues) · [MIT license](inst/licenses/LICENSE.md)
