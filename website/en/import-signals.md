@@ -21,6 +21,8 @@ On a 15 bp reference A, intervals 2–6 and 5–9 together cover bases 2 through
 
 {{example:coverage-pair}}
 
+Compare this fraction with the raw GC percentage above. GC was supplied as a measured value for pUC19. Here the input supplies only interval endpoints on A, and the statistic computes a fraction of distinct covered positions. Counting the overlap twice would yield ten hits on eight distinct bases in the first window.
+
 ## Compare subjects on a common scale {#domains}
 
 Label the three intervals above as matches to B. Add a single interval, 1–3, for subject C, then split the plot by subject. On the shared 0–1 scale, B covers 0.8 and 0.6 of the two windows, while C covers 0.3 and 0.

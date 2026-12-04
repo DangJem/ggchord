@@ -12,6 +12,8 @@
 
 {{example:first-fusion}}
 
+分别核对两端的参考号。这里 A 与 B 是不同参考，这条带表达的是两个区间配对。名为 `detail` 的面板画的是 B；真正放大 A 的一段时，总览与详图应指向同一参考区间。
+
 ## 选择下一步操作 {#shared-guides}
 
 要调整空间、颜色和图例，可看[面板排列与共享图例](fusion-panels-guides.md)。生物学端点详见[跨面板源区间连接](fusion-source-links.md)。同一源窗口的两种显示尺度可看[自动放大与手工对应](fusion-magnification.md)。

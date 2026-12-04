@@ -2,21 +2,22 @@ Draw two example sequences and connect an interval on A to one on B. The small t
 
 <a id="requirements"></a>
 
-## Install the package used by this manual {#requirements}
+## Use the development version {#requirements}
 
-Use R 4.1.0 or later and ggplot2 4.0.0 or later. [Download the matching source](../../), extract it, then open R in the ggchord directory containing `DESCRIPTION`.
+Start a fresh R session. This manual uses ggchord 0.50.0 with R 4.1.0 or later and ggplot2 4.0.0 or later. If ggchord is already installed, check which version R will load.
 
 ```{.r}
-install.packages(c("ggplot2", "remotes"))
-remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 packageVersion("ggchord")
 ```
 
-The source for this guide reports version 0.50.0. To install the release distributed by CRAN for use with its own documentation, run the following command in a separate library or R project.
+If 0.50.0 is already installed, continue to the first figure. Otherwise install the development branch with the commands below. In a new R session check that the reported ggchord version is 0.50.0.
 
 ```{.r}
-install.packages("ggchord")
+install.packages("remotes")
+remotes::install_github("DangJem/ggchord", ref = "v0.50.0", dependencies = NA, upgrade = "never")
 ```
+
+If you already have a local checkout of the 0.50.0 branch, run `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)` from its package directory.
 
 <a id="first-plot"></a>
 <a id="example-first-plot"></a>

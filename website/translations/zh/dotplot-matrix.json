@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ecafb05ca28a6429624719de11c58d67b368722bc2e578da751c657ef585f6ed",
+  "source_sha256": "2321de324b825260dc9ec10439fbd2b1b19ab47142081240b7cb859f7131940d",
   "blocks": {
     "0": {
       "source_sha256": "5fcd8b2e4d3cb5a2bd624ae1271859a8b84319b4b76eaf54e6ebb19b3f901f3b",
@@ -17,21 +17,26 @@
       "translation": "每条轴先放 A（100 bp），再放 B（80 bp），区块间预留 5 bp 的显示间隔。唯一一条示意比对的查询为 A、目标为 B。在横轴找到 A 区块、纵轴找到 B 区块，即可定位这条线段。\n"
     },
     "4": {
+      "source_sha256": "bafcbab8f5e1dd05af8dcf94f1ed94a373c42fcc1dc83e142057006ee8396319",
+      "status": "reviewed",
+      "translation": "轴间距和另一条轴上的 A 副本都属于显示结构。要画一条线段，必须有一行同时指明两轴端点的记录。统计条数时，应按有先后次序的两个参考号分组。\n"
+    },
+    "5": {
       "source_sha256": "64f9f8933ab90669e93b5fa914ff609d99a113238f91c74c5c5e986b7674fd27",
       "status": "reviewed",
       "translation": "## 对照输入解释空白格 {#empty}\n"
     },
-    "5": {
+    "6": {
       "source_sha256": "e8a6aa788b16f0620190f108424328b3693e3650ca0c1aef9bd7c4bfa174faba",
       "status": "reviewed",
       "translation": "输入只提供 A → B 一行，因此 B → A 与两个自比对格均为空。筛选也可能让某格变空；比较筛选前后这一查询与目标组合的行数，即可查明。\n"
     },
-    "6": {
+    "7": {
       "source_sha256": "3f995533ae52d86ffdd6398a15f828eb1a09ceac226a8adcc2a0ba2a1d6b63a6",
       "status": "reviewed",
       "translation": "## 在矩阵与记录间往返 {#readout}\n"
     },
-    "7": {
+    "8": {
       "source_sha256": "9040db17715def99fab7126a40afc20eccb19820ceb0fd3bf8e28944d60de224",
       "status": "reviewed",
       "translation": "[标有计数的完整矩阵](case-dotplot.md)给出每格的记录数。参考序列可告诉你各自坐标轴上某一位置的字母。要查清某条 HSP 中哪两个碱基配对、缺口在哪一列，还需查阅这条匹配的逐列比对记录。HSP 的端点只记录边界。参见[残基位置](residue-positions.md)。\n"

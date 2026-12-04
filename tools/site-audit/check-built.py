@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Audit the actual local handbook, downloads, images, native help and historical URLs."""
+"""Audit the actual local handbook, displayed examples, images, native help and historical URLs."""
 import argparse
 import hashlib
 import json
 import re
 import struct
+import sys
 import subprocess
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
-WEB = ROOT/'website'
+sys.path.insert(0, str(ROOT/'tools'))
+from website.handbook import SNIPPET, WEB, displayed_source
+from website.reference_manual import prepare_examples
+from website.example_text import localize_r
 LANGUAGES = ('en','zh')
 VOID = set('area base br col embed hr img input link meta param source track wbr'.split())
 BASE = 'https://local.invalid/ggchord/'
@@ -71,8 +74,10 @@ def styled(elem, css, tag=None):
 
 
 def numbered_link(anchor):
-    number = text(anchor.find('./span[@class="rail-number"]'))
-    return number, text(anchor).removeprefix(number).strip()
+    if anchor is None:
+        return '', ''
+    number = text(anchor.find('./span[@class="rail-number"]')).strip()
+    return number, text(anchor).strip().removeprefix(number).strip()
 
 
 def check_article_directories(doc, main_content, rel, lang, local, navigation, pages, require):
@@ -83,6 +88,17 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
     layout = layouts[0]
     chapters = styled(layout, 'chapter-nav')
     outlines = styled(layout, 'page-nav')
+    page_number, _ = numbered_link(main_content.find('.//h1'))
+    require(bool(re.fullmatch(r'[1-9]\d*(?:\.[1-9]\d*)*',page_number)),rel+': article title has no page number')
+    headings = [h for h in main_content.iter() if h.tag in {'h2','h3','h4','h5','h6'}]
+    counters = [0]*7
+    for heading in headings:
+        level = int(heading.tag[1])
+        counters[level] += 1
+        counters[level+1:] = [0]*(6-level)
+        number = '.'.join([page_number,*[str(n) for n in counters[2:level+1] if n]])
+        require(heading.get('id') and numbered_link(heading)[0]==number,
+                rel+': heading number or anchor differs at '+str(heading.get('id')))
     if local == 'index.html':
         require(not chapters and not outlines, rel+': homepage contains article directories')
         return
@@ -100,33 +116,22 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
     expanded = [g for g in groups if any('open' in d.attrib for d in g.findall('./details'))]
     require(expanded==([group] if group is not None and group.find('./details') is not None else []),
             rel+': initial chapter expansion does not match the current page')
-    expected_pages = {lang+'/'+page['canonical_path'] for page in pages.values()} | {rel}
+    page_targets = {(lang+'/'+page['canonical_path'],'') for page in pages.values()} | {(rel,'')}
+    api_menu = doc.find('.//ul[@id="site-menu-reference"]')
+    if api_menu is not None:
+        page_targets |= {target(rel,a.get('href','')) for a in api_menu.iter('a')}
     tree_links = [target(rel,a.get('href','')) for a in tree.iter('a')]
-    require(set(tree_links)=={(page,'') for page in expected_pages} and len(tree_links)==len(expected_pages),
-            rel+': chapter links differ from the handbook registry or repeat entries')
+    require(set(tree_links)==page_targets and len(tree_links)==len(page_targets),
+            rel+': chapter links differ from the handbook and API directories or repeat entries')
 
-    excluded = {h for box in styled(main_content, 'lesson-extension', 'details') for h in box.iter()}
-    grouped_api = (main_content.find('.//div[@data-api-article]') is not None or
-                   len(main_content.findall('.//section[@data-api]')) > 1)
-    levels = {'h2'} if local=='gallery.html' or grouped_api else {'h2','h3'}
-    headings = [h for h in main_content.iter() if h.tag in levels and h.get('id') and h not in excluded]
+    if current:
+        require(numbered_link(current[0])[0]==page_number,rel+': chapter entry and visible H1 disagree')
     require(len(outlines)==int(bool(headings)),rel+': outline must be omitted when there are no article headings')
     if headings and outlines:
         links = list(outlines[0].iter('a'))
-        section = subsection = 0
-        numbers = []
-        for heading in headings:
-            if heading.tag=='h2' or not numbers:
-                section += 1
-                subsection = 0
-            else:
-                subsection += 1
-            numbers.append(f'{section}.{subsection}' if subsection else str(section))
-        prefixes = [a.find('./span[@class="rail-number"]') for a in links]
         require([a.get('href') for a in links]==['#'+h.get('id') for h in headings] and
-                [text(prefix) for prefix in prefixes]==numbers and
-                [text(a).removeprefix(n).strip() for a,n in zip(links,numbers)]==[text(h).strip() for h in headings],
-                rel+': outline must follow article heading order and labels')
+                [numbered_link(a) for a in links]==[numbered_link(h) for h in headings],
+                rel+': outline must follow all numbered article headings')
     require([node for node in layout if node in chapters+outlines+[main_content]]==chapters+outlines+[main_content],
             rel+': expected chapter directory, page outline and article in reading order')
 
@@ -257,8 +262,7 @@ def main():
                 moves.update({topic+'-'+anchor: (dest, bookmark(topic, anchor)) for anchor in anchors})
     rd = {p.stem:re.findall(r'\\alias\{([^}]+)\}',p.read_text()) for p in (ROOT/'man').glob('*.Rd')}
     exports = set(re.findall(r'^export\(([^)]+)\)',(ROOT/'NAMESPACE').read_text(),re.M))
-    records = read(site/'assets/examples.json')
-    downloads = {(r['language'],r['page'],r['index']):r for r in records}
+    canonical_scripts = prepare_examples(manual)
     rendered = read(site/'assets/handbook/rendered.json')
     output = read(site/'reference-output.json')
     output_rows = output['topics']
@@ -278,7 +282,7 @@ def main():
     retired = set(read(site/'retired-routes.json'))
     identifiers, scripts, references, signatures = {}, {}, {}, {}
     links, cases, errors = set(), set(), []
-    used_downloads = set()
+    handbook_inputs = 0
     counts = Counter()
     figures = {}
     argument_terms = {}
@@ -353,30 +357,17 @@ def main():
     require(set(output_rows) == set(api), 'Reference output inventory differs from the published topics')
     require(output.get('status')=='passed', 'Native render reported failed example output')
     if not args.reference_only:
-        for name in ('data-raw/website-data-sources.tsv', 'data-raw/flagship-data-sources.tsv',
-                     'data-raw/generate_flagship_data.R', 'inst/examples/plasmid-map.R'):
-            original = ROOT/name
-            served = site/'assets'/original.name
-            require(served.is_file() and digest(served)==digest(original),
-                    'Case data or recipe download differs from its source: '+name)
-        install_inputs = {name for name in manifest['source_sha256'] if name.startswith(('R/','data/','inst/','src/'))
-                          or (name.startswith('man/') and name.endswith('.Rd'))}
-        install_inputs.update(('DESCRIPTION','NAMESPACE','LICENSE','LICENSE.md'))
-        with ZipFile(site/'assets/ggchord-source.zip') as archive:
-            require(set(archive.namelist())=={'ggchord/'+name for name in install_inputs},
-                    'Matching package download omits inputs or includes extraneous files')
-            for name in install_inputs:
-                require(archive.read('ggchord/'+name)==(ROOT/name).read_bytes(),
-                        'Download differs from the package used in the manual: '+name)
-        require(len(downloads)==len(records), 'Duplicate example download records')
+        for name in ('website-data-sources.tsv', 'flagship-data-sources.tsv'):
+            served = site/'assets'/name
+            require(served.is_file() and digest(served)==digest(ROOT/'data-raw'/name),
+                    'Case data source differs from its original: '+name)
+        for name in ('examples.json', 'examples', 'ggchord-source.zip'):
+            require(not (site/'assets'/name).exists(), 'Retired public download is still present: '+name)
+        require(not list((site/'assets').rglob('*.R')), 'Example or package scripts still published under assets/')
     primary = ['index']+[g['landing'] for g in groups if g['landing']!='index']
     expected_nav = [pages[k]['canonical_path'] for k in primary]
     menus = {lang: {} for lang in LANGUAGES}
-    chapter_labels = {}
-    for i, group in enumerate(navigation, 1):
-        chapter_labels[group['landing']] = str(i)
-        keys = [key for key in group['pages'] if key!=group['landing']]
-        chapter_labels.update({key:f'{i}.{j}' for j,key in enumerate(keys, 1)})
+    chapter_labels = {group['id']:str(i) for i,group in enumerate(navigation,1)}
     for group in groups:
         landing = group['landing']
         keys = [landing, *group['pages']]
@@ -393,11 +384,18 @@ def main():
             for key in keys:
                 dest = (lang+'/'+pages[key]['canonical_path'],'')
                 number, label = labels.get(dest,('',''))
-                require(number==chapter_labels[key],path+': incorrect chapter number for '+key)
+                require(bool(number),path+': missing chapter number for '+key)
                 menu.append((dest,number,label))
             if len(keys)==1:
+                indexed = {row.find('./h2').get('id'):row for row in styled(doc,'reference-group')}
                 for outline in styled(doc,'page-nav'):
-                    menu.extend((target(path,a.get('href','')),*numbered_link(a)) for a in outline.iter('a'))
+                    for a in outline.iter('a'):
+                        heading = a.get('href','').removeprefix('#')
+                        menu.append((target(path,a.get('href','')),*numbered_link(a)))
+                        section = indexed.get(heading)
+                        if section is not None:
+                            for family in section.findall('./dl/div/dt/a'):
+                                menu.append((target(path,family.get('href','')),*numbered_link(family)))
             if len(menu)>1:
                 menus[lang]['site-menu-'+group['id']] = menu
     for path in sorted(site.rglob('*.html')):
@@ -412,6 +410,8 @@ def main():
             # Incoming links from those pages belong to the full site audit.
             continue
         require(len(all_ids)==len(set(all_ids)),rel+': duplicate IDs')
+        require(not any('download' in node.attrib or 'example-download' in node.get('class','').split()
+                        for node in doc.iter()), rel+': a download control remains')
         require(not any(pre.find('.//a') is not None for pre in doc.iter('pre')), rel+': code contains a link')
         for node in doc.iter():
             for attr in ('href','src','data-code-url','data-search'):
@@ -451,6 +451,9 @@ def main():
         nav = styled(doc,'site-primary-nav')
         targets = [destination(rel,a.get('href','')) for a in styled(nav[0],'nav-link','a')] if nav else []
         require(targets==[(lang+'/'+n,'') for n in expected_nav],rel+': incorrect primary navigation')
+        primary_numbers = [numbered_link(a)[0] for a in styled(nav[0],'nav-link','a')] if nav else []
+        require(primary_numbers==[chapter_labels['home'],*[chapter_labels[g['id']] for g in groups]],
+                rel+': primary chapter numbers differ from the registry')
         actual_menus = {n.get('id'):[(destination(rel,a.get('href','')),*numbered_link(a)) for a in n.iter('a')]
                         for n in styled(doc,'site-nav-menu')}
         require(actual_menus==menus[lang],rel+': dropdown destinations, numbers or titles differ from the directories')
@@ -464,12 +467,13 @@ def main():
             for column, section in zip(columns, sections):
                 expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in section['pages'] if k!=landing]
                 require('menu-group' in column.get('class','').split() and
-                        text(column.find('./span'))==section['title'][lang] and
+                        numbered_link(column.find('./span')) == (f"{chapter_labels[group_id]}.{sections.index(section)+2}", section['title'][lang]) and
                         [destination(rel,a.get('href','')) for a in column.findall('./ul/li/a')]==expected,
                         rel+': incorrect menu column '+section['title'][lang])
                 for key, label in section.get('subheading_before',{}).items():
-                    rows = [li for li in column.findall('./ul/li') if text(li.find('./span'))==label[lang]]
+                    rows = [li for li in column.findall('./ul/li') if numbered_link(li.find('./span'))[1]==label[lang]]
                     require(len(rows)==1 and rows[0].find('a') is not None and
+                            numbered_link(rows[0].find('a'))[0]==numbered_link(rows[0].find('./span'))[0]+'.1' and
                             destination(rel,rows[0].find('a').get('href',''))==(lang+'/'+pages[key]['canonical_path'],''),
                             rel+': missing subsection heading for '+key)
         utilities = styled(doc,'site-nav-tools')
@@ -514,10 +518,15 @@ def main():
                 continue
             for i in range(max(map(len,rows))):
                 cells = [row[i] for row in rows if len(row)>i]
-                values = [text(cell).strip() for cell in cells if text(cell).strip()]
-                numeric = bool(values) and all(re.fullmatch(r'[+-]?(?:[0-9]+(?:[.,][0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?%?',v) for v in values)
+                values = [text(cell).strip() for cell in cells if text(cell).strip() not in {'','NA','N/A','—'}]
                 headers = [r[i] for r in table.findall('./thead/tr') if len(r)>i]
-                require(all(('numeric' in c.get('class','').split())==numeric for c in cells+headers),
+                identifier = any(re.search(r'(^|[^a-z])(id|identifier|[qs]?accver)([^a-z]|$)|标识',
+                                           text(h).lower()) for h in headers)
+                numeric = not identifier and bool(values) and all(re.fullmatch(
+                    r'[+−-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?%?',v) for v in values)
+                expected_alignment = 'numeric' if numeric else 'text-cell'
+                require(all(expected_alignment in c.get('class','').split() and
+                            'text-align' not in c.get('style','') and c.get('align') is None for c in cells+headers),
                         f'{rel}: inconsistent table alignment in column {i+1}')
         if local in canonical_topics:
             members = families[path.stem]
@@ -579,20 +588,45 @@ def main():
                 require(example is not None, f'{rel}#{topic}: missing example section')
                 if example is None:
                     continue
-                blocks = [b for b in styled(example,'code-disclosure','details') if b.get('data-code-kind')=='r']
-                require(len(blocks)==1 and blocks[0].get('data-code-kind')=='r',rel+': expected one native R example')
-                if not blocks:
+                wrapper = example.find('.//div[@class="reference-example"]')
+                require(wrapper is not None and wrapper.get('id')=='source-'+topic, rel+': missing example code group')
+                if wrapper is None:
                     continue
-                copied = clipboard(blocks[0])
-                source = site/'assets/reference-examples'/(topic+'.R')
-                script_links = [destination(rel,a.get('href','')) for a in example.iter('a') if 'download' in a.attrib]
-                require(script_links==[(source.relative_to(site).as_posix(),'')] and source.is_file() and copied==source.read_text(),
-                        f'{rel}#{topic}: example differs from its download')
+                row = output_rows[topic]
+                source = localize_r(canonical_scripts[topic], lang)
+                source_lines = source.splitlines(keepends=True)
+                steps = row['steps']
+                nodes = list(wrapper)
+                expected_order = []
+                blocks = [node for node in nodes if node.get('data-code-kind')=='r']
+                require(len(blocks)==len(steps), rel+': missing executable step for '+topic)
+                copied = ''.join(clipboard(node) for node in blocks)
+                require(copied==source, rel+': complete copy differs from the reviewed source for '+topic)
                 references[(lang,topic)] = copied
+                for step in steps:
+                    snippet = ''.join(source_lines[step['from']-1:step['to']])
+                    expected_order.append(('code', snippet))
+                    if step['console']:
+                        expected_order.append(('console', console_text(step['console'])))
+                    expected_order.extend(('plot','../../assets/reference-examples/'+f) for f in step['figures'])
+                actual_order = []
+                for node in nodes:
+                    if node.get('data-code-kind')=='r':
+                        actual_order.append(('code', clipboard(node)))
+                    elif 'data-output' in node.get('class','').split():
+                        actual_order.append(('console', console_text(text(node.find('.//pre/code')))))
+                    else:
+                        link = node.find('a')
+                        img = node.find('.//img')
+                        src = img.get('src') if img is not None else ''
+                        require(link is not None and link.get('href')==src and link.get('data-code-url')=='#source-'+topic,
+                                rel+': missing link to full-size API plot for '+topic)
+                        actual_order.append(('plot', src))
+                require(actual_order == expected_order, rel+': outputs differ from the expressions that produced them in '+topic)
                 if args.reference_inputs:
                     folder = args.reference_inputs/lang
                     folder.mkdir(parents=True, exist_ok=True)
-                    (folder/(topic+'.R')).write_text(copied+'\n')
+                    (folder/(topic+'.R')).write_text(copied)
                 sigs = ([text(entry)] if shared else
                         [clipboard(b) for b in styled(entry,'code-disclosure','details') if b.get('data-code-kind')=='signature'])
                 signatures[(lang,topic)] = sigs
@@ -602,13 +636,6 @@ def main():
                 require(sigs==[expected_signature],f'{rel}#{topic}: displayed signature differs from API defaults')
                 imgs = [n.get('src') for n in example.iter('img')]
                 figures[(lang,topic)] = imgs
-                row = output_rows.get(topic,{'figures':[], 'console':''})
-                console = styled(example,'data-output')
-                require(imgs == ['../../assets/reference-examples/'+f for f in row['figures']] and
-                        (bool(imgs) or bool(console)) and
-                        [console_text(text(b.find('.//pre/code'))) for b in console] ==
-                        ([console_text(row['console'])] if row['console'] else []),
-                        rel+': example output differs from its R results')
                 marked = set()
                 flexible_urls = {
                     'sequence':'../parameters.html#scalar', 'axis':'layout_dotplot.html#ref-details',
@@ -648,7 +675,7 @@ def main():
         if page is None:
             continue
         slug = page['slug']
-        heading = ' '.join(text(main_content.find('.//h1')).split())
+        heading = ' '.join(numbered_link(main_content.find('.//h1'))[1].split())
         expected_title = home['hero']['title'][lang] if slug=='index' else page['title'][lang]
         require(heading==expected_title,rel+': H1 differs from the registered title: '+heading)
         if slug=='reference':
@@ -673,6 +700,9 @@ def main():
                     links_to = [destination(rel,a.get('href','')) for a in term.iter('a')]
                     members = [destination(rel,a.get('href','')) for a in definition.iter('a')]
                     family_path = lang+'/'+api_path(head)
+                    group_number = numbered_link(group.find('./h2'))[0]
+                    require(numbered_link(term.find('a'))[0]==f'{group_number}.{family_heads.index(head)+1}',
+                            rel+': incorrect API family number for '+head)
                     require(links_to==[(family_path,'')] and
                             members==[(family_path,bookmark(name)) for name in families[head]],
                             rel+': reference index links do not match the '+head+' family')
@@ -703,16 +733,22 @@ def main():
                     (lang+'/'+spec['preview_page']+'.html','example-'+name),
                     rel+': preview caption or code link differs for '+name)
         if slug=='meet-ggchord':
-            require(not expected and not list(main_content.iter('code')), rel+': project introduction contains API or code')
+            require(not expected and not list(main_content.iter('pre')), rel+': project introduction contains an executable block')
         if slug=='installation':
             require('start-comparison' in expected and 'ggsave' in text(main_content),
                     rel+': getting started should draw and save the first plot')
-            require('install.packages("ggchord")' in text(main_content) and
-                    any(destination(rel,a.get('href',''))==('assets/ggchord-source.zip','') for a in main_content.iter('a')),
-                    rel+': missing installation instructions or the matching package source')
+            instructions = text(main_content)
+            require('packageVersion("ggchord")' in instructions and 'remotes::install_github' in instructions and
+                    'DangJem/ggchord' in instructions and 'v'+manifest['version'] in instructions,
+                    rel+': missing the matching development version and package installation command')
         blocks = [n for n in main_content.iter() if n.get('data-example-kind')]
-        dl_links = styled(main_content,'example-download','a')
-        require(len(expected)==len(blocks)==len(dl_links),f'{rel}: marker/code/download counts {len(expected)}/{len(blocks)}/{len(dl_links)}')
+        require(len(expected)==len(blocks), f'{rel}: expected {len(expected)} runnable examples, found {len(blocks)}')
+        snippets = [node for node in main_content.iter() if node.get('data-snippet')]
+        snippet_ids = SNIPPET.findall(source)
+        require([node.get('data-snippet') for node in snippets]==[key+':'+part for key,part in snippet_ids],
+                rel+': case excerpts do not match the article')
+        for node, (key,part) in zip(snippets,snippet_ids):
+            require(text(node.find('.//pre/code'))==displayed_source(key,lang,part), rel+': incorrect case excerpt '+key+':'+part)
         actual_figs = [destination(rel,img.get('src','')) for fig in styled(main_content,'handbook-output','figure') for img in fig.iter('img')]
         for fig in [*visual_previews, *styled(main_content,'handbook-output','figure')]:
             for img in fig.iter('img'):
@@ -720,21 +756,20 @@ def main():
                 require((img.get('width'),img.get('height'))==png_dimensions.get(key),rel+': HTML dimensions differ from PNG '+key)
         require(actual_figs==[('assets/handbook/'+name+'.png','') for name in expected if specs[name]['kind']=='plot'],
                 rel+': missing, reordered or unrelated handbook plot output')
-        for i,(name,block,anchor) in enumerate(zip(expected,blocks,dl_links),1):
-            key = (lang,slug,i)
-            used_downloads.add(key)
-            registered = downloads.get(key,{})
-            script = WEB/'examples'/(name+'.R')
-            dest = destination(rel,anchor.get('href',''))
-            require(registered.get('id')==name and dest==(registered.get('file'),''),rel+': incorrect download link for '+name)
-            if dest is None:
-                continue
-            file = site/dest[0]
-            copied = text(block.find('.//code'))
-            require(block.get('data-example-kind')==specs[name]['kind'] and copied==script.read_text().rstrip('\n'),
-                    rel+': displayed R code differs from '+name+'.R')
-            require(file.is_file() and file.read_bytes()==script.read_bytes() and digest(file)==registered.get('sha256'),
-                    rel+': downloaded bytes differ from '+name+'.R')
+        siblings = {a:b for parent in main_content.iter() for a,b in zip(parent, list(parent)[1:])}
+        for name,block in zip(expected,blocks):
+            handbook_inputs += 1
+            kind = specs[name]['kind']
+            copied = text(block.find('.//pre/code'))
+            require(block.get('data-example-kind')==kind and copied==displayed_source(name,lang),
+                    rel+': displayed R code differs from '+name)
+            result = siblings.get(block)
+            css = 'handbook-output' if kind=='plot' else 'data-output'
+            require(result is not None and css in result.get('class','').split(),
+                    rel+': expected '+kind+' output immediately after '+name)
+            if result is not None and kind=='data':
+                require(console_text(text(result.find('.//pre'))).strip()==console_text((site/'assets/handbook'/(name+'.txt')).read_text()).strip(),
+                        rel+': displayed console output differs from '+name)
         if local=='index.html':
             hero = home['hero']
             home_actions = [a for block in styled(main_content,'home-actions') for a in block.iter('a')]
@@ -742,7 +777,7 @@ def main():
                     [(a['url'],a['label'][lang]) for a in hero['actions']] and len(home_actions)==2,
                     rel+': homepage should have two introduction links')
             require([text(p).strip() for p in styled(main_content,'home-description','p')]==[hero['description'][lang]] and
-                    len(styled(main_content,'home-logo','img'))==1,rel+': homepage introduction differs from its source')
+                    not styled(main_content,'home-logo','img') and (site/'assets/logo.webp').is_file(),rel+': homepage introduction differs from its source')
             require({'choose','chord','circular','collinear','learn','quick-start','results','versions','modules'} <= main_ids,
                     rel+': missing a homepage bookmark')
             cards = styled(main_content,'home-module','section')
@@ -756,7 +791,7 @@ def main():
                 require(keys==item['figures'],rel+': wrong flagship preview in '+item['slug'])
                 anchor_id = 'home-'+item['slug']
                 require(card.get('aria-labelledby')==anchor_id and
-                        text(card.find(f'./h2[@id="{anchor_id}"]')).strip()==item['title'][lang],
+                        numbered_link(card.find(f'./h2[@id="{anchor_id}"]'))[1]==item['title'][lang],
                         rel+': missing or incorrect homepage group heading '+anchor_id)
                 for key,preview in zip(keys,pictures):
                     case_links = styled(preview,'home-case','a')
@@ -795,10 +830,8 @@ def main():
             require(previews_here==['map-duet'] and
                     len(linked_cases)==len(set(linked_cases))==7 and set(linked_cases)==set(example_cases),
                     rel+': missing one of the seven public figure families')
-        require(not re.search(r'\{\{(?:example:|preview:|case-gallery|manualhome)',text(main_content)),
+        require(not re.search(r'\{\{(?:example:|snippet:|preview:|case-gallery|manualhome)',text(main_content)),
                 rel+': unresolved handbook directive')
-    if not args.reference_only:
-        require(used_downloads==set(downloads),'Example download manifest has missing or extra rows')
     all_html = set(identifiers)
     for lang in LANGUAGES:
         existing = {rel[len(lang)+1:] for rel in all_html if rel.startswith(lang+'/')}
@@ -982,7 +1015,7 @@ def main():
                   api_figures_en=sum(len(v) for (lang,_),v in figures.items() if lang=='en'),
                   api_figures_zh=sum(len(v) for (lang,_),v in figures.items() if lang=='zh'))
     if not args.reference_only:
-        counts.update(handbook_pages=len(pages), handbook_inputs=len(records),
+        counts.update(handbook_pages=len(pages), handbook_inputs=handbook_inputs,
                       unique_examples=len(specs), handbook_plots=len(plots))
     if args.report:
         source = dict(api_manifest_sha256=digest(site/'api-reference-manifest.json')) if args.reference_only else dict(

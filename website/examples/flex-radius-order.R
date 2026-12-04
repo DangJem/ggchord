@@ -5,7 +5,7 @@ reference <- data.frame(accver = c("A", "B", "C"), length = c(100, 80, 60))
 display_order <- c("B", "A", "C")
 backbones <- ggchord(reference) +
   geom_seq() +
-  geom_seq_label(label_layout = layout_label_fixed(side = "negative", offset = 8)) +
+  geom_seq_label() +
   coord_chord()
 
 by_name <- backbones +

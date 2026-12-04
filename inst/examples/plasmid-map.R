@@ -60,6 +60,7 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
   lanes <- position_plasmid_inside(clearance = 0.6, order = "priority")
   p <- ggchord(sequence) +
     geom_seq(geometry = "double", thickness = 1.4, linewidth = 0.52, colour = "#292826") +
+# @section feature-layer
     geom_feature(
       aes(
         fill = feature_color, shape = feature_shape,
@@ -68,6 +69,7 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
       data = features, id = "annotations", thickness = 5.3, position = lanes,
       colour = "#393635", linewidth = feature_linewidth, segment_boundaries = TRUE
     ) +
+# @section style-scales
     scale_fill_identity() +
     scale_shape_identity() +
     geom_seq_label_center(
@@ -117,6 +119,7 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
     if (is.null(sites$cut_top)) sites$cut_top <- NA_real_
     if (is.null(sites$cut_bottom)) sites$cut_bottom <- NA_real_
     # Group the labels at shared cut boundaries, retaining the member site IDs.
+    # @section site-labels
     site_labels <- sites |>
       mutate(cut_boundary = coalesce(cut_top, cut_bottom)) |>
       filter(!is.na(cut_boundary)) |>
@@ -132,6 +135,7 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
         coordinate_label = paste0("(", cut_boundary, ")"),
         label = paste(enzymes, coordinate_label)
       )
+    # @section cut-layers
     p <- p +
       geom_restriction_site(data = sites, id = "cuts", size = 1, colour = "#383535") +
       geom_site_label(

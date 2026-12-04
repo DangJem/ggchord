@@ -4,9 +4,9 @@
 
 ## 从一张图追溯来源 {#sources}
 
-从[图库](gallery.md)选一张完整图并下载 R 脚本。案例列出随包数据对象及使用的子集。[输入清单与校验和](../../data-raw/flagship-data-sources.tsv)标明完整案例使用的文件，[数据选取脚本](../../data-raw/generate_flagship_data.R)记录过滤与排序。其他教程输入可查[教学数据来源](../../data-raw/website-data-sources.tsv)。
+从[图库](gallery.md)打开一张完整图。每个案例说明使用哪个数据对象、选取了哪些观测，以及这些观测怎样变成图上的标记。例如，[四基因组比对点图](case-dotplot.md)绘制输入中全部 HSP，同时标出没有记录和有记录的单元格。
 
-[图稿与数据来源](../ASSET-SOURCES.md)列出 ggchord 原画以及网站资产的来源和许可证。[配套包源码](../../)包含示例所用的代码及随包安装的质粒绘图配方。
+[图稿与数据来源](../ASSET-SOURCES.md)列出 ggchord 原画以及网站资产的来源与许可证。[pUC19 案例](case-circular.md)说明如何将一条参考的记录画成圆图。
 
 <a id="feedback"></a>
 

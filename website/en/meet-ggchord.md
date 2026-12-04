@@ -1,6 +1,14 @@
 Two assemblies share a long aligned region. Where does it lie in each genome, and which genes fall inside it? ggchord began with this kind of question. A chord diagram can show both complete references and both ends of the match. The same records can also be read along parallel rows, on radial spokes or in two opposing columns.
 
-The original alignment diagrams placed several sequences in one view. Showing features on a single circular molecule brought annotation density into focus. A two-axis view made individual alignment directions easier to inspect. Linking an overview to a detail view then made it possible to move between whole references and their recorded bases.
+## From a pairwise alignment to linked figures {#history}
+
+The first ggchord (0.0.1) drew a chord diagram for a pairwise alignment. Version 0.0.2 put several sequences in one drawing. By 0.1.0, sequence lengths, alignments and genes were supplied separately. This let a reader turn a reference around for comparison while retaining its recorded coordinates.
+
+Version 0.3.0 split the drawing into layers for backbones, ribbons, genes and axes. Later releases made colour scales and guides independent parts of the plot. Two new reading tasks followed. The 0.13.1 circular map located and labelled features on one molecule. The 0.14.0 collinear view put several references on parallel rows, making the order and orientation of matching regions easier to compare.
+
+The work leading to 0.27.1 added dot plots, radial views and Fusion. A dot plot locates an individual alignment on two axes. Fusion lets a reader start with an overview and follow a known source interval into a different view. The 0.28 series extended this to wrapped character matrices and precisely located detail windows.
+
+Version 0.29.0 was the last GitHub release using the earlier API. This handbook follows the 0.50.0 development version. A figure now starts by registering complete references with `ggchord()`. Each layer receives its own observations, the layout arranges the references, and the coordinate system projects them. This separation lets the [four-view comparison](multi-sequence-views.md) reuse the same interval pair in four drawings.
 
 ## What a sequence figure is built from {#ideas}
 
@@ -14,6 +22,10 @@ A reference gives a sequence its name, length and coordinate unit. An observatio
 4. Read the finished figure and trace a mark to its source.
 
 </div>
+
+In the four panels below, look for the band joining the longer reference to the shorter one. Its shape changes from panel to panel. Its ends always span A 20–40 bp and B 30–50 bp. This is why one observation table can answer several visual questions.
+
+{{preview:guide-four-views}}
 
 A reverse display makes the numbers along one backbone decrease from left to right. The original gene still occupies the same bases on the same biological strand. Keeping the source position beside the display position makes it possible to turn a figure around for reading and still recover its evidence.
 

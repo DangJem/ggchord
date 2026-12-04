@@ -1,10 +1,10 @@
 {
-  "source_sha256": "3a8c9256888ac71be69323ca3747fa58fc071e32cccc3fcf82ea8b191050c4eb",
+  "source_sha256": "8cd2276ac70e7994387e3a805ec3dca8d22fec2deec3b237c7d5dddd77e48e1f",
   "blocks": {
     "0": {
-      "source_sha256": "e06b4103a971c76f3b3a6bfec765d069097256670c0f14ec1c58da6bb4f2f09a",
+      "source_sha256": "dbb48092fefb1a08af340de8a0253c8f7bbb3df7020c32a80ebabade28ccb5b5",
       "status": "reviewed",
-      "translation": "教学参考 R 分成三个等宽窗口，各宽 33 bp，示意信号依次为 2、6、4，采用任意单位（a.u.）。用同样三行数据比较柱、折线以及它们在圆图上的位置。\n"
+      "translation": "这里采用 99 bp 的教学参考 R，恰好分成三个等宽窗口，各宽 33 bp，示意信号依次为 2、6、4，采用任意单位（a.u.）。用同样三行数据比较柱、折线以及它们在圆图上的位置。\n"
     },
     "1": {
       "source_sha256": "f0e697ed4a0c25349f427d1002cecda3d2ad440079af2fa9769f8b83e8e3116f",
@@ -26,12 +26,17 @@
       "status": "reviewed",
       "translation": "用 `add_track()` 将柱和线画在同一轨带，折线在窗口中点经过各柱顶。沿共同的 0–8 刻度，可以读出从 2 升至 6、再降至 4 的变化。在下方圆环上可找到相同的起伏。\n"
     },
-    "8": {
+    "7": {
+      "source_sha256": "88ba9923bad5edfb9f50a8bbd6b58be06a7bf8d96647f63fa325d7b3e7ea1fa4",
+      "status": "reviewed",
+      "translation": "直线图便于并排比较三根柱高。换用 `coord_circular()` 后，可以看清同样的窗口在圆形分子上各占哪一段。在原点对面、约 50 bp 处找最高的扇形柱；折线和柱仍共用 0–8 的数值标度。\n"
+    },
+    "9": {
       "source_sha256": "8aed8ed66477b513b48311e4cd03b1a343b04c4c5e9dfb775ccc0646c5d609e8",
       "status": "reviewed",
       "translation": "## 区分轨带厚度和测量值 {#units}\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "33cc96994c29af11a80a1c30f7db4b1d0fa00f25cc49a27c5fa0c9a5ae0d1cc1",
       "status": "reviewed",
       "translation": "圆图示例为轨带预留 12 mm。加厚轨带后，每个信号单位在纸面上占据更多空间。要使用有来源记录的信号，可查看[读取 bedGraph 文件](import-signals.md)。继续阅读[密集圆图](circular-density.md)，可了解注释的排布间距。\n"

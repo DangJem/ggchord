@@ -21,21 +21,29 @@ home_radial <- home_relationship("radial", flagship_cases$radial$spoke_labels(si
     xlim = c(-3.10, 2.85), ylim = c(-2.85, 2.75), clip = "off")
 home_sankey <- home_relationship("sankey",
   flagship_cases$sankey$sequence_labels(size = 3.35)) +
-  layout_sequences(column_gap = 80, row_gap = 5) +
-  coord_sankey(fit = "geometry", clip = "off") +
-  theme(plot.margin = margin(33, 20, 32, 20))
+  layout_sequences(column_gap = 58, row_gap = 5) +
+  coord_sankey(fit = "labels", clip = "off") +
+  theme(plot.margin = margin(13, 10, 12, 10))
 home_circular <- with(flagship_cases$circular,
   draw_plasmid_map(reference$seq_data, reference$features, overview = TRUE) + home_theme)
 # Coordinates in the inter-sequence gaps have no source bases. Centre each accession on its own span.
 home_dotplot <- with(flagship_cases$dotplot, {
-  offsets <- c(0, head(cumsum(sequences$length + observed$axis_gap), -1))
-  midpoints <- offsets + (1 + sequences$length) / 2
   overview +
-    scale_x_continuous(breaks = midpoints, labels = sequences$accver, guide = guide_axis(angle = 0)) +
-    scale_y_continuous(breaks = midpoints, labels = sequences$accver) +
+    scale_x_continuous(breaks = centres, labels = sequences$accver, guide = guide_axis(angle = 0)) +
+    scale_y_continuous(breaks = centres, labels = sequences$accver) +
     labs(x = "Query sequence", y = "Subject sequence") +
     home_theme + theme(axis.title = element_text(size = 11), axis.text = element_text(size = 10),
       axis.text.y.left = element_text(face = "plain"),
       panel.grid.major = element_blank())
 })
-home_fusion <- flagship_cases$fusion$draw_fusion(preview = TRUE)
+home_fusion <- with(flagship_cases$fusion, {
+  compact_areas <- areas
+  compact_areas$ymin[compact_areas$panel == "chord"] <- 0.60
+  compact_areas$ymax[compact_areas$panel == "radial"] <- 0.58
+  compact_areas$ymin[compact_areas$panel == "zoom"] <- 0.16
+  compact_areas$ymax[compact_areas$panel == "bases"] <- 0.145
+  draw_fusion(panel_layout = compact_areas, linear_gap = 16, context_gap = 14,
+    zoom_gap = 18, zoom_top = 0.48, zoom_axis_offset = 0.8, residue_size = 4.15,
+    row_xlim = c(-1.90, 1.65), context_coord = coord_collinear(fit = "labels", clip = "off"),
+    legend_title = "Links")
+})

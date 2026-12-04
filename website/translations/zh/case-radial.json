@@ -1,60 +1,55 @@
 {
-  "source_sha256": "3d8ada60fd6b9184f538ccbccc19f663a10c5de097bcc9ae900dba86b1755bb6",
+  "source_sha256": "1a17fd380c707808c87c9edc6296d73e69b5f9d7822fd3329f9b140bca6e7835",
   "blocks": {
     "0": {
       "source_sha256": "43cfde2cc865e18623f6f1a8774f8abf6e22c61e78d74e0437e8ac23084ecc4d",
       "status": "reviewed",
       "translation": "任选一根辐条，沿其比对关系定位到其他参考序列。此图与[弦图案例](case-chord.md)使用相同的 12 条 HSP 和 20 条 CDS。\n"
     },
+    "1": {
+      "source_sha256": "ca0e2fcaf04cb3fc0e2424e23af898193d7b783c8d3c9d85e6e3084aa7f8720f",
+      "status": "reviewed",
+      "translation": "## 沿用弦图的观测记录 {#inputs}\n"
+    },
     "2": {
-      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
-      "status": "reviewed",
-      "translation": "## 完整图与 R 脚本 {#map}\n"
-    },
-    "3": {
-      "source_sha256": "289c63b020fd660169211a62635e78405dfff4021a5ddb33836f01b8c37f9403",
-      "status": "reviewed",
-      "translation": "完整图使用 12 × 10.5 英寸画布、144 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
-    },
-    "6": {
-      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
-      "status": "reviewed",
-      "translation": "## 沿图追踪来源记录 {#reading}\n"
-    },
-    "7": {
-      "source_sha256": "aaf228ee246e7838e224b7ed65c1af2a6f993ef0e346e5d83ca0daf48b8873fb",
-      "status": "reviewed",
-      "translation": "从序列名沿辐条向内读，利用这根辐条上的刻度寻找一条 CDS 或一个连带端点。实线轮廓连接相邻辐条；虚线轮廓连接不相邻的辐条，并向外绕过中间辐条。\n"
-    },
-    "8": {
-      "source_sha256": "3c6aaec8c82ead080ad711aeb1f537af2d25e9b60f4780774fd5fa6e8a5f152f",
-      "status": "reviewed",
-      "translation": "将 MT108731.1 与 MT118296.1 之间的连带同弦图对照。两幅图设置的显示方向有所不同，两端仍保留各自的参考标识和 bp 区间，可以回到同一条比对记录核查。\n"
-    },
-    "10": {
-      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
-      "status": "reviewed",
-      "translation": "## 先试画简图 {#small-example}\n"
-    },
-    "11": {
-      "source_sha256": "eee2c1041917b480e1f19c95a60b62c92bc3ad89b8ed33827a3fa848fe8adf00",
-      "status": "reviewed",
-      "translation": "在[辐条示例](radial-synteny.md)中追踪从 A 到 B、C 的两对示意区间，再回到完整图，对照参考图例查找具名基因组。\n"
-    },
-    "14": {
-      "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
-      "status": "reviewed",
-      "translation": "## 来源记录与展示选择 {#inputs}\n"
-    },
-    "15": {
       "source_sha256": "108643edbed480dacd07f2ef0f425e5b468f83d52247e25e8000eb5f6e5fb7df",
       "status": "reviewed",
       "translation": "脚本读取 `flagship_comparison_example$radial`。参考次序决定辐条之间的相邻关系，此图从 45 度起排并留出中心空隙。轮廓线型按辐条之间的序位距离映射，连带填色表示比对一致性。\n"
     },
-    "16": {
-      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
+    "3": {
+      "source_sha256": "0c74185ce822c7a465cc0db8112373a3aef99224a91f0fe3592f7a8aaf182140",
       "status": "reviewed",
-      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
+      "translation": "参考表确定绕中心一周的排列顺序。弦图案例也使用这些参考号、CDS 标识及比对记录，可以选定同一条记录，核对换成辐条后两端落在哪里。\n"
+    },
+    "5": {
+      "source_sha256": "711d31cde4e334b4a8033d9e7460d21a29fdfbc6178daa55e577ddf2d7b2285b",
+      "status": "reviewed",
+      "translation": "对照连带层的两项映射：本体填色读一致性，边线线型读辐条排列中的邻接关系。骨架颜色另用于辨认参考号。\n"
+    },
+    "8": {
+      "source_sha256": "3d8c6c446dae8ef0fa31b67accf11fda2ecb6626ecb72590d00524fde047d986",
+      "status": "reviewed",
+      "translation": "## 按环形顺序判断辐条是否相邻 {#layers}\n"
+    },
+    "9": {
+      "source_sha256": "dfab8c552c21c4f0d92d61d7778f7b6f7e3d07e04df82ed4eea8aeb520f719d5",
+      "status": "reviewed",
+      "translation": "这里共有四条辐条。序号差一的是邻居；差三的第四条和第一条在绕回起点时也相邻。差二则中间隔着一条辐条。连带层把这个类别映射为轮廓线型，同时用填色表示一致性。\n"
+    },
+    "12": {
+      "source_sha256": "8847836fd8f23ca74ff5525ce4adf391c056fbea096723e0d8a3fb4bda6aba90",
+      "status": "reviewed",
+      "translation": "找到 MT108731.1 与 MT118296.1 之间的带，分别对照两根辐条上的刻度读取端点。弦图案例把这两个区间放在弧上，可以直接比较两种布局。\n"
+    },
+    "13": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
+    },
+    "14": {
+      "source_sha256": "74a91f9d6fbf7c590f227971df646a9319adfcc699d0a8b7be0dbf353d13e7bc",
+      "status": "reviewed",
+      "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 12 × 10.5 英寸画布、144 dpi。\n"
     }
   }
 }

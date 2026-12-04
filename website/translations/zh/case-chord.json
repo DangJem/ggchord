@@ -1,60 +1,55 @@
 {
-  "source_sha256": "1c5c02c9fc85f3c7d3cb20ef9d733125ac067daaae358d8c7f1137c31926f9a8",
+  "source_sha256": "632386831df4d000ebeb2740a5349eb9e78ad4a108ce881defff74b1eb4c4cad",
   "blocks": {
     "0": {
       "source_sha256": "f5a5664ad72882791b781088885b0609cd84a14cc47f3a946dd931d0e3438564",
       "status": "reviewed",
       "translation": "四条基因组序列之间有哪些区间相互匹配？先沿一条连带从查询区间读到目标区间，再沿两条骨架查找附近的编码序列。\n"
     },
-    "2": {
-      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
+    "1": {
+      "source_sha256": "dd5a0537027191eebb56271f21bff01dc60b3a39c0b493c333ec8e3ffbd755de",
       "status": "reviewed",
-      "translation": "## 完整图与 R 脚本 {#map}\n"
+      "translation": "## 识别四条参考及其 CDS {#inputs}\n"
+    },
+    "2": {
+      "source_sha256": "097c83b4efe7e3c3207f854dcd038120830b606f9cc1b118111b9e9c5bf590d4",
+      "status": "reviewed",
+      "translation": "脚本读取 `flagship_comparison_example$chord`，绘出四条完整参考、12 条 HSP 和 20 条 CDS。来源筛选保留长度至少 900 bp 且一致性至少 75% 的 HSP，再从每对序列中选取最长的至多三条。选中的 CDS 保留原始链向。\n"
     },
     "3": {
-      "source_sha256": "6904b95d70a70fa97097e857a1b009327f4c5f4c2774b85af5c07bd049e98d98",
+      "source_sha256": "c3ec59aa3190a40f0e46cc71957ac9633f5512b19e5aea7f9b638028a64b09a0",
       "status": "reviewed",
-      "translation": "完整图使用 12 × 10 英寸画布、144 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
+      "translation": "骨架表给出四条参考的完整长度。连带两端和 CDS 都用同一套参考名定位。代码为每条 CDS 用参考名、起止坐标和链向生成一个键，箭头与名称共用这个键。即使不同 CDS 的注释文字相同，也能区分各自的箭头。\n"
     },
-    "6": {
-      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
+    "5": {
+      "source_sha256": "ac31548b837f5be14927d568b164f1f8900ffb6a04be43a6b523444e16420900",
       "status": "reviewed",
-      "translation": "## 沿图追踪来源记录 {#reading}\n"
-    },
-    "7": {
-      "source_sha256": "96c66df9452ca755e78f8adb3c71df132936ef636363bb88819b3b9a4c66793f",
-      "status": "reviewed",
-      "translation": "先按骨架颜色找到 MT108731.1 和 MT118296.1。一条局部比对片段（HSP）把前者的 26,298–51,139 bp 与后者的 7,121–31,959 bp 相连。带的两端覆盖这两个区间，填色表示一致性百分比。单独的 Strand 图例说明各 CDS 箭头的链向。\n"
+      "translation": "下面的图层按比对一致性给每条连带填色，按参考号给骨架箭头上色。其余视图沿用这四种参考色。\n"
     },
     "8": {
-      "source_sha256": "2adc6d4c0035ff3021d79bcf4a5e303011e3a8d6dc5dca14dbabb9738b09a116",
+      "source_sha256": "bc6c500547573c1e5e79fa0e53fe069201845890a01450478f48aa154575a28c",
       "status": "reviewed",
-      "translation": "把一条 CDS 箭头与同一骨架上的刻度方向对照。图中有两条参考序列反向显示，原始坐标和生物学链向仍可在输入表中查到。骨架弯曲与连带绕行改变两端之间的可见路径。\n"
+      "translation": "## 安排连带、箭头和名称 {#layers}\n"
     },
-    "10": {
-      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
+    "9": {
+      "source_sha256": "0ebaa5e00098418282f638e1fcbb7b69626e5fe159b3122b04c6048fa17bf3cb",
       "status": "reviewed",
-      "translation": "## 先试画简图 {#small-example}\n"
+      "translation": "先画连带，再画序列方向箭头。连带填色映射一致性百分比。基因层名为 `genes`，可以单独按链向填色，并按特征 ID 绑定名称。两条参考各自的前两个标签锚点相邻，代码让起点在前的名称向左伸展，后一个向右伸展。\n"
     },
-    "11": {
-      "source_sha256": "ed86fadb649b7b25a9939074ba60802658d6f11ef5afa65632aa598fa715ed77",
+    "12": {
+      "source_sha256": "1b4eed0a9cf3af394929c5a01ac44dbf1dcb156bb609fab1a34b0e79dd3f253d",
       "status": "reviewed",
-      "translation": "在[单条连带示例](multi-sequence-links.md)中，先用 A 和 B 追踪一对示意区间，再用同样的读法查看上面完整图中的实际 HSP。\n"
+      "translation": "在成图中，MT108731.1 上 26,298–51,139 bp 的带端连接到 MT118296.1 上的 7,121–31,959 bp。按一致性图例读带的填色，再按链向图例读旁边的 CDS 箭头。\n"
+    },
+    "13": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
     },
     "14": {
-      "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
+      "source_sha256": "50558120368869d462d9ce83e642771d5774e55505f708ae4d20eec565557c69",
       "status": "reviewed",
-      "translation": "## 来源记录与展示选择 {#inputs}\n"
-    },
-    "15": {
-      "source_sha256": "6c5ace19b530731faa5199335e582e6b3737c12af5cc9a7eb1bf600f79c867b5",
-      "status": "reviewed",
-      "translation": "公开脚本读取 `flagship_comparison_example$chord`，绘出四条完整参考、12 条 HSP 和 20 条 CDS。来源筛选保留长度至少 900 bp 且一致性至少 75% 的 HSP，再从每对序列中选取最长的至多三条。选中的 CDS 保留原始链向。\n"
-    },
-    "16": {
-      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
-      "status": "reviewed",
-      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
+      "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 12 × 10 英寸画布、144 dpi。\n"
     }
   }
 }

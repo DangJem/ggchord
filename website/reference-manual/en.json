@@ -93,7 +93,7 @@
       "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nThe default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.",
       "errors": "Conflicting reference lengths, units or topology are errors. A graph without a complete reference cannot infer lengths from feature or link positions.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "A single row gives A its full length of 100 bp. The backbone uses that length even when there are no feature rows."
     },
     "ggchord_data": {
       "title": "Organize reference and observation tables",
@@ -124,7 +124,7 @@
       "details": "Keep one sequence dictionary and named feature, link, track and alignment tables. Select each observation table explicitly when constructing a layer. The constructor preserves provenance for later validation and data operations. Keep distinct annotation location types in their own tables under `features`. A track interval table may provide locations alone; the numerical geometry determines when measurements are required.",
       "errors": "Names in each collection must be unique and nonempty. Incompatible coordinate units require explicit conversion.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Read the three printed tables in order. The first registers A and B, the second locates two genes on A, and the third names both ends of a match between the references."
     },
     "layer_id": {
       "title": "Give a layer a stable name",
@@ -143,7 +143,7 @@
       "details": "Use a plot-local string to identify a native or third-party ggplot2 layer for scoped scales and export. Explicit IDs remain stable as the plot is extended.",
       "errors": "Duplicate sibling IDs are invalid. A child panel path is resolved separately.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The point lives in canvas coordinates. Naming that layer makes it possible to select this point layer again when other layers are added."
     },
     "coord_chord": {
       "title": "Project sequence relationships into a chord diagram",
@@ -178,7 +178,7 @@
       "details": "Arrange reference sequences as arcs around one ring and draw ribbons or point links between source positions. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) for order, orientation, angular gap, radius and per-reference curvature. The frame defaults to counterclockwise and a sequence can reverse within it. For a single reference with the circular annotation layout and double-ring backbone, see [`coord_circular()`](coord_circular.html#api-coord_circular).",
       "errors": "Select source windows with `layout_sequences()` or a focus operation. Free Cartesian facet axes and inapplicable linear gaps are rejected.",
       "roles": [],
-      "example_setup": "Place two references on a shared ring and connect their intervals with ribbons."
+      "example_setup": "Follow the edges of the band from A at 20–45 bp to B at 10–35 bp. Rotating the origin changes where the arcs sit on the page while preserving both spans."
     },
     "coord_circular": {
       "title": "Draw a circular view of a single reference",
@@ -213,7 +213,7 @@
       "details": "Each panel requires exactly one effective reference. Circular coordinates provide the double-ring backbone by default and dedicated placement for inward annotations and exterior callouts. Effective sequence topology and display windows govern whether features or tracks wrap across the origin. Set the radius or angular gap with [`layout_sequences()`](layout_sequences.html#api-layout_sequences). For reference arcs linked in a shared ring, see [`coord_chord()`](coord_chord.html#api-coord_chord).",
       "errors": "Multiple effective references in one panel are invalid. Use Chord for a shared multi-reference circle.",
       "roles": [],
-      "example_setup": "Draw one reference on a circle."
+      "example_setup": "Follow the position ticks around A until its last base meets its first. One complete reference supplies the entire circle."
     },
     "coord_collinear": {
       "title": "Draw collinear sequences on parallel paths",
@@ -248,7 +248,7 @@
       "details": "Draw parallel reference paths. `axis = \"x\"` (default) draws horizontal paths and `\"y\"` draws vertical ones. Positive offsets are above horizontal paths or to the right of vertical paths. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set order, orientation, alignment, and physical row spacing. [`curvature`](layout_sequences.html#parameter-curvature) bends the paths and the features, axes and link endpoints follow them. Automatic spacing accounts for visible features, labels and leaders. Use fixed facet scales.",
       "errors": "Use fixed facets. Use a track value domain for panel-specific quantitative heights.",
       "roles": [],
-      "example_setup": "Use horizontal paths for the two reference sequences."
+      "example_setup": "Find 20–45 bp on A and 10–35 bp on B. Each ribbon end now lies along a straight axis, so you can compare its limits against the ticks."
     },
     "coord_radial_synteny": {
       "title": "Draw synteny along radial sequence paths",
@@ -283,7 +283,7 @@
       "details": "Project sequences onto radial paths and connect source intervals or points across spokes. `start_angle` and `direction` set the angular frame. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) for individual orientations, the central opening ([`inner_radius`](layout_sequences.html#parameter-inner_radius)), and signed [`curvature`](layout_sequences.html#parameter-curvature). The opening starts at 0.12 of the longest outer radius by default and grows as needed for stroke and feature clearance. Features, axes and connection endpoints follow their reference paths. Use fixed facet scales.",
       "errors": "Only layout options applicable to radial paths are accepted. Free facet axes are unsupported.",
       "roles": [],
-      "example_setup": "Begin the first spoke at 35°."
+      "example_setup": "Each spoke has its own position scale. The first starts at 35 degrees; read the two ends of the band along their respective spokes."
     },
     "coord_sankey": {
       "title": "Draw mirrored sequence paths and links",
@@ -318,7 +318,7 @@
       "details": "Draw two facing sets of reference paths. `axis = \"y\"` (default) draws vertical paths in left and right columns. Set `axis = \"x\"` for horizontal paths. A reference may appear in both sets while each display instance retains its source identity. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set within-set `row_gap`, between-set [`column_gap`](layout_sequences.html#parameter-column_gap) in millimetres, and [`curvature`](layout_sequences.html#parameter-curvature). Features, axes and connection endpoints follow the bent reference paths. Automatic gaps allow room for visible annotations and leaders. Use fixed facet scales.",
       "errors": "Use explicit endpoint information when a connection is ambiguous. Fixed facet scales are required.",
       "roles": [],
-      "example_setup": "Place the linked references in facing columns."
+      "example_setup": "Read across the gap from the query interval on the left to its subject interval on the right. Width at each edge comes from that reference’s two endpoints."
     },
     "coord_dotplot": {
       "title": "Draw HSPs on two reference axes",
@@ -427,7 +427,7 @@
       "details": "This is the native ggplot2 wrap facet. Tables missing a facet field repeat according to ggplot2 rules. The feature table does not inherit facet metadata by joining its accession to the reference.",
       "errors": "Use fixed scales except with `coord_dotplot(ratio = NULL)`. Each Circular panel needs one effective reference.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Each panel uses one accession from the same reference table. Follow its panel heading before comparing the circles."
     },
     "facet_grid": {
       "title": "Facet by row and column variables",
@@ -549,7 +549,7 @@
       "details": "Declare order, direction, suitable gaps and the relative path geometry. An explicitly named window produces a display instance of a reference. Display windows leave source lengths and statistical denominators intact.\n\nIf inner_radius is omitted, the central opening starts at 0.12 of the longest outer radius and expands as needed to fit the visible endpoint strokes and feature clearance.\n\nAutomatic collinear and Sankey spacing also leaves room beyond the sequence ends.",
       "errors": "Unknown source or instance IDs, duplicate instance IDs, invalid windows and gaps unsupported by the active projection are errors.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "B is listed first and runs backwards. Follow its arrow, then compare the direction of A on the other row."
     },
     "layout_dotplot": {
       "title": "Arrange the query and subject axes",
@@ -826,7 +826,7 @@
       "roles": [
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": ""
+      "example_setup": "The two windows retain bases 1–30 and 60–100 of A. The double slash marks where the drawing skips the intervening bases."
     },
     "geom_feature": {
       "title": "Draw annotations at their source locations",
@@ -1552,7 +1552,7 @@
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Observation grouping within the reference and panel."
       ],
-      "example_setup": ""
+      "example_setup": "The row pairs position 30 on A with position 45 on B. Follow the line to its two points; an interval match would also need a start and an end on each reference."
     },
     "geom_link_ribbon": {
       "title": "Connect two closed source intervals",
@@ -1676,7 +1676,7 @@
         "Direction evidence from the query and subject strands, or an explicit relative direction.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": ""
+      "example_setup": "Each row draws one local alignment. Both query strands are positive; the subject strand changes, so the two segments slope in different directions."
     },
     "geom_residue": {
       "title": "Draw true alignment cells",
@@ -1740,7 +1740,7 @@
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": ""
+      "example_setup": "Look at column three: A has a gap and B has a T. Both occupy the same alignment column, although only B supplies a residue there."
     },
     "geom_residue_text": {
       "title": "Draw alignment characters as text",
@@ -2475,7 +2475,7 @@
       "details": "Place a bar for a known source length on a selected reference or display instance. Its value is expressed in the declared source unit and its styling uses physical dimensions.",
       "errors": "The reference or instance must be unambiguous, and the selected span must fit.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The bar represents 20 bp on A, one fifth of its 100 bp reference length. Compare the bar against the ticks before using it to judge a feature span."
     },
     "layout_label_fixed": {
       "title": "Configure fixed label placement",
@@ -2514,7 +2514,7 @@
       "details": "Use a fixed anchor and explicit physical offsets to place text. Named values can target references where the receiving layer permits them.",
       "errors": "Use valid physical sizes and choices supported by the receiving label layer.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The first example places both names 5 mm from their feature anchors. Use the repelled example to see how labels can search for space when several names are close together."
     },
     "layout_label_repel": {
       "title": "Configure repelling label placement",
@@ -2641,7 +2641,7 @@
         "Track measurement, including values supplied by a compatible Stat.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
-      "example_setup": ""
+      "example_setup": "The intervals 1–20 and 16–30 overlap. All 25 bases of the first window are covered, and 5 of the next 25 are covered. The shared bases count once towards coverage."
     },
     "stat_link_bundle": {
       "title": "Aggregate intervals by both endpoint bins",
@@ -2822,7 +2822,7 @@
       "details": "Use the selected DNA, RNA or amino-acid palette with the standard fill scale. Gaps and ambiguous symbols can retain separate styles.\n\nThe DNA defaults are A #FF6D6D, C #769DCC, G #F2BE3C and T #74CE98.",
       "errors": "Choose a supported alphabet and compatible palette keys.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Compare a column where the rows share a letter with column three, where one row has a gap. The same DNA symbol keeps the same fill in both rows."
     },
     "track_limits": {
       "title": "Compare the current value ranges of several plots",
@@ -2841,7 +2841,7 @@
       "details": "Query explicit independent plots and track IDs. The returned snapshot records the common limits and available measurement metadata. Apply those limits explicitly to compare later plots.",
       "errors": "Known conflicting measures or units cannot be combined. Query again after changing the data.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The second signal has twice the height of the first at the same three positions. A shared value range lets you compare the two peaks directly."
     },
     "guide_seq_axis": {
       "title": "Draw position axes along reference paths",
@@ -2880,7 +2880,7 @@
       "details": "Use a guide to select where the sequence position scale is explained. Breaks and labels are supplied through the position scale; appearance is controlled by theme elements.\n\nWhen adjacent sequence endpoints meet, automatic overlap checking repositions their tick labels while keeping the ticks at the original positions.\n\nOn a curved Sankey path, automatic labels follow the visible tangent. Tick marks extend perpendicular to the path on the selected side, including at the sequence endpoints.",
       "errors": "Select known reference or instance identities and options compatible with the axis.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Only A is selected for axis ticks, placed on its negative side. B remains in the drawing, which lets you see what belongs to the axis and what belongs to the backbone."
     },
     "guide_track_axis": {
       "title": "Explain measurement height on a track",
@@ -2949,7 +2949,7 @@
       "details": "Use the preset for base appearance. Add `theme()` for changes to registered ggchord and ordinary ggplot2 elements.",
       "errors": "Use standard theme overrides to refine individual elements.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Compare the same short backbone across the themes. Background, text and guides change; the length of A and the locations of its ticks provide a common reference."
     },
     "theme_ggchord_dark": {
       "title": "Use a dark plot appearance",
@@ -3041,7 +3041,7 @@
       "details": "Map input columns to accession, full length, unit and topology using `columns`. Supported native range objects can provide reliable reference metadata.",
       "errors": "Do not derive complete lengths from observation extents. Identifiers and lengths must be valid and unique.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The input calls its columns chrom and size. In the result, find the same two IDs and lengths under the names accver and length, with bp as their unit."
     },
     "as_ggchord_feature": {
       "title": "Normalize annotation locations",
@@ -3153,7 +3153,7 @@
       "details": "Check selected contracts such as schema, coordinates, units and reference IDs. Specify data roles and a complete dictionary where needed. Choose report, warning or error handling.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "A ends at 100 bp but the test feature ends at 110. Use the issue row to identify the offending interval before plotting it."
     },
     "validate_ggchord_hierarchy": {
       "title": "Validate genome and contig membership",
@@ -3293,7 +3293,7 @@
       "details": "Select relationships by declared identity, length and other criteria. Endpoint coordinates and direction of retained observations are preserved.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The input identities are 98% and 85%. With a threshold of 95%, only the first match is printed."
     },
     "deduplicate_ggchord_links": {
       "title": "Deduplicate equivalent relationships",
@@ -3464,7 +3464,7 @@
       "details": "Select existing feature IDs and derive reference windows with the chosen padding. The result carries a stable locus identity for later focus operations.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Feature g1 starts at 15 and ends at 30 on the plus strand of A. Five upstream bases and ten downstream bases extend its window to 10–40."
     },
     "focus_ggchord_data": {
       "title": "Crop reference and observation tables together",
@@ -3572,7 +3572,7 @@
       "details": "Return the selected records and their source metadata from the declared catalogue. Use the records with a separate binding search when actual sequence locations are needed.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The first two printed rows show how each catalogue entry keeps a stable ID, a display name and its recorded sequence together."
     },
     "find_primer_bindings": {
       "title": "Locate primer binding intervals in supplied DNA",
@@ -3646,7 +3646,7 @@
       "details": "Return source recognition positions and separately recorded cut boundaries using the selected catalogue. Apply explicit topology and coordinates.",
       "errors": "A missing cut record remains unknown. Supply valid reference sequence and a supported source catalogue.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Read the base-position column separately from the two interbase boundaries. They describe different landmarks in the same short reference."
     },
     "filter_restriction_sites": {
       "title": "Select observed restriction sites",
@@ -3763,7 +3763,7 @@
       "details": "Model the ordered coding segments, strand and phase for each declared feature. Keep the complete source reference so genome and coding positions remain traceable.",
       "errors": "Ambiguous coding identities, inconsistent phase and invalid segments must be resolved explicitly.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The model describes one plus-strand coding interval. Nine bases in phase zero span three codons; check the model before using it for projection."
     },
     "project_ggchord_features": {
       "title": "Project features between protein and genome coordinates",
@@ -3790,7 +3790,7 @@
       "details": "Use a verified CDS model to map source endpoints and preserve segment membership and projection evidence. Map by explicit identities.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The first codon occupies bases 1–3 on A. The protein interval 2–3 therefore covers bases 4–9 in the returned genomic feature."
     },
     "project_ggchord_links": {
       "title": "Project supported protein relationships",
@@ -3894,7 +3894,7 @@
       "details": "Convert BED's half-open coordinates to one-based closed intervals. Preserve BED12 block structure and source fields when available.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The file starts this interval at the zero-based offset 99 and stops before 240. The returned closed interval is 100–240 bp on A."
     },
     "read_bedgraph": {
       "title": "Read bedGraph interval signals",
@@ -4087,7 +4087,7 @@
       "details": "Count complete sequences from the actual FASTA records. Use `keep_sequence = TRUE` to retain real characters for later annotation work.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The example writes its own eight-base input. The output retains the name A, its length and the original letters because sequence retention is enabled."
     },
     "read_feature_relations": {
       "title": "Read prepared feature pairs or membership",
@@ -4303,7 +4303,7 @@
       "details": "Add a grid or rectangular layout. Use Link Geoms at the root for observed relationships and Magnify to mark a shared source interval. Root visual scales apply to root Links. Structured scale_for() selectors can train selected child layers together. Root theme and labs control composition furniture and its outside legends.",
       "errors": "At final build every direct view requires a valid area. An unregistered ordinary ggplot can be placed in a layout but cannot identify a biological endpoint.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The ring and the row both depict A. Giving the plots distinct panel names makes it possible to place and refer to them independently."
     },
     "layout_fusion": {
       "title": "Declare rectangular composition regions",
@@ -4380,7 +4380,7 @@
       "details": "Associate displayed Cartesian alignment cells with the supplied source and column table. The registration lets Fusion and mapping queries resolve those positions.",
       "errors": "The displayed cells, coordinates and wrap rules must agree with the declared character map.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Keep the alignment table alongside the plot. The registration makes its column-to-residue information available to later position queries."
     },
     "map_alignment_position": {
       "title": "Query matching source residues and alignment columns",
@@ -4477,7 +4477,7 @@
       "details": "Select layers by ID and nested panel path. Source-only export uses the layer's source contract. Physical geometry needs both dimensions; a device-backed measurement is recorded separately from an estimate.\n\nWith the source stage selected, each layer’s `provenance` includes available `data_report()` lineage. The stage tables retain their original roles.\n\nA Fusion export reports the requested and effective Magnify levels and the actually displayed residue cells, including their view path and source positions.\n\nThe position stage reports one row per body placement unit or label request. Physical positions use millimetres from the bottom left of the panel; source anchors retain biological coordinates.\n\nAn unplaced optional label still has a position record with its final status and reason. Other resolved positions remain available during an annotation error. Position and rendered geometry have separate availability statuses.\n\nPosition records also include resolved body settings, request priority and the selected label arrangement. The leader_route_status field records detours or unresolved automatic routing conflicts.\n\nA supported layer with zero placements returns a typed empty position table. A layer without position records reports not_applicable. Capture a measured layout once to reuse the same inputs, device and statistics for several inspections.",
       "errors": "Unknown stages or layer paths and partial dimensions fail. Failed Fusion ribbons and panels identify their path, while valid components remain available.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Follow the layer named region through the source and geometry stages. The status table identifies which stage each row describes."
     },
     "map_ggchord_position": {
       "title": "Map source, local and display positions",
@@ -4563,7 +4563,7 @@
       "details": "Use an explicit size for a static device-aware preview. The result can report the available estimate or actual measurement conditions. Use normal ggplot2 saving for final output.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The first result shows the plot at 180 × 100 mm. The next reports measurements for that same physical canvas."
     },
     "diagnose_ggchord": {
       "title": "Inspect reference, layer and device constraints",
@@ -4674,7 +4674,7 @@
       "details": "Add the scale directly to share a mapping across layers, or wrap it in `scale_for()` to train selected layers independently. Mapping backbone colour and feature fill to `accver` can compose them in one legend when the ordered categories and Guide settings agree. Each channel retains its own palette. Use `aesthetics = c(\"colour\", \"fill\")` to supply one scale for both channels when you want common colour values, limits or a title.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The colour key names A and B. Follow one colour to its sequence arrow; the arrow’s length still comes from the reference table."
     },
     "scale_fill_strand": {
       "title": "Colour features by strand",
@@ -4837,7 +4837,7 @@
       "details": "Choose the coordinate space for labels and supply breaks, labels and the sequence axis guide. The underlying reference positions remain linear.\n\nWhen guide is omitted, circular sequence coordinates are drawn inside the backbone. An explicit positive side selects the outside.\n\nWhen adjacent sequence endpoints meet, automatic overlap checking repositions their tick labels while keeping the ticks at the original positions.",
       "errors": "Use the sequence axis guide or explicitly suppress the guide. Nonlinear positions belong outside this scale.",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The breaks mark the first base, base 50 and the last base of A. Changing them controls the coordinate labels shown on this backbone."
     },
     "add_track": {
       "title": "Combine layers in one track",
@@ -4887,7 +4887,7 @@
       "details": "Ordinary ggplot2 palettes are the default. Add this preset to select traditional palettes for mapped roles when the plot is built. An explicit scoped scale takes precedence for its selected mappings. An ordinary explicit scale takes precedence over the preset for its aesthetic. Use `theme()` after a theme preset to change appearance.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The same two backbones appear twice. Compare the legend swatches to see how the palette changes while the sequence labels and coordinates stay fixed."
     },
     "pal_ggchord": {
       "title": "Categorical ggchord colours",
@@ -5020,7 +5020,7 @@
       "details": "Categorical ggchord colour scale.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Matching each backbone’s colour to its legend entry identifies A and B. Compare this choice with the sequence-specific colour scale when you need stable reference colours."
     },
     "scale_fill_ggchord": {
       "title": "Categorical ggchord fill scale",
@@ -5310,7 +5310,7 @@
       "details": "Place complete units on the chosen side. Map `position_lane` to reserve one-based lanes before placing automatic units. Infeasible pins and lane limits are errors.",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "The two rows overlap on A between bases 35 and 50. Separate lanes reveal both outlines while the ends still line up with the original positions."
     },
     "position_feature_by_category": {
       "title": "Allocate annotation bands by category",
@@ -5711,7 +5711,7 @@
       "details": "The generic scene keeps ordinary interval features on the reference and gives genes strand-specific lanes. The plasmid scene defaults to inner interval features and genes and chooses label regions from each anchor's body region. An explicit Position or label layout wins. Each Fusion view uses its own policy. The default for a plasmid is \"contour\". Nearby exterior anchors share space along the curved outline. In the generic scenario the default is \"perimeter\".",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "Both drawings contain the same two genes. Follow a leader from its name back to the feature and compare the outside label arrangements."
     },
     "measure_ggchord_layout": {
       "title": "Measure once for repeated inspection",
@@ -5843,8 +5843,8 @@
       "example_intro": "Place a label at the start of each reference in a collinear view, then use the centre of a circular view.",
       "examples": {
         "geom_seq_label": {
-          "title": "Label the start of a sequence",
-          "description": "Map the reference ID to text and align it to the start of each displayed path."
+          "title": "Label the two sequences",
+          "description": "With the default mapping, the labels show the reference identifiers A and B."
         },
         "geom_seq_label_center": {
           "title": "Label the centre of a circle",
@@ -6192,7 +6192,7 @@
       "examples": {
         "pal_sequence": {
           "title": "Name colours by sequence",
-          "description": ""
+          "description": "Read the names above the two colour values. They identify which swatch belongs to A and which to B, even when the drawing order changes."
         },
         "pal_pident": {
           "title": "Get continuous colour stops",

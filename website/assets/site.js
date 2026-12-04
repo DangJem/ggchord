@@ -36,7 +36,6 @@
   for (const item of navItems) {
     const button = item.querySelector('.site-nav-toggle');
     if (!button) continue;
-    const links = [...item.querySelectorAll('.site-nav-menu a')];
     function openMenu(pin) {
       closeMenus(item);
       if (language) language.open = false;
@@ -65,10 +64,11 @@
         e.preventDefault(); closeMenus(); button.focus(); return;
       }
       if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
-      const i = links.indexOf(e.target);
-      if (i < 0 && !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      if (!item.querySelector('.site-nav-menu')?.contains(e.target) && !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
       e.preventDefault();
       openMenu(true);
+      const links = [...item.querySelectorAll('.site-nav-menu a, .site-nav-menu summary')].filter(node => node.getClientRects().length);
+      const i = links.indexOf(e.target);
       let next;
       if (e.key === 'Home') next = 0;
       else if (e.key === 'End' || (i < 0 && e.key === 'ArrowUp')) next = links.length - 1;
@@ -91,14 +91,16 @@
       area.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.append(area);area.select();
       try {ok=document.execCommand('copy');} catch (_) { /* manual fallback */ } area.remove();button.focus();
     }
-    button.textContent=ok?(zh?'已复制':'Copied'):(zh?'复制失败，请下载脚本':'Copy failed; download the script');
+    button.textContent=ok?(zh?'已复制':'Copied'):(zh?'请选中代码并复制':'Select the code and copy');
     setTimeout(()=>{button.textContent=label;},2200);
   };
   document.querySelectorAll('details.code-disclosure').forEach(details=>{
     const code=details.querySelector('pre code')||details.querySelector('pre');if(!code)return;
     const button=document.createElement('button');button.type='button';button.className='copy-code';
-    const kind = details.closest('[data-example-kind]')?.dataset.exampleKind;
-    const label = kind === 'plot' ? (zh ? '复制绘图代码' : 'Copy plot code') :
+    const family = details.closest('.reference-example');
+    const inputs = family ? [...family.querySelectorAll(':scope > details[data-code-kind="r"] pre code')] : [];
+    const full = inputs.length > 1 && details.dataset.codeKind === 'r' && code === inputs[0];
+    const label = full ? (zh ? '复制完整示例' : 'Copy full example') :
       details.dataset.codeKind === 'signature' ? (zh ? '复制调用格式' : 'Copy usage syntax') :
       details.dataset.codeKind === 'output' ? (zh ? '复制输出' : 'Copy output') : (zh ? '复制代码' : 'Copy code');
     button.textContent=label;button.setAttribute('aria-live','polite');
@@ -106,7 +108,7 @@
     button.addEventListener('click', () => {
       const inputLines = [...code.querySelectorAll('span.r-in')];
       const text = inputLines.length ? inputLines.map(line => line.textContent).join('\n') : code.textContent;
-      copy(button, text, label);
+      copy(button, full ? inputs.map(input => input.textContent).join('') : text, label);
     });
   });
 
@@ -289,7 +291,7 @@
     codeLink.addEventListener('click',()=>viewer.close());close.addEventListener('click',()=>viewer.close());viewer.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;invoker?.focus();});
     canvas.addEventListener('pointerdown',e=>{if(!viewer.classList.contains('native-size')||e.pointerType==='touch')return;drag={x:e.clientX,y:e.clientY,left:canvas.scrollLeft,top:canvas.scrollTop};canvas.setPointerCapture(e.pointerId);});
     canvas.addEventListener('pointermove',e=>{if(drag){canvas.scrollLeft=drag.left-e.clientX+drag.x;canvas.scrollTop=drag.top-e.clientY+drag.y;}});canvas.addEventListener('pointerup',()=>{drag=null;});
-    figures.forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();invoker=a;image.src=a.href;image.alt=a.querySelector('img')?.alt||'';viewer.querySelector('strong').textContent=image.alt;original.href=a.href;codeLink.href=a.dataset.codeUrl||location.href;fit();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';viewer.showModal();close.focus();}));
+    figures.forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();invoker=a;image.src=a.href;image.alt=a.querySelector('img')?.alt||'';viewer.querySelector('strong').textContent=image.alt;original.href=a.href;codeLink.hidden=!a.dataset.codeUrl;if(a.dataset.codeUrl)codeLink.href=a.dataset.codeUrl;fit();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';viewer.showModal();close.focus();}));
   }
   // Keep one copy of each directory when it moves above the article.
   for (const [selector, threshold] of [['.chapter-nav', 899.98], ['.page-nav', 1099.98]]) {
@@ -341,8 +343,13 @@
       parameterFilter.value='';parameterFilter.dispatchEvent(new Event('input'));
     }
     const following=target?.nextElementSibling||target?.closest('p')?.nextElementSibling;
-    const section=target?.closest('details')||(following?.tagName==='DETAILS'?following:null);
-    if(section&&!section.open){section.open=true;target.scrollIntoView();}
+    let section=target?.closest('details')||(following?.tagName==='DETAILS'?following:null);
+    let revealed=false;
+    while(section){
+      if(!section.open){section.open=true;revealed=true;}
+      section=section.parentElement?.closest('details');
+    }
+    if(revealed)target.scrollIntoView();
   }
   openLinkedSection();addEventListener('hashchange',openLinkedSection);
 })();

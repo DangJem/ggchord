@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b6ec46fd55626a8fffcdee1febe9e620e4fdaf25fe7e5f6bce3ce067445db501",
+  "source_sha256": "f3bc8f4ccaf8bd8b086e61ac89675b9c3531e903dc1f306e04a5cfc8171bb55d",
   "blocks": {
     "0": {
       "source_sha256": "f34e9516f26530716fb97d6dd7c3610784af8ebec0a9a0316ad949b0a82cefa8",
@@ -32,16 +32,21 @@
       "translation": "设置 `length_mode = \"equal\"` 后，两行的显示宽度相同。端点刻度仍给出各自的全长 100 和 80 bp。21 bp 的区间在 B 这一行所占的比例更大。\n"
     },
     "8": {
+      "source_sha256": "c02219c83fb7e98977ec3d1b9b3b5c63ed4faf7234b335e224a3a909fc54ec31",
+      "status": "reviewed",
+      "translation": "这里要分清占比与实际距离。同为 21 bp，在 A 中约占五分之一，在 B 中约占四分之一。两行画得一样长以后，比较碱基数时要读取各行的坐标刻度。\n"
+    },
+    "9": {
       "source_sha256": "376cc778435ad119389eddda462c534158f09916a58863837ac01f633571f0e1",
       "status": "reviewed",
       "translation": "## 选定接收连接的参考副本 {#instances}\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "3f3fc2b7bd73a8b84eabe7b25ce29590f253143e4dce5a8fdb58aed7bdaa0f14",
       "status": "reviewed",
       "translation": "`top` 和 `bottom` 两个窗口都显示 A，中间行显示 B。两行连接数据直接给出 `qinstance` 与 `sinstance`，一条带从上方连向中间，另一条从下方连向中间。\n"
     },
-    "11": {
+    "12": {
       "source_sha256": "706a5841c94ccf29f7992aa2929c0e8a152a713cff2a8be8d7f4d683c2803423",
       "status": "reviewed",
       "translation": "可用[共线性坐标](collinear.md)沿各行比较基因顺序与比对区间，也可查阅[坐标与身份](coordinates-identity.md)了解窗口和实例。\n"

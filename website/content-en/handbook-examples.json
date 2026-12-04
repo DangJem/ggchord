@@ -766,6 +766,7 @@
     "dpi": 144,
     "caption": {
       "en": "The same illustrative interval pair is drawn on arcs, rows, spokes and two columns."
-    }
+    },
+    "preview_page": "multi-sequence-views"
   }
 }

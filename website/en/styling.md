@@ -10,7 +10,7 @@ The gene rows contain their labels, `g1` and `g2`, as feature IDs. Naming the co
 
 Here `scale_for()` gives the gene layer a two-strand key and the ribbon layer a continuous identity key. Compare the two arrow fills with their strand symbols and the two ribbon fills with their percentages.
 
-For a simpler comparison, use three intervals on R. The first plot gives all three one fixed fill. The second maps their types, gene and repeat, to a named palette. Their positions stay the same.
+To see what a colour mapping itself changes, set aside the two-sequence comparison and draw three intervals on a single reference R. All three now share one feature layer. The first plot gives all three one fixed fill. The second maps their types, gene and repeat, to a named palette. Their positions stay the same.
 
 {{example:fixed-features}}
 

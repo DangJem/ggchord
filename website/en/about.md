@@ -4,9 +4,9 @@ The short drawing examples use small tables printed in the code. For a complete 
 
 ## Trace a figure to its source {#sources}
 
-Start in the [gallery](gallery.md), open a full figure and download its R script. The case identifies the bundled data object and its subset. The [input list and checksums](../../data-raw/flagship-data-sources.tsv) identify the files used for the complete figures, and the [selection script](../../data-raw/generate_flagship_data.R) records the filtering and ordering. For other tutorial inputs, consult the [teaching data sources](../../data-raw/website-data-sources.tsv).
+Open a full figure in the [gallery](gallery.md). Its case identifies the data object, which observations were selected, and how those observations become marks on the page. For example, the [four-genome dot plot](case-dotplot.md) uses every supplied HSP and labels the empty cells as well as the populated ones.
 
-The [artwork and data credits](../ASSET-SOURCES.md) identify the original ggchord illustration and the sources and licences of the website assets. The [package source](../../) includes the code and the installed map recipe used by the examples.
+The [artwork and data credits](../ASSET-SOURCES.md) identify the original ggchord illustration and the sources and licences of website assets. The [pUC19 case](case-circular.md) explains how one reference record becomes a circular map.
 
 <a id="feedback"></a>
 

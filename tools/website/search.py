@@ -1,31 +1,10 @@
-"""Structured local search index and downloadable examples."""
-import html,json,re,hashlib,shutil
-from website import ROOT
-from website.handbook import EXAMPLE, WEB, manifest
-from website.registry import page_kind, pages
+"""Build the structured search index from the rendered handbook."""
+import html
+import json
+import re
 
-def complete_examples(assets):
-    folder = assets/'examples'
-    folder.mkdir(exist_ok=True)
-    specs = manifest()
-    records = []
-    for lang in ('en', 'zh'):
-        for page in pages():
-            slug = page['slug']
-            if page.get('kind') == 'alias' or slug == 'reference':
-                continue
-            text = (WEB/lang/(slug + '.md')).read_text()
-            for index, match in enumerate(EXAMPLE.finditer(text), 1):
-                example_id = match[1]
-                if example_id not in specs:
-                    raise ValueError(f'{lang}/{slug}: unknown example {example_id}')
-                source = WEB/'examples'/(example_id + '.R')
-                name = f'{slug}-{index}-{lang}.R'
-                shutil.copyfile(source, folder/name)
-                records.append(dict(page=slug, index=index, language=lang, id=example_id,
-                                    file='assets/examples/'+name,
-                                    sha256=hashlib.sha256(source.read_bytes()).hexdigest()))
-    (assets/'examples.json').write_text(json.dumps(records, ensure_ascii=False, indent=2)+'\n')
+from website.handbook import WEB
+from website.registry import page_kind
 
 
 def search_records(out,lang,page_records):

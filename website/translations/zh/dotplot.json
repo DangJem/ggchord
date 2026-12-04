@@ -1,5 +1,5 @@
 {
-  "source_sha256": "e6da1ee42ceb4fccf2fcc2200b4bd019235d00e303980b302f17dc6055aa95df",
+  "source_sha256": "28b5695878906298006663599ec7fe005420cd325b0664a78d9f082c3721d3dc",
   "blocks": {
     "0": {
       "source_sha256": "c405d127cdaa58c6d35f42238328f24127fe04a442265470b811314326dc7476",
@@ -32,6 +32,11 @@
       "translation": "再加入两行示意数据。A 70–75 bp 与 B 10–15 bp 之间的匹配长 6 bp，线段较短，向右上方延伸。A 45–56 bp 与 B 60–71 bp 的匹配在目标端为负链，线段向右下方延伸。\n"
     },
     "8": {
+      "source_sha256": "f29d08e5de3e9109244916dd895110327778f8dea426e5cb8cccbf54db9ac34c",
+      "status": "reviewed",
+      "translation": "即使目标为负链，较小的目标坐标仍写在 `sstart`。在下降的示例中，查询起点 45 对应目标 71，另一端则是 56 对应 60。这样读端点，就能分清比对本身反向和绘图时反转一条轴。\n"
+    },
+    "9": {
       "source_sha256": "171355c375dd48d7dff65682362fc178276bf7933fa6448bcf4ab8c75b87e327",
       "status": "reviewed",
       "translation": "要解释一条下降线段，可以对照[源链向与显示轴方向](dotplot-axes.md)。\n"

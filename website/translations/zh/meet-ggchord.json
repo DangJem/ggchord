@@ -1,5 +1,5 @@
 {
-  "source_sha256": "02792ac22b5d72efabd983a715e1d362d9412aaa26269d34c356ac3cfcd8120d",
+  "source_sha256": "c896e2f3fa38b878365c5aa9df1a76d30598f7876844fd0f2bd4440f7811fe4f",
   "blocks": {
     "0": {
       "source_sha256": "7689a1d2e600635f9ffee5383d53556fda3d3f5d2572466aae3f75f127347569",
@@ -7,91 +7,116 @@
       "translation": "两条组装序列共享一段很长的比对区间。它在两个基因组的什么位置，又覆盖了哪些基因？ggchord 起步时关心的就是这类问题。弦图可以同时展示两条完整参考序列及其匹配区间。同一组记录也可以放在平行行、径向辐条或相对的两列中阅读。\n"
     },
     "1": {
-      "source_sha256": "8cff1ec619661d37babfdfe27ccec453ab48010bd153b0ac770bca8d2303e038",
+      "source_sha256": "55d662f6b43864e09121dded3b5a7a9c1e09b51f7227169d88ab13cad3e84961",
       "status": "reviewed",
-      "translation": "早期的比对图把多条序列放在同一画面中。转向单条环形分子后，密集注释的排布变得突出；引入双轴视图后，单条比对的方向更容易追踪。总览与详图通过区间相连后，还可以从完整参考一路读到有记录的具体碱基。\n"
+      "translation": "## 从两条序列的比对到跨面板组合 {#history}\n"
     },
     "2": {
+      "source_sha256": "c87377d5df33040ac34edc149c510cd8609f352d55b9442c98027ca2a3a5c8f4",
+      "status": "reviewed",
+      "translation": "最初的 ggchord（0.0.1）用弦图呈现两条序列的比对，0.0.2 把多条序列放到同一张图上。到 0.1.0，序列、比对和基因已可分别输入，读者可以翻转参考的显示方向以便比较，同时保留记录中的坐标。\n"
+    },
+    "3": {
+      "source_sha256": "d91974e3896ccbc1f2e24d1b174b24477548b9794874bd7bd2150724c1ddc4df",
+      "status": "reviewed",
+      "translation": "0.3.0 将骨架、连带、基因和坐标轴拆成图层，后续版本进一步分开了标度和图例的职责。新的读图问题也促成了新的布局：0.13.1 的单序列圆图在同一分子上定位并标注特征；0.14.0 的共线性图把多条参考排成平行的行，便于沿行比较匹配区间的顺序和方向。\n"
+    },
+    "4": {
+      "source_sha256": "0a2b3e89f7b3157e9d8bc33612d36af7e5be888dc36822bffa40a21c93c55492",
+      "status": "reviewed",
+      "translation": "到 0.27.1，比对点图、径向视图和 Fusion 已经加入。点图在两条轴上定位单条比对；Fusion 让读者沿已知源区间从总览进入另一个视图。0.28 系列将这条路径延伸到可换行的字符矩阵和可精确定位的放大窗口。\n"
+    },
+    "5": {
+      "source_sha256": "9a8af7309465a0529473368955ba8dfa8446bc7d3dfe44bc31e4a04c89ed34bf",
+      "status": "reviewed",
+      "translation": "0.29.0 是沿用早期 API 的最后一个 GitHub 正式版。本手册使用正在开发的 0.50.0。现在先用 `ggchord()` 登记完整参考，每个图层接收自己的观测表，布局安排序列，坐标系完成投影。[四种视图对照](multi-sequence-views.md)因此可以用同一对区间画出四张图。\n"
+    },
+    "6": {
       "source_sha256": "7c6af507eeb800d6245e037ded43353a65c8ed17c011d204f5fb569ff068a8f3",
       "status": "reviewed",
       "translation": "## 序列图由哪些内容组成 {#ideas}\n"
     },
-    "3": {
+    "7": {
       "source_sha256": "ff03d55824863d9f1be6de6962cf09a27fb004f1ca22a81b550f3e84507bc755",
       "status": "reviewed",
       "translation": "参考序列提供名称、全长和坐标单位。观测记录描述某个位置上的内容，例如一个基因、一个窗口的实测值，或与另一条序列对应的区间。每个图层选取并表示一组记录。布局安排参考序列及其注释，坐标系决定它们在画布上的路径。颜色和图例帮助读者在全图追踪同一类别或数值。\n"
     },
-    "5": {
+    "9": {
       "source_sha256": "b2fe3fa633b15a102f7692a7c7d00acea179ba8c6cabded4edfd2103fc443fee",
       "status": "reviewed",
       "translation": "1. 确定参考与观测记录。\n"
     },
-    "6": {
+    "10": {
       "source_sha256": "3f221ea7f298d04a031535707626b5c09c3dc44f53273785e0160b8e35560d3e",
       "status": "reviewed",
       "translation": "2. 选择图层并赋予视觉含义。\n"
     },
-    "7": {
+    "11": {
       "source_sha256": "81e8f527c9a409566daf1568b728bd40492eb0b2931f00763be544900487d24e",
       "status": "reviewed",
       "translation": "3. 排布特征并投影坐标。\n"
     },
-    "8": {
+    "12": {
       "source_sha256": "25e4330d423227d45e3f2fa3176b6c8815be5d6edd05d2d84481cb58d4c3dbe6",
       "status": "reviewed",
       "translation": "4. 阅读成图并追溯标记的来源。\n"
     },
-    "10": {
+    "14": {
+      "source_sha256": "e6d45ce02f4e76adf889a811036e1c2c8432c2251a5fe9a1ecfb74702152dc00",
+      "status": "reviewed",
+      "translation": "在下方四幅小图中，找到连接长参考与短参考的带。带的形状随面板而变，两端始终对应 A 的 20–40 bp 和 B 的 30–50 bp。同一张观测表因此可以从不同角度阅读。\n"
+    },
+    "16": {
       "source_sha256": "8a8f1ad46e8a5a1346b70d3d7a0337efd75f95b2a59cb55d94911122b87fd673",
       "status": "reviewed",
       "translation": "把一行反向显示，骨架上的坐标便从左向右递减。原基因仍占据原来的碱基，仍属于原来的生物学链。把源位置和显示位置对应起来，就能在调整图的阅读方向后找回同一条证据。\n"
     },
-    "11": {
+    "17": {
       "source_sha256": "c9904e343b4ff1aafaf75b7db331866b84dc0093872eccafad4b6930d47267b5",
       "status": "reviewed",
       "translation": "## 从四种问题进入图形 {#questions}\n"
     },
-    "12": {
+    "18": {
       "source_sha256": "92d610eaa85cc3a9f08e25f3b8a6dd3c0c17416758cc9f978f3881ef8118c96c",
       "status": "reviewed",
       "translation": "| 想知道什么 | 从哪里开始 |\n"
     },
-    "13": {
+    "19": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
       "translation": "| --- | --- |\n"
     },
-    "14": {
+    "20": {
       "source_sha256": "928a387fc6509f04750a4f8abf0a29fcccccc0cfbb5a015ac4105621da2100d8",
       "status": "reviewed",
       "translation": "| 多条参考之间哪些区段相互对应？ | [多序列关系](chord.md)从参考 A 上的一段区间追踪到参考 B 上的匹配区间。 |\n"
     },
-    "15": {
+    "21": {
       "source_sha256": "aec8a020c09ef1b49428cd93a7ac86dbcdc5f3db66415aa7ef57e9e55695004f",
       "status": "reviewed",
       "translation": "| 一条质粒上有哪些注释？ | [单序列圆图](circular.md)从教学圆环上的两个区间开始，进而阅读完整的 pUC19 图谱。 |\n"
     },
-    "16": {
+    "22": {
       "source_sha256": "22378d19477983c417705c947f19fe3d167b18852d91719b570226a8206855fb",
       "status": "reviewed",
       "translation": "| 比对程序报告了哪些匹配，它们的方向如何？ | [比对点图](dotplot.md)演示如何在两条轴上读出一个比对片段。 |\n"
     },
-    "17": {
+    "23": {
       "source_sha256": "b0e23f713f2d7c71ebeaef7da02c1c3001d105e7dfc1b3551b3453b0a285a37c",
       "status": "reviewed",
       "translation": "| 总览图上圈定的区间中究竟有哪些碱基？ | [Fusion](fusion.md)把具名区间连到可独立阅读的详图。 |\n"
     },
-    "18": {
+    "24": {
       "source_sha256": "cf23903522e4464e5b9c01ab2043c0fee964cee4cdc2bf1ccc77e433844abd77",
       "status": "reviewed",
       "translation": "## 了解图里的证据 {#origins}\n"
     },
-    "19": {
+    "25": {
       "source_sha256": "2d7974cbb21f649701bff11f25d9a2b012d4224591b8b48c79e890f0b6520577",
       "status": "reviewed",
       "translation": "[案例图库](gallery.md)列出完整图的来源、记录筛选规则和复现方式。比对矩阵中的空格要结合该组比较实际提供的记录解读；详图中的字母需要有真实序列或字符比对作依据。把示例换成自己的数据时，这些区别仍然适用。\n"
     },
-    "20": {
+    "26": {
       "source_sha256": "eb08db7d9a15f7f138b25923661db7769484b75ed7e61a01a0126a57a6235e62",
       "status": "reviewed",
       "translation": "进入[开始使用](installation.md)运行第一张图，或在[项目信息与来源](about.md)查看数据和图稿出处。\n"

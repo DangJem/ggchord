@@ -20,7 +20,7 @@
 | [pEarleyGate 201](#catalogearley) | 11779 | 21 | 0 | 39 | 37 |
 | [pSpCas9(BB)-2A-GFP (PX458)](#catalogcas) | 9288 | 19 | 0 | 4 | 4 |
 
-每张完整图都有独立的 R 下载脚本。脚本从 `flagship_circular_example$references` 选取参考，使用同一份[绘图配方](../../inst/examples/plasmid-map.R)。普通图按 10 × 8 英寸、110 dpi 绘制，pETDuet-1 按 11 × 9 英寸、110 dpi 绘制。[输入校验和](../../data-raw/flagship-data-sources.tsv)与[选取规则](../../data-raw/generate_flagship_data.R)可用于核对图集的来源。
+每张图从 `flagship_circular_example$references` 选一条参考，并沿用同一份绘图配方。[pUC19 案例](case-circular.md#map)展示完整配方。普通图的画布为 10 × 8 英寸、110 dpi，pETDuet-1 的画布为 11 × 9 英寸，分辨率相同。
 
 读圈外酶名时，沿引线找到上链切口边界；上链未知时使用下链切口边界。绘图配方合并同一边界的酶名，并保留各条来源记录的位点 ID。各参考所保存的筛选方案决定位点的选取，pETDuet-1 使用记录中识别长度至少六个碱基的单切酶筛选方案。
 

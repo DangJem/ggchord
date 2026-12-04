@@ -9,6 +9,6 @@ genes <- data.frame(
 ggchord(reference) +
   geom_seq() +
   geom_link_ribbon(data = hit) +
-  geom_seq_label(label_layout = layout_label_fixed(side = "negative", offset = 8)) +
+  geom_seq_label() +
   geom_gene(data = genes) +
   coord_chord()

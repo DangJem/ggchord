@@ -1,5 +1,5 @@
 {
-  "source_sha256": "bd626fc6da9d2e3114c99cf29ecb6dadc403af36779e69ce756342790b23464f",
+  "source_sha256": "94add5d03cc398a26e775d60ea72c2815a3544ee0a46e1f751f5eb08a4804567",
   "blocks": {
     "0": {
       "source_sha256": "a4367911c238ad3342d2f40fc041c8567f568761e1c0407714650fc5e2367081",
@@ -7,51 +7,56 @@
       "translation": "画出两条示意序列，将 A 上的一段区间连接到 B。输入表直接写在代码里，生成的图可以保存为 PDF。\n"
     },
     "2": {
-      "source_sha256": "b412e294c0ad9066a1eb18326856db1902c28d2987d212178974b4b325f075dc",
+      "source_sha256": "09c334d7ce18ee7829bf67671e9909647bf05f6cd54c24164612c8c9f7b8cb32",
       "status": "reviewed",
-      "translation": "## 安装本手册配套的软件包 {#requirements}\n"
+      "translation": "## 使用开发版 {#requirements}\n"
     },
     "3": {
-      "source_sha256": "7b894319b47ddbd42a12ce8534b78082d2ed199b8850d26b349a30ba537b2c9b",
+      "source_sha256": "9d8bdbc348d9b8cf6b62a2304c5438f4157721d367d0e8b3d3dbbea754a652e5",
       "status": "reviewed",
-      "translation": "请使用 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。[下载本手册配套的源码](../../)，解压后在含 `DESCRIPTION` 的 ggchord 目录中打开 R。\n"
+      "translation": "打开新的 R 会话。本手册使用 ggchord 0.50.0，要求 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。若已安装 ggchord，先查清当前 R 会载入的版本。\n"
     },
     "5": {
-      "source_sha256": "390aef213c3c61051a585e929197d8be52e85afd20894acb596cf97b4a40bb5f",
+      "source_sha256": "512ef84075117a573d85b0b19d3e942b10fe0a18a54d619bbddaabce3a4f0268",
       "status": "reviewed",
-      "translation": "本手册配套源码的版本为 0.50.0。若要使用 CRAN 发布版及其配套文档，可在独立的包库或 R 项目中运行下列命令。\n"
+      "translation": "若已安装 0.50.0，可直接绘制第一张图。否则，用下列命令从开发分支安装。新开 R 会话，确认查询得到的 ggchord 版本为 0.50.0。\n"
     },
-    "10": {
+    "7": {
+      "source_sha256": "396e4b983f6e01568bf52ca79d34c0184790c535125d74f3ac87d540b1235aa8",
+      "status": "reviewed",
+      "translation": "若本机已有 0.50.0 分支，也可在其包目录内运行 `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)`。\n"
+    },
+    "11": {
       "source_sha256": "84ca942c9c403e9f238e80c8026f80c782f84c83b3a9d5a64e4d760ed1cbb37b",
       "status": "reviewed",
       "translation": "## 运行第一张图 {#layers}\n"
     },
-    "11": {
+    "12": {
       "source_sha256": "fe1aaeeb827b8d0497ee4157755737d0265a06a0f48314d7cb1ca259c3991da7",
       "status": "reviewed",
       "translation": "将示例复制到新的 R 会话。A 长 100 bp，B 长 80 bp。第二张表给出两段区间的四个边界。最后一行显示保存在 `comparison` 中的图。\n"
     },
-    "13": {
+    "14": {
       "source_sha256": "59e0168ddada864a43e36633e61789cae2ea2aab9c5743c0a6d40a241d98677a",
       "status": "reviewed",
       "translation": "沿连带从 A 的 20–40 bp 找到 B 的 30–50 bp。两端各含 21 个碱基，弧线则延伸到各自参考序列的末端。\n"
     },
-    "15": {
+    "16": {
       "source_sha256": "069489a5d3f979150e1c7faf427f5b30c41c70522fe6e50f32e939991ff6cda8",
       "status": "reviewed",
       "translation": "## 保存这张图 {#layouts}\n"
     },
-    "16": {
+    "17": {
       "source_sha256": "f83becc7485debbb089a93acdb63dd4a3e3c4383fae63d60fbadc2011663047b",
       "status": "reviewed",
       "translation": "在同一会话运行下列代码，PDF 将写入当前工作目录。可按稿件要求修改路径和尺寸。[输出指南](output.md)说明怎样在实际尺寸下测量标签和边距。\n"
     },
-    "18": {
+    "19": {
       "source_sha256": "3437613ae9db37899353c48ed2ce71d257b69c88d26f73d4d7207b16e405db89",
       "status": "reviewed",
       "translation": "## 选择下一种图形 {#choose}\n"
     },
-    "19": {
+    "20": {
       "source_sha256": "aac65915acf609512cdf5573f03a4fd60ba82a021eba15e0f908e9e6c438fd8e",
       "status": "reviewed",
       "translation": "从[两条骨架](chord.md#backbones)逐步搭建多序列图，绘制[单序列圆图](circular.md)，在[比对点图](dotplot.md)上检查匹配，或用 [Fusion](fusion.md)连接总览图和详图。手头已有文件时，可以从[数据与机制](formats.md)开始。\n"

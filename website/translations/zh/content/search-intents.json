@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5b62fd949140ec2d0a62327d3f7834e1c72a0cae043215be5be8e27654551515",
+  "source_sha256": "c9d2b498d3519b7710bd582b65861d77fff1a033a84a934017292d34a9e2aa02",
   "strings": {
     "0/title": {
       "source_sha256": "6f64915e45df7493a2be3fdaf9f028f35b47a51a193d17c6dff5cb89d80d8eb4",
@@ -117,9 +117,9 @@
       "translation": "开始使用"
     },
     "11/summary": {
-      "source_sha256": "3c4ccbbd4d7454a1f5fdd41d2ee6ea2c4dd06e2fba5729fab3ec7fa3e1f4decf",
+      "source_sha256": "775f5f6de0cb2ed6d59d901fb59967e40c2409ba7470804b6a41e9f06eea8377",
       "status": "reviewed",
-      "translation": "安装配套源码，用一条连带连接 A、B 上的两个区间，再保存成图。"
+      "translation": "用一条连带连接 A、B 上的两个区间，再保存第一张图。"
     },
     "12/title": {
       "source_sha256": "3aa432ec820ce812437f9566d4632888270393604928c2434105ec02773696e1",

@@ -3,23 +3,24 @@ library(ggplot2)
 library(dplyr)
 library(scales)
 
+# @section inputs
 comparison <- flagship_comparison_example$radial
 # Stable entity keys let the selected names follow their own CDS arrows.
-identify_genes <- function(records) {
-  records |> mutate(feature_id = paste(accver, start, end, strand, sep = "/"), label = anno)
-}
-genes <- identify_genes(comparison$features)
-labels <- identify_genes(comparison$labels)
+genes <- comparison$features |>
+  mutate(feature_id = paste(accver, start, end, strand, sep = "/"))
+# @section palette
 sequence_colours <- c(
   "MT108731.1" = "#E64B35", "MT118296.1" = "#233E4A",
   "OQ646790.1" = "#269B82", "OR222515.1" = "#D59B17"
 )
 strand_colours <- c("+" = "#CE1536", "-" = "#346B9D", "." = "#8291A6")
 
+# @section routes
 spokes <- comparison$seq_data$accver
 relationships <- comparison$links |>
   mutate(distance = abs(match(qaccver, spokes) - match(saccver, spokes)),
     route_class = if_else(distance %in% c(1, length(spokes) - 1L), "neighbour", "across"))
+# @section names
 # Sequence names sit beyond the spoke tips, facing the nearest plot margin.
 spoke_angles <- (45 - (seq_along(spokes) - 1) * 360 / length(spokes)) * pi / 180
 spokes_on_left <- cos(spoke_angles) < 0
@@ -32,10 +33,12 @@ spoke_labels <- function(size, along = 0) {
   })
 }
 overview <- ggchord(comparison$seq_data) +
+# @section drawing
   geom_link_ribbon(aes(fill = pident, linetype = route_class), data = relationships, curvature = 0.86, bulge = 0.20, avoid = "smooth",
     alpha = 0.48, colour = "#3F695D", linewidth = 0.27) +
   scale_linetype_manual(values = c(neighbour = "solid", across = "dashed"), guide = "none") +
   geom_seq_arrow(aes(colour = accver), linewidth = 1.1) +
+# @section detail
   geom_gene(
     aes(fill = strand, position_offset = case_when(
       strand == "+" ~ -2.25, strand == "-" ~ 2.25, TRUE ~ 0
@@ -60,7 +63,7 @@ overview <- ggchord(comparison$seq_data) +
     plot.margin = margin(10, 14, 10, 14))
 
 # Alternate CDS names across a spoke, then align the nearer text edge with its leader.
-gene_names <- labels |>
+gene_names <- genes |>
   arrange(accver, start) |>
   group_by(accver) |>
   mutate(side = if_else(row_number() %% 2L == 1L, "negative", "positive")) |>
@@ -69,7 +72,7 @@ gene_names <- labels |>
     read_left = if_else(side == "positive", normal_x < 0, normal_x > 0)) |>
   group_by(side, read_left) |>
   group_map(function(records, placement) {
-    geom_gene_label(aes(label = label), data = records, anchor_layer = "genes",
+    geom_gene_label(aes(label = anno), data = records, anchor_layer = "genes",
       hjust = as.integer(placement$read_left), size = 3.2,
       segment_colour = "#767A73", segment_linewidth = 0.22,
       label_layout = layout_label_repel(arrangement = "local", orientation = "horizontal",

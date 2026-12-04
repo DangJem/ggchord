@@ -23,7 +23,9 @@ python3 tools/sync-website-languages.py --check
 
 The check reports missing translations, stale reviews and direct edits to generated outputs. Both editions share code, directives, figure identifiers, navigation identifiers, link destinations and explicit section anchors. Match heading levels and table columns when translating.
 
-Write the few rows a reader needs directly into each downloadable drawing example, using the columns that the layer accepts. State the units and identify teaching values. Keep a file read or calculation when it is the lesson. For excerpts from real records, link the source and preserve its coordinates, strands and characters. Link the complete case for its full selection and publication styling.
+Write the few rows a reader needs directly into each drawing example, using the columns that the layer accepts. State the units and identify teaching values. Keep a file read or calculation when it is the lesson. For excerpts from real records, link the source and preserve its coordinates, strands and characters. Link the complete case for its full selection and publication styling.
+
+Write R comments in English. Add each comment and its reviewed Han translation to `website/r-comments-zh.json`. The renderer substitutes comments only. To explain a stage of a complete case, put a `# @section inputs` line in its script and insert `{{snippet:case-chord:inputs}}` in the article. Finish with `{{example:case-chord}}` to show the full runnable code and its output.
 
 ## Import complete reviewed drafts
 
@@ -46,7 +48,7 @@ Article links point to actual repository files, such as a sibling `.md` page, a 
 
 The API reference documents the public inventory and categories for the package source in this checkout. Edit English page prose in `website/reference-manual/en.json`, then review the corresponding Han text in `website/reference-manual/zh.json`. Record the SHA-256 of the reviewed English source in the Han file. The shared `structure.json` holds the invocation, parameter and role keys, examples and cross-links. Both language editions expose the same code and anchors. Native facet pages link to the upstream ggplot2 documentation.
 
-Give each multi-function family one article with shared usage and argument sections. Explain when to choose each function. In `structure.json`, `featured_examples` selects the examples shown first. Other member scripts remain directly linkable in the same example section. Declare shared data blocks in setup order in `example_fixtures` and any additional package imports in `example_packages`. The displayed code, download and rendered result all use the same script.
+Give each multi-function family one article with shared usage and argument sections. Explain when to choose each function. In `structure.json`, `featured_examples` selects the examples shown first. Other member scripts remain directly linkable in the same example section. Declare shared data blocks in setup order in `example_fixtures` and any additional package imports in `example_packages`. The page shows each result directly after the code that produced it. Readers can copy the complete example, including its input data.
 
 Run these commands to check and build the API reference independently.
 
@@ -55,7 +57,7 @@ python3 tools/check-documentation.py --reference-only
 python3 tools/build-website.py --reference-only
 ```
 
-The local entry is `.site/en/reference/index.html`, with the matching Han entry under `.site/zh/reference/`. The API reference uses the same pkgdown template, navigation and appearance controls as the handbook. The builder runs the downloadable R scripts, adds their plots and console output to both language editions, and refreshes `.site/assets/ggchord-source.zip` from the package sources in the same checkout. The example runner uses downlit, ragg, png and the optional reader dependencies rtracklayer, VariantAnnotation, Biopython and MUMmer’s `show-coords`. Set `GGCHORD_PYTHON` or `GGCHORD_SHOW_COORDS` if those tools are installed outside the default search path.
+The local entry is `.site/en/reference/index.html`, with the matching Han entry under `.site/zh/reference/`. The API reference uses the same pkgdown template, navigation and appearance controls as the handbook. The builder runs the displayed examples and places the same plots and console output in both language editions. The example runner uses downlit, ragg, png and the optional reader dependencies rtracklayer, VariantAnnotation, Biopython and MUMmer’s `show-coords`. Set `GGCHORD_PYTHON` or `GGCHORD_SHOW_COORDS` if those tools are installed outside the default search path.
 
 ## Update function help, package READMEs or offline tutorials
 

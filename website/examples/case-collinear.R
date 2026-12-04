@@ -3,23 +3,24 @@ library(ggplot2)
 library(dplyr)
 library(scales)
 
+# @section inputs
 comparison <- flagship_comparison_example$collinear
 # Stable entity keys let the selected names follow their own CDS arrows.
-identify_genes <- function(records) {
-  records |> mutate(feature_id = paste(accver, start, end, strand, sep = "/"), label = anno)
-}
-genes <- identify_genes(comparison$features)
-labels <- identify_genes(comparison$labels) |>
+genes <- comparison$features |>
+  mutate(feature_id = paste(accver, start, end, strand, sep = "/"))
+labels <- genes |>
   arrange(accver, start) |>
   group_by(accver) |>
   mutate(label_side = if_else(row_number() %% 2L == 1L, "positive", "negative")) |>
   ungroup()
+# @section palette
 sequence_colours <- c(
   "MT108731.1" = "#E64B35", "MT118296.1" = "#233E4A",
   "OQ646790.1" = "#269B82", "OR222515.1" = "#D59B17"
 )
 strand_colours <- c("+" = "#CE1536", "-" = "#346B9D", "." = "#8291A6")
 
+# @section routes
 cross_ribbons <- lapply(seq_len(nrow(comparison$cross_links)), function(i) {
   record <- comparison$cross_links[i, ]
   order <- match(c(record$qaccver, record$saccver), comparison$seq_data$accver)
@@ -27,11 +28,14 @@ cross_ribbons <- lapply(seq_len(nrow(comparison$cross_links)), function(i) {
   geom_link_ribbon(aes(fill = pident), data = record, bulge = bulge, avoid = "smooth",
     alpha = 0.33, colour = "#496B5D", linewidth = 0.33, linetype = "dashed")
 })
+# @section overview
 overview <- ggchord(comparison$seq_data) +
+# @section drawing
   geom_link_ribbon(aes(fill = pident), data = comparison$adjacent_links, avoid = "smooth",
     alpha = 0.50) +
   cross_ribbons +
   geom_seq_arrow(aes(colour = accver), linewidth = 1.1) +
+# @section detail
   geom_gene(
     aes(fill = strand, position_offset = case_when(
       strand == "+" ~ 2.2, strand == "-" ~ -2.2, TRUE ~ 0
@@ -58,7 +62,7 @@ overview <- ggchord(comparison$seq_data) +
 
 # Keep adjacent names and source coordinates readable on each of the four rows.
 gene_names <- lapply(c("positive", "negative"), function(side) {
-  geom_gene_label(aes(label = label), data = filter(labels, label_side == side),
+  geom_gene_label(aes(label = anno), data = filter(labels, label_side == side),
     anchor_layer = "genes", segment_colour = "#767A73", segment_linewidth = 0.18,
     label_layout = layout_label_repel(arrangement = "local", orientation = "horizontal",
       side = side, offset = 7, padding = 1.2, fit = "wrap_shrink", min_size = 2.7,

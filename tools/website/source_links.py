@@ -79,6 +79,11 @@ def source_document(text):
     return ''.join(parts)
 
 
+@lru_cache(maxsize=1)
+def source_revision():
+    return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+
+
 def site_document(text, figures='../assets'):
     """Resolve repository paths for HTML/tutorial output, before adding macros."""
     # Explicit source anchors coexist with Pandoc IDs only in the Markdown.
@@ -89,12 +94,15 @@ def site_document(text, figures='../assets'):
     for name,path in assets.items():
         if path not in inverse or name==Path(path).name:inverse[path]=name
     def convert(url):
-        if url == '../../':
-            return figures+'/ggchord-source.zip'
-        if url==INPUT_ARCHIVE:return figures+'/tutorial-inputs.zip'
         part=urlsplit(url)
         if part.scheme or part.netloc or not part.path:return url
         path=unquote(part.path);fragment='#'+part.fragment if part.fragment else ''
+        if path == '../../' or (path.startswith('../../') and path.endswith('.R')):
+            # Provenance links point to the source tree used to build this manual.
+            commit = source_revision()
+            if path == '../../':
+                return f'https://github.com/DangJem/ggchord/tree/{commit}'
+            return f'https://github.com/DangJem/ggchord/blob/{commit}/{path[6:]}{fragment}'
         if path in inverse:return figures+'/'+inverse[path]+fragment
         if path=='../../man/':return 'reference/index.html'
         if path.startswith('../../man/') and path.endswith('.Rd'):

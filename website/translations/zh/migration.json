@@ -1,15 +1,15 @@
 {
-  "source_sha256": "a19c612edddfb443a7b0bb17f9ca3d7e37699779a8d8f3f3e1e3dd4ffa683d24",
+  "source_sha256": "db984293cc53d63f4722f501eaee4bde3f6f6247299b199b2d0f2677c49dc210",
   "blocks": {
     "1": {
-      "source_sha256": "290b520bbff8a8f40a769e334ab383cf8ae4ed020b9b9c93aa4ebe5d0dc106e4",
+      "source_sha256": "4bdf11f7722aeb50f872c10360d429680f0bf9629362e355ade345e042b31cb3",
       "status": "reviewed",
-      "translation": "本手册介绍 v0.50.0 开发版 API。要复现图稿或运行下载的示例，请使用[手册配套源码](../../)。[开始使用](installation.md)说明如何安装并核对当前载入的包版本。\n"
+      "translation": "本手册介绍 0.50.0 开发版 API。[开始使用](installation.md)说明如何检查已安装版本，或安装 0.50.0 开发分支。\n"
     },
     "2": {
-      "source_sha256": "830b1b37e8ce9be5a5b41903ca9f9b9809b323e78bf5dc8f347c38715311c8d6",
+      "source_sha256": "5ff6bd7d1ec2f86eea8a44df1ff1929b7da9de2ca563d8921827f6fd7d4349f3",
       "status": "reviewed",
-      "translation": "使用旧版公开接口编写的脚本，可从 [v0.29.0 发布存档](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)取得对应的包。使用开发版绘制新图时，可从[绘图指南](installation.md)选择任务，或在 [API 参考](../../man/)查找当前函数。\n"
+      "translation": "沿用早期 API 的最后一个 GitHub 正式版为 0.29.0。解读旧脚本可查[该版发布说明](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)。使用本开发版绘图时，可从[绘图指南](installation.md)选择任务，或在 [API 参考](../../man/)查找现行函数。"
     }
   }
 }

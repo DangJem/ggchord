@@ -187,8 +187,8 @@
       "en": "Draw your first plot"
     },
     "summary": {
-      "zh": "安装配套源码，用一条连带连接 A、B 上的两个区间，再保存成图。",
-      "en": "Install the matching source, connect one interval on A to one on B, and save the plot."
+      "zh": "用一条连带连接 A、B 上的两个区间，再保存第一张图。",
+      "en": "Connect one interval on A to one on B, then save your first plot."
     }
   },
   {

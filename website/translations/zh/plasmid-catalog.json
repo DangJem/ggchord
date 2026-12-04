@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c1f1cefba9b9a99ff8dc3639755d069bc9745aadf4ee67837c20dcd979b71ebd",
+  "source_sha256": "7989f6aa95a7aa59b76787b5ab6b8d00074e980b16028e23bf0e49284c94b994",
   "blocks": {
     "0": {
       "source_sha256": "250c088a6c5672b5897161fa41c0835bf9e1a60dce52424a829984e5032eaa17",
@@ -87,9 +87,9 @@
       "translation": "| [pSpCas9(BB)-2A-GFP (PX458)](#catalogcas) | 9288 | 19 | 0 | 4 | 4 |\n"
     },
     "18": {
-      "source_sha256": "4ab1dfa879d9234101248a09b3c6ac4e113a092bd1bf5717dfcdbcd0e5edf0ab",
+      "source_sha256": "5d8a7ee5a591baa1f18dacc961b7ef36bc89d015377bbe1a1820399f000d2a19",
       "status": "reviewed",
-      "translation": "每张完整图都有独立的 R 下载脚本。脚本从 `flagship_circular_example$references` 选取参考，使用同一份[绘图配方](../../inst/examples/plasmid-map.R)。普通图按 10 × 8 英寸、110 dpi 绘制，pETDuet-1 按 11 × 9 英寸、110 dpi 绘制。[输入校验和](../../data-raw/flagship-data-sources.tsv)与[选取规则](../../data-raw/generate_flagship_data.R)可用于核对图集的来源。\n"
+      "translation": "每张图从 `flagship_circular_example$references` 选一条参考，并沿用同一份绘图配方。[pUC19 案例](case-circular.md#map)展示完整配方。普通图的画布为 10 × 8 英寸、110 dpi，pETDuet-1 的画布为 11 × 9 英寸，分辨率相同。\n"
     },
     "19": {
       "source_sha256": "b7f491efb54e9ed44826486d69d179da424bde1081cc469f7ff44bd09be87d5b",

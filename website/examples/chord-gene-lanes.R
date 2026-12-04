@@ -14,5 +14,5 @@ ggchord(reference) +
     position = position_feature_by_strand()
   ) +
   scale_fill_strand() +
-  geom_seq_label(label_layout = layout_label_fixed(side = "negative", offset = 8)) +
+  geom_seq_label() +
   coord_chord()

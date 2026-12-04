@@ -1,60 +1,55 @@
 {
-  "source_sha256": "b9d2e347a26ab557fa440f6a271621f6c33031b0f4d9ae4ecfde6dc558ab6673",
+  "source_sha256": "2c369d19a49a483f9b358d24b449f20162479a1213b242e2ec06a6481aa8a9a4",
   "blocks": {
     "0": {
       "source_sha256": "6501fcb2391de328616ea74964711c6fa83ddf61b15f3843ce192e600e8b9a4a",
       "status": "reviewed",
       "translation": "四条完整参考序列构成 4 × 4 个有序查询–目标组合。每条原始 HSP 绘成一条线段，32 条输入记录全部保留。\n"
     },
+    "1": {
+      "source_sha256": "db45a405a10650a90a85e8e2499522d54b1a1032a266c9af37858cf8cd1c4741",
+      "status": "reviewed",
+      "translation": "## 为每条比对保留一行 {#inputs}\n"
+    },
     "2": {
-      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
-      "status": "reviewed",
-      "translation": "## 完整图与 R 脚本 {#map}\n"
-    },
-    "3": {
-      "source_sha256": "4fc74a3e07f1ff43e3880a236b49fd6a637581b2d33139ef9f2f943ba2eccb41",
-      "status": "reviewed",
-      "translation": "完整图使用 13 × 12 英寸画布、144 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
-    },
-    "6": {
-      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
-      "status": "reviewed",
-      "translation": "## 沿图追踪来源记录 {#reading}\n"
-    },
-    "7": {
-      "source_sha256": "0683ea3d18911f616ae9e5c5aff03bc2f086c10487c5eafa5ac5e700e8c4e5f7",
-      "status": "reviewed",
-      "translation": "找到 MT108731.1 列与 MT118296.1 行交叉的一格，其中有七条 HSP；其镜像格收到零条记录。输入对六对无序组合各提供一个比对方向，没有补做反向副本或自身比对。空格显示这批输入证据的覆盖情况。\n"
-    },
-    "8": {
-      "source_sha256": "222c0c57bed03e5910e9808c7f692a6e887140a781b3fdcc08c21a862c6e57d8",
-      "status": "reviewed",
-      "translation": "颜色表示记录的一致性百分比，线宽表示比对长度。线段斜率由生物学方向和两条轴的显示方向共同决定。轴上两个参考之间的间隔不对应来源碱基。\n"
-    },
-    "10": {
-      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
-      "status": "reviewed",
-      "translation": "## 先试画简图 {#small-example}\n"
-    },
-    "11": {
-      "source_sha256": "4b7289cd514edb909b11f78e6652998639aad88fdfcf9bc3bfb88502b1b98613",
-      "status": "reviewed",
-      "translation": "先用[单线段点图](dotplot.md)在示意参考 A 和 B 上找到四个端点坐标，再回到完整矩阵追踪一条实际 HSP。\n"
-    },
-    "14": {
-      "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
-      "status": "reviewed",
-      "translation": "## 来源记录与展示选择 {#inputs}\n"
-    },
-    "15": {
       "source_sha256": "b8e71e0e1206de282090c81a9c578f6873e072ea2ec59c5fdf583e146019b3f0",
       "status": "reviewed",
       "translation": "脚本使用 `flagship_dotplot_example$links` 与 `flagship_dotplot_example$cell_labels`。后者保存间隔为 4,000 bp 时的格内计数和文字位置。调整轴顺序或间隔后应重新计算这些位置。连带使用的汇总区间缺少绘制点图所需的逐条 HSP 端点证据。\n"
     },
-    "16": {
-      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
+    "3": {
+      "source_sha256": "d0f4ce6a4fb87b9a6725384ef000768d3ad13f57565782bec27de73bd3c1f8eb",
       "status": "reviewed",
-      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
+      "translation": "两条轴的范围取自参考全长，线段取自逐条 HSP 的原表。每条线的端点来自两端的有序区间及链向，一致性映射为颜色，比对长度映射为线宽。\n"
+    },
+    "5": {
+      "source_sha256": "3a5598960b5393170e52bd08faff78e9e6fba6a28f17e073743f1c061eb2fffe",
+      "status": "reviewed",
+      "translation": "下方是将原表画成线段的图层。每行原始记录画出一段线；两段即使在同一格内重叠，也有各自的一致性颜色和长度线宽。\n"
+    },
+    "8": {
+      "source_sha256": "2f176327362bbef7b4250cd41306e517630aebe0877eca06580c21b600d7fac5",
+      "status": "reviewed",
+      "translation": "## 定位单元格计数和参考刻度 {#layers}\n"
+    },
+    "9": {
+      "source_sha256": "8516146c713cd1be1663275dc01c97c81345f73f9cba34f00d95d891b9cc0a71",
+      "status": "reviewed",
+      "translation": "每条参考之后预留相当于 4,000 bp 的绘图间距。将前面各段的长度与间距累加后再加一，就是下一条参考的显示起点。各段两端标回自己的首末碱基编号，参考号位于该段中点。独立计数表包含全部十六个单元格，也标出零条记录的格子。\n"
+    },
+    "12": {
+      "source_sha256": "0400060208938664eca79fa61b6cb19b893eba17fff959d53665a666cfcf2f98",
+      "status": "reviewed",
+      "translation": "找到 MT108731.1 列与 MT118296.1 行的交叉格。七条线段代表七条 HSP。输入只提供每次比较的一个方向，因此转置格为空。颜色表示一致性百分比，线宽表示比对长度。\n"
+    },
+    "13": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
+    },
+    "14": {
+      "source_sha256": "237d52ac0c8f37041f311a2ae1e2913c16f6f774ebad4b826ce0894af33bb394",
+      "status": "reviewed",
+      "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 13 × 12 英寸画布、144 dpi。\n"
     }
   }
 }

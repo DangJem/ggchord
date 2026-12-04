@@ -2,21 +2,22 @@
 
 <a id="requirements"></a>
 
-## 安装本手册配套的软件包 {#requirements}
+## 使用开发版 {#requirements}
 
-请使用 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。[下载本手册配套的源码](../../)，解压后在含 `DESCRIPTION` 的 ggchord 目录中打开 R。
+打开新的 R 会话。本手册使用 ggchord 0.50.0，要求 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。若已安装 ggchord，先查清当前 R 会载入的版本。
 
 ```{.r}
-install.packages(c("ggplot2", "remotes"))
-remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 packageVersion("ggchord")
 ```
 
-本手册配套源码的版本为 0.50.0。若要使用 CRAN 发布版及其配套文档，可在独立的包库或 R 项目中运行下列命令。
+若已安装 0.50.0，可直接绘制第一张图。否则，用下列命令从开发分支安装。新开 R 会话，确认查询得到的 ggchord 版本为 0.50.0。
 
 ```{.r}
-install.packages("ggchord")
+install.packages("remotes")
+remotes::install_github("DangJem/ggchord", ref = "v0.50.0", dependencies = NA, upgrade = "never")
 ```
+
+若本机已有 0.50.0 分支，也可在其包目录内运行 `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)`。
 
 <a id="first-plot"></a>
 <a id="example-first-plot"></a>

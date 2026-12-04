@@ -20,7 +20,7 @@ Choose one of thirteen complete circular references. The table gives the sequenc
 | [pEarleyGate 201](#catalogearley) | 11779 | 21 | 0 | 39 | 37 |
 | [pSpCas9(BB)-2A-GFP (PX458)](#catalogcas) | 9288 | 19 | 0 | 4 | 4 |
 
-Each full-size image has its own R download. The scripts select a reference from `flagship_circular_example$references` and use the same [map recipe](../../inst/examples/plasmid-map.R). Draw the ordinary maps at 10 × 8 in, 110 dpi; pETDuet-1 uses 11 × 9 in at 110 dpi. The [input checksums](../../data-raw/flagship-data-sources.tsv) and [selection rules](../../data-raw/generate_flagship_data.R) identify the catalogue inputs.
+Each map selects one entry in `flagship_circular_example$references` and applies the same drawing recipe. The [pUC19 case](case-circular.md#map) shows the complete recipe. The images here use a 10 × 8 in canvas at 110 dpi, except for pETDuet-1, which uses 11 × 9 in at the same resolution.
 
 To interpret an outer enzyme label, follow its leader to the top-strand cut boundary, or the bottom-strand boundary when the top is unknown. The recipe combines names at equal boundaries and keeps the contributing site IDs. The stored reference profile determines which observations enter each map; pETDuet-1 uses the recorded selection of unique cutters with a recognition length of at least six bases.
 

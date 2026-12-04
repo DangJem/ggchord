@@ -1,4 +1,4 @@
-# Highlight and replay the same R source that the reference offers for download.
+# Capture each visible result at the expression that produced it.
 args <- commandArgs(trailingOnly = TRUE)
 inputs <- jsonlite::fromJSON(args[[1]], simplifyVector = FALSE)
 output_dir <- args[[2]]
@@ -20,50 +20,71 @@ highlight <- function(source) {
   markup
 }
 
-render <- function(topic, source) {
+render <- function(topic, entry) {
+  sources <- entry$sources
+  parsed <- parse(text = sources$en, keep.source = TRUE)
+  if (!identical(parse(text = sources$en, keep.source = FALSE),
+                 parse(text = sources$zh, keep.source = FALSE))) {
+    stop("Code changed during comment translation")
+  }
+  # Split at expression boundaries; retain whitespace for full-example copying.
+  lines <- lapply(sources, function(s) strsplit(s, "\n", fixed = TRUE)[[1L]])
+  ends <- vapply(attr(parsed, "srcref"), function(ref) as.integer(ref)[3L], integer(1))
   env <- new.env(parent = globalenv())
+  work <- tempfile("reference-plot-")
+  dir.create(work)
+  on.exit(unlink(work, recursive = TRUE), add = TRUE)
   device <- NULL
   open_png <- function(...) {
-    ragg::agg_png(file.path(output_dir, paste0(topic, "-%02d.png")),
+    ragg::agg_png(file.path(work, "%04d.png"),
       width = plot_width, height = plot_height, res = 120, background = "white")
     device <<- grDevices::dev.cur()
   }
+  close_png <- function() {
+    if (!is.null(device) && device %in% grDevices::dev.list()) grDevices::dev.off(device)
+    device <<- NULL
+  }
   old_options <- options(device = open_png, width = 98, max.print = 240)
-  on.exit({
-    if (!is.null(device) && device %in% grDevices::dev.list())
-      grDevices::dev.off(device)
-    options(old_options)
-  })
-  capture.output({
-    for (expr in parse(text = source, keep.source = FALSE)) {
-      result <- withVisible(eval(expr, env))
+  on.exit({ close_png(); options(old_options) }, add = TRUE)
+  steps <- list()
+  image_count <- 0L
+  first <- 1L
+  for (i in seq_along(parsed)) {
+    console <- capture.output({
+      result <- withVisible(eval(parsed[[i]], env))
       if (result$visible) print(result$value)
+    })
+    close_png()
+    figures <- character()
+    for (file in sort(list.files(work, full.names = TRUE))) {
+      pixels <- png::readPNG(file, native = TRUE)
+      if (any(pixels != pixels[1L])) {
+        image_count <- image_count + 1L
+        name <- sprintf("%s-%02d.png", topic, image_count)
+        if (!file.copy(file, file.path(output_dir, name))) stop("Cannot store ", name)
+        figures <- c(figures, name)
+      }
+      unlink(file)
     }
-  })
-}
-
-rendered_figures <- function(topic) {
-  paths <- sort(Sys.glob(file.path(output_dir, paste0(topic, "-[0-9][0-9].png"))))
-  # Device-based measurements can create a blank canvas before any plot is drawn.
-  drawn <- Filter(function(path) {
-    pixels <- png::readPNG(path, native = TRUE)
-    any(pixels != pixels[1L])
-  }, paths)
-  basename(drawn)
+    console <- trimws(paste(console, collapse = "\n"), whitespace = "[\r\n]")
+    last <- if (i == length(parsed)) length(lines$en) else ends[[i]]
+    if (nzchar(console) || length(figures) || i == length(parsed)) {
+      code <- lapply(lines, function(x) {
+        highlight(paste0(paste(x[first:last], collapse = "\n"), "\n"))
+      })
+      steps[[length(steps) + 1L]] <- list(from = first, to = last,
+        code = code, console = console, figures = as.list(figures))
+      first <- last + 1L
+    }
+  }
+  if (!any(vapply(steps, function(s) nzchar(s$console) || length(s$figures) > 0L, logical(1))))
+    stop("Example has no visible result")
+  list(signature = highlight(entry$signature), steps = steps)
 }
 
 results <- lapply(names(inputs$topics), function(topic) {
-  entry <- inputs$topics[[topic]]
-  tryCatch({
-    signature <- highlight(entry$signature)
-    example <- highlight(entry$example)
-    console <- render(topic, entry$example)
-    figures <- rendered_figures(topic)
-    # Discard leading and trailing empty lines from the printed R transcript.
-    console <- trimws(paste(console, collapse = "\n"), whitespace = "[\r\n]")
-    if (!length(figures) && !nzchar(console)) stop("Example has no visible result")
-    list(signature = signature, example = example, console = console, figures = as.list(figures))
-  }, error = function(error) stop(topic, ": ", conditionMessage(error), call. = FALSE))
+  tryCatch(render(topic, inputs$topics[[topic]]),
+    error = function(error) stop(topic, ": ", conditionMessage(error), call. = FALSE))
 })
 names(results) <- names(inputs$topics)
 jsonlite::write_json(list(topics = results,

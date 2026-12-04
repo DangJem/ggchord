@@ -6,6 +6,6 @@ hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart =
 comparison <- ggchord(reference) +
   geom_seq() +
   geom_link_ribbon(data = hit) +
-  geom_seq_label(label_layout = layout_label_fixed(side = "negative", offset = 8)) +
+  geom_seq_label() +
   coord_chord()
 comparison

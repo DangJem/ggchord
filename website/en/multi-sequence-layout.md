@@ -14,6 +14,8 @@ With `length_mode = "equal"`, both rows have the same visual width. Their end ti
 
 {{example:layout-equal}}
 
+Keep a distinction between fraction and distance here. The same 21 bp is about a fifth of A and about a quarter of B. Use the coordinate ticks to compare base-pair distances once the rows have equal visual length.
+
 ## Choose the receiving copy of a reference {#instances}
 
 Windows `top` and `bottom` both display A. The middle row displays B. The two connection rows name `qinstance` and `sinstance` directly. One ribbon runs from top to middle and the other from bottom to middle.

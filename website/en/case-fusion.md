@@ -1,33 +1,31 @@
 Locate an observed alignment in a four-reference comparison, then open the sequence window around it. The final panel reads the first 60 bases of a nearby coding sequence (CDS). Each of the six panels retains its own source coordinates.
 
-<a id="map"></a>
+## Choose the six views of the study {#inputs}
 
-## Full figure and R download {#map}
+The script reads `flagship_fusion_example`. Its selection includes one HSP per sequence pair chosen closest to 4,000 bp, three CDS per sequence, the actual windows and the character cells. The two `fusion_magnify_manual()` calls link the prepared detail views D→E and E→F.
 
-The full-size figure uses 16 × 14 in at 120 dpi. Open the image to read the labels, or run its script with the [matching package](../../) to reproduce the plotted object.
+The study object supplies the four full references, selected HSP and CDS tables, detail windows and character cells. A–C use the same observations. D selects an aligned pair, E shows the surrounding CDS context, and F plots letters from the reference. The display names in the layout identify these six independent views.
 
-{{example:case-fusion}}
+{{snippet:case-fusion:inputs}}
 
-<a id="reading"></a>
+For example, the code for D reuses the relationship layers with the two full reference lengths and the selected HSP. It then places the two rows in collinear coordinates. E will use only the local windows on those same references.
 
-## Follow the evidence {#reading}
-
-Read A (chord), B (collinear) and C (radial) first. Their six HSPs and twelve selected CDS provide the overview. Cross-panel ribbons mark selected source correspondences. Their legend has a different meaning from the identity scale on ribbons inside a panel.
-
-In D, the HSP spans 7,922–10,392 bp on MT118296.1 and 11,415–13,891 bp on OQ646790.1. E adds 800 bp on each side, bringing the OQ646790.1 window to 10,615–14,691 bp. Follow the dashed leaders from the CDS in E to F. Its first 60 bases occupy 11,006–11,065 bp, immediately upstream of the HSP on the source reference.
+{{snippet:case-fusion:drawing}}
 
 <a id="small-example"></a>
 
-## Try a smaller example {#small-example}
+## Distinguish a relationship from a magnified window {#layers}
 
-Arrange the illustrative A circle and B row in the [two-panel guide](fusion.md). In the complete case, compare a real source-interval ribbon with the leaders that delimit a magnified window.
+Three sets of source intervals connect A–B, A–C and C–D. The code gives each end its panel path before combining the rows. In the final assembly the root ribbon layers read those paths. Two manual magnifications then pair D with E and E with F using the study windows; their outlines and leaders mark which region is being shown at another scale.
 
-{{preview:fusion-panels}}
+{{snippet:case-fusion:connections}}
 
-<a id="inputs"></a>
+<a id="reading"></a>
 
-## Source records and display choices {#inputs}
+In D the selected HSP spans 11,415–13,891 bp on OQ646790.1. E adds 800 bp on either side to show 10,615–14,691 bp. Follow the dashed leaders to F to read the first 60 bases of the CDS at 11,006–11,065 bp. The window changes scale at each step.
 
-The public script reads `flagship_fusion_example`. Its selection includes one HSP per sequence pair chosen closest to 4,000 bp, three CDS per sequence, the actual windows and the character cells. The two `fusion_magnify_manual()` calls link the prepared detail views D→E and E→F.
+## Complete code and figure {#map}
 
-[Selection script](../../data-raw/generate_flagship_data.R) · [Input files and checksums](../../data-raw/flagship-data-sources.tsv)
+Run the complete code in a fresh R session with ggchord 0.50.0. The figure shown below uses a 16 × 14 in canvas at 120 dpi.
+
+{{example:case-fusion}}

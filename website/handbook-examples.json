@@ -848,6 +848,7 @@
     "caption": {
       "zh": "弧形、平行行、辐条与双列使用同一对示意区间。",
       "en": "The same illustrative interval pair is drawn on arcs, rows, spokes and two columns."
-    }
+    },
+    "preview_page": "multi-sequence-views"
   }
 }

@@ -3,7 +3,9 @@ library(ggplot2)
 library(dplyr)
 library(scales)
 
+# @section inputs
 study <- flagship_fusion_example
+# @section theme
 paper <- "#FFFCF5"
 sequence_colours <- c(
   "MT108731.1" = "#E64B35", "MT118296.1" = "#233E4A",
@@ -68,14 +70,6 @@ include_endpoints <- function(breaks) {
 }
 overview_axis <- scale_seq_continuous(name = NULL, breaks = include_endpoints(breaks_extended(n = 3)),
   labels = label_comma(), minor_breaks = NULL, guide = guide_seq_axis(side = "negative"))
-overview_xlim <- c(-1.42, 1.12)
-draw_linear <- function(row_gap) {
-  overview + seq_names +
-    layout_sequences(row_gap = row_gap, align = "center", orientation = study$orientation) +
-    coord_collinear(xlim = overview_xlim, ylim = c(-0.62, 0.06), fit = "manual", clip = "off") +
-    overview_axis +
-    labs(title = "B  |  Collinear", subtitle = "The same intervals in linear coordinates")
-}
 spoke_names <- function(sequences, hjust) {
   geom_seq_label(aes(label = accver), data = sequences, anchor = "end", size = 3.25,
     hjust = hjust,
@@ -90,18 +84,11 @@ radial <- overview +
   coord_radial_synteny(start_angle = 45, fit = "labels") +
   labs(title = "C  |  Radial", subtitle = "Shared intervals; A / D")
 
-draw_context <- function(row_gap) {
-  relationship_view(study$context_sequences, study$selected, study$context_features) +
-    seq_names + layout_sequences(row_gap = row_gap, align = "center") +
-    overview_axis +
-    coord_collinear(xlim = overview_xlim, ylim = c(-0.77, 0.16), fit = "manual", clip = "off") +
-    labs(title = "D  |  Two-genome context", subtitle = "Full-length sequences; windows enlarged in E")
-}
+# @section detail
 windows <- study$windows |> mutate(instance_id = accver)
-detail_genes <- study$all_features |>
-  semi_join(study$detail_features, by = c("accver" = "source_accver", "feature_id"))
 # Place neighbouring CDS on alternate sides of each local backbone.
-detail_genes <- detail_genes |>
+detail_genes <- study$all_features |>
+  semi_join(study$detail_features, by = c("accver" = "source_accver", "feature_id")) |>
   arrange(accver, start) |>
   group_by(accver) |>
   mutate(label_side = if_else(row_number() %% 2L == 1L, "negative", "positive")) |>
@@ -122,29 +109,62 @@ detail_labels <- list(
   detail_label(filter(detail_genes, label_side == "positive"), "positive"),
   detail_label(linked_label, "positive", hjust = 1)
 )
-draw_zoom <- function(row_gap, top, axis_text_offset) {
-  relationship_view(study$context_sequences, study$selected, detail_genes) +
-    seq_names +
-    detail_labels +
-    layout_sequences(windows = windows, row_gap = row_gap, align = "center") +
-    coord_collinear(ylim = c(-0.92, top), fit = "labels", clip = "off") +
-    scale_seq_continuous(name = NULL, coordinates = "source",
-      breaks = include_endpoints(breaks_width(4000, offset = 2000)), labels = label_comma(),
-      minor_breaks = NULL, guide = guide_seq_axis(side = "negative")) +
-    theme(panel.border = detail_border,
-      ggchord.axis.text.offset = unit(axis_text_offset, "mm"),
-      plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
-    labs(title = "E  |  Local zoom", subtitle = "Source windows + 800 bp flanks")
-}
 
 cells <- study$base_cells
 base_range <- range(cells$alignment_column)
 base_ticks <- cells |>
   filter(alignment_column %in% seq(base_range[1], base_range[2], by = 10))
-draw_bases <- function(size) {
+
+areas <- tribble(
+  ~panel,     ~xmin, ~xmax, ~ymin, ~ymax,
+  "chord",    0.01,  0.46,  0.62,  0.99,
+  "linear",   0.465, 0.99,  0.615, 0.99,
+  "radial",   0.01,  0.46,  0.20,  0.60,
+  "center",   0.465, 0.99,  0.405, 0.605,
+  "zoom",     0.48,  0.99,  0.17,  0.395,
+  "bases",    0.025, 0.98,  0.005, 0.126
+)
+# @section connections
+connections <- bind_rows(
+  mutate(study$relation_ab, qpanel_path = "chord", spanel_path = "linear"),
+  mutate(study$relation_ac, qpanel_path = "chord", spanel_path = "radial"),
+  mutate(study$relation_cd, qpanel_path = "radial", spanel_path = "center")
+)
+# @section assembly
+draw_fusion <- function(panel_layout = areas, linear_gap = 27, context_gap = 33,
+                        zoom_gap = 36, zoom_top = 0.26, zoom_axis_offset = 2.2,
+                        row_xlim = c(-1.42, 1.12), context_coord = coord_collinear(xlim = row_xlim, ylim = c(-0.77, 0.16),
+                          fit = "manual", clip = "off"),
+                        residue_size = 5.4, legend_title = "Correspondence") {
+  linear <- overview + seq_names +
+    layout_sequences(row_gap = linear_gap, align = "center", orientation = study$orientation) +
+    coord_collinear(xlim = row_xlim, ylim = c(-0.62, 0.06), fit = "manual", clip = "off") +
+    overview_axis +
+    labs(title = "B  |  Collinear", subtitle = "The same intervals in linear coordinates")
+
+# @section drawing
+  center <- relationship_view(study$context_sequences, study$selected, study$context_features) +
+    seq_names + layout_sequences(row_gap = context_gap, align = "center") +
+    overview_axis +
+    context_coord +
+    labs(title = "D  |  Two-genome context", subtitle = "Full-length sequences; windows enlarged in E")
+# @section zoom
+  zoom <- relationship_view(study$context_sequences, study$selected, detail_genes) +
+    seq_names +
+    detail_labels +
+    layout_sequences(windows = windows, row_gap = zoom_gap, align = "center") +
+    coord_collinear(ylim = c(-0.92, zoom_top), fit = "labels", clip = "off") +
+    scale_seq_continuous(name = NULL, coordinates = "source",
+      breaks = include_endpoints(breaks_width(4000, offset = 2000)), labels = label_comma(),
+      minor_breaks = NULL, guide = guide_seq_axis(side = "negative")) +
+    theme(panel.border = detail_border,
+      ggchord.axis.text.offset = unit(zoom_axis_offset, "mm"),
+      plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
+    labs(title = "E  |  Local zoom", subtitle = "Source windows + 800 bp flanks")
+
   # Fixed aspect keeps the bordered cells square. The source ruler shares their frame.
-  result <- ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-    geom_residue(aes(fill = symbol), size = size, fontface = "bold",
+  bases <- ggplot(cells, aes(alignment_column, accver, label = symbol)) +
+    geom_residue(aes(fill = symbol), size = residue_size, fontface = "bold",
       cell_colour = "#64566F", cell_linewidth = 0.24,
       overflow = "error", show.legend = FALSE) +
     scale_fill_residue("DNA", guide = "none") +
@@ -169,47 +189,17 @@ draw_bases <- function(size) {
       plot.title = element_text(size = 16, face = "bold", hjust = 0.5),
       plot.subtitle = element_text(size = 10, colour = "#52646A", hjust = 0.5),
       plot.margin = margin(3, 5, 3, 5))
-  register_ggchord_alignment(result, cells)
-}
+  bases <- register_ggchord_alignment(bases, cells)
 
-areas <- tribble(
-  ~panel,     ~xmin, ~xmax, ~ymin, ~ymax,
-  "chord",    0.01,  0.46,  0.62,  0.99,
-  "linear",   0.465, 0.99,  0.615, 0.99,
-  "radial",   0.01,  0.46,  0.20,  0.60,
-  "center",   0.465, 0.99,  0.405, 0.605,
-  "zoom",     0.48,  0.99,  0.17,  0.395,
-  "bases",    0.025, 0.98,  0.005, 0.126
-)
-connections <- bind_rows(
-  mutate(study$relation_ab, qpanel_path = "chord", spanel_path = "linear"),
-  mutate(study$relation_ac, qpanel_path = "chord", spanel_path = "radial"),
-  mutate(study$relation_cd, qpanel_path = "radial", spanel_path = "center")
-)
-draw_fusion <- function(preview = FALSE) {
-  layout <- areas
-  views <- list(
-    chord = chord,
-    linear = draw_linear(row_gap = if (preview) 16 else 27),
-    radial = radial,
-    center = draw_context(row_gap = if (preview) 20 else 33),
-    zoom = draw_zoom(row_gap = if (preview) 18 else 36,
-      top = if (preview) 0.48 else 0.26, axis_text_offset = if (preview) 0.8 else 2.2),
-    bases = draw_bases(size = if (preview) 4.15 else 5.4)
-  )
-  if (preview) {
-    layout$ymin[layout$panel == "chord"] <- 0.60
-    layout$ymax[layout$panel == "radial"] <- 0.58
-    layout$ymin[layout$panel == "zoom"] <- 0.16
-    layout$ymax[layout$panel == "bases"] <- 0.145
-  }
-  output <- ggchord_fusion(views, guides = "collect") +
-    layout_fusion(layout) +
+  views <- list(chord = chord, linear = linear, radial = radial,
+                center = center, zoom = zoom, bases = bases)
+  ggchord_fusion(views, guides = "collect") +
+    layout_fusion(panel_layout) +
     geom_link_ribbon(aes(fill = relation), data = filter(connections, relation == "A - B"),
       curvature = 0.09, alpha = 0.30, colour = "#536571", linewidth = 0.22) +
     geom_link_ribbon(aes(fill = relation), data = filter(connections, relation != "A - B"),
       curvature = 0.20, alpha = 0.46, colour = "#536571", linewidth = 0.22) +
-    scale_fill_manual(name = if (preview) "Links" else "Correspondence",
+    scale_fill_manual(name = legend_title,
       values = c("A - B" = "#527FB8", "A - C" = "#CE9741", "C - D" = "#9064AC")) +
     fusion_magnify_manual(from = "center", to = "zoom", region = study$windows, colour = "#725094",
       fill = NA, alpha = 0.62, linewidth = 0.30, connector = "border") +
@@ -223,11 +213,9 @@ draw_fusion <- function(preview = FALSE) {
       plot.title = element_text(face = "bold", size = 22),
       plot.subtitle = element_text(size = 11, colour = "#52646A"),
       plot.caption = element_text(size = 9.5, colour = "#52646A", hjust = 0, margin = margin(t = 4)))
-  if (preview) return(output)
-  output +
-    labs(title = "One dataset, six linked views",
-      subtitle = "Six selected HSPs and twelve source CDS per overview; full inputs retained separately",
-      caption = "Coloured ribbons: observed HSPs. Source windows connect D to E; the selected CDS bases connect E to F.")
 }
 
-draw_fusion()
+draw_fusion() +
+  labs(title = "One dataset, six linked views",
+    subtitle = "Six selected HSPs and twelve source CDS per overview; full inputs retained separately",
+    caption = "Coloured ribbons: observed HSPs. Source windows connect D to E; the selected CDS bases connect E to F.")

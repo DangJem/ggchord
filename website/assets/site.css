@@ -135,6 +135,7 @@ body:not([data-page=index]) > .container {max-width:1540px;margin-inline:0 auto;
   box-shadow:inset 3px 0 var(--color-brand)
 }
 .chapter-group {position:relative;border-bottom:1px solid var(--color-rule);padding-block:3px}
+.chapter-group > span.chapter-home {display:block;padding:6px 7px}
 .chapter-group .chapter-home {color:var(--text-strong);font-weight:650}
 .chapter-group:has(.chapter-children) .chapter-home {margin-inline-end:28px}
 .chapter-children > summary {
@@ -147,6 +148,15 @@ body:not([data-page=index]) > .container {max-width:1540px;margin-inline:0 auto;
   transform:rotate(-45deg)
 }
 .chapter-children[open] > summary::before {transform:rotate(45deg)}
+.chapter-group > span.chapter-home + .chapter-children > summary {inset-inline:0;width:auto;justify-content:end;padding-inline-end:10px}
+.api-nav-category {position:relative}
+.api-nav-category > a {margin-inline-end:1.65rem}
+.api-nav-families > summary {position:absolute;inset:0 0 auto auto;display:grid;place-content:center;width:1.65rem;height:2rem;cursor:pointer;list-style:none;color:var(--text-muted)}
+.api-nav-families > summary::-webkit-details-marker {display:none}
+.api-nav-families > summary::before {content:"";width:.45rem;height:.45rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.api-nav-families[open] > summary::before {transform:rotate(45deg)}
+.api-nav-families > summary:focus-visible {outline:2px solid var(--color-brand)}
+.api-nav-families > ul {margin-inline-start:.6rem;border-inline-start:1px solid var(--color-rule)}
 .chapter-children {font-size:1rem}
 .chapter-section{margin-inline-start:5px}
 .chapter-section > summary{cursor:pointer;padding:6px 4px;color:var(--text-strong);font-weight:650}
@@ -155,7 +165,10 @@ body:not([data-page=index]) > .container {max-width:1540px;margin-inline:0 auto;
 .chapter-children :is(.manual-section-title,.menu-subheading) {
   display:block;font-size:.94rem;font-weight:650;color:var(--text-muted);margin:10px 0 3px 6px
 }
-.page-nav .outline-h3 {margin-inline-start:10px}
+.page-nav .outline-h3 {margin-inline-start:.6rem}
+.page-nav :is(.outline-h4,.outline-h5,.outline-h6) {margin-inline-start:1.1rem}
+main :is(h1,h2,h3,h4,h5,h6) > .rail-number {font-size:.74em;white-space:nowrap;letter-spacing:normal;margin-inline-end:.15em}
+.nav-link > .rail-number {margin-inline-end:.12em}
 .breadcrumb {font-size:.77rem;display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px;padding:0;color:var(--text-muted)}
 .breadcrumb a {color:var(--text-muted)}
 .breadcrumb span[aria-current] {font-weight:650}
@@ -213,6 +226,15 @@ main .data-output td.numeric {text-align:right;font-variant-numeric:tabular-nums
 .documentation-figure img {display:block;width:100%;height:auto;object-fit:contain;background:#fffefa}
 figcaption {padding:12px 6px 4px;color:var(--text-muted);font-size:.79rem;line-height:1.6}
 .figure-hint {white-space:nowrap;text-decoration:underline}
+/* Keep each input beside the result it produced, including repeated API calls. */
+main div[data-example-kind] {margin:18px 0 0}
+main div[data-example-kind] > .code-disclosure {margin:0}
+main div[data-example-kind] + :is(.documentation-figure,.data-output),
+main .reference-example > .code-disclosure + :is(.documentation-figure,.data-output) {margin:4px 0 18px}
+main .reference-example > .code-disclosure {margin:12px 0 0}
+main .data-output pre {margin-block:0;padding:10px 14px}
+main .data-output .code-disclosure {margin:0}
+main .reference-example .documentation-figure figcaption {padding-block:4px}
 .figure-comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:24px}
 .figure-panel {min-width:0}
 .figure-panel .documentation-figure {margin-top:10px}
@@ -305,14 +327,16 @@ footer {border-top:1px solid var(--color-rule);padding:22px 0;color:var(--text-m
 .gallery-controls{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.gallery-controls label{display:grid;gap:4px;font-size:.85rem}.gallery-controls select{padding:8px;border:1px solid var(--color-control);border-radius:6px;background:var(--surface-paper);color:var(--text-main)}.gallery-controls .gallery-count{flex-basis:100%;margin:0}.gallery-card[hidden]{display:none}
 
 /* Wide tables scroll locally. Row/column hierarchy stays quiet and consistent. */
-main .table-scroll{width:fit-content;max-width:min(100%,var(--example-width));border:1px solid var(--color-rule);border-radius:8px;overflow-x:auto;margin:22px 0;background:var(--surface-paper)}
-main .table-scroll table{width:auto;margin:0;border-collapse:collapse;font-size:.96rem;line-height:1.6}
-main table thead th{padding:13px 16px;background:var(--surface-soft);color:var(--text-strong);font-weight:750;border-bottom:2px solid var(--color-rule);text-align:left;vertical-align:bottom}
+main .table-scroll{width:min(100%,var(--example-width));max-width:100%;border:1px solid var(--color-rule);border-radius:8px;overflow-x:auto;margin:22px 0;background:var(--surface-paper)}
+main .table-scroll table{width:100%;margin:0;border-collapse:collapse;font-size:.96rem;line-height:1.6}
+main table thead th{padding:12px 16px;background:var(--surface-soft);color:var(--text-strong);font-weight:750;border-bottom:2px solid var(--color-rule);text-align:left;vertical-align:top}
 main table tbody td,main table tbody th{padding:12px 16px;border-bottom:1px solid var(--color-rule);vertical-align:top}
 main table tbody tr:nth-child(even){background:var(--surface-code)}
 main table tbody tr:last-child>*{border-bottom:0}
 main table tbody th,main table td:first-child{font-weight:550}
-main table td.numeric,main table th.numeric{text-align:right;font-variant-numeric:tabular-nums}
+main table :is(th,td).text-cell{text-align:start}
+main table :is(th,td).numeric{text-align:right;font-variant-numeric:tabular-nums}
+main table td.numeric{white-space:nowrap}
 main .field-definitions{width:min(100%,var(--example-width))}
 main .field-definitions table{width:100%;table-layout:fixed}
 main .field-definitions th:nth-child(1){width:20%}
@@ -323,27 +347,45 @@ main table code{font-size:.9em}
 .sequence-workflow li{display:flex;align-items:baseline;margin:0;font-weight:600;color:var(--text-strong)}
 .sequence-workflow li + li::before{content:"→";margin-inline:12px;color:var(--color-brand)}
 /* Homepage introduction and flagship gallery. */
-body[data-page=index]{background:var(--surface-home)}
+body[data-page=index]{
+  --logo-wash:rgba(255,252,245,.72);
+  --logo-size:min(380px, max(230px, 28vw), 98vw);
+  background-color:var(--surface-home);
+  background-image:linear-gradient(var(--logo-wash),var(--logo-wash)),url("logo.webp");
+  background-size:var(--logo-size) var(--logo-size);
+  background-position:left 2px top calc(var(--header-height) + 8px);
+  background-repeat:no-repeat
+}
+[data-bs-theme=dark] body[data-page=index],body[data-page=index][data-bs-theme=dark]{--logo-wash:rgba(16,29,34,.68)}
+@media(forced-colors:active){body[data-page=index]{background-image:none}}
 body[data-page=index] > .container{max-width:1380px}
 body[data-page=index] .doc-layout{margin-block:0;min-height:0}
 body[data-page=index] main.col-md-9{max-width:none;background:transparent;border:0;border-radius:0;padding:12px 0 24px;min-height:0}
+/* The first opaque card clears the wide watermark horizontally. Its position
+   does not impose a height on the introduction or on the gallery. */
+@media(min-width:992px){
+  .home-shell{--logo-clearance:max(0px,calc(var(--logo-size) - 14px - max(0px,(100vw - 1380px) / 2)))}
+  .home-introduction,.home-module[data-module=multi-sequence]{margin-inline-start:var(--logo-clearance)}
+}
+/* A narrow introduction supplies the natural paint area. The complete mark
+   scales into that area even when the navigation is expanded without JS. */
+@media(max-width:991.98px){
+  body[data-page=index]{background-image:none}
+  body[data-page=index] > .container{padding-inline:18px}
+  .home-introduction{position:relative;isolation:isolate}
+  .home-introduction::before{
+    content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 auto 0 -16px;
+    width:var(--logo-size);background:url("logo.webp") left top / contain no-repeat;opacity:.28
+  }
+  [data-bs-theme=dark] .home-introduction::before{opacity:.32}
+}
+@media(forced-colors:active){.home-introduction::before{display:none}}
 .home-introduction{
-  --home-logo-size:clamp(270px,28vw,380px);--home-logo-inset:8px;
-  position:relative;isolation:isolate;box-sizing:border-box;
-  display:grid;align-content:center;align-items:center;gap:8px 24px;
-  min-height:calc(var(--home-logo-size) + 2 * var(--home-logo-inset));
-  padding:24px clamp(16px,3vw,40px) 28px clamp(36px,12vw,164px)
+  display:grid;align-items:center;gap:8px 24px;
+  padding:18px clamp(8px,2vw,24px) 22px
 }
 .home-introduction h1{font-size:clamp(2.12rem,2.8vw,2.65rem);line-height:1.2;margin:0 0 8px;text-wrap:balance}
 .home-description{font-size:1.16rem;line-height:1.5;margin:0;color:var(--text-main)}
-.home-introduction .home-logo{
-  position:absolute;z-index:-1;top:var(--home-logo-inset);left:var(--home-logo-inset);display:block;
-  width:var(--home-logo-size);max-width:calc(100% - 2 * var(--home-logo-inset));height:auto;
-  opacity:.28;pointer-events:none;user-select:none;
-  background:transparent;border:0;box-shadow:none
-}
-[data-bs-theme=dark] .home-introduction .home-logo{opacity:.32}
-@media(forced-colors:active){.home-introduction .home-logo{display:none}}
 .home-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:14px}
 .home-actions a{min-height:44px;display:inline-flex;align-items:center}
 .home-actions a{font-size:1.05rem;font-weight:650}
@@ -394,7 +436,7 @@ body[data-page=index] main.col-md-9{max-width:none;background:transparent;border
 }
 @media(max-width:560px){
   body[data-page=index] > .container{padding-inline:18px}
-  .home-introduction{--home-logo-size:clamp(216px,58vw,270px);padding:18px 8px 22px 20px}
+  .home-introduction{padding:16px 0 20px}
   .home-introduction h1{font-size:1.65rem}
   .home-module{padding:14px}
   .home-module[data-module=multi-sequence] .home-module-art{grid-template-columns:1fr}
@@ -496,7 +538,8 @@ main .reference-index-row dd > a > code{overflow-wrap:normal}
 .menu-outline {max-width:23rem}
 #site-menu-reference .menu-outline {width: min(40rem,100%);max-width:none}
 #site-menu-reference {width:40rem}
-#site-menu-reference .menu-outline ul {columns:2}
+#site-menu-reference .menu-outline > ul {columns:2}
+#site-menu-reference .api-nav-families > ul {padding-inline-start:.5rem}
 .menu-outline li {break-inside:avoid}
 .site-nav-menu .menu-landing{grid-column:1/-1;border-bottom:1px solid var(--color-rule);font-weight:650}
 .site-nav-menu .menu-group {width:clamp(12rem,20vw,18rem);max-width:100%;min-width:0}

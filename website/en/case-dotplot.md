@@ -1,33 +1,31 @@
 Four full-length references form a 4 × 4 matrix of ordered query–subject pairs. The plot draws one segment per original HSP, retaining all 32 provided records.
 
-<a id="map"></a>
-
-## Full figure and R download {#map}
-
-The full-size figure uses 13 × 12 in at 144 dpi. Open the image to read the labels, or run its script with the [matching package](../../) to reproduce the plotted object.
-
-{{example:case-dotplot}}
-
-<a id="reading"></a>
-
-## Follow the evidence {#reading}
-
-Find the MT108731.1 column and the MT118296.1 row: the cell contains seven HSPs. The mirror cell has zero input records. The supplied comparisons cover six unordered pairs once, without reciprocal copies or self-comparisons. Empty cells therefore describe the supplied evidence.
-
-Colour encodes the recorded percent identity and line width encodes alignment length. The segment slope follows biological direction and the display directions of the two axes. The gap separating accessions on an axis has no source bases.
-
-<a id="small-example"></a>
-
-## Try a smaller example {#small-example}
-
-The [one-segment dot plot](dotplot.md) uses illustrative references A and B. Locate its four endpoint coordinates before following a recorded HSP in the complete matrix.
-
-{{preview:first-dotplot}}
-
-<a id="inputs"></a>
-
-## Source records and display choices {#inputs}
+## Keep one row for each alignment {#inputs}
 
 The script uses `flagship_dotplot_example$links` and `flagship_dotplot_example$cell_labels`. The latter records the counts and label positions for a 4,000 bp gap. Recompute the label positions if you change axis order or spacing. Summary envelopes used for ribbons lack the per-HSP endpoint evidence required by this plot.
 
-[Selection script](../../data-raw/generate_flagship_data.R) · [Input files and checksums](../../data-raw/flagship-data-sources.tsv)
+Use the reference lengths to set both axis ranges and the original HSP table for the segments. The geometries use each pair of ordered intervals and their strands. Identity supplies colour and alignment length supplies line width.
+
+{{snippet:case-dotplot:inputs}}
+
+Here is the layer that converts the table to visible evidence. Each original row yields one segment. Its colour and width can vary independently even when two segments overlap in one cell.
+
+{{snippet:case-dotplot:drawing}}
+
+<a id="small-example"></a>
+
+## Place the cell counts and reference ticks {#layers}
+
+After each full reference the drawing reserves a 4,000 bp plotting gap. The next reference therefore starts one plotting unit after the accumulated lengths and gaps. The code labels the first and last base of each block in its own coordinates and centres the accession on that block. A separate count table supplies all sixteen cells, including the zeros.
+
+{{snippet:case-dotplot:axes}}
+
+<a id="reading"></a>
+
+Look at the MT108731.1 column and MT118296.1 row. Its seven segments represent seven HSPs. The transposed cell is empty because this input provides one direction of each comparison. Colour shows percent identity and line width shows alignment length.
+
+## Complete code and figure {#map}
+
+Run the complete code in a fresh R session with ggchord 0.50.0. The figure shown below uses a 13 × 12 in canvas at 144 dpi.
+
+{{example:case-dotplot}}

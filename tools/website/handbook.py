@@ -4,11 +4,38 @@ import json
 import re
 import struct
 from . import ROOT
+from .example_text import localize_r
 
 WEB = ROOT / 'website'
 EXAMPLE = re.compile(r'\{\{example:([a-z0-9-]+)\}\}')
 PREVIEW = re.compile(r'\{\{preview:([a-z0-9-]+)\}\}')
 PREVIEW_GROUP = re.compile(r'(?:\{\{preview:[a-z0-9-]+\}\}\s*)+')
+SNIPPET = re.compile(r'\{\{snippet:([a-z0-9-]+):([a-z0-9-]+)\}\}')
+SECTION = re.compile(r'^[ \t]*# @section ([a-z0-9-]+)[ \t]*\n', re.M)
+R_FENCE = re.compile(r'^(```(?:r|\{[^}\n]*\.r\b[^}\n]*\})[ \t]*\n)(.*?)(^```[ \t]*$)', re.M | re.S)
+RECIPE = ROOT/'inst/examples/plasmid-map.R'
+
+
+def displayed_source(name, lang, section=None):
+    path = RECIPE if name == 'plasmid-recipe' else WEB/'examples'/(name+'.R')
+    source = path.read_text()
+    if section:
+        sections = SECTION.split(source)[1:]
+        matches = [body for key, body in zip(sections[::2], sections[1::2]) if key == section]
+        if len(matches) != 1 or not matches[0].strip():
+            raise ValueError(f'{name}: expected one nonempty section {section!r}')
+        source = matches[0].strip('\n')
+    else:
+        if name == 'case-circular':
+            # Place the installed recipe itself where this case loads it.
+            load_recipe = ('source(system.file("examples", "plasmid-map.R", package = "ggchord", mustWork = TRUE),\n'
+                           '  local = TRUE)')
+            if source.count(load_recipe) != 1:
+                raise ValueError('Expected one installed plasmid-map.R recipe in case-circular')
+            recipe = RECIPE.read_text().strip().removeprefix('library(ggchord)\n')
+            source = source.replace(load_recipe, recipe)
+        source = SECTION.sub('', source).strip('\n')
+    return localize_r(source, lang)
 
 
 def manifest():
@@ -25,6 +52,7 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
     from .source_links import site_document
     from .components import manual_home
     text = site_document(text)
+    text = R_FENCE.sub(lambda m: m[1] + localize_r(m[2], lang) + m[3], text)
     if '{{manualhome}}' in text:
         text = text.replace('{{manualhome}}', manual_home(lang, base))
     if '{{case-gallery}}' in text:
@@ -45,11 +73,14 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
         return '<div class="handbook-previews">' + ''.join(figures) + '</div>\n\n'
 
     text = PREVIEW_GROUP.sub(previews, text)
+    text = SNIPPET.sub(lambda match: '\n```{.r .case-snippet data-snippet="' +
+                       match[1] + ':' + match[2] + '"}\n' +
+                       displayed_source(match[1], lang, match[2]) + '\n```\n', text)
 
     def example(match):
         name = match[1]
         entry = specs[name]
-        code = (WEB / 'examples' / (name + '.R')).read_text().rstrip()
+        code = displayed_source(name, lang)
         kind = entry['kind']
         fence = '\n```{#example-' + name + ' .r .run-example data-example-kind="' + kind + '"}\n' + code + '\n```\n'
         if kind == 'plot':
@@ -60,7 +91,7 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
             visual = (f'<figure class="documentation-figure handbook-output{size_class}"><a href="{image}" class="figure-link" data-code-url="#example-{name}">'
                       f'<img src="{image}" alt="{html.escape(caption, quote=True)}" width="{width}" height="{height}" loading="lazy"></a>'
                       f'<figcaption>{html.escape(caption)}</figcaption></figure>')
-            return '\n' + visual + '\n\n' + fence
+            return fence + '\n' + visual + '\n'
         result = (output / (name + '.txt')).read_text().rstrip()
         caption = html.escape(entry['caption'][lang])
         return fence + f'\n<figure class="data-output"><figcaption>{caption}</figcaption><pre>{html.escape(result)}</pre></figure>\n'

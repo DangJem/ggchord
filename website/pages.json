@@ -39,9 +39,13 @@
       "zh": "认识 ggchord",
       "en": "Meet ggchord"
     },
-    "apis": [],
+    "apis": [
+      "ggchord"
+    ],
     "recipe_ids": [],
-    "figure_ids": []
+    "figure_ids": [
+      "guide-four-views"
+    ]
   },
   {
     "slug": "installation",
@@ -60,7 +64,6 @@
       "geom_seq",
       "geom_link_ribbon",
       "geom_seq_label",
-      "layout_label_fixed",
       "coord_chord"
     ],
     "recipe_ids": [
@@ -89,7 +92,6 @@
       "coord_chord",
       "ggchord",
       "geom_seq_label",
-      "layout_label_fixed",
       "geom_link_ribbon",
       "geom_gene"
     ],
@@ -127,7 +129,6 @@
       "geom_gene",
       "scale_fill_strand",
       "geom_seq_label",
-      "layout_label_fixed",
       "coord_chord",
       "geom_link_ribbon"
     ],
@@ -153,14 +154,13 @@
     "parent": "installation",
     "module": "plots",
     "apis": [
-      "geom_link_line",
+      "coord_collinear",
       "ggchord",
       "geom_seq",
       "geom_link_ribbon",
       "geom_seq_label",
-      "layout_label_fixed",
       "coord_chord",
-      "coord_collinear"
+      "geom_link_line"
     ],
     "recipe_ids": [
       "first-chord",
@@ -360,7 +360,6 @@
       "coord_sankey",
       "layout_fusion_grid",
       "geom_seq_label",
-      "layout_label_fixed",
       "geom_seq_arrow"
     ],
     "recipe_ids": [
@@ -413,8 +412,7 @@
       "case-chord"
     ],
     "figure_ids": [
-      "case-chord",
-      "first-chord"
+      "case-chord"
     ]
   },
   {
@@ -454,8 +452,7 @@
       "case-collinear"
     ],
     "figure_ids": [
-      "case-collinear",
-      "first-collinear"
+      "case-collinear"
     ]
   },
   {
@@ -493,8 +490,7 @@
       "case-radial"
     ],
     "figure_ids": [
-      "case-radial",
-      "first-radial"
+      "case-radial"
     ]
   },
   {
@@ -532,8 +528,7 @@
       "case-sankey"
     ],
     "figure_ids": [
-      "case-sankey",
-      "first-sankey"
+      "case-sankey"
     ]
   },
   {
@@ -682,14 +677,14 @@
     "module": "plots",
     "apis": [
       "add_track",
+      "coord_circular",
       "ggchord",
       "geom_seq",
       "geom_track_col",
       "layout_track",
       "coord_collinear",
       "geom_track_line",
-      "scale_seq_continuous",
-      "coord_circular"
+      "scale_seq_continuous"
     ],
     "recipe_ids": [
       "gc-bars",
@@ -755,8 +750,7 @@
       "case-circular"
     ],
     "figure_ids": [
-      "case-circular",
-      "puc-backbone"
+      "case-circular"
     ]
   },
   {
@@ -945,8 +939,7 @@
       "case-dotplot"
     ],
     "figure_ids": [
-      "case-dotplot",
-      "first-dotplot"
+      "case-dotplot"
     ]
   },
   {
@@ -1136,10 +1129,10 @@
       "layout_sequences",
       "coord_chord",
       "guide_seq_axis",
-      "coord_collinear",
       "coord_radial_synteny",
       "geom_gene_label",
       "layout_label_repel",
+      "coord_collinear",
       "geom_residue",
       "scale_fill_residue",
       "register_ggchord_alignment",
@@ -1150,8 +1143,7 @@
       "case-fusion"
     ],
     "figure_ids": [
-      "case-fusion",
-      "fusion-panels"
+      "case-fusion"
     ]
   },
   {
@@ -1480,7 +1472,6 @@
       "ggchord",
       "geom_seq",
       "geom_seq_label",
-      "layout_label_fixed",
       "coord_chord"
     ],
     "recipe_ids": [

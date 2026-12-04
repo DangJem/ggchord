@@ -1,60 +1,55 @@
 {
-  "source_sha256": "44a6494efd960ac401d03af33c965b9ecba040622cbff04be1b1f0e4d8a356ed",
+  "source_sha256": "dd630849493586f197cc0de7045717b07e35d1e9f197cd61b47dcea8d988578d",
   "blocks": {
     "0": {
       "source_sha256": "f431c6aed46373f78a64eca2da5409d4cba134fce954ef3f58de42c6fd733cda",
       "status": "reviewed",
       "translation": "哪些比对区间在平行的骨架上保持相同次序？先读四条参考各自的 bp 刻度，再沿连带查看各行之间的对应。\n"
     },
+    "1": {
+      "source_sha256": "9228bac627079aeb06bc4f2493e18086671ff8414cba44612bfa5e6c322e3b93",
+      "status": "reviewed",
+      "translation": "## 确定行序与观测 {#inputs}\n"
+    },
     "2": {
-      "source_sha256": "5832ae13e75b070e5f13ea79c3170a0bc40d875ad807af844f631bb69e08265d",
-      "status": "reviewed",
-      "translation": "## 完整图与 R 脚本 {#map}\n"
-    },
-    "3": {
-      "source_sha256": "31c5d1a07f5eb0afc25a986e5232a20d62d7afb9f26327efe99a9062adae9a3e",
-      "status": "reviewed",
-      "translation": "完整图使用 12 × 8 英寸画布、144 dpi。可打开大图读取标签，或用[配套 R 包](../../)运行图旁的脚本，复现绘图对象。\n"
-    },
-    "6": {
-      "source_sha256": "649bc7e77038bc90f28366c1f7da490408612c442704ccb1aa6f2730f0b9e8d2",
-      "status": "reviewed",
-      "translation": "## 沿图追踪来源记录 {#reading}\n"
-    },
-    "7": {
-      "source_sha256": "5dd13d437d87e978682bd299591d037dfb8f2a785867afc584e350b82383576f",
-      "status": "reviewed",
-      "translation": "从相邻两行间一条实线轮廓的连带开始。沿两侧边缘观察原始区间在各条参考上的长度，再找一条跨越中间行的虚线轮廓。绕行使远距离连接便于辨认，其端点仍对应原来的来源区间。\n"
-    },
-    "8": {
-      "source_sha256": "c99acbf55aa29eee6b51496088b7de4bfda82408c21d8e9a6373b5532166b60b",
-      "status": "reviewed",
-      "translation": "在一行内以 10,000 bp 比例尺比较距离。CDS 箭头给出链向和基因次序，连带使用单独的一致性图例。即使文字为避让而移开，标签仍关联原有 CDS。\n"
-    },
-    "10": {
-      "source_sha256": "d512bb65de733a79a896bb85547479b3dbd95978274aa718405c270efb37a7b8",
-      "status": "reviewed",
-      "translation": "## 先试画简图 {#small-example}\n"
-    },
-    "11": {
-      "source_sha256": "818f00f161aaf503c48e27a57c07f892f022232b699b303d7f42b811fe86bdee",
-      "status": "reviewed",
-      "translation": "先用[双行示例](collinear.md)比较示意参考 A 和 B 上一宽一窄的区间，再回到完整图追踪跨越间隔行的实际区间。\n"
-    },
-    "14": {
-      "source_sha256": "de1eb696f2ab1c739faa9f8ef7b26fc480da4593cffdb8c750e451460f700193",
-      "status": "reviewed",
-      "translation": "## 来源记录与展示选择 {#inputs}\n"
-    },
-    "15": {
       "source_sha256": "c8b7a3bd9fc9229f5ac6ada7ea6327da7874c0aca060d7956b4fbf39efd328dd",
       "status": "reviewed",
       "translation": "脚本使用 `flagship_comparison_example$collinear`。七条 HSP 连接相邻行，另有三条跨行。四条参考的全长和选中的 16 条 CDS 与[双列案例](case-sankey.md)相同；行序决定哪些连接需要跨行。\n"
     },
-    "16": {
-      "source_sha256": "2b12fda16dd8f222a064cd94a423300cdd7249315c097a52e024dbf6b06ed73f",
+    "3": {
+      "source_sha256": "5465e7dba04d56153d46864b7be63ad3696b8f74ec1e2b6b8506ef4b6e9d2ab6",
       "status": "reviewed",
-      "translation": "[数据选取脚本](../../data-raw/generate_flagship_data.R) · [输入文件与校验和](../../data-raw/flagship-data-sources.tsv)\n"
+      "translation": "每个参考号占一行，坐标覆盖该参考的完整长度。入选的 16 条 CDS 各自提供箭头及其名称。在同一行两侧交替摆放名称，能给相邻标签留出空间，同时保留各自的箭头锚点。\n"
+    },
+    "5": {
+      "source_sha256": "193bbb5b4654fe82aa1cb723ae6ef544fed864f8c46e866559e2620ebbc6dab6",
+      "status": "reviewed",
+      "translation": "第一层读取相邻行的连带表，随后加入为跨行连接分别布置的连带。骨架箭头画在上面，因此带端仍可辨认行的方向。\n"
+    },
+    "8": {
+      "source_sha256": "cee54a8be6c2f196e29ba227e077dae1e202288f15f863af341cc01e51e80f46",
+      "status": "reviewed",
+      "translation": "## 让连带绕开中间行 {#layers}\n"
+    },
+    "9": {
+      "source_sha256": "417ab2becf8429c4288ba7e27c0ae0752836689103d25d50d7cef07e419c1fa4",
+      "status": "reviewed",
+      "translation": "相邻行的连带由同一层绘制。其余每条连接先找出两端的行号，再以行号差和起始行号决定向外弯曲的程度。虚线轮廓标出这类跨行连接。弯曲程度只影响绘图路径，四个端点坐标仍取自同一条记录。\n"
+    },
+    "12": {
+      "source_sha256": "bee8b8531dfe0de51df9e933e4b9de3f36c44f116387724e27a4d6c1623ccfe5",
+      "status": "reviewed",
+      "translation": "在成图中，对照相邻两行之间的实线连带和绕过中间行的虚线连带。两种带宽都可以对照行上的坐标读取；同行的距离可以用 10,000 bp 比例尺比较。\n"
+    },
+    "13": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
+    },
+    "14": {
+      "source_sha256": "6c65223e40f732577018716592ac6085a2a092947f4bb442f4c1dc88b532c5f9",
+      "status": "reviewed",
+      "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 12 × 8 英寸画布、144 dpi。\n"
     }
   }
 }

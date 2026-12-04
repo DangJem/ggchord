@@ -1,33 +1,31 @@
 Trace a query interval on the left to its subject interval on the right. Each of the four source sequences can appear in both columns, with the same accession and backbone colour.
 
-<a id="map"></a>
-
-## Full figure and R download {#map}
-
-The full-size figure uses 10 × 16 in at 144 dpi. Open the image to read the labels, or run its script with the [matching package](../../) to reproduce the plotted object.
-
-{{example:case-sankey}}
-
-<a id="reading"></a>
-
-## Follow the evidence {#reading}
-
-Choose a ribbon, read its left interval and match its right interval to the target ticks. The width at each end comes from the interval span on that reference. A second copy of the backbone provides another display location for the same sequence.
-
-Read the CDS labels on the outside of each column. The plot assigns individual display instances to these labels, so changing the column gap moves the columns and their labels together. The position of a band across the page carries no count or flow unit.
-
-<a id="small-example"></a>
-
-## Try a smaller example {#small-example}
-
-The [two-column guide](sankey.md) uses two schematic links from A on the left to B on the right. Read their widths before comparing the recorded intervals in the full case.
-
-{{preview:first-sankey}}
-
-<a id="inputs"></a>
-
-## Source records and display choices {#inputs}
+## Assign each side of a pair {#inputs}
 
 The figure uses `flagship_comparison_example$sankey`: seven adjacent-row and three cross-row HSPs retained from the [linear comparison](case-collinear.md), plus 16 CDS. The input tables retain the same endpoint coordinates when the two-column layout is applied.
 
-[Selection script](../../data-raw/generate_flagship_data.R) · [Input files and checksums](../../data-raw/flagship-data-sources.tsv)
+The query and subject are already recorded in each alignment row. The two ribbon layers use the same identity scale for the two sets of observations. The two-column layout then places a copy of every reference on each side.
+
+{{snippet:case-sankey:inputs}}
+
+The adjacent and cross-row tables were selected in the linear view. Here both layers run from the query column to the subject column. Keeping the two sets separate lets the second use a lighter, outlined ribbon without changing its endpoints.
+
+{{snippet:case-sankey:drawing}}
+
+<a id="small-example"></a>
+
+## Attach a label to the intended copy {#layers}
+
+The same CDS can appear on both copies. The label table composes an instance name from the side and accession, and anchors the text to the tail of its gene arrow. Left labels extend left and right labels extend right, leaving the space between columns for interval bands.
+
+{{snippet:case-sankey:labels}}
+
+<a id="reading"></a>
+
+Read the CDS names along the outside of the columns, then follow one ribbon across the gap. The width at each end gives the span on that reference. The same backbone colour on both sides identifies two copies of a single reference.
+
+## Complete code and figure {#map}
+
+Run the complete code in a fresh R session with ggchord 0.50.0. The figure shown below uses a 10 × 16 in canvas at 144 dpi.
+
+{{example:case-sankey}}

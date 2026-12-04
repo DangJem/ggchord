@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a053defc466f5b16b224d85664699b29acc57bbf9144402836c5ac5da63455b6",
+  "source_sha256": "a9c53cee2b17dfb03da151ffec90eb991df4b227e312ad3d0c5577e38884787a",
   "description": "按任务浏览，或输入函数名筛选索引。每篇文档列出同一主题中的函数，方便对照参数、运行示例并查看结果。 除注明文件或来源序列的例子外，绘图示例均使用直接构造的小型教学记录。A、B 等标识和相应数值用于说明这些例子。",
   "groups": {
     "construct": {
@@ -94,7 +94,7 @@
       "details": "在 `ggchord(data = ...)` 中提供完整参考表，或在空图上通过骨架图层声明参考。已提供图级参考时，骨架层可以绘制与之一致的子集。在空图上由多层骨架声明参考时，各层提供的完整参考表须一致。普通观测层可以提供自己的数据。使用继承数据时，读取的是传给 `ggchord(data = ...)` 的图级表。骨架层声明的表为坐标系提供参考，图级数据保持原值。\n\n默认视图为弦图。未指定排列时，参考序列按 `accver` 排序。用 `layout_sequences(order = ...)` 设置序列路径的顺序，用 `layout_dotplot()` 分别排列点图的两条轴。\n\n普通视觉标度按美学通道跨图层训练。图层 ID 用于绑定和导出。用 `scale_for()` 指定参与标度训练的图层或轨带，用 `scales_ggchord()` 选用传统配色。",
       "errors": "参考长度、单位或拓扑互相冲突时会报错。构建图形需要完整参考，不能从特征或连接的端点推断序列全长。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "一行参考数据就把 A 的全长定为 100 bp。即使没有任何特征记录，骨架也能按这个长度绘制。"
     },
     "ggchord_data": {
       "title": "组织多类生物数据",
@@ -125,7 +125,7 @@
       "details": "1. 新增另一成员表不改变任何既有图层的数据来源。\n\n2. 复杂 Reader 可返回结构相同但参考尚不完整的 ggchord_import；该对象必须补全参考后才能进入图级参考。ggchord_data() 本身要求其 sequences 完整。\n\n3. 没有 steps 参数；数据操作使用普通 R 调用顺序。 将不同注释位置类型分别存放在 `features` 的各成员表。轨道区间表可以只提供位置，是否需要数值由所用的数值几何决定。",
       "errors": "- 集合重名或未命名多成员。\n\n- 参考不完整或来源单位矛盾。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "依次看三张输出表。第一张登记 A 和 B，第二张定位 A 上的两个基因，第三张给出一条匹配在两条参考上的端点。"
     },
     "layer_id": {
       "title": "为外部图层赋予可引用身份",
@@ -144,7 +144,7 @@
       "details": "1. 原生 geom_point 的 x/y 仍是该绘图环境的原生画布/位置语义，赋 ID 不会把它改成源序列注释层。\n\n2. 图层 ID 与 feature_id、accver、display instance、Fusion panel_path 不互换。",
       "errors": "- ID 重复、空值，或输入不是一个 Layer。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "示例中的点位于画布坐标上。为点图层命名后，即使继续加上其他图层，也能按名称再次选中它。"
     },
     "coord_chord": {
       "title": "将序列关系投影为弦图",
@@ -179,7 +179,7 @@
       "details": "将参考序列排成同一环上的弧段，用连带或点连接线连接源位置。参考顺序、方向、角度间隙、半径和逐序列曲率都由 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置。坐标框架默认逆时针，单条序列可以相对框架反向。绘制一条参考并使用专用圆内外注释和默认双圈骨架时，见 [`coord_circular()`](coord_circular.html#api-coord_circular)。",
       "errors": "- 缺少完整参考、参考单位不可比较或角度非法。\n\n- 显式使用本投影不支持的 row_gap/column_gap 等布局项。\n\n- 请求原生自由画布轴分面或不兼容的 Geom。",
       "roles": [],
-      "example_setup": "将两条参考放在同一环上，用连带连接它们的区间。"
+      "example_setup": "从 A 的 20–45 bp 沿带的两条边追到 B 的 10–35 bp。旋转原点会改变两段弧在纸面上的位置，两端的跨度仍与表中一致。"
     },
     "coord_circular": {
       "title": "绘制单参考圆形图",
@@ -214,7 +214,7 @@
       "details": "每个面板要求恰好一条有效参考。圆图默认使用双圈骨架，并为圆内注释和圈外标注提供专用布局。特征和轨道能否跨过原点，取决于有效序列的拓扑和显示窗口。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置半径或角度间隙。需要将参考弧段排在同一环上并绘制连接时，见 [`coord_chord()`](coord_chord.html#api-coord_chord)。",
       "errors": "- 一个面板有零条或多条有效参考。\n\n- 没有环状来源却将倒序端点解释为跨原点。\n\n- 使用不适用的线性布局项或原生 free 分面。",
       "roles": [],
-      "example_setup": "沿圆周绘制一条参考。"
+      "example_setup": "沿 A 的位置刻度绕行一周，最后一个碱基与第一个相邻。一条完整参考就占据整个圆环。"
     },
     "coord_collinear": {
       "title": "平行参考路径上的共线性视图",
@@ -249,7 +249,7 @@
       "details": "将参考序列画成平行路径。默认 `axis = \"x\"` 表示水平路径，`\"y\"` 表示竖直路径。沿正侧偏移时，水平路径向上、竖直路径向右。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置顺序、方向、对齐方式和物理行距。[曲率 `curvature`](layout_sequences.html#parameter-curvature) 可弯曲参考路径，特征、刻度轴和连接端点随路径移动。自动行距会考虑可见特征、标签和引线。分面使用固定标度。",
       "errors": "- axis 非 x/y，ratio 非正有限数。\n\n- 同时提供不适用于线性参考的 radius/angular_gap/inner_radius。\n\n- 缺少参考或使用不兼容的 free 分面。",
       "roles": [],
-      "example_setup": "将两条参考序列绘制在水平路径上。"
+      "example_setup": "在 A 上找 20–45 bp，在 B 上找 10–35 bp。连带两端分别落在直线轴上，可用刻度逐一核对边界。"
     },
     "coord_radial_synteny": {
       "title": "径向序列路径上的共线性视图",
@@ -284,7 +284,7 @@
       "details": "将序列投影为径向辐条，连接各辐条的源区间或点。`start_angle` 和 `direction` 定义角度框架。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置逐序列方向、[中心开口 `inner_radius`](layout_sequences.html#parameter-inner_radius)和[有符号的曲率 `curvature`](layout_sequences.html#parameter-curvature)。默认开口半径从最长外半径的 0.12 倍起算，按描边及特征净空扩展。特征、刻度轴和连接端点随各自的参考路径移动。分面使用固定标度。",
       "errors": "- 每面板有效 spoke 少于两条。\n\n- 将 radius 当作 spoke 中心半径，或给出无效 inner_radius。\n\n- 使用 joined-window 行或原生 free 画布轴。",
       "roles": [],
-      "example_setup": "从 35° 开始绘制第一条径向路径。"
+      "example_setup": "每根辐条都有自己的位置刻度。第一根从 35 度方向开始；沿连带两端所在的辐条分别读取区间。"
     },
     "coord_sankey": {
       "title": "镜像双列序列关系视图",
@@ -319,7 +319,7 @@
       "details": "绘制两组相对的参考路径。默认 `axis = \"y\"`，在左右两列绘制竖直路径。设为 `\"x\"` 可绘制水平路径。参考可以在两组中同时出现，各显示实例仍保留来源身份。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置组内间距 `row_gap`、以 mm 计的[组间距 `column_gap`](layout_sequences.html#parameter-column_gap)，以及[曲率 `curvature`](layout_sequences.html#parameter-curvature)。特征、刻度轴与连接端点跟随弯曲路径。自动间距会为可见注释和引线留出空间。分面使用固定标度。",
       "errors": "- 不明来源或在重复实例间无法唯一确定连接端点。\n\n- 将输入权重自动解释为守恒流量。\n\n- 使用不适用的圆形布局参数。",
       "roles": [],
-      "example_setup": "将相连的参考排列在相对的列中。"
+      "example_setup": "从左侧的查询区间沿带读到右侧的目标区间。每一端的宽度都由本侧参考上的两个端点决定。"
     },
     "coord_dotplot": {
       "title": "双参考轴 HSP 点图",
@@ -428,7 +428,7 @@
       "details": "1. 本页记录原生 ggplot2 签名及其在 ggchord 图中的集成规则。\n\n2. 完整参考先于分面登记；分面仅确定成员，不能从本面板观察端点重新推断参考长度。缺少分面字段的参考或图层按正常分面规则重复。\n\n3. 六类 Coord 支持 scales=\"fixed\"；自由原生轴只对 Dotplot 开放，且必须使用 coord_dotplot(ratio=NULL)。路径类 Coord 的轨道值自由范围用 scale_y_continuous(domain=\"panel\")。这是待实现的集成合同。\n\n4. Circular要求每面板恰有一个有效参考。用明确的参考分面字段（例如accver）满足此条件，不从基因数据碰巧出现的ID猜参考。\n\n5. Facet组织同一构图规则的数据子集；不同Coord/独立图的数据组合用ggchord_fusion。",
       "errors": "- 路径类Coord使用free/free_x/free_y。\n\n- 需要的分面字段无法在足够的层/参考中确定。\n\n- Circular面板参考不唯一。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "同一张参考表按标识拆成面板，每一格只画一条参考。对照圆环之前先读各格标题。"
     },
     "facet_grid": {
       "title": "按行列变量组织分面",
@@ -550,7 +550,7 @@
       "details": "1. 所有显式参数必须被当前 Coord 支持。NULL 才采用该模式的默认；显式不适用的参数报错，不能忽略。布局不会定义或覆盖参考 length/sequence_unit。\n\n2. 共同 order/orientation/length_mode 可用于 Chord、Collinear、Radial synteny、Sankey；Circular 每面板仅一参考。Dotplot 使用自己的 layout_dotplot()。\n\n3. 同一 source 出现多次用 windows 创建显示实例。多环需要 distinct instance_id 和 ring_id，半径配置按 instance 指定；不能把重复 accver 当成两条新的生物序列。\n\n4. windows 只裁剪显示几何并保留源位置。Stat 在明确的源输入上先计算；多个窗口显示同一结果不增加计数、不改变 coverage 分母。需要窗口内重新统计时传入 Stat windows 或显式 focus 数据。\n\n5. 一个图最终只有一个参考布局对象。再次添加完整 Layout 替换旧声明并提示；它不是逐次积累差分配置的隐藏状态。\n\n6. 省略物理间距时，共线图与桑基图根据面板空间、特征、文字和引线安排路径，并在序列端点外保留空间。",
       "errors": "- 参考/实例ID不明、重复或order不完整。\n\n- 窗口超出完整参考、orientation不是±1、间距单位非法。\n\n- 角空白覆盖整周、inner_radius不在[0,1)、不兼容的布局项。\n\n- equal长度模式下请求未绑定实例的统一长度参照条。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "先排 B，并将它反向显示。沿 B 的箭头读一遍，再对照另一行 A 的方向。"
     },
     "layout_dotplot": {
       "title": "声明 Dotplot 两条分段源轴",
@@ -827,7 +827,7 @@
       "roles": [
         "断点线条外观。"
       ],
-      "example_setup": ""
+      "example_setup": "两个窗口分别保留 A 的 1–30 和 60–100 号碱基，双斜线标记中间一段在图上省略的位置。"
     },
     "geom_feature": {
       "title": "按来源位置绘制注释",
@@ -1553,7 +1553,7 @@
         "标准线条视觉映射。",
         "路径组别；不同输入连接仍保留独立 link_id，不能隐式统计合并。"
       ],
-      "example_setup": ""
+      "example_setup": "这行数据将 A 的第 30 位与 B 的第 45 位配成一对。沿线即可找到两个点；若要表达区间匹配，还须给出每侧的起止坐标。"
     },
     "geom_link_ribbon": {
       "title": "绘制两参考区间之间的连带",
@@ -1677,7 +1677,7 @@
         "两端方向或独立相对方向证据；不互相伪造。",
         "线条视觉映射。"
       ],
-      "example_setup": ""
+      "example_setup": "一行数据画一条局部比对线段。两行的查询端都在正链，目标端链向不同，所以两段线的倾斜方向不同。"
     },
     "geom_residue": {
       "title": "绘制真实残基单元",
@@ -1741,7 +1741,7 @@
         "单元填充；需显式 aes(fill=symbol) 或固定值，不自动猜 alphabet 配色。",
         "文字及单元外观；colour 为文字颜色，边界使用明确 cell_colour。"
       ],
-      "example_setup": ""
+      "example_setup": "看第三列，A 是缺口，B 是 T。它们占用同一个比对列，只有 B 在那里有实际残基。"
     },
     "geom_residue_text": {
       "title": "绘制残基字符",
@@ -2476,7 +2476,7 @@
       "details": "1. Collinear 等恒定源长度比例可直接显示直线参照条；圆形路径用沿所选参考弧长等效的物理长度说明，不暗示该长度在整个画布每个方向都相同。\n\n2. length_mode=\"equal\"、不同半径或不同源单位时，多个参考可能没有共同长度尺度；必须明确 sequence/instance。\n\n3. 数据 focus 产生局部参考时仍使用记录的来源单位；label 不能把 bp 显示成 aa 而不经过真实坐标转换。",
       "errors": "- 无法唯一确定参考或显示实例。\n\n- 所选显示变换不存在可解释的长度尺度，或 length/height/text_size 非正。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "标尺表示 A 上的 20 bp，占 100 bp 全长的五分之一。先与刻度对照，再用标尺估读特征跨度。"
     },
     "layout_label_fixed": {
       "title": "构造固定标签排版策略",
@@ -2515,7 +2515,7 @@
       "details": "1. 法向距离与沿路径距离均按最终设备的 mm 解释；不因从线性坐标换成圆形而改变单位。\n\n2. 文字 angle、size、colour 与引线样式仍由标签 Geom 处理；该对象不拥有这些映射。\n\n3. 固定布局的碰撞判断只影响文字显示状态。标签隐藏后其源实体和导出记录仍存在。",
       "errors": "- 非法方向/侧别，负 offset，wrap 与 fit 冲突。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "第一例让两个名称分别离开各自特征锚点 5 mm。若几个名称靠得很近，可对照避让示例，观察文字怎样寻找空位。"
     },
     "layout_label_repel": {
       "title": "构造避让标签排版策略",
@@ -2642,7 +2642,7 @@
         "默认after_stat(coverage)，可选择after_stat(mean_depth)。",
         "只在显式声明时映射；可使用after_stat计算变量。"
       ],
-      "example_setup": ""
+      "example_setup": "1–20 和 16–30 这两段有重叠。第一个窗口的 25 个碱基全部被覆盖，第二个窗口的 25 个中有 5 个被覆盖。交叠部分在覆盖比例中只计一次。"
     },
     "stat_link_bundle": {
       "title": "按双端位置分箱聚合区间关系",
@@ -2823,7 +2823,7 @@
       "details": "1. DNA 默认 A=#FF6D6D、C=#769DCC、G=#F2BE3C、T=#74CE98。RNA 默认 A=#4DAF4A、C=#377EB8、G=#FFB000、U=#E41A1C；IUPAC歧义字符为#B8C1C5。'-'与'.' gap为透明。\n\n2. AA默认按公开化学类别赋色：D/E酸性#E41A1C；K/R/H碱性#377EB8；S/T/N/Q极性#4DAF4A；A/V/I/L/M/F/W/Y疏水#FFB000；C=#984EA3、G=#999999、P=#A65628；其余有效歧义/特殊字符#B8C1C5，终止'*'=#222222，gap透明。类别着色只服务视觉，不在图中计算化学性质。\n\n3. 与普通scale_fill_manual使用完整同一values、limits、breaks和Guide配置时应等价。字母表被声明为DNA时发现AA字符，应由输入合同报告，不靠色板掩盖数据问题。",
       "errors": "- alphabet未知、values重复/非法字符键、无效颜色。\n\n- ...传入位置尺度参数或企图自动转换字母表。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "先看两行字母相同的一列，再看有一行出现缺口的第三列。相同 DNA 符号在两行中使用同一种填色。"
     },
     "track_limits": {
       "title": "查询多个图的可比较轨道值范围快照",
@@ -2842,7 +2842,7 @@
       "details": "1. 同名track只有在已知unit/measure/transform兼容时合并。遇到已知冲突直接报错；未声明科学度量时metadata标记unknown，不能宣称已验证科学可比性。\n\n2. Position叠加和有效baseline对最终数值域的贡献应计入范围。返回原数值单位中的范围，供scale_y_continuous(limits=...)再次使用。\n\n3. 后续改变数据、Stat、Position或Scale后旧快照不会更新。guides=\"collect\"只组织说明，不能代替本查询或显式共用limits。",
       "errors": "- 某图缺指定带或只有满带interval而无数值域。\n\n- 已知measure/unit/transform不兼容。\n\n- 统计或尺度构建失败；不能生成伪成功范围。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "第二组信号在相同三个位置上的值都为第一组的两倍。两幅图共用值域后，可以直接比较两个峰的高度。"
     },
     "guide_seq_axis": {
       "title": "绘制参考路径上的序列位置轴",
@@ -2881,7 +2881,7 @@
       "details": "1. 坐标值、单位和labels由Scale提供。若要每100bp一个刻度，在Scale的breaks给生成函数，不在Guide新增刻度间距参数。\n\n2. sequences只影响说明选择。隐藏A的轴后，A的骨架、基因和连接仍然存在。\n\n3. 固定图例Guide和序列位置Guide不是同一对象；guide=\"none\"不生成整条说明，element_blank()可只隐藏其中某个外观部件。\n\n相邻序列的端点靠得很近时，默认避让会调整端点刻度文字的位置，刻度线仍指向原来的序列坐标。\n\n桑基图的序列弯曲时，自动定向的刻度文字沿路径切线排列，刻度线垂直于路径，并在选定一侧向外伸出。序列端点也遵循此规则。",
       "errors": "- 未知参考/实例、非法side或angle。\n\n- 局部theme试图改变数据或使用不支持的Guide外观元素。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "只给 A 的负侧画位置刻度。B 仍会显示，因此可以分清刻度由轴控制，骨架由图层绘制。"
     },
     "guide_track_axis": {
       "title": "在参考路径上解释轨道数值高度",
@@ -2950,7 +2950,7 @@
       "details": "主题预设提供基础外观。用 `theme()` 配置已注册的 ggchord 元素和普通 ggplot2 元素。",
       "errors": "- 非法字号、未知主题元素或试图通过主题修改统计/几何/位置。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "几种主题绘制的是同一条短骨架。比较背景、文字和辅助线时，可用 A 的全长与刻度位置作参照。"
     },
     "theme_ggchord_dark": {
       "title": "深色显示主题",
@@ -3042,7 +3042,7 @@
       "details": "1. accver 为稳定字符串；同名多条参考必须先由用户消歧，函数不自动加前缀。length 必须为正、有限且精确可表示的整数量。\n\n2. 支持的 S4/序列对象只使用其公开、完整的序列字典；只有片段范围、无完整长度时要求 lengths。转换不会把显示窗口的长度伪装成原始完整长度。",
       "errors": "- 参考 ID 重复、长度非正/缺失、单位冲突或只有区间端点且未给完整长度。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "输入列名为 chrom 和 size。转换后，可在 accver 和 length 两列中找到原先的两个标识和长度，单位为 bp。"
     },
     "as_ggchord_feature": {
       "title": "规范化注释位置",
@@ -3154,7 +3154,7 @@
       "details": "1. partial 导入字典的未知完整长度产生参考问题；不会用观察最大端点修补。\n\n2. 绘图的 Geom/Stat/Position/Coord 组合检查与输出设备诊断另行执行。成功报告不是永远有效的证书，后续改表或映射后仍检查实际数据。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "A 的全长为 100 bp，示例特征却终止于 110 bp。可从诊断表找到越界记录，在绘图前核实。"
     },
     "validate_ggchord_hierarchy": {
       "title": "检查基因组与 contig 的明确层级",
@@ -3294,7 +3294,7 @@
       "details": "1. 使用某项阈值却无对应字段时报错，不忽略条件；该字段的缺失值不通过该条件。\n\n2. qcoverage/scoverage 的跨度比例与 read support、identity、全查询覆盖率是不同量。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "输入的两条匹配一致性分别为 98% 和 85%。阈值设为 95% 后，输出中只剩第一条匹配。"
     },
     "deduplicate_ggchord_links": {
       "title": "按明确等价规则去重关系",
@@ -3465,7 +3465,7 @@
       "details": "1. 窗口边界限定于已知完整参考，发生截断在报告中列出。多个相交目标仍是不同窗口，不自动合并。\n\n2. 本版不将跨原点片段包装成普通 start>end 窗口；需显式 segments/分窗口表达。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "特征 g1 在 A 的正链上从 15 延伸到 30。向上游多取 5 个碱基、向下游多取 10 个后，窗口变为 10–40。"
     },
     "focus_ggchord_data": {
       "title": "共同裁剪参考与各观察集合",
@@ -3573,7 +3573,7 @@
       "details": "1. 别名不算新的寡核苷酸证据。若不同名字对应同一序列，搜索时只搜索一次，再附回别名。\n\n2. 目录内容是打包的明确版本数据，可在 data_report() 查询来源版本；不运行网络检索。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "输出的前两行展示目录的字段：每条记录将稳定标识、显示名称与所记录的序列放在一起。"
     },
     "find_primer_bindings": {
       "title": "在真实 DNA 中定位引物结合区间",
@@ -3647,7 +3647,7 @@
       "details": "1. cut_top/cut_bottom 的 n 表示第 n 个残基之后，0 为第一个残基之前；它们不是相对偏移或普通残基位置。切口缺证据时为 NA，不能由 pos 补造。\n\n2. 环状来源按长度折返并记录原始边界；0 与 length 的接缝指同一环状位置，但保存输入/计算证据。线性来源外的切口不能夹到边界假装准确。\n\n3. enzyme_site_count 在完整目标、显示筛选之前计算；别名和等效模式不会被当成额外真实切点。dam_dcm 解释依赖声明，不等于测得实际甲基化状态。",
       "errors": "- 未知酶或自定义模式不合法、目标字符与字母表冲突，或切口规则无可解释来源。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "将碱基位置列与两条链的碱基间边界分开读。它们标出同一条短参考上的不同位置。"
     },
     "filter_restriction_sites": {
       "title": "明确筛选需要展示的酶切位点",
@@ -3764,7 +3764,7 @@
       "details": "1. GFF3 phase 仅在首段跳过起始不完整碱基，后续 phase 检查累计密码子边界，不能把每段 phase 都删除。\n\n2. 默认按生物学方向排列；显式 segment_order 可声明跨原点的真实转录顺序。一般 segment_index 只是来源编号，不能自动当转录顺序。\n\n3. 不支持的帧移、翻译例外、跨不同来源的 trans-splicing 不通过简单三联体模型猜测。codon_count 包含来源实际终止密码子，不推断完整未观察蛋白长度。",
       "errors": "- 未知初始phase且无codon_start、相交/冲突的段、方向未知、声明的frame/翻译例外不能由简单模型表达。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "模型包含一个正链编码区间。相位为零的九个碱基覆盖三个密码子，可先核对这个模型，再进行投影。"
     },
     "project_ggchord_features": {
       "title": "在蛋白与基因组之间投影特征",
@@ -3791,7 +3791,7 @@
       "details": "1. aa→bp 是坐标对应，不重新判断功能；原蛋白 identity/score 保持来源域，不能改称核酸统计。\n\n2. 一个特征必须明确关联一个可解释模型；多父、未知模型、编码范围外及歧义密码子边界需显式解决。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "A 的第一个密码子占第 1–3 个碱基，因此蛋白上的第 2–3 位在返回的基因组特征中对应第 4–9 个碱基。"
     },
     "project_ggchord_links": {
       "title": "投影明确无 gap 的蛋白对应关系",
@@ -3895,7 +3895,7 @@
       "details": "1. BED 本身不保证完整染色体长度；不能把最大 chromEnd 当参考 length。\n\n2. 缺失或“.”方向保持 unknown；thickStart/thickEnd 等注释保留，不自动变成绘图形状。空区间无法作为普通闭区间 Feature，应列入未放置记录或报错。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "文件中的零基起点是 99，终点 240 不包含在内。读入后得到 A 上 100–240 bp 的一基闭区间。"
     },
     "read_bedgraph": {
       "title": "读取 bedGraph 区间信号",
@@ -4088,7 +4088,7 @@
       "details": "1. 面向未加 gap 的来源 FASTA；含 gap 的输入明确报错并提示 read_aligned_fasta()，不能把 gap 当真实残基计入生物学长度。\n\n2. 输入文件可能是用户准备的局部片段，函数只断言其完整输入记录长度，不宣称它是完整染色体。片段到更早来源的映射须显式声明。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "示例自行写出八个碱基的输入。启用保留序列后，输出中可以同时读到标识 A、全长和原始字母。"
     },
     "read_feature_relations": {
       "title": "读取已计算的特征对或分组成员",
@@ -4304,7 +4304,7 @@
       "details": "用加号添加网格或矩形布局。实测跨视图关系用根级 Link 图层，共同的源区间用 Magnify 标记。根级视觉标度作用于根级连接。结构化 scale_for() 可共同训练所选子图层。根级 theme 和 labs 管理组合装饰及外置图例。",
       "errors": "最终构建时每个直接子视图都须分配有效区域。普通 ggplot 可以参与布局，生物学端点须有已登记的源映射。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "圆环和平行行都表示 A。为两幅图使用不同的面板名，就可以分别排布并引用它们。"
     },
     "layout_fusion": {
       "title": "以矩形区域声明组合布局",
@@ -4381,7 +4381,7 @@
       "details": "1. 本版接受单面板、identity/reverse x尺度、离散y、显式字符换行；拒绝会破坏已登记单元一对一关系的Position与非线性变换。\n\n2. gap有alignment_column但source_position为NA；不能将空缺当成某个相邻残基。\n\n3. 图编辑后最终构建要重新检查实际单元，不使用永久valid缓存。\n\n4. 同一source跨多行/剪接段时，连接区间需按有效显示段显式拆分。\n\n5. 没有显式 source_data 的适配结果只有片段局部来源；允许登记局部坐标，但不能仅因 accver 与完整参考同名就视为同一基因组。连接到完整参考必须已有明确的来源映射。",
       "errors": "- 重复或不一致来源单元、字符/位置映射与登记不符、被禁止的图坐标变换。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "将比对表登记到图上，后续位置查询就能使用其中的比对列与残基位置的对应关系。"
     },
     "map_alignment_position": {
       "title": "查询源残基与真实对齐列的关系",
@@ -4478,7 +4478,7 @@
       "details": "1. width/height 均缺少时，不假定任意画布尺寸；只返回不依赖设备的参考/来源信息，设备相关 geometry 为 unavailable，reason=\"missing_dimensions\"。宽高齐备但 device=NULL 时可估计，必须记录宽高及字体/设备假设并标 estimated；只有完整设备条件且实际构建后才标 measured。\n\n2. 路径、文字、面板区域分别有类型表，不把所有组件塞进一张巨表。\n\n3. 聚合Stat保留source_members；装饰zoom明确标记decoration，不伪装成观察关系。\n\n4. source-only不打开测量设备；已有data callback仅按该层来源合同求值，不为查询另外选择表。\n\n5. 本函数统一替代历史 get_chord_layout/export_ggchord_fusion 的公开角色，不承诺暴露引擎内部缓存。\n\nFusion 导出按面板路径与图层 ID 报告失败连接，保留其他面板和连接。\n\n请求来源阶段时，各图层的 `provenance` 提供可用的 `data_report()` 来源链。各阶段表保留自己的职责。\n\nFusion 导出记录 Magnify 的请求层级、实际层级和实绘残基，包括视图路径与源位置。\n\n位置阶段每个本体放置单元或标签请求各有一行。物理位置以面板绘图区左下角为原点，单位为毫米。源锚点保留生物坐标。\n\n未能放置的可选标签仍有位置记录，其中包含终态和原因。布局因注释错误结束时仍可查询其余已解析的位置。位置和绘制几何分别记录可用状态。\n\n位置记录还包括解析后的本体设置、请求优先级和最终选中的标签排列。 leader_route_status 字段记录自动引线的绕行或尚未解决的路由冲突。\n\n支持位置阶段的图层在合法零行时返回有类型的空位置表。没有位置记录的图层报告 not_applicable。需要连续查询时，可先测量一次，使各次检查使用同一份数据、设备条件和统计结果。",
       "errors": "- 未知阶段、未知层或路径、设备条件只提供一半、无效尺寸。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "在源数据与几何两个阶段追踪名为 region 的图层。状态表的每一行都标明它对应哪个阶段。"
     },
     "map_ggchord_position": {
       "title": "查询源空间、局部空间与显示空间",
@@ -4564,7 +4564,7 @@
       "details": "1. 预览与最终ggsave设备不同可能导致文字度量不同；输出报告记录真实设备。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "先查看 180 × 100 mm 下的图，再读紧随其后的测量结果。两份输出对应同一块实际尺寸的画布。"
     },
     "diagnose_ggchord": {
       "title": "诊断映射、布局与设备容纳情况",
@@ -4675,7 +4675,7 @@
       "details": "直接添加此标度可跨图层共享映射，用 `scale_for()` 包装时可对指定图层独立训练。骨架 colour 和特征 fill 都映射到 `accver` 时，如果类别、顺序和 Guide 设置一致，可在同一图例键中组合两个图元，各通道保留自己的色板。需要两种通道共用颜色值、范围或标题时，可用 `aesthetics = c(\"colour\", \"fill\")` 让一个标度管理两者。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "颜色图例列出 A 和 B。沿一种颜色找到对应的序列箭头，箭头长度仍由参考表给出。"
     },
     "scale_fill_strand": {
       "title": "按链方向填色",
@@ -4838,7 +4838,7 @@
       "details": "1. 支持Chord、Circular、Collinear、Radial和Sankey的参考路径。Dotplot的两条拼接轴使用其显式轴合同，不将本对象隐式复制到两轴。\n\n2. 不提供transform、limits、oob或expand。源窗口显示由Layout、画布视口由Coord、输入筛选由数据操作负责；名称不能看起来是完整连续Scale却只影响文字。\n\n3. source模式要求可逆来源映射；多个来源或不连续段必须按显示实例分别生成断点，不能把一套局部断点拼成虚假的连续源轴。\n\n4. 灵活格式允许按source或显式instance覆盖breaks/labels；同一键重复或未知时报错。源单位可格式化为kb/Mb标签，但不是bp/aa科学投影。\n\n圆图省略 guide 时默认在内侧绘制序列坐标。显式正侧仍表示外侧。\n\n相邻序列的端点靠得很近时，默认避让会调整端点刻度文字的位置，刻度线仍指向原来的序列坐标。",
       "errors": "- source模式缺少来源映射。\n\n- break/label数目不匹配、未知配置键。\n\n- 传入本接口不支持的transform/limits或在Dotplot误用。",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "三个刻度分别标出 A 的第一个碱基、第 50 个碱基和最后一个碱基。改变它们即可控制骨架上显示哪些位置标签。"
     },
     "add_track": {
       "title": "将多个图层放入同一轨带",
@@ -4888,7 +4888,7 @@
       "details": "普通 ggplot2 色板是默认值。添加此预设后，绘图构建时可按映射角色启用传统色板。显式分域标度在所选映射中优先，显式普通标度在相应通道上优先于预设。外观通过主题预设之后的 `theme()` 配置。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "两幅图画的是同一对骨架。对照图例色块可看出色板的改变，序列标识和坐标始终相同。"
     },
     "pal_ggchord": {
       "title": "ggchord 分类配色",
@@ -5021,7 +5021,7 @@
       "details": "ggchord 分类线色标度。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "将骨架颜色与图例对照即可辨认 A 和 B。需要稳定的参考序列颜色时，可与按序列身份设色的专用标度比较。"
     },
     "scale_fill_ggchord": {
       "title": "ggchord 分类填色标度",
@@ -5311,7 +5311,7 @@
       "details": "把完整放置单元排在指定侧。映射 `position_lane` 可在自动分道前预留从 1 开始的车道。固定车道冲突或超出道数上限时报错。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "两个区间在 A 的 35–50 bp 处重叠。分到不同通道后，两条轮廓都能辨认，端点仍对准原有位置。"
     },
     "position_feature_by_category": {
       "title": "按类别分配注释带",
@@ -5712,7 +5712,7 @@
       "details": "通用场景将普通区间特征置于参考路径上，并为基因按链分道。质粒场景默认将区间特征与基因放在圈内，再按锚定本体的区域选择标签候选。显式 Position 或标签布局优先。Fusion 各子图分别使用自己的策略。 质粒场景默认使用 \"contour\"，外围锚点相近的标签沿圆周分开。通用场景默认使用 \"perimeter\"。",
       "errors": "",
       "roles": [],
-      "example_setup": ""
+      "example_setup": "两幅图都包含同样的两个基因。沿引线从名称找回相应特征，再比较两种圈外文字排布。"
     },
     "measure_ggchord_layout": {
       "title": "一次测量，多次查询",
@@ -5844,8 +5844,8 @@
       "example_intro": "先在共线图中标出各参考的起点，再在圆图中心放置文字。",
       "examples": {
         "geom_seq_label": {
-          "title": "标注序列起点",
-          "description": "把参考 ID 映射为文字，放在每条显示路径的起点。"
+          "title": "标出两条序列的名称",
+          "description": "使用默认映射时，标签显示两条参考序列的标识 A 和 B。"
         },
         "geom_seq_label_center": {
           "title": "标注圆图中心",
@@ -6193,7 +6193,7 @@
       "examples": {
         "pal_sequence": {
           "title": "按序列标识取色",
-          "description": ""
+          "description": "两个颜色值上的名称分别对应 A 和 B。即使调整绘制顺序，也可按名称找回各自的色块。"
         },
         "pal_pident": {
           "title": "取得连续配色节点",

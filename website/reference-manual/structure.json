@@ -1081,7 +1081,7 @@
         "`label`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_seq_label(\n    aes(label = accver), anchor = \"start\",\n    label_layout = layout_label_fixed(orientation = \"horizontal\", offset = 6, along = 4)\n  ) +\n  coord_collinear(fit = \"labels\")",
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_seq_label() +\n  coord_chord()",
       "related": [
         "geom_seq",
         "geom_seq_label_center",

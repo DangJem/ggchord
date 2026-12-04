@@ -1,5 +1,5 @@
 {
-  "source_sha256": "42c40673996f49d89c2641774c97b539195566f6490a2ab292adcd69c3a6df30",
+  "source_sha256": "1c3284b904d90bd06d4cb376fd57eb62c7b71eca7c34627adebc4007f8941932",
   "blocks": {
     "0": {
       "source_sha256": "9321fccbd5c5423d7acf2d2da1b8b6c2e01052fdc0144d2ddc2319bb75a5e4db",
@@ -17,21 +17,26 @@
       "translation": "每一列都有两条参考。这行示意数据将左侧 A 连到右侧 B。其余副本标出其他端点可以落在哪里。\n"
     },
     "4": {
+      "source_sha256": "8f7ac3230e59f29bc324455fe7b7792637a5e80f2ab1d6b633fa47028c8187b6",
+      "status": "reviewed",
+      "translation": "沿查询列到目标列读这条连接。若要显示 B 查询、A 为目标的对应关系，输入应有一行按这种角色记录的配对；画面多出的骨架副本本身没有提供这条观测。\n"
+    },
+    "5": {
       "source_sha256": "c279a2c1635721f27b61b6874df383a01674e4d75fa78f5342a87995250b354d",
       "status": "reviewed",
       "translation": "## 比较两种区间宽度 {#adapt}\n"
     },
-    "5": {
+    "6": {
       "source_sha256": "56d2644e739c7870e02ff5f4fafc3d8595fb5d1c8c91a7af6432146d6a86d2f0",
       "status": "reviewed",
       "translation": "第二对区间位于 A 的 70–75 bp 和 B 的 10–15 bp。比较它的 6 bp 宽度和第一对的 21 bp 宽度。带的每一端都从所在区间读取宽度。\n"
     },
-    "7": {
+    "8": {
       "source_sha256": "f7925f1fa5abc6491147c28c3d3684d5d8d59a86e912c7c77c8175e5e97c16a2",
       "status": "reviewed",
       "translation": "## 拉开双列间距 {#copies}\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "a182e7b34b63bcc86fdf6ff4ecbb511685b4af7ea212d7525b8a9621dd00578b",
       "status": "reviewed",
       "translation": "在 `layout_sequences()` 中用 `column_gap` 调整以毫米计的列间距。边缘的箭头和标签较拥挤时，按最终尺寸检查成图。[四参考案例](case-sankey.md)展示了重复副本上的注释。最后可[并排比较四种坐标](multi-sequence-views.md)。\n"

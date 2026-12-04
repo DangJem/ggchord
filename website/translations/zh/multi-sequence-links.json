@@ -1,10 +1,10 @@
 {
-  "source_sha256": "779e1ca7e8e6c3678e0da30ce1e4afa8c486ed7f27efa0eb8212064d4da87c3f",
+  "source_sha256": "3f2ddcd5d90b0fc1f20b3964b972ac15cf9d4c05a7d20ade9182fb462afc0691",
   "blocks": {
     "0": {
-      "source_sha256": "218c6900749f5b7a44f611f5518705a7944c00c60c29288d45c0961c1d2ab576",
+      "source_sha256": "42b25baa059e7243a1819eef0579d679c5c696be13949167f9badef6b09f6cc2",
       "status": "reviewed",
-      "translation": "连接表的每一行标出两条参考及其各自的区间。用下面两组示意区间可以比较连带与中点连线。[检查真实比对证据](evidence-operations.md#validate)。\n"
+      "translation": "连带回答“A 上的哪段范围与 B 上的哪段范围对应”，连线回答“A 上的哪个位置与 B 上的哪个位置配对”。先看输入记录能回答哪一种问题，再选几何图层。\n"
     },
     "1": {
       "source_sha256": "ae4937ab6f455c116bfa8056a7d3486c85fadb6fe38dda5d1ccb21f08778f6cd",
@@ -12,29 +12,39 @@
       "translation": "## 保留两端的区间跨度 {#intervals}\n"
     },
     "2": {
-      "source_sha256": "021e31dfa6e58e9d894c80f008b21f7214e0a175c2b70996842237480f6c6171",
+      "source_sha256": "72238f1a834bdd830a2b6ef24b6d7d250df0919695abf4c8b2d93d18bb190022",
       "status": "reviewed",
-      "translation": "从 A 的 20–40 bp 沿连带找到 B 的 30–50 bp。阅读四个边界时同时核对两端的参考名。\n"
+      "translation": "从左到右读一行记录。`qaccver` 与 `saccver` 标识两条参考序列；`qstart`、`qend` 界定 A 上的查询区间，`sstart`、`send` 界定 B 上的目标区间。坐标从一开始，两端都计入。下图中先沿连带的一侧从 A 读到 B，再沿另一侧找到整段范围。\n"
     },
     "4": {
-      "source_sha256": "b7206c26806e2a31edcc43626f3666c5520ad3051b3474aa5753516cfbecb5d6",
+      "source_sha256": "f42b8421eaec7ee55b1a4de1f04ca1ca1be21c261694de25e01657d0bb786b58",
       "status": "reviewed",
-      "translation": "再加一行，从 A 的 70–75 bp 连到 B 的 10–15 bp。第二条带在两端各跨 6 个碱基，比第一条两端各跨 21 个碱基的带更窄。\n"
+      "translation": "第一幅图沿圆弧定位一对区间。现在要并排比较两条带的宽度，所以用 `coord_collinear()` 把同样的参考改排为平行直线。保留参考全长和第一条记录，再添加 A 的 70–75 bp 与 B 的 10–15 bp 这一对。第一条带在 A 上跨 40 − 20 + 1 = 21 个碱基，在 B 上也跨 21 个；第二条带两端各跨六个。带的两端各自取本端区间的宽度。两行之间的空间没有序列坐标，即使两带交叉，也仍各自代表一条记录。\n"
     },
     "6": {
-      "source_sha256": "cdc4949e2eacf940a5f1cd613638ca283f63bf51325073ef3fcb524ddf137fe9",
+      "source_sha256": "c6d744e444cc89da32c2d5797515111f8d731749ef2b410b98b95d9744c460d5",
       "status": "reviewed",
-      "translation": "## 连接同一组观测的中点 {#points}\n"
+      "translation": "## 连接同一组参考上的位置 {#points}\n"
     },
     "7": {
-      "source_sha256": "4f6b1c26ed1a0324f0bf080d32f298114aed2bb521f2de8f884779894d388c4d",
+      "source_sha256": "1099683c888dbda2fd895bcdb10326954f70355b342209069b0e528c295b5e86",
       "status": "reviewed",
-      "translation": "对每段区间的起止位置取平均并向下取整。`geom_link_line()` 连接 `qpos` 和 `spos`；第一行为 30 → 40，第二行为 72 → 12。原表保有各区间的宽度。\n"
+      "translation": "一对实测位点可以直接写入 `qpos` 和 `spos`。这里以区间中点示意，长度为偶数时取中间两个碱基中编号较小的一个。第一对的中点是 30 与 40；第二对的中点是 72.5 与 12.5，所以绘制的位置是 72 与 12。下方位置表直接给出这四个值。\n"
     },
     "9": {
-      "source_sha256": "6e37feb021cd2309c738eb0aace26d42e0ee29c987f1d3b4305471110a551885",
+      "source_sha256": "f2ea0300b604ebb08e010d8eb5491406f32e73c917ff64af6b6e5f702161179d",
       "status": "reviewed",
-      "translation": "下一页介绍[标签、填色和图例](styling.md)。对于重复显示的参考，可分别[选定连接两端的显示实例](multi-sequence-layout.md#instances)。\n"
+      "translation": "试着仅凭两条线找回原来 21 bp 和 6 bp 的跨度。每条线在两端各保留一个位置；要找回宽度，就得回到区间表。原始文件若记录的本来就是点坐标，可以直接使用这些实测位置。\n"
+    },
+    "10": {
+      "source_sha256": "acd84c211f7da29db92d1d79da52f85e00364e8d3687edacb4da9fe875bc37d1",
+      "status": "reviewed",
+      "translation": "## 判断连接的方向与一致性 {#evidence}\n"
+    },
+    "11": {
+      "source_sha256": "1243246ac144c6936e2109b783673ee6aa57b289a48df4e4379253b947e28779",
+      "status": "reviewed",
+      "translation": "对于真实比对，应从记录中读取查询链和目标链。仅仅翻转一条骨架的显示方向，就可能改变带在画面中的交叉情况。若有一致性百分比，可将此值映射为[连带填色](styling.md)。若多个匹配已合成一个包络区间，可[检查参与汇总的原始记录](evidence-operations.md#validate)。同一参考有多个窗口时，还要为两端分别[选定显示实例](multi-sequence-layout.md#instances)。\n"
     }
   }
 }

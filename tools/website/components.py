@@ -106,9 +106,8 @@ def manual_home(lang, base):
         f'<a class="{style}" href="{escape(action["url"])}">{escape(action["label"][lang])}</a>'
         for action, style in zip(hero['actions'], ('primary-action', 'secondary-action'))
     )
-    logo = responsive_image('logo', lang, base, eager=True, css='home-logo', alt='')
     return (
-        f'<div class="home-shell"><section class="home-introduction">{logo}'
+        f'<div class="home-shell"><section class="home-introduction">'
         f'<div><h1>{escape(hero["title"][lang])}</h1>'
         f'<p class="home-description">{escape(hero["description"][lang])}</p></div>'
         f'<div class="home-actions">{actions}</div></section>'

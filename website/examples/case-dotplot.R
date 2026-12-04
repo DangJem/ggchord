@@ -1,11 +1,15 @@
 library(ggchord)
 library(ggplot2)
 
+# @section inputs
 observed <- flagship_dotplot_example
 sequences <- observed$seq_data
+# @section overview
 overview <- ggchord(sequences) +
+# @section drawing
   geom_alignment_segment(aes(colour = pident, linewidth = length),
     data = observed$links, alpha = 0.95) +
+# @section detail
   scale_linewidth_continuous(
     range = c(0.72, 1.65), breaks = c(1000, 5000, 10000, 20000),
     labels = scales::label_comma(), name = "HSP length (bp)",
@@ -40,12 +44,15 @@ overview <- ggchord(sequences) +
     plot.margin = margin(8, 9, 7, 9))
 
 # Put accessions at cell centres and number the original reference endpoints.
+# @section axes
 first <- c(1, head(cumsum(sequences$length + observed$axis_gap), -1) + 1)
 last <- first + sequences$length - 1
 centres <- (first + last) / 2
 position_breaks <- as.vector(rbind(first, last))
-position_labels <- as.vector(rbind(rep("1", length(first)), scales::label_comma()(sequences$length)))
+position_labels <- as.vector(rbind("1", scales::label_comma()(sequences$length)))
+# @section labels
 counts <- observed$cell_labels
+count_labels <- aes(x = x, y = y, label = label)
 
 overview +
   scale_x_continuous("Query position (bp)", breaks = position_breaks, labels = position_labels,
@@ -55,9 +62,9 @@ overview +
   scale_y_continuous("Subject sequence", breaks = centres, labels = sequences$accver,
     sec.axis = dup_axis(name = "Subject position (bp)", breaks = position_breaks,
       labels = position_labels, guide = guide_axis(check.overlap = TRUE))) +
-  geom_text(aes(x = x, y = y, label = label), data = dplyr::filter(counts, HSP > 0),
+  geom_text(count_labels, data = dplyr::filter(counts, HSP > 0),
     inherit.aes = FALSE, hjust = 0, vjust = 1, size = 3.45, colour = "#284A3D", fontface = "bold") +
-  geom_text(aes(x = x, y = y, label = label), data = dplyr::filter(counts, HSP == 0),
+  geom_text(count_labels, data = dplyr::filter(counts, HSP == 0),
     inherit.aes = FALSE, hjust = 0, vjust = 1, size = 3.1, colour = "#697F75") +
   labs(title = "Alignment dotplot",
     subtitle = "32 HSPs across six observed sequence pairs · One query–subject ordering per pair")

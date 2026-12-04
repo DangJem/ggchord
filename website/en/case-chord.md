@@ -1,33 +1,31 @@
 How do four genomes share aligned regions? Follow a single ribbon from its query interval to its subject interval, then look along each backbone for neighbouring coding sequences.
 
-<a id="map"></a>
+## Identify the four references and their CDS {#inputs}
 
-## Full figure and R download {#map}
+The script reads `flagship_comparison_example$chord`. It draws four complete reference lengths, 12 HSPs and 20 CDS. The source selection kept HSPs at least 900 bp long with identity of at least 75%, then selected up to three of the longest for each pair. Each selected CDS retains its source strand.
 
-The full-size figure uses 12 × 10 in at 144 dpi. Open the image to read the labels, or run its script with the [matching package](../../) to reproduce the plotted object.
+The backbone table gives each complete length. The links and CDS use those same accession names. The code gives every CDS a key made from accession, start, end and strand. The arrow and its name share that key, even when another CDS has the same annotation.
 
-{{example:case-chord}}
+{{snippet:case-chord:inputs}}
 
-<a id="reading"></a>
+The next layers colour each ribbon by the identity of its alignment and each backbone arrow by accession. The four backbone colours are reused across the other views.
 
-## Follow the evidence {#reading}
-
-Find MT108731.1 and MT118296.1 by their backbone colours. One recorded HSP joins 26,298–51,139 bp on the first to 7,121–31,959 bp on the second. The band ends span these intervals. Its fill gives percent identity. The separate Strand legend describes the arrow on each CDS.
-
-Compare the arrow of one CDS with the numbered ticks on its own backbone. Two references are reversed for display. Their original coordinates and biological strands can still be read from the input. Curvature and routing change the path between the endpoints.
+{{snippet:case-chord:drawing}}
 
 <a id="small-example"></a>
 
-## Try a smaller example {#small-example}
+## Place ribbons, arrows and names {#layers}
 
-Trace a schematic interval pair between A and B in the [one-ribbon example](multi-sequence-links.md). Use the same reading technique to follow a recorded HSP in the full figure above.
+The plot draws ribbons before sequence arrows. Ribbon fill maps to percent identity. The gene layer is named `genes`, so its separate fill scale can use strand and its text can attach by feature ID. For the two nearby labels at the start of each of two references, the code places the earlier name to the left of its anchor and the later name to the right.
 
-{{preview:first-chord}}
+{{snippet:case-chord:labels}}
 
-<a id="inputs"></a>
+<a id="reading"></a>
 
-## Source records and display choices {#inputs}
+On the finished plot, the ribbon from MT108731.1 at 26,298–51,139 bp meets MT118296.1 at 7,121–31,959 bp. Read its fill against the identity legend and each nearby CDS arrow against the strand legend.
 
-The public script reads `flagship_comparison_example$chord`. It draws four complete reference lengths, 12 HSPs and 20 CDS. The source selection kept HSPs at least 900 bp long with identity of at least 75%, then selected up to three of the longest for each pair. Each selected CDS retains its source strand.
+## Complete code and figure {#map}
 
-[Selection script](../../data-raw/generate_flagship_data.R) · [Input files and checksums](../../data-raw/flagship-data-sources.tsv)
+Run the complete code in a fresh R session with ggchord 0.50.0. The figure shown below uses a 12 × 10 in canvas at 144 dpi.
+
+{{example:case-chord}}

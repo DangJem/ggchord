@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6c15d0f90a4fb8458bfbcb6e32177a440dbc2694484f15bb76110069e510c1aa",
+  "source_sha256": "0f8135506544d487750009046d08d5e1f13b888b4980682aab8920a3d6b0286a",
   "blocks": {
     "0": {
       "source_sha256": "a745e0e1133a01bca51be55f24efdc0385e48b3c9c07c79d030401fbfdd09aa3",
@@ -12,14 +12,14 @@
       "translation": "## 从一张图追溯来源 {#sources}\n"
     },
     "3": {
-      "source_sha256": "e51cacf087acf234ca1509961289cf73efecf3b03596db37347e39dcd4915601",
+      "source_sha256": "18eb2442241746bbc89000f81faa974c73ffe6cb3b1d33ebe56ef474fcaab3f9",
       "status": "reviewed",
-      "translation": "从[图库](gallery.md)选一张完整图并下载 R 脚本。案例列出随包数据对象及使用的子集。[输入清单与校验和](../../data-raw/flagship-data-sources.tsv)标明完整案例使用的文件，[数据选取脚本](../../data-raw/generate_flagship_data.R)记录过滤与排序。其他教程输入可查[教学数据来源](../../data-raw/website-data-sources.tsv)。\n"
+      "translation": "从[图库](gallery.md)打开一张完整图。每个案例说明使用哪个数据对象、选取了哪些观测，以及这些观测怎样变成图上的标记。例如，[四基因组比对点图](case-dotplot.md)绘制输入中全部 HSP，同时标出没有记录和有记录的单元格。\n"
     },
     "4": {
-      "source_sha256": "0a6b074e89464639a927d4f0ea074bb4569aac43e14877fe9eca59f57e8a8218",
+      "source_sha256": "3c533ef09f0bb828abe4886a549b36696f600766257fc6c1b56b7d041172189c",
       "status": "reviewed",
-      "translation": "[图稿与数据来源](../ASSET-SOURCES.md)列出 ggchord 原画以及网站资产的来源和许可证。[配套包源码](../../)包含示例所用的代码及随包安装的质粒绘图配方。\n"
+      "translation": "[图稿与数据来源](../ASSET-SOURCES.md)列出 ggchord 原画以及网站资产的来源与许可证。[pUC19 案例](case-circular.md)说明如何将一条参考的记录画成圆图。\n"
     },
     "6": {
       "source_sha256": "8f478006d6c9316fdc310b2ce96dd06b2b825de1287e543a48a128c6dd1899f0",

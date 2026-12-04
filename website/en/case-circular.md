@@ -1,33 +1,31 @@
 Read the 2,686 bp pUC19 circle from the backbone outwards. Nine feature intervals and the restriction annotations share this complete circular reference.
 
-<a id="map"></a>
+## Choose a complete circular reference {#inputs}
 
-## Full figure and R download {#map}
+The selected entry contains nine feature intervals and 39 cut observations at 33 distinct labelled boundaries. The same recipe draws the other twelve maps in the [plasmid catalogue](plasmid-catalog.md).
 
-The full-size figure uses 10 × 8 in at 110 dpi. Open the image to read the labels, or run its script with the [matching package](../../) to reproduce the plotted object.
+The pUC19 entry keeps the complete molecule, its feature intervals, cut observations and independent primer records in separate tables. The recipe registers the complete reference before placing the intervals. The feature layer uses the recorded category and strand to draw bodies; the label layer anchors names to the feature layer by ID.
 
-{{example:case-circular}}
+{{snippet:case-circular:inputs}}
 
-<a id="reading"></a>
+In the map recipe this layer uses the feature shape and colour recorded for each interval. The named layer keeps the placed geometry available when the labels are added later.
 
-## Follow the evidence {#reading}
-
-Locate the reverse-strand lacZα CDS from 146 to 469 bp. Compare its arrow and label with the other annotations. Feature tracks make room for overlapping intervals. Each bound label still refers to its own feature when it is moved away from the body.
-
-Follow an outer callout back to its cut boundary. The 39 recorded observations occupy 33 distinct labelled boundaries. Several enzyme names can share one callout. The file’s nine annotated intervals include a primer-binding feature; the separate reference-primer table contains zero observations.
+{{snippet:plasmid-recipe:feature-layer}}
 
 <a id="small-example"></a>
 
-## Try a smaller example {#small-example}
+## Group labels at coincident boundaries {#layers}
 
-The [single-sequence guide](circular.md) uses a 100 bp teaching ring to show where the backbone starts and which way it runs. The [catalogue](plasmid-catalog.md) applies the complete pUC19 drawing recipe to twelve other recorded references.
+For a callout, the recipe chooses the top-strand cut when available and otherwise the bottom-strand cut. It groups names by reference and boundary, storing the contributing site IDs. The cut layer still draws the original observations. A merged text label thus reports several observations at one place.
 
-{{preview:puc-backbone}}
+{{snippet:plasmid-recipe:site-labels}}
 
-<a id="inputs"></a>
+<a id="reading"></a>
 
-## Source records and display choices {#inputs}
+On the map, the reverse-strand lacZα arrow spans 146–469 bp. Its label stays bound to that arrow even where nearby features occupy separate lanes. In the outer ring, each cut label points back to one boundary, so several enzyme names can share a leader.
 
-The downloaded script selects `flagship_circular_example$references[["pUC19"]]` and calls the [installed map recipe](../../inst/examples/plasmid-map.R). The recipe exposes the public layer calls for features, cuts and primers. Features include their original strands and any segments; source cut boundaries stay distinct from the recorded start of recognition.
+## Complete code and figure {#map}
 
-[Selection script](../../data-raw/generate_flagship_data.R) · [Input files and checksums](../../data-raw/flagship-data-sources.tsv)
+Run the complete code in a fresh R session with ggchord 0.50.0. The figure shown below uses a 10 × 8 in canvas at 110 dpi. The full map recipe is included so you can follow the drawing from the backbone to the outer callouts.
+
+{{example:case-circular}}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check registered pages, historical addresses and downloads on a running local preview."""
+"""Check registered pages, historical addresses and example figures on a running local preview."""
 import argparse
 import json
 from pathlib import Path
@@ -25,9 +25,9 @@ def main():
         parser.error('A loopback preview URL is required')
     site = args.site.resolve()
     urls = {p.relative_to(site).as_posix() for p in site.rglob('*.html')}
-    urls.add('assets/ggchord-source.zip')
     urls.update(read(ROOT/'website/historical-pages.json'))
-    urls.update(record['file'] for record in read(site/'assets/examples.json'))
+    for row in read(site/'reference-output.json')['topics'].values():
+        urls.update('assets/reference-examples/'+name for name in row['figures'])
     urls.update('assets/handbook/'+key+'.png' for key in read(site/'assets/handbook/rendered.json'))
     errors = []
     for path in sorted(urls):

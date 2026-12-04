@@ -12,6 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import ROOT
+from .example_text import localize_r
 
 SOURCE = ROOT / 'website/reference-manual'
 ASSETS = ROOT / 'website/assets'
@@ -22,7 +23,7 @@ LABELS = {
         usage='Usage', arguments='Arguments', flexible='[Flexible parameter]',
         purpose='Description', value='Return value', details='Behavior', errors='Errors',
         roles='Data roles and aesthetics', examples='Examples', related='See also',
-        source='Native ggplot2', download='Download example', filter='Filter by function name or purpose',
+        source='Native ggplot2', filter='Filter by function name or purpose',
         console='Console output', figure='Plot from the example for',
         more_examples='Examples for other functions', member_rules='Rules for specific functions',
         upstream='Native ggplot2 tools',
@@ -31,7 +32,7 @@ LABELS = {
         usage='调用形式', arguments='参数', flexible='【支持灵活参数】',
         purpose='说明', value='返回值', details='行为规则', errors='错误与限制',
         roles='数据角色与视觉映射', examples='示例', related='相关接口',
-        source='原生 ggplot2', download='下载示例', filter='按函数名或用途筛选',
+        source='原生 ggplot2', filter='按函数名或用途筛选',
         console='控制台输出', figure='示例绘图',
         more_examples='其他函数的示例', member_rules='各函数的具体规则',
         upstream='原生 ggplot2 工具',
@@ -218,7 +219,7 @@ def prepare_examples(structure):
     return scripts
 
 
-def prune_example_downloads(folder, keep):
+def prune_reference_assets(folder, keep):
     for pattern in ('*.R', '*-[0-9][0-9].png'):
         for path in folder.glob(pattern):
             if path.name not in keep:
@@ -232,41 +233,38 @@ def render_examples(assets, structure):
         inputs = staging / 'inputs.json'
         generated = staging / 'output'
         write_json(inputs, dict(topics={
-            name: dict(signature=invocation(topic), example=scripts[name])
+            name: dict(signature=invocation(topic), sources={lang: localize_r(scripts[name], lang) for lang in LOCALES})
             for name, topic in structure['topics'].items()}))
         subprocess.run(['Rscript', '--vanilla', 'tools/website/render-reference-examples.R',
                         str(inputs), str(generated)], cwd=ROOT, check=True)
         results = read(generated / 'results.json')
         folder = assets / 'reference-examples'
-        for name, source in scripts.items():
-            write(folder / f'{name}.R', source)
-        figures = {figure for entry in results['topics'].values() for figure in entry['figures']}
-        prune_example_downloads(folder, figures | {f'{name}.R' for name in scripts})
+        folder.mkdir(parents=True, exist_ok=True)
+        figures = {figure for entry in results['topics'].values()
+                   for step in entry['steps'] for figure in step['figures']}
+        prune_reference_assets(folder, figures)
         for figure in figures:
             shutil.copy2(generated / figure, folder / figure)
     return results
 
 
-def example_output(rendered, name, titles, width, height):
-    blocks = []
-    if rendered['console']:
-        blocks.append(f'<figure class="data-output"><figcaption>{titles["console"]}</figcaption>'
-                      f'<pre class="downlit"><code>{html.escape(rendered["console"])}</code></pre></figure>')
-    for index, figure in enumerate(rendered['figures'], 1):
-        caption = f'{titles["figure"]} {name}()'
-        if len(rendered['figures']) > 1:
-            caption += f' ({index})'
-        blocks.append(f'<figure class="documentation-figure"><img loading="lazy" '
-                      f'src="../../assets/reference-examples/{figure}" alt="{html.escape(caption, quote=True)}" '
-                      f'width="{width}" height="{height}"><figcaption>{html.escape(caption)}</figcaption></figure>')
-    return ''.join(blocks)
-
-
-def example_content(output, name, titles):
+def example_content(output, name, lang):
     rendered = output['topics'][name]
-    return (snippet(rendered['example'], 'r', titles['examples']) +
-            f'<a href="../../assets/reference-examples/{name}.R" download>{titles["download"]}</a>' +
-            example_output(rendered, name, titles, output['width'], output['height']))
+    titles = LABELS[lang]
+    blocks = [f'<div class="reference-example" id="source-{name}">']
+    for step in rendered['steps']:
+        blocks.append(snippet(step['code'][lang], 'r', titles['examples']))
+        if step['console']:
+            blocks.append(f'<figure class="data-output"><figcaption>{titles["console"]}</figcaption>'
+                          f'<pre class="downlit"><code>{html.escape(step["console"])}</code></pre></figure>')
+        for figure in step['figures']:
+            caption = html.escape(f'{titles["figure"]} {name}()', quote=True)
+            image = '../../assets/reference-examples/' + figure
+            blocks.append(f'<figure class="documentation-figure"><a class="figure-link" href="{image}" '
+                          f'data-code-url="#source-{name}"><img loading="lazy" src="{image}" alt="{caption}" '
+                          f'width="{output["width"]}" height="{output["height"]}"></a>'
+                          f'<figcaption>{caption}</figcaption></figure>')
+    return ''.join(blocks) + '</div>'
 
 
 def example_search(url, name, title, anchor, lang, note):
@@ -359,7 +357,7 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
         lead = markdown(example_note, pandoc) if example_note else ''
         alias = anchors(['example-' + name]) if prefix else ''
         examples[name] = section(example_id, note['title'],
-                                 alias + lead + example_content(output, name, titles), level=3)
+                                 alias + lead + example_content(output, name, lang), level=3)
         search.append(example_search(url, name, note['title'], example_id, lang,
                                      example_note or text['intro']))
         search.append(dict(url=f'{url}#api-{name}', title=f'{name}() — {text["title"]}',
@@ -612,7 +610,7 @@ def prepare(root, pandoc):
                 if text['errors']:
                     add('errors', markdown(text['errors'], pandoc))
                 example_note = markdown(text['example_setup'],pandoc) if text['example_setup'] else ''
-                add('examples', example_note + example_content(output, name, titles))
+                add('examples', example_note + example_content(output, name, lang))
                 search.append(example_search(url, name, titles['examples'], prefix + 'ref-examples',
                                              lang, text['example_setup'] or text['intro']))
                 add('related', '<ul>' + ''.join(f'<li>{topic_link(target, owners)}</li>' for target in shared['related']) + '</ul>')
@@ -634,8 +632,11 @@ def prepare(root, pandoc):
         'topics': list(structure['topics']), 'deployment': 'local output',
     })
     write_json(root / 'reference-output.json', {
-        'status': 'passed', 'topics': {name: {'console': entry['console'], 'figures': entry['figures']}
-                                     for name, entry in output['topics'].items()},
+        'status': 'passed', 'topics': {
+            name: dict(steps=[{key: value for key, value in step.items() if key != 'code'}
+                              for step in entry['steps']],
+                       figures=[figure for step in entry['steps'] for figure in step['figures']])
+            for name, entry in output['topics'].items()},
     })
     return pages, search_by_language
 
@@ -689,7 +690,7 @@ def write_family_redirects(root, families):
                       f'<body><a href="{fallback}">{name}()</a></body></html>')
 
 
-def build(root, write_package_download):
+def build(root):
     root = root.resolve()
     pandoc = shutil.which('pandoc')
     if not pandoc:
@@ -700,7 +701,6 @@ def build(root, write_package_download):
         subprocess.run(['Rscript', '--vanilla', 'tools/website/parameter-directory.R', str(ROOT),
                         str(stage/'parameter-directory.json')], cwd=ROOT, check=True)
         pages, searches = prepare(stage, pandoc)
-        write_package_download(stage/'assets')
         render_articles(stage, pages, navigation_site=root)
         manifest = read(stage/'api-reference-manifest.json')
         write_family_redirects(stage, manifest['families'])
@@ -744,7 +744,7 @@ def build(root, write_package_download):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, dest)
         generated = stage/'assets/reference-examples'
-        prune_example_downloads(root/'assets/reference-examples', {path.name for path in generated.iterdir()})
+        prune_reference_assets(root/'assets/reference-examples', {path.name for path in generated.iterdir()})
     print(f'Built {len(manifest["topics"])} API entries in {len(manifest["families"])} families per language at {root}')
 
 

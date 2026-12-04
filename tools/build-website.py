@@ -10,12 +10,11 @@ import shutil
 import subprocess
 import time
 import tempfile
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from site_cache import Cache, runtime, key as cache_key, shell_inputs
-from website.search import complete_examples, search_records
+from website.search import search_records
 from website.source_links import tracked_paths
 from website import ROOT
 from website.handbook import WEB, expand, manifest
@@ -24,7 +23,7 @@ from website.reference_manual import (build as build_api_reference, prepare as p
 from website.registry import pages
 
 PAGES = pages()
-DATA_DOWNLOADS = ('website-data-sources.tsv', 'flagship-data-sources.tsv', 'generate_flagship_data.R')
+DATA_SOURCES = ('website-data-sources.tsv', 'flagship-data-sources.tsv')
 
 class PageText(__import__('html.parser',fromlist=['HTMLParser']).HTMLParser):
     def __init__(self,text):
@@ -44,7 +43,7 @@ class PageText(__import__('html.parser',fromlist=['HTMLParser']).HTMLParser):
         if not self.ignored:self.parts.append(data)
 
 def public_files(paths):
-    """Select regular, repository-owned downloads without following local symlinks."""
+    """Select regular, repository-owned files without following local symlinks."""
     tracked = tracked_paths()
     for path in sorted(set(paths)):
         relative = path.relative_to(ROOT)
@@ -54,29 +53,6 @@ def public_files(paths):
             raise ValueError(f'Expected a regular repository file at {relative}')
         if path.is_file():
             yield path
-
-
-def copy_source_downloads(assets):
-    source = ROOT/'R'
-    for path in public_files(source.rglob('*')):
-        target = assets/'source'/path.relative_to(source)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(path, target)
-    write_package_download(assets)
-
-
-def write_package_download(assets):
-    # The local manual may describe a checkout newer than the published package.
-    # Ship the installable inputs from the same working tree as its examples.
-    package = [ROOT / name for name in ('DESCRIPTION', 'NAMESPACE', 'LICENSE', 'LICENSE.md')]
-    package += list((ROOT/'man').glob('*.Rd'))
-    for folder in ('R', 'data', 'inst', 'src'):
-        package.extend((ROOT/folder).rglob('*'))
-    with ZipFile(assets/'ggchord-source.zip', 'w') as archive:
-        for path in public_files(package):
-            member = ZipInfo('ggchord/' + path.relative_to(ROOT).as_posix())
-            member.external_attr = 0o100644 << 16
-            archive.writestr(member, path.read_bytes(), compress_type=ZIP_DEFLATED)
 
 
 def render_handbook_examples(assets):
@@ -111,7 +87,7 @@ def render_source_snapshot():
         'tools/render-website.R', 'tools/finalize-website.R',
         'tools/website-dependencies.R', 'tools/check-documentation.py', 'tools/site-audit/check-built.py',
         'tools/sync-website-languages.py', 'man/figures/logo.png', 'man/figures/logo.svg'])
-    files.update(ROOT/'data-raw'/name for name in DATA_DOWNLOADS)
+    files.update(ROOT/'data-raw'/name for name in DATA_SOURCES)
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(files)}
 
@@ -138,7 +114,7 @@ def main():
     if args.reference_only:
         if args.publication:
             parser.error('--reference-only builds a local preview')
-        build_api_reference(ROOT/'.site', write_package_download)
+        build_api_reference(ROOT/'.site')
         return
     os.environ['TZ'] = 'UTC'
     preview = ROOT / '.site'
@@ -208,16 +184,13 @@ def build_site(out, args):
     for row in json.loads((WEB/'home-previews.json').read_text()):
         source = ROOT/row['file']
         shutil.copy2(source, assets/source.name)
-    for name in DATA_DOWNLOADS:
+    for name in DATA_SOURCES:
         shutil.copy2(ROOT/'data-raw'/name, assets/name)
-    shutil.copy2(ROOT/'inst/examples/plasmid-map.R', assets/'plasmid-map.R')
     shutil.copy2(ROOT/'NEWS.md', assets/'NEWS.md')
     shutil.copy2(WEB/'ASSET-SOURCES.md', assets/'ASSET-SOURCES.md')
-    copy_source_downloads(assets)
     subprocess.run(['Rscript', '--vanilla', 'tools/website/parameter-directory.R',
                     str(ROOT), str(out/'parameter-directory.json')], cwd=ROOT, check=True)
     render_handbook_examples(assets)
-    complete_examples(assets)
     input_hashes = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                     for path in sorted((WEB/'examples').glob('*.R'))}
     assert_render_source_snapshot(render_snapshot, input_hashes)

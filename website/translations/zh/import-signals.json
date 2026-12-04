@@ -1,5 +1,5 @@
 {
-  "source_sha256": "29fd96f9083b8f246ace309653dd93faa100cf0dfaf3e9227717ee410c51ae45",
+  "source_sha256": "0412e52305b8055d53c50a42b5f3467301e385a329f608681dc2baab5405b162",
   "blocks": {
     "0": {
       "source_sha256": "13ae3c4333e776a7d5af15e5244175b0f9e1be24e1233ea75cf89e07e2901f7f",
@@ -37,26 +37,31 @@
       "translation": "参考序列 A 长 15 bp。区间 2–6 和 5–9 合起来覆盖第 2 至 9 位，所以窗口 1–10 有 8 个不同的碱基被覆盖，覆盖比例为 8/10。区间 12–14 在末窗 11–15 中覆盖 3 个碱基，比例为 3/5。\n"
     },
     "10": {
+      "source_sha256": "c545dd79f36fb141ad7b0636bbef96b6a936d7a9fa2cbcf4b04207033a3239f5",
+      "status": "reviewed",
+      "translation": "把这里的比例与上方的 GC 百分比对照：pUC19 的 GC 已由文件给出；这里 A 的输入只给区间，由统计层计算不同碱基被覆盖的比例。若把重叠部分重复计入，第一个窗口中会得到十次覆盖，实际只涉及八个不同碱基。\n"
+    },
+    "11": {
       "source_sha256": "88e8f7639f8412cf0c0748d2909049f0c98f676a0a150298f8ea61169c6b8489",
       "status": "reviewed",
       "translation": "## 在同一标度上比较目标序列 {#domains}\n"
     },
-    "11": {
+    "12": {
       "source_sha256": "d4ab71b367d3cf9d99a2d69c3b20250131ed425708abc07558f3e6cf8329678b",
       "status": "reviewed",
       "translation": "把上面三个区间的目标标为 B，再为目标 C 添加一个 1–3 bp 的区间，按目标分别作图。在相同的 0–1 刻度上，B 在两个窗口的覆盖比例为 0.8 和 0.6，C 为 0.3 和 0。\n"
     },
-    "13": {
+    "14": {
       "source_sha256": "ec7aae7bb9ec071b0642cbdaff62a636aac39ea5a6296e6eb366aa98faa30ec5",
       "status": "reviewed",
       "translation": "## 查验分母和贡献记录 {#members}\n"
     },
-    "14": {
+    "15": {
       "source_sha256": "6ac846dc4d2d72846eb9e1718d7c4fc5b7cfb71f63f2be00e71f18f8e7f40640",
       "status": "reviewed",
       "translation": "在指定图层的统计结果中查看 `covered`、`denominator` 和 `source_rows`。第 1、2 行共同形成首窗的 8/10，第 3 行形成末窗的 3/5。若要统计重复覆盖的次数，可查看平均深度。\n"
     },
-    "16": {
+    "17": {
       "source_sha256": "82c0c772d82318562fd76476d1a4b3478cf9f64911b135f1fe01ba90ee50efbf",
       "status": "reviewed",
       "translation": "[追踪五个阶段](diagnostics.md) · [选择实际输出尺寸](output.md)\n"

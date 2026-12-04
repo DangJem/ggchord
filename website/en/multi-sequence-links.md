@@ -1,19 +1,23 @@
-A connection row identifies two references and one interval on each. These illustrative pairs let you compare a ribbon with a line between two derived points. [Inspect real alignment evidence](evidence-operations.md#validate).
+A ribbon answers “which span on A corresponds to which span on B?” A line answers “which position on A is paired with which position on B?” Decide which question the input can answer before you choose the geometry.
 
 ## Keep both interval spans {#intervals}
 
-Follow the ribbon from A at 20–40 bp to B at 30–50 bp. Read both reference names together with their four bounds.
+Read one row from left to right. `qaccver` and `saccver` identify the two reference sequences. `qstart` and `qend` bound the query interval on A, and `sstart` and `send` bound the subject interval on B. The coordinates are one-based and include both ends. On the circle below, follow one edge of the ribbon from A to B, then the other edge to read the full span.
 
 {{example:first-chord}}
 
-Add a second row linking A at 70–75 bp to B at 10–15 bp. Its six-base span on either side makes it narrower than the first ribbon, which covers 21 bases per side.
+The first figure uses arcs to locate one pair. To compare two widths side by side, switch to straight, parallel rows with `coord_collinear()`. Keep the same reference lengths and first record. Add A 70–75 bp paired with B 10–15 bp. The first ribbon spans 40 − 20 + 1 = 21 bases on A and 21 on B; the second spans six at either end. Each end takes its width from its own interval. The space between the rows has no sequence coordinate. Two bands represent two records even where their paths cross.
 
 {{example:paired-ribbons}}
 
-## Join the midpoints of the same observations {#points}
+## Join positions on the same references {#points}
 
-Average each interval's start and end, rounding down. `geom_link_line()` joins `qpos` to `spos`. This gives 30 → 40 for the first row and 72 → 12 for the second. The original table retains the widths.
+For a pair of measured sites, supply their positions directly as `qpos` and `spos`. Here we use the lower of the two middle bases for an even-length interval. The midpoints of the first pair are 30 and 40. The second pair has midpoints 72.5 and 12.5, so the plotted positions are 72 and 12. The point table prints these four values explicitly.
 
 {{example:link-midpoints}}
 
-Continue to [labels, fill and legends](styling.md). For a repeated reference, [choose the display instance](multi-sequence-layout.md#instances) at each endpoint.
+Try to recover the original 21 bp and 6 bp widths from the lines alone. Each line preserves a single location on either side, so recovering a width requires the interval table. If your file already reports point coordinates, use those measured positions directly.
+
+## Read the direction and identity of a connection {#evidence}
+
+For a real alignment, read its query and subject strands from the record. A crossing on the page can change simply by reversing a displayed backbone. For percent identity, map the recorded value to a [ribbon fill scale](styling.md). For several matches merged into one envelope, [inspect the contributing records](evidence-operations.md#validate). When the same reference occurs in several windows, [select the display instance](multi-sequence-layout.md#instances) at each end.

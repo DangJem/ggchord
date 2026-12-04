@@ -3,13 +3,12 @@ library(ggplot2)
 library(dplyr)
 library(scales)
 
+# @section inputs
 comparison <- flagship_comparison_example$sankey
 # Stable entity keys let the selected names follow their own CDS arrows.
-identify_genes <- function(records) {
-  records |> mutate(feature_id = paste(accver, start, end, strand, sep = "/"), label = anno)
-}
-genes <- identify_genes(comparison$features)
-labels <- identify_genes(comparison$labels)
+genes <- comparison$features |>
+  mutate(feature_id = paste(accver, start, end, strand, sep = "/"))
+# @section palette
 sequence_colours <- c(
   "MT108731.1" = "#E64B35", "MT118296.1" = "#233E4A",
   "OQ646790.1" = "#269B82", "OR222515.1" = "#D59B17"
@@ -17,11 +16,13 @@ sequence_colours <- c(
 strand_colours <- c("+" = "#CE1536", "-" = "#346B9D", "." = "#8291A6")
 
 overview <- ggchord(comparison$seq_data) +
+# @section drawing
   geom_link_ribbon(aes(fill = pident), data = comparison$adjacent_links, avoid = "smooth",
     alpha = 0.50) +
   geom_link_ribbon(aes(fill = pident), data = comparison$cross_links, avoid = "smooth",
     alpha = 0.33, colour = "#547568", linewidth = 0.28) +
   geom_seq_arrow(aes(colour = accver), linewidth = 1.1) +
+# @section detail
   geom_gene(
     aes(fill = strand, position_offset = case_when(
       strand == "+" ~ 2.1, strand == "-" ~ -2.1, TRUE ~ 0
@@ -43,15 +44,17 @@ overview <- ggchord(comparison$seq_data) +
     plot.margin = margin(10, 14, 10, 14))
 
 # Each display column points its CDS names away from the ribbons.
+# @section labels
 column_labels <- lapply(c("left", "right"), function(column) {
-  rows <- labels |> mutate(instance_id = paste(column, accver, sep = ":"))
-  geom_gene_label(aes(label = label), data = rows, anchor_layer = "genes", anchor = "tail",
+  rows <- genes |> mutate(instance_id = paste(column, accver, sep = ":"))
+  geom_gene_label(aes(label = anno), data = rows, anchor_layer = "genes", anchor = "tail",
     hjust = if (column == "left") 1 else 0, size = 3.25,
     segment_colour = "#767A73", segment_linewidth = 0.18,
     label_layout = layout_label_repel(arrangement = "local", orientation = "horizontal",
       side = if (column == "left") "negative" else "positive",
       offset = 7, padding = 1, fit = "wrap", wrap = 22, max_lines = 3))
 })
+# @section sequence-labels
 sequence_labels <- function(size = 3.9) {
   lapply(c("left", "right"), function(column) {
     left <- column == "left"

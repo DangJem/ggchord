@@ -23,7 +23,9 @@ python3 tools/sync-website-languages.py --check
 
 检查会指出缺译、校对所依据的原文已变，以及直接修改生成文件等问题。两种语言共用代码、指令、图像标识、导航标识、链接目标和显式章节锚点。翻译时应保持标题层级和表格列一致。
 
-在每个可下载的绘图简例中，直接用图层接受的列写出所需的几行数据，说明单位，并标明哪些值用于示意。讲读取或计算时，保留相应操作。摘录真实记录时，给出出处并保留其坐标、链向与字符。完整的数据选择和排版样式可链接到完整案例。
+在每个绘图简例中，直接用图层接受的列写出所需的几行数据，说明单位，并标明哪些值用于示意。讲读取或计算时，保留相应操作。摘录真实记录时，给出出处并保留其坐标、链向与字符。完整的数据选择和排版样式可链接到完整案例。
+
+R 代码的注释先用英语撰写，再把每条注释及其校对后的汉语译文登记到 `website/r-comments-zh.json`。渲染器只替换注释。要分段说明完整案例，在脚本中用单独一行 `# @section inputs` 标记片段，再在正文中插入 `{{snippet:case-chord:inputs}}`。结尾用 `{{example:case-chord}}` 展示完整可运行代码和结果。
 
 ## 导入完整的校对稿
 
@@ -46,7 +48,7 @@ python3 tools/sync-website-languages.py --reviewed-content home.json /tmp/home-r
 
 API 参考说明本地源码的公开接口及其分类。先编辑 `website/reference-manual/en.json` 中的英语正文，再校对 `website/reference-manual/zh.json` 中的对应译文，并在汉语文件中登记已校对英语源的 SHA-256。共用的 `structure.json` 保存调用形式、参数与角色名称、示例和关联链接。两种语言共用代码和锚点。原生分面页面链接到 ggplot2 官方文档。
 
-每个多函数族共用一页用法和参数说明，并解释如何选择其中的函数。在 `structure.json` 中用 `featured_examples` 指定优先展示的示例，同节中其他成员的脚本也能直接定位。在 `example_fixtures` 中按准备顺序列出共享数据块，需要额外加载的包写入 `example_packages`。页面代码、下载脚本和渲染结果均来自同一份脚本。
+每个多函数族共用一页用法和参数说明，并解释如何选择其中的函数。在 `structure.json` 中用 `featured_examples` 指定优先展示的示例，同节中其他成员的脚本也能直接定位。在 `example_fixtures` 中按准备顺序列出共享数据块，需要额外加载的包写入 `example_packages`。各项结果紧随产生它的代码。读者可以复制完整示例，其中包括输入数据。
 
 运行下列命令可独立核对和构建 API 参考章节。
 
@@ -55,7 +57,7 @@ python3 tools/check-documentation.py --reference-only
 python3 tools/build-website.py --reference-only
 ```
 
-本地英语入口为 `.site/en/reference/index.html`，对应汉语入口位于 `.site/zh/reference/`。API 参考沿用工具书的 pkgdown 模板、导航和外观设置。构建器运行页面提供下载的 R 脚本，在双语页面显示相同的图形和控制台输出，并用同一检出版本的包源码刷新 `.site/assets/ggchord-source.zip`。示例运行器使用 downlit、ragg、png 和读取器的可选依赖 rtracklayer、VariantAnnotation、Biopython 及 MUMmer 的 `show-coords`。如果解码器安装在默认搜索路径之外，可以设置 `GGCHORD_PYTHON` 或 `GGCHORD_SHOW_COORDS` 指定位置。
+本地英语入口为 `.site/en/reference/index.html`，对应汉语入口位于 `.site/zh/reference/`。API 参考沿用工具书的 pkgdown 模板、导航和外观设置。构建器运行页面展示的示例，在双语页面显示相同的图形和控制台输出。示例运行器使用 downlit、ragg、png 和读取器的可选依赖 rtracklayer、VariantAnnotation、Biopython 及 MUMmer 的 `show-coords`。如果解码器安装在默认搜索路径之外，可以设置 `GGCHORD_PYTHON` 或 `GGCHORD_SHOW_COORDS` 指定位置。
 
 ## 更新函数帮助、包 README 或离线教程
 
