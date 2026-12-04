@@ -1,5 +1,5 @@
 {
-  "source_sha256": "59656b04423070e9c71daddcf5c3a0754889105d747586a804373762737c3fc7",
+  "source_sha256": "71169e11113024787271a355bd6b0624fb25ddf0c7f6ca0ee573998cfc55e0dd",
   "blocks": {
     "0": {
       "source_sha256": "a55f449562db6b20c9e93a314c697d51aab7a3ec64634cff53f4c8507e832cc2",
@@ -16,27 +16,37 @@
       "status": "reviewed",
       "translation": "三个区间在 24 和 32 bp 附近相继重叠。保留三个图形，给第一和第三个区间加上标签。沿两条引线可以认出各自的图形，中间的特征也占用了一条通道。\n"
     },
-    "4": {
+    "3": {
+      "source_sha256": "21c23362cbb2d866d131f9bf617af5da9afe898c0a8032e06797d19900c3429d",
+      "status": "reviewed",
+      "translation": "放置文字之前，先看名称筛选保留了哪几行。原来的三个区间仍然全部保留，稍后用来绘制特征本体。\n"
+    },
+    "5": {
+      "source_sha256": "12a055711842ea63c4e9b33ac886e59aff696e115ff94a6e433b9306872c5b6c",
+      "status": "reviewed",
+      "translation": "画出全部三个特征，只标出这两个名称，再沿引线核对它们分别指向哪个区间。\n"
+    },
+    "7": {
       "source_sha256": "98906d7d57121b2934012d7b6a3e44e10a6a49a2b28b412af1b2c8067d0b0722",
       "status": "reviewed",
       "translation": "## 按原尺寸读完整图 {#full}\n"
     },
-    "5": {
+    "8": {
       "source_sha256": "6f5440fe7f9b3882cdc196554de00f44f168d5d011943d79305cc67dcf56c0f1",
       "status": "reviewed",
       "translation": "[pUC19 完整案例](case-circular.md)展示九条区间注释以及选取的限制性位点。可以分别找出一个短特征、一个圈内标签及一组相邻切口。共用边界的酶可以共用一条标注，源记录仍保留各自的名称。\n"
     },
-    "6": {
+    "9": {
       "source_sha256": "60a5d686c6e16afa6db8d5faa73c492c85f56e5dd37a6fe8bd9e352027a39b1d",
       "status": "reviewed",
       "translation": "## 按目标尺寸检查拥挤区 {#size}\n"
     },
-    "7": {
+    "10": {
       "source_sha256": "d17ca486e498f38e765503512ccc443cd04bc8ac6afd8f9ebb76339e34614926",
       "status": "reviewed",
       "translation": "检查最宽标签、到骨架的间隔及圈内相邻通道之间的空间。按目标设备尺寸运行 `diagnose_ggchord()`，可查找未放下的注释。先追踪所属对象，再调整标签优先级、允许区域或画布。直接缩放截图会沿用原有排版；设备、字体或尺寸改变时需重新测量原图。\n"
     },
-    "8": {
+    "11": {
       "source_sha256": "e55a800a10d21f3f5a1f000eb80028e5c577c238da2977063b95f31ed092ee81",
       "status": "reviewed",
       "translation": "可以在[十三张质粒图谱](plasmid-catalog.md)中比较另一条参考，或按[输出指南](output.md)保存当前图形。\n"

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8b19c0d0c976a2ff2cda2f27475b45aeff76959297a916bf3d2a018476190e18",
+  "source_sha256": "4703633b79b9548dda996ca5d1993f1a1809bbd2148154f804092daf5ab9ca13",
   "blocks": {
     "0": {
       "source_sha256": "1e82af194d554254781d5a629cbe2a5e523763f77886a8f52c47136536c77fd1",
@@ -31,12 +31,22 @@
       "status": "reviewed",
       "translation": "回到 A 和 B 两条序列。基因箭头有正负链之分，连带记录的则是一致性百分比，这里是 95% 和 80%。先选一个基因名字。特征 ID（`g1` 或 `g2`）把名字连到具体的箭头上。对照链向图例读出箭头的填色；看连带时则改用一致性图例。\n"
     },
-    "9": {
+    "8": {
+      "source_sha256": "ec00d1e54f6482d4b8903646cbbbe764e6dbf3ca1a66c2527de9f812168c9014",
+      "status": "reviewed",
+      "translation": "先只给连接带配置填充标度，对照图例读出两个一致性数值。两条参考骨架指出这些匹配落在什么地方。\n"
+    },
+    "10": {
+      "source_sha256": "0ab77a1c8ae5be5480ffcf6649febe3db60641d7d9bc93b9450d6ee49b5a2eff",
+      "status": "reviewed",
+      "translation": "接下来，在刚保存的图上加基因层，把填充映射到链方向，并把名称连到各自的箭头。完整示例可以对照新增的分类图例和原有的连续图例。\n"
+    },
+    "12": {
       "source_sha256": "e321212732abde05fe9f679b58170a3ee51b826df5d4ea6ca8ff34777b32398d",
       "status": "reviewed",
       "translation": "代码分别给基因层和连带层取了名字。每次调用 `scale_for()` 都指向其中一个具名图层，于是正负链可以各用一种颜色，一致性则可以用连续的色阶表示。读者可以在同一张图中分别查回这两种观测。\n"
     },
-    "10": {
+    "13": {
       "source_sha256": "a559d350235cc2a2bdf90abd0a82d371731ceedebed5bd228b6d65d65bcee2dd",
       "status": "reviewed",
       "translation": "接着调整[序列顺序和显示方向](multi-sequence-layout.md)，颜色所代表的数据含义仍然相同。\n"

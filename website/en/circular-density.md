@@ -4,6 +4,12 @@ A dense map can have plenty of room for short arrows yet too little room to spel
 
 The three intervals overlap near bases 24 and 32. Keep all three shapes in the plot and give the first and third intervals a label. Follow the two leaders back to their respective shapes. The middle feature still occupies a lane.
 
+Before placing labels, inspect which rows survived the label selection. Keep the original three intervals available for drawing their bodies.
+
+{{step:feature-subset-labels:names}}
+
+Draw all three bodies and attach only these two names. Follow each leader to verify which interval it identifies.
+
 {{example:feature-subset-labels}}
 
 ## Read the full-size map {#full}

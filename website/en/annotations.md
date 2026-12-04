@@ -10,6 +10,12 @@ Find bases 32–40, where both gene intervals are present. A position adjustment
 
 Give each interval a `feature_id` and name the feature layer. Supply rows 1 and 3 to the label layer and point its `anchor_layer` at that named layer. The middle interval participates in placement even though only the two outer intervals have labels.
 
+Select the two intervals that need names. The two printed IDs will go to the text layer; the full three-row table still goes to the feature layer.
+
+{{step:feature-subset-labels:names}}
+
+Now draw both layers. Check that the middle feature still has a body even though it has no label.
+
 {{example:feature-subset-labels}}
 
 Read the unlabelled middle shape as a quick check. It still occupies its original interval. If you had removed its row from the feature layer as well, the figure would silently omit that observation. Keeping separate inputs for shapes and text lets you shorten the list of names without changing which features were observed.

@@ -11,11 +11,14 @@ hits <- data.frame(
   saccver = "B", sstart = c(30, 10), send = c(50, 15), pident = c(95, 80)
 )
 
-ggchord(reference) +
+relations <- ggchord(reference) +
   geom_seq_arrow() +
   geom_link_ribbon(aes(fill = pident), data = hits, id = "matches") +
+  scale_for(scale_fill_pident(), layers = "matches") +
+  coord_chord(fit = "labels")
+# @step ribbons plot relations
+
+relations +
   geom_gene(aes(fill = strand), data = genes, id = "coding") +
   geom_gene_label(aes(label = feature_id), data = genes, anchor_layer = "coding") +
-  scale_for(scale_fill_pident(), layers = "matches") +
-  scale_for(scale_fill_strand(), layers = "coding") +
-  coord_chord(fit = "labels")
+  scale_for(scale_fill_strand(), layers = "coding")

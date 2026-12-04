@@ -2,10 +2,6 @@ At first glance, the rings on pTRE-Tight-BI can make nearby annotations look unr
 
 ## Decide which feature is placed first {#layers}
 
-Load the selected reference and prepare its feature rows. The span counts both endpoints.
-
-{{snippet:map-tre:inputs}}
-
 When intervals overlap, placing one near the backbone may move another to the next track. The expression below adds up the lengths of the pieces of each feature. The feature layer then uses this total as its placement priority and marks boundaries between segments.
 
 {{snippet:map-tre:inputs}}

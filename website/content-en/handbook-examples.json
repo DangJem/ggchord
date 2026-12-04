@@ -668,6 +668,11 @@
     "dpi": 144,
     "caption": {
       "en": "The g1 and g2 labels identify genes. Their fills encode strand, and the two ribbon fills encode identity."
+    },
+    "steps": {
+      "ribbons": {
+        "en": "Two ribbons coloured by identity before any gene layers are added."
+      }
     }
   },
   "circular-split-origin": {

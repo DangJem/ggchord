@@ -740,6 +740,12 @@
     "caption": {
       "zh": "g1 和 g2 标出基因。基因填色表示链向，两条连带的填色表示一致性。",
       "en": "The g1 and g2 labels identify genes. Their fills encode strand, and the two ribbon fills encode identity."
+    },
+    "steps": {
+      "ribbons": {
+        "zh": "添加基因层前，先按一致性为两条连接带着色。",
+        "en": "Two ribbons coloured by identity before any gene layers are added."
+      }
     }
   },
   "circular-split-origin": {

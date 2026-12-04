@@ -14,6 +14,12 @@ In the next plot the positions stay the same. Now the fill is mapped to the `typ
 
 Return to two sequences, A and B. The gene arrows carry a biological strand, while the ribbons carry a percentage identity, here 95% or 80%. Look at a gene name first. Its feature ID, `g1` or `g2`, links the name to a particular arrow. Now read the arrow's fill against the strand key. For a ribbon, use the identity key instead.
 
+First give just the ribbons their own fill scale. Read the two identity values against the key. The reference backbones establish where the matches lie.
+
+{{step:chord-scoped-colours:ribbons}}
+
+Next add the gene layer to the stored plot. Match its fill to strand and attach the names to its arrows. The full example lets you compare the new categorical key with the existing continuous one.
+
 {{example:chord-scoped-colours}}
 
 The code names the gene and ribbon layers. Each `scale_for()` points at one named layer, so strand categories can have two distinct colours and identity can vary along a continuous scale. The same reader can now recover both types of observation from the same figure.

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3030c67d45b0e6f1eb2ff001f954addfa657da0ef98bc0620c9d3883c81977c5",
+  "source_sha256": "d9627ca271b9937c497fd54dfcb28638d4d162b60a11b3263ce157ded964841b",
   "blocks": {
     "0": {
       "source_sha256": "34e4af2f6fc77d5d2a91d57d468742384744603b1f5f70cdb6bcacc524d9586f",
@@ -26,22 +26,32 @@
       "status": "reviewed",
       "translation": "给每个区间一个 `feature_id`，并为特征层命名。标签层只取第 1 和第 3 行，再用 `anchor_layer` 指向该特征层。中间的区间仍参与排布，只有两端的区间显示名称。\n"
     },
-    "7": {
+    "6": {
+      "source_sha256": "b3cfbd41ca78ac77ac77ba37c10e40b8d859feeb43f3b3a356892f98b1ab6125",
+      "status": "reviewed",
+      "translation": "先选出需要标名字的两个区间。文字层只接收下方打印的两个标识；绘制特征的层仍然接收完整的三行。\n"
+    },
+    "8": {
+      "source_sha256": "5233b06926221337cb5059ad4ecc9025a46786012910ef04b3776f0a8f5d684b",
+      "status": "reviewed",
+      "translation": "现在绘制这两个图层。检查中间特征：名称没有画出，代表区间的形状仍然保留。\n"
+    },
+    "10": {
       "source_sha256": "de2e3e72bbc316122167dfb1dc60bbf8189fbbf7937e95eca9002a14329baa4a",
       "status": "reviewed",
       "translation": "看看中间那块没有文字的形状：它依然占据原来的区间。如果在画特征的时候就删掉这一行，读图的人便看不到这条观测。形状层用全表、文字层只用需要标注的行，就能减少名字，同时保留所观察到的全部特征。\n"
     },
-    "8": {
+    "11": {
       "source_sha256": "e1cd58819c77bb84462fce96350f9ee4b7303c5d17a5d350b6e5d5b553b3f75b",
       "status": "reviewed",
       "translation": "## 选择文字可放置的区域 {#placement-policy}\n"
     },
-    "9": {
+    "12": {
       "source_sha256": "91aa66730f03f58d3528445c250d592be92f0760c113126ef69015c13ed1f555",
       "status": "reviewed",
       "translation": "位置已知时，可用 `layout_label_fixed()` 指定偏移。本例用 `layout_label_repel()` 将两个名称排在圈外的文字列内。沿引线可找到各自的特征。标签层的 `leader` 和线型参数控制引线的显示。可在[密集图谱](circular-density.md)中比较相同设置在出版尺寸下的效果。\n"
     },
-    "10": {
+    "13": {
       "source_sha256": "844ec825dfc03c720a62db731863522043c1a08244f1c8a52d4b2fc666b2aa0d",
       "status": "reviewed",
       "translation": "接着为同一条参考[添加定量轨道](tracks.md)。\n"

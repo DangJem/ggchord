@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f37a39f9fd04094de33e49463621e84790809310432500c6c4addec83de4d7bb",
+  "source_sha256": "934bb9032f2620601e7bc080660fa08c9fe8622f3cb93ebe08a0575d520a042d",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -360,6 +360,11 @@
       "source_sha256": "285f4a835fc430e02650506dcada4c002cea50866f2de5629560f9e5d79b95f4",
       "status": "reviewed",
       "translation": "g1 和 g2 标出基因。基因填色表示链向，两条连带的填色表示一致性。"
+    },
+    "chord-scoped-colours/steps/ribbons": {
+      "source_sha256": "cbed9c569bf56ff432e9afe6f7c15cd09bdb6c8d2d1e11c9f495198d345b72f7",
+      "status": "reviewed",
+      "translation": "添加基因层前，先按一致性为两条连接带着色。"
     },
     "circular-split-origin/caption": {
       "source_sha256": "4d521cdd767bad93bedd09cd7e3dac23e3576cb56de7af9c54ab7a76b5891c1b",
