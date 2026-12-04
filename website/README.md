@@ -86,4 +86,4 @@ Open `http://127.0.0.1:8765/` to inspect the files in `.site/`. Both editions us
 
 ## CI and deployment
 
-Pushes and pull requests that affect documentation inputs run source checks. A manual GitHub Actions run can produce a preview artifact. Deployment requires explicit authorization. The `--publication` flag controls the build label. The historical site is archived in `docs/`. GitHub Releases records package releases and GitHub Actions records website deployments.
+Pushes and pull requests that affect documentation inputs run source checks. A manual GitHub Actions run can produce a preview artifact. Deployment requires explicit authorization. The `--publication` flag controls the build label. The build reads historical page addresses from `website/historical-pages.json`. The [archived site](https://github.com/DangJem/ggchord/tree/5b35ebab8c590ec47effdf7a8e5c55ac62a9bce0/docs) contains the original pages and their bundled third-party notices. To extract a local copy, run `git archive --format=zip --output=/tmp/ggchord-historical-site.zip 5b35ebab docs`. GitHub Releases records package releases and GitHub Actions records website deployments.

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "135ba5849ede6383d033fb138973740cd709aa90f2c8a777331a22b55b3e462c",
+  "source_sha256": "835dd0f7b358b29d1c9a2ba8d0482ef7b8d0b3188af3487806366d22275b1f24",
   "blocks": {
     "0": {
       "source_sha256": "68663d8f41c011a894ae75dda3c48ada2906637454a6a4b6e01a8435153e46f1",
@@ -152,9 +152,9 @@
       "translation": "## 持续集成与部署\n"
     },
     "36": {
-      "source_sha256": "3a520dec5b34a060996f2c6a2daf6cd6c97126d15e395b52a3a4d348945f3e62",
+      "source_sha256": "0ba301797b3e1cb8e017da697d19e7a6f1b9cf81ec727d88944814193f98517f",
       "status": "reviewed",
-      "translation": "推送或拉取请求涉及文档构建输入时，会触发源码检查。手动运行 GitHub Actions 可生成预览产物。部署需要明确授权。`--publication` 控制构建产物的标记。历史网站归档在 `docs/`。包的发布记录见 GitHub Releases，网站的部署记录见 GitHub Actions。\n"
+      "translation": "推送或拉取请求涉及文档构建输入时，会触发源码检查。手动运行 GitHub Actions 可生成预览产物。部署需要明确授权。`--publication` 控制构建产物的标记。构建器从 `website/historical-pages.json` 读取原网址。[旧站归档](https://github.com/DangJem/ggchord/tree/5b35ebab8c590ec47effdf7a8e5c55ac62a9bce0/docs)保留了原页面和第三方资源随附的许可说明。可运行 `git archive --format=zip --output=/tmp/ggchord-historical-site.zip 5b35ebab docs` 导出本地副本。包的发布记录见 GitHub Releases，网站的部署记录见 GitHub Actions。\n"
     }
   }
 }

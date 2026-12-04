@@ -20,7 +20,7 @@
     "width": 12.0,
     "height": 10.0,
     "dpi": 144.0,
-    "sha256": "b82b34dad4a2cff14d6b5fe4754ee39c7fd80ba0c0c7fe2aba87a5aca8cd6801"
+    "sha256": "6ebcc37c1defd1d408008611f369877630d2422ce0078a8dfda341970e7427ae"
   },
   {
     "id": "flaglinear",
@@ -43,7 +43,7 @@
     "width": 12.0,
     "height": 8.0,
     "dpi": 144.0,
-    "sha256": "e5e216c94bb7ae99d6e06100f436a2eef891f544fba626d2d2fb73bad2677089"
+    "sha256": "abddb102739cef2a7fe276a9fb00d38c8303abcb667e2f7cbedc43112fa8685f"
   },
   {
     "id": "flagradial",
@@ -67,7 +67,7 @@
     "width": 12,
     "height": 10.5,
     "dpi": 144,
-    "sha256": "7ecc810bf4c6df749a99247ef7484cf5c4ba825919bc616f898e3e321e6635fc"
+    "sha256": "6dc8f7d98d008859ccdb26f2fdb02ac1dc294f14fbc481a84bd89cce47f01139"
   },
   {
     "id": "flagsankey",
@@ -91,7 +91,7 @@
     "width": 10,
     "height": 16,
     "dpi": 144,
-    "sha256": "4a766a703996f83c2161301c867b1d17781aef019fbfe7964fdb12dc4500945f"
+    "sha256": "e40bd5be01f2d93c8cf4563f9cb6ee48da6077fd67e7ce629049e36608051cd0"
   },
   {
     "id": "flagdotplot",
@@ -145,12 +145,12 @@
       "showcaseplasmiddata",
       "showcaseplasmid"
     ],
-    "source": "examples/make_readme_plots.R",
+    "source": "tools/make-readme-plots.R",
     "page": "plasmid-duet.html",
     "width": 16.5,
     "height": 8.0,
     "dpi": 144.0,
-    "sha256": "6f45b3d6e501f1b5855f613b81b8c1d48fc095211f35a0ef7f35bb7eaf9fed13"
+    "sha256": "c526b780af08eedb8eb7aae5c43785d3517ff6283024c9d4b30729c10c1f0887"
   },
   {
     "id": "completepsb",

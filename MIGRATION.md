@@ -76,7 +76,7 @@ An ordinary build stops on a track Stat error. Use `get_chord_layout(p, build = 
 to inspect the last successful layout, then rebuild after correcting the input.
 For zero input rows, built-in computed fields such as `count` and `prop` remain available for selection.
 
-The [audit example](examples/migrate-v0.50.0.R) records a two-sample comparison and the contributing rows of each window. Each panel uses the same 10 bp reference and numerical scale. A second plot labels selected features in the lanes assigned to the full input.
+The [first-design audit example at d6faf312](https://github.com/DangJem/ggchord/blob/d6faf312d15857d09274f76e656cd87820500c64/examples/migrate-v0.50.0.R) records a two-sample comparison and the contributing rows of each window. Each panel uses the same 10 bp reference and numerical scale. A second plot labels selected features in the lanes assigned to the full input.
 
 ## 0.29.0 data and mappings
 

@@ -40,7 +40,7 @@ def inputs(paths):
             not any(part.startswith('.') for part in p.relative_to(ROOT).parts)}
 
 def shell_inputs():
-    return inputs([ROOT/p for p in ['DESCRIPTION','NAMESPACE','LICENSE','LICENSE.md','_pkgdown.yml','tools/render-website.R','tools/build-website.py','tools/site_cache.py','tools/website/handbook.py','tools/website/registry.py','tools/website-dependencies.R','website/pages.json','website/navigation.json']]+list((ROOT/'pkgdown').rglob('*')))
+    return inputs([ROOT/p for p in ['DESCRIPTION','NAMESPACE','LICENSE','inst/licenses/LICENSE.md','_pkgdown.yml','tools/render-website.R','tools/build-website.py','tools/site_cache.py','tools/website/handbook.py','tools/website/registry.py','tools/website-dependencies.R','website/pages.json','website/navigation.json']]+list((ROOT/'pkgdown').rglob('*')))
 
 class Cache:
     def __init__(self, out, enabled=True):

@@ -493,12 +493,12 @@ script	check-feature-readability.R	check-feature-readability.R	2aee2725d04068f7e
 script	check-feature-relations.R	check-feature-relations.R	53180b98218ecb3fb444dbf9ae98e93d1942d41b8b9b9a484d9d5912bfbb0638	5354	checkout
 script	check-flagship-label-quality.R	check-flagship-label-quality.R	965609010c08fa0b234a776cbaa7bc7fcf997f3da4300698ee6f3f1c6069fbaf	4947	checkout
 script	check-fusion-advanced.R	check-fusion-advanced.R	6b1bd0943ab0dc18a71f83fe81e5ce8709c56694cfef433b81f80095ff7504ea	8624	checkout
-script	check-fusion-auto.R	check-fusion-auto.R	684e751b3856e8414926f833e1a4622c0d3ce6b73d8d25c77150574fb67ee3a1	4127	checkout
+script	check-fusion-auto.R	check-fusion-auto.R	684e751b3856e8414926f833e1a4622c0d3ce6b73d8d25c77150574fb67ee3a1	4127	git:6d19945648f55655e4fa823983f2dbb76389868e
 script	check-fusion-decoration.R	check-fusion-decoration.R	93ad508021aae195e374d70be24e0afcdb0fd91ebc5e46ae237db956134f6783	9349	checkout
 script	check-fusion-density-native.R	check-fusion-density-native.R	51825e223e9ae04c1d00538979f15188d32a2c2db48d899e169f4d1ea054b348	4523	git:8e80506056464c1455ecf135e114c34de9243e29
 script	check-fusion-density.R	check-fusion-density.R	fa2476867c49e0b649e2ce86fc60120601ec8905e2e92d6a1e8620f9e2fce28b	4307	git:8e80506056464c1455ecf135e114c34de9243e29
 script	check-fusion-guides.R	check-fusion-guides.R	f29b063b242f10bb06764772f1a3b108599d9d545c5dc8c1d6aa16818cd9e93f	4903	checkout
-script	check-fusion-routing.R	check-fusion-routing.R	0ea52776aa6aad5ad988971e9d5bee3a257a3c06e7eeeab024b262db10462414	6729	checkout
+script	check-fusion-routing.R	check-fusion-routing.R	0ea52776aa6aad5ad988971e9d5bee3a257a3c06e7eeeab024b262db10462414	6729	git:6f47bf49f650c1328aa4b1538bcbf1776f3330b8
 script	check-fusion.R	check-fusion.R	5a0070fab7fa859403a6cd9fc4302ac92e7f00251c6941c1187647e5cbc32941	13105	checkout
 script	check-gallery-source-links.py	check-gallery-source-links.py	ca8890d30498d6e49e20c70293aca6aefa39eb8a85ede9a0946978720084329b	1737	git:8e80506056464c1455ecf135e114c34de9243e29
 script	check-genome-alignment-import.R	check-genome-alignment-import.R	da9f1b37141f75cc6ef9b9626b845205bbe43c91d6e2ca25a4a9a8acd18ac524	5667	checkout
@@ -515,7 +515,7 @@ script	check-magnify-multiple.R	check-magnify-multiple.R	38283b5a5306c555cf475f0
 script	check-magnify-pairs.R	check-magnify-pairs.R	f5725a5b862550aa022072f9b57440809e19625b29210c621026bc173f32bf40	7562	checkout
 script	check-magnify.R	check-magnify.R	bd6bff7f22c0c0a88562df6a43e1c92ae22af850ef537954345933ed7f2a7b1f	8434	checkout
 script	check-native-archive.py	check-native-archive.py	e639c7861c50e9b0abf3c35bb3bf35ea5bd1d7f8ab476a442c8dd77f1980d210	2753	checkout
-script	check-origin-detail.R	check-origin-detail.R	494b9018f5e9571bf7aa5899762c87d4e5f5e250f70ea437033a8d003ddbf4de	4614	checkout
+script	check-origin-detail.R	check-origin-detail.R	494b9018f5e9571bf7aa5899762c87d4e5f5e250f70ea437033a8d003ddbf4de	4614	git:e933efb3361345a84996d3f5fcd61bec40eace21
 script	check-plant-delta.R	check-plant-delta.R	c6e2e6b11f0c96da75c67dcb40f27aa6e07b4a788b8f7b1ce950d51d88cac67d	3560	checkout
 script	check-radial.R	check-radial.R	ec343fb9d1f0032a137e7f95b2a8f1eb8fc39f71ef20776bf90aebb32d1a0ba7	7944	checkout
 script	check-read-coverage.R	check-read-coverage.R	b712021c786c71110cddb07fc5a342bb1cb03f60b120db9e74b7f536b1425cc4	6514	checkout

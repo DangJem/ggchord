@@ -86,4 +86,4 @@ python3 -m http.server 8765 --directory .site --bind 127.0.0.1
 
 ## 持续集成与部署
 
-推送或拉取请求涉及文档构建输入时，会触发源码检查。手动运行 GitHub Actions 可生成预览产物。部署需要明确授权。`--publication` 控制构建产物的标记。历史网站归档在 `docs/`。包的发布记录见 GitHub Releases，网站的部署记录见 GitHub Actions。
+推送或拉取请求涉及文档构建输入时，会触发源码检查。手动运行 GitHub Actions 可生成预览产物。部署需要明确授权。`--publication` 控制构建产物的标记。构建器从 `website/historical-pages.json` 读取原网址。[旧站归档](https://github.com/DangJem/ggchord/tree/5b35ebab8c590ec47effdf7a8e5c55ac62a9bce0/docs)保留了原页面和第三方资源随附的许可说明。可运行 `git archive --format=zip --output=/tmp/ggchord-historical-site.zip 5b35ebab docs` 导出本地副本。包的发布记录见 GitHub Releases，网站的部署记录见 GitHub Actions。

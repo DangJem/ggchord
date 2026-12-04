@@ -43,6 +43,7 @@ for (lang in languages) {
   if (part == 'init') {
     # build_home() also renders arbitrary root Markdown and the README. Those
     # pages have paired handbook sources; only the pkgdown utility pages apply.
+    getFromNamespace("render_md", "pkgdown")(pkg, file.path(pkg$src_path, "inst", "licenses", "LICENSE.md"))
     for (builder in c("build_citation_authors", "build_home_license", "build_404"))
       getFromNamespace(builder, "pkgdown")(pkg)
     next

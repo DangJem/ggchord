@@ -4,7 +4,7 @@
 
 | 任务 | 入口 | 使用时机 |
 | --- | --- | --- |
-| 检查一处数据或图层修改 | 直接在 R 中加载当前源码，调用受影响的公开函数。按主题查找 `validate-data-*.R`、`validate-clean-intervals.R`、`validate-collinear*.R` 等已有脚本 | 默认使用最小输入。部分旧脚本有独立的样本、版本或存储要求，先读其开头 |
+| 检查一处数据或图层修改 | 直接在 R 中加载当前源码，调用受影响的公开函数。按主题查找 `validate-data-*.R`、`validate-clean-intervals.R` 等已有脚本 | 默认使用最小输入。共线性示例见 [collinear-workflow.R](../examples/collinear-workflow.R)。旧版核验按[版本与配方记录](LOCAL-STORAGE.md)运行 |
 | 核对当前 API 和参数契约 | `Rscript tools/teaching-inventory.R` 读取现行导出，`Rscript tools/check-teaching-defaults.R` 对照 Rd 与实际形参 | 更新开发清单时按下文执行 |
 | 检查文档来源和链接 | `python3 tools/check-documentation.py --source-only`，单查仓库链接用 `check-repository-links.py` | 更新网站源、函数帮助或迁移说明后。输入与生成顺序见[网站维护说明](../website/README.md) |
 | 更新双语说明 | `sync-website-languages.py`、`sync-tutorials.py`、`reference-translations.py` | 对照[双语维护说明](BILINGUAL-MAINTENANCE.md)更新英语源和保存的汉语译文。Rd 来自 `R/` 中的 roxygen |

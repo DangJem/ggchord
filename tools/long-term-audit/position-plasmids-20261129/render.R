@@ -9,7 +9,7 @@ pkgload::load_all(quiet=TRUE,helpers=FALSE,export_all=FALSE)
 library(ggplot2)
 root <- Sys.getenv('GGCHORD_PLASMID_AUDIT', 'tools/long-term-audit/position-plasmids-20261129')
 manifest <- jsonlite::read_json(file.path(root,'manifest.json'),simplifyVector=FALSE)
-current <- new.env(); sys.source('examples/flagship-circular.R',current)
+current <- new.env(); sys.source('tools/plasmid-catalogue.R',current)
 matched <- lapply(manifest,function(case) {
   s <- paste(readLines(file.path(root,'recipes',if(case$id=='map-tripz') 'map-tripz.R' else 'case-circular.R')),collapse='\n')
   s <- sub('position_feature_stack\\(\\s*spacing = 1.3, direction = "negative", order = "priority"\\s*\\)',

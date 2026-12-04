@@ -50,12 +50,13 @@ if (nzchar(baseline)) {
 make_plot <- function(case) {
   if (case == "base") return(ggchord(seq_data_example) + geom_seq() + coord_collinear())
   env <- new.env(parent = globalenv())
-  recipe <- if (case == "puc19") "circular" else case
-  path <- if (case == "dotplot") "website/examples/case-dotplot.R" else
-    file.path("examples", paste0("flagship-", recipe, ".R"))
-  plot <- source(path, local = env)$value
-  if (case == "circular") plot <- env$draw_reference_map(flagship_circular_example$dense)
-  plot
+  if (case %in% c("puc19", "circular")) {
+    sys.source("tools/plasmid-catalogue.R", envir = env)
+    reference <- if (case == "puc19") flagship_circular_example$references[["pUC19"]] else
+      flagship_circular_example$dense
+    return(env$draw_reference_map(reference))
+  }
+  source(file.path("website/examples", paste0("case-", case, ".R")), local = env)$value
 }
 elapsed <- function() unname(proc.time()[["elapsed"]])
 render <- function(case, name, profile = FALSE, snapshot = FALSE, version = "") {
