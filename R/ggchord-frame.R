@@ -386,10 +386,25 @@ prepare_ggchord_plot <- function(plot) {
 }
 
 #' @export
-print.ggchord <- function(x, ...) {
+print.ggchord <- function(x, newpage = is.null(vp), vp = NULL, ...) {
   ggchord_local_console_errors()
-  NextMethod()
+  if (newpage) grid::grid.newpage()
+  if (!is.null(vp)) {
+    if (is.character(vp)) grid::seekViewport(vp) else grid::pushViewport(vp)
+    on.exit(grid::upViewport(), add = TRUE)
+  }
+  paper <- ggchord_canvas_background(x)
+  if (!inherits(paper, "null")) {
+    grid::grid.draw(paper)
+    original <- x
+    on.exit(set_last_plot(original), add = TRUE)
+    x$theme <- x$theme + theme(plot.background = element_rect(fill = NA))
+  }
+  NextMethod("print", newpage = FALSE, vp = NULL)
 }
+
+#' @export
+print.ggchord_alignment_plot <- print.ggchord
 
 #' @export
 ggplot_build.ggchord <- function(plot, ...) {

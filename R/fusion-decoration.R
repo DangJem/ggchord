@@ -20,7 +20,7 @@ ggchord_fusion_decoration <- function(x) {
   context <- ggchord_panel_context(table, built)
   if (!identical(context$status, 'measured') || min(context$panel_mm) < 15)
     ggchord_stop('Fusion: native plot decorations and margins leave insufficient composition space; enlarge the canvas or revise explicit plot theme')
-  background <- ggchord_fusion_partition(table, TRUE)
+  background <- ggchord_fusion_partition(ggchord_clear_table_paper(table), TRUE)
   foreground <- ggchord_fusion_partition(table, FALSE)
   at <- which(grepl('^panel($|[-.])', table$layout$name))
   for (i in at) foreground$grobs[[i]] <- nullGrob()
@@ -41,6 +41,24 @@ ggchord_build_fusion <- function(x, on_error = NULL) {
     x <- ggchord_fusion_auto_scales(x, on_error)
   }
   result <- ggchord_build_decorated_fusion(x, on_error)
+  paper <- ggchord_canvas_background(x)
+  result$grob <- grobTree(paper, result$grob)
+  # Nested compositions are flattened into render events. Retain their
+  # canvas below child backgrounds and below the cross-panel connections.
+  if (isTRUE(previous)) {
+    size <- result$export$metadata$canvas_mm
+    bounds <- c(0, size[1L], 0, size[2L])
+    first <- result$render_events[[1L]]
+    if (isTRUE(first$composition_background)) {
+      first$background <- grobTree(paper, first$background)
+      first$bounds <- bounds
+      result$render_events[[1L]] <- first
+    } else {
+      event <- list(panel_id = NULL, background = paper, foreground = nullGrob(),
+        bounds = bounds, container_bounds = bounds, composition_background = TRUE)
+      result$render_events <- c(list(event), result$render_events)
+    }
+  }
   if (!isTRUE(previous) && ggchord_legend_crowded(result$grob)) ggchord_legend_warning()
   result
 }

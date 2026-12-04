@@ -24,7 +24,7 @@ Request source bases 11,014 through 11,021. Counting both ends gives eight bases
 
 ## Run the complete example {#complete}
 
-`fusion_magnify_auto()` uses the reference name and the two bounds to find that part of the overview. `level = "residue"` asks for letters. With one column the new panel sits below the original. Follow the leaders from overview columns 9–16 down to the eight enlarged cells. The detail axis gives their source positions and the letters spell ATCCAAGG.
+`fusion_magnify_auto()` uses the reference name and the two bounds to find that part of the overview. `level = "residue"` asks for letters. With one column the new panel sits below the original. Follow the leaders from overview columns 9–16 down to the eight enlarged cells. The detail axis gives their source positions and the letters spell ATCCAAGG. When both rows use their defaults, the overview keeps each cell at most three quarters as wide as its counterpart in the detail. The larger letters help you read the short sequence without changing its source positions.
 
 {{example:fusion-character-window}}
 

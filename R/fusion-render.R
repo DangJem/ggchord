@@ -1,4 +1,33 @@
 # Render once inside final panel containers; never freeze a previous-size image.
+ggchord_fusion_clone_layers <- function(plot) {
+  plot$layers <- lapply(plot$layers,function(layer) {
+    copy <- ggproto(NULL,layer)
+    copy$geom <- ggproto(NULL,layer$geom)
+    copy$stat <- ggproto(NULL,layer$stat)
+    copy$position <- ggproto(NULL,layer$position)
+    copy
+  })
+  plot
+}
+
+ggchord_fusion_native_table <- function(plot, limit = NULL) {
+  built <- ggchord_fusion_build_leaf(plot)
+  layout <- if (!is.null(plot$ggchord_alignment)) ggchord_alignment_layout(built, plot$ggchord_alignment)
+  table <- ggchord_output_render_stage(ggplot_gtable(ggchord_fusion_hide_guides(built)))
+  context <- ggchord_panel_context(table, built)
+  compact <- ggchord_magnify_compact_cells(table, built, context, limit)
+  if (!is.null(compact)) {
+    table <- compact
+    context <- ggchord_panel_context(table, built)
+  }
+  context$geometry_metric_status <- "measured_positions; glyph_fit_at_draw"
+  context$converged <- TRUE
+  attr(table, "ggchord_render_context") <- context
+  attr(table, "ggchord_render_layout") <- layout
+  attr(table, "ggchord_render_built") <- built
+  table
+}
+
 ggchord_build_fusion_core <- function(x, on_error = NULL) {
   previous_plot <- last_plot()
   on.exit(set_last_plot(previous_plot),add=TRUE)
@@ -78,6 +107,38 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
   chosen <- ggchord_fusion_residue_levels(registered, rectangles, area, shift)
   if (chosen$changed) return(ggchord_build_fusion_core(chosen$plot, on_error))
   x$zooms <- chosen$plot$zooms
+  # A short overview and detail share a physical scale constraint. Measure
+  # automatic character details first when needed, keeping each built table
+  # for drawing in the original stacking order and for coordinate export.
+  tables <- new.env(parent = emptyenv())
+  native_table <- function(id) {
+    if (!exists(id, tables, inherits = FALSE)) {
+      view <- x$panels[[id]]$plot
+      targets <- Filter(function(zoom) identical(zoom$mode, "auto") &&
+        identical(zoom$from_key, id) && !is.null(x$panels[[zoom$to_key]]$plot$ggchord_alignment), x$zooms)
+      limit <- NULL
+      if (length(targets) && !is.null(view$ggchord_alignment) && isTRUE(view$coordinates$default)) {
+        widths <- vapply(targets, function(zoom) {
+          child <- tryCatch(native_table(zoom$to_key), error = function(e) NULL)
+          if (is.null(child)) return(Inf)
+          ctx <- attr(child, "ggchord_render_context")
+          abs(ctx$panel_mm[[1L]] / diff(ctx$x_range))
+        }, numeric(1))
+        if (any(is.finite(widths))) limit <- min(widths) * .75
+      }
+      rect <- rectangles[[id]]
+      dimensions <- c(diff(rect[1:2]), diff(rect[3:4])) * area
+      center <- c(mean(rect[1:2]), mean(rect[3:4])) * area + shift
+      pushViewport(grid::viewport(x = center[1], y = center[2], width = dimensions[1],
+        height = dimensions[2], default.units = "mm"))
+      on.exit(popViewport())
+      tables[[id]] <- tryCatch(ggchord_with_render_context(list(available_canvas_mm = dimensions),
+        ggchord_fusion_native_table(ggchord_fusion_clone_layers(view), limit)), error = identity)
+    }
+    table <- tables[[id]]
+    if (inherits(table, "error")) ggchord_rethrow(table)
+    table
+  }
   panels <- list(); panel_rows <- list(); instances <- list(); diagnostics <- list()
   backgrounds <- list(); foregrounds <- list(); nested_results <- list(); sources <- list()
   measured_leaves <- list()
@@ -161,35 +222,11 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     character_panel <- !is.null(spec$plot$ggchord_alignment)
     genomic_panel <- inherits(spec$plot, "ggchord")
     plot <- if (genomic_panel) ggchord_render_plot_copy(spec$plot) else spec$plot
-    plot$layers <- lapply(plot$layers,function(layer) {
-      copy <- ggproto(NULL,layer)
-      copy$geom <- ggproto(NULL,layer$geom)
-      copy$stat <- ggproto(NULL,layer$stat)
-      copy$position <- ggproto(NULL,layer$position)
-      copy
-    })
-    table <- tryCatch(local({
+    table <- tryCatch(if (!genomic_panel) native_table(id) else local({
       pushViewport(viewport)
       on.exit(popViewport())
-      ggchord_with_render_context(list(available_canvas_mm=dimensions), {
-        if (!genomic_panel) {
-          built <- ggchord_fusion_build_leaf(plot)
-          layout <- if (character_panel) ggchord_alignment_layout(built, plot$ggchord_alignment)
-          table <- ggchord_output_render_stage(ggplot_gtable(ggchord_fusion_hide_guides(built)))
-          context <- ggchord_panel_context(table, built)
-          compact <- ggchord_magnify_compact_cells(table, built, context)
-          if (!is.null(compact)) {
-            table <- compact
-            context <- ggchord_panel_context(table, built)
-          }
-          context$geometry_metric_status <- "measured_positions; glyph_fit_at_draw"
-          context$converged <- TRUE
-          attr(table, "ggchord_render_context") <- context
-          attr(table, "ggchord_render_layout") <- layout
-          attr(table, "ggchord_render_built") <- built
-          table
-        } else ggplotGrob(plot)
-      })
+      plot <- ggchord_fusion_clone_layers(plot)
+      ggchord_with_render_context(list(available_canvas_mm = dimensions), ggplotGrob(plot))
     }), error = panel_error)
     if (is.null(table)) next
     # Guide bounds are measured while the actual child viewport is active.
@@ -220,7 +257,8 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     if (!is.null(layout))
       obstacle_parts[[paste0(id, "/text")]] <- ggchord_fusion_text_obstacles(panels[[id]], id)
     sources[[id]] <- spec$plot$ggchord_alignment %||% spec$plot$ggchord$sources
-    backgrounds[[id]] <- grobTree(ggchord_fusion_partition(table,TRUE),vp=viewport)
+    backgrounds[[id]] <- grobTree(ggchord_canvas_background(plot),
+      ggchord_fusion_partition(ggchord_clear_table_paper(table), TRUE), vp = viewport)
     foregrounds[[id]] <- grobTree(ggchord_fusion_partition(table,FALSE),vp=viewport)
     bounds <- context$panel_bounds_mm
     render_events[[length(render_events) + 1L]] <- list(panel_id = id, background = backgrounds[[id]],

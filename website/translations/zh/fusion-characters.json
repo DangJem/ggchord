@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ec9f6983cf186a681687e57b40ad62049fb330e8eb8772ad0fe2302b49aa4466",
+  "source_sha256": "df2c470aabe0473daba5094cd23af1609565f8ff0370ee5ae4972245c18d3e30",
   "blocks": {
     "0": {
       "source_sha256": "74e489d86828c8fbb879d1d190879f8ffc5d57ae52db99bd28b6b86b7176d29d",
@@ -47,9 +47,9 @@
       "translation": "## 运行完整示例 {#complete}\n"
     },
     "13": {
-      "source_sha256": "3114d4c43d87c53396cc7b39b0bd00f45ebb863490368f81b60d263a8c26b75a",
+      "source_sha256": "7b8ed79b1edebe2c1f4d18a1dfa6e6d160eaf8e484ae75af716c372405a6605c",
       "status": "reviewed",
-      "translation": "`fusion_magnify_auto()` 按参考序列的名字和两个端点在原图中找到这个区间。`level = \"residue\"` 要求显示字母。布局设为一列，详图就排在原图下方。沿引线从上图的第 9–16 列看到下图放大的八格。下图横轴给出它们在参考序列上的位置，从左向右应读出 ATCCAAGG。\n"
+      "translation": "`fusion_magnify_auto()` 按参考序列的名字和两个端点在原图中找到这个区间。`level = \"residue\"` 要求显示字母。布局设为一列，详图就排在原图下方。沿引线从上图的第 9–16 列看到下图放大的八格。下图横轴给出它们在参考序列上的位置，从左向右应读出 ATCCAAGG。两排都使用默认设置时，总览每格的宽度最多是详图对应格子的四分之三。于是，下排的字母看得更清楚，源位置也能逐个对上。\n"
     },
     "15": {
       "source_sha256": "993fc7bf2b8568d7e1a63216c40f020e95847f7c31ad8dd12e0917cd02ed3ed4",

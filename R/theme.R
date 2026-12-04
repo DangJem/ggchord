@@ -1,7 +1,9 @@
 #' Common appearance for sequence visualizations
 #'
 #' A warm ivory (#FFFCF5), borderless panel and centred bold plot title keep the focus on
-#' the sequence geometry. Standard ggplot2 theme elements can override them.
+#' the sequence geometry. Sequence views, registered character panels and the
+#' Fusion canvas use the same default paper colour. Use standard ggplot2 theme
+#' elements to change the plot and panel backgrounds independently.
 #'
 #' @param base_size Base font size in points.
 #' @param base_family Base font family.
@@ -185,6 +187,24 @@ ggchord_check_theme_elements <- function(theme) {
   if (length(unknown)) ggchord_stop("theme(): unknown ggchord element '", unknown[1L], "'")
 }
 
+ggchord_ivory <- "#FFFCF5"
+
+# This underlay covers the allocated viewport, including the spare space
+# around a fixed-aspect panel. The original plot rectangle keeps its border.
+ggchord_canvas_background <- function(plot) {
+  effective <- ggplot2::theme_get() + plot$theme
+  background <- ggplot2::calc_element("plot.background", effective)
+  if (!inherits(background, "element_rect") || is.null(background$fill)) return(nullGrob())
+  rectGrob(gp = gpar(fill = background$fill, col = NA))
+}
+
+ggchord_clear_table_paper <- function(table) {
+  at <- match("background", table$layout$name)
+  if (!is.na(at) && inherits(table$grobs[[at]], "rect"))
+    table$grobs[[at]]$gp$fill <- NA_character_
+  table
+}
+
 ggchord_make_theme <- function(base_size, base_family, variant) {
   if (!is.numeric(base_size) || length(base_size) != 1L ||
       !is.finite(base_size) || base_size <= 0)
@@ -196,7 +216,7 @@ ggchord_make_theme <- function(base_size, base_family, variant) {
   publication <- variant == "publication"
   plasmid <- variant == "plasmid"
   fg <- if (dark) "#F1F3F5" else if (publication) "#111111" else "#30353A"
-  bg <- if (dark) "#17191C" else if (variant %in% c("default", "plasmid")) "#FFFCF5" else "white"
+  bg <- if (dark) "#17191C" else if (variant %in% c("default", "plasmid")) ggchord_ivory else "white"
   axis_col <- if (dark) "#ADB5BD" else if (publication) "#333333" else if (variant == "default") "#60696F" else "#737A80"
   line <- element_line(colour = axis_col, linewidth = .3)
   axis_text <- element_text(colour = fg, size = rel(.8))

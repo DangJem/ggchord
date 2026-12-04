@@ -37,7 +37,7 @@ render <- function(topic, entry) {
   device <- NULL
   open_png <- function(...) {
     ragg::agg_png(file.path(work, "%04d.png"),
-      width = plot_width, height = plot_height, res = 120, background = "white")
+      width = plot_width, height = plot_height, res = 120, background = "transparent")
     device <<- grDevices::dev.cur()
   }
   close_png <- function() {
@@ -52,7 +52,11 @@ render <- function(topic, entry) {
   for (i in seq_along(parsed)) {
     console <- capture.output({
       result <- withVisible(eval(parsed[[i]], env))
-      if (result$visible) print(result$value)
+      if (result$visible && ggplot2::is_ggplot(result$value)) {
+        ggplot2::ggsave(file.path(work, "visible-%04d.png"), result$value,
+          width = plot_width / 120, height = plot_height / 120, units = "in",
+          dpi = 120, device = ragg::agg_png)
+      } else if (result$visible) print(result$value)
     })
     close_png()
     figures <- character()

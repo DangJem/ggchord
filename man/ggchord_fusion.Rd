@@ -21,7 +21,9 @@ NULL selects an automatic grid. A layout added with \code{+} replaces it.}
 A composition accepted by print and \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}.
 }
 \description{
-Compose independent plots
+The default canvas is warm ivory, including the gaps between panels.
+Change its fill with \code{theme(plot.background = element_rect(fill = ...))}.
+Child plots retain their own panel styles.
 }
 \examples{
 seqs <- data.frame(

@@ -16,7 +16,9 @@ A ggplot2 theme.
 }
 \description{
 A warm ivory (#FFFCF5), borderless panel and centred bold plot title keep the focus on
-the sequence geometry. Standard ggplot2 theme elements can override them.
+the sequence geometry. Sequence views, registered character panels and the
+Fusion canvas use the same default paper colour. Use standard ggplot2 theme
+elements to change the plot and panel backgrounds independently.
 }
 \details{
 Add \code{theme()} to configure standard ggplot2 elements or the

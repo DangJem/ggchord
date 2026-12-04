@@ -146,8 +146,9 @@ ggchord_magnify_residue_plot <- function(recipe) {
   plot
 }
 
-ggchord_magnify_compact_cells <- function(table, built, context) {
-  limit <- built$layout$coord$ggchord_max_cell_mm
+ggchord_magnify_compact_cells <- function(table, built, context, limit = NULL) {
+  detail_limit <- built$layout$coord$ggchord_max_cell_mm
+  if (!is.null(detail_limit)) limit <- min(c(limit, detail_limit))
   if (is.null(limit) || !identical(context$status, "measured") ||
       !is.null(built$plot$theme$panel.widths) || !is.null(built$plot$theme$panel.heights))
     return(NULL)

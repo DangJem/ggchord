@@ -1,6 +1,10 @@
 # Composition owns device-local panels; source plots remain independent.
 
 #' Compose independent plots
+#'
+#' The default canvas is warm ivory, including the gaps between panels.
+#' Change its fill with `theme(plot.background = element_rect(fill = ...))`.
+#' Child plots retain their own panel styles.
 #' @param panels List of ggchord plots, Cartesian ggplots or
 #'   nested compositions. Unnamed entries receive stable view IDs. Source
 #'   endpoints require a registered source map.
@@ -58,7 +62,7 @@ ggchord_fusion <- function(panels, layout = NULL, guides = "auto") {
   if (!inherits(layout, c("ggchord_fusion_layout", "ggchord_fusion_grid")))
     ggchord_stop("ggchord_fusion(): layout must come from layout_fusion() or layout_fusion_grid()")
   keys <- vapply(ids, ggchord_fusion_path_key, character(1))
-  plot <- ggplot()
+  plot <- ggplot() + theme(plot.background = element_rect(fill = ggchord_ivory, colour = NA))
   plot$panels <- setNames(lapply(panels, function(child) list(plot = child)), keys)
   plot$fusion_areas <- layout
   plot$ribbons <- list()
@@ -370,7 +374,10 @@ ggchord_fusion_subset_ribbons <- function(plot, ids) {
   } else if (inherits(e2, "ggchord_layout_policy")) {
     e1$fusion_policy <- unclass(e2)
   } else if (inherits(e2, c("Scale", "theme", "Guides", "ggplot2::labels"))) {
-    if (inherits(e2, "theme")) ggchord_check_theme_elements(e2)
+    if (inherits(e2, "theme")) {
+      ggchord_check_theme_elements(e2)
+      e1$theme <- e1$theme + e2
+    }
     if (inherits(e2, "Scale") && any(e2$aesthetics %in% c("x", "y")))
       ggchord_stop("Fusion: root scales map visual aesthetics")
     e1$styles <- c(e1$styles, list(e2))

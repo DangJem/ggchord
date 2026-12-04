@@ -96,9 +96,8 @@ if (length(args) < 3L || args[[3L]] != "--example") {
       value <- value[["plot"]]
     if (!inherits(value, c("ggplot", "ggchord_fusion", "grob", "gtable"))) stop(id, ": expected a plot")
     if (identical(stem, "case-fusion")) value <- checked_fusion_grob(value)
-    background <- if (is.null(spec$background)) "white" else spec$background
     ggplot2::ggsave(file.path(out, paste0(stem, ".png")), value, width = spec$width, height = spec$height,
-                    dpi = spec$dpi, units = "in", bg = background, limitsize = FALSE)
+                    dpi = spec$dpi, units = "in", bg = spec$background, limitsize = FALSE)
   }
   lesson <- new.env(parent = .GlobalEnv)
   evaluate <- function(code) eval(parse(text = code, keep.source = FALSE), envir = lesson)

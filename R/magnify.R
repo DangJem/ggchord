@@ -83,8 +83,10 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #'   characters cannot identify DNA, RNA or amino acids. Observed alignment
 #'   cells retain their original columns and gaps, and reference windows are
 #'   shown on independent rows. The default Auto character detail keeps cells
-#'   square and at most 10 mm wide on a large canvas. An explicit coordinate,
-#'   text size or panel size in the detail editor takes precedence.
+#'   square and at most 10 mm wide on a large canvas. A default character
+#'   overview from [ggchord()] uses cells no wider than three quarters of the
+#'   measured detail cell width. A short window stays enlarged and long rows
+#'   still fit. An explicit coordinate, text size or panel size takes precedence.
 #'   Split selections at a circular origin.
 #'   Use Manual for complex faceted or third-party feature geometry.
 #'   Manual accepts a registered character detail and requires the same source

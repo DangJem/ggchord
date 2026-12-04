@@ -46,6 +46,7 @@ globalVariables(c(
 #'   [geom_seq()] can also define the reference when the plot has no data.
 #'   A complete character table from [as_ggchord_alignment()] instead starts
 #'   a registered Cartesian alignment panel. Add [geom_residue()] to draw it.
+#'   Both kinds use the warm ivory canvas of [theme_ggchord()].
 #' @param mapping Default aesthetic mapping, constructed with [`aes()`][ggplot2::aes] from ggplot2.
 #'   Evaluate inherited mappings on the data of each layer.
 #' @param ... Must be empty.
@@ -89,10 +90,11 @@ ggchord <- function(data = NULL, mapping = aes(), ...) {
   if (!ggplot2::is_mapping(mapping)) ggchord_stop("ggchord(): mapping must be aes()")
   if (is.data.frame(data) && all(ggchord_alignment_columns %in% names(data))) {
     cells <- ggchord_alignment_cells(data, "ggchord()")
-    plot <- ggplot(cells, mapping) + ggplot2::coord_fixed() + ggplot2::theme_minimal() +
-      theme(panel.grid = element_blank(), axis.title.y = element_blank())
+    plot <- ggplot(cells, mapping) + ggplot2::coord_fixed() + theme_ggchord() +
+      theme(axis.line = element_blank(), axis.ticks = element_blank(), axis.title.y = element_blank())
     plot$coordinates$default <- TRUE
     plot$ggchord_alignment <- cells
+    class(plot) <- c("ggchord_alignment_plot", class(plot))
     return(plot)
   }
   if (!is.null(data)) data <- ggchord_reference_table(data, "ggchord()")
