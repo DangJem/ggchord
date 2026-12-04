@@ -1,4 +1,4 @@
-Place A and B from the [chord diagram](chord.md) on parallel rows to compare coordinates along straight axes.
+If you want to know which of two matches comes first along a genome, lay the sequences on parallel rows. Imagine writing the two sequences on separate strips of paper, each with its own ruler. A band joins the places that match. Start with the same observation as in the [chord diagram](chord.md); the straight rows make it easier to see what happens when a second band is added.
 
 ## Find one interval pair on two rows {#draw}
 
@@ -11,6 +11,8 @@ Place A and B from the [chord diagram](chord.md) on parallel rows to compare coo
 The second row joins 70–75 bp on A to 10–15 bp on B. Its six-base span on each reference makes it visibly narrower than the first band.
 
 {{example:first-collinear}}
+
+Read A from low to high: the wide match comes first, then the narrow match. Now read B in the same way: the narrow match comes first. The crossing tells you about the order of these two matches in this layout. To determine the strand of either individual alignment, look up that row's strand fields.
 
 ## Read nonadjacent rows {#neighbours}
 

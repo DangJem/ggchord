@@ -6,6 +6,8 @@ The plot has two labelled arcs, A and B. Save the named plot as a 160 × 110 mm 
 
 {{example:export-size}}
 
+Open the saved page at its intended width and look for both sequence names. If the figure is being placed in a manuscript at a smaller width, change the requested export dimensions and save again. A name that fits at 160 mm may need a different placement at the new width. Increasing PNG resolution alone adds pixels to the same physical space.
+
 <span id="layout-results"></span>
 
 ## Preview labels and measure the layout {#preview}

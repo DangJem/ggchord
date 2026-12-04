@@ -6,6 +6,8 @@ Start with two illustrative references and one interval pair. Read along the dir
 
 {{example:views-radial}}
 
+Read one spoke at a time, starting at its labelled ticks. The ribbon touches a span along each spoke. The open space between spokes simply gives the connecting band room; it has no third sequence on which to read bases. This becomes especially helpful when the query acquires another partner.
+
 ## Give the query a second subject {#adapt}
 
 Add C, a 60 bp reference, and a row linking A at 70–75 bp to C at 10–15 bp. Two bands now leave A and end on different spokes. `start_angle` rotates the plot and `inner_radius` controls its central opening.

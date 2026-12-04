@@ -1,4 +1,4 @@
-How do four genomes share aligned regions? Follow a single ribbon from its query interval to its subject interval, then look along each backbone for neighbouring coding sequences.
+An alignment between two genomes is easier to interpret when you can also see the sequence on either side of it. This figure puts four complete genomes around a circle. Choose one coloured backbone, find a ribbon that touches it and trace its other end. Then return to the first end and look for a neighbouring gene arrow. Those three visible parts come from three different tables, introduced below in the order the figure uses them.
 
 ## Identify the four references and their CDS {#inputs}
 

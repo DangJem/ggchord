@@ -19,13 +19,7 @@
         "case-collinear",
         "case-radial",
         "case-sankey"
-      ],
-      "subheading_before": {
-        "case-chord": {
-          "zh": "完整案例",
-          "en": "Worked examples"
-        }
-      }
+      ]
     },
     {
       "title": {
@@ -39,15 +33,21 @@
         "annotations",
         "tracks",
         "circular-density",
+        "plasmid-catalog",
+        "plasmid-psb",
         "case-circular",
-        "plasmid-catalog"
-      ],
-      "subheading_before": {
-        "case-circular": {
-          "zh": "完整案例",
-          "en": "Worked examples"
-        }
-      }
+        "plasmid-pbr",
+        "plasmid-blue",
+        "plasmid-pet",
+        "plasmid-duet",
+        "plasmid-donr",
+        "plasmid-pcdna",
+        "plasmid-tre",
+        "plasmid-tripz",
+        "plasmid-cambia",
+        "plasmid-earley",
+        "plasmid-cas"
+      ]
     },
     {
       "title": {
@@ -60,13 +60,7 @@
         "dotplot-evidence",
         "dotplot-matrix",
         "case-dotplot"
-      ],
-      "subheading_before": {
-        "case-dotplot": {
-          "zh": "完整案例",
-          "en": "Worked examples"
-        }
-      }
+      ]
     },
     {
       "title": {
@@ -80,13 +74,7 @@
         "fusion-magnification",
         "fusion-characters",
         "case-fusion"
-      ],
-      "subheading_before": {
-        "case-fusion": {
-          "zh": "完整案例",
-          "en": "Worked examples"
-        }
-      }
+      ]
     }
   ],
   "data": [

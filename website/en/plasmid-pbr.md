@@ -1,0 +1,13 @@
+On pBR322, six feature intervals share a 4,361 bp ruler. Find the TcR arrow and read its two ends against the ruler. It spans bases 86–1,276 on the positive strand. The arrow shows direction while its angular width shows how much of the circle this interval occupies.
+
+## Read one label for a shared cut {#layers}
+
+Now look outside the circle at boundary 1,357. Multiple selected cuts coincide there. The code groups the names at each boundary for display and retains the original observations for the cut marks. This explains why 47 records produce only 42 labelled positions.
+
+{{snippet:plasmid-cuts:site-labels}}
+
+## Complete code and figure {#map}
+
+The complete code starts with the bundled reference, draws the double backbone and its features, then adds their names and the cut marks. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
+
+{{example:map-pbr}}

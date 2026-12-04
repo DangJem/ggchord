@@ -1,10 +1,10 @@
 {
-  "source_sha256": "a357915a6b1a549c156e077a942c2fd46c0fc31d5d6008e3daa21fd6a7ca9e2f",
+  "source_sha256": "20d2408973ce5c92d0166419e651701eb3f95890f6814ef4ecc394d7e7630883",
   "blocks": {
     "0": {
-      "source_sha256": "23de8c72db37af8625fb5170fbfb44ea526dd670cc4bad0e32a43afe441a3dfa",
+      "source_sha256": "e2d5af36e3ce9ca826a89d6cfb99edd9dd1901ca73e58cdd3dad313f0d416f4a",
       "status": "reviewed",
-      "translation": "从观测首次发生变化的步骤查起。源记录缺失、统计窗口为空、标签在最终尺寸下放不下，各自需要不同的证据。\n"
+      "translation": "假设本该出现的一条连带找不到了。先问连接表里的两个区间有没有进到连带图层；进来了，再问图层是否把它们放到了期望的两个序列副本上。沿着这些步骤找，最后才需要查纸面上的形状。下面选一条端点已知的匹配，从输入一路追到实测成图，看看每份中间结果能回答哪种问题。\n"
     },
     "1": {
       "source_sha256": "3cf3e28ea240621acec79fe916b51a3f8757d1d43fe91b661ce656caeb48a92d",

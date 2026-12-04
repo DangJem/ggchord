@@ -1,4 +1,4 @@
-The short drawing examples use small tables printed in the code. For a complete biological case, the handbook also gives the source of the sequences, annotations, alignments and signals, together with the choices made for the figure.
+Where did a particular mark in a figure come from? In the short lessons you can usually answer by reading a row directly from the example code. In a complete case the figure may use several tables from real records. This page shows where to find those sources, and what information to include if the figure you obtain differs from the one in the handbook.
 
 <a id="sources"></a>
 

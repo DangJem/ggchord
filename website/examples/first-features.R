@@ -7,7 +7,7 @@ genes <- data.frame(
 )
 
 ggchord(reference) +
-  geom_seq() +
+  geom_seq_arrow() +
   geom_link_ribbon(data = hit) +
   geom_seq_label() +
   geom_gene(data = genes) +

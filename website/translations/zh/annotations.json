@@ -1,10 +1,10 @@
 {
-  "source_sha256": "5054870f234495010fa82650ec64a1efe9d28fbe7cd824834e2c31ccac39516e",
+  "source_sha256": "3030c67d45b0e6f1eb2ff001f954addfa657da0ef98bc0620c9d3883c81977c5",
   "blocks": {
     "0": {
-      "source_sha256": "1541c74f9a2affee4619b4b698f05356dd68ddb4f7fcdb5ac82ac770aa3d16f7",
+      "source_sha256": "34e4af2f6fc77d5d2a91d57d468742384744603b1f5f70cdb6bcacc524d9586f",
       "status": "reviewed",
-      "translation": "先观察一对重叠基因，再在同一个 100 bp 教学圆环上试画三个特征区间。三个图形可以一起排布，只给其中两个加上名称。\n"
+      "translation": "两个名字挤到一块时，可以分两步处理。先看特征本身该放哪一层，才看得清它覆盖的位置；再决定图上哪些特征确实需要写名字。下面用两个重叠基因处理第一步，再换到有三个特征的小圆环，只给第一个和最后一个加名字。\n"
     },
     "1": {
       "source_sha256": "ec044966adca0e0f770d9dfa25cdf722be5f92f65661131d833a247ec115444d",
@@ -27,16 +27,21 @@
       "translation": "给每个区间一个 `feature_id`，并为特征层命名。标签层只取第 1 和第 3 行，再用 `anchor_layer` 指向该特征层。中间的区间仍参与排布，只有两端的区间显示名称。\n"
     },
     "7": {
+      "source_sha256": "de2e3e72bbc316122167dfb1dc60bbf8189fbbf7937e95eca9002a14329baa4a",
+      "status": "reviewed",
+      "translation": "看看中间那块没有文字的形状：它依然占据原来的区间。如果在画特征的时候就删掉这一行，读图的人便看不到这条观测。形状层用全表、文字层只用需要标注的行，就能减少名字，同时保留所观察到的全部特征。\n"
+    },
+    "8": {
       "source_sha256": "e1cd58819c77bb84462fce96350f9ee4b7303c5d17a5d350b6e5d5b553b3f75b",
       "status": "reviewed",
       "translation": "## 选择文字可放置的区域 {#placement-policy}\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "91aa66730f03f58d3528445c250d592be92f0760c113126ef69015c13ed1f555",
       "status": "reviewed",
       "translation": "位置已知时，可用 `layout_label_fixed()` 指定偏移。本例用 `layout_label_repel()` 将两个名称排在圈外的文字列内。沿引线可找到各自的特征。标签层的 `leader` 和线型参数控制引线的显示。可在[密集图谱](circular-density.md)中比较相同设置在出版尺寸下的效果。\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "844ec825dfc03c720a62db731863522043c1a08244f1c8a52d4b2fc666b2aa0d",
       "status": "reviewed",
       "translation": "接着为同一条参考[添加定量轨道](tracks.md)。\n"

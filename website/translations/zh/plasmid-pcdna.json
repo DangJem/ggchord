@@ -1,0 +1,30 @@
+{
+  "source_sha256": "508de9c85a20b6f5e9636a9ae35fb1bbc55f1c476507e794e05f8d6cea11960f",
+  "blocks": {
+    "0": {
+      "source_sha256": "bd978fd4da1ef7cd1873e9a62110b27a713ea1a79cb3e7dc2a9eefbb931ba2dd",
+      "status": "reviewed",
+      "translation": "先把 pcDNA3.1(+) 的 CMV enhancer 读作一条 235–614 bp 的区间，再找圈外的 180 号切口标注。两者共用一把 5,428 bp 的刻度尺。引线指出一个边界，增强子则覆盖一段有长度的序列。\n"
+    },
+    "1": {
+      "source_sha256": "0ad2d323b709b464766ddbce3cab63d75b4f0fe111ed66c5f8424d9c8be20a87",
+      "status": "reviewed",
+      "translation": "## 区分观测条数与标注位置数 {#layers}\n"
+    },
+    "2": {
+      "source_sha256": "bc915ee15442830104ce5fcad299bdb884d74f137809b7944ffde7928118dbe6",
+      "status": "reviewed",
+      "translation": "切口表中有 51 条选中的观测。下面的代码为每条观测确定一个边界，再将同一参考序列上落在同一边界的观测放到一组。按圆周上的标签来数，最终对应 47 个不同位置。\n"
+    },
+    "4": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
+    },
+    "5": {
+      "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
+      "status": "reviewed",
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+    }
+  }
+}

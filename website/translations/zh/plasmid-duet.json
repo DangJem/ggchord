@@ -1,0 +1,30 @@
+{
+  "source_sha256": "5fb0af7d1c8ce9b3ac440e0f5e2ab0f06d62c6d23c4bee016c4d0fbe697e569c",
+  "blocks": {
+    "0": {
+      "source_sha256": "606899a8041c85fdc570781925c64941498e1e99912c976bca1ab525830af1ce",
+      "status": "reviewed",
+      "translation": "pETDuet-1 把二十条区间特征与五条单独记录的引物画在同一个圆上。先找刻度起点附近的 lac operator（3–27 bp），再从一个紫色引物标签沿引线找到箭头。即使它们占据相同的位置，也可以各自在自己的图层中得到标注。\n"
+    },
+    "1": {
+      "source_sha256": "5d73ff0815a97841b215e5be06dcb1cc2c5c9d1993db52ce15e267f39118930f",
+      "status": "reviewed",
+      "translation": "## 用端点区分邻近的引物标注 {#layers}\n"
+    },
+    "2": {
+      "source_sha256": "7f4c4f67878550b64ae4fc123c30d0866e376332cce40c5f34e4acf15a38c630",
+      "status": "reviewed",
+      "translation": "两条引物记录都叫 T7 Terminator Primer。在名称后附上起点和终点，便能区分它们。每个标签各自指向对应的箭头。同样排列在外侧的酶名则指向切口，58 条选中的切口记录占据 54 个不同边界。\n"
+    },
+    "4": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
+    },
+    "5": {
+      "source_sha256": "31d21374063ce09b86c88de75199b985e9226871afc07fcd774489fe43ee357d",
+      "status": "reviewed",
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称、切口标记和独立的引物层。可以直接复制到新的 R 会话中运行。最后一行按 11 × 9 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+    }
+  }
+}

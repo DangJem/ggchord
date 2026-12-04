@@ -12,7 +12,7 @@ hits <- data.frame(
 )
 
 ggchord(reference) +
-  geom_seq() +
+  geom_seq_arrow() +
   geom_link_ribbon(aes(fill = pident), data = hits, id = "matches") +
   geom_gene(aes(fill = strand), data = genes, id = "coding") +
   geom_gene_label(aes(label = feature_id), data = genes, anchor_layer = "coding") +

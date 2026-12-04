@@ -81,8 +81,14 @@ if (length(args) < 3L || args[[3L]] != "--example") {
   spec <- specs[[id]]
   work <- tempfile("handbook-example-")
   dir.create(work)
+  setwd(root)
+  script <- file.path(work, paste0(id, ".R"))
+  status <- system2("python3", c("-m", "tools.website.handbook", shQuote(id)), stdout = script)
+  if (status != 0L) stop(id, ": could not prepare the published example")
   setwd(work)
-  value <- source(file.path(root, "website/examples", paste0(id, ".R")), local = .GlobalEnv)$value
+  value <- source(script, local = .GlobalEnv)$value
+  if (is.list(value) && inherits(value[["diagnostics"]], "ggchord_diagnostics"))
+    value <- value[["plot"]]
   if (spec$kind == "data") {
     writeLines(capture.output(print(value)), file.path(out, paste0(id, ".txt")), useBytes = TRUE)
   } else {

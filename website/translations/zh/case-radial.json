@@ -1,10 +1,10 @@
 {
-  "source_sha256": "1a17fd380c707808c87c9edc6296d73e69b5f9d7822fd3329f9b140bca6e7835",
+  "source_sha256": "e38826ed601524bae9e7f6f21d7be17fc9ff9b80531fe627d19d7f542cefea7b",
   "blocks": {
     "0": {
-      "source_sha256": "43cfde2cc865e18623f6f1a8774f8abf6e22c61e78d74e0437e8ac23084ecc4d",
+      "source_sha256": "6b09b3d3aa0fd391fe14f3578e4e07b6138cabc168e39bc64e55cc433b3e5fae",
       "status": "reviewed",
-      "translation": "任选一根辐条，沿其比对关系定位到其他参考序列。此图与[弦图案例](case-chord.md)使用相同的 12 条 HSP 和 20 条 CDS。\n"
+      "translation": "如果给四个基因组各放一把从圆心向外的直尺，同一组比对会是什么样子？选中一根辐条，沿连带找到另一根，再对照各自的刻度读取两个区间。这里仍用[弦图案例](case-chord.md)里的 12 段局部比对和 20 段编码序列，可以专心看两个新问题：哪几根辐条相邻，带子在它们之间该怎样走？\n"
     },
     "1": {
       "source_sha256": "ca0e2fcaf04cb3fc0e2424e23af898193d7b783c8d3c9d85e6e3084aa7f8720f",

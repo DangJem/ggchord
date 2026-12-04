@@ -8,7 +8,7 @@ genes <- data.frame(
 )
 
 ggchord(reference) +
-  geom_seq() +
+  geom_seq_arrow() +
   geom_gene(
     aes(fill = strand), data = genes,
     position = position_feature_by_strand()

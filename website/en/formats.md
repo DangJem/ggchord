@@ -1,4 +1,4 @@
-Choose a reader by comparing a line from your file with the examples below. To trace a value through a figure, follow the short tables in the second section from their source coordinates to the displayed layer.
+Start with a question about your file: what does one row tell you? A row could say where a gene sits on a sequence, which part of a second sequence matches it, or how much signal was measured across a window. Each can contain numbers called start and end, yet those numbers will feed different drawing layers. Pick the kind of evidence below. If your observations are already in R, skip straight to [the smallest input tables](data.md).
 
 <a id="inputs"></a>
 

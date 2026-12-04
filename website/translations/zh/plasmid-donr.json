@@ -1,0 +1,30 @@
+{
+  "source_sha256": "54bf18334eb0c473618193181a02df3f735aac29582f814b8322ca92b32a9eb2",
+  "blocks": {
+    "0": {
+      "source_sha256": "73fc8886d6b0cccc18f7237520e3a5d263ed40927a103c5c461719915526f217",
+      "status": "reviewed",
+      "translation": "pDONR221 的 4,761 bp 圆图上有十一条特征。先找 268–295 bp 处的 rrnB T2 terminator，它占据一段有起点和终点的区间。再从一个外侧酶名往里看，引线指向同一把刻度尺上的一个边界。\n"
+    },
+    "1": {
+      "source_sha256": "04825e276d5c1e012bed8b596461f59d15aca723f7e6e168c9852476d8f4bc29",
+      "status": "reviewed",
+      "translation": "## 将外侧标签连回它标注的切口 {#layers}\n"
+    },
+    "2": {
+      "source_sha256": "be657263e1f723559c2f0e57615dab8dbdf14113624e09e7d6248dd01e762086",
+      "status": "reviewed",
+      "translation": "下面的代码把切口图层命名为“cuts”，接下来的图层通过这个名称找到各标签的标注对象。在 1,418 号边界，多条记录共用一个外侧标签，原始刻线保存在切口层中。整张图的 47 条记录共有 42 个标注位置。\n"
+    },
+    "4": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
+    },
+    "5": {
+      "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
+      "status": "reviewed",
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+    }
+  }
+}

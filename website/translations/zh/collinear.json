@@ -1,10 +1,10 @@
 {
-  "source_sha256": "a54b3e8a3061226c53396bc1adfa6cff7221478706b9addeea9016ca996fc38c",
+  "source_sha256": "82d91c926e65ac9181ce3e8344d1745f4e73f7522da56f9061723fdf96e04834",
   "blocks": {
     "0": {
-      "source_sha256": "9bd794d7e54e8825c040a4212f9e46f0a0f8344b7513ee32deb2c2bf2ed62d82",
+      "source_sha256": "cd8d7e44aaacbd5764669e101375370b6faaa1c0e48ee7f8cf8463107d3fa661",
       "status": "reviewed",
-      "translation": "把[弦图](chord.md)中的 A 和 B 放到平行的行上，沿直线坐标轴比较位置。\n"
+      "translation": "如果想看两处匹配沿基因组的先后顺序，可以把序列各写在一条带刻度的纸条上，再将纸条平行摆放。对应区间之间用连带相接。先用[弦图](chord.md)里那条匹配观察同一对端点，接着加上第二条带子。两条直尺上的先后就很容易对照了。\n"
     },
     "1": {
       "source_sha256": "ffd76dce18ce0024635edba27263a15b20504a1c8da7dc853f7b5897887f5632",
@@ -27,16 +27,21 @@
       "translation": "第二行把 A 的 70–75 bp 连到 B 的 10–15 bp。它在两条参考上各占 6 个碱基，所以比第一条带窄。\n"
     },
     "7": {
+      "source_sha256": "a526673286e537e3f5bee56e31d916d4211c411e3d4ec66ad514faee0638168a",
+      "status": "reviewed",
+      "translation": "沿 A 从小坐标往大坐标读，先遇到宽带，再遇到窄带；沿 B 同样读一遍，先遇到的是窄带。两条带子交叉，反映出这两处匹配在当前排列下的先后顺序不同。要判断其中某一条比对的链向，还需要看那条记录自身的链向字段。\n"
+    },
+    "8": {
       "source_sha256": "308901852cb71fe509ca4fa8ab429942debc8fc25e865a764262fb07bd5e7e1d",
       "status": "reviewed",
       "translation": "## 阅读跨行关系 {#neighbours}\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "bb6b75eb99328c33663258bd6806fb6c80ad5b8b6e33ebf4dd0b041fbb898f79",
       "status": "reviewed",
       "translation": "[四基因组案例](case-collinear.md)分别用两个图层处理相邻行和跨行关系。沿绕至外侧的连带回到两端各自的骨架。如果翻转或移走某一行，用参考标识和刻度重新定位每个端点。\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "9d8c6e1c2588c5a3e8b24db60bc95cfe824471c24351df50b808ce4638c538a7",
       "status": "reviewed",
       "translation": "可以对比[等长显示](multi-sequence-layout.md#length)，再将这些匹配放到[径向辐条](radial-synteny.md)上阅读。\n"

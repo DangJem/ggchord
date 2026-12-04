@@ -1,0 +1,30 @@
+{
+  "source_sha256": "f29db2c7d46507b241f0082638baeea9e858721076e9b1910212eb882c34800e",
+  "blocks": {
+    "0": {
+      "source_sha256": "51db2dbf4a93ad96d043648bbae72ad56ed5a61b2e2f7979219a51734a72c65d",
+      "status": "reviewed",
+      "translation": "pTRE-Tight-BI 的相邻标注落在不同轨道上，初看容易弄混。可以先用 2,856 bp 的刻度尺定位，其中一条 tet operator 位于 12–30 bp。双向 TRE 启动子的记录含有多个片段，图中仍把它们当作同一个特征。\n"
+    },
+    "1": {
+      "source_sha256": "a5fc5350ef1f150f6d887fc17c4a7da022e9d15af631363013a68588b62490ca",
+      "status": "reviewed",
+      "translation": "## 确定分段特征的排布顺序 {#layers}\n"
+    },
+    "2": {
+      "source_sha256": "395d65cf608ad7c37ea8d42b60bc0b950a184a25c7840f60e3b4c1db0745152a",
+      "status": "reviewed",
+      "translation": "区间重叠时，一个特征靠近骨架，另一个就可能需要移到下一条轨道。下方代码把同一特征各片段的长度相加。特征层以这一总长作为排布优先级，并标出片段之间的边界。\n"
+    },
+    "4": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
+    },
+    "5": {
+      "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
+      "status": "reviewed",
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+    }
+  }
+}

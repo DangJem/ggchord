@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8aec80eed1232f566c0954ed3b7d0223bff0fb5c01da6b7de5c6de1d33dfc432",
+  "source_sha256": "b72e1f84ebbdc2116f6dbeb85be4d4cbc1b8e09740f03e8be29da6ae7cef459f",
   "blocks": {
     "0": {
       "source_sha256": "f240e1e6649940038121ed08fdb04b85b55e555638c2f5e393bbe8875fa43cfc",
@@ -17,26 +17,31 @@
       "translation": "沿用从 A 的 20–40 bp 到 B 的 30–50 bp 的同一条示意比对。两端均为正链，坐标轴递增时线段向上倾斜。\n"
     },
     "4": {
+      "source_sha256": "bf1ea6bb2c03de28cbd631da18ab689cc8b928819316a49353e3925c41096df3",
+      "status": "reviewed",
+      "translation": "手指放在线段横坐标为 20 的一端，读出纵坐标 30；沿线移到横坐标 40，再读出纵坐标 50。两条序列的坐标都在增大。记住这两对数再看下一幅图，这次改变的是刻度值在页面上从哪一边读起。\n"
+    },
+    "5": {
       "source_sha256": "44d5572cd8d91c1a63464e4079e61d4947b0bf99cb795e53cbde0451aaaf0d7a",
       "status": "reviewed",
       "translation": "## 只翻转目标轴 {#flip}\n"
     },
-    "5": {
+    "6": {
       "source_sha256": "3ba3a3db434ecaf1fe78f65f96da1371176ee211a34c21901a6a0385ac93b70c",
       "status": "reviewed",
       "translation": "在 `layout_dotplot()` 中设置 `y_orientation = -1`，同一线段现在下降。只翻转 x 轴也会下降，同时翻转两轴则恢复上升。四种显示均使用相同的源坐标和链向证据。比较不同图中的斜率前，应先核对两轴的显示方向。\n"
     },
-    "7": {
+    "8": {
       "source_sha256": "d1c8c54732e343ecbdd050ceb32a63d824aa3c59a9349505cb8c7189f1d61932",
       "status": "reviewed",
       "translation": "## 分别选择两轴的顺序和间隔 {#orders}\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "10c82c31ea2e5542e7af0652c50f005cbce66a7c9065243f4f6ee55fc6545c79",
       "status": "reviewed",
       "translation": "多条参考共用一条轴时，分别用 `x_order` 和 `y_order` 排列。`x_gap` 和 `y_gap` 按源单位在参考区块间留出间隔。按名称设置方向或间隔时，值跟随对应轴上的同名参考。这些设置改变画布位置；查询和目标角色仍来自输入行。\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "39ed727fbbdd63598256667b8cf22681f239a2111824eba29ab887a16390b359",
       "status": "reviewed",
       "translation": "下一步[筛选原始 HSP 并设置视觉映射](dotplot-evidence.md)。\n"

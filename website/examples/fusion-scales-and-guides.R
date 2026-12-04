@@ -5,7 +5,7 @@ library(tibble)
 reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
 
 backbones <- ggchord(reference) +
-  geom_seq(aes(colour = accver), id = "backbone")
+  geom_seq_arrow(aes(colour = accver), id = "backbone")
 arc <- backbones + coord_chord()
 rows <- backbones + coord_collinear()
 members <- tibble(panel_path = list("arc", "rows"), layer_id = "backbone")

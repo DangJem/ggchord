@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a07ac71336f304dad48044defe766cb6e2c57c8afc1dcf26c3ce149534b4f8a3",
+  "source_sha256": "06c2310c9b71934550700589767824dbe9034b352d9a895b07f5fa767a8a6789",
   "blocks": {
     "0": {
       "source_sha256": "1cdeafac0d8ccf5a90fc9e5f270f7f6c5c1746132d28116926baa9168aa00643",
@@ -17,31 +17,36 @@
       "translation": "随包 BLAST 表第一行依次给出两端标识、百分比一致性、比对长度、错配数、缺口开启数、查询端点、目标端点、E 值和比特得分。查询区间为 MT108731.1 的 26,298–51,139 bp，目标区间为 MT118296.1 的 7,121–31,959 bp。第三列的一致性为 98.612%。\n"
     },
     "5": {
+      "source_sha256": "a292955feca2d8dd5f912f0b98a3bf8b27126d1ddaae7a8ef42342f0bcceadd1",
+      "status": "reviewed",
+      "translation": "输出里的这一行已经给出连带两端各自需要的区间。记录中的比对长度是 24,856 列；若用查询端终点减起点再加一，得到的跨度则是 24,842 个碱基。比对中可以有缺口，因此列数和任意一端的碱基数并不一定相同。读图或筛选时要选与问题对应的那个量。\n"
+    },
+    "6": {
       "source_sha256": "3056cec9fd5c69f293dd84810245382f48291b76c8654712f32a1b43b40de636",
       "status": "reviewed",
       "translation": "## 区分链向和有序坐标 {#reverse}\n"
     },
-    "6": {
+    "7": {
       "source_sha256": "0aea92758651651fe8f3e6ad114eb5e86f86da65fa040d213f06091485d31ce3",
       "status": "reviewed",
       "translation": "PAF 的前五列给出查询标识、长度、端点和相对链方向，接着四列描述目标。下面是第一条记录的 12 个必填字段，省略了后续的可选标签。可将负号与目标的原始端点和读取结果对照。\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "fd7993780d6c19fdcc223c2b74f295c3a0ab2541bbcb217adc962a7f21903492",
       "status": "reviewed",
       "translation": "原文件中目标端边界 7,862、17,357 转成一基闭区间 7,863 至 17,357，负链信息继续保留。将单条 HSP 传给[比对点图](dotplot.md)。读取 [chain](../../man/read_chain.Rd) 或 [delta](../../man/read_delta.Rd) 后，比对块分别位于 `links$chain` 或 `links$delta`。前者需要 Biopython，后者需要 MUMmer 的 show-coords 可执行程序。若文件中已经逐行成对记录区间，[BEDPE](../../man/read_bedpe.Rd) 能保留这种配对。\n"
     },
-    "10": {
+    "11": {
       "source_sha256": "bb92d244464cfdae05866d4a8f0a65e390dc20b6f5c8973555a542d1a9d5094b",
       "status": "reviewed",
       "translation": "## 建立配对前先检查成员关系 {#members}\n"
     },
-    "11": {
+    "12": {
       "source_sha256": "f4c1d26b8fd158899878f34e1b2d42d789a620d7ee4987116e4f2e7a8b2b0d4e",
       "status": "reviewed",
       "translation": "一行原文给出组 1166 及其四个植物特征 ID。读取后每个成员各占一行，来源均为文件第 1 行。要将成员画成一对对连接，还需要各特征的位置和选择连接对象的规则。\n"
     },
-    "14": {
+    "15": {
       "source_sha256": "0b8d612048d308acd0f1b74fd2f4508dda0b154df78257006809d9b68ac94c48",
       "status": "reviewed",
       "translation": "[验证与汇总证据](evidence-operations.md) · [连接区间与位点](multi-sequence-links.md)\n"

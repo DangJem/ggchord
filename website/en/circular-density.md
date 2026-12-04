@@ -1,4 +1,4 @@
-A cluster of nearby intervals can leave little room for names. Try choosing labels on a 100 bp teaching ring, then inspect the same placement problem on the complete pUC19 map at its intended print size.
+A dense map can have plenty of room for short arrows yet too little room to spell out all their names. Before changing the size, decide what a reader must be able to do: find every feature, recognise a few by name, or read a particular cluster of sites. Start on a ring with only three intervals so you can see what happens to the unlabelled one. Then try the same reading task on pUC19.
 
 ## Keep the observations and reduce the first set of labels {#geometry}
 

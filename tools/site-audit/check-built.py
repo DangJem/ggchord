@@ -89,14 +89,16 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
     chapters = styled(layout, 'chapter-nav')
     outlines = styled(layout, 'page-nav')
     page_number, _ = numbered_link(main_content.find('.//h1'))
-    require(bool(re.fullmatch(r'[1-9]\d*(?:\.[1-9]\d*)*',page_number)),rel+': article title has no page number')
+    require(bool(re.fullmatch(r'[1-9]\d*(?:\.[1-9]\d*){0,2}',page_number)),rel+': article title has no page number')
     headings = [h for h in main_content.iter() if h.tag in {'h2','h3','h4','h5','h6'}]
     counters = [0]*7
     for heading in headings:
         level = int(heading.tag[1])
+        require(level<=3,rel+': article headings must stop at H3')
         counters[level] += 1
         counters[level+1:] = [0]*(6-level)
-        number = '.'.join([page_number,*[str(n) for n in counters[2:level+1] if n]])
+        prefix = [] if '.' in page_number else [page_number]
+        number = '.'.join(prefix+[str(n) for n in counters[2:level+1] if n])
         require(heading.get('id') and numbered_link(heading)[0]==number,
                 rel+': heading number or anchor differs at '+str(heading.get('id')))
     if local == 'index.html':
@@ -211,6 +213,7 @@ def main():
     manifest = read(site/'build-manifest.json')
     registry = read(WEB/'pages.json')
     pages = {p['slug']:p for p in registry if p['kind']!='alias'}
+    plasmid_cases = [p['canonical_path'] for p in pages.values() if p.get('parent')=='plasmid-catalog']
     alias_pages = {p['slug']+'.html' for p in registry if p['kind']=='alias'}
     navigation = read(WEB/'navigation.json')
     menu_sections = read(WEB/'manual-sections.json')
@@ -341,10 +344,10 @@ def main():
         require(set(rendered)==plots, 'Rendered plot inventory differs from registered plotting scripts')
         for name in sorted(plots):
             png = site/'assets/handbook'/(name+'.png')
-            script = WEB/'examples'/(name+'.R')
+            script = (displayed_source(name, 'en') + '\n').encode()
             record = rendered.get(name,{})
             require(png.is_file() and record.get('png_sha256')==digest(png), name+': wrong rendered PNG digest')
-            require(record.get('source_sha256')==digest(script), name+': plotted script differs from source')
+            require(record.get('source_sha256')==hashlib.sha256(script).hexdigest(), name+': plotted script differs from source')
             if png.is_file():
                 with png.open('rb') as handle:
                     header = handle.read(24)
@@ -468,14 +471,8 @@ def main():
                 expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in section['pages'] if k!=landing]
                 require('menu-group' in column.get('class','').split() and
                         numbered_link(column.find('./span')) == (f"{chapter_labels[group_id]}.{sections.index(section)+2}", section['title'][lang]) and
-                        [destination(rel,a.get('href','')) for a in column.findall('./ul/li/a')]==expected,
+                        [destination(rel,a.get('href','')) for a in column.iter('a')]==expected,
                         rel+': incorrect menu column '+section['title'][lang])
-                for key, label in section.get('subheading_before',{}).items():
-                    rows = [li for li in column.findall('./ul/li') if numbered_link(li.find('./span'))[1]==label[lang]]
-                    require(len(rows)==1 and rows[0].find('a') is not None and
-                            numbered_link(rows[0].find('a'))[0]==numbered_link(rows[0].find('./span'))[0]+'.1' and
-                            destination(rel,rows[0].find('a').get('href',''))==(lang+'/'+pages[key]['canonical_path'],''),
-                            rel+': missing subsection heading for '+key)
         utilities = styled(doc,'site-nav-tools')
         controls = utilities[0].findall('./li') if utilities else []
         require(len(controls)==4, rel+': incorrect toolbar control count')
@@ -525,6 +522,8 @@ def main():
                 numeric = not identifier and bool(values) and all(re.fullmatch(
                     r'[+−-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?%?',v) for v in values)
                 expected_alignment = 'numeric' if numeric else 'text-cell'
+                require(all(h.get('scope')=='col' for h in headers if h.tag=='th'),
+                        f'{rel}: column {i+1} has a header without a column scope')
                 require(all(expected_alignment in c.get('class','').split() and
                             'text-align' not in c.get('style','') and c.get('align') is None for c in cells+headers),
                         f'{rel}: inconsistent table alignment in column {i+1}')
@@ -718,6 +717,14 @@ def main():
                     rel+': removed reference groups are present')
         source = (WEB/lang/(slug+'.md')).read_text()
         expected = MARKER.findall(source)
+        if local=='plasmid-catalog.html':
+            entries = [destination(rel,a.get('href','')) for table in main_content.iter('table') for a in table.iter('a')]
+            require(len(plasmid_cases)==13 and not expected and
+                    entries==[(lang+'/'+path,'') for path in plasmid_cases],
+                    rel+': the case directory must link to each of the thirteen plasmids once')
+        if local in plasmid_cases:
+            require(len(expected)==1 and specs[expected[0]]['kind']=='plot',
+                    rel+': expected one complete plasmid plot')
         previews_here = PREVIEW.findall(source)
         visual_previews = styled(main_content,'handbook-preview','figure')
         preview_images = [destination(rel,img.get('src','')) for fig in visual_previews for img in fig.iter('img')]

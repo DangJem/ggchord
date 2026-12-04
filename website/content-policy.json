@@ -598,6 +598,66 @@
       "source": "en/layer-grammar.md",
       "translations": "translations/zh/layer-grammar.json",
       "output": "zh/layer-grammar.md"
+    },
+    {
+      "source": "en/plasmid-psb.md",
+      "translations": "translations/zh/plasmid-psb.json",
+      "output": "zh/plasmid-psb.md"
+    },
+    {
+      "source": "en/plasmid-pbr.md",
+      "translations": "translations/zh/plasmid-pbr.json",
+      "output": "zh/plasmid-pbr.md"
+    },
+    {
+      "source": "en/plasmid-blue.md",
+      "translations": "translations/zh/plasmid-blue.json",
+      "output": "zh/plasmid-blue.md"
+    },
+    {
+      "source": "en/plasmid-pet.md",
+      "translations": "translations/zh/plasmid-pet.json",
+      "output": "zh/plasmid-pet.md"
+    },
+    {
+      "source": "en/plasmid-duet.md",
+      "translations": "translations/zh/plasmid-duet.json",
+      "output": "zh/plasmid-duet.md"
+    },
+    {
+      "source": "en/plasmid-donr.md",
+      "translations": "translations/zh/plasmid-donr.json",
+      "output": "zh/plasmid-donr.md"
+    },
+    {
+      "source": "en/plasmid-pcdna.md",
+      "translations": "translations/zh/plasmid-pcdna.json",
+      "output": "zh/plasmid-pcdna.md"
+    },
+    {
+      "source": "en/plasmid-tre.md",
+      "translations": "translations/zh/plasmid-tre.json",
+      "output": "zh/plasmid-tre.md"
+    },
+    {
+      "source": "en/plasmid-tripz.md",
+      "translations": "translations/zh/plasmid-tripz.json",
+      "output": "zh/plasmid-tripz.md"
+    },
+    {
+      "source": "en/plasmid-cambia.md",
+      "translations": "translations/zh/plasmid-cambia.json",
+      "output": "zh/plasmid-cambia.md"
+    },
+    {
+      "source": "en/plasmid-earley.md",
+      "translations": "translations/zh/plasmid-earley.json",
+      "output": "zh/plasmid-earley.md"
+    },
+    {
+      "source": "en/plasmid-cas.md",
+      "translations": "translations/zh/plasmid-cas.json",
+      "output": "zh/plasmid-cas.md"
     }
   ],
   "structured": [

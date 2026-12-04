@@ -1,10 +1,12 @@
-A cross-panel ribbon connects two intervals in different views. Panel names select the views. Sequence identifiers and bounds locate the ends within them.
+A cross-panel link needs an address at each end. Think of finding a passage quoted from two books: a page number is only useful once you know which book it belongs to. Here each endpoint names its panel, its reference and the part of that reference to connect. Once those addresses are known, each panel can have a different shape and scale.
 
 ## Identify both source intervals {#endpoints}
 
 In this example the query is A at 20–40 bp in `overview` and the subject is B at 30–50 bp in `detail`. `qpanel_path` and `spanel_path` name those views. The ribbon joins them at the root of the composition.
 
 {{example:first-fusion}}
+
+Trace the band backwards, starting from the vertical panel. In the table its endpoint still has the subject fields and the panel name `detail`. You can read the figure in either direction; the meaning of the fields comes from the recorded comparison. A mistaken panel name would send the lookup to a view that may not even contain that reference.
 
 ## Choose a point or an interval {#point}
 

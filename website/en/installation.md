@@ -1,4 +1,4 @@
-Draw two example sequences and connect an interval on A to one on B. The small tables are written in the script, which also gives you a plot to save as a PDF.
+By the end of this page you will have a figure you can open outside R. It has two arcs, one for each sequence, and a band between the parts that match. We will supply the lengths and the matching positions ourselves. You can therefore follow each number from the R code into the figure, even if you have never worked with an alignment file.
 
 <a id="requirements"></a>
 

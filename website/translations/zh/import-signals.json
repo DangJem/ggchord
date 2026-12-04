@@ -1,10 +1,10 @@
 {
-  "source_sha256": "0412e52305b8055d53c50a42b5f3467301e385a329f608681dc2baab5405b162",
+  "source_sha256": "d2c1fa81919989f88738f18c51e8e268de164c9b12f950f6b84eaeb981b243fd",
   "blocks": {
     "0": {
-      "source_sha256": "13ae3c4333e776a7d5af15e5244175b0f9e1be24e1233ea75cf89e07e2901f7f",
+      "source_sha256": "7ef0f248eecaf723037e4dd408595c1b82945763bf4c4f8798327f71c1ed6e88",
       "status": "reviewed",
-      "translation": "GC 百分比本身就是测量值；HSP 提供可用于计算覆盖率的区间。先分清文件中的一行属于哪一种。\n"
+      "translation": "成图中两条数值轨道看着可能很像，背后的观测却不同。文件可以直接告诉你一个窗口的 GC 含量为 60%。一张匹配区间表只给出覆盖的位置；要得到覆盖比例，还得数清覆盖了几个碱基，并决定分母取多少。下面先读文件里的实测值，再用一条只有 15 个碱基的参考序列手算覆盖比例。\n"
     },
     "1": {
       "source_sha256": "27e58bec46113425b7458bfdaff7aa6b82577e24ca7cb932eeadb20aeef9d080",

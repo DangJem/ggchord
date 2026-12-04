@@ -437,7 +437,7 @@
       "en": "pETDuet-1 · 20 features and 54 labelled cut positions"
     },
     "background": "#FFFCF5",
-    "preview_page": "plasmid-catalog"
+    "preview_page": "plasmid-duet"
   },
   "map-donr": {
     "kind": "plot",
@@ -614,8 +614,8 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "zh": "A 的标签偏移为 18 mm，B 的默认偏移可供对照。",
-      "en": "A uses an 18 mm label offset. B shows the default offset for comparison."
+      "zh": "A 和 B 的骨架半径相同，名称分别距各自的路径 18 mm 和 4 mm。",
+      "en": "A and B share a backbone radius. Their names sit 18 mm and 4 mm from their respective paths."
     }
   },
   "first-backbones": {

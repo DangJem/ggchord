@@ -1,4 +1,4 @@
-Choose one of the four spokes and trace its alignments to the other references. The spoke view and the [chord case](case-chord.md) use the same 12 HSPs and 20 CDS.
+What happens to a four-genome comparison if each reference gets a straight ruler pointing out from the centre? Choose one spoke, follow a ribbon to a second one, and read the two intervals against their own ticks. The inputs are the same 12 HSPs and 20 coding sequences as in the [chord case](case-chord.md). Reusing them lets you concentrate on two new questions: which spokes are neighbours, and how should a band travel between them?
 
 ## Take the same records from another view {#inputs}
 

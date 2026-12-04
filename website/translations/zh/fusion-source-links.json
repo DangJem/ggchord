@@ -1,10 +1,10 @@
 {
-  "source_sha256": "03c42096d808e15b982aae27d2d317cc381c617a10d2cc0aea6259555f4054b8",
+  "source_sha256": "4f301a85f159cd2f715182a8ad22321554d84b63a7e87be4929d080d1e6ba697",
   "blocks": {
     "0": {
-      "source_sha256": "5289190d6b6640a178d581b2ded133ce8f0c71739bb4420fe63085b164fb3b3b",
+      "source_sha256": "85c7a6244887d6f5c11dd8f6dfef789b9ed4f0d2cd4f2795abfbdc32b1f6408c",
       "status": "reviewed",
-      "translation": "跨面板连带连接不同视图中的两段区间。面板名选择视图，序列标识和区间边界确定两端在各自视图中的位置。\n"
+      "translation": "在两幅图之间画一条连接，需要知道两端各自的地址。就像在两本书中找两段引文，知道页码之前，还得先知道读哪本书。这里的地址包括面板名、参考序列名，以及这条序列上要连接的位置。两端都能定位，两个面板就可以各自采用最合适的形状和比例。\n"
     },
     "1": {
       "source_sha256": "263353bbec3ae96dbacca08de6871e33e5d5df4a01b264a88ae89b222dc99003",
@@ -17,26 +17,31 @@
       "translation": "示例的查询端是 `overview` 中 A 的 20–40 bp，目标端是 `detail` 中 B 的 30–50 bp。`qpanel_path` 与 `spanel_path` 分别指定面板，连带在组合根部连接两端。\n"
     },
     "4": {
+      "source_sha256": "37069ea817661eebc018b1e0d1429704773502712454f0026977709bee4e7f89",
+      "status": "reviewed",
+      "translation": "试着从竖直面板反向沿着连带找回圆图。竖直面板这一端在表里仍写在目标端的字段里，面板名仍为 `detail`。人可以从任何一侧读图，字段的含义则由原来的比对记录决定。若把面板名写错，程序就会去另一幅图里找，那里可能根本没有这条参考序列。\n"
+    },
+    "5": {
       "source_sha256": "af3b4c90b1423623236a41875e16d01bc928b9e6a91f5cfbbf1a9baaa06ce561",
       "status": "reviewed",
       "translation": "## 选择位点或区间 {#point}\n"
     },
-    "5": {
+    "6": {
       "source_sha256": "9fd60b8cc21a04e1037dbbbf085e869de137b30446581dfebd03a291617b438f",
       "status": "reviewed",
       "translation": "若有两个实测位点，可将 `qpos` 和 `spos` 传给 `geom_link_line()`，并像上例那样分别标明面板。由区间计算的中点是派生位置；若源跨度很重要，应说明这个选择。需要读出两端跨度时，可使用区间连带。\n"
     },
-    "6": {
+    "7": {
       "source_sha256": "7cd4257a5fb443e22ad37fa7d279d256e49443b4dd82761c44f1ba50f5fb6c9d",
       "status": "reviewed",
       "translation": "## 查找含糊的端点 {#selection}\n"
     },
-    "7": {
+    "8": {
       "source_sha256": "9d532682da04f784a5660e10a083c69e8542f0b58ab1429b7d780dd56d4eb3ae",
       "status": "reviewed",
       "translation": "同一条参考重复显示时，同时指定参考标识和显示实例。分面图需指定分面，嵌套图需给出完整面板路径。跨面板连接可以落在序列骨架或已登记来源坐标的字符视图上。在比对点图中可以指定 x 轴或 y 轴查询位置；当前双轴面板不能作为跨面板连接的端点。若端点缺失，可查看[布局诊断](diagnostics.md)。\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "6932371cfff915b8b82bdc551f4f4f96769d4a0e35ee93ec0a7bf746ed839542",
       "status": "reviewed",
       "translation": "要按两种尺度展示同一区间，请继续阅读[局部放大](fusion-magnification.md)。\n"

@@ -1,4 +1,4 @@
-Keep one interval pair in view while changing the arrangement of the two example references.
+Sometimes the same comparison is easier to read with B above A, or with one sequence pointing the other way. Editing the source intervals to get that effect would change the recorded positions. Instead we can tell the layout how to show each reference. In the first example keep a finger on the ribbon's A end while the rows move. Its two coordinate labels are your check that the same match is still there.
 
 ## Reverse one displayed sequence {#direction}
 

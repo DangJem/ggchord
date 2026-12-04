@@ -139,7 +139,7 @@
       "showcaseplasmid"
     ],
     "source": "examples/make_readme_plots.R",
-    "page": "case-circular.html",
+    "page": "plasmid-duet.html",
     "width": 16.5,
     "height": 8.0,
     "dpi": 144.0,
@@ -155,7 +155,7 @@
     },
     "source": "website/examples/map-psb.R",
     "sha256": "8a0c529de10b17a54c18649b4bcb511fc45c119bf8aa615d575bea22bfa4a575",
-    "page": "plasmid-catalog.html#catalogpsb",
+    "page": "plasmid-psb.html",
     "width": 10,
     "height": 8,
     "dpi": 110
@@ -185,7 +185,7 @@
     },
     "source": "website/examples/map-pbr.R",
     "sha256": "3e4bf3ae4ec99160fc0d561cf0d5fe17bf3093fca00a6c092bb7aa1acde125d6",
-    "page": "plasmid-catalog.html#catalogpbr",
+    "page": "plasmid-pbr.html",
     "width": 10,
     "height": 8,
     "dpi": 110
@@ -200,7 +200,7 @@
     },
     "source": "website/examples/map-blue.R",
     "sha256": "1edcf91ac802c56b552a261d6a7eb4573a402ef8ea52ecaee4e7a917cbb86454",
-    "page": "plasmid-catalog.html#catalogblue",
+    "page": "plasmid-blue.html",
     "width": 10,
     "height": 8,
     "dpi": 110
@@ -215,7 +215,7 @@
     },
     "source": "website/examples/map-pet.R",
     "sha256": "71891a647cd27c5a4e71dc285770741496d4eadbf23c2e76130a1682a5704edf",
-    "page": "plasmid-catalog.html#catalogpet",
+    "page": "plasmid-pet.html",
     "width": 10,
     "height": 8,
     "dpi": 110
@@ -230,7 +230,7 @@
     },
     "source": "website/examples/map-duet.R",
     "sha256": "01c87b71a9605f7caa6e1db1c5f9536c0cb78a264fc55ac601bf6dc98c87168a",
-    "page": "plasmid-catalog.html#catalogduet",
+    "page": "plasmid-duet.html",
     "width": 11,
     "height": 9,
     "dpi": 110
@@ -245,7 +245,7 @@
     },
     "source": "website/examples/map-donr.R",
     "sha256": "d6032b78f8f641a7944dfa79b2efd374419a5d75d0efdc64e92862fc71bc79d1",
-    "page": "plasmid-catalog.html#catalogdonr",
+    "page": "plasmid-donr.html",
     "width": 10,
     "height": 8,
     "dpi": 110
@@ -260,7 +260,7 @@
     },
     "source": "website/examples/map-pcdna.R",
     "sha256": "4745b650056ba7a7b50837b376f031285f644d7802a407be38ef35a7c3b75e70",
-    "page": "plasmid-catalog.html#catalogpcdna",
+    "page": "plasmid-pcdna.html",
     "width": 10,
     "height": 8,
     "dpi": 110
@@ -275,7 +275,7 @@
     },
     "source": "website/examples/map-tre.R",
     "sha256": "ed928e08516804f5c9613f9116864b9b86ad7156c48dcd6540eaaa1c751e4ca4",
-    "page": "plasmid-catalog.html#catalogtre",
+    "page": "plasmid-tre.html",
     "width": 10,
     "height": 8,
     "dpi": 110
@@ -290,7 +290,7 @@
     },
     "source": "website/examples/map-tripz.R",
     "sha256": "b767f58f82405734426737fdf3756c90329e7c4e850ce55b52b72cc6f1f5dc7e",
-    "page": "plasmid-catalog.html#catalogtripz",
+    "page": "plasmid-tripz.html",
     "width": 10,
     "height": 8,
     "dpi": 110
@@ -305,7 +305,7 @@
     },
     "source": "website/examples/map-cambia.R",
     "sha256": "ef01fbbd7f9e49514b3f97d217a3c6047873f17b7d7a3634b71d13b75caa151e",
-    "page": "plasmid-catalog.html#catalogcambia",
+    "page": "plasmid-cambia.html",
     "width": 10,
     "height": 8,
     "dpi": 110
@@ -320,7 +320,7 @@
     },
     "source": "website/examples/map-earley.R",
     "sha256": "7c96859fa682158e2f06814c4c82ca577de790fe1f2dab95c4a160b2e2822d1d",
-    "page": "plasmid-catalog.html#catalogearley",
+    "page": "plasmid-earley.html",
     "width": 10,
     "height": 8,
     "dpi": 110
@@ -335,7 +335,7 @@
     },
     "source": "website/examples/map-cas.R",
     "sha256": "08eac42ca3bbe321550e5c61d0793e63faf5211b6c5f2431916dc9a1d7f4cfb7",
-    "page": "plasmid-catalog.html#catalogcas",
+    "page": "plasmid-cas.html",
     "width": 10,
     "height": 8,
     "dpi": 110

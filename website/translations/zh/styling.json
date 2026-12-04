@@ -1,10 +1,10 @@
 {
-  "source_sha256": "8dabae4f906920a3e3b5e19bcf2ffabab9d48d40b719ae4a65f04d8bc79a6f13",
+  "source_sha256": "f29985a7824cb7e1333775253a4a1034c69485113387d6e20ebc36c12df48b87",
   "blocks": {
     "0": {
-      "source_sha256": "5ba2ceaf5cf511bc0686d489da5ae60afe7d8fa796c9b460ff50add3c1a5da4d",
+      "source_sha256": "22ffab21d58a56cf8a35095faa50a9a0bc82f3c5a219f634764bfa3b6a403b26",
       "status": "reviewed",
-      "translation": "两条示意基因的链向相反，两条示意匹配的一致性分别为 95% 和 80%。填色可以在相应图层上分别表示这两种信息。\n"
+      "translation": "看到图中一块绿色，你能判断它代表基因的链向，还是代表两条序列有多相似吗？先认出这块颜色属于哪种图形，再去读它对应的图例。本例里的基因分正链和负链，而两条匹配的一致性分别是 95% 和 80%。这两种信息可以各用一套颜色规则。\n"
     },
     "1": {
       "source_sha256": "4feffb98dc1bb0fcf438ed70e5916f5b94e0bc38e6ed855d33437a9e6f18612a",

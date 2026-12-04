@@ -1,4 +1,4 @@
-In a two-column interval diagram the left side identifies the query and the right identifies the subject. Every ribbon has a coordinate span on both sides.
+A comparison has two roles: the sequence you ask about (the query) and the sequence you compare it with (the subject). Put the queries in a left-hand column and the subjects in a right-hand column. Then you can pick a reference on the left and follow just the bands leaving it. In this layout the widths come from genomic intervals, so read them against the ticks on their respective sequences.
 
 ## Follow one directed comparison {#draw}
 

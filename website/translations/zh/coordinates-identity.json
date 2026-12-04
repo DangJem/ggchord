@@ -1,10 +1,10 @@
 {
-  "source_sha256": "a13928219fff0612814fb0113147dd05a97a86c9b89d663e87a18966d4707eed",
+  "source_sha256": "95c6389d6db022cdbf0ec3895a60cef25e4642cc1ddedb59bb58852b0b1c42de",
   "blocks": {
     "0": {
-      "source_sha256": "cee67bf55381ed0f178c17fda66e6cda5292cdd2b2caf20be7128ff5253120c0",
+      "source_sha256": "62fc544bfbab9a1943c6e171c9141d190e3ab447749ccb9cbb94af3eeaf43861",
       "status": "reviewed",
-      "translation": "比较图上两个位置之前，先确定它们分别属于哪种坐标空间。碱基、碱基之间的切口、字符比对的一列，以及设备上量出的一点各有不同的含义。\n"
+      "translation": "只说“位置 6”还没有说清楚地址。它可能是整条参考序列的第 6 个碱基，也可能是从中间截出一个窗口后，重新数到的第 6 个碱基。图里甚至还可能重复画了这个窗口。定位一个标记时，先问数的是什么、从哪里开始计数，再问眼前是哪一个副本。\n"
     },
     "1": {
       "source_sha256": "20afbe36ab00fc2714b55d511ae7178f30f2f0398c4274a9e21ab27127a15b22",

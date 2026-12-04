@@ -1,4 +1,4 @@
-Start with two overlapping genes, then try three feature intervals on the same 100 bp teaching ring. You can place all three shapes and label just the two you want to name.
+When two names collide, there are two separate decisions to make. Where can the feature shapes sit so you can still read their spans? Which of those shapes actually needs a name on the figure? We will solve the first problem with two overlapping genes, then use a three-feature ring to label just the first and last features.
 
 ## Decide where feature bodies sit {#placement}
 
@@ -11,6 +11,8 @@ Find bases 32–40, where both gene intervals are present. A position adjustment
 Give each interval a `feature_id` and name the feature layer. Supply rows 1 and 3 to the label layer and point its `anchor_layer` at that named layer. The middle interval participates in placement even though only the two outer intervals have labels.
 
 {{example:feature-subset-labels}}
+
+Read the unlabelled middle shape as a quick check. It still occupies its original interval. If you had removed its row from the feature layer as well, the figure would silently omit that observation. Keeping separate inputs for shapes and text lets you shorten the list of names without changing which features were observed.
 
 ## Choose where the text may go {#placement-policy}
 

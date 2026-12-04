@@ -1,0 +1,30 @@
+{
+  "source_sha256": "3b80e86321c890c0fe448a765961ff6ac85d3e007f3009953983cdcb5da24222",
+  "blocks": {
+    "0": {
+      "source_sha256": "ba26806e09cf890e8b805468c8e1d91c8e701489b8ed7c72adfd6a1e1cce3fe8",
+      "status": "reviewed",
+      "translation": "pTRIPZ 的 13,320 bp 圆周上挤着 33 条特征，有时名称比特征本身更难安放。找到圈外加粗的 tet operator 标签，沿着引线向内看，特征仍在内圈原有的区间上。\n"
+    },
+    "1": {
+      "source_sha256": "90362ebc1e177aba38a52d238cc528986f95376ee629408d830893b92a2b6423",
+      "status": "reviewed",
+      "translation": "## 只把一个名称移到圈外 {#layers}\n"
+    },
+    "2": {
+      "source_sha256": "1270e67dac600a841b6af51ffa0516d6fe0fd84a571fe30cb23af1cf9d28cd6e",
+      "status": "reviewed",
+      "translation": "完整代码先把 tet operator 的名称放到独立的标签列，并留空它原来的标签。下面的图层读取这个独立列，并以排布好的特征为锚点。这样名称移到外侧后，引线仍能落回同一区间。\n"
+    },
+    "4": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
+    },
+    "5": {
+      "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
+      "status": "reviewed",
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+    }
+  }
+}

@@ -5,7 +5,7 @@ hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart =
 
 ggchord(reference) +
   layout_sequences(length_mode = "equal") +
-  geom_seq() +
+  geom_seq_arrow() +
   geom_link_ribbon(data = hit) +
   geom_seq_label() +
   coord_collinear()

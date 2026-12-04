@@ -6,7 +6,7 @@
 
 ## 再看一张圆图 {#reference-atlas}
 
-上方的 pUC19 案例有九条区间特征，独立参考引物记录为零。与下方的 pETDuet-1 对照，后者包含二十条区间、五条参考引物及 58 条选中的限制性位点记录。点击图可进入[十三张质粒图谱](plasmid-catalog.md#catalogduet)中的对应脚本。
+上方的 pUC19 案例有九条区间特征，独立参考引物记录为零。与下方的 pETDuet-1 对照，后者包含二十条区间、五条参考引物及 58 条选中的限制性位点记录。打开 [pETDuet-1 案例](plasmid-duet.md)可逐层阅读绘图代码，也可以从[质粒图目录](plasmid-catalog.md)选择其他参考序列。
 
 {{preview:map-duet}}
 

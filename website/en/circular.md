@@ -1,4 +1,4 @@
-The teaching reference R is 100 bp long. On a circle, base 100 meets base 1. One row gives ggchord everything it needs to draw that backbone.
+Where would you put a feature that begins near the end of a plasmid and continues near its beginning? On a circular molecule those two places touch. We choose one base as the origin so that every feature can still have an address. Start with a small circle called R: its last base, 100, is right beside base 1. First find the origin and read the ticks. Then we can add genes to those positions.
 
 ## Draw and orient the backbone {#draw}
 
@@ -11,5 +11,7 @@ The reference table supplies the name and length. With the default orientation i
 The next table adds two genes on R. The plus-strand arrow runs from 12 to 40 bp. The minus-strand arrow runs from 55 back to 32 bp. Their spans overlap, so place them in separate lanes inside the ring.
 
 {{example:first-circular}}
+
+Between 32 and 40 you can see both arrows at once. Draw an imaginary line from the centre through one of those bases: it passes through two features on the same reference. Moving one arrow closer to the centre separates their shapes while keeping that position common to both.
 
 Next, [read feature intervals across the origin](circular-intervals.md), or open [the complete pUC19 map](case-circular.md) to find a specific annotation.

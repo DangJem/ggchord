@@ -1,10 +1,10 @@
 {
-  "source_sha256": "94add5d03cc398a26e775d60ea72c2815a3544ee0a46e1f751f5eb08a4804567",
+  "source_sha256": "07ebbc0dd5054e553c403c33e389b88eb3dc6bca86c5e425d62cff1406c70879",
   "blocks": {
     "0": {
-      "source_sha256": "a4367911c238ad3342d2f40fc041c8567f568761e1c0407714650fc5e2367081",
+      "source_sha256": "b2b9279fb75402ebb45aca682cb11d4ffd8601f824bec5f23f18502cf5dc9e2a",
       "status": "reviewed",
-      "translation": "画出两条示意序列，将 A 上的一段区间连接到 B。输入表直接写在代码里，生成的图可以保存为 PDF。\n"
+      "translation": "完成这一页，你就能得到一幅可以在 R 之外打开的图。图上有两段弧，各代表一条序列；一条带子连接两条序列中相互匹配的部分。我们把序列长度和匹配的位置直接写在代码里。即使你从没读过比对文件，也可以对着图找到每个数字指的是哪里。\n"
     },
     "2": {
       "source_sha256": "09c334d7ce18ee7829bf67671e9909647bf05f6cd54c24164612c8c9f7b8cb32",

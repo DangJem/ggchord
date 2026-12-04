@@ -1,15 +1,15 @@
 {
-  "source_sha256": "db984293cc53d63f4722f501eaee4bde3f6f6247299b199b2d0f2677c49dc210",
+  "source_sha256": "de02ba839722b13bbd3aa9335d6d62f21672834f3d3868b615d3017303c4c6e0",
   "blocks": {
     "1": {
-      "source_sha256": "4bdf11f7722aeb50f872c10360d429680f0bf9629362e355ade345e042b31cb3",
+      "source_sha256": "b5e8ed6901e16ea36b95b8f47f1b00a14215e0d7a6e1e968f82667da29f28898",
       "status": "reviewed",
-      "translation": "本手册介绍 0.50.0 开发版 API。[开始使用](installation.md)说明如何检查已安装版本，或安装 0.50.0 开发分支。\n"
+      "translation": "如果从早期文章复制的代码在第一个图层就报错，可以先核对这次 R 会话用的是哪个版本。本手册采用 0.50.0 开发版 API。[开始使用](installation.md)给出查询已安装版本的命令，也用当前的图层名画一张小图。跟着这个例子核对，就能判断自己手里的代码应该查哪一份文档。\n"
     },
     "2": {
-      "source_sha256": "5ff6bd7d1ec2f86eea8a44df1ff1929b7da9de2ca563d8921827f6fd7d4349f3",
+      "source_sha256": "63ca45285ceaad9daa086c426ae0c7cb5d932c36b15a77629dc1738618ad06fb",
       "status": "reviewed",
-      "translation": "沿用早期 API 的最后一个 GitHub 正式版为 0.29.0。解读旧脚本可查[该版发布说明](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)。使用本开发版绘图时，可从[绘图指南](installation.md)选择任务，或在 [API 参考](../../man/)查找现行函数。"
+      "translation": "沿用早期 API 的最后一个 GitHub 正式版为 0.29.0。解读旧脚本可查[该版发布说明](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)。使用本开发版绘图时，可从[绘图指南](installation.md)选择任务，或在 [API 参考](../../man/)查找现行函数。\n"
     }
   }
 }

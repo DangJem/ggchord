@@ -703,7 +703,7 @@
     "": "migration.html#api"
   },
   "reference/plasmid_example_pUC19.html": {
-    "": "plasmid-catalog.html#catalogpuc"
+    "": "case-circular.html#map"
   },
   "reference/plus-.ggchord.html": {
     "": "installation.html"
@@ -1212,5 +1212,33 @@
     "example-coverage-pair": "import-signals.html#example-coverage-pair",
     "example-coverage-facets": "import-signals.html#example-coverage-facets",
     "example-window-members": "import-signals.html#example-window-members"
+  },
+  "plasmid-catalog.html": {
+    "catalogpsb": "plasmid-psb.html#map",
+    "example-map-psb": "plasmid-psb.html#example-map-psb",
+    "catalogpuc": "case-circular.html#map",
+    "example-case-circular": "case-circular.html#example-case-circular",
+    "catalogpbr": "plasmid-pbr.html#map",
+    "example-map-pbr": "plasmid-pbr.html#example-map-pbr",
+    "catalogblue": "plasmid-blue.html#map",
+    "example-map-blue": "plasmid-blue.html#example-map-blue",
+    "catalogpet": "plasmid-pet.html#map",
+    "example-map-pet": "plasmid-pet.html#example-map-pet",
+    "catalogduet": "plasmid-duet.html#map",
+    "example-map-duet": "plasmid-duet.html#example-map-duet",
+    "catalogdonr": "plasmid-donr.html#map",
+    "example-map-donr": "plasmid-donr.html#example-map-donr",
+    "catalogpcdna": "plasmid-pcdna.html#map",
+    "example-map-pcdna": "plasmid-pcdna.html#example-map-pcdna",
+    "catalogtre": "plasmid-tre.html#map",
+    "example-map-tre": "plasmid-tre.html#example-map-tre",
+    "catalogtripz": "plasmid-tripz.html#map",
+    "example-map-tripz": "plasmid-tripz.html#example-map-tripz",
+    "catalogcambia": "plasmid-cambia.html#map",
+    "example-map-cambia": "plasmid-cambia.html#example-map-cambia",
+    "catalogearley": "plasmid-earley.html#map",
+    "example-map-earley": "plasmid-earley.html#example-map-earley",
+    "catalogcas": "plasmid-cas.html#map",
+    "example-map-cas": "plasmid-cas.html#example-map-cas"
   }
 }

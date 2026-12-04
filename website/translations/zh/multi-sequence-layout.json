@@ -1,10 +1,10 @@
 {
-  "source_sha256": "f3bc8f4ccaf8bd8b086e61ac89675b9c3531e903dc1f306e04a5cfc8171bb55d",
+  "source_sha256": "aa6a58addbb9229ffc0367968917adbf04f61e0c37075f80491162dded286fea",
   "blocks": {
     "0": {
-      "source_sha256": "f34e9516f26530716fb97d6dd7c3610784af8ebec0a9a0316ad949b0a82cefa8",
+      "source_sha256": "69d73819241cae50ca1297e0d7815d8d321158bca43ca780d341d664d1514bc6",
       "status": "reviewed",
-      "translation": "保留同一对示意区间，观察两条参考改变排列后的读图方式。\n"
+      "translation": "有时把 B 放在 A 上面，或把一条序列倒过来展示，两个区间的相对位置会清楚许多。原始记录里的起止数值仍然有用，只需告诉布局怎样摆放参考序列。看第一幅图时，先找到连带在 A 上的两个端点；调整行的位置和方向以后，用刻度核对自己看到的还是原来那段匹配。\n"
     },
     "1": {
       "source_sha256": "9d4ae082582de8fc2fd6dbbaa5da528eba9ef3efe18c065e17ac72c1db7ab634",

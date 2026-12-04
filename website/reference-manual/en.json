@@ -1,5 +1,5 @@
 {
-  "description": "Choose a task or filter the index by function name. Each topic lists its functions together so you can compare their arguments, run an example and inspect its output. Plot examples use small, constructed teaching records unless a file or a source sequence is identified. Their A/B identifiers and measurements describe the examples.",
+  "description": "Choose a task or filter the index by function name. Each topic lists its functions together so you can compare their arguments, run an example and inspect its output. Plot examples use small, constructed teaching records unless a file or a source sequence is identified. Their A/B identifiers and measurements describe the examples. Start with the kind of record you have: a reference length, a position on one sequence, or a match with two ends. In each family, compare the input of the first example with the mark or the table it produces.",
   "groups": {
     "construct": {
       "title": "Construction and layer identity",
@@ -74,7 +74,7 @@
   "topics": {
     "ggchord": {
       "title": "Start a plot with an authoritative sequence reference",
-      "intro": "Start a sequence plot with a reference table. Add layers for observations such as genes and alignments, then choose a coordinate system.",
+      "intro": "Start a sequence plot with a reference table. Add layers for observations such as genes and alignments, then choose a coordinate system.\n\nThink of A as a ruler with marks from 1 to 100. Register its full length first, then place observations on that ruler. A gene ending at 75 tells you where the gene stops, but says nothing about the last base of A.",
       "arguments": [
         {
           "format": "data.frame / NULL",
@@ -97,7 +97,7 @@
     },
     "ggchord_data": {
       "title": "Organize reference and observation tables",
-      "intro": "Organize reference and observation tables.",
+      "intro": "Organize reference and observation tables.\n\nTwo genes can sit on A while A also matches B. Keep one row for A in the reference table, one row per gene in the feature table and a separate row for the match. The reference names tell the plot which records belong together.",
       "arguments": [
         {
           "format": "Canonical reference table",
@@ -147,7 +147,7 @@
     },
     "coord_chord": {
       "title": "Project sequence relationships into a chord diagram",
-      "intro": "Project sequence relationships into a chord diagram.",
+      "intro": "Project sequence relationships into a chord diagram.\n\nFollow one edge of a ribbon from A to B and return along its other edge. You have now located two intervals. The arcs carry sequence coordinates; the empty space between the arcs has no base positions.",
       "arguments": [
         {
           "format": "numeric(1); default 0",
@@ -182,7 +182,7 @@
     },
     "coord_circular": {
       "title": "Draw a circular view of a single reference",
-      "intro": "Draw a circular view of a single reference.",
+      "intro": "Draw a circular view of a single reference.\n\nOn a 100-base circular reference, moving forward from 100 takes you back to 1. Look for this seam when a feature appears on both sides of the first tick.",
       "arguments": [
         {
           "format": "numeric(1); default 0",
@@ -217,7 +217,7 @@
     },
     "coord_collinear": {
       "title": "Draw collinear sequences on parallel paths",
-      "intro": "Draw collinear sequences on parallel paths.",
+      "intro": "Draw collinear sequences on parallel paths.\n\nUse parallel rows when you want to ask which feature comes first along a sequence. Read positions on each row separately, then compare the order at the two ends of a ribbon.",
       "arguments": [
         {
           "format": "character; default \"x\"",
@@ -252,7 +252,7 @@
     },
     "coord_radial_synteny": {
       "title": "Draw synteny along radial sequence paths",
-      "intro": "Draw synteny along radial sequence paths.",
+      "intro": "Draw synteny along radial sequence paths.\n\nEach spoke has its own ruler. Locate one ribbon end on its spoke before moving to the other; the angle between the spokes does not measure the length of the alignment.",
       "arguments": [
         {
           "format": "numeric(1); default 0",
@@ -287,7 +287,7 @@
     },
     "coord_sankey": {
       "title": "Draw mirrored sequence paths and links",
-      "intro": "Draw mirrored sequence paths and links.",
+      "intro": "Draw mirrored sequence paths and links.\n\nRead a band from its query interval on the left to its subject interval on the right. The width at either end comes from the span on that sequence, so the two ends need not have the same width.",
       "arguments": [
         {
           "format": "character; default \"y\"",
@@ -322,7 +322,7 @@
     },
     "coord_dotplot": {
       "title": "Draw HSPs on two reference axes",
-      "intro": "Draw HSPs on two reference axes.",
+      "intro": "Draw HSPs on two reference axes.\n\nA dot plot puts one sequence on each axis. To read a segment, project its ends onto both axes: those four coordinates tell you which parts of the two sequences were aligned.",
       "arguments": [
         {
           "format": "numeric(1) / NULL; default 1",
@@ -553,7 +553,7 @@
     },
     "layout_dotplot": {
       "title": "Arrange the query and subject axes",
-      "intro": "Arrange the query and subject axes.",
+      "intro": "Arrange the query and subject axes.\n\nPut A before B on one axis and look at the space between them. That gap separates two labelled stretches of coordinates; an alignment endpoint must fall on one of the stretches.",
       "arguments": [
         {
           "format": "character / NULL; default NULL",
@@ -777,7 +777,7 @@
     },
     "geom_seq_break": {
       "title": "Mark a declared break in a reference path",
-      "intro": "Mark a declared break in a reference path.",
+      "intro": "Mark a declared break in a reference path.\n\nA break marks a jump between displayed pieces of the same reference. Compare the ticks on either side before estimating a distance across the gap.",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -850,7 +850,7 @@
         },
         {
           "format": "positive physical size / flexible",
-          "description": "Physical thickness in mm or absolute grid units. Named values select references."
+          "description": "Interval thickness in millimetres or absolute grid units. Name values by reference or strand, for example `c(\"+\" = 2, \"-\" = 5)`. Unspecified strands use 2 mm. For a site or cut, supply one symbol size."
         },
         {
           "format": "Stat / character",
@@ -912,7 +912,7 @@
         },
         {
           "format": "positive physical size / flexible",
-          "description": "Physical thickness in mm or absolute grid units. Named values select references."
+          "description": "Interval thickness in millimetres or absolute grid units. Name values by reference or strand, for example `c(\"+\" = 2, \"-\" = 5)`. Unspecified strands use 2 mm."
         },
         {
           "format": "Stat / character",
@@ -974,7 +974,7 @@
         },
         {
           "format": "positive physical size / flexible",
-          "description": "Physical thickness in mm or absolute grid units. Named values select references."
+          "description": "Interval thickness in millimetres or absolute grid units. Name values by reference or strand, for example `c(\"+\" = 2, \"-\" = 5)`. Unspecified strands use 2 mm."
         },
         {
           "format": "Stat / character",
@@ -1036,7 +1036,7 @@
         },
         {
           "format": "positive physical size / flexible",
-          "description": "Physical thickness in mm or absolute grid units. Named values select references."
+          "description": "Interval thickness in millimetres or absolute grid units. Name values by reference or strand, for example `c(\"+\" = 2, \"-\" = 5)`. Unspecified strands use 2 mm."
         },
         {
           "format": "Stat / character",
@@ -1500,7 +1500,7 @@
     },
     "geom_link_line": {
       "title": "Connect two source points",
-      "intro": "Connect two source points.",
+      "intro": "Connect two source points.\n\nA line can join position 30 on A to position 40 on B. From that line you can recover the two positions, but you cannot infer how wide the original matching intervals were.",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -1629,7 +1629,7 @@
     },
     "geom_alignment_segment": {
       "title": "Draw HSP segments on a Dotplot",
-      "intro": "Draw HSP segments on a Dotplot.",
+      "intro": "Draw HSP segments on a Dotplot.\n\nDraw one segment per reported alignment. Two overlapping segments may look like one stroke, so use the input records when you need to count matches.",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -2432,7 +2432,7 @@
     },
     "annotation_seq_scalebar": {
       "title": "Add a source-length scale bar",
-      "intro": "Add a source-length scale bar.",
+      "intro": "Add a source-length scale bar.\n\nA reader can compare two positions by eye using a bar of known sequence length. Check its unit before comparing distances in a nucleotide plot and a protein plot.",
       "arguments": [
         {
           "format": "positive numeric(1)",
@@ -2577,7 +2577,7 @@
     },
     "stat_coverage": {
       "title": "Compute coverage and mean depth in source windows",
-      "intro": "Compute coverage and mean depth in source windows.",
+      "intro": "Compute coverage and mean depth in source windows.\n\nImagine painting each observed interval on a ruler, then looking at one window. A base covered twice counts once when asking what fraction of the window is covered, but twice when counting depth.",
       "arguments": [
         {
           "format": "aes / NULL; default NULL",
@@ -2764,7 +2764,7 @@
     },
     "scale_for": {
       "title": "Scope a scale to layers or tracks",
-      "intro": "Train a ggplot2 scale on selected layers or track bands.",
+      "intro": "Train a ggplot2 scale on selected layers or track bands.\n\nIf ribbon fill means percent identity and gene fill means strand, applying a single colour rule to both is misleading. Name the intended layer or band when attaching a scale to just that part of the plot.",
       "arguments": [
         {
           "format": "ggplot2 scale",
@@ -2791,7 +2791,7 @@
     },
     "scale_fill_residue": {
       "title": "Choose an alphabet palette for residue cells",
-      "intro": "Choose an alphabet palette for residue cells.",
+      "intro": "Choose an alphabet palette for residue cells.\n\nChoose the alphabet to match the letters in the cells. Then a repeated letter has a consistent fill, making runs of matching symbols easier to see across rows.",
       "arguments": [
         {
           "format": "character; default \"DNA\"",
@@ -2826,7 +2826,7 @@
     },
     "track_limits": {
       "title": "Compare the current value ranges of several plots",
-      "intro": "Compare the current value ranges of several plots.",
+      "intro": "Compare the current value ranges of several plots.\n\nTwo peaks of the same height on paper may represent different values when their bands use different ranges. Check the numeric limits before comparing peaks across plots.",
       "arguments": [
         {
           "format": "ggchord plot or named list of plots",
@@ -2880,7 +2880,7 @@
       "details": "Use a guide to select where the sequence position scale is explained. Breaks and labels are supplied through the position scale; appearance is controlled by theme elements.\n\nWhen adjacent sequence endpoints meet, automatic overlap checking repositions their tick labels while keeping the ticks at the original positions.\n\nOn a curved Sankey path, automatic labels follow the visible tangent. Tick marks extend perpendicular to the path on the selected side, including at the sequence endpoints.",
       "errors": "Select known reference or instance identities and options compatible with the axis.",
       "roles": [],
-      "example_setup": "Only A is selected for axis ticks, placed on its negative side. B remains in the drawing, which lets you see what belongs to the axis and what belongs to the backbone."
+      "example_setup": "First read the ticks on A. B still has a backbone and an arrow, but no ticks. In the second plot both backbones remain visible after the sequence guide is hidden."
     },
     "guide_track_axis": {
       "title": "Explain measurement height on a track",
@@ -3693,7 +3693,7 @@
     },
     "find_common_features": {
       "title": "Find annotations using explicit evidence",
-      "intro": "Find annotations using explicit evidence.",
+      "intro": "Find annotations using explicit evidence.\n\nA repeated label is a useful lead when comparing annotations. Decide what evidence establishes a match, then inspect which feature IDs occur in the result.",
       "arguments": [
         {
           "format": "named character / data.frame",
@@ -4257,7 +4257,7 @@
     },
     "read_vcf": {
       "title": "Read variants and optional structural endpoints",
-      "intro": "Read variants and optional structural endpoints.",
+      "intro": "Read variants and optional structural endpoints.\n\nLook at the reference name, position and alleles in a record before drawing it. A single changed base and a record that identifies a distant partner require different marks.",
       "arguments": [
         {
           "format": "character",
@@ -4284,7 +4284,7 @@
     },
     "ggchord_fusion": {
       "title": "Compose independent views",
-      "intro": "Arrange independent plots while retaining their own data coordinates.",
+      "intro": "Arrange independent plots while retaining their own data coordinates.\n\nAn overview and a detail panel can use different scales. Give each panel a name and identify the source interval on each side so that a connector has a biological meaning in both panels.",
       "arguments": [
         {
           "format": "list of plots",
@@ -4791,7 +4791,7 @@
         },
         {
           "format": "positive mm or absolute unit",
-          "description": "Physical band thickness. Defaults to 4 mm."
+          "description": "Band thickness in millimetres. With `c(A = 8)`, A gets an 8 mm band and the other references keep 4 mm."
         },
         {
           "format": "nonnegative mm or absolute unit",
@@ -4806,7 +4806,7 @@
     },
     "scale_seq_continuous": {
       "title": "Describe the linear sequence position scale",
-      "intro": "Describe the linear sequence position scale.",
+      "intro": "Describe the linear sequence position scale.\n\nThe stored positions stay in sequence units. Use breaks and labels to choose the numbers a reader sees; use the guide setting when the plot needs the backbone without its axis.",
       "arguments": [
         {
           "format": "character / expression / NULL / waiver",
@@ -4861,7 +4861,7 @@
         },
         {
           "format": "positive mm or absolute unit",
-          "description": "Physical band thickness. Defaults to 4 mm."
+          "description": "Band thickness in millimetres. With `c(A = 8)`, A gets an 8 mm band and the other references keep 4 mm."
         },
         {
           "format": "nonnegative mm or absolute unit",
@@ -4876,7 +4876,7 @@
     },
     "scales_ggchord": {
       "title": "Opt into traditional ggchord palettes",
-      "intro": "Opt into traditional ggchord palettes.",
+      "intro": "Opt into traditional ggchord palettes.\n\nApply a palette to a plot that already maps data to colour or fill. Check the legend beside the changed marks to see which categories or values the colours now represent.",
       "arguments": [
         {
           "format": "character",
@@ -5680,7 +5680,7 @@
     },
     "layout_annotations": {
       "title": "Set view-level annotation defaults",
-      "intro": "Set view-level annotation defaults.",
+      "intro": "Set view-level annotation defaults.\n\nAn annotation layout gives several label layers a common starting arrangement. Try it when labels around the same reference should follow a consistent placement rule.",
       "arguments": [
         {
           "format": "character",
@@ -5807,7 +5807,7 @@
   },
   "articles": {
     "geom_seq": {
-      "intro": "Draw the reference paths that features and links follow. Use `geom_seq()` for the basic backbone and choose a single line, double line or filled band as needed. Use `geom_seq_arrow()` to show the displayed orientation at a glance. It draws a single line with a closed 2 mm arrowhead by default.",
+      "intro": "Draw the reference paths that features and links follow. Use `geom_seq()` for the basic backbone and choose a single line, double line or filled band as needed. Use `geom_seq_arrow()` to show the displayed orientation at a glance. It draws a single line with a closed 2 mm arrowhead by default.\n\nThe backbone is the ruler shared by all marks on a reference. In a comparison, an arrow makes its display direction visible. On a single circular map a plain backbone often leaves more room for annotation.",
       "arguments": {
         "data": "With `NULL` (the default), use the reference registered by [`ggchord()`](ggchord.html#api-ggchord) or another backbone layer. Supply a reference table or a function that selects rows from the registered reference.",
         "geometry": "Only in `geom_seq()`. With `\"auto\"`, use a double path in [`coord_circular()`](coord_circular.html#api-coord_circular) and a single line in other supported projections. Set `\"line\"`, `\"double\"` or `\"band\"` explicitly when the backbone style matters.",
@@ -5822,8 +5822,8 @@
       "example_intro": "The first example draws one band. The second uses two paths so their arrow directions can be compared.",
       "examples": {
         "geom_seq": {
-          "title": "Draw a reference band",
-          "description": "Set the band thickness in millimetres."
+          "title": "Compare a double path and a filled band",
+          "description": "In the first plot, thickness sets the distance between two strokes. In the second it sets the width of a filled ribbon along the same reference."
         },
         "geom_seq_arrow": {
           "title": "Arrowheads for display direction",
@@ -5832,7 +5832,7 @@
       }
     },
     "geom_seq_label": {
-      "intro": "Label a registered reference along its path with `geom_seq_label()`. Use `geom_seq_label_center()` for text at the centre of a single-reference circular map. It sets `anchor = \"center\"` with the same horizontal fixed layout as the general entry point.",
+      "intro": "Label a registered reference along its path with `geom_seq_label()`. Use `geom_seq_label_center()` for text at the centre of a single-reference circular map. It sets `anchor = \"center\"` with the same horizontal fixed layout as the general entry point.\n\nWith two parallel rows, a short reference name tells the reader which ruler to use. Add the name before tuning its position; adjust placement only when another mark makes it hard to read.",
       "arguments": {
         "anchor": "Only in `geom_seq_label()`. Choose `\"start\"`, `\"middle\"` (default) or `\"end\"` on the reference path, or `\"center\"` for the centre of a circular map. The centre shortcut fixes this argument to `\"center\"`.",
         "position": "Defaults to `\"identity\"`. Use [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) to offset a path label. Centre labels require the identity Position.",
@@ -5853,7 +5853,7 @@
       }
     },
     "geom_feature": {
-      "intro": "Draw sequence annotations with `geom_feature()`. Use `geom_gene()`, `geom_primer()`, `geom_seq_region()`, `geom_site()` and `geom_restriction_site()` for marks with specialized defaults.",
+      "intro": "Draw sequence annotations with `geom_feature()`. Use `geom_gene()`, `geom_primer()`, `geom_seq_region()`, `geom_site()` and `geom_restriction_site()` for marks with specialized defaults.\n\nA gene covers a span, while a cut can fall at one boundary. Decide whether your observation occupies an interval or a single position before choosing the layer; this determines which coordinates have to be in its table.",
       "arguments": {
         "shape": "Supply a fixed preset or a [`shape_feature()`](#api-shape_feature) specification. To map categories, omit the fixed shape and use `aes(shape = category)` with `scale_shape_manual()`. Each value in the scale can be a preset or a shape specification.",
         "thickness": "Physical thickness normal to the path, 2 mm by default. Supply a number in millimetres, an absolute grid unit or values selected by reference or strand. In circular maps this sets the shaft thickness for the arrow shapes. Set the symbol size with `size` in `geom_site()` or `thickness` in `geom_feature()`.",
@@ -5897,7 +5897,7 @@
       }
     },
     "geom_feature_label": {
-      "intro": "Use `geom_feature_label()` for interval, site or cut annotations. The gene, primer and site shortcuts select their respective kinds of targets. Choose a fixed or repelling text layout on any of these layers.",
+      "intro": "Use `geom_feature_label()` for interval, site or cut annotations. The gene, primer and site shortcuts select their respective kinds of targets. Choose a fixed or repelling text layout on any of these layers.\n\nPick a feature and follow its label back to the mark. A stable feature ID keeps the two together even if nearby text is moved to another lane.",
       "arguments": {
         "data": "With a bound target, omit `data` to use its post-Stat entities. A subset table can match them by accession and entity ID, or by source file and row. A data callback bound to a named target receives its entity table.",
         "stat": "A compatible ggplot2 Stat or its name (default `\"identity\"`). Bound labels require the identity Stat and use the target’s post-Stat entities.",
@@ -5933,7 +5933,7 @@
       }
     },
     "geom_link_ribbon": {
-      "intro": "Draw a ribbon between two source intervals with `geom_link_ribbon()`. Use `stat_link_bundle()` to combine nearby interval links or `stat_link_density()` to annotate links with two-axis density. The two statistical entry points draw the result as a ribbon. For two source points, see [`geom_link_line()`](geom_link_line.html#api-geom_link_line).",
+      "intro": "Draw a ribbon between two source intervals with `geom_link_ribbon()`. Use `stat_link_bundle()` to combine nearby interval links or `stat_link_density()` to annotate links with two-axis density. The two statistical entry points draw the result as a ribbon. For two source points, see [`geom_link_line()`](geom_link_line.html#api-geom_link_line).\n\nWhere a band meets A, its two edges mark the beginning and end of one interval. The edges on B mark the other interval. Read both ends before interpreting a wide or narrow band.",
       "arguments": {
         "mapping": "Aesthetic mapping from `aes()`. Local mappings take priority over matching inherited channels. To display computed values, map `after_stat(n_members)` for bundles or `after_stat(density)` for density.",
         "data": "Relationship table or a callback receiving the plot data. Provide one-based inclusive query and subject endpoints.",
@@ -5965,7 +5965,7 @@
       }
     },
     "geom_track": {
-      "intro": "Draw source-position measurements or intervals in a track. Use `geom_track()` to select a geometry by name, or use a shortcut for points, lines, paths, steps, columns, counting bars, areas, tiles or full-band intervals.",
+      "intro": "Draw source-position measurements or intervals in a track. Use `geom_track()` to select a geometry by name, or use a shortcut for points, lines, paths, steps, columns, counting bars, areas, tiles or full-band intervals.\n\nA signal has two coordinates to read: where the measurement was taken along the sequence and how large the measured value was. A point, line or bar can display the same values while emphasizing different aspects of the series.",
       "arguments": {
         "mapping": "Use `aes()` to map source position to `x` and a measurement to `y` where needed. A start-stage expression reads the layer’s original columns; `.data` refers to that table and `.env` to the mapping environment. A zero-row table still needs the referenced columns. Use `after_stat()` for derived values such as counts. Full-band intervals supply `start` and `end`.",
         "data": "A track table or a callback receiving plot-level data. Supply positions, observations or endpoints for the selected geometry and statistic.",
@@ -6024,7 +6024,7 @@
       }
     },
     "layout_fusion": {
-      "intro": "Specify the panel positions of a Fusion composition. Use `layout_fusion()` for explicit rectangular bounds, including physical units, or `layout_fusion_grid()` for a matrix of panel names with relative row and column weights.",
+      "intro": "Specify the panel positions of a Fusion composition. Use `layout_fusion()` for explicit rectangular bounds, including physical units, or `layout_fusion_grid()` for a matrix of panel names with relative row and column weights.\n\nSketch where the overview and detail should sit before choosing their relative sizes. Panel names identify the views; row, column and span determine their space on the page.",
       "arguments": {},
       "roles": "The rectangular table identifies panels with `panel` and supplies `xmin`, `xmax`, `ymin` and `ymax`. An optional `z` controls drawing order. A grid uses named cells, `NA` for empty cells and rectangles for panels spanning multiple cells.",
       "details": "Both produce layout declarations for [`ggchord_fusion()`](ggchord_fusion.html#api-ggchord_fusion). An explicit grid is converted to relative rectangles. With `design = NULL`, the grid is generated from the composition’s panel names. Canvas placement leaves the source coordinates of each panel intact.",
@@ -6041,7 +6041,7 @@
       }
     },
     "fusion_magnify_auto": {
-      "intro": "Use Auto to derive a feature or residue detail. Use Manual to connect independent views you have prepared.",
+      "intro": "Use Auto to derive a feature or residue detail. Use Manual to connect independent views you have prepared.\n\nA magnifier needs a source region and a detail view. Use the automatic helper when the source plot already supplies the detail; use the manual helper when you have prepared the second view separately.",
       "roles": "Both modes use one-based closed source intervals and optional instance selectors.",
       "details": "The connector marks the same one-based closed source interval in both views. In Auto, padding expands the detail window within the visible source while the highlight stays on the requested interval. Feature detail preserves the parent’s effective visual scales and source statistics. Fully visible HSPs retain their source endpoints. Partially visible HSPs are omitted and reported in the layout export. For Manual, both prepared views must show the complete requested interval with compatible source identities and units.\n\nUse `level = \"feature\"` for an annotation window or `level = \"residue\"` for real DNA, RNA or amino-acid characters from a stored reference sequence or a registered character plot. Residue mode requires source-mapped characters. Set the reference alphabet explicitly when the available characters cannot distinguish DNA and RNA. A registered alignment keeps its observed columns and gaps. Provide separate intervals on each side of a circular origin. With `level = \"auto\"`, the output device and glyph measurements determine if the characters fit. Without characters or enough space, a sequence source yields a Feature view. The layout export records the choice.\n\nTo add the next level to an existing Fusion, set `from` to a registered view path and `to` to a new direct child ID. The new detail can serve as the source for another level. Manual can also use `from` and `to` to connect two registered views.",
       "arguments": {
@@ -6061,132 +6061,132 @@
       }
     },
     "layer_id": {
-      "intro": "Identify a layer, or let a label find its target automatically.",
+      "intro": "Identify a layer, or let a label find its target automatically.\n\nTwo layers may draw the same kind of mark. If only one should receive labels or a special scale, give that layer a name and use it again when you refer to the layer.",
       "details": "Use `layer_id()` for an existing ggplot2 layer. In ggchord layer constructors, use the `id` argument for an explicit name and `auto_id()` for a generated ID. Pass `auto_anchor()` as a label’s `anchor_layer` to resolve a compatible layer in the same plot.",
       "value": "A layer or a declaration consumed by a ggchord layer or label."
     },
     "facet_null": {
-      "intro": "Use native ggplot2 facets to separate observations into panels.",
+      "intro": "Use native ggplot2 facets to separate observations into panels.\n\nIf several samples use the same set of layers, compare them in small panels. Choose a sample or group column to split the records; the plotted variable can then be read in the same way in each panel.",
       "details": "`facet_null()` uses a single panel, `facet_wrap()` wraps a set of panels, and `facet_grid()` crosses row and column variables. Ensure each faceted ggchord panel has the reference data required by its Coord.",
       "value": "A native ggplot2 facet specification."
     },
     "layout_sequences": {
-      "intro": "Arrange references and display windows in a sequence-path coordinate system.",
+      "intro": "Arrange references and display windows in a sequence-path coordinate system.\n\nWhen a row runs the other way, a recorded gene still belongs to the same reference and strand. Follow the numbered ticks to see which way base positions increase after changing the layout.",
       "details": "Use `layout_sequences()` to choose the displayed instances and the Coord’s supported layout parameters. `suggest_sequence_layout()` derives ordering and orientation from observed relationships and returns the evidence for review before applying its layout.",
       "value": "A sequence layout or a proposal containing a layout and its evidence."
     },
     "geom_residue": {
-      "intro": "Draw aligned characters, colored cells, or both in a Cartesian panel.",
+      "intro": "Draw aligned characters, colored cells, or both in a Cartesian panel.\n\nIn a character alignment one column can show a base in A and a gap in B. Keep track of the printed column and the biological position separately when locating a letter on its reference.",
       "details": "`geom_residue()` controls representation and overflow explicitly. `geom_residue_text()` and `geom_residue_tile()` select one representation. Use a fixed aspect ratio for square cells and `scale_fill_residue()` for an alphabet palette. Gaps retain their alignment columns and have no source position.\n\nUse `line_width` to wrap after a given number of displayed columns. Each displayed line receives its own instance ID, while the alignment column and source residue position stay attached to the cell. [`map_ggchord_position()`](map_ggchord_position.html#api-map_ggchord_position) accepts that returned ID in `instance` for querying the same wrapped line.",
       "value": "A ggplot2 layer for aligned character cells."
     },
     "layout_label_fixed": {
-      "intro": "Place labels at prescribed offsets or adjust positions to resolve collisions.",
+      "intro": "Place labels at prescribed offsets or adjust positions to resolve collisions.\n\nUse a fixed offset when a label belongs at a known distance from its anchor. If several nearby names compete for the same space, compare the result with a layout that is allowed to move them.",
       "details": "Use `layout_label_fixed()` when the anchor, offset and orientation should control placement. Use `layout_label_repel()` for crowded labels. Pass the layout to a compatible label geom, then inspect the result at its intended size.\n\nFor circular labels, `region` specifies where the text may go. In the plasmid scene, omitting `label_layout` on a bound inner feature permits an exterior fallback. Passing `layout_label_repel(region = \"inside\")` restricts it to the interior. Add `fallback = \"outside\"` to allow both. To inspect an unplaced label at the output size, run [`diagnose_ggchord()`](diagnose_ggchord.html#api-diagnose_ggchord) and examine the recorded boundaries or collisions.",
       "value": "A label layout declaration."
     },
     "position_feature_offset": {
-      "intro": "Choose the positioning rule for the body, then bind labels to its result.",
+      "intro": "Choose the positioning rule for the body, then bind labels to its result.\n\nTwo genes can overlap in sequence coordinates and still be drawn on separate lanes. Choose whether the lanes should indicate strand, category or simply enough room to see both marks.",
       "details": "Distances accept millimetres or absolute grid units. Use a named sequence vector or a list of `default`, `sequence` and `instance` values to target references and display instances. Instance values take precedence. Local side follows the reference path. \n\nUse `position_unit` to co-place parts, `position_category` for category bands, `position_lane` for one-based pins, `position_priority` for allocation order, `position_offset` for a signed normal adjustment, and `position_frame` for reading frames. The compatible Position consumes each control independently of visual scales and statistical grouping.\n\nFor example, `position_feature_offset(list(default = 1, sequence = c(A = 2), instance = c(A_copy = 3)))` requests 3 mm for the displayed instance `A_copy`, 2 mm for other instances of sequence A, and 1 mm elsewhere. The named sequence and instance must exist in the plot. In a plasmid view, [`layout_annotations(scenario = \"plasmid\")`](layout_annotations.html#api-layout_annotations) supplies the inside Position for ordinary intervals and genes. Use `position_plasmid_outside()` on a layer to put its bodies outside; use a label layout to move only its text.",
       "value": "A physical positioning declaration for compatible layers."
     },
     "scale_colour_sequence": {
-      "intro": "Apply palettes for reference IDs, strands, feature types, or alignment identity.",
+      "intro": "Apply palettes for reference IDs, strands, feature types, or alignment identity.\n\nPick a reference name in the legend and find every mark that carries its colour. This works across layers only when each uses the same reference identity for the mapping.",
       "details": "`scale_colour_sequence()` maps reference IDs to colour. The fill scales map strand and feature type as categories, and alignment percent identity as a continuous measure. Map the corresponding variable in `aes()` before adding its scale.\n\nFor `scale_fill_feature_type()`, known type names use the plasmid palette and other names get stable colours based on their spelling. Names are case-sensitive. When a file already specifies each feature’s colour, map that column to `fill` and add `scale_fill_identity()`. For percentage identity, `scale_fill_pident()` uses a stepped colour bar with boundaries at 0, 50, 80, 90, 95 and 100 by default.",
       "value": "A ggplot2 scale for the selected data role."
     },
     "guide_seq_axis": {
-      "intro": "Position the coordinate guide for a reference or the numeric guide for a track.",
+      "intro": "Position the coordinate guide for a reference or the numeric guide for a track.\n\nSequence ticks tell you where you are on a reference; a signal axis tells you the value at that position. Decide which question your reader needs to answer before showing, moving or hiding a guide.",
       "details": "Set `guide_seq_axis()` on `scale_seq_continuous()` to control the position ruler. Set `guide_track_axis()` on the track’s numeric scale to control value ticks. A selected reference can limit which rows show each guide.",
       "value": "An axis guide for the receiving scale."
     },
     "theme_ggchord": {
-      "intro": "Set the appearance of a ggchord plot with a theme preset.",
+      "intro": "Set the appearance of a ggchord plot with a theme preset.\n\nCompare the same plot against a light and a dark background. The theme controls how the surrounding text and background look; the observations and coordinates remain available for comparison.",
       "details": "The base, minimal, dark, publication, and plasmid presets select presentation defaults. Add a preset to the finished layers and use `theme()` for individual elements.",
       "value": "A ggplot2 theme."
     },
     "as_ggchord_seq": {
-      "intro": "Convert references, features, relationships, or aligned characters to ggchord data.",
+      "intro": "Convert references, features, relationships, or aligned characters to ggchord data.\n\nStart by identifying what one row describes. A full reference needs a length, an interval needs its bounds on one reference, and a link needs a reference at each end.",
       "details": "Select the converter by input role. References register identifiers and lengths. Features use a reference and positions. Links use two endpoints. Character alignments preserve alignment columns and map to source positions when source data is supplied.",
       "value": "A role-specific data frame in ggchord’s field conventions."
     },
     "validate_ggchord_data": {
-      "intro": "Validate data contracts, clean explicitly repairable input, and inspect provenance.",
+      "intro": "Validate data contracts, clean explicitly repairable input, and inspect provenance.\n\nIf a feature names B but only A is registered, its coordinate alone is not enough to place it. Inspect the reported reference and offending row before attempting to repair the input.",
       "details": "Validate a table or a collection with `validate_ggchord_data()`. Use `validate_ggchord_hierarchy()` for genome and contig membership and `clean_ggchord_data()` to apply chosen repairs.\n\nFor a link operation, inspect `data_report(x, sections = \"lineage\")$lineage` to identify the members of each current row after filtering or sorting. Keep the `source_members` column when subsetting. Request `\"changes\"` to see what happened to the inputs during the recorded operation.",
       "value": "A validation report, a cleaned object, or a report from an existing object."
     },
     "filter_ggchord_links": {
-      "intro": "Filter, deduplicate, combine, or derive relationship records.",
+      "intro": "Filter, deduplicate, combine, or derive relationship records.\n\nRemoving a duplicate record and combining two overlapping matches answer different questions. Before interpreting a combined band, check which source records contributed to it.",
       "details": "Filter by recorded attributes or use deduplication to keep one representative per duplicate group. The retained rows carry their own source members. The changes section of `data_report()` records removals and, for duplicates, their representatives.\n\nMerge nearby intervals on compatible query and subject strands or bundle their midpoints into bins on both references. Each output envelope carries the original observation count (`n_members`), member identities (`source_members`) and summary flag (`is_summary`). Where available, `source_member_locations` separates identically numbered rows from different files. An existing summary keeps its members and flag when processed again, even in a bin on its own. Draw summaries with `geom_link_ribbon()` and original HSPs with `geom_alignment_segment()`.\n\nUse `link_ggchord_clusters()` to derive relationships from declared cluster memberships and reference pairs.",
       "value": "A relationship table with the output fields and provenance of the selected operation."
     },
     "find_ggchord_loci": {
-      "intro": "Find annotation neighborhoods, focus observations on them, or build several display windows.",
+      "intro": "Find annotation neighborhoods, focus observations on them, or build several display windows.\n\nA locus starts with a feature you can identify. Once located, its neighbouring bases and annotations give a local view that can be compared with another locus.",
       "details": "Find regions from named targets with `find_ggchord_loci()`. Use `focus_ggchord_data()` for a data bundle and `focus_ggchord_track()` for track observations. `segment_ggchord_data()` prepares coordinated data and a layout for multiple displayed windows.",
       "value": "A locus table, focused observations, or segmented data with a layout."
     },
     "primer_catalog": {
-      "intro": "Look up primer definitions or search a reference for primer binding sites.",
+      "intro": "Look up primer definitions or search a reference for primer binding sites.\n\nA catalogue entry describes a primer. A binding record adds where that primer matches a particular reference. You need the latter to draw a mark at a particular position.",
       "details": "Use `primer_catalog()` to select primer records and `find_primer_bindings()` to search supplied sequences. Set the topology and matching requirements explicitly when the search depends on them.",
       "value": "`primer_catalog()` returns primer definitions. `find_primer_bindings()` returns one row per observed binding interval, with `accver`, `start`, `end`, `strand`, `label` and `feature_id` first. Pass this table to `geom_primer()`. The `segments` column records the pieces of an origin-crossing interval."
     },
     "find_restriction_sites": {
-      "intro": "Find enzyme recognition sites and select which observations to keep.",
+      "intro": "Find enzyme recognition sites and select which observations to keep.\n\nA recognition sequence covers several bases. The cut is a boundary on a strand and may occur at a different position. Read these coordinates separately when deciding what to label.",
       "details": "`find_restriction_sites()` records the first recognized residue in `pos` (numbered from 1). `cut_top` and `cut_bottom` count the bases preceding each strand’s cut. Boundary 0 is before the first residue and unknown boundaries are `NA`. Pass the returned table directly to `geom_feature()` or `geom_restriction_site()`. Its `location_kind` identifies a cut even when the table also carries the recognition span.\n\n`filter_restriction_sites()` selects observations by enzyme, full-reference cut count or the recognition position within a window. Filtering keeps the full-reference `enzyme_site_count`. The lineage in `data_report()` identifies the selected input rows, including when independently generated tables use the same site IDs.",
       "value": "Restriction-site observations with source positions and available cleavage boundaries."
     },
     "build_ggchord_cds": {
-      "intro": "Build a coding-coordinate model and translate its source sequence.",
+      "intro": "Build a coding-coordinate model and translate its source sequence.\n\nA coding sequence may consist of several pieces. Their order and strand determine which three bases form the first codon, so establish the coding model before reading off amino acids.",
       "details": "Build the model from ordered CDS segments. Translation uses the model plus the source characters and respects strand, phase and the configured genetic code.",
       "value": "A coding-coordinate model or its translation with source-linked residues."
     },
     "project_ggchord_features": {
-      "intro": "Project feature intervals or paired endpoints through a coding-coordinate model.",
+      "intro": "Project feature intervals or paired endpoints through a coding-coordinate model.\n\nResidue 2 is the second amino acid along a protein. Finding its bases on the source reference requires the coding model, especially when a CDS runs backwards or crosses a segment boundary.",
       "details": "Choose `project_ggchord_features()` for one reference interval per observation and `project_ggchord_links()` for two related endpoints. Supply a CDS model and preserve each projected segment where a result crosses a coding junction.",
       "value": "Projected features or links with their source mapping and segmentation."
     },
     "read_fasta_lengths": {
-      "intro": "Read reference lengths or aligned characters from FASTA.",
+      "intro": "Read reference lengths or aligned characters from FASTA.\n\nA FASTA header names a record. Counting its sequence gives a reference length; reading aligned rows instead also involves printed gap columns. Choose the reader according to which of these facts the plot needs.",
       "details": "`read_fasta_lengths()` reads a reference table and can retain sequence strings. `read_aligned_fasta()` returns individual aligned cells, including gaps, with an explicit alphabet and any declared source mapping.",
       "value": "Reference records or an alignment cell table."
     },
     "read_bed": {
-      "intro": "Read interval observations, paired intervals, or numeric tracks.",
+      "intro": "Read interval observations, paired intervals, or numeric tracks.\n\nA single genomic interval, a pair of intervals and a measured value over an interval look similar in a text file. Identify which kind each row records before choosing the corresponding reader.",
       "details": "Use BED for one interval, BEDPE for a pair, and bedGraph or BigWig for numeric values over intervals. These formats use their own source coordinate conventions; read the normalized coordinates from the returned object.",
       "value": "A feature, relation, or track table with source coordinates."
     },
     "read_blast": {
-      "intro": "Read aligner output as source-aware links and, when available, aligned characters.",
+      "intro": "Read aligner output as source-aware links and, when available, aligned characters.\n\nStart with an alignment that has already been computed. Read one query interval and its subject interval together, including their directions, before deciding whether to draw a band or a dot-plot segment.",
       "details": "Select the reader matching the original format. BLAST and PAF expose endpoint records directly. Chain and delta describe gapped blocks. Use MAF when the file contains explicit aligned characters. Check each reader’s optional decoder requirements.",
       "value": "Relationship records or a data bundle. Aligned characters are available from formats that supply them."
     },
     "read_genbank": {
-      "intro": "Import biological annotations and their relationships.",
+      "intro": "Import biological annotations and their relationships.\n\nA feature row can describe part of a larger biological object. Keep its ID and relationships when importing annotations so that separate pieces can still be traced to that object.",
       "details": "GenBank and GFF3 provide reference annotations. Use the relationship reader for links between annotated features and the signature reader for protein or feature signatures. Consult the format-specific arguments for reference IDs and optional dependencies.",
       "value": "Annotation rows or a bundle containing features, references or relationships."
     },
     "register_ggchord_alignment": {
-      "intro": "Register a character panel for source-aware graphics or query coordinates in its data.",
+      "intro": "Register a character panel for source-aware graphics or query coordinates in its data.\n\nA letter can have a column number in an alignment, a position on its reference and a cell in a wrapped panel. Register the alignment so that a query can translate between these positions.",
       "details": "`register_ggchord_alignment()` attaches the character-to-source contract to a plot. `map_alignment_position()` queries alignment columns and source positions from the character table. Gap cells do not acquire a source position.",
       "value": "A registered plot or a coordinate mapping table."
     },
     "view_ggchord": {
-      "intro": "Preview a figure at an output size and control which rendering adjustments are allowed.",
+      "intro": "Preview a figure at an output size and control which rendering adjustments are allowed.\n\nA label that fits on a large canvas may crowd its neighbour at journal-column width. Preview at the intended width and height before deciding whether to change the labelling or the export size.",
       "details": "`view_ggchord()` measures a named device or preview size. Add `render_policy()` to control the freedom available to layout at that size. Use the same physical dimensions when evaluating the final render.",
       "value": "A preview with its measurement, or a rendering policy declaration."
     },
     "export_ggchord_layout": {
-      "intro": "Export a plot’s data and placement decisions, measure a layout once for repeated queries, or diagnose the rendered result. Use `map_ggchord_position()` to locate a source residue in a display.",
+      "intro": "Export a plot’s data and placement decisions, measure a layout once for repeated queries, or diagnose the rendered result. Use `map_ggchord_position()` to locate a source residue in a display.\n\nWhen a mark surprises you, first find its source row. Then inspect the stage at which its location changed. Queries against a measured layout let you use the same canvas size for the comparison.",
       "details": "`source` returns input records and makes available lineage accessible under `provenance`. `mapped` reports data-role and aesthetic mappings. `statistic` reports the statistic output. `position` records body and label placements, including optional labels that could not be placed. `geometry` returns rendered components at the requested dimensions. Check each layer and stage in `stage_status`. A supported position layer can return an available, empty table. For a layer without placement records, the position stage reports `not_applicable`.\n\nUse `measurement$status` to check the device and `geometry$metrics` for each panel’s geometry quality and convergence. `measure_ggchord_layout()` captures one size, set of inputs and device. Pass the result to the three inspection functions to reuse the captured data, statistics and geometry. Measure the original plot again after changing inputs, size, device or font settings.\n\nLocation queries return an `instance_id` for each displayed copy. Pass that exact ID back as `instance` to select the copy, including a particular line of a wrapped character row. A Fusion query selects its leaf with `panel`; a Dotplot query selects its axis with `axis`.",
       "value": "An export with per-layer stage status and provenance, a table of coordinate matches, a diagnostic report, or a measured layout reusable by the other three functions."
     },
     "layout_track": {
-      "intro": "Group layers in a track band and arrange bands alongside the reference.",
+      "intro": "Group layers in a track band and arrange bands alongside the reference.\n\nA band reserves room beside a reference. Put related signal layers in the same band when they should share that space, or use another band to keep a second measurement visually separate.",
       "details": "`add_track()` registers several layers in one band. `layout_track()` sets the layout of an assigned band or declares the layout for a named target. The axis and numerical domain are configured by the track’s scale.",
       "value": "A track layer declaration or track layout declaration."
     },
     "pal_ggchord": {
-      "intro": "Get ggchord’s preset colours as vectors for categories, residue symbols, or continuous mappings.",
+      "intro": "Get ggchord’s preset colours as vectors for categories, residue symbols, or continuous mappings.\n\nInspect the returned colour values when you need specific colours for a figure. If a category must keep its colour across several panels, pair the colour with its category name.",
       "details": "| Use | Functions | Result |\n| --- | --- | --- |\n| General categories | `pal_ggchord()` | One colour per requested category. |\n| Named categories | `pal_sequence()`, `pal_strand()`, `pal_feature_type()`, `pal_plasmid()` | Colours keyed by identifiers, strands or feature types. |\n| Continuous values | `pal_pident()`, `pal_link_pident()`, `pal_signal()` | Ordered colour stops for ribbon identity, point-link identity or numeric signal. |\n| Residue symbols | `pal_residue()` | Colours keyed by symbols in the selected DNA, RNA or amino-acid alphabet, including gaps. |\n\nUse a named categorical palette as the `values` of a manual scale. Pass ordered stops as `colours` to a gradient scale.",
       "value": "A character vector of colour values. Categorical lookups and residue palettes retain their keys as names.",
       "examples": {
@@ -6205,7 +6205,7 @@
       }
     },
     "scale_colour_ggchord": {
-      "intro": "Apply ggchord’s preset colours as native ggplot2 scales.",
+      "intro": "Apply ggchord’s preset colours as native ggplot2 scales.\n\nDecide whether a colour distinguishes categories or represents a measured quantity. A legend for reference names and one for percent identity should let the reader answer different questions.",
       "details": "Choose colour or fill to match the mapping in `aes()`. The categorical scales use discrete colours or the feature-type palette. Point-link percent identity and signal scales use continuous gradients.",
       "value": "A ggplot2 scale."
     }

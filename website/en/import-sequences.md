@@ -10,6 +10,8 @@ MT108731.1	Genbank	CDS	13064	14554	.	+	0	ID=cds-QIQ63803.1;Dbxref=NCBI_GP:QIQ638
 
 {{example:installed-gff}}
 
+Read this row as a sentence. The CDS has a protein identifier, and its genomic address is on MT108731.1. Other CDS rows can name different proteins while using that same reference. If you want an axis that extends beyond the last CDS, look for the total sequence length in a reference record. The FASTA example below illustrates that separate job with a short plasmid.
+
 ## Read the complete sequence {#reference}
 
 The header and first 16 bases of the installed pUC19 FASTA are shown below. `read_fasta_lengths()` reads the whole file and returns the ID pUC19.dna and length 2,686 bp when the unit is declared as bp. Use `keep_sequence = TRUE` when the next step needs the letters. Check the header ID before joining this sequence to another file.

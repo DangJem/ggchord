@@ -1,4 +1,4 @@
-Start with the first step where the observation changes. A missing input record, an empty statistical window and a label suppressed at the final size call for different checks.
+Suppose you expected to see a ribbon and cannot find it. First ask whether its two intervals reached the ribbon layer. If they did, did the layer put them on the two copies you expected? Only then does it help to inspect the final shape on the page. We will follow one known match from the input to the measured figure so you can see which question each intermediate result can answer.
 
 ## Recover the data for a particular layer {#source}
 

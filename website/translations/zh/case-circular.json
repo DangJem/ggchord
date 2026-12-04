@@ -1,5 +1,5 @@
 {
-  "source_sha256": "337490cfbd06dfc506156c83ee38afca50c44d9c07ec849c78fa186cd821d71c",
+  "source_sha256": "1a0f3e96cff3327d926e771169117cd8729222db3d553388c56ea24575026e24",
   "blocks": {
     "0": {
       "source_sha256": "f8bdac1c8686efd58551cc3bc62d8348a8b97abf0d59d29bd06111c2f97c89cd",
@@ -12,14 +12,14 @@
       "translation": "## 选取一条完整环状参考 {#inputs}\n"
     },
     "2": {
-      "source_sha256": "a569fe6203f8f10f9ed1e152dcd9873f7a4b047cc33727b73cb3d88133975ec3",
+      "source_sha256": "770ce09b82230f4332b8a751368aa699554b1c9c90add0050bb1f685433458a4",
       "status": "reviewed",
-      "translation": "所选条目含九条特征区间及 39 条切口观测，后者落在 33 个有标签的边界上。[质粒图集](plasmid-catalog.md)中另外十二张图沿用这份配方。\n"
+      "translation": "所选条目含九条特征区间及 39 条切口观测，后者落在 33 个有标签的边界上。找出一个箭头，沿着圆周读它的轮廓。箭头朝向给出方向，两端标出这条注释覆盖的区间。还可以通过[质粒图目录](plasmid-catalog.md)找到另外十二张参考图进行比较。\n"
     },
     "3": {
-      "source_sha256": "d39d86e68e97312426835e7ba214ba2e83e33e70d325c127692998944f2d5f6c",
+      "source_sha256": "c33ef384b9d64d3ba592289c0e672e973e94239c8c353c2cc155f89de285316a",
       "status": "reviewed",
-      "translation": "pUC19 条目分别保存完整分子、特征区间、切口观测和独立引物记录。配方先登记完整参考，再安放区间。特征层根据记录的类别、形状和链向绘制本体；标签层按 ID 将名称绑定到这些特征。\n"
+      "translation": "pUC19 条目分别保存完整分子、特征区间、切口观测和独立引物记录。配方先登记完整参考，再安放区间。特征层按记录的形状、颜色和链向绘制区间。对 pUC19 来说，从起点到终点的跨度就能算出特征长度。起点和终点的碱基都要计入，所以相减后再加一。特征重叠时，这个长度决定排布的先后顺序。名称随后可以通过图层 ID 绑定到排布好的特征。\n"
     },
     "5": {
       "source_sha256": "3bfee185c95bfb2c00d4f3c90148b8188cfcdad81eaf04d3d9890b141eb22c05",
@@ -47,9 +47,9 @@
       "translation": "## 完整代码与成图 {#map}\n"
     },
     "14": {
-      "source_sha256": "96d6aa9f92da988026ef546d8fa5bdd68440495d72c49883d9db78636b85a491",
+      "source_sha256": "c9dce8390bc994dc597128d9fe88ce8ae598cf2d8c0f938f1ea84c1e63870214",
       "status": "reviewed",
-      "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 10 × 8 英寸画布、110 dpi。完整配方也在此列出，可从骨架一直读到最外侧的标注。\n"
+      "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 10 × 8 英寸画布、110 dpi。可以从载入三个包的语句开始复制。末尾的 `view_ggchord()` 为标签预留上述空间，即使当前绘图窗格较小，也能按指定尺寸预览。\n"
     }
   }
 }

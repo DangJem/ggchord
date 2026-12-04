@@ -149,20 +149,20 @@ body:not([data-page=index]) > .container {max-width:1540px;margin-inline:0 auto;
 }
 .chapter-children[open] > summary::before {transform:rotate(45deg)}
 .chapter-group > span.chapter-home + .chapter-children > summary {inset-inline:0;width:auto;justify-content:end;padding-inline-end:10px}
-.api-nav-category {position:relative}
-.api-nav-category > a {margin-inline-end:1.65rem}
-.api-nav-families > summary {position:absolute;inset:0 0 auto auto;display:grid;place-content:center;width:1.65rem;height:2rem;cursor:pointer;list-style:none;color:var(--text-muted)}
-.api-nav-families > summary::-webkit-details-marker {display:none}
-.api-nav-families > summary::before {content:"";width:.45rem;height:.45rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
-.api-nav-families[open] > summary::before {transform:rotate(45deg)}
-.api-nav-families > summary:focus-visible {outline:2px solid var(--color-brand)}
-.api-nav-families > ul {margin-inline-start:.6rem;border-inline-start:1px solid var(--color-rule)}
+.nav-directory {position:relative}
+.nav-directory > a {margin-inline-end:1.65rem}
+.nav-directory-pages > summary {position:absolute;inset:0 0 auto auto;display:grid;place-content:center;width:1.65rem;height:2rem;cursor:pointer;list-style:none;color:var(--text-muted)}
+.nav-directory-pages > summary::-webkit-details-marker {display:none}
+.nav-directory-pages > summary::before {content:"";width:.45rem;height:.45rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.nav-directory-pages[open] > summary::before {transform:rotate(45deg)}
+.nav-directory-pages > summary:focus-visible {outline:2px solid var(--color-brand)}
+.nav-directory-pages > ul {margin-inline-start:.6rem;border-inline-start:1px solid var(--color-rule)}
 .chapter-children {font-size:1rem}
 .chapter-section{margin-inline-start:5px}
 .chapter-section > summary{cursor:pointer;padding:6px 4px;color:var(--text-strong);font-weight:650}
 .chapter-section > summary:focus-visible{outline:2px solid var(--color-brand)}
 .chapter-children > :is(ul,a) {margin-inline-start:6px}
-.chapter-children :is(.manual-section-title,.menu-subheading) {
+.chapter-children .manual-section-title {
   display:block;font-size:.94rem;font-weight:650;color:var(--text-muted);margin:10px 0 3px 6px
 }
 .page-nav .outline-h3 {margin-inline-start:.6rem}
@@ -326,22 +326,22 @@ footer {border-top:1px solid var(--color-rule);padding:22px 0;color:var(--text-m
 
 .gallery-controls{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.gallery-controls label{display:grid;gap:4px;font-size:.85rem}.gallery-controls select{padding:8px;border:1px solid var(--color-control);border-radius:6px;background:var(--surface-paper);color:var(--text-main)}.gallery-controls .gallery-count{flex-basis:100%;margin:0}.gallery-card[hidden]{display:none}
 
-/* Wide tables scroll locally. Row/column hierarchy stays quiet and consistent. */
-main .table-scroll{width:min(100%,var(--example-width));max-width:100%;border:1px solid var(--color-rule);border-radius:8px;overflow-x:auto;margin:22px 0;background:var(--surface-paper)}
-main .table-scroll table{width:100%;margin:0;border-collapse:collapse;font-size:.96rem;line-height:1.6}
-main table thead th{padding:12px 16px;background:var(--surface-soft);color:var(--text-strong);font-weight:750;border-bottom:2px solid var(--color-rule);text-align:left;vertical-align:top}
-main table tbody td,main table tbody th{padding:12px 16px;border-bottom:1px solid var(--color-rule);vertical-align:top}
-main table tbody tr:nth-child(even){background:var(--surface-code)}
-main table tbody tr:last-child>*{border-bottom:0}
-main table tbody th,main table td:first-child{font-weight:550}
-main table :is(th,td).text-cell{text-align:start}
-main table :is(th,td).numeric{text-align:right;font-variant-numeric:tabular-nums}
-main table td.numeric{white-space:nowrap}
-main .field-definitions{width:min(100%,var(--example-width))}
-main .field-definitions table{width:100%;table-layout:fixed}
-main .field-definitions th:nth-child(1){width:20%}
-main .field-definitions th:nth-child(2){width:25%}
-main .field-definitions td{overflow-wrap:anywhere}
+/* Small examples use their intrinsic width. Prose tables can wrap within
+   the reading column; wide schemas remain scrollable inside their frame. */
+main .table-scroll{
+  width:fit-content;max-width:min(100%,var(--prose-width));overflow-x:auto;
+  margin:16px 0 20px;border:1px solid var(--color-rule);border-radius:6px;background:var(--surface-paper)
+}
+main .table-scroll table{display:table;width:auto;max-width:none;margin:0;table-layout:auto;border-collapse:collapse;font-size:.95rem;line-height:1.45}
+main .table-scroll :is(th,td){
+  padding:.42em .85em;vertical-align:top;color:var(--text-main);background:transparent;
+  border:0;border-bottom:1px solid var(--color-rule)
+}
+main .table-scroll thead th{background:var(--surface-soft);color:var(--text-strong);font-weight:650}
+main .table-scroll tbody tr:last-child > *{border-bottom:0}
+main .table-scroll :is(th,td).text-cell{text-align:start}
+main .table-scroll :is(th,td).numeric{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+main .field-definitions td{overflow-wrap:break-word}
 main table code{font-size:.9em}
 .sequence-workflow ol{display:flex;flex-wrap:wrap;gap:8px 0;align-items:baseline;padding:0;list-style:none}
 .sequence-workflow li{display:flex;align-items:baseline;margin:0;font-weight:600;color:var(--text-strong)}
@@ -557,16 +557,14 @@ main .reference-index-row dd > a > code{overflow-wrap:normal}
 #site-menu-reference .menu-outline {width: min(40rem,100%);max-width:none}
 #site-menu-reference {width:40rem}
 #site-menu-reference .menu-outline > ul {columns:2}
-#site-menu-reference .api-nav-families > ul {padding-inline-start:.5rem}
+.site-nav-menu .nav-directory-pages > ul {padding-inline-start:.5rem}
 .menu-outline li {break-inside:avoid}
 .site-nav-menu .menu-landing{grid-column:1/-1;border-bottom:1px solid var(--color-rule);font-weight:650}
 .site-nav-menu .menu-group {width:clamp(12rem,20vw,18rem);max-width:100%;min-width:0}
 .site-nav-menu .menu-group:only-child {width:max-content;max-width:16rem;min-width:10rem}
 .site-nav-menu .menu-group + .menu-group {border-inline-start:1px solid var(--color-rule);padding-inline-start:8px}
 .site-nav-menu ul {margin:0;padding:0;list-style:none}
-.menu-section-title,.menu-subheading {display:block;color:var(--text-strong);font-size:.88rem;font-weight:700}
-.menu-section-title {padding:5px 10px;border-bottom:1px solid var(--color-rule)}
-.menu-subheading {margin:6px 0 2px;padding:6px 10px 0;border-top:1px solid var(--color-rule)}
+.menu-section-title {display:block;padding:5px 10px;border-bottom:1px solid var(--color-rule);color:var(--text-strong);font-size:.88rem;font-weight:700}
 .site-nav-menu a {display:flex;align-items:baseline;gap:.55em;padding:7px 10px;color:var(--text-main);line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
 .site-nav-menu a:is(:hover,:focus-visible,[aria-current]) {background:var(--surface-soft);color:var(--text-strong);text-decoration:underline}
 @media(min-width:992px) {

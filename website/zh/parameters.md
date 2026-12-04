@@ -1,8 +1,8 @@
-单值设置可以作用于全部参考；具名值可在重排后继续匹配同一登录号。先查明参数的匹配规则和单位。半径是比例，角间隔用度数，物理偏移用毫米。
+假设 A 的名字需要挪远些，而 B 的标签已经合适。用同一个偏移量会让两个名字离骨架一样远。想分别指定间距，可给每个数值标出对应的参考序列名。下面先放置这两个标签，再用半径对比两种选法：按参考序列的名字选，或按它在排列中的位置选。把写法用到其他参数之前，要先核对它按什么匹配、数值采用什么单位。
 
-## 只移动一个标签 {#named-label}
+## 按名字放置两个标签 {#named-label}
 
-参考序列 A、B 的骨架半径保持相同。将 A 的固定标签偏移设为 18 mm，比较该标签与骨架的距离及 B 的默认距离。
+在固定标签布局中，让 A 的名字离骨架 18 mm，B 的名字离骨架 4 mm。在图上找到这两个标签，再分别沿标签找回对应骨架。这两个数控制名字与骨架之间的距离，序列全长和弧的半径都保持原值。
 
 {{example:flex-labels}}
 
@@ -23,7 +23,7 @@
 <span id="vector"></span>
 <span id="compatibility"></span>
 
-两幅图都把 A、B、C 重排为 B、A、C。左图的命名值仍使 B 向内移动；右图的无名向量改变第二个位置，此时向内移动的是 A。若某设置支持 `list(source = ..., instance = ...)`，可以按显示实例的确切 ID 覆盖该副本的来源设置。
+两幅图都把 A、B、C 重排为 B、A、C。左图的命名值仍使 B 向内移动；右图的无名向量改变第二个位置，此时向内移动的是 A。序列布局中支持 `list(source = ..., instance = ...)` 的参数，可以按实例 ID 为某个副本覆盖来源设置。支持按名称传入列表的位置调整使用 `list(default = ..., sequence = ..., instance = ...)`。在这些函数之间复用列表时，要核对相应参数接受的键名。
 
 {{example:flex-radius-order}}
 
@@ -33,7 +33,7 @@
 <span id="lists"></span>
 <span id="width"></span>
 
-在 R 上，正链基因 15–30 的偏移为 5 mm、厚度为 2 mm；反链基因 55–75 的偏移为 −9 mm、厚度为 5 mm。通过 `position_feature_offset()` 将带正负号的偏移映射到 `position_offset`。若要按链方向自动选边，可用 `position_feature_by_strand()`。
+在 R 上，正链基因 15–30 的偏移为 5 mm、厚度为 2 mm；负链基因 55–75 的偏移为 −9 mm、厚度为 5 mm。一个基因图层就能完成这两件事。把记录的偏移量映射给 `position_offset`，再使用 `position_feature_offset()` 放置基因。在同一层上设置 `thickness = c("+" = 2, "-" = 5)`，便可按两种链向分别给定物理厚度。若要按链方向自动选边，可用 `position_feature_by_strand()`。
 
 {{example:flex-strand}}
 
@@ -44,6 +44,8 @@
 {{example:flex-radius-error}}
 
 ## 按参数作用范围选择写法 {#scope}
+
+例如，要保留序列骨架，同时隐藏它们的坐标轴，可添加 `scale_seq_continuous(guide = "none")`。若只想显示 A 的轴，则用 `scale_seq_continuous(guide = guide_seq_axis(sequences = "A"))`。这里调的是整幅图对序列坐标的标示方式。若想移动某个骨架或某个标签，才使用前面按标识匹配的设置。点图的两根轴则各自由常规 x、y 位置标度控制。
 
 <span id="labels"></span>
 <span id="check-result"></span>

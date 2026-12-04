@@ -1,10 +1,10 @@
 {
-  "source_sha256": "0ef7d9905078542a63adca87809326c497cd2a2b097b62ce389467f3644a7948",
+  "source_sha256": "ebaab45862477f9a802147c2165650205859f7d478dd301b470b7c3e3f3651bc",
   "blocks": {
     "0": {
-      "source_sha256": "9c84e5f80210e5218920f146d26ad3ecc977ab532d914173cd88c9793ae0b83e",
+      "source_sha256": "d3cf952417cecd2e7b8032715a27f6c401e2019335157c2ee7c2ac22b1046382",
       "status": "reviewed",
-      "translation": "教学参考 R 全长 100 bp。在圆上，第 100 个碱基与第 1 个相邻。一行数据就能画出这条骨架。\n"
+      "translation": "如果一个质粒的某段注释从序列快结束的地方开始，又延续到开头，该把它画在哪里？环状分子上的这两个地方其实相邻。为了给每个位置编号，我们选定一个碱基作为起点。先看一条叫 R 的小圆环：最后一个碱基 100 紧挨着第 1 个。先找起点、读刻度，再按位置把基因放上去。\n"
     },
     "1": {
       "source_sha256": "0bf7c1c90b59ee326fdb403b18b93fd7bdb530ad790ec1320ff10fc6a05b4a0b",
@@ -27,6 +27,11 @@
       "translation": "第二个表给 R 添加两个基因。正链箭头从 12 指向 40 bp，负链箭头从 55 指回 32 bp。两个区间有重叠，将它们分道画在圈内，便于辨认各自的箭头。\n"
     },
     "7": {
+      "source_sha256": "d4daf6c7657cf9b37b7d6a6bec7d7f8277fdf2e251186c2ad28911bad11b4775",
+      "status": "reviewed",
+      "translation": "在 32 到 40 之间，两支箭可以同时看到。想象从圆心穿过其中一个碱基画一条直线，你会遇到同一条参考序列上的两个特征。把一支箭往圆心挪一层，可以分开它们的形状，同一个碱基依然同时属于两者。\n"
+    },
+    "8": {
       "source_sha256": "d6cf9fc3fcfbb34ce636971d847d6e9e5d284ec938ef58da0ebe51870d6b7de1",
       "status": "reviewed",
       "translation": "接着[阅读跨原点特征区间](circular-intervals.md)，也可在[pUC19 完整图](case-circular.md)中查找某条注释。\n"

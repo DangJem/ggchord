@@ -1,0 +1,30 @@
+{
+  "source_sha256": "e083d234bb50cb985eaf7202d64ce05458486f90695b07d8cd3284a4da7d83df",
+  "blocks": {
+    "0": {
+      "source_sha256": "07bdfe44ea981ffe7a8ab552d37e8ea35b2ab777e3b3c4ff5c47819f957a632b",
+      "status": "reviewed",
+      "translation": "pEarleyGate 201 的圆周代表 11,779 bp，而 LB T-DNA repeat 只占 1–25 bp。请先找名称，如果名称旁有引线，就顺着引线找到特征，再比较它与邻近特征的长度。名称即使很长，也可能只标注了刻度尺上很短的一段。\n"
+    },
+    "1": {
+      "source_sha256": "b89e58186889092e94187a42ae7b4adf24602235ecc842914bc37262754104b9",
+      "status": "reviewed",
+      "translation": "## 分别处理文字位置和特征长度 {#layers}\n"
+    },
+    "2": {
+      "source_sha256": "2e75cc7da8946e4a5020adb9e220360c2631167ad5d348fd5644583d93b1ce86",
+      "status": "reviewed",
+      "translation": "标签被移到相邻轨道时，特征的原始端点仍保持不变。下面给特征图层指定一个名称，使后续标签层能够找到圆周上已排好的图形。更外侧还有 37 个切口标签，都指向同一把刻度尺上的边界。\n"
+    },
+    "4": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
+    },
+    "5": {
+      "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
+      "status": "reviewed",
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+    }
+  }
+}

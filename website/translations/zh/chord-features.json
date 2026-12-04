@@ -1,10 +1,10 @@
 {
-  "source_sha256": "eca2cdcb238b1a439409551ef347569243b2e4b6e61bce79900afd84a398b0dc",
+  "source_sha256": "65bd091a6f3646e3ce3b06281bbccb0d903f57b20a8bc48ae4594ba59cc1f41f",
   "blocks": {
     "0": {
-      "source_sha256": "610a677ccc81c51ceaeb4a3856ffa355dbce9b70d26c18c792a3808930184661",
+      "source_sha256": "17575e09181cd78d90cc604460452fba5e496bb5bc7095a16e864188a825326b",
       "status": "reviewed",
-      "translation": "沿用[骨架图](chord.md)中的 A 和 B。找出各个示意基因的起止坐标，沿箭头阅读方向。\n"
+      "translation": "一个基因箭头可以回答两个问题：它占了哪些碱基，沿哪个方向读取？箭身覆盖的是位置，箭尖表示该基因的方向。同一条参考上，两个基因可以占用一部分相同的碱基，而箭尖朝向相反。下面先画这种重叠，再加入比对区间，看看基因和匹配的位置有什么关系。\n"
     },
     "1": {
       "source_sha256": "41fb0d1ed714d036ed8cf1711a1ec98387ec48d8e990c3d5fbcac894f6e4fc00",
@@ -27,16 +27,21 @@
       "translation": "在 A 上增加一个 65–80 bp 的负链区间，它与同一骨架上的正链区间重叠。`position_feature_by_strand()` 将两个箭头分到骨架旁的不同通道。\n"
     },
     "6": {
+      "source_sha256": "8193679942c77b428bfcc10e56f251ace464930b4cd19a87c0fdfc531126e7e1",
+      "status": "reviewed",
+      "translation": "在 A 上，65 至 75 这 11 个位置同时属于两个基因。任选其中一个刻度，横跨两条轨道去看，两支箭都经过这个位置；纸面上分开画，是为了让人能分别看清。负链箭头指向坐标较小的一端。\n"
+    },
+    "7": {
       "source_sha256": "85da94cbe92c39858eb297f7f74e7a6e0e33dc747ba5b9bbd1c31365fe4abbd8",
       "status": "reviewed",
       "translation": "## 对照比对区间阅读基因 {#compare}\n"
     },
-    "7": {
+    "8": {
       "source_sha256": "27c1c678c9e06eec41933cde23ef143db4bf29fba9d3a0db30c9af0b460b6543",
       "status": "reviewed",
       "translation": "连带连接 A 的 20–40 bp 和 B 的 30–50 bp。A 上的基因在连接区间之后，B 上的基因在连接区间之前。直接对照两张表也能读出这一顺序。\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "eb68fcd764de808228d7e236da3a876d3538cb7a5ad16b970640f2d440b9c942",
       "status": "reviewed",
       "translation": "接下来使用相同的区间边界，比较[点连接和区间连接](multi-sequence-links.md)。\n"

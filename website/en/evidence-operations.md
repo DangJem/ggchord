@@ -1,4 +1,4 @@
-A drawing can show individual alignments or a band summarising several. Keep the five teaching rows below alongside the derived table so you can identify the inputs that formed each band.
+A wide band in a figure could come from one observed alignment. It could also outline a group of smaller matches that lie near one another. To tell the difference, keep track of which original rows contributed to each band. Below we start with five records, apply three small decisions in order, and use the identifiers printed at the end to work backwards from a band to its inputs.
 
 ## Validate one observed pair and choose rows {#validate}
 
@@ -9,6 +9,8 @@ All five rows connect A (100 bp) to B (80 bp) on the plus strand. The first two 
 Keep rows with at least 90% identity, remove exact duplicates, then merge collinear intervals separated by at most 2 bp on each reference. Check `n_members`, `is_summary` and `source_members` in the result.
 
 {{example:evidence-members}}
+
+Account for the two missing input rows as well. Row 5 failed the identity threshold; row 2 was a copy of row 1. Neither contributed a new interval to the summary. If the two remaining neighbouring matches have a gap between them, their outer envelope still spans that gap. This matters when choosing what the finished band is claimed to show.
 
 The merged row spans A 10–20 and B 20–30. The distant row spans A 60–65 and B 50–55 and retains its observed status. The source IDs identify rows 1 and 3 in the summary and row 4 in the single observation.
 

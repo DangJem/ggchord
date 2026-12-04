@@ -1,4 +1,4 @@
-A binding interval, the first recognized base and a strand cut use different coordinates. The examples below list the two M13 binding annotations and the EcoRI coordinates from the [complete pUC19 case](case-circular.md#inputs).
+A mark at 396 bp could mean that an enzyme recognises a sequence starting at base 396, or that one strand is cut immediately after that base. Those are two places you can distinguish when you zoom in. First locate two binding annotations on the [pUC19 map](case-circular.md#inputs). Then narrow the window enough to see the individual bases and the gaps between them.
 
 ## Locate the recorded binding intervals {#binding}
 

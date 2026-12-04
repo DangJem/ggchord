@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5a4213bdc0ee9656e09c0a33a3e59efc09d512774a6857c2465fb371096f7fcf",
+  "source_sha256": "3aac52143970a66ea745a6fa20619837583d5fe870124f877d323d693e561a32",
   "blocks": {
     "0": {
       "source_sha256": "dc39f32dc151f9a8edcfdc993dfcd1dc6a6032768d59921c37e9e3d1dfaf7431",
@@ -17,26 +17,31 @@
       "translation": "从两条示意参考和一对区间开始。自各条辐条的原点沿箭头方向读数，可见带落在 A 的 20–40 bp 和 B 的 30–50 bp。\n"
     },
     "4": {
+      "source_sha256": "7f6fb2d0d9d1323e914d973fad0085ec74ab8b742670fefb54b90403f0c01b96",
+      "status": "reviewed",
+      "translation": "先选一根辐条，顺着刻度读连带在其上接触的那一段，再换到另一根。两根辐条之间留白是为了容纳连带，那里没有第三条序列，也读不到碱基坐标。下面给同一条查询序列再加一个匹配对象，就能看出分开辐条的作用。\n"
+    },
+    "5": {
       "source_sha256": "4f33856a1332adb4443540e16be16cfdacc9013621ce6819e98e58b48df05af9",
       "status": "reviewed",
       "translation": "## 给同一查询增加一个目标 {#adapt}\n"
     },
-    "5": {
+    "6": {
       "source_sha256": "a0d1cd38477e2ccf711d3519d8fbf759623aab01d3bb82fc6a253d434e2ca3c2",
       "status": "reviewed",
       "translation": "再加一条长 60 bp 的参考 C，以及一行从 A 的 70–75 bp 连到 C 的 10–15 bp 的数据。两条带从 A 出发，分别落在两条辐条上。`start_angle` 可旋转视图，`inner_radius` 可调整中央开口。\n"
     },
-    "7": {
+    "8": {
       "source_sha256": "e16a7795dd6adf9291e2d95b1b28ae9e0213909f39378de30b5ce0f394fa6079",
       "status": "reviewed",
       "translation": "## 追踪跨越中间辐条的关系 {#routing}\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "a9f1052739d86a0edf7148a20ce9b0c7c9ef35c5c604ce41903077ad1249704f",
       "status": "reviewed",
       "translation": "在[四辐条案例](case-radial.md)中，较长的路线给连带留出了绕过中间辐条的空间。可以在采用同一组观测的[弦图案例](case-chord.md)中对照端点。纸面上的路径长度不能用来估计比对长度。\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "d3e50a634383e9e841db98236e1409a24d947a85d0ad3f01e772cec1a6f395e0",
       "status": "reviewed",
       "translation": "下一步把[查询端与目标端排成两列](sankey.md)。\n"

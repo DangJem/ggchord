@@ -1,4 +1,4 @@
-A source sequence can provide observed letters at a locus. An existing alignment can additionally preserve its gap columns. Use those observations when a detail needs more evidence than an interval boundary.
+An interval tells you where to look, but its endpoints cannot tell you which letters are there. To show actual bases in a detail panel, give ggchord both the letters and a way to find the source position of each one. This example needs only 24 letters. We will locate their first base on the full reference and then read an eight-base window back from the figure.
 
 ## Register the character-to-source correspondence {#register}
 

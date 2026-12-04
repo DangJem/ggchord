@@ -1,4 +1,4 @@
-Trace a query interval on the left to its subject interval on the right. Each of the four source sequences can appear in both columns, with the same accession and backbone colour.
+Pick an accession in the left column and look for its matches on the right. Now find the same accession on the right and look for bands arriving there. These are two ways of asking about the same genome: when does it serve as a query, and when as a subject? The figure repeats each backbone for these roles. Its 16 coding sequences still refer to their original source positions, even when a label needs placing on both copies.
 
 ## Assign each side of a pair {#inputs}
 

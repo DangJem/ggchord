@@ -1,10 +1,10 @@
 {
-  "source_sha256": "2f6ed98be01650120c88d5656e21f429f4bcaf6ec058222dee206a2167193cd3",
+  "source_sha256": "a0756b38c1dca85a509c1b8664a36677dc42f1bc051efe35c80e7a17fe422eb2",
   "blocks": {
     "0": {
-      "source_sha256": "d4095dcf3ca6786af7dde493c81d03f43edfc895c56e44c290e6d0f92a77a359",
+      "source_sha256": "c913e5faded123d8e788d09b3161660dbab23ba587e51dcb73a5e18a6b90da14",
       "status": "reviewed",
-      "translation": "总览和详图可能需要不同的坐标系。先制作两张各自可画出的图，再分别命名，后续图层即可准确指定目标面板。\n"
+      "translation": "如果想在一幅图里既看清整条分子，又读到某一小段的碱基，把整条分子缩到正好能放下时，单个字母就会太小。Fusion 组合图为每个视图分配一块空间，各用自己的坐标，再用观测记录说明这些视图怎样相关。先用两条不同的序列做例子，看看“把图放在一起”和“连接图中的区间”分别需要什么。\n"
     },
     "1": {
       "source_sha256": "43f927480e2fe97d1a66533627a45b36572a0f0633e7215e580cc035b59c9d7a",
@@ -17,26 +17,31 @@
       "translation": "将示意参考 A（100 bp）画成圆，将 B（80 bp）画成竖排骨架。`ggchord_fusion()` 接收具名视图，`layout_fusion_grid()` 将两幅图并排放置。\n"
     },
     "4": {
+      "source_sha256": "54163e56b78e880b6a8a886b34ca9cfc48cc5c38446c3818209e86c6d73ea17c",
+      "status": "reviewed",
+      "translation": "先找两条序列各自的终点，一幅图量到 100，另一幅量到 80。现在布局只知道两个面板摆在哪里，尚未得到任何关于匹配的记录。下个例子用一行数据分别写出两个区间，这时才能在面板之间画出它们的联系。\n"
+    },
+    "5": {
       "source_sha256": "6bcc55c3876f8af258e271f6bf3d71f1cf271b580f6900cb5ea3a84f6ec7fbae",
       "status": "reviewed",
       "translation": "## 有来源记录时添加对应关系 {#adapt}\n"
     },
-    "5": {
+    "6": {
       "source_sha256": "917582c00f9d34374b1fe20add29c69fb9e34f79881a1ee5745bddc2b2fb52be",
       "status": "reviewed",
       "translation": "一对区间连接圆形面板中 A 的 20–40 bp 和竖排面板中 B 的 30–50 bp。把连带放在 Fusion 组合根部，在映射中指定两端的子视图。\n"
     },
-    "7": {
+    "8": {
       "source_sha256": "4694ddbfbc61013b739c7bb3fb8f88d398cf645d1f3c1c43be7b6fa255c45dd2",
       "status": "reviewed",
       "translation": "分别核对两端的参考号。这里 A 与 B 是不同参考，这条带表达的是两个区间配对。名为 `detail` 的面板画的是 B；真正放大 A 的一段时，总览与详图应指向同一参考区间。\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "ea25e3ce2803b9af5a108075c426bc6e2fbb732eb619bbaeb5cb84a428a0908c",
       "status": "reviewed",
       "translation": "## 选择下一步操作 {#shared-guides}\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "f60513d370e6b251573be3fc9ce55a820fe8fb3b32c9639b9481ef2c5c007432",
       "status": "reviewed",
       "translation": "要调整空间、颜色和图例，可看[面板排列与共享图例](fusion-panels-guides.md)。生物学端点详见[跨面板源区间连接](fusion-source-links.md)。同一源窗口的两种显示尺度可看[自动放大与手工对应](fusion-magnification.md)。\n"

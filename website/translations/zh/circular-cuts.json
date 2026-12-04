@@ -1,10 +1,10 @@
 {
-  "source_sha256": "8d984bbafc1aab67f8bb9373064bfa4d6e435499013720cee14133515d5aeeb6",
+  "source_sha256": "d17be1756435ce5c0e7717209beda8029d3c5f56ba46bad9a6c118d1d8049da9",
   "blocks": {
     "0": {
-      "source_sha256": "544d3f66a5fd0a464d6ae98bcd649ac139552a2096864693a7ae3dcbcfaba61e",
+      "source_sha256": "47518a13cd363de6081e576bf7840dce6fc5443c850e5fe2ca435d618c6ca3ef",
       "status": "reviewed",
-      "translation": "结合区间、识别区间的首个碱基和链上的切口各有自己的坐标。下面直接列出 [pUC19 完整案例](case-circular.md#inputs)中两条 M13 结合注释和 EcoRI 的坐标。\n"
+      "translation": "图上 396 bp 处的标记可能指酶识别序列的第一个碱基，也可能指在这个碱基之后切开一条链。把图放大到能分辨单个碱基，两处位置就能区分开了。先在 [pUC19 图](case-circular.md#inputs)上找出两处结合注释，再缩小观察窗口，看看碱基本身和碱基之间的位置该怎么读。\n"
     },
     "1": {
       "source_sha256": "d518fa47de387d768b88989b58dd453f35cfa38a8a689e78bde2b94ea0a38ccc",

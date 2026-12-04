@@ -6,13 +6,15 @@ Read one row from left to right. `qaccver` and `saccver` identify the two refere
 
 {{example:first-chord}}
 
+For example, the positions just before 20 and just after 40 on A are outside this match. The table establishes which two stretches correspond. To ask which individual letter at one end matches a letter at the other, you would also need the alignment columns within those stretches.
+
 The first figure uses arcs to locate one pair. To compare two widths side by side, switch to straight, parallel rows with `coord_collinear()`. Keep the same reference lengths and first record. Add A 70–75 bp paired with B 10–15 bp. The first ribbon spans 40 − 20 + 1 = 21 bases on A and 21 on B; the second spans six at either end. Each end takes its width from its own interval. The space between the rows has no sequence coordinate. Two bands represent two records even where their paths cross.
 
 {{example:paired-ribbons}}
 
 ## Join positions on the same references {#points}
 
-For a pair of measured sites, supply their positions directly as `qpos` and `spos`. Here we use the lower of the two middle bases for an even-length interval. The midpoints of the first pair are 30 and 40. The second pair has midpoints 72.5 and 12.5, so the plotted positions are 72 and 12. The point table prints these four values explicitly.
+For a pair of measured sites, supply their positions directly as `qpos` and `spos`. Here we use the lower of the two middle bases for an even-length interval. The midpoints of the first pair are 30 and 40. The second pair has midpoints 72.5 and 12.5, so the plotted positions are 72 and 12. Find these four integers in the example’s point table and read each line against the ticks at its two ends.
 
 {{example:link-midpoints}}
 

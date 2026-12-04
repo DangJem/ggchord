@@ -27,6 +27,8 @@ Write the few rows a reader needs directly into each drawing example, using the 
 
 Write R comments in English. Add each comment and its reviewed Han translation to `website/r-comments-zh.json`. The renderer substitutes comments only. To explain a stage of a complete case, put a `# @section inputs` line in its script and insert `{{snippet:case-chord:inputs}}` in the article. Finish with `{{example:case-chord}}` to show the full runnable code and its output.
 
+The thirteen plasmid-map examples share plotting layers in `website/examples/plasmid/`. Include the layers used by a reference with `source("plasmid/features.R")` and the corresponding calls for cuts, primers or exterior labels. Both the website renderer and the copyable example expand those calls into the same complete R code.
+
 ## Import complete reviewed drafts
 
 For an existing article, use the English source path from the policy and the path to the reviewed Han Markdown. To add several pages, place the reviewed Han drafts in one directory with the same filenames as their English sources. The directory command validates every supplied pair before registering new pages and writing their outputs.

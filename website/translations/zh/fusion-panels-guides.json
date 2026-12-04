@@ -1,10 +1,10 @@
 {
-  "source_sha256": "189831e6e8e02df42feeb246bbd81da7ad03005eba7a5ea3418e6b22618ab659",
+  "source_sha256": "4c4ad47aae7b67a9db479ed38b86b3c8acd79c21f00de3c38372c4b3ea31bb59",
   "blocks": {
     "0": {
-      "source_sha256": "047ec798ffd5cf918faab004e6d4eb3a58e3e29efedeeb55f6eb5ed236a74a52",
+      "source_sha256": "650cfdcba74012b3b1f88fc0177b8e0f0f57629f958e57e508b1a13343097e3d",
       "status": "reviewed",
-      "translation": "将同一对示意参考 A、B 分别画成弧和并排的骨架。面板宽度、共享色标和图例位置分别影响成图的不同部分。\n"
+      "translation": "假设总览图把 A 画成绿色，读者去第二幅图找 A 时，很可能会先找绿色。加宽面板可以给标签腾地方，要让颜色在两幅图里有共同含义，则需要共用标度。这次把同一组参考序列画两遍，分别处理三个问题：每幅图占多宽、哪些骨架共用一套配色、图例放在哪里。\n"
     },
     "1": {
       "source_sha256": "8ab84b2c5081c7c9695a52c4cf1a839be5e25a83a4a0353f5efa3f92a578d040",

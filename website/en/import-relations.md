@@ -10,6 +10,8 @@ MT108731.1	MT118296.1	98.612	24856	314	25	26298	51139	7121	31959	0.0	43960
 
 {{example:installed-blast}}
 
+The printed row contains enough information to draw one interval at each end of a ribbon. Its recorded alignment length is 24,856 columns. Subtracting the two query endpoints and adding one instead gives a span of 24,842 bases. Gaps can make the number of alignment columns differ from the span on either sequence. Keep the quantity your question calls for.
+
 ## Separate strand from ordered coordinates {#reverse}
 
 In PAF the five leading fields give the query ID, length, bounds and relative strand. The next four describe the target. The first record below shows the 12 mandatory fields, with its optional tags omitted. Compare the minus sign and raw target bounds with the output.

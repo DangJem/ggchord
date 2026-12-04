@@ -1,4 +1,4 @@
-A dotplot can be made easier to read by selecting rows or changing the appearance of the segments. Only the first operation changes which observations are represented.
+Suppose three alignments produce three segments, and one of them is very short. You could draw that one more faintly and still report all three observations. Or you could decide that your figure includes only matches of at least ten alignment columns, and draw the two that qualify. Those choices lead to different conclusions about an empty area. The examples let you check exactly which segment disappears.
 
 ## Count the original segments {#before}
 

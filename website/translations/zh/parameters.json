@@ -1,20 +1,20 @@
 {
-  "source_sha256": "468753308a1b4fde62b39484c99a35645968c3c1702e03a61b5f9dff3ef4ee56",
+  "source_sha256": "92df3c6369003ee799187c59143433b4de4a15e1113427408cbecf286b0198f8",
   "blocks": {
     "0": {
-      "source_sha256": "cf717c01deae363f774ef7d8ca3c0bff3e40eeaa261c2318a886fdc2904b8fd9",
+      "source_sha256": "aff259893c1e1007180d25ea10ecedcb7cd9fd3e3a20c9a15f886b653d1aa0cd",
       "status": "reviewed",
-      "translation": "单值设置可以作用于全部参考；具名值可在重排后继续匹配同一登录号。先查明参数的匹配规则和单位。半径是比例，角间隔用度数，物理偏移用毫米。\n"
+      "translation": "假设 A 的名字需要挪远些，而 B 的标签已经合适。用同一个偏移量会让两个名字离骨架一样远。想分别指定间距，可给每个数值标出对应的参考序列名。下面先放置这两个标签，再用半径对比两种选法：按参考序列的名字选，或按它在排列中的位置选。把写法用到其他参数之前，要先核对它按什么匹配、数值采用什么单位。\n"
     },
     "1": {
-      "source_sha256": "45699e6a1151910702364a8cf48dee09b130a6b360f99080d01ab9d97b0b57cd",
+      "source_sha256": "e8556d8b2ab09e45b536a9fba2a03fe14953564ccab3989b0f24f973a0958f5e",
       "status": "reviewed",
-      "translation": "## 只移动一个标签 {#named-label}\n"
+      "translation": "## 按名字放置两个标签 {#named-label}\n"
     },
     "2": {
-      "source_sha256": "299e9489bb341de8d79047659377dd3891b00e9735afddc30dd908c52187951b",
+      "source_sha256": "092dbdb3d2617883455110f7c0f1cda767b2067522cfa0f98c1a227b7d2702bd",
       "status": "reviewed",
-      "translation": "参考序列 A、B 的骨架半径保持相同。将 A 的固定标签偏移设为 18 mm，比较该标签与骨架的距离及 B 的默认距离。\n"
+      "translation": "在固定标签布局中，让 A 的名字离骨架 18 mm，B 的名字离骨架 4 mm。在图上找到这两个标签，再分别沿标签找回对应骨架。这两个数控制名字与骨架之间的距离，序列全长和弧的半径都保持原值。\n"
     },
     "4": {
       "source_sha256": "b425bb6b7d3986af6e3ba9d44bee2d250776217c64681fcc0d03c2fbf5f8433e",
@@ -52,9 +52,9 @@
       "translation": "## 重排参考并覆盖个别实例 {#reorder}\n"
     },
     "15": {
-      "source_sha256": "62929c1e7adbe3ea2b2e19c0ef904fbb5ebbe346ca91e6e85a5af0940ace2a40",
+      "source_sha256": "e04eb2c3b238d3d2e489a5a2fdf211668d72fb3c8212c75e5bd53acf3f235a6e",
       "status": "reviewed",
-      "translation": "两幅图都把 A、B、C 重排为 B、A、C。左图的命名值仍使 B 向内移动；右图的无名向量改变第二个位置，此时向内移动的是 A。若某设置支持 `list(source = ..., instance = ...)`，可以按显示实例的确切 ID 覆盖该副本的来源设置。\n"
+      "translation": "两幅图都把 A、B、C 重排为 B、A、C。左图的命名值仍使 B 向内移动；右图的无名向量改变第二个位置，此时向内移动的是 A。序列布局中支持 `list(source = ..., instance = ...)` 的参数，可以按实例 ID 为某个副本覆盖来源设置。支持按名称传入列表的位置调整使用 `list(default = ..., sequence = ..., instance = ...)`。在这些函数之间复用列表时，要核对相应参数接受的键名。\n"
     },
     "17": {
       "source_sha256": "e862f7fa49d6f1e65361cba2067bd4c2f0e1dc56e9dd8e8a71e23a2da0cfa86f",
@@ -62,9 +62,9 @@
       "translation": "## 将有符号偏移和物理厚度交给相应图层 {#strand}\n"
     },
     "21": {
-      "source_sha256": "7603795fe1a0c8a369584339946ee73ccb0c845d73b669b384dd76da7d9de244",
+      "source_sha256": "2726dc02b0f61ca019565f69305b91deab4ef1a6cd3d1f09d67e077e4873357f",
       "status": "reviewed",
-      "translation": "在 R 上，正链基因 15–30 的偏移为 5 mm、厚度为 2 mm；反链基因 55–75 的偏移为 −9 mm、厚度为 5 mm。通过 `position_feature_offset()` 将带正负号的偏移映射到 `position_offset`。若要按链方向自动选边，可用 `position_feature_by_strand()`。\n"
+      "translation": "在 R 上，正链基因 15–30 的偏移为 5 mm、厚度为 2 mm；负链基因 55–75 的偏移为 −9 mm、厚度为 5 mm。一个基因图层就能完成这两件事。把记录的偏移量映射给 `position_offset`，再使用 `position_feature_offset()` 放置基因。在同一层上设置 `thickness = c(\"+\" = 2, \"-\" = 5)`，便可按两种链向分别给定物理厚度。若要按链方向自动选边，可用 `position_feature_by_strand()`。\n"
     },
     "23": {
       "source_sha256": "d735f80995694cd72f3ecea1c128d1db37ca26cf3beedb8ec38a03619cc74f90",
@@ -81,37 +81,42 @@
       "status": "reviewed",
       "translation": "## 按参数作用范围选择写法 {#scope}\n"
     },
-    "29": {
+    "27": {
+      "source_sha256": "9d306a68e2a195c9c9f67718322900b413e6a27b55e80271c0b0f701ecc5957e",
+      "status": "reviewed",
+      "translation": "例如，要保留序列骨架，同时隐藏它们的坐标轴，可添加 `scale_seq_continuous(guide = \"none\")`。若只想显示 A 的轴，则用 `scale_seq_continuous(guide = guide_seq_axis(sequences = \"A\"))`。这里调的是整幅图对序列坐标的标示方式。若想移动某个骨架或某个标签，才使用前面按标识匹配的设置。点图的两根轴则各自由常规 x、y 位置标度控制。\n"
+    },
+    "30": {
       "source_sha256": "caa303406ffa2aadd668d745977c7e9f182196307b2d3c46fd88a20dc6ef804b",
       "status": "reviewed",
       "translation": "| 调整 | 作用范围及单位 |\n"
     },
-    "30": {
+    "31": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
       "translation": "| --- | --- |\n"
     },
-    "31": {
+    "32": {
       "source_sha256": "c7c0019c13cc6175861c336580072d9d121870ff2d01f457bf7ef221ba09e695",
       "status": "reviewed",
       "translation": "| 弧的半径、曲率或角间隔 | 序列布局；适用时按参考名称匹配。 |\n"
     },
-    "32": {
+    "33": {
       "source_sha256": "76a6c0a936ec9bc6556bf62daf6b065cffb7c360dc5b94bfcceeffe0045d9044",
       "status": "reviewed",
       "translation": "| 比对点图的方向和间隔 | 两轴使用各自的顺序；方向为 1 或 −1，间隔用源单位。见[点图轴设置](../../man/layout_dotplot.Rd)。 |\n"
     },
-    "33": {
+    "34": {
       "source_sha256": "92b94190a96c02928a25efa5d60beff6f7c4c734ae978fb8b330b9db3ca32017",
       "status": "reviewed",
       "translation": "| 固定排布、净距和道间距 | 按[位置调整家族](../../man/position_feature_offset.Rd)中的具体参数核对；物理间隔采用 mm。 |\n"
     },
-    "34": {
+    "35": {
       "source_sha256": "3545fef59e5680f0649370e93321918accf52aa89afcacc42238a56b97b025ec",
       "status": "reviewed",
       "translation": "| 特征颜色或实测信号 | 映射数据列，再配置视觉标度。见[图形组件的分工](layer-grammar.md)。 |\n"
     },
-    "35": {
+    "36": {
       "source_sha256": "cb05dfc83d599dcdb8ba7407eb43709a28505fd711c277fc98f57f3e9e0dd2db",
       "status": "reviewed",
       "translation": "[API 参考](reference.md)在具体参数旁标出支持范围。把一种参数格式用于其他参数前，可查阅接收参数的条目。\n"

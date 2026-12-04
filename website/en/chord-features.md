@@ -1,4 +1,4 @@
-Use the same A and B references as the [backbone plot](chord.md). Identify the ends of each example gene and follow the arrow in its reading direction.
+A gene arrow has two pieces of information. Its body covers a stretch of a reference, while its tip tells you which way to read that feature. On the same reference two genes can cover some of the same bases and point in opposite directions. We will draw that case first, then add an alignment to see which genes lie next to the match.
 
 ## Read one CDS before drawing it {#fields}
 
@@ -9,6 +9,8 @@ One row supplies `accver`, the two inclusive bounds and `strand`. The gene at 60
 Add a minus-strand interval at 65–80 bp on A. It overlaps the plus-strand interval there. `position_feature_by_strand()` places the two arrows in separate lanes beside the same backbone.
 
 {{example:chord-gene-lanes}}
+
+On A, bases 65 through 75 belong to both intervals. Read across the two lanes at one of those ticks: the two arrows pass that same coordinate even though there is space between them on the page. On the minus strand the arrow points towards the smaller coordinate.
 
 ## Read genes against an alignment {#compare}
 

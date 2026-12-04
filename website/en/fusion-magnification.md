@@ -1,4 +1,4 @@
-On the 100 bp example reference R, two features occupy 20–35 and 60–75 bp. Choose a window of 15–40 bp. Only the first feature fits inside it.
+For a magnified view, you should be able to put a finger on exactly the same stretch of sequence in both panels. Imagine marking bases 15–40 on a 100 bp circle called R, then laying just that arc out as a straight line. A feature at 20–35 belongs inside that window, while a second one at 60–75 lies outside. The first recipe carries the in-window feature into the detail. The second uses a simpler detail to mark just one base inside it.
 
 ## Derive an annotation window from the overview {#auto}
 

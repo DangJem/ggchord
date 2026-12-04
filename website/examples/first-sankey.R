@@ -8,6 +8,6 @@ hits <- data.frame(
 )
 
 ggchord(reference) +
-  geom_seq(aes(colour = accver)) +
+  geom_seq_arrow(aes(colour = accver)) +
   geom_link_ribbon(data = hits) +
   coord_sankey()

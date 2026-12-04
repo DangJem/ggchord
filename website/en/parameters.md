@@ -1,8 +1,8 @@
-A single setting can apply to every reference, while a named value can follow a particular accession through a reordering. Use the parameter's documented matching rule and unit. A radius is a ratio, an angular gap is in degrees, and a physical offset is measured in millimetres.
+Suppose A needs more space for its name, but the label on B already fits. A single offset would place both names at the same distance. To give them different clearances, attach each distance to its reference name. We will start with those two labels and then use radius to compare naming a reference with selecting a position in a list. Before trying a value on another parameter, check what it matches and what its units are.
 
-## Change a single label {#named-label}
+## Place two labels by name {#named-label}
 
-References A and B keep their backbone radii. Set the fixed label offset to 18 mm for A and compare its distance from the backbone with the default on B.
+References A and B keep their backbone radii. In the fixed label layout, set the distance to 18 mm for A and 4 mm for B. Find each label and trace it back to its own backbone. The two numbers change the clearance of the names while the sequence lengths and arc radii stay fixed.
 
 {{example:flex-labels}}
 
@@ -23,7 +23,7 @@ References A and B keep their backbone radii. Set the fixed label offset to 18 m
 <span id="vector"></span>
 <span id="compatibility"></span>
 
-Both panels reorder A, B, C to B, A, C. The named value still moves B inward on the left. The unnamed vector moves the second slot, now A, inward on the right. For settings that accept `list(source = ..., instance = ...)`, an exact display instance ID overrides its source value for that copy.
+Both panels reorder A, B, C to B, A, C. The named value still moves B inward on the left. The unnamed vector moves the second slot, now A, inward on the right. For sequence layouts that accept `list(source = ..., instance = ...)`, an exact instance ID overrides the source value for that copy. Position adjustments that support keyed lists use `list(default = ..., sequence = ..., instance = ...)`. Check the parameter before moving a list between these functions.
 
 {{example:flex-radius-order}}
 
@@ -33,7 +33,7 @@ Both panels reorder A, B, C to B, A, C. The named value still moves B inward on 
 <span id="lists"></span>
 <span id="width"></span>
 
-On R, the plus-strand gene at 15–30 has an offset of 5 mm and thickness of 2 mm. The minus-strand gene at 55–75 has an offset of −9 mm and thickness of 5 mm. Map the signed offset to `position_offset` with `position_feature_offset()`. To select the side from strand automatically, use `position_feature_by_strand()`.
+On R, the plus-strand gene at 15–30 has an offset of 5 mm and thickness of 2 mm. The minus-strand gene at 55–75 has an offset of −9 mm and thickness of 5 mm. One gene layer does both jobs. Map the recorded offset to `position_offset` and apply `position_feature_offset()`. Set `thickness = c("+" = 2, "-" = 5)` on that layer to give the two strands different physical widths. To select the side from strand automatically, use `position_feature_by_strand()`.
 
 {{example:flex-strand}}
 
@@ -44,6 +44,8 @@ The only reference is A. Giving its radius the key `"+"` makes the layout report
 {{example:flex-radius-error}}
 
 ## Match the setting to the mechanism {#scope}
+
+For example, to keep your sequence backbones but hide their position guides, add `scale_seq_continuous(guide = "none")`. To show the guide for A alone, use `scale_seq_continuous(guide = guide_seq_axis(sequences = "A"))`. Both examples adjust a guide shared by the plot. To move just one backbone or a particular label, use the keyed settings above. Dot plots use their ordinary x and y position scales for the two axes.
 
 <span id="labels"></span>
 <span id="check-result"></span>

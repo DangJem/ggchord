@@ -1,4 +1,4 @@
-An alignment span gives the bounds of a match. To inspect individual characters, start with an aligned string or a sequence whose source coordinates are known. The two excerpts below come from the installed Opuntia alignment and the OQ646790.1 reference FASTA.
+In an alignment, a column is a place to compare two strings. A letter in that column uses a position in its source sequence. A gap holds the column open but uses no source position. One gap is enough for the column number and base number to diverge. Start with a short excerpt that contains one. Then use a second excerpt whose genomic origin is known to locate a base even after the display wraps onto another line.
 
 ## Find the first gap in an aligned FASTA {#gap}
 

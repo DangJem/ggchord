@@ -1,10 +1,10 @@
 {
-  "source_sha256": "6923732d4d2dae9480bd11d5b0af2950246e3b3c3ce03f3145cafea57932ae6d",
+  "source_sha256": "9027cc12018a3b03333f5b69b3f1779401d292673628b8a4099e8bf86858cf6b",
   "blocks": {
     "0": {
-      "source_sha256": "ad83e649f782e3b5d3029d2c8a48548a926bd5f2fe8af6c2e666450243ac8fab",
+      "source_sha256": "f288dfb38b653c17781cbace14907bf587b1f6b21ec53873e8318955d849c13d",
       "status": "reviewed",
-      "translation": "先读源记录，再判断环上特征所占的空间。形状、厚度和通道用于显示；链向和各段区间来自注释。\n"
+      "translation": "两个特征可以占到同一段碱基，一个特征也可以分成几段记录。数箭头或计算长度之前，先分清自己遇到了哪种情况。下面先看两个基因在一段位置上重叠，再看同一个启动子分列在坐标起点两侧。对照原来的记录，就能判断哪些段应当算作同一个特征。\n"
     },
     "1": {
       "source_sha256": "ff137046262e157a3ab8d606f929fa211f9c33e1269baff3b47bdba0b5cf5c08",
@@ -22,11 +22,16 @@
       "translation": "## 沿分段注释跨越第一个碱基 {#origin}\n"
     },
     "5": {
-      "source_sha256": "f01cb731ca97b0caa91afa101b401c37096db494439ce08e40389d600328ff0e",
+      "source_sha256": "74593a335d582e440d3e51a58546618b17ecbb09faea4560db62a6137a975cc8",
       "status": "reviewed",
-      "translation": "[pETDuet-1 图谱](plasmid-catalog.md#catalogduet)记录的一条 T7 启动子横跨 5,404–5,420 bp 和 1–2 bp。把两段写入同一条特征记录的 `segments` 列，原点两侧合计 19 个碱基。这一行的外包区间则覆盖整条 5,420 bp 的质粒。\n"
+      "translation": "[pETDuet-1 图谱](plasmid-duet.md)记录的一条 T7 启动子横跨 5,404–5,420 bp 和 1–2 bp。把两段写入同一条特征记录的 `segments` 列，原点两侧合计 19 个碱基。这一行的外包区间则覆盖整条 5,420 bp 的质粒。\n"
     },
     "7": {
+      "source_sha256": "29d0c7130402f3ef0ad09e8cf0d3abf5f50df15d7f0ec328e67cda02ebf4bcb9",
+      "status": "reviewed",
+      "translation": "从 5,404 数到 5,420，顺着圆周接着读 1 和 2，就走完了这个启动子。一侧有 17 个碱基，另一侧有 2 个。如果只取最小和最大坐标画成一个连续区间，本来只有 19 个碱基的注释，就会误画成覆盖整个质粒。\n"
+    },
+    "8": {
       "source_sha256": "7d7c23f21645178d531170ec6ed166191a5b96d9e59e0d6850de848735049151",
       "status": "reviewed",
       "translation": "在完整圆图上，启动子只是十二点钟方向附近的一个小标记。纸面图符太短时，可从分段表读取实际长度。下一页区分[普通位点和切口边界](circular-cuts.md)。\n"

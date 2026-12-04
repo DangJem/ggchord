@@ -1,10 +1,10 @@
 {
-  "source_sha256": "3c25d3d3f88fd73fc7cc08e04ae4c9d5676a48ff71dfe7ead6ab9a5aedc9f4bb",
+  "source_sha256": "71eadff639dc01907dffde845407e9bfa639ce42cb7254686d48e30df6bda35c",
   "blocks": {
     "0": {
-      "source_sha256": "e92a4258821d66adfc357550f7aef09e41d7aa96270e2f1c18d2d5ac91f3a134",
+      "source_sha256": "be15704924be66ecc05952156f73c17bb2ef46b22c14b59ca8080782c17d1b27",
       "status": "reviewed",
-      "translation": "比较 A 上的 20–40 bp 和 B 上的 30–50 bp。四个面板共用同一张连接表，各幅图的独立示例也都能单独运行。\n"
+      "translation": "在两条直线上很好找的匹配，换成弧线可能一下子认不出来。比较视图时，先记住一件事：它在 A 上占 20–40，在 B 上占 30–50。带着这四个数逐幅找，就能确认每幅图展示的是同一条观测。选用哪种视图，取决于你希望读者首先看清这条记录的哪一面。\n"
     },
     "1": {
       "source_sha256": "8ad15aba6e0ff2bd37edcd910e5ca3e1f92da56e078132df1ba09cfea0d5321d",
@@ -17,9 +17,9 @@
       "translation": "先定位端点，再比较形状。圆弧便于总览，平行行便于阅读区间顺序，辐条便于追踪多条参考之间的关系，双列便于区分查询和目标角色。\n"
     },
     "4": {
-      "source_sha256": "cfe2b348f8ae29646e5d78412a09e8553391d85e0df13d081d5e37a9de79cc98",
+      "source_sha256": "c370fd7a98f4a72e0de4398d643a0a4c093ba708765ab1f8574a1fafae9652fb",
       "status": "reviewed",
-      "translation": "### 用圆弧总览关系 {#chord}\n"
+      "translation": "## 用圆弧总览关系 {#chord}\n"
     },
     "5": {
       "source_sha256": "a7c55d60cf26a04e9491ab9ebed06798877ea7e27818093bccab9a064c6fd7d7",
@@ -27,9 +27,9 @@
       "translation": "沿带边从 B 的 30–50 bp 回到 A 的 20–40 bp。A 所在的长弧继续延伸到 100 bp。[阅读弧线坐标](chord.md)。\n"
     },
     "7": {
-      "source_sha256": "8d3238af6b28c8992e0ffcb7c28f4177ab005291282a7254ad65aa7853d1559b",
+      "source_sha256": "4cd74222968330e0973fe889e7d9b68f6b8b02582d52c3fcff64036a0dc6ace2",
       "status": "reviewed",
-      "translation": "### 用平行行读取顺序与距离 {#collinear}\n"
+      "translation": "## 用平行行读取顺序与距离 {#collinear}\n"
     },
     "8": {
       "source_sha256": "41b940ed740292a442bcfa2bbca3d6a5c29781c3d5594ba2260a2b2a367fa740",
@@ -37,9 +37,9 @@
       "translation": "两行均从左侧开始。同为 21 bp 的区间在较短的 B 行上占比更大。[再添加一对区间](collinear.md#adapt)。\n"
     },
     "10": {
-      "source_sha256": "a49d694a1661a6f2aeaf506e491287325f9b96ed602b266bfee6d20fc47f8531",
+      "source_sha256": "9d650e0733b57358684fc90417714853fdd838558e6437158e5a349654c69611",
       "status": "reviewed",
-      "translation": "### 沿辐条追踪关系 {#radial}\n"
+      "translation": "## 沿辐条追踪关系 {#radial}\n"
     },
     "11": {
       "source_sha256": "bb48f6e5a95ecf519d089f805b8a908b1ab351708a96e2cfc0b023b030418ec5",
@@ -47,9 +47,9 @@
       "translation": "两条参考均从中心开口向外延伸。先比较方向箭头，再沿各辐条读取区间。[加入另一根辐条](radial-synteny.md#adapt)。\n"
     },
     "13": {
-      "source_sha256": "2c5833123f10e37fc71679c657a0caa1cb09f7062b9c292d62238cd5925345b0",
+      "source_sha256": "04fb6ca6945c43ac48b522f78d4810f2da4753733d979c07af0adde005ec1fce",
       "status": "reviewed",
-      "translation": "### 用双列区分两端角色 {#sankey}\n"
+      "translation": "## 用双列区分两端角色 {#sankey}\n"
     },
     "14": {
       "source_sha256": "c427c76c83030a5db4226951fb8822ffcb02491cd240eab8db294804ca7f6abe",

@@ -1,45 +1,25 @@
 {
-  "source_sha256": "a128a98e911ab6053fc1a813d2a19061fe83749dff89bb3ecfc1a7da2f076bc2",
+  "source_sha256": "15dcf7d66dc814361e1943117cd01fd5b30cb0a77bec1d7368c4eb1dcc361000",
   "strings": {
     "plots/0/title": {
       "source_sha256": "139441b5e05cbb6b9661e2edac3baa874aff978a2b263243eba94529428d7b3b",
       "status": "reviewed",
       "translation": "多序列关系"
     },
-    "plots/0/subheading_before/case-chord": {
-      "source_sha256": "936698aa19410efc088439217f04f509021920dc8e42c0438c6dee3ce1f21680",
-      "status": "reviewed",
-      "translation": "完整案例"
-    },
     "plots/1/title": {
       "source_sha256": "8e89ea00d8a295af5d9641c6854745b0022a45268e5f0a89b3be758226ca26d7",
       "status": "reviewed",
       "translation": "单序列圆图"
-    },
-    "plots/1/subheading_before/case-circular": {
-      "source_sha256": "936698aa19410efc088439217f04f509021920dc8e42c0438c6dee3ce1f21680",
-      "status": "reviewed",
-      "translation": "完整案例"
     },
     "plots/2/title": {
       "source_sha256": "ba6f8f110ee920a34b17d4f370dc6ff64f2a93582960c86a192b40461cff5c02",
       "status": "reviewed",
       "translation": "序列比对点图"
     },
-    "plots/2/subheading_before/case-dotplot": {
-      "source_sha256": "936698aa19410efc088439217f04f509021920dc8e42c0438c6dee3ce1f21680",
-      "status": "reviewed",
-      "translation": "完整案例"
-    },
     "plots/3/title": {
       "source_sha256": "383bf6010be40ff367e47e827a80780107dc23a52dc81b7ff1d5519eb10716f8",
       "status": "reviewed",
       "translation": "Fusion 多视图组合"
-    },
-    "plots/3/subheading_before/case-fusion": {
-      "source_sha256": "936698aa19410efc088439217f04f509021920dc8e42c0438c6dee3ce1f21680",
-      "status": "reviewed",
-      "translation": "完整案例"
     },
     "data/0/title": {
       "source_sha256": "82d7b5415f90ae140e418beb57af9afc3af867a544ddd47ee5be9588a52a02f8",

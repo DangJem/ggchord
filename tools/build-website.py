@@ -17,7 +17,7 @@ from site_cache import Cache, runtime, key as cache_key, shell_inputs
 from website.search import search_records
 from website.source_links import tracked_paths
 from website import ROOT
-from website.handbook import WEB, expand, manifest
+from website.handbook import WEB, displayed_source, expand, manifest
 from website.reference_manual import (build as build_api_reference, prepare as prepare_api_reference,
                                       write_family_redirects, write_reference_redirect)
 from website.registry import pages
@@ -62,9 +62,9 @@ def render_handbook_examples(assets):
     hashes = {}
     for name, spec in manifest().items():
         if spec['kind'] == 'plot':
-            script = WEB / 'examples' / (name + '.R')
+            script = (displayed_source(name, 'en') + '\n').encode()
             png = output / (name + '.png')
-            hashes[name] = dict(source_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
+            hashes[name] = dict(source_sha256=hashlib.sha256(script).hexdigest(),
                                 png_sha256=hashlib.sha256(png.read_bytes()).hexdigest())
     (output / 'rendered.json').write_text(json.dumps(hashes, indent=2) + '\n')
 

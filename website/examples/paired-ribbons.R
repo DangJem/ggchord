@@ -7,7 +7,7 @@ hits <- data.frame(
 )
 
 ggchord(reference) +
-  geom_seq() +
+  geom_seq_arrow() +
   geom_link_ribbon(data = hits) +
   geom_seq_label() +
   coord_collinear()

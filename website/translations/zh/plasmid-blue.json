@@ -1,0 +1,30 @@
+{
+  "source_sha256": "003c8c6f47b385e81c5014a8e9581d29481e50b921f1113d956f0c69f129fe2a",
+  "blocks": {
+    "0": {
+      "source_sha256": "e1434d5be18c639ede4a2ae2628e9fcb717c57ce2016ce2a5b665075a2577782",
+      "status": "reviewed",
+      "translation": "pBluescript II SK(+) 的 f1 ori 位于负链，覆盖 3–458 bp。它靠近这条 2,961 bp 刻度尺的起点。先沿着圆弧读清特征的范围，再看圆周以外的标签。\n"
+    },
+    "1": {
+      "source_sha256": "a1ed71f6709e368ebdbd4f815e94cc37cdcce1dec596473f4eff7830ae1484a7",
+      "status": "reviewed",
+      "translation": "## 沿着引线找回刻度 {#layers}\n"
+    },
+    "2": {
+      "source_sha256": "14833fb4004ccb944dfb80446e0e8bc2a3906d9426df427730413ce8f5197a1e",
+      "status": "reviewed",
+      "translation": "酶名有时会横向挪动，为邻近名称留出空间。引线的末端仍落在原始切口边界上。例如，227 号边界的外侧标注合并了重合的记录。下面先绘制切口，再通过图层名称把标签连回刻线。\n"
+    },
+    "4": {
+      "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#map}\n"
+    },
+    "5": {
+      "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
+      "status": "reviewed",
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+    }
+  }
+}

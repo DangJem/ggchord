@@ -31,7 +31,7 @@ relationship_view <- function(sequences, links, genes) {
     geom_link_ribbon(aes(fill = pident), data = links, alpha = 0.42,
       linewidth = 0.22, colour = "#516960", curvature = 0.55, avoid = "smooth") +
     # Collect all categories from each mapped guide, including in subset panels.
-    geom_seq(aes(colour = accver), linewidth = 1,
+    geom_seq_arrow(aes(colour = accver), linewidth = 1,
       show.legend = c(colour = TRUE, fill = FALSE),
       arrow = arrow(length = unit(1.6, "mm"), type = "closed")) +
     geom_gene(

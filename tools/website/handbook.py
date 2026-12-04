@@ -13,11 +13,15 @@ PREVIEW_GROUP = re.compile(r'(?:\{\{preview:[a-z0-9-]+\}\}\s*)+')
 SNIPPET = re.compile(r'\{\{snippet:([a-z0-9-]+):([a-z0-9-]+)\}\}')
 SECTION = re.compile(r'^[ \t]*# @section ([a-z0-9-]+)[ \t]*\n', re.M)
 R_FENCE = re.compile(r'^(```(?:r|\{[^}\n]*\.r\b[^}\n]*\})[ \t]*\n)(.*?)(^```[ \t]*$)', re.M | re.S)
-RECIPE = ROOT/'inst/examples/plasmid-map.R'
+PLASMID_PARTS = WEB / 'examples/plasmid'
+PLASMID_SOURCE = re.compile(r'^source\("plasmid/([a-z]+\.R)"\)$', re.M)
 
 
 def displayed_source(name, lang, section=None):
-    path = RECIPE if name == 'plasmid-recipe' else WEB/'examples'/(name+'.R')
+    if name.startswith('plasmid-'):
+        path = PLASMID_PARTS / (name.removeprefix('plasmid-') + '.R')
+    else:
+        path = WEB / 'examples' / (name + '.R')
     source = path.read_text()
     if section:
         sections = SECTION.split(source)[1:]
@@ -26,14 +30,7 @@ def displayed_source(name, lang, section=None):
             raise ValueError(f'{name}: expected one nonempty section {section!r}')
         source = matches[0].strip('\n')
     else:
-        if name == 'case-circular':
-            # Place the installed recipe itself where this case loads it.
-            load_recipe = ('source(system.file("examples", "plasmid-map.R", package = "ggchord", mustWork = TRUE),\n'
-                           '  local = TRUE)')
-            if source.count(load_recipe) != 1:
-                raise ValueError('Expected one installed plasmid-map.R recipe in case-circular')
-            recipe = RECIPE.read_text().strip().removeprefix('library(ggchord)\n')
-            source = source.replace(load_recipe, recipe)
+        source = PLASMID_SOURCE.sub(lambda m: (PLASMID_PARTS/m[1]).read_text().strip() + '\n', source)
         source = SECTION.sub('', source).strip('\n')
     return localize_r(source, lang)
 
@@ -125,3 +122,10 @@ def case_gallery(lang, base):
                        f'<a href="{case}.html"><img loading="lazy" src="{base}/handbook/{key}.png" alt="{caption}"></a>'
                        f'<p><a href="{case}.html">{label}</a></p><a href="{guide}.html">{action}</a></section>')
     return '<div class="handbook-gallery">' + ''.join(entries) + '</div>'
+
+
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description='Print the runnable English example used by the website.')
+    parser.add_argument('example', choices=manifest())
+    print(displayed_source(parser.parse_args().example, 'en'))

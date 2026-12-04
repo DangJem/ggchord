@@ -27,6 +27,8 @@ python3 tools/sync-website-languages.py --check
 
 R 代码的注释先用英语撰写，再把每条注释及其校对后的汉语译文登记到 `website/r-comments-zh.json`。渲染器只替换注释。要分段说明完整案例，在脚本中用单独一行 `# @section inputs` 标记片段，再在正文中插入 `{{snippet:case-chord:inputs}}`。结尾用 `{{example:case-chord}}` 展示完整可运行代码和结果。
 
+十三个质粒图案例共用的绘图层位于 `website/examples/plasmid/`。在单图脚本中用 `source("plasmid/features.R")` 引入特征图层，并按这条参考的实际记录引入切口、引物或圈外标签。网站绘图和读者复制的示例都会将这些语句展开成同一份完整 R 代码。
+
 ## 导入完整的校对稿
 
 更新已有文章时，使用清单中登记的英语源路径，并提供已校对汉语 Markdown 的路径。批量新增页面时，将汉语校对稿放在同一目录，文件名与各自的英语源一致。目录导入命令会先检查所有提交的双语稿，全部通过后再登记新页并写入生成文件。

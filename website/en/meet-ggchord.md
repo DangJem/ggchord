@@ -1,45 +1,33 @@
-Two assemblies share a long aligned region. Where does it lie in each genome, and which genes fall inside it? ggchord began with this kind of question. A chord diagram can show both complete references and both ends of the match. The same records can also be read along parallel rows, on radial spokes or in two opposing columns.
+Suppose you have two DNA sequences called A and B. Someone has already compared their letters and found a match: bases 20–40 on A align to bases 30–50 on B. You want to show where that match sits in each sequence. Does it take up most of A? Does it lie near the beginning of B? ggchord takes a result like this and draws it in the context of the surrounding sequences.
 
-## From a pairwise alignment to linked figures {#history}
+## Read one match {#ideas}
 
-The first ggchord (0.0.1) drew a chord diagram for a pairwise alignment. Version 0.0.2 put several sequences in one drawing. By 0.1.0, sequence lengths, alignments and genes were supplied separately. This let a reader turn a reference around for comparison while retaining its recorded coordinates.
+Start with the two names and their lengths. A has 100 base pairs (bp) and B has 80. Picture a numbered strip for each sequence, with a tick for every base. Lay a finger along A from tick 20 to tick 40. On the other strip, do the same from 30 to 50. Each finger covers 21 bases because the first and last bases both count.
 
-Version 0.3.0 split the drawing into layers for backbones, ribbons, genes and axes. Later releases made colour scales and guides independent parts of the plot. Two new reading tasks followed. The 0.13.1 circular map located and labelled features on one molecule. The 0.14.0 collinear view put several references on parallel rows, making the order and orientation of matching regions easier to compare.
-
-The work leading to 0.27.1 added dot plots, radial views and Fusion. A dot plot locates an individual alignment on two axes. Fusion lets a reader start with an overview and follow a known source interval into a different view. The 0.28 series extended this to wrapped character matrices and precisely located detail windows.
-
-Version 0.29.0 was the last GitHub release using the earlier API. This handbook follows the 0.50.0 development version. A figure now starts by registering complete references with `ggchord()`. Each layer receives its own observations, the layout arranges the references, and the coordinate system projects them. This separation lets the [four-view comparison](multi-sequence-views.md) reuse the same interval pair in four drawings.
-
-## What a sequence figure is built from {#ideas}
-
-A reference gives a sequence its name, length and coordinate unit. An observation records something at a location, such as a gene, a measurement in a window or a match to another sequence. Each layer selects and represents one set of observations. A layout arranges the references and their annotations. A coordinate system gives them a visible path. Colour and legends let the reader follow the same category or quantity across the figure.
-
-<div class="sequence-workflow">
-
-1. Identify the reference and its observations.
-2. Give each observation a layer and a visual meaning.
-3. Arrange features and project their coordinates.
-4. Read the finished figure and trace a mark to its source.
-
-</div>
-
-In the four panels below, look for the band joining the longer reference to the shorter one. Its shape changes from panel to panel. Its ends always span A 20–40 bp and B 30–50 bp. This is why one observation table can answer several visual questions.
+Now follow the band in the first panel below. Its ends cover exactly those two stretches. The arcs underneath continue on either side: those extra lengths show how much of each sequence lies outside this particular match. The band is one observation. It gives the location and extent of the alignment; to read the actual DNA letters you would also need the sequences.
 
 {{preview:guide-four-views}}
 
-A reverse display makes the numbers along one backbone decrease from left to right. The original gene still occupies the same bases on the same biological strand. Keeping the source position beside the display position makes it possible to turn a figure around for reading and still recover its evidence.
+Look for that same band on the straight rows. It is easier to compare where the intervals start on two numbered lines. The spokes put each sequence on its own axis around a centre. The columns place the sequence used as the query on the left and its comparison partner on the right. All four panels can be drawn from the same two lengths and the same match.
 
-## Four questions you can take to the figures {#questions}
+## Turn the record into a figure {#origins}
 
-| What you want to find | Where to begin |
+In R, the numbered strips come from a **reference table**. It has one row per sequence. The match comes from a second table: a single row names both sequences and gives both pairs of endpoints. You can register the references with `ggchord()`, draw their backbones with `geom_seq_arrow()`, and draw the matching region with `geom_link_ribbon()`. Each call that draws something adds a **layer**. A coordinate system such as `coord_chord()` determines the path of the backbones on the page.
+
+Suppose you also know about a gene at bases 60–75 on A. That observation has one location on one sequence, so it gets its own feature row. Add a gene layer and look along A in the direction of increasing coordinates: the ribbon ends at 40, then the gene starts at 60. The same two tables still locate the match. You can now ask where genes lie relative to it. [Build up this figure in three steps](chord.md).
+
+## Choose a route through the handbook {#questions}
+
+| If you want to… | Start here |
 | --- | --- |
-| Which regions correspond across several references? | [Multi-sequence relationships](chord.md) follows one match from reference A to reference B. |
-| What lies on a particular plasmid? | [Single-sequence circular maps](circular.md) starts with two intervals on a teaching ring and leads to the complete pUC19 map. |
-| Where did the alignment program report matches, and on which strand? | [Alignment dot plots](dotplot.md) shows how to read one alignment segment on two axes. |
-| Which bases are under this interval in an overview? | [Fusion](fusion.md) connects a named region to a separately readable detail panel. |
+| Run the two-sequence example and save the plot | [Get started](installation.md) includes the complete R code and both small input tables. |
+| Compare the order of matches on several sequences | [Parallel rows](collinear.md) puts the intervals on straight axes. |
+| Locate a gene, a cut site or a measurement on one molecule | [Single-sequence circular maps](circular.md) starts with a ring whose last base meets its first. |
+| See which local alignments run in the same or opposite directions | [Alignment dot plots](dotplot.md) draws each alignment segment on a pair of axes. |
+| Show the individual letters inside a region of a larger figure | [Fusion](fusion.md) connects the overview and a detail assembled from the recorded observations. |
 
-## Explore the evidence {#origins}
+## How these views grew out of the first chord diagram {#history}
 
-The [gallery](gallery.md) gives each complete figure a source, a selection rule and a reproducible drawing. An empty cell in an alignment matrix refers to the records supplied for that comparison. A letter in a detail view needs an actual sequence or character alignment. These distinctions matter when interpreting the examples with your own data.
+The first ggchord (0.0.1) drew a pairwise alignment. Version 0.0.2 brought several sequences into the same drawing. By 0.1.0, lengths, alignments and gene annotations could be supplied separately. Version 0.3.0 made the backbone, ribbon, gene and axis distinct layers. This is the origin of a useful habit in the current package: add one kind of observation at a time and check where it lands.
 
-Continue to [Get started](installation.md) to run the first figure, or read [project information and credits](about.md) for data and artwork sources.
+Later versions followed different questions. The 0.13.1 circular map addressed annotations on one molecule. Version 0.14.0 added parallel rows for comparing gene order. By 0.27.1, dot plots, radial views and Fusion offered ways to examine individual alignments and linked panels. The 0.28 series extended local views to wrapped character alignments and identified source windows. The last GitHub release using the earlier API was 0.29.0. This handbook uses the 0.50.0 development API. [Project information and sources](about.md).

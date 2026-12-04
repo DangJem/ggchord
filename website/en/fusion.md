@@ -1,10 +1,12 @@
-An overview and a detail may need different coordinate systems. Start with two working plots. Give each one a name so a later layer can identify exactly which panel to use.
+Imagine trying to read a whole molecule and the bases of one short region in the same picture. At a scale that fits the molecule, the individual bases would be too small. A Fusion figure gives each view its own space and coordinates. You can then tell the reader how the views are related. Start with two different sequences so it is easy to see the difference between placing panels together and connecting their contents.
 
 ## Place the independent views side by side {#draw}
 
 Draw the example A (100 bp) as a circle and B (80 bp) as a vertical row. `ggchord_fusion()` receives the named views and `layout_fusion_grid()` places them side by side.
 
 {{example:fusion-panels}}
+
+Find the last tick on each sequence. One panel's ruler extends to 100 and the other's to 80. At this point the grid knows where the panels sit, but it has no information about a match. That information arrives in the next example as one row with two spans.
 
 ## Add a correspondence when the data support it {#adapt}
 

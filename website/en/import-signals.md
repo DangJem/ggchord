@@ -1,4 +1,4 @@
-A GC percentage is already a measurement. An HSP supplies a span that can contribute to a coverage estimate. Start by deciding which of those your file records.
+Two tracks can look much alike on a finished figure yet come from very different observations. A file might already tell you that a window is 60% GC. A list of matching regions only tells you which bases they span; to report the fraction covered, you must also count bases and choose a denominator. First read a measured value from a file. Then use a 15-base example small enough to count the covered bases by hand.
 
 ## Read the boundaries of a measured window {#coordinates}
 

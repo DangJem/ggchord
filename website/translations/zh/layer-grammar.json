@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f48c90d78aa33ec9b9eb9abe08d4491b3c620ad5a16846558b0d5a57e9eaab8c",
+  "source_sha256": "d3810ebb37cde3ae5407ad200b920b4aa4b2f7f3445fd74105c2443115a3f3e7",
   "blocks": {
     "0": {
       "source_sha256": "a587225437a1035a02ab7a0059bd2032d1c56ca3d58e936ea692cdc1bea538bd",
@@ -27,41 +27,46 @@
       "translation": "把 `fill` 映射到 `type`。第一段和第三段都是基因，使用同一种颜色；中间一段是重复区，使用另一种颜色。命名调色板让类别与图例条目逐一对应。\n"
     },
     "7": {
+      "source_sha256": "918721d2e6fd3dc5f98179c1a6742727865b40e933d8566077914f9215a0ebb2",
+      "status": "reviewed",
+      "translation": "假设又在 R 的另一个位置发现一个重复区。有了类别映射，这段新区间会自动采用已有的重复区颜色。改动调色表，两处重复区跟着一起换色；只改单行的一个端点，则只会改变那一个特征的跨度。这样就能判断，想要的改动该写在数据、映射还是标度里。\n"
+    },
+    "8": {
       "source_sha256": "80edb445ca92400c09cd6b2d2dd057284de1b5e1c269d08859b3d5e1fd8e9c42",
       "status": "reviewed",
       "translation": "## 按职责选择调整入口 {#roles}\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "d56412f1771f548eb0948d8af9c3e125852de61bb3d7d690fd3256c18a5707d5",
       "status": "reviewed",
       "translation": "| 想改什么 | 组件 | 输出中的核对方式 |\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "10": {
+    "11": {
       "source_sha256": "0ae21b166b1509794eade16c238b4e7c29263a3ead58803b1394ae7744f773cd",
       "status": "reviewed",
       "translation": "| 计算窗口内被覆盖的不同碱基数 | Stat | 为柱设置样式之前先核对计数和分母。 |\n"
     },
-    "11": {
+    "12": {
       "source_sha256": "8846b1a01e21038a79c65396eea790e56dc5f580a9ab4d909e7b3ddce0ff755b",
       "status": "reviewed",
       "translation": "| 分开相邻特征或放置绑定标签 | Position 和标签布局 | 对照源锚点、排布后的特征和文字。 |\n"
     },
-    "12": {
+    "13": {
       "source_sha256": "07543793405bc1d0b389c73abb982667c6b7babb481f82c128cd1e9437d03d8d",
       "status": "reviewed",
       "translation": "| 排列序列行或把序列画成弧 | 序列布局和 Coord | 共用同一套观测，在两个视图中追踪同样的端点。 |\n"
     },
-    "13": {
+    "14": {
       "source_sha256": "632e8a42dc8a94553dce6e96784b4165c58b5d1567e7d4fa74c16b26b63b5060",
       "status": "reviewed",
       "translation": "| 改变数值的表达或图的外观 | 标度、guide 和主题 | 核对数值如何映射到颜色，图例怎样解释它们，以及文字怎样排版。 |\n"
     },
-    "14": {
+    "15": {
       "source_sha256": "569d4d626ee1c2f9c92d7e3dda017489c5ad49276fee74b58a588e2453e00d2f",
       "status": "reviewed",
       "translation": "普通视觉标度在参与同一视觉属性映射的图层间训练；`scale_for()` 可选择特定图层或轨带。输入格式和准确默认值可查[API 参考](reference.md)。如需查看统计或位置调整后的数据，可[检查图层输出阶段](diagnostics.md)。\n"

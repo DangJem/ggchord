@@ -1,5 +1,5 @@
 {
-  "source_sha256": "74027819073905cf3a5c54de5d80586ef1ea396c86b2b4253f7ef3d62c7bf543",
+  "source_sha256": "135ba5849ede6383d033fb138973740cd709aa90f2c8a777331a22b55b3e462c",
   "blocks": {
     "0": {
       "source_sha256": "68663d8f41c011a894ae75dda3c48ada2906637454a6a4b6e01a8435153e46f1",
@@ -52,101 +52,106 @@
       "translation": "R 代码的注释先用英语撰写，再把每条注释及其校对后的汉语译文登记到 `website/r-comments-zh.json`。渲染器只替换注释。要分段说明完整案例，在脚本中用单独一行 `# @section inputs` 标记片段，再在正文中插入 `{{snippet:case-chord:inputs}}`。结尾用 `{{example:case-chord}}` 展示完整可运行代码和结果。\n"
     },
     "12": {
+      "source_sha256": "1fdbdce90ddf105c458fcb173ce5859ef7791823810f5cb3d364314210000199",
+      "status": "reviewed",
+      "translation": "十三个质粒图案例共用的绘图层位于 `website/examples/plasmid/`。在单图脚本中用 `source(\"plasmid/features.R\")` 引入特征图层，并按这条参考的实际记录引入切口、引物或圈外标签。网站绘图和读者复制的示例都会将这些语句展开成同一份完整 R 代码。\n"
+    },
+    "13": {
       "source_sha256": "465103c40bb7069498af111a538927de7ff0bb78b3cc367c5e4e417fa0591860",
       "status": "reviewed",
       "translation": "## 导入完整的校对稿\n"
     },
-    "13": {
+    "14": {
       "source_sha256": "66fdb222ea587006419228190a2cee565e366c782ed2695c1a2dba01c77472c4",
       "status": "reviewed",
       "translation": "更新已有文章时，使用清单中登记的英语源路径，并提供已校对汉语 Markdown 的路径。批量新增页面时，将汉语校对稿放在同一目录，文件名与各自的英语源一致。目录导入命令会先检查所有提交的双语稿，全部通过后再登记新页并写入生成文件。\n"
     },
-    "15": {
+    "16": {
       "source_sha256": "b1a55db00ea70bf330d6dfee335e303219c1443471d1063e228182ed9836a10a",
       "status": "reviewed",
       "translation": "修改结构化文案时，先编辑英语 JSON。校对稿的结构、英语字符串和共享字段均应与原文一致，每个可翻译字段同时包含 `en` 和 `zh`。新增结构化文件时，先在内容清单中登记，再导入译稿。下列命令用于登记已校对的首页文案。\n"
     },
-    "17": {
+    "18": {
       "source_sha256": "4766e98d39da48920c2c8a379682192793bf38672010431087b18c9993852397",
       "status": "reviewed",
       "translation": "文章链接指向仓库里实际存在的文件，例如同目录的 `.md` 页面、`../../man/` 下的帮助主题或 `../../man/figures/` 下的图片。渲染时会将这些链接转成网站网址。撤下文章时，一并移除清单条目、英语源、译文记录和生成文件。更新指向该文章的链接，并记录原网址和章节锚点的去向。\n"
     },
-    "18": {
+    "19": {
       "source_sha256": "6d2869a48859f06f68d55510e0fca835e3cffb562bcc20b9d53074046f620207",
       "status": "reviewed",
       "translation": "## 更新 API 参考\n"
     },
-    "19": {
+    "20": {
       "source_sha256": "094f18e9fdf8e145b12e1edff853054fe769ab8de0349144334b0bb02458db8a",
       "status": "reviewed",
       "translation": "API 参考说明本地源码的公开接口及其分类。先编辑 `website/reference-manual/en.json` 中的英语正文，再校对 `website/reference-manual/zh.json` 中的对应译文，并在汉语文件中登记已校对英语源的 SHA-256。共用的 `structure.json` 保存调用形式、参数与角色名称、示例和关联链接。两种语言共用代码和锚点。原生分面页面链接到 ggplot2 官方文档。\n"
     },
-    "20": {
+    "21": {
       "source_sha256": "15d440237ce7b9d083b4a2e37efe2d34b3c574f0a31c1aac79a809bfd873e088",
       "status": "reviewed",
       "translation": "每个多函数族共用一页用法和参数说明，并解释如何选择其中的函数。在 `structure.json` 中用 `featured_examples` 指定优先展示的示例，同节中其他成员的脚本也能直接定位。在 `example_fixtures` 中按准备顺序列出共享数据块，需要额外加载的包写入 `example_packages`。各项结果紧随产生它的代码。读者可以复制完整示例，其中包括输入数据。\n"
     },
-    "21": {
+    "22": {
       "source_sha256": "bb21e877976e4b7589a7155ff18abdcca219afa2cdd6cfa142cf06a221d6db2c",
       "status": "reviewed",
       "translation": "运行下列命令可独立核对和构建 API 参考章节。\n"
     },
-    "23": {
+    "24": {
       "source_sha256": "d766e714e8f85f115a9433cf155b5bde85bdc8fd9a93e62bb8841dd6cdf03fff",
       "status": "reviewed",
       "translation": "本地英语入口为 `.site/en/reference/index.html`，对应汉语入口位于 `.site/zh/reference/`。API 参考沿用工具书的 pkgdown 模板、导航和外观设置。构建器运行页面展示的示例，在双语页面显示相同的图形和控制台输出。示例运行器使用 downlit、ragg、png 和读取器的可选依赖 rtracklayer、VariantAnnotation、Biopython 及 MUMmer 的 `show-coords`。如果解码器安装在默认搜索路径之外，可以设置 `GGCHORD_PYTHON` 或 `GGCHORD_SHOW_COORDS` 指定位置。\n"
     },
-    "24": {
+    "25": {
       "source_sha256": "bf3108f5906aef4c598f7808f77bcbfaf7a455cf1ee6465ea86f6fe6a007d12f",
       "status": "reviewed",
       "translation": "## 更新函数帮助、包 README 或离线教程\n"
     },
-    "25": {
+    "26": {
       "source_sha256": "1c364e0760140c67146b5c413b0c0fb11a2e2cb22c15df11672b5334155ea56e",
       "status": "reviewed",
       "translation": "- **原生 R 帮助。** 修改英语 roxygen 源并重新生成 Rd。公开接口行为有变化时，核对相应的 API 参考主题。\n"
     },
-    "26": {
+    "27": {
       "source_sha256": "b0a9c9f956aaa5b471d95dab6533b4c3a0f5c7e3895a946b9e57599b4ff54674",
       "status": "reviewed",
       "translation": "- **包 README。** 两种语言共用 `website/readme-template.md` 的版式和代码。修改 `website/content-en/readme-text.json`，校对汉语译文并重新生成双语 JSON。运行 `python3 tools/sync-tutorials.py` 更新两份 README，然后加上 `--check` 验证结果。\n"
     },
-    "27": {
+    "28": {
       "source_sha256": "05c68fd6f187ab5c1b5cf9268b5938d1317f58702fc8d5cc16767b7b34e80e36",
       "status": "reviewed",
       "translation": "- **离线教程。** 修改英语源 `vignettes/ggchord_vignette.Rmd`，同步更新汉语版 `vignettes/ggchord_guide_hans.Rmd`。校对后，将英语文件的 SHA-256 写入汉语文件头。README 同步命令也会检查教程摘要、R 代码块、章节锚点及本地资源引用。\n"
     },
-    "28": {
+    "29": {
       "source_sha256": "447eb52ffd369f23fd69558c2374960ebefcb9707564a71524276e6c148462b8",
       "status": "reviewed",
       "translation": "- **离线图片。** 运行 `python3 tools/prepare-vignette-figures.py`，为 CRAN 单独分发的教程 HTML 准备嵌入图片。这一步需要 Pillow。发布验收时，用 `tools/check-vignette-resources.py` 核对源码包中教程 HTML 引用的本地资源。\n"
     },
-    "29": {
+    "30": {
       "source_sha256": "c0ab6eed51bd145dca38d0d87176135444421815531c497e445e3243e8254d1f",
       "status": "reviewed",
       "translation": "## 构建和检查本地网站\n"
     },
-    "30": {
+    "31": {
       "source_sha256": "11f15764d95de3b018507ce80a7b3c31a58b52d4157ca152940d620d468c36ad",
       "status": "reviewed",
       "translation": "站点面向电脑设计。文章和参考页的全站章节与本页目录在左侧并排。表格和代码置于正文内，过宽的内容可在各自区块内横向滚动。网站验收使用源码、构建和静态 HTML 检查。从构建结果核对导航、样式表、章节链接和示例输入。\n"
     },
-    "31": {
+    "32": {
       "source_sha256": "6fb47fa9b46bc8f6b53b51b507c4bde982665eb36cd57d958eeebac19fca788c",
       "status": "reviewed",
       "translation": "基本构建需要 Python 3.9 或更高版本、R、Pandoc、包依赖及示例依赖。网站使用 `pkgdown`、Bootstrap 5、`pkgload`、`rmarkdown` 和 `jsonlite`。完整构建会生成双语页面，回放工具书和 API 示例，并在核对产物后更新本地预览。在仓库根目录执行下列命令。\n"
     },
-    "33": {
+    "34": {
       "source_sha256": "26954569b96183bc24d6bc89e3ed7786410f1f6dc3e584e9d3679ecdf7cca94f",
       "status": "reviewed",
       "translation": "打开 `http://127.0.0.1:8765/` 可查看 `.site/` 中的文件。两种语言的首页共用四组预览图。点击预览可查看完整图，由 `website/examples/` 下的案例脚本绘制。首页预览沿用同组案例，通过 `Rscript tools/render-site-flagships.R` 重新生成。修改网站、包 README 或离线教程的图像时，保留输入数据、过滤规则、绘图代码及图像来源记录。[原画、第三方资产及许可](ASSET-SOURCES.md)\n"
     },
-    "34": {
+    "35": {
       "source_sha256": "a2a454b1170d8e3eb7223f922499c9d4305339dd709b5429f4a7a2759f2136e7",
       "status": "reviewed",
       "translation": "## 持续集成与部署\n"
     },
-    "35": {
+    "36": {
       "source_sha256": "3a520dec5b34a060996f2c6a2daf6cd6c97126d15e395b52a3a4d348945f3e62",
       "status": "reviewed",
       "translation": "推送或拉取请求涉及文档构建输入时，会触发源码检查。手动运行 GitHub Actions 可生成预览产物。部署需要明确授权。`--publication` 控制构建产物的标记。历史网站归档在 `docs/`。包的发布记录见 GitHub Releases，网站的部署记录见 GitHub Actions。\n"

@@ -1,6 +1,13 @@
 library(ggchord)
-source(system.file("examples", "plasmid-map.R", package = "ggchord", mustWork = TRUE),
-  local = TRUE)
+library(ggplot2)
+library(dplyr)
 
+# @section inputs
 reference <- flagship_circular_example$references[["pCAMBIA1300"]]
-draw_plasmid_map(reference$seq_data, reference$features, reference$sites, reference$primers)
+features <- reference$features |>
+  mutate(span = vapply(segments, function(s) sum(s$length_bp), numeric(1)))
+
+# @section draw
+source("plasmid/features.R")
+source("plasmid/cuts.R")
+view_ggchord(map, width = 10, height = 8, dpi = 110)

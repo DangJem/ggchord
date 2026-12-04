@@ -1,5 +1,5 @@
 {
-  "source_sha256": "82f8a99127b9f60b36cff79b925b673180db6a64f66aaf546907983341833a95",
+  "source_sha256": "ec9e5fc36f6abb34008731836a3038e9a9c7af4b7abbe921a9a2f2950511d785",
   "blocks": {
     "0": {
       "source_sha256": "c1d02c322d93884b026ebae5b210f1e8d616183667a1e7612c02077950aa0462",
@@ -16,27 +16,32 @@
       "status": "reviewed",
       "translation": "图中只有 A、B 两条带标签的弧。将命名图对象保存成 160 × 110 mm 的 PDF。文件路径保存在 `output_file`，可直接打开这份导出文件检查标签间距。\n"
     },
-    "5": {
+    "4": {
+      "source_sha256": "e67ac7d88f25f7bf13a0e65146b736687222fe061b31d9f519ae3e91e93829bf",
+      "status": "reviewed",
+      "translation": "按准备采用的宽度打开输出，找一找两条序列的名字。如果排版时要用更窄的宽度，可以先改导出尺寸，重新保存。160 mm 宽时放得下的名字，在新尺寸下可能要换位置。若导出 PNG，单纯提高分辨率只会在同样大小的纸面上增加像素。\n"
+    },
+    "6": {
       "source_sha256": "6412e0bef053969d5dc2c150610ebb8d6e73cc1941e629a29de64ffc1c4ad83c",
       "status": "reviewed",
       "translation": "## 预览标签并测量布局 {#preview}\n"
     },
-    "6": {
+    "7": {
       "source_sha256": "ea2f06f432481746387c0b5aa4b47bd00fd03b171a951edd01f3cd9c6ec3139d",
       "status": "reviewed",
       "translation": "用 `view_ggchord()` 按相同宽高和单位静态预览，先检查外围标签、坐标轴端点和图例边距。测量 PDF 布局时，向 `measure_ggchord_layout()` 提供最终页面尺寸和 `device = \"pdf\"`。栅格输出则选 PNG 并记录 DPI。物理尺寸决定文字可用空间，DPI 决定栅格分辨率。\n"
     },
-    "7": {
+    "8": {
       "source_sha256": "b99a8edc919faf6897edb51be12ddb64914628f878bc42c2534f5ed05f81db04",
       "status": "reviewed",
       "translation": "## 重用测量结果进行查询 {#reuse}\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "da838d531782f99ba4a631c5521f94d806e2f8c9029cf98b54ea1b7999a288a8",
       "status": "reviewed",
       "translation": "同一份实测快照可用于位置查询、阶段导出和诊断，以便三者检查同一次排布。[完整示例](diagnostics.md#stages)只测量一次 160 × 110 mm 的 PDF。数据、布局、设备、字体或尺寸改变后，应重新测量修改后的图。最终成图对图对象使用 `ggsave()`。\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "e5bfaeecbed9ce6c69bf7bef1f096e0a02bb8f173e172adb95a7891942ea5374",
       "status": "reviewed",
       "translation": "PDF 保存设备绘制的线条和文字；PNG 按所选物理尺寸固定像素网格。比较两次输出时，应把宽高、设备与脚本、数据筛选规则和图例一并记录。\n"

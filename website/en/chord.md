@@ -1,10 +1,12 @@
-Start with two illustrative sequences. Each arc measures positions along one reference.
+Where on each sequence does a match begin? Imagine two numbered strips bent into arcs. The bend lets you see both sequences around one circle, while the numbers still measure positions on each strip separately. First we will draw the strips alone. Then we will add a band for one match and arrows for two genes, so you can see exactly what each new table contributes.
 
 ## Place the two references on the circle {#backbones}
 
-The reference table gives the full lengths of A (100 bp) and B (80 bp). `geom_seq()` draws their backbones. `coord_chord()` places them on arcs, with A taking more space than B.
+The reference table gives the full lengths of A (100 bp) and B (80 bp). `geom_seq_arrow()` draws their backbones. `coord_chord()` places them on arcs, with A taking more space than B.
 
 {{example:first-backbones}}
+
+The large arrowhead marks the end of the path used to draw that backbone. It helps you follow a reference when its position or display direction changes. The small arrows we add later are genes and have their own biological strand.
 
 Find 40 bp on each arc. It is halfway along B and less than halfway along A. A complete length for each reference makes this comparison possible.
 
@@ -13,6 +15,8 @@ Find 40 bp on each arc. It is halfway along B and less than halfway along A. A c
 Follow the two edges of the ribbon. They delimit 20–40 bp on A and 30–50 bp on B, exactly as written in the single-row connection table.
 
 {{example:first-chord}}
+
+Both endpoints are included: bases 20 through 40 comprise 21 bases. A ribbon uses the two ends on A and the two ends on B. Following its middle alone would lose the difference between a short match and a long one.
 
 ## Locate a coding interval {#features}
 

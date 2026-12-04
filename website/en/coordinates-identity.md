@@ -1,4 +1,4 @@
-Compare two positions in the drawing only after identifying their coordinate spaces. A nucleotide, a cut between nucleotides, a column of an alignment and a point measured on the device each have a different meaning.
+“Position 6” is not yet a complete address. It might be the sixth base of a whole sequence, or the sixth base of a window cut out of its middle. With a drawing on screen you might also be looking at the second copy of that same window. To find the right mark, first ask what is being counted and where counting starts. Then ask which copy you are looking at.
 
 ## Count residues and boundaries {#units}
 

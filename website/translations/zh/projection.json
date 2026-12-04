@@ -1,10 +1,10 @@
 {
-  "source_sha256": "fd95f80ed55326d0d6d6df198feac3b2ee259156ea9c7e0086c9a0d7774b6406",
+  "source_sha256": "0ed97dfded098267e7faba996576f0b8d2026b87273b0d276ce59b81c8d87ff6",
   "blocks": {
     "0": {
-      "source_sha256": "76661ab488186ef971fda485ad854416a4f36d8484fb002284f4c33c27811cf0",
+      "source_sha256": "294a76eafd0fe82864739aad1cb0ff684787e5344c662b3de8dc55ea8b36d26b",
       "status": "reviewed",
-      "translation": "A 上的教学 CDS 位于反链，区间为 31–48 bp，全长 18 bp。先求出它在局部窗口内的坐标，再定位其中两个氨基酸在参考序列上的位置。\n"
+      "translation": "找到一段编码序列（CDS）后，可能会问两个问题：把周围截成小窗口，这段编码区落在窗口哪里？它的第 2、3 个氨基酸分别由哪些基因组碱基编码？第一个问题只需更换尺子的起点；第二个还要知道读码的方向和阅读框。下面两次都用同一段很短的负链编码序列，便于逐步比较。\n"
     },
     "1": {
       "source_sha256": "207a41365d811c72eabf84308cd9d2db972d00da684a5d87b29623b098a09ef4",

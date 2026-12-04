@@ -12,6 +12,8 @@ Map `fill` to `type`. The first and third intervals are genes and get the same c
 
 {{example:category-fill}}
 
+Imagine adding another repeat elsewhere on R. With the category mapping it will pick up the existing repeat colour. If you change the palette, both repeats change together. If you move an endpoint in its row, only that feature changes extent. This gives you a way to decide whether a requested edit belongs in the data, the mapping or the scale.
+
 ## Choose which component owns an adjustment {#roles}
 
 | Intended change | Component | One check in the output |

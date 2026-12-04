@@ -1,10 +1,10 @@
 {
-  "source_sha256": "38d4de8807a8ffa6576d71635cc07bafb8cee74e65798fa71f6a654fbe25bc40",
+  "source_sha256": "da8ad297672fbf34444f5fcbcc66df1ceb1817eeb40ec269c02b626fdb1d468d",
   "blocks": {
     "0": {
-      "source_sha256": "c4bd5a3e7de9f5c17b25190ba43b7988adc685811a80f7a5a0aea075e7b75b47",
+      "source_sha256": "2c1d533a645d5892d948f2eb04439fe915658f943eb9b0b06928d084257d3e9f",
       "status": "reviewed",
-      "translation": "源序列可提供特定位点实有的字符，现成比对还可保留缺口列。详图需要比区间边界更精细的证据时，应使用这些输入。\n"
+      "translation": "一个区间能告诉你该往哪里找，只看起点和终点却推不出中间的字母。要让局部面板真正显示碱基，需要提供字母，还要知道怎样从每个字母找到它在参考序列上的位置。本例只需 24 个字母。先给第一个碱基在全长序列上定位，再从画出的图中读出一段 8 个碱基的窗口。\n"
     },
     "1": {
       "source_sha256": "d183b47d840f6a71c8a58e0864a2e6e7572dedc545b3382a5ffdb4428fca864d",

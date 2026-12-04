@@ -1,131 +1,25 @@
-Choose one of thirteen complete circular references. The table gives the sequence length, interval feature count, independent reference-primer count and the number of selected restriction observations. A repeated cut boundary counts once in the last column.
+Each map shows a single circular reference. A coloured feature covers a stretch of the molecule. An outer cut label points to a boundary on its ruler. Open one reference to see how its layers are drawn, then run the complete code beside the resulting figure.
 
-<a id="inputs"></a>
+## Choose a first map {#start}
 
-## Choose a reference {#inputs}
+Start with [pUC19](case-circular.md) to read an arrow, a scale and an outer label on the same circle. For a second example, choose [pSB1C3](plasmid-psb.md) to see how separate primer annotations are added, or [pTRIPZ](plasmid-tripz.md) to follow a feature name moved outside a crowded track.
 
-| Reference | Length (bp) | Features | Reference primers | Site records | Unique positions |
+## Find a reference {#inputs}
+
+The feature and primer columns count records in separate tables. A zero in the primer column means that the reference has no separate primer records. For cuts, two observations at the same boundary share an outer label. Compare the last two columns to see how often that happens.
+
+| Reference | Length (bp) | Features | Separate primers | Cut records | Label positions |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [pSB1C3](#catalogpsb) | 2070 | 7 | 2 | 38 | 33 |
-| [pUC19](#catalogpuc) | 2686 | 9 | 0 | 39 | 33 |
-| [pBR322](#catalogpbr) | 4361 | 6 | 0 | 47 | 42 |
-| [pBluescript II SK(+)](#catalogblue) | 2961 | 14 | 0 | 48 | 42 |
-| [pET-28a(+)](#catalogpet) | 5369 | 16 | 0 | 51 | 45 |
-| [pETDuet-1](#catalogduet) | 5420 | 20 | 5 | 58 | 54 |
-| [pDONR221](#catalogdonr) | 4761 | 11 | 0 | 47 | 42 |
-| [pcDNA3.1(+)](#catalogpcdna) | 5428 | 13 | 0 | 51 | 47 |
-| [pTRE-Tight-BI](#catalogtre) | 2856 | 15 | 0 | 47 | 44 |
-| [pTRIPZ](#catalogtripz) | 13320 | 33 | 0 | 38 | 35 |
-| [pCAMBIA1300](#catalogcambia) | 8959 | 17 | 0 | 42 | 37 |
-| [pEarleyGate 201](#catalogearley) | 11779 | 21 | 0 | 39 | 37 |
-| [pSpCas9(BB)-2A-GFP (PX458)](#catalogcas) | 9288 | 19 | 0 | 4 | 4 |
-
-Each map selects one entry in `flagship_circular_example$references` and applies the same drawing recipe. The [pUC19 case](case-circular.md#map) shows the complete recipe. The images here use a 10 × 8 in canvas at 110 dpi, except for pETDuet-1, which uses 11 × 9 in at the same resolution.
-
-To interpret an outer enzyme label, follow its leader to the top-strand cut boundary, or the bottom-strand boundary when the top is unknown. The recipe combines names at equal boundaries and keeps the contributing site IDs. The stored reference profile determines which observations enter each map; pETDuet-1 uses the recorded selection of unique cutters with a recognition length of at least six bases.
-
-<a id="catalogpsb"></a>
-
-## pSB1C3 {#catalogpsb}
-
-Follow the two independently recorded primer annotations. Their direction and bp spans can be read separately from the 33 labelled cut boundaries.
-
-{{example:map-psb}}
-
-<a id="catalogpuc"></a>
-
-## pUC19 {#catalogpuc}
-
-Compare the lacZα arrow with the circular axis. The [complete pUC19 case](case-circular.md) walks through the nine features and the 33 labelled boundaries in this same image.
-
-{{example:case-circular}}
-
-<a id="catalogpbr"></a>
-
-## pBR322 {#catalogpbr}
-
-Six annotated intervals leave room to compare the backbone ruler with the external labels. The 47 selected site records give 42 distinct labelled positions.
-
-{{example:map-pbr}}
-
-<a id="catalogblue"></a>
-
-## pBluescript II SK(+) {#catalogblue}
-
-Read the reference length at the centre, then follow the exterior callouts back to the ring. The spatial order of the text along the margin can differ from the spacing between the corresponding cut boundaries.
-
-{{example:map-blue}}
-
-<a id="catalogpet"></a>
-
-## pET-28a(+) {#catalogpet}
-
-Read a short interval by following its label leader back to the correct track. The source table retains separate start and end positions for each of the sixteen features.
-
-{{example:map-pet}}
-
-<a id="catalogduet"></a>
-
-## pETDuet-1 {#catalogduet}
-
-The wider 11 × 9 in canvas accommodates twenty features, five reference primers and 54 labelled cut boundaries. This catalogue uses 58 selected site records. The independently selected dense pETDuet-1 example in the README uses 139.
-
-{{example:map-duet}}
-
-<a id="catalogdonr"></a>
-
-## pDONR221 {#catalogdonr}
-
-Follow the bands on the inner tracks before reading the 42 exterior cut positions. Some adjacent names share the same callout when their cut boundaries coincide.
-
-{{example:map-donr}}
-
-<a id="catalogpcdna"></a>
-
-## pcDNA3.1(+) {#catalogpcdna}
-
-The thirteen interval features and the 51 selected restriction observations use different location types. The table above counts each source record once even when several observations share an outer label.
-
-{{example:map-pcdna}}
-
-<a id="catalogtre"></a>
-
-## pTRE-Tight-BI {#catalogtre}
-
-Find the interval labelled as the bidirectional TRE promoter, then compare the stored strand with the drawn shape. Both sides of the marked interval can be located on the reference ruler.
-
-{{example:map-tre}}
-
-<a id="catalogtripz"></a>
-
-## pTRIPZ {#catalogtripz}
-
-Several feature names compete for space among 33 intervals. The script selects the tet operator’s feature ID for an exterior label. Follow the leader back to its own interval on the original track.
-
-{{example:map-tripz}}
-
-<a id="catalogcambia"></a>
-
-## pCAMBIA1300 {#catalogcambia}
-
-Use the 8,959 bp ruler to locate a bound feature label, then trace a neighbouring outer enzyme callout to its boundary. The two annotations can be close on the page while referring to different kinds of source positions.
-
-{{example:map-cambia}}
-
-<a id="catalogearley"></a>
-
-## pEarleyGate 201 {#catalogearley}
-
-Around a densely labelled sector, follow each short leader to its own body. The source segment endpoints and strand stay available even where a very short interval occupies only a small mark at this size.
-
-{{example:map-earley}}
-
-<a id="catalogcas"></a>
-
-## pSpCas9(BB)-2A-GFP (PX458) {#catalogcas}
-
-The four selected restriction observations occupy four boundaries, so most visible annotation labels belong to the nineteen interval features. Compare this distribution with the much denser pETDuet-1 exterior.
-
-{{example:map-cas}}
-
-[Draw a single-reference backbone](circular.md) · [Read the pUC19 layers](case-circular.md)
+| <span id="catalogpsb"></span> [pSB1C3](plasmid-psb.md) | 2070 | 7 | 2 | 38 | 33 |
+| <span id="catalogpuc"></span> [pUC19](case-circular.md) | 2686 | 9 | 0 | 39 | 33 |
+| <span id="catalogpbr"></span> [pBR322](plasmid-pbr.md) | 4361 | 6 | 0 | 47 | 42 |
+| <span id="catalogblue"></span> [pBluescript II SK(+)](plasmid-blue.md) | 2961 | 14 | 0 | 48 | 42 |
+| <span id="catalogpet"></span> [pET-28a(+)](plasmid-pet.md) | 5369 | 16 | 0 | 51 | 45 |
+| <span id="catalogduet"></span> [pETDuet-1](plasmid-duet.md) | 5420 | 20 | 5 | 58 | 54 |
+| <span id="catalogdonr"></span> [pDONR221](plasmid-donr.md) | 4761 | 11 | 0 | 47 | 42 |
+| <span id="catalogpcdna"></span> [pcDNA3.1(+)](plasmid-pcdna.md) | 5428 | 13 | 0 | 51 | 47 |
+| <span id="catalogtre"></span> [pTRE-Tight-BI](plasmid-tre.md) | 2856 | 15 | 0 | 47 | 44 |
+| <span id="catalogtripz"></span> [pTRIPZ](plasmid-tripz.md) | 13320 | 33 | 0 | 38 | 35 |
+| <span id="catalogcambia"></span> [pCAMBIA1300](plasmid-cambia.md) | 8959 | 17 | 0 | 42 | 37 |
+| <span id="catalogearley"></span> [pEarleyGate 201](plasmid-earley.md) | 11779 | 21 | 0 | 39 | 37 |
+| <span id="catalogcas"></span> [pSpCas9(BB)-2A-GFP (PX458)](plasmid-cas.md) | 9288 | 19 | 0 | 4 | 4 |

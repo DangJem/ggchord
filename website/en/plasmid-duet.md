@@ -1,0 +1,13 @@
+pETDuet-1 puts twenty interval features and five separately recorded primer annotations on the same circle. Try finding the lac operator near the start, at 3–27 bp, then following one purple primer label to its arrow. These annotations can overlap in position and still belong to different layers.
+
+## Let nearby primer labels show their intervals {#layers}
+
+Two primer records are called T7 Terminator Primer. The coordinate range appended to the name lets you tell them apart. Here each label points back to its own arrow. The enzyme labels around the same margin report 54 distinct boundaries from 58 selected cuts.
+
+{{snippet:plasmid-primers:primer-layer}}
+
+## Complete code and figure {#map}
+
+The complete code starts with the bundled reference, draws the double backbone and its features, then adds their names and the cut marks, followed by the separate primer layer. Run the block in a fresh R session. The final call previews the map at 11 × 9 inches and 110 dpi so the label layout has the same space as the figure below.
+
+{{example:map-duet}}

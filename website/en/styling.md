@@ -1,4 +1,4 @@
-Two gene rows specify opposite strands. Two schematic matches have identity values of 95% and 80%. Colour can encode either quantity on the layer that draws it.
+Suppose you see a green shape in a figure. Does green identify a gene's strand, or does it mean two sequences match closely? A colour only answers that question when you know which layer supplied it and how to read its key. Here the genes have two strand categories and the matches have numerical identities of 95% and 80%. We can give each its own colour rule.
 
 ## Label the selected observations {#styles}
 

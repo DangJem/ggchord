@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f6595553715c94200d5ee86b7040f1a15b8fee39ef4d958f99cd11cf5854c88a",
+  "source_sha256": "40f44ea3d59b7ccab0627274ed92ec4ce05f7cccec769bf69d7ca2dd7d3096bf",
   "blocks": {
     "0": {
       "source_sha256": "df08745cfdbb25f7db3645323096fd10ae8232581b12cc7d030029637e9a3783",
@@ -12,14 +12,14 @@
       "translation": "## 再看一张圆图 {#reference-atlas}\n"
     },
     "4": {
-      "source_sha256": "a12055e8a2f02ca033bb8c984b93e22066d958f23a2037b9a6358dc50083d45c",
+      "source_sha256": "9cf720679d39c64a18e7dc919366645653b5b35ae3c88a8a1a643e432eb0579e",
       "status": "reviewed",
-      "translation": "上方的 pUC19 案例有九条区间特征，独立参考引物记录为零。与下方的 pETDuet-1 对照，后者包含二十条区间、五条参考引物及 58 条选中的限制性位点记录。点击图可进入[十三张质粒图谱](plasmid-catalog.md#catalogduet)中的对应脚本。\n"
+      "translation": "上方的 pUC19 案例有九条区间特征，独立参考引物记录为零。与下方的 pETDuet-1 对照，后者包含二十条区间、五条参考引物及 58 条选中的限制性位点记录。打开 [pETDuet-1 案例](plasmid-duet.md)可逐层阅读绘图代码，也可以从[质粒图目录](plasmid-catalog.md)选择其他参考序列。\n"
     },
     "6": {
-      "source_sha256": "783512294c80d37e73cd2c0d0c41f91a495543c6b8819d2cea83e8a05da92dc1",
+      "source_sha256": "ff62531e78072388f4525f9fc8038136d9e8d2819ef1a228152fe363a31624d5",
       "status": "reviewed",
-      "translation": "每个案例说明输入中有哪些记录、各个图层如何使用它们，以及如何在图上追踪一条具体观测。最后一节列出完整代码及其成图。"
+      "translation": "每个案例说明输入中有哪些记录、各个图层如何使用它们，以及如何在图上追踪一条具体观测。最后一节列出完整代码及其成图。\n"
     }
   }
 }

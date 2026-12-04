@@ -6,7 +6,7 @@ Choose a figure by what you want to read. The four multi-sequence examples follo
 
 ## A second circular example {#reference-atlas}
 
-The pUC19 case above has nine feature intervals and no separately recorded reference primers. Compare the pETDuet-1 map below, which has twenty feature intervals, five reference primers and 58 selected restriction observations. Follow the image to its script in the [thirteen-reference atlas](plasmid-catalog.md#catalogduet).
+The pUC19 case above has nine feature intervals and no separately recorded reference primers. Compare the pETDuet-1 map below, which has twenty feature intervals, five reference primers and 58 selected restriction observations. Open the [pETDuet-1 case](plasmid-duet.md) to follow its layers, or choose another reference from the [plasmid map index](plasmid-catalog.md).
 
 {{preview:map-duet}}
 

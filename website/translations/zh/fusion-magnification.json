@@ -1,10 +1,10 @@
 {
-  "source_sha256": "e9113576d8e927af7a01a0aae100dbd04c3dc7c932e85c50b9c32c591e9f47ee",
+  "source_sha256": "94b4332577ab73a38394c50072ff73c0a3fab60ca7acd872bb0552a8efd7c271",
   "blocks": {
     "0": {
-      "source_sha256": "1ece28c3fef0957dfa375522ae7ef87084b57624799cfeb692ded138a69db475",
+      "source_sha256": "efbb9f5c4c263b6ef05b46553feb515332ff129d36bc9bba0b409d61ce099954",
       "status": "reviewed",
-      "translation": "在长 100 bp 的示意参考 R 上，两个特征分别位于 20–35 和 60–75 bp。选取 15–40 bp 的窗口后，里面只有第一个特征。\n"
+      "translation": "读放大图时，应该能在两幅图中各自指出同一段序列。假设在一个 100 bp 的圆环 R 上标出 15–40，再把这段弧展开成一条直线。位于 20–35 的特征落在窗口内，位于 60–75 的特征落在窗口外。第一种画法将窗口内的特征带入局部图，第二种则在局部图中只标出这个特征上的一个碱基。\n"
     },
     "1": {
       "source_sha256": "708db67d662586fdc583477f4acec4d6665d95bb41e82e84a69261fb0ab7f55a",

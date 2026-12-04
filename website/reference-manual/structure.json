@@ -406,7 +406,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = link) +\n  coord_chord(start_angle = 90)",
+      "examples": "ggchord(seqs) +\n  geom_seq_arrow() +\n  geom_link_ribbon(data = link) +\n  coord_chord(start_angle = 90)",
       "related": [
         "layout_sequences",
         "coord_collinear",
@@ -500,7 +500,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = link) +\n  coord_collinear()",
+      "examples": "ggchord(seqs) +\n  geom_seq_arrow() +\n  geom_link_ribbon(data = link) +\n  coord_collinear()",
       "related": [
         "layout_sequences",
         "suggest_sequence_layout",
@@ -545,7 +545,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = link) +\n  coord_radial_synteny(start_angle = 35)",
+      "examples": "ggchord(seqs) +\n  geom_seq_arrow() +\n  geom_link_ribbon(data = link) +\n  coord_radial_synteny(start_angle = 35)",
       "related": [
         "layout_sequences",
         "geom_link_ribbon",
@@ -590,7 +590,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_ribbon(data = link) +\n  coord_sankey()",
+      "examples": "ggchord(seqs) +\n  geom_seq_arrow() +\n  geom_link_ribbon(data = link) +\n  coord_sankey()",
       "related": [
         "layout_sequences",
         "geom_link_ribbon",
@@ -660,7 +660,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) + geom_seq() + coord_collinear() + facet_null()",
+      "examples": "ggchord(seqs) + geom_seq_arrow() + coord_collinear() + facet_null()",
       "related": [
         "facet_wrap",
         "facet_grid",
@@ -1014,7 +1014,7 @@
         "`colour, linewidth, linetype, alpha`",
         "`fill`"
       ],
-      "examples": "ggchord(one_seq) +\n  geom_seq(geometry = \"band\", thickness = 2) +\n  coord_collinear()",
+      "examples": "p <- ggchord(one_seq) + coord_collinear()\n\np + geom_seq(geometry = \"double\", thickness = 2)\np + geom_seq(geometry = \"band\", thickness = 2)",
       "related": [
         "geom_seq_arrow",
         "ggchord",
@@ -1081,7 +1081,7 @@
         "`label`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_seq_label() +\n  coord_chord()",
+      "examples": "ggchord(seqs) +\n  geom_seq_arrow() +\n  geom_seq_label() +\n  coord_chord()",
       "related": [
         "geom_seq",
         "geom_seq_label_center",
@@ -2045,7 +2045,7 @@
         "`colour, alpha, linewidth, linetype`",
         "`group`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_line(data = points) +\n  coord_chord()",
+      "examples": "ggchord(seqs) +\n  geom_seq_arrow() +\n  geom_link_line(data = points) +\n  coord_chord()",
       "related": [
         "geom_link_ribbon",
         "coord_chord",
@@ -2122,7 +2122,7 @@
         "`fill_from, fill_to`",
         "`group`"
       ],
-      "examples": "ggchord(seqs) + geom_seq() + geom_link_ribbon(data = link) + coord_chord()",
+      "examples": "ggchord(seqs) + geom_seq_arrow() + geom_link_ribbon(data = link) + coord_chord()",
       "related": [
         "geom_link_line",
         "stat_link_bundle",
@@ -3643,7 +3643,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  scale_seq_continuous(guide = guide_seq_axis(sequences = \"A\", side = \"negative\")) +\n  coord_collinear()",
+      "examples": "p <- ggchord(seqs) +\n  geom_seq_arrow() +\n  coord_collinear()\n\np + scale_seq_continuous(guide = guide_seq_axis(sequences = \"A\"))\np + scale_seq_continuous(guide = \"none\")",
       "related": [
         "scale_seq_continuous",
         "theme_ggchord",
@@ -6123,7 +6123,7 @@
         ]
       ],
       "roles": [],
-      "examples": "p <- ggchord(seqs) + geom_seq(aes(colour = accver))\np + labs(title = \"ggplot2 default colours\")\np + scales_ggchord() + labs(title = \"Traditional ggchord colours\")",
+      "examples": "p <- ggchord(seqs) + geom_seq_arrow(aes(colour = accver))\np + labs(title = \"ggplot2 default colours\")\np + scales_ggchord() + labs(title = \"Traditional ggchord colours\")",
       "related": [
         "scale_for",
         "scale_colour_sequence",
@@ -6261,7 +6261,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq(aes(colour = accver)) +\n  scale_colour_ggchord()",
+      "examples": "ggchord(seqs) +\n  geom_seq_arrow(aes(colour = accver)) +\n  scale_colour_ggchord()",
       "related": [],
       "native": false,
       "defaults": {
@@ -6596,7 +6596,7 @@
         ]
       ],
       "roles": [],
-      "examples": "marks <- data.frame(accver = c(\"A\", \"B\"), start = 20, end = 50)\nggchord(seqs) + geom_seq() +\n  geom_feature(data = marks, position = position_feature_offset(c(A = 2, B = -1))) +\n  coord_collinear()",
+      "examples": "marks <- data.frame(accver = c(\"A\", \"B\"), start = 20, end = 50)\nggchord(seqs) + geom_seq_arrow() +\n  geom_feature(data = marks, position = position_feature_offset(c(A = 2, B = -1))) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",
@@ -7100,7 +7100,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_seq() +\n  geom_link_line(data = points,\n    position = position_link_endpoints(query_offset = 2, subject_offset = -2)) +\n  coord_collinear()",
+      "examples": "ggchord(seqs) +\n  geom_seq_arrow() +\n  geom_link_line(data = points,\n    position = position_link_endpoints(query_offset = 2, subject_offset = -2)) +\n  coord_collinear()",
       "related": [
         "geom_feature",
         "geom_feature_label",

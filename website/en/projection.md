@@ -1,4 +1,4 @@
-The 18 bp teaching CDS on A spans bases 31–48 on the minus strand. First give it local coordinates inside a window. Then locate two of its amino acids on the reference.
+Suppose you have found a coding sequence (CDS) and want to answer two questions. Where does it sit in a small window around the gene? Which genomic bases encode its second and third amino acids? The first question only changes the origin of a ruler. The second needs the direction and reading frame of the coding sequence. Use one short minus-strand CDS for both so the two calculations are easy to compare.
 
 ## Locate a named coding region and keep its flanks {#window}
 

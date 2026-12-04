@@ -14,7 +14,7 @@ hits <- data.frame(
 
 ggchord(reference) +
   layout_sequences(order = windows$instance_id, windows = windows) +
-  geom_seq() +
+  geom_seq_arrow() +
   geom_link_ribbon(data = hits) +
   geom_seq_label(aes(label = accver)) +
   coord_collinear()

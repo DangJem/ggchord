@@ -1,10 +1,10 @@
 {
-  "source_sha256": "da139170d9f96d760cbd2f6b09f4c5fe9c24a0119d4413c345430b849ba47059",
+  "source_sha256": "f225ab91e105443eaea176f6cb860682d2cee86bc39741e70c97253a0ae33e96",
   "blocks": {
     "0": {
-      "source_sha256": "c15fe170f7af94b91ad3817c333c0a8e6be96ddc8f49caac7b38c579c785c4b4",
+      "source_sha256": "d21179edd12ed388145a8b2b981f960d1a6271aad412a22e1a5360cdc91460e9",
       "status": "reviewed",
-      "translation": "一张图可以显示各条比对，也可以用一条带概括多条比对。保留下方五行教学数据和派生表，可以查出每条带由哪些输入行形成。\n"
+      "translation": "图上的一条宽带可能来自一段连续的局部比对，也可能是把几个相邻匹配合到一起后画出的外边界。想区分它们，就要知道每条带子由哪些原始记录构成。下面从五行输入开始，依次筛选、去重、合并，再拿输出里的标识反向找回每条带子的来源。\n"
     },
     "1": {
       "source_sha256": "e78176c33cc52cb4ff38a84fe735e84abf8879f64ce94ba992267cdbab8762db",
@@ -27,21 +27,26 @@
       "translation": "先保留一致性至少为 90% 的行，再删除完全相同的重复行，最后合并两端间距都不超过 2 bp 的共线区间。在结果中查看 `n_members`、`is_summary` 和 `source_members`。\n"
     },
     "6": {
+      "source_sha256": "d45b4e39afa10eb88b353d2c9d7db6e4783f0a35fad63ed1b8abd5d286c4fd68",
+      "status": "reviewed",
+      "translation": "还可以反过来找消失的两行。第 5 行未达到一致性阈值，第 2 行与第 1 行完全重复，它们都没有给汇总增加新区间。保留下来的相邻匹配即使中间留有空隙，合并后的外边界也会跨过空隙。给成图写图注时，这项区别就很重要。\n"
+    },
+    "7": {
       "source_sha256": "161981ab700e0584752656d0b23b4002dcdd7843c7d4f7630dd21b38c82312fd",
       "status": "reviewed",
       "translation": "合并后的一行覆盖 A 的 10–20 和 B 的 20–30。较远的一行覆盖 A 的 60–65 和 B 的 50–55，保留其观测记录身份。来源成员编号显示，汇总行来自原表第 1、3 行，单独观测来自第 4 行。\n"
     },
-    "7": {
+    "8": {
       "source_sha256": "8aec977c97d2a4e423e98cbf51cacabdd0f577be8f578e379ac7159a43c8feb4",
       "status": "reviewed",
       "translation": "## 按图选择输出表 {#draw}\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "72fcde61bb46bdc0f70b020fa29ff64430f131f526a73dbd333f3a075b8717c8",
       "status": "reviewed",
       "translation": "将逐条观测的记录交给[比对点图](dotplot.md)。汇总区间可以画成连带，应在图注中说明它怎样形成。[对连接分箱](../../man/bundle_ggchord_links.Rd)按参考区间分组，应记录箱数和最低成员数。用颜色表示一致性时，先明确哪一个实测值或汇总量对应图例。\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "a7c44e65eeb29142db787014e5c352492a405637aeca427a81ed973a5bcc17a6",
       "status": "reviewed",
       "translation": "[查验原始端点](import-relations.md) · [追踪具名图层的输出](diagnostics.md)\n"

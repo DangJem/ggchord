@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ce886df2620fca8a7f6f4744718956c5aa7afc67d8caa04453c47972e1b0a2be",
+  "source_sha256": "0e53cb4a77fe93cf4c990fff870d9e410ba558964a3306b29b42aea5a4a05d87",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -292,9 +292,9 @@
       "translation": "R 上的 10–25、40–55、70–85 bp 三段区间使用同一固定填色。"
     },
     "flex-labels/caption": {
-      "source_sha256": "7224b55395693cce51dd901b23e6a8cd89a8154938447d90d8abc300e0869a7c",
+      "source_sha256": "257bef6c8a0d696db959f35106d939996f94b2de5fc927769ac06370c348f649",
       "status": "reviewed",
-      "translation": "A 的标签偏移为 18 mm，B 的默认偏移可供对照。"
+      "translation": "A 和 B 的骨架半径相同，名称分别距各自的路径 18 mm 和 4 mm。"
     },
     "first-backbones/caption": {
       "source_sha256": "26ca8f8fe116e153c005825d9762c7bd7c26aa5e4401d00a965b6d0def83f263",

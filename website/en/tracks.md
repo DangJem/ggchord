@@ -1,10 +1,12 @@
-Three equal windows on the 99 bp teaching reference R carry signal values of 2, 6 and 4 arbitrary units (a.u.). Each window is 33 bp wide. Use the same three rows to compare a bar, a line and their circular projection.
+A gene tells you that something occupies a region. A signal tells you how much was measured there. Imagine cutting a 99 bp sequence R into three equal windows and recording 2, 6 and 4 arbitrary units. Each measurement needs both an address (which 33 bases?) and a value (how high?). The same three rows will let us read a bar, connect the values with a line, and finally wrap the whole track around a ring.
 
 ## Read the span and height of a bar {#domain}
 
 The window midpoints are 17, 50 and 83 bp. A bar covers the width in `span`; the value at its midpoint determines its height. The middle bar spans bases 34–66 and reaches 6 on the signal scale.
 
 {{example:gc-bars}}
+
+To recover the middle row from the picture, read the left and right sides along the sequence and the top against the value axis. The value 6 was supplied once for that whole window. A bar gives it a visible span; it does not establish a separate measurement at every base inside.
 
 ## Overlay the same values within one band {#shared-band}
 

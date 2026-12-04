@@ -1,4 +1,4 @@
-A dot plot draws one segment per alignment (HSP). A supplies x, B supplies y, and the two full reference lengths set the axes. Start with one illustrative alignment.
+To read a dot plot, pick one position on each of two rulers. The horizontal ruler describes the query sequence A; the vertical one describes the subject B. Their intersection marks a pair of positions. A local alignment, commonly called an HSP, supplies a pair at each end of the match. Joining those two points makes a segment whose location and direction you can read on both rulers.
 
 ## Read a single segment from four coordinates {#draw}
 

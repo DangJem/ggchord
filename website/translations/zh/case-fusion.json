@@ -1,10 +1,10 @@
 {
-  "source_sha256": "80959ae01bceabd185f616ae197c505cbf701639fbedc785a51a4482b62a18ad",
+  "source_sha256": "5dd417f3a1ec9dcffc198386c2704bb12c143bd91f60d1c0bfecdf7b1705d46c",
   "blocks": {
     "0": {
-      "source_sha256": "e5f5451d4df03dfb821f4e617cf32ef773e1da353169f0da439e35627294a603",
+      "source_sha256": "d1fe2858470ef6ae8ee7557bd2728a4bfe2aae1eb206f9405f771c904ed78722",
       "status": "reviewed",
-      "translation": "从四条参考序列的总览找到一条实测比对，再放大它所在的基因组窗口。最后一个面板展示附近一条编码序列（CDS）开头的 60 个碱基。六个面板各自保留来源坐标。\n"
+      "translation": "如果在四基因组总览里看到一处匹配，你可能会想：“这个位置附近具体写着哪些碱基？”先把这对匹配单独拿出来，再缩小到周围的基因，最后从其中一个编码区读几行碱基。这个案例把这些步骤放在同一页：A、B、C 帮你找到那对匹配，D、E、F 逐步缩小要看的范围，直到能读出选定编码区的头 60 个碱基。\n"
     },
     "1": {
       "source_sha256": "076d076576b40daced8e1385236dd47c16f82c6eaea3f43b3497733c9f3e70a5",
