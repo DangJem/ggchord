@@ -13,7 +13,7 @@
   --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-6:1.5rem; --space-8:2rem; --space-12:3rem;
   --radius-small:5px; --radius-panel:10px; --shadow-dialog:0 16px 60px #0e282d40;
   --topics-width:clamp(218px,17.5vw,278px); --toc-width:clamp(185px,14.5vw,224px);
-  --example-width:51rem; --plot-width:39rem;
+  --plot-paper:#fffcf5; --example-width:51rem; --plot-width:39rem;
   --header-height:76px; --header-min:76px; --code-font-size:16px;
   --bs-body-color:var(--text-main); --bs-body-bg:var(--surface-canvas); --bs-link-color:var(--color-brand); --bs-link-hover-color:var(--text-strong);
 }
@@ -182,8 +182,8 @@ main :is(div.sourceCode,.code-disclosure,.data-output) pre {width:100%}
 body:not([data-page=index]) main .documentation-figure {max-width:min(100%,var(--plot-width))}
 body:not([data-page=index]) main .wide-output {max-width:100%}
 body:not([data-page=index]) main pre .r-plt img {display:block;max-width:min(100%,var(--plot-width));height:auto}
-/* Preserve the plotted colours and the white device background in both themes. */
-[data-bs-theme] main pre .r-plt.img img {filter:none;background-color:#fff}
+/* Keep scientific figure colours independent of the interface theme. */
+[data-bs-theme] main pre .r-plt.img img {filter:none;background-color:var(--plot-paper)}
 main li {margin-block:4px}
 main img {max-width:100%;height:auto;filter:none}
 main code {font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.9em}
@@ -220,20 +220,21 @@ main .data-output td.numeric {text-align:right;font-variant-numeric:tabular-nums
 .parameter-table td:first-child {font-family:ui-monospace,monospace;white-space:nowrap}
 .parameter-table {min-width:580px}
 /* Figure pixels remain original: only their surrounding surfaces change. */
-.documentation-figure {margin:26px 0;padding:8px;border:1px solid var(--color-rule);border-radius:var(--radius-small);min-width:0;background:var(--surface-paper)}
-.figure-link {display:block;border-radius:3px;background:#fffefa}
-.documentation-figure img {display:block;width:100%;height:auto;object-fit:contain;background:#fffefa}
+.documentation-figure {margin:26px 0;padding:0;overflow:hidden;border:1px solid var(--color-rule);border-radius:var(--radius-small);min-width:0;background:var(--surface-paper)}
+.figure-link {display:block;background:var(--plot-paper)}
+.documentation-figure > .figure-link:focus-visible {outline-offset:-3px}
+.documentation-figure img {display:block;width:100%;height:auto;object-fit:contain;background:var(--plot-paper)}
 figcaption {padding:12px 6px 4px;color:var(--text-muted);font-size:.79rem;line-height:1.6}
 .figure-hint {white-space:nowrap;text-decoration:underline}
 /* Keep each input beside the result it produced, including repeated API calls. */
-main div[data-example-kind] {margin:18px 0 0}
-main div[data-example-kind] > .code-disclosure {margin:0}
-main div[data-example-kind] + :is(.documentation-figure,.data-output),
+main div:is([data-example-kind],[data-step]) {margin:18px 0 0}
+main div:is([data-example-kind],[data-step]) > .code-disclosure {margin:0}
+main div:is([data-example-kind],[data-step]) + :is(.documentation-figure,.data-output),
 main .reference-example > .code-disclosure + :is(.documentation-figure,.data-output) {margin:4px 0 18px}
 main .reference-example > .code-disclosure {margin:12px 0 0}
 main .data-output pre {margin-block:0;padding:10px 14px}
 main .data-output .code-disclosure {margin:0}
-main .reference-example .documentation-figure figcaption {padding-block:4px}
+main .documentation-figure figcaption {padding:5px 10px}
 .figure-comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:24px}
 .figure-panel {min-width:0}
 .figure-panel .documentation-figure {margin-top:10px}
@@ -274,7 +275,7 @@ dialog::backdrop {background:#071b22b8}
 .figure-toolbar {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--color-rule)}
 .figure-toolbar strong {flex:1 1 260px;font-size:.88rem;line-height:1.5}
 .figure-toolbar :is(button,a) {min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;font-size:.8rem}
-.figure-canvas {overflow:auto;height:auto;min-height:0;background:#fffefa;padding:12px;overscroll-behavior:contain}
+.figure-canvas {overflow:auto;height:auto;min-height:0;background:var(--plot-paper);padding:0;overscroll-behavior:contain}
 .figure-canvas img {display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;margin:auto;filter:none}
 .native-size .figure-canvas {cursor:grab}
 .native-size .figure-canvas img {max-width:none;max-height:none;margin:0;user-select:none;pointer-events:none}

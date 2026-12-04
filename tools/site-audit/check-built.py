@@ -395,6 +395,7 @@ def main():
     require(len(expected_cases)==len(set(expected_cases)) and
             set(expected_cases)=={full_cases[p['full']] for p in previews.values()},
             'The plotting guide and home page must feature the same flagship figures once each')
+    flagship_menu_labels = {k for s in plot_sections for k in [s['pages'][0]+'#flagships', *s['flagships']]}
     flagship_headings = {lang:{} for lang in LANGUAGES}
     for lang in LANGUAGES:
         for section in plot_sections:
@@ -495,7 +496,7 @@ def main():
                 dest = section_destination(key, lang)
                 number, label = labels.get(dest,('',''))
                 require(bool(number),path+': missing chapter number for '+key)
-                menu.append((dest,number,label))
+                menu.append((dest,'' if group['id']=='plots' and key in flagship_menu_labels else number,label))
             if len(keys)==1:
                 indexed = {row.find('./h2').get('id'):row for row in styled(doc,'reference-group')}
                 for outline in styled(doc,'page-nav'):
@@ -574,9 +575,12 @@ def main():
                 expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in flagship_menu_keys(section)]
                 dest = section_destination(section['pages'][0]+'#flagships',lang)
                 heading = node.find('./a[@class="flagship-nav-title"]')
+                number, title = flagship_headings[lang][dest]
+                if 'site-primary-nav' in tree.get('class','').split():
+                    number = ''
                 require(node.get('aria-label')==nav_ui['flagships'][lang] and
                         heading is not None and destination(rel,heading.get('href',''))==dest and
-                        numbered_link(heading)==flagship_headings[lang][dest] and
+                        numbered_link(heading)==(number,title) and
                         [destination(rel,a.get('href','')) for a in node.findall('./ul//a')]==expected,
                         rel+': incorrect flagship navigation for '+section['pages'][0])
         body_anchors[rel] = main_ids

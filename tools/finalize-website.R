@@ -272,17 +272,18 @@ for(lang in c('en','zh')) {
       escape(paste(nav_text$toggle,label,sep=' · '),attribute=TRUE),
       '"></summary><ul>',children,'</ul></details></li>')
   }
-  section_links <- function(keys, expand_current=FALSE) {
+  section_links <- function(keys, expand_current=FALSE, numbered=TRUE) {
     children <- cases_by_parent[intersect(keys, names(cases_by_parent))]
-    item <- function(key) paste0('<li>', page_link(key, number=page_numbers[[key]]), '</li>')
+    link <- function(key) page_link(key, number=if (numbered) page_numbers[[key]])
+    item <- function(key) paste0('<li>', link(key), '</li>')
     paste(vapply(setdiff(keys, unlist(children)), function(key) {
       members <- intersect(keys, children[[key]])
       if (!length(members)) return(item(key))
-      directory_item(page_link(key, number=page_numbers[[key]]), page_record(key)$title[[lang]],
+      directory_item(link(key), page_record(key)$title[[lang]],
         paste(vapply(members, item, ''), collapse=''), expand_current && current_page %in% members)
     }, ''), collapse='')
   }
-  manual_section_links <- function(keys, section, expand_current=FALSE) {
+  manual_section_links <- function(keys, section, expand_current=FALSE, number_flagships=TRUE) {
     flagship <- intersect(unlist(section$flagships), keys)
     if (!length(flagship)) return(paste0('<ul>', section_links(keys, expand_current), '</ul>'))
     catalog <- intersect(section$flagship_catalog, keys)
@@ -293,8 +294,8 @@ for(lang in c('en','zh')) {
     href <- paste0(page_href(page_record(module)$canonical_path),'#',heading$id)
     paste0('<ul>', section_links(lesson_keys, expand_current), '</ul>',
       '<div class="flagship-links" role="group" aria-label="', escape(nav_text$flagships, attribute=TRUE),
-      '"><a class="flagship-nav-title" href="',escape(href, attribute=TRUE),'">',rail_number(heading$number),
-      escape(heading$title),'</a><ul>',section_links(flagship, expand_current),
+      '"><a class="flagship-nav-title" href="',escape(href, attribute=TRUE),'">',rail_number(if (number_flagships) heading$number),
+      escape(heading$title),'</a><ul>',section_links(flagship, expand_current, numbered=number_flagships),
       section_links(c(catalog, other_cases), expand_current), '</ul></div>')
   }
   outline_links <- function(entries, href='') {
@@ -338,7 +339,7 @@ for(lang in c('en','zh')) {
         items <- intersect(unlist(section$pages), keys)
         if (!length(items)) return('')
         paste0('<li class="menu-group"><span class="menu-section-title">', rail_number(section$number),escape(section$title[[lang]]),
-               '</span>', manual_section_links(items, section), '</li>')
+               '</span>', manual_section_links(items, section, number_flagships=FALSE), '</li>')
       }, '')
       listed <- unlist(lapply(sections, function(section) section$pages))
       other <- setdiff(keys, listed)
@@ -555,6 +556,14 @@ for(lang in c('en','zh')) {
      signature = if(lang=='zh') '调用格式' else 'Usage syntax',
      r = if(lang=='zh') 'R · 示例代码' else 'R · Example code',
      output = if(lang=='zh') '输出 / 文本' else 'Output / text')
+   if (code_kind == 'output' && xml2::xml_name(parent) == 'figure') {
+     caption <- xml2::xml_find_first(parent, './figcaption')
+     caption_text <- trimws(xml2::xml_text(caption))
+     if (caption_text %in% c('Console output', 'R console output', '控制台输出', 'R 控制台输出')) {
+       label <- escape(caption_text)
+       xml2::xml_remove(caption)
+     }
+   }
    details<-fragment(paste0('<details class="code-disclosure" data-code-kind="',code_kind,'" open><summary>',label,'</summary>',as.character(pre),'</details>'))
    xml2::xml_add_sibling(pre,details,.where='before')
    xml2::xml_remove(pre)

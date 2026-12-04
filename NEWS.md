@@ -9,6 +9,19 @@
   corners of the selected character cells in each panel. Single-row Auto
   character details label their source axis with its unit. Short Auto details
   centre the row and limit default cells to 10 mm on a large canvas.
+  When magnifying a registered character overview with default coordinates,
+  the overview uses at most three quarters of the detail cell width.
+- Character plots and Fusion compositions now start on the same ivory canvas
+  as reference plots. Fixed-aspect plots fill the surrounding canvas with
+  the plot background, including space between views in a composition.
+  An explicitly styled background is retained in print and website examples.
+- Fixed-label sides and sequence-break sizes accept values by reference or
+  display instance. Fixed feature labels also accept sides by biological
+  strand. A cropped window now draws its break marks at the truncated ends;
+  a reversed window reports their corresponding display ends.
+- Dense label routing evaluates candidate collisions in batches. Linear
+  gene arrows reuse common geometry calculations, and track focus indexes
+  observations by reference and window before materializing matched rows.
 
 - A filtered backbone and a facet can use thickness or ribbon clearance
   settings keyed to the full set of references. Unnamed backbone, ribbon and
