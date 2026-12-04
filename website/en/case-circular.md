@@ -1,4 +1,4 @@
-Read the 2,686 bp pUC19 circle from the backbone outwards. Nine feature intervals and the restriction annotations share this complete circular reference.
+Read the 2,686 bp pUC19 circle from the backbone outwards. Nine feature intervals and the restriction annotations share this complete circular reference. To practise finding the origin and reading both strands, follow the [two-gene circular map](circular.md#adapt) before tracing the nine features here.
 
 ## Choose a complete circular reference {#inputs}
 

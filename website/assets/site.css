@@ -13,7 +13,7 @@
   --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-6:1.5rem; --space-8:2rem; --space-12:3rem;
   --radius-small:5px; --radius-panel:10px; --shadow-dialog:0 16px 60px #0e282d40;
   --topics-width:clamp(218px,17.5vw,278px); --toc-width:clamp(185px,14.5vw,224px);
-  --prose-width:46rem; --example-width:51rem; --plot-width:39rem;
+  --example-width:51rem; --plot-width:39rem;
   --header-height:76px; --header-min:76px; --code-font-size:16px;
   --bs-body-color:var(--text-main); --bs-body-bg:var(--surface-canvas); --bs-link-color:var(--color-brand); --bs-link-hover-color:var(--text-strong);
 }
@@ -177,7 +177,6 @@ main h2 {font-size:1.45rem;line-height:1.4;color:var(--text-strong);margin:40px 
 main h3 {font-size:1.12rem;line-height:1.5;color:var(--text-strong);margin:30px 0 16px}
 main :is(h1,h2,h3,h4,[id]) {scroll-margin-top:0}
 main p {margin-bottom:20px}
-body:not([data-page=index]) main :where(p,ul,ol,dl) {max-width:var(--prose-width)}
 main :is(div.sourceCode,.code-disclosure,.data-output,pre) {width:min(100%,var(--example-width));max-width:100%}
 main :is(div.sourceCode,.code-disclosure,.data-output) pre {width:100%}
 body:not([data-page=index]) main .documentation-figure {max-width:min(100%,var(--plot-width))}
@@ -329,7 +328,7 @@ footer {border-top:1px solid var(--color-rule);padding:22px 0;color:var(--text-m
 /* Small examples use their intrinsic width. Prose tables can wrap within
    the reading column; wide schemas remain scrollable inside their frame. */
 main .table-scroll{
-  width:fit-content;max-width:min(100%,var(--prose-width));overflow-x:auto;
+  width:fit-content;max-width:100%;overflow-x:auto;
   margin:16px 0 20px;border:1px solid var(--color-rule);border-radius:6px;background:var(--surface-paper)
 }
 main .table-scroll table{display:table;width:auto;max-width:none;margin:0;table-layout:auto;border-collapse:collapse;font-size:.95rem;line-height:1.45}
@@ -339,8 +338,10 @@ main .table-scroll :is(th,td){
 }
 main .table-scroll thead th{background:var(--surface-soft);color:var(--text-strong);font-weight:650}
 main .table-scroll tbody tr:last-child > *{border-bottom:0}
-main .table-scroll :is(th,td).text-cell{text-align:start}
-main .table-scroll :is(th,td).numeric{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+main .table-scroll :is(th,td){text-align:start}
+main .table-scroll .record-table :is(th,td),
+main .field-definitions tr > :not(:last-child){text-align:center}
+main .table-scroll .numeric{font-variant-numeric:tabular-nums;white-space:nowrap}
 main .field-definitions td{overflow-wrap:break-word}
 main table code{font-size:.9em}
 .sequence-workflow ol{display:flex;flex-wrap:wrap;gap:8px 0;align-items:baseline;padding:0;list-style:none}
@@ -645,7 +646,7 @@ main .reference-index-row dd > a > code{overflow-wrap:normal}
 main .reference-arguments {margin-block:1.25rem}
 .reference-arguments dt {margin-block:1.2rem .35rem; line-height:1.45}
 .reference-arguments dd {margin:0 0 1.25rem 1rem}
-.reference-arguments .argument-format {margin-block:0 .4rem;color:var(--text-muted);font-size:.9rem}
+.reference-arguments :is(.argument-format,.argument-default) {margin-block:0 .4rem;color:var(--text-muted);font-size:.9rem}
 .reference-arguments dd > :last-child {margin-bottom:0}
 .argument-term {display: inline-flex; align-items: baseline; flex-wrap: wrap}
 .argument-term code {font-weight: 650; overflow-wrap: anywhere}

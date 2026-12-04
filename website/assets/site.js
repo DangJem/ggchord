@@ -123,7 +123,7 @@
     const indexURL=new URL(document.body.dataset.search,location.href);
     let records,loading,filter='all',selected=-1,items=[],invoker,revision=0;
     let composing=false;
-    const tokens=q=>q.match(/[a-z_][a-z0-9_.]*|[\p{Script=Han}]+/giu)?.flatMap(s=>/^[\p{Script=Han}]{3,}$/u.test(s)?(s.match(/.{1,2}/gu)||[]):[s])||[];
+    const tokens=q=>q.match(/\.\.\.|[a-z_][a-z0-9_.]*|[\p{Script=Han}]+/giu)?.flatMap(s=>/^[\p{Script=Han}]{3,}$/u.test(s)?(s.match(/.{1,2}/gu)||[]):[s])||[];
     const highlight=(element,value,terms)=>{
       const fragments=terms.filter(Boolean).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
       if(!fragments.length){element.textContent=value;return;}
@@ -137,7 +137,10 @@
     };
     const render=async()=>{
       const request = ++revision;
-      const query=input.value.trim().toLocaleLowerCase();results.replaceChildren();items=[];selected=-1;input.removeAttribute('aria-activedescendant');
+      const query=input.value.trim().toLocaleLowerCase()
+        .replace(/^(?:ggchord|ggplot2)::(?=[a-z])/, '')
+        .replace(/^([a-z][\w.]*)\(\s*(\.\.\.|[a-z][\w.]*)\s*\)$/, '$1 $2');
+      results.replaceChildren();items=[];selected=-1;input.removeAttribute('aria-activedescendant');
       if(!query){status.textContent=zh?'输入任务、函数或参数，例如「覆盖度」或 geom_feature。':'Search for a task, function or parameter, such as coverage or geom_feature.';return;}
       status.textContent=zh?'正在读取本地索引…':'Loading the local index…';
       try {
@@ -146,18 +149,23 @@
         const terms=tokens(query);
         const ranked=records.filter(r=>filter==='all'||(r.kind||'guide')===filter).map(r=>{
           const title=r.title.toLocaleLowerCase(),keywords=(r.keywords||'').toLocaleLowerCase(),body=(r.text||'').toLocaleLowerCase();
-          if(!terms.every(t=>(title+' '+keywords+' '+body).includes(t)))return null;
+          if(!terms.length||!terms.every(t=>(title+' '+keywords+' '+body).includes(t)))return null;
           let score=title===query?1000:title.includes(query)?150:0;
           score+=terms.reduce((n,t)=>n+(title.includes(t)?20:0)+(keywords.includes(t)?15:0),0);
           if(r.kind==='guide')score+=100;
           if(r.kind==='parameter')score-=40;
-          if(r.kind==='function'&&title===query)score+=1800;
+          if(r.kind==='function'&&query.includes('_')&&title.startsWith(query))score+=1800;
           if(r.kind==='parameter'&&title.split(' · ').at(-1)===query)score+=1200;
           if((r.queries||[]).some(q=>q.toLocaleLowerCase()===query))score+=2200;
           return {r,score};
         }).filter(Boolean).sort((a,b)=>b.score-a.score);
         const seenPages=new Set();
-        const grouped=ranked.filter(({r})=>{const key=r.kind==='parameter'?r.url:r.url.split('#')[0];if(seenPages.has(key))return false;seenPages.add(key);return true;});
+        const grouped=ranked.filter(({r})=>{
+          const key=r.kind==='function'||r.kind==='parameter'?r.url:r.url.split('#')[0];
+          if(seenPages.has(key))return false;
+          seenPages.add(key);
+          return true;
+        });
         status.textContent=grouped.length?(zh?`${grouped.length} 项匹配，显示 ${Math.min(20,grouped.length)} 项`:`${grouped.length} matches; showing ${Math.min(20,grouped.length)}`):(zh?'没有找到结果。试试函数全名或另一个任务词。':'No results. Try a full function name or another task.');
         for(const {r} of grouped.slice(0,20)) {
           const li=document.createElement('li');li.setAttribute('role','presentation');

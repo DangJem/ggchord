@@ -1,4 +1,4 @@
-Do two sets of matching regions occur in the same order along their genomes? With four sequences drawn as rows, you can follow the ticks on one row, then compare the order of the corresponding intervals on another. Some pairs sit on neighbouring rows. Others have a row in between, so the figure gives their bands a distinct route and outline. Both kinds still land on the coordinates in their alignment records.
+Do two sets of matching regions occur in the same order along their genomes? With four sequences drawn as rows, you can follow the ticks on one row, then compare the order of the corresponding intervals on another. Some pairs sit on neighbouring rows. Others have a row in between, so the figure gives their bands a distinct route and outline. Both kinds still land on the coordinates in their alignment records. If two bands cross and you lose track of them, [read two matches on parallel rows](collinear.md#draw) before returning to the four genomes.
 
 ## Choose the row order and observations {#inputs}
 

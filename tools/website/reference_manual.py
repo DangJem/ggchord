@@ -332,6 +332,33 @@ def member_notes(uses, members, pandoc):
     return ''.join(parts)
 
 
+def argument_defaults(declarations, members, lang):
+    """Group identical accepted forms and signature defaults at the point of lookup."""
+    groups = {}
+    for function, key, value, form in declarations:
+        form = re.split(r'\s*[;；]\s*(?:default\b|默认)', form, flags=re.I)[0].strip()
+        groups.setdefault((value, form), []).append((function, key))
+    rows = []
+    for (value, form), entries in groups.items():
+        functions = list(dict.fromkeys(function for function, _ in entries))
+        keys = list(dict.fromkeys(key for _, key in entries))
+        labels = []
+        if functions != members:
+            labels.extend(code(name+'()') for name in functions)
+        if len({declaration[1] for declaration in declarations})>1 and len(groups)>1:
+            labels.extend(code(key) for key in keys)
+        labels.append(f'<span class="argument-input">{html.escape(form)}</span>')
+        style = 'argument-format'
+        if keys!=['...']:
+            default = (('默认值 ' if lang=='zh' else 'Default ')+code(value) if value else
+                       ('无默认值' if lang=='zh' else 'No default'))
+            labels.append(default)
+            style = 'argument-default'
+        rows.append(f'<p class="{style}" data-functions="{" ".join(functions)}" '
+                    f'data-parameters="{" ".join(keys)}">{" · ".join(labels)}</p>')
+    return ''.join(rows)
+
+
 def render_shared_article(primary, structure, locale, lang, owners, output, flexible, pandoc):
     members = structure['families'][primary]
     plan = structure['articles'][primary]
@@ -342,7 +369,7 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
     prefixes = {name: member_prefix(name, primary) for name in members}
     search = []
     signatures, examples = [], {}
-    arguments, roles = {}, {}
+    arguments, formats, roles = {}, {}, {}
 
     for name, prefix in prefixes.items():
         shared = topics[name]
@@ -364,10 +391,10 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
                            kind='function', summary=text['intro'], text=article['intro'],
                            keywords=' '.join([name, locale['families'][primary], *shared['defaults']]),
                            queries=[name, name + '()']))
-        descriptions = {key: param['description']
-                        for keys, param in zip(shared['arguments'], text['arguments']) for key in keys}
+        by_key = {key: param for keys,param in zip(shared['arguments'], text['arguments']) for key in keys}
         for key in shared['defaults']:
-            arguments.setdefault(key, {})[name] = descriptions[key]
+            arguments.setdefault(key, {})[name] = by_key[key]['description']
+            formats[name,key] = by_key[key]['format']
         for role, description in zip(shared['roles'], text['roles']):
             roles.setdefault(role, {})[name] = description
 
@@ -398,9 +425,11 @@ def render_shared_article(primary, structure, locale, lang, owners, output, flex
                      f' href="{FLEXIBLE_LINKS[kind]}">{titles["flexible"]}</a>')
             badges.append(f'<span class="reference-parameter-scope">{scope}{badge}</span>' if scope else badge)
         canonical, *aliases = term_ids
+        defaults = argument_defaults([(name, key, topics[name]['defaults'][key], formats[name,key])
+                                      for name in uses], members, lang)
         rows.append(f'<dt><span class="argument-term">{anchors(aliases)}'
                     f'<code id="{canonical}" class="argument-anchor">{html.escape(key)}</code>'
-                    f'{"".join(badges)}</span></dt><dd>{description}</dd>')
+                    f'{"".join(badges)}</span></dt><dd>{defaults}{description}</dd>')
 
     def common(key, content):
         id_ = 'ref-' + key
@@ -596,9 +625,9 @@ def prepare(root, pandoc):
                                            title=f'{name}() · {key}', keywords=f'{name} {key}',
                                            text=f'{param["format"]} {summary}', summary=summary,
                                            queries=[f'{name} {key}']))
-                    rows.append(f'<dt>{", ".join(names)}</dt><dd>'
-                                f'<p class="argument-format">{html.escape(param["format"])}</p>'
-                                f'{description}</dd>')
+                    defaults = argument_defaults([(name, key, shared['defaults'][key], param['format'])
+                                                  for key in keys], [name], lang)
+                    rows.append(f'<dt>{", ".join(names)}</dt><dd>{defaults}{description}</dd>')
                 if rows:
                     add('arguments', f'<dl class="reference-arguments">{"".join(rows)}</dl>')
                 if shared['roles']:

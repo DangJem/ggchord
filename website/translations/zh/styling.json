@@ -1,37 +1,42 @@
 {
-  "source_sha256": "f29985a7824cb7e1333775253a4a1034c69485113387d6e20ebc36c12df48b87",
+  "source_sha256": "8b19c0d0c976a2ff2cda2f27475b45aeff76959297a916bf3d2a018476190e18",
   "blocks": {
     "0": {
-      "source_sha256": "22ffab21d58a56cf8a35095faa50a9a0bc82f3c5a219f634764bfa3b6a403b26",
+      "source_sha256": "1e82af194d554254781d5a629cbe2a5e523763f77886a8f52c47136536c77fd1",
       "status": "reviewed",
-      "translation": "看到图中一块绿色，你能判断它代表基因的链向，还是代表两条序列有多相似吗？先认出这块颜色属于哪种图形，再去读它对应的图例。本例里的基因分正链和负链，而两条匹配的一致性分别是 95% 和 80%。这两种信息可以各用一套颜色规则。\n"
+      "translation": "看到一块绿色，你能判断它代表一类特征，还是一段匹配的相似程度吗？先把同一层画两次，找出颜色究竟表示什么。再加入第二种观测，为两种图层分别设置图例。\n"
     },
     "1": {
-      "source_sha256": "4feffb98dc1bb0fcf438ed70e5916f5b94e0bc38e6ed855d33437a9e6f18612a",
+      "source_sha256": "7dd9d8bd7d00340315f5c5116c26242e39969e0c49250348612a1b982230a7ed",
       "status": "reviewed",
-      "translation": "## 标出选定的观测 {#styles}\n"
+      "translation": "## 先读懂一种配色规则 {#categories}\n"
     },
     "2": {
-      "source_sha256": "e00baa9cbb66cab9db0960ed7023e5cdfae26f6d326563ffafaa7418ecece45e",
+      "source_sha256": "992cfbfec079c3f82653372c4c0079de783d1b635fc1ccfb4b513c75cf6355dc",
       "status": "reviewed",
-      "translation": "基因表以 `g1` 和 `g2` 作为特征标识，同时用作标签。为基因图层命名后，标签层可以按标识找到相应箭头。沿两个标签分别找到对应的基因。\n"
+      "translation": "从参考序列 R 上的三个区间开始。三个区间都属于同一个特征图层。第一幅图统一指定填色，只凭颜色无法判断哪个区间是基因。\n"
     },
     "4": {
-      "source_sha256": "8603bb57122d869481d7ab7e6eba0598462af452311604cdff025f4c746f6ee4",
+      "source_sha256": "e616589e808f24a7bc0d6996c419ba54ec5a5f496cbe8299563636f6f73b7a89",
       "status": "reviewed",
-      "translation": "## 分别定义两种填色的含义 {#categories}\n"
-    },
-    "5": {
-      "source_sha256": "34209b4dc5abb3731505bc98556864398aff54575c0e08d3de7ad79eb43b7195",
-      "status": "reviewed",
-      "translation": "这里用 `scale_for()` 为基因层配置正、负链图例，为连带层配置连续的一致性图例。分别对照箭头填色与链符号，以及连带填色与百分比。\n"
+      "translation": "在下一幅图中，三个区间的位置不变。这次把填色映射到 `type` 列，两个基因使用相同的颜色，重复区使用另一种。看着图上某个区间，读者可以对照图例查回它的类别。\n"
     },
     "6": {
-      "source_sha256": "23fdf250a411c7b3df5fa2be53829b501ce781e7b3c7e4cb9b3ef8e38bb17948",
+      "source_sha256": "e7d2fbe5fcd5a1dae5fa1b560e43a62beb25028a34bf4100764d43cb23e01636",
       "status": "reviewed",
-      "translation": "要单独看清颜色映射带来了什么变化，先放下双序列比较，在一条参考 R 上画三个区间，让三个区间共用一个特征层。第一幅图使用同一固定填色；第二幅把 gene 和 repeat 两类映射到具名配色。三段区间的位置相同。\n"
+      "translation": "## 为两种观测添加名称和图例 {#styles}\n"
+    },
+    "7": {
+      "source_sha256": "1a4da44dfebe69aaf23f767856df528364352782c45c64e7ae1482aa6d6fcdc3",
+      "status": "reviewed",
+      "translation": "回到 A 和 B 两条序列。基因箭头有正负链之分，连带记录的则是一致性百分比，这里是 95% 和 80%。先选一个基因名字。特征 ID（`g1` 或 `g2`）把名字连到具体的箭头上。对照链向图例读出箭头的填色；看连带时则改用一致性图例。\n"
     },
     "9": {
+      "source_sha256": "e321212732abde05fe9f679b58170a3ee51b826df5d4ea6ca8ff34777b32398d",
+      "status": "reviewed",
+      "translation": "代码分别给基因层和连带层取了名字。每次调用 `scale_for()` 都指向其中一个具名图层，于是正负链可以各用一种颜色，一致性则可以用连续的色阶表示。读者可以在同一张图中分别查回这两种观测。\n"
+    },
+    "10": {
       "source_sha256": "a559d350235cc2a2bdf90abd0a82d371731ceedebed5bd228b6d65d65bcee2dd",
       "status": "reviewed",
       "translation": "接着调整[序列顺序和显示方向](multi-sequence-layout.md)，颜色所代表的数据含义仍然相同。\n"

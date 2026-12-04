@@ -2,7 +2,7 @@
 
 ## 识别注释所属的参考 {#gff3}
 
-随包 GFF3 文件第 7 行是第一条 CDS。可将第九列中的标识符与输出的特征 ID 对照。区间端点、正链和相位 0 均可在原文和输出中找到。
+GFF3 用表格记录序列注释。编码序列（CDS）是基因中用于编码蛋白质的部分。随包文件第 7 行是其中第一条 CDS。可将第九列中的标识符与输出的特征 ID 对照。区间端点、正链和相位 0 均可在原文和输出中找到。
 
 ```text
 MT108731.1	Genbank	CDS	13064	14554	.	+	0	ID=cds-QIQ63803.1;Dbxref=NCBI_GP:QIQ63803.1;Name=QIQ63803.1;Note=ORF46;gbkey=CDS;product=hypothetical protein;protein_id=QIQ63803.1;transl_table=11
@@ -26,6 +26,14 @@ library(ggchord)
 file <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
 read_fasta_lengths(file, sequence_unit = "bp")
 ```
+
+## 把读出的注释放回它所属的参考序列 {#file-to-plot}
+
+前面两个文件来自不同的分子。FASTA 中的 pUC19 长 2,686 bp，这个长度不能拿来画 MT108731.1 上的特征。GFF3 的文件头给出了它自己的完整范围，即 `##sequence-region MT108731.1 1 64323`。用这个名称和全长画尺子，再让读取器只取 CDS 行，交给基因图层。
+
+{{example:gff-to-plot}}
+
+在约 13,000 bp 的地方找一支箭头。它从 13,064 延伸到 14,554，与前面打印的记录相符。文件里的八条 CDS 都落在这条参考上。换自己的 GFF3 时，把 `file` 换成实际路径，从文件头或与之配套的 FASTA 取得每条参考的名称和全长。若标识对不上，应先核对两个文件描述的参考及其版本。
 
 ## 选择能保留来源语义的读取方法 {#formats}
 

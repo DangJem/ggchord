@@ -2,7 +2,7 @@ A reference length answers how far an axis should run. An annotation file answer
 
 ## Identify the reference behind an annotation {#gff3}
 
-Line 7 of the installed GFF3 is its first CDS. Compare the identifier in the ninth field with the returned feature ID. The ordered bounds, plus strand and phase 0 appear in both records.
+GFF3 is a tabular annotation format. A coding sequence (CDS) is the part of a gene that encodes protein. Line 7 of the installed example is its first CDS. Compare the identifier in the ninth field with the returned feature ID. The ordered bounds, plus strand and phase 0 appear in both records.
 
 ```text
 MT108731.1	Genbank	CDS	13064	14554	.	+	0	ID=cds-QIQ63803.1;Dbxref=NCBI_GP:QIQ63803.1;Name=QIQ63803.1;Note=ORF46;gbkey=CDS;product=hypothetical protein;protein_id=QIQ63803.1;transl_table=11
@@ -26,6 +26,14 @@ library(ggchord)
 file <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
 read_fasta_lengths(file, sequence_unit = "bp")
 ```
+
+## Draw the annotations on their own reference {#file-to-plot}
+
+The two files above describe different molecules. The FASTA belongs to pUC19, so its 2,686 bp length cannot be used for the features on MT108731.1. The GFF3 supplies its own full-length record in the header: `##sequence-region MT108731.1 1 64323`. Use that name and length for the ruler. The reader can select just the CDS rows and pass them directly to the gene layer.
+
+{{example:gff-to-plot}}
+
+Find the arrow near 13,000 bp. It starts at 13,064 and ends at 14,554, just as in the printed row above. All eight CDS records in this example file use the same reference. With your own GFF3, replace `file` with its path and read the actual reference names and full lengths from its declarations or the matching FASTA. If the IDs disagree, check which reference and version each file describes before combining them.
 
 ## Choose the reader that preserves the source record {#formats}
 

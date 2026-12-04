@@ -1,10 +1,10 @@
 {
-  "source_sha256": "1a0f3e96cff3327d926e771169117cd8729222db3d553388c56ea24575026e24",
+  "source_sha256": "cca18cc08872fb4a8c4a6c660d54639fbfd9be6706cba264897c62c7703c0b43",
   "blocks": {
     "0": {
-      "source_sha256": "f8bdac1c8686efd58551cc3bc62d8348a8b97abf0d59d29bd06111c2f97c89cd",
+      "source_sha256": "2e4c9a37b0ebbfaa834fb105d57ecf31651771b70d9d178d55f6db9adb4c9e4f",
       "status": "reviewed",
-      "translation": "从骨架向外阅读这张 2,686 bp 的 pUC19 圆图。九条区间特征和限制性切口注释共用这条完整的环形参考。\n"
+      "translation": "从骨架向外阅读这张 2,686 bp 的 pUC19 圆图。九条区间特征和限制性切口注释共用这条完整的环形参考。 要练习定位原点、辨认两条链的方向，可以先读[只有两个基因的圆图](circular.md#adapt)，再回到这里追踪九个特征。\n"
     },
     "1": {
       "source_sha256": "3ce7a18066f3021bd5726c71dcc55313ce50de1cb5a87ab067e47d28e331c1ba",

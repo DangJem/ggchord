@@ -411,8 +411,8 @@
           "description": "Choose which drawn axes show labels."
         },
         {
-          "format": "upstream compatible entry point",
-          "description": "Switch the side of the panel strips."
+          "format": "deprecated strip placement",
+          "description": "Use `strip.position` to choose the side for the panel strips."
         },
         {
           "format": "string",
@@ -478,8 +478,8 @@
           "description": "Add margin panels and compute their statistics on the combined observations."
         },
         {
-          "format": "upstream compatible entry point",
-          "description": "Grouping variables declared in a native facet specification."
+          "format": "deprecated formula interface",
+          "description": "The upstream facet deprecates this argument. Supply the grouping variables to `rows` and `cols`."
         }
       ],
       "value": "A ggplot2 facet that can be added to a plot.",
@@ -630,12 +630,12 @@
           "description": "Physical thickness in mm or absolute grid units. Named values select references."
         },
         {
-          "format": "identity",
-          "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
+          "format": "\"identity\" or StatIdentity",
+          "description": "Use `\"identity\"` or `ggplot2::StatIdentity`. Each selected reference supplies its own full length."
         },
         {
-          "format": "identity / position_feature_offset",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "identity / position_feature_offset()",
+          "description": "Use the identity position to keep the backbone on its path, or `position_feature_offset()` to move the visible backbone along its local normal."
         },
         {
           "format": "named arguments",
@@ -2592,7 +2592,7 @@
           "description": "Track geometry, e.g. `\"track_col\"`, `\"track_line\"`, or `\"track_tile\"` for a full-band interval coloured by a window statistic."
         },
         {
-          "format": "Positionname or object; default \"identity\"",
+          "format": "Position name or object; default \"identity\"",
           "description": "Native data adjustment such as `\"identity\"`, `\"stack\"` or `ggplot2::position_dodge(width = 10)`. Source x uses sequence units. Feature placement belongs on feature layers."
         },
         {
@@ -2660,7 +2660,7 @@
           "description": "Compatible geometry to consume this statistic."
         },
         {
-          "format": "Positionname or object; default \"identity\"",
+          "format": "Position name or object; default \"identity\"",
           "description": "A compatible Position for placement of the layer geometry."
         },
         {
@@ -2720,7 +2720,7 @@
           "description": "Compatible geometry to consume this statistic."
         },
         {
-          "format": "Positionname or object; default \"identity\"",
+          "format": "Position name or object; default \"identity\"",
           "description": "A compatible Position for placement of the layer geometry."
         },
         {
@@ -3541,8 +3541,8 @@
           "description": "Trim overlaps or retain only complete observations."
         },
         {
-          "format": "numeric / named numeric",
-          "description": "Display orientation for the local references."
+          "format": "±1 / local reference specification",
+          "description": "Set the direction on the new local references. For windows named left and right, `c(right = -1)` reverses right while left keeps +1. An unnamed vector follows local reference order. Names must identify the new windows. A repeated key or the original full reference name fails when the layout is applied."
         },
         {
           "format": "numeric / absolute unit",
@@ -4337,12 +4337,12 @@
           "description": "Character matrix of panel IDs with NA for empty cells."
         },
         {
-          "format": "positive numberscalar / vector",
-          "description": "Positive column and row weights."
+          "format": "positive numeric scalar or vector",
+          "description": "Relative column widths in grid order."
         },
         {
-          "format": "positive numberscalar / vector",
-          "description": "Positive column and row weights."
+          "format": "positive numeric scalar or vector",
+          "description": "Relative row heights in grid order."
         },
         {
           "format": "positive integer or NULL",
@@ -4613,12 +4613,12 @@
           "description": "Optional reference table or function selecting from the registered reference."
         },
         {
-          "format": "identity",
-          "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
+          "format": "\"identity\" or StatIdentity",
+          "description": "Use `\"identity\"` or `ggplot2::StatIdentity`. Each selected reference supplies its own full length."
         },
         {
-          "format": "identity / position_feature_offset",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "identity / position_feature_offset()",
+          "description": "Use the identity position to keep the backbone on its path, or `position_feature_offset()` to move the visible backbone along its local normal."
         },
         {
           "format": "named arguments",

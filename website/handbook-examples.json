@@ -850,5 +850,15 @@
       "en": "The same illustrative interval pair is drawn on arcs, rows, spokes and two columns."
     },
     "preview_page": "multi-sequence-views"
+  },
+  "gff-to-plot": {
+    "kind": "plot",
+    "width": 7,
+    "height": 3,
+    "dpi": 144,
+    "caption": {
+      "zh": "这份 GFF3 的八条 CDS 位于同一条全长 64,323 bp 的参考上，第一条从第 13,064 个碱基开始。",
+      "en": "The eight CDS records in this GFF3 file lie on a single 64,323 bp reference. The first starts at base 13,064."
+    }
   }
 }

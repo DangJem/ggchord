@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0e53cb4a77fe93cf4c990fff870d9e410ba558964a3306b29b42aea5a4a05d87",
+  "source_sha256": "6f6bce5e96e0b2defabe6d46847222c485776d6450bd770c0f7d3ac22cee30f7",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -410,6 +410,11 @@
       "source_sha256": "dbb69a2a0c14467ed35d1afa69044636595d150e49ef0da1d4321c9ec85abe86",
       "status": "reviewed",
       "translation": "弧形、平行行、辐条与双列使用同一对示意区间。"
+    },
+    "gff-to-plot/caption": {
+      "source_sha256": "0011e4d4871cd6fc9fdfababf79fa5e76271ad39893b706d8704eb7e664b47d7",
+      "status": "reviewed",
+      "translation": "这份 GFF3 的八条 CDS 位于同一条全长 64,323 bp 的参考上，第一条从第 13,064 个碱基开始。"
     }
   }
 }

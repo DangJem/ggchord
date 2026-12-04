@@ -40,8 +40,7 @@
     "apis": [
       "ggchord",
       "geom_seq_arrow",
-      "geom_link_ribbon",
-      "coord_chord"
+      "geom_link_ribbon"
     ],
     "recipe_ids": [],
     "figure_ids": [
@@ -186,27 +185,27 @@
     "apis": [
       "scale_for",
       "ggchord",
+      "geom_seq",
+      "geom_feature",
+      "position_feature_offset",
+      "coord_circular",
       "geom_seq_arrow",
       "geom_link_ribbon",
       "geom_gene",
       "geom_gene_label",
       "scale_fill_pident",
       "scale_fill_strand",
-      "coord_chord",
-      "geom_seq",
-      "geom_feature",
-      "position_feature_offset",
-      "coord_circular"
+      "coord_chord"
     ],
     "recipe_ids": [
-      "chord-scoped-colours",
       "fixed-features",
-      "category-fill"
+      "category-fill",
+      "chord-scoped-colours"
     ],
     "figure_ids": [
-      "chord-scoped-colours",
       "fixed-features",
-      "category-fill"
+      "category-fill",
+      "chord-scoped-colours"
     ],
     "translation_key": "styling",
     "aliases": []
@@ -1607,12 +1606,19 @@
     "module": "data",
     "apis": [
       "read_fasta_lengths",
-      "read_gff3"
+      "read_gff3",
+      "ggchord",
+      "geom_seq_arrow",
+      "geom_gene",
+      "coord_collinear"
     ],
     "recipe_ids": [
-      "installed-gff"
+      "installed-gff",
+      "gff-to-plot"
     ],
-    "figure_ids": [],
+    "figure_ids": [
+      "gff-to-plot"
+    ],
     "translation_key": "import-sequences",
     "aliases": []
   },

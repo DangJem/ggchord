@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3269d4691345f8e3dd853b8c53196c81de011d7a333e563f0918625b1044e39d",
+  "source_sha256": "55aa3b30fd3baf1790c64c5b777b9897709ba4dc778e2cd8526c723c6d3525f9",
   "description": "按任务浏览，或输入函数名筛选索引。每篇文档列出同一主题中的函数，方便对照参数、运行示例并查看结果。 除注明文件或来源序列的例子外，绘图示例均使用直接构造的小型教学记录。A、B 等标识和相应数值用于说明这些例子。可以先看手里的一行数据写了什么：一条参考的全长、某条序列上的位置，还是两端各有坐标的一次匹配。进入相关函数页后，可以把第一份输入表、正文中的读图提示和实际输出对照起来。",
   "groups": {
     "construct": {
@@ -105,19 +105,19 @@
           "description": "完整参考定义；构造器检查基本身份、长度和单位。"
         },
         {
-          "format": "data.frame / named list",
+          "format": "data.frame / 具名列表",
           "description": "规范特征表集合。单表规范为 main；具名列表保留其名称。"
         },
         {
-          "format": "data.frame / named list",
+          "format": "data.frame / 具名列表",
           "description": "规范关系表集合；每表保留点/区间类型合同。"
         },
         {
-          "format": "data.frame / named list",
+          "format": "data.frame / 具名列表",
           "description": "数值点、区间信号等轨道数据；记录值的 measure/unit 元数据。"
         },
         {
-          "format": "data.frame / named list",
+          "format": "data.frame / 具名列表",
           "description": "规范字符单元长 data.frame 或其具名列表；单表规范为 alignments$main，具名列表保留名称。不能用 HSP 表替代，也不要求另一种未定义的 alignment 类。"
         }
       ],
@@ -380,11 +380,11 @@
           "description": "面板行列数。"
         },
         {
-          "format": "string",
+          "format": "字符串",
           "description": "fixed 为固定域；free_x/free_y/free 仅在 Dotplot 开放，须显式设置 coord_dotplot(ratio=NULL)，且源域仍按明确参考成员定义。"
         },
         {
-          "format": "string",
+          "format": "字符串",
           "description": "fixed为相同面板尺寸；自由面板尺寸只在原生分面与Dotplot相应自由轴条件满足时使用。"
         },
         {
@@ -392,7 +392,7 @@
           "description": "按原生统计输出/输入范围政策处理普通位置域；不能缩短已经声明的完整参考域。"
         },
         {
-          "format": "function/string",
+          "format": "函数或字符串",
           "description": "分面条带的标签函数。"
         },
         {
@@ -404,23 +404,23 @@
           "description": "是否丢弃没有数据的因子水平。空面板仍受参考有效性要求。"
         },
         {
-          "format": "string",
+          "format": "字符串",
           "description": "控制原生坐标轴在边界或所有面板显示；领域局部序列/轨道轴另由其Guide管理。"
         },
         {
-          "format": "string",
+          "format": "字符串",
           "description": "原生重复轴的标签政策；不会改变参考成员或局部Guide选择。"
         },
         {
-          "format": "上游兼容入口",
-          "description": "不用于新设计示例；推荐strip.position。"
+          "format": "已弃用的分面条位置设置",
+          "description": "用 `strip.position` 选择分面条所在的一侧。"
         },
         {
-          "format": "string",
+          "format": "字符串",
           "description": "原生的行优先、列优先或明确起点方向。"
         },
         {
-          "format": "string",
+          "format": "字符串",
           "description": "条带位于top/bottom/left/right。"
         }
       ],
@@ -439,11 +439,11 @@
           "description": "分别指定行/列分组；也可采用原生支持的公式形式。"
         },
         {
-          "format": "string",
+          "format": "字符串",
           "description": "fixed 为固定域；free_x/free_y/free 仅在 Dotplot 开放，须显式设置 coord_dotplot(ratio=NULL)，且源域仍按明确参考成员定义。"
         },
         {
-          "format": "string",
+          "format": "字符串",
           "description": "fixed为相同面板尺寸；自由面板尺寸只在原生分面与Dotplot相应自由轴条件满足时使用。"
         },
         {
@@ -451,7 +451,7 @@
           "description": "按原生统计输出/输入范围政策处理普通位置域；不能缩短已经声明的完整参考域。"
         },
         {
-          "format": "function/string",
+          "format": "函数或字符串",
           "description": "分面条带的标签函数。"
         },
         {
@@ -463,15 +463,15 @@
           "description": "是否丢弃没有数据的因子水平。空面板仍受参考有效性要求。"
         },
         {
-          "format": "string",
+          "format": "字符串",
           "description": "控制原生坐标轴在边界或所有面板显示；领域局部序列/轨道轴另由其Guide管理。"
         },
         {
-          "format": "string",
+          "format": "字符串",
           "description": "原生重复轴的标签政策；不会改变参考成员或局部Guide选择。"
         },
         {
-          "format": "NULL/string",
+          "format": "NULL/字符串",
           "description": "沿用原生条带移位，不移动序列本体。"
         },
         {
@@ -479,8 +479,8 @@
           "description": "是否增加合并分面的总计面板；总计里Stat会按合并数据计算，不能当成单面板结果的重复绘制。"
         },
         {
-          "format": "上游兼容入口",
-          "description": "新示例使用rows/cols，不为ggchord新增此类兼容参数。"
+          "format": "已弃用的公式写法",
+          "description": "上游分面函数已弃用此参数。将分组变量传给 `rows` 与 `cols`。"
         }
       ],
       "value": "可添加到ggchord图的原生FacetGrid对象。",
@@ -627,19 +627,19 @@
           "description": "默认 `\"auto\"` 在圆图投影中使用双圈，其他投影使用单线。可显式选择 `\"line\"`、`\"double\"` 或 `\"band\"`。"
         },
         {
-          "format": "positive physical size / flexible",
+          "format": "正的物理尺寸 / 灵活取值",
           "description": "默认 1 mm；double 为两线中心间隔，band 为带厚度。line 使用 linewidth，显式向 line 提供 thickness 报不适用参数错误；省略的默认不会形成额外效果。"
         },
         {
-          "format": "identity",
-          "description": "首版只接受 identity；完整参考不能由本层 Stat 重新汇总、分箱或估计。"
+          "format": "\"identity\" 或 StatIdentity 对象",
+          "description": "使用 `\"identity\"` 或 `ggplot2::StatIdentity`。每条选定的参考序列提供自己的完整长度。"
         },
         {
-          "format": "identity / position_feature_offset",
-          "description": "只调整本层骨架的可见位置；默认 identity，可用 position_feature_offset() 作物理法向偏移。此偏移不会移动参考框架或其他图层。"
+          "format": "恒等位置或 position_feature_offset()",
+          "description": "使用恒等位置可将骨架保留在原路径上，也可用 `position_feature_offset()` 沿局部法向移动可见骨架。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "固定 colour/linewidth/linetype/alpha；band 可用 fill；double 可用相同边线样式。未知参数或对所选 geometry 不适用的 fill 等显式参数报错。"
         },
         {
@@ -647,7 +647,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -697,7 +697,7 @@
           "description": "可选 `\"auto\"`、`\"none\"`、`\"straight\"` 或 `\"elbow\"`。自动模式按需把移开的文字连接到锚点。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "文字 colour、size=3.5（mm）、family=\"\"、fontface=\"plain\"、angle、hjust=0.5、vjust=0.5、alpha、lineheight=1.2，以及引线 segment_colour、segment_linewidth=0.3、segment_linetype=1。未指定 angle 时使用 label_layout 的方向策略；不允许用文字参数改参考半径。"
         },
         {
@@ -705,7 +705,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -747,7 +747,7 @@
           "description": "默认将水平文字放在中心锚点，位移量为零。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "文字 colour、size=3.5（mm）、family=\"\"、fontface=\"plain\"、angle、hjust=0.5、vjust=0.5、alpha、lineheight=1.2，以及引线 segment_colour、segment_linewidth=0.3、segment_linetype=1。未指定 angle 时使用 label_layout 的方向策略；不允许用文字参数改参考半径。"
         },
         {
@@ -755,7 +755,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -793,7 +793,7 @@
           "description": "slash、double_slash 或 zigzag，默认 slash。"
         },
         {
-          "format": "positive physical size",
+          "format": "正的物理尺寸",
           "description": "断点符号的总物理尺寸，默认 2 mm。"
         },
         {
@@ -801,7 +801,7 @@
           "description": "本符号的法向物理偏移；不改变窗口间距。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "固定 colour、linewidth=0.4、linetype、alpha；映射也可选同类线条视觉属性。不接收用于裁剪数据的区间参数。"
         },
         {
@@ -809,7 +809,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -850,7 +850,7 @@
           "description": "指定预设名或 [`shape_feature()`](#api-shape_feature) 规格。这两类值都可通过 `aes(shape = category)` 和 `scale_shape_manual()` 映射。"
         },
         {
-          "format": "positive physical size / flexible",
+          "format": "正的物理尺寸 / 灵活取值",
           "description": "区间厚度以毫米或绝对 grid 单位表示。可按参考或链命名，例如 `c(\"+\" = 2, \"-\" = 5)`。未指定的链使用 2 mm。位点或切口使用单一图符大小。"
         },
         {
@@ -862,7 +862,7 @@
           "description": "通用场景将区间特征置于参考路径上。质粒场景默认把区间特征放在圈内。位点及切口默认使用真实锚点。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "附加的固定视觉样式和所选 Stat 的参数。用 [`shape_feature()`](#api-shape_feature) 设置箭头尺寸。"
         },
         {
@@ -870,7 +870,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -908,11 +908,11 @@
           "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。"
         },
         {
-          "format": "character / mapped aesthetic",
+          "format": "character / 映射的视觉属性",
           "description": "指定预设名或 [`shape_feature()`](#api-shape_feature) 规格。这两类值都可通过 `aes(shape = category)` 和 `scale_shape_manual()` 映射。"
         },
         {
-          "format": "positive physical size / flexible",
+          "format": "正的物理尺寸 / 灵活取值",
           "description": "区间厚度以毫米或绝对 grid 单位表示。可按参考或链命名，例如 `c(\"+\" = 2, \"-\" = 5)`。未指定的链使用 2 mm。"
         },
         {
@@ -924,7 +924,7 @@
           "description": "通用场景按生物链分侧。质粒场景把两条链都放在圈内。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "附加的固定视觉样式和所选 Stat 的参数。用 [`shape_feature()`](#api-shape_feature) 设置箭头尺寸。"
         },
         {
@@ -932,7 +932,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -970,11 +970,11 @@
           "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。"
         },
         {
-          "format": "character / mapped aesthetic",
+          "format": "character / 映射的视觉属性",
           "description": "指定预设名或 [`shape_feature()`](#api-shape_feature) 规格。这两类值都可通过 `aes(shape = category)` 和 `scale_shape_manual()` 映射。"
         },
         {
-          "format": "positive physical size / flexible",
+          "format": "正的物理尺寸 / 灵活取值",
           "description": "区间厚度以毫米或绝对 grid 单位表示。可按参考或链命名，例如 `c(\"+\" = 2, \"-\" = 5)`。未指定的链使用 2 mm。"
         },
         {
@@ -986,7 +986,7 @@
           "description": "两种场景的默认策略均使引物保持参考区间。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "附加的固定视觉样式和所选 Stat 的参数。用 [`shape_feature()`](#api-shape_feature) 设置箭头尺寸。"
         },
         {
@@ -994,7 +994,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1032,11 +1032,11 @@
           "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。"
         },
         {
-          "format": "character / mapped aesthetic",
+          "format": "character / 映射的视觉属性",
           "description": "指定预设名或 [`shape_feature()`](#api-shape_feature) 规格。这两类值都可通过 `aes(shape = category)` 和 `scale_shape_manual()` 映射。"
         },
         {
-          "format": "positive physical size / flexible",
+          "format": "正的物理尺寸 / 灵活取值",
           "description": "区间厚度以毫米或绝对 grid 单位表示。可按参考或链命名，例如 `c(\"+\" = 2, \"-\" = 5)`。未指定的链使用 2 mm。"
         },
         {
@@ -1048,11 +1048,11 @@
           "description": "默认沿参考路径高亮源区间。"
         },
         {
-          "format": "numeric in [0,1] / mapped aesthetic",
+          "format": "[0, 1] 范围内的数值 / 映射的视觉属性",
           "description": "默认 0.25；该快捷式的可覆盖透明度默认。显式 alpha 固定值覆盖映射，省略时映射仍可生效。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "附加的固定视觉样式和所选 Stat 的参数。用 [`shape_feature()`](#api-shape_feature) 设置箭头尺寸。"
         },
         {
@@ -1060,7 +1060,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1126,7 +1126,7 @@
           "description": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "文字 size=3.5（mm）、colour=\"black\"、family=\"\"、fontface=\"plain\"、angle、hjust=0.5、vjust=0.5、alpha=1、lineheight=1.2；引线 segment_colour=NULL（继承文字 colour）、segment_linewidth=0.3（mm）、segment_linetype=1。可传独立标签所选 Stat 的已公布参数；不接收 feature 厚度、源窗口或配色 preset。"
         },
         {
@@ -1134,7 +1134,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1203,7 +1203,7 @@
           "description": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "文字 size=3.5（mm）、colour=\"black\"、family=\"\"、fontface=\"plain\"、angle、hjust=0.5、vjust=0.5、alpha=1、lineheight=1.2；引线 segment_colour=NULL（继承文字 colour）、segment_linewidth=0.3（mm）、segment_linetype=1。可传独立标签所选 Stat 的已公布参数；不接收 feature 厚度、源窗口或配色 preset。"
         },
         {
@@ -1211,7 +1211,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1276,7 +1276,7 @@
           "description": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "文字 size=3.5（mm）、colour=\"black\"、family=\"\"、fontface=\"plain\"、angle、hjust=0.5、vjust=0.5、alpha=1、lineheight=1.2；引线 segment_colour=NULL（继承文字 colour）、segment_linewidth=0.3（mm）、segment_linetype=1。可传独立标签所选 Stat 的已公布参数；不接收 feature 厚度、源窗口或配色 preset。"
         },
         {
@@ -1284,7 +1284,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1321,11 +1321,11 @@
           "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。"
         },
         {
-          "format": "character / mapped aesthetic",
+          "format": "character / 映射的视觉属性",
           "description": "指定预设名或 [`shape_feature()`](#api-shape_feature) 规格。这两类值都可通过 `aes(shape = category)` 和 `scale_shape_manual()` 映射。"
         },
         {
-          "format": "positive physical size / mapped aesthetic",
+          "format": "正的物理尺寸 / 映射的视觉属性",
           "description": "默认 2 mm；刻线总长度或点符号外径。切口沿源方向的位置由 cut_* 决定，不使用 size 换算。"
         },
         {
@@ -1337,7 +1337,7 @@
           "description": "默认把图符画在参考上。只移动图符时，使用相容的偏移或位点散开策略。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "colour=\"black\"、alpha=1、linewidth=0.4、linetype=1；point 支持 fill=\"grey70\"。cut 专用 unknown_cut=\"site\"/\"error\"，默认 site：切口全部未知时只画 pos 的普通位点标记，不声称该点为已知生化切口；已知哪条链的切口就画哪条。不是 shape=cut 时显式给 unknown_cut 报错。"
         },
         {
@@ -1345,7 +1345,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1382,11 +1382,11 @@
           "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。"
         },
         {
-          "format": "character / mapped aesthetic",
+          "format": "character / 映射的视觉属性",
           "description": "指定预设名或 [`shape_feature()`](#api-shape_feature) 规格。这两类值都可通过 `aes(shape = category)` 和 `scale_shape_manual()` 映射。"
         },
         {
-          "format": "positive physical size / mapped aesthetic",
+          "format": "正的物理尺寸 / 映射的视觉属性",
           "description": "默认 2 mm；刻线总长度或点符号外径。切口沿源方向的位置由 cut_* 决定，不使用 size 换算。"
         },
         {
@@ -1398,7 +1398,7 @@
           "description": "使用恒等 Position，保持真实的碱基间切点固定。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "colour=\"black\"、alpha=1、linewidth=0.4、linetype=1；point 支持 fill=\"grey70\"。cut 专用 unknown_cut=\"site\"/\"error\"，默认 site：切口全部未知时只画 pos 的普通位点标记，不声称该点为已知生化切口；已知哪条链的切口就画哪条。不是 shape=cut 时显式给 unknown_cut 报错。"
         },
         {
@@ -1406,7 +1406,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1467,7 +1467,7 @@
           "description": "圈外候选的初始字号。NULL 使用常规字号。指定该参数时 size 须为固定样式。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "文字 size=3.5（mm）、colour=\"black\"、family=\"\"、fontface=\"plain\"、angle、hjust=0.5、vjust=0.5、alpha=1、lineheight=1.2；引线 segment_colour=NULL（继承文字 colour）、segment_linewidth=0.3（mm）、segment_linetype=1。可传独立标签所选 Stat 的已公布参数；不接收 feature 厚度、源窗口或配色 preset。"
         },
         {
@@ -1475,7 +1475,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1524,7 +1524,7 @@
           "description": "curve、straight 或 shared，默认 curve。curve 是独立弯曲连线；straight 为直接连接；shared 共享绘制走廊但不合并数据记录。显式选择不受该 Coord 支持的路由应报错。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "固定 colour=\"grey40\"、linewidth=0.5、linetype=1、alpha=1；箭头 arrow=NULL 或 grid::arrow() 仅是端部装饰，箭头尺寸为物理单位。路由参数为 curvature、bulge、corridor_width，见 Details。"
         },
         {
@@ -1532,7 +1532,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1584,7 +1584,7 @@
           "description": "solid 或 endpoint，默认 solid。solid 消费 fill；endpoint 消费 fill_from/fill_to，不能同时显式提供互斥通道。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "固定 fill=\"grey70\"、colour=\"#53776A\"、alpha=0.6、linewidth=0.18；tip=\"none\"/\"from\"/\"to\"/\"both\" 为端部装饰，tip_length=2 mm，仅非 none 时有效。路由参数 curvature、bulge、corridor_width；兼容 Stat 参数如 bins/min_bundle/normalization。 未显式设置或映射线型时，跨过中间行或辐条的连带描边默认用虚线。径向首尾辐条视为相邻。固定或映射的线型优先。 显式指定 colour=NA 可隐藏描边。"
         },
         {
@@ -1592,7 +1592,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1649,7 +1649,7 @@
           "description": "使用 identity Position，保留投影后的端点。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "可设置 colour、alpha、linewidth 和 linetype 等固定线条样式。"
         },
         {
@@ -1657,7 +1657,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1700,7 +1700,7 @@
           "description": "默认 tile；tile、hide 或 error。文字无法在最终物理单元中容纳时，tile 保留/绘制单元色块而省略文字，hide 仅省略文字，error 中止并要求增加图宽/高度或改字号。tile 表示已明确选择的显示降级，必须写入导出状态。"
         },
         {
-          "format": "positive integer / NULL",
+          "format": "正整数 / NULL",
           "description": "每显示行的最大对齐列数；NULL 不换行。按最小已显示对齐列作为起点，所有序列共享换行边界；不截断来源字符。"
         },
         {
@@ -1712,7 +1712,7 @@
           "description": "使用 identity Position 保留比对单元的位置。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "文字 size=3（mm）、colour=\"black\"、family=\"mono\"、fontface=\"plain\"、alpha=1；tile 的 fill=\"grey95\"、cell_colour=NA、cell_linewidth=0.2 mm。text 且 overflow 不是 tile 时不接受显式 fill/cell_*；tile 专用几何不接受显式文字 size/family/fontface 或 overflow。"
         },
         {
@@ -1720,7 +1720,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1760,7 +1760,7 @@
           "description": "默认 hide；tile、hide 或 error。文字无法在最终物理单元中容纳时，tile 保留/绘制单元色块而省略文字，hide 仅省略文字，error 中止并要求增加图宽/高度或改字号。tile 表示已明确选择的显示降级，必须写入导出状态。"
         },
         {
-          "format": "positive integer / NULL",
+          "format": "正整数 / NULL",
           "description": "每显示行的最大对齐列数；NULL 不换行。按最小已显示对齐列作为起点，所有序列共享换行边界；不截断来源字符。"
         },
         {
@@ -1772,7 +1772,7 @@
           "description": "使用 identity Position 保留比对单元的位置。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "文字 size=3（mm）、colour=\"black\"、family=\"mono\"、fontface=\"plain\"、alpha=1；tile 的 fill=\"grey95\"、cell_colour=NA、cell_linewidth=0.2 mm。text 且 overflow 不是 tile 时不接受显式 fill/cell_*；tile 专用几何不接受显式文字 size/family/fontface 或 overflow。"
         },
         {
@@ -1780,7 +1780,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1816,7 +1816,7 @@
           "description": "真实字符单元表、函数或 NULL；在普通 ggplot 中 NULL 继承图级字符数据。可以是 as_ggchord_alignment/read_aligned_fasta 的结果，必须保留真实 symbol、alignment_column、来源和 gap 元数据。"
         },
         {
-          "format": "positive integer / NULL",
+          "format": "正整数 / NULL",
           "description": "每显示行的最大对齐列数；NULL 不换行。按最小已显示对齐列作为起点，所有序列共享换行边界；不截断来源字符。"
         },
         {
@@ -1828,7 +1828,7 @@
           "description": "使用 identity Position 保留比对单元的位置。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "文字 size=3（mm）、colour=\"black\"、family=\"mono\"、fontface=\"plain\"、alpha=1；tile 的 fill=\"grey95\"、cell_colour=NA、cell_linewidth=0.2 mm。text 且 overflow 不是 tile 时不接受显式 fill/cell_*；tile 专用几何不接受显式文字 size/family/fontface 或 overflow。"
         },
         {
@@ -1836,7 +1836,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 FALSE；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1888,7 +1888,7 @@
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。"
         },
         {
@@ -1896,7 +1896,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -1946,7 +1946,7 @@
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。"
         },
         {
@@ -1954,7 +1954,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -2003,7 +2003,7 @@
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。"
         },
         {
@@ -2011,7 +2011,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -2060,7 +2060,7 @@
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。"
         },
         {
@@ -2068,7 +2068,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -2117,7 +2117,7 @@
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。"
         },
         {
@@ -2125,7 +2125,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -2174,7 +2174,7 @@
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。"
         },
         {
@@ -2182,7 +2182,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -2231,7 +2231,7 @@
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。"
         },
         {
@@ -2239,7 +2239,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -2288,7 +2288,7 @@
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。"
         },
         {
@@ -2296,7 +2296,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -2345,7 +2345,7 @@
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。"
         },
         {
@@ -2353,7 +2353,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -2402,7 +2402,7 @@
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "所选几何的有效参数与固定视觉属性，以及已选 Stat 的明确参数。所有几何接受有效的 colour/fill/alpha/linewidth/linetype 通道；具体通道与宽度/基线/闭合规则见 Details。Stat 参数（例如 coverage 的 binwidth/windows）不会改变几何身份。未知参数、重复同名路由或不适用参数报错。"
         },
         {
@@ -2410,7 +2410,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {
@@ -2436,7 +2436,7 @@
       "intro": "为一个明确参考实例添加独立长度参照条。它说明所选源单位长度在最终图中的物理尺度，不是坐标轴 Scale，也不改变数据范围。\n\n比例尺给出一段已知的序列长度，可据此目测两个位置隔多远。核酸图和蛋白图的单位不同，比较前先读尺上的单位。",
       "arguments": [
         {
-          "format": "positive numeric(1)",
+          "format": "单个正数",
           "description": "参照条代表的源长度，单位沿用该参考的 bp/aa；必填，不能是转换后的画布长度。"
         },
         {
@@ -2456,15 +2456,15 @@
           "description": "NULL 生成 length 与源单位，例如“100 bp”；可提供自定义说明，数值长度仍由 length 决定。"
         },
         {
-          "format": "positive physical size",
+          "format": "正的物理尺寸",
           "description": "端帽或条带厚度，默认 1 mm。"
         },
         {
-          "format": "positive physical size",
+          "format": "正的物理尺寸",
           "description": "标注文字大小，默认 3 mm。"
         },
         {
-          "format": "colour",
+          "format": "颜色",
           "description": "参照线与文字的固定颜色，默认 black。"
         },
         {
@@ -2491,11 +2491,11 @@
           "description": "positive 或 negative，默认 positive；参考局部法向正/负侧。固定排版不接受 both，避免未决定的摆放。"
         },
         {
-          "format": "nonnegative physical size / flexible",
+          "format": "非负物理尺寸 / 灵活取值",
           "description": "默认 1 mm；文字锚点到目标锚点沿所选法向的距离，side 给符号。可按参考/实例配置。"
         },
         {
-          "format": "signed physical size / flexible",
+          "format": "带正负号的物理尺寸 / 灵活取值",
           "description": "默认 0 mm；沿正向参考路径的偏移，不改生物学源端点。"
         },
         {
@@ -2507,7 +2507,7 @@
           "description": "none 或 wrap，默认 none。固定策略不自动缩小文字；需允许自动缩小时使用明确的 repel 策略。"
         },
         {
-          "format": "positive integer / NULL",
+          "format": "正整数 / NULL",
           "description": "换行的最大字符数。fit=\"wrap\" 时 NULL 根据可用区域断行；fit=\"none\" 时显式 wrap 报错。"
         }
       ],
@@ -2542,11 +2542,11 @@
           "description": "positive、negative 或 both，默认 both；控制允许的局部法向区域，不能改变 strand。"
         },
         {
-          "format": "nonnegative physical size / flexible",
+          "format": "非负物理尺寸 / 灵活取值",
           "description": "默认 1 mm，目标锚点与文字区域的最小法向距离。"
         },
         {
-          "format": "nonnegative physical size",
+          "format": "非负物理尺寸",
           "description": "默认 1 mm，文字包围盒之间的最小净空；不能靠改变特征厚度提供空白。"
         },
         {
@@ -2554,15 +2554,15 @@
           "description": "选用 none、wrap、shrink 或 wrap_shrink。每个新区域均从原始文字及该区域的初始字号开始。"
         },
         {
-          "format": "positive integer / NULL",
+          "format": "正整数 / NULL",
           "description": "以字符数表示的首选行宽上限。物理空间不足时，避让排版可在 max_lines 内尝试更短的分行，保持单词完整。"
         },
         {
-          "format": "positive integer",
+          "format": "正整数",
           "description": "默认 2；换行后的最大行数，不接受截断后冒充完整内容。无法满足时产生受约束的排版失败/隐藏状态。"
         },
         {
-          "format": "positive physical size",
+          "format": "正的物理尺寸",
           "description": "默认 1.5 mm；shrink/wrap_shrink 时允许的最小文字尺寸。它不能高于用户明确的初始 size；其他 fit 下省略的默认不生效，显式提供 min_size 则报不适用参数错误。"
         },
         {
@@ -2593,7 +2593,7 @@
           "description": "消费统计输出的几何。只接受输入角色兼容的Geom；不通过默默取区间中点把输出改成点连接。"
         },
         {
-          "format": "Position名称或对象；默认\"identity\"",
+          "format": "Position 名称或对象",
           "description": "统计输出后的摆放。显式选择优先；本Stat默认identity，不隐式堆叠覆盖比例或区间前沿。"
         },
         {
@@ -2661,7 +2661,7 @@
           "description": "消费统计输出的几何。只接受输入角色兼容的Geom；不通过默默取区间中点把输出改成点连接。"
         },
         {
-          "format": "Position名称或对象；默认\"identity\"",
+          "format": "Position 名称或对象",
           "description": "统计输出后的摆放。显式选择优先；本Stat默认identity，不隐式堆叠覆盖比例或区间前沿。"
         },
         {
@@ -2721,7 +2721,7 @@
           "description": "消费统计输出的几何。只接受输入角色兼容的Geom；不通过默默取区间中点把输出改成点连接。"
         },
         {
-          "format": "Position名称或对象；默认\"identity\"",
+          "format": "Position 名称或对象",
           "description": "统计输出后的摆放。显式选择优先；本Stat默认identity，不隐式堆叠覆盖比例或区间前沿。"
         },
         {
@@ -2869,7 +2869,7 @@
           "description": "本Guide局部外观。支持axis.line、axis.ticks、axis.ticks.length、axis.text、axis.title等对应领域轴元素；覆盖共同theme_ggchord默认，不修改breaks或数值域。"
         },
         {
-          "format": "absolute grid unit / NULL",
+          "format": "绝对 grid 单位 / NULL",
           "description": "轴与参考路径之间的非负绝对 grid 单位。圆图默认 0，其余默认 0.8 毫米。"
         },
         {
@@ -3014,15 +3014,15 @@
       "intro": "将外部参考对象转换为唯一身份、完整长度和明确单位的序列表，为 ggchord(data=...) 或 geom_seq(data=...) 提供权威参考。它不读取注释范围来推断长度，也不决定显示顺序。",
       "arguments": [
         {
-          "format": "data.frame / named numeric / supported sequence object",
+          "format": "data.frame / 具名数值向量 / 支持的序列对象",
           "description": "包含完整参考长度的数据或明确命名的长度向量。序列对象可读取其已声明长度；区间注释不能用最大端点推算完整参考。"
         },
         {
-          "format": "named character / NULL",
+          "format": "具名字符向量 / NULL",
           "description": "规范角色名到输入列名的对应，例如 c(accver=\"chrom\", length=\"size\")。NULL 使用规范字段。重复目标、未知角色及不存在的输入列报错；不是 aes()。"
         },
         {
-          "format": "named numeric / NULL",
+          "format": "具名数值向量 / NULL",
           "description": "按参考 ID 提供完整长度，仅补足缺失的可靠长度；与已有非缺失长度冲突时报错。"
         },
         {
@@ -3049,11 +3049,11 @@
       "intro": "规范化区间、位点与切口，并保留源数据。",
       "arguments": [
         {
-          "format": "data.frame / GRanges / supported interval object",
+          "format": "data.frame / GRanges / 支持的区间对象",
           "description": "具有参考 ID 和区间的输入；可以保留已有 segments、父子关系和来源信息。"
         },
         {
-          "format": "named character / NULL",
+          "format": "具名字符向量 / NULL",
           "description": "规范角色名到输入列名的对应，例如 c(accver=\"chrom\",start=\"begin\")。NULL 使用规范字段。重复目标、未知角色及不存在的输入列报错；不是 aes()。"
         },
         {
@@ -3076,11 +3076,11 @@
       "intro": "将双端数据规范为点关系或区间关系。query/subject 身份和方向证据独立保留；输入是否为比对、簇关系或装饰关系不得仅由列名推断。",
       "arguments": [
         {
-          "format": "data.frame / supported paired-range object",
+          "format": "data.frame / 支持的双端区间对象",
           "description": "显式两端关系输入。两端参考和区间/点必须已经给出；不推断同源关系。"
         },
         {
-          "format": "named character / NULL",
+          "format": "具名字符向量 / NULL",
           "description": "规范角色名到输入列名的对应，例如 c(accver=\"chrom\",start=\"begin\")。NULL 使用规范字段。重复目标、未知角色及不存在的输入列报错；不是 aes()。"
         },
         {
@@ -3103,7 +3103,7 @@
       "intro": "把已经存在的字符对齐转成长表，并建立 alignment_column 与真实 source_position 的对应。此函数不执行比对、翻译或共识推断。",
       "arguments": [
         {
-          "format": "named character / data.frame",
+          "format": "具名字符向量 / data.frame",
           "description": "已对齐字符串，或 accver/sequence 表；每个显示行 ID 唯一，各字符串有相同正列数。"
         },
         {
@@ -3223,7 +3223,7 @@
       "intro": "提供稳定入口读取数据来源、转换、筛选和聚合记录，避免每个函数要求用户记住不同属性名。它不重新运行原始操作。",
       "arguments": [
         {
-          "format": "ggchord data result",
+          "format": "ggchord 数据结果",
           "description": "带显式来源列的数据框，或 ggchord 的数据表或数据集合。"
         },
         {
@@ -3472,7 +3472,7 @@
       "intro": "为每个明确源窗口建立局部参考，并共同裁剪容器中的全部具名观察集合。它改变数据域，因此不同于 Layout windows 或 Coord 视口。",
       "arguments": [
         {
-          "format": "ggchord_data / complete ggchord_import",
+          "format": "ggchord_data / 完整的 ggchord_import 对象",
           "description": "含完整参考及具名 features/links/tracks/alignments 的数据容器。"
         },
         {
@@ -3530,7 +3530,7 @@
       "intro": "提供一个可展开的 recipe：先按明确窗口 focus 数据，再生成独立的 Layout 声明。调用者能分别检查数据结果和显示安排。",
       "arguments": [
         {
-          "format": "ggchord_data / complete ggchord_import",
+          "format": "ggchord_data / 完整的 ggchord_import 对象",
           "description": "将被 focus 的规范数据容器。"
         },
         {
@@ -3542,11 +3542,11 @@
           "description": "传给 focus_ggchord_data() 的 trim/drop。"
         },
         {
-          "format": "numeric / named numeric",
-          "description": "每个局部参考的显示方向 +1/−1，支持灵活格式；不修改生物学 strand。"
+          "format": "±1，可按局部参考指定",
+          "description": "设置新局部参考的显示方向。例如，将两个窗口命名为 left 和 right，`c(right = -1)` 会翻转 right，left 保留 +1。无名向量按局部参考顺序匹配。命名时使用新窗口的标识；应用布局时会拒绝重复键和已经被窗口替代的全长参考名。"
         },
         {
-          "format": "numeric / absolute unit",
+          "format": "numeric / 绝对长度单位",
           "description": "同显示行内局部窗口之间的物理净空，默认 2 mm。"
         }
       ],
@@ -3580,11 +3580,11 @@
       "intro": "对真实目标字符执行明确的引物匹配，返回可绘制的区间。搜索命中是序列证据，不等于实验中已经验证的退火效率或扩增成功。",
       "arguments": [
         {
-          "format": "named character / data.frame",
+          "format": "具名字符向量 / data.frame",
           "description": "真实 DNA 字符或 accver/sequence 表；可提供 topology 元数据。"
         },
         {
-          "format": "named character / data.frame / NULL",
+          "format": "具名字符向量 / data.frame / NULL",
           "description": "自定义寡核苷酸，表含 sequence 和可选 primer_id/name；NULL 才使用 set 指定目录。"
         },
         {
@@ -3619,7 +3619,7 @@
       "intro": "在真实 DNA 中查找酶识别序列，并根据明确的识别规则计算已知切口。返回全部匹配与来源，显示筛选由独立函数完成。",
       "arguments": [
         {
-          "format": "named character / data.frame",
+          "format": "具名字符向量 / data.frame",
           "description": "真实前向 DNA 字符或 accver/sequence 表；支持明确 topology。"
         },
         {
@@ -3635,7 +3635,7 @@
           "description": "TRUE 可跨原点；NULL 采用输入拓扑，缺失时默认 linear 并记录。"
         },
         {
-          "format": "pattern database / NULL",
+          "format": "模式数据库 / NULL",
           "description": "NULL 使用明确版本的内置库；自定义数据库携带识别和切口证据，不联网更新。"
         },
         {
@@ -3697,11 +3697,11 @@
       "intro": "从真实序列和明确数据库寻找常见 Feature，输出可检查的注释证据。检测方法、遗传密码和筛选政策均显式，不由 Geom 或 Coord 触发。\n\n比较注释时，同名可以提供一条线索。先明确什么证据足以构成匹配，再检查结果实际列出了哪些特征 ID。",
       "arguments": [
         {
-          "format": "named character / data.frame",
+          "format": "具名字符向量 / data.frame",
           "description": "真实 DNA 来源字符，可附 topology 和明确 genetic_code。"
         },
         {
-          "format": "feature database / NULL",
+          "format": "特征数据库 / NULL",
           "description": "NULL 使用打包的明确版本数据库；自定义记录应说明 DNA/蛋白/已知参考注释证据类型。"
         },
         {
@@ -3721,7 +3721,7 @@
           "description": "可选 `\"dna\"`（默认）、`\"protein\"` 或 `\"reference\"`。参考模式返回与整条输入完全匹配的参考注释。"
         },
         {
-          "format": "integer / named integer / NULL",
+          "format": "integer / 具名整数向量 / NULL",
           "description": "蛋白模式需要在输入表或此参数中提供遗传密码表标识。"
         },
         {
@@ -3752,7 +3752,7 @@
           "description": "含 feature_id/accver/start/end/strand/phase 的 CDS 段表，或一个实体带 segments 和明确初始 phase/codon_start。必须先显式筛选 CDS。"
         },
         {
-          "format": "integer / named integer / NULL",
+          "format": "integer / 具名整数向量 / NULL",
           "description": "明确遗传密码表 ID，标量或按 feature_id 命名；保留与输入一致的声明。仅建坐标模型时可未知。"
         },
         {
@@ -3825,7 +3825,7 @@
           "description": "已验证 phase/分段顺序的 CDS 模型，每个模型必须有明确遗传密码表。"
         },
         {
-          "format": "named character / data.frame / DNAStringSet / RNAStringSet",
+          "format": "具名字符向量 / data.frame / DNAStringSet / RNAStringSet",
           "description": "完整前向来源字符；每个模型需要的源位置必须存在，不能由编码段或模型长度生成缺失字符。"
         },
         {
@@ -4002,11 +4002,11 @@
           "description": "本地文件路径或路径向量；允许明确的 glob 模式。展开后的文件顺序及每个文件的来源上下文进入报告。没有匹配项时报错，不从网络自动下载。"
         },
         {
-          "format": "named character / NULL",
+          "format": "具名字符向量 / NULL",
           "description": "原 query ID 到明确来源 ID 的映射；未指定的 ID 保留。"
         },
         {
-          "format": "named character / NULL",
+          "format": "具名字符向量 / NULL",
           "description": "原 target ID 到来源 ID 的映射。两端组装若重用同名 contig，应显式消歧。"
         },
         {
@@ -4041,11 +4041,11 @@
           "description": "现有 show-coords 可执行文件路径或命令名；使用固定、记录在报告中的解码参数，不运行新的比对。"
         },
         {
-          "format": "named character / NULL",
+          "format": "具名字符向量 / NULL",
           "description": "原 query ID 的明确来源重命名表。"
         },
         {
-          "format": "named character / NULL",
+          "format": "具名字符向量 / NULL",
           "description": "原 reference ID 的明确来源重命名表；规则同 read_chain()。"
         },
         {
@@ -4134,7 +4134,7 @@
           "description": "NULL 保留全部类型；显式向量筛选所需注释并记录筛选，不默认仅保留 CDS。"
         },
         {
-          "format": "named numeric / NULL",
+          "format": "具名数值向量 / NULL",
           "description": "缺少可靠完整长度时的显式补充，不能与已声明长度矛盾。"
         },
         {
@@ -4338,12 +4338,12 @@
           "description": "单元格为面板 ID，NA 为留白。同一 ID 必须形成连续矩形。NULL 在收到 panels 后以 ncol=ceiling(sqrt(n)) 的行优先近方形网格安排。"
         },
         {
-          "format": "正数标量 / 向量",
-          "description": "列宽权重。标量复制到所有列；向量长度必须等于列数。"
+          "format": "正数或正数向量",
+          "description": "按网格顺序给出列宽权重。"
         },
         {
-          "format": "正数标量 / 向量",
-          "description": "行高权重；规则与 widths 相同。"
+          "format": "正数或正数向量",
+          "description": "按网格顺序给出行高权重。"
         },
         {
           "format": "正整数或 NULL",
@@ -4614,19 +4614,19 @@
           "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 accver、完整 length、sequence_unit 或 topology。"
         },
         {
-          "format": "identity",
-          "description": "首版只接受 identity；完整参考不能由本层 Stat 重新汇总、分箱或估计。"
+          "format": "\"identity\" 或 StatIdentity 对象",
+          "description": "使用 `\"identity\"` 或 `ggplot2::StatIdentity`。每条选定的参考序列提供自己的完整长度。"
         },
         {
-          "format": "identity / position_feature_offset",
-          "description": "只调整本层骨架的可见位置；默认 identity，可用 position_feature_offset() 作物理法向偏移。此偏移不会移动参考框架或其他图层。"
+          "format": "恒等位置或 position_feature_offset()",
+          "description": "使用恒等位置可将骨架保留在原路径上，也可用 `position_feature_offset()` 沿局部法向移动可见骨架。"
         },
         {
-          "format": "named arguments",
+          "format": "具名参数",
           "description": "固定 colour/linewidth/linetype/alpha；band 可用 fill；double 可用相同边线样式。未知参数或对所选 geometry 不适用的 fill 等显式参数报错。"
         },
         {
-          "format": "grid arrow / NULL",
+          "format": "grid 箭头 / NULL",
           "description": "grid 箭头规格。传入 NULL 可显示无箭头单线。"
         },
         {
@@ -4634,7 +4634,7 @@
           "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
         },
         {
-          "format": "logical / named logical",
+          "format": "logical / 具名逻辑向量",
           "description": "默认 NA；NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
         },
         {

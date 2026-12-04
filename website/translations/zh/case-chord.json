@@ -1,10 +1,10 @@
 {
-  "source_sha256": "1b4cc1db05cd005e324c43735db40e9ccd786d7a2f5172cde4bfde2ad846cb60",
+  "source_sha256": "5d803c2320f13ae89343c42b280f20ca5ec7555313198684e5ce470a9693ba68",
   "blocks": {
     "0": {
-      "source_sha256": "55999dea44e963c41e2bc8741f7384dac1e9f6f1e82f29e39274901dd44a8831",
+      "source_sha256": "cfad7b031c1165085c288b492439db01ab513ddbe51d3b1e46473e70d7250249",
       "status": "reviewed",
-      "translation": "一段比对如果能看到两侧的序列和基因，就更容易解读。这幅图把四个完整基因组放在一个圆周上。挑一条有颜色的骨架，找一条接到它上面的连带，沿着带子找到另一端；再回到第一端，看看附近有没有基因箭头。读图时遇到的这三种图形来自三张不同的表，下面依照绘图的次序逐一说明。\n"
+      "translation": "一段比对如果能看到两侧的序列和基因，就更容易解读。这幅图把四个完整基因组放在一个圆周上。挑一条有颜色的骨架，找一条接到它上面的连带，沿着带子找到另一端；再回到第一端，看看附近有没有基因箭头。读图时遇到的这三种图形来自三张不同的表，下面依照绘图的次序逐一说明。 第一次读这种图，可以先到[双序列弦图](chord.md#draw)沿一条连带找出两端，再回到完整图中看十二条带的分布。\n"
     },
     "1": {
       "source_sha256": "dd5a0537027191eebb56271f21bff01dc60b3a39c0b493c333ec8e3ffbd755de",
@@ -12,9 +12,9 @@
       "translation": "## 识别四条参考及其 CDS {#inputs}\n"
     },
     "2": {
-      "source_sha256": "097c83b4efe7e3c3207f854dcd038120830b606f9cc1b118111b9e9c5bf590d4",
+      "source_sha256": "2e98c9bab63c6586c0e5b159964e9dc7bf621434a9c4d7c9dcbd668085deda10",
       "status": "reviewed",
-      "translation": "脚本读取 `flagship_comparison_example$chord`，绘出四条完整参考、12 条 HSP 和 20 条 CDS。来源筛选保留长度至少 900 bp 且一致性至少 75% 的 HSP，再从每对序列中选取最长的至多三条。选中的 CDS 保留原始链向。\n"
+      "translation": "脚本读取 `flagship_comparison_example$chord`，绘出四条完整参考、12 段局部比对（HSP）和 20 段编码序列（CDS）。来源筛选保留长度至少 900 bp 且一致性至少 75% 的 HSP，再从每对序列中选取最长的至多三条。选中的 CDS 保留原始链向。\n"
     },
     "3": {
       "source_sha256": "c3ec59aa3190a40f0e46cc71957ac9633f5512b19e5aea7f9b638028a64b09a0",

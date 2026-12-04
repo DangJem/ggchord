@@ -1,8 +1,8 @@
-An alignment between two genomes is easier to interpret when you can also see the sequence on either side of it. This figure puts four complete genomes around a circle. Choose one coloured backbone, find a ribbon that touches it and trace its other end. Then return to the first end and look for a neighbouring gene arrow. Those three visible parts come from three different tables, introduced below in the order the figure uses them.
+An alignment between two genomes is easier to interpret when you can also see the sequence on either side of it. This figure puts four complete genomes around a circle. Choose one coloured backbone, find a ribbon that touches it and trace its other end. Then return to the first end and look for a neighbouring gene arrow. Those three visible parts come from three different tables, introduced below in the order the figure uses them. New to these marks? The [two-sequence chord lesson](chord.md#draw) lets you follow one ribbon before looking for twelve in the complete figure.
 
 ## Identify the four references and their CDS {#inputs}
 
-The script reads `flagship_comparison_example$chord`. It draws four complete reference lengths, 12 HSPs and 20 CDS. The source selection kept HSPs at least 900 bp long with identity of at least 75%, then selected up to three of the longest for each pair. Each selected CDS retains its source strand.
+The script reads `flagship_comparison_example$chord`. It draws four complete reference lengths, 12 local alignment records (HSPs) and 20 protein-coding intervals (CDS). The source selection kept HSPs at least 900 bp long with identity of at least 75%, then selected up to three of the longest for each pair. Each selected CDS retains its source strand.
 
 The backbone table gives each complete length. The links and CDS use those same accession names. The code gives every CDS a key made from accession, start, end and strand. The arrow and its name share that key, even when another CDS has the same annotation.
 

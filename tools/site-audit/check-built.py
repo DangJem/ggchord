@@ -79,6 +79,21 @@ def numbered_link(anchor):
     number = text(anchor.find('./span[@class="rail-number"]')).strip()
     return number, text(anchor).strip().removeprefix(number).strip()
 
+def local_section_label(n, lang):
+    if lang=='zh':
+        digits = '零一二三四五六七八九'
+        tens, ones = divmod(n, 10)
+        if n>=100:
+            return f'{n}、'
+        return ((digits[tens] if tens>1 else '')+('十' if tens else '')+
+                (digits[ones] if ones else '')+'、')
+    label = ''
+    for value,token in ((1000,'M'),(900,'CM'),(500,'D'),(400,'CD'),(100,'C'),(90,'XC'),
+                        (50,'L'),(40,'XL'),(10,'X'),(9,'IX'),(5,'V'),(4,'IV'),(1,'I')):
+        count,n = divmod(n,value)
+        label += token*count
+    return label+'.'
+
 
 def check_article_directories(doc, main_content, rel, lang, local, navigation, pages, require):
     layouts = styled(doc, 'doc-layout')
@@ -97,8 +112,12 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
         require(level<=3,rel+': article headings must stop at H3')
         counters[level] += 1
         counters[level+1:] = [0]*(6-level)
-        prefix = [] if '.' in page_number else [page_number]
-        number = '.'.join(prefix+[str(n) for n in counters[2:level+1] if n])
+        if local in ('index.html','reference/index.html'):
+            number = '.'.join([page_number]+[str(n) for n in counters[2:level+1] if n])
+        elif level==2:
+            number = local_section_label(counters[level], lang)
+        else:
+            number = ('（%d）' if lang=='zh' else '(%d)') % counters[level]
         require(heading.get('id') and numbered_link(heading)[0]==number,
                 rel+': heading number or anchor differs at '+str(heading.get('id')))
     if local == 'index.html':
@@ -513,6 +532,7 @@ def main():
             rows = table.findall('./tbody/tr')
             if not rows:
                 continue
+            numeric_columns = 0
             for i in range(max(map(len,rows))):
                 cells = [row[i] for row in rows if len(row)>i]
                 values = [text(cell).strip() for cell in cells if text(cell).strip() not in {'','NA','N/A','—'}]
@@ -522,17 +542,36 @@ def main():
                 numeric = not identifier and bool(values) and all(re.fullmatch(
                     r'[+−-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?%?',v) for v in values)
                 expected_alignment = 'numeric' if numeric else 'text-cell'
+                numeric_columns += int(numeric)
                 require(all(h.get('scope')=='col' for h in headers if h.tag=='th'),
                         f'{rel}: column {i+1} has a header without a column scope')
                 require(all(expected_alignment in c.get('class','').split() and
                             'text-align' not in c.get('style','') and c.get('align') is None for c in cells+headers),
                         f'{rel}: inconsistent table alignment in column {i+1}')
+            require(('record-table' in table.get('class','').split())==bool(numeric_columns),
+                    rel+': record-table alignment does not match its columns')
         if local in canonical_topics:
             members = families[path.stem]
             shared = path.stem in shared_articles
             entry_attr = 'data-api-signature' if shared else 'data-api'
             entries = {node.get(entry_attr):node for node in main_content.iter() if node.get(entry_attr)}
             require(list(entries)==members,rel+': functions differ from their family or appear out of order')
+            defaults = {}
+            for dl in styled(main_content,'reference-arguments','dl'):
+                for term,definition in zip(dl.findall('dt'),dl.findall('dd')):
+                    keys = {text(node) for node in styled(term,'argument-anchor','code')}
+                    for line in styled(definition,'argument-default','p'):
+                        for name in line.get('data-functions','').split():
+                            for key in line.get('data-parameters','').split():
+                                require(key in keys and (name,key) not in defaults,rel+': misplaced default for '+key)
+                                value = api.get(name,{}).get('defaults',{}).get(key)
+                                printed = text(line).strip()
+                                require(value is not None and printed.endswith(
+                                    (('默认值 ' if lang=='zh' else 'Default ')+value) if value else
+                                    ('无默认值' if lang=='zh' else 'No default')),rel+': incorrect default for '+name+' '+key)
+                                defaults[name,key] = value
+            require(set(defaults)=={(name,key) for name in members for key in api[name]['defaults'] if key!='...'},
+                    rel+': incomplete per-parameter default lookup')
             scope = main_content
             if shared:
                 articles = main_content.findall(f'.//div[@data-api-article="{path.stem}"]')

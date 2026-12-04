@@ -137,7 +137,15 @@ heading_label <- function(h) {
   is_number <- xml2::xml_attr(parts,'class') %in% 'rail-number'
   trimws(paste(xml2::xml_text(parts[!is_number]), collapse=''))
 }
-article_outline <- function(main, page_number) {
+section_label <- function(n, lang) {
+  if (lang == 'en') return(paste0(as.character(utils::as.roman(n)), '.'))
+  digits <- c('一','二','三','四','五','六','七','八','九')
+  if (n < 10L) return(paste0(digits[n], '、'))
+  if (n < 100L) return(paste0(if (n >= 20L) digits[n %/% 10L], '十',
+                              if (n %% 10L) digits[n %% 10L], '、'))
+  paste0(n, '、')
+}
+article_outline <- function(main, page_number, lang) {
   headings <- xml2::xml_find_all(main, './/*[self::h2 or self::h3 or self::h4 or self::h5 or self::h6]')
   levels <- as.integer(sub('h', '', xml2::xml_name(headings)))
   counters <- integer(6L)
@@ -147,7 +155,11 @@ article_outline <- function(main, page_number) {
     counters[level] <- counters[level] + 1L
     if (level < 6L) counters[(level+1L):6L] <- 0L
     path <- counters[2L:level]
-    numbers[i] <- paste(c(if (!grepl('.', page_number, fixed=TRUE)) page_number, path[path>0L]), collapse='.')
+    numbers[i] <- if (page_number %in% page_numbers[c('index','reference')]) {
+      paste(c(page_number, path[path>0L]), collapse='.')
+    } else if (level == 2L) section_label(counters[level], lang) else {
+      sprintf(if (lang=='zh') '（%d）' else '(%d)', counters[level])
+    }
     if (is.na(xml2::xml_attr(headings[[i]],'id')))
       xml2::xml_set_attr(headings[[i]],'id',paste0('article-heading-',i))
   }
@@ -168,7 +180,7 @@ landing_outline <- function(group, lang) {
     rmarkdown::pandoc_convert(source, from='markdown', to='html5', output=converted)
     main <- xml2::xml_find_first(xml2::read_html(converted),'//body')
   }
-  article_outline(main,page_numbers[[page$slug]])
+  article_outline(main,page_numbers[[page$slug]],lang)
 }
 for(lang in c('en','zh')) {
  nav_text <- lapply(navigation_ui, `[[`, lang)
@@ -421,7 +433,7 @@ for(lang in c('en','zh')) {
   }
   # The outline, visible headings and solo-chapter dropdown use identical labels.
   xml2::xml_remove(xml2::xml_find_all(layout,'./aside'))
-  outline <- article_outline(main,page_number)
+  outline <- article_outline(main,page_number,lang)
   if(relative != 'index.html' && nrow(outline))
     add_rail('page-nav',nav_text$on_this_page,paste0('<ul>',outline_links(outline),'</ul>'))
   mark_heading <- function(node, number) {
@@ -549,6 +561,7 @@ for(lang in c('en','zh')) {
   for(table in xml2::xml_find_all(main,'.//table')) {
     rows <- xml2::xml_find_all(table,'./tbody/tr')
     if(!length(rows)) next
+    has_numeric <- FALSE
     n <- max(vapply(rows,function(row) length(xml2::xml_children(row)),integer(1)))
     for(i in seq_len(n)) {
       cells <- xml2::xml_find_all(table,paste0('./tbody/tr/*[self::td or self::th][',i,']'))
@@ -560,6 +573,7 @@ for(lang in c('en','zh')) {
         tolower(xml2::xml_text(headers))))
       numeric <- !identifier && length(values) && all(grepl(
         '^[+−-]?((([0-9]{1,3}(,[0-9]{3})+|[0-9]+)([.][0-9]+)?)|[.][0-9]+)([eE][+-]?[0-9]+)?%?$', values))
+      has_numeric <- has_numeric || numeric
       for(cell in c(headers,cells)) {
         style <- xml2::xml_attr(cell,'style')
         if (!is.na(style)) {
@@ -572,6 +586,8 @@ for(lang in c('en','zh')) {
           if(numeric) 'numeric' else 'text-cell')))
       }
     }
+    if (has_numeric) xml2::xml_set_attr(table, 'class',
+      trimws(paste(xml2::xml_attr(table,'class') %||% '', 'record-table')))
   }
   for(output in xml2::xml_find_all(main,'.//*[contains(@class,"data-output")]')) {
     xml2::xml_set_attr(output,'tabindex','0')

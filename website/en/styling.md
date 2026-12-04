@@ -1,19 +1,21 @@
-Suppose you see a green shape in a figure. Does green identify a gene's strand, or does it mean two sequences match closely? A colour only answers that question when you know which layer supplied it and how to read its key. Here the genes have two strand categories and the matches have numerical identities of 95% and 80%. We can give each its own colour rule.
+Suppose you see a green shape in a figure. Does it identify the class of a feature, or the strength of a match? First draw one layer twice so you can tell what the colour represents. Then add a second kind of observation and give each layer its own legend.
 
-## Label the selected observations {#styles}
+## Read one colour rule {#categories}
 
-The gene rows contain their labels, `g1` and `g2`, as feature IDs. Naming the coding layer lets the label layer find the exact arrow for each ID. Follow each label to the corresponding gene.
-
-{{example:chord-scoped-colours}}
-
-## Give each fill its own meaning {#categories}
-
-Here `scale_for()` gives the gene layer a two-strand key and the ribbon layer a continuous identity key. Compare the two arrow fills with their strand symbols and the two ribbon fills with their percentages.
-
-To see what a colour mapping itself changes, set aside the two-sequence comparison and draw three intervals on a single reference R. All three now share one feature layer. The first plot gives all three one fixed fill. The second maps their types, gene and repeat, to a named palette. Their positions stay the same.
+Start with three intervals on a reference called R. All three belong to the same feature layer. The first plot gives every interval a fixed fill, so colour alone cannot tell you which interval is a gene.
 
 {{example:fixed-features}}
 
+In the next plot the positions stay the same. Now the fill is mapped to the `type` column. The two genes share a colour and the repeat has another. The legend lets a reader recover the category by looking at the mark.
+
 {{example:category-fill}}
+
+## Label two kinds of observations and read their keys {#styles}
+
+Return to two sequences, A and B. The gene arrows carry a biological strand, while the ribbons carry a percentage identity, here 95% or 80%. Look at a gene name first. Its feature ID, `g1` or `g2`, links the name to a particular arrow. Now read the arrow's fill against the strand key. For a ribbon, use the identity key instead.
+
+{{example:chord-scoped-colours}}
+
+The code names the gene and ribbon layers. Each `scale_for()` points at one named layer, so strand categories can have two distinct colours and identity can vary along a continuous scale. The same reader can now recover both types of observation from the same figure.
 
 Next, change [sequence order and display direction](multi-sequence-layout.md) while retaining these data meanings.

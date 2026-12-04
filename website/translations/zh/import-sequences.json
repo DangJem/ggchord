@@ -1,5 +1,5 @@
 {
-  "source_sha256": "fb4ff8d144c1f5dd6053d01b60241d5d232d03ba60d59e7a88f2f0de48005a47",
+  "source_sha256": "73b33a750238fe40ef9d52962ae49aaf35d28abdcb6ce6b4f4854ca7528fd4c7",
   "blocks": {
     "0": {
       "source_sha256": "0e28c5e1761b04deffc62e94b5438f6a87b19f96619cdf8e5f48f183fff20d9b",
@@ -12,9 +12,9 @@
       "translation": "## 识别注释所属的参考 {#gff3}\n"
     },
     "2": {
-      "source_sha256": "0188d180290b02cdeac30d0883bf1c31db49960f82211d4201eecd24c505dd56",
+      "source_sha256": "c0fd35a41667d2b696b065e131cdf036f736e8634ca1744c232c1274e61d1687",
       "status": "reviewed",
-      "translation": "随包 GFF3 文件第 7 行是第一条 CDS。可将第九列中的标识符与输出的特征 ID 对照。区间端点、正链和相位 0 均可在原文和输出中找到。\n"
+      "translation": "GFF3 用表格记录序列注释。编码序列（CDS）是基因中用于编码蛋白质的部分。随包文件第 7 行是其中第一条 CDS。可将第九列中的标识符与输出的特征 ID 对照。区间端点、正链和相位 0 均可在原文和输出中找到。\n"
     },
     "5": {
       "source_sha256": "691e0ae15f5f2a04c5a077076ba6bfac1aecfea39b0596262ea056dc61bee102",
@@ -32,41 +32,56 @@
       "translation": "下面摘出随包 pUC19 FASTA 的标题行和前 16 个碱基。`read_fasta_lengths()` 读取整个文件，指定碱基对为单位后，得到标识 pUC19.dna 和长度 2,686 bp。后续步骤若需要碱基字符，可指定 `keep_sequence = TRUE`。与其他文件连接前请核对标题中的标识符。\n"
     },
     "10": {
+      "source_sha256": "3e29d88f287e49ac7b8e44b61bf258195e38f32ba54f2887783afeb5e95930a6",
+      "status": "reviewed",
+      "translation": "## 把读出的注释放回它所属的参考序列 {#file-to-plot}\n"
+    },
+    "11": {
+      "source_sha256": "e7db4209d362404f266042775359dce1af3a295e4d1f8d399695e7eb725964fc",
+      "status": "reviewed",
+      "translation": "前面两个文件来自不同的分子。FASTA 中的 pUC19 长 2,686 bp，这个长度不能拿来画 MT108731.1 上的特征。GFF3 的文件头给出了它自己的完整范围，即 `##sequence-region MT108731.1 1 64323`。用这个名称和全长画尺子，再让读取器只取 CDS 行，交给基因图层。\n"
+    },
+    "13": {
+      "source_sha256": "967112c422b947d44987666dd936fd8c068513ffa5167874f7398f3fef4613a5",
+      "status": "reviewed",
+      "translation": "在约 13,000 bp 的地方找一支箭头。它从 13,064 延伸到 14,554，与前面打印的记录相符。文件里的八条 CDS 都落在这条参考上。换自己的 GFF3 时，把 `file` 换成实际路径，从文件头或与之配套的 FASTA 取得每条参考的名称和全长。若标识对不上，应先核对两个文件描述的参考及其版本。\n"
+    },
+    "14": {
       "source_sha256": "7b144cb18522d4c57ccc3be5f2c2bfa8b0d2a2fb36753f836db481333cb91b6a",
       "status": "reviewed",
       "translation": "## 选择能保留来源语义的读取方法 {#formats}\n"
     },
-    "11": {
+    "15": {
       "source_sha256": "b8943222c1e2da5651132c6c49c328cbc738589d3efec1d138b935a9f5e8511d",
       "status": "reviewed",
       "translation": "| 来源 | 取出的内容 | 核对事项 |\n"
     },
-    "12": {
+    "16": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "13": {
+    "17": {
       "source_sha256": "cbd417c840560ae7d72f1caf0cce6f9284f6de268f1d75c3d08b8774b5865cca",
       "status": "reviewed",
       "translation": "| GFF3 | [特征行](../../man/read_gff3.Rd) | 父级标识、链向与阅读框相位。未知链向保留未知。 |\n"
     },
-    "14": {
+    "18": {
       "source_sha256": "97f5d7d0529433937eaa771859933c1bf9d039f0ebfc043c630764d11e08dfcc",
       "status": "reviewed",
       "translation": "| GenBank | [序列字典和注释](../../man/read_genbank.Rd) | 通过可选 Biopython 解码器取得 `sequences` 和 `features$annotation`，留意分段位置。 |\n"
     },
-    "15": {
+    "19": {
       "source_sha256": "911e96eee3acb6017dc88b6854d0954c3b3d36567870916f579b3f268571f9c0",
       "status": "reviewed",
       "translation": "| BED | [特征区间](../../man/read_bed.Rd) | 文件中的左闭右开区间转为一基闭区间，BED12 的分块信息继续保留。 |\n"
     },
-    "16": {
+    "20": {
       "source_sha256": "28fc3be76df3ca05be3a28af0b6c3dd05b00ffb67d6851c86432c888ce7648ee",
       "status": "reviewed",
       "translation": "| VCF | [变异与来源字典](../../man/read_vcf.Rd) | 可选的 VariantAnnotation 读取器保留参考等位跨度和替代等位记录。检查字典中缺失的全长以及未定位记录。 |\n"
     },
-    "17": {
+    "21": {
       "source_sha256": "ca28d7a409e0e63860c3170fb9865b37be43b2b95bed55cc1c29f7f1939535fe",
       "status": "reviewed",
       "translation": "将标识与[参考表](data.md#fields)核对，再进入[局部编码窗口](projection.md)或[完整圆图](circular.md)。\n"

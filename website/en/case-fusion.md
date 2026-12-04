@@ -1,4 +1,4 @@
-Imagine spotting a match in a four-genome overview and asking, “What is actually written near that location?” You would first isolate the matched pair, then narrow the range to the surrounding genes, then read a few bases from one coding sequence. This figure puts those steps on one page. Panels A–C help you find the pair; D, E and F progressively narrow the question until the first 60 bases of the selected coding sequence can be read.
+Imagine spotting a match in a four-genome overview and asking, “What is actually written near that location?” You would first isolate the matched pair, then narrow the range to the surrounding genes, then read a few bases from one coding sequence. This figure puts those steps on one page. Panels A–C help you find the pair; D, E and F progressively narrow the question until the first 60 bases of the selected coding sequence can be read. To see why a band between panels needs its own data, [connect two small panels with one interval pair](fusion.md#adapt) before following the six views in this figure.
 
 ## Choose the six views of the study {#inputs}
 

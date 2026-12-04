@@ -1,4 +1,4 @@
-How many local matches were actually supplied for a particular pair of genomes? This figure uses the horizontal axis to choose a query and the vertical axis to choose its subject. Four references on each axis make sixteen cells. Each supplied local alignment (HSP) draws one segment in exactly one cell. The numbers printed inside the cells let you check what you see, including where several segments are close enough to overlap.
+How many local matches were actually supplied for a particular pair of genomes? This figure uses the horizontal axis to choose a query and the vertical axis to choose its subject. Four references on each axis make sixteen cells. Each supplied local alignment (HSP) draws one segment in exactly one cell. The numbers printed inside the cells let you check what you see, including where several segments are close enough to overlap. If a cell is hard to interpret, [read the two endpoints of a single segment](dotplot.md#draw) before comparing counts across this matrix.
 
 ## Keep one row for each alignment {#inputs}
 

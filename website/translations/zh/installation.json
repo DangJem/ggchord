@@ -1,5 +1,5 @@
 {
-  "source_sha256": "07ebbc0dd5054e553c403c33e389b88eb3dc6bca86c5e425d62cff1406c70879",
+  "source_sha256": "28413d5df90840de807cce3e228d5b8bd0e9cff190d4b798d5f271f841a45076",
   "blocks": {
     "0": {
       "source_sha256": "b2b9279fb75402ebb45aca682cb11d4ffd8601f824bec5f23f18502cf5dc9e2a",
@@ -26,37 +26,52 @@
       "status": "reviewed",
       "translation": "若本机已有 0.50.0 分支，也可在其包目录内运行 `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)`。\n"
     },
-    "11": {
+    "8": {
+      "source_sha256": "cce80b40f1c32bf9a5f77099ecf6d691c872476cb41296f79011f7b23f61a8f9",
+      "status": "reviewed",
+      "translation": "第一张图只需载入 `ggchord`。后面的部分课程会用 `library(dplyr)` 挑选或分组记录。如果读到这些课程时 R 提示没有 dplyr，先运行一次 `install.packages(\"dplyr\")`，再运行该示例。每个完整示例都会在开头载入它用到的包。\n"
+    },
+    "12": {
       "source_sha256": "84ca942c9c403e9f238e80c8026f80c782f84c83b3a9d5a64e4d760ed1cbb37b",
       "status": "reviewed",
       "translation": "## 运行第一张图 {#layers}\n"
     },
-    "12": {
+    "13": {
       "source_sha256": "fe1aaeeb827b8d0497ee4157755737d0265a06a0f48314d7cb1ca259c3991da7",
       "status": "reviewed",
       "translation": "将示例复制到新的 R 会话。A 长 100 bp，B 长 80 bp。第二张表给出两段区间的四个边界。最后一行显示保存在 `comparison` 中的图。\n"
     },
     "14": {
+      "source_sha256": "5a3d83572508ef413be960e4d0c48a6bbff6c9143d1be5a1cc8a161e54b4fc9e",
+      "status": "reviewed",
+      "translation": "可以从上到下读这段代码。`library(ggchord)` 让这次 R 会话可以使用绘图函数。`<-` 给结果取名字，这里的 `reference` 是全长表，`hit` 保存一条匹配。在 `data.frame()` 里，每个具名参数构成一列。`c(100, 80)` 中的两个数依次属于 A 和 B。绘图语句中的每个 `+` 都把后面一项加到同一张图上。运行整个代码块，包括末尾显示成图的那一行。\n"
+    },
+    "16": {
       "source_sha256": "59e0168ddada864a43e36633e61789cae2ea2aab9c5743c0a6d40a241d98677a",
       "status": "reviewed",
       "translation": "沿连带从 A 的 20–40 bp 找到 B 的 30–50 bp。两端各含 21 个碱基，弧线则延伸到各自参考序列的末端。\n"
     },
-    "16": {
+    "17": {
+      "source_sha256": "6f248fcf2e9fb0d9cffe9e0bb0c1b67e9d0ff9862a5e53bdb12c3a5258f29da3",
+      "status": "reviewed",
+      "translation": "可以只把 `qend` 从 40 改为 50，再运行整个代码块。连带在 A 上现在覆盖 31 个碱基，在 B 上仍覆盖 21 个。这是可以动手修改的教学记录；阅读真实比对时，两端的坐标都应从文件中取得。\n"
+    },
+    "19": {
       "source_sha256": "069489a5d3f979150e1c7faf427f5b30c41c70522fe6e50f32e939991ff6cda8",
       "status": "reviewed",
       "translation": "## 保存这张图 {#layouts}\n"
     },
-    "17": {
-      "source_sha256": "f83becc7485debbb089a93acdb63dd4a3e3c4383fae63d60fbadc2011663047b",
+    "20": {
+      "source_sha256": "66feb612cac0ebfc7da23d7a3ae9cc2235d16849ceb7e67db914ab22e0b3652b",
       "status": "reviewed",
-      "translation": "在同一会话运行下列代码，PDF 将写入当前工作目录。可按稿件要求修改路径和尺寸。[输出指南](output.md)说明怎样在实际尺寸下测量标签和边距。\n"
+      "translation": "在同一会话运行下列代码，PDF 将写入当前工作目录，可以运行 `getwd()` 查看目录在哪。可按稿件要求修改路径和尺寸。[输出指南](output.md)说明怎样在实际尺寸下测量标签和边距。\n"
     },
-    "19": {
+    "22": {
       "source_sha256": "3437613ae9db37899353c48ed2ce71d257b69c88d26f73d4d7207b16e405db89",
       "status": "reviewed",
       "translation": "## 选择下一种图形 {#choose}\n"
     },
-    "20": {
+    "23": {
       "source_sha256": "aac65915acf609512cdf5573f03a4fd60ba82a021eba15e0f908e9e6c438fd8e",
       "status": "reviewed",
       "translation": "从[两条骨架](chord.md#backbones)逐步搭建多序列图，绘制[单序列圆图](circular.md)，在[比对点图](dotplot.md)上检查匹配，或用 [Fusion](fusion.md)连接总览图和详图。手头已有文件时，可以从[数据与机制](formats.md)开始。\n"
