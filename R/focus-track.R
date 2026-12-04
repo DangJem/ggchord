@@ -47,43 +47,87 @@ focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary 
     ": split origin-crossing intervals explicitly before linear window selection")
   windows <- ggchord_explicit_focus_loci(seq_data, loci, 0, caller)
   source <- ggchord_focus_source(seq_data)
-  pieces <- list(); lineage <- integer()
-  for (i in seq_len(nrow(data))) for (j in which(windows$.source_accver == ids[i])) {
-    lo <- windows$.focus_start[j]; hi <- windows$.focus_end[j]
-    a <- if (type == "point") data$pos[i] else data$start[i]
-    b <- if (type == "point") a else data$end[i]
-    keep <- if (boundary == "drop") a >= lo && b <= hi else b >= lo && a <= hi
-    if (!keep) next
-    row <- data[i, , drop = FALSE]
-    row$accver <- windows$.output_accver[j]
-    row$.source_accver <- ggchord_focus_original(row, ".source_accver", source$accver[at[i]])
-    row$.source_row <- ggchord_focus_original(row, ".source_row", i)
-    row$.source_origin <- source$origin[at[i]] + lo - 1
+  start <- if (type == "point") data$pos else data$start
+  end <- if (type == "point") start else data$end
+  hits <- ggchord_track_window_hits(at, start, end, match(windows$.source_accver, seq_data$accver),
+    windows$.focus_start, windows$.focus_end, boundary)
+  lineage <- hits$input
+  out <- data[lineage, , drop = FALSE]
+  if (length(lineage)) {
+    lo <- windows$.focus_start[hits$window]
+    hi <- unname(windows$.focus_end[hits$window])
+    origin <- source$origin[at[lineage]]
+    a <- start[lineage]
+    b <- end[lineage]
+    out$accver <- windows$.output_accver[hits$window]
+    out$.source_accver <- ggchord_track_source_values(out[[".source_accver"]], source$accver[at[lineage]])
+    out$.source_row <- ggchord_track_source_values(out[[".source_row"]], lineage)
+    out$.source_origin <- origin + lo - 1
     if (type == "point") {
-      row$.source_pos <- ggchord_focus_original(row, ".source_pos", a + source$origin[at[i]] - 1)
-      row$pos <- a - lo + 1
+      out$.source_pos <- ggchord_track_source_values(out[[".source_pos"]], a + origin - 1)
+      out$pos <- a - lo + 1
     } else {
-      row$.source_start <- ggchord_focus_original(row, ".source_start", a + source$origin[at[i]] - 1)
-      row$.source_end <- ggchord_focus_original(row, ".source_end", b + source$origin[at[i]] - 1)
-      row$start <- max(a, lo) - lo + 1; row$end <- min(b, hi) - lo + 1
-      row$.truncated_left <- isTRUE(row[[".truncated_left"]]) || a < lo
-      row$.truncated_right <- isTRUE(row[[".truncated_right"]]) || b > hi
+      out$.source_start <- ggchord_track_source_values(out[[".source_start"]], a + origin - 1)
+      out$.source_end <- ggchord_track_source_values(out[[".source_end"]], b + origin - 1)
+      out$start <- pmax(a, lo) - lo + 1
+      out$end <- pmin(b, hi) - lo + 1
+      out$.truncated_left <- ggchord_track_truncated(out[[".truncated_left"]]) | a < lo
+      out$.truncated_right <- ggchord_track_truncated(out[[".truncated_right"]]) | b > hi
     }
-    pieces[[length(pieces) + 1L]] <- row
-    lineage <- c(lineage, i)
   }
-  out <- if (length(pieces)) ggchord_rbind_fill(pieces) else data[0, , drop = FALSE]
   rownames(out) <- NULL
   attr(out, "ggchord_track_focus") <- list(type = type, input_rows = nrow(data),
     output_input_rows = lineage, omitted_rows = setdiff(seq_len(nrow(data)), lineage),
     windows = windows, source_focus = attr(data, "ggchord_track_focus"))
-  out$source_accver <- out$.source_accver %||% character()
-  if (type == "point") out$source_position <- out$.source_pos %||% numeric()
+  out$source_accver <- out[[".source_accver"]] %||% character()
+  if (type == "point") out$source_position <- out[[".source_pos"]] %||% numeric()
   else {
-    out$source_start <- out$.source_start %||% numeric()
-    out$source_end <- out$.source_end %||% numeric()
+    out$source_start <- out[[".source_start"]] %||% numeric()
+    out$source_end <- out[[".source_end"]] %||% numeric()
   }
   ggchord_attach_data_report(out, "focus_ggchord_track", inputs = data_report(data),
     lineage = data.frame(output_row = seq_along(lineage), input_row = lineage),
     metadata = attr(out, "ggchord_track_focus"))
+}
+
+# Locate candidate spans in the sorted observations of each reference. The
+# prefix maximum keeps intervals that start earlier but reach into a window.
+ggchord_track_window_hits <- function(ref, start, end, window_ref, lower, upper, boundary) {
+  rows <- split(seq_along(ref), ref)
+  windows <- split(seq_along(window_ref), window_ref)
+  members <- vector("list", length(window_ref))
+  for (key in intersect(names(rows), names(windows))) {
+    i <- rows[[key]]
+    i <- i[order(start[i], method = "radix")]
+    j <- windows[[key]]
+    starts <- start[i]
+    last <- findInterval(upper[j], starts)
+    lower_index <- if (boundary == "drop") starts else cummax(end[i])
+    first <- findInterval(lower[j], lower_index, left.open = TRUE) + 1L
+    for (k in which(first <= last)) {
+      candidates <- i[seq.int(first[k], last[k])]
+      w <- j[k]
+      keep <- if (boundary == "drop") end[candidates] <= upper[w] else end[candidates] >= lower[w]
+      members[[w]] <- candidates[keep]
+    }
+  }
+  input <- as.integer(unlist(members, use.names = FALSE))
+  window <- rep.int(seq_along(members), lengths(members))
+  # Public outputs preserve the input row, then the caller's window order.
+  sorted <- order(input, window, method = "radix")
+  list(input = input[sorted], window = window[sorted])
+}
+
+# Preserve the earliest finite source coordinate from a previously focused table.
+ggchord_track_source_values <- function(previous, fallback) {
+  if (!is.numeric(previous)) return(fallback)
+  keep <- is.finite(previous)
+  if (all(keep)) return(previous)
+  if (!any(keep)) return(fallback)
+  fallback[keep] <- previous[keep]
+  fallback
+}
+
+ggchord_track_truncated <- function(previous) {
+  if (is.logical(previous)) previous %in% TRUE else FALSE
 }
