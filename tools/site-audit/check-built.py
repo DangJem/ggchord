@@ -794,7 +794,7 @@ def main():
                         numbered_link(card.find(f'./h2[@id="{anchor_id}"]'))[1]==item['title'][lang],
                         rel+': missing or incorrect homepage group heading '+anchor_id)
                 for key,preview in zip(keys,pictures):
-                    case_links = styled(preview,'home-case','a')
+                    case_links = styled(preview if len(keys)>1 else card.find('h2'),'home-case','a')
                     links_to_figure = styled(preview,'figure-link','a')
                     require(len(case_links)==len(links_to_figure)==1,rel+': preview needs distinct case and full figure links')
                     if not (case_links and links_to_figure and key in previews):
@@ -803,14 +803,13 @@ def main():
                     ids = example_cases.get(case,[])
                     anchor = links_to_figure[0]
                     require(case_links[0].get('href')==anchor.get('data-code-url')==case and
-                            text(case_links[0])==home['figure_labels']['case'][lang] and
-                            text(anchor.find('span'))==home['figure_labels']['full'][lang] and len(ids)==1 and
+                            text(case_links[0])==(home['figure_titles'][key][lang] if len(keys)>1 else item['title'][lang]) and
+                            anchor.get('aria-label')==home['figure_labels']['full'][lang]+' ('+home['figure_titles'][key][lang]+')' and len(ids)==1 and
                             destination(rel,anchor.get('href',''))==('assets/handbook/'+ids[0]+'.png',''),
                             rel+': homepage expanded image does not match case script for '+key)
                     title = home['figure_titles'][key][lang]
-                    img = anchor.find('img')
-                    require(img is not None and img.get('alt')==title and
-                            text(preview.find('./figcaption/strong')).strip()==title,rel+': wrong homepage figure title '+key)
+                    img = anchor.find('.//img')
+                    require(img is not None and img.get('alt')==title,rel+': wrong homepage figure title '+key)
                     original = ROOT/previews[key]['file']
                     served = site/'assets'/original.name
                     require(served.is_file() and digest(served)==digest(original),rel+': homepage preview differs from source '+key)

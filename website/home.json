@@ -5,8 +5,8 @@
       "en": "Visualize genome annotations and sequence alignments with ggchord"
     },
     "description": {
-      "zh": "ggchord 是基于 ggplot2 的 R 包。你可以比较多条序列的对应区段，在环形图上标注基因、叠加定量轨道，也可以把总览图中的一个区间连到它的局部详图。",
-      "en": "ggchord is an R package built on ggplot2. Compare aligned regions across sequences, show genes and quantitative tracks on a circular map, or connect a region in an overview to its detailed view."
+      "zh": "ggchord 基于 ggplot2，可绘制弦图、质粒圆图和比对点图，并将总览连接到局部详图。",
+      "en": "Built on ggplot2, ggchord draws chord, circular and dot plots and connects overviews to detailed views."
     },
     "actions": [
       {
@@ -73,8 +73,8 @@
         "en": "Multi-sequence relationships"
       },
       "purpose": {
-        "zh": "比较基因组或基因簇，查看注释位置与区间之间的连接。",
-        "en": "Compare genomes or gene clusters through annotations and interval relationships."
+        "zh": "用圆弧、平行行、辐条和双列比较参考序列之间的区间关系。",
+        "en": "Read the same interval relationships across arcs, parallel rows, spokes and columns."
       },
       "figures": [
         "homechord",
@@ -90,8 +90,8 @@
         "en": "Single-sequence circular maps"
       },
       "purpose": {
-        "zh": "沿一条环形序列组织特征、名称与定量轨道。",
-        "en": "Organize features, labels and quantitative tracks around one circular sequence."
+        "zh": "沿 pUC19 质粒圆环定位基因和限制性切口。",
+        "en": "Locate genes and restriction sites around the pUC19 plasmid."
       },
       "figures": [
         "homecircular"
@@ -104,8 +104,8 @@
         "en": "Alignment dot plots"
       },
       "purpose": {
-        "zh": "在两条坐标轴上查看序列比对区段、方向与一致性。",
-        "en": "Inspect aligned intervals, direction and identity on two sequence axes."
+        "zh": "在四条参考序列的矩阵中比较比对区间与方向。",
+        "en": "Read alignment position and direction in a matrix of four reference sequences."
       },
       "figures": [
         "homedotplot"
@@ -118,8 +118,8 @@
         "en": "Fusion composition"
       },
       "purpose": {
-        "zh": "组合弦图、共线性图、径向视图和局部细节，用真实区间连接独立面板。",
-        "en": "Combine Chord, Collinear, radial and detailed views, connecting independent panels through real intervals."
+        "zh": "从基因组总览中的一段比对，逐步放大到单个碱基。",
+        "en": "Follow an aligned region from the genome overview to individual bases."
       },
       "figures": [
         "homefusion"

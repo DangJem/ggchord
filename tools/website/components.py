@@ -71,33 +71,43 @@ def manual_home(lang, base):
     case_label = content['figure_labels']['case'][lang]
     full_label = content['figure_labels']['full'][lang]
 
-    def picture(key):
+    def case_link(case, title):
+        label = escape(f"{title} · {case_label}", quote=True)
+        return f'<a class="home-case" href="{escape(case)}" aria-label="{label}">{escape(title)}</a>'
+
+    def picture(key, show_caption):
         row = previews[key]
         case = complete_figures[row['full']]['page']
         complete = case_figure(case.removesuffix('.html'))
         title = content['figure_titles'][key][lang]
         width = round(row['width'] * row['dpi'])
         height = round(row['height'] * row['dpi'])
+        left, top, right, bottom = row['preview_box']
+        w, h = right - left, bottom - top
+        viewport = (f'--art-ratio:{w/h:.8f};--art-width:{100*width/w:.6f}%;'
+                    f'--art-left:{-100*left/w:.6f}%;--art-top:{-100*top/h:.6f}%')
+        caption = f'<figcaption>{case_link(case, title)}</figcaption>' if show_caption else ''
+        label = escape(f"{full_label} ({title})", quote=True)
         return (
-            '<figure class="home-preview">'
-            f'<figcaption><strong>{escape(title)}</strong><a class="home-case" href="{escape(case)}" '
-            f'aria-label="{escape(f"{case_label} ({title})")}">{escape(case_label)}</a></figcaption>'
+            f'<figure class="home-preview">{caption}'
             f'<a class="figure-link" href="{base}/handbook/{complete}.png" data-code-url="{escape(case)}" '
-            f'aria-label="{escape(f"{full_label} ({title})")}">'
-            f'<img src="{base}/{key}.png" alt="{escape(title)}" '
-            f'width="{width}" height="{height}" loading="lazy" decoding="async">'
-            f'<span>{escape(full_label)}</span></a></figure>'
+            f'aria-label="{label}" title="{label}">'
+            f'<span class="home-art-frame" style="{viewport}"><img src="{base}/{key}.png" alt="{escape(title)}" '
+            f'width="{width}" height="{height}" loading="lazy" decoding="async"></span>'
+            '<span class="home-enlarge" aria-hidden="true">⤢</span></a></figure>'
         )
 
     cards = []
     for module in content['modules']:
-        title = escape(module['title'][lang])
+        title = module['title'][lang]
         purpose = escape(module['purpose'][lang])
         slug = escape(module['slug'])
-        art = ''.join(picture(key) for key in module['figures'])
+        keys = module['figures']
+        heading = escape(title) if len(keys) > 1 else case_link(complete_figures[previews[keys[0]]['full']]['page'], title)
+        art = ''.join(picture(key, len(keys) > 1) for key in keys)
         cards.append(
             f'<section class="home-module" data-module="{slug}" aria-labelledby="home-{slug}">'
-            f'<h2 id="home-{slug}">{title}</h2><p class="home-purpose">{purpose}</p>'
+            f'<h2 id="home-{slug}">{heading}</h2><p class="home-purpose">{purpose}</p>'
             f'<div class="home-module-art">{art}</div></section>'
         )
 

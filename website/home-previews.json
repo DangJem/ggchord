@@ -8,7 +8,13 @@
     "dpi": 160,
     "file": "man/figures/homechord.png",
     "full": "flagchord",
-    "source": "Existing source-backed examples; display-only preview, never cropped; original geometry input records retained; reduced annotation text/legends documented in generator."
+    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "preview_box": [
+      127,
+      70,
+      717,
+      657
+    ]
   },
   {
     "id": "homecollinear",
@@ -19,7 +25,13 @@
     "dpi": 160,
     "file": "man/figures/homecollinear.png",
     "full": "flaglinear",
-    "source": "Existing source-backed examples; display-only preview, never cropped; original geometry input records retained; reduced annotation text/legends documented in generator."
+    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "preview_box": [
+      120,
+      182,
+      800,
+      554
+    ]
   },
   {
     "id": "homeradial",
@@ -30,7 +42,13 @@
     "dpi": 160,
     "file": "man/figures/homeradial.png",
     "full": "flagradial",
-    "source": "Existing source-backed examples; display-only preview, never cropped; original geometry input records retained; reduced annotation text/legends documented in generator."
+    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "preview_box": [
+      44,
+      128,
+      733,
+      599
+    ]
   },
   {
     "id": "homesankey",
@@ -41,7 +59,13 @@
     "dpi": 160,
     "file": "man/figures/homesankey.png",
     "full": "flagsankey",
-    "source": "Existing source-backed examples; display-only preview, never cropped; original geometry input records retained; reduced annotation text/legends documented in generator."
+    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "preview_box": [
+      74,
+      38,
+      723,
+      703
+    ]
   },
   {
     "id": "homecircular",
@@ -52,7 +76,13 @@
     "dpi": 160,
     "file": "man/figures/homecircular.png",
     "full": "completepuc",
-    "source": "Existing source-backed examples; display-only preview, never cropped; original geometry input records retained; reduced annotation text/legends documented in generator."
+    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "preview_box": [
+      44,
+      56,
+      916,
+      776
+    ]
   },
   {
     "id": "homedotplot",
@@ -63,7 +93,13 @@
     "dpi": 160,
     "file": "man/figures/homedotplot.png",
     "full": "flagdotplot",
-    "source": "Existing source-backed examples; display-only preview, never cropped; original geometry input records retained; reduced annotation text/legends documented in generator."
+    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "preview_box": [
+      39,
+      4,
+      1001,
+      827
+    ]
   },
   {
     "id": "homefusion",
@@ -74,6 +110,12 @@
     "dpi": 160,
     "file": "man/figures/homefusion.png",
     "full": "flagfusion",
-    "source": "Shared six-panel flagship; original HSPs and CDS retained. The second CDS on E lower sequence supplies 60 verified coding bases in F; registered source-window and nucleotide magnification use exact source intervals. No image cropping."
+    "source": "Shared six-panel flagship; original HSPs and CDS retained. The second CDS on E lower sequence supplies 60 verified coding bases in F; registered source-window and nucleotide magnification use exact source intervals. No image cropping.",
+    "preview_box": [
+      30,
+      10,
+      1577,
+      1592
+    ]
   }
 ]

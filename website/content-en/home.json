@@ -4,7 +4,7 @@
       "en": "Visualize genome annotations and sequence alignments with ggchord"
     },
     "description": {
-      "en": "ggchord is an R package built on ggplot2. Compare aligned regions across sequences, show genes and quantitative tracks on a circular map, or connect a region in an overview to its detailed view."
+      "en": "Built on ggplot2, ggchord draws chord, circular and dot plots and connects overviews to detailed views."
     },
     "actions": [
       {
@@ -59,7 +59,7 @@
         "en": "Multi-sequence relationships"
       },
       "purpose": {
-        "en": "Compare genomes or gene clusters through annotations and interval relationships."
+        "en": "Read the same interval relationships across arcs, parallel rows, spokes and columns."
       },
       "figures": [
         "homechord",
@@ -74,7 +74,7 @@
         "en": "Single-sequence circular maps"
       },
       "purpose": {
-        "en": "Organize features, labels and quantitative tracks around one circular sequence."
+        "en": "Locate genes and restriction sites around the pUC19 plasmid."
       },
       "figures": [
         "homecircular"
@@ -86,7 +86,7 @@
         "en": "Alignment dot plots"
       },
       "purpose": {
-        "en": "Inspect aligned intervals, direction and identity on two sequence axes."
+        "en": "Read alignment position and direction in a matrix of four reference sequences."
       },
       "figures": [
         "homedotplot"
@@ -98,7 +98,7 @@
         "en": "Fusion composition"
       },
       "purpose": {
-        "en": "Combine Chord, Collinear, radial and detailed views, connecting independent panels through real intervals."
+        "en": "Follow an aligned region from the genome overview to individual bases."
       },
       "figures": [
         "homefusion"

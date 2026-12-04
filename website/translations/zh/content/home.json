@@ -1,5 +1,5 @@
 {
-  "source_sha256": "bbabec1db0b180e23baebf2b07ccd2f80da97e20595e737e97b2bb665ab709f0",
+  "source_sha256": "3838f01d2dbc66b7f484cd73f61a5afed5d7392c37e95c33f3188bf50853f318",
   "strings": {
     "hero/title": {
       "source_sha256": "d8e4f4495c03286ef18d463414f6e3f6a7ea4a5bb5cc2b36cb796d5650c86936",
@@ -7,9 +7,9 @@
       "translation": "用 ggchord 绘制基因组注释图与序列比对图"
     },
     "hero/description": {
-      "source_sha256": "eb4e2398d4ab38cdd90f665e4ee39bb33cbeba8067b4c1fcedc5e5c96f796f54",
+      "source_sha256": "9fa9694831a93fe71a2ea82dea0dd7316158ed73fd9aa8c3a23933903d06e090",
       "status": "reviewed",
-      "translation": "ggchord 是基于 ggplot2 的 R 包。你可以比较多条序列的对应区段，在环形图上标注基因、叠加定量轨道，也可以把总览图中的一个区间连到它的局部详图。"
+      "translation": "ggchord 基于 ggplot2，可绘制弦图、质粒圆图和比对点图，并将总览连接到局部详图。"
     },
     "hero/actions/0/label": {
       "source_sha256": "61e8d44ad423a4a0951b21b9d11440a1c23a881fe79335c367f63be251c64800",
@@ -72,9 +72,9 @@
       "translation": "多序列关系"
     },
     "modules/0/purpose": {
-      "source_sha256": "6291393b8315512412fe6ee024a869913cb8552b757157e8ce3010b12d3ba08c",
+      "source_sha256": "f2f746b758b85ccffb90714f3981eeeaea99c3ecb696ed35fbe6ef5059186a7d",
       "status": "reviewed",
-      "translation": "比较基因组或基因簇，查看注释位置与区间之间的连接。"
+      "translation": "用圆弧、平行行、辐条和双列比较参考序列之间的区间关系。"
     },
     "modules/1/title": {
       "source_sha256": "8e89ea00d8a295af5d9641c6854745b0022a45268e5f0a89b3be758226ca26d7",
@@ -82,9 +82,9 @@
       "translation": "单序列圆图"
     },
     "modules/1/purpose": {
-      "source_sha256": "2fd2c65e64d6d75a43e2a217e88bb8d836f1b5f877dfb7b8dcb800ec367d8f8c",
+      "source_sha256": "0773b23b17ba2932f8afa58b90be096de4777ce51129aca147df1abee84c7d73",
       "status": "reviewed",
-      "translation": "沿一条环形序列组织特征、名称与定量轨道。"
+      "translation": "沿 pUC19 质粒圆环定位基因和限制性切口。"
     },
     "modules/2/title": {
       "source_sha256": "ba6f8f110ee920a34b17d4f370dc6ff64f2a93582960c86a192b40461cff5c02",
@@ -92,9 +92,9 @@
       "translation": "序列比对点图"
     },
     "modules/2/purpose": {
-      "source_sha256": "61afa9ad36afe47a2b740533b375609f9effc8631ed0da4724b308cbf98f7f98",
+      "source_sha256": "1f4bb7d488e6e13d31d748a3b208f1cc697ef15c0a4c715c475110c685880816",
       "status": "reviewed",
-      "translation": "在两条坐标轴上查看序列比对区段、方向与一致性。"
+      "translation": "在四条参考序列的矩阵中比较比对区间与方向。"
     },
     "modules/3/title": {
       "source_sha256": "383bf6010be40ff367e47e827a80780107dc23a52dc81b7ff1d5519eb10716f8",
@@ -102,9 +102,9 @@
       "translation": "Fusion 多视图组合"
     },
     "modules/3/purpose": {
-      "source_sha256": "4972cfc189daf5040a246b073dc17a7db9c4ef6aea21c1409e4444a1a25f42f1",
+      "source_sha256": "e24fdd9ea09b2be10232da0421cc1dd6f05f5523dab7282c672eaa0f21fe2b75",
       "status": "reviewed",
-      "translation": "组合弦图、共线性图、径向视图和局部细节，用真实区间连接独立面板。"
+      "translation": "从基因组总览中的一段比对，逐步放大到单个碱基。"
     }
   }
 }
