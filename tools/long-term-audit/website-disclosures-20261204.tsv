@@ -1,0 +1,253 @@
+language	canonical_page	type	closed_member_rules	closed_example_groups	indexed_examples_in_closed_groups	old_indexed_example_fragments	open_r_inputs	open_console_outputs	open_signatures	open_navigation	closed_navigation
+en	404.html	handbook-and-utility	0	0	0		0	0	0	2	47
+en	LICENSE-text.html	handbook-and-utility	0	0	0		0	1	0	2	47
+en	LICENSE.html	handbook-and-utility	0	0	0		0	0	0	2	47
+en	about.html	handbook-and-utility	0	0	0		0	0	0	3	47
+en	annotations.html	handbook-and-utility	0	0	0		3	1	0	4	46
+en	authors.html	handbook-and-utility	0	0	0		0	1	0	3	47
+en	case-chord.html	handbook-and-utility	0	0	0		5	1	0	4	46
+en	case-circular.html	handbook-and-utility	0	0	0		5	1	0	4	46
+en	case-collinear.html	handbook-and-utility	0	0	0		5	1	0	4	46
+en	case-dotplot.html	handbook-and-utility	0	0	0		5	1	0	4	46
+en	case-fusion.html	handbook-and-utility	0	0	0		5	1	0	4	46
+en	case-radial.html	handbook-and-utility	0	0	0		5	1	0	4	46
+en	case-sankey.html	handbook-and-utility	0	0	0		5	1	0	4	46
+en	chord-features.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	chord.html	handbook-and-utility	0	0	0		3	0	0	4	46
+en	circular-cuts.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	circular-density.html	handbook-and-utility	0	0	0		2	1	0	4	46
+en	circular-intervals.html	handbook-and-utility	0	0	0		3	1	0	4	46
+en	circular.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	collinear.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	coordinates-identity.html	handbook-and-utility	0	0	0		2	1	0	4	46
+en	data.html	handbook-and-utility	0	0	0		1	1	0	4	46
+en	diagnostics.html	handbook-and-utility	0	0	0		3	2	0	4	46
+en	dotplot-axes.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	dotplot-evidence.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	dotplot-matrix.html	handbook-and-utility	0	0	0		1	0	0	4	46
+en	dotplot.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	evidence-operations.html	handbook-and-utility	0	0	0		3	3	0	4	46
+en	formats.html	handbook-and-utility	0	0	0		0	0	0	3	47
+en	fusion-characters.html	handbook-and-utility	0	0	0		5	3	0	4	46
+en	fusion-magnification.html	handbook-and-utility	0	0	0		4	0	0	4	46
+en	fusion-panels-guides.html	handbook-and-utility	0	0	0		2	1	0	4	46
+en	fusion-source-links.html	handbook-and-utility	0	0	0		1	0	0	4	46
+en	fusion.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	gallery.html	handbook-and-utility	0	0	0		0	0	0	3	47
+en	import-relations.html	handbook-and-utility	0	0	0		3	6	0	4	46
+en	import-sequences.html	handbook-and-utility	0	0	0		3	3	0	4	46
+en	import-signals.html	handbook-and-utility	0	0	0		4	3	0	4	46
+en	index.html	handbook-and-utility	0	0	0		0	0	0	0	19
+en	installation.html	handbook-and-utility	0	0	0		4	0	0	3	47
+en	layer-grammar.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	meet-ggchord.html	handbook-and-utility	0	0	0		0	0	0	2	48
+en	migration.html	handbook-and-utility	0	0	0		0	0	0	2	47
+en	multi-sequence-layout.html	handbook-and-utility	0	0	0		4	1	0	4	46
+en	multi-sequence-links.html	handbook-and-utility	0	0	0		3	0	0	4	46
+en	multi-sequence-views.html	handbook-and-utility	0	0	0		5	0	0	4	46
+en	output.html	handbook-and-utility	0	0	0		1	0	0	4	46
+en	parameters.html	handbook-and-utility	0	0	0		6	2	0	4	46
+en	plasmid-blue.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	plasmid-cambia.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	plasmid-cas.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	plasmid-catalog.html	handbook-and-utility	0	0	0		0	0	0	4	46
+en	plasmid-donr.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	plasmid-duet.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	plasmid-earley.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	plasmid-pbr.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	plasmid-pcdna.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	plasmid-pet.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	plasmid-psb.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	plasmid-tre.html	handbook-and-utility	0	0	0		3	1	0	5	45
+en	plasmid-tripz.html	handbook-and-utility	0	0	0		4	1	0	5	45
+en	projection.html	handbook-and-utility	0	0	0		4	4	0	4	46
+en	radial-synteny.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	residue-positions.html	handbook-and-utility	0	0	0		4	4	0	4	46
+en	sankey.html	handbook-and-utility	0	0	0		2	0	0	4	46
+en	styling.html	handbook-and-utility	0	0	0		4	0	0	4	46
+en	tracks.html	handbook-and-utility	0	0	0		3	0	0	4	46
+en	reference/annotation_seq_scalebar.html	reference	0	0	0		1	0	1	4	46
+en	reference/as_ggchord_seq.html	reference	1	1	1	as_ggchord_link-ref-examples	4	4	0	4	46
+en	reference/build_ggchord_cds.html	reference	1	0	0		3	3	0	4	46
+en	reference/coord_chord.html	reference	0	0	0		1	0	1	4	46
+en	reference/coord_circular.html	reference	0	0	0		1	0	1	4	46
+en	reference/coord_collinear.html	reference	0	0	0		1	0	1	4	46
+en	reference/coord_dotplot.html	reference	0	0	0		1	0	1	4	46
+en	reference/coord_radial_synteny.html	reference	0	0	0		1	0	1	4	46
+en	reference/coord_sankey.html	reference	0	0	0		1	0	1	4	46
+en	reference/export_ggchord_layout.html	reference	1	1	2	diagnose_ggchord-ref-examples measure_ggchord_layout-ref-examples	7	7	0	4	46
+en	reference/facet_null.html	reference	1	1	1	example-facet_null	3	0	0	4	46
+en	reference/filter_ggchord_links.html	reference	1	1	2	merge_ggchord_links-ref-examples link_ggchord_clusters-ref-examples	6	6	0	4	46
+en	reference/find_common_features.html	reference	0	0	0		1	1	1	4	46
+en	reference/find_ggchord_loci.html	reference	1	1	2	focus_ggchord_track-ref-examples segment_ggchord_data-ref-examples	6	5	0	4	46
+en	reference/find_restriction_sites.html	reference	1	1	1	filter_restriction_sites-ref-examples	3	3	0	4	46
+en	reference/fusion_magnify_auto.html	reference	0	0	0		5	2	0	4	46
+en	reference/geom_alignment_segment.html	reference	0	0	0		1	0	1	4	46
+en	reference/geom_feature.html	reference	0	1	4	geom_gene-ref-examples geom_primer-ref-examples geom_seq_region-ref-examples shape_feature-ref-examples	11	2	0	4	46
+en	reference/geom_feature_label.html	reference	0	1	2	geom_gene_label-ref-examples geom_primer_label-ref-examples	6	1	0	4	46
+en	reference/geom_link_line.html	reference	0	0	0		1	0	1	4	46
+en	reference/geom_link_ribbon.html	reference	0	0	0		5	2	0	4	46
+en	reference/geom_residue.html	reference	1	1	2	geom_residue_text-ref-examples geom_residue_tile-ref-examples	6	3	0	4	46
+en	reference/geom_seq.html	reference	0	0	0		3	0	0	4	46
+en	reference/geom_seq_break.html	reference	0	0	0		2	1	1	4	46
+en	reference/geom_seq_label.html	reference	0	0	0		2	0	0	4	46
+en	reference/geom_track.html	reference	0	1	7	example-geom_track geom_track_point-ref-examples geom_track_path-ref-examples geom_track_step-ref-examples geom_track_col-ref-examples geom_track_area-ref-examples geom_track_tile-ref-examples	10	0	0	4	46
+en	reference/ggchord.html	reference	0	0	0		1	0	1	4	46
+en	reference/ggchord_data.html	reference	0	0	0		3	3	1	4	46
+en	reference/ggchord_fusion.html	reference	0	0	0		1	0	1	4	46
+en	reference/guide_seq_axis.html	reference	1	0	0		3	0	0	4	46
+en	reference/index.html	reference	0	0	0		0	0	0	3	47
+en	reference/layer_id.html	reference	1	1	1	auto_id-ref-examples	3	0	0	4	46
+en	reference/layout_annotations.html	reference	0	0	0		3	1	1	4	46
+en	reference/layout_dotplot.html	reference	0	0	0		1	0	1	4	46
+en	reference/layout_fusion.html	reference	0	0	0		2	0	0	4	46
+en	reference/layout_label_fixed.html	reference	1	0	0		2	0	0	4	46
+en	reference/layout_sequences.html	reference	1	1	1	suggest_sequence_layout-ref-examples	2	1	0	4	46
+en	reference/layout_track.html	reference	1	0	0		2	0	0	4	46
+en	reference/pal_ggchord.html	reference	0	1	6	example-pal_ggchord pal_strand-ref-examples pal_feature_type-ref-examples pal_plasmid-ref-examples pal_link_pident-ref-examples pal_signal-ref-examples	9	9	0	4	46
+en	reference/position_feature_offset.html	reference	1	1	9	example-position_feature_offset position_feature_by_category-ref-examples position_feature_follow-ref-examples position_feature_by_strand-ref-examples position_plasmid_inside-ref-examples position_plasmid_outside-ref-examples position_reading_frames-ref-examples position_site_spread-ref-examples position_link_endpoints-ref-examples	15	3	0	4	46
+en	reference/primer_catalog.html	reference	1	0	0		3	3	0	4	46
+en	reference/project_ggchord_features.html	reference	1	1	1	project_ggchord_links-ref-examples	2	2	0	4	46
+en	reference/read_bed.html	reference	1	1	2	read_bedpe-ref-examples read_bigwig-ref-examples	4	4	0	4	46
+en	reference/read_blast.html	reference	1	1	3	read_paf-ref-examples read_chain-ref-examples read_delta-ref-examples	5	5	0	4	46
+en	reference/read_fasta_lengths.html	reference	1	0	0		2	2	0	4	46
+en	reference/read_genbank.html	reference	1	1	2	read_feature_relations-ref-examples read_signature_matches-ref-examples	4	4	0	4	46
+en	reference/read_vcf.html	reference	0	0	0		1	1	1	4	46
+en	reference/register_ggchord_alignment.html	reference	1	0	0		3	2	0	4	46
+en	reference/scale_colour_ggchord.html	reference	1	1	4	scale_fill_ggchord-ref-examples scale_fill_plasmid-ref-examples scale_colour_link_pident-ref-examples scale_colour_signal-ref-examples	6	0	0	4	46
+en	reference/scale_colour_sequence.html	reference	1	1	1	scale_fill_feature_type-ref-examples	4	0	0	4	46
+en	reference/scale_fill_residue.html	reference	0	0	0		2	1	1	4	46
+en	reference/scale_for.html	reference	0	0	0		2	1	1	4	46
+en	reference/scale_seq_continuous.html	reference	0	0	0		1	0	1	4	46
+en	reference/scales_ggchord.html	reference	0	0	0		2	0	1	4	46
+en	reference/stat_coverage.html	reference	0	0	0		1	0	1	4	46
+en	reference/theme_ggchord.html	reference	1	1	3	example-theme_ggchord theme_ggchord_publication-ref-examples theme_ggchord_plasmid-ref-examples	5	0	0	4	46
+en	reference/track_limits.html	reference	0	0	0		3	1	1	4	46
+en	reference/validate_ggchord_data.html	reference	1	1	2	validate_ggchord_hierarchy-ref-examples clean_ggchord_data-ref-examples	4	4	0	4	46
+en	reference/view_ggchord.html	reference	1	1	1	render_policy-ref-examples	3	1	0	4	46
+zh	404.html	handbook-and-utility	0	0	0		0	0	0	2	47
+zh	LICENSE-text.html	handbook-and-utility	0	0	0		0	1	0	2	47
+zh	LICENSE.html	handbook-and-utility	0	0	0		0	0	0	2	47
+zh	about.html	handbook-and-utility	0	0	0		0	0	0	3	47
+zh	annotations.html	handbook-and-utility	0	0	0		3	1	0	4	46
+zh	authors.html	handbook-and-utility	0	0	0		0	1	0	3	47
+zh	case-chord.html	handbook-and-utility	0	0	0		5	1	0	4	46
+zh	case-circular.html	handbook-and-utility	0	0	0		5	1	0	4	46
+zh	case-collinear.html	handbook-and-utility	0	0	0		5	1	0	4	46
+zh	case-dotplot.html	handbook-and-utility	0	0	0		5	1	0	4	46
+zh	case-fusion.html	handbook-and-utility	0	0	0		5	1	0	4	46
+zh	case-radial.html	handbook-and-utility	0	0	0		5	1	0	4	46
+zh	case-sankey.html	handbook-and-utility	0	0	0		5	1	0	4	46
+zh	chord-features.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	chord.html	handbook-and-utility	0	0	0		3	0	0	4	46
+zh	circular-cuts.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	circular-density.html	handbook-and-utility	0	0	0		2	1	0	4	46
+zh	circular-intervals.html	handbook-and-utility	0	0	0		3	1	0	4	46
+zh	circular.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	collinear.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	coordinates-identity.html	handbook-and-utility	0	0	0		2	1	0	4	46
+zh	data.html	handbook-and-utility	0	0	0		1	1	0	4	46
+zh	diagnostics.html	handbook-and-utility	0	0	0		3	2	0	4	46
+zh	dotplot-axes.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	dotplot-evidence.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	dotplot-matrix.html	handbook-and-utility	0	0	0		1	0	0	4	46
+zh	dotplot.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	evidence-operations.html	handbook-and-utility	0	0	0		3	3	0	4	46
+zh	formats.html	handbook-and-utility	0	0	0		0	0	0	3	47
+zh	fusion-characters.html	handbook-and-utility	0	0	0		5	3	0	4	46
+zh	fusion-magnification.html	handbook-and-utility	0	0	0		4	0	0	4	46
+zh	fusion-panels-guides.html	handbook-and-utility	0	0	0		2	1	0	4	46
+zh	fusion-source-links.html	handbook-and-utility	0	0	0		1	0	0	4	46
+zh	fusion.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	gallery.html	handbook-and-utility	0	0	0		0	0	0	3	47
+zh	import-relations.html	handbook-and-utility	0	0	0		3	6	0	4	46
+zh	import-sequences.html	handbook-and-utility	0	0	0		3	3	0	4	46
+zh	import-signals.html	handbook-and-utility	0	0	0		4	3	0	4	46
+zh	index.html	handbook-and-utility	0	0	0		0	0	0	0	19
+zh	installation.html	handbook-and-utility	0	0	0		4	0	0	3	47
+zh	layer-grammar.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	meet-ggchord.html	handbook-and-utility	0	0	0		0	0	0	2	48
+zh	migration.html	handbook-and-utility	0	0	0		0	0	0	2	47
+zh	multi-sequence-layout.html	handbook-and-utility	0	0	0		4	1	0	4	46
+zh	multi-sequence-links.html	handbook-and-utility	0	0	0		3	0	0	4	46
+zh	multi-sequence-views.html	handbook-and-utility	0	0	0		5	0	0	4	46
+zh	output.html	handbook-and-utility	0	0	0		1	0	0	4	46
+zh	parameters.html	handbook-and-utility	0	0	0		6	2	0	4	46
+zh	plasmid-blue.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	plasmid-cambia.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	plasmid-cas.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	plasmid-catalog.html	handbook-and-utility	0	0	0		0	0	0	4	46
+zh	plasmid-donr.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	plasmid-duet.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	plasmid-earley.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	plasmid-pbr.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	plasmid-pcdna.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	plasmid-pet.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	plasmid-psb.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	plasmid-tre.html	handbook-and-utility	0	0	0		3	1	0	5	45
+zh	plasmid-tripz.html	handbook-and-utility	0	0	0		4	1	0	5	45
+zh	projection.html	handbook-and-utility	0	0	0		4	4	0	4	46
+zh	radial-synteny.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	residue-positions.html	handbook-and-utility	0	0	0		4	4	0	4	46
+zh	sankey.html	handbook-and-utility	0	0	0		2	0	0	4	46
+zh	styling.html	handbook-and-utility	0	0	0		4	0	0	4	46
+zh	tracks.html	handbook-and-utility	0	0	0		3	0	0	4	46
+zh	reference/annotation_seq_scalebar.html	reference	0	0	0		1	0	1	4	46
+zh	reference/as_ggchord_seq.html	reference	1	1	1	as_ggchord_link-ref-examples	4	4	0	4	46
+zh	reference/build_ggchord_cds.html	reference	1	0	0		3	3	0	4	46
+zh	reference/coord_chord.html	reference	0	0	0		1	0	1	4	46
+zh	reference/coord_circular.html	reference	0	0	0		1	0	1	4	46
+zh	reference/coord_collinear.html	reference	0	0	0		1	0	1	4	46
+zh	reference/coord_dotplot.html	reference	0	0	0		1	0	1	4	46
+zh	reference/coord_radial_synteny.html	reference	0	0	0		1	0	1	4	46
+zh	reference/coord_sankey.html	reference	0	0	0		1	0	1	4	46
+zh	reference/export_ggchord_layout.html	reference	1	1	2	diagnose_ggchord-ref-examples measure_ggchord_layout-ref-examples	7	7	0	4	46
+zh	reference/facet_null.html	reference	1	1	1	example-facet_null	3	0	0	4	46
+zh	reference/filter_ggchord_links.html	reference	1	1	2	merge_ggchord_links-ref-examples link_ggchord_clusters-ref-examples	6	6	0	4	46
+zh	reference/find_common_features.html	reference	0	0	0		1	1	1	4	46
+zh	reference/find_ggchord_loci.html	reference	1	1	2	focus_ggchord_track-ref-examples segment_ggchord_data-ref-examples	6	5	0	4	46
+zh	reference/find_restriction_sites.html	reference	1	1	1	filter_restriction_sites-ref-examples	3	3	0	4	46
+zh	reference/fusion_magnify_auto.html	reference	0	0	0		5	2	0	4	46
+zh	reference/geom_alignment_segment.html	reference	0	0	0		1	0	1	4	46
+zh	reference/geom_feature.html	reference	0	1	4	geom_gene-ref-examples geom_primer-ref-examples geom_seq_region-ref-examples shape_feature-ref-examples	11	2	0	4	46
+zh	reference/geom_feature_label.html	reference	0	1	2	geom_gene_label-ref-examples geom_primer_label-ref-examples	6	1	0	4	46
+zh	reference/geom_link_line.html	reference	0	0	0		1	0	1	4	46
+zh	reference/geom_link_ribbon.html	reference	0	0	0		5	2	0	4	46
+zh	reference/geom_residue.html	reference	1	1	2	geom_residue_text-ref-examples geom_residue_tile-ref-examples	6	3	0	4	46
+zh	reference/geom_seq.html	reference	0	0	0		3	0	0	4	46
+zh	reference/geom_seq_break.html	reference	0	0	0		2	1	1	4	46
+zh	reference/geom_seq_label.html	reference	0	0	0		2	0	0	4	46
+zh	reference/geom_track.html	reference	0	1	7	example-geom_track geom_track_point-ref-examples geom_track_path-ref-examples geom_track_step-ref-examples geom_track_col-ref-examples geom_track_area-ref-examples geom_track_tile-ref-examples	10	0	0	4	46
+zh	reference/ggchord.html	reference	0	0	0		1	0	1	4	46
+zh	reference/ggchord_data.html	reference	0	0	0		3	3	1	4	46
+zh	reference/ggchord_fusion.html	reference	0	0	0		1	0	1	4	46
+zh	reference/guide_seq_axis.html	reference	1	0	0		3	0	0	4	46
+zh	reference/index.html	reference	0	0	0		0	0	0	3	47
+zh	reference/layer_id.html	reference	1	1	1	auto_id-ref-examples	3	0	0	4	46
+zh	reference/layout_annotations.html	reference	0	0	0		3	1	1	4	46
+zh	reference/layout_dotplot.html	reference	0	0	0		1	0	1	4	46
+zh	reference/layout_fusion.html	reference	0	0	0		2	0	0	4	46
+zh	reference/layout_label_fixed.html	reference	1	0	0		2	0	0	4	46
+zh	reference/layout_sequences.html	reference	1	1	1	suggest_sequence_layout-ref-examples	2	1	0	4	46
+zh	reference/layout_track.html	reference	1	0	0		2	0	0	4	46
+zh	reference/pal_ggchord.html	reference	0	1	6	example-pal_ggchord pal_strand-ref-examples pal_feature_type-ref-examples pal_plasmid-ref-examples pal_link_pident-ref-examples pal_signal-ref-examples	9	9	0	4	46
+zh	reference/position_feature_offset.html	reference	1	1	9	example-position_feature_offset position_feature_by_category-ref-examples position_feature_follow-ref-examples position_feature_by_strand-ref-examples position_plasmid_inside-ref-examples position_plasmid_outside-ref-examples position_reading_frames-ref-examples position_site_spread-ref-examples position_link_endpoints-ref-examples	15	3	0	4	46
+zh	reference/primer_catalog.html	reference	1	0	0		3	3	0	4	46
+zh	reference/project_ggchord_features.html	reference	1	1	1	project_ggchord_links-ref-examples	2	2	0	4	46
+zh	reference/read_bed.html	reference	1	1	2	read_bedpe-ref-examples read_bigwig-ref-examples	4	4	0	4	46
+zh	reference/read_blast.html	reference	1	1	3	read_paf-ref-examples read_chain-ref-examples read_delta-ref-examples	5	5	0	4	46
+zh	reference/read_fasta_lengths.html	reference	1	0	0		2	2	0	4	46
+zh	reference/read_genbank.html	reference	1	1	2	read_feature_relations-ref-examples read_signature_matches-ref-examples	4	4	0	4	46
+zh	reference/read_vcf.html	reference	0	0	0		1	1	1	4	46
+zh	reference/register_ggchord_alignment.html	reference	1	0	0		3	2	0	4	46
+zh	reference/scale_colour_ggchord.html	reference	1	1	4	scale_fill_ggchord-ref-examples scale_fill_plasmid-ref-examples scale_colour_link_pident-ref-examples scale_colour_signal-ref-examples	6	0	0	4	46
+zh	reference/scale_colour_sequence.html	reference	1	1	1	scale_fill_feature_type-ref-examples	4	0	0	4	46
+zh	reference/scale_fill_residue.html	reference	0	0	0		2	1	1	4	46
+zh	reference/scale_for.html	reference	0	0	0		2	1	1	4	46
+zh	reference/scale_seq_continuous.html	reference	0	0	0		1	0	1	4	46
+zh	reference/scales_ggchord.html	reference	0	0	0		2	0	1	4	46
+zh	reference/stat_coverage.html	reference	0	0	0		1	0	1	4	46
+zh	reference/theme_ggchord.html	reference	1	1	3	example-theme_ggchord theme_ggchord_publication-ref-examples theme_ggchord_plasmid-ref-examples	5	0	0	4	46
+zh	reference/track_limits.html	reference	0	0	0		3	1	1	4	46
+zh	reference/validate_ggchord_data.html	reference	1	1	2	validate_ggchord_hierarchy-ref-examples clean_ggchord_data-ref-examples	4	4	0	4	46
+zh	reference/view_ggchord.html	reference	1	1	1	render_policy-ref-examples	3	1	0	4	46
