@@ -13,7 +13,15 @@ CCTAT-GATCC
 
 {{example:alignment-gaps}}
 
-文件提供的是已经对齐的片段。缺少基因组起点和链向时，读取结果标注 `source_scope = "fragment"`。在比对网格中，空位占一列，来源位置为空。若手写完整正向片段的网格，提供 `accver`、`col`、`letter` 和 `alphabet` 即可。截取窗口时要保留读取结果的 `pos`。加上 `geom_alignment_conservation()`，就可以对照每列最高频字母的占比和下方各行的字母。若要沿骨架排布无空位的字符串，用 `as_ggchord_residues()` 为 `geom_residue()` 准备独立的图层表。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [骨架残基图层](../../man/geom_residue.Rd)。
+读取结果可以按具名的带空位字符行直接阅读。先截取比对，再用 `alignment_cells()` 查看窗口内的单元。打印的 `col` 仍对应该列在原比对中的编号。第 343 列的空位没有 `pos`，下一个字母才占用去掉空位后片段的第 343 个位置。[读取已比对 FASTA](../../man/read_aligned_fasta.Rd)。
+
+## 用一条参考行比较其他序列 {#compare}
+
+下面用 A、B、C 三条示意字符行，按原顺序保留第 2 至第 8 列。使用 `geom_alignment(reference = "A")` 后，中点表示与 A 相同，差异和空位保留原字符。如果想看到每个字母，可以省略参考行。
+
+{{example:alignment-compare-rows}}
+
+共识行让每条可见序列在每列投一票。出现次数最多且唯一的非空位字母胜出。第 2 列的 C、T、G 并列，共识显示 `+`；第 3 和第 6 列都是空位，显示 `-`。保守度条用最高的非空位字母计数除以全部三条序列。这两个汇总都不代表额外的生物序列。[骨架残基图层](../../man/geom_residue.Rd)。
 
 ## 查询换行显示中的一个位置 {#query}
 

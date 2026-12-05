@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b707269734068b58041d17cc8df97b73921d9cc24f81c1f495e96b96a83f4cca",
+  "source_sha256": "64f2d41720f1f21f11c6cb32338d6757c9edaf1de04112a3ce98dd307fb63857",
   "blocks": {
     "0": {
       "source_sha256": "2cea6a571f92707a5ce8abc4951878bf832c884f67ee3e2d4c5daa2153307b06",
@@ -32,9 +32,9 @@
       "translation": "## 保持每条原始 HSP 的独立性 {#summaries}\n"
     },
     "8": {
-      "source_sha256": "8f8875f27672bb0334c0b68f32b1d719f77c24956d4942c65d596c55f37794a4",
+      "source_sha256": "bdfb12a773b9a534c200edb715eeba6b8464ca98fcc150bcffb41a221dadd362",
       "status": "reviewed",
-      "translation": "合并或分箱的区间可能同时包住多条匹配及其间隙。Dotplot 要求输入原始 HSP，两端均为完整参考范围内按升序给出的整数区间。汇总区间可用于连带或统计视图。保留原始表绘制[比对矩阵](dotplot-matrix.md)；同时需要汇总时，可查看[汇总与来源](evidence-operations.md)。\n"
+      "translation": "合并或分箱的区间可能同时包住多条匹配及其间隙。使用 `geom_dotplot_segment()` 时，为每条原始 HSP 提供两条参考上的有序整数端点；使用 `geom_dotplot_point()` 时，每行只需提供一对实际观测到的查询和目标位置。汇总区间可用于连带或统计视图。保留原始表绘制[比对矩阵](dotplot-matrix.md)；同时需要汇总时，可查看[汇总与来源](evidence-operations.md)。\n"
     }
   }
 }

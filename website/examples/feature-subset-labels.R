@@ -1,5 +1,4 @@
 library(ggchord)
-library(ggplot2)
 
 reference <- data.frame(accver = "R", length = 100)
 features <- data.frame(

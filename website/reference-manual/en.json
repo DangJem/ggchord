@@ -1,9 +1,9 @@
 {
-  "description": "Choose a task or filter the index by function name. Each topic lists its functions together so you can compare their arguments, run an example and inspect its output. Plot examples use small, constructed teaching records unless a file or a source sequence is identified. Their A/B identifiers and measurements describe the examples. Start with the kind of record you have: a reference length, a position on one sequence, or a match with two ends. In each family, compare the input of the first example with the mark or the table it produces.",
+  "description": "Find a function by name or choose what you want to draw, arrange or read. Each family page collects its related functions, their arguments and runnable examples.",
   "groups": {
     "construct": {
-      "title": "Construction and layer identity",
-      "intro": "Register the authoritative reference and name layers for reuse."
+      "title": "Plot construction, mappings and layer identity",
+      "intro": "Start a plot from its reference data, map observations to visual properties and name layers that other components will use."
     },
     "coord": {
       "title": "Coordinate projections",
@@ -18,8 +18,16 @@
       "intro": "Set sequence order and windows, arrange Dotplot axes, place track bands or choose how annotations share space in a view."
     },
     "geom": {
-      "title": "Geometry and layer families",
-      "intro": "Draw sequence backbones, interval features, sites and cuts. Add labels, links, alignment segments, residue cells or quantitative tracks."
+      "title": "Drawing layers",
+      "intro": "Choose the marks from the information in a row of data. A base on a backbone, two positions on dotplot axes and a letter in an alignment column each have a different location.",
+      "sections": {
+        "sequence": "On a sequence backbone",
+        "features": "Feature intervals, sites and their labels",
+        "links": "Connections between references",
+        "dotplot": "Positions on two axes",
+        "alignment": "Columns of aligned letters",
+        "tracks": "Numerical tracks"
+      }
     },
     "annotation": {
       "title": "Reference annotations",
@@ -39,8 +47,14 @@
       "shortcut_title": "Interval ribbon statistics"
     },
     "scale": {
-      "title": "Scales and scope",
-      "intro": "Share visual scales across layers or scope them explicitly. Configure the sequence axis, track Y domains and palettes."
+      "title": "Scales and colour palettes",
+      "intro": "Use a scale to map values and draw a guide. A palette returns colour values you can inspect or pass to your own scale.",
+      "sections": {
+        "scope": "Sharing or separating scales",
+        "axes": "Positions and numerical ranges",
+        "mapping": "Map data to colours",
+        "palettes": "Inspect or reuse colour values"
+      }
     },
     "guide": {
       "title": "Local axis guides",
@@ -52,7 +66,13 @@
     },
     "data": {
       "title": "Adapt, validate and transform data",
-      "intro": "Prepare reference and observation tables, inspect validation reports, trace records through link aggregation and project features between coordinate systems."
+      "intro": "Prepare reference and observation tables, inspect validation reports, trace records through link aggregation and project features between coordinate systems.",
+      "sections": {
+        "input": "Prepare and check inputs",
+        "select": "Select links or sequence windows",
+        "annotations": "Look up sequence annotations",
+        "project": "Translate and project coordinates"
+      }
     },
     "read": {
       "title": "File readers",
@@ -63,8 +83,9 @@
       "intro": "Arrange views, connect observed points or intervals between them, and add source-aligned feature or residue details."
     },
     "alignment": {
-      "title": "Character source registration",
-      "intro": "Register and query actual alignment cells and their source positions."
+      "title": "Alignment source coordinates",
+      "intro": "Register a displayed alignment and look up its corresponding source positions.",
+      "shortcut_title": "Read, draw and inspect an alignment"
     },
     "output": {
       "title": "Export, query and preview",
@@ -77,8 +98,8 @@
       "intro": "Start a sequence plot with a reference table. Add layers for observations such as genes and alignments, then choose a coordinate system.\n\nThink of A as a ruler with marks from 1 to 100. Register its full length first, then place observations on that ruler. A gene ending at 75 tells you where the gene stops, but says nothing about the last base of A.",
       "arguments": [
         {
-          "format": "data.frame / NULL",
-          "description": "Supply a reference table with `accver` and full `length` (in bp by default), or the complete cell table returned by `as_ggchord_alignment()`. With no plot data, a backbone layer may supply the reference."
+          "format": "reference table / alignment / NULL",
+          "description": "Supply a reference table with `accver` and full `length` (bp by default), a compact alignment, or its cell table. With no plot data, a backbone layer may supply the references."
         },
         {
           "format": "aes()",
@@ -89,8 +110,8 @@
           "description": "Must be empty."
         }
       ],
-      "value": "A reference table starts a ggchord plot. An alignment table starts an editable Cartesian ggplot with its cells registered to source positions. Both accept layers with `+`.",
-      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nWith a reference table the default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nFor an alignment, start by turning named, already aligned strings into a table with `as_ggchord_alignment()`. Passing that table to `ggchord()` selects `coord_alignment()` and registers its source positions for Fusion. Add `geom_alignment()` to draw the letters. By default one row is as tall as a column is wide. To place letters on a sequence path, pass the reference name and length to the plot and give the observations to `geom_residue(data = ...)`.",
+      "value": "An editable plot. A reference table starts a sequence plot; a compact alignment or its cell table starts a character grid registered to source positions.",
+      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nWith a reference table the default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nFor aligned characters, give the named gapped strings to `as_ggchord_alignment()`. Passing the object or a window of it to `ggchord()` selects `coord_alignment()` and registers the original source positions for Fusion. Add `geom_alignment()` to draw the letters, or use `alignment_cells()` when a separate annotation needs individual positions. For letters along a sequence path, give `geom_residue(data = ...)` its own observations.",
       "errors": "Conflicting reference lengths, units or topology are errors. A graph without a complete reference cannot infer lengths from feature or link positions.",
       "roles": [],
       "example_setup": "A single row gives A its full length of 100 bp. The backbone uses that length even when there are no feature rows."
@@ -321,8 +342,8 @@
       "example_setup": "Read across the gap from the query interval on the left to its subject interval on the right. Width at each edge comes from that reference’s two endpoints."
     },
     "coord_dotplot": {
-      "title": "Draw HSPs on two reference axes",
-      "intro": "Draw HSPs on two reference axes.\n\nA dot plot puts one sequence on each axis. To read a segment, project its ends onto both axes: those four coordinates tell you which parts of the two sequences were aligned.",
+      "title": "Draw matching positions and intervals on two reference axes",
+      "intro": "Place the query sequence on the horizontal axis and the subject sequence on the vertical axis. A pair of observed positions gives one point. The endpoints of a reported local alignment give one segment.",
       "arguments": [
         {
           "format": "numeric(1) / NULL",
@@ -346,7 +367,7 @@
         }
       ],
       "value": "A coordinate system for a ggchord plot.",
-      "details": "Plot high-scoring segment pairs (HSPs) as segments, with query positions on x and subject positions on y. [`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) controls the independent reference order, orientation and segment gaps of each axis. [`geom_dotplot_segment()`](geom_dotplot_segment.html#api-geom_dotplot_segment) draws the original HSP endpoints. Registered reference lengths set the axis extents. `ratio = 1` (default) gives x and y units equal physical lengths. Set `ratio = NULL` for native facets with free axes. Sequence-path layers and `layout_sequences()` are incompatible with Dotplot.\n\nUse `geom_dotplot_point()` for a pair of observed positions or `geom_dotplot_segment()` for the two ends of a reported local alignment. Both layers can share the same axes.",
+      "details": "Use [`geom_dotplot_point()`](geom_dotplot_point.html#api-geom_dotplot_point) for observed position pairs and [`geom_dotplot_segment()`](geom_dotplot_segment.html#api-geom_dotplot_segment) for reported HSPs. Both layers can share the same axes. [`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) controls the order, direction and gap between references on each ruler. Registered reference lengths set the axis extents. The default `ratio = 1` gives both axes the same physical distance per unit. Set `ratio = NULL` for native facets with free axes. Sequence-path layers use their own coordinate system.",
       "errors": "Each HSP needs two valid intervals and strand or relative-direction evidence. Native facets with free axes require `ratio = NULL`. For a display-position query, specify `axis = \"x\"` or `axis = \"y\"`.",
       "roles": [],
       "example_setup": "A supplies the x coordinates and B supplies the y coordinates. The opposite-strand hit slopes down."
@@ -2142,7 +2163,7 @@
     },
     "geom_alignment": {
       "title": "Draw aligned letters in a grid",
-      "intro": "Compare existing aligned sequences one column at a time. Supply aligned strings to `as_ggchord_alignment()`, then pass its table to `ggchord()` and add this layer.",
+      "intro": "Give the alignment object to `ggchord()` and add this layer to compare letters and gaps across records. Choose a reference row to make differences easier to spot.",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -2153,8 +2174,8 @@
           ]
         },
         {
-          "format": "data.frame / function / NULL",
-          "description": "Use the plot’s aligned data or supply an explicit table. A complete forward fragment uses `accver`, `col`, `letter` and `alphabet`. Keep source positions (`pos`) when selecting a window or mapping genomic coordinates."
+          "format": "alignment / data.frame / function / NULL",
+          "description": "Use the alignment from the plot, an explicit compact alignment, a cell table or a function returning layer data."
         },
         {
           "format": "character(1)",
@@ -2170,6 +2191,10 @@
           "in_prose": [
             "format"
           ]
+        },
+        {
+          "format": "character / NULL",
+          "description": "A record name to compare against. With `NULL`, draw all original letters. A matching nongap in another row is displayed as a middle dot (·). Gaps, differences and the reference row keep their original characters."
         },
         {
           "format": "identity",
@@ -2228,7 +2253,7 @@
         }
       ],
       "value": "A ggplot2 layer drawing aligned letters or tiles.",
-      "details": "In AC-G the third alignment column contains a gap. The G in column four is the third source base. The alignment coordinate system keeps the rows in register, including when they wrap. For a complete forward fragment, provide `accver`, `col`, `letter` and `alphabet`. Source positions are counted over nongap letters. Keep `pos` when selecting a window or registering a genomic source. Add `geom_alignment_conservation()` to compare the most frequent letter’s fraction across columns. Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
+      "details": "In AC-G the third alignment column contains a gap. The G in column four is the third source base. The alignment coordinate system keeps the rows in register, including when they wrap. For a complete forward fragment, provide `accver`, `col`, `letter` and `alphabet`. Source positions are counted over nongap letters. Keep `pos` when selecting a window or registering a genomic source. Add `geom_alignment_conservation()` to compare the most frequent letter’s fraction across columns. Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.\n\nReference comparisons ignore letter case; colour mappings and source queries continue to use the original letter. Add `geom_alignment_consensus()` for a summary row or `geom_alignment_conservation()` for a column score.",
       "errors": "Use an already aligned table. With a single reference position and an observed letter, choose the backbone residue layer instead. Set wrapping on `coord_alignment()`.",
       "roles": [
         "Alignment column and row, taken from `col` and `accver`.",
@@ -2242,7 +2267,7 @@
       "example_steps": [
         "The gap in A occupies column three and has no source position.",
         "Compare the two rows in that column and find G in column four.",
-        "Select the gap and circle it with an ordinary point layer. Both layers wrap together, so A’s third column is marked at the start of the next block."
+        "Compare B against A. Matches appear as middle dots; T opposite the gap in A remains visible. Both rows wrap after two columns."
       ]
     },
     "geom_track": {
@@ -3550,16 +3575,16 @@
       "example_setup": "Print the reference names and bounds at both ends of one interval link."
     },
     "as_ggchord_alignment": {
-      "title": "Adapt a true character alignment",
-      "intro": "Adapt a true character alignment.",
+      "title": "Create an alignment from gapped strings",
+      "intro": "Give one equal-width gapped string for each named record. Print the result to read the rows, or select records and columns before plotting.",
       "arguments": [
         {
-          "format": "named character / data.frame",
-          "description": "Named character vector of aligned strings, or a data frame with unique `accver` and character `sequence`. All strings must have the same positive width and each record must contain a nongap letter."
+          "format": "named character / table / Biostrings object",
+          "description": "A named vector, a table with `accver` and `sequence`, or a typed Biostrings DNA/RNA/AA StringSet or MultipleAlignment."
         },
         {
-          "format": "character",
-          "description": "Explicit `\"DNA\"`, `\"RNA\"` or `\"AA\"`. IUPAC nucleotide ambiguity codes and protein ambiguity/rare-residue codes are accepted; `*` is accepted only for AA. The alphabet is never guessed."
+          "format": "character / NULL",
+          "description": "Ordinary strings and tables need an explicit `\"DNA\"`, `\"RNA\"` or `\"AA\"`. For a typed Biostrings input, `NULL` uses its alphabet."
         },
         {
           "format": "data.frame / NULL",
@@ -3570,11 +3595,26 @@
           "description": "Explicit logical declaration that every source is circular, default FALSE. Requires source_data with full source_length or full sequence. Coordinates wrap at that length in the declared strand direction; nongap characters may cover at most one complete tour. Adds source_circular and source_length columns. A circular plot never activates this conversion."
         }
       ],
-      "value": "An ordinary long data frame containing `accver`, `col`, `source_accver`, `pos`, `letter`, `is_gap`, `strand`, `alphabet`, `sequence_unit`, `source_verified` and `.source_row`. Conversion provenance retains the original input and normalized source metadata. No identity, consensus, translation, phase or full sequence length is inferred. source_verified records whether the record's nongap characters were checked, including on its gap rows; it is not independent biological confirmation of the supplied source.",
-      "details": "Supply equal-width aligned strings as a named vector or a table with `accver` and `sequence`. With `source_data`, each nongap cell maps to the declared reference and strand. Without it, numbering starts at one within each ungapped input fragment (`source_scope = \"fragment\"`). A gap retains its alignment column and has no source residue. The converter also reports the positions and gap flags it calculated. Keep those columns when selecting a window. A hand-written table for a complete forward fragment may omit them.",
+      "value": "A compact `ggchord_alignment` with one gapped string per record and its source mapping.",
+      "details": "In `alignment[rows, columns]`, choose rows by name or index and columns by their order in the current view. A slice keeps its original column numbers and source positions, including reverse or circular mappings. `as.character()` returns the visible named strings. Use `alignment_cells()` when annotations or joins require one row per cell.",
       "errors": "A gap has no source position. Inconsistent alphabet, width, strand or verification evidence is rejected.",
       "roles": [],
-      "example_setup": "Find the gap in the four-column alignment by reading the letter and is_gap columns together."
+      "example_setup": "Select B before A and inspect columns two through four of each record."
+    },
+    "alignment_cells": {
+      "title": "Expand an alignment into cells",
+      "intro": "Use one row per visible letter or gap for joining annotations, inspecting coordinates, or drawing a custom ggplot layer. Slice the alignment first to expand a small window.",
+      "arguments": [
+        {
+          "format": "alignment object",
+          "description": "A `ggchord_alignment` created by the adapter, FASTA reader, or a row and column selection."
+        }
+      ],
+      "roles": [],
+      "value": "A data frame containing the alignment record, original column, letter, gap status and source mapping.",
+      "details": "Column `col` counts alignment columns, including gaps. Position `pos` follows the original sequence; a gap has no source position. A cropped view retains both addresses.",
+      "errors": "Pass a prepared alignment object.",
+      "example_setup": "The middle cell of the selected A window is a gap. Compare its original column number with the missing source position."
     },
     "validate_ggchord_data": {
       "title": "Validate biological data and return issues",
@@ -4331,11 +4371,11 @@
           "description": "Whether to include a row-level file path."
         }
       ],
-      "value": "A long alignment data frame preserving character and source columns.",
-      "details": "Read existing equal-width aligned records and adapt them to real cells. Optional source metadata locates the residues on their original reference.",
+      "value": "A compact `ggchord_alignment` with one gapped string per record and its source mapping.",
+      "details": "Supply the alphabet explicitly. The reader keeps existing gaps and equal-width aligned rows. Subset records and columns directly. For individual cell annotations or source positions, expand the selected view with `alignment_cells()`.",
       "errors": "",
       "roles": [],
-      "example_setup": "Read two aligned strings from a tiny FASTA file and locate the gap in the returned cells."
+      "example_setup": "Read two aligned FASTA records and print a three-column window from A."
     },
     "read_bed": {
       "title": "Read BED intervals and blocks",
@@ -4832,8 +4872,8 @@
           "description": "A single-panel ggplot with a `geom_alignment()` layer. The horizontal position uses the alignment column and the vertical position the sequence row."
         },
         {
-          "format": "Canonical alignment cell table",
-          "description": "The displayed rows of `as_ggchord_alignment()`, `read_aligned_fasta()` or translate_ggchord_cds()$nucleotides/residues. One cell per accver/col; source coordinates must be unique within each row. Keep original columns when filtering a window. Every selected source base must be present; split spliced regions explicitly. Origin-wrapping magnify regions require explicit circular source metadata. Gap columns remain visible but have no source coordinate."
+          "format": "alignment object / cell table",
+          "description": "An alignment object or its explicit cell table, with the same records and columns as the ordinary ggplot."
         }
       ],
       "value": "The ordinary editable plot with a source registration suitable for `ggchord_fusion()`. Select a display instance if several alignment rows represent the same source interval. Registrations assert supplied provenance; source_verified is not an independent biological validation. Exported source layouts retain data.",
@@ -4851,8 +4891,8 @@
       "intro": "Query matching source residues and alignment columns.",
       "arguments": [
         {
-          "format": "canonical alignment table / registered plot",
-          "description": "A character table or a registered character plot."
+          "format": "alignment object / cell table / registered plot",
+          "description": "The alignment, its expanded cell table, or a registered character plot."
         },
         {
           "format": "data.frame",
@@ -6260,8 +6300,8 @@
           "description": "Map a computed statistic such as `aes(alpha = after_stat(conservation))`. For fixed bar styles, set the value outside `aes()`."
         },
         {
-          "format": "data.frame / function / NULL",
-          "description": "Use the plot’s alignment or supply rows from a rectangular window."
+          "format": "alignment / data.frame / function / NULL",
+          "description": "Use the plot’s alignment or supply an aligned rectangular window."
         },
         {
           "format": "named arguments",
@@ -6289,6 +6329,47 @@
       ],
       "example_setup": "The first five columns and the last four form separate blocks. Compare each short bar with the letters and gaps directly beneath it."
     },
+    "geom_alignment_consensus": {
+      "title": "Add a consensus row to an alignment",
+      "intro": "Summarize each visible alignment column with its most frequent nongap letter. The consensus row follows the same column order and wrapping as the sequence rows.",
+      "value": "A text layer with one consensus character per displayed column.",
+      "details": "Counts ignore gaps. A unique leading letter is printed as the consensus, a tie is shown as `+`, and an all-gap column as `-`. The summary row has no source sequence or position. A conservation bar is a different summary: its denominator includes all displayed sequences.",
+      "errors": "Use the same alignment and alignment coordinates as the letter grid.",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Optional aesthetic mapping for the consensus text layer."
+        },
+        {
+          "format": "alignment object / cell table / NULL",
+          "description": "By default use the plot’s visible alignment."
+        },
+        {
+          "format": "named arguments",
+          "description": "Fixed styles for the summary characters and tiles, such as colour, fill or family."
+        },
+        {
+          "format": "logical",
+          "description": "Omit missing mapped aesthetics quietly when TRUE."
+        },
+        {
+          "format": "logical",
+          "description": "Choose whether to show a legend for mapped bar styles."
+        },
+        {
+          "format": "logical",
+          "description": "Choose whether to inherit plot-level aesthetics."
+        },
+        {
+          "format": "auto_id() / character",
+          "description": "Choose an identifier for this layer."
+        }
+      ],
+      "roles": [
+        "Fraction of displayed sequences carrying the most frequent nongap letter; use for a mapped visual style."
+      ],
+      "example_setup": "Column two ties and column three contains only gaps. Compare those consensus characters with the conservation bars in the same columns."
+    },
     "as_ggchord_residues": {
       "title": "Expand sequence strings into backbone observations",
       "intro": "Give each string a reference name. The resulting table puts each letter at its observed position for the residue layer.",
@@ -6307,6 +6388,25 @@
       ],
       "roles": [],
       "example_setup": "The two fragments start at positions 11 and 28 on their respective references."
+    },
+    "aes": {
+      "title": "Map data to visual properties",
+      "intro": "Use aes() after loading ggchord to map a column to colour, fill or size. This is the original ggplot2 function.",
+      "value": "An aesthetic mapping that can be passed to the plot or a layer.",
+      "details": "Mappings are evaluated in the data of the layer that uses them. For a constant appearance, set the style directly on the layer.",
+      "errors": "A mapped column must be available when the layer is built.",
+      "arguments": [
+        {
+          "format": "expressions",
+          "description": "Optional horizontal and vertical position mappings."
+        },
+        {
+          "format": "named expressions",
+          "description": "Further visual mappings, for example colour = accver."
+        }
+      ],
+      "roles": [],
+      "example_setup": "Each of the two sequence names gets its own colour."
     }
   },
   "families": {
@@ -6330,8 +6430,8 @@
     "geom_feature_label": "Feature, site and cut labels",
     "geom_link_line": "Links between source points",
     "geom_link_ribbon": "Ribbons between source intervals",
-    "geom_dotplot_segment": "Alignment segments",
-    "geom_dotplot_point": "Dot plot position pairs",
+    "geom_dotplot_segment": "Dotplot alignment intervals",
+    "geom_dotplot_point": "Dotplot match positions",
     "geom_residue": "Residues on sequence backbones",
     "geom_alignment": "Aligned character grids",
     "geom_track": "Quantitative track layers",
@@ -6340,11 +6440,12 @@
     "position_feature_offset": "Placement of features, sites and link endpoints",
     "stat_coverage": "Interval coverage",
     "scale_for": "Scope a scale to layers or tracks",
-    "scale_colour_sequence": "Sequence, feature and identity palettes",
-    "scale_fill_residue": "Residue palettes",
+    "scale_colour_sequence": "Scales for sequences, features and identity",
+    "scale_fill_residue": "Fill scales for residues",
     "guide_seq_axis": "Sequence and track axes",
     "theme_ggchord": "Plot themes",
     "as_ggchord_seq": "Input table adapters",
+    "alignment_cells": "Alignment cells",
     "validate_ggchord_data": "Data validation and cleaning",
     "filter_ggchord_links": "Filtering and aggregating links",
     "find_ggchord_loci": "Locus selection and focus",
@@ -6371,7 +6472,9 @@
     "scale_colour_ggchord": "Colour and fill scales for categories, alignment identity and signals",
     "fusion_magnify_auto": "Source-aligned magnification",
     "layout_annotations": "Shared annotation layout for a view",
-    "geom_alignment_conservation": "Column conservation in an alignment"
+    "geom_alignment_conservation": "Column conservation in an alignment",
+    "geom_alignment_consensus": "Alignment consensus",
+    "aes": "Map data to visual properties"
   },
   "articles": {
     "geom_seq": {
@@ -6676,7 +6779,7 @@
     "as_ggchord_seq": {
       "intro": "Convert references, features, relationships, or aligned characters to ggchord data.\n\nStart by identifying what one row describes. A full reference needs a length, an interval needs its bounds on one reference, and a link needs a reference at each end.",
       "details": "Select the converter by input role. References register identifiers and lengths. Features use a reference and positions. Links use two endpoints. Character alignments preserve alignment columns and map to source positions when source data is supplied. Ungapped strings become backbone observations with `as_ggchord_residues()`.",
-      "value": "A role-specific data frame in ggchord’s field conventions."
+      "value": "A role-specific table, or a compact alignment when adapting gapped strings."
     },
     "validate_ggchord_data": {
       "intro": "Validate data contracts, clean explicitly repairable input, and inspect provenance.\n\nIf a feature names B but only A is registered, its coordinate alone is not enough to place it. Inspect the reported reference and offending row before attempting to repair the input.",
@@ -6715,8 +6818,8 @@
     },
     "read_fasta_lengths": {
       "intro": "Read reference lengths or aligned characters from FASTA.\n\nA FASTA header names a record. Counting its sequence gives a reference length; reading aligned rows instead also involves printed gap columns. Choose the reader according to which of these facts the plot needs.",
-      "details": "`read_fasta_lengths()` reads a reference table and can retain sequence strings. `read_aligned_fasta()` returns individual aligned cells, including gaps, with an explicit alphabet and any declared source mapping.",
-      "value": "Reference records or an alignment cell table."
+      "details": "Use `read_fasta_lengths()` for a reference table. `read_aligned_fasta()` reads existing gap columns into a compact object that you can print and slice. Call `alignment_cells()` to inspect the cells of a selected window.",
+      "value": "A reference table or a compact alignment object, according to the reader."
     },
     "read_bed": {
       "intro": "Read interval observations, paired intervals, or numeric tracks.\n\nA single genomic interval, a pair of intervals and a measured value over an interval look similar in a text file. Identify which kind each row records before choosing the corresponding reader.",
@@ -6735,7 +6838,7 @@
     },
     "register_ggchord_alignment": {
       "intro": "Register a character panel for source-aware graphics or query coordinates in its data.\n\nA letter can have a column number in an alignment, a position on its reference and a cell in a wrapped panel. Register the alignment so that a query can translate between these positions.",
-      "details": "An aligned table gives each letter a column and a source position. `map_alignment_position()` queries either address. A gap has a column and no source position. Passing the table to `ggchord()` registers it automatically. Use `register_ggchord_alignment()` to attach the same information to an existing ordinary ggplot.",
+      "details": "A gap occupies an alignment column and has no source position. `ggchord(alignment)` registers both coordinate systems automatically. To register an ordinary ggplot, build it on `alignment_cells(alignment)` and pass the plot and alignment to `register_ggchord_alignment()`.",
       "value": "A registered plot or a coordinate mapping table."
     },
     "view_ggchord": {

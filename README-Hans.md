@@ -54,9 +54,9 @@
 <a id="alignment"></a>
 ### III · 序列比对点图
 
-<a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="四条参考序列相互比对得到的四乘四局部比对矩阵" width="460"></a>
+<a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="相同四条参考序列的短词匹配点与局部比对线段组成的四乘四矩阵" width="460"></a>
 
-每条查询序列都与四条目标序列分别比对，包括与自身的比对。每条线段对应一条实际报告的局部比对，颜色表示一致性百分比，线宽表示比对长度。
+四条参考序列共显示 40,960 对相同九字母词的起点。青绿色越深，表示该 1 kb × 1 kb 方格内的匹配起点越多。暖色线段画出 78 条已报告的局部比对，颜色表示一致性百分比。
 
 <a id="composition"></a>
 ### IV · 多视图组合
@@ -112,7 +112,8 @@ comparison
 
 ```r
 view_ggchord(comparison, width = 7, height = 5, units = "in")
-ggplot2::ggsave("ggchord.png", comparison, width = 7, height = 5, units = "in", dpi = 144)
+library(ggplot2)
+ggsave("ggchord.png", comparison, width = 7, height = 5, units = "in", dpi = 144)
 ```
 
 <a id="design-inspiration"></a>

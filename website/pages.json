@@ -1393,12 +1393,10 @@
       "geom_dotplot_point"
     ],
     "recipe_ids": [
-      "case-dotplot",
-      "dotplot-word-matches"
+      "case-dotplot"
     ],
     "figure_ids": [
-      "case-dotplot",
-      "dotplot-word-matches"
+      "case-dotplot"
     ]
   },
   {
@@ -1845,13 +1843,19 @@
       "measure_ggchord_layout",
       "map_ggchord_position",
       "geom_residue",
-      "coord_alignment"
+      "coord_alignment",
+      "alignment_cells",
+      "geom_alignment_consensus",
+      "geom_alignment_conservation"
     ],
     "recipe_ids": [
       "alignment-gaps",
-      "wrapped-position-query"
+      "wrapped-position-query",
+      "alignment-compare-rows"
     ],
-    "figure_ids": []
+    "figure_ids": [
+      "alignment-compare-rows"
+    ]
   },
   {
     "slug": "layer-grammar",

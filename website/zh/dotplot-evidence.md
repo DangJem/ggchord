@@ -14,4 +14,4 @@
 
 ## 保持每条原始 HSP 的独立性 {#summaries}
 
-合并或分箱的区间可能同时包住多条匹配及其间隙。Dotplot 要求输入原始 HSP，两端均为完整参考范围内按升序给出的整数区间。汇总区间可用于连带或统计视图。保留原始表绘制[比对矩阵](dotplot-matrix.md)；同时需要汇总时，可查看[汇总与来源](evidence-operations.md)。
+合并或分箱的区间可能同时包住多条匹配及其间隙。使用 `geom_dotplot_segment()` 时，为每条原始 HSP 提供两条参考上的有序整数端点；使用 `geom_dotplot_point()` 时，每行只需提供一对实际观测到的查询和目标位置。汇总区间可用于连带或统计视图。保留原始表绘制[比对矩阵](dotplot-matrix.md)；同时需要汇总时，可查看[汇总与来源](evidence-operations.md)。

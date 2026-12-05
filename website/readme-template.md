@@ -102,7 +102,8 @@ remotes::install_github("DangJem/ggchord", ref = "v0.50.0", upgrade = "never")
 
 ```r
 view_ggchord(comparison, width = 7, height = 5, units = "in")
-ggplot2::ggsave("ggchord.png", comparison, width = 7, height = 5, units = "in", dpi = 144)
+library(ggplot2)
+ggsave("ggchord.png", comparison, width = 7, height = 5, units = "in", dpi = 144)
 ```
 
 <a id="design-inspiration"></a>

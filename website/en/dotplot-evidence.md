@@ -14,4 +14,4 @@ Retain alignments of at least 10 columns. The six-column segment disappears. Of 
 
 ## Keep a row per observed HSP {#summaries}
 
-A merged or binned interval can enclose several observed matches and the gaps between them. Dotplot requires original HSPs with integer, ordered endpoints inside both full references. A summary interval belongs in a ribbon or a statistics view. Keep the original table for [the comparison matrix](dotplot-matrix.md), and inspect [aggregation and provenance](evidence-operations.md) if you also need a summary.
+A merged or binned interval can enclose several observed matches and the gaps between them. For `geom_dotplot_segment()`, give each observed HSP its ordered integer endpoints on both references. For `geom_dotplot_point()`, supply one observed query position and one observed subject position per row. A summary interval belongs in a ribbon or a statistics view. Keep the original table for [the comparison matrix](dotplot-matrix.md), and inspect [aggregation and provenance](evidence-operations.md) if you also need a summary.

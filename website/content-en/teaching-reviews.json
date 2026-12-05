@@ -2823,8 +2823,8 @@
   },
   "as_ggchord_alignment": {
     "level": "L2",
-    "page": "aligned-sequences",
-    "anchor": "aligned-source",
+    "page": "residue-positions",
+    "anchor": "gap",
     "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
     "modes": "Local aligned characters",
     "parameters": [
@@ -2833,10 +2833,10 @@
       "source_data"
     ],
     "purpose": {
-      "en": "Adapt existing aligned strings with exact nullable source positions"
+      "en": "Create and slice compact aligned records"
     },
     "alias_of": "",
-    "case": "formats",
+    "case": "residue-positions",
     "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
     "modes_localized": {
       "en": "Existing DNA/RNA/AA columns; Cartesian local cells; explicit source mapping"
@@ -3320,6 +3320,69 @@
     "scope": "One observation gives one position on each source axis",
     "modes_localized": {
       "en": "Position pairs on independent native axes"
+    }
+  },
+  "alignment_cells": {
+    "level": "L2",
+    "page": "residue-positions",
+    "anchor": "gap",
+    "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
+    "modes": "Local aligned characters",
+    "parameters": [
+      "sequences",
+      "alphabet",
+      "source_data"
+    ],
+    "purpose": {
+      "en": "Expand a window to individual cells and coordinates"
+    },
+    "alias_of": "",
+    "case": "residue-positions",
+    "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
+    "modes_localized": {
+      "en": "Existing DNA/RNA/AA columns; Cartesian local cells; explicit source mapping"
+    }
+  },
+  "geom_alignment_consensus": {
+    "level": "L2",
+    "page": "residue-positions",
+    "anchor": "compare",
+    "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
+    "modes": "Local aligned characters",
+    "parameters": [
+      "mapping",
+      "representation",
+      "overflow"
+    ],
+    "purpose": {
+      "en": "Show a majority letter, a tie, or an all-gap column"
+    },
+    "alias_of": "",
+    "case": "residue-positions",
+    "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
+    "modes_localized": {
+      "en": "Existing DNA, RNA or amino-acid alignment columns and source positions"
+    }
+  },
+  "geom_alignment_conservation": {
+    "level": "L2",
+    "page": "residue-positions",
+    "anchor": "compare",
+    "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
+    "modes": "Local aligned characters",
+    "parameters": [
+      "mapping",
+      "representation",
+      "overflow"
+    ],
+    "purpose": {
+      "en": "Compare the fraction sharing a letter in each column"
+    },
+    "alias_of": "",
+    "case": "residue-positions",
+    "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
+    "modes_localized": {
+      "en": "Existing DNA, RNA or amino-acid alignment columns and source positions"
     }
   }
 }

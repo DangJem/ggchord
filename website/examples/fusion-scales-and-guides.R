@@ -1,5 +1,4 @@
 library(ggchord)
-library(ggplot2)
 library(tibble)
 
 reference <- data.frame(accver = c("A", "B"), length = c(100, 80))

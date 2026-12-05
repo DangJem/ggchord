@@ -322,7 +322,7 @@
     "height": 12,
     "dpi": 144,
     "caption": {
-      "en": "Alignment dotplot for four sequences"
+      "en": "Four references, 40,960 sampled exact word matches and 78 reported alignment segments."
     },
     "background": "#FFFCF5"
   },
@@ -824,8 +824,19 @@
     "height": 6,
     "dpi": 144,
     "caption": {
-      "en": "Matching five-letter words in two Opuntia fragments. Each dot locates one pair of starts."
+      "en": "Five-letter matches in two Opuntia fragments. Colour identifies the shared first letter."
     },
-    "preview_page": "dotplot"
+    "preview_page": "dotplot",
+    "background": "#FFFCF5"
+  },
+  "alignment-compare-rows": {
+    "kind": "plot",
+    "width": 7,
+    "height": 5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Differences against A, the consensus row and conservation bars in two wrapped blocks."
+    }
   }
 }

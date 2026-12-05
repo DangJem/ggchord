@@ -81,13 +81,13 @@
     "en": "Figure source"
   },
   "dotplot-alt": {
-    "en": "Four-by-four matrix of observed local alignments between the four reference sequences"
+    "en": "Four-by-four matrix of exact word matches and observed alignments for the same four sequences"
   },
   "fusion-alt": {
     "en": "Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS"
   },
   "dotplot-caption": {
-    "en": "Every query is compared with all four subjects, including itself. A segment represents one reported local alignment. Colour encodes percent identity and line width encodes alignment length."
+    "en": "The four references share 40,960 displayed pairs of identical nine-letter words. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. Warm-coloured lines show 78 reported local alignments, coloured by percent identity."
   },
   "fusion-caption": {
     "en": "Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp)."

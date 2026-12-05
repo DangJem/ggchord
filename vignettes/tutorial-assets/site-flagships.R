@@ -33,7 +33,7 @@ flagship_theme <- theme_ggchord_publication() +
   )
 # ---- flagshipmulti ----
 # -- relationshipstyle --
-relationship_identity <- ggplot2::guide_coloursteps(
+relationship_identity <- guide_coloursteps(
   available_aes = "ribbon_fill", even.steps = FALSE, show.limits = TRUE,
   position = "bottom", direction = "horizontal",
   theme = theme(
@@ -123,7 +123,7 @@ flag_dotplot <- ggchord(prepare_ggchord_data(flagship_sequences, flagship_hsp)) 
   scale_link_linewidth_continuous(range = c(0.8, 1.8), name = "HSP length (bp)") +
   coord_dotplot(x_seqs = flagship_sequences$accver, y_seqs = flagship_sequences$accver,
     gap = 4000) +
-  ggplot2::geom_text(data = dotplot_cells, aes(x = x, y = y, label = label),
+  geom_text(data = dotplot_cells, aes(x = x, y = y, label = label),
     inherit.aes = FALSE, hjust = 0, vjust = 1, size = 2.8, colour = "#566E67") +
   labs(title = "Six observed sequence pairs · 32 HSPs",
     subtitle = "One query→subject direction per pair; empty cells contain no input records") +
@@ -155,7 +155,7 @@ fusion_shared_styles <- list(
   scale_gene_fill_manual(values = fusion_strand_colours, limits = c("+", "-"), drop = FALSE, name = "Strand"),
   guides(seq_colour = guide_ggchord_legend(nrow = 2, position = "bottom"),
     gene_fill = guide_ggchord_legend(nrow = 1, position = "bottom", override.aes = list(strand = c("+", "-"))),
-    ribbon_fill = ggplot2::guide_coloursteps(available_aes = "ribbon_fill", even.steps = FALSE,
+    ribbon_fill = guide_coloursteps(available_aes = "ribbon_fill", even.steps = FALSE,
       show.limits = TRUE, position = "bottom", direction = "horizontal",
       theme = theme(legend.key.width = grid::unit(85, "mm"), legend.key.height = grid::unit(3, "mm")))),
   flagship_theme + theme(legend.position = "bottom", legend.box = "horizontal",
@@ -250,7 +250,7 @@ fusion_connections <- list(
 )
 make_flagship_fusion <- function(preview = FALSE) {
   output_styles <- list(
-    guides(ribbon_fill = ggplot2::guide_coloursteps(available_aes = "ribbon_fill",
+    guides(ribbon_fill = guide_coloursteps(available_aes = "ribbon_fill",
       even.steps = FALSE, show.limits = TRUE, position = "bottom", direction = "horizontal",
       theme = theme(legend.key.width = grid::unit(if (preview) 90 else 85, "mm"),
         legend.key.height = grid::unit(3, "mm")))),

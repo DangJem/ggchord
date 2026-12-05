@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0029738470ea2b011cbf68e6e04285ee717c3f1d506f77444bffec228dac905c",
+  "source_sha256": "9a609d0ea2c0e602e74e300e090fd6d6415a8574133ab009a4528bbed2540146",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -172,9 +172,9 @@
       "translation": "两列序列间的区间连接"
     },
     "case-dotplot/caption": {
-      "source_sha256": "2c9bce7f69b724068b384755190bb1da527ba3393fbc07bcbaa45ab7d9b266bf",
+      "source_sha256": "ce609e6232fed40b7d93a945dbe4855df7a2fc047f5a741159db2156865b2760",
       "status": "reviewed",
-      "translation": "四条序列的比对点图"
+      "translation": "四条参考序列的 40,960 对抽样短词匹配与 78 条已报告比对线段。"
     },
     "case-fusion/caption": {
       "source_sha256": "7c8045e602b427dbf047f848a9e5d87033aa22618e57ec3bf62646f89edb5b39",
@@ -452,9 +452,14 @@
       "translation": "A 的两个窗口。后一个窗口的截断记号更大，名称在骨架负侧。"
     },
     "dotplot-word-matches/caption": {
-      "source_sha256": "57bd2958dfe913ac0b7ab42ff323dd0a2ca3d9ecf8c93692624daa54b7072124",
+      "source_sha256": "071d058928265acc2ffcb0c3c4ac79b2adc4c1c99b4562b6a7fbe357360bead0",
       "status": "reviewed",
-      "translation": "两段仙人掌属序列中的五字母词匹配；每个点定位一对起点。"
+      "translation": "两段仙人掌属序列中的五字母词匹配，颜色标出共同的首字母。"
+    },
+    "alignment-compare-rows/caption": {
+      "source_sha256": "66a0568117b37faf77ec18db3cb723d626b6f5336f5a2c702c66771b33a849c2",
+      "status": "reviewed",
+      "translation": "按 A 查看差异，共识行与保守度条随两段折行网格对齐。"
     }
   }
 }

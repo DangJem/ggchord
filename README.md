@@ -54,9 +54,9 @@ On pETDuet-1, follow a purple primer label or a grey cut label back to its mark.
 <a id="alignment"></a>
 ### III · Alignment dot plots
 
-<a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="Four-by-four matrix of observed local alignments between the four reference sequences" width="460"></a>
+<a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="Four-by-four matrix of exact word matches and observed alignments for the same four sequences" width="460"></a>
 
-Every query is compared with all four subjects, including itself. A segment represents one reported local alignment. Colour encodes percent identity and line width encodes alignment length.
+The four references share 40,960 displayed pairs of identical nine-letter words. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. Warm-coloured lines show 78 reported local alignments, coloured by percent identity.
 
 <a id="composition"></a>
 ### IV · Multi-view composition
@@ -112,7 +112,8 @@ The preview below uses the same size as the image above. Save at those dimension
 
 ```r
 view_ggchord(comparison, width = 7, height = 5, units = "in")
-ggplot2::ggsave("ggchord.png", comparison, width = 7, height = 5, units = "in", dpi = 144)
+library(ggplot2)
+ggsave("ggchord.png", comparison, width = 7, height = 5, units = "in", dpi = 144)
 ```
 
 <a id="design-inspiration"></a>

@@ -6,13 +6,13 @@ The first 24 letters of CDS WGH15551.1 come from the positive strand of referenc
 
 {{step:fusion-character-window:source}}
 
-Now turn the string into one cell per letter. Inspect the first three cells. Column 1 is A at source base 11,006; T and G take the next two addresses. Here there are no gaps and the strand is positive, so each step to the right adds one to the source position.
+Create the compact alignment object. Expand it with `alignment_cells()` to inspect individual positions. Inspect the first three cells. Column 1 is A at source base 11,006; T and G take the next two addresses. Here there are no gaps and the strand is positive, so each step to the right adds one to the source position.
 
 {{step:fusion-character-window:cells}}
 
 ## Draw the row before choosing a window {#overview}
 
-Give the alignment table from the previous step to `ggchord()`. It keeps the source address for every observed letter and uses `coord_alignment()` for the grid. Add `geom_alignment()` to draw the cells. Read the first three letters against the printed rows above. The horizontal numbers count columns in the excerpt.
+Give the alignment object from the previous step to `ggchord()`. It keeps the source address for every observed letter and uses `coord_alignment()` for the grid. Add `geom_alignment()` to draw the cells. Read the first three letters against the printed rows above. The horizontal numbers count columns in the excerpt.
 
 {{step:fusion-character-window:overview}}
 

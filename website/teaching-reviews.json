@@ -3099,8 +3099,8 @@
   },
   "as_ggchord_alignment": {
     "level": "L2",
-    "page": "aligned-sequences",
-    "anchor": "aligned-source",
+    "page": "residue-positions",
+    "anchor": "gap",
     "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
     "modes": "Local aligned characters",
     "parameters": [
@@ -3109,11 +3109,11 @@
       "source_data"
     ],
     "purpose": {
-      "zh": "适配已有对齐字符串，保留精确且可缺失的源位置",
-      "en": "Adapt existing aligned strings with exact nullable source positions"
+      "zh": "建立并截取紧凑比对对象",
+      "en": "Create and slice compact aligned records"
     },
     "alias_of": "",
-    "case": "formats",
+    "case": "residue-positions",
     "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
     "modes_localized": {
       "zh": "已有DNA/RNA/AA对齐列；Cartesian局部单元与显式源映射",
@@ -3642,6 +3642,75 @@
     "modes_localized": {
       "zh": "独立来源轴上的成对位置",
       "en": "Position pairs on independent native axes"
+    }
+  },
+  "alignment_cells": {
+    "level": "L2",
+    "page": "residue-positions",
+    "anchor": "gap",
+    "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
+    "modes": "Local aligned characters",
+    "parameters": [
+      "sequences",
+      "alphabet",
+      "source_data"
+    ],
+    "purpose": {
+      "zh": "将比对窗口展开成单元格及其坐标",
+      "en": "Expand a window to individual cells and coordinates"
+    },
+    "alias_of": "",
+    "case": "residue-positions",
+    "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
+    "modes_localized": {
+      "zh": "已有DNA/RNA/AA对齐列；Cartesian局部单元与显式源映射",
+      "en": "Existing DNA/RNA/AA columns; Cartesian local cells; explicit source mapping"
+    }
+  },
+  "geom_alignment_consensus": {
+    "level": "L2",
+    "page": "residue-positions",
+    "anchor": "compare",
+    "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
+    "modes": "Local aligned characters",
+    "parameters": [
+      "mapping",
+      "representation",
+      "overflow"
+    ],
+    "purpose": {
+      "zh": "显示频数最高的字母、并列或全空位列",
+      "en": "Show a majority letter, a tie, or an all-gap column"
+    },
+    "alias_of": "",
+    "case": "residue-positions",
+    "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
+    "modes_localized": {
+      "zh": "已有 DNA、RNA 或氨基酸比对的列与来源位置",
+      "en": "Existing DNA, RNA or amino-acid alignment columns and source positions"
+    }
+  },
+  "geom_alignment_conservation": {
+    "level": "L2",
+    "page": "residue-positions",
+    "anchor": "compare",
+    "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
+    "modes": "Local aligned characters",
+    "parameters": [
+      "mapping",
+      "representation",
+      "overflow"
+    ],
+    "purpose": {
+      "zh": "比较每列共享最常见字母的序列比例",
+      "en": "Compare the fraction sharing a letter in each column"
+    },
+    "alias_of": "",
+    "case": "residue-positions",
+    "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
+    "modes_localized": {
+      "zh": "已有 DNA、RNA 或氨基酸比对的列与来源位置",
+      "en": "Existing DNA, RNA or amino-acid alignment columns and source positions"
     }
   }
 }

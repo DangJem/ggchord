@@ -161,11 +161,10 @@
           if(exact)score+=2200;
           return {r,score};
         }).filter(Boolean).sort((a,b)=>b.score-a.score);
-        const seenPages=new Set();
+        const seenDestinations=new Set();
         const grouped=ranked.filter(({r})=>{
-          const key=r.kind==='function'||r.kind==='parameter'?r.url:r.url.split('#')[0];
-          if(seenPages.has(key))return false;
-          seenPages.add(key);
+          if(seenDestinations.has(r.url))return false;
+          seenDestinations.add(r.url);
           return true;
         });
         status.textContent=grouped.length?(zh?`${grouped.length} 项匹配，显示 ${Math.min(20,grouped.length)} 项`:`${grouped.length} matches; showing ${Math.min(20,grouped.length)}`):(zh?'没有找到结果。试试函数全名或另一个任务词。':'No results. Try a full function name or another task.');
@@ -385,10 +384,11 @@
   }
   input.addEventListener('input', filter);
   window.addEventListener('hashchange', () => {
-    if (groups.some(group => group.hidden && location.hash.slice(1) === group.querySelector('h2').id)) {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.closest('.reference-group') && target.closest('[hidden]')) {
       input.value = '';
       filter();
-      document.getElementById(location.hash.slice(1)).scrollIntoView();
+      target.scrollIntoView();
     }
   });
 })();

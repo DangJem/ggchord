@@ -108,16 +108,16 @@
     "en": "Figure source"
   },
   "dotplot-alt": {
-    "zh": "四条参考序列相互比对得到的四乘四局部比对矩阵",
-    "en": "Four-by-four matrix of observed local alignments between the four reference sequences"
+    "zh": "相同四条参考序列的短词匹配点与局部比对线段组成的四乘四矩阵",
+    "en": "Four-by-four matrix of exact word matches and observed alignments for the same four sequences"
   },
   "fusion-alt": {
     "zh": "六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基",
     "en": "Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS"
   },
   "dotplot-caption": {
-    "zh": "每条查询序列都与四条目标序列分别比对，包括与自身的比对。每条线段对应一条实际报告的局部比对，颜色表示一致性百分比，线宽表示比对长度。",
-    "en": "Every query is compared with all four subjects, including itself. A segment represents one reported local alignment. Colour encodes percent identity and line width encodes alignment length."
+    "zh": "四条参考序列共显示 40,960 对相同九字母词的起点。青绿色越深，表示该 1 kb × 1 kb 方格内的匹配起点越多。暖色线段画出 78 条已报告的局部比对，颜色表示一致性百分比。",
+    "en": "The four references share 40,960 displayed pairs of identical nine-letter words. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. Warm-coloured lines show 78 reported local alignments, coloured by percent identity."
   },
   "fusion-caption": {
     "zh": "先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。",

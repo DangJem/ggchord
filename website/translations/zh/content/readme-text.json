@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b34c0c3a8869089be403c7c380520e3fd6181c1cf447765290faa335934a6f0e",
+  "source_sha256": "871494c16ae70e14c71ce39a3c75ce96942cf637b5f0b47872352e0adcf556c2",
   "strings": {
     "title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -137,9 +137,9 @@
       "translation": "绘图源码"
     },
     "dotplot-alt": {
-      "source_sha256": "85a8d80843d0edcba1678ebdd26c06d3a477cab657ecae765b1330e69c18ee68",
+      "source_sha256": "d24bf0bf8ea0f5d56cf734c5bd1cee20e13731fdfaac76d90eef730625f6f5d7",
       "status": "reviewed",
-      "translation": "四条参考序列相互比对得到的四乘四局部比对矩阵"
+      "translation": "相同四条参考序列的短词匹配点与局部比对线段组成的四乘四矩阵"
     },
     "fusion-alt": {
       "source_sha256": "8f64635d235c9388b342d16cd8cb46f17c33648ba0eabb1463701a216e1463b2",
@@ -147,9 +147,9 @@
       "translation": "六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基"
     },
     "dotplot-caption": {
-      "source_sha256": "ad472091d2f8b4d3cb960c5835a891d6e8e1a5b18056520cd8d90dc58c92a20a",
+      "source_sha256": "a8127465c0e2299eb486bceef77370395811ee09735c7c6d8c664f9f4c338434",
       "status": "reviewed",
-      "translation": "每条查询序列都与四条目标序列分别比对，包括与自身的比对。每条线段对应一条实际报告的局部比对，颜色表示一致性百分比，线宽表示比对长度。"
+      "translation": "四条参考序列共显示 40,960 对相同九字母词的起点。青绿色越深，表示该 1 kb × 1 kb 方格内的匹配起点越多。暖色线段画出 78 条已报告的局部比对，颜色表示一致性百分比。"
     },
     "fusion-caption": {
       "source_sha256": "2987fda8f60554b1dd8babec6b47d3202f0034056a96a714937da89e688df2ca",

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7c32e1ea1fcc3c6ec6b5fcf129fc5583c5538b7becf70268dcff7809c173320d",
+  "source_sha256": "253628f35a42eeb3fc75c4a3f215e4843eef6528a6039e752def34a5fedccfea",
   "strings": {
     "aes/purpose": {
       "source_sha256": "1f18c58a24dc5b5d92f428e8b94f76bcf54aabd45fae0856bb2f6a246a5e247d",
@@ -1382,9 +1382,9 @@
       "translation": "标准q/s区间、配对锚点方向与来源"
     },
     "as_ggchord_alignment/purpose": {
-      "source_sha256": "c072f2dc182bfdcdb97a31233d336b63415463a2d205565a0f96f863d46ba958",
+      "source_sha256": "41a75d22bd99192d26dc70452840a1a27e1dedfcae75b925e764737fa1037f1a",
       "status": "reviewed",
-      "translation": "适配已有对齐字符串，保留精确且可缺失的源位置"
+      "translation": "建立并截取紧凑比对对象"
     },
     "as_ggchord_alignment/modes_localized": {
       "source_sha256": "f2146abdad754d14a4d3e42880a8cc67ed889ea81df6b98a8ee9953ab676f746",
@@ -1610,6 +1610,36 @@
       "source_sha256": "af402bec14357cb5782405021d5bc6154212b1425078a5cf2688f2a3767c3eb8",
       "status": "reviewed",
       "translation": "独立来源轴上的成对位置"
+    },
+    "alignment_cells/purpose": {
+      "source_sha256": "e35fea31ec22c6a3afbee1c5cfd7b4785efa65b037d378fdde3176c5723b783b",
+      "status": "reviewed",
+      "translation": "将比对窗口展开成单元格及其坐标"
+    },
+    "alignment_cells/modes_localized": {
+      "source_sha256": "f2146abdad754d14a4d3e42880a8cc67ed889ea81df6b98a8ee9953ab676f746",
+      "status": "reviewed",
+      "translation": "已有DNA/RNA/AA对齐列；Cartesian局部单元与显式源映射"
+    },
+    "geom_alignment_consensus/purpose": {
+      "source_sha256": "efac4c5e45d040e6ba103ed62785d87231ef5b1a3f8aa87e3ea3b0f7af8147ab",
+      "status": "reviewed",
+      "translation": "显示频数最高的字母、并列或全空位列"
+    },
+    "geom_alignment_consensus/modes_localized": {
+      "source_sha256": "7e2a0d7557194847ec8396c2bedf0cda3857ea93c7d2afda5571219ed28142c7",
+      "status": "reviewed",
+      "translation": "已有 DNA、RNA 或氨基酸比对的列与来源位置"
+    },
+    "geom_alignment_conservation/purpose": {
+      "source_sha256": "0f0b8e759a7b06945d319ab91d0af228261783ed740404511701b1354b8eac40",
+      "status": "reviewed",
+      "translation": "比较每列共享最常见字母的序列比例"
+    },
+    "geom_alignment_conservation/modes_localized": {
+      "source_sha256": "7e2a0d7557194847ec8396c2bedf0cda3857ea93c7d2afda5571219ed28142c7",
+      "status": "reviewed",
+      "translation": "已有 DNA、RNA 或氨基酸比对的列与来源位置"
     }
   }
 }

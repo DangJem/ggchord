@@ -44,7 +44,8 @@ Try changing only `qend` from 40 to 50 and rerun the block. The band now covers 
 Run this in the same session. The PDF is written to your working directory; `getwd()` prints its location. Change the path and dimensions to suit your manuscript. The [output guide](output.md) shows how to measure labels and margins at that physical size.
 
 ```{.r}
-ggplot2::ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, units = "mm")
+library(ggplot2)
+ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, units = "mm")
 ```
 
 ## Choose what to draw next {#choose}

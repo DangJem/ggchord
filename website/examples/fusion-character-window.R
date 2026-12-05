@@ -7,11 +7,12 @@ origins <- data.frame(accver = names(bases), source_accver = "OQ646790.1",
 # @step source data origins
 
 # @section cells
-cells <- as_ggchord_alignment(bases, alphabet = "DNA", source_data = origins)
+alignment <- as_ggchord_alignment(bases, alphabet = "DNA", source_data = origins)
+cells <- alignment_cells(alignment)
 # @step cells data head(cells[c("col", "letter", "pos")], 3)
 
 # @section overview
-overview <- ggchord(cells) + geom_alignment()
+overview <- ggchord(alignment) + geom_alignment()
 # @step overview plot overview
 
 # @section window

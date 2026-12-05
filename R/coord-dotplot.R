@@ -1,4 +1,7 @@
-#' Project HSPs onto two source-reference axes
+#' Project matching positions and alignment intervals onto two reference axes
+#'
+#' Draw observed position pairs with [geom_dotplot_point()] and reported
+#' local alignments with [geom_dotplot_segment()]. The layers share axes.
 #'
 #' @param ratio Positive ratio of y to x units on the device, or NULL.
 #' @param xlim,ylim Optional increasing pairs of view limits.

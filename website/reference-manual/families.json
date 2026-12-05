@@ -157,6 +157,9 @@
     "as_ggchord_alignment",
     "as_ggchord_residues"
   ],
+  "alignment_cells": [
+    "alignment_cells"
+  ],
   "validate_ggchord_data": [
     "validate_ggchord_data",
     "validate_ggchord_hierarchy",
@@ -283,5 +286,11 @@
   ],
   "geom_alignment_conservation": [
     "geom_alignment_conservation"
+  ],
+  "geom_alignment_consensus": [
+    "geom_alignment_consensus"
+  ],
+  "aes": [
+    "aes"
   ]
 }

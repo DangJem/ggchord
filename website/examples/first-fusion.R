@@ -1,5 +1,4 @@
 library(ggchord)
-library(ggplot2)
 
 overview <- ggchord(data.frame(accver = "A", length = 100)) +
   geom_seq() +

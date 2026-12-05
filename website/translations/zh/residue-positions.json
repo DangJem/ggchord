@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d43aef43362a03b3f1dbcefeb66f30931d5a9887ea19f6cf8a61796d64548fd2",
+  "source_sha256": "2b95123fd2a05c2775328b10256ed171d089a9a9cb6b5739e04db76147b06ea9",
   "blocks": {
     "0": {
       "source_sha256": "ae6dfc850e4296425c163e802878dc6dc3705670eaff7a4d201d43beda257193",
@@ -17,36 +17,51 @@
       "translation": "下面两行序列仅摘录随包比对的第 338–348 列。代码读取完整文件，显示第一行序列的第 341–345 列。第 343 列为缺口，没有来源位置；第 344 列的 T 对应该片段第 343 个碱基。\n"
     },
     "5": {
-      "source_sha256": "84f6ef2d321daf3dc80031fd1ab546ff41abf8f8867ac529531bc7b1709f9d6d",
+      "source_sha256": "78d9d2d920d885e7ab04d48981efd775308436ac355684617b9d65b26bed49fb",
       "status": "reviewed",
-      "translation": "文件提供的是已经对齐的片段。缺少基因组起点和链向时，读取结果标注 `source_scope = \"fragment\"`。在比对网格中，空位占一列，来源位置为空。若手写完整正向片段的网格，提供 `accver`、`col`、`letter` 和 `alphabet` 即可。截取窗口时要保留读取结果的 `pos`。加上 `geom_alignment_conservation()`，就可以对照每列最高频字母的占比和下方各行的字母。若要沿骨架排布无空位的字符串，用 `as_ggchord_residues()` 为 `geom_residue()` 准备独立的图层表。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [骨架残基图层](../../man/geom_residue.Rd)。\n"
+      "translation": "读取结果可以按具名的带空位字符行直接阅读。先截取比对，再用 `alignment_cells()` 查看窗口内的单元。打印的 `col` 仍对应该列在原比对中的编号。第 343 列的空位没有 `pos`，下一个字母才占用去掉空位后片段的第 343 个位置。[读取已比对 FASTA](../../man/read_aligned_fasta.Rd)。\n"
     },
     "6": {
+      "source_sha256": "2f494edf517ebe9b29568c9f92bae80532c18fcd2ffabf85c1a834e07a031150",
+      "status": "reviewed",
+      "translation": "## 用一条参考行比较其他序列 {#compare}\n"
+    },
+    "7": {
+      "source_sha256": "a16d4f8ac2b450ed3314172bce14f607c9a2d447c2e7355c0cda1b10893a6995",
+      "status": "reviewed",
+      "translation": "下面用 A、B、C 三条示意字符行，按原顺序保留第 2 至第 8 列。使用 `geom_alignment(reference = \"A\")` 后，中点表示与 A 相同，差异和空位保留原字符。如果想看到每个字母，可以省略参考行。\n"
+    },
+    "9": {
+      "source_sha256": "18c338c6d84ccdba4998008c0e03ee2a6d94a29ce3b62ec6cc3e4a78403f83de",
+      "status": "reviewed",
+      "translation": "共识行让每条可见序列在每列投一票。出现次数最多且唯一的非空位字母胜出。第 2 列的 C、T、G 并列，共识显示 `+`；第 3 和第 6 列都是空位，显示 `-`。保守度条用最高的非空位字母计数除以全部三条序列。这两个汇总都不代表额外的生物序列。[骨架残基图层](../../man/geom_residue.Rd)。\n"
+    },
+    "10": {
       "source_sha256": "ceec4d8f6fa9850a4fd95a5739447c2fbece53dc40d0af6d38f3ed0ed75c6a8c",
       "status": "reviewed",
       "translation": "## 查询换行显示中的一个位置 {#query}\n"
     },
-    "7": {
+    "11": {
       "source_sha256": "2a30a8f0353ebcbc09e71abf3f68d0af601ec66a90576e32f92f2fb52438d8d0",
       "status": "reviewed",
       "translation": "下方 24 个字符来自 `examples/fasta/OQ646790.1.fna`，对应 OQ646790.1 正链第 11,006–11,029 位。给出片段首位的来源坐标和链方向，每 12 列折行，然后测量已注册的图。两次查询使用同一份测量快照。[来源文件与校验和](../../data-raw/website-data-sources.tsv)。\n"
     },
-    "8": {
+    "12": {
       "source_sha256": "11789852b7189145181719bb8d3a9971718c4f340845213582b2d827f644eb5a",
       "status": "reviewed",
       "translation": "用 `geom_alignment()` 绘制比对行，通过 `coord_alignment(line_width = 12)` 让整个网格每 12 列换行。看第二行的第一个格子，它虽然回到了左边缘，比对列号仍是 13。\n"
     },
-    "10": {
+    "14": {
       "source_sha256": "54b63db7978d4f07463dddb17ee39eda439390041f4ce5085233483b71e8b9d0",
       "status": "reviewed",
       "translation": "向测量后的图查询来源碱基 11,018。返回的实例标识会指出它具体在哪一行。完整代码的最后一次查询把该标识传回去，指定要找的就是这份副本。\n"
     },
-    "12": {
+    "16": {
       "source_sha256": "65f4a78c3542c5e6e3114eb862035ac447ea48223b43a433ac8251e018806b60",
       "status": "reviewed",
       "translation": "运行完整查询，最后把返回状态与来源位置、显示实例放在一起核对。\n"
     },
-    "14": {
+    "18": {
       "source_sha256": "13796089e16ff15adc0feff5808e80a538acbf96e9135af72bb94c59a60bdf81",
       "status": "reviewed",
       "translation": "来源碱基 11,018 对应第 13 列，即第二行的首个字符。返回的实例 ID 指向第 13–24 列所在的行。如果只需在数据中查来源位置与列的对应关系，可[查询比对表](../../man/map_alignment_position.Rd)。[查看六面板案例](case-fusion.md)。\n"

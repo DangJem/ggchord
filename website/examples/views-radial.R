@@ -1,5 +1,4 @@
 library(ggchord)
-library(ggplot2)
 
 reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
 hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart = 30, send = 50)

@@ -1,5 +1,4 @@
 library(ggchord)
-library(ggplot2)
 
 reference <- data.frame(accver = "R", length = 100)
 genes <- data.frame(accver = "R", start = c(15, 55), end = c(30, 75),

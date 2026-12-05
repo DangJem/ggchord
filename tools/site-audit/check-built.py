@@ -1065,6 +1065,15 @@ def main():
         indexed = {urlsplit(r['url']).path for r in search}
         expected_indexed = reference_pages if args.reference_only else expected_pages
         require(indexed==expected_indexed,lang+': wrong search coverage '+str(sorted(indexed ^ expected_indexed)))
+        group_destinations = {f'reference/index.html#index-{group}-{section}':
+                              locales[lang]['groups'][group]['sections'][section]
+                              for group, spec in manual['groups'].items()
+                              for section in spec.get('sections', {})}
+        group_hits = [row for row in search if row['url'].startswith('reference/index.html#index-')]
+        require(len(group_hits)==len(group_destinations) and
+                {row['url']: row['title'] for row in group_hits}==group_destinations and
+                all(row.get('kind')=='tool' and row['title'] in row.get('queries', []) for row in group_hits),
+                lang+': reference subsection search differs from the API index directory')
         function_hits = [r['url'] for r in search if r.get('kind')=='function']
         require(sorted(function_hits)==sorted(reference_urls),lang+': missing or duplicate function search results')
         parameter_hits = [r['url'] for r in search if r.get('kind')=='parameter']

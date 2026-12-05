@@ -1,10 +1,10 @@
 {
-  "source_sha256": "d6b279ee79fedc8671c1e5697ddd668795f514a2aed419a3397da86bd07cfb54",
-  "description": "按任务浏览，或输入函数名筛选索引。每篇文档列出同一主题中的函数，方便对照参数、运行示例并查看结果。 除注明文件或来源序列的例子外，绘图示例均使用直接构造的小型教学记录。A、B 等标识和相应数值用于说明这些例子。可以先看手里的一行数据写了什么：一条参考的全长、某条序列上的位置，还是两端各有坐标的一次匹配。进入相关函数页后，可以把第一份输入表、正文中的读图提示和实际输出对照起来。",
+  "source_sha256": "42e568dd181811d2de0f454df02124aa1491ab0360dd45a3a615352aef1b2c4a",
+  "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
-      "title": "构造器与图层身份",
-      "intro": "登记权威参考，并命名需要引用的图层。"
+      "title": "构图、映射与图层身份",
+      "intro": "用参考数据开始绘图，把观测映射到颜色等视觉属性，需要引用某个图层时为它命名。"
     },
     "coord": {
       "title": "坐标投影",
@@ -19,8 +19,16 @@
       "intro": "设置参考序列的顺序和窗口、排列点图的两条轴、放置轨带，或选择视图中注释共享空间的方式。"
     },
     "geom": {
-      "title": "几何图层与快捷函数",
-      "intro": "绘制序列骨架、区间特征、位点和切口，再按需添加标签、连接、比对线段、残基单元格或定量轨道。"
+      "title": "绘图图层",
+      "intro": "先看一行数据在哪个坐标上落笔。骨架上的碱基有一个来源位置，点图中的点有一对位置，比对网格中的字母占一列。",
+      "sections": {
+        "sequence": "沿序列骨架",
+        "features": "特征区间、位点与标签",
+        "links": "参考序列间的连接",
+        "dotplot": "双轴点图",
+        "alignment": "字符比对网格",
+        "tracks": "定量轨道"
+      }
     },
     "annotation": {
       "title": "参照注记",
@@ -40,8 +48,14 @@
       "shortcut_title": "区间连带统计"
     },
     "scale": {
-      "title": "映射与作用域",
-      "intro": "跨图层共享视觉标度或显式限定训练范围。配置序列位置轴、轨带 Y 数值域及配色。"
+      "title": "标度与色板",
+      "intro": "标度决定数据值如何着色或定位，并可生成图例。色板返回色值，可直接查看或传给自己的标度。",
+      "sections": {
+        "scope": "共享与分设标度",
+        "axes": "位置与数值范围",
+        "mapping": "将数据映射为颜色",
+        "palettes": "查看或复用色值"
+      }
     },
     "guide": {
       "title": "局部轴说明",
@@ -53,7 +67,13 @@
     },
     "data": {
       "title": "数据适配、校验与转换",
-      "intro": "整理参考表和观测表，查阅校验报告，追溯汇总连接的原始记录，或在坐标系之间投影特征。"
+      "intro": "整理参考表和观测表，查阅校验报告，追溯汇总连接的原始记录，或在坐标系之间投影特征。",
+      "sections": {
+        "input": "整理与核对输入",
+        "select": "选择连接或序列窗口",
+        "annotations": "查询序列注释",
+        "project": "翻译与坐标投影"
+      }
     },
     "read": {
       "title": "文件格式读取",
@@ -64,8 +84,9 @@
       "intro": "排列视图，连接视图间的实测位点或区间，并添加与源坐标对齐的特征或残基详图。"
     },
     "alignment": {
-      "title": "真实字符来源",
-      "intro": "登记和查询真实对齐单元与源残基位置。"
+      "title": "比对列与来源位置",
+      "intro": "登记显示的比对网格，在比对列和来源序列的位置之间查询。",
+      "shortcut_title": "读取、绘制与展开比对"
     },
     "output": {
       "title": "导出、位置查询与预览",
@@ -78,8 +99,8 @@
       "intro": "用参考序列表建立图对象，添加基因、比对等观测图层，再选择坐标系。\n\n把 A 想成一把从 1 标到 100 的尺子。先用全长把尺子立起来，再把观测放到尺上。一个基因止于 75，只能告诉你基因在哪里结束，推不出 A 的最后一个碱基在哪里。",
       "arguments": [
         {
-          "format": "data.frame / NULL",
-          "description": "可传入包含 `accver` 和全长 `length` 的参考表（默认单位为 bp），也可传入 `as_ggchord_alignment()` 返回的完整字符表。空图可以由骨架层提供参考。"
+          "format": "参考表 / 比对对象 / NULL",
+          "description": "可传入含 `accver` 与完整 `length`（默认 bp）的参考表、紧凑比对对象或其单元表。主图没有数据时，可由骨架图层提供参考。"
         },
         {
           "format": "aes()",
@@ -90,8 +111,8 @@
           "description": "此处须留空。"
         }
       ],
-      "value": "传入参考表时返回 ggchord 图对象。传入比对字符表时返回可编辑的直角坐标 ggplot，其中已登记字符与来源位置的对应关系。两种对象都可用 `+` 添加图层。",
-      "details": "在 `ggchord(data = ...)` 中提供完整参考表，或在空图上通过骨架图层声明参考。已提供图级参考时，骨架层可以绘制与之一致的子集。在空图上由多层骨架声明参考时，各层提供的完整参考表须一致。普通观测层可以提供自己的数据。使用继承数据时，读取的是传给 `ggchord(data = ...)` 的图级表。骨架层声明的表为坐标系提供参考，图级数据保持原值。\n\n传入参考表时，默认视图为弦图。未指定排列时，参考序列按 `accver` 排序。用 `layout_sequences(order = ...)` 设置序列路径的顺序，用 `layout_dotplot()` 分别排列点图的两条轴。\n\n普通视觉标度按美学通道跨图层训练。图层 ID 用于绑定和导出。用 `scale_for()` 指定参与标度训练的图层或轨带，用 `scales_ggchord()` 选用传统配色。\n\n若手中是已经对齐的字符串，先用 `as_ggchord_alignment()` 将具名字符串整理成表。把所得的表交给 `ggchord()`，就会选用 `coord_alignment()`，并登记可供 Fusion 查询的来源位置。添加 `geom_alignment()` 即可绘出字母，默认的行高等于列宽。若想把字母放在序列路径上，把参考序列名称与全长传给主图，将观测表传给 `geom_residue(data = ...)`。",
+      "value": "返回可编辑的图。参考表用来开始序列图；紧凑比对对象或其单元表用来开始登记来源位置的字符网格。",
+      "details": "在 `ggchord(data = ...)` 中提供完整参考表，或在空图上通过骨架图层声明参考。已提供图级参考时，骨架层可以绘制与之一致的子集。在空图上由多层骨架声明参考时，各层提供的完整参考表须一致。普通观测层可以提供自己的数据。使用继承数据时，读取的是传给 `ggchord(data = ...)` 的图级表。骨架层声明的表为坐标系提供参考，图级数据保持原值。\n\n传入参考表时，默认视图为弦图。未指定排列时，参考序列按 `accver` 排序。用 `layout_sequences(order = ...)` 设置序列路径的顺序，用 `layout_dotplot()` 分别排列点图的两条轴。\n\n普通视觉标度按美学通道跨图层训练。图层 ID 用于绑定和导出。用 `scale_for()` 指定参与标度训练的图层或轨带，用 `scales_ggchord()` 选用传统配色。\n\n对已比对的字符，将具名带空位字符串交给 `as_ggchord_alignment()`。把得到的对象或其截窗传给 `ggchord()` 后，主图使用 `coord_alignment()`，并为 Fusion 登记原始来源位置。加上 `geom_alignment()` 即可绘制字母；其他注释需要逐格位置时再用 `alignment_cells()`。若沿序列路径排列字母，则给 `geom_residue(data = ...)` 提供独立的观测表。",
       "errors": "参考长度、单位或拓扑互相冲突时会报错。构建图形需要完整参考，不能从特征或连接的端点推断序列全长。",
       "roles": [],
       "example_setup": "一行参考数据就把 A 的全长定为 100 bp。即使没有任何特征记录，骨架也能按这个长度绘制。"
@@ -322,8 +343,8 @@
       "example_setup": "从左侧的查询区间沿带读到右侧的目标区间。每一端的宽度都由本侧参考上的两个端点决定。"
     },
     "coord_dotplot": {
-      "title": "双参考轴 HSP 点图",
-      "intro": "建立 query 与 subject 两条分段参考轴，使用 HSP 的四个端点绘制比对线段。参考排序与轴内反向由 layout_dotplot() 决定。\n\n点图的横轴和纵轴各表示一条序列。把一条线段的两端分别投到两条轴上，所得四个坐标就说明这次比对覆盖了哪两段序列。",
+      "title": "在两条参考轴上绘制匹配位置和区间",
+      "intro": "查询序列在横轴上，目标序列在纵轴上。一对实际观测位置可以画成一个点，一条已报告局部比对的端点可以画成一条线段。",
       "arguments": [
         {
           "format": "numeric(1) / NULL",
@@ -347,7 +368,7 @@
         }
       ],
       "value": "双轴参考 Coord；不把 HSP 变成真实字符对齐，不从端点插值制造碱基。",
-      "details": "将高分片段对（HSP）画成线段，横轴为查询位置，纵轴为目标位置。用 [`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) 分别设置两轴的参考顺序、方向和段间隙，由 [`geom_dotplot_segment()`](geom_dotplot_segment.html#api-geom_dotplot_segment) 绘制原始 HSP 端点。轴范围由已登记的参考长度确定。默认 `ratio = 1`，两轴单位在设备上的物理长度相同。原生分面要使用自由轴时设 `ratio = NULL`。序列路径图层和 `layout_sequences()` 不适用于 Dotplot。\n\n一对匹配位置可用 `geom_dotplot_point()` 画成一个点，已报告局部比对的两端可用 `geom_dotplot_segment()` 画成线段。两个图层可以共用同一组轴。",
+      "details": "用 [`geom_dotplot_point()`](geom_dotplot_point.html#api-geom_dotplot_point) 绘制位置对，用 [`geom_dotplot_segment()`](geom_dotplot_segment.html#api-geom_dotplot_segment) 绘制已报告的 HSP。两个图层可以共用同一组轴。[`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) 分别控制每条尺子上的参考顺序、方向与参考之间的空隙。轴范围取自已登记的参考长度。默认 `ratio = 1` 让两个轴的单位在图上的物理长度相同；原生分面使用自由轴时设为 `ratio = NULL`。序列骨架图层使用各自的坐标系。",
       "errors": "每条 HSP 须包含两个合法区间和链向或相对方向证据。原生自由轴分面要求 `ratio = NULL`。查询显示位置时，通过 `axis = \"x\"` 或 `axis = \"y\"` 指定要查询的轴。",
       "roles": [],
       "example_setup": "A 和 B 分别提供横轴和纵轴坐标。两端链向相反的那条比对线段向下倾斜。"
@@ -2143,7 +2164,7 @@
     },
     "geom_alignment": {
       "title": "绘制比对字符网格",
-      "intro": "逐列比较已经对齐的序列。先用 `as_ggchord_alignment()` 将对齐的字符串整理成表，交给 `ggchord()` 后添加本图层。",
+      "intro": "把比对对象交给 `ggchord()`，加上这一层即可逐列比较各记录中的字母和空位。指定参考行后更容易读出差异。",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -2154,8 +2175,8 @@
           ]
         },
         {
-          "format": "data.frame / function / NULL",
-          "description": "默认使用图中的比对表，也可另行提供。完整正向片段使用 `accver`、`col`、`letter` 和 `alphabet`。截取窗口或映射到基因组坐标时须保留来源位置 `pos`。"
+          "format": "比对对象 / 数据框 / 函数 / NULL",
+          "description": "默认使用主图的比对，也可传入紧凑比对对象、显式单元表或返回图层数据的函数。"
         },
         {
           "format": "character(1)",
@@ -2171,6 +2192,10 @@
           "in_prose": [
             "format"
           ]
+        },
+        {
+          "format": "字符 / NULL",
+          "description": "用于比较的参考行名。`NULL` 显示所有原始字母。其他行中相同的非空位字母显示为中点（·），空位、差异和参考行保留原字符。"
         },
         {
           "format": "identity",
@@ -2229,7 +2254,7 @@
         }
       ],
       "value": "绘制比对字母或色块的 ggplot2 图层。",
-      "details": "在 AC-G 中，第 3 个比对列是空位，第 4 列的 G 对应来源序列的第 3 个碱基。比对坐标系确保各行逐列对齐，换行时仍对齐同一批列。 对于完整的正向片段，提供 `accver`、`col`、`letter` 和 `alphabet` 即可，来源位置会跳过空位逐字计数。截取窗口或登记基因组来源时保留 `pos`。叠加 `geom_alignment_conservation()` 可比较每列最常见字母所占的比例。色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
+      "details": "在 AC-G 中，第 3 个比对列是空位，第 4 列的 G 对应来源序列的第 3 个碱基。比对坐标系确保各行逐列对齐，换行时仍对齐同一批列。 对于完整的正向片段，提供 `accver`、`col`、`letter` 和 `alphabet` 即可，来源位置会跳过空位逐字计数。截取窗口或登记基因组来源时保留 `pos`。叠加 `geom_alignment_conservation()` 可比较每列最常见字母所占的比例。色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。\n\n与参考比较时不区分字母大小写。配色映射与来源查询仍使用原字母。用 `geom_alignment_consensus()` 添加共识行，用 `geom_alignment_conservation()` 绘制逐列分数。",
       "errors": "请传入已比对的字符表。若只有单条参考上的位置及相应字母，可使用骨架残基图层。换行宽度在 `coord_alignment()` 中指定。",
       "roles": [
         "比对列与序列行分别来自 `col` 和 `accver`。",
@@ -2243,7 +2268,7 @@
       "example_steps": [
         "A 的空位占据第 3 列，来源位置为空。",
         "对照两行的第 3 列，再读出第 4 列的 G。",
-        "选出空位，用普通点图层画一个圆圈。两个图层一起换行，A 的第 3 列被圈在下一组的开头。"
+        "用 A 作参考阅读 B。相同字母显示为中点，A 的空位所对应的 T 仍然可见。两行都在每两列后折行。"
       ]
     },
     "geom_track": {
@@ -3551,16 +3576,16 @@
       "example_setup": "打印一条区间连接两端的参考名称和起止位置。"
     },
     "as_ggchord_alignment": {
-      "title": "适配真实字符对齐与来源位置",
-      "intro": "把已经存在的字符对齐转成长表，并建立 col 与真实 pos 的对应。此函数不执行比对、翻译或共识推断。",
+      "title": "从带空位的字符建立比对对象",
+      "intro": "为每条命名记录提供一行等宽、带空位的字符。可以直接打印这些行，也可以在绘图前选择记录和列。",
       "arguments": [
         {
-          "format": "具名字符向量 / data.frame",
-          "description": "已对齐字符串，或 accver/sequence 表；每个显示行 ID 唯一，各字符串有相同正列数。"
+          "format": "具名字符 / 表 / Biostrings 对象",
+          "description": "具名向量、含 `accver` 与 `sequence` 的表，或 Biostrings 有类型的 DNA/RNA/AA StringSet 与 MultipleAlignment。"
         },
         {
-          "format": "character",
-          "description": "明确选择 DNA、RNA 或 AA，不根据字符猜测。"
+          "format": "字符 / NULL",
+          "description": "普通字符串和表须显式给出 `\"DNA\"`、`\"RNA\"` 或 `\"AA\"`。对于有类型的 Biostrings 输入，`NULL` 使用它自带的字母表。"
         },
         {
           "format": "data.frame / NULL",
@@ -3571,11 +3596,26 @@
           "description": "是否允许源位置按完整 source_length 跨原点；TRUE 必须提供完整长度且不能超过一周。不由圆形绘图坐标触发。"
         }
       ],
-      "value": "长 data.frame：accver、col、source_accver、pos、letter、is_gap、strand、alphabet、sequence_unit、source_verified；转换来源可由 data_report() 查询。",
-      "details": "以具名字符向量或含 `accver`、`sequence` 的表格提供等宽的已比对字符串。有 `source_data` 时，每个非空位字符映射到声明的参考和链。省略时，各输入片段内的非空位字符从 1 编号（`source_scope = \"fragment\"`）。空位保留比对列号，没有对应的源残基。转换结果同时给出算出的来源位置和空位标记，便于核对和截取窗口。手写完整正向片段的表时可省略这两列。",
+      "value": "一个紧凑的 `ggchord_alignment` 对象，每条记录保留一行带空位的字符及其来源映射。",
+      "details": "在 `alignment[rows, columns]` 中用名称或下标选择行，用当前视图内的顺序选择列。截窗保留原始列号与来源位置，包括反链和环形映射。`as.character()` 返回当前可见的具名字符串。注释或联结需要每格一行时，调用 `alignment_cells()`。",
       "errors": "- 不等长对齐、全 gap 行、不合法字母、来源坐标冲突，或循环来源未给完整长度。",
       "roles": [],
-      "example_setup": "对照 letter 和 is_gap 两列，找出这段四列比对中的缺口。"
+      "example_setup": "先选 B 再选 A，查看各记录的第 2 至第 4 列。"
+    },
+    "alignment_cells": {
+      "title": "逐格展开比对",
+      "intro": "需要联结注释、核对坐标或自定义 ggplot 图层时，可让每个可见字母或空位占一行。可先截取比对窗口，仅展开关注的部分。",
+      "arguments": [
+        {
+          "format": "比对对象",
+          "description": "由适配器、FASTA 读取器或行列选择得到的 `ggchord_alignment`。"
+        }
+      ],
+      "roles": [],
+      "value": "记录比对行名、原始列、字母、空位状态以及来源位置的数据框。",
+      "details": "`col` 计算比对列，包含空位。`pos` 沿原始序列计数，空位没有来源位置。截窗后两种地址都会保留。",
+      "errors": "请传入已准备好的比对对象。",
+      "example_setup": "A 的选定窗口中间是空位。可以对照原始列号和缺失的来源位置。"
     },
     "validate_ggchord_data": {
       "title": "检查数据合同并返回问题表",
@@ -4332,11 +4372,11 @@
           "description": "是否另在输出记录中添加 .source_file 列。无论是否添加此列，data_report() 都保留文件级来源；该开关不关闭追溯。"
         }
       ],
-      "value": "与 as_ggchord_alignment() 相同的字符长表，附文件来源及转换报告。",
-      "details": "1. 缺少 source_data 时坐标属于各输入片段，不能据此登记为完整基因组。\n\n2. 不把多个 MAF block 或多个独立 FASTA 对齐直接首尾拼接。",
+      "value": "一个紧凑的 `ggchord_alignment` 对象，每条记录保留一行带空位的字符及其来源映射。",
+      "details": "显式提供字母表。读取器保留原有空位和等宽的比对行，可以直接选择记录及列。需要逐格注释或查询来源位置时，用 `alignment_cells()` 展开选定窗口。",
       "errors": "",
       "roles": [],
-      "example_setup": "从小型 FASTA 文件读取两条已对齐的字符序列，在格子表中找到缺口。"
+      "example_setup": "读取两条已比对 FASTA 记录，再打印 A 的三列窗口。"
     },
     "read_bed": {
       "title": "读取 BED 区间及分段结构",
@@ -4833,8 +4873,8 @@
           "description": "含 `geom_alignment()` 图层的单面板 ggplot。横向位置使用比对列，纵向位置使用序列行。"
         },
         {
-          "format": "规范alignment单元表",
-          "description": "含accver、col、source_accver、pos、letter、is_gap、strand、sequence_unit、alphabet。必须是该图实际显示的单元。"
+          "format": "比对对象 / 单元表",
+          "description": "比对对象或显式展开的单元表，须与普通 ggplot 显示相同的记录和列。"
         }
       ],
       "value": "保留独立可编辑/可打印性质、附有来源注册的ggplot副本。",
@@ -4852,8 +4892,8 @@
       "intro": "在已经提供的alignment字符映射中查找来源位置或对齐列，不进行新的序列比对，不使用HSP线性插值。",
       "arguments": [
         {
-          "format": "规范alignment表 / 注册图",
-          "description": "提供真实source/column对应。"
+          "format": "比对对象 / 单元表 / 已登记图",
+          "description": "比对对象、已展开的单元表，或已登记的字符图。"
         },
         {
           "format": "data.frame",
@@ -6261,8 +6301,8 @@
           "description": "可映射计算结果，例如 `aes(alpha = after_stat(conservation))`。柱子若使用固定外观，在 `aes()` 外直接设值。"
         },
         {
-          "format": "data.frame / function / NULL",
-          "description": "默认读取图中的比对，也可提供各行列完整的窗口。"
+          "format": "比对对象 / 数据框 / 函数 / NULL",
+          "description": "默认使用主图的比对，也可提供矩形比对窗口。"
         },
         {
           "format": "具名参数",
@@ -6290,6 +6330,47 @@
       ],
       "example_setup": "前五列和后四列分作两组。找到较矮的柱子，向下阅读对应列的字母和空位。"
     },
+    "geom_alignment_consensus": {
+      "title": "添加比对共识行",
+      "intro": "用最常见的非空位字母概括每个可见比对列。共识行与原序列行使用相同的列顺序和折行规则。",
+      "value": "在每个显示列绘制一个共识字符的文字图层。",
+      "details": "计数时忽略空位。出现次数居首且唯一的字母即为共识，并列用 `+`，整列空位用 `-`。这条汇总行没有来源序列及来源位置。保守度条使用另一种统计量，其分母包含所有显示的序列。",
+      "errors": "使用与字母网格相同的比对和比对坐标。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "可选的共识文字图层视觉映射。"
+        },
+        {
+          "format": "比对对象 / 单元表 / NULL",
+          "description": "默认使用图中可见的比对。"
+        },
+        {
+          "format": "具名参数",
+          "description": "共识字符和单元格的固定样式，例如文字颜色、填色或字体。"
+        },
+        {
+          "format": "logical",
+          "description": "设为 TRUE 时静默移除映射外观缺失的行。"
+        },
+        {
+          "format": "logical",
+          "description": "选择是否显示柱子映射属性的图例。"
+        },
+        {
+          "format": "logical",
+          "description": "选择是否继承图级映射。"
+        },
+        {
+          "format": "auto_id() / character",
+          "description": "选择图层标识。"
+        }
+      ],
+      "roles": [
+        "携带最高频非空位字母的序列占全部可见序列的比例，可映射为视觉样式。"
+      ],
+      "example_setup": "第 2 列并列，第 3 列全为空位。将这些共识字符与同列的保守度条对照阅读。"
+    },
     "as_ggchord_residues": {
       "title": "将序列字符串展开为骨架残基表",
       "intro": "给每个字符串指定参考名。转换结果把字母放在各自的位置，可直接交给骨架残基图层。",
@@ -6308,6 +6389,25 @@
       ],
       "roles": [],
       "example_setup": "两个片段分别从各自参考的第 11 位和第 28 位开始。"
+    },
+    "aes": {
+      "title": "把数据映射到视觉属性",
+      "intro": "加载 ggchord 后，就可以用 aes() 将数据列映射到颜色、填色或大小。它直接使用 ggplot2 的原生函数。",
+      "value": "一个可传给整幅图或单个图层的美学映射。",
+      "details": "映射在使用它的图层数据中求值。若整层使用固定颜色，可在图层参数中直接设置。",
+      "errors": "构建图层时必须能够找到映射的列。",
+      "arguments": [
+        {
+          "format": "表达式",
+          "description": "可选的水平和垂直位置映射。"
+        },
+        {
+          "format": "具名表达式",
+          "description": "其他视觉映射，例如 colour = accver。"
+        }
+      ],
+      "roles": [],
+      "example_setup": "两条序列分别按自己的名称着色。"
     }
   },
   "families": {
@@ -6331,7 +6431,7 @@
     "geom_feature_label": "特征、位点与切口标签",
     "geom_link_line": "源位置之间的点连接",
     "geom_link_ribbon": "源区间之间的连带",
-    "geom_dotplot_segment": "比对线段",
+    "geom_dotplot_segment": "点图比对区间",
     "geom_dotplot_point": "点图匹配位置",
     "geom_residue": "骨架上的残基",
     "geom_alignment": "比对字符网格",
@@ -6341,11 +6441,12 @@
     "position_feature_offset": "特征、位点与连接端点的摆放",
     "stat_coverage": "区间覆盖统计",
     "scale_for": "为指定图层或轨带设定标度",
-    "scale_colour_sequence": "序列、特征与一致性配色",
-    "scale_fill_residue": "残基配色",
+    "scale_colour_sequence": "序列、特征与一致性标度",
+    "scale_fill_residue": "残基填色标度",
     "guide_seq_axis": "序列轴与轨道轴",
     "theme_ggchord": "绘图主题",
     "as_ggchord_seq": "输入表转换",
+    "alignment_cells": "逐格展开比对",
     "validate_ggchord_data": "数据校验与清理",
     "filter_ggchord_links": "连接筛选与聚合",
     "find_ggchord_loci": "区段选择与局部聚焦",
@@ -6372,7 +6473,9 @@
     "scale_colour_ggchord": "类别、比对一致性与信号的线色和填色标度",
     "fusion_magnify_auto": "按源区间放大",
     "layout_annotations": "视图内的注释布局",
-    "geom_alignment_conservation": "比对列的保守度"
+    "geom_alignment_conservation": "比对列的保守度",
+    "geom_alignment_consensus": "比对共识行",
+    "aes": "把数据映射到视觉属性"
   },
   "articles": {
     "geom_seq": {
@@ -6677,7 +6780,7 @@
     "as_ggchord_seq": {
       "intro": "将参考、特征、关系或比对字符转换为 ggchord 数据。\n\n先问一行表示什么。整条参考需要全长，区间需要在一条参考上的边界，连接则要说明两端各属于哪条参考。",
       "details": "按输入角色选择入口。参考登记标识及长度，特征记录参考及区间或位点，关系记录两端，比对保留字符所在列。提供可靠来源时，比对列可回查源位置。无空位字符串通过 `as_ggchord_residues()` 转换为骨架上的残基。",
-      "value": "返回采用 ggchord 字段约定的相应数据表。"
+      "value": "按输入角色返回相应表格，带空位字符串则返回紧凑的比对对象。"
     },
     "validate_ggchord_data": {
       "intro": "验证数据合同，按声明清理可修复输入，并查看来源追踪。\n\n特征写在 B 上，参考表却只登记了 A，这时即使有坐标也画不出来。先从报告找到哪条参考和哪一行出了问题，再决定怎样修正输入。",
@@ -6716,8 +6819,8 @@
     },
     "read_fasta_lengths": {
       "intro": "从 FASTA 读取参考长度或比对字符。\n\nFASTA 的标题标识一条记录，数下面的序列能得到参考长度。若读入的是已经对齐的多行序列，还要保留版面上的空位列。按图中需要的信息选择读入方式。",
-      "details": "`read_fasta_lengths()` 读取参考表，可保留序列字符。`read_aligned_fasta()` 返回含缺口的比对单元，可声明字母表及来源映射。",
-      "value": "返回参考记录或比对单元表。"
+      "details": "用 `read_fasta_lengths()` 读取参考表。`read_aligned_fasta()` 读取带有原始空位列的比对，返回可打印、可截窗的紧凑对象。需要逐格查看时用 `alignment_cells()` 展开选定窗口。",
+      "value": "依读取入口返回参考表或紧凑的比对对象。"
     },
     "read_bed": {
       "intro": "读取区间观测、成对区间或数值轨带。\n\n文本文件里，一个区间、成对区间和区间上的测量值可能看起来很像。先弄清一行记录了哪一种，再选对应的读取器。",
@@ -6736,7 +6839,7 @@
     },
     "register_ggchord_alignment": {
       "intro": "为字符图登记来源，或直接在字符表中查询坐标。\n\n一个字母既有比对列号，也有来源位置，换行显示后还落在某个格子里。登记比对后才能在这几种位置之间换算。",
-      "details": "比对表为每个字母记录了列号和来源位置，`map_alignment_position()` 可以在这两种地址之间查询。空位有列号而没有来源位置。把表传入 `ggchord()` 时会自动登记。已有普通 ggplot 时，用 `register_ggchord_alignment()` 登记同样的信息。",
+      "details": "空位占用比对列，没有对应的来源位置。`ggchord(alignment)` 自动登记两套坐标。要给普通 ggplot 登记，可先用 `alignment_cells(alignment)` 作为底表绘图，再把图与比对对象交给 `register_ggchord_alignment()`。",
       "value": "返回已登记的图或坐标对应表。"
     },
     "view_ggchord": {

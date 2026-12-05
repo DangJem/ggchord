@@ -98,8 +98,8 @@
     "file": "man/figures/flagdotplot.png",
     "object": "flag_dotplot",
     "caption": {
-      "zh": "四条序列的比对点图",
-      "en": "Alignment dotplot for four sequences"
+      "zh": "四条参考序列的 40,960 对抽样短词匹配与 78 条已报告比对线段。",
+      "en": "Four references, 40,960 sampled exact word matches and 78 reported alignment segments."
     },
     "snippets": [
       "flagshipdata",
@@ -110,7 +110,7 @@
     "width": 13,
     "height": 12,
     "dpi": 144,
-    "sha256": "55276c5ad2f9ba2ea330e34f3c963fc7ffccc56e9adae044903f02d1b37d8ccc"
+    "sha256": "348dabf8753d42bf3e7bd568ebf239c91e83d4b1e21d394ef6eac9563385cf3d"
   },
   {
     "id": "flagfusion",

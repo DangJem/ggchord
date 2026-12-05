@@ -1,5 +1,5 @@
 {
-  "source_sha256": "68064fd2057a104a4138f404311424c8a4ffe05e9a81a3a538cb51a0508ae1bc",
+  "source_sha256": "12280ab0f7354d9a70f5e3ce1e6803c2e9c87ef7aa7245fce34edc346d504431",
   "blocks": {
     "0": {
       "source_sha256": "74e489d86828c8fbb879d1d190879f8ffc5d57ae52db99bd28b6b86b7176d29d",
@@ -17,9 +17,9 @@
       "translation": "CDS WGH15551.1 的开头 24 个字母来自参考序列 OQ646790.1 的正链。我们用 CDS 的名字给短序列命名。来源表中，`accver` 标识这段短序列，`source_accver` 标识读出它的完整参考序列。这段序列从第 11,006 个碱基开始，而整条参考序列长 57,367 bp。[在六面板案例中查看这段 CDS](case-fusion.md#inputs)。\n"
     },
     "4": {
-      "source_sha256": "9aac824c23dcd584dd27a49c63aead37674b91dfc820afecf010a90067d99e8f",
+      "source_sha256": "03ff689d1cf4194bccc2da4434d36e447c86ffbb71bf820fdd024d93260ebd51",
       "status": "reviewed",
-      "translation": "接下来，把字母串拆成逐格记录。看最先打印的三格：第 1 列是 A，位于参考序列的第 11,006 个碱基；后面两个地址依次是 T 和 G。这段序列位于正链且没有空位，所以每向右移动一格，来源位置就加一。\n"
+      "translation": "先建立紧凑的比对对象。用 `alignment_cells()` 展开后就能查看每个位置。看最先打印的三格：第 1 列是 A，位于参考序列的第 11,006 个碱基；后面两个地址依次是 T 和 G。这段序列位于正链且没有空位，所以每向右移动一格，来源位置就加一。\n"
     },
     "6": {
       "source_sha256": "ca0dace0e33fdbe211b572446f231cd9f935869b312f073c1fc920d4bf2689dd",
@@ -27,9 +27,9 @@
       "translation": "## 先画出整行字母 {#overview}\n"
     },
     "7": {
-      "source_sha256": "454e9ffb03516815eed35c700b07f0f99e340ee7c72558eeac87e8e13ea32ff5",
+      "source_sha256": "a96d60082298167a2f7a77e7abfe7cdf7a967d863d66bea1fb16712240df861c",
       "status": "reviewed",
-      "translation": "把上一步的比对表交给 `ggchord()`。它会记下每个字母的来源位置，并用 `coord_alignment()` 排列网格。加上 `geom_alignment()` 就能画出这些格子。先读前三个字母，与上方打印的三行记录核对。横轴数字表示字母在片段中的列号。\n"
+      "translation": "把上一步的比对对象交给 `ggchord()`。它会记下每个字母的来源位置，并用 `coord_alignment()` 排列网格。加上 `geom_alignment()` 就能画出这些格子。先读前三个字母，与上方打印的三行记录核对。横轴数字表示字母在片段中的列号。\n"
     },
     "9": {
       "source_sha256": "144ea0efb7960a8dfc0e60116e57207c52e681803cbcdd331e81904442182b75",

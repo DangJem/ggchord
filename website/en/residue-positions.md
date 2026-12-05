@@ -13,7 +13,15 @@ CCTAT-GATCC
 
 {{example:alignment-gaps}}
 
-The file contains aligned fragments. Without a genomic start and strand, the reader reports `source_scope = "fragment"`. For the grid, the gap has a column and its source position is missing. For a complete forward fragment, a hand-written grid needs just `accver`, `col`, `letter` and `alphabet`. Keep the reader’s `pos` when selecting a window. Add `geom_alignment_conservation()` to compare each column’s most frequent letter with the letters in the rows beneath it. For ungapped strings on a backbone, `as_ggchord_residues()` prepares the separate layer table for `geom_residue()`. [Aligned FASTA reader](../../man/read_aligned_fasta.Rd) · [Backbone residue layers](../../man/geom_residue.Rd).
+The reader returns an alignment you can print as named, gapped rows. Slice it first, then use `alignment_cells()` to inspect individual positions in that window. The displayed `col` still counts columns in the original alignment. The gap in column 343 has no `pos`; the next letter consumes position 343 of the ungapped fragment. [Read aligned FASTA](../../man/read_aligned_fasta.Rd).
+
+## Compare one row with the others {#compare}
+
+In this short example A, B and C are illustrative aligned strings. Keep columns 2–8 in the original order. With `geom_alignment(reference = "A")`, a middle dot marks agreement with A. Differences and gaps retain their characters. To see every letter, leave the reference unspecified.
+
+{{example:alignment-compare-rows}}
+
+The consensus row gives each visible sequence one vote per column. A unique most frequent nongap letter wins. In column two, C, T and G tie, so the consensus shows `+`. Columns three and six contain only gaps and show `-`. The conservation bars report the largest nongap letter count divided by all three sequences. Neither summary creates another biological sequence. [Backbone residue layers](../../man/geom_residue.Rd).
 
 ## Query a position on a wrapped display {#query}
 

@@ -659,6 +659,25 @@ def render_articles(root, pages, navigation_site):
                 shutil.copy2(rendered / relative, path)
 
 
+def index_section_anchor(group, section):
+    return f'index-{group}-{section}'
+
+
+def reference_section_search(structure, locale):
+    records = []
+    for group, spec in structure['groups'].items():
+        heading = locale['groups'][group]
+        for section, heads in spec.get('sections', {}).items():
+            title = heading['sections'][section]
+            members = [name for head in heads for name in structure['families'][head]]
+            summary = ' · '.join(locale['families'][head] for head in heads)
+            records.append(dict(kind='tool', title=title, queries=[title],
+                                url='reference/index.html#' + index_section_anchor(group, section),
+                                summary=summary, text=summary,
+                                keywords=' '.join([heading['title'], title, *members])))
+    return records
+
+
 def reference_index(structure, locale, lang, owners):
     groups = locale['groups']
     titles = LABELS[lang]
@@ -680,7 +699,7 @@ def reference_index(structure, locale, lang, owners):
         if group.get('sections'):
             for slug, heads in group['sections'].items():
                 label = html.escape(heading['sections'][slug])
-                anchor = f'index-{key}-{slug}'
+                anchor = index_section_anchor(key, slug)
                 body += (f'<div class="reference-section" role="group" aria-labelledby="{anchor}">'
                          f'<p class="reference-section-label" id="{anchor}">{label}</p><dl>' +
                          ''.join(family_index(head) for head in heads) + '</dl></div>')
@@ -722,6 +741,7 @@ def prepare(root, pandoc):
         pages[lang].append(reference_index(structure, locale, lang, owners))
         search.append(dict(url='reference/index.html',title=titles['reference'],kind='tool',
                            summary=intro, text=' '.join(groups[k]['intro'] for k in groups),keywords='API reference'))
+        search.extend(reference_section_search(structure, locale))
         for primary, members in families.items():
             moves = render_bookmark_moves(bookmark_moves(structure, locale, primary, owners))
             if primary in structure['articles']:

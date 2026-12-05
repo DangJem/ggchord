@@ -2,7 +2,7 @@
 % Please edit documentation in R/coord-dotplot.R
 \name{coord_dotplot}
 \alias{coord_dotplot}
-\title{Project HSPs onto two source-reference axes}
+\title{Project matching positions and alignment intervals onto two reference axes}
 \usage{
 coord_dotplot(
   ratio = 1,
@@ -28,7 +28,8 @@ coord_dotplot(
 A coordinate system for a ggchord plot.
 }
 \description{
-Project HSPs onto two source-reference axes
+Draw observed position pairs with \code{\link[=geom_dotplot_point]{geom_dotplot_point()}} and reported
+local alignments with \code{\link[=geom_dotplot_segment]{geom_dotplot_segment()}}. The layers share axes.
 }
 \examples{
 seqs <- data.frame(

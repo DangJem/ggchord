@@ -4,6 +4,7 @@
     "construct": {
       "topics": [
         "ggchord",
+        "aes",
         "ggchord_data",
         "layer_id",
         "auto_id",
@@ -54,27 +55,28 @@
         "geom_seq_label",
         "geom_seq_label_center",
         "geom_seq_break",
+        "geom_residue",
+        "geom_residue_text",
+        "geom_residue_tile",
         "geom_feature",
         "geom_gene",
         "geom_primer",
         "geom_seq_region",
-        "geom_feature_label",
-        "geom_gene_label",
-        "geom_primer_label",
         "geom_site",
         "geom_restriction_site",
         "shape_feature",
+        "geom_feature_label",
+        "geom_gene_label",
+        "geom_primer_label",
         "geom_site_label",
         "geom_link_line",
         "geom_link_ribbon",
         "stat_link_bundle",
         "stat_link_density",
-        "geom_dotplot_segment",
         "geom_dotplot_point",
-        "geom_residue",
-        "geom_residue_text",
-        "geom_residue_tile",
+        "geom_dotplot_segment",
         "geom_alignment",
+        "geom_alignment_consensus",
         "geom_alignment_conservation",
         "geom_track",
         "geom_track_point",
@@ -94,7 +96,35 @@
         "relationships",
         "tracks",
         "quantitative-tracks"
-      ]
+      ],
+      "sections": {
+        "sequence": [
+          "geom_seq",
+          "geom_seq_label",
+          "geom_seq_break",
+          "geom_residue"
+        ],
+        "features": [
+          "geom_feature",
+          "geom_feature_label"
+        ],
+        "links": [
+          "geom_link_line",
+          "geom_link_ribbon"
+        ],
+        "dotplot": [
+          "geom_dotplot_point",
+          "geom_dotplot_segment"
+        ],
+        "alignment": [
+          "geom_alignment",
+          "geom_alignment_consensus",
+          "geom_alignment_conservation"
+        ],
+        "tracks": [
+          "geom_track"
+        ]
+      }
     },
     "annotation": {
       "topics": [
@@ -139,14 +169,20 @@
     "scale": {
       "topics": [
         "scale_for",
+        "scales_ggchord",
+        "scale_seq_continuous",
+        "track_limits",
         "scale_colour_sequence",
         "scale_fill_strand",
         "scale_fill_feature_type",
         "scale_fill_pident",
-        "scale_seq_continuous",
         "scale_fill_residue",
-        "track_limits",
-        "scales_ggchord",
+        "scale_colour_ggchord",
+        "scale_fill_ggchord",
+        "scale_fill_plasmid",
+        "scale_colour_link_pident",
+        "scale_fill_signal",
+        "scale_colour_signal",
         "pal_ggchord",
         "pal_sequence",
         "pal_strand",
@@ -155,18 +191,30 @@
         "pal_pident",
         "pal_link_pident",
         "pal_signal",
-        "pal_residue",
-        "scale_colour_ggchord",
-        "scale_fill_ggchord",
-        "scale_fill_plasmid",
-        "scale_colour_link_pident",
-        "scale_fill_signal",
-        "scale_colour_signal"
+        "pal_residue"
       ],
       "previous_anchors": [
         "scales-and-guides",
         "positions-scales-themes-and-guides"
-      ]
+      ],
+      "sections": {
+        "scope": [
+          "scale_for",
+          "scales_ggchord"
+        ],
+        "axes": [
+          "scale_seq_continuous",
+          "track_limits"
+        ],
+        "mapping": [
+          "scale_colour_sequence",
+          "scale_fill_residue",
+          "scale_colour_ggchord"
+        ],
+        "palettes": [
+          "pal_ggchord"
+        ]
+      }
     },
     "guide": {
       "topics": [
@@ -191,6 +239,7 @@
         "as_ggchord_feature",
         "as_ggchord_link",
         "as_ggchord_alignment",
+        "alignment_cells",
         "as_ggchord_residues",
         "validate_ggchord_data",
         "validate_ggchord_hierarchy",
@@ -211,9 +260,9 @@
         "filter_restriction_sites",
         "find_common_features",
         "build_ggchord_cds",
+        "translate_ggchord_cds",
         "project_ggchord_features",
-        "project_ggchord_links",
-        "translate_ggchord_cds"
+        "project_ggchord_links"
       ],
       "previous_anchors": [
         "validate-input",
@@ -223,7 +272,27 @@
         "prepare-links",
         "sequence-annotation",
         "sequence-recognition"
-      ]
+      ],
+      "sections": {
+        "input": [
+          "as_ggchord_seq",
+          "alignment_cells",
+          "validate_ggchord_data"
+        ],
+        "select": [
+          "filter_ggchord_links",
+          "find_ggchord_loci"
+        ],
+        "annotations": [
+          "primer_catalog",
+          "find_restriction_sites",
+          "find_common_features"
+        ],
+        "project": [
+          "build_ggchord_cds",
+          "project_ggchord_features"
+        ]
+      }
     },
     "read": {
       "topics": [
@@ -266,7 +335,16 @@
         "register_ggchord_alignment",
         "map_alignment_position"
       ],
-      "previous_anchors": []
+      "previous_anchors": [],
+      "shortcuts": [
+        "as_ggchord_alignment",
+        "read_aligned_fasta",
+        "coord_alignment",
+        "geom_alignment",
+        "geom_alignment_consensus",
+        "geom_alignment_conservation",
+        "alignment_cells"
+      ]
     },
     "output": {
       "topics": [
@@ -681,6 +759,7 @@
       "roles": [],
       "examples": "aligned <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\np <- ggchord(aligned) + geom_alignment()\np + coord_alignment(line_width = 2)\n\np + coord_alignment(ratio = NULL)",
       "related": [
+        "geom_alignment_consensus",
         "geom_alignment",
         "as_ggchord_alignment",
         "map_alignment_position",
@@ -1147,9 +1226,6 @@
       },
       "example_fixtures": [
         "seqs"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "geom_seq_label_center": {
@@ -1207,9 +1283,6 @@
       },
       "example_fixtures": [
         "circle"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "geom_seq_break": {
@@ -1346,9 +1419,6 @@
       "example_fixtures": [
         "one_seq",
         "types"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "geom_gene": {
@@ -1656,9 +1726,6 @@
       "example_fixtures": [
         "one_seq",
         "named_genes"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "geom_gene_label": {
@@ -1742,9 +1809,6 @@
       "example_fixtures": [
         "one_seq",
         "crowded"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "geom_primer_label": {
@@ -1827,9 +1891,6 @@
       },
       "example_fixtures": [
         "one_seq"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "geom_site": {
@@ -2044,9 +2105,6 @@
       "example_fixtures": [
         "one_seq",
         "sites"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "geom_link_line": {
@@ -2291,7 +2349,7 @@
         "`qpos, spos`",
         "`colour, fill, size, shape, stroke, alpha`"
       ],
-      "examples": "a <- data.frame(qaccver = \"A\", qpos = 1:4, letter = c(\"A\", \"C\", \"A\", \"G\"))\nb <- data.frame(saccver = \"B\", spos = 1:4, letter = c(\"T\", \"C\", \"A\", \"G\"))\nmatches <- merge(a, b, by = \"letter\")\nseqs <- data.frame(accver = c(\"A\", \"B\"), length = 4)\nggchord(seqs) +\n  geom_dotplot_point(ggplot2::aes(colour = letter), data = matches, size = 3) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(expand = TRUE)",
+      "examples": "a <- data.frame(qaccver = \"A\", qpos = 1:4, letter = c(\"A\", \"C\", \"A\", \"G\"))\nb <- data.frame(saccver = \"B\", spos = 1:4, letter = c(\"T\", \"C\", \"A\", \"G\"))\nmatches <- merge(a, b, by = \"letter\")\nseqs <- data.frame(accver = c(\"A\", \"B\"), length = 4)\nggchord(seqs) +\n  geom_dotplot_point(aes(colour = letter), data = matches, size = 3) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(expand = TRUE)",
       "related": [
         "geom_dotplot_segment",
         "coord_dotplot",
@@ -2421,7 +2479,7 @@
         "`alpha`",
         "`colour, size, family, fontface, lineheight`"
       ],
-      "examples": "reads <- c(A = \"ACGTACTGATCGTACG\")\nrefs <- data.frame(accver = names(reads), length = nchar(reads))\nbases <- as_ggchord_residues(reads, alphabet = \"DNA\")\nggchord(refs) +\n  geom_seq() +\n  geom_residue_text(ggplot2::aes(colour = letter), data = bases) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()",
+      "examples": "reads <- c(A = \"ACGTACTGATCGTACG\")\nrefs <- data.frame(accver = names(reads), length = nchar(reads))\nbases <- as_ggchord_residues(reads, alphabet = \"DNA\")\nggchord(refs) +\n  geom_seq() +\n  geom_residue_text(aes(colour = letter), data = bases) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()",
       "related": [
         "geom_seq",
         "coord_circular",
@@ -2501,7 +2559,7 @@
       }
     },
     "geom_alignment": {
-      "usage": "geom_alignment(\n  mapping = NULL,\n  data = NULL,\n  representation = \"tile_text\",\n  overflow = \"tile\",\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_alignment(\n  mapping = NULL,\n  data = NULL,\n  representation = \"tile_text\",\n  overflow = \"tile\",\n  reference = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -2514,6 +2572,9 @@
         ],
         [
           "overflow"
+        ],
+        [
+          "reference"
         ],
         [
           "stat"
@@ -2545,8 +2606,10 @@
         "`alpha`",
         "`colour, size, family, fontface, lineheight`"
       ],
-      "examples": "aligned <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\naligned[c(\"accver\", \"col\", \"letter\", \"pos\")]\n\nggchord(aligned) + geom_alignment()\n\ngaps <- aligned[aligned$is_gap, ]\nggchord(aligned) +\n  geom_alignment() +\n  ggplot2::geom_point(ggplot2::aes(x = col, y = accver), data = gaps,\n                      shape = 1, size = 4, colour = \"#343434\") +\n  coord_alignment(line_width = 2)",
+      "examples": "alignment <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\nalignment_cells(alignment)[c(\"accver\", \"col\", \"letter\", \"pos\")]\n\nggchord(alignment) + geom_alignment()\n\nggchord(alignment) +\n  geom_alignment(reference = \"A\") +\n  coord_alignment(line_width = 2)",
       "related": [
+        "geom_alignment_consensus",
+        "alignment_cells",
         "geom_alignment_conservation",
         "as_ggchord_alignment",
         "coord_alignment",
@@ -2559,6 +2622,7 @@
         "data": "NULL",
         "representation": "\"tile_text\"",
         "overflow": "\"tile\"",
+        "reference": "NULL",
         "stat": "\"identity\"",
         "position": "\"identity\"",
         "...": "",
@@ -2566,7 +2630,10 @@
         "show.legend": "FALSE",
         "inherit.aes": "TRUE",
         "id": "auto_id()"
-      }
+      },
+      "example_packages": [
+        "ggplot2"
+      ]
     },
     "geom_track": {
       "usage": "geom_track(\n  mapping = NULL,\n  data = NULL,\n  geom = \"point\",\n  stat = NULL,\n  position = NULL,\n  track = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
@@ -2776,9 +2843,6 @@
       "example_fixtures": [
         "one_seq",
         "unordered"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "geom_track_path": {
@@ -2845,9 +2909,6 @@
       "example_fixtures": [
         "one_seq",
         "unordered"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "geom_track_step": {
@@ -3255,9 +3316,6 @@
       "example_fixtures": [
         "one_seq",
         "types"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "annotation_seq_scalebar": {
@@ -3359,9 +3417,6 @@
       "example_fixtures": [
         "one_seq",
         "named_genes"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "layout_label_repel": {
@@ -3429,9 +3484,6 @@
       "example_fixtures": [
         "one_seq",
         "crowded"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "stat_coverage": {
@@ -3694,9 +3746,6 @@
         "seqs",
         "genes",
         "hits"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_fill_residue": {
@@ -3722,7 +3771,7 @@
         ]
       ],
       "roles": [],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-GT\", B = \"ACTGT\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"col\", \"letter\", \"pos\")]\n\nggchord(cells) + geom_alignment(ggplot2::aes(fill = letter)) +\n  scale_fill_residue(\"DNA\", values = c(G = \"#D9A400\"))",
+      "examples": "alignment <- as_ggchord_alignment(c(A = \"AC-GT\", B = \"ACTGT\"), alphabet = \"DNA\")\nalignment_cells(alignment)[c(\"accver\", \"col\", \"letter\", \"pos\")]\n\nggchord(alignment) + geom_alignment(aes(fill = letter)) +\n  scale_fill_residue(\"DNA\", values = c(G = \"#D9A400\"))",
       "related": [
         "geom_alignment",
         "as_ggchord_alignment",
@@ -4103,7 +4152,7 @@
       ]
     },
     "as_ggchord_alignment": {
-      "usage": "as_ggchord_alignment(\n  sequences,\n  alphabet,\n  source_data = NULL,\n  circular = FALSE\n)",
+      "usage": "as_ggchord_alignment(\n  sequences,\n  alphabet = NULL,\n  source_data = NULL,\n  circular = FALSE\n)",
       "arguments": [
         [
           "sequences"
@@ -4119,8 +4168,9 @@
         ]
       ],
       "roles": [],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"col\", \"letter\", \"is_gap\")]",
+      "examples": "alignment <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\nalignment\nwindow <- alignment[c(\"B\", \"A\"), 2:4]\nas.character(window)",
       "related": [
+        "alignment_cells",
         "read_aligned_fasta",
         "geom_alignment",
         "map_alignment_position",
@@ -4129,9 +4179,29 @@
       "native": false,
       "defaults": {
         "sequences": "",
-        "alphabet": "",
+        "alphabet": "NULL",
         "source_data": "NULL",
         "circular": "FALSE"
+      }
+    },
+    "alignment_cells": {
+      "usage": "alignment_cells(alignment)",
+      "arguments": [
+        [
+          "alignment"
+        ]
+      ],
+      "roles": [],
+      "examples": "alignment <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\nwindow <- alignment[\"A\", 2:4]\nalignment_cells(window)[c(\"accver\", \"col\", \"letter\", \"is_gap\", \"pos\")]",
+      "related": [
+        "as_ggchord_alignment",
+        "read_aligned_fasta",
+        "geom_alignment",
+        "map_alignment_position"
+      ],
+      "native": false,
+      "defaults": {
+        "alignment": ""
       }
     },
     "validate_ggchord_data": {
@@ -5009,8 +5079,9 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext = \".fa\")\nwriteLines(c(\">A\", \"AC-G\", \">B\", \"ACTG\"), f)\ncells <- read_aligned_fasta(f, alphabet = \"DNA\")\ncells",
+      "examples": "f <- tempfile(fileext = \".fa\")\nwriteLines(c(\">A\", \"AC-G\", \">B\", \"ACTG\"), f)\nalignment <- read_aligned_fasta(f, alphabet = \"DNA\")\nalignment[\"A\", 2:4]",
       "related": [
+        "alignment_cells",
         "as_ggchord_alignment",
         "read_maf",
         "geom_alignment"
@@ -5602,8 +5673,9 @@
         ]
       ],
       "roles": [],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells[c(\"accver\", \"col\", \"letter\")]\n\np <- ggplot(cells, aes(col, accver, label = letter)) +\n  geom_alignment(aes(fill = letter)) +\n  coord_alignment() + scale_fill_residue(\"DNA\")\nregister_ggchord_alignment(p, cells)",
+      "examples": "alignment <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells <- alignment_cells(alignment)\ncells[c(\"accver\", \"col\", \"letter\")]\n\np <- ggplot(cells, aes(col, accver, label = letter)) +\n  geom_alignment(aes(fill = letter)) +\n  coord_alignment() + scale_fill_residue(\"DNA\")\nregister_ggchord_alignment(p, alignment)",
       "related": [
+        "alignment_cells",
         "as_ggchord_alignment",
         "geom_alignment",
         "map_alignment_position",
@@ -5636,8 +5708,9 @@
         ]
       ],
       "roles": [],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"AC-G\"), alphabet = \"DNA\")\nmap_alignment_position(cells,\n  data.frame(accver = \"A\", col = 3),\n  from = \"alignment\", to = \"source\")",
+      "examples": "alignment <- as_ggchord_alignment(c(A = \"AC-G\"), alphabet = \"DNA\")\nmap_alignment_position(alignment,\n  data.frame(accver = \"A\", col = 3),\n  from = \"alignment\", to = \"source\")",
       "related": [
+        "alignment_cells",
         "register_ggchord_alignment",
         "map_ggchord_position"
       ],
@@ -5777,7 +5850,7 @@
         ]
       ],
       "roles": [],
-      "examples": "cells <- as_ggchord_alignment(c(A = \"ACTG\"), alphabet = \"DNA\")\np <- ggchord(cells) + geom_alignment(representation = \"text\") + coord_alignment(line_width = 2)\nmeasured <- measure_ggchord_layout(p, width = 6, height = 4, device = \"pdf\")\n\nquery <- data.frame(source_accver = \"A\", source_position = 3)\nhit <- map_ggchord_position(measured, query)\nhit[c(\"instance_id\", \"source_position\", \"status\")]\n\nmap_ggchord_position(measured, query, instance = hit$instance_id[1])[\n  c(\"instance_id\", \"source_position\", \"pos\", \"status\")\n]",
+      "examples": "alignment <- as_ggchord_alignment(c(A = \"ACTG\"), alphabet = \"DNA\")\np <- ggchord(alignment) + geom_alignment(representation = \"text\") + coord_alignment(line_width = 2)\nmeasured <- measure_ggchord_layout(p, width = 6, height = 4, device = \"pdf\")\n\nquery <- data.frame(source_accver = \"A\", source_position = 3)\nhit <- map_ggchord_position(measured, query)\nhit[c(\"instance_id\", \"source_position\", \"status\")]\n\nmap_ggchord_position(measured, query, instance = hit$instance_id[1])[\n  c(\"instance_id\", \"source_position\", \"pos\", \"status\")\n]",
       "related": [
         "export_ggchord_layout",
         "map_alignment_position"
@@ -5942,9 +6015,6 @@
       },
       "example_fixtures": [
         "seqs"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_colour_sequence": {
@@ -5976,9 +6046,6 @@
       },
       "example_fixtures": [
         "seqs"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_fill_strand": {
@@ -6009,9 +6076,6 @@
       "example_fixtures": [
         "one_seq",
         "genes"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_fill_feature_type": {
@@ -6042,9 +6106,6 @@
       "example_fixtures": [
         "one_seq",
         "types"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_fill_pident": {
@@ -6083,9 +6144,6 @@
       "example_fixtures": [
         "seqs",
         "hits"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "auto_id": {
@@ -6123,9 +6181,6 @@
       "example_fixtures": [
         "one_seq",
         "named_genes"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "layout_track": {
@@ -6167,9 +6222,6 @@
       "example_fixtures": [
         "one_seq",
         "signal"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_seq_continuous": {
@@ -6417,9 +6469,6 @@
       },
       "example_fixtures": [
         "seqs"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_fill_ggchord": {
@@ -6443,9 +6492,6 @@
       "example_fixtures": [
         "one_seq",
         "types"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_fill_plasmid": {
@@ -6465,9 +6511,6 @@
       "example_fixtures": [
         "one_seq",
         "types"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_colour_link_pident": {
@@ -6486,9 +6529,6 @@
       },
       "example_fixtures": [
         "seqs"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_fill_signal": {
@@ -6508,9 +6548,6 @@
       "example_fixtures": [
         "one_seq",
         "signal"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "scale_colour_signal": {
@@ -6530,9 +6567,6 @@
       "example_fixtures": [
         "one_seq",
         "signal"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "shape_feature": {
@@ -6654,7 +6688,7 @@
         ]
       ],
       "roles": [],
-      "examples": "fusion_magnify_auto(zoom_overview, zoom_region, level = \"feature\", expand = 5,\n                    layout = layout_fusion_grid(ncol = 1))\n\nbases <- c(A = \"ACGTTGCA\")\nsource <- data.frame(accver = \"A\", start = 1, strand = \"+\", sequence = unname(bases))\ncells <- as_ggchord_alignment(bases, alphabet = \"DNA\", source_data = source)\ncells[c(\"pos\", \"letter\")]\n\nletters <- ggchord(cells) + geom_alignment()\nregion <- data.frame(accver = \"A\", start = 3, end = 6)\nfusion_magnify_auto(letters, region, level = \"residue\",\n                    layout = layout_fusion_grid(ncol = 1))",
+      "examples": "fusion_magnify_auto(zoom_overview, zoom_region, level = \"feature\", expand = 5,\n                    layout = layout_fusion_grid(ncol = 1))\n\nbases <- c(A = \"ACGTTGCA\")\nsource <- data.frame(accver = \"A\", start = 1, strand = \"+\", sequence = unname(bases))\nalignment <- as_ggchord_alignment(bases, alphabet = \"DNA\", source_data = source)\nalignment_cells(alignment)[c(\"pos\", \"letter\")]\n\nletters <- ggchord(alignment) + geom_alignment()\nregion <- data.frame(accver = \"A\", start = 3, end = 6)\nfusion_magnify_auto(letters, region, level = \"residue\",\n                    layout = layout_fusion_grid(ncol = 1))",
       "related": [
         "fusion_magnify_manual",
         "ggchord_fusion",
@@ -6874,9 +6908,6 @@
       "example_fixtures": [
         "one_seq",
         "types"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "position_feature_manual_lanes": {
@@ -6912,9 +6943,6 @@
       "example_fixtures": [
         "one_seq",
         "overlaps"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "position_feature_follow": {
@@ -7153,9 +7181,6 @@
       },
       "example_fixtures": [
         "one_seq"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "position_reading_frames": {
@@ -7186,9 +7211,6 @@
       },
       "example_fixtures": [
         "one_seq"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "position_site_spread": {
@@ -7301,9 +7323,6 @@
       "example_fixtures": [
         "circle",
         "named_genes"
-      ],
-      "example_packages": [
-        "ggplot2"
       ]
     },
     "measure_ggchord_layout": {
@@ -7377,9 +7396,56 @@
       ],
       "examples": "reads <- c(A = \"ACTG-CGTA\", B = \"ACTGACG-A\", C = \"ATTGACGTA\")\naligned <- as_ggchord_alignment(reads, alphabet = \"DNA\")\nggchord(aligned) +\n  geom_alignment() +\n  geom_alignment_conservation() +\n  coord_alignment(line_width = 5)",
       "related": [
+        "geom_alignment_consensus",
         "geom_alignment",
         "coord_alignment",
         "as_ggchord_alignment"
+      ],
+      "native": false,
+      "defaults": {
+        "mapping": "NULL",
+        "data": "NULL",
+        "...": "",
+        "na.rm": "FALSE",
+        "show.legend": "FALSE",
+        "inherit.aes": "FALSE",
+        "id": "auto_id()"
+      }
+    },
+    "geom_alignment_consensus": {
+      "usage": "geom_alignment_consensus(\n  mapping = NULL,\n  data = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = FALSE,\n  id = auto_id()\n)",
+      "arguments": [
+        [
+          "mapping"
+        ],
+        [
+          "data"
+        ],
+        [
+          "..."
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "roles": [
+        "`after_stat(conservation)`"
+      ],
+      "examples": "reads <- c(A = \"AC-GT-\", B = \"AT-GT-\", C = \"AG-CT-\")\nalignment <- as_ggchord_alignment(reads, alphabet = \"DNA\")\nggchord(alignment) +\n  geom_alignment(reference = \"A\") +\n  geom_alignment_consensus() +\n  geom_alignment_conservation() +\n  coord_alignment(line_width = 4)",
+      "related": [
+        "geom_alignment",
+        "geom_alignment_conservation",
+        "coord_alignment",
+        "alignment_cells"
       ],
       "native": false,
       "defaults": {
@@ -7413,6 +7479,31 @@
       "defaults": {
         "sequences": "",
         "alphabet": ""
+      }
+    },
+    "aes": {
+      "usage": "aes(x, y, ...)",
+      "arguments": [
+        [
+          "x",
+          "y"
+        ],
+        [
+          "..."
+        ]
+      ],
+      "roles": [],
+      "examples": "refs <- data.frame(accver = c(\"A\", \"B\"), length = c(100, 80))\nggchord(refs) + geom_seq(aes(colour = accver)) + coord_collinear()",
+      "related": [
+        "ggchord",
+        "geom_seq",
+        "scale_for"
+      ],
+      "native": false,
+      "defaults": {
+        "x": "",
+        "y": "",
+        "...": ""
       }
     }
   },
