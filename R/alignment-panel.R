@@ -3,23 +3,23 @@
 #' Attaches an explicit source/column map to an ordinary Cartesian ggplot.
 #' It remains editable and independently printable. Fusion and magnify rebuild
 #' the plot at its final physical size, check registered cells against actual
-#' geom_residue positions/labels, and project exact source boundaries. No HSP
-#' interpolation or implicit alignment is performed. A character panel created
-#' with `ggchord(cells) + geom_residue()` already carries this registration.
+#' geom_alignment positions/labels, and project exact source boundaries. No HSP
+#' interpolation or implicit alignment is performed. Passing the table returned by
+#' [as_ggchord_alignment()] to [ggchord()] registers its source positions automatically.
 #'
-#' @param plot A single-panel Cartesian ggplot with geom_residue layers mapping
-#'   x = alignment_column, y = accver, label = symbol. Identity/reverse x scales
+#' @param plot A single-panel Cartesian ggplot with geom_alignment layers mapping
+#'   x = col, y = accver, label = letter. Identity/reverse x scales
 #'   and a discrete y scale are supported. Additional independent annotations
 #'   are allowed. Both [ggplot2::coord_fixed()] and [ggplot2::coord_cartesian()]
 #'   can retain this map. All registered cell centres must stay visible, along
 #'   with both outer cell edges of an interval used for a Fusion connection.
 #'   Facets, nonlinear scales, flipped coordinates and position
 #'   adjustments moving registered cells are rejected.
-#'   geom_residue(line_width = ...) is supported. Each selected source interval
+#'   coord_alignment(line_width = ...) is supported. Each selected source interval
 #'   must lie within one displayed line; split cross-line selections explicitly.
 #' @param data The displayed rows of [as_ggchord_alignment()],
 #'   [read_aligned_fasta()] or translate_ggchord_cds()$nucleotides/residues.
-#'   One cell per accver/alignment_column; source coordinates must be unique
+#'   One cell per accver/col; source coordinates must be unique
 #'   within each row. Keep original columns when filtering a window. Every
 #'   selected source base must be present; split spliced regions explicitly.
 #'   Origin-wrapping magnify regions require explicit circular source metadata. Gap columns remain visible but have no source coordinate.
@@ -33,8 +33,8 @@
 #' library(ggplot2)
 #'
 #' cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' p <- ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-#'   geom_residue(aes(fill = symbol)) + scale_fill_residue("DNA")
+#' p <- ggplot(cells, aes(col, accver, label = letter)) +
+#'   geom_alignment(aes(fill = letter)) + scale_fill_residue("DNA")
 #' registered <- register_ggchord_alignment(p, cells)
 register_ggchord_alignment <- function(plot, data) {
   ggchord_local_console_errors()
@@ -44,44 +44,48 @@ register_ggchord_alignment <- function(plot, data) {
       !inherits(plot$facet, "FacetNull"))
     ggchord_stop(caller, ": use an ordinary single-panel Cartesian character plot")
   plot$ggchord_alignment <- ggchord_alignment_cells(data, caller)
+  if (!inherits(plot, "ggchord_alignment_plot"))
+    class(plot) <- c("ggchord_alignment_plot", class(plot))
   # Check the existing layers now, then check again if the plot is edited.
-  ggchord_alignment_layout(ggplot_build(plot), data)
+  ggchord_alignment_layout(ggplot_build(plot), plot$ggchord_alignment)
   plot
 }
 
-ggchord_alignment_columns <- c("accver", "alignment_column", "source_accver", "source_position",
-  "symbol", "is_gap", "strand", "sequence_unit", "alphabet")
+ggchord_alignment_columns <- c("accver", "col", "letter", "pos", "alphabet")
 
-ggchord_alignment_cells <- function(data, caller, register_grid = TRUE) {
+ggchord_alignment_cells <- function(data, caller) {
   ggchord_require_columns(data, ggchord_alignment_columns, caller)
-  if (!nrow(data)) {
-    if (register_grid) ggchord_stop(caller, ": data must contain displayed character cells")
-    return(as.data.frame(data))
-  }
-  for (name in c("accver", "source_accver", "symbol", "strand", "sequence_unit", "alphabet"))
+  if (!nrow(data)) ggchord_stop(caller, ": data must contain displayed alignment cells")
+  data <- as.data.frame(data)
+  if (is.null(data$is_gap)) data$is_gap <- data$letter %in% c("-", ".")
+  if (is.null(data$source_scope))
+    data$source_scope <- if (is.null(data$source_accver)) "fragment" else "source"
+  if (is.null(data$source_accver)) data$source_accver <- data$accver
+  if (is.null(data$strand)) data$strand <- "+"
+  if (is.null(data$sequence_unit)) data$sequence_unit <- ifelse(data$alphabet == "AA", "aa", "bp")
+  for (name in c("accver", "source_accver", "letter", "strand", "sequence_unit", "alphabet"))
     if (anyNA(data[[name]]) || any(!nzchar(as.character(data[[name]]))))
       ggchord_stop(caller, ": missing cell metadata: ", name)
-  ggchord_project_integer(data$alignment_column, "alignment_column", caller)
+  ggchord_project_integer(data$col, "col", caller)
   if (!is.logical(data$is_gap) || anyNA(data$is_gap) ||
-      any(data$is_gap != is.na(data$source_position)) || any(!data$strand %in% c("+", "-")) ||
-      any(!data$sequence_unit %in% c("bp", "aa")) || any(nchar(as.character(data$symbol)) != 1L) ||
-      any(data$is_gap != (data$symbol %in% c("-", "."))))
+      any(data$is_gap != is.na(data$pos)) || any(!data$strand %in% c("+", "-")) ||
+      any(!data$sequence_unit %in% c("bp", "aa")) || any(nchar(as.character(data$letter)) != 1L) ||
+      any(data$is_gap != (data$letter %in% c("-", "."))))
     ggchord_stop(caller, ": inconsistent gap, strand, unit or character metadata")
-  ggchord_project_integer(data$source_position[!data$is_gap], "source_position", caller)
-  if (any(c(data$alignment_column, data$source_position[!data$is_gap]) > 2^53 - 1))
+  ggchord_project_integer(data$pos[!data$is_gap], "pos", caller)
+  if (any(c(data$col, data$pos[!data$is_gap]) > 2^53 - 1))
     ggchord_stop(caller, ": coordinates must be exact positive integers")
   for (id in unique(as.character(data$accver))) {
     d <- data[as.character(data$accver) == id, , drop = FALSE]
     alphabet <- unique(as.character(d$alphabet))
     allowed <- if (length(alphabet) == 1L) switch(alphabet,
       DNA = "ACGTRYSWKMBDHVN-.", RNA = "ACGURYSWKMBDHVN-.", AA = "ACDEFGHIKLMNPQRSTVWYBXZJUO*-.") else NULL
-    if (is.null(allowed) || any(!toupper(d$symbol) %in% strsplit(allowed, "", fixed = TRUE)[[1L]]) ||
+    if (is.null(allowed) || any(!toupper(d$letter) %in% strsplit(allowed, "", fixed = TRUE)[[1L]]) ||
         any(d$sequence_unit != if (alphabet == "AA") "aa" else "bp"))
       ggchord_stop(caller, ": inconsistent declared alphabet for '", id, "'")
-    # A backbone resolves duplicates within each displayed instance and facet.
-    if (register_grid && (anyDuplicated(d$alignment_column) || anyDuplicated(d$source_position[!d$is_gap]) ||
+    if (anyDuplicated(d$col) || anyDuplicated(d$pos[!d$is_gap]) ||
         length(unique(d$source_accver)) != 1L || length(unique(d$strand)) != 1L ||
-        length(unique(d$sequence_unit)) != 1L || all(d$is_gap)))
+        length(unique(d$sequence_unit)) != 1L)
       ggchord_stop(caller, ": ambiguous source/column registration for '", id, "'")
   }
   as.data.frame(data)
@@ -96,26 +100,22 @@ ggchord_alignment_layout <- function(built, data) {
   if (xs$is_discrete() || !xs$get_transformation()$name %in% c("identity", "reverse") || !ys$is_discrete())
     ggchord_stop(caller, ": use identity/reverse x and discrete accession y scales")
   layers <- which(vapply(built$plot$layers, function(l) inherits(l$geom, "GeomResidue"), logical(1)))
-  if (!length(layers)) ggchord_stop(caller, ": geom_residue is required")
+  if (!length(layers)) ggchord_stop(caller, ": geom_alignment is required")
   if (any(!vapply(built$plot$layers[layers], function(layer)
       inherits(layer$position, "PositionIdentity"), logical(1))))
     ggchord_stop(caller, ": residue Position must be identity")
-  wrapping <- lapply(built$plot$layers[layers], function(l) l$ggchord_residue_wrap)
-  wrapped <- !vapply(wrapping, is.null, logical(1))
-  data$display_column <- data$alignment_column
+  data$display_column <- data$col
   data$display_row <- as.character(data$accver)
-  if (any(wrapped)) {
-    if (!all(wrapped) || !all(vapply(wrapping, identical, logical(1), wrapping[[1L]])))
-      ggchord_stop(caller, ": registered residue layers must share the same line_width and origin")
-    specification <- wrapping[[1L]]
-    display <- ggchord_residue_wrap(data$alignment_column, data$accver,
-      specification$width, specification$origin)
+  if (inherits(coord, "CoordAlignment") && !is.null(coord$line_width)) {
+    params <- built$layout$coord_params
+    display <- ggchord_residue_wrap(data$col, data$accver, coord$line_width,
+      params$origin, params$last, params$ids)
     data$display_column <- display$column
     data$display_row <- as.character(display$row)
   }
   observed <- do.call(rbind, lapply(built$data[layers], function(d) d[c("x", "y", "label")]))
   key <- function(x, y, label) paste(x, y, label, sep = "\r")
-  expected <- key(xs$transform(data$display_column), ys$map(data$display_row), data$symbol)
+  expected <- key(xs$transform(data$display_column), ys$map(data$display_row), data$letter)
   positions <- coord$transform(observed, built$layout$panel_params[[1L]])
   if (!setequal(expected, key(observed$x, observed$y, observed$label)) ||
       any(!is.finite(positions$x) | !is.finite(positions$y) |
@@ -135,12 +135,12 @@ ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, 
     if (!is.null(instance) && row != instance) next
     a <- d[d$display_row == row & !d$is_gap, , drop = FALSE]
     lo <- min(start, end); hi <- max(start, end)
-    a <- a[a$source_position >= lo & a$source_position <= hi, , drop = FALSE]
-    if (!nrow(a) || nrow(a) != hi - lo + 1 || min(a$source_position) != lo || max(a$source_position) != hi) next
-    a <- a[order(a$alignment_column), , drop = FALSE]
+    a <- a[a$pos >= lo & a$pos <= hi, , drop = FALSE]
+    if (!nrow(a) || nrow(a) != hi - lo + 1 || min(a$pos) != lo || max(a$pos) != hi) next
+    a <- a[order(a$col), , drop = FALSE]
     sign <- if (a$strand[1L] == "+") 1 else -1
-    if (nrow(a) > 1L && any(diff(a$source_position) != sign)) next
-    ends <- match(c(start, end), a$source_position)
+    if (nrow(a) > 1L && any(diff(a$pos) != sign)) next
+    ends <- match(c(start, end), a$pos)
     direction <- sign * if (end >= start) 1 else -1
     # Source boundaries flank exact endpoint cells; interior gap columns are retained.
     x <- if (point) a$display_column[ends[1L]] else

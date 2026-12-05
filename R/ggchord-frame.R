@@ -408,6 +408,16 @@ print.ggchord_alignment_plot <- print.ggchord
 
 #' @export
 ggplot_build.ggchord_alignment_plot <- function(plot, ...) {
+  if (inherits(plot$coordinates, "CoordAlignment")) {
+    wrapped <- !is.null(plot$coordinates$line_width)
+    if (is.null(plot$labels$x))
+      plot <- plot + labs(x = if (wrapped) "Column within line" else "Alignment column")
+    if (wrapped) {
+      plot$mapping <- ggchord_alignment_mappings(plot$mapping)
+      plot$layers <- lapply(plot$layers, function(layer)
+        ggproto(NULL, layer, mapping = ggchord_alignment_mappings(layer$mapping)))
+    }
+  }
   plot <- ggchord_frame_facets(plot)
   NextMethod()
 }

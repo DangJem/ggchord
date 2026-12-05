@@ -4,72 +4,43 @@ ggchord_backbone_residues <- function(layer, plot) {
   caller <- "geom_residue()"
   if (isTRUE(plot$coordinates$ggchord_dotplot))
     ggchord_stop(caller, ": a dotplot uses paired query and subject positions; use a separate character panel")
-  if (!is.null(layer$geom_params$line_width))
-    ggchord_stop(caller, ": line_width wraps a Cartesian alignment, not a sequence path")
-  seqs <- ggchord_magnify_reference_strings(plot, plot$ggchord$data$seq_data)
+  seqs <- plot$ggchord$data$seq_data
   roots <- ggchord_focus_source(seqs)
-  windows <- plot$ggchord$sequence_layout$windows
-  cells <- if (!is_waiver(layer$data)) layer$layer_data(seqs)
-  if (!is.null(cells)) {
-    if (!is.data.frame(cells)) ggchord_stop(caller, ": data must supply a source-registered character table")
-    cells <- ggchord_alignment_cells(cells, caller, register_grid = FALSE)
-    cells <- cells[!cells$is_gap, , drop = FALSE]
-    if (any(!cells$source_accver %in% roots$accver))
-      ggchord_stop(caller, ": a character names an unknown source reference")
-    if (nrow(cells) && (is.null(cells$source_scope) || any(!cells$source_scope %in% "source")))
-      ggchord_stop(caller, ": supply source_data to as_ggchord_alignment() to locate a fragment on a backbone")
-    if (!is.null(cells$instance_id)) {
-      ids <- windows$instance_id %||% seqs$accver
-      if (isTRUE(plot$coordinates$ggchord_sankey)) ids <- c(paste0("left:", ids), paste0("right:", ids))
-      if (any(!is.na(cells$instance_id) & !cells$instance_id %in% ids))
-        ggchord_stop(caller, ": unknown residue display instance")
-    }
+  if (is_waiver(layer$data)) ggchord_stop(caller,
+    ": supply a residue table in data with accver, pos, letter and alphabet")
+  bases <- layer$layer_data(seqs)
+  ggchord_require_columns(bases, c("accver", "pos", "letter", "alphabet"), caller)
+  if (anyNA(bases$accver) || any(!bases$accver %in% roots$accver))
+    ggchord_stop(caller, ": a residue names an unknown source reference")
+  ggchord_project_integer(bases$pos, "pos", caller)
+  if (any(bases$pos > 2^53 - 1))
+    ggchord_stop(caller, ": pos must be an exact source coordinate")
+  if (!is.null(bases$instance_id)) {
+    ids <- plot$ggchord$sequence_layout$windows$instance_id %||% seqs$accver
+    if (isTRUE(plot$coordinates$ggchord_sankey))
+      ids <- c(paste0("left:", ids), paste0("right:", ids))
+    if (any(!is.na(bases$instance_id) & !bases$instance_id %in% ids))
+      ggchord_stop(caller, ": unknown residue display instance")
   }
   per_reference <- lapply(seq_len(nrow(seqs)), function(i) {
     ref <- seqs[i, , drop = FALSE]
-    if (is.null(cells)) {
-      spans <- if (is.null(windows)) data.frame(start = 1, end = ref$length) else
-        windows[windows$accver == ref$accver, c("start", "end"), drop = FALSE]
-      if (!nrow(spans)) return(NULL)
-      spans$accver <- ref$accver
-      spans$sequence_unit <- ref$sequence_unit
-      # Validate the complete string just once, irrespective of repeated windows.
-      recipe <- ggchord_magnify_residue_reference(ref, spans[1L, , drop = FALSE])
-      if (!is.null(recipe$reason)) ggchord_stop(caller,
-        ": supply a reference sequence and its alphabet, or data from as_ggchord_alignment(): ", recipe$reason)
-      positions <- unlist(Map(seq.int, spans$start, spans$end), use.names = FALSE)
-      first <- !duplicated(positions)
-      pos <- positions[first]
-      d <- ref[rep(1L, length(pos)), setdiff(names(ref), "sequence"), drop = FALSE]
-      letters <- strsplit(substring(recipe$strings, spans$start, spans$end), "", fixed = TRUE)
-      d$symbol <- unlist(letters, use.names = FALSE)[first]
-      d$alphabet <- recipe$alphabet
-      d$source_accver <- roots$accver[i]
-      d$source_position <- roots$origin[i] + pos - 1
-    } else {
-      keep <- cells$source_accver == roots$accver[i]
-      if (all(c("locus_id", "local_position") %in% names(cells)))
-        keep <- keep & cells$locus_id == ref$accver
-      d <- cells[keep, , drop = FALSE]
-      if (any(d$sequence_unit != ref$sequence_unit))
-        ggchord_stop(caller, ": character and reference units differ for ", ref$accver)
-      alphabet <- ref[["alphabet"]]
-      if (length(alphabet) && !is.na(alphabet) && any(d$alphabet != toupper(alphabet)))
-        ggchord_stop(caller, ": character and reference alphabets differ for ", ref$accver)
-      if (is.finite(roots$length[i]) &&
-          any(d$source_length != roots$length[i], na.rm = TRUE))
-        ggchord_stop(caller, ": character and reference source lengths differ for ", ref$accver)
-      if (is.finite(roots$length[i]) && any(d$source_position > roots$length[i]))
-        ggchord_stop(caller, ": character outside the source reference ", roots$accver[i])
-      pos <- d$source_position - roots$origin[i] + 1
-      keep <- pos >= 1 & pos <= ref$length
-      pos <- pos[keep]
-      d <- d[keep, , drop = FALSE]
-      d$alignment_row <- as.character(d$alignment_row %||% d$accver)
-      d$accver <- rep(ref$accver, nrow(d))
-      for (field in setdiff(names(ref), c(names(d), "sequence"))) d[[field]] <- rep(ref[[field]], nrow(d))
+    d <- bases[bases$accver == roots$accver[i], , drop = FALSE]
+    if (nrow(d)) {
+      alphabet <- unique(as.character(d$alphabet))
+      allowed <- if (length(alphabet) == 1L && !is.na(alphabet))
+        switch(alphabet, DNA = "ACGTRYSWKMBDHVN", RNA = "ACGURYSWKMBDHVN",
+          AA = "ACDEFGHIKLMNPQRSTVWYBXZJUO*")
+      if (is.null(allowed) || any(!toupper(d$letter) %in% strsplit(allowed, "", fixed = TRUE)[[1L]]))
+        ggchord_stop(caller, ": supply one observed letter per position in the declared alphabet for ", ref$accver)
+      if (ref$sequence_unit != if (alphabet == "AA") "aa" else "bp")
+        ggchord_stop(caller, ": residue alphabet and reference units differ for ", ref$accver)
+      if (is.finite(roots$length[i]) && any(d$pos > roots$length[i]))
+        ggchord_stop(caller, ": residue outside the source reference ", roots$accver[i])
     }
-    d$.residue_pos <- pos
+    d$.residue_pos <- d$pos - roots$origin[i] + 1
+    d <- d[d$.residue_pos >= 1 & d$.residue_pos <= ref$length, , drop = FALSE]
+    d$accver <- rep(ref$accver, nrow(d))
+    for (field in setdiff(names(ref), c(names(d), "sequence"))) d[[field]] <- rep(ref[[field]], nrow(d))
     d
   })
   data <- do.call(rbind, per_reference)
@@ -79,7 +50,7 @@ ggchord_backbone_residues <- function(layer, plot) {
   paints <- layer$geom_params$representation != "text" || layer$geom_params$overflow == "tile"
   if (paints && !"fill" %in% styles && length(unique(data$alphabet)) == 1L) {
     out$mapping <- out$mapping %||% aes()
-    out$mapping$fill <- aes(fill = symbol)$fill
+    out$mapping$fill <- aes(fill = letter)$fill
     out$ggchord_default_residue_fill <- TRUE
   }
   out
@@ -105,7 +76,7 @@ ggchord_project_residues <- function(data, layout) {
       d <- panel[keep, , drop = FALSE]
       if (!nrow(d)) return(NULL)
       pos <- ggchord_residue_center(d$.residue_pos - lo + 1)
-      if (anyDuplicated(pos)) ggchord_stop("geom_residue(): multiple letters at one backbone position; select one alignment row per layer")
+      if (anyDuplicated(pos)) ggchord_stop("geom_residue(): multiple letters at one backbone position in the same layer")
       xy <- function(p) ggchord_panel_backbone_frame(frame, key, p)$xy
       centre <- xy(pos)
       delta <- (xy(pos + step) - xy(pos - step)) / (2 * step)

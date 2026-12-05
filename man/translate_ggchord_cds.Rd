@@ -35,8 +35,8 @@ nucleotides (one row per observed coding base) and residues (one row per
 codon, with source_positions, source_cds_rows and source_cds_segments list
 columns in transcription order). Residues use the CDS feature_id as their
 observed-protein accver, not an inferred external accession. Nucleotides
-retain genomic source_accver/source_position and codon_index/codon_base;
-both tables can be displayed with \code{\link[=geom_residue]{geom_residue()}}. Source input and the
+retain genomic source_accver/pos and codon_index/codon_base;
+both tables can be displayed with \code{\link[=geom_alignment]{geom_alignment()}}. Source input and the
 original CDS map remain in provenance. No alignment is computed.
 Both tables declare \code{source_scope = "source"} for their coordinate
 frames: the genomic source for nucleotides and the observed protein

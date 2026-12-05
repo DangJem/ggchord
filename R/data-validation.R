@@ -33,7 +33,7 @@ ggchord_data_endpoints <- function(data, role, location = NULL) {
     } else list(qaccver = c("qstart", "qend"), saccver = c("sstart", "send")),
     track = if (any(c("start", "end") %in% names(data))) list(accver = c("start", "end")) else
       list(accver = "pos"),
-    alignment = list(accver = "alignment_column", source_accver = "source_position"))
+    alignment = list(accver = "col", source_accver = "pos"))
 }
 
 ggchord_data_validate_table <- function(data, role, references, enabled, add) {
@@ -52,7 +52,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
   }
   endpoints <- ggchord_data_endpoints(data, role, location)
   required <- c(names(endpoints), unlist(endpoints, use.names = FALSE),
-    switch(role, alignment = c("symbol", "is_gap", "alphabet")))
+    switch(role, alignment = c("letter", "is_gap", "alphabet")))
   if (enabled("schema")) {
     for (column in setdiff(required, names(data))) {
       add("missing_column", paste("Missing required column", column), column = column)
@@ -126,7 +126,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         next
       }
       bad <- !is.finite(values) | values < 1 | values > 2^53 | values != floor(values)
-      if (column == "source_position") {
+      if (role == "alignment" && column == "pos") {
         gaps <- if (is.logical(data$is_gap)) data$is_gap %in% TRUE else rep(FALSE, length(values))
         bad <- (bad & !gaps) | (gaps & !is.na(values))
       }
@@ -172,10 +172,10 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     invalid <- ggchord_alignment_invalid_length(source_length)
     add("invalid_source_length", "source_length must be a positive exact integer",
       which(invalid), "source_length")
-    position <- data[["source_position"]]
+    position <- data[["pos"]]
     if (is.numeric(source_length) && is.numeric(position)) {
-      add("out_of_range", "source_position exceeds its declared source_length",
-        which(!invalid & position > source_length), "source_position")
+      add("out_of_range", "pos exceeds its declared source_length",
+        which(!invalid & position > source_length), "pos")
     }
   }
   if (enabled("schema") && role == "alignment") {
@@ -183,20 +183,20 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
       if (!is.logical(data$is_gap)) add("invalid_gap", "is_gap must be logical", column = "is_gap")
       else add("invalid_gap", "is_gap must be known for each cell", which(is.na(data$is_gap)), "is_gap")
     }
-    if (all(c("symbol", "is_gap") %in% names(data)) && is.logical(data$is_gap)) {
-      symbol <- as.character(data$symbol)
-      bad <- is.na(symbol) | nchar(symbol) != 1L | ((symbol %in% c(".", "-")) != data$is_gap)
-      add("invalid_symbol", "Characters and gap status must agree", which(bad), "symbol")
+    if (all(c("letter", "is_gap") %in% names(data)) && is.logical(data$is_gap)) {
+      letter <- as.character(data$letter)
+      bad <- is.na(letter) | nchar(letter) != 1L | ((letter %in% c(".", "-")) != data$is_gap)
+      add("invalid_symbol", "Characters and gap status must agree", which(bad), "letter")
     }
     if ("alphabet" %in% names(data)) add("invalid_alphabet", "Alphabet must be DNA, RNA, or AA",
       which(!data$alphabet %in% c("DNA", "RNA", "AA")), "alphabet")
     if ("source_scope" %in% names(data)) add("invalid_source_scope", "source_scope must be source or fragment",
       which(!is.na(data$source_scope) & !data$source_scope %in% c("source", "fragment")), "source_scope")
-    if (all(c("accver", "alignment_column") %in% names(data))) {
+    if (all(c("accver", "col") %in% names(data))) {
       context <- intersect(c("source_input", ".source_input", "source_block", "accver",
-        "alignment_column"), names(data))
+        "col"), names(data))
       add("duplicate_cell", "Each alignment row and column must identify one cell",
-        which(duplicated(data[context])), "alignment_column")
+        which(duplicated(data[context])), "col")
     }
   }
   if (enabled("units")) {

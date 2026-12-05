@@ -19,8 +19,8 @@ signal <- data.frame(accver = rep(refs$accver, each = 200L),
 alignment <- read_aligned_fasta("examples/alignment/opuntia-aligned.fasta", alphabet = "DNA")
 gap <- which(alignment$is_gap)[1L]
 sampled <- round(seq(1L, nrow(alignment), length.out = 30L))
-queries <- alignment[c(sampled, gap, 1L), c("accver", "alignment_column")]
-queries$alignment_column[32L] <- max(alignment$alignment_column) + 1L
+queries <- alignment[c(sampled, gap, 1L), c("accver", "col")]
+queries$col[32L] <- max(alignment$col) + 1L
 
 covplot <- ggchord(refs) + geom_seq() + layout_track("depth", thickness = 5) +
   stat_coverage(data = intervals, binwidth = 100, track = "depth", id = "coverage") +

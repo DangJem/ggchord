@@ -7,20 +7,20 @@
 register_ggchord_alignment(plot, data)
 }
 \arguments{
-\item{plot}{A single-panel Cartesian ggplot with geom_residue layers mapping
-x = alignment_column, y = accver, label = symbol. Identity/reverse x scales
+\item{plot}{A single-panel Cartesian ggplot with geom_alignment layers mapping
+x = col, y = accver, label = letter. Identity/reverse x scales
 and a discrete y scale are supported. Additional independent annotations
 are allowed. Both \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}} and \code{\link[ggplot2:coord_cartesian]{ggplot2::coord_cartesian()}}
 can retain this map. All registered cell centres must stay visible, along
 with both outer cell edges of an interval used for a Fusion connection.
 Facets, nonlinear scales, flipped coordinates and position
 adjustments moving registered cells are rejected.
-geom_residue(line_width = ...) is supported. Each selected source interval
+coord_alignment(line_width = ...) is supported. Each selected source interval
 must lie within one displayed line; split cross-line selections explicitly.}
 
 \item{data}{The displayed rows of \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}},
 \code{\link[=read_aligned_fasta]{read_aligned_fasta()}} or translate_ggchord_cds()$nucleotides/residues.
-One cell per accver/alignment_column; source coordinates must be unique
+One cell per accver/col; source coordinates must be unique
 within each row. Keep original columns when filtering a window. Every
 selected source base must be present; split spliced regions explicitly.
 Origin-wrapping magnify regions require explicit circular source metadata. Gap columns remain visible but have no source coordinate.}
@@ -36,15 +36,15 @@ independent biological validation. Exported source layouts retain data.
 Attaches an explicit source/column map to an ordinary Cartesian ggplot.
 It remains editable and independently printable. Fusion and magnify rebuild
 the plot at its final physical size, check registered cells against actual
-geom_residue positions/labels, and project exact source boundaries. No HSP
-interpolation or implicit alignment is performed. A character panel created
-with \code{ggchord(cells) + geom_residue()} already carries this registration.
+geom_alignment positions/labels, and project exact source boundaries. No HSP
+interpolation or implicit alignment is performed. Passing the table returned by
+\code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} to \code{\link[=ggchord]{ggchord()}} registers its source positions automatically.
 }
 \examples{
 library(ggplot2)
 
 cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-p <- ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-  geom_residue(aes(fill = symbol)) + scale_fill_residue("DNA")
+p <- ggplot(cells, aes(col, accver, label = letter)) +
+  geom_alignment(aes(fill = letter)) + scale_fill_residue("DNA")
 registered <- register_ggchord_alignment(p, cells)
 }

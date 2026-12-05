@@ -120,7 +120,7 @@ ggchord_render_inputs <- function(plot) {
 ggchord_cache_render_inputs <- function(plot, prepare_residues = FALSE) {
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
-    if (inherits(layer, "LayerResidue") && !isTRUE(layer$ggchord_backbone_residue)) {
+    if (identical(layer$ggchord_character_space, "backbone") && !isTRUE(layer$ggchord_backbone_residue)) {
       # Stage capture first visits a plot before its references and windows
       # are resolved. Materialize letters only once those inputs are ready.
       if (!prepare_residues) next

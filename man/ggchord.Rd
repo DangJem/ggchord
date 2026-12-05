@@ -10,10 +10,11 @@ ggchord(data = NULL, mapping = aes(), ...)
 \item{data}{A complete reference table with \code{accver} and \code{length}.
 Omitted units default to bp. An explicit reference table supplied to
 \code{\link[=geom_seq]{geom_seq()}} can also define the reference when the plot has no data.
-A complete character table from \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} instead starts
-a registered character panel with \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}} at ratio 1.
+An aligned letter table (\code{accver}, \code{col}, \code{letter}, \code{pos}, \code{alphabet}),
+such as the result of \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}}, starts
+a registered character panel with \code{\link[=coord_alignment]{coord_alignment()}}.
 One alignment column and one sequence row have equal physical size.
-Add \code{\link[=geom_residue]{geom_residue()}} to draw the cells. A reference table uses \code{\link[=coord_chord]{coord_chord()}} by default.
+Add \code{\link[=geom_alignment]{geom_alignment()}} to draw those letters and gaps. A reference table uses \code{\link[=coord_chord]{coord_chord()}} by default.
 Both kinds use the warm ivory canvas of \code{\link[=theme_ggchord]{theme_ggchord()}}.}
 
 \item{mapping}{Default aesthetic mapping, constructed with \code{\link[ggplot2:aes]{aes()}} from ggplot2.
@@ -56,7 +57,7 @@ ggchord() +
 ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
 
 cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(cells) + geom_residue()
+ggchord(cells) + geom_alignment()
 }
 \seealso{
 \link{ggchord_api_contract}, \link{ggchord_data_contract},

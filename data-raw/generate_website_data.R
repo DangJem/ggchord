@@ -96,8 +96,8 @@ genome_comparison_example <- list(
 )
 aligned_dna <- read_aligned_fasta("examples/alignment/opuntia-aligned.fasta", "DNA", source_file = TRUE)
 aligned_strings <- aligned_dna |>
-  arrange(alignment_column) |>
-  summarise(length = n(), sequence = paste0(symbol, collapse = ""), .by = accver)
+  arrange(col) |>
+  summarise(length = n(), sequence = paste0(letter, collapse = ""), .by = accver)
 sequence_detail_example <- list(
   plasmid_source = read_fasta_lengths("examples/plasmid/pUC19.fna", sequence_unit = "bp",
     keep_sequence = TRUE, source_file = TRUE),

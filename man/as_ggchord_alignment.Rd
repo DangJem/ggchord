@@ -9,7 +9,7 @@ as_ggchord_alignment(sequences, alphabet, source_data = NULL, circular = FALSE)
 \arguments{
 \item{sequences}{Named character vector of aligned strings, or a data frame
 with unique \code{accver} and character \code{sequence}. All strings must have the
-same positive width and each record must contain a nongap symbol.}
+same positive width and each record must contain a nongap letter.}
 
 \item{alphabet}{Explicit \code{"DNA"}, \code{"RNA"} or \code{"AA"}. IUPAC nucleotide
 ambiguity codes and protein ambiguity/rare-residue codes are accepted;
@@ -31,8 +31,8 @@ characters may cover at most one complete tour. Adds source_circular and
 source_length columns. A circular plot never activates this conversion.}
 }
 \value{
-An ordinary long data frame containing \code{accver}, \code{alignment_column},
-\code{source_accver}, \code{source_position}, \code{symbol}, \code{is_gap}, \code{strand}, \code{alphabet},
+An ordinary long data frame containing \code{accver}, \code{col},
+\code{letter}, \code{pos}, \code{source_accver}, \code{is_gap}, \code{strand}, \code{alphabet},
 \code{sequence_unit}, \code{source_verified} and \code{.source_row}. Conversion provenance
 retains the original input and normalized source metadata. No identity,
 consensus, translation, phase or full sequence length is inferred.
@@ -45,9 +45,9 @@ A declared \code{source_length} is retained on the corresponding cells.
 }
 \description{
 Accepts an existing alignment, never computes one. Equal character counts
-are necessary but do not establish homology. Each input character has an
-\code{alignment_column}; \code{-} and \code{.} are retained gaps with missing
-\code{source_position}. Case and ambiguous symbols are retained. Lowercase
+are necessary but do not establish homology. Each input character has a
+column number (\code{col}). The characters \code{-} and \code{.} are retained gaps with missing
+\code{pos}. Case and ambiguous symbols are retained. Lowercase
 characters consume positions: this is not an A3M insertion parser.
 }
 \details{
@@ -64,5 +64,5 @@ Missing full source strings mean unverified characters, not invented data.
 library(ggplot2)
 
 cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(cells) + geom_residue()
+ggchord(cells) + geom_alignment()
 }

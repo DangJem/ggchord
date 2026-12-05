@@ -15,9 +15,9 @@ ggchord_alignment_invalid_length <- function(value) {
 #' Adapt aligned characters with exact source positions
 #'
 #' Accepts an existing alignment, never computes one. Equal character counts
-#' are necessary but do not establish homology. Each input character has an
-#' `alignment_column`; `-` and `.` are retained gaps with missing
-#' `source_position`. Case and ambiguous symbols are retained. Lowercase
+#' are necessary but do not establish homology. Each input character has a
+#' column number (`col`). The characters `-` and `.` are retained gaps with missing
+#' `pos`. Case and ambiguous symbols are retained. Lowercase
 #' characters consume positions: this is not an A3M insertion parser.
 #'
 #' Without `source_data`, positions count from one in each ungapped input
@@ -31,7 +31,7 @@ ggchord_alignment_invalid_length <- function(value) {
 #'
 #' @param sequences Named character vector of aligned strings, or a data frame
 #'   with unique `accver` and character `sequence`. All strings must have the
-#'   same positive width and each record must contain a nongap symbol.
+#'   same positive width and each record must contain a nongap letter.
 #' @param alphabet Explicit `"DNA"`, `"RNA"` or `"AA"`. IUPAC nucleotide
 #'   ambiguity codes and protein ambiguity/rare-residue codes are accepted;
 #'   `*` is accepted only for AA. The alphabet is never guessed.
@@ -48,8 +48,8 @@ ggchord_alignment_invalid_length <- function(value) {
 #'   Coordinates wrap at that length in the declared strand direction; nongap
 #'   characters may cover at most one complete tour. Adds source_circular and
 #'   source_length columns. A circular plot never activates this conversion.
-#' @return An ordinary long data frame containing `accver`, `alignment_column`,
-#'   `source_accver`, `source_position`, `symbol`, `is_gap`, `strand`, `alphabet`,
+#' @return An ordinary long data frame containing `accver`, `col`,
+#'   `letter`, `pos`, `source_accver`, `is_gap`, `strand`, `alphabet`,
 #'   `sequence_unit`, `source_verified` and `.source_row`. Conversion provenance
 #'   retains the original input and normalized source metadata. No identity,
 #'   consensus, translation, phase or full sequence length is inferred.
@@ -64,7 +64,7 @@ ggchord_alignment_invalid_length <- function(value) {
 #' library(ggplot2)
 #'
 #' cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(cells) + geom_residue()
+#' ggchord(cells) + geom_alignment()
 as_ggchord_alignment <- function(sequences, alphabet, source_data = NULL, circular = FALSE) {
   ggchord_local_console_errors()
   caller <- "as_ggchord_alignment()"
@@ -155,9 +155,8 @@ as_ggchord_alignment <- function(sequences, alphabet, source_data = NULL, circul
       if (any(toupper(observed) != toupper(value[!gap])))
         ggchord_stop(caller, ": aligned characters disagree with the declared full source: ", ids[i])
     }
-    data.frame(accver = ids[i], alignment_column = seq_along(value),
-      source_accver = as.character(metadata$source_accver[i]), source_position = position,
-      symbol = value, is_gap = gap, strand = as.character(metadata$strand[i]),
+    data.frame(accver = ids[i], col = seq_along(value), letter = value, pos = position,
+      source_accver = as.character(metadata$source_accver[i]), is_gap = gap, strand = as.character(metadata$strand[i]),
       alphabet = alphabet, sequence_unit = if (alphabet == "AA") "aa" else "bp",
       source_verified = verified, .source_row = i, stringsAsFactors = FALSE)
   })
@@ -211,8 +210,8 @@ read_aligned_fasta <- function(file, alphabet, source_data = NULL, circular = FA
 
 #' Look up exact source positions and alignment columns
 #' @param alignment A character table or a registered character plot.
-#' @param positions Query table with source_accver/source_position or
-#'   accver/alignment_column, according to from.
+#' @param positions Query table with source_accver/pos or
+#'   accver/col, according to from.
 #' @param from,to The input and output spaces, source or alignment.
 #' @param instance Optional accession of a specific alignment row.
 #' @return A correspondence table retaining all matching rows, query IDs and
@@ -222,7 +221,7 @@ read_aligned_fasta <- function(file, alphabet, source_data = NULL, circular = FA
 #' @examples
 #' cells <- as_ggchord_alignment(c(A = "AC-G"), alphabet = "DNA")
 #' map_alignment_position(cells,
-#'   data.frame(accver = "A", alignment_column = 3),
+#'   data.frame(accver = "A", col = 3),
 #'   from = "alignment", to = "source")
 map_alignment_position <- function(alignment, positions, from = "source",
     to = "alignment", instance = NULL) {
@@ -237,9 +236,11 @@ map_alignment_position <- function(alignment, positions, from = "source",
     if (is.null(data)) ggchord_stop(caller, ": register the character plot first")
     ggchord_alignment_layout(ggplot_build(alignment), data)
   }
-  required <- c("accver", "alignment_column", "source_accver", "source_position", "is_gap")
+  required <- c("accver", "col", "source_accver", "pos", "is_gap")
+  if (!all(required %in% names(data)) && all(ggchord_alignment_columns %in% names(data)))
+    data <- ggchord_alignment_cells(data, caller)
   ggchord_require_columns(data, required, caller)
-  keys <- if (from == "source") c("source_accver", "source_position") else c("accver", "alignment_column")
+  keys <- if (from == "source") c("source_accver", "pos") else c("accver", "col")
   ggchord_require_columns(positions, keys, caller)
   coords <- positions[[keys[2L]]]
   if (!is.numeric(coords) || any(!is.na(coords) &
@@ -251,10 +252,10 @@ map_alignment_position <- function(alignment, positions, from = "source",
     data <- data[data$accver == instance, , drop = FALSE]
   }
   row_group <- match(data$accver, unique(data$accver))
-  columns_by_row <- split(data$alignment_column, row_group)
+  columns_by_row <- split(data$col, row_group)
   if (any(vapply(columns_by_row, anyDuplicated, integer(1L)) > 0L))
     ggchord_stop(caller, ": select a single alignment block")
-  fields <- intersect(c(required, "strand", "sequence_unit", "symbol", "alphabet",
+  fields <- intersect(c(required, "strand", "sequence_unit", "letter", "alphabet",
     "alignment_row", "locus_id", "local_position"), names(data))
   # Match the requested coordinates together for each accession. Several
   # alignment rows can report the same source position, in source-table order.

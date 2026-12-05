@@ -170,19 +170,16 @@ ggchord_query_clone <- function(plot) {
 
 ggchord_query_character_reference <- function(data) data.frame(
   accver = as.character(data$accver), instance_id = data$display_row,
-  source_accver = data$source_accver, source_position = data$source_position,
-  pos = data$alignment_column, sequence_unit = data$sequence_unit, is_gap = data$is_gap)
+  source_accver = data$source_accver, source_position = data$pos,
+  pos = data$col, sequence_unit = data$sequence_unit, is_gap = data$is_gap)
 
 ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
   if (!is.null(measured_cells)) return(ggchord_query_character_reference(measured_cells))
   cells <- plot$ggchord_alignment
   if (!is.null(cells)) {
-    # Registered residue layers share their wrap width and origin. Their row
-    # IDs can also be resolved for source/local queries without a device.
-    residues <- Filter(function(layer) inherits(layer$geom, "GeomResidue"), plot$layers)
-    width <- if (length(residues)) residues[[1L]]$geom_params$line_width
+    width <- plot$coordinates$line_width
     cells$display_row <- if (is.null(width)) as.character(cells$accver) else
-      as.character(ggchord_residue_wrap(cells$alignment_column, cells$accver, width)$row)
+      as.character(ggchord_residue_wrap(cells$col, cells$accver, width)$row)
     return(ggchord_query_character_reference(cells))
   }
   plot <- ggchord_configure_layout(ggchord_resolve_reference(plot))
@@ -283,7 +280,7 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
       id <- candidate$instance_id
       if (isTRUE(layout$character)) {
         at <- which(layout$character_data$accver == candidate$accver &
-          layout$character_data$alignment_column == candidate$pos)
+          layout$character_data$col == candidate$pos)
         if (length(at) != 1L) return(NULL)
         cell <- layout$character_data[at, , drop = FALSE]
         xy <- ggchord_query_transform(leaf, cbind(cell$display_column, cell$display_row), panel)

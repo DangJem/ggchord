@@ -27,8 +27,8 @@
 #'   codon, with source_positions, source_cds_rows and source_cds_segments list
 #'   columns in transcription order). Residues use the CDS feature_id as their
 #'   observed-protein accver, not an inferred external accession. Nucleotides
-#'   retain genomic source_accver/source_position and codon_index/codon_base;
-#'   both tables can be displayed with [geom_residue()]. Source input and the
+#'   retain genomic source_accver/pos and codon_index/codon_base;
+#'   both tables can be displayed with [geom_alignment()]. Source input and the
 #'   original CDS map remain in provenance. No alignment is computed.
 #'   Both tables declare `source_scope = "source"` for their coordinate
 #'   frames: the genomic source for nucleotides and the observed protein
@@ -91,15 +91,14 @@ translate_ggchord_cds <- function(cds, sequences, alphabet = "DNA",
     count <- length(positions); codon <- rep(seq_len(count / 3), each = 3)
     sr <- rep(s$source_row, s$cds_end - s$cds_start + 1)
     ss <- rep(s$source_segment_index, s$cds_end - s$cds_start + 1)
-    nt[[i]] <- data.frame(accver = m$feature_id, alignment_column = seq_len(count),
-      source_accver = m$accver, source_position = positions, symbol = symbols,
+    nt[[i]] <- data.frame(accver = m$feature_id, col = seq_len(count), letter = symbols, pos = positions,
+      source_accver = m$accver,
       is_gap = FALSE, strand = m$strand, alphabet = alphabet, sequence_unit = "bp",
       source_verified = TRUE, source_scope = "source", codon_index = codon, codon_base = rep(1:3, count / 3),
       source_cds_row = sr, source_cds_segment = ss, stringsAsFactors = FALSE)
     residues <- strsplit(protein[i], "", fixed = TRUE)[[1L]]
-    aa[[i]] <- data.frame(accver = m$feature_id, alignment_column = seq_along(residues),
-      source_accver = m$feature_id, source_position = seq_along(residues),
-      symbol = residues, is_gap = FALSE, strand = "+", alphabet = "AA", sequence_unit = "aa",
+    aa[[i]] <- data.frame(accver = m$feature_id, col = seq_along(residues),
+      letter = residues, pos = seq_along(residues), source_accver = m$feature_id, is_gap = FALSE, strand = "+", alphabet = "AA", sequence_unit = "aa",
       source_verified = TRUE, source_scope = "source", genetic_code = m$genetic_code,
       codon = substring(coding[i], seq(1, count, 3), seq(3, count, 3)),
       is_stop = residues == "*", stringsAsFactors = FALSE)

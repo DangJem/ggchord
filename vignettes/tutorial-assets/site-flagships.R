@@ -209,10 +209,10 @@ fusion_base_cds <- fusion_data$base_cds
 fusion_base_start <- fusion_data$base_start
 fusion_base_end <- fusion_data$base_end
 fusion_base_cells <- fusion_data$base_cells
-fusion_base_view <- ggplot(fusion_base_cells, aes(alignment_column, accver, label = symbol)) +
-  geom_residue(overflow = "error", show.legend = FALSE) +
+fusion_base_view <- ggplot(fusion_base_cells, aes(col, accver, label = letter)) +
+  geom_alignment(overflow = "error", show.legend = FALSE) +
   scale_x_continuous(breaks = seq(1, 60, 10),
-    labels = function(x) fusion_base_cells$source_position[match(x, fusion_base_cells$alignment_column)],
+    labels = function(x) fusion_base_cells$pos[match(x, fusion_base_cells$col)],
     expand = expansion(add = 0.6)) +
   scale_y_discrete(labels = setNames("DNA", fusion_base_cds$feature_id), expand = expansion(add = 0.7)) +
   labs(title = "F  |  Nucleotide detail", x = "Source position (bp)", y = NULL,

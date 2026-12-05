@@ -1,68 +1,31 @@
 [
   {
-    "name": "adapt_ggchord",
+    "name": "add_track",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "mode": "c(\"adaptive\", \"fixed\", \"scale\")",
-      "reference_size": "c(8, 6)",
-      "text_scale_range": "c(0.85, 1.35)",
-      "min_text_size": "2.5"
-    }
-  },
-  {
-    "name": "aes",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": {
-      "x": "",
-      "y": "",
-      "...": ""
-    }
-  },
-  {
-    "name": "after_scale",
-    "owner": "ggplot2",
-    "alias": "after_stat",
-    "parameters": {
-      "x": ""
-    }
-  },
-  {
-    "name": "after_stat",
-    "owner": "ggplot2",
-    "alias": "after_scale",
-    "parameters": {
-      "x": ""
-    }
-  },
-  {
-    "name": "annotate",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": {
-      "geom": "",
-      "x": "NULL",
-      "y": "NULL",
-      "xmin": "NULL",
-      "xmax": "NULL",
-      "ymin": "NULL",
-      "ymax": "NULL",
-      "xend": "NULL",
-      "yend": "NULL",
       "...": "",
-      "na.rm": "FALSE"
+      "id": "auto_id()",
+      "side": "NULL",
+      "order": "NULL",
+      "thickness": "NULL",
+      "gap": "NULL"
     }
   },
   {
-    "name": "arrow",
-    "owner": "grid",
+    "name": "annotation_seq_scalebar",
+    "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "angle": "30",
-      "length": "unit(0.25, \"inches\")",
-      "ends": "\"last\"",
-      "type": "\"open\""
+      "length": "",
+      "sequence": "NULL",
+      "instance": "NULL",
+      "location": "\"bottomleft\"",
+      "label": "NULL",
+      "height": "1",
+      "text_size": "3",
+      "colour": "\"black\"",
+      "id": "auto_id()"
     }
   },
   {
@@ -82,7 +45,9 @@
     "alias": "",
     "parameters": {
       "x": "",
-      "mapping": "NULL"
+      "columns": "NULL",
+      "sequence_unit": "NULL",
+      "location": "\"auto\""
     }
   },
   {
@@ -91,7 +56,9 @@
     "alias": "",
     "parameters": {
       "x": "",
-      "mapping": "NULL"
+      "columns": "NULL",
+      "kind": "\"interval\"",
+      "sequence_unit": "NULL"
     }
   },
   {
@@ -100,10 +67,24 @@
     "alias": "",
     "parameters": {
       "x": "",
-      "mapping": "NULL",
+      "columns": "NULL",
       "lengths": "NULL",
-      "ids": "NULL"
+      "ids": "NULL",
+      "sequence_unit": "NULL",
+      "topology": "NULL"
     }
+  },
+  {
+    "name": "auto_anchor",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": []
+  },
+  {
+    "name": "auto_id",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": []
   },
   {
     "name": "build_ggchord_cds",
@@ -112,19 +93,19 @@
     "parameters": {
       "cds_data": "",
       "genetic_code": "NULL",
-      "partial": "c(\"error\", \"trim\")"
+      "partial": "\"error\""
     }
   },
   {
-    "name": "bundle_ggchord_ribbons",
+    "name": "bundle_ggchord_links",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "ribbon_data": "",
-      "seq_data": "",
-      "bins": "80L",
-      "min_bundle": "2L",
-      "weight": "c(\"length\", \"count\", \"pident\")",
+      "data": "",
+      "sequences": "",
+      "bins": "80",
+      "min_bundle": "2",
+      "weight": "NULL",
       "group_by": "NULL"
     }
   },
@@ -133,15 +114,26 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "seq_data": "",
-      "ribbon_data": "NULL",
-      "feature_data": "NULL",
-      "unknown_id": "c(\"drop\", \"error\", \"keep\")",
-      "out_of_range": "c(\"clip\", \"drop\", \"error\", \"keep\")",
-      "reversed_interval": "c(\"sort\", \"drop\", \"error\", \"keep\")",
-      "invalid_pident": "c(\"clip\", \"drop\", \"error\", \"keep\")",
-      "empty_annotation": "c(\"keep\", \"drop\", \"replace\")",
-      "replacement_annotation": "\"unannotated\""
+      "x": "",
+      "unknown_id": "\"error\"",
+      "out_of_range": "\"error\"",
+      "reversed_interval": "\"error\"",
+      "invalid_pident": "\"error\"",
+      "empty_label": "\"keep\"",
+      "replacement_label": "\"unannotated\""
+    }
+  },
+  {
+    "name": "coord_alignment",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "line_width": "NULL",
+      "ratio": "1",
+      "xlim": "NULL",
+      "ylim": "NULL",
+      "expand": "TRUE",
+      "clip": "\"on\""
     }
   },
   {
@@ -149,13 +141,13 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "rotation": "0",
-      "ratio": "1",
+      "start_angle": "0",
+      "direction": "\"counterclockwise\"",
       "xlim": "NULL",
       "ylim": "NULL",
       "expand": "FALSE",
-      "clip": "\"off\"",
-      "fit": "c(\"labels\", \"geometry\", \"manual\")"
+      "clip": "\"on\"",
+      "fit": "\"geometry\""
     }
   },
   {
@@ -163,15 +155,13 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "rotation": "0",
-      "direction": "c(\"clockwise\", \"counterclockwise\")",
-      "gap": "0",
-      "ratio": "1",
+      "start_angle": "0",
+      "direction": "\"clockwise\"",
       "xlim": "NULL",
       "ylim": "NULL",
       "expand": "FALSE",
-      "clip": "\"off\"",
-      "fit": "c(\"labels\", \"geometry\", \"manual\")"
+      "clip": "\"on\"",
+      "fit": "\"geometry\""
     }
   },
   {
@@ -179,19 +169,13 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "ratio": "1",
+      "axis": "\"x\"",
+      "ratio": "NULL",
       "xlim": "NULL",
       "ylim": "NULL",
       "expand": "FALSE",
-      "clip": "\"off\"",
-      "fit": "c(\"labels\", \"geometry\", \"manual\")",
-      "align": "c(\"left\", \"center\", \"right\")",
-      "anchor": "NULL",
-      "orientation": "c(\"manual\", \"auto\")",
-      "min_support": "0.1",
-      "segments": "NULL",
-      "segment_gap": "100",
-      "seq_axis": "c(\"horizontal\", \"vertical\")"
+      "clip": "\"on\"",
+      "fit": "\"geometry\""
     }
   },
   {
@@ -199,16 +183,12 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "x_seqs": "NULL",
-      "y_seqs": "NULL",
-      "x_orientation": "1",
-      "y_orientation": "1",
-      "gap": "NULL",
       "ratio": "1",
       "xlim": "NULL",
       "ylim": "NULL",
       "expand": "FALSE",
-      "clip": "\"on\""
+      "clip": "\"on\"",
+      "fit": "\"geometry\""
     }
   },
   {
@@ -216,16 +196,13 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "start_angle": "90",
-      "clockwise": "TRUE",
-      "inner_radius": "0.6",
-      "ratio": "1",
+      "start_angle": "0",
+      "direction": "\"clockwise\"",
       "xlim": "NULL",
       "ylim": "NULL",
       "expand": "FALSE",
-      "clip": "\"off\"",
-      "fit": "c(\"labels\", \"geometry\", \"manual\")",
-      "nonadjacent_bulge": "0"
+      "clip": "\"on\"",
+      "fit": "\"geometry\""
     }
   },
   {
@@ -233,25 +210,33 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "column_gap": "3",
-      "self_links": "FALSE",
-      "ratio": "1",
+      "axis": "\"y\"",
+      "ratio": "NULL",
       "xlim": "NULL",
       "ylim": "NULL",
       "expand": "FALSE",
-      "clip": "\"off\"",
-      "fit": "c(\"labels\", \"geometry\", \"manual\")"
+      "clip": "\"on\"",
+      "fit": "\"geometry\""
     }
   },
   {
-    "name": "deduplicate_ggchord_ribbons",
+    "name": "data_report",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "ribbon_data": "",
+      "x": "",
+      "sections": "NULL"
+    }
+  },
+  {
+    "name": "deduplicate_ggchord_links",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "data": "",
+      "by": "\"exact\"",
       "tolerance": "0",
-      "by": "c(\"exact\", \"coordinates\", \"overlap\")",
-      "keep": "c(\"best_pident\", \"longest\", \"first\")",
+      "keep": "\"first\"",
       "min_reciprocal_overlap": "0.9"
     }
   },
@@ -261,93 +246,12 @@
     "alias": "",
     "parameters": {
       "plot": "",
-      "width": "7",
-      "height": "5",
-      "units": "c(\"in\", \"cm\", \"mm\", \"px\")",
-      "device": "c(\"png\", \"pdf\", \"svg\")",
-      "dpi": "144",
-      "min_size": "2",
-      "min_linewidth": "0.2",
-      "colour_vision": "FALSE"
-    }
-  },
-  {
-    "name": "element_blank",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": []
-  },
-  {
-    "name": "element_line",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": {
-      "colour": "NULL",
-      "linewidth": "NULL",
-      "linetype": "NULL",
-      "lineend": "NULL",
-      "color": "NULL",
-      "linejoin": "NULL",
-      "arrow": "NULL",
-      "arrow.fill": "NULL",
-      "inherit.blank": "FALSE",
-      "size": "deprecated()",
-      "...": ""
-    }
-  },
-  {
-    "name": "element_rect",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": {
-      "fill": "NULL",
-      "colour": "NULL",
-      "linewidth": "NULL",
-      "linetype": "NULL",
-      "color": "NULL",
-      "linejoin": "NULL",
-      "inherit.blank": "FALSE",
-      "size": "deprecated()",
-      "...": ""
-    }
-  },
-  {
-    "name": "element_text",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": {
-      "family": "NULL",
-      "face": "NULL",
-      "colour": "NULL",
-      "size": "NULL",
-      "hjust": "NULL",
-      "vjust": "NULL",
-      "angle": "NULL",
-      "lineheight": "NULL",
-      "color": "NULL",
-      "margin": "NULL",
-      "debug": "NULL",
-      "inherit.blank": "FALSE",
-      "...": ""
-    }
-  },
-  {
-    "name": "expansion",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": {
-      "mult": "0",
-      "add": "0"
-    }
-  },
-  {
-    "name": "export_ggchord_fusion",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "plot": "",
-      "width": "10",
-      "height": "8"
+      "width": "NULL",
+      "height": "NULL",
+      "units": "\"in\"",
+      "device": "NULL",
+      "dpi": "300",
+      "action": "\"report\""
     }
   },
   {
@@ -356,17 +260,21 @@
     "alias": "",
     "parameters": {
       "plot": "",
-      "include": "c(\"seq\", \"ribbon\", \"gene\", \"feature\", \"labels\", \"axis\", \"track\")",
-      "original_data": "FALSE",
-      "data_stage": "NULL"
+      "layers": "NULL",
+      "stages": "\"geometry\"",
+      "width": "NULL",
+      "height": "NULL",
+      "units": "\"in\"",
+      "device": "NULL",
+      "dpi": "300"
     }
   },
   {
-    "name": "filter_ggchord_ribbons",
+    "name": "filter_ggchord_links",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "ribbon_data": "",
+      "data": "",
       "seq_ids": "NULL",
       "min_pident": "NULL",
       "max_pident": "NULL",
@@ -376,7 +284,7 @@
       "min_query_coverage": "NULL",
       "min_subject_coverage": "NULL",
       "keep_pairs": "NULL",
-      "drop_self_links": "TRUE",
+      "drop_self_links": "FALSE",
       "sort_by": "NULL"
     }
   },
@@ -386,13 +294,13 @@
     "alias": "",
     "parameters": {
       "sites": "",
-      "set": "c(\"all\", \"unique\", \"unique_dual\", \"six_plus\", \"unique_6plus\",      \"commercial\", \"reference\")",
       "enzymes": "NULL",
       "min_site_length": "NULL",
       "cuts": "NULL",
       "window": "NULL",
       "commercial_only": "FALSE",
-      "parent_set": "c(\"all\", \"commercial_all\", \"commercial_nonredundant\")"
+      "representatives": "\"all\"",
+      "profile": "NULL"
     }
   },
   {
@@ -404,11 +312,12 @@
       "database": "NULL",
       "types": "NULL",
       "features": "NULL",
-      "circular": "TRUE",
-      "mode": "c(\"auto\", \"dna\", \"protein\")",
+      "circular": "NULL",
+      "mode": "\"dna\"",
+      "genetic_code": "NULL",
       "min_protein_identity": "0.9",
       "min_protein_coverage": "0.8",
-      "resolve": "c(\"best\", \"all\")"
+      "resolve": "\"best\""
     }
   },
   {
@@ -416,8 +325,8 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "seq_data": "",
-      "feature_data": "",
+      "sequences": "",
+      "features": "",
       "targets": "",
       "upstream": "0",
       "downstream": "0"
@@ -430,10 +339,10 @@
     "parameters": {
       "sequence": "",
       "primers": "NULL",
-      "set": "c(\"universal\", \"all\", \"reference\")",
-      "match": "c(\"exact\", \"three_prime\")",
+      "set": "\"universal\"",
+      "match": "\"exact\"",
       "min_annealed_bases": "15L",
-      "circular": "TRUE",
+      "circular": "NULL",
       "unique_only": "FALSE"
     }
   },
@@ -445,9 +354,9 @@
       "sequence": "",
       "enzymes": "NULL",
       "patterns": "NULL",
-      "circular": "TRUE",
+      "circular": "NULL",
       "database": "NULL",
-      "methylation": "c(\"auto\", \"none\", \"dam_dcm\")"
+      "methylation": "\"unknown\""
     }
   },
   {
@@ -455,12 +364,10 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "seq_data": "",
-      "ribbon_data": "NULL",
-      "feature_data": "NULL",
+      "x": "",
       "loci": "",
       "expand": "0",
-      "boundary": "c(\"trim\", \"drop\")"
+      "boundary": "\"trim\""
     }
   },
   {
@@ -469,47 +376,61 @@
     "alias": "",
     "parameters": {
       "data": "",
-      "seq_data": "",
+      "sequences": "",
       "loci": "",
-      "type": "c(\"point\", \"interval\")",
-      "boundary": "c(\"trim\", \"drop\")"
+      "type": "\"point\"",
+      "boundary": "\"trim\""
     }
   },
   {
-    "name": "fusion_panel",
+    "name": "fusion_magnify_auto",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "plot": "",
-      "id": "",
-      "side": "c(\"right\", \"top\", \"left\", \"bottom\")",
-      "size": "NULL",
-      "box": "NULL",
-      "angle": "NULL",
-      "distance": "NULL"
+      "overview": "NULL",
+      "region": "",
+      "detail_coord": "coord_collinear()",
+      "expand": "0",
+      "layout": "NULL",
+      "guides": "\"collect\"",
+      "...": "",
+      "detail": "NULL",
+      "from": "NULL",
+      "to": "NULL",
+      "level": "\"auto\""
     }
   },
   {
-    "name": "fusion_ribbon",
+    "name": "fusion_magnify_manual",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "data": "",
+      "overview": "NULL",
+      "detail": "NULL",
+      "region": "",
+      "layout": "NULL",
+      "guides": "\"keep\"",
+      "...": "",
+      "from": "NULL",
+      "to": "NULL"
+    }
+  },
+  {
+    "name": "geom_alignment",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
       "mapping": "NULL",
-      "qpanel": "NULL",
-      "spanel": "NULL",
-      "gradient": "FALSE",
-      "tip": "c(\"none\", \"subject\")",
-      "allow_repeated": "FALSE",
-      "curvature": "0.3",
-      "fill": "NULL",
-      "colour": "NA",
-      "alpha": "0.35",
-      "linewidth": "0.25",
-      "linetype": "1",
-      "show.legend": "NA",
-      "route": "c(\"direct\", \"avoid\", \"bundle\")",
-      "route_width": "0.8"
+      "data": "NULL",
+      "representation": "\"tile_text\"",
+      "overflow": "\"tile\"",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "FALSE",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
@@ -519,16 +440,13 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "colour": "\"#59636D\"",
-      "alpha": "0.6",
-      "linewidth": "0.4",
-      "linetype": "1",
+      "stat": "\"identity\"",
       "position": "\"identity\"",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "NA",
       "inherit.aes": "TRUE",
-      "allow_repeated": "FALSE",
-      "...": "",
-      "id": "NULL"
+      "id": "auto_id()"
     }
   },
   {
@@ -538,22 +456,16 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "shape": "\"arrow\"",
-      "width": "NULL",
-      "arrow_head_length": "0.04",
-      "arrow_head_width": "1",
-      "arrow_head_style": "c(\"shouldered\", \"flush\", \"triangle\")",
-      "short_feature": "c(\"auto\", \"wedge\", \"block\")",
-      "segment_boundaries": "TRUE",
-      "boundary_colour": "\"#666666\"",
-      "boundary_linewidth": "0.25",
-      "boundary_linetype": "\"22\"",
-      "position": "\"identity\"",
-      "show.legend": "TRUE",
-      "inherit.aes": "TRUE",
+      "location": "\"auto\"",
+      "shape": "NULL",
+      "thickness": "2",
+      "stat": "\"identity\"",
+      "position": "ggplot2::waiver()",
       "...": "",
-      "id": "NULL",
-      "preset": "c(\"default\", \"gene\", \"plasmid\")"
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
@@ -563,33 +475,37 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "label_orientation": "c(\"feature\", \"horizontal\", \"radial\", \"tangent\")",
-      "label_side": "c(\"outside\", \"inside\", \"auto\")",
-      "label_overlap": "c(\"hide\", \"nudge\", \"allow\")",
-      "label_wrap": "NULL",
-      "label_rotation": "NULL",
-      "label_radial_offset": "0.04",
-      "label_circum_offset": "NULL",
-      "label_circum_limit": "NULL",
-      "position": "\"identity\"",
+      "stat": "\"identity\"",
+      "anchor_layer": "auto_anchor()",
+      "anchor": "\"auto\"",
+      "position": "NULL",
+      "label_layout": "ggplot2::waiver()",
+      "leader": "\"auto\"",
+      "outer_size": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "FALSE",
       "inherit.aes": "TRUE",
+      "id": "auto_id()",
+      "repeats": "\"individual\""
+    }
+  },
+  {
+    "name": "geom_gene",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "shape": "\"arrow_flush\"",
+      "thickness": "2",
+      "stat": "\"identity\"",
+      "position": "ggplot2::waiver()",
       "...": "",
-      "id": "NULL",
-      "anchor_layer": "NULL",
-      "placement": "c(\"fixed\", \"repel\")",
-      "label_layout": "\"feature\"",
-      "overflow": "\"wrap\"",
-      "label_max_lines": "2L",
-      "max_overlaps": "Inf",
-      "external": "TRUE",
-      "label_min_size": "1.5",
-      "label_segment_overlap": "\"fade\"",
-      "label_segment_overlap_alpha": "0.18",
-      "label_segment_linetype": "\"auto\"",
-      "label_segment_layer": "\"below\"",
-      "label_repeat": "\"individual\"",
-      "label_segment_colour": "\"auto\""
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
@@ -599,43 +515,18 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "label_orientation": "\"horizontal\"",
-      "label_side": "\"outside\"",
-      "label_overlap": "\"hide\"",
-      "label_rotation": "NULL",
-      "label_radial_offset": "0.04",
-      "label_circum_offset": "NULL",
-      "label_circum_limit": "NULL",
-      "label_wrap": "NULL",
-      "position": "\"identity\"",
+      "stat": "\"identity\"",
+      "anchor_layer": "auto_anchor()",
+      "anchor": "\"middle\"",
+      "position": "NULL",
+      "label_layout": "ggplot2::waiver()",
+      "leader": "\"auto\"",
+      "outer_size": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "FALSE",
       "inherit.aes": "TRUE",
-      "...": "",
-      "id": "NULL"
-    }
-  },
-  {
-    "name": "geom_gene_label_repel",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "mapping": "NULL",
-      "data": "NULL",
-      "label_layout": "\"radial\"",
-      "label_wrap": "NULL",
-      "label_fit": "\"wrap\"",
-      "label_max_lines": "2L",
-      "label_side": "\"outside\"",
-      "max_overlaps": "Inf",
-      "label_segment_overlap": "\"fade\"",
-      "label_segment_overlap_alpha": "0.18",
-      "label_segment_linetype": "\"auto\"",
-      "position": "\"identity\"",
-      "show.legend": "FALSE",
-      "inherit.aes": "TRUE",
-      "label_min_size": "1.5",
-      "...": "",
-      "id": "NULL"
+      "id": "auto_id()"
     }
   },
   {
@@ -645,24 +536,14 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "link_type": "c(\"curve\", \"straight\")",
-      "link_gap": "NULL",
-      "link_ctrl_point": "NULL",
-      "link_avoid": "c(\"none\", \"smooth\", \"uniform\")",
-      "link_branch": "c(\"none\", \"query\", \"subject\")",
-      "link_branch_fraction": "0.15",
-      "arrow": "NULL",
-      "colour": "\"#59636D\"",
-      "alpha": "0.6",
-      "linewidth": "0.4",
-      "linetype": "1",
+      "stat": "\"identity\"",
       "position": "\"identity\"",
+      "route": "\"curve\"",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "NA",
       "inherit.aes": "TRUE",
-      "between": "NULL",
-      "allow_repeated": "FALSE",
-      "...": "",
-      "id": "NULL"
+      "id": "auto_id()"
     }
   },
   {
@@ -672,29 +553,18 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "link_ctrl_point": "NULL",
-      "link_gap": "NULL",
-      "link_avoid": "c(\"uniform\", \"none\", \"smooth\")",
-      "link_branch": "c(\"none\", \"query\", \"subject\")",
-      "link_branch_fraction": "0.15",
-      "fill": "NULL",
-      "alpha": "0.42",
-      "colour": "\"#59636D\"",
-      "linewidth": "0.08",
-      "linetype": "NULL",
-      "adjacent_only": "NULL",
-      "pairs": "NULL",
+      "stat": "\"identity\"",
       "position": "\"identity\"",
-      "show.legend": "TRUE",
-      "inherit.aes": "TRUE",
-      "nonadjacent_linewidth": "0.4",
-      "between": "NULL",
-      "allow_repeated": "FALSE",
-      "tip": "c(\"none\", \"subject\")",
-      "gradient": "FALSE",
+      "route": "\"curve\"",
+      "fill_mode": "\"solid\"",
       "...": "",
-      "id": "NULL",
-      "stat": "\"identity\""
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()",
+      "gap": "0.4",
+      "avoid": "\"none\"",
+      "avoid_strength": "0.5"
     }
   },
   {
@@ -704,33 +574,36 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "side": "c(\"between\", \"outside\", \"inside\")",
-      "arc_offset": "0.045",
-      "arc_linewidth": "0.026",
-      "colour": "\"#A020F0\"",
-      "position": "NULL",
-      "show.legend": "FALSE",
-      "inherit.aes": "TRUE",
+      "shape": "\"arrow_arc\"",
+      "thickness": "2",
+      "stat": "\"identity\"",
+      "position": "ggplot2::waiver()",
       "...": "",
-      "id": "NULL"
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
-    "name": "geom_primer_label_repel",
+    "name": "geom_primer_label",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "side": "c(\"outside\", \"inside\")",
-      "show_location": "TRUE",
-      "colour": "\"#A020F0\"",
-      "max_overlaps": "Inf",
+      "stat": "\"identity\"",
+      "anchor_layer": "auto_anchor()",
+      "anchor": "\"head\"",
       "position": "NULL",
+      "label_layout": "ggplot2::waiver()",
+      "leader": "\"auto\"",
+      "outer_size": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "FALSE",
       "inherit.aes": "TRUE",
-      "...": "",
-      "id": "NULL"
+      "id": "auto_id()"
     }
   },
   {
@@ -740,12 +613,48 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "overflow": "c(\"tile\", \"error\")",
+      "representation": "\"tile_text\"",
+      "overflow": "\"tile\"",
+      "stat": "\"identity\"",
       "position": "\"identity\"",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "FALSE",
       "inherit.aes": "TRUE",
-      "line_width": "NULL",
-      "...": ""
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_residue_text",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "overflow": "\"hide\"",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "FALSE",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_residue_tile",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "FALSE",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
@@ -755,24 +664,15 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "label": "TRUE",
-      "label_style": "c(\"enzyme_position\", \"enzyme\", \"position\")",
-      "label_order": "c(\"auto\", \"enzyme_position\", \"position_enzyme\")",
-      "label_side": "c(\"outside\", \"inside\", \"auto\")",
-      "leader": "c(\"radial\", \"elbow\", \"straight\")",
-      "min_label_gap": "NULL",
-      "tick_length": "0.04",
-      "label_offset": "0.18",
-      "colour": "\"#202020\"",
-      "linewidth": "0.28",
-      "label_size": "3.2",
-      "fontface": "NULL",
-      "family": "NULL",
-      "position": "\"identity\"",
-      "show.legend": "FALSE",
-      "inherit.aes": "FALSE",
+      "shape": "\"cut\"",
+      "size": "2",
+      "stat": "\"identity\"",
+      "position": "ggplot2::waiver()",
       "...": "",
-      "id": "NULL"
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
@@ -782,17 +682,32 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "seq_radius": "NULL",
-      "seq_curvature": "NULL",
-      "seq_style": "c(\"auto\", \"single\", \"double\", \"band\")",
-      "seq_backbone_gap": "0.025",
-      "seq_backbone_width": "0.035",
-      "linewidth": "0.9",
+      "geometry": "\"auto\"",
+      "thickness": "1",
+      "stat": "\"identity\"",
       "position": "\"identity\"",
-      "show.legend": "TRUE",
-      "inherit.aes": "TRUE",
       "...": "",
-      "id": "NULL"
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_seq_arrow",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "...": "",
+      "arrow": "grid::arrow(length = grid::unit(2, \"mm\"), type = \"closed\")",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
@@ -802,34 +717,14 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "break_width": "0.02",
-      "break_height": "0.04",
-      "linewidth": "0.4",
-      "colour": "\"#3D4348\"",
+      "mark": "\"slash\"",
+      "size": "2",
       "position": "\"identity\"",
-      "show.legend": "FALSE",
-      "inherit.aes": "TRUE",
       "...": "",
-      "id": "NULL"
-    }
-  },
-  {
-    "name": "geom_seq_center_label",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "mapping": "NULL",
-      "data": "NULL",
-      "name": "TRUE",
-      "length": "TRUE",
-      "separator": "\"\\n\"",
-      "name_style": "list()",
-      "length_style": "list()",
-      "show.legend": "FALSE",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
       "inherit.aes": "TRUE",
-      "...": "",
-      "id": "NULL",
-      "position": "\"identity\""
+      "id": "auto_id()"
     }
   },
   {
@@ -839,18 +734,31 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "seq_label_radius": "1",
-      "seq_label_rotation": "NULL",
-      "labels": "NULL",
-      "seq_label_orientation": "c(\"arc\", \"horizontal\")",
-      "seq_label_hjust": "NULL",
-      "seq_label_vjust": "NULL",
-      "check_overlap": "FALSE",
+      "anchor": "\"middle\"",
       "position": "\"identity\"",
+      "label_layout": "layout_label_fixed(orientation = \"horizontal\", offset = 3)",
+      "leader": "\"auto\"",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "FALSE",
       "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_seq_label_center",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "position": "\"identity\"",
+      "label_layout": "layout_label_fixed(orientation = \"horizontal\", offset = 0)",
       "...": "",
-      "id": "NULL"
+      "na.rm": "FALSE",
+      "show.legend": "FALSE",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
@@ -860,40 +768,54 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "fill": "\"#F59E0B\"",
-      "colour": "\"#B45309\"",
+      "shape": "\"block\"",
+      "thickness": "2",
+      "stat": "\"identity\"",
+      "position": "ggplot2::waiver()",
       "alpha": "0.25",
-      "region_width": "0.08",
-      "region_offset": "0",
-      "region_side": "c(\"inside\", \"outside\", \"auto\")",
-      "position": "\"identity\"",
-      "show.legend": "FALSE",
-      "inherit.aes": "TRUE",
       "...": "",
-      "id": "NULL"
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
-    "name": "geom_seq_scale",
+    "name": "geom_site",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "length": "NULL",
-      "label": "NULL",
-      "location": "c(\"bottomleft\", \"bottomright\", \"topleft\", \"topright\")",
-      "offset": "grid::unit(c(0, 6), \"mm\")",
-      "tick_height": "grid::unit(1.5, \"mm\")",
-      "label_gap": "grid::unit(1.5, \"mm\")",
-      "linewidth": "0.4",
-      "colour": "\"#3D4348\"",
-      "size": "3",
-      "position": "\"identity\"",
+      "shape": "\"tick\"",
+      "size": "2",
+      "stat": "\"identity\"",
+      "position": "ggplot2::waiver()",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_site_label",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "stat": "\"identity\"",
+      "anchor_layer": "auto_anchor()",
+      "position": "NULL",
+      "label_layout": "ggplot2::waiver()",
+      "leader": "\"auto\"",
+      "outer_size": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "FALSE",
       "inherit.aes": "TRUE",
-      "...": "",
-      "id": "NULL"
+      "id": "auto_id()"
     }
   },
   {
@@ -905,15 +827,30 @@
       "data": "NULL",
       "geom": "\"point\"",
       "stat": "NULL",
-      "track": "NULL",
       "position": "NULL",
-      "bounds": "c(\"error\", \"clip\")",
-      "baseline": "0",
+      "track": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "NA",
       "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_track_area",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "stat": "\"identity\"",
+      "position": "\"stack\"",
+      "track": "NULL",
       "...": "",
-      "id": "NULL",
-      "measure": "NULL"
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
@@ -923,20 +860,14 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "position": "NULL",
-      "baseline": "0",
-      "fill": "\"#86AFB9\"",
-      "colour": "NA",
-      "alpha": "1",
-      "linewidth": "0.25",
-      "linetype": "1",
-      "bounds": "c(\"error\", \"clip\")",
+      "stat": "\"count\"",
+      "position": "\"stack\"",
+      "track": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "NA",
       "inherit.aes": "TRUE",
-      "...": "",
-      "track": "NULL",
-      "stat": "\"count\"",
-      "id": "NULL"
+      "id": "auto_id()"
     }
   },
   {
@@ -946,13 +877,31 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "position": "NULL",
+      "stat": "\"identity\"",
+      "position": "\"stack\"",
       "track": "NULL",
       "...": "",
-      "stat": "\"identity\"",
-      "id": "NULL",
+      "na.rm": "FALSE",
       "show.legend": "NA",
-      "inherit.aes": "TRUE"
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_track_interval",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "track": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
@@ -962,20 +911,65 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "position": "NULL",
-      "colour": "\"#387D88\"",
-      "alpha": "1",
-      "linewidth": "0.4",
-      "linetype": "1",
-      "closed": "FALSE",
-      "bounds": "c(\"error\", \"clip\")",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "track": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "NA",
       "inherit.aes": "TRUE",
-      "...": "",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_track_path",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
       "track": "NULL",
-      "id": "NULL",
-      "stat": "NULL",
-      "measure": "NULL"
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_track_point",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "track": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_track_step",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "track": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
     }
   },
   {
@@ -985,28 +979,14 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "position": "NULL",
-      "fill": "\"#86AFB9\"",
-      "colour": "NA",
-      "alpha": "1",
-      "linewidth": "0.25",
-      "linetype": "1",
-      "bounds": "c(\"error\", \"clip\")",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "track": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
       "show.legend": "NA",
       "inherit.aes": "TRUE",
-      "...": "",
-      "track": "NULL",
-      "id": "NULL",
-      "stat": "\"identity\""
-    }
-  },
-  {
-    "name": "get_chord_layout",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "plot": "",
-      "build": "TRUE"
+      "id": "auto_id()"
     }
   },
   {
@@ -1014,11 +994,21 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "data": "",
-      "mapping": "NULL",
-      "...": "",
-      "debug": "FALSE",
-      "validate": "c(\"warn\", \"error\", \"none\")"
+      "data": "NULL",
+      "mapping": "aes()",
+      "...": ""
+    }
+  },
+  {
+    "name": "ggchord_data",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "sequences": "",
+      "features": "list()",
+      "links": "list()",
+      "tracks": "list()",
+      "alignments": "list()"
     }
   },
   {
@@ -1026,103 +1016,9 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "center": "",
-      "center_size": "NULL",
-      "layout": "c(\"fixed\", \"adaptive\")",
-      "allow_overlap": "FALSE",
-      "center_box": "NULL",
-      "guides": "c(\"keep\", \"collect\")"
-    }
-  },
-  {
-    "name": "ggsave",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": {
-      "filename": "",
-      "plot": "get_last_plot()",
-      "device": "NULL",
-      "path": "NULL",
-      "scale": "1",
-      "width": "NA",
-      "height": "NA",
-      "units": "c(\"in\", \"cm\", \"mm\", \"px\")",
-      "dpi": "300",
-      "limitsize": "TRUE",
-      "bg": "NULL",
-      "create.dir": "FALSE",
-      "...": ""
-    }
-  },
-  {
-    "name": "ggtitle",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": {
-      "label": "",
-      "subtitle": "waiver()"
-    }
-  },
-  {
-    "name": "guide_ggchord_colorbar",
-    "owner": "ggchord",
-    "alias": "guide_ggchord_colourbar",
-    "parameters": {
-      "title": "ggplot2::waiver()",
-      "theme": "NULL",
-      "nbin": "NULL",
-      "display": "\"raster\"",
-      "alpha": "NA",
-      "draw.ulim": "TRUE",
-      "draw.llim": "TRUE",
-      "angle": "NULL",
-      "position": "NULL",
-      "direction": "NULL",
-      "reverse": "FALSE",
-      "order": "0",
-      "available_aes": "c(\"colour\", \"color\", \"fill\", \"ribbon_fill\", \"gene_fill\", \"feature_fill\",      \"region_fill\")",
-      "size_scale": "1",
-      "...": ""
-    }
-  },
-  {
-    "name": "guide_ggchord_colourbar",
-    "owner": "ggchord",
-    "alias": "guide_ggchord_colorbar",
-    "parameters": {
-      "title": "ggplot2::waiver()",
-      "theme": "NULL",
-      "nbin": "NULL",
-      "display": "\"raster\"",
-      "alpha": "NA",
-      "draw.ulim": "TRUE",
-      "draw.llim": "TRUE",
-      "angle": "NULL",
-      "position": "NULL",
-      "direction": "NULL",
-      "reverse": "FALSE",
-      "order": "0",
-      "available_aes": "c(\"colour\", \"color\", \"fill\", \"ribbon_fill\", \"gene_fill\", \"feature_fill\",      \"region_fill\")",
-      "size_scale": "1",
-      "...": ""
-    }
-  },
-  {
-    "name": "guide_ggchord_legend",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "title": "ggplot2::waiver()",
-      "theme": "NULL",
-      "position": "NULL",
-      "direction": "NULL",
-      "override.aes": "list()",
-      "nrow": "NULL",
-      "ncol": "NULL",
-      "reverse": "FALSE",
-      "order": "0",
-      "size_scale": "1",
-      "...": ""
+      "panels": "",
+      "layout": "NULL",
+      "guides": "\"auto\""
     }
   },
   {
@@ -1131,7 +1027,12 @@
     "alias": "",
     "parameters": {
       "sequences": "NULL",
-      "check.overlap": "NULL"
+      "side": "\"positive\"",
+      "angle": "\"auto\"",
+      "check.overlap": "TRUE",
+      "theme": "NULL",
+      "gap": "NULL",
+      "orientation": "\"auto\""
     }
   },
   {
@@ -1139,39 +1040,103 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "angle": "ggplot2::waiver()",
+      "position": "\"start\"",
+      "sequences": "NULL",
+      "angle": "waiver()",
       "check.overlap": "FALSE",
       "theme": "NULL"
     }
   },
   {
-    "name": "guides",
-    "owner": "ggplot2",
+    "name": "layer_id",
+    "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "...": ""
+      "layer": "",
+      "id": ""
     }
   },
   {
-    "name": "labs",
-    "owner": "ggplot2",
+    "name": "layout_annotations",
+    "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "...": "",
-      "title": "waiver()",
-      "subtitle": "waiver()",
-      "caption": "waiver()",
-      "tag": "waiver()",
-      "dictionary": "waiver()",
-      "alt": "waiver()",
-      "alt_insight": "waiver()"
+      "scenario": "\"generic\"",
+      "center_radius": "NULL",
+      "center_padding": "2",
+      "band_gap": "1",
+      "on_failure": "\"error\"",
+      "outside": "NULL"
     }
   },
   {
-    "name": "last_plot",
-    "owner": "ggplot2",
+    "name": "layout_dotplot",
+    "owner": "ggchord",
     "alias": "",
-    "parameters": []
+    "parameters": {
+      "x_order": "NULL",
+      "y_order": "NULL",
+      "x_orientation": "1",
+      "y_orientation": "1",
+      "x_gap": "0",
+      "y_gap": "0"
+    }
+  },
+  {
+    "name": "layout_fusion",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "areas": "",
+      "units": "\"relative\"",
+      "allow_overlap": "FALSE"
+    }
+  },
+  {
+    "name": "layout_fusion_grid",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "design": "NULL",
+      "widths": "1",
+      "heights": "1",
+      "nrow": "NULL",
+      "ncol": "NULL",
+      "gap": "0"
+    }
+  },
+  {
+    "name": "layout_label_fixed",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "orientation": "\"feature\"",
+      "side": "\"positive\"",
+      "offset": "1",
+      "along": "0",
+      "overlap": "\"allow\"",
+      "fit": "\"none\"",
+      "wrap": "NULL"
+    }
+  },
+  {
+    "name": "layout_label_repel",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "region": "\"adjacent\"",
+      "fallback": "character()",
+      "arrangement": "\"auto\"",
+      "orientation": "\"auto\"",
+      "side": "\"both\"",
+      "offset": "1",
+      "padding": "1",
+      "fit": "\"none\"",
+      "wrap": "NULL",
+      "max_lines": "2",
+      "min_size": "1.5",
+      "overflow": "\"report\""
+    }
   },
   {
     "name": "layout_sequences",
@@ -1179,9 +1144,30 @@
     "alias": "",
     "parameters": {
       "order": "NULL",
-      "orientation": "NULL",
-      "gap": "NULL",
-      "length_mode": "c(\"proportional\", \"equal\")"
+      "orientation": "1",
+      "length_mode": "\"proportional\"",
+      "angular_gap": "NULL",
+      "row_gap": "NULL",
+      "segment_gap": "NULL",
+      "column_gap": "NULL",
+      "radius": "NULL",
+      "inner_radius": "NULL",
+      "curvature": "NULL",
+      "align": "NULL",
+      "anchor": "NULL",
+      "windows": "NULL"
+    }
+  },
+  {
+    "name": "layout_track",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "id": "NULL",
+      "side": "NULL",
+      "order": "NULL",
+      "thickness": "NULL",
+      "gap": "NULL"
     }
   },
   {
@@ -1189,37 +1175,13 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "feature_data": "",
+      "features": "",
       "membership": "",
       "pairs": "",
-      "paralogs": "c(\"drop\", \"all\")",
-      "segment_policy": "c(\"error\", \"span\")",
+      "paralogs": "\"drop\"",
+      "segment_policy": "\"error\"",
+      "unmatched": "\"error\"",
       "max_links": "10000"
-    }
-  },
-  {
-    "name": "magnify_ggchord",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "plot": "",
-      "region": "",
-      "detail_plot": "",
-      "side": "c(\"right\", \"top\", \"left\", \"bottom\")",
-      "center_size": "NULL",
-      "detail_size": "NULL",
-      "connector": "c(\"leader\", \"none\", \"envelope\")",
-      "colour": "\"#B45309\"",
-      "alpha": "0.2",
-      "highlight_width": "1.5",
-      "linewidth": "0.35",
-      "linetype": "2",
-      "detail_box": "NULL",
-      "allow_overlap": "FALSE",
-      "center_box": "NULL",
-      "route": "c(\"direct\", \"avoid\")",
-      "guides": "c(\"keep\", \"collect\")",
-      "frame_region": "NULL"
     }
   },
   {
@@ -1227,10 +1189,11 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "data": "",
-      "accver": "",
-      "position": "",
-      "inverse": "FALSE"
+      "alignment": "",
+      "positions": "",
+      "from": "\"source\"",
+      "to": "\"alignment\"",
+      "instance": "NULL"
     }
   },
   {
@@ -1239,104 +1202,264 @@
     "alias": "",
     "parameters": {
       "plot": "",
-      "accver": "",
-      "position": "",
-      "inverse": "FALSE",
-      "source": "FALSE",
+      "data": "",
+      "from": "\"source\"",
+      "to": "\"display\"",
       "axis": "NULL",
-      "panel": "NULL"
+      "panel": "NULL",
+      "instance": "NULL",
+      "width": "NULL",
+      "height": "NULL",
+      "units": "\"in\"",
+      "device": "NULL",
+      "dpi": "300",
+      "facet": "NULL"
     }
   },
   {
-    "name": "margin",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": {
-      "t": "0",
-      "r": "0",
-      "b": "0",
-      "l": "0",
-      "unit": "\"pt\"",
-      "...": ""
-    }
-  },
-  {
-    "name": "merge_ggchord_ribbons",
+    "name": "measure_ggchord_layout",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "ribbon_data": "",
+      "plot": "",
+      "width": "",
+      "height": "",
+      "units": "\"in\"",
+      "device": "NULL",
+      "dpi": "300"
+    }
+  },
+  {
+    "name": "merge_ggchord_links",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "data": "",
       "max_gap": "0",
-      "min_pident_difference": "0",
-      "require_same_orientation": "TRUE",
-      "group_by": "c(\"qaccver\", \"saccver\")",
-      "extra_columns": "c(\"consistent\", \"first\")"
+      "max_pident_difference": "NULL",
+      "group_by": "NULL",
+      "extra_columns": "\"consistent\"",
+      "identity_summary": "\"none\""
     }
   },
   {
-    "name": "optimize_ggchord_layout",
+    "name": "pal_feature_type",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "seq_data": "",
-      "ribbon_data": "",
-      "seq_order": "NULL",
-      "seq_orientation": "NULL",
-      "optimize": "c(\"order\", \"orientation\")",
-      "weight": "c(\"length\", \"count\", \"pident\")",
-      "max_iter": "50L"
+      "types": ""
     }
   },
   {
-    "name": "position_feature_stack",
+    "name": "pal_ggchord",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "spacing": "0.1",
-      "base_position": "position_strand()",
-      "direction": "c(\"auto\", \"outward\", \"inward\")"
+      "n": ""
     }
   },
   {
-    "name": "position_identity",
-    "owner": "ggplot2",
+    "name": "pal_link_pident",
+    "owner": "ggchord",
     "alias": "",
     "parameters": []
   },
   {
-    "name": "position_offset",
+    "name": "pal_pident",
     "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "offset": ""
-    }
-  },
-  {
-    "name": "position_strand",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "offset": "0.1"
-    }
-  },
-  {
-    "name": "PositionIdentity",
-    "owner": "object",
     "alias": "",
     "parameters": []
   },
   {
-    "name": "prepare_ggchord_data",
+    "name": "pal_plasmid",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": []
+  },
+  {
+    "name": "pal_residue",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "seq_data": "",
-      "ribbon_data": "NULL",
-      "feature_data": "NULL",
-      "features": "list()",
-      "links": "list()",
-      "mapping": "list()",
-      "steps": "list()"
+      "alphabet": "\"DNA\"",
+      "values": "NULL"
+    }
+  },
+  {
+    "name": "pal_sequence",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "ids": ""
+    }
+  },
+  {
+    "name": "pal_signal",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": []
+  },
+  {
+    "name": "pal_strand",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": []
+  },
+  {
+    "name": "position_feature_avoid_overlap",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "side": "\"positive\"",
+      "clearance": "1",
+      "lane_gap": "1",
+      "padding": "0",
+      "collision": "\"geometry\"",
+      "order": "\"source\"",
+      "max_lanes": "Inf",
+      "collision_scope": "NULL"
+    }
+  },
+  {
+    "name": "position_feature_by_category",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "levels": "NULL",
+      "side": "\"positive\"",
+      "clearance": "1",
+      "band_gap": "1",
+      "lane_gap": "1",
+      "padding": "0",
+      "overlap": "\"separate\"",
+      "collision": "\"geometry\"",
+      "order": "\"source\"",
+      "domain": "\"plot\"",
+      "drop": "FALSE",
+      "max_lanes": "Inf",
+      "collision_scope": "NULL"
+    }
+  },
+  {
+    "name": "position_feature_by_strand",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "clearance": "1",
+      "lane_gap": "1",
+      "padding": "0",
+      "overlap": "\"separate\"",
+      "neutral": "\"center\"",
+      "bidirectional": "\"center\"",
+      "collision": "\"geometry\"",
+      "order": "\"source\"",
+      "max_lanes": "Inf",
+      "collision_scope": "NULL"
+    }
+  },
+  {
+    "name": "position_feature_follow",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "layer": "",
+      "by": "NULL",
+      "offset": "0"
+    }
+  },
+  {
+    "name": "position_feature_manual_lanes",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "side": "\"positive\"",
+      "lane_pitch": "NULL",
+      "clearance": "1",
+      "lane_gap": "1"
+    }
+  },
+  {
+    "name": "position_feature_offset",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "offset": "0"
+    }
+  },
+  {
+    "name": "position_link_endpoints",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "query_offset": "0",
+      "subject_offset": "0"
+    }
+  },
+  {
+    "name": "position_plasmid_inside",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "clearance": "1",
+      "lane_gap": "7",
+      "padding": "0",
+      "collision": "\"geometry\"",
+      "order": "\"source\"",
+      "max_lanes": "Inf",
+      "collision_scope": "NULL"
+    }
+  },
+  {
+    "name": "position_plasmid_outside",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "clearance": "1",
+      "lane_gap": "1",
+      "padding": "0",
+      "collision": "\"geometry\"",
+      "order": "\"source\"",
+      "max_lanes": "Inf",
+      "collision_scope": "NULL"
+    }
+  },
+  {
+    "name": "position_reading_frames",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "clearance": "1",
+      "lane_pitch": "NULL",
+      "lane_gap": "1"
+    }
+  },
+  {
+    "name": "position_site_spread",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "direction": "\"normal\"",
+      "side": "\"positive\"",
+      "max_displacement": "5",
+      "padding": "0",
+      "order": "\"source\"",
+      "collision_scope": "NULL"
+    }
+  },
+  {
+    "name": "position_transcript_lanes",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "side": "\"positive\"",
+      "compact": "FALSE",
+      "clearance": "1",
+      "lane_gap": "1",
+      "padding": "0",
+      "collision": "\"span\"",
+      "order": "\"source\"",
+      "max_lanes": "Inf",
+      "collision_scope": "NULL"
     }
   },
   {
@@ -1344,7 +1467,7 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "set": "c(\"all\", \"universal\")",
+      "set": "\"all\"",
       "aliases": "FALSE"
     }
   },
@@ -1353,10 +1476,10 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "feature_data": "",
+      "features": "",
       "cds": "",
-      "from": "c(\"protein\", \"genome\")",
-      "codon_boundary": "c(\"error\", \"expand\")"
+      "from": "\"protein\"",
+      "codon_boundary": "\"error\""
     }
   },
   {
@@ -1364,7 +1487,7 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "link_data": "",
+      "links": "",
       "cds": "",
       "ungapped": "FALSE"
     }
@@ -1377,8 +1500,8 @@
       "file": "",
       "alphabet": "",
       "source_data": "NULL",
-      "source_file": "FALSE",
-      "circular": "FALSE"
+      "circular": "FALSE",
+      "source_file": "FALSE"
     }
   },
   {
@@ -1386,8 +1509,7 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
+      "file": "",
       "source_file": "FALSE"
     }
   },
@@ -1396,8 +1518,7 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
+      "file": "",
       "source_file": "FALSE"
     }
   },
@@ -1406,10 +1527,9 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
-      "source_file": "FALSE",
-      "unmapped": "c(\"error\", \"keep\")"
+      "file": "",
+      "sequence_unit": "\"bp\"",
+      "source_file": "FALSE"
     }
   },
   {
@@ -1417,8 +1537,7 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
+      "file": "",
       "which": "NULL",
       "source_file": "FALSE"
     }
@@ -1428,13 +1547,11 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
-      "format": "c(\"auto\", \"outfmt6\", \"outfmt7\", \"custom\")",
+      "file": "",
+      "format": "\"auto\"",
       "col_names": "NULL",
       "comment": "\"#\"",
-      "source_file": "FALSE",
-      "...": ""
+      "source_file": "FALSE"
     }
   },
   {
@@ -1442,11 +1559,10 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
+      "file": "",
       "query_ids": "NULL",
       "subject_ids": "NULL",
-      "sequence_unit": "c(\"bp\", \"aa\")",
+      "sequence_unit": "\"bp\"",
       "python": "\"python3\"",
       "source_file": "FALSE"
     }
@@ -1456,8 +1572,7 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
+      "file": "",
       "executable": "\"show-coords\"",
       "query_ids": "NULL",
       "subject_ids": "NULL",
@@ -1469,12 +1584,11 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
+      "file": "",
+      "sequence_unit": "",
       "header_delim": "NULL",
-      "source_file": "FALSE",
-      "sequence_unit": "NULL",
-      "keep_sequence": "FALSE"
+      "keep_sequence": "FALSE",
+      "source_file": "FALSE"
     }
   },
   {
@@ -1482,11 +1596,10 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
-      "format": "c(\"pairs\", \"named_groups\", \"groups\")",
-      "feature_data": "NULL",
-      "unmatched": "c(\"error\", \"report\")",
+      "file": "",
+      "format": "\"pairs\"",
+      "features": "NULL",
+      "unmatched": "\"error\"",
       "source_file": "FALSE"
     }
   },
@@ -1495,12 +1608,11 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
+      "file": "",
       "feature_types": "NULL",
       "lengths": "NULL",
       "python": "\"python3\"",
-      "unsupported": "c(\"error\", \"report\")",
+      "unsupported": "\"error\"",
       "source_file": "FALSE"
     }
   },
@@ -1509,11 +1621,10 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
-      "feature_types": "\"CDS\"",
-      "anno_from": "c(\"product\", \"Name\", \"gene\", \"ID\")",
-      "unstranded": "c(\"plus\", \"drop\", \"keep\")",
+      "file": "",
+      "feature_types": "NULL",
+      "label_from": "c(\"product\", \"Name\", \"gene\", \"ID\")",
+      "unstranded": "\"keep\"",
       "source_file": "FALSE"
     }
   },
@@ -1522,8 +1633,7 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
+      "file": "",
       "alphabet": "\"DNA\"",
       "python": "\"python3\"",
       "source_file": "FALSE"
@@ -1534,8 +1644,7 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
+      "file": "",
       "source_file": "FALSE"
     }
   },
@@ -1544,9 +1653,8 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
-      "format": "c(\"scan_tsv\", \"entry_json\")",
+      "file": "",
+      "format": "\"scan_tsv\"",
       "source_file": "FALSE"
     }
   },
@@ -1555,8 +1663,7 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "file": "NULL",
-      "files": "NULL",
+      "file": "",
       "structural": "FALSE",
       "python": "\"python3\"",
       "source_file": "FALSE"
@@ -1572,52 +1679,89 @@
     }
   },
   {
-    "name": "rel",
-    "owner": "ggplot2",
+    "name": "render_policy",
+    "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "x": ""
+      "mode": "\"fixed\"",
+      "reference_size": "NULL",
+      "units": "\"in\"",
+      "text_scale_range": "c(0.8, 1.2)",
+      "min_text_size": "NULL"
     }
   },
   {
-    "name": "scale_feature_fill_manual",
+    "name": "scale_colour_ggchord",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
       "...": "",
-      "values": "",
-      "limits": "NULL"
+      "aesthetics": "\"colour\""
     }
   },
   {
-    "name": "scale_feature_fill_plasmid",
+    "name": "scale_colour_link_pident",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "...": ""
+    }
+  },
+  {
+    "name": "scale_colour_sequence",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "name": "waiver()",
+      "...": "",
+      "aesthetics": "\"colour\""
+    }
+  },
+  {
+    "name": "scale_colour_signal",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "...": ""
+    }
+  },
+  {
+    "name": "scale_fill_feature_type",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "name": "waiver()",
+      "...": "",
+      "aesthetics": "\"fill\""
+    }
+  },
+  {
+    "name": "scale_fill_ggchord",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
       "...": "",
-      "limits": "NULL"
+      "aesthetics": "\"fill\""
     }
   },
   {
-    "name": "scale_feature_shape_manual",
+    "name": "scale_fill_pident",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
+      "name": "\"Identity (%)\"",
       "...": "",
-      "values": "",
-      "name": "\"Feature\"",
-      "limits": "NULL",
-      "guide": "\"none\""
+      "limits": "c(0, 100)",
+      "breaks": "c(0, 50, 80, 90, 95, 100)",
+      "guide": "waiver()"
     }
   },
   {
-    "name": "scale_feature_shape_plasmid",
+    "name": "scale_fill_plasmid",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "...": "",
-      "limits": "NULL",
-      "guide": "\"none\""
+      "...": ""
     }
   },
   {
@@ -1625,155 +1769,16 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "alphabet": "c(\"DNA\", \"RNA\", \"AA\")",
-      "...": ""
-    }
-  },
-  {
-    "name": "scale_gene_fill_manual",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_link_alpha_continuous",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": ""
-    }
-  },
-  {
-    "name": "scale_link_alpha_manual",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_link_color_gradientn",
-    "owner": "ggchord",
-    "alias": "scale_link_colour_gradientn",
-    "parameters": {
-      "...": ""
-    }
-  },
-  {
-    "name": "scale_link_color_manual",
-    "owner": "ggchord",
-    "alias": "scale_link_colour_manual",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_link_colour_gradientn",
-    "owner": "ggchord",
-    "alias": "scale_link_color_gradientn",
-    "parameters": {
-      "...": ""
-    }
-  },
-  {
-    "name": "scale_link_colour_manual",
-    "owner": "ggchord",
-    "alias": "scale_link_color_manual",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_link_linetype_manual",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_link_linewidth_continuous",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": ""
-    }
-  },
-  {
-    "name": "scale_link_linewidth_manual",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_region_fill_manual",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_ribbon_alpha_continuous",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": "",
-      "range": "NULL"
-    }
-  },
-  {
-    "name": "scale_ribbon_alpha_manual",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_ribbon_color_manual",
-    "owner": "ggchord",
-    "alias": "scale_ribbon_colour_manual",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_ribbon_colour_manual",
-    "owner": "ggchord",
-    "alias": "scale_ribbon_color_manual",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_ribbon_fill_gradientn",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": "",
-      "colours": "",
+      "alphabet": "\"DNA\"",
+      "name": "waiver()",
       "values": "NULL",
-      "colors": "",
-      "guide": "ggplot2::guide_colourbar(available_aes = \"ribbon_fill\")"
+      "na.value": "\"#B8C1C5\"",
+      "guide": "\"legend\"",
+      "...": ""
     }
   },
   {
-    "name": "scale_ribbon_fill_identity",
+    "name": "scale_fill_signal",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
@@ -1781,142 +1786,45 @@
     }
   },
   {
-    "name": "scale_ribbon_fill_manual",
+    "name": "scale_fill_strand",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
+      "name": "waiver()",
       "...": "",
-      "values": ""
+      "aesthetics": "\"fill\""
     }
   },
   {
-    "name": "scale_ribbon_fill_stepsn",
+    "name": "scale_for",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "...": "",
-      "colours": "",
-      "values": "NULL",
-      "colors": "",
-      "guide": "ggplot2::guide_coloursteps(available_aes = \"ribbon_fill\")"
+      "scale": "",
+      "layers": "NULL",
+      "tracks": "NULL",
+      "by": "\"shared\""
     }
   },
   {
-    "name": "scale_ribbon_linetype_manual",
+    "name": "scale_seq_continuous",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "...": "",
-      "values": ""
+      "name": "waiver()",
+      "breaks": "waiver()",
+      "minor_breaks": "waiver()",
+      "labels": "waiver()",
+      "coordinates": "\"local\"",
+      "guide": "guide_seq_axis()"
     }
   },
   {
-    "name": "scale_seq_color_manual",
-    "owner": "ggchord",
-    "alias": "scale_seq_colour_manual",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_seq_colour_manual",
-    "owner": "ggchord",
-    "alias": "scale_seq_color_manual",
-    "parameters": {
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_seq_position_continuous",
+    "name": "scales_ggchord",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "name": "ggplot2::waiver()",
-      "breaks": "ggplot2::waiver()",
-      "minor_breaks": "ggplot2::waiver()",
-      "labels": "ggplot2::waiver()",
-      "limits": "NULL",
-      "expand": "ggplot2::waiver()",
-      "oob": "scales::censor",
-      "transform": "\"identity\"",
-      "n.breaks": "6",
-      "coordinates": "c(\"relative\", \"source\")",
-      "guide": "guide_seq_axis()",
-      "...": ""
-    }
-  },
-  {
-    "name": "scale_seq_ring_manual",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "...": "",
-      "values": "",
-      "name": "\"Ring\"",
-      "limits": "NULL",
-      "guide": "\"none\""
-    }
-  },
-  {
-    "name": "scale_track_colour_gradientn",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "track": "",
-      "...": "",
-      "colours": "",
-      "guide": "NULL"
-    }
-  },
-  {
-    "name": "scale_track_colour_manual",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "track": "",
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_track_fill_gradientn",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "track": "",
-      "...": "",
-      "colours": "",
-      "guide": "NULL"
-    }
-  },
-  {
-    "name": "scale_track_fill_manual",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "track": "",
-      "...": "",
-      "values": ""
-    }
-  },
-  {
-    "name": "scale_track_value_continuous",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "track": "",
-      "name": "track",
-      "limits": "NULL",
-      "breaks": "ggplot2::waiver()",
-      "labels": "ggplot2::waiver()",
-      "transform": "\"identity\"",
-      "oob": "scales::censor",
-      "unit": "NULL",
-      "guide": "c(\"axis\", \"none\")",
-      "...": "",
-      "facet_domain": "c(\"shared\", \"panel\")"
+      "roles": "\"auto\""
     }
   },
   {
@@ -1924,22 +1832,36 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "seq_data": "",
-      "ribbon_data": "NULL",
-      "feature_data": "NULL",
-      "windows": "",
-      "point_data": "NULL",
-      "cross_gap": "c(\"split\", \"drop\")",
-      "max_links": "10000"
+      "x": "",
+      "loci": "",
+      "boundary": "\"trim\"",
+      "orientation": "1",
+      "segment_gap": "2"
     }
   },
   {
-    "name": "shared_track_limits",
+    "name": "shape_feature",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "...": "",
-      "tracks": "\"default\""
+      "name": "",
+      "head_length": "NULL",
+      "head_width": "NULL",
+      "short_feature": "NULL",
+      "body_width": "NULL",
+      "body_fill": "NULL",
+      "body_colour": "NULL",
+      "body_shape": "NULL",
+      "head_shape": "NULL",
+      "tail_shape": "NULL",
+      "tail_length": "NULL",
+      "tail_width": "NULL",
+      "cap_length": "NULL",
+      "cap_width": "NULL",
+      "head_fill": "NULL",
+      "head_colour": "NULL",
+      "tail_fill": "NULL",
+      "tail_colour": "NULL"
     }
   },
   {
@@ -1951,200 +1873,64 @@
       "data": "NULL",
       "geom": "\"track_col\"",
       "position": "\"identity\"",
-      "...": "",
       "binwidth": "NULL",
       "windows": "NULL",
+      "bounds": "\"error\"",
       "track": "NULL",
-      "id": "NULL",
-      "show.legend": "NA",
-      "inherit.aes": "TRUE"
-    }
-  },
-  {
-    "name": "stat_ribbon_bundle",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "mapping": "NULL",
-      "data": "NULL",
-      "bins": "80L",
-      "min_bundle": "2L",
-      "weight": "c(\"length\", \"count\", \"pident\")",
-      "group_by": "NULL",
-      "position": "\"identity\"",
-      "show.legend": "TRUE",
-      "inherit.aes": "TRUE",
-      "...": ""
-    }
-  },
-  {
-    "name": "stat_ribbon_density",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "mapping": "NULL",
-      "data": "NULL",
-      "bins": "80L",
-      "weight": "c(\"length\", \"count\", \"pident\")",
-      "group_by": "NULL",
-      "position": "\"identity\"",
-      "show.legend": "TRUE",
-      "inherit.aes": "TRUE",
-      "...": ""
-    }
-  },
-  {
-    "name": "theme",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": {
       "...": "",
-      "line": "",
-      "rect": "",
-      "text": "",
-      "title": "",
-      "point": "",
-      "polygon": "",
-      "geom": "",
-      "spacing": "",
-      "margins": "",
-      "aspect.ratio": "",
-      "axis.title": "",
-      "axis.title.x": "",
-      "axis.title.x.top": "",
-      "axis.title.x.bottom": "",
-      "axis.title.y": "",
-      "axis.title.y.left": "",
-      "axis.title.y.right": "",
-      "axis.text": "",
-      "axis.text.x": "",
-      "axis.text.x.top": "",
-      "axis.text.x.bottom": "",
-      "axis.text.y": "",
-      "axis.text.y.left": "",
-      "axis.text.y.right": "",
-      "axis.text.theta": "",
-      "axis.text.r": "",
-      "axis.ticks": "",
-      "axis.ticks.x": "",
-      "axis.ticks.x.top": "",
-      "axis.ticks.x.bottom": "",
-      "axis.ticks.y": "",
-      "axis.ticks.y.left": "",
-      "axis.ticks.y.right": "",
-      "axis.ticks.theta": "",
-      "axis.ticks.r": "",
-      "axis.minor.ticks.x.top": "",
-      "axis.minor.ticks.x.bottom": "",
-      "axis.minor.ticks.y.left": "",
-      "axis.minor.ticks.y.right": "",
-      "axis.minor.ticks.theta": "",
-      "axis.minor.ticks.r": "",
-      "axis.ticks.length": "",
-      "axis.ticks.length.x": "",
-      "axis.ticks.length.x.top": "",
-      "axis.ticks.length.x.bottom": "",
-      "axis.ticks.length.y": "",
-      "axis.ticks.length.y.left": "",
-      "axis.ticks.length.y.right": "",
-      "axis.ticks.length.theta": "",
-      "axis.ticks.length.r": "",
-      "axis.minor.ticks.length": "",
-      "axis.minor.ticks.length.x": "",
-      "axis.minor.ticks.length.x.top": "",
-      "axis.minor.ticks.length.x.bottom": "",
-      "axis.minor.ticks.length.y": "",
-      "axis.minor.ticks.length.y.left": "",
-      "axis.minor.ticks.length.y.right": "",
-      "axis.minor.ticks.length.theta": "",
-      "axis.minor.ticks.length.r": "",
-      "axis.line": "",
-      "axis.line.x": "",
-      "axis.line.x.top": "",
-      "axis.line.x.bottom": "",
-      "axis.line.y": "",
-      "axis.line.y.left": "",
-      "axis.line.y.right": "",
-      "axis.line.theta": "",
-      "axis.line.r": "",
-      "legend.background": "",
-      "legend.margin": "",
-      "legend.spacing": "",
-      "legend.spacing.x": "",
-      "legend.spacing.y": "",
-      "legend.key": "",
-      "legend.key.size": "",
-      "legend.key.height": "",
-      "legend.key.width": "",
-      "legend.key.spacing": "",
-      "legend.key.spacing.x": "",
-      "legend.key.spacing.y": "",
-      "legend.key.justification": "",
-      "legend.frame": "",
-      "legend.ticks": "",
-      "legend.ticks.length": "",
-      "legend.axis.line": "",
-      "legend.text": "",
-      "legend.text.position": "",
-      "legend.title": "",
-      "legend.title.position": "",
-      "legend.position": "",
-      "legend.position.inside": "",
-      "legend.direction": "",
-      "legend.byrow": "",
-      "legend.justification": "",
-      "legend.justification.top": "",
-      "legend.justification.bottom": "",
-      "legend.justification.left": "",
-      "legend.justification.right": "",
-      "legend.justification.inside": "",
-      "legend.location": "",
-      "legend.box": "",
-      "legend.box.just": "",
-      "legend.box.margin": "",
-      "legend.box.background": "",
-      "legend.box.spacing": "",
-      "panel.background": "",
-      "panel.border": "",
-      "panel.spacing": "",
-      "panel.spacing.x": "",
-      "panel.spacing.y": "",
-      "panel.grid": "",
-      "panel.grid.major": "",
-      "panel.grid.minor": "",
-      "panel.grid.major.x": "",
-      "panel.grid.major.y": "",
-      "panel.grid.minor.x": "",
-      "panel.grid.minor.y": "",
-      "panel.ontop": "",
-      "panel.widths": "",
-      "panel.heights": "",
-      "plot.background": "",
-      "plot.title": "",
-      "plot.title.position": "",
-      "plot.subtitle": "",
-      "plot.caption": "",
-      "plot.caption.position": "",
-      "plot.tag": "",
-      "plot.tag.position": "",
-      "plot.tag.location": "",
-      "plot.margin": "",
-      "strip.background": "",
-      "strip.background.x": "",
-      "strip.background.y": "",
-      "strip.clip": "",
-      "strip.placement": "",
-      "strip.text": "",
-      "strip.text.x": "",
-      "strip.text.x.bottom": "",
-      "strip.text.x.top": "",
-      "strip.text.y": "",
-      "strip.text.y.left": "",
-      "strip.text.y.right": "",
-      "strip.switch.pad.grid": "",
-      "strip.switch.pad.wrap": "",
-      "complete": "FALSE",
-      "validate": "TRUE"
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "stat_link_bundle",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "geom": "\"link_ribbon\"",
+      "position": "\"identity\"",
+      "bins": "80",
+      "min_bundle": "2",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "stat_link_density",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "geom": "\"link_ribbon\"",
+      "position": "\"identity\"",
+      "bins": "80",
+      "normalization": "\"none\"",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "suggest_sequence_layout",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "sequences": "",
+      "links": "",
+      "order": "NULL",
+      "reference": "NULL",
+      "weight": "\"aligned_length\"",
+      "min_support": "0.1"
     }
   },
   {
@@ -2152,115 +1938,8 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "axis": "NULL",
-      "axis.line": "NULL",
-      "axis.ticks": "NULL",
-      "axis.minor.ticks": "NULL",
-      "axis.text": "NULL",
-      "axis.gap": "NULL",
-      "axis.ticks.length": "NULL",
-      "axis.minor.ticks.length": "NULL",
-      "axis.text.offset": "NULL",
-      "axis.text.orientation": "NULL",
-      "axis.text.check.overlap": "NULL",
-      "seq.label": "NULL",
-      "gene.label": "NULL",
-      "gene.label.segment": "NULL",
-      "feature.label": "NULL",
-      "feature.label.segment": "NULL",
-      "restriction.label": "NULL",
-      "restriction.label.segment": "NULL",
-      "seq.center.label": "NULL",
-      "seq.center.name": "NULL",
-      "seq.center.length": "NULL",
-      "legend.seq": "NULL",
-      "legend.seq.position": "NULL",
-      "legend.seq.direction": "NULL",
-      "legend.seq.background": "NULL",
-      "legend.seq.key": "NULL",
-      "legend.seq.key.size": "NULL",
-      "legend.seq.key.width": "NULL",
-      "legend.seq.key.height": "NULL",
-      "legend.seq.text": "NULL",
-      "legend.seq.text.position": "NULL",
-      "legend.seq.title": "NULL",
-      "legend.seq.title.position": "NULL",
-      "legend.seq.margin": "NULL",
-      "legend.seq.spacing": "NULL",
-      "legend.link": "NULL",
-      "legend.link.position": "NULL",
-      "legend.link.direction": "NULL",
-      "legend.link.background": "NULL",
-      "legend.link.key": "NULL",
-      "legend.link.key.size": "NULL",
-      "legend.link.key.width": "NULL",
-      "legend.link.key.height": "NULL",
-      "legend.link.text": "NULL",
-      "legend.link.text.position": "NULL",
-      "legend.link.title": "NULL",
-      "legend.link.title.position": "NULL",
-      "legend.link.margin": "NULL",
-      "legend.link.spacing": "NULL",
-      "legend.ribbon": "NULL",
-      "legend.ribbon.position": "NULL",
-      "legend.ribbon.direction": "NULL",
-      "legend.ribbon.background": "NULL",
-      "legend.ribbon.key": "NULL",
-      "legend.ribbon.key.size": "NULL",
-      "legend.ribbon.key.width": "NULL",
-      "legend.ribbon.key.height": "NULL",
-      "legend.ribbon.text": "NULL",
-      "legend.ribbon.text.position": "NULL",
-      "legend.ribbon.title": "NULL",
-      "legend.ribbon.title.position": "NULL",
-      "legend.ribbon.margin": "NULL",
-      "legend.ribbon.spacing": "NULL",
-      "legend.ribbon.ticks": "NULL",
-      "legend.ribbon.ticks.length": "NULL",
-      "legend.ribbon.axis.line": "NULL",
-      "legend.gene": "NULL",
-      "legend.gene.position": "NULL",
-      "legend.gene.direction": "NULL",
-      "legend.gene.background": "NULL",
-      "legend.gene.key": "NULL",
-      "legend.gene.key.size": "NULL",
-      "legend.gene.key.width": "NULL",
-      "legend.gene.key.height": "NULL",
-      "legend.gene.text": "NULL",
-      "legend.gene.text.position": "NULL",
-      "legend.gene.title": "NULL",
-      "legend.gene.title.position": "NULL",
-      "legend.gene.margin": "NULL",
-      "legend.gene.spacing": "NULL",
-      "legend.feature": "NULL",
-      "legend.feature.position": "NULL",
-      "legend.feature.direction": "NULL",
-      "legend.feature.background": "NULL",
-      "legend.feature.key": "NULL",
-      "legend.feature.key.size": "NULL",
-      "legend.feature.key.width": "NULL",
-      "legend.feature.key.height": "NULL",
-      "legend.feature.text": "NULL",
-      "legend.feature.text.position": "NULL",
-      "legend.feature.title": "NULL",
-      "legend.feature.title.position": "NULL",
-      "legend.feature.margin": "NULL",
-      "legend.feature.spacing": "NULL",
-      "legend.region": "NULL",
-      "legend.region.position": "NULL",
-      "legend.region.direction": "NULL",
-      "legend.region.background": "NULL",
-      "legend.region.key": "NULL",
-      "legend.region.key.size": "NULL",
-      "legend.region.key.width": "NULL",
-      "legend.region.key.height": "NULL",
-      "legend.region.text": "NULL",
-      "legend.region.text.position": "NULL",
-      "legend.region.title": "NULL",
-      "legend.region.title.position": "NULL",
-      "legend.region.margin": "NULL",
-      "legend.region.spacing": "NULL",
-      "...": ""
+      "base_size": "11",
+      "base_family": "\"\""
     }
   },
   {
@@ -2268,115 +1947,8 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "axis": "NULL",
-      "axis.line": "NULL",
-      "axis.ticks": "NULL",
-      "axis.minor.ticks": "NULL",
-      "axis.text": "NULL",
-      "axis.gap": "NULL",
-      "axis.ticks.length": "NULL",
-      "axis.minor.ticks.length": "NULL",
-      "axis.text.offset": "NULL",
-      "axis.text.orientation": "NULL",
-      "axis.text.check.overlap": "NULL",
-      "seq.label": "NULL",
-      "gene.label": "NULL",
-      "gene.label.segment": "NULL",
-      "feature.label": "NULL",
-      "feature.label.segment": "NULL",
-      "restriction.label": "NULL",
-      "restriction.label.segment": "NULL",
-      "seq.center.label": "NULL",
-      "seq.center.name": "NULL",
-      "seq.center.length": "NULL",
-      "legend.seq": "NULL",
-      "legend.seq.position": "NULL",
-      "legend.seq.direction": "NULL",
-      "legend.seq.background": "NULL",
-      "legend.seq.key": "NULL",
-      "legend.seq.key.size": "NULL",
-      "legend.seq.key.width": "NULL",
-      "legend.seq.key.height": "NULL",
-      "legend.seq.text": "NULL",
-      "legend.seq.text.position": "NULL",
-      "legend.seq.title": "NULL",
-      "legend.seq.title.position": "NULL",
-      "legend.seq.margin": "NULL",
-      "legend.seq.spacing": "NULL",
-      "legend.link": "NULL",
-      "legend.link.position": "NULL",
-      "legend.link.direction": "NULL",
-      "legend.link.background": "NULL",
-      "legend.link.key": "NULL",
-      "legend.link.key.size": "NULL",
-      "legend.link.key.width": "NULL",
-      "legend.link.key.height": "NULL",
-      "legend.link.text": "NULL",
-      "legend.link.text.position": "NULL",
-      "legend.link.title": "NULL",
-      "legend.link.title.position": "NULL",
-      "legend.link.margin": "NULL",
-      "legend.link.spacing": "NULL",
-      "legend.ribbon": "NULL",
-      "legend.ribbon.position": "NULL",
-      "legend.ribbon.direction": "NULL",
-      "legend.ribbon.background": "NULL",
-      "legend.ribbon.key": "NULL",
-      "legend.ribbon.key.size": "NULL",
-      "legend.ribbon.key.width": "NULL",
-      "legend.ribbon.key.height": "NULL",
-      "legend.ribbon.text": "NULL",
-      "legend.ribbon.text.position": "NULL",
-      "legend.ribbon.title": "NULL",
-      "legend.ribbon.title.position": "NULL",
-      "legend.ribbon.margin": "NULL",
-      "legend.ribbon.spacing": "NULL",
-      "legend.ribbon.ticks": "NULL",
-      "legend.ribbon.ticks.length": "NULL",
-      "legend.ribbon.axis.line": "NULL",
-      "legend.gene": "NULL",
-      "legend.gene.position": "NULL",
-      "legend.gene.direction": "NULL",
-      "legend.gene.background": "NULL",
-      "legend.gene.key": "NULL",
-      "legend.gene.key.size": "NULL",
-      "legend.gene.key.width": "NULL",
-      "legend.gene.key.height": "NULL",
-      "legend.gene.text": "NULL",
-      "legend.gene.text.position": "NULL",
-      "legend.gene.title": "NULL",
-      "legend.gene.title.position": "NULL",
-      "legend.gene.margin": "NULL",
-      "legend.gene.spacing": "NULL",
-      "legend.feature": "NULL",
-      "legend.feature.position": "NULL",
-      "legend.feature.direction": "NULL",
-      "legend.feature.background": "NULL",
-      "legend.feature.key": "NULL",
-      "legend.feature.key.size": "NULL",
-      "legend.feature.key.width": "NULL",
-      "legend.feature.key.height": "NULL",
-      "legend.feature.text": "NULL",
-      "legend.feature.text.position": "NULL",
-      "legend.feature.title": "NULL",
-      "legend.feature.title.position": "NULL",
-      "legend.feature.margin": "NULL",
-      "legend.feature.spacing": "NULL",
-      "legend.region": "NULL",
-      "legend.region.position": "NULL",
-      "legend.region.direction": "NULL",
-      "legend.region.background": "NULL",
-      "legend.region.key": "NULL",
-      "legend.region.key.size": "NULL",
-      "legend.region.key.width": "NULL",
-      "legend.region.key.height": "NULL",
-      "legend.region.text": "NULL",
-      "legend.region.text.position": "NULL",
-      "legend.region.title": "NULL",
-      "legend.region.title.position": "NULL",
-      "legend.region.margin": "NULL",
-      "legend.region.spacing": "NULL",
-      "...": ""
+      "base_size": "11",
+      "base_family": "\"\""
     }
   },
   {
@@ -2384,115 +1956,8 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "axis": "NULL",
-      "axis.line": "NULL",
-      "axis.ticks": "NULL",
-      "axis.minor.ticks": "NULL",
-      "axis.text": "NULL",
-      "axis.gap": "NULL",
-      "axis.ticks.length": "NULL",
-      "axis.minor.ticks.length": "NULL",
-      "axis.text.offset": "NULL",
-      "axis.text.orientation": "NULL",
-      "axis.text.check.overlap": "NULL",
-      "seq.label": "NULL",
-      "gene.label": "NULL",
-      "gene.label.segment": "NULL",
-      "feature.label": "NULL",
-      "feature.label.segment": "NULL",
-      "restriction.label": "NULL",
-      "restriction.label.segment": "NULL",
-      "seq.center.label": "NULL",
-      "seq.center.name": "NULL",
-      "seq.center.length": "NULL",
-      "legend.seq": "NULL",
-      "legend.seq.position": "NULL",
-      "legend.seq.direction": "NULL",
-      "legend.seq.background": "NULL",
-      "legend.seq.key": "NULL",
-      "legend.seq.key.size": "NULL",
-      "legend.seq.key.width": "NULL",
-      "legend.seq.key.height": "NULL",
-      "legend.seq.text": "NULL",
-      "legend.seq.text.position": "NULL",
-      "legend.seq.title": "NULL",
-      "legend.seq.title.position": "NULL",
-      "legend.seq.margin": "NULL",
-      "legend.seq.spacing": "NULL",
-      "legend.link": "NULL",
-      "legend.link.position": "NULL",
-      "legend.link.direction": "NULL",
-      "legend.link.background": "NULL",
-      "legend.link.key": "NULL",
-      "legend.link.key.size": "NULL",
-      "legend.link.key.width": "NULL",
-      "legend.link.key.height": "NULL",
-      "legend.link.text": "NULL",
-      "legend.link.text.position": "NULL",
-      "legend.link.title": "NULL",
-      "legend.link.title.position": "NULL",
-      "legend.link.margin": "NULL",
-      "legend.link.spacing": "NULL",
-      "legend.ribbon": "NULL",
-      "legend.ribbon.position": "NULL",
-      "legend.ribbon.direction": "NULL",
-      "legend.ribbon.background": "NULL",
-      "legend.ribbon.key": "NULL",
-      "legend.ribbon.key.size": "NULL",
-      "legend.ribbon.key.width": "NULL",
-      "legend.ribbon.key.height": "NULL",
-      "legend.ribbon.text": "NULL",
-      "legend.ribbon.text.position": "NULL",
-      "legend.ribbon.title": "NULL",
-      "legend.ribbon.title.position": "NULL",
-      "legend.ribbon.margin": "NULL",
-      "legend.ribbon.spacing": "NULL",
-      "legend.ribbon.ticks": "NULL",
-      "legend.ribbon.ticks.length": "NULL",
-      "legend.ribbon.axis.line": "NULL",
-      "legend.gene": "NULL",
-      "legend.gene.position": "NULL",
-      "legend.gene.direction": "NULL",
-      "legend.gene.background": "NULL",
-      "legend.gene.key": "NULL",
-      "legend.gene.key.size": "NULL",
-      "legend.gene.key.width": "NULL",
-      "legend.gene.key.height": "NULL",
-      "legend.gene.text": "NULL",
-      "legend.gene.text.position": "NULL",
-      "legend.gene.title": "NULL",
-      "legend.gene.title.position": "NULL",
-      "legend.gene.margin": "NULL",
-      "legend.gene.spacing": "NULL",
-      "legend.feature": "NULL",
-      "legend.feature.position": "NULL",
-      "legend.feature.direction": "NULL",
-      "legend.feature.background": "NULL",
-      "legend.feature.key": "NULL",
-      "legend.feature.key.size": "NULL",
-      "legend.feature.key.width": "NULL",
-      "legend.feature.key.height": "NULL",
-      "legend.feature.text": "NULL",
-      "legend.feature.text.position": "NULL",
-      "legend.feature.title": "NULL",
-      "legend.feature.title.position": "NULL",
-      "legend.feature.margin": "NULL",
-      "legend.feature.spacing": "NULL",
-      "legend.region": "NULL",
-      "legend.region.position": "NULL",
-      "legend.region.direction": "NULL",
-      "legend.region.background": "NULL",
-      "legend.region.key": "NULL",
-      "legend.region.key.size": "NULL",
-      "legend.region.key.width": "NULL",
-      "legend.region.key.height": "NULL",
-      "legend.region.text": "NULL",
-      "legend.region.text.position": "NULL",
-      "legend.region.title": "NULL",
-      "legend.region.title.position": "NULL",
-      "legend.region.margin": "NULL",
-      "legend.region.spacing": "NULL",
-      "...": ""
+      "base_size": "11",
+      "base_family": "\"\""
     }
   },
   {
@@ -2500,115 +1965,8 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "axis": "NULL",
-      "axis.line": "NULL",
-      "axis.ticks": "NULL",
-      "axis.minor.ticks": "NULL",
-      "axis.text": "NULL",
-      "axis.gap": "NULL",
-      "axis.ticks.length": "NULL",
-      "axis.minor.ticks.length": "NULL",
-      "axis.text.offset": "NULL",
-      "axis.text.orientation": "NULL",
-      "axis.text.check.overlap": "NULL",
-      "seq.label": "NULL",
-      "gene.label": "NULL",
-      "gene.label.segment": "NULL",
-      "feature.label": "NULL",
-      "feature.label.segment": "NULL",
-      "restriction.label": "NULL",
-      "restriction.label.segment": "NULL",
-      "seq.center.label": "NULL",
-      "seq.center.name": "NULL",
-      "seq.center.length": "NULL",
-      "legend.seq": "NULL",
-      "legend.seq.position": "NULL",
-      "legend.seq.direction": "NULL",
-      "legend.seq.background": "NULL",
-      "legend.seq.key": "NULL",
-      "legend.seq.key.size": "NULL",
-      "legend.seq.key.width": "NULL",
-      "legend.seq.key.height": "NULL",
-      "legend.seq.text": "NULL",
-      "legend.seq.text.position": "NULL",
-      "legend.seq.title": "NULL",
-      "legend.seq.title.position": "NULL",
-      "legend.seq.margin": "NULL",
-      "legend.seq.spacing": "NULL",
-      "legend.link": "NULL",
-      "legend.link.position": "NULL",
-      "legend.link.direction": "NULL",
-      "legend.link.background": "NULL",
-      "legend.link.key": "NULL",
-      "legend.link.key.size": "NULL",
-      "legend.link.key.width": "NULL",
-      "legend.link.key.height": "NULL",
-      "legend.link.text": "NULL",
-      "legend.link.text.position": "NULL",
-      "legend.link.title": "NULL",
-      "legend.link.title.position": "NULL",
-      "legend.link.margin": "NULL",
-      "legend.link.spacing": "NULL",
-      "legend.ribbon": "NULL",
-      "legend.ribbon.position": "NULL",
-      "legend.ribbon.direction": "NULL",
-      "legend.ribbon.background": "NULL",
-      "legend.ribbon.key": "NULL",
-      "legend.ribbon.key.size": "NULL",
-      "legend.ribbon.key.width": "NULL",
-      "legend.ribbon.key.height": "NULL",
-      "legend.ribbon.text": "NULL",
-      "legend.ribbon.text.position": "NULL",
-      "legend.ribbon.title": "NULL",
-      "legend.ribbon.title.position": "NULL",
-      "legend.ribbon.margin": "NULL",
-      "legend.ribbon.spacing": "NULL",
-      "legend.ribbon.ticks": "NULL",
-      "legend.ribbon.ticks.length": "NULL",
-      "legend.ribbon.axis.line": "NULL",
-      "legend.gene": "NULL",
-      "legend.gene.position": "NULL",
-      "legend.gene.direction": "NULL",
-      "legend.gene.background": "NULL",
-      "legend.gene.key": "NULL",
-      "legend.gene.key.size": "NULL",
-      "legend.gene.key.width": "NULL",
-      "legend.gene.key.height": "NULL",
-      "legend.gene.text": "NULL",
-      "legend.gene.text.position": "NULL",
-      "legend.gene.title": "NULL",
-      "legend.gene.title.position": "NULL",
-      "legend.gene.margin": "NULL",
-      "legend.gene.spacing": "NULL",
-      "legend.feature": "NULL",
-      "legend.feature.position": "NULL",
-      "legend.feature.direction": "NULL",
-      "legend.feature.background": "NULL",
-      "legend.feature.key": "NULL",
-      "legend.feature.key.size": "NULL",
-      "legend.feature.key.width": "NULL",
-      "legend.feature.key.height": "NULL",
-      "legend.feature.text": "NULL",
-      "legend.feature.text.position": "NULL",
-      "legend.feature.title": "NULL",
-      "legend.feature.title.position": "NULL",
-      "legend.feature.margin": "NULL",
-      "legend.feature.spacing": "NULL",
-      "legend.region": "NULL",
-      "legend.region.position": "NULL",
-      "legend.region.direction": "NULL",
-      "legend.region.background": "NULL",
-      "legend.region.key": "NULL",
-      "legend.region.key.size": "NULL",
-      "legend.region.key.width": "NULL",
-      "legend.region.key.height": "NULL",
-      "legend.region.text": "NULL",
-      "legend.region.text.position": "NULL",
-      "legend.region.title": "NULL",
-      "legend.region.title.position": "NULL",
-      "legend.region.margin": "NULL",
-      "legend.region.spacing": "NULL",
-      "...": ""
+      "base_size": "11",
+      "base_family": "\"\""
     }
   },
   {
@@ -2616,127 +1974,17 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "axis": "NULL",
-      "axis.line": "NULL",
-      "axis.ticks": "NULL",
-      "axis.minor.ticks": "NULL",
-      "axis.text": "NULL",
-      "axis.gap": "NULL",
-      "axis.ticks.length": "NULL",
-      "axis.minor.ticks.length": "NULL",
-      "axis.text.offset": "NULL",
-      "axis.text.orientation": "NULL",
-      "axis.text.check.overlap": "NULL",
-      "seq.label": "NULL",
-      "gene.label": "NULL",
-      "gene.label.segment": "NULL",
-      "feature.label": "NULL",
-      "feature.label.segment": "NULL",
-      "restriction.label": "NULL",
-      "restriction.label.segment": "NULL",
-      "seq.center.label": "NULL",
-      "seq.center.name": "NULL",
-      "seq.center.length": "NULL",
-      "legend.seq": "NULL",
-      "legend.seq.position": "NULL",
-      "legend.seq.direction": "NULL",
-      "legend.seq.background": "NULL",
-      "legend.seq.key": "NULL",
-      "legend.seq.key.size": "NULL",
-      "legend.seq.key.width": "NULL",
-      "legend.seq.key.height": "NULL",
-      "legend.seq.text": "NULL",
-      "legend.seq.text.position": "NULL",
-      "legend.seq.title": "NULL",
-      "legend.seq.title.position": "NULL",
-      "legend.seq.margin": "NULL",
-      "legend.seq.spacing": "NULL",
-      "legend.link": "NULL",
-      "legend.link.position": "NULL",
-      "legend.link.direction": "NULL",
-      "legend.link.background": "NULL",
-      "legend.link.key": "NULL",
-      "legend.link.key.size": "NULL",
-      "legend.link.key.width": "NULL",
-      "legend.link.key.height": "NULL",
-      "legend.link.text": "NULL",
-      "legend.link.text.position": "NULL",
-      "legend.link.title": "NULL",
-      "legend.link.title.position": "NULL",
-      "legend.link.margin": "NULL",
-      "legend.link.spacing": "NULL",
-      "legend.ribbon": "NULL",
-      "legend.ribbon.position": "NULL",
-      "legend.ribbon.direction": "NULL",
-      "legend.ribbon.background": "NULL",
-      "legend.ribbon.key": "NULL",
-      "legend.ribbon.key.size": "NULL",
-      "legend.ribbon.key.width": "NULL",
-      "legend.ribbon.key.height": "NULL",
-      "legend.ribbon.text": "NULL",
-      "legend.ribbon.text.position": "NULL",
-      "legend.ribbon.title": "NULL",
-      "legend.ribbon.title.position": "NULL",
-      "legend.ribbon.margin": "NULL",
-      "legend.ribbon.spacing": "NULL",
-      "legend.ribbon.ticks": "NULL",
-      "legend.ribbon.ticks.length": "NULL",
-      "legend.ribbon.axis.line": "NULL",
-      "legend.gene": "NULL",
-      "legend.gene.position": "NULL",
-      "legend.gene.direction": "NULL",
-      "legend.gene.background": "NULL",
-      "legend.gene.key": "NULL",
-      "legend.gene.key.size": "NULL",
-      "legend.gene.key.width": "NULL",
-      "legend.gene.key.height": "NULL",
-      "legend.gene.text": "NULL",
-      "legend.gene.text.position": "NULL",
-      "legend.gene.title": "NULL",
-      "legend.gene.title.position": "NULL",
-      "legend.gene.margin": "NULL",
-      "legend.gene.spacing": "NULL",
-      "legend.feature": "NULL",
-      "legend.feature.position": "NULL",
-      "legend.feature.direction": "NULL",
-      "legend.feature.background": "NULL",
-      "legend.feature.key": "NULL",
-      "legend.feature.key.size": "NULL",
-      "legend.feature.key.width": "NULL",
-      "legend.feature.key.height": "NULL",
-      "legend.feature.text": "NULL",
-      "legend.feature.text.position": "NULL",
-      "legend.feature.title": "NULL",
-      "legend.feature.title.position": "NULL",
-      "legend.feature.margin": "NULL",
-      "legend.feature.spacing": "NULL",
-      "legend.region": "NULL",
-      "legend.region.position": "NULL",
-      "legend.region.direction": "NULL",
-      "legend.region.background": "NULL",
-      "legend.region.key": "NULL",
-      "legend.region.key.size": "NULL",
-      "legend.region.key.width": "NULL",
-      "legend.region.key.height": "NULL",
-      "legend.region.text": "NULL",
-      "legend.region.text.position": "NULL",
-      "legend.region.title": "NULL",
-      "legend.region.title.position": "NULL",
-      "legend.region.margin": "NULL",
-      "legend.region.spacing": "NULL",
-      "...": ""
+      "base_size": "10",
+      "base_family": "\"\""
     }
   },
   {
-    "name": "track_band",
+    "name": "track_limits",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "id": "",
-      "side": "c(\"outside\", \"inside\")",
-      "order": "1",
-      "width": "grid::unit(4, \"mm\")",
-      "gap": "grid::unit(1, \"mm\")"
+      "plots": "",
+      "tracks": "NULL"
     }
   },
   {
@@ -2746,19 +1994,9 @@
     "parameters": {
       "cds": "",
       "sequences": "",
-      "alphabet": "c(\"DNA\", \"RNA\")",
-      "initiation": "c(\"literal\", \"start\")",
-      "ambiguous": "c(\"error\", \"solve\")"
-    }
-  },
-  {
-    "name": "unit",
-    "owner": "grid",
-    "alias": "",
-    "parameters": {
-      "x": "",
-      "units": "",
-      "data": "NULL"
+      "alphabet": "\"DNA\"",
+      "initiation": "\"literal\"",
+      "ambiguous": "\"error\""
     }
   },
   {
@@ -2766,13 +2004,11 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "seq_data": "",
-      "ribbon_data": "NULL",
-      "feature_data": "NULL",
-      "strict": "FALSE",
-      "check_coordinates": "TRUE",
-      "check_duplicates": "TRUE",
-      "check_self_links": "TRUE"
+      "x": "",
+      "role": "NULL",
+      "sequences": "NULL",
+      "action": "\"report\"",
+      "checks": "c(\"schema\", \"coordinates\", \"units\", \"references\", \"provenance\")"
     }
   },
   {
@@ -2780,9 +2016,9 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "seq_data": "",
+      "sequences": "",
       "genomes": "",
-      "strict": "FALSE"
+      "action": "\"report\""
     }
   },
   {
@@ -2790,20 +2026,12 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "plot": "ggplot2::last_plot()",
-      "width": "12.39",
-      "height": "9.71",
-      "units": "c(\"in\", \"cm\", \"mm\", \"px\")",
-      "device": "c(\"png\", \"svg\")",
-      "dpi": "144",
-      "bg": "NULL",
-      "viewer": "c(\"auto\", \"ide\", \"browser\", \"none\")"
+      "plot": "",
+      "width": "8",
+      "height": "6",
+      "units": "\"in\"",
+      "device": "\"png\"",
+      "dpi": "150"
     }
-  },
-  {
-    "name": "waiver",
-    "owner": "ggplot2",
-    "alias": "",
-    "parameters": []
   }
 ]

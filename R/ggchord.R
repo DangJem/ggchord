@@ -10,7 +10,7 @@ globalVariables(c(
   ".flow_from", ".flow_tip", ".flow_to", ".fusion_row", ".fusion_x", ".fusion_y",
   ".q_n", ".s_n", ".track_group", ".track_input_index", ".track_width", ".track_x",
   ".coverage_start", ".coverage_end", "coverage", "pos", "track_value", "key",
-  "x", "y", "group", "pident", "fill", "colour", "strand", "anno", "accver",
+  "x", "y", "letter", "group", "pident", "fill", "colour", "strand", "anno", "accver",
   "text_x", "text_y", "text", "text_angle", "hjust", "vjust",
   "x0", "y0", "x1", "y1", "xend", "yend", ".component", ".shape_spec", ".block_size",
   ".shape_part", ".shape_paint",
@@ -44,10 +44,11 @@ globalVariables(c(
 #' @param data A complete reference table with `accver` and `length`.
 #'   Omitted units default to bp. An explicit reference table supplied to
 #'   [geom_seq()] can also define the reference when the plot has no data.
-#'   A complete character table from [as_ggchord_alignment()] instead starts
-#'   a registered character panel with [ggplot2::coord_fixed()] at ratio 1.
+#'   An aligned letter table (`accver`, `col`, `letter`, `pos`, `alphabet`),
+#'   such as the result of [as_ggchord_alignment()], starts
+#'   a registered character panel with [coord_alignment()].
 #'   One alignment column and one sequence row have equal physical size.
-#'   Add [geom_residue()] to draw the cells. A reference table uses [coord_chord()] by default.
+#'   Add [geom_alignment()] to draw those letters and gaps. A reference table uses [coord_chord()] by default.
 #'   Both kinds use the warm ivory canvas of [theme_ggchord()].
 #' @param mapping Default aesthetic mapping, constructed with [`aes()`][ggplot2::aes] from ggplot2.
 #'   Evaluate inherited mappings on the data of each layer.
@@ -84,7 +85,7 @@ globalVariables(c(
 #' ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
 #'
 #' cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(cells) + geom_residue()
+#' ggchord(cells) + geom_alignment()
 ggchord <- function(data = NULL, mapping = aes(), ...) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -92,7 +93,7 @@ ggchord <- function(data = NULL, mapping = aes(), ...) {
   if (!ggplot2::is_mapping(mapping)) ggchord_stop("ggchord(): mapping must be aes()")
   if (is.data.frame(data) && all(ggchord_alignment_columns %in% names(data))) {
     cells <- ggchord_alignment_cells(data, "ggchord()")
-    plot <- ggplot(cells, mapping) + ggplot2::coord_fixed() + theme_ggchord() +
+    plot <- ggplot(cells, mapping) + coord_alignment() + theme_ggchord() +
       theme(axis.line = element_blank(), axis.ticks = element_blank(), axis.title.y = element_blank())
     plot$coordinates$default <- TRUE
     plot$ggchord_alignment <- cells

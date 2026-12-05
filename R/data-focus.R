@@ -75,18 +75,18 @@ ggchord_focus_link_table <- function(data, sequences, loci, boundary, caller) {
 
 ggchord_focus_alignment_table <- function(data, sequences, loci, caller) {
   if (!nrow(data)) return(data)
-  ggchord_require_columns(data, c("accver", "alignment_column", "source_accver",
-    "source_position", "is_gap"), caller)
+  ggchord_require_columns(data, c("accver", "col", "source_accver",
+    "pos", "is_gap"), caller)
   scope <- data[["source_scope"]]
   if (is.null(scope) || any(!scope %in% "source"))
     ggchord_stop(caller, ": alignment focus requires source_scope = 'source' and explicit source coordinates")
   if (!is.logical(data$is_gap) || anyNA(data$is_gap) ||
-      any(data$is_gap != is.na(data$source_position)) ||
+      any(data$is_gap != is.na(data$pos)) ||
       anyNA(data$accver) || anyNA(data$source_accver) ||
       any(!nzchar(as.character(data$accver))) || any(!nzchar(as.character(data$source_accver))))
     ggchord_stop(caller, ": alignment focus requires consistent gap positions and nonempty row and source IDs")
-  ggchord_project_integer(data$alignment_column, "alignment_column", caller)
-  ggchord_project_integer(data$source_position[!data$is_gap], "source_position", caller)
+  ggchord_project_integer(data$col, "col", caller)
+  ggchord_project_integer(data$pos[!data$is_gap], "pos", caller)
 
   # Older focused tables put the local reference in accver. Recover their
   # alignment row before matching another window on the same root reference.
@@ -106,7 +106,7 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, caller) {
   # or dropping rows whose optional block metadata is missing.
   codes <- lapply(data[context], function(x) match(x, sort(unique(x), na.last = TRUE, method = "radix")))
   row_key <- do.call(paste, unname(codes))
-  if (anyDuplicated(data.frame(row_key, column = data$alignment_column)))
+  if (anyDuplicated(data.frame(row_key, column = data$col)))
     ggchord_stop(caller, ": duplicate alignment cells within a row and source block")
 
   rows <- list()
@@ -122,15 +122,15 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, caller) {
     ggchord_check_declared_unit(units[candidates], sequences$sequence_unit[at], caller)
     groups <- split(candidates, row_key[candidates])
     for (rows_for_source in groups) {
-      columns <- data$alignment_column[rows_for_source]
+      columns <- data$col[rows_for_source]
       cells <- data[rows_for_source[order(columns)], , drop = FALSE]
-      members <- which(!cells$is_gap & cells$source_position >= lower & cells$source_position <= upper)
+      members <- which(!cells$is_gap & cells$pos >= lower & cells$pos <= upper)
       if (!length(members)) next
       keep <- seq.int(members[1L], tail(members, 1L))
       keep <- keep[cells$is_gap[keep] | keep %in% members]
       cells <- cells[keep, , drop = FALSE]
       cells$locus_id <- as.character(loci$locus_id[j])
-      cells$local_position <- cells$source_position - lower + 1
+      cells$local_position <- cells$pos - lower + 1
       rows[[length(rows) + 1L]] <- cells
     }
   }

@@ -2,14 +2,13 @@
 % Please edit documentation in R/geom-residue.R
 \name{geom_residue}
 \alias{geom_residue}
-\title{Draw observed characters on sequence paths or in an alignment}
+\title{Draw observed residues along sequence backbones}
 \usage{
 geom_residue(
   mapping = NULL,
   data = NULL,
   representation = "tile_text",
   overflow = "tile",
-  line_width = NULL,
   stat = "identity",
   position = "identity",
   ...,
@@ -20,75 +19,47 @@ geom_residue(
 )
 }
 \arguments{
-\item{mapping}{Aesthetic mapping from \code{aes()}. A local mapping overrides the matching inherited channel.}
+\item{mapping}{Aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.}
 
-\item{data}{Observation table or a data function. For ggchord layers, provide the required data-role columns.}
+\item{data}{A layer table with one observed residue per source \code{accver} and
+one-based \code{pos}. Supply the \code{letter} and its \code{alphabet} (DNA, RNA or AA).
+Provide all positions or just the part to show. Optional \code{instance_id}
+selects a particular displayed copy. A data function receives the references.}
 
-\item{representation}{Draw text, filled tiles, or both.}
+\item{representation}{Draw letters and tiles (\code{"tile_text"}), only letters
+(\code{"text"}) or only tiles (\code{"tile"}).}
 
-\item{overflow}{Hide text, use tile fallback, or report a failure if the character does not fit.}
+\item{overflow}{When text is too small, draw its tile, hide the letter or
+report an error (\code{"tile"}, \code{"hide"} or \code{"error"}).}
 
-\item{line_width}{Maximum number of columns per wrapped row in a Cartesian alignment panel.}
+\item{stat, position}{Use the identity statistic and position.}
 
-\item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
+\item{...}{Additional named visual styles.}
 
-\item{position}{A compatible Position for placement of the layer geometry.}
+\item{na.rm}{Whether to omit missing observations quietly.}
 
-\item{...}{Additional named visual styles and parameters accepted by this layer.}
+\item{show.legend}{Whether to include this layer in the legend.}
 
-\item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
+\item{inherit.aes}{Whether to inherit mappings from the plot.}
 
-\item{show.legend}{Logical or named logical indicating whether the layer contributes legend keys.}
-
-\item{inherit.aes}{Whether to inherit plot mappings and evaluate them on the layer data.}
-
-\item{id}{Optional layer name for export. The native Cartesian character panel uses ordinary ggplot2 scales.}
+\item{id}{Optional layer identifier.}
 }
 \value{
-A ggplot2 layer for addition to a plot.
+A ggplot2 layer.
 }
 \description{
-Draw observed characters on sequence paths or in an alignment
+Draw observed residues along sequence backbones
 }
 \details{
-A gap occupies one alignment column and has no source position.
-In a character panel started with \code{\link[=ggchord]{ggchord()}}, tiles use the declared
-alphabet palette when fill is unspecified and all rows share an alphabet.
-Default letters grow with the smaller cell dimension on the output device.
-Set or map \code{size} to choose a fixed physical size or a data-driven size.
-When a cell is too small for a legible letter, \code{overflow} controls the result.
-With a discrete colour or fill scale mapped directly to the label column,
-a visible legend displays the corresponding residue characters.
+Add the residues above \code{\link[=geom_seq]{geom_seq()}} in \code{\link[=coord_chord]{coord_chord()}}, \code{\link[=coord_circular]{coord_circular()}},
+\code{\link[=coord_collinear]{coord_collinear()}}, \code{\link[=coord_radial_synteny]{coord_radial_synteny()}} or \code{\link[=coord_sankey]{coord_sankey()}}.
+Each visible copy follows its own local tangent, with letters preserved
+when the display direction reverses. A dot plot has two sequence axes.
+To show aligned letters and gaps in rows, see \code{\link[=geom_alignment]{geom_alignment()}}.
 }
-\section{Coordinates}{
-
-\code{ggchord(cells)} uses \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}} with ratio 1. Columns run
-along x and sequences occupy rows on y. Add \code{\link[ggplot2:coord_cartesian]{ggplot2::coord_cartesian()}}
-to let the panel stretch, or change the ratio with \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}}.
-On a sequence plot, add \code{geom_residue()} above \code{\link[=geom_seq]{geom_seq()}}. Supply a
-reference table with real ungapped \code{sequence} strings. Set \code{alphabet}
-to DNA, RNA or AA when the unit and letters do not distinguish it.
-Alternatively, pass a source-registered table from
-\code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} as layer data. Letters follow the path in
-\code{\link[=coord_chord]{coord_chord()}}, \code{\link[=coord_circular]{coord_circular()}}, \code{\link[=coord_collinear]{coord_collinear()}},
-\code{\link[=coord_radial_synteny]{coord_radial_synteny()}} and \code{\link[=coord_sankey]{coord_sankey()}}. Each visible copy of a
-source base gets its observed symbol, oriented to the local tangent.
-A reversed path moves the symbol with its address. The layer preserves
-the supplied strand's letters and skips gaps. A layer-data column
-\code{instance_id} selects a particular display copy.
-\code{\link[=coord_dotplot]{coord_dotplot()}} needs both query and subject coordinates. Display its
-letters in a separate Cartesian alignment panel. Only the independent
-alignment grid supports wrapping with \code{line_width}.
-See \code{\link[=register_ggchord_alignment]{register_ggchord_alignment()}} for source queries on that grid.
-}
-
 \examples{
-library(ggplot2)
-
-cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(cells) + geom_residue()
-
-seqs <- data.frame(accver = "A", length = 8, sequence = "ACGTTGCA", alphabet = "DNA")
-ggchord(seqs) + geom_seq() + geom_residue() +
-  scale_seq_continuous(guide = "none") + coord_circular()
+seqs <- data.frame(accver = "ring", length = 4)
+bases <- data.frame(accver = "ring", pos = 1:4,
+  letter = c("A", "C", "G", "T"), alphabet = "DNA")
+ggchord(seqs) + geom_seq() + geom_residue(data = bases) + coord_circular()
 }

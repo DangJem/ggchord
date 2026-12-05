@@ -6,6 +6,12 @@ suppressPackageStartupMessages(pkgload::load_all(quiet = TRUE, helpers = FALSE, 
 before <- new.env(parent = asNamespace('ggchord'))
 base_code <- system2('git', c('show', 'c3ccaf2b:R/data-alignment.R'), stdout = TRUE)
 stopifnot(is.null(attr(base_code, 'status')))
+# Run the archived lookup algorithm against today's column names in both
+# variants. This relabels its fields before timing and leaves its loops intact.
+field_names <- c(alignment_column = 'col', source_position = 'pos', symbol = 'letter')
+for (old in names(field_names)) {
+  base_code <- gsub(paste0('\\b', old, '\\b'), field_names[[old]], base_code)
+}
 eval(parse(text = base_code), before)
 variants <- list(before = before$map_alignment_position, after = map_alignment_position)
 compare <- function(cells, query, from = 'source', to = 'alignment', instance = NULL,
@@ -25,11 +31,11 @@ loci <- data.frame(accver = 'shared', start = c(9,11), end = c(11,13), locus_id 
 refs <- data.frame(accver = 'shared', length = 50L, sequence_unit = 'bp', topology = 'linear')
 focused <- focus_ggchord_data(ggchord_data(refs, alignments=list(cells=cells)), loci)$alignments$cells
 q <- data.frame(source_accver = c('shared','shared','missing','shared',NA,'shared'),
-  source_position = c(10,10,10,NA,12,12))
+  pos = c(10,10,10,NA,12,12))
 for (table in list(cells, cells[nrow(cells):1L, ], focused, cells[FALSE, ])) {
   for (to in c('source','alignment')) {
     compare(table,q,to=to)
-    query <- table[c('accver','alignment_column')]
+    query <- table[c('accver','col')]
     compare(table, query, from='alignment', to=to)
     compare(table, query[FALSE, ], from='alignment', to=to)
   }
@@ -40,20 +46,20 @@ compare(rbind(cells,cells[1L,]),q,expect_error=TRUE)
 compare(cells[FALSE,],q[FALSE,])
 cyclic <- as_ggchord_alignment(c(A='A-CG'),alphabet='DNA',circular=TRUE,
   source_data=data.frame(accver='A',source_accver='circle',start=4,strand='+',source_length=5))
-compare(cyclic,data.frame(source_accver='circle',source_position=c(5,1,5,4,2,NA)))
+compare(cyclic,data.frame(source_accver='circle',pos=c(5,1,5,4,2,NA)))
 registered <- register_ggchord_alignment(
-  ggplot2::ggplot(cells,ggplot2::aes(alignment_column,accver,label=symbol)) + geom_residue(),
+  ggplot2::ggplot(cells,ggplot2::aes(col,accver,label=letter)) + geom_alignment(),
   cells)
 compare(registered,q)
 large_pos <- cells
-large_pos$source_position <- large_pos$source_position + 2^52
-q$source_position <- q$source_position + 2^52
+large_pos$pos <- large_pos$pos + 2^52
+q$pos <- q$pos + 2^52
 compare(large_pos,q)
 row.names(cells) <- paste('custom',seq_len(nrow(cells)))
-compare(cells, data.frame(accver=c('A:a','A:a','B|b','missing'), alignment_column=c(3L,3L,2L,1L)),
+compare(cells, data.frame(accver=c('A:a','A:a','B|b','missing'), col=c(3L,3L,2L,1L)),
   from='alignment',to='source')
 cells$accver <- factor(cells$accver)
-compare(cells,data.frame(accver=factor(c('A:a','B|b','A:a')),alignment_column=c(3,2,1)),
+compare(cells,data.frame(accver=factor(c('A:a','B|b','A:a')),col=c(3,2,1)),
   from='alignment',to='source')
 
 alignment <- read_aligned_fasta('examples/alignment/opuntia-aligned.fasta', alphabet='DNA')
@@ -65,7 +71,7 @@ measure <- function(fun, repeat_count=4L) {
 }
 rows <- list()
 for (n in c(1L, 32L, 160L)) for (from in c('alignment','source')) {
-  keys <- if (from=='alignment') c('accver','alignment_column') else c('source_accver','source_position')
+  keys <- if (from=='alignment') c('accver','col') else c('source_accver','pos')
   to <- if (from=='alignment') 'source' else 'alignment'
   query <- alignment[round(seq(1L,nrow(alignment),length.out=n)),keys,drop=FALSE]
   if(n>1L) {query[n-1L,] <- query[1L,];query[[2L]][n] <- 100000L}

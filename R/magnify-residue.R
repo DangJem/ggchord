@@ -68,13 +68,13 @@ ggchord_magnify_residue_alignment <- function(source, spec, caller) {
     endpoint <- matches[[1L]]
     ggchord_check_interval_unit(region, endpoint$unit, caller)
     row <- data[data$display_row == endpoint$instance, , drop = FALSE]
-    observed <- sort(row$source_position[!row$is_gap])
+    observed <- sort(row$pos[!row$is_gap])
     block <- split(observed, cumsum(c(TRUE, diff(observed) != 1)))
     chosen <- Filter(function(x) min(x) <= region$start && max(x) >= region$end, block)
     lo <- max(region$start - spec$expand, min(chosen[[1L]]))
     hi <- min(region$end + spec$expand, max(chosen[[1L]]))
-    boundaries <- range(row$alignment_column[!row$is_gap & row$source_position %in% c(lo, hi)])
-    row <- row[row$alignment_column >= boundaries[1L] & row$alignment_column <= boundaries[2L], , drop = FALSE]
+    boundaries <- range(row$col[!row$is_gap & row$pos %in% c(lo, hi)])
+    row <- row[row$col >= boundaries[1L] & row$col <= boundaries[2L], , drop = FALSE]
     row$parent_alignment_row <- as.character(row$accver)
     row$accver <- ids[i]
     windows[[i]] <<- data.frame(instance_id = ids[i], accver = row$parent_alignment_row[1L],
@@ -90,7 +90,7 @@ ggchord_magnify_residue_alignment <- function(source, spec, caller) {
   if (length(alphabet) != 1L) ggchord_stop(caller, ": split mixed alphabets across residue views")
   attr(cells, "ggchord_conversion") <- attr(source$ggchord_alignment, "ggchord_conversion")
   list(cells = cells, windows = do.call(rbind, windows), alphabet = alphabet,
-    width = diff(range(cells$alignment_column)) + 1)
+    width = diff(range(cells$col)) + 1)
 }
 
 ggchord_magnify_residue_plot <- function(recipe) {
@@ -125,9 +125,9 @@ ggchord_magnify_residue_plot <- function(recipe) {
   cells$accver <- factor(cells$accver, levels = rev(recipe$windows$instance_id))
   labels <- with(recipe$windows, setNames(paste0(source_accver, " ",
     start + source_origin - 1, "-", end + source_origin - 1), instance_id))
-  columns <- sort(unique(cells$alignment_column))
+  columns <- sort(unique(cells$col))
   positions <- if (nrow(recipe$windows) == 1L)
-    cells$source_position[match(columns, cells$alignment_column)]
+    cells$pos[match(columns, cells$col)]
   x_scale <- if (is.null(positions)) ggplot2::scale_x_continuous(breaks = NULL,
     expand = ggplot2::expansion(add = .5)) else {
     occupied <- columns[!is.na(positions)]
@@ -139,7 +139,7 @@ ggchord_magnify_residue_plot <- function(recipe) {
   }
   plot <- ggchord(cells) + x_scale +
     ggplot2::scale_y_discrete(labels = labels, expand = ggplot2::expansion(add = .55)) +
-    geom_residue(id = "residues") +
+    geom_alignment(id = "residues") +
     ggplot2::labs(x = if (!is.null(positions))
       paste0("Source position (", cells$sequence_unit[1L], ")"))
   plot$coordinates$ggchord_max_cell_mm <- 10

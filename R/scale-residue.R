@@ -15,7 +15,7 @@
 #' library(ggplot2)
 #'
 #' cells <- as_ggchord_alignment(c(A = "AC-GT", B = "ACTGT"), alphabet = "DNA")
-#' ggchord(cells) + geom_residue() +
+#' ggchord(cells) + geom_alignment() +
 #'   scale_fill_residue("DNA", values = c(G = "#D9A400"))
 scale_fill_residue <- function(alphabet = "DNA", name = waiver(), values = NULL,
     na.value = "#B8C1C5", guide = "legend", ...) {
