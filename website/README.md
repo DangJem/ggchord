@@ -72,17 +72,30 @@ The local entry is `.site/en/reference/index.html`, with the matching Han entry 
 
 Design the website for desktop computers. On article and reference pages, the chapter list and the outline sit together on the left. Keep tables and code within the article and allow wide values to scroll inside their own block. Use source, build and static HTML checks for website validation. Check the generated navigation, stylesheets, fragment links and example inputs from the build output.
 
-The core build requires Python 3.9 or newer, R, Pandoc, the package dependencies and the dependencies of the examples. The site uses `pkgdown`, Bootstrap 5, `pkgload`, `rmarkdown` and `jsonlite`. The full build renders both languages, replays the handbook and API examples, and checks the output before updating the local preview. Run the following commands from the repository root.
+### Build the affected parts during routine maintenance
+
+Start with `python3 tools/check-documentation.py --source-only` from the repository root. It includes the bilingual source and translation check. Scope the local build to the changed inputs and the outputs that depend on them.
+
+- **Prose or captions.** Regenerate the affected English and Han pages and their search records. Reuse verified figures and example outputs when their code, data and rendering dependencies are unchanged.
+- **Example code or data.** Replay the affected examples and regenerate the pages that display their results, including any related figures, downloads and search records. To render selected handbook examples, pass their IDs after the output directory to [`tools/website/draw-handbook.R`](../tools/website/draw-handbook.R).
+- **New, removed, moved or renamed pages.** Update affected pages, shared navigation, chapter numbers, search records, incoming links and redirects. Refresh shared navigation wherever it is embedded. This can change HTML across the site while still reusing unrelated example outputs.
+
+For page-level rendering, pass a prepared bilingual page payload with `--payload` to [`tools/render-website.R`](../tools/render-website.R) and [`tools/finalize-website.R`](../tools/finalize-website.R). Render into a staging directory and give the finalizer the verified local baseline with `--navigation-site`. Verify the affected HTML, navigation, search, redirects and example assets before updating the local preview at `.site/`. If verification fails, retain the last verified preview.
+
+### Run a full build when the scope calls for it
+
+Use a full build when changes to shared tooling, the package runtime or dependencies have effects that cannot be verified within a smaller scope, or when full-site verification is requested. The full build renders both languages, replays the handbook and API examples, and checks the output before updating the local preview. These commands run from the repository root. Website deployment and package release follow their separate authorization rules.
+
+The core build requires Python 3.9 or newer, R, Pandoc, the package dependencies and the dependencies of the examples. The site uses `pkgdown`, Bootstrap 5, `pkgload`, `rmarkdown` and `jsonlite`.
 
 ```sh
-python3 tools/sync-website-languages.py --check
-python3 tools/check-documentation.py --source-only
 python3 tools/build-website.py --render-jobs 2
 python3 tools/check-documentation.py
-python3 -m http.server 8765 --directory .site --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8765/` to inspect the files in `.site/`. Both editions use the same images for the four groups of homepage previews. The case scripts under `website/examples/` supply the linked full figures. The homepage previews use the same cases and are regenerated with `Rscript tools/render-site-flagships.R`. For changes to a figure in the website, package README or offline tutorial, keep a record of the input data, filtering rules, plotting code and image source. [Artwork, third-party assets and licenses](ASSET-SOURCES.md)
+To serve `.site/` for local reading, run `python3 -m http.server 8765 --directory .site --bind 127.0.0.1` and visit `http://127.0.0.1:8765/`. Maintainers verify the generated files and links statically.
+
+Both editions use the same images for the four groups of homepage previews. The case scripts under `website/examples/` supply the linked full figures. The homepage previews use the same cases and are regenerated with `Rscript tools/render-site-flagships.R`. For changes to a figure in the website, package README or offline tutorial, keep a record of the input data, filtering rules, plotting code and image source. [Artwork, third-party assets and licenses](ASSET-SOURCES.md)
 
 ## CI and deployment
 

@@ -72,17 +72,30 @@ python3 tools/build-website.py --reference-only
 
 站点面向电脑设计。文章和参考页的全站章节与本页目录在左侧并排。表格和代码置于正文内，过宽的内容可在各自区块内横向滚动。网站验收使用源码、构建和静态 HTML 检查。从构建结果核对导航、样式表、章节链接和示例输入。
 
-基本构建需要 Python 3.9 或更高版本、R、Pandoc、包依赖及示例依赖。网站使用 `pkgdown`、Bootstrap 5、`pkgload`、`rmarkdown` 和 `jsonlite`。完整构建会生成双语页面，回放工具书和 API 示例，并在核对产物后更新本地预览。在仓库根目录执行下列命令。
+### 日常维护只构建受影响的部分
+
+先在仓库根目录运行 `python3 tools/check-documentation.py --source-only`，核对双语源码和译文。本地构建范围由改动的输入及依赖这些输入的产物决定。
+
+- **正文或图注。** 重新生成受影响的英汉页面和搜索记录。示例代码、数据和渲染依赖均经核对未变时，复用已验证的图片和示例结果。
+- **示例代码或数据。** 只重跑受影响的示例，并更新展示这些结果的页面、图片、下载和相关搜索记录。要单独生成指定的工具书示例，在 [`tools/website/draw-handbook.R`](../tools/website/draw-handbook.R) 的输出目录参数后传入示例 ID。
+- **新增、删除、移动或改名的页面。** 更新受影响的页面、共享导航、章节编号、搜索记录、指向该页的链接及跳转。凡嵌入旧导航的页面都要同步更新相应 HTML，其余示例产物可复用。
+
+逐页渲染时，用 `--payload` 将准备好的双语页面输入传给 [`tools/render-website.R`](../tools/render-website.R) 和 [`tools/finalize-website.R`](../tools/finalize-website.R)。在暂存目录生成页面，并用 `--navigation-site` 把经过验证的本地站点提供给后处理脚本。核对受影响的 HTML、导航、搜索、跳转和示例资产，通过后再更新用户使用的 `.site/`。检查失败时保留上一次通过验证的预览。
+
+### 按影响范围决定是否完整构建
+
+共享构建工具、包运行时代码或依赖发生变化，且影响无法在更小范围内核对时，或收到整站验收要求时，执行完整构建。完整构建会生成双语页面，回放工具书和 API 示例，并在核对产物后更新本地预览。下列命令从仓库根目录运行。网站部署和包发布沿用各自的授权规则。
+
+基本构建需要 Python 3.9 或更高版本、R、Pandoc、包依赖及示例依赖。网站使用 `pkgdown`、Bootstrap 5、`pkgload`、`rmarkdown` 和 `jsonlite`。
 
 ```sh
-python3 tools/sync-website-languages.py --check
-python3 tools/check-documentation.py --source-only
 python3 tools/build-website.py --render-jobs 2
 python3 tools/check-documentation.py
-python3 -m http.server 8765 --directory .site --bind 127.0.0.1
 ```
 
-打开 `http://127.0.0.1:8765/` 可查看 `.site/` 中的文件。两种语言的首页共用四组预览图。点击预览可查看完整图，由 `website/examples/` 下的案例脚本绘制。首页预览沿用同组案例，通过 `Rscript tools/render-site-flagships.R` 重新生成。修改网站、包 README 或离线教程的图像时，保留输入数据、过滤规则、绘图代码及图像来源记录。[原画、第三方资产及许可](ASSET-SOURCES.md)
+本地阅读时，可用 `python3 -m http.server 8765 --directory .site --bind 127.0.0.1` 提供 `.site/`，再打开 `http://127.0.0.1:8765/`。维护验收直接静态检查生成文件和链接。
+
+两种语言的首页共用四组预览图。点击预览可查看完整图，由 `website/examples/` 下的案例脚本绘制。首页预览沿用同组案例，通过 `Rscript tools/render-site-flagships.R` 重新生成。修改网站、包 README 或离线教程的图像时，保留输入数据、过滤规则、绘图代码及图像来源记录。[原画、第三方资产及许可](ASSET-SOURCES.md)
 
 ## 持续集成与部署
 
