@@ -346,7 +346,7 @@
         }
       ],
       "value": "A coordinate system for a ggchord plot.",
-      "details": "Plot high-scoring segment pairs (HSPs) as segments, with query positions on x and subject positions on y. [`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) controls the independent reference order, orientation and segment gaps of each axis. [`geom_alignment_segment()`](geom_alignment_segment.html#api-geom_alignment_segment) draws the original HSP endpoints. Registered reference lengths set the axis extents. `ratio = 1` (default) gives x and y units equal physical lengths. Set `ratio = NULL` for native facets with free axes. Sequence-path layers and `layout_sequences()` are incompatible with Dotplot.",
+      "details": "Plot high-scoring segment pairs (HSPs) as segments, with query positions on x and subject positions on y. [`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) controls the independent reference order, orientation and segment gaps of each axis. [`geom_dotplot_segment()`](geom_dotplot_segment.html#api-geom_dotplot_segment) draws the original HSP endpoints. Registered reference lengths set the axis extents. `ratio = 1` (default) gives x and y units equal physical lengths. Set `ratio = NULL` for native facets with free axes. Sequence-path layers and `layout_sequences()` are incompatible with Dotplot.\n\nUse `geom_dotplot_point()` for a pair of observed positions or `geom_dotplot_segment()` for the two ends of a reported local alignment. Both layers can share the same axes.",
       "errors": "Each HSP needs two valid intervals and strand or relative-direction evidence. Native facets with free axes require `ratio = NULL`. For a display-position query, specify `axis = \"x\"` or `axis = \"y\"`.",
       "roles": [],
       "example_setup": "A supplies the x coordinates and B supplies the y coordinates. The opposite-strand hit slopes down."
@@ -1735,7 +1735,7 @@
       ],
       "example_setup": ""
     },
-    "geom_alignment_segment": {
+    "geom_dotplot_segment": {
       "title": "Draw HSP segments on a Dotplot",
       "intro": "Draw HSP segments on a Dotplot.\n\nDraw one segment per reported alignment. Two overlapping segments may look like one stroke, so use the input records when you need to count matches.",
       "arguments": [
@@ -1789,6 +1789,61 @@
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
       "example_setup": "Each row draws one local alignment. Both query strands are positive; the subject strand changes, so the two segments slope in different directions."
+    },
+    "geom_dotplot_point": {
+      "title": "Mark paired positions on a dot plot",
+      "intro": "Place one dot at a query position and its corresponding subject position. Each observation can identify a matching letter, a common word start or another explicitly supplied pair.",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Use `aes()` for local mappings. The default `NULL` adds no local mapping. A local value overrides the matching inherited aesthetic.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "One observation per row with `qaccver`, `qpos`, `saccver` and `spos`. A function may return the same columns."
+        },
+        {
+          "format": "identity",
+          "description": "Draw each supplied pair with the identity statistic."
+        },
+        {
+          "format": "identity",
+          "description": "Use the identity position to keep source positions on both rulers."
+        },
+        {
+          "format": "named arguments",
+          "description": "Additional named visual styles and parameters accepted by this layer."
+        },
+        {
+          "format": "logical",
+          "description": "Suppress warnings for missing observations that the layer can omit."
+        },
+        {
+          "format": "logical / named logical",
+          "description": "Logical or named logical indicating whether the layer contributes legend keys."
+        },
+        {
+          "format": "logical",
+          "description": "Whether to inherit plot mappings and evaluate them on the layer data."
+        },
+        {
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
+        }
+      ],
+      "value": "A ggplot2 point layer for a dot plot.",
+      "details": "Supply one-based integer positions within the named reference sequences. Repeated occurrences of a word at different starts produce distinct pairs. The layer draws one dot for each supplied row. Choose the matching rule when preparing the table. Axis order and display direction follow `layout_dotplot()`.",
+      "errors": "Use `coord_dotplot()` and supply reference lengths and valid positions on both axes.",
+      "roles": [
+        "Sequence identifiers for the horizontal query axis and vertical subject axis.",
+        "Matching source positions, counted from one on each reference.",
+        "Map a column of the observation table or set a fixed point style."
+      ],
+      "example_setup": "Use two four-letter sequences. Matching the shared letters gives four pairs of positions. Colour identifies which letter produced each dot."
     },
     "geom_residue": {
       "title": "Draw letters and tiles along a sequence",
@@ -1887,15 +1942,18 @@
       "roles": [
         "The chosen coordinate system projects `accver` and `pos` onto the backbone.",
         "The observed character from `letter`.",
-        "Tile colour. With one alphabet the default palette follows `letter`. An explicit fill or fill scale takes precedence.",
+        "Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
         "Opacity of the marks in a cell, from 0 (transparent) to 1 (opaque).",
         "Colour, physical size, font family, face and line height for visible letters."
       ],
-      "example_setup": "A four-position reference gives the circle its extent. A separate table locates A, C, G and T on that circle.",
+      "example_setup": "The first ring contains 32 observed bases. Three short 12-base strings supply the remaining views.",
       "example_steps": [
-        "Read the four positions before drawing. The reference length and the observed letters come from separate tables.",
-        "Starting at position one, follow the four marked positions around the ring."
+        "Read all 32 letters around the ring.",
+        "Find the three separate arcs on the chord plot.",
+        "Compare the sequences along parallel rows.",
+        "Follow each sequence along its own spoke.",
+        "Follow the ribbon from A positions 3–6 to B positions 1–4. Both ends read GTAC."
       ]
     },
     "geom_residue_text": {
@@ -1987,16 +2045,12 @@
       "roles": [
         "The chosen coordinate system projects `accver` and `pos` onto the backbone.",
         "The observed character from `letter`.",
-        "Tile colour. With one alphabet the default palette follows `letter`. An explicit fill or fill scale takes precedence.",
+        "Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
         "Opacity of the marks in a cell, from 0 (transparent) to 1 (opaque).",
         "Colour, physical size, font family, face and line height for visible letters."
       ],
-      "example_setup": "A four-position reference gives the circle its extent. A separate table locates A, C, G and T on that circle.",
-      "example_steps": [
-        "Read the four positions before drawing. The reference length and the observed letters come from separate tables.",
-        "Starting at position one, follow the four marked positions around the ring."
-      ]
+      "example_setup": "Sixteen observed letters come from a named DNA sequence."
     },
     "geom_residue_tile": {
       "title": "Colour individual positions on a sequence",
@@ -2080,15 +2134,11 @@
       "roles": [
         "The chosen coordinate system projects `accver` and `pos` onto the backbone.",
         "The observed character from `letter`.",
-        "Tile colour. With one alphabet the default palette follows `letter`. An explicit fill or fill scale takes precedence.",
+        "Tiles use ggplot2’s discrete letter colours. Supply a fill value or a fill scale to change them.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
         "Opacity of the marks in a cell, from 0 (transparent) to 1 (opaque)."
       ],
-      "example_setup": "A four-position reference gives the circle its extent. A separate table locates A, C, G and T on that circle.",
-      "example_steps": [
-        "Read the four positions before drawing. The reference length and the observed letters come from separate tables.",
-        "Starting at position one, follow the four marked positions around the ring."
-      ]
+      "example_setup": "Sixteen observed letters come from a named DNA sequence."
     },
     "geom_alignment": {
       "title": "Draw aligned letters in a grid",
@@ -2104,11 +2154,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "With the default `NULL`, draw the aligned table supplied to the plot. Each row identifies a sequence (`accver`), an alignment column (`col`), a letter or gap (`letter`) and its source position (`pos`). A data frame or a function returning one can select cells for this layer.",
-          "in_prose": [
-            "format",
-            "default"
-          ]
+          "description": "Use the plot’s aligned data or supply an explicit table. A complete forward fragment uses `accver`, `col`, `letter` and `alphabet`. Keep source positions (`pos`) when selecting a window or mapping genomic coordinates."
         },
         {
           "format": "character(1)",
@@ -2182,12 +2228,12 @@
         }
       ],
       "value": "A ggplot2 layer drawing aligned letters or tiles.",
-      "details": "In AC-G the third alignment column contains a gap. The G in column four is the third source base. The alignment coordinate system keeps the rows in register, including when they wrap.",
+      "details": "In AC-G the third alignment column contains a gap. The G in column four is the third source base. The alignment coordinate system keeps the rows in register, including when they wrap. For a complete forward fragment, provide `accver`, `col`, `letter` and `alphabet`. Source positions are counted over nongap letters. Keep `pos` when selecting a window or registering a genomic source. Add `geom_alignment_conservation()` to compare the most frequent letter’s fraction across columns. Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
       "errors": "Use an already aligned table. With a single reference position and an observed letter, choose the backbone residue layer instead. Set wrapping on `coord_alignment()`.",
       "roles": [
         "Alignment column and row, taken from `col` and `accver`.",
         "The observed character from `letter`.",
-        "Tile colour. With one alphabet the default palette follows `letter`. An explicit fill or fill scale takes precedence.",
+        "Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
         "Opacity of the marks in a cell, from 0 (transparent) to 1 (opaque).",
         "Colour, physical size, font family, face and line height for visible letters."
@@ -3525,7 +3571,7 @@
         }
       ],
       "value": "An ordinary long data frame containing `accver`, `col`, `source_accver`, `pos`, `letter`, `is_gap`, `strand`, `alphabet`, `sequence_unit`, `source_verified` and `.source_row`. Conversion provenance retains the original input and normalized source metadata. No identity, consensus, translation, phase or full sequence length is inferred. source_verified records whether the record's nongap characters were checked, including on its gap rows; it is not independent biological confirmation of the supplied source.",
-      "details": "Supply equal-width aligned strings or a supported alignment object. With `source_data`, each nongap cell maps to the declared reference and strand. Without it, numbering starts at one within each ungapped input fragment (`source_scope = \"fragment\"`). A gap retains its alignment column and has no source residue.",
+      "details": "Supply equal-width aligned strings as a named vector or a table with `accver` and `sequence`. With `source_data`, each nongap cell maps to the declared reference and strand. Without it, numbering starts at one within each ungapped input fragment (`source_scope = \"fragment\"`). A gap retains its alignment column and has no source residue. The converter also reports the positions and gap flags it calculated. Keep those columns when selecting a window. A hand-written table for a complete forward fragment may omit them.",
       "errors": "A gap has no source position. Inconsistent alphabet, width, strand or verification evidence is rejected.",
       "roles": [],
       "example_setup": "Find the gap in the four-column alignment by reading the letter and is_gap columns together."
@@ -6201,6 +6247,66 @@
       "errors": "A new device or size requires a new measurement.",
       "roles": [],
       "example_setup": "Measure a 6-by-4-inch plot once, then inspect both its device status and its geometry from the saved result."
+    },
+    "geom_alignment_conservation": {
+      "title": "Read column conservation above aligned letters",
+      "intro": "A tall bar means many sequences share the same letter. Place the bars above the grid to find columns worth reading more closely.",
+      "value": "A bar layer sharing the alignment’s column positions.",
+      "details": "For each column, divide the count of the most frequent nongap letter by the number of sequence rows. For A, A, gap the bar reaches two thirds. A gap-only column has height zero. Upper and lowercase letters count together. Ambiguity symbols count as written. Each wrapped block gets its own summary row.",
+      "errors": "Supply one letter or gap for every sequence in every selected column. Draw the summary in coord_alignment().",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Map a computed statistic such as `aes(alpha = after_stat(conservation))`. For fixed bar styles, set the value outside `aes()`."
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "Use the plot’s alignment or supply rows from a rectangular window."
+        },
+        {
+          "format": "named arguments",
+          "description": "Set the bars’ fill, outline or opacity."
+        },
+        {
+          "format": "logical",
+          "description": "Omit missing mapped aesthetics quietly when TRUE."
+        },
+        {
+          "format": "logical",
+          "description": "Choose whether to show a legend for mapped bar styles."
+        },
+        {
+          "format": "logical",
+          "description": "Choose whether to inherit plot-level aesthetics."
+        },
+        {
+          "format": "auto_id() / character",
+          "description": "Choose an identifier for this layer."
+        }
+      ],
+      "roles": [
+        "Fraction of rows containing the column’s most frequent nongap letter."
+      ],
+      "example_setup": "The first five columns and the last four form separate blocks. Compare each short bar with the letters and gaps directly beneath it."
+    },
+    "as_ggchord_residues": {
+      "title": "Expand sequence strings into backbone observations",
+      "intro": "Give each string a reference name. The resulting table puts each letter at its observed position for the residue layer.",
+      "value": "A data frame with `accver`, `pos`, `letter` and `alphabet`.",
+      "details": "Number full strings from one. For a fragment, supply its first source position as `start` in the input table. Strings may differ in length. Letter case is preserved.",
+      "errors": "Use unique names and ungapped strings containing characters in the declared alphabet. Use as_ggchord_alignment() for aligned strings with gaps.",
+      "arguments": [
+        {
+          "format": "character / data.frame",
+          "description": "Named strings or a table containing `accver`, `sequence` and optionally `start`."
+        },
+        {
+          "format": "character",
+          "description": "Declare DNA, RNA or AA for these observations."
+        }
+      ],
+      "roles": [],
+      "example_setup": "The two fragments start at positions 11 and 28 on their respective references."
     }
   },
   "families": {
@@ -6224,7 +6330,8 @@
     "geom_feature_label": "Feature, site and cut labels",
     "geom_link_line": "Links between source points",
     "geom_link_ribbon": "Ribbons between source intervals",
-    "geom_alignment_segment": "Alignment segments",
+    "geom_dotplot_segment": "Alignment segments",
+    "geom_dotplot_point": "Dot plot position pairs",
     "geom_residue": "Residues on sequence backbones",
     "geom_alignment": "Aligned character grids",
     "geom_track": "Quantitative track layers",
@@ -6263,7 +6370,8 @@
     "pal_ggchord": "Colour palettes for categories, identities, signals and residues",
     "scale_colour_ggchord": "Colour and fill scales for categories, alignment identity and signals",
     "fusion_magnify_auto": "Source-aligned magnification",
-    "layout_annotations": "Shared annotation layout for a view"
+    "layout_annotations": "Shared annotation layout for a view",
+    "geom_alignment_conservation": "Column conservation in an alignment"
   },
   "articles": {
     "geom_seq": {
@@ -6537,7 +6645,7 @@
     },
     "geom_residue": {
       "intro": "Draw observations from a separate residue table on the reference paths. Supply the name and length of each reference to `ggchord()`, then add `geom_seq()` and the residue layer.",
-      "details": "Put `accver` and `length` in the reference table. Give the layer a separate table with `accver`, `pos`, `letter` and `alphabet`. You can show an excerpt without supplying the full string. Each visible copy places the observed symbols on its own path and within its own window. Reversing the view moves the letters with their positions. An `instance_id` can select a particular copy.\n\nChord, circular, collinear, radial synteny and Sankey coordinates all have sequence paths. For a grid that keeps matching columns together across several rows, prepare aligned strings with `as_ggchord_alignment()` and draw them with `geom_alignment()`.\n\nUse `geom_residue_text()` for letters or `geom_residue_tile()` for colour alone. The available space at export size determines whether text fits. `overflow` chooses a tile, hides the letter or reports an error.",
+      "details": "Put `accver` and `length` in the reference table. Give the layer a separate table with `accver`, `pos`, `letter` and `alphabet`. You can show an excerpt without supplying the full string. Each visible copy places the observed symbols on its own path and within its own window. Reversing the view moves the letters with their positions. An `instance_id` can select a particular copy.\n\nChord, circular, collinear, radial synteny and Sankey coordinates all have sequence paths. For a grid that keeps matching columns together across several rows, prepare aligned strings with `as_ggchord_alignment()` and draw them with `geom_alignment()`.\n\nUse `geom_residue_text()` for letters or `geom_residue_tile()` for colour alone. The available space at export size determines whether text fits. `overflow` chooses a tile, hides the letter or reports an error.\n\nTo expand an ungapped sequence or fragment, pass named strings or a fragment table to `as_ggchord_residues()`. Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
       "value": "A ggplot2 layer positioned on ggchord sequence paths."
     },
     "layout_label_fixed": {
@@ -6567,7 +6675,7 @@
     },
     "as_ggchord_seq": {
       "intro": "Convert references, features, relationships, or aligned characters to ggchord data.\n\nStart by identifying what one row describes. A full reference needs a length, an interval needs its bounds on one reference, and a link needs a reference at each end.",
-      "details": "Select the converter by input role. References register identifiers and lengths. Features use a reference and positions. Links use two endpoints. Character alignments preserve alignment columns and map to source positions when source data is supplied.",
+      "details": "Select the converter by input role. References register identifiers and lengths. Features use a reference and positions. Links use two endpoints. Character alignments preserve alignment columns and map to source positions when source data is supplied. Ungapped strings become backbone observations with `as_ggchord_residues()`.",
       "value": "A role-specific data frame in ggchord’s field conventions."
     },
     "validate_ggchord_data": {
@@ -6577,7 +6685,7 @@
     },
     "filter_ggchord_links": {
       "intro": "Filter, deduplicate, combine, or derive relationship records.\n\nRemoving a duplicate record and combining two overlapping matches answer different questions. Before interpreting a combined band, check which source records contributed to it.",
-      "details": "Filter by recorded attributes or use deduplication to keep one representative per duplicate group. The retained rows carry their own source members. The changes section of `data_report()` records removals and, for duplicates, their representatives.\n\nMerge nearby intervals on compatible query and subject strands or bundle their midpoints into bins on both references. Each output envelope carries the original observation count (`n_members`), member identities (`source_members`) and summary flag (`is_summary`). Where available, `source_member_locations` separates identically numbered rows from different files. An existing summary keeps its members and flag when processed again, even in a bin on its own. Draw summaries with `geom_link_ribbon()` and original HSPs with `geom_alignment_segment()`.\n\nUse `link_ggchord_clusters()` to derive relationships from declared cluster memberships and reference pairs.",
+      "details": "Filter by recorded attributes or use deduplication to keep one representative per duplicate group. The retained rows carry their own source members. The changes section of `data_report()` records removals and, for duplicates, their representatives.\n\nMerge nearby intervals on compatible query and subject strands or bundle their midpoints into bins on both references. Each output envelope carries the original observation count (`n_members`), member identities (`source_members`) and summary flag (`is_summary`). Where available, `source_member_locations` separates identically numbered rows from different files. An existing summary keeps its members and flag when processed again, even in a bin on its own. Draw summaries with `geom_link_ribbon()` and original HSPs with `geom_dotplot_segment()`.\n\nUse `link_ggchord_clusters()` to derive relationships from declared cluster memberships and reference pairs.",
       "value": "A relationship table with the output fields and provenance of the selected operation."
     },
     "find_ggchord_loci": {

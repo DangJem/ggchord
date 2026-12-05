@@ -31,7 +31,7 @@ stopifnot(nrow(now$alignment)==32L,identical(old_alignment,now$alignment),
   sum(dotplot_cells$HSP)==32L,nrow(dotplot_pair_counts)==6L,
   !any(flagship_hsp$qaccver==flagship_hsp$saccver))
 # Reversed axis and inverse mapping keep real native positions; explicit scales win.
-reversed<-ggchord(flagship_sequences,flagship_hsp)+geom_alignment_segment()+
+reversed<-ggchord(flagship_sequences,flagship_hsp)+geom_dotplot_segment()+
   coord_dotplot(x_seqs=flagship_sequences$accver,y_seqs=flagship_sequences$accver,x_orientation=-1)
 d<-export_ggchord_layout(reversed)
 stopifnot(nrow(d$alignment)==32L,all(d$axis_layout$orientation[d$axis_layout$axis=='x']==-1))

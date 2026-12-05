@@ -7,6 +7,6 @@ hit <- data.frame(
 )
 
 ggchord(reference) +
-  geom_alignment_segment(data = hit) +
+  geom_dotplot_segment(data = hit) +
   layout_dotplot(x_order = c("A", "B"), y_order = c("A", "B"), x_gap = 5, y_gap = 5) +
   coord_dotplot()

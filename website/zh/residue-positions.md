@@ -13,7 +13,7 @@ CCTAT-GATCC
 
 {{example:alignment-gaps}}
 
-文件提供的是已经对齐的片段。缺少基因组起点和链向时，读取结果标注 `source_scope = "fragment"`。在比对网格中，空位占一列，来源位置为空。若要在骨架上画一个碱基，把它的参考序列名、实际位置、字母和字母表放在独立的图层数据表里，交给 `geom_residue()`。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [骨架残基图层](../../man/geom_residue.Rd)。
+文件提供的是已经对齐的片段。缺少基因组起点和链向时，读取结果标注 `source_scope = "fragment"`。在比对网格中，空位占一列，来源位置为空。若手写完整正向片段的网格，提供 `accver`、`col`、`letter` 和 `alphabet` 即可。截取窗口时要保留读取结果的 `pos`。加上 `geom_alignment_conservation()`，就可以对照每列最高频字母的占比和下方各行的字母。若要沿骨架排布无空位的字符串，用 `as_ggchord_residues()` 为 `geom_residue()` 准备独立的图层表。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [骨架残基图层](../../man/geom_residue.Rd)。
 
 ## 查询换行显示中的一个位置 {#query}
 

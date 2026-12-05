@@ -10,7 +10,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-<!-- Reviewed English source SHA-256: 3f86f0e5f5c3c83701aa9a47624ae888b101c1ddd610e49de7ce084a7edf5041 -->
+<!-- Reviewed English source SHA-256: 2ce79553e1a5a895a02c0906f69d1d4fcd1b6e3cdd7ed644bf0c4d7ef24debf6 -->
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(eval = FALSE, collapse = TRUE)
@@ -109,7 +109,7 @@ hsp <- data.frame(
 )
 
 ggchord(refs_pair) +
-  geom_alignment_segment(data = hsp) +
+  geom_dotplot_segment(data = hsp) +
   layout_dotplot(x_order = "A", y_order = "B") +
   coord_dotplot()
 ```

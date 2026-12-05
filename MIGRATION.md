@@ -134,7 +134,7 @@ for source data, physical Track bands, routing and the complete support matrix.
 
 ## HSP Dotplots in 0.18.0
 
-Use the same sequence and ribbon tables with `geom_alignment_segment()` and
+Use the same sequence and ribbon tables with `geom_dotplot_segment()` and
 `coord_dotplot()`; no `geom_seq()` is needed. Keep `geom_link_line()` for point
 links. Alignment styles use the existing `link_*` roles and `scale_link_*()`.
 Use normalized endpoint directions (`read_paf()` already does this); a raw

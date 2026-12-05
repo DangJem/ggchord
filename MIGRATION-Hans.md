@@ -126,7 +126,7 @@ fusion_ribbon(links, qpanel="center", spanel="detail")`组合。
 
 ## 0.18.0 的 HSP Dotplot
 
-使用相同的序列表和 Ribbon 表，组合 `geom_alignment_segment()` 与
+使用相同的序列表和 Ribbon 表，组合 `geom_dotplot_segment()` 与
 `coord_dotplot()`，无需 `geom_seq()`。点连接继续用 `geom_link_line()`；
 Alignment 样式复用 `link_*` 映射及 `scale_link_*()`。端点必须已规范化方向，
 `read_paf()` 已完成此步骤；不能直接把升序 target 区间加负链当作正向线段。

@@ -69,11 +69,13 @@
         "geom_link_ribbon",
         "stat_link_bundle",
         "stat_link_density",
-        "geom_alignment_segment",
+        "geom_dotplot_segment",
+        "geom_dotplot_point",
         "geom_residue",
         "geom_residue_text",
         "geom_residue_tile",
         "geom_alignment",
+        "geom_alignment_conservation",
         "geom_track",
         "geom_track_point",
         "geom_track_line",
@@ -189,6 +191,7 @@
         "as_ggchord_feature",
         "as_ggchord_link",
         "as_ggchord_alignment",
+        "as_ggchord_residues",
         "validate_ggchord_data",
         "validate_ggchord_hierarchy",
         "clean_ggchord_data",
@@ -634,10 +637,11 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_alignment_segment(data = hits) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(expand = TRUE)",
+      "examples": "ggchord(seqs) +\n  geom_dotplot_segment(data = hits) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(expand = TRUE)",
       "related": [
+        "geom_dotplot_point",
+        "geom_dotplot_segment",
         "layout_dotplot",
-        "geom_alignment_segment",
         "map_ggchord_position"
       ],
       "native": false,
@@ -679,7 +683,8 @@
       "related": [
         "geom_alignment",
         "as_ggchord_alignment",
-        "map_alignment_position"
+        "map_alignment_position",
+        "geom_alignment_conservation"
       ],
       "native": false,
       "defaults": {
@@ -952,10 +957,10 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) +\n  geom_alignment_segment(data = hits) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\", y_orientation = -1) +\n  coord_dotplot(expand = TRUE)",
+      "examples": "ggchord(seqs) +\n  geom_dotplot_segment(data = hits) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\", y_orientation = -1) +\n  coord_dotplot(expand = TRUE)",
       "related": [
         "coord_dotplot",
-        "geom_alignment_segment",
+        "geom_dotplot_segment",
         "map_ggchord_position"
       ],
       "native": false,
@@ -2190,8 +2195,8 @@
         "link"
       ]
     },
-    "geom_alignment_segment": {
-      "usage": "geom_alignment_segment(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+    "geom_dotplot_segment": {
+      "usage": "geom_dotplot_segment(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -2226,12 +2231,12 @@
         "`qstrand, sstrand, direction`",
         "`colour, alpha, linewidth, linetype`"
       ],
-      "examples": "ggchord(seqs) +\n  geom_alignment_segment(data = hits) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(expand = TRUE)",
+      "examples": "ggchord(seqs) +\n  geom_dotplot_segment(data = hits) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(expand = TRUE)",
       "related": [
+        "geom_dotplot_point",
         "coord_dotplot",
         "layout_dotplot",
-        "geom_link_ribbon",
-        "as_ggchord_alignment"
+        "geom_link_ribbon"
       ],
       "native": false,
       "defaults": {
@@ -2249,6 +2254,62 @@
         "seqs",
         "hits"
       ]
+    },
+    "geom_dotplot_point": {
+      "usage": "geom_dotplot_point(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "arguments": [
+        [
+          "mapping"
+        ],
+        [
+          "data"
+        ],
+        [
+          "stat"
+        ],
+        [
+          "position"
+        ],
+        [
+          "..."
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "roles": [
+        "`qaccver, saccver`",
+        "`qpos, spos`",
+        "`colour, fill, size, shape, stroke, alpha`"
+      ],
+      "examples": "a <- data.frame(qaccver = \"A\", qpos = 1:4, letter = c(\"A\", \"C\", \"A\", \"G\"))\nb <- data.frame(saccver = \"B\", spos = 1:4, letter = c(\"T\", \"C\", \"A\", \"G\"))\nmatches <- merge(a, b, by = \"letter\")\nseqs <- data.frame(accver = c(\"A\", \"B\"), length = 4)\nggchord(seqs) +\n  geom_dotplot_point(ggplot2::aes(colour = letter), data = matches, size = 3) +\n  layout_dotplot(x_order = \"A\", y_order = \"B\") +\n  coord_dotplot(expand = TRUE)",
+      "related": [
+        "geom_dotplot_segment",
+        "coord_dotplot",
+        "layout_dotplot"
+      ],
+      "native": false,
+      "defaults": {
+        "mapping": "NULL",
+        "data": "NULL",
+        "stat": "\"identity\"",
+        "position": "\"identity\"",
+        "...": "",
+        "na.rm": "FALSE",
+        "show.legend": "NA",
+        "inherit.aes": "TRUE",
+        "id": "auto_id()"
+      },
+      "example_fixtures": []
     },
     "geom_residue": {
       "usage": "geom_residue(\n  mapping = NULL,\n  data = NULL,\n  representation = \"tile_text\",\n  overflow = \"tile\",\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
@@ -2295,8 +2356,9 @@
         "`alpha`",
         "`colour, size, family, fontface, lineheight`"
       ],
-      "examples": "seqs <- data.frame(accver = \"ring\", length = 4)\nbases <- data.frame(accver = \"ring\", pos = 1:4,\n                    letter = c(\"A\", \"C\", \"G\", \"T\"), alphabet = \"DNA\")\nbases\n\nggchord(seqs) +\n  geom_seq() +\n  geom_residue(data = bases) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()",
+      "examples": "ring <- c(R = \"ACGTACTGATCGTACGGTACAACGATGACTGA\")\nggchord(data.frame(accver = \"R\", length = nchar(ring))) +\n  geom_seq() +\n  geom_residue(data = as_ggchord_residues(ring, \"DNA\")) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()\n\nreads <- c(A = \"ACGTACTGATCG\", B = \"GTACAACGATGA\", C = \"GCTATTCGACTG\")\nrefs <- data.frame(accver = names(reads), length = nchar(reads))\nbases <- as_ggchord_residues(reads, alphabet = \"DNA\")\npaths <- ggchord(refs) +\n  geom_seq() +\n  geom_residue(data = bases) +\n  scale_seq_continuous(guide = \"none\")\npaths + layout_sequences(angular_gap = 12) + coord_chord()\n\npaths + coord_collinear()\n\npaths + coord_radial_synteny()\n\npair <- c(\"A\", \"B\")\nshared <- data.frame(qaccver = \"A\", qstart = 3, qend = 6,\n                    saccver = \"B\", sstart = 1, send = 4)\nggchord(refs[refs$accver %in% pair, ]) +\n  geom_link_ribbon(data = shared, fill = \"#709AA6\", alpha = .55) +\n  geom_seq() +\n  geom_residue(data = bases[bases$accver %in% pair, ]) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_sankey(axis = \"x\")",
       "related": [
+        "as_ggchord_residues",
         "geom_seq",
         "coord_circular",
         "geom_alignment",
@@ -2359,7 +2421,7 @@
         "`alpha`",
         "`colour, size, family, fontface, lineheight`"
       ],
-      "examples": "seqs <- data.frame(accver = \"ring\", length = 4)\nbases <- data.frame(accver = \"ring\", pos = 1:4,\n                    letter = c(\"A\", \"C\", \"G\", \"T\"), alphabet = \"DNA\")\nbases\n\nggchord(seqs) +\n  geom_seq() +\n  geom_residue_text(data = bases) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()",
+      "examples": "reads <- c(A = \"ACGTACTGATCGTACG\")\nrefs <- data.frame(accver = names(reads), length = nchar(reads))\nbases <- as_ggchord_residues(reads, alphabet = \"DNA\")\nggchord(refs) +\n  geom_seq() +\n  geom_residue_text(ggplot2::aes(colour = letter), data = bases) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()",
       "related": [
         "geom_seq",
         "coord_circular",
@@ -2418,7 +2480,7 @@
         "`cell_colour, cell_linewidth`",
         "`alpha`"
       ],
-      "examples": "seqs <- data.frame(accver = \"ring\", length = 4)\nbases <- data.frame(accver = \"ring\", pos = 1:4,\n                    letter = c(\"A\", \"C\", \"G\", \"T\"), alphabet = \"DNA\")\nbases\n\nggchord(seqs) +\n  geom_seq() +\n  geom_residue_tile(data = bases) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()",
+      "examples": "reads <- c(A = \"ACGTACTGATCGTACG\")\nrefs <- data.frame(accver = names(reads), length = nchar(reads))\nbases <- as_ggchord_residues(reads, alphabet = \"DNA\")\nggchord(refs) +\n  geom_seq() +\n  geom_residue_tile(data = bases) +\n  scale_seq_continuous(guide = \"none\") +\n  coord_circular()",
       "related": [
         "geom_seq",
         "coord_circular",
@@ -2485,6 +2547,7 @@
       ],
       "examples": "aligned <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\naligned[c(\"accver\", \"col\", \"letter\", \"pos\")]\n\nggchord(aligned) + geom_alignment()\n\ngaps <- aligned[aligned$is_gap, ]\nggchord(aligned) +\n  geom_alignment() +\n  ggplot2::geom_point(ggplot2::aes(x = col, y = accver), data = gaps,\n                      shape = 1, size = 4, colour = \"#343434\") +\n  coord_alignment(line_width = 2)",
       "related": [
+        "geom_alignment_conservation",
         "as_ggchord_alignment",
         "coord_alignment",
         "scale_fill_residue",
@@ -7283,6 +7346,74 @@
         "one_seq",
         "small_plot"
       ]
+    },
+    "geom_alignment_conservation": {
+      "usage": "geom_alignment_conservation(\n  mapping = NULL,\n  data = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = FALSE,\n  inherit.aes = FALSE,\n  id = auto_id()\n)",
+      "arguments": [
+        [
+          "mapping"
+        ],
+        [
+          "data"
+        ],
+        [
+          "..."
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "roles": [
+        "`after_stat(conservation)`"
+      ],
+      "examples": "reads <- c(A = \"ACTG-CGTA\", B = \"ACTGACG-A\", C = \"ATTGACGTA\")\naligned <- as_ggchord_alignment(reads, alphabet = \"DNA\")\nggchord(aligned) +\n  geom_alignment() +\n  geom_alignment_conservation() +\n  coord_alignment(line_width = 5)",
+      "related": [
+        "geom_alignment",
+        "coord_alignment",
+        "as_ggchord_alignment"
+      ],
+      "native": false,
+      "defaults": {
+        "mapping": "NULL",
+        "data": "NULL",
+        "...": "",
+        "na.rm": "FALSE",
+        "show.legend": "FALSE",
+        "inherit.aes": "FALSE",
+        "id": "auto_id()"
+      }
+    },
+    "as_ggchord_residues": {
+      "usage": "as_ggchord_residues(\n  sequences,\n  alphabet\n)",
+      "arguments": [
+        [
+          "sequences"
+        ],
+        [
+          "alphabet"
+        ]
+      ],
+      "roles": [],
+      "examples": "fragments <- data.frame(accver = c(\"A\", \"B\"), start = c(11, 28),\n                        sequence = c(\"ATGAC\", \"TGCA\"))\nbases <- as_ggchord_residues(fragments, alphabet = \"DNA\")\nbases",
+      "related": [
+        "geom_residue",
+        "as_ggchord_alignment",
+        "geom_alignment"
+      ],
+      "native": false,
+      "defaults": {
+        "sequences": "",
+        "alphabet": ""
+      }
     }
   },
   "setup": "library(ggchord)\n\nseqs <- data.frame(accver = c(\"A\", \"B\"), length = c(100, 80))\none_seq <- data.frame(accver = \"A\", length = 100)\ncircle <- data.frame(accver = \"A\", length = 100, topology = \"circular\")\ngenes <- data.frame(\n  accver = \"A\", start = c(10, 55), end = c(30, 80), strand = c(\"+\", \"-\")\n)\ntypes <- data.frame(\n  accver = \"A\", start = c(10, 55), end = c(30, 80), type = c(\"CDS\", \"tRNA\")\n)\nnamed_genes <- data.frame(\n  accver = \"A\", feature_id = c(\"g1\", \"g2\"), start = c(15, 55),\n  end = c(30, 70), strand = c(\"+\", \"-\"), label = c(\"alpha\", \"beta\")\n)\noverlaps <- data.frame(\n  accver = \"A\", feature_id = c(\"g1\", \"g2\"), start = c(20, 35), end = c(50, 65)\n)\nlink <- data.frame(\n  qaccver = \"A\", qstart = 20, qend = 45, saccver = \"B\", sstart = 10, send = 35\n)\nhits <- data.frame(\n  qaccver = \"A\", qstart = c(10, 55), qend = c(30, 75),\n  saccver = \"B\", sstart = c(10, 45), send = c(30, 65),\n  qstrand = \"+\", sstrand = c(\"+\", \"-\"), pident = c(98, 85)\n)\nnearby <- data.frame(\n  qaccver = \"A\", qstart = c(2, 4, 72), qend = c(10, 12, 80),\n  saccver = \"B\", sstart = c(2, 4, 52), send = c(10, 12, 60),\n  qstrand = \"+\", sstrand = \"+\", link_id = c(\"a\", \"b\", \"c\")\n)\npoints <- data.frame(qaccver = \"A\", qpos = 30, saccver = \"B\", spos = 45)\nsites <- data.frame(accver = \"A\", pos = 35, label = \"site 1\")\nsignal <- data.frame(accver = \"A\", pos = c(20, 50, 80), value = c(2, 5, 3))\nunordered <- data.frame(accver = \"A\", pos = c(20, 80, 50), value = c(2, 3, 5))\nintervals <- data.frame(accver = \"A\", start = c(1, 16), end = c(20, 30))\ncrowded <- data.frame(\n  accver = \"A\", start = c(45, 50, 55), end = c(48, 53, 58),\n  strand = \"+\", label = c(\"Gene alpha\", \"Gene beta\", \"Gene gamma\")\n)\nsmall_plot <- ggchord(one_seq) + geom_seq() + coord_collinear()\nzoom_region <- data.frame(accver = \"A\", start = 40, end = 55)\nzoom_overview <- ggchord(one_seq) +\n  geom_seq() +\n  geom_seq_region(data = zoom_region) +\n  coord_collinear()\n",
@@ -7477,6 +7608,7 @@
     },
     "geom_residue": {
       "related": [
+        "as_ggchord_residues",
         "geom_seq",
         "coord_circular",
         "layout_sequences",
@@ -7598,7 +7730,8 @@
       "featured_examples": [
         "as_ggchord_seq",
         "as_ggchord_feature",
-        "as_ggchord_alignment"
+        "as_ggchord_alignment",
+        "as_ggchord_residues"
       ],
       "member_rules": true
     },

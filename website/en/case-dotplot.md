@@ -33,3 +33,11 @@ MT108731.1 as query against MT118296.1 gives seven HSPs. Swapping their roles gi
 Run the complete code in a fresh R session with ggchord 0.50.0. The figure shown below uses a 13 × 12 in canvas at 144 dpi.
 
 {{example:case-dotplot}}
+
+## Compare a dense word-match plot {#words}
+
+The matrix contains 65 HSPs outside its diagonal cells. The longest of these spans 24,856 bp, and 27 span fewer than 1,000 bp. At whole-genome scale those short segments occupy very few pixels. The four full-length self-matches are much easier to see. A segment view like the one produced by mummerplot shows the extents of reported alignments. [MUMmer tutorial](https://mummer4.github.io/tutorial/tutorial.html)
+
+For a closer look at individual matches, compare two short Opuntia records from the bundled Biopython alignment. Each of the 3,572 dots below marks the start of the same five-letter word on both forward strands. The long diagonal and its scattered neighbours are visible together. The two figures use distinct data sets and units of evidence. [Read the word-matching example](dotplot.md#words)
+
+{{example:dotplot-word-matches}}

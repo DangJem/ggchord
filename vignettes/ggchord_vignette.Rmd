@@ -109,7 +109,7 @@ hsp <- data.frame(
 )
 
 ggchord(refs_pair) +
-  geom_alignment_segment(data = hsp) +
+  geom_dotplot_segment(data = hsp) +
   layout_dotplot(x_order = "A", y_order = "B") +
   coord_dotplot()
 ```

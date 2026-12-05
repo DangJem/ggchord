@@ -1,5 +1,5 @@
 {
-  "source_sha256": "2cfa93540cd885d73dd8769709150f5e7355b7f5f32f16c55df24a0148a97aa0",
+  "source_sha256": "d6b279ee79fedc8671c1e5697ddd668795f514a2aed419a3397da86bd07cfb54",
   "description": "按任务浏览，或输入函数名筛选索引。每篇文档列出同一主题中的函数，方便对照参数、运行示例并查看结果。 除注明文件或来源序列的例子外，绘图示例均使用直接构造的小型教学记录。A、B 等标识和相应数值用于说明这些例子。可以先看手里的一行数据写了什么：一条参考的全长、某条序列上的位置，还是两端各有坐标的一次匹配。进入相关函数页后，可以把第一份输入表、正文中的读图提示和实际输出对照起来。",
   "groups": {
     "construct": {
@@ -347,7 +347,7 @@
         }
       ],
       "value": "双轴参考 Coord；不把 HSP 变成真实字符对齐，不从端点插值制造碱基。",
-      "details": "将高分片段对（HSP）画成线段，横轴为查询位置，纵轴为目标位置。用 [`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) 分别设置两轴的参考顺序、方向和段间隙，由 [`geom_alignment_segment()`](geom_alignment_segment.html#api-geom_alignment_segment) 绘制原始 HSP 端点。轴范围由已登记的参考长度确定。默认 `ratio = 1`，两轴单位在设备上的物理长度相同。原生分面要使用自由轴时设 `ratio = NULL`。序列路径图层和 `layout_sequences()` 不适用于 Dotplot。",
+      "details": "将高分片段对（HSP）画成线段，横轴为查询位置，纵轴为目标位置。用 [`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) 分别设置两轴的参考顺序、方向和段间隙，由 [`geom_dotplot_segment()`](geom_dotplot_segment.html#api-geom_dotplot_segment) 绘制原始 HSP 端点。轴范围由已登记的参考长度确定。默认 `ratio = 1`，两轴单位在设备上的物理长度相同。原生分面要使用自由轴时设 `ratio = NULL`。序列路径图层和 `layout_sequences()` 不适用于 Dotplot。\n\n一对匹配位置可用 `geom_dotplot_point()` 画成一个点，已报告局部比对的两端可用 `geom_dotplot_segment()` 画成线段。两个图层可以共用同一组轴。",
       "errors": "每条 HSP 须包含两个合法区间和链向或相对方向证据。原生自由轴分面要求 `ratio = NULL`。查询显示位置时，通过 `axis = \"x\"` 或 `axis = \"y\"` 指定要查询的轴。",
       "roles": [],
       "example_setup": "A 和 B 分别提供横轴和纵轴坐标。两端链向相反的那条比对线段向下倾斜。"
@@ -695,7 +695,7 @@
         }
       ],
       "value": "一个可添加到 ggchord 图的参考几何层。若它是唯一参考声明入口，同时提供待解析的完整参考数据；不修改传入表。",
-      "details": "1. 有图级参考时，本层只可画相同参考或一致子集；不能用新的长度、单位或 topology 覆盖。无图级参考时，所有显式参考声明必须在规范字段和成员集合上等价，不自动合并或按添加顺序覆盖。\n\n2. 多个 geom_seq 可描绘同一套参考；图层数量不等于参考数量。骨架样式叠加不会重复训练源参考或重新计算其他层布局。\n\n3. 参考解析先于统计与图层绘制；geom_seq 的显式 data 不回填 plot$data。只有显式完整表可以成为参考种子，函数式 data 需要已存在的参考。\n\n4. aes 只提供骨架视觉映射；不能用 aes(length=...) 或 aes(accver=...) 改写规范参考身份和完整长度。全局视觉映射仍按 inherit.aes 规则求值。\n\n5. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。",
+      "details": "1. 有图级参考时，本层只可画相同参考或一致子集；不能用新的长度、单位或 topology 覆盖。无图级参考时，所有显式参考声明必须在规范字段和成员集合上等价，不自动合并或按添加顺序覆盖。\n\n2. 多个 geom_seq 可描绘同一套参考；图层数量不等于参考数量。骨架样式叠加不会重复训练源参考或重新计算其他层布局。\n\n3. 参考解析先于统计与图层绘制；geom_seq 的显式 data 不回填 plot$data。只有显式完整表可以成为参考种子，函数式 data 需要已存在的参考。\n\n4. aes 只提供骨架视觉映射；不能用 aes(length=...) 或 aes(accver=...) 改写规范参考身份和完整长度。全局视觉映射仍按 inherit.aes 规则求值。\n\n5. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。",
       "errors": "- 没有任何完整参考种子。\n\n- 两个声明的身份/完整长度/单位/拓扑或成员集合不一致。\n\n- 在有权威参考时局部表引入新参考，或给 line 设置 band 专用属性。",
       "roles": [
         "骨架外观；规范 accver/length/sequence_unit 不作为可重映射的身份字段。",
@@ -757,7 +757,7 @@
         }
       ],
       "value": "一个参考文字层；不生成、推断或修改参考数据。",
-      "details": "1. 默认 label 为规范 accver；自定义文字通过 aes(label=...)，不会猜 description/name 等列。\n\n2. data=NULL 和函数式 data 从已解析参考取数据；inherit.aes 默认 TRUE，观察表特有的全局映射若在参考中不存在则报错。\n\n3. 参考窗口有多个实例时每个实例单独标注；可用包含 instance_id 的明确子集选择目标，不把实例 ID 写回 accver。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n5. center 是支持坐标的明确锚点；普通 start/middle/end 不改变数据参考顺序。",
+      "details": "1. 默认 label 为规范 accver；自定义文字通过 aes(label=...)，不会猜 description/name 等列。\n\n2. data=NULL 和函数式 data 从已解析参考取数据；inherit.aes 默认 TRUE，观察表特有的全局映射若在参考中不存在则报错。\n\n3. 参考窗口有多个实例时每个实例单独标注；可用包含 instance_id 的明确子集选择目标，不把实例 ID 写回 accver。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n5. center 是支持坐标的明确锚点；普通 start/middle/end 不改变数据参考顺序。",
       "errors": "- 没有已解析参考。\n\n- center 在无唯一参考中心的 Coord 中使用；center 与非 identity Position 或 repel 排版组合。",
       "roles": [
         "要显示的文字；默认 accver。",
@@ -1222,7 +1222,7 @@
         }
       ],
       "value": "一个文字与可选引线的标签层；保留每条文字与目标实体的关联及排版状态，不改变目标图层。",
-      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n2. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n3. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n4. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n分段特征的中点按实际占据的区间计算，跨越圆形原点的特征根据分段顺序定位。\n\n圆图中位于序列圆环外侧的特征文字默认使用粗体。显式设置或映射 fontface 时以用户设置为准。 带底色的圈外标签会显示描边，包括使用固定策略摆放在圈外的标签。\n\n邻近的圈内注释可共同调整沿弧位置和轨道，以减少引线穿过其他文字。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。 绑定到区间特征的避让标签可在声明的圈内或圈外区域汇总。括线上的短刻线对应各个成员，共用文字注明成员数量。位置导出逐项保留特征身份与源锚点，并以 `collective_id`、`collective_size` 和 `collective_label` 标识汇总标签。若允许的各侧均有特征、轴标签或骨架挡住括线，则各成员仍单独标注。",
+      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n2. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n3. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n4. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n分段特征的中点按实际占据的区间计算，跨越圆形原点的特征根据分段顺序定位。\n\n圆图中位于序列圆环外侧的特征文字默认使用粗体。显式设置或映射 fontface 时以用户设置为准。 带底色的圈外标签会显示描边，包括使用固定策略摆放在圈外的标签。\n\n邻近的圈内注释可共同调整沿弧位置和轨道，以减少引线穿过其他文字。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。 绑定到区间特征的避让标签可在声明的圈内或圈外区域汇总。括线上的短刻线对应各个成员，共用文字注明成员数量。位置导出逐项保留特征身份与源锚点，并以 `collective_id`、`collective_size` 和 `collective_label` 标识汇总标签。若允许的各侧均有特征、轴标签或骨架挡住括线，则各成员仍单独标注。",
       "errors": "- anchor_layer 未知、类型不符或存在依赖循环。\n\n- 绑定时 stat 非 identity 或 position 非 NULL。\n\n- 显式标签身份无法匹配或匹配不唯一；head/tail 没有可靠 strand。",
       "roles": [
         "独立标签所需的源区间；绑定标签从目标实体获取，显式表中的重复字段须一致。",
@@ -1304,7 +1304,7 @@
         }
       ],
       "value": "一个文字与可选引线的标签层；保留每条文字与目标实体的关联及排版状态，不改变目标图层。",
-      "details": "1. 默认展开为 geom_feature_label(anchor=\"middle\", label_layout=layout_label_fixed(orientation = \"horizontal\"), ...)；其他公共参数保持母函数合同。 gene 名称不触发数据过滤或自动填色。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n圆图中位于序列圆环外侧的特征文字默认使用粗体。显式设置或映射 fontface 时以用户设置为准。 带底色的圈外标签会显示描边，包括使用固定策略摆放在圈外的标签。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
+      "details": "1. 默认展开为 geom_feature_label(anchor=\"middle\", label_layout=layout_label_fixed(orientation = \"horizontal\"), ...)；其他公共参数保持母函数合同。 gene 名称不触发数据过滤或自动填色。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n圆图中位于序列圆环外侧的特征文字默认使用粗体。显式设置或映射 fontface 时以用户设置为准。 带底色的圈外标签会显示描边，包括使用固定策略摆放在圈外的标签。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
       "errors": "- anchor_layer 未知、类型不符或存在依赖循环。\n\n- 绑定时 stat 非 identity 或 position 非 NULL。\n\n- 显式标签身份无法匹配或匹配不唯一；head/tail 没有可靠 strand。",
       "roles": [
         "独立标签所需的源区间；绑定标签从目标实体获取，显式表中的重复字段须一致。",
@@ -1381,7 +1381,7 @@
         }
       ],
       "value": "一个文字与可选引线的标签层；保留每条文字与目标实体的关联及排版状态，不改变目标图层。",
-      "details": "1. 默认展开为 geom_feature_label(anchor=\"head\", label_layout=layout_label_fixed(), ...)；其他公共参数保持母函数合同。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n6. head 表示引物 3′ 方向端；未提供方向时必须改用明确的 start/end 或补齐可靠来源，不默认为正链。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
+      "details": "1. 默认展开为 geom_feature_label(anchor=\"head\", label_layout=layout_label_fixed(), ...)；其他公共参数保持母函数合同。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. 目标 Stat 后没有唯一意义的原始字段不被随意取第一条保留；标签需使用目标真实输出字段，或显式准备带目标实体身份的标签表。\n\n4. 标签 data 子集只选择哪些文字显示，不重新计算目标 feature 的分道、厚度和源端点。\n\n5. 同一目标实体在多个显示窗口出现时，标签按目标实例逐一锚定；需选择部分实例时显式提供 instance_id。\n\n6. head 表示引物 3′ 方向端；未提供方向时必须改用明确的 start/end 或补齐可靠来源，不默认为正链。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。",
       "errors": "- anchor_layer 未知、类型不符或存在依赖循环。\n\n- 绑定时 stat 非 identity 或 position 非 NULL。\n\n- 显式标签身份无法匹配或匹配不唯一；head/tail 没有可靠 strand。",
       "roles": [
         "独立标签所需的源区间；绑定标签从目标实体获取，显式表中的重复字段须一致。",
@@ -1588,7 +1588,7 @@
         }
       ],
       "value": "点位标签层，返回文字、可选引线及与 site_id 的关联。",
-      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n2. 锚点是规范 pos 或目标 site 层的可见符号锚点；不把 cut_top/cut_bottom 的残基间边界无说明地转换成整数残基。\n\n3. 默认读取规范 label 列，或显式 aes(label=...)。不会依次猜 enzyme/name/product，也不根据“唯一酶”自动加粗。\n\n4. 来源和文字独立，隐藏文字不会删除点位；label_layout 不改变切口边界。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。\n\n普通位点标签使用从 1 开始的 `pos`。绑定切口图层时采用 `cut_top`，顶链边界缺失时采用 `cut_bottom`。位置导出的源锚点记录碱基间坐标及 `coordinate_type = \"interbase\"`。",
+      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n2. 锚点是规范 pos 或目标 site 层的可见符号锚点；不把 cut_top/cut_bottom 的残基间边界无说明地转换成整数残基。\n\n3. 默认读取规范 label 列，或显式 aes(label=...)。不会依次猜 enzyme/name/product，也不根据“唯一酶”自动加粗。\n\n4. 来源和文字独立，隐藏文字不会删除点位；label_layout 不改变切口边界。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。\n\n普通位点标签使用从 1 开始的 `pos`。绑定切口图层时采用 `cut_top`，顶链边界缺失时采用 `cut_bottom`。位置导出的源锚点记录碱基间坐标及 `coordinate_type = \"interbase\"`。",
       "errors": "- 绑定层不存在或不属于 site 家族；身份匹配歧义。\n\n- 绑定时额外指定 Position 或非 identity Stat。",
       "roles": [
         "独立点位标签的来源位置；绑定时由目标提供。",
@@ -1649,7 +1649,7 @@
         }
       ],
       "value": "一个点连接层；每条路径保留两端源点与 link_id。",
-      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。",
+      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。",
       "errors": "- 缺少 qpos/spos；仅提供 HSP 区间却未选择点代表。\n\n- 未知端点参考或位置超界；不兼容 Stat/Position/route。",
       "roles": [
         "两端参考身份；两者都必须在权威参考中存在。",
@@ -1725,7 +1725,7 @@
         }
       ],
       "value": "一个区间关系层，含真实来源前沿、可选统计成员与绘制路径；样式不改变区间端点。",
-      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n5. solid 的 fill 不自动取 pident。endpoint 两个颜色角色分别对应 q/s 端；共域可用普通 scale_fill_* 的 aesthetics=c(\"fill_from\",\"fill_to\")，需要独立域时显式指定。\n\n6. tip 是绘制装饰，不产生新的源残基或真实比对端点；导出把它与来源前沿分别标记。\n\n7. 聚合关系的导出必须保留来源成员与聚合性质；一个宽带不能被错误解释为整个带内每个碱基均已比对。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n连带间隙和轮廓避障只改变绘制前沿，源区间保留原值。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。",
+      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n5. solid 的 fill 不自动取 pident。endpoint 两个颜色角色分别对应 q/s 端；共域可用普通 scale_fill_* 的 aesthetics=c(\"fill_from\",\"fill_to\")，需要独立域时显式指定。\n\n6. tip 是绘制装饰，不产生新的源残基或真实比对端点；导出把它与来源前沿分别标记。\n\n7. 聚合关系的导出必须保留来源成员与聚合性质；一个宽带不能被错误解释为整个带内每个碱基均已比对。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n连带间隙和轮廓避障只改变绘制前沿，源区间保留原值。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。",
       "errors": "- 缺失或无效区间前沿/来源单位。\n\n- 同时使用 solid fill 与 endpoint 通道；未定义端点颜色域。\n\n- tip_length 在 tip=\"none\" 时显式给定；不兼容路由参数或统计输出。",
       "roles": [
         "两端参考与一基闭区间，源身份和完整前沿必须保留。",
@@ -1736,7 +1736,7 @@
       ],
       "example_setup": ""
     },
-    "geom_alignment_segment": {
+    "geom_dotplot_segment": {
       "title": "在双参考轴中绘制 HSP 线段",
       "intro": "将一条 HSP 的 q/s 两端区间映射到 Dotplot 的两个参考轴，表达区间对应方向。它不绘制真实字符，不从端点之间推断逐碱基比对。\n\n每条报告的比对画成一段线。两段线重叠时可能看起来只有一笔，要统计匹配数时应回到输入记录。",
       "arguments": [
@@ -1790,6 +1790,61 @@
         "线条视觉映射。"
       ],
       "example_setup": "一行数据画一条局部比对线段。两行的查询端都在正链，目标端链向不同，所以两段线的倾斜方向不同。"
+    },
+    "geom_dotplot_point": {
+      "title": "在点图上标出一对位置",
+      "intro": "在查询位置与对应目标位置的交点画一个点。每行可表示相同的一个字母、共同短词的两个起点，或其他明确给出的配对位置。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "用 `aes()` 指定局部映射。默认 `NULL` 表示本层没有新增映射。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "每行给出一次观测，包含 `qaccver`、`qpos`、`saccver` 和 `spos`。也可传入返回这些列的函数。"
+        },
+        {
+          "format": "identity",
+          "description": "使用 identity 统计变换绘制每一对输入位置。"
+        },
+        {
+          "format": "identity",
+          "description": "使用 identity 位置调整，将两个来源位置保留在各自的轴上。"
+        },
+        {
+          "format": "具名参数",
+          "description": "可设置 colour、alpha、linewidth 和 linetype 等固定线条样式。"
+        },
+        {
+          "format": "logical",
+          "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
+        },
+        {
+          "format": "logical / 具名逻辑向量",
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+        },
+        {
+          "format": "logical",
+          "description": "TRUE 合并图级 aes；FALSE 仅使用局部 aes 和该 Geom 公开的规范角色默认。即使显式给 data，默认也仍然继承映射；缺列不自动从参考表连接补齐。"
+        },
+        {
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "默认自动分配图内 ID。可使用唯一名称显式引用该图层。"
+        }
+      ],
+      "value": "可添加到点图的 ggplot2 点图层。",
+      "details": "位置从 1 开始，须为所给参考序列范围内的整数。同一个词从不同位置出现时，每对起点都可以成为一个点。请在准备数据时选定匹配规则，图层按输入每行画一个点。两轴的顺序与显示方向由 `layout_dotplot()` 控制。",
+      "errors": "使用 `coord_dotplot()`，并在两轴上提供参考长度和有效位置。",
+      "roles": [
+        "查询序列与目标序列的标识，分别对应横轴和纵轴。",
+        "匹配的来源位置，在各自参考上从 1 开始计数。",
+        "可映射观测表中的列，也可设定固定的点样式。"
+      ],
+      "example_setup": "两条示例序列各有四个字母。相同的字母共形成四对位置，点的颜色表示产生匹配的字母。"
     },
     "geom_residue": {
       "title": "沿序列骨架绘制字母与色块",
@@ -1888,15 +1943,18 @@
       "roles": [
         "由当前坐标系将 `accver` 和 `pos` 投影到序列骨架。",
         "来自 `letter` 的实际字符。",
-        "色块的填色。只有一种字母表时默认按 `letter` 配色，显式填色及填色标度优先。",
+        "色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
         "格内图形的不透明度，从 0（透明）到 1（不透明）。",
         "字母的颜色、物理字号、字体、字形及行高。"
       ],
-      "example_setup": "长度为 4 的参考表决定圆周的范围，另一张表分别把 A、C、G、T 定位在圆上。",
+      "example_setup": "先沿圆环读出 32 个碱基，再用三条各长 12 个碱基的短序列观察其他坐标。",
       "example_steps": [
-        "绘图前核对四个位置。序列全长与实际字母来自两张独立的表。",
-        "从第 1 位出发，沿圆周依次找到四个标记位置。"
+        "沿圆环读出全部 32 个碱基。",
+        "在弦图中分别沿三段圆弧阅读。",
+        "沿平行的三行比较字母。",
+        "分别沿三条辐条阅读序列。",
+        "沿带子从 A 的第 3–6 位找到 B 的第 1–4 位。两端都可以读到 GTAC。"
       ]
     },
     "geom_residue_text": {
@@ -1988,16 +2046,12 @@
       "roles": [
         "由当前坐标系将 `accver` 和 `pos` 投影到序列骨架。",
         "来自 `letter` 的实际字符。",
-        "色块的填色。只有一种字母表时默认按 `letter` 配色，显式填色及填色标度优先。",
+        "色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
         "格内图形的不透明度，从 0（透明）到 1（不透明）。",
         "字母的颜色、物理字号、字体、字形及行高。"
       ],
-      "example_setup": "长度为 4 的参考表决定圆周的范围，另一张表分别把 A、C、G、T 定位在圆上。",
-      "example_steps": [
-        "绘图前核对四个位置。序列全长与实际字母来自两张独立的表。",
-        "从第 1 位出发，沿圆周依次找到四个标记位置。"
-      ]
+      "example_setup": "一个具名 DNA 字符串提供 16 个观测位置。"
     },
     "geom_residue_tile": {
       "title": "沿序列骨架显示逐位色块",
@@ -2081,15 +2135,11 @@
       "roles": [
         "由当前坐标系将 `accver` 和 `pos` 投影到序列骨架。",
         "来自 `letter` 的实际字符。",
-        "色块的填色。只有一种字母表时默认按 `letter` 配色，显式填色及填色标度优先。",
+        "色块默认按字母使用 ggplot2 离散配色。可指定填色值或添加填色标度。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
         "格内图形的不透明度，从 0（透明）到 1（不透明）。"
       ],
-      "example_setup": "长度为 4 的参考表决定圆周的范围，另一张表分别把 A、C、G、T 定位在圆上。",
-      "example_steps": [
-        "绘图前核对四个位置。序列全长与实际字母来自两张独立的表。",
-        "从第 1 位出发，沿圆周依次找到四个标记位置。"
-      ]
+      "example_setup": "一个具名 DNA 字符串提供 16 个观测位置。"
     },
     "geom_alignment": {
       "title": "绘制比对字符网格",
@@ -2105,11 +2155,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "默认的 `NULL` 继承主图的比对表。每行写明序列名（`accver`）、比对列（`col`）、字母或空位（`letter`）和来源位置（`pos`）。也可提供数据框或返回数据框的函数，选取本图层需要展示的格子。",
-          "in_prose": [
-            "format",
-            "default"
-          ]
+          "description": "默认使用图中的比对表，也可另行提供。完整正向片段使用 `accver`、`col`、`letter` 和 `alphabet`。截取窗口或映射到基因组坐标时须保留来源位置 `pos`。"
         },
         {
           "format": "character(1)",
@@ -2183,12 +2229,12 @@
         }
       ],
       "value": "绘制比对字母或色块的 ggplot2 图层。",
-      "details": "在 AC-G 中，第 3 个比对列是空位，第 4 列的 G 对应来源序列的第 3 个碱基。比对坐标系确保各行逐列对齐，换行时仍对齐同一批列。",
+      "details": "在 AC-G 中，第 3 个比对列是空位，第 4 列的 G 对应来源序列的第 3 个碱基。比对坐标系确保各行逐列对齐，换行时仍对齐同一批列。 对于完整的正向片段，提供 `accver`、`col`、`letter` 和 `alphabet` 即可，来源位置会跳过空位逐字计数。截取窗口或登记基因组来源时保留 `pos`。叠加 `geom_alignment_conservation()` 可比较每列最常见字母所占的比例。色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
       "errors": "请传入已比对的字符表。若只有单条参考上的位置及相应字母，可使用骨架残基图层。换行宽度在 `coord_alignment()` 中指定。",
       "roles": [
         "比对列与序列行分别来自 `col` 和 `accver`。",
         "来自 `letter` 的实际字符。",
-        "色块的填色。只有一种字母表时默认按 `letter` 配色，显式填色及填色标度优先。",
+        "色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
         "格内图形的不透明度，从 0（透明）到 1（不透明）。",
         "字母的颜色、物理字号、字体、字形及行高。"
@@ -2250,7 +2296,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n2. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n3. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n4. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n5. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n6. point: Stat=identity；Position=identity。有效参数：size=1.5 mm、shape=19、stroke=0.5；shape 使用普通点符号字典。colour/alpha 可用；fill 仅支持有填充内部的点形状。\n\n7. line: Stat=identity；Position=identity。有效参数：linewidth=0.5、lineend=\"butt\"（butt/round/square）、linejoin=\"round\"、closed=FALSE。closed=TRUE 仅对连续闭合参考的同一组合法；不得跨 NA、窗口、样本和不同参考封口。fill 不适用。\n\n8. path: Stat=identity；Position=identity。有效参数同 line；输入顺序是路径合同，Stat 重排时以其输出顺序为准。closed=FALSE 默认，不跨 NA 或组边界连线；fill 不适用。\n\n9. step: Stat=identity；Position=identity。有效参数：direction=\"hv\"（hv/vh/mid）、linewidth=0.5、lineend=\"butt\"；组内先按源 x 排序。mid 的跳变在相邻源点中间；闭合或填充不适用。\n\n10. col: Stat=identity；Position=stack。有效参数：width=NULL（源单位；NULL 用 0.9 倍组内最小正 x 间距）、baseline=0（原数值单位）、just=0.5、colour=NA、fill=\"grey60\"、linewidth=0.3、alpha=1。只有一个独立 x 时默认 width=1 源单位。默认 Position 为 stack；不想堆叠时明确 identity。\n\n11. bar: Stat=count；Position=stack。有效几何参数同 col；默认 Stat=count，y 为 after_stat(count)，不能同时显式映射输入 y。权重用 aes(weight=...)。需要输入 y 的现成高度时使用 col 或显式 identity Stat。\n\n12. area: Stat=identity；Position=stack。有效参数：baseline=0（原 y 单位）、fill=\"grey60\"、colour=NA、alpha=1、linewidth=0.3、outline=\"upper\"（upper/both/full）。默认 Position=stack；不跨缺失数据段、窗口或参考填充。不能通过 closed 连接不同来源组。\n\n13. tile: Stat=identity；Position=identity。有效参数：width=NULL（源单位）、height=NULL（原 y 单位），NULL 分别用各轴最小正间距的 0.9 倍，单一坐标值时用该轴 1 单位；fill=\"grey60\"、colour=NA、linewidth=0.2、alpha=1。width/height 不能是轨带物理 mm。\n\n14. interval: Stat=identity；Position=identity。有效参数：fill=\"grey60\"、colour=NA、linewidth=0.2、alpha=1；物理全高来自 layout_track。只接受不依赖 y 的 Position，本版 identity。显式 y/ymin/ymax/height/baseline 报错；图级继承的不适用 y 提示后不用于本层，不改变几何身份。",
+      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n2. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n3. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n4. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n5. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n6. point: Stat=identity；Position=identity。有效参数：size=1.5 mm、shape=19、stroke=0.5；shape 使用普通点符号字典。colour/alpha 可用；fill 仅支持有填充内部的点形状。\n\n7. line: Stat=identity；Position=identity。有效参数：linewidth=0.5、lineend=\"butt\"（butt/round/square）、linejoin=\"round\"、closed=FALSE。closed=TRUE 仅对连续闭合参考的同一组合法；不得跨 NA、窗口、样本和不同参考封口。fill 不适用。\n\n8. path: Stat=identity；Position=identity。有效参数同 line；输入顺序是路径合同，Stat 重排时以其输出顺序为准。closed=FALSE 默认，不跨 NA 或组边界连线；fill 不适用。\n\n9. step: Stat=identity；Position=identity。有效参数：direction=\"hv\"（hv/vh/mid）、linewidth=0.5、lineend=\"butt\"；组内先按源 x 排序。mid 的跳变在相邻源点中间；闭合或填充不适用。\n\n10. col: Stat=identity；Position=stack。有效参数：width=NULL（源单位；NULL 用 0.9 倍组内最小正 x 间距）、baseline=0（原数值单位）、just=0.5、colour=NA、fill=\"grey60\"、linewidth=0.3、alpha=1。只有一个独立 x 时默认 width=1 源单位。默认 Position 为 stack；不想堆叠时明确 identity。\n\n11. bar: Stat=count；Position=stack。有效几何参数同 col；默认 Stat=count，y 为 after_stat(count)，不能同时显式映射输入 y。权重用 aes(weight=...)。需要输入 y 的现成高度时使用 col 或显式 identity Stat。\n\n12. area: Stat=identity；Position=stack。有效参数：baseline=0（原 y 单位）、fill=\"grey60\"、colour=NA、alpha=1、linewidth=0.3、outline=\"upper\"（upper/both/full）。默认 Position=stack；不跨缺失数据段、窗口或参考填充。不能通过 closed 连接不同来源组。\n\n13. tile: Stat=identity；Position=identity。有效参数：width=NULL（源单位）、height=NULL（原 y 单位），NULL 分别用各轴最小正间距的 0.9 倍，单一坐标值时用该轴 1 单位；fill=\"grey60\"、colour=NA、linewidth=0.2、alpha=1。width/height 不能是轨带物理 mm。\n\n14. interval: Stat=identity；Position=identity。有效参数：fill=\"grey60\"、colour=NA、linewidth=0.2、alpha=1；物理全高来自 layout_track。只接受不依赖 y 的 Position，本版 identity。显式 y/ymin/ymax/height/baseline 报错；图级继承的不适用 y 提示后不用于本层，不改变几何身份。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需参考身份。",
@@ -2312,7 +2358,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"point\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：size=1.5 mm、shape=19、stroke=0.5；shape 使用普通点符号字典。colour/alpha 可用；fill 仅支持有填充内部的点形状。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"point\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：size=1.5 mm、shape=19、stroke=0.5；shape 使用普通点符号字典。colour/alpha 可用；fill 仅支持有填充内部的点形状。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需参考身份。",
@@ -2373,7 +2419,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"line\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：linewidth=0.5、lineend=\"butt\"（butt/round/square）、linejoin=\"round\"、closed=FALSE。closed=TRUE 仅对连续闭合参考的同一组合法；不得跨 NA、窗口、样本和不同参考封口。fill 不适用。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"line\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：linewidth=0.5、lineend=\"butt\"（butt/round/square）、linejoin=\"round\"、closed=FALSE。closed=TRUE 仅对连续闭合参考的同一组合法；不得跨 NA、窗口、样本和不同参考封口。fill 不适用。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需参考身份。",
@@ -2434,7 +2480,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"path\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数同 line；输入顺序是路径合同，Stat 重排时以其输出顺序为准。closed=FALSE 默认，不跨 NA 或组边界连线；fill 不适用。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"path\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数同 line；输入顺序是路径合同，Stat 重排时以其输出顺序为准。closed=FALSE 默认，不跨 NA 或组边界连线；fill 不适用。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需参考身份。",
@@ -2495,7 +2541,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"step\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：direction=\"hv\"（hv/vh/mid）、linewidth=0.5、lineend=\"butt\"；组内先按源 x 排序。mid 的跳变在相邻源点中间；闭合或填充不适用。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"step\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：direction=\"hv\"（hv/vh/mid）、linewidth=0.5、lineend=\"butt\"；组内先按源 x 排序。mid 的跳变在相邻源点中间；闭合或填充不适用。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需参考身份。",
@@ -2556,7 +2602,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"col\", stat=\"identity\", position=\"stack\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：width=NULL（源单位；NULL 用 0.9 倍组内最小正 x 间距）、baseline=0（原数值单位）、just=0.5、colour=NA、fill=\"grey60\"、linewidth=0.3、alpha=1。只有一个独立 x 时默认 width=1 源单位。默认 Position 为 stack；不想堆叠时明确 identity。\n\n8. stat_coverage() 默认 Position=identity；若通过 geom_track_col(stat=\"coverage\") 使用同一统计，本快捷式仍默认 stack。要求等价结果时明确 position=\"identity\"。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"col\", stat=\"identity\", position=\"stack\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：width=NULL（源单位；NULL 用 0.9 倍组内最小正 x 间距）、baseline=0（原数值单位）、just=0.5、colour=NA、fill=\"grey60\"、linewidth=0.3、alpha=1。只有一个独立 x 时默认 width=1 源单位。默认 Position 为 stack；不想堆叠时明确 identity。\n\n8. stat_coverage() 默认 Position=identity；若通过 geom_track_col(stat=\"coverage\") 使用同一统计，本快捷式仍默认 stack。要求等价结果时明确 position=\"identity\"。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需参考身份。",
@@ -2617,7 +2663,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"bar\", stat=\"count\", position=\"stack\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效几何参数同 col；默认 Stat=count，y 为 after_stat(count)，不能同时显式映射输入 y。权重用 aes(weight=...)。需要输入 y 的现成高度时使用 col 或显式 identity Stat。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"bar\", stat=\"count\", position=\"stack\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效几何参数同 col；默认 Stat=count，y 为 after_stat(count)，不能同时显式映射输入 y。权重用 aes(weight=...)。需要输入 y 的现成高度时使用 col 或显式 identity Stat。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "参考与计数位置；x 默认 pos。",
@@ -2678,7 +2724,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"area\", stat=\"identity\", position=\"stack\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：baseline=0（原 y 单位）、fill=\"grey60\"、colour=NA、alpha=1、linewidth=0.3、outline=\"upper\"（upper/both/full）。默认 Position=stack；不跨缺失数据段、窗口或参考填充。不能通过 closed 连接不同来源组。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"area\", stat=\"identity\", position=\"stack\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：baseline=0（原 y 单位）、fill=\"grey60\"、colour=NA、alpha=1、linewidth=0.3、outline=\"upper\"（upper/both/full）。默认 Position=stack；不跨缺失数据段、窗口或参考填充。不能通过 closed 连接不同来源组。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需参考身份。",
@@ -2739,7 +2785,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"tile\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：width=NULL（源单位）、height=NULL（原 y 单位），NULL 分别用各轴最小正间距的 0.9 倍，单一坐标值时用该轴 1 单位；fill=\"grey60\"、colour=NA、linewidth=0.2、alpha=1。width/height 不能是轨带物理 mm。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"tile\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：width=NULL（源单位）、height=NULL（原 y 单位），NULL 分别用各轴最小正间距的 0.9 倍，单一坐标值时用该轴 1 单位；fill=\"grey60\"、colour=NA、linewidth=0.2、alpha=1。width/height 不能是轨带物理 mm。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需参考身份。",
@@ -2800,7 +2846,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"interval\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_alignment_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：fill=\"grey60\"、colour=NA、linewidth=0.2、alpha=1；物理全高来自 layout_track。只接受不依赖 y 的 Position，本版 identity。显式 y/ymin/ymax/height/baseline 报错；图级继承的不适用 y 提示后不用于本层，不改变几何身份。\n\n8. 与同带折线叠加时只提供背景区间，不扩展折线 y 域；没有任何数值层时，该带不单独产生数值轴。",
+      "details": "1. 默认严格展开为 geom_track(geom=\"interval\", stat=\"identity\", position=\"identity\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：fill=\"grey60\"、colour=NA、linewidth=0.2、alpha=1；物理全高来自 layout_track。只接受不依赖 y 的 Position，本版 identity。显式 y/ymin/ymax/height/baseline 报错；图级继承的不适用 y 提示后不用于本层，不改变几何身份。\n\n8. 与同带折线叠加时只提供背景区间，不扩展折线 y 域；没有任何数值层时，该带不单独产生数值轴。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需源区间合同；不需要 x/y 数值高度。",
@@ -3526,7 +3572,7 @@
         }
       ],
       "value": "长 data.frame：accver、col、source_accver、pos、letter、is_gap、strand、alphabet、sequence_unit、source_verified；转换来源可由 data_report() 查询。",
-      "details": "提供等宽的已比对字符串或受支持的比对对象。有 `source_data` 时，每个非空位字符映射到声明的参考和链。省略时，各输入片段内的非空位字符从 1 编号（`source_scope = \"fragment\"`）。空位保留比对列号，没有对应的源残基。",
+      "details": "以具名字符向量或含 `accver`、`sequence` 的表格提供等宽的已比对字符串。有 `source_data` 时，每个非空位字符映射到声明的参考和链。省略时，各输入片段内的非空位字符从 1 编号（`source_scope = \"fragment\"`）。空位保留比对列号，没有对应的源残基。转换结果同时给出算出的来源位置和空位标记，便于核对和截取窗口。手写完整正向片段的表时可省略这两列。",
       "errors": "- 不等长对齐、全 gap 行、不合法字母、来源坐标冲突，或循环来源未给完整长度。",
       "roles": [],
       "example_setup": "对照 letter 和 is_gap 两列，找出这段四列比对中的缺口。"
@@ -6202,6 +6248,66 @@
       "errors": "使用不同的设备或尺寸时需要重新测量。",
       "roles": [],
       "example_setup": "按 6 × 4 英寸测量一次绘图，再从这份结果中读取设备状态和几何指标。"
+    },
+    "geom_alignment_conservation": {
+      "title": "在字母网格上方读取各列的保守度",
+      "intro": "柱子越高，表示在这一列读到同一字母的序列越多。把柱子加在字符网格上方，便于找到差异集中的列。",
+      "value": "与字母网格共用列位置的柱形图层。",
+      "details": "每列取出现最多的非空位字母，用其个数除以序列行数。例如 A、A、空位对应三分之二高的柱子。全为空位时柱高为零。统计合并大小写，简并符号按其原字符计数。折行后每组网格都有一行柱子。",
+      "errors": "选中的每一列都需要各条序列的一个字母或空位。使用 coord_alignment() 绘制。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "可映射计算结果，例如 `aes(alpha = after_stat(conservation))`。柱子若使用固定外观，在 `aes()` 外直接设值。"
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "默认读取图中的比对，也可提供各行列完整的窗口。"
+        },
+        {
+          "format": "具名参数",
+          "description": "设置柱子的填充、边框或透明度。"
+        },
+        {
+          "format": "logical",
+          "description": "设为 TRUE 时静默移除映射外观缺失的行。"
+        },
+        {
+          "format": "logical",
+          "description": "选择是否显示柱子映射属性的图例。"
+        },
+        {
+          "format": "logical",
+          "description": "选择是否继承图级映射。"
+        },
+        {
+          "format": "auto_id() / character",
+          "description": "选择图层标识。"
+        }
+      ],
+      "roles": [
+        "这一列含有最常见非空位字母的序列比例。"
+      ],
+      "example_setup": "前五列和后四列分作两组。找到较矮的柱子，向下阅读对应列的字母和空位。"
+    },
+    "as_ggchord_residues": {
+      "title": "将序列字符串展开为骨架残基表",
+      "intro": "给每个字符串指定参考名。转换结果把字母放在各自的位置，可直接交给骨架残基图层。",
+      "value": "含 `accver`、`pos`、`letter` 和 `alphabet` 的数据框。",
+      "details": "完整字符串从 1 起算。若只提供片段，在输入表的 `start` 写入其首位的来源坐标。不同字符串可以不等长，字母保留原大小写。",
+      "errors": "名称须唯一，字符串由声明字母表中的非空位字符组成。含空位的已比对字符串交给 as_ggchord_alignment()。",
+      "arguments": [
+        {
+          "format": "character / data.frame",
+          "description": "具名字符串，或包含 `accver`、`sequence` 及可选 `start` 的表格。"
+        },
+        {
+          "format": "character",
+          "description": "指定这批记录使用 DNA、RNA 或 AA 字母表。"
+        }
+      ],
+      "roles": [],
+      "example_setup": "两个片段分别从各自参考的第 11 位和第 28 位开始。"
     }
   },
   "families": {
@@ -6225,7 +6331,8 @@
     "geom_feature_label": "特征、位点与切口标签",
     "geom_link_line": "源位置之间的点连接",
     "geom_link_ribbon": "源区间之间的连带",
-    "geom_alignment_segment": "比对线段",
+    "geom_dotplot_segment": "比对线段",
+    "geom_dotplot_point": "点图匹配位置",
     "geom_residue": "骨架上的残基",
     "geom_alignment": "比对字符网格",
     "geom_track": "数值轨道图层",
@@ -6264,7 +6371,8 @@
     "pal_ggchord": "类别、比对一致性、信号与残基色板",
     "scale_colour_ggchord": "类别、比对一致性与信号的线色和填色标度",
     "fusion_magnify_auto": "按源区间放大",
-    "layout_annotations": "视图内的注释布局"
+    "layout_annotations": "视图内的注释布局",
+    "geom_alignment_conservation": "比对列的保守度"
   },
   "articles": {
     "geom_seq": {
@@ -6538,7 +6646,7 @@
     },
     "geom_residue": {
       "intro": "沿参考序列绘制一张独立数据表中记录的残基。将各条参考的名称与全长交给 `ggchord()`，再加上 `geom_seq()` 和残基图层。",
-      "details": "参考表写 `accver` 和 `length`。图层另收一张写有 `accver`、`pos`、`letter` 和 `alphabet` 的表，只标一段时可只提供这一段的字母。每个可见副本按自己的路径和窗口放置字母。反转视图时，字母随位置移动。可用 `instance_id` 选择某个副本。\n\n弦图、单序列圆图、共线性图、径向图与桑基图都具备序列骨架。若需将多行序列的比对列上下对齐，用 `as_ggchord_alignment()` 整理已经对齐的字符串，再以 `geom_alignment()` 绘制。\n\n只需显示字母时可用 `geom_residue_text()`，只需色块时用 `geom_residue_tile()`。文字能否容纳取决于导出尺寸下的可用空间，`overflow` 可以让图层改画色块、隐藏字母或报告错误。",
+      "details": "参考表写 `accver` 和 `length`。图层另收一张写有 `accver`、`pos`、`letter` 和 `alphabet` 的表，只标一段时可只提供这一段的字母。每个可见副本按自己的路径和窗口放置字母。反转视图时，字母随位置移动。可用 `instance_id` 选择某个副本。\n\n弦图、单序列圆图、共线性图、径向图与桑基图都具备序列骨架。若需将多行序列的比对列上下对齐，用 `as_ggchord_alignment()` 整理已经对齐的字符串，再以 `geom_alignment()` 绘制。\n\n只需显示字母时可用 `geom_residue_text()`，只需色块时用 `geom_residue_tile()`。文字能否容纳取决于导出尺寸下的可用空间，`overflow` 可以让图层改画色块、隐藏字母或报告错误。\n\n已有无空位的完整序列或片段时，将具名字符串或片段表交给 `as_ggchord_residues()`。色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
       "value": "沿 ggchord 序列路径定位的 ggplot2 图层。"
     },
     "layout_label_fixed": {
@@ -6568,7 +6676,7 @@
     },
     "as_ggchord_seq": {
       "intro": "将参考、特征、关系或比对字符转换为 ggchord 数据。\n\n先问一行表示什么。整条参考需要全长，区间需要在一条参考上的边界，连接则要说明两端各属于哪条参考。",
-      "details": "按输入角色选择入口。参考登记标识及长度，特征记录参考及区间或位点，关系记录两端，比对保留字符所在列。提供可靠来源时，比对列可回查源位置。",
+      "details": "按输入角色选择入口。参考登记标识及长度，特征记录参考及区间或位点，关系记录两端，比对保留字符所在列。提供可靠来源时，比对列可回查源位置。无空位字符串通过 `as_ggchord_residues()` 转换为骨架上的残基。",
       "value": "返回采用 ggchord 字段约定的相应数据表。"
     },
     "validate_ggchord_data": {
@@ -6578,7 +6686,7 @@
     },
     "filter_ggchord_links": {
       "intro": "筛选、去重、合并或派生关系记录。\n\n去掉一条重复记录与把两个重叠匹配合起来，回答的问题不同。要解释一条合并后的带，先看哪些原始记录参与了合并。",
-      "details": "按记录字段筛选连接，或对每组重复记录保留一个代表。保留行携带各自的来源成员。`data_report()` 的 changes 部分记录删除行，去重时还记录其对应的代表行。\n\n相近区间可按两端相容的方向合并，也可按两条参考上的区间中点分箱。输出范围携带原始观测数 `n_members`、成员标识 `source_members` 和汇总标记 `is_summary`。有来源位置时，`source_member_locations` 能区分不同文件中的同号行。再次处理已有汇总时，即使它单独占一个箱，也会保留成员及汇总标记。用 `geom_link_ribbon()` 显示汇总范围，用 `geom_alignment_segment()` 绘制原始 HSP。\n\n若输入是已知的簇成员和参考配对，可用 `link_ggchord_clusters()` 派生连接。",
+      "details": "按记录字段筛选连接，或对每组重复记录保留一个代表。保留行携带各自的来源成员。`data_report()` 的 changes 部分记录删除行，去重时还记录其对应的代表行。\n\n相近区间可按两端相容的方向合并，也可按两条参考上的区间中点分箱。输出范围携带原始观测数 `n_members`、成员标识 `source_members` 和汇总标记 `is_summary`。有来源位置时，`source_member_locations` 能区分不同文件中的同号行。再次处理已有汇总时，即使它单独占一个箱，也会保留成员及汇总标记。用 `geom_link_ribbon()` 显示汇总范围，用 `geom_dotplot_segment()` 绘制原始 HSP。\n\n若输入是已知的簇成员和参考配对，可用 `link_ggchord_clusters()` 派生连接。",
       "value": "返回关系表，包含各项操作对应的结果字段及来源。"
     },
     "find_ggchord_loci": {

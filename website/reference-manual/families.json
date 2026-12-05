@@ -77,8 +77,11 @@
     "stat_link_bundle",
     "stat_link_density"
   ],
-  "geom_alignment_segment": [
-    "geom_alignment_segment"
+  "geom_dotplot_segment": [
+    "geom_dotplot_segment"
+  ],
+  "geom_dotplot_point": [
+    "geom_dotplot_point"
   ],
   "geom_residue": [
     "geom_residue",
@@ -151,7 +154,8 @@
     "as_ggchord_seq",
     "as_ggchord_feature",
     "as_ggchord_link",
-    "as_ggchord_alignment"
+    "as_ggchord_alignment",
+    "as_ggchord_residues"
   ],
   "validate_ggchord_data": [
     "validate_ggchord_data",
@@ -276,5 +280,8 @@
   ],
   "layout_annotations": [
     "layout_annotations"
+  ],
+  "geom_alignment_conservation": [
+    "geom_alignment_conservation"
   ]
 }

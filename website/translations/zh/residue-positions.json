@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7b5265668eea3d3a493430741601d0ea7bfd4255c70ae07b4aa99730cf91ad30",
+  "source_sha256": "d43aef43362a03b3f1dbcefeb66f30931d5a9887ea19f6cf8a61796d64548fd2",
   "blocks": {
     "0": {
       "source_sha256": "ae6dfc850e4296425c163e802878dc6dc3705670eaff7a4d201d43beda257193",
@@ -17,9 +17,9 @@
       "translation": "下面两行序列仅摘录随包比对的第 338–348 列。代码读取完整文件，显示第一行序列的第 341–345 列。第 343 列为缺口，没有来源位置；第 344 列的 T 对应该片段第 343 个碱基。\n"
     },
     "5": {
-      "source_sha256": "108fe1bb25b93900c645ca8253eac8bb97c1d889f88c6221787ed357d63f3715",
+      "source_sha256": "84f6ef2d321daf3dc80031fd1ab546ff41abf8f8867ac529531bc7b1709f9d6d",
       "status": "reviewed",
-      "translation": "文件提供的是已经对齐的片段。缺少基因组起点和链向时，读取结果标注 `source_scope = \"fragment\"`。在比对网格中，空位占一列，来源位置为空。若要在骨架上画一个碱基，把它的参考序列名、实际位置、字母和字母表放在独立的图层数据表里，交给 `geom_residue()`。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [骨架残基图层](../../man/geom_residue.Rd)。\n"
+      "translation": "文件提供的是已经对齐的片段。缺少基因组起点和链向时，读取结果标注 `source_scope = \"fragment\"`。在比对网格中，空位占一列，来源位置为空。若手写完整正向片段的网格，提供 `accver`、`col`、`letter` 和 `alphabet` 即可。截取窗口时要保留读取结果的 `pos`。加上 `geom_alignment_conservation()`，就可以对照每列最高频字母的占比和下方各行的字母。若要沿骨架排布无空位的字符串，用 `as_ggchord_residues()` 为 `geom_residue()` 准备独立的图层表。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [骨架残基图层](../../man/geom_residue.Rd)。\n"
     },
     "6": {
       "source_sha256": "ceec4d8f6fa9850a4fd95a5739447c2fbece53dc40d0af6d38f3ed0ed75c6a8c",

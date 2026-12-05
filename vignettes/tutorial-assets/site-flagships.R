@@ -119,7 +119,7 @@ fusion_radial <- flagship_base + coord_radial_synteny()
 dotplot_pair_counts <- flagship_dotplot_example$pair_counts
 dotplot_cells <- flagship_dotplot_example$cell_labels
 flag_dotplot <- ggchord(prepare_ggchord_data(flagship_sequences, flagship_hsp)) +
-  geom_alignment_segment(aes(link_colour = pident, link_linewidth = length), alpha = 0.85) +
+  geom_dotplot_segment(aes(link_colour = pident, link_linewidth = length), alpha = 0.85) +
   scale_link_linewidth_continuous(range = c(0.8, 1.8), name = "HSP length (bp)") +
   coord_dotplot(x_seqs = flagship_sequences$accver, y_seqs = flagship_sequences$accver,
     gap = 4000) +

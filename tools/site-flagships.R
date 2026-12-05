@@ -3,7 +3,8 @@
 flagship_cases <- lapply(c("chord", "collinear", "radial", "sankey", "circular",
   "dotplot", "fusion"), function(view) {
   env <- new.env(parent = globalenv())
-  code <- system2("python3", c("-m", "tools.website.handbook", paste0("case-", view)), stdout = TRUE)
+  example <- if (view == "circular") "map-duet" else paste0("case-", view)
+  code <- system2("python3", c("-m", "tools.website.handbook", example), stdout = TRUE)
   if (!is.null(attr(code, "status"))) stop("Could not read flagship example: ", view)
   env$complete <- eval(parse(text = code), envir = env)
   env

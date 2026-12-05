@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b143dfad784764a408eeaaa6925c733020d1a4901e2d0abd98104d6125d75327",
+  "source_sha256": "93fcc9c1e0e54e4563893d7339267c9779406353aa143715804fe482eaec3a7d",
   "blocks": {
     "0": {
       "source_sha256": "0cc723789aa2c11a37f96f72cc8761424a90858eb97a3a1a4ad6544e4c7636c1",
@@ -55,6 +55,21 @@
       "source_sha256": "237d52ac0c8f37041f311a2ae1e2913c16f6f774ebad4b826ce0894af33bb394",
       "status": "reviewed",
       "translation": "在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 13 × 12 英寸画布、144 dpi。\n"
+    },
+    "18": {
+      "source_sha256": "24b22d66b441d0573b05034672bcbf559842310fda4bfee32142fc273c66bb99",
+      "status": "reviewed",
+      "translation": "## 对照密集的短词匹配点阵 {#words}\n"
+    },
+    "19": {
+      "source_sha256": "8fcae31ace7a567669811fa56ddd033157251107b5ad703a4f97e555b01237f1",
+      "status": "reviewed",
+      "translation": "矩阵对角格以外有 65 条 HSP，其中最长的一条覆盖 24,856 bp，另有 27 条不足 1,000 bp。按整条基因组的尺度画图，短段只占很少几个像素；四条全长自身匹配则一眼可见。mummerplot 绘制的线段图也用线段表示已报告比对的覆盖范围。[MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html)\n"
+    },
+    "20": {
+      "source_sha256": "0d156a0ecbbb4ac7fc56a85c3f2fdb2c8f19fc61b54cb83fe8f805fb141a18aa",
+      "status": "reviewed",
+      "translation": "要观察逐个匹配的位置，可以取随包 Biopython 比对中的两段仙人掌属短序列。下图的 3,572 个点各表示一个五字母词在两条正向序列上的起点。长对角线和周围散落的匹配都可以看见。两幅图各有自己的数据来源，每个图形符号代表的证据也不同。[阅读短词匹配示例](dotplot.md#words)\n"
     }
   }
 }

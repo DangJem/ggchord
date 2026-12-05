@@ -33,3 +33,11 @@
 在已安装 ggchord 0.50.0 的新 R 会话中运行以下完整代码。下图使用 13 × 12 英寸画布、144 dpi。
 
 {{example:case-dotplot}}
+
+## 对照密集的短词匹配点阵 {#words}
+
+矩阵对角格以外有 65 条 HSP，其中最长的一条覆盖 24,856 bp，另有 27 条不足 1,000 bp。按整条基因组的尺度画图，短段只占很少几个像素；四条全长自身匹配则一眼可见。mummerplot 绘制的线段图也用线段表示已报告比对的覆盖范围。[MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html)
+
+要观察逐个匹配的位置，可以取随包 Biopython 比对中的两段仙人掌属短序列。下图的 3,572 个点各表示一个五字母词在两条正向序列上的起点。长对角线和周围散落的匹配都可以看见。两幅图各有自己的数据来源，每个图形符号代表的证据也不同。[阅读短词匹配示例](dotplot.md#words)
+
+{{example:dotplot-word-matches}}

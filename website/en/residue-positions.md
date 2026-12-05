@@ -13,7 +13,7 @@ CCTAT-GATCC
 
 {{example:alignment-gaps}}
 
-The file contains aligned fragments. Without a genomic start and strand, the reader reports `source_scope = "fragment"`. For the grid, the gap has a column and its source position is missing. To draw a base on a backbone instead, give `geom_residue()` its reference name, actual position, letter and alphabet in a separate layer table. [Aligned FASTA reader](../../man/read_aligned_fasta.Rd) · [Backbone residue layers](../../man/geom_residue.Rd).
+The file contains aligned fragments. Without a genomic start and strand, the reader reports `source_scope = "fragment"`. For the grid, the gap has a column and its source position is missing. For a complete forward fragment, a hand-written grid needs just `accver`, `col`, `letter` and `alphabet`. Keep the reader’s `pos` when selecting a window. Add `geom_alignment_conservation()` to compare each column’s most frequent letter with the letters in the rows beneath it. For ungapped strings on a backbone, `as_ggchord_residues()` prepares the separate layer table for `geom_residue()`. [Aligned FASTA reader](../../man/read_aligned_fasta.Rd) · [Backbone residue layers](../../man/geom_residue.Rd).
 
 ## Query a position on a wrapped display {#query}
 

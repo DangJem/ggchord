@@ -7,7 +7,7 @@ sequences <- observed$seq_data
 # @section overview
 overview <- ggchord(sequences) +
 # @section drawing
-  geom_alignment_segment(aes(colour = pident, linewidth = length),
+  geom_dotplot_segment(aes(colour = pident, linewidth = length),
     data = observed$links, alpha = 0.95) +
 # @section detail
   scale_linewidth_continuous(
