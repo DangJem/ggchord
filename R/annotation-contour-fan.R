@@ -46,13 +46,19 @@ ggchord_open_contour_fan <- function(result, marks, boxes, fixed, stems, radius)
     pinned <- unique(c(which.min(result$xmin), which.max(result$xmax),
       which.min(result$ymin), which.max(result$ymax)))
   }
+  near_run <- function(a, b) pmax(ggchord_contour_near_run(a, b), ggchord_contour_near_run(b, a))
+  # If a pair of terminal strokes stays together for more than two full
+  # stems, allow words to change depth as well as move sideways, within the
+  # same envelope. This can free neighbouring rows in a crowded fan.
+  deep_contact <- !expand && n > 1L && any(vapply(seq_len(n - 1L), function(i)
+    any(near_run(result[i, , drop = FALSE], result[(i + 1L):n, , drop = FALSE]) > 5),
+    logical(1)))
   for (pass in 1:2) {
     moved <- FALSE
     for (i in setdiff(order(-density), pinned)) {
       current <- result[i, , drop = FALSE]
       others <- result[-i, , drop = FALSE]
       if (!nrow(others)) next
-      near_run <- function(a, b) pmax(ggchord_contour_near_run(a, b), ggchord_contour_near_run(b, a))
       # Closely aligned terminal strokes can look like one line even when
       # their centre lines never intersect. Keep both source positions fixed.
       trouble <- any(near_run(current, others) > .45)
@@ -61,7 +67,8 @@ ggchord_open_contour_fan <- function(result, marks, boxes, fixed, stems, radius)
       len <- sqrt(sum(ray^2))
       if (len < 1e-6) next
       ray <- ray / len
-      steps <- if (wanted[i] - gap(current) > 1) seq(0, 1.1 * radius, by = 3) else 0
+      steps <- if (wanted[i] - gap(current) > 1) seq(0, 1.1 * radius, by = 3) else
+        if (deep_contact && trouble) c(0, -2, 2, -4, 4, -7, 7) else 0
       perp <- if (trouble) c(0, -2, 2, -5, 5, -9, 9, -15, 15) else 0
       # Candidate zero always preserves the current feasible assignment.
       step <- expand.grid(depth = steps, side = perp)

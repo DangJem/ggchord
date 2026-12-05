@@ -12,6 +12,8 @@
 args <- commandArgs(TRUE)
 stopifnot(length(args) >= 2L)
 manifest <- jsonlite::read_json("tools/long-term-audit/position-plasmids-20261129/manifest.json")
+if ("readme" %in% args[-(1:2)])
+  manifest <- c(manifest, list(list(slug = "readme", dpi = 144)))
 if (length(args) > 2L) manifest <- Filter(function(m) m$slug %in% args[-(1:2)], manifest)
 norm <- function(x,y) sqrt(x*x + y*y)
 
@@ -55,6 +57,11 @@ measure <- function(case) {
   lines <- geom[geom$.component=="leader",,drop=FALSE]
   paths <- split(lines,lines$request_id)
   outer <- lines[lines$request_id %in% labels$request_id[labels$region=="outside"],,drop=FALSE]
+  attachments <- pos$leader_attachment[match(unique(outer$request_id), pos$request_id)]
+  direction <- vapply(attachments, function(pt) atan2(pt$y/scale[2],pt$x/scale[1]), numeric(1))
+  neighbours <- vapply(direction, function(a)
+    sum(abs(atan2(sin(direction - a), cos(direction - a))) <= pi/18) - 1L, integer(1))
+  names(neighbours) <- unique(outer$request_id)
   ax <- outer$x/scale[1]; ay <- outer$y/scale[2]
   dx <- (outer$xend-outer$x)/scale[1]; dy <- (outer$yend-outer$y)/scale[2]
   lengths <- norm(dx,dy)
@@ -104,6 +111,7 @@ measure <- function(case) {
     data.frame(slug=case$slug,request_id=row$request_id,label=row$label,region=row$region,
       segments=NROW(leg),first_mm=stem,second_mm=tail_mm,ratio=stem/tail_mm,
       outside_text_ring_mm=if(row$region=="outside") closest-ring else NA_real_,
+      neighbours_within_10_degrees=unname(neighbours[row$request_id]),
       inside_text_body_mm=gap,elbow_to_other_segment_mm=other_mm,
       elbow_within_one_pixel=is.finite(other_mm) && other_mm < 25.4/case$dpi)
   })
@@ -125,6 +133,8 @@ summarize <- function(rows) {
     min_outside_ring_mm=q(outer$outside_text_ring_mm,0),
     p10_outside_ring_mm=q(outer$outside_text_ring_mm,.1),
     median_outside_ring_mm=q(outer$outside_text_ring_mm,.5),
+    sparse_median_mm=q(outer$outside_text_ring_mm[outer$neighbours_within_10_degrees <= 1L],.5),
+    dense_median_mm=q(outer$outside_text_ring_mm[outer$neighbours_within_10_degrees >= 6L],.5),
     measured_inside_bodies=sum(is.finite(inner$inside_text_body_mm)),
     min_inside_own_body_mm=q(inner$inside_text_body_mm,0),
     p10_inside_own_body_mm=q(inner$inside_text_body_mm,.1),

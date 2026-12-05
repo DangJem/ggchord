@@ -58,6 +58,9 @@ def main():
     parser.add_argument('detail', nargs='+', help='contour-bends detail CSV files')
     parser.add_argument('--width', type=float, default=.25, help='centreline separation in mm')
     parser.add_argument('--skip', type=float, default=.30, help='initial source length to exclude, in mm')
+    parser.add_argument('--terminal-only', action='store_true',
+                        help='measure between the two long segments, excluding the source stems; '
+                             '--skip then starts at each elbow')
     args = parser.parse_args()
     maps = defaultdict(dict)
     for path in args.detail:
@@ -71,8 +74,9 @@ def main():
                      'terminal_not_longer', 'near_half_mm', 'near_one_mm', 'longest_near_mm'))
     for slug, paths in maps.items():
         lines = list(paths.values())
+        compared = [line[1:] for line in lines] if args.terminal_only else lines
         runs = [max(longest(a, b, args.width, args.skip), longest(b, a, args.width, args.skip))
-                for a, b in itertools.combinations(lines, 2)]
+                for a, b in itertools.combinations(compared, 2)]
         stems = [math.dist(a, b) for a, b, c in lines]
         tails = [math.dist(b, c) for a, b, c in lines]
         writer.writerow((slug, len(lines), round(min(stems), 3), round(max(stems), 3), round(min(tails), 3),
