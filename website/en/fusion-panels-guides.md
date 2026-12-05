@@ -18,4 +18,4 @@ The two layer IDs are both `backbone`. A table with `panel_path` and `layer_id` 
 
 ## Choose the location of the keys {#legends}
 
-`guides = "collect"` gathers eligible outside legends. Collecting guides alone does not train a shared scale. For a nested composition give each view a stable name, carry the successive names in its path and decide which subtree should keep its own guides. Next, [connect two source intervals](fusion-source-links.md).
+`guides = "collect"` gathers eligible outside legends. To train one scale across panels, explicitly select the layers as above. For a nested composition give each view a stable name, carry the successive names in its path and decide which subtree should keep its own guides. See [Legends and keys](legends.md) for how participating layers form keys within a plot. Next, [connect two source intervals](fusion-source-links.md).

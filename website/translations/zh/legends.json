@@ -1,0 +1,100 @@
+{
+  "source_sha256": "b819994b357cfee00183e998cef931f066d4cd1572fe7a1e7eecd3d1fd8a0ba0",
+  "blocks": {
+    "0": {
+      "source_sha256": "fc0441fbda5ae35c6e6bd0a6495afb1514b4d2eac7b095915c0a016029b772fc",
+      "status": "reviewed",
+      "translation": "图例说明颜色等视觉属性如何表达数据。可以从 `aes()` 中映射的值出发，依次查看标度怎样分配颜色、图例怎样显示这些值，以及每个键里的图符由哪些图层绘制。\n"
+    },
+    "1": {
+      "source_sha256": "92ca11835b6da0f720909a3c760f1c55b281f0cd8801303685b6710287c629cf",
+      "status": "reviewed",
+      "translation": "## 图层为什么会出现在图例里？ {#participation}\n"
+    },
+    "2": {
+      "source_sha256": "e69cb8bf9ffa1a1779fa729f7f5db27724b72805a31938ac05c4463e4b6e5d43",
+      "status": "reviewed",
+      "translation": "示例有两条参考序列 A（100 bp）和 B（80 bp），每条各有一条基因。骨架将 `colour` 映射到 `accver`。基因层使用固定的深色填充，图例选项采用默认的 `show.legend = NA`，所以 A、B 两个图例键只显示骨架。\n"
+    },
+    "4": {
+      "source_sha256": "02f0d56f297c6118062641580eadebbd8fef8037b085ea301201d4ee9568e7c0",
+      "status": "reviewed",
+      "translation": "在固定样式的基因层设置 `show.legend = TRUE`，便可让它参与已有的参考序列图例。本例的两个骨架键各多出一支深色箭头，箭头的固定填色没有为标度训练提供数据。设置 `show.legend = FALSE` 可隐藏该层的图例图符，也可以用 `c(fill = FALSE)` 等具名设置控制某个视觉属性的参与。\n"
+    },
+    "6": {
+      "source_sha256": "ccb2ad5bc6c9736d1c9501675a9e4e540839ed142007103514146a86f4b18f6c",
+      "status": "reviewed",
+      "translation": "## 图层什么时候共用一个键？ {#combined-keys}\n"
+    },
+    "7": {
+      "source_sha256": "bfeef7ff65bf9ebeaaa3a5e9b9a366627e9df3401d1879d6cbc1a8c52f00592c",
+      "status": "reviewed",
+      "translation": "现在把基因的 `fill` 也映射到 `accver`。这里的 `colour` 和 `fill` 使用兼容的离散标度，训练所得的类别和顺序一致。ggchord 在每个参考序列的键里一起绘制骨架和箭头。每个键对应一个类别，键中图符的排布帮助读者认出主图里的图形。\n"
+    },
+    "9": {
+      "source_sha256": "6373a19cc4e89fed4b117d1c54efc1cabb9c9137fb115aba83b9065f462ee867",
+      "status": "reviewed",
+      "translation": "判断图层能否组合时，要一起看映射、断点和图例设置。不同数据列的显示标签即使恰好相同，仍可能需要分开绘制图符或使用不同图例。要表达另一个变量，可以为它选用合适的标度和标题。本例保留骨架颜色对参考序列的区分，再用指向基因层的 [`scale_for()`](../../man/scale_for.Rd) 让箭头填色区分链向。\n"
+    },
+    "11": {
+      "source_sha256": "7071ac9863bdb35a7695f7c0c6310c4f1ddf2ddd3ba809bcebda3ba3647e6df2",
+      "status": "reviewed",
+      "translation": "## 什么时候用分类键、连续色条或分级色条？ {#guide-types}\n"
+    },
+    "12": {
+      "source_sha256": "ab21034460d8f8409472ce447c7fe2b5f10148b195e482d9d040722c2698f7ca",
+      "status": "reviewed",
+      "translation": "| 希望读者读出的值 | 图例 | 从图符读到的信息 |\n"
+    },
+    "13": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "14": {
+      "source_sha256": "80fe6b02be7e635e2dcac77bd159e0efea06eed4ad0094be74cd07cd10a6d1d9",
+      "status": "reviewed",
+      "translation": "| 离散类别，如参考序列或链向 | `guide_legend()` | 每个键标出一个类别，并展示对应的图符。 |\n"
+    },
+    "15": {
+      "source_sha256": "b409d6d9e0a84941fdd56a7bda9e63dbf1b293cb4b51c4b6174a3197a0b13971",
+      "status": "reviewed",
+      "translation": "| 数值测量，如使用连续映射的信号 | `guide_colourbar()` | 对照渐变及数值刻度读取颜色。 |\n"
+    },
+    "16": {
+      "source_sha256": "4550b3c27916fd2b5b7611a72e029c70d124b39dd01869390e37e11bd87c0e19",
+      "status": "reviewed",
+      "translation": "| 划分成数值区间的百分比一致性 | [`scale_fill_pident()`](../../man/scale_fill_pident.Rd) 及其默认的分级色条 | 填色对应一个数值区间。每级色块的长度与区间宽度成比例。 |\n"
+    },
+    "17": {
+      "source_sha256": "96dd2c2a44fa8c85a82e6cf1466f540a59b528b64fc391d7c8b4cc8004e54caf",
+      "status": "reviewed",
+      "translation": "[在同一张图上读链向键和分级一致性色条](styling.md#styles)。一致性默认以 0、50、80、90、95 和 100% 为界，接近 100% 的区间在色条上更窄。\n"
+    },
+    "18": {
+      "source_sha256": "e86f51ece69e852056b4fe1a84e424c952e555ef27978fcc7cdf7772dc0aad8a",
+      "status": "reviewed",
+      "translation": "## 怎样排查图例缺失、重复或拥挤？ {#troubleshooting}\n"
+    },
+    "19": {
+      "source_sha256": "fc9f5c6e8d62540636a048c54d3a31182e170431907c29ab21134391db62aa8b",
+      "status": "reviewed",
+      "translation": "1. **检查映射和图层。** 看 `aes()` 里是否用了预期的变量，再核对 `show.legend`。如果出现了意外的固定样式图符，检查对应图层是否用 `TRUE` 强制参与。\n"
+    },
+    "20": {
+      "source_sha256": "7bb026fb228006a17a9eddd18c8d7ecbe5c89d3ba8b98cf02b9662b4913c4192",
+      "status": "reviewed",
+      "translation": "2. **检查标度和图例。** 对照各层的变量、断点和显示标签，确认 `scale_for()` 选中了哪些层，以及标度或 `guides()` 是否隐藏了图例。\n"
+    },
+    "21": {
+      "source_sha256": "60c3270daee2fad3546f0b1114bec6f9f7fc4c0f847d12cc262dcaf1a9c18924",
+      "status": "reviewed",
+      "translation": "3. **调整空间。** 可以用 `theme(legend.position = \"bottom\")` 把图例移到底部，或用 `grid::unit()` 设置 `legend.key.width` 和 `legend.key.height`，给图符更多空间。最后按[目标导出尺寸](output.md)检查图例键。\n"
+    },
+    "22": {
+      "source_sha256": "4b0c87074e5ca03fb4b2483941ca38d8085ae05f02ab04d36a911e8f26871065",
+      "status": "reviewed",
+      "translation": "有多个面板时，参见 [Fusion 的面板标度与图例收集](fusion-panels-guides.md#legends)。\n"
+    }
+  }
+}

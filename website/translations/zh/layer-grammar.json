@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d3810ebb37cde3ae5407ad200b920b4aa4b2f7f3445fd74105c2443115a3f3e7",
+  "source_sha256": "c082825b2f86f76bf330e9e0d72a8dee28f452d173c76dc934159844cac84f2d",
   "blocks": {
     "0": {
       "source_sha256": "a587225437a1035a02ab7a0059bd2032d1c56ca3d58e936ea692cdc1bea538bd",
@@ -67,9 +67,9 @@
       "translation": "| 改变数值的表达或图的外观 | 标度、guide 和主题 | 核对数值如何映射到颜色，图例怎样解释它们，以及文字怎样排版。 |\n"
     },
     "15": {
-      "source_sha256": "569d4d626ee1c2f9c92d7e3dda017489c5ad49276fee74b58a588e2453e00d2f",
+      "source_sha256": "bbec8c50ad50a8d87f1309c3217a04609cf49dc815e6ccdc91570123573b6dbf",
       "status": "reviewed",
-      "translation": "普通视觉标度在参与同一视觉属性映射的图层间训练；`scale_for()` 可选择特定图层或轨带。输入格式和准确默认值可查[API 参考](reference.md)。如需查看统计或位置调整后的数据，可[检查图层输出阶段](diagnostics.md)。\n"
+      "translation": "普通视觉标度在参与同一视觉属性映射的图层间训练；`scale_for()` 可选择特定图层或轨带。图层参与、组合键和色条见[图例与图例键](legends.md)。输入格式和准确默认值可查[API 参考](reference.md)。如需查看统计或位置调整后的数据，可[检查图层输出阶段](diagnostics.md)。\n"
     }
   }
 }

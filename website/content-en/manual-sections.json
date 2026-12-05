@@ -118,6 +118,7 @@
       },
       "pages": [
         "layer-grammar",
+        "legends",
         "parameters",
         "output",
         "diagnostics"

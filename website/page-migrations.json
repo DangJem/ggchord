@@ -3,6 +3,10 @@
     "first-plot": "installation.html#example-start-comparison",
     "example-first-plot": "installation.html#example-start-comparison"
   },
+  "styling.html": {
+    "example-fixed-features": "layer-grammar.html#example-fixed-features",
+    "example-category-fill": "layer-grammar.html#example-category-fill"
+  },
   "chord-start.html": {
     "": "chord.html",
     "draw": "chord.html",
@@ -66,7 +70,7 @@
     "": "multi-sequence-layout.html",
     "prepare": "multi-sequence-layout.html#direction",
     "clearance": "multi-sequence-links.html#intervals",
-    "guides": "styling.html#categories",
+    "guides": "legends.html",
     "moved": "multi-sequence-layout.html"
   },
   "chord-geometry.html": {
@@ -466,13 +470,13 @@
     "restriction-labels": "annotations.html#anchors"
   },
   "scale-families.html": {
-    "": "styling.html#categories",
-    "categories": "styling.html#categories",
+    "": "legends.html",
+    "categories": "legends.html#guide-types",
     "rings": "tracks.html#domain",
     "themes": "layer-grammar.html#scales",
     "tracks": "tracks.html#domain",
-    "guides": "layer-grammar.html#scales",
-    "identity": "styling.html#categories",
+    "guides": "legends.html#guide-types",
+    "identity": "legends.html#guide-types",
     "adapt": "styling.html#categories",
     "point-links": "multi-sequence-links.html#points",
     "features": "styling.html#categories",

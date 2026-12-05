@@ -55,6 +55,22 @@
   },
   {
     "queries": [
+      "图例不显示",
+      "图例重复",
+      "missing legend",
+      "duplicate legend",
+      "show.legend"
+    ],
+    "url": "legends.html#troubleshooting",
+    "title": {
+      "en": "Find a missing, repeated or crowded legend"
+    },
+    "summary": {
+      "en": "Check the mapping, layer participation, scale and guide, then size the keys for export."
+    }
+  },
+  {
+    "queries": [
       "给定数值柱",
       "supplied value bars"
     ],

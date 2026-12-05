@@ -749,6 +749,30 @@
       }
     }
   },
+  "legend-layer-participation": {
+    "kind": "plot",
+    "width": 7,
+    "height": 4,
+    "dpi": 144,
+    "caption": {
+      "zh": "骨架的颜色表示参考序列，箭头的填色表示链向。两套键分别解读。",
+      "en": "Backbone colour identifies the reference and arrow fill identifies the strand. Read the two sets of keys separately."
+    },
+    "steps": {
+      "fixed": {
+        "zh": "深色箭头出现在主图中。A、B 两个键各只画一条骨架。",
+        "en": "The dark arrows appear in the plot. The keys for A and B show one backbone each."
+      },
+      "forced": {
+        "zh": "显式开启图例参与后，A、B 的键各多出一支固定深色的箭头。",
+        "en": "With participation enabled explicitly, a fixed dark arrow joins each backbone key."
+      },
+      "shared": {
+        "zh": "骨架和箭头都按参考序列着色。A、B 的键分别绘制各自的一组图符。",
+        "en": "The backbone and arrow colours both identify the reference. A and B each get a key with both marks."
+      }
+    }
+  },
   "circular-split-origin": {
     "kind": "plot",
     "width": 6,

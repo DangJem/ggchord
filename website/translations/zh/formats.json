@@ -1,5 +1,5 @@
 {
-  "source_sha256": "63254097106c977b9b65c89db5007df0520c1d07d31215dae8f96a42b4f9313d",
+  "source_sha256": "aa503a7a7e91a790ecbffcc4f6ffcd050d1c2ff6bec2af26df5f5efc1b5b37a3",
   "blocks": {
     "0": {
       "source_sha256": "003036a19a2509667ee0033eb4bf70e1914599d3075faf1ee4b732adc9fe3bd2",
@@ -57,9 +57,9 @@
       "translation": "2. [核验和筛选证据](evidence-operations.md)；如果关心某个局部区域，再[切窗或投影残基](projection.md)。\n"
     },
     "14": {
-      "source_sha256": "0994c1328b73b4a21792f22fcaefdd4c7e17bb202572787c0130e9dd53e48420",
+      "source_sha256": "7c830c62c5fe08a4c8cd8cb600fcbad173c29edfa109a63718c2819808703155",
       "status": "reviewed",
-      "translation": "3. [选择承载数据的图层或标度](layer-grammar.md)。[灵活参数](parameters.md)说明具名值怎样匹配某条参考或某个显示实例。\n"
+      "translation": "3. [选择承载数据的图层或标度](layer-grammar.md)。要让读者读懂映射后的值，可查[图例与图例键](legends.md)。[灵活参数](parameters.md)说明怎样将具名值用于某条参考序列或某个显示实例。\n"
     },
     "15": {
       "source_sha256": "fbb238d23f40118e9ca37c3868baee2b82b9607fd7649943869f0e6389177c8f",

@@ -18,5 +18,5 @@ Start with a question about your file: what does one row tell you? A row could s
 
 1. [Identify the tables](data.md) and their [coordinate units and identities](coordinates-identity.md). Check a known endpoint against the original file.
 2. [Validate and select evidence](evidence-operations.md), then [focus a window or project residues](projection.md) when the question concerns one region.
-3. [Choose the layer or scale](layer-grammar.md) that should carry the data. [Flexible parameters](parameters.md) explain how a named value applies to a particular reference or display instance.
+3. [Choose the layer or scale](layer-grammar.md) that should carry the data. See [Legends and keys](legends.md) to explain mapped values to readers, and [Flexible parameters](parameters.md) to apply a named value to a reference or display instance.
 4. [Measure and save](output.md) at the intended size. To trace a missing observation or inspect a statistic, use [Provenance, diagnostics and performance](diagnostics.md).

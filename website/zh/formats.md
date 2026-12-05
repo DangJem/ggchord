@@ -18,5 +18,5 @@
 
 1. [识别所需表格](data.md)并确认其[坐标单位和身份](coordinates-identity.md)。将一个已知端点与原文件核对。
 2. [核验和筛选证据](evidence-operations.md)；如果关心某个局部区域，再[切窗或投影残基](projection.md)。
-3. [选择承载数据的图层或标度](layer-grammar.md)。[灵活参数](parameters.md)说明具名值怎样匹配某条参考或某个显示实例。
+3. [选择承载数据的图层或标度](layer-grammar.md)。要让读者读懂映射后的值，可查[图例与图例键](legends.md)。[灵活参数](parameters.md)说明怎样将具名值用于某条参考序列或某个显示实例。
 4. 在目标物理尺寸下[测量并保存](output.md)。要寻找未显示的观测或核对统计结果，可查阅[来源、诊断与性能](diagnostics.md)。

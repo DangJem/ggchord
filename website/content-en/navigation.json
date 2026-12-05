@@ -92,6 +92,7 @@
       "projection",
       "residue-positions",
       "layer-grammar",
+      "legends",
       "parameters",
       "output",
       "diagnostics"

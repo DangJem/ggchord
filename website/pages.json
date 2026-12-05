@@ -180,7 +180,7 @@
   {
     "slug": "styling",
     "title": {
-      "zh": "添加标签、颜色与图例",
+      "zh": "为序列比较添加标签和配色",
       "en": "Label and colour a sequence comparison"
     },
     "group": "plots",
@@ -192,10 +192,6 @@
     "apis": [
       "scale_for",
       "ggchord",
-      "geom_seq",
-      "geom_feature",
-      "position_feature_offset",
-      "coord_circular",
       "geom_seq_arrow",
       "geom_link_ribbon",
       "scale_fill_pident",
@@ -205,13 +201,9 @@
       "scale_fill_strand"
     ],
     "recipe_ids": [
-      "fixed-features",
-      "category-fill",
       "chord-scoped-colours"
     ],
     "figure_ids": [
-      "fixed-features",
-      "category-fill",
       "chord-scoped-colours"
     ],
     "translation_key": "styling",
@@ -1888,6 +1880,34 @@
     "figure_ids": [
       "fixed-features",
       "category-fill"
+    ]
+  },
+  {
+    "slug": "legends",
+    "id": "legends",
+    "kind": "tutorial",
+    "canonical_path": "legends.html",
+    "translation_key": "legends",
+    "aliases": [],
+    "group": "data",
+    "module": "data",
+    "parent": "formats",
+    "title": {
+      "zh": "图例与图例键",
+      "en": "Legends and keys"
+    },
+    "apis": [
+      "geom_seq",
+      "geom_gene",
+      "scale_for",
+      "scale_fill_strand",
+      "scale_fill_pident"
+    ],
+    "recipe_ids": [
+      "legend-layer-participation"
+    ],
+    "figure_ids": [
+      "legend-layer-participation"
     ]
   },
   {

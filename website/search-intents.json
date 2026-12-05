@@ -63,6 +63,24 @@
   },
   {
     "queries": [
+      "图例不显示",
+      "图例重复",
+      "missing legend",
+      "duplicate legend",
+      "show.legend"
+    ],
+    "url": "legends.html#troubleshooting",
+    "title": {
+      "zh": "排查缺失、重复或拥挤的图例",
+      "en": "Find a missing, repeated or crowded legend"
+    },
+    "summary": {
+      "zh": "依次检查映射、图层参与、标度和图例，再按导出尺寸调整图例键。",
+      "en": "Check the mapping, layer participation, scale and guide, then size the keys for export."
+    }
+  },
+  {
+    "queries": [
       "给定数值柱",
       "supplied value bars"
     ],

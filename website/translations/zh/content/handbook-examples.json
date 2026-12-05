@@ -1,5 +1,5 @@
 {
-  "source_sha256": "edb7c7149c1d58a3ed539d00b484afe012a544b4e9cbd0e84a622cde17615516",
+  "source_sha256": "020da842dfe7c74b10a9b6936346ceb5c830e80df81cad7c3a44ff48ff40bffe",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -365,6 +365,26 @@
       "source_sha256": "cbed9c569bf56ff432e9afe6f7c15cd09bdb6c8d2d1e11c9f495198d345b72f7",
       "status": "reviewed",
       "translation": "添加基因层前，先按一致性为两条连接带着色。"
+    },
+    "legend-layer-participation/caption": {
+      "source_sha256": "3aee8a22cd16878516d6f424b4aaaf8b3240108f036801bb4faa138834cbfc51",
+      "status": "reviewed",
+      "translation": "骨架的颜色表示参考序列，箭头的填色表示链向。两套键分别解读。"
+    },
+    "legend-layer-participation/steps/fixed": {
+      "source_sha256": "5ed8fd7fda9f008a6e3bd125737b9a81afcf7c933e61521a8767a765f63e4be7",
+      "status": "reviewed",
+      "translation": "深色箭头出现在主图中。A、B 两个键各只画一条骨架。"
+    },
+    "legend-layer-participation/steps/forced": {
+      "source_sha256": "e62979d8bc9344976c0a30a98991bc84a51e4b0f95d41ec43f67439c5d6df24a",
+      "status": "reviewed",
+      "translation": "显式开启图例参与后，A、B 的键各多出一支固定深色的箭头。"
+    },
+    "legend-layer-participation/steps/shared": {
+      "source_sha256": "211a245e607be691b8aa4f5f9f487df157e313bbb3a4ea85cbec57599664a322",
+      "status": "reviewed",
+      "translation": "骨架和箭头都按参考序列着色。A、B 的键分别绘制各自的一组图符。"
     },
     "circular-split-origin/caption": {
       "source_sha256": "4d521cdd767bad93bedd09cd7e3dac23e3576cb56de7af9c54ab7a76b5891c1b",

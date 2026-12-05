@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d951ab48c792f080bd3d315f38abe4825c622b1875c2ca7d88cee4f8d6a52b87",
+  "source_sha256": "b07b197854eb6af47f9853fbb3459409741d1a154ff4b6f181db5ba734b4fc3d",
   "blocks": {
     "0": {
       "source_sha256": "88d5b617d454f406a9e3c5ccd6d9461cd3e7dd6c1ae7cc044cdb38e89e435047",
@@ -42,9 +42,9 @@
       "translation": "## 安排图例键的位置 {#legends}\n"
     },
     "10": {
-      "source_sha256": "dba8078b390dd5828c8646880a71b94dace97ee22d21ac8b607d3c72e65ba86d",
+      "source_sha256": "d94e7229590366fe38b92895024c22c9d67d6fe43d48099ef6c39eb72db085e7",
       "status": "reviewed",
-      "translation": "`guides = \"collect\"` 收集合适的外置图例。图例收集本身不会训练共享标度。在嵌套组合中，为子图指定稳定名称，将逐级名称写入路径，再决定哪个子树保留自己的图例。下一步[连接两个源区间](fusion-source-links.md)。\n"
+      "translation": "`guides = \"collect\"` 收集合适的外置图例。要跨面板训练同一个标度，请按上面的示例显式选择图层。在嵌套组合中，为子图指定稳定名称，将逐级名称写入路径，再决定哪一部分组合图保留自己的图例。单幅图的图层如何参与绘制图例键，见[图例与图例键](legends.md)。下一步[连接两个源区间](fusion-source-links.md)。\n"
     }
   }
 }

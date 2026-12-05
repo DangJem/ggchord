@@ -676,6 +676,26 @@
       }
     }
   },
+  "legend-layer-participation": {
+    "kind": "plot",
+    "width": 7,
+    "height": 4,
+    "dpi": 144,
+    "caption": {
+      "en": "Backbone colour identifies the reference and arrow fill identifies the strand. Read the two sets of keys separately."
+    },
+    "steps": {
+      "fixed": {
+        "en": "The dark arrows appear in the plot. The keys for A and B show one backbone each."
+      },
+      "forced": {
+        "en": "With participation enabled explicitly, a fixed dark arrow joins each backbone key."
+      },
+      "shared": {
+        "en": "The backbone and arrow colours both identify the reference. A and B each get a key with both marks."
+      }
+    }
+  },
   "circular-split-origin": {
     "kind": "plot",
     "width": 6,

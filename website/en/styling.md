@@ -1,27 +1,21 @@
-Suppose you see a green shape in a figure. Does it identify the class of a feature, or the strength of a match? First draw one layer twice so you can tell what the colour represents. Then add a second kind of observation and give each layer its own legend.
+Use fill for two readings of the same sequence comparison. Gene arrows show strand and ribbons show percentage identity. Give each layer a scale suited to its data so each mark can be read against its own key.
 
 ## Read one colour rule {#categories}
 
-Start with three intervals on a reference called R. All three belong to the same feature layer. The first plot gives every interval a fixed fill, so colour alone cannot tell you which interval is a gene.
-
-{{example:fixed-features}}
-
-In the next plot the positions stay the same. Now the fill is mapped to the `type` column. The two genes share a colour and the repeat has another. The legend lets a reader recover the category by looking at the mark.
-
-{{example:category-fill}}
+First decide what the fill should tell the reader. [Compare a fixed fill with a category mapping](layer-grammar.md#scales), then see [how layers enter a legend](legends.md#participation).
 
 ## Label two kinds of observations and read their keys {#styles}
 
-Return to two sequences, A and B. The gene arrows carry a biological strand, while the ribbons carry a percentage identity, here 95% or 80%. Look at a gene name first. Its feature ID, `g1` or `g2`, links the name to a particular arrow. Now read the arrow's fill against the strand key. For a ribbon, use the identity key instead.
+The example uses two sequences, A and B. The gene arrows carry a biological strand, while the ribbons carry a percentage identity, here 95% or 80%. Look at a gene name first. Its feature ID, `g1` or `g2`, links the name to a particular arrow. Read an arrow's fill against the strand key and a ribbon's fill against the identity bar.
 
-First give just the ribbons their own fill scale. Read the two identity values against the key. The reference backbones establish where the matches lie.
+First give the ribbons their own fill scale. Follow the backbones to locate each match, then use the bar to identify the interval for its fill colour.
 
 {{step:chord-scoped-colours:ribbons}}
 
-Next add the gene layer to the stored plot. Match its fill to strand and attach the names to its arrows. The full example lets you compare the new categorical key with the existing continuous one.
+Next add the gene layer to the stored plot. Match its fill to strand and attach the names to its arrows. Compare the two strand keys with the stepped identity bar.
 
 {{example:chord-scoped-colours}}
 
-The code names the gene and ribbon layers. Each `scale_for()` points at one named layer, so strand categories can have two distinct colours and identity can vary along a continuous scale. The same reader can now recover both types of observation from the same figure.
+The code names the gene and ribbon layers. Each `scale_for()` points at one named layer. The gene scale assigns a colour to each strand. The ribbon scale groups the recorded percentage values into intervals, so a ribbon's fill tells you which interval contains its percentage identity.
 
 Next, change [sequence order and display direction](multi-sequence-layout.md) while retaining these data meanings.

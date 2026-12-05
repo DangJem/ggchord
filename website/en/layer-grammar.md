@@ -23,4 +23,4 @@ Imagine adding another repeat elsewhere on R. With the category mapping it will 
 | Arrange sequence rows or put them on arcs | Sequence layout and Coord | Reuse the same observations and follow the endpoints in both views. |
 | Change how a value reads, or how the frame looks | Scale, guide and theme | Check which values map to the colours, how the key explains them, and how labels are styled. |
 
-Ordinary visual scales train across participating layers for their aesthetic. `scale_for()` can select particular layers or tracks. For inputs and exact defaults, use the [API reference](reference.md). [Inspect the stages of a layer](diagnostics.md) when you need to see the data after a statistic or position adjustment.
+Ordinary visual scales train across participating layers for their aesthetic. `scale_for()` can select particular layers or tracks. See [Legends and keys](legends.md) for layer participation, combined keys and colour bars. For inputs and exact defaults, use the [API reference](reference.md). [Inspect the stages of a layer](diagnostics.md) when you need to see the data after a statistic or position adjustment.
