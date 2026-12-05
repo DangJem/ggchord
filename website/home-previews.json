@@ -78,12 +78,12 @@
     "full": "completeduet",
     "source": "The pETDuet-1 case at its published dimensions, including all 20 features, five primer records and 54 labelled cut positions.",
     "preview_box": [
-      55,
-      48,
-      1155,
-      945
+      75,
+      33,
+      1135,
+      960
     ],
-    "sha256": "f2b132be98958c1c17b845ec703683f25e740a05e538da768db1cce691c5ca14"
+    "sha256": "8a656c5f09b5b74cd24aa369b73a09a2cabbf31299a529c0ffda8e163961e7d2"
   },
   {
     "id": "homedotplot",
