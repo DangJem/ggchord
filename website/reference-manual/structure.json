@@ -6272,7 +6272,7 @@
         ]
       ],
       "roles": [],
-      "examples": "pal_feature_type(c(\"CDS\", \"cds\", \"tRNA\", \"custom_group\"))",
+      "examples": "pal_feature_type(c(\"cds\", \"trna\", \"custom_group\"))",
       "related": [],
       "native": false,
       "defaults": {

@@ -5368,7 +5368,7 @@
       "details": "Pass the original type names, including the `type` column from `find_common_features()`. Preset lookup ignores case. Custom names receive colours derived from their spelling, so filtering other rows keeps their colours stable. The returned vector retains the original keys and omits missing values.",
       "errors": "",
       "roles": [],
-      "example_setup": "Compare the two spellings of CDS, the RNA type and a custom category. The names above the colours retain their input spelling."
+      "example_setup": "Look up two preset keys and one custom type. The names above the colours come directly from the input. For example, a file that spells the type `CDS` keeps that spelling and receives the colour assigned to `cds`."
     },
     "pal_plasmid": {
       "title": "Plasmid feature colours",
@@ -5378,7 +5378,7 @@
       "details": "The lowercase dictionary includes coding regions, RNAs, untranslated regions, regulatory elements, binding sites and map display roles such as `reporter`. For example, `cds` and `gene` share a colour, while `intron` and `exon` have different colours.",
       "errors": "",
       "roles": [],
-      "example_setup": "Read each feature key above its colour. The output shows the full dictionary."
+      "example_setup": "Read each lowercase key above its colour. Some map roles share a colour: `resistance_gene` and `selection_marker` both use pale green. A colour can identify a family of features; the type name identifies the individual category."
     },
     "pal_pident": {
       "title": "Ribbon identity colours",
