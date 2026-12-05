@@ -4,6 +4,9 @@
 #' column as wide as one row is tall. Wrap long rows into successive blocks
 #' of columns with `line_width`. All alignment layers share the same origin
 #' and row order, including layers that show only a subset of letters.
+#' The horizontal axis labels the first and last visible columns and selects
+#' intermediate columns according to the span. Wrapped blocks share an axis
+#' counting from 1. Set breaks on the x scale to choose the ticks yourself.
 #'
 #' @param line_width Maximum number of alignment columns per displayed line.
 #'   Leave NULL to keep each sequence on a single line.
@@ -67,11 +70,9 @@ CoordAlignment <- ggproto("CoordAlignment", ggplot2::CoordCartesian,
     if (!is.null(params$columns) && is_waiver(scale_x$breaks)) {
       x_view <- ggproto(NULL, scale_x)
       columns <- params$columns
-      x_view$breaks <- function(limits) {
+      x_view$breaks <- function(limits, n = NULL) {
         visible <- columns[columns >= min(limits) & columns <= max(limits)]
-        if (length(visible) <= 7L) return(visible)
-        targets <- pretty(range(visible), n = 5)
-        unique(vapply(targets, function(target) visible[which.min(abs(visible - target))], numeric(1)))
+        ggchord_alignment_breaks(visible, n)
       }
     }
     ggproto_parent(ggplot2::CoordCartesian, self)$setup_panel_params(x_view, scale_y, params)
@@ -94,6 +95,18 @@ CoordAlignment <- ggproto("CoordAlignment", ggplot2::CoordCartesian,
     })
   }
 )
+
+# Positions may skip columns, for example when a source ruler omits gaps.
+ggchord_alignment_breaks <- function(columns, n = NULL) {
+  if (length(columns) <= max(1L, n %||% 7L)) return(columns)
+  ends <- range(columns)
+  if (!is.null(n) && n <= 2) return(unique(ends))
+  targets <- pretty(ends, n = n %||% 5L)
+  near_end <- diff(targets)[1L] / 2
+  inner <- targets[targets > ends[1L] & targets < ends[2L]]
+  ticks <- vapply(inner, function(x) columns[which.min(abs(columns - x))], numeric(1))
+  sort(unique(c(ends, ticks[ticks >= ends[1L] + near_end & ticks <= ends[2L] - near_end])))
+}
 
 # Redirect only positional mappings for an ordinary annotation overlay.
 # Its label, colour or grouping may still refer to the original col or accver.

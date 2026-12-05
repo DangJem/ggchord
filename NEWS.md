@@ -15,6 +15,10 @@
   reference row with `geom_alignment(reference = ...)`, add a consensus
   row with `geom_alignment_consensus()`, or show the frequency of the
   most common letter per column with `geom_alignment_conservation()`.
+- Alignment grids mark the first and last visible columns and choose
+  intermediate ticks according to the displayed span. Single-row residue
+  zooms label their first and last observed bases in source coordinates.
+  Explicit x-scale breaks take precedence on the grid.
 - The default letter-to-fill mapping on the backbone and the alignment grid
   uses ggplot2's discrete fill scale. Choose `scale_fill_residue()` for an
   alphabet-specific palette.

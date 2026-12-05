@@ -131,9 +131,8 @@ ggchord_magnify_residue_plot <- function(recipe) {
   x_scale <- if (is.null(positions)) ggplot2::scale_x_continuous(breaks = NULL,
     expand = ggplot2::expansion(add = .5)) else {
     occupied <- columns[!is.na(positions)]
-    n <- length(occupied)
-    ticks <- occupied[round(seq(1, n, length.out = min(5L, max(2L, ceiling(n / 2L)))))]
-    ggplot2::scale_x_continuous(breaks = unique(ticks), guide = ggplot2::guide_axis(check.overlap = TRUE),
+    ggplot2::scale_x_continuous(breaks = ggchord_alignment_breaks(occupied),
+      guide = ggplot2::guide_axis(check.overlap = TRUE),
       labels = function(x) ifelse(is.na(positions[match(x, columns)]), "", positions[match(x, columns)]),
       expand = ggplot2::expansion(add = .5))
   }

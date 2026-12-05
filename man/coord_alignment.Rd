@@ -34,6 +34,9 @@ Each aligned letter or gap occupies one column. The default makes one
 column as wide as one row is tall. Wrap long rows into successive blocks
 of columns with \code{line_width}. All alignment layers share the same origin
 and row order, including layers that show only a subset of letters.
+The horizontal axis labels the first and last visible columns and selects
+intermediate columns according to the span. Wrapped blocks share an axis
+counting from 1. Set breaks on the x scale to choose the ticks yourself.
 }
 \examples{
 aligned <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")

@@ -398,7 +398,7 @@
         }
       ],
       "value": "A ggchord coordinate system for an alignment grid.",
-      "details": "The default grid uses square cells. A gap takes one column but has no source position. Wrapping changes where a cell appears on the page while preserving its original column and source position for queries. Use this coordinate with an aligned table and `geom_alignment()`.",
+      "details": "The default grid uses square cells. A gap takes one column but has no source position. Wrapping changes where a cell appears on the page while preserving its original column and source position for queries. Use this coordinate with an aligned table and `geom_alignment()`.\n\nThe horizontal axis marks the first and last visible columns and chooses intermediate ticks from the span. Wrapping counts display columns from 1 on each line. For a single source-backed window you can label these columns with their original base positions. Set your own ticks with `scale_x_continuous(breaks = ...)`.",
       "errors": "Use a positive whole number for the line width and a positive number or NULL for the ratio.",
       "roles": [],
       "example_setup": "Compare a two-column wrap with a grid stretched to fill the panel."
