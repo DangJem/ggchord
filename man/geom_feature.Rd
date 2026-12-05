@@ -104,12 +104,12 @@ default), \code{"point"}, \code{"diamond"}, \code{"lollipop"} and \code{"block"}
 uses the visible midpoint for an interval and \code{pos} for a site. See
 \code{\link[=geom_site]{geom_site()}} for the size and placement of site symbols.
 
-Cuts use \code{pos} and interbase fields \code{cut_top} and \code{cut_bottom}. They use
-\code{"cut"} by default and also support \code{"block"}, \code{"point"}, \code{"diamond"}
-and \code{"lollipop"}. Each known boundary gets its own mark. Cut lollipops
-point away from the reference on each chain side. With no known
-boundaries, \code{"cut"} can show a tick at \code{pos}; the other shapes are
-omitted. See \code{\link[=geom_restriction_site]{geom_restriction_site()}}.
+A cut's default \code{"tick"} marks one interbase position, using \code{cut_top}
+when known and otherwise \code{cut_bottom}. Choose \code{"cut"} to show the two
+strand boundaries separately. The \code{"block"}, \code{"point"}, \code{"diamond"}
+and \code{"lollipop"} presets also mark each known boundary. When both
+boundaries are unknown, the two line presets can mark the recognition
+position \code{pos}. See \code{\link[=geom_restriction_site]{geom_restriction_site()}}.
 
 Supply strand \code{+}, \code{-}, \verb{+/-} (both directions), or \code{.} (undirected),
 with disjoint segments when applicable. Bidirectional arrow shapes retain

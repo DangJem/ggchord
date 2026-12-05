@@ -432,12 +432,12 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' uses the visible midpoint for an interval and `pos` for a site. See
 #' [geom_site()] for the size and placement of site symbols.
 #'
-#' Cuts use `pos` and interbase fields `cut_top` and `cut_bottom`. They use
-#' `"cut"` by default and also support `"block"`, `"point"`, `"diamond"`
-#' and `"lollipop"`. Each known boundary gets its own mark. Cut lollipops
-#' point away from the reference on each chain side. With no known
-#' boundaries, `"cut"` can show a tick at `pos`; the other shapes are
-#' omitted. See [geom_restriction_site()].
+#' A cut's default `"tick"` marks one interbase position, using `cut_top`
+#' when known and otherwise `cut_bottom`. Choose `"cut"` to show the two
+#' strand boundaries separately. The `"block"`, `"point"`, `"diamond"`
+#' and `"lollipop"` presets also mark each known boundary. When both
+#' boundaries are unknown, the two line presets can mark the recognition
+#' position `pos`. See [geom_restriction_site()].
 #'
 #' Supply strand `+`, `-`, `+/-` (both directions), or `.` (undirected),
 #' with disjoint segments when applicable. Bidirectional arrow shapes retain
@@ -572,12 +572,11 @@ ggchord_annotation_layer <- function(mapping, data, location, shape, fixed_shape
       thickness, stat, position, dots, na.rm, show.legend, inherit.aes, id,
       feature_role)
   } else {
-    default <- if (location == "cut") "cut" else "tick"
     allowed <- ggchord_site_location_shapes(location)
     if (!is.null(shape) && !ggchord_parse_feature_shape(shape)$name %in% allowed)
       ggchord_stop("geom_feature(): ", location, " shape must be ", paste(allowed, collapse = " or "))
-    layer <- ggchord_site_layer(mapping, data, shape %||% default, fixed_shape,
-      thickness, fixed_size, stat, position, dots, na.rm, show.legend, inherit.aes, id)
+    layer <- ggchord_site_layer(mapping, data, shape %||% "tick", fixed_shape,
+      thickness, fixed_size, stat, position, dots, na.rm, show.legend, inherit.aes, id, location)
     layer$geom_params$site_key_location <- location
   }
   layer$ggchord_params$annotation_location <- location

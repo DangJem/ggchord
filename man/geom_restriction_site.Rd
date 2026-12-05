@@ -7,7 +7,7 @@
 geom_restriction_site(
   mapping = NULL,
   data = NULL,
-  shape = "cut",
+  shape = "tick",
   size = 2,
   stat = "identity",
   position = ggplot2::waiver(),
@@ -49,18 +49,19 @@ A ggplot2 layer for addition to a plot.
 Draw documented restriction cuts
 }
 \details{
-The default \code{"cut"} draws a separate normal stroke for each
-known boundary in \code{cut_top} or \code{cut_bottom}. The top stroke extends in
+The default \code{"tick"} draws one short stroke perpendicular to the
+backbone at \code{cut_top}, or at \code{cut_bottom} if only the bottom boundary is
+known. Choose \code{shape = "cut"} to draw each strand separately. The top stroke extends in
 the positive normal direction and the bottom stroke in the negative
-direction. Cut legend keys place the top boundary mark at upper left
-and the bottom boundary mark at lower right.
+direction. In the two-strand legend key the top mark sits at upper left
+and the bottom mark at lower right.
 A boundary counts the bases preceding a cut. Boundary 0 precedes base 1,
 boundary 1 lies between bases 1 and 2, and boundary 2 follows base 2.
 The two fields refer to the two strands. For example, \code{cut_top = 1L}
 and \code{cut_bottom = 1L} mark a shared boundary between bases 1 and 2.
-A single populated field draws only that strand's cut.
-With neither boundary known, \code{unknown_cut = "site"} (default) draws a
-tick at \code{pos}, and \code{unknown_cut = "error"} reports an error.
+When neither boundary is known, the line presets use the recognition
+position \code{pos} as a fallback. Set \code{unknown_cut = "error"} to require
+a documented boundary.
 \code{"block"} draws a square on each known boundary's side. \code{"point"} and
 \code{"diamond"} centre a glyph at each known boundary. \code{"lollipop"} extends
 a stem and head outward from each known boundary. These four presets
@@ -85,4 +86,10 @@ ggchord(one_seq) +
   geom_site_label(aes(label = label), anchor_layer = "cuts") +
   layout_annotations(scenario = "plasmid") +
   coord_circular(fit = "labels")
+
+# See both strand cuts on the same reference.
+ggchord(one_seq) +
+  geom_seq() +
+  geom_restriction_site(data = cut_sites, shape = "cut") +
+  coord_collinear()
 }

@@ -2,7 +2,7 @@ ggchord_site_shapes <- c("tick", "point", "diamond", "lollipop", "block")
 ggchord_site_filled_shapes <- c("point", "diamond", "lollipop", "block")
 
 ggchord_site_location_shapes <- function(location) {
-  if (identical(location, "cut")) c("cut", "block", "diamond", "point", "lollipop") else
+  if (identical(location, "cut")) c("tick", "cut", "block", "diamond", "point", "lollipop") else
     ggchord_site_shapes
 }
 
@@ -31,7 +31,8 @@ GeomSequenceSite <- ggproto("GeomSequenceSite", ggplot2::Geom,
     width <- data$size %||% 2
     cut <- identical(location, "cut")
     lollipop <- identical(spec$name, "lollipop")
-    marks <- ggchord_anchor_mark(spec, location, .5, c(.28, .72), width)
+    boundaries <- if (spec$name == "tick") c(.5, NA_real_) else c(.28, .72)
+    marks <- ggchord_anchor_mark(spec, location, .5, boundaries, width)
     span <- max(abs(unlist(lapply(marks, `[[`, "normal"))), width / 2)
     centre <- if (lollipop && !cut) .20 else .50
     extent <- if (cut) switch(spec$name, block = .20, lollipop = .32, .26) else
@@ -99,7 +100,7 @@ GeomSequenceSite <- ggproto("GeomSequenceSite", ggplot2::Geom,
 )
 
 ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_size,
-    stat, position, dots, na.rm, show.legend, inherit.aes, id) {
+    stat, position, dots, na.rm, show.legend, inherit.aes, id, location) {
   preset <- ggchord_parse_feature_shape(shape)$name
   size <- ggchord_physical_mm(size, "geom_site(size)", TRUE)
   if (length(size) != 1L || size <= 0) ggchord_stop("geom_site(): size must be positive")
@@ -112,8 +113,9 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
   if ((fixed_shape || !mapped_shape) && !inherit.aes) {
     if ("fill" %in% c(names(dots), names(mapping)) && !preset %in% ggchord_site_filled_shapes)
       ggchord_stop("geom_site(): fill is available for point, diamond, block and lollipop symbols")
-    if ("unknown_cut" %in% names(dots) && preset != "cut")
-      ggchord_stop("geom_site(): unknown_cut is only available for cut symbols")
+    if ("unknown_cut" %in% names(dots) &&
+        (location != "cut" || !preset %in% c("tick", "cut")))
+      ggchord_stop("geom_site(): unknown_cut requires a cut location with shape 'tick' or 'cut'")
   }
   unknown_cut <- ggchord_match_arg(dots$unknown_cut %||% "site", c("site", "error"))
   explicit_cut <- "unknown_cut" %in% names(dots)
@@ -225,18 +227,19 @@ geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details The default `"cut"` draws a separate normal stroke for each
-#' known boundary in `cut_top` or `cut_bottom`. The top stroke extends in
+#' @details The default `"tick"` draws one short stroke perpendicular to the
+#' backbone at `cut_top`, or at `cut_bottom` if only the bottom boundary is
+#' known. Choose `shape = "cut"` to draw each strand separately. The top stroke extends in
 #' the positive normal direction and the bottom stroke in the negative
-#' direction. Cut legend keys place the top boundary mark at upper left
-#' and the bottom boundary mark at lower right.
+#' direction. In the two-strand legend key the top mark sits at upper left
+#' and the bottom mark at lower right.
 #' A boundary counts the bases preceding a cut. Boundary 0 precedes base 1,
 #' boundary 1 lies between bases 1 and 2, and boundary 2 follows base 2.
 #' The two fields refer to the two strands. For example, `cut_top = 1L`
 #' and `cut_bottom = 1L` mark a shared boundary between bases 1 and 2.
-#' A single populated field draws only that strand's cut.
-#' With neither boundary known, `unknown_cut = "site"` (default) draws a
-#' tick at `pos`, and `unknown_cut = "error"` reports an error.
+#' When neither boundary is known, the line presets use the recognition
+#' position `pos` as a fallback. Set `unknown_cut = "error"` to require
+#' a documented boundary.
 #' `"block"` draws a square on each known boundary's side. `"point"` and
 #' `"diamond"` centre a glyph at each known boundary. `"lollipop"` extends
 #' a stem and head outward from each known boundary. These four presets
@@ -260,7 +263,13 @@ geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
 #'   geom_site_label(aes(label = label), anchor_layer = "cuts") +
 #'   layout_annotations(scenario = "plasmid") +
 #'   coord_circular(fit = "labels")
-geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "cut", size = 2,
+#'
+#' # See both strand cuts on the same reference.
+#' ggchord(one_seq) +
+#'   geom_seq() +
+#'   geom_restriction_site(data = cut_sites, shape = "cut") +
+#'   coord_collinear()
+geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
     stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
@@ -288,11 +297,18 @@ geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "cut", si
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Ordinary site labels use the one-based `pos`. Labels bound to
-#' a cut layer use the documented interbase boundary `cut_top`, or
-#' `cut_bottom` if the top boundary is missing. The allowed interval is
-#' zero through the reference length. The position export marks bound
-#' cut anchors with `source_anchor$coordinate_type = "interbase"`.
+#' @details An ordinary site label points to the centre of residue `pos`
+#' (numbered from one). For a cut, supply `accver`, the label, and
+#' `cut_top` or `cut_bottom`. Both fields number the boundaries between
+#' residues from zero through the sequence length. A label uses `cut_top`
+#' when available and otherwise uses `cut_bottom`. The same rule applies
+#' to an independent label and to a label bound to a cut layer.
+#' An additional `pos` can record the recognition site. Display windows
+#' select independent cut labels by their cleavage boundary, including
+#' both ends of the window. The position export preserves the source
+#' boundary and marks it with `source_anchor$coordinate_type = "interbase"`.
+#' For an independent cut label outside a closed circular backbone, an
+#' automatic leader starts at its painted outer edge on the boundary's ray.
 #' @examples
 #' seqs <- data.frame(
 #'   accver = c("A", "B"), length = c(1000, 800),
@@ -301,11 +317,17 @@ geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "cut", si
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
-#' sites <- data.frame(accver = "A", pos = 300, site_id = "s1", label = "EcoRI")
+#' sites <- data.frame(accver = "A", pos = 300, site_id = "s1", label = "Variant 300")
 #'
 #' ggchord(one_seq) +
 #'   geom_site(data = sites, id = "sites") +
 #'   geom_site_label(aes(label = label), anchor_layer = "sites") +
+#'   coord_circular()
+#'
+#' cuts <- data.frame(accver = "A", cut_top = 300L, label = "Cut at 300")
+#' ggchord(one_seq) +
+#'   geom_seq() +
+#'   geom_site_label(aes(label = label), data = cuts, anchor_layer = NULL) +
 #'   coord_circular()
 geom_site_label <- function(mapping = NULL, data = NULL, stat = "identity",
     anchor_layer = auto_anchor(), position = NULL, label_layout = ggplot2::waiver(),
@@ -427,8 +449,8 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
   if (any(!shape %in% ggchord_site_filled_shapes) &&
       "fill" %in% c(names(layer$aes_params), names(visual)))
     ggchord_stop("geom_site(): fill applies to point, diamond, block and lollipop symbols")
-  if (any(shape != "cut") && p$explicit_cut)
-    ggchord_stop("geom_site(): unknown_cut applies only to cut symbols")
+  if (p$explicit_cut && (!at_cut || any(!shape %in% c("tick", "cut"))))
+    ggchord_stop("geom_site(): unknown_cut requires a cut location with shape 'tick' or 'cut'")
   if ((at_cut || any(shape == "cut")) && identical(layout$sequence_unit, "aa"))
     ggchord_stop("geom_site(): cleavage boundaries require bp coordinates")
   boundary <- lapply(c("cut_top", "cut_bottom"), function(column) {
@@ -438,6 +460,8 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
       ggchord_stop("geom_site(): cut positions must be interbase boundaries in 0..length")
     values
   })
+  source_top <- input$.window_source_cut_top %||% boundary[[1L]]
+  source_bottom <- input$.window_source_cut_bottom %||% boundary[[2L]]
   residue <- ggchord_residue_center(input$pos)
   marks <- vector("list", nrow(input))
   for (row in seq_len(nrow(input))) {
@@ -447,7 +471,14 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
     if (profile$name %in% c("point", "diamond")) width <- profile$head_width %||% width
     if (is.na(width)) next
     cut <- c(boundary[[1L]][row], boundary[[2L]][row])
-    if (profile$name == "cut" && p$unknown_cut == "error" && all(is.na(cut)))
+    # A crop can hide a documented boundary. Keep the single mark attached
+    # to the chosen source strand, and reserve fallback for unknown cuts.
+    if (at_cut) {
+      source_side <- match(TRUE, !is.na(c(source_top[row], source_bottom[row])))
+      if (!is.na(source_side) && (all(is.na(cut)) ||
+          (profile$name == "tick" && is.na(cut[source_side])))) next
+    }
+    if (at_cut && p$unknown_cut == "error" && all(is.na(cut)))
       ggchord_stop("geom_site(): no documented cut for source row ", row)
     marks[[row]] <- ggchord_anchor_mark(profile, p$annotation_location, residue[row], cut, width)
   }

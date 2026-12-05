@@ -56,11 +56,18 @@ A ggplot2 layer for addition to a plot.
 Label source point annotations
 }
 \details{
-Ordinary site labels use the one-based \code{pos}. Labels bound to
-a cut layer use the documented interbase boundary \code{cut_top}, or
-\code{cut_bottom} if the top boundary is missing. The allowed interval is
-zero through the reference length. The position export marks bound
-cut anchors with \code{source_anchor$coordinate_type = "interbase"}.
+An ordinary site label points to the centre of residue \code{pos}
+(numbered from one). For a cut, supply \code{accver}, the label, and
+\code{cut_top} or \code{cut_bottom}. Both fields number the boundaries between
+residues from zero through the sequence length. A label uses \code{cut_top}
+when available and otherwise uses \code{cut_bottom}. The same rule applies
+to an independent label and to a label bound to a cut layer.
+An additional \code{pos} can record the recognition site. Display windows
+select independent cut labels by their cleavage boundary, including
+both ends of the window. The position export preserves the source
+boundary and marks it with \code{source_anchor$coordinate_type = "interbase"}.
+For an independent cut label outside a closed circular backbone, an
+automatic leader starts at its painted outer edge on the boundary's ray.
 }
 \examples{
 seqs <- data.frame(
@@ -70,10 +77,16 @@ seqs <- data.frame(
 
 one_seq <- seqs[1, , drop = FALSE]
 
-sites <- data.frame(accver = "A", pos = 300, site_id = "s1", label = "EcoRI")
+sites <- data.frame(accver = "A", pos = 300, site_id = "s1", label = "Variant 300")
 
 ggchord(one_seq) +
   geom_site(data = sites, id = "sites") +
   geom_site_label(aes(label = label), anchor_layer = "sites") +
+  coord_circular()
+
+cuts <- data.frame(accver = "A", cut_top = 300L, label = "Cut at 300")
+ggchord(one_seq) +
+  geom_seq() +
+  geom_site_label(aes(label = label), data = cuts, anchor_layer = NULL) +
   coord_circular()
 }

@@ -33,6 +33,11 @@
   bottom of the map. When a leader inside a circular map meets another
   label, nearby labels in the same track can move together to clear it.
   The pUC19 teaching map remains available in the thirteen-map catalogue.
+- Restriction sites now use one short tick at the top-strand boundary,
+  or the bottom-strand boundary when only that one is known. Set
+  `shape = "cut"` to draw the two strand cuts separately. The thirteen
+  plasmid maps use `geom_site_label()` with recorded boundaries directly.
+  Each enzyme name has a leader to the circle, with no additional cut glyph.
 - Shouldered arrows on circular feature and gene layers now size their
   triangular heads from the visible shaft thickness and the radius of their
   own track. The default head is 1.4 times the shaft thickness along the

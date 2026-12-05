@@ -126,6 +126,19 @@ ggchord_label_center_resources <- function(plot, layout) {
   list(radius_mm = max(radius, circle), circle_mm = circle, boxes = boxes, metric = metric)
 }
 
+ggchord_site_label_boundary <- function(data, lengths = NULL) {
+  ends <- lapply(ggchord_annotation_cut_columns, function(field) {
+    value <- data[[field]] %||% rep(NA_real_, nrow(data))
+    if (!ggchord_interbase_numeric(value) || any(ggchord_invalid_interbase(value)) ||
+        (!is.null(lengths) && any(value > lengths, na.rm = TRUE)))
+      ggchord_stop("Site label: ", field, " must be a whole boundary from zero to the reference length")
+    value
+  })
+  boundary <- ifelse(is.na(ends[[1L]]), ends[[2L]], ends[[1L]])
+  if (anyNA(boundary)) ggchord_stop("A Cut label requires a documented cleavage boundary")
+  as.numeric(boundary)
+}
+
 ggchord_label_requests <- function(layer, input, plot, layout, target, target_geometry) {
   if (!NROW(input)) return(list())
   p <- layer$ggchord_params
@@ -157,17 +170,14 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   if (kind == "sequence") {
     pos <- switch(anchor, start = rep(0, nrow(input)), end = lens, lens / 2)
   } else if (kind == "site") {
-    ggchord_require_columns(source, c("accver", "pos"), "Site label")
-    pos <- source$pos
-    # Cut boundaries are interbase coordinates; the recognition-site residue
-    # remains the anchor for an ordinary Site. Never substitute that residue
-    # for a documented cleavage boundary when following a Cut owner.
-    cut_anchor <- identical(p$anchor_location, "cut")
+    location <- p$anchor_location %||% ggchord_annotation_location(source, caller = "Site label")
+    cut_anchor <- identical(location, "cut")
     if (cut_anchor) {
-      top <- source$cut_top %||% rep(NA_real_, nrow(source))
-      bottom <- source$cut_bottom %||% rep(NA_real_, nrow(source))
-      pos <- ifelse(is.na(top), bottom, top)
-      if (anyNA(pos)) ggchord_stop("A Cut label requires a documented cleavage boundary")
+      if (identical(layout$sequence_unit, "aa")) ggchord_stop("Site label: cleavage boundaries require bp coordinates")
+      pos <- ggchord_site_label_boundary(source, lens)
+    } else {
+      ggchord_require_columns(source, c("accver", "pos"), "Site label")
+      pos <- source$pos
     }
   } else {
     ggchord_require_columns(source, c("accver", "start", "end"), "Feature label")
@@ -246,8 +256,19 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     normal <- drop(frame$normal) / metrics
     normal <- normal / sqrt(sum(normal^2))
     tangent <- c(normal[2L], -normal[1L])
+    outer_cut_attachment <- NULL
+    if (kind == "site" && isTRUE(cut_anchor) && is.null(owner) && p$leader == "auto" &&
+        !independent_offset && isTRUE(layout$circular)) {
+      backbone <- layout$backbone_bounds
+      index <- match(id, backbone$accver)
+      ref <- layout$sequence_reference$refs[[id]]
+      if (isTRUE(backbone$rendered[index]) && isTRUE(ref$circle) && ggchord_closed_reference(ref)) {
+        native <- drop(frame$xy)
+        outer_cut_attachment <- native * (backbone$outer[index] / sqrt(sum(native^2))) / metrics
+      }
+    }
     geometry_offset <- target_geometry$normal_offset[body[i]]
-    if (kind == "site") geometry_offset <- 0
+    if (kind == "site" && (!isTRUE(cut_anchor) || !is.null(target))) geometry_offset <- 0
     offset <- if (length(geometry_offset) && is.finite(geometry_offset)) {
       direction <- drop(frame$normal)
       sqrt(sum((direction / metrics)^2)) * geometry_offset
@@ -343,6 +364,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     record$resolved_label_layout <- list(strategy)
     record$candidate_regions <- list(regions)
     list(row = row, record = record, xy = xy, display = display, normal = normal,
+      outer_cut_attachment = outer_cut_attachment,
       tangent = tangent, strategy = strategy, regions = regions, priority = priority[i],
       matched = original, center = center, kind = kind, has_fill = styles$has_fill[i],
       outer_size = p$outer_size, leader = p$leader, anchor = anchor,
@@ -484,7 +506,7 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
     # Several queues can be tried during one pass. Changing even one source
     # can displace its neighbours, so compare the entire ordered input.
     fields <- c("row", "collective", "strategy", "outer_size", "kind", "role",
-      "leader", "has_fill", "fontface_explicit", "xy")
+      "leader", "has_fill", "fontface_explicit", "xy", "outer_cut_attachment")
     inputs <- list(lapply(rows, `[`, fields), layout$backbone_bounds,
       resources$metrics, resources$outside, canvas)
     key <- as.character(length(rows))
@@ -496,7 +518,10 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
     d <- r$row
     d$id <- d$request_id; d$row <- d$source <- i
     d$root_x <- d$x; d$root_y <- d$y
-    if (!is.null(r$collective)) {
+    if (!is.null(r$outer_cut_attachment)) {
+      root <- r$outer_cut_attachment * resources$metrics
+      d$root_x <- root[1L]; d$root_y <- root[2L]
+    } else if (!is.null(r$collective)) {
       group <- r$collective
       root <- c(cos(group$angle), sin(group$angle)) *
         ggchord_collective_radius(group, "outside") * resources$metrics
@@ -1399,7 +1424,9 @@ ggchord_label_leader_geometry <- function(request, candidate, layout, resources)
       (request$leader == "auto" && candidate$region == "fixed") ||
       sum((text - display)^2) < 1e-12)
     return(list(line = NULL, attachment = rep(NA_real_, 2L)))
-  if (!is.null(request$collective)) {
+  if (!is.null(request$outer_cut_attachment) && candidate$region == "outside") {
+    attachment <- request$outer_cut_attachment
+  } else if (!is.null(request$collective)) {
     group <- request$collective
     attachment <- c(cos(group$angle), sin(group$angle)) *
       ggchord_collective_radius(group, candidate$region)

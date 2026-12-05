@@ -18,9 +18,13 @@ ggchord_anchor_mark <- function(profile, location, pos, boundaries, size) {
         list(glyph(pos, c(0, tip), "path", "body", side),
           glyph(pos, tip, "point", "head", side, profile$head_width %||% size))
       },
-      tick = list(glyph(pos, c(-.5, .5) * (profile$body_width %||% size), "path", "body")),
+      tick = list(glyph(pos, c(-.5, .5) * (profile$body_width %||% size), "path", "body", side)),
       cut = list(glyph(pos, sort(c(0, direction * (profile$body_width %||% size) / 2)),
         "path", "body", side)))
+  }
+  if (shape == "tick" && location == "cut") {
+    i <- match(TRUE, !is.na(boundaries))
+    if (!is.na(i)) return(local(boundaries[i], side = c("top", "bottom")[i]))
   }
   if (shape == "cut" && all(is.na(boundaries))) {
     return(list(glyph(pos, c(-.5, .5) * (profile$body_width %||% size), "path", "body")))

@@ -61,7 +61,7 @@ ggchord_instance_param <- function(value, instances) {
 }
 
 ggchord_instance_expand <- function(input, instances, reference = FALSE, location = NULL,
-                                      check_window = TRUE) {
+                                      check_window = TRUE, label_boundary = NULL) {
   if (is.null(input)) return(list(data = NULL, rows = integer()))
   ggchord_require_columns(input, "accver", "display instances")
   point <- isTRUE(location %in% c("site", "cut"))
@@ -77,10 +77,12 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
         ggchord_stop("No display instance matches input row ", i)
     }
     if (check_window && "window_start" %in% names(instances)) {
-      low <- if (interval) input$start[i] else input$pos[i] %||% input$x[i]
+      low <- if (!is.null(label_boundary)) label_boundary[i] else if (interval) input$start[i]
+        else input$pos[i] %||% input$x[i]
       high <- if (interval) input$end[i] else low
       if (!is.null(low)) at <- at[is.finite(low) & is.finite(high) &
-        high >= instances$window_start[at] & low <= instances$window_end[at]]
+        high >= instances$window_start[at] - as.integer(!is.null(label_boundary)) &
+        low <= instances$window_end[at]]
     }
     rows <- c(rows, rep(i, length(at))); targets <- c(targets, at)
   }
@@ -392,13 +394,21 @@ ggchord_prepare_instances <- function(plot, seqs) {
       if (mirrored) p$adjacent_only <- FALSE
     } else if (!is.null(input) && "accver" %in% names(input)) {
       location <- p$annotation_location %||% p$anchor_location
+      label_boundary <- NULL
       if (is.null(location) && type == "domain_label" && NROW(input) &&
-          ggchord_label_kind(p, input) == "site") location <- "site"
+          ggchord_label_kind(p, input) == "site") {
+        location <- ggchord_annotation_location(input, caller = "Site label")
+        if (location == "cut") {
+          label_boundary <- ggchord_site_label_boundary(input, seqs$length[match(input$accver, seqs$accver)])
+          if (is.null(input$source_accver)) input$source_accver <- input$.source_accver %||% input$accver
+          if (is.null(input$.source_row)) input$.source_row <- seq_len(nrow(input))
+        }
+      }
       follow_target <- type == "domain_label" && !isTRUE(p$anchor_default_data) &&
         NROW(p$anchor_data) && "window_start" %in% names(instances)
       expanded <- ggchord_instance_expand(input, instances,
         reference = ggchord_reference_layer(type, p$label_kind), location = location,
-        check_window = !follow_target)
+        check_window = !follow_target, label_boundary = label_boundary)
       if (type == "seq_break" && "window_start" %in% names(instances) && nrow(expanded$data)) {
         window <- instances[match(expanded$data$accver, instances$key), , drop = FALSE]
         flags <- ggchord_seq_break_flags(input)
