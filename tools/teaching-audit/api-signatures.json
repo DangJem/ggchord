@@ -62,6 +62,15 @@
     }
   },
   {
+    "name": "as_ggchord_residues",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "sequences": "",
+      "alphabet": ""
+    }
+  },
+  {
     "name": "as_ggchord_seq",
     "owner": "ggchord",
     "alias": "",
@@ -434,7 +443,37 @@
     }
   },
   {
-    "name": "geom_alignment_segment",
+    "name": "geom_alignment_conservation",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "FALSE",
+      "inherit.aes": "FALSE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_dotplot_point",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_dotplot_segment",
     "owner": "ggchord",
     "alias": "",
     "parameters": {

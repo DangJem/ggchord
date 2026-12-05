@@ -23,7 +23,7 @@
 #' )
 #'
 #' ggchord(data = seqs) +
-#'   geom_alignment_segment(data = links, aes(colour = pident)) +
+#'   geom_dotplot_segment(data = links, aes(colour = pident)) +
 #'   layout_dotplot(x_order = "A", y_order = "B") +
 #'   coord_dotplot(ratio = 1)
 coord_dotplot <- function(ratio = 1, xlim = NULL, ylim = NULL,
@@ -83,13 +83,17 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   for (layer in plot$layers) {
     if (is.null(layer$ggchord_type)) next
     if (!identical(layer$ggchord_type, "alignment"))
-      ggchord_stop("coord_dotplot(): use geom_alignment_segment(); unsupported layer: ", layer$ggchord_type)
+      ggchord_stop("coord_dotplot(): use geom_dotplot_point() or geom_dotplot_segment(); unsupported layer: ", layer$ggchord_type)
     fallback <- ggchord_layer_fallback(layer, plot$ggchord$data)
     source <- ggchord_layer_source(layer, fallback)
     input <- ggchord_resolve_layer_input(layer, fallback, data = source)
-    if (is.null(input)) input <- data.frame(qaccver = character(), saccver = character(),
-      qstart = numeric(), qend = numeric(), sstart = numeric(), send = numeric())
-    fields <- c("qaccver", "saccver", "qstart", "qend", "sstart", "send")
+    point <- identical(layer$ggchord_params$dotplot_mark, "point")
+    fields <- if (point) c("qaccver", "saccver", "qpos", "spos") else
+      c("qaccver", "saccver", "qstart", "qend", "sstart", "send")
+    if (is.null(input)) {
+      input <- data.frame(qaccver = character(), saccver = character())
+      for (field in fields[-(1:2)]) input[[field]] <- numeric()
+    }
     caller <- ggchord_layer_input_context(layer)
     ggchord_require_columns(input, fields, caller)
     ggchord_validate_layer_table(input[fields], "link", seqs, caller)
@@ -143,12 +147,15 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   for (id in names(inputs)) {
     input <- inputs[[id]]$alignment
     caller <- ggchord_layer_input_context(alignment_layers[[id]])
-    aggregated <- ggchord_link_is_summary(input)
-    if (any(aggregated)) ggchord_stop(caller, ": aggregated intervals are not HSPs",
-      ggchord_input_rows(aggregated))
-    direction <- ggchord_reference_direction(input, caller)
-    if (anyNA(direction)) ggchord_stop(caller, ": missing HSP direction",
-      ggchord_input_rows(is.na(direction)))
+    point <- identical(alignment_layers[[id]]$ggchord_params$dotplot_mark, "point")
+    if (!point) {
+      aggregated <- ggchord_link_is_summary(input)
+      if (any(aggregated)) ggchord_stop(caller, ": aggregated intervals are not HSPs",
+        ggchord_input_rows(aggregated))
+      direction <- ggchord_reference_direction(input, caller)
+      if (anyNA(direction)) ggchord_stop(caller, ": missing HSP direction",
+        ggchord_input_rows(is.na(direction)))
+    }
     if (is.null(panels)) {
       members <- data.frame(.ggchord_row = seq_len(nrow(input)), PANEL = rep(1L, nrow(input)))
     } else {
@@ -166,13 +173,18 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
         PANEL = rep(i, length(rows)), retained = keep,
         reason = ifelse(keep, "retained", "outside_axis_selection"))
       d <- d[keep, , drop = FALSE]
-      slope <- direction[rows[keep]]
-      d$x <- ggchord_dotplot_project(x[[i]], d$qaccver, d$qstart)
-      d$xend <- ggchord_dotplot_project(x[[i]], d$qaccver, d$qend)
-      d$y <- ggchord_dotplot_project(y[[i]], d$saccver, ifelse(slope > 0, d$sstart, d$send))
-      d$yend <- ggchord_dotplot_project(y[[i]], d$saccver, ifelse(slope > 0, d$send, d$sstart))
+      if (point) {
+        d$x <- ggchord_dotplot_project(x[[i]], d$qaccver, d$qpos)
+        d$y <- ggchord_dotplot_project(y[[i]], d$saccver, d$spos)
+      } else {
+        slope <- direction[rows[keep]]
+        d$x <- ggchord_dotplot_project(x[[i]], d$qaccver, d$qstart)
+        d$xend <- ggchord_dotplot_project(x[[i]], d$qaccver, d$qend)
+        d$y <- ggchord_dotplot_project(y[[i]], d$saccver, ifelse(slope > 0, d$sstart, d$send))
+        d$yend <- ggchord_dotplot_project(y[[i]], d$saccver, ifelse(slope > 0, d$send, d$sstart))
+      }
       d$source_row <- rows[keep]; d$layer_id <- rep(id, nrow(d))
-      d$component <- rep("alignment", nrow(d))
+      d$component <- rep(if (point) "point" else "alignment", nrow(d))
       d$PANEL <- rep(i, nrow(d))
       drawn[[i]] <- d
     }
@@ -218,8 +230,10 @@ ggchord_prepare_dotplot <- function(plot) {
     drawing[roles] <- inputs$source[geometry$source_row, roles, drop = FALSE]
     mapping <- ggchord_effective_mapping(layer)
     # Keep user columns (including x, y or source_row) visible to visual
-    # mappings. Only the geom's four position aesthetics use projected data.
-    for (axis in c("x", "y", "xend", "yend")) {
+    # mappings. Only the geom's position aesthetics use projected data.
+    axes <- if (identical(layer$ggchord_params$dotplot_mark, "point")) c("x", "y") else
+      c("x", "y", "xend", "yend")
+    for (axis in axes) {
       field <- tail(make.unique(c(names(drawing), paste0(".ggchord_", axis))), 1L)
       drawing[[field]] <- geometry[[axis]]
       mapping[[axis]] <- new_quosure(sym(field), emptyenv())

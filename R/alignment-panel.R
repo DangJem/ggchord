@@ -51,12 +51,30 @@ register_ggchord_alignment <- function(plot, data) {
   plot
 }
 
-ggchord_alignment_columns <- c("accver", "col", "letter", "pos", "alphabet")
+ggchord_alignment_columns <- c("accver", "col", "letter", "alphabet")
 
 ggchord_alignment_cells <- function(data, caller) {
   ggchord_require_columns(data, ggchord_alignment_columns, caller)
   if (!nrow(data)) ggchord_stop(caller, ": data must contain displayed alignment cells")
   data <- as.data.frame(data)
+  if (is.null(data$pos)) {
+    # Only a complete, forward, fragment-local column sequence determines
+    # ungapped positions. A window may start after omitted letters or gaps.
+    if (any(c("source_accver", "source_length", "source_circular", "locus_id", "start") %in% names(data)) ||
+        any(!data$strand %in% "+") || any(!data$source_scope %in% "fragment"))
+      ggchord_stop(caller, ": provide pos for a source-mapped alignment")
+    data$pos <- rep(NA_real_, nrow(data))
+    rows_by_id <- split(seq_len(nrow(data)), as.character(data$accver))
+    if (length(unique(lengths(rows_by_id))) != 1L)
+      ggchord_stop(caller, ": provide pos for a window; complete aligned fragments must have equal widths")
+    for (rows in rows_by_id) {
+      rows <- rows[order(data$col[rows])]
+      if (!is.numeric(data$col) || !identical(as.numeric(data$col[rows]), as.numeric(seq_along(rows))))
+        ggchord_stop(caller, ": provide pos for a window; complete fragment columns start at one and have no holes")
+      letters <- rows[!data$letter[rows] %in% c("-", ".")]
+      data$pos[letters] <- seq_along(letters)
+    }
+  }
   if (is.null(data$is_gap)) data$is_gap <- data$letter %in% c("-", ".")
   if (is.null(data$source_scope))
     data$source_scope <- if (is.null(data$source_accver)) "fragment" else "source"
@@ -78,9 +96,8 @@ ggchord_alignment_cells <- function(data, caller) {
   for (id in unique(as.character(data$accver))) {
     d <- data[as.character(data$accver) == id, , drop = FALSE]
     alphabet <- unique(as.character(d$alphabet))
-    allowed <- if (length(alphabet) == 1L) switch(alphabet,
-      DNA = "ACGTRYSWKMBDHVN-.", RNA = "ACGURYSWKMBDHVN-.", AA = "ACDEFGHIKLMNPQRSTVWYBXZJUO*-.") else NULL
-    if (is.null(allowed) || any(!toupper(d$letter) %in% strsplit(allowed, "", fixed = TRUE)[[1L]]) ||
+    allowed <- if (length(alphabet) == 1L) ggchord_alphabet_letters(alphabet)
+    if (is.null(allowed) || any(!toupper(d$letter) %in% c(allowed, "-", ".")) ||
         any(d$sequence_unit != if (alphabet == "AA") "aa" else "bp"))
       ggchord_stop(caller, ": inconsistent declared alphabet for '", id, "'")
     if (anyDuplicated(d$col) || anyDuplicated(d$pos[!d$is_gap]) ||

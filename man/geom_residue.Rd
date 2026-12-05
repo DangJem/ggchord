@@ -55,11 +55,41 @@ Add the residues above \code{\link[=geom_seq]{geom_seq()}} in \code{\link[=coord
 \code{\link[=coord_collinear]{coord_collinear()}}, \code{\link[=coord_radial_synteny]{coord_radial_synteny()}} or \code{\link[=coord_sankey]{coord_sankey()}}.
 Each visible copy follows its own local tangent, with letters preserved
 when the display direction reverses. A dot plot has two sequence axes.
+Named ungapped strings can be expanded with \code{\link[=as_ggchord_residues]{as_ggchord_residues()}}.
+By default tiles use ggplot2's discrete fill scale and letters use black ink.
+Map \code{aes(colour = letter)} to colour the text, or add \code{\link[=scale_fill_residue]{scale_fill_residue()}}
+to select an alphabet palette for tiles. The default text size follows
+the physical space per letter; supply \code{size} to set it explicitly.
 To show aligned letters and gaps in rows, see \code{\link[=geom_alignment]{geom_alignment()}}.
 }
 \examples{
-seqs <- data.frame(accver = "ring", length = 4)
-bases <- data.frame(accver = "ring", pos = 1:4,
-  letter = c("A", "C", "G", "T"), alphabet = "DNA")
-ggchord(seqs) + geom_seq() + geom_residue(data = bases) + coord_circular()
+ring <- c(R = "ACGTACTGATCGTACGGTACAACGATGACTGA")
+ggchord(data.frame(accver = "R", length = nchar(ring))) +
+  geom_seq() +
+  geom_residue(data = as_ggchord_residues(ring, "DNA")) +
+  scale_seq_continuous(guide = "none") +
+  coord_circular()
+
+reads <- c(A = "ACGTACTGATCG", B = "GTACAACGATGA", C = "GCTATTCGACTG")
+refs <- data.frame(accver = names(reads), length = nchar(reads))
+bases <- as_ggchord_residues(reads, alphabet = "DNA")
+paths <- ggchord(refs) +
+  geom_seq() +
+  geom_residue(data = bases) +
+  scale_seq_continuous(guide = "none")
+paths + layout_sequences(angular_gap = 12) + coord_chord()
+
+paths + coord_collinear()
+
+paths + coord_radial_synteny()
+
+pair <- c("A", "B")
+shared <- data.frame(qaccver = "A", qstart = 3, qend = 6,
+                    saccver = "B", sstart = 1, send = 4)
+ggchord(refs[refs$accver \%in\% pair, ]) +
+  geom_link_ribbon(data = shared, fill = "#709AA6", alpha = .55) +
+  geom_seq() +
+  geom_residue(data = bases[bases$accver \%in\% pair, ]) +
+  scale_seq_continuous(guide = "none") +
+  coord_sankey(axis = "x")
 }

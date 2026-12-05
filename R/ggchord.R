@@ -6,6 +6,7 @@
 
 # Global variable declarations (to avoid R CMD check NOTEs)
 globalVariables(c(
+  "display_row", "display_col",
   ".axis_plotmath",
   ".flow_from", ".flow_tip", ".flow_to", ".fusion_row", ".fusion_x", ".fusion_y",
   ".q_n", ".s_n", ".track_group", ".track_input_index", ".track_width", ".track_x",
@@ -35,7 +36,7 @@ globalVariables(c(
 #'
 #' Compare multiple sequences with [coord_chord()], [coord_collinear()],
 #' [coord_radial_synteny()] or [coord_sankey()]. Use [coord_circular()] for
-#' one sequence, [coord_dotplot()] for alignment segments and [ggchord_fusion()]
+#' one sequence, [coord_dotplot()] for matching positions or alignment segments and [ggchord_fusion()]
 #' to compose independent panels. Add geometry with `geom_*()`, and use
 #' mappings/scales for data-driven styles and themes for non-data appearance.
 #' The layout is computed lazily when the plot is built (e.g. via \code{print()},
@@ -44,10 +45,12 @@ globalVariables(c(
 #' @param data A complete reference table with `accver` and `length`.
 #'   Omitted units default to bp. An explicit reference table supplied to
 #'   [geom_seq()] can also define the reference when the plot has no data.
-#'   An aligned letter table (`accver`, `col`, `letter`, `pos`, `alphabet`),
+#'   An aligned letter table (`accver`, `col`, `letter`, `alphabet`),
 #'   such as the result of [as_ggchord_alignment()], starts
 #'   a registered character panel with [coord_alignment()].
 #'   One alignment column and one sequence row have equal physical size.
+#'   For complete forward fragments, ungapped positions are calculated from
+#'   the letters. Keep `pos` for source-mapped rows or a window of columns.
 #'   Add [geom_alignment()] to draw those letters and gaps. A reference table uses [coord_chord()] by default.
 #'   Both kinds use the warm ivory canvas of [theme_ggchord()].
 #' @param mapping Default aesthetic mapping, constructed with [`aes()`][ggplot2::aes] from ggplot2.

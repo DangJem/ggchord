@@ -1,3 +1,61 @@
+# Read named strings without guessing the alphabet, strand or reference.
+ggchord_character_records <- function(sequences, alphabet, caller, gaps = FALSE) {
+  if (is.data.frame(sequences)) {
+    ggchord_require_columns(sequences, c("accver", "sequence"), caller)
+    ids <- as.character(sequences$accver)
+    text <- sequences$sequence
+  } else {
+    ids <- names(sequences)
+    text <- sequences
+  }
+  if (!is.character(text) || !length(text) || anyNA(text) || any(!nzchar(text)) ||
+      is.null(ids) || anyNA(ids) || any(!nzchar(ids)) || anyDuplicated(ids))
+    ggchord_stop(caller, ": supply nonempty strings with unique accession IDs")
+  letters <- strsplit(unname(text), "", fixed = TRUE)
+  valid <- ggchord_alphabet_letters(alphabet)
+  if (gaps) valid <- c(valid, "-", ".")
+  if (any(!toupper(unlist(letters, use.names = FALSE)) %in% valid))
+    ggchord_stop(caller, ": character outside the declared alphabet")
+  setNames(letters, ids)
+}
+
+ggchord_alphabet_letters <- function(alphabet) {
+  symbols <- switch(alphabet, DNA = "ACGTRYSWKMBDHVN", RNA = "ACGURYSWKMBDHVN",
+    AA = "ACDEFGHIKLMNPQRSTVWYBXZJUO*")
+  if (length(symbols)) strsplit(symbols, "", fixed = TRUE)[[1L]]
+}
+
+#' Turn ungapped sequence strings into observations for a backbone
+#'
+#' @param sequences Named character vector, or a table with `accver` and
+#'   `sequence`. Strings may have different lengths. For a fragment, the table
+#'   may include `start`, the one-based position of its first letter.
+#' @param alphabet One of `"DNA"`, `"RNA"` or `"AA"`, shared by these strings.
+#' @return A data frame with `accver`, `pos`, `letter` and `alphabet` for
+#'   [geom_residue()]. Letters retain their case and occupy successive
+#'   positions from one, or from the supplied start. To draw gaps in aligned
+#'   strings, use [as_ggchord_alignment()] and [geom_alignment()].
+#' @export
+#' @examples
+#' bases <- as_ggchord_residues(c(A = "ACTGACAG", B = "GATTACA"), "DNA")
+#' head(bases)
+as_ggchord_residues <- function(sequences, alphabet) {
+  ggchord_local_console_errors()
+  caller <- "as_ggchord_residues()"
+  alphabet <- ggchord_match_arg(alphabet, c("DNA", "RNA", "AA"))
+  records <- ggchord_character_records(sequences, alphabet, caller)
+  widths <- lengths(records)
+  starts <- if (is.data.frame(sequences)) sequences[["start"]]
+  starts <- starts %||% rep(1, length(records))
+  ggchord_project_integer(starts, "start", caller)
+  if (any(starts > (2^53 - 1) - (widths - 1)))
+    ggchord_stop(caller, ": residue interval exceeds the range of exact source coordinates")
+  data.frame(accver = rep(names(records), widths),
+    pos = rep(starts, widths) + (sequence(widths) - 1),
+    letter = unlist(records, use.names = FALSE), alphabet = alphabet,
+    stringsAsFactors = FALSE)
+}
+
 # Resolve real letters before faceting, while the registered references still
 # carry their biological IDs. Keep the data for mappings and per-panel reuse.
 ggchord_backbone_residues <- function(layer, plot) {
@@ -28,9 +86,8 @@ ggchord_backbone_residues <- function(layer, plot) {
     if (nrow(d)) {
       alphabet <- unique(as.character(d$alphabet))
       allowed <- if (length(alphabet) == 1L && !is.na(alphabet))
-        switch(alphabet, DNA = "ACGTRYSWKMBDHVN", RNA = "ACGURYSWKMBDHVN",
-          AA = "ACDEFGHIKLMNPQRSTVWYBXZJUO*")
-      if (is.null(allowed) || any(!toupper(d$letter) %in% strsplit(allowed, "", fixed = TRUE)[[1L]]))
+        ggchord_alphabet_letters(alphabet)
+      if (is.null(allowed) || any(!toupper(d$letter) %in% allowed))
         ggchord_stop(caller, ": supply one observed letter per position in the declared alphabet for ", ref$accver)
       if (ref$sequence_unit != if (alphabet == "AA") "aa" else "bp")
         ggchord_stop(caller, ": residue alphabet and reference units differ for ", ref$accver)
@@ -44,16 +101,8 @@ ggchord_backbone_residues <- function(layer, plot) {
     d
   })
   data <- do.call(rbind, per_reference)
-  out <- ggproto(NULL, layer, data = data, ggchord_backbone_residue = TRUE,
+  ggproto(NULL, layer, data = data, ggchord_backbone_residue = TRUE,
     geom = GeomBackboneResidue)
-  styles <- c(names(layer$mapping), names(layer$aes_params), if (layer$inherit.aes) names(plot$mapping))
-  paints <- layer$geom_params$representation != "text" || layer$geom_params$overflow == "tile"
-  if (paints && !"fill" %in% styles && length(unique(data$alphabet)) == 1L) {
-    out$mapping <- out$mapping %||% aes()
-    out$mapping$fill <- aes(fill = letter)$fill
-    out$ggchord_default_residue_fill <- TRUE
-  }
-  out
 }
 
 # Use the same origin, oriented backbone and panel frames as source-position

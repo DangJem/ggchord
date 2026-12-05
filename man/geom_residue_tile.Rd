@@ -43,7 +43,12 @@ A ggplot2 layer.
 Draw coloured tiles on a sequence backbone
 }
 \examples{
-seqs <- data.frame(accver = "A", length = 4)
-bases <- data.frame(accver = "A", pos = 1:4, letter = c("A", "C", "G", "T"), alphabet = "DNA")
-ggchord(seqs) + geom_seq() + geom_residue_tile(data = bases)
+reads <- c(A = "ACGTACTGATCGTACG")
+refs <- data.frame(accver = names(reads), length = nchar(reads))
+bases <- as_ggchord_residues(reads, alphabet = "DNA")
+ggchord(refs) +
+  geom_seq() +
+  geom_residue_tile(data = bases) +
+  scale_seq_continuous(guide = "none") +
+  coord_circular()
 }

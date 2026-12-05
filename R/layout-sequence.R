@@ -133,7 +133,7 @@ ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
 #' )
 #'
 #' ggchord(data = seqs) +
-#'   geom_alignment_segment(data = links) +
+#'   geom_dotplot_segment(data = links) +
 #'   layout_dotplot(x_order = "A", y_order = "B", y_orientation = -1) +
 #'   coord_dotplot()
 layout_dotplot <- function(x_order = NULL, y_order = NULL, x_orientation = 1,

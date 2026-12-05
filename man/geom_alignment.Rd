@@ -22,8 +22,11 @@ geom_alignment(
 \item{mapping}{Aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.}
 
 \item{data}{An aligned letter table, inherited from the plot by default.
-The columns \code{accver}, \code{col}, \code{letter} and \code{pos} identify the sequence,
-alignment column, displayed character and ungapped source position.}
+Supply \code{accver}, \code{col}, \code{letter} and \code{alphabet} for a complete forward
+fragment. The nongap letters determine its fragment-local positions. Keep
+\code{pos} for source-mapped data and windows. \code{\link[=geom_alignment_conservation]{geom_alignment_conservation()}}
+can add a summary above the letters. Tiles use ggplot2's default discrete
+fill scale; use \code{\link[=scale_fill_residue]{scale_fill_residue()}} for explicit alphabet colours.}
 
 \item{representation}{Draw letters and tiles (\code{"tile_text"}), only letters
 (\code{"text"}) or only tiles (\code{"tile"}).}

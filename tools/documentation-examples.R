@@ -1840,12 +1840,12 @@ dotplot_seqs <- data.frame(
 )
 # ---- dotplotview ----
 p_viewdotplot <- ggchord(dotplot_seqs) +
-  geom_alignment_segment(aes(link_colour = pident), data = dotplot_hsp, linewidth = 0.65) +
+  geom_dotplot_segment(aes(link_colour = pident), data = dotplot_hsp, linewidth = 0.65) +
   coord_dotplot()
 p_viewdotplot
 # ---- dotplotreverse ----
 dotplot_reversed <- ggchord(dotplot_seqs) +
-  geom_alignment_segment(aes(link_colour = pident), data = dotplot_hsp, linewidth = 0.65) +
+  geom_dotplot_segment(aes(link_colour = pident), data = dotplot_hsp, linewidth = 0.65) +
   coord_dotplot(y_orientation = -1)
 dotplot_layout <- export_ggchord_layout(dotplot_reversed)
 dotplot_layout$axis_layout
@@ -1883,7 +1883,7 @@ radial_rotated
 
 # ---- expansionminimal ----
 ggchord(prepare_ggchord_data(seq_data_example, ribbon_data_example)) +
-  geom_alignment_segment(aes(link_colour = pident)) +
+  geom_dotplot_segment(aes(link_colour = pident)) +
   coord_dotplot()
 
 ggchord(prepare_ggchord_data(seq_data_example, ribbon_data_example)) +

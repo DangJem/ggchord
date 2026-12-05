@@ -40,7 +40,7 @@ links <- data.frame(
 )
 
 ggchord(data = seqs) +
-  geom_alignment_segment(data = links) +
+  geom_dotplot_segment(data = links) +
   layout_dotplot(x_order = "A", y_order = "B", y_orientation = -1) +
   coord_dotplot()
 }

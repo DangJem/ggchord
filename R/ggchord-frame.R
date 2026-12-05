@@ -43,6 +43,21 @@ set_ggchord_coord <- function(plot, layout, axis_labels = NULL) {
     if (span[1L] > diff(lim$xlim)) lim$xlim <- mean(lim$xlim) + c(-.5, .5) * span[1L]
     if (span[2L] > diff(lim$ylim)) lim$ylim <- mean(lim$ylim) + c(-.5, .5) * span[2L]
   }
+  residues <- Filter(function(l) isTRUE(l$ggchord_backbone_residue) && nrow(l$data) > 0L,
+    plot$layers)
+  if (length(residues) && !identical(coord$fit, "manual")) {
+    # A rotated tile extends up to half its diagonal beyond a point on the
+    # backbone. This also gives two opposite radial spokes a drawable height.
+    units <- (ggchord_render_context() %||% ggchord_estimated_render_context(layout))$units_per_mm
+    size <- max(6, unlist(lapply(residues, function(l) l$aes_params$size)), na.rm = TRUE)
+    margin <- units * (1.55 * size / sqrt(2))
+    if (inherits(coord, "CoordCollinear") && is.null(coord$ratio)) {
+      vertical <- identical(coord$collinear_seq_axis, "vertical") || identical(coord$sankey_axis, "y")
+      margin[if (vertical) 1L else 2L] <- 0
+    }
+    lim$xlim <- lim$xlim + c(-1, 1) * margin[1L]
+    lim$ylim <- lim$ylim + c(-1, 1) * margin[2L]
+  }
   xlim <- coord$user_xlim %||% lim$xlim
   ylim <- coord$user_ylim %||% lim$ylim
 
@@ -412,7 +427,7 @@ ggplot_build.ggchord_alignment_plot <- function(plot, ...) {
     wrapped <- !is.null(plot$coordinates$line_width)
     if (is.null(plot$labels$x))
       plot <- plot + labs(x = if (wrapped) "Column within line" else "Alignment column")
-    if (wrapped) {
+    if (wrapped || any(vapply(plot$layers, function(l) inherits(l$stat, "StatAlignmentConservation"), logical(1)))) {
       # Subset layers must train the same ordered rows as the full grid.
       y_scale <- plot$scales$get_scales("y")
       if (is.null(y_scale)) {

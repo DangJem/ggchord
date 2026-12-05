@@ -74,7 +74,7 @@ plot_tasks <- function(task, d) {
       geom_link_ribbon(data = d$hits, fill = ink) + coord_chord()),
     circlize = function() circles(d$hits)))
   if (task == "dotplot") return(list(
-    ggchord = function() ggchord(refs) + geom_alignment_segment(data = d$hits, colour = ink, alpha = 1, linewidth = .5) +
+    ggchord = function() ggchord(refs) + geom_dotplot_segment(data = d$hits, colour = ink, alpha = 1, linewidth = .5) +
       layout_dotplot(x_order = "A", y_order = "B") + coord_dotplot() + theme_void(),
     ggplot2 = function() ggplot(d$hits, aes(x = qstart, y = sstart, xend = qend, yend = send)) +
       geom_segment(colour = ink, linewidth = .5) + coord_fixed(xlim = c(1, 100000), ylim = c(1, 100000)) + theme_void()))

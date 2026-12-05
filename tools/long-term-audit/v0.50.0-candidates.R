@@ -41,7 +41,7 @@ peak <- cells |>
   filter(qaccver == "MT108731.1", saccver == "MT118296.1", q_bin == 4, s_bin == 0)
 stopifnot(nrow(peak) == 1L, peak$count == 4L)
 
-base_dot <- ggchord(sequences) + geom_alignment_segment(data = links)
+base_dot <- ggchord(sequences) + geom_dotplot_segment(data = links)
 auto <- export_ggchord_layout(base_dot + coord_dotplot(gap = dot$axis_gap))
 stopifnot(all(table(auto$axis_layout$axis) == 3L), nrow(auto$alignment) == 32L)
 source_fields <- c("qaccver", "saccver", "qstart", "qend", "sstart", "send", "source_hsp_id")

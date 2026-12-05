@@ -20,13 +20,43 @@
 #'   [coord_collinear()], [coord_radial_synteny()] or [coord_sankey()].
 #'   Each visible copy follows its own local tangent, with letters preserved
 #'   when the display direction reverses. A dot plot has two sequence axes.
+#'   Named ungapped strings can be expanded with [as_ggchord_residues()].
+#'   By default tiles use ggplot2's discrete fill scale and letters use black ink.
+#'   Map `aes(colour = letter)` to colour the text, or add [scale_fill_residue()]
+#'   to select an alphabet palette for tiles. The default text size follows
+#'   the physical space per letter; supply `size` to set it explicitly.
 #'   To show aligned letters and gaps in rows, see [geom_alignment()].
 #' @export
 #' @examples
-#' seqs <- data.frame(accver = "ring", length = 4)
-#' bases <- data.frame(accver = "ring", pos = 1:4,
-#'   letter = c("A", "C", "G", "T"), alphabet = "DNA")
-#' ggchord(seqs) + geom_seq() + geom_residue(data = bases) + coord_circular()
+#' ring <- c(R = "ACGTACTGATCGTACGGTACAACGATGACTGA")
+#' ggchord(data.frame(accver = "R", length = nchar(ring))) +
+#'   geom_seq() +
+#'   geom_residue(data = as_ggchord_residues(ring, "DNA")) +
+#'   scale_seq_continuous(guide = "none") +
+#'   coord_circular()
+#'
+#' reads <- c(A = "ACGTACTGATCG", B = "GTACAACGATGA", C = "GCTATTCGACTG")
+#' refs <- data.frame(accver = names(reads), length = nchar(reads))
+#' bases <- as_ggchord_residues(reads, alphabet = "DNA")
+#' paths <- ggchord(refs) +
+#'   geom_seq() +
+#'   geom_residue(data = bases) +
+#'   scale_seq_continuous(guide = "none")
+#' paths + layout_sequences(angular_gap = 12) + coord_chord()
+#'
+#' paths + coord_collinear()
+#'
+#' paths + coord_radial_synteny()
+#'
+#' pair <- c("A", "B")
+#' shared <- data.frame(qaccver = "A", qstart = 3, qend = 6,
+#'                     saccver = "B", sstart = 1, send = 4)
+#' ggchord(refs[refs$accver %in% pair, ]) +
+#'   geom_link_ribbon(data = shared, fill = "#709AA6", alpha = .55) +
+#'   geom_seq() +
+#'   geom_residue(data = bases[bases$accver %in% pair, ]) +
+#'   scale_seq_continuous(guide = "none") +
+#'   coord_sankey(axis = "x")
 geom_residue <- function(mapping = NULL, data = NULL, representation = "tile_text",
     overflow = "tile", stat = "identity", position = "identity", ...,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
@@ -46,8 +76,11 @@ geom_residue <- function(mapping = NULL, data = NULL, representation = "tile_tex
 #' [coord_alignment()] controls wrapping and the physical cell proportions.
 #' @inheritParams geom_residue
 #' @param data An aligned letter table, inherited from the plot by default.
-#'   The columns `accver`, `col`, `letter` and `pos` identify the sequence,
-#'   alignment column, displayed character and ungapped source position.
+#'   Supply `accver`, `col`, `letter` and `alphabet` for a complete forward
+#'   fragment. The nongap letters determine its fragment-local positions. Keep
+#'   `pos` for source-mapped data and windows. [geom_alignment_conservation()]
+#'   can add a summary above the letters. Tiles use ggplot2's default discrete
+#'   fill scale; use [scale_fill_residue()] for explicit alphabet colours.
 #' @inherit geom_residue return
 #' @export
 #' @examples
@@ -96,7 +129,7 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
           ggchord_stop(caller, ": position scales must use identity or reverse transformations")
       }
       mapping <- self$computed_mapping
-      wrapped <- inherits(coord, "CoordAlignment") && !is.null(coord$line_width)
+      wrapped <- inherits(coord, "CoordAlignment") && all(c("display_col", "display_row") %in% names(data))
       fallback <- if (wrapped) c(x = "display_col", y = "display_row", label = "letter") else
         c(x = "col", y = "accver", label = "letter")
       if (wrapped) mapping <- ggchord_alignment_mappings(mapping)
@@ -112,12 +145,6 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
       if (isTRUE(self$ggchord_default_residue_fill) && self$inherit.aes &&
           !is.null(plot$mapping$fill) && !is.null(mapping$fill))
         mapping$fill <- plot$mapping$fill
-      if ((backbone || !is.null(plot$ggchord_alignment)) && is.null(self$aes_params$fill) &&
-          !is.null(mapping$fill) && identical(ggchord_legend_variable(mapping$fill, "letter"), "letter") &&
-          is.null(plot$scales$get_scales("fill"))) {
-        alphabet <- unique(as.character(data$alphabet))
-        if (length(alphabet) == 1L) plot$scales$add(scale_fill_residue(alphabet))
-      }
       self$geom_params$auto_size <- !("size" %in% c(names(mapping), names(self$aes_params)))
       fixed <- intersect(names(self$aes_params), names(mapping))
       mapping[fixed] <- NULL
@@ -156,9 +183,14 @@ ggchord_residue_validate_styles <- function(styles, representation, overflow, ca
 #' @inherit geom_residue return
 #' @export
 #' @examples
-#' seqs <- data.frame(accver = "A", length = 4)
-#' bases <- data.frame(accver = "A", pos = 1:4, letter = c("A", "C", "G", "T"), alphabet = "DNA")
-#' ggchord(seqs) + geom_seq() + geom_residue_text(data = bases)
+#' reads <- c(A = "ACGTACTGATCGTACG")
+#' refs <- data.frame(accver = names(reads), length = nchar(reads))
+#' bases <- as_ggchord_residues(reads, alphabet = "DNA")
+#' ggchord(refs) +
+#'   geom_seq() +
+#'   geom_residue_text(ggplot2::aes(colour = letter), data = bases) +
+#'   scale_seq_continuous(guide = "none") +
+#'   coord_circular()
 geom_residue_text <- function(mapping = NULL, data = NULL, overflow = "hide",
     stat = "identity", position = "identity", ..., na.rm = FALSE,
     show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
@@ -173,9 +205,14 @@ geom_residue_text <- function(mapping = NULL, data = NULL, overflow = "hide",
 #' @inherit geom_residue return
 #' @export
 #' @examples
-#' seqs <- data.frame(accver = "A", length = 4)
-#' bases <- data.frame(accver = "A", pos = 1:4, letter = c("A", "C", "G", "T"), alphabet = "DNA")
-#' ggchord(seqs) + geom_seq() + geom_residue_tile(data = bases)
+#' reads <- c(A = "ACGTACTGATCGTACG")
+#' refs <- data.frame(accver = names(reads), length = nchar(reads))
+#' bases <- as_ggchord_residues(reads, alphabet = "DNA")
+#' ggchord(refs) +
+#'   geom_seq() +
+#'   geom_residue_tile(data = bases) +
+#'   scale_seq_continuous(guide = "none") +
+#'   coord_circular()
 geom_residue_tile <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", ..., na.rm = FALSE, show.legend = FALSE,
     inherit.aes = TRUE, id = auto_id()) {
@@ -198,18 +235,19 @@ ggplot_add.LayerResidue <- function(object, plot, ...) {
     ggchord_stop("geom_residue(): add this layer to a ggchord sequence backbone")
   if (object$ggchord_character_space == "alignment" && !inherits(plot, "ggchord_alignment_plot"))
     class(plot) <- c("ggchord_alignment_plot", class(plot))
+  # A discrete mapping lets ggplot2 choose its palette at build time. Keep
+  # the mapping on the layer so scoped scales and legends can also discover it.
+  styles <- c(names(object$mapping), names(object$aes_params),
+    if (object$inherit.aes) names(plot$mapping))
+  paints <- object$geom_params$representation != "text" || object$geom_params$overflow == "tile"
+  if (paints && !"fill" %in% styles) {
+    object$mapping <- object$mapping %||% aes()
+    object$mapping$fill <- object$mapping$label %||%
+      (if (object$inherit.aes) plot$mapping$label) %||% aes(fill = letter)$fill
+    object$ggchord_default_residue_fill <- TRUE
+  }
   cells <- plot$ggchord_alignment
   if (!is.null(cells)) {
-    styles <- c(names(object$mapping), names(object$aes_params),
-      if (object$inherit.aes) names(plot$mapping))
-    layer_data <- if (is_waiver(object$data)) cells else object$data
-    paints_cells <- object$geom_params$representation != "text" || object$geom_params$overflow == "tile"
-    if (paints_cells && !("fill" %in% styles) && is.data.frame(layer_data) &&
-        "letter" %in% names(layer_data) && length(unique(layer_data$alphabet)) == 1L) {
-      object$mapping <- object$mapping %||% aes()
-      object$mapping$fill <- aes(fill = letter)$fill
-      object$ggchord_default_residue_fill <- TRUE
-    }
     if (is.null(plot$scales$get_scales("x")))
       plot <- plot + scale_x_continuous(expand = expansion(add = .15))
   }
@@ -376,7 +414,7 @@ GeomBackboneResidue <- ggproto("GeomBackboneResidue", GeomResidue,
       overflow = "tile", line_width = NULL, auto_size = FALSE, na.rm = FALSE) {
     if (!nrow(data)) return(nullGrob())
     grid::gTree(data = coord$transform(data, panel_params), overflow = overflow,
-      representation = representation, cl = "ggchord_backbone_letters")
+      representation = representation, auto_size = auto_size, cl = "ggchord_backbone_letters")
   })
 
 #' @export
@@ -391,6 +429,11 @@ makeContent.ggchord_backbone_letters <- function(x) {
   dy <- (d$yend - d$y) * panel[2L]
   pitch <- sqrt(dx^2 + dy^2)
   angle <- atan2(dy, dx)
+  if (isTRUE(x$auto_size)) {
+    # Use the physical pitch at this position. Cap the size on a sparse path;
+    # at dense positions the fit check can fall back to a tile.
+    d$size <- pmax(2.5, pmin(6, .9 * pitch))
+  }
   height <- d$size * 1.55
   width <- pmin(pitch, height)
   fit <- if (x$representation == "tile") rep(FALSE, nrow(d)) else

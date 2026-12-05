@@ -69,25 +69,11 @@ as_ggchord_alignment <- function(sequences, alphabet, source_data = NULL, circul
   ggchord_local_console_errors()
   caller <- "as_ggchord_alignment()"
   alphabet <- ggchord_match_arg(alphabet, c("DNA", "RNA", "AA"))
-  if (is.data.frame(sequences)) {
-    ggchord_require_columns(sequences, c("accver", "sequence"), caller)
-    ids <- as.character(sequences$accver); text <- sequences$sequence
-  } else {
-    ids <- names(sequences); text <- sequences
-  }
-  if (!is.character(text) || !length(text) || anyNA(text) || is.null(ids) ||
-      length(ids) != length(text) || anyNA(ids) || any(!nzchar(ids)) || anyDuplicated(ids))
-    ggchord_stop(caller, ": supply character strings with unique nonempty accession IDs")
-  widths <- nchar(text, type = "chars")
-  if (any(widths < 1) || length(unique(widths)) != 1L)
+  symbols <- ggchord_character_records(sequences, alphabet, caller, gaps = TRUE)
+  ids <- names(symbols)
+  widths <- lengths(symbols)
+  if (length(unique(widths)) != 1L)
     ggchord_stop(caller, ": aligned strings must have the same positive width")
-  symbols <- lapply(text, strsplit, split = "", fixed = TRUE)
-  symbols <- lapply(symbols, `[[`, 1L)
-  allowed <- switch(alphabet, DNA = "ACGTRYSWKMBDHVN-.", RNA = "ACGURYSWKMBDHVN-.",
-    AA = "ACDEFGHIKLMNPQRSTVWYBXZJUO*-.")
-  allowed <- strsplit(allowed, "", fixed = TRUE)[[1L]]
-  if (any(!toupper(unlist(symbols, use.names = FALSE)) %in% allowed))
-    ggchord_stop(caller, ": character outside the declared alphabet (whitespace is not a residue)")
   if (!is.logical(circular) || length(circular) != 1L || is.na(circular))
     ggchord_stop(caller, ": circular must be TRUE or FALSE")
   if (circular && is.null(source_data))

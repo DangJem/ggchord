@@ -89,7 +89,7 @@ geometry_plot <- function(api, field, value) {
   }
   if (api == "layout_dotplot") {
     args$x_order <- args$y_order <- refs$accver
-    return(base + geom_alignment_segment(data = pairs) + do.call(api, args) + coord_dotplot())
+    return(base + geom_dotplot_segment(data = pairs) + do.call(api, args) + coord_dotplot())
   }
   if (api == "layout_track")
     return(rows + geom_track_col(aes(x = pos, y = value), data = signal, width = 4, track = "s") +

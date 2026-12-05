@@ -10,10 +10,12 @@ ggchord(data = NULL, mapping = aes(), ...)
 \item{data}{A complete reference table with \code{accver} and \code{length}.
 Omitted units default to bp. An explicit reference table supplied to
 \code{\link[=geom_seq]{geom_seq()}} can also define the reference when the plot has no data.
-An aligned letter table (\code{accver}, \code{col}, \code{letter}, \code{pos}, \code{alphabet}),
+An aligned letter table (\code{accver}, \code{col}, \code{letter}, \code{alphabet}),
 such as the result of \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}}, starts
 a registered character panel with \code{\link[=coord_alignment]{coord_alignment()}}.
 One alignment column and one sequence row have equal physical size.
+For complete forward fragments, ungapped positions are calculated from
+the letters. Keep \code{pos} for source-mapped rows or a window of columns.
 Add \code{\link[=geom_alignment]{geom_alignment()}} to draw those letters and gaps. A reference table uses \code{\link[=coord_chord]{coord_chord()}} by default.
 Both kinds use the warm ivory canvas of \code{\link[=theme_ggchord]{theme_ggchord()}}.}
 
@@ -29,7 +31,7 @@ ggplot with source registration for an alignment table. Both accept layers with 
 \description{
 Compare multiple sequences with \code{\link[=coord_chord]{coord_chord()}}, \code{\link[=coord_collinear]{coord_collinear()}},
 \code{\link[=coord_radial_synteny]{coord_radial_synteny()}} or \code{\link[=coord_sankey]{coord_sankey()}}. Use \code{\link[=coord_circular]{coord_circular()}} for
-one sequence, \code{\link[=coord_dotplot]{coord_dotplot()}} for alignment segments and \code{\link[=ggchord_fusion]{ggchord_fusion()}}
+one sequence, \code{\link[=coord_dotplot]{coord_dotplot()}} for matching positions or alignment segments and \code{\link[=ggchord_fusion]{ggchord_fusion()}}
 to compose independent panels. Add geometry with \verb{geom_*()}, and use
 mappings/scales for data-driven styles and themes for non-data appearance.
 The layout is computed lazily when the plot is built (e.g. via \code{print()},

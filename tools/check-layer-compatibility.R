@@ -23,7 +23,7 @@ constructors <- list(
   geom_feature_label = function() list(geom_feature(data = features), geom_feature_label(data = features)),
   `geom_feature_label(placement = "repel")` = function() list(geom_feature(data = features), geom_feature_label(placement = 'repel', data = features)),
   geom_link_ribbon = function() geom_link_ribbon(data = links),
-  geom_alignment_segment = function() geom_alignment_segment(data = links),
+  geom_dotplot_segment = function() geom_dotplot_segment(data = links),
   geom_link_line = function() geom_link_line(data = points),
   geom_seq_region = function() geom_seq_region(data = features),
   geom_seq_scale = function() geom_seq_scale(),

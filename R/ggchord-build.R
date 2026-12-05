@@ -46,7 +46,7 @@ compute_chord_geometry <- function(plot) {
 
 ggchord_prepare_geometry_inputs <- function(plot, prepare_instances = TRUE) {
   if (any(vapply(plot$layers, function(x) identical(x$ggchord_type, "alignment"), logical(1))))
-    ggchord_stop("geom_alignment_segment() requires coord_dotplot()")
+    ggchord_stop("Dotplot point and segment layers require coord_dotplot()")
   plot <- ggchord_prepare_position_scales(ggchord_register_layers(plot))
   for (layer in plot$layers) {
     if (identical(layer$ggchord_params$seq_style, "auto")) {

@@ -31,23 +31,37 @@ coord_alignment <- function(line_width = NULL, ratio = 1, xlim = NULL, ylim = NU
 
 CoordAlignment <- ggproto("CoordAlignment", ggplot2::CoordCartesian,
   setup_params = function(self, data) {
-    if (is.null(self$line_width)) return(list())
+    summary <- any(vapply(data, function(d) ".alignment_summary" %in% names(d), logical(1)))
+    if (is.null(self$line_width) && !summary) return(list())
     rows <- Filter(function(d) all(c("col", "accver") %in% names(d)) && nrow(d), data)
     if (!length(rows)) ggchord_stop("coord_alignment(): wrapping needs col and accver")
-    if (all(c("col", "accver") %in% names(data[[1L]])) && nrow(data[[1L]])) rows <- data[1L]
     columns <- unlist(lapply(rows, "[[", "col"), use.names = FALSE)
     ids <- unlist(lapply(rows, function(d) as.character(d$accver)), use.names = FALSE)
+    summary_row <- if (summary) tail(make.unique(c(unique(ids), "Conservation")), 1L)
+    if (is.null(self$line_width))
+      return(list(summary_row = summary_row, row_levels = c(sort(unique(ids)), summary_row)))
+    if (summary) {
+      cols <- unique(columns)
+      columns <- c(cols, columns)
+      ids <- c(rep(summary_row, length(cols)), ids)
+    }
     grid <- ggchord_residue_wrap(columns, ids, self$line_width)
     list(origin = min(columns), last = max(columns), width = self$line_width,
-      row_levels = levels(grid$row))
+      row_levels = levels(grid$row), summary_row = summary_row)
   },
   setup_data = function(data, params) {
-    if (is.null(params$width)) return(data)
+    if (is.null(params$row_levels)) return(data)
     lapply(data, function(d) {
       if (all(c("col", "accver") %in% names(d))) {
-        display <- ggchord_residue_wrap(d$col, d$accver, params$width, params$origin, params$last, params$row_levels)
-        d$display_col <- display$column
-        d$display_row <- display$row
+        ids <- if (".alignment_summary" %in% names(d)) rep(params$summary_row, nrow(d)) else d$accver
+        if (is.null(params$width)) {
+          d$display_col <- d$col
+          d$display_row <- factor(ids, levels = params$row_levels)
+        } else {
+          display <- ggchord_residue_wrap(d$col, ids, params$width, params$origin, params$last, params$row_levels)
+          d$display_col <- display$column
+          d$display_row <- display$row
+        }
       }
       d
     })
