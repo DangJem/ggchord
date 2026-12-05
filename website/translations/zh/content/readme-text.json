@@ -1,5 +1,5 @@
 {
-  "source_sha256": "90caaa44bc6937608d384816cc10a1ed319f325214388bd83adb60cd9f85e72c",
+  "source_sha256": "be032edf19c3a0b497a6eccfc99ff0acbe6b5efd693f527913a4539dafbe1f77",
   "strings": {
     "title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -122,9 +122,9 @@
       "translation": "四条基因组的共线性旗舰：分链基因与跨行连接带"
     },
     "circular-caption": {
-      "source_sha256": "c76a7b6506003dc785e477fc6affeb74c65d88daa0bfb2446ead7f60b1545609",
+      "source_sha256": "5271f6b9505e335d6e1023dc919a1491713119953c2e353e4d1ee35dfb06072f",
       "status": "reviewed",
-      "translation": "在 pETDuet-1 圆图上，挑一个紫色引物标签或灰色切口标签，沿线找回它的标记。这张密集图使用 139 条酶观测。[手册中的圆图](man/figures/completeduet.png)选用其中 58 条，以较小画幅展示同一质粒。"
+      "translation": "在 pETDuet-1 圆图上，紫色引线指向引物箭头，灰色引线与骨架外缘相接的位置就是切口边界。这张密集图使用 139 条酶观测。[手册中的圆图](man/figures/completeduet.png)选用其中 58 条，以较小画幅展示同一质粒。"
     },
     "circular-alt": {
       "source_sha256": "4c942ae361eeb9c365570cdcc09d9a702949d854f586dd193c7f2472906ea115",

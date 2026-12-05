@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c655b440309fa2a582982960f6ebe69be562554d192d2bff53ec526d59ba715a",
+  "source_sha256": "6b0b3dd7ce083985ca5576c67e4c93b143c5df3fa2bb26b900fac419343a25dd",
   "blocks": {
     "0": {
       "source_sha256": "d3cf952417cecd2e7b8032715a27f6c401e2019335157c2ee7c2ac22b1046382",
@@ -42,9 +42,9 @@
       "translation": "## 旗舰图 {#flagships}\n"
     },
     "10": {
-      "source_sha256": "6c50aa12c96f4a5371dbdda1a5e97cbe39145b9990b4f3020384a715372a95cd",
+      "source_sha256": "1126ef0acd4dde7f0d4a00e0d54fbfb866e24f667650e9ff1e3d2d5e68b92587",
       "status": "reviewed",
-      "translation": "打开 [pETDuet-1 旗舰图](plasmid-duet.md)。在圆顶附近，各选一个紫色引物标签和一个灰色切口标签，沿线找回它们各自的标记。初次练习也可以选注释较少的 [pUC19](case-circular.md)。\n"
+      "translation": "打开 [pETDuet-1 旗舰图](plasmid-duet.md)。在圆顶附近，沿一条紫色引线找到它对应的引物箭头，再沿一条灰色引线找到骨架外缘的切口边界。初次练习也可以选注释较少的 [pUC19](case-circular.md)。\n"
     }
   }
 }

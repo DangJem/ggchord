@@ -18,6 +18,6 @@ Next, [read feature intervals across the origin](circular-intervals.md).
 
 ## Flagship figures {#flagships}
 
-Open the [pETDuet-1 flagship](plasmid-duet.md). Near the top of the ring, follow a purple primer label and a grey cut label back to their marks. For a first exercise with fewer annotations, try [pUC19](case-circular.md).
+Open the [pETDuet-1 flagship](plasmid-duet.md). Near the top of the ring, follow a purple leader to its primer arrow. Then follow a grey leader to the cut boundary on the outer edge of the backbone. For a first exercise with fewer annotations, try [pUC19](case-circular.md).
 
 {{flagships:circular}}

@@ -72,7 +72,7 @@
     "en": "Four-genome Collinear flagship with strand-separated genes and cross-row ribbons"
   },
   "circular-caption": {
-    "en": "On pETDuet-1, follow a purple primer label or a grey cut label back to its mark. This dense view uses 139 enzyme observations. The [handbook figure](man/figures/completeduet.png) shows the same plasmid with 58 observations at a smaller size."
+    "en": "On the pETDuet-1 map, a purple leader points to a primer arrow. A grey leader meets the outer edge of the backbone at a cut boundary. This dense view uses 139 enzyme observations. The [handbook figure](man/figures/completeduet.png) shows the same plasmid with 58 observations at a smaller size."
   },
   "circular-alt": {
     "en": "pETDuet-1 circular map with features, primers and cut-site labels"

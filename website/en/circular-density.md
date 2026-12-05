@@ -20,4 +20,4 @@ The [complete pUC19 case](case-circular.md) shows nine annotated intervals along
 
 Check the widest labels, the gap to the backbone and the room between inner lanes. `diagnose_ggchord()` at the intended device size can identify unplaced annotations; trace their owners before adjusting label priority, allowed region or canvas. A rescaled screenshot uses the old placement. Re-measure the original plot when the device, font or size changes.
 
-On the [pETDuet-1 flagship](plasmid-duet.md), trace the upper fan of primer and cut labels to their individual marks. Compare another reference in the [thirteen-plasmid catalogue](plasmid-catalog.md), or follow [the output guide](output.md) to save the current plot.
+On the [pETDuet-1 flagship](plasmid-duet.md), start with the fan of labels near the top. Follow a purple line inward to a primer arrow, then a grey line to the cut boundary where it meets the outer edge of the backbone. Compare another reference in the [thirteen-plasmid catalogue](plasmid-catalog.md), or follow [the output guide](output.md) to save the current plot.

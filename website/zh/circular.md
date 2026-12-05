@@ -18,6 +18,6 @@
 
 ## 旗舰图 {#flagships}
 
-打开 [pETDuet-1 旗舰图](plasmid-duet.md)。在圆顶附近，各选一个紫色引物标签和一个灰色切口标签，沿线找回它们各自的标记。初次练习也可以选注释较少的 [pUC19](case-circular.md)。
+打开 [pETDuet-1 旗舰图](plasmid-duet.md)。在圆顶附近，沿一条紫色引线找到它对应的引物箭头，再沿一条灰色引线找到骨架外缘的切口边界。初次练习也可以选注释较少的 [pUC19](case-circular.md)。
 
 {{flagships:circular}}
