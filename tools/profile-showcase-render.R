@@ -52,9 +52,8 @@ make_plot <- function(case) {
   env <- new.env(parent = globalenv())
   if (case %in% c("puc19", "circular")) {
     sys.source("tools/plasmid-catalogue.R", envir = env)
-    reference <- if (case == "puc19") flagship_circular_example$references[["pUC19"]] else
-      flagship_circular_example$dense
-    return(env$draw_reference_map(reference))
+    if (case == "circular") return(env$draw_readme_plasmid())
+    return(env$draw_reference_map(flagship_circular_example$references[["pUC19"]]))
   }
   source(file.path("website/examples", paste0("case-", case, ".R")), local = env)$value
 }

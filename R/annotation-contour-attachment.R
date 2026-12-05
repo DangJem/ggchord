@@ -16,6 +16,13 @@ ggchord_contour_text_ends <- function(tails, words, marks, fixed_boxes, fixed, s
   slope <- pmax(-1, pmin(1, dy / pmax(abs(dx), height / 2)))
   goal_y <- cy + slope * height / 2 + gap * dy / reach
   all_boxes <- rbind(fixed_boxes, words[names(fixed_boxes)])
+  # Leave a small physical allowance around neighbours when the fitted
+  # panel and the final device place a line on opposite sides of a glyph edge.
+  clearance <- .04
+  all_boxes$xmin <- all_boxes$xmin - clearance
+  all_boxes$xmax <- all_boxes$xmax + clearance
+  all_boxes$ymin <- all_boxes$ymin - clearance
+  all_boxes$ymax <- all_boxes$ymax + clearance
   bearing <- atan2(marks$uy, marks$ux)
   order <- order(bearing)
   next_row <- c(order[-1L], order[1L])
@@ -31,7 +38,9 @@ ggchord_contour_text_ends <- function(tails, words, marks, fixed_boxes, fixed, s
     # A crowded word may have a much narrower unobstructed approach.
     points <- sweep(outer(c(1, .75, .5, .25), delta), 2L, old, "+")
     lines <- rbind(fixed, stems[-i, , drop = FALSE], tails[-i, , drop = FALSE])
-    blocked <- ggchord_route_targets_blocked(bend, points, all_boxes, lines)
+    obstacles <- all_boxes
+    obstacles[nrow(fixed_boxes) + i, ] <- words[i, names(fixed_boxes)]
+    blocked <- ggchord_route_targets_blocked(bend, points, obstacles, lines)
     tx <- points[, 1L] - bend[1L]
     ty <- points[, 2L] - bend[2L]
     turn <- abs(atan2(marks$ux[i] * ty - marks$uy[i] * tx, marks$ux[i] * tx + marks$uy[i] * ty))

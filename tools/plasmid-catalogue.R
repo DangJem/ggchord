@@ -9,6 +9,11 @@ draw_reference_map <- function(reference, overview = FALSE, outside_features = c
     feature_linewidth = feature_linewidth)
 }
 
+# The wide 144 dpi figure includes the full set of enzyme aliases.
+draw_readme_plasmid <- function() {
+  draw_reference_map(flagship_circular_example$dense, feature_linewidth = 0.18)
+}
+
 # Produce the thirteen named catalogue maps using the same complete records
 # and the pTRIPZ label placement used in the handbook.
 draw_plasmid_catalogue <- function() {

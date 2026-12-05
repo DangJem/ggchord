@@ -15,13 +15,13 @@ suppressPackageStartupMessages({
   library(ggplot2)
 })
 recipe <- new.env()
-sys.source("inst/examples/plasmid-map.R", recipe)
+sys.source("tools/plasmid-catalogue.R", recipe)
 dense <- identical(slug, "readme")
 case <- if (dense) list(width = 16.5, height = 8, dpi = 144, background = "#FFFCF5") else
   Filter(function(x) identical(x$slug, slug), cases)[[1L]]
-ref <- if (dense) flagship_circular_example$dense else flagship_circular_example$references[[case$ref]]
 make_plot <- function() {
-  if (handbook && !dense) {
+  if (dense) return(recipe$draw_readme_plasmid())
+  if (handbook) {
     plan <- system2("python3", c("-m", "tools.website.handbook", case$id, "--plan"), stdout = TRUE)
     lesson <- new.env(parent = .GlobalEnv)
     plan <- jsonlite::fromJSON(paste(plan, collapse = "\n"), simplifyVector = FALSE)
@@ -37,12 +37,12 @@ make_plot <- function() {
     # Export this plot once on the same physical device as the published preview.
     return(eval(preview[[2L]], envir = lesson))
   }
-  outside <- if (!dense && identical(case$ref, "pTRIPZ"))
+  ref <- flagship_circular_example$references[[case$ref]]
+  outside <- if (identical(case$ref, "pTRIPZ"))
     ref$features$feature_id[ref$features$label == "tet operator"] else character()
   p <- recipe$draw_plasmid_map(ref$seq_data, ref$features, ref$sites, ref$primers,
     outside_features = outside)
-  if (!dense) p <- suppressMessages(p + layout_annotations(scenario = "plasmid", on_failure = "warn"))
-  p
+  suppressMessages(p + layout_annotations(scenario = "plasmid", on_failure = "warn"))
 }
 # Prewarm the graphics stack and fonts with the same non-plasmid plot.
 ragg::agg_png(tempfile(fileext = ".png"), 4, 3, units = "in", res = 110)

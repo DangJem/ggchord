@@ -21,6 +21,6 @@ if (!all(copied)) stop("Could not copy README figures: ", paste(names(figures)[!
 # The README circular map uses the dense pETDuet-1 record with 139 enzyme rows.
 pkgload::load_all(".", quiet = TRUE, helpers = FALSE, export_all = FALSE)
 source("tools/plasmid-catalogue.R", local = TRUE)
-plasmid <- draw_reference_map(flagship_circular_example$dense)
+plasmid <- draw_readme_plasmid()
 ggplot2::ggsave(file.path(output, "showcaseplasmid.png"), plasmid, width = 16.5, height = 8,
   dpi = 144, units = "in", bg = "#FFFCF5")
