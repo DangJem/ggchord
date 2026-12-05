@@ -989,8 +989,8 @@
   },
   "legend-key-atlas": {
     "kind": "plot",
-    "width": 8.8,
-    "height": 4,
+    "width": 5,
+    "height": 10.6,
     "dpi": 144,
     "caption": {
       "zh": "五至七个角色组成的 29 种组合。",
@@ -1010,6 +1010,7 @@
         "en": "The 35 four-role keys."
       }
     },
-    "background": "#FFFCF5"
+    "background": "#FFFCF5",
+    "figure_only": true
   }
 }

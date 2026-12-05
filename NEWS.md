@@ -1,5 +1,9 @@
 # ggchord 0.50.0 (development)
 
+- Composite legend keys now separate annotation glyphs and give links and
+  ribbons distinct paths. A link keeps its own straight or curved route.
+  Ribbon keys use the same S-edged silhouette across combinations.
+
 - The Fusion residue magnification example now uses the character table's
   position column. The BigWig example runs on supported platforms, and the
   coverage help explains how to handle out-of-range intervals.

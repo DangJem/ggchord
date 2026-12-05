@@ -39,9 +39,9 @@ atlas <- ggchord(reference) +
   scale_seq_continuous(guide = "none") +
   theme(
     legend.position = "right",
-    legend.key.width = grid::unit(10, "mm"),
-    legend.key.height = grid::unit(7, "mm"),
-    legend.text = element_text(size = 9)
+    legend.key.width = grid::unit(17, "mm"),
+    legend.key.height = grid::unit(12, "mm"),
+    legend.text = element_text(size = 11)
   )
 
 atlas_page <- function(sizes) {
@@ -50,13 +50,17 @@ atlas_page <- function(sizes) {
     aesthetics = c("colour", "fill"),
     values = setNames(rep("#347D83", length(labels)), labels),
     limits = labels, breaks = keys, name = NULL,
-    guide = guide_legend(ncol = if (max(sizes) >= 5) 4 else 5, position = "right")
+    guide = guide_legend(ncol = 2, position = "right")
   )
   table <- ggplotGrob(plot)
   table$grobs[[which(table$layout$name == "guide-box-right")]]
 }
 
-# @step singles-pairs plot atlas_page(1:2)
-# @step triples plot atlas_page(3)
-# @step fours plot atlas_page(4)
-atlas_page(5:7)
+singles_pairs <- atlas_page(1:2)
+# @step singles-pairs plot singles_pairs
+triples <- atlas_page(3)
+# @step triples plot triples
+fours <- atlas_page(4)
+# @step fours plot fours
+dense <- atlas_page(5:7)
+dense

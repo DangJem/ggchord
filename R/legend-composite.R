@@ -263,7 +263,8 @@ ggchord_composite_keys <- function(decor, elements, params, explicit) {
     list(glyph = glyph, crowded = plan$crowded || ggchord_legend_crowded(glyph))
   })
   layouts <- build(size)
-  expanded <- ifelse(dimensions$unlocked, c(9.5, 7.6), size)
+  expanded <- size
+  if (dimensions$unlocked[2L]) expanded[2L] <- 7.6
   if (is.null(params$ggchord_key_expand)) {
     canvas <- ggchord_render_dimensions()
     allow_expansion <- all(is.finite(canvas)) && all(expanded <= .2 * canvas)

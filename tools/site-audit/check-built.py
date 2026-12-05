@@ -187,22 +187,26 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
 def check_step_outputs(main, source, lang, rel, specs, output, siblings, require, destination):
     requested = STEP.findall(source)
     ids = [f'{name}:{key}' for name, key in requested]
+    visible_ids = [f'{name}:{key}' for name, key in requested if not specs[name].get('figure_only')]
     blocks = [node for node in main.iter() if node.get('data-step') and not node.get('data-step-kind')]
     results = styled(main, 'handbook-step-output', 'figure')
-    require([b.get('data-step') for b in blocks] == ids and [r.get('data-step') for r in results] == ids,
+    require([b.get('data-step') for b in blocks] == visible_ids and [r.get('data-step') for r in results] == ids,
             rel + ': displayed checkpoints or output order differ from the article')
     for name in dict.fromkeys(name for name, _ in requested):
         keys = [key for recipe, key in requested if recipe == name]
         require(keys == [k for k in recipe_steps(name) if k in keys],
                 rel + ': checkpoints repeat or run out of source order in ' + name)
         require(name in MARKER.findall(source), rel + ': missing complete runnable example for ' + name)
-    for (name, key), block, result in zip(requested, blocks, results):
+    by_step = {b.get('data-step'): b for b in blocks}
+    for (name, key), result in zip(requested, results):
         kind = recipe_steps(name)[key]['kind']
         stem = f'{name}--{key}'
-        require(siblings.get(block) is result and result.get('data-step-kind') == kind,
-                rel + ': expected adjacent ' + kind + ' result for ' + stem)
-        require(text(block.find('.//pre/code')) == step_source(name, key, lang),
-                rel + ': checkpoint code differs from the executed source for ' + stem)
+        require(result.get('data-step-kind') == kind, rel + ': wrong result kind for ' + stem)
+        if not specs[name].get('figure_only'):
+            block = by_step.get(f'{name}:{key}')
+            require(block is not None and siblings.get(block) is result and
+                    text(block.find('.//pre/code')) == step_source(name, key, lang),
+                    rel + ': expected matching code immediately before the result for ' + stem)
         if kind == 'data':
             raw = (output / (stem + '.txt')).read_text().rstrip('\n')
             # The final template wraps pre in the same panel as the other console results.
@@ -970,7 +974,8 @@ def main():
                     'DangJem/ggchord' in instructions and 'v'+manifest['version'] in instructions,
                     rel+': missing the matching development version and package installation command')
         blocks = [n for n in main_content.iter() if n.get('data-example-kind')]
-        require(len(expected)==len(blocks), f'{rel}: expected {len(expected)} runnable examples, found {len(blocks)}')
+        visible_examples = [name for name in expected if not specs[name].get('figure_only')]
+        require(len(visible_examples)==len(blocks), f'{rel}: expected {len(visible_examples)} inline examples, found {len(blocks)}')
         snippets = [node for node in main_content.iter() if node.get('data-snippet')]
         snippet_ids = SNIPPET.findall(source)
         require([node.get('data-snippet') for node in snippets]==[key+':'+part for key,part in snippet_ids],
@@ -988,7 +993,18 @@ def main():
         folded = {node: fold for fold in main_content.iter('details') for node in fold}
         counts['handbook_checkpoints'] += check_step_outputs(
             main_content, source, lang, rel, specs, site / 'assets/handbook', siblings, require, destination)
-        for name,block in zip(expected,blocks):
+        for name in expected:
+            if not specs[name].get('figure_only'):
+                continue
+            figure = next((f for f in styled(main_content,'handbook-output','figure')
+                           if f.get('id') == 'example-' + name), None)
+            link = figure.find('./figcaption/a') if figure is not None else None
+            script = f'assets/handbook/{name}.R'
+            require(link is not None and link.get('download') is not None and
+                    destination(rel, link.get('href', '')) == (script, '') and (site/script).is_file() and
+                    (site/script).read_text() == displayed_source(name, 'en') + '\n',
+                    rel+': figure-only example lacks the executed source download for '+name)
+        for name,block in zip(visible_examples,blocks):
             handbook_inputs += 1
             kind = specs[name]['kind']
             copied = text(block.find('.//pre/code'))

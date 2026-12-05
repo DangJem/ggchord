@@ -64,6 +64,8 @@ def render_handbook_examples(assets):
         if spec['kind'] == 'plot':
             script = (displayed_source(name, 'en') + '\n').encode()
             png = output / (name + '.png')
+            if spec.get('figure_only', False):
+                (output / (name + '.R')).write_bytes(script)
             hashes[name] = dict(source_sha256=hashlib.sha256(script).hexdigest(),
                                 png_sha256=hashlib.sha256(png.read_bytes()).hexdigest())
     (output / 'rendered.json').write_text(json.dumps(hashes, indent=2) + '\n')

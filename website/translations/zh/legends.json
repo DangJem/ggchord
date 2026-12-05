@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d2a034408cfad9430a91a45b1fd6b22ef35650b240d6f622d7131f4587b670d7",
+  "source_sha256": "b2c0c310cd1dd847454331a1a6a3eb67835f6dc42515062e08b25b180efa4405",
   "blocks": {
     "0": {
       "source_sha256": "4f590a17846a37f9ccaf983c73d4e263963f3a6138a8fb7030248f3d9fd0b1a8",
@@ -212,9 +212,9 @@
       "translation": "## 内置图例键的完整组合图谱 {#key-atlas}\n"
     },
     "49": {
-      "source_sha256": "c48457a90c63d7d071fa58ddb90f0dc937785693bf7e526b34622a2dd4cd9396",
+      "source_sha256": "c30658bc55f5676c7fe33746e6145bdbbc3934144bd254457985890e259f02ec",
       "status": "reviewed",
-      "translation": "以下四张图覆盖 ggchord 紧凑图例键的七种角色所组成的全部 127 种非空组合。图例取自使用同一个相容离散标度的实绘。每个键所列的角色各有一个图符，按键旁的字母可查到对应的图层。\n"
+      "translation": "以下四张图覆盖 ggchord 紧凑图例键七种角色的全部 127 种非空组合。放大的图例键取自使用同一个相容离散标度的实绘。点击图谱可查看原尺寸，键旁的字母对应下表中各类图符。\n"
     },
     "50": {
       "source_sha256": "b1bcde86c438102139dc1f3faacc3aeedf98fecdbbddcc03a298f833c22ca9ef",
@@ -267,9 +267,9 @@
       "translation": "### 单角色与双角色 {#atlas-pairs}\n"
     },
     "60": {
-      "source_sha256": "1ebb13cd26b65ab53ce0047bc7ef48be7aad7ac0c4c39cb185964bf254addfea",
+      "source_sha256": "09b3fb4a7cd3d3ae8a3e1c541d8b24b3016b1393700b7b58327c200a163e50fc",
       "status": "reviewed",
-      "translation": "先看七种单独轮廓和 21 种两两组合。骨架会给邻近的注释留出空间；连接线或连带可以按构图搭接骨架或标记。\n"
+      "translation": "先看七种单独轮廓和 21 种两两组合。所有连带键都使用相同的一对 S 形边缘。点连接与连带组合时，连带横放，连接线从上缘伸出。\n"
     },
     "62": {
       "source_sha256": "41547a0b857671897b5b93a8433117c3f538e35992721c3421a841222ae6267f",
@@ -277,9 +277,9 @@
       "translation": "### 三角色 {#atlas-triples}\n"
     },
     "63": {
-      "source_sha256": "0aac09df4f6f5669e4a60be84736cfe88eb483bc24882360080282911155ab5f",
+      "source_sha256": "57c367919b7fa2f8f71fadd23bd9bbe60052978cc3c62c5189c27132bed05564",
       "status": "reviewed",
-      "translation": "35 种组合展示了三个注释同键时的排布，也可看到关系图符怎样共享接点。如果点连接和连带共用一条路径，连接线会沿连带的中线绘制。\n"
+      "translation": "在 35 种三角色组合中，可以看到基因与特征或引物并列在骨架上方。没有骨架时，基因、特征和位点呈三角形排布。骨架同时连接点连接和连带时，两者各从骨架下缘的不同位置伸出。\n"
     },
     "65": {
       "source_sha256": "4aeb6ab86bea4526050dc6c05742187b8be3216993e3fa30701d52bbffa8d8cb",
@@ -287,9 +287,9 @@
       "translation": "### 四角色 {#atlas-fours}\n"
     },
     "66": {
-      "source_sha256": "597f1663fee24562145a3ab93c867d35db904db32e44facb041cc54f55e40c8d",
+      "source_sha256": "b13de0efcd478df192cd4aa9032f9e8a0105fa18cc58ac7a34ed882f28697e46",
       "status": "reviewed",
-      "translation": "这张图包括 35 种组合。注释的轮廓和颜色会影响基因图符与特征图符是套排还是并排。\n"
+      "translation": "这张图包括 35 种组合。基因与特征使用大小相近的空间，引物或位点可以排在另一行。各类注释图符保留自己的轮廓方向。\n"
     },
     "68": {
       "source_sha256": "6fee48418ef6083ba9f5ede8f0e4b89bb6526163eef3060374926fcf8af2f01e",
@@ -297,9 +297,9 @@
       "translation": "### 五至七角色 {#atlas-dense}\n"
     },
     "69": {
-      "source_sha256": "1957b4963a81af45273841eb7b508d5381c1e4f871c03fae9bf6e363d520e246",
+      "source_sha256": "679903e1bb6c3dacac24e2f43c31160d46bd0bef9740dbe3c187abb8424dc550",
       "status": "reviewed",
-      "translation": "最后一张图包括 21 种五角色组合、七种六角色组合和完整的七角色键。实际图例会保留映射或固定样式，以及单双线骨架、箭头方向、注释形状和连带填色等特征。角色重复、标度组不相容、使用自定义图符、笔画较大或键内空间不足时，图符可能在键中分开排布。键中的布局是示意，图符相接不表示特征位于该坐标，也不表示另有一条生物学关系。\n"
+      "translation": "最后一张图包括 21 种五角色组合、七种六角色组合和完整的七角色键。密集的键为注释、骨架和位点、两种连接分别留出空间。点连接仍可采用自身的直线或曲线路径。图符过大或空间不足时，可以在同一个键内错位或分区摆放。实际图例保留映射或固定样式，图符的接触用于示意排布方式。\n"
     },
     "71": {
       "source_sha256": "8c8f7ab47b0a478a1cc589cd316c048bc308b2912277900062fcfd91b4dc5115",

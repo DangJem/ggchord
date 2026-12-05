@@ -144,6 +144,8 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
         step_id = f'{name}:{key}'
         code = (f'\n```{{.r .case-step data-step="{step_id}"}}\n' +
                 step_source(name, key, lang) + '\n```\n')
+        if specs[name].get('figure_only', False):
+            code = ''
         if kind == 'plot':
             css = 'documentation-figure'
             width, height = image_dimensions(output, artifact)
@@ -166,6 +168,7 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
         entry = specs[name]
         code = displayed_source(name, lang)
         kind = entry['kind']
+        figure_only = entry.get('figure_only', False)
         fence = '\n```{#example-' + name + ' .r .run-example data-example-kind="' + kind + '"}\n' + code + '\n```\n'
         if entry.get('fold_code', False):
             label = '查看 R 示例代码' if lang == 'zh' else 'Show R example code'
@@ -176,10 +179,16 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
             caption = entry.get('caption', {}).get(lang) or entry.get('label', {}).get(lang) or name
             width, height = image_dimensions(output, name)
             size_class = ' wide-output' if entry['width'] >= 10 else ''
-            visual = (f'<figure class="documentation-figure handbook-output{size_class}"><a href="{image}" class="figure-link" data-code-url="#example-{name}">'
+            anchor = f' id="example-{name}"' if figure_only else ''
+            code_link = '' if figure_only else f' data-code-url="#example-{name}"'
+            source_link = ''
+            if figure_only:
+                label = '下载 R 源码' if lang == 'zh' else 'Download R source'
+                source_link = f' · <a href="{base}/handbook/{name}.R" download>{label}</a>'
+            visual = (f'<figure{anchor} class="documentation-figure handbook-output{size_class}"><a href="{image}" class="figure-link"{code_link}>'
                       f'<img src="{image}" alt="{html.escape(caption, quote=True)}" width="{width}" height="{height}" loading="lazy"></a>'
-                      f'<figcaption>{html.escape(caption)}</figcaption></figure>')
-            return fence + '\n' + visual + '\n'
+                      f'<figcaption>{html.escape(caption)}{source_link}</figcaption></figure>')
+            return ('\n' if figure_only else fence + '\n') + visual + '\n'
         result = (output / (name + '.txt')).read_text().rstrip()
         caption = html.escape(entry['caption'][lang])
         return fence + f'\n<figure class="data-output"><figcaption>{caption}</figcaption><pre>{html.escape(result)}</pre></figure>\n'

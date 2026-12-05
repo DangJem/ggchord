@@ -75,7 +75,7 @@ Point links and Dotplot segments can map `pident` to line colour. `guide_legend(
 
 ## Atlas of all built-in key combinations {#key-atlas}
 
-These four plates cover all 127 nonempty subsets of the seven roles in the compact ggchord legend template. They are extracted from the guides of real plots with one compatible discrete scale. Every key has one contribution per listed role. Use the letters next to each key to match its marks to the layers below.
+These four plates cover all 127 nonempty subsets of the seven roles in the compact ggchord legend template. They use enlarged keys extracted from real plots with one compatible discrete scale. Click a plate to inspect it at full size. Use the letters next to each key to identify its marks.
 
 | Label | Role | Layer in the atlas |
 | --- | --- | --- |
@@ -89,25 +89,25 @@ These four plates cover all 127 nonempty subsets of the seven roles in the compa
 
 ### One or two roles {#atlas-pairs}
 
-Start with the seven individual silhouettes and the 21 pairs. The backbone leaves room for nearby annotation marks. A line or ribbon can meet the backbone or a marker where the composition calls for it.
+Start with the seven individual silhouettes and the 21 pairs. The ribbon uses the same pair of S-shaped edges throughout the atlas. In the Link + Ribbon pair, the ribbon lies horizontally with the link extending from its upper edge.
 
 {{step:legend-key-atlas:singles-pairs}}
 
 ### Three roles {#atlas-triples}
 
-The 35 triples show how keys place three annotations together or attach relation marks to a common anchor. When the point link and ribbon share a path, the line follows the middle of the ribbon.
+In the 35 triples, look for the side-by-side gene and feature or primer above the backbone. The gene, feature and site form a triangle when there is no backbone. A backbone with both a link and a ribbon gives them separate attachment points underneath.
 
 {{step:legend-key-atlas:triples}}
 
 ### Four roles {#atlas-fours}
 
-Compare the 35 four-role compositions. Annotation shapes and colours can affect whether the gene and feature are nested or sit side by side.
+Compare the 35 four-role compositions. The gene and feature use similar-sized spaces, while a primer or site can occupy a different row. The keys keep the direction of each annotation outline.
 
 {{step:legend-key-atlas:fours}}
 
 ### Five to seven roles {#atlas-dense}
 
-The last plate shows 21 five-role keys, seven six-role keys, and the full seven-role key. Real keys retain mapped or fixed styles and geometric distinctions such as single or double backbones, arrow direction, annotation shape and ribbon fill. Repeated roles, incompatible scale groups, custom glyphs, large marks and limited key space can lead to separate slots within a key. Layout in these keys is schematic. A contact in a key does not locate a feature or establish an additional biological relationship.
+The last plate shows 21 five-role keys, seven six-role keys, and the full seven-role key. The dense layouts reserve separate space for annotations, the backbone and site, and the two relation marks. Links retain their own straight or curved route. Large marks and limited key space can trigger a staggered layout or separate slots within the same key. Real keys retain mapped or fixed styles, and each contact represents a schematic placement.
 
 {{example:legend-key-atlas}}
 

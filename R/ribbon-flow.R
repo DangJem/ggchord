@@ -79,6 +79,21 @@ ggchord_ribbon_trace <- function(data, tip, tip_length, coord, panel, metric) {
 }
 
 # Draw a short band with visible fronts, using both endpoint colours when available.
+ggchord_ribbon_key_outline <- function(from, to, width, tip = NULL) {
+  t <- seq(0, 1, length.out = 25L)
+  span <- to - from
+  horizontal <- abs(span[1L]) >= abs(span[2L])
+  primary <- if (horizontal) c(span[1L], 0) else c(0, span[2L])
+  # Ease the lateral displacement so both edges form an S.
+  lateral <- t^3 * (10 - 15 * t + 6 * t^2)
+  centre <- sweep(outer(t, primary) + outer(lateral, span - primary), 2L, from, "+")
+  half_width <- rep(width / 2, length(t))
+  if (!is.null(tip) && tip %in% c("from", "both")) half_width <- half_width * pmin(1, t / .2)
+  if (!is.null(tip) && tip %in% c("to", "both")) half_width <- half_width * pmin(1, (1 - t) / .2)
+  offset <- outer(half_width, if (horizontal) c(0, 1) else c(1, 0))
+  list(upper = centre - offset, lower = centre + offset, from = from, to = to)
+}
+
 ggchord_ribbon_key <- function(data, params, size) {
   opacity <- data$alpha %||% 1
   endpoints <- c(data$fill_from, data$fill_to)
@@ -90,16 +105,9 @@ ggchord_ribbon_key <- function(data, params, size) {
       grid::linearGradient(colours, x1 = .1, y1 = .5, x2 = .9, y2 = .5)
     } else colours[1L]
   }
-  t <- seq(0, 1, length.out = 25L)
-  x <- .10 + .80 * t
-  curved <- !identical(params$ribbon_key_route, "straight")
-  center <- .5 + if (curved) .16 * sin(pi * t) else 0 * t
-  half_width <- .16 - .06 * sin(pi * t)
-  tip <- params$tip %||% "none"
-  if (tip %in% c("from", "both")) half_width <- half_width * pmin(1, t / .2)
-  if (tip %in% c("to", "both")) half_width <- half_width * pmin(1, (1 - t) / .2)
-  polygonGrob(unit(c(x, rev(x)), "npc"),
-    unit(c(center + half_width, rev(center - half_width)), "npc"),
+  edges <- ggchord_ribbon_key_outline(c(.1, .64), c(.9, .36), .19, params$tip)
+  xy <- rbind(edges$upper, edges$lower[rev(seq_len(nrow(edges$lower))), ])
+  polygonGrob(unit(xy[, 1L], "npc"), unit(xy[, 2L], "npc"),
     gp = gpar(fill = fill, col = scales::alpha(data$colour %||% NA_character_, opacity),
       lwd = (data$linewidth %||% .25) * ggplot2::.pt, lty = data$linetype %||% 1,
       linejoin = "round"))
@@ -110,7 +118,7 @@ GeomRibbonFlow <- ggproto("GeomRibbonFlow", ggplot2::GeomPolygon,
   default_aes = aes(fill = "grey70", colour = "#53776A", alpha = .6, linewidth = .18,
     linetype = 1, fill_from = NA_character_, fill_to = NA_character_,
     flow_qn = 0, flow_sn = 0),
-  extra_params = c("na.rm", "flow", "tip", "tip_length", "ribbon_key_route"),
+  extra_params = c("na.rm", "flow", "tip", "tip_length"),
   draw_panel = function(data, panel_params, coord, na.rm = FALSE, rule = "evenodd",
       flow = FALSE, tip = "none", tip_length = 2) {
     if (!flow && tip == "none")

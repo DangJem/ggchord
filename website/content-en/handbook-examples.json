@@ -889,8 +889,8 @@
   },
   "legend-key-atlas": {
     "kind": "plot",
-    "width": 8.8,
-    "height": 4,
+    "width": 5,
+    "height": 10.6,
     "dpi": 144,
     "caption": {
       "en": "The 29 combinations with five, six or seven roles."
@@ -906,6 +906,7 @@
         "en": "The 35 four-role keys."
       }
     },
-    "background": "#FFFCF5"
+    "background": "#FFFCF5",
+    "figure_only": true
   }
 }
