@@ -1,5 +1,5 @@
 {
-  "source_sha256": "722dc6eacb798ad4df2a7d54bb105b156b3e2ad3ebdc8b3a27f52c7c00c8aeed",
+  "source_sha256": "cc2edfb183a5ba2d331aff62fc46468a966d55b5bc52a76b380b9b2a52989e01",
   "blocks": {
     "0": {
       "source_sha256": "83c81abfa0e4930c24a4e67e097b5aada36c5f7ba0e4fd1e25582ef3341fd692",
@@ -27,12 +27,12 @@
       "translation": "青绿色点的深浅表示它所在的 1 kb × 1 kb 方格里有多少个已显示的匹配起点。颜色越深，附近的匹配越集中。线段颜色表示 HSP 一致性，阶梯色条标出 0、50、80、90、95 和 100%，每一段的宽度对应其百分比区间。线宽表示 HSP 长度，单位为 bp。白色和浅绿色交替的矩形分隔不同参考组合。只画已报告线段时，图面的疏密会不同，可以对照 [MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html)。\n"
     },
     "8": {
-      "source_sha256": "244451c3e5315338ff1a5b9fdc9a7f2578d506d5876f43eee28028b151a74299",
+      "source_sha256": "04c918b067896fcc0d8adbc5435dbf3893e68645e33201b632d497246e00c9ee",
       "status": "reviewed",
-      "translation": "## 阅读格内数字与两把尺子 {#layers}\n"
+      "translation": "## 读取格内计数和两条坐标轴 {#layers}\n"
     },
     "9": {
-      "source_sha256": "6e54f3a3fe01a5b5d03877d2b751eeffa44388e75705b42303b02ff8fe82e969",
+      "source_sha256": "3151424e692d8969c658b3ce23211e74061593525030e74014fb10f6e250a996",
       "status": "reviewed",
       "translation": "横轴和纵轴都按各条参考的实际长度绘制，图面用 4,000 bp 的空隙分隔相邻参考。每格左上角的数字是该格绘制的短词起点对总数，也包括缩小图像后彼此遮住的点。\n"
     },

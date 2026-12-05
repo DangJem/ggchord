@@ -14,9 +14,9 @@ Blue-green points are shaded by the number of displayed word matches in their ow
 
 <a id="small-example"></a>
 
-## Read the counts and the two rulers {#layers}
+## Read the cell counts and both axes {#layers}
 
-The horizontal and vertical rulers both preserve reference lengths. The 4,000 bp spaces separate references on the page. Each corner label counts the plotted word starts in that rectangle. The count includes dots hidden underneath other marks when the figure is reduced.
+The query and subject axes both preserve reference lengths. The 4,000 bp spaces separate references on the page. Each corner label counts the plotted word starts in that rectangle. The count includes dots hidden underneath other marks when the figure is reduced.
 
 {{snippet:case-dotplot:axes}}
 

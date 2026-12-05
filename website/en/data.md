@@ -1,8 +1,8 @@
-To draw two sequences and a match, start by separating two questions. What sequences are available, and what was observed on them? Suppose A is 100 base pairs (bp) long and B is 80. Those two facts are enough to draw the rulers. A gene needs an address on one ruler. A match needs an address at both ends. Each section starts with one or two input records. Read a row as something you could point to in the drawing, then use the field guide below it to check a column name or unit.
+The example compares two sequences, A (100 base pairs, or bp) and B (80 bp). The reference table gives their names and full lengths. A second table records two genes, one on each sequence. A third table describes a match between A and B. Each section below shows a few rows and the positions they represent.
 
 ## Declare complete references {#fields}
 
-Start by listing the rulers themselves. If the last known annotation ends at base 75 of A, you still need to draw bases 76–100. A complete reference length provides that part too. The name in the first column is how later rows will find the right ruler.
+Give each sequence one row. In the table below, `accver` identifies the sequence and `length` gives its full length in bp. The feature and match tables use the same identifiers.
 
 | accver | length (bp) |
 | --- | ---: |
@@ -32,7 +32,7 @@ Read the first row of the example below as “on A, from 60 through 75, there is
 | A | 60 | 75 | + | g1 |
 | B | 12 | 20 | - | g2 |
 
-Counting both endpoints gives 16 bp for g1 and 9 bp for g2. The strand distinguishes their biological directions. A label layer can reuse the same `feature_id` to identify either gene.
+Counting both endpoints gives 16 bp for g1 and 9 bp for g2. The end coordinate of 75 belongs to g1. A continues to base 100, as recorded in the reference table. Use `feature_id` to label each gene and `strand` to read its direction.
 
 The fields below cover intervals, individual sites and cut boundaries. The two gene rows above use the interval fields.
 
@@ -71,7 +71,7 @@ Use the paired fields below to locate the two ends and, when available, retain w
 
 ## Connect two individual positions {#points}
 
-Imagine marking the middle of each interval with a pin. To join just the pins, record one position on A and one on B.
+To compare the midpoints of the two intervals above, record one position on A and one on B.
 
 | qaccver | qpos (bp) | saccver | spos (bp) |
 | --- | ---: | --- | ---: |

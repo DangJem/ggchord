@@ -1,10 +1,10 @@
 {
-  "source_sha256": "0d10bbf4ff1b2867b761938c22ce41c72a51cfe39cad05f44c5afd1f1887c516",
+  "source_sha256": "b320e052bad26d8132a36826e5c5240c19dc6a862e8fdf55ebaaf1d72a52fb04",
   "blocks": {
     "0": {
-      "source_sha256": "8546593e6d575c82001bb4f2f03621fb7d9fce8e6b70ddd52d19e83621cf40cd",
+      "source_sha256": "8bd20def06c7bb1c009ecf3118e77d3c6e52df417ac9c37909ce4fb299872a63",
       "status": "reviewed",
-      "translation": "画两条序列和它们之间的匹配，可以先问两件事：有哪些序列？在它们上面观察到了什么？假设 A 长 100 个碱基对 (bp)，B 长 80 个。这两个数就能定出两把尺子的长度。放一个基因，需要它在一把尺子上的地址；放一条匹配，则需要分别写出两端的地址。下面每节先给出一两行输入记录。先试着说出这一行会画在图上哪里；想核对列名或单位时，再看这组实例后面的字段说明。\n"
+      "translation": "本例比较两条序列。A 长 100 个碱基对（bp），B 长 80 bp。第一张表记录序列的名称和全长，第二张表记录两条序列上各有哪个基因，第三张表记录 A 和 B 上哪两个区间相互匹配。下面逐表说明每一行对应图上的什么位置。\n"
     },
     "1": {
       "source_sha256": "e90a866ec605aff7709f51b4ca765e9c9af3c2dd3896a947212c3b62886f4e30",
@@ -12,9 +12,9 @@
       "translation": "## 声明完整参考 {#fields}\n"
     },
     "2": {
-      "source_sha256": "cb8a4efad114dfcc6d865e10973b5de396cec7bcf763d78198a6643c708440dd",
+      "source_sha256": "cf5464baf708437b1632ac172569c7a6117aaa197d6707d1bf954998013a3096",
       "status": "reviewed",
-      "translation": "先把尺子本身列出来。假设 A 上最后一段已知注释只到第 75 个碱基，尺子仍需画出后面的 76–100。为此要填写参考序列的全长。第一列则为尺子起名字，后续各表用这个名字找到正确的尺子。\n"
+      "translation": "每条序列占一行。下表用 `accver` 标识序列，`length` 记录全长，单位为 bp。稍后的基因表和匹配表沿用相同的序列标识。\n"
     },
     "3": {
       "source_sha256": "5543de358750b8cc5b9446b354e529fd53bd8215cf1aade4fa6a1e351f8997bd",
@@ -102,9 +102,9 @@
       "translation": "| B | 12 | 20 | - | g2 |\n"
     },
     "22": {
-      "source_sha256": "73f9f3213bf89464e6fb125fb813efe9b8d7b2726d78c0d216c97b3e6242cb85",
+      "source_sha256": "04aef8c96e5c2a3d1ce34195e434f7facf78b5f5cec2ddc7dba5cd02d7af6dd3",
       "status": "reviewed",
-      "translation": "两端均计入时，g1 长 16 bp，g2 长 9 bp。链方向区分两个基因的生物学方向。标签层可沿用同一个 `feature_id` 标识相应基因。\n"
+      "translation": "起点和终点都计入时，g1 长 16 bp，g2 长 9 bp。表中的 75 是 g1 的终点。它所在的序列 A 还延伸到第 100 位，全长记录在上面的参考表中。可以用 `feature_id` 标注这两个基因，用 `strand` 读取各自的方向。\n"
     },
     "23": {
       "source_sha256": "4f6f295aadca026f3dcd5231c6f42ec8e1a76468aa625f4e8ecceee40751d9c3",
@@ -207,9 +207,9 @@
       "translation": "## 连接两个独立位置 {#points}\n"
     },
     "47": {
-      "source_sha256": "82a08e223353c138fcf24d26da694f022f1f395dbf3137730ecf122b1c783a6b",
+      "source_sha256": "f66909490dd5a7f534d4f148be36c1295965f3de2f14605aeccf342497e1cee2",
       "status": "reviewed",
-      "translation": "想象在上面两个区间的正中间各插一根定位针。如果只想连起两根针，就分别记下针在 A 和 B 上的位置。\n"
+      "translation": "要连接上面两个匹配区间的中点，只需分别记录它们在 A 和 B 上的位置。\n"
     },
     "48": {
       "source_sha256": "c5c70fa3f0c8afab02be94e30bed2b7574237781a7924d4b8a35c1c65f35a292",
