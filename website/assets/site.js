@@ -296,7 +296,12 @@
     codeLink.textContent=zh?'对应代码':'View code';close.textContent=zh?'关闭':'Close';original.textContent=zh?'打开原始 PNG':'Open original PNG';source.textContent=zh?'来源与许可':'Sources and terms';source.href=new URL('../assets/ASSET-SOURCES.md',new URL(document.body.dataset.search,location.href)).href;
     const fit=()=>{viewer.classList.remove('native-size');size.textContent=zh?'原始大小':'Actual size';canvas.scrollTo(0,0);};
     size.addEventListener('click',()=>{const native=viewer.classList.toggle('native-size');size.textContent=native?(zh?'适应窗口':'Fit window'):(zh?'原始大小':'Actual size');});
-    codeLink.addEventListener('click',()=>viewer.close());close.addEventListener('click',()=>viewer.close());viewer.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;invoker?.focus();});
+    codeLink.addEventListener('click',()=>{
+      const code = document.getElementById(codeLink.hash.slice(1));
+      const fold = code?.closest('.example-code-fold');
+      if (fold) fold.open = true;
+      viewer.close();
+    });close.addEventListener('click',()=>viewer.close());viewer.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;invoker?.focus();});
     canvas.addEventListener('pointerdown',e=>{if(!viewer.classList.contains('native-size')||e.pointerType==='touch')return;drag={x:e.clientX,y:e.clientY,left:canvas.scrollLeft,top:canvas.scrollTop};canvas.setPointerCapture(e.pointerId);});
     canvas.addEventListener('pointermove',e=>{if(drag){canvas.scrollLeft=drag.left-e.clientX+drag.x;canvas.scrollTop=drag.top-e.clientY+drag.y;}});canvas.addEventListener('pointerup',()=>{drag=null;});
     figures.forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();invoker=a;image.src=a.href;image.alt=a.querySelector('img')?.alt||'';viewer.querySelector('strong').textContent=image.alt;original.href=a.href;codeLink.hidden=!a.dataset.codeUrl;if(a.dataset.codeUrl)codeLink.href=a.dataset.codeUrl;fit();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';viewer.showModal();close.focus();}));
@@ -347,6 +352,11 @@
   }
   function openLinkedSection(){
     const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const fold=target?.closest('.example-code-fold');
+    if(fold && !fold.open){
+      fold.open=true;
+      target.scrollIntoView({block:'start'});
+    }
     if(parameterFilter&&target&&/^(param-|api-)/.test(target.id)){
       parameterFilter.value='';parameterFilter.dispatchEvent(new Event('input'));
     }

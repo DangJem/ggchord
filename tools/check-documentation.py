@@ -84,6 +84,9 @@ def source_check():
     for name, spec in examples.items():
         require(bool(re.fullmatch(r'[a-z0-9-]+', name)) and spec['kind'] in ('plot','data'), name+': invalid ID or kind')
         require((WEB/'examples'/(name+'.R')).is_file(), name+': missing script')
+        if 'fold_code' in spec:
+            require(isinstance(spec['fold_code'], bool) and spec['kind']=='plot',
+                    name+': only plot example code supports an explicit fold setting')
         if spec['kind'] == 'plot':
             require(all(spec.get(dim, 0) > 0 for dim in ('width','height')), name+': missing plot dimensions')
     topics = {p.stem: re.findall(r'\\alias\{([^}]+)\}', p.read_text()) for p in (ROOT/'man').glob('*.Rd')}

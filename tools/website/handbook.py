@@ -167,6 +167,10 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
         code = displayed_source(name, lang)
         kind = entry['kind']
         fence = '\n```{#example-' + name + ' .r .run-example data-example-kind="' + kind + '"}\n' + code + '\n```\n'
+        if entry.get('fold_code', False):
+            label = '查看 R 示例代码' if lang == 'zh' else 'Show R example code'
+            fence = (f'\n<details class="example-code-fold" data-example-fold="{name}">\n'
+                     f'<summary>{label}</summary>\n' + fence + '\n</details>\n')
         if kind == 'plot':
             image = base + '/handbook/' + name + '.png'
             caption = entry.get('caption', {}).get(lang) or entry.get('label', {}).get(lang) or name

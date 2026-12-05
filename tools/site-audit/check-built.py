@@ -96,7 +96,7 @@ def local_section_label(n, lang):
 
 
 def check_article_directories(doc, main_content, rel, lang, local, navigation, pages, require,
-                              section_targets, unnumbered_pages, canonical_topics):
+                              section_targets, unnumbered_pages, canonical_topics, specs):
     layouts = styled(doc, 'doc-layout')
     require(len(layouts)==1,rel+': expected a single article layout')
     if len(layouts)!=1:
@@ -133,7 +133,13 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
             number = ('（%d）' if lang=='zh' else '(%d)') % counters[level]
         require(heading.get('id') and numbered_link(heading)[0]==number,
                 rel+': heading number or anchor differs at '+str(heading.get('id')))
-    require(not list(main_content.iter('details')), rel+': article content must remain visible in normal reading order')
+    for fold in main_content.iter('details'):
+        name = fold.get('data-example-fold')
+        require(specs.get(name, {}).get('fold_code') is True and
+                fold.get('class') == 'example-code-fold' and 'open' not in fold.attrib and
+                [node.tag for node in fold] == ['summary', 'div'] and
+                fold[1].get('id') == 'example-' + name and fold[1].get('data-example-kind') == 'plot',
+                rel+': only explicitly designated example code may be folded')
     panels = styled(main_content, 'code-panel')
     require(len(panels)==sum(1 for _ in main_content.iter('pre')),
             rel+': every displayed code or output block needs a copy toolbar')
@@ -574,7 +580,7 @@ def main():
             require(stylesheets(doc,rel)==theme_styles[lang],rel+': API article does not use the handbook stylesheets')
         main_ids = {n.get('id') for n in main_content.iter() if n.get('id')}
         check_article_directories(doc,main_content,rel,lang,local,navigation,pages,require,
-                                  flagship_headings[lang],unnumbered_pages,canonical_topics)
+                                  flagship_headings[lang],unnumbered_pages,canonical_topics,specs)
         scope = [s for s in plot_sections if local in ('installation.html', pages[s['pages'][0]]['canonical_path'])]
         if scope:
             require('flagships' in main_ids, rel+': missing flagship figures section')
@@ -979,6 +985,7 @@ def main():
         require(actual_figs==[('assets/handbook/'+name+'.png','') for name in expected if specs[name]['kind']=='plot'],
                 rel+': missing, reordered or unrelated handbook plot output')
         siblings = {a:b for parent in main_content.iter() for a,b in zip(parent, list(parent)[1:])}
+        folded = {node: fold for fold in main_content.iter('details') for node in fold}
         counts['handbook_checkpoints'] += check_step_outputs(
             main_content, source, lang, rel, specs, site / 'assets/handbook', siblings, require, destination)
         for name,block in zip(expected,blocks):
@@ -987,7 +994,11 @@ def main():
             copied = text(block.find('.//pre/code'))
             require(block.get('data-example-kind')==kind and copied==displayed_source(name,lang),
                     rel+': displayed R code differs from '+name)
-            result = siblings.get(block)
+            fold = folded.get(block)
+            require((fold is not None) == specs[name].get('fold_code', False) and
+                    (fold is None or fold.get('data-example-fold') == name),
+                    rel+': incorrect code disclosure for '+name)
+            result = siblings.get(fold if fold is not None else block)
             css = 'handbook-output' if kind=='plot' else 'data-output'
             require(result is not None and css in result.get('class','').split(),
                     rel+': expected '+kind+' output immediately after '+name)

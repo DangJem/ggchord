@@ -933,6 +933,7 @@
   },
   "dotplot-block-patterns": {
     "kind": "plot",
+    "fold_code": true,
     "width": 11.5,
     "height": 4.8,
     "dpi": 144,

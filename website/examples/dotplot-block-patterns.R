@@ -20,6 +20,7 @@ blocks <- function(accver, order) {
 }
 query <- blocks("Q", c("A", "B", "C", "D"))
 block_colours <- c(A = "#437FA6", B = "#AB4F2F", C = "#26867B", D = "#8164A0", X = "#D7DBD7")
+paper <- "#FFFCF5"
 
 make_views <- function(name, order) {
   subject <- blocks("S", order)
@@ -63,10 +64,13 @@ make_views <- function(name, order) {
     scale_x_continuous("Q", breaks = c(1, 40, 80)) +
     scale_y_continuous("S", breaks = c(1, 40, 80, 100)) +
     theme_minimal(base_size = 11) +
-    theme(panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = "#DEE5E4"),
+    theme(plot.background = element_rect(fill = paper, colour = NA),
+      panel.background = element_rect(fill = paper, colour = NA),
+      panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = "#DEE5E4"),
       plot.margin = margin(3, 9, 3, 4))
   list(ribbons = ribbons, dots = dots)
 }
 views <- Map(make_views, names(subject_order), subject_order)
 rows <- c(lapply(views, "[[", "ribbons"), lapply(views, "[[", "dots"))
-ggchord_fusion(unname(rows), layout_fusion_grid(ncol = 5, heights = c(0.65, 1)))
+ggchord_fusion(unname(rows), layout_fusion_grid(ncol = 5, heights = c(0.65, 1))) +
+  theme(plot.background = element_rect(fill = paper, colour = NA))
