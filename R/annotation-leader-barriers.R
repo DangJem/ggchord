@@ -201,6 +201,161 @@ ggchord_stop_detour_at_label <- function(route, boxes, gap) {
   route
 }
 
+# The painted attachment and the edge of a word are fixed by this stage.
+# Rotate equal physical stems to separate neighbouring strokes without
+# changing what a leader identifies or the space reserved for its label.
+ggchord_space_contour_leaders <- function(registry, layout) {
+  members <- lapply(registry, function(layer) {
+    d <- layer$domain_label
+    ids <- d$source_row[d$.component %in% "text" & d$.contour_elbow %in% TRUE]
+    unique(ids)
+  })
+  if (!any(lengths(members))) return(registry)
+  metric <- ggchord_annotation_metric(layout)
+  paths <- ggchord_annotation_leader_segments(registry)
+  key <- paste(paths$owner, paths$source, sep = "/")
+  keep <- unlist(lapply(names(members), function(owner) {
+    if (length(members[[owner]])) paste(owner, members[[owner]], sep = "/")
+  }), use.names = FALSE)
+  rows <- split(which(paths$component == "domain_label" & key %in% keep),
+    key[paths$component == "domain_label" & key %in% keep])
+  rows <- rows[lengths(rows) == 2L]
+  if (!length(rows)) return(registry)
+  # Record chain direction explicitly. Routing may have appended replacement
+  # segments after other sources of the same layer.
+  rows <- lapply(rows, function(i) {
+    if (paths$x2[i[2L]] == paths$x1[i[1L]] && paths$y2[i[2L]] == paths$y1[i[1L]]) rev(i) else i
+  })
+  first <- vapply(rows, `[[`, integer(1), 1L)
+  last <- vapply(rows, `[[`, integer(1), 2L)
+  x <- paths$x1[first] / metric[1L]; y <- paths$y1[first] / metric[2L]
+  ex <- paths$x2[last] / metric[1L]; ey <- paths$y2[last] / metric[2L]
+  old_x <- paths$x2[first] / metric[1L]; old_y <- paths$y2[first] / metric[2L]
+  # Text obstacle extents are in physical inches; the routing table uses mm.
+  boxes <- ggchord_annotation_text_obstacles(registry, layout, scale = metric * 25.4,
+    painted = TRUE, clear_axis = TRUE)
+  for (field in c("xmin", "xmax", "ymin", "ymax")) boxes[[field]] <- boxes[[field]] * 25.4
+  fixed <- paths[setdiff(seq_len(nrow(paths)), c(first, last)), c("x1", "y1", "x2", "y2")]
+  for (layer in registry) {
+    d <- layer$domain_label
+    at <- which(d$.component %in% "repeat_bracket")
+    if (length(at)) fixed <- rbind(fixed, data.frame(x1 = d$x[at], y1 = d$y[at],
+      x2 = d$xend[at], y2 = d$yend[at]))
+  }
+  fixed$x1 <- fixed$x1 / metric[1L]; fixed$x2 <- fixed$x2 / metric[1L]
+  fixed$y1 <- fixed$y1 / metric[2L]; fixed$y2 <- fixed$y2 / metric[2L]
+  clearance <- .30
+  bearing <- atan2(y, x)
+  end_bearing <- atan2(ey - y, ex - x)
+  turn <- atan2(sin(end_bearing - bearing), cos(end_bearing - bearing))
+  # Include the reference normal, modest deviations and a mild preference
+  # toward the destination. All candidates remain outward.
+  preferred <- bearing + pmin(pi / 6, pmax(-pi / 6, .20 * turn))
+  cost_pair <- function(a, b) {
+    cross <- function(ax, ay, bx, by, cx, cy, dx, dy)
+      ggchord_segments_cross(ax, ay, bx, by, cx, cy, dx, dy, tol = 0)
+    hits <- cross(a$x,a$y,a$bx,a$by,b$x,b$y,b$bx,b$by) |
+      cross(a$x,a$y,a$bx,a$by,b$bx,b$by,b$ex,b$ey) |
+      cross(a$bx,a$by,a$ex,a$ey,b$x,b$y,b$bx,b$by) |
+      cross(a$bx,a$by,a$ex,a$ey,b$bx,b$by,b$ex,b$ey)
+    distance <- function(px, py, ax, ay, bx, by) {
+      dx <- bx - ax; dy <- by - ay
+      t <- pmax(0, pmin(1, ((px - ax) * dx + (py - ay) * dy) / pmax(1e-12, dx^2 + dy^2)))
+      sqrt((px - ax - t * dx)^2 + (py - ay - t * dy)^2)
+    }
+    brushed <- function(a, b) {
+      contact <- function(px, py) {
+        gap <- pmin(distance(px, py, b$x, b$y, b$bx, b$by), distance(px, py, b$bx, b$by, b$ex, b$ey))
+        pmax(0, 1 - gap / clearance)^2
+      }
+      vx <- a$bx - a$x; vy <- a$by - a$y
+      wx <- a$ex - a$bx; wy <- a$ey - a$by
+      tail <- pmin(.5, 2 / pmax(clearance, sqrt(wx^2 + wy^2)))
+      contact(a$x + .45 * vx / stem, a$y + .45 * vy / stem) +
+        contact(a$x + .6 * vx, a$y + .6 * vy) + contact(a$bx, a$by) +
+        contact(a$bx + tail * wx, a$by + tail * wy)
+    }
+    1000 * hits + brushed(a, b) + brushed(b, a)
+  }
+  # Begin with 2.5 mm and short turns. If a feature exits a lane below
+  # neighbouring cut marks, allow the entire fan a longer common stem
+  # and try a wider cone only after the ordinary bearings are exhausted.
+  old_depth <- sqrt((old_x - x)^2 + (old_y - y)^2)
+  stems <- unique(c(2.5, seq(3.5, min(12.5, max(3.5, ceiling(max(old_depth)) + .5)), by = 1)))
+  best_score <- Inf
+  for (limit in c(42, 60, 72)) {
+    offsets <- seq(-limit, limit, by = 3) * pi / 180
+    angles <- cbind(preferred, outer(bearing, offsets, "+"))
+    for (stem in stems) {
+      bx <- x + stem * cos(angles); by <- y + stem * sin(angles)
+      candidates <- lapply(seq_along(rows), function(i) {
+        data.frame(x=x[i], y=y[i], bx=bx[i, ], by=by[i, ], ex=ex[i], ey=ey[i])
+      })
+      xmin <- pmin(x - stem, ex) - clearance; xmax <- pmax(x + stem, ex) + clearance
+      ymin <- pmin(y - stem, ey) - clearance; ymax <- pmax(y + stem, ey) + clearance
+      neighbours <- lapply(seq_along(rows), function(i) setdiff(which(
+        xmin[i] <= xmax & xmax[i] >= xmin & ymin[i] <= ymax & ymax[i] >= ymin), i))
+      local <- lapply(seq_along(rows), function(i) {
+        bounds <- boxes[boxes$xmin < xmax[i] & boxes$xmax > xmin[i] &
+          boxes$ymin < ymax[i] & boxes$ymax > ymin[i], , drop=FALSE]
+        barriers <- fixed[pmin(fixed$x1, fixed$x2) < xmax[i] & pmax(fixed$x1, fixed$x2) > xmin[i] &
+          pmin(fixed$y1, fixed$y2) < ymax[i] & pmax(fixed$y1, fixed$y2) > ymin[i], , drop=FALSE]
+        bends <- cbind(bx[i, ], by[i, ])
+        hit <- ggchord_route_targets_blocked(c(x[i], y[i]), bends, bounds, barriers) |
+          ggchord_route_targets_blocked(c(ex[i], ey[i]), bends, bounds, barriers)
+        last_angle <- atan2(ey[i]-by[i, ], ex[i]-bx[i, ]) - angles[i, ]
+        bend <- abs(atan2(sin(last_angle), cos(last_angle)))
+        1000 * hit + 20 * (bend < pi / 36) +
+          10 * (stem > sqrt((ey[i]-by[i, ])^2 + (ex[i]-bx[i, ])^2)) +
+          .002 * abs(angles[i, ] - angles[i, 1L])
+      })
+      chosen <- vapply(local, which.min, integer(1))
+      paths_now <- do.call(rbind, Map(function(d,j) d[j, ], candidates, chosen))
+      costs <- numeric(length(rows))
+      for (pass in seq_len(5L)) {
+        changed <- FALSE
+        for (i in seq_along(rows)) {
+          ns <- neighbours[[i]]
+          costs_i <- local[[i]]
+          if (length(ns)) {
+            a <- candidates[[i]][rep(seq_len(ncol(angles)), each=length(ns)), ]
+            b <- paths_now[rep(ns, ncol(angles)), ]
+            costs_i <- costs_i + colSums(matrix(cost_pair(a,b), nrow=length(ns)))
+          }
+          j <- which.min(costs_i)
+          if (costs_i[j] + .0001 < costs_i[chosen[i]]) {
+            paths_now[i, ] <- candidates[[i]][j, ]
+            chosen[i] <- j
+            changed <- TRUE
+          }
+          costs[i] <- costs_i[chosen[i]]
+        }
+        if (!changed) break
+      }
+      score <- sum(costs)
+      if (score < best_score) { best <- paths_now; best_score <- score }
+      if (best_score < 1000) break
+    }
+    if (best_score < 1000) break
+  }
+  # Keep a previously routed fan if no common stem can clear its fixed ink.
+  if (best_score >= 1000) return(registry)
+  for (owner in unique(paths$owner[first])) {
+    geom <- registry[[owner]]$domain_label
+    for (i in which(paths$owner[first] == owner)) {
+      at <- which(geom$source_row == paths$source[first[i]] & geom$.component == "leader")
+      if (length(at) != 2L) next
+      if (geom$x[at[1L]] != paths$x1[first[i]] || geom$y[at[1L]] != paths$y1[first[i]]) at <- rev(at)
+      geom$xend[at[1L]] <- geom$x[at[2L]] <- best$bx[i] * metric[1L]
+      geom$yend[at[1L]] <- geom$y[at[2L]] <- best$by[i] * metric[2L]
+      for (pair in list(c("x0","x"),c("y0","y"),c("x1","xend"),c("y1","yend")))
+        if (pair[1L] %in% names(geom)) geom[[pair[1L]]][at] <- geom[[pair[2L]]][at]
+    }
+    registry[[owner]]$domain_label <- geom
+  }
+  registry
+}
+
 # Route collided annotation callouts around text and other leaders.
 # Text positions and directed source attachments stay fixed.
 ggchord_detour_crossing_leaders <- function(registry, layout) {
@@ -355,5 +510,5 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
         leaders <- ggchord_annotation_leader_segments(registry)
     }
   }
-  registry
+  ggchord_space_contour_leaders(registry, layout)
 }

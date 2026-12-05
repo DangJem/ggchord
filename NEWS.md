@@ -1,17 +1,25 @@
 # ggchord 0.50.0 (development)
 
-- Draw observed letters on a short sequence backbone with
-  `geom_residue(data = bases)`. Keep `accver` and `length` in the reference
-  table and give the layer its own `accver`, `pos`, `letter` and `alphabet`.
-  The five backbone coordinates handle windows, reversed paths and repeated copies.
-- Draw aligned strings and gaps with `geom_alignment()`. Convert named
-  strings with `as_ggchord_alignment()`; its first four columns identify the
-  row (`accver`), column (`col`), character (`letter`) and source position
-  (`pos`). The default `coord_alignment()` gives equal width and height to
-  each cell. Set `line_width` on the coordinate to wrap a whole alignment
-  while retaining source positions and the alignment of overlay layers.
-- Circular maps use a shorter first leader segment near the backbone and
-  allocate space to crowded groups of exterior labels around the rim.
+- Use `as_ggchord_residues()` to turn named ungapped strings into observations
+  for `geom_residue()`. Each letter follows its position on a chord, circular,
+  collinear, radial or Sankey backbone. Automatic text sizing uses the space
+  between adjacent residues and the panel fit allows room for their glyphs.
+- A complete forward fragment alignment can supply just `accver`, `col`,
+  `letter` and `alphabet`. The constructor counts nongap letters to recover
+  fragment positions. Supply `pos` for windows or source-mapped rows.
+  `geom_alignment_conservation()` adds a per-column frequency bar to the
+  grid, including when `coord_alignment()` wraps it across lines.
+- The default letter-to-fill mapping on the backbone and the alignment grid
+  uses ggplot2's discrete fill scale. Choose `scale_fill_residue()` for an
+  alphabet-specific palette.
+- Use `geom_dotplot_point()` for pairs of observed positions and
+  `geom_dotplot_segment()` for alignment intervals. The dotplot example
+  compares the two units of observation using exact short-word matches and
+  the original four-reference HSP matrix.
+- The circular flagship now uses pETDuet-1. Its outside labels share a
+  common first-segment length within the map. Nearby strokes can depart
+  at different angles to reduce how far their printed strokes run together.
+  The pUC19 teaching map remains available in the thirteen-map catalogue.
 - The plasmid palette covers 50 named types. Its lowercase keys match
   source annotations such as `CDS` and `tRNA` when looking up their colours.
   Annotations keep their original spelling and record-level colours.
