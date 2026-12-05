@@ -1,7 +1,8 @@
-# Rscript --vanilla render.R PACKAGE_SOURCE OUTPUT MANIFEST SLUG
+# Rscript --vanilla render.R PACKAGE_SOURCE OUTPUT MANIFEST SLUG [--handbook]
 # Each invocation renders one case, in a fresh R process with no profiler.
 args <- commandArgs(TRUE)
-stopifnot(length(args) == 4L)
+stopifnot(length(args) == 4L || (length(args) == 5L && args[5L] == "--handbook"))
+handbook <- length(args) == 5L
 pkg <- normalizePath(args[1])
 out <- args[2]
 cases <- jsonlite::read_json(args[3])
@@ -20,6 +21,22 @@ case <- if (dense) list(width = 16.5, height = 8, dpi = 144, background = "#FFFC
   Filter(function(x) identical(x$slug, slug), cases)[[1L]]
 ref <- if (dense) flagship_circular_example$dense else flagship_circular_example$references[[case$ref]]
 make_plot <- function() {
+  if (handbook && !dense) {
+    plan <- system2("python3", c("-m", "tools.website.handbook", case$id, "--plan"), stdout = TRUE)
+    lesson <- new.env(parent = .GlobalEnv)
+    plan <- jsonlite::fromJSON(paste(plan, collapse = "\n"), simplifyVector = FALSE)
+    for (step in plan$steps) {
+      eval(parse(text = step$chunk), envir = lesson)
+      eval(parse(text = step$expression), envir = lesson)
+    }
+    final <- parse(text = plan$final)
+    for (chunk in head(final, -1L)) eval(chunk, envir = lesson)
+    preview <- final[[length(final)]]
+    stopifnot(identical(preview[[1L]], as.name("view_ggchord")),
+      preview$width == case$width, preview$height == case$height, preview$dpi == case$dpi)
+    # Export this plot once on the same physical device as the published preview.
+    return(eval(preview[[2L]], envir = lesson))
+  }
   outside <- if (!dense && identical(case$ref, "pTRIPZ"))
     ref$features$feature_id[ref$features$label == "tet operator"] else character()
   p <- recipe$draw_plasmid_map(ref$seq_data, ref$features, ref$sites, ref$primers,

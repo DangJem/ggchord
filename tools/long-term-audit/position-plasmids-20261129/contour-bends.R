@@ -67,7 +67,14 @@ analyse <- function(case) {
   stopifnot(!anyNA(owners))
   pairs <- ggchord:::ggchord_crossing_leader_pairs(data.frame(x1=paths$x0,y1=paths$y0,
     x2=paths$x1,y2=paths$y1), owners)
-  cuts <- l$layer_inputs$cuts$restriction_site
+  reference <- if (case$slug == 'readme') ggchord::flagship_circular_example$dense else
+    ggchord::flagship_circular_example$references[[case$ref]]
+  cuts <- reference$sites
+  boundary <- dplyr::coalesce(cuts$cut_top, cuts$cut_bottom)
+  cut_rows <- which(vapply(pos$source_anchor, function(anchor) identical(anchor$kind, 'site'), logical(1)))
+  recorded_members <- unlist(pos$source_members[cut_rows], use.names = FALSE)
+  expected_members <- cuts$site_id[!is.na(boundary)]
+  mark_layers <- vapply(l$layer_inputs, function(layer) 'restriction_site' %in% names(layer), logical(1))
   ring <- unname(l$sequence_reference$lens[1L])
   per_label <- lapply(which(outside),function(i) {
     tx <- visible[i,,drop=FALSE]; id <- tx$request_id
@@ -76,12 +83,13 @@ analyse <- function(case) {
     line <- paths[owners == i,,drop=FALSE]; n <- nrow(line)
     src <- as.numeric(source$pos); raw <- source$coordinate_type
     source_correct <- NA
-    if (p$anchor_owner %in% 'cuts') {
-      members <- tx$source_members[[1L]]
-      rows <- match(members,cuts$site_id)
-      cut <- dplyr::coalesce(cuts$cut_top[rows],cuts$cut_bottom[rows])
-      source_correct <- length(rows)>0 && !anyNA(rows) && !anyNA(cut) && raw=='interbase' &&
-        all(cut %% ring == src %% ring) && tx$cut_boundary %% ring == src %% ring
+    if (i %in% cut_rows) {
+      members <- p$source_members[[1L]]
+      rows <- match(members, cuts$site_id)
+      printed_boundary <- if ('cut_boundary' %in% names(tx)) tx$cut_boundary else tx$boundary
+      source_correct <- length(rows) > 0 && !anyNA(rows) && raw == 'interbase' &&
+        setequal(members, tx$source_members[[1L]]) && all(cuts$accver[rows] == source$accver) &&
+        all(boundary[rows] == src) && printed_boundary == src
     }
     source_x <- p$display_anchor[[1L]]$x/scale[1L]; source_y <- p$display_anchor[[1L]]$y/scale[2L]
     ax <- anchor$x/scale[1L]; ay <- anchor$y/scale[2L]
@@ -106,13 +114,24 @@ analyse <- function(case) {
     kind <- if(n==0L) 'none' else if(n==1L) 'straight' else if(n_bends==0L) 'collinear' else
       if(n_bends==1L) 'one_bend' else 'multiple_bends'
     other <- boxes[boxes$request_id != id,,drop=FALSE]
-    own_cut_radius <- if(isTRUE(source_correct)) {
-      theta <- l$rotation*pi/180 + l$sequence_reference$orientation[1L]*2*pi*(src%%ring)/ring
-      reference_radius <- l$backbone_bounds$center[1L]
-      length2d(source_x-reference_radius*cos(theta)/scale[1L],source_y-reference_radius*sin(theta)/scale[2L])
-    } else NA_real_
+    own_cut_radius <- cut_start_error <- cut_outer_gap <- cut_stem_beyond_outer <- NA_real_
+    if (isTRUE(source_correct)) {
+      theta <- l$rotation * pi / 180 + l$sequence_reference$orientation[1L] * 2 * pi * (src %% ring) / ring
+      radial <- c(cos(theta), sin(theta)) / scale
+      center <- l$backbone_bounds$center[1L] * radial
+      outer <- l$backbone_bounds$outer[1L] * sqrt(sum(radial^2))
+      own_cut_radius <- length2d(source_x - center[1L], source_y - center[2L])
+      if (n > 0L) {
+        rim <- l$backbone_bounds$outer[1L] * radial
+        cut_start_error <- length2d(sx - rim[1L], sy - rim[2L])
+        cut_outer_gap <- length2d(sx, sy) - outer
+        cut_stem_beyond_outer <- length2d(line$x1[1L], line$y1[1L]) - outer
+      }
+    }
     data.frame(slug=case$slug, request_id=id, label=tx$label, anchor_owner=p$anchor_owner,
       source_coordinate=src, coordinate_type=raw, source_cut_matches=source_correct,
+      cut_start_error_mm = cut_start_error, cut_outer_gap_mm = cut_outer_gap,
+      cut_stem_beyond_outer_mm = cut_stem_beyond_outer,
       cut_anchor_error_mm=unname(own_cut_radius), arrangement=p$selected_arrangement, leader_policy=tx$.leader_policy,
       geometry=kind, segments=n, turns=n_bends, turn_deg=turn, elbow_height_mm=height,
       min_leg_mm=min_leg, join_gap_mm=join_gap, first_leg_outward_mm=departure,
@@ -146,6 +165,15 @@ analyse <- function(case) {
   regular <- detail$leader_policy %in% 'auto'
   bent <- detail$geometry == 'one_bend'
   summary <- data.frame(slug=case$slug,source_requests=nrow(placed),visible_labels=nrow(visible),
+    source_cut_records = length(expected_members), cut_boundaries = length(unique(stats::na.omit(boundary))),
+    cut_labels = length(cut_rows), independent_cut_labels = sum(is.na(pos$anchor_owner[cut_rows])),
+    cut_mark_layers = sum(mark_layers), cut_mark_geometry_rows = NROW(l$restriction_sites),
+    cut_member_errors = length(setdiff(expected_members, recorded_members)) +
+      length(setdiff(recorded_members, expected_members)) + sum(duplicated(recorded_members)),
+    max_cut_start_error_mm = metric(stats::na.omit(detail$cut_start_error_mm), max),
+    min_cut_outer_gap_mm = metric(stats::na.omit(detail$cut_outer_gap_mm), min),
+    max_cut_outer_gap_mm = metric(stats::na.omit(detail$cut_outer_gap_mm), max),
+    min_cut_stem_beyond_outer_mm = metric(stats::na.omit(detail$cut_stem_beyond_outer_mm), min),
     outside=nrow(detail),auto=sum(regular),explicit=sum(!regular),no_leader=sum(detail$geometry=='none'),
     straight=sum(detail$geometry=='straight'),one_bend=sum(bent),multiple_bends=sum(detail$geometry=='multiple_bends'),
     collinear=sum(detail$geometry=='collinear'),

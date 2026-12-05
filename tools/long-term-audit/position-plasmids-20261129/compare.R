@@ -107,6 +107,8 @@ collect <- function(variant, case) {
   request <- columns(all, "request_id", paste(all$owner, all$source_row, sep = "/"))
   all$request <- request
   item <- all[all$.component %in% c("text", "hidden_label"), , drop = FALSE]
+  item$cut_boundary <- coalesce(columns(item, "cut_boundary", NA_real_),
+    columns(item, "boundary", NA_real_))
   pos <- l$annotation_positions
   at <- match(item$request, pos$request_id)
   item$role <- case_when(item$anchor_layer %in% "primers" ~ "primer",
