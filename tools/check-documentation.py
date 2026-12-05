@@ -89,7 +89,7 @@ def source_check():
                     name+': only plot example code supports an explicit fold setting')
         if 'figure_only' in spec:
             require(isinstance(spec['figure_only'], bool) and spec['kind']=='plot' and not spec.get('fold_code'),
-                    name+': figure-only examples must be plots with a source download')
+                    name+': figure-only examples must be plots without an inline code disclosure')
         if spec['kind'] == 'plot':
             require(all(spec.get(dim, 0) > 0 for dim in ('width','height')), name+': missing plot dimensions')
     topics = {p.stem: re.findall(r'\\alias\{([^}]+)\}', p.read_text()) for p in (ROOT/'man').glob('*.Rd')}

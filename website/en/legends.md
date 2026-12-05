@@ -111,6 +111,8 @@ The last plate shows 21 five-role keys, seven six-role keys, and the full seven-
 
 {{example:legend-key-atlas}}
 
+[Atlas R source](../../website/examples/legend-key-atlas.R)
+
 ## Set titles, order, glyphs and spacing {#layout}
 
 | Change | Relevant control |

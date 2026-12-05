@@ -181,13 +181,9 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
             size_class = ' wide-output' if entry['width'] >= 10 else ''
             anchor = f' id="example-{name}"' if figure_only else ''
             code_link = '' if figure_only else f' data-code-url="#example-{name}"'
-            source_link = ''
-            if figure_only:
-                label = '下载 R 源码' if lang == 'zh' else 'Download R source'
-                source_link = f' · <a href="{base}/handbook/{name}.R" download>{label}</a>'
             visual = (f'<figure{anchor} class="documentation-figure handbook-output{size_class}"><a href="{image}" class="figure-link"{code_link}>'
                       f'<img src="{image}" alt="{html.escape(caption, quote=True)}" width="{width}" height="{height}" loading="lazy"></a>'
-                      f'<figcaption>{html.escape(caption)}{source_link}</figcaption></figure>')
+                      f'<figcaption>{html.escape(caption)}</figcaption></figure>')
             return ('\n' if figure_only else fence + '\n') + visual + '\n'
         result = (output / (name + '.txt')).read_text().rstrip()
         caption = html.escape(entry['caption'][lang])

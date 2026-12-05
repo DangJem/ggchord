@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b2c0c310cd1dd847454331a1a6a3eb67835f6dc42515062e08b25b180efa4405",
+  "source_sha256": "aa3a75d8c9ef0606628796e481bd6311ca36e04d3ec8d4bba05b737a82c197fa",
   "blocks": {
     "0": {
       "source_sha256": "4f590a17846a37f9ccaf983c73d4e263963f3a6138a8fb7030248f3d9fd0b1a8",
@@ -302,86 +302,91 @@
       "translation": "最后一张图包括 21 种五角色组合、七种六角色组合和完整的七角色键。密集的键为注释、骨架和位点、两种连接分别留出空间。点连接仍可采用自身的直线或曲线路径。图符过大或空间不足时，可以在同一个键内错位或分区摆放。实际图例保留映射或固定样式，图符的接触用于示意排布方式。\n"
     },
     "71": {
+      "source_sha256": "f79a73cbb1b0b2d7348facd1964e20acfac89258e3d3cc26f6174e01f867fe99",
+      "status": "reviewed",
+      "translation": "[图谱 R 源码](../../website/examples/legend-key-atlas.R)\n"
+    },
+    "72": {
       "source_sha256": "8c8f7ab47b0a478a1cc589cd316c048bc308b2912277900062fcfd91b4dc5115",
       "status": "reviewed",
       "translation": "## 设置标题、顺序、图符和间距 {#layout}\n"
     },
-    "72": {
+    "73": {
       "source_sha256": "83890bc205c3329f7db657b4823122ee7c0058b2f2be3f33e05d30b83aa2733a",
       "status": "reviewed",
       "translation": "| 想调整什么 | 对应设置 |\n"
     },
-    "73": {
+    "74": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
       "translation": "| --- | --- |\n"
     },
-    "74": {
+    "75": {
       "source_sha256": "89aa77be3fa64c972375ec51e173d049c60b64abe62f71d87a7ee5e46e072bc2",
       "status": "reviewed",
       "translation": "| 修改图例标题或条目名称 | 用标度的 `name` 和 `labels`；普通视觉属性的标题也可用 `labs()`。用 `breaks` 选择显示的值和顺序，保持值和标签对应。 |\n"
     },
-    "75": {
+    "76": {
       "source_sha256": "6b051f7e951a4da3bec2a6b78281741b17283aa3ca3ee37957abc9589cfd2600",
       "status": "reviewed",
       "translation": "| 排列一套图例中的键 | 用 `guide_legend(nrow = ...)` 或 `ncol` 设置排列方式，`reverse = TRUE` 可反转顺序。要单独调整这套图例的外观，可传入图例自己的 `theme`。 |\n"
     },
-    "76": {
+    "77": {
       "source_sha256": "0fd449041690888c4ff3f79e0f4183b520a9d4f366bea1a57050caa12f7e7b4f",
       "status": "reviewed",
       "translation": "| 排列多套图例 | 给各图例设置 `order`，用 `theme(legend.position = ...)` 选择默认位置，用 `legend.box` 调整多套图例的排列。单套图例也可用自身的 `position` 设在另一侧。 |\n"
     },
-    "77": {
+    "78": {
       "source_sha256": "f43551620fa07393123a309fb69858d8814b3b74e4fd3410fd8d6317b2c7a16d",
       "status": "reviewed",
       "translation": "| 让主图符号在键中更好辨认 | 用 `guide_legend(override.aes = list(alpha = 1))` 单独修改键内样式，用图层的 `key_glyph` 选择图符绘制函数。 |\n"
     },
-    "78": {
+    "79": {
       "source_sha256": "b66ec68e6c457215de107e6ea2d8a9682282c894cc4e3fd9576079d684bfbe2d",
       "status": "reviewed",
       "translation": "| 让图例适合图幅 | 用物理单位设置 `legend.key.width` 和 `legend.key.height`；色条长边要给相邻刻度留出足够距离。[`render_policy(mode = \"adaptive\")`](../../man/render_policy.Rd) 可在允许的范围内重排图例，显式设置优先。按[目标导出尺寸](output.md)再次核对。 |\n"
     },
-    "79": {
+    "80": {
       "source_sha256": "60d067545a5ddda1c9e6792feed82170e12c031b06aab09586b4f5c20a3e1c84",
       "status": "reviewed",
       "translation": "普通标度可以用 `guides(fill = ...)`，也可以直接设置标度的 `guide` 参数。对于独立作用域，在交给 `scale_for()` 的标度上设置 `guide`，让设置作用于选定图层。`show.legend = FALSE` 隐藏一个图层的图符，`guide = \"none\"` 隐藏一个标度的图例，`theme(legend.position = \"none\")` 隐藏图例框。\n"
     },
-    "80": {
+    "81": {
       "source_sha256": "cda6f1348717b06fbead0fcc63fd3bae6a95160cbf7de6a0d97a4ba00419dfc6",
       "status": "reviewed",
       "translation": "## 在 Fusion 中保留或收集图例 {#fusion-guides}\n"
     },
-    "81": {
+    "82": {
       "source_sha256": "8a86d0b0b86e1d4f78ae013015ba7e307228e66a319c1e0b0d2fd9500be30a35",
       "status": "reviewed",
       "translation": "[`ggchord_fusion()`](../../man/ggchord_fusion.Rd) 支持 `guides = \"auto\"`、`\"keep\"` 和 `\"collect\"`。`\"auto\"` 允许上一层组合收集外置图例；`\"keep\"` 划定保留本地图例的边界；`\"collect\"` 收集符合条件的外置图例。面板内图例留在各自面板。同一侧的图例如果含义和外观都等价，可以去重。组合图的根主题可将收集到的图例放到同一条外边。\n"
     },
-    "82": {
+    "83": {
       "source_sha256": "45396cb5f6e80a186f386336edc3baa6c073c084405ea4a2837a636ffb470cba",
       "status": "reviewed",
       "translation": "如果不同面板需要严格共用一种映射，可在 [`scale_for()`](../../man/scale_for.Rd) 中用 `panel_path` 和 `layer_id` 指定图层，共同训练一个值域。图例收集再汇集各层已经绘出的图例。[查看同时演示这两个步骤的 Fusion 示例](fusion-panels-guides.md#legends)。\n"
     },
-    "83": {
+    "84": {
       "source_sha256": "e86f51ece69e852056b4fe1a84e424c952e555ef27978fcc7cdf7772dc0aad8a",
       "status": "reviewed",
       "translation": "## 怎样排查图例缺失、重复或拥挤？ {#troubleshooting}\n"
     },
-    "84": {
+    "85": {
       "source_sha256": "fc9f5c6e8d62540636a048c54d3a31182e170431907c29ab21134391db62aa8b",
       "status": "reviewed",
       "translation": "1. **检查映射和图层。** 看 `aes()` 里是否用了预期的变量，再核对 `show.legend`。如果出现了意外的固定样式图符，检查对应图层是否用 `TRUE` 强制参与。\n"
     },
-    "85": {
+    "86": {
       "source_sha256": "7bb026fb228006a17a9eddd18c8d7ecbe5c89d3ba8b98cf02b9662b4913c4192",
       "status": "reviewed",
       "translation": "2. **检查标度和图例。** 对照各层的变量、断点和显示标签，确认 `scale_for()` 选中了哪些层，以及标度或 `guides()` 是否隐藏了图例。\n"
     },
-    "86": {
+    "87": {
       "source_sha256": "60c3270daee2fad3546f0b1114bec6f9f7fc4c0f847d12cc262dcaf1a9c18924",
       "status": "reviewed",
       "translation": "3. **调整空间。** 可以用 `theme(legend.position = \"bottom\")` 把图例移到底部，或用 `grid::unit()` 设置 `legend.key.width` 和 `legend.key.height`，给图符更多空间。最后按[目标导出尺寸](output.md)检查图例键。\n"
     },
-    "87": {
+    "88": {
       "source_sha256": "d2da4697095d493e1a87e7234a141e1e58cd549017331d7cd3d0524c86353b8e",
       "status": "reviewed",
       "translation": "如果 Fusion 中出现重复图例，再查各面板的断点、图符样式、图例位置和收集规则。同一个值在不同面板用了两种颜色时，检查图层的标度作用域。\n"

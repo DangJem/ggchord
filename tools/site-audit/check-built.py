@@ -998,12 +998,9 @@ def main():
                 continue
             figure = next((f for f in styled(main_content,'handbook-output','figure')
                            if f.get('id') == 'example-' + name), None)
-            link = figure.find('./figcaption/a') if figure is not None else None
-            script = f'assets/handbook/{name}.R'
-            require(link is not None and link.get('download') is not None and
-                    destination(rel, link.get('href', '')) == (script, '') and (site/script).is_file() and
-                    (site/script).read_text() == displayed_source(name, 'en') + '\n',
-                    rel+': figure-only example lacks the executed source download for '+name)
+            script = f'/website/examples/{name}.R'
+            require(figure is not None and any(a.get('href', '').endswith(script) for a in main_content.iter('a')),
+                    rel+': figure-only example lacks its bookmarked figure or source link for '+name)
         for name,block in zip(visible_examples,blocks):
             handbook_inputs += 1
             kind = specs[name]['kind']

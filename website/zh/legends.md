@@ -111,6 +111,8 @@
 
 {{example:legend-key-atlas}}
 
+[图谱 R 源码](../../website/examples/legend-key-atlas.R)
+
 ## 设置标题、顺序、图符和间距 {#layout}
 
 | 想调整什么 | 对应设置 |
