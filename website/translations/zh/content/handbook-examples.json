@@ -1,5 +1,5 @@
 {
-  "source_sha256": "020da842dfe7c74b10a9b6936346ceb5c830e80df81cad7c3a44ff48ff40bffe",
+  "source_sha256": "369873ea876afe4e9956550ba09a2f1108dce1a8ad2a3ad8cd33ebd4a3115490",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -485,6 +485,41 @@
       "source_sha256": "a21b325c2c6f160f3c46a8cf85049bfa79d167a16971590bf2d03368628f2626",
       "status": "reviewed",
       "translation": "五组人工设定的区间比较。每列的共线性带和点图线段使用相同的片段颜色与来源坐标。Q 为查询序列，S 为目标序列。"
+    },
+    "legend-guide-types/caption": {
+      "source_sha256": "0464f9d9c8350e3c0d916d15411e48eb396719c634a35294afc3397283a21aca",
+      "status": "reviewed",
+      "translation": "线键显示百分比一致性标度中选出的数值断点。"
+    },
+    "legend-guide-types/steps/gradient": {
+      "source_sha256": "6898b803d2e0a615b8967bd3dbc060925d2da0bf5b926ec4ebd3edc27ecb14e7",
+      "status": "reviewed",
+      "translation": "沿连续色条读取各填色对应的信号范围。"
+    },
+    "legend-guide-types/steps/binned": {
+      "source_sha256": "c652c7296bff1abf87286f5c686fb0838c6dbb82b24d0f33e598ddb0bec2b8fe",
+      "status": "reviewed",
+      "translation": "三种点大小对应以 3 和 7 为界的三个数值区间。"
+    },
+    "legend-key-atlas/caption": {
+      "source_sha256": "248c97de8c44dd5df32eaec5389e4f5f8bb966055566c8926941a515d9dd91a8",
+      "status": "reviewed",
+      "translation": "五至七个角色组成的 29 种组合。"
+    },
+    "legend-key-atlas/steps/singles-pairs": {
+      "source_sha256": "d13dbc376f66363d6dd1bc28473e9b99cff1e7c5b697bf03febc034d72df3ca5",
+      "status": "reviewed",
+      "translation": "七种单角色键及 21 种双角色键。"
+    },
+    "legend-key-atlas/steps/triples": {
+      "source_sha256": "06b157c9184a130aff947b3e69cf63537ef2f0bfddff59635f62d35d7105138c",
+      "status": "reviewed",
+      "translation": "35 种三角色键。"
+    },
+    "legend-key-atlas/steps/fours": {
+      "source_sha256": "03765f7fe7d40e19e5c9a60d22c1770e9b7ca479c24fc593a34125535cff1c62",
+      "status": "reviewed",
+      "translation": "35 种四角色键。"
     }
   }
 }

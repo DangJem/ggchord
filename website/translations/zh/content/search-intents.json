@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6b69f99320869094f4a68296cd6d1b27c68908e1c86b60e6068dce0b4fed9e64",
+  "source_sha256": "e50de41b3c67a1093c1c51c5c3dbcb039448c6d552436aad206876a472f0a536",
   "strings": {
     "0/title": {
       "source_sha256": "6f64915e45df7493a2be3fdaf9f028f35b47a51a193d17c6dff5cb89d80d8eb4",
@@ -42,151 +42,171 @@
       "translation": "给两幅图的面板命名，再将 A 上的区间连接到 B 上的区间。"
     },
     "4/title": {
+      "source_sha256": "1a63eb1b1b685243f3a678bb10f9a1a81fbc3c90bf27e6c214ab13cf4e959f7e",
+      "status": "reviewed",
+      "translation": "选择图例类型"
+    },
+    "4/summary": {
+      "source_sha256": "02d73c0420530d8fd585f7a220f1ab185cd92921b12fa32d890c4c25683e513b",
+      "status": "reviewed",
+      "translation": "比较离散键、色条、分级图例和自定义图例。"
+    },
+    "5/title": {
+      "source_sha256": "1b32594e7f3abba916c59e92e64240f46bce12ff00bae96b84e476209c168678",
+      "status": "reviewed",
+      "translation": "内置图例键的完整组合图谱"
+    },
+    "5/summary": {
+      "source_sha256": "cbf140a57f3d81f8cbeb85c024174e0a5213bf54556034bb0033f164e584f29f",
+      "status": "reviewed",
+      "translation": "对照 ggchord 七种图例键角色的全部非空组合。"
+    },
+    "6/title": {
       "source_sha256": "ac5a91d90f29fbed575889ed5c7d6003e5486bdc83ec3257bff5ce3b0e7e2dc0",
       "status": "reviewed",
       "translation": "排查缺失、重复或拥挤的图例"
     },
-    "4/summary": {
+    "6/summary": {
       "source_sha256": "60c8a9eb9030b193a85ede254726d781700c219114e0bf0cd76057b3d9d39536",
       "status": "reviewed",
       "translation": "依次检查映射、图层参与、标度和图例，再按导出尺寸调整图例键。"
     },
-    "5/title": {
+    "7/title": {
       "source_sha256": "374c5610b65c1f7e09b3f9df1a6318254ff18f76c0faad9718f8b38389e341de",
       "status": "reviewed",
       "translation": "用 geom_track_col 绘制给定数值"
     },
-    "5/summary": {
+    "7/summary": {
       "source_sha256": "7b20ca1c3abf59a1444f05beb6eea29513445356d782b8b4228bb5ca3e50b4f7",
       "status": "reviewed",
       "translation": "将已有数值映射到序列局部柱形轨道。"
     },
-    "6/title": {
+    "8/title": {
       "source_sha256": "ef7301596b7ac3eb77929ce09a0942ed29e85618e8b37236873e3119dac3387a",
       "status": "reviewed",
       "translation": "在轨道中统计观测条数"
     },
-    "6/summary": {
+    "8/summary": {
       "source_sha256": "169105de60dc782ffa6c8f585d936703ba73e5f05d1dbc9d22e8b2ffc6150b36",
       "status": "reviewed",
       "translation": "用条形轨道按位置统计观测条数。已有计数列可用柱形轨道显示。"
     },
-    "7/title": {
+    "9/title": {
       "source_sha256": "0793bb43da5b96da953132b34cafecf79f177e984c67c54a438fa7406f95a7fc",
       "status": "reviewed",
       "translation": "按目标尺寸预览与导出"
     },
-    "7/summary": {
+    "9/summary": {
       "source_sha256": "68fab7f50b55bdd0c6335e19ecd15eb9ee0d4a813f4b7608cbd3361bdb582b33",
       "status": "reviewed",
       "translation": "按目标尺寸预览，并使用 ggsave 保存图形。"
     },
-    "8/title": {
+    "10/title": {
       "source_sha256": "d80b3833be276b8878be9de27152c73376677cd9429a5f0df50968bcb0a8a833",
       "status": "reviewed",
       "translation": "特征分道与子集标签"
     },
-    "8/summary": {
+    "10/summary": {
       "source_sha256": "fb0538c2043c3849c4cd3b26102f3801bfbebab4c609a2414fa8ec884ce7514a",
       "status": "reviewed",
       "translation": "为全部特征分道，再选择部分记录添加标签。"
     },
-    "9/title": {
+    "11/title": {
       "source_sha256": "5652ce9deb8d8a55836de0076434a48344e6d74b952fec97eecd6cdfe0c4a192",
       "status": "reviewed",
       "translation": "参考表与图层表"
     },
-    "9/summary": {
+    "11/summary": {
       "source_sha256": "4313428199f2ec101d8383dc9857eb814d7996b3551220b9976293d1812306cc",
       "status": "reviewed",
       "translation": "登记完整参考表，再将观察表传给相应的特征图层。"
     },
-    "10/title": {
+    "12/title": {
       "source_sha256": "5f05515ff069b380ece8fbae7e135ea7daf3a58fb2881ff0fafb28c897f5a381",
       "status": "reviewed",
       "translation": "layout_sequences 的显示窗口"
     },
-    "10/summary": {
+    "12/summary": {
       "source_sha256": "53b94bdce8efc5e55d9a7d8f244d16b98e52744c1ab6b74ad166cda0eee0a21d",
       "status": "reviewed",
       "translation": "查阅显示窗口所需的来源序列标识、区间边界和实例标识。"
     },
-    "11/title": {
+    "13/title": {
       "source_sha256": "801fa2082fe7caa189deea52aa41ae7934326cf951fe83354d7f4f9b3220163a",
       "status": "reviewed",
       "translation": "灵活参数"
     },
-    "11/summary": {
+    "13/summary": {
       "source_sha256": "a82695f29dc4595f01b778bb34e4db33cee5c5a2723e0aadcf6a0f634d6c7bf3",
       "status": "reviewed",
       "translation": "按序列名称、显示顺序或链指定支持的几何参数。"
     },
-    "12/title": {
+    "14/title": {
       "source_sha256": "a708068496bb05b6a40e89736e01834a57700511490d7ba00ee852aa544b63d9",
       "status": "reviewed",
       "translation": "开始使用"
     },
-    "12/summary": {
+    "14/summary": {
       "source_sha256": "775f5f6de0cb2ed6d59d901fb59967e40c2409ba7470804b6a41e9f06eea8377",
       "status": "reviewed",
       "translation": "用一条连带连接 A、B 上的两个区间，再保存第一张图。"
     },
-    "13/title": {
+    "15/title": {
       "source_sha256": "3aa432ec820ce812437f9566d4632888270393604928c2434105ec02773696e1",
       "status": "reviewed",
       "translation": "定位碱基间的切口"
     },
-    "13/summary": {
+    "15/summary": {
       "source_sha256": "5ce28225eaa42538f3e7b892e7f8231869d4ae6c003916519a7651b3dc3e3510",
       "status": "reviewed",
       "translation": "对照识别区间、碱基中心和双链切口。"
     },
-    "14/title": {
+    "16/title": {
       "source_sha256": "225c8a4f4c6cc1130ed71382d7f6edbd077fdb5f23c3ef847aa85175294a9081",
       "status": "reviewed",
       "translation": "解释点图斜率的变化"
     },
-    "14/summary": {
+    "16/summary": {
       "source_sha256": "d8fd7dc0d225395741e55bea0d2c9a0e78e30c6968e7c8a70ca00f46faa1b511",
       "status": "reviewed",
       "translation": "翻转目标轴，观察同一条比对线段的斜率变化。"
     },
-    "15/title": {
+    "17/title": {
       "source_sha256": "c41b10dba873cd04962ea96f3be1f5fdc38d0ba0a7d52f57d6459732481cdba9",
       "status": "reviewed",
       "translation": "在换行比对中定位残基"
     },
-    "15/summary": {
+    "17/summary": {
       "source_sha256": "82d0f6c8e214eda04f08bba2e24f4c7760bb91493542b64f0ea0999085b02283",
       "status": "reviewed",
       "translation": "从显示字符找回比对列、源位置及所在行。"
     },
-    "16/title": {
+    "18/title": {
       "source_sha256": "38026c187d3b8e9b1a5f22d6b9b5982ff3435ba5109bd816d42c6e81c60b169e",
       "status": "reviewed",
       "translation": "追溯汇总区间的来源"
     },
-    "16/summary": {
+    "18/summary": {
       "source_sha256": "7b2e4f8537f693c771af9030530a3833626015b41aec2df3ec06ec62d1b88342",
       "status": "reviewed",
       "translation": "核对筛选、去重或分组后保留的原始成员。"
     },
-    "17/title": {
+    "19/title": {
       "source_sha256": "d586b81ac03b05759977cf2fe5f1fa3afd92f7d5a37bea3c9f6141b3362674d8",
       "status": "reviewed",
       "translation": "连接总览与局部详图"
     },
-    "17/summary": {
+    "19/summary": {
       "source_sha256": "20a8ab7a3bac26b317c8e88dff4a1bc5af02df20b47ff6f63db244e64d0a52d1",
       "status": "reviewed",
       "translation": "比较自动派生详图与两个已准备面板之间的源区间对应。"
     },
-    "18/title": {
+    "20/title": {
       "source_sha256": "48de7b5174e2a886df1ecda9443a7cf0e5a53df69a90fb25fa50dc689f7e6847",
       "status": "reviewed",
       "translation": "浏览完整案例"
     },
-    "18/summary": {
+    "20/summary": {
       "source_sha256": "f24ee4bf29528278522c390cd28294843fc7454ee8f1cb47801795afdfdf8a22",
       "status": "reviewed",
       "translation": "查找成图使用的数据、精确复现脚本和简图。"

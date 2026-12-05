@@ -966,5 +966,50 @@
       "zh": "五组人工设定的区间比较。每列的共线性带和点图线段使用相同的片段颜色与来源坐标。Q 为查询序列，S 为目标序列。",
       "en": "Five synthetic interval comparisons. Each column uses the same block colours and source coordinates for its collinear ribbons and its dot plot segments. Q marks the query and S the subject."
     }
+  },
+  "legend-guide-types": {
+    "kind": "plot",
+    "width": 7,
+    "height": 4,
+    "dpi": 144,
+    "caption": {
+      "zh": "线键显示百分比一致性标度中选出的数值断点。",
+      "en": "Line keys show selected numeric breaks of percentage identity."
+    },
+    "steps": {
+      "gradient": {
+        "zh": "沿连续色条读取各填色对应的信号范围。",
+        "en": "The fill gradient locates each signal on a continuous scale."
+      },
+      "binned": {
+        "zh": "三种点大小对应以 3 和 7 为界的三个数值区间。",
+        "en": "Three point sizes represent the bins separated by 3 and 7."
+      }
+    }
+  },
+  "legend-key-atlas": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4,
+    "dpi": 144,
+    "caption": {
+      "zh": "五至七个角色组成的 29 种组合。",
+      "en": "The 29 combinations with five, six or seven roles."
+    },
+    "steps": {
+      "singles-pairs": {
+        "zh": "七种单角色键及 21 种双角色键。",
+        "en": "Seven single-role keys and 21 two-role keys."
+      },
+      "triples": {
+        "zh": "35 种三角色键。",
+        "en": "The 35 three-role keys."
+      },
+      "fours": {
+        "zh": "35 种四角色键。",
+        "en": "The 35 four-role keys."
+      }
+    },
+    "background": "#FFFCF5"
   }
 }

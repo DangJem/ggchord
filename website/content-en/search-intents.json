@@ -55,6 +55,41 @@
   },
   {
     "queries": [
+      "图例类型",
+      "类别键",
+      "连续色条",
+      "分级色条",
+      "legend types",
+      "guide_colourbar",
+      "guide_coloursteps",
+      "guide_bins"
+    ],
+    "url": "legends.html#guide-types",
+    "title": {
+      "en": "Choose a legend type"
+    },
+    "summary": {
+      "en": "Compare discrete keys, colour bars, binned guides and custom guides."
+    }
+  },
+  {
+    "queries": [
+      "图例组合",
+      "图例图谱",
+      "组合键",
+      "composite legend",
+      "legend key atlas"
+    ],
+    "url": "legends.html#key-atlas",
+    "title": {
+      "en": "Atlas of all built-in key combinations"
+    },
+    "summary": {
+      "en": "Compare every nonempty subset of the seven ggchord key roles."
+    }
+  },
+  {
+    "queries": [
       "图例不显示",
       "图例重复",
       "missing legend",

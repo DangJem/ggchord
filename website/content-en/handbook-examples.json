@@ -869,5 +869,43 @@
     "caption": {
       "en": "Five synthetic interval comparisons. Each column uses the same block colours and source coordinates for its collinear ribbons and its dot plot segments. Q marks the query and S the subject."
     }
+  },
+  "legend-guide-types": {
+    "kind": "plot",
+    "width": 7,
+    "height": 4,
+    "dpi": 144,
+    "caption": {
+      "en": "Line keys show selected numeric breaks of percentage identity."
+    },
+    "steps": {
+      "gradient": {
+        "en": "The fill gradient locates each signal on a continuous scale."
+      },
+      "binned": {
+        "en": "Three point sizes represent the bins separated by 3 and 7."
+      }
+    }
+  },
+  "legend-key-atlas": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 4,
+    "dpi": 144,
+    "caption": {
+      "en": "The 29 combinations with five, six or seven roles."
+    },
+    "steps": {
+      "singles-pairs": {
+        "en": "Seven single-role keys and 21 two-role keys."
+      },
+      "triples": {
+        "en": "The 35 three-role keys."
+      },
+      "fours": {
+        "en": "The 35 four-role keys."
+      }
+    },
+    "background": "#FFFCF5"
   }
 }

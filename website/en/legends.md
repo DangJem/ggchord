@@ -1,4 +1,4 @@
-A legend explains how colours or other visual properties encode the data. Start with the values mapped in `aes()`, then follow the scale that assigns colours, the guide that presents the values, and the layers that draw a mark in each key.
+A legend explains which data values a colour, line, shape, size or character represents. A **scale** assigns visual values and chooses breaks, a **guide** presents those breaks, and a **key** is the mark drawn next to a break in a legend. Use the [guide catalogue](#guide-types) to choose a display, the [key atlas](#key-atlas) to compare all combinations of ggchord's seven built-in key roles, and the [Fusion section](#fusion-guides) for multi-panel figures.
 
 ## Why does a layer appear in the legend? {#participation}
 
@@ -10,6 +10,8 @@ Setting `show.legend = TRUE` on the fixed gene layer lets it take part in the ex
 
 {{step:legend-layer-participation:forced}}
 
+Participation is decided for each break as well as for each layer. Ordinarily a layer contributes to the categories it contains. The scale can still list a level absent from that layer, for example when another layer contains it or when the scale keeps unused factor levels with `drop = FALSE`. To show a retained level with a glyph even when the layer has no matching rows, use explicit participation on that layer. If every layer uses only fixed styles, first add a data mapping to train a scale before requesting a legend.
+
 ## When do layers share a key? {#combined-keys}
 
 Now map gene `fill` to `accver`. Here `colour` and `fill` use compatible discrete scales trained on the same categories in the same order. ggchord draws the backbone and arrow together in each reference key. Each key represents a category, and the placement of the marks illustrates how to recognise them in the figure.
@@ -20,15 +22,112 @@ Read the mapping, breaks and guide settings together. Even when the displayed la
 
 {{example:legend-layer-participation}}
 
-## Choose category keys, a colour bar or steps {#guide-types}
+### One guide, one combined key or separate guides {#combination-rules}
+
+| Mapping and scale arrangement | What to expect |
+| --- | --- |
+| Several layers train one discrete scale, including a scale with `aesthetics = c("colour", "fill")` | Eligible built-in marks can share a key for each break. A layer contributes only where its guide participation permits. |
+| Separate discrete colour and fill scales match the same directly mapped column | Compatible guides can merge and use a compact key. Compare their titles, underlying breaks and order, printed labels, layout and any overlapping `override.aes` settings. This can work with an explicitly scoped scale as well. |
+| Distinct variables happen to use the same displayed labels | The printed labels alone are insufficient for a compact combination. If the native guides still merge, ggchord can draw separate marks inside each key. Use distinct titles to show that the variables have different meanings. |
+| One aesthetic carries different meanings in different layers | Give the intended layers separate scales with [`scale_for()`](../../man/scale_for.Rd) and meaningful guide titles. A shared scope trains selected layers together. `by = "layer"` gives each selected layer its own scale. |
+| Two eligible layers draw the same mark | Equivalent built-in contributions of the same role and single scale source can collapse within a key. Different shapes, styles or scale sources can retain multiple marks. |
+| A native geom or a `key_glyph` override joins a guide | That contribution uses its own key drawing function. A shared guide can contain both native glyphs and ggchord glyphs in separate slots. |
+
+## Guide catalogue {#guide-types}
 
 | Values you want the reader to recover | Guide | What the mark tells you |
 | --- | --- | --- |
-| Discrete categories, such as reference or strand | `guide_legend()` | Each key identifies a category and shows its mark. |
-| Numeric measurements, such as a continuously mapped signal | `guide_colourbar()` | The colour falls along a gradient with numeric ticks. |
-| Percentage identity grouped into numeric intervals | [`scale_fill_pident()`](../../man/scale_fill_pident.Rd) with its default stepped colour bar | The fill identifies an interval. The length of each step is proportional to the numeric width of the interval. |
+| Discrete categories, or selected breaks from a numeric scale | `guide_legend()` | Each key shows a glyph. It may encode colour, fill, shape, line type, line width, size, alpha, or several of these together. |
+| Continuous colour or fill | `guide_colourbar()` | A gradient with numbered ticks conveys the continuous scale. |
+| Colour or fill binned into numeric intervals | `guide_coloursteps()` | Colour changes at the bin boundaries. Set `even.steps = FALSE` for widths proportional to the intervals on the scale. |
+| A binned non-colour aesthetic, such as point size | `guide_bins()` | Glyphs represent the bins, and ticks mark their boundaries. Pair it with a binned scale. |
+| A manually supplied graphic next to the legends | `guide_custom()` | Places a `grid` grob near the other guides without training it on a scale. |
+| An aesthetic whose mapping needs no legend | `guide_none()` or `guide = "none"` | Suppresses the guide while the scale still assigns the plotted values. |
 
-[Read the strand keys and the stepped identity bar in the same figure](styling.md#styles). The latter uses intervals bounded by 0, 50, 80, 90, 95 and 100 percent by default, with narrower colour steps near the upper end.
+These are the ggplot2 legend guides used with the plotting layers. Axis guides instead describe position. Use [`guide_seq_axis()`](../../man/guide_seq_axis.Rd) for sequence coordinates and [`guide_track_axis()`](../../man/guide_track_axis.Rd) for a track's value axis. The [ggplot2 guide index](https://ggplot2.tidyverse.org/reference/#guides) covers native guide options and extension points.
+
+### Read a gradient, binned sizes and selected line keys {#numeric-guides}
+
+Start with three signal values on reference A. The feature fill follows a continuous gradient, and ticks at 0, 5 and 10 locate positions on the scale.
+
+{{step:legend-guide-types:gradient}}
+
+Map the same signal to point size with breaks at 3 and 7. Each size now stands for a bin, with boundary ticks separating the symbols.
+
+{{step:legend-guide-types:binned}}
+
+Point links and Dotplot segments can map `pident` to line colour. `guide_legend()` shows representative coloured strokes at chosen numeric values. For the automatic line-key styling with the ggchord palette, use [`scales_ggchord()`](../../man/scales_ggchord.Rd) with `roles = "link_pident"`. When applying [`scale_colour_link_pident()`](../../man/scale_colour_ggchord.Rd) directly, pass `guide = guide_legend()` for line keys or use its ordinary gradient guide for a colour bar.
+
+{{example:legend-guide-types}}
+
+### Read the ggchord-specific keys {#domain-keys}
+
+| Mapped data | Key and reading task |
+| --- | --- |
+| Reference and feature type | Use category keys to identify the sequence or object. [`scale_colour_sequence()`](../../man/scale_colour_sequence.Rd) and [`scale_fill_feature_type()`](../../man/scale_fill_feature_type.Rd) supply palettes. A mapped [`shape_feature()`](../../man/shape_feature.Rd) specification can show a distinct annotation outline per category. |
+| Strand | [`scale_fill_strand()`](../../man/scale_fill_strand.Rd) supplies strand colours. Gene keys can also show the arrow direction for the mapped strand. |
+| Ribbon percentage identity | [`scale_fill_pident()`](../../man/scale_fill_pident.Rd) uses a proportional stepped bar. Its default boundaries are 0, 50, 80, 90, 95 and 100 percent. The fill identifies an interval; shorter steps at the high end represent narrower intervals. |
+| Site or cut shape | A point key can show a stroke, circle, diamond, block or lollipop. A two-strand cut key shows the two strand marks. The glyph is schematic; read the actual source position or cut boundaries from the plot and data. |
+| Residue or alignment character | Tile keys show swatches. With letters mapped to colour or fill, text and tile-plus-text keys can display the corresponding character for each break. [`scale_fill_residue()`](../../man/scale_fill_residue.Rd) supplies an explicit alphabet palette. |
+| Track values and Dotplot evidence | Point, line, tile and bar geoms draw keys suited to their marks. A mapped track measurement can use a colour bar, while its height uses the track axis. In a Dotplot, match points and alignment segments can carry separate mappings; read the guide for each mark. |
+
+[Read strand and ribbon identity on one figure](styling.md#styles), [compare residue representations](residue-positions.md#compare), or [read alignment segment colour and width](dotplot-evidence.md#after).
+
+## Atlas of all built-in key combinations {#key-atlas}
+
+These four plates cover all 127 nonempty subsets of the seven roles in the compact ggchord legend template. They are extracted from the guides of real plots with one compatible discrete scale. Every key has one contribution per listed role. Use the letters next to each key to match its marks to the layers below.
+
+| Label | Role | Layer in the atlas |
+| --- | --- | --- |
+| B | Backbone | `geom_seq()` |
+| G | Gene | `geom_gene()` |
+| F | Feature | `geom_feature()` |
+| P | Primer | `geom_primer()` |
+| S | Site | `geom_site()` |
+| L | Point-to-point link | `geom_link_line()` |
+| R | Interval ribbon | `geom_link_ribbon()` |
+
+### One or two roles {#atlas-pairs}
+
+Start with the seven individual silhouettes and the 21 pairs. The backbone leaves room for nearby annotation marks. A line or ribbon can meet the backbone or a marker where the composition calls for it.
+
+{{step:legend-key-atlas:singles-pairs}}
+
+### Three roles {#atlas-triples}
+
+The 35 triples show how keys place three annotations together or attach relation marks to a common anchor. When the point link and ribbon share a path, the line follows the middle of the ribbon.
+
+{{step:legend-key-atlas:triples}}
+
+### Four roles {#atlas-fours}
+
+Compare the 35 four-role compositions. Annotation shapes and colours can affect whether the gene and feature are nested or sit side by side.
+
+{{step:legend-key-atlas:fours}}
+
+### Five to seven roles {#atlas-dense}
+
+The last plate shows 21 five-role keys, seven six-role keys, and the full seven-role key. Real keys retain mapped or fixed styles and geometric distinctions such as single or double backbones, arrow direction, annotation shape and ribbon fill. Repeated roles, incompatible scale groups, custom glyphs, large marks and limited key space can lead to separate slots within a key. Layout in these keys is schematic. A contact in a key does not locate a feature or establish an additional biological relationship.
+
+{{example:legend-key-atlas}}
+
+## Set titles, order, glyphs and spacing {#layout}
+
+| Change | Relevant control |
+| --- | --- |
+| Rename the guide or its entries | Set the scale's `name` and `labels`, or use `labs()` for an ordinary aesthetic. Use `breaks` to choose displayed values and their order. Keep value labels paired with their breaks. |
+| Arrange keys within one guide | Use `guide_legend(nrow = ...)` or `ncol`, or `reverse = TRUE` to reverse the key order. Use a guide-level `theme` to style one guide. |
+| Arrange multiple guides | Set `order` per guide; set `theme(legend.position = ...)` for the default location and `legend.box` for the arrangement of multiple guides. Set `position` on an individual guide when it needs a different side. |
+| Make a plotted mark clearer in its key | Use `guide_legend(override.aes = list(alpha = 1))` to change only the key style. Use a layer's `key_glyph` to change its drawing function. |
+| Fit a guide to the page | Set `legend.key.width` and `legend.key.height` in physical units. On a colour bar reserve enough length for adjacent tick labels. [`render_policy(mode = "adaptive")`](../../man/render_policy.Rd) can reflow unconstrained guides, while explicit settings take priority. Compare at the [intended export size](output.md). |
+
+For a plain scale, use `guides(fill = ...)` or set the scale's `guide` argument. For an independent scope, put the `guide` on the scale passed to `scale_for()` so the setting follows the intended layers. `show.legend = FALSE` removes one layer's marks, `guide = "none"` removes one scale's guide, and `theme(legend.position = "none")` hides the legend boxes.
+
+## Collect or keep legends in Fusion {#fusion-guides}
+
+[`ggchord_fusion()`](../../man/ggchord_fusion.Rd) offers `guides = "auto"`, `"keep"` and `"collect"`. Use `"auto"` when a containing composition may collect outside legends. Use `"keep"` to preserve a local collection boundary, and `"collect"` to gather eligible outside legends. Inside legends remain in their panels. Collected copies with equivalent meanings and appearances can deduplicate on the same side. A root theme can place the collected guides together on an outside edge.
+
+If panels must use exactly the same mapping, target their layers by `panel_path` and `layer_id` with [`scale_for()`](../../man/scale_for.Rd). This trains a common domain. Guide collection can then gather the rendered guides. [See both operations in one Fusion example](fusion-panels-guides.md#legends).
 
 ## Find a missing, repeated or crowded legend {#troubleshooting}
 
@@ -36,4 +135,4 @@ Read the mapping, breaks and guide settings together. Even when the displayed la
 2. **Check the scale and guide.** Compare the variables, breaks and labels used by each layer. Check which layers a `scale_for()` selects, and whether the scale or `guides()` suppresses a guide.
 3. **Adjust the space.** Try `theme(legend.position = "bottom")` to move a legend, or set `legend.key.width` and `legend.key.height` with `grid::unit()` to give the marks more room. Recheck the keys at the [intended export size](output.md).
 
-For several panels, see [Fusion panel scales and guide collection](fusion-panels-guides.md#legends).
+For a duplicate in Fusion, also compare the panels' breaks, glyph styles, guide positions and collection policies. Check the layer scopes if the same value appears in two colours.

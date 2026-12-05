@@ -1901,13 +1901,27 @@
       "geom_gene",
       "scale_for",
       "scale_fill_strand",
-      "scale_fill_pident"
+      "scale_fill_pident",
+      "geom_feature",
+      "geom_primer",
+      "geom_site",
+      "geom_link_line",
+      "geom_link_ribbon",
+      "scale_colour_link_pident",
+      "scale_fill_signal",
+      "scale_fill_residue",
+      "render_policy",
+      "ggchord_fusion"
     ],
     "recipe_ids": [
-      "legend-layer-participation"
+      "legend-layer-participation",
+      "legend-guide-types",
+      "legend-key-atlas"
     ],
     "figure_ids": [
-      "legend-layer-participation"
+      "legend-layer-participation",
+      "legend-guide-types",
+      "legend-key-atlas"
     ]
   },
   {
