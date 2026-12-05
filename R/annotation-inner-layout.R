@@ -38,7 +38,7 @@ ggchord_inward_stem <- function(route, normal) {
 }
 
 ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, paint,
-    leaders, crossing_cost, uniform, score_route = FALSE) {
+    leaders, crossing_cost, uniform, score_route = FALSE, clearance = 0) {
   mm <- 1 / 25.4
   radius <- sqrt(sum(r$display^2))
   point <- c(candidate$row$x, candidate$row$y) / metrics
@@ -47,6 +47,7 @@ ggchord_inner_callout_option <- function(candidate, r, anchor, tracks, metrics, 
   radial <- sqrt(sum(point^2))
   route <- candidate$route
   ink <- ggchord_label_route_boxes(candidate$box)
+  if (clearance > 0) ink <- ggchord_expand_route_ink(ink, clearance)
   lateral <- ggchord_label_leader_lateral(route, r$normal)
   length <- sum(sqrt((route$x1 - route$x0)^2 + (route$y1 - route$y0)^2))
   crossing <- ggchord_inner_leader_hits(route, paint) +
@@ -132,9 +133,60 @@ ggchord_inner_trial_matches <- function(memo, signature, keys, dirty, corridor, 
   match
 }
 
+# Check the small set of words involved in an observed collision jointly.
+# Trying the nearest text slots first keeps an unaffected neighbour in place
+# whenever moving just one of the two parties frees the ray.
+ggchord_clear_corridor_combination <- function(options, anchors) {
+  if (length(options) > 3L) return(NULL)
+  pools <- lapply(options, function(pool) {
+    point <- function(x) c(x$candidate$row$x, x$candidate$row$y)
+    origin <- point(pool[[1L]])
+    safe <- Filter(function(x) x$crossing == 0L && x$candidate$region == "inside", pool)
+    distance <- vapply(safe, function(x) sum((point(x) - origin)^2), numeric(1))
+    safe[order(distance)]
+  })
+  if (!all(lengths(pools))) return(NULL)
+  fields <- c("xmin", "xmax", "ymin", "ymax", "cx", "cy", "angle", "ow", "oh")
+  packed <- lapply(pools, function(pool) list(
+    box = ggchord_callout_pack(pool, "box", fields),
+    ink = ggchord_callout_pack(pool, "ink", fields[5:9]),
+    line = ggchord_callout_pack(pool, "line", c("x0", "y0", "x1", "y1")),
+    box_bounds = vapply(pool, `[[`, numeric(4), "box_bounds"),
+    line_bounds = vapply(pool, `[[`, numeric(4), "line_bounds"),
+    angle = vapply(pool, `[[`, numeric(1), "angle"),
+    track = vapply(pool, `[[`, integer(1), "track")))
+  anchors <- (anchors - anchors[1L]) %% (2 * pi)
+  search <- function(available, chosen) {
+    pending <- which(is.na(chosen))
+    if (!length(pending)) return(Map(function(pool, i) pool[[i]]$candidate, pools, chosen))
+    i <- pending[which.min(lengths(available[pending]))]
+    for (index in available[[i]]) {
+      left <- pools[[i]][[index]]
+      rest <- available
+      for (j in setdiff(pending, i)) {
+        bs <- rest[[j]]
+        right <- packed[[j]]
+        reverse <- left$track > 0L & left$track == right$track[bs] &
+          (anchors[i] + left$angle - anchors[j] - right$angle[bs]) * sign(j - i) > 0
+        cost <- ggchord_callout_batch(left, right, bs, reverse, ordered = TRUE, crossing_cost = 1)
+        rest[[j]] <- bs[cost == 0]
+        if (!length(rest[[j]])) break
+      }
+      if (!all(lengths(rest[pending]))) next
+      trial <- chosen
+      trial[i] <- index
+      solution <- search(rest, trial)
+      if (!is.null(solution)) return(solution)
+    }
+    NULL
+  }
+  search(lapply(pools, seq_along), rep(NA_integer_, length(pools)))
+}
+
 # A crowded sector shares candidate text rings before any member reserves
 # them. The ordinary solution is only a feasible seed and remains an option.
-ggchord_label_refine_inner <- function(choices, requests, layout, resources, repair_ids = NULL) {
+ggchord_label_refine_inner <- function(choices, requests, layout, resources, repair_ids = NULL,
+    clear_corridor = FALSE) {
   if (!isTRUE(layout$circular) ||
       abs(diff(resources$metrics)) / max(resources$metrics) >= .01) return(choices)
   linked <- which(vapply(seq_along(requests), function(i) {
@@ -219,11 +271,13 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
     others <- choices[other_indices]
     occupied <- ggchord_label_occupied_choices(choices, requests, other_indices)
     paint <- ggchord_label_route_boxes(occupied)
+    clearance <- if (clear_corridor) .08 * mm else 0
+    if (clear_corridor) paint <- ggchord_expand_route_ink(paint, clearance)
     leaders <- ggchord_rbind_fill(lapply(others, `[[`, "route")) %||% resources$leaders
     anchors <- vapply(requests[group], function(r) atan2(r$display[2L], r$display[1L]), numeric(1))
     reuse <- resources$gap_cache
     if (!is.null(reuse)) {
-      key <- paste(group[1L], repair, sep = "/")
+      key <- paste(group[1L], repair, clear_corridor, sep = "/")
       scene <- ggchord_inner_trial_scene(resources, others)
       prior <- reuse$sectors[[key]]
       dirty <- ggchord_inner_trial_changes(prior$scene, scene)
@@ -236,7 +290,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       radius <- sqrt(sum(r$display^2))
       describe <- function(candidate, score_route = FALSE)
         ggchord_inner_callout_option(candidate, r, anchors[j], shared, metrics, paint,
-          leaders, crossing_cost, same_pitch, score_route)
+          leaders, crossing_cost, same_pitch, score_route, clearance)
       initial <- describe(original)
       offset <- r$strategy$offset * mm
       delta <- shared - radius
@@ -272,6 +326,18 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         shifts <- unique(c(shifts, seq(-span, span, length.out = 35L)))
       }
       positions <- expand.grid(radius = rings, shift = shifts)
+      if (clear_corridor) {
+        # The free ray can lie beside a neighbour's settled word, away from
+        # the original source angle. Include that local grid in the repair.
+        half <- heights[j] / 2
+        if (diff(bounds) > 2 * half) {
+          radial <- unique(c(initial$radius, seq(bounds[1L] + half, bounds[2L] - half,
+            by = .6 * heights[j])))
+          local <- expand.grid(radius = radial, slide = seq(-24, 24, by = 1.5) * mm)
+          local$shift <- (initial$angle + local$slide / initial$radius) * local$radius
+          positions <- unique(rbind(positions, local[c("radius", "shift")]))
+        }
+      }
       if (!nrow(positions)) return(list(initial))
       positions <- positions[order(abs(positions$radius - radius) + abs(positions$shift)), ]
       variant <- if (original$region == "inside")
@@ -353,6 +419,13 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
       c(list(initial), Filter(Negate(is.null), proposals))
     })
     if (!is.null(reuse)) reuse$sectors[[key]] <- list(scene = scene, words = saved)
+    if (clear_corridor) {
+      # Every option must clear the stationary words and leaders. Give the
+      # two or three moving neighbours enough alternatives to exchange rows.
+      solution <- ggchord_clear_corridor_combination(options, anchors)
+      if (!is.null(solution)) choices[group] <- solution
+      next
+    }
     pair_cache <- new.env(parent = emptyenv())
     improved <- ggchord_choose_circular_callouts(options, anchors,
       beam_width = 48L, ordered = TRUE, crossing_cost = crossing_cost, pair_cache = pair_cache)
@@ -537,8 +610,21 @@ ggchord_label_reflow_outer <- function(choices, requests, layout, resources, seq
   if (sum(lengths(revised_conflicts)) > sum(lengths(original_conflicts))) choices else revised
 }
 
-ggchord_label_route_contacts <- function(solution) {
+ggchord_expand_route_ink <- function(box, clearance) {
+  if (!NROW(box)) return(box)
+  box$ow <- box$ow + 2 * clearance
+  box$oh <- box$oh + 2 * clearance
+  reach <- (abs(cos(box$angle)) + abs(sin(box$angle))) * clearance
+  box$xmin <- box$xmin - reach
+  box$xmax <- box$xmax + reach
+  box$ymin <- box$ymin - reach
+  box$ymax <- box$ymax + reach
+  box
+}
+
+ggchord_label_route_contacts <- function(solution, clearance = 0) {
   ink <- lapply(solution, function(x) ggchord_label_route_boxes(x$box))
+  if (clearance > 0) ink <- lapply(ink, ggchord_expand_route_ink, clearance = clearance)
   words <- which(vapply(ink, NROW, integer(1)) > 0L)
   bounds <- t(vapply(ink[words], function(box) c(min(box$xmin), max(box$xmax),
     min(box$ymin), max(box$ymax)), numeric(4)))
@@ -691,7 +777,38 @@ ggchord_label_clear_corridor_routes <- function(choices, requests, layout, resou
   affected <- intersect(eligible, as.integer(hits))
   if (length(affected) < 2L) return(choices)
   trial <- ggchord_label_refine_inner(choices, requests, layout, resources, affected)
-  if (NROW(ggchord_label_route_contacts(trial)) < NROW(hits)) trial else choices
+  if (NROW(ggchord_label_route_contacts(trial)) < NROW(hits)) choices <- trial
+  # A neighbouring word can occupy the only available text row. Free it
+  # with the two parties, keeping their source angles, fonts and annulus.
+  # Check a small physical margin while repairing this already blocked lane.
+  margin <- .08 / 25.4
+  hits <- ggchord_label_route_contacts(choices, margin)
+  for (j in seq_len(NROW(hits))) {
+    pair <- unname(hits[j, ])
+    if (!all(pair %in% eligible)) next
+    r <- requests[[pair[1L]]]
+    peers <- eligible[vapply(requests[eligible], function(p)
+      identical(p$record$display_instance, r$record$display_instance) &&
+        identical(p$inner_corridor, r$inner_corridor) && p$priority == r$priority,
+      logical(1))]
+    if (!all(pair %in% peers)) next
+    angle <- function(i) atan2(requests[[i]]$display[2L], requests[[i]]$display[1L])
+    neighbour <- setdiff(peers, pair)
+    distance <- vapply(neighbour, function(i) {
+      delta <- angle(i) - vapply(pair, angle, numeric(1))
+      min(abs(atan2(sin(delta), cos(delta))))
+    }, numeric(1))
+    local <- c(pair, head(neighbour[order(distance)], 1L))
+    trial <- ggchord_label_refine_inner(choices, requests, layout, resources, local,
+      clear_corridor = TRUE)
+    current <- ggchord_label_route_contacts(choices, margin)
+    remaining <- ggchord_label_route_contacts(trial, margin)
+    prior_hits <- NROW(ggchord_label_route_contacts(choices))
+    next_hits <- NROW(ggchord_label_route_contacts(trial))
+    if (next_hits < prior_hits || (next_hits == prior_hits && NROW(remaining) < NROW(current)))
+      choices <- trial
+  }
+  choices
 }
 
 # An old perimeter slot can be occupied even though the queue as a whole

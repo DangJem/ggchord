@@ -30,7 +30,8 @@
   along the source radius and share a common first-segment length within
   the map. Nearby cut labels follow their order around the circle. Crowded
   groups share space across consecutive rows, including near the top and
-  bottom of the map.
+  bottom of the map. When a leader inside a circular map meets another
+  label, nearby labels in the same track can move together to clear it.
   The pUC19 teaching map remains available in the thirteen-map catalogue.
 - Shouldered arrows on circular feature and gene layers now size their
   triangular heads from the visible shaft thickness and the radius of their
