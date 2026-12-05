@@ -38,8 +38,12 @@ CoordAlignment <- ggproto("CoordAlignment", ggplot2::CoordCartesian,
     columns <- unlist(lapply(rows, "[[", "col"), use.names = FALSE)
     ids <- unlist(lapply(rows, function(d) as.character(d$accver)), use.names = FALSE)
     summary_row <- if (summary) tail(make.unique(c(unique(ids), "Conservation")), 1L)
-    if (is.null(self$line_width))
-      return(list(summary_row = summary_row, row_levels = c(sort(unique(ids)), summary_row)))
+    if (is.null(self$line_width)) {
+      # An added summary should preserve the user's discrete sequence order.
+      factor_ids <- unique(unlist(lapply(rows, function(d) levels(d$accver)), use.names = FALSE))
+      displayed <- c(intersect(factor_ids, ids), setdiff(sort(unique(ids)), factor_ids))
+      return(list(summary_row = summary_row, row_levels = c(displayed, summary_row)))
+    }
     if (summary) {
       cols <- unique(columns)
       columns <- c(cols, columns)
