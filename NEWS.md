@@ -1,18 +1,23 @@
 # ggchord 0.50.0 (development)
 
-- On short references, add `geom_residue()` after `geom_seq()` to draw the
-  observed letters on a chord, circular, collinear, radial or Sankey backbone.
-  Supply reference strings or character rows with explicit source positions.
-  Each window shows its own bases, including on reversed paths and repeated
-  copies. Gaps still occupy columns in a standalone alignment. Dotplots
-  retain their paired query and subject coordinates.
+- Draw observed letters on a short sequence backbone with
+  `geom_residue(data = bases)`. Keep `accver` and `length` in the reference
+  table and give the layer its own `accver`, `pos`, `letter` and `alphabet`.
+  The five backbone coordinates handle windows, reversed paths and repeated copies.
+- Draw aligned strings and gaps with `geom_alignment()`. Convert named
+  strings with `as_ggchord_alignment()`; its first four columns identify the
+  row (`accver`), column (`col`), character (`letter`) and source position
+  (`pos`). The default `coord_alignment()` gives equal width and height to
+  each cell. Set `line_width` on the coordinate to wrap a whole alignment
+  while retaining source positions and the alignment of overlay layers.
+- Circular maps use a shorter first leader segment near the backbone and
+  allocate space to crowded groups of exterior labels around the rim.
+- The plasmid palette covers 50 named types. Its lowercase keys match
+  source annotations such as `CDS` and `tRNA` when looking up their colours.
+  Annotations keep their original spelling and record-level colours.
+  Extended categorical palettes avoid allocating duplicate RGB values.
 - The default ggchord theme gives native wrapped and grid facets a thin frame.
   Single plots use the open panel, and explicit panel borders take precedence.
-- Draw a source-registered character panel with `ggchord(cells) + geom_residue()`.
-  Alignment columns use square, outlined cells and the declared alphabet's
-  colours. Letter size follows cell size on the output device. Explicit
-  sizes, mappings and scales take precedence. Uppercase and lowercase symbols
-  retain their labels and share a palette colour.
 - Fusion interval links can select either copy of a Sankey sequence by its
   original accession and display instance, including on an unwindowed panel.
 - The four-reference flagship dotplot includes all 78 reported HSPs from

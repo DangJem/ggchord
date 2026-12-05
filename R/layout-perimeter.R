@@ -541,8 +541,18 @@ ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch,
   # A short stem separates coincident feature and site marks. Space for the
   # words is a separate physical distance, measured to the near box corner.
   reading_gap <- max(5.5 / 25.4 * units_per_inch, 1.5 * stats::median(tasks$h))
-  radius <- max(backbone_outer, anchor_radius) + reading_gap
   tasks$side <- ifelse(tasks$direction_x < 0, "left", "right")
+  # Reserve a wider annulus only if names on a semicircle compete for
+  # the same rows. Measure that demand at the ordinary reading distance.
+  radius <- max(backbone_outer, anchor_radius) + reading_gap
+  displacement <- vapply(split(seq_len(nrow(tasks)), tasks$side), function(rows) {
+    rows <- rows[order(tasks$direction_y[rows])]
+    preferred <- radius * tasks$direction_y[rows]
+    half <- tasks$h[rows] / 2
+    max(abs(ggchord_pack_ordered_axis(preferred, seq_along(rows), half, half, gap) - preferred))
+  }, numeric(1))
+  reading_gap <- reading_gap + min(.5 * max(displacement), 2 * reading_gap)
+  radius <- max(backbone_outer, anchor_radius) + reading_gap
   # Judge crowding against physical page height, which stays fixed as the
   # circular panel is fitted. A radius-dependent switch could alternate fans.
   polar <- rep(FALSE, nrow(tasks))
@@ -574,7 +584,7 @@ ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch,
     regular$side <- natural
     page <- canvas * units_per_inch / 25.4
     check <- ggchord_pack_contour_fans(regular, min(page) / 3 + reading_gap,
-      min(page) / 3 + clearance, clearance, gap, rep(FALSE, nrow(regular)))
+      min(page) / 3 + clearance, clearance, gap)
     extent <- c(diff(range(check$target_x - check$w / 2, check$target_x + check$w / 2)),
       diff(range(check$target_y - check$h / 2, check$target_y + check$h / 2)))
     if (all(extent * (1 + 2 * ggchord_adaptive_padding()) <= page)) {
@@ -583,7 +593,7 @@ ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch,
     }
   }
   repeat {
-    candidate <- ggchord_pack_contour_fans(tasks, radius, shoulder, clearance, gap, polar)
+    candidate <- ggchord_pack_contour_fans(tasks, radius, shoulder, clearance, gap)
     candidate <- ggchord_contour_turns(candidate, clearance, radius)
     candidate <- ggchord_contour_clear_shoulders(candidate, clearance, shoulder)
     if (!any(polar) || ggchord_contour_fans_clear(candidate, natural)) return(candidate)
@@ -636,10 +646,10 @@ ggchord_contour_legs_blocked <- function(a, b) {
     ggchord_perimeter_line_hits_box(b$root_x, b$root_y, b$route_x - b$root_x, b$route_y - b$root_y, a)
 }
 
-ggchord_pack_contour_fans <- function(tasks, radius, shoulder, clearance, gap, polar) {
+ggchord_pack_contour_fans <- function(tasks, radius, shoulder, clearance, gap) {
   anchor_radius <- sqrt(tasks$root_x^2 + tasks$root_y^2)
-  # The attachment and its outward shoulder share a bearing. Uncrowded
-  # words use the shoulder's height, making the remaining leg horizontal.
+  # The attachment and its short outward stem share a bearing. Words are
+  # aimed at their own part of the reading circle before adjacent rows pack.
   auto <- tasks$auto_leader %||% rep(TRUE, nrow(tasks))
   tasks$route_x <- ifelse(auto, shoulder * tasks$direction_x, tasks$root_x)
   tasks$route_y <- ifelse(auto, shoulder * tasks$direction_y, tasks$root_y)
@@ -647,59 +657,49 @@ ggchord_pack_contour_fans <- function(tasks, radius, shoulder, clearance, gap, p
   for (side in unique(tasks$side)) {
     rows <- which(tasks$side == side)
     sign_x <- if (side == "right") 1 else -1
-    angle <- atan2(tasks$direction_y[rows], sign_x * tasks$direction_x[rows])
-    rows <- rows[order(angle)]
+    bearing <- atan2(tasks$direction_y[rows], sign_x * tasks$direction_x[rows])
+    order <- order(bearing)
+    rows <- rows[order]
+    bearing <- bearing[order]
     half <- tasks$h[rows] / 2
-    # At the lateral extrema a horizontal tail would retrace the source ray.
-    # Move neighbouring rows together by about half a line for a visible fan.
-    desired <- tasks$direction_y[rows] * shoulder +
-      (radius - shoulder) * .55 * abs(tasks$direction_x[rows])^8
-    pack <- function(y) ggchord_pack_ordered_axis(y, seq_along(y), half, half, gap)
-    packed <- pack(desired)
-    tight <- diff(packed) <= head(half, -1L) + tail(half, -1L) + gap + 1e-8
+    # Each shoulder can see only the arc between its two tangents. At a
+    # crowded pole let the fan extend beyond its ordinary reading circle
+    # before a segment would turn inward across the backbone.
+    tangent <- acos(min(1, shoulder / radius))
+    low <- radius * sin(pmax(-pi / 2, pmin(pi / 2, bearing - tangent)))
+    high <- radius * sin(pmax(-pi / 2, pmin(pi / 2, bearing + tangent)))
+    low[bearing < 0] <- -Inf
+    high[bearing >= 0] <- Inf
+    pitch <- c(0, cumsum(head(half, -1L) + tail(half, -1L) + gap))
+    lower <- cummax(low - pitch)
+    upper <- rev(cummin(rev(high - pitch)))
+    desired <- tasks$direction_y[rows] * radius +
+      clearance * 1.7 * abs(tasks$direction_x[rows])^8
+    packed <- ggchord_pack_ordered_axis(desired, seq_along(rows), half, half, gap)
+    # Rows initially fit the reading circle. If its cap is too narrow,
+    # shift the bound rows outward together, by just their missing height.
+    base_lower <- min(-radius, -tail(pitch, 1L) / 2)
+    base_upper <- max(radius - tail(pitch, 1L), -tail(pitch, 1L) / 2)
+    offset <- pmax(base_lower, pmin(base_upper, packed - pitch))
+    packed <- pitch + pmax(lower, pmin(upper, offset))
+    near <- pmax(0, abs(packed) - half)
+    tight <- diff(packed) <= diff(pitch) + 1e-8
     runs <- split(seq_along(rows), cumsum(c(TRUE, !tight)))
-    for (run in runs) {
-      pole <- mean(tasks$direction_y[rows[run]])
-      shift <- max(0, sign(pole) * (desired[run] - packed[run])) * abs(pole)^4
-      packed[run] <- packed[run] + sign(pole) * shift
-    }
-    packed <- pack(packed)
-    for (run in runs) {
-      home <- rows[run]
-      # Use the near vertical edge of the footprint, including its lower
-      # corner at the north pole and upper corner at the south pole.
-      near <- pmax(0, abs(packed[run]) - half[run])
-      cap <- max(radius, sqrt((radius * tasks$direction_x[home])^2 + near^2))
-      x <- sqrt(pmax(0, cap^2 - near^2)) + clearance
-      if (any(polar[home])) {
-        # The farthest row sets the fan's virtual circle. Compress its excess
-        # horizontal reach, keeping each near corner outside the real outline
-        # and the first segment on the outward side of its attachment.
-        required <- sqrt(pmax(0, radius^2 - near^2)) + clearance
-        dx <- sign_x * tasks$direction_x[home]
-        forward <- (anchor_radius[home] + clearance -
-          tasks$direction_y[home] * packed[run]) / pmax(dx, 1e-8)
-        minimum <- pmin(x, pmax(required, ifelse(dx > 0, forward, 0)))
-        x <- (x + minimum) / 2
-        # Past the pole, moving the near edge farther sideways turns the
-        # leader back towards the circle. The outward half-plane now gives
-        # an upper rather than a lower horizontal bound.
-        across <- dx < 0
-        upper <- (anchor_radius[home[across]] + clearance -
-          tasks$direction_y[home[across]] * packed[run[across]]) / dx[across]
-        x[across] <- pmax(minimum[across], pmin(x[across], upper))
-      }
-      # A bracket or primer may originate inside the backbone. Give its
-      # label enough reach after the shared shoulder to balance that exit.
-      stem <- pmax(0, shoulder - anchor_radius[home])
-      vertical <- packed[run] - tasks$route_y[home]
-      short <- auto[home] & vertical^2 < stem^2
-      x[short] <- pmax(x[short], sign_x * tasks$route_x[home[short]] +
-        sqrt(stem[short]^2 - vertical[short]^2) + clearance / 3)
-      tasks$edge_x[home] <- sign_x * x
-      tasks$target_x[home] <- sign_x * (x + tasks$w[home] / 2)
-      tasks$edge_y[home] <- tasks$target_y[home] <- packed[run]
-    }
+    # Lift just the contour underneath an overflowing run. Sparse rows on
+    # the same side keep their own radius and leave room for other names.
+    cap_shift <- numeric(length(rows))
+    for (run in runs) cap_shift[run] <- max(0, near[run] - radius)
+    x <- sqrt(pmax(0, radius^2 - pmax(0, near - cap_shift)^2)) + clearance
+    # A bracket or primer may originate inside the backbone. Give its
+    # label enough reach after the shared shoulder to balance that exit.
+    stem <- pmax(0, shoulder - anchor_radius[rows])
+    vertical <- packed - tasks$route_y[rows]
+    short <- auto[rows] & vertical^2 < stem^2
+    x[short] <- pmax(x[short], sign_x * tasks$route_x[rows[short]] +
+      sqrt(stem[short]^2 - vertical[short]^2) + clearance / 3)
+    tasks$edge_x[rows] <- sign_x * x
+    tasks$target_x[rows] <- sign_x * (x + tasks$w[rows] / 2)
+    tasks$edge_y[rows] <- tasks$target_y[rows] <- packed
   }
   tasks
 }
@@ -740,7 +740,7 @@ ggchord_contour_turns <- function(tasks, clearance, radius) {
       # A distant polar label otherwise buys a larger angle by moving its
       # bend almost to the word, leaving only a tiny terminal hook.
       stem <- sqrt((row$route_x - row$root_x)^2 + (row$route_y - row$root_y)^2)
-      limit <- .4 * sqrt((x - row$root_x)^2 + (y - row$root_y)^2)
+      limit <- pmin(stem + clearance, .28 * sqrt((x - row$root_x)^2 + (y - row$root_y)^2))
       extra <- pmax(0, pmin(along - abs(across) / tan(pi / 7), limit - stem))
       trial <- row[rep(1L, 2L * length(x)), , drop = FALSE]
       trial$edge_x <- rep(x, 2L); trial$edge_y <- rep(y, 2L)
@@ -838,7 +838,8 @@ ggchord_contour_clear_shoulders <- function(tasks, clearance, shoulder) {
       depth <- sqrt((row$route_x - row$root_x)^2 + (row$route_y - row$root_y)^2)
       distances <- depth + clearance * c(-.5, .5, -1, 1, -2, 2, -4, 4)
       # Keep the bend beyond the sequence circle and leave a longer final leg.
-      distances <- distances[distances >= max(clearance * .5, shoulder - root[i] - clearance * .8)]
+      distances <- distances[distances >= max(clearance * .5, shoulder - root[i] - clearance * .8) &
+        distances <= shoulder - root[i] + 2 * clearance]
       xx <- row$root_x + distances * ux; yy <- row$root_y + distances * uy
       dx <- row$edge_x - xx; dy <- row$edge_y - yy
       forward <- ux * dx + uy * dy
@@ -893,7 +894,10 @@ ggchord_contour_clear_shoulders <- function(tasks, clearance, shoulder) {
     min_turn <- pmin(turn(geometry), pi / 18)
     ranks <- seq_along(rows) - 1L
     for (rank in list(ranks, rev(ranks))) for (step in tolerance * c(.6, 1, 1.6, 2.4, 3.2)) {
-      depth <- pmin(shoulder - clearance / 3 - root[rows] + step * rank, .46 * direct)
+      # Bound staggering by physical stem length even for a long dense run.
+      # Otherwise the last few stems can grow almost to their words.
+      depth <- pmin(shoulder - root[rows] + pmin(step * rank - clearance / 3, 2 * clearance),
+        .28 * direct)
       if (any(depth < clearance / 2)) next
       trial <- geometry
       trial$route_x[rows] <- tasks$root_x[rows] + ux * depth
