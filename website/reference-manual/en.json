@@ -95,7 +95,7 @@
   "topics": {
     "ggchord": {
       "title": "Start a reference plot or a character panel",
-      "intro": "Start a sequence plot with one row per reference. The column `accver` identifies the sequence and `length` gives its full length, in base pairs for DNA. An annotation on that sequence uses the same identifier and supplies its own positions.\n\nThe example draws the circular plasmid pUC19. Its reference table has one row: `accver = \"pUC19\"` and `length = 2686`. That row is enough to draw the entire circle. The [annotated pUC19 map](../case-circular.html#inputs) adds features to this same reference.",
+      "intro": "Start a sequence plot with one row per reference. The column `accver` identifies the sequence and `length` gives its full length, in base pairs for DNA. The annotation table uses the same identifier and gives either one position for a site or two endpoints for an interval.\n\nThe example draws the circular plasmid pUC19. Its reference table has one row: `accver = \"pUC19\"` and `length = 2686`. That row is enough to draw the entire circle. The [annotated pUC19 map](../case-circular.html#inputs) adds features to this same reference.",
       "arguments": [
         {
           "format": "reference table / alignment / NULL",

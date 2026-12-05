@@ -21,13 +21,22 @@
 - Use `geom_dotplot_point()` for pairs of observed positions and
   `geom_dotplot_segment()` for alignment intervals. The four-reference
   flagship overlays 40,960 sampled exact 9-letter matches and all 78
-  reported HSPs in a 4-by-4 matrix. Its two legends distinguish local dot
-  density from alignment identity. The introductory dotplot lesson shows
+  reported HSPs in a 4-by-4 matrix. The cells alternate white and pale green.
+  Independent legends show local dot density, percentage identity and HSP
+  length. The identity guide uses bands proportional to their percentage
+  spans. The introductory dotplot lesson shows
   how to find every exact 5-letter match between two shorter sequences.
 - The circular flagship now uses pETDuet-1. Its outside leaders start
   along the source radius and share a common first-segment length within
-  the map. The label positions respond to neighbouring text and leaders.
+  the map. Nearby cut labels follow their order around the circle. Crowded
+  groups share space across consecutive rows, including near the top and
+  bottom of the map.
   The pUC19 teaching map remains available in the thirteen-map catalogue.
+- Shouldered arrows on circular feature and gene layers now size their
+  triangular heads from the visible shaft thickness and the radius of their
+  own track. The default head is 1.4 times the shaft thickness along the
+  track and 1.6 times its thickness across it. Directional promoter records
+  use this profile too. Explicit head dimensions still take priority.
 - The plasmid palette covers 50 named types. Its lowercase keys match
   source annotations such as `CDS` and `tRNA` when looking up their colours.
   Annotations keep their original spelling and record-level colours.
