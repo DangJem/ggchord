@@ -40,7 +40,7 @@ make_plot <- function() {
   outside <- if (!dense && identical(case$ref, "pTRIPZ"))
     ref$features$feature_id[ref$features$label == "tet operator"] else character()
   p <- recipe$draw_plasmid_map(ref$seq_data, ref$features, ref$sites, ref$primers,
-    outside_features = outside, feature_linewidth = .18)
+    outside_features = outside)
   if (!dense) p <- suppressMessages(p + layout_annotations(scenario = "plasmid", on_failure = "warn"))
   p
 }

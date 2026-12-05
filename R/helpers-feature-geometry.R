@@ -122,12 +122,30 @@ ggchord_shape_wedge <- function(a_start, a_end, r0, width) {
   ))
 }
 
+# A circular arrow narrows along its track. Projecting only the shoulders
+# and tip would join them with straight chords through the track's bend.
+ggchord_arrow_outline <- function(angle, radius, curved) {
+  if (curved) {
+    following <- c(seq_along(angle)[-1L], 1L)
+    sweep <- angle[following] - angle
+    rise <- radius[following] - radius
+    flank <- sweep != 0 & rise != 0
+    steps <- rep(1L, length(angle))
+    steps[flank] <- pmax(2L, ceiling(abs(sweep[flank]) * 40))
+    edge <- rep(seq_along(angle), steps)
+    fraction <- (sequence(steps) - 1L) / steps[edge]
+    angle <- angle[edge] + fraction * sweep[edge]
+    radius <- radius[edge] + fraction * rise[edge]
+  }
+  list(list(angle = angle, radius = radius))
+}
+
 ggchord_shape_arrow <- function(a_start, a_end, r0, width,
                                 head_length = 0.04,
                                 head_width = 1,
                                 short_feature = "auto",
                                 draw_head = TRUE,
-                                arc_radius = max(abs(r0), .1)) {
+                                arc_radius = max(abs(r0), .1), curved = FALSE) {
   if (!isTRUE(draw_head) || head_length <= 0) {
     return(ggchord_shape_block(a_start, a_end, r0, width))
   }
@@ -158,20 +176,20 @@ ggchord_shape_arrow <- function(a_start, a_end, r0, width,
   body <- seq(a_start, shoulder, length.out = 35L)
   half_body <- width / 2
   half_head <- half_body * head_width
-  list(list(
+  ggchord_arrow_outline(
     angle = c(body, shoulder, a_end, shoulder, rev(body)),
     radius = c(
       rep(r0 + half_body, length(body)), r0 + half_head, r0,
       r0 - half_head, rep(r0 - half_body, length(body))
-    )
-  ))
+    ), curved = curved
+  )
 }
 
 ggchord_shape_bidirectional_arrow <- function(a_start, a_end, r0, width,
                                                head_length = 0.04,
                                                head_width = 1,
                                                short_feature = "auto",
-                                               arc_radius = max(abs(r0), .1)) {
+                                               arc_radius = max(abs(r0), .1), curved = FALSE) {
   span <- a_end - a_start
   direction <- if (span < 0) -1 else 1
   available <- abs(span) * arc_radius
@@ -201,7 +219,7 @@ ggchord_shape_bidirectional_arrow <- function(a_start, a_end, r0, width,
   body <- seq(start_shoulder, end_shoulder, length.out = 35L)
   half_body <- width / 2
   half_head <- half_body * head_width
-  list(list(
+  ggchord_arrow_outline(
     angle = c(
       a_start, start_shoulder, body, end_shoulder,
       a_end, end_shoulder, rev(body), start_shoulder
@@ -210,8 +228,8 @@ ggchord_shape_bidirectional_arrow <- function(a_start, a_end, r0, width,
       r0, r0 + half_head, rep(r0 + half_body, length(body)),
       r0 + half_head, r0, r0 - half_head,
       rep(r0 - half_body, length(body)), r0 - half_head
-    )
-  ))
+    ), curved = curved
+  )
 }
 
 ggchord_shape_chevron <- function(a_start, a_end, r0, width) {
@@ -374,7 +392,7 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
       interval[1L], interval[2L], r0, width,
       head_length = arrow_head_length,
       head_width = arrow_head_width,
-      short_feature = short_feature, arc_radius = arc_radius
+      short_feature = short_feature, arc_radius = arc_radius, curved = circular_arrow
     ))
   }
   switch(
@@ -391,7 +409,8 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
         interval[1L], interval[2L], r0, width,
         head_length = arrow_head_length,
         head_width = arrow_head_width,
-        short_feature = short_feature, draw_head = TRUE, arc_radius = arc_radius
+        short_feature = short_feature, draw_head = TRUE, arc_radius = arc_radius,
+        curved = circular_arrow
       )
     } else {
       interval <- if (identical(short_feature, "auto") && isTRUE(draw_head)) {
@@ -404,7 +423,7 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
         head_length = arrow_head_length,
         head_width = arrow_head_width,
         short_feature = short_feature,
-        draw_head = draw_head, arc_radius = arc_radius
+        draw_head = draw_head, arc_radius = arc_radius, curved = circular_arrow
       )
     }
   )

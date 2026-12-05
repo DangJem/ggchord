@@ -592,6 +592,33 @@ ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch,
       polar[] <- FALSE
     }
   }
+  if (length(height) == 1L && is.finite(height) && height > 0) {
+    for (pole in c(-1, 1)) {
+      angle <- atan2(tasks$direction_x, pole * tasks$direction_y)
+      rows <- which(abs(angle) <= pi / 4)
+      if (!length(rows) || any(polar[rows])) next
+      rows <- rows[order(angle[rows])]
+      left <- rows[angle[rows] < 0]
+      right <- rows[angle[rows] >= 0]
+      occupied <- c(sum(tasks$h[left] + gap), sum(tasks$h[right] + gap))
+      # When one shoulder occupies over a fifth of the page and twice the
+      # height of its neighbour, share just the rows nearest their common pole.
+      if (min(occupied) == 0 || max(occupied) < .215 * height ||
+          max(occupied) <= 2 * min(occupied)) next
+      right_is_fuller <- occupied[2L] > occupied[1L]
+      fuller <- if (right_is_fuller) right else rev(left)
+      # H - h = 2(L + h) gives the height h to transfer. Keep coincident
+      # bearings together and limit the angular reach across the pole.
+      transfer_height <- (max(occupied) - 2 * min(occupied)) / 3
+      cumulative <- cumsum(tasks$h[fuller] + gap)
+      ends <- which(!duplicated(angle[fuller], fromLast = TRUE))
+      last <- ends[which.min(abs(cumulative[ends] - transfer_height))]
+      if (abs(angle[fuller[last]]) > pi / 10) next
+      moved <- head(fuller, last)
+      tasks$side[moved] <- if (right_is_fuller) "left" else "right"
+      polar[rows] <- TRUE
+    }
+  }
   repeat {
     candidate <- ggchord_pack_contour_fans(tasks, radius, shoulder, clearance, gap)
     candidate <- ggchord_contour_turns(candidate, clearance, radius)

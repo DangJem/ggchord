@@ -239,11 +239,12 @@ ggchord_pack_contour_words <- function(options, marks, compact = FALSE) {
 }
 
 ggchord_space_contour_leaders <- function(registry, layout) {
-  members <- unlist(lapply(names(registry), function(owner) {
+  renderers <- unlist(lapply(names(registry), function(owner) {
     d <- registry[[owner]]$domain_label
     at <- which(d$.component %in% "text" & d$.contour_elbow %in% TRUE)
-    if (length(at)) unique(paste(owner, d$source_row[at], sep = "/"))
-  }), use.names = FALSE)
+    if (length(at)) setNames(d$.label_renderer[at], paste(owner, d$source_row[at], sep = "/"))
+  }), use.names = TRUE)
+  members <- unique(names(renderers))
   if (!length(members)) {
     return(registry)
   }
@@ -343,6 +344,8 @@ ggchord_space_contour_leaders <- function(registry, layout) {
   ordered_slots <- function(i, positions = NULL) pair_slots(i, result, positions)
   result <- ggchord_order_contour_runs(result, marks, ordered_slots)
   tails <- data.frame(x1 = marks$bx, y1 = marks$by, x2 = result$ex, y2 = result$ey)
+  tails <- ggchord_contour_text_ends(tails, result, marks, fixed_boxes, fixed, stems,
+    framed = renderers[names(rows)] %in% "box")
   actual_route <- rbind(stems, tails, fixed)
   route_id <- c(rep(seq_len(nrow(marks)), 2L), rep(0L, nrow(fixed)))
   for (owner in unique(paths$owner[first])) {
@@ -357,8 +360,8 @@ ggchord_space_contour_leaders <- function(registry, layout) {
       dy <- result$ey[i] - marks$ey[i]
       geom$xend[at[1L]] <- geom$x[at[2L]] <- marks$bx[i] * metric[1L]
       geom$yend[at[1L]] <- geom$y[at[2L]] <- marks$by[i] * metric[2L]
-      geom$xend[at[2L]] <- result$ex[i] * metric[1L]
-      geom$yend[at[2L]] <- result$ey[i] * metric[2L]
+      geom$xend[at[2L]] <- tails$x2[i] * metric[1L]
+      geom$yend[at[2L]] <- tails$y2[i] * metric[2L]
       for (pair in list(c("x0", "x"), c("y0", "y"), c("x1", "xend"), c("y1", "yend"))) {
         if (pair[1L] %in% names(geom)) geom[[pair[1L]]][at] <- geom[[pair[2L]]][at]
       }

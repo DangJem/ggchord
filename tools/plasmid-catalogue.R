@@ -3,7 +3,7 @@ source("inst/examples/plasmid-map.R", local = TRUE)
 
 # Catalogue records also carry provenance and source observations.
 draw_reference_map <- function(reference, overview = FALSE, outside_features = character(),
-                               feature_linewidth = 0.18) {
+                               feature_linewidth = 0.40) {
   draw_plasmid_map(reference$seq_data, reference$features, reference$sites,
     reference$primers, overview = overview, outside_features = outside_features,
     feature_linewidth = feature_linewidth)

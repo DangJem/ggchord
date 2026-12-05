@@ -30,7 +30,11 @@
   along the source radius and share a common first-segment length within
   the map. Nearby cut labels follow their order around the circle. Crowded
   groups share space across consecutive rows, including near the top and
-  bottom of the map. When a leader inside a circular map meets another
+  bottom of the map. When one side of a pole has too many rows, nearby
+  names can continue onto the other side in source order. Outside leaders
+  approach the near edge or corner of a label. They leave a small gap
+  beside plain text and meet the border of a framed label when space allows.
+  When a leader inside a circular map meets another
   label, nearby labels in the same track can move together to clear it.
   The pUC19 teaching map remains available in the thirteen-map catalogue.
 - Restriction sites now use one short tick at the top-strand boundary,
@@ -41,8 +45,11 @@
 - Shouldered arrows on circular feature and gene layers now size their
   triangular heads from the visible shaft thickness and the radius of their
   own track. The default head is 1.4 times the shaft thickness along the
-  track and 1.6 times its thickness across it. Directional promoter records
-  use this profile too. Explicit head dimensions still take priority.
+  track and 1.6 times its thickness across it. Both sides of the head
+  taper along the circular track to the strand endpoint. Directional
+  promoter records use this profile too. Explicit head dimensions still
+  take priority. The plasmid atlas uses a heavier feature outline so the
+  shoulders of narrow arrows are visible at its published size.
 - The plasmid palette covers 50 named types. Its lowercase keys match
   source annotations such as `CDS` and `tRNA` when looking up their colours.
   Annotations keep their original spelling and record-level colours.
