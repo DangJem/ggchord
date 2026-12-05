@@ -7,7 +7,8 @@
 pal_ggchord(n)
 }
 \arguments{
-\item{n}{Number of colours requested, a nonnegative whole number.}
+\item{n}{Number of colours requested, from zero through 2^24, the number
+of distinct six-digit RGB colours.}
 }
 \value{
 A character vector of \code{n} colours.

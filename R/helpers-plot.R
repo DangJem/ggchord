@@ -11,12 +11,14 @@ chord_palette_discrete <- c(
 #' use the qualitative Dark 3 HCL palette. When that palette starts repeating
 #' RGB values, the generator also varies lightness and chroma. With many
 #' categories, use labels or panels to keep similar colours distinguishable.
-#' @param n Number of colours requested, a nonnegative whole number.
+#' @param n Number of colours requested, from zero through 2^24, the number
+#'   of distinct six-digit RGB colours.
 #' @return A character vector of \code{n} colours.
 #' @export
 pal_ggchord <- function(n) {
   if (length(n) != 1L || !is.numeric(n) || !is.finite(n) || n < 0 || n != floor(n))
     ggchord_stop("pal_ggchord(): n must be a nonnegative whole number")
+  if (n > 2^24) ggchord_stop("pal_ggchord(): six-digit RGB supports at most 2^24 distinct colours")
   if (n <= length(chord_palette_discrete)) return(chord_palette_discrete[seq_len(n)])
   colours <- grDevices::hcl.colors(n, palette = "Dark 3")
   if (!anyDuplicated(colours)) return(colours)
@@ -26,7 +28,7 @@ pal_ggchord <- function(n) {
   colours <- grDevices::hcl(h = (i * 137.507764) %% 360,
     c = 38 + 28 * ((i * sqrt(3)) %% 1), l = 44 + 32 * ((i * sqrt(2)) %% 1))
   repeated <- duplicated(colours)
-  if (any(repeated) && n <= 2^24) {
+  if (any(repeated)) {
     # An odd stride visits every 24-bit RGB value once. The first n
     # candidates therefore contain enough unused codes to fill the repeats.
     candidates <- sprintf("#%06X", as.integer(((i + 1) * 0x9E3779) %% 2^24))

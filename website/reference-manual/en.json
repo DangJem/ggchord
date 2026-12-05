@@ -5325,7 +5325,7 @@
         }
       ],
       "value": "A colour vector.",
-      "details": "Up to eight categories use a colour-vision-friendly set. Larger requests use a qualitative HCL palette. If a single ring of hues repeats an RGB value, ggchord also varies lightness and chroma. Long legends are easier to read with labels or separate panels.",
+      "details": "Up to eight categories use a colour-vision-friendly set. Larger requests use a qualitative HCL palette. If a single ring of hues repeats an RGB value, ggchord also varies lightness and chroma. Long legends are easier to read with labels or separate panels. Six-digit RGB has 16,777,216 distinct codes; a request above that limit raises an error.",
       "errors": "",
       "roles": [],
       "example_setup": "Request six categorical colours and inspect the returned values."
