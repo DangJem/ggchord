@@ -102,5 +102,6 @@
   "established catalogue. Position still resolves ties by stable source keys.": "遇到并列时，位置调整仍使用稳定的原始标识决定次序。",
   "Use an input-row key to bind grouped labels when the file has no IDs.": "文件缺少标识时，使用输入行号绑定分组标签。",
   "Group the labels at shared cut boundaries, retaining the member site IDs.": "将切割边界相同的标签分组，同时保留各成员位点的标识。",
-  "The first two Opuntia records in the bundled Biopython alignment.": "随包 Biopython 比对中的前两条仙人掌属序列。"
+  "The first two Opuntia records in the bundled Biopython alignment.": "随包 Biopython 比对中的前两条仙人掌属序列。",
+  "Label the longest visible CDS on each row and the CDS enlarged in F.": "标注每行可见跨度最长的 CDS，以及面板 F 放大的那条 CDS。"
 }
