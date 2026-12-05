@@ -10,5 +10,5 @@ ggchord(reference) +
   layout_sequences(windows = window) +
   geom_seq() +
   geom_primer(data = primers) +
-  geom_restriction_site(data = cut, size = 5) +
+  geom_restriction_site(data = cut, shape = "cut", size = 5) +
   coord_collinear()

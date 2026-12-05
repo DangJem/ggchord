@@ -6,7 +6,7 @@ Start with the bundled record for this plasmid. It contains the reference length
 
 {{snippet:map-cas:inputs}}
 
-Each selected cut occurs at a different boundary, so each gets its own label. Compare this with [pETDuet-1](plasmid-duet.md), where several observations share a boundary. The two maps use the same cut and label layers; their different densities come from the records selected for each figure.
+Each selected cut occurs at a different boundary, so each gets its own label. Compare this with [pETDuet-1](plasmid-duet.md), where several observations share a boundary. Both maps label each distinct boundary once. The number of distinct boundaries determines how crowded the outside labels are.
 
 {{snippet:plasmid-cuts:cut-layers}}
 
@@ -16,6 +16,6 @@ Use these four rows as a reading key for the outer callouts. Read the boundary i
 
 ## Complete code and figure {#map}
 
-The complete code starts with the bundled reference, draws the double backbone and its features, then adds their names and the cut marks. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
+The complete code starts with the bundled reference, draws the double backbone and its features, then adds feature names and a callout for each distinct cut boundary. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
 
 {{example:map-cas}}

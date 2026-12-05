@@ -1,5 +1,5 @@
 {
-  "source_sha256": "e42825c66d5be0a74db1de76ae648825ec58d836c3d2278dbefeff3a4b4aded9",
+  "source_sha256": "53005b0c889838c2c929d40ec803d97ef971061573ed69df712260bc28d67a82",
   "blocks": {
     "0": {
       "source_sha256": "4864bb868eff6eff1d2c67efd6aeb6f47a697e57783817574bb7ac62f8e1b384",
@@ -17,9 +17,9 @@
       "translation": "先取出这张图使用的随包质粒记录。它提供完整参考长度，并把各类注释放在单独的表中。\n"
     },
     "4": {
-      "source_sha256": "68e360ba8236910959cc54df94efbe7f1bc0a5aaf02fcb3e88886dd7547295e5",
+      "source_sha256": "45027fb630e245668b1dae5f288478c61e62a0c4a2df9d8f68c69a6c3df831dc",
       "status": "reviewed",
-      "translation": "再看圈外的 1,357 号边界，这里有多条切口记录重合。代码把同一边界的名称汇总为一个标签，绘制切口刻线时仍使用原始记录。正因如此，47 条记录在图上对应 42 个标注位置。\n"
+      "translation": "再看圈外的 1,357 号边界，这里有多条切口记录重合。代码把同一边界的名称汇总为一个标签，并在标签表中保留每条原始记录的 ID。正因如此，47 条记录在图上对应 42 个标注位置。\n"
     },
     "6": {
       "source_sha256": "f3fe6a08e12522aaddfd675a8b142033a1f867661f3fd26066ab532992e57ac6",
@@ -32,9 +32,9 @@
       "translation": "## 完整代码与成图 {#map}\n"
     },
     "9": {
-      "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
+      "source_sha256": "fbbc1ebe2ee57f5badc8ef21202fc33d118cf0f80396cf926d7d0159364f5b86",
       "status": "reviewed",
-      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加特征名称，并在圈外逐一标注不同的切口边界。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
     }
   }
 }

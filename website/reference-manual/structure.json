@@ -1960,7 +1960,7 @@
       ]
     },
     "geom_restriction_site": {
-      "usage": "geom_restriction_site(\n  mapping = NULL,\n  data = NULL,\n  shape = \"cut\",\n  size = 2,\n  stat = \"identity\",\n  position = ggplot2::waiver(),\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_restriction_site(\n  mapping = NULL,\n  data = NULL,\n  shape = \"tick\",\n  size = 2,\n  stat = \"identity\",\n  position = ggplot2::waiver(),\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -2003,7 +2003,7 @@
         "`shape`",
         "`colour, fill, alpha, size, linewidth, linetype`"
       ],
-      "examples": "reference <- data.frame(accver = \"A\", length = 5L, sequence_unit = \"bp\")\nregion <- data.frame(accver = \"A\", start = 1L, end = 2L)\nsite <- data.frame(accver = \"A\", pos = 1L)\ncut <- data.frame(accver = \"A\", pos = 1L, cut_top = 0L, cut_bottom = 1L)\n\ncut\n\nggchord(reference) +\n  geom_seq_region(data = region, fill = \"#5AAEA3\", thickness = 6) +\n  geom_seq() +\n  geom_site(data = site, shape = \"point\", size = 2.5, fill = \"#283236\") +\n  geom_restriction_site(data = cut, colour = \"#943D2C\", linewidth = 0.7, size = 6) +\n  scale_seq_continuous(breaks = 1:5,\n    guide = guide_seq_axis(gap = grid::unit(6, \"mm\"), check.overlap = FALSE)) +\n  coord_collinear()",
+      "examples": "reference <- data.frame(accver = \"A\", length = 5L, sequence_unit = \"bp\")\nregion <- data.frame(accver = \"A\", start = 1L, end = 2L)\nsite <- data.frame(accver = \"A\", pos = 1L)\ncut <- data.frame(accver = \"A\", pos = 1L, cut_top = 0L, cut_bottom = 1L)\n\ncut\n\nggchord(reference) +\n  geom_seq_region(data = region, fill = \"#5AAEA3\", thickness = 6) +\n  geom_seq() +\n  geom_site(data = site, shape = \"point\", size = 2.5, fill = \"#283236\") +\n  geom_restriction_site(data = cut, shape = \"cut\", colour = \"#943D2C\", linewidth = 0.7, size = 6) +\n  scale_seq_continuous(breaks = 1:5,\n    guide = guide_seq_axis(gap = grid::unit(6, \"mm\"), check.overlap = FALSE)) +\n  coord_collinear()",
       "related": [
         "geom_site",
         "geom_site_label",
@@ -2013,7 +2013,7 @@
       "defaults": {
         "mapping": "NULL",
         "data": "NULL",
-        "shape": "\"cut\"",
+        "shape": "\"tick\"",
         "size": "2",
         "stat": "\"identity\"",
         "position": "ggplot2::waiver()",
@@ -2074,7 +2074,7 @@
         "`cut_top, cut_bottom`",
         "`colour, size, family, fontface, angle, alpha`"
       ],
-      "examples": "ggchord(one_seq) +\n  geom_site(data = sites) +\n  geom_site_label(aes(label = label)) +\n  coord_circular(fit = \"labels\")",
+      "examples": "cuts <- data.frame(\n  accver = \"A\", pos = 60L, cut_top = NA_integer_, cut_bottom = 64L,\n  label = \"Boundary 64\"\n)\n\nggchord(one_seq) +\n  geom_seq() +\n  geom_site(data = sites, id = \"sites\") +\n  geom_site_label(aes(label = label), anchor_layer = \"sites\") +\n  geom_site_label(\n    aes(label = label), data = cuts, anchor_layer = NULL,\n    label_layout = layout_label_repel(region = \"outside\")\n  ) +\n  coord_circular(fit = \"labels\")",
       "related": [
         "auto_anchor",
         "geom_site",

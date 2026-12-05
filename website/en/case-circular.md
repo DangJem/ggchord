@@ -16,7 +16,7 @@ In the map recipe this layer uses the feature shape and colour recorded for each
 
 ## Group labels at coincident boundaries {#layers}
 
-For a callout, the recipe chooses the top-strand cut when available and otherwise the bottom-strand cut. It groups names by reference and boundary, storing the contributing site IDs. The cut layer still draws the original observations. A merged text label thus reports several observations at one place.
+For a callout, the recipe chooses the top-strand cut when available and otherwise the bottom-strand cut. It groups names by reference and boundary, storing the contributing site IDs. The label layer reads those boundaries directly. If several observations share a boundary, their names share one leader.
 
 {{snippet:plasmid-cuts:site-labels}}
 

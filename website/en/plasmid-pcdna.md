@@ -10,12 +10,12 @@ The table of cuts contains 51 selected observations. Here the code chooses a bou
 
 {{snippet:plasmid-cuts:site-labels}}
 
-Compare the two counts. The outer ring needs a label for each distinct boundary, while the cut layer still receives every recorded observation.
+Compare the two counts. Count the original rows for the number of observations, then count the grouped rows for the number of outer labels.
 
 {{step:map-pcdna:check}}
 
 ## Complete code and figure {#map}
 
-The complete code starts with the bundled reference, draws the double backbone and its features, then adds their names and the cut marks. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
+The complete code starts with the bundled reference, draws the double backbone and its features, then adds feature names and a callout for each distinct cut boundary. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
 
 {{example:map-pcdna}}

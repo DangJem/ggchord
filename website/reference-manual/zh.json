@@ -1,5 +1,5 @@
 {
-  "source_sha256": "2c1a00dc96f865702fd74d75d49a5ca7ede003d508b209dea57a80bcb3917261",
+  "source_sha256": "b28b7b2d5a4744454bd5db9f5398d9d7cbfb598db1199ec9412e59f2f62ba76d",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -1199,7 +1199,7 @@
         },
         {
           "format": "character(1)",
-          "description": "自动锚点取区间中点、引物的 3′ 端、普通位点的残基位置，或绑定切口已知的上链边界（缺失时取下链边界）。头端和尾端要求已知链方向。"
+          "description": "自动锚点取区间中点、引物的 3′ 端、普通位点的残基位置，或切口已知的上链边界（缺失时取下链边界）。头端和尾端要求已知链方向。"
         },
         {
           "format": "Position / NULL",
@@ -1285,7 +1285,7 @@
         },
         {
           "format": "character(1)",
-          "description": "自动锚点取区间中点、引物的 3′ 端、普通位点的残基位置，或绑定切口已知的上链边界（缺失时取下链边界）。头端和尾端要求已知链方向。"
+          "description": "自动锚点取区间中点、引物的 3′ 端、普通位点的残基位置，或切口已知的上链边界（缺失时取下链边界）。头端和尾端要求已知链方向。"
         },
         {
           "format": "Position / NULL",
@@ -1362,7 +1362,7 @@
         },
         {
           "format": "character(1)",
-          "description": "自动锚点取区间中点、引物的 3′ 端、普通位点的残基位置，或绑定切口已知的上链边界（缺失时取下链边界）。头端和尾端要求已知链方向。"
+          "description": "自动锚点取区间中点、引物的 3′ 端、普通位点的残基位置，或切口已知的上链边界（缺失时取下链边界）。头端和尾端要求已知链方向。"
         },
         {
           "format": "Position / NULL",
@@ -1480,7 +1480,7 @@
     },
     "geom_restriction_site": {
       "title": "绘制已知限制性酶切位点",
-      "intro": "在各条链记录的切口边界绘制图符。",
+      "intro": "为每条观测标出一个碱基间边界，也可以分别画出两条链的边界。",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -1532,8 +1532,8 @@
         }
       ],
       "value": "一个点位几何层，保留 site_id、pos 与独立切口边界；不修改输入。",
-      "details": "`cut` 在每个已知的残基间边界分别绘制一条刻线。上链刻线沿正法向、下链刻线沿负法向，各类切口图例都以左上和右下的图符成对示意。`block` 在边界对应侧画方块，`point` 或 `diamond` 在边界居中，`lollipop` 从两侧已知边界各向外伸出柄和圆头。两条边界均缺失时，`cut` 根据 `unknown_cut` 在 `pos` 画刻线或报错，其余形状省略标记。\n\n绑定到该层的标签跟随已记录的 `cut_top` 边界。顶链边界缺失时读取 `cut_bottom`。0 是有效的碱基间边界。绑定切口的标签至少需要一个已知边界。\n\n切口边界的数值等于它前方的碱基数。边界 0 在第 1 个碱基之前，边界 1 在第 1 和第 2 个碱基之间，边界 2 在第 2 个碱基之后。两个字段分别指定两条链上的边界。当两者都为 1 时，两条链都在边界 1 显示标记。仅填一个字段时只标记相应的链。",
-      "errors": "在 bp 参考上，切口边界须在 `0..length` 内。设 `unknown_cut = \"error\"` 时，无已知边界的切口线会报错。",
+      "details": "默认的 `\"tick\"` 在 `cut_top` 处画一条短刻线。上链边界缺失时，它取 `cut_bottom`。设为 `shape = \"cut\"` 可分别标记两条链上已知的边界，上下链的刻线位于骨架两侧。图例中 `\"tick\"` 显示一笔，`\"cut\"` 显示两笔。`block` 在相应侧画方块，`point` 和 `diamond` 位于边界中心，`lollipop` 从边界向外伸出。如果两条链的边界均未知，默认的 `unknown_cut = \"site\"` 让 `\"tick\"` 和 `\"cut\"` 在识别位置 `pos` 画刻线。设为 `unknown_cut = \"error\"` 可要求边界必须已知。其余形状跳过未知边界。\n\n碱基间边界的数值等于它前方的碱基数。边界 0 在第 1 个碱基之前，边界 1 在第 1 和第 2 个碱基之间。切口标签也优先取上链边界，至少需要一条已知的边界。",
+      "errors": "在 bp 参考上，切口边界须位于 `0..length` 内。设为 `unknown_cut = \"error\"` 时，两种短线形状都要求至少有一个已知边界。",
       "roles": [
         "必需参考与 1 基来源点；pos 是明确锚点，不自动等于酶切的残基间边界。",
         "稳定点位实体身份，用于标签绑定和来源导出。",
@@ -1544,7 +1544,7 @@
       "example_setup": "",
       "example_steps": [
         "先读这一行的两个切口。边界 0 在第 1 个碱基之前，边界 1 在它之后。",
-        "沿碱基刻度找到第 1 位的点，再看它两侧的链切口落在哪里。"
+        "本例用 `shape = \"cut\"` 分别绘出两条链的刻线。沿刻度找到第 1 个碱基，再看它前后两个边界上的短线。"
       ]
     },
     "geom_site_label": {
@@ -1609,13 +1609,13 @@
         }
       ],
       "value": "点位标签层，返回文字、可选引线及与 site_id 的关联。",
-      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n2. 锚点是规范 pos 或目标 site 层的可见符号锚点；不把 cut_top/cut_bottom 的残基间边界无说明地转换成整数残基。\n\n3. 默认读取规范 label 列，或显式 aes(label=...)。不会依次猜 enzyme/name/product，也不根据“唯一酶”自动加粗。\n\n4. 来源和文字独立，隐藏文字不会删除点位；label_layout 不改变切口边界。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。\n\n普通位点标签使用从 1 开始的 `pos`。绑定切口图层时采用 `cut_top`，顶链边界缺失时采用 `cut_bottom`。位置导出的源锚点记录碱基间坐标及 `coordinate_type = \"interbase\"`。",
+      "details": "1. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n2. 普通位点和切口都可在自身的标签表中给出坐标，也可绑定有相应身份的目标图层。\n\n3. 默认读取规范 label 列，或显式 aes(label=...)。不会依次猜 enzyme/name/product，也不根据“唯一酶”自动加粗。\n\n4. 来源和文字独立，隐藏文字不会删除点位；label_layout 不改变切口边界。\n\n绑定标签读取目标本体的最终位置。通用场景默认在锚点附近搜索，质粒场景按锚点角色及本体区域选择有序候选。\n\n普通位点标签使用从 1 开始的残基坐标 `pos`。标注切口时，可在标签表中提供已记录的 `cut_top`、`cut_bottom`，或其中之一，设 `anchor_layer = NULL` 即可直接定位。优先取上链边界，0 也是有效边界。缺失时取下链边界。绑定到切口图层的标签遵循相同规则。切口标签至少需要一条已知边界。显示窗口按这个边界选取独立标签，窗口两端的边界也包括在内。导出锚点时会得到碱基间坐标和 `coordinate_type = \"interbase\"`。",
       "errors": "- 绑定层不存在或不属于 site 家族；身份匹配歧义。\n\n- 绑定时额外指定 Position 或非 identity Stat。",
       "roles": [
-        "独立点位标签的来源位置；绑定时由目标提供。",
+        "参考序列标识。普通位点使用从 1 开始的残基坐标。切口标签按已知的碱基间边界定位，也可另带识别位点坐标。",
         "绑定目标实体的稳定 ID。",
         "必需文字。",
-        "绑定切口时读取顶链边界，缺少顶链边界时读取底链边界。",
+        "切口标签的上链和下链碱基间坐标，至少提供一条已知边界。",
         "标准文字映射。"
       ],
       "example_setup": ""
@@ -6535,7 +6535,7 @@
         "stat": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
       },
       "roles": "区间用从 1 开始且包含两端的 `start` 和 `end`，有方向的形状还使用 `strand`。普通特征轮廓的起止点在首末残基的中心，`geom_seq_region()` 的块状高亮覆盖首末残基的整个单元格。普通位点标在第 `pos` 个残基的中心。切口边界用切口之前的碱基数表示，0 在第一个碱基之前，1 在第一、第二个碱基之间。用 `cut_top` 和 `cut_bottom` 记录相应链的已知边界。`location = \"auto\"` 可按表中统一声明的 `location_kind` 识别位置类型，例如保留识别区间的切口表。跨图层匹配记录时，使用稳定的 `entity_id`、`feature_id` 或 `site_id`。",
-      "details": "| 函数入口 | 支持形状 |\n| --- | --- |\n| `geom_feature(location = \"interval\")`、`geom_gene()`、`geom_primer()` 和 `geom_seq_region()` | `block`、`arrow`、`arrow_flush`、`arrow_triangle`、`capped_line`、`arrow_arc`、`chevron`、`diamond`、`point`、`tick`、`lollipop`。四个入口依次默认用 `block`、`arrow_flush`、`arrow_arc`、`block`。 |\n| `geom_feature(location = \"site\")` 和 `geom_site()` | `tick`（默认）、`point`、`diamond`、`block`、`lollipop`。 |\n| `geom_feature(location = \"cut\")` 和 `geom_restriction_site()` | `cut`（默认）、`block`、`point`、`diamond`、`lollipop`。 |\n\n这些区间形状均可用于[共线坐标](coord_collinear.html#api-coord_collinear)和[圆形坐标](coord_circular.html#api-coord_circular)。用 `aes(shape = category)` 和 `scale_shape_manual(values = c(...))` 为各类别指定形状。整层使用同一形状时，直接设置 `shape`。\n\n| 区间形状 | 外观与用途 |\n| --- | --- |\n| `\"block\"` | 区间默认图形。色块沿参考序列覆盖整个区间。 |\n| `\"arrow\"` | 带方向性箭头的实心色带。 在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。 |\n| `\"arrow_flush\"` | 箭头根部与箭身等宽的方向性条带。 |\n| `\"arrow_triangle\"` | 跨整个方向区间的三角。 |\n| `\"diamond\"` | 绘制在区间中心的菱形。 |\n| `\"capped_line\"` | 两端各有一条位于区间内的端帽。设置或映射 `colour` 会改变线和端帽的颜色。 |\n| `\"arrow_arc\"` | 沿参考序列走向绘制的细方向线。独立图例用直线样段呈现其轮廓。 |\n| `\"chevron\"` | 前端尖、尾部有缺口的色带。 |\n| `\"lollipop\"` | 圆头位于显示区间或可见分段的中点，柄连到序列骨架。 |\n| `\"point\"` | 在可见区间中心画圆点。 |\n| `\"tick\"` | 在可见区间中点画法向短线。 |\n\n用 `shape_feature(\"prototype\")` 从平端块开始。用 `body_shape`、`head_shape` 和 `tail_shape` 组合轮廓。具名分型固定轮廓，可以调整现有部件的尺寸和颜色。可见区间决定总长，主体填满两端之间的空间。方向性图形根据链方向确定头尾。图例用示意样段呈现同一份轮廓。\n\n`arrow` 有带肩的三角头。 `arrow_flush` 的头根与主体等宽。 `arrow_triangle` 占满整个区间。 `arrow_arc` 将细主体与三角头配对。 `chevron` 将三角头与缺口尾配对。 `capped_line` 由细主体和两个端帽组成。原型中使用 `body_shape = \"line\"`、`head_shape = \"cap\"` 和 `tail_shape = \"cap\"` 可得到同一轮廓。 用 `body_shape = \"line\"` 和 `head_shape = \"circle\"` 组合棒棒糖，无主体时选择圆头或菱形头即可组合成圆点或菱形。刻线或切口主体配平端，形成沿法向的短线。主体为块且三角头的宽度与主体相等时，组合得到 `arrow_flush` 的等宽轮廓。\n\n同一份平端块规格也能用于位点和切口。它覆盖可见区间，在 `pos` 处画居中的方块，或在每个已知切口边界的对应侧画方块。没有已知边界的切口不画方块。切口图例用一对错开的方块示意。位点和切口图层沿用各自列出的图符。\n\n每个部件可设置填色和轮廓色。图层固定或映射的 `fill` 和 `colour` 分别覆盖所有部件的对应通道。显式 `NA` 隐藏对应通道。分色部件共用外轮廓，各段外轮廓可以使用不同颜色。\n\n同一份棒棒糖规格把柄的起点放在可见区间或分段的中点、实际位点 `pos`，或每个已知切口边界。区间的柄连到特征轨道。位点和切口的柄长为图层尺寸的 1.5 倍。圆点和菱形的中心遵循同样的锚点规则。刻线使区间标在可见中点、位点标在 `pos`。\n\n`cut` 在每个已知的残基间边界分别绘制一条刻线。上链刻线沿正法向、下链刻线沿负法向，各类切口图例都以左上和右下的图符成对示意。`block` 在边界对应侧画方块，`point` 或 `diamond` 在边界居中，`lollipop` 从两侧已知边界各向外伸出柄和圆头。两条边界均缺失时，`cut` 根据 `unknown_cut` 在 `pos` 画刻线或报错，其余形状省略标记。\n\n链方向可填 `\"+\"`、`\"-\"`、`\"+/-\"` 或 `\".\"`。一个 `\"+/-\"` 区间可以绘制两个箭头，仍对应同一条源记录。图例用统一大小示意图形。长度、方向和摆放位置以主图为准。[注释标签](geom_feature_label.html#api-geom_feature_label)随显示锚点放置。\n\n在闭合质粒的内圈轨道上，如果块形或箭形的单区间在实际出图尺寸下两端合成一笔，且有可见的纯色填充，便可用中点处的小圆表示。当小圆与邻近特征有足够间距时，中点标签的引导线接到小圆朝向文字的一边。对于完全透明或带图案的填充，以及放不下小圆的区间，仍绘制区间轮廓。源区间和所属轨道均保留。",
+      "details": "| 函数入口 | 支持形状 |\n| --- | --- |\n| `geom_feature(location = \"interval\")`、`geom_gene()`、`geom_primer()` 和 `geom_seq_region()` | `block`、`arrow`、`arrow_flush`、`arrow_triangle`、`capped_line`、`arrow_arc`、`chevron`、`diamond`、`point`、`tick`、`lollipop`。四个入口依次默认用 `block`、`arrow_flush`、`arrow_arc`、`block`。 |\n| `geom_feature(location = \"site\")` 和 `geom_site()` | `tick`（默认）、`point`、`diamond`、`block`、`lollipop`。 |\n| `geom_feature(location = \"cut\")` 和 `geom_restriction_site()` | `tick`（默认）、`cut`、`block`、`point`、`diamond`、`lollipop`。 |\n\n这些区间形状均可用于[共线坐标](coord_collinear.html#api-coord_collinear)和[圆形坐标](coord_circular.html#api-coord_circular)。用 `aes(shape = category)` 和 `scale_shape_manual(values = c(...))` 为各类别指定形状。整层使用同一形状时，直接设置 `shape`。\n\n| 区间形状 | 外观与用途 |\n| --- | --- |\n| `\"block\"` | 区间默认图形。色块沿参考序列覆盖整个区间。 |\n| `\"arrow\"` | 带方向性箭头的实心色带。 在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。 |\n| `\"arrow_flush\"` | 箭头根部与箭身等宽的方向性条带。 |\n| `\"arrow_triangle\"` | 跨整个方向区间的三角。 |\n| `\"diamond\"` | 绘制在区间中心的菱形。 |\n| `\"capped_line\"` | 两端各有一条位于区间内的端帽。设置或映射 `colour` 会改变线和端帽的颜色。 |\n| `\"arrow_arc\"` | 沿参考序列走向绘制的细方向线。独立图例用直线样段呈现其轮廓。 |\n| `\"chevron\"` | 前端尖、尾部有缺口的色带。 |\n| `\"lollipop\"` | 圆头位于显示区间或可见分段的中点，柄连到序列骨架。 |\n| `\"point\"` | 在可见区间中心画圆点。 |\n| `\"tick\"` | 在可见区间中点画法向短线。 |\n\n用 `shape_feature(\"prototype\")` 从平端块开始。用 `body_shape`、`head_shape` 和 `tail_shape` 组合轮廓。具名分型固定轮廓，可以调整现有部件的尺寸和颜色。可见区间决定总长，主体填满两端之间的空间。方向性图形根据链方向确定头尾。图例用示意样段呈现同一份轮廓。\n\n`arrow` 有带肩的三角头。 `arrow_flush` 的头根与主体等宽。 `arrow_triangle` 占满整个区间。 `arrow_arc` 将细主体与三角头配对。 `chevron` 将三角头与缺口尾配对。 `capped_line` 由细主体和两个端帽组成。原型中使用 `body_shape = \"line\"`、`head_shape = \"cap\"` 和 `tail_shape = \"cap\"` 可得到同一轮廓。 用 `body_shape = \"line\"` 和 `head_shape = \"circle\"` 组合棒棒糖，无主体时选择圆头或菱形头即可组合成圆点或菱形。刻线或切口主体配平端，形成沿法向的短线。主体为块且三角头的宽度与主体相等时，组合得到 `arrow_flush` 的等宽轮廓。\n\n同一份平端块规格也能用于位点和切口。它覆盖可见区间，在 `pos` 处画居中的方块，或在每个已知切口边界的对应侧画方块。没有已知边界的切口不画方块。切口图例用一对错开的方块示意。位点和切口图层沿用各自列出的图符。\n\n每个部件可设置填色和轮廓色。图层固定或映射的 `fill` 和 `colour` 分别覆盖所有部件的对应通道。显式 `NA` 隐藏对应通道。分色部件共用外轮廓，各段外轮廓可以使用不同颜色。\n\n同一份棒棒糖规格把柄的起点放在可见区间或分段的中点、实际位点 `pos`，或每个已知切口边界。区间的柄连到特征轨道。位点和切口的柄长为图层尺寸的 1.5 倍。圆点和菱形的中心遵循同样的锚点规则。刻线使区间标在可见中点、位点标在 `pos`。\n\n默认的 `\"tick\"` 在 `cut_top` 处画一条短刻线。上链边界缺失时，它取 `cut_bottom`。设为 `shape = \"cut\"` 可分别标记两条链上已知的边界，上下链的刻线位于骨架两侧。图例中 `\"tick\"` 显示一笔，`\"cut\"` 显示两笔。`block` 在相应侧画方块，`point` 和 `diamond` 位于边界中心，`lollipop` 从边界向外伸出。如果两条链的边界均未知，默认的 `unknown_cut = \"site\"` 让 `\"tick\"` 和 `\"cut\"` 在识别位置 `pos` 画刻线。设为 `unknown_cut = \"error\"` 可要求边界必须已知。其余形状跳过未知边界。\n\n链方向可填 `\"+\"`、`\"-\"`、`\"+/-\"` 或 `\".\"`。一个 `\"+/-\"` 区间可以绘制两个箭头，仍对应同一条源记录。图例用统一大小示意图形。长度、方向和摆放位置以主图为准。[注释标签](geom_feature_label.html#api-geom_feature_label)随显示锚点放置。\n\n在闭合质粒的内圈轨道上，如果块形或箭形的单区间在实际出图尺寸下两端合成一笔，且有可见的纯色填充，便可用中点处的小圆表示。当小圆与邻近特征有足够间距时，中点标签的引导线接到小圆朝向文字的一边。对于完全透明或带图案的填充，以及放不下小圆的区间，仍绘制区间轮廓。源区间和所属轨道均保留。",
       "example_intro": "先分别绘制区间、标记残基和显示两条链的切口。展开形状规格示例，可在同一条参考序列的共线图与圆图中对照十一种区间形状。",
       "examples": {
         "geom_feature": {
@@ -6574,7 +6574,7 @@
         "data": "绑定目标后，省略 `data` 即使用目标层完成统计后的实体。子集表可按序列及实体 ID，或按来源文件与原始行匹配。显式绑定到具名目标的回调函数接收该目标的实体表。",
         "stat": "兼容的 ggplot2 Stat 或其名称，默认 `\"identity\"`。绑定时标签层须使用恒等 Stat，实体取自目标层的统计结果。",
         "anchor_layer": "省略数据，或只给出含匹配标识而无坐标的表时，[`auto_anchor()`](auto_anchor.html#api-auto_anchor) 选择唯一相容的目标层。若有多个相容目标，请指定图层 ID。若显式给出坐标表、数据回调、非 identity Stat 或 Position，默认独立放置。也可用 `NULL` 明确选择独立放置。",
-        "anchor": "通用入口默认 \"auto\"，取区间中点、引物的方向头端、普通位点的残基位置，或绑定切口已知的上链边界（缺失时取下链边界）。区间可选择 \"start\"、\"end\"、\"middle\"、\"head\" 或 \"tail\"。方向端点需要可靠链向。",
+        "anchor": "通用入口默认 \"auto\"，取区间中点、引物的方向头端、普通位点的残基位置，或切口已知的上链边界（缺失时取下链边界）。区间可选择 \"start\"、\"end\"、\"middle\"、\"head\" 或 \"tail\"。方向端点需要可靠链向。",
         "position": "绑定时保留 `NULL`，标签跟随目标层的显示位置，包括所在链侧与分道。独立放置可用恒等 Position 或 [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset)。 独立标签使用 `position_feature_offset()` 时，可映射以毫米为单位的逐行 `position_offset`。",
         "label_layout": "省略时按视图和目标选择策略。质粒视图中的内圈区间标签依次尝试特征本体、圈内空间、圈外空间。位点和引物标签先尝试圈外。用 `layout_label_repel(region = ..., fallback = ...)` 指定候选区域的顺序，用 `layout_label_fixed()` 直接指定位置。",
         "...": "具名视觉样式。引线可设置 `segment_colour`、`segment_linewidth` 和 `segment_linetype`。未指定线色时采用最终文字颜色。",
@@ -6583,7 +6583,7 @@
         "repeats": "`\"individual\"` 为每个特征单独标注，`\"collect\"` 为同一圆形特征道中紧邻且一致的重复区间绘制一个汇总标签和一条范围括线。"
       },
       "roles": "将 `label` 映射到来源文字。用独立的标签子集时，指定目标层 ID，并保留匹配的 `entity_id` 或相应的 `feature_id`、`site_id`。独立标签则须提供注释位置字段。文字可映射 `colour`、`size`、`family`、`fontface`、`angle` 和 `alpha`。",
-      "details": "区域候选始终关联同一显示实体。在标签层映射 `position_priority` 可指定共享排版的优先级。\n\n普通位点标签使用从 1 开始的 `pos`。绑定切口图层时采用 `cut_top`，顶链边界缺失时采用 `cut_bottom`。位置导出的源锚点记录碱基间坐标及 `coordinate_type = \"interbase\"`。\n\n绑定到区间特征的避让标签可在声明的圈内或圈外区域汇总。括线上的短刻线对应各个成员，共用文字注明成员数量。位置导出逐项保留特征身份与源锚点，并以 `collective_id`、`collective_size` 和 `collective_label` 标识汇总标签。若允许的各侧均有特征、轴标签或骨架挡住括线，则各成员仍单独标注。",
+      "details": "区域候选始终关联同一显示实体。在标签层映射 `position_priority` 可指定共享排版的优先级。\n\n普通位点标签使用从 1 开始的残基坐标 `pos`。标注切口时，可在标签表中提供已记录的 `cut_top`、`cut_bottom`，或其中之一，设 `anchor_layer = NULL` 即可直接定位。优先取上链边界，0 也是有效边界。缺失时取下链边界。绑定到切口图层的标签遵循相同规则。切口标签至少需要一条已知边界。显示窗口按这个边界选取独立标签，窗口两端的边界也包括在内。导出锚点时会得到碱基间坐标和 `coordinate_type = \"interbase\"`。\n\n绑定到区间特征的避让标签可在声明的圈内或圈外区域汇总。括线上的短刻线对应各个成员，共用文字注明成员数量。位置导出逐项保留特征身份与源锚点，并以 `collective_id`、`collective_size` 和 `collective_label` 标识汇总标签。若允许的各侧均有特征、轴标签或骨架挡住括线，则各成员仍单独标注。",
       "example_intro": "第一个示例先将区间标签绑定到具名图层，再演示如何用一个标签汇总相邻的重复区间。位点示例标注观测到的残基位置。",
       "examples": {
         "geom_feature_label": {
@@ -6599,8 +6599,8 @@
           "description": "跟随引物层，默认以方向所指的头部为锚点。"
         },
         "geom_site_label": {
-          "title": "标注真实位点",
-          "description": "从位点数据读取文字。"
+          "title": "标注一个位点和一个切口边界",
+          "description": "普通位点名称跟随相应的标记。另一个标签从自己的数据行读取 64 号边界，并用引线连到骨架。"
         }
       }
     },

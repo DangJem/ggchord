@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cad342c1999398ccc7b6d2d329b692a8c7029d5d444ab03256b5bc4bf0fef869",
+  "source_sha256": "1d85d32bd8df0c88aa38934aa6e0578f1e703a5cf163fb7a53a0671698275ad6",
   "blocks": {
     "0": {
       "source_sha256": "bd978fd4da1ef7cd1873e9a62110b27a713ea1a79cb3e7dc2a9eefbb931ba2dd",
@@ -22,9 +22,9 @@
       "translation": "切口表中有 51 条选中的观测。下面的代码为每条观测确定一个边界，再将同一参考序列上落在同一边界的观测放到一组。按圆周上的标签来数，最终对应 47 个不同位置。\n"
     },
     "6": {
-      "source_sha256": "3da9182c6b39894677466d152eabd9055a6db001de1c3e64d5880edd6a8851b6",
+      "source_sha256": "76c957fe243b65730ab7d1aa158635b0f30f9fc8b0bcd15c956912857a794bd5",
       "status": "reviewed",
-      "translation": "比较两个计数。外圈中每个不同的边界需要一个标签，切位图层仍接收所选的全部观测记录。\n"
+      "translation": "比较两个计数。原始表的行数是观测条数，按边界分组后的行数是圈外标签数。\n"
     },
     "8": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
@@ -32,9 +32,9 @@
       "translation": "## 完整代码与成图 {#map}\n"
     },
     "9": {
-      "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
+      "source_sha256": "fbbc1ebe2ee57f5badc8ef21202fc33d118cf0f80396cf926d7d0159364f5b86",
       "status": "reviewed",
-      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加特征名称，并在圈外逐一标注不同的切口边界。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
     }
   }
 }

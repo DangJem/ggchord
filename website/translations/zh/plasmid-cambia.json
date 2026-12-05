@@ -1,5 +1,5 @@
 {
-  "source_sha256": "2b5645319d65b7af71a69ba16e91ac16bee4721c90a0bc6f1e42d6e96e6ddb84",
+  "source_sha256": "d62541a0545cf31349a2c114e4ed7019a586fe6d98309948a791e50a9df31f30",
   "blocks": {
     "0": {
       "source_sha256": "dd68dc3d2990665813101c84aaf1f93b9fcf4cc95b9a5b38621c5d4bb509fc37",
@@ -32,9 +32,9 @@
       "translation": "## 完整代码与成图 {#map}\n"
     },
     "9": {
-      "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
+      "source_sha256": "fbbc1ebe2ee57f5badc8ef21202fc33d118cf0f80396cf926d7d0159364f5b86",
       "status": "reviewed",
-      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加特征名称，并在圈外逐一标注不同的切口边界。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
     }
   }
 }

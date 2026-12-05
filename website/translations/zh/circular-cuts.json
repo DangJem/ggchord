@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d17be1756435ce5c0e7717209beda8029d3c5f56ba46bad9a6c118d1d8049da9",
+  "source_sha256": "a1139342306bf5d9ab68cec968f7c08481843fea31670b1b83062eb7ee487c81",
   "blocks": {
     "0": {
       "source_sha256": "47518a13cd363de6081e576bf7840dce6fc5443c850e5fe2ca435d618c6ca3ef",
@@ -27,9 +27,9 @@
       "translation": "放大到 394–403 号碱基。底色标记 396–401 bp 的识别区间，`pos` 处的圆点表示识别区间的首个碱基。顶链切口刚好在 396 号碱基之后，底链切口在 400 号之后。`cut_top` 和 `cut_bottom` 表示切口之前的碱基数。按这种约定，边界 0 位于第 1 个碱基之前；缺失切口值表示边界未知。\n"
     },
     "7": {
-      "source_sha256": "560f78ac02afc2b0a85e5f8ea40dc7ee7525233ab49786973ad144fe9500c767",
+      "source_sha256": "c52801afaf53ece1042ad80b8975819a0597e2e6de742a99cd18d93dc14b401c",
       "status": "reviewed",
-      "translation": "单个碱基位置用 `geom_site()`，两条链的边界用 `geom_restriction_site()`。完整图中多个酶名挤在一起时，可以保留各自锚点，再[安排标签](annotations.md)。\n"
+      "translation": "单个碱基位置用 `geom_site()`。默认情况下，`geom_restriction_site()` 在上链边界画一条短刻线；如果只知道下链边界，就画在那里。本例设置 `shape = \"cut\"`，分别显示两条链的边界。在完整圆图上，[圈外标签](annotations.md)直接指向记录中的切口边界。\n"
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "61cbbd08c9561e4f58ab16eef713d098ea664fdfd46e56c60f0d671bc587bd03",
+  "source_sha256": "662d2180896681556367ee4c7b457d0cab3b9dd3a81f7f203db2800f0697d759",
   "blocks": {
     "0": {
       "source_sha256": "2e4c9a37b0ebbfaa834fb105d57ecf31651771b70d9d178d55f6db9adb4c9e4f",
@@ -32,9 +32,9 @@
       "translation": "## 合并落在同一边界的名称 {#layers}\n"
     },
     "9": {
-      "source_sha256": "3a7eac492f09063f539b867722074fab11cfed136e9a39fba4a2aab6c36905dc",
+      "source_sha256": "7952a3763f9eec257039ca42cf81068b0f06db99cc2c2a5de55245971b4a0653",
       "status": "reviewed",
-      "translation": "配方优先使用上链切口，缺少上链记录时才取下链切口。按参考号与边界合并名称，同时保留参与的位点 ID。切口层仍然绘制原始观测，所以一个文字标签可以表示落在同一处的多条记录。\n"
+      "translation": "配方优先使用上链切口，缺少上链记录时才取下链切口。按参考号与边界合并名称，同时保留参与的位点 ID。标签层直接读取这些切口边界。多条观测落在同一边界时，对应的名称共用一条引线。\n"
     },
     "11": {
       "source_sha256": "57905fb7ec6e89d73d53f7a8c31d6da2c36596f456b66e15abe4913f79246926",

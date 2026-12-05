@@ -1,4 +1,4 @@
-Each map shows a single circular reference. A coloured feature covers a stretch of the molecule. An outer cut label points to a boundary on its ruler. Open one reference to see how its layers are drawn, then run the complete code beside the resulting figure.
+Each map shows a single circular reference. A coloured feature covers a stretch of the molecule. Follow an outer cut label to the edge of the backbone. The point where its leader meets the circle is the recorded boundary. Open one reference to see how its layers are drawn, then run the complete code beside the resulting figure.
 
 ## Choose a first map {#start}
 

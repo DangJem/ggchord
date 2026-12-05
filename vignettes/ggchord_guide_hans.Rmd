@@ -10,7 +10,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-<!-- Reviewed English source SHA-256: 2ce79553e1a5a895a02c0906f69d1d4fcd1b6e3cdd7ed644bf0c4d7ef24debf6 -->
+<!-- Reviewed English source SHA-256: 26b1935f960f6a77a89f633c96f8ef1cab1657e296aae8faaf1b00290ffa64d9 -->
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(eval = FALSE, collapse = TRUE)
@@ -82,7 +82,7 @@ ggchord() +
 
 绘制自己的圆图时，参考表提供序列标识和全长（bp）。特征表每行使用相同的标识，`start` 与 `end` 为从 1 起算、包含两端的坐标。需要名称时添加 `label`，需要表达方向时添加 `strand`，按类型配色时添加 `type`。分段或跨原点区间用有序的 `segments` 表示。FASTA 记录提供参考序列。用 `read_genbank()` 读取带注释的 GenBank 文件，可从 `sequences` 取得参考表，从 `features$annotation` 取得特征表（可选 Python 依赖为 Biopython）。文件含多条参考时，选取一条参考及其对应的注释行。
 
-要用自己的表复用完整图集样式，可载入下面随包安装的配方。它使用可选依赖 dplyr，酶切位点表和引物表均可省略。切点表提供 `accver`、识别位点 `pos`、已知的碱基间切口边界（`cut_top` 或 `cut_bottom`），以及 `enzyme` 或 `label`。引物表提供 `accver`、`start`、`end`、`strand` 和 `label`。特征争用同一道时，较高的 `display_priority` 优先占用靠近骨架的道位，同优先级按特征长度排序。已有的 `feature_color` 优先于类型配色，缺少名称的特征仍绘制本体。图集另存来源、匹配及样式信息，供复现示例图使用。
+要用自己的表复用完整图集样式，可载入下面随包安装的配方。它使用可选依赖 dplyr，酶切位点表和引物表均可省略。切点表提供 `accver`、识别位点 `pos`、已知的碱基间切口边界（`cut_top` 或 `cut_bottom`），以及 `enzyme` 或 `label`。图中每个不同的切口边界共用一个圈外标签，沿引线可找到它与骨架外缘相接的位置。引物表提供 `accver`、`start`、`end`、`strand` 和 `label`。特征争用同一道时，较高的 `display_priority` 优先占用靠近骨架的道位，同优先级按特征长度排序。已有的 `feature_color` 优先于类型配色，缺少名称的特征仍绘制本体。图集另存来源、匹配及样式信息，供复现示例图使用。
 
 ```{r plasmid-recipe}
 source(system.file("examples", "plasmid-map.R", package = "ggchord"))

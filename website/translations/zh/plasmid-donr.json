@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a5cd24f66f87c688c62378d31da1b1b1ce5a4b0b9f6b09f11e1a28c7aaedef2e",
+  "source_sha256": "d42c1507f4b45929ee42854171e340ad3fb1c83ddc28cb62af47664d0d614dc7",
   "blocks": {
     "0": {
       "source_sha256": "73fc8886d6b0cccc18f7237520e3a5d263ed40927a103c5c461719915526f217",
@@ -7,9 +7,9 @@
       "translation": "pDONR221 的 4,761 bp 圆图上有十一条特征。先找 268–295 bp 处的 rrnB T2 terminator，它占据一段有起点和终点的区间。再从一个外侧酶名往里看，引线指向同一把刻度尺上的一个边界。\n"
     },
     "1": {
-      "source_sha256": "04825e276d5c1e012bed8b596461f59d15aca723f7e6e168c9852476d8f4bc29",
+      "source_sha256": "0dddf6a4e2ca5130fa703205c02eca7e0fdce2b8e4579b7dbbd8f12fe28fb994",
       "status": "reviewed",
-      "translation": "## 将外侧标签连回它标注的切口 {#layers}\n"
+      "translation": "## 从圈外标签找到记录中的切口边界 {#layers}\n"
     },
     "2": {
       "source_sha256": "8cdc02ad84d69b4799595d84892c2c42b279376e8f95c3d751bbc195c7032aec",
@@ -17,9 +17,9 @@
       "translation": "先取出这张图使用的随包质粒记录。它提供完整参考长度，并把各类注释放在单独的表中。\n"
     },
     "4": {
-      "source_sha256": "be657263e1f723559c2f0e57615dab8dbdf14113624e09e7d6248dd01e762086",
+      "source_sha256": "6ccedaed63e06398a9afb227643b6db30651e37e386872bbf005f06fd3be426b",
       "status": "reviewed",
-      "translation": "下面的代码把切口图层命名为“cuts”，接下来的图层通过这个名称找到各标签的标注对象。在 1,418 号边界，多条记录共用一个外侧标签，原始刻线保存在切口层中。整张图的 47 条记录共有 42 个标注位置。\n"
+      "translation": "标签表为每条标注提供参考序列和切口边界。在 1,418 号边界，多条记录共用一个标签，沿同一条引线连到骨架。全图的 47 条记录共对应 42 个标注位置。\n"
     },
     "6": {
       "source_sha256": "1ee42fbdd4e7dbd75d430e2c0860750cedbd970a7f7c11b788b5bb67c1a063e0",
@@ -32,9 +32,9 @@
       "translation": "## 完整代码与成图 {#map}\n"
     },
     "9": {
-      "source_sha256": "06d182ce18a3213cf7d4db7c8feea49ffaff188d2cdbfb6826fe29c78e51dfc8",
+      "source_sha256": "fbbc1ebe2ee57f5badc8ef21202fc33d118cf0f80396cf926d7d0159364f5b86",
       "status": "reviewed",
-      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加名称与切口标记。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
+      "translation": "完整代码从随包参考记录开始，先画双线骨架和特征，再添加特征名称，并在圈外逐一标注不同的切口边界。可以直接复制到新的 R 会话中运行。最后一行按 10 × 8 英寸、110 dpi 进行预览，为标签预留与下图一致的空间。\n"
     }
   }
 }

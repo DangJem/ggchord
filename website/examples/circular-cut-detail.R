@@ -10,6 +10,6 @@ ggchord(reference) +
   geom_seq_region(data = region) +
   geom_seq() +
   geom_site(data = cut[c("accver", "pos")], shape = "point") +
-  geom_restriction_site(data = cut, size = 5) +
+  geom_restriction_site(data = cut, shape = "cut", size = 5) +
   scale_seq_continuous(breaks = 394:403) +
   coord_collinear()

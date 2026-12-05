@@ -16,6 +16,6 @@ Use this short table to distinguish the two purple arrows. Match the name and bo
 
 ## Complete code and figure {#map}
 
-The complete code starts with the bundled reference, draws the double backbone and its features, then adds their names and the cut marks, followed by the separate primer layer. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
+The complete code starts with the bundled reference, draws the double backbone and its features, then adds feature names and a callout for each distinct cut boundary before adding the primer layer. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
 
 {{example:map-psb}}

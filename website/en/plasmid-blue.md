@@ -6,16 +6,16 @@ Start with the bundled record for this plasmid. It contains the reference length
 
 {{snippet:map-blue:inputs}}
 
-An enzyme name may have been shifted sideways to leave room for its neighbours. Its leader still ends at the recorded boundary. For example, the outer annotation at 227 combines coincident records. In the code, the cut marks are drawn first and the labels refer back to that layer by name.
+An enzyme name may have been shifted sideways to leave room for its neighbours. Its leader still ends at the recorded boundary. For example, the outer annotation at 227 combines coincident records. The label layer takes its anchor straight from the cut coordinates in its own table.
 
 {{snippet:plasmid-cuts:cut-layers}}
 
-Look up boundary 227, then follow the matching outer label to its mark. All names in this row share that one position.
+Look up boundary 227, then follow the matching outer label back to the backbone. All names in this row share that one position.
 
 {{step:map-blue:check}}
 
 ## Complete code and figure {#map}
 
-The complete code starts with the bundled reference, draws the double backbone and its features, then adds their names and the cut marks. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
+The complete code starts with the bundled reference, draws the double backbone and its features, then adds feature names and a callout for each distinct cut boundary. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
 
 {{example:map-blue}}

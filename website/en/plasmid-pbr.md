@@ -6,7 +6,7 @@ Start with the bundled record for this plasmid. It contains the reference length
 
 {{snippet:map-pbr:inputs}}
 
-Now look outside the circle at boundary 1,357. Multiple selected cuts coincide there. The code groups the names at each boundary for display and retains the original observations for the cut marks. This explains why 47 records produce only 42 labelled positions.
+Now look outside the circle at boundary 1,357. Multiple selected cuts coincide there. The code groups their names for display and keeps the IDs of the original records in the label table. This explains why 47 records produce only 42 labelled positions.
 
 {{snippet:plasmid-cuts:site-labels}}
 
@@ -16,6 +16,6 @@ Inspect the displayed name at 1,357 and match it to the outer label. The names o
 
 ## Complete code and figure {#map}
 
-The complete code starts with the bundled reference, draws the double backbone and its features, then adds their names and the cut marks. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
+The complete code starts with the bundled reference, draws the double backbone and its features, then adds feature names and a callout for each distinct cut boundary. Run the block in a fresh R session. The final call previews the map at 10 × 8 inches and 110 dpi so the label layout has the same space as the figure below.
 
 {{example:map-pbr}}
