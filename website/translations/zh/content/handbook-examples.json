@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9a609d0ea2c0e602e74e300e090fd6d6415a8574133ab009a4528bbed2540146",
+  "source_sha256": "27cbed582c6208eda13b95f49af197a2cb69006a5d141277d9000e6f8deb1cbd",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -460,6 +460,11 @@
       "source_sha256": "66a0568117b37faf77ec18db3cb723d626b6f5336f5a2c702c66771b33a849c2",
       "status": "reviewed",
       "translation": "按 A 查看差异，共识行与保守度条随两段折行网格对齐。"
+    },
+    "dotplot-block-patterns/caption": {
+      "source_sha256": "a21b325c2c6f160f3c46a8cf85049bfa79d167a16971590bf2d03368628f2626",
+      "status": "reviewed",
+      "translation": "五组人工设定的区间比较。每列的共线性带和点图线段使用相同的片段颜色与来源坐标。Q 为查询序列，S 为目标序列。"
     }
   }
 }

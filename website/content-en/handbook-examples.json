@@ -838,5 +838,15 @@
     "caption": {
       "en": "Differences against A, the consensus row and conservation bars in two wrapped blocks."
     }
+  },
+  "dotplot-block-patterns": {
+    "kind": "plot",
+    "width": 11.5,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Five synthetic interval comparisons. Each column uses the same block colours and source coordinates for its collinear ribbons and its dot plot segments. Q marks the query and S the subject."
+    }
   }
 }

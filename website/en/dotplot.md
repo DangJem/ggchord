@@ -18,6 +18,22 @@ Keep the smaller subject coordinate in `sstart` even on the minus strand. In the
 
 To explain a falling segment, compare [source strand and displayed axis direction](dotplot-axes.md).
 
+## Read a ribbon and its matching segment {#patterns}
+
+The top of each column shows query Q above subject S. Each letter stands for an invented 20-position block. A ribbon connects two copies of the same block. Below it, the same two intervals become a segment with Q on the horizontal axis and S on the vertical axis. Both axes increase. Follow the rust-coloured B through all five columns.
+
+{{example:dotplot-block-patterns}}
+
+| Column | What to look for |
+| --- | --- |
+| Baseline | A, B, C and D occur once in the same order and direction. Their four segments follow one rising diagonal. |
+| Inversion | B points left on S. Its ribbon crosses in the middle and its segment falls from (21, 40) to (40, 21). |
+| Insertion / deletion | Only S contains the grey X at 41–60. No ribbon ends there. C and D resume 20 positions higher on the subject axis. The two sequences alone leave open whether S gained the block or Q lost it. |
+| Relocation | B moves past D on S. Its segment still rises across Q positions 21–40, now at S positions 61–80. |
+| Duplication | One B on Q connects to two copies on S. Two parallel segments span the same Q interval at different S positions. |
+
+These are geometric examples of possible sequence differences. With observed data, use the underlying matches and independent sequence evidence to test an evolutionary explanation.
+
 ## Put a dot at each matching pair {#words}
 
 Slide a window five letters wide along each of two cactus DNA fragments. Wherever the two windows spell the same word, plot their starting positions with `geom_dotplot_point()`. A word that occurs twice in each fragment contributes four dots. Neighbouring matches form a diagonal, while repeats and chance matches scatter dots away from it. A longer word makes an exact match more selective. Dotter takes a related approach by scoring a window around each position pair. [Dotter paper](https://pubmed.ncbi.nlm.nih.gov/8566757/)

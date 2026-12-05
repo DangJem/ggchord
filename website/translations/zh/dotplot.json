@@ -1,5 +1,5 @@
 {
-  "source_sha256": "86000af9850b1c04d629f616e1148c25d2c78562028e1dd6976636356005df68",
+  "source_sha256": "8fd6f570933c7b556a9582a8f8a637faa4a3b9c1cad1d9895dc7f1aefdbbac10",
   "blocks": {
     "0": {
       "source_sha256": "d8d4ea3698b1d78156b12e8d8fd5201a78e8a1c56734e6716e81e328fdd03e7f",
@@ -42,26 +42,76 @@
       "translation": "要解释一条下降线段，可以对照[源链向与显示轴方向](dotplot-axes.md)。\n"
     },
     "10": {
+      "source_sha256": "7fd47a19ddc348c9cc43c5e042a111141f8d24e2bc0bf0b45888e5a35a15f464",
+      "status": "reviewed",
+      "translation": "## 对照区间带和点图线段 {#patterns}\n"
+    },
+    "11": {
+      "source_sha256": "1fa708e7aebf8050a25873ed2721ea84f0151521d8b7d7048a5a3b5d624b47c5",
+      "status": "reviewed",
+      "translation": "每列上半部有两条参考序列，上面是查询序列 Q，下面是目标序列 S。每个字母代表一个人为设定的 20 位片段，带子连接两条序列上的同名片段。每列下半部将同一对区间画成一条线段，横轴是 Q，纵轴是 S，两轴均递增。可以沿着红棕色的 B 依次读这五列。\n"
+    },
+    "13": {
+      "source_sha256": "636ecbbefe6712ea77b28808dfee7c4cb6e5d0d455ab326d00ff970beba22dc6",
+      "status": "reviewed",
+      "translation": "| 示意情形 | 怎样读图 |\n"
+    },
+    "14": {
+      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "status": "reviewed",
+      "translation": "| --- | --- |\n"
+    },
+    "15": {
+      "source_sha256": "569fe3bc4db007bb3e491aeba54d18131ac05c62d29977261515e9058c61e764",
+      "status": "reviewed",
+      "translation": "| 基准 | A、B、C、D 各出现一次，顺序和方向一致。四段都落在同一条上升对角线上。 |\n"
+    },
+    "16": {
+      "source_sha256": "ddadc7ce2655e9d3fc4bb1f86b0f7c6ce16c539f3ff6b0a773ecbb376d069418",
+      "status": "reviewed",
+      "translation": "| 倒位 | S 上的 B 箭头向左，带子的两边在中部交叉。下方的线段从 (21, 40) 降到 (40, 21)。 |\n"
+    },
+    "17": {
+      "source_sha256": "1e36c36c2f0a7bd63e4c28d9e75976a1506034dcae03677ed7c2beaeab91a672",
+      "status": "reviewed",
+      "translation": "| 插入或缺失 | 只有 S 在 41–60 位含有灰色片段 X，这里没有带子相连。随后 C、D 的线段在纵轴上抬高了 20 位。仅凭这两条序列，还不能区分是 S 获得了这段，还是 Q 失去了这段。 |\n"
+    },
+    "18": {
+      "source_sha256": "11c60c35e90299d12231352456da3b86ee50235fa81a2a7ce45b6a2a210559c9",
+      "status": "reviewed",
+      "translation": "| 区段移位 | B 在 S 上移到 D 之后。线段仍向上倾斜，横轴范围仍是 Q 的 21–40 位，对应的纵轴位置变为 S 的 61–80 位。 |\n"
+    },
+    "19": {
+      "source_sha256": "9bbf665d721bbb9c8b1d8eae650a51145c9ccb105726cc5e5b74d3f5720b0a03",
+      "status": "reviewed",
+      "translation": "| 重复 | Q 上的一个 B 连到 S 上的两个 B。两条线段平行，在横轴上占据相同的范围，在纵轴上对应不同的位置。 |\n"
+    },
+    "20": {
+      "source_sha256": "79583c98320b914aa2e20b374f1216958137dfa5f23e2451f77d659906542dab",
+      "status": "reviewed",
+      "translation": "这些示意图展示了不同序列关系可能产生的几何图样。分析观测数据时，要回到具体匹配，并结合独立的序列证据来检验对演化过程的推断。\n"
+    },
+    "21": {
       "source_sha256": "32142b893199c114728ffba04f490834a9194a72622820876a6f50f1ef8c23f5",
       "status": "reviewed",
       "translation": "## 在每一对匹配的位置上画一个点 {#words}\n"
     },
-    "11": {
+    "22": {
       "source_sha256": "7d04d701bcf254d6f3ae8748aa8be43870290bd4ec1a2fef04295c34e3e6b0a3",
       "status": "reviewed",
       "translation": "拿两段仙人掌 DNA，各用一扇五个字母宽的小窗从头滑到尾。两扇窗里出现相同的词，就用 `geom_dotplot_point()` 在两个起点的交叉处画一个点。同一个词在两条序列上各出现两次，就会产生四个点。相邻的匹配会连成对角线，重复和偶然相同的词则可能散落在线外。把窗口加长，完全匹配的条件也就更严格。Dotter 采用了相关的思路，为每对位置周围的窗口计算相似度。[Dotter 论文](https://pubmed.ncbi.nlm.nih.gov/8566757/)\n"
     },
-    "12": {
+    "23": {
       "source_sha256": "494b06c828ee0f909c626b5613427df574ca9cb8a7c86dc72a6c8e879a101537",
       "status": "reviewed",
       "translation": "这两段仙人掌属序列 AF191659.1 和 AF191658.1 来自随包提供的 Biopython 教学比对。先移除比对空位，得到每条原始序列各自的位置。下面只比较记录中的正向序列，共得到 3,572 对完全相同的五字母词。点的颜色与下方图例指出这个匹配词的第一个字母。[比对数据来源](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)\n"
     },
-    "14": {
+    "25": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
       "status": "reviewed",
       "translation": "## 旗舰图 {#flagships}\n"
     },
-    "15": {
+    "26": {
       "source_sha256": "974faaf10574bd9106ec9f5755ca65cce94caf499d2b3a2b8968261403244762",
       "status": "reviewed",
       "translation": "先把四序列矩阵中的一格当作独立的两轴图，认出两轴的序列名称。再找到横纵轴名字对调的那一格，比较对应线段的走向。\n"

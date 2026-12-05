@@ -1237,11 +1237,13 @@
     "recipe_ids": [
       "first-dotplot",
       "dotplot-pair",
+      "dotplot-block-patterns",
       "dotplot-word-matches"
     ],
     "figure_ids": [
       "first-dotplot",
       "dotplot-pair",
+      "dotplot-block-patterns",
       "dotplot-word-matches"
     ],
     "translation_key": "dotplot",
