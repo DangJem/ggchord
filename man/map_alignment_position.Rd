@@ -31,8 +31,8 @@ includes the original \code{alignment_row}, \code{locus_id} and \code{local_posi
 Look up exact source positions and alignment columns
 }
 \examples{
-cells <- as_ggchord_alignment(c(A = "AC-G"), alphabet = "DNA")
-map_alignment_position(cells,
+aln <- as_ggchord_alignment(c(A = "AC-G"), alphabet = "DNA")
+map_alignment_position(aln,
   data.frame(accver = "A", col = 3),
   from = "alignment", to = "source")
 }

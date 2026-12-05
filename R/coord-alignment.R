@@ -31,33 +31,56 @@ coord_alignment <- function(line_width = NULL, ratio = 1, xlim = NULL, ylim = NU
 
 CoordAlignment <- ggproto("CoordAlignment", ggplot2::CoordCartesian,
   setup_params = function(self, data) {
-    summary <- any(vapply(data, function(d) ".alignment_summary" %in% names(d), logical(1)))
-    if (is.null(self$line_width) && !summary) return(list())
+    kinds <- unique(unlist(lapply(data, "[[", ".alignment_summary"), use.names = FALSE))
     rows <- Filter(function(d) all(c("col", "accver") %in% names(d)) && nrow(d), data)
-    if (!length(rows)) ggchord_stop("coord_alignment(): wrapping needs col and accver")
+    if (!length(rows)) {
+      if (!is.null(self$line_width)) ggchord_stop("coord_alignment(): wrapping needs col and accver")
+      return(list())
+    }
     columns <- unlist(lapply(rows, "[[", "col"), use.names = FALSE)
+    if (is.null(self$line_width) && !length(kinds)) return(list(columns = sort(unique(columns))))
     ids <- unlist(lapply(rows, function(d) as.character(d$accver)), use.names = FALSE)
-    summary_row <- if (summary) tail(make.unique(c(unique(ids), "Conservation")), 1L)
+    summaries <- setNames(tail(make.unique(c(unique(ids), kinds)), length(kinds)), kinds)
+    bars <- unname(summaries[intersect("Conservation", kinds)])
+    consensus <- unname(summaries[intersect("Consensus", kinds)])
     if (is.null(self$line_width)) {
       # An added summary should preserve the user's discrete sequence order.
       factor_ids <- unique(unlist(lapply(rows, function(d) levels(d$accver)), use.names = FALSE))
       displayed <- c(intersect(factor_ids, ids), setdiff(sort(unique(ids)), factor_ids))
-      return(list(summary_row = summary_row, row_levels = c(displayed, summary_row)))
+      return(list(summaries = summaries, row_levels = c(consensus, displayed, bars), columns = sort(unique(columns))))
     }
-    if (summary) {
-      cols <- unique(columns)
+    cols <- unique(columns)
+    if (length(bars)) {
       columns <- c(cols, columns)
-      ids <- c(rep(summary_row, length(cols)), ids)
+      ids <- c(rep(bars, length(cols)), ids)
+    }
+    if (length(consensus)) {
+      columns <- c(columns, cols)
+      ids <- c(ids, rep(consensus, length(cols)))
     }
     grid <- ggchord_residue_wrap(columns, ids, self$line_width)
     list(origin = min(columns), last = max(columns), width = self$line_width,
-      row_levels = levels(grid$row), summary_row = summary_row)
+      row_levels = levels(grid$row), summaries = summaries, columns = sort(unique(grid$column)))
+  },
+  setup_panel_params = function(self, scale_x, scale_y, params = list()) {
+    x_view <- scale_x
+    if (!is.null(params$columns) && is_waiver(scale_x$breaks)) {
+      x_view <- ggproto(NULL, scale_x)
+      columns <- params$columns
+      x_view$breaks <- function(limits) {
+        visible <- columns[columns >= min(limits) & columns <= max(limits)]
+        if (length(visible) <= 7L) return(visible)
+        targets <- pretty(range(visible), n = 5)
+        unique(vapply(targets, function(target) visible[which.min(abs(visible - target))], numeric(1)))
+      }
+    }
+    ggproto_parent(ggplot2::CoordCartesian, self)$setup_panel_params(x_view, scale_y, params)
   },
   setup_data = function(data, params) {
     if (is.null(params$row_levels)) return(data)
     lapply(data, function(d) {
       if (all(c("col", "accver") %in% names(d))) {
-        ids <- if (".alignment_summary" %in% names(d)) rep(params$summary_row, nrow(d)) else d$accver
+        ids <- if (".alignment_summary" %in% names(d)) unname(params$summaries[d$.alignment_summary]) else d$accver
         if (is.null(params$width)) {
           d$display_col <- d$col
           d$display_row <- factor(ids, levels = params$row_levels)

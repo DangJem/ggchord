@@ -258,9 +258,8 @@ character_locus$seq_data |>
   select(accver, length, sequence, .source_origin)
 # ---- courseblockas ----
 aligned_dna <- sequence_detail_example$dna_alignment
-selected_rows <- unique(aligned_dna$accver)[c(1, 3, 7)]
-local_dna <- aligned_dna |>
-  filter(accver %in% selected_rows, between(col, 321, 380))
+selected_rows <- rownames(aligned_dna)[c(1, 3, 7)]
+local_dna <- aligned_dna[selected_rows, 321:380]
 
 map_alignment_position(local_dna,
   data.frame(accver = selected_rows[1], col = 342:344), from = "alignment", to = "source")
@@ -274,9 +273,7 @@ p_characters <- ggchord(local_dna) +
 p_characters
 # ---- courseblockat ----
 aligned_protein <- sequence_detail_example$protein_alignment
-protein_rows <- unique(aligned_protein$accver)[2:4]
-local_protein <- aligned_protein |>
-  filter(accver %in% protein_rows, between(col, 221, 260))
+local_protein <- aligned_protein[2:4, 221:260]
 
 ggchord(local_protein) +
   geom_alignment(overflow = "tile") +
@@ -289,7 +286,7 @@ fragment_sources <- original_strings |>
     accver, source_accver = accver, start = 1, strand = "+",
     sequence = gsub("[-.]", "", sequence)
   )
-checked_cells <- as_ggchord_alignment(
+checked_alignment <- as_ggchord_alignment(
   original_strings, "DNA", source_data = fragment_sources
 )
 # ---- courseblockav ----
@@ -688,15 +685,12 @@ multiple <- magnify_ggchord(
 export_ggchord_fusion(multiple, width = 12, height = 8)$focus_regions
 # ---- courseblockbv ----
 library(dplyr)
-cells <- sequence_detail_example$dna_alignment
-rows <- unique(cells$accver)[c(1, 3)]
-window <- cells |>
-  filter(accver %in% rows, between(col, 321, 350))
-sequences <- cells |>
-  filter(accver %in% rows, !is_gap) |>
-  group_by(accver) |>
-  summarise(length = max(pos), .groups = "drop")
-regions <- window |>
+aligned <- sequence_detail_example$dna_alignment
+rows <- rownames(aligned)[c(1, 3)]
+window <- aligned[rows, 321:350]
+ungapped <- gsub("[-.]", "", as.character(aligned[rows, ]))
+sequences <- data.frame(accver = rows, length = nchar(ungapped))
+regions <- alignment_cells(window) |>
   filter(!is_gap) |>
   group_by(source_accver) |>
   summarise(start = min(pos), end = max(pos), .groups = "drop") |>
@@ -762,9 +756,9 @@ positions <- c(seq.int(region$start, source_length), seq_len(region$end))
 fragment <- paste0(substring(genome$sequence, positions, positions), collapse = '')
 source <- tibble(accver = 'origin-window', source_accver = genome$accver,
   start = region$start, strand = '+', sequence = genome$sequence)
-cells <- as_ggchord_alignment(c('origin-window' = fragment), 'DNA',
+alignment <- as_ggchord_alignment(c('origin-window' = fragment), 'DNA',
   source_data = source, circular = TRUE)
-characters <- ggchord(cells) +
+characters <- ggchord(alignment) +
   geom_alignment(aes(fill = letter), show.legend = FALSE) +
   ggplot2::theme_void() +
   ggplot2::labs(title = 'pUC19: source origin within an 82-base window')
@@ -815,10 +809,10 @@ flagship_theme <- theme_ggchord_publication() +
 genome <- genome_comparison_example$sequences |>
   filter(accver == "MT108731.1")
 fragment <- setNames(substr(genome$sequence, 1, 100), genome$accver)
-cells <- as_ggchord_alignment(fragment, "DNA",
+alignment <- as_ggchord_alignment(fragment, "DNA",
   source_data = data.frame(accver = genome$accver, start = 1, strand = "+",
     sequence = genome$sequence))
-wrapped <- ggchord(cells) +
+wrapped <- ggchord(alignment) +
   geom_alignment(overflow = "error") +
   coord_alignment(line_width = 50) +
   ggplot2::theme_minimal(base_size = 12) +

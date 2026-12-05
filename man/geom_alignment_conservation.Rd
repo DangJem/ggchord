@@ -45,6 +45,6 @@ counted literally. Supply a complete rectangular alignment or a rectangular
 window so that missing rows are distinguishable from observed gaps.
 }
 \examples{
-cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG", C = "ACTG"), "DNA")
-ggchord(cells) + geom_alignment() + geom_alignment_conservation()
+aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG", C = "ACTG"), "DNA")
+ggchord(aln) + geom_alignment() + geom_alignment_conservation()
 }

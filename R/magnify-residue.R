@@ -111,9 +111,9 @@ ggchord_magnify_residue_plot <- function(recipe) {
         source_length = recipe$reference_length[i])
       if (window$source_origin == 1 && isTRUE(nchar(recipe$strings[i]) == recipe$reference_length[i]))
         source$sequence <- recipe$strings[i]
-      out <- as_ggchord_alignment(setNames(observed, window$instance_id),
+      out <- alignment_cells(as_ggchord_alignment(setNames(observed, window$instance_id),
         alphabet = recipe$alphabet, source_data = source, circular = recipe$circular[i] &&
-          is.finite(recipe$reference_length[i]))
+          is.finite(recipe$reference_length[i])))
       out$.source_row <- recipe$row[i]
       if (length(recipe$namespace)) out$reference_namespace <- recipe$namespace[i]
       out

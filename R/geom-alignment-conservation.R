@@ -21,34 +21,64 @@
 #'   number of rows. The summary row has no source coordinates.
 #' @export
 #' @examples
-#' cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG", C = "ACTG"), "DNA")
-#' ggchord(cells) + geom_alignment() + geom_alignment_conservation()
+#' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG", C = "ACTG"), "DNA")
+#' ggchord(aln) + geom_alignment() + geom_alignment_conservation()
 geom_alignment_conservation <- function(mapping = NULL, data = NULL, ...,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = FALSE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_alignment_summary("Conservation", mapping, data, list(...), na.rm, show.legend, inherit.aes, id)
+}
+
+#' Read a consensus letter below every alignment column
+#'
+#' Unique most-frequent nongap letters are shown in upper case. A tie displays
+#' `+`; an all-gap column displays `-`. Ambiguity codes count as written.
+#' Each displayed sequence has one vote. The consensus row is a visual
+#' summary with no source position. In a wrapped view it follows each block.
+#' @inheritParams geom_alignment_conservation
+#' @param mapping Optional visual mapping. Use `aes(fill = after_stat(conservation))`
+#'   with a separate fill scale if combining continuous and discrete fills.
+#' @param ... Named text and tile styles such as `colour`, `fill` and `family`.
+#' @return A summary layer for [geom_alignment()] with [coord_alignment()].
+#' @export
+#' @examples
+#' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG", C = "ACAG"), "DNA")
+#' ggchord(aln) + geom_alignment(reference = "A") + geom_alignment_consensus()
+geom_alignment_consensus <- function(mapping = NULL, data = NULL, ...,
+    na.rm = FALSE, show.legend = FALSE, inherit.aes = FALSE, id = auto_id()) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_alignment_summary("Consensus", mapping, data, list(...), na.rm, show.legend, inherit.aes, id)
+}
+
+ggchord_alignment_summary <- function(kind, mapping, data, styles, na.rm, show.legend, inherit.aes, id) {
+  if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
+  caller <- paste0("geom_alignment_", tolower(kind), "()")
   mapping <- mapping %||% aes()
   defaults <- aes(x = display_col, y = display_row, label = letter, row_id = accver, group = 1)
   for (name in setdiff(names(defaults), names(mapping))) mapping[[name]] <- defaults[[name]]
-  layer <- ggplot2::layer(mapping = mapping, data = data, geom = GeomAlignmentConservation,
-    stat = StatAlignmentConservation, position = "identity", inherit.aes = inherit.aes,
-    show.legend = show.legend, params = c(list(na.rm = na.rm), list(...)))
+  params <- c(list(na.rm = na.rm), styles)
+  if (kind == "Consensus") params$auto_size <- !"size" %in% c(names(styles), names(mapping))
+  geom <- if (kind == "Consensus") GeomAlignmentConsensus else GeomAlignmentConservation
+  layer <- ggplot2::layer(mapping = mapping, data = data, geom = geom,
+    stat = StatAlignmentSummary, position = "identity", inherit.aes = inherit.aes,
+    show.legend = show.legend, params = params)
   name <- ggchord_declared_id(id)
   if (!is.null(name)) layer <- layer_id(layer, name)
   ggproto(NULL, layer,
     layer_data = function(self, plot_data) {
       rows <- ggproto_parent(layer, self)$layer_data(plot_data)
-      ggchord_require_columns(rows, c("accver", "col", "letter"), "geom_alignment_conservation()")
-      rows$.alignment_summary <- rep(TRUE, nrow(rows))
+      ggchord_require_columns(rows, c("accver", "col", "letter"), caller)
+      rows$.alignment_summary <- rep(kind, nrow(rows))
       rows
     },
     compute_aesthetics = function(self, data, plot) {
       if (!inherits(plot$coordinates, "CoordAlignment"))
-        ggchord_stop("geom_alignment_conservation(): use coord_alignment()")
+        ggchord_stop(caller, ": use coord_alignment()")
       ggproto_parent(layer, self)$compute_aesthetics(data, plot)
     })
 }
 
-StatAlignmentConservation <- ggproto("StatAlignmentConservation", ggplot2::Stat,
+StatAlignmentSummary <- ggproto("StatAlignmentSummary", ggplot2::Stat,
   required_aes = c("x", "y", "label", "row_id"),
   dropped_aes = c("label", "row_id"),
   compute_group = function(data, scales) {
@@ -60,7 +90,10 @@ StatAlignmentConservation <- ggproto("StatAlignmentConservation", ggplot2::Stat,
         ggchord_stop("geom_alignment_conservation(): each sequence must have one letter or gap per column")
       letters <- toupper(as.character(column$label))
       freq <- table(letters[!letters %in% c("-", ".")])
-      data.frame(x = column$x[1L], y = column$y[1L], conservation = max(c(0, freq)) / n)
+      peak <- max(c(0, freq))
+      modes <- names(freq)[freq == peak]
+      consensus <- if (!length(modes)) "-" else if (length(modes) > 1L) "+" else modes
+      data.frame(x = column$x[1L], y = column$y[1L], label = consensus, conservation = peak / n)
     })
     do.call(rbind, unname(values))
   })

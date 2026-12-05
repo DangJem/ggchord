@@ -38,9 +38,7 @@ A symbol receives the same colour in either case. Supply named \code{values}
 to replace individual symbol colours.
 }
 \examples{
-library(ggplot2)
-
-cells <- as_ggchord_alignment(c(A = "AC-GT", B = "ACTGT"), alphabet = "DNA")
-ggchord(cells) + geom_alignment() +
+aln <- as_ggchord_alignment(c(A = "AC-GT", B = "ACTGT"), alphabet = "DNA")
+ggchord(aln) + geom_alignment() +
   scale_fill_residue("DNA", values = c(G = "#D9A400"))
 }

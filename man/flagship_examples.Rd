@@ -17,10 +17,11 @@ and ordered \code{labels}. Chord/Radial also contain display \code{orientation};
 Collinear/Sankey separate \code{adjacent_links} and \code{cross_links}.
 The additional \code{comparison} entry retains the original four-coordinate
 teaching inputs as \code{seq_data}, \code{links}, \code{features} and \code{events}.}
-\item{flagship_dotplot_example}{The four reference sequences in \code{seq_data},
-all 78 reported HSPs in \code{links}, and \code{pair_counts} and \code{cell_labels} for
-the 16 ordered query-subject comparisons, including self-comparisons.
-Label coordinates use the declared \code{axis_gap} of 4000 bp.}
+\item{flagship_dotplot_example}{The four references in \code{seq_data},
+observed forward nine-letter word starts in \code{word_matches}, 78 reported
+alignments in \code{links}, and plotting tables \code{cell_labels} and \code{pair_counts}.
+A word match is retained if either start is 1, 41, 81, and so on.
+\code{axis_gap} is the spacing between adjacent references, in bp.}
 \item{flagship_fusion_example}{Selected overview \code{links}, \code{features} and
 display \code{orientation}; complete \code{all_features}; three labelled relation
 tables; source \code{windows}, \code{focused} local tables, \code{detail_features},

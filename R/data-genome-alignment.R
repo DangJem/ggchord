@@ -115,7 +115,7 @@ read_maf <- function(file, alphabet = "DNA", python = "python3", source_file = F
       strings <- data.frame(accver = ids[nonempty], sequence = vapply(rows, `[[`, character(1), 'symbols')[nonempty])
       positions <- data.frame(accver = ids[nonempty], source_accver = ids[nonempty],
         start = start[nonempty], strand = ifelse(plus[nonempty], '+', '-'))
-      aligned <- as_ggchord_alignment(strings, alphabet, source_data = positions)
+      aligned <- alignment_cells(as_ggchord_alignment(strings, alphabet, source_data = positions))
       aligned$source_length <- lengths[match(aligned$accver, ids)]
       aligned$source_component <- match(aligned$accver, ids)
       aligned$source_input <- rep(i, nrow(aligned)); aligned$source_block <- rep(block$source_block, nrow(aligned))

@@ -4,7 +4,7 @@
 #' It remains editable and independently printable. Fusion and magnify rebuild
 #' the plot at its final physical size, check registered cells against actual
 #' geom_alignment positions/labels, and project exact source boundaries. No HSP
-#' interpolation or implicit alignment is performed. Passing the table returned by
+#' interpolation or implicit alignment is performed. Passing the alignment returned by
 #' [as_ggchord_alignment()] to [ggchord()] registers its source positions automatically.
 #'
 #' @param plot A single-panel Cartesian ggplot with geom_alignment layers mapping
@@ -17,7 +17,7 @@
 #'   adjustments moving registered cells are rejected.
 #'   coord_alignment(line_width = ...) is supported. Each selected source interval
 #'   must lie within one displayed line; split cross-line selections explicitly.
-#' @param data The displayed rows of [as_ggchord_alignment()],
+#' @param data A selected alignment from [as_ggchord_alignment()],
 #'   [read_aligned_fasta()] or translate_ggchord_cds()$nucleotides/residues.
 #'   One cell per accver/col; source coordinates must be unique
 #'   within each row. Keep original columns when filtering a window. Every
@@ -32,10 +32,10 @@
 #' @examples
 #' library(ggplot2)
 #'
-#' cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' p <- ggplot(cells, aes(col, accver, label = letter)) +
+#' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
+#' p <- ggplot(alignment_cells(aln), aes(col, accver, label = letter)) +
 #'   geom_alignment(aes(fill = letter)) + scale_fill_residue("DNA")
-#' registered <- register_ggchord_alignment(p, cells)
+#' registered <- register_ggchord_alignment(p, aln)
 register_ggchord_alignment <- function(plot, data) {
   ggchord_local_console_errors()
   caller <- "register_ggchord_alignment()"
@@ -54,6 +54,7 @@ register_ggchord_alignment <- function(plot, data) {
 ggchord_alignment_columns <- c("accver", "col", "letter", "alphabet")
 
 ggchord_alignment_cells <- function(data, caller) {
+  if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
   ggchord_require_columns(data, ggchord_alignment_columns, caller)
   if (!nrow(data)) ggchord_stop(caller, ": data must contain displayed alignment cells")
   data <- as.data.frame(data)
@@ -116,7 +117,8 @@ ggchord_alignment_layout <- function(built, data) {
   xs <- built$layout$panel_scales_x[[1L]]; ys <- built$layout$panel_scales_y[[1L]]
   if (xs$is_discrete() || !xs$get_transformation()$name %in% c("identity", "reverse") || !ys$is_discrete())
     ggchord_stop(caller, ": use identity/reverse x and discrete accession y scales")
-  layers <- which(vapply(built$plot$layers, function(l) inherits(l$geom, "GeomResidue"), logical(1)))
+  layers <- which(vapply(built$plot$layers, function(l) inherits(l$geom, "GeomResidue") &&
+    !inherits(l$geom, "GeomAlignmentConsensus"), logical(1)))
   if (!length(layers)) ggchord_stop(caller, ": geom_alignment is required")
   if (any(!vapply(built$plot$layers[layers], function(layer)
       inherits(layer$position, "PositionIdentity"), logical(1))))

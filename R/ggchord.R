@@ -45,8 +45,8 @@ globalVariables(c(
 #' @param data A complete reference table with `accver` and `length`.
 #'   Omitted units default to bp. An explicit reference table supplied to
 #'   [geom_seq()] can also define the reference when the plot has no data.
-#'   An aligned letter table (`accver`, `col`, `letter`, `alphabet`),
-#'   such as the result of [as_ggchord_alignment()], starts
+#'   A compact object returned by [as_ggchord_alignment()] or [read_aligned_fasta()],
+#'   or an expanded letter table, starts
 #'   a registered character panel with [coord_alignment()].
 #'   One alignment column and one sequence row have equal physical size.
 #'   For complete forward fragments, ungapped positions are calculated from
@@ -87,16 +87,20 @@ globalVariables(c(
 #'
 #' ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
 #'
-#' cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(cells) + geom_alignment()
+#' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
+#' ggchord(aln) + geom_alignment()
 ggchord <- function(data = NULL, mapping = aes(), ...) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   if (length(list(...))) ggchord_stop("ggchord(): `...` must be empty")
   if (!ggplot2::is_mapping(mapping)) ggchord_stop("ggchord(): mapping must be aes()")
-  if (is.data.frame(data) && all(ggchord_alignment_columns %in% names(data))) {
+  if (inherits(data, "ggchord_alignment") ||
+      (is.data.frame(data) && all(ggchord_alignment_columns %in% names(data)))) {
     cells <- ggchord_alignment_cells(data, "ggchord()")
-    plot <- ggplot(cells, mapping) + coord_alignment() + theme_ggchord() +
+    plot_data <- cells
+    if (inherits(data, "ggchord_alignment"))
+      plot_data$accver <- factor(cells$accver, levels = rev(rownames(data)))
+    plot <- ggplot(plot_data, mapping) + coord_alignment() + theme_ggchord() +
       theme(axis.line = element_blank(), axis.ticks = element_blank(), axis.title.y = element_blank())
     plot$coordinates$default <- TRUE
     plot$ggchord_alignment <- cells

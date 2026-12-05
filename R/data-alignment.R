@@ -31,8 +31,10 @@ ggchord_alignment_invalid_length <- function(value) {
 #'
 #' @param sequences Named character vector of aligned strings, or a data frame
 #'   with unique `accver` and character `sequence`. All strings must have the
-#'   same positive width and each record must contain a nongap letter.
-#' @param alphabet Explicit `"DNA"`, `"RNA"` or `"AA"`. IUPAC nucleotide
+#'   same positive width and each record must contain a nongap letter. Named
+#'   Biostrings DNA/RNA/AA string sets and multiple alignments are also accepted.
+#'   Masked rows and columns are hidden while retaining their original addresses.
+#' @param alphabet For a typed Biostrings object, NULL uses its alphabet. Otherwise supply `"DNA"`, `"RNA"` or `"AA"`. IUPAC nucleotide
 #'   ambiguity codes and protein ambiguity/rare-residue codes are accepted;
 #'   `*` is accepted only for AA. The alphabet is never guessed.
 #' @param source_data Optional data frame with one row per alignment `accver`,
@@ -48,32 +50,49 @@ ggchord_alignment_invalid_length <- function(value) {
 #'   Coordinates wrap at that length in the declared strand direction; nongap
 #'   characters may cover at most one complete tour. Adds source_circular and
 #'   source_length columns. A circular plot never activates this conversion.
-#' @return An ordinary long data frame containing `accver`, `col`,
-#'   `letter`, `pos`, `source_accver`, `is_gap`, `strand`, `alphabet`,
-#'   `sequence_unit`, `source_verified` and `.source_row`. Conversion provenance
-#'   retains the original input and normalized source metadata. No identity,
-#'   consensus, translation, phase or full sequence length is inferred.
-#'   source_verified records whether the record's nongap characters were
-#'   checked, including on its gap rows; it is not independent biological
-#'   confirmation of the supplied source.
-#'   `source_scope` is `"source"` with explicit source metadata and
-#'   `"fragment"` for positions counted within each input fragment.
-#'   A declared `source_length` is retained on the corresponding cells.
+#' @return A compact alignment object. Printing shows one gapped string per
+#'   row. Use `alignment[rows, columns]` to select a view and [alignment_cells()]
+#'   to extract individual observations with their original source positions.
+#'   Column subscripts count within the current view. Negative strands, circular
+#'   origins and input file provenance remain available after selection.
 #' @export
 #' @examples
-#' library(ggplot2)
-#'
-#' cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(cells) + geom_alignment()
-as_ggchord_alignment <- function(sequences, alphabet, source_data = NULL, circular = FALSE) {
+#' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
+#' ggchord(aln) + geom_alignment()
+as_ggchord_alignment <- function(sequences, alphabet = NULL, source_data = NULL, circular = FALSE) {
   ggchord_local_console_errors()
   caller <- "as_ggchord_alignment()"
-  alphabet <- ggchord_match_arg(alphabet, c("DNA", "RNA", "AA"))
-  symbols <- ggchord_character_records(sequences, alphabet, caller, gaps = TRUE)
-  ids <- names(symbols)
-  widths <- lengths(symbols)
+  hidden_rows <- hidden_cols <- integer()
+  types <- c("DNA", "RNA", "AA")
+  typed <- types[vapply(types, function(type) inherits(sequences, paste0(type, "StringSet")) ||
+    inherits(sequences, paste0(type, "MultipleAlignment")), logical(1))]
+  if (length(typed)) {
+    if (!is.null(alphabet) && !identical(alphabet, typed))
+      ggchord_stop(caller, ": alphabet disagrees with the Biostrings object")
+    alphabet <- typed
+    if (inherits(sequences, paste0(typed, "MultipleAlignment"))) {
+      hidden_rows <- as.integer(Biostrings::rowmask(sequences))
+      hidden_cols <- as.integer(Biostrings::colmask(sequences))
+      sequences <- Biostrings::unmasked(sequences)
+    }
+    sequences <- as.character(sequences)
+  }
+  if (is.null(alphabet)) ggchord_stop(caller, ": declare DNA, RNA or AA for untyped strings")
+  alphabet <- ggchord_match_arg(alphabet, types)
+  strings <- if (is.data.frame(sequences)) {
+    ggchord_require_columns(sequences, c("accver", "sequence"), caller)
+    setNames(sequences$sequence, as.character(sequences$accver))
+  } else sequences
+  ids <- names(strings)
+  if (!is.character(strings) || !length(strings) || anyNA(strings) || any(!nzchar(strings)) ||
+      is.null(ids) || anyNA(ids) || any(!nzchar(ids)) || anyDuplicated(ids))
+    ggchord_stop(caller, ": supply nonempty strings with unique accession IDs")
+  widths <- nchar(strings)
   if (length(unique(widths)) != 1L)
     ggchord_stop(caller, ": aligned strings must have the same positive width")
+  allowed <- paste0(ggchord_alphabet_letters(alphabet), collapse = "")
+  if (any(grepl(paste0("[^", allowed, ".-]"), toupper(strings))))
+    ggchord_stop(caller, ": character outside the declared alphabet")
   if (!is.logical(circular) || length(circular) != 1L || is.na(circular))
     ggchord_stop(caller, ": circular must be TRUE or FALSE")
   if (circular && is.null(source_data))
@@ -113,47 +132,45 @@ as_ggchord_alignment <- function(sequences, alphabet, source_data = NULL, circul
   if (circular && (anyNA(source_length) || any(source_length < 1 | metadata$start > source_length)))
     ggchord_stop(caller, ": circular source_data requires exact full source_length (or full sequence) and start within it")
   if (circular) metadata$source_length <- source_length
-  pieces <- lapply(seq_along(ids), function(i) {
-    value <- symbols[[i]]; gap <- value %in% c("-", ".")
-    if (all(gap)) ggchord_stop(caller, ": record contains only gaps: ", ids[i])
-    position <- metadata$start[i] + (cumsum(!gap) - 1) * if (metadata$strand[i] == "+") 1 else -1
-    if (circular) {
-      n <- source_length[i]; start <- metadata$start[i]; k <- cumsum(!gap) - 1
-      if (sum(!gap) > n)
-        ggchord_stop(caller, ": circular record may not revisit a source position: ", ids[i])
-      # Avoid an intermediate start + k above the exact-integer range.
-      position <- if (metadata$strand[i] == "+") {
-        ifelse(k <= n - start, start + pmin(k, n - start), k - (n - start))
-      } else ifelse(k < start, start - pmin(k, start - 1), n - (k - start))
-    }
-    position[gap] <- NA_real_
-    if (any(position[!gap] < 1 | position[!gap] > 2^53 - 1))
+  gaps <- lapply(gregexpr("[-.]", strings), function(at)
+    if (at[1L] < 0L) integer() else as.integer(at))
+  for (i in seq_along(ids)) {
+    n <- widths[i] - length(gaps[[i]])
+    if (!n) ggchord_stop(caller, ": record contains only gaps: ", ids[i])
+    start <- metadata$start[i]
+    negative <- metadata$strand[i] == "-"
+    if (circular && n > source_length[i])
+      ggchord_stop(caller, ": circular record may not revisit a source position: ", ids[i])
+    if (!circular && (if (negative) start < n else start > (2^53 - 1) - (n - 1)))
       ggchord_stop(caller, ": source interval lies outside positive exact coordinates: ", ids[i])
-    if (!is.na(source_length[i]) && any(position[!gap] > source_length[i]))
-      ggchord_stop(caller, ": source interval exceeds source_length (", source_length[i], ") for ", ids[i])
-    verified <- "sequence" %in% names(metadata)
-    if (verified) {
-      source <- metadata$sequence[i]
-      if (max(position, na.rm = TRUE) > nchar(source))
+    last <- ggchord_alignment_pos(n - 1, start, negative, circular, source_length[i])
+    if (!is.na(source_length[i]) && max(start, last) > source_length[i])
+      ggchord_stop(caller, ": source interval exceeds source_length for ", ids[i])
+    if ("sequence" %in% names(metadata)) {
+      pos <- ggchord_alignment_pos(seq_len(n) - 1, start, negative, circular, source_length[i])
+      if (max(pos) > nchar(metadata$sequence[i]))
         ggchord_stop(caller, ": source interval exceeds full source string: ", ids[i])
-      observed <- substring(source, position[!gap], position[!gap])
-      if (metadata$strand[i] == "-") observed <- ggchord_alignment_complement(observed, alphabet)
-      if (any(toupper(observed) != toupper(value[!gap])))
+      observed <- substring(metadata$sequence[i], pos, pos)
+      if (negative) observed <- ggchord_alignment_complement(observed, alphabet)
+      if (toupper(paste0(observed, collapse = "")) != toupper(gsub("[-.]", "", strings[i])))
         ggchord_stop(caller, ": aligned characters disagree with the declared full source: ", ids[i])
     }
-    data.frame(accver = ids[i], col = seq_along(value), letter = value, pos = position,
-      source_accver = as.character(metadata$source_accver[i]), is_gap = gap, strand = as.character(metadata$strand[i]),
-      alphabet = alphabet, sequence_unit = if (alphabet == "AA") "aa" else "bp",
-      source_verified = verified, .source_row = i, stringsAsFactors = FALSE)
-  })
-  result <- do.call(rbind, pieces); rownames(result) <- NULL
-  result$source_scope <- if (is.null(source_data)) "fragment" else "source"
-  if (circular) result$source_circular <- TRUE
-  if (circular || !is.null(declared_length)) result$source_length <- source_length[result$.source_row]
-  attr(result, "ggchord_conversion") <- list(format = "aligned characters", alphabet = alphabet,
+  }
+  alignment <- structure(list(strings = strings, gaps = gaps, alphabet = alphabet,
+    source = metadata, circular = circular, scope = if (is.null(source_data)) "fragment" else "source",
+    rows = setdiff(seq_along(strings), hidden_rows), columns = setdiff(seq_len(widths[1L]), hidden_cols)),
+    class = "ggchord_alignment")
+  attr(alignment, "ggchord_conversion") <- list(format = "aligned characters", alphabet = alphabet,
     source_data = metadata, source_input = sequences,
     coordinates = "one-based alignment columns and nullable one-based source positions")
-  result
+  alignment
+}
+
+ggchord_alignment_pos <- function(offset, start, negative, circular, source_length) {
+  if (!circular) return(if (negative) start - offset else start + offset)
+  # Keep all intermediate values within the exact source coordinate range.
+  if (negative) ifelse(offset < start, start - pmin(offset, start - 1), source_length - (offset - start))
+  else ifelse(offset <= source_length - start, start + pmin(offset, source_length - start), offset - (source_length - start))
 }
 
 #' Read an existing character alignment from FASTA
@@ -163,18 +180,19 @@ as_ggchord_alignment <- function(sequences, alphabet, source_data = NULL, circul
 #' source mapping, reported source positions refer to local input fragments.
 #'
 #' @param file One local aligned FASTA path.
-#' @param alphabet Explicit DNA, RNA, or AA.
+#' @param alphabet For a typed Biostrings object, NULL uses its alphabet. Otherwise supply DNA, RNA, or AA.
 #' @param source_data Optional source-coordinate metadata as in
 #'   [as_ggchord_alignment()].
 #' @param circular Whether the explicit source positions can cross a known
 #'   circular origin.
 #' @param source_file Whether to include a row-level file path.
-#' @return A long alignment data frame preserving character and source columns.
+#' @return A compact alignment object with one string per sequence. [alignment_cells()]
+#'   expands the selected rows and columns, including input line and optional file.
 #' @export
 #' @examples
 #' f <- tempfile(fileext = ".fa")
 #' writeLines(c(">A", "AC-G", ">B", "ACTG"), f)
-#' cells <- read_aligned_fasta(f, alphabet = "DNA")
+#' aln <- read_aligned_fasta(f, alphabet = "DNA")
 #' unlink(f)
 read_aligned_fasta <- function(file, alphabet, source_data = NULL, circular = FALSE, source_file = FALSE) {
   ggchord_local_console_errors()
@@ -184,13 +202,12 @@ read_aligned_fasta <- function(file, alphabet, source_data = NULL, circular = FA
     ggchord_stop("read_aligned_fasta(): source_file must be TRUE or FALSE")
   sequences <- read_fasta_lengths_single(file, keep_sequence = TRUE, allow_gaps = TRUE)
   result <- as_ggchord_alignment(sequences, alphabet, source_data, circular = circular)
-  result$.source_line <- sequences$.source_line[result$.source_row]
-  if (source_file) result$.source_file <- rep(file, nrow(result))
-  result <- ggchord_format_import(result, file, "aligned FASTA", nrow(result),
-    "aligned characters; no genomic coordinate conversion")
-  provenance <- attr(result, "ggchord_import")
-  provenance$output_coordinates <- "1-based alignment columns and nullable 1-based source positions"
-  attr(result, "ggchord_import") <- provenance
+  result$source$.source_line <- sequences$.source_line
+  if (source_file) result$source$.source_file <- file
+  attr(result, "ggchord_import") <- list(format = "aligned FASTA", files = file,
+    rows_per_file = length(result$strings),
+    input_coordinates = "aligned characters; no genomic coordinate conversion",
+    output_coordinates = "1-based alignment columns and nullable 1-based source positions")
   result
 }
 
@@ -205,8 +222,8 @@ read_aligned_fasta <- function(file, alphabet, source_data = NULL, circular = FA
 #'   includes the original `alignment_row`, `locus_id` and `local_position`.
 #' @export
 #' @examples
-#' cells <- as_ggchord_alignment(c(A = "AC-G"), alphabet = "DNA")
-#' map_alignment_position(cells,
+#' aln <- as_ggchord_alignment(c(A = "AC-G"), alphabet = "DNA")
+#' map_alignment_position(aln,
 #'   data.frame(accver = "A", col = 3),
 #'   from = "alignment", to = "source")
 map_alignment_position <- function(alignment, positions, from = "source",
@@ -216,7 +233,7 @@ map_alignment_position <- function(alignment, positions, from = "source",
   spaces <- c("source", "alignment")
   from <- ggchord_match_arg(from, spaces)
   to <- ggchord_match_arg(to, spaces)
-  data <- alignment
+  data <- if (inherits(alignment, "ggchord_alignment")) alignment_cells(alignment) else alignment
   if (inherits(alignment, "ggplot")) {
     data <- alignment$ggchord_alignment
     if (is.null(data)) ggchord_stop(caller, ": register the character plot first")

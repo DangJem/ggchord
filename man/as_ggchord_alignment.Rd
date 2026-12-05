@@ -4,14 +4,21 @@
 \alias{as_ggchord_alignment}
 \title{Adapt aligned characters with exact source positions}
 \usage{
-as_ggchord_alignment(sequences, alphabet, source_data = NULL, circular = FALSE)
+as_ggchord_alignment(
+  sequences,
+  alphabet = NULL,
+  source_data = NULL,
+  circular = FALSE
+)
 }
 \arguments{
 \item{sequences}{Named character vector of aligned strings, or a data frame
 with unique \code{accver} and character \code{sequence}. All strings must have the
-same positive width and each record must contain a nongap letter.}
+same positive width and each record must contain a nongap letter. Named
+Biostrings DNA/RNA/AA string sets and multiple alignments are also accepted.
+Masked rows and columns are hidden while retaining their original addresses.}
 
-\item{alphabet}{Explicit \code{"DNA"}, \code{"RNA"} or \code{"AA"}. IUPAC nucleotide
+\item{alphabet}{For a typed Biostrings object, NULL uses its alphabet. Otherwise supply \code{"DNA"}, \code{"RNA"} or \code{"AA"}. IUPAC nucleotide
 ambiguity codes and protein ambiguity/rare-residue codes are accepted;
 \code{*} is accepted only for AA. The alphabet is never guessed.}
 
@@ -31,17 +38,11 @@ characters may cover at most one complete tour. Adds source_circular and
 source_length columns. A circular plot never activates this conversion.}
 }
 \value{
-An ordinary long data frame containing \code{accver}, \code{col},
-\code{letter}, \code{pos}, \code{source_accver}, \code{is_gap}, \code{strand}, \code{alphabet},
-\code{sequence_unit}, \code{source_verified} and \code{.source_row}. Conversion provenance
-retains the original input and normalized source metadata. No identity,
-consensus, translation, phase or full sequence length is inferred.
-source_verified records whether the record's nongap characters were
-checked, including on its gap rows; it is not independent biological
-confirmation of the supplied source.
-\code{source_scope} is \code{"source"} with explicit source metadata and
-\code{"fragment"} for positions counted within each input fragment.
-A declared \code{source_length} is retained on the corresponding cells.
+A compact alignment object. Printing shows one gapped string per
+row. Use \code{alignment[rows, columns]} to select a view and \code{\link[=alignment_cells]{alignment_cells()}}
+to extract individual observations with their original source positions.
+Column subscripts count within the current view. Negative strands, circular
+origins and input file provenance remain available after selection.
 }
 \description{
 Accepts an existing alignment, never computes one. Equal character counts
@@ -61,8 +62,6 @@ DNA/RNA use the complement on the negative strand, AA only reverses order.
 Missing full source strings mean unverified characters, not invented data.
 }
 \examples{
-library(ggplot2)
-
-cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(cells) + geom_alignment()
+aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
+ggchord(aln) + geom_alignment()
 }

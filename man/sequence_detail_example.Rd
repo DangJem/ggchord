@@ -7,7 +7,9 @@
 \format{
 A named list: \code{plasmid_source} retains the complete pUC19 input;
 \code{paf} is the complete 11-HSP EMALE pair; \code{dna_alignment}
-and \code{protein_alignment} are long-form observed alignment cells;
+and \code{protein_alignment} are compact alignment objects, with one aligned
+string per sequence. Subset them as \code{alignment[rows, columns]} or use
+\code{\link[=alignment_cells]{alignment_cells()}} to obtain observed characters and their source positions;
 \code{aligned_strings} contains the original gapped DNA strings;
 \code{coding_genome}, \code{coding_features} and \code{coding_proteins} retain the genomic,
 annotation and protein inputs for the CDS translation example.

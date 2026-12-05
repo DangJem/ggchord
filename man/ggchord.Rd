@@ -10,8 +10,8 @@ ggchord(data = NULL, mapping = aes(), ...)
 \item{data}{A complete reference table with \code{accver} and \code{length}.
 Omitted units default to bp. An explicit reference table supplied to
 \code{\link[=geom_seq]{geom_seq()}} can also define the reference when the plot has no data.
-An aligned letter table (\code{accver}, \code{col}, \code{letter}, \code{alphabet}),
-such as the result of \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}}, starts
+A compact object returned by \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} or \code{\link[=read_aligned_fasta]{read_aligned_fasta()}},
+or an expanded letter table, starts
 a registered character panel with \code{\link[=coord_alignment]{coord_alignment()}}.
 One alignment column and one sequence row have equal physical size.
 For complete forward fragments, ungapped positions are calculated from
@@ -58,8 +58,8 @@ ggchord() +
 
 ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
 
-cells <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(cells) + geom_alignment()
+aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
+ggchord(aln) + geom_alignment()
 }
 \seealso{
 \link{ggchord_api_contract}, \link{ggchord_data_contract},

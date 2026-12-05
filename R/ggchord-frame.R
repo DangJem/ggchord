@@ -427,7 +427,7 @@ ggplot_build.ggchord_alignment_plot <- function(plot, ...) {
     wrapped <- !is.null(plot$coordinates$line_width)
     if (is.null(plot$labels$x))
       plot <- plot + labs(x = if (wrapped) "Column within line" else "Alignment column")
-    if (wrapped || any(vapply(plot$layers, function(l) inherits(l$stat, "StatAlignmentConservation"), logical(1)))) {
+    if (wrapped || any(vapply(plot$layers, function(l) inherits(l$stat, "StatAlignmentSummary"), logical(1)))) {
       # Subset layers must train the same ordered rows as the full grid.
       y_scale <- plot$scales$get_scales("y")
       if (is.null(y_scale)) {

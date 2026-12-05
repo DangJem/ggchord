@@ -9,6 +9,7 @@ geom_alignment(
   data = NULL,
   representation = "tile_text",
   overflow = "tile",
+  reference = NULL,
   stat = "identity",
   position = "identity",
   ...,
@@ -21,18 +22,20 @@ geom_alignment(
 \arguments{
 \item{mapping}{Aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.}
 
-\item{data}{An aligned letter table, inherited from the plot by default.
-Supply \code{accver}, \code{col}, \code{letter} and \code{alphabet} for a complete forward
-fragment. The nongap letters determine its fragment-local positions. Keep
-\code{pos} for source-mapped data and windows. \code{\link[=geom_alignment_conservation]{geom_alignment_conservation()}}
-can add a summary above the letters. Tiles use ggplot2's default discrete
-fill scale; use \code{\link[=scale_fill_residue]{scale_fill_residue()}} for explicit alphabet colours.}
+\item{data}{The alignment to draw, inherited from \code{\link[=ggchord]{ggchord()}} by default.
+Supply a row or column selection from the alignment to draw a subset.
+For per-cell annotations, \code{\link[=alignment_cells]{alignment_cells()}} returns the displayed
+letters with their original columns and source positions.}
 
 \item{representation}{Draw letters and tiles (\code{"tile_text"}), only letters
 (\code{"text"}) or only tiles (\code{"tile"}).}
 
 \item{overflow}{When text is too small, draw its tile, hide the letter or
 report an error (\code{"tile"}, \code{"hide"} or \code{"error"}).}
+
+\item{reference}{Optional alignment row name. Matching nongap letters in other
+rows display as a middle dot. Colours, queries and connections still use
+each observed letter. Leave NULL to display every character.}
 
 \item{stat, position}{Use the identity statistic and position.}
 
@@ -52,10 +55,17 @@ A ggplot2 layer.
 \description{
 Each row represents a sequence and each column one aligned position. A
 gap keeps its column. In \code{AC-G}, G lies in column 4 at source position 3.
-\code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} converts named aligned strings into this table.
+\code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} stores named aligned strings in a compact alignment object.
 \code{\link[=coord_alignment]{coord_alignment()}} controls wrapping and the physical cell proportions.
+}
+\details{
+Add \code{\link[=geom_alignment_consensus]{geom_alignment_consensus()}} for the most frequent letter at
+each position or \code{\link[=geom_alignment_conservation]{geom_alignment_conservation()}} for its frequency.
+Tiles use ggplot2's default discrete fill scale. Choose \code{\link[=scale_fill_residue]{scale_fill_residue()}}
+for alphabet-specific colours.
 }
 \examples{
 aligned <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(aligned) + geom_alignment() + coord_alignment(line_width = 2)
+ggchord(aligned) + geom_alignment(reference = "A") +
+  geom_alignment_consensus() + coord_alignment(line_width = 2)
 }

@@ -201,7 +201,9 @@ NULL
 #'
 #' @format A named list: `plasmid_source` retains the complete pUC19 input;
 #'   `paf` is the complete 11-HSP EMALE pair; `dna_alignment`
-#'   and `protein_alignment` are long-form observed alignment cells;
+#'   and `protein_alignment` are compact alignment objects, with one aligned
+#'   string per sequence. Subset them as `alignment[rows, columns]` or use
+#'   [alignment_cells()] to obtain observed characters and their source positions;
 #'   `aligned_strings` contains the original gapped DNA strings;
 #'   `coding_genome`, `coding_features` and `coding_proteins` retain the genomic,
 #'   annotation and protein inputs for the CDS translation example.
@@ -235,10 +237,11 @@ NULL
 #'     Collinear/Sankey separate `adjacent_links` and `cross_links`.
 #'     The additional `comparison` entry retains the original four-coordinate
 #'     teaching inputs as `seq_data`, `links`, `features` and `events`.}
-#'   \item{flagship_dotplot_example}{The four reference sequences in `seq_data`,
-#'     all 78 reported HSPs in `links`, and `pair_counts` and `cell_labels` for
-#'     the 16 ordered query-subject comparisons, including self-comparisons.
-#'     Label coordinates use the declared `axis_gap` of 4000 bp.}
+#'   \item{flagship_dotplot_example}{The four references in `seq_data`,
+#'     observed forward nine-letter word starts in `word_matches`, 78 reported
+#'     alignments in `links`, and plotting tables `cell_labels` and `pair_counts`.
+#'     A word match is retained if either start is 1, 41, 81, and so on.
+#'     `axis_gap` is the spacing between adjacent references, in bp.}
 #'   \item{flagship_fusion_example}{Selected overview `links`, `features` and
 #'     display `orientation`; complete `all_features`; three labelled relation
 #'     tables; source `windows`, `focused` local tables, `detail_features`,

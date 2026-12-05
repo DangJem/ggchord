@@ -15,7 +15,7 @@ read_aligned_fasta(
 \arguments{
 \item{file}{One local aligned FASTA path.}
 
-\item{alphabet}{Explicit DNA, RNA, or AA.}
+\item{alphabet}{For a typed Biostrings object, NULL uses its alphabet. Otherwise supply DNA, RNA, or AA.}
 
 \item{source_data}{Optional source-coordinate metadata as in
 \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}}.}
@@ -26,7 +26,8 @@ circular origin.}
 \item{source_file}{Whether to include a row-level file path.}
 }
 \value{
-A long alignment data frame preserving character and source columns.
+A compact alignment object with one string per sequence. \code{\link[=alignment_cells]{alignment_cells()}}
+expands the selected rows and columns, including input line and optional file.
 }
 \description{
 All records must have an equal positive width. Gaps occupy alignment
@@ -36,6 +37,6 @@ source mapping, reported source positions refer to local input fragments.
 \examples{
 f <- tempfile(fileext = ".fa")
 writeLines(c(">A", "AC-G", ">B", "ACTG"), f)
-cells <- read_aligned_fasta(f, alphabet = "DNA")
+aln <- read_aligned_fasta(f, alphabet = "DNA")
 unlink(f)
 }

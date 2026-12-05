@@ -13,6 +13,24 @@
     }
   },
   {
+    "name": "aes",
+    "owner": "ggplot2",
+    "alias": "",
+    "parameters": {
+      "x": "",
+      "y": "",
+      "...": ""
+    }
+  },
+  {
+    "name": "alignment_cells",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "alignment": ""
+    }
+  },
+  {
     "name": "annotation_seq_scalebar",
     "owner": "ggchord",
     "alias": "",
@@ -34,7 +52,7 @@
     "alias": "",
     "parameters": {
       "sequences": "",
-      "alphabet": "",
+      "alphabet": "NULL",
       "source_data": "NULL",
       "circular": "FALSE"
     }
@@ -433,12 +451,27 @@
       "data": "NULL",
       "representation": "\"tile_text\"",
       "overflow": "\"tile\"",
+      "reference": "NULL",
       "stat": "\"identity\"",
       "position": "\"identity\"",
       "...": "",
       "na.rm": "FALSE",
       "show.legend": "FALSE",
       "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
+    "name": "geom_alignment_consensus",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "FALSE",
+      "inherit.aes": "FALSE",
       "id": "auto_id()"
     }
   },

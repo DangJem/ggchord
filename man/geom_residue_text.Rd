@@ -52,7 +52,7 @@ refs <- data.frame(accver = names(reads), length = nchar(reads))
 bases <- as_ggchord_residues(reads, alphabet = "DNA")
 ggchord(refs) +
   geom_seq() +
-  geom_residue_text(ggplot2::aes(colour = letter), data = bases) +
+  geom_residue_text(aes(colour = letter), data = bases) +
   scale_seq_continuous(guide = "none") +
   coord_circular()
 }

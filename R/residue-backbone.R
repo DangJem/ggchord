@@ -1,5 +1,5 @@
 # Read named strings without guessing the alphabet, strand or reference.
-ggchord_character_records <- function(sequences, alphabet, caller, gaps = FALSE) {
+ggchord_character_records <- function(sequences, alphabet, caller) {
   if (is.data.frame(sequences)) {
     ggchord_require_columns(sequences, c("accver", "sequence"), caller)
     ids <- as.character(sequences$accver)
@@ -13,7 +13,6 @@ ggchord_character_records <- function(sequences, alphabet, caller, gaps = FALSE)
     ggchord_stop(caller, ": supply nonempty strings with unique accession IDs")
   letters <- strsplit(unname(text), "", fixed = TRUE)
   valid <- ggchord_alphabet_letters(alphabet)
-  if (gaps) valid <- c(valid, "-", ".")
   if (any(!toupper(unlist(letters, use.names = FALSE)) %in% valid))
     ggchord_stop(caller, ": character outside the declared alphabet")
   setNames(letters, ids)

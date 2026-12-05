@@ -72,33 +72,42 @@ geom_residue <- function(mapping = NULL, data = NULL, representation = "tile_tex
 #'
 #' Each row represents a sequence and each column one aligned position. A
 #' gap keeps its column. In `AC-G`, G lies in column 4 at source position 3.
-#' [as_ggchord_alignment()] converts named aligned strings into this table.
+#' [as_ggchord_alignment()] stores named aligned strings in a compact alignment object.
 #' [coord_alignment()] controls wrapping and the physical cell proportions.
 #' @inheritParams geom_residue
-#' @param data An aligned letter table, inherited from the plot by default.
-#'   Supply `accver`, `col`, `letter` and `alphabet` for a complete forward
-#'   fragment. The nongap letters determine its fragment-local positions. Keep
-#'   `pos` for source-mapped data and windows. [geom_alignment_conservation()]
-#'   can add a summary above the letters. Tiles use ggplot2's default discrete
-#'   fill scale; use [scale_fill_residue()] for explicit alphabet colours.
+#' @param reference Optional alignment row name. Matching nongap letters in other
+#'   rows display as a middle dot. Colours, queries and connections still use
+#'   each observed letter. Leave NULL to display every character.
+#' @param data The alignment to draw, inherited from [ggchord()] by default.
+#'   Supply a row or column selection from the alignment to draw a subset.
+#'   For per-cell annotations, [alignment_cells()] returns the displayed
+#'   letters with their original columns and source positions.
+#' @details Add [geom_alignment_consensus()] for the most frequent letter at
+#'   each position or [geom_alignment_conservation()] for its frequency.
+#'   Tiles use ggplot2's default discrete fill scale. Choose [scale_fill_residue()]
+#'   for alphabet-specific colours.
 #' @inherit geom_residue return
 #' @export
 #' @examples
 #' aligned <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(aligned) + geom_alignment() + coord_alignment(line_width = 2)
+#' ggchord(aligned) + geom_alignment(reference = "A") +
+#'   geom_alignment_consensus() + coord_alignment(line_width = 2)
 geom_alignment <- function(mapping = NULL, data = NULL, representation = "tile_text",
-    overflow = "tile", stat = "identity", position = "identity", ...,
+    overflow = "tile", reference = NULL, stat = "identity", position = "identity", ...,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   if (identical(representation, "tile") && !missing(overflow))
     ggchord_stop("geom_alignment(): overflow applies only when text is drawn")
+  if (!is.null(reference) && (!is.character(reference) || length(reference) != 1L || is.na(reference) || !nzchar(reference)))
+    ggchord_stop("geom_alignment(): reference must name one aligned sequence")
+  if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
   ggchord_letter_layer("alignment", mapping, data, representation, overflow, stat,
-    position, list(...), na.rm, show.legend, inherit.aes, id)
+    position, list(...), na.rm, show.legend, inherit.aes, id, reference)
 }
 
 ggchord_letter_layer <- function(space, mapping, data, representation, overflow, stat,
-    position, dots, na.rm, show.legend, inherit.aes, id) {
+    position, dots, na.rm, show.legend, inherit.aes, id, reference = NULL) {
   caller <- if (space == "alignment") "geom_alignment()" else "geom_residue()"
   representation <- ggchord_match_arg(representation, c("text", "tile", "tile_text"))
   overflow <- ggchord_match_arg(overflow, c("tile", "hide", "error"))
@@ -153,6 +162,17 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
       self$computed_mapping <- mapping
       value <- ggproto_parent(layer, self)$compute_aesthetics(data, plot)
       if (nrow(value)) {
+        if (!is.null(reference)) {
+          ggchord_require_columns(data, c("accver", "col", "letter"), caller)
+          source <- plot$ggchord_alignment %||% data
+          ref <- source[as.character(source$accver) == reference, , drop = FALSE]
+          if (!nrow(ref) || anyDuplicated(ref$col))
+            ggchord_stop(caller, ": reference must identify a unique observed row")
+          index <- match(data$col, ref$col)
+          if (anyNA(index)) ggchord_stop(caller, ": reference is missing displayed columns")
+          value$.alignment_match <- as.character(data$accver) != reference &
+            !data$letter %in% c("-", ".") & toupper(data$letter) == toupper(ref$letter[index])
+        }
         if (!backbone && anyDuplicated(data.frame(PANEL = value$PANEL, x = value$x, y = value$y)))
           ggchord_stop(caller, ": one character is required per alignment cell")
         label <- as.character(value$label)
@@ -188,7 +208,7 @@ ggchord_residue_validate_styles <- function(styles, representation, overflow, ca
 #' bases <- as_ggchord_residues(reads, alphabet = "DNA")
 #' ggchord(refs) +
 #'   geom_seq() +
-#'   geom_residue_text(ggplot2::aes(colour = letter), data = bases) +
+#'   geom_residue_text(aes(colour = letter), data = bases) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_circular()
 geom_residue_text <- function(mapping = NULL, data = NULL, overflow = "hide",
@@ -230,7 +250,7 @@ ggplot_add.LayerResidue <- function(object, plot, ...) {
   original <- object
   object <- ggproto(NULL, original)
   if (object$ggchord_character_space == "alignment" && inherits(plot, "ggchord"))
-    ggchord_stop("geom_alignment(): start with a table returned by as_ggchord_alignment()")
+    ggchord_stop("geom_alignment(): start with a character panel from as_ggchord_alignment()")
   if (object$ggchord_character_space == "backbone" && !inherits(plot, "ggchord"))
     ggchord_stop("geom_residue(): add this layer to a ggchord sequence backbone")
   if (object$ggchord_character_space == "alignment" && !inherits(plot, "ggchord_alignment_plot"))
@@ -375,6 +395,7 @@ ggchord_residue_glyph_fit <- function(data, width, height) {
 makeContent.ggchord_residue_grob <- function(x) {
   ggchord_local_console_errors()
   d <- x$data
+  if (!is.null(d$.alignment_match)) d$label[d$.alignment_match] <- "\u00b7"
   center <- x$coord$transform(d, x$panel_params)
   corners <- function(sign) {
     value <- d; value$x <- as.numeric(d$x) + sign * .5
@@ -406,6 +427,9 @@ makeContent.ggchord_residue_grob <- function(x) {
       fontface = d$fontface[fit], lineheight = d$lineheight[fit]))
   grid::setChildren(x, gList(tiles, letters))
 }
+
+# A summary cell has no source position or registered observed letter.
+GeomAlignmentConsensus <- ggproto("GeomAlignmentConsensus", GeomResidue)
 
 GeomBackboneResidue <- ggproto("GeomBackboneResidue", GeomResidue,
   required_aes = c("x", "y", "xend", "yend", "label"),
