@@ -1,10 +1,10 @@
 {
-  "source_sha256": "c1b3f06b9ecde49a15c18fd807b79aa0701fc263aa0febe05c318d3b4aa17468",
+  "source_sha256": "60bf53bfe2c500201cffcb84d5eee5b51eede0c5ceee334ba0ba8bb2e0ea2ba1",
   "blocks": {
     "0": {
-      "source_sha256": "606899a8041c85fdc570781925c64941498e1e99912c976bca1ab525830af1ce",
+      "source_sha256": "cc265cfc7c3cb80abc707a156bdc5e6e4b4b867ae8ff1069c31680086528307f",
       "status": "reviewed",
-      "translation": "pETDuet-1 把二十条区间特征与五条单独记录的引物画在同一个圆上。先找刻度起点附近的 lac operator（3–27 bp），再从一个紫色引物标签沿引线找到箭头。即使它们占据相同的位置，也可以各自在自己的图层中得到标注。\n"
+      "translation": "pETDuet-1 把二十条区间特征与五条单独记录的引物画在同一个圆上。先找刻度起点附近的 lac operator（3–27 bp），再从一个紫色引物标签沿引线找到箭头。两个 ATG 注释各长 3 bp，图上很窄的箭头就是它们各自的区间。紫色引物箭头由另一个图层绘制。\n"
     },
     "1": {
       "source_sha256": "5d73ff0815a97841b215e5be06dcb1cc2c5c9d1993db52ce15e267f39118930f",

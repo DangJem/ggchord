@@ -96,8 +96,8 @@
     "en": "Four-genome Collinear flagship with strand-separated genes and cross-row ribbons"
   },
   "circular-caption": {
-    "zh": "在 pETDuet-1 圆图上，紫色引线指向引物箭头，灰色引线与骨架外缘相接的位置就是切口边界。这张密集图使用 139 条酶观测。[手册中的圆图](man/figures/completeduet.png)选用其中 58 条，以较小画幅展示同一质粒。",
-    "en": "On the pETDuet-1 map, a purple leader points to a primer arrow. A grey leader meets the outer edge of the backbone at a cut boundary. This dense view uses 139 enzyme observations. The [handbook figure](man/figures/completeduet.png) shows the same plasmid with 58 observations at a smaller size."
+    "zh": "在 pETDuet-1 圆图上，紫色引线指向引物箭头，灰色引线与骨架外缘相接的位置就是切口边界。图中的两条 ATG 注释均为 3 bp 的短箭头。这张密集图使用 139 条酶观测。[手册中的圆图](man/figures/completeduet.png)选用其中 58 条，以较小画幅展示同一质粒。",
+    "en": "On the pETDuet-1 map, a purple leader points to a primer arrow. A grey leader meets the outer edge of the backbone at a cut boundary. The two ATG annotations are 3 bp arrows. This dense view uses 139 enzyme observations. The [handbook figure](man/figures/completeduet.png) shows the same plasmid with 58 observations at a smaller size."
   },
   "circular-alt": {
     "zh": "pETDuet-1 圆图，含特征、引物和酶切位点标签",

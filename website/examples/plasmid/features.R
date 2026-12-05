@@ -3,7 +3,7 @@ map <- ggchord(reference$seq_data) +
   geom_seq(geometry = "double", thickness = 1.4, linewidth = 0.52, colour = "#292826") +
   geom_feature(
     aes(fill = feature_color, shape = feature_shape, position_priority = span),
-    data = features, id = "annotations", thickness = 5.3, linewidth = 0.40,
+    data = features, id = "annotations", thickness = 5.3, linewidth = 0.32,
     position = position_plasmid_inside(clearance = 0.6, order = "priority"),
     colour = "#393635", segment_boundaries = TRUE
   ) +

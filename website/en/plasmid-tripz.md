@@ -1,4 +1,4 @@
-With 33 features on a 13,320 bp circle, a name can be harder to place than its feature. Find the bold tet operator label outside pTRIPZ and follow its line inward. The feature still occupies its recorded interval on the inner track.
+With 33 features on a 13,320 bp circle, a name can be harder to place than its feature. Find the bold tet operator label outside pTRIPZ and follow its line inward. Each tet operator is a 19 bp block on the inner track. Its short arc follows the recorded interval even when the label sits outside the circle.
 
 ## Move one name outside the circle {#layers}
 

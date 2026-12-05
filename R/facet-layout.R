@@ -241,7 +241,6 @@ ggchord_facet_layout <- function(plot) {
     if (!length(local)) return(NULL)
     sub <- plot
     sub$facet <- ggplot2::facet_null()
-    sub$ggchord$interval_marker_ink <- plot$ggchord$interval_marker_ink[panel]
     sub$ggchord$complete_reference_ids <- plot$ggchord$complete_reference_ids %||%
       plot$ggchord$data$seq_data$accver
     sub$ggchord$complete_display_order <- backbones[[panel]]$order

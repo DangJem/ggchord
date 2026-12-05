@@ -1,4 +1,4 @@
-pETDuet-1 puts twenty interval features and five separately recorded primer annotations on the same circle. Try finding the lac operator near the start, at 3–27 bp, then following one purple primer label to its arrow. These annotations can overlap in position and still belong to different layers.
+pETDuet-1 puts twenty interval features and five separately recorded primer annotations on the same circle. Try finding the lac operator near the start, at 3–27 bp, then following one purple primer label to its arrow. The two ATG annotations are each only 3 bp long. Their tiny arrows show the recorded spans. The purple primer arrows come from a separate layer.
 
 ## Let nearby primer labels show their intervals {#layers}
 

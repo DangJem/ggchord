@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7143e640f8bc39a0f8eaa5c7a459250d5455498d9eb74c77fb3eb4addbef9d03",
+  "source_sha256": "daae22b871d9f1eff1186e32841a6725a87f77f7e8c81f7ad924ff0ecbac9d2c",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -959,7 +959,7 @@
         }
       ],
       "value": "一个 feature 图层；一条输入实体可以展开为多个几何片段，但保持实体 ID 与来源区间，不修改输入表。",
-      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。在闭合质粒图的内侧轨道上，短区间的两端在实际出图尺寸下可能缩成一条线。使用可见的纯色填充时，图中用所属轨道上位于区间中点的小圆代表整个区间。中点标签的引导线接到小圆靠近标签的一侧。如果小圆会与邻近特征重叠，或最终填充完全透明或为图案，区间沿用通常的轮廓。原始区间坐标始终保留。\n\n特征图符以所显示首、末残基的中心为端点。若要填满这些残基的完整区间，可使用 `geom_seq_region()` 高亮区域。",
+      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。短区间保留所选形状。箭头的端部若放不进可见区间，默认的 `short_feature = \"shrink\"` 会缩短端部。若只想标出中点，可显式使用 `geom_feature(shape = \"point\")`，也可以用 `scale_shape_manual()` 把某一类别映射到 `\"point\"`。来源表和导出的位置都保留原区间的两个端点。\n\n特征图符以所显示首、末残基的中心为端点。若要填满这些残基的完整区间，可使用 `geom_seq_region()` 高亮区域。",
       "errors": "- 未知或矛盾参考、超出未裁剪完整参考的端点、无效分段来源。\n\n- 给某形状提供不适用的高级参数；非法 shape Scale 输出；厚度或头部尺寸非正。\n\n- 需要有向锚点或 unknown_strand=\"error\" 时缺少方向。",
       "roles": [
         "必需参考身份；默认使用同名规范列。",
@@ -969,7 +969,11 @@
         "标准视觉映射；fill 与边线 colour 分别训练。",
         "显式组别；不会使不同参考上的实体变成一条区间。"
       ],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "每个色块覆盖该行的区间，颜色区分特征类型。",
+        "两段注释都长三个碱基。右上方的箭头沿原区间绘制，对侧的圆点表示中点，因为该类别映射到了 `\"point\"`。图例展示这两种形状。"
+      ]
     },
     "geom_gene": {
       "title": "用基因常用默认绘制特征",
@@ -6540,12 +6544,12 @@
         "stat": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
       },
       "roles": "区间用从 1 开始且包含两端的 `start` 和 `end`，有方向的形状还使用 `strand`。普通特征轮廓的起止点在首末残基的中心，`geom_seq_region()` 的块状高亮覆盖首末残基的整个单元格。普通位点标在第 `pos` 个残基的中心。切口边界用切口之前的碱基数表示，0 在第一个碱基之前，1 在第一、第二个碱基之间。用 `cut_top` 和 `cut_bottom` 记录相应链的已知边界。`location = \"auto\"` 可按表中统一声明的 `location_kind` 识别位置类型，例如保留识别区间的切口表。跨图层匹配记录时，使用稳定的 `entity_id`、`feature_id` 或 `site_id`。",
-      "details": "### 特征形状分型 {#feature-shape-presets}\n\n`shape_feature()` 从两端平齐的块开始。用 `body_shape`、`head_shape` 和 `tail_shape` 组合轮廓，也可指定分型名称，直接使用该分型的三个部件。头尾随链向排列，`none` 表示没有该部件。\n\n{{feature-preset-table}}\n\n绘制区间时，`geom_feature()` 和 `geom_seq_region()` 默认用 `block`，`geom_gene()` 用 `arrow_flush`，`geom_primer()` 用 `arrow_arc`。普通位点与切口都默认用 `tick`。切口的短线优先取上链边界，上链边界缺失时取下链边界。\n\n这些区间形状均可用于[共线坐标](coord_collinear.html#api-coord_collinear)和[圆形坐标](coord_circular.html#api-coord_circular)。用 `aes(shape = category)` 和 `scale_shape_manual(values = c(...))` 为各类别指定形状。整层使用同一形状时，直接设置 `shape`。\n\n`arrow` 有带肩的三角头。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。 `arrow_flush` 的头根与主体等宽。 `arrow_triangle` 占满整个区间。 `arrow_arc` 将细主体与三角头配对。 `chevron` 将三角头与缺口尾配对。 `capped_line` 由细主体和两个端帽组成。原型中使用 `body_shape = \"line\"`、`head_shape = \"cap\"` 和 `tail_shape = \"cap\"` 可得到同一轮廓。 用 `body_shape = \"line\"` 和 `head_shape = \"circle\"` 组合棒棒糖，无主体时选择圆头或菱形头即可组合成圆点或菱形。刻线或切口主体配平端，形成沿法向的短线。主体为块且三角头的宽度与主体相等时，组合得到 `arrow_flush` 的等宽轮廓。\n\n同一份平端块规格也能用于位点和切口。它覆盖可见区间，在 `pos` 处画居中的方块，或在每个已知切口边界的对应侧画方块。没有已知边界的切口不画方块。切口图例用一对错开的方块示意。位点和切口图层沿用各自列出的图符。\n\n每个部件可设置填色和轮廓色。图层固定或映射的 `fill` 和 `colour` 分别覆盖所有部件的对应通道。显式 `NA` 隐藏对应通道。分色部件共用外轮廓，各段外轮廓可以使用不同颜色。\n\n同一份棒棒糖规格把柄的起点放在可见区间或分段的中点、实际位点 `pos`，或每个已知切口边界。区间的柄连到特征轨道。位点和切口的柄长为图层尺寸的 1.5 倍。圆点和菱形的中心遵循同样的锚点规则。刻线使区间标在可见中点、位点标在 `pos`。\n\n默认的 `\"tick\"` 在 `cut_top` 处画一条短刻线。上链边界缺失时，它取 `cut_bottom`。设为 `shape = \"cut\"` 可分别标记两条链上已知的边界，上下链的刻线位于骨架两侧。图例中 `\"tick\"` 显示一笔，`\"cut\"` 显示两笔。`block` 在相应侧画方块，`point` 和 `diamond` 位于边界中心，`lollipop` 从边界向外伸出。如果两条链的边界均未知，默认的 `unknown_cut = \"site\"` 让 `\"tick\"` 和 `\"cut\"` 在识别位置 `pos` 画刻线。设为 `unknown_cut = \"error\"` 可要求边界必须已知。其余形状跳过未知边界。\n\n链方向可填 `\"+\"`、`\"-\"`、`\"+/-\"` 或 `\".\"`。一个 `\"+/-\"` 区间可以绘制两个箭头，仍对应同一条源记录。图例用统一大小示意图形。长度、方向和摆放位置以主图为准。[注释标签](geom_feature_label.html#api-geom_feature_label)随显示锚点放置。\n\n在闭合质粒的内圈轨道上，如果块形或箭形的单区间在实际出图尺寸下两端合成一笔，且有可见的纯色填充，便可用中点处的小圆表示。当小圆与邻近特征有足够间距时，中点标签的引导线接到小圆朝向文字的一边。对于完全透明或带图案的填充，以及放不下小圆的区间，仍绘制区间轮廓。源区间和所属轨道均保留。",
+      "details": "### 特征形状分型 {#feature-shape-presets}\n\n`shape_feature()` 从两端平齐的块开始。用 `body_shape`、`head_shape` 和 `tail_shape` 组合轮廓，也可指定分型名称，直接使用该分型的三个部件。头尾随链向排列，`none` 表示没有该部件。\n\n{{feature-preset-table}}\n\n绘制区间时，`geom_feature()` 和 `geom_seq_region()` 默认用 `block`，`geom_gene()` 用 `arrow_flush`，`geom_primer()` 用 `arrow_arc`。普通位点与切口都默认用 `tick`。切口的短线优先取上链边界，上链边界缺失时取下链边界。\n\n这些区间形状均可用于[共线坐标](coord_collinear.html#api-coord_collinear)和[圆形坐标](coord_circular.html#api-coord_circular)。用 `aes(shape = category)` 和 `scale_shape_manual(values = c(...))` 为各类别指定形状。整层使用同一形状时，直接设置 `shape`。\n\n`arrow` 有带肩的三角头。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。 `arrow_flush` 的头根与主体等宽。 `arrow_triangle` 占满整个区间。 `arrow_arc` 将细主体与三角头配对。 `chevron` 将三角头与缺口尾配对。 `capped_line` 由细主体和两个端帽组成。原型中使用 `body_shape = \"line\"`、`head_shape = \"cap\"` 和 `tail_shape = \"cap\"` 可得到同一轮廓。 用 `body_shape = \"line\"` 和 `head_shape = \"circle\"` 组合棒棒糖，无主体时选择圆头或菱形头即可组合成圆点或菱形。刻线或切口主体配平端，形成沿法向的短线。主体为块且三角头的宽度与主体相等时，组合得到 `arrow_flush` 的等宽轮廓。\n\n同一份平端块规格也能用于位点和切口。它覆盖可见区间，在 `pos` 处画居中的方块，或在每个已知切口边界的对应侧画方块。没有已知边界的切口不画方块。切口图例用一对错开的方块示意。位点和切口图层沿用各自列出的图符。\n\n每个部件可设置填色和轮廓色。图层固定或映射的 `fill` 和 `colour` 分别覆盖所有部件的对应通道。显式 `NA` 隐藏对应通道。分色部件共用外轮廓，各段外轮廓可以使用不同颜色。\n\n同一份棒棒糖规格把柄的起点放在可见区间或分段的中点、实际位点 `pos`，或每个已知切口边界。区间的柄连到特征轨道。位点和切口的柄长为图层尺寸的 1.5 倍。圆点和菱形的中心遵循同样的锚点规则。刻线使区间标在可见中点、位点标在 `pos`。\n\n默认的 `\"tick\"` 在 `cut_top` 处画一条短刻线。上链边界缺失时，它取 `cut_bottom`。设为 `shape = \"cut\"` 可分别标记两条链上已知的边界，上下链的刻线位于骨架两侧。图例中 `\"tick\"` 显示一笔，`\"cut\"` 显示两笔。`block` 在相应侧画方块，`point` 和 `diamond` 位于边界中心，`lollipop` 从边界向外伸出。如果两条链的边界均未知，默认的 `unknown_cut = \"site\"` 让 `\"tick\"` 和 `\"cut\"` 在识别位置 `pos` 画刻线。设为 `unknown_cut = \"error\"` 可要求边界必须已知。其余形状跳过未知边界。\n\n链方向可填 `\"+\"`、`\"-\"`、`\"+/-\"` 或 `\".\"`。一个 `\"+/-\"` 区间可以绘制两个箭头，仍对应同一条源记录。图例用统一大小示意图形。长度、方向和摆放位置以主图为准。[注释标签](geom_feature_label.html#api-geom_feature_label)随显示锚点放置。\n\n短区间保留所选形状。箭头的端部若放不进可见区间，默认的 `short_feature = \"shrink\"` 会缩短端部。若只想标出中点，可显式使用 `geom_feature(shape = \"point\")`，也可以用 `scale_shape_manual()` 把某一类别映射到 `\"point\"`。来源表和导出的位置都保留原区间的两个端点。",
       "example_intro": "先看区间、单个位点及切口两条链的边界。形状示例再用共线图、圆图和图例，对照自定义轮廓、具名分型，以及同一种块形在三类位置上的表现。",
       "examples": {
         "geom_feature": {
           "title": "按区间绘制注释",
-          "description": "把类型映射到填充，并把区间画成方块。"
+          "description": "先按颜色比较区间，再看圆图上两段各长三个碱基的注释。形状映射把一段画成箭头，把另一段的中点标成圆点。"
         },
         "geom_gene": {
           "title": "读出两个基因的方向",

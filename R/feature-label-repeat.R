@@ -103,7 +103,7 @@ ggchord_collect_feature_labels <- function(requests, input, target, geometry, la
     ggchord_stop("repeats = 'collect' requires bound circular interval labels with an inside or outside region")
   # Group by display instance and occupied physical lane. Include unlabelled
   # target intervals when checking adjacency, including labels from another layer.
-  shape <- geometry[geometry$.component %in% c("polygon", "point", "interval_extent"), , drop = FALSE]
+  shape <- geometry[geometry$.component %in% c("polygon", "point"), , drop = FALSE]
   owners <- shape[!duplicated(shape$source_row), , drop = FALSE]
   if (!nrow(owners)) return(requests)
   len <- unname(layout$sequence_reference$lens[owners$accver])

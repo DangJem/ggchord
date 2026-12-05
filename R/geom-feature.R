@@ -40,7 +40,7 @@ feature_geom <- ggproto(
                         body_style_explicit = character()) {
     boundary_colour <- boundary_colour %||% (data$colour[1L] %||% "black")
     component <- data$.component %||% rep("polygon", nrow(data))
-    polygons <- data[is.na(component) | component %in% c("polygon", "interval_marker"), , drop = FALSE]
+    polygons <- data[is.na(component) | component %in% "polygon", , drop = FALSE]
     boundaries <- data[component == "boundary", , drop = FALSE]
     points <- data[component == "point", , drop = FALSE]
     grobs <- list()
@@ -412,13 +412,11 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' sample of the same specification. A bidirectional `"arrow_triangle"`
 #' has two tips across the interval.
 #'
-#' On a closed plasmid, the ends of a short interval on an inside lane can
-#' merge into one stroke at the output size. For a visible solid fill, a small
-#' circle at the midpoint represents the entire interval on its assigned lane.
-#' A midpoint label's leader meets the edge of the circle facing the label.
-#' If the circle would overlap a neighbour, or the final fill is fully
-#' transparent or patterned, the interval keeps its usual outline. Its source
-#' coordinates are preserved.
+#' A short interval uses the shape selected for its layer or mapped group.
+#' A band or arrow can appear as a fine stroke when its displayed extent
+#' is narrower than one output pixel. Choose `shape = "point"` to draw
+#' a circle at the interval midpoint, or assign `"point"` to a group with
+#' [ggplot2::scale_shape_manual()]. The source interval retains its endpoints.
 #'
 #' Sites use `accver` and one-based `pos`. Their shapes are `"tick"` (the
 #' default), `"point"`, `"diamond"`, `"lollipop"` and `"block"`. A lollipop

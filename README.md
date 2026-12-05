@@ -49,7 +49,7 @@ Draw sequence comparisons in R and follow a region from a whole genome down to i
 
 <a href="man/figures/showcaseplasmid.png"><img src="man/figures/showcaseplasmid.png" alt="pETDuet-1 circular map with features, primers and cut-site labels" width="460"></a>
 
-On the pETDuet-1 map, a purple leader points to a primer arrow. A grey leader meets the outer edge of the backbone at a cut boundary. This dense view uses 139 enzyme observations. The [handbook figure](man/figures/completeduet.png) shows the same plasmid with 58 observations at a smaller size.
+On the pETDuet-1 map, a purple leader points to a primer arrow. A grey leader meets the outer edge of the backbone at a cut boundary. The two ATG annotations are 3 bp arrows. This dense view uses 139 enzyme observations. The [handbook figure](man/figures/completeduet.png) shows the same plasmid with 58 observations at a smaller size.
 
 <a id="alignment"></a>
 ### III · Alignment dot plots

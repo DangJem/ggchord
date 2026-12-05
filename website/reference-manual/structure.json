@@ -1390,7 +1390,7 @@
         "`fill, colour, alpha, linewidth, linetype`",
         "`group`"
       ],
-      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_feature(aes(fill = type), data = types, shape = \"block\") +\n  coord_collinear()",
+      "examples": "ggchord(one_seq) +\n  geom_seq() +\n  geom_feature(aes(fill = type), data = types, shape = \"block\") +\n  coord_collinear()\n\nring <- data.frame(accver = \"R\", length = 480L, topology = \"circular\")\nmarks <- data.frame(\n  accver = \"R\", start = c(55L, 295L), end = c(57L, 297L), strand = \"+\",\n  display = c(\"Interval\", \"Midpoint\")\n)\nggchord(ring) +\n  geom_seq(geometry = \"line\") +\n  geom_feature(\n    aes(shape = display), data = marks, fill = \"#368A85\", thickness = 3,\n    position = position_plasmid_inside()\n  ) +\n  scale_shape_manual(\n    name = \"Display\", values = c(Interval = \"arrow\", Midpoint = \"point\")\n  ) +\n  coord_circular() +\n  theme(legend.position = \"bottom\")",
       "related": [
         "geom_gene",
         "geom_primer",
@@ -1416,6 +1416,9 @@
       "example_fixtures": [
         "one_seq",
         "types"
+      ],
+      "example_packages": [
+        "ggplot2"
       ]
     },
     "geom_gene": {

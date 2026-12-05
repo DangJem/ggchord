@@ -247,7 +247,6 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   }
   draw_pos <- if (kind == "feature") feature_position$along else if (kind == "site" && !isTRUE(cut_anchor))
     ggchord_residue_center(pos) else pos
-  marker_rows <- target_geometry$source_row[target_geometry$.component %in% "interval_marker"]
   row_settings <- ggchord_label_row_settings(p$label_layout, kind, source, plot, layout)
   lapply(rows, function(i) {
     id <- ids[i]
@@ -283,9 +282,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       normal <- c(0, 1)
       tangent <- c(1, 0)
     }
-    # A midpoint marker has no painted arrow tip. Keep the biological anchor
-    # angle and let its leader meet the marker on the label-facing side.
-    tip_anchor <- kind == "feature" && anchor %in% c("head", "tail") && !matched[i] %in% marker_rows
+    tip_anchor <- kind == "feature" && anchor %in% c("head", "tail")
     if (tip_anchor && !is.null(target_geometry$.feature_tip)) {
       tip <- target_geometry[target_geometry$source_row == matched[i] &
         target_geometry$.feature_tip %in% anchor, c("x", "y"), drop = FALSE]
@@ -387,7 +384,7 @@ ggchord_label_hard_resources <- function(plot, layout, metrics) {
   protected_registry <- registry[setdiff(names(registry), background_ids)]
   # Reserve the full assigned lane around unresolved intervals. The marker
   # changes the ink and its attachment, not the space reserved for neighbours.
-  polygons <- ggchord_annotation_polygons(protected_registry, metrics, reserve_lane = TRUE)
+  polygons <- ggchord_annotation_polygons(protected_registry, metrics)
   for (site in layout$site_footprints) {
     site$x <- site$x / metrics[1L]
     site$y <- site$y / metrics[2L]
@@ -618,7 +615,7 @@ ggchord_label_owner_corridors <- function(plot, layout) {
     p <- layout$layer_geometry[[id]]$gene_poly
     if (!NROW(p) || !length(p$position_name)) return(NULL)
     p <- p[p$position_name %in% "plasmid_inside" &
-      p$.component %in% c("polygon", "point", "interval_extent"), , drop = FALSE]
+      p$.component %in% c("polygon", "point"), , drop = FALSE]
     if (!nrow(p)) return(NULL)
     stroke <- ggchord_outline_half_mm(layer, plot$mapping) * ggplot2::.pt * 25.4 / 96 *
       max(ggchord_annotation_metric(layout))
@@ -1076,9 +1073,6 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
       anchor_y = request$display[2L], source_row = 1L), own_polygons, FALSE, 1)
     owner_edge <- sqrt(attachment$anchor_x^2 + attachment$anchor_y^2)
   }
-  # Test text containment against visible ink. A reserved lane can set the
-  # spacing above without making an invisible surface available for text.
-  own_polygons <- Filter(function(d) !identical(d$.component[1L], "interval_extent"), own_polygons)
   rejected <- character()
   boundary_constraints <- character()
   tested <- boundary_hits <- 0L
@@ -1444,7 +1438,6 @@ ggchord_label_leader_geometry <- function(request, candidate, layout, resources)
         d$source_row <- 1L
         d
       })
-      polygons <- Filter(function(d) !identical(d$.component[1L], "interval_extent"), polygons)
       rooted <- ggchord_feature_label_attachment(data.frame(anchor_x = display[1L],
         anchor_y = display[2L], source_row = 1L), polygons, outward, 1)
       attachment <- c(rooted$anchor_x, rooted$anchor_y)

@@ -1,10 +1,10 @@
 {
-  "source_sha256": "3d45119c77689d5773c8f60a8cf721723293f0e6225041b14767d3560dc71798",
+  "source_sha256": "9ea73581deee5994bf76b00835a818eab9f5743b7bb5061e9596375a9ada1a7c",
   "blocks": {
     "0": {
-      "source_sha256": "ba26806e09cf890e8b805468c8e1d91c8e701489b8ed7c72adfd6a1e1cce3fe8",
+      "source_sha256": "293dd118125c713896e0341a37cd5e2a5042fe1a6a61a8241a0c88cf7a0727fd",
       "status": "reviewed",
-      "translation": "pTRIPZ 的 13,320 bp 圆周上挤着 33 条特征，有时名称比特征本身更难安放。找到圈外加粗的 tet operator 标签，沿着引线向内看，特征仍在内圈原有的区间上。\n"
+      "translation": "pTRIPZ 的 13,320 bp 圆周上挤着 33 条特征，有时名称比特征本身更难安放。找到圈外加粗的 tet operator 标签，沿着引线向内看，每个 tet operator 都在内圈占据一段 19 bp 的块形圆弧。即使标签移到圈外，短弧的两端仍对应原区间。\n"
     },
     "1": {
       "source_sha256": "90362ebc1e177aba38a52d238cc528986f95376ee629408d830893b92a2b6423",

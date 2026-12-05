@@ -552,7 +552,6 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     ggchord_link_body_positions(primary, plot)))
   primary$body_positions <- ggchord_rbind_fill(list(primary$body_positions,
     ggchord_body_position_records(plan, primary)))
-  primary <- ggchord_plasmid_interval_markers(primary, plot)
   primary$axis_ticks <- ggchord_space_axis_endpoints(primary)
   label_ids <- names(groups)[group_type == "domain_label"]
   if (length(label_ids))

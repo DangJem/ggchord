@@ -7,7 +7,7 @@ library(scales)
 # start/end are one-based and inclusive. Joined locations use segments.
 draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
                              overview = FALSE, outside_features = character(),
-                             feature_linewidth = 0.40) {
+                             feature_linewidth = 0.32) {
   sequence <- as_ggchord_seq(sequence, sequence_unit = "bp", topology = "circular")
   if (nrow(sequence) != 1L) stop("Select one reference for this map.")
   features <- as_ggchord_feature(features, sequence_unit = "bp", location = "interval")

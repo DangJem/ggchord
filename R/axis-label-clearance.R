@@ -141,7 +141,7 @@ ggchord_clear_circular_axis_text <- function(text, layout) {
     d <- owner$gene_poly
     if (!is.data.frame(d) || !nrow(d)) next
     keep <- if ('.component' %in% names(d)) is.na(d$.component) |
-      d$.component %in% c('polygon', 'interval_marker') else rep(TRUE, nrow(d))
+      d$.component %in% "polygon" else rep(TRUE, nrow(d))
     if ('feature_shape' %in% names(d)) keep <- keep & !d$feature_shape %in% 'capped_line'
     d <- d[keep & is.finite(d$x) & is.finite(d$y), , drop = FALSE]
     if (!nrow(d)) next
