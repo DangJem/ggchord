@@ -1,5 +1,5 @@
 {
-  "source_sha256": "bd5506cb87a55bbd10837dc1fb08cf1bb54bcd3d1fe79984cfbe2910d3750e16",
+  "source_sha256": "5b535f49c4efbac536b0b3d98eae845beb55b0261b669f4426f20f0a143e0041",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -959,7 +959,7 @@
         }
       ],
       "value": "一个 feature 图层；一条输入实体可以展开为多个几何片段，但保持实体 ID 与来源区间，不修改输入表。",
-      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。短区间保留所选形状。箭头的端部若放不进可见区间，默认的 `short_feature = \"shrink\"` 会缩短端部。若只想标出中点，可显式使用 `geom_feature(shape = \"point\")`，也可以用 `scale_shape_manual()` 把某一类别映射到 `\"point\"`。来源表和导出的位置都保留原区间的两个端点。\n\n特征图符以所显示首、末残基的中心为端点。若要填满这些残基的完整区间，可使用 `geom_seq_region()` 高亮区域。",
+      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。在圆形参考上，区间三角和菱形的两侧沿轨道渐收，直至相邻顶点。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。短区间保留所选形状。箭头的端部若放不进可见区间，默认的 `short_feature = \"shrink\"` 会缩短端部。若只想标出中点，可显式使用 `geom_feature(shape = \"point\")`，也可以用 `scale_shape_manual()` 把某一类别映射到 `\"point\"`。来源表和导出的位置都保留原区间的两个端点。\n\n特征图符以所显示首、末残基的中心为端点。若要填满这些残基的完整区间，可使用 `geom_seq_region()` 高亮区域。",
       "errors": "- 未知或矛盾参考、超出未裁剪完整参考的端点、无效分段来源。\n\n- 给某形状提供不适用的高级参数；非法 shape Scale 输出；厚度或头部尺寸非正。\n\n- 需要有向锚点或 unknown_strand=\"error\" 时缺少方向。",
       "roles": [
         "必需参考身份；默认使用同名规范列。",

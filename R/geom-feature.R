@@ -406,6 +406,9 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' - `"lollipop"`: a stem from the backbone to a round head at the midpoint
 #'   of the displayed interval or visible segment.
 #'
+#' On a circular reference, the flanks of an interval triangle or diamond
+#' taper along the track between their vertices.
+#'
 #' Use [shape_feature()] to set part dimensions, colours and short-interval
 #' behaviour. Use `shape_feature("prototype", ...)` to assemble an interval
 #' outline from its body, head and tail. A legend uses a representative

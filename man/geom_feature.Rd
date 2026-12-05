@@ -85,6 +85,9 @@ path. A standalone legend shows a straight sample of its outline.
 of the displayed interval or visible segment.
 }
 
+On a circular reference, the flanks of an interval triangle or diamond
+taper along the track between their vertices.
+
 Use \code{\link[=shape_feature]{shape_feature()}} to set part dimensions, colours and short-interval
 behaviour. Use \code{shape_feature("prototype", ...)} to assemble an interval
 outline from its body, head and tail. A legend uses a representative

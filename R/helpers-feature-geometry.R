@@ -115,11 +115,11 @@ ggchord_shape_block <- function(a_start, a_end, r0, width, n = 60L) {
   ))
 }
 
-ggchord_shape_wedge <- function(a_start, a_end, r0, width) {
-  list(list(
+ggchord_shape_wedge <- function(a_start, a_end, r0, width, curved = FALSE) {
+  ggchord_arrow_outline(
     angle = c(a_start, a_start, a_end),
-    radius = c(r0 + width / 2, r0 - width / 2, r0)
-  ))
+    radius = c(r0 + width / 2, r0 - width / 2, r0), curved = curved
+  )
 }
 
 # A circular arrow narrows along its track. Projecting only the shoulders
@@ -263,8 +263,9 @@ ggchord_interval_anchor_parts <- function(profile, start, end, center, width,
     height <- (profile$head_width %||% (width / normal_metric)) * normal_metric
     half <- height * ratio * .34 / radius
     if (span > 0) half <- min(span / 2, max(half, span * .22))
-    return(list(part(mid + c(-half, 0, half, 0),
-      center + c(0, .5, 0, -.5) * height, "head")))
+    diamond <- ggchord_arrow_outline(mid + c(-half, 0, half, 0),
+      center + c(0, .5, 0, -.5) * height, curved = isTRUE(ref$circle))[[1L]]
+    return(list(part(diamond$angle, diamond$radius, "head")))
   }
   head_radius <- if (!is.null(profile$head_width)) profile$head_width * normal_metric / 2 else
     width * if (shape == "lollipop") .58 else .5
@@ -324,16 +325,17 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
   }
   arrow_head_width <- arrow_head_width %||% 1
   if (identical(shape, "arrow_triangle")) {
+    curved <- isTRUE(ref$circle)
     if (draw_head && draw_start_head && bidirectional) {
       mid <- (a_start + a_end) / 2
       half <- width * arrow_head_width / 2
-      return(list(list(angle = c(a_start, mid, a_end, mid),
-        radius = c(r0, r0 + half, r0, r0 - half))))
+      return(ggchord_arrow_outline(c(a_start, mid, a_end, mid),
+        c(r0, r0 + half, r0, r0 - half), curved = curved))
     }
     if (draw_head)
-      return(ggchord_shape_wedge(a_start, a_end, r0, width * arrow_head_width))
+      return(ggchord_shape_wedge(a_start, a_end, r0, width * arrow_head_width, curved))
     if (draw_start_head)
-      return(ggchord_shape_wedge(a_end, a_start, r0, width * arrow_head_width))
+      return(ggchord_shape_wedge(a_end, a_start, r0, width * arrow_head_width, curved))
     return(ggchord_shape_block(a_start, a_end, r0, width))
   }
   if (shape %in% ggchord_midpoint_shapes) {

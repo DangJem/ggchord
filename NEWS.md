@@ -1,5 +1,8 @@
 # ggchord 0.50.0 (development)
 
+- Circular interval triangles and diamonds taper along their track. Their
+  outline edges now follow the circular projection between vertices.
+
 - Loading ggchord now makes the original ggplot2 `aes()` available. Map a
   layer with `aes(colour = accver)` directly after `library(ggchord)`.
 
