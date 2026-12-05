@@ -16,4 +16,4 @@ Only A → B has a supplied row. B → A and both self-comparisons are empty. A 
 
 ## Move between the matrix and its data {#readout}
 
-The [full matrix with cell counts](case-dotplot.md) prints the number of records in each cell. A reference sequence gives the letter at a position on its own axis. To see which bases align or where a gap occurs within an HSP, use the alignment columns for that match. Its endpoints alone do not record that information. See [residue positions](residue-positions.md).
+The [full matrix with cell counts](case-dotplot.md) labels each cell with its number of plotted word matches. Its count table lists HSPs separately. A reference sequence gives the letter at a position on its own axis. To see which bases align or where a gap occurs within an HSP, use the alignment columns for that match. Its endpoints alone do not record that information. See [residue positions](residue-positions.md).

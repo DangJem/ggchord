@@ -1,5 +1,5 @@
 {
-  "source_sha256": "60509ef8cde63a593ed4729148782b3e56d9e0235f3b690e18713ddb028d2155",
+  "source_sha256": "86000af9850b1c04d629f616e1148c25d2c78562028e1dd6976636356005df68",
   "blocks": {
     "0": {
       "source_sha256": "d8d4ea3698b1d78156b12e8d8fd5201a78e8a1c56734e6716e81e328fdd03e7f",
@@ -52,9 +52,9 @@
       "translation": "拿两段仙人掌 DNA，各用一扇五个字母宽的小窗从头滑到尾。两扇窗里出现相同的词，就用 `geom_dotplot_point()` 在两个起点的交叉处画一个点。同一个词在两条序列上各出现两次，就会产生四个点。相邻的匹配会连成对角线，重复和偶然相同的词则可能散落在线外。把窗口加长，完全匹配的条件也就更严格。Dotter 采用了相关的思路，为每对位置周围的窗口计算相似度。[Dotter 论文](https://pubmed.ncbi.nlm.nih.gov/8566757/)\n"
     },
     "12": {
-      "source_sha256": "abc8f482fd63171de3bf19080074b436c974b612722ef078c4f8752f05c31d82",
+      "source_sha256": "494b06c828ee0f909c626b5613427df574ca9cb8a7c86dc72a6c8e879a101537",
       "status": "reviewed",
-      "translation": "这两段仙人掌属序列 AF191659.1 和 AF191658.1 来自随包提供的 Biopython 教学比对。先移除比对空位，得到每条原始序列各自的位置。下面只比较记录中的正向序列，共得到 3,572 对完全相同的五字母词。[比对数据来源](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)\n"
+      "translation": "这两段仙人掌属序列 AF191659.1 和 AF191658.1 来自随包提供的 Biopython 教学比对。先移除比对空位，得到每条原始序列各自的位置。下面只比较记录中的正向序列，共得到 3,572 对完全相同的五字母词。点的颜色与下方图例指出这个匹配词的第一个字母。[比对数据来源](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)\n"
     },
     "14": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",

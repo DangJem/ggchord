@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7f94d178acd2fcde1c6a5dcfd7af13cf19597fce83f3ee5ae066dcec89779c7d",
+  "source_sha256": "14e04c0d1ffc36071f609a20f66da70a514167d8d3e3f35d2e8ed382fe2ea221",
   "strings": {
     "hero/title": {
       "source_sha256": "d8e4f4495c03286ef18d463414f6e3f6a7ea4a5bb5cc2b36cb796d5650c86936",
@@ -57,9 +57,9 @@
       "translation": "pETDuet-1 质粒"
     },
     "figure_titles/homedotplot": {
-      "source_sha256": "cc54ead07db89048c9bb3f973263a6f29475b0b2cd9724a57118ef5b2a11e915",
+      "source_sha256": "a60df67b92e268cfc196f572e8d69bf77d7d8d638473b56907ce56d4cbf960ff",
       "status": "reviewed",
-      "translation": "两段仙人掌序列的共同短词"
+      "translation": "四参考序列短词匹配矩阵"
     },
     "figure_titles/homefusion": {
       "source_sha256": "2bc6f2f1529c484fde428fedb8ee8d5a77bf2feb4ad66b25c58e3a6b2babf0a1",
@@ -92,9 +92,9 @@
       "translation": "序列比对点图"
     },
     "modules/2/purpose": {
-      "source_sha256": "f7d3b5b605a9e4c637e02f832c0912dfb82ff426458b0258db0077364de61d47",
+      "source_sha256": "6d12b209e0f8e4f6e26cbe274260967bb333edb427e7f09918baceda051df936",
       "status": "reviewed",
-      "translation": "查看两段仙人掌序列的短词匹配，或比较全基因组尺度的比对线段。"
+      "translation": "比较四条参考序列间的共同短词与比对区间。"
     },
     "modules/3/title": {
       "source_sha256": "383bf6010be40ff367e47e827a80780107dc23a52dc81b7ff1d5519eb10716f8",

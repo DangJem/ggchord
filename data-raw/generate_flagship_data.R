@@ -48,6 +48,31 @@ dotplot_hsp <- read_blast(dotplot_input) |>
   mutate(.source_file = dotplot_input, source_hsp_id = paste0("all-pairs-HSP-", .source_line))
 dotplot_pair_counts <- dotplot_hsp |>
   count(qaccver, saccver, name = "HSP")
+# Sample start positions on a fixed ruler for the static four-reference figure.
+dotplot_fasta <- file.path("examples/fasta", paste0(flagship_sequences$accver, ".fna"))
+dotplot_words <- bind_rows(lapply(seq_along(dotplot_fasta), function(i) {
+  fasta <- readLines(dotplot_fasta[i], warn = FALSE)
+  id <- flagship_sequences$accver[i]
+  stopifnot(sub(" .*", "", substring(fasta[1], 2L)) == id)
+  letters <- paste0(fasta[-1L], collapse = "")
+  stopifnot(nchar(letters) == flagship_sequences$length[i])
+  pos <- seq_len(nchar(letters) - 8L)
+  tibble(accver = id, pos = pos, word = substring(letters, pos, pos + 8L),
+         on_grid = (pos - 1L) %% 40L == 0L)
+})) |>
+  filter(grepl("^[ACGT]{9}$", word))
+query <- transmute(dotplot_words, qaccver = accver, qpos = pos, word, on_grid)
+subject <- transmute(dotplot_words, saccver = accver, spos = pos, word, on_grid)
+# Keep a real pair when either start lies on the sampling grid. The second
+# join excludes pairs already drawn by the first, making both axes symmetric.
+dotplot_points <- bind_rows(
+  inner_join(filter(query, on_grid), subject, by = "word", relationship = "many-to-many"),
+  inner_join(filter(query, !on_grid), filter(subject, on_grid), by = "word",
+             relationship = "many-to-many")
+) |>
+  select(qaccver, qpos, saccver, spos) |>
+  arrange(qaccver, qpos, saccver, spos)
+dotplot_point_counts <- count(dotplot_points, qaccver, saccver, name = "dots")
 dotplot_gap <- 4000
 dotplot_frames <- flagship_sequences |>
   mutate(offset = c(0, head(cumsum(length + dotplot_gap), -1L)),
@@ -56,6 +81,7 @@ dotplot_cells <- tidyr::expand_grid(
   qaccver = flagship_sequences$accver, saccver = flagship_sequences$accver
 ) |>
   inner_join(dotplot_pair_counts, by = c("qaccver", "saccver"), unmatched = "error") |>
+  inner_join(dotplot_point_counts, by = c("qaccver", "saccver"), unmatched = "error") |>
   left_join(dotplot_frames |>
     transmute(qaccver = accver, x = min, xmax = max), by = "qaccver") |>
   left_join(dotplot_frames |>
@@ -64,7 +90,7 @@ dotplot_cells <- tidyr::expand_grid(
     label = paste(HSP, "HSP"))
 
 flagship_dotplot_example <- list(seq_data = flagship_sequences,
-  links = dotplot_hsp, cell_labels = dotplot_cells, pair_counts = dotplot_pair_counts,
+  word_matches = dotplot_points, links = dotplot_hsp, cell_labels = dotplot_cells, pair_counts = dotplot_pair_counts,
   axis_gap = dotplot_gap)
 fusion_orientation <- setNames(rep(1, nrow(flagship_sequences)), flagship_sequences$accver)
 fusion_display_hsp <- flagship_hsp |>
@@ -117,11 +143,11 @@ if (fusion_base_cds$strand == "-") {
   fusion_base_string <- paste0(chartr("ACGTRYMKSWBDHVN", "TGCAYRKMSWVHDBN",
     rev(strsplit(fusion_base_string, "", fixed = TRUE)[[1]])), collapse = "")
 }
-fusion_base_cells <- as_ggchord_alignment(setNames(fusion_base_string, fusion_base_cds$feature_id),
+fusion_base_cells <- alignment_cells(as_ggchord_alignment(setNames(fusion_base_string, fusion_base_cds$feature_id),
   "DNA", source_data = data.frame(accver = fusion_base_cds$feature_id,
     source_accver = fusion_base_cds$accver,
     start = if (fusion_base_cds$strand == "+") fusion_base_start else fusion_base_end,
-    strand = fusion_base_cds$strand, sequence = fusion_base_genome$sequence))
+    strand = fusion_base_cds$strand, sequence = fusion_base_genome$sequence)))
 fusion_focus_regions <- bind_rows(
   flagship_windows |> mutate(source_panel = "center", detail_panel = "zoom"),
   data.frame(accver = fusion_base_cds$accver, start = fusion_base_start, end = fusion_base_end,
@@ -202,7 +228,7 @@ for (name in c("flagship_comparison_example", "flagship_dotplot_example",
   stopifnot(file.copy(temporary, destination, overwrite = TRUE))
   unlink(temporary)
 }
-inputs <- c("data/genome_comparison_example.rda", dotplot_input, "R/sysdata.rda",
+inputs <- c("data/genome_comparison_example.rda", dotplot_input, dotplot_fasta, "R/sysdata.rda",
   paste0("data/", objects, ".rda"))
 write.table(data.frame(file = inputs, md5 = unname(tools::md5sum(inputs))),
   "data-raw/flagship-data-sources.tsv", sep = "\t", quote = FALSE, row.names = FALSE)

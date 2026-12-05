@@ -17,6 +17,10 @@ The homepage circular preview uses the complete pETDuet-1 figure at its original
 
 ### All sixteen dotplot comparisons / 点图的十六次比对
 
+The flagship, homepage and README use the same four-reference matrix. The static `flagship_dotplot_example$word_matches` table preserves real starts of identical forward nine-letter windows in the original FASTA files. Pairs are retained when either start lies on the display grid at 1, 41, 81 and so on. The preparation script records all four FASTA checksums in `data-raw/flagship-data-sources.tsv`. Its 40,960 points and the independent alignment intervals have separate legends.
+
+旗舰图、首页与 README 使用同一组四条参考。静态表 `flagship_dotplot_example$word_matches` 保留四份原始 FASTA 正向序列中相同九字母窗口的真实起点。任一端落在 1、41、81 等抽样位置时收录该位置对。制表脚本将四份 FASTA 的校验值记在 `data-raw/flagship-data-sources.tsv`。40,960 个匹配点与独立报告的比对线段各有自己的图例。
+
 The dotplot compares the four FASTA records in `examples/fasta/` in both directions and against themselves. `data-raw/prepare-dotplot-alignments.sh` runs BLASTN 2.16.0+ with the megablast task on each ordered pair. The 78 rows of the unfiltered, standard twelve-column output are preserved in `data-raw/dotplot-all-pairs.tsv` (SHA-256 `ecd89c11444011e9ef08c492819a47419fb3075b884919e9e2be6da759ea6d8b`). Each plotted segment keeps its source line. Run `data-raw/generate_flagship_data.R` to rebuild the packaged table. The original six archived comparisons remain the source for the other figures. All 32 archived HSPs reproduce their coordinates, length, identity and score. One MT118296.1 → OQ646790.1 record reports 126 gap openings in the new run and 128 in the archive.
 
 点图对 `examples/fasta/` 的四份 FASTA 分别做正向、反向和自身比对。脚本 `data-raw/prepare-dotplot-alignments.sh` 用 BLASTN 2.16.0+ 的 megablast 模式运行十六个有序组合。标准十二列输出原样保存为 `data-raw/dotplot-all-pairs.tsv`，共 78 条。每条线段可以追溯到这张原表的行号。随包表由 `data-raw/generate_flagship_data.R` 生成。其他图继续使用原来归档的六次比对。归档的 32 条 HSP 在本次重算中的端点、长度、一致性及得分均吻合。MT118296.1 → OQ646790.1 有一条记录的缺口开启数在新输出中为 126，在归档中为 128。
@@ -133,6 +137,6 @@ No new third-party code or visual assets were copied.
 
 ### Exact word matches in Opuntia / 仙人掌属序列的短词匹配
 
-The homepage dot plot and the word-match figure in the case both run `website/examples/dotplot-word-matches.R`. The first two records in the bundled Biopython Opuntia alignment, AF191659.1 and AF191658.1, contribute 894 and 896 source bases after gap removal. The plot locates all 3,572 pairs of matching five-letter starts on the recorded forward strands. [Original teaching alignment](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)
+The short-sequence tutorial runs `website/examples/dotplot-word-matches.R`. The first two records in the bundled Biopython Opuntia alignment, AF191659.1 and AF191658.1, contribute 894 and 896 source bases after gap removal. The plot locates all 3,572 pairs of matching five-letter starts on the recorded forward strands. [Original teaching alignment](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)
 
-首页点图和案例中的短词匹配图共用 `website/examples/dotplot-word-matches.R`。随包 Biopython 仙人掌属比对的前两条记录为 AF191659.1 和 AF191658.1，移除空位后分别有 894 和 896 个来源碱基。图中标出了两条记录正向序列中五字母词完全相同的全部 3,572 对起点。[原始教学比对](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)
+短序列点图教程使用 `website/examples/dotplot-word-matches.R`。随包 Biopython 仙人掌属比对的前两条记录为 AF191659.1 和 AF191658.1，移除空位后分别有 894 和 896 个来源碱基。图中标出了两条记录正向序列中五字母词完全相同的全部 3,572 对起点。[原始教学比对](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)

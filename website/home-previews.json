@@ -94,15 +94,14 @@
     "dpi": 160,
     "file": "man/figures/homedotplot.png",
     "full": "flagdotplot",
-    "source": "Matching five-letter word starts in two Opuntia fragments from the bundled Biopython alignment (AF191659.1 and AF191658.1). The case page reproduces the same 3,572 points alongside the four-reference HSP matrix.",
+    "source": "The same 40,960 sampled forward word matches and 78 reported HSPs as the complete four-reference matrix. The axes retain the four original reference lengths.",
     "preview_box": [
       0,
       0,
       1040,
       832
     ],
-    "full_example": "dotplot-word-matches",
-    "sha256": "2c6e4f0a7cd31649af151db3296f1f6db53687385b1fe6a20931cac687b92ac4"
+    "sha256": "92e75c4c5db962648490854dda30ebdc03df3f5739dc8dc99ce47bd7cc45b5e9"
   },
   {
     "id": "homefusion",

@@ -46,7 +46,7 @@
       "en": "pETDuet-1 plasmid"
     },
     "homedotplot": {
-      "en": "Words shared by two cactus sequences"
+      "en": "Four-reference word-match matrix"
     },
     "homefusion": {
       "en": "From overview to nucleotides"
@@ -86,7 +86,7 @@
         "en": "Alignment dot plots"
       },
       "purpose": {
-        "en": "Find shared words in two cactus sequences and compare whole-genome alignment segments."
+        "en": "Compare shared words and alignment intervals across four references."
       },
       "figures": [
         "homedotplot"

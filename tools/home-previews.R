@@ -25,9 +25,14 @@ home_sankey <- home_relationship("sankey",
   coord_sankey(fit = "labels", clip = "off") +
   theme(plot.margin = margin(13, 10, 12, 10))
 home_circular <- flagship_cases$circular$map
-home_dotplot <- local({
-  plot <- source("website/examples/dotplot-word-matches.R", local = TRUE)$value
-  plot + home_theme + theme(axis.title = element_text(size = 11), axis.text = element_text(size = 10))
+home_dotplot <- with(flagship_cases$dotplot, {
+  overview +
+    scale_x_continuous("Query sequence", breaks = centres, labels = sequences$accver) +
+    scale_y_continuous("Subject sequence", breaks = centres, labels = sequences$accver) +
+    theme(axis.text = element_text(size = 8.5), axis.title = element_text(size = 10),
+      axis.text.y.left = element_text(size = 8.5, face = "plain"),
+      legend.title = element_text(size = 8.5), legend.text = element_text(size = 8),
+      legend.spacing.x = grid::unit(1, "mm"), legend.key.width = grid::unit(3, "mm"))
 })
 home_fusion <- with(flagship_cases$fusion, {
   compact_areas <- areas

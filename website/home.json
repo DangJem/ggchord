@@ -57,8 +57,8 @@
       "en": "pETDuet-1 plasmid"
     },
     "homedotplot": {
-      "zh": "两段仙人掌序列的共同短词",
-      "en": "Words shared by two cactus sequences"
+      "zh": "四参考序列短词匹配矩阵",
+      "en": "Four-reference word-match matrix"
     },
     "homefusion": {
       "zh": "从总览到局部碱基",
@@ -104,8 +104,8 @@
         "en": "Alignment dot plots"
       },
       "purpose": {
-        "zh": "查看两段仙人掌序列的短词匹配，或比较全基因组尺度的比对线段。",
-        "en": "Find shared words in two cactus sequences and compare whole-genome alignment segments."
+        "zh": "比较四条参考序列间的共同短词与比对区间。",
+        "en": "Compare shared words and alignment intervals across four references."
       },
       "figures": [
         "homedotplot"

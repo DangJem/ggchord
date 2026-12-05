@@ -22,7 +22,7 @@ To explain a falling segment, compare [source strand and displayed axis directio
 
 Slide a window five letters wide along each of two cactus DNA fragments. Wherever the two windows spell the same word, plot their starting positions with `geom_dotplot_point()`. A word that occurs twice in each fragment contributes four dots. Neighbouring matches form a diagonal, while repeats and chance matches scatter dots away from it. A longer word makes an exact match more selective. Dotter takes a related approach by scoring a window around each position pair. [Dotter paper](https://pubmed.ncbi.nlm.nih.gov/8566757/)
 
-The two Opuntia fragments AF191659.1 and AF191658.1 come from the bundled Biopython teaching alignment. Removing alignment gaps restores the position on each original sequence. This example compares the recorded forward strands and finds 3,572 pairs of identical five-letter words. [Source alignment](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)
+The two Opuntia fragments AF191659.1 and AF191658.1 come from the bundled Biopython teaching alignment. Removing alignment gaps restores the position on each original sequence. This example compares the recorded forward strands and finds 3,572 pairs of identical five-letter words. The point colour and its legend identify the first letter of the matching word. [Source alignment](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)
 
 {{example:dotplot-word-matches}}
 

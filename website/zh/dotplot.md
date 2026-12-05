@@ -22,7 +22,7 @@
 
 拿两段仙人掌 DNA，各用一扇五个字母宽的小窗从头滑到尾。两扇窗里出现相同的词，就用 `geom_dotplot_point()` 在两个起点的交叉处画一个点。同一个词在两条序列上各出现两次，就会产生四个点。相邻的匹配会连成对角线，重复和偶然相同的词则可能散落在线外。把窗口加长，完全匹配的条件也就更严格。Dotter 采用了相关的思路，为每对位置周围的窗口计算相似度。[Dotter 论文](https://pubmed.ncbi.nlm.nih.gov/8566757/)
 
-这两段仙人掌属序列 AF191659.1 和 AF191658.1 来自随包提供的 Biopython 教学比对。先移除比对空位，得到每条原始序列各自的位置。下面只比较记录中的正向序列，共得到 3,572 对完全相同的五字母词。[比对数据来源](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)
+这两段仙人掌属序列 AF191659.1 和 AF191658.1 来自随包提供的 Biopython 教学比对。先移除比对空位，得到每条原始序列各自的位置。下面只比较记录中的正向序列，共得到 3,572 对完全相同的五字母词。点的颜色与下方图例指出这个匹配词的第一个字母。[比对数据来源](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)
 
 {{example:dotplot-word-matches}}
 

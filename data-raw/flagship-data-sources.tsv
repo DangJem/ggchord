@@ -1,6 +1,10 @@
 file	md5
 data/genome_comparison_example.rda	80b11232c8ddb56d5a05611c58b3a4b3
 data-raw/dotplot-all-pairs.tsv	01d0558ce5ad71dd5c984a15cf1d3699
+examples/fasta/MT108731.1.fna	0d7e7e4f1b574e2381e5b99cb835e52b
+examples/fasta/MT118296.1.fna	4723d1991b3e4449de7a95f07edea2d0
+examples/fasta/OQ646790.1.fna	47caf109f2c04123a856d4586135c95d
+examples/fasta/OR222515.1.fna	b9e81a1e195557400fa47777c5744062
 R/sysdata.rda	eaa3dd1bb984b7259c687233c12a5e39
 data/plasmid_example_pSB1C3.rda	5049e67116a4b81b6aa5f0508473bede
 data/plasmid_example_pUC19.rda	2cc5ab71943b4349da972913f0fde834

@@ -1,43 +1,35 @@
-What does a genome match when you compare it with each of the other three, or with itself? Choose the query on the horizontal axis and its subject on the vertical axis. Four choices on either axis give sixteen cells. One segment represents one reported local alignment (HSP). The number in the corner counts every HSP, including segments that overlap. To practise reading one segment, [follow its two endpoints](dotplot.md#draw).
+Pick a reference on the horizontal query axis and one on the vertical subject axis. Inside their rectangle, a dot marks the start of an identical nine-letter word in both forward sequences. A line marks a reported local alignment, or HSP. The sixteen rectangles compare the same four references in all ordered pairs, including each reference against itself.
 
-## Keep one row for each alignment {#inputs}
+## Two observations with different meanings {#inputs}
 
-We compared the four bundled FASTA records in all sixteen query–subject combinations with BLASTN 2.16.0+ (megablast). The 78 reported alignments and their endpoints are already in `flagship_dotplot_example$links`. Its `cell_labels` table gives the count in each cell and where to print it for the 4,000 bp plotting gap. Recalculate these positions if you change reference order or gap size.
+The four complete FASTA records underpin the points. The table `flagship_dotplot_example$word_matches` retains a matching pair when either start is at position 1, 41, 81 and so on, on its own sequence. Each pair appears once. Applying the same sampling rule to both axes keeps the point counts symmetric and the image readable. The 40,960 retained pairs include 25,308 between different references.
 
-Use the reference lengths to set both axis ranges and the original HSP table for the segments. The geometries use each pair of ordered intervals and their strands. Identity supplies colour and alignment length supplies line width.
+The second table, `flagship_dotplot_example$links`, contains the original 78 HSPs from the sixteen archived comparisons. These intervals and their identity values were reported by BLASTN. The longest HSP between different references spans 24,856 bp; 27 of the 65 cross-reference HSPs span less than 1,000 bp. A local alignment and a short exact word answer different questions about the same two sequences.
 
 {{snippet:case-dotplot:inputs}}
 
-Here is the layer that converts the table to visible evidence. Each original row yields one segment. Its colour and width can vary independently even when two segments overlap in one cell.
+Blue-green points are shaded by the number of displayed word matches in their own 1 kb by 1 kb square. A darker patch contains more nearby starts. The warm line scale shows the percentage of identical letters within each reported HSP. Read the two legends independently. A plot made only of reported segments will have a different texture, as illustrated in the [MUMmer tutorial](https://mummer4.github.io/tutorial/tutorial.html).
 
 {{snippet:case-dotplot:drawing}}
 
 <a id="small-example"></a>
 
-## Place the cell counts and reference ticks {#layers}
+## Read the counts and the two rulers {#layers}
 
-A genome has its own numbering, starting at 1. Here the four references share one axis. We leave a 4,000 bp plotting gap after each block so its endpoint is easy to distinguish from the start of the next reference. The code places ticks at the first and last base and centres the accession over its own block.
+The horizontal and vertical rulers both preserve reference lengths. The 4,000 bp spaces separate references on the page. Each corner label counts the plotted word starts in that rectangle. The count includes dots hidden underneath other marks when the figure is reduced.
 
 {{snippet:case-dotplot:axes}}
 
-Read the four counts for the first two references. Two rows in this table compare a reference with itself. The other two swap query and subject. Each count comes from its own run.
+Look at the first two references. Exchanging the axes gives 2,624 matching word starts in both directions. The independent alignment runs reported seven HSPs in one direction and eight in the other.
 
 {{step:case-dotplot:pair-count}}
 
 <a id="reading"></a>
 
-MT108731.1 as query against MT118296.1 gives seven HSPs. Swapping their roles gives eight, so copying the first cell across the diagonal would miss an alignment. Each of the four self-comparisons includes a full-length, 100% identity line. Where a sequence also matches another part of itself, its diagonal cell contains additional shorter segments.
-
 ## Complete code and figure {#map}
 
-Run the complete code in a fresh R session with ggchord 0.50.0. The figure shown below uses a 13 × 12 in canvas at 144 dpi.
+The code uses the plotting tables bundled with the development version of ggchord and a 13 × 12 in canvas. The [step-by-step tutorial](dotplot.md#words) shows how two much shorter cactus sequences yield a dot at each pair of matching word starts.
 
 {{example:case-dotplot}}
 
-## Compare a dense word-match plot {#words}
-
-The matrix contains 65 HSPs outside its diagonal cells. The longest of these spans 24,856 bp, and 27 span fewer than 1,000 bp. At whole-genome scale those short segments occupy very few pixels. The four full-length self-matches are much easier to see. A segment view like the one produced by mummerplot shows the extents of reported alignments. [MUMmer tutorial](https://mummer4.github.io/tutorial/tutorial.html)
-
-For a closer look at individual matches, compare two short Opuntia records from the bundled Biopython alignment. Each of the 3,572 dots below marks the start of the same five-letter word on both forward strands. The long diagonal and its scattered neighbours are visible together. The two figures use distinct data sets and units of evidence. [Read the word-matching example](dotplot.md#words)
-
-{{example:dotplot-word-matches}}
+<a id="words"></a>
