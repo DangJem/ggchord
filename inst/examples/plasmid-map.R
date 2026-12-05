@@ -112,7 +112,7 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
   }
 
   if (NROW(sites)) {
-    # Use an input-row key to bind grouped labels when the file has no IDs.
+    # Keep each contributing record identifiable when the file has no IDs.
     if (is.null(sites$site_id)) sites$site_id <- paste0("row-", seq_len(nrow(sites)))
     if (is.null(sites$enzyme)) sites$enzyme <- sites$label
     if (is.null(sites$enzyme)) stop("Supply an enzyme or label for each cut.")
@@ -125,6 +125,9 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
       filter(!is.na(cut_boundary)) |>
       group_by(accver, cut_boundary) |>
       summarise(
+        across(any_of("pos"), first),
+        cut_top = first(cut_top),
+        cut_bottom = first(cut_bottom),
         enzymes = paste(unique(enzyme), collapse = " – "),
         source_members = list(site_id),
         site_id = first(site_id),
@@ -137,9 +140,8 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
       )
     # @section cut-layers
     p <- p +
-      geom_restriction_site(data = sites, id = "cuts", size = 1, colour = "#383535") +
       geom_site_label(
-        aes(label = label), data = site_labels, anchor_layer = "cuts",
+        aes(label = label), data = site_labels, anchor_layer = NULL, id = "cut_labels",
         size = 3, colour = "#383535",
         segment_colour = "#8A8177", segment_linewidth = 0.19,
         label_layout = layout_label_repel(
