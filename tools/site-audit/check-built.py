@@ -702,6 +702,10 @@ def main():
             for dl in styled(main_content,'reference-arguments','dl'):
                 for term,definition in zip(dl.findall('dt'),dl.findall('dd')):
                     keys = {text(node) for node in styled(term,'argument-anchor','code')}
+                    descriptions = {
+                        line: block for block in styled(definition,'argument-description')
+                        for line in styled(block,'argument-contract','span')
+                    }
                     for line in styled(definition,'argument-contract','span'):
                         for name in line.get('data-functions','').split():
                             for key in line.get('data-parameters','').split():
@@ -713,7 +717,8 @@ def main():
                                         and line.get('data-format') == matching[0]['format'],
                                         rel+': missing input form or incorrect default for '+name+' '+key)
                                 if key != '...':
-                                    printed = text(definition) if not text(line).strip() else text(line)
+                                    in_prose = len(matching) == 1 and 'default' in matching[0].get('in_prose', [])
+                                    printed = text(descriptions[line]) if in_prose and line in descriptions else text(line)
                                     printed_default = value or ('无默认值' if lang=='zh' else 'No default')
                                     require(printed_default in printed, rel+': default missing from the readable text for '+name+' '+key)
                                 defaults[name,key] = value
