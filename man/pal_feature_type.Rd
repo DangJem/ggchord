@@ -7,11 +7,15 @@
 pal_feature_type(types)
 }
 \arguments{
-\item{types}{Feature type names.}
+\item{types}{Feature type names in the spelling used by the input data.}
 }
 \value{
-Named colours in the requested order. Unknown types have stable colours.
+One colour per distinct, nonmissing name, in first appearance
+order. Names retain their input spelling.
 }
 \description{
-Genomic feature type palette
+Preset lookup ignores letter case, so source labels such as \code{"CDS"}
+and \code{"tRNA"} match the \code{"cds"} and \code{"trna"} keys in \code{\link[=pal_plasmid]{pal_plasmid()}}.
+Other names get a stable colour from their spelling. Use the \code{type}
+column of \code{\link[=find_common_features]{find_common_features()}} directly.
 }

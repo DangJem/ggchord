@@ -7,19 +7,32 @@ chord_palette_discrete <- c(
 
 #' Generate a default categorical palette
 #'
-#' Returns a colour-vision-friendly discrete palette. Larger palettes use a
-#' qualitative HCL palette rather than interpolating through muddy midpoints.
-#' @param n Number of colors requested
-#' @return A character vector of \code{n} colors
+#' Up to eight categories use a colour-vision-friendly set. Larger requests
+#' use the qualitative Dark 3 HCL palette. When that palette starts repeating
+#' RGB values, the generator also varies lightness and chroma. With many
+#' categories, use labels or panels to keep similar colours distinguishable.
+#' @param n Number of colours requested, a nonnegative whole number.
+#' @return A character vector of \code{n} colours.
 #' @export
 pal_ggchord <- function(n) {
-  if (n <= 0) {
-    character(0)
-  } else if (n <= length(chord_palette_discrete)) {
-    chord_palette_discrete[seq_len(n)]
-  } else {
-    grDevices::hcl.colors(n, palette = "Dark 3")
+  if (length(n) != 1L || !is.numeric(n) || !is.finite(n) || n < 0 || n != floor(n))
+    ggchord_stop("pal_ggchord(): n must be a nonnegative whole number")
+  if (n <= length(chord_palette_discrete)) return(chord_palette_discrete[seq_len(n)])
+  colours <- grDevices::hcl.colors(n, palette = "Dark 3")
+  if (!anyDuplicated(colours)) return(colours)
+  # At RGB precision a single HCL ring eventually repeats. Incommensurate
+  # steps spread neighbouring classes across hue, chroma and lightness.
+  i <- seq_len(n) - 1
+  colours <- grDevices::hcl(h = (i * 137.507764) %% 360,
+    c = 38 + 28 * ((i * sqrt(3)) %% 1), l = 44 + 32 * ((i * sqrt(2)) %% 1))
+  repeated <- duplicated(colours)
+  if (any(repeated) && n <= 2^24) {
+    # An odd stride visits every 24-bit RGB value once. The first n
+    # candidates therefore contain enough unused codes to fill the repeats.
+    candidates <- sprintf("#%06X", as.integer(((i + 1) * 0x9E3779) %% 2^24))
+    colours[repeated] <- head(setdiff(candidates, colours), sum(repeated))
   }
+  colours
 }
 
 chord_default_palette <- pal_ggchord

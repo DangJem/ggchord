@@ -43,8 +43,9 @@ One row per interval, ready for \code{\link[=geom_feature]{geom_feature()}} and
 \code{\link[=geom_feature_label]{geom_feature_label()}}. The leading columns are \code{accver}, \code{start}, \code{end},
 \code{strand}, \code{label}, \code{type} and \code{feature_id}. Coordinates are one-based and
 inclusive. The \code{segments} list-column preserves individual spans of a
-joined or origin-crossing interval. Source colours, shape hints and
-match evidence follow the plotting columns.
+joined or origin-crossing interval. Pass \code{type} directly to
+\code{\link[=pal_feature_type]{pal_feature_type()}} for the type colour. \code{feature_color} holds the
+record colour when available. Shape hints and match evidence follow.
 }
 \description{
 Searches the built-in common-feature database (or a compatible custom

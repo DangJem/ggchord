@@ -54,7 +54,8 @@ scale_fill_strand <- function(name = waiver(), ..., aesthetics = "fill") {
 #' Known feature types use the plasmid palette. Other type names receive a
 #' colour derived from their spelling, so their colours remain stable when
 #' filtering data or adding types. Missing types use the scale's `na.value`.
-#' Type names are case-sensitive. Distinct names can share a colour.
+#' Built-in types match regardless of case. The legend keeps the source
+#' spelling. Distinct names can share a colour.
 #' For files that already assign colours to individual features, map the
 #' colour column to `fill` and use [ggplot2::scale_fill_identity()].
 #' @inheritParams scale_colour_sequence
@@ -80,22 +81,33 @@ ggchord_feature_type_palette <- function(self, n) {
 }
 
 #' Genomic feature type palette
-#' @param types Feature type names.
-#' @return Named colours in the requested order. Unknown types have stable colours.
+#'
+#' Preset lookup ignores letter case, so source labels such as `"CDS"`
+#' and `"tRNA"` match the `"cds"` and `"trna"` keys in [pal_plasmid()].
+#' Other names get a stable colour from their spelling. Use the `type`
+#' column of [find_common_features()] directly.
+#' @param types Feature type names in the spelling used by the input data.
+#' @return One colour per distinct, nonmissing name, in first appearance
+#'   order. Names retain their input spelling.
 #' @export
 pal_feature_type <- function(types) {
   keys <- unique(as.character(types[!is.na(types)]))
   palette <- pal_plasmid()
-  extra <- setdiff(keys, names(palette))
+  values <- unname(palette[chartr("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", keys)])
+  extra <- keys[is.na(values)]
   if (length(extra)) {
-    hue <- vapply(enc2utf8(extra), function(key) {
+    hashes <- vapply(enc2utf8(extra), function(key) {
       hash <- 0
-      for (code in utf8ToInt(key)) hash <- (hash * 31 + code) %% 360
-      hash
+      for (code in utf8ToInt(key)) hash <- (hash * 131 + code) %% 2147483647
+      (hash * 48271) %% 2147483647
     }, numeric(1))
-    palette[extra] <- grDevices::hcl(h = hue, c = 52, l = 62)
+    # Vary lightness and chroma as well as hue for large custom vocabularies.
+    values[is.na(values)] <- grDevices::hcl(
+      h = hashes %% 360, c = 42 + floor(hashes / 360) %% 24,
+      l = 50 + floor(hashes / 8640) %% 22
+    )
   }
-  palette[keys]
+  setNames(values, keys)
 }
 
 #' Colour ribbons by percentage identity

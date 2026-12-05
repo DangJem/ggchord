@@ -7,12 +7,14 @@
 pal_ggchord(n)
 }
 \arguments{
-\item{n}{Number of colors requested}
+\item{n}{Number of colours requested, a nonnegative whole number.}
 }
 \value{
-A character vector of \code{n} colors
+A character vector of \code{n} colours.
 }
 \description{
-Returns a colour-vision-friendly discrete palette. Larger palettes use a
-qualitative HCL palette rather than interpolating through muddy midpoints.
+Up to eight categories use a colour-vision-friendly set. Larger requests
+use the qualitative Dark 3 HCL palette. When that palette starts repeating
+RGB values, the generator also varies lightness and chroma. With many
+categories, use labels or panels to keep similar colours distinguishable.
 }

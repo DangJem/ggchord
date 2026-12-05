@@ -692,8 +692,9 @@ ggchord_empty_common_features <- function() {
 #'   [geom_feature_label()]. The leading columns are `accver`, `start`, `end`,
 #'   `strand`, `label`, `type` and `feature_id`. Coordinates are one-based and
 #'   inclusive. The `segments` list-column preserves individual spans of a
-#'   joined or origin-crossing interval. Source colours, shape hints and
-#'   match evidence follow the plotting columns.
+#'   joined or origin-crossing interval. Pass `type` directly to
+#'   [pal_feature_type()] for the type colour. `feature_color` holds the
+#'   record colour when available. Shape hints and match evidence follow.
 #' @seealso \code{\link{ggchord_data_contract}}
 #' @export
 #' @param genetic_code Code identifier for protein matching. Protein mode

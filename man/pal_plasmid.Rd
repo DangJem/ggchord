@@ -7,11 +7,13 @@
 pal_plasmid()
 }
 \value{
-A named vector of preset colours.
+A colour vector named by lowercase feature keys.
 }
 \description{
-The ggchord plasmid palette includes common feature type names and
-display roles such as \code{"reporter"}. Use \code{\link[=pal_feature_type]{pal_feature_type()}} to resolve
-additional names. To keep colours already specified by individual
-records, map their colour column to fill and use \code{\link[ggplot2:scale_fill_identity]{ggplot2::scale_fill_identity()}}.
+This dictionary uses lowercase keys for annotation types and display roles
+such as \code{"reporter"}. Related types can share a colour. For names from an
+annotation table, \code{\link[=pal_feature_type]{pal_feature_type()}} matches presets regardless of case
+and preserves the input spelling. It also assigns colours to custom types.
+To use a record's own colour, map its colour column to fill and add
+\code{\link[ggplot2:scale_fill_identity]{ggplot2::scale_fill_identity()}}.
 }

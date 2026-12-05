@@ -140,24 +140,35 @@ scale_feature_shape_manual <- function(..., values, name = "Feature",
 
 #' Plasmid feature colours
 #'
-#' The ggchord plasmid palette includes common feature type names and
-#' display roles such as `"reporter"`. Use [pal_feature_type()] to resolve
-#' additional names. To keep colours already specified by individual
-#' records, map their colour column to fill and use [ggplot2::scale_fill_identity()].
-#' @return A named vector of preset colours.
+#' This dictionary uses lowercase keys for annotation types and display roles
+#' such as `"reporter"`. Related types can share a colour. For names from an
+#' annotation table, [pal_feature_type()] matches presets regardless of case
+#' and preserves the input spelling. It also assigns colours to custom types.
+#' To use a record's own colour, map its colour column to fill and add
+#' [ggplot2::scale_fill_identity()].
+#' @return A colour vector named by lowercase feature keys.
 #' @export
 pal_plasmid <- function() {
   c(
-    CDS="#993366", gene="#993366", resistance_gene="#CCFFCC",
+    cds="#993366", gene="#993366", resistance_gene="#CCFFCC",
     selection_marker="#CCFFCC", reporter="#05FD14",
     peptide="#CC99B2", tag="#CC99B2",
     promoter="#FFFFFF", rep_origin="#FFFF00", replication_origin="#FFFF00",
     ori="#FFFF00", origin="#FFFF00", primer_bind="#A020F0",
     primer="#A020F0", terminator="#FFFFFF", enhancer="#FFFFFF",
     protein_bind="#31849B", binding_site="#31849B", operator="#31849B",
-    RBS="#A6ACB3", polyA_signal="#A6ACB3", poly_a_signal="#A6ACB3",
-    regulatory="#A6ACB3", LTR="#FFE4C4", repeat_region="#FFE4C4",
-    misc_RNA="#00CCFF", MCS="#99CCFF", misc_feature="#A6ACB3"
+    rbs="#A6ACB3", polya_signal="#A6ACB3", poly_a_signal="#A6ACB3",
+    regulatory="#A6ACB3", ltr="#FFE4C4", repeat_region="#FFE4C4",
+    misc_rna="#00CCFF", mcs="#99CCFF", misc_feature="#A6ACB3",
+    exon="#B87396", intron="#AAB3C3",
+    "5'utr"="#8EBEE0", five_prime_utr="#8EBEE0",
+    "3'utr"="#74ABBF", three_prime_utr="#74ABBF",
+    trna="#60BDAA", rrna="#43A6A1", ncrna="#85BCA8", mrna="#76A8C7",
+    sig_peptide="#C49CB1", propeptide="#BB86A2", mat_peptide="#B37799",
+    orit="#E5B655", misc_recomb="#D59768", mobile_element="#C79768",
+    misc_signal="#A6ACB3", ribosome_binding_site="#A6ACB3",
+    polya_site="#BBBDC9", stem_loop="#8CAA83",
+    misc_binding="#49899A", source="#D3D5D7"
   )
 }
 
@@ -209,10 +220,9 @@ ggchord_contrast_colour <- function(fill) {
 
 #' @noRd
 scale_feature_fill_plasmid <- function(..., limits = NULL) {
-  values <- pal_plasmid()
-  if (is.null(limits)) limits <- names(values)
-  out <- scale_fill_manual(
-    ..., values=values, limits=limits, aesthetics="feature_fill", na.value="#B8BDC3"
+  out <- discrete_scale(
+    aesthetics = "feature_fill", palette = ggchord_feature_type_palette,
+    ..., limits = limits, na.value = "#B8BDC3"
   )
   attr(out,"ggchord_scale_priority") <- 1L
   out
