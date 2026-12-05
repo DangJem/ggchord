@@ -387,3 +387,100 @@
     }
   });
 })();
+
+// Some desktop systems keep native overlay scrollbars hidden at rest even
+// after applying scrollbar-color. Add a draggable thumb only on those systems.
+(() => {
+  if (!('ResizeObserver' in window) || !('IntersectionObserver' in window) ||
+      !matchMedia('(any-pointer:fine)').matches || matchMedia('(forced-colors:active)').matches) return;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:-100px;width:40px;height:40px;overflow:scroll;visibility:hidden';
+  document.body.append(probe);
+  const overlay = probe.offsetWidth === probe.clientWidth;
+  probe.remove();
+  if (!overlay) return;
+
+  const root = document.scrollingElement;
+  const ports = [root, ...document.querySelectorAll(
+    '.chapter-nav,.page-nav,.rail-links,main pre,.table-scroll,.data-output,.site-nav-menu,' +
+    '.navbar-collapse,.search-panel,.search-results,.figure-canvas'
+  )];
+  const visible = new Set([root]);
+  const thumbs = new Map();
+  let frame = 0;
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+  function makeThumb(port, vertical) {
+    const thumb = document.createElement('div');
+    thumb.className = 'scroll-position-hint';
+    thumb.setAttribute('aria-hidden', 'true');
+    (port.closest('dialog,.site-nav-item,.navbar') || document.body).append(thumb);
+    const axis = vertical ? 'clientY' : 'clientX';
+    const position = vertical ? 'scrollTop' : 'scrollLeft';
+    let drag;
+    thumb.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      drag = {start: event[axis], offset: port[position], ratio: thumb.scrollRatio};
+      thumb.setPointerCapture(event.pointerId);
+    });
+    thumb.addEventListener('pointermove', event => {
+      if (drag) port[position] = drag.offset + (event[axis] - drag.start) * drag.ratio;
+    });
+    thumb.addEventListener('lostpointercapture', () => { drag = null; });
+    return thumb;
+  }
+  function update() {
+    frame = 0;
+    for (const port of visible) {
+      const rect = port === root ? {top:0,left:0} : port.getBoundingClientRect();
+      const style = getComputedStyle(port);
+      const bars = thumbs.get(port) || {};
+      thumbs.set(port,bars);
+      for (const vertical of [true,false]) {
+        const axis = vertical ? 'y' : 'x';
+        const span = vertical ? port.clientHeight : port.clientWidth;
+        const range = (vertical ? port.scrollHeight : port.scrollWidth) - span;
+        const overflow = vertical ? style.overflowY : style.overflowX;
+        if (range <= 0 || span <= 0 || (port !== root && !['auto','scroll'].includes(overflow))) {
+          if (bars[axis]) bars[axis].hidden = true;
+          continue;
+        }
+        const thumb = bars[axis] ||= makeThumb(port,vertical);
+        const length = Math.min(span,Math.max(24,span * span / (span + range)));
+        const offset = (vertical ? port.scrollTop : port.scrollLeft) / range * (span - length);
+        thumb.scrollRatio = range / Math.max(1,span - length);
+        const left = rect.left + port.clientLeft + (vertical ? port.clientWidth - 10 : offset);
+        const top = rect.top + port.clientTop + (vertical ? offset : port.clientHeight - 10);
+        thumb.hidden = false;
+        thumb.style.cssText = 'left:'+left+'px;top:'+top+'px;width:'+(vertical?10:length)+
+          'px;height:'+(vertical?length:10)+'px';
+        thumb.classList.toggle('is-active',port !== root && port.matches(':hover,:focus-within'));
+      }
+    }
+  }
+  const visibility = new IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) {
+      if (isIntersecting) visible.add(target);
+      else {
+        visible.delete(target);
+        for (const thumb of Object.values(thumbs.get(target) || {})) thumb.hidden = true;
+      }
+    }
+    schedule();
+  });
+  const sizes = new ResizeObserver(schedule);
+  for (const port of ports) {
+    if (port !== root) visibility.observe(port);
+    sizes.observe(port);
+  }
+  // Menus, examples and search results may change their overflow without
+  // changing the outer dimensions of the scrollport.
+  document.addEventListener('scroll',schedule,{capture:true,passive:true});
+  for (const event of ['toggle','input','pointerover','pointerout','focusin','focusout','load'])
+    document.addEventListener(event,schedule,true);
+  addEventListener('resize',schedule);
+  document.fonts?.ready.then(schedule);
+  schedule();
+})();

@@ -31,6 +31,41 @@
   --nav-gallery-tint:#3b3423; --nav-gallery-hover:#56472b; --nav-gallery-edge:#e7c476;
   --nav-reference-tint:#353145; --nav-reference-hover:#4c4261; --nav-reference-edge:#cec0ea;
 }
+/* Keep overflowing regions discoverable without adding bars to content that fits. */
+:root {
+  --scroll-idle:color-mix(in srgb,var(--text-muted) 52%,transparent);
+  --scroll-track:color-mix(in srgb,var(--text-muted) 9%,transparent);
+  --scroll-active:var(--text-muted)
+}
+@media (forced-colors:none) {
+  @supports not selector(::-webkit-scrollbar) {
+    * {scrollbar-color:var(--scroll-idle) var(--scroll-track)}
+    :where(.chapter-nav,.page-nav,.rail-links,pre,.table-scroll,.data-output,.site-nav-menu,
+      .navbar-collapse,.search-panel,.search-results,.figure-canvas):is(:hover,:focus-within,:active) {
+      scrollbar-color:var(--scroll-active) var(--scroll-track)
+    }
+  }
+  @supports selector(::-webkit-scrollbar) {
+    /* Explicit dimensions enable classic, draggable scrollbars on macOS. */
+    ::-webkit-scrollbar {width:10px;height:10px}
+    ::-webkit-scrollbar-track,::-webkit-scrollbar-corner {background:var(--scroll-track)}
+    ::-webkit-scrollbar-thumb {
+      background:var(--scroll-idle);background-clip:padding-box;
+      border:2px solid transparent;border-radius:8px
+    }
+    :is(.chapter-nav,.page-nav,.rail-links,pre,.table-scroll,.data-output,.site-nav-menu,
+      .navbar-collapse,.search-panel,.search-results,.figure-canvas):is(:hover,:focus-within)::-webkit-scrollbar-thumb,
+    ::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active {
+      background-color:var(--scroll-active)
+    }
+  }
+  .scroll-position-hint {
+    position:fixed;z-index:1;touch-action:none;border:2px solid transparent;
+    border-radius:8px;background:var(--scroll-idle);background-clip:padding-box
+  }
+  .scroll-position-hint:is(.is-active,:hover,:active) {background-color:var(--scroll-active)}
+}
+@media print,(forced-colors:active) {.scroll-position-hint {display:none!important}}
 * {box-sizing:border-box}
 html {scroll-padding-top:calc(var(--header-height) + 24px)}
 body {padding-top:calc(var(--header-height) + 22px);background:var(--surface-canvas);color:var(--text-main);font:17px/1.8 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
@@ -130,7 +165,7 @@ body:not([data-page=index]) > .container {max-width:var(--desktop-width);margin-
 .chapter-nav,.page-nav {
   position:sticky;top:calc(var(--header-height) + 16px);grid-row:1;min-width:0;
   max-height:calc(100dvh - var(--header-height) - 32px);overflow:auto;overscroll-behavior:contain;
-  scrollbar-width:thin;padding:6px 4px 16px;margin:0;line-height:1.4;font-size:.92rem
+  padding:6px 4px 16px;margin:0;line-height:1.4;font-size:.92rem
 }
 .chapter-nav {grid-column:1}
 .page-nav {grid-column:2;border-inline-start:1px solid var(--color-rule);padding-inline-start:.75rem}
@@ -235,7 +270,7 @@ main .code-panel > pre {margin:0;padding:.45rem .85rem .75rem;border:0;border-ra
 .lesson-goal,.lesson-check,.lesson-objective {padding:16px 20px;border-left:3px solid var(--color-brand);background:var(--surface-soft);margin-block:24px}
 .lesson-intro {font-size:1.08rem;color:var(--text-strong)}
 /* Tables scroll independently. Data values and IDs are never truncated. */
-.table-scroll,.data-output {max-width:100%;overflow-x:auto;margin-block:24px;scrollbar-width:thin}
+.table-scroll,.data-output {max-width:100%;overflow-x:auto;margin-block:24px}
 main table {display:table;width:auto;font-size:.94rem;line-height:1.65;border-collapse:collapse;margin:0}
 main th {text-align:left;background:var(--surface-soft);color:var(--text-strong);font-weight:650}
 main td,main th {padding:11px 12px;vertical-align:top;border-bottom:1px solid var(--color-rule);overflow-wrap:normal}
