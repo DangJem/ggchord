@@ -2,4 +2,4 @@
 
 ## 本页已迁移 {#moved}
 
-[单序列圆图旗舰案例](case-circular.md)
+[pUC19 教学图](case-circular.md)

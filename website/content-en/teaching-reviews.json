@@ -2688,10 +2688,10 @@
       "en": "Identity HSP segments on independent native axes"
     }
   },
-  "geom_alignment_segment": {
+  "geom_dotplot_segment": {
     "level": "L2",
-    "page": "dotplot-start",
-    "anchor": "dotplot",
+    "page": "dotplot",
+    "anchor": "draw",
     "reason": "Runnable source-backed example, endpoint/source semantics and explicit support matrix; no all-parameter guarantee",
     "modes": "Dotplot",
     "parameters": [],
@@ -2699,7 +2699,7 @@
       "en": "Draw complete HSP endpoints"
     },
     "alias_of": "",
-    "case": "dotplot-start",
+    "case": "case-dotplot",
     "scope": "Native endpoints and per-coordinate explicit support contract",
     "modes_localized": {
       "en": "Identity HSP segments on independent native axes"
@@ -3303,6 +3303,23 @@
     "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
     "modes_localized": {
       "en": "Existing DNA, RNA or amino-acid alignment columns and source positions"
+    }
+  },
+  "geom_dotplot_point": {
+    "level": "L2",
+    "page": "dotplot",
+    "anchor": "words",
+    "reason": "Runnable source-backed example, endpoint/source semantics and explicit support matrix; no all-parameter guarantee",
+    "modes": "Dotplot",
+    "parameters": [],
+    "purpose": {
+      "en": "Mark a matching pair of positions"
+    },
+    "alias_of": "",
+    "case": "case-dotplot",
+    "scope": "One observation gives one position on each source axis",
+    "modes_localized": {
+      "en": "Position pairs on independent native axes"
     }
   }
 }

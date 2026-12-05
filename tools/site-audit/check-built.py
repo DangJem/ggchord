@@ -325,7 +325,7 @@ def main():
     previews = {row['id']:row for row in read(WEB/'home-previews.json')}
     full_cases = {row['id']:row['page'] for row in read(WEB/'manual-figures.json')}
     example_cases = {p['canonical_path']:MARKER.findall((WEB/'en'/(p['slug']+'.md')).read_text())
-                     for p in pages.values() if p['kind']=='case' and p['slug'].startswith('case-')}
+                     for p in pages.values() if p['canonical_path'] in {full_cases[row['full']] for row in previews.values()}}
     flex = read(WEB/'flexible-parameters.json')
     parameters = read(site/'parameter-directory.json')
     formals = {(r['api'],r['parameter']):r for r in parameters}
@@ -1016,11 +1016,12 @@ def main():
                         continue
                     case = full_cases[previews[key]['full']]
                     ids = example_cases.get(case,[])
+                    expected_figure = previews[key].get('full_example', ids[0] if len(ids)==1 else case.removesuffix('.html'))
                     anchor = links_to_figure[0]
                     require(case_links[0].get('href')==anchor.get('data-code-url')==case and
                             text(case_links[0])==(home['figure_titles'][key][lang] if len(keys)>1 else item['title'][lang]) and
-                            anchor.get('aria-label')==home['figure_labels']['full'][lang]+' ('+home['figure_titles'][key][lang]+')' and len(ids)==1 and
-                            destination(rel,anchor.get('href',''))==('assets/handbook/'+ids[0]+'.png',''),
+                            anchor.get('aria-label')==home['figure_labels']['full'][lang]+' ('+home['figure_titles'][key][lang]+')' and expected_figure in ids and
+                            destination(rel,anchor.get('href',''))==('assets/handbook/'+expected_figure+'.png',''),
                             rel+': homepage expanded image does not match case script for '+key)
                     title = home['figure_titles'][key][lang]
                     img = anchor.find('.//img')
@@ -1039,9 +1040,10 @@ def main():
                     linked_cases.append(case)
                     case_plots = example_cases[case]
                     images = [destination(rel,img.get('src','')) for img in card.iter('img')]
-                    require(images==[('assets/handbook/'+key+'.png','') for key in case_plots],
+                    primary = case_plots[0] if len(case_plots)==1 else case.removesuffix('.html')
+                    require(primary in case_plots and images==[('assets/handbook/'+primary+'.png','')],
                             rel+': gallery thumbnail differs from the complete example '+case)
-            require(previews_here==['map-duet'] and
+            require(previews_here==['case-circular'] and
                     len(linked_cases)==len(set(linked_cases))==7 and set(linked_cases)==set(example_cases),
                     rel+': missing one of the seven public figure families')
         require(not re.search(r'\{\{(?:example:|snippet:|step:|preview:|case-gallery|manualhome|flagships:)',text(main_content)),

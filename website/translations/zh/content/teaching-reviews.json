@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9ed7058d3c7119f7d3bec4b8f92a536b1c00b9a0d5c81491bf16c391f3b9b9dd",
+  "source_sha256": "7c32e1ea1fcc3c6ec6b5fcf129fc5583c5538b7becf70268dcff7809c173320d",
   "strings": {
     "aes/purpose": {
       "source_sha256": "1f18c58a24dc5b5d92f428e8b94f76bcf54aabd45fae0856bb2f6a246a5e247d",
@@ -1311,12 +1311,12 @@
       "status": "reviewed",
       "translation": "独立原生轴上的identity HSP线段"
     },
-    "geom_alignment_segment/purpose": {
+    "geom_dotplot_segment/purpose": {
       "source_sha256": "175afc899090cc8ee183805ac371ad289f4f3ca1f69fce105be2e7091a5fd644",
       "status": "reviewed",
       "translation": "绘制HSP完整端点"
     },
-    "geom_alignment_segment/modes_localized": {
+    "geom_dotplot_segment/modes_localized": {
       "source_sha256": "486436e2e69a46006bda229b2fb7768660cce4d6140f2edb384e3493c4ea8777",
       "status": "reviewed",
       "translation": "独立原生轴上的identity HSP线段"
@@ -1600,6 +1600,16 @@
       "source_sha256": "7e2a0d7557194847ec8396c2bedf0cda3857ea93c7d2afda5571219ed28142c7",
       "status": "reviewed",
       "translation": "已有 DNA、RNA 或氨基酸比对的列与来源位置"
+    },
+    "geom_dotplot_point/purpose": {
+      "source_sha256": "d8a9298ddcbe6bf88da0d6d5ff9a673589309d0e83defb9fec59f9ce0a0d61be",
+      "status": "reviewed",
+      "translation": "标出匹配位置对"
+    },
+    "geom_dotplot_point/modes_localized": {
+      "source_sha256": "af402bec14357cb5782405021d5bc6154212b1425078a5cf2688f2a3767c3eb8",
+      "status": "reviewed",
+      "translation": "独立来源轴上的成对位置"
     }
   }
 }

@@ -2,7 +2,7 @@
 
 ## 第一次读质粒图，从哪张开始？ {#start}
 
-建议从 [pUC19](case-circular.md) 开始，练习在一个圆上找到特征箭头、序列刻度和外侧标签。接下来可以看 [pSB1C3](plasmid-psb.md)，了解怎样添加单独记录的引物，也可以看 [pTRIPZ](plasmid-tripz.md)，试着从圈外的名称找回它在拥挤轨道上标注的特征。
+[pETDuet-1 旗舰图](plasmid-duet.md)同时标出二十条特征、五条引物记录和 54 个切口位置。若想先读一张简图，可以从 [pUC19](case-circular.md) 开始，练习在一个圆上找到特征箭头、序列刻度和外侧标签。接下来可以看 [pSB1C3](plasmid-psb.md)，了解怎样添加单独记录的引物，也可以看 [pTRIPZ](plasmid-tripz.md)，试着从圈外的名称找回它在拥挤轨道上标注的特征。
 
 ## 按参考质粒查找 {#inputs}
 

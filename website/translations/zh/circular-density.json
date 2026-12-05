@@ -1,5 +1,5 @@
 {
-  "source_sha256": "71169e11113024787271a355bd6b0624fb25ddf0c7f6ca0ee573998cfc55e0dd",
+  "source_sha256": "ad905f3d36639c37046489627381da3c3ca9ca32fbfdfdcc7205d5e2603b7089",
   "blocks": {
     "0": {
       "source_sha256": "a55f449562db6b20c9e93a314c697d51aab7a3ec64634cff53f4c8507e832cc2",
@@ -47,9 +47,9 @@
       "translation": "检查最宽标签、到骨架的间隔及圈内相邻通道之间的空间。按目标设备尺寸运行 `diagnose_ggchord()`，可查找未放下的注释。先追踪所属对象，再调整标签优先级、允许区域或画布。直接缩放截图会沿用原有排版；设备、字体或尺寸改变时需重新测量原图。\n"
     },
     "11": {
-      "source_sha256": "e55a800a10d21f3f5a1f000eb80028e5c577c238da2977063b95f31ed092ee81",
+      "source_sha256": "c8bc81b33d5bddca52c38269ebd4b59a10a86c3355d7b34094f192c1de4d61db",
       "status": "reviewed",
-      "translation": "可以在[十三张质粒图谱](plasmid-catalog.md)中比较另一条参考，或按[输出指南](output.md)保存当前图形。\n"
+      "translation": "在 [pETDuet-1 旗舰图](plasmid-duet.md)上，从顶部的引物标签和切口标签找到各自的标记。还可以在[十三张质粒图谱](plasmid-catalog.md)中比较另一条参考，或按[输出指南](output.md)保存当前图形。\n"
     }
   }
 }

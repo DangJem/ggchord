@@ -18,6 +18,6 @@ Next, [read feature intervals across the origin](circular-intervals.md).
 
 ## Flagship figures {#flagships}
 
-Open the plasmid directory and choose pUC19. Find the origin, pick a gene arrow and follow it to its name. Then choose a larger or more densely annotated circle and try the same reading sequence.
+Open the [pETDuet-1 flagship](plasmid-duet.md). Near the top of the ring, follow a purple primer label and a grey cut label back to their marks. For a first exercise with fewer annotations, try [pUC19](case-circular.md).
 
 {{flagships:circular}}

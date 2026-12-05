@@ -2,4 +2,4 @@
 
 ## This page has moved {#moved}
 
-[Circular map flagship case](case-circular.md)
+[Reading a densely labelled map](circular-density.md)

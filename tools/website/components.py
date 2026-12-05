@@ -98,7 +98,7 @@ def manual_home(lang, base):
     def picture(key, show_caption):
         row = previews[key]
         case = complete_figures[row['full']]['page']
-        complete = case_figure(case.removesuffix('.html'))
+        complete = case_figure(case.removesuffix('.html'), row.get('full_example'))
         title = content['figure_titles'][key][lang]
         width = round(row['width'] * row['dpi'])
         height = round(row['height'] * row['dpi'])

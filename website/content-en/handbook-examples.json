@@ -354,7 +354,8 @@
     "caption": {
       "en": "pUC19 · 9 features and 33 labelled cut positions"
     },
-    "background": "#FFFCF5"
+    "background": "#FFFCF5",
+    "preview_page": "case-circular"
   },
   "map-pbr": {
     "kind": "plot",
@@ -816,5 +817,15 @@
     "caption": {
       "en": "Two windows of A. The last window has a larger cut mark and its name on the negative side."
     }
+  },
+  "dotplot-word-matches": {
+    "kind": "plot",
+    "width": 7,
+    "height": 6,
+    "dpi": 144,
+    "caption": {
+      "en": "Matching five-letter words in two Opuntia fragments. Each dot locates one pair of starts."
+    },
+    "preview_page": "dotplot"
   }
 }

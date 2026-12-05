@@ -392,7 +392,8 @@
       "zh": "pUC19 · 9 个特征，33 个有标签的切割位置",
       "en": "pUC19 · 9 features and 33 labelled cut positions"
     },
-    "background": "#FFFCF5"
+    "background": "#FFFCF5",
+    "preview_page": "case-circular"
   },
   "map-pbr": {
     "kind": "plot",
@@ -906,5 +907,16 @@
       "zh": "A 的两个窗口。后一个窗口的截断记号更大，名称在骨架负侧。",
       "en": "Two windows of A. The last window has a larger cut mark and its name on the negative side."
     }
+  },
+  "dotplot-word-matches": {
+    "kind": "plot",
+    "width": 7,
+    "height": 6,
+    "dpi": 144,
+    "caption": {
+      "zh": "两段仙人掌属序列中的五字母词匹配；每个点定位一对起点。",
+      "en": "Matching five-letter words in two Opuntia fragments. Each dot locates one pair of starts."
+    },
+    "preview_page": "dotplot"
   }
 }

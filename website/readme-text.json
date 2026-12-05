@@ -96,8 +96,8 @@
     "en": "Four-genome Collinear flagship with strand-separated genes and cross-row ribbons"
   },
   "circular-caption": {
-    "zh": "pETDuet-1 密集图在环内标出特征和引物，在环外标注酶名与切点坐标。",
-    "en": "The dense pETDuet-1 map shows features and primers inside the backbone, with labelled cut positions around the perimeter."
+    "zh": "在 pETDuet-1 圆图上，挑一个紫色引物标签或灰色切口标签，沿线找回它的标记。这张密集图使用 139 条酶观测。[手册中的圆图](man/figures/completeduet.png)选用其中 58 条，以较小画幅展示同一质粒。",
+    "en": "On pETDuet-1, follow a purple primer label or a grey cut label back to its mark. This dense view uses 139 enzyme observations. The [handbook figure](man/figures/completeduet.png) shows the same plasmid with 58 observations at a smaller size."
   },
   "circular-alt": {
     "zh": "pETDuet-1 圆图，含特征、引物和酶切位点标签",

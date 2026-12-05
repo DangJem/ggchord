@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c5c2abd8b42eaa9cf53c7e62b08c454823aea136ac5c426bed24d80007d8598d",
+  "source_sha256": "c655b440309fa2a582982960f6ebe69be562554d192d2bff53ec526d59ba715a",
   "blocks": {
     "0": {
       "source_sha256": "d3cf952417cecd2e7b8032715a27f6c401e2019335157c2ee7c2ac22b1046382",
@@ -42,9 +42,9 @@
       "translation": "## 旗舰图 {#flagships}\n"
     },
     "10": {
-      "source_sha256": "fa17a65f6fdbd613c2b2de9b633f45f33990d497817c5f8198c709874c8817c6",
+      "source_sha256": "6c50aa12c96f4a5371dbdda1a5e97cbe39145b9990b4f3020384a715372a95cd",
       "status": "reviewed",
-      "translation": "打开质粒图目录，选择 pUC19。在圆图上找到原点，再挑一个基因箭头，顺着它找到名称。随后换一张更大或注释更密的圆图，试着按相同的顺序阅读。\n"
+      "translation": "打开 [pETDuet-1 旗舰图](plasmid-duet.md)。在圆顶附近，各选一个紫色引物标签和一个灰色切口标签，沿线找回它们各自的标记。初次练习也可以选注释较少的 [pUC19](case-circular.md)。\n"
     }
   }
 }

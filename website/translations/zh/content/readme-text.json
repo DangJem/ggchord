@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7ef6376fa5af4afa57a5ddf247d687ef4c3e1774bfdfb5bafc348a59d3161818",
+  "source_sha256": "b34c0c3a8869089be403c7c380520e3fd6181c1cf447765290faa335934a6f0e",
   "strings": {
     "title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -122,9 +122,9 @@
       "translation": "四条基因组的共线性旗舰：分链基因与跨行连接带"
     },
     "circular-caption": {
-      "source_sha256": "6392bc8e54e243d9d50c37e897170a19a2ea4346587a0ab145c7fa916115c9c6",
+      "source_sha256": "c76a7b6506003dc785e477fc6affeb74c65d88daa0bfb2446ead7f60b1545609",
       "status": "reviewed",
-      "translation": "pETDuet-1 密集图在环内标出特征和引物，在环外标注酶名与切点坐标。"
+      "translation": "在 pETDuet-1 圆图上，挑一个紫色引物标签或灰色切口标签，沿线找回它的标记。这张密集图使用 139 条酶观测。[手册中的圆图](man/figures/completeduet.png)选用其中 58 条，以较小画幅展示同一质粒。"
     },
     "circular-alt": {
       "source_sha256": "4c942ae361eeb9c365570cdcc09d9a702949d854f586dd193c7f2472906ea115",

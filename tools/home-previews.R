@@ -24,19 +24,10 @@ home_sankey <- home_relationship("sankey",
   layout_sequences(column_gap = 58, row_gap = 5) +
   coord_sankey(fit = "labels", clip = "off") +
   theme(plot.margin = margin(13, 10, 12, 10))
-home_circular <- with(flagship_cases$circular, {
-  source("inst/examples/plasmid-map.R", local = TRUE)
-  draw_plasmid_map(reference$seq_data, reference$features, overview = TRUE) + home_theme
-})
-# Coordinates in the inter-sequence gaps have no source bases. Centre each accession on its own span.
-home_dotplot <- with(flagship_cases$dotplot, {
-  overview +
-    scale_x_continuous(breaks = centres, labels = sequences$accver, guide = guide_axis(angle = 0)) +
-    scale_y_continuous(breaks = centres, labels = sequences$accver) +
-    labs(x = "Query sequence", y = "Subject sequence") +
-    home_theme + theme(axis.title = element_text(size = 11), axis.text = element_text(size = 10),
-      axis.text.y.left = element_text(face = "plain"),
-      panel.grid.major = element_blank())
+home_circular <- flagship_cases$circular$map
+home_dotplot <- local({
+  plot <- source("website/examples/dotplot-word-matches.R", local = TRUE)$value
+  plot + home_theme + theme(axis.title = element_text(size = 11), axis.text = element_text(size = 10))
 })
 home_fusion <- with(flagship_cases$fusion, {
   compact_areas <- areas

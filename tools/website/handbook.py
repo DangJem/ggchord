@@ -183,11 +183,13 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
     return EXAMPLE.sub(example, text)
 
 
-def case_figure(page):
+def case_figure(page, example=None):
     examples = EXAMPLE.findall((WEB / 'en' / (page + '.md')).read_text())
-    if len(examples) != 1:
-        raise ValueError(f'{page}: expected one complete figure')
-    return examples[0]
+    if example is None:
+        example = examples[0] if len(examples) == 1 else page
+    if example not in examples:
+        raise ValueError(f'{page}: missing complete example {example}')
+    return example
 
 
 def case_gallery(lang, base):
@@ -199,9 +201,10 @@ def case_gallery(lang, base):
     specs = manifest()
     entries = []
     for guide in ('chord', 'collinear', 'radial-synteny', 'sankey', 'circular', 'dotplot', 'fusion'):
-        case = 'case-' + ('radial' if guide == 'radial-synteny' else guide)
+        module = 'radial' if guide == 'radial-synteny' else guide
+        case = 'plasmid-duet' if module == 'circular' else 'case-' + module
         key = case_figure(case)
-        title = html.escape(titles[case.removeprefix('case-')])
+        title = html.escape(titles[module])
         caption = html.escape(specs[key]['caption'][lang], quote=True)
         label = html.escape(pages[case]['title'][lang])
         action = '试画简图' if lang == 'zh' else 'Draw a small example'

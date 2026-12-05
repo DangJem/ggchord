@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6982efd7f266438e1bf9cb486ad3ed6e1d85dc244b7fe9c990deb8c7e5de751b",
+  "source_sha256": "6fcd8bd0ad2e2943c542d17ec5ab92fec6a6afca83a3ff147e05b7cd5d8ca968",
   "strings": {
     "0/task": {
       "source_sha256": "753dde48c335338f81a0206e3e15e450a3b8e557c12e18ba3ed66e953241ea45",
@@ -227,41 +227,46 @@
       "translation": "保留四个比对端点"
     },
     "45/task": {
+      "source_sha256": "163c7ac58a39b42e2f9062a44061c5e52c09a612dec070cc825792abc7cc8598",
+      "status": "reviewed",
+      "translation": "标出匹配位置对"
+    },
+    "46/task": {
       "source_sha256": "9a11a802cd3ecabb53574962a2b48ac387500baab35521974b576cdd86a247a1",
       "status": "reviewed",
       "translation": "绘制环形邻接的径向共线性"
     },
-    "46/task": {
+    "47/task": {
       "source_sha256": "5689a45f2a43dd05c018203e55ac1184759e86dd027562cf5263af5fee8d1000",
       "status": "reviewed",
       "translation": "组合有来源锚点的视图"
     },
-    "47/task": {
+    "48/task": {
       "source_sha256": "d01641c5791125cf3c90df0a483009f7e40fe40fccbd549e19fc86b45f289394",
       "status": "reviewed",
       "translation": "跨面板连接真实区间"
     },
-    "48/task": {
+    "49/task": {
       "source_sha256": "f10bde1528e0ba6ef84e867024d604bc77b1b48717cc3e7dd3ad122d91988119",
       "status": "reviewed",
       "translation": "审计组合来源与物理锚点"
     },
-    "49/task": {
+    "50/task": {
       "source_sha256": "e75969466cf2500bb54d30dc2789ce34a0a5e170440c78bc3cd0a54e9b7f1531",
       "status": "reviewed",
       "translation": "导入BED双端区间"
     },
-    "50/task": {
+    "51/task": {
       "source_sha256": "e8f51134e6c9ee6173be79ad75ee33401933aef414e648090f03c7fdefa0779e",
       "status": "reviewed",
       "translation": "显示已有对齐的真实字符与gap"
     },
-    "51/task": {
+    "52/task": {
       "source_sha256": "6ac63bfb810ec1633c33c09d8d2d65eb84f678851e7a8e03c66adfa6e058d161",
       "status": "reviewed",
       "translation": "精确查找源位置与对齐列"
     },
-    "52/task": {
+    "53/task": {
       "source_sha256": "c4c7711b76530c4fc7199bee9ca5c1b84e136fb22a76f71909feb5fb6ead4db4",
       "status": "reviewed",
       "translation": "连接基因组区域与独立重建的细节图"

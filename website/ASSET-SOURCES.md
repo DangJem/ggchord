@@ -11,9 +11,9 @@
 | jQuery | [jQuery](https://jquery.org/license/)，MIT；由 pkgdown 提供，保留源码许可头。Bundled by pkgdown with its license notice. |
 | Font Awesome Free | [Font Awesome Free](https://fontawesome.com/license/free)：图标 CC BY 4.0、字体 SIL OFL 1.1、代码 MIT；由 pkgdown 本地依赖提供，保留许可文件。Icons CC BY 4.0, fonts SIL OFL 1.1, code MIT; dependency notices retained. |
 
-The seven current homepage previews, the complete cases and the README figures have separate rendering entry points. Six README figures use the complete website examples. The README circular map uses the dense pETDuet-1 table (139 enzyme observations). The catalogue entry for the same reference uses 58 observations. The selection rules are recorded in `data-raw/generate_flagship_data.R`.
+The homepage circular preview uses the complete pETDuet-1 figure at its original size of 11 × 9 inches and links to its runnable case. Six README figures use the complete website examples. The README circular map uses the dense pETDuet-1 table (139 enzyme observations). The catalogue entry for the same reference uses 58 observations. The selection rules are recorded in `data-raw/generate_flagship_data.R`.
 
-首页七张预览图、网站完整案例和 README 图各有绘制入口。README 中六张图复用网站完整案例。README 的 pETDuet-1 密集圆图使用 139 条酶记录，图集中同一质粒使用 58 条。数据选择规则见 `data-raw/generate_flagship_data.R`。
+首页圆图以 11 × 9 英寸的原始尺寸呈现 pETDuet-1 完整案例，点开可读该图的绘制代码。README 中六张图复用网站完整案例。README 的 pETDuet-1 密集圆图使用 139 条酶记录，图集中同一质粒使用 58 条。数据选择规则见 `data-raw/generate_flagship_data.R`。
 
 ### All sixteen dotplot comparisons / 点图的十六次比对
 
@@ -130,3 +130,9 @@ The circular count track counts all 11 query-start observations in explicit 2,00
 Code: `fusiondata` through `fusionfour` in tools/documentation-examples.R;
 PNG sizes and source dependencies are recorded in website/assets/plots.csv.
 No new third-party code or visual assets were copied.
+
+### Exact word matches in Opuntia / 仙人掌属序列的短词匹配
+
+The homepage dot plot and the word-match figure in the case both run `website/examples/dotplot-word-matches.R`. The first two records in the bundled Biopython Opuntia alignment, AF191659.1 and AF191658.1, contribute 894 and 896 source bases after gap removal. The plot locates all 3,572 pairs of matching five-letter starts on the recorded forward strands. [Original teaching alignment](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)
+
+首页点图和案例中的短词匹配图共用 `website/examples/dotplot-word-matches.R`。随包 Biopython 仙人掌属比对的前两条记录为 AF191659.1 和 AF191658.1，移除空位后分别有 894 和 896 个来源碱基。图中标出了两条记录正向序列中五字母词完全相同的全部 3,572 对起点。[原始教学比对](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)

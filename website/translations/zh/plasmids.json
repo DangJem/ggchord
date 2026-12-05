@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8a95ce59271ca368b2dd7a577fb2659bcb91009aab5ada12a91c1dee689f6c53",
+  "source_sha256": "1b661454db05758aa1fead2c9c44e1143f2d1aada85ff2f420eacc132da88659",
   "blocks": {
     "1": {
       "source_sha256": "78f3b751cc6a81f151c97d45744da2989fa25c9ea71a757fa0548ec3895c1028",
@@ -7,9 +7,9 @@
       "translation": "## 本页已迁移 {#moved}\n"
     },
     "2": {
-      "source_sha256": "693662339b1a7549ce7cc3856476d1d21497f73347fdc3fee785a341538a327a",
+      "source_sha256": "a49b13647bd2075b2ca791c5ed7c37440ddf6c846cb18bded3fcce0c8d5a09dd",
       "status": "reviewed",
-      "translation": "[单序列圆图旗舰案例](case-circular.md)\n"
+      "translation": "[pUC19 教学图](case-circular.md)\n"
     }
   }
 }

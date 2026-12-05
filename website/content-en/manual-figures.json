@@ -143,7 +143,7 @@
     "width": 16.5,
     "height": 8.0,
     "dpi": 144.0,
-    "sha256": "b1a2871f1ad988b034cc6b3ac62c1defdfa809e90ec7c964d81b88eb4be7a5a8"
+    "sha256": "7cdb5883d4914bd443065bb448bc5a0884663311ed51174b1303e188a578ac7d"
   },
   {
     "id": "completepsb",
@@ -154,7 +154,7 @@
       "en": "pSB1C3 · 7 features and 33 restriction positions"
     },
     "source": "website/examples/map-psb.R",
-    "sha256": "32bc4bc63d0b710b980c70830bd8c1a199d6c1780d49301d9a873293e4f10925",
+    "sha256": "261029576ae4324b430c0dd750f2ec08ce10466da289c86a9a8d6cf2a6f03465",
     "page": "plasmid-psb.html",
     "width": 10,
     "height": 8,
@@ -169,7 +169,7 @@
       "en": "pUC19 · 9 features and 33 restriction positions"
     },
     "source": "website/examples/case-circular.R",
-    "sha256": "5bfb5a2b6e334261902c6a44d9c1e16f79aab3718d496cec89007ea4e35b91da",
+    "sha256": "cfb85f4965227252de4d475af4477f1ec0dfd23f3d8e931f95987c53827b1d4a",
     "page": "case-circular.html",
     "width": 10,
     "height": 8,
@@ -184,7 +184,7 @@
       "en": "pBR322 · 6 features and 42 restriction positions"
     },
     "source": "website/examples/map-pbr.R",
-    "sha256": "70809b6f1f310488b367bf25b35748daf729e1d4eb98ca6a5ef8d7c345a94e6c",
+    "sha256": "0b2a7148fe2c24b472dca7d059e5f3188e0496e2f5b86a8750c84ad398d6e49f",
     "page": "plasmid-pbr.html",
     "width": 10,
     "height": 8,
@@ -199,7 +199,7 @@
       "en": "pBluescript II SK(+) · 14 features and 42 restriction positions"
     },
     "source": "website/examples/map-blue.R",
-    "sha256": "a098ff0d6066914329d9c6f278d86caf5f9e766a40b2804d3fce5c8a99315739",
+    "sha256": "c796c6a4240e85a66d8fee4b52b70e292144bbe292c2c9651e3cc1f7cffc7943",
     "page": "plasmid-blue.html",
     "width": 10,
     "height": 8,
@@ -214,7 +214,7 @@
       "en": "pET-28a(+) · 16 features and 45 restriction positions"
     },
     "source": "website/examples/map-pet.R",
-    "sha256": "f90241102a67a8b5a6dc89e35bb1b97fc23d6e765123765d47b4d9faa1a608c8",
+    "sha256": "cf292f2cacdbbd22aaf2ee5ed8d58181bf97f6c94ee2496a7e18edd83b2e68d7",
     "page": "plasmid-pet.html",
     "width": 10,
     "height": 8,
@@ -229,7 +229,7 @@
       "en": "pETDuet-1 · 20 features and 54 restriction positions"
     },
     "source": "website/examples/map-duet.R",
-    "sha256": "e69223c4e711825e7dd87fde05dfb552d5e22d0ad1a56e5e49728ba2c984bdd4",
+    "sha256": "f2b132be98958c1c17b845ec703683f25e740a05e538da768db1cce691c5ca14",
     "page": "plasmid-duet.html",
     "width": 11,
     "height": 9,
@@ -244,7 +244,7 @@
       "en": "pDONR221 · 11 features and 42 restriction positions"
     },
     "source": "website/examples/map-donr.R",
-    "sha256": "b3da72649be787fc72b12484388fb762cbf89e3e8382dc554a563aa82c9fea66",
+    "sha256": "bb482f8de48b7793b34300c619852760192059b9b9ca1ea287eab76b816d4109",
     "page": "plasmid-donr.html",
     "width": 10,
     "height": 8,
@@ -259,7 +259,7 @@
       "en": "pcDNA3.1(+) · 13 features and 47 restriction positions"
     },
     "source": "website/examples/map-pcdna.R",
-    "sha256": "1146d54dcf20ff274a6898295ca75b0913ffa6b739a7762ba6bf59a2b6fa18da",
+    "sha256": "4e6fb0735172faa79714e885d490f53c1faedac0c15fed60d1396c49989ef70b",
     "page": "plasmid-pcdna.html",
     "width": 10,
     "height": 8,
@@ -274,7 +274,7 @@
       "en": "pTRE-Tight-BI · 15 features and 44 restriction positions"
     },
     "source": "website/examples/map-tre.R",
-    "sha256": "fdf937cbaff5f64d0a530b774c7e98e1b3ff6eea674d0ca1ba465aaddcdb46b1",
+    "sha256": "70914339562e2e505f701e4be0f7b04bcf4c27e45f69a7cefca49eb7e9c7df2d",
     "page": "plasmid-tre.html",
     "width": 10,
     "height": 8,
@@ -289,7 +289,7 @@
       "en": "pTRIPZ · 33 features and 35 restriction positions"
     },
     "source": "website/examples/map-tripz.R",
-    "sha256": "e42e842e61902933283c66a9178cd16354f82185f6cba661cf9498fbbebcb429",
+    "sha256": "103dfbd86b0a9a81ad6aad2212d6a538e9d78001659d99a6b58c51ddffc465bf",
     "page": "plasmid-tripz.html",
     "width": 10,
     "height": 8,
@@ -304,7 +304,7 @@
       "en": "pCAMBIA1300 · 17 features and 37 restriction positions"
     },
     "source": "website/examples/map-cambia.R",
-    "sha256": "92ef0e7ed91255d1842ed3e6318bc9ce2d560a3257c7e8387aecd2dd67c008f4",
+    "sha256": "8724274ac040fafa94a871f746e96268a35dda7c9bbf760ae1cf6d0b776b6ed9",
     "page": "plasmid-cambia.html",
     "width": 10,
     "height": 8,
@@ -319,7 +319,7 @@
       "en": "pEarleyGate 201 · 21 features and 37 restriction positions"
     },
     "source": "website/examples/map-earley.R",
-    "sha256": "6d5f5c747fef681d315fc199405cb2771b6a5e35e58a2eaa82ce693b101d314a",
+    "sha256": "67e5ff49372ef987e37056f4283b19e94ceb7418a1a84516e6b533caff07a509",
     "page": "plasmid-earley.html",
     "width": 10,
     "height": 8,
@@ -334,7 +334,7 @@
       "en": "pSpCas9(BB)-2A-GFP (PX458) · 19 features and 4 restriction positions"
     },
     "source": "website/examples/map-cas.R",
-    "sha256": "a7ccf328c910dc7d32e9d29e7c3caf40b380e12efb8490ad8c86b9c579d8a45a",
+    "sha256": "e81e3bee1eb360cf14ccf571b78d540b997a195852fc825b572bf7c4af7e4afa",
     "page": "plasmid-cas.html",
     "width": 10,
     "height": 8,

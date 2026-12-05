@@ -443,10 +443,20 @@
     "task": {
       "en": "Retain four alignment endpoints"
     },
-    "api": "geom_alignment_segment",
-    "parameters": "mapping, data, allow_repeated",
+    "api": "geom_dotplot_segment",
+    "parameters": "mapping, data",
     "modes": "Dotplot",
-    "page": "dotplot-start#dotplot",
+    "page": "dotplot#draw",
+    "level": "advanced"
+  },
+  {
+    "task": {
+      "en": "Mark matching position pairs"
+    },
+    "api": "geom_dotplot_point",
+    "parameters": "mapping, data",
+    "modes": "Dotplot",
+    "page": "dotplot#words",
     "level": "advanced"
   },
   {

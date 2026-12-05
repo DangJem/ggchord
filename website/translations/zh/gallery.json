@@ -1,5 +1,5 @@
 {
-  "source_sha256": "40f44ea3d59b7ccab0627274ed92ec4ce05f7cccec769bf69d7ca2dd7d3096bf",
+  "source_sha256": "adf0c34187d53c7431a69c372c70c1724083ab8bd7cebbc3a723cd0e8bbe238e",
   "blocks": {
     "0": {
       "source_sha256": "df08745cfdbb25f7db3645323096fd10ae8232581b12cc7d030029637e9a3783",
@@ -12,9 +12,9 @@
       "translation": "## 再看一张圆图 {#reference-atlas}\n"
     },
     "4": {
-      "source_sha256": "9cf720679d39c64a18e7dc919366645653b5b35ae3c88a8a1a643e432eb0579e",
+      "source_sha256": "7cbf5afc03156dac367b6a59c8466b9f6242cd36e6635782edf037d37be4e400",
       "status": "reviewed",
-      "translation": "上方的 pUC19 案例有九条区间特征，独立参考引物记录为零。与下方的 pETDuet-1 对照，后者包含二十条区间、五条参考引物及 58 条选中的限制性位点记录。打开 [pETDuet-1 案例](plasmid-duet.md)可逐层阅读绘图代码，也可以从[质粒图目录](plasmid-catalog.md)选择其他参考序列。\n"
+      "translation": "上方的 pETDuet-1 旗舰图展示二十条特征、五条独立的引物记录和 54 个切口位置。下方的 [pUC19 教学图](case-circular.md)有九条特征和 33 个切口位置。可以在两张图上各选一个切口，沿引线读到它的名称。[质粒图目录](plasmid-catalog.md)收录了全部十三条参考序列。\n"
     },
     "6": {
       "source_sha256": "ff62531e78072388f4525f9fc8038136d9e8d2819ef1a228152fe363a31624d5",

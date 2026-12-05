@@ -2,4 +2,4 @@
 
 ## 本页已迁移 {#moved}
 
-[单序列圆图旗舰案例](case-circular.md)
+[阅读密集标注的质粒图](circular-density.md)

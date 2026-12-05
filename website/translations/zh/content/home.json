@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3838f01d2dbc66b7f484cd73f61a5afed5d7392c37e95c33f3188bf50853f318",
+  "source_sha256": "7f94d178acd2fcde1c6a5dcfd7af13cf19597fce83f3ee5ae066dcec89779c7d",
   "strings": {
     "hero/title": {
       "source_sha256": "d8e4f4495c03286ef18d463414f6e3f6a7ea4a5bb5cc2b36cb796d5650c86936",
@@ -52,14 +52,14 @@
       "translation": "桑基图"
     },
     "figure_titles/homecircular": {
-      "source_sha256": "47d99984032a2b1108c54dca192aa6cc50448aa5160d59428295a56abb0e3111",
+      "source_sha256": "4db513a88ede50e095b4b093e79f902ba37997be2b7189057adbf73260e02f37",
       "status": "reviewed",
-      "translation": "pUC19 质粒"
+      "translation": "pETDuet-1 质粒"
     },
     "figure_titles/homedotplot": {
-      "source_sha256": "408de1d0fa3a5ba85bc88ae41a5cd039b24bfc2b4f76c16ba5c000847316e1a6",
+      "source_sha256": "cc54ead07db89048c9bb3f973263a6f29475b0b2cd9724a57118ef5b2a11e915",
       "status": "reviewed",
-      "translation": "四条参考序列"
+      "translation": "两段仙人掌序列的共同短词"
     },
     "figure_titles/homefusion": {
       "source_sha256": "2bc6f2f1529c484fde428fedb8ee8d5a77bf2feb4ad66b25c58e3a6b2babf0a1",
@@ -82,9 +82,9 @@
       "translation": "单序列圆图"
     },
     "modules/1/purpose": {
-      "source_sha256": "0773b23b17ba2932f8afa58b90be096de4777ce51129aca147df1abee84c7d73",
+      "source_sha256": "9cbb05fb85204efde99ace657e2da2d7effc060b8f56cb952ddbb9db5dabb14a",
       "status": "reviewed",
-      "translation": "沿 pUC19 质粒圆环定位基因和限制性切口。"
+      "translation": "沿 pETDuet-1 的圆周辨认引物和酶切位点。"
     },
     "modules/2/title": {
       "source_sha256": "ba6f8f110ee920a34b17d4f370dc6ff64f2a93582960c86a192b40461cff5c02",
@@ -92,9 +92,9 @@
       "translation": "序列比对点图"
     },
     "modules/2/purpose": {
-      "source_sha256": "1f4bb7d488e6e13d31d748a3b208f1cc697ef15c0a4c715c475110c685880816",
+      "source_sha256": "f7d3b5b605a9e4c637e02f832c0912dfb82ff426458b0258db0077364de61d47",
       "status": "reviewed",
-      "translation": "在四条参考序列的矩阵中比较比对区间与方向。"
+      "translation": "查看两段仙人掌序列的短词匹配，或比较全基因组尺度的比对线段。"
     },
     "modules/3/title": {
       "source_sha256": "383bf6010be40ff367e47e827a80780107dc23a52dc81b7ff1d5519eb10716f8",

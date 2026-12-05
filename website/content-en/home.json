@@ -43,10 +43,10 @@
       "en": "Sankey"
     },
     "homecircular": {
-      "en": "pUC19 plasmid"
+      "en": "pETDuet-1 plasmid"
     },
     "homedotplot": {
-      "en": "Four reference sequences"
+      "en": "Words shared by two cactus sequences"
     },
     "homefusion": {
       "en": "From overview to nucleotides"
@@ -74,7 +74,7 @@
         "en": "Single-sequence circular maps"
       },
       "purpose": {
-        "en": "Locate genes and restriction sites around the pUC19 plasmid."
+        "en": "Follow the cut sites and primer labels around pETDuet-1."
       },
       "figures": [
         "homecircular"
@@ -86,7 +86,7 @@
         "en": "Alignment dot plots"
       },
       "purpose": {
-        "en": "Read alignment position and direction in a matrix of four reference sequences."
+        "en": "Find shared words in two cactus sequences and compare whole-genome alignment segments."
       },
       "figures": [
         "homedotplot"

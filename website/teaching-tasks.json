@@ -488,10 +488,21 @@
       "zh": "保留四个比对端点",
       "en": "Retain four alignment endpoints"
     },
-    "api": "geom_alignment_segment",
-    "parameters": "mapping, data, allow_repeated",
+    "api": "geom_dotplot_segment",
+    "parameters": "mapping, data",
     "modes": "Dotplot",
-    "page": "dotplot-start#dotplot",
+    "page": "dotplot#draw",
+    "level": "advanced"
+  },
+  {
+    "task": {
+      "zh": "标出匹配位置对",
+      "en": "Mark matching position pairs"
+    },
+    "api": "geom_dotplot_point",
+    "parameters": "mapping, data",
+    "modes": "Dotplot",
+    "page": "dotplot#words",
     "level": "advanced"
   },
   {

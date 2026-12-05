@@ -2,4 +2,4 @@
 
 ## This page has moved {#moved}
 
-[Circular map flagship case](case-circular.md)
+[pUC19 teaching map](case-circular.md)

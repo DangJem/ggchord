@@ -53,12 +53,12 @@
       "en": "Sankey"
     },
     "homecircular": {
-      "zh": "pUC19 质粒",
-      "en": "pUC19 plasmid"
+      "zh": "pETDuet-1 质粒",
+      "en": "pETDuet-1 plasmid"
     },
     "homedotplot": {
-      "zh": "四条参考序列",
-      "en": "Four reference sequences"
+      "zh": "两段仙人掌序列的共同短词",
+      "en": "Words shared by two cactus sequences"
     },
     "homefusion": {
       "zh": "从总览到局部碱基",
@@ -90,8 +90,8 @@
         "en": "Single-sequence circular maps"
       },
       "purpose": {
-        "zh": "沿 pUC19 质粒圆环定位基因和限制性切口。",
-        "en": "Locate genes and restriction sites around the pUC19 plasmid."
+        "zh": "沿 pETDuet-1 的圆周辨认引物和酶切位点。",
+        "en": "Follow the cut sites and primer labels around pETDuet-1."
       },
       "figures": [
         "homecircular"
@@ -104,8 +104,8 @@
         "en": "Alignment dot plots"
       },
       "purpose": {
-        "zh": "在四条参考序列的矩阵中比较比对区间与方向。",
-        "en": "Read alignment position and direction in a matrix of four reference sequences."
+        "zh": "查看两段仙人掌序列的短词匹配，或比较全基因组尺度的比对线段。",
+        "en": "Find shared words in two cactus sequences and compare whole-genome alignment segments."
       },
       "figures": [
         "homedotplot"

@@ -49,7 +49,7 @@ Draw sequence comparisons in R and follow a region from a whole genome down to i
 
 <a href="man/figures/showcaseplasmid.png"><img src="man/figures/showcaseplasmid.png" alt="pETDuet-1 circular map with features, primers and cut-site labels" width="460"></a>
 
-The dense pETDuet-1 map shows features and primers inside the backbone, with labelled cut positions around the perimeter.
+On pETDuet-1, follow a purple primer label or a grey cut label back to its mark. This dense view uses 139 enzyme observations. The [handbook figure](man/figures/completeduet.png) shows the same plasmid with 58 observations at a smaller size.
 
 <a id="alignment"></a>
 ### III · Alignment dot plots

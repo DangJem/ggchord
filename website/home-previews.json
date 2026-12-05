@@ -71,18 +71,19 @@
     "id": "homecircular",
     "object": "home_circular",
     "name": "Circular",
-    "width": 6,
-    "height": 5.2,
-    "dpi": 160,
+    "width": 11,
+    "height": 9,
+    "dpi": 110,
     "file": "man/figures/homecircular.png",
-    "full": "completepuc",
-    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "full": "completeduet",
+    "source": "The pETDuet-1 case at its published dimensions, including all 20 features, five primer records and 54 labelled cut positions.",
     "preview_box": [
-      44,
-      56,
-      916,
-      776
-    ]
+      55,
+      48,
+      1155,
+      945
+    ],
+    "sha256": "f2b132be98958c1c17b845ec703683f25e740a05e538da768db1cce691c5ca14"
   },
   {
     "id": "homedotplot",
@@ -93,13 +94,15 @@
     "dpi": 160,
     "file": "man/figures/homedotplot.png",
     "full": "flagdotplot",
-    "source": "The four bundled FASTA records compared in all 16 query–subject combinations. The preview uses the same 78 observed alignment segments as the complete dotplot.",
+    "source": "Matching five-letter word starts in two Opuntia fragments from the bundled Biopython alignment (AF191659.1 and AF191658.1). The case page reproduces the same 3,572 points alongside the four-reference HSP matrix.",
     "preview_box": [
-      39,
-      4,
-      1001,
-      827
-    ]
+      0,
+      0,
+      1040,
+      832
+    ],
+    "full_example": "dotplot-word-matches",
+    "sha256": "2c6e4f0a7cd31649af151db3296f1f6db53687385b1fe6a20931cac687b92ac4"
   },
   {
     "id": "homefusion",

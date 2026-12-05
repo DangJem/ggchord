@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d55badc43f1280a08417bde7c181e1fe6ade2a8702a25f699dc980b3c3d62907",
+  "source_sha256": "064387a375a238a8c9c6de46337f4e68109a7f11ae1fa6732137a17430c99c80",
   "blocks": {
     "0": {
       "source_sha256": "ea314836120b8b9aa0eaaf834fa1dd388a6582a65fb78edb574fa20cf977b0f8",
@@ -12,9 +12,9 @@
       "translation": "## 第一次读质粒图，从哪张开始？ {#start}\n"
     },
     "2": {
-      "source_sha256": "4592dd1b6d48190fc7f251a27fb59c8bea3f9b3e0c2d6c281ffb0617d6c5a82d",
+      "source_sha256": "7546a28462243a6801531c395485bf6d4458cdd473f6928e3fd571cfe27704e5",
       "status": "reviewed",
-      "translation": "建议从 [pUC19](case-circular.md) 开始，练习在一个圆上找到特征箭头、序列刻度和外侧标签。接下来可以看 [pSB1C3](plasmid-psb.md)，了解怎样添加单独记录的引物，也可以看 [pTRIPZ](plasmid-tripz.md)，试着从圈外的名称找回它在拥挤轨道上标注的特征。\n"
+      "translation": "[pETDuet-1 旗舰图](plasmid-duet.md)同时标出二十条特征、五条引物记录和 54 个切口位置。若想先读一张简图，可以从 [pUC19](case-circular.md) 开始，练习在一个圆上找到特征箭头、序列刻度和外侧标签。接下来可以看 [pSB1C3](plasmid-psb.md)，了解怎样添加单独记录的引物，也可以看 [pTRIPZ](plasmid-tripz.md)，试着从圈外的名称找回它在拥挤轨道上标注的特征。\n"
     },
     "3": {
       "source_sha256": "d50798f473653d0fb38526222ab3ecfff0e5e7a9b1fd573412d54250da1dc3b3",

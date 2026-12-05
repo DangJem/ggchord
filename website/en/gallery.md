@@ -6,8 +6,8 @@ Choose a figure by what you want to read. The four multi-sequence examples follo
 
 ## A second circular example {#reference-atlas}
 
-The pUC19 case above has nine feature intervals and no separately recorded reference primers. Compare the pETDuet-1 map below, which has twenty feature intervals, five reference primers and 58 selected restriction observations. Open the [pETDuet-1 case](plasmid-duet.md) to follow its layers, or choose another reference from the [plasmid map index](plasmid-catalog.md).
+The pETDuet-1 flagship above combines twenty features, five separate primer records and 54 labelled cut positions. The [pUC19 teaching map](case-circular.md) below has nine features and 33 labelled cut positions. Pick a cut on each circle and follow its leader. The [plasmid catalogue](plasmid-catalog.md) includes all thirteen references.
 
-{{preview:map-duet}}
+{{preview:case-circular}}
 
 Each case explains the input records, how individual layers use them, and how to read a particular observation in the figure. The last section brings the complete code and its rendered result together.

@@ -49,7 +49,7 @@
 
 <a href="man/figures/showcaseplasmid.png"><img src="man/figures/showcaseplasmid.png" alt="pETDuet-1 圆图，含特征、引物和酶切位点标签" width="460"></a>
 
-pETDuet-1 密集图在环内标出特征和引物，在环外标注酶名与切点坐标。
+在 pETDuet-1 圆图上，挑一个紫色引物标签或灰色切口标签，沿线找回它的标记。这张密集图使用 139 条酶观测。[手册中的圆图](man/figures/completeduet.png)选用其中 58 条，以较小画幅展示同一质粒。
 
 <a id="alignment"></a>
 ### III · 序列比对点图

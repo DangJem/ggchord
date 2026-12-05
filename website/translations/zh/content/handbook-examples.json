@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7bac575325eff68e0d76badb867b818ac4d305d7c0738533b86fb2232aeace58",
+  "source_sha256": "0029738470ea2b011cbf68e6e04285ee717c3f1d506f77444bffec228dac905c",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -450,6 +450,11 @@
       "source_sha256": "3c635d1acc293ba4c5279f1ab0370ed3e829f025442fc4f1719c2a67e84e93b3",
       "status": "reviewed",
       "translation": "A 的两个窗口。后一个窗口的截断记号更大，名称在骨架负侧。"
+    },
+    "dotplot-word-matches/caption": {
+      "source_sha256": "57bd2958dfe913ac0b7ab42ff323dd0a2ca3d9ecf8c93692624daa54b7072124",
+      "status": "reviewed",
+      "translation": "两段仙人掌属序列中的五字母词匹配；每个点定位一对起点。"
     }
   }
 }

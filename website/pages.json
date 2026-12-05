@@ -1255,8 +1255,8 @@
   {
     "slug": "dotplot",
     "title": {
-      "zh": "绘制一条比对线段",
-      "en": "Draw one aligned segment"
+      "zh": "绘制匹配位置与比对线段",
+      "en": "Draw matching positions and alignment segments"
     },
     "group": "plots",
     "id": "dotplot",
@@ -1266,17 +1266,20 @@
     "module": "plots",
     "apis": [
       "ggchord",
-      "geom_alignment_segment",
+      "geom_dotplot_segment",
       "layout_dotplot",
-      "coord_dotplot"
+      "coord_dotplot",
+      "geom_dotplot_point"
     ],
     "recipe_ids": [
       "first-dotplot",
-      "dotplot-pair"
+      "dotplot-pair",
+      "dotplot-word-matches"
     ],
     "figure_ids": [
       "first-dotplot",
-      "dotplot-pair"
+      "dotplot-pair",
+      "dotplot-word-matches"
     ],
     "translation_key": "dotplot",
     "aliases": []
@@ -1298,7 +1301,7 @@
     "apis": [
       "layout_dotplot",
       "ggchord",
-      "geom_alignment_segment",
+      "geom_dotplot_segment",
       "coord_dotplot"
     ],
     "recipe_ids": [
@@ -1326,7 +1329,7 @@
     },
     "apis": [
       "ggchord",
-      "geom_alignment_segment",
+      "geom_dotplot_segment",
       "layout_dotplot",
       "coord_dotplot"
     ],
@@ -1355,7 +1358,7 @@
     },
     "apis": [
       "ggchord",
-      "geom_alignment_segment",
+      "geom_dotplot_segment",
       "layout_dotplot",
       "coord_dotplot"
     ],
@@ -1382,17 +1385,20 @@
     "kind": "case",
     "apis": [
       "ggchord",
-      "geom_alignment_segment",
+      "geom_dotplot_segment",
       "layout_dotplot",
       "pal_pident",
       "coord_dotplot",
-      "theme_ggchord_publication"
+      "theme_ggchord_publication",
+      "geom_dotplot_point"
     ],
     "recipe_ids": [
-      "case-dotplot"
+      "case-dotplot",
+      "dotplot-word-matches"
     ],
     "figure_ids": [
-      "case-dotplot"
+      "case-dotplot",
+      "dotplot-word-matches"
     ]
   },
   {
@@ -2039,10 +2045,10 @@
       "case-collinear",
       "case-radial",
       "case-sankey",
-      "case-circular",
+      "map-duet",
       "case-dotplot",
       "case-fusion",
-      "map-duet"
+      "case-circular"
     ],
     "translation_key": "gallery",
     "aliases": []
@@ -3603,7 +3609,7 @@
       "read_paf",
       "geom_seq",
       "map_ggchord_position",
-      "geom_alignment_segment",
+      "geom_dotplot_segment",
       "geom_track"
     ],
     "recipe_ids": [],
@@ -4027,7 +4033,7 @@
       "margin",
       "ggchord",
       "prepare_ggchord_data",
-      "geom_alignment_segment",
+      "geom_dotplot_segment",
       "aes",
       "scale_link_linewidth_continuous",
       "length",

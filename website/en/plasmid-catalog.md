@@ -2,7 +2,7 @@ Each map shows a single circular reference. A coloured feature covers a stretch 
 
 ## Choose a first map {#start}
 
-Start with [pUC19](case-circular.md) to read an arrow, a scale and an outer label on the same circle. For a second example, choose [pSB1C3](plasmid-psb.md) to see how separate primer annotations are added, or [pTRIPZ](plasmid-tripz.md) to follow a feature name moved outside a crowded track.
+The [pETDuet-1 flagship](plasmid-duet.md) brings twenty features, five primer records and 54 labelled cut positions together. For a simpler exercise, start with [pUC19](case-circular.md) to read an arrow, a scale and an outer label on the same circle. For a second example, choose [pSB1C3](plasmid-psb.md) to see how separate primer annotations are added, or [pTRIPZ](plasmid-tripz.md) to follow a feature name moved outside a crowded track.
 
 ## Find a reference {#inputs}
 
