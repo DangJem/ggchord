@@ -1,10 +1,13 @@
+# Offsets along the left normal of the circular path point towards its centre.
+ggchord_circle_drawn_radius <- function(radius, ref) 2 * ref$r0 - radius
+
 # Curve coordinate mapping function
 map_to_curve_many <- function(angle, radius, ref) {
   if (isTRUE(ref$circle)) {
     if (!isTRUE(ref$periodic))
       angle <- pmax(ref$angles[1L], pmin(tail(ref$angles, 1L), angle))
     # Curve offsets follow the left normal of the increasing-angle path.
-    drawn_radius <- 2 * ref$r0 - radius
+    drawn_radius <- ggchord_circle_drawn_radius(radius, ref)
     return(cbind(x = drawn_radius * cos(angle), y = drawn_radius * sin(angle)))
   }
   n <- length(angle)

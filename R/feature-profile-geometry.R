@@ -39,9 +39,8 @@ ggchord_anchor_mark <- function(profile, location, pos, boundaries, size) {
 # widths are projected across it before the profile is drawn.
 ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
     nominal_width, along_metric, normal_metric, draw_head, draw_start_head,
-    draw_tail, bidirectional, fixed_body_width) {
+    draw_tail, bidirectional, fixed_body_width, radius) {
   span <- abs(a_end - a_start)
-  radius <- max(abs(r0), .1)
   ends <- c(tail = profile$tail_shape, head = profile$head_shape)
   roles <- names(ends)
   roles <- setNames(roles, roles)

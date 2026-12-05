@@ -126,13 +126,14 @@ ggchord_shape_arrow <- function(a_start, a_end, r0, width,
                                 head_length = 0.04,
                                 head_width = 1,
                                 short_feature = "auto",
-                                draw_head = TRUE) {
+                                draw_head = TRUE,
+                                arc_radius = max(abs(r0), .1)) {
   if (!isTRUE(draw_head) || head_length <= 0) {
     return(ggchord_shape_block(a_start, a_end, r0, width))
   }
   span <- a_end - a_start
   direction <- if (span < 0) -1 else 1
-  available <- abs(span) * max(abs(r0), 0.1)
+  available <- abs(span) * arc_radius
   if (available < head_length) {
     fallback <- short_feature
     if (identical(fallback, "auto")) {
@@ -152,7 +153,7 @@ ggchord_shape_arrow <- function(a_start, a_end, r0, width,
       return(ggchord_shape_wedge(a_start, a_end, r0, width))
     }
   }
-  head_angle <- min(abs(span) * 0.45, head_length / max(abs(r0), 0.1))
+  head_angle <- min(abs(span) * 0.45, head_length / arc_radius)
   shoulder <- a_end - direction * head_angle
   body <- seq(a_start, shoulder, length.out = 35L)
   half_body <- width / 2
@@ -169,10 +170,11 @@ ggchord_shape_arrow <- function(a_start, a_end, r0, width,
 ggchord_shape_bidirectional_arrow <- function(a_start, a_end, r0, width,
                                                head_length = 0.04,
                                                head_width = 1,
-                                               short_feature = "auto") {
+                                               short_feature = "auto",
+                                               arc_radius = max(abs(r0), .1)) {
   span <- a_end - a_start
   direction <- if (span < 0) -1 else 1
-  available <- abs(span) * max(abs(r0), 0.1)
+  available <- abs(span) * arc_radius
   if (available < 2 * head_length) {
     if (identical(short_feature, "block")) {
       return(ggchord_shape_block(a_start, a_end, r0, width))
@@ -193,7 +195,7 @@ ggchord_shape_bidirectional_arrow <- function(a_start, a_end, r0, width,
     }
   }
   head_angle <- min(abs(span) * .225,
-    head_length / max(abs(r0), .1))
+    head_length / arc_radius)
   start_shoulder <- a_start + direction * head_angle
   end_shoulder <- a_end - direction * head_angle
   body <- seq(start_shoulder, end_shoulder, length.out = 35L)
@@ -274,13 +276,16 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
                                      nominal_width = width, along_metric = 1,
                                      normal_metric = 1, draw_tail = TRUE,
                                      end_stroke_mm = 0) {
+  circular_arrow <- fixed_body_width && shape == "arrow" && isTRUE(ref$circle)
+  drawn_radius <- if (circular_arrow) ggchord_circle_drawn_radius(r0, ref) else r0
+  arc_radius <- max(abs(drawn_radius), if (circular_arrow) .Machine$double.eps else .1)
   # Centre the end stroke inside the interval. Adjacent closed glyphs can
   # then share a lane without either painted end exceeding its source extent.
   # Keep the midpoint and enough length for very short directional glyphs.
   if (isTRUE(end_stroke_mm > 0) && isTRUE(ref$periodic) &&
       !shape %in% ggchord_midpoint_shapes && abs(a_end - a_start) < 2 * pi) {
     span <- a_end - a_start
-    inner_radius <- max(abs(r0) - width / 2, normal_metric)
+    inner_radius <- max(abs(drawn_radius) - width / 2, normal_metric)
     inset <- min(abs(span) / 8, end_stroke_mm * along_metric / (2 * inner_radius))
     a_start <- a_start + sign(span) * inset
     a_end <- a_end - sign(span) * inset
@@ -288,7 +293,7 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
   if (isTRUE(profile$components) && identical(shape, profile$name))
     return(ggchord_profile_geometry(profile, a_start, a_end, r0, width,
       nominal_width, along_metric, normal_metric, draw_head, draw_start_head,
-      draw_tail, bidirectional, fixed_body_width))
+      draw_tail, bidirectional, fixed_body_width, arc_radius))
   if (identical(shape, "arrow") && is.null(arrow_head_width)) {
     if (fixed_body_width) {
       arrow_head_width <- ggchord_circular_arrow_head_ratio
@@ -362,14 +367,14 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
       isTRUE(draw_head) && isTRUE(draw_start_head)) {
     interval <- if (identical(short_feature, "auto")) {
       ggchord_arrow_display_interval(
-        a_start, a_end, r0, width, arrow_head_length, heads = 2L
+        a_start, a_end, arc_radius, width, arrow_head_length, heads = 2L
       )
     } else c(a_start, a_end)
     return(ggchord_shape_bidirectional_arrow(
       interval[1L], interval[2L], r0, width,
       head_length = arrow_head_length,
       head_width = arrow_head_width,
-      short_feature = short_feature
+      short_feature = short_feature, arc_radius = arc_radius
     ))
   }
   switch(
@@ -379,19 +384,19 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
     if (isTRUE(draw_start_head) && !isTRUE(draw_head)) {
       interval <- if (identical(short_feature, "auto")) {
         ggchord_arrow_display_interval(
-          a_end, a_start, r0, width, arrow_head_length, heads = 1L
+          a_end, a_start, arc_radius, width, arrow_head_length, heads = 1L
         )
       } else c(a_end, a_start)
       ggchord_shape_arrow(
         interval[1L], interval[2L], r0, width,
         head_length = arrow_head_length,
         head_width = arrow_head_width,
-        short_feature = short_feature, draw_head = TRUE
+        short_feature = short_feature, draw_head = TRUE, arc_radius = arc_radius
       )
     } else {
       interval <- if (identical(short_feature, "auto") && isTRUE(draw_head)) {
         ggchord_arrow_display_interval(
-          a_start, a_end, r0, width, arrow_head_length, heads = 1L
+          a_start, a_end, arc_radius, width, arrow_head_length, heads = 1L
         )
       } else c(a_start, a_end)
       ggchord_shape_arrow(
@@ -399,7 +404,7 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
         head_length = arrow_head_length,
         head_width = arrow_head_width,
         short_feature = short_feature,
-        draw_head = draw_head
+        draw_head = draw_head, arc_radius = arc_radius
       )
     }
   )
