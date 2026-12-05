@@ -236,7 +236,7 @@ scale_feature_shape_plasmid <- function(..., limits = NULL, guide = "none") {
     selection_marker="arrow", reporter="arrow", peptide=short,
     tag=short,
     rep_origin="arrow", replication_origin="arrow", ori="arrow",
-    promoter=short, primer_bind=short,
+    promoter="arrow", primer_bind=short,
     primer=short, protein_bind="block", binding_site="block",
     operator="block", terminator="block", enhancer="block",
     regulatory=short, RBS="block", polyA_signal="block",

@@ -31,7 +31,15 @@ ggchord_feature_width_factor <- function(shape) {
 }
 
 ggchord_block_arrow_shapes <- c("arrow", "arrow_flush")
-ggchord_circular_arrow_head_ratio <- 1.42
+ggchord_circular_arrow_head_ratio <- 1.6
+
+# Physical proportions of a shouldered arrow on a closed circular band.
+# Express the longitudinal dimension relative to the visible shaft thickness.
+ggchord_arrow_head_mm <- function(spec, body_mm, circular_band) {
+  if (!is.null(spec$head_length)) return(spec$head_length)
+  if (circular_band && identical(spec$name, "arrow")) return(1.4 * body_mm)
+  2
+}
 
 ggchord_circular_arrow_band <- function(circular, feature_role) {
   isTRUE(circular) && isTRUE(feature_role %in% c("feature", "gene"))

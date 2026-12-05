@@ -79,7 +79,9 @@ ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
     if (kind == "notch") return(span * .28)
     if (profile$name == "chevron") return(span * .32)
     if (profile$name == "arrow_arc") return(min(span * .28, nominal_width * .55 / radius))
-    2 * along_metric / radius
+    length_mm <- if (roles[[side]] == "head")
+      ggchord_arrow_head_mm(profile, body_width / normal_metric, fixed_body_width) else 2
+    length_mm * along_metric / radius
   }
   shape_width <- function(side) {
     kind <- ends[[side]]
@@ -89,7 +91,7 @@ ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
     if (kind == "cap") return(max(nominal_width * .48, body_width * 1.3))
     if (profile$name == "arrow_arc") return(nominal_width * .62)
     if (profile$name %in% c("arrow_triangle", "chevron")) return(width)
-    body_width * ggchord_circular_arrow_head_ratio
+    body_width * if (fixed_body_width) ggchord_circular_arrow_head_ratio else 1.42
   }
   lengths <- vapply(names(ends), shape_length, numeric(1))
   widths <- vapply(names(ends), shape_width, numeric(1))

@@ -36,7 +36,11 @@
 #'   ends. The strand determines where the head and tail go on directional
 #'   shapes. Legend keys show a representative sample of the same profile.
 #'
-#' `"arrow"` adds a shouldered triangular head. `"arrow_flush"` uses a
+#' `"arrow"` adds a shouldered triangular head. On a circular feature band
+#' the default head length is 1.4 times the body thickness and its width is
+#' 1.6 times that thickness. Short intervals limit the head length, and
+#' explicit head dimensions take precedence over these proportions.
+#' `"arrow_flush"` uses a
 #' head as wide as its body. `"arrow_triangle"` is a full-span triangle.
 #' `"arrow_arc"` pairs a narrow body with a triangular head. `"chevron"`
 #' adds a triangular head and notched tail. `"capped_line"` has a narrow body

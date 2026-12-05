@@ -445,7 +445,8 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' an arrow and strand placement. The primer shortcut defaults to a directional
 #' narrow path, and the region shortcut defaults to a translucent block.
 #' In circular coordinates, `"arrow"` on feature and gene layers retains the
-#' full body thickness and defaults to a head 1.42 times the body thickness.
+#' full body thickness. Its default head is 1.4 times that thickness along
+#' the interval and 1.6 times that thickness across it.
 #' @examples
 #' library(ggplot2)
 #'

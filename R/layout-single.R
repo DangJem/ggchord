@@ -500,8 +500,6 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     if (any(!mapped_shape %in% ggchord_feature_shapes))
       ggchord_stop("geom_feature(): shape scale must produce interval shapes")
     along_axis <- if (!is.null(metric_axis)) if (metric_axis == "x") "y" else "x"
-    gene_data_layout$.feature_head_length <- vapply(by_row, function(spec)
-      spec$head_length %||% 2, numeric(1)) * ggchord_units_per_mm(along_axis)
     gene_data_layout$.feature_head_width <- vapply(by_row, function(spec)
       spec$head_width %||% NA_real_, numeric(1)) * normal_metric
     gene_data_layout$.feature_short <- vapply(by_row, function(spec)
@@ -542,10 +540,16 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     gene_data_layout$.feature_width_factor[custom] <-
       body_width[custom] / gene_data_layout$.feature_width[custom]
     gene_data_layout$.feature_width[custom] <- body_width[custom]
+    band <- ggchord_circular_arrow_band(circular, gene_params$feature_role)
+    if (!is.null(gene_data_layout$.feature_profile)) {
+      head_mm <- mapply(ggchord_arrow_head_mm, gene_data_layout$.feature_profile,
+        gene_data_layout$.feature_width / normal_metric, MoreArgs = list(circular_band = band))
+      gene_data_layout$.feature_head_length <- as.numeric(head_mm) * ggchord_units_per_mm(along_axis)
+    }
     outline <- gene_params$feature_outline_mm %||% .25
     lift <- if (length(outline) && any(is.finite(outline))) max(outline[is.finite(outline)]) else 0
     head <- gene_data_layout$.feature_head_width %||% rep(NA_real_, nrow(gene_data_layout))
-    if (ggchord_circular_arrow_band(circular, gene_params$feature_role)) {
+    if (band) {
       shoulder <- gene_data_layout$.feature_shape %in% "arrow"
       gene_data_layout$.feature_fixed_body_width <- shoulder
       default <- shoulder & is.na(head)

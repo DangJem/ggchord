@@ -76,7 +76,11 @@ interval sets the total length. The body fills the space between both
 ends. The strand determines where the head and tail go on directional
 shapes. Legend keys show a representative sample of the same profile.
 
-\code{"arrow"} adds a shouldered triangular head. \code{"arrow_flush"} uses a
+\code{"arrow"} adds a shouldered triangular head. On a circular feature band
+the default head length is 1.4 times the body thickness and its width is
+1.6 times that thickness. Short intervals limit the head length, and
+explicit head dimensions take precedence over these proportions.
+\code{"arrow_flush"} uses a
 head as wide as its body. \code{"arrow_triangle"} is a full-span triangle.
 \code{"arrow_arc"} pairs a narrow body with a triangular head. \code{"chevron"}
 adds a triangular head and notched tail. \code{"capped_line"} has a narrow body

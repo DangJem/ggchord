@@ -178,9 +178,10 @@ key_glyph_feature <- function(data, params, size) {
   along_width <- if (identical(shape, "capped_line")) .12 else .20
   width <- if (is.null(spec$body_width)) .52 else
     .52 * spec$body_width / (key$thickness %||% 2)
+  head_mm <- ggchord_arrow_head_mm(spec, spec$body_width %||% key$thickness %||% 2, fixed)
   parts <- ggchord_feature_geometry(shape, .1, .9, 1, width, 1, NULL,
-    arrow_head_length = along_width * (spec$head_length %||% 2) / (key$thickness %||% 2),
-    arrow_head_width = if (!is.null(spec$head_width)) spec$head_width / (key$thickness %||% 2),
+    arrow_head_length = along_width * head_mm / (key$thickness %||% 2),
+    arrow_head_width = if (!is.null(spec$head_width)) spec$head_width / (spec$body_width %||% key$thickness %||% 2),
     short_feature = "shrink", draw_head = strand != ".",
     draw_start_head = identical(strand, "+/-"), bidirectional = identical(strand, "+/-"),
     fixed_body_width = fixed, along_width = along_width,
