@@ -476,10 +476,10 @@
         }
       ],
       "value": "A ggplot2 facet that can be added to a plot.",
-      "details": "This is the native ggplot2 wrap facet. Tables missing a facet field repeat according to ggplot2 rules. The feature table does not inherit facet metadata by joining its accession to the reference.",
+      "details": "This is the native ggplot2 wrap facet. Tables missing a facet field repeat according to ggplot2 rules. A feature table uses its own facet fields to determine panel membership.",
       "errors": "Use fixed scales except with `coord_dotplot(ratio = NULL)`. Each Circular panel needs one effective reference.",
       "roles": [],
-      "example_setup": "Each panel uses one accession from the same reference table. Follow its panel heading before comparing the circles."
+      "example_setup": "The circular example draws one reference per panel. The dot plot gives A to B and C to D separate panels, using the full length of the corresponding query and subject on each axis."
     },
     "facet_grid": {
       "title": "Facet by row and column variables",
@@ -538,7 +538,7 @@
       "details": "This is the native ggplot2 grid facet. Empty cells and margins follow native facet membership. Statistics for a margin run on its combined source observations.",
       "errors": "Use fixed scales except with `coord_dotplot(ratio = NULL)`. Each Circular panel needs one effective reference.",
       "roles": [],
-      "example_setup": "Each sample gets a column. Compare where its single interval falls on reference A."
+      "example_setup": "Each sample gets a column. The signal track trains its local value axis separately in each sample while both panels use the same sequence coordinates. Compare both value axes before comparing the bar heights."
     },
     "layout_sequences": {
       "title": "Arrange reference paths and display windows",
@@ -3057,7 +3057,7 @@
         },
         {
           "format": "character",
-          "description": "Coordinate error/clip policy."
+          "description": "Use `\"error\"` to reject source intervals outside their reference, or `\"clip\"` to count only the part inside it. Explicit windows must lie within their reference in either mode."
         },
         {
           "format": "character or NULL",
@@ -4460,10 +4460,10 @@
         }
       ],
       "value": "An accver/start/end/value track table with a decoder and selection report.",
-      "details": "Use `rtracklayer` and a declared region when only a subset is needed. Retain the signal values and available reference metadata.",
+      "details": "Use `rtracklayer` and a declared region when only a subset is needed. Retain the signal values and available reference metadata. BigWig decoding requires a non-Windows platform. To read an existing bedGraph file on Windows, use `read_bedgraph()`.",
       "errors": "",
       "roles": [],
-      "example_setup": "Requires the optional Bioconductor package rtracklayer."
+      "example_setup": "Requires a non-Windows platform with the optional Bioconductor package rtracklayer."
     },
     "read_blast": {
       "title": "Read BLAST tabular relationships",
@@ -6771,7 +6771,7 @@
     },
     "facet_null": {
       "intro": "Use native ggplot2 facets to separate observations into panels.\n\nIf several samples use the same set of layers, compare them in small panels. Choose a sample or group column to split the records; the plotted variable can then be read in the same way in each panel.",
-      "details": "`facet_null()` uses a single panel, `facet_wrap()` wraps a set of panels, and `facet_grid()` crosses row and column variables. Ensure each faceted ggchord panel has the reference data required by its Coord.\n\nWith the default `theme_ggchord()`, each panel in `facet_wrap()` or `facet_grid()` has a thin border. The single panel in `facet_null()` keeps its usual open edge. To set a different border or remove it, set `panel.border` in `ggplot2::theme()`, for example with `ggplot2::element_blank()`. Other theme presets keep their own panel appearance.",
+      "details": "`facet_null()` uses a single panel, `facet_wrap()` wraps a set of panels, and `facet_grid()` crosses row and column variables. Ensure each faceted ggchord panel has the reference data required by its Coord.\n\nSequence-path coordinates use `scales = \"fixed\"`. To train the value axis of a named track separately in each facet, add `scale_for(scale_y_continuous(), tracks = \"signal\", by = \"panel\")`. For free native x or y axes on a dot plot, choose the relevant facet `scales` setting and add `coord_dotplot(ratio = NULL)`. The examples below show both cases.\n\nWith the default `theme_ggchord()`, each panel in `facet_wrap()` or `facet_grid()` has a thin border. The single panel in `facet_null()` keeps its usual open edge. To set a different border or remove it, set `panel.border` in `ggplot2::theme()`, for example with `ggplot2::element_blank()`. Other theme presets keep their own panel appearance.",
       "value": "A native ggplot2 facet specification."
     },
     "layout_sequences": {

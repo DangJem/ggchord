@@ -1,5 +1,9 @@
 # ggchord 0.50.0 (development)
 
+- The Fusion residue magnification example now uses the character table's
+  position column. The BigWig example runs on supported platforms, and the
+  coverage help explains how to handle out-of-range intervals.
+
 - Circular interval triangles and diamonds taper along their track. Their
   outline edges now follow the circular projection between vertices.
 

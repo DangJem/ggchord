@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5b535f49c4efbac536b0b3d98eae845beb55b0261b669f4426f20f0a143e0041",
+  "source_sha256": "ab95626ea83461cb52139c849b5fcf0df2459dfc1f9901aab93f7f4e2e3a3ce7",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -414,8 +414,8 @@
         }
       ],
       "value": "可添加到图的Facet对象。",
-      "details": "1. 本页记录原生 ggplot2 签名及其在 ggchord 图中的集成规则。\n\n2. 完整参考先于分面登记；分面仅确定成员，不能从本面板观察端点重新推断参考长度。缺少分面字段的参考或图层按正常分面规则重复。\n\n3. 六类 Coord 支持 scales=\"fixed\"；自由原生轴只对 Dotplot 有意义。路径类Coord的轨道值自由范围用 scale_y_continuous(domain=\"panel\")。\n\n4. Circular要求每面板恰有一个有效参考。用明确的参考分面字段（例如accver）满足此条件，不从基因数据碰巧出现的ID猜参考。\n\n5. Facet组织同一构图规则的数据子集；不同Coord/独立图的数据组合用ggchord_fusion。",
-      "errors": "- Circular单面板内存在多于一条有效参考。",
+      "details": "使用 ggplot2 的原生单面板。ggchord 在分配分面成员之前登记完整参考序列。统计量的收缩设置不会缩短已登记的参考序列。",
+      "errors": "圆形坐标的面板必须恰有一条有效参考序列。",
       "roles": [],
       "example_setup": "把两条参考箭头放在同一面板中，便于比较长度。"
     },
@@ -477,10 +477,10 @@
         }
       ],
       "value": "可添加到ggchord图的原生FacetWrap对象。",
-      "details": "1. 本页记录原生 ggplot2 签名及其在 ggchord 图中的集成规则。\n\n2. 完整参考先于分面登记；分面仅确定成员，不能从本面板观察端点重新推断参考长度。缺少分面字段的参考或图层按正常分面规则重复。\n\n3. 六类 Coord 支持 scales=\"fixed\"；自由原生轴只对 Dotplot 开放，且必须使用 coord_dotplot(ratio=NULL)。路径类 Coord 的轨道值自由范围用 scale_y_continuous(domain=\"panel\")。这是待实现的集成合同。\n\n4. Circular要求每面板恰有一个有效参考。用明确的参考分面字段（例如accver）满足此条件，不从基因数据碰巧出现的ID猜参考。\n\n5. Facet组织同一构图规则的数据子集；不同Coord/独立图的数据组合用ggchord_fusion。",
-      "errors": "- 路径类Coord使用free/free_x/free_y。\n\n- 需要的分面字段无法在足够的层/参考中确定。\n\n- Circular面板参考不唯一。",
+      "details": "按 ggplot2 的原生折行规则组织分面。缺少分面字段的表按 ggplot2 的规则在各面板中重复。特征表通过自己的分面字段决定归属。",
+      "errors": "使用固定轴。用 `coord_dotplot(ratio = NULL)` 可以启用点阵图的自由轴。圆形坐标的每个面板必须恰有一条有效参考序列。",
       "roles": [],
-      "example_setup": "同一张参考表按标识拆成面板，每一格只画一条参考。对照圆环之前先读各格标题。"
+      "example_setup": "圆图示例在每个面板画一条参考序列。点阵图分别画出 A 对 B 和 C 对 D，各条轴使用对应查询序列或目标序列的全长。"
     },
     "facet_grid": {
       "title": "按行列变量组织分面",
@@ -536,10 +536,10 @@
         }
       ],
       "value": "可添加到ggchord图的原生FacetGrid对象。",
-      "details": "1. 本页记录原生 ggplot2 签名及其在 ggchord 图中的集成规则。\n\n2. 完整参考先于分面登记；分面仅确定成员，不能从本面板观察端点重新推断参考长度。缺少分面字段的参考或图层按正常分面规则重复。\n\n3. 六类 Coord 支持 scales=\"fixed\"；自由原生轴只对 Dotplot 开放，且必须使用 coord_dotplot(ratio=NULL)。路径类 Coord 的轨道值自由范围用 scale_y_continuous(domain=\"panel\")。这是待实现的集成合同。\n\n4. Circular要求每面板恰有一个有效参考。用明确的参考分面字段（例如accver）满足此条件，不从基因数据碰巧出现的ID猜参考。\n\n5. Facet组织同一构图规则的数据子集；不同Coord/独立图的数据组合用ggchord_fusion。\n\n6. margins合并的Circular面板若包含多条参考仍报错；不能忽略该限制。",
-      "errors": "- 自由轴与Coord不兼容。\n\n- 总计面板不满足该Coord参考数量要求。",
+      "details": "按 ggplot2 的原生规则安排分面网格、空格子和边际汇总面板。边际面板用归入其中的全部源观测计算统计量。",
+      "errors": "使用固定轴。用 `coord_dotplot(ratio = NULL)` 可以启用点阵图的自由轴。圆形坐标的每个面板必须恰有一条有效参考序列。",
       "roles": [],
-      "example_setup": "每个样本占一列，对照两列可以看出各自的区间位于参考 A 的哪里。"
+      "example_setup": "每个样本占一列。信号轨道在各样本内独立训练数值轴，两格共用序列坐标。比较柱高前，先核对各格数值轴。"
     },
     "layout_sequences": {
       "title": "声明参考路径的排列与显示实例",
@@ -3058,7 +3058,7 @@
         },
         {
           "format": "character",
-          "description": "\"error\"拒绝超出完整参考的输入区间；\"clip\"显式截断并记录原端点和被截长度。窗口本身非法仍报错。"
+          "description": "用 `\"error\"` 拒绝越出参考序列的源区间，或用 `\"clip\"` 只统计区间落在参考序列内的部分。两种模式均要求显式窗口完全位于参考序列内。"
         },
         {
           "format": "字符串或 NULL",
@@ -4461,10 +4461,10 @@
         }
       ],
       "value": "accver/start/end/value 轨道表；data_report() 含 decoder、完整序列字典、原查询及有效选择并集。",
-      "details": "1. 解码器若已经返回一基闭区间，不再次平移；二进制记录不伪造文本行号。\n\n2. 不平滑、不补零、不从 score 推断测量单位；选择区间裁剪有来源记录。缺解码器或平台不支持时明确报错，可改用已有 bedGraph 数据。",
+      "details": "用可选的 rtracklayer 解码，并可声明选区来读入一部分记录。返回数据保留信号值和可用的参考序列元数据。BigWig 解码需要非 Windows 平台。在 Windows 上读取已有 bedGraph 文件，可用 `read_bedgraph()`。",
       "errors": "",
       "roles": [],
-      "example_setup": "需要可选的 Bioconductor 包 rtracklayer。"
+      "example_setup": "示例需要非 Windows 平台和可选的 Bioconductor 包 rtracklayer。"
     },
     "read_blast": {
       "title": "读取 BLAST 表格结果",
@@ -6772,7 +6772,7 @@
     },
     "facet_null": {
       "intro": "用 ggplot2 原生分面把观测拆成多个面板。\n\n多份样本如果要画相同的图层，可以按样本列或分组列把记录分到小面板。读懂第一格之后，其他格里的图形也按同一套规则阅读。",
-      "details": "`facet_null()` 使用单面板，`facet_wrap()` 将同组面板折行排列，`facet_grid()` 交叉排列行列变量。每个 ggchord 面板应有其坐标系所需的参考数据。\n\n使用默认的 `theme_ggchord()` 时，`facet_wrap()` 和 `facet_grid()` 的每个子图都有细边框；`facet_null()` 的单面板保持无框。可用 `ggplot2::theme()` 的 `panel.border` 更改边框样式，设为 `ggplot2::element_blank()` 即可去除。其他主题预设沿用各自的面板外观。",
+      "details": "`facet_null()` 使用单面板，`facet_wrap()` 将同组面板折行排列，`facet_grid()` 交叉排列行列变量。每个 ggchord 面板应有其坐标系所需的参考数据。\n\n序列路径坐标使用 `scales = \"fixed\"`。若要让具名轨道在各分面独立训练数值轴，添加 `scale_for(scale_y_continuous(), tracks = \"signal\", by = \"panel\")`。若要让点阵图的原生 x 轴或 y 轴随分面独立变化，设置分面的 `scales` 并添加 `coord_dotplot(ratio = NULL)`。下方示例演示这两种用法。\n\n使用默认的 `theme_ggchord()` 时，`facet_wrap()` 和 `facet_grid()` 的每个子图都有细边框；`facet_null()` 的单面板保持无框。可用 `ggplot2::theme()` 的 `panel.border` 更改边框样式，设为 `ggplot2::element_blank()` 即可去除。其他主题预设沿用各自的面板外观。",
       "value": "返回原生 ggplot2 分面声明。"
     },
     "layout_sequences": {

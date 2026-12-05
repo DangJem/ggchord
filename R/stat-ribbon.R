@@ -80,7 +80,7 @@ ggchord_prepare_link_statistics <- function(plot, references) {
         data$density <- ifelse(pair_max > 0, data$density_raw / pair_max, 0)
       }
       data$normalization <- rep(normalization, nrow(data))
-      data$density_unit <- if (nrow(grid)) paste0("weight/(", grid$q_unit, " × ", grid$s_unit, ")") else character()
+      data$density_unit <- if (nrow(grid)) paste0("weight/(", grid$q_unit, " \u00d7 ", grid$s_unit, ")") else character()
       data$source_members <- I(ggchord_link_source_members(data))
       data
     }

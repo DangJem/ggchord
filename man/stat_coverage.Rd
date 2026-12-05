@@ -42,6 +42,10 @@ Supply exactly one of \code{binwidth} and \code{windows}.}
 records its contributing interval rows. Window coordinates refer to the
 input reference, including the local coordinates of a focused reference.}
 
+\item{bounds}{Use \code{"error"} (default) to reject source intervals that extend
+outside their reference, or \code{"clip"} to count only the part inside the
+reference. Explicit windows must lie within their reference in either mode.}
+
 \item{track}{Character ID declared with \code{\link[=layout_track]{layout_track()}}. Omit to create an individual band.}
 
 \item{...}{Track geometry parameters, including fixed styles.}

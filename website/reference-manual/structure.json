@@ -842,11 +842,12 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(seqs) + geom_seq() + coord_circular() + facet_wrap(vars(accver))",
+      "examples": "ggchord(seqs) +\n  geom_seq() +\n  coord_circular() +\n  facet_wrap(vars(accver))\n\ndot_references <- data.frame(\n  accver = c(\"A\", \"B\", \"C\", \"D\"), length = c(100, 80, 60, 130),\n  comparison = rep(c(\"A to B\", \"C to D\"), each = 2)\n)\nmatches <- data.frame(\n  qaccver = rep(c(\"A\", \"C\"), each = 2), qpos = c(10, 70, 15, 55),\n  saccver = rep(c(\"B\", \"D\"), each = 2), spos = c(15, 55, 10, 100),\n  comparison = rep(c(\"A to B\", \"C to D\"), each = 2)\n)\n\nggchord(dot_references) +\n  geom_dotplot_point(data = matches) +\n  layout_dotplot(x_order = c(\"A\", \"C\"), y_order = c(\"B\", \"D\")) +\n  coord_dotplot(ratio = NULL) +\n  facet_wrap(vars(comparison), scales = \"free\")",
       "related": [
         "facet_null",
         "facet_grid",
-        "track_limits"
+        "track_limits",
+        "coord_dotplot"
       ],
       "native": true,
       "defaults": {
@@ -914,10 +915,11 @@
         ]
       ],
       "roles": [],
-      "examples": "observations <- data.frame(accver = \"A\", start = c(10, 50), end = c(30, 70),\n                           sample = c(\"s1\", \"s2\"))\nggchord(one_seq) + geom_seq() +\n  geom_feature(data = observations) +\n  coord_collinear() + facet_grid(cols = vars(sample))",
+      "examples": "signal <- data.frame(\n  accver = \"A\", pos = rep(c(25, 65), times = 2),\n  sample = rep(c(\"Low signal\", \"High signal\"), each = 2),\n  value = c(2, 4, 30, 60)\n)\n\nggchord(one_seq) +\n  geom_seq() +\n  layout_track(\"signal\", thickness = 14) +\n  geom_track_col(data = signal, track = \"signal\") +\n  scale_for(scale_y_continuous(), tracks = \"signal\", by = \"panel\") +\n  scale_seq_continuous(guide = guide_seq_axis(side = \"negative\")) +\n  coord_collinear() +\n  facet_grid(cols = vars(sample))",
       "related": [
         "facet_wrap",
-        "ggchord_fusion"
+        "ggchord_fusion",
+        "scale_for"
       ],
       "native": true,
       "defaults": {
@@ -5182,7 +5184,7 @@
         ]
       ],
       "roles": [],
-      "examples": "file <- system.file(\"extdata\", \"pUC19-gc-100.bw\", package = \"ggchord\")\nbw <- read_bigwig(file, which = data.frame(accver = \"pUC19\", start = 1, end = 500))\nbw[c(\"accver\", \"start\", \"end\", \"value\")]",
+      "examples": "if (.Platform$OS.type != \"windows\" && requireNamespace(\"rtracklayer\", quietly = TRUE)) {\n  file <- system.file(\"extdata\", \"pUC19-gc-100.bw\", package = \"ggchord\")\n  region <- data.frame(accver = \"pUC19\", start = 1, end = 500)\n  bw <- read_bigwig(file, which = region)\n  print(bw[c(\"accver\", \"start\", \"end\", \"value\")])\n} else {\n  cat(\"The BigWig example requires rtracklayer on a non-Windows platform.\\n\")\n}",
       "related": [
         "read_bedgraph",
         "geom_track_interval",
@@ -7672,7 +7674,9 @@
       "related": [
         "coord_circular",
         "track_limits",
-        "ggchord_fusion"
+        "ggchord_fusion",
+        "scale_for",
+        "coord_dotplot"
       ],
       "featured_examples": [
         "facet_wrap",

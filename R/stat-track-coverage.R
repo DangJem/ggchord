@@ -17,6 +17,9 @@
 #'   input reference, including the local coordinates of a focused reference.
 #' @param binwidth A positive whole number of sequence units, starting at 1.
 #'   Supply exactly one of `binwidth` and `windows`.
+#' @param bounds Use `"error"` (default) to reject source intervals that extend
+#'   outside their reference, or `"clip"` to count only the part inside the
+#'   reference. Explicit windows must lie within their reference in either mode.
 #' @param ... Track geometry parameters, including fixed styles.
 #' @return A track layer. Exported statistics include `window_id`, local
 #'   `window_start` and `window_end`, original `source_accver`, `source_start`,

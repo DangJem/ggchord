@@ -82,6 +82,7 @@ ggchord_bigwig_selection <- function(which, information, caller) {
 #' Read source intervals using the optional rtracklayer decoder. Missing
 #' intervals remain missing. Signal units retain their source meaning.
 #' The source report retains sequence lengths and the actual selection.
+#' BigWig decoding requires a non-Windows platform.
 #'
 #' @param file Local BigWig paths.
 #' @param which Optional genomic selection as a supported interval object
@@ -90,7 +91,7 @@ ggchord_bigwig_selection <- function(which, information, caller) {
 #' @return An accver/start/end/value track table with a decoder and selection report.
 #' @export
 #' @examples
-#' if (requireNamespace("rtracklayer", quietly = TRUE)) {
+#' if (.Platform$OS.type != "windows" && requireNamespace("rtracklayer", quietly = TRUE)) {
 #'   file <- system.file("extdata", "pUC19-gc-100.bw", package = "ggchord")
 #'   read_bigwig(file)
 #' }
