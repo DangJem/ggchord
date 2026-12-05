@@ -2,9 +2,9 @@ Start with the same four genomes shown four ways. A chord diagram (A), a horizon
 
 ## Choose the six views of the study {#inputs}
 
-The four overview panels use the same data from `flagship_fusion_example`. We choose one observed HSP per sequence pair (the one closest to 4,000 bp) and three coding sequences (CDS) per genome. The result is six ribbons and twelve gene arrows on each overview, even though their positions on the page change.
+The four overviews use the same six observed matches (HSPs), one for each pair of references. For each pair we take the HSP closest to 4,000 bp in length. A coding sequence (CDS) appears if its source annotation gives a product name other than `hypothetical protein`, or if it overlaps either end of a displayed HSP or one of the two zoom windows. A CDS that meets several conditions appears once per reference copy. With these annotations the four references contribute 5, 24, 41 and 30 CDS, respectively, in the order MT108731.1, MT118296.1, OQ646790.1 and OR222515.1.
 
-The study also stores the two smaller windows, the genes in those windows and the 60 character cells. These supply E and F. The magnification leaders use the original reference accessions and coordinates to connect the drawings.
+Each outlined window in D contains six of those arrows. E draws the visible part of all twelve. To keep the names legible, E labels the CDS with the longest visible span on each row and the CDS enlarged in F. For example, the six CDS on MT118296.1 share the product name `hypothetical protein`, which appears once. Follow the lower row into F to read 60 bases of the labelled CDS.
 
 {{snippet:case-fusion:inputs}}
 
@@ -28,7 +28,7 @@ Read one row per pair of panel names. The count tells you how many interval conn
 
 <a id="reading"></a>
 
-Find MT118296.1 and OQ646790.1 in D. E enlarges 7,122–11,192 bp on the first reference and 10,615–14,691 bp on the second. On OQ646790.1 the selected HSP spans 11,415–13,891 bp, leaving 800 bp at either end. In that same window, follow the CDS to F and read its first 60 bases at 11,006–11,065 bp.
+Find MT118296.1 and OQ646790.1 in D. E enlarges 7,122–11,192 bp on the first reference and 10,615–14,691 bp on the second. On OQ646790.1 the selected HSP spans 11,415–13,891 bp, leaving 800 bp at either end. In that same window, follow the CDS to F and read its first 60 bases at 11,006–11,065 bp. The tick below the first cell reads 11,006 and the one below the last cell reads 11,065. The alignment coordinate chooses the columns to mark, and the x scale labels them with their source positions.
 
 ## Complete code and figure {#map}
 

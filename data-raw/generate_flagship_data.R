@@ -98,15 +98,6 @@ fusion_display_hsp <- flagship_hsp |>
   arrange(abs(length - 4000), .by_group = TRUE) |>
   slice_head(n = 1) |>
   ungroup()
-fusion_display_features <- flagship_features |>
-  group_by(accver) |>
-  arrange(start, .by_group = TRUE) |>
-  mutate(display_bin = ntile(row_number(), 3)) |>
-  group_by(accver, display_bin) |>
-  arrange(anno == "hypothetical protein", desc(end - start), .by_group = TRUE) |>
-  slice_head(n = 1) |>
-  ungroup() |>
-  select(-display_bin)
 fusion_relation_ab <- fusion_display_hsp |> filter(qaccver == "MT108731.1", saccver == "MT118296.1")
 fusion_relation_ac <- fusion_display_hsp |> filter(qaccver == "OQ646790.1", saccver == "OR222515.1")
 flagship_selected <- fusion_display_hsp |> filter(qaccver == "MT118296.1", saccver == "OQ646790.1")
@@ -121,11 +112,7 @@ flagship_focused <- focus_ggchord_data(
   ggchord_data(flagship_sequences, features = list(genes = flagship_features),
     links = list(observed = flagship_selected)),
   mutate(flagship_windows, locus_id = paste0(accver, "_detail")))
-fusion_detail_features <- flagship_focused$features$genes |>
-  group_by(accver) |>
-  arrange(anno == "hypothetical protein", start, .by_group = TRUE) |>
-  slice_head(n = 2) |>
-  ungroup()
+fusion_detail_features <- flagship_focused$features$genes
 fusion_context_sequences <- flagship_sequences |> filter(accver %in% flagship_windows$accver)
 fusion_detail_source_features <- flagship_features |>
   semi_join(fusion_detail_features, by = join_by(accver == source_accver, feature_id))
@@ -153,12 +140,21 @@ fusion_focus_regions <- bind_rows(
   data.frame(accver = fusion_base_cds$accver, start = fusion_base_start, end = fusion_base_end,
     source_panel = "zoom", detail_panel = "bases")
 )
+# Show all named products, plus every CDS that meets a displayed alignment
+# or zoom window. Work in source coordinates on both sides of each HSP.
+fusion_regions <- bind_rows(
+  fusion_display_hsp |> transmute(accver = qaccver, start = pmin(qstart, qend), end = pmax(qstart, qend)),
+  fusion_display_hsp |> transmute(accver = saccver, start = pmin(sstart, send), end = pmax(sstart, send)),
+  flagship_windows
+)
+fusion_named_features <- flagship_features |>
+  filter(!is.na(anno), nzchar(anno), anno != "hypothetical protein")
+fusion_display_features <- flagship_features |>
+  semi_join(fusion_regions, by = join_by(accver, start <= end, end >= start)) |>
+  union(fusion_named_features) |>
+  arrange(accver, start, end, feature_id)
 fusion_context_features <- fusion_display_features |>
-  inner_join(flagship_windows, by = "accver", suffix = c("", ".window")) |>
-  filter(end < start.window | start > end.window) |>
-  select(-start.window, -end.window) |>
-  bind_rows(fusion_detail_source_features) |>
-  distinct(accver, feature_id, .keep_all = TRUE)
+  semi_join(fusion_context_sequences, by = "accver")
 
 flagship_fusion_example <- list(
   seq_data = flagship_sequences, links = fusion_display_hsp,

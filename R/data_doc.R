@@ -247,7 +247,11 @@ NULL
 #'     tables; source `windows`, `focused` local tables, `detail_features`,
 #'     `context_sequences` and `context_features`; `base_cds`, `base_start`,
 #'     `base_end`, registered-input `base_cells`, and `focus_regions`.
-#'     Source and local coordinates are retained separately.}
+#'     All four overviews use the same CDS. A record is included if it has a
+#'     product name other than hypothetical protein or overlaps either side of
+#'     a displayed HSP or a magnified window. With the current annotations this
+#'     selects 100 CDS. Each window shows the visible parts of all six overlapping
+#'     CDS. Source and local coordinates are retained separately.}
 #'   \item{flagship_circular_example}{`dense` contains the existing dense
 #'     flagship's sequence, feature, primer and restriction tables. `references`
 #'     contains 13 complete maps named by original sequence identifier, with

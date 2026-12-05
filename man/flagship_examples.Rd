@@ -27,7 +27,11 @@ display \code{orientation}; complete \code{all_features}; three labelled relatio
 tables; source \code{windows}, \code{focused} local tables, \code{detail_features},
 \code{context_sequences} and \code{context_features}; \code{base_cds}, \code{base_start},
 \code{base_end}, registered-input \code{base_cells}, and \code{focus_regions}.
-Source and local coordinates are retained separately.}
+All four overviews use the same CDS. A record is included if it has a
+product name other than hypothetical protein or overlaps either side of
+a displayed HSP or a magnified window. With the current annotations this
+selects 100 CDS. Each window shows the visible parts of all six overlapping
+CDS. Source and local coordinates are retained separately.}
 \item{flagship_circular_example}{\code{dense} contains the existing dense
 flagship's sequence, feature, primer and restriction tables. \code{references}
 contains 13 complete maps named by original sequence identifier, with

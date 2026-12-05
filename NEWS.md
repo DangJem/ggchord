@@ -19,6 +19,10 @@
   intermediate ticks according to the displayed span. Single-row residue
   zooms label their first and last observed bases in source coordinates.
   Explicit x-scale breaks take precedence on the grid.
+- The Fusion example draws 100 CDS across its four references. Each overview
+  includes CDS with a named product and every CDS overlapping a displayed
+  alignment or zoom window. Each enlarged row shows the same six CDS as its
+  source window. The character panel labels both ends of its 60-base excerpt.
 - The default letter-to-fill mapping on the backbone and the alignment grid
   uses ggplot2's discrete fill scale. Choose `scale_fill_residue()` for an
   alphabet-specific palette.

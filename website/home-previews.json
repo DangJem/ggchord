@@ -112,7 +112,7 @@
     "dpi": 160,
     "file": "man/figures/homefusion.png",
     "full": "flagfusion",
-    "source": "Six linked views of the same study. B shows the horizontal Sankey, D the four collinear reference rows, E the two source windows and F the 60 registered coding bases from E.",
+    "source": "A–D share 100 source CDS across four references. Each magnified row in E shows the same six arrows as its window in D. The source ruler below F labels the first and last of the 60 displayed bases.",
     "preview_box": [
       30,
       10,

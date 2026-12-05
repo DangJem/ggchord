@@ -61,7 +61,7 @@ chord <- overview +
   scale_seq_continuous(guide = "none") +
   layout_sequences(angular_gap = 7, orientation = study$orientation) +
   coord_chord(start_angle = 45, fit = "labels") +
-  labs(title = "A  |  Chord", subtitle = "6 HSPs; 3 CDS per genome")
+  labs(title = "A  |  Chord", subtitle = "6 HSPs; CDS on four genomes")
 include_endpoints <- function(breaks) {
   function(limits) {
     inner <- breaks(limits)
@@ -86,12 +86,15 @@ radial <- overview +
 
 # @section detail
 windows <- study$windows |> mutate(instance_id = accver)
-# Place neighbouring CDS on alternate sides of each local backbone.
-detail_genes <- study$all_features |>
-  semi_join(study$detail_features, by = c("accver" = "source_accver", "feature_id")) |>
-  arrange(accver, start) |>
+detail_genes <- study$features |>
+  semi_join(windows, by = join_by(accver, start <= end, end >= start))
+# Label the longest visible CDS on each row and the CDS enlarged in F.
+longest_visible <- detail_genes |>
+  inner_join(windows, by = "accver", suffix = c("", ".window")) |>
+  mutate(visible_bp = pmin(end, end.window) - pmax(start, start.window) + 1) |>
+  arrange(accver, desc(visible_bp), start) |>
   group_by(accver) |>
-  mutate(label_side = if_else(row_number() %% 2L == 1L, "negative", "positive")) |>
+  slice_head(n = 1) |>
   ungroup()
 detail_label <- function(features, side, hjust = 0) {
   geom_gene_label(aes(label = anno), data = features,
@@ -101,19 +104,13 @@ detail_label <- function(features, side, hjust = 0) {
       orientation = "horizontal", offset = 6, padding = 1.2,
       fit = "wrap", wrap = 19, max_lines = 3))
 }
-# Place the labels for the F-linked row above its backbone, clear of the zoom leaders.
-linked_label <- detail_genes |>
-  filter(accver == study$base_cds$accver, label_side == "negative")
+linked_gene <- semi_join(detail_genes, study$base_cds, by = c("accver", "feature_id"))
 detail_labels <- list(
-  detail_label(filter(detail_genes, label_side == "negative", accver != study$base_cds$accver), "negative"),
-  detail_label(filter(detail_genes, label_side == "positive"), "positive"),
-  detail_label(linked_label, "positive", hjust = 1)
+  detail_label(anti_join(longest_visible, linked_gene, by = c("accver", "feature_id")), "positive", hjust = 1),
+  detail_label(linked_gene, "positive", hjust = 0)
 )
 
 cells <- study$base_cells
-base_range <- range(cells$col)
-base_ticks <- cells |>
-  filter(col %in% seq(base_range[1], base_range[2], by = 10))
 
 areas <- tribble(
   ~panel,     ~xmin, ~xmax, ~ymin, ~ymax,
@@ -171,22 +168,18 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
       cell_colour = "#64566F", cell_linewidth = 0.24,
       overflow = "error", show.legend = FALSE) +
     scale_fill_residue("DNA", guide = "none") +
-    annotate("text", x = base_range[1] - 2, y = 1, label = "DNA", size = 2.7, colour = "#25363B") +
-    annotate("segment", x = base_ticks$col, xend = base_ticks$col,
-      y = 0.5, yend = 0.41, colour = "#657177", linewidth = 0.22) +
-    annotate("text", x = base_ticks$col, y = 0.33,
-      label = base_ticks$pos, vjust = 1, size = 2.55, colour = "#25363B") +
-    annotate("text", x = mean(base_range), y = -0.67,
-      label = "Source position (bp)", size = 2.7, colour = "#25363B") +
-    scale_x_continuous(guide = "none") +
-    scale_y_discrete(guide = "none") +
-    coord_alignment(xlim = base_range + c(-3.75, 0.8), ylim = c(-1.10, 1.65), expand = FALSE) +
-    labs(title = "F  |  Nucleotide detail", x = NULL, y = NULL,
+    scale_x_continuous(labels = function(col) comma(cells$pos[match(col, cells$col)], accuracy = 1)) +
+    scale_y_discrete(labels = function(row) rep("DNA", length(row))) +
+    coord_alignment(expand = FALSE) +
+    labs(title = "F  |  Nucleotide detail", x = "Source position (bp)", y = NULL,
       subtitle = paste0(study$base_cds$accver, " / ", study$base_cds$feature_id,
         "  |  first 60 coding bases (", study$base_cds$strand, ")  |  ",
         study$base_start, "-", study$base_end, " bp")) +
     theme_minimal(base_size = 10) +
-    theme(panel.grid = element_blank(),
+    theme(axis.text = element_text(size = 8, colour = "#25363B"),
+      axis.title.x = element_text(size = 9, margin = margin(t = 2)),
+      axis.ticks.x = element_line(colour = "#657177", linewidth = 0.22),
+      axis.ticks.length = unit(1, "mm"), panel.grid = element_blank(),
       panel.border = detail_border,
       plot.background = element_rect(fill = paper, colour = NA),
       plot.title = element_text(size = 16, face = "bold", hjust = 0.5),
@@ -219,5 +212,5 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
 
 draw_fusion() +
   labs(title = "One dataset, six linked views",
-    subtitle = "Six selected HSPs and twelve source CDS per overview; full inputs retained separately",
+    subtitle = paste(nrow(study$links), "observed HSPs and", nrow(study$features), "source CDS across four genomes"),
     caption = "Coloured ribbons: observed HSPs. Source windows connect D to E; the selected CDS bases connect E to F.")
