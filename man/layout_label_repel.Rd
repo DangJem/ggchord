@@ -79,8 +79,6 @@ Long automatic cut-site leaders can shorten within the perimeter
 queue while preserving the source anchor and the queue order.
 }
 \examples{
-library(ggplot2)
-
 seqs <- data.frame(
   accver = c("A", "B"), length = c(1000, 800),
   sequence_unit = "bp", topology = "linear"

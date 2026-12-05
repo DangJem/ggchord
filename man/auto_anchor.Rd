@@ -21,7 +21,6 @@ entity or source row keys can follow the unique compatible layer when it
 omits coordinates. Use \code{anchor_layer = NULL} for independent labels.
 }
 \examples{
-library(ggplot2)
 seqs <- data.frame(accver = "A", length = 1000)
 genes <- data.frame(accver = "A", start = 100, end = 240,
   strand = "+", label = "g1")

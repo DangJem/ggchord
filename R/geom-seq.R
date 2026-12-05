@@ -230,7 +230,6 @@ geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
 #'   sequence band, use [geom_seq()] with `geometry = "band"` and map `fill`.
 #' @export
 #' @examples
-#' library(ggplot2)
 #' seqs <- data.frame(accver = c("A", "B"), length = c(1000, 800),
 #'   sequence_unit = "bp", topology = "linear")
 #' ggchord(seqs) +

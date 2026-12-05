@@ -197,7 +197,6 @@ Link endpoint positions preserve the coordinates and lineage of the
 original connection.
 }
 \examples{
-library(ggplot2)
 seqs <- data.frame(accver = "A", length = 1000, topology = "linear")
 features <- data.frame(accver = "A", start = c(80, 120),
   end = c(230, 300), feature_id = c("one", "two"))

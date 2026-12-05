@@ -64,7 +64,7 @@ geom_dotplot_segment <- function(mapping = NULL, data = NULL, stat = "identity",
 #' matches <- merge(a, b, by = "letter")
 #' seqs <- data.frame(accver = c("A", "B"), length = 4)
 #' ggchord(seqs) +
-#'   geom_dotplot_point(ggplot2::aes(colour = letter), data = matches, size = 3) +
+#'   geom_dotplot_point(aes(colour = letter), data = matches, size = 3) +
 #'   layout_dotplot(x_order = "A", y_order = "B") +
 #'   coord_dotplot(expand = TRUE)
 geom_dotplot_point <- function(mapping = NULL, data = NULL, stat = "identity",

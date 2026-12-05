@@ -245,8 +245,6 @@ geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
 #' available, otherwise at `cut_bottom`. Interbase position zero is a
 #' valid boundary. A bound cut label requires at least one known boundary.
 #' @examples
-#' library(ggplot2)
-#'
 #' seqs <- data.frame(
 #'   accver = c("A", "B"), length = c(1000, 800),
 #'   sequence_unit = "bp", topology = "linear"
@@ -296,8 +294,6 @@ geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "cut", si
 #' zero through the reference length. The position export marks bound
 #' cut anchors with `source_anchor$coordinate_type = "interbase"`.
 #' @examples
-#' library(ggplot2)
-#'
 #' seqs <- data.frame(
 #'   accver = c("A", "B"), length = c(1000, 800),
 #'   sequence_unit = "bp", topology = "linear"

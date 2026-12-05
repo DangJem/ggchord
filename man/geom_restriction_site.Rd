@@ -70,8 +70,6 @@ available, otherwise at \code{cut_bottom}. Interbase position zero is a
 valid boundary. A bound cut label requires at least one known boundary.
 }
 \examples{
-library(ggplot2)
-
 seqs <- data.frame(
   accver = c("A", "B"), length = c(1000, 800),
   sequence_unit = "bp", topology = "linear"

@@ -62,8 +62,6 @@ Label gene intervals
 The source entities have \code{accver}, \code{start}, \code{end} and a label or label mapping. A bound label follows the target layer by identity. Text size, collision handling and leader placement are independent of the underlying feature geometry.
 }
 \examples{
-library(ggplot2)
-
 seqs <- data.frame(
   accver = c("A", "B"), length = c(1000, 800),
   sequence_unit = "bp", topology = "linear"

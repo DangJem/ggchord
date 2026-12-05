@@ -47,8 +47,6 @@ Declare fixed label placement
 Layout policies arrange text in physical units while preserving the entity and its anchor. Supply the resulting declaration to a label geometry.
 }
 \examples{
-library(ggplot2)
-
 seqs <- data.frame(
   accver = c("A", "B"), length = c(1000, 800),
   sequence_unit = "bp", topology = "linear"

@@ -63,8 +63,6 @@ zero through the reference length. The position export marks bound
 cut anchors with \code{source_anchor$coordinate_type = "interbase"}.
 }
 \examples{
-library(ggplot2)
-
 seqs <- data.frame(
   accver = c("A", "B"), length = c(1000, 800),
   sequence_unit = "bp", topology = "linear"

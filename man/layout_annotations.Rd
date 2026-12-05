@@ -44,7 +44,6 @@ features and genes inside it. Label defaults depend on the anchor's role
 and body region. Explicit positions and label layouts take precedence.
 }
 \examples{
-library(ggplot2)
 seqs <- data.frame(accver = "A", length = 1000, topology = "circular")
 genes <- data.frame(accver = "A", start = c(160, 205), end = c(175, 220),
   strand = "+", label = c("First", "Second"))

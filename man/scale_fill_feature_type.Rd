@@ -27,7 +27,6 @@ For files that already assign colours to individual features, map the
 colour column to \code{fill} and use \code{\link[ggplot2:scale_fill_identity]{ggplot2::scale_fill_identity()}}.
 }
 \examples{
-library(ggplot2)
 features <- transform(gene_data_example, type = "CDS")
 ggchord(seq_data_example) +
   geom_gene(aes(fill = type), data = features) +

@@ -86,8 +86,6 @@ original interval endpoints and the route through intervening references.
 Tip decoration is recorded separately from the source interval fronts.
 }
 \examples{
-library(ggplot2)
-
 seqs <- data.frame(
   accver = c("A", "B"), length = c(1000, 800),
   sequence_unit = "bp", topology = "linear"

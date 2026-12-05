@@ -17,7 +17,6 @@
 #' @return A ggplot2 scale that can also be used inside [scale_for()].
 #' @export
 #' @examples
-#' library(ggplot2)
 #' ggchord(seq_data_example) +
 #'   geom_seq(aes(colour = accver)) +
 #'   scale_colour_sequence(name = "Sequence")
@@ -40,7 +39,6 @@ scale_colour_sequence <- function(name = waiver(), ..., aesthetics = "colour") {
 #' @inherit scale_colour_sequence return
 #' @export
 #' @examples
-#' library(ggplot2)
 #' ggchord(seq_data_example) +
 #'   geom_gene(aes(fill = strand), data = gene_data_example) +
 #'   scale_fill_strand(name = "Strand")
@@ -62,7 +60,6 @@ scale_fill_strand <- function(name = waiver(), ..., aesthetics = "fill") {
 #' @inherit scale_colour_sequence return
 #' @export
 #' @examples
-#' library(ggplot2)
 #' features <- transform(gene_data_example, type = "CDS")
 #' ggchord(seq_data_example) +
 #'   geom_gene(aes(fill = type), data = features) +
@@ -122,7 +119,6 @@ pal_feature_type <- function(types) {
 #' @inherit scale_colour_sequence return
 #' @export
 #' @examples
-#' library(ggplot2)
 #' ggchord(seq_data_example) +
 #'   geom_link_ribbon(aes(fill = pident), data = ribbon_data_example) +
 #'   scale_fill_pident()

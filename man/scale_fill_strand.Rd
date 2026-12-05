@@ -22,7 +22,6 @@ Forward and reverse strands use red and blue. Bidirectional features use
 purple and undirected features use grey.
 }
 \examples{
-library(ggplot2)
 ggchord(seq_data_example) +
   geom_gene(aes(fill = strand), data = gene_data_example) +
   scale_fill_strand(name = "Strand")

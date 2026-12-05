@@ -31,7 +31,6 @@ Map percentage identity to a stepped purple-to-yellow fill. The default
 guide displays intervals in proportion to their widths.
 }
 \examples{
-library(ggplot2)
 ggchord(seq_data_example) +
   geom_link_ribbon(aes(fill = pident), data = ribbon_data_example) +
   scale_fill_pident()

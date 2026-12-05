@@ -25,8 +25,6 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #' @return A placement declaration for compatible ggchord layers.
 #' @details Layout policies arrange text in physical units while preserving the entity and its anchor. Supply the resulting declaration to a label geometry.
 #' @examples
-#' library(ggplot2)
-#'
 #' seqs <- data.frame(
 #'   accver = c("A", "B"), length = c(1000, 800),
 #'   sequence_unit = "bp", topology = "linear"
@@ -124,8 +122,6 @@ ggchord_fixed_label_side <- function(side) {
 #'   Long automatic cut-site leaders can shorten within the perimeter
 #'   queue while preserving the source anchor and the queue order.
 #' @examples
-#' library(ggplot2)
-#'
 #' seqs <- data.frame(
 #'   accver = c("A", "B"), length = c(1000, 800),
 #'   sequence_unit = "bp", topology = "linear"
@@ -428,8 +424,6 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' `"elbow"`. Repelled layouts with `leader = "auto"` can route a leader
 #' when the text leaves its anchor.
 #' @examples
-#' library(ggplot2)
-#'
 #' seqs <- data.frame(
 #'   accver = c("A", "B"), length = c(1000, 800),
 #'   sequence_unit = "bp", topology = "linear"
@@ -484,7 +478,6 @@ geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @return A declaration resolved against the layers in the same plot.
 #' @export
 #' @examples
-#' library(ggplot2)
 #' seqs <- data.frame(accver = "A", length = 1000)
 #' genes <- data.frame(accver = "A", start = 100, end = 240,
 #'   strand = "+", label = "g1")

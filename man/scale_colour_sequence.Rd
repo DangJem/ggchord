@@ -31,7 +31,6 @@ their guides are compatible. Each channel keeps its own palette. Use
 channels, for example to set a common title or limits.
 }
 \examples{
-library(ggplot2)
 ggchord(seq_data_example) +
   geom_seq(aes(colour = accver)) +
   scale_colour_sequence(name = "Sequence")
