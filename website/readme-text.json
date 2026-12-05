@@ -116,8 +116,8 @@
     "en": "Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS"
   },
   "dotplot-caption": {
-    "zh": "四条参考序列两两比较，也各自与自身比较。16 格中共显示抽样保留的 40,960 对相同九字母词的起点。青绿色越深，表示该 1 kb × 1 kb 方格内的匹配起点越多。暖色线段画出 78 条已报告的局部比对，颜色表示一致性百分比。",
-    "en": "The 16 comparisons between four references, including self-comparisons, show 40,960 sampled pairs of matching nine-letter word starts. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. Warm-coloured lines show 78 reported local alignments, coloured by percent identity."
+    "zh": "四条参考序列两两比较，也各自与自身比较。16 格中共显示抽样保留的 40,960 对相同九字母词的起点。青绿色越深，表示该 1 kb × 1 kb 方格内的匹配起点越多。78 条已报告局部比对用线段表示；阶梯色标表示一致性百分比，线宽表示比对长度。",
+    "en": "The 16 comparisons between four references, including self-comparisons, show 40,960 sampled pairs of matching nine-letter word starts. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length."
   },
   "fusion-caption": {
     "zh": "先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。",

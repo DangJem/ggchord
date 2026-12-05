@@ -26,8 +26,13 @@ home_sankey <- home_relationship("sankey",
   theme(plot.margin = margin(13, 10, 12, 10))
 home_circular <- flagship_cases$circular$map
 home_dotplot <- with(flagship_cases$dotplot, {
-  overview +
-    scale_x_continuous("Query sequence", breaks = centres, labels = sequences$accver) +
+  matrix_plot(point_size = 0.30) +
+    guides(colour = guide_coloursteps(direction = "horizontal", order = 1,
+      even.steps = FALSE, show.limits = TRUE,
+      theme = theme(legend.key.width = grid::unit(105, "mm"),
+        legend.key.height = grid::unit(2.8, "mm")))) +
+    scale_x_continuous("Query sequence", breaks = centres, labels = sequences$accver,
+      guide = guide_axis(n.dodge = 2)) +
     scale_y_continuous("Subject sequence", breaks = centres, labels = sequences$accver) +
     theme(axis.text = element_text(size = 8.5), axis.title = element_text(size = 10),
       axis.text.y.left = element_text(size = 8.5, face = "plain"),

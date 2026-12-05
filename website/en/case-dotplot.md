@@ -8,7 +8,7 @@ The second table, `flagship_dotplot_example$links`, contains the original 78 HSP
 
 {{snippet:case-dotplot:inputs}}
 
-Blue-green points are shaded by the number of displayed word matches in their own 1 kb by 1 kb square. A darker patch contains more nearby starts. The warm line scale shows the percentage of identical letters within each reported HSP. Read the two legends independently. A plot made only of reported segments will have a different texture, as illustrated in the [MUMmer tutorial](https://mummer4.github.io/tutorial/tutorial.html).
+Blue-green points are shaded by the number of displayed word matches in their own 1 kb by 1 kb square. A darker patch contains more nearby starts. The line colour gives HSP identity on the stepped scale marked at 0, 50, 80, 90, 95 and 100%. Each colour band spans its interval on that scale. Line width shows HSP length in bp. Alternating white and pale green rectangles separate the reference pairs. A plot made only of reported segments will have a different texture, as illustrated in the [MUMmer tutorial](https://mummer4.github.io/tutorial/tutorial.html).
 
 {{snippet:case-dotplot:drawing}}
 

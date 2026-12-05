@@ -87,7 +87,7 @@
     "en": "Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS"
   },
   "dotplot-caption": {
-    "en": "The 16 comparisons between four references, including self-comparisons, show 40,960 sampled pairs of matching nine-letter word starts. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. Warm-coloured lines show 78 reported local alignments, coloured by percent identity."
+    "en": "The 16 comparisons between four references, including self-comparisons, show 40,960 sampled pairs of matching nine-letter word starts. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length."
   },
   "fusion-caption": {
     "en": "Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp)."

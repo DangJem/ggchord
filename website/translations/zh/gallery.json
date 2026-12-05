@@ -1,10 +1,10 @@
 {
-  "source_sha256": "adf0c34187d53c7431a69c372c70c1724083ab8bd7cebbc3a723cd0e8bbe238e",
+  "source_sha256": "74d5e4f2cee9429fe0dc2bdf19128f99e5a902427ea754b17a97aba2964a46d9",
   "blocks": {
     "0": {
-      "source_sha256": "df08745cfdbb25f7db3645323096fd10ae8232581b12cc7d030029637e9a3783",
+      "source_sha256": "6ea6315c52b4330d9038f34474509bffc10d4fac8812bdb731ad844868639617",
       "status": "reviewed",
-      "translation": "按想读出的信息选图。四类多序列图分别在弧线、平行行、辐条和双列上追踪区间；单序列圆图沿一条参考定位注释。比对点图以一条线段表示一条原始 HSP；Fusion 组合图在具有独立比例的面板间追踪源区间。\n"
+      "translation": "按想读出的信息选图。四类多序列图分别在弧线、平行行、辐条和双列上追踪区间；单序列圆图沿一条参考定位注释。比对点图用点标出相同短词的起点对，用线段画出已报告的局部比对。Fusion 组合图在具有独立比例的面板间追踪源区间。\n"
     },
     "3": {
       "source_sha256": "a827f722adbeda9cad7227f1661f80351f64e565ce6d722d981d12ee247f33a4",

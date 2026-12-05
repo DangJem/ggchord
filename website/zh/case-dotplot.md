@@ -8,7 +8,7 @@
 
 {{snippet:case-dotplot:inputs}}
 
-青绿色点的深浅表示它所在的 1 kb × 1 kb 方格里有多少个已显示的匹配起点。颜色越深，附近的匹配越集中。暖色线段的色阶表示每条 HSP 的一致性百分比。读图时请分别看两个图例。只画已报告线段时，图面的疏密会不同，可以对照 [MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html)。
+青绿色点的深浅表示它所在的 1 kb × 1 kb 方格里有多少个已显示的匹配起点。颜色越深，附近的匹配越集中。线段颜色表示 HSP 一致性，阶梯色条标出 0、50、80、90、95 和 100%，每一段的宽度对应其百分比区间。线宽表示 HSP 长度，单位为 bp。白色和浅绿色交替的矩形分隔不同参考组合。只画已报告线段时，图面的疏密会不同，可以对照 [MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html)。
 
 {{snippet:case-dotplot:drawing}}
 

@@ -1,4 +1,4 @@
-Choose a figure by what you want to read. The four multi-sequence examples follow intervals on arcs, parallel rows, spokes or two columns. A single-reference map locates annotations on one circle. A dot plot assigns one segment to each original HSP. A Fusion figure follows source intervals between independently scaled panels.
+Choose a figure by what you want to read. The four multi-sequence examples follow intervals on arcs, parallel rows, spokes or two columns. A single-reference map locates annotations on one circle. The dot plot shows pairs of matching word starts as dots and each reported local alignment as a line segment. A Fusion figure follows source intervals between independently scaled panels.
 
 {{case-gallery}}
 

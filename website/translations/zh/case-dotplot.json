@@ -1,5 +1,5 @@
 {
-  "source_sha256": "44ca4474b214179b68cb8645ea4c2286cc1d5e230b7bba1123edb193cf036753",
+  "source_sha256": "722dc6eacb798ad4df2a7d54bb105b156b3e2ad3ebdc8b3a27f52c7c00c8aeed",
   "blocks": {
     "0": {
       "source_sha256": "83c81abfa0e4930c24a4e67e097b5aada36c5f7ba0e4fd1e25582ef3341fd692",
@@ -22,9 +22,9 @@
       "translation": "第二张表 `flagship_dotplot_example$links` 保存十六次归档比较中 BLASTN 原样报告的 78 条 HSP 及其一致性。不同参考之间最长的一条 HSP 跨越 24,856 bp；65 条跨参考 HSP 中有 27 条不到 1,000 bp。局部比对和精确短词让读者从两个角度观察同一对序列。\n"
     },
     "5": {
-      "source_sha256": "79960d1ac4ad222f13383f5527c505a55ef0694007c6a474a1270073da10a055",
+      "source_sha256": "c490f4ecd1d52ad8dedae7bac3a84e65e40904eed60eb9c692d14d59e7de5102",
       "status": "reviewed",
-      "translation": "青绿色点的深浅表示它所在的 1 kb × 1 kb 方格里有多少个已显示的匹配起点。颜色越深，附近的匹配越集中。暖色线段的色阶表示每条 HSP 的一致性百分比。读图时请分别看两个图例。只画已报告线段时，图面的疏密会不同，可以对照 [MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html)。\n"
+      "translation": "青绿色点的深浅表示它所在的 1 kb × 1 kb 方格里有多少个已显示的匹配起点。颜色越深，附近的匹配越集中。线段颜色表示 HSP 一致性，阶梯色条标出 0、50、80、90、95 和 100%，每一段的宽度对应其百分比区间。线宽表示 HSP 长度，单位为 bp。白色和浅绿色交替的矩形分隔不同参考组合。只画已报告线段时，图面的疏密会不同，可以对照 [MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html)。\n"
     },
     "8": {
       "source_sha256": "244451c3e5315338ff1a5b9fdc9a7f2578d506d5876f43eee28028b151a74299",
