@@ -1,125 +1,175 @@
 {
-  "source_sha256": "27ef7e6b649125bfc0cf6a27f911bf11447bbda4bcf5611500db9357b70a6ffe",
+  "source_sha256": "5c4d1ea564a6b06fd162118e139804a012b6e2b663fb0d6b0ffef28270ba1d2b",
   "blocks": {
     "0": {
-      "source_sha256": "27a12a5dd9ef16a98f001e50e6a3c31acc3582914f4aee6fd2eb814ededd1a7c",
+      "source_sha256": "bfcfe3f90427c3d7b5ed3f7cef9b903725c0e0cad80960977a77add87e6d506a",
       "status": "reviewed",
-      "translation": "想象桌上并排放着两份打印出来的基因组序列。一位同事标出了两者中一段相互匹配的碱基。你可以在一张纸上指出这段匹配的两端，但要在另一张纸上找到对应位置，还得来回核对。ggchord 最初就是为这种情形画图。它把两条序列的标尺弯成圆弧，再用一条带连接相互匹配的区段。包名里的 chord 就来自这张弦图。\n"
+      "translation": "在桌上摆两条画着格子的纸带，每格都编上号。一条叫 A，另一条叫 B。在 A 上涂亮第 20 到 40 格，在 B 上涂亮第 30 到 50 格，再拿一条丝带，把两段涂过色的地方连起来。坐在对面的人即使没读过原来的比对报告，也能顺着你的手指，从 A 上的这一段找到 B 上对应的那一段。这就是 ggchord 起初想画的图。\n"
     },
     "1": {
-      "source_sha256": "7d1679d49bb8d3bf84487c81521c6c2de7e96d53772c43aa127d5c32ca13bdc0",
+      "source_sha256": "67941e37637ec532e7b2c97cdc1175cffba07c9910968e5c8b6d4bc643cc7ce7",
       "status": "reviewed",
-      "translation": "## 为什么要分别记录序列和观测 {#history}\n"
+      "translation": "在基因组上，每个有编号的格子都对应序列中的一个字母。比对软件能找出两条序列上哪些区段相互匹配。ggchord 接过这份结果，在 R 里把它画出来。读这篇引言时，不妨一直留意那两段涂过色的地方。哪怕图的形状变了，你也能凭编号认出它们。\n"
     },
     "2": {
-      "source_sha256": "2200db7d614b05cab0a743ae26cad6ac1a65b77be59aed0cc677c6a36157c084",
+      "source_sha256": "68cca3054aae8ceba52ca5eaad926bbe9541a9e3f225e3426202955fab38db22",
       "status": "reviewed",
-      "translation": "在最初的 0.0.1 版里，每条连带都连接相同的两条序列。加进第三条序列后，原本一眼就能看出来的关系需要写清楚了。这条带究竟连接哪两条序列？如果画的是一个基因，情况又有所不同，只需记下它在哪条序列上、占据哪段位置。到 0.1.0，序列、匹配和基因已经可以分别输入。\n"
+      "translation": "## 两条纸带怎样变成了一套绘图工具 {#history}\n"
     },
     "3": {
-      "source_sha256": "c408592f464b2e6891e66b243c2ee4255f83f2c96e9e12993beb8d4cc2263896",
+      "source_sha256": "9579aa003c6afbeaaf3bbada391e59489f8673990c894103356cb039fa156eb1",
       "status": "reviewed",
-      "translation": "今天读图时仍然可以从这个区别入手。一条序列有名称和全长。一个基因在这条序列上有一个位置。一段匹配则在参与比较的两条序列上各有一个位置。假如明天发现了一个新基因，只需在基因表里添一行，原有的全长和匹配记录仍然描述着同样的分子。\n"
+      "translation": "最初的 0.0.1 版用来画两条序列之间的匹配。把纸带弯成两段圆弧，让丝带横跨中间的空处，就是 ggchord 名字里的**弦图**。纸上只有 A 和 B 时，丝带从 A 出发，另一端自然在 B 上。到了 0.0.2 版，图上可以放第三条序列。从 A 出发的丝带可能去 B，也可能去 C，比对记录就得写明它连的是谁。\n"
     },
     "4": {
-      "source_sha256": "163eeb3d0e202f5dbf541d45880e33f91a3a490f7512766ba085d3f96cfe152b",
+      "source_sha256": "adf7214b4db41aeba125d18daa23c8d26fe1568409e396dc8be91bf8d0d0c240",
       "status": "reviewed",
-      "translation": "## 在四种视图里追踪同一段匹配 {#ideas}\n"
+      "translation": "画基因时，问题又变了。一个基因占据一条序列上的一段位置。即使另一条序列上还没找到匹配，我们也可能想在原处标出它的名字。到了 0.1.0 版，序列全长、匹配和基因已经可以分别放在不同的表里。这个设计至今仍然管用。假如明天有人在 A 上发现了一个新基因，往基因表里添一行，就能把它画进图里。\n"
     },
     "5": {
-      "source_sha256": "54b4d98ba5f94a46964f8e37c15b00e2dca1ef09fd253268f4383faa5bd19ce3",
+      "source_sha256": "22f2c0c34b306caa15d6b495ddf9d232f23b095b3ac6882c6233225f1a4c952d",
       "status": "reviewed",
-      "translation": "先看一个教学例子。序列 A 长 100 个碱基对（bp），B 长 80 个。一项比对报告说，A 的第 20–40 位与 B 的第 30–50 位匹配。首尾都算，两端各覆盖 21 个碱基。下图有四种画法，画标尺和连带所用的数据都是这两个全长和四个端点。\n"
+      "translation": "0.9.0 版又向前走了一步。ggchord 借用了 ggplot2 的做法，让每个**图层**可以自己取数，自己决定怎么画。想象纸带上叠着几张透明纸。一张画基因，另一张画连带。揭走画连带的那一张，基因仍各自在原位。两个人拿到同一批记录，也可以各自挑出回答自己问题的图层。\n"
+    },
+    "6": {
+      "source_sha256": "b4894ff101b304f83ed2eeeb3c27a17934bfcd0d384c2cf63faadf0f2bb8bba7",
+      "status": "reviewed",
+      "translation": "## 标尺上可以放什么？ {#addresses}\n"
     },
     "7": {
-      "source_sha256": "28825ad5edfed3869ed6553aa5422bac7dc97182e088c4a632abe20d94e93350",
+      "source_sha256": "c7ad7c2bcb3acfd46f4656a7f93b08288486aaac8f4ca62c0266b5b31eafd8c2",
       "status": "reviewed",
-      "translation": "从弦图看起。沿着连带的一条边从 A 找到 B，再沿另一条边回到 A。把序列排成平行行，更容易看出匹配区段前后各有多长。径向图把标尺摆在辐条上，双列图把查询序列和与它匹配的序列分到两侧。在这四幅图上，你都能指出同样的两个区段。点击图片可以查看绘制它们的代码。\n"
+      "translation": "假设 A 长 100 个碱基对（bp），B 长 80 个。标尺上的每一格都代表一个碱基对。打开一份数据文件，可以先暂时放下列名，试着用一句话读懂**其中一行**。下面三行各自说了一件不同的事。\n"
     },
     "8": {
-      "source_sha256": "dbe94c3d4126954e693c0a59f62b12caa0219d5bef7be14b06ce11161d63e340",
+      "source_sha256": "cb3695d486744203eaa4f05e8f549ff490608f6b24cedd102965cb89577f82a5",
       "status": "reviewed",
-      "translation": "还有一个问题，光看那四个端点回答不了。A 的第 23 位究竟是哪个字母？要回答它，就需要序列本身。若想把两条序列按比对结果逐列读出来，还要知道在哪些列插入了空位。从[匹配区间放大到字符细节](fusion-characters.md)时，会用到这个区别。\n"
+      "translation": "| 这一行写了什么 | 能在图上画什么 |\n"
     },
     "9": {
-      "source_sha256": "307a5f1ba864d0509189460b9b6e9ddb597d9e061c47d21b4e09209543fb5b2d",
-      "status": "reviewed",
-      "translation": "## 读懂一小段绘图代码 {#origins}\n"
-    },
-    "10": {
-      "source_sha256": "15037da33d1af30fbed218f27a7a9ed8f93cb9a3201782bff511ca5880b52293",
-      "status": "reviewed",
-      "translation": "下面画出刚才的平行行视图。第一张表里，`accver` 是序列名，`length` 是序列全长。第二张表里，以 `q` 开头的列记录查询序列及其区间，以 `s` 开头的列记录另一端的序列及其区间。\n"
-    },
-    "12": {
-      "source_sha256": "b377df50343a66f2b89aed6643eca78694ed24d2bd81e852eedcb0310ee282ec",
-      "status": "reviewed",
-      "translation": "最后四行各决定一件事。先登记两条标尺，用箭头画出序列骨架，再把匹配表里的那条记录画成一条带，最后将标尺平行摆放。只把末行换成 `coord_chord()`，两条标尺就会重新弯成圆弧。记录的端点仍是 20–40 和 30–50。之后还可以加一个图层读取第三张表里的基因，并另选其中需要写出名字的基因交给标签图层。\n"
-    },
-    "13": {
-      "source_sha256": "3d5da83efcb0f555ae4d94955dbc84fe893159b8c7a6a89b752a307cd47727b0",
-      "status": "reviewed",
-      "translation": "许多选择可以留到真正需要的时候。比如匹配很多时，你可能希望用颜色表示比对中相同字母的百分比。这时在 `aes()` 里指定存放百分比的列，由标度分配颜色并给出图例，读者就可以对照图例理解颜色。[图层指南](layer-grammar.md#scales)用一个例子展开说明这个选择。\n"
-    },
-    "14": {
-      "source_sha256": "720e8f53ac176395b0bbe00669d4bb9646d1177784bf09075cfcc94f11c8bada",
-      "status": "reviewed",
-      "translation": "## 换一个尺度能看到什么 {#detail}\n"
-    },
-    "15": {
-      "source_sha256": "1da5994ff0dcde4c218f650af1ce1663bad482ce6565359207324ac8f38ca4dc",
-      "status": "reviewed",
-      "translation": "连带可以让你注意到一个区段，接下来你也许想知道里面有哪些基因。0.13.1 的单序列圆图让读者沿着一个分子查看各项特征，也能看清横跨序列末位和首位接缝的基因。0.14.0 把序列排成平行行，便于比较基因的先后顺序。0.15.0 加入定量轨道，可以沿着同一条序列读出测量值的变化。\n"
-    },
-    "16": {
-      "source_sha256": "7269db0320d72df50e9233a93db983dcae356d5fbd92831d02a4b976cca49d9f",
-      "status": "reviewed",
-      "translation": "到 0.27.1 正式发布时，已经可以从总览中的一段区间连到另一面板中对应的来源位置。0.28 系列进一步加入了对齐的字母和放大的字符窗口。[六面板比较图](case-fusion.md)就可以这样读。先看四行序列的总览图，沿选中的区段找到附近的基因，再到最后一个面板逐个读出六十个碱基。每放大一步，回答的问题更具体，需要的记录也更细。\n"
-    },
-    "17": {
-      "source_sha256": "ff628ed05ef1806d6155e0a52ba6c7f8ec61a57edd5c65a5cc9d8aaa07c6b768",
-      "status": "reviewed",
-      "translation": "本手册使用 0.50.0 开发分支的 API。采用早期 API 的最后一个 GitHub 正式版是 0.29.0。如果正在阅读较早的分析，可以先[核对版本](migration.md)，找到与它对应的文档。历次改动详见[发布记录](../../NEWS.md)。\n"
-    },
-    "18": {
-      "source_sha256": "f71ce81af95bcfca60a4ea377307874fc6a720f1e4ac0619b309da486e0d7c47",
-      "status": "reviewed",
-      "translation": "## 按手头的问题选择下一章 {#questions}\n"
-    },
-    "19": {
-      "source_sha256": "d019f5f907c2e139f2aac00c72993020be35a035c7da262ffc37cf4003b99f47",
-      "status": "reviewed",
-      "translation": "第一次在 R 中试画，可以从[绘制并保存双序列图](installation.md#layers)入手。如果手头已经有文件，先看看[文件中的一行记录了什么](formats.md)。序列全长、特征区间和序列间匹配各有适合的入门路径。\n"
-    },
-    "20": {
-      "source_sha256": "ad1821a765b469453317b69f48ae25c5f8ca1ceb5136a0ac8538c0cbd2071403",
-      "status": "reviewed",
-      "translation": "| 想回答的问题 | 从这里开始 |\n"
-    },
-    "21": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
       "translation": "| --- | --- |\n"
     },
-    "22": {
-      "source_sha256": "5b0666bf0f4970186187fc666444c480198f9c91cc4fbd1f069d8f8136c6f65e",
+    "10": {
+      "source_sha256": "25985cae4c894c6439ec32c93ce6076e8fd287005379ffaaf4aa75f4979abaf2",
       "status": "reviewed",
-      "translation": "| 两条基因组上对应的基因顺序相同吗？ | [把序列排成平行行](collinear.md)，追踪它们之间的连带。 |\n"
+      "translation": "| 序列 A 全长 100 bp。 | 一把从 1 到 100 的标尺。凡是在 A 上量的位置，都用这条序列作为**参考**。 |\n"
+    },
+    "11": {
+      "source_sha256": "541473af75a42679aa46a69e658bd8485daf5a0f243609e834e77a39c13011aa",
+      "status": "reviewed",
+      "translation": "| A 上有一个特征，从第 24 位延伸到第 29 位。 | 在 A 上标出这六个位置。**特征**是记录在某个位置上的东西，比如一个基因。 |\n"
+    },
+    "12": {
+      "source_sha256": "3f7ff2e3e189d39955d7e42642ddf051a4186bb4e9c9f2471297668ce3e9efee",
+      "status": "reviewed",
+      "translation": "| A 的第 20 到 40 位与 B 的第 30 到 50 位匹配。 | 一条连带，两端各搭在一把标尺上。每一端都要写明序列名、起点和终点。 |\n"
+    },
+    "13": {
+      "source_sha256": "57745e1c690f798ff63849139f469848f4b4cd902de7ad485099e887080f9cdc",
+      "status": "reviewed",
+      "translation": "首尾两格都要数。A 上从 20、21 一直数到 40，共有 21 个位置。B 上匹配的那一段也占 21 格。由于 B 的标尺更短，这段匹配占它全长的比例更大。A 上第 24 到 29 位的特征正好落在匹配区里。至于 B 上有没有人标过一个基因，还要去看 B 的特征记录。\n"
+    },
+    "14": {
+      "source_sha256": "ef3c894a53b555dc60e02b68cce4a8412f63278dc5952a0a277d3b633425b2b6",
+      "status": "reviewed",
+      "translation": "## 在四种视图里追踪同一条连带 {#ideas}\n"
+    },
+    "16": {
+      "source_sha256": "9b03d2d4cd44e8d0ce39649e90e85fa39c52e3ca7c0cab34e133692839fc25ab",
+      "status": "reviewed",
+      "translation": "先看圆弧。在 A 上找到第 20 到 40 位，沿着连带的一条边走到 B。再到平行的两行里找到同一条带，这回一眼就能看出两段匹配各自离序列开头有多远。径向图把每把标尺放在一根辐条上。双列图把用来发起比对的那一端（**查询序列**）放在一侧，与它比较的那一端（**目标序列**）放在另一侧。点击图片可以查看四种画法的读图指南。\n"
+    },
+    "17": {
+      "source_sha256": "1b25a9b2d044f9e8705678963ba7b8875bd187e5ae54b949bdd8f4b9f4f9eb2b",
+      "status": "reviewed",
+      "translation": "如果同事想知道几个基因在两条序列上的排列顺序是否相同，你会给他看哪张图？试着在每一行上想象三个表示基因的箭头。把行平行摆放，就能从左到右逐个核对。另一个同事关心许多序列之间谁连着谁，他也许更愿意沿着圆弧追踪这些关系。在 ggchord 里，选择**坐标系**就是在做这样的决定。文件里的四个端点仍在原位。\n"
+    },
+    "18": {
+      "source_sha256": "6af91ac5860387d8c65c85be0c567393abcffbeb0e1d0e0821013483dba279af",
+      "status": "reviewed",
+      "translation": "## 读懂最初的四行绘图代码 {#origins}\n"
+    },
+    "19": {
+      "source_sha256": "a88b4a7503ba26c7b1039aaa44c399a1aff5838932f73232f6a12167a66776df",
+      "status": "reviewed",
+      "translation": "把纸带换成 R 里的两张表。第一张表的 `accver` 写序列名，`length` 写全长。在匹配表里，`q` 代表查询序列，`s` 代表目标序列。看到 `qstart`，就把它读作“这段匹配在查询序列上的起点”。\n"
+    },
+    "21": {
+      "source_sha256": "6e919b9fba7c718130a706df98694fce74025c46a21173891581840550352a93",
+      "status": "reviewed",
+      "translation": "最后四行可以一行一句地读。取这两条参考序列。用箭头画出它们的标尺。照着匹配表里的一行画一条连带。把两把标尺平行摆放。想试试开头的圆弧，只需把末行换成 `coord_chord()`。如果比对报告更正了数据，说 A 上的匹配一直延伸到第 42 位，需要改的就是匹配表中的终点。\n"
+    },
+    "22": {
+      "source_sha256": "59d628a1df190359acb0fdce401c6cde1ef84f5c71dddae01df34f5ac15286db",
+      "status": "reviewed",
+      "translation": "颜色又是另一个选择。假设每条匹配都记录了相同字母所占的百分比，你希望百分比越高，连带颜色越深。在 `aes()` 中设置**映射**，告诉 ggchord 去读哪一列。**标度**负责给不同值分配颜色，图例告诉同事怎样读这些颜色。需要设置颜色时，可以看看[按特征类别着色的例子](layer-grammar.md#scales)。\n"
     },
     "23": {
-      "source_sha256": "2e6b4d4d41c695347bdc5fafa1b0a594725ad712cbed98cf23cae0ad3f6b8247",
+      "source_sha256": "5fb8c729baca531238100f15595cc540e0c3f7c79ade8811ad00e79ce5d3e292",
       "status": "reviewed",
-      "translation": "| 一个分子上的特征和切口分别在哪里？ | [读一张单序列圆图](circular.md)，从原点沿圆周寻找。 |\n"
+      "translation": "## 一条连带后来引出了哪些问题？ {#detail}\n"
     },
     "24": {
-      "source_sha256": "aee0e6bd4033e0d86c9f4e5e8fca572f2598dda637b6727f6378dfedf436f526",
+      "source_sha256": "73429d05002e948dbfd9593120b9f0eaa0618962dd244ec9643653995bccafb9",
       "status": "reviewed",
-      "translation": "| 一段匹配在两条序列上的方向相同吗？ | [读一张比对点图](dotplot.md)，对照查询轴和目标轴。 |\n"
+      "translation": "**一个分子上都标了些什么？** 对于环状分子，最后一个碱基与第一个碱基相邻，一个特征可能跨过这条接缝。0.13.1 版的单序列圆图可以让读者沿着一整圈追踪这样的特征。0.14.0 版又把标尺拉直、平行排开，便于核对几条序列上的基因顺序。到了 0.15.0 版，还可以加入定量轨道。沿着标尺排上一行测量值，就能看见数值从哪里开始上升，又在哪里回落。\n"
     },
     "25": {
-      "source_sha256": "2176ea1e644fbff8b02dda1bc2941859c306010fe4a7714cd15cf4a7cdfd329e",
+      "source_sha256": "0c3dcdaa0cc85b04afd267d91dcaa91a4d4bef06cf366125a215c4563eb761d5",
       "status": "reviewed",
-      "translation": "| 如何让读者从总览里找到插图放大的位置？ | 用来源坐标[连接总览与局部](fusion.md)。 |\n"
+      "translation": "**一段匹配朝哪个方向延伸？** 序列比对点图把 A 放在一根轴上，把 B 放在另一根轴上。就像在方格纸上用行号和列号找格子，一对位置也有了自己的落点。在图上，一段匹配画作一条线段。沿查询轴向前看线段朝哪边倾斜，就能换个角度读出匹配的方向。\n"
+    },
+    "26": {
+      "source_sha256": "05ef79ee13f931d43115da8ff2141e267e5a1093424442970d43b0b786162591",
+      "status": "reviewed",
+      "translation": "**那个位置究竟写着哪个字母？** 知道连带的端点，还读不出 A 的第 23 位是什么字母，要看到它得有序列本身。若想把两条序列上下对齐、逐列读字母，还要有记下空位的比对结果。到 0.27.1 正式发布时，Fusion 已经可以按来源区间，把总览中的一段连到另一幅细节图。0.28 系列进一步允许把窗口放大到字母。在[六面板案例](case-fusion.md)里，可以从四行平行标尺中的一条连带找到两段对应的基因邻区，再沿其中一个基因找到显示 60 个碱基的小图。每个字母都能对回最初那把标尺上的位置。\n"
+    },
+    "27": {
+      "source_sha256": "6fcb9fef2946d893395ffc480339097947561ffae33da40717df40fe4c93f36b",
+      "status": "reviewed",
+      "translation": "本手册采用 **0.50.0 开发分支**的 API。使用早期 API 的最后一个 GitHub 正式版是 0.29.0。阅读较早的分析时，可以先用[版本指南](migration.md)找到与它配套的文档。逐版改动见[发布记录](../../NEWS.md)。\n"
+    },
+    "28": {
+      "source_sha256": "f8cddda0b1aa20b698290c2d25200f668318d7649a2f3b06617eafb2bf454f31",
+      "status": "reviewed",
+      "translation": "## 下一篇可以从哪里读起？ {#questions}\n"
+    },
+    "29": {
+      "source_sha256": "e3ef7219bb4a7ecc85e098155b9bce8135ccfd6f5524619ddc8028a047268955",
+      "status": "reviewed",
+      "translation": "第一次试用 ggchord，可以从[画出并保存双序列图](installation.md#layers)开始。如果手头已经打开了自己的数据文件，先试着[读懂其中的一行](formats.md)。接下来，就按自己带来的问题选一章。\n"
+    },
+    "30": {
+      "source_sha256": "ad1821a765b469453317b69f48ae25c5f8ca1ceb5136a0ac8538c0cbd2071403",
+      "status": "reviewed",
+      "translation": "| 想回答的问题 | 从这里开始 |\n"
+    },
+    "31": {
+      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "status": "reviewed",
+      "translation": "| --- | --- |\n"
+    },
+    "32": {
+      "source_sha256": "5c62e8e97c00977544fb9f499144c8ce33f2c1a6681ae698267d24b072fb5c39",
+      "status": "reviewed",
+      "translation": "| 两条基因组上的对应基因顺序相同吗？ | [把基因放在平行标尺上比较](collinear.md)。 |\n"
+    },
+    "33": {
+      "source_sha256": "8a6ff9707fcf7316acabaae718109ae7a70733d97b55f45fcf8c257d98261c24",
+      "status": "reviewed",
+      "translation": "| 一个分子上的特征与切口分别在哪里？ | 从原点出发，沿圆周[读一张单序列圆图](circular.md)。 |\n"
+    },
+    "34": {
+      "source_sha256": "c0a6979d661a837f924ba905424b01f688a91f8b5917cfb368cd3e758051d1bf",
+      "status": "reviewed",
+      "translation": "| 哪些区段匹配，朝哪个方向延伸？ | 对照查询轴和目标轴[读一张比对点图](dotplot.md)。 |\n"
+    },
+    "35": {
+      "source_sha256": "4b456e089e327f067514f2330fe24030ca9ff34f349d59f6b673e8592cdd9e48",
+      "status": "reviewed",
+      "translation": "| 怎样让读者在总览中找到插图放大的那一段？ | 按来源坐标[连接总览和局部细节](fusion.md)。 |\n"
     }
   }
 }

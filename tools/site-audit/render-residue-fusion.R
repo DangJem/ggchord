@@ -2,7 +2,7 @@
 pkgload::load_all(quiet = TRUE)
 source("tools/site-flagships.R")
 source("tools/home-previews.R")
-inputs <- c("R/geom-residue.R", "R/scale-residue.R", "R/alignment-panel.R", "R/magnify.R",
+inputs <- c("R/coord-alignment.R", "R/geom-residue.R", "R/scale-residue.R", "R/alignment-panel.R", "R/magnify.R",
   "R/fusion-routing.R", "R/fusion.R", "R/fusion-render.R", "DESCRIPTION", "tools/site-flagships.R", "tools/home-previews.R")
 snapshot <- function() setNames(lapply(inputs, function(path)
   digest::digest(file = path, algo = "sha256")), inputs)
@@ -31,6 +31,6 @@ for (id in names(rows)) {
 }
 record$status <- "complete"
 record$base_selection <- fusion_base_cds
-record$source_positions <- range(fusion_base_cells$source_position)
+record$source_positions <- range(fusion_base_cells$pos)
 record$source_sha256 <- before
 jsonlite::write_json(record, "tools/site-audit/residue-fusion-v0.28.0.json", auto_unbox = TRUE, pretty = TRUE)

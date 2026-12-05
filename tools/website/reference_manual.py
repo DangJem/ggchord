@@ -263,6 +263,25 @@ def render_examples(assets, structure):
     return results
 
 
+def console_colours(value):
+    """Keep the R console's exact text and column widths when showing colours."""
+    def paint(match):
+        token = match.group()
+        rgb = [int(token[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        opacity = int(token[7:], 16) / 255 if len(token) == 9 else 1
+        # Alpha samples sit on a white backing in both site themes.
+        channels = [c * opacity + 1 - opacity for c in rgb]
+        linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+                  for c in channels]
+        luminance = sum(c * w for c, w in zip(linear, (0.2126, 0.7152, 0.0722)))
+        ink = '#000' if luminance > 0.179 else '#fff'
+        return (f'<span class="colour-sample" style="--sample:{token};--ink:{ink}">'
+                f'{token}</span>')
+
+    return re.sub(r'(?<![\w#])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})(?!\w)',
+                  paint, html.escape(value, quote=False))
+
+
 def example_content(output, name, lang, cues):
     rendered = output['topics'][name]
     titles = LABELS[lang]
@@ -275,7 +294,7 @@ def example_content(output, name, lang, cues):
         blocks.append(snippet(step['code'][lang], 'r', titles['examples']))
         if step['console']:
             blocks.append(f'<figure class="data-output"><figcaption>{titles["console"]}</figcaption>'
-                          f'<pre class="downlit"><code>{html.escape(step["console"])}</code></pre></figure>')
+                          f'<pre class="downlit"><code>{console_colours(step["console"])}</code></pre></figure>')
         for figure in step['figures']:
             caption = html.escape(f'{titles["figure"]} {name}()', quote=True)
             image = '../../assets/reference-examples/' + figure

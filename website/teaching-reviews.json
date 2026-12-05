@@ -3166,29 +3166,6 @@
       "en": "Existing DNA/RNA/AA columns; Cartesian local cells; explicit source mapping"
     }
   },
-  "geom_residue": {
-    "level": "L2",
-    "page": "aligned-sequences",
-    "anchor": "aligned-characters",
-    "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
-    "modes": "Local aligned characters",
-    "parameters": [
-      "mapping",
-      "overflow",
-      "line_width"
-    ],
-    "purpose": {
-      "zh": "按实际物理空间绘制局部字符，明确选择色格或报错策略",
-      "en": "Draw local characters with measured physical space and explicit tile/error policy"
-    },
-    "alias_of": "",
-    "case": "formats",
-    "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
-    "modes_localized": {
-      "zh": "已有DNA/RNA/AA对齐列；Cartesian局部单元与显式源映射",
-      "en": "Existing DNA/RNA/AA columns; Cartesian local cells; explicit source mapping"
-    }
-  },
   "magnify_ggchord": {
     "level": "L2",
     "page": "fusion-details",
@@ -3623,6 +3600,29 @@
     "modes_localized": {
       "zh": "具有数值轨道的独立图，可按轨道 ID 选择范围",
       "en": "Independent plots with numeric tracks; select ranges by track ID"
+    }
+  },
+  "geom_alignment": {
+    "level": "L2",
+    "page": "aligned-sequences",
+    "anchor": "aligned-characters",
+    "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
+    "modes": "Local aligned characters",
+    "parameters": [
+      "mapping",
+      "representation",
+      "overflow"
+    ],
+    "purpose": {
+      "zh": "按实际物理空间绘制局部字符，明确选择色格或报错策略",
+      "en": "Draw local characters with measured physical space and explicit tile/error policy"
+    },
+    "alias_of": "",
+    "case": "formats",
+    "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
+    "modes_localized": {
+      "zh": "已有 DNA、RNA 或氨基酸比对的列与来源位置",
+      "en": "Existing DNA, RNA or amino-acid alignment columns and source positions"
     }
   }
 }

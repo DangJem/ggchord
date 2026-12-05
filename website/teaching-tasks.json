@@ -554,7 +554,7 @@
       "zh": "显示已有对齐的真实字符与gap",
       "en": "Show actual characters and gaps from an alignment"
     },
-    "api": "geom_residue",
+    "api": "geom_alignment",
     "parameters": "mapping, overflow, size",
     "modes": "Cartesian aligned excerpts",
     "page": "aligned-sequences#aligned-characters",

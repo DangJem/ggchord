@@ -12,11 +12,11 @@ Now turn the string into one cell per letter. Inspect the first three cells. Col
 
 ## Draw the row before choosing a window {#overview}
 
-Give the cell table to `ggchord()`. It keeps the source addresses for later queries. `geom_residue()` draws the cells and letters. Read the first three cells against the printed rows above. The horizontal numbers in this overview count columns in the excerpt.
+Give the alignment table from the previous step to `ggchord()`. It keeps the source address for every observed letter and uses `coord_alignment()` for the grid. Add `geom_alignment()` to draw the cells. Read the first three letters against the printed rows above. The horizontal numbers count columns in the excerpt.
 
 {{step:fusion-character-window:overview}}
 
-This grid keeps every alignment column, including a gap with no source base. If you want the letters on the overview itself, give a short reference its `sequence` and place `geom_residue()` over `geom_seq()`. That draws each letter along the sequence path. Here two panels let you keep all 24 positions in view while enlarging just eight of them. [See the circular backbone example](../../man/geom_residue.Rd).
+The grid preserves every alignment column, including a gap with no source base. To read letters along a backbone, keep the reference name and length in the main table and give `geom_residue()` a separate table of positions and letters above `geom_seq()`. Here two panels show all 24 positions and enlarge just eight of them. [See the circular backbone example](../../man/geom_residue.Rd).
 
 ## Read eight actual bases in the detail {#zoom}
 

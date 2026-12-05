@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8cdd74e3c57fef65241bfaa5ee893214e2c241cfd176b80ab3632346f995189e",
+  "source_sha256": "68064fd2057a104a4138f404311424c8a4ffe05e9a81a3a538cb51a0508ae1bc",
   "blocks": {
     "0": {
       "source_sha256": "74e489d86828c8fbb879d1d190879f8ffc5d57ae52db99bd28b6b86b7176d29d",
@@ -27,14 +27,14 @@
       "translation": "## 先画出整行字母 {#overview}\n"
     },
     "7": {
-      "source_sha256": "ecc4e944382caf6dae6b81ec13e2807bfc4c9b6ecfc225207e8aee82ac224f8f",
+      "source_sha256": "454e9ffb03516815eed35c700b07f0f99e340ee7c72558eeac87e8e13ea32ff5",
       "status": "reviewed",
-      "translation": "把逐格记录交给 `ggchord()`，之后查询时仍能用到每一格的来源地址。`geom_residue()` 画出格子及其中的字母。先从左向右读前三格，与上方打印的三条记录对照。此时横轴上的数字是字母在这段短序列中的列号。\n"
+      "translation": "把上一步的比对表交给 `ggchord()`。它会记下每个字母的来源位置，并用 `coord_alignment()` 排列网格。加上 `geom_alignment()` 就能画出这些格子。先读前三个字母，与上方打印的三行记录核对。横轴数字表示字母在片段中的列号。\n"
     },
     "9": {
-      "source_sha256": "d58863823ab9669797976c3ac72573efa811c64af6ea43750ea3c5603d317b68",
+      "source_sha256": "144ea0efb7960a8dfc0e60116e57207c52e681803cbcdd331e81904442182b75",
       "status": "reviewed",
-      "translation": "字符格会保留每一个比对列，包括没有来源碱基的空位。如果想在总览中直接读出字母，可以在短参考序列的 `sequence` 列里给出字符串，再把 `geom_residue()` 叠加到 `geom_seq()` 上，字母就会沿着序列骨架排列。本例采用两个面板，可以从头看到全部 24 个位置，同时放大其中的 8 个。[查看沿圆形骨架排列碱基的示例](../../man/geom_residue.Rd)。\n"
+      "translation": "网格保留每一个比对列，包括没有来源碱基的空位。想沿骨架读字母时，在主表里写参考序列名和全长，另外把每个位置及其字母交给 `geom_residue()`，叠加在 `geom_seq()` 上。本例用两个面板展示全部 24 个位置，同时放大其中的 8 个。[查看沿圆形骨架排列碱基的示例](../../man/geom_residue.Rd)。\n"
     },
     "10": {
       "source_sha256": "f2f17c2db30001cda15bb27a9df3e7448d2f016afc16f3547ddbb094c3a808e2",

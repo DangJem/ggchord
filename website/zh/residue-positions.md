@@ -13,13 +13,13 @@ CCTAT-GATCC
 
 {{example:alignment-gaps}}
 
-该文件提供的是片段字符串。缺少基因组起点和链向时，读取结果标注 `source_scope = "fragment"`。要将这些字母画在参考骨架上，请通过 `source_data` 给出已知的来源标识、首个非空位字符的位置和链向，再把得到的逐格记录交给 `geom_residue(data = cells)`。只有字母拥有来源位置；比对格仍保留空位。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [残基图层](../../man/geom_residue.Rd)。
+文件提供的是已经对齐的片段。缺少基因组起点和链向时，读取结果标注 `source_scope = "fragment"`。在比对网格中，空位占一列，来源位置为空。若要在骨架上画一个碱基，把它的参考序列名、实际位置、字母和字母表放在独立的图层数据表里，交给 `geom_residue()`。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [骨架残基图层](../../man/geom_residue.Rd)。
 
 ## 查询换行显示中的一个位置 {#query}
 
 下方 24 个字符来自 `examples/fasta/OQ646790.1.fna`，对应 OQ646790.1 正链第 11,006–11,029 位。给出片段首位的来源坐标和链方向，每 12 列折行，然后测量已注册的图。两次查询使用同一份测量快照。[来源文件与校验和](../../data-raw/website-data-sources.tsv)。
 
-把逐格记录交给字符面板，每 12 列换行。在图里找到第二行的第一格。它虽然回到左边，原始比对列号仍是 13。
+用 `geom_alignment()` 绘制比对行，通过 `coord_alignment(line_width = 12)` 让整个网格每 12 列换行。看第二行的第一个格子，它虽然回到了左边缘，比对列号仍是 13。
 
 {{step:wrapped-position-query:wrapped}}
 

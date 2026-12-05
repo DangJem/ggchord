@@ -28,6 +28,9 @@
   "coord_dotplot": [
     "coord_dotplot"
   ],
+  "coord_alignment": [
+    "coord_alignment"
+  ],
   "facet_null": [
     "facet_null",
     "facet_wrap",
@@ -81,6 +84,9 @@
     "geom_residue",
     "geom_residue_text",
     "geom_residue_tile"
+  ],
+  "geom_alignment": [
+    "geom_alignment"
   ],
   "geom_track": [
     "geom_track",

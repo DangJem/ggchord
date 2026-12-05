@@ -111,9 +111,9 @@ detail_labels <- list(
 )
 
 cells <- study$base_cells
-base_range <- range(cells$alignment_column)
+base_range <- range(cells$col)
 base_ticks <- cells |>
-  filter(alignment_column %in% seq(base_range[1], base_range[2], by = 10))
+  filter(col %in% seq(base_range[1], base_range[2], by = 10))
 
 areas <- tribble(
   ~panel,     ~xmin, ~xmax, ~ymin, ~ymax,
@@ -167,20 +167,20 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
 
   # Fixed aspect keeps the bordered cells square. The source ruler shares their frame.
   bases <- ggchord(cells) +
-    geom_residue(aes(fill = symbol), size = residue_size, fontface = "bold",
+    geom_alignment(aes(fill = letter), size = residue_size, fontface = "bold",
       cell_colour = "#64566F", cell_linewidth = 0.24,
       overflow = "error", show.legend = FALSE) +
     scale_fill_residue("DNA", guide = "none") +
     annotate("text", x = base_range[1] - 2, y = 1, label = "DNA", size = 2.7, colour = "#25363B") +
-    annotate("segment", x = base_ticks$alignment_column, xend = base_ticks$alignment_column,
+    annotate("segment", x = base_ticks$col, xend = base_ticks$col,
       y = 0.5, yend = 0.41, colour = "#657177", linewidth = 0.22) +
-    annotate("text", x = base_ticks$alignment_column, y = 0.33,
-      label = base_ticks$source_position, vjust = 1, size = 2.55, colour = "#25363B") +
+    annotate("text", x = base_ticks$col, y = 0.33,
+      label = base_ticks$pos, vjust = 1, size = 2.55, colour = "#25363B") +
     annotate("text", x = mean(base_range), y = -0.67,
       label = "Source position (bp)", size = 2.7, colour = "#25363B") +
     scale_x_continuous(guide = "none") +
     scale_y_discrete(guide = "none") +
-    coord_fixed(xlim = base_range + c(-3.75, 0.8), ylim = c(-1.10, 1.65), expand = FALSE) +
+    coord_alignment(xlim = base_range + c(-3.75, 0.8), ylim = c(-1.10, 1.65), expand = FALSE) +
     labs(title = "F  |  Nucleotide detail", x = NULL, y = NULL,
       subtitle = paste0(study$base_cds$accver, " / ", study$base_cds$feature_id,
         "  |  first 60 coding bases (", study$base_cds$strand, ")  |  ",

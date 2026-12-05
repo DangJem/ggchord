@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8cde722d982962369b188d57faec04a70adf07380e12f08ccee1622c0467425b",
+  "source_sha256": "7b5265668eea3d3a493430741601d0ea7bfd4255c70ae07b4aa99730cf91ad30",
   "blocks": {
     "0": {
       "source_sha256": "ae6dfc850e4296425c163e802878dc6dc3705670eaff7a4d201d43beda257193",
@@ -17,9 +17,9 @@
       "translation": "下面两行序列仅摘录随包比对的第 338–348 列。代码读取完整文件，显示第一行序列的第 341–345 列。第 343 列为缺口，没有来源位置；第 344 列的 T 对应该片段第 343 个碱基。\n"
     },
     "5": {
-      "source_sha256": "154bab3c31e7848727e8aca4d82af0f578025cd57dc72ff6b98736141b975fc8",
+      "source_sha256": "108fe1bb25b93900c645ca8253eac8bb97c1d889f88c6221787ed357d63f3715",
       "status": "reviewed",
-      "translation": "该文件提供的是片段字符串。缺少基因组起点和链向时，读取结果标注 `source_scope = \"fragment\"`。要将这些字母画在参考骨架上，请通过 `source_data` 给出已知的来源标识、首个非空位字符的位置和链向，再把得到的逐格记录交给 `geom_residue(data = cells)`。只有字母拥有来源位置；比对格仍保留空位。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [残基图层](../../man/geom_residue.Rd)。\n"
+      "translation": "文件提供的是已经对齐的片段。缺少基因组起点和链向时，读取结果标注 `source_scope = \"fragment\"`。在比对网格中，空位占一列，来源位置为空。若要在骨架上画一个碱基，把它的参考序列名、实际位置、字母和字母表放在独立的图层数据表里，交给 `geom_residue()`。[已对齐 FASTA 读取说明](../../man/read_aligned_fasta.Rd) · [骨架残基图层](../../man/geom_residue.Rd)。\n"
     },
     "6": {
       "source_sha256": "ceec4d8f6fa9850a4fd95a5739447c2fbece53dc40d0af6d38f3ed0ed75c6a8c",
@@ -32,9 +32,9 @@
       "translation": "下方 24 个字符来自 `examples/fasta/OQ646790.1.fna`，对应 OQ646790.1 正链第 11,006–11,029 位。给出片段首位的来源坐标和链方向，每 12 列折行，然后测量已注册的图。两次查询使用同一份测量快照。[来源文件与校验和](../../data-raw/website-data-sources.tsv)。\n"
     },
     "8": {
-      "source_sha256": "064d7faf0ddcba0c4cb43b764051120edf60edc99797a5121556066f2ddc5815",
+      "source_sha256": "11789852b7189145181719bb8d3a9971718c4f340845213582b2d827f644eb5a",
       "status": "reviewed",
-      "translation": "把逐格记录交给字符面板，每 12 列换行。在图里找到第二行的第一格。它虽然回到左边，原始比对列号仍是 13。\n"
+      "translation": "用 `geom_alignment()` 绘制比对行，通过 `coord_alignment(line_width = 12)` 让整个网格每 12 列换行。看第二行的第一个格子，它虽然回到了左边缘，比对列号仍是 13。\n"
     },
     "10": {
       "source_sha256": "54b63db7978d4f07463dddb17ee39eda439390041f4ce5085233483b71e8b9d0",

@@ -1495,10 +1495,11 @@
     },
     "apis": [
       "ggchord",
-      "geom_residue",
+      "geom_alignment",
       "fusion_magnify_auto",
       "as_ggchord_alignment",
-      "layout_fusion_grid"
+      "layout_fusion_grid",
+      "geom_residue"
     ],
     "recipe_ids": [
       "fusion-character-window"
@@ -1541,10 +1542,11 @@
       "geom_gene_label",
       "layout_label_repel",
       "coord_collinear",
-      "geom_residue",
+      "geom_alignment",
       "scale_fill_residue",
       "ggchord_fusion",
-      "layout_fusion"
+      "layout_fusion",
+      "coord_alignment"
     ],
     "recipe_ids": [
       "case-fusion"
@@ -1777,9 +1779,11 @@
       "read_aligned_fasta",
       "as_ggchord_alignment",
       "ggchord",
-      "geom_residue_text",
+      "geom_alignment",
       "measure_ggchord_layout",
-      "map_ggchord_position"
+      "map_ggchord_position",
+      "geom_residue",
+      "coord_alignment"
     ],
     "recipe_ids": [
       "alignment-gaps",
@@ -4015,7 +4019,7 @@
       "map_alignment_position",
       "ggplot",
       "aes",
-      "geom_residue",
+      "geom_alignment",
       "scale_fill_manual",
       "labs",
       "theme_minimal",
@@ -4271,7 +4275,7 @@
       "min",
       "rename",
       "ggplot",
-      "geom_residue",
+      "geom_alignment",
       "scale_fill_hue",
       "theme_minimal",
       "register_ggchord_alignment",

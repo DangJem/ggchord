@@ -107,7 +107,7 @@ For a signal, record the unit of the value as well as the bounds of its window. 
 | Field | Data role | Meaning |
 | --- | --- | --- |
 | `accver`, `start`, `end`, `value` | Interval measurement | Value with its source window and measurement unit. |
-| `accver`, `alignment_column`, `symbol` | Character alignment | Row identity, column and observed character, including a gap. |
+| `accver`, `col`, `letter`, `pos` | Character alignment | Sequence row, alignment column, observed letter or gap, and its source position (missing for a gap). |
 
 </div>
 

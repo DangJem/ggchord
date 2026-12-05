@@ -1,5 +1,5 @@
 {
-  "source_sha256": "51019ce95379bbc8bfb584f50307420436c1db215b37fdf6ccbcbd451d411847",
+  "source_sha256": "9ed7058d3c7119f7d3bec4b8f92a536b1c00b9a0d5c81491bf16c391f3b9b9dd",
   "strings": {
     "aes/purpose": {
       "source_sha256": "1f18c58a24dc5b5d92f428e8b94f76bcf54aabd45fae0856bb2f6a246a5e247d",
@@ -1411,16 +1411,6 @@
       "status": "reviewed",
       "translation": "已有DNA/RNA/AA对齐列；Cartesian局部单元与显式源映射"
     },
-    "geom_residue/purpose": {
-      "source_sha256": "9b98364a4fb9520a0a0019be9eb2403501f4356daf9731e2cbe00c49a4a83bbe",
-      "status": "reviewed",
-      "translation": "按实际物理空间绘制局部字符，明确选择色格或报错策略"
-    },
-    "geom_residue/modes_localized": {
-      "source_sha256": "f2146abdad754d14a4d3e42880a8cc67ed889ea81df6b98a8ee9953ab676f746",
-      "status": "reviewed",
-      "translation": "已有DNA/RNA/AA对齐列；Cartesian局部单元与显式源映射"
-    },
     "magnify_ggchord/purpose": {
       "source_sha256": "1dac01958bd525bfb2c50c66da5335857558882b1ed5820343d501983935249f",
       "status": "reviewed",
@@ -1600,6 +1590,16 @@
       "source_sha256": "a8bf1f0b93b8db87e25771016a92de78d3a53e1dc6a72d0179783598f38ccfc3",
       "status": "reviewed",
       "translation": "具有数值轨道的独立图，可按轨道 ID 选择范围"
+    },
+    "geom_alignment/purpose": {
+      "source_sha256": "9b98364a4fb9520a0a0019be9eb2403501f4356daf9731e2cbe00c49a4a83bbe",
+      "status": "reviewed",
+      "translation": "按实际物理空间绘制局部字符，明确选择色格或报错策略"
+    },
+    "geom_alignment/modes_localized": {
+      "source_sha256": "7e2a0d7557194847ec8396c2bedf0cda3857ea93c7d2afda5571219ed28142c7",
+      "status": "reviewed",
+      "translation": "已有 DNA、RNA 或氨基酸比对的列与来源位置"
     }
   }
 }

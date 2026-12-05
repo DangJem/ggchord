@@ -1,24 +1,38 @@
-Imagine laying two printed genomes side by side. A colleague has marked a stretch where their letters match. You can put a finger on either end of the match, but it takes a moment to find the same stretch on the other sheet. ggchord began with a drawing for this situation. It bent the two sequence rulers into arcs and joined the matching stretches with a ribbon. The chord in the package name comes from that first view.
+Lay two strips of numbered paper on a table. Call them A and B. Colour boxes 20 to 40 on A and boxes 30 to 50 on B. Now join the two coloured stretches with a ribbon. Someone across the table can follow your finger from one stretch to its partner, even if they have never seen the original comparison. You have just drawn the idea behind ggchord.
 
-## Why a figure needs a sequence and an observation {#history}
+In a genome, each numbered box stands for a letter in a sequence. A comparison program can tell you which stretches of two sequences match. ggchord takes that report and draws it in R. As you read this introduction, keep an eye on the two coloured stretches. Their positions will let you recognise them even when the picture changes shape.
 
-In the first version, 0.0.1, every match joined the same two sequences. Adding a third sequence raised a question that the original drawing could leave implicit. Which pair does this ribbon join? A gene raised a different question. It occupies an interval on just one sequence. By 0.1.0, sequences, matches and genes could be supplied separately.
+## How two strips of paper became a plotting system {#history}
 
-That distinction is still a good way to read a figure. A sequence has a name and a length. A gene has a position on it. A match has a position on each of two partners. If a new gene is found tomorrow, you can add one observation to the gene table. The lengths and the recorded matches still describe the same molecules.
+The first version, 0.0.1, drew matches between a pair of sequences. Bend the strips into arcs and stretch the ribbon across the open space between them. This is the **chord diagram** that gave ggchord its name. With only A and B on the page, each ribbon has an obvious destination. Version 0.0.2 could put a third sequence on the page. Now a ribbon starting on A might end on B or C, so the comparison needs to say which one.
 
-## Follow one match through four views {#ideas}
+Adding genes posed a different problem. A gene occupies a stretch on just one sequence. Its name can still be useful even when that stretch has no match on another sequence. By 0.1.0, the sequence lengths, the matches and the genes could come from separate tables. That early choice still pays off. If someone identifies a new gene on A tomorrow, you can add the gene to the picture using its own row.
 
-Take a small teaching example. Sequence A is 100 base pairs (bp) long and B is 80. A comparison has reported a match between positions 20–40 on A and 30–50 on B. The endpoints are inclusive, so the match covers 21 bases on each reference. Those two lengths and four endpoints are all the data used for the rulers and the ribbon in the four views below.
+Another turning point came in 0.9.0. Following ggplot2's approach, each **layer** could have its own data and choose how to draw them. Think of laying a clear sheet over the paper strips. Put genes on one sheet and ribbons on another. Lift the ribbon sheet and the genes are still in the right places. This also lets two people use the same records for different figures.
+
+## What goes on the ruler? {#addresses}
+
+Suppose A is 100 base pairs (bp) long and B is 80. A base pair is one step on either ruler. Open a data file and read **one row** before looking at its column names. Each of these three rows tells you something different.
+
+| What the row says | What you can draw |
+| --- | --- |
+| Sequence A is 100 bp long. | A ruler from 1 to 100. This sequence is the **reference** for anything measured on A. |
+| A feature on A extends from 24 to 29. | A mark covering those six positions on A. A **feature** is something recorded at a location, such as a gene. |
+| A from 20 to 40 matches B from 30 to 50. | A ribbon with one end on each ruler. Each end needs a sequence name and two positions. |
+
+The endpoints count too. On A, 20, 21, all the way to 40 make 21 positions. On B the matching stretch also covers 21 positions, a larger share of its shorter ruler. The feature at 24–29 falls inside the match on A. The match alone tells us nothing about whether anyone has recorded a gene on B.
+
+## Follow the same ribbon through four views {#ideas}
 
 {{preview:guide-four-views}}
 
-Start with the chord view. Follow one edge of the ribbon from A to B, then return along the other. In the parallel rows it is easier to see how much of each sequence lies on either side of the match. The radial view places the rulers on spokes, while the two-column view puts the query and its partner on opposite sides. You can point to the same two stretches in all four pictures. The figure links to the code for drawing them.
+Start with the arcs. Find A's 20–40 and trace either edge of the ribbon over to B. Now find the ribbon in the parallel rows. Here you can see at a glance how far each stretch lies from the beginning of its sequence. The radial view sets a ruler on each spoke. The two-column view gives the sequence used to ask the comparison question (the **query**) one side and its partner (the **subject**) the other. The figure opens a guide to all four views.
 
-There is also a question none of those four numbers answers. Which letter is at position 23 on A? For that you need the sequence itself. To read two sequences one aligned column at a time, you also need to know where the alignment places gaps. That distinction becomes important when you [follow a match into a character-level detail](fusion-characters.md).
+Which arrangement would you show to a colleague who asks whether several genes appear in the same order? Imagine adding three gene arrows to each parallel row. Your colleague can read the two rows from left to right. Someone tracing links among many sequences may find arcs easier to follow. Choosing a **coordinate system** is how you make this decision in ggchord. The four endpoints in the file stay put.
 
-## Read a short plotting expression {#origins}
+## Read your first four plotting lines {#origins}
 
-The example below draws the parallel-row view. In the first table, `accver` names the sequence and `length` gives its full extent. In the second, the fields beginning with `q` give the query and its interval. The fields beginning with `s` do the same for its partner.
+Here are the paper strips in R. In the first table, `accver` names each reference and `length` gives its full length. In the match table, `q` stands for query and `s` for subject. Read a field such as `qstart` as “where the match starts on the query”.
 
 ```{.r}
 library(ggchord)
@@ -33,25 +47,27 @@ ggchord(seqs) +
   coord_collinear()
 ```
 
-Read the last four lines as four decisions. First register the two rulers. Draw each as an arrow, add a ribbon for the row in the match table, then lay the rulers out in parallel. Replace just the last line with `coord_chord()` to bend them into arcs again. The recorded endpoints remain 20–40 and 30–50. A gene layer could read a third table, and a label layer could select just the genes you want to name.
+Read the last four lines aloud. Take these two references. Draw their rulers as arrows. Draw one ribbon from the row in the match table. Lay the rulers out in parallel. To try the arcs from the first picture, change only the last line to `coord_chord()`. If the reported match actually ends at 42 on A, the edit belongs in the match table instead.
 
-Other decisions can wait until they affect what you want to say. With many matches, for example, you might want colour to show the reported percentage of identical letters. A mapping in `aes()` selects that column. A scale assigns colours and supplies the legend that lets a reader interpret them. The [layer guide](layer-grammar.md#scales) works through that choice with an example.
+Colour is a separate choice. Suppose each match has a reported percentage of identical letters and you want darker ribbons to mean a higher percentage. A **mapping** in `aes()` tells ggchord which column to read. A **scale** assigns the colours, and the legend tells your colleague how to read them. You can see a [worked example with feature colours](layer-grammar.md#scales) when you need one.
 
-## What a change of scale brings into view {#detail}
+## How the questions grew beyond a ribbon {#detail}
 
-A ribbon can draw your attention to a region, but you may then want to know which genes it contains. The circular maps in 0.13.1 let readers follow features around a single molecule, including a gene that crosses the join between its last and first bases. The parallel rows in 0.14.0 make it easier to compare gene order between references. The quantitative tracks in 0.15.0 add another kind of observation, such as how a measurement varies along the same sequence.
+**What is on one molecule?** With a circular molecule, the last numbered base meets the first. A feature can run right across that join. The circular maps in 0.13.1 let readers follow such features around a single ring. In 0.14.0, straight, parallel rulers gave readers a way to compare the order of genes on several sequences. Version 0.15.0 added quantitative tracks. A row of measurements alongside a ruler can show where a value rises or falls.
 
-By the 0.27.1 release, one figure could connect an overview to a panel showing the corresponding source interval. The 0.28 series added aligned letters and magnified character windows. This is how to read the [six-panel comparison](case-fusion.md). Start in the four-row overview, follow the selected region to its gene neighbourhood, then look at the sixty individual bases in the final panel. Each change of scale calls for a different level of evidence.
+**Where does a match change direction?** A sequence alignment dot plot puts A on one axis and B on the other. A pair of positions now has a place of its own, just like the row and column of a square on graph paper. A match appears as a segment. Watch which way it slopes as you move along the query axis. This gives you another way to see the direction of a match.
 
-This handbook uses the API of the 0.50.0 development branch. The last GitHub release with the earlier API was 0.29.0. When reading an older analysis, [check its version](migration.md) to find the matching documentation. The [release notes](../../NEWS.md) record the individual changes.
+**Which letters are actually there?** Knowing the endpoints of our ribbon will never tell you the letter at A's position 23. Reading it takes the sequence itself. Reading two sequences together, column by column, also takes an alignment showing where gaps fall. By the 0.27.1 release, Fusion could connect an overview and a detail by a source interval. The 0.28 series added character windows you could magnify. In the [six-panel example](case-fusion.md), follow a ribbon in the four parallel rows to a pair of neighbourhoods, then follow one gene to a panel showing 60 bases. You can trace each letter back to its place on the original ruler.
 
-## Choose a chapter by the question you have {#questions}
+This handbook follows the API on the **0.50.0 development branch**. Version 0.29.0 was the last GitHub release with the earlier API. If you are reading an older analysis, the [version guide](migration.md) will help you find its documentation. The [release notes](../../NEWS.md) give the full history.
 
-For a first session in R, [draw and save the two-sequence example](installation.md#layers). If you already have a data file, [identify what one row records](formats.md). A file of sequence lengths, a table of features and a table of matches each open a different starting point.
+## Where to pick up the story {#questions}
+
+To try ggchord for the first time, [draw and save the two-sequence figure](installation.md#layers). If you have your own file open already, [identify what one row describes](formats.md). Then follow the question you came with.
 
 | Your question | Where to start |
 | --- | --- |
-| Do two genomes carry corresponding genes in the same order? | [Lay the sequences out in parallel](collinear.md) and follow the ribbons between them. |
-| Where are the features and cut sites on one molecule? | [Read a circular map](circular.md) from its origin around the ring. |
-| Do matching stretches run in the same direction on both sequences? | [Read a dot plot](dotplot.md) against its query and subject axes. |
-| How can a reader find the detail shown in an inset? | [Connect an overview and a detail](fusion.md) by their source coordinates. |
+| Do two genomes carry corresponding genes in the same order? | [Compare genes on parallel rulers](collinear.md). |
+| Where are the features and cut sites on one molecule? | [Follow a circular map](circular.md) from its origin around the ring. |
+| Which stretches match, and in which direction? | [Read a dot plot](dotplot.md) against its query and subject axes. |
+| How can a reader find the piece enlarged in an inset? | [Connect an overview and a detail](fusion.md) by their source coordinates. |

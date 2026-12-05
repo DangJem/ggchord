@@ -13,13 +13,13 @@ CCTAT-GATCC
 
 {{example:alignment-gaps}}
 
-The file supplies fragment strings. Without a genomic start and strand, the reader reports `source_scope = "fragment"`. To draw these letters on a reference backbone, supply the known source identity, first nongap position and strand as `source_data` and give the resulting cells to `geom_residue(data = cells)`. Only letters have a source position; the alignment grid still preserves the gap. [Aligned FASTA reader](../../man/read_aligned_fasta.Rd) · [Residue layers](../../man/geom_residue.Rd).
+The file contains aligned fragments. Without a genomic start and strand, the reader reports `source_scope = "fragment"`. For the grid, the gap has a column and its source position is missing. To draw a base on a backbone instead, give `geom_residue()` its reference name, actual position, letter and alphabet in a separate layer table. [Aligned FASTA reader](../../man/read_aligned_fasta.Rd) · [Backbone residue layers](../../man/geom_residue.Rd).
 
 ## Query a position on a wrapped display {#query}
 
 The 24 letters below are the forward-strand bases 11,006–11,029 of OQ646790.1, copied from `examples/fasta/OQ646790.1.fna`. Supply the first source base and strand, wrap every 12 columns and measure the registered plot. Use the same snapshot for both queries. [Source files and checksums](../../data-raw/website-data-sources.tsv).
 
-Give the cells to the character panel and wrap after column 12. Find the first cell on the second row. Its alignment column is 13 even though it appears at the left edge again.
+Draw the aligned rows with `geom_alignment()` and set `coord_alignment(line_width = 12)` to wrap the grid after column 12. Find the first cell on the second line. Its alignment column is still 13 although it is back on the left edge.
 
 {{step:wrapped-position-query:wrapped}}
 

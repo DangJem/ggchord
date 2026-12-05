@@ -503,7 +503,7 @@
     "task": {
       "en": "Show actual characters and gaps from an alignment"
     },
-    "api": "geom_residue",
+    "api": "geom_alignment",
     "parameters": "mapping, overflow, size",
     "modes": "Cartesian aligned excerpts",
     "page": "aligned-sequences#aligned-characters",

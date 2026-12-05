@@ -8,15 +8,15 @@ origins <- data.frame(accver = names(bases), source_accver = "OQ646790.1",
 
 # @section cells
 cells <- as_ggchord_alignment(bases, alphabet = "DNA", source_data = origins)
-# @step cells data head(cells[c("alignment_column", "symbol", "source_position")], 3)
+# @step cells data head(cells[c("col", "letter", "pos")], 3)
 
 # @section overview
-overview <- ggchord(cells) + geom_residue()
+overview <- ggchord(cells) + geom_alignment()
 # @step overview plot overview
 
 # @section window
 window <- data.frame(accver = "OQ646790.1", start = 11014, end = 11021)
-# @step window data paste(cells$symbol[cells$source_position %in% seq(window$start, window$end)], collapse = "")
+# @step window data paste(cells$letter[cells$pos %in% seq(window$start, window$end)], collapse = "")
 
 fusion_magnify_auto(overview, window, level = "residue",
                     layout = layout_fusion_grid(ncol = 1))

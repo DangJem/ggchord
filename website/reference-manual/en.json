@@ -90,7 +90,7 @@
         }
       ],
       "value": "A reference table starts a ggchord plot. An alignment table starts an editable Cartesian ggplot with its cells registered to source positions. Both accept layers with `+`.",
-      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nWith a reference table the default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nPass the result of `as_ggchord_alignment()` to `ggchord(cells)` for a character panel. It starts with `ggplot2::coord_fixed(ratio = 1)`, so one alignment column is as wide as a sequence row is tall. Add `geom_residue()` to draw the symbols. The character table is already registered for source queries and Fusion. Both the reference and character forms of `ggchord()` use the ivory canvas. A native `ggplot2::ggplot(cells)` can draw the same residue layers using its own theme and coordinates.\n\nWith an ungapped `sequence` column on a reference table, add `geom_seq()` and `geom_residue()` to put the letters directly on the sequence path.",
+      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nWith a reference table the default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nFor an alignment, start by turning named, already aligned strings into a table with `as_ggchord_alignment()`. Passing that table to `ggchord()` selects `coord_alignment()` and registers its source positions for Fusion. Add `geom_alignment()` to draw the letters. By default one row is as tall as a column is wide. To place letters on a sequence path, pass the reference name and length to the plot and give the observations to `geom_residue(data = ...)`.",
       "errors": "Conflicting reference lengths, units or topology are errors. A graph without a complete reference cannot infer lengths from feature or link positions.",
       "roles": [],
       "example_setup": "A single row gives A its full length of 100 bp. The backbone uses that length even when there are no feature rows."
@@ -350,6 +350,37 @@
       "errors": "Each HSP needs two valid intervals and strand or relative-direction evidence. Native facets with free axes require `ratio = NULL`. For a display-position query, specify `axis = \"x\"` or `axis = \"y\"`.",
       "roles": [],
       "example_setup": "A supplies the x coordinates and B supplies the y coordinates. The opposite-strand hit slopes down."
+    },
+    "coord_alignment": {
+      "title": "Arrange aligned rows and columns",
+      "intro": "Use one sequence per row and one cell per alignment column. Every alignment layer shares its row breaks and cell proportions.",
+      "arguments": [
+        {
+          "format": "positive integer / NULL",
+          "description": "Maximum columns per displayed line. NULL keeps each sequence on one line."
+        },
+        {
+          "format": "positive number / NULL",
+          "description": "Physical row height divided by column width. At 1 each cell is square. NULL lets the panel use the available width and height."
+        },
+        {
+          "format": "numeric pair / NULL",
+          "description": "Display limits along the two axes. NULL lets the scales determine the limits."
+        },
+        {
+          "format": "logical",
+          "description": "Retain or remove axis expansion at the panel limits."
+        },
+        {
+          "format": "character(1)",
+          "description": "Use \"on\" to clip marks at the panel boundary or \"off\" to allow drawing outside it."
+        }
+      ],
+      "value": "A ggchord coordinate system for an alignment grid.",
+      "details": "The default grid uses square cells. A gap takes one column but has no source position. Wrapping changes where a cell appears on the page while preserving its original column and source position for queries. Use this coordinate with an aligned table and `geom_alignment()`.",
+      "errors": "Use a positive whole number for the line width and a positive number or NULL for the ratio.",
+      "roles": [],
+      "example_setup": "Compare a two-column wrap with a grid stretched to fill the panel."
     },
     "facet_null": {
       "title": "Use a single panel",
@@ -1760,12 +1791,12 @@
       "example_setup": "Each row draws one local alignment. Both query strands are positive; the subject strand changes, so the two segments slope in different directions."
     },
     "geom_residue": {
-      "title": "Draw sequence letters and tiles",
-      "intro": "Read the letters of a short sequence directly on its backbone. Add a residue layer after `geom_seq()`; the reference supplies the sequence and the coordinate system places each letter. To compare gapped sequences by alignment column, pass an alignment table to `ggchord()`.",
+      "title": "Draw letters and tiles along a sequence",
+      "intro": "Draw observations from a separate residue table on the reference paths. Supply the name and length of each reference to `ggchord()`, then add `geom_seq()` and the residue layer.",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Use `aes()` to map columns in the layer data. The default `NULL` adds no local mapping. A local mapping overrides the same inherited aesthetic. On a backbone the reference supplies the positions; map styles such as `fill` or `colour` there.",
+          "description": "Use `aes()` to select letter or tile aesthetics from the layer data. The default `NULL` adds no local mapping.",
           "in_prose": [
             "format",
             "default"
@@ -1773,7 +1804,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "The default `NULL` uses the plot data: reference sequences on a backbone, aligned cells on a character grid. On a backbone, supply a data frame of source-mapped characters, or a function returning one, to draw an excerpt. On a grid, use a table from `as_ggchord_alignment()` or `read_aligned_fasta()`.",
+          "description": "Supply a data frame or a function that receives the references and returns a data frame. The default `NULL` supplies no observations and drawing requires an explicit table. Each row gives a reference `accver`, one-based `pos`, observed `letter` and `alphabet` (DNA, RNA or AA). A partial table marks just those positions.",
           "in_prose": [
             "format",
             "default"
@@ -1795,14 +1826,6 @@
           ]
         },
         {
-          "format": "positive integer / NULL",
-          "description": "In a Cartesian character panel, set a positive integer to wrap all sequences after that many alignment columns. The default `NULL` keeps each sequence on one row. Leave it at `NULL` on a backbone, where the coordinate system defines the path.",
-          "in_prose": [
-            "format",
-            "default"
-          ]
-        },
-        {
           "format": "identity",
           "description": "Use the default `\"identity\"` or the identity Stat to draw observed symbols.",
           "in_prose": [
@@ -1812,7 +1835,7 @@
         },
         {
           "format": "identity",
-          "description": "Use the default `\"identity\"` or the identity Position to preserve each source position or alignment column.",
+          "description": "Use the default `\"identity\"` or the identity Position to preserve the recorded positions.",
           "in_prose": [
             "format",
             "default"
@@ -1820,7 +1843,7 @@
         },
         {
           "format": "named arguments",
-          "description": "Supply named styles for the marks being drawn. Letter styles include `size`, `colour`, `family`, `fontface` and `lineheight`. Tile styles include `fill`, `cell_colour` and `cell_linewidth`. A text-only layer can use tile styles with `overflow = \"tile\"`. In a Cartesian grid, the default letter size adapts to the cell. Letters default to black bold monospace. On a Cartesian grid they start at 3 mm and grow with the cell. The default tile border is `#64566F` at 0.24 mm, an unmapped tile in an ordinary ggplot uses `grey95`, and the default alpha is 1.",
+          "description": "Use named arguments. Set `colour`, `size` or `fontface` for text, and `fill`, `cell_colour` or `cell_linewidth` for tiles when the selected representation draws them.",
           "in_prose": [
             "format"
           ]
@@ -1851,38 +1874,37 @@
         },
         {
           "format": "auto_id() / character(1) / NULL / NA",
-          "description": "Use a unique, nonempty string to select this layer when exporting. The default `auto_id()` assigns a plot-local identifier. `NULL` and `NA` also request automatic naming. The character panel uses ordinary ggplot2 scales.",
+          "description": "Use a unique string to identify the layer. The default `auto_id()` assigns an identifier within this plot.",
           "in_prose": [
             "format",
             "default"
           ]
         }
       ],
-      "value": "A ggplot2 layer for a sequence backbone or a Cartesian character panel.",
-      "details": "On a reference-backed plot, letters follow their source positions along the backbone. Characters taken from an alignment need explicit source registration. On an alignment grid each column keeps its place, including gaps. See the shared coordinate rules below.",
-      "errors": "On a backbone, each source position has one symbol per display instance. If several alignment rows describe the same position, select one row for the layer.",
+      "value": "A ggplot2 layer positioned on ggchord sequence paths.",
+      "details": "Each letter occupies its source position on every visible instance of its reference. Limit the residue table to the positions you want to show. An optional `instance_id` selects a particular displayed copy.",
+      "errors": "Supply one observed letter per position and copy. The five backbone coordinate systems locate these positions. A dot plot requires a position on each of its two axes.",
       "roles": [
-        "In a grid, the alignment column and sequence row, read from `alignment_column` and `accver` by default. On a backbone, the coordinate system supplies the positions.",
-        "The observed symbol, read from `symbol` by default. A gap occupies a grid column and has no source position on a backbone.",
-        "Tile fill. On a registered grid or backbone, tiles with one alphabet take their default colours from `symbol`. A fixed fill or a mapped fill with its own scale selects a different palette.",
+        "The chosen coordinate system projects `accver` and `pos` onto the backbone.",
+        "The observed character from `letter`.",
+        "Tile colour. With one alphabet the default palette follows `letter`. An explicit fill or fill scale takes precedence.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
         "Opacity of the marks in a cell, from 0 (transparent) to 1 (opaque).",
-        "Letter colour, physical size, family, face and line height. In a Cartesian grid the default size adapts to the cell."
+        "Colour, physical size, font family, face and line height for visible letters."
       ],
-      "example_setup": "Compare column three in a gapped alignment, then read the eight bases of a short circular reference.",
+      "example_setup": "A four-position reference gives the circle its extent. A separate table locates A, C, G and T on that circle.",
       "example_steps": [
-        "Read down the two records. The gap in A has an alignment column and no source position; the next letter still has its own source position.",
-        "Draw the cells from this table. Find column three in each sequence and compare the marks with the two printed symbols.",
-        "The reference table supplies all eight letters. Each coloured mark lies on its own base position around the circle."
+        "Read the four positions before drawing. The reference length and the observed letters come from separate tables.",
+        "Starting at position one, follow the four marked positions around the ring."
       ]
     },
     "geom_residue_text": {
-      "title": "Draw sequence letters",
-      "intro": "Place observed letters on a sequence backbone or in a row of aligned characters.",
+      "title": "Write letters along a sequence",
+      "intro": "Draw observations from a separate residue table on the reference paths. Supply the name and length of each reference to `ggchord()`, then add `geom_seq()` and the residue layer.",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Use `aes()` to map columns in the layer data. The default `NULL` adds no local mapping. A local mapping overrides the same inherited aesthetic. On a backbone the reference supplies the positions; map styles such as `fill` or `colour` there.",
+          "description": "Use `aes()` to select letter or tile aesthetics from the layer data. The default `NULL` adds no local mapping.",
           "in_prose": [
             "format",
             "default"
@@ -1890,7 +1912,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "The default `NULL` uses the plot data: reference sequences on a backbone, aligned cells on a character grid. On a backbone, supply a data frame of source-mapped characters, or a function returning one, to draw an excerpt. On a grid, use a table from `as_ggchord_alignment()` or `read_aligned_fasta()`.",
+          "description": "Supply a data frame or a function that receives the references and returns a data frame. The default `NULL` supplies no observations and drawing requires an explicit table. Each row gives a reference `accver`, one-based `pos`, observed `letter` and `alphabet` (DNA, RNA or AA). A partial table marks just those positions.",
           "in_prose": [
             "format",
             "default"
@@ -1904,14 +1926,6 @@
           ]
         },
         {
-          "format": "positive integer / NULL",
-          "description": "In a Cartesian character panel, set a positive integer to wrap all sequences after that many alignment columns. The default `NULL` keeps each sequence on one row. Leave it at `NULL` on a backbone, where the coordinate system defines the path.",
-          "in_prose": [
-            "format",
-            "default"
-          ]
-        },
-        {
           "format": "identity",
           "description": "Use the default `\"identity\"` or the identity Stat to draw observed symbols.",
           "in_prose": [
@@ -1921,7 +1935,7 @@
         },
         {
           "format": "identity",
-          "description": "Use the default `\"identity\"` or the identity Position to preserve each source position or alignment column.",
+          "description": "Use the default `\"identity\"` or the identity Position to preserve the recorded positions.",
           "in_prose": [
             "format",
             "default"
@@ -1929,7 +1943,7 @@
         },
         {
           "format": "named arguments",
-          "description": "Supply named styles for the marks being drawn. Letter styles include `size`, `colour`, `family`, `fontface` and `lineheight`. Tile styles include `fill`, `cell_colour` and `cell_linewidth`. A text-only layer can use tile styles with `overflow = \"tile\"`. In a Cartesian grid, the default letter size adapts to the cell. Letters default to black bold monospace. On a Cartesian grid they start at 3 mm and grow with the cell. The default tile border is `#64566F` at 0.24 mm, an unmapped tile in an ordinary ggplot uses `grey95`, and the default alpha is 1.",
+          "description": "Use named arguments. Set `colour`, `size` or `fontface` for text, and `fill`, `cell_colour` or `cell_linewidth` for tiles when the selected representation draws them.",
           "in_prose": [
             "format"
           ]
@@ -1960,37 +1974,37 @@
         },
         {
           "format": "auto_id() / character(1) / NULL / NA",
-          "description": "Use a unique, nonempty string to select this layer when exporting. The default `auto_id()` assigns a plot-local identifier. `NULL` and `NA` also request automatic naming. The character panel uses ordinary ggplot2 scales.",
+          "description": "Use a unique string to identify the layer. The default `auto_id()` assigns an identifier within this plot.",
           "in_prose": [
             "format",
             "default"
           ]
         }
       ],
-      "value": "A ggplot2 layer for a sequence backbone or a Cartesian character panel.",
-      "details": "On a reference-backed plot, letters follow their source positions along the backbone. Characters taken from an alignment need explicit source registration. On an alignment grid each column keeps its place, including gaps. See the shared coordinate rules below.",
-      "errors": "Each nongap cell needs one observed character.",
+      "value": "A ggplot2 layer positioned on ggchord sequence paths.",
+      "details": "Each letter occupies its source position on every visible instance of its reference. Limit the residue table to the positions you want to show. An optional `instance_id` selects a particular displayed copy.",
+      "errors": "Supply one observed letter per position and copy. The five backbone coordinate systems locate these positions. A dot plot requires a position on each of its two axes.",
       "roles": [
-        "In a grid, the alignment column and sequence row, read from `alignment_column` and `accver` by default. On a backbone, the coordinate system supplies the positions.",
-        "The observed symbol, read from `symbol` by default. A gap occupies a grid column and has no source position on a backbone.",
-        "Tile fill. On a registered grid or backbone, tiles with one alphabet take their default colours from `symbol`. A fixed fill or a mapped fill with its own scale selects a different palette.",
+        "The chosen coordinate system projects `accver` and `pos` onto the backbone.",
+        "The observed character from `letter`.",
+        "Tile colour. With one alphabet the default palette follows `letter`. An explicit fill or fill scale takes precedence.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
         "Opacity of the marks in a cell, from 0 (transparent) to 1 (opaque).",
-        "Letter colour, physical size, family, face and line height. In a Cartesian grid the default size adapts to the cell."
+        "Colour, physical size, font family, face and line height for visible letters."
       ],
-      "example_setup": "Read the two DNA strings as letters, two alignment columns per line. The gap still occupies a column.",
+      "example_setup": "A four-position reference gives the circle its extent. A separate table locates A, C, G and T on that circle.",
       "example_steps": [
-        "Read down the two records. The gap in A has an alignment column and no source position; the next letter still has its own source position.",
-        "Read across each wrapped pair of columns. The third alignment column starts the second line of that record."
+        "Read the four positions before drawing. The reference length and the observed letters come from separate tables.",
+        "Starting at position one, follow the four marked positions around the ring."
       ]
     },
     "geom_residue_tile": {
-      "title": "Draw residue tiles",
-      "intro": "Colour source positions or alignment cells by their observed symbols.",
+      "title": "Colour individual positions on a sequence",
+      "intro": "Draw observations from a separate residue table on the reference paths. Supply the name and length of each reference to `ggchord()`, then add `geom_seq()` and the residue layer.",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Use `aes()` to map columns in the layer data. The default `NULL` adds no local mapping. A local mapping overrides the same inherited aesthetic. On a backbone the reference supplies the positions; map styles such as `fill` or `colour` there.",
+          "description": "Use `aes()` to select letter or tile aesthetics from the layer data. The default `NULL` adds no local mapping.",
           "in_prose": [
             "format",
             "default"
@@ -1998,15 +2012,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "The default `NULL` uses the plot data: reference sequences on a backbone, aligned cells on a character grid. On a backbone, supply a data frame of source-mapped characters, or a function returning one, to draw an excerpt. On a grid, use a table from `as_ggchord_alignment()` or `read_aligned_fasta()`.",
-          "in_prose": [
-            "format",
-            "default"
-          ]
-        },
-        {
-          "format": "positive integer / NULL",
-          "description": "In a Cartesian character panel, set a positive integer to wrap all sequences after that many alignment columns. The default `NULL` keeps each sequence on one row. Leave it at `NULL` on a backbone, where the coordinate system defines the path.",
+          "description": "Supply a data frame or a function that receives the references and returns a data frame. The default `NULL` supplies no observations and drawing requires an explicit table. Each row gives a reference `accver`, one-based `pos`, observed `letter` and `alphabet` (DNA, RNA or AA). A partial table marks just those positions.",
           "in_prose": [
             "format",
             "default"
@@ -2022,7 +2028,7 @@
         },
         {
           "format": "identity",
-          "description": "Use the default `\"identity\"` or the identity Position to preserve each source position or alignment column.",
+          "description": "Use the default `\"identity\"` or the identity Position to preserve the recorded positions.",
           "in_prose": [
             "format",
             "default"
@@ -2030,7 +2036,7 @@
         },
         {
           "format": "named arguments",
-          "description": "Supply named styles for the marks being drawn. Letter styles include `size`, `colour`, `family`, `fontface` and `lineheight`. Tile styles include `fill`, `cell_colour` and `cell_linewidth`. A text-only layer can use tile styles with `overflow = \"tile\"`. In a Cartesian grid, the default letter size adapts to the cell. Letters default to black bold monospace. On a Cartesian grid they start at 3 mm and grow with the cell. The default tile border is `#64566F` at 0.24 mm, an unmapped tile in an ordinary ggplot uses `grey95`, and the default alpha is 1.",
+          "description": "Use named arguments. Set `colour`, `size` or `fontface` for text, and `fill`, `cell_colour` or `cell_linewidth` for tiles when the selected representation draws them.",
           "in_prose": [
             "format"
           ]
@@ -2061,27 +2067,136 @@
         },
         {
           "format": "auto_id() / character(1) / NULL / NA",
-          "description": "Use a unique, nonempty string to select this layer when exporting. The default `auto_id()` assigns a plot-local identifier. `NULL` and `NA` also request automatic naming. The character panel uses ordinary ggplot2 scales.",
+          "description": "Use a unique string to identify the layer. The default `auto_id()` assigns an identifier within this plot.",
           "in_prose": [
             "format",
             "default"
           ]
         }
       ],
-      "value": "A ggplot2 layer for a sequence backbone or a Cartesian character panel.",
-      "details": "On a reference-backed plot, letters follow their source positions along the backbone. Characters taken from an alignment need explicit source registration. On an alignment grid each column keeps its place, including gaps. See the shared coordinate rules below.",
-      "errors": "Text-only arguments apply to the letter layers.",
+      "value": "A ggplot2 layer positioned on ggchord sequence paths.",
+      "details": "Each letter occupies its source position on every visible instance of its reference. Limit the residue table to the positions you want to show. An optional `instance_id` selects a particular displayed copy.",
+      "errors": "Supply one observed letter per position and copy. The five backbone coordinate systems locate these positions. A dot plot requires a position on each of its two axes.",
       "roles": [
-        "In a grid, the alignment column and sequence row, read from `alignment_column` and `accver` by default. On a backbone, the coordinate system supplies the positions.",
-        "The observed symbol, read from `symbol` by default. A gap occupies a grid column and has no source position on a backbone.",
-        "Tile fill. On a registered grid or backbone, tiles with one alphabet take their default colours from `symbol`. A fixed fill or a mapped fill with its own scale selects a different palette.",
+        "The chosen coordinate system projects `accver` and `pos` onto the backbone.",
+        "The observed character from `letter`.",
+        "Tile colour. With one alphabet the default palette follows `letter`. An explicit fill or fill scale takes precedence.",
         "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
         "Opacity of the marks in a cell, from 0 (transparent) to 1 (opaque)."
       ],
-      "example_setup": "Colour each alignment cell by its DNA symbol and compare the two rows at the gap column.",
+      "example_setup": "A four-position reference gives the circle its extent. A separate table locates A, C, G and T on that circle.",
       "example_steps": [
-        "Read down the two records. The gap in A has an alignment column and no source position; the next letter still has its own source position.",
-        "Draw the cells from this table. Find column three in each sequence and compare the marks with the two printed symbols."
+        "Read the four positions before drawing. The reference length and the observed letters come from separate tables.",
+        "Starting at position one, follow the four marked positions around the ring."
+      ]
+    },
+    "geom_alignment": {
+      "title": "Draw aligned letters in a grid",
+      "intro": "Compare existing aligned sequences one column at a time. Supply aligned strings to `as_ggchord_alignment()`, then pass its table to `ggchord()` and add this layer.",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "Use `aes()` to select letter or tile aesthetics from the layer data. The default `NULL` adds no local mapping.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "With the default `NULL`, draw the aligned table supplied to the plot. Each row identifies a sequence (`accver`), an alignment column (`col`), a letter or gap (`letter`) and its source position (`pos`). A data frame or a function returning one can select cells for this layer.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "character(1)",
+          "description": "Choose one string. The default `\"tile_text\"` puts a letter on a tile. Use `\"text\"` for letters alone or `\"tile\"` for tiles alone.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "character(1)",
+          "description": "Choose one string for letters that cannot fit on the current drawing device. With `\"tile\"`, a tile remains or is drawn in place of the letter. With `\"hide\"`, the letter is omitted and existing tiles remain. With `\"error\"`, drawing stops so you can enlarge the panel or reduce the text size. This setting applies only when the layer draws letters.",
+          "in_prose": [
+            "format"
+          ]
+        },
+        {
+          "format": "identity",
+          "description": "Use the default `\"identity\"` or the identity Stat to draw observed symbols.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "identity",
+          "description": "Use the default `\"identity\"` or the identity Position to preserve the recorded positions.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "named arguments",
+          "description": "Use named arguments. Set `colour`, `size` or `fontface` for text, and `fill`, `cell_colour` or `cell_linewidth` for tiles when the selected representation draws them.",
+          "in_prose": [
+            "format"
+          ]
+        },
+        {
+          "format": "logical",
+          "description": "The default `FALSE` warns when ggplot2 removes a missing observation. Use `TRUE` to omit such observations quietly. Data-contract errors still stop the layer.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "logical / named logical",
+          "description": "The default `FALSE` omits this layer from the legend. Use `TRUE` to request keys, `NA` to let mapped aesthetics decide, or a named logical vector to control individual aesthetics.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "logical",
+          "description": "The default `TRUE` combines local mappings with the plot mappings and evaluates them on this layer’s data. Use `FALSE` to use local mappings and the layer’s cell-coordinate defaults. Supplying a separate data table still requires the mapped columns to exist there.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Use a unique string to identify the layer. The default `auto_id()` assigns an identifier within this plot.",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        }
+      ],
+      "value": "A ggplot2 layer drawing aligned letters or tiles.",
+      "details": "In AC-G the third alignment column contains a gap. The G in column four is the third source base. The alignment coordinate system keeps the rows in register, including when they wrap.",
+      "errors": "Use an already aligned table. With a single reference position and an observed letter, choose the backbone residue layer instead. Set wrapping on `coord_alignment()`.",
+      "roles": [
+        "Alignment column and row, taken from `col` and `accver`.",
+        "The observed character from `letter`.",
+        "Tile colour. With one alphabet the default palette follows `letter`. An explicit fill or fill scale takes precedence.",
+        "Stroke colour and width of a tile border. These apply wherever a tile is drawn, including a tile used in place of an overflowing letter.",
+        "Opacity of the marks in a cell, from 0 (transparent) to 1 (opaque).",
+        "Colour, physical size, font family, face and line height for visible letters."
+      ],
+      "example_setup": "Compare A and B at column three, then find the G after the gap.",
+      "example_steps": [
+        "The gap in A occupies column three and has no source position.",
+        "Compare the two rows in that column and find G in column four.",
+        "Select the gap and circle it with an ordinary point layer. Both layers wrap together, so A’s third column is marked at the start of the next block."
       ]
     },
     "geom_track": {
@@ -3394,7 +3509,7 @@
       "arguments": [
         {
           "format": "named character / data.frame",
-          "description": "Named character vector of aligned strings, or a data frame with unique `accver` and character `sequence`. All strings must have the same positive width and each record must contain a nongap symbol."
+          "description": "Named character vector of aligned strings, or a data frame with unique `accver` and character `sequence`. All strings must have the same positive width and each record must contain a nongap letter."
         },
         {
           "format": "character",
@@ -3409,11 +3524,11 @@
           "description": "Explicit logical declaration that every source is circular, default FALSE. Requires source_data with full source_length or full sequence. Coordinates wrap at that length in the declared strand direction; nongap characters may cover at most one complete tour. Adds source_circular and source_length columns. A circular plot never activates this conversion."
         }
       ],
-      "value": "An ordinary long data frame containing `accver`, `alignment_column`, `source_accver`, `source_position`, `symbol`, `is_gap`, `strand`, `alphabet`, `sequence_unit`, `source_verified` and `.source_row`. Conversion provenance retains the original input and normalized source metadata. No identity, consensus, translation, phase or full sequence length is inferred. source_verified records whether the record's nongap characters were checked, including on its gap rows; it is not independent biological confirmation of the supplied source.",
+      "value": "An ordinary long data frame containing `accver`, `col`, `source_accver`, `pos`, `letter`, `is_gap`, `strand`, `alphabet`, `sequence_unit`, `source_verified` and `.source_row`. Conversion provenance retains the original input and normalized source metadata. No identity, consensus, translation, phase or full sequence length is inferred. source_verified records whether the record's nongap characters were checked, including on its gap rows; it is not independent biological confirmation of the supplied source.",
       "details": "Supply equal-width aligned strings or a supported alignment object. With `source_data`, each nongap cell maps to the declared reference and strand. Without it, numbering starts at one within each ungapped input fragment (`source_scope = \"fragment\"`). A gap retains its alignment column and has no source residue.",
       "errors": "A gap has no source position. Inconsistent alphabet, width, strand or verification evidence is rejected.",
       "roles": [],
-      "example_setup": "Find the gap in the four-column alignment by reading the symbol and is_gap columns together."
+      "example_setup": "Find the gap in the four-column alignment by reading the letter and is_gap columns together."
     },
     "validate_ggchord_data": {
       "title": "Validate biological data and return issues",
@@ -4035,7 +4150,7 @@
           "description": "Return deterministic best annotations or every candidate."
         }
       ],
-      "value": "One row per interval. The first fields are `accver`, `start`, `end`, `strand`, `label`, `type` and `feature_id`. Use `segments` for joined or origin-crossing spans. The table also carries source colours, shape hints and matching evidence.",
+      "value": "One row per interval. The first fields are `accver`, `start`, `end`, `strand`, `label`, `type` and `feature_id`. Use `segments` for joined or origin-crossing spans. The table also carries source colours, shape hints and matching evidence. Pass `type` directly to `pal_feature_type()` or map it to fill with `scale_fill_feature_type()`. To show individual record colours, map `feature_color` to fill and add `scale_fill_identity()`.",
       "details": "The interval table can be passed directly to `geom_feature()` or `geom_feature_label()`. Use `segments` for individual spans across the origin or in joined features. `confidence`, `identity` and `coverage` describe the search evidence. Protein mode evaluates individual reading frames and requires an explicit genetic code.",
       "errors": "",
       "roles": [],
@@ -4139,7 +4254,7 @@
           "description": "`\"error\"` (default) rejects ambiguous codons; `\"solve\"` uses Biostrings to resolve them, emitting X when not uniquely resolvable."
         }
       ],
-      "value": "A list with models (coding_sequence, protein_sequence and policies), nucleotides (one row per observed coding base) and residues (one row per codon, with source_positions, source_cds_rows and source_cds_segments list columns in transcription order). Residues use the CDS feature_id as their observed-protein accver, not an inferred external accession. Nucleotides retain genomic source_accver/source_position and codon_index/codon_base; both tables can be displayed with `geom_residue()`. Source input and the original CDS map remain in provenance. No alignment is computed.",
+      "value": "The result contains `models`, `nucleotides`, `residues` and `report`. The model records its coding and protein strings. The nucleotide table links each base to its genomic reference, position and codon. In the residue table each codon retains its genomic positions and segment members in transcription order. The CDS feature ID identifies the protein. Both character tables can be drawn with `geom_alignment()`. The provenance retains the input sequences and CDS map.",
       "details": "Extract coding residues by model, phase and strand, then translate using the selected genetic code. Keep the source positions for codons and residues.",
       "errors": "",
       "roles": [],
@@ -4668,21 +4783,21 @@
       "arguments": [
         {
           "format": "ordinary Cartesian ggplot",
-          "description": "A single-panel Cartesian ggplot with geom_residue layers mapping x = alignment_column, y = accver, label = symbol. Identity/reverse x scales and a discrete y scale are supported. Additional independent annotations are allowed. Facets, nonlinear scales, flipped coordinates and position adjustments moving registered cells are rejected. geom_residue(line_width = ...) is supported. Each selected source interval must lie within one displayed line; split cross-line selections explicitly."
+          "description": "A single-panel ggplot with a `geom_alignment()` layer. The horizontal position uses the alignment column and the vertical position the sequence row."
         },
         {
           "format": "Canonical alignment cell table",
-          "description": "The displayed rows of `as_ggchord_alignment()`, `read_aligned_fasta()` or translate_ggchord_cds()$nucleotides/residues. One cell per accver/alignment_column; source coordinates must be unique within each row. Keep original columns when filtering a window. Every selected source base must be present; split spliced regions explicitly. Origin-wrapping magnify regions require explicit circular source metadata. Gap columns remain visible but have no source coordinate."
+          "description": "The displayed rows of `as_ggchord_alignment()`, `read_aligned_fasta()` or translate_ggchord_cds()$nucleotides/residues. One cell per accver/col; source coordinates must be unique within each row. Keep original columns when filtering a window. Every selected source base must be present; split spliced regions explicitly. Origin-wrapping magnify regions require explicit circular source metadata. Gap columns remain visible but have no source coordinate."
         }
       ],
       "value": "The ordinary editable plot with a source registration suitable for `ggchord_fusion()`. Select a display instance if several alignment rows represent the same source interval. Registrations assert supplied provenance; source_verified is not an independent biological validation. Exported source layouts retain data.",
-      "details": "Use a single Cartesian panel with alignment columns on a continuous identity or reverse x scale and sequence IDs on a discrete y scale. Both `ggplot2::coord_fixed()` and `ggplot2::coord_cartesian()` support registration. All registered cell centres must remain visible. Connecting an interval in Fusion also needs both outer cell edges. A faceted or flipped plot can draw characters independently, but cannot supply registered positions.\n\nThe map holds one character per sequence and alignment column. A gap occupies a column and has no source position. Fusion rechecks the visible cells after edits. Split an interval at a wrap or a splice if no single displayed row contains it. Without explicit source metadata the positions are fragment-local. Supply a source identity, first source position and strand before linking to a complete reference.",
+      "details": "Use `coord_alignment()` for a character grid. An ordinary ggplot with a single Cartesian panel can be registered when it uses alignment columns on a continuous identity or reverse x scale and sequence IDs on a discrete y scale. All registered cell centres must be visible. Connecting an interval in Fusion also needs its outer cell edges.\n\nThe map holds one character per sequence and alignment column. A gap occupies a column and has no source position. Fusion rechecks the visible cells after edits. Split an interval at a wrap or a splice if no single displayed row contains it. Without explicit source metadata the positions are fragment-local. Supply a source identity, first source position and strand before linking to a complete reference.",
       "errors": "The displayed cells, coordinates and wrap rules must agree with the declared character map.",
       "roles": [],
       "example_setup": "Keep the alignment table alongside the plot. The registration makes its column-to-residue information available to later position queries.",
       "example_steps": [
         "Locate column three in each record. Both rows have a displayed cell even though only one contains a base.",
-        "This example starts with an ordinary ggplot. Attach the exact cells used by its residue layer so the plot can answer source-position queries. A plot started with ggchord(cells) already carries this information."
+        "The example starts with an ordinary ggplot, then registers the displayed table. A plot constructed from the alignment table with `ggchord()` already carries these source positions."
       ]
     },
     "map_alignment_position": {
@@ -4695,7 +4810,7 @@
         },
         {
           "format": "data.frame",
-          "description": "Query table with source_accver/source_position or accver/alignment_column, according to from."
+          "description": "Query table with source_accver/pos or accver/col, according to from."
         },
         {
           "format": "\"source\" / \"alignment\"",
@@ -5028,7 +5143,7 @@
         }
       ],
       "value": "A ggplot2 visual scale.",
-      "details": "Add the scale to the plot to share one mapping, or wrap it in scale_for() to train selected layers independently.\n\nNames are case-sensitive. Different names can share a colour. To use colours stored in a table, map the colour column to fill and add `scale_fill_identity()`.",
+      "details": "Add the scale to the plot to share one mapping, or wrap it in scale_for() to train selected layers independently.\n\nBuilt-in names match regardless of case. The legend keeps the original spelling. Different names can share a colour. To use colours stored in a table, map the colour column to fill and add `scale_fill_identity()`.",
       "errors": "",
       "roles": [],
       "example_setup": "Map each feature’s type to fill and read the resulting type colours from the legend."
@@ -5206,11 +5321,11 @@
       "arguments": [
         {
           "format": "number",
-          "description": "Number of colours."
+          "description": "A nonnegative whole number. Zero returns an empty vector."
         }
       ],
       "value": "A colour vector.",
-      "details": "Categorical ggchord colours.",
+      "details": "Up to eight categories use a colour-vision-friendly set. Larger requests use a qualitative HCL palette. If a single ring of hues repeats an RGB value, ggchord also varies lightness and chroma. Long legends are easier to read with labels or separate panels.",
       "errors": "",
       "roles": [],
       "example_setup": "Request six categorical colours and inspect the returned values."
@@ -5225,7 +5340,7 @@
         }
       ],
       "value": "A colour vector.",
-      "details": "Sequence identifier colours.",
+      "details": "Colours follow the order of first appearance. For several figures, pass the complete list of IDs once and reuse the named result.",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -5250,20 +5365,20 @@
         }
       ],
       "value": "A colour vector.",
-      "details": "Feature type colours.",
+      "details": "Pass the original type names, including the `type` column from `find_common_features()`. Preset lookup ignores case. Custom names receive colours derived from their spelling, so filtering other rows keeps their colours stable. The returned vector retains the original keys and omits missing values.",
       "errors": "",
       "roles": [],
-      "example_setup": "Look up the palette entries for CDS and tRNA."
+      "example_setup": "Compare the two spellings of CDS, the RNA type and a custom category. The names above the colours retain their input spelling."
     },
     "pal_plasmid": {
       "title": "Plasmid feature colours",
       "intro": "Plasmid feature colours.",
       "arguments": [],
       "value": "A colour vector.",
-      "details": "Plasmid feature colours.\n\nThe palette defines 28 names with 12 colours. Other names can be resolved with `pal_feature_type()`.",
+      "details": "The lowercase dictionary includes coding regions, RNAs, untranslated regions, regulatory elements, binding sites and map display roles such as `reporter`. For example, `cds` and `gene` share a colour, while `intron` and `exon` have different colours.",
       "errors": "",
       "roles": [],
-      "example_setup": "Print the first entries of the plasmid palette and inspect their feature names."
+      "example_setup": "Read each feature key above its colour. The output shows the full dictionary."
     },
     "pal_pident": {
       "title": "Ribbon identity colours",
@@ -6098,6 +6213,7 @@
     "coord_radial_synteny": "Radial synteny plots",
     "coord_sankey": "Sankey sequence plots",
     "coord_dotplot": "Sequence alignment dotplots",
+    "coord_alignment": "Alignment coordinates",
     "facet_null": "Facets",
     "layout_sequences": "Sequence order, orientation and windows",
     "layout_dotplot": "Query and subject axes for a Dotplot",
@@ -6109,7 +6225,8 @@
     "geom_link_line": "Links between source points",
     "geom_link_ribbon": "Ribbons between source intervals",
     "geom_alignment_segment": "Alignment segments",
-    "geom_residue": "Residue cells",
+    "geom_residue": "Residues on sequence backbones",
+    "geom_alignment": "Aligned character grids",
     "geom_track": "Quantitative track layers",
     "annotation_seq_scalebar": "Sequence scale bars",
     "layout_label_fixed": "Label placement",
@@ -6419,9 +6536,9 @@
       "value": "A sequence layout or a proposal containing a layout and its evidence."
     },
     "geom_residue": {
-      "intro": "Read the letters of a short sequence directly on its backbone. Add a residue layer after `geom_seq()`; the reference supplies the sequence and the coordinate system places each letter. To compare gapped sequences by alignment column, pass an alignment table to `ggchord()`.",
-      "details": "On a backbone, provide an ungapped `sequence` string of the declared length for each reference. Set its `alphabet` to `\"DNA\"`, `\"RNA\"` or `\"AA\"` when the unit and characters do not uniquely identify it. A residue layer can also take a character table prepared by `as_ggchord_alignment(..., source_data = ...)`. Identify the alignment row with `accver`, give its first nongap source position in `start` and its direction in `strand`. Set `source_accver` if the reference has a different ID. The layer places each nongap symbol at its `source_position`. A gap has no mark on the backbone.\n\nThe chord, circular, collinear, radial synteny and Sankey coordinates all carry the layer. Each visible copy shows the letters in its own sequence window and direction. Reversing the displayed sequence moves the letters and preserves the supplied symbols. To select one copy, give its `instance_id` in the layer data. A Dotplot needs both query and subject positions; Fusion can display the two panels together, but a single source interval cannot locate a connector on the dotplot.\n\nFor an alignment grid, `ggchord(cells)` uses `ggplot2::coord_fixed(ratio = 1)`, with one sequence per row and one alignment column per cell. In `AC-G`, the gap occupies column 3 and the G in column 4 is the third source residue. Use `line_width` to wrap rows while keeping their source addresses, or `ggplot2::coord_cartesian()` to stretch the grid. An ordinary ggplot can use explicit cell mappings. Register it with `register_ggchord_alignment()` for source queries in Fusion.\n\nUse `geom_residue_text()` for letters, `geom_residue_tile()` for tiles and `geom_residue()` for both. With one declared alphabet, unstyled tiles on a registered grid or backbone use the residue palette. Fixed styles and explicit mappings or scales control the appearance. On the backbone, the space between adjacent positions limits the available width. For text, `overflow` determines what happens when a letter does not fit at the output size.",
-      "value": "A ggplot2 layer for a sequence backbone or a Cartesian character panel."
+      "intro": "Draw observations from a separate residue table on the reference paths. Supply the name and length of each reference to `ggchord()`, then add `geom_seq()` and the residue layer.",
+      "details": "Put `accver` and `length` in the reference table. Give the layer a separate table with `accver`, `pos`, `letter` and `alphabet`. You can show an excerpt without supplying the full string. Each visible copy places the observed symbols on its own path and within its own window. Reversing the view moves the letters with their positions. An `instance_id` can select a particular copy.\n\nChord, circular, collinear, radial synteny and Sankey coordinates all have sequence paths. For a grid that keeps matching columns together across several rows, prepare aligned strings with `as_ggchord_alignment()` and draw them with `geom_alignment()`.\n\nUse `geom_residue_text()` for letters or `geom_residue_tile()` for colour alone. The available space at export size determines whether text fits. `overflow` chooses a tile, hides the letter or reports an error.",
+      "value": "A ggplot2 layer positioned on ggchord sequence paths."
     },
     "layout_label_fixed": {
       "intro": "Place labels at prescribed offsets or adjust positions to resolve collisions.\n\nUse a fixed offset when a label belongs at a known distance from its anchor. If several nearby names compete for the same space, compare the result with a layout that is allowed to move them.",
@@ -6435,7 +6552,7 @@
     },
     "scale_colour_sequence": {
       "intro": "Apply palettes for reference IDs, strands, feature types, or alignment identity.\n\nPick a reference name in the legend and find every mark that carries its colour. This works across layers only when each uses the same reference identity for the mapping.",
-      "details": "`scale_colour_sequence()` maps reference IDs to colour. The fill scales map strand and feature type as categories, and alignment percent identity as a continuous measure. Map the corresponding variable in `aes()` before adding its scale.\n\nFor `scale_fill_feature_type()`, known type names use the plasmid palette and other names get stable colours based on their spelling. Names are case-sensitive. When a file already specifies each feature’s colour, map that column to `fill` and add `scale_fill_identity()`. For percentage identity, `scale_fill_pident()` uses a stepped colour bar with boundaries at 0, 50, 80, 90, 95 and 100 by default.\n\nAdd a scale directly to share it across layers. Wrap it in `scale_for()` to train selected layers independently. Different feature names may share a colour.",
+      "details": "`scale_colour_sequence()` maps reference IDs to colour. The fill scales map strand and feature type as categories, and alignment percent identity as a continuous measure. Map the corresponding variable in `aes()` before adding its scale.\n\nFor `scale_fill_feature_type()`, known type names use the plasmid palette and other names get stable colours based on their spelling. Built-in names match regardless of case and the legend keeps their original spelling. When a file already specifies each feature’s colour, map that column to `fill` and add `scale_fill_identity()`. For percentage identity, `scale_fill_pident()` uses a stepped colour bar with boundaries at 0, 50, 80, 90, 95 and 100 by default.\n\nAdd a scale directly to share it across layers. Wrap it in `scale_for()` to train selected layers independently. Different feature names may share a colour.",
       "value": "A ggplot2 scale for the selected data role."
     },
     "guide_seq_axis": {
@@ -6510,7 +6627,7 @@
     },
     "register_ggchord_alignment": {
       "intro": "Register a character panel for source-aware graphics or query coordinates in its data.\n\nA letter can have a column number in an alignment, a position on its reference and a cell in a wrapped panel. Register the alignment so that a query can translate between these positions.",
-      "details": "`register_ggchord_alignment()` attaches the character-to-source contract to a plot. `map_alignment_position()` queries alignment columns and source positions from the character table. Gap cells do not acquire a source position. A character panel started with `ggchord(cells)` is registered at construction.",
+      "details": "An aligned table gives each letter a column and a source position. `map_alignment_position()` queries either address. A gap has a column and no source position. Passing the table to `ggchord()` registers it automatically. Use `register_ggchord_alignment()` to attach the same information to an existing ordinary ggplot.",
       "value": "A registered plot or a coordinate mapping table."
     },
     "view_ggchord": {
@@ -6530,7 +6647,7 @@
     },
     "pal_ggchord": {
       "intro": "Get ggchord’s preset colours as vectors for categories, residue symbols, or continuous mappings.\n\nInspect the returned colour values when you need specific colours for a figure. If a category must keep its colour across several panels, pair the colour with its category name.",
-      "details": "| Use | Functions | Result |\n| --- | --- | --- |\n| General categories | `pal_ggchord()` | One colour per requested category. |\n| Named categories | `pal_sequence()`, `pal_strand()`, `pal_feature_type()`, `pal_plasmid()` | Colours keyed by identifiers, strands or feature types. |\n| Continuous values | `pal_pident()`, `pal_link_pident()`, `pal_signal()` | Ordered colour stops for ribbon identity, point-link identity or numeric signal. |\n| Residue symbols | `pal_residue()` | Colours keyed by symbols in the selected DNA, RNA or amino-acid alphabet, including gaps. |\n\nUse a named categorical palette as the `values` of a manual scale. Pass ordered stops as `colours` to a gradient scale.\n\nThe plasmid palette gives 28 named feature types 12 colours, so some types share a colour. Use `pal_feature_type()` to look up additional names.",
+      "details": "| Use | Functions | Result |\n| --- | --- | --- |\n| General categories | `pal_ggchord()` | One colour per requested category. |\n| Named categories | `pal_sequence()`, `pal_strand()`, `pal_feature_type()`, `pal_plasmid()` | Colours keyed by identifiers, strands or feature types. |\n| Continuous values | `pal_pident()`, `pal_link_pident()`, `pal_signal()` | Ordered colour stops for ribbon identity, point-link identity or numeric signal. |\n| Residue symbols | `pal_residue()` | Colours keyed by symbols in the selected DNA, RNA or amino-acid alphabet, including gaps. |\n\nUse a named categorical palette as the `values` of a manual scale. Pass ordered stops as `colours` to a gradient scale.\n\nThe plasmid dictionary has 50 lowercase keys and 30 preset colours. Related annotations can share a colour. For a table with names such as `CDS` or `tRNA`, pass its type column to `pal_feature_type()` to match the names as supplied. A generic category has no predefined biological colour, so `pal_ggchord(n)` generates as many entries as requested.",
       "value": "A character vector of colour values. Categorical lookups and residue palettes retain their keys as names.",
       "examples": {
         "pal_sequence": {

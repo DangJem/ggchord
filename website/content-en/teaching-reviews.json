@@ -2884,27 +2884,6 @@
       "en": "Existing DNA/RNA/AA columns; Cartesian local cells; explicit source mapping"
     }
   },
-  "geom_residue": {
-    "level": "L2",
-    "page": "aligned-sequences",
-    "anchor": "aligned-characters",
-    "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
-    "modes": "Local aligned characters",
-    "parameters": [
-      "mapping",
-      "overflow",
-      "line_width"
-    ],
-    "purpose": {
-      "en": "Draw local characters with measured physical space and explicit tile/error policy"
-    },
-    "alias_of": "",
-    "case": "formats",
-    "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
-    "modes_localized": {
-      "en": "Existing DNA/RNA/AA columns; Cartesian local cells; explicit source mapping"
-    }
-  },
   "magnify_ggchord": {
     "level": "L2",
     "page": "fusion-details",
@@ -3303,6 +3282,27 @@
     "scope": "documented canonical use; not all combinations",
     "modes_localized": {
       "en": "Independent plots with numeric tracks; select ranges by track ID"
+    }
+  },
+  "geom_alignment": {
+    "level": "L2",
+    "page": "aligned-sequences",
+    "anchor": "aligned-characters",
+    "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
+    "modes": "Local aligned characters",
+    "parameters": [
+      "mapping",
+      "representation",
+      "overflow"
+    ],
+    "purpose": {
+      "en": "Draw local characters with measured physical space and explicit tile/error policy"
+    },
+    "alias_of": "",
+    "case": "formats",
+    "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
+    "modes_localized": {
+      "en": "Existing DNA, RNA or amino-acid alignment columns and source positions"
     }
   }
 }

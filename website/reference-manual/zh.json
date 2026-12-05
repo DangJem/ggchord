@@ -1,5 +1,5 @@
 {
-  "source_sha256": "10e7e150c0aa1dff753c363d1bf9010b00724f54f31176ded617304a155905ba",
+  "source_sha256": "7321d39378183469bc61e250109070b462adec5a5f2e470337078dc85d8c8bbc",
   "description": "按任务浏览，或输入函数名筛选索引。每篇文档列出同一主题中的函数，方便对照参数、运行示例并查看结果。 除注明文件或来源序列的例子外，绘图示例均使用直接构造的小型教学记录。A、B 等标识和相应数值用于说明这些例子。可以先看手里的一行数据写了什么：一条参考的全长、某条序列上的位置，还是两端各有坐标的一次匹配。进入相关函数页后，可以把第一份输入表、正文中的读图提示和实际输出对照起来。",
   "groups": {
     "construct": {
@@ -91,7 +91,7 @@
         }
       ],
       "value": "传入参考表时返回 ggchord 图对象。传入比对字符表时返回可编辑的直角坐标 ggplot，其中已登记字符与来源位置的对应关系。两种对象都可用 `+` 添加图层。",
-      "details": "在 `ggchord(data = ...)` 中提供完整参考表，或在空图上通过骨架图层声明参考。已提供图级参考时，骨架层可以绘制与之一致的子集。在空图上由多层骨架声明参考时，各层提供的完整参考表须一致。普通观测层可以提供自己的数据。使用继承数据时，读取的是传给 `ggchord(data = ...)` 的图级表。骨架层声明的表为坐标系提供参考，图级数据保持原值。\n\n传入参考表时，默认视图为弦图。未指定排列时，参考序列按 `accver` 排序。用 `layout_sequences(order = ...)` 设置序列路径的顺序，用 `layout_dotplot()` 分别排列点图的两条轴。\n\n普通视觉标度按美学通道跨图层训练。图层 ID 用于绑定和导出。用 `scale_for()` 指定参与标度训练的图层或轨带，用 `scales_ggchord()` 选用传统配色。\n\n将 `as_ggchord_alignment()` 的结果交给 `ggchord(cells)`，即可建立字符面板。默认采用 `ggplot2::coord_fixed(ratio = 1)`，一个比对列的宽度等于一行序列的高度。加上 `geom_residue()` 即可绘出字符。字符表与来源位置的对应关系已经登记，可用于位置查询和 Fusion。用参考表或字符表建立的 `ggchord()` 图都采用米白底。原生 `ggplot2::ggplot(cells)` 也能绘制同样的字符图层，并沿用自己的主题与坐标。\n\n参考表有不含空位的 `sequence` 列时，可叠加 `geom_seq()` 和 `geom_residue()`，沿序列骨架显示字母。",
+      "details": "在 `ggchord(data = ...)` 中提供完整参考表，或在空图上通过骨架图层声明参考。已提供图级参考时，骨架层可以绘制与之一致的子集。在空图上由多层骨架声明参考时，各层提供的完整参考表须一致。普通观测层可以提供自己的数据。使用继承数据时，读取的是传给 `ggchord(data = ...)` 的图级表。骨架层声明的表为坐标系提供参考，图级数据保持原值。\n\n传入参考表时，默认视图为弦图。未指定排列时，参考序列按 `accver` 排序。用 `layout_sequences(order = ...)` 设置序列路径的顺序，用 `layout_dotplot()` 分别排列点图的两条轴。\n\n普通视觉标度按美学通道跨图层训练。图层 ID 用于绑定和导出。用 `scale_for()` 指定参与标度训练的图层或轨带，用 `scales_ggchord()` 选用传统配色。\n\n若手中是已经对齐的字符串，先用 `as_ggchord_alignment()` 将具名字符串整理成表。把所得的表交给 `ggchord()`，就会选用 `coord_alignment()`，并登记可供 Fusion 查询的来源位置。添加 `geom_alignment()` 即可绘出字母，默认的行高等于列宽。若想把字母放在序列路径上，把参考序列名称与全长传给主图，将观测表传给 `geom_residue(data = ...)`。",
       "errors": "参考长度、单位或拓扑互相冲突时会报错。构建图形需要完整参考，不能从特征或连接的端点推断序列全长。",
       "roles": [],
       "example_setup": "一行参考数据就把 A 的全长定为 100 bp。即使没有任何特征记录，骨架也能按这个长度绘制。"
@@ -351,6 +351,37 @@
       "errors": "每条 HSP 须包含两个合法区间和链向或相对方向证据。原生自由轴分面要求 `ratio = NULL`。查询显示位置时，通过 `axis = \"x\"` 或 `axis = \"y\"` 指定要查询的轴。",
       "roles": [],
       "example_setup": "A 和 B 分别提供横轴和纵轴坐标。两端链向相反的那条比对线段向下倾斜。"
+    },
+    "coord_alignment": {
+      "title": "排列比对行与列",
+      "intro": "每条序列占一行，每个比对列占一格。全图的比对图层共用换行位置与格子比例。",
+      "arguments": [
+        {
+          "format": "positive integer / NULL",
+          "description": "每条显示行容纳的最大列数，NULL 表示每条序列保持一行。"
+        },
+        {
+          "format": "positive number / NULL",
+          "description": "行的物理高度除以列宽。取 1 时格子为正方形，NULL 让面板使用可用的宽度和高度。"
+        },
+        {
+          "format": "numeric pair / NULL",
+          "description": "两条轴的显示范围。NULL 表示按标度确定范围。"
+        },
+        {
+          "format": "logical",
+          "description": "选择是否保留面板边缘的轴扩展空间。"
+        },
+        {
+          "format": "character(1)",
+          "description": "\"on\" 在面板边缘裁剪标记，\"off\" 允许绘到面板外。"
+        }
+      ],
+      "value": "用于比对网格的 ggchord 坐标系。",
+      "details": "默认网格采用正方形格子。空位占据一列，来源位置为空。换行只会改变格子在页面上的显示位置，仍可按其原始比对列与来源位置查询。该坐标系与比对表及 `geom_alignment()` 配合使用。",
+      "errors": "换行宽度须为正整数，比例须为正数或 NULL。",
+      "roles": [],
+      "example_setup": "先按每两列换行，再查看格子铺满面板时的效果。"
     },
     "facet_null": {
       "title": "使用单个面板",
@@ -1761,12 +1792,12 @@
       "example_setup": "一行数据画一条局部比对线段。两行的查询端都在正链，目标端链向不同，所以两段线的倾斜方向不同。"
     },
     "geom_residue": {
-      "title": "绘制残基字母和色块",
-      "intro": "要直接读出一条短序列，可在 `geom_seq()` 后加残基图层。参考表提供序列，坐标系把每个字母放在对应的骨架位置。要逐列比较带空位的序列，可把比对字符表传给 `ggchord()`。",
+      "title": "沿序列骨架绘制字母与色块",
+      "intro": "沿参考序列绘制一张独立数据表中记录的残基。将各条参考的名称与全长交给 `ggchord()`，再加上 `geom_seq()` 和残基图层。",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "用 `aes()` 将图层数据中的列映射到视觉属性。默认 `NULL` 表示本层没有新增映射。局部映射覆盖继承的同名映射。骨架位置由参考提供，可映射 `fill` 或 `colour` 等样式。",
+          "description": "使用 `aes()` 从图层数据中映射字母或色块的外观。默认的 `NULL` 表示不添加局部映射。",
           "in_prose": [
             "format",
             "default"
@@ -1774,7 +1805,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "默认 `NULL` 使用图级数据：骨架读取参考序列，字符面板读取比对格。若只在骨架上绘制一段字符，可传入带来源映射的字符数据框，或返回该数据框的函数。字符面板可以使用 `as_ggchord_alignment()` 或 `read_aligned_fasta()` 生成的表。",
+          "description": "传入一个数据框，或一个接收参考表、返回数据框的函数。默认的 `NULL` 没有提供任何观测，绘图时须显式传表。每行给出参考名 `accver`、从 1 起算的位置 `pos`、实际字母 `letter` 及 `alphabet`（DNA、RNA 或 AA）。只需标记某些位置时，提供相应的行即可。",
           "in_prose": [
             "format",
             "default"
@@ -1796,14 +1827,6 @@
           ]
         },
         {
-          "format": "正整数 / NULL",
-          "description": "笛卡尔字符面板接受一个正整数，使所有序列每隔指定的比对列数折行。默认 `NULL` 让每条序列各占一行。骨架的形状由坐标系确定，此处保留 `NULL`。",
-          "in_prose": [
-            "format",
-            "default"
-          ]
-        },
-        {
           "format": "identity",
           "description": "使用默认的 `\"identity\"` 或 identity Stat 绘制观测到的符号。",
           "in_prose": [
@@ -1813,7 +1836,7 @@
         },
         {
           "format": "identity",
-          "description": "使用默认的 `\"identity\"` 或 identity Position，使每个字符对应原来的来源位置或比对列。",
+          "description": "使用默认的 `\"identity\"` 或恒等 Position，保留观测位置。",
           "in_prose": [
             "format",
             "default"
@@ -1821,7 +1844,7 @@
         },
         {
           "format": "具名参数",
-          "description": "按名称设置实际绘制元素的样式。文字可设 `size`、`colour`、`family`、`fontface` 和 `lineheight`，色块可设 `fill`、`cell_colour` 和 `cell_linewidth`。纯文字图层设为 `overflow = \"tile\"` 时也会使用色块样式。在笛卡尔格中，默认字号随格子大小调整。 默认字形为黑色等宽粗体。在笛卡尔格中，字母从 3 mm 起随格子放大。默认色块边框为 0.24 mm 的 `#64566F`，普通 ggplot 中未映射填色的色块为 `grey95`，默认不透明度为 1。",
+          "description": "使用具名参数。绘制字母时可指定 `colour`、`size` 或 `fontface`，绘制色块时可设置 `fill`、`cell_colour` 或 `cell_linewidth`。",
           "in_prose": [
             "format"
           ]
@@ -1852,38 +1875,37 @@
         },
         {
           "format": "auto_id() / 单个字符串 / NULL / NA",
-          "description": "如需在导出时指定本层，可给它一个唯一的非空字符串名称。默认的 `auto_id()` 在图内分配标识；`NULL` 和 `NA` 也表示自动命名。字符面板使用普通 ggplot2 标度。",
+          "description": "使用唯一字符串标识本图层，默认的 `auto_id()` 在当前图内分配标识。",
           "in_prose": [
             "format",
             "default"
           ]
         }
       ],
-      "value": "一个可叠加到序列骨架或笛卡尔字符面板的 ggplot2 图层。",
-      "details": "在有参考骨架的图中，按来源位置放置字符。从比对表读取的字符须登记来源。字符面板按比对列排列，空位保留一格。",
-      "errors": "每个骨架显示副本上的一个来源位置只能对应一个符号。如果多条比对行覆盖同一位置，请为本层选择其中一条。",
+      "value": "沿 ggchord 序列路径定位的 ggplot2 图层。",
+      "details": "每个字母都沿相应参考序列定位到其来源位置，在各个可见副本上显示。可只提供需要展示的位置，或以可选的 `instance_id` 指定某个显示副本。",
+      "errors": "对每个位置及其显示副本提供一个实际字母。五种具有骨架的坐标系均能定位这些字母。比对点图的两条轴需要各自的位置。",
       "roles": [
-        "字符面板中的比对列和序列行默认读取 `alignment_column` 和 `accver`。骨架上的位置由坐标系确定。",
-        "观测到的字符，默认读取 `symbol`。空位在字符面板中占一列，在骨架上没有来源位置。",
-        "色块填色。在已登记的字符面板或序列骨架上，只有一种字母表时，默认按 `symbol` 着色。可以设置固定填色，也可以映射填色并指定标度。",
+        "由当前坐标系将 `accver` 和 `pos` 投影到序列骨架。",
+        "来自 `letter` 的实际字符。",
+        "色块的填色。只有一种字母表时默认按 `letter` 配色，显式填色及填色标度优先。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
         "格内图形的不透明度，从 0（透明）到 1（不透明）。",
-        "字母的颜色、物理字号、字体、字形和行高。在笛卡尔字符格中，默认字号随格子大小调整。"
+        "字母的颜色、物理字号、字体、字形及行高。"
       ],
-      "example_setup": "先比较两条比对序列的第 3 列，再沿一条短圆形参考序列读出 8 个碱基。",
+      "example_setup": "长度为 4 的参考表决定圆周的范围，另一张表分别把 A、C、G、T 定位在圆上。",
       "example_steps": [
-        "先读两条记录。A 中的缺口占一个比对列，来源位置是 NA。缺口后面的字母仍有自己的来源位置。",
-        "用这张表画字符格。在两条序列中分别找到比对第 3 列，对照刚才打印出的两个符号。",
-        "参考表提供了全部 8 个字母。沿圆周阅读，每个色块及字母都位于对应的碱基位置。"
+        "绘图前核对四个位置。序列全长与实际字母来自两张独立的表。",
+        "从第 1 位出发，沿圆周依次找到四个标记位置。"
       ]
     },
     "geom_residue_text": {
-      "title": "绘制残基字母",
-      "intro": "在序列骨架或比对行内显示输入的字母。",
+      "title": "沿序列骨架书写字母",
+      "intro": "沿参考序列绘制一张独立数据表中记录的残基。将各条参考的名称与全长交给 `ggchord()`，再加上 `geom_seq()` 和残基图层。",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "用 `aes()` 将图层数据中的列映射到视觉属性。默认 `NULL` 表示本层没有新增映射。局部映射覆盖继承的同名映射。骨架位置由参考提供，可映射 `fill` 或 `colour` 等样式。",
+          "description": "使用 `aes()` 从图层数据中映射字母或色块的外观。默认的 `NULL` 表示不添加局部映射。",
           "in_prose": [
             "format",
             "default"
@@ -1891,7 +1913,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "默认 `NULL` 使用图级数据：骨架读取参考序列，字符面板读取比对格。若只在骨架上绘制一段字符，可传入带来源映射的字符数据框，或返回该数据框的函数。字符面板可以使用 `as_ggchord_alignment()` 或 `read_aligned_fasta()` 生成的表。",
+          "description": "传入一个数据框，或一个接收参考表、返回数据框的函数。默认的 `NULL` 没有提供任何观测，绘图时须显式传表。每行给出参考名 `accver`、从 1 起算的位置 `pos`、实际字母 `letter` 及 `alphabet`（DNA、RNA 或 AA）。只需标记某些位置时，提供相应的行即可。",
           "in_prose": [
             "format",
             "default"
@@ -1905,14 +1927,6 @@
           ]
         },
         {
-          "format": "正整数 / NULL",
-          "description": "笛卡尔字符面板接受一个正整数，使所有序列每隔指定的比对列数折行。默认 `NULL` 让每条序列各占一行。骨架的形状由坐标系确定，此处保留 `NULL`。",
-          "in_prose": [
-            "format",
-            "default"
-          ]
-        },
-        {
           "format": "identity",
           "description": "使用默认的 `\"identity\"` 或 identity Stat 绘制观测到的符号。",
           "in_prose": [
@@ -1922,7 +1936,7 @@
         },
         {
           "format": "identity",
-          "description": "使用默认的 `\"identity\"` 或 identity Position，使每个字符对应原来的来源位置或比对列。",
+          "description": "使用默认的 `\"identity\"` 或恒等 Position，保留观测位置。",
           "in_prose": [
             "format",
             "default"
@@ -1930,7 +1944,7 @@
         },
         {
           "format": "具名参数",
-          "description": "按名称设置实际绘制元素的样式。文字可设 `size`、`colour`、`family`、`fontface` 和 `lineheight`，色块可设 `fill`、`cell_colour` 和 `cell_linewidth`。纯文字图层设为 `overflow = \"tile\"` 时也会使用色块样式。在笛卡尔格中，默认字号随格子大小调整。 默认字形为黑色等宽粗体。在笛卡尔格中，字母从 3 mm 起随格子放大。默认色块边框为 0.24 mm 的 `#64566F`，普通 ggplot 中未映射填色的色块为 `grey95`，默认不透明度为 1。",
+          "description": "使用具名参数。绘制字母时可指定 `colour`、`size` 或 `fontface`，绘制色块时可设置 `fill`、`cell_colour` 或 `cell_linewidth`。",
           "in_prose": [
             "format"
           ]
@@ -1961,37 +1975,37 @@
         },
         {
           "format": "auto_id() / 单个字符串 / NULL / NA",
-          "description": "如需在导出时指定本层，可给它一个唯一的非空字符串名称。默认的 `auto_id()` 在图内分配标识；`NULL` 和 `NA` 也表示自动命名。字符面板使用普通 ggplot2 标度。",
+          "description": "使用唯一字符串标识本图层，默认的 `auto_id()` 在当前图内分配标识。",
           "in_prose": [
             "format",
             "default"
           ]
         }
       ],
-      "value": "一个可叠加到序列骨架或笛卡尔字符面板的 ggplot2 图层。",
-      "details": "在有参考骨架的图中，按来源位置放置字符。从比对表读取的字符须登记来源。字符面板按比对列排列，空位保留一格。",
-      "errors": "每个非缺口格内需要一个实际观测到的字符。",
+      "value": "沿 ggchord 序列路径定位的 ggplot2 图层。",
+      "details": "每个字母都沿相应参考序列定位到其来源位置，在各个可见副本上显示。可只提供需要展示的位置，或以可选的 `instance_id` 指定某个显示副本。",
+      "errors": "对每个位置及其显示副本提供一个实际字母。五种具有骨架的坐标系均能定位这些字母。比对点图的两条轴需要各自的位置。",
       "roles": [
-        "字符面板中的比对列和序列行默认读取 `alignment_column` 和 `accver`。骨架上的位置由坐标系确定。",
-        "观测到的字符，默认读取 `symbol`。空位在字符面板中占一列，在骨架上没有来源位置。",
-        "色块填色。在已登记的字符面板或序列骨架上，只有一种字母表时，默认按 `symbol` 着色。可以设置固定填色，也可以映射填色并指定标度。",
+        "由当前坐标系将 `accver` 和 `pos` 投影到序列骨架。",
+        "来自 `letter` 的实际字符。",
+        "色块的填色。只有一种字母表时默认按 `letter` 配色，显式填色及填色标度优先。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
         "格内图形的不透明度，从 0（透明）到 1（不透明）。",
-        "字母的颜色、物理字号、字体、字形和行高。在笛卡尔字符格中，默认字号随格子大小调整。"
+        "字母的颜色、物理字号、字体、字形及行高。"
       ],
-      "example_setup": "以字母显示两条 DNA，每行容纳两个比对列。缺口也占一列。",
+      "example_setup": "长度为 4 的参考表决定圆周的范围，另一张表分别把 A、C、G、T 定位在圆上。",
       "example_steps": [
-        "先读两条记录。A 中的缺口占一个比对列，来源位置是 NA。缺口后面的字母仍有自己的来源位置。",
-        "每行读两个比对列。原来的第 3 列出现在这条记录的第二行开头。"
+        "绘图前核对四个位置。序列全长与实际字母来自两张独立的表。",
+        "从第 1 位出发，沿圆周依次找到四个标记位置。"
       ]
     },
     "geom_residue_tile": {
-      "title": "绘制残基色块",
-      "intro": "按输入符号为骨架位置或比对格着色。",
+      "title": "沿序列骨架显示逐位色块",
+      "intro": "沿参考序列绘制一张独立数据表中记录的残基。将各条参考的名称与全长交给 `ggchord()`，再加上 `geom_seq()` 和残基图层。",
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "用 `aes()` 将图层数据中的列映射到视觉属性。默认 `NULL` 表示本层没有新增映射。局部映射覆盖继承的同名映射。骨架位置由参考提供，可映射 `fill` 或 `colour` 等样式。",
+          "description": "使用 `aes()` 从图层数据中映射字母或色块的外观。默认的 `NULL` 表示不添加局部映射。",
           "in_prose": [
             "format",
             "default"
@@ -1999,15 +2013,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "默认 `NULL` 使用图级数据：骨架读取参考序列，字符面板读取比对格。若只在骨架上绘制一段字符，可传入带来源映射的字符数据框，或返回该数据框的函数。字符面板可以使用 `as_ggchord_alignment()` 或 `read_aligned_fasta()` 生成的表。",
-          "in_prose": [
-            "format",
-            "default"
-          ]
-        },
-        {
-          "format": "正整数 / NULL",
-          "description": "笛卡尔字符面板接受一个正整数，使所有序列每隔指定的比对列数折行。默认 `NULL` 让每条序列各占一行。骨架的形状由坐标系确定，此处保留 `NULL`。",
+          "description": "传入一个数据框，或一个接收参考表、返回数据框的函数。默认的 `NULL` 没有提供任何观测，绘图时须显式传表。每行给出参考名 `accver`、从 1 起算的位置 `pos`、实际字母 `letter` 及 `alphabet`（DNA、RNA 或 AA）。只需标记某些位置时，提供相应的行即可。",
           "in_prose": [
             "format",
             "default"
@@ -2023,7 +2029,7 @@
         },
         {
           "format": "identity",
-          "description": "使用默认的 `\"identity\"` 或 identity Position，使每个字符对应原来的来源位置或比对列。",
+          "description": "使用默认的 `\"identity\"` 或恒等 Position，保留观测位置。",
           "in_prose": [
             "format",
             "default"
@@ -2031,7 +2037,7 @@
         },
         {
           "format": "具名参数",
-          "description": "按名称设置实际绘制元素的样式。文字可设 `size`、`colour`、`family`、`fontface` 和 `lineheight`，色块可设 `fill`、`cell_colour` 和 `cell_linewidth`。纯文字图层设为 `overflow = \"tile\"` 时也会使用色块样式。在笛卡尔格中，默认字号随格子大小调整。 默认字形为黑色等宽粗体。在笛卡尔格中，字母从 3 mm 起随格子放大。默认色块边框为 0.24 mm 的 `#64566F`，普通 ggplot 中未映射填色的色块为 `grey95`，默认不透明度为 1。",
+          "description": "使用具名参数。绘制字母时可指定 `colour`、`size` 或 `fontface`，绘制色块时可设置 `fill`、`cell_colour` 或 `cell_linewidth`。",
           "in_prose": [
             "format"
           ]
@@ -2062,27 +2068,136 @@
         },
         {
           "format": "auto_id() / 单个字符串 / NULL / NA",
-          "description": "如需在导出时指定本层，可给它一个唯一的非空字符串名称。默认的 `auto_id()` 在图内分配标识；`NULL` 和 `NA` 也表示自动命名。字符面板使用普通 ggplot2 标度。",
+          "description": "使用唯一字符串标识本图层，默认的 `auto_id()` 在当前图内分配标识。",
           "in_prose": [
             "format",
             "default"
           ]
         }
       ],
-      "value": "一个可叠加到序列骨架或笛卡尔字符面板的 ggplot2 图层。",
-      "details": "在有参考骨架的图中，按来源位置放置字符。从比对表读取的字符须登记来源。字符面板按比对列排列，空位保留一格。",
-      "errors": "字号等文字参数用于绘制字符的图层。",
+      "value": "沿 ggchord 序列路径定位的 ggplot2 图层。",
+      "details": "每个字母都沿相应参考序列定位到其来源位置，在各个可见副本上显示。可只提供需要展示的位置，或以可选的 `instance_id` 指定某个显示副本。",
+      "errors": "对每个位置及其显示副本提供一个实际字母。五种具有骨架的坐标系均能定位这些字母。比对点图的两条轴需要各自的位置。",
       "roles": [
-        "字符面板中的比对列和序列行默认读取 `alignment_column` 和 `accver`。骨架上的位置由坐标系确定。",
-        "观测到的字符，默认读取 `symbol`。空位在字符面板中占一列，在骨架上没有来源位置。",
-        "色块填色。在已登记的字符面板或序列骨架上，只有一种字母表时，默认按 `symbol` 着色。可以设置固定填色，也可以映射填色并指定标度。",
+        "由当前坐标系将 `accver` 和 `pos` 投影到序列骨架。",
+        "来自 `letter` 的实际字符。",
+        "色块的填色。只有一种字母表时默认按 `letter` 配色，显式填色及填色标度优先。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
         "格内图形的不透明度，从 0（透明）到 1（不透明）。"
       ],
-      "example_setup": "按 DNA 字符给格子着色，对照两行在缺口那一列的颜色。",
+      "example_setup": "长度为 4 的参考表决定圆周的范围，另一张表分别把 A、C、G、T 定位在圆上。",
       "example_steps": [
-        "先读两条记录。A 中的缺口占一个比对列，来源位置是 NA。缺口后面的字母仍有自己的来源位置。",
-        "用这张表画字符格。在两条序列中分别找到比对第 3 列，对照刚才打印出的两个符号。"
+        "绘图前核对四个位置。序列全长与实际字母来自两张独立的表。",
+        "从第 1 位出发，沿圆周依次找到四个标记位置。"
+      ]
+    },
+    "geom_alignment": {
+      "title": "绘制比对字符网格",
+      "intro": "逐列比较已经对齐的序列。先用 `as_ggchord_alignment()` 将对齐的字符串整理成表，交给 `ggchord()` 后添加本图层。",
+      "arguments": [
+        {
+          "format": "aes / NULL",
+          "description": "使用 `aes()` 从图层数据中映射字母或色块的外观。默认的 `NULL` 表示不添加局部映射。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "data.frame / function / NULL",
+          "description": "默认的 `NULL` 继承主图的比对表。每行写明序列名（`accver`）、比对列（`col`）、字母或空位（`letter`）和来源位置（`pos`）。也可提供数据框或返回数据框的函数，选取本图层需要展示的格子。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "character(1)",
+          "description": "用一个字符串选择画法。默认 `\"tile_text\"` 在色块上画字母；`\"text\"` 只画字母，`\"tile\"` 只画色块。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "character(1)",
+          "description": "用一个字符串指定绘制时字母放不进格子的处理方式。`\"tile\"` 保留色块或用色块代替字母；`\"hide\"` 省略该字母，保留原本就要绘制的色块；`\"error\"` 停止绘图，便于增大面板或减小字号。该参数仅用于绘制文字时。",
+          "in_prose": [
+            "format"
+          ]
+        },
+        {
+          "format": "identity",
+          "description": "使用默认的 `\"identity\"` 或 identity Stat 绘制观测到的符号。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "identity",
+          "description": "使用默认的 `\"identity\"` 或恒等 Position，保留观测位置。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "具名参数",
+          "description": "使用具名参数。绘制字母时可指定 `colour`、`size` 或 `fontface`，绘制色块时可设置 `fill`、`cell_colour` 或 `cell_linewidth`。",
+          "in_prose": [
+            "format"
+          ]
+        },
+        {
+          "format": "logical",
+          "description": "默认 `FALSE` 会在 ggplot2 移除缺失观测时提示。设为 `TRUE` 可静默移除这些观测。违反数据契约的错误仍会中止绘图。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "logical / 具名逻辑向量",
+          "description": "默认 `FALSE` 不让该层提供图例键。设为 `TRUE` 可请求图例键，`NA` 让映射决定，也可以用按视觉属性命名的逻辑向量分别控制。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "logical",
+          "description": "默认 `TRUE` 合并图级与局部映射，并在本层数据上求值。设为 `FALSE` 时使用局部映射及图层的默认单元坐标。若另给数据表，映射用到的列也需要存在于该表中。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        },
+        {
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "使用唯一字符串标识本图层，默认的 `auto_id()` 在当前图内分配标识。",
+          "in_prose": [
+            "format",
+            "default"
+          ]
+        }
+      ],
+      "value": "绘制比对字母或色块的 ggplot2 图层。",
+      "details": "在 AC-G 中，第 3 个比对列是空位，第 4 列的 G 对应来源序列的第 3 个碱基。比对坐标系确保各行逐列对齐，换行时仍对齐同一批列。",
+      "errors": "请传入已比对的字符表。若只有单条参考上的位置及相应字母，可使用骨架残基图层。换行宽度在 `coord_alignment()` 中指定。",
+      "roles": [
+        "比对列与序列行分别来自 `col` 和 `accver`。",
+        "来自 `letter` 的实际字符。",
+        "色块的填色。只有一种字母表时默认按 `letter` 配色，显式填色及填色标度优先。",
+        "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
+        "格内图形的不透明度，从 0（透明）到 1（不透明）。",
+        "字母的颜色、物理字号、字体、字形及行高。"
+      ],
+      "example_setup": "先比一比 A 与 B 的第 3 列，再找到空位后面的 G。",
+      "example_steps": [
+        "A 的空位占据第 3 列，来源位置为空。",
+        "对照两行的第 3 列，再读出第 4 列的 G。",
+        "选出空位，用普通点图层画一个圆圈。两个图层一起换行，A 的第 3 列被圈在下一组的开头。"
       ]
     },
     "geom_track": {
@@ -3391,7 +3506,7 @@
     },
     "as_ggchord_alignment": {
       "title": "适配真实字符对齐与来源位置",
-      "intro": "把已经存在的字符对齐转成长表，并建立 alignment_column 与真实 source_position 的对应。此函数不执行比对、翻译或共识推断。",
+      "intro": "把已经存在的字符对齐转成长表，并建立 col 与真实 pos 的对应。此函数不执行比对、翻译或共识推断。",
       "arguments": [
         {
           "format": "具名字符向量 / data.frame",
@@ -3410,11 +3525,11 @@
           "description": "是否允许源位置按完整 source_length 跨原点；TRUE 必须提供完整长度且不能超过一周。不由圆形绘图坐标触发。"
         }
       ],
-      "value": "长 data.frame：accver、alignment_column、source_accver、source_position、symbol、is_gap、strand、alphabet、sequence_unit、source_verified；转换来源可由 data_report() 查询。",
+      "value": "长 data.frame：accver、col、source_accver、pos、letter、is_gap、strand、alphabet、sequence_unit、source_verified；转换来源可由 data_report() 查询。",
       "details": "提供等宽的已比对字符串或受支持的比对对象。有 `source_data` 时，每个非空位字符映射到声明的参考和链。省略时，各输入片段内的非空位字符从 1 编号（`source_scope = \"fragment\"`）。空位保留比对列号，没有对应的源残基。",
       "errors": "- 不等长对齐、全 gap 行、不合法字母、来源坐标冲突，或循环来源未给完整长度。",
       "roles": [],
-      "example_setup": "对照 symbol 和 is_gap 两列，找出这段四列比对中的缺口。"
+      "example_setup": "对照 letter 和 is_gap 两列，找出这段四列比对中的缺口。"
     },
     "validate_ggchord_data": {
       "title": "检查数据合同并返回问题表",
@@ -4036,7 +4151,7 @@
           "description": "best 按公开固定排序保留冲突集合的最佳证据；all 保留所有候选并标注冲突。"
         }
       ],
-      "value": "每个区间一行。前几列是 `accver`、`start`、`end`、`strand`、`label`、`type` 和 `feature_id`。多段或跨原点记录的实际覆盖范围见 `segments`。表中保留来源颜色、形状提示和匹配证据。",
+      "value": "每个区间一行。前几列是 `accver`、`start`、`end`、`strand`、`label`、`type` 和 `feature_id`。多段或跨原点记录的实际覆盖范围见 `segments`。表中保留来源颜色、形状提示和匹配证据。 可将 `type` 直接传给 `pal_feature_type()`，或映射到填色并使用 `scale_fill_feature_type()`。如需显示每条记录的颜色，将 `feature_color` 映射到填色并添加 `scale_fill_identity()`。",
       "details": "区间表可直接传给 `geom_feature()` 或 `geom_feature_label()`。跨原点或由多个片段组成的特征在 `segments` 列保存各段跨度。`confidence`、`identity` 和 `coverage` 描述匹配证据。蛋白模式逐一检查阅读框，须显式声明遗传密码表。",
       "errors": "",
       "roles": [],
@@ -4140,7 +4255,7 @@
           "description": "error 拒绝含不确定残基的密码子；solve 按密码表求可解释集合，无法唯一确定时输出 X 并记录。"
         }
       ],
-      "value": "固定 list(models, nucleotides, residues, report)：models 含实际 coding_sequence/protein_sequence；两个字符表带源位置、codon_index 与分段成员，可用于 geom_residue()。",
+      "value": "结果含 `models`、`nucleotides`、`residues` 和 `report`。模型记录编码序列及蛋白质字符串。核苷酸表为每个碱基保留基因组参考、位置和密码子。残基表按转录顺序保存各密码子的基因组位置及所属分段，以 CDS 特征标识作为对应蛋白质的序列名。两张字符表均可用 `geom_alignment()` 绘制。来源信息保留输入序列和 CDS 对应表。",
       "details": "1. DNA/RNA 负链按生物学方向互补，AA 不是这里的输入。终止符保留为“*”，包括内部终止，不自动删除或改写。\n\n2. partial trim 完全沿用 CDS 模型，残基1表示首个完整观察到的密码子。输出是来源支持的翻译，不能作为预测完整蛋白或基因功能验证。\n\n3. 依赖相应字符/密码表库时只在显式调用该函数时检查，不使绘图层自动运行翻译。",
       "errors": "",
       "roles": [],
@@ -4508,7 +4623,7 @@
         }
       ],
       "value": "ggchord_import：sequences、links$maf 与 alignments$maf 可用，report 包含块分数、原文和解码元数据。字符表必须携带 source_input/source_block 作为独立上下文。",
-      "details": "1. 每个块的第一条非空性不被静默修正：第一组件是显式 query anchor，空 anchor 的块不另选其它成员生成关系；其余有效成员与该 anchor 配对，不生成全连接图。\n\n2. 各块的 alignment_column 从 1 开始；绘制字符面板前必须选定 block，不能跨块拼接假对齐。负链位置来自前向源坐标的正确转换，不是 reverse-complement 字符串上的偏移。\n\n3. 保留实际字符并不等于核验了完整来源序列；不凭块 score 制造 pident。",
+      "details": "1. 每个块的第一条非空性不被静默修正：第一组件是显式 query anchor，空 anchor 的块不另选其它成员生成关系；其余有效成员与该 anchor 配对，不生成全连接图。\n\n2. 各块的 col 从 1 开始；绘制字符面板前必须选定 block，不能跨块拼接假对齐。负链位置来自前向源坐标的正确转换，不是 reverse-complement 字符串上的偏移。\n\n3. 保留实际字符并不等于核验了完整来源序列；不凭块 score 制造 pident。",
       "errors": "",
       "roles": [],
       "example_setup": "需要已安装 Biopython 的本地 Python 环境。可用 GGCHORD_PYTHON 指定解释器。"
@@ -4669,21 +4784,21 @@
       "arguments": [
         {
           "format": "普通Cartesian ggplot",
-          "description": "含geom_residue层，使用alignment_column/accver/symbol等真实字符映射。"
+          "description": "含 `geom_alignment()` 图层的单面板 ggplot。横向位置使用比对列，纵向位置使用序列行。"
         },
         {
           "format": "规范alignment单元表",
-          "description": "含accver、alignment_column、source_accver、source_position、symbol、is_gap、strand、sequence_unit、alphabet。必须是该图实际显示的单元。"
+          "description": "含accver、col、source_accver、pos、letter、is_gap、strand、sequence_unit、alphabet。必须是该图实际显示的单元。"
         }
       ],
       "value": "保留独立可编辑/可打印性质、附有来源注册的ggplot副本。",
-      "details": "登记时使用单面板直角坐标。横轴表示比对列，采用连续的恒等或反向标度，纵轴采用离散的序列标识。`ggplot2::coord_fixed()` 和 `ggplot2::coord_cartesian()` 都可登记。所有已登记格子的中心都要可见，在 Fusion 中连接区间时，两端格子的外边缘也要可见。分面图或使用翻转坐标的图可以独立绘制字符，但无法提供已登记的来源位置。\n\n同一序列的一个比对列只对应一个字符。空位占列，来源位置为 NA。修改图后，Fusion 会重新核对实际显示的单元。如果区间跨越换行或剪接边界，且没有一条显示行容纳整个区间，需要将它拆开。没有显式来源信息时，位置从输入片段内部计数。连接到完整参考序列前，需提供其标识、首个来源位置和链向。",
+      "details": "字符网格使用 `coord_alignment()`。普通 ggplot 使用单个直角坐标面板、用连续恒等或反向横轴表示比对列、用离散纵轴表示序列行时也可以登记。已登记的格子中心均须可见，Fusion 的区间连接还需要两端的格子边界。\n\n同一序列的一个比对列只对应一个字符。空位占列，来源位置为 NA。修改图后，Fusion 会重新核对实际显示的单元。如果区间跨越换行或剪接边界，且没有一条显示行容纳整个区间，需要将它拆开。没有显式来源信息时，位置从输入片段内部计数。连接到完整参考序列前，需提供其标识、首个来源位置和链向。",
       "errors": "- 重复或不一致来源单元、字符/位置映射与登记不符、被禁止的图坐标变换。",
       "roles": [],
       "example_setup": "将比对表登记到图上，后续位置查询就能使用其中的比对列与残基位置的对应关系。",
       "example_steps": [
         "找到每条记录的第 3 列。两条记录都有显示位置，其中一条在这里有碱基。",
-        "这个例子从普通 ggplot 开始。把字符图层使用的那张表登记到图上，以后就能查询来源坐标。用 ggchord(cells) 起图时已经登记好了。"
+        "示例先创建普通 ggplot，再登记图中实际使用的数据表。直接将比对表交给 `ggchord()` 时，图中已经登记了这些来源位置。"
       ]
     },
     "map_alignment_position": {
@@ -4696,7 +4811,7 @@
         },
         {
           "format": "data.frame",
-          "description": "source输入含source_accver/source_position；alignment输入含accver/alignment_column。可多行。"
+          "description": "source输入含source_accver/pos；alignment输入含accver/col。可多行。"
         },
         {
           "format": "\"source\" / \"alignment\"",
@@ -4708,7 +4823,7 @@
         }
       ],
       "value": "对应关系表及status/reason；gap反查源位置为NA且reason=\"gap\"，未显示位置为NA且reason=\"not_present\"。",
-      "details": "1. 没有配对的残基不按距离补配。\n\n2. 反向链按登记的strand与source_position解释，alignment_column始终是对齐列身份。",
+      "details": "输入表明确给出来源或比对坐标。空位占据比对列（`col`），其来源位置（`pos`）为空。多个比对行若覆盖同一来源位置，查询可返回多条结果。",
       "errors": "",
       "roles": [],
       "example_setup": "查询 AC-G 的第三列，查看缺口没有对应来源残基时的结果。"
@@ -5029,7 +5144,7 @@
         }
       ],
       "value": "一个 ggplot2 视觉标度。",
-      "details": "将标度直接加到图中可共享映射，也可用 scale_for() 为选定图层独立训练。\n\n名称区分大小写，不同名称可能同色。保留表中的来源颜色时，把颜色列映射到 fill 并加上 `scale_fill_identity()`。",
+      "details": "将标度直接加到图中可共享映射，也可用 scale_for() 为选定图层独立训练。\n\n预设类型查询时忽略大小写，图例保留来源名称的拼写。不同名称可能同色。保留表中的来源颜色时，把颜色列映射到 fill 并加上 `scale_fill_identity()`。",
       "errors": "",
       "roles": [],
       "example_setup": "把特征类型映射到填色，再从图例读取类型与颜色的对应关系。"
@@ -5207,11 +5322,11 @@
       "arguments": [
         {
           "format": "数量",
-          "description": "需要的颜色数。"
+          "description": "非负整数。传入零会返回空向量。"
         }
       ],
       "value": "颜色向量。",
-      "details": "ggchord 分类配色。",
+      "details": "类别不超过 8 个时使用一组兼顾色觉差异的颜色。更多类别使用 HCL 分类色板。若一圈色相开始产生重复的 RGB 值，ggchord 会进一步调整明度和彩度。图例很长时，文字标签或分面也能帮助读者辨认相近的颜色。",
       "errors": "",
       "roles": [],
       "example_setup": "请求六个分类颜色，查看返回的颜色值。"
@@ -5226,7 +5341,7 @@
         }
       ],
       "value": "颜色向量。",
-      "details": "序列标识配色。",
+      "details": "按标识首次出现的顺序配色。需要绘制多张图时，先传入完整标识列表，再共用得到的具名色板。",
       "errors": "",
       "roles": [],
       "example_setup": ""
@@ -5251,20 +5366,20 @@
         }
       ],
       "value": "颜色向量。",
-      "details": "特征类型配色。",
+      "details": "可直接传入原始类型名，包括 `find_common_features()` 输出的 `type` 列。查询预设颜色时忽略大小写。自定义类型按名称拼写取色，筛掉其他行后仍保持原色。结果沿用输入名称，并跳过缺失值。",
       "errors": "",
       "roles": [],
-      "example_setup": "查找 CDS 和 tRNA 在特征类型色板中的颜色。"
+      "example_setup": "比较 CDS 的两种写法、一种 RNA 类型和一个自定义类别。每个颜色上方的名称保留输入时的拼写。"
     },
     "pal_plasmid": {
       "title": "质粒特征配色",
       "intro": "质粒特征配色。",
       "arguments": [],
       "value": "颜色向量。",
-      "details": "质粒特征配色。\n\n色板为 28 个名称指定了 12 种颜色，其余可用 `pal_feature_type()` 解析。",
+      "details": "小写色板键涵盖编码区、RNA、非翻译区、调控元件、结合位点，也包括 `reporter` 等作图时使用的分类。例如，`cds` 与 `gene` 同色，而 `intron`（内含子）与 `exon`（外显子）各有各的颜色。",
       "errors": "",
       "roles": [],
-      "example_setup": "打印质粒色板的前几项，查看颜色所对应的特征名称。"
+      "example_setup": "每个颜色上方是对应的特征名称。这里列出完整的预设色板。"
     },
     "pal_pident": {
       "title": "连带一致性配色",
@@ -6098,7 +6213,8 @@
     "coord_collinear": "共线序列图",
     "coord_radial_synteny": "径向共线图",
     "coord_sankey": "桑基序列图",
-    "coord_dotplot": "序列比对点图（Dotplot）",
+    "coord_dotplot": "序列比对点图",
+    "coord_alignment": "比对网格坐标",
     "facet_null": "分面",
     "layout_sequences": "序列顺序、方向与窗口",
     "layout_dotplot": "点图的查询轴与目标轴",
@@ -6110,7 +6226,8 @@
     "geom_link_line": "源位置之间的点连接",
     "geom_link_ribbon": "源区间之间的连带",
     "geom_alignment_segment": "比对线段",
-    "geom_residue": "残基单元格",
+    "geom_residue": "骨架上的残基",
+    "geom_alignment": "比对字符网格",
     "geom_track": "数值轨道图层",
     "annotation_seq_scalebar": "序列比例尺",
     "layout_label_fixed": "标签布局",
@@ -6420,9 +6537,9 @@
       "value": "返回序列布局，或包含布局和证据的建议。"
     },
     "geom_residue": {
-      "intro": "要直接读出一条短序列，可在 `geom_seq()` 后加残基图层。参考表提供序列，坐标系把每个字母放在对应的骨架位置。要逐列比较带空位的序列，可把比对字符表传给 `ggchord()`。",
-      "details": "在参考表的 `sequence` 列中提供不含空位的字符串，字符数须与参考长度相符。如果单位和字符不足以区分字母表，请在 `alphabet` 列中指定 `\"DNA\"`、`\"RNA\"` 或 `\"AA\"`。残基图层也可单独接收 `as_ggchord_alignment(..., source_data = ...)` 生成的字符表。在来源表中用 `accver` 标识比对行，用 `start` 和 `strand` 给出首个非空位字符的来源位置和链向；参考标识不同于比对行名时，再填写 `source_accver`。图层按 `source_position` 放置每个非空位符号，空位在骨架上没有对应标记。\n\n弦图、单序列圆图、共线图、径向共线图和桑基图的骨架均可叠加残基。每个显示副本按自身的窗口及方向排列字母。反转显示方向时，字符随来源位置移动，仍保留输入的符号，不自动取互补。要选定一个副本，可在图层数据中给出它的 `instance_id`。点图须同时有查询轴和目标轴位置，可用 Fusion 在点图旁另放字符面板；单个来源区间不足以确定连接线在点图上的落点。\n\n字符面板 `ggchord(cells)` 默认使用 `ggplot2::coord_fixed(ratio = 1)`，每条序列占一行，每个比对列占一格。例如在 `AC-G` 中，空位占第 3 列，第 4 列的 G 才是来源序列的第 3 个残基。用 `line_width` 将长行折行，仍可查询原始来源位置；用 `ggplot2::coord_cartesian()` 可让格子随画布伸展。普通 ggplot 也可显式映射字符格；要在 Fusion 中按来源查询，可先用 `register_ggchord_alignment()` 登记。\n\n只画字母用 `geom_residue_text()`，只画色块用 `geom_residue_tile()`，两者合画用 `geom_residue()`。在已登记的字符面板或骨架上，只有一种字母表时，色块默认采用相应的残基配色。也可以直接指定样式、映射或标度。骨架上的相邻位置限定了字符可用的宽度；输出时放不下字母，按 `overflow` 处理。",
-      "value": "一个可叠加到序列骨架或笛卡尔字符面板的 ggplot2 图层。"
+      "intro": "沿参考序列绘制一张独立数据表中记录的残基。将各条参考的名称与全长交给 `ggchord()`，再加上 `geom_seq()` 和残基图层。",
+      "details": "参考表写 `accver` 和 `length`。图层另收一张写有 `accver`、`pos`、`letter` 和 `alphabet` 的表，只标一段时可只提供这一段的字母。每个可见副本按自己的路径和窗口放置字母。反转视图时，字母随位置移动。可用 `instance_id` 选择某个副本。\n\n弦图、单序列圆图、共线性图、径向图与桑基图都具备序列骨架。若需将多行序列的比对列上下对齐，用 `as_ggchord_alignment()` 整理已经对齐的字符串，再以 `geom_alignment()` 绘制。\n\n只需显示字母时可用 `geom_residue_text()`，只需色块时用 `geom_residue_tile()`。文字能否容纳取决于导出尺寸下的可用空间，`overflow` 可以让图层改画色块、隐藏字母或报告错误。",
+      "value": "沿 ggchord 序列路径定位的 ggplot2 图层。"
     },
     "layout_label_fixed": {
       "intro": "按给定偏移放置标签，或调整位置以缓解碰撞。\n\n名称应离锚点一个已知距离时，可以固定偏移。如果邻近的几个名字都挤在同一处，再尝试允许文字移动的排法。",
@@ -6436,7 +6553,7 @@
     },
     "scale_colour_sequence": {
       "intro": "为参考标识、链方向、特征类型或比对一致性应用配色。\n\n在图例里选一个参考名，再找图上同色的标记。要让这种读法跨图层成立，每层都应按同一个参考标识映射颜色。",
-      "details": "`scale_colour_sequence()` 将参考标识映射到颜色。填充标度将链方向和特征类型作为分类映射，将比对一致性百分比作为连续量映射。先在 `aes()` 中声明数据映射，再添加对应标度。\n\n使用 `scale_fill_feature_type()` 时，已知类型使用质粒色板，其他类型按名称获得稳定配色，名称区分大小写。如果文件已为各特征指定颜色，将颜色列映射到 `fill` 并添加 `scale_fill_identity()`。一致性百分比用 `scale_fill_pident()`，默认阶梯色条的分界是 0、50、80、90、95 和 100。\n\n直接添加标度可在图层之间共享映射。用 `scale_for()` 包装，可为指定图层独立训练。不同特征名可能得到相同的颜色。",
+      "details": "`scale_colour_sequence()` 将参考标识映射到颜色。填充标度将链方向和特征类型作为分类映射，将比对一致性百分比作为连续量映射。先在 `aes()` 中声明数据映射，再添加对应标度。\n\n使用 `scale_fill_feature_type()` 时，已知类型使用质粒色板，其他类型按名称获得稳定配色，预设类型查询时忽略大小写，图例保留原始拼写。如果文件已为各特征指定颜色，将颜色列映射到 `fill` 并添加 `scale_fill_identity()`。一致性百分比用 `scale_fill_pident()`，默认阶梯色条的分界是 0、50、80、90、95 和 100。\n\n直接添加标度可在图层之间共享映射。用 `scale_for()` 包装，可为指定图层独立训练。不同特征名可能得到相同的颜色。",
       "value": "返回相应数据角色的 ggplot2 标度。"
     },
     "guide_seq_axis": {
@@ -6511,7 +6628,7 @@
     },
     "register_ggchord_alignment": {
       "intro": "为字符图登记来源，或直接在字符表中查询坐标。\n\n一个字母既有比对列号，也有来源位置，换行显示后还落在某个格子里。登记比对后才能在这几种位置之间换算。",
-      "details": "`register_ggchord_alignment()` 把字符与来源的对应关系附到图上。`map_alignment_position()` 用字符表查询比对列与源位置。缺口单元没有源位置。 用 `ggchord(cells)` 起图时，这份对应关系已随字符表登记。",
+      "details": "比对表为每个字母记录了列号和来源位置，`map_alignment_position()` 可以在这两种地址之间查询。空位有列号而没有来源位置。把表传入 `ggchord()` 时会自动登记。已有普通 ggplot 时，用 `register_ggchord_alignment()` 登记同样的信息。",
       "value": "返回已登记的图或坐标对应表。"
     },
     "view_ggchord": {
@@ -6531,7 +6648,7 @@
     },
     "pal_ggchord": {
       "intro": "取得 ggchord 的预设颜色向量，用于分类、残基符号或连续映射。\n\n需要为图挑选具体颜色时，可以直接查看返回的颜色值。如果一个类别在多个面板中都要保持同色，就把颜色与类别名对应起来。",
-      "details": "| 用途 | 函数 | 结果 |\n| --- | --- | --- |\n| 通用分类 | `pal_ggchord()` | 每个所需类别一个颜色。 |\n| 具名分类 | `pal_sequence()`、`pal_strand()`、`pal_feature_type()`、`pal_plasmid()` | 按标识、链方向或特征类型命名的颜色。 |\n| 连续数值 | `pal_pident()`、`pal_link_pident()`、`pal_signal()` | 供连带一致性、点连接一致性或数值信号使用的有序颜色节点。 |\n| 残基符号 | `pal_residue()` | 按 DNA、RNA 或氨基酸字母表符号命名的颜色，含缺口。 |\n\n具名分类配色可传给手动标度的 `values`，有序颜色节点可传给渐变标度的 `colours`。\n\n质粒色板用 12 种颜色表示 28 个有名字的特征类型，有些类型会同色。更多类型可按名称用 `pal_feature_type()` 查询。",
+      "details": "| 用途 | 函数 | 结果 |\n| --- | --- | --- |\n| 通用分类 | `pal_ggchord()` | 每个所需类别一个颜色。 |\n| 具名分类 | `pal_sequence()`、`pal_strand()`、`pal_feature_type()`、`pal_plasmid()` | 按标识、链方向或特征类型命名的颜色。 |\n| 连续数值 | `pal_pident()`、`pal_link_pident()`、`pal_signal()` | 供连带一致性、点连接一致性或数值信号使用的有序颜色节点。 |\n| 残基符号 | `pal_residue()` | 按 DNA、RNA 或氨基酸字母表符号命名的颜色，含缺口。 |\n\n具名分类配色可传给手动标度的 `values`，有序颜色节点可传给渐变标度的 `colours`。\n\n质粒色板有 50 个小写键、30 种预设色。相关注释可以同色。表中若含有 `CDS`、`tRNA` 等名称，可直接把原始类型列传给 `pal_feature_type()`。普通分类没有预设的生物学颜色，用 `pal_ggchord(n)` 即可按所需数量生成颜色。",
       "value": "返回颜色值字符向量。具名分类和残基配色保留查找键。",
       "examples": {
         "pal_sequence": {

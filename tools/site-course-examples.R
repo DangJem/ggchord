@@ -260,15 +260,14 @@ character_locus$seq_data |>
 aligned_dna <- sequence_detail_example$dna_alignment
 selected_rows <- unique(aligned_dna$accver)[c(1, 3, 7)]
 local_dna <- aligned_dna |>
-  filter(accver %in% selected_rows, between(alignment_column, 321, 380))
+  filter(accver %in% selected_rows, between(col, 321, 380))
 
-map_alignment_position(local_dna, selected_rows[1], c(342, 343, 344))
-map_alignment_position(local_dna, selected_rows[1], 343, inverse = TRUE)
+map_alignment_position(local_dna,
+  data.frame(accver = selected_rows[1], col = 342:344), from = "alignment", to = "source")
+map_alignment_position(local_dna, data.frame(source_accver = selected_rows[1], pos = 343))
 
-p_characters <- ggplot2::ggplot(
-  local_dna, aes(alignment_column, accver, label = symbol)
-) +
-  geom_residue(overflow = "error") +
+p_characters <- ggchord(local_dna) +
+  geom_alignment(overflow = "error") +
   scale_fill_residue("DNA") +
   ggplot2::labs(x = "Alignment column", y = NULL) +
   ggplot2::theme_minimal()
@@ -277,10 +276,10 @@ p_characters
 aligned_protein <- sequence_detail_example$protein_alignment
 protein_rows <- unique(aligned_protein$accver)[2:4]
 local_protein <- aligned_protein |>
-  filter(accver %in% protein_rows, between(alignment_column, 221, 260))
+  filter(accver %in% protein_rows, between(col, 221, 260))
 
-ggplot2::ggplot(local_protein, aes(alignment_column, accver, label = symbol)) +
-  geom_residue(overflow = "tile") +
+ggchord(local_protein) +
+  geom_alignment(overflow = "tile") +
   ggplot2::labs(x = "Alignment column", y = NULL) +
   ggplot2::theme_minimal()
 # ---- courseblockau ----
@@ -304,7 +303,7 @@ expected <- sequence_detail_example$coding_proteins |>
   filter(accver == "BVI_023A_0009")
 stopifnot(sub("[*]$", "", observed$models$protein_sequence) == expected$sequence)
 observed$residues |>
-  select(alignment_column, symbol, codon, source_positions) |>
+  select(col, letter, codon, source_positions) |>
   head()
 # ---- courseblockaw ----
 library(ggchord)
@@ -392,9 +391,9 @@ if (alignment_available) {
     alphabet = "DNA", python = alignment_python, source_file = TRUE
   )
   local_maf <- maf$alignment |>
-    filter(.source_input == 1, source_block == 1, between(alignment_column, 61, 100))
-  ggplot2::ggplot(local_maf, aes(alignment_column, accver, label = symbol)) +
-    geom_residue(overflow = "tile") +
+    filter(.source_input == 1, source_block == 1, between(col, 61, 100))
+  ggchord(local_maf) +
+    geom_alignment(overflow = "tile") +
     ggplot2::labs(x = "MAF alignment column", y = NULL) +
     ggplot2::theme_minimal()
 
@@ -692,18 +691,18 @@ library(dplyr)
 cells <- sequence_detail_example$dna_alignment
 rows <- unique(cells$accver)[c(1, 3)]
 window <- cells |>
-  filter(accver %in% rows, between(alignment_column, 321, 350))
+  filter(accver %in% rows, between(col, 321, 350))
 sequences <- cells |>
   filter(accver %in% rows, !is_gap) |>
   group_by(accver) |>
-  summarise(length = max(source_position), .groups = "drop")
+  summarise(length = max(pos), .groups = "drop")
 regions <- window |>
   filter(!is_gap) |>
   group_by(source_accver) |>
-  summarise(start = min(source_position), end = max(source_position), .groups = "drop") |>
+  summarise(start = min(pos), end = max(pos), .groups = "drop") |>
   rename(accver = source_accver)
-letters <- ggplot2::ggplot(window, aes(alignment_column, accver, label = symbol)) +
-  geom_residue(overflow = "error", show.legend = FALSE) +
+letters <- ggchord(window) +
+  geom_alignment(overflow = "error", show.legend = FALSE) +
   ggplot2::scale_y_discrete(limits = rev(rows),
     labels = setNames(c("AF191661.1", "AF191659.1"), rows),
     expand = expansion(add = 0.6)) +
@@ -712,7 +711,6 @@ letters <- ggplot2::ggplot(window, aes(alignment_column, accver, label = symbol)
   ggplot2::theme_minimal(base_size = 12) +
   theme(panel.grid = element_blank(), plot.title = element_text(face = "bold"),
     axis.text = element_text(colour = "#25363B"))
-letters <- register_ggchord_alignment(letters, window)
 macro <- ggchord(sequences) +
   geom_seq(aes(seq_colour = accver), show.legend = FALSE) +
   geom_seq_label(labels = setNames(c("AF191661.1", "AF191659.1"), rows), size = 3.5) +
@@ -766,11 +764,10 @@ source <- tibble(accver = 'origin-window', source_accver = genome$accver,
   start = region$start, strand = '+', sequence = genome$sequence)
 cells <- as_ggchord_alignment(c('origin-window' = fragment), 'DNA',
   source_data = source, circular = TRUE)
-characters <- ggplot2::ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-  geom_residue(aes(fill = symbol), show.legend = FALSE) +
+characters <- ggchord(cells) +
+  geom_alignment(aes(fill = letter), show.legend = FALSE) +
   ggplot2::theme_void() +
   ggplot2::labs(title = 'pUC19: source origin within an 82-base window')
-characters <- register_ggchord_alignment(characters, cells)
 whole <- ggchord(genome) + geom_seq(show.legend = FALSE) + coord_circular()
 origin_detail <- magnify_ggchord(whole, region, characters,
   center_box = c(.01, .28, .05, .95), detail_box = c(.32, .99, .1, .9))
@@ -821,8 +818,9 @@ fragment <- setNames(substr(genome$sequence, 1, 100), genome$accver)
 cells <- as_ggchord_alignment(fragment, "DNA",
   source_data = data.frame(accver = genome$accver, start = 1, strand = "+",
     sequence = genome$sequence))
-wrapped <- ggplot2::ggplot(cells, aes(alignment_column, accver, label = symbol)) +
-  geom_residue(line_width = 50, overflow = "error") +
+wrapped <- ggchord(cells) +
+  geom_alignment(overflow = "error") +
+  coord_alignment(line_width = 50) +
   ggplot2::theme_minimal(base_size = 12) +
   theme(panel.grid = element_blank(), axis.text = element_text(colour = "#202020"))
 wrapped

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0a4f925b874ae4f76a52a61d44f2f5bb56d96d2a90a2433d53d6cda7b0bd058a",
+  "source_sha256": "0d10bbf4ff1b2867b761938c22ce41c72a51cfe39cad05f44c5afd1f1887c516",
   "blocks": {
     "0": {
       "source_sha256": "8546593e6d575c82001bb4f2f03621fb7d9fce8e6b70ddd52d19e83621cf40cd",
@@ -307,9 +307,9 @@
       "translation": "| `accver`、`start`、`end`、`value` | 区间测量 | 实测值、来源窗口以及相应测量单位。 |\n"
     },
     "70": {
-      "source_sha256": "3d70a775984b61beeb2212f71206fcdacfb1cbaf382629a3f9ea106c323d1012",
+      "source_sha256": "6dfbc6412378b84bd6e8989904b63381091855e1e0b3f1703e17e84872de9c8b",
       "status": "reviewed",
-      "translation": "| `accver`、`alignment_column`、`symbol` | 字符比对 | 比对行标识、列号以及实际字符（包括缺口）。 |\n"
+      "translation": "| `accver`、`col`、`letter`、`pos` | 字符比对 | 序列行、比对列、实际字母或空位，以及对应的来源位置（空位没有来源位置）。 |\n"
     },
     "72": {
       "source_sha256": "ed08f14b7bcee36bfec2a6b4936d790764a5f1150ed64085b6568fe377d8d81d",
