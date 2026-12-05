@@ -1,4 +1,4 @@
-You may recognise a match on two straight rows and lose track of it when the same rows become arcs. To compare views, carry one fact with you: the A end runs from 20 to 40 and the B end from 30 to 50. Those four numbers let you find the same observation in every panel. Try choosing a view by which part of that observation you need a reader to notice first.
+The four panels use one comparison between two teaching sequences. A is 100 bp long and B is 80 bp. A single match connects positions 20–40 on A to positions 30–50 on B. Find those endpoints in each panel, then compare which arrangement makes it easiest to read an interval, its neighbours or its partner.
 
 ## Choose a view by the question {#comparison}
 

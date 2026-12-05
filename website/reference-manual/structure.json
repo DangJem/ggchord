@@ -375,7 +375,7 @@
         ]
       ],
       "roles": [],
-      "examples": "ggchord(one_seq) + geom_seq() + coord_collinear()",
+      "examples": "reference <- data.frame(accver = \"pUC19\", length = 2686)\nreference\n\nggchord(reference) +\n  geom_seq() +\n  coord_circular()",
       "related": [
         "geom_seq",
         "as_ggchord_seq",
@@ -390,10 +390,7 @@
         "data": "NULL",
         "mapping": "aes()",
         "...": ""
-      },
-      "example_fixtures": [
-        "one_seq"
-      ]
+      }
     },
     "ggchord_data": {
       "usage": "ggchord_data(sequences, features = list(), links = list(),\n             tracks = list(), alignments = list())",
@@ -415,7 +412,7 @@
         ]
       ],
       "roles": [],
-      "examples": "collection <- ggchord_data(seqs, features = list(genes = genes), links = list(matches = link))\ncollection$sequences[c(\"accver\", \"length\")]\ncollection$features$genes[c(\"accver\", \"start\", \"end\")]\ncollection$links$matches[c(\"qaccver\", \"saccver\", \"qstart\", \"sstart\")]",
+      "examples": "collection <- ggchord_data(seqs, features = list(genes = genes), links = list(matches = link))\ncollection$sequences[c(\"accver\", \"length\")]\ncollection$features$genes[c(\"accver\", \"start\", \"end\")]\ncollection$links$matches[c(\"qaccver\", \"qstart\", \"qend\", \"saccver\", \"sstart\", \"send\")]",
       "related": [
         "data_report",
         "validate_ggchord_data",

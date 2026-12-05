@@ -1,5 +1,5 @@
 {
-  "source_sha256": "42e568dd181811d2de0f454df02124aa1491ab0360dd45a3a615352aef1b2c4a",
+  "source_sha256": "2040f11f173aaea70858d73e9dc55848506b2647a0771200dae17234658c1734",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -96,7 +96,7 @@
   "topics": {
     "ggchord": {
       "title": "从参考序列或字符表开始绘图",
-      "intro": "用参考序列表建立图对象，添加基因、比对等观测图层，再选择坐标系。\n\n把 A 想成一把从 1 标到 100 的尺子。先用全长把尺子立起来，再把观测放到尺上。一个基因止于 75，只能告诉你基因在哪里结束，推不出 A 的最后一个碱基在哪里。",
+      "intro": "用一张参考表开始绘图，每条序列占一行。`accver` 是序列标识，`length` 是全长。对于 DNA，全长以碱基对（bp）计。若要在序列上画注释，注释表使用相同的序列标识，再给出自己的起止位置。\n\n下面绘制环状质粒 pUC19。参考表只有一行，`accver = \"pUC19\"` 表示分子名称，`length = 2686` 表示全长为 2,686 bp。这一行就足以画出完整的圆环。[带注释的 pUC19 图](../case-circular.html#inputs)展示了怎样在同一条参考上继续添加特征。",
       "arguments": [
         {
           "format": "参考表 / 比对对象 / NULL",
@@ -115,11 +115,11 @@
       "details": "在 `ggchord(data = ...)` 中提供完整参考表，或在空图上通过骨架图层声明参考。已提供图级参考时，骨架层可以绘制与之一致的子集。在空图上由多层骨架声明参考时，各层提供的完整参考表须一致。普通观测层可以提供自己的数据。使用继承数据时，读取的是传给 `ggchord(data = ...)` 的图级表。骨架层声明的表为坐标系提供参考，图级数据保持原值。\n\n传入参考表时，默认视图为弦图。未指定排列时，参考序列按 `accver` 排序。用 `layout_sequences(order = ...)` 设置序列路径的顺序，用 `layout_dotplot()` 分别排列点图的两条轴。\n\n普通视觉标度按美学通道跨图层训练。图层 ID 用于绑定和导出。用 `scale_for()` 指定参与标度训练的图层或轨带，用 `scales_ggchord()` 选用传统配色。\n\n对已比对的字符，将具名带空位字符串交给 `as_ggchord_alignment()`。把得到的对象或其截窗传给 `ggchord()` 后，主图使用 `coord_alignment()`，并为 Fusion 登记原始来源位置。加上 `geom_alignment()` 即可绘制字母；其他注释需要逐格位置时再用 `alignment_cells()`。若沿序列路径排列字母，则给 `geom_residue(data = ...)` 提供独立的观测表。",
       "errors": "参考长度、单位或拓扑互相冲突时会报错。构建图形需要完整参考，不能从特征或连接的端点推断序列全长。",
       "roles": [],
-      "example_setup": "一行参考数据就把 A 的全长定为 100 bp。即使没有任何特征记录，骨架也能按这个长度绘制。"
+      "example_setup": "先打印参考表，核对名称与全长，再将它交给 `ggchord()`。`geom_seq()` 画出骨架，圆形坐标将序列的首尾相接。"
     },
     "ggchord_data": {
       "title": "组织多类生物数据",
-      "intro": "将参考、特征、关系、轨道与真实字符对齐整理为可检查的具名容器。容器不决定图层默认来源，不预执行清理、束化或布局推断。\n\nA 上可以有两个基因，同时又与 B 有一段匹配。参考表里 A 只占一行，特征表里每个基因各占一行，匹配另记一行。绘图时靠参考名将这三张表对上。",
+      "intro": "将完整参考、特征与匹配分别存放在具名表里。下面的 `seqs` 有两条序列，A 长 100 bp，B 长 80 bp。`genes` 的两行分别记录 A 上的两个基因区间。`link` 只有一行，表示 A 的第 20–45 位和 B 的第 10–35 位相匹配。沿两端的序列名都能查回参考表。",
       "arguments": [
         {
           "format": "规范参考表",
@@ -169,7 +169,7 @@
     },
     "coord_chord": {
       "title": "将序列关系投影为弦图",
-      "intro": "把多个参考序列分配为圆周上的弧段，在共同参考框架中投影特征、轨道和两端关系。弧段顺序、长度模式、间隙与半径由 layout_sequences() 声明。\n\n从 A 沿连带的一侧走到 B，再沿另一侧回来，就找到了两个区间。序列坐标在弧线上；两条弧之间的空白没有碱基位置。",
+      "intro": "将每条参考序列沿一段圆弧排开，用连带连接相互匹配的区间。示例把两条参考序列命名为 A 和 B。匹配表给出连带两端的范围，分别是 A 的 20–45 bp 和 B 的 10–35 bp。在连带与圆弧相接处，对照刻度读取端点。",
       "arguments": [
         {
           "format": "numeric(1)",
@@ -204,7 +204,7 @@
     },
     "coord_circular": {
       "title": "绘制单参考圆形图",
-      "intro": "把每个面板的一条参考序列投影为完整或带开口的圆形路径。适用于质粒、环状基因组和单序列环形注释；投影形状不自动证明来源具有环状生物学拓扑。\n\n在一条 100 bp 的环状参考上，从 100 再向前一步就回到 1。碰到某个特征分布在起始刻度两侧时，先看看它是否跨过了这条接缝。",
+      "intro": "把一条参考序列画成圆环。示例中的参考表 `circle` 记录了一条名为 A、全长 100 bp 的序列。沿圆周读到最后一个碱基（第 100 位），下一格就是第 1 位。序列从这处接缝开始编号。",
       "arguments": [
         {
           "format": "numeric(1)",
@@ -239,7 +239,7 @@
     },
     "coord_collinear": {
       "title": "平行参考路径上的共线性视图",
-      "intro": "将多条序列沿平行轴排列，显示区间特征与序列关系。排列顺序、行距、对齐、弯曲和显示反向由布局控制。\n\n要判断沿序列先遇到哪个特征，可以把序列排成平行的行。先分别读各行的刻度，再沿连带对照两端特征的先后顺序。",
+      "intro": "每条参考序列各占一条直行。示例中，`seqs` 给出 A、B 两条序列的全长，`link` 中的一条匹配将 A 的 20–45 bp 和 B 的 10–35 bp 连起来。每端的位置都可沿所在行的刻度读取。",
       "arguments": [
         {
           "format": "character",
@@ -274,7 +274,7 @@
     },
     "coord_radial_synteny": {
       "title": "径向序列路径上的共线性视图",
-      "intro": "将多个参考序列从中心向外排列，显示真实的区间或点关系。序列默认沿直线排列，也可分别设置弯曲。\n\n每根辐条都有自己的尺子。先在一根辐条上找到带端，再去另一根读取对应区间。两根辐条之间的夹角不能用来读比对长度。",
+      "intro": "将参考序列从中心开口向外排成辐条，每根辐条代表一条序列。读一条连带时，在两根辐条上分别找到它的两端，沿各自的序列位置刻度读出区间的起止位置。",
       "arguments": [
         {
           "format": "numeric(1)",
@@ -302,7 +302,7 @@
         }
       ],
       "value": "径向 spoke Coord；不产生缺失关系，不计算序列方向，也不改变参考长度。",
-      "details": "将序列投影为径向辐条，连接各辐条的源区间或点。`start_angle` 和 `direction` 定义角度框架。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置逐序列方向、[中心开口 `inner_radius`](layout_sequences.html#parameter-inner_radius)和[有符号的曲率 `curvature`](layout_sequences.html#parameter-curvature)。默认开口半径从最长外半径的 0.12 倍起算，按描边及特征净空扩展。特征、刻度轴和连接端点随各自的参考路径移动。分面使用固定标度。",
+      "details": "辐条默认是直线。`start_angle` 设置第一根辐条的起始角度，`direction` 决定其余辐条的排列方向。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置各条序列的显示方向、[中心开口（`inner_radius`）](layout_sequences.html#parameter-inner_radius)和[辐条曲率（`curvature`）](layout_sequences.html#parameter-curvature)。默认开口半径从最长外半径的 0.12 倍起算，按需要扩大，为描边和特征留出空间。特征、刻度和连接端点都沿所属序列的路径排列。分面时使用固定标度。",
       "errors": "- 每面板有效 spoke 少于两条。\n\n- 将 radius 当作 spoke 中心半径，或给出无效 inner_radius。\n\n- 使用 joined-window 行或原生 free 画布轴。",
       "roles": [],
       "example_setup": "每根辐条都有自己的位置刻度。第一根从 35 度方向开始；沿连带两端所在的辐条分别读取区间。"
@@ -368,10 +368,10 @@
         }
       ],
       "value": "双轴参考 Coord；不把 HSP 变成真实字符对齐，不从端点插值制造碱基。",
-      "details": "用 [`geom_dotplot_point()`](geom_dotplot_point.html#api-geom_dotplot_point) 绘制位置对，用 [`geom_dotplot_segment()`](geom_dotplot_segment.html#api-geom_dotplot_segment) 绘制已报告的 HSP。两个图层可以共用同一组轴。[`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) 分别控制每条尺子上的参考顺序、方向与参考之间的空隙。轴范围取自已登记的参考长度。默认 `ratio = 1` 让两个轴的单位在图上的物理长度相同；原生分面使用自由轴时设为 `ratio = NULL`。序列骨架图层使用各自的坐标系。",
+      "details": "用 [`geom_dotplot_point()`](geom_dotplot_point.html#api-geom_dotplot_point) 绘制位置对，用 [`geom_dotplot_segment()`](geom_dotplot_segment.html#api-geom_dotplot_segment) 绘制已报告的 HSP。两个图层可以共用同一组轴。[`layout_dotplot()`](layout_dotplot.html#api-layout_dotplot) 分别设置水平查询轴和垂直目标轴上参考序列的排列顺序、显示方向及序列间距。轴范围取自已登记的参考长度。默认 `ratio = 1` 让两个轴的单位在图上的物理长度相同；原生分面使用自由轴时设为 `ratio = NULL`。序列骨架图层使用各自的坐标系。",
       "errors": "每条 HSP 须包含两个合法区间和链向或相对方向证据。原生自由轴分面要求 `ratio = NULL`。查询显示位置时，通过 `axis = \"x\"` 或 `axis = \"y\"` 指定要查询的轴。",
       "roles": [],
-      "example_setup": "A 和 B 分别提供横轴和纵轴坐标。两端链向相反的那条比对线段向下倾斜。"
+      "example_setup": "示例中的 `hits` 有两行，查询区间都在序列 A 上，目标区间都在序列 B 上。两条查询链均为正向，第二条记录的目标链为负向，因此它的线段在这两条轴上向下倾斜。"
     },
     "coord_alignment": {
       "title": "排列比对行与列",
@@ -602,11 +602,11 @@
       "details": "1. 所有显式参数必须被当前 Coord 支持。NULL 才采用该模式的默认；显式不适用的参数报错，不能忽略。布局不会定义或覆盖参考 length/sequence_unit。\n\n2. 共同 order/orientation/length_mode 可用于 Chord、Collinear、Radial synteny、Sankey；Circular 每面板仅一参考。Dotplot 使用自己的 layout_dotplot()。\n\n3. 同一 source 出现多次用 windows 创建显示实例。多环需要 distinct instance_id 和 ring_id，半径配置按 instance 指定；不能把重复 accver 当成两条新的生物序列。\n\n4. windows 只裁剪显示几何并保留源位置。Stat 在明确的源输入上先计算；多个窗口显示同一结果不增加计数、不改变 coverage 分母。需要窗口内重新统计时传入 Stat windows 或显式 focus 数据。\n\n5. 一个图最终只有一个参考布局对象。再次添加完整 Layout 替换旧声明并提示；它不是逐次积累差分配置的隐藏状态。\n\n6. 省略物理间距时，共线图与桑基图根据面板空间、特征、文字和引线安排路径，并在序列端点外保留空间。",
       "errors": "- 参考/实例ID不明、重复或order不完整。\n\n- 窗口超出完整参考、orientation不是±1、间距单位非法。\n\n- 角空白覆盖整周、inner_radius不在[0,1)、不兼容的布局项。\n\n- equal长度模式下请求未绑定实例的统一长度参照条。",
       "roles": [],
-      "example_setup": "先排 B，并将它反向显示。沿 B 的箭头读一遍，再对照另一行 A 的方向。"
+      "example_setup": "表 `seqs` 列出 A 和 B 两条参考序列。此处布局将 B 排在首行，并把它的显示方向设为 −1。可对照 B 的箭头与 A 上保持原方向的箭头。"
     },
     "layout_dotplot": {
       "title": "声明 Dotplot 两条分段源轴",
-      "intro": "分别选择并排序 query 和 subject 轴上的参考序列，配置各自显示反向及源单位间隔。保留每条轴与原始来源之间的可逆映射。\n\n在一条轴上把 A 排在 B 前面，两者之间留出的空隙用来分隔两段坐标。读比对端点时要找到它落入的那段参考。",
+      "intro": "可分别选择序列比对点图的两条轴显示哪些参考、按什么顺序和方向排列。示例选择序列 A 作为水平查询轴，选择 B 作为垂直目标轴。`y_orientation = -1` 会反转 B 的坐标递增方向，匹配记录的原始端点仍保持不变。",
       "arguments": [
         {
           "format": "character / NULL",
@@ -959,7 +959,7 @@
         }
       ],
       "value": "一个 feature 图层；一条输入实体可以展开为多个几何片段，但保持实体 ID 与来源区间，不修改输入表。",
-      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。在闭合质粒图的内侧轨道上，短区间的两端在实际出图尺寸下可能缩成一条线。使用可见的纯色填充时，图中用所属轨道上位于区间中点的小圆代表整个区间。中点标签的引导线接到小圆靠近标签的一侧。如果小圆会与邻近特征重叠，或最终填充完全透明或为图案，区间沿用通常的轮廓。原始区间坐标始终保留。\n\n特征图符以所显示首、末残基的中心为端点。若要填满这些残基的完整区间，可使用 `geom_seq_region()` 高亮区域。",
+      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。在闭合质粒图的内侧轨道上，短区间的两端在实际出图尺寸下可能缩成一条线。使用可见的纯色填充时，图中用所属轨道上位于区间中点的小圆代表整个区间。中点标签的引导线接到小圆靠近标签的一侧。如果小圆会与邻近特征重叠，或最终填充完全透明或为图案，区间沿用通常的轮廓。原始区间坐标始终保留。\n\n特征图符以所显示首、末残基的中心为端点。若要填满这些残基的完整区间，可使用 `geom_seq_region()` 高亮区域。",
       "errors": "- 未知或矛盾参考、超出未裁剪完整参考的端点、无效分段来源。\n\n- 给某形状提供不适用的高级参数；非法 shape Scale 输出；厚度或头部尺寸非正。\n\n- 需要有向锚点或 unknown_strand=\"error\" 时缺少方向。",
       "roles": [
         "必需参考身份；默认使用同名规范列。",
@@ -1025,7 +1025,7 @@
         }
       ],
       "value": "一个 feature 图层；一条输入实体可以展开为多个几何片段，但保持实体 ID 与来源区间，不修改输入表。",
-      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。",
+      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。双向三角在区间两端各有一个尖端。用 [`shape_feature()`](#api-shape_feature) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_feature(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。",
       "errors": "- 未知或矛盾参考、超出未裁剪完整参考的端点、无效分段来源。\n\n- 给某形状提供不适用的高级参数；非法 shape Scale 输出；厚度或头部尺寸非正。\n\n- 需要有向锚点或 unknown_strand=\"error\" 时缺少方向。",
       "roles": [
         "必需参考身份；默认使用同名规范列。",
@@ -1622,7 +1622,7 @@
     },
     "geom_link_line": {
       "title": "绘制两参考点之间的连接线",
-      "intro": "以两个明确来源点为端点绘制关系线。路线几何与数据关系分开；线的存在不声称两端之间有已知连续字符比对。\n\n一条线可以把 A 的 30 位连到 B 的 40 位。顺线能找回这两个位置，但仅看线条推不出原匹配区间各有多宽。",
+      "intro": "用线连接查询序列与目标序列上各一个观测位置。示例中，`qaccver = \"A\"` 和 `qpos = 30` 定位第一个点；`saccver = \"B\"` 和 `spos = 45` 定位第二个点。`points` 的每一行都提供一条线的两个端点。",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -2264,7 +2264,7 @@
         "格内图形的不透明度，从 0（透明）到 1（不透明）。",
         "字母的颜色、物理字号、字体、字形及行高。"
       ],
-      "example_setup": "先比一比 A 与 B 的第 3 列，再找到空位后面的 G。",
+      "example_setup": "两行已比对的 DNA 分别名为 A（`AC-G`）和 B（`ACTG`）。先比较它们的第 3 列，再找出 A 中空位之后的 G。",
       "example_steps": [
         "A 的空位占据第 3 列，来源位置为空。",
         "对照两行的第 3 列，再读出第 4 列的 G。",
@@ -3026,7 +3026,7 @@
     },
     "stat_coverage": {
       "title": "计算闭区间窗口的覆盖比例与平均深度",
-      "intro": "将源区间聚合到明确窗口，分别计算不重复的覆盖长度和保留重叠次数的总深度。窗口、分母、来源成员及度量单位均是公开统计结果。\n\n把每个观测区间涂在尺上，再看其中一个窗口。问覆盖比例时，一处碱基涂两次也只占一个位置；问深度时，两次覆盖都要算。",
+      "intro": "统计输入区间覆盖了每个窗口的多少碱基。示例中第一个窗口为 1–25，两条输入区间分别为 1–20 和 16–30，合在一起覆盖了窗口内的每个碱基。重叠的 16–20 位在计算覆盖长度时各计一次，在计算平均深度的分子时各计两次。",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -4194,7 +4194,7 @@
     },
     "find_common_features": {
       "title": "按明确证据方式发现常见注释",
-      "intro": "从真实序列和明确数据库寻找常见 Feature，输出可检查的注释证据。检测方法、遗传密码和筛选政策均显式，不由 Geom 或 Coord 触发。\n\n比较注释时，同名可以提供一条线索。先明确什么证据足以构成匹配，再检查结果实际列出了哪些特征 ID。",
+      "intro": "按选定的匹配方式在输入中查找注释。示例读取随包提供的 pUC19 FASTA 文件，输出命中记录的参考标识（`accver`）、区间端点（`start`、`end`）及特征类型（`type`）。根据这些列可以在质粒上找到每条返回的注释。",
       "arguments": [
         {
           "format": "具名字符向量 / data.frame",
@@ -5618,7 +5618,7 @@
       "title": "配置特征原型或分型",
       "intro": "用原型组合轮廓，或调整具名分型的部件，供固定图层或形状标度使用。",
       "value": "供 `shape` 或 `scale_shape_manual()` 使用的形状规格。",
-      "details": "用 `shape_feature(\"prototype\")` 从平端块开始。用 `body_shape`、`head_shape` 和 `tail_shape` 组合轮廓。具名分型固定轮廓，可以调整现有部件的尺寸和颜色。可见区间决定总长，主体填满两端之间的空间。方向性图形根据链方向确定头尾。图例用示意样段呈现同一份轮廓。\n\n`arrow` 有带肩的三角头。 `arrow_flush` 的头根与主体等宽。 `arrow_triangle` 占满整个区间。 `arrow_arc` 将细主体与三角头配对。 `chevron` 将三角头与缺口尾配对。 `capped_line` 由细主体和两个端帽组成。原型中使用 `body_shape = \"line\"`、`head_shape = \"cap\"` 和 `tail_shape = \"cap\"` 可得到同一轮廓。\n\n用 `body_shape = \"line\"` 和 `head_shape = \"circle\"` 组合棒棒糖，无主体时选择圆头或菱形头即可组合成圆点或菱形。刻线或切口主体配平端，形成沿法向的短线。主体为块且三角头的宽度与主体相等时，组合得到 `arrow_flush` 的等宽轮廓。\n\n同一份平端块规格也能用于位点和切口。它覆盖可见区间，在 `pos` 处画居中的方块，或在每个已知切口边界的对应侧画方块。没有已知边界的切口不画方块。切口图例用一对错开的方块示意。位点和切口图层沿用各自列出的图符。\n\n同一份棒棒糖规格把柄的起点放在可见区间或分段的中点、实际位点 `pos`，或每个已知切口边界。区间的柄连到特征轨道。位点和切口的柄长为图层尺寸的 1.5 倍。圆点和菱形的中心遵循同样的锚点规则。刻线使区间标在可见中点、位点标在 `pos`。\n\n每个部件可设置填色和轮廓色。图层固定或映射的 `fill` 和 `colour` 分别覆盖所有部件的对应通道。显式 `NA` 隐藏对应通道。分色部件共用外轮廓，各段外轮廓可以使用不同颜色。",
+      "details": "用 `shape_feature(\"prototype\")` 从平端块开始。用 `body_shape`、`head_shape` 和 `tail_shape` 组合轮廓。具名分型固定轮廓，可以调整现有部件的尺寸和颜色。可见区间决定总长，主体填满两端之间的空间。方向性图形根据链方向确定头尾。图例用示意样段呈现同一份轮廓。\n\n`arrow` 有带肩的三角头。 在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。 `arrow_flush` 的头根与主体等宽。 `arrow_triangle` 占满整个区间。 `arrow_arc` 将细主体与三角头配对。 `chevron` 将三角头与缺口尾配对。 `capped_line` 由细主体和两个端帽组成。原型中使用 `body_shape = \"line\"`、`head_shape = \"cap\"` 和 `tail_shape = \"cap\"` 可得到同一轮廓。\n\n用 `body_shape = \"line\"` 和 `head_shape = \"circle\"` 组合棒棒糖，无主体时选择圆头或菱形头即可组合成圆点或菱形。刻线或切口主体配平端，形成沿法向的短线。主体为块且三角头的宽度与主体相等时，组合得到 `arrow_flush` 的等宽轮廓。\n\n同一份平端块规格也能用于位点和切口。它覆盖可见区间，在 `pos` 处画居中的方块，或在每个已知切口边界的对应侧画方块。没有已知边界的切口不画方块。切口图例用一对错开的方块示意。位点和切口图层沿用各自列出的图符。\n\n同一份棒棒糖规格把柄的起点放在可见区间或分段的中点、实际位点 `pos`，或每个已知切口边界。区间的柄连到特征轨道。位点和切口的柄长为图层尺寸的 1.5 倍。圆点和菱形的中心遵循同样的锚点规则。刻线使区间标在可见中点、位点标在 `pos`。\n\n每个部件可设置填色和轮廓色。图层固定或映射的 `fill` 和 `colour` 分别覆盖所有部件的对应通道。显式 `NA` 隐藏对应通道。分色部件共用外轮廓，各段外轮廓可以使用不同颜色。",
       "errors": "未知名称、在分型上指定拓扑、设置不存在的部件，或提供不兼容及非正尺寸，都会报错。",
       "arguments": [
         {
@@ -6291,7 +6291,7 @@
     },
     "geom_alignment_conservation": {
       "title": "在字母网格上方读取各列的保守度",
-      "intro": "柱子越高，表示在这一列读到同一字母的序列越多。把柱子加在字符网格上方，便于找到差异集中的列。",
+      "intro": "逐列计算支持最常见非空位字母的序列比例。示例的第 2 列为 C、C、T，柱高是 2/3。第 5 列为空位、A、A，柱高仍是 2/3，因为空位所在的行也计入分母。比对换行时，每根柱仍位于对应的列上方。",
       "value": "与字母网格共用列位置的柱形图层。",
       "details": "每列取出现最多的非空位字母，用其个数除以序列行数。例如 A、A、空位对应三分之二高的柱子。全为空位时柱高为零。统计合并大小写，简并符号按其原字符计数。折行后每组网格都有一行柱子。",
       "errors": "选中的每一列都需要各条序列的一个字母或空位。使用 coord_alignment() 绘制。",
@@ -6479,7 +6479,7 @@
   },
   "articles": {
     "geom_seq": {
-      "intro": "绘制特征和连接所依附的参考路径。用 `geom_seq()` 绘制基本骨架，可按需选择单线、双线或填色带。需要一眼看出显示方向时，用 `geom_seq_arrow()`。它默认绘制单线，并加上 2 mm 的闭合箭头。\n\n骨架是同一条参考上各个标记共用的尺子。比较多条参考时，箭头能直接标出显示方向。单条环状参考上的普通骨架则给其他注释留出空间。",
+      "intro": "绘制特征和连接所依附的参考路径。用 `geom_seq()` 绘制基本骨架，可按需选择单线、双线或填色带。需要一眼看出显示方向时，用 `geom_seq_arrow()`。它默认绘制单线，并加上 2 mm 的闭合箭头。\n\n同一条参考上的特征和连接端点共用该序列的位置坐标。箭头能标出序列在图上的显示方向。在单序列圆图上，可选择普通骨架，在圆周附近为特征和位点注释留出空间。",
       "arguments": {
         "data": "默认 `NULL`，使用 [`ggchord()`](ggchord.html#api-ggchord) 或其他骨架层登记的参考。也可提供参考表，或传入从已登记参考中选择行的函数。",
         "geometry": "仅用于 `geom_seq()`。默认 `\"auto\"` 在 [`coord_circular()`](coord_circular.html#api-coord_circular) 中使用双线，在其他支持的投影中使用单线。可指定 `\"line\"`、`\"double\"` 或 `\"band\"` 来固定骨架样式。",
@@ -6504,7 +6504,7 @@
       }
     },
     "geom_seq_label": {
-      "intro": "用 `geom_seq_label()` 在已登记参考的路径旁添加标签。要在单序列圆图中心放置文字，可用 `geom_seq_label_center()`。它将 `anchor` 固定为 `\"center\"`，默认同样使用水平固定布局。\n\n两条参考排成平行行时，短名称能告诉读者该看哪一把尺子。先用默认位置写出名称，遇到遮挡再调整。",
+      "intro": "用 `geom_seq_label()` 在已登记参考的路径旁添加标签。要在单序列圆图中心放置文字，可用 `geom_seq_label_center()`。它将 `anchor` 固定为 `\"center\"`，默认同样使用水平固定布局。\n\n第一个示例从 `accver` 列取出名称，沿两段带箭头的圆弧分别标出 A 与 B。第二个示例只有一条环状参考，把它的名字写在圆心。",
       "arguments": {
         "anchor": "仅在 `geom_seq_label()` 中提供。沿参考路径可选 `\"start\"`、`\"middle\"`（默认）或 `\"end\"`；圆图中心用 `\"center\"`。中心标签快捷入口固定使用 `\"center\"`。",
         "position": "默认 `\"identity\"`。可用 [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) 偏移路径标签。中心标签要求使用恒等 Position。",
@@ -6535,7 +6535,7 @@
         "stat": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
       },
       "roles": "区间用从 1 开始且包含两端的 `start` 和 `end`，有方向的形状还使用 `strand`。普通特征轮廓的起止点在首末残基的中心，`geom_seq_region()` 的块状高亮覆盖首末残基的整个单元格。普通位点标在第 `pos` 个残基的中心。切口边界用切口之前的碱基数表示，0 在第一个碱基之前，1 在第一、第二个碱基之间。用 `cut_top` 和 `cut_bottom` 记录相应链的已知边界。`location = \"auto\"` 可按表中统一声明的 `location_kind` 识别位置类型，例如保留识别区间的切口表。跨图层匹配记录时，使用稳定的 `entity_id`、`feature_id` 或 `site_id`。",
-      "details": "| 函数入口 | 支持形状 |\n| --- | --- |\n| `geom_feature(location = \"interval\")`、`geom_gene()`、`geom_primer()` 和 `geom_seq_region()` | `block`、`arrow`、`arrow_flush`、`arrow_triangle`、`capped_line`、`arrow_arc`、`chevron`、`diamond`、`point`、`tick`、`lollipop`。四个入口依次默认用 `block`、`arrow_flush`、`arrow_arc`、`block`。 |\n| `geom_feature(location = \"site\")` 和 `geom_site()` | `tick`（默认）、`point`、`diamond`、`block`、`lollipop`。 |\n| `geom_feature(location = \"cut\")` 和 `geom_restriction_site()` | `cut`（默认）、`block`、`point`、`diamond`、`lollipop`。 |\n\n这些区间形状均可用于[共线坐标](coord_collinear.html#api-coord_collinear)和[圆形坐标](coord_circular.html#api-coord_circular)。用 `aes(shape = category)` 和 `scale_shape_manual(values = c(...))` 为各类别指定形状。整层使用同一形状时，直接设置 `shape`。\n\n| 区间形状 | 外观与用途 |\n| --- | --- |\n| `\"block\"` | 区间默认图形。色块沿参考序列覆盖整个区间。 |\n| `\"arrow\"` | 带方向性箭头的实心色带。 |\n| `\"arrow_flush\"` | 箭头根部与箭身等宽的方向性条带。 |\n| `\"arrow_triangle\"` | 跨整个方向区间的三角。 |\n| `\"diamond\"` | 绘制在区间中心的菱形。 |\n| `\"capped_line\"` | 两端各有一条位于区间内的端帽。设置或映射 `colour` 会改变线和端帽的颜色。 |\n| `\"arrow_arc\"` | 沿参考序列走向绘制的细方向线。独立图例用直线样段呈现其轮廓。 |\n| `\"chevron\"` | 前端尖、尾部有缺口的色带。 |\n| `\"lollipop\"` | 圆头位于显示区间或可见分段的中点，柄连到序列骨架。 |\n| `\"point\"` | 在可见区间中心画圆点。 |\n| `\"tick\"` | 在可见区间中点画法向短线。 |\n\n用 `shape_feature(\"prototype\")` 从平端块开始。用 `body_shape`、`head_shape` 和 `tail_shape` 组合轮廓。具名分型固定轮廓，可以调整现有部件的尺寸和颜色。可见区间决定总长，主体填满两端之间的空间。方向性图形根据链方向确定头尾。图例用示意样段呈现同一份轮廓。\n\n`arrow` 有带肩的三角头。 `arrow_flush` 的头根与主体等宽。 `arrow_triangle` 占满整个区间。 `arrow_arc` 将细主体与三角头配对。 `chevron` 将三角头与缺口尾配对。 `capped_line` 由细主体和两个端帽组成。原型中使用 `body_shape = \"line\"`、`head_shape = \"cap\"` 和 `tail_shape = \"cap\"` 可得到同一轮廓。 用 `body_shape = \"line\"` 和 `head_shape = \"circle\"` 组合棒棒糖，无主体时选择圆头或菱形头即可组合成圆点或菱形。刻线或切口主体配平端，形成沿法向的短线。主体为块且三角头的宽度与主体相等时，组合得到 `arrow_flush` 的等宽轮廓。\n\n同一份平端块规格也能用于位点和切口。它覆盖可见区间，在 `pos` 处画居中的方块，或在每个已知切口边界的对应侧画方块。没有已知边界的切口不画方块。切口图例用一对错开的方块示意。位点和切口图层沿用各自列出的图符。\n\n每个部件可设置填色和轮廓色。图层固定或映射的 `fill` 和 `colour` 分别覆盖所有部件的对应通道。显式 `NA` 隐藏对应通道。分色部件共用外轮廓，各段外轮廓可以使用不同颜色。\n\n同一份棒棒糖规格把柄的起点放在可见区间或分段的中点、实际位点 `pos`，或每个已知切口边界。区间的柄连到特征轨道。位点和切口的柄长为图层尺寸的 1.5 倍。圆点和菱形的中心遵循同样的锚点规则。刻线使区间标在可见中点、位点标在 `pos`。\n\n`cut` 在每个已知的残基间边界分别绘制一条刻线。上链刻线沿正法向、下链刻线沿负法向，各类切口图例都以左上和右下的图符成对示意。`block` 在边界对应侧画方块，`point` 或 `diamond` 在边界居中，`lollipop` 从两侧已知边界各向外伸出柄和圆头。两条边界均缺失时，`cut` 根据 `unknown_cut` 在 `pos` 画刻线或报错，其余形状省略标记。\n\n链方向可填 `\"+\"`、`\"-\"`、`\"+/-\"` 或 `\".\"`。一个 `\"+/-\"` 区间可以绘制两个箭头，仍对应同一条源记录。图例用统一大小示意图形。长度、方向和摆放位置以主图为准。[注释标签](geom_feature_label.html#api-geom_feature_label)随显示锚点放置。\n\n在闭合质粒的内圈轨道上，如果块形或箭形的单区间在实际出图尺寸下两端合成一笔，且有可见的纯色填充，便可用中点处的小圆表示。当小圆与邻近特征有足够间距时，中点标签的引导线接到小圆朝向文字的一边。对于完全透明或带图案的填充，以及放不下小圆的区间，仍绘制区间轮廓。源区间和所属轨道均保留。",
+      "details": "| 函数入口 | 支持形状 |\n| --- | --- |\n| `geom_feature(location = \"interval\")`、`geom_gene()`、`geom_primer()` 和 `geom_seq_region()` | `block`、`arrow`、`arrow_flush`、`arrow_triangle`、`capped_line`、`arrow_arc`、`chevron`、`diamond`、`point`、`tick`、`lollipop`。四个入口依次默认用 `block`、`arrow_flush`、`arrow_arc`、`block`。 |\n| `geom_feature(location = \"site\")` 和 `geom_site()` | `tick`（默认）、`point`、`diamond`、`block`、`lollipop`。 |\n| `geom_feature(location = \"cut\")` 和 `geom_restriction_site()` | `cut`（默认）、`block`、`point`、`diamond`、`lollipop`。 |\n\n这些区间形状均可用于[共线坐标](coord_collinear.html#api-coord_collinear)和[圆形坐标](coord_circular.html#api-coord_circular)。用 `aes(shape = category)` 和 `scale_shape_manual(values = c(...))` 为各类别指定形状。整层使用同一形状时，直接设置 `shape`。\n\n| 区间形状 | 外观与用途 |\n| --- | --- |\n| `\"block\"` | 区间默认图形。色块沿参考序列覆盖整个区间。 |\n| `\"arrow\"` | 带方向性箭头的实心色带。 在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。 |\n| `\"arrow_flush\"` | 箭头根部与箭身等宽的方向性条带。 |\n| `\"arrow_triangle\"` | 跨整个方向区间的三角。 |\n| `\"diamond\"` | 绘制在区间中心的菱形。 |\n| `\"capped_line\"` | 两端各有一条位于区间内的端帽。设置或映射 `colour` 会改变线和端帽的颜色。 |\n| `\"arrow_arc\"` | 沿参考序列走向绘制的细方向线。独立图例用直线样段呈现其轮廓。 |\n| `\"chevron\"` | 前端尖、尾部有缺口的色带。 |\n| `\"lollipop\"` | 圆头位于显示区间或可见分段的中点，柄连到序列骨架。 |\n| `\"point\"` | 在可见区间中心画圆点。 |\n| `\"tick\"` | 在可见区间中点画法向短线。 |\n\n用 `shape_feature(\"prototype\")` 从平端块开始。用 `body_shape`、`head_shape` 和 `tail_shape` 组合轮廓。具名分型固定轮廓，可以调整现有部件的尺寸和颜色。可见区间决定总长，主体填满两端之间的空间。方向性图形根据链方向确定头尾。图例用示意样段呈现同一份轮廓。\n\n`arrow` 有带肩的三角头。 `arrow_flush` 的头根与主体等宽。 `arrow_triangle` 占满整个区间。 `arrow_arc` 将细主体与三角头配对。 `chevron` 将三角头与缺口尾配对。 `capped_line` 由细主体和两个端帽组成。原型中使用 `body_shape = \"line\"`、`head_shape = \"cap\"` 和 `tail_shape = \"cap\"` 可得到同一轮廓。 用 `body_shape = \"line\"` 和 `head_shape = \"circle\"` 组合棒棒糖，无主体时选择圆头或菱形头即可组合成圆点或菱形。刻线或切口主体配平端，形成沿法向的短线。主体为块且三角头的宽度与主体相等时，组合得到 `arrow_flush` 的等宽轮廓。\n\n同一份平端块规格也能用于位点和切口。它覆盖可见区间，在 `pos` 处画居中的方块，或在每个已知切口边界的对应侧画方块。没有已知边界的切口不画方块。切口图例用一对错开的方块示意。位点和切口图层沿用各自列出的图符。\n\n每个部件可设置填色和轮廓色。图层固定或映射的 `fill` 和 `colour` 分别覆盖所有部件的对应通道。显式 `NA` 隐藏对应通道。分色部件共用外轮廓，各段外轮廓可以使用不同颜色。\n\n同一份棒棒糖规格把柄的起点放在可见区间或分段的中点、实际位点 `pos`，或每个已知切口边界。区间的柄连到特征轨道。位点和切口的柄长为图层尺寸的 1.5 倍。圆点和菱形的中心遵循同样的锚点规则。刻线使区间标在可见中点、位点标在 `pos`。\n\n`cut` 在每个已知的残基间边界分别绘制一条刻线。上链刻线沿正法向、下链刻线沿负法向，各类切口图例都以左上和右下的图符成对示意。`block` 在边界对应侧画方块，`point` 或 `diamond` 在边界居中，`lollipop` 从两侧已知边界各向外伸出柄和圆头。两条边界均缺失时，`cut` 根据 `unknown_cut` 在 `pos` 画刻线或报错，其余形状省略标记。\n\n链方向可填 `\"+\"`、`\"-\"`、`\"+/-\"` 或 `\".\"`。一个 `\"+/-\"` 区间可以绘制两个箭头，仍对应同一条源记录。图例用统一大小示意图形。长度、方向和摆放位置以主图为准。[注释标签](geom_feature_label.html#api-geom_feature_label)随显示锚点放置。\n\n在闭合质粒的内圈轨道上，如果块形或箭形的单区间在实际出图尺寸下两端合成一笔，且有可见的纯色填充，便可用中点处的小圆表示。当小圆与邻近特征有足够间距时，中点标签的引导线接到小圆朝向文字的一边。对于完全透明或带图案的填充，以及放不下小圆的区间，仍绘制区间轮廓。源区间和所属轨道均保留。",
       "example_intro": "先分别绘制区间、标记残基和显示两条链的切口。展开形状规格示例，可在同一条参考序列的共线图与圆图中对照十一种区间形状。",
       "examples": {
         "geom_feature": {
@@ -6605,7 +6605,7 @@
       }
     },
     "geom_link_ribbon": {
-      "intro": "用 `geom_link_ribbon()` 连接两个源区间。用 `stat_link_bundle()` 汇总邻近的区间连接，或用 `stat_link_density()` 为连接计算双轴密度。两个统计入口都会用连带绘制结果。连接两个源位置时，见 [`geom_link_line()`](geom_link_line.html#api-geom_link_line)。\n\n在连带接触 A 的地方，两条边分别标出一个区间的起止点；在 B 上也有这样一对边。先读两端，再解释带为什么宽或窄。",
+      "intro": "用 `geom_link_ribbon()` 连接两个源区间。用 `stat_link_bundle()` 汇总邻近的区间连接，或用 `stat_link_density()` 为连接计算双轴密度。两个统计入口都会用连带绘制结果。连接两个源位置时，见 [`geom_link_line()`](geom_link_line.html#api-geom_link_line)。\n\n第一幅示例图用 A 和 B 作为两条序列的名称。匹配表 `link` 给出 A 上的查询区间（20–45）和 B 上的目标区间（10–35）。连带的两条边在各自的参考序列上标出该区间的起止位置。",
       "arguments": {
         "mapping": "用 `aes()` 指定映射，局部映射优先于对应的继承映射。要显示计算值，汇总可映射 `after_stat(n_members)`，密度可映射 `after_stat(density)`。",
         "data": "连接关系表，或接收图级数据的回调。提供查询端及目标端的 1 基闭区间端点。",
@@ -6769,7 +6769,7 @@
     },
     "guide_seq_axis": {
       "intro": "在参考路径上放置坐标轴，或在轨带旁放置数值轴。\n\n序列刻度回答“在参考的哪里”，信号轴回答“那里测得多少”。决定显示、挪动或隐藏哪条轴之前，先想清读者要从图上读哪个量。",
-      "details": "在 `scale_seq_continuous()` 上设 `guide_seq_axis()` 控制位置刻度，在轨带数值标度上设 `guide_track_axis()` 控制数值刻度。可选择显示轴的参考行。",
+      "details": "在 `scale_seq_continuous()` 上设置 `guide_seq_axis()`，可控制序列的位置刻度。在轨带的数值标度上设置 `guide_track_axis()`，可控制测量值的刻度。选择参考序列可指定在哪些序列上显示相应的轴。",
       "value": "返回供相应标度使用的轴引导。"
     },
     "theme_ggchord": {
@@ -6783,7 +6783,7 @@
       "value": "按输入角色返回相应表格，带空位字符串则返回紧凑的比对对象。"
     },
     "validate_ggchord_data": {
-      "intro": "验证数据合同，按声明清理可修复输入，并查看来源追踪。\n\n特征写在 B 上，参考表却只登记了 A，这时即使有坐标也画不出来。先从报告找到哪条参考和哪一行出了问题，再决定怎样修正输入。",
+      "intro": "核对观测记录的序列名和坐标是否与参考表相符。示例先声明一条名为 A、全长 100 bp 的序列，再刻意给出一个止于 110 bp 的特征。查看返回问题表里的 `row` 和 `column`，即可定位需要核对的输入。后面的清理示例演示了显式裁剪区间会怎样改变它的端点。",
       "details": "用 `validate_ggchord_data()` 检查一张表或一个数据集合，用 `validate_ggchord_hierarchy()` 检查基因组与 contig 的归属，用 `clean_ggchord_data()` 执行显式选择的清理操作。\n\n连接表筛选或排序后，用 `data_report(x, sections = \"lineage\")$lineage` 查看当前各行的来源成员。截取子表时保留 `source_members` 列。查询 `\"changes\"` 可查看操作记录中的输入行变更。",
       "value": "返回验证报告、清理后的对象，或已有对象的报告。"
     },

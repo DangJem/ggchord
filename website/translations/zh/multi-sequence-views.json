@@ -1,10 +1,10 @@
 {
-  "source_sha256": "71eadff639dc01907dffde845407e9bfa639ce42cb7254686d48e30df6bda35c",
+  "source_sha256": "4b30226e54435746148ec3d587bf5f6e491f193aaa3e4a1e7d72144f39eb643e",
   "blocks": {
     "0": {
-      "source_sha256": "be15704924be66ecc05952156f73c17bb2ef46b22c14b59ca8080782c17d1b27",
+      "source_sha256": "2b1ff82493723fa503d460475812e7f85fbd328ed9e086fdff88db815b75320a",
       "status": "reviewed",
-      "translation": "在两条直线上很好找的匹配，换成弧线可能一下子认不出来。比较视图时，先记住一件事：它在 A 上占 20–40，在 B 上占 30–50。带着这四个数逐幅找，就能确认每幅图展示的是同一条观测。选用哪种视图，取决于你希望读者首先看清这条记录的哪一面。\n"
+      "translation": "四幅图使用同一份教学比对。参考序列 A 长 100 bp，B 长 80 bp，唯一的匹配将 A 的第 20–40 位连接到 B 的第 30–50 位。在每幅图里找到这四个端点，就可以比较哪种布局更方便读区间范围、邻近区段或另一端的序列。\n"
     },
     "1": {
       "source_sha256": "8ad15aba6e0ff2bd37edcd910e5ca3e1f92da56e078132df1ba09cfea0d5321d",

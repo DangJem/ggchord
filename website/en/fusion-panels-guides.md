@@ -1,4 +1,4 @@
-If A is green in an overview, a reader will usually look for that same green when finding A in a second panel. Making panels wider gives labels more space, but it cannot give their colours a common meaning. Here the same references appear twice. We will allocate space to the two views, give their backbones a common colour scale, and decide where to put the key a reader will use.
+One sequence table, named `reference` in the example, contains A (100 bp) and B (80 bp). We will draw these two references twice, first as arcs and then on parallel rows. Mapping colour to `accver` in both views lets a single legend identify the same sequence in each panel. The panel widths can then be chosen for their labels and axes.
 
 ## Allocate space to the reading task {#space}
 

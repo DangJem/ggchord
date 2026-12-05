@@ -1,10 +1,10 @@
 {
-  "source_sha256": "e9038bd6ee18ed7f417b6a18458bae2d446847c910563035577c7ab5e19b1a88",
+  "source_sha256": "c461fa2a3bac09ecd2ac9183caef3798df5f93f26c3569f7894b863934c02f2f",
   "blocks": {
     "0": {
-      "source_sha256": "69d73819241cae50ca1297e0d7815d8d321158bca43ca780d341d664d1514bc6",
+      "source_sha256": "a069ba1dd5662aa46fa1a59da7b5c485b418840b683e45252ec70bc5d4e66d57",
       "status": "reviewed",
-      "translation": "有时把 B 放在 A 上面，或把一条序列倒过来展示，两个区间的相对位置会清楚许多。原始记录里的起止数值仍然有用，只需告诉布局怎样摆放参考序列。看第一幅图时，先找到连带在 A 上的两个端点；调整行的位置和方向以后，用刻度核对自己看到的还是原来那段匹配。\n"
+      "translation": "示例比较两条序列，A 长 100 bp，B 长 80 bp。它们之间有一条匹配，连接 A 的第 20–40 位和 B 的第 30–50 位。接下来把 B 放在 A 上方，再将 A 反向摆放。画完后重新找到 A 的第 20–40 位，就能看到它在画面上的位置随布局移动，匹配表里的坐标仍然相同。\n"
     },
     "1": {
       "source_sha256": "9d4ae082582de8fc2fd6dbbaa5da528eba9ef3efe18c065e17ac72c1db7ab634",

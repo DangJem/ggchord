@@ -1,10 +1,10 @@
 {
-  "source_sha256": "f545e0abd58893e55650f5818c68021103b696121fe384c771a41f29591dfcd7",
+  "source_sha256": "2ff4f2a97971145ffb3a2634953f5c638186a3dca4d4e5d3ac04e6ba203c3f78",
   "blocks": {
     "0": {
-      "source_sha256": "42b25baa059e7243a1819eef0579d679c5c696be13949167f9badef6b09f6cc2",
+      "source_sha256": "0a9f8d4b200469afab423c58f2806a69e70c5856dce4866f6392a7f62ec9ebe3",
       "status": "reviewed",
-      "translation": "连带回答“A 上的哪段范围与 B 上的哪段范围对应”，连线回答“A 上的哪个位置与 B 上的哪个位置配对”。先看输入记录能回答哪一种问题，再选几何图层。\n"
+      "translation": "假设一份比对报告描述了两条序列 A 和 B 之间的一段匹配。如果记录里写有每条序列上的起点和终点，就能用连带画出两端的跨度。如果一行只写了 A 上的一个位置和 B 上的一个位置，就用线连接这两个位点。下面分别绘制这两种记录。\n"
     },
     "1": {
       "source_sha256": "ae4937ab6f455c116bfa8056a7d3486c85fadb6fe38dda5d1ccb21f08778f6cd",

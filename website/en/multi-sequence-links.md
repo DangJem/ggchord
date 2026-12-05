@@ -1,4 +1,4 @@
-A ribbon answers “which span on A corresponds to which span on B?” A line answers “which position on A is paired with which position on B?” Decide which question the input can answer before you choose the geometry.
+Suppose a comparison reports a match between two sequences named A and B. If the report gives a start and an end on each sequence, a ribbon can show both spans. If a row gives just one position on A and one on B, a line can connect the two sites. The examples below draw both kinds of record.
 
 ## Keep both interval spans {#intervals}
 

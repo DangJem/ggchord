@@ -1,10 +1,10 @@
 {
-  "source_sha256": "faabf59ddf7d97cf01bb20a00d7be7cbb1fd7e5369bf0f996ee2a0fe60895a11",
+  "source_sha256": "d951ab48c792f080bd3d315f38abe4825c622b1875c2ca7d88cee4f8d6a52b87",
   "blocks": {
     "0": {
-      "source_sha256": "650cfdcba74012b3b1f88fc0177b8e0f0f57629f958e57e508b1a13343097e3d",
+      "source_sha256": "88d5b617d454f406a9e3c5ccd6d9461cd3e7dd6c1ae7cc044cdb38e89e435047",
       "status": "reviewed",
-      "translation": "假设总览图把 A 画成绿色，读者去第二幅图找 A 时，很可能会先找绿色。加宽面板可以给标签腾地方，要让颜色在两幅图里有共同含义，则需要共用标度。这次把同一组参考序列画两遍，分别处理三个问题：每幅图占多宽、哪些骨架共用一套配色、图例放在哪里。\n"
+      "translation": "示例中的 `reference` 是一张序列表，里面有 A（100 bp）和 B（80 bp）两行。先把这两条序列画成圆弧，再用平行行绘制一次。在两幅图中都把颜色映射到 `accver`，就可以用同一份图例辨认同一条序列。两个面板的宽度则可以根据标签和坐标轴所需的空间设置。\n"
     },
     "1": {
       "source_sha256": "8ab84b2c5081c7c9695a52c4cf1a839be5e25a83a4a0353f5efa3f92a578d040",

@@ -1,4 +1,4 @@
-A cross-panel link needs an address at each end. Think of finding a passage quoted from two books: a page number is only useful once you know which book it belongs to. Here each endpoint names its panel, its reference and the part of that reference to connect. Once those addresses are known, each panel can have a different shape and scale.
+In this example the left panel, `overview`, shows sequence A as a circle. The right panel, `detail`, shows sequence B on a vertical axis. To join a stretch of A to its matching stretch on B, the ribbon needs both panel names as well as the sequence names and positions. Each endpoint can then be located in its panel’s own coordinates.
 
 ## Identify both source intervals {#endpoints}
 

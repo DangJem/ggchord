@@ -1,4 +1,4 @@
-Suppose A needs more space for its name, but the label on B already fits. A single offset would place both names at the same distance. To give them different clearances, attach each distance to its reference name. We will start with those two labels and then use radius to compare naming a reference with selecting a position in a list. Before trying a value on another parameter, check what it matches and what its units are.
+The first example labels two sequence arcs. Its reference table names them A and B. Suppose the label on A needs 18 mm of clearance while the label on B needs 4 mm. Giving each distance a name lets the layout select it for the right arc even if you change the sequence order. Later examples use the same idea for radii, windows and strands.
 
 ## Place two labels by name {#named-label}
 

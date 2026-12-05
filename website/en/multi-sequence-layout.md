@@ -1,4 +1,4 @@
-Sometimes the same comparison is easier to read with B above A, or with one sequence pointing the other way. Editing the source intervals to get that effect would change the recorded positions. Instead we can tell the layout how to show each reference. In the first example keep a finger on the ribbon's A end while the rows move. Its two coordinate labels are your check that the same match is still there.
+The example compares two sequences named A (100 bp) and B (80 bp). Its one match joins bases 20–40 on A to bases 30–50 on B. We will put B above A and turn A around. After drawing, find A’s 20–40 interval again: its position on the page follows the layout, while its coordinates in the match table stay the same.
 
 ## Reverse one displayed sequence {#direction}
 
