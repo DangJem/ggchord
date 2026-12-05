@@ -124,6 +124,25 @@ analyse <- function(case) {
       crosses_other_leader=any(pairs==i), stringsAsFactors=FALSE)
   })
   detail <- bind(per_label)
+  # Follow real source bearings through the origin. Window and tolerance
+  # describe this physical comparison and do not constrain the solver.
+  eligible <- which(detail$geometry == 'one_bend' & is.finite(detail$start_x_mm))
+  source_angle <- atan2(detail$start_y_mm, detail$start_x_mm) * 180 / pi
+  ordered <- eligible[order(source_angle[eligible])]
+  next_row <- c(tail(ordered, -1L), head(ordered, 1L))
+  arc <- (source_angle[next_row] - source_angle[ordered]) %% 360
+  keep <- arc > 1e-4 & arc <= 10
+  a <- ordered[keep]
+  b <- next_row[keep]
+  side <- sign(detail$end_x_mm)
+  word_y <- labels$y_page_mm[match(detail$request_id, labels$request_id)]
+  edge_angle <- atan2(detail$end_y_mm, detail$end_x_mm) * 180 / pi
+  edge_radius <- length2d(detail$end_x_mm, detail$end_y_mm)
+  adjacent <- data.frame(slug = rep(case$slug, length(a)),
+    first = detail$label[a], second = detail$label[b], source_arc_deg = arc[keep],
+    edge_arc_deg = (edge_angle[b] - edge_angle[a] + 180) %% 360 - 180,
+    reading_step_mm = ifelse(side[a] == side[b], side[b] * (word_y[b] - word_y[a]), NA_real_),
+    radius_step_mm = abs(edge_radius[b] - edge_radius[a]))
   regular <- detail$leader_policy %in% 'auto'
   bent <- detail$geometry == 'one_bend'
   summary <- data.frame(slug=case$slug,source_requests=nrow(placed),visible_labels=nrow(visible),
@@ -141,9 +160,14 @@ analyse <- function(case) {
     outside_leaders_cross_text=sum(detail$crosses_other_text),
     outside_leaders_cross_axis_text=sum(detail$crosses_axis_text),
     outside_intersecting_leader_pairs=sum(outside[pairs[,1]]|outside[pairs[,2]]),
-    all_intersecting_leader_pairs=nrow(pairs))
-  list(detail=detail,summary=summary,labels=labels)
+    all_intersecting_leader_pairs=nrow(pairs),
+    adjacent_pairs = nrow(adjacent),
+    backward_rows = sum(adjacent$reading_step_mm < -.15, na.rm = TRUE),
+    backward_angles = sum(adjacent$edge_arc_deg < -.15),
+    max_radius_step_mm = metric(adjacent$radius_step_mm, max),
+    max_row_step_mm = metric(abs(stats::na.omit(adjacent$reading_step_mm)), max))
+  list(detail=detail,summary=summary,labels=labels,adjacent=adjacent)
 }
 results <- lapply(manifest,analyse)
-for (field in c('detail','summary','labels')) write.csv(bind(lapply(results,`[[`,field)),
+for (field in c('detail','summary','labels','adjacent')) write.csv(bind(lapply(results,`[[`,field)),
   paste0(args[2L],'-',field,'.csv'),row.names=FALSE,na='')

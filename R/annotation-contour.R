@@ -14,51 +14,50 @@ ggchord_contour_contact <- function(a, b, padding = .60, clearance = .16) {
     hits(a$bx, a$by, a$ex, a$ey, b) + hits(b$bx, b$by, b$ex, b$ey, a)
 }
 
-ggchord_contour_slots <- function(i, marks, boxes, fixed, stems, radius, stem) {
+ggchord_contour_slots <- function(i, marks, boxes, fixed, stems, radius, stem, preferred = FALSE) {
   m <- marks[i, ]
   u <- c(m$ux, m$uy)
   v <- c(-m$uy, m$ux)
   bend <- c(m$bx, m$by)
   prior <- c(m$ex, m$ey)
-  # Measure how much room the adjacent actual words occupy along the local
-  # tangent. A sparse sector can keep its names close to the rim; a dense
-  # run gets a deeper fan without expanding the rest of the circle.
-  arc <- radius * acos(pmax(-1, pmin(1, marks$ux * m$ux + marks$uy * m$uy)))
-  projected <- abs(marks$uy) * (marks$xmax - marks$xmin) + abs(marks$ux) * (marks$ymax - marks$ymin)
-  reach <- max(1, 3 * stats::median(marks$ymax - marks$ymin))
-  load <- sum(projected[-i] * exp(-.5 * (arc[-i] / reach)^2)) / (sqrt(2 * pi) * reach)
-  desired <- 5 + min(.44 * radius, 2.6 * load)
-  near <- which(sign(marks$ex) == sign(m$ex) & marks$ux * m$ux + marks$uy * m$uy >= .5)
-  targets <- as.matrix(marks[near, c("ex", "ey")])
-  mix <- seq(0, 1, length.out = 8L)
-  x <- as.vector(outer(mix, targets[, 1L] - m$bx)) + m$bx
-  y <- as.vector(outer(mix, targets[, 2L] - m$by)) + m$by
-  depths <- sort(unique(c(4, 6, 8, 11, 15, 22, 32, 44, desired)))
-  tangent <- c(-16, -10, -6, -3, -1, 1, 3, 6, 10, 16)
-  pos <- rbind(
-    prior, cbind(x, y),
-    cbind(
-      as.vector(outer(v[1L] * tangent, u[1L] * (radius + depths), "+")),
-      as.vector(outer(v[2L] * tangent, u[2L] * (radius + depths), "+"))
+  # The first pass checks the ordered rows from the shared contour. Open
+  # neighbouring slots only where their measured words or routes need room.
+  if (preferred) {
+    pos <- matrix(prior, nrow = 1L)
+  } else {
+    near <- which(sign(marks$ex) == sign(m$ex) & marks$ux * m$ux + marks$uy * m$uy >= .5)
+    targets <- as.matrix(marks[near, c("ex", "ey")])
+    mix <- seq(0, 1, length.out = 8L)
+    x <- as.vector(outer(mix, targets[, 1L] - m$bx)) + m$bx
+    y <- as.vector(outer(mix, targets[, 2L] - m$by)) + m$by
+    depths <- c(4, 8, 15, 25, 40)
+    tangent <- c(-16, -10, -6, -3, -1, 1, 3, 6, 10, 16)
+    pos <- rbind(
+      prior, as.matrix(expand.grid(x = m$ex + c(0, -1, 1, -3, 3, -6, 6, -12, 12, -18, 18),
+        y = m$ey + c(0, -.5, .5, -1.25, 1.25, -2.5, 2.5, -5, 5, -10, 10))), cbind(x, y),
+      cbind(
+        as.vector(outer(v[1L] * tangent, u[1L] * (radius + depths), "+")),
+        as.vector(outer(v[2L] * tangent, u[2L] * (radius + depths), "+"))
+      )
     )
-  )
-  # An interior feature must first reach the rim between real neighbouring
-  # marks. Aim through those open intervals before choosing the word's depth.
-  if (sqrt(sum(bend^2)) < radius) {
-    theta <- sort(atan2(marks$uy, marks$ux))
-    gap <- theta + diff(c(theta, theta[1L] + 2 * pi)) / 2
-    gap <- c(gap, atan2(u[2L], u[1L]))
-    ray <- cbind(cos(gap), sin(gap))
-    ray <- ray[drop(ray %*% u) > .85, , drop = FALSE]
-    rim <- ray * (radius + stem)
-    ray <- sweep(rim, 2L, bend)
-    ray <- ray / sqrt(rowSums(ray^2))
-    pos <- rbind(pos, cbind(
-      as.vector(outer(depths, ray[, 1L]) + rep(rim[, 1L], each = length(depths))),
-      as.vector(outer(depths, ray[, 2L]) + rep(rim[, 2L], each = length(depths)))
-    ))
+    # An interior feature must first reach the rim between real neighbouring
+    # marks. Aim through those open intervals before choosing the word's depth.
+    if (sqrt(sum(bend^2)) < radius) {
+      theta <- sort(atan2(marks$uy, marks$ux))
+      gap <- theta + diff(c(theta, theta[1L] + 2 * pi)) / 2
+      gap <- c(gap, atan2(u[2L], u[1L]))
+      ray <- cbind(cos(gap), sin(gap))
+      ray <- ray[drop(ray %*% u) > .85, , drop = FALSE]
+      rim <- ray * (radius + stem)
+      ray <- sweep(rim, 2L, bend)
+      ray <- ray / sqrt(rowSums(ray^2))
+      pos <- rbind(pos, cbind(
+        as.vector(outer(depths, ray[, 1L]) + rep(rim[, 1L], each = length(depths))),
+        as.vector(outer(depths, ray[, 2L]) + rep(rim[, 2L], each = length(depths)))
+      ))
+    }
+    pos <- pos[!duplicated(as.data.frame(round(pos, 3))), , drop = FALSE]
   }
-  pos <- pos[!duplicated(as.data.frame(round(pos, 3))), , drop = FALSE]
   ex <- pos[, 1L]
   ey <- pos[, 2L]
   cand <- data.frame(
@@ -69,7 +68,9 @@ ggchord_contour_slots <- function(i, marks, boxes, fixed, stems, radius, stem) {
   angle <- abs(atan2(m$ux * (ey - m$by) - m$uy * (ex - m$bx), m$ux * (ex - m$bx) + m$uy * (ey - m$by))) * 180 / pi
   word_radius <- sqrt(pmax(cand$xmin, -cand$xmax, 0)^2 + pmax(cand$ymin, -cand$ymax, 0)^2)
   allowed <- word_radius >= radius + 2 & distance >= stem + .5 & angle >= 5 & angle <= 98
-  cand$cost <- distance + 4 * pmax(0, radius + desired - word_radius) + .3 * pmax(0, 8 - angle) + .04 * sqrt((ex - m$ex)^2 + (ey - m$ey)^2)
+  # A vertical move consumes a neighbouring row. A small horizontal shift
+  # can clear an obstacle while preserving both its source and reading order.
+  cand$cost <- sqrt((ex - m$ex)^2 + 3 * (ey - m$ey)^2) + .004 * distance
   # Candidates must clear fixed text, the other radial stems and all existing
   # internal leaders. The label can keep its own painted edge attachment.
   barriers <- rbind(fixed, stems[-i, , drop = FALSE])
@@ -114,15 +115,9 @@ ggchord_contour_slots <- function(i, marks, boxes, fixed, stems, radius, stem) {
 }
 
 ggchord_pack_contour_words <- function(options, marks, compact = FALSE) {
-  # If a dense cluster cannot simultaneously have the preferred space and
-  # clear paths, let its words use closer rows before accepting a conflict.
+  # If extra visual clearance prevents a solution, keep the ordered target
+  # and retry with the minimum physical clearance between actual words.
   contact <- if (compact) function(a, b) ggchord_contour_contact(a, b, .22, 0) else ggchord_contour_contact
-  if (compact) {
-    options <- lapply(options, function(d) {
-      d$cost <- sqrt((d$ex - d$bx)^2 + (d$ey - d$by)^2) + ifelse(d$cost >= 10000, 10000, 0)
-      d
-    })
-  }
   n <- length(options)
   chosen <- vapply(seq_len(n), function(i) {
     which.min((options[[i]]$ex - marks$ex[i])^2 +
@@ -317,12 +312,19 @@ ggchord_space_contour_leaders <- function(registry, layout) {
   fixed$y2 <- fixed$y2 / metric[2L]
   stems <- data.frame(x1 = x, y1 = y, x2 = marks$bx, y2 = marks$by)
   radius <- max(layout$backbone_bounds$outer / metric[1L])
-  options <- lapply(seq_along(rows), ggchord_contour_slots,
-    marks = marks, boxes = fixed_boxes,
-    fixed = fixed, stems = stems, radius = radius, stem = stem
-  )
-  result <- ggchord_pack_contour_words(options, marks)
-  result <- ggchord_open_contour_fan(result, marks, fixed_boxes, fixed, stems, radius)
+  slots <- function(preferred) lapply(seq_along(rows), ggchord_contour_slots,
+    marks = marks, boxes = fixed_boxes, fixed = fixed, stems = stems,
+    radius = radius, stem = stem, preferred = preferred)
+  result <- do.call(rbind, slots(TRUE))
+  blocked <- any(result$cost >= 10000) || any(vapply(seq_len(nrow(result)), function(i) {
+    j <- seq_len(i - 1L)
+    length(j) > 0L && any(ggchord_contour_contact(result[i, , drop = FALSE], result[j, , drop = FALSE]) > 0)
+  }, logical(1)))
+  if (blocked) {
+    options <- slots(FALSE)
+    result <- ggchord_pack_contour_words(options, marks)
+  }
+  result <- ggchord_refine_contour_rows(result, if (blocked) options else slots(FALSE), marks, radius)
   tails <- data.frame(x1 = marks$bx, y1 = marks$by, x2 = result$ex, y2 = result$ey)
   actual_route <- rbind(stems, tails, fixed)
   route_id <- c(rep(seq_len(nrow(marks)), 2L), rep(0L, nrow(fixed)))

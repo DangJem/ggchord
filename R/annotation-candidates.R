@@ -1274,6 +1274,12 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
               .14 * sum(sqrt((route$x1-route$x0)^2 + (route$y1-route$y0)^2)) + .8 * lateral) else
             10 * (crossings + through_text + through_route) +
               sum(sqrt((route$x1-route$x0)^2 + (route$y1-route$y0)^2)) + 3 * lateral
+          if (identical(candidate$arrangement, "contour") && request$leader == "auto" &&
+              identical(region, tail(request$regions, 1L))) {
+            # This word clears its measured envelope. The contour pass
+            # routes both legs together with all the other exterior words.
+            return(candidate)
+          }
           if (is.null(best) || candidate$route_cost < best$route_cost) best <- candidate
           feasible <- feasible + 1L
           if (!(crossings || through_text || through_route) &&

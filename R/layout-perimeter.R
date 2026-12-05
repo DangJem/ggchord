@@ -671,6 +671,20 @@ ggchord_pack_contour_fans <- function(tasks, radius, shoulder, clearance, gap) {
     low[bearing < 0] <- -Inf
     high[bearing >= 0] <- Inf
     pitch <- c(0, cumsum(head(half, -1L) + tail(half, -1L) + gap))
+    # An annotation well inside the cut marks reaches the rim near its
+    # own bearing. Reserve its radial reading direction in the ordered
+    # run, including intervening text heights on either side.
+    deep <- anchor_radius[rows] < max(anchor_radius) - 2 * clearance
+    for (k in which(deep)) {
+      deep[k] <- sum(cos(bearing - bearing[k]) >= cos(.18)) >= 5L
+    }
+    if (any(deep)) {
+      ray_y <- radius * tasks$direction_y[rows]
+      above <- deep & bearing > 0
+      below <- deep & !above
+      low[above] <- pmax(low[above], ray_y[above])
+      high[below] <- pmin(high[below], ray_y[below])
+    }
     lower <- cummax(low - pitch)
     upper <- rev(cummin(rev(high - pitch)))
     desired <- tasks$direction_y[rows] * radius +
@@ -690,6 +704,18 @@ ggchord_pack_contour_fans <- function(tasks, radius, shoulder, clearance, gap) {
     cap_shift <- numeric(length(rows))
     for (run in runs) cap_shift[run] <- max(0, near[run] - radius)
     x <- sqrt(pmax(0, radius^2 - pmax(0, near - cap_shift)^2)) + clearance
+    if (any(deep)) {
+      # Blend the neighbouring word edges toward the radial exits of
+      # their deep annotations.
+      anchors <- which(deep & abs(tasks$direction_y[rows]) > .30)
+      if (length(anchors)) {
+        radii <- packed[anchors] / tasks$direction_y[rows[anchors]]
+        wanted_x <- radii * abs(tasks$direction_x[rows[anchors]])
+        diff_x <- wanted_x - x[anchors]
+        blend <- exp(-.5 * (outer(bearing, bearing[anchors], "-") / .35)^2)
+        x <- pmax(clearance, x + drop(blend %*% diff_x) / pmax(1, rowSums(blend)))
+      }
+    }
     # A bracket or primer may originate inside the backbone. Give its
     # label enough reach after the shared shoulder to balance that exit.
     stem <- pmax(0, shoulder - anchor_radius[rows])
@@ -701,7 +727,26 @@ ggchord_pack_contour_fans <- function(tasks, radius, shoulder, clearance, gap) {
     tasks$target_x[rows] <- sign_x * (x + tasks$w[rows] / 2)
     tasks$edge_y[rows] <- tasks$target_y[rows] <- packed
   }
-  tasks
+  # A dense group straddling a pole shares one apex. Match its two arms
+  # before placing the words, keeping measured row spacing in each arm.
+  natural <- ifelse(tasks$direction_x < 0, "left", "right")
+  for (pole in c(-1, 1)) {
+    toward <- pole * tasks$direction_y
+    transfer <- tasks$side != natural & toward > .8
+    if (!any(transfer)) next
+    cap <- which(toward > 0)
+    groups <- split(cap, tasks$side[cap])
+    if (length(groups) != 2L) next
+    peaks <- vapply(groups, function(g) max(pole * tasks$target_y[g]), numeric(1))
+    shorter_arm <- groups[[which.min(peaks)]]
+    lift <- diff(range(peaks))
+    if (lift <= gap) next
+    weight <- pmin(1, pmax(0, toward[shorter_arm] / .96))
+    shift_y <- pole * lift * weight^2 * (3 - 2 * weight)
+    tasks$target_y[shorter_arm] <- tasks$target_y[shorter_arm] + shift_y
+    tasks$edge_y[shorter_arm] <- tasks$edge_y[shorter_arm] + shift_y
+  }
+  ggchord_space_paired_contour_groups(tasks, radius, gap)
 }
 
 ggchord_contour_turns <- function(tasks, clearance, radius) {
