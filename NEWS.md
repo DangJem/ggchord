@@ -1,24 +1,32 @@
 # ggchord 0.50.0 (development)
 
+- Loading ggchord now makes the original ggplot2 `aes()` available. Map a
+  layer with `aes(colour = accver)` directly after `library(ggchord)`.
+
 - Use `as_ggchord_residues()` to turn named ungapped strings into observations
   for `geom_residue()`. Each letter follows its position on a chord, circular,
   collinear, radial or Sankey backbone. Automatic text sizing uses the space
   between adjacent residues and the panel fit allows room for their glyphs.
-- A complete forward fragment alignment can supply just `accver`, `col`,
-  `letter` and `alphabet`. The constructor counts nongap letters to recover
-  fragment positions. Supply `pos` for windows or source-mapped rows.
-  `geom_alignment_conservation()` adds a per-column frequency bar to the
-  grid, including when `coord_alignment()` wraps it across lines.
+- `as_ggchord_alignment()` and `read_aligned_fasta()` return an alignment
+  that prints one gapped sequence per row. Select rows and columns with
+  `alignment[rows, columns]` and pass the result to `ggchord()`.
+  `alignment_cells()` expands a selected window for individual annotations
+  and reports each letter's original position. On the grid, choose a
+  reference row with `geom_alignment(reference = ...)`, add a consensus
+  row with `geom_alignment_consensus()`, or show the frequency of the
+  most common letter per column with `geom_alignment_conservation()`.
 - The default letter-to-fill mapping on the backbone and the alignment grid
   uses ggplot2's discrete fill scale. Choose `scale_fill_residue()` for an
   alphabet-specific palette.
 - Use `geom_dotplot_point()` for pairs of observed positions and
-  `geom_dotplot_segment()` for alignment intervals. The dotplot example
-  compares the two units of observation using exact short-word matches and
-  the original four-reference HSP matrix.
-- The circular flagship now uses pETDuet-1. Its outside labels share a
-  common first-segment length within the map. Nearby strokes can depart
-  at different angles to reduce how far their printed strokes run together.
+  `geom_dotplot_segment()` for alignment intervals. The four-reference
+  flagship overlays 40,960 sampled exact 9-letter matches and all 78
+  reported HSPs in a 4-by-4 matrix. Its two legends distinguish local dot
+  density from alignment identity. The introductory dotplot lesson shows
+  how to find every exact 5-letter match between two shorter sequences.
+- The circular flagship now uses pETDuet-1. Its outside leaders start
+  along the source radius and share a common first-segment length within
+  the map. The label positions respond to neighbouring text and leaders.
   The pUC19 teaching map remains available in the thirteen-map catalogue.
 - The plasmid palette covers 50 named types. Its lowercase keys match
   source annotations such as `CDS` and `tRNA` when looking up their colours.
@@ -28,9 +36,7 @@
   Single plots use the open panel, and explicit panel borders take precedence.
 - Fusion interval links can select either copy of a Sankey sequence by its
   original accession and display instance, including on an unwindowed panel.
-- The four-reference flagship dotplot includes all 78 reported HSPs from
-  16 ordered comparisons. Each matrix cell shows its own count. The Fusion
-  flagship pairs a horizontal Sankey view with a four-row collinear view
+- The Fusion flagship pairs a horizontal Sankey view with a four-row collinear view
   and traces the same source windows through to the nucleotide detail.
 - In a stacked Fusion magnification, interval guides now meet the facing
   corners of the selected character cells in each panel. Single-row Auto

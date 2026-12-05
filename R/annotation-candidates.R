@@ -1763,16 +1763,21 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
   if (length(collective)) drawn_ids[!is.na(collective)] <- collective[!is.na(collective)]
   for (id in names(groups)) {
     data <- layout$layer_geometry[[id]]$domain_label
-    if ("leader_route_status" %in% names(data)) {
-      text <- data[data$.component == "text", , drop = FALSE]
-      at <- match(drawn_ids, text$request_id)
-      keep <- !is.na(at)
+    text_hits <- unique(data$request_id[data$.component %in% "leader" & data$.leader_crosses_text %in% TRUE])
+    if (length(text_hits) && "leader_route_status" %in% names(data))
+      data$leader_route_status[data$.contour_elbow %in% TRUE & data$request_id %in% text_hits] <- "text_unresolved"
+    text <- data[data$.component == "text", , drop = FALSE]
+    at <- match(drawn_ids, text$request_id)
+    keep <- which(!is.na(at))
+    if ("leader_route_status" %in% names(text))
       layout$annotation_positions$leader_route_status[keep] <- text$leader_route_status[at[keep]]
-    }
+    contour <- keep[text$.contour_elbow[at[keep]] %in% TRUE]
+    if (length(contour))
+      layout$annotation_positions$text_position[contour] <- lapply(at[contour], function(i)
+        list(x = text$x[i], y = text$y[i], angle = text$angle[i]))
     lines <- which(data$.component %in% c("leader", "repeat_bracket"))
     if (!length(lines)) next
-    crossed <- unique(data$request_id[data$.component == "leader" & data$.leader_crosses_text %in% TRUE])
-    for (i in match(crossed, ids)) if (!is.na(i) && identical(choices[[i]]$region, "inside"))
+    for (i in match(text_hits, ids)) if (!is.na(i) && identical(choices[[i]]$region, "inside"))
       gap_feedback[[length(gap_feedback) + 1L]] <- ggchord_label_gap_request(requests[[i]], TRUE)
     leader_fields <- c(".component", "x", "y", "xend", "yend", ".leader_crosses_backbone", ".leader_crosses_text")
     leaders <- split(data[lines, leader_fields, drop = FALSE], data$request_id[lines])
