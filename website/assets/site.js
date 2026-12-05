@@ -388,11 +388,11 @@
   });
 })();
 
-// Some desktop systems keep native overlay scrollbars hidden at rest even
+// Some systems keep native overlay scrollbars hidden at rest even
 // after applying scrollbar-color. Add a draggable thumb only on those systems.
 (() => {
   if (!('ResizeObserver' in window) || !('IntersectionObserver' in window) ||
-      !matchMedia('(any-pointer:fine)').matches || matchMedia('(forced-colors:active)').matches) return;
+      matchMedia('(forced-colors:active)').matches) return;
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;top:-100px;width:40px;height:40px;overflow:scroll;visibility:hidden';
   document.body.append(probe);
