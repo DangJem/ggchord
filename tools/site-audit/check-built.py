@@ -890,7 +890,11 @@ def main():
             require(len(groups_here)==len(manual['groups']), rel+': missing reference index category')
             for group, (key, spec) in zip(groups_here,manual['groups'].items()):
                 family_heads = list(dict.fromkeys(owner[name] for name in spec['topics']))
-                rows = group.findall('./dl/div')
+                sections = styled(group, 'reference-section')
+                require([part.get('aria-labelledby') for part in sections] ==
+                        ['index-'+key+'-'+slug for slug in spec.get('sections', {})],
+                        rel+': incorrect index subsections for '+key)
+                rows = group.findall('.//dl/div')
                 family_rows = [row for row in rows if 'reference-shortcuts' not in row.get('class','').split()]
                 shortcuts_rows = [row for row in rows if 'reference-shortcuts' in row.get('class','').split()]
                 require(all('reference-index-row' in row.get('class','').split() and

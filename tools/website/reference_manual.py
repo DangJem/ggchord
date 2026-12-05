@@ -86,10 +86,19 @@ def load():
         raise ValueError('Each reference topic must appear in exactly one category')
     families = read(SOURCE / 'families.json')
     members = [name for names in families.values() for name in names]
+    owners = {name: primary for primary, names in families.items() for name in names}
     if sorted(members) != sorted(topics):
         raise ValueError('Each API must belong to exactly one family')
     categories = {name: group for group, record in structure['groups'].items() for name in record['topics']}
     for group, record in structure['groups'].items():
+        sections = record.get('sections', {})
+        if sections:
+            heads = list(dict.fromkeys(owners[name] for name in record['topics']))
+            if [head for entries in sections.values() for head in entries] != heads:
+                raise ValueError(f'{group}: index sections must list every family once in reading order')
+        for language, locale in locales.items():
+            if set(locale['groups'][group].get('sections', {})) != set(sections):
+                raise ValueError(f'{language}/{group}: missing index section translations')
         shortcuts = record.get('shortcuts', [])
         if len(shortcuts) != len(set(shortcuts)) or any(
                 name not in topics or categories[name] == group for name in shortcuts):
@@ -663,15 +672,27 @@ def reference_index(structure, locale, lang, owners):
     def family_index(primary):
         return index_row(link(primary + '.html', locale['families'][primary]), families[primary])
 
-    contents = ''.join(
-        '<section class="reference-group">' +
-        ''.join(f'<span id="{alias}"></span>' for alias in group['previous_anchors']) +
-        f'<h2 id="family-{key}">{html.escape(groups[key]["title"])}</h2>'
-        f'<p>{html.escape(groups[key]["intro"])}</p><dl>' +
-        ''.join(family_index(primary) for primary in dict.fromkeys(owners[name] for name in group['topics'])) +
-        (index_row(html.escape(groups[key]['shortcut_title']), group['shortcuts'], shortcut=True)
-         if group.get('shortcuts') else '') + '</dl></section>'
-        for key, group in structure['groups'].items())
+    def index_group(key, group):
+        heading = groups[key]
+        body = ''.join(f'<span id="{alias}"></span>' for alias in group['previous_anchors'])
+        body += (f'<h2 id="family-{key}">{html.escape(heading["title"])}</h2>'
+                 f'<p>{html.escape(heading["intro"])}</p>')
+        if group.get('sections'):
+            for slug, heads in group['sections'].items():
+                label = html.escape(heading['sections'][slug])
+                anchor = f'index-{key}-{slug}'
+                body += (f'<div class="reference-section" role="group" aria-labelledby="{anchor}">'
+                         f'<p class="reference-section-label" id="{anchor}">{label}</p><dl>' +
+                         ''.join(family_index(head) for head in heads) + '</dl></div>')
+        else:
+            heads = dict.fromkeys(owners[name] for name in group['topics'])
+            body += '<dl>' + ''.join(family_index(head) for head in heads) + '</dl>'
+        if group.get('shortcuts'):
+            body += '<dl>' + index_row(html.escape(heading['shortcut_title']), group['shortcuts'],
+                                       shortcut=True) + '</dl>'
+        return f'<section class="reference-group">{body}</section>'
+
+    contents = ''.join(index_group(key, group) for key, group in structure['groups'].items())
     field = ('<div class="reference-filter" hidden><label for="reference-filter">'
              f'{titles["filter"]}</label><input id="reference-filter" type="search" autocomplete="off">'
              '<output id="reference-filter-count" aria-live="polite"></output></div>')

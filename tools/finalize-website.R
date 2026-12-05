@@ -203,7 +203,8 @@ for(lang in c('en','zh')) {
    stopifnot(nrow(heading)==1L, heading$title==nav_text$flagships)
    heading
  })
- family_titles <- jsonlite::fromJSON(file.path('website/reference-manual',paste0(lang,'.json')),simplifyVector=FALSE)$families
+ reference_locale <- jsonlite::fromJSON(file.path('website/reference-manual',paste0(lang,'.json')),simplifyVector=FALSE)
+ family_titles <- reference_locale$families
  root<-file.path(site,lang)
  paths <- if (partial) file.path(root, paste0(vapply(payload[[lang]], `[[`, '', 'slug'), '.html')) else
    list.files(root,'\\.html$',recursive=TRUE,full.names=TRUE)
@@ -330,16 +331,24 @@ for(lang in c('en','zh')) {
     entries <- menu_outlines$reference
     paste(vapply(seq_len(nrow(entries)),function(i) {
       anchor <- entries$id[i]
-      names <- api_groups[[sub('^family-','',anchor)]]
+      key <- sub('^family-','',anchor)
+      heads <- api_groups[[key]]
       category <- paste0('<a href="',escape(paste0(page_href('reference/index.html'),'#',anchor),attribute=TRUE),
         '">',rail_number(entries$number[i]),escape(entries$title[i]),'</a>')
-      if (!length(names)) return(paste0('<li>',category,'</li>'))
-      links <- vapply(names,function(key) {
+      if (!length(heads)) return(paste0('<li>',category,'</li>'))
+      family_link <- function(key) {
         path <- paste0('reference/',key,'.html')
         paste0('<li><a ',if(identical(path,relative)) 'aria-current="page" ',
           'href="',escape(page_href(path),attribute=TRUE),'">',rail_number(api_numbers[[key]]),
           escape(family_titles[[key]]),'</a></li>')
-      },'')
+      }
+      sections <- catalogue[[key]]$sections
+      links <- if (length(sections)) vapply(names(sections), function(slug) {
+        items <- vapply(unlist(sections[[slug]]), family_link, '')
+        paste0('<li class="reference-rail-section"><span>',
+          escape(reference_locale$groups[[key]]$sections[[slug]]), '</span><ul>',
+          paste(items,collapse=''), '</ul></li>')
+      }, '') else vapply(heads, family_link, '')
       directory_item(category, entries$title[i], paste(links,collapse=''))
     },''),collapse='')
   }

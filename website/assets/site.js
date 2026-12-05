@@ -369,8 +369,13 @@
       const heading = group.querySelector('h2').textContent.toLocaleLowerCase();
       let matches = 0;
       for (const row of group.querySelectorAll('.reference-index-row')) {
-        row.hidden = !heading.includes(query) && !row.textContent.toLocaleLowerCase().includes(query);
+        const section = row.closest('.reference-section');
+        const subtitle = section?.querySelector('.reference-section-label').textContent.toLocaleLowerCase() || '';
+        row.hidden = !heading.includes(query) && !subtitle.includes(query) && !row.textContent.toLocaleLowerCase().includes(query);
         if (!row.hidden) matches++;
+      }
+      for (const section of group.querySelectorAll('.reference-section')) {
+        section.hidden = !section.querySelector('.reference-index-row:not([hidden])');
       }
       group.hidden = !matches;
       total += matches;

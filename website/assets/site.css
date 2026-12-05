@@ -570,6 +570,10 @@ main pre span.co{color:#506466}
 .reference-filter output{display:block;margin-top:.35rem}
 .reference-group{margin-block:2.25rem;container-type:inline-size}
 .reference-group dl{margin-top:.85rem}
+.reference-section{margin-block:1rem 1.4rem}
+.reference-section-label{margin:0;padding-top:.55rem;border-top:1px solid var(--color-rule);font-weight:700;color:var(--text-strong)}
+.reference-section dl{margin-top:.25rem}
+.reference-rail-section > span{display:block;margin:.5rem 0 .1rem;color:var(--text-muted);font-weight:650;font-size:.86em}
 .reference-index-row{display:grid;grid-template-columns:minmax(10em,2fr) minmax(0,3fr);gap:.3rem 1rem;padding-block:.35rem}
 .reference-index-row[hidden]{display:none}
 .reference-index-row dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .7rem;margin:0}
