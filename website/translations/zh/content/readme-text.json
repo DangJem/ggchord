@@ -1,5 +1,5 @@
 {
-  "source_sha256": "871494c16ae70e14c71ce39a3c75ce96942cf637b5f0b47872352e0adcf556c2",
+  "source_sha256": "4f341621b27f2536c0da82265b49173e5725ba0e19c577ec0ae8b65f7f7f3da8",
   "strings": {
     "title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -147,9 +147,9 @@
       "translation": "六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基"
     },
     "dotplot-caption": {
-      "source_sha256": "a8127465c0e2299eb486bceef77370395811ee09735c7c6d8c664f9f4c338434",
+      "source_sha256": "04879ee840c2604129dfaa136e7d43b8dce8c4459f345f58b13a8031a087418c",
       "status": "reviewed",
-      "translation": "四条参考序列共显示 40,960 对相同九字母词的起点。青绿色越深，表示该 1 kb × 1 kb 方格内的匹配起点越多。暖色线段画出 78 条已报告的局部比对，颜色表示一致性百分比。"
+      "translation": "四条参考序列两两比较，也各自与自身比较。16 格中共显示抽样保留的 40,960 对相同九字母词的起点。青绿色越深，表示该 1 kb × 1 kb 方格内的匹配起点越多。暖色线段画出 78 条已报告的局部比对，颜色表示一致性百分比。"
     },
     "fusion-caption": {
       "source_sha256": "2987fda8f60554b1dd8babec6b47d3202f0034056a96a714937da89e688df2ca",

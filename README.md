@@ -56,7 +56,7 @@ On pETDuet-1, follow a purple primer label or a grey cut label back to its mark.
 
 <a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="Four-by-four matrix of exact word matches and observed alignments for the same four sequences" width="460"></a>
 
-The four references share 40,960 displayed pairs of identical nine-letter words. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. Warm-coloured lines show 78 reported local alignments, coloured by percent identity.
+The 16 comparisons between four references, including self-comparisons, show 40,960 sampled pairs of matching nine-letter word starts. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. Warm-coloured lines show 78 reported local alignments, coloured by percent identity.
 
 <a id="composition"></a>
 ### IV · Multi-view composition
