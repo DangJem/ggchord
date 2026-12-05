@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import textwrap
 from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -71,12 +72,52 @@ def code(s):
     return f'<code>{html.escape(s)}</code>'
 
 
+@lru_cache(maxsize=1)
+def feature_presets():
+    # Preserve the named placement vector as a JSON object, even for a single location.
+    script = """
+        source("R/feature-shape-presets.R")
+        entries <- lapply(ggchord_feature_presets, function(spec) {
+          spec$placement <- as.list(spec$placement)
+          spec$parameters <- as.list(spec$parameters)
+          spec
+        })
+        cat(jsonlite::toJSON(entries, auto_unbox = TRUE))
+    """
+    output = subprocess.check_output(['Rscript', '--vanilla', '-e', script], cwd=ROOT, text=True)
+    return json.loads(output)
+
+
+def feature_preset_documentation(locale, arguments):
+    presets = feature_presets()
+    article = locale['articles']['geom_feature']
+    topic = locale['topics']['shape_feature']
+    labels = article['preset_table']
+    separator = labels['separator']
+    table = [labels['headers'], ['---'] * len(labels['headers'])]
+    for name, spec in presets.items():
+        parts = ' / '.join(f'`{spec[part + "_shape"]}`' for part in ('body', 'head', 'tail'))
+        locations = separator.join(labels['placement'][role] for role in spec['placement'].values())
+        parameters = separator.join(f'`{param}`' for param in spec['parameters'])
+        for rule in ('width_rule', 'length_rule'):
+            if spec[rule] != 'adjustable':
+                parameters += '<br>' + labels['rules'][rule][spec[rule]]
+        table.append([f'`{name}`', parts, locations, parameters])
+    rendered = '\n'.join('| ' + ' | '.join(row) + ' |' for row in table)
+    article['details'] = article['details'].replace('{{feature-preset-table}}', rendered)
+    terms = separator.join(f'`"{name}"`' for name in presets)
+    row = topic['arguments'][arguments.index(['name'])]
+    row['description'] = row['description'].replace('{{feature-preset-names}}', terms)
+
+
 def load():
     structure = read(SOURCE / 'structure.json')
     locales = {lang: read(SOURCE / f'{lang}.json') for lang in LOCALES}
     digest = hashlib.sha256((SOURCE / 'en.json').read_bytes()).hexdigest()
     if locales['zh']['source_sha256'] != digest:
         raise ValueError('The Han reference requires review against the current English source')
+    for locale in locales.values():
+        feature_preset_documentation(locale, structure['topics']['shape_feature']['arguments'])
     topics = structure['topics']
     exports = set(re.findall(r'^export\(([^)]+)\)', (ROOT / 'NAMESPACE').read_text(), re.M))
     if set(topics) != exports | NATIVE:
@@ -238,8 +279,14 @@ def prepare_examples(structure):
         if names != [name for name in blocks if name in names]:
             raise ValueError(f'{topic}: fixtures must be unique and in setup order')
         libraries = [imports, *(f'library({pkg})' for pkg in page.get('example_packages', []))]
+        example = page['examples']
+        if '{{interval-presets}}' in example:
+            kinds = [json.dumps(name) for name, spec in feature_presets().items()
+                     if 'interval' in spec['placement']]
+            formatted = textwrap.fill(', '.join(kinds), width=72, subsequent_indent='  ')
+            example = example.replace('{{interval-presets}}', formatted)
         scripts[topic] = '\n\n'.join(['\n'.join(libraries), *(blocks[name] for name in names),
-                                      page['examples']]) + '\n'
+                                      example]) + '\n'
     return scripts
 
 

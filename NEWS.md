@@ -363,9 +363,12 @@
   and marks each recorded cut boundary on its corresponding side. Set
   `body_width`, `body_fill` and `body_colour` in `shape_feature()`.
   Explicit layer fills and outlines take priority in their own channels.
-- Use `shape_feature("prototype")` to assemble an interval outline from a
-  body, head and tail. Named presets accept part dimensions and paint.
-  `capped_line` takes shared cap dimensions and per-end overrides.
+- `shape_feature()` starts with a flat-ended block. Set `body_shape`,
+  `head_shape` and `tail_shape` to assemble an outline. For example, a line
+  with a cap at each end has the same geometry as `shape_feature("capped_line")`.
+  Both forms take shared cap dimensions and per-end overrides. The reference
+  lists the parts, adjustable parameters and supported locations of all twelve
+  presets. A shape specification can be used in a fixed layer or a manual scale.
 - Feature specifications also define `diamond`, `point`, `tick`, `lollipop`
   and `cut`. Shape geometry anchors to the visible interval, the residue
   position or the recorded boundaries. Cut keys show separate chain

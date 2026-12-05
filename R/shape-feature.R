@@ -1,7 +1,9 @@
 #' Specify feature geometry
 #'
-#' @param name `"prototype"` or a preset supported by [geom_feature()] or
-#'   [geom_site()].
+#' @param name Select the starting configuration. The default, `"prototype"`,
+#'   starts with a flat-ended block and lets you choose its body, head and
+#'   tail. A named preset supplies those parts and accepts adjustments to
+#'   their dimensions and styles. See Details for the supported locations.
 #' @param head_length,tail_length Requested end length along the sequence in
 #'   millimetres or absolute grid units. The full-span triangle uses the
 #'   interval length.
@@ -29,17 +31,15 @@
 #'   `"cap"`. A dimension supplied for a particular end takes priority.
 #' @return A feature shape specification. Supply it to the layer's `shape`
 #'   argument or as a value in [ggplot2::scale_shape_manual()].
-#' @details The prototype starts as a block with two flat ends. A preset
+#' @details `shape_feature()` starts as a block with two flat ends. A preset
 #'   selects a predefined outline and accepts dimensions and styles for its
 #'   active parts. Use the prototype to change the outline. The visible
 #'   interval sets the total length. The body fills the space between both
 #'   ends. The strand determines where the head and tail go on directional
 #'   shapes. Legend keys show a representative sample of the same profile.
 #'
-#' `"arrow"` adds a shouldered triangular head. On a circular feature band
-#' the default head length is 1.4 times the body thickness and its width is
-#' 1.6 times that thickness. Short intervals limit the head length, and
-#' explicit head dimensions take precedence over these proportions.
+#' `"arrow"` adds a shouldered triangular head. Short intervals limit its
+#' length. Explicit head dimensions take precedence over the default proportions.
 #' `"arrow_flush"` uses a
 #' head as wide as its body. `"arrow_triangle"` is a full-span triangle.
 #' `"arrow_arc"` pairs a narrow body with a triangular head. `"chevron"`
@@ -61,6 +61,7 @@
 #' from each recorded chain boundary at a cut. On sites and cuts the
 #' stem extends 1.5 times the layer size. Interval stems reach the feature
 #' track. The layer controls placement in each location.
+#' @eval ggchord_feature_preset_rd()
 #' @examples
 #' library(ggplot2)
 #' seqs <- data.frame(accver = "A", length = 1000, sequence_unit = "bp")
@@ -86,7 +87,7 @@
 #' block_cuts <- data.frame(
 #'   accver = "A", pos = 700L, cut_top = 700L, cut_bottom = 810L, kind = "Cut"
 #' )
-#' prototype <- shape_feature("prototype",
+#' prototype <- shape_feature(
 #'   body_width = 4, body_fill = "#7ABCB7", body_colour = "#235354"
 #' )
 #'
@@ -115,7 +116,7 @@
 #' block_plot + coord_circular(fit = "labels") +
 #'   labs(title = "One block specification in circular coordinates")
 #'
-#' double_cap <- shape_feature("prototype",
+#' double_cap <- shape_feature(
 #'   body_shape = "line", head_shape = "cap", tail_shape = "cap",
 #'   body_width = 0.4, cap_length = 1, cap_width = 2, tail_width = 3,
 #'   head_fill = "#D98245", tail_fill = "#5885B2"
@@ -126,7 +127,14 @@
 #'     position = position_feature_offset(4)) +
 #'   coord_collinear()
 #'
-#' lollipop <- shape_feature("prototype",
+#' # A cap at the head and a triangle at the tail form a custom outline.
+#' custom <- shape_feature(head_shape = "cap", tail_shape = "triangle",
+#'   head_width = 3, tail_length = 2)
+#' ggchord(seqs) + geom_seq() +
+#'   geom_feature(data = intervals, shape = custom) +
+#'   coord_collinear()
+#'
+#' lollipop <- shape_feature(
 #'   body_shape = "line", head_shape = "circle",
 #'   body_width = 0.4, body_colour = "#274F80",
 #'   head_width = 3, head_fill = "#EF9F55"
@@ -137,14 +145,14 @@
 #'   geom_feature(data = block_cuts, shape = lollipop) +
 #'   coord_circular()
 #' @export
-shape_feature <- function(name, head_length = NULL, head_width = NULL,
+shape_feature <- function(name = "prototype", head_length = NULL, head_width = NULL,
     short_feature = NULL, body_width = NULL, body_fill = NULL, body_colour = NULL,
     body_shape = NULL, head_shape = NULL, tail_shape = NULL,
     tail_length = NULL, tail_width = NULL, cap_length = NULL, cap_width = NULL,
     head_fill = NULL, head_colour = NULL, tail_fill = NULL, tail_colour = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
-  name <- ggchord_match_choice(name, unique(c("prototype", ggchord_feature_shapes,
-    ggchord_site_shapes, "cut")), "shape_feature(): name")
+  name <- ggchord_match_choice(name, c("prototype", names(ggchord_feature_presets)),
+    "shape_feature(): name")
   options <- list(body_shape = body_shape, head_shape = head_shape, tail_shape = tail_shape,
     short_feature = short_feature, body_width = body_width, head_length = head_length,
     head_width = head_width, tail_length = tail_length, tail_width = tail_width,
@@ -171,80 +179,39 @@ ggchord_feature_parts_fields <- function() {
     "tail_fill", "tail_colour")
 }
 
-ggchord_midpoint_shapes <- c("diamond", "lollipop", "point", "tick")
-
 ggchord_resolve_feature_profile <- function(name, options = list()) {
-  profile <- switch(name,
-    prototype = list(body_shape = "block", head_shape = "none", tail_shape = "none"),
-    block = list(body_shape = "block", head_shape = "none", tail_shape = "none"),
-    arrow = list(body_shape = "block", head_shape = "triangle", tail_shape = "none"),
-    arrow_flush = list(body_shape = "block", head_shape = "triangle", tail_shape = "none"),
-    arrow_triangle = list(body_shape = "none", head_shape = "triangle", tail_shape = "none"),
-    arrow_arc = list(body_shape = "line", head_shape = "triangle", tail_shape = "none"),
-    chevron = list(body_shape = "block", head_shape = "triangle", tail_shape = "notch"),
-    capped_line = list(body_shape = "line", head_shape = "cap", tail_shape = "cap"),
-    diamond = list(body_shape = "none", head_shape = "diamond", tail_shape = "none"),
-    point = list(body_shape = "none", head_shape = "circle", tail_shape = "none"),
-    lollipop = list(body_shape = "line", head_shape = "circle", tail_shape = "none"),
-    tick = list(body_shape = "tick", head_shape = "none", tail_shape = "none"),
-    cut = list(body_shape = "cut", head_shape = "none", tail_shape = "none"),
-    NULL)
-  if (is.null(profile)) {
-    if (length(options)) ggchord_stop("shape_feature(): these settings require an interval profile")
-    return(list(name = name))
-  }
   topology <- intersect(c("body_shape", "head_shape", "tail_shape"), names(options))
-  if (length(topology) && name != "prototype")
-    ggchord_stop("shape_feature(): use 'prototype' to configure the body, head or tail shape")
-  profile[names(options)] <- options
-  profile$body_shape <- ggchord_match_choice(profile$body_shape, c("block", "line", "none", "tick", "cut"),
-    "shape_feature(): body_shape")
-  ends <- c("none", "triangle", "cap", "notch")
-  profile$head_shape <- ggchord_match_choice(profile$head_shape, c(ends, "circle", "diamond"),
-    "shape_feature(): head_shape")
-  profile$tail_shape <- ggchord_match_choice(profile$tail_shape, ends, "shape_feature(): tail_shape")
-  profile$short_feature <- ggchord_match_choice(profile$short_feature %||% "shrink",
-    c("shrink", "block", "error"), "shape_feature(): short_feature")
   if (name == "prototype") {
-    name <- switch(paste(profile$body_shape, profile$head_shape, profile$tail_shape),
-      "block none none" = "block", "line none none" = "prototype",
-      "block triangle none" = "arrow", "line triangle none" = "arrow_arc",
-      "none triangle none" = "arrow_triangle", "block triangle notch" = "chevron",
-      "line cap cap" = "capped_line", "none diamond none" = "diamond",
-      "none circle none" = "point", "line circle none" = "lollipop",
-      "tick none none" = "tick", "cut none none" = "cut", "prototype")
+    body <- ggchord_match_choice(options$body_shape %||% "block",
+      c("block", "line", "none", "tick", "cut"), "shape_feature(): body_shape")
+    ends <- c("none", "triangle", "cap", "notch")
+    head <- ggchord_match_choice(options$head_shape %||% "none", c(ends, "circle", "diamond"),
+      "shape_feature(): head_shape")
+    tail <- ggchord_match_choice(options$tail_shape %||% "none", ends, "shape_feature(): tail_shape")
+    preset <- match(paste(body, head, tail), ggchord_feature_topologies)
+    if (!is.na(preset)) {
+      name <- names(ggchord_feature_presets)[preset]
+      profile <- ggchord_feature_presets[[preset]]
+    } else {
+      if (!body %in% c("block", "line") || !head %in% ends)
+        ggchord_stop("shape_feature(): use an admissible body, head and tail combination")
+      profile <- ggchord_feature_preset(body, head, tail)
+    }
+  } else {
+    profile <- ggchord_feature_presets[[name]]
+    if (is.null(profile)) {
+      if (length(options)) ggchord_stop("shape_feature(): unknown preset ", name)
+      return(list(name = name))
+    }
+    if (length(topology))
+      ggchord_stop("shape_feature(): use the prototype to configure the body, head or tail shape")
   }
-  anchored <- name %in% c(ggchord_midpoint_shapes, "cut")
-  if (!anchored && (profile$body_shape %in% c("tick", "cut") ||
-      profile$head_shape %in% c("circle", "diamond") ||
-      (profile$body_shape == "none" &&
-        !(profile$head_shape == "triangle" && profile$tail_shape == "none"))))
-    ggchord_stop("shape_feature(): use an admissible body, head and tail combination")
-  allowed <- c(topology)
-  if (profile$body_shape != "none")
-    allowed <- c(allowed, "body_width", "body_fill", "body_colour")
-  if (profile$head_shape != "none")
-    allowed <- c(allowed, "head_length", "head_width", "head_fill", "head_colour")
-  if (profile$tail_shape != "none")
-    allowed <- c(allowed, "tail_length", "tail_width", "tail_fill", "tail_colour")
-  if (profile$head_shape == "cap" || profile$tail_shape == "cap")
-    allowed <- c(allowed, "cap_length", "cap_width")
-  if (profile$body_shape != "none" &&
-      (profile$head_shape != "none" || profile$tail_shape != "none"))
-    allowed <- c(allowed, "short_feature")
-  if (name == "arrow_flush") allowed <- setdiff(allowed, "head_width")
-  if (profile$body_shape == "none") allowed <- setdiff(allowed, "head_length")
-  if (profile$head_shape == "notch") allowed <- setdiff(allowed, "head_width")
-  if (profile$tail_shape == "notch") allowed <- setdiff(allowed, "tail_width")
-  if (anchored) {
-    allowed <- c(topology, switch(name,
-      diamond = , point = c("head_width", "head_fill", "head_colour"),
-      lollipop = c("body_width", "body_colour", "head_width", "head_fill", "head_colour"),
-      tick = , cut = c("body_width", "body_colour")))
-  }
-  invalid <- setdiff(names(options), allowed)
+  invalid <- setdiff(names(options), c(topology, profile$parameters))
   if (length(invalid))
     ggchord_stop("shape_feature(): ", invalid[1L], " does not apply to this profile")
+  profile[names(options)] <- options
+  profile$short_feature <- ggchord_match_choice(profile$short_feature %||% "shrink",
+    c("shrink", "block", "error"), "shape_feature(): short_feature")
   for (end in c("head", "tail")) {
     if (profile[[paste0(end, "_shape")]] != "cap") next
     for (dimension in c("length", "width")) {
@@ -260,7 +227,7 @@ ggchord_resolve_feature_profile <- function(name, options = list()) {
   active <- setdiff(names(options), topology)
   changes_parts <- if (name %in% c("arrow", "arrow_flush"))
     setdiff(active, c("head_length", "head_width", "short_feature")) else active
-  profile$components <- !anchored && (identical(name, "prototype") ||
+  profile$components <- profile$anchor == "span" && (identical(name, "prototype") ||
     (name != "block" && length(changes_parts) > 0L))
   profile$name <- name
   profile

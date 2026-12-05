@@ -2609,7 +2609,7 @@
   {
     "api": "geom_restriction_site",
     "parameter": "shape",
-    "default": "\"cut\"",
+    "default": "\"tick\"",
     "type": "Type, units and accepted forms: see this API argument contract at right",
     "constraint": "Preset name or shape_feature() specification. A fixed shape takes priority over its mapping.",
     "source": "man/geom_restriction_site.Rd",
@@ -10331,9 +10331,9 @@
   {
     "api": "shape_feature",
     "parameter": "name",
-    "default": "",
+    "default": "\"prototype\"",
     "type": "Type, units and accepted forms: see this API argument contract at right",
-    "constraint": "\"prototype\" or a preset supported by geom_feature() or geom_site().",
+    "constraint": "Select the starting configuration. The default, \"prototype\", starts with a flat-ended block and lets you choose its body, head and tail. A named preset supplies those parts and accepts adjustments to their dimensions and styles. See Details for the supported locations.",
     "source": "man/shape_feature.Rd",
     "requiredness": "see API contract; not inferred from formals",
     "type_source": "canonical Rd argument contract",

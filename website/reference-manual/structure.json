@@ -6567,7 +6567,7 @@
       ]
     },
     "shape_feature": {
-      "usage": "shape_feature(\n  name,\n  head_length = NULL,\n  head_width = NULL,\n  short_feature = NULL,\n  body_width = NULL,\n  body_fill = NULL,\n  body_colour = NULL,\n  body_shape = NULL,\n  head_shape = NULL,\n  tail_shape = NULL,\n  tail_length = NULL,\n  tail_width = NULL,\n  cap_length = NULL,\n  cap_width = NULL,\n  head_fill = NULL,\n  head_colour = NULL,\n  tail_fill = NULL,\n  tail_colour = NULL\n)",
+      "usage": "shape_feature(\n  name = \"prototype\",\n  head_length = NULL,\n  head_width = NULL,\n  short_feature = NULL,\n  body_width = NULL,\n  body_fill = NULL,\n  body_colour = NULL,\n  body_shape = NULL,\n  head_shape = NULL,\n  tail_shape = NULL,\n  tail_length = NULL,\n  tail_width = NULL,\n  cap_length = NULL,\n  cap_width = NULL,\n  head_fill = NULL,\n  head_colour = NULL,\n  tail_fill = NULL,\n  tail_colour = NULL\n)",
       "arguments": [
         [
           "name"
@@ -6615,7 +6615,7 @@
         ]
       ],
       "roles": [],
-      "examples": "mark <- data.frame(accver = \"A\", start = 25, end = 65, strand = \"+\")\nggchord(one_seq) + geom_seq() +\n  geom_feature(data = mark, shape = shape_feature(\"arrow\", head_length = 3), thickness = 4) +\n  coord_collinear()\n\nshapes <- c(\"block\", \"arrow\", \"arrow_flush\", \"arrow_triangle\", \"diamond\",\n            \"capped_line\", \"arrow_arc\", \"chevron\", \"lollipop\", \"point\", \"tick\")\nreference <- data.frame(accver = \"A\", length = 1100)\nstarts <- seq(15, 1015, by = 100)\nmarks <- data.frame(accver = \"A\", start = starts, end = starts + 65,\n                    strand = \"+\", glyph = factor(shapes, levels = shapes))\nprofiles <- setNames(shapes, shapes)\nmarks[c(\"start\", \"end\", \"glyph\")]\n\ngallery <- ggchord(reference) + geom_seq() +\n  geom_feature(aes(shape = glyph), data = marks, thickness = 3, position = position_feature_offset(5)) +\n  scale_shape_manual(values = profiles) + scale_seq_continuous(guide = \"none\")\ngallery + coord_collinear()\ngallery + coord_circular(fit = \"labels\")",
+      "examples": "reference <- data.frame(accver = \"A\", length = 120L, topology = \"circular\")\ncaps <- shape_feature(\n  body_shape = \"line\", head_shape = \"cap\", tail_shape = \"cap\",\n  body_width = 0.6, cap_length = 2, cap_width = 4.5,\n  head_fill = \"#D78148\", tail_fill = \"#569ACA\"\n)\npreset <- shape_feature(\n  \"capped_line\", body_width = 0.6, cap_length = 2, cap_width = 4.5,\n  head_fill = \"#D78148\", tail_fill = \"#569ACA\"\n)\nnotched <- shape_feature(\n  body_shape = \"block\", head_shape = \"cap\", tail_shape = \"notch\",\n  body_fill = \"#80BAB3\", head_fill = \"#D78148\",\n  cap_length = 2, cap_width = 4.5, tail_length = 2\n)\nprofiles <- c(Prototype = caps, Preset = preset, \"Cap and notch\" = notched)\nmarks <- data.frame(\n  accver = \"A\", start = seq(5, 105, by = 20), end = seq(19, 119, by = 20),\n  strand = rep(c(\"+\", \"-\"), 3), form = rep(names(profiles), each = 2)\n)\nprofile_map <- ggchord(reference) +\n  geom_seq(geometry = \"line\", colour = \"#899799\", show.legend = FALSE) +\n  geom_feature(aes(shape = form), data = marks, thickness = 3.5,\n    position = position_feature_offset(5)) +\n  scale_shape_manual(name = \"Construction\", values = profiles, breaks = names(profiles)) +\n  theme(legend.position = \"bottom\")\nprofile_map + coord_collinear()\nprofile_map + coord_circular()\n\nblock <- shape_feature(\"block\", body_width = 4, body_fill = \"#79BAB4\")\ninterval <- data.frame(accver = \"A\", start = 12L, end = 39L, kind = \"Interval\")\nsite <- data.frame(accver = \"A\", pos = 54L, kind = \"Site\")\ncut <- data.frame(accver = \"A\", pos = 90L, cut_top = 90L, cut_bottom = 108L, kind = \"Cut\")\nblock_map <- ggchord(reference) +\n  geom_seq(geometry = \"line\", colour = \"#899799\", show.legend = FALSE) +\n  geom_feature(aes(shape = kind), data = interval, location = \"interval\") +\n  geom_feature(aes(shape = kind), data = site, location = \"site\") +\n  geom_feature(aes(shape = kind), data = cut, location = \"cut\") +\n  scale_shape_manual(\n    name = \"Location\", values = c(Interval = block, Site = block, Cut = block),\n    breaks = c(\"Interval\", \"Site\", \"Cut\")\n  ) +\n  theme(legend.position = \"bottom\")\nblock_map + coord_collinear()\nblock_map + coord_circular()\n\nshapes <- c(\n  {{interval-presets}}\n)\nstarts <- seq(4, by = 10, length.out = length(shapes))\nintervals <- data.frame(\n  accver = \"A\", start = starts, end = starts + 7, strand = \"+\",\n  glyph = factor(shapes, levels = shapes)\n)\ngallery <- ggchord(reference) +\n  geom_seq(geometry = \"line\", colour = \"#899799\", show.legend = FALSE) +\n  geom_feature(aes(shape = glyph), data = intervals, thickness = 3,\n    position = position_feature_offset(5)) +\n  scale_shape_manual(\n    name = NULL, values = stats::setNames(shapes, shapes),\n    guide = guide_legend(nrow = 2, byrow = TRUE)\n  ) +\n  theme(legend.position = \"bottom\")\ngallery + coord_collinear()\ngallery + coord_circular()",
       "related": [
         "geom_feature",
         "geom_gene",
@@ -6623,7 +6623,7 @@
       ],
       "native": false,
       "defaults": {
-        "name": "",
+        "name": "\"prototype\"",
         "head_length": "NULL",
         "head_width": "NULL",
         "short_feature": "NULL",
@@ -6642,9 +6642,6 @@
         "tail_fill": "NULL",
         "tail_colour": "NULL"
       },
-      "example_fixtures": [
-        "one_seq"
-      ],
       "example_packages": [
         "ggplot2"
       ]
@@ -7552,7 +7549,8 @@
       "featured_examples": [
         "geom_feature",
         "geom_site",
-        "geom_restriction_site"
+        "geom_restriction_site",
+        "shape_feature"
       ],
       "member_rules": {
         "geom_feature": [

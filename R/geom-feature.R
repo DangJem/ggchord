@@ -139,13 +139,6 @@ ggchord_feature_data <- function(data, fixed_shape = "block",
   out
 }
 
-ggchord_feature_shapes <- c(
-  "block", "arrow", "arrow_flush", "arrow_triangle", "diamond", "capped_line",
-  "arrow_arc", "chevron", "lollipop", "point", "tick", "prototype"
-)
-
-ggchord_feature_heads <- c("arrow", "arrow_flush", "arrow_triangle", "arrow_arc")
-
 # Convert absolute device units without opening a graphics device. Keep the
 # names in a flexible parameter so layout can resolve them against instances.
 ggchord_physical_mm <- function(value, caller, nonnegative = FALSE) {

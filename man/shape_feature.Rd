@@ -5,7 +5,7 @@
 \title{Specify feature geometry}
 \usage{
 shape_feature(
-  name,
+  name = "prototype",
   head_length = NULL,
   head_width = NULL,
   short_feature = NULL,
@@ -26,8 +26,10 @@ shape_feature(
 )
 }
 \arguments{
-\item{name}{\code{"prototype"} or a preset supported by \code{\link[=geom_feature]{geom_feature()}} or
-\code{\link[=geom_site]{geom_site()}}.}
+\item{name}{Select the starting configuration. The default, \code{"prototype"},
+starts with a flat-ended block and lets you choose its body, head and
+tail. A named preset supplies those parts and accepts adjustments to
+their dimensions and styles. See Details for the supported locations.}
 
 \item{head_length, tail_length}{Requested end length along the sequence in
 millimetres or absolute grid units. The full-span triangle uses the
@@ -69,17 +71,15 @@ argument or as a value in \code{\link[ggplot2:scale_shape_manual]{ggplot2::scale
 Specify feature geometry
 }
 \details{
-The prototype starts as a block with two flat ends. A preset
+\code{shape_feature()} starts as a block with two flat ends. A preset
 selects a predefined outline and accepts dimensions and styles for its
 active parts. Use the prototype to change the outline. The visible
 interval sets the total length. The body fills the space between both
 ends. The strand determines where the head and tail go on directional
 shapes. Legend keys show a representative sample of the same profile.
 
-\code{"arrow"} adds a shouldered triangular head. On a circular feature band
-the default head length is 1.4 times the body thickness and its width is
-1.6 times that thickness. Short intervals limit the head length, and
-explicit head dimensions take precedence over these proportions.
+\code{"arrow"} adds a shouldered triangular head. Short intervals limit its
+length. Explicit head dimensions take precedence over the default proportions.
 \code{"arrow_flush"} uses a
 head as wide as its body. \code{"arrow_triangle"} is a full-span triangle.
 \code{"arrow_arc"} pairs a narrow body with a triangular head. \code{"chevron"}
@@ -102,6 +102,27 @@ from each recorded chain boundary at a cut. On sites and cuts the
 stem extends 1.5 times the layer size. Interval stems reach the feature
 track. The layer controls placement in each location.
 }
+\section{Presets and locations}{
+
+A site uses its residue position. Intervals use their visible span or its midpoint.
+At cuts, \code{tick} chooses the top boundary when known and otherwise the bottom one.
+\code{cut} draws the known strand boundaries separately.\tabular{lllll}{
+   Preset \tab Body \tab Head \tab Tail \tab Locations \cr
+   \code{block} \tab \code{block} \tab \code{none} \tab \code{none} \tab interval, site, cut \cr
+   \code{arrow} \tab \code{block} \tab \code{triangle} \tab \code{none} \tab interval \cr
+   \code{arrow_flush} \tab \code{block} \tab \code{triangle} \tab \code{none} \tab interval \cr
+   \code{arrow_triangle} \tab \code{none} \tab \code{triangle} \tab \code{none} \tab interval \cr
+   \code{diamond} \tab \code{none} \tab \code{diamond} \tab \code{none} \tab interval, site, cut \cr
+   \code{capped_line} \tab \code{line} \tab \code{cap} \tab \code{cap} \tab interval \cr
+   \code{arrow_arc} \tab \code{line} \tab \code{triangle} \tab \code{none} \tab interval \cr
+   \code{chevron} \tab \code{block} \tab \code{triangle} \tab \code{notch} \tab interval \cr
+   \code{lollipop} \tab \code{line} \tab \code{circle} \tab \code{none} \tab interval, site, cut \cr
+   \code{point} \tab \code{none} \tab \code{circle} \tab \code{none} \tab interval, site, cut \cr
+   \code{tick} \tab \code{tick} \tab \code{none} \tab \code{none} \tab interval, site, cut \cr
+   \code{cut} \tab \code{cut} \tab \code{none} \tab \code{none} \tab cut \cr
+}
+}
+
 \examples{
 library(ggplot2)
 seqs <- data.frame(accver = "A", length = 1000, sequence_unit = "bp")
@@ -127,7 +148,7 @@ block_sites <- data.frame(accver = "A", pos = 490L, kind = "Site")
 block_cuts <- data.frame(
   accver = "A", pos = 700L, cut_top = 700L, cut_bottom = 810L, kind = "Cut"
 )
-prototype <- shape_feature("prototype",
+prototype <- shape_feature(
   body_width = 4, body_fill = "#7ABCB7", body_colour = "#235354"
 )
 
@@ -156,7 +177,7 @@ block_plot + coord_collinear() +
 block_plot + coord_circular(fit = "labels") +
   labs(title = "One block specification in circular coordinates")
 
-double_cap <- shape_feature("prototype",
+double_cap <- shape_feature(
   body_shape = "line", head_shape = "cap", tail_shape = "cap",
   body_width = 0.4, cap_length = 1, cap_width = 2, tail_width = 3,
   head_fill = "#D98245", tail_fill = "#5885B2"
@@ -167,7 +188,14 @@ ggchord(seqs) +
     position = position_feature_offset(4)) +
   coord_collinear()
 
-lollipop <- shape_feature("prototype",
+# A cap at the head and a triangle at the tail form a custom outline.
+custom <- shape_feature(head_shape = "cap", tail_shape = "triangle",
+  head_width = 3, tail_length = 2)
+ggchord(seqs) + geom_seq() +
+  geom_feature(data = intervals, shape = custom) +
+  coord_collinear()
+
+lollipop <- shape_feature(
   body_shape = "line", head_shape = "circle",
   body_width = 0.4, body_colour = "#274F80",
   head_width = 3, head_fill = "#EF9F55"

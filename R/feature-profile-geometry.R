@@ -22,16 +22,16 @@ ggchord_anchor_mark <- function(profile, location, pos, boundaries, size) {
       cut = list(glyph(pos, sort(c(0, direction * (profile$body_width %||% size) / 2)),
         "path", "body", side)))
   }
-  if (shape == "tick" && location == "cut") {
+  placement <- unname(profile$placement[[location]])
+  if (placement == "preferred_boundary") {
     i <- match(TRUE, !is.na(boundaries))
     if (!is.na(i)) return(local(boundaries[i], side = c("top", "bottom")[i]))
+    return(local(pos))
   }
-  if (shape == "cut" && all(is.na(boundaries))) {
+  if (placement != "each_boundary") return(local(pos))
+  if (profile$body_shape == "cut" && all(is.na(boundaries))) {
     return(list(glyph(pos, c(-.5, .5) * (profile$body_width %||% size), "path", "body")))
   }
-  use_boundaries <- shape == "cut" ||
-    (location == "cut" && shape %in% c("block", "diamond", "point", "lollipop"))
-  if (!use_boundaries) return(local(pos))
   available <- which(!is.na(boundaries))
   unlist(lapply(available, function(i) {
     local(boundaries[i], c(1, -1)[i], c("top", "bottom")[i])
@@ -74,7 +74,7 @@ ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
   shape_length <- function(side) {
     kind <- ends[[side]]
     if (kind == "none") return(0)
-    if (profile$body_shape == "none")
+    if (profile$length_rule == "span")
       return(if (bidirectional && all(ends == "triangle")) span / 2 else span)
     requested <- profile[[paste0(roles[[side]], "_length")]]
     if (!is.null(requested)) return(requested * along_metric / radius)
@@ -88,7 +88,7 @@ ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
   }
   shape_width <- function(side) {
     kind <- ends[[side]]
-    if (kind %in% c("none", "notch") || profile$name == "arrow_flush") return(body_width)
+    if (kind %in% c("none", "notch") || profile$width_rule == "body") return(body_width)
     requested <- profile[[paste0(roles[[side]], "_width")]]
     if (!is.null(requested)) return(requested * normal_metric)
     if (kind == "cap") return(max(nominal_width * .48, body_width * 1.3))
@@ -99,7 +99,7 @@ ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
   lengths <- vapply(names(ends), shape_length, numeric(1))
   widths <- vapply(names(ends), shape_width, numeric(1))
   total <- sum(lengths)
-  if (profile$body_shape != "none" && total >= span && total > 0) {
+  if (profile$length_rule != "span" && total >= span && total > 0) {
     if (profile$short_feature == "error")
       ggchord_stop("geom_feature(): visible interval is too short for the configured ends")
     if (profile$short_feature == "block") return(as_block())
@@ -109,7 +109,7 @@ ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
     lengths <- pmin(lengths, span * if (bidirectional) .225 else .45)
   }
   limits <- c(0, lengths[["tail"]], span - lengths[["head"]], span)
-  if (profile$body_shape == "none") limits[3L] <- limits[2L]
+  if (profile$length_rule == "span") limits[3L] <- limits[2L]
   wrap <- function(xy, part = "body", paint = "full") {
     list(angle = a_start + sign(a_end - a_start) * xy[, 1L],
       radius = r0 + xy[, 2L], part = part, paint = paint)

@@ -1,9 +1,5 @@
-ggchord_site_shapes <- c("tick", "point", "diamond", "lollipop", "block")
-ggchord_site_filled_shapes <- c("point", "diamond", "lollipop", "block")
-
 ggchord_site_location_shapes <- function(location) {
-  if (identical(location, "cut")) c("tick", "cut", "block", "diamond", "point", "lollipop") else
-    ggchord_site_shapes
+  if (identical(location, "cut")) ggchord_shapes_at("cut") else ggchord_site_shapes
 }
 
 ggchord_site_key_spec <- function(data, params) {

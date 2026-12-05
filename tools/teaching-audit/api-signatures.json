@@ -736,7 +736,7 @@
     "parameters": {
       "mapping": "NULL",
       "data": "NULL",
-      "shape": "\"cut\"",
+      "shape": "\"tick\"",
       "size": "2",
       "stat": "\"identity\"",
       "position": "ggplot2::waiver()",
@@ -1916,7 +1916,7 @@
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "name": "",
+      "name": "\"prototype\"",
       "head_length": "NULL",
       "head_width": "NULL",
       "short_feature": "NULL",
