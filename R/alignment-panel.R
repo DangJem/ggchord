@@ -109,7 +109,7 @@ ggchord_alignment_layout <- function(built, data) {
   if (inherits(coord, "CoordAlignment") && !is.null(coord$line_width)) {
     params <- built$layout$coord_params
     display <- ggchord_residue_wrap(data$col, data$accver, coord$line_width,
-      params$origin, params$last, params$ids)
+      params$origin, params$last, params$row_levels)
     data$display_column <- display$column
     data$display_row <- as.character(display$row)
   }

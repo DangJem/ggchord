@@ -36,14 +36,16 @@ CoordAlignment <- ggproto("CoordAlignment", ggplot2::CoordCartesian,
     if (!length(rows)) ggchord_stop("coord_alignment(): wrapping needs col and accver")
     if (all(c("col", "accver") %in% names(data[[1L]])) && nrow(data[[1L]])) rows <- data[1L]
     columns <- unlist(lapply(rows, "[[", "col"), use.names = FALSE)
-    ids <- unique(unlist(lapply(rows, function(d) as.character(d$accver)), use.names = FALSE))
-    list(origin = min(columns), last = max(columns), ids = ids, width = self$line_width)
+    ids <- unlist(lapply(rows, function(d) as.character(d$accver)), use.names = FALSE)
+    grid <- ggchord_residue_wrap(columns, ids, self$line_width)
+    list(origin = min(columns), last = max(columns), width = self$line_width,
+      row_levels = levels(grid$row))
   },
   setup_data = function(data, params) {
     if (is.null(params$width)) return(data)
     lapply(data, function(d) {
-      if (nrow(d) && all(c("col", "accver") %in% names(d))) {
-        display <- ggchord_residue_wrap(d$col, d$accver, params$width, params$origin, params$last, params$ids)
+      if (all(c("col", "accver") %in% names(d))) {
+        display <- ggchord_residue_wrap(d$col, d$accver, params$width, params$origin, params$last, params$row_levels)
         d$display_col <- display$column
         d$display_row <- display$row
       }

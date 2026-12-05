@@ -413,6 +413,15 @@ ggplot_build.ggchord_alignment_plot <- function(plot, ...) {
     if (is.null(plot$labels$x))
       plot <- plot + labs(x = if (wrapped) "Column within line" else "Alignment column")
     if (wrapped) {
+      # Subset layers must train the same ordered rows as the full grid.
+      y_scale <- plot$scales$get_scales("y")
+      if (is.null(y_scale)) {
+        plot <- plot + ggplot2::scale_y_discrete(drop = FALSE)
+      } else if (y_scale$is_discrete()) {
+        plot$scales <- plot$scales$clone()
+        y_scale <- plot$scales$get_scales("y")
+        y_scale$drop <- FALSE
+      }
       plot$mapping <- ggchord_alignment_mappings(plot$mapping)
       plot$layers <- lapply(plot$layers, function(layer)
         ggproto(NULL, layer, mapping = ggchord_alignment_mappings(layer$mapping)))
