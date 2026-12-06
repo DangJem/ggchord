@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Audit the actual local handbook, displayed examples, images, native help and historical URLs."""
 import argparse
+import copy
 import hashlib
 import json
 import re
@@ -76,6 +77,15 @@ def styled(elem, css, tag=None):
 def numbered_link(anchor):
     if anchor is None:
         return '', ''
+    # A function name is split at underscores using wbr. HTML serializers
+    # may indent the span children; that whitespace is not part of the name.
+    anchor = copy.deepcopy(anchor)
+    for token in styled(anchor, 'nav-token'):
+        for node in token.iter():
+            if node.text:
+                node.text = re.sub(r'\s+', '', node.text)
+            if node is not token and node.tail:
+                node.tail = re.sub(r'\s+', '', node.tail)
     number = text(anchor.find('./span[@class="rail-number"]')).strip()
     return number, text(anchor).strip().removeprefix(number).strip()
 

@@ -1,0 +1,79 @@
+name: Deploy reviewed website
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Documentation run containing the completed website'
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - uses: r-lib/actions/setup-r@v2
+      - name: Install inventory dependency
+        run: Rscript --vanilla -e 'install.packages("jsonlite", repos = "https://cloud.r-project.org")'
+      - name: Check source and rendering provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_RUN: ${{ inputs.run_id }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, subprocess
+          run = json.loads(subprocess.check_output(['gh', 'api',
+              'repos/' + os.environ['GH_REPO'] + '/actions/runs/' + os.environ['SOURCE_RUN']]))
+          assert run['path'] == '.github/workflows/documentation.yaml'
+          assert run['status'] == 'completed'
+          source = run['head_sha']
+          subprocess.run(['git', 'merge-base', '--is-ancestor', source, 'HEAD'], check=True)
+          changed = subprocess.check_output(['git', 'diff', '--name-only', source, 'HEAD'], text=True).splitlines()
+          allowed = {'tools/site-audit/check-built.py', '.github/workflows/deploy-reviewed-site.yaml'}
+          assert set(changed) <= allowed, 'Rendering sources changed: ' + str(set(changed) - allowed)
+          open('artifact-source.txt', 'w').write(source)
+          PYTHON
+          python3 tools/check-documentation.py --source-only
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-preview
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: reviewed
+      - name: Locate and verify the completed website
+        run: |
+          python3 - <<'PYTHON'
+          import json, pathlib, shutil
+          candidates = list(pathlib.Path('reviewed').rglob('build-manifest.json'))
+          assert len(candidates) == 1
+          site = candidates[0].parent
+          manifest = json.loads(candidates[0].read_text())
+          assert manifest['source_commit'] == pathlib.Path('artifact-source.txt').read_text()
+          shutil.move(str(site), '.site')
+          PYTHON
+          python3 tools/site-audit/check-built.py --site .site --report .site/static-audit.json
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .site/
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment
