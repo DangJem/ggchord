@@ -2,22 +2,22 @@ By the end of this page you will have a figure you can open outside R. It has tw
 
 <a id="requirements"></a>
 
-## Use the development version {#requirements}
+## Install the beta {#requirements}
 
-Start a fresh R session. This manual uses ggchord 0.50.0 with R 4.1.0 or later and ggplot2 4.0.0 or later. If ggchord is already installed, check which version R will load.
+Start a fresh R session. This manual uses ggchord v0.50.0-beta.1 with R 4.1.0 or later and ggplot2 4.0.0 or later. If ggchord is already installed, check which version R will load.
 
 ```{.r}
 packageVersion("ggchord")
 ```
 
-If 0.50.0 is already installed, continue to the first figure. Otherwise install the development branch with the commands below. In a new R session check that the reported ggchord version is 0.50.0.
+If R reports 0.49.9001, continue to the first figure. Otherwise install the GitHub tag below and check again in a fresh session. R package versions use numeric fields, so the beta reports 0.49.9001.
 
 ```{.r}
 install.packages("remotes")
-remotes::install_github("DangJem/ggchord", ref = "v0.50.0", dependencies = NA, upgrade = "never")
+remotes::install_github("DangJem/ggchord", ref = "v0.50.0-beta.1", dependencies = NA, upgrade = "never")
 ```
 
-If you already have a local checkout of the 0.50.0 branch, run `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)` from its package directory.
+If you already have a local checkout of the beta, run `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)` from its package directory.
 
 The first figure only loads `ggchord`. Some later lessons use `library(dplyr)` to select or group rows. If R reports that dplyr is missing on one of those pages, run `install.packages("dplyr")` once, then rerun that example. Each complete example lists the packages it uses at the top.
 

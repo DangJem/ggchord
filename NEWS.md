@@ -1,4 +1,4 @@
-# ggchord 0.50.0 (development)
+# ggchord 0.49.9001 (v0.50.0-beta.1)
 
 - Ribbon keys have a wider fill and a gentler S curve, making translucent
   colours clearer in Fusion and in composite keys. Primer arrowheads and

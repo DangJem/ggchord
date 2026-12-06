@@ -30,6 +30,6 @@ Read the CDS names along the outside of the columns, then follow one ribbon acro
 
 ## Complete code and figure {#map}
 
-Run the complete code in a fresh R session with ggchord 0.50.0. The figure shown below uses a 10 × 16 in canvas at 144 dpi.
+Run the complete code in a fresh R session with ggchord v0.50.0-beta.1. The figure shown below uses a 10 × 16 in canvas at 144 dpi.
 
 {{example:case-sankey}}

@@ -2,22 +2,22 @@
 
 <a id="requirements"></a>
 
-## 使用开发版 {#requirements}
+## 安装测试版 {#requirements}
 
-打开新的 R 会话。本手册使用 ggchord 0.50.0，要求 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。若已安装 ggchord，先查清当前 R 会载入的版本。
+打开新的 R 会话。本手册使用 ggchord v0.50.0-beta.1，要求 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。若已安装 ggchord，先查清当前 R 会载入的版本。
 
 ```{.r}
 packageVersion("ggchord")
 ```
 
-若已安装 0.50.0，可直接绘制第一张图。否则，用下列命令从开发分支安装。新开 R 会话，确认查询得到的 ggchord 版本为 0.50.0。
+如果 R 显示 0.49.9001，可直接绘制第一张图。否则按下列 GitHub 标签安装，然后在新会话中再次查询。R 包版本采用数字字段，因此此测试版报告为 0.49.9001。
 
 ```{.r}
 install.packages("remotes")
-remotes::install_github("DangJem/ggchord", ref = "v0.50.0", dependencies = NA, upgrade = "never")
+remotes::install_github("DangJem/ggchord", ref = "v0.50.0-beta.1", dependencies = NA, upgrade = "never")
 ```
 
-若本机已有 0.50.0 分支，也可在其包目录内运行 `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)`。
+若本机已有此测试版的本地检出，也可在其包目录内运行 `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)`。
 
 第一张图只需载入 `ggchord`。后面的部分课程会用 `library(dplyr)` 挑选或分组记录。如果读到这些课程时 R 提示没有 dplyr，先运行一次 `install.packages("dplyr")`，再运行该示例。每个完整示例都会在开头载入它用到的包。
 

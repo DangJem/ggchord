@@ -59,7 +59,7 @@ Colour is a separate choice. Suppose each match has a reported percentage of ide
 
 **Which letters are actually there?** Knowing the endpoints of our ribbon will never tell you the letter at A's position 23. Reading it takes the sequence itself. Reading two sequences together, column by column, also takes an alignment showing where gaps fall. By the 0.27.1 release, Fusion could connect an overview and a detail by a source interval. The 0.28 series added character windows you could magnify. In the [six-panel example](case-fusion.md), follow a ribbon in the four parallel rows to a pair of neighbourhoods, then follow one gene to a panel showing 60 bases. You can trace each letter back to its place on the original ruler.
 
-This handbook follows the API on the **0.50.0 development branch**. Version 0.29.0 was the last GitHub release with the earlier API. If you are reading an older analysis, the [version guide](migration.md) will help you find its documentation. The [release notes](../../NEWS.md) give the full history.
+This handbook follows the **v0.50.0-beta.1** API. Version 0.29.0 was the last GitHub release with the earlier API. If you are reading an older analysis, the [version guide](migration.md) will help you find its documentation. The [release notes](../../NEWS.md) give the full history.
 
 ## Where to pick up the story {#questions}
 

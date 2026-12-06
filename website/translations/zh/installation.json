@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b667287c210a527b94435698944f02d46a856079582cc38f9281d63bee1bf4ad",
+  "source_sha256": "6f7f62ba4677bb44a0f0f092b63a78c8a14924e21dd87db9d39e5ff6654c4d44",
   "blocks": {
     "0": {
       "source_sha256": "b2b9279fb75402ebb45aca682cb11d4ffd8601f824bec5f23f18502cf5dc9e2a",
@@ -7,24 +7,24 @@
       "translation": "完成这一页，你就能得到一幅可以在 R 之外打开的图。图上有两段弧，各代表一条序列；一条带子连接两条序列中相互匹配的部分。我们把序列长度和匹配的位置直接写在代码里。即使你从没读过比对文件，也可以对着图找到每个数字指的是哪里。\n"
     },
     "2": {
-      "source_sha256": "09c334d7ce18ee7829bf67671e9909647bf05f6cd54c24164612c8c9f7b8cb32",
+      "source_sha256": "18c1d50919700890dd7ba88f215b85302e82a310adfb25114c5ad32849a5d18b",
       "status": "reviewed",
-      "translation": "## 使用开发版 {#requirements}\n"
+      "translation": "## 安装测试版 {#requirements}\n"
     },
     "3": {
-      "source_sha256": "9d8bdbc348d9b8cf6b62a2304c5438f4157721d367d0e8b3d3dbbea754a652e5",
+      "source_sha256": "112c9759de77ed042b11cc3dc23a619298d1a7471a6dd941912f523ece618460",
       "status": "reviewed",
-      "translation": "打开新的 R 会话。本手册使用 ggchord 0.50.0，要求 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。若已安装 ggchord，先查清当前 R 会载入的版本。\n"
+      "translation": "打开新的 R 会话。本手册使用 ggchord v0.50.0-beta.1，要求 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。若已安装 ggchord，先查清当前 R 会载入的版本。\n"
     },
     "5": {
-      "source_sha256": "512ef84075117a573d85b0b19d3e942b10fe0a18a54d619bbddaabce3a4f0268",
+      "source_sha256": "4412906b3a3eb1ff407d7e9a2295953dc4dd9c7d5fd141b8905e715124cc7dfb",
       "status": "reviewed",
-      "translation": "若已安装 0.50.0，可直接绘制第一张图。否则，用下列命令从开发分支安装。新开 R 会话，确认查询得到的 ggchord 版本为 0.50.0。\n"
+      "translation": "如果 R 显示 0.49.9001，可直接绘制第一张图。否则按下列 GitHub 标签安装，然后在新会话中再次查询。R 包版本采用数字字段，因此此测试版报告为 0.49.9001。\n"
     },
     "7": {
-      "source_sha256": "396e4b983f6e01568bf52ca79d34c0184790c535125d74f3ac87d540b1235aa8",
+      "source_sha256": "a7590fa48fcbe9b2b87c8c820ae527ffd38cc4156b0ba2bd1c977404a94d4643",
       "status": "reviewed",
-      "translation": "若本机已有 0.50.0 分支，也可在其包目录内运行 `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)`。\n"
+      "translation": "若本机已有此测试版的本地检出，也可在其包目录内运行 `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)`。\n"
     },
     "8": {
       "source_sha256": "cce80b40f1c32bf9a5f77099ecf6d691c872476cb41296f79011f7b23f61a8f9",

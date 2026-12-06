@@ -10,7 +10,7 @@
 用 R 比较序列，从基因组总览一直读到局部的碱基。ggchord 按序列位置绘制基因、比对连带和定量轨道。同一段区间可以在弦图、平行排列的序列或放大的局部图中找到。
 
 > [!IMPORTANT]
-> 本页和下方教程使用**开发版 v0.50.0 的 API**。运行示例前，请先[安装开发分支](#installation)。[GitHub 正式版 v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) 和 [CRAN 版 v0.28.2](https://CRAN.R-project.org/package=ggchord) 使用早期绘图接口。已上线的网站对应 v0.28.2。
+> 本页和下方教程使用 **v0.50.0-beta.1 的 API**。运行示例前，请先[安装测试版](#installation)。[GitHub 正式版 v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)和 [CRAN 版 v0.28.2](https://CRAN.R-project.org/package=ggchord)使用早期绘图接口。
 
 [绘制第一张图](#quick-start) · [开发版教程](vignettes/ggchord_guide_hans.Rmd) · [已上线的网站（v0.28.2）](https://dangjem.github.io/ggchord/)
 
@@ -73,11 +73,11 @@
 <a id="installation"></a>
 ### 安装
 
-这些示例需要 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。从 GitHub 安装 v0.50.0 分支后，开启新的 R 会话。
+这些示例需要 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。从 GitHub 安装 v0.50.0-beta.1 标签后，开启新的 R 会话。R 报告的数字包版本为 0.49.9001。
 
 ```r
 install.packages("remotes")
-remotes::install_github("DangJem/ggchord", ref = "v0.50.0", upgrade = "never")
+remotes::install_github("DangJem/ggchord", ref = "v0.50.0-beta.1", upgrade = "never")
 ```
 
 如果已经下载了这个分支，在仓库根目录运行 `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)` 即可。在新会话中用 `packageVersion("ggchord")` 核对版本。

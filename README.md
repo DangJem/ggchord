@@ -10,7 +10,7 @@
 Draw sequence comparisons in R and follow a region from a whole genome down to its letters. ggchord places genes, alignment ribbons and quantitative tracks on sequence coordinates. You can follow the same interval in a chord diagram, on parallel rows or in a magnified detail.
 
 > [!IMPORTANT]
-> This README and the tutorial linked below use the **v0.50.0 development API**. To run the examples, [install the development branch](#installation). The [v0.29.0 GitHub release](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) and [v0.28.2 on CRAN](https://CRAN.R-project.org/package=ggchord) use the earlier plotting API. The published website documents v0.28.2.
+> This README and the tutorial linked below use the **v0.50.0-beta.1 API**. To run the examples, [install the beta](#installation). The [v0.29.0 GitHub release](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) and [v0.28.2 on CRAN](https://CRAN.R-project.org/package=ggchord) use the earlier plotting API.
 
 [Draw a first plot](#quick-start) · [Development tutorial](vignettes/ggchord_vignette.Rmd) · [Published website (v0.28.2)](https://dangjem.github.io/ggchord/)
 
@@ -73,11 +73,11 @@ Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the fo
 <a id="installation"></a>
 ### Installation
 
-The examples require R 4.1.0 or later and ggplot2 4.0.0 or later. Install the v0.50.0 branch from GitHub, then start a fresh R session.
+The examples require R 4.1.0 or later and ggplot2 4.0.0 or later. Install the v0.50.0-beta.1 tag from GitHub, then start a fresh R session. R reports the numeric package version 0.49.9001.
 
 ```r
 install.packages("remotes")
-remotes::install_github("DangJem/ggchord", ref = "v0.50.0", upgrade = "never")
+remotes::install_github("DangJem/ggchord", ref = "v0.50.0-beta.1", upgrade = "never")
 ```
 
 If you already have this branch checked out, run `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)` from its root. Check the version in the new session with `packageVersion("ggchord")`.

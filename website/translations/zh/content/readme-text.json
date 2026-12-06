@@ -1,5 +1,5 @@
 {
-  "source_sha256": "797e55853ecb7c45136184166d2de7593fbfd3a66751bed64fb10390d99ebad2",
+  "source_sha256": "5c5a58d976a5f5a3b199e1cd4d33827f486a53b82bd3143ebaa28b495e550459",
   "strings": {
     "title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -242,14 +242,14 @@
       "translation": "开始使用"
     },
     "install-development": {
-      "source_sha256": "60616eeca156607f1e0df4b34f5603584d66732d647b03fd4ad9edb84294fcfe",
+      "source_sha256": "c12c3984d721d6cfee918ca24611226ba630b26dca4d1c283de7dd2f6a8862a5",
       "status": "reviewed",
-      "translation": "这些示例需要 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。从 GitHub 安装 v0.50.0 分支后，开启新的 R 会话。"
+      "translation": "这些示例需要 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。从 GitHub 安装 v0.50.0-beta.1 标签后，开启新的 R 会话。R 报告的数字包版本为 0.49.9001。"
     },
     "development-status": {
-      "source_sha256": "ea58bd5b3fd45e60db7bc96da28f7b906b947b70786cb63363566e99b67f3cb8",
+      "source_sha256": "8f394aafba635bbc1c5cce888b52dcb2cc4be4f12145f8f61f5ff32dcb48a760",
       "status": "reviewed",
-      "translation": "本页和下方教程使用**开发版 v0.50.0 的 API**。运行示例前，请先[安装开发分支](#installation)。[GitHub 正式版 v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) 和 [CRAN 版 v0.28.2](https://CRAN.R-project.org/package=ggchord) 使用早期绘图接口。已上线的网站对应 v0.28.2。"
+      "translation": "本页和下方教程使用 **v0.50.0-beta.1 的 API**。运行示例前，请先[安装测试版](#installation)。[GitHub 正式版 v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)和 [CRAN 版 v0.28.2](https://CRAN.R-project.org/package=ggchord)使用早期绘图接口。"
     },
     "tutorial-path": {
       "source_sha256": "7e6f4823dc0b74cab367f8fce31577bd11e22fde392fb97f279d3dcd4126c3aa",
