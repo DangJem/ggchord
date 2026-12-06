@@ -606,7 +606,7 @@
     },
     "layout_dotplot": {
       "title": "声明 Dotplot 两条分段源轴",
-      "intro": "可分别选择序列比对点图的两条轴显示哪些参考、按什么顺序和方向排列。示例选择序列 A 作为水平查询轴，选择 B 作为垂直目标轴。`y_orientation = -1` 会反转 B 的坐标递增方向，匹配记录的原始端点仍保持不变。",
+      "intro": "可分别选择序列点阵图的两条轴显示哪些参考、按什么顺序和方向排列。示例选择序列 A 作为水平查询轴，选择 B 作为垂直目标轴。`y_orientation = -1` 会反转 B 的坐标递增方向，匹配记录的原始端点仍保持不变。",
       "arguments": [
         {
           "format": "character / NULL",
@@ -6428,7 +6428,7 @@
     "coord_collinear": "共线序列图",
     "coord_radial_synteny": "径向共线图",
     "coord_sankey": "桑基序列图",
-    "coord_dotplot": "序列比对点图",
+    "coord_dotplot": "序列点阵图",
     "coord_alignment": "比对网格坐标",
     "facet_null": "分面",
     "layout_sequences": "序列顺序、方向与窗口",

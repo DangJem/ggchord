@@ -52,7 +52,7 @@
     "en": "Locate genes, primers and cuts around a single molecule."
   },
   "dotplot": {
-    "zh": "III · 序列比对点图",
+    "zh": "III · 序列点阵图",
     "en": "III · Alignment dot plots"
   },
   "dotplot-purpose": {

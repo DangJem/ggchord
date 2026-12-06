@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | [I · 多序列关系](#multi-sequence) | 比较不同参考序列上的匹配区间与基因顺序。 | Chord · Collinear · Radial · Sankey |
 | [II · 单序列圆图](#single-sequence) | 沿一个分子的圆周查找基因、引物和切口。 | Circular |
-| [III · 序列比对点图](#alignment) | 在查询轴和目标轴上查看局部匹配的位置与方向。 | Dotplot |
+| [III · 序列点阵图](#alignment) | 在查询轴和目标轴上查看局部匹配的位置与方向。 | Dotplot |
 | [IV · 多视图组合](#composition) | 按序列名和区间，将总览与局部详图相连。 | Fusion |
 
 <a id="examples"></a>
@@ -52,7 +52,7 @@
 在 pETDuet-1 圆图上，紫色引线指向引物箭头，灰色引线与骨架外缘相接的位置就是切口边界。图中的两条 ATG 注释均为 3 bp 的短箭头。这张密集图使用 139 条酶观测。[手册中的圆图](man/figures/completeduet.png)选用其中 58 条，以较小画幅展示同一质粒。
 
 <a id="alignment"></a>
-### III · 序列比对点图
+### III · 序列点阵图
 
 <a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="相同四条参考序列的短词匹配点与局部比对线段组成的四乘四矩阵" width="460"></a>
 

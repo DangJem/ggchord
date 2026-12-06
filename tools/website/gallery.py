@@ -10,7 +10,7 @@ GROUPS = {
     'chord': ('弦图', 'Chord diagrams', ['showcasechord']),
     'collinear': ('共线性图', 'Collinear maps', ['showcasecollinear']),
     'circular': ('单序列圆图', 'Single-sequence maps', ['firstcircle', 'showcaseplasmid']),
-    'dotplot': ('序列比对点图', 'Alignment dotplots', ['viewdotplot']),
+    'dotplot': ('序列点阵图', 'Alignment dotplots', ['viewdotplot']),
     'radial_synteny': ('径向共线性图', 'Radial synteny', ['viewradial']),
     'sankey': ('双列区间关系图', 'Sankey diagrams', ['foundationsankey']),
     'fusion': ('多视图组合', 'Multi-view compositions', ['fusionview']),

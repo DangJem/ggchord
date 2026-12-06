@@ -69,7 +69,7 @@
     "dotplot": {
       "source_sha256": "78c8074a98023689a79bd389ae0827a10bb2dee0be6dd77131f7241996cdea1e",
       "status": "reviewed",
-      "translation": "III · 序列比对点图"
+      "translation": "III · 序列点阵图"
     },
     "dotplot-purpose": {
       "source_sha256": "0ae13287c1c9b8bf930897e15902048a53a3a2337b825079b87972ace53cd860",

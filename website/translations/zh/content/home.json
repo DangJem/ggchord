@@ -89,7 +89,7 @@
     "modules/2/title": {
       "source_sha256": "ba6f8f110ee920a34b17d4f370dc6ff64f2a93582960c86a192b40461cff5c02",
       "status": "reviewed",
-      "translation": "序列比对点图"
+      "translation": "序列点阵图"
     },
     "modules/2/purpose": {
       "source_sha256": "6d12b209e0f8e4f6e26cbe274260967bb333edb427e7f09918baceda051df936",

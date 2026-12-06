@@ -9,7 +9,7 @@
     "2": {
       "source_sha256": "20fc36e46d61399757ce3fd7f549b64c140db9040d5b0bf5885405cb7c489bac",
       "status": "reviewed",
-      "translation": "[序列比对点图](dotplot.md)\n"
+      "translation": "[序列点阵图](dotplot.md)\n"
     }
   }
 }

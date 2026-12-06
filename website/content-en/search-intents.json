@@ -29,7 +29,7 @@
     "queries": [
       "Dotplot",
       "HSP 点图",
-      "序列比对点图",
+      "序列点阵图",
       "Sequence alignment Dotplot"
     ],
     "url": "dotplot.html",

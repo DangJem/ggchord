@@ -2,4 +2,4 @@
 
 ## 本页已迁移 {#moved}
 
-[序列比对点图](dotplot.md)
+[序列点阵图](dotplot.md)
