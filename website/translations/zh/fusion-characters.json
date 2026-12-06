@@ -1,70 +1,65 @@
 {
-  "source_sha256": "12280ab0f7354d9a70f5e3ce1e6803c2e9c87ef7aa7245fce34edc346d504431",
+  "source_sha256": "36b67e6775d7ce74d94a3490d8e6a40b057d83bf4d8c7aeb9c6dfd18a83ab0f6",
   "blocks": {
     "0": {
-      "source_sha256": "74e489d86828c8fbb879d1d190879f8ffc5d57ae52db99bd28b6b86b7176d29d",
+      "source_sha256": "a949cd6451c90fde17e32869f2765299b969e97660189be4ffae51d3a2e90e86",
       "status": "reviewed",
-      "translation": "一条比对记录可以告诉我们，两段区间相互对应。那么，在其中一条序列上，某个位置究竟是什么碱基？要回答这个问题，需要同时知道字母及其在原参考序列上的地址。我们先画出连续的 24 个碱基，再从中放大 8 个，最后核对详图里究竟该读到什么。\n"
+      "translation": "一条参考序列有几万个碱基，怎样读出其中的几个？先在全长骨架上找到目标区间，再把这段移到独立的详图里逐个读出。这里从全长 57,367 bp 的参考序列 OQ646790.1 放大到第 11,014–11,021 个碱基。\n"
     },
     "1": {
-      "source_sha256": "7fb7cfddb5626c7ce0bf78753d380f72d5c8ffbe15cad61e8a1037e810463843",
+      "source_sha256": "b60dee1bbe00be7c4e3554ab9486ab4af124049befa2b599b76b90be930bb504",
       "status": "reviewed",
-      "translation": "## 给这段序列标明出处 {#register}\n"
+      "translation": "## 读入含有实际碱基的参考序列 {#register}\n"
     },
     "2": {
-      "source_sha256": "f93b521ca1bd797b34f6f8a4503b3b7a633fa6de365d0ae2b060a6a46d7debd5",
+      "source_sha256": "21e682158e30ab90d8adad3b7b186ebb73db0a7919f3ced4af56a2340b3ddb90",
       "status": "reviewed",
-      "translation": "CDS WGH15551.1 的开头 24 个字母来自参考序列 OQ646790.1 的正链。我们用 CDS 的名字给短序列命名。来源表中，`accver` 标识这段短序列，`source_accver` 标识读出它的完整参考序列。这段序列从第 11,006 个碱基开始，而整条参考序列长 57,367 bp。[在六面板案例中查看这段 CDS](case-fusion.md#inputs)。\n"
+      "translation": "包内的 `genome_comparison_example$sequences` 保存了 OQ646790.1 的完整 DNA 序列。保留 `sequence` 列，并将字母表声明为 `\"DNA\"`，详图才能从参考序列中读出对应的碱基。下面的摘要只打印标识、长度、单位和字母表。\n"
     },
     "4": {
-      "source_sha256": "03ff689d1cf4194bccc2da4434d36e447c86ffbb71bf820fdd024d93260ebd51",
+      "source_sha256": "db2eb011989de69120c42d955554e5a610d1a5d37be8cf4b6c9007ed74429ab6",
       "status": "reviewed",
-      "translation": "先建立紧凑的比对对象。用 `alignment_cells()` 展开后就能查看每个位置。看最先打印的三格：第 1 列是 A，位于参考序列的第 11,006 个碱基；后面两个地址依次是 T 和 G。这段序列位于正链且没有空位，所以每向右移动一格，来源位置就加一。\n"
+      "translation": "如果用自己的 FASTA，可调用 [`read_fasta_lengths()`](../../man/read_fasta_lengths.Rd)，同时设置 `sequence_unit = \"bp\"` 和 `keep_sequence = TRUE`。\n"
+    },
+    "5": {
+      "source_sha256": "94b462bb9a477bc397a7009e3ee6b186e0a0e7d603ec38bd44154fa1e71d789f",
+      "status": "reviewed",
+      "translation": "## 用骨架画出全长参考序列 {#overview}\n"
     },
     "6": {
-      "source_sha256": "ca0dace0e33fdbe211b572446f231cd9f935869b312f073c1fc920d4bf2689dd",
+      "source_sha256": "c48efd2840c968a0ec4f21b0eb85d6926bb98ce9d59d2b44b47176343ef8a29c",
       "status": "reviewed",
-      "translation": "## 先画出整行字母 {#overview}\n"
+      "translation": "总览只画一条骨架和一条碱基对刻度。在这个尺度下，刻度用于判断窗口在整条参考序列中的位置。单个碱基留到详图中读。\n"
     },
-    "7": {
-      "source_sha256": "a96d60082298167a2f7a77e7abfe7cdf7a967d863d66bea1fb16712240df861c",
+    "8": {
+      "source_sha256": "ee5976dbecd7163fa40af99426fe9cd55e949cf2cdf64ff023061a8836561d48",
       "status": "reviewed",
-      "translation": "把上一步的比对对象交给 `ggchord()`。它会记下每个字母的来源位置，并用 `coord_alignment()` 排列网格。加上 `geom_alignment()` 就能画出这些格子。先读前三个字母，与上方打印的三行记录核对。横轴数字表示字母在片段中的列号。\n"
+      "translation": "## 按参考序列坐标选取短窗口 {#zoom}\n"
     },
     "9": {
-      "source_sha256": "144ea0efb7960a8dfc0e60116e57207c52e681803cbcdd331e81904442182b75",
+      "source_sha256": "3a3ce02c1b34f69b1b26d4e02b59c50da010c2daeafeba95076d33071c813496",
       "status": "reviewed",
-      "translation": "网格保留每一个比对列，包括没有来源碱基的空位。想沿骨架读字母时，在主表里写参考序列名和全长，另外把每个位置及其字母交给 `geom_residue()`，叠加在 `geom_seq()` 上。本例用两个面板展示全部 24 个位置，同时放大其中的 8 个。[查看沿圆形骨架排列碱基的示例](../../man/geom_residue.Rd)。\n"
-    },
-    "10": {
-      "source_sha256": "f2f17c2db30001cda15bb27a9df3e7448d2f016afc16f3547ddbb094c3a808e2",
-      "status": "reviewed",
-      "translation": "## 在详图中读出八个碱基 {#zoom}\n"
+      "translation": "选择 OQ646790.1 上的第 11,014 至 11,021 个碱基，首尾都算，共八个。这段窗口靠近正链 CDS WGH15551.1 的开头，该 CDS 从第 11,006 个碱基开始。把参考序列的原始标识和坐标交给 Fusion。[在六面板案例中查看同一段 CDS](case-fusion.md#inputs)。\n"
     },
     "11": {
-      "source_sha256": "322e79373a30a779aa378a93622af6175262ba67a4a0225eb945a2ed5b1ce1ab",
-      "status": "reviewed",
-      "translation": "选择参考序列上的 11,014 至 11,021 bp。首尾都算，一共 8 个碱基。第一个地址比 11,006 大 8，所以它在短序列的第 9 列，终点在第 16 列。先从数据中读出这些字母，稍后就能对照两幅图。\n"
-    },
-    "13": {
       "source_sha256": "3b8609f97c9f42c5680a0f295769e23805df0127f66e717f75b8304b15ab08bb",
       "status": "reviewed",
       "translation": "## 运行完整示例 {#complete}\n"
     },
+    "12": {
+      "source_sha256": "2390737c5c02ffd1ae2a986e621ecab630c154421834d8805274a23357d48878",
+      "status": "reviewed",
+      "translation": "`fusion_magnify_auto()` 在骨架上定位区间，再从已保存的参考序列中取出相应碱基。指定 `level = \"residue\"` 和单列布局后，详图出现在全长总览下方。连接带从略过 10,000 bp 刻度的目标区间引出。详图从左到右读作 **ATCCAAGG**。刻度标签交错排成两行，每个字母都可以对照它在参考序列上的位置。\n"
+    },
     "14": {
-      "source_sha256": "7b8ed79b1edebe2c1f4d18a1dfa6e6d160eaf8e484ae75af716c372405a6605c",
+      "source_sha256": "21e20104c1ddb0e33ba76724e07f12316b7f69b1a59c08a8c719372d6cd21d04",
       "status": "reviewed",
-      "translation": "`fusion_magnify_auto()` 按参考序列的名字和两个端点在原图中找到这个区间。`level = \"residue\"` 要求显示字母。布局设为一列，详图就排在原图下方。沿引线从上图的第 9–16 列看到下图放大的八格。下图横轴给出它们在参考序列上的位置，从左向右应读出 ATCCAAGG。两排都使用默认设置时，总览每格的宽度最多是详图对应格子的四分之三。于是，下排的字母看得更清楚，源位置也能逐个对上。\n"
+      "translation": "## 根据输入和空间选择放大层级 {#fit}\n"
     },
-    "16": {
-      "source_sha256": "993fc7bf2b8568d7e1a63216c40f020e95847f7c31ad8dd12e0917cd02ed3ed4",
+    "15": {
+      "source_sha256": "83178795cc78796a950570df1feafda8a12482729de2480b4c7b84ca71753739",
       "status": "reviewed",
-      "translation": "## 根据导出尺寸决定显示内容 {#fit}\n"
-    },
-    "17": {
-      "source_sha256": "9ccb078d5f566ce4bc7ad10cb86b74393c1c6efc1b90d83ccd6a36da1cdfc0e7",
-      "status": "reviewed",
-      "translation": "如果希望依据实际可用的空间决定显示字母还是特征，可使用 `level = \"auto\"`。如果输入只记录区间端点，光靠这两个数字无法推算中间的 DNA 字母。真实比对中还可能有空位，它占用一列，却不消耗来源序列中的碱基。[查看带空位或换行的行](residue-positions.md)，或[在六面板案例中逐层找到同一段 CDS](case-fusion.md)。\n"
+      "translation": "如果希望根据可用空间决定显示字符还是特征，可以用 `level = \"auto\"`。只有参考序列的标识和区间端点，无法得到区间内的碱基。如果起点是一份已有的比对，可[登记比对列及其来源位置](residue-positions.md)，并保留空位。要把字母直接排在骨架旁，可用 [`geom_residue()`](../../man/geom_residue.Rd)。\n"
     }
   }
 }

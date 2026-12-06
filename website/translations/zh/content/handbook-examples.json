@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ad764171a893c53ee43234e92bae96a9f36f222194352cf4e9e5df0882a016e5",
+  "source_sha256": "8e2da14bb0198ae1b5c3be64e37625a341332602e5e2a6b66652b4f90620322a",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -447,14 +447,14 @@
       "translation": "预先画好的 15–40 bp 详图，点位于 25 bp。"
     },
     "fusion-character-window/caption": {
-      "source_sha256": "43f39f2c7e96d29563aaf334299734d34e78125a4ee8722f387b3c958a9debfb",
+      "source_sha256": "d21ac1be20b9e853346bdce0c951fe4852b199e293387237fbc8b3c549c9d576",
       "status": "reviewed",
-      "translation": "详图显示 OQ646790.1 的第 11,014–11,021 个碱基，依次为 ATCCAAGG。"
+      "translation": "上图用全长 57,367 bp 的参考序列标出窗口位置。下图显示第 11,014–11,021 个碱基，依次为 ATCCAAGG。"
     },
     "fusion-character-window/steps/overview": {
-      "source_sha256": "502e6ffd03516ece0d21c37fefc23458699b7366b252b0227da9de1afdec2f3f",
+      "source_sha256": "311a993e53debfd81d0e209d2215bfc93f55a9cc742967f40b80cd84b5e5f1e6",
       "status": "reviewed",
-      "translation": "24 个实际碱基，横轴按比对列编号。"
+      "translation": "OQ646790.1 的全长骨架与碱基对刻度。"
     },
     "guide-four-views/caption": {
       "source_sha256": "dbb69a2a0c14467ed35d1afa69044636595d150e49ef0da1d4321c9ec85abe86",

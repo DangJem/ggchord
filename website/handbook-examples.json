@@ -888,16 +888,21 @@
   "fusion-character-window": {
     "kind": "plot",
     "width": 9,
-    "height": 4.5,
+    "height": 2.65,
     "dpi": 144,
     "caption": {
-      "zh": "详图显示 OQ646790.1 的第 11,014–11,021 个碱基，依次为 ATCCAAGG。",
-      "en": "The detail reads ATCCAAGG at bases 11,014–11,021 on OQ646790.1."
+      "zh": "上图用全长 57,367 bp 的参考序列标出窗口位置。下图显示第 11,014–11,021 个碱基，依次为 ATCCAAGG。",
+      "en": "The whole 57,367 bp reference above locates the window. The detail reads ATCCAAGG at bases 11,014–11,021."
     },
     "steps": {
       "overview": {
-        "zh": "24 个实际碱基，横轴按比对列编号。",
-        "en": "The 24 observed bases, numbered by alignment column."
+        "zh": "OQ646790.1 的全长骨架与碱基对刻度。",
+        "en": "The complete OQ646790.1 reference drawn as a backbone with a base-pair ruler."
+      }
+    },
+    "step_sizes": {
+      "overview": {
+        "height": 1.25
       }
     }
   },

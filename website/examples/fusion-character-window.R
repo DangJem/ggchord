@@ -1,23 +1,32 @@
 # @section source
 library(ggchord)
+library(ggplot2)
+library(dplyr)
 
-bases <- c("cds-WGH15551.1" = "ATGAGCGAATCCAAGGCCGTCTCC")
-origins <- data.frame(accver = names(bases), source_accver = "OQ646790.1",
-                      start = 11006, strand = "+", source_length = 57367)
-# @step source data origins
-
-# @section cells
-alignment <- as_ggchord_alignment(bases, alphabet = "DNA", source_data = origins)
-cells <- alignment_cells(alignment)
-# @step cells data head(cells[c("col", "letter", "pos")], 3)
+reference <- genome_comparison_example$sequences |>
+  filter(accver == "OQ646790.1") |>
+  select(accver, length, sequence_unit, sequence) |>
+  mutate(alphabet = "DNA")
+# @step source data select(reference, accver, length, sequence_unit, alphabet)
 
 # @section overview
-overview <- ggchord(alignment) + geom_alignment()
+overview <- ggchord(reference) +
+  geom_seq() +
+  coord_collinear() +
+  scale_seq_continuous(
+    breaks = c(1, 10000, 20000, 30000, 40000, 50000, reference$length),
+    minor_breaks = NULL
+  ) +
+  labs(title = reference$accver)
 # @step overview plot overview
 
 # @section window
-window <- data.frame(accver = "OQ646790.1", start = 11014, end = 11021)
-# @step window data paste(cells$letter[cells$pos %in% seq(window$start, window$end)], collapse = "")
+window <- data.frame(accver = reference$accver, start = 11014, end = 11021)
+# @step window data window
 
-fusion_magnify_auto(overview, window, level = "residue",
-                    layout = layout_fusion_grid(ncol = 1))
+fusion_magnify_auto(
+  overview, window, level = "residue",
+  layout = layout_fusion_grid(ncol = 1, heights = c(1, 1.2)),
+  detail = function(plot) plot + guides(x = guide_axis(n.dodge = 2)),
+  alpha = 0.07
+)
