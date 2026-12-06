@@ -968,13 +968,13 @@ ggchord_prepare_body_positions <- function(plot, cache) {
       unit$domain_key <- if (strategy == "feature_by_category" && s$domain == "plot") {
         settings <- position$settings
         settings$collision_scope <- NULL
-        paste(capture.output(dput(list(settings, position$physical))), collapse = "")
+        paste(utils::capture.output(dput(list(settings, position$physical))), collapse = "")
       }
       unit$partition <- ggchord_body_partition(unit, strategy, s)
       explicit_scope <- s$collision_scope
       unit$scope <- if (!is.null(explicit_scope)) paste0("explicit:", explicit_scope) else
         if (policy$scenario == "plasmid" && strategy %in% c("plasmid_inside", "plasmid_outside")) {
-          key <- paste(capture.output(dput(list(strategy, s))), collapse = "")
+          key <- paste(utils::capture.output(dput(list(strategy, s))), collapse = "")
           paste0("plasmid:", key)
         } else paste0("layer:", id)
       unit

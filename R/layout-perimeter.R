@@ -849,17 +849,17 @@ ggchord_contour_turns <- function(tasks, clearance, radius) {
       row <- routes[i, , drop = FALSE]
       ux <- tasks$direction_x[i]; uy <- tasks$direction_y[i]
       dx <- row$edge_x - row$route_x; dy <- row$edge_y - row$route_y
-      turn <- function(x) abs(atan2(ux * dy - uy * x, ux * x + uy * dy))
-      if (turn(dx) >= pi / 18) next
+      horizontal_turn <- function(x) abs(atan2(ux * dy - uy * x, ux * x + uy * dy))
+      if (horizontal_turn(dx) >= pi / 18) next
       shifts <- row$h * c(.4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6)
       trial <- row[rep(1L, length(shifts)), , drop = FALSE]
       trial$target_x <- trial$target_x + shifts
       trial$edge_x <- trial$edge_x + shifts
       near <- pmax(0, abs(trial$target_x) - row$w / 2)^2 +
         pmax(0, abs(row$target_y) - row$h / 2)^2
-      angles <- turn(dx + shifts)
+      angles <- horizontal_turn(dx + shifts)
       stem <- (row$route_x - row$root_x)^2 + (row$route_y - row$root_y)^2
-      eligible <- which(near >= radius^2 & angles > turn(dx) & angles < pi / 2 &
+      eligible <- which(near >= radius^2 & angles > horizontal_turn(dx) & angles < pi / 2 &
         (dx + shifts)^2 + dy^2 >= stem)
       others <- routes[-i, , drop = FALSE]
       for (j in eligible[order(-pmin(angles[eligible], pi / 18), abs(shifts[eligible]))]) {

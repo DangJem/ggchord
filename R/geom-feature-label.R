@@ -43,7 +43,7 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #'     aes(label = label), anchor_layer = "genes",
 #'     label_layout = layout_label_fixed(
 #'       orientation = "horizontal", side = c("+" = "positive", "-" = "negative"),
-#'       offset = 2
+#'       offset = 6
 #'     )
 #'   ) +
 #'   coord_collinear(fit = "labels")

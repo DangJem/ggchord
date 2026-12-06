@@ -473,7 +473,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #'   geom_feature(data = sites, shape = "lollipop", id = "sites") +
 #'   geom_feature_label(aes(label = label), anchor_layer = "sites",
 #'     label_layout = layout_label_fixed(offset = 9), leader = "none") +
-#'   coord_collinear()
+#'   coord_collinear(fit = "labels")
 #'
 #' # Compare interval shapes on the same reference.
 #' interval_shapes <- c(

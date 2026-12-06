@@ -7,7 +7,9 @@
 # Global variable declarations (to avoid R CMD check NOTEs)
 globalVariables(c(
   "display_row", "display_col",
-  ".axis_plotmath",
+  ".axis_plotmath", ".data", ".label_glyphs", ".label_leaders", ".label_over_feature",
+  ".label_renderer", ".perimeter_callout", ".track_domain", ".track_reference",
+  "family", "fontface", "lineheight",
   ".flow_from", ".flow_tip", ".flow_to", ".fusion_row", ".fusion_x", ".fusion_y",
   ".q_n", ".s_n", ".track_group", ".track_input_index", ".track_width", ".track_x",
   ".coverage_start", ".coverage_end", "coverage", "pos", "track_value", "key",

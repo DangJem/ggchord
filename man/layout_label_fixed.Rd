@@ -65,7 +65,7 @@ ggchord(seqs) +
     aes(label = label), anchor_layer = "genes",
     label_layout = layout_label_fixed(
       orientation = "horizontal", side = c("+" = "positive", "-" = "negative"),
-      offset = 2
+      offset = 6
     )
   ) +
   coord_collinear(fit = "labels")
