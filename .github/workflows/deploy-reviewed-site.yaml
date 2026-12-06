@@ -3,9 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: 'Documentation run containing the completed website'
+        description: 'Documentation artifact run, or deployed Pages baseline when applying a patch'
         type: string
         required: true
+      patch_commit:
+        description: 'Optional commit containing only .pages-overlay/ changes on top of main'
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -23,6 +27,7 @@ jobs:
       - name: Install inventory dependency
         run: Rscript --vanilla -e 'install.packages("jsonlite", repos = "https://cloud.r-project.org")'
       - name: Check source and rendering provenance
+        if: inputs.patch_commit == ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -43,12 +48,14 @@ jobs:
           PYTHON
           python3 tools/check-documentation.py --source-only
       - uses: actions/download-artifact@v4
+        if: inputs.patch_commit == ''
         with:
           name: documentation-preview
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
           path: reviewed
       - name: Locate and verify the completed website
+        if: inputs.patch_commit == ''
         run: |
           python3 - <<'PYTHON'
           import json, pathlib, shutil
@@ -59,7 +66,48 @@ jobs:
           assert manifest['source_commit'] == pathlib.Path('artifact-source.txt').read_text()
           shutil.move(str(site), '.site')
           PYTHON
-          python3 tools/site-audit/check-built.py --site .site --report .site/static-audit.json
+      - name: Verify the deployed baseline and patch commits
+        if: inputs.patch_commit != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_RUN: ${{ inputs.run_id }}
+          PATCH_COMMIT: ${{ inputs.patch_commit }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, re, subprocess
+          repo = 'repos/' + os.environ['GH_REPO']
+          run_id = os.environ['SOURCE_RUN']
+          patch = os.environ['PATCH_COMMIT']
+          assert re.fullmatch(r'[0-9]+', run_id)
+          assert re.fullmatch(r'[0-9a-f]{40}', patch)
+          run = json.loads(subprocess.check_output(['gh', 'api', repo + '/actions/runs/' + run_id]))
+          assert run['path'] == '.github/workflows/deploy-reviewed-site.yaml'
+          assert run['conclusion'] == 'success' and run['head_branch'] == 'main'
+          subprocess.run(['git', 'merge-base', '--is-ancestor', run['head_sha'], 'HEAD'], check=True)
+          subprocess.run(['git', 'fetch', '--no-tags', 'origin', patch], check=True)
+          assert subprocess.check_output(['git', 'show', '-s', '--format=%P', patch]).strip() == subprocess.check_output(['git', 'rev-parse', 'HEAD']).strip()
+          changed = subprocess.check_output(['git', 'diff', '--name-only', 'HEAD', patch], text=True).splitlines()
+          assert changed and all(path.startswith('.pages-overlay/') for path in changed)
+          PYTHON
+          python3 tools/check-documentation.py --source-only
+      - uses: actions/download-artifact@v4
+        if: inputs.patch_commit != ''
+        with:
+          name: github-pages
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: reviewed
+      - name: Apply only the reviewed tutorial outputs
+        if: inputs.patch_commit != ''
+        env:
+          PATCH_COMMIT: ${{ inputs.patch_commit }}
+        run: |
+          mkdir .site
+          tar -xf reviewed/artifact.tar -C .site
+          git archive "$PATCH_COMMIT" .pages-overlay | tar -xf -
+          python3 tools/site-audit/apply-tutorial-overlay.py .site .pages-overlay
+      - run: python3 tools/site-audit/check-built.py --site .site --report .site/static-audit.json
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .site/
