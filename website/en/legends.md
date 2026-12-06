@@ -75,7 +75,7 @@ Point links and Dotplot segments can map `pident` to line colour. `guide_legend(
 
 ## Atlas of all built-in key combinations {#key-atlas}
 
-These four plates cover all 127 nonempty subsets of the seven roles in the compact ggchord legend template. They use enlarged keys extracted from real plots with one compatible discrete scale. Click a plate to inspect it at full size. Use the letters next to each key to identify its marks.
+These four-column plates cover all 127 nonempty subsets of the seven roles in the compact ggchord legend template. They use enlarged keys extracted from real plots with one compatible discrete scale. Click a plate for a larger view. The letters next to each key identify its marks.
 
 | Label | Role | Layer in the atlas |
 | --- | --- | --- |
@@ -89,19 +89,19 @@ These four plates cover all 127 nonempty subsets of the seven roles in the compa
 
 ### One or two roles {#atlas-pairs}
 
-Start with the seven individual silhouettes and the 21 pairs. The ribbon uses the same pair of S-shaped edges throughout the atlas. In the Link + Ribbon pair, the ribbon lies horizontally with the link extending from its upper edge.
+Start with the seven individual silhouettes and the 21 pairs. A curved link and a ribbon use the same short S profile, with one stroke for the link and two edges for the ribbon. The profile is rotated or shortened where it joins another mark. The site stays visible beside its neighbour, and the link can extend as a tail from an annotation, a site or the upper edge of a ribbon.
 
 {{step:legend-key-atlas:singles-pairs}}
 
 ### Three roles {#atlas-triples}
 
-In the 35 triples, look for the side-by-side gene and feature or primer above the backbone. The gene, feature and site form a triangle when there is no backbone. A backbone with both a link and a ribbon gives them separate attachment points underneath.
+In the 35 triples, look for side-by-side annotations above the backbone, a site next to its end, and separate attachment points underneath for a link and a ribbon. Without a backbone, the gene, feature and site form a triangle. In Gene + Link + Ribbon and Feature + Link + Ribbon, the annotation keeps its link tail and the ribbon sits just below it.
 
 {{step:legend-key-atlas:triples}}
 
 ### Four roles {#atlas-fours}
 
-Compare the 35 four-role compositions. The gene and feature use similar-sized spaces, while a primer or site can occupy a different row. The keys keep the direction of each annotation outline.
+Compare the 35 four-role compositions. The gene and feature use similar-sized spaces, while a primer or site can occupy a different row. The compact template gives the link a consistent attachment order when roles compete: backbone, gene, feature, primer, site, then ribbon. The keys keep the direction of each annotation outline.
 
 {{step:legend-key-atlas:fours}}
 

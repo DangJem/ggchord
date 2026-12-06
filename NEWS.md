@@ -1,5 +1,9 @@
 # ggchord 0.50.0 (development)
 
+- The legend atlas uses compact four-column plates. Curved links and ribbons
+  share a shorter S profile, sites have more visual weight, and dense keys
+  reuse the annotation-and-tail arrangements of simpler combinations.
+
 - Composite legend keys now separate annotation glyphs and give links and
   ribbons distinct paths. A link keeps its own straight or curved route.
   Ribbon keys use the same S-edged silhouette across combinations.

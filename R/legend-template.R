@@ -152,14 +152,14 @@ ggchord_legend_curve <- function(points, straight = FALSE) {
   cbind((1 - t)^3, 3 * (1 - t)^2 * t, 3 * (1 - t) * t^2, t^3) %*% points
 }
 
-ggchord_legend_rounded_seq_arrow <- function(arrow, y, gp, scale) {
+ggchord_legend_rounded_seq_arrow <- function(arrow, y, gp, scale, first_x, last_x) {
   angle <- arrow$angle[1L] * pi / 180
   head_length <- grid::unit.pmin(arrow$length[1L] * scale,
     ggchord_legend_x(22) / cos(angle), unit(12 / 52, "npc") / sin(angle))
   width <- head_length * cos(angle)
   height <- head_length * sin(angle)
-  left <- ggchord_legend_x(8)
-  right <- ggchord_legend_x(57)
+  left <- ggchord_legend_x(first_x)
+  right <- ggchord_legend_x(last_x)
   centre <- ggchord_legend_y(y)
   first <- arrow$ends != 2L
   last <- arrow$ends != 1L
@@ -183,13 +183,13 @@ ggchord_legend_rounded_seq_arrow <- function(arrow, y, gp, scale) {
   grobTree(shaft, if (first) head(left, -1), if (last) head(right, 1))
 }
 
-ggchord_legend_seq_artist <- function(part, y, scale, standalone, annotations) {
+ggchord_legend_seq_artist <- function(part, y, scale, standalone, annotations, first_x, last_x) {
   glyph <- part$glyph
   if (inherits(glyph, "rect")) {
     gp <- ggchord_legend_pen(part, glyph$gp, .85, .9)
     height <- if (standalone) 8 else 3.6
-    grob <- grid::roundrectGrob(ggchord_legend_x(32.5), ggchord_legend_y(y),
-      ggchord_legend_x(49), unit(height / 52, "npc"), r = unit(.08, "mm") * scale, gp = gp)
+    grob <- grid::roundrectGrob(ggchord_legend_x((first_x + last_x) / 2), ggchord_legend_y(y),
+      ggchord_legend_x(last_x - first_x), unit(height / 52, "npc"), r = unit(.08, "mm") * scale, gp = gp)
     return(grob)
   }
   lines <- if (inherits(glyph, "gTree")) glyph$children else list(glyph)
@@ -203,13 +203,13 @@ ggchord_legend_seq_artist <- function(part, y, scale, standalone, annotations) {
     pen_width <- if (rounded) 3.75 else if (double) 1.8 else 2.6
     gp <- ggchord_legend_pen(part, line$gp, pen_width, .9)
     gp$lineend <- part$params$lineend %||% "round"
-    if (rounded) return(ggchord_legend_rounded_seq_arrow(arrow, centres[i], gp, scale))
+    if (rounded) return(ggchord_legend_rounded_seq_arrow(arrow, centres[i], gp, scale, first_x, last_x))
     if (!is.null(arrow)) {
       arrow$length <- arrow$length * scale
       angle <- arrow$angle[1L] * pi / 180
       if (length(annotations) && is.finite(angle) && angle > 0 && angle < pi / 2) {
         bounds <- do.call(rbind, annotations)
-        sides <- c(min(bounds[, 1L]) - 8, 57 - max(bounds[, 1L] + bounds[, 3L]))
+        sides <- c(min(bounds[, 1L]) - first_x, last_x - max(bounds[, 1L] + bounds[, 3L]))
         side <- min(sides[switch(arrow$ends, 1L, 2L, 1:2)])
         below <- centres[i] - max(bounds[, 2L] + bounds[, 4L])
         # Either separation is enough to keep the tip clear of the annotations.
@@ -218,8 +218,8 @@ ggchord_legend_seq_artist <- function(part, y, scale, standalone, annotations) {
         arrow$length <- grid::unit.pmin(arrow$length, grid::unit.pmax(across, vertical))
       }
     }
-    segmentsGrob(ggchord_legend_x(8), ggchord_legend_y(centres[i]),
-      ggchord_legend_x(57), ggchord_legend_y(centres[i]), gp = gp, arrow = arrow)
+    segmentsGrob(ggchord_legend_x(first_x), ggchord_legend_y(centres[i]),
+      ggchord_legend_x(last_x), ggchord_legend_y(centres[i]), gp = gp, arrow = arrow)
   })
   do.call(grobTree, grobs)
 }
@@ -249,7 +249,7 @@ ggchord_legend_annotation <- function(part, box, opacity, scale, standalone) {
   outlines <- if (inherits(glyph, "gTree")) glyph$children else list(glyph)
   polygons <- vapply(outlines, inherits, logical(1), "polygon")
   edges <- vapply(outlines, inherits, logical(1), "polyline")
-  if (!standalone && identical(part$shape, "arrow_arc") && !isTRUE(spec$components) &&
+  if (identical(part$shape, "arrow_arc") && !isTRUE(spec$components) &&
       strand %in% c("+", "-") && all(polygons)) {
     gp <- ggchord_legend_pen(part, outlines[[1L]]$gp, if (standalone) 2.35 else 1.8, .25)
     gp$col <- if (is.null(gp$col) || is.na(gp$col)) gp$fill else gp$col
@@ -309,7 +309,7 @@ ggchord_legend_lollipop <- function(glyph, x, foot_y, tip_y, scale) {
   grobTree(stem, point)
 }
 
-ggchord_legend_site_artist <- function(part, foot, marker_y) {
+ggchord_legend_site_artist <- function(part, foot, marker_y, standalone) {
   glyph <- part$glyph
   if (identical(part$params$site_key_location, "cut")) {
     return(ggchord_legend_slot(glyph,
@@ -320,7 +320,7 @@ ggchord_legend_site_artist <- function(part, foot, marker_y) {
       c(foot[1L] / 65, 1 - foot[2L] / 52, .62, .65), 1))
   if (inherits(glyph, "points")) {
     return(ggchord_legend_slot(glyph,
-      c(foot[1L] / 65, 1 - foot[2L] / 52, 1, 1), .52))
+      c(foot[1L] / 65, 1 - foot[2L] / 52, 1, 1), if (standalone) 1.15 else .88))
   }
   lollipop <- identical(part$shape, "lollipop")
   gp <- if (lollipop) glyph$children[[1L]]$gp else glyph$gp
@@ -352,7 +352,7 @@ ggchord_legend_ribbon_artist <- function(part, ribbon) {
 }
 
 ggchord_legend_link_artist <- function(part, points, scale) {
-  gp <- ggchord_legend_pen(part, part$glyph$gp, 1.65, .5)
+  gp <- ggchord_legend_pen(part, part$glyph$gp, 2, .5)
   gp$lineend <- part$params$lineend %||% "round"
   gp$linejoin <- "round"
   arrow <- part$glyph$arrow
@@ -362,120 +362,151 @@ ggchord_legend_link_artist <- function(part, points, scale) {
 
 ggchord_legend_composition <- function(parts, stagger = FALSE) {
   names(parts) <- vapply(parts, `[[`, character(1), "role")
-  roles <- intersect(c("gene", "feature", "primer"), names(parts))
+  roles <- intersect(c("primer", "feature", "gene"), names(parts))
   n <- length(roles)
   backbone <- !is.null(parts$seq)
   site <- !is.null(parts$site)
   has_link <- !is.null(parts$link)
   has_ribbon <- !is.null(parts$ribbon)
   relations <- has_link || has_ribbon
-  # Keep comparable footprints for annotation roles and reserve independent
-  # rows for the site and relations when they do not have a backbone.
-  top <- if (backbone && n == 1L && !relations && !site) 17.5 else
-    if (backbone && n == 3L) 8 else if (backbone || site || relations) 13 else 21
-  boxes <- if (n == 1L) setNames(list(c(22, top, 24, 7)), roles) else
-    setNames(lapply(seq_len(n), function(i) {
-      left <- c(10, 35, 19)[i]
-      y <- top + if (i == 3L) 11 else 0
-      if (stagger && n == 2L) y <- y + c(-4, 6)[i]
-      c(left, y, 20, 7)
-    }), roles)
-  seq_y <- if (backbone) {
-    if (n) 31 else if (relations) 20 else 35
+  standalone <- length(parts) == 1L
+
+  # Annotations share a row. In a dense key the primer has its own short row.
+  # Without a backbone, leave the right edge of the preferred annotation free
+  # for the Link tail. Its priority is Gene, Feature, then Primer.
+  anchor <- tail(roles, 1L)
+  if (n == 3L) roles <- setdiff(roles, "primer")
+  top <- if (backbone) {
+    if (n == 3L) 5 else if (relations || site) 11 else 14
+  } else if (has_ribbon || n == 3L) 9 else if (has_link || site) 13 else 19
+  boxes <- if (n == 1L) {
+    left <- if (standalone) 16 else if (!backbone && (has_link || site)) 11 else 18
+    setNames(list(c(left, if (standalone) 20 else top, if (standalone) 33 else 28, 11)), roles)
+  } else {
+    setNames(lapply(seq_along(roles), function(i)
+      c(c(8, 34)[i], top + if (stagger) c(-3, 5)[i] else 0,
+        if (has_link && !backbone && i == 2L) 19 else 22, 9)), roles)
   }
+  if (n == 3L) boxes$primer <- c(21, top + 13, 22, 7)
+
+  seq_y <- if (backbone) if (n) 31 else if (relations) 18 else 26
+  seq_end <- if (backbone) if (site) 51 else if (standalone) 52 else 57
+  seq_start <- if (backbone) if (standalone) 13 else 8
   seq_edge <- if (backbone) {
     if (inherits(parts$seq$glyph, "gTree") && length(parts$seq$glyph$children) == 2L) 2 else
       if (inherits(parts$seq$glyph, "rect")) 1.8 else 0
   }
   foot <- if (site) {
-    if (backbone) c(48, seq_y - seq_edge) else if (n >= 2L)
-      c(if (n == 3L) 11 else 32.5, if (n == 3L) 29 else 30) else if (n)
-      c(55, 18) else c(32.5, if (relations) 15 else 26)
+    if (backbone) c(58, seq_y) else if (n >= 2L)
+      c(if (n == 3L || has_ribbon) 9 else 32.5, if (n == 3L || has_ribbon) 30 else 31) else if (n)
+      c(if (has_link) 12 else 44, if (has_link) 29 else top + 5) else
+        if (has_ribbon) c(12, if (has_link) 20 else 22) else if (has_link) c(19, 18) else c(32.5, 26)
   }
+
   ribbon <- NULL
   if (has_ribbon) {
     if (backbone) {
-      from <- c(if (has_link || site) 15 else 23, seq_y + seq_edge)
-      to <- c(from[1L] + 9, 46)
-      width <- if (has_link) 8 else 10
+      from <- c(if (has_link || site) 18 else 24, seq_y + seq_edge)
+      to <- c(from[1L] + if (n) 8 else 12, if (n) 47 else 43)
+      width <- if (n) 8 else 10
     } else {
-      y <- if (n || site) 41 else if (has_link) 30 else 22
-      from <- c(10, y)
-      to <- c(55, y + if (n || site) 5 else 9)
-      width <- if (n || site) 7 else 10
+      from <- if (n) if (n == 3L) c(26, 37) else c(18, 28) else
+        if (site) c(17, 23) else c(15, 17)
+      to <- if (n == 3L) c(47, 46) else if (n) c(45, 45) else c(49, 38)
+      width <- if (n == 3L) 8 else if (n) 9 else 10
     }
     ribbon <- ggchord_ribbon_key_outline(from, to, width, parts$ribbon$params$tip)
   }
+
   link <- contact <- NULL
   if (has_link) {
     if (backbone) {
-      y <- seq_y + seq_edge
-      x <- if (site) 35 else 39
-      bend <- if (site) 3 else 8
-      control <- rbind(c(x, y), c(x + 1, y + 9), c(x + bend, 44), c(x + bend, 47))
+      from <- c(if (has_ribbon) 39 else 25, seq_y + seq_edge)
+      to <- c(from[1L] + if (n || has_ribbon) 9 else 13, if (n) 46 else 42)
       contact <- "seq"
+    } else if (n) {
+      box <- boxes[[anchor]]
+      from <- c(box[1L] + box[3L], box[2L] + box[4L] / 2)
+      to <- c(if (n == 1L) 58 else 61, from[2L] + if (n == 1L) 13 else 16)
+      contact <- anchor
+    } else if (site) {
+      from <- foot + if (has_ribbon) c(3, -7) else c(4, 2)
+      to <- from + c(20, if (has_ribbon) -9 else 15)
+      contact <- "site"
     } else if (has_ribbon) {
-      # The line leaves the upper edge. Its body stays outside the band.
-      edge <- ribbon$upper[if (n || site) 22L else 15L, ]
-      control <- rbind(edge, edge + c(1, -5), c(53, edge[2L] - 8), c(57, edge[2L] - 14))
+      from <- ribbon$upper[19L, ]
+      to <- from + c(17, -11)
       contact <- "ribbon"
-    } else if (n == 1L && !site) {
-      box <- boxes[[1L]]
-      edge <- c(box[1L] + box[3L], box[2L] + box[4L] / 2)
-      control <- rbind(edge, edge + c(4, 0), c(49, 41), c(55, 46))
-      contact <- roles[1L]
     } else {
-      # Leave a clear band below the annotation marks and free-standing site.
-      top <- if (n || site) 36 else 13
-      left <- if (site && n == 2L) 43 else 20
-      control <- rbind(c(left, top), c(left + 2, top + 5), c(42, 45), c(53, 47))
+      from <- c(15, 15)
+      to <- c(50, 37)
     }
-    link <- ggchord_legend_curve(control, identical(parts$link$route, "straight"))
+    link <- ggchord_legend_s_path(from, to, identical(parts$link$route, "straight"))
   }
-  list(boxes = boxes, seq_y = seq_y, seq_edge = seq_edge, site = foot,
-    link = link, link_contact = contact, ribbon = ribbon)
+  list(boxes = boxes, seq_y = seq_y, seq_start = seq_start, seq_end = seq_end,
+    seq_edge = seq_edge, site = foot, link = link, link_contact = contact, ribbon = ribbon)
 }
 
 ggchord_legend_fits <- function(parts, composition, room) {
   # Boxes use the same aspect-preserving coordinates as their drawing
   # viewport. A positive gap keeps the ink of neighbouring glyphs distinct.
-  extents <- lapply(composition$boxes, function(box) c(box[1:2], box[1:2] + box[3:4]))
+  extents <- lapply(composition$boxes, function(box) rbind(c(box[1:2], box[1:2] + box[3:4])))
   bounds <- function(points) c(apply(points, 2L, min), apply(points, 2L, max))
+  spans <- function(edge, opposite = edge) {
+    # Test small spans of curves, so a corner of their enclosing box does
+    # not count as ink. Adjacent spans include their shared sample.
+    t(vapply(seq(1L, nrow(edge) - 1L, by = 4L), function(i) {
+      rows <- seq.int(i, min(i + 4L, nrow(edge)))
+      bounds(rbind(edge[rows, , drop = FALSE], opposite[rows, , drop = FALSE]))
+    }, numeric(4)))
+  }
   y <- composition$seq_y
-  if (length(y)) extents$seq <- c(8, y - composition$seq_edge, 57, y + composition$seq_edge)
+  if (length(y)) extents$seq <- rbind(c(composition$seq_start, y - composition$seq_edge,
+    composition$seq_end, y + composition$seq_edge))
   foot <- composition$site
   if (length(foot)) {
     site <- parts[[match("site", vapply(parts, `[[`, character(1), "role"))]]
     extent <- if (site$shape == "lollipop") c(11, 0) else
       if (site$shape == "tick") c(4.5, 4.5) else c(0, 0)
-    extents$site <- c(foot[1L], foot[2L] - extent[1L], foot[1L], foot[2L] + extent[2L])
+    extents$site <- rbind(c(foot[1L], foot[2L] - extent[1L], foot[1L], foot[2L] + extent[2L]))
   }
-  if (length(composition$link)) extents$link <- bounds(composition$link)
+  if (length(composition$link)) extents$link <- spans(composition$link)
   if (length(composition$ribbon))
-    extents$ribbon <- bounds(rbind(composition$ribbon$upper, composition$ribbon$lower))
+    extents$ribbon <- spans(composition$ribbon$upper, composition$ribbon$lower)
 
   scale <- min(room / ggchord_legend_artwork_mm) / 10
   roles <- vapply(parts, `[[`, character(1), "role")
   padding <- setNames(vapply(parts, function(part) {
     width <- part$style$linewidth %||% .25
     pen <- if (is.finite(width)) width * .24 else 0
-    if (part$role == "site") return(max(pen, ggchord_legend_mark_mm(part) * .22))
+    if (part$role == "site") return(max(pen, ggchord_legend_mark_mm(part) * .28))
     if (part$role == "link") return(max(pen, ggchord_legend_mark_mm(part) * .3))
     pen
   }, numeric(1)), roles)
   ink <- lapply(names(extents), function(role)
-    extents[[role]] * scale + c(-1, -1, 1, 1) * padding[[role]])
+    sweep(extents[[role]] * scale, 2L, c(-1, -1, 1, 1) * padding[[role]], "+"))
   names(ink) <- names(extents)
-  if (!all(vapply(ink, function(b) all(b[1:2] >= 0) &&
-      all(b[3:4] <= c(65, 52) * scale), logical(1)))) return(FALSE)
+  if (!all(vapply(ink, function(b) all(b[, 1:2] >= 0) &&
+      all(b[, 3L] <= 65 * scale & b[, 4L] <= 52 * scale), logical(1)))) return(FALSE)
   if (length(ink) < 2L) return(TRUE)
   contacts <- list(c("seq", "site"), c("seq", "ribbon"), c("link", composition$link_contact))
+  # The rotated tail and band may occupy the same enclosing rectangle at
+  # their corners; the templates reserve the joining edge explicitly.
+  if (!length(y)) {
+    if (!is.null(composition$ribbon)) contacts <- c(contacts, list(c("site", "ribbon")))
+    if (length(composition$boxes) == 1L)
+      contacts <- c(contacts, list(c("site", names(composition$boxes))))
+  }
   pairs <- utils::combn(names(ink), 2L, simplify = FALSE)
   all(vapply(pairs, function(pair) {
     if (any(vapply(contacts, setequal, logical(1), pair))) return(TRUE)
     a <- ink[[pair[1L]]]
     b <- ink[[pair[2L]]]
-    max(pmax(a[1:2], b[1:2]) - pmin(a[3:4], b[3:4])) >= .30
+    all(vapply(seq_len(nrow(a)), function(i) {
+      x <- pmax(a[i, 1L], b[, 1L]) - pmin(a[i, 3L], b[, 3L])
+      y <- pmax(a[i, 2L], b[, 2L]) - pmin(a[i, 4L], b[, 4L])
+      all(pmax(x, y) >= .30)
+    }, logical(1)))
   }, logical(1)))
 }
 
@@ -483,13 +514,13 @@ ggchord_legend_artwork_view <- function(room, role, separated) {
   # Centre the visible mark in a standalone key. Shared artwork keeps its
   # original layout, and a separate slot fits around its single symbol.
   frame <- switch(role,
-    seq = c(32.5, 35, 56, 24),
-    gene = c(34, 24.5, 36, 18),
-    feature = c(34, 24.5, 36, 18),
-    primer = c(34, 24.5, 36, 18),
+    seq = c(32.5, 26, 48, 24),
+    gene = c(32.5, 25.5, 40, 20),
+    feature = c(32.5, 25.5, 40, 20),
+    primer = c(32.5, 25.5, 40, 20),
     site = c(32.5, 26, 22, 22),
-    link = c(35.5, 29.5, 44, 43),
-    ribbon = c(32.5, 26.5, 51, 26),
+    link = c(32.5, 26, 44, 32),
+    ribbon = c(32, 27.5, 44, 37),
     c(32.5, 26, 65, 52))
   if (!separated) frame[c(1L, 3L, 4L)] <- c(32.5, 65, 52)
   ratio <- min(room / (frame[3:4] / 10))
@@ -514,29 +545,24 @@ ggchord_contact_key <- function(parts, room, separated = FALSE, composition = NU
       view$scale <- min(view$scale, view$ink)
     }
   }
-  if (standalone && role == "site")
-    return(ggchord_legend_slot(parts$site$glyph, c(.5, .5, .84, .92), view$ink))
   composition <- composition %||% ggchord_legend_composition(parts)
   boxes <- composition$boxes
-  if (standalone && length(boxes)) {
+  if (nzchar(role) && length(boxes)) {
     shape <- parts[[role]]$shape
-    boxes[[role]] <- c(12.5, 16.5, 40, 17)
     if (shape == "diamond") boxes[[role]] <- c(16.5, 17.5, 32, 15)
-    if (shape == "arrow_arc") boxes[[role]] <- c(11.5, 19, 42, 10)
     if (shape == "lollipop") boxes[[role]] <- c(12.5, 1, 40, 50)
     if (shape == "tick") boxes[[role]] <- c(12.5, 8, 40, 34)
   }
   foot <- composition$site
   seq <- if (!is.null(parts$seq)) {
-    neighbours <- boxes
-    if (length(foot)) neighbours$site <- c(foot[1L] - 5, foot[2L] - 5, 10, 10)
-    ggchord_legend_seq_artist(parts$seq, composition$seq_y, view$scale, standalone, neighbours)
+    ggchord_legend_seq_artist(parts$seq, composition$seq_y, view$scale, standalone, boxes,
+      composition$seq_start, composition$seq_end)
   }
   annotations <- lapply(names(boxes), function(role) {
     opacity <- if (role == "gene") .94 else 1
     ggchord_legend_annotation(parts[[role]], boxes[[role]], opacity, view$scale, standalone)
   })
-  site <- if (length(foot)) ggchord_legend_site_artist(parts$site, foot, foot[2L] - 9)
+  site <- if (length(foot)) ggchord_legend_site_artist(parts$site, foot, foot[2L] - 11, standalone)
   ribbon <- if (!is.null(composition$ribbon))
     ggchord_legend_ribbon_artist(parts$ribbon, composition$ribbon)
   link <- if (!is.null(composition$link))

@@ -989,8 +989,8 @@
   },
   "legend-key-atlas": {
     "kind": "plot",
-    "width": 5,
-    "height": 10.6,
+    "width": 7.5,
+    "height": 4.03,
     "dpi": 144,
     "caption": {
       "zh": "五至七个角色组成的 29 种组合。",
@@ -1011,6 +1011,17 @@
       }
     },
     "background": "#FFFCF5",
-    "figure_only": true
+    "figure_only": true,
+    "step_sizes": {
+      "singles-pairs": {
+        "height": 3.52
+      },
+      "triples": {
+        "height": 4.48
+      },
+      "fours": {
+        "height": 4.48
+      }
+    }
   }
 }

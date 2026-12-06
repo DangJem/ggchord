@@ -7,7 +7,7 @@ subsets <- lapply(seq_along(roles), function(n) {
   combn(roles, n, simplify = FALSE)
 })
 entries <- do.call(c, subsets)
-labels <- vapply(entries, paste, collapse = " + ", FUN.VALUE = "")
+labels <- vapply(entries, paste, collapse = "+", FUN.VALUE = "")
 reference <- data.frame(accver = c(labels, "target"), length = 100)
 
 for_role <- function(role) {
@@ -39,9 +39,11 @@ atlas <- ggchord(reference) +
   scale_seq_continuous(guide = "none") +
   theme(
     legend.position = "right",
-    legend.key.width = grid::unit(17, "mm"),
-    legend.key.height = grid::unit(12, "mm"),
-    legend.text = element_text(size = 11)
+    legend.key.width = grid::unit(18, "mm"),
+    legend.key.height = grid::unit(10, "mm"),
+    legend.key.spacing = grid::unit(1, "mm"),
+    legend.margin = margin(0, 0, 0, 0),
+    legend.text = element_text(size = 10)
   )
 
 atlas_page <- function(sizes) {
@@ -50,10 +52,16 @@ atlas_page <- function(sizes) {
     aesthetics = c("colour", "fill"),
     values = setNames(rep("#347D83", length(labels)), labels),
     limits = labels, breaks = keys, name = NULL,
-    guide = guide_legend(ncol = 2, position = "right")
+    guide = guide_legend(ncol = 4, position = "right")
   )
   table <- ggplotGrob(plot)
-  table$grobs[[which(table$layout$name == "guide-box-right")]]
+  box <- table$grobs[[which(table$layout$name == "guide-box-right")]]
+  guide <- box$grobs[[which(box$layout$name == "guides")]]
+  columns <- unique(guide$layout$l[startsWith(guide$layout$name, "label-")])
+  guide$widths[columns] <- grid::unit(26, "mm")
+  guide$vp <- NULL
+  grid::grobTree(guide, vp = grid::viewport(x = grid::unit(.5, "npc") - grid::unit(3, "mm"),
+    width = sum(guide$widths), height = sum(guide$heights)))
 }
 
 singles_pairs <- atlas_page(1:2)

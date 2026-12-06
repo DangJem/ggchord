@@ -87,7 +87,7 @@ if (length(args) < 3L || args[[3L]] != "--example") {
   if (status != 0L) stop(id, ": could not prepare the published example")
   plan <- jsonlite::fromJSON(plan_file, simplifyVector = FALSE)
   setwd(work)
-  write_result <- function(value, kind, stem) {
+  write_result <- function(value, kind, stem, dimensions = NULL) {
     if (kind == "data") {
       writeLines(capture.output(print(value)), file.path(out, paste0(stem, ".txt")), useBytes = TRUE)
       return(invisible())
@@ -96,14 +96,16 @@ if (length(args) < 3L || args[[3L]] != "--example") {
       value <- value[["plot"]]
     if (!inherits(value, c("ggplot", "ggchord_fusion", "grob", "gtable"))) stop(id, ": expected a plot")
     if (identical(stem, "case-fusion")) value <- checked_fusion_grob(value)
-    ggplot2::ggsave(file.path(out, paste0(stem, ".png")), value, width = spec$width, height = spec$height,
+    width <- if (is.null(dimensions$width)) spec$width else dimensions$width
+    height <- if (is.null(dimensions$height)) spec$height else dimensions$height
+    ggplot2::ggsave(file.path(out, paste0(stem, ".png")), value, width = width, height = height,
                     dpi = spec$dpi, units = "in", bg = spec$background, limitsize = FALSE)
   }
   lesson <- new.env(parent = .GlobalEnv)
   evaluate <- function(code) eval(parse(text = code, keep.source = FALSE), envir = lesson)
   for (step in plan$steps) {
     evaluate(step$chunk)
-    write_result(evaluate(step$expression), step$kind, paste(id, step$key, sep = "--"))
+    write_result(evaluate(step$expression), step$kind, paste(id, step$key, sep = "--"), spec$step_sizes[[step$key]])
   }
   write_result(evaluate(plan$final), spec$kind, id)
 }

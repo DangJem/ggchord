@@ -147,7 +147,7 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
         if specs[name].get('figure_only', False):
             code = ''
         if kind == 'plot':
-            css = 'documentation-figure'
+            css = 'documentation-figure' + (' wide-output' if specs[name].get('figure_only') else '')
             width, height = image_dimensions(output, artifact)
             url = f'{base}/handbook/{artifact}.png'
             label = html.escape(specs[name]['steps'][key][lang], quote=True)
@@ -178,7 +178,7 @@ def expand(text, lang, base='../assets', *, output=ROOT / '.site/assets/handbook
             image = base + '/handbook/' + name + '.png'
             caption = entry.get('caption', {}).get(lang) or entry.get('label', {}).get(lang) or name
             width, height = image_dimensions(output, name)
-            size_class = ' wide-output' if entry['width'] >= 10 else ''
+            size_class = ' wide-output' if figure_only or entry['width'] >= 10 else ''
             anchor = f' id="example-{name}"' if figure_only else ''
             code_link = '' if figure_only else f' data-code-url="#example-{name}"'
             visual = (f'<figure{anchor} class="documentation-figure handbook-output{size_class}"><a href="{image}" class="figure-link"{code_link}>'

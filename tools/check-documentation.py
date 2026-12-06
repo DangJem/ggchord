@@ -90,6 +90,11 @@ def source_check():
         if 'figure_only' in spec:
             require(isinstance(spec['figure_only'], bool) and spec['kind']=='plot' and not spec.get('fold_code'),
                     name+': figure-only examples must be plots without an inline code disclosure')
+        for step, dimensions in spec.get('step_sizes', {}).items():
+            require(spec['kind']=='plot' and step in spec.get('steps', {}) and dimensions and
+                    set(dimensions) <= {'width', 'height'} and
+                    all(isinstance(value, (int, float)) and value > 0 for value in dimensions.values()),
+                    name+': invalid canvas dimensions for checkpoint '+step)
         if spec['kind'] == 'plot':
             require(all(spec.get(dim, 0) > 0 for dim in ('width','height')), name+': missing plot dimensions')
     topics = {p.stem: re.findall(r'\\alias\{([^}]+)\}', p.read_text()) for p in (ROOT/'man').glob('*.Rd')}

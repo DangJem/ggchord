@@ -78,15 +78,21 @@ ggchord_ribbon_trace <- function(data, tip, tip_length, coord, panel, metric) {
     edge1 = a, edge2 = b, tips = tips)
 }
 
-# Draw a short band with visible fronts, using both endpoint colours when available.
-ggchord_ribbon_key_outline <- function(from, to, width, tip = NULL) {
+# A straight approach at both ends gives the same inflected profile to a
+# free-standing mark and to a rotated or shortened mark in a composite key.
+ggchord_legend_s_path <- function(from, to, straight = FALSE) {
   t <- seq(0, 1, length.out = 25L)
   span <- to - from
+  primary <- if (abs(span[1L]) >= abs(span[2L])) c(span[1L], 0) else c(0, span[2L])
+  lateral <- if (straight) t else t * t * (3 - 2 * t)
+  sweep(outer(t, primary) + outer(lateral, span - primary), 2L, from, "+")
+}
+
+ggchord_ribbon_key_outline <- function(from, to, width, tip = NULL) {
+  centre <- ggchord_legend_s_path(from, to)
+  t <- seq(0, 1, length.out = nrow(centre))
+  span <- to - from
   horizontal <- abs(span[1L]) >= abs(span[2L])
-  primary <- if (horizontal) c(span[1L], 0) else c(0, span[2L])
-  # Ease the lateral displacement so both edges form an S.
-  lateral <- t^3 * (10 - 15 * t + 6 * t^2)
-  centre <- sweep(outer(t, primary) + outer(lateral, span - primary), 2L, from, "+")
   half_width <- rep(width / 2, length(t))
   if (!is.null(tip) && tip %in% c("from", "both")) half_width <- half_width * pmin(1, t / .2)
   if (!is.null(tip) && tip %in% c("to", "both")) half_width <- half_width * pmin(1, (1 - t) / .2)
@@ -105,7 +111,7 @@ ggchord_ribbon_key <- function(data, params, size) {
       grid::linearGradient(colours, x1 = .1, y1 = .5, x2 = .9, y2 = .5)
     } else colours[1L]
   }
-  edges <- ggchord_ribbon_key_outline(c(.1, .64), c(.9, .36), .19, params$tip)
+  edges <- ggchord_ribbon_key_outline(c(.23, .72), c(.77, .28), .18, params$tip)
   xy <- rbind(edges$upper, edges$lower[rev(seq_len(nrow(edges$lower))), ])
   polygonGrob(unit(xy[, 1L], "npc"), unit(xy[, 2L], "npc"),
     gp = gpar(fill = fill, col = scales::alpha(data$colour %||% NA_character_, opacity),

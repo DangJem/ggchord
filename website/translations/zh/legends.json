@@ -1,5 +1,5 @@
 {
-  "source_sha256": "aa3a75d8c9ef0606628796e481bd6311ca36e04d3ec8d4bba05b737a82c197fa",
+  "source_sha256": "8a6dfdfe6ac91e208bdf09477e90a2781b7e1192a16feb26cea103088cdcb4ab",
   "blocks": {
     "0": {
       "source_sha256": "4f590a17846a37f9ccaf983c73d4e263963f3a6138a8fb7030248f3d9fd0b1a8",
@@ -212,9 +212,9 @@
       "translation": "## 内置图例键的完整组合图谱 {#key-atlas}\n"
     },
     "49": {
-      "source_sha256": "c30658bc55f5676c7fe33746e6145bdbbc3934144bd254457985890e259f02ec",
+      "source_sha256": "134129d4497d49af4c389a11bb37ea6b480cd905d5b0ebfbf3d640ec0e94d737",
       "status": "reviewed",
-      "translation": "以下四张图覆盖 ggchord 紧凑图例键七种角色的全部 127 种非空组合。放大的图例键取自使用同一个相容离散标度的实绘。点击图谱可查看原尺寸，键旁的字母对应下表中各类图符。\n"
+      "translation": "以下四列图谱覆盖 ggchord 紧凑图例键七种角色的全部 127 种非空组合。放大的图例键取自使用同一个相容离散标度的实绘。点击可放大查看，键旁的字母用于辨认图符。\n"
     },
     "50": {
       "source_sha256": "b1bcde86c438102139dc1f3faacc3aeedf98fecdbbddcc03a298f833c22ca9ef",
@@ -267,9 +267,9 @@
       "translation": "### 单角色与双角色 {#atlas-pairs}\n"
     },
     "60": {
-      "source_sha256": "09b3fb4a7cd3d3ae8a3e1c541d8b24b3016b1393700b7b58327c200a163e50fc",
+      "source_sha256": "c3dd770f2e1dab622505e914a3faa2b8d29aabe326d8f945f04ad7cafe08c5cf",
       "status": "reviewed",
-      "translation": "先看七种单独轮廓和 21 种两两组合。所有连带键都使用相同的一对 S 形边缘。点连接与连带组合时，连带横放，连接线从上缘伸出。\n"
+      "translation": "先看七种单独轮廓和 21 种两两组合。曲线 Link 与 Ribbon 共用一段短 S 形路径，Link 是单线，Ribbon 有两条边。组合时，路径可以转向或缩短。位点贴近相邻图符时保持可辨，Link 可以从注释、位点或 Ribbon 上缘伸出，像一条尾巴。\n"
     },
     "62": {
       "source_sha256": "41547a0b857671897b5b93a8433117c3f538e35992721c3421a841222ae6267f",
@@ -277,9 +277,9 @@
       "translation": "### 三角色 {#atlas-triples}\n"
     },
     "63": {
-      "source_sha256": "57c367919b7fa2f8f71fadd23bd9bbe60052978cc3c62c5189c27132bed05564",
+      "source_sha256": "a90c60b86bc34e35f271da99b453547ab5df90012ef2a3031b3fb0b67281732d",
       "status": "reviewed",
-      "translation": "在 35 种三角色组合中，可以看到基因与特征或引物并列在骨架上方。没有骨架时，基因、特征和位点呈三角形排布。骨架同时连接点连接和连带时，两者各从骨架下缘的不同位置伸出。\n"
+      "translation": "在 35 种三角色组合中，可以看到注释并列在骨架上方、位点靠在骨架尾端、Link 和 Ribbon 分别接入骨架下缘。没有骨架时，Gene、Feature、Site 呈三角形排布。Gene + Link + Ribbon 和 Feature + Link + Ribbon 保留注释的 Link 尾部，Ribbon 靠在下方。\n"
     },
     "65": {
       "source_sha256": "4aeb6ab86bea4526050dc6c05742187b8be3216993e3fa30701d52bbffa8d8cb",
@@ -287,9 +287,9 @@
       "translation": "### 四角色 {#atlas-fours}\n"
     },
     "66": {
-      "source_sha256": "b13de0efcd478df192cd4aa9032f9e8a0105fa18cc58ac7a34ed882f28697e46",
+      "source_sha256": "5e7cba1a2fca35fe8d1a6d75d921c290af8172b39b590aadc1504793cf745795",
       "status": "reviewed",
-      "translation": "这张图包括 35 种组合。基因与特征使用大小相近的空间，引物或位点可以排在另一行。各类注释图符保留自己的轮廓方向。\n"
+      "translation": "对照 35 种四角色组合。Gene 与 Feature 使用大小相近的空间，引物或位点可以排在另一行。多个角色可接 Link 时，紧凑模板依次选择骨架、基因、特征、引物、位点、连带。注释图符保持各自的轮廓方向。\n"
     },
     "68": {
       "source_sha256": "6fee48418ef6083ba9f5ede8f0e4b89bb6526163eef3060374926fcf8af2f01e",

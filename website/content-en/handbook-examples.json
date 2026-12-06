@@ -889,8 +889,8 @@
   },
   "legend-key-atlas": {
     "kind": "plot",
-    "width": 5,
-    "height": 10.6,
+    "width": 7.5,
+    "height": 4.03,
     "dpi": 144,
     "caption": {
       "en": "The 29 combinations with five, six or seven roles."
@@ -907,6 +907,17 @@
       }
     },
     "background": "#FFFCF5",
-    "figure_only": true
+    "figure_only": true,
+    "step_sizes": {
+      "singles-pairs": {
+        "height": 3.52
+      },
+      "triples": {
+        "height": 4.48
+      },
+      "fours": {
+        "height": 4.48
+      }
+    }
   }
 }
