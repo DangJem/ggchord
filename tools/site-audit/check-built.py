@@ -971,8 +971,10 @@ def main():
                     rel+': getting started should draw and save the first plot')
             instructions = text(main_content)
             require('packageVersion("ggchord")' in instructions and 'remotes::install_github' in instructions and
-                    'DangJem/ggchord' in instructions and 'v'+manifest['version'] in instructions,
-                    rel+': missing the matching development version and package installation command')
+                    'DangJem/ggchord' in instructions and
+                    manifest.get('release_tag', 'v'+manifest['version']) in instructions and
+                    manifest['version'] in instructions,
+                    rel+': missing the matching version and package installation command')
         blocks = [n for n in main_content.iter() if n.get('data-example-kind')]
         visible_examples = [name for name in expected if not specs[name].get('figure_only')]
         require(len(visible_examples)==len(blocks), f'{rel}: expected {len(visible_examples)} inline examples, found {len(blocks)}')

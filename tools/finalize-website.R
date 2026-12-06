@@ -187,8 +187,8 @@ landing_outline <- function(group, lang, required_id=NULL) {
   source <- file.path('website',lang,paste0(page$slug,'.md'))
   converted <- tempfile(fileext='.html')
   on.exit(unlink(converted))
-  rmarkdown::pandoc_convert(source, from='markdown', to='html5', output=converted)
-  main <- xml2::xml_find_first(xml2::read_html(converted),'//body')
+  rmarkdown::pandoc_convert(normalizePath(source), from='markdown', to='html5', output=converted)
+  main <- xml2::xml_find_first(xml2::read_html(converted, encoding = 'UTF-8'),'//body')
   article_outline(main,page_numbers[[page$slug]],lang)
 }
 for(lang in c('en','zh')) {
@@ -720,6 +720,12 @@ for(lang in c('en','zh')) {
    }
    seen<-c(seen,id)
   }
+  # Anchor deduplication above may rename headings shared by several topics.
+  # Build the page outline from their final IDs and visible labels.
+  xml2::xml_remove(xml2::xml_find_all(layout, './nav[contains(@class,"page-nav")]'))
+  outline <- article_outline(main, page_number, lang)
+  if (relative != 'index.html' && nrow(outline))
+    add_rail('page-nav', nav_text$on_this_page, paste0('<ul>', outline_links(outline), '</ul>'))
   # A deterministic local full-text index also supports Han substring search.
   xml2::write_html(doc,path)
  }

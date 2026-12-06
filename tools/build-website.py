@@ -13,7 +13,7 @@ import tempfile
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from site_cache import Cache, runtime, key as cache_key, shell_inputs
+from site_cache import Cache, runtime, key as cache_key, shell_inputs, inputs as cache_inputs
 from website.search import search_records
 from website.source_links import tracked_paths
 from website import ROOT
@@ -55,10 +55,37 @@ def public_files(paths):
             yield path
 
 
-def render_handbook_examples(assets):
+def render_handbook_examples(assets, cache, environment):
     output = assets / 'handbook'
-    subprocess.run(['Rscript', '--vanilla', 'tools/website/draw-handbook.R',
-                    str(ROOT), str(output)], cwd=ROOT, check=True)
+    output.mkdir(parents=True, exist_ok=True)
+    shared = cache_inputs(list((ROOT/'R').glob('*.R')) + list((ROOT/'data').glob('*')) +
+                          [p for folder in ('examples', 'data-raw', 'inst') for p in (ROOT/folder).rglob('*') if p.is_file()] +
+                          [ROOT/'DESCRIPTION', ROOT/'NAMESPACE', ROOT/'tools/website/draw-handbook.R'])
+    identities = {}
+    missing = []
+    for name, spec in manifest().items():
+        identity = dict(runtime=cache_key(environment), inputs=shared,
+                        source=displayed_source(name, 'en'), specification=spec)
+        identities[name] = identity
+        target = output / ('.cached-' + name)
+        if cache.restore('handbook', identity, target):
+            for file in target.iterdir():
+                shutil.copy2(file, output/file.name)
+        else:
+            missing.append(name)
+    if missing:
+        subprocess.run(['Rscript', '--vanilla', 'tools/website/draw-handbook.R',
+                        str(ROOT), str(output), *missing], cwd=ROOT, check=True)
+        for name in missing:
+            folder = output / ('.cached-' + name)
+            folder.mkdir(exist_ok=True)
+            files = [p for p in output.iterdir() if p.is_file() and
+                     (p.stem == name or p.stem.startswith(name + '--'))]
+            if not files:
+                raise RuntimeError('No output for handbook example ' + name)
+            for file in files:
+                shutil.copy2(file, folder/file.name)
+            cache.stage('handbook', identities[name], folder)
     hashes = {}
     for name, spec in manifest().items():
         if spec['kind'] == 'plot':
@@ -66,6 +93,8 @@ def render_handbook_examples(assets):
             png = output / (name + '.png')
             hashes[name] = dict(source_sha256=hashlib.sha256(script).hexdigest(),
                                 png_sha256=hashlib.sha256(png.read_bytes()).hexdigest())
+    for folder in output.glob('.cached-*'):
+        shutil.rmtree(folder)
     (output / 'rendered.json').write_text(json.dumps(hashes, indent=2) + '\n')
     record_step_outputs(output)
 
@@ -193,7 +222,7 @@ def build_site(out, args):
     shutil.copy2(WEB/'ASSET-SOURCES.md', assets/'ASSET-SOURCES.md')
     subprocess.run(['Rscript', '--vanilla', 'tools/website/parameter-directory.R',
                     str(ROOT), str(out/'parameter-directory.json')], cwd=ROOT, check=True)
-    render_handbook_examples(assets)
+    render_handbook_examples(assets, cache, environment)
     input_hashes = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                     for path in sorted((WEB/'examples').glob('*.R'))}
     assert_render_source_snapshot(render_snapshot, input_hashes)
@@ -201,7 +230,7 @@ def build_site(out, args):
         status='started; completion unverified', render_inputs=render_snapshot,
         archive_inputs=input_hashes),indent=2)+'\n')
     pandoc_dir=subprocess.check_output(['Rscript','-e','cat(rmarkdown::find_pandoc()$dir)'],cwd=ROOT,text=True).strip()
-    reference_pages, reference_search = prepare_api_reference(out, str(Path(pandoc_dir)/'pandoc'))
+    reference_pages, reference_search = prepare_api_reference(out, str(Path(pandoc_dir)/'pandoc'), cache, environment)
     phase('asset_preparation', preparation_started)
     markdown_started = time.monotonic()
     payload={lang:[] for lang in ['en','zh']}

@@ -56,6 +56,10 @@ on:
         type: boolean
         required: true
         default: false
+      artifact_run_id:
+        description: 'Redeploy a successful website artifact from this same commit'
+        type: string
+        default: ''
       verify_incremental:
         description: 'Verify prose reuse, source/dependency invalidation and corrupt-cache fallback'
         type: boolean
@@ -82,7 +86,7 @@ jobs:
       - run: python3 tools/check-documentation.py --source-only
 
   preview:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.artifact_run_id == ''
     needs: source-check
     runs-on: ubuntu-latest
     steps:
@@ -141,15 +145,19 @@ jobs:
         if: always()
         with:
           name: documentation-preview
-          path: .site/
-          include-hidden-files: false
+          path: |
+            .site/
+            .cache/build-site-*/site/
+            .cache/website-diagnostics/
+          include-hidden-files: true
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v4
         if: inputs.deploy
         with:
           path: .site/
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && inputs.artifact_run_id == ''
     needs: preview
     runs-on: ubuntu-latest
     permissions:
@@ -164,3 +172,51 @@ jobs:
       - name: Deploy the reviewed documentation artifact
         id: deployment
         uses: actions/deploy-pages@v4
+
+
+  deploy-existing:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && inputs.artifact_run_id != ''
+    needs: source-check
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify the successful artifact belongs to this commit and workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ARTIFACT_RUN: ${{ inputs.artifact_run_id }}
+          EXPECTED_SHA: ${{ github.sha }}
+          CURRENT_RUN: ${{ github.run_id }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, subprocess
+          def run(identifier):
+              return json.loads(subprocess.check_output(['gh', 'api',
+                  'repos/' + os.environ['GH_REPO'] + '/actions/runs/' + identifier]))
+          prior = run(os.environ['ARTIFACT_RUN'])
+          current = run(os.environ['CURRENT_RUN'])
+          assert prior['conclusion'] == 'success'
+          assert prior['head_sha'] == os.environ['EXPECTED_SHA']
+          assert prior['workflow_id'] == current['workflow_id']
+          PYTHON
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: ${{ inputs.artifact_run_id }}
+          github-token: ${{ github.token }}
+          path: verified-artifact
+      - name: Unpack the verified website
+        run: mkdir public && tar -xf verified-artifact/artifact.tar -C public
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment

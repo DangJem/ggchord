@@ -297,8 +297,25 @@ def prune_reference_assets(folder, keep):
                 path.unlink()
 
 
-def render_examples(assets, structure):
+def render_examples(assets, structure, cache=None, environment=None):
     scripts = prepare_examples(structure)
+    from site_cache import inputs as cache_inputs, key as cache_key
+    identity = dict(runtime=cache_key(environment), scripts=scripts,
+                    inputs=cache_inputs(list((ROOT/'R').glob('*.R')) +
+                        list((ROOT/'data').glob('*')) +
+                          [p for folder in ('examples', 'data-raw', 'inst') for p in (ROOT/folder).rglob('*') if p.is_file()] + list((ROOT/'man').glob('*.Rd')) +
+                        [ROOT/'DESCRIPTION', ROOT/'NAMESPACE',
+                         ROOT/'tools/website/render-reference-examples.R',
+                         ROOT/'website/r-comments-zh.json']))
+    cached = assets / '.cached-reference'
+    if cache is not None and cache.restore('reference-examples', identity, cached):
+        results = read(cached/'results.json')
+        folder = assets/'reference-examples'
+        folder.mkdir(exist_ok=True)
+        for figure in cached.glob('*.png'):
+            shutil.copy2(figure, folder/figure.name)
+        shutil.rmtree(cached)
+        return results
     with TemporaryDirectory(prefix='ggchord-reference-examples-') as temporary:
         staging = Path(temporary)
         inputs = staging / 'inputs.json'
@@ -316,6 +333,8 @@ def render_examples(assets, structure):
         prune_reference_assets(folder, figures)
         for figure in figures:
             shutil.copy2(generated / figure, folder / figure)
+        if cache is not None:
+            cache.stage('reference-examples', identity, generated)
     return results
 
 
@@ -770,11 +789,11 @@ def reference_index(structure, locale, lang, owners):
     return dict(slug='reference/index', title=titles['reference'], body=body)
 
 
-def prepare(root, pandoc):
+def prepare(root, pandoc, cache=None, environment=None):
     """Prepare articles, search rows and evaluated examples for either build mode."""
     structure, locales = load()
     assets = root / 'assets'
-    output = render_examples(assets, structure)
+    output = render_examples(assets, structure, cache, environment)
     search_by_language = {}
     flexible = read(ROOT / 'website/flexible-parameters.json')
     pages = {lang: [] for lang in LOCALES}
