@@ -255,7 +255,7 @@ ggchord_legend_annotation <- function(part, box, opacity, scale, standalone) {
     gp$col <- if (is.null(gp$col) || is.na(gp$col)) gp$fill else gp$col
     gp$lineend <- "round"
     x <- function(t) left + width * if (reverse) (1 - t) else t
-    shoulder <- c(x(.73), top + .58 * height)
+    shoulder <- c(x(.68), top + .58 * height)
     tip <- c(x(1), top + .76 * height)
     axis <- tip - shoulder
     normal <- c(-axis[2L], axis[1L]) / sqrt(sum(axis^2))
@@ -264,7 +264,7 @@ ggchord_legend_annotation <- function(part, box, opacity, scale, standalone) {
     curve <- ggchord_legend_curve(profile)
     stroke <- grid::polylineGrob(ggchord_legend_x(curve[, 1L]), ggchord_legend_y(curve[, 2L]), gp = gp)
     gp <- ggchord_legend_pen(part, gp, .3, .25)
-    wing <- normal * (.29 * height)
+    wing <- normal * (.36 * height)
     head <- rbind(shoulder + wing, tip, shoulder - wing)
     return(grobTree(stroke, ggchord_legend_polygon(head, gp)))
   }
@@ -324,7 +324,7 @@ ggchord_legend_site_artist <- function(part, foot, marker_y, standalone) {
   }
   lollipop <- identical(part$shape, "lollipop")
   gp <- if (lollipop) glyph$children[[1L]]$gp else glyph$gp
-  gp <- ggchord_legend_pen(part, gp, 1.25, .4)
+  gp <- ggchord_legend_pen(part, gp, if (standalone) 2 else 1.25, .4)
   gp$lineend <- "round"
   if (!lollipop) {
     half <- (foot[2L] - marker_y) / 2
@@ -332,7 +332,11 @@ ggchord_legend_site_artist <- function(part, foot, marker_y, standalone) {
       ggchord_legend_x(foot[1L]), ggchord_legend_y(foot[2L] - half), gp = gp))
   }
   glyph$children[[1L]]$gp <- gp
-  ggchord_legend_lollipop(glyph, foot[1L], foot[2L], max(5.5, marker_y - 2), .52)
+  # Centre the complete mark in a single key. In combinations the stem
+  # still ends at the original anchor and the head leaves room for its neighbours.
+  offset <- if (standalone) 6 else 0
+  ggchord_legend_lollipop(glyph, foot[1L], foot[2L] + offset,
+    max(5.5, marker_y - 2) + offset, if (standalone) .8 else .52)
 }
 
 ggchord_legend_ribbon_artist <- function(part, ribbon) {
@@ -405,15 +409,20 @@ ggchord_legend_composition <- function(parts, stagger = FALSE) {
 
   ribbon <- NULL
   if (has_ribbon) {
-    if (backbone) {
-      from <- c(if (has_link || site) 18 else 24, seq_y + seq_edge)
-      to <- c(from[1L] + if (n) 8 else 12, if (n) 47 else 43)
-      width <- if (n) 8 else 10
+    if (standalone) {
+      from <- c(14, 19)
+      to <- c(51, 35)
+      width <- 14
+    } else if (backbone) {
+      from <- c(if (has_link && !n) 14 else if (has_link || site) 18 else 24,
+        seq_y + seq_edge)
+      to <- c(from[1L] + if (n) 10 else 14, if (n) 47 else 43)
+      width <- if (n) 11 else 13
     } else {
-      from <- if (n) if (n == 3L) c(26, 37) else c(18, 28) else
-        if (site) c(17, 23) else c(15, 17)
-      to <- if (n == 3L) c(47, 46) else if (n) c(45, 45) else c(49, 38)
-      width <- if (n == 3L) 8 else if (n) 9 else 10
+      from <- if (n) if (n == 3L) c(26, 39) else c(18, 29) else
+        if (site) c(17, if (has_link) 25 else 23) else c(15, 19)
+      to <- if (n == 3L) c(49, 44) else if (n) c(47, 42) else c(51, 36)
+      width <- if (n) 11 else 13
     }
     ribbon <- ggchord_ribbon_key_outline(from, to, width, parts$ribbon$params$tip)
   }
@@ -520,7 +529,7 @@ ggchord_legend_artwork_view <- function(room, role, separated) {
     primer = c(32.5, 25.5, 40, 20),
     site = c(32.5, 26, 22, 22),
     link = c(32.5, 26, 44, 32),
-    ribbon = c(32, 27.5, 44, 37),
+    ribbon = c(32.5, 27, 47, 35),
     c(32.5, 26, 65, 52))
   if (!separated) frame[c(1L, 3L, 4L)] <- c(32.5, 65, 52)
   ratio <- min(room / (frame[3:4] / 10))

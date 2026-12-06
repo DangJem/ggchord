@@ -93,7 +93,7 @@
 
 ### 单角色与双角色 {#atlas-pairs}
 
-先看七种单独轮廓和 21 种两两组合。曲线 Link 与 Ribbon 共用一段短 S 形路径，Link 是单线，Ribbon 有两条边。组合时，路径可以转向或缩短。位点贴近相邻图符时保持可辨，Link 可以从注释、位点或 Ribbon 上缘伸出，像一条尾巴。
+先看七种单独轮廓和 21 种两两组合。曲线 Link 是一条 S 形单线。Ribbon 的两条曲边之间留出较宽的带身，让半透明填色也有足够面积呈现。组合时，路径可以转向或缩短。位点贴近相邻图符时保持可辨，Link 可以从注释、位点或 Ribbon 上缘伸出，像一条尾巴。
 
 {{step:legend-key-atlas:singles-pairs}}
 
@@ -135,7 +135,7 @@
 
 如果不同面板需要严格共用一种映射，可在 [`scale_for()`](../../man/scale_for.Rd) 中用 `panel_path` 和 `layer_id` 指定图层，共同训练一个值域。图例收集再汇集各层已经绘出的图例。[查看同时演示这两个步骤的 Fusion 示例](fusion-panels-guides.md#legends)。
 
-[六面板旗舰图](case-fusion.md#map)里有两组与连带有关的图例。**Correspondence**（首页预览中称为 **Links**）对直接加在 Fusion 组合图上的跨面板连带使用离散填色标度。A–B、A–C 和 C–D 各画一个独立的 S 形连带键，大小由组合图的图例决定。**Identity (%)** 来自各面板内部的连带，填色映射百分比一致性，收集上来后显示为分级色条。
+[六面板旗舰图](case-fusion.md#map)里有两组与连带有关的图例。**Correspondence**（首页预览中称为 **Links**）对直接加在 Fusion 组合图上的跨面板连带使用离散填色标度。A–B、A–C 和 C–D 各画一个弯曲较缓的独立连带键，并保留图层的不透明度。**Identity (%)** 来自各面板内部的连带，填色映射百分比一致性，收集上来后显示为分级色条。
 
 ## 怎样排查图例缺失、重复或拥挤？ {#troubleshooting}
 

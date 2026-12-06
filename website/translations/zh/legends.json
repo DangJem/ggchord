@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9d6f05af4f58880644da107732b3121d99bf25fba5abbaa5dfc6928d1ee63bd6",
+  "source_sha256": "7d4feddc845eb3025cf347ce70894408cecd66b57ea3fde2a851a4a3e505b1ba",
   "blocks": {
     "0": {
       "source_sha256": "4f590a17846a37f9ccaf983c73d4e263963f3a6138a8fb7030248f3d9fd0b1a8",
@@ -277,9 +277,9 @@
       "translation": "### 单角色与双角色 {#atlas-pairs}\n"
     },
     "62": {
-      "source_sha256": "c3dd770f2e1dab622505e914a3faa2b8d29aabe326d8f945f04ad7cafe08c5cf",
+      "source_sha256": "da65874f121c4d0cef2e539ea78541e2def7d2e32055297b9f95721c5446a07d",
       "status": "reviewed",
-      "translation": "先看七种单独轮廓和 21 种两两组合。曲线 Link 与 Ribbon 共用一段短 S 形路径，Link 是单线，Ribbon 有两条边。组合时，路径可以转向或缩短。位点贴近相邻图符时保持可辨，Link 可以从注释、位点或 Ribbon 上缘伸出，像一条尾巴。\n"
+      "translation": "先看七种单独轮廓和 21 种两两组合。曲线 Link 是一条 S 形单线。Ribbon 的两条曲边之间留出较宽的带身，让半透明填色也有足够面积呈现。组合时，路径可以转向或缩短。位点贴近相邻图符时保持可辨，Link 可以从注释、位点或 Ribbon 上缘伸出，像一条尾巴。\n"
     },
     "64": {
       "source_sha256": "41547a0b857671897b5b93a8433117c3f538e35992721c3421a841222ae6267f",
@@ -377,9 +377,9 @@
       "translation": "如果不同面板需要严格共用一种映射，可在 [`scale_for()`](../../man/scale_for.Rd) 中用 `panel_path` 和 `layer_id` 指定图层，共同训练一个值域。图例收集再汇集各层已经绘出的图例。[查看同时演示这两个步骤的 Fusion 示例](fusion-panels-guides.md#legends)。\n"
     },
     "86": {
-      "source_sha256": "9a996fc6428df0f6004660231b04251388ce03045f69b2ea6ea65a71efc86d1a",
+      "source_sha256": "a2892fae8464b4f3094502f30befa790e7007bd3dfa79cb8b38bdb61e12e0de9",
       "status": "reviewed",
-      "translation": "[六面板旗舰图](case-fusion.md#map)里有两组与连带有关的图例。**Correspondence**（首页预览中称为 **Links**）对直接加在 Fusion 组合图上的跨面板连带使用离散填色标度。A–B、A–C 和 C–D 各画一个独立的 S 形连带键，大小由组合图的图例决定。**Identity (%)** 来自各面板内部的连带，填色映射百分比一致性，收集上来后显示为分级色条。\n"
+      "translation": "[六面板旗舰图](case-fusion.md#map)里有两组与连带有关的图例。**Correspondence**（首页预览中称为 **Links**）对直接加在 Fusion 组合图上的跨面板连带使用离散填色标度。A–B、A–C 和 C–D 各画一个弯曲较缓的独立连带键，并保留图层的不透明度。**Identity (%)** 来自各面板内部的连带，填色映射百分比一致性，收集上来后显示为分级色条。\n"
     },
     "87": {
       "source_sha256": "e86f51ece69e852056b4fe1a84e424c952e555ef27978fcc7cdf7772dc0aad8a",

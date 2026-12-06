@@ -111,7 +111,9 @@ ggchord_ribbon_key <- function(data, params, size) {
       grid::linearGradient(colours, x1 = .1, y1 = .5, x2 = .9, y2 = .5)
     } else colours[1L]
   }
-  edges <- ggchord_ribbon_key_outline(c(.23, .72), c(.77, .28), .18, params$tip)
+  # Give the fill enough area at the standard native legend size, even for
+  # translucent ribbons. A shallow turn leaves room for both curved edges.
+  edges <- ggchord_ribbon_key_outline(c(.13, .64), c(.87, .36), .40, params$tip)
   xy <- rbind(edges$upper, edges$lower[rev(seq_len(nrow(edges$lower))), ])
   polygonGrob(unit(xy[, 1L], "npc"), unit(xy[, 2L], "npc"),
     gp = gpar(fill = fill, col = scales::alpha(data$colour %||% NA_character_, opacity),

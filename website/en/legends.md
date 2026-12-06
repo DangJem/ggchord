@@ -93,7 +93,7 @@ At render time, ggchord uses the trained legend entries and layer styles to appl
 
 ### One or two roles {#atlas-pairs}
 
-Start with the seven individual silhouettes and the 21 pairs. A curved link and a ribbon use the same short S profile, with one stroke for the link and two edges for the ribbon. The profile is rotated or shortened where it joins another mark. The site stays visible beside its neighbour, and the link can extend as a tail from an annotation, a site or the upper edge of a ribbon.
+Start with the seven individual silhouettes and the 21 pairs. A curved link uses a single S-shaped stroke. A ribbon uses two curved edges with a broad strip of fill between them, so even translucent fills have room to show their colour. The profile is rotated or shortened where it joins another mark. The site stays visible beside its neighbour, and the link can extend as a tail from an annotation, a site or the upper edge of a ribbon.
 
 {{step:legend-key-atlas:singles-pairs}}
 
@@ -135,7 +135,7 @@ For a plain scale, use `guides(fill = ...)` or set the scale's `guide` argument.
 
 If panels must use exactly the same mapping, target their layers by `panel_path` and `layer_id` with [`scale_for()`](../../man/scale_for.Rd). This trains a common domain. Guide collection can then gather the rendered guides. [See both operations in one Fusion example](fusion-panels-guides.md#legends).
 
-The [six-panel flagship](case-fusion.md#map) has two guides for ribbons. **Correspondence**, labelled **Links** in the home preview, uses a discrete fill scale for ribbons added directly to the Fusion composition. Each A–B, A–C or C–D key uses the ribbon geom's standalone S-shaped glyph, sized by the root legend. **Identity (%)** comes from the ribbons inside the panels. Their fill maps percentage identity, so the collected guide is a stepped colour bar.
+The [six-panel flagship](case-fusion.md#map) has two guides for ribbons. **Correspondence**, labelled **Links** in the home preview, uses a discrete fill scale for ribbons added directly to the Fusion composition. Each A–B, A–C or C–D key uses a gently curved standalone ribbon that retains the layer's opacity. **Identity (%)** comes from the ribbons inside the panels. Their fill maps percentage identity, so the collected guide is a stepped colour bar.
 
 ## Find a missing, repeated or crowded legend {#troubleshooting}
 

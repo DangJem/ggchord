@@ -1,5 +1,9 @@
 # ggchord 0.50.0 (development)
 
+- Ribbon keys have a wider fill and a gentler S curve, making translucent
+  colours clearer in Fusion and in composite keys. Primer arrowheads and
+  standalone Site ticks and lollipops are easier to distinguish.
+
 - The legend atlas uses compact four-column plates. Curved links and ribbons
   share a shorter S profile, sites have more visual weight, and dense keys
   reuse the annotation-and-tail arrangements of simpler combinations.
