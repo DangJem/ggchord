@@ -308,7 +308,7 @@
   },
   "case-sankey": {
     "kind": "plot",
-    "width": 10,
+    "width": 12,
     "height": 16,
     "dpi": 144,
     "caption": {
@@ -369,8 +369,8 @@
   },
   "map-blue": {
     "kind": "plot",
-    "width": 10,
-    "height": 8,
+    "width": 12,
+    "height": 10,
     "dpi": 110,
     "caption": {
       "en": "pBluescript II SK(+) · 14 features and 42 labelled cut positions"
