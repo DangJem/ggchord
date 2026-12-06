@@ -77,6 +77,10 @@ Point links and Dotplot segments can map `pident` to line colour. `guide_legend(
 
 These four-column plates cover all 127 nonempty subsets of the seven roles in the compact ggchord legend template. They use enlarged keys extracted from real plots with one compatible discrete scale. Click a plate for a larger view. The letters next to each key identify its marks.
 
+Each plate shows one representative style per role. For variants, see [the guide catalogue](#guide-types), the [keys for tracks, Dotplots and residues](#domain-keys), and the [standalone keys in Fusion](#fusion-guides). A ribbon with [endpoint colours or tapered ends](../../man/geom_link_ribbon.Rd), for example, still uses the Ribbon role.
+
+At render time, ggchord uses the trained legend entries and layer styles to apply the fixed layout rules to each break and check the available key space. Scale training runs separately on the data. Device measurement and adaptive guide layout can draw the keys again during the same render.
+
 | Label | Role | Layer in the atlas |
 | --- | --- | --- |
 | B | Backbone | `geom_seq()` |
@@ -130,6 +134,8 @@ For a plain scale, use `guides(fill = ...)` or set the scale's `guide` argument.
 [`ggchord_fusion()`](../../man/ggchord_fusion.Rd) offers `guides = "auto"`, `"keep"` and `"collect"`. Use `"auto"` when a containing composition may collect outside legends. Use `"keep"` to preserve a local collection boundary, and `"collect"` to gather eligible outside legends. Inside legends remain in their panels. Collected copies with equivalent meanings and appearances can deduplicate on the same side. A root theme can place the collected guides together on an outside edge.
 
 If panels must use exactly the same mapping, target their layers by `panel_path` and `layer_id` with [`scale_for()`](../../man/scale_for.Rd). This trains a common domain. Guide collection can then gather the rendered guides. [See both operations in one Fusion example](fusion-panels-guides.md#legends).
+
+The [six-panel flagship](case-fusion.md#map) has two guides for ribbons. **Correspondence**, labelled **Links** in the home preview, uses a discrete fill scale for ribbons added directly to the Fusion composition. Each A–B, A–C or C–D key uses the ribbon geom's standalone S-shaped glyph, sized by the root legend. **Identity (%)** comes from the ribbons inside the panels. Their fill maps percentage identity, so the collected guide is a stepped colour bar.
 
 ## Find a missing, repeated or crowded legend {#troubleshooting}
 
