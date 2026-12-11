@@ -1,0 +1,40 @@
+name: Publish reviewed beta.2 website
+on:
+  push:
+    branches: [codex/publish-beta2-site]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack reviewed website
+        run: |
+          mkdir public
+          tar -xzf .pages-reviewed/site.tar.gz -C public
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('public')
+          receipt = json.loads((root/'deployment-receipt.json').read_text())
+          assert receipt['source_commit'] == 'a076a224cf1e8657d366a69cb42d0d0b273ad503'
+          assert json.loads((root/'incremental-audit.json').read_text())['status'] == 'passed'
+          assert not json.loads((root/'reference-incremental-audit.json').read_text())['errors']
+          for lang in ('en','zh'):
+              assert (root/lang/'reference/geom_link_line.html').is_file()
+              assert (root/lang/'reference/geom_link_ribbon.html').is_file()
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment
