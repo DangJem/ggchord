@@ -1,8 +1,8 @@
 {
-  "package_version": "0.49.9001",
-  "channel": "beta",
+  "package_version": "0.49.9002",
+  "channel": "development",
   "runtime_source_commit": null,
   "stable_version": "0.29.0",
-  "installation": "The examples use the v0.50.0-beta.1 API. Get started describes how to install the beta.",
-  "release_tag": "v0.50.0-beta.1"
+  "installation": "The examples use the v0.50.0-beta.2 development checkout. Get started describes local installation.",
+  "release_tag": "v0.50.0-beta.2"
 }

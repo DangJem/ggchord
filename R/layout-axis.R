@@ -199,6 +199,38 @@ ggchord_layout_axis_step <- function(
 }
 
 # Put the scale title next to the ticks without adding a native position scale.
+ggchord_place_shared_axis <- function(layout) {
+  shared <- layout$shared_axis
+  if (is.null(shared) || !nrow(layout$axis_lines)) return(layout)
+  normal <- if (isTRUE(layout$vertical_projected)) "x" else "y"
+  base <- layout$axis_lines[[normal]][1L]
+  gap <- abs(base - layout$sequence_reference$y[[shared$reference]])
+  extent <- paste0(normal, if (shared$outward < 0) "_min" else "_max")
+  bound <- if (shared$outward < 0) min else max
+  edge <- layout$extremes[[extent]] + shared$outward * gap
+  layout$axis_lines[[normal]] <- edge
+  ticks <- layout$axis_ticks
+  if (nrow(ticks)) {
+    anchor <- paste0(normal, "0")
+    tip <- paste0(normal, "1")
+    label <- paste0("label_", normal)
+    ticks[[tip]] <- edge + shared$outward * abs(ticks[[tip]] - ticks[[anchor]])
+    ticks[[label]] <- edge + shared$outward * abs(ticks[[label]] - ticks[[anchor]])
+    ticks[[anchor]] <- edge
+    if (normal == "x") {
+      ticks$label_hjust <- if (shared$outward < 0) 1 else 0
+      ticks$label_vjust <- .5
+    } else {
+      ticks$label_hjust <- .5
+      ticks$label_vjust <- if (shared$outward < 0) 1 else 0
+    }
+    edge <- bound(edge, ticks[[tip]], ticks[[label]], na.rm = TRUE)
+  }
+  layout$axis_ticks <- ticks
+  layout$extremes[[extent]] <- edge
+  layout
+}
+
 ggchord_axis_heading <- function(plot, layout) {
   if (!isTRUE(layout$show_axis)) return(NULL)
   scale <- plot$scales$get_scales("seq_position")
@@ -214,7 +246,13 @@ ggchord_axis_heading <- function(plot, layout) {
   ids <- if (is.null(selection)) layout$seqs else selection$accver[selection$selected]
   if (!length(ids)) return(NULL)
   selected <- ticks[ticks$accver == ids[1L], , drop = FALSE]
-  if (NROW(selected)) {
+  if (!is.null(layout$shared_axis) && nrow(layout$axis_lines)) {
+    horizontal <- !isTRUE(layout$vertical_projected)
+    xy <- vapply(layout$axis_lines[c("x", "y")], function(x) mean(range(x)), numeric(1L))
+    normal <- layout$shared_axis$outward * if (horizontal) c(0, 1) else c(1, 0)
+    xy[if (horizontal) 2L else 1L] <- layout$extremes[[paste0(
+      if (horizontal) "y" else "x", if (layout$shared_axis$outward < 0) "_min" else "_max")]]
+  } else if (NROW(selected)) {
     majors <- which(selected$is_major)
     j <- if (length(majors)) majors[ceiling(length(majors) / 2)] else ceiling(nrow(selected) / 2)
     tick <- selected[j, , drop = FALSE]

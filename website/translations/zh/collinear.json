@@ -1,5 +1,5 @@
 {
-  "source_sha256": "82d91c926e65ac9181ce3e8344d1745f4e73f7522da56f9061723fdf96e04834",
+  "source_sha256": "89284d1af73551965f5ac2bcadb057dbca5849bb0885e2c969da93de2b2dfe6d",
   "blocks": {
     "0": {
       "source_sha256": "cd8d7e44aaacbd5764669e101375370b6faaa1c0e48ee7f8cf8463107d3fa661",
@@ -32,16 +32,31 @@
       "translation": "沿 A 从小坐标往大坐标读，先遇到宽带，再遇到窄带；沿 B 同样读一遍，先遇到的是窄带。两条带子交叉，反映出这两处匹配在当前排列下的先后顺序不同。要判断其中某一条比对的链向，还需要看那条记录自身的链向字段。\n"
     },
     "8": {
+      "source_sha256": "47d0b608a08912328c496fb2d2f73bb7055dda6063d40e4c74e5b2a96f86bc0e",
+      "status": "reviewed",
+      "translation": "## 对齐的行共用一条位置轴 {#shared-axis}\n"
+    },
+    "9": {
+      "source_sha256": "4606b23664ab8a4416dacd45c1eae1ba45013a94e530bc68f60dd4cc602ba829",
+      "status": "reviewed",
+      "translation": "直线参考行的坐标原点、方向与比例一致时，可在图中加入下面的标度，在所有行的下方显示一条位置轴。轴的范围由最长的一行决定。\n"
+    },
+    "11": {
+      "source_sha256": "3dfbf3f3607e00678f73208febde4a229eb3a452d12de0e53be18a2aab2c5247",
+      "status": "reviewed",
+      "translation": "用 `position = \"top\"` 将轴移到上方。参考路径竖排时支持 `\"left\"` 和 `\"right\"`。用 Guide 的 `gap` 和 `theme` 调整间距与样式。各行原点、方向或比例不同时，保留默认的局部轴。参见[序列位置轴参考](../../man/guide_seq_axis.Rd)。\n"
+    },
+    "12": {
       "source_sha256": "308901852cb71fe509ca4fa8ab429942debc8fc25e865a764262fb07bd5e7e1d",
       "status": "reviewed",
       "translation": "## 阅读跨行关系 {#neighbours}\n"
     },
-    "9": {
+    "13": {
       "source_sha256": "bb6b75eb99328c33663258bd6806fb6c80ad5b8b6e33ebf4dd0b041fbb898f79",
       "status": "reviewed",
       "translation": "[四基因组案例](case-collinear.md)分别用两个图层处理相邻行和跨行关系。沿绕至外侧的连带回到两端各自的骨架。如果翻转或移走某一行，用参考标识和刻度重新定位每个端点。\n"
     },
-    "10": {
+    "14": {
       "source_sha256": "9d8c6e1c2588c5a3e8b24db60bc95cfe824471c24351df50b808ce4638c538a7",
       "status": "reviewed",
       "translation": "可以对比[等长显示](multi-sequence-layout.md#length)，再将这些匹配放到[径向辐条](radial-synteny.md)上阅读。\n"

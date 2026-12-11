@@ -16,7 +16,8 @@ geom_feature(
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
-  id = auto_id()
+  id = auto_id(),
+  space = "auto"
 )
 }
 \arguments{
@@ -55,6 +56,11 @@ the position follows the annotation role and \code{\link[=layout_annotations]{la
 \item{inherit.aes}{Whether to inherit plot mappings and evaluate them on the layer data.}
 
 \item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
+
+\item{space}{Interpret positions in the source sequence (\code{"source"}) or
+directly in grid columns (\code{"column"}). The default \code{"auto"} uses source
+positions on paths. Grid tables must declare a single \code{space} or set this
+argument explicitly. A gap has no source position.}
 }
 \value{
 A ggplot2 layer for addition to a plot.
@@ -65,8 +71,7 @@ finer outline unless a linewidth is set or mapped.
 }
 \details{
 Intervals use \code{accver} and one-based inclusive \code{start} and \code{end}.
-Feature glyphs use the centres of the first and last displayed residues
-as endpoints. Use \code{\link[=geom_seq_region]{geom_seq_region()}} to colour complete residue cells.
+Intervals cover complete cells, including both endpoints. Sites lie at cell centres.
 These interval shapes work in both \code{\link[=coord_collinear]{coord_collinear()}} and
 \code{\link[=coord_circular]{coord_circular()}}:
 \itemize{

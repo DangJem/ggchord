@@ -5,7 +5,7 @@ hsp <- data.frame(qaccver = 'A', saccver = c('B','C','D'),
   kind = c('a','b','c'))
 base <- ggchord(sequence, hsp, validate = 'none') + geom_seq()
 coords <- list(Chord = coord_chord(), Collinear = coord_collinear(),
-  Radial = coord_radial_synteny(), Sankey = coord_sankey())
+  Radial = coord_spokes(), Sankey = coord_sankey())
 styles <- function(d) {
   value <- d$ribbon_linetype %||% d$linetype
   unname(vapply(split(as.character(value), d$group), unique, character(1)))

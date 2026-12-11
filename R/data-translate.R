@@ -28,7 +28,7 @@
 #'   columns in transcription order). Residues use the CDS feature_id as their
 #'   observed-protein accver, not an inferred external accession. Nucleotides
 #'   retain genomic source_accver/pos and codon_index/codon_base;
-#'   both tables can be displayed with [geom_alignment()]. Source input and the
+#'   both tables can be displayed with [geom_grid()]. Source input and the
 #'   original CDS map remain in provenance. No alignment is computed.
 #'   Both tables declare `source_scope = "source"` for their coordinate
 #'   frames: the genomic source for nucleotides and the observed protein

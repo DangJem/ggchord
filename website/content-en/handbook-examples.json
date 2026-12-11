@@ -322,7 +322,7 @@
     "height": 12,
     "dpi": 144,
     "caption": {
-      "en": "Four references, 40,960 sampled exact word matches and 78 reported alignment segments."
+      "en": "Four references, 952,368 exact word-start pairs summarized by bin, and 78 reported alignment segments."
     },
     "background": "#FFFCF5"
   },

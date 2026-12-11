@@ -58,7 +58,7 @@ ggchord_alignment_invalid_length <- function(value) {
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(aln) + geom_alignment()
+#' ggchord(aln) + geom_grid()
 as_ggchord_alignment <- function(sequences, alphabet = NULL, source_data = NULL, circular = FALSE) {
   ggchord_local_console_errors()
   caller <- "as_ggchord_alignment()"

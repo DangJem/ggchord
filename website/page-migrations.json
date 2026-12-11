@@ -157,7 +157,7 @@
     "band-rendering": "tracks.html#domain",
     "coordinates": "circular.html",
     "center": "circular.html",
-    "feature-shapes": "circular-intervals.html#directions",
+    "feature-shapes": "feature-shapes.html#feature-shape-presets",
     "stacking": "annotations.html#placement",
     "adapt": "circular.html",
     "": "circular.html",
@@ -549,7 +549,7 @@
   "circular-features.html": {
     "": "circular-intervals.html",
     "adapt": "circular-intervals.html",
-    "feature-shapes": "circular-intervals.html",
+    "feature-shapes": "feature-shapes.html#feature-shape-presets",
     "stacking": "annotations.html#placement"
   },
   "circular-dense-case.html": {
@@ -1245,6 +1245,30 @@
     "catalogcas": "plasmid-cas.html#map",
     "example-map-cas": "plasmid-cas.html#example-map-cas"
   },
+  "reference/coord_alignment.html": {
+    "": "reference/coord_grid.html",
+    "api-coord_alignment": "reference/coord_grid.html#api-coord_grid"
+  },
+  "reference/coord_radial_synteny.html": {
+    "": "reference/coord_spokes.html",
+    "api-coord_radial_synteny": "reference/coord_spokes.html#api-coord_spokes"
+  },
+  "reference/geom_alignment.html": {
+    "": "reference/geom_grid.html",
+    "api-geom_alignment": "reference/geom_grid.html#api-geom_grid"
+  },
+  "reference/geom_alignment_conservation.html": {
+    "": "reference/alignment_statistics.html",
+    "api-geom_alignment_conservation": "reference/alignment_statistics.html#api-alignment_statistics"
+  },
+  "reference/geom_alignment_consensus.html": {
+    "": "reference/geom_consensus.html#api-geom_consensus",
+    "api-geom_alignment_consensus": "reference/geom_consensus.html#api-geom_consensus"
+  },
+  "reference/guide_track_axis.html": {
+    "": "reference/layout_track.html",
+    "api-guide_track_axis": "reference/layout_track.html#api-layout_track"
+  },
   "reference/geom_alignment_segment.html": {
     "": "reference/geom_dotplot_segment.html",
     "api-geom_alignment_segment": "reference/geom_dotplot_segment.html#api-geom_dotplot_segment",
@@ -1276,5 +1300,92 @@
     "ref-examples": "reference/geom_dotplot_segment.html#ref-examples",
     "source-geom_alignment_segment": "reference/geom_dotplot_segment.html#source-geom_dotplot_segment",
     "ref-related": "reference/geom_dotplot_segment.html#ref-related"
+  },
+  "reference/geom_grid_pair.html": {
+    "": "reference/geom_link_line.html#api-geom_link_line",
+    "api-geom_grid_pair": "reference/geom_link_line.html#api-geom_link_line",
+    "example-geom_grid_pair": "reference/geom_link_line.html#ref-examples",
+    "ref-purpose": "reference/geom_link_line.html#ref-purpose",
+    "ref-description": "reference/geom_link_line.html#ref-description",
+    "ref-usage": "reference/geom_link_line.html#ref-usage",
+    "ref-arguments": "reference/geom_link_line.html#ref-arguments",
+    "ref-value": "reference/geom_link_line.html#ref-value",
+    "ref-details": "reference/geom_link_line.html#ref-details",
+    "ref-examples": "reference/geom_link_line.html#ref-examples",
+    "ref-related": "reference/geom_link_line.html#ref-related",
+    "parameter-mapping": "reference/geom_link_line.html#parameter-mapping",
+    "parameter-data": "reference/geom_link_line.html#parameter-data",
+    "parameter-space": "reference/geom_link_line.html#parameter-space",
+    "parameter-na.rm": "reference/geom_link_line.html#parameter-na.rm",
+    "parameter-show.legend": "reference/geom_link_line.html#parameter-show.legend",
+    "parameter-inherit.aes": "reference/geom_link_line.html#parameter-inherit.aes",
+    "parameter-id": "reference/geom_link_line.html#parameter-id",
+    "arg-mapping": "reference/geom_link_line.html#arg-mapping",
+    "arg-data": "reference/geom_link_line.html#arg-data",
+    "arg-space": "reference/geom_link_line.html#arg-space",
+    "arg-na.rm": "reference/geom_link_line.html#arg-na.rm",
+    "arg-show.legend": "reference/geom_link_line.html#arg-show.legend",
+    "arg-inherit.aes": "reference/geom_link_line.html#arg-inherit.aes",
+    "arg-id": "reference/geom_link_line.html#arg-id"
+  },
+  "reference/geom_grid_consensus.html": {
+    "": "reference/geom_consensus.html#api-geom_consensus",
+    "example-geom_grid_consensus": "reference/geom_consensus.html#ref-examples",
+    "api-geom_grid_consensus": "reference/geom_consensus.html#api-geom_consensus",
+    "arg-data": "reference/geom_consensus.html#arg-data",
+    "arg-id": "reference/geom_consensus.html#arg-id",
+    "arg-inherit.aes": "reference/geom_consensus.html#arg-inherit.aes",
+    "arg-mapping": "reference/geom_consensus.html#arg-mapping",
+    "arg-na.rm": "reference/geom_consensus.html#arg-na.rm",
+    "arg-show.legend": "reference/geom_consensus.html#arg-show.legend",
+    "para-ellipsis": "reference/geom_consensus.html#para-ellipsis",
+    "parameter-data": "reference/geom_consensus.html#parameter-data",
+    "parameter-id": "reference/geom_consensus.html#parameter-id",
+    "parameter-inherit.aes": "reference/geom_consensus.html#parameter-inherit.aes",
+    "parameter-mapping": "reference/geom_consensus.html#parameter-mapping",
+    "parameter-na.rm": "reference/geom_consensus.html#parameter-na.rm",
+    "parameter-show.legend": "reference/geom_consensus.html#parameter-show.legend",
+    "ref-arguments": "reference/geom_consensus.html#ref-arguments",
+    "ref-description": "reference/geom_consensus.html#ref-description",
+    "ref-details": "reference/geom_consensus.html#ref-details",
+    "ref-errors": "reference/geom_consensus.html#ref-errors",
+    "ref-examples": "reference/geom_consensus.html#ref-examples",
+    "ref-purpose": "reference/geom_consensus.html#ref-purpose",
+    "ref-related": "reference/geom_consensus.html#ref-related",
+    "ref-roles": "reference/geom_consensus.html#ref-roles",
+    "ref-usage": "reference/geom_consensus.html#ref-usage",
+    "ref-value": "reference/geom_consensus.html#ref-value",
+    "source-geom_grid_consensus": "reference/geom_consensus.html#source-geom_consensus"
+  },
+  "reference/geom_grid_logo.html": {
+    "": "reference/geom_logo.html#api-geom_logo",
+    "example-geom_grid_logo": "reference/geom_logo.html#ref-examples",
+    "api-geom_grid_logo": "reference/geom_logo.html#api-geom_logo",
+    "arg-correction": "reference/geom_logo.html#arg-correction",
+    "arg-data": "reference/geom_logo.html#arg-data",
+    "arg-id": "reference/geom_logo.html#arg-id",
+    "arg-inherit.aes": "reference/geom_logo.html#arg-inherit.aes",
+    "arg-mapping": "reference/geom_logo.html#arg-mapping",
+    "arg-method": "reference/geom_logo.html#arg-method",
+    "arg-na.rm": "reference/geom_logo.html#arg-na.rm",
+    "arg-show.legend": "reference/geom_logo.html#arg-show.legend",
+    "para-ellipsis": "reference/geom_logo.html#para-ellipsis",
+    "parameter-correction": "reference/geom_logo.html#parameter-correction",
+    "parameter-data": "reference/geom_logo.html#parameter-data",
+    "parameter-id": "reference/geom_logo.html#parameter-id",
+    "parameter-inherit.aes": "reference/geom_logo.html#parameter-inherit.aes",
+    "parameter-mapping": "reference/geom_logo.html#parameter-mapping",
+    "parameter-method": "reference/geom_logo.html#parameter-method",
+    "parameter-na.rm": "reference/geom_logo.html#parameter-na.rm",
+    "parameter-show.legend": "reference/geom_logo.html#parameter-show.legend",
+    "ref-arguments": "reference/geom_logo.html#ref-arguments",
+    "ref-description": "reference/geom_logo.html#ref-description",
+    "ref-details": "reference/geom_logo.html#ref-details",
+    "ref-examples": "reference/geom_logo.html#ref-examples",
+    "ref-purpose": "reference/geom_logo.html#ref-purpose",
+    "ref-related": "reference/geom_logo.html#ref-related",
+    "ref-usage": "reference/geom_logo.html#ref-usage",
+    "ref-value": "reference/geom_logo.html#ref-value",
+    "source-geom_grid_logo": "reference/geom_logo.html#source-geom_logo"
   }
 }

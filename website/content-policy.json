@@ -663,6 +663,11 @@
       "source": "en/legends.md",
       "translations": "translations/zh/legends.json",
       "output": "zh/legends.md"
+    },
+    {
+      "source": "en/feature-shapes.md",
+      "translations": "translations/zh/feature-shapes.json",
+      "output": "zh/feature-shapes.md"
     }
   ],
   "structured": [

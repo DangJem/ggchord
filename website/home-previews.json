@@ -94,14 +94,14 @@
     "dpi": 160,
     "file": "man/figures/homedotplot.png",
     "full": "flagdotplot",
-    "source": "The same 40,960 sampled forward word matches and 78 reported HSPs as the complete four-reference matrix. The axes retain the four original reference lengths.",
+    "source": "The same binned summary of 952,368 forward word-start pairs and 78 reported HSPs as the complete four-reference matrix. The axes retain the four original reference lengths.",
     "preview_box": [
       0,
       0,
       1040,
       832
     ],
-    "sha256": "2e10bcd70ee8cd3885ad65b20537a72d6e176854ea74bc3a2f50cd3423b2d5e0"
+    "sha256": "be0e0068be9ac7418938e7f80b276ae63f13fa2d2adf3496337ae009c8e26a6f"
   },
   {
     "id": "homefusion",

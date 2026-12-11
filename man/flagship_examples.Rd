@@ -18,9 +18,11 @@ Collinear/Sankey separate \code{adjacent_links} and \code{cross_links}.
 The additional \code{comparison} entry retains the original four-coordinate
 teaching inputs as \code{seq_data}, \code{links}, \code{features} and \code{events}.}
 \item{flagship_dotplot_example}{The four references in \code{seq_data},
-observed forward nine-letter word starts in \code{word_matches}, 78 reported
-alignments in \code{links}, and plotting tables \code{cell_labels} and \code{pair_counts}.
-A word match is retained if either start is 1, 41, 81, and so on.
+all 78 reported BLASTN alignments in \code{links}, and their counts in
+\code{pair_counts}. The \code{dots} column of \code{cell_labels} counts every matching
+pair of forward nine-letter word starts per reference pair. Recreate
+all 952,368 pairs with
+\code{find_kmer_matches(genome_comparison_example$sequences, k = 9, strand = "forward")}.
 \code{axis_gap} is the spacing between adjacent references, in bp.}
 \item{flagship_fusion_example}{Selected overview \code{links}, \code{features} and
 display \code{orientation}; complete \code{all_features}; three labelled relation

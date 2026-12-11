@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6fcd8bd0ad2e2943c542d17ec5ab92fec6a6afca83a3ff147e05b7cd5d8ca968",
+  "source_sha256": "326c108ccc21eeebef5eb1e6b4c62cd216f0c05993a1da9a2a00ceb4945155b5",
   "strings": {
     "0/task": {
       "source_sha256": "753dde48c335338f81a0206e3e15e450a3b8e557c12e18ba3ed66e953241ea45",
@@ -17,9 +17,9 @@
       "translation": "改变序列顺序和方向"
     },
     "3/task": {
-      "source_sha256": "2b1850f00f0a57128d741ea7936264992336e6c3995ce347dd1e7ab3a6e761a5",
+      "source_sha256": "1a152f4f1310a18d8b23f128f980d27923c4bbf0547098e94815ea35a87b7cfd",
       "status": "reviewed",
-      "translation": "改变连接路径与避障"
+      "translation": "安排连接带越过中间序列"
     },
     "4/task": {
       "source_sha256": "c3b1f0db40d3638a108afaccf961e9e9d1ecbc084a58325e0bb88687288656bc",
@@ -97,9 +97,9 @@
       "translation": "改变圆图朝向"
     },
     "19/task": {
-      "source_sha256": "dd6986cf17e0d16120bdb3acdd7da46f98c75a056a8d3f53273fd0619ba38c09",
+      "source_sha256": "6a5e9595dc636e3ad323c83d7631b8b9360c6358ce36f3326d01531ff9d2e4ce",
       "status": "reviewed",
-      "translation": "堆叠特征注释"
+      "translation": "按链为重叠特征分道"
     },
     "20/task": {
       "source_sha256": "21fccaa4079c02b4cc8230f331b20a126600643f289127ce8effb77edc1b004e",
@@ -162,9 +162,9 @@
       "translation": "诊断布局与导出坐标"
     },
     "32/task": {
-      "source_sha256": "0878c6dc7365df89232e0f90d892e91f4cdf63f8117cf2ab574195d7f4b8f17a",
+      "source_sha256": "7b172f08fb0ca9c8be47b9c87eb821bf337896eb9de46551e36929f4f3463ff5",
       "status": "reviewed",
-      "translation": "让相同端点的连接共享主干"
+      "translation": "为点连接选用共享通道"
     },
     "33/task": {
       "source_sha256": "b52d235c02090d47fe398f4e1c70dc9897fb302b5748883696442a71b7bbdd60",
@@ -182,9 +182,9 @@
       "translation": "自动标签缩放与省略"
     },
     "36/task": {
-      "source_sha256": "9a436335be8fc548fa2d703c198125fff440f58c3d44b73e1f6c5254c4d75d6b",
+      "source_sha256": "b879a20af3c596862c011ae5c39450b91f9a4334703401411c1fd8d75c21f81e",
       "status": "reviewed",
-      "translation": "选择连续与分段角色标度"
+      "translation": "为选定图层分配标度"
     },
     "37/task": {
       "source_sha256": "a4b5c77c87b3ca2bde1e3f79b1dea9404fafb22e372489153e94e40a6e175040",

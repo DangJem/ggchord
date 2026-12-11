@@ -138,7 +138,7 @@ stopifnot(all(vapply(kept$diagnostics,function(d) length(d$guide_sizes_mm)>0L,lo
 manual <- ggchord(show_sequences, show_links) + geom_seq() +
   geom_link_ribbon(aes(ribbon_linetype=qaccver),adjacent_only=FALSE) +
   scale_ribbon_linetype_manual(values=setNames(rep("dotdash",4),show_sequences$accver)) +
-  coord_radial_synteny()
+  coord_spokes()
 stopifnot(all(ggplot2::ggplot_build(manual)$data[[2]]$ribbon_linetype=="dotdash"))
 # Small physical-front regression: a grazing arrival must not acquire an S bend.
 old_env <- new.env(parent=asNamespace('ggchord'))

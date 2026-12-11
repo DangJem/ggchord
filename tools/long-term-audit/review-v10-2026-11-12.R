@@ -32,7 +32,7 @@ hits <- data.frame(qaccver = 'A', saccver = 'B', qstart = 100, qend = 200,
   sstart = 300, send = 400, pident = 90, source_hsp_id = 'observed-1')
 p <- ggchord(seqs, hits) + geom_seq() + geom_link_ribbon() + geom_link_ribbon()
 acceptance <- lapply(list(chord = coord_chord(), collinear = coord_collinear(),
-  radial = coord_radial_synteny()), function(coord) {
+  radial = coord_spokes()), function(coord) {
   tryCatch({ get_chord_layout(p + coord); list(accepted = TRUE) },
     error = function(e) list(accepted = FALSE, message = conditionMessage(e)))
 })

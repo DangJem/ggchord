@@ -1,10 +1,10 @@
 {
-  "source_sha256": "cc2edfb183a5ba2d331aff62fc46468a966d55b5bc52a76b380b9b2a52989e01",
+  "source_sha256": "abbe2df5070474ad19032105357042b9b0627bb5f734781567aa6a0ceedc5072",
   "blocks": {
     "0": {
-      "source_sha256": "83c81abfa0e4930c24a4e67e097b5aada36c5f7ba0e4fd1e25582ef3341fd692",
+      "source_sha256": "41f24c4bd87f81058ad7f40d8a4b58b521ea8566896ff6a0d4572fe1f9a60493",
       "status": "reviewed",
-      "translation": "在横向查询轴和纵向目标轴上各选一条参考序列。两者相交的矩形中，一个点表示两条正向序列里完全相同的九字母词的起点，一条线表示已报告的一段局部比对（HSP）。十六个矩形覆盖四条参考的所有有序组合，包括每条参考与自身的比较。\n"
+      "translation": "在横向查询轴和纵向目标轴上各选一条参考序列。两者相交的矩形中，一个点汇总一个分箱内完全相同的九字母词的起点对，一条线表示已报告的一段局部比对（HSP）。十六个矩形覆盖四条参考的所有有序组合，包括每条参考与自身的比较。\n"
     },
     "1": {
       "source_sha256": "e920e0f519050ceb3e8dfe9a9e71d58435bf752814fd8252588eea57ba6191e8",
@@ -12,9 +12,9 @@
       "translation": "## 读懂两种观测 {#inputs}\n"
     },
     "2": {
-      "source_sha256": "de645bacd08f5e4a43edc9c6d4721a9821e63e642270cf4b3467616e5c88144a",
+      "source_sha256": "9eac54a5733b7432de859b5adae6fc318c5d243364894a0691134e60383bc6c8",
       "status": "reviewed",
-      "translation": "点来自四份完整的 FASTA 记录。只要一对匹配的任一端起于各自序列的第 1、41、81 等位置，`flagship_dotplot_example$word_matches` 就保留这对起点一次。横纵轴采用同一抽样规则，调换两轴时点数仍然对称，画面也容易阅读。共保留 40,960 对匹配，其中 25,308 对位于不同参考之间。\n"
+      "translation": "点来自四份完整的 FASTA 记录。`find_kmer_matches()` 计算全部 952,368 对正向九字母短词起点。绘图时按 1 kb × 1 kb 分箱计数，在每个非空分箱的中心画一点。\n"
     },
     "3": {
       "source_sha256": "700f7f5bf7344a398b1ce7e45582846689c296a55f1fb295a1af1dc2a79750f2",
@@ -22,9 +22,9 @@
       "translation": "第二张表 `flagship_dotplot_example$links` 保存十六次归档比较中 BLASTN 原样报告的 78 条 HSP 及其一致性。不同参考之间最长的一条 HSP 跨越 24,856 bp；65 条跨参考 HSP 中有 27 条不到 1,000 bp。局部比对和精确短词让读者从两个角度观察同一对序列。\n"
     },
     "5": {
-      "source_sha256": "c490f4ecd1d52ad8dedae7bac3a84e65e40904eed60eb9c692d14d59e7de5102",
+      "source_sha256": "883328c3e8e22e56c2d6e0f5102a832989146d4d8aa2c1ec271f5ec233594777",
       "status": "reviewed",
-      "translation": "青绿色点的深浅表示它所在的 1 kb × 1 kb 方格里有多少个已显示的匹配起点。颜色越深，附近的匹配越集中。线段颜色表示 HSP 一致性，阶梯色条标出 0、50、80、90、95 和 100%，每一段的宽度对应其百分比区间。线宽表示 HSP 长度，单位为 bp。白色和浅绿色交替的矩形分隔不同参考组合。只画已报告线段时，图面的疏密会不同，可以对照 [MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html)。\n"
+      "translation": "青绿色点越深，该分箱的起点对越多。线段颜色表示 HSP 一致性，阶梯色条标出 0、50、80、90、95 和 100%，每一段的宽度对应其百分比区间。线宽表示 HSP 长度，单位为 bp。白色和浅绿色交替的矩形分隔不同参考组合。只画已报告线段时，图面的疏密会不同，可以对照 [MUMmer 教程](https://mummer4.github.io/tutorial/tutorial.html)。\n"
     },
     "8": {
       "source_sha256": "04c918b067896fcc0d8adbc5435dbf3893e68645e33201b632d497246e00c9ee",
@@ -32,14 +32,14 @@
       "translation": "## 读取格内计数和两条坐标轴 {#layers}\n"
     },
     "9": {
-      "source_sha256": "3151424e692d8969c658b3ce23211e74061593525030e74014fb10f6e250a996",
+      "source_sha256": "59bf04b9b56ed487193fbffc35154ec11ef7f62008b0991db41b791ac3acaa9b",
       "status": "reviewed",
-      "translation": "横轴和纵轴都按各条参考的实际长度绘制，图面用 4,000 bp 的空隙分隔相邻参考。每格左上角的数字是该格绘制的短词起点对总数，也包括缩小图像后彼此遮住的点。\n"
+      "translation": "横轴和纵轴都按各条参考的实际长度绘制，图面用 4,000 bp 的空隙分隔相邻参考。每格角落的数字是该格分箱前的全部精确起点对数。\n"
     },
     "11": {
-      "source_sha256": "a130304caa331283f1ebcc3a593e397c7067b677b51a2e62cadffdc70423c229",
+      "source_sha256": "aefde11feeae3185ccc24020cbd00fd79d8e7d786e432cdad0e89af29b75b75a",
       "status": "reviewed",
-      "translation": "看前两条参考。调换横纵轴后，两个方向各有 2,624 对短词起点；独立运行的区间比对正向报告了七条 HSP，调换后则是八条。\n"
+      "translation": "看前两条参考。调换横纵轴后，两种顺序各有 53,778 对短词起点。独立运行的区间比对一组报告了七条 HSP，调换顺序后是八条。\n"
     },
     "14": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",

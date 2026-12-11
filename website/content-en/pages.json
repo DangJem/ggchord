@@ -278,7 +278,7 @@
       "ggchord",
       "geom_seq_arrow",
       "geom_link_ribbon",
-      "coord_radial_synteny"
+      "coord_spokes"
     ],
     "recipe_ids": [
       "views-radial",
@@ -338,7 +338,7 @@
       "ggchord_fusion",
       "coord_chord",
       "coord_collinear",
-      "coord_radial_synteny",
+      "coord_spokes",
       "coord_sankey",
       "layout_fusion_grid",
       "geom_seq_label"
@@ -460,7 +460,7 @@
       "scale_fill_pident",
       "scale_for",
       "layout_sequences",
-      "coord_radial_synteny",
+      "coord_spokes",
       "theme_ggchord_publication",
       "geom_gene_label",
       "layout_label_repel",
@@ -636,6 +636,29 @@
       "feature-subset-labels"
     ],
     "translation_key": "annotations",
+    "aliases": []
+  },
+  {
+    "slug": "feature-shapes",
+    "title": {
+      "en": "Feature Shapes with shape_feature()"
+    },
+    "group": "plots",
+    "id": "feature-shapes",
+    "kind": "tutorial",
+    "canonical_path": "feature-shapes.html",
+    "parent": "installation",
+    "module": "plots",
+    "apis": [
+      "shape_feature",
+      "geom_feature",
+      "geom_gene",
+      "geom_primer",
+      "geom_site"
+    ],
+    "recipe_ids": [],
+    "figure_ids": [],
+    "translation_key": "feature-shapes",
     "aliases": []
   },
   {
@@ -1493,7 +1516,7 @@
     },
     "apis": [
       "ggchord",
-      "geom_alignment",
+      "geom_grid",
       "fusion_magnify_auto",
       "as_ggchord_alignment",
       "layout_fusion_grid",
@@ -1536,15 +1559,15 @@
       "layout_sequences",
       "coord_chord",
       "guide_seq_axis",
-      "coord_radial_synteny",
+      "coord_spokes",
       "geom_gene_label",
       "layout_label_repel",
       "coord_collinear",
-      "geom_alignment",
+      "geom_grid",
       "scale_fill_residue",
       "ggchord_fusion",
       "layout_fusion",
-      "coord_alignment"
+      "coord_grid"
     ],
     "recipe_ids": [
       "case-fusion"
@@ -1777,14 +1800,13 @@
       "read_aligned_fasta",
       "as_ggchord_alignment",
       "ggchord",
-      "geom_alignment",
+      "geom_grid",
       "measure_ggchord_layout",
       "map_ggchord_position",
       "geom_residue",
-      "coord_alignment",
+      "coord_grid",
       "alignment_cells",
-      "geom_alignment_consensus",
-      "geom_alignment_conservation"
+      "geom_consensus"
     ],
     "recipe_ids": [
       "alignment-gaps",
@@ -4064,7 +4086,7 @@
       "map_alignment_position",
       "ggplot",
       "aes",
-      "geom_alignment",
+      "geom_grid",
       "scale_fill_manual",
       "labs",
       "theme_minimal",
@@ -4232,7 +4254,7 @@
       "position_strand",
       "geom_feature",
       "scale_gene_fill_manual",
-      "coord_radial_synteny",
+      "coord_spokes",
       "pmax",
       "focus_ggchord_data",
       "layout_sequences"
@@ -4320,7 +4342,7 @@
       "min",
       "rename",
       "ggplot",
-      "geom_alignment",
+      "geom_grid",
       "scale_fill_hue",
       "theme_minimal",
       "register_ggchord_alignment",

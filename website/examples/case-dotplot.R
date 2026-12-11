@@ -5,16 +5,28 @@ library(dplyr)
 # @section inputs
 observed <- flagship_dotplot_example
 sequences <- observed$seq_data
-matches <- observed$word_matches |>
-  mutate(qbin = (qpos - 1L) %/% 1000L, sbin = (spos - 1L) %/% 1000L) |>
-  add_count(qaccver, saccver, qbin, sbin, name = "nearby") |>
-  mutate(density = cut(nearby, c(0, 1, 4, 9, Inf),
-    labels = c("1", "2–4", "5–9", "10+")))
+matches <- find_kmer_matches(
+  genome_comparison_example$sequences, k = 9, strand = "forward"
+)
+bin_width <- 1000L
+bins <- matches |>
+  count(qaccver, saccver, qbin = (qpos - 1) %/% bin_width,
+    sbin = (spos - 1) %/% bin_width, name = "starts") |>
+  mutate(density = cut(starts, c(0, 5, 10, 20, 50, Inf),
+    labels = c("1–5", "6–10", "11–20", "21–50", "51+")))
 
 # @section axes
 first <- c(1, head(cumsum(sequences$length + observed$axis_gap), -1) + 1)
 last <- first + sequences$length - 1
 centres <- (first + last) / 2
+bin_centre <- function(id, bin) {
+  index <- match(id, sequences$accver)
+  left <- first[index] + bin * bin_width
+  right <- pmin(left + bin_width - 1, last[index])
+  (left + right) / 2
+}
+density_marks <- bins |>
+  mutate(x = bin_centre(qaccver, qbin), y = bin_centre(saccver, sbin))
 position_breaks <- as.vector(rbind(first, last))
 position_labels <- as.vector(rbind("1", scales::label_comma()(sequences$length)))
 
@@ -22,13 +34,14 @@ position_labels <- as.vector(rbind("1", scales::label_comma()(sequences$length))
 paper <- "#FFFCF5"
 matrix_plot <- function(point_size) ggchord(sequences) +
 # @section drawing
-  geom_dotplot_point(aes(fill = density), data = matches,
+  geom_point(aes(x, y, fill = density), data = density_marks, inherit.aes = FALSE,
     shape = 21, stroke = 0, size = point_size, alpha = 0.88) +
   geom_dotplot_segment(aes(colour = pident, linewidth = length),
     data = observed$links, alpha = 0.95) +
 # @section detail
-  scale_fill_manual("Dots per 1 kb × 1 kb cell", values = c(
-    "1" = "#A1BFB4", "2–4" = "#6997A0", "5–9" = "#3C7982", "10+" = "#104A60"),
+  scale_fill_manual("Pairs per 1 kb × 1 kb bin", values = c(
+    "1–5" = "#BCD2CB", "6–10" = "#90B8B2", "11–20" = "#60969D",
+    "21–50" = "#347180", "51+" = "#104A60"),
     guide = guide_legend(nrow = 1, order = 3,
       override.aes = list(shape = 21, size = 3.2, stroke = 0, alpha = 1))) +
   scale_colour_stepsn(
@@ -63,7 +76,7 @@ matrix_plot <- function(point_size) ggchord(sequences) +
     axis.text.y.left = element_text(size = 11, face = "bold", margin = margin(r = 5)))
 
 # @section labels
-overview <- matrix_plot(point_size = 0.66)
+overview <- matrix_plot(point_size = 0.83)
 counts <- observed$cell_labels
 # @step pair-count data subset(counts, qaccver %in% c("MT108731.1", "MT118296.1") & saccver %in% c("MT108731.1", "MT118296.1"), select = c(qaccver, saccver, dots, HSP))
 overview +
@@ -77,4 +90,4 @@ overview +
     inherit.aes = FALSE, hjust = 0, vjust = 1, size = 2.8, label.padding = grid::unit(0.09, "lines"),
     linewidth = 0, fill = paper, colour = "#384840", fontface = "bold") +
   labs(title = "Four-reference sequence dot plot",
-    subtitle = "Matching 9-letter starts on both forward axes · Numbers count dots · Lines show reported alignments")
+    subtitle = "Forward 9-mer pairs per 1 kb × 1 kb bin · Numbers count all pairs · Lines show BLASTN alignments")

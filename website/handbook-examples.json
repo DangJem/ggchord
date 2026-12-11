@@ -356,8 +356,8 @@
     "height": 12,
     "dpi": 144,
     "caption": {
-      "zh": "四条参考序列的 40,960 对抽样短词匹配与 78 条已报告比对线段。",
-      "en": "Four references, 40,960 sampled exact word matches and 78 reported alignment segments."
+      "zh": "四条参考序列、按分箱汇总的 952,368 对精确短词起点以及 78 条已报告比对线段。",
+      "en": "Four references, 952,368 exact word-start pairs summarized by bin, and 78 reported alignment segments."
     },
     "background": "#FFFCF5"
   },

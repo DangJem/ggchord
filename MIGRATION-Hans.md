@@ -92,7 +92,7 @@
 | 追溯图层数据 | `export_ggchord_layout(p, data_stage = c("source", "mapped", "statistic", "geometry"))$layer_data` 按图层 ID 返回所选阶段。source 是适配后的输入。原生轨道的映射在 ggplot2 内执行，其 mapped 为空，可查 statistic。数据函数在本次导出重新求值。 |
 | 主题与图例 | 全图字体用 `theme(text = element_text(family = "sans"))`，单个连接带图例标题用 `labs(ribbon_fill = "Identity")`，序列标签字号用 `theme(ggchord.seq.label = element_text(size = 10))`。 |
 | 调整连接带 | 先用 `geom_link_ribbon()` 查看默认几何。端点留白用 `link_gap`，局部避让用 `link_avoid = "smooth"`，需要改变中段曲线时再指定 `link_ctrl_point`。 |
-| 起始方向 | 依次对齐 12、3、6、9 点钟方向时，`coord_circular(rotation = ...)` 分别取 0、−90、180、90，`coord_radial_synteny(start_angle = ...)` 分别取 90、0、270、180 度。前者的 `direction` 控制序列坐标递增方向，后者的 `clockwise` 控制后续辐条次序。 |
+| 起始方向 | 在 `coord_circular()` 或 `coord_spokes()` 中设置 `start_angle` 和 `direction`。用 `layout_sequences()` 的 `inner_radius` 调整中心留白。 |
 | 连接带统计 | `geom_link_ribbon(stat = "ribbon_bundle", bins = 20, weight = "count")` 等价于原有 `stat_ribbon_bundle(bins = 20, weight = "count")`。保留单条连接并按局部密度调整透明度可用 `geom_link_ribbon(aes(ribbon_alpha = after_stat(density)), stat = "ribbon_density", bins = 20, weight = "count")`。只有 bundle 接受 `min_bundle`。 |
 | 特征与轨道位置 | 默认分道可写 `geom_feature(position = "feature_stack")`。自定义间距用 `position_feature_stack(spacing = 0.15)`。定量层用 `track = position_track("depth")` 声明物理轨道，另用 `position = ggplot2::position_dodge(width = 10)` 调整源坐标。传错对象的调用现在会报错。 |
 | 轨道统计与来源 | 例如 `geom_track(aes(x = pos), data = events, geom = "bar", stat = ggplot2::StatBin, binwidth = 10, track = position_track("events"))`。导出的 `source_rows` 在移动几何之前确定，每个汇总值和加权计数只列出相应的有效行。 |

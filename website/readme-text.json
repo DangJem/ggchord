@@ -116,8 +116,8 @@
     "en": "Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS"
   },
   "dotplot-caption": {
-    "zh": "四条参考序列两两比较，也各自与自身比较。16 格中共显示抽样保留的 40,960 对相同九字母词的起点。青绿色越深，表示该 1 kb × 1 kb 方格内的匹配起点越多。78 条已报告局部比对用线段表示；阶梯色标表示一致性百分比，线宽表示比对长度。",
-    "en": "The 16 comparisons between four references, including self-comparisons, show 40,960 sampled pairs of matching nine-letter word starts. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length."
+    "zh": "四条参考序列的 16 种比较将全部 952,368 对正向九字母短词起点按 1 kb × 1 kb 分箱计数。青绿色点越深，该分箱的起点对越多。78 条已报告局部比对的阶梯色条表示一致性，线宽表示长度。",
+    "en": "The 16 comparisons between four references count all 952,368 forward nine-letter word-start pairs in 1 kb × 1 kb bins. Darker blue-green points mark denser bins. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length."
   },
   "fusion-caption": {
     "zh": "先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。",
@@ -192,12 +192,12 @@
     "en": "Get started"
   },
   "install-development": {
-    "zh": "这些示例需要 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。从 GitHub 安装 v0.50.0-beta.1 标签后，开启新的 R 会话。R 报告的数字包版本为 0.49.9001。",
-    "en": "The examples require R 4.1.0 or later and ggplot2 4.0.0 or later. Install the v0.50.0-beta.1 tag from GitHub, then start a fresh R session. R reports the numeric package version 0.49.9001."
+    "zh": "请在本地 v0.50.0-beta.2 检出的根目录运行下列代码。要求 R 4.1.0 或更高版本及 ggplot2 4.0.0 或更高版本。R 报告的数字版本为 0.49.9002。",
+    "en": "Run this from the root of the local v0.50.0-beta.2 checkout with R 4.1.0 or later and ggplot2 4.0.0 or later. R reports the numeric package version 0.49.9002."
   },
   "development-status": {
-    "zh": "本页和下方教程使用 **v0.50.0-beta.1 的 API**。运行示例前，请先[安装测试版](#installation)。[GitHub 正式版 v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)和 [CRAN 版 v0.28.2](https://CRAN.R-project.org/package=ggchord)使用早期绘图接口。",
-    "en": "This README and the tutorial linked below use the **v0.50.0-beta.1 API**. To run the examples, [install the beta](#installation). The [v0.29.0 GitHub release](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) and [v0.28.2 on CRAN](https://CRAN.R-project.org/package=ggchord) use the earlier plotting API."
+    "zh": "当前开发快照为 **v0.50.0-beta.2**，R 显示的包版本为 `0.49.9002`。发布标签可以带 beta 后缀，R 的 `DESCRIPTION` 中的 `Version` 则使用数字版本，因此 `0.49.9002` 排在目标正式版 `0.50.0` 之前。项目正处于 API 大规模重构阶段，任何一次更新，包括 beta 之间的更新，都可能替换或移除大量接口。重构期间直接切换到新接口，不提供向后兼容或弃用过渡期。依赖重构前 API 的代码建议固定使用 GitHub 发布版 **v0.29.0**。",
+    "en": "This checkout is **v0.50.0-beta.2**. R reports the package version as `0.49.9002`. The beta suffix is part of the release tag. The `Version` field in R's `DESCRIPTION` uses numeric components, so `0.49.9002` sorts before the target release `0.50.0`. The API is undergoing a major redesign. Any update, including a new beta, can replace or remove substantial parts of the API. During this phase, we make these changes without backward compatibility or a deprecation period. For code that uses the pre-redesign API, we recommend pinning the GitHub release **v0.29.0**."
   },
   "tutorial-path": {
     "zh": "vignettes/ggchord_guide_hans.Rmd",
@@ -208,8 +208,8 @@
     "en": "Switch language"
   },
   "install-local": {
-    "zh": "如果已经下载了这个分支，在仓库根目录运行 `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)` 即可。在新会话中用 `packageVersion(\"ggchord\")` 核对版本。",
-    "en": "If you already have this branch checked out, run `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)` from its root. Check the version in the new session with `packageVersion(\"ggchord\")`."
+    "zh": "在新的会话中用 `packageVersion(\"ggchord\")` 核对版本。已发布版本见 [GitHub Releases](https://github.com/DangJem/ggchord/releases)。",
+    "en": "Check the version in a fresh session with `packageVersion(\"ggchord\")`. For a published version, see [GitHub releases](https://github.com/DangJem/ggchord/releases)."
   },
   "quick-alt": {
     "zh": "A、B 两支序列箭头围成两段圆弧，一条连带把 A 的第 20–40 位与 B 的第 30–50 位相连。",

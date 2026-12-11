@@ -60,7 +60,7 @@ stopifnot(g$final_position=='bottom',g$columns==2,g$direction=='horizontal',
   all(s$user_locked),all(s$effective==s$requested),
   all(labels$size_mm==4))
 # Shared rendering entry points: a single representative per backbone/axis type.
-views <- list(collinear=coord_collinear(),sankey=coord_sankey(),radial=coord_radial_synteny())
+views <- list(collinear=coord_collinear(),sankey=coord_sankey(),radial=coord_spokes())
 view_results <- lapply(views,function(coord) {
   x <- policy_plot(real+coord+adapt_ggchord(),8,6)
   x$context$guide_layout$status

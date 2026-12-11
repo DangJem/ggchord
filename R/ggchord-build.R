@@ -45,6 +45,8 @@ compute_chord_geometry <- function(plot) {
 }
 
 ggchord_prepare_geometry_inputs <- function(plot, prepare_instances = TRUE) {
+  if (any(vapply(plot$layers, function(x) identical(x$ggchord_params$space, "column"), logical(1))))
+    ggchord_stop("geom_feature(): column space requires coord_grid()")
   if (any(vapply(plot$layers, function(x) identical(x$ggchord_type, "alignment"), logical(1))))
     ggchord_stop("Dotplot point and segment layers require coord_dotplot()")
   plot <- ggchord_prepare_position_scales(ggchord_register_layers(plot))
@@ -491,7 +493,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     gene_polys = primary$gene_polys,
     gene_arrows = primary$gene_labels,
     seq_labels = primary$seq_labels_df,
-    show_axis = primary$show_axis
+    show_axis = primary$show_axis && is.null(primary$shared_axis)
   )
 
   if (identical(primary$sequence_unit, "aa") && is.data.frame(primary$sequence_layout)) {
@@ -531,8 +533,9 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     })
     primary$gene_label_segments <- ggchord_rbind_fill(segments) %||% data.frame()
     # Discard pre-placement text extents; they must not enlarge the final panel.
-    geometry <- c(unlist(primary$layer_geometry, recursive = FALSE),
-      list(primary$axis_lines, primary$axis_ticks))
+    geometry <- unlist(primary$layer_geometry, recursive = FALSE)
+    if (is.null(primary$shared_axis))
+      geometry <- c(geometry, list(primary$axis_lines, primary$axis_ticks))
     xx <- yy <- numeric()
     for (d in geometry) if (is.data.frame(d)) for (pair in list(c("x", "y"),
         c("x0", "y0"), c("x1", "y1"), c("xend", "yend"), c("text_x", "text_y"),
@@ -556,7 +559,13 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
   label_ids <- names(groups)[group_type == "domain_label"]
   if (length(label_ids))
     primary <- ggchord_solve_domain_labels(plot, primary, groups[label_ids], inputs, gap_cache)
+  primary <- ggchord_place_shared_axis(primary)
   primary$axis_heading <- ggchord_axis_heading(plot, primary)
+  if (!is.null(primary$shared_axis) && nrow(primary$axis_heading %||% data.frame())) {
+    normal <- if (isTRUE(primary$vertical_projected)) "x" else "y"
+    extent <- paste0(normal, if (primary$shared_axis$outward < 0) "_min" else "_max")
+    primary$extremes[[extent]] <- primary$axis_heading[[paste0("label_", normal)]][1L]
+  }
   primary$axis_geometry <- ggchord_axis_geometry(primary)
   if (isTRUE(chord$sequence_layout$auto_row_gap) ||
       (isTRUE(plot$coordinates$ggchord_sankey) && is.null(plot$coordinates$sankey_column_gap_mm)))

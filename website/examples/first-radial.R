@@ -9,4 +9,4 @@ hits <- data.frame(
 ggchord(reference) +
   geom_seq_arrow(aes(colour = accver)) +
   geom_link_ribbon(data = hits) +
-  coord_radial_synteny(start_angle = 90, fit = "labels")
+  coord_spokes(start_angle = 90, fit = "labels")

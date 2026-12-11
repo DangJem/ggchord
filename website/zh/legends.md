@@ -44,7 +44,7 @@
 | 跟图例一起显示的手动图形 | `guide_custom()` | 将一个 `grid` 图形对象放在其他图例附近，无需用标度训练它。 |
 | 无需图例的视觉映射 | `guide_none()` 或 `guide = "none"` | 隐藏该图例，标度仍为主图分配视觉值。 |
 
-以上是绘图图层可以使用的 ggplot2 图例。位置由轴向引导标示。序列坐标用 [`guide_seq_axis()`](../../man/guide_seq_axis.Rd)，轨道数值轴用 [`guide_track_axis()`](../../man/guide_track_axis.Rd)。原生图例和自定义扩展可查 [ggplot2 指南索引](https://ggplot2.tidyverse.org/reference/#guides)。
+用 [`guide_seq_axis()`](../../man/guide_seq_axis.Rd) 设置序列坐标轴。定量轨道在数值标度中用 `guide_axis()` 设置轴样式，再用 [`layout_track()`](../../man/layout_track.Rd) 指定轴所在的端点。原生选项见 [ggplot2 指南索引](https://ggplot2.tidyverse.org/reference/#guides)。
 
 ### 对照连续色条、分级大小与数值线键 {#numeric-guides}
 

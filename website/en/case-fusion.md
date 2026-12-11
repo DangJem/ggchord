@@ -32,6 +32,6 @@ Find MT118296.1 and OQ646790.1 in D. E enlarges 7,122–11,192 bp on the first r
 
 ## Complete code and figure {#map}
 
-Run the complete code in a fresh R session with ggchord v0.50.0-beta.1. The figure shown below uses a 16 × 14 in canvas at 120 dpi.
+Run the complete code in a fresh R session with ggchord v0.50.0-beta.2. The figure shown below uses a 16 × 14 in canvas at 120 dpi.
 
 {{example:case-fusion}}

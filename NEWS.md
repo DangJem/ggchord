@@ -1,3 +1,33 @@
+# ggchord 0.49.9002 (v0.50.0-beta.2, development)
+
+- Draw ordinary sequences and existing alignments with `geom_grid()`,
+  `coord_grid()`, `layout_grid()` and `scale_seq_discrete()`. Use
+  `geom_consensus()` and `geom_logo()` for character summaries,
+  and `geom_link_line(route = "arc", space = "column")` for within-row pairs.
+  Alignment statistics are available separately and can be drawn with `geom_track()`.
+- Use `geom_link_line()` with a straight or curved route and explicit
+  `space` to join facing cell edges on different Grid rows in one wrapped
+  block. Linked adjacent rows get a visible gap when needed. Fusion point
+  links meet registered Grid cells at the edge facing the other endpoint.
+- Use `geom_link_ribbon(space = "source")` or `space = "column"` for closed
+  intervals on two visible Grid rows within one wrapped block. Ribbons in
+  Fusion now meet registered Grid intervals at their facing cell edges.
+- Collinear plots can use `guide_seq_axis(placement = "shared")` for one
+  ruler across compatible reference paths. Specify `position` for another
+  side, and use the same scale and guide appearance options as for local axes.
+- Wrapped grids draw a position ruler across each block's actual width.
+  Track bins spanning a block boundary show both portions of the bar, and
+  track statistics retain source row memberships when columns are filtered.
+  Selecting a hidden Grid row for a Track axis leaves the visible tracks in
+  place and omits the selected axis.
+- Use `coord_spokes()` for sequence paths on radial spokes. Track value axis
+  styling uses native ggplot2 guides. Endpoints and row selection belong to
+  `layout_track()` and `add_track()`. The former alignment coordinate and
+  layer, conservation layer, radial synteny coordinate and Track axis guide
+  are removed from the development API.
+- Residue palettes work with fill and colour. `find_kmer_matches()` returns
+  all exact word-start pairs up to its explicit output limit.
+
 # ggchord 0.49.9001 (v0.50.0-beta.1)
 
 - Ribbon keys have a wider fill and a gentler S curve, making translucent

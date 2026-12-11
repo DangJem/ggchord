@@ -47,7 +47,7 @@ GeomChordSeq <- ggproto(
 
 ggchord_seq_style_geometry <- function(seq_arcs, params, layout) {
   style <- params$seq_style
-  if (!length(seq_arcs)) return(data.frame(x = numeric(), y = numeric(),
+  if (identical(style, "none") || !length(seq_arcs)) return(data.frame(x = numeric(), y = numeric(),
     accver = character(), group = character(), .component = character()))
   ids <- names(seq_arcs)
   physical <- params$seq_thickness_mm
@@ -113,7 +113,7 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
     inner = unname(radii), outer = unname(radii),
     inner_path = unname(radii), outer_path = unname(radii), rendered = FALSE)
   for (layer in plot$layers) {
-    if (!identical(layer$ggchord_type, "seq")) next
+    if (!identical(layer$ggchord_type, "seq") || identical(layer$ggchord_params$seq_style, "none")) next
     params <- layer$ggchord_params
     source <- ggchord_resolve_layer_input(layer, plot$ggchord$data$seq_data)
     rows <- which(ids %in% as.character(source$accver))
@@ -143,7 +143,8 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Optional reference table or function selecting from the registered reference.
-#' @param geometry Backbone style. `"auto"` draws a double path with
+#' @param geometry Backbone style. Use `"none"` to register a reference without drawing it.
+#'   On a grid, `"auto"` selects `"none"`. `"auto"` draws a double path with
 #'   [coord_circular()] and a single path elsewhere. Set `"line"`, `"double"`
 #'   or `"band"` to choose the geometry explicitly.
 #' @param thickness Physical thickness in mm or absolute grid units. Named values select references.
@@ -185,7 +186,7 @@ geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
-  geometry <- ggchord_match_arg(geometry, c("auto", "line", "double", "band"))
+  geometry <- ggchord_match_arg(geometry, c("auto", "line", "double", "band", "none"))
   if (!ggchord_identity_stat(stat)) ggchord_stop("geom_seq(): stat must be identity")
   position <- ggchord_as_feature_position(position, "geom_seq()",
     allowed = "feature_offset")

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "253628f35a42eeb3fc75c4a3f215e4843eef6528a6039e752def34a5fedccfea",
+  "source_sha256": "012c93db50e1f9355a7728a959f393fccdfdb90cb716374f0f84b6b0c1c905ce",
   "strings": {
     "aes/purpose": {
       "source_sha256": "1f18c58a24dc5b5d92f428e8b94f76bcf54aabd45fae0856bb2f6a246a5e247d",
@@ -1321,12 +1321,12 @@
       "status": "reviewed",
       "translation": "独立原生轴上的identity HSP线段"
     },
-    "coord_radial_synteny/purpose": {
+    "coord_spokes/purpose": {
       "source_sha256": "0737e8cf7b936089d51742b2e266d988b89efb75c44c5e2a9abbd2bead069cf1",
       "status": "reviewed",
       "translation": "将线性序列投影到径向辐条"
     },
-    "coord_radial_synteny/modes_localized": {
+    "coord_spokes/modes_localized": {
       "source_sha256": "ef87888d891bb0fb9d1eb659a7c9c6699e5d4aefc35e3c204746a34a011ec09d",
       "status": "reviewed",
       "translation": "比例或equal辐条、真实环形邻接HSP、共享Feature与Track框架"
@@ -1571,16 +1571,6 @@
       "status": "reviewed",
       "translation": "具有序列位置轴的骨架视图；聚焦时按窗口 ID 选择"
     },
-    "guide_track_axis/purpose": {
-      "source_sha256": "f32da19fefb4a049bd40a38c7a89b02c05e6824d6a82d66b87400842b8c68f2f",
-      "status": "reviewed",
-      "translation": "设置定量轨道轴的刻度角度、标签避让与局部主题"
-    },
-    "guide_track_axis/modes_localized": {
-      "source_sha256": "4e797d85571030b70ce92d950a46b4895891c40b15d058cb501b5a8790ae5762",
-      "status": "reviewed",
-      "translation": "使用局部定量轨道数值标度的视图"
-    },
     "shared_track_limits/purpose": {
       "source_sha256": "ff1b961abba94d8b3da3b349d3036399e3f0f957be58ee20ff58cfec13b2a129",
       "status": "reviewed",
@@ -1591,12 +1581,12 @@
       "status": "reviewed",
       "translation": "具有数值轨道的独立图，可按轨道 ID 选择范围"
     },
-    "geom_alignment/purpose": {
+    "geom_grid/purpose": {
       "source_sha256": "9b98364a4fb9520a0a0019be9eb2403501f4356daf9731e2cbe00c49a4a83bbe",
       "status": "reviewed",
       "translation": "按实际物理空间绘制局部字符，明确选择色格或报错策略"
     },
-    "geom_alignment/modes_localized": {
+    "geom_grid/modes_localized": {
       "source_sha256": "7e2a0d7557194847ec8396c2bedf0cda3857ea93c7d2afda5571219ed28142c7",
       "status": "reviewed",
       "translation": "已有 DNA、RNA 或氨基酸比对的列与来源位置"
@@ -1621,22 +1611,22 @@
       "status": "reviewed",
       "translation": "已有DNA/RNA/AA对齐列；Cartesian局部单元与显式源映射"
     },
-    "geom_alignment_consensus/purpose": {
+    "geom_consensus/purpose": {
       "source_sha256": "efac4c5e45d040e6ba103ed62785d87231ef5b1a3f8aa87e3ea3b0f7af8147ab",
       "status": "reviewed",
       "translation": "显示频数最高的字母、并列或全空位列"
     },
-    "geom_alignment_consensus/modes_localized": {
+    "geom_consensus/modes_localized": {
       "source_sha256": "7e2a0d7557194847ec8396c2bedf0cda3857ea93c7d2afda5571219ed28142c7",
       "status": "reviewed",
       "translation": "已有 DNA、RNA 或氨基酸比对的列与来源位置"
     },
-    "geom_alignment_conservation/purpose": {
+    "alignment_statistics/purpose": {
       "source_sha256": "0f0b8e759a7b06945d319ab91d0af228261783ed740404511701b1354b8eac40",
       "status": "reviewed",
       "translation": "比较每列共享最常见字母的序列比例"
     },
-    "geom_alignment_conservation/modes_localized": {
+    "alignment_statistics/modes_localized": {
       "source_sha256": "7e2a0d7557194847ec8396c2bedf0cda3857ea93c7d2afda5571219ed28142c7",
       "status": "reviewed",
       "translation": "已有 DNA、RNA 或氨基酸比对的列与来源位置"

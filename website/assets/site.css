@@ -248,6 +248,18 @@ main pre code {font-size:inherit;line-height:inherit;overflow-wrap:normal;color:
 main .package-logo,main img.logo {display:none}
 .candidate-note {font: .72rem/1.6 ui-monospace,monospace;color:var(--text-muted);margin-bottom:18px}
 .reference-language-note {padding:12px 16px;border-left:3px solid var(--color-brand);background:var(--surface-soft);font-size:.85rem}
+pre .code-colour-swatch {
+  display:inline-block;
+  box-sizing:border-box;
+  width:.8em;
+  height:.8em;
+  margin-inline-end:.3em;
+  vertical-align:-.05em;
+  border:1px solid var(--color-rule);
+  border-radius:2px;
+  background:linear-gradient(var(--code-colour),var(--code-colour)),
+    conic-gradient(#ddd 25%,#fff 0 50%,#ddd 0 75%,#fff 0) 0 0 / .36em .36em;
+}
 /* A step copies its own range; page-level controls copy a generated complete script. */
 .code-panel {margin-block:1rem;border:1px solid var(--color-rule);border-radius:var(--radius-small);overflow:hidden;background:var(--surface-code)}
 .example-code-fold {margin-block:1rem}

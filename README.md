@@ -10,7 +10,7 @@
 Draw sequence comparisons in R and follow a region from a whole genome down to its letters. ggchord places genes, alignment ribbons and quantitative tracks on sequence coordinates. You can follow the same interval in a chord diagram, on parallel rows or in a magnified detail.
 
 > [!IMPORTANT]
-> This README and the tutorial linked below use the **v0.50.0-beta.1 API**. To run the examples, [install the beta](#installation). The [v0.29.0 GitHub release](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) and [v0.28.2 on CRAN](https://CRAN.R-project.org/package=ggchord) use the earlier plotting API.
+> This checkout is **v0.50.0-beta.2**. R reports the package version as `0.49.9002`. The beta suffix is part of the release tag. The `Version` field in R's `DESCRIPTION` uses numeric components, so `0.49.9002` sorts before the target release `0.50.0`. The API is undergoing a major redesign. Any update, including a new beta, can replace or remove substantial parts of the API. During this phase, we make these changes without backward compatibility or a deprecation period. For code that uses the pre-redesign API, we recommend pinning the GitHub release **v0.29.0**.
 
 [Draw a first plot](#quick-start) · [Development tutorial](vignettes/ggchord_vignette.Rmd) · [Published website (v0.28.2)](https://dangjem.github.io/ggchord/)
 
@@ -56,7 +56,7 @@ On the pETDuet-1 map, a purple leader points to a primer arrow. A grey leader me
 
 <a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="Four-by-four matrix of exact word matches and observed alignments for the same four sequences" width="460"></a>
 
-The 16 comparisons between four references, including self-comparisons, show 40,960 sampled pairs of matching nine-letter word starts. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length.
+The 16 comparisons between four references count all 952,368 forward nine-letter word-start pairs in 1 kb × 1 kb bins. Darker blue-green points mark denser bins. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length.
 
 <a id="composition"></a>
 ### IV · Multi-view composition
@@ -73,14 +73,14 @@ Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the fo
 <a id="installation"></a>
 ### Installation
 
-The examples require R 4.1.0 or later and ggplot2 4.0.0 or later. Install the v0.50.0-beta.1 tag from GitHub, then start a fresh R session. R reports the numeric package version 0.49.9001.
+Run this from the root of the local v0.50.0-beta.2 checkout with R 4.1.0 or later and ggplot2 4.0.0 or later. R reports the numeric package version 0.49.9002.
 
 ```r
 install.packages("remotes")
-remotes::install_github("DangJem/ggchord", ref = "v0.50.0-beta.1", upgrade = "never")
+remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-If you already have this branch checked out, run `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)` from its root. Check the version in the new session with `packageVersion("ggchord")`.
+Check the version in a fresh session with `packageVersion("ggchord")`. For a published version, see [GitHub releases](https://github.com/DangJem/ggchord/releases).
 
 <a id="quick-start"></a>
 ### Draw a first plot

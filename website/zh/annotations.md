@@ -25,3 +25,5 @@
 位置已知时，可用 `layout_label_fixed()` 指定偏移。本例用 `layout_label_repel()` 将两个名称排在圈外的文字列内。沿引线可找到各自的特征。标签层的 `leader` 和线型参数控制引线的显示。可在[密集图谱](circular-density.md)中比较相同设置在出版尺寸下的效果。
 
 接着为同一条参考[添加定量轨道](tracks.md)。
+
+要选择或自定义轮廓，请阅读[特征几何](feature-shapes.md)。

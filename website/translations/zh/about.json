@@ -1,5 +1,5 @@
 {
-  "source_sha256": "fe6335ff196bdb11eb5c91f99b11a1c533dbd39eeb2799494c956fc3c6bfd3cf",
+  "source_sha256": "13019024caf03703f610bacaf36bd29f3b35979de1e731d97c02dc7ff293db56",
   "blocks": {
     "0": {
       "source_sha256": "451825f0e5bfaafd0816c23a4fe6c7056077db3ab912eb4af9718d4c4347f3b8",
@@ -12,9 +12,9 @@
       "translation": "## 从一张图追溯来源 {#sources}\n"
     },
     "3": {
-      "source_sha256": "79b65ad5d53c0d1c694e0dcef8f6e8e3ecca747a60382ce82557e4b622c5af05",
+      "source_sha256": "c091bb3233dc871613ca8e566a002f8c0d8f0206b71b60c20fcf464723289b89",
       "status": "reviewed",
-      "translation": "从[图库](gallery.md)打开一张完整图。每个案例说明使用哪个数据对象、选取了哪些观测，以及这些观测怎样变成图上的标记。例如，[四基因组比对点图](case-dotplot.md)绘制 40,960 对抽样短词匹配和全部 78 条已报告 HSP，每格标出该格的短词匹配点数。\n"
+      "translation": "从[图库](gallery.md)打开一张完整图。每个案例说明使用哪个数据对象、选取了哪些观测，以及这些观测怎样变成图上的标记。[四基因组比对点图](case-dotplot.md)按分箱汇总全部 952,368 对正向精确短词起点，并绘制全部 78 条已报告的 HSP。\n"
     },
     "4": {
       "source_sha256": "3c533ef09f0bb828abe4886a549b36696f600766257fc6c1b56b7d041172189c",

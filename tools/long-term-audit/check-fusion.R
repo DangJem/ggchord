@@ -86,7 +86,7 @@ expect_error(ggchord_fusion(center)+fusion_panel(linear,"a")+fusion_panel(linear
 expect_error(export_ggchord_fusion(ggchord_fusion(center)+fusion_panel(linear,"detail")+
   fusion_ribbon(hits[1,,drop=FALSE],qpanel="bad",spanel="detail")),"unknown panel")
 expect_error(fusion_panel(linear+coord_sankey(),"no"),"Collinear")
-expect_error(fusion_panel(linear+coord_radial_synteny(),"no"),"Collinear")
+expect_error(fusion_panel(linear+coord_spokes(),"no"),"Collinear")
 expect_error(export_ggchord_fusion(f0,2,2),"canvas|guides")
 # Optional PNG output is local visual evidence, not a release device matrix.
 output <- commandArgs(trailingOnly=TRUE)

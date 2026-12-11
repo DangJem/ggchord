@@ -381,13 +381,7 @@ prepare_ggchord_plot <- function(plot) {
       owner <- plot$layers[[i]]
       id <- owner$ggchord_layer_id
       if (is.null(id) || is.null(track_axes[[id]])) next
-      axis_data <- track_axes[[id]]
-      if (is.null(axis_data$xend)) axis_data$xend <- axis_data$yend <- NA_real_
-      axis <- ggplot2::layer(data = axis_data,
-        mapping = aes(x = x, y = y, xend = xend, yend = yend,
-          group = group, label = label, .component = I(.component)),
-        geom = owner$geom, stat = "identity", position = "identity", params = owner$geom_params,
-        layout = owner$layout, inherit.aes = FALSE, show.legend = FALSE, check.aes = FALSE)
+      axis <- ggchord_track_axis_layer(owner, track_axes[[id]])
       plot$layers <- append(plot$layers, list(axis), after = i)
     }
   }
@@ -419,25 +413,9 @@ print.ggchord_alignment_plot <- print.ggchord
 
 #' @export
 ggplot_build.ggchord_alignment_plot <- function(plot, ...) {
-  if (inherits(plot$coordinates, "CoordAlignment")) {
-    wrapped <- !is.null(plot$coordinates$line_width)
-    if (is.null(plot$labels$x))
-      plot <- plot + labs(x = if (wrapped) "Column within line" else "Alignment column")
-    if (wrapped || any(vapply(plot$layers, function(l) inherits(l$stat, "StatAlignmentSummary"), logical(1)))) {
-      # Subset layers must train the same ordered rows as the full grid.
-      y_scale <- plot$scales$get_scales("y")
-      if (is.null(y_scale)) {
-        plot <- plot + ggplot2::scale_y_discrete(drop = FALSE)
-      } else if (y_scale$is_discrete()) {
-        plot$scales <- plot$scales$clone()
-        y_scale <- plot$scales$get_scales("y")
-        y_scale$drop <- FALSE
-      }
-      plot$mapping <- ggchord_alignment_mappings(plot$mapping)
-      plot$layers <- lapply(plot$layers, function(layer)
-        ggproto(NULL, layer, mapping = ggchord_alignment_mappings(layer$mapping)))
-    }
-  }
+  if (inherits(plot$coordinates, "CoordGrid")) return(ggchord_build_grid(plot))
+  if (inherits(plot, "ggchord_grid_plot"))
+    ggchord_stop("Grid data require coord_grid()")
   plot <- ggchord_frame_facets(plot)
   NextMethod()
 }
@@ -453,6 +431,15 @@ ggplot_build.ggchord <- function(plot, ...) {
     ggchord_stop("Not a valid ggchord object: no data stored on the plot. ",
          "Please build the plot with ggchord().")
   }
+  for (layer in plot$layers) {
+    params <- layer$ggchord_params
+    if (!is.null(params$grid_link_space)) ggchord_stop("geom_link_line(): space requires coord_grid()")
+    if (!is.null(params$grid_ribbon_space)) ggchord_stop("geom_link_ribbon(): space requires coord_grid()")
+  }
+  if (!is.null(plot$ggchord$grid_layout)) ggchord_stop("layout_grid() requires coord_grid()")
+  if (any(vapply(plot$layers, function(l) identical(l$ggchord_character_space, "alignment") ||
+      !is.null(l$grid_logo) || !is.null(l$ggchord_params$grid_arc_space), logical(1))))
+    ggchord_stop("Grid layers require coord_grid()")
   source <- ggchord_render_track_source(ggchord_render_inputs(plot))
   plot <- ggchord_frame_facets(ggchord_apply_adaptive_styles(source))
   plot$ggchord$ref <- new.env(parent = emptyenv())

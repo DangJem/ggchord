@@ -11,7 +11,7 @@ base <- ggchord(reference) +
 ggchord_fusion(list(
   chord = base + coord_chord() + labs(title = "Chord"),
   rows = base + coord_collinear() + labs(title = "Collinear"),
-  spokes = base + coord_radial_synteny(start_angle = 90, fit = "labels") + labs(title = "Radial synteny"),
+  spokes = base + coord_spokes(start_angle = 90, fit = "labels") + labs(title = "Radial synteny"),
   columns = base + coord_sankey() + labs(title = "Sankey")
 )) +
   layout_fusion_grid(ncol = 2)

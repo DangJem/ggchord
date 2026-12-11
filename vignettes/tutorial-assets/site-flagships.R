@@ -83,7 +83,7 @@ flag_radial <- ggchord(prepare_ggchord_data(show_sequences, show_links)) +
     seq_label_vjust = c("MT108731.1" = 0.5, "MT118296.1" = 0.5,
       "OQ646790.1" = 1.5, "OR222515.1" = 0.5)) +
   relationship_style +
-  coord_radial_synteny(start_angle = 45, inner_radius = 0.7,
+  coord_spokes(start_angle = 45, inner_radius = 0.7,
     nonadjacent_bulge = radial_cross_bulge) +
   labs(title = "Four genomes, a radial view", subtitle = "Original Chord sources; all 20 CDS annotations")
 # -- flagshipsankey --
@@ -114,7 +114,7 @@ flagship_base <- ggchord(prepare_ggchord_data(flagship_sequences, flagship_hsp, 
   flagship_theme
 fusion_chord <- flagship_base + coord_chord()
 fusion_collinear <- flagship_base + coord_collinear()
-fusion_radial <- flagship_base + coord_radial_synteny()
+fusion_radial <- flagship_base + coord_spokes()
 # ---- flagshipdot ----
 dotplot_pair_counts <- flagship_dotplot_example$pair_counts
 dotplot_cells <- flagship_dotplot_example$cell_labels
@@ -188,7 +188,7 @@ fusion_chord_view <- make_fusion_view(coord_chord(rotation = 45,
 fusion_linear_view <- make_fusion_view(coord_collinear(ratio = 0.78),
   "B  |  Collinear", "The same intervals in linear coordinates") +
   scale_seq_position_continuous(n.breaks = 2, minor_breaks = NULL)
-fusion_radial_view <- make_fusion_view(coord_radial_synteny(start_angle = 45, inner_radius = 0.7),
+fusion_radial_view <- make_fusion_view(coord_spokes(start_angle = 45, inner_radius = 0.7),
   "C  |  Radial", "Shared intervals; A / D") +
   theme(ggchord.axis.text = element_blank(), ggchord.axis.ticks = element_blank())
 fusion_zoom_view <- ggchord(prepare_ggchord_data(flagship_focused$seq_data, flagship_focused$ribbon_data,
@@ -210,7 +210,7 @@ fusion_base_start <- fusion_data$base_start
 fusion_base_end <- fusion_data$base_end
 fusion_base_cells <- fusion_data$base_cells
 fusion_base_view <- ggplot(fusion_base_cells, aes(col, accver, label = letter)) +
-  geom_alignment(overflow = "error", show.legend = FALSE) +
+  geom_grid(overflow = "error", show.legend = FALSE) +
   scale_x_continuous(breaks = seq(1, 60, 10),
     labels = function(x) fusion_base_cells$pos[match(x, fusion_base_cells$col)],
     expand = expansion(add = 0.6)) +

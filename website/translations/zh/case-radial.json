@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f00cc67fa2bb6686b3b87a3a04323a07206ebba5e18f3cb17e050e3b60ae3beb",
+  "source_sha256": "9b4335c700774720e10c026acf033a4b1a744e95cff3bff65ce90ae061dcf37a",
   "blocks": {
     "0": {
       "source_sha256": "5ce635f88f859b12c94399d7399b75247679a571d6d39d601cad29d6d973600d",
@@ -52,9 +52,9 @@
       "translation": "## 完整代码与成图 {#map}\n"
     },
     "16": {
-      "source_sha256": "9c03ee3c803304ab8dba130f6f6d0a13be32df48637e9a7d3a92826286191893",
+      "source_sha256": "77fcaf6f0efc90fcb542e3a303ef9c1fd7b55bf4fd90c58a1aed0da2609de309",
       "status": "reviewed",
-      "translation": "在已安装 ggchord v0.50.0-beta.1 的新 R 会话中运行以下完整代码。下图使用 12 × 10.5 英寸画布、144 dpi。\n"
+      "translation": "在已安装 ggchord v0.50.0-beta.2 的新 R 会话中运行以下完整代码。下图使用 12 × 10.5 英寸画布、144 dpi。\n"
     }
   }
 }

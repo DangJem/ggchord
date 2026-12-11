@@ -22,7 +22,7 @@ Use ordinary ggplot2 aesthetics and visual scales. In a visual mapping,
 \code{.env$type} reads the variable in the mapping's environment. \code{\link[=scale_for]{scale_for()}}
 assigns a separate visual scale to explicitly named layers.
 \code{\link[=layout_track]{layout_track()}} declares a physical container, \code{\link[ggplot2:scale_y_continuous]{scale_y_continuous()}}
-controls its numerical height, and \code{\link[=guide_track_axis]{guide_track_axis()}} explains the
+controls its numerical height, and \code{\link[ggplot2:guide_axis]{ggplot2::guide_axis()}} explains the
 resulting scale. \code{\link[=theme_ggchord]{theme_ggchord()}} controls appearance.
 }
 

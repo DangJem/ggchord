@@ -1867,7 +1867,7 @@ p_viewradial <- ggchord(prepare_ggchord_data(radial_seqs, radial_hsp, feature_da
     data = radial_events, geom = "bar",
     track = "hsp-count"
   ) +
-  coord_radial_synteny(start_angle = 90, inner_radius = 0.7)
+  coord_spokes(start_angle = 90, inner_radius = 0.7)
 p_viewradial
 # ---- radialmap ----
 radial_layout <- export_ggchord_layout(p_viewradial, original_data = TRUE)
@@ -1878,7 +1878,7 @@ radial_roundtrip <- map_ggchord_position(
 radial_roundtrip
 # ---- radialrotate ----
 radial_rotated <- p_viewradial +
-  coord_radial_synteny(start_angle = 45, clockwise = FALSE, inner_radius = 0.9)
+  coord_spokes(start_angle = 45, clockwise = FALSE, inner_radius = 0.9)
 radial_rotated
 
 # ---- expansionminimal ----
@@ -1890,7 +1890,7 @@ ggchord(prepare_ggchord_data(seq_data_example, ribbon_data_example)) +
   geom_seq() +
   geom_link_ribbon() +
   geom_seq_label() +
-  coord_radial_synteny()
+  coord_spokes()
 # ---- fusiondata ----
 library(dplyr)
 fusion_hsp <- sequence_detail_example$paf

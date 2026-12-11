@@ -2,7 +2,7 @@
 % Please edit documentation in R/geom-residue.R
 \name{geom_residue_tile}
 \alias{geom_residue_tile}
-\title{Draw coloured tiles on a sequence backbone}
+\title{Draw one colour tile per observed residue along a sequence backbone}
 \usage{
 geom_residue_tile(
   mapping = NULL,
@@ -40,7 +40,9 @@ selects a particular displayed copy. A data function receives the references.}
 A ggplot2 layer.
 }
 \description{
-Draw coloured tiles on a sequence backbone
+Tiles follow the backbone, forming bands on curved paths. Each tile's fill
+represents that position's observed letter by default. This is shorthand for
+\code{\link[=geom_residue]{geom_residue()}} with \code{representation = "tile"}.
 }
 \examples{
 reads <- c(A = "ACGTACTGATCGTACG")

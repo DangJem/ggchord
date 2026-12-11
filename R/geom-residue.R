@@ -17,7 +17,7 @@
 #' @param id Optional layer identifier.
 #' @return A ggplot2 layer.
 #' @details Add the residues above [geom_seq()] in [coord_chord()], [coord_circular()],
-#'   [coord_collinear()], [coord_radial_synteny()] or [coord_sankey()].
+#'   [coord_collinear()], [coord_spokes()] or [coord_sankey()].
 #'   Each visible copy follows its own local tangent, with letters preserved
 #'   when the display direction reverses. A dot plot has two sequence axes.
 #'   Named ungapped strings can be expanded with [as_ggchord_residues()].
@@ -25,7 +25,7 @@
 #'   Map `aes(colour = letter)` to colour the text, or add [scale_fill_residue()]
 #'   to select an alphabet palette for tiles. The default text size follows
 #'   the physical space per letter; supply `size` to set it explicitly.
-#'   To show aligned letters and gaps in rows, see [geom_alignment()].
+#'   To show aligned letters and gaps in rows, see [geom_grid()].
 #' @export
 #' @examples
 #' ring <- c(R = "ACGTACTGATCGTACGGTACAACGATGACTGA")
@@ -46,7 +46,7 @@
 #'
 #' paths + coord_collinear()
 #'
-#' paths + coord_radial_synteny()
+#' paths + coord_spokes()
 #'
 #' pair <- c("A", "B")
 #' shared <- data.frame(qaccver = "A", qstart = 3, qend = 6,
@@ -73,7 +73,8 @@ geom_residue <- function(mapping = NULL, data = NULL, representation = "tile_tex
 #' Each row represents a sequence and each column one aligned position. A
 #' gap keeps its column. In `AC-G`, G lies in column 4 at source position 3.
 #' [as_ggchord_alignment()] stores named aligned strings in a compact alignment object.
-#' [coord_alignment()] controls wrapping and the physical cell proportions.
+#' [layout_grid()] wraps rows and [coord_grid()] sets cell proportions.
+#'   Use [as_ggchord_grid()] to show unequal sequences without padding.
 #' @inheritParams geom_residue
 #' @param reference Optional alignment row name. Matching nongap letters in other
 #'   rows display as a middle dot. Colours, queries and connections still use
@@ -82,25 +83,25 @@ geom_residue <- function(mapping = NULL, data = NULL, representation = "tile_tex
 #'   Supply a row or column selection from the alignment to draw a subset.
 #'   For per-cell annotations, [alignment_cells()] returns the displayed
 #'   letters with their original columns and source positions.
-#' @details Add [geom_alignment_consensus()] for the most frequent letter at
-#'   each position or [geom_alignment_conservation()] for its frequency.
+#' @details Add [geom_consensus()] for the most frequent letter at each
+#'   alignment column, or [geom_logo()] to compare letter frequencies visually.
 #'   Tiles use ggplot2's default discrete fill scale. Choose [scale_fill_residue()]
 #'   for alphabet-specific colours.
 #' @inherit geom_residue return
 #' @export
 #' @examples
 #' aligned <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(aligned) + geom_alignment(reference = "A") +
-#'   geom_alignment_consensus() + coord_alignment(line_width = 2)
-geom_alignment <- function(mapping = NULL, data = NULL, representation = "tile_text",
+#' ggchord(aligned) + geom_grid(reference = "A") +
+#'   geom_consensus() + layout_grid(line_width = 2) + coord_grid()
+geom_grid <- function(mapping = NULL, data = NULL, representation = "tile_text",
     overflow = "tile", reference = NULL, stat = "identity", position = "identity", ...,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   if (identical(representation, "tile") && !missing(overflow))
-    ggchord_stop("geom_alignment(): overflow applies only when text is drawn")
+    ggchord_stop("geom_grid(): overflow applies only when text is drawn")
   if (!is.null(reference) && (!is.character(reference) || length(reference) != 1L || is.na(reference) || !nzchar(reference)))
-    ggchord_stop("geom_alignment(): reference must name one aligned sequence")
+    ggchord_stop("geom_grid(): reference must name one aligned sequence")
   if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
   ggchord_letter_layer("alignment", mapping, data, representation, overflow, stat,
     position, list(...), na.rm, show.legend, inherit.aes, id, reference)
@@ -108,7 +109,7 @@ geom_alignment <- function(mapping = NULL, data = NULL, representation = "tile_t
 
 ggchord_letter_layer <- function(space, mapping, data, representation, overflow, stat,
     position, dots, na.rm, show.legend, inherit.aes, id, reference = NULL) {
-  caller <- if (space == "alignment") "geom_alignment()" else "geom_residue()"
+  caller <- if (space == "alignment") "geom_grid()" else "geom_residue()"
   representation <- ggchord_match_arg(representation, c("text", "tile", "tile_text"))
   overflow <- ggchord_match_arg(overflow, c("tile", "hide", "error"))
   if (!ggchord_identity_stat(stat) || !ggchord_is_data_identity(position))
@@ -130,7 +131,7 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
         ggchord_stop("geom_residue(): add this layer to a ggchord sequence backbone")
       if (space == "alignment" && (!inherits(coord, "CoordCartesian") ||
           isTRUE(coord$ggchord_coord) || isTRUE(coord$ggchord_dotplot)))
-        ggchord_stop("geom_alignment(): use a character panel with coord_alignment()")
+        ggchord_stop("geom_grid(): use a character panel with coord_grid()")
       for (axis in c("x", "y")) {
         scale <- plot$scales$get_scales(axis)
         if (!is.null(scale) && !scale$is_discrete() &&
@@ -138,7 +139,7 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
           ggchord_stop(caller, ": position scales must use identity or reverse transformations")
       }
       mapping <- self$computed_mapping
-      wrapped <- inherits(coord, "CoordAlignment") && all(c("display_col", "display_row") %in% names(data))
+      wrapped <- inherits(coord, "CoordGrid") && all(c("display_col", "display_row") %in% names(data))
       fallback <- if (wrapped) c(x = "display_col", y = "display_row", label = "letter") else
         c(x = "col", y = "accver", label = "letter")
       if (wrapped) mapping <- ggchord_alignment_mappings(mapping)
@@ -220,7 +221,11 @@ geom_residue_text <- function(mapping = NULL, data = NULL, overflow = "hide",
     inherit.aes = inherit.aes, id = id)
 }
 
-#' Draw coloured tiles on a sequence backbone
+#' Draw one colour tile per observed residue along a sequence backbone
+#'
+#' Tiles follow the backbone, forming bands on curved paths. Each tile's fill
+#' represents that position's observed letter by default. This is shorthand for
+#' [geom_residue()] with `representation = "tile"`.
 #' @inheritParams geom_residue
 #' @inherit geom_residue return
 #' @export
@@ -249,11 +254,9 @@ ggplot_add.LayerResidue <- function(object, plot, ...) {
   # Clone before supplying defaults: reusing a layer must not change its mapping.
   original <- object
   object <- ggproto(NULL, original)
-  if (object$ggchord_character_space == "alignment" && inherits(plot, "ggchord"))
-    ggchord_stop("geom_alignment(): start with a character panel from as_ggchord_alignment()")
   if (object$ggchord_character_space == "backbone" && !inherits(plot, "ggchord"))
     ggchord_stop("geom_residue(): add this layer to a ggchord sequence backbone")
-  if (object$ggchord_character_space == "alignment" && !inherits(plot, "ggchord_alignment_plot"))
+  if (object$ggchord_character_space == "alignment" && !inherits(plot, c("ggchord", "ggchord_alignment_plot")))
     class(plot) <- c("ggchord_alignment_plot", class(plot))
   # A discrete mapping lets ggplot2 choose its palette at build time. Keep
   # the mapping on the layer so scoped scales and legends can also discover it.
@@ -267,11 +270,17 @@ ggplot_add.LayerResidue <- function(object, plot, ...) {
     object$ggchord_default_residue_fill <- TRUE
   }
   cells <- plot$ggchord_alignment
-  if (!is.null(cells)) {
+  if (!is.null(cells) && !inherits(plot, "ggchord_grid_plot")) {
     if (is.null(plot$scales$get_scales("x")))
       plot <- plot + scale_x_continuous(expand = expansion(add = .15))
   }
   plot <- NextMethod()
+  if (object$ggchord_character_space == "alignment" &&
+      inherits(plot$coordinates, "CoordGrid") && !is.null(plot$ggchord)) {
+    class(plot) <- unique(c("ggchord_grid_plot", "ggchord_alignment_plot",
+      setdiff(class(plot), "ggchord")))
+    plot <- ggchord_grid_register(plot)
+  }
   if (object$geom_params$representation != "tile" && !identical(object$show.legend, FALSE))
     plot$guides <- ggchord_residue_guides(plot$guides)
   plot
@@ -322,7 +331,7 @@ ggchord_residue_key_guide <- function(guide, breaks) {
 ggchord_residue_wrap <- function(x, y, width, origin = NULL, last = max(x), row_levels = NULL) {
   if (!is.numeric(x) || anyNA(x) || any(!is.finite(x)) ||
       any(x < 1 | x != floor(x) | x > 2^53 - 1) || length(y) != length(x) || anyNA(y))
-    ggchord_stop("coord_alignment(): wrapping requires integer columns and sequence rows")
+    ggchord_stop("coord_grid(): wrapping requires integer columns and sequence rows")
   if (!length(x)) return(list(column = numeric(), row = factor(character(), levels = row_levels)))
   origin <- origin %||% min(x)
   block <- floor((x - origin) / width)
@@ -360,12 +369,12 @@ GeomResidue <- ggproto("GeomResidue", ggplot2::Geom,
       overflow = "tile", line_width = NULL, auto_size = FALSE, na.rm = FALSE) {
     ggchord_local_console_errors()
     if (!inherits(coord, "CoordCartesian") || isTRUE(coord$ggchord_coord))
-      ggchord_stop("geom_alignment(): Cartesian coordinates are required")
+      ggchord_stop("geom_grid(): Cartesian coordinates are required")
     for (axis in c("x", "y")) {
       scale <- panel_params[[axis]]$scale
       if (!is.null(scale) && !scale$is_discrete() &&
           !scale$get_transformation()$name %in% c("identity", "reverse"))
-        ggchord_stop("geom_alignment(): position scales must be identity or reverse")
+        ggchord_stop("geom_grid(): position scales must be identity or reverse")
     }
     if (!nrow(data)) return(nullGrob())
     grid::gTree(data = data, panel_params = panel_params, coord = coord,
@@ -411,7 +420,7 @@ makeContent.ggchord_residue_grob <- function(x) {
   fit <- if (x$representation == "tile") rep(FALSE, nrow(d)) else
     ggchord_residue_glyph_fit(d, widths * panel_w, heights * panel_h)
   if (x$representation != "tile" && any(!fit) && x$overflow == "error")
-    ggchord_stop("geom_alignment(): characters do not fit on this device; increase the canvas or reduce text size")
+    ggchord_stop("geom_grid(): characters do not fit on this device; increase the canvas or reduce text size")
   tile_rows <- if (x$representation %in% c("tile", "tile_text")) rep(TRUE, nrow(d)) else
     if (x$overflow == "tile") !fit else rep(FALSE, nrow(d))
   tiles <- if (!any(tile_rows)) nullGrob() else rectGrob(
@@ -429,7 +438,7 @@ makeContent.ggchord_residue_grob <- function(x) {
 }
 
 # A summary cell has no source position or registered observed letter.
-GeomAlignmentConsensus <- ggproto("GeomAlignmentConsensus", GeomResidue)
+GeomGridConsensus <- ggproto("GeomGridConsensus", GeomResidue)
 
 GeomBackboneResidue <- ggproto("GeomBackboneResidue", GeomResidue,
   required_aes = c("x", "y", "xend", "yend", "label"),

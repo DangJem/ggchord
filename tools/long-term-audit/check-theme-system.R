@@ -79,7 +79,7 @@ d <- data.frame(accver=rep(seqs$accver,each=2),pos=rep(c(1,100),2),value=c(1,2,2
 view <- ggchord(seqs)+geom_seq()+geom_track(aes(x=pos,y=value),data=d,geom='line',
   track=position_track('observed'))+scale_track_value_continuous('observed',name='Declared control')+
   theme_ggchord_dark()+theme(ggchord.track.axis.text=element_text(colour='cyan'))
-views <- list(chord=coord_chord(),collinear=coord_collinear(),radial=coord_radial_synteny(),sankey=coord_sankey())
+views <- list(chord=coord_chord(),collinear=coord_collinear(),radial=coord_spokes(),sankey=coord_sankey())
 for (name in names(views)) {
   # Values in this last block are explicitly synthetic style/coordinate controls.
   r <- export_ggchord_layout(view+views[[name]])

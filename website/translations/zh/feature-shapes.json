@@ -1,0 +1,125 @@
+{
+  "source_sha256": "17d64f88ff479a089abe82c544e79121c457e188981efd9b98c001ee591539ef",
+  "blocks": {
+    "0": {
+      "source_sha256": "fc0afc7bc4f06a00cbb789867ab291965d825d913f26f7b1be5bd4c27ab960e0",
+      "status": "reviewed",
+      "translation": "特征表提供来源位置。`geom_feature()` 解释这些位置并绘制注释。`shape_feature()` 描述轮廓。更改形状会保留记录中的坐标。\n"
+    },
+    "1": {
+      "source_sha256": "46a036721c30b8dcfaaa8b50a734cff8c211e565a3831c9610eabb06c1d1fc90",
+      "status": "reviewed",
+      "translation": "## 选择预设 {#feature-shape-presets}\n"
+    },
+    "2": {
+      "source_sha256": "4626992a5e1460e417e026090b667011608a90b7249b0617cd70ee7cc7bb1b7f",
+      "status": "reviewed",
+      "translation": "定向区间可使用 `shape_feature(\"arrow\")` 绘制带主体和肩部的箭头。[预设目录](../../man/shape_feature.Rd)列出了区间轮廓以及与位点、切口图层共用的预设。请按最终输出尺寸选择清晰可辨的主体和端部。\n"
+    },
+    "3": {
+      "source_sha256": "fb74815580bb3204d88c951246e9e5eaf641eb94499b0eb75586c95889844617",
+      "status": "reviewed",
+      "translation": "| 预设 | 轮廓 | 适用位置 |\n"
+    },
+    "4": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "5": {
+      "source_sha256": "8975fbdf04954c1edf134a3d3840e6da229f23183f2eef8423487ea932d43081",
+      "status": "reviewed",
+      "translation": "| `block` | 平端区间或锚定方块 | 区间、位点、切口 |\n"
+    },
+    "6": {
+      "source_sha256": "42795a68bdcc27e6905bb809ebb2b50cd653dc97a15eb2e8340433ca1c3400f1",
+      "status": "reviewed",
+      "translation": "| `arrow` | 主体连接带肩部的三角形箭头 | 区间 |\n"
+    },
+    "7": {
+      "source_sha256": "fcaabb21fd7f849ac30ae97b110f00d8c2374ff2200e065f02603d319abaf3ab",
+      "status": "reviewed",
+      "translation": "| `arrow_flush` | 与主体等宽的三角形箭头 | 区间 |\n"
+    },
+    "8": {
+      "source_sha256": "353497ec268fa5d84ee6c4b01d3bdef1383313f1b9f984830bb0dbbaf479b793",
+      "status": "reviewed",
+      "translation": "| `arrow_triangle` | 覆盖整个区间的三角形 | 区间 |\n"
+    },
+    "9": {
+      "source_sha256": "19361711557529941d1d06c256d8f0ffe55254461f4fbfc120a3bd4278500317",
+      "status": "reviewed",
+      "translation": "| `arrow_arc` | 细线主体连接三角形箭头 | 区间 |\n"
+    },
+    "10": {
+      "source_sha256": "00824ae1e34c84438057c3092eb8527a671c57c4d455b2c89de1583397920236",
+      "status": "reviewed",
+      "translation": "| `chevron` | 三角形头部与凹口尾部 | 区间 |\n"
+    },
+    "11": {
+      "source_sha256": "c8d4ea0c8627f7cd259b86f3c4450dd5d3f1d916a16ab622056b09b4b6578c11",
+      "status": "reviewed",
+      "translation": "| `capped_line` | 两端有端帽的细线 | 区间 |\n"
+    },
+    "12": {
+      "source_sha256": "3cd9980e4149cb23644012adbfedc441303265e5985277d58d55536001116b60",
+      "status": "reviewed",
+      "translation": "| `point`、`diamond` | 居中的圆形或菱形 | 区间、位点、切口 |\n"
+    },
+    "13": {
+      "source_sha256": "c074a415df660bc85a5c849c56930efcbef8f9ff7258c98cec83047ca88adaa0",
+      "status": "reviewed",
+      "translation": "| `lollipop` | 杆与圆形头部 | 区间、位点、切口 |\n"
+    },
+    "14": {
+      "source_sha256": "d75c393702fe42226695caeadfa5b0904ac82eb5f0efa006a7273dfc0468b636",
+      "status": "reviewed",
+      "translation": "| `tick` | 垂直于骨架的短线 | 区间、位点、切口 |\n"
+    },
+    "15": {
+      "source_sha256": "4df952a0e0ded425d482d5d144872832865dc4d5ba15c872bf08efedab3daac9",
+      "status": "reviewed",
+      "translation": "| `cut` | 每条链的已记录切口各画一笔 | 切口 |\n"
+    },
+    "16": {
+      "source_sha256": "f171f93fdf933de5462464d6e6f3d4d6003cc523b3f781c1727958645a9fe997",
+      "status": "reviewed",
+      "translation": "## 设置头部、主体和尾部 {#parts}\n"
+    },
+    "17": {
+      "source_sha256": "8275852d3a61e038da2bdb63d01f4aa693b7f05578e6102f09bd7c3e5b829a03",
+      "status": "reviewed",
+      "translation": "需要独立控制三部分时，从 `shape_feature(\"prototype\")` 开始。尺寸以毫米为单位。短区间可能限制可见箭头的长度。想用中点标出极短区间时，可选择圆点预设，并在数据中保留两个来源端点。\n"
+    },
+    "18": {
+      "source_sha256": "61fd2675e450289cfdb4309f4b777a05ea2503acfcb9127a3a01da07f9b21fd4",
+      "status": "reviewed",
+      "translation": "箭头的 `head_length` 沿参考方向测量，`head_width` 垂直于参考方向。要给原型配置凹口尾部，可设置 `body_shape = \"block\"`、`head_shape = \"triangle\"` 和 `tail_shape = \"notch\"`。预设只接受其已有部件的参数。端部长度可调时，可用 `short_feature = \"shrink\"`、`\"block\"` 或 `\"error\"` 决定如何处理短区间。\n"
+    },
+    "19": {
+      "source_sha256": "314054c99abcfb15c695426c8022812ea072444a040f10d4a8cf77213f7dcd08",
+      "status": "reviewed",
+      "translation": "## 让同一形状适配不同位置 {#locations}\n"
+    },
+    "20": {
+      "source_sha256": "3ea2194e8be07391fdcb5f9333b15fb8a0845b277b8f133c9b53f057d3a7f43a",
+      "status": "reviewed",
+      "translation": "区间有起点和终点。位点对应一个残基位置。切口是指定链上的碱基间边界。圆点、方块和菱形可用于多种位置。位置和链向约定见[特征和位点](annotations.md)。\n"
+    },
+    "21": {
+      "source_sha256": "8e90d0e2f3bc4ae01129c9f03ad2a6e2960d71358f80e7c8f25050c53cce27c5",
+      "status": "reviewed",
+      "translation": "## 将类别映射到形状 {#mapping}\n"
+    },
+    "22": {
+      "source_sha256": "befbbad51769e52b4a013a19d26b52f7897d624def24e5dd895a6cd9e75dc7a5",
+      "status": "reviewed",
+      "translation": "下面用一条示意参考绘制定向特征和区域。用 `aes(shape = kind)` 映射类别，再用 `scale_shape_manual()` 为每一类指定轮廓。图层显式指定的固定形状优先。\n"
+    },
+    "24": {
+      "source_sha256": "614c7e2c5fda1f66c660053046e5bbc99d73a255bc1b828a4722ce6322da0d0c",
+      "status": "reviewed",
+      "translation": "数据符合 `geom_gene()` 或 `geom_primer()` 的位置约定时，可以复用同一形状。若需独立于周围区间标出一个位点，使用 `geom_site()`。\n"
+    }
+  }
+}

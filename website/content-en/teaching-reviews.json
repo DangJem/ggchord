@@ -2705,10 +2705,10 @@
       "en": "Identity HSP segments on independent native axes"
     }
   },
-  "coord_radial_synteny": {
+  "coord_spokes": {
     "level": "L2",
     "page": "radial-synteny",
-    "anchor": "radial",
+    "anchor": "draw",
     "reason": "Runnable source-backed example, endpoint/source semantics and explicit support matrix; no all-parameter guarantee",
     "modes": "Radial synteny",
     "parameters": [],
@@ -3243,27 +3243,6 @@
       "en": "Backbone views with sequence axes; select focused axes by window ID"
     }
   },
-  "guide_track_axis": {
-    "level": "L2",
-    "page": "scale-families",
-    "anchor": "guides",
-    "reason": "Runnable guide declaration with a bounded set of local display options",
-    "modes": "Views using a local quantitative track value scale",
-    "parameters": [
-      "angle",
-      "check.overlap",
-      "theme"
-    ],
-    "purpose": {
-      "en": "Set tick angle, overlap policy and local theme on a quantitative track axis"
-    },
-    "alias_of": "",
-    "case": "tracks",
-    "scope": "Sequence and quantitative track axis guides",
-    "modes_localized": {
-      "en": "Views using a local quantitative track value scale"
-    }
-  },
   "shared_track_limits": {
     "level": "L2",
     "page": "tracks-statistics",
@@ -3284,22 +3263,22 @@
       "en": "Independent plots with numeric tracks; select ranges by track ID"
     }
   },
-  "geom_alignment": {
+  "geom_grid": {
     "level": "L2",
-    "page": "aligned-sequences",
-    "anchor": "aligned-characters",
+    "page": "residue-positions",
+    "anchor": "compare",
     "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
     "modes": "Local aligned characters",
     "parameters": [
-      "mapping",
       "representation",
-      "overflow"
+      "overflow",
+      "reference"
     ],
     "purpose": {
       "en": "Draw local characters with measured physical space and explicit tile/error policy"
     },
     "alias_of": "",
-    "case": "formats",
+    "case": "residue-positions",
     "scope": "Existing alignment or local excerpt; no new alignment, macro Coord projection or CDS inference",
     "modes_localized": {
       "en": "Existing DNA, RNA or amino-acid alignment columns and source positions"
@@ -3343,7 +3322,7 @@
       "en": "Existing DNA/RNA/AA columns; Cartesian local cells; explicit source mapping"
     }
   },
-  "geom_alignment_consensus": {
+  "geom_consensus": {
     "level": "L2",
     "page": "residue-positions",
     "anchor": "compare",
@@ -3351,8 +3330,7 @@
     "modes": "Local aligned characters",
     "parameters": [
       "mapping",
-      "representation",
-      "overflow"
+      "data"
     ],
     "purpose": {
       "en": "Show a majority letter, a tie, or an all-gap column"
@@ -3364,16 +3342,15 @@
       "en": "Existing DNA, RNA or amino-acid alignment columns and source positions"
     }
   },
-  "geom_alignment_conservation": {
+  "alignment_statistics": {
     "level": "L2",
     "page": "residue-positions",
     "anchor": "compare",
     "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
     "modes": "Local aligned characters",
     "parameters": [
-      "mapping",
-      "representation",
-      "overflow"
+      "alignment",
+      "margin"
     ],
     "purpose": {
       "en": "Compare the fraction sharing a letter in each column"

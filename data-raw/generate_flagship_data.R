@@ -48,30 +48,17 @@ dotplot_hsp <- read_blast(dotplot_input) |>
   mutate(.source_file = dotplot_input, source_hsp_id = paste0("all-pairs-HSP-", .source_line))
 dotplot_pair_counts <- dotplot_hsp |>
   count(qaccver, saccver, name = "HSP")
-# Sample start positions on a fixed ruler for the static four-reference figure.
+# Count every pair of matching starts. The website recomputes the same
+# table from the packaged FASTA strings, so no large redundant table is shipped.
 dotplot_fasta <- file.path("examples/fasta", paste0(flagship_sequences$accver, ".fna"))
-dotplot_words <- bind_rows(lapply(seq_along(dotplot_fasta), function(i) {
+dotplot_records <- genome_comparison_example$sequences
+for (i in seq_along(dotplot_fasta)) {
   fasta <- readLines(dotplot_fasta[i], warn = FALSE)
-  id <- flagship_sequences$accver[i]
-  stopifnot(sub(" .*", "", substring(fasta[1], 2L)) == id)
-  letters <- paste0(fasta[-1L], collapse = "")
-  stopifnot(nchar(letters) == flagship_sequences$length[i])
-  pos <- seq_len(nchar(letters) - 8L)
-  tibble(accver = id, pos = pos, word = substring(letters, pos, pos + 8L),
-         on_grid = (pos - 1L) %% 40L == 0L)
-})) |>
-  filter(grepl("^[ACGT]{9}$", word))
-query <- transmute(dotplot_words, qaccver = accver, qpos = pos, word, on_grid)
-subject <- transmute(dotplot_words, saccver = accver, spos = pos, word, on_grid)
-# Keep a real pair when either start lies on the sampling grid. The second
-# join excludes pairs already drawn by the first, making both axes symmetric.
-dotplot_points <- bind_rows(
-  inner_join(filter(query, on_grid), subject, by = "word", relationship = "many-to-many"),
-  inner_join(filter(query, !on_grid), filter(subject, on_grid), by = "word",
-             relationship = "many-to-many")
-) |>
-  select(qaccver, qpos, saccver, spos) |>
-  arrange(qaccver, qpos, saccver, spos)
+  stopifnot(sub(" .*", "", substring(fasta[1], 2L)) == dotplot_records$accver[i],
+    identical(paste0(fasta[-1L], collapse = ""), dotplot_records$sequence[i]))
+}
+dotplot_points <- find_kmer_matches(dotplot_records, k = 9, strand = "forward")
+stopifnot(nrow(dotplot_points) == 952368L, nrow(dotplot_hsp) == 78L)
 dotplot_point_counts <- count(dotplot_points, qaccver, saccver, name = "dots")
 dotplot_gap <- 4000
 dotplot_frames <- flagship_sequences |>
@@ -90,7 +77,7 @@ dotplot_cells <- tidyr::expand_grid(
     label = paste(HSP, "HSP"))
 
 flagship_dotplot_example <- list(seq_data = flagship_sequences,
-  word_matches = dotplot_points, links = dotplot_hsp, cell_labels = dotplot_cells, pair_counts = dotplot_pair_counts,
+  links = dotplot_hsp, cell_labels = dotplot_cells, pair_counts = dotplot_pair_counts,
   axis_gap = dotplot_gap)
 fusion_orientation <- setNames(rep(1, nrow(flagship_sequences)), flagship_sequences$accver)
 fusion_display_hsp <- flagship_hsp |>

@@ -24,44 +24,145 @@ ggchord_link_route <- function(route, dots, caller) {
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
 #' @param position `"identity"` or [position_link_endpoints()] for independent
 #'   offsets along each endpoint's local reference normal.
-#' @param route Choose curved or straight routes, or a shared corridor where supported.
+#' @param route Choose curved or straight routes, a shared corridor where
+#'   supported, or `"arc"` for pairs within a grid row. In a grid, curved
+#'   and straight routes connect different rows.
 #'   On a curved collinear route, an explicit positive `bulge` clears the high
 #'   coordinate end of intervening rows by that fraction of the longest visible
 #'   backbone. Radial curves with positive `bulge` clear intermediate spoke tips.
-#' @param ... Additional named visual styles and parameters accepted by this layer.
+#' @param ... Named line styles and route controls, such as `colour`, `arrow`,
+#'   `curvature` for curves, or `corridor_width` in mm for a shared route.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
+#' @param space Required in [coord_grid()]. Use `"column"` for original
+#'   grid column IDs or `"source"` for original sequence positions. Leave
+#'   NULL for sequence paths and Fusion composition links.
+#' @details In [coord_grid()], `qaccver` and `saccver` identify the displayed
+#'   rows. A straight or curved route joins the facing cell edges on different
+#'   rows. Linked adjacent rows get a visible gap when needed. Both endpoints
+#'   must be visible in the same wrapped block. A missing cell, a filtered
+#'   position or a clipped endpoint raises an error. Use identity Stat and Position.
+#'   Use `route = "arc"` to pair two positions on the same row. Supply both
+#'   row IDs even for a single grid row. One layer can draw arcs on several rows. Each record
+#'   draws a separate arc and arcs may cross. Visible endpoints must share a
+#'   wrapped block.
+#' @details A shared corridor joins links with a common query endpoint and
+#'   compatible styles while preserving the individual records. Spokes and
+#'   Sankey support curved and straight links. For a pair of positions on the
+#'   two axes of a Dotplot, use [geom_dotplot_point()].
 #' @details On a Fusion root, provide a relationship data frame and use
 #'   `qpanel_path` and `spanel_path`, `qinstance` and `sinstance`, and
 #'   `qfacet` and `sfacet` as optional endpoint roles in the data or in `aes()`.
 #'   Facets are named lists of facet values. Paths can be single IDs or list
 #'   columns of character vectors. Omitted selectors must resolve uniquely.
 #'   Fusion uses identity Stat and Position, straight or curved routes, and
-#'   native visual scales. Endpoints are projected on the actual backbone
-#'   without an additional gap or obstacle routing.
+#'   native visual scales. Endpoints can land on a backbone or on the facing
+#'   edge of a registered character cell. Supply explicit source registration
+#'   for a Grid fragment.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Source references are `qaccver` and `saccver`. Point links consume `qpos` and `spos`. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable `qstrand` and `sstrand` or explicit relative direction when the geometry requires it.
 #' @examples
-#' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
-#' )
+#' seqs <- data.frame(accver = c("A", "B"), length = c(100, 80))
 #'
-#' points <- data.frame(qaccver = "A", qpos = 200, saccver = "B", spos = 220)
+#' points <- data.frame(qaccver = "A", qpos = 30, saccver = "B", spos = 45)
 #'
 #' ggchord(seqs) +
-#'   geom_seq() +
-#'   geom_link_line(data = points, route = "curve", colour = "#187B77") +
+#'   geom_seq_arrow() +
+#'   geom_link_line(data = points) +
 #'   coord_chord()
+#'
+#' ggchord(seqs) +
+#'   geom_seq_arrow() +
+#'   geom_link_line(
+#'     data = points, route = "straight",
+#'     position = position_link_endpoints(query_offset = 2, subject_offset = -2)
+#'   ) +
+#'   coord_collinear()
+#'
+#' branches <- data.frame(
+#'   qaccver = "A", qpos = 30, saccver = "B", spos = c(15, 45, 65)
+#' )
+#'
+#' ggchord(seqs) +
+#'   geom_seq_arrow() +
+#'   geom_link_line(data = branches, route = "shared", corridor_width = 2) +
+#'   coord_chord()
+#'
+#' aligned <- as_ggchord_alignment(c(A = "A-CGU", B = "AGCUU"), alphabet = "RNA")
+#' source_pair <- data.frame(qaccver = "A", qpos = 1, saccver = "A", spos = 3)
+#' column_pair <- data.frame(qaccver = "B", qpos = 2, saccver = "B", spos = 5)
+#'
+#' ggchord(aligned) +
+#'   geom_grid() +
+#'   geom_link_line(data = source_pair, route = "arc", space = "source",
+#'     colour = "#187B77") +
+#'   geom_link_line(data = column_pair, route = "arc", space = "column",
+#'     colour = "#A2583B") +
+#'   coord_grid()
+#'
+#' wrapped <- as_ggchord_alignment(
+#'   c(A = "A-CGUACGUU", B = "AGCUUAG-CU"), alphabet = "RNA"
+#' )
+#' source_link <- data.frame(qaccver = "A", qpos = 3, saccver = "B", spos = 2)
+#' column_link <- data.frame(qaccver = "A", qpos = 7, saccver = "B", spos = 10)
+#'
+#' ggchord(wrapped) +
+#'   geom_grid() +
+#'   geom_link_line(data = source_link, route = "straight", space = "source",
+#'     colour = "#135754", linewidth = .9) +
+#'   geom_link_line(data = column_link, route = "curve", space = "column",
+#'     colour = "#884726", linewidth = .9) +
+#'   layout_grid(line_width = 5, row_gap = 9) +
+#'   scale_fill_residue("RNA") +
+#'   coord_grid()
+#'
+#' overview <- ggchord(seqs[seqs$accver == "A", ]) +
+#'   geom_seq() +
+#'   coord_collinear()
+#' mapped <- as_ggchord_alignment(
+#'   c(C = "AC-GT"), alphabet = "DNA",
+#'   source_data = data.frame(accver = "C", start = 8, strand = "+", source_length = 20)
+#' )
+#' detail <- ggchord(mapped) +
+#'   geom_grid() +
+#'   scale_fill_residue("DNA") +
+#'   coord_grid()
+#' match <- data.frame(
+#'   qaccver = "A", qpos = 30, qpanel_path = "overview",
+#'   saccver = "C", spos = 10, spanel_path = "detail"
+#' )
+#'
+#' areas <- data.frame(
+#'   panel = c("overview", "detail"),
+#'   xmin = c(.09, .20), xmax = c(.91, .52),
+#'   ymin = c(.62, .20), ymax = c(.85, .45)
+#' )
+#'
+#' ggchord_fusion(list(overview = overview, detail = detail)) +
+#'   layout_fusion(areas) +
+#'   geom_link_line(data = match, route = "curve", colour = "#187B77", linewidth = .9)
 geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", route = "curve", ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id(),
+    space = NULL) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   caller <- "geom_link_line()"
-  controls <- ggchord_link_route(route, ggchord_colour_dots(list(...), caller), caller)
+  dots <- ggchord_colour_dots(list(...), caller)
+  grid_arc <- identical(route, "arc")
+  if (!is.null(space)) space <- ggchord_match_choice(space, c("source", "column"), "space")
+  if (grid_arc) {
+    if (is.null(space)) ggchord_stop(caller, ": an arc requires space = 'source' or 'column'")
+    if (!ggchord_identity_stat(stat) || !ggchord_is_data_identity(position))
+      ggchord_stop(caller, ": grid arcs require identity Stat and Position")
+    unused <- intersect(names(dots), c("curvature", "bulge", "corridor_width"))
+    if (length(unused)) ggchord_stop(caller, ": the arc route does not use ", unused[[1L]])
+    controls <- list(route = route, dots = dots)
+  } else {
+    controls <- ggchord_link_route(route, dots, caller)
+  }
   dots <- controls$dots
   controls$dots <- NULL
   declared <- !missing(position)
@@ -81,7 +182,8 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     link_gap = 0, link_avoid = "none", feature_position = position, position_explicit = declared,
     physical_layout = ggchord_local_position(position) || controls$route == "shared",
     link_branch = if (controls$route == "shared") "query" else "none",
-    link_branch_fraction = 0.15, source_stat = parameters$stat)
+    link_branch_fraction = 0.15, source_stat = parameters$stat,
+    grid_arc_space = if (grid_arc) space, grid_link_space = if (!grid_arc) space)
   ggchord_capture_layer_input(layer, data, mapping, c("qaccver", "saccver", "qpos", "spos"))
 }
 

@@ -177,9 +177,13 @@ ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
   if (!is.null(measured_cells)) return(ggchord_query_character_reference(measured_cells))
   cells <- plot$ggchord_alignment
   if (!is.null(cells)) {
-    width <- plot$coordinates$line_width
-    cells$display_row <- if (is.null(width)) as.character(cells$accver) else
-      as.character(ggchord_residue_wrap(cells$col, cells$accver, width)$row)
+    cells$display_row <- as.character(cells$accver)
+    if (inherits(plot$coordinates, "CoordGrid")) {
+      scale <- plot$scales$get_scales("seq_position") %||% scale_seq_discrete()
+      domain <- ggchord_grid_domain(cells, plot$ggchord$grid_layout %||% layout_grid(), scale)
+      cells <- cells[cells$accver %in% domain$rows & cells$col %in% domain$columns, , drop = FALSE]
+      cells$display_row <- ggchord_grid_addresses(domain, cells$accver, cells$col)$instance
+    }
     return(ggchord_query_character_reference(cells))
   }
   plot <- ggchord_configure_layout(ggchord_resolve_reference(plot))
@@ -283,7 +287,8 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
           layout$character_data$col == candidate$pos)
         if (length(at) != 1L) return(NULL)
         cell <- layout$character_data[at, , drop = FALSE]
-        xy <- ggchord_query_transform(leaf, cbind(cell$display_column, cell$display_row), panel)
+        row <- if (inherits(built$layout$coord, "CoordGrid")) cell$display_y else cell$display_row
+        xy <- ggchord_query_transform(leaf, cbind(cell$display_column, row), panel)
         if (inverse && (!all(is.finite(c(input$x, input$y))) ||
             sum((c(input$x, input$y) - xy)^2) > 1e-16)) return(NULL)
       } else {

@@ -17,7 +17,7 @@ home_collinear <- home_relationship("collinear",
   layout_sequences(align = "center", row_gap = 16) +
   coord_collinear(xlim = c(-2.18, 1.50), fit = "labels", clip = "off")
 home_radial <- home_relationship("radial", flagship_cases$radial$spoke_labels(size = 3.55)) +
-  coord_radial_synteny(start_angle = 45, fit = "manual",
+  coord_spokes(start_angle = 45, fit = "manual",
     xlim = c(-3.10, 2.85), ylim = c(-2.85, 2.75), clip = "off")
 home_sankey <- home_relationship("sankey",
   flagship_cases$sankey$sequence_labels(size = 3.35)) +
@@ -26,7 +26,7 @@ home_sankey <- home_relationship("sankey",
   theme(plot.margin = margin(13, 10, 12, 10))
 home_circular <- flagship_cases$circular$map
 home_dotplot <- with(flagship_cases$dotplot, {
-  matrix_plot(point_size = 0.30) +
+  matrix_plot(point_size = 0.34) +
     guides(colour = guide_coloursteps(direction = "horizontal", order = 1,
       even.steps = FALSE, show.limits = TRUE,
       theme = theme(legend.key.width = grid::unit(105, "mm"),

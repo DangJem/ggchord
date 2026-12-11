@@ -443,6 +443,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   if (is.null(position_scale) && !is.null(chord$display_instances$window_start))
     position_scale <- scale_seq_continuous(name = NULL)
   seq_guide <- position_scale$ggchord_axis_guide
+  shared_axis <- ggchord_shared_axis(plot)
   axis_plot <- ggchord_seq_axis_plot(plot, seq_guide)
   axis_theme <- ggchord_seq_axis_settings(axis_plot, seq_guide)
   inward_axis <- circular && (!isTRUE(position_scale$ggchord_axis_guide_explicit) ||
@@ -519,7 +520,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     if (identical(gene_params$unknown_strand, "error") && any(unknown))
       ggchord_stop("geom_feature(): directional shapes require a known strand")
     mapped_shape[unknown] <- "block"
-    gene_data_layout$.feature_full_cells <- identical(gene_params$feature_role, "region")
+    gene_data_layout$.feature_full_cells <- gene_params$feature_role %in% c("feature", "region")
     gene_data_layout$.feature_shape <- mapped_shape
     gene_data_layout$.feature_width_factor <- rep(1, length(mapped_shape))
 
@@ -649,6 +650,13 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     ggchord_stop("axis_tick_minor_number must contain non-negative integers")
   }
   axis_breaks <- axis_minor_breaks <- axis_labels <- NULL
+  if (!is.null(shared_axis)) {
+    if (any(vapply(position_scale$ggchord_axis_spec, function(x)
+      is.list(x) && !is_waiver(x), logical(1L))))
+      ggchord_stop("guide_seq_axis(): use one set of breaks and labels for a shared axis")
+    axis_origins <- setNames(numeric(length(seqs)), seqs)
+    axis_selection <- seqs[which.max(lens[seqs])]
+  }
   if (!is.null(position_scale)) {
     axis_breaks <- axis_minor_breaks <- axis_labels <- setNames(
       vector("list", length(seqs)), seqs
@@ -662,6 +670,10 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
       source_axis <- identical(position_scale$ggchord_position_coordinates, "source")
       origin <- if (source_axis) provenance$origin[at] else
         if (!is.na(instance) && !is.null(instances$window_start)) instances$window_start[instance] else 1
+      if (!is.null(shared_axis)) {
+        axis_origins[id] <- origin
+        if (id != axis_selection) next
+      }
       source_id <- if (!is.na(instance)) instances$accver[instance] else id
       for (field in names(position_scale$ggchord_axis_spec)) {
         values <- position_scale$ggchord_axis_spec[[field]]
@@ -970,5 +982,18 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   }
   if (!is.null(axis_selection))
     layout <- ggchord_filter_sequence_axes(layout, intersect(axis_selection, seqs))
+  if (!is.null(shared_axis) && length(seqs)) {
+    ref <- layout$sequence_reference
+    domain <- function(id) ggchord_collinear_x(c(.5, 1.5) - axis_origins[[id]] + 1, id, ref)
+    common <- domain(axis_selection)
+    compatible <- vapply(seqs, function(id) {
+      axis_origins[[id]] == axis_origins[[axis_selection]] &&
+        isTRUE(all.equal(domain(id), common))
+    }, logical(1L))
+    if (isTRUE(layout$curved_backbone) ||
+        anyDuplicated(collinear_transform$table$row_index) || !all(compatible))
+      ggchord_stop("guide_seq_axis(): a shared axis requires aligned straight references with the same coordinate origin, direction and scale")
+    layout$shared_axis <- c(shared_axis, list(reference = axis_selection))
+  }
   layout
 }

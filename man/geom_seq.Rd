@@ -23,7 +23,8 @@ geom_seq(
 
 \item{data}{Optional reference table or function selecting from the registered reference.}
 
-\item{geometry}{Backbone style. \code{"auto"} draws a double path with
+\item{geometry}{Backbone style. Use \code{"none"} to register a reference without drawing it.
+On a grid, \code{"auto"} selects \code{"none"}. \code{"auto"} draws a double path with
 \code{\link[=coord_circular]{coord_circular()}} and a single path elsewhere. Set \code{"line"}, \code{"double"}
 or \code{"band"} to choose the geometry explicitly.}
 

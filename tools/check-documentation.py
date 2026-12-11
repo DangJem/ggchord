@@ -52,6 +52,14 @@ def source_check():
         for slug in group['pages']:
             require(by_slug.get(slug, {}).get('module') == group['id'],
                     'Incorrect module for navigation entry: ' + slug)
+    section_groups = read(WEB/'manual-sections.json')
+    for group in nav:
+        if group['id'] not in section_groups:
+            continue
+        sections = [page for section in section_groups[group['id']] for page in section['pages']]
+        require((set(sections) | {group['landing']}) == set(group['pages']) and
+                len(sections) == len(set(sections)),
+                'Manual sections must cover the navigation group: ' + group['id'])
     sources = {row['source'] for row in policy['markdown']}
     active = {p['slug'] for p in canonical}
     require({f'en/{slug}.md' for slug in active} <= sources, 'Missing canonical Markdown translation entry')

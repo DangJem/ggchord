@@ -44,7 +44,7 @@ Read the mapping, breaks and guide settings together. Even when the displayed la
 | A manually supplied graphic next to the legends | `guide_custom()` | Places a `grid` grob near the other guides without training it on a scale. |
 | An aesthetic whose mapping needs no legend | `guide_none()` or `guide = "none"` | Suppresses the guide while the scale still assigns the plotted values. |
 
-These are the ggplot2 legend guides used with the plotting layers. Axis guides instead describe position. Use [`guide_seq_axis()`](../../man/guide_seq_axis.Rd) for sequence coordinates and [`guide_track_axis()`](../../man/guide_track_axis.Rd) for a track's value axis. The [ggplot2 guide index](https://ggplot2.tidyverse.org/reference/#guides) covers native guide options and extension points.
+Use [`guide_seq_axis()`](../../man/guide_seq_axis.Rd) for sequence coordinates. On a quantitative track, style the value axis with `guide_axis()` in the value scale and set its endpoint with [`layout_track()`](../../man/layout_track.Rd). The [ggplot2 guide index](https://ggplot2.tidyverse.org/reference/#guides) covers native guide options.
 
 ### Read a gradient, binned sizes and selected line keys {#numeric-guides}
 

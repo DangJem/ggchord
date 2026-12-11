@@ -4,7 +4,7 @@ library(dplyr)
 fragment <- c(CDS = "ATGAGCGAATCCAAGGCCGTCTCC")
 source <- data.frame(accver = "CDS", source_accver = "OQ646790.1", start = 11006, strand = "+")
 alignment <- as_ggchord_alignment(fragment, alphabet = "DNA", source_data = source)
-letters <- ggchord(alignment) + geom_alignment(representation = "text") + coord_alignment(line_width = 12)
+letters <- ggchord(alignment) + geom_grid(representation = "text") + layout_grid(line_width = 12) + coord_grid()
 # @step wrapped plot letters
 snapshot <- measure_ggchord_layout(letters, width = 7, height = 4, device = "pdf")
 

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b387389d3fd074dbbd386a7f348c9ee8564e604e68043910e15ff1b2e4e98bfc",
+  "source_sha256": "9b6bb5865dfb133d3fc85423f87099d5962aad0098bc2aa12fcdfbb3e4b95aff",
   "blocks": {
     "0": {
       "source_sha256": "bfcfe3f90427c3d7b5ed3f7cef9b903725c0e0cad80960977a77add87e6d506a",
@@ -127,9 +127,9 @@
       "translation": "**那个位置究竟写着哪个字母？** 知道连带的端点，还读不出 A 的第 23 位是什么字母，要看到它得有序列本身。若想把两条序列上下对齐、逐列读字母，还要有记下空位的比对结果。到 0.27.1 正式发布时，Fusion 已经可以按来源区间，把总览中的一段连到另一幅细节图。0.28 系列进一步允许把窗口放大到字母。在[六面板案例](case-fusion.md)里，可以从四行平行标尺中的一条连带找到两段对应的基因邻区，再沿其中一个基因找到显示 60 个碱基的小图。每个字母都能对回最初那把标尺上的位置。\n"
     },
     "27": {
-      "source_sha256": "b7a3ca5348689c18e3357adda9b8fc1d1997eec8ce3902319c93653d19c769d4",
+      "source_sha256": "327b608c00137f8d2f3e65f136be60c0197e16fb42f3afbe119fea5b76af7785",
       "status": "reviewed",
-      "translation": "本手册采用 **v0.50.0-beta.1**的 API。使用早期 API 的最后一个 GitHub 正式版是 0.29.0。阅读较早的分析时，可以先用[版本指南](migration.md)找到与它配套的文档。逐版改动见[发布记录](../../NEWS.md)。\n"
+      "translation": "本手册采用 **v0.50.0-beta.2**的 API。使用早期 API 的最后一个 GitHub 正式版是 0.29.0。阅读较早的分析时，可以先用[版本指南](migration.md)找到与它配套的文档。逐版改动见[发布记录](../../NEWS.md)。\n"
     },
     "28": {
       "source_sha256": "f8cddda0b1aa20b698290c2d25200f668318d7649a2f3b06617eafb2bf454f31",

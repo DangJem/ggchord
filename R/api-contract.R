@@ -17,7 +17,7 @@
 #' `.env$type` reads the variable in the mapping's environment. [scale_for()]
 #' assigns a separate visual scale to explicitly named layers.
 #' [layout_track()] declares a physical container, [`scale_y_continuous()`][ggplot2::scale_y_continuous]
-#' controls its numerical height, and [guide_track_axis()] explains the
+#' controls its numerical height, and [ggplot2::guide_axis()] explains the
 #' resulting scale. [theme_ggchord()] controls appearance.
 #'
 #' @section Coordinates and identity:

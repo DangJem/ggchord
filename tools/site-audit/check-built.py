@@ -980,8 +980,8 @@ def main():
             require('start-comparison' in expected and 'ggsave' in text(main_content),
                     rel+': getting started should draw and save the first plot')
             instructions = text(main_content)
-            require('packageVersion("ggchord")' in instructions and 'remotes::install_github' in instructions and
-                    'DangJem/ggchord' in instructions and
+            install = 'remotes::install_local' if manifest.get('channel') == 'development' else 'remotes::install_github'
+            require('packageVersion("ggchord")' in instructions and install in instructions and
                     manifest.get('release_tag', 'v'+manifest['version']) in instructions and
                     manifest['version'] in instructions,
                     rel+': missing the matching version and package installation command')

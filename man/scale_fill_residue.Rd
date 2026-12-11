@@ -10,6 +10,7 @@ scale_fill_residue(
   values = NULL,
   na.value = "#B8C1C5",
   guide = "legend",
+  palette = "default",
   ...
 )
 }
@@ -24,6 +25,11 @@ scale_fill_residue(
 
 \item{guide}{A standard discrete guide.}
 
+\item{palette}{For DNA and RNA, choose \code{"default"}, \code{"nucleotide"},
+\code{"base_pairing"} or \code{"purine_pyrimidine"}. For AA, choose
+\code{"default"}, \code{"chemistry"}, \code{"chemistry2"}, \code{"clustalx_static"}
+or \code{"taylor"}.}
+
 \item{...}{Additional options for a discrete fill scale.}
 }
 \value{
@@ -36,9 +42,12 @@ Colour residue cells by alphabet
 The DNA defaults are red A, blue C, yellow G and green T.
 A symbol receives the same colour in either case. Supply named \code{values}
 to replace individual symbol colours.
+Base pairing groups A with T or U, and C with G. Purine/pyrimidine
+groups A with G, and C with T or U. These are categorical colours.
+The ClustalX preset uses a static lookup independent of column composition.
 }
 \examples{
 aln <- as_ggchord_alignment(c(A = "AC-GT", B = "ACTGT"), alphabet = "DNA")
-ggchord(aln) + geom_alignment() +
+ggchord(aln) + geom_grid() +
   scale_fill_residue("DNA", values = c(G = "#D9A400"))
 }

@@ -19,8 +19,8 @@
   "coord_collinear": [
     "coord_collinear"
   ],
-  "coord_radial_synteny": [
-    "coord_radial_synteny"
+  "coord_spokes": [
+    "coord_spokes"
   ],
   "coord_sankey": [
     "coord_sankey"
@@ -28,8 +28,8 @@
   "coord_dotplot": [
     "coord_dotplot"
   ],
-  "coord_alignment": [
-    "coord_alignment"
+  "coord_grid": [
+    "coord_grid"
   ],
   "facet_null": [
     "facet_null",
@@ -60,7 +60,9 @@
     "geom_primer",
     "geom_seq_region",
     "geom_site",
-    "geom_restriction_site",
+    "geom_restriction_site"
+  ],
+  "shape_feature": [
     "shape_feature"
   ],
   "geom_feature_label": [
@@ -88,8 +90,8 @@
     "geom_residue_text",
     "geom_residue_tile"
   ],
-  "geom_alignment": [
-    "geom_alignment"
+  "geom_grid": [
+    "geom_grid"
   ],
   "geom_track": [
     "geom_track",
@@ -140,8 +142,7 @@
     "scale_fill_residue"
   ],
   "guide_seq_axis": [
-    "guide_seq_axis",
-    "guide_track_axis"
+    "guide_seq_axis"
   ],
   "theme_ggchord": [
     "theme_ggchord",
@@ -284,13 +285,40 @@
   "layout_annotations": [
     "layout_annotations"
   ],
-  "geom_alignment_conservation": [
-    "geom_alignment_conservation"
-  ],
-  "geom_alignment_consensus": [
-    "geom_alignment_consensus"
+  "geom_consensus": [
+    "geom_consensus"
   ],
   "aes": [
     "aes"
+  ],
+  "layout_grid": [
+    "layout_grid"
+  ],
+  "geom_logo": [
+    "geom_logo"
+  ],
+  "as_ggchord_grid": [
+    "as_ggchord_grid"
+  ],
+  "alignment_frequencies": [
+    "alignment_frequencies"
+  ],
+  "alignment_statistics": [
+    "alignment_statistics"
+  ],
+  "alignment_differences": [
+    "alignment_differences"
+  ],
+  "sequence_statistics": [
+    "sequence_statistics"
+  ],
+  "find_kmer_matches": [
+    "find_kmer_matches"
+  ],
+  "scale_seq_discrete": [
+    "scale_seq_discrete"
+  ],
+  "scale_colour_residue": [
+    "scale_colour_residue"
   ]
 }

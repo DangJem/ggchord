@@ -238,9 +238,11 @@ NULL
 #'     The additional `comparison` entry retains the original four-coordinate
 #'     teaching inputs as `seq_data`, `links`, `features` and `events`.}
 #'   \item{flagship_dotplot_example}{The four references in `seq_data`,
-#'     observed forward nine-letter word starts in `word_matches`, 78 reported
-#'     alignments in `links`, and plotting tables `cell_labels` and `pair_counts`.
-#'     A word match is retained if either start is 1, 41, 81, and so on.
+#'     all 78 reported BLASTN alignments in `links`, and their counts in
+#'     `pair_counts`. The `dots` column of `cell_labels` counts every matching
+#'     pair of forward nine-letter word starts per reference pair. Recreate
+#'     all 952,368 pairs with
+#'     `find_kmer_matches(genome_comparison_example$sequences, k = 9, strand = "forward")`.
 #'     `axis_gap` is the spacing between adjacent references, in bp.}
 #'   \item{flagship_fusion_example}{Selected overview `links`, `features` and
 #'     display `orientation`; complete `all_features`; three labelled relation

@@ -11,13 +11,17 @@ guide_seq_axis(
   check.overlap = TRUE,
   theme = NULL,
   gap = NULL,
-  orientation = "auto"
+  orientation = "auto",
+  placement = "local",
+  position = NULL
 )
 }
 \arguments{
 \item{sequences}{Source accessions, or a list with source and instance IDs.}
 
-\item{side}{Positive or negative local side of the reference path.}
+\item{side}{Positive or negative side of a local reference path. For a
+shared ruler, positive selects the bottom or left and negative selects
+the top or right, unless \code{position} is set.}
 
 \item{angle}{\code{"auto"} or a fixed label angle in degrees. A fixed angle
 requires \code{orientation = "auto"}.}
@@ -35,6 +39,13 @@ maps and 0.8 mm elsewhere).}
 
 \item{orientation}{\code{"auto"}, \code{"parallel"}, \code{"perpendicular"}, or
 \code{"horizontal"}. Automatic labels follow the reference path.}
+
+\item{placement}{Draw a ruler on each selected reference (\code{"local"}) or
+one ruler per collinear panel (\code{"shared"}). Shared axes require straight
+references with the same coordinate origin, direction and scale.}
+
+\item{position}{For a shared axis, \code{"bottom"} or \code{"top"} for horizontal
+paths, or \code{"left"} or \code{"right"} for vertical paths. The default uses \code{side}.}
 }
 \value{
 A guide for \code{\link[=scale_seq_continuous]{scale_seq_continuous()}}.
@@ -55,5 +66,9 @@ ggchord(data = seqs) + geom_seq() +
     guide = guide_seq_axis(sequences = "A", side = "negative",
       gap = grid::unit(1, "mm"), orientation = "horizontal",
       theme = theme(axis.text = element_text(size = 8)))) +
+  coord_collinear()
+
+ggchord(seqs) + geom_seq() +
+  scale_seq_continuous(guide = guide_seq_axis(placement = "shared")) +
   coord_collinear()
 }

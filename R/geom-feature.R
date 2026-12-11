@@ -363,6 +363,10 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
+#' @param space Interpret positions in the source sequence (`"source"`) or
+#'   directly in grid columns (`"column"`). The default `"auto"` uses source
+#'   positions on paths. Grid tables must declare a single `space` or set this
+#'   argument explicitly. A gap has no source position.
 #' @param location Annotation position type: `"interval"`, `"site"`, `"cut"`, or
 #'   `"auto"` to determine it from the input columns and role mappings.
 #' @param shape A preset name or [shape_feature()] specification for the
@@ -387,8 +391,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Intervals use `accver` and one-based inclusive `start` and `end`.
-#' Feature glyphs use the centres of the first and last displayed residues
-#' as endpoints. Use [geom_seq_region()] to colour complete residue cells.
+#' Intervals cover complete cells, including both endpoints. Sites lie at cell centres.
 #' These interval shapes work in both [coord_collinear()] and
 #' [coord_circular()]:
 #'
@@ -535,7 +538,8 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' circular_shapes
 geom_feature <- function(mapping = NULL, data = NULL, location = "auto", shape = NULL,
     thickness = 2, stat = "identity", position = ggplot2::waiver(), ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id(),
+    space = "auto") {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   location <- ggchord_match_arg(location, c("auto", "interval", "site", "cut"))
@@ -543,8 +547,12 @@ geom_feature <- function(mapping = NULL, data = NULL, location = "auto", shape =
     stat = stat, position = position, dots = list(...), na.rm = na.rm,
     show.legend = show.legend, inherit.aes = inherit.aes, id = id,
     fixed_size = !missing(thickness))
-  if (location != "auto")
-    return(do.call(ggchord_annotation_layer, c(list(mapping, data, location), args)))
+  space <- ggchord_match_choice(space, c("auto", "source", "column"), "space")
+  if (location != "auto") {
+    layer <- do.call(ggchord_annotation_layer, c(list(mapping, data, location), args))
+    layer$ggchord_params$space <- space
+    return(layer)
+  }
 
   ggchord_reject_shape_dots(args$dots)
   # Inherited role mappings and data callbacks can reveal the location only
@@ -553,7 +561,7 @@ geom_feature <- function(mapping = NULL, data = NULL, location = "auto", shape =
     data = data.frame(x = numeric(), y = numeric(), group = integer()),
     mapping = aes(x = x, y = y, group = group), inherit.aes = inherit.aes)
   layer$ggchord_type <- "annotation"
-  layer$ggchord_params <- list(type = "annotation", id = id, annotation_args = args)
+  layer$ggchord_params <- list(type = "annotation", id = id, annotation_args = args, space = space)
   ggchord_capture_layer_input(layer, data, mapping, character())
 }
 
@@ -590,6 +598,7 @@ ggchord_materialize_annotation <- function(layer, plot) {
   location <- ggchord_annotation_location(schema, "auto", "geom_feature()")
   resolved <- do.call(ggchord_annotation_layer,
     c(list(layer$ggchord_input_mapping, source, location), layer$ggchord_params$annotation_args))
+  resolved$ggchord_params$space <- layer$ggchord_params$space
   resolved$ggchord_layer_id <- layer$ggchord_layer_id
   resolved$ggchord_params$id <- layer$ggchord_params$id
   resolved$ggchord_params$annotation_source_key <- layer$ggchord_params$annotation_source_key

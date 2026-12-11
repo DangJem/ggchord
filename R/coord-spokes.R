@@ -30,15 +30,15 @@
 #'   geom_gene(data = genes) +
 #'   geom_link_ribbon(data = links) +
 #'   layout_sequences(inner_radius = 0.3) +
-#'   coord_radial_synteny(start_angle = 90)
-coord_radial_synteny <- function(start_angle = 0, direction = "clockwise",
+#'   coord_spokes(start_angle = 90)
+coord_spokes <- function(start_angle = 0, direction = "clockwise",
     xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry") {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   direction <- ggchord_coord_direction(start_angle, direction)
   base <- coord_collinear(ratio = 1, xlim = xlim, ylim = ylim,
     expand = expand, clip = clip, fit = fit)
-  ggproto("CoordRadialSynteny", base, ggchord_radial = TRUE,
+  ggproto("CoordSpokes", base, ggchord_radial = TRUE,
     radial_start_angle = start_angle %% 360, radial_clockwise = direction == "clockwise")
 }
 
@@ -129,7 +129,7 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
     ribbon_gap_mm = ggchord_ribbon_gap_mm(params, layout$seqs)) {
   if (!is.data.frame(d) || !nrow(d) || is.null(input)) return(d)
   if (!identical(params$link_branch %||% "none", "none"))
-    ggchord_stop("coord_radial_synteny(): route = 'shared' is unsupported; use route = 'curve'")
+    ggchord_stop("coord_spokes(): route = 'shared' is unsupported; use route = 'curve'")
   ref <- layout$sequence_reference
   configured <- params$ribbon_gap %||% params$link_gap
   gaps <- process_sequence_param(configured %||% .035, layout$seqs, "link_gap", .035)
@@ -155,7 +155,7 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
     front <- function(id, start, end, sign, end_role) {
       if (!is.numeric(start) || !is.numeric(end) || any(!is.finite(c(start, end))) ||
           any(c(start, end) < 1 | c(start, end) > ref$lens[id]))
-        ggchord_stop("coord_radial_synteny(): endpoints must be finite and within sequence length")
+        ggchord_stop("coord_spokes(): endpoints must be finite and within sequence length")
       bounds <- if (component == "ribbon") ggchord_interval_front(start, end) else
         ggchord_residue_center(c(start, end))
       base <- if (is.null(configured))
@@ -179,7 +179,7 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
       clearance <- abs(xy[, 2L] - ref$y[id])
       if (any(!is.finite(gap)) || any(gap < 0) ||
           (delta != 0 && any(atan2(clearance, r) >= abs(delta) * .45)))
-        ggchord_stop("coord_radial_synteny(): endpoint clearance does not fit its angular channel; increase inner_radius or reduce bands/gaps")
+        ggchord_stop("coord_spokes(): endpoint clearance does not fit its angular channel; increase inner_radius or reduce bands/gaps")
       ggchord_radial_points(xy[, 1L], xy[, 2L], id, frames)
     }
     if (component == "ribbon") {
@@ -300,7 +300,7 @@ ggchord_radial_inner <- function(layout, plot, frames) {
 ggchord_project_radial_layout <- function(layout, plot) {
   if (isTRUE(layout$radial_projected)) return(layout)
   n <- length(layout$seqs)
-  if (n < 2L) ggchord_stop("coord_radial_synteny(): at least two displayed sequences are required")
+  if (n < 2L) ggchord_stop("coord_spokes(): at least two displayed sequences are required")
   theta <- (plot$coordinates$radial_start_angle +
     (if (plot$coordinates$radial_clockwise) -1 else 1) * 360 * (seq_len(n) - 1) / n) * pi / 180
   tab <- layout$sequence_layout

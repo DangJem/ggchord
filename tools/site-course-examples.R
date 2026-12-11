@@ -7,7 +7,7 @@ comparison <- ggchord(radial_seqs) +
   geom_feature(data = radial_features, shape = "arrow", width = 0.025)
 p_coursechord <- comparison + coord_chord()
 p_courselinear <- comparison + coord_collinear()
-p_courseradial <- comparison + coord_radial_synteny()
+p_courseradial <- comparison + coord_spokes()
 p_coursesankey <- comparison + coord_sankey()
 # ---- coursecomparisonreport ----
 comparison_plots <- list(
@@ -23,7 +23,7 @@ p_coursesankeygap <- p_foundationsankey + coord_sankey(column_gap = 0.8)
 p_coursesankeygap
 # ---- courseradialangle ----
 p_courseradialangle <- p_courseradial +
-  coord_radial_synteny(start_angle = 45)
+  coord_spokes(start_angle = 45)
 p_courseradialangle
 # ---- coursefusion ----
 pair_hsp <- head(sequence_detail_example$paf, 1)
@@ -266,7 +266,7 @@ map_alignment_position(local_dna,
 map_alignment_position(local_dna, data.frame(source_accver = selected_rows[1], pos = 343))
 
 p_characters <- ggchord(local_dna) +
-  geom_alignment(overflow = "error") +
+  geom_grid(overflow = "error") +
   scale_fill_residue("DNA") +
   ggplot2::labs(x = "Alignment column", y = NULL) +
   ggplot2::theme_minimal()
@@ -276,7 +276,7 @@ aligned_protein <- sequence_detail_example$protein_alignment
 local_protein <- aligned_protein[2:4, 221:260]
 
 ggchord(local_protein) +
-  geom_alignment(overflow = "tile") +
+  geom_grid(overflow = "tile") +
   ggplot2::labs(x = "Alignment column", y = NULL) +
   ggplot2::theme_minimal()
 # ---- courseblockau ----
@@ -390,7 +390,7 @@ if (alignment_available) {
   local_maf <- maf$alignment |>
     filter(.source_input == 1, source_block == 1, between(col, 61, 100))
   ggchord(local_maf) +
-    geom_alignment(overflow = "tile") +
+    geom_grid(overflow = "tile") +
     ggplot2::labs(x = "MAF alignment column", y = NULL) +
     ggplot2::theme_minimal()
 
@@ -696,7 +696,7 @@ regions <- alignment_cells(window) |>
   summarise(start = min(pos), end = max(pos), .groups = "drop") |>
   rename(accver = source_accver)
 letters <- ggchord(window) +
-  geom_alignment(overflow = "error", show.legend = FALSE) +
+  geom_grid(overflow = "error", show.legend = FALSE) +
   ggplot2::scale_y_discrete(limits = rev(rows),
     labels = setNames(c("AF191661.1", "AF191659.1"), rows),
     expand = expansion(add = 0.6)) +
@@ -759,7 +759,7 @@ source <- tibble(accver = 'origin-window', source_accver = genome$accver,
 alignment <- as_ggchord_alignment(c('origin-window' = fragment), 'DNA',
   source_data = source, circular = TRUE)
 characters <- ggchord(alignment) +
-  geom_alignment(aes(fill = letter), show.legend = FALSE) +
+  geom_grid(aes(fill = letter), show.legend = FALSE) +
   ggplot2::theme_void() +
   ggplot2::labs(title = 'pUC19: source origin within an 82-base window')
 whole <- ggchord(genome) + geom_seq(show.legend = FALSE) + coord_circular()
@@ -813,8 +813,8 @@ alignment <- as_ggchord_alignment(fragment, "DNA",
   source_data = data.frame(accver = genome$accver, start = 1, strand = "+",
     sequence = genome$sequence))
 wrapped <- ggchord(alignment) +
-  geom_alignment(overflow = "error") +
-  coord_alignment(line_width = 50) +
+  geom_grid(overflow = "error") +
+  layout_grid(line_width = 50) + coord_grid() +
   ggplot2::theme_minimal(base_size = 12) +
   theme(panel.grid = element_blank(), axis.text = element_text(colour = "#202020"))
 wrapped

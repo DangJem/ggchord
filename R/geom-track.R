@@ -44,7 +44,22 @@ ggchord_measure_name <- function(measure) {
 #'
 #' @param id Track identifier. Omit to configure the latest track. A named
 #'   declaration can precede or follow the corresponding track layers.
-#' @param side Positive or negative side of the reference path.
+#' @param side `"positive"` or `"negative"` along a reference path. On a grid,
+#'   place a column track above or below the cells (`"top"` or `"bottom"`)
+#'   and a row track on the `"left"` or `"right"`. Defaults are top and right.
+#' @param axis_position Attach the local value axis to the displayed `"start"`
+#'   (the default), `"end"` or `"both"` ends. Coincident ends share one axis.
+#'   For column tracks these ends are left and right, for row tracks top and
+#'   bottom. Each wrapped block uses the same value scale.
+#' @param axis_sequences Show the axis for specific source IDs, or supply a list
+#'   with `source` and/or `instance` IDs. The default selects the first trained
+#'   band. Global grid tracks have no per-sequence axes. Use
+#'   `scale_y_continuous(guide = "none")` or [ggplot2::guide_none()] to hide
+#'   the value axis. Use [ggplot2::guide_axis()] for its title, tick marks,
+#'   label angle, overlap handling and local theme.
+#' @param rows Attach a grid column track to the specified row IDs. Each row
+#'   receives its own band. Select which of their axes to draw separately
+#'   with `axis_sequences`. Leave `NULL` for a global track.
 #' @param order Positive integer order from the reference.
 #' @param thickness,gap Band thickness and preceding gap in millimetres or absolute
 #'   grid units. Named values can vary by reference or display instance.
@@ -56,19 +71,36 @@ ggchord_measure_name <- function(measure) {
 #' signal <- data.frame(accver = "A", pos = c(20, 50), value = c(.2, .7))
 #' ggchord(seqs) + geom_seq() +
 #'   geom_track_col(data = signal) +
-#'   layout_track(thickness = 6, gap = 2) +
-#'   scale_y_continuous(limits = c(0, 1)) + coord_collinear()
+#'   layout_track(thickness = 10, gap = 2, axis_position = "both",
+#'                axis_sequences = "A") +
+#'   scale_y_continuous(limits = c(0, 1), guide = guide_axis(angle = 0)) +
+#'   coord_collinear()
+#'
+#' cells <- as_ggchord_grid(c(A = "ACT", B = "ATC"))
+#' scores <- data.frame(col = 1:3, value = c(1, 3, 2))
+#' ggchord(cells) + geom_grid() +
+#'   geom_track(aes(x = col, y = value), data = scores, geom = "col") +
+#'   layout_track(rows = "A", side = "top", thickness = 8) +
+#'   coord_grid()
 layout_track <- function(id = NULL, side = NULL, order = NULL,
-    thickness = NULL, gap = NULL) {
+    thickness = NULL, gap = NULL, axis_position = NULL,
+    axis_sequences = NULL, rows = NULL) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(id)) ggchord_track_id(id)
-  structure(list(id = id, patch = ggchord_track_layout_patch(side, order, thickness, gap)),
+  structure(list(id = id, patch = ggchord_track_layout_patch(side, order, thickness, gap,
+    axis_position, axis_sequences, rows)),
     class = "ggchord_track_layout")
 }
 
-ggchord_track_layout_patch <- function(side, order, thickness, gap) {
-  if (!is.null(side)) side <- ggchord_match_choice(side, c("positive", "negative"), "layout_track() side")
+ggchord_track_layout_patch <- function(side, order, thickness, gap,
+    axis_position, axis_sequences, rows) {
+  if (!is.null(side)) side <- ggchord_match_choice(side,
+    c("positive", "negative", "top", "bottom", "left", "right"), "layout_track() side")
+  if (!is.null(axis_position)) axis_position <- ggchord_match_choice(axis_position,
+    c("start", "end", "both"), "layout_track() axis_position")
+  ggchord_check_axis_selection(axis_sequences)
+  if (!is.null(rows)) ggchord_id_vector(rows, "layout_track() rows")
   if (!is.null(order) && (!is.numeric(order) || length(order) != 1L || !is.finite(order) ||
       order < 1 || order != trunc(order)))
     ggchord_stop("layout_track(): order must be a positive integer")
@@ -77,7 +109,8 @@ ggchord_track_layout_patch <- function(side, order, thickness, gap) {
   if (!is.null(width) && any(unlist(width, use.names = FALSE) <= 0))
     ggchord_stop("layout_track(): thickness must be positive")
   if (!is.null(gap)) gap <- ggchord_physical_mm(gap, "layout_track(gap)", nonnegative = TRUE)
-  Filter(Negate(is.null), list(side = side, track_order = order, width = width, gap = gap))
+  Filter(Negate(is.null), list(side = side, track_order = order, width = width, gap = gap,
+    axis_position = axis_position, axis_sequences = axis_sequences, rows = rows))
 }
 
 #' Add several track layers to one band
@@ -92,10 +125,12 @@ ggchord_track_layout_patch <- function(side, order, thickness, gap) {
 #' seqs <- data.frame(accver = "A", length = 100)
 #' signal <- data.frame(accver = "A", pos = c(20, 50), value = c(.2, .7))
 #' ggchord(seqs) + geom_seq() +
-#'   add_track(geom_track_col(data = signal), geom_track_line(data = signal)) +
+#'   add_track(geom_track_col(data = signal), geom_track_line(data = signal),
+#'             axis_position = "end", axis_sequences = "A", thickness = 8) +
 #'   scale_y_continuous(limits = c(0, 1)) + coord_collinear()
 add_track <- function(..., id = auto_id(), side = NULL, order = NULL,
-    thickness = NULL, gap = NULL) {
+    thickness = NULL, gap = NULL, axis_position = NULL,
+    axis_sequences = NULL, rows = NULL) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   layers <- list(...)
@@ -104,7 +139,8 @@ add_track <- function(..., id = auto_id(), side = NULL, order = NULL,
     ggchord_stop("add_track(): supply one or more geom_track_*() layers")
   if (!inherits(id, "ggchord_auto_id")) ggchord_track_id(id)
   structure(list(layers = layers, id = id,
-    patch = ggchord_track_layout_patch(side, order, thickness, gap)), class = "ggchord_add_track")
+    patch = ggchord_track_layout_patch(side, order, thickness, gap,
+      axis_position, axis_sequences, rows)), class = "ggchord_add_track")
 }
 
 ggchord_next_track_id <- function(plot) {
@@ -274,6 +310,16 @@ GeomGgchordTrack <- ggproto("GeomGgchordTrack", ggplot2::Geom,
     draw(data, c(params, params$native_draw_params), size)
   })
 
+# Keep local value axes out of observation mappings and guide training.
+ggchord_track_axis_layer <- function(owner, axis_data) {
+  if (is.null(axis_data$xend)) axis_data$xend <- axis_data$yend <- NA_real_
+  ggplot2::layer(data = axis_data,
+    mapping = aes(x = x, y = y, xend = xend, yend = yend,
+      group = group, label = label, .component = I(.component)),
+    geom = owner$geom, stat = "identity", position = "identity", params = owner$geom_params,
+    layout = owner$layout, inherit.aes = FALSE, show.legend = FALSE, check.aes = FALSE)
+}
+
 # A single render owns the source-domain statistic. Guides and panel-size
 # refinement may rebuild geometry, but use the same observations and groups.
 ggchord_render_track_source <- function(plot) {
@@ -321,6 +367,10 @@ ggchord_prepare_track_layers <- function(plot, sequences = ggchord_sequence_refe
     for (role in intersect(layer$ggchord_role_aes, names(mapping))) layer$ggchord_input_mapping[[role]] <- NULL
     layer
   })
+  ggchord_track_quantities(plot)
+}
+
+ggchord_track_quantities <- function(plot) {
   numeric_layers <- Filter(function(l) identical(l$ggchord_type, "track") &&
     !identical(l$ggchord_params$track_kind, "tile"), plot$layers)
   ids <- vapply(numeric_layers, function(l) l$ggchord_params$track_id, character(1))

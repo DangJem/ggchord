@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8e2da14bb0198ae1b5c3be64e37625a341332602e5e2a6b66652b4f90620322a",
+  "source_sha256": "1ae6a46d31c53372f4586f011e9668a007dbda3dd6d62720a8c0cb7b57defac1",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -172,9 +172,9 @@
       "translation": "两列序列间的区间连接"
     },
     "case-dotplot/caption": {
-      "source_sha256": "ce609e6232fed40b7d93a945dbe4855df7a2fc047f5a741159db2156865b2760",
+      "source_sha256": "f5f63945325423e8c8647833de19abfc0782fb5c0f57f9ccfaaa1e4ef82a23ef",
       "status": "reviewed",
-      "translation": "四条参考序列的 40,960 对抽样短词匹配与 78 条已报告比对线段。"
+      "translation": "四条参考序列、按分箱汇总的 952,368 对精确短词起点以及 78 条已报告比对线段。"
     },
     "case-fusion/caption": {
       "source_sha256": "7c8045e602b427dbf047f848a9e5d87033aa22618e57ec3bf62646f89edb5b39",

@@ -17,7 +17,7 @@ The reader returns an alignment you can print as named, gapped rows. Slice it fi
 
 ## Compare one row with the others {#compare}
 
-In this short example A, B and C are illustrative aligned strings. Keep columns 2–8 in the original order. With `geom_alignment(reference = "A")`, a middle dot marks agreement with A. Differences and gaps retain their characters. To see every letter, leave the reference unspecified.
+In this short example A, B and C are illustrative aligned strings. Keep columns 2–8 in the original order. With `geom_grid(reference = "A")`, a middle dot marks agreement with A. Differences and gaps retain their characters. To see every letter, leave the reference unspecified.
 
 {{example:alignment-compare-rows}}
 
@@ -27,7 +27,7 @@ The consensus row gives each visible sequence one vote per column. A unique most
 
 The 24 letters below are the forward-strand bases 11,006–11,029 of OQ646790.1, copied from `examples/fasta/OQ646790.1.fna`. Supply the first source base and strand, wrap every 12 columns and measure the registered plot. Use the same snapshot for both queries. [Source files and checksums](../../data-raw/website-data-sources.tsv).
 
-Draw the aligned rows with `geom_alignment()` and set `coord_alignment(line_width = 12)` to wrap the grid after column 12. Find the first cell on the second line. Its alignment column is still 13 although it is back on the left edge.
+Draw the aligned rows with `geom_grid()` and set `layout_grid(line_width = 12)` to wrap the grid after column 12. Find the first cell on the second line. Its alignment column is still 13 although it is back on the left edge.
 
 {{step:wrapped-position-query:wrapped}}
 

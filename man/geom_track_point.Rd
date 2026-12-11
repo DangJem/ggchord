@@ -18,7 +18,10 @@ geom_track_point(
 )
 }
 \arguments{
-\item{mapping}{Aesthetic mapping from \code{aes()}. A local mapping overrides the matching inherited channel.}
+\item{mapping}{On a grid, map \code{x = col} to attach measurements to columns or
+\code{x = accver} to attach them to rows. Map the numerical value to \code{y} on
+either side. Use \code{\link[=layout_track]{layout_track()}} to choose placement.
+Aesthetic mapping from \code{aes()}. A local mapping overrides the matching inherited channel.}
 
 \item{data}{Track observation table, or a function returning it. Numerical measurements use source positions and values.}
 

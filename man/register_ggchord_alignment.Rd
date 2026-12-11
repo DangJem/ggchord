@@ -7,7 +7,7 @@
 register_ggchord_alignment(plot, data)
 }
 \arguments{
-\item{plot}{A single-panel Cartesian ggplot with geom_alignment layers mapping
+\item{plot}{A single-panel Cartesian ggplot with geom_grid layers mapping
 x = col, y = accver, label = letter. Identity/reverse x scales
 and a discrete y scale are supported. Additional independent annotations
 are allowed. Both \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}} and \code{\link[ggplot2:coord_cartesian]{ggplot2::coord_cartesian()}}
@@ -15,7 +15,7 @@ can retain this map. All registered cell centres must stay visible, along
 with both outer cell edges of an interval used for a Fusion connection.
 Facets, nonlinear scales, flipped coordinates and position
 adjustments moving registered cells are rejected.
-coord_alignment(line_width = ...) is supported. Each selected source interval
+Grids created with \code{\link[=ggchord]{ggchord()}} use \code{\link[=layout_grid]{layout_grid()}} for wrapping. Each selected source interval
 must lie within one displayed line; split cross-line selections explicitly.}
 
 \item{data}{A selected alignment from \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}},
@@ -36,7 +36,7 @@ independent biological validation. Exported source layouts retain data.
 Attaches an explicit source/column map to an ordinary Cartesian ggplot.
 It remains editable and independently printable. Fusion and magnify rebuild
 the plot at its final physical size, check registered cells against actual
-geom_alignment positions/labels, and project exact source boundaries. No HSP
+geom_grid positions/labels, and project exact source boundaries. No HSP
 interpolation or implicit alignment is performed. Passing the alignment returned by
 \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} to \code{\link[=ggchord]{ggchord()}} registers its source positions automatically.
 }
@@ -45,6 +45,6 @@ library(ggplot2)
 
 aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
 p <- ggplot(alignment_cells(aln), aes(col, accver, label = letter)) +
-  geom_alignment(aes(fill = letter)) + scale_fill_residue("DNA")
+  geom_grid(aes(fill = letter)) + scale_fill_residue("DNA")
 registered <- register_ggchord_alignment(p, aln)
 }

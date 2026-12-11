@@ -11,7 +11,7 @@ genes <- data.frame(accver = seqs$accver, start = c(120, 300), end = c(200, 400)
 base <- ggchord(seqs) + geom_seq() + geom_gene(data = genes, id = "body") +
   geom_gene_label(aes(label = label), anchor_layer = "body", id = "lab")
 linear <- base + coord_collinear()
-radial <- base + coord_radial_synteny(fit = "labels")
+radial <- base + coord_spokes(fit = "labels")
 cases <- list(linear = linear, radial = radial,
   facets = base + facet_wrap(vars(sample)) + coord_circular(fit = "labels"),
   fusion = ggchord_fusion(list(left = linear, right = radial)))

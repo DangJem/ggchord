@@ -58,7 +58,7 @@ for (mode in modes) {
       seqs <- local$seq_data
     }
     coord <- switch(mode, chord = coord_chord(), collinear = coord_collinear(), circular = coord_circular(),
-      dotplot = coord_dotplot(), radial = coord_radial_synteny())
+      dotplot = coord_dotplot(), radial = coord_spokes())
     plot <- ggchord(prepare_ggchord_data(seqs, feature_data = if (name == "geom_seq_break") NULL else features)) +
       (if (mode == "dotplot") NULL else geom_seq()) + coord
     result <- tryCatch({

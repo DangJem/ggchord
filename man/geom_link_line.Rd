@@ -14,7 +14,8 @@ geom_link_line(
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
-  id = auto_id()
+  id = auto_id(),
+  space = NULL
 )
 }
 \arguments{
@@ -27,12 +28,15 @@ geom_link_line(
 \item{position}{\code{"identity"} or \code{\link[=position_link_endpoints]{position_link_endpoints()}} for independent
 offsets along each endpoint's local reference normal.}
 
-\item{route}{Choose curved or straight routes, or a shared corridor where supported.
+\item{route}{Choose curved or straight routes, a shared corridor where
+supported, or \code{"arc"} for pairs within a grid row. In a grid, curved
+and straight routes connect different rows.
 On a curved collinear route, an explicit positive \code{bulge} clears the high
 coordinate end of intervening rows by that fraction of the longest visible
 backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips.}
 
-\item{...}{Additional named visual styles and parameters accepted by this layer.}
+\item{...}{Named line styles and route controls, such as \code{colour}, \code{arrow},
+\code{curvature} for curves, or \code{corridor_width} in mm for a shared route.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -41,6 +45,10 @@ backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips
 \item{inherit.aes}{Whether to inherit plot mappings and evaluate them on the layer data.}
 
 \item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
+
+\item{space}{Required in \code{\link[=coord_grid]{coord_grid()}}. Use \code{"column"} for original
+grid column IDs or \code{"source"} for original sequence positions. Leave
+NULL for sequence paths and Fusion composition links.}
 }
 \value{
 A ggplot2 layer for addition to a plot.
@@ -49,27 +57,111 @@ A ggplot2 layer for addition to a plot.
 Draw point-to-point sequence links
 }
 \details{
+In \code{\link[=coord_grid]{coord_grid()}}, \code{qaccver} and \code{saccver} identify the displayed
+rows. A straight or curved route joins the facing cell edges on different
+rows. Linked adjacent rows get a visible gap when needed. Both endpoints
+must be visible in the same wrapped block. A missing cell, a filtered
+position or a clipped endpoint raises an error. Use identity Stat and Position.
+Use \code{route = "arc"} to pair two positions on the same row. Supply both
+row IDs even for a single grid row. One layer can draw arcs on several rows. Each record
+draws a separate arc and arcs may cross. Visible endpoints must share a
+wrapped block.
+
+A shared corridor joins links with a common query endpoint and
+compatible styles while preserving the individual records. Spokes and
+Sankey support curved and straight links. For a pair of positions on the
+two axes of a Dotplot, use \code{\link[=geom_dotplot_point]{geom_dotplot_point()}}.
+
 On a Fusion root, provide a relationship data frame and use
 \code{qpanel_path} and \code{spanel_path}, \code{qinstance} and \code{sinstance}, and
 \code{qfacet} and \code{sfacet} as optional endpoint roles in the data or in \code{aes()}.
 Facets are named lists of facet values. Paths can be single IDs or list
 columns of character vectors. Omitted selectors must resolve uniquely.
 Fusion uses identity Stat and Position, straight or curved routes, and
-native visual scales. Endpoints are projected on the actual backbone
-without an additional gap or obstacle routing.
+native visual scales. Endpoints can land on a backbone or on the facing
+edge of a registered character cell. Supply explicit source registration
+for a Grid fragment.
 
 Source references are \code{qaccver} and \code{saccver}. Point links consume \code{qpos} and \code{spos}. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable \code{qstrand} and \code{sstrand} or explicit relative direction when the geometry requires it.
 }
 \examples{
-seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
-)
+seqs <- data.frame(accver = c("A", "B"), length = c(100, 80))
 
-points <- data.frame(qaccver = "A", qpos = 200, saccver = "B", spos = 220)
+points <- data.frame(qaccver = "A", qpos = 30, saccver = "B", spos = 45)
 
 ggchord(seqs) +
-  geom_seq() +
-  geom_link_line(data = points, route = "curve", colour = "#187B77") +
+  geom_seq_arrow() +
+  geom_link_line(data = points) +
   coord_chord()
+
+ggchord(seqs) +
+  geom_seq_arrow() +
+  geom_link_line(
+    data = points, route = "straight",
+    position = position_link_endpoints(query_offset = 2, subject_offset = -2)
+  ) +
+  coord_collinear()
+
+branches <- data.frame(
+  qaccver = "A", qpos = 30, saccver = "B", spos = c(15, 45, 65)
+)
+
+ggchord(seqs) +
+  geom_seq_arrow() +
+  geom_link_line(data = branches, route = "shared", corridor_width = 2) +
+  coord_chord()
+
+aligned <- as_ggchord_alignment(c(A = "A-CGU", B = "AGCUU"), alphabet = "RNA")
+source_pair <- data.frame(qaccver = "A", qpos = 1, saccver = "A", spos = 3)
+column_pair <- data.frame(qaccver = "B", qpos = 2, saccver = "B", spos = 5)
+
+ggchord(aligned) +
+  geom_grid() +
+  geom_link_line(data = source_pair, route = "arc", space = "source",
+    colour = "#187B77") +
+  geom_link_line(data = column_pair, route = "arc", space = "column",
+    colour = "#A2583B") +
+  coord_grid()
+
+wrapped <- as_ggchord_alignment(
+  c(A = "A-CGUACGUU", B = "AGCUUAG-CU"), alphabet = "RNA"
+)
+source_link <- data.frame(qaccver = "A", qpos = 3, saccver = "B", spos = 2)
+column_link <- data.frame(qaccver = "A", qpos = 7, saccver = "B", spos = 10)
+
+ggchord(wrapped) +
+  geom_grid() +
+  geom_link_line(data = source_link, route = "straight", space = "source",
+    colour = "#135754", linewidth = .9) +
+  geom_link_line(data = column_link, route = "curve", space = "column",
+    colour = "#884726", linewidth = .9) +
+  layout_grid(line_width = 5, row_gap = 9) +
+  scale_fill_residue("RNA") +
+  coord_grid()
+
+overview <- ggchord(seqs[seqs$accver == "A", ]) +
+  geom_seq() +
+  coord_collinear()
+mapped <- as_ggchord_alignment(
+  c(C = "AC-GT"), alphabet = "DNA",
+  source_data = data.frame(accver = "C", start = 8, strand = "+", source_length = 20)
+)
+detail <- ggchord(mapped) +
+  geom_grid() +
+  scale_fill_residue("DNA") +
+  coord_grid()
+match <- data.frame(
+  qaccver = "A", qpos = 30, qpanel_path = "overview",
+  saccver = "C", spos = 10, spanel_path = "detail"
+)
+
+areas <- data.frame(
+  panel = c("overview", "detail"),
+  xmin = c(.09, .20), xmax = c(.91, .52),
+  ymin = c(.62, .20), ymax = c(.85, .45)
+)
+
+ggchord_fusion(list(overview = overview, detail = detail)) +
+  layout_fusion(areas) +
+  geom_link_line(data = match, route = "curve", colour = "#187B77", linewidth = .9)
 }

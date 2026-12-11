@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7d4feddc845eb3025cf347ce70894408cecd66b57ea3fde2a851a4a3e505b1ba",
+  "source_sha256": "fc42e81c6f525cc8106e0a081630c2fe1ac935b210e0e1504860b5df63bdcd5b",
   "blocks": {
     "0": {
       "source_sha256": "4f590a17846a37f9ccaf983c73d4e263963f3a6138a8fb7030248f3d9fd0b1a8",
@@ -132,9 +132,9 @@
       "translation": "| 无需图例的视觉映射 | `guide_none()` 或 `guide = \"none\"` | 隐藏该图例，标度仍为主图分配视觉值。 |\n"
     },
     "30": {
-      "source_sha256": "8122befd93f595409a590b164e12dd7ba526200690910db70aeff2f95ff11b49",
+      "source_sha256": "696f8617f80a28d5b86b71a3708283bdc0f0c70a8658f58d3a434c552df7305a",
       "status": "reviewed",
-      "translation": "以上是绘图图层可以使用的 ggplot2 图例。位置由轴向引导标示。序列坐标用 [`guide_seq_axis()`](../../man/guide_seq_axis.Rd)，轨道数值轴用 [`guide_track_axis()`](../../man/guide_track_axis.Rd)。原生图例和自定义扩展可查 [ggplot2 指南索引](https://ggplot2.tidyverse.org/reference/#guides)。\n"
+      "translation": "用 [`guide_seq_axis()`](../../man/guide_seq_axis.Rd) 设置序列坐标轴。定量轨道在数值标度中用 `guide_axis()` 设置轴样式，再用 [`layout_track()`](../../man/layout_track.Rd) 指定轴所在的端点。原生选项见 [ggplot2 指南索引](https://ggplot2.tidyverse.org/reference/#guides)。\n"
     },
     "31": {
       "source_sha256": "50105cd65d151712825ac7d7b3cc65b540e83f854301c377351d483be0057b3a",

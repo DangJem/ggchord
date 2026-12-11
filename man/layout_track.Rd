@@ -9,19 +9,40 @@ layout_track(
   side = NULL,
   order = NULL,
   thickness = NULL,
-  gap = NULL
+  gap = NULL,
+  axis_position = NULL,
+  axis_sequences = NULL,
+  rows = NULL
 )
 }
 \arguments{
 \item{id}{Track identifier. Omit to configure the latest track. A named
 declaration can precede or follow the corresponding track layers.}
 
-\item{side}{Positive or negative side of the reference path.}
+\item{side}{\code{"positive"} or \code{"negative"} along a reference path. On a grid,
+place a column track above or below the cells (\code{"top"} or \code{"bottom"})
+and a row track on the \code{"left"} or \code{"right"}. Defaults are top and right.}
 
 \item{order}{Positive integer order from the reference.}
 
 \item{thickness, gap}{Band thickness and preceding gap in millimetres or absolute
 grid units. Named values can vary by reference or display instance.}
+
+\item{axis_position}{Attach the local value axis to the displayed \code{"start"}
+(the default), \code{"end"} or \code{"both"} ends. Coincident ends share one axis.
+For column tracks these ends are left and right, for row tracks top and
+bottom. Each wrapped block uses the same value scale.}
+
+\item{axis_sequences}{Show the axis for specific source IDs, or supply a list
+with \code{source} and/or \code{instance} IDs. The default selects the first trained
+band. Global grid tracks have no per-sequence axes. Use
+\code{scale_y_continuous(guide = "none")} or \code{\link[ggplot2:guide_none]{ggplot2::guide_none()}} to hide
+the value axis. Use \code{\link[ggplot2:guide_axis]{ggplot2::guide_axis()}} for its title, tick marks,
+label angle, overlap handling and local theme.}
+
+\item{rows}{Attach a grid column track to the specified row IDs. Each row
+receives its own band. Select which of their axes to draw separately
+with \code{axis_sequences}. Leave \code{NULL} for a global track.}
 }
 \value{
 A physical layout declaration to add to a ggchord plot.
@@ -38,6 +59,15 @@ seqs <- data.frame(accver = "A", length = 100)
 signal <- data.frame(accver = "A", pos = c(20, 50), value = c(.2, .7))
 ggchord(seqs) + geom_seq() +
   geom_track_col(data = signal) +
-  layout_track(thickness = 6, gap = 2) +
-  scale_y_continuous(limits = c(0, 1)) + coord_collinear()
+  layout_track(thickness = 10, gap = 2, axis_position = "both",
+               axis_sequences = "A") +
+  scale_y_continuous(limits = c(0, 1), guide = guide_axis(angle = 0)) +
+  coord_collinear()
+
+cells <- as_ggchord_grid(c(A = "ACT", B = "ATC"))
+scores <- data.frame(col = 1:3, value = c(1, 3, 2))
+ggchord(cells) + geom_grid() +
+  geom_track(aes(x = col, y = value), data = scores, geom = "col") +
+  layout_track(rows = "A", side = "top", thickness = 8) +
+  coord_grid()
 }

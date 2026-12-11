@@ -63,5 +63,5 @@ Missing full source strings mean unverified characters, not invented data.
 }
 \examples{
 aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(aln) + geom_alignment()
+ggchord(aln) + geom_grid()
 }

@@ -52,7 +52,7 @@ Draw observed residues along sequence backbones
 }
 \details{
 Add the residues above \code{\link[=geom_seq]{geom_seq()}} in \code{\link[=coord_chord]{coord_chord()}}, \code{\link[=coord_circular]{coord_circular()}},
-\code{\link[=coord_collinear]{coord_collinear()}}, \code{\link[=coord_radial_synteny]{coord_radial_synteny()}} or \code{\link[=coord_sankey]{coord_sankey()}}.
+\code{\link[=coord_collinear]{coord_collinear()}}, \code{\link[=coord_spokes]{coord_spokes()}} or \code{\link[=coord_sankey]{coord_sankey()}}.
 Each visible copy follows its own local tangent, with letters preserved
 when the display direction reverses. A dot plot has two sequence axes.
 Named ungapped strings can be expanded with \code{\link[=as_ggchord_residues]{as_ggchord_residues()}}.
@@ -60,7 +60,7 @@ By default tiles use ggplot2's discrete fill scale and letters use black ink.
 Map \code{aes(colour = letter)} to colour the text, or add \code{\link[=scale_fill_residue]{scale_fill_residue()}}
 to select an alphabet palette for tiles. The default text size follows
 the physical space per letter; supply \code{size} to set it explicitly.
-To show aligned letters and gaps in rows, see \code{\link[=geom_alignment]{geom_alignment()}}.
+To show aligned letters and gaps in rows, see \code{\link[=geom_grid]{geom_grid()}}.
 }
 \examples{
 ring <- c(R = "ACGTACTGATCGTACGGTACAACGATGACTGA")
@@ -81,7 +81,7 @@ paths + layout_sequences(angular_gap = 12) + coord_chord()
 
 paths + coord_collinear()
 
-paths + coord_radial_synteny()
+paths + coord_spokes()
 
 pair <- c("A", "B")
 shared <- data.frame(qaccver = "A", qstart = 3, qend = 6,

@@ -17,7 +17,7 @@ may include \code{start}, the one-based position of its first letter.}
 A data frame with \code{accver}, \code{pos}, \code{letter} and \code{alphabet} for
 \code{\link[=geom_residue]{geom_residue()}}. Letters retain their case and occupy successive
 positions from one, or from the supplied start. To draw gaps in aligned
-strings, use \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} and \code{\link[=geom_alignment]{geom_alignment()}}.
+strings, use \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} and \code{\link[=geom_grid]{geom_grid()}}.
 }
 \description{
 Turn ungapped sequence strings into observations for a backbone

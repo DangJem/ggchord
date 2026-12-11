@@ -1,10 +1,10 @@
 {
-  "source_sha256": "32be517cc037d2ddfe0f9691f0e8aa0e3ac2f19614ef8b5cec2a7eae2474242d",
+  "source_sha256": "55cb80fb7479566c8403a287c2a1087285befa2f13cd920872c306ac556a4c66",
   "blocks": {
     "1": {
-      "source_sha256": "d8f57c409895bbe0b143b37e60f440848c211dd9ad0c72b8c9911b7b824a25d5",
+      "source_sha256": "22d3032c769db78434e2620057d0de4b0e899fc94eff89e12e6b3223bcb37541",
       "status": "reviewed",
-      "translation": "如果从早期文章复制的代码在第一个图层就报错，可以先核对这次 R 会话用的是哪个版本。本手册采用 v0.50.0-beta.1 测试版 API。[开始使用](installation.md)给出查询已安装版本的命令，也用当前的图层名画一张小图。跟着这个例子核对，就能判断自己手里的代码应该查哪一份文档。\n"
+      "translation": "如果从早期文章复制的代码在第一个图层就报错，可以先核对这次 R 会话用的是哪个版本。本手册采用 v0.50.0-beta.2 测试版 API。[开始使用](installation.md)给出查询已安装版本的命令，也用当前的图层名画一张小图。跟着这个例子核对，就能判断自己手里的代码应该查哪一份文档。\n"
     },
     "2": {
       "source_sha256": "a1603a8e7c76b1b3ed708bc59aed8493df929fd42a1bf448da9e113a06d14002",

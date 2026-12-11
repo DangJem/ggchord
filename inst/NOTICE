@@ -11,3 +11,14 @@ https://github.com/YuLab-SMU/ggmsa/blob/devel/DESCRIPTION
 Only colour values are adapted. Rendering and scale implementation are
 independent. Neutral ambiguous symbols, stops and lowercase handling are
 ggchord additions.
+
+Additional residue colour tables
+
+The nucleotide, base_pairing, chemistry, chemistry2, clustalx_static and
+taylor colour values were checked against Omar Wagih's ggseqlogo tables:
+https://github.com/omarwagih/ggseqlogo/blob/master/R/col_schemes.r
+Upstream package license: LGPL (https://CRAN.R-project.org/package=ggseqlogo).
+Only assignments of colours to residue categories are used. The glyph
+outlines, rendering and scale implementation are independent. The
+clustalx_static table is the fixed colour assignment, without the
+column-dependent colouring rules of ClustalX.

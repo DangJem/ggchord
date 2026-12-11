@@ -249,7 +249,10 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
 
 #' Draw a track point layer
 #' @export
-#' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
+#' @param mapping On a grid, map `x = col` to attach measurements to columns or
+#'   `x = accver` to attach them to rows. Map the numerical value to `y` on
+#'   either side. Use [layout_track()] to choose placement.
+#'   Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Track observation table, or a function returning it. Numerical measurements use source positions and values.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
 #' @param position A compatible Position for placement of the layer geometry.
@@ -706,7 +709,7 @@ ggchord_coverage_measure <- function(height) {
 ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
   p <- layer$ggchord_params
   facet_keys <- ggchord_facet_vars(plot)
-  if (!isTRUE(plot$coordinates$ggchord_coord))
+  if (!isTRUE(plot$coordinates$ggchord_coord) && !inherits(plot$coordinates, "CoordGrid"))
     ggchord_stop("geom_track(): use a sequence-path coordinate such as coord_collinear(axis = 'y')")
   if (coverage && is.null(raw)) ggchord_stop("Coverage needs interval data or a plot feature table")
   ggchord_require_columns(raw, character(), "geom_track()")
@@ -738,7 +741,8 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     attr(raw, "unit", exact = TRUE))
   capture <- p$stage_capture
   caller <- if (coverage) "Coverage intervals" else "Track input"
-  ggchord_check_interval_unit(raw, ggchord_sequence_unit(sequences), caller)
+  if (!inherits(plot$coordinates, "CoordGrid"))
+    ggchord_check_interval_unit(raw, ggchord_sequence_unit(sequences), caller)
   mapping <- p$native_mapping
   fixed <- p$fixed_aesthetics
   if (is.null(fixed)) {

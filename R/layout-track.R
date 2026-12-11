@@ -15,21 +15,33 @@ ggchord_prepare_track_layout <- function(plot) {
   }
   created <- vapply(tracks, `[[`, integer(1), "created_index")
   tracks <- tracks[order(created)]
+  grid <- inherits(plot$coordinates, "CoordGrid")
   bands <- lapply(tracks, function(entry) {
     band <- entry$layout
-    side <- band$side %||% "positive"
-    band$side <- if (side == "positive") "outside" else "inside"
+    band$axis_position <- band$axis_position %||% "start"
+    if (grid) {
+      band$side <- band$side %||% plot$ggchord$grid_track_side[[entry$members[1L]]] %||% "top"
+      if (!band$side %in% c("top", "bottom", "left", "right"))
+        ggchord_stop("layout_track(): choose top, bottom, left or right for a grid")
+      if (is.null(band$rows) && !is.null(band$axis_sequences))
+        ggchord_stop("layout_track(): a global grid track has no per-sequence axes")
+    } else {
+      side <- band$side %||% "positive"
+      if (!side %in% c("positive", "negative") || !is.null(band$rows))
+        ggchord_stop("layout_track(): rows and grid sides require coord_grid()")
+      band$side <- if (side == "positive") "outside" else "inside"
+    }
     band$width <- band$width %||% 4
     band$gap <- band$gap %||% 1
     band
   })
-  for (side in c("outside", "inside")) {
+  for (side in unique(vapply(bands, `[[`, character(1), "side"))) {
     ids <- names(Filter(function(band) band$side == side, bands))
     orders <- lapply(bands[ids], `[[`, "track_order")
     used <- unlist(orders, use.names = FALSE)
     if (anyDuplicated(used))
       ggchord_stop("layout_track(): repeated explicit order ", used[anyDuplicated(used)],
-        " on the ", if (side == "outside") "positive" else "negative", " side")
+        " on the ", switch(side, outside = "positive", inside = "negative", side), " side")
     next_order <- 1L
     for (id in ids[lengths(orders) == 0L]) {
       while (next_order %in% used) next_order <- next_order + 1L
@@ -529,110 +541,120 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
   list(layout = layout, registry = registry, inputs = inputs)
 }
 
+# Each endpoint has a local projection. All other axis decisions, including
+# physical text offsets, come from the same trained scale and guide.
+ggchord_track_axis_geometry <- function(sc, id, seq, style, point, tangent, screen_tangent) {
+  guide <- sc$ggchord_track_axis_guide
+  breaks <- sc$get_breaks()
+  labels <- sc$get_labels(breaks)
+  fractions <- ggchord_track_fraction(sc, breaks)
+  keep <- is.finite(fractions) & fractions >= 0 & fractions <= 1
+  fractions <- fractions[keep]; labels <- labels[keep]
+  minor <- if (isTRUE(guide$params$minor.ticks))
+    ggchord_track_fraction(sc, setdiff(sc$get_breaks_minor(b = breaks[keep]), breaks)) else numeric()
+  minor <- minor[is.finite(minor) & minor >= 0 & minor <= 1]
+  marks <- c(fractions, minor)
+  limits <- c(0, 1)
+  cap <- guide$params$cap %||% "none"
+  if (length(marks)) {
+    if (cap %in% c("both", "lower")) limits[1L] <- min(marks)
+    if (cap %in% c("both", "upper")) limits[2L] <- max(marks)
+  }
+  ends <- point(limits)
+  ticks <- point(marks)
+  label_extent <- ggchord_track_axis_extent(labels, style$axis_text_params, screen_tangent)
+  text_distance <- if (style$text_offset_locked) style$text_offset_mm else max(style$text_offset_mm, label_extent + 1)
+  label_points <- ticks[seq_along(fractions), , drop = FALSE] +
+    matrix(rep(as.numeric(tangent) * text_distance,
+      length(fractions)), ncol = 2L, byrow = TRUE)
+  line <- data.frame(x = ends[, 1], y = ends[, 2], group = -1L,
+    source_row = NA_integer_, accver = seq, track_id = id, label = NA_character_,
+    .component = "track_axis_line")
+  tick <- text <- ggchord_empty_track_geometry()
+  if (length(marks)) {
+    lengths <- c(rep(style$tick_length_mm, length(fractions)),
+      rep(style$minor_tick_length_mm, length(minor)))
+    tip <- ticks + outer(lengths, as.numeric(tangent))
+    tick <- data.frame(x = ticks[, 1L], y = ticks[, 2L], xend = tip[, 1L], yend = tip[, 2L],
+      group = -seq_along(marks), source_row = NA_integer_, accver = seq,
+      track_id = id, label = NA_character_, .component = "track_axis_tick")
+  }
+  if (length(labels)) text <- data.frame(x = label_points[, 1], y = label_points[, 2],
+    group = -seq_along(fractions) - 1L, source_row = NA_integer_, accver = seq,
+    track_id = id, label = as.character(labels), .component = "track_axis_text")
+  guide_title <- if (is.null(guide)) waiver() else guide$params$title
+  title <- if (!is_waiver(guide_title)) guide_title else
+    if (is_waiver(sc$name)) id else as.character(sc$name)
+  if (length(title) && !is.na(title) && nzchar(title)) {
+    unit <- sc$ggchord_track_unit
+    if (!is.null(unit) && nzchar(unit)) title <- paste0(title, " (", unit, ")")
+    title_extent <- ggchord_track_axis_extent(title, style$axis_title_params, screen_tangent)
+    title_distance <- if (style$title_offset_locked) style$title_offset_mm else
+      max(style$title_offset_mm, text_distance + label_extent + title_extent + 1)
+    value <- point(.5) + tangent * title_distance
+    title_row <- data.frame(x = value[1, 1], y = value[1, 2], group = -1000L,
+      source_row = NA_integer_, accver = seq, track_id = id, label = title,
+      .component = "track_axis_title")
+    text <- ggchord_rbind_fill(list(text, title_row))
+  }
+  out <- ggchord_rbind_fill(list(line, tick, text))
+  out$.axis_hidden <- FALSE
+  for (kind in c("line", "tick", "text", "title")) {
+    at <- which(out$.component == paste0("track_axis_", kind))
+    params <- style[[paste0("axis_", kind, "_params")]]
+    out$.axis_hidden[at] <- isTRUE(params$hidden)
+    for (name in setdiff(names(params), "hidden")) if (length(params[[name]])) {
+      key <- paste0(".axis_", name)
+      if (is.null(out[[key]])) out[[key]] <- rep(NA, nrow(out))
+      out[[key]][at] <- params[[name]]
+    }
+  }
+  out
+}
+
+ggchord_track_ends <- function(position) {
+  switch(position, both = c(TRUE, FALSE), start = TRUE, end = FALSE)
+}
+
 ggchord_track_axes <- function(layout, registry, plot) {
   axes <- list()
   for (id in names(layout$track_scales)) {
     sc <- layout$track_scales[[id]]
+    position <- plot$ggchord$track_bands[[id]]
+    chosen <- ggchord_axis_selection(position$axis_sequences,
+      plot$ggchord$complete_reference_ids %||% layout$seqs, plot$ggchord$complete_display_instances)
     if (!isTRUE(sc$ggchord_track_axis)) next
     bands <- layout$track_registry[layout$track_registry$track_id == id &
       layout$track_registry$domain_status == "trained", , drop = FALSE]
     if (!nrow(bands)) next
-    guide <- sc$ggchord_track_axis_guide
-    chosen <- ggchord_axis_selection(guide$ggchord_sequences,
-      plot$ggchord$complete_reference_ids %||% layout$seqs, plot$ggchord$complete_display_instances)
     chosen <- chosen %||% bands$accver[1L]
     bands <- bands[bands$accver %in% chosen, , drop = FALSE]
+    style <- ggchord_track_axis_style(plot, id)
     for (i in seq_len(nrow(bands))) {
       band <- bands[i, , drop = FALSE]
       owner <- band$source_layers[[1L]][1L]
-      style <- ggchord_track_axis_style(plot, id)
-      # One explicit numerical reference per shared track domain. Automatic
-      # breaks use its endpoints; explicit user breaks/labels remain untouched.
-      breaks <- sc$get_breaks()
-      labels <- sc$get_labels(breaks)
-      fractions <- ggchord_track_fraction(sc, breaks)
-      keep <- is.finite(fractions) & fractions >= 0 & fractions <= 1
-      fractions <- fractions[keep]; labels <- labels[keep]
-      minor <- if (isTRUE(guide$params$minor.ticks))
-        ggchord_track_fraction(sc, setdiff(sc$get_breaks_minor(b = breaks[keep]), breaks)) else numeric()
-      minor <- minor[is.finite(minor) & minor >= 0 & minor <= 1]
-      marks <- c(fractions, minor)
-      limits <- c(0, 1)
-      cap <- guide$params$cap %||% "none"
-      if (length(marks)) {
-        if (cap %in% c("both", "lower")) limits[1L] <- min(marks)
-        if (cap %in% c("both", "upper")) limits[2L] <- max(marks)
-      }
       seq <- band$accver
-      first <- !identical(guide$ggchord_position, "end")
       forward <- layout$sequence_reference$orientation[seq] == 1
       if (!isTRUE(layout$collinear)) forward <- forward ==
         !identical(plot$coordinates$reference_direction, "clockwise")
-      anchor <- if (first == forward) 0 else layout$sequence_reference$lens[[seq]]
-      point <- function(f) ggchord_track_point(rep(anchor, length(f)), seq,
-        band$offset_native + band$direction * f * band$width_native,
-        band$offset_mm + band$direction * f * band$width_mm, layout)
-      ends <- point(limits)
-      ticks <- point(marks)
-      normal <- ggchord_track_frame(anchor, seq, layout)$normal[1L, ]
-      tangent <- matrix(c(-normal[2L], normal[1L]) * if (first) 1 else -1, nrow = 1L)
-      spacing <- ggchord_track_units(ggchord_track_metric_vector(tangent, seq, layout), layout)
-      screen_tangent <- ggchord_track_metric_vector(tangent, seq, layout)[1L, ]
-      label_extent <- ggchord_track_axis_extent(labels, style$axis_text_params, screen_tangent)
-      text_distance <- if (style$text_offset_locked) style$text_offset_mm else max(style$text_offset_mm, label_extent + 1)
-      label_points <- ticks[seq_along(fractions), , drop = FALSE] +
-        matrix(rep(as.numeric(tangent) * spacing * text_distance,
-          length(fractions)), ncol = 2L, byrow = TRUE)
-      line <- data.frame(x = ends[, 1], y = ends[, 2], group = -1L,
-        source_row = NA_integer_, accver = seq, track_id = id, label = NA_character_,
-        .component = "track_axis_line")
-      tick <- text <- ggchord_empty_track_geometry()
-      if (length(marks)) {
-        lengths <- c(rep(style$tick_length_mm, length(fractions)),
-          rep(style$minor_tick_length_mm, length(minor)))
-        tip <- ticks + outer(lengths, as.numeric(tangent) * spacing)
-        tick <- data.frame(x = ticks[, 1L], y = ticks[, 2L], xend = tip[, 1L], yend = tip[, 2L],
-          group = -seq_along(marks), source_row = NA_integer_, accver = seq,
-          track_id = id, label = NA_character_, .component = "track_axis_tick")
+      ends <- ggchord_track_ends(position$axis_position)
+      if (length(ends) == 2L && !isTRUE(layout$collinear) &&
+          ggchord_closed_reference(layout$sequence_reference$refs[[seq]])) ends <- TRUE
+      for (first in ends) {
+        anchor <- if (first == forward) 0 else layout$sequence_reference$lens[[seq]]
+        point <- function(f) ggchord_track_point(rep(anchor, length(f)), seq,
+          band$offset_native + band$direction * f * band$width_native,
+          band$offset_mm + band$direction * f * band$width_mm, layout)
+        normal <- ggchord_track_frame(anchor, seq, layout)$normal[1L, ]
+        tangent <- matrix(c(-normal[2L], normal[1L]) * if (first) 1 else -1, nrow = 1L)
+        screen <- ggchord_track_metric_vector(tangent, seq, layout)
+        out <- ggchord_track_axis_geometry(sc, id, seq, style, point,
+          tangent * ggchord_track_units(screen, layout), screen[1L, ])
+        # Separate groups prevent a path joining the axes at opposite ends.
+        out$group <- length(axes) + 1L
+        axes[[length(axes) + 1L]] <- out
+        registry[[owner]]$track <- ggchord_rbind_fill(list(registry[[owner]]$track, out))
       }
-      if (length(labels)) text <- data.frame(x = label_points[, 1], y = label_points[, 2],
-        group = -seq_along(fractions) - 1L, source_row = NA_integer_, accver = seq,
-        track_id = id, label = as.character(labels), .component = "track_axis_text")
-      guide_title <- if (is.null(guide)) waiver() else guide$params$title
-      title <- if (!is_waiver(guide_title)) guide_title else
-        if (is_waiver(sc$name)) id else as.character(sc$name)
-      if (length(title) && !is.na(title) && nzchar(title)) {
-        unit <- sc$ggchord_track_unit
-        if (!is.null(unit) && nzchar(unit)) title <- paste0(title, " (", unit, ")")
-        title_extent <- ggchord_track_axis_extent(title, style$axis_title_params, screen_tangent)
-        title_distance <- if (style$title_offset_locked) style$title_offset_mm else
-          max(style$title_offset_mm, text_distance + label_extent + title_extent + 1)
-        value <- point(.5) + tangent * spacing * title_distance
-        title_row <- data.frame(x = value[1, 1], y = value[1, 2], group = -1000L,
-          source_row = NA_integer_, accver = seq, track_id = id, label = title,
-          .component = "track_axis_title")
-        text <- ggchord_rbind_fill(list(text, title_row))
-      }
-      out <- ggchord_rbind_fill(list(line, tick, text))
-      out$.axis_hidden <- FALSE
-      for (kind in c("line", "tick", "text", "title")) {
-        at <- which(out$.component == paste0("track_axis_", kind))
-        params <- style[[paste0("axis_", kind, "_params")]]
-        out$.axis_hidden[at] <- isTRUE(params$hidden)
-        for (name in setdiff(names(params), "hidden")) if (length(params[[name]])) {
-          key <- paste0(".axis_", name)
-          if (is.null(out[[key]])) out[[key]] <- rep(NA, nrow(out))
-          out[[key]][at] <- params[[name]]
-        }
-      }
-      # Keep the axis with its owner in the exported geometry. The renderer
-      # draws these decoration rows separately from mapped observations.
-      base <- registry[[owner]]$track
-      out <- ggchord_rbind_fill(list(base, out))
-      registry[[owner]]$track <- out
-      axis_rows <- out[out$.component %in% c("track_axis_line", "track_axis_tick", "track_axis_text", "track_axis_title") &
-        out$accver == seq, , drop = FALSE]
-      axes[[id]] <- ggchord_rbind_fill(list(axes[[id]], axis_rows))
     }
   }
   list(registry = registry, axes = ggchord_rbind_fill(axes) %||% data.frame())

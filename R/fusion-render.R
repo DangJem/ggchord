@@ -371,6 +371,9 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
         }
         qf <- ggchord_fusion_front(panels[[q$panel]], q)
         sf <- ggchord_fusion_front(panels[[s$panel]], s)
+        query <- ggchord_alignment_facing_front(qf, sf, panels[[q$panel]])
+        sf <- ggchord_alignment_facing_front(sf, qf, panels[[s$panel]])
+        qf <- query
         path <- if (layer$kind == "link") ggchord_fusion_point_path(qf, sf, layer$route, layer$curvature) else
           ggchord_fusion_path(qf, sf, if (layer$route == "straight") 0 else layer$curvature)
         style <- styles$data[[i]][row, , drop = FALSE]

@@ -30,6 +30,6 @@ On the map, the reverse-strand lacZα arrow spans 146–469 bp. Its label stays 
 
 ## Complete code and figure {#map}
 
-Run the complete code in a fresh R session with ggchord v0.50.0-beta.1. The figure shown below uses a 10 × 8 in canvas at 110 dpi. Copy the block starting with the three library calls. The final `view_ggchord()` call gives the labels this space even when the current plot pane is small.
+Run the complete code in a fresh R session with ggchord v0.50.0-beta.2. The figure shown below uses a 10 × 8 in canvas at 110 dpi. Copy the block starting with the three library calls. The final `view_ggchord()` call gives the labels this space even when the current plot pane is small.
 
 {{example:case-circular}}

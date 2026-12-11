@@ -1,5 +1,5 @@
 {
-  "source_sha256": "abae26b22bd14f850c64bbb9cc52856520c088ba512e97c2ffc744a1d58137e3",
+  "source_sha256": "67b39b9c945199ded04dfaa653eb714933ec3e8a97ef54287d2162e6ca02328b",
   "blocks": {
     "0": {
       "source_sha256": "2e4c9a37b0ebbfaa834fb105d57ecf31651771b70d9d178d55f6db9adb4c9e4f",
@@ -52,9 +52,9 @@
       "translation": "## 完整代码与成图 {#map}\n"
     },
     "16": {
-      "source_sha256": "a3278593a0ca06e05ddf84c0561f5a43431410b2804833f420d407fd4fc7ab57",
+      "source_sha256": "1568237e5e5036dacb4e6fa62e666126b422cfb5d699634afa371e4795c3f92f",
       "status": "reviewed",
-      "translation": "在已安装 ggchord v0.50.0-beta.1 的新 R 会话中运行以下完整代码。下图使用 10 × 8 英寸画布、110 dpi。可以从载入三个包的语句开始复制。末尾的 `view_ggchord()` 为标签预留上述空间，即使当前绘图窗格较小，也能按指定尺寸预览。\n"
+      "translation": "在已安装 ggchord v0.50.0-beta.2 的新 R 会话中运行以下完整代码。下图使用 10 × 8 英寸画布、110 dpi。可以从载入三个包的语句开始复制。末尾的 `view_ggchord()` 为标签预留上述空间，即使当前绘图窗格较小，也能按指定尺寸预览。\n"
     }
   }
 }

@@ -10,7 +10,10 @@ add_track(
   side = NULL,
   order = NULL,
   thickness = NULL,
-  gap = NULL
+  gap = NULL,
+  axis_position = NULL,
+  axis_sequences = NULL,
+  rows = NULL
 )
 }
 \arguments{
@@ -18,12 +21,30 @@ add_track(
 
 \item{id}{Unique track identifier, or \code{\link[=auto_id]{auto_id()}} to assign one.}
 
-\item{side}{Positive or negative side of the reference path.}
+\item{side}{\code{"positive"} or \code{"negative"} along a reference path. On a grid,
+place a column track above or below the cells (\code{"top"} or \code{"bottom"})
+and a row track on the \code{"left"} or \code{"right"}. Defaults are top and right.}
 
 \item{order}{Positive integer order from the reference.}
 
 \item{thickness, gap}{Band thickness and preceding gap in millimetres or absolute
 grid units. Named values can vary by reference or display instance.}
+
+\item{axis_position}{Attach the local value axis to the displayed \code{"start"}
+(the default), \code{"end"} or \code{"both"} ends. Coincident ends share one axis.
+For column tracks these ends are left and right, for row tracks top and
+bottom. Each wrapped block uses the same value scale.}
+
+\item{axis_sequences}{Show the axis for specific source IDs, or supply a list
+with \code{source} and/or \code{instance} IDs. The default selects the first trained
+band. Global grid tracks have no per-sequence axes. Use
+\code{scale_y_continuous(guide = "none")} or \code{\link[ggplot2:guide_none]{ggplot2::guide_none()}} to hide
+the value axis. Use \code{\link[ggplot2:guide_axis]{ggplot2::guide_axis()}} for its title, tick marks,
+label angle, overlap handling and local theme.}
+
+\item{rows}{Attach a grid column track to the specified row IDs. Each row
+receives its own band. Select which of their axes to draw separately
+with \code{axis_sequences}. Leave \code{NULL} for a global track.}
 }
 \value{
 A track declaration to add to a ggchord plot.
@@ -36,6 +57,7 @@ library(ggplot2)
 seqs <- data.frame(accver = "A", length = 100)
 signal <- data.frame(accver = "A", pos = c(20, 50), value = c(.2, .7))
 ggchord(seqs) + geom_seq() +
-  add_track(geom_track_col(data = signal), geom_track_line(data = signal)) +
+  add_track(geom_track_col(data = signal), geom_track_line(data = signal),
+            axis_position = "end", axis_sequences = "A", thickness = 8) +
   scale_y_continuous(limits = c(0, 1)) + coord_collinear()
 }

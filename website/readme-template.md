@@ -77,7 +77,7 @@
 
 ```r
 install.packages("remotes")
-remotes::install_github("DangJem/ggchord", ref = "v0.50.0-beta.1", upgrade = "never")
+remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
 {{install-local}}

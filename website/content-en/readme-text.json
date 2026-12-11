@@ -87,7 +87,7 @@
     "en": "Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS"
   },
   "dotplot-caption": {
-    "en": "The 16 comparisons between four references, including self-comparisons, show 40,960 sampled pairs of matching nine-letter word starts. Darker blue-green points mark more matching starts in a 1 kb × 1 kb square. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length."
+    "en": "The 16 comparisons between four references count all 952,368 forward nine-letter word-start pairs in 1 kb × 1 kb bins. Darker blue-green points mark denser bins. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length."
   },
   "fusion-caption": {
     "en": "Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp)."
@@ -144,10 +144,10 @@
     "en": "Get started"
   },
   "install-development": {
-    "en": "The examples require R 4.1.0 or later and ggplot2 4.0.0 or later. Install the v0.50.0-beta.1 tag from GitHub, then start a fresh R session. R reports the numeric package version 0.49.9001."
+    "en": "Run this from the root of the local v0.50.0-beta.2 checkout with R 4.1.0 or later and ggplot2 4.0.0 or later. R reports the numeric package version 0.49.9002."
   },
   "development-status": {
-    "en": "This README and the tutorial linked below use the **v0.50.0-beta.1 API**. To run the examples, [install the beta](#installation). The [v0.29.0 GitHub release](https://github.com/DangJem/ggchord/releases/tag/v0.29.0) and [v0.28.2 on CRAN](https://CRAN.R-project.org/package=ggchord) use the earlier plotting API."
+    "en": "This checkout is **v0.50.0-beta.2**. R reports the package version as `0.49.9002`. The beta suffix is part of the release tag. The `Version` field in R's `DESCRIPTION` uses numeric components, so `0.49.9002` sorts before the target release `0.50.0`. The API is undergoing a major redesign. Any update, including a new beta, can replace or remove substantial parts of the API. During this phase, we make these changes without backward compatibility or a deprecation period. For code that uses the pre-redesign API, we recommend pinning the GitHub release **v0.29.0**."
   },
   "tutorial-path": {
     "en": "vignettes/ggchord_vignette.Rmd"
@@ -156,7 +156,7 @@
     "en": "Switch language"
   },
   "install-local": {
-    "en": "If you already have this branch checked out, run `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)` from its root. Check the version in the new session with `packageVersion(\"ggchord\")`."
+    "en": "Check the version in a fresh session with `packageVersion(\"ggchord\")`. For a published version, see [GitHub releases](https://github.com/DangJem/ggchord/releases)."
   },
   "quick-alt": {
     "en": "Arrows labelled A and B form two arcs. One ribbon joins positions 20–40 on A to 30–50 on B."

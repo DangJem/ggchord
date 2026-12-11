@@ -16,9 +16,9 @@ hit$source_hsp_id <- 'explicit-real-HSP-1'
 base <- ggchord(seqs)+geom_seq(show.legend=FALSE)
 whole <- base+coord_chord()
 targets <- list(right=base+coord_collinear(seq_axis='vertical'),
-  top=base+coord_sankey(),left=base+coord_radial_synteny(start_angle=35),
+  top=base+coord_sankey(),left=base+coord_spokes(start_angle=35),
   bottom=base+coord_collinear(),topright=base+coord_sankey(),
-  topleft=base+coord_radial_synteny(),bottomright=base+coord_collinear(),
+  topleft=base+coord_spokes(),bottomright=base+coord_collinear(),
   bottomleft=base+coord_collinear(seq_axis='vertical'))
 fusion <- ggchord_fusion(whole)
 source_records <- list()

@@ -17,7 +17,7 @@ CCTAT-GATCC
 
 ## 用一条参考行比较其他序列 {#compare}
 
-下面用 A、B、C 三条示意字符行，按原顺序保留第 2 至第 8 列。使用 `geom_alignment(reference = "A")` 后，中点表示与 A 相同，差异和空位保留原字符。如果想看到每个字母，可以省略参考行。
+下面用 A、B、C 三条示意字符行，按原顺序保留第 2 至第 8 列。使用 `geom_grid(reference = "A")` 后，中点表示与 A 相同，差异和空位保留原字符。如果想看到每个字母，可以省略参考行。
 
 {{example:alignment-compare-rows}}
 
@@ -27,7 +27,7 @@ CCTAT-GATCC
 
 下方 24 个字符来自 `examples/fasta/OQ646790.1.fna`，对应 OQ646790.1 正链第 11,006–11,029 位。给出片段首位的来源坐标和链方向，每 12 列折行，然后测量已注册的图。两次查询使用同一份测量快照。[来源文件与校验和](../../data-raw/website-data-sources.tsv)。
 
-用 `geom_alignment()` 绘制比对行，通过 `coord_alignment(line_width = 12)` 让整个网格每 12 列换行。看第二行的第一个格子，它虽然回到了左边缘，比对列号仍是 13。
+用 `geom_grid()` 绘制比对行，通过 `layout_grid(line_width = 12)` 让整个网格每 12 列换行。看第二行的第一个格子，它虽然回到了左边缘，比对列号仍是 13。
 
 {{step:wrapped-position-query:wrapped}}
 

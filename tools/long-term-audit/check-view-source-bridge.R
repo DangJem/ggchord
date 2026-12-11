@@ -5,7 +5,7 @@ hits <- read_paf("examples/format-inputs/emales-pair.paf")
 seqs <- unique(rbind(data.frame(accver=hits$qaccver,length=hits$qlen),
   data.frame(accver=hits$saccver,length=hits$slen)))
 coords <- list(chord=coord_chord(),collinear=coord_collinear(),sankey=coord_sankey(),
-  dotplot=coord_dotplot(),radial=coord_radial_synteny())
+  dotplot=coord_dotplot(),radial=coord_spokes())
 for (mode in names(coords)) {
   p <- ggchord(seqs,hits,validate="none")
   p <- if (mode == "dotplot") p + geom_alignment_segment() else

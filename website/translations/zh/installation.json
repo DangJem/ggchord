@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6f7f62ba4677bb44a0f0f092b63a78c8a14924e21dd87db9d39e5ff6654c4d44",
+  "source_sha256": "2cd620722c3f5267db702e81965c399e3fe98e88cf279ff518650726873cd71f",
   "blocks": {
     "0": {
       "source_sha256": "b2b9279fb75402ebb45aca682cb11d4ffd8601f824bec5f23f18502cf5dc9e2a",
@@ -12,19 +12,19 @@
       "translation": "## 安装测试版 {#requirements}\n"
     },
     "3": {
-      "source_sha256": "112c9759de77ed042b11cc3dc23a619298d1a7471a6dd941912f523ece618460",
+      "source_sha256": "ec3c6bbc8cc45d34e86d8c7468fe592255630de72b5e988cdbe6485996146414",
       "status": "reviewed",
-      "translation": "打开新的 R 会话。本手册使用 ggchord v0.50.0-beta.1，要求 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。若已安装 ggchord，先查清当前 R 会载入的版本。\n"
+      "translation": "打开新的 R 会话。本手册对应 ggchord v0.50.0-beta.2 本地开发检出，要求 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。先查询当前 R 会载入的版本。\n"
     },
     "5": {
-      "source_sha256": "4412906b3a3eb1ff407d7e9a2295953dc4dd9c7d5fd141b8905e715124cc7dfb",
+      "source_sha256": "6790615afd72a885b9881ca214e193a6d7e438f94e0d990bfd16f62662c5ca1d",
       "status": "reviewed",
-      "translation": "如果 R 显示 0.49.9001，可直接绘制第一张图。否则按下列 GitHub 标签安装，然后在新会话中再次查询。R 包版本采用数字字段，因此此测试版报告为 0.49.9001。\n"
+      "translation": "如果 R 显示 0.49.9002，可直接绘制第一张图。否则在本地开发检出的根目录执行下列安装命令，然后在新会话中再次查询。\n"
     },
     "7": {
-      "source_sha256": "a7590fa48fcbe9b2b87c8c820ae527ffd38cc4156b0ba2bd1c977404a94d4643",
+      "source_sha256": "6cedf6c26d0f5cb5fffe153f0816af4b91a53dd5c1eaf192f87fa24fef477da5",
       "status": "reviewed",
-      "translation": "若本机已有此测试版的本地检出，也可在其包目录内运行 `remotes::install_local(\".\", dependencies = NA, upgrade = \"never\", build = FALSE)`。\n"
+      "translation": "要用已发布的测试版复现结果，请使用带标签的 [GitHub Release](https://github.com/DangJem/ggchord/releases) 及相应文档。\n"
     },
     "8": {
       "source_sha256": "cce80b40f1c32bf9a5f77099ecf6d691c872476cb41296f79011f7b23f61a8f9",

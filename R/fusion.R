@@ -248,6 +248,12 @@ ggchord_fusion_link_spec <- function(layer) {
   p <- layer$ggchord_params
   kind <- layer$ggchord_type
   caller <- if (kind == "ribbon") "geom_link_ribbon()" else "geom_link_line()"
+  if (!is.null(p$grid_arc_space))
+    ggchord_stop(caller, ": add a grid arc to its coord_grid() panel")
+  if (!is.null(p$grid_link_space))
+    ggchord_stop(caller, ": space applies to a link inside a coord_grid() panel")
+  if (!is.null(p$grid_ribbon_space))
+    ggchord_stop(caller, ": space applies to a ribbon inside a coord_grid() panel")
   data <- layer$ggchord_input_data
   mapping <- layer$ggchord_input_mapping
   if (!is.data.frame(data)) ggchord_stop(caller, " on Fusion: provide a relationship data frame")

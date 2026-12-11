@@ -18,7 +18,8 @@ geom_link_ribbon(
   id = auto_id(),
   gap = 0.4,
   avoid = "none",
-  avoid_strength = 0.5
+  avoid_strength = 0.5,
+  space = NULL
 )
 }
 \arguments{
@@ -41,7 +42,10 @@ backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips
 \item{...}{Additional named visual styles and parameters accepted by this layer.
 The default outline is muted green (#53776A), 0.18 mm wide. Set
 \code{colour = NA} to omit it. When \code{linetype} is omitted and unmapped, visible outlines connecting
-nonadjacent rows or radial spokes are dashed. Radial adjacency is cyclic.}
+nonadjacent rows or radial spokes are dashed. Radial adjacency is cyclic.
+Set \code{tip} to \code{"from"}, \code{"to"} or \code{"both"} for a directional tip, with
+\code{tip_length} in mm. Endpoint colours use \code{fill_from} and \code{fill_to} with
+\code{fill_mode = "endpoint"}, supplied as fixed colours or using explicit scales.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -60,6 +64,11 @@ to follow the facing feature outlines at ribbon endpoints.}
 \item{avoid_strength}{A number from 0 to 1 controlling how far the rounded
 transitions extend. With \code{avoid = "smooth"}, 0 follows contours most closely
 and 1 gives wider transitions. The minimum clearance applies at every strength.}
+
+\item{space}{Required in \code{\link[=coord_grid]{coord_grid()}}. Use \code{"source"} for original
+sequence positions or \code{"column"} for original grid column IDs. In both
+cases \code{qaccver} and \code{saccver} are displayed row IDs. Leave this argument
+NULL for sequence paths and Fusion composition links.}
 }
 \value{
 A ggplot2 layer for addition to a plot.
@@ -84,23 +93,111 @@ independent source relationships and uses \code{corridor_width} in mm.
 Smooth avoidance follows the facing feature outlines while preserving the
 original interval endpoints and the route through intervening references.
 Tip decoration is recorded separately from the source interval fronts.
+
+In one Grid panel, connect two distinct displayed rows with
+identity Stat and Position and a straight or curved route. Both complete
+intervals must lie in the same wrapped block. A front spans the outer
+edges of the first and last cells, including interior alignment gaps.
+Reversing the display order is supported. Missing columns, clipped cells
+and reordered intervals that are no longer consecutive raise errors.
+Adjacent linked rows reserve room for the ribbon and its endpoint gaps.
+Grid routes use no shared corridor, explicit bulge, obstacle avoidance
+or decorative tips.
+
+In a \code{\link[=ggchord_fusion]{ggchord_fusion()}} composition, a registered \code{\link[=coord_grid]{coord_grid()}} panel can
+supply a ribbon endpoint. Add the ribbon to the composition. The complete
+interval must be visible on one displayed row in one wrapped block.
+The ribbon meets the facing cell edge. Alignment gaps inside the interval
+remain part of its displayed width.
+Use \code{\link[=geom_dotplot_segment]{geom_dotplot_segment()}} for interval pairs on Dotplot axes.
 }
 \examples{
-seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
-)
+seqs <- data.frame(accver = c("A", "B"), length = c(100, 80))
 
-links <- data.frame(
-  qaccver = "A", saccver = "B", qstart = c(100, 400),
-  qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-  qstrand = "+", sstrand = c("+", "-"),
-  pident = c(98, 90), link_id = c("l1", "l2")
+link <- data.frame(
+  qaccver = "A", qstart = 20, qend = 45, saccver = "B", sstart = 10, send = 35
 )
 
 ggchord(seqs) +
-  geom_seq() +
-  geom_link_ribbon(aes(fill = pident), data = links, avoid = "smooth",
-    gap = 0.4, avoid_strength = 0.35, id = "matches") +
+  geom_seq_arrow() +
+  geom_link_ribbon(data = link) +
   coord_chord()
+
+oriented <- transform(link, qstrand = "+", sstrand = "-",
+  from = "Query", to = "Subject")
+
+ggchord(seqs) +
+  geom_seq_arrow() +
+  geom_link_ribbon(
+    aes(fill_from = from, fill_to = to),
+    data = oriented, route = "straight", fill_mode = "endpoint", tip = "to"
+  ) +
+  ggplot2::scale_fill_manual(
+    name = "Ribbon end", aesthetics = c("fill_from", "fill_to"),
+    values = c(Query = "#187B77", Subject = "#A2583B")
+  ) +
+  coord_collinear()
+
+local_match <- data.frame(
+  qaccver = "A", qstart = 20, qend = 30,
+  saccver = "A", sstart = 60, send = 75
+)
+
+ggchord(seqs[seqs$accver == "A", ]) +
+  geom_seq_arrow() +
+  geom_link_ribbon(data = local_match, route = "curve") +
+  coord_collinear()
+
+branches <- data.frame(
+  qaccver = "A", qstart = 20, qend = 35,
+  saccver = "B", sstart = c(8, 42), send = c(21, 55)
+)
+
+ggchord(seqs) +
+  geom_seq_arrow() +
+  geom_link_ribbon(data = branches, route = "shared", corridor_width = 2) +
+  coord_chord()
+
+aligned <- as_ggchord_alignment(c(A = "AC-GTAACGT", B = "AGCTA-GC-T"), "DNA")
+source_match <- data.frame(
+  qaccver = "A", qstart = 2, qend = 3, saccver = "B", sstart = 2, send = 4
+)
+column_match <- data.frame(
+  qaccver = "A", qstart = 6, qend = 8, saccver = "B", sstart = 7, send = 10
+)
+
+ggchord(aligned) +
+  geom_grid() +
+  geom_link_ribbon(data = source_match, space = "source", fill = "#187B77") +
+  geom_link_ribbon(data = column_match, space = "column", route = "straight",
+    fill = "#A2583B") +
+  layout_grid(line_width = 5, row_gap = 10) +
+  scale_fill_residue("DNA") +
+  coord_grid()
+
+overview <- ggchord(seqs[seqs$accver == "A", ]) +
+  geom_seq() +
+  coord_collinear()
+mapped <- as_ggchord_alignment(
+  c(C = "AC-GT"), alphabet = "DNA",
+  source_data = data.frame(accver = "C", start = 8, strand = "+", source_length = 20)
+)
+detail <- ggchord(mapped) +
+  geom_grid() +
+  scale_fill_residue("DNA") +
+  coord_grid()
+match <- data.frame(
+  qaccver = "A", qstart = 20, qend = 45, qpanel_path = "overview",
+  saccver = "C", sstart = 8, send = 10, spanel_path = "detail"
+)
+
+areas <- data.frame(
+  panel = c("overview", "detail"),
+  xmin = c(.09, .20), xmax = c(.91, .52),
+  ymin = c(.62, .20), ymax = c(.85, .45)
+)
+
+ggchord_fusion(list(overview = overview, detail = detail)) +
+  layout_fusion(areas) +
+  geom_link_ribbon(data = match, route = "curve", fill = "#187B77", alpha = .45)
 }

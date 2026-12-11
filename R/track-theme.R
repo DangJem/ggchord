@@ -1,62 +1,17 @@
-#' Attach a track value guide to a reference path
-#'
-#' @param position Display start or end of the reference path.
-#' @param sequences Source accessions, or a list of source and instance IDs.
-#' @param angle Tick label angle or the default waiver.
-#' @param check.overlap Hide overlapping tick labels.
-#' @param theme Optional local axis theme.
-#' @return A guide for [`scale_y_continuous()`][ggplot2::scale_y_continuous].
-#' @details For ordinary track value axes, use [ggplot2::guide_axis()] with
-#'   `theme`, `angle`, `check.overlap`, `minor.ticks`, `cap`, and an optional
-#'   text `title` (`NULL` removes it). The track uses its own reference path,
-#'   so native panel-side `position`, non-default `n.dodge` and `order` are
-#'   unsupported. Use this wrapper to choose the path endpoint or references.
-#' @export
-#' @examples
-#' library(ggplot2)
-#'
-#' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
-#' )
-#'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
-#'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
-#'
-#' ggchord(data = seqs) + layout_track("signal") +
-#'   geom_track_line(data = signal, aes(x = pos, y = value), track = "signal") +
-#'   scale_y_continuous(guide = guide_track_axis(
-#'     position = "end", sequences = "A", angle = 0)) +
-#'   coord_collinear()
-guide_track_axis <- function(position = "start", sequences = NULL,
-    angle = waiver(), check.overlap = FALSE, theme = NULL) {
-  ggchord_local_console_errors()
-  ggchord_check_argument_names(sys.call(), sys.function())
-  position <- ggchord_match_choice(position, c("start", "end"), "position")
-  ggchord_check_axis_selection(sequences)
-  ggchord_check_axis_theme(theme, check.overlap)
-  if (!is_waiver(angle) &&
-      (!is.numeric(angle) || length(angle) != 1L || !is.finite(angle)))
-    ggchord_stop("angle must be waiver() or finite degrees")
-  guide <- guide_axis(angle = angle, check.overlap = check.overlap, theme = theme)
-  guide$ggchord_position <- position
-  guide$ggchord_sequences <- sequences
-  guide
-}
-
 # Track value scales own their own axis Guide declaration. Theme affects only
 # decorations; the named scale and physical position retain their old domains.
 ggchord_track_axis_guide <- function(guide) {
   if (is_waiver(guide)) guide <- "axis"
+  if (inherits(guide, "GuideNone")) guide <- "none"
   if (is.character(guide)) return(list(show = ggchord_match_arg(guide, c("axis", "none")) == "axis", guide = NULL))
   if (!inherits(guide, "GuideAxis"))
-    ggchord_stop("Track value guide must be 'axis', 'none', guide_axis(), or guide_track_axis()")
+    ggchord_stop("Track value guide must be 'axis', 'none', guide_axis(), or guide_none()")
   params <- guide$params
   defaults <- guide_axis()$params
   supported <- c("theme", "angle", "check.overlap", "title", "minor.ticks", "cap")
   if (!is_waiver(params$position) && !is.null(params$position))
     ggchord_stop("Track guide_axis(): 'position' is a panel side; use ",
-      "guide_track_axis(position = 'start') or guide_track_axis(position = 'end')")
+      "layout_track(axis_position = 'end') to choose a local endpoint")
   for (name in setdiff(names(params), c(supported, "position"))) {
     if (!isTRUE(all.equal(params[[name]], defaults[[name]])))
       ggchord_stop("Track guide_axis(): unsupported option '", name,

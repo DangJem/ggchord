@@ -1,5 +1,5 @@
 {
-  "source_sha256": "57e86803625e5b5aeb5f998c94e270c505f2229a2be5f83be971cd41e461bd34",
+  "source_sha256": "93db062e7a8780c7db61625cfb325619014c1f438689d1cbf7a8567e6b0bfd4a",
   "strings": {
     "0/caption": {
       "source_sha256": "004468b8087ea2f1c09af8a3d3377b66fcb093ae223cc3abf25808428b8b903f",
@@ -22,9 +22,9 @@
       "translation": "两列序列间的区间连接"
     },
     "4/caption": {
-      "source_sha256": "ce609e6232fed40b7d93a945dbe4855df7a2fc047f5a741159db2156865b2760",
+      "source_sha256": "f5f63945325423e8c8647833de19abfc0782fb5c0f57f9ccfaaa1e4ef82a23ef",
       "status": "reviewed",
-      "translation": "四条参考序列的 40,960 对抽样短词匹配与 78 条已报告比对线段。"
+      "translation": "四条参考序列、按分箱汇总的 952,368 对精确短词起点以及 78 条已报告比对线段。"
     },
     "5/caption": {
       "source_sha256": "7c8045e602b427dbf047f848a9e5d87033aa22618e57ec3bf62646f89edb5b39",

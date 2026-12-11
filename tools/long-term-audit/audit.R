@@ -101,7 +101,7 @@ probe("guide_measurement", {
   list(measurement = d$measurement, guides = d$guides)
 })
 probe("missing_target_apis", {
-  targets <- c("geom_track", "geom_track_col", "coord_dotplot", "coord_sankey", "coord_radial_synteny")
+  targets <- c("geom_track", "geom_track_col", "coord_dotplot", "coord_sankey", "coord_spokes")
   list(exported = stats::setNames(targets %in% exports, targets),
     feature_data_formal = "feature_data" %in% names(formals(ggchord)),
     seq_axis_formal = "seq_axis" %in% names(formals(coord_collinear)))

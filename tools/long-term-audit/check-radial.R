@@ -37,14 +37,14 @@ paf <- read_paf("examples/format-inputs/emales-pair.paf")
 s <- unique(rbind(data.frame(accver = paf$qaccver, length = paf$qlen),
   data.frame(accver = paf$saccver, length = paf$slen)))
 p <- ggchord(s, paf, validate = "none") + geom_seq() + geom_link_ribbon() +
-  geom_seq_label() + coord_radial_synteny()
+  geom_seq_label() + coord_spokes()
 stopifnot(nrow(fronts(p)$radial_endpoints) == nrow(paf))
 roundtrip(p)
 message("Real two-spoke PAF: ", nrow(paf), " source intervals retained once")
 s <- read_fasta_lengths(files = list.files("examples/fasta", full.names = TRUE))
 h <- read_blast(files = list.files("examples/blastn-standard", pattern = "tsv$", full.names = TRUE))
 p <- ggchord(s, h, validate = "none") + geom_seq() + geom_link_ribbon() +
-  geom_seq_label() + coord_radial_synteny(start_angle = 70)
+  geom_seq_label() + coord_spokes(start_angle = 70)
 e <- fronts(p)
 stopifnot(sum(e$connection_report$retained) == nrow(e$radial_endpoints), identical(p$ggchord$sources$relationship, h))
 roundtrip(p)
@@ -52,7 +52,7 @@ message("Real four-spoke nucleotide BLAST: ", nrow(e$radial_endpoints), "/", nro
 s <- read_fasta_lengths("examples/protein/four-proteins.faa"); s$sequence_unit <- "aa"
 h <- read_blast("examples/protein/all-vs-all-blastp.tsv"); h$sequence_unit <- "aa"
 p <- ggchord(s, h, validate = "none") + geom_seq() + geom_link_ribbon() +
-  geom_seq_label() + coord_radial_synteny(clockwise = FALSE)
+  geom_seq_label() + coord_spokes(clockwise = FALSE)
 e <- fronts(p); roundtrip(p)
 stopifnot(e$metadata$sequence_unit == "aa", all(is.na(e$sequence_layout$units_per_bp)))
 message("Real four-spoke protein BLAST: ", nrow(e$radial_endpoints), "/", nrow(h), " HSPs; aa retained")
@@ -64,23 +64,23 @@ h <- data.frame(source_hsp_id = paste0("h", 1:5), qaccver = c("A", "B", "C", "D"
   qend = c(300, 200, 40, 500, 30), sstart = c(10, 300, 60, 500, 80),
   send = c(200, 100, 60, 900, 90), pident = c(80, 90, 95, 100, 90))
 base <- ggchord(s[1:4, ], h, validate = "none") + geom_seq() + geom_link_ribbon() + geom_seq_label()
-p <- base + coord_radial_synteny()
+p <- base + coord_spokes()
 e <- fronts(p)
 stopifnot(setequal(e$radial_endpoints$source_row, 1:4),
   identical(e$connection_report$reason[5], "non_adjacent"))
 # No D-A HSP => no fake closure; N=2 never duplicates a source row.
-open <- ggchord(s[1:4, ], h[1:3, ], validate = "none") + geom_seq() + geom_link_ribbon() + coord_radial_synteny()
+open <- ggchord(s[1:4, ], h[1:3, ], validate = "none") + geom_seq() + geom_link_ribbon() + coord_spokes()
 stopifnot(nrow(fronts(open)$radial_endpoints) == 3L)
-two <- ggchord(s[1:2, ], h[1, ], validate = "none") + geom_seq() + geom_link_ribbon() + coord_radial_synteny()
+two <- ggchord(s[1:2, ], h[1, ], validate = "none") + geom_seq() + geom_link_ribbon() + coord_spokes()
 stopifnot(nrow(fronts(two)$radial_endpoints) == 1L)
 for (n in c(3, 5)) {
   keep <- h$qaccver %in% s$accver[seq_len(n)] & h$saccver %in% s$accver[seq_len(n)]
   roundtrip(ggchord(s[seq_len(n), ], h[keep, ], validate = "none") + geom_seq() +
-    geom_link_ribbon() + coord_radial_synteny(start_angle = 25, clockwise = FALSE))
+    geom_link_ribbon() + coord_spokes(start_angle = 25, clockwise = FALSE))
 }
 # No geometry or hidden routing creates extra HSP observations.
 all_pairs <- ggchord(s[1:4, ], h, validate = "none") + geom_seq(seq_orientation = c(A=-1,B=1,C=-1,D=1), length_mode = "equal") +
-  geom_link_ribbon(adjacent_only = FALSE) + coord_radial_synteny()
+  geom_link_ribbon(adjacent_only = FALSE) + coord_spokes()
 stopifnot(nrow(fronts(all_pairs)$radial_endpoints) == 5L)
 roundtrip(all_pairs)
 # Full endpoint widths and reverse twist survive, default paths miss the hole.
@@ -94,7 +94,7 @@ rep <- ggchord(s[1:2, ], h[1, ], feature_data = f, validate = "none") +
   geom_link_ribbon(between = c("A1", "B")) + geom_feature(position = position_strand()) +
   geom_feature_label(label_orientation = "horizontal") +
   geom_track(data = events, geom = "bar", track = position_track("count", width = .1)) +
-  coord_radial_synteny()
+  coord_spokes()
 er <- fronts(rep); roundtrip(rep)
 stopifnot(nrow(er$instance_routing) == 1L, er$instance_routing$q_instance == "A1")
 stat <- get_chord_layout(rep)$track_statistics
@@ -102,24 +102,24 @@ stopifnot(length(stat) == 1L, all(tapply(stat[[1]]$y, stat[[1]]$accver, sum) == 
   length(unique(unlist(stat[[1]]$source_rows))) == 3L)
 # Focused origins and boundary rendering remain distinct from one-based positions.
 focused <- focus_ggchord_data(s[1:2, ], h[1, ], loci = data.frame(accver = c("A", "B"), start = c(20, 10), end = c(900, 500)))
-fp <- ggchord(focused$seq_data, focused$ribbon_data, validate = "none") + geom_seq(seq_orientation = -1) + geom_link_ribbon() + coord_radial_synteny()
+fp <- ggchord(focused$seq_data, focused$ribbon_data, validate = "none") + geom_seq(seq_orientation = -1) + geom_link_ribbon() + coord_spokes()
 m <- map_ggchord_position(fp, "A", 100, source = TRUE)
 stopifnot(abs(map_ggchord_position(fp, "A", m[c("x", "y")], source = TRUE, inverse = TRUE)$position - 100) < 1e-7)
-fail(ggplot_build(ggchord(s[1, ]) + geom_seq() + coord_radial_synteny()), "at least two")
+fail(ggplot_build(ggchord(s[1, ]) + geom_seq() + coord_spokes()), "at least two")
 fail(ggplot_build(ggchord(s[1:2, ], h[1, ], validate = "none") +
-  geom_seq(seq_order = c(A1="A", B="B", A2="A")) + geom_link_ribbon() + coord_radial_synteny()), "ambiguous")
-fail(base + coord_radial_synteny() + geom_link_ribbon(link_branch="query"), "shared branches")
+  geom_seq(seq_order = c(A1="A", B="B", A2="A")) + geom_link_ribbon() + coord_spokes()), "ambiguous")
+fail(base + coord_spokes() + geom_link_ribbon(link_branch="query"), "shared branches")
 # Stable IDs require authorization even without repeated sequence instances.
 fail(get_chord_layout(ggchord(s[1:2, ], h[1, ], validate="none") + geom_seq() + geom_link_ribbon() +
-  geom_link_ribbon() + coord_radial_synteny()), "allow_repeated")
+  geom_link_ribbon() + coord_spokes()), "allow_repeated")
 # A no-HSP plot still builds with a physical band; no empty ribbon scale.
 blank <- ggchord(s[1:2, ]) + geom_seq() + geom_track(data=events, geom="bar",
   track=position_track("empty-relations", width=grid::unit(3,"mm"))) +
-  coord_radial_synteny(start_angle=35, ratio=1.4)
+  coord_spokes(start_angle=35, ratio=1.4)
 invisible(ggplot_gtable(ggplot_build(blank)))
-fail(base + coord_radial_synteny() + geom_seq_scale(), "shared straight scale bars")
+fail(base + coord_spokes() + geom_seq_scale(), "shared straight scale bars")
 # Ribbon aggregation remains source-local before radial reconstruction.
 aggregated <- ggchord(s[1:2, ], h[1, ], validate="none") + geom_seq() +
-  stat_ribbon_density(bins=5, weight="count") + coord_radial_synteny()
+  stat_ribbon_density(bins=5, weight="count") + coord_spokes()
 roundtrip(aggregated)
 message("Synthetic cyclic topology, full fronts, repeated instances, Track statistics, focus and errors passed")

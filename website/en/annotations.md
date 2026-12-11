@@ -25,3 +25,5 @@ Read the unlabelled middle shape as a quick check. It still occupies its origina
 Use `layout_label_fixed()` for a known offset. Here `layout_label_repel()` puts the two names in columns outside the circle. Follow each leader to its feature. The label layer controls the `leader` setting and line style. Compare the same choices at publication size on the [dense map](circular-density.md).
 
 Next, [add a quantitative ring](tracks.md) to the same reference.
+
+To choose or customize the outline, see [Feature Shapes](feature-shapes.md).

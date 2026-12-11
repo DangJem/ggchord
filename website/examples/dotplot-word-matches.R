@@ -6,17 +6,12 @@ library(dplyr)
 records <- sequence_detail_example$aligned_strings |>
   slice_head(n = 2) |>
   mutate(sequence = gsub("[-.]", "", sequence), length = nchar(sequence))
-word_starts <- function(sequence, k) {
-  pos <- seq_len(nchar(sequence) - k + 1L)
-  data.frame(pos, word = substring(sequence, pos, pos + k - 1L))
-}
 
-k <- 5L
-query <- word_starts(records$sequence[1], k) |> rename(qpos = pos)
-subject <- word_starts(records$sequence[2], k) |> rename(spos = pos)
-matches <- inner_join(query, subject, by = "word", relationship = "many-to-many") |>
-  mutate(qaccver = records$accver[1], saccver = records$accver[2],
-    first_letter = substr(word, 1L, 1L))
+matches <- find_kmer_matches(
+  query = slice(records, 1), subject = slice(records, 2),
+  k = 5, strand = "forward"
+) |>
+  mutate(first_letter = substr(word, 1L, 1L))
 
 ggchord(select(records, accver, length)) +
   geom_dotplot_point(aes(colour = first_letter), data = matches, shape = 16, size = 0.72, alpha = 0.78) +

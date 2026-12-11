@@ -2,94 +2,79 @@
   "description": "Find a function by name or choose what you want to draw, arrange or read. Each family page collects its related functions, their arguments and runnable examples.",
   "groups": {
     "construct": {
-      "title": "Plot construction, mappings and layer identity",
-      "intro": "Start a plot from its reference data, map observations to visual properties and name layers that other components will use."
-    },
-    "coord": {
-      "title": "Coordinate projections",
-      "intro": "Choose a coordinate projection for the plot. Each entry has its own layout contract, arguments and runnable example."
-    },
-    "facet": {
-      "title": "Native faceting",
-      "intro": "Repeat one grammar across groups with the native ggplot2 facets."
-    },
-    "layout": {
-      "title": "Reference, track and annotation layouts",
-      "intro": "Set sequence order and windows, arrange Dotplot axes, place track bands or choose how annotations share space in a view."
-    },
-    "geom": {
-      "title": "Drawing layers",
-      "intro": "Choose the marks from the information in a row of data. A base on a backbone, two positions on dotplot axes and a letter in an alignment column each have a different location.",
+      "title": "Build plots and choose views",
+      "intro": "Start a plot, map observations, and choose its coordinate projection and facets.",
       "sections": {
-        "sequence": "On a sequence backbone",
-        "features": "Feature intervals, sites and their labels",
-        "links": "Connections between references",
-        "dotplot": "Positions on two axes",
-        "alignment": "Columns of aligned letters",
-        "tracks": "Numerical tracks"
+        "plot": "Construction, mapping and layer identity",
+        "projections": "Coordinate projections",
+        "facets": "Facets"
       }
     },
-    "annotation": {
-      "title": "Reference annotations",
-      "intro": "Explain actual source distances with a scale bar."
+    "layout": {
+      "title": "Layouts, positions and labels",
+      "intro": "Arrange references and tracks, place labels, and adjust feature, site and link positions.",
+      "sections": {
+        "arrangement": "Sequence, track and annotation layout",
+        "labels": "Label layout",
+        "positions": "Feature, site and link positions"
+      }
     },
-    "label_layout": {
-      "title": "Label placement",
-      "intro": "Place text at its anchor or let the label move to avoid overlaps. On circular maps, choose the label region and the arrangement of exterior labels."
-    },
-    "position": {
-      "title": "Feature, site and link positions",
-      "intro": "Place or stack feature bodies, follow an anchor layer, separate site symbols or adjust the two ends of a link."
-    },
-    "stat": {
-      "title": "Statistics",
-      "intro": "Compute coverage in source windows or summarize interval relationships.",
-      "shortcut_title": "Interval ribbon statistics"
+    "geom": {
+      "title": "Drawing layers and statistics",
+      "intro": "Choose shared marks for paths, features, relationships and tracks, or layers specific to Dotplot or Grid.",
+      "sections": {
+        "sequence": "Sequence backbones and residue annotations",
+        "features": "Shared features, sites and labels",
+        "links": "Sequence relationships and links",
+        "dotplot": "Dotplot layers",
+        "alignment": "Character alignment grids",
+        "tracks": "Shared track layers",
+        "annotations": "Reference annotations",
+        "statistics": "Coverage and relationship statistics"
+      },
+      "section_links": {
+        "alignment": "Pair residues within a row with"
+      }
     },
     "scale": {
-      "title": "Scales and colour palettes",
-      "intro": "Use a scale to map values and draw a guide. A palette returns colour values you can inspect or pass to your own scale.",
+      "title": "Scales, legends and axes",
+      "intro": "Control data mappings, colour palettes, visual legends and position axes.",
       "sections": {
         "scope": "Sharing or separating scales",
-        "axes": "Positions and numerical ranges",
+        "axes": "Position scales and guides",
         "mapping": "Map data to colours",
         "palettes": "Inspect or reuse colour values"
       }
     },
-    "guide": {
-      "title": "Local axis guides",
-      "intro": "Place sequence and track axes. See the scale references for shared and scoped visual legends."
-    },
     "theme": {
-      "title": "Shared appearance",
-      "intro": "Set fonts, backgrounds and other non-data appearance."
+      "title": "Themes and appearance",
+      "intro": "Set text, backgrounds and other non-data appearance."
     },
     "data": {
-      "title": "Adapt, validate and transform data",
-      "intro": "Prepare reference and observation tables, inspect validation reports, trace records through link aggregation and project features between coordinate systems.",
+      "title": "Data preparation and readers",
+      "intro": "Read inputs, validate and adapt tables, and compute summaries or project annotations before plotting.",
       "sections": {
+        "read": "File readers",
         "input": "Prepare and check inputs",
         "select": "Select links or sequence windows",
         "annotations": "Look up sequence annotations",
-        "project": "Translate and project coordinates"
+        "project": "Translate and project coordinates",
+        "alignment": "Alignment registration and position lookup"
       }
     },
-    "read": {
-      "title": "File readers",
-      "intro": "Read existing records and keep their coordinate conventions and provenance."
-    },
     "composition": {
-      "title": "Compose independent views",
-      "intro": "Arrange views, connect observed points or intervals between them, and add source-aligned feature or residue details."
+      "title": "Multi-view composition",
+      "intro": "Arrange Fusion views, connect their observations and show magnified source regions."
     },
-    "alignment": {
-      "title": "Alignment source coordinates",
-      "intro": "Register a displayed alignment and look up its corresponding source positions.",
-      "shortcut_title": "Read, draw and inspect an alignment"
+    "diagnostics": {
+      "title": "Position queries and diagnostics",
+      "intro": "Measure a layout, look up displayed coordinates or inspect the geometry and source records.",
+      "shortcut_title": "Look up an alignment position"
     },
     "output": {
-      "title": "Export, query and preview",
-      "intro": "Inspect source, mapped, statistic, position and geometry results. Query a displayed instance or measure a plot at its intended output size."
+      "title": "Preview and output",
+      "intro": "Preview a plot at its intended output size or export its computed layout.",
+      "shortcut_title": "Export computed tables"
     }
   },
   "topics": {
@@ -111,7 +96,7 @@
         }
       ],
       "value": "An editable plot. A reference table starts a sequence plot; a compact alignment or its cell table starts a character grid registered to source positions.",
-      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nWith a reference table the default view is a chord diagram. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nFor aligned characters, give the named gapped strings to `as_ggchord_alignment()`. Passing the object or a window of it to `ggchord()` selects `coord_alignment()` and registers the original source positions for Fusion. Add `geom_alignment()` to draw the letters, or use `alignment_cells()` when a separate annotation needs individual positions. For letters along a sequence path, give `geom_residue(data = ...)` its own observations.",
+      "details": "Supply the complete reference in `ggchord(data = ...)` or in a backbone layer added to an empty plot. With a plot-level reference, a backbone can draw any consistent subset. When several backbone layers declare the reference on an empty plot, their complete tables must agree. An observation layer can supply its own data. When it inherits data, it reads the table passed to `ggchord(data = ...)`. A backbone declaration supplies the coordinate reference without changing the plot-level data.\n\nAn empty call and a sequence reference table with `accver` and `length` start with `coord_chord()`. Passing an alignment object or a grid cell table from `as_ggchord_grid()` starts with `coord_grid()`. The constructor makes this choice before layers are added. Reference IDs are ordered by `accver` unless a layout supplies an order. Add `layout_sequences(order = ...)` to set the sequence order on a path, or `layout_dotplot()` to arrange the two axes of a Dotplot.\n\nOrdinary visual scales train across layers by aesthetic. Layer IDs identify layers for binding and export. Use `scale_for()` to train a scale on selected layers or tracks and `scales_ggchord()` to select the traditional palettes.\n\nFor aligned characters, give the named gapped strings to `as_ggchord_alignment()`. Passing the object or a window of it to `ggchord()` selects `coord_grid()` and registers the original source positions for Fusion. Add `geom_grid()` to draw the letters, or use `alignment_cells()` when a separate annotation needs individual positions. For letters along a sequence path, give `geom_residue(data = ...)` its own observations.",
       "errors": "Conflicting reference lengths, units or topology are errors. A graph without a complete reference cannot infer lengths from feature or link positions.",
       "roles": [],
       "example_setup": "Print the reference row, then pass that table to `ggchord()`. The sequence layer draws the backbone and the circular coordinate places the first and last positions next to each other."
@@ -271,7 +256,7 @@
       "roles": [],
       "example_setup": "Find 20–45 bp on A and 10–35 bp on B. Each ribbon end now lies along a straight axis, so you can compare its limits against the ticks."
     },
-    "coord_radial_synteny": {
+    "coord_spokes": {
       "title": "Draw synteny along radial sequence paths",
       "intro": "Arrange reference sequences as spokes radiating from a central opening. Each spoke represents one sequence. To read a ribbon, locate its two ends on their respective spokes and read the interval bounds from each sequence’s position ticks.",
       "arguments": [
@@ -286,6 +271,10 @@
         {
           "format": "numeric(2) / NULL",
           "description": "Two increasing finite limits per axis or `NULL` for automatic limits. Limits change the viewport in projected coordinates. Select source intervals in the layout or the input data."
+        },
+        {
+          "format": "R argument",
+          "description": "Optional increasing pairs of view limits."
         },
         {
           "format": "logical",
@@ -372,14 +361,10 @@
       "roles": [],
       "example_setup": "The two records in `hits` place the query intervals on sequence A and the subject intervals on sequence B. Both query strands are positive. The second subject strand is negative, so its line slopes down on these axes."
     },
-    "coord_alignment": {
-      "title": "Arrange aligned rows and columns",
-      "intro": "Use one sequence per row and one cell per alignment column. Every alignment layer shares its row breaks and cell proportions.",
+    "coord_grid": {
+      "title": "Project sequence rows and discrete residue columns",
+      "intro": "Columns of an existing alignment include observed gaps. Ordinary sequences\nkeep their own lengths. Set row order and wrapping with layout_grid().",
       "arguments": [
-        {
-          "format": "positive integer / NULL",
-          "description": "Maximum columns per displayed line. NULL keeps each sequence on one line."
-        },
         {
           "format": "positive number / NULL",
           "description": "Physical row height divided by column width. At 1 each cell is square. NULL lets the panel use the available width and height."
@@ -387,6 +372,10 @@
         {
           "format": "numeric pair / NULL",
           "description": "Display limits along the two axes. NULL lets the scales determine the limits."
+        },
+        {
+          "format": "R argument",
+          "description": "Optional visible ranges in projected cell units."
         },
         {
           "format": "logical",
@@ -398,7 +387,7 @@
         }
       ],
       "value": "A ggchord coordinate system for an alignment grid.",
-      "details": "The default grid uses square cells. A gap takes one column but has no source position. Wrapping changes where a cell appears on the page while preserving its original column and source position for queries. Use this coordinate with an aligned table and `geom_alignment()`.\n\nThe horizontal axis marks the first and last visible columns and chooses intermediate ticks from the span. Wrapping counts display columns from 1 on each line. For a single source-backed window you can label these columns with their original base positions. Set your own ticks with `scale_x_continuous(breaks = ...)`.",
+      "details": "Columns of an existing alignment include observed gaps. Ordinary sequences\nkeep their own lengths. Set row order and wrapping with layout_grid().",
       "errors": "Use a positive whole number for the line width and a positive number or NULL for the ratio.",
       "roles": [],
       "example_setup": "Compare a two-column wrap with a grid stretched to fill the panel."
@@ -955,6 +944,10 @@
         {
           "format": "auto_id() / character(1) / NULL / NA",
           "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
+        },
+        {
+          "format": "R argument",
+          "description": "Interpret positions in the source sequence (\"source\") or directly in grid columns (\"column\"). The default \"auto\" uses source positions on paths. Grid tables must declare a single space or set this argument explicitly. A gap has no source position."
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
@@ -1624,8 +1617,8 @@
       "example_setup": ""
     },
     "geom_link_line": {
-      "title": "Connect two source points",
-      "intro": "Connect one observed position on a query sequence to one on its partner. In the example, `qaccver = \"A\"` and `qpos = 30` locate the first point. The other pair of fields, `saccver = \"B\"` and `spos = 45`, locates the second. Each row of `points` supplies both ends of one line.",
+      "title": "Connect two positions",
+      "intro": "Draw a link between two positions. Each record identifies both ends with `qaccver` and `qpos` for the query and `saccver` and `spos` for the subject. Use the route and coordinate system to choose how the two ends are joined.",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -1649,7 +1642,7 @@
         },
         {
           "format": "character(1)",
-          "description": "Choose curved or straight routes, or a shared corridor where supported."
+          "description": "Choose curved or straight routes, or a shared corridor where supported. Use `\"arc\"` for a grid row. Straight and curved routes connect different Grid rows."
         },
         {
           "format": "named arguments",
@@ -1670,18 +1663,30 @@
         {
           "format": "auto_id() / character(1) / NULL / NA",
           "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Required in a character grid. Specify `\"column\"` for original grid column IDs or `\"source\"` for original sequence positions. Leave NULL for sequence paths and Fusion."
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use `qaccver/qpos` and `saccver/spos` for the endpoints. Curved and straight paths retain the exact point origins. A shared route uses a physical corridor and retains the source members.\n\nOn a curved collinear link that spans intervening rows, a positive bulge sets the outer clearance as a fraction of the longest visible backbone. A radial outer route clears intervening spoke tips.\n\nOn Fusion, supply an explicit relationship table. Optional q/s panel paths, instances, and named facet selectors must resolve each endpoint to one leaf. Use identity Stat and Position, and curve or straight routing.",
-      "errors": "Interval-only input needs an explicit choice of representative point. Unknown references, invalid endpoints and unsupported route options are errors.",
+      "details": "Use `qaccver/qpos` and `saccver/spos` for the endpoints. Curved and straight paths retain the exact point origins. A shared route uses a physical corridor and retains the source members.\n\nOn a curved collinear link that spans intervening rows, a positive bulge sets the outer clearance as a fraction of the longest visible backbone. A radial outer route clears intervening spoke tips.\n\nOn Fusion, supply an explicit relationship table. Optional q/s panel paths, instances, and named facet selectors must resolve each endpoint to one leaf. Use identity Stat and Position, and curve or straight routing. A link meets a registered Grid cell at the edge facing the other endpoint.\n\nIn `coord_grid()`, use `\"straight\"` or `\"curve\"` to join the facing edges of cells on different rows. Linked adjacent rows get a visible gap when needed. Supply `space = \"source\"` for original positions or `space = \"column\"` for original column IDs. Both endpoints must be visible in a single panel and the same wrapped block. Use identity Stat and Position. Use `route = \"arc\"` for a pair on one row. Both row IDs are required. Arcs can cross and each record draws a separate path.\n\nA shared corridor can join links with the same query origin and compatible styles without aggregating their source records. Circular maps use supported same-reference routes on their one sequence.\n\n| View | Point links | Interval ribbons |\n| --- | --- | --- |\n| Chord and Collinear | Curved, straight or shared routes | Curved, straight or shared routes. Use a curve to connect two intervals on the same Collinear row. |\n| Spokes and Sankey | Curved or straight routes | Curved or straight routes |\n| Character Grid | Straight or curved links between rows, or arcs within a row. Endpoints share one wrapped block. | Between two rows in the same wrapped block. Supply `space = \"source\"` or `\"column\"`. |\n| Fusion | Straight or curved route on the composition, with a unique panel or instance at each end | Straight or curved route on the composition, with two visible source intervals |\n| Dotplot | [geom_dotplot_point()](geom_dotplot_point.html) marks a pair of coordinates on its two axes. | [geom_dotplot_segment()](geom_dotplot_segment.html) represents a pair of alignment intervals on the two axes. |",
+      "errors": "Interval-only input needs an explicit choice of representative point. Unknown references, invalid endpoints and unsupported route options are errors.\n\nGrid arcs cannot connect different rows or two visible endpoints in different wrapped blocks.\n\nA cross-row Grid link raises an error if an endpoint is missing, hidden by a row or column selection, clipped by coordinate limits, or in another wrapped block.",
       "roles": [
-        "Query and subject reference identities.",
-        "One-based query and subject positions.",
+        "Query and subject reference IDs. In Grid these are displayed row IDs, equal for an arc and distinct for a straight or curved route.",
+        "One-based query and subject positions. In Grid, `space` defines how to read these positions.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Observation grouping within the reference and panel."
       ],
-      "example_setup": "The row pairs position 30 on A with position 45 on B. Follow the line to its two points; an interval match would also need a start and an end on each reference."
+      "example_setup": "The examples cover a curved link, a straight link with endpoint offsets, a shared corridor, Grid arcs and cross-row links, and a point connection across Fusion panels.",
+      "example_steps": [
+        "Connect A position 30 to B position 45 with the default curved route.",
+        "Use a straight route on parallel rows. Offset the query and subject ends independently along their local normals.",
+        "Send three links from the same query point through one shared corridor. The links still represent three records.",
+        "Read the teal arc from source positions 1 to 3 on A. The gap makes source position 3 land in column 4. Read the brown arc from columns 2 to 5 on B.",
+        "The straight line joins source position 3 on A to source position 2 on B. The curve in the second block joins original column 7 on A to original column 10 on B. Both lines meet the facing tile edges.",
+        "Place the registered Grid below the backbone so the curve can approach the tile for source position 10 from above."
+      ]
     },
     "geom_link_ribbon": {
       "title": "Connect two closed source intervals",
@@ -1746,11 +1751,15 @@
         {
           "format": "numeric(1)",
           "description": "Smoothing strength for avoid = \"smooth\", from 0 to 1. Lower values follow the outline more closely. Higher values broaden transitions around obstacles."
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "In Grid, use `\"source\"` for original sequence positions or `\"column\"` for original grid column IDs. Leave NULL on reference paths and the Fusion root."
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use query and subject endpoints with explicit direction evidence. A one-residue interval has its full front. Self-links and nonadjacent links are preserved when supported. Endpoint fills, shared routes and optional tips are visual controls.\n\nOn a curved collinear link that spans intervening rows, a positive bulge sets the outer clearance as a fraction of the longest visible backbone. A radial outer route clears intervening spoke tips.\n\nRibbon clearance and obstacle avoidance adjust the drawn fronts while preserving the source intervals.\n\nOn Fusion, supply an explicit relationship table. Optional q/s panel paths, instances, and named facet selectors must resolve each endpoint to one leaf. Use identity Stat and Position, and curve or straight routing.",
-      "errors": "Unknown references and invalid interval endpoints are rejected. Route controls and direction evidence must be compatible with the selected geometry.",
+      "details": "Use query and subject endpoints with explicit direction evidence. A one-residue interval has its full front. Self-links and nonadjacent links are preserved when supported. Endpoint fills, shared routes and optional tips are visual controls.\n\nOn a curved collinear link that spans intervening rows, a positive bulge sets the outer clearance as a fraction of the longest visible backbone. A radial outer route clears intervening spoke tips.\n\nRibbon clearance and obstacle avoidance adjust the drawn fronts while preserving the source intervals.\n\nOn Fusion, supply an explicit relationship table. Optional q/s panel paths, instances, and named facet selectors must resolve each endpoint to one leaf. Use identity Stat and Position, and curve or straight routing.\n\nIn one Grid panel, set `space` and identify two distinct displayed rows with `qaccver` and `saccver`. A front reaches the outer edges of the first and last cells, including interior alignment gaps. Both complete intervals must occupy consecutive columns in the same wrapped block. Displaying those columns in reverse order also works. Use identity Stat and Position and a straight or curved route. Grid reserves enough space for adjacent linked rows and uses the endpoint clearances from `gap`.\n\nIn Fusion, add the ribbon to the composition and use a Grid leaf with registered original positions. The complete source interval must resolve to one displayed row in one wrapped block. The front meets the facing edge of the cells and includes any interior alignment gaps.",
+      "errors": "Unknown references and invalid interval endpoints are rejected. Route controls and direction evidence must be compatible with the selected geometry.\n\nGrid reports an error when a row, an interval cell or its outer edge is hidden, or when an interval or a connection crosses a wrapped block. Grid routes accept no shared corridor, explicit bulge, obstacle avoidance or decorative tips.",
       "roles": [
         "Reference identities that locate source observations.",
         "Direction evidence from the query and subject strands, or an explicit relative direction.",
@@ -1758,7 +1767,15 @@
         "Fill at the two endpoint fronts.",
         "Observation grouping within the reference and panel."
       ],
-      "example_setup": ""
+      "example_setup": "",
+      "example_steps": [
+        "Draw the default curved ribbon between closed intervals on two references.",
+        "Draw an opposite-strand ribbon with two endpoint colours and a subject tip. The named shared scale makes one legend with a key for each end.",
+        "Join two distinct intervals on a single Collinear row with a curved ribbon.",
+        "Draw two ribbons with the same query interval through a shared corridor. Both subject intervals remain distinct.",
+        "The teal ribbon uses source positions in the first block. A positions 2–3 include a gap and cover columns 2–4. The brown ribbon uses column IDs in the second block.",
+        "In vertically arranged Fusion panels, the ribbon connects A positions 20–45 to C positions 8–10. The smaller Grid view meets the ribbon on its facing cell edge and retains the internal gap."
+      ]
     },
     "geom_dotplot_segment": {
       "title": "Draw HSP segments on a Dotplot",
@@ -2078,8 +2095,8 @@
       "example_setup": "Sixteen observed letters come from a named DNA sequence."
     },
     "geom_residue_tile": {
-      "title": "Colour individual positions on a sequence",
-      "intro": "Draw observations from a separate residue table on the reference paths. Supply the name and length of each reference to `ggchord()`, then add `geom_seq()` and the residue layer.",
+      "title": "Draw one colour tile per observed residue along a sequence backbone",
+      "intro": "Draw one filled tile at each supplied residue position. Tiles follow the sequence path and can show composition even when there is little room for letters.",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -2154,7 +2171,7 @@
         }
       ],
       "value": "A ggplot2 layer positioned on ggchord sequence paths.",
-      "details": "Each letter occupies its source position on every visible instance of its reference. Limit the residue table to the positions you want to show. An optional `instance_id` selects a particular displayed copy.",
+      "details": "This is shorthand for `geom_residue(representation = \"tile\")`. Tiles follow the backbone, forming bands on curved paths. Fill maps to the observed letter by default. Supply only the positions to show, or use `instance_id` to select a displayed copy.",
       "errors": "Supply one observed letter per position and copy. The five backbone coordinate systems locate these positions. A dot plot requires a position on each of its two axes.",
       "roles": [
         "The chosen coordinate system projects `accver` and `pos` onto the backbone.",
@@ -2165,7 +2182,7 @@
       ],
       "example_setup": "Sixteen observed letters come from a named DNA sequence."
     },
-    "geom_alignment": {
+    "geom_grid": {
       "title": "Draw aligned letters in a grid",
       "intro": "Give the alignment object to `ggchord()` and add this layer to compare letters and gaps across records. Choose a reference row to make differences easier to spot.",
       "arguments": [
@@ -2257,8 +2274,8 @@
         }
       ],
       "value": "A ggplot2 layer drawing aligned letters or tiles.",
-      "details": "In AC-G the third alignment column contains a gap. The G in column four is the third source base. The alignment coordinate system keeps the rows in register, including when they wrap. For a complete forward fragment, provide `accver`, `col`, `letter` and `alphabet`. Source positions are counted over nongap letters. Keep `pos` when selecting a window or registering a genomic source. Add `geom_alignment_conservation()` to compare the most frequent letter’s fraction across columns. Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.\n\nReference comparisons ignore letter case; colour mappings and source queries continue to use the original letter. Add `geom_alignment_consensus()` for a summary row or `geom_alignment_conservation()` for a column score.",
-      "errors": "Use an already aligned table. With a single reference position and an observed letter, choose the backbone residue layer instead. Set wrapping on `coord_alignment()`.",
+      "details": "Use layout_grid() to wrap rows and scale_seq_discrete() for column labels.\n\nAdd [geom_consensus()](geom_consensus.html) for a consensus row or [geom_logo()](geom_logo.html) for the distribution of standard letters in each column.",
+      "errors": "Use an already aligned table. With a single reference position and an observed letter, choose the backbone residue layer instead. Set wrapping on `coord_grid()`.",
       "roles": [
         "Alignment column and row, taken from `col` and `accver`.",
         "The observed character from `letter`.",
@@ -2267,12 +2284,7 @@
         "Opacity of the marks in a cell, from 0 (transparent) to 1 (opaque).",
         "Colour, physical size, font family, face and line height for visible letters."
       ],
-      "example_setup": "The two aligned DNA strings are named A (`AC-G`) and B (`ACTG`). Compare their third column, then find the G after the gap in A.",
-      "example_steps": [
-        "The gap in A occupies column three and has no source position.",
-        "Compare the two rows in that column and find G in column four.",
-        "Compare B against A. Matches appear as middle dots; T opposite the gap in A remains visible. Both rows wrap after two columns."
-      ]
+      "example_setup": "The two aligned DNA strings are named A (`AC-G`) and B (`ACTG`). Compare their third column, then find the G after the gap in A."
     },
     "geom_track": {
       "title": "Draw measurements or intervals in a band",
@@ -3286,6 +3298,10 @@
           "description": "A standard discrete guide."
         },
         {
+          "format": "R argument",
+          "description": "For DNA and RNA, choose \"default\", \"nucleotide\", \"base_pairing\" or \"purine_pyrimidine\". For AA, choose \"default\", \"chemistry\", \"chemistry2\", \"clustalx_static\" or \"taylor\"."
+        },
+        {
           "format": "Ordinary discrete Scale parameters",
           "description": "Additional options for a discrete fill scale."
         }
@@ -3355,44 +3371,21 @@
         {
           "format": "character(1)",
           "description": "Choose `\"auto\"`, `\"parallel\"`, `\"perpendicular\"` or `\"horizontal\"` for tick text. A numeric `angle` requires `orientation = \"auto\"`."
+        },
+        {
+          "format": "character(1)",
+          "description": "Use `\"local\"` for per-reference axes or `\"shared\"` for one outer axis in a Collinear panel."
+        },
+        {
+          "format": "character(1) / NULL",
+          "description": "Horizontal shared axes use `\"bottom\"` or `\"top\"`. Vertical shared axes use `\"left\"` or `\"right\"`. The default positive side is bottom or left."
         }
       ],
       "value": "A guide for `scale_seq_continuous()`.",
-      "details": "Use a guide to select where the sequence position scale is explained. Breaks and labels are supplied through the position scale; appearance is controlled by theme elements.\n\nWhen adjacent sequence endpoints meet, automatic overlap checking repositions their tick labels while keeping the ticks at the original positions.\n\nOn a curved Sankey path, automatic labels follow the visible tangent. Tick marks extend perpendicular to the path on the selected side, including at the sequence endpoints.",
-      "errors": "Select known reference or instance identities and options compatible with the axis.",
+      "details": "Use a guide to select where the sequence position scale is explained. Breaks and labels are supplied through the position scale; appearance is controlled by theme elements.\n\nWhen adjacent sequence endpoints meet, automatic overlap checking repositions their tick labels while keeping the ticks at the original positions.\n\nOn a curved Sankey path, automatic labels follow the visible tangent. Tick marks extend perpendicular to the path on the selected side, including at the sequence endpoints.\n\nUse a shared axis when the straight references have the same projected origin, direction and coordinate ratio. The longest reference determines the range. Supply one set of breaks and labels in the scale, and use the existing guide gap, angle and theme for styling.",
+      "errors": "Select known reference or instance identities and options compatible with the axis.\n\nShared axes require compatible Collinear paths and one common scale specification.",
       "roles": [],
-      "example_setup": "First read the ticks on A. B still has a backbone and an arrow, but no ticks. In the second plot both backbones remain visible after the sequence guide is hidden."
-    },
-    "guide_track_axis": {
-      "title": "Explain measurement height on a track",
-      "intro": "Explain measurement height on a track.",
-      "arguments": [
-        {
-          "format": "character",
-          "description": "Display start or end of the reference path."
-        },
-        {
-          "format": "selection vector/list / NULL",
-          "description": "Source accessions, or a list of source and instance IDs."
-        },
-        {
-          "format": "finite degrees / waiver",
-          "description": "Tick label angle or the default waiver."
-        },
-        {
-          "format": "logical",
-          "description": "Hide overlapping tick labels."
-        },
-        {
-          "format": "theme object / NULL",
-          "description": "Optional local axis theme."
-        }
-      ],
-      "value": "A guide for `scale_y_continuous()`.",
-      "details": "Set the guide on the band's native `scale_y_*()`, or set it on that scale within `scale_for()` for named tracks. The scale supplies limits, breaks, units and title. The guide places them on the reference path and the theme sets their appearance. Change band dimensions with `layout_track()`.\n\nA native `guide_axis()` can set text angle, overlap, local theme, a text title, minor ticks and axis caps on the projected local axis. Use the track-specific helper to choose a reference or a path endpoint.",
-      "errors": "The guide needs a numerical track domain. An interval-only band cannot train it.\n\nThe local projection rejects `n.dodge`, `order`, ordinary panel `position` and mathematical-expression titles.",
-      "roles": [],
-      "example_setup": "Read the signal height from a value axis placed at the end of the track."
+      "example_setup": "First read the ticks on A. B still has a backbone and an arrow, but no ticks. In the second plot both backbones remain visible after the sequence guide is hidden. The last plot uses one shared, styled axis above both rows."
     },
     "theme_ggchord": {
       "title": "Set the shared appearance of a plot",
@@ -4344,7 +4337,7 @@
           "description": "`\"error\"` (default) rejects ambiguous codons; `\"solve\"` uses Biostrings to resolve them, emitting X when not uniquely resolvable."
         }
       ],
-      "value": "The result contains `models`, `nucleotides`, `residues` and `report`. The model records its coding and protein strings. The nucleotide table links each base to its genomic reference, position and codon. In the residue table each codon retains its genomic positions and segment members in transcription order. The CDS feature ID identifies the protein. Both character tables can be drawn with `geom_alignment()`. The provenance retains the input sequences and CDS map.",
+      "value": "The result contains `models`, `nucleotides`, `residues` and `report`. The model records its coding and protein strings. The nucleotide table links each base to its genomic reference, position and codon. In the residue table each codon retains its genomic positions and segment members in transcription order. The CDS feature ID identifies the protein. Both character tables can be drawn with `geom_grid()`. The provenance retains the input sequences and CDS map.",
       "details": "Extract coding residues by model, phase and strand, then translate using the selected genetic code. Keep the source positions for codons and residues.",
       "errors": "",
       "roles": [],
@@ -4873,7 +4866,7 @@
       "arguments": [
         {
           "format": "ordinary Cartesian ggplot",
-          "description": "A single-panel ggplot with a `geom_alignment()` layer. The horizontal position uses the alignment column and the vertical position the sequence row."
+          "description": "A single-panel ggplot with a `geom_grid()` layer. The horizontal position uses the alignment column and the vertical position the sequence row."
         },
         {
           "format": "alignment object / cell table",
@@ -4881,7 +4874,7 @@
         }
       ],
       "value": "The ordinary editable plot with a source registration suitable for `ggchord_fusion()`. Select a display instance if several alignment rows represent the same source interval. Registrations assert supplied provenance; source_verified is not an independent biological validation. Exported source layouts retain data.",
-      "details": "Use `coord_alignment()` for a character grid. An ordinary ggplot with a single Cartesian panel can be registered when it uses alignment columns on a continuous identity or reverse x scale and sequence IDs on a discrete y scale. All registered cell centres must be visible. Connecting an interval in Fusion also needs its outer cell edges.\n\nThe map holds one character per sequence and alignment column. A gap occupies a column and has no source position. Fusion rechecks the visible cells after edits. Split an interval at a wrap or a splice if no single displayed row contains it. Without explicit source metadata the positions are fragment-local. Supply a source identity, first source position and strand before linking to a complete reference.",
+      "details": "Use `coord_grid()` for a character grid. An ordinary ggplot with a single Cartesian panel can be registered when it uses alignment columns on a continuous identity or reverse x scale and sequence IDs on a discrete y scale. All registered cell centres must be visible. Connecting an interval in Fusion also needs its outer cell edges.\n\nThe map holds one character per sequence and alignment column. A gap occupies a column and has no source position. Fusion rechecks the visible cells after edits. Split an interval at a wrap or a splice if no single displayed row contains it. Without explicit source metadata the positions are fragment-local. Supply a source identity, first source position and strand before linking to a complete reference.",
       "errors": "The displayed cells, coordinates and wrap rules must agree with the declared character map.",
       "roles": [],
       "example_setup": "Keep the alignment table alongside the plot. The registration makes its column-to-residue information available to later position queries.",
@@ -5312,6 +5305,18 @@
         {
           "format": "nonnegative mm or absolute unit",
           "description": "Gap from the previous band or reference. Defaults to 1 mm."
+        },
+        {
+          "format": "R argument",
+          "description": "Attach the local value axis to the displayed \"start\" (the default), \"end\" or \"both\" ends. Coincident ends share one axis. For column tracks these ends are left and right, for row tracks top and bottom. Each wrapped block uses the same value scale."
+        },
+        {
+          "format": "R argument",
+          "description": "Show the axis for specific source IDs, or supply a list with source and/or instance IDs. The default selects the first trained band. Global grid tracks have no per-sequence axes. Use scale_y_continuous(guide = \"none\") or ggplot2::guide_none() to hide the value axis. Use ggplot2::guide_axis() for its title, tick marks, label angle, overlap handling and local theme."
+        },
+        {
+          "format": "R argument",
+          "description": "Attach a grid column track to the specified row IDs. Each row receives its own band. Select which of their axes to draw separately with axis_sequences. Leave NULL for a global track."
         }
       ],
       "value": "A layout declaration.",
@@ -5382,6 +5387,18 @@
         {
           "format": "nonnegative mm or absolute unit",
           "description": "Gap from the previous band or reference. Defaults to 1 mm."
+        },
+        {
+          "format": "R argument",
+          "description": "Attach the local value axis to the displayed \"start\" (the default), \"end\" or \"both\" ends. Coincident ends share one axis. For column tracks these ends are left and right, for row tracks top and bottom. Each wrapped block uses the same value scale."
+        },
+        {
+          "format": "R argument",
+          "description": "Show the axis for specific source IDs, or supply a list with source and/or instance IDs. The default selects the first trained band. Global grid tracks have no per-sequence axes. Use scale_y_continuous(guide = \"none\") or ggplot2::guide_none() to hide the value axis. Use ggplot2::guide_axis() for its title, tick marks, label angle, overlap handling and local theme."
+        },
+        {
+          "format": "R argument",
+          "description": "Attach a grid column track to the specified row IDs. Each row receives its own band. Select which of their axes to draw separately with axis_sequences. Leave NULL for a global track."
         }
       ],
       "value": "A track layer group.",
@@ -5511,6 +5528,10 @@
         {
           "format": "named colours or NULL",
           "description": "Symbol-specific colour overrides."
+        },
+        {
+          "format": "R argument",
+          "description": "For DNA and RNA, choose \"default\", \"nucleotide\", \"base_pairing\" or \"purine_pyrimidine\". For AA, choose \"default\", \"chemistry\", \"chemistry2\", \"clustalx_static\" or \"taylor\"."
         }
       ],
       "value": "A colour vector.",
@@ -5621,7 +5642,7 @@
       "title": "Configure a feature prototype or preset",
       "intro": "Build a custom outline from the prototype or adjust the parts of a preset for a layer or a shape scale.",
       "value": "An annotation shape specification for `shape` or `scale_shape_manual()`.",
-      "details": "Start with `shape_feature(\"prototype\")` for a flat-ended block. Set the outline with `body_shape`, `head_shape` and `tail_shape`. A preset fixes the outline and lets you adjust its active dimensions and paint. The visible interval sets the total length. The body fills the space between the ends. On directional shapes, the strand determines the head and tail. Legend keys show a representative sample of the same profile.\n\n`arrow` has a shouldered triangular head. On a single-reference circular map, the default head length of a shouldered arrow is 1.4 times the body thickness and its width is 1.6 times that thickness. Short intervals limit the head length. Explicit head dimensions take precedence. `arrow_flush` uses the body width at the head base. `arrow_triangle` uses the full span. `arrow_arc` pairs a thin body with a triangular head. `chevron` pairs a triangular head with a notched tail. `capped_line` has a thin body with two caps. Choose `body_shape = \"line\"`, `head_shape = \"cap\"` and `tail_shape = \"cap\"` to build the same profile from the prototype.\n\nUse `body_shape = \"line\"` and `head_shape = \"circle\"` for a lollipop; use `body_shape = \"none\"` with a circle or diamond head for a point or diamond. A tick or cut body with flat ends gives a normal stroke. For `arrow_flush`, a triangular head with the same width as its block body yields the flush profile.\n\nA flat-ended block also works at a site or a cut boundary. The same specification spans the visible interval, draws a square centred at `pos`, or draws a square on the corresponding side of each known cut boundary. A cut without known boundaries produces no square. The cut legend shows a representative staggered pair. The site and cut layers use their documented glyphs.\n\nThe same lollipop specification places its stem at the visible interval or segment midpoint, at the recorded site `pos`, or at each known cut boundary. Interval stems connect the backbone to the feature track. At a site or cut boundary, the stem extends 1.5 times the layer size. The circle and diamond follow the same anchor rules for their centres. An interval tick marks the visible midpoint; a site tick marks `pos`.\n\nEach part can supply its own fill and outline. A fixed or mapped layer `fill` and `colour` overrides its own channel across all parts. Explicit `NA` hides the corresponding channel. The part fills share an exterior outline, which can have a different colour on each part.",
+      "details": "### Feature shape presets {#feature-shape-presets}\n\n`shape_feature()` starts with a flat-ended block. Use `body_shape`, `head_shape` and `tail_shape` to build an outline, or supply a preset name to start with its three parts. The head and tail follow the strand. A component named `none` is absent.\n\n{{feature-preset-table}}\n\nStart with `shape_feature(\"prototype\")` for a flat-ended block. Set the outline with `body_shape`, `head_shape` and `tail_shape`. A preset fixes the outline and lets you adjust its active dimensions and paint. The visible interval sets the total length. The body fills the space between the ends. On directional shapes, the strand determines the head and tail. Legend keys show a representative sample of the same profile.\n\n`arrow` has a shouldered triangular head. On a single-reference circular map, the default head length of a shouldered arrow is 1.4 times the body thickness and its width is 1.6 times that thickness. Short intervals limit the head length. Explicit head dimensions take precedence. `arrow_flush` uses the body width at the head base. `arrow_triangle` uses the full span. `arrow_arc` pairs a thin body with a triangular head. `chevron` pairs a triangular head with a notched tail. `capped_line` has a thin body with two caps. Choose `body_shape = \"line\"`, `head_shape = \"cap\"` and `tail_shape = \"cap\"` to build the same profile from the prototype.\n\nUse `body_shape = \"line\"` and `head_shape = \"circle\"` for a lollipop; use `body_shape = \"none\"` with a circle or diamond head for a point or diamond. A tick or cut body with flat ends gives a normal stroke. For `arrow_flush`, a triangular head with the same width as its block body yields the flush profile.\n\nA flat-ended block also works at a site or a cut boundary. The same specification spans the visible interval, draws a square centred at `pos`, or draws a square on the corresponding side of each known cut boundary. A cut without known boundaries produces no square. The cut legend shows a representative staggered pair. The site and cut layers use their documented glyphs.\n\nThe same lollipop specification places its stem at the visible interval or segment midpoint, at the recorded site `pos`, or at each known cut boundary. Interval stems connect the backbone to the feature track. At a site or cut boundary, the stem extends 1.5 times the layer size. The circle and diamond follow the same anchor rules for their centres. An interval tick marks the visible midpoint; a site tick marks `pos`.\n\nEach part can supply its own fill and outline. A fixed or mapped layer `fill` and `colour` overrides its own channel across all parts. Explicit `NA` hides the corresponding channel. The part fills share an exterior outline, which can have a different colour on each part.\n\nShort intervals keep the selected shape. If arrow ends do not fit, the default `short_feature = \"shrink\"` shortens them within the visible interval. To mark only the midpoint, explicitly use `geom_feature(shape = \"point\")` or map a category to `\"point\"` with `scale_shape_manual()`. The source table and position export keep both interval endpoints.",
       "errors": "Unknown names, topology settings on a preset, parameters for absent parts and incompatible or non-positive sizes raise errors.",
       "arguments": [
         {
@@ -5689,7 +5710,31 @@
         "Read the same positions on the circular ruler. The interval bends along the reference, the site stays centred on its residue and the two cut marks stay on their respective sides.",
         "Read the interval presets from left to right, in legend order. They all receive the same interval length. A midpoint symbol occupies only the centre of its interval.",
         "Follow the same gallery clockwise from the origin. The legend identifies marks that cover an arc as well as symbols placed at a single midpoint."
-      ]
+      ],
+      "preset_table": {
+        "headers": [
+          "Preset",
+          "Body / head / tail",
+          "Position on the reference",
+          "Adjustable parameters"
+        ],
+        "placement": {
+          "span": "interval span",
+          "midpoint": "interval midpoint",
+          "pos": "site residue",
+          "each_boundary": "each known cut boundary",
+          "preferred_boundary": "one cut boundary (top first)"
+        },
+        "rules": {
+          "width_rule": {
+            "body": "The head follows the body width."
+          },
+          "length_rule": {
+            "span": "The head spans the interval."
+          }
+        },
+        "separator": ", "
+      }
     },
     "fusion_magnify_auto": {
       "title": "Derive an editable display window from an existing sequence plot",
@@ -6297,52 +6342,11 @@
       "roles": [],
       "example_setup": "Measure a 6-by-4-inch plot once, then inspect both its device status and its geometry from the saved result."
     },
-    "geom_alignment_conservation": {
-      "title": "Read column conservation above aligned letters",
-      "intro": "Compute the fraction of rows supporting the most frequent nongap letter in each alignment column. In the example, column 2 contains C, C and T, so its bar reaches 2/3. Column 5 contains a gap, A and A and also reaches 2/3: the gap is part of the denominator. Each bar stays above its own column when the alignment wraps.",
-      "value": "A bar layer sharing the alignment’s column positions.",
-      "details": "For each column, divide the count of the most frequent nongap letter by the number of sequence rows. For A, A, gap the bar reaches two thirds. A gap-only column has height zero. Upper and lowercase letters count together. Ambiguity symbols count as written. Each wrapped block gets its own summary row.",
-      "errors": "Supply one letter or gap for every sequence in every selected column. Draw the summary in coord_alignment().",
-      "arguments": [
-        {
-          "format": "aes / NULL",
-          "description": "Map a computed statistic such as `aes(alpha = after_stat(conservation))`. For fixed bar styles, set the value outside `aes()`."
-        },
-        {
-          "format": "alignment / data.frame / function / NULL",
-          "description": "Use the plot’s alignment or supply an aligned rectangular window."
-        },
-        {
-          "format": "named arguments",
-          "description": "Set the bars’ fill, outline or opacity."
-        },
-        {
-          "format": "logical",
-          "description": "Omit missing mapped aesthetics quietly when TRUE."
-        },
-        {
-          "format": "logical",
-          "description": "Choose whether to show a legend for mapped bar styles."
-        },
-        {
-          "format": "logical",
-          "description": "Choose whether to inherit plot-level aesthetics."
-        },
-        {
-          "format": "auto_id() / character",
-          "description": "Choose an identifier for this layer."
-        }
-      ],
-      "roles": [
-        "Fraction of rows containing the column’s most frequent nongap letter."
-      ],
-      "example_setup": "The first five columns and the last four form separate blocks. Compare each short bar with the letters and gaps directly beneath it."
-    },
-    "geom_alignment_consensus": {
-      "title": "Add a consensus row to an alignment",
-      "intro": "Summarize each visible alignment column with its most frequent nongap letter. The consensus row follows the same column order and wrapping as the sequence rows.",
+    "geom_consensus": {
+      "title": "Draw an alignment consensus in each grid block",
+      "intro": "Each visible row has one vote. Letters compare without regard to case,\nincluding ambiguity codes. A tie displays + and an all-gap column\ndisplays -. The summary cells have no source positions.",
       "value": "A text layer with one consensus character per displayed column.",
-      "details": "Counts ignore gaps. A unique leading letter is printed as the consensus, a tie is shown as `+`, and an all-gap column as `-`. The summary row has no source sequence or position. A conservation bar is a different summary: its denominator includes all displayed sequences.",
+      "details": "Each visible row has one vote. Letters compare without regard to case,\nincluding ambiguity codes. A tie displays + and an all-gap column\ndisplays -. The summary cells have no source positions.",
       "errors": "Use the same alignment and alignment coordinates as the letter grid.",
       "arguments": [
         {
@@ -6377,7 +6381,7 @@
       "roles": [
         "Fraction of displayed sequences carrying the most frequent nongap letter; use for a mapped visual style."
       ],
-      "example_setup": "Column two ties and column three contains only gaps. Compare those consensus characters with the conservation bars in the same columns."
+      "example_setup": "The two rows tie at column 2, so the consensus shows `+`. Column 3 contains only gaps and shows `-`."
     },
     "as_ggchord_residues": {
       "title": "Expand sequence strings into backbone observations",
@@ -6416,6 +6420,288 @@
       ],
       "roles": [],
       "example_setup": "Each of the two sequence names gets its own colour."
+    },
+    "layout_grid": {
+      "title": "Order and wrap sequence rows",
+      "intro": "Order and wrap sequence rows",
+      "value": "A layout declaration for coord_grid().",
+      "details": "Order and wrap sequence rows",
+      "roles": [],
+      "errors": "",
+      "arguments": [
+        {
+          "format": "R argument",
+          "description": "Distinct row IDs from top to bottom. Supply a subset to display only those rows. The default follows the input."
+        },
+        {
+          "format": "R argument",
+          "description": "Maximum number of displayed columns per block. By default all columns share one block."
+        },
+        {
+          "format": "R argument",
+          "description": "Extra space between rows or blocks, in millimetres or absolute grid units. The default is zero between rows and 2 mm between blocks."
+        },
+        {
+          "format": "R argument",
+          "description": "Extra space between rows or blocks, in millimetres or absolute grid units. The default is zero between rows and 2 mm between blocks."
+        },
+        {
+          "format": "R argument",
+          "description": "Repeat row names in every block."
+        }
+      ],
+      "example_setup": ""
+    },
+    "geom_logo": {
+      "title": "Draw a sequence logo in each grid block",
+      "intro": "Use an existing alignment or supply one row per column and standard\nletter with col, letter, alphabet and frequency. Columns with\nobservations sum to one. Counts and correction require count or\nn_canonical. Gaps, ambiguous letters and stops are excluded.",
+      "value": "A glyph layer for coord_grid().",
+      "details": "Use an existing alignment or supply one row per column and standard\nletter with col, letter, alphabet and frequency. Columns with\nobservations sum to one. Counts and correction require count or\nn_canonical. Gaps, ambiguous letters and stops are excluded.",
+      "roles": [],
+      "errors": "",
+      "arguments": [
+        {
+          "format": "R argument",
+          "description": "Visual aesthetics. Fill defaults to the letter."
+        },
+        {
+          "format": "R argument",
+          "description": "An alignment, a frequency table, or a data function. The default derives frequencies from the displayed alignment."
+        },
+        {
+          "format": "R argument",
+          "description": "Stack glyphs by \"probability\", \"count\" or information in \"bits\", using a uniform background over the standard alphabet."
+        },
+        {
+          "format": "R argument",
+          "description": "For bits, subtract the small-sample term (K - 1) / (2 * log(2) * n_canonical) before flooring at zero."
+        },
+        {
+          "format": "R argument",
+          "description": "Fixed visual parameters such as fill and alpha."
+        },
+        {
+          "format": "R argument",
+          "description": "Whether to omit missing observations quietly."
+        },
+        {
+          "format": "R argument",
+          "description": "Whether to include this layer in the legend."
+        },
+        {
+          "format": "R argument",
+          "description": "Whether to inherit mappings from the plot."
+        },
+        {
+          "format": "R argument",
+          "description": "Optional layer identifier."
+        }
+      ],
+      "example_setup": ""
+    },
+    "as_ggchord_grid": {
+      "title": "Expand unaligned sequences into grid cells",
+      "intro": "Each sequence starts in display column one and keeps its own length. The\nsame column number in two rows makes no claim about their relationship.\nFor pre-aligned strings with gaps, use as_ggchord_alignment() followed by\nalignment_cells() instead.",
+      "value": "A data frame with one row per observed character. accver identifies\nthe row, col counts displayed characters from one and pos counts source\npositions from start (one by default). letter keeps its input case,\nalphabet names the alphabet, and is_gap is always false.",
+      "details": "Each sequence starts in display column one and keeps its own length. The\nsame column number in two rows makes no claim about their relationship.\nFor pre-aligned strings with gaps, use as_ggchord_alignment() followed by\nalignment_cells() instead.",
+      "roles": [],
+      "errors": "",
+      "arguments": [
+        {
+          "format": "R argument",
+          "description": "Named character vector, or a table with accver and sequence. Strings may have different lengths. For a fragment, the table may include start, the one-based position of its first letter."
+        },
+        {
+          "format": "R argument",
+          "description": "One of \"DNA\", \"RNA\" or \"AA\", shared by these strings."
+        }
+      ],
+      "example_setup": ""
+    },
+    "alignment_frequencies": {
+      "title": "Count standard residues in each alignment column",
+      "intro": "Count standard residues in each alignment column",
+      "value": "A data frame with a row for each original col and standard\nletter, including zero counts. frequency divides count by\nn_canonical, with missing frequencies where this denominator is zero.\nThe alphabet and counts of all observations, gaps, nongap residues,\nstandard residues, ambiguous or rare codes and stops accompany each row.",
+      "details": "Each displayed sequence has equal weight. The four standard\nnucleotides or twenty standard amino acids form the frequency alphabet.\nGaps (- and .), ambiguous codes, rare amino acids O and U, and\nprotein stops do not contribute to the standard residue frequencies.",
+      "roles": [],
+      "errors": "",
+      "arguments": [
+        {
+          "format": "R argument",
+          "description": "An existing as_ggchord_alignment() object or a rectangular alignment_cells() table with one observation per row and column. Select rows and columns before computing the summary. Missing cells are rejected."
+        }
+      ],
+      "example_setup": ""
+    },
+    "alignment_statistics": {
+      "title": "Summarise an existing alignment by column or row",
+      "intro": "Summarise an existing alignment by column or row",
+      "value": "A data frame of equal-weight summaries. n_total includes gaps.\nn_nongap counts all other symbols, partitioned into n_canonical,\nn_ambiguous (including rare amino acids) and n_stop. occupancy\nand gap_fraction divide the nongap and gap counts by n_total.\nmajority_fraction divides the largest literal nongap count by n_total,\nand majority_frequency divides it by n_nongap. entropy and\ninformation_content use standard residues and a uniform background.\nRates with zero denominators and information without data are missing.",
+      "details": "Case is ignored. Ambiguity codes count as literal votes for\nconsensus only, alongside other nongap symbols. A tie gives + and a\ncolumn of gaps gives -. Entropy uses base two and the frequencies from\nalignment_frequencies(). Rows and columns retain their source keys.",
+      "roles": [],
+      "errors": "",
+      "arguments": [
+        {
+          "format": "R argument",
+          "description": "An existing as_ggchord_alignment() object or a rectangular alignment_cells() table with one observation per row and column. Select rows and columns before computing the summary. Missing cells are rejected."
+        },
+        {
+          "format": "R argument",
+          "description": "Use \"column\" to group by the original col or \"row\" to group by accver. Group order follows the input."
+        },
+        {
+          "format": "R argument",
+          "description": "Apply the small-sample correction to information in bits. The default is false. With K standard symbols and n_canonical observations, subtract (K - 1) / (2 * log(2) * n_canonical) from log2(K) - entropy and truncate the result at zero."
+        }
+      ],
+      "example_setup": ""
+    },
+    "alignment_differences": {
+      "title": "Compare observed characters with an alignment reference row",
+      "intro": "Compare observed characters with an alignment reference row",
+      "value": "Differing cells with their original column and nullable source\nposition, plus reference, reference_letter, reference_pos and\ndifference (a substitution, an insertion relative to a gap in the\nreference, or a deletion relative to a letter in the reference).",
+      "details": "Comparisons ignore case and treat both gap symbols as equivalent.\nAmbiguous letters compare literally. These are display differences only.",
+      "roles": [],
+      "errors": "",
+      "arguments": [
+        {
+          "format": "R argument",
+          "description": "An existing as_ggchord_alignment() object or a rectangular alignment_cells() table with one observation per row and column. Select rows and columns before computing the summary. Missing cells are rejected."
+        },
+        {
+          "format": "R argument",
+          "description": "A single displayed row ID."
+        }
+      ],
+      "example_setup": ""
+    },
+    "sequence_statistics": {
+      "title": "Summarise the composition of unaligned sequences",
+      "intro": "Summarise the composition of unaligned sequences",
+      "value": "A data frame with one row per sequence in input order. It includes\nthe counts and rates described in alignment_statistics() and columns\nsuch as n_A and frequency_A for each standard residue. Frequencies use\nn_canonical as denominator. The inputs may have different lengths.",
+      "details": "Summarise the composition of unaligned sequences",
+      "roles": [],
+      "errors": "",
+      "arguments": [
+        {
+          "format": "R argument",
+          "description": "Named character vector, or a table with accver and sequence. Strings may have different lengths. For a fragment, the table may include start, the one-based position of its first letter."
+        },
+        {
+          "format": "R argument",
+          "description": "One of \"DNA\", \"RNA\" or \"AA\", shared by these strings."
+        }
+      ],
+      "example_setup": ""
+    },
+    "find_kmer_matches": {
+      "title": "Find every pair of matching word starts for a sequence dot plot",
+      "intro": "Compare linear windows of exactly k residues, moving one position at a\ntime. For each repeated word all combinations of query and subject starts\nare returned. A match is evidence of a shared word. It carries no alignment\nscore or statistical significance.",
+      "value": "A data frame in query ID, query position, subject ID, subject\nposition and direction order. qaccver, qpos, saccver and spos\nlocate the one-based, lower start on each original forward reference.\nEach window ends at its start plus k - 1. Columns k, direction\n(+ or -) and uppercase word in query orientation describe the\nmatch. The same columns are present for zero matches. The\nggchord_conversion attribute records the matching settings.",
+      "details": "Only unambiguous windows of standard residues are compared,\nignoring case. Gaps (- or .), ambiguous codes, rare amino acid codes\nand stops interrupt windows without renumbering later characters. No\nwindow wraps across the end of a string. Each direction is a separate\nobservation, including both directions of a reverse-complement palindrome.",
+      "roles": [],
+      "errors": "",
+      "arguments": [
+        {
+          "format": "R argument",
+          "description": "Named character vectors, data frames containing accver and sequence, or named Biostrings DNA, RNA or AA string sets. Each ID must have a single sequence and origin. A data frame can specify start, the one-based source position of its first character. Strings are literal sequences. Read files first with a sequence reader. With subject = NULL, compare all ordered pairs in query, including each sequence against itself."
+        },
+        {
+          "format": "R argument",
+          "description": "Named character vectors, data frames containing accver and sequence, or named Biostrings DNA, RNA or AA string sets. Each ID must have a single sequence and origin. A data frame can specify start, the one-based source position of its first character. Strings are literal sequences. Read files first with a sequence reader. With subject = NULL, compare all ordered pairs in query, including each sequence against itself."
+        },
+        {
+          "format": "R argument",
+          "description": "Positive integer giving the word width."
+        },
+        {
+          "format": "R argument",
+          "description": "One of \"DNA\", \"RNA\" or \"AA\". Typed inputs must agree."
+        },
+        {
+          "format": "R argument",
+          "description": "Compare the query to the forward subject (\"forward\"), its reverse complement (\"reverse\"), or both (\"both\"). The default \"auto\" selects both for nucleotides and forward only for proteins. Proteins support only forward matches."
+        },
+        {
+          "format": "R argument",
+          "description": "Finite positive integer limiting output rows. An exact count above this limit triggers an error before expanding the pairs."
+        }
+      ],
+      "example_setup": ""
+    },
+    "scale_seq_discrete": {
+      "title": "Map ordered residue columns to grid cells",
+      "intro": "The position domain consists of real, one-based column IDs. Adjacent\ndisplayed columns occupy adjacent cells even if their IDs are not consecutive.\nThe original column numbers survive wrapping and source lookups.",
+      "value": "A discrete sequence position scale for coord_grid().",
+      "details": "The position domain consists of real, one-based column IDs. Adjacent\ndisplayed columns occupy adjacent cells even if their IDs are not consecutive.\nThe original column numbers survive wrapping and source lookups.",
+      "roles": [],
+      "errors": "",
+      "arguments": [
+        {
+          "format": "R argument",
+          "description": "Column axis title, NULL to omit."
+        },
+        {
+          "format": "R argument",
+          "description": "Distinct positive integer column IDs in display order, or a function of the observed IDs. Omitted columns are outside the view."
+        },
+        {
+          "format": "R argument",
+          "description": "Column IDs to label, a function of the visible IDs or NULL."
+        },
+        {
+          "format": "R argument",
+          "description": "Labels matching breaks, or a function of the selected IDs."
+        },
+        {
+          "format": "R argument",
+          "description": "Omit unobserved levels from explicit limits."
+        },
+        {
+          "format": "R argument",
+          "description": "A guide_seq_axis() or \"none\". Grid columns share an axis, so it has no individual sequence selector."
+        }
+      ],
+      "example_setup": ""
+    },
+    "scale_colour_residue": {
+      "title": "Colour residue lettering by alphabet",
+      "intro": "Colour residue lettering by alphabet",
+      "value": "An ordinary ggplot2 colour scale.",
+      "details": "Colour residue lettering by alphabet",
+      "roles": [],
+      "errors": "",
+      "arguments": [
+        {
+          "format": "R argument",
+          "description": "DNA, RNA or AA."
+        },
+        {
+          "format": "R argument",
+          "description": "Fill legend title. The default is the alphabet name."
+        },
+        {
+          "format": "R argument",
+          "description": "Optional named colours overriding the defaults for those symbols."
+        },
+        {
+          "format": "R argument",
+          "description": "Colour for missing or unmapped values."
+        },
+        {
+          "format": "R argument",
+          "description": "A standard discrete guide."
+        },
+        {
+          "format": "R argument",
+          "description": "For DNA and RNA, choose \"default\", \"nucleotide\", \"base_pairing\" or \"purine_pyrimidine\". For AA, choose \"default\", \"chemistry\", \"chemistry2\", \"clustalx_static\" or \"taylor\"."
+        },
+        {
+          "format": "R argument",
+          "description": "Additional options for a discrete fill scale."
+        }
+      ],
+      "example_setup": ""
     }
   },
   "families": {
@@ -6425,10 +6711,10 @@
     "coord_chord": "Chord diagrams",
     "coord_circular": "Single-reference circular maps",
     "coord_collinear": "Collinear sequence plots",
-    "coord_radial_synteny": "Radial synteny plots",
+    "coord_spokes": "Radial synteny plots",
     "coord_sankey": "Sankey sequence plots",
     "coord_dotplot": "Sequence alignment dotplots",
-    "coord_alignment": "Alignment coordinates",
+    "coord_grid": "Alignment coordinates",
     "facet_null": "Facets",
     "layout_sequences": "Sequence order, orientation and windows",
     "layout_dotplot": "Query and subject axes for a Dotplot",
@@ -6437,12 +6723,12 @@
     "geom_seq_break": "Marks for sequence breaks",
     "geom_feature": "Features, sites and cuts",
     "geom_feature_label": "Feature, site and cut labels",
-    "geom_link_line": "Links between source points",
+    "geom_link_line": "Point-to-point links",
     "geom_link_ribbon": "Ribbons between source intervals",
     "geom_dotplot_segment": "Dotplot alignment intervals",
     "geom_dotplot_point": "Dotplot match positions",
     "geom_residue": "Residues on sequence backbones",
-    "geom_alignment": "Aligned character grids",
+    "geom_grid": "Aligned character grids",
     "geom_track": "Quantitative track layers",
     "annotation_seq_scalebar": "Sequence scale bars",
     "layout_label_fixed": "Label placement",
@@ -6481,9 +6767,19 @@
     "scale_colour_ggchord": "Colour and fill scales for categories, alignment identity and signals",
     "fusion_magnify_auto": "Source-aligned magnification",
     "layout_annotations": "Shared annotation layout for a view",
-    "geom_alignment_conservation": "Column conservation in an alignment",
-    "geom_alignment_consensus": "Alignment consensus",
-    "aes": "Map data to visual properties"
+    "geom_consensus": "Alignment consensus",
+    "aes": "Map data to visual properties",
+    "layout_grid": "Order and wrap sequence rows",
+    "geom_logo": "Sequence logos",
+    "as_ggchord_grid": "Expand unaligned sequences into grid cells",
+    "alignment_frequencies": "Count standard residues in each alignment column",
+    "alignment_statistics": "Summarise an existing alignment by column or row",
+    "alignment_differences": "Compare observed characters with an alignment reference row",
+    "sequence_statistics": "Summarise the composition of unaligned sequences",
+    "find_kmer_matches": "Find every pair of matching word starts for a sequence dot plot",
+    "scale_seq_discrete": "Map ordered residue columns to grid cells",
+    "scale_colour_residue": "Colour residue lettering by alphabet",
+    "shape_feature": "Feature shape specifications"
   },
   "articles": {
     "geom_seq": {
@@ -6542,8 +6838,8 @@
         "...": "Named visual styles and parameters for the selected Stat. Set arrow dimensions with [`shape_feature()`](#api-shape_feature).",
         "stat": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
       },
-      "roles": "Intervals use one-based inclusive `start` and `end`; directional shapes use `strand`. Ordinary feature outlines run between the centres of the first and last displayed residues. A block drawn by `geom_seq_region()` covers the complete terminal cells. Sites use the centre of residue `pos`. Cut boundaries count the bases before the cut: 0 precedes base 1 and 1 separates bases 1 and 2. Supply `cut_top` and/or `cut_bottom` for the respective strands. With `location = \"auto\"`, a single declared `location_kind` identifies records such as a cut table that also carries the recognition interval. Use a stable `entity_id`, `feature_id` or `site_id` to match records across layers.",
-      "details": "### Feature shape presets {#feature-shape-presets}\n\n`shape_feature()` starts with a flat-ended block. Use `body_shape`, `head_shape` and `tail_shape` to build an outline, or supply a preset name to start with its three parts. The head and tail follow the strand. A component named `none` is absent.\n\n{{feature-preset-table}}\n\nFor intervals, `geom_feature()` and `geom_seq_region()` default to `block`, `geom_gene()` to `arrow_flush` and `geom_primer()` to `arrow_arc`. Ordinary sites and restriction cuts default to `tick`. A cut tick uses the top boundary when known, otherwise the bottom boundary.\n\nUse all interval shapes in [collinear coordinates](coord_collinear.html#api-coord_collinear) and [circular coordinates](coord_circular.html#api-coord_circular). Use `aes(shape = category)` with `scale_shape_manual(values = c(...))` to assign a shape to each category. Supply a fixed `shape` to use one glyph throughout the layer.\n\n`arrow` has a shouldered triangular head. On a single-reference circular map, the default head length of a shouldered arrow is 1.4 times the body thickness and its width is 1.6 times that thickness. Short intervals limit the head length. Explicit head dimensions take precedence. `arrow_flush` uses the body width at the head base. `arrow_triangle` uses the full span. `arrow_arc` pairs a thin body with a triangular head. `chevron` pairs a triangular head with a notched tail. `capped_line` has a thin body with two caps. Choose `body_shape = \"line\"`, `head_shape = \"cap\"` and `tail_shape = \"cap\"` to build the same profile from the prototype. Use `body_shape = \"line\"` and `head_shape = \"circle\"` for a lollipop; use `body_shape = \"none\"` with a circle or diamond head for a point or diamond. A tick or cut body with flat ends gives a normal stroke. For `arrow_flush`, a triangular head with the same width as its block body yields the flush profile.\n\nA flat-ended block also works at a site or a cut boundary. The same specification spans the visible interval, draws a square centred at `pos`, or draws a square on the corresponding side of each known cut boundary. A cut without known boundaries produces no square. The cut legend shows a representative staggered pair. The site and cut layers use their documented glyphs.\n\nEach part can supply its own fill and outline. A fixed or mapped layer `fill` and `colour` overrides its own channel across all parts. Explicit `NA` hides the corresponding channel. The part fills share an exterior outline, which can have a different colour on each part.\n\nThe same lollipop specification places its stem at the visible interval or segment midpoint, at the recorded site `pos`, or at each known cut boundary. Interval stems connect the backbone to the feature track. At a site or cut boundary, the stem extends 1.5 times the layer size. The circle and diamond follow the same anchor rules for their centres. An interval tick marks the visible midpoint; a site tick marks `pos`.\n\nThe default `\"tick\"` draws one short stroke at `cut_top`, or at `cut_bottom` when the top boundary is missing. Select `shape = \"cut\"` to draw each known boundary separately, with the top and bottom strokes on opposite sides of the backbone. The legend shows one stroke for `\"tick\"` and two for `\"cut\"`. `block` draws a square on the corresponding side, `point` and `diamond` sit on the boundary, and `lollipop` extends outwards. If neither boundary is known, `\"tick\"` and `\"cut\"` use the recognition position `pos` under the default `unknown_cut = \"site\"`. Choose `unknown_cut = \"error\"` to require a known boundary. The other shapes omit unknown boundaries.\n\nUse `\"+\"`, `\"-\"`, `\"+/-\"` or `\".\"` for strand. A `\"+/-\"` interval can draw two arrowheads while retaining one source identity. Legend keys summarise the glyph at a standard size. Read the actual length, direction and placement from the plotted interval. The [annotation label family](geom_feature_label.html#api-geom_feature_label) follows the displayed anchors.\n\nShort intervals keep the selected shape. If arrow ends do not fit, the default `short_feature = \"shrink\"` shortens them within the visible interval. To mark only the midpoint, explicitly use `geom_feature(shape = \"point\")` or map a category to `\"point\"` with `scale_shape_manual()`. The source table and position export keep both interval endpoints.",
+      "roles": "Intervals use one-based inclusive `start` and `end`; directional shapes use `strand`. Closed intervals extend through the outer edges of the first and last cells. In a grid, specify whether positions address original sequence residues or alignment columns. Sites use the centre of residue `pos`. Cut boundaries count the bases before the cut: 0 precedes base 1 and 1 separates bases 1 and 2. Supply `cut_top` and/or `cut_bottom` for the respective strands. With `location = \"auto\"`, a single declared `location_kind` identifies records such as a cut table that also carries the recognition interval. Use a stable `entity_id`, `feature_id` or `site_id` to match records across layers.",
+      "details": "### Feature shape presets {#feature-shape-presets}\n\nSee [shape_feature()](shape_feature.html#feature-shape-presets) for the complete preset catalogue, physical dimensions and mapped shapes.\n\nFor intervals, `geom_feature()` and `geom_seq_region()` default to `block`, `geom_gene()` to `arrow_flush` and `geom_primer()` to `arrow_arc`. Ordinary sites and restriction cuts default to `tick`. A cut tick uses the top boundary when known, otherwise the bottom boundary.\n\nUse all interval shapes in [collinear coordinates](coord_collinear.html#api-coord_collinear) and [circular coordinates](coord_circular.html#api-coord_circular). Use `aes(shape = category)` with `scale_shape_manual(values = c(...))` to assign a shape to each category. Supply a fixed `shape` to use one glyph throughout the layer.\n\nThe default `\"tick\"` draws one short stroke at `cut_top`, or at `cut_bottom` when the top boundary is missing. Select `shape = \"cut\"` to draw each known boundary separately, with the top and bottom strokes on opposite sides of the backbone. The legend shows one stroke for `\"tick\"` and two for `\"cut\"`. `block` draws a square on the corresponding side, `point` and `diamond` sit on the boundary, and `lollipop` extends outwards. If neither boundary is known, `\"tick\"` and `\"cut\"` use the recognition position `pos` under the default `unknown_cut = \"site\"`. Choose `unknown_cut = \"error\"` to require a known boundary. The other shapes omit unknown boundaries.\n\nUse `\"+\"`, `\"-\"`, `\"+/-\"` or `\".\"` for strand. A `\"+/-\"` interval can draw two arrowheads while retaining one source identity. Legend keys summarise the glyph at a standard size. Read the actual length, direction and placement from the plotted interval. The [annotation label family](geom_feature_label.html#api-geom_feature_label) follows the displayed anchors.",
       "example_intro": "Start with intervals, single sites and the two strands of a cut. The shape examples compare how a custom outline, a preset and a shared block appear in both coordinates and in the legend.",
       "examples": {
         "geom_feature": {
@@ -6569,35 +6865,7 @@
         "geom_restriction_site": {
           "title": "Compare residue and cut coordinates",
           "description": "On a five-base reference, the band covers bases 1 and 2, the dot marks the centre of base 1 and the cut strokes mark the boundaries before and after it."
-        },
-        "shape_feature": {
-          "title": "Build a shape and compare its placements",
-          "description": "Compare an assembled double cap with its preset, use one block for three position types, then read the interval shape gallery."
         }
-      },
-      "preset_table": {
-        "headers": [
-          "Preset",
-          "Body / head / tail",
-          "Position on the reference",
-          "Adjustable parameters"
-        ],
-        "placement": {
-          "span": "interval span",
-          "midpoint": "interval midpoint",
-          "pos": "site residue",
-          "each_boundary": "each known cut boundary",
-          "preferred_boundary": "one cut boundary (top first)"
-        },
-        "rules": {
-          "width_rule": {
-            "body": "The head follows the body width."
-          },
-          "length_rule": {
-            "span": "The head spans the interval."
-          }
-        },
-        "separator": ", "
       }
     },
     "geom_feature_label": {
@@ -6641,22 +6909,23 @@
       "arguments": {
         "mapping": "Aesthetic mapping from `aes()`. Local mappings take priority over matching inherited channels. To display computed values, map `after_stat(n_members)` for bundles or `after_stat(density)` for density.",
         "data": "Relationship table or a callback receiving the plot data. Provide one-based inclusive query and subject endpoints.",
-        "position": "Defaults to `\"identity\"`. Use [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) for an explicit geometry offset.",
+        "position": "Defaults to `\"identity\"`. Use [position_link_endpoints()](position_link_endpoints.html) for independent offsets along the endpoint normals of a sequence-path ribbon.",
         "stat": "Explicit in `geom_link_ribbon()`. The default `\"identity\"` uses the supplied records. Use `\"link_bundle\"` or `\"link_density\"` to request the same statistics as the shortcuts.",
         "geom": "In the two statistical shortcuts, use their default and supported value `\"link_ribbon\"`.",
         "bins": "Controls the two endpoint grids for bundling and density. Use one positive number of bins for both axes or a named vector with `q` and `s`. The default is 80.",
         "...": "Named visual styles, route controls and geometry parameters. With `geom_link_ribbon(stat = ...)`, also pass the parameters of the selected statistic here.",
         "na.rm": "Defaults to `FALSE`. Set `TRUE` to omit records with missing endpoints or weights silently where supported. Invalid references, units and coordinates still raise errors.",
         "show.legend": "Defaults to `NA`. Use a logical value or named logical vector to control legend keys.",
-        "inherit.aes": "Defaults to `TRUE`. Inherit plot mappings and evaluate them on the layer data."
+        "inherit.aes": "Defaults to `TRUE`. Inherit plot mappings and evaluate them on the layer data.",
+        "space": "In Grid, use `\"source\"` for original sequence positions or `\"column\"` for original grid column IDs. Leave NULL on reference paths and the Fusion root."
       },
       "roles": "An interval link supplies `qaccver`, `qstart`, `qend`, `saccver`, `sstart` and `send`. Supply endpoint strands or direction where applicable. Map `fill`, `colour`, `alpha`, `linewidth` and `linetype` for ordinary ribbons, or endpoint fills with `fill_mode = \"endpoint\"`. The statistics accept `weight` (nonnegative, one per record by default) and `group`.",
-      "details": "The equivalent bundle calls are `stat_link_bundle(bins = 20)` and `geom_link_ribbon(stat = \"link_bundle\", bins = 20)`. The bundle statistic groups links by the bins of their two midpoints, direction, reference pair and grouping. It draws the enclosing intervals and preserves source membership. The density statistic divides bin weight by the two-axis bin area and can additionally normalize density relative to each pair maximum. Its raw density describes midpoint concentration. Both statistics make computed columns available for mapping.",
-      "example_intro": "Start with original intervals, then colour by the bundle member count or by computed density.",
+      "details": "The equivalent bundle calls are `stat_link_bundle(bins = 20)` and `geom_link_ribbon(stat = \"link_bundle\", bins = 20)`. The bundle statistic groups links by the bins of their two midpoints, direction, reference pair and grouping. It draws the enclosing intervals and preserves source membership. The density statistic divides bin weight by the two-axis bin area and can additionally normalize density relative to each pair maximum. Its raw density describes midpoint concentration. Both statistics make computed columns available for mapping.\n\nIn one Grid panel, set `space` and identify two distinct displayed rows with `qaccver` and `saccver`. A front reaches the outer edges of the first and last cells, including interior alignment gaps. Both complete intervals must occupy consecutive columns in the same wrapped block. Displaying those columns in reverse order also works. Use identity Stat and Position and a straight or curved route. Grid reserves enough space for adjacent linked rows and uses the endpoint clearances from `gap`.\n\nIn Fusion, add the ribbon to the composition and use a Grid leaf with registered original positions. The complete source interval must resolve to one displayed row in one wrapped block. The front meets the facing edge of the cells and includes any interior alignment gaps.\n\n| View | Point links | Interval ribbons |\n| --- | --- | --- |\n| Chord and Collinear | Curved, straight or shared routes | Curved, straight or shared routes. Use a curve to connect two intervals on the same Collinear row. |\n| Spokes and Sankey | Curved or straight routes | Curved or straight routes |\n| Character Grid | Straight or curved links between rows, or arcs within a row. Endpoints share one wrapped block. | Between two rows in the same wrapped block. Supply `space = \"source\"` or `\"column\"`. |\n| Fusion | Straight or curved route on the composition, with a unique panel or instance at each end | Straight or curved route on the composition, with two visible source intervals |\n| Dotplot | [geom_dotplot_point()](geom_dotplot_point.html) marks a pair of coordinates on its two axes. | [geom_dotplot_segment()](geom_dotplot_segment.html) represents a pair of alignment intervals on the two axes. |",
+      "example_intro": "See the original intervals in several views, then compare member counts and interval-link density in the statistical examples.",
       "examples": {
         "geom_link_ribbon": {
-          "title": "Draw one interval ribbon",
-          "description": "The two edges of the ribbon connect A 20–45 with B 10–35."
+          "title": "Draw original interval relationships",
+          "description": "Use the same two interval roles on continuous paths, between two Grid rows or across Fusion panels."
         },
         "stat_link_bundle": {
           "title": "Group links by both endpoint bins",
@@ -6781,7 +7050,7 @@
     },
     "geom_residue": {
       "intro": "Draw observations from a separate residue table on the reference paths. Supply the name and length of each reference to `ggchord()`, then add `geom_seq()` and the residue layer.",
-      "details": "Put `accver` and `length` in the reference table. Give the layer a separate table with `accver`, `pos`, `letter` and `alphabet`. You can show an excerpt without supplying the full string. Each visible copy places the observed symbols on its own path and within its own window. Reversing the view moves the letters with their positions. An `instance_id` can select a particular copy.\n\nChord, circular, collinear, radial synteny and Sankey coordinates all have sequence paths. For a grid that keeps matching columns together across several rows, prepare aligned strings with `as_ggchord_alignment()` and draw them with `geom_alignment()`.\n\nUse `geom_residue_text()` for letters or `geom_residue_tile()` for colour alone. The available space at export size determines whether text fits. `overflow` chooses a tile, hides the letter or reports an error.\n\nTo expand an ungapped sequence or fragment, pass named strings or a fragment table to `as_ggchord_residues()`. Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
+      "details": "Put `accver` and `length` in the reference table. Give the layer a separate table with `accver`, `pos`, `letter` and `alphabet`. You can show an excerpt without supplying the full string. Each visible copy places the observed symbols on its own path and within its own window. Reversing the view moves the letters with their positions. An `instance_id` can select a particular copy.\n\nChord, circular, collinear, radial synteny and Sankey coordinates all have sequence paths. For a grid that keeps matching columns together across several rows, prepare aligned strings with `as_ggchord_alignment()` and draw them with `geom_grid()`.\n\nUse `geom_residue_text()` for letters or `geom_residue_tile()` for colour alone. The available space at export size determines whether text fits. `overflow` chooses a tile, hides the letter or reports an error.\n\nTo expand an ungapped sequence or fragment, pass named strings or a fragment table to `as_ggchord_residues()`. Tiles map the observed letter to ggplot2’s discrete fill scale by default. Add `scale_fill_residue(\"DNA\")` for a nucleotide palette, or supply your own scale. Letters use black ink by default. Map `aes(colour = letter)` to colour the text by letter.",
       "value": "A ggplot2 layer positioned on ggchord sequence paths."
     },
     "layout_label_fixed": {
@@ -6798,11 +7067,6 @@
       "intro": "Apply palettes for reference IDs, strands, feature types, or alignment identity.\n\nPick a reference name in the legend and find every mark that carries its colour. This works across layers only when each uses the same reference identity for the mapping.",
       "details": "`scale_colour_sequence()` maps reference IDs to colour. The fill scales map strand and feature type as categories, and alignment percent identity as a continuous measure. Map the corresponding variable in `aes()` before adding its scale.\n\nFor `scale_fill_feature_type()`, known type names use the plasmid palette and other names get stable colours based on their spelling. Built-in names match regardless of case and the legend keeps their original spelling. When a file already specifies each feature’s colour, map that column to `fill` and add `scale_fill_identity()`. For percentage identity, `scale_fill_pident()` uses a stepped colour bar with boundaries at 0, 50, 80, 90, 95 and 100 by default.\n\nAdd a scale directly to share it across layers. Wrap it in `scale_for()` to train selected layers independently. Different feature names may share a colour.",
       "value": "A ggplot2 scale for the selected data role."
-    },
-    "guide_seq_axis": {
-      "intro": "Position the coordinate guide for a reference or the numeric guide for a track.\n\nSequence ticks tell you where you are on a reference; a signal axis tells you the value at that position. Decide which question your reader needs to answer before showing, moving or hiding a guide.",
-      "details": "Set `guide_seq_axis()` on `scale_seq_continuous()` to control sequence position ticks. Set `guide_track_axis()` on the track’s numeric scale to control ticks for measured values. The sequence selection determines which references display each guide.",
-      "value": "An axis guide for the receiving scale."
     },
     "theme_ggchord": {
       "intro": "Set the appearance of a ggchord plot with a theme preset.\n\nCompare the same plot against a light and a dark background. The theme controls how the surrounding text and background look; the observations and coordinates remain available for comparison.",

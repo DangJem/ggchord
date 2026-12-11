@@ -4,20 +4,20 @@ By the end of this page you will have a figure you can open outside R. It has tw
 
 ## Install the beta {#requirements}
 
-Start a fresh R session. This manual uses ggchord v0.50.0-beta.1 with R 4.1.0 or later and ggplot2 4.0.0 or later. If ggchord is already installed, check which version R will load.
+Start a fresh R session. This manual follows the local ggchord v0.50.0-beta.2 development checkout with R 4.1.0 or later and ggplot2 4.0.0 or later. Check which version R will load.
 
 ```{.r}
 packageVersion("ggchord")
 ```
 
-If R reports 0.49.9001, continue to the first figure. Otherwise install the GitHub tag below and check again in a fresh session. R package versions use numeric fields, so the beta reports 0.49.9001.
+If R reports 0.49.9002, continue to the first figure. Otherwise run the installation from the root of the local development checkout and check again in a fresh session.
 
 ```{.r}
 install.packages("remotes")
-remotes::install_github("DangJem/ggchord", ref = "v0.50.0-beta.1", dependencies = NA, upgrade = "never")
+remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-If you already have a local checkout of the beta, run `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)` from its package directory.
+For reproducible work with a published beta, use a tagged [GitHub release](https://github.com/DangJem/ggchord/releases) and the documentation for that tag.
 
 The first figure only loads `ggchord`. Some later lessons use `library(dplyr)` to select or group rows. If R reports that dplyr is missing on one of those pages, run `install.packages("dplyr")` once, then rerun that example. Each complete example lists the packages it uses at the top.
 

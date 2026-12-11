@@ -1,5 +1,5 @@
 {
-  "source_sha256": "2b95123fd2a05c2775328b10256ed171d089a9a9cb6b5739e04db76147b06ea9",
+  "source_sha256": "aec7599640152cd3ecda7716664aa6d8a82a3fa0fa0802d08746545612e40aac",
   "blocks": {
     "0": {
       "source_sha256": "ae6dfc850e4296425c163e802878dc6dc3705670eaff7a4d201d43beda257193",
@@ -27,9 +27,9 @@
       "translation": "## 用一条参考行比较其他序列 {#compare}\n"
     },
     "7": {
-      "source_sha256": "a16d4f8ac2b450ed3314172bce14f607c9a2d447c2e7355c0cda1b10893a6995",
+      "source_sha256": "5da0d2cfc3bfec00867bbf11281e0f2848e99d39f1a4b91b38187caac2181272",
       "status": "reviewed",
-      "translation": "下面用 A、B、C 三条示意字符行，按原顺序保留第 2 至第 8 列。使用 `geom_alignment(reference = \"A\")` 后，中点表示与 A 相同，差异和空位保留原字符。如果想看到每个字母，可以省略参考行。\n"
+      "translation": "下面用 A、B、C 三条示意字符行，按原顺序保留第 2 至第 8 列。使用 `geom_grid(reference = \"A\")` 后，中点表示与 A 相同，差异和空位保留原字符。如果想看到每个字母，可以省略参考行。\n"
     },
     "9": {
       "source_sha256": "18c338c6d84ccdba4998008c0e03ee2a6d94a29ce3b62ec6cc3e4a78403f83de",
@@ -47,9 +47,9 @@
       "translation": "下方 24 个字符来自 `examples/fasta/OQ646790.1.fna`，对应 OQ646790.1 正链第 11,006–11,029 位。给出片段首位的来源坐标和链方向，每 12 列折行，然后测量已注册的图。两次查询使用同一份测量快照。[来源文件与校验和](../../data-raw/website-data-sources.tsv)。\n"
     },
     "12": {
-      "source_sha256": "11789852b7189145181719bb8d3a9971718c4f340845213582b2d827f644eb5a",
+      "source_sha256": "4f666d4784e2073575898554bb63d66948447313e3b1b8222a9a7295f4bcec71",
       "status": "reviewed",
-      "translation": "用 `geom_alignment()` 绘制比对行，通过 `coord_alignment(line_width = 12)` 让整个网格每 12 列换行。看第二行的第一个格子，它虽然回到了左边缘，比对列号仍是 13。\n"
+      "translation": "用 `geom_grid()` 绘制比对行，通过 `layout_grid(line_width = 12)` 让整个网格每 12 列换行。看第二行的第一个格子，它虽然回到了左边缘，比对列号仍是 13。\n"
     },
     "14": {
       "source_sha256": "54b63db7978d4f07463dddb17ee39eda439390041f4ce5085233483b71e8b9d0",

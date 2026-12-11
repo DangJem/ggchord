@@ -48,7 +48,7 @@ cyclic <- as_ggchord_alignment(c(A='A-CG'),alphabet='DNA',circular=TRUE,
   source_data=data.frame(accver='A',source_accver='circle',start=4,strand='+',source_length=5))
 compare(cyclic,data.frame(source_accver='circle',pos=c(5,1,5,4,2,NA)))
 registered <- register_ggchord_alignment(
-  ggplot2::ggplot(cells,ggplot2::aes(col,accver,label=letter)) + geom_alignment(),
+  ggplot2::ggplot(cells,ggplot2::aes(col,accver,label=letter)) + geom_grid(),
   cells)
 compare(registered,q)
 large_pos <- cells

@@ -37,7 +37,7 @@ globalVariables(c(
 #' Layered sequence comparisons, circular maps and dot plots
 #'
 #' Compare multiple sequences with [coord_chord()], [coord_collinear()],
-#' [coord_radial_synteny()] or [coord_sankey()]. Use [coord_circular()] for
+#' [coord_spokes()] or [coord_sankey()]. Use [coord_circular()] for
 #' one sequence, [coord_dotplot()] for matching positions or alignment segments and [ggchord_fusion()]
 #' to compose independent panels. Add geometry with `geom_*()`, and use
 #' mappings/scales for data-driven styles and themes for non-data appearance.
@@ -48,12 +48,13 @@ globalVariables(c(
 #'   Omitted units default to bp. An explicit reference table supplied to
 #'   [geom_seq()] can also define the reference when the plot has no data.
 #'   A compact object returned by [as_ggchord_alignment()] or [read_aligned_fasta()],
-#'   or an expanded letter table, starts
-#'   a registered character panel with [coord_alignment()].
+#'   or a grid cell table such as the result of [as_ggchord_grid()], starts
+#'   a registered character panel with [coord_grid()].
 #'   One alignment column and one sequence row have equal physical size.
 #'   For complete forward fragments, ungapped positions are calculated from
 #'   the letters. Keep `pos` for source-mapped rows or a window of columns.
-#'   Add [geom_alignment()] to draw those letters and gaps. A reference table uses [coord_chord()] by default.
+#'   Add [geom_grid()] to draw those letters and gaps. A reference table and
+#'   an empty call both start with [coord_chord()] by default.
 #'   Both kinds use the warm ivory canvas of [theme_ggchord()].
 #' @param mapping Default aesthetic mapping, constructed with [`aes()`][ggplot2::aes] from ggplot2.
 #'   Evaluate inherited mappings on the data of each layer.
@@ -90,7 +91,7 @@ globalVariables(c(
 #' ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
 #'
 #' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(aln) + geom_alignment()
+#' ggchord(aln) + geom_grid()
 ggchord <- function(data = NULL, mapping = aes(), ...) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -102,11 +103,13 @@ ggchord <- function(data = NULL, mapping = aes(), ...) {
     plot_data <- cells
     if (inherits(data, "ggchord_alignment"))
       plot_data$accver <- factor(cells$accver, levels = rev(rownames(data)))
-    plot <- ggplot(plot_data, mapping) + coord_alignment() + theme_ggchord() +
+    plot <- ggplot(plot_data, mapping) + coord_grid() + theme_ggchord() +
       theme(axis.line = element_blank(), axis.ticks = element_blank(), axis.title.y = element_blank())
     plot$coordinates$default <- TRUE
     plot$ggchord_alignment <- cells
-    class(plot) <- c("ggchord_alignment_plot", class(plot))
+    plot$ggchord <- list(data = list(), global = list(rotation = 0, debug = FALSE),
+      ref = new.env(parent = emptyenv()))
+    class(plot) <- c("ggchord_grid_plot", "ggchord_alignment_plot", class(plot))
     return(plot)
   }
   if (!is.null(data)) data <- ggchord_reference_table(data, "ggchord()")
@@ -168,6 +171,10 @@ layer_id <- function(layer, id) {
   # Compose ordinary lists through the same per-component bookkeeping as +.
   if (identical(class(e2), "list")) return(Reduce(`+`, e2, init = e1))
 
+  if (inherits(e2, "ggchord_grid_layout")) {
+    e1$ggchord$grid_layout <- e2
+    return(ggchord_reset_plot_cache(e1))
+  }
   scope <- e1$ggchord$active_scope
   if (inherits(e2, "ggchord_track_layout")) {
     id <- e2$id
@@ -257,7 +264,11 @@ layer_id <- function(layer, id) {
       e1$ggchord$theme_explicit %||% list(), incoming, isTRUE(attr(e2, "complete")))
     p$ggchord$native_theme <- if (is.null(e1$ggchord$native_theme)) e2 else e1$ggchord$native_theme + e2
   }
-  class(p) <- unique(c("ggchord", class(p)))
+  if (inherits(p$coordinates, "CoordGrid") || inherits(e1, "ggchord_grid_plot")) {
+    class(p) <- unique(c("ggchord_grid_plot", "ggchord_alignment_plot",
+      setdiff(class(p), "ggchord")))
+    p <- ggchord_grid_register(p)
+  } else class(p) <- unique(c("ggchord", class(p)))
   ggchord_reset_plot_cache(p)
 }
 
@@ -269,3 +280,8 @@ ggchord_reset_plot_cache <- function(plot) {
   plot$ggchord$track_bands <- NULL
   plot
 }
+
+# The Grid keeps its Cartesian build and Fusion registration while sharing
+# the reference plot's immutable layer, Track and Scale bookkeeping.
+#' @export
+`+.ggchord_grid_plot` <- `+.ggchord`

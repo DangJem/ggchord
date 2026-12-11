@@ -53,7 +53,7 @@ overview <- ggchord(comparison$seq_data) +
     breaks = c("+", "-"),
     guide = guide_legend(nrow = 1, order = 1)), layers = "genes") +
   layout_sequences(orientation = comparison$orientation, inner_radius = 0.19) +
-  coord_radial_synteny(start_angle = 45, fit = "labels", clip = "off") +
+  coord_spokes(start_angle = 45, fit = "labels", clip = "off") +
   theme_ggchord_publication(base_size = 11) +
   theme(plot.background = element_rect(fill = "#FFFCF5", colour = NA),
     panel.background = element_blank(), legend.position = "bottom",

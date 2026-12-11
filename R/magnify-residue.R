@@ -128,17 +128,14 @@ ggchord_magnify_residue_plot <- function(recipe) {
   columns <- sort(unique(cells$col))
   positions <- if (nrow(recipe$windows) == 1L)
     cells$pos[match(columns, cells$col)]
-  x_scale <- if (is.null(positions)) ggplot2::scale_x_continuous(breaks = NULL,
-    expand = ggplot2::expansion(add = .5)) else {
+  x_scale <- if (is.null(positions)) scale_seq_discrete(breaks = NULL) else {
     occupied <- columns[!is.na(positions)]
-    ggplot2::scale_x_continuous(breaks = ggchord_alignment_breaks(occupied),
-      guide = ggplot2::guide_axis(check.overlap = TRUE),
-      labels = function(x) ifelse(is.na(positions[match(x, columns)]), "", positions[match(x, columns)]),
-      expand = ggplot2::expansion(add = .5))
+    scale_seq_discrete(breaks = ggchord_alignment_breaks(occupied),
+      labels = function(column) positions[match(column, columns)])
   }
   plot <- ggchord(cells) + x_scale +
-    ggplot2::scale_y_discrete(labels = labels, expand = ggplot2::expansion(add = .55)) +
-    geom_alignment(id = "residues") +
+    ggplot2::scale_y_discrete(labels = labels) +
+    geom_grid(id = "residues") +
     ggplot2::labs(x = if (!is.null(positions))
       paste0("Source position (", cells$sequence_unit[1L], ")"))
   plot$coordinates$ggchord_max_cell_mm <- 10

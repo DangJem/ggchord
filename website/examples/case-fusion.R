@@ -81,7 +81,7 @@ radial <- overview +
   spoke_names(slice(study$seq_data, 3:4), hjust = 1) +
   scale_seq_continuous(guide = "none") +
   layout_sequences(inner_radius = 0.26, orientation = study$orientation) +
-  coord_radial_synteny(start_angle = 45, fit = "labels") +
+  coord_spokes(start_angle = 45, fit = "labels") +
   labs(title = "C  |  Radial", subtitle = "Shared intervals; A / D")
 
 # @section detail
@@ -164,13 +164,13 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
 
   # Fixed aspect keeps the bordered cells square. The source ruler shares their frame.
   bases <- ggchord(cells) +
-    geom_alignment(aes(fill = letter), size = residue_size, fontface = "bold",
+    geom_grid(aes(fill = letter), size = residue_size, fontface = "bold",
       cell_colour = "#64566F", cell_linewidth = 0.24,
       overflow = "error", show.legend = FALSE) +
     scale_fill_residue("DNA", guide = "none") +
-    scale_x_continuous(labels = function(col) comma(cells$pos[match(col, cells$col)], accuracy = 1)) +
+    scale_seq_discrete(labels = function(col) comma(cells$pos[match(col, cells$col)], accuracy = 1)) +
     scale_y_discrete(labels = function(row) rep("DNA", length(row))) +
-    coord_alignment(expand = FALSE) +
+    coord_grid(expand = FALSE) +
     labs(title = "F  |  Nucleotide detail", x = "Source position (bp)", y = NULL,
       subtitle = paste0(study$base_cds$accver, " / ", study$base_cds$feature_id,
         "  |  first 60 coding bases (", study$base_cds$strand, ")  |  ",

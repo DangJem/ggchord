@@ -10,7 +10,7 @@
 用 R 比较序列，从基因组总览一直读到局部的碱基。ggchord 按序列位置绘制基因、比对连带和定量轨道。同一段区间可以在弦图、平行排列的序列或放大的局部图中找到。
 
 > [!IMPORTANT]
-> 本页和下方教程使用 **v0.50.0-beta.1 的 API**。运行示例前，请先[安装测试版](#installation)。[GitHub 正式版 v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)和 [CRAN 版 v0.28.2](https://CRAN.R-project.org/package=ggchord)使用早期绘图接口。
+> 当前开发快照为 **v0.50.0-beta.2**，R 显示的包版本为 `0.49.9002`。发布标签可以带 beta 后缀，R 的 `DESCRIPTION` 中的 `Version` 则使用数字版本，因此 `0.49.9002` 排在目标正式版 `0.50.0` 之前。项目正处于 API 大规模重构阶段，任何一次更新，包括 beta 之间的更新，都可能替换或移除大量接口。重构期间直接切换到新接口，不提供向后兼容或弃用过渡期。依赖重构前 API 的代码建议固定使用 GitHub 发布版 **v0.29.0**。
 
 [绘制第一张图](#quick-start) · [开发版教程](vignettes/ggchord_guide_hans.Rmd) · [已上线的网站（v0.28.2）](https://dangjem.github.io/ggchord/)
 
@@ -56,7 +56,7 @@
 
 <a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="相同四条参考序列的短词匹配点与局部比对线段组成的四乘四矩阵" width="460"></a>
 
-四条参考序列两两比较，也各自与自身比较。16 格中共显示抽样保留的 40,960 对相同九字母词的起点。青绿色越深，表示该 1 kb × 1 kb 方格内的匹配起点越多。78 条已报告局部比对用线段表示；阶梯色标表示一致性百分比，线宽表示比对长度。
+四条参考序列的 16 种比较将全部 952,368 对正向九字母短词起点按 1 kb × 1 kb 分箱计数。青绿色点越深，该分箱的起点对越多。78 条已报告局部比对的阶梯色条表示一致性，线宽表示长度。
 
 <a id="composition"></a>
 ### IV · 多视图组合
@@ -73,14 +73,14 @@
 <a id="installation"></a>
 ### 安装
 
-这些示例需要 R 4.1.0 或更高版本，以及 ggplot2 4.0.0 或更高版本。从 GitHub 安装 v0.50.0-beta.1 标签后，开启新的 R 会话。R 报告的数字包版本为 0.49.9001。
+请在本地 v0.50.0-beta.2 检出的根目录运行下列代码。要求 R 4.1.0 或更高版本及 ggplot2 4.0.0 或更高版本。R 报告的数字版本为 0.49.9002。
 
 ```r
 install.packages("remotes")
-remotes::install_github("DangJem/ggchord", ref = "v0.50.0-beta.1", upgrade = "never")
+remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-如果已经下载了这个分支，在仓库根目录运行 `remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)` 即可。在新会话中用 `packageVersion("ggchord")` 核对版本。
+在新的会话中用 `packageVersion("ggchord")` 核对版本。已发布版本见 [GitHub Releases](https://github.com/DangJem/ggchord/releases)。
 
 <a id="quick-start"></a>
 ### 绘制第一张图

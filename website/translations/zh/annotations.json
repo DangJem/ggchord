@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d9627ca271b9937c497fd54dfcb28638d4d162b60a11b3263ce157ded964841b",
+  "source_sha256": "86b41200177f18ee94c9d8694b1cd2c49a9db42133788c71d5a89d04ea3b2f10",
   "blocks": {
     "0": {
       "source_sha256": "34e4af2f6fc77d5d2a91d57d468742384744603b1f5f70cdb6bcacc524d9586f",
@@ -55,6 +55,11 @@
       "source_sha256": "844ec825dfc03c720a62db731863522043c1a08244f1c8a52d4b2fc666b2aa0d",
       "status": "reviewed",
       "translation": "接着为同一条参考[添加定量轨道](tracks.md)。\n"
+    },
+    "14": {
+      "source_sha256": "632a82059398e3b679f5c991836fab7368ccff2c876b2b363c742f2a8e121fc7",
+      "status": "reviewed",
+      "translation": "要选择或自定义轮廓，请阅读[特征几何](feature-shapes.md)。\n"
     }
   }
 }

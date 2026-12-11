@@ -102,7 +102,7 @@ detail <- overview + layout_sequences(windows = data.frame(
 fusion_magnify_manual(overview, detail, region, connector = "border")
 
 cells <- flagship_fusion_example$base_cells
-characters <- ggchord(cells) + geom_alignment()
+characters <- ggchord(cells) + geom_grid()
 first <- min(cells$pos, na.rm = TRUE)
 bases <- data.frame(accver = cells$source_accver[1], start = first, end = first + 9)
 fusion_magnify_auto(characters, bases, level = "residue")

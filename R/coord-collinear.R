@@ -49,11 +49,14 @@ coord_collinear <- function(axis = "x", ratio = NULL, xlim = NULL, ylim = NULL,
 
 ggchord_validate_coord_contract <- function(plot) {
   coord <- plot$coordinates
+  ggchord_shared_axis(plot)
   if (!isTRUE(coord$ggchord_coord) && !isTRUE(coord$ggchord_dotplot))
     ggchord_stop("ggchord(): choose a sequence coordinate system")
   if (any(unlist(plot$facet$params$free)) &&
       (!isTRUE(coord$ggchord_dotplot) || !is.null(coord$ratio)))
     ggchord_stop("Free facet axes require coord_dotplot(ratio = NULL)")
+  if (isTRUE(plot$scales$get_scales("seq_position")$ggchord_grid_scale))
+    ggchord_stop("scale_seq_discrete() requires coord_grid()")
   if (isTRUE(coord$ggchord_dotplot) && !is.null(plot$scales$get_scales("seq_position")))
     ggchord_stop("scale_seq_continuous() requires a single reference path")
   value_scale <- plot$scales$get_scales("y")

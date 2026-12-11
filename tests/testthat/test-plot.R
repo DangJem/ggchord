@@ -36,7 +36,7 @@ test_that("feature, region and point-link layers retain their source tables", {
 })
 
 test_that("explicit ribbon styles follow all sequence relationship projections", {
-  for (coord in list(coord_chord(), coord_collinear(), coord_radial_synteny(), coord_sankey())) {
+  for (coord in list(coord_chord(), coord_collinear(), coord_spokes(), coord_sankey())) {
     p <- ggchord(seqs) + geom_link_ribbon(data = links, colour = "black",
       linetype = "dotted") + coord
     built <- ggplot2::ggplot_build(p)

@@ -260,7 +260,9 @@ scale_region_fill_manual <- function(..., values) {
 #' Configure a sequence position guide
 #'
 #' @param sequences Source accessions, or a list with source and instance IDs.
-#' @param side Positive or negative local side of the reference path.
+#' @param side Positive or negative side of a local reference path. For a
+#'   shared ruler, positive selects the bottom or left and negative selects
+#'   the top or right, unless `position` is set.
 #' @param angle `"auto"` or a fixed label angle in degrees. A fixed angle
 #'   requires `orientation = "auto"`.
 #' @param check.overlap Whether to adjust crowded sequence-end labels and hide
@@ -273,6 +275,11 @@ scale_region_fill_manual <- function(..., values) {
 #'   maps and 0.8 mm elsewhere).
 #' @param orientation `"auto"`, `"parallel"`, `"perpendicular"`, or
 #'   `"horizontal"`. Automatic labels follow the reference path.
+#' @param placement Draw a ruler on each selected reference (`"local"`) or
+#'   one ruler per collinear panel (`"shared"`). Shared axes require straight
+#'   references with the same coordinate origin, direction and scale.
+#' @param position For a shared axis, `"bottom"` or `"top"` for horizontal
+#'   paths, or `"left"` or `"right"` for vertical paths. The default uses `side`.
 #' @return A guide for [scale_seq_continuous()].
 #' @export
 #' @examples
@@ -289,12 +296,24 @@ scale_region_fill_manual <- function(..., values) {
 #'       gap = grid::unit(1, "mm"), orientation = "horizontal",
 #'       theme = theme(axis.text = element_text(size = 8)))) +
 #'   coord_collinear()
+#'
+#' ggchord(seqs) + geom_seq() +
+#'   scale_seq_continuous(guide = guide_seq_axis(placement = "shared")) +
+#'   coord_collinear()
 guide_seq_axis <- function(sequences = NULL, side = "positive", angle = "auto",
-    check.overlap = TRUE, theme = NULL, gap = NULL, orientation = "auto") {
+    check.overlap = TRUE, theme = NULL, gap = NULL, orientation = "auto",
+    placement = "local", position = NULL) {
   ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_check_axis_selection(sequences)
   side <- ggchord_match_choice(side, c("positive", "negative"), "side")
+  placement <- ggchord_match_choice(placement, c("local", "shared"), "placement")
+  if (!is.null(position)) {
+    if (placement == "local") ggchord_stop("guide_seq_axis(): position requires placement = 'shared'")
+    position <- ggchord_match_choice(position, c("bottom", "top", "left", "right"), "position")
+  }
+  if (placement == "shared" && !is.null(sequences))
+    ggchord_stop("guide_seq_axis(): a shared axis applies to all references in the panel")
   if (!identical(angle, "auto") && (!is.numeric(angle) || length(angle) != 1L || !is.finite(angle)))
     ggchord_stop("angle must be 'auto' or finite degrees")
   orientation <- ggchord_match_choice(orientation,
@@ -305,7 +324,20 @@ guide_seq_axis <- function(sequences = NULL, side = "positive", angle = "auto",
   ggchord_check_axis_theme(theme, check.overlap)
   structure(list(sequences = sequences, side = side, angle = angle,
     check.overlap = check.overlap, theme = theme, gap = gap,
-    orientation = orientation), class = "ggchord_seq_axis")
+    orientation = orientation, placement = placement, position = position), class = "ggchord_seq_axis")
+}
+
+ggchord_shared_axis <- function(plot) {
+  guide <- plot$scales$get_scales("seq_position")$ggchord_axis_guide
+  if (!identical(guide$placement, "shared")) return(NULL)
+  coord <- plot$coordinates
+  if (!inherits(coord, "CoordCollinear") || isTRUE(coord$ggchord_radial) || isTRUE(coord$ggchord_sankey))
+    ggchord_stop("guide_seq_axis(): placement = 'shared' requires coord_collinear()")
+  sides <- if (identical(coord$collinear_seq_axis, "vertical")) c("left", "right") else c("bottom", "top")
+  position <- guide$position %||% sides[if (guide$side == "negative") 2L else 1L]
+  if (!position %in% sides) ggchord_stop("guide_seq_axis(): shared axis position must be ",
+    paste(sides, collapse = " or "), " for these reference paths")
+  list(position = position, outward = if (position == sides[1L]) -1 else 1)
 }
 
 ggchord_check_axis_selection <- function(selection) {

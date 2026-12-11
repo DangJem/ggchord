@@ -33,7 +33,7 @@ ggchord_alphabet_letters <- function(alphabet) {
 #' @return A data frame with `accver`, `pos`, `letter` and `alphabet` for
 #'   [geom_residue()]. Letters retain their case and occupy successive
 #'   positions from one, or from the supplied start. To draw gaps in aligned
-#'   strings, use [as_ggchord_alignment()] and [geom_alignment()].
+#'   strings, use [as_ggchord_alignment()] and [geom_grid()].
 #' @export
 #' @examples
 #' bases <- as_ggchord_residues(c(A = "ACTGACAG", B = "GATTACA"), "DNA")

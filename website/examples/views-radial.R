@@ -6,4 +6,4 @@ hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart =
 ggchord(reference) +
   geom_seq_arrow(aes(colour = accver)) +
   geom_link_ribbon(data = hit) +
-  coord_radial_synteny(start_angle = 90, fit = "labels")
+  coord_spokes(start_angle = 90, fit = "labels")

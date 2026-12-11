@@ -4,12 +4,17 @@
 \alias{pal_residue}
 \title{Colours for residue symbols}
 \usage{
-pal_residue(alphabet = "DNA", values = NULL)
+pal_residue(alphabet = "DNA", values = NULL, palette = "default")
 }
 \arguments{
 \item{alphabet}{DNA, RNA or AA.}
 
 \item{values}{Optional named colours overriding the defaults for those symbols.}
+
+\item{palette}{For DNA and RNA, choose \code{"default"}, \code{"nucleotide"},
+\code{"base_pairing"} or \code{"purine_pyrimidine"}. For AA, choose
+\code{"default"}, \code{"chemistry"}, \code{"chemistry2"}, \code{"clustalx_static"}
+or \code{"taylor"}.}
 }
 \value{
 A named vector of colours for the selected alphabet, including gaps.

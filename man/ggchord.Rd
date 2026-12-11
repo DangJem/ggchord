@@ -11,12 +11,13 @@ ggchord(data = NULL, mapping = aes(), ...)
 Omitted units default to bp. An explicit reference table supplied to
 \code{\link[=geom_seq]{geom_seq()}} can also define the reference when the plot has no data.
 A compact object returned by \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} or \code{\link[=read_aligned_fasta]{read_aligned_fasta()}},
-or an expanded letter table, starts
-a registered character panel with \code{\link[=coord_alignment]{coord_alignment()}}.
+or a grid cell table such as the result of \code{\link[=as_ggchord_grid]{as_ggchord_grid()}}, starts
+a registered character panel with \code{\link[=coord_grid]{coord_grid()}}.
 One alignment column and one sequence row have equal physical size.
 For complete forward fragments, ungapped positions are calculated from
 the letters. Keep \code{pos} for source-mapped rows or a window of columns.
-Add \code{\link[=geom_alignment]{geom_alignment()}} to draw those letters and gaps. A reference table uses \code{\link[=coord_chord]{coord_chord()}} by default.
+Add \code{\link[=geom_grid]{geom_grid()}} to draw those letters and gaps. A reference table and
+an empty call both start with \code{\link[=coord_chord]{coord_chord()}} by default.
 Both kinds use the warm ivory canvas of \code{\link[=theme_ggchord]{theme_ggchord()}}.}
 
 \item{mapping}{Default aesthetic mapping, constructed with \code{\link[ggplot2:aes]{aes()}} from ggplot2.
@@ -30,7 +31,7 @@ ggplot with source registration for an alignment table. Both accept layers with 
 }
 \description{
 Compare multiple sequences with \code{\link[=coord_chord]{coord_chord()}}, \code{\link[=coord_collinear]{coord_collinear()}},
-\code{\link[=coord_radial_synteny]{coord_radial_synteny()}} or \code{\link[=coord_sankey]{coord_sankey()}}. Use \code{\link[=coord_circular]{coord_circular()}} for
+\code{\link[=coord_spokes]{coord_spokes()}} or \code{\link[=coord_sankey]{coord_sankey()}}. Use \code{\link[=coord_circular]{coord_circular()}} for
 one sequence, \code{\link[=coord_dotplot]{coord_dotplot()}} for matching positions or alignment segments and \code{\link[=ggchord_fusion]{ggchord_fusion()}}
 to compose independent panels. Add geometry with \verb{geom_*()}, and use
 mappings/scales for data-driven styles and themes for non-data appearance.
@@ -59,7 +60,7 @@ ggchord() +
 ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
 
 aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(aln) + geom_alignment()
+ggchord(aln) + geom_grid()
 }
 \seealso{
 \link{ggchord_api_contract}, \link{ggchord_data_contract},

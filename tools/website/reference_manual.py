@@ -90,9 +90,8 @@ def feature_presets():
 
 def feature_preset_documentation(locale, arguments):
     presets = feature_presets()
-    article = locale['articles']['geom_feature']
     topic = locale['topics']['shape_feature']
-    labels = article['preset_table']
+    labels = topic['preset_table']
     separator = labels['separator']
     table = [labels['headers'], ['---'] * len(labels['headers'])]
     for name, spec in presets.items():
@@ -104,7 +103,7 @@ def feature_preset_documentation(locale, arguments):
                 parameters += '<br>' + labels['rules'][rule][spec[rule]]
         table.append([f'`{name}`', parts, locations, parameters])
     rendered = '\n'.join('| ' + ' | '.join(row) + ' |' for row in table)
-    article['details'] = article['details'].replace('{{feature-preset-table}}', rendered)
+    topic['details'] = topic['details'].replace('{{feature-preset-table}}', rendered)
     terms = separator.join(f'`"{name}"`' for name in presets)
     row = topic['arguments'][arguments.index(['name'])]
     row['description'] = row['description'].replace('{{feature-preset-names}}', terms)
@@ -137,9 +136,15 @@ def load():
             heads = list(dict.fromkeys(owners[name] for name in record['topics']))
             if [head for entries in sections.values() for head in entries] != heads:
                 raise ValueError(f'{group}: index sections must list every family once in reading order')
+        section_links = record.get('section_links', {})
+        if any(section not in sections or any(name not in topics for name in links)
+               for section, links in section_links.items()):
+            raise ValueError(f'{group}: invalid section links')
         for language, locale in locales.items():
             if set(locale['groups'][group].get('sections', {})) != set(sections):
                 raise ValueError(f'{language}/{group}: missing index section translations')
+            if set(locale['groups'][group].get('section_links', {})) != set(section_links):
+                raise ValueError(f'{language}/{group}: missing section link labels')
         shortcuts = record.get('shortcuts', [])
         if len(shortcuts) != len(set(shortcuts)) or any(
                 name not in topics or categories[name] == group for name in shortcuts):
@@ -205,6 +210,8 @@ def load():
             if not part['examples'].strip() or not all(body[field].strip() for field in
                     ('title', 'intro', 'value', 'details')):
                 raise ValueError(f'{lang}/{key}: example or core prose missing')
+            if any(not isinstance(body.get(field), str) for field in ('errors', 'example_setup')):
+                raise ValueError(f'{lang}/{key}: missing example setup or error text')
             if len(body['arguments']) != len(part['arguments']) or not all(
                     row['description'].strip() and row['format'].strip() for row in body['arguments']):
                 raise ValueError(f'{lang}/{key}: argument descriptions missing')
@@ -403,6 +410,7 @@ def bookmark_moves(structure, locale, primary, owners):
         target_prefix = member_prefix(name, target)
         moves['api-' + name] = f'{target}.html#api-{name}'
         sections = ['purpose', 'description', 'usage', 'value', 'details', 'examples', 'related']
+        moves['example-' + name] = f'{target}.html#{target_prefix}ref-examples'
         if part['arguments']:
             sections.append('arguments')
         if part['roles'] or target in structure['articles']:
@@ -736,6 +744,7 @@ def reference_section_search(structure, locale):
         for section, heads in spec.get('sections', {}).items():
             title = heading['sections'][section]
             members = [name for head in heads for name in structure['families'][head]]
+            members.extend(spec.get('section_links', {}).get(section, {}))
             summary = ' · '.join(locale['families'][head] for head in heads)
             records.append(dict(kind='tool', title=title, queries=[title],
                                 url='reference/index.html#' + index_section_anchor(group, section),
@@ -766,9 +775,14 @@ def reference_index(structure, locale, lang, owners):
             for slug, heads in group['sections'].items():
                 label = html.escape(heading['sections'][slug])
                 anchor = index_section_anchor(key, slug)
+                links = group.get('section_links', {}).get(slug, [])
+                related = ''
+                if links:
+                    caption = html.escape(heading['section_links'][slug])
+                    related = '<p>' + caption + ' ' + ' '.join(topic_link(name, owners) for name in links) + '</p>'
                 body += (f'<div class="reference-section" role="group" aria-labelledby="{anchor}">'
                          f'<p class="reference-section-label" id="{anchor}">{label}</p><dl>' +
-                         ''.join(family_index(head) for head in heads) + '</dl></div>')
+                         ''.join(family_index(head) for head in heads) + '</dl>' + related + '</div>')
         else:
             heads = dict.fromkeys(owners[name] for name in group['topics'])
             body += '<dl>' + ''.join(family_index(head) for head in heads) + '</dl>'
@@ -789,11 +803,13 @@ def reference_index(structure, locale, lang, owners):
     return dict(slug='reference/index', title=titles['reference'], body=body)
 
 
-def prepare(root, pandoc, cache=None, environment=None):
+def prepare(root, pandoc, cache=None, environment=None, *, selected_families=None, example_output=None):
     """Prepare articles, search rows and evaluated examples for either build mode."""
     structure, locales = load()
     assets = root / 'assets'
-    output = render_examples(assets, structure, cache, environment)
+    if selected_families is not None and example_output is None:
+        raise ValueError('A scoped reference build requires evaluated examples for its selected families')
+    output = example_output if example_output is not None else render_examples(assets, structure, cache, environment)
     search_by_language = {}
     flexible = read(ROOT / 'website/flexible-parameters.json')
     pages = {lang: [] for lang in LOCALES}
@@ -809,6 +825,8 @@ def prepare(root, pandoc, cache=None, environment=None):
                            summary=intro, text=' '.join(groups[k]['intro'] for k in groups),keywords='API reference'))
         search.extend(reference_section_search(structure, locale))
         for primary, members in families.items():
+            if selected_families is not None and primary not in selected_families:
+                continue
             moves = render_bookmark_moves(bookmark_moves(structure, locale, primary, owners))
             if primary in structure['articles']:
                 body, rows = render_shared_article(primary, structure, locale, lang, owners, output, flexible, pandoc)

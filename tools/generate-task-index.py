@@ -11,6 +11,9 @@ def main():
         assert task['api'] in exports,task['api']
         old=task['page'];target=canonical(old.replace('#','.html#',1) if '#' in old else old+'.html')
         slug,_,fragment=target.partition('#');slug=slug.removesuffix('.html')
+        if slug == 'reference/index' and not fragment:
+            assert (WEB/'reference-manual/structure.json').is_file()
+            continue
         for lang in ['en','zh']:
             source=WEB/lang/(slug+'.md');assert source.exists(),str(source)
             if fragment:

@@ -84,6 +84,36 @@
     if (header.querySelector('.navbar-collapse').contains(document.activeElement)) header.querySelector('.navbar-toggler').focus();
     closeMenus();
   });
+  // Inspect visible code text across syntax spans without changing clipboard text.
+  const hexColour = /(?<![\w#./-])#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{4}|[\da-f]{3})(?![\w#/-])/gi;
+  for (const block of document.querySelectorAll('pre')) {
+    const matches = [...block.textContent.matchAll(hexColour)];
+    if (!matches.length) continue;
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    const colours = [];
+    let node = walker.nextNode();
+    let offset = 0;
+    for (const match of matches) {
+      while (node && offset + node.length <= match.index) {
+        offset += node.length;
+        node = walker.nextNode();
+      }
+      if (node && !node.parentElement.closest('.colour-sample')) {
+        colours.push({node, offset: match.index - offset, colour: match[0]});
+      }
+    }
+    const range = document.createRange();
+    for (const entry of colours.reverse()) {
+      const swatch = document.createElement('span');
+      swatch.className = 'code-colour-swatch';
+      swatch.setAttribute('aria-hidden', 'true');
+      swatch.style.setProperty('--code-colour', entry.colour);
+      range.setStart(entry.node, entry.offset);
+      range.collapse(true);
+      range.insertNode(swatch);
+    }
+  }
+
   // Copy actions announce exactly which range was copied.
   const copy=async(button,text,label)=>{
     let ok=false;

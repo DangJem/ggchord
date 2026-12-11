@@ -11,7 +11,7 @@ for (mode in c("dotplot", "radial")) {
   input <- h[rep(seq_len(nrow(h)), length.out=n), ]
   p <- ggchord(s,input,validate="none") + if (mode == "dotplot")
     list(geom_alignment_segment(),coord_dotplot()) else
-    list(geom_seq(),geom_link_ribbon(),coord_radial_synteny())
+    list(geom_seq(),geom_link_ribbon(),coord_spokes())
   elapsed <- system.time({b <- ggplot_build(p); g <- ggplot_gtable(b)})[["elapsed"]]
   layout <- attr(g,"ggchord_render_layout")
   shown <- if (mode == "dotplot") nrow(layout$alignment[[1]]) else nrow(layout$radial_endpoints)
