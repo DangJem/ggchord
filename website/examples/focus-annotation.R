@@ -1,10 +1,10 @@
 library(ggchord)
 library(dplyr)
 
-reference <- data.frame(accver = "A", length = 100)
-gene <- data.frame(accver = "A", start = 31, end = 48, strand = "-", feature_id = "g1")
+reference <- data.frame(seq_id = "A", length = 100)
+gene <- data.frame(seq_id = "A", start = 31, end = 48, strand = "-", feature_id = "g1")
 window <- find_ggchord_loci(reference, gene, "g1", upstream = 5, downstream = 5)
-# @step flanks data window[c("accver", "start", "end")]
+# @step flanks data window[c("seq_id", "start", "end")]
 collection <- ggchord_data(reference, features = list(genes = gene))
 detail <- focus_ggchord_data(collection, window)
 detail$features$genes |>

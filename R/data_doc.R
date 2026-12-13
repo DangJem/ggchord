@@ -10,7 +10,7 @@
 #'
 #' @format A data frame containing the following columns:
 #' \itemize{
-#'   \item accver: Sequence accession/version or an unchanged custom identifier
+#'   \item seq_id: Sequence accession/version or an unchanged custom identifier
 #'   \item start: Gene start position
 #'   \item end: Gene end position
 #'   \item strand: Strand direction (+/-)
@@ -23,7 +23,7 @@
 #'
 #' Sequence length data for ggchord demonstration
 #'
-#' @format A data frame containing columns: accver, length
+#' @format A data frame containing columns: seq_id, length
 "seq_data_example"
 
 #' Example alignment data
@@ -34,19 +34,19 @@
 #' representatives so the default chord remains readable. Sparse pairs are
 #' preserved unchanged.
 #'
-#' @format A data frame containing standard alignment columns (qaccver, saccver, pident, etc.)
+#' @format A data frame containing standard alignment columns (seq_id, seq_id2, identity_pct, etc.)
 "ribbon_data_example"
 
 #' Minimal single-genome sequence fixture
 #'
-#' @format A one-row data frame with `accver` and `length`.
+#' @format A one-row data frame with `seq_id` and `length`.
 #' @source `examples/single-genome/minimal.fasta`.
 #' @name single_genome_example
 NULL
 
 #' Minimal single-genome gene fixture
 #'
-#' @format A data frame with `accver`, `start`, `end`, `strand`, and `anno`.
+#' @format A data frame with `seq_id`, `start`, `end`, `strand`, and `anno`.
 #' @source `examples/single-genome/features.tsv`.
 #' @name single_gene_example
 NULL
@@ -62,15 +62,15 @@ NULL
 #' Circular plasmid sequence examples
 #'
 #' Thirteen one-row data frames generated from every reference FASTA record
-#' under `examples/plasmid/`. The file stem is used unchanged as both `accver`
+#' under `examples/plasmid/`. The file stem is used unchanged as both `seq_id`
 #' and the display `label`; the DNA sequence is copied without biological
 #' modification. Feature and restriction annotations are generated at run time
 #' with [find_common_features()] and [find_restriction_sites()].
 #'
-#' @format A one-row data frame with `accver`, display `label`, `length`, and
+#' @format A one-row data frame with `seq_id`, display `label`, `length`, and
 #'   the DNA `sequence`.
 #' The `plasmid_example_pUC19c` name is an alias
-#' of `plasmid_example_pUC19`, including its `accver`. It must not be confused
+#' of `plasmid_example_pUC19`, including its `seq_id`. It must not be confused
 #' with an independently imported GenBank pUC19c record such as L09137.2.
 #'
 #' @source `examples/plasmid/`.
@@ -138,9 +138,9 @@ NULL
 #'
 #' @format A data frame with four rows and columns:
 #' \describe{
-#'   \item{accver}{Unchanged protein identifier.}
+#'   \item{seq_id}{Unchanged protein identifier.}
 #'   \item{length}{Full length in amino acids.}
-#'   \item{sequence_unit}{The declared coordinate unit, `"aa"`.}
+#'   \item{seq_unit}{The declared coordinate unit, `"aa"`.}
 #'   \item{sequence}{Complete protein residues retained from the source FASTA.}
 #' }
 #' @source Public EMALE/Mavirus FASTA records. Selection, source hashes,
@@ -158,7 +158,7 @@ NULL
 #' table retains one direction per pair, ordered by the sequence table.
 #'
 #' @format A data frame with six rows containing the twelve standard BLAST
-#'   fields, physical `.source_line` provenance and `sequence_unit = "aa"`.
+#'   fields, physical `.source_line` provenance and `seq_unit = "aa"`.
 #'   Endpoints are one-based inclusive amino-acid positions.
 #' @source `examples/protein/all-vs-all-blastp.tsv`, generated with NCBI
 #'   BLASTp 2.17.0+ from unchanged complete protein records. The command,
@@ -182,7 +182,7 @@ NULL
 #'   `features`, `chord_features`, `linear_features`, `adjacent_links` and
 #'   `cross_links` are the existing deterministic display selections, in their
 #'   original order. Coordinates are one-based inclusive, lengths are in bp,
-#'   and pident is a percentage. Displayed negative subject endpoints may be
+#'   and identity_pct is a percentage. Displayed negative subject endpoints may be
 #'   descending. Import provenance is retained on the imported tables.
 #' @source Repository `examples/fasta/`, `examples/gff3/` and
 #'   `examples/blastn-standard/`; their source documentation accompanies the
@@ -262,7 +262,7 @@ NULL
 #'     sequence lengths and feature counts.}
 #' }
 #' @details
-#' Nucleotide coordinates are one-based inclusive and measured in bp; pident
+#' Nucleotide coordinates are one-based inclusive and measured in bp; identity_pct
 #' is a percentage. Biological strands and descending reverse-HSP endpoints
 #' are unchanged. Display orientation, route controls and cell-label positions
 #' are explicit presets, not biological observations. Rebuild the applicable

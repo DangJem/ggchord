@@ -10,35 +10,35 @@
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Each row represents one observed HSP on `qaccver` and `saccver`.
+#' @details Each row represents one observed HSP on `seq_id` and `seq_id2`.
 #' Supply ordered, one-based integer endpoints within each reference and
-#' specify the slope with `qstrand` and `sstrand` or a relative direction.
+#' specify the slope with `strand` and `strand2` or a relative direction.
 #' [layout_dotplot()] controls the display direction of each axis.
 #' Use [geom_dotplot_point()] for an observed pair of positions.
 #' @examples
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' ggchord(seqs) +
-#'   geom_dotplot_segment(aes(colour = pident), data = links) +
+#'   geom_dotplot_segment(aes(colour = identity_pct), data = links) +
 #'   layout_dotplot(x_order = "A", y_order = "B") +
 #'   coord_dotplot(ratio = 1) +
 #'   scale_colour_gradient(limits = c(0, 100))
 geom_dotplot_segment <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_dotplot_layer("segment", mapping, data, stat, position, list(...),
     na.rm, show.legend, inherit.aes, id)
@@ -48,7 +48,7 @@ geom_dotplot_segment <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' Put the query position on the horizontal axis and the subject position
 #' on the vertical axis. Each row identifies one pair using one-based
-#' `qpos` and `spos` within `qaccver` and `saccver`. For example, the
+#' `pos` and `pos2` within `seq_id` and `seq_id2`. For example, the
 #' positions can be starts of identical words in two sequences. The caller
 #' supplies the matches and can map their score or category to an aesthetic.
 #' [layout_dotplot()] controls axis order and orientation.
@@ -59,10 +59,10 @@ geom_dotplot_segment <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @export
 #' @examples
 #' # Match the same letters on two short rulers.
-#' a <- data.frame(qaccver = "A", qpos = 1:4, letter = c("A", "C", "A", "G"))
-#' b <- data.frame(saccver = "B", spos = 1:4, letter = c("T", "C", "A", "G"))
+#' a <- data.frame(seq_id = "A", pos = 1:4, letter = c("A", "C", "A", "G"))
+#' b <- data.frame(seq_id2 = "B", pos2 = 1:4, letter = c("T", "C", "A", "G"))
 #' matches <- merge(a, b, by = "letter")
-#' seqs <- data.frame(accver = c("A", "B"), length = 4)
+#' seqs <- data.frame(seq_id = c("A", "B"), length = 4)
 #' ggchord(seqs) +
 #'   geom_dotplot_point(aes(colour = letter), data = matches, size = 3) +
 #'   layout_dotplot(x_order = "A", y_order = "B") +
@@ -70,7 +70,7 @@ geom_dotplot_segment <- function(mapping = NULL, data = NULL, stat = "identity",
 geom_dotplot_point <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", ..., na.rm = FALSE, show.legend = NA,
     inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_dotplot_layer("point", mapping, data, stat, position, list(...),
     na.rm, show.legend, inherit.aes, id)
@@ -83,8 +83,8 @@ ggchord_dotplot_layer <- function(mark, mapping, data, stat, position, dots,
   if (!ggchord_is_data_identity(position)) ggchord_stop(caller, ": use an identity Position")
   geom <- if (mark == "point") ggplot2::GeomPoint else GeomAlignmentSegment
   axes <- if (mark == "point") aes(x = x, y = y) else aes(x = x, y = y, xend = xend, yend = yend)
-  roles <- if (mark == "point") c("qaccver", "qpos", "saccver", "spos") else
-    c("qaccver", "qstart", "qend", "saccver", "sstart", "send", "qstrand", "sstrand", "direction")
+  roles <- if (mark == "point") c("seq_id", "pos", "seq_id2", "pos2") else
+    c("seq_id", "start", "end", "seq_id2", "start2", "end2", "strand", "strand2", "direction")
   dots <- ggchord_colour_dots(dots, caller)
   ggchord_check_geom_params(dots, geom, caller)
   layer <- ggplot2::layer(

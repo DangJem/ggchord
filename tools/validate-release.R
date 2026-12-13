@@ -347,7 +347,7 @@ if (mode == "genome") {
       message(basename(file), ": ", header)
       with_device(for (expression in code) {
         value <- eval(expression, env)
-        if (inherits(value, "ggplot")) invisible(ggplot2::ggplotGrob(value))
+        if (ggplot2::is_ggplot(value)) invisible(ggplot2::ggplotGrob(value))
       })
     }
   }

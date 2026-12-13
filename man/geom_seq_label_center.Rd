@@ -42,18 +42,18 @@ A ggplot2 layer for addition to a plot.
 Label the centre of a circular reference
 }
 \details{
-The source is the complete reference table with \code{accver} and \code{length}. A backbone can select an authoritative subset. An explicit complete table in geom_seq() can register a reference when the plot has no global data.
+The source is the complete reference table with \code{seq_id} and \code{length}. A backbone can select an authoritative subset. An explicit complete table in geom_seq() can register a reference when the plot has no global data.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 one_seq <- seqs[1, , drop = FALSE]
 
 ggchord(one_seq) +
   geom_seq() +
-  geom_seq_label_center(aes(label = accver), size = 5) +
+  geom_seq_label_center(aes(label = seq_id), size = 5) +
   coord_circular()
 }

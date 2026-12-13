@@ -4,17 +4,17 @@
 \alias{as_ggchord_link}
 \title{Adapt point or interval relationships}
 \usage{
-as_ggchord_link(x, columns = NULL, kind = "interval", sequence_unit = NULL)
+as_ggchord_link(x, columns = NULL, kind = "interval", seq_unit = NULL)
 }
 \arguments{
 \item{x}{Data frame, or a \code{GInteractions} object for interval links.}
 
 \item{columns}{Named mapping from canonical roles to input fields.}
 
-\item{kind}{\code{"interval"} consumes qstart/qend and sstart/send.
-\code{"point"} consumes qpos and spos. Both require qaccver and saccver.}
+\item{kind}{\code{"interval"} consumes start/end and start2/end2.
+\code{"point"} consumes pos and pos2. Both require seq_id and seq_id2.}
 
-\item{sequence_unit}{Optional declaration of native \code{"bp"} or \code{"aa"}.
+\item{seq_unit}{Optional declaration of native \code{"bp"} or \code{"aa"}.
 This operation preserves the scientific meaning of existing units.}
 }
 \value{
@@ -28,17 +28,17 @@ carry no direction evidence of their own.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 links <- data.frame(
-  qaccver = "A", saccver = "B", qstart = c(100, 400),
-  qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-  qstrand = "+", sstrand = c("+", "-"),
-  pident = c(98, 90), link_id = c("l1", "l2")
+  seq_id = "A", seq_id2 = "B", start = c(100, 400),
+  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+  strand = "+", strand2 = c("+", "-"),
+  identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-paired <- as_ggchord_link(links, kind = "interval", sequence_unit = "bp")
+paired <- as_ggchord_link(links, kind = "interval", seq_unit = "bp")
 ggchord(seqs) + geom_link_ribbon(data = paired)
 }

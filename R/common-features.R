@@ -2,10 +2,10 @@
 
 ggchord_normalize_sequence_input <- function(sequence, caller) {
   if (is.data.frame(sequence)) {
-    ggchord_require_columns(sequence, c("accver", "sequence"), caller)
+    ggchord_require_columns(sequence, c("seq_id", "sequence"), caller)
     if (identical(ggchord_sequence_unit(sequence, caller), "aa"))
-      ggchord_stop(caller, ": DNA sequence input is required; sequence_unit is 'aa'")
-    ids <- as.character(sequence$accver)
+      ggchord_stop(caller, ": DNA sequence input is required; seq_unit is 'aa'")
+    ids <- as.character(sequence$seq_id)
     seqs <- as.character(sequence$sequence)
   } else if (is.character(sequence) && length(sequence)) {
     seqs <- as.character(sequence)
@@ -278,7 +278,7 @@ ggchord_common_strand <- function(directionality, observed) {
   observed
 }
 
-ggchord_common_candidate <- function(accver, feature, method, start, end,
+ggchord_common_candidate <- function(seq_id, feature, method, start, end,
                                      strand, cross_origin, segments,
                                      identity = 1, coverage = 1,
                                      metadata = list()) {
@@ -309,14 +309,14 @@ ggchord_common_candidate <- function(accver, feature, method, start, end,
     shape_feature("arrow", head_length = 1)
   } else "arrow"
   data.frame(
-    accver = accver,
+    seq_id = seq_id,
     start = as.integer(start), end = as.integer(end), strand = strand,
     cross_origin = isTRUE(cross_origin),
     type = as.character(feature$type), anno = as.character(feature$name),
     feature_color = feature_fill, feature_label_colour = feature_label_colour,
     feature_class = feature_class, feature_shape = feature_shape,
     common_feature_id = id,
-    match_id = paste(accver, id, strand, start, end, method, sep = ":"),
+    match_id = paste(seq_id, id, strand, start, end, method, sep = ":"),
     match_method = method, identity = as.numeric(identity),
     coverage = as.numeric(coverage),
     confidence = if (method == "protein_approx") {
@@ -329,7 +329,7 @@ ggchord_common_candidate <- function(accver, feature, method, start, end,
   )
 }
 
-ggchord_common_reference_candidates <- function(target, accver, database,
+ggchord_common_reference_candidates <- function(target, seq_id, database,
                                                  types = NULL,
                                                  features = NULL) {
   if (!all(c("reference_sequences", "reference_features") %in%
@@ -358,7 +358,7 @@ ggchord_common_reference_candidates <- function(target, accver, database,
       segment_colors = annotation$color, stringsAsFactors = FALSE
     )
     candidate <- ggchord_common_candidate(
-      accver, feature, "reference_exact", annotation$start, annotation$end,
+      seq_id, feature, "reference_exact", annotation$start, annotation$end,
       annotation$strand, annotation$start > annotation$end,
       annotation$segments[[1L]], metadata = database$metadata
     )
@@ -373,7 +373,7 @@ ggchord_common_reference_candidates <- function(target, accver, database,
   })
 }
 
-ggchord_match_common_dna <- function(target, accver, feature, segments,
+ggchord_match_common_dna <- function(target, seq_id, feature, segments,
                                      circular, metadata,
                                      source_sequences = character()) {
   parts <- ggchord_common_pattern_parts(segments, source_sequences)
@@ -400,7 +400,7 @@ ggchord_match_common_dna <- function(target, accver, feature, segments,
       )
       finish <- hit + span - 1L
       out[[length(out) + 1L]] <- ggchord_common_candidate(
-        accver, feature, "dna_exact", hit,
+        seq_id, feature, "dna_exact", hit,
         ggchord_wrap_position(finish, target_length, circular),
         ggchord_common_strand(feature$directionality_label, observed),
         finish > target_length, target_segments, metadata = metadata
@@ -410,7 +410,7 @@ ggchord_match_common_dna <- function(target, accver, feature, segments,
   out
 }
 
-ggchord_match_common_dna_near_exact <- function(target, accver, feature,
+ggchord_match_common_dna_near_exact <- function(target, seq_id, feature,
                                                  metadata) {
   reference <- toupper(gsub("[[:space:]]", "",
     as.character(feature$reference_dna_feature_5to3)))
@@ -446,7 +446,7 @@ ggchord_match_common_dna_near_exact <- function(target, accver, feature,
       stringsAsFactors = FALSE
     )
     out[[length(out) + 1L]] <- ggchord_common_candidate(
-      accver, feature, "dna_near_exact", start, end,
+      seq_id, feature, "dna_near_exact", start, end,
       ggchord_common_strand(feature$directionality_label, observed), FALSE,
       segments, 1 - substitutions / nchar(reference), 1, metadata
     )
@@ -556,7 +556,7 @@ ggchord_common_approx_hits <- function(reference, target,
   out[order(-out$coverage, -out$identity, out$start), , drop = FALSE]
 }
 
-ggchord_match_common_protein <- function(target, accver, feature, frames,
+ggchord_match_common_protein <- function(target, seq_id, feature, frames,
                                          approximate, min_identity,
                                          min_coverage, metadata) {
   reference_with_stop <- ggchord_normalize_protein(feature$reference_protein)
@@ -601,7 +601,7 @@ ggchord_match_common_protein <- function(target, accver, feature, frames,
         stringsAsFactors = FALSE
       )
       out[[length(out) + 1L]] <- ggchord_common_candidate(
-        accver, feature, method, coords["start"], coords["end"],
+        seq_id, feature, method, coords["start"], coords["end"],
         ggchord_common_strand(feature$directionality_label, frame$strand),
         FALSE, seg, matches$identity[i], matches$coverage[i], metadata
       )
@@ -633,19 +633,19 @@ ggchord_resolve_common_candidates <- function(candidates, lengths) {
   span <- vapply(seq_len(nrow(candidates)), function(i) {
     if (candidates$start[i] <= candidates$end[i])
       candidates$end[i] - candidates$start[i] + 1 else
-      lengths[[candidates$accver[i]]] - candidates$start[i] +
+      lengths[[candidates$seq_id[i]]] - candidates$start[i] +
         candidates$end[i] + 1
   }, numeric(1))
-  ord <- order(candidates$accver, candidates$type, -span,
+  ord <- order(candidates$seq_id, candidates$type, -span,
     -candidates$coverage, -candidates$identity, method_rank,
     candidates$common_feature_id, candidates$start)
   keep <- logical(nrow(candidates))
   for (i in ord) {
-    rivals <- which(keep & candidates$accver == candidates$accver[i] &
+    rivals <- which(keep & candidates$seq_id == candidates$seq_id[i] &
       candidates$type == candidates$type[i])
     duplicate <- any(vapply(rivals, function(j) {
       ggchord_common_overlap(
-        candidates[i, ], candidates[j, ], lengths[[candidates$accver[i]]]
+        candidates[i, ], candidates[j, ], lengths[[candidates$seq_id[i]]]
       ) >= .40
     }, logical(1)))
     if (!duplicate) keep[i] <- TRUE
@@ -655,7 +655,7 @@ ggchord_resolve_common_candidates <- function(candidates, lengths) {
 
 ggchord_empty_common_features <- function() {
   data.frame(
-    accver = character(), start = integer(), end = integer(),
+    seq_id = character(), start = integer(), end = integer(),
     strand = character(), cross_origin = logical(), type = character(),
     anno = character(), feature_color = character(),
     feature_label_colour = character(), feature_class = character(),
@@ -679,7 +679,7 @@ ggchord_empty_common_features <- function() {
 #' and origin-crossing protein matches are outside this search.
 #'
 #' @param sequence DNA text, a named character vector, or a data frame with
-#'   `accver` and `sequence`.
+#'   `seq_id` and `sequence`.
 #' @param database Optional normalized database list or custom data frame.
 #' @param types,features Optional feature-type and feature-name/ID filters.
 #' @param circular Search across the sequence origin.
@@ -689,7 +689,7 @@ ggchord_empty_common_features <- function() {
 #'   thresholds, each one finite number in `[0, 1]`.
 #' @param resolve Return deterministic best annotations or every candidate.
 #' @return One row per interval, ready for [geom_feature()] and
-#'   [geom_feature_label()]. The leading columns are `accver`, `start`, `end`,
+#'   [geom_feature_label()]. The leading columns are `seq_id`, `start`, `end`,
 #'   `strand`, `label`, `type` and `feature_id`. Coordinates are one-based and
 #'   inclusive. The `segments` list-column preserves individual spans of a
 #'   joined or origin-crossing interval. Pass `type` directly to
@@ -706,7 +706,7 @@ ggchord_empty_common_features <- function() {
 find_common_features <- function(sequence, database = NULL, types = NULL, features = NULL,
     circular = NULL, mode = "dna", genetic_code = NULL, min_protein_identity = 0.9,
     min_protein_coverage = 0.8, resolve = "best") {
-  ggchord_local_console_errors()
+
   caller <- "find_common_features()"
   mode <- ggchord_match_arg(mode, c("dna", "protein", "reference"))
   resolve <- ggchord_match_arg(resolve, c("best", "all"))
@@ -726,7 +726,7 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
     out$label <- out$anno
     out$method <- out$match_method
     cross <- which(out$cross_origin)
-    source_length <- nchar(input$sequences[match(out$accver, input$ids)])
+    source_length <- nchar(input$sequences[match(out$seq_id, input$ids)])
     for (j in cross) {
       parts <- out$segments[[j]]
       if (is.null(parts)) parts <- ggchord_segment_search_matches(out$start[j], out$end[j], source_length[j])[[1L]]
@@ -794,11 +794,11 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
     split_segments, db$qualifiers %||% data.frame(), source_sequences)
   candidates <- list()
   for (s in seq_along(input$sequences)) {
-    target <- input$sequences[s]; accver <- input$ids[s]
+    target <- input$sequences[s]; seq_id <- input$ids[s]
     circular <- topology[s]
     if (mode == "reference") {
       reference_hits <- ggchord_common_reference_candidates(
-        target, accver, db, types = types, features = features
+        target, seq_id, db, types = types, features = features
       )
       reference_hits <- Filter(function(hit) circular || !isTRUE(hit$cross_origin), reference_hits)
       candidates <- c(candidates, reference_hits)
@@ -811,7 +811,7 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
         seg <- split_segments[[as.character(feature$common_feature_id)]]
         if (is.null(seg)) next
         hit <- ggchord_match_common_dna(
-          target, accver, feature, seg, circular, db$metadata,
+          target, seq_id, feature, seg, circular, db$metadata,
           source_sequences
         )
         if (length(hit)) {
@@ -830,7 +830,7 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
         feature <- feature_table[i, , drop = FALSE]
         id <- as.character(feature$common_feature_id)
         hit <- ggchord_match_common_protein(
-          target, accver, feature, frames, FALSE,
+          target, seq_id, feature, frames, FALSE,
           min_protein_identity, min_protein_coverage, db$metadata
         )
         if (length(hit)) {
@@ -844,7 +844,7 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
         feature <- feature_table[i, , drop = FALSE]
         id <- as.character(feature$common_feature_id)
         if (id %in% protein_exact_matched) next
-        hit <- ggchord_match_common_protein(target, accver, feature, frames, TRUE,
+        hit <- ggchord_match_common_protein(target, seq_id, feature, frames, TRUE,
           min_protein_identity, min_protein_coverage, db$metadata)
         if (length(hit)) candidates <- c(candidates, hit)
       }
@@ -856,7 +856,7 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
     lengths <- setNames(nchar(input$sequences), input$ids)
     out <- ggchord_resolve_common_candidates(out, lengths)
   }
-  out <- out[order(out$accver, out$start, out$end, out$type,
+  out <- out[order(out$seq_id, out$start, out$end, out$type,
     out$common_feature_id, out$match_method), , drop = FALSE]
   rownames(out) <- NULL
   finish(out, observed)
@@ -1028,7 +1028,7 @@ ggchord_expand_feature_render_runs <- function(data, lengths = NULL,
       next
     }
     if (isTRUE(circular) && nrow(runs) > 1L) {
-      id <- as.character(data$accver[i])
+      id <- as.character(data$seq_id[i])
       length <- unname(lengths[id])
       segments <- data$segments[[i]]
       wraps <- isTRUE(data$cross_origin[i]) || isTRUE(data$crosses_origin[i]) ||

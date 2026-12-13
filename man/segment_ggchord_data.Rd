@@ -33,19 +33,19 @@ Crop data and arrange the resulting local references in rows
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
 )
 
 bundle <- ggchord_data(seqs, features=list(genes=genes))
-loci <- data.frame(accver=c("A","A"), start=c(1,400), end=c(300,700),
+loci <- data.frame(seq_id=c("A","A"), start=c(1,400), end=c(300,700),
                    locus_id=c("left","right"), row_id="row1")
 seg <- segment_ggchord_data(bundle, loci)
 ggchord(seg$data$sequences) + geom_gene(data=seg$data$features$genes) +

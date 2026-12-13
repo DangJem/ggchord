@@ -58,7 +58,7 @@ for path in config['files']:
             length = len(record.seq)
         except (TypeError, ValueError):
             length = None
-        records.append({'accver': record.id, 'name': record.name,
+        records.append({'seq_id': record.id, 'name': record.name,
             'description': record.description, 'length': length,
             'sequence_defined': getattr(record.seq, 'defined', None),
             'annotations': preserve(record.annotations),
@@ -95,7 +95,7 @@ with open(sys.argv[2], 'w', encoding='utf-8') as handle:
 read_genbank <- function(file, feature_types = NULL,
     lengths = NULL, python = "python3", unsupported = "error",
     source_file = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- "read_genbank()"
   unsupported <- ggchord_match_arg(unsupported, c("error", "report"))
   paths <- ggchord_resolve_files(file, NULL, "read_genbank")
@@ -126,15 +126,15 @@ read_genbank <- function(file, feature_types = NULL,
     number
   }
   for (record in records) {
-    accver <- record$accver
-    if (is.null(accver) || !nzchar(accver) || accver == "<unknown id>")
+    seq_id <- record$seq_id
+    if (is.null(seq_id) || !nzchar(seq_id) || seq_id == "<unknown id>")
       ggchord_stop(caller, ": each source record needs an explicit identifier")
     if (identical(tolower(record$annotations$molecule_type %||% ""), "protein"))
-      ggchord_stop(caller, ": protein record '", accver, "' requires an explicit protein-coordinate workflow")
+      ggchord_stop(caller, ": protein record '", seq_id, "' requires an explicit protein-coordinate workflow")
     length <- record$length %||% NA_real_
     if (length == 0 || is.na(length)) length <- NA_real_
     topology <- record$annotations$topology %||% NA_character_
-    seq_row <- data.frame(accver = accver, length = length,
+    seq_row <- data.frame(seq_id = seq_id, length = length,
       circular = if (is.na(topology)) NA else topology == "circular",
       name = record$name, description = record$description,
       sequence_defined = record$sequence_defined %||% NA, .source_record = record$source_record,
@@ -158,10 +158,10 @@ read_genbank <- function(file, feature_types = NULL,
         if (length(unique(strands)) > 1L) reason <- c(reason, "mixed strands")
       }
       if (length(reason)) {
-        entry <- list(accver = accver, source_file = record$source_file,
+        entry <- list(seq_id = seq_id, source_file = record$source_file,
           source_record = record$source_record, source_feature = feature$source_feature,
           reason = paste(unique(reason), collapse = "; "), feature = feature)
-        if (unsupported == "error") ggchord_stop(caller, ": ", accver,
+        if (unsupported == "error") ggchord_stop(caller, ": ", seq_id,
           " feature ", feature$source_feature, ": ", entry$reason,
           "; use unsupported = 'report' to retain it without guessed geometry")
         unplaced[[length(unplaced) + 1L]] <- entry
@@ -183,7 +183,7 @@ read_genbank <- function(file, feature_types = NULL,
       labels <- vapply(c("product", "gene", "locus_tag"), function(key)
         qualifier(feature$qualifiers, key), character(1))
       labels <- labels[!is.na(labels) & nzchar(labels)]
-      row <- data.frame(accver = accver, start = min(segments$start), end = max(segments$end),
+      row <- data.frame(seq_id = seq_id, start = min(segments$start), end = max(segments$end),
         strand = segments$strand[1L], type = feature$type,
         feature_id = if (length(ids)) unname(ids[1L]) else NA_character_,
         feature_id_source = if (length(ids)) names(ids)[1L] else NA_character_,
@@ -237,10 +237,10 @@ read_genbank <- function(file, feature_types = NULL,
   }
   seq_data <- as_ggchord_seq(do.call(rbind, seqs), lengths = lengths)
   feature_data <- if (length(features)) ggchord_rbind_fill(features) else data.frame(
-    accver = character(), start = numeric(), end = numeric(), strand = character(),
+    seq_id = character(), start = numeric(), end = numeric(), strand = character(),
     type = character(), feature_id = character(), stringsAsFactors = FALSE)
   if (nrow(feature_data)) {
-    reference <- seq_data$length[match(feature_data$accver, seq_data$accver)]
+    reference <- seq_data$length[match(feature_data$seq_id, seq_data$seq_id)]
     if (any(feature_data$start < 1 | feature_data$end > reference))
       ggchord_stop(caller, ": parsed feature intervals lie outside their declared sequence lengths")
   }

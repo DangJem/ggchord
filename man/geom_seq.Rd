@@ -53,16 +53,16 @@ A ggplot2 layer for addition to a plot.
 Draw sequence backbones
 }
 \details{
-The source is the complete reference table with \code{accver} and \code{length}. A backbone can select an authoritative subset. An explicit complete table in geom_seq() can register a reference when the plot has no global data.
+The source is the complete reference table with \code{seq_id} and \code{length}. A backbone can select an authoritative subset. An explicit complete table in geom_seq() can register a reference when the plot has no global data.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")

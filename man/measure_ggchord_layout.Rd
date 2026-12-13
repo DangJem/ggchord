@@ -36,10 +36,10 @@ target device. Pass the result as the plot to \code{\link[=map_ggchord_position]
 measurement. This also works with individual leaves in a Fusion.
 }
 \examples{
-seqs <- data.frame(accver = "A", length = 1000)
+seqs <- data.frame(seq_id = "A", length = 1000)
 p <- ggchord(seqs) + geom_seq() + coord_collinear()
 measured <- measure_ggchord_layout(p, width = 6, height = 4, device = "pdf")
 diagnose_ggchord(measured)
-map_ggchord_position(measured, data.frame(source_accver = "A", source_position = 100))
+map_ggchord_position(measured, data.frame(source_seq_id = "A", source_position = 100))
 export_ggchord_layout(measured, stages = "geometry")
 }

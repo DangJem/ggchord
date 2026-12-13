@@ -4,12 +4,12 @@
 \alias{read_bedpe}
 \title{Read BEDPE interval pairs}
 \usage{
-read_bedpe(file, sequence_unit = "bp", source_file = FALSE)
+read_bedpe(file, seq_unit = "bp", source_file = FALSE)
 }
 \arguments{
 \item{file}{Local BEDPE paths.}
 
-\item{sequence_unit}{The native coordinate unit, \code{"bp"} or \code{"aa"}.}
+\item{seq_unit}{The native coordinate unit, \code{"bp"} or \code{"aa"}.}
 
 \item{source_file}{Whether to include a row-level source path column.}
 }

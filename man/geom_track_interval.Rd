@@ -51,18 +51,18 @@ Numerical tracks use \code{x} in sequence units and \code{y} in measurement unit
 library(ggplot2)
 
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
 )
 
-states <- genes[c("accver", "start", "end", "type")]
+states <- genes[c("seq_id", "start", "end", "type")]
 
 gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
 

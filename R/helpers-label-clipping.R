@@ -227,7 +227,7 @@ ggchord_hide_text_overlaps <- function(df, content_pts,
         abs(-dx * sine + dy * cosine) < boxes$oh[j] / 2)
     }, logical(1L)))
   }, logical(1L))
-  groups <- split(seq_along(idx), df$accver[idx] %||% rep("", length(idx)))
+  groups <- split(seq_along(idx), df$seq_id[idx] %||% rep("", length(idx)))
   hits_content[vapply(groups, `[[`, integer(1L), 1L)] <- FALSE
   kept <- integer()
   for (rows in groups) {

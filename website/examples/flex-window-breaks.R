@@ -1,7 +1,7 @@
 library(ggchord)
 
-reference <- data.frame(accver = "A", length = 100)
-windows <- data.frame(accver = "A", instance_id = c("first", "last"),
+reference <- data.frame(seq_id = "A", length = 100)
+windows <- data.frame(seq_id = "A", instance_id = c("first", "last"),
                       start = c(1, 61), end = c(40, 100))
 # @step windows data windows
 

@@ -4,26 +4,21 @@
 \alias{ggchord}
 \title{Layered sequence comparisons, circular maps and dot plots}
 \usage{
-ggchord(data = NULL, mapping = aes(), ...)
+ggchord(data = NULL, mapping = aes(), ..., grid = NULL)
 }
 \arguments{
-\item{data}{A complete reference table with \code{accver} and \code{length}.
+\item{data}{A complete reference table with \code{seq_id} and \code{length}.
 Omitted units default to bp. An explicit reference table supplied to
 \code{\link[=geom_seq]{geom_seq()}} can also define the reference when the plot has no data.
-A compact object returned by \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} or \code{\link[=read_aligned_fasta]{read_aligned_fasta()}},
-or a grid cell table such as the result of \code{\link[=as_ggchord_grid]{as_ggchord_grid()}}, starts
-a registered character panel with \code{\link[=coord_grid]{coord_grid()}}.
-One alignment column and one sequence row have equal physical size.
-For complete forward fragments, ungapped positions are calculated from
-the letters. Keep \code{pos} for source-mapped rows or a window of columns.
-Add \code{\link[=geom_grid]{geom_grid()}} to draw those letters and gaps. A reference table and
-an empty call both start with \code{\link[=coord_chord]{coord_chord()}} by default.
-Both kinds use the warm ivory canvas of \code{\link[=theme_ggchord]{theme_ggchord()}}.}
+Provide grid cells separately through \code{grid}; a data frame is never
+classified as a grid by its columns. An empty call starts with \code{\link[=coord_chord]{coord_chord()}}.}
 
 \item{mapping}{Default aesthetic mapping, constructed with \code{\link[ggplot2:aes]{aes()}} from ggplot2.
 Evaluate inherited mappings on the data of each layer.}
 
 \item{...}{Must be empty.}
+
+\item{grid}{Optional explicitly prepared grid cell table.}
 }
 \value{
 A ggchord plot for a reference table, or an editable Cartesian
@@ -40,12 +35,12 @@ The layout is computed lazily when the plot is built (e.g. via \code{print()},
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
@@ -60,7 +55,7 @@ ggchord() +
 ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
 
 aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(aln) + geom_grid()
+ggchord(grid = alignment_cells(aln)) + geom_grid()
 }
 \seealso{
 \link{ggchord_api_contract}, \link{ggchord_data_contract},

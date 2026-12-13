@@ -1,8 +1,10 @@
+For track axes, see [Scale scope and implicit targets](scale-scope.md).
+
 A legend explains which data values a colour, line, shape, size or character represents. A **scale** assigns visual values and chooses breaks, a **guide** presents those breaks, and a **key** is the mark drawn next to a break in a legend. Use the [guide catalogue](#guide-types) to choose a display, the [key atlas](#key-atlas) to compare all combinations of ggchord's seven built-in key roles, and the [Fusion section](#fusion-guides) for multi-panel figures.
 
 ## Why does a layer appear in the legend? {#participation}
 
-Here two teaching references, A (100 bp) and B (80 bp), each have a gene. The reference backbones map `colour` to `accver`. The genes have a fixed dark fill and use the default `show.legend = NA`, so the A and B legend keys show only the backbones.
+Here two teaching references, A (100 bp) and B (80 bp), each have a gene. The reference backbones map `colour` to `seq_id`. The genes have a fixed dark fill and use the default `show.legend = NA`, so the A and B legend keys show only the backbones.
 
 {{step:legend-layer-participation:fixed}}
 
@@ -14,7 +16,7 @@ Participation is decided for each break as well as for each layer. Ordinarily a 
 
 ## When do layers share a key? {#combined-keys}
 
-Now map gene `fill` to `accver`. Here `colour` and `fill` use compatible discrete scales trained on the same categories in the same order. ggchord draws the backbone and arrow together in each reference key. Each key represents a category, and the placement of the marks illustrates how to recognise them in the figure.
+Now map gene `fill` to `seq_id`. Here `colour` and `fill` use compatible discrete scales trained on the same categories in the same order. ggchord draws the backbone and arrow together in each reference key. Each key represents a category, and the placement of the marks illustrates how to recognise them in the figure.
 
 {{step:legend-layer-participation:shared}}
 
@@ -56,7 +58,7 @@ Map the same signal to point size with breaks at 3 and 7. Each size now stands f
 
 {{step:legend-guide-types:binned}}
 
-Point links and Dotplot segments can map `pident` to line colour. `guide_legend()` shows representative coloured strokes at chosen numeric values. For the automatic line-key styling with the ggchord palette, use [`scales_ggchord()`](../../man/scales_ggchord.Rd) with `roles = "link_pident"`. When applying [`scale_colour_link_pident()`](../../man/scale_colour_ggchord.Rd) directly, pass `guide = guide_legend()` for line keys or use its ordinary gradient guide for a colour bar.
+Point links and Dotplot segments can map `identity_pct` to line colour. `guide_legend()` shows representative coloured strokes at chosen numeric values. For the automatic line-key styling with the ggchord palette, use [`scales_ggchord()`](../../man/scales_ggchord.Rd) with `roles = "link_pident"`. When applying [`scale_colour_link_pident()`](../../man/scale_colour_ggchord.Rd) directly, pass `guide = guide_legend()` for line keys or use its ordinary gradient guide for a colour bar.
 
 {{example:legend-guide-types}}
 

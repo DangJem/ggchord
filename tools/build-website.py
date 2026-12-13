@@ -58,7 +58,7 @@ def public_files(paths):
 def render_handbook_examples(assets, cache, environment):
     output = assets / 'handbook'
     output.mkdir(parents=True, exist_ok=True)
-    shared = cache_inputs(list((ROOT/'R').glob('*.R')) + list((ROOT/'data').glob('*')) +
+    shared = cache_inputs(list((ROOT/'R').iterdir()) + list((ROOT/'data').glob('*')) +
                           [p for folder in ('examples', 'data-raw', 'inst') for p in (ROOT/folder).rglob('*') if p.is_file()] +
                           [ROOT/'DESCRIPTION', ROOT/'NAMESPACE', ROOT/'tools/website/draw-handbook.R'])
     identities = {}
@@ -442,7 +442,7 @@ def finalize(out,args,render_snapshot,input_hashes,reference_search):
     files += list(public_files((ROOT/'tools/site-audit').glob('*.R')))
     files += [ROOT/name for name in render_snapshot]
     files += inputs + sorted((ROOT/'data').glob('*.rda'))
-    files += [ROOT/p for p in ['DESCRIPTION','NAMESPACE','NEWS.md','README.md','README-Hans.md','MIGRATION.md','MIGRATION-Hans.md','_pkgdown.yml','.github/workflows/documentation.yaml']]
+    files += [ROOT/p for p in ['DESCRIPTION','NAMESPACE','NEWS.md','README.md','README-Hans.md','_pkgdown.yml','.github/workflows/documentation.yaml']]
     manifest=dict(version=re.search(r'^Version: (.+)$',(ROOT/'DESCRIPTION').read_text(),re.M)[1],api_inventory='current NAMESPACE, native facets and paired reference manual; reference-output.json records evaluated examples',generator='pkgdown + paired Markdown + shared static assets',
         commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         dirty=bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True)),

@@ -67,8 +67,8 @@ ggchord_measure_name <- function(measure) {
 #' @export
 #' @examples
 #' library(ggplot2)
-#' seqs <- data.frame(accver = "A", length = 100)
-#' signal <- data.frame(accver = "A", pos = c(20, 50), value = c(.2, .7))
+#' seqs <- data.frame(seq_id = "A", length = 100)
+#' signal <- data.frame(seq_id = "A", pos = c(20, 50), value = c(.2, .7))
 #' ggchord(seqs) + geom_seq() +
 #'   geom_track_col(data = signal) +
 #'   layout_track(thickness = 10, gap = 2, axis_position = "both",
@@ -77,15 +77,15 @@ ggchord_measure_name <- function(measure) {
 #'   coord_collinear()
 #'
 #' cells <- as_ggchord_grid(c(A = "ACT", B = "ATC"))
-#' scores <- data.frame(col = 1:3, value = c(1, 3, 2))
-#' ggchord(cells) + geom_grid() +
-#'   geom_track(aes(x = col, y = value), data = scores, geom = "col") +
+#' scores <- data.frame(column = 1:3, value = c(1, 3, 2))
+#' ggchord(grid = cells) + geom_grid() +
+#'   geom_track(aes(x = column, y = value), data = scores, geom = "col") +
 #'   layout_track(rows = "A", side = "top", thickness = 8) +
 #'   coord_grid()
 layout_track <- function(id = NULL, side = NULL, order = NULL,
     thickness = NULL, gap = NULL, axis_position = NULL,
     axis_sequences = NULL, rows = NULL) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(id)) ggchord_track_id(id)
   structure(list(id = id, patch = ggchord_track_layout_patch(side, order, thickness, gap,
@@ -122,8 +122,8 @@ ggchord_track_layout_patch <- function(side, order, thickness, gap,
 #' @export
 #' @examples
 #' library(ggplot2)
-#' seqs <- data.frame(accver = "A", length = 100)
-#' signal <- data.frame(accver = "A", pos = c(20, 50), value = c(.2, .7))
+#' seqs <- data.frame(seq_id = "A", length = 100)
+#' signal <- data.frame(seq_id = "A", pos = c(20, 50), value = c(.2, .7))
 #' ggchord(seqs) + geom_seq() +
 #'   add_track(geom_track_col(data = signal), geom_track_line(data = signal),
 #'             axis_position = "end", axis_sequences = "A", thickness = 8) +
@@ -131,7 +131,7 @@ ggchord_track_layout_patch <- function(side, order, thickness, gap,
 add_track <- function(..., id = auto_id(), side = NULL, order = NULL,
     thickness = NULL, gap = NULL, axis_position = NULL,
     axis_sequences = NULL, rows = NULL) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   layers <- list(...)
   if (!length(layers) || !all(vapply(layers, function(layer)
@@ -208,7 +208,7 @@ ggchord_track_layer <- function(kind, mapping, data, track, fill, colour,
   if (!is.numeric(baseline) || length(baseline) != 1L || !is.finite(baseline)) ggchord_stop("Track baseline must be finite")
   mapping <- ggchord_normalize_mapping(mapping) %||% aes()
   mapping <- ggchord_track_stage_mapping(mapping, track)
-  if (any(c("x", "y") %in% names(mapping))) ggchord_stop("Track geometry maps accver/pos or start/end; do not override layout x/y")
+  if (any(c("x", "y") %in% names(mapping))) ggchord_stop("Track geometry maps seq_id/pos or start/end; do not override layout x/y")
   fixed[["colour"]] <- fixed[["colour"]] || "color" %in% names(dots)
   alias <- ggchord_colour_alias(colour, dots, "track geom", sys.call(-1L))
   colour <- alias$colour; dots <- alias$dots
@@ -238,7 +238,7 @@ ggchord_track_layer <- function(kind, mapping, data, track, fill, colour,
   layer$ggchord_type <- "track"
   layer$ggchord_params <- list(type = "track", id = id, track_kind = kind, track_id = track,
     baseline = baseline, closed = closed, bounds = ggchord_match_arg(bounds, c("error", "clip")), physical_layout = TRUE)
-  ggchord_capture_layer_input(layer, data, mapping, c("accver", "start", "end", "pos", "track_value", "group"))
+  ggchord_capture_layer_input(layer, data, mapping, c("seq_id", "start", "end", "pos", "track_value", "group"))
 }
 
 GeomGgchordTrack <- ggproto("GeomGgchordTrack", ggplot2::Geom,

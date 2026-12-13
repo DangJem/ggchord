@@ -72,13 +72,13 @@ valid boundary. A bound cut label requires at least one known boundary.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 one_seq <- seqs[1, , drop = FALSE]
 
-cut_sites <- data.frame(accver = "A", pos = 4, site_id = "s1",
+cut_sites <- data.frame(seq_id = "A", pos = 4, site_id = "s1",
   cut_top = 0, cut_bottom = 4, label = "Cut at 0")
 ggchord(one_seq) +
   geom_seq() +

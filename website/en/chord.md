@@ -26,7 +26,7 @@ Keep the ribbon and add a plus-strand gene at 60–75 bp on A and a minus-strand
 
 ## Use your own references {#adapt}
 
-Supply `accver` and the complete `length` in matching units. Select observations by the same accession strings, including any version suffix. The [data tables](data.md) show these fields side by side. Continue to [strand and gene placement](chord-features.md).
+Supply `seq_id` and the complete `length` in matching units. Select observations by the same accession strings, including any version suffix. The [data tables](data.md) show these fields side by side. Continue to [strand and gene placement](chord-features.md).
 
 ## Flagship figures {#flagships}
 

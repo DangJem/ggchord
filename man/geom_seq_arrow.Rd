@@ -54,10 +54,10 @@ Map \code{colour} to colour the backbone and its arrow. For a filled
 sequence band, use \code{\link[=geom_seq]{geom_seq()}} with \code{geometry = "band"} and map \code{fill}.
 }
 \examples{
-seqs <- data.frame(accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear")
+seqs <- data.frame(seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear")
 ggchord(seqs) +
-  geom_seq_arrow(aes(colour = accver)) +
+  geom_seq_arrow(aes(colour = seq_id)) +
   layout_sequences(orientation = c(A = 1, B = -1)) +
   coord_collinear()
 }

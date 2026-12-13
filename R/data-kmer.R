@@ -6,7 +6,7 @@
 #' score or statistical significance.
 #'
 #' @param query,subject Named character vectors, data frames containing
-#'   `accver` and `sequence`, or named Biostrings DNA, RNA or AA string sets.
+#'   `seq_id` and `sequence`, or named Biostrings DNA, RNA or AA string sets.
 #'   Each ID must have a single sequence and origin. A data frame can specify
 #'   `start`, the one-based source position of its first character. Strings
 #'   are literal sequences. Read files first with a sequence reader.
@@ -26,7 +26,7 @@
 #'   window wraps across the end of a string. Each direction is a separate
 #'   observation, including both directions of a reverse-complement palindrome.
 #' @return A data frame in query ID, query position, subject ID, subject
-#'   position and direction order. `qaccver`, `qpos`, `saccver` and `spos`
+#'   position and direction order. `seq_id`, `pos`, `seq_id2` and `pos2`
 #'   locate the one-based, lower start on each original forward reference.
 #'   Each window ends at its start plus `k - 1`. Columns `k`, `direction`
 #'   (`+` or `-`) and uppercase `word` in query orientation describe the
@@ -35,16 +35,16 @@
 #' @seealso [geom_dotplot_point()], [geom_dotplot_segment()], [coord_dotplot()]
 #' @export
 #' @examples
-#' fragments <- data.frame(accver = c("A", "B"), sequence = c("ACATAC", "GTATGT"))
+#' fragments <- data.frame(seq_id = c("A", "B"), sequence = c("ACATAC", "GTATGT"))
 #' matches <- find_kmer_matches(fragments[1, ], fragments[2, ], k = 2,
 #'   alphabet = "DNA", strand = "both", max_matches = 100)
-#' ggchord(data.frame(accver = fragments$accver, length = 6)) +
+#' ggchord(data.frame(seq_id = fragments$seq_id, length = 6)) +
 #'   geom_dotplot_point(aes(colour = direction), data = matches) +
 #'   layout_dotplot(x_order = "A", y_order = "B") +
 #'   coord_dotplot()
 find_kmer_matches <- function(query, subject = NULL, k, alphabet = "DNA",
                               strand = "auto", max_matches = 5000000) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   caller <- "find_kmer_matches()"
   alphabet <- ggchord_match_choice(alphabet, c("DNA", "RNA", "AA"), "alphabet")
@@ -63,7 +63,7 @@ find_kmer_matches <- function(query, subject = NULL, k, alphabet = "DNA",
   same <- is.null(subject)
   if (!same) {
     subject <- ggchord_word_records(subject, alphabet, "subject")
-    j <- match(query$accver, subject$accver)
+    j <- match(query$seq_id, subject$seq_id)
     if (any(!is.na(j) & (query$sequence != subject$sequence[j] | query$start != subject$start[j])))
       ggchord_stop(caller, ": conflicting source definitions for the same accession")
   }
@@ -95,8 +95,8 @@ find_kmer_matches <- function(query, subject = NULL, k, alphabet = "DNA",
   starts <- cumsum(as.double(sizes)) - sizes + 1
   qi <- rep.int(seq_along(counts), counts)
   si <- order(key, method = "radix")[sequence(counts, from = starts[group])]
-  result <- data.frame(qaccver = q$accver[qi], qpos = q$pos[qi],
-    saccver = s$accver[si], spos = s$pos[si], k = rep.int(k, total),
+  result <- data.frame(seq_id = q$seq_id[qi], pos = q$pos[qi],
+    seq_id2 = s$seq_id[si], pos2 = s$pos[si], k = rep.int(k, total),
     direction = s$direction[si], word = q$word[qi], stringsAsFactors = FALSE)
   attr(result, "ggchord_conversion") <- list(method = "exact indexed linear windows",
     k = k, alphabet = alphabet, strand = strand, step = 1L,
@@ -113,8 +113,8 @@ ggchord_word_records <- function(x, alphabet, side) {
     x <- as.character(x)
   }
   if (is.data.frame(x)) {
-    ggchord_require_columns(x, c("accver", "sequence"), caller)
-    ids <- as.character(x$accver)
+    ggchord_require_columns(x, c("seq_id", "sequence"), caller)
+    ids <- ggchord_conversion_ids(x$seq_id, caller)
     values <- x$sequence
     starts <- x[["start"]]
   } else {
@@ -122,9 +122,9 @@ ggchord_word_records <- function(x, alphabet, side) {
     values <- x
     starts <- NULL
   }
-  if (!is.character(values) || !length(values) || !is.null(dim(values)) || anyNA(values) ||
-      length(ids) != length(values) || anyNA(ids) || any(!nzchar(ids)) || anyDuplicated(ids))
-    ggchord_stop(caller, ": supply strings with unique, nonempty accession IDs")
+  if (!is.character(values) || !is.null(dim(values)) || anyNA(values) ||
+      length(ids) != length(values) || anyNA(ids) || any(!nzchar(trimws(ids))) || anyDuplicated(ids))
+    ggchord_stop(caller, ": supply strings with unique, nonempty sequence IDs")
   values <- chartr("abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", unname(values))
   allowed <- paste0(ggchord_alphabet_letters(alphabet), collapse = "")
   if (any(grepl(paste0("[^", allowed, ".-]"), values)))
@@ -134,11 +134,13 @@ ggchord_word_records <- function(x, alphabet, side) {
     ggchord_stop(caller, ": supply one start per sequence")
   if (any(starts > (2^53 - 1) - pmax(0, nchar(values) - 1)))
     ggchord_stop(caller, ": window exceeds the range of exact source coordinates")
-  records <- data.frame(accver = ids, sequence = values, start = starts, stringsAsFactors = FALSE)
+  records <- data.frame(seq_id = ids, sequence = values, start = starts, stringsAsFactors = FALSE)
   records[order(ids, method = "radix"), , drop = FALSE]
 }
 
 ggchord_word_windows <- function(records, k, alphabet, reverse = FALSE) {
+  if (!nrow(records)) return(data.frame(seq_id = character(), pos = numeric(),
+    word = character(), direction = character()))
   canonical <- switch(alphabet, DNA = "ACGT", RNA = "ACGU", AA = "ACDEFGHIKLMNPQRSTVWY")
   pieces <- lapply(seq_len(nrow(records)), function(i) {
     value <- records$sequence[i]
@@ -152,7 +154,7 @@ ggchord_word_windows <- function(records, k, alphabet, reverse = FALSE) {
     }
     words <- if (length(index)) substring(value, index, index + (k - 1L)) else character()
     keep <- !grepl(paste0("[^", canonical, "]"), words)
-    data.frame(accver = rep.int(records$accver[i], sum(keep)),
+    data.frame(seq_id = rep.int(records$seq_id[i], sum(keep)),
       pos = records$start[i] + (pos[keep] - 1), word = words[keep],
       direction = rep.int(if (reverse) "-" else "+", sum(keep)), stringsAsFactors = FALSE)
   })

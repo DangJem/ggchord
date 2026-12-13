@@ -27,7 +27,10 @@ and a row track on the \code{"left"} or \code{"right"}. Defaults are top and rig
 
 \item{order}{Positive integer order from the reference.}
 
-\item{thickness, gap}{Band thickness and preceding gap in millimetres or absolute
+\item{thickness}{Band thickness and preceding gap in millimetres or absolute
+grid units. Named values can vary by reference or display instance.}
+
+\item{gap}{Band thickness and preceding gap in millimetres or absolute
 grid units. Named values can vary by reference or display instance.}
 
 \item{axis_position}{Attach the local value axis to the displayed \code{"start"}
@@ -54,8 +57,8 @@ Add several track layers to one band
 }
 \examples{
 library(ggplot2)
-seqs <- data.frame(accver = "A", length = 100)
-signal <- data.frame(accver = "A", pos = c(20, 50), value = c(.2, .7))
+seqs <- data.frame(seq_id = "A", length = 100)
+signal <- data.frame(seq_id = "A", pos = c(20, 50), value = c(.2, .7))
 ggchord(seqs) + geom_seq() +
   add_track(geom_track_col(data = signal), geom_track_line(data = signal),
             axis_position = "end", axis_sequences = "A", thickness = 8) +

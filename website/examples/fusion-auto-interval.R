@@ -1,8 +1,8 @@
 library(ggchord)
 
-reference <- data.frame(accver = "R", length = 100)
-features <- data.frame(accver = "R", start = c(20, 60), end = c(35, 75))
-window <- data.frame(accver = "R", start = 15, end = 40)
+reference <- data.frame(seq_id = "R", length = 100)
+features <- data.frame(seq_id = "R", start = c(20, 60), end = c(35, 75))
+window <- data.frame(seq_id = "R", start = 15, end = 40)
 
 overview <- ggchord(reference) +
   geom_seq() +

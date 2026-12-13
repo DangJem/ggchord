@@ -21,7 +21,7 @@ geom_residue(
 \arguments{
 \item{mapping}{Aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.}
 
-\item{data}{A layer table with one observed residue per source \code{accver} and
+\item{data}{A layer table with one observed residue per source \code{seq_id} and
 one-based \code{pos}. Supply the \code{letter} and its \code{alphabet} (DNA, RNA or AA).
 Provide all positions or just the part to show. Optional \code{instance_id}
 selects a particular displayed copy. A data function receives the references.}
@@ -64,14 +64,14 @@ To show aligned letters and gaps in rows, see \code{\link[=geom_grid]{geom_grid(
 }
 \examples{
 ring <- c(R = "ACGTACTGATCGTACGGTACAACGATGACTGA")
-ggchord(data.frame(accver = "R", length = nchar(ring))) +
+ggchord(data.frame(seq_id = "R", length = nchar(ring))) +
   geom_seq() +
   geom_residue(data = as_ggchord_residues(ring, "DNA")) +
   scale_seq_continuous(guide = "none") +
   coord_circular()
 
 reads <- c(A = "ACGTACTGATCG", B = "GTACAACGATGA", C = "GCTATTCGACTG")
-refs <- data.frame(accver = names(reads), length = nchar(reads))
+refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 bases <- as_ggchord_residues(reads, alphabet = "DNA")
 paths <- ggchord(refs) +
   geom_seq() +
@@ -84,12 +84,12 @@ paths + coord_collinear()
 paths + coord_spokes()
 
 pair <- c("A", "B")
-shared <- data.frame(qaccver = "A", qstart = 3, qend = 6,
-                    saccver = "B", sstart = 1, send = 4)
-ggchord(refs[refs$accver \%in\% pair, ]) +
+shared <- data.frame(seq_id = "A", start = 3, end = 6,
+                    seq_id2 = "B", start2 = 1, end2 = 4)
+ggchord(refs[refs$seq_id \%in\% pair, ]) +
   geom_link_ribbon(data = shared, fill = "#709AA6", alpha = .55) +
   geom_seq() +
-  geom_residue(data = bases[bases$accver \%in\% pair, ]) +
+  geom_residue(data = bases[bases$seq_id \%in\% pair, ]) +
   scale_seq_continuous(guide = "none") +
   coord_sankey(axis = "x")
 }

@@ -7,7 +7,7 @@
 #' individual overlapping windows and clips them to source boundaries.
 #'
 #' @param sequences Complete reference dictionary.
-#' @param features Feature table with accver/start/end and feature_id.
+#' @param features Feature table with seq_id/start/end and feature_id.
 #'   Repeated IDs must identify segments of one feature on one reference and
 #'   strand.
 #' @param targets Distinct, exact feature IDs.
@@ -18,12 +18,12 @@
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -32,7 +32,7 @@
 #' loci <- find_ggchord_loci(seqs, genes, targets="g1", upstream=50, downstream=100)
 #' loci
 find_ggchord_loci <- function(sequences, features, targets, upstream = 0, downstream = 0) {
-  ggchord_local_console_errors()
+
   seq_data <- sequences
   feature_data <- features
   caller <- "find_ggchord_loci()"
@@ -58,7 +58,7 @@ find_ggchord_loci <- function(sequences, features, targets, upstream = 0, downst
   }
   upstream <- extension(upstream, "upstream")
   downstream <- extension(downstream, "downstream")
-  sequence_rows <- match(features$accver, seq_data$accver)
+  sequence_rows <- match(features$seq_id, seq_data$seq_id)
   if (anyNA(sequence_rows)) ggchord_stop(caller,
     ": feature_data contains unknown sequence IDs")
   if (any(features$start > features$end) ||
@@ -67,9 +67,9 @@ find_ggchord_loci <- function(sequences, features, targets, upstream = 0, downst
 
   windows <- lapply(targets, function(target) {
     rows <- which(ids == target)
-    accver <- unique(features$accver[rows])
+    seq_id <- unique(features$seq_id[rows])
     strand <- unique(features$strand[rows])
-    if (length(accver) != 1L || length(strand) != 1L) ggchord_stop(caller,
+    if (length(seq_id) != 1L || length(strand) != 1L) ggchord_stop(caller,
       ": ambiguous feature_id '", target,
       "'; its segments must have one sequence and strand")
     if (!strand %in% c("+", "-") && upstream != downstream) ggchord_stop(caller,
@@ -77,14 +77,14 @@ find_ggchord_loci <- function(sequences, features, targets, upstream = 0, downst
       "' has no single known strand; use equal upstream and downstream")
     first <- min(features$start[rows])
     last <- max(features$end[rows])
-    sequence_row <- match(accver, seq_data$accver)
+    sequence_row <- match(seq_id, seq_data$seq_id)
     left <- if (strand == "-") downstream else upstream
     right <- if (strand == "-") upstream else downstream
     requested_start <- first - left
     requested_end <- last + right
     if (!is.finite(requested_start) || !is.finite(requested_end)) ggchord_stop(
       caller, ": expanded coordinates must remain finite")
-    out <- data.frame(target_id = target, locus_id = target, accver = accver,
+    out <- data.frame(target_id = target, locus_id = target, seq_id = seq_id,
       start = max(1, requested_start),
       end = min(seq_data$length[sequence_row], requested_end), strand = strand,
       target_start = first, target_end = last,

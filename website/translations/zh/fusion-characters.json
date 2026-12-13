@@ -1,5 +1,5 @@
 {
-  "source_sha256": "36b67e6775d7ce74d94a3490d8e6a40b057d83bf4d8c7aeb9c6dfd18a83ab0f6",
+  "source_sha256": "3def938585ba1db2c2ff8e6fb37efdcb43834604ea5c531ae2e34fbc4a4961d2",
   "blocks": {
     "0": {
       "source_sha256": "a949cd6451c90fde17e32869f2765299b969e97660189be4ffae51d3a2e90e86",
@@ -17,9 +17,9 @@
       "translation": "包内的 `genome_comparison_example$sequences` 保存了 OQ646790.1 的完整 DNA 序列。保留 `sequence` 列，并将字母表声明为 `\"DNA\"`，详图才能从参考序列中读出对应的碱基。下面的摘要只打印标识、长度、单位和字母表。\n"
     },
     "4": {
-      "source_sha256": "db2eb011989de69120c42d955554e5a610d1a5d37be8cf4b6c9007ed74429ab6",
+      "source_sha256": "583d73eb1f8ec63042ce21cdc5f61cfb9f7b9bbee026a2f211292be0640c3656",
       "status": "reviewed",
-      "translation": "如果用自己的 FASTA，可调用 [`read_fasta_lengths()`](../../man/read_fasta_lengths.Rd)，同时设置 `sequence_unit = \"bp\"` 和 `keep_sequence = TRUE`。\n"
+      "translation": "如果用自己的 FASTA，可调用 [`read_fasta_lengths()`](../../man/read_fasta_lengths.Rd)，同时设置 `seq_unit = \"bp\"` 和 `keep_sequence = TRUE`。\n"
     },
     "5": {
       "source_sha256": "94b462bb9a477bc397a7009e3ee6b186e0a0e7d603ec38bd44154fa1e71d789f",

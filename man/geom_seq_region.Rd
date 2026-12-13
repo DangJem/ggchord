@@ -54,7 +54,7 @@ A ggplot2 layer for addition to a plot.
 Highlight reference intervals
 }
 \details{
-Provide one-based closed intervals with \code{accver}, \code{start} and
+Provide one-based closed intervals with \code{seq_id}, \code{start} and
 \code{end}. A strand or disjoint segments can be supplied where appropriate.
 This shortcut uses the interval shapes listed in \code{\link[=geom_feature]{geom_feature()}}.
 The default \code{"block"} is drawn with \code{alpha = 0.25}.
@@ -64,12 +64,12 @@ Set both endpoints to 1 to highlight all of the first base.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")

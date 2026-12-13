@@ -1,7 +1,7 @@
 # Website-only dependencies. Keep cache keys tied to this explicit list.
 # --vanilla intentionally ignores the runner profile; set the mirror explicitly.
 options(repos = c(CRAN = Sys.getenv("RSPM", "https://cloud.r-project.org")))
-cran <- c("ggplot2", "rlang", "scales", "pkgload", "rmarkdown", "jsonlite",
+cran <- c("ggplot2", "S7", "rlang", "scales", "pkgload", "rmarkdown", "jsonlite",
   "pkgdown", "dplyr", "downlit", "ragg", "png")
 bioconductor <- c("Biostrings", "VariantAnnotation", "rtracklayer")
 missing <- function(packages) packages[!vapply(packages, requireNamespace,

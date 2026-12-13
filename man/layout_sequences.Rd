@@ -53,7 +53,7 @@ coordinate frame.}
 
 \item{anchor}{Source anchor positions or intervals for linear alignment.}
 
-\item{windows}{An optional table with instance_id, accver, start and end.}
+\item{windows}{An optional table with instance_id, seq_id, start and end.}
 }
 \value{
 A layout declaration to add to a ggchord plot.
@@ -63,20 +63,20 @@ Arrange reference paths and display windows
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 one_seq <- seqs[1, , drop = FALSE]
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
 )
 
-windows <- data.frame(accver = "A", start = 1, end = 500, window_id = "w1")
+windows <- data.frame(seq_id = "A", start = 1, end = 500, window_id = "w1")
 
 ggchord(data = seqs) +
   geom_seq() + geom_gene(data = genes) +
@@ -87,7 +87,7 @@ ggchord(data = seqs) +
   coord_collinear()
 
 w <- data.frame(instance_id = c("A_left", "A_right"),
-                accver = "A", start = c(1, 501), end = c(500, 1000),
+                seq_id = "A", start = c(1, 501), end = c(500, 1000),
                 row_id = "A_split")
 ggchord(data = one_seq) + geom_seq() +
   layout_sequences(windows = w, segment_gap = 3) + coord_collinear()

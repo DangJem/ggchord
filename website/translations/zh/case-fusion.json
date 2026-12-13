@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9c0564e87c6f5fa58d88e0bfa10f61d923c900b1bd4b8dbb82186d242ce6294d",
+  "source_sha256": "ab443abd2cbd397ae3f83aa1c7c070b8d7713128c30cc3bf3f3e888b83883e3c",
   "blocks": {
     "0": {
       "source_sha256": "fba6f464915ba34e5e4bf4d4cc3670ce7277f1777a2c3304d7608d79d3c14297",
@@ -32,9 +32,9 @@
       "translation": "## 区分跨面板关系与放大窗口 {#layers}\n"
     },
     "10": {
-      "source_sha256": "05823a3eef0e19577b94e2188ae9851d6c4ff80c4041fda9b7cec6c4173109c9",
+      "source_sha256": "4e7b21da24cfb77cebd4ca5b824dffde40c54b2351b177ca3ce83128f82ea34d",
       "status": "reviewed",
-      "translation": "三组区间分别连接 A–B、A–C 和 C–D。每一端都要指明面板。B 把每条参考画了两次，因此还用 `sinstance` 选中目标副本。横向桑基把目标副本排在下方，代码中这个副本仍沿用 `right:` 前缀。接下来的 D→E 和 E→F 用边框和引导线标出下一幅图要放大的区间。\n"
+      "translation": "三组区间分别连接 A–B、A–C 和 C–D。每一端都要指明面板。B 把每条参考画了两次，因此还用 `instance_id2` 选中目标副本。横向桑基把目标副本排在下方，代码中这个副本仍沿用 `right:` 前缀。接下来的 D→E 和 E→F 用边框和引导线标出下一幅图要放大的区间。\n"
     },
     "12": {
       "source_sha256": "d7e05bd4699bd391aa1cbe7be8d4a95c313a4f43423f9b8c9e46123513ca7964",

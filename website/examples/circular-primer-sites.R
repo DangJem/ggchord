@@ -1,10 +1,10 @@
 library(ggchord)
 
-reference <- data.frame(accver = "pUC19", length = 2686)
-primers <- data.frame(accver = "pUC19", start = c(379, 465), end = c(395, 481),
+reference <- data.frame(seq_id = "pUC19", length = 2686)
+primers <- data.frame(seq_id = "pUC19", start = c(379, 465), end = c(395, 481),
                       strand = c("+", "-"))
-cut <- data.frame(accver = "pUC19", pos = 396, cut_top = 396, cut_bottom = 400)
-window <- data.frame(instance_id = "M13", accver = "pUC19", start = 370, end = 490)
+cut <- data.frame(seq_id = "pUC19", pos = 396, cut_top = 396, cut_bottom = 400)
+window <- data.frame(instance_id = "M13", seq_id = "pUC19", start = 370, end = 490)
 
 ggchord(reference) +
   layout_sequences(windows = window) +

@@ -7,22 +7,22 @@
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' ggchord(data = seqs) +
@@ -33,7 +33,7 @@
 #'   coord_spokes(start_angle = 90)
 coord_spokes <- function(start_angle = 0, direction = "clockwise",
     xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   direction <- ggchord_coord_direction(start_angle, direction)
   base <- coord_collinear(ratio = 1, xlim = xlim, ylim = ylim,
@@ -54,14 +54,10 @@ ggchord_radial_points <- function(x, y, ids, frames) {
 
 ggchord_project_radial_data <- function(data, frames, id = NULL, fixed_angle = FALSE) {
   if (!is.data.frame(data) || !nrow(data)) return(data)
-  ids <- data$accver %||% rep(id, nrow(data))
+  ids <- data[["seq_id"]] %||% rep(id, nrow(data))
   if (!length(ids)) return(data)
-  for (pair in list(c("x", "y"), c("x0", "y0"), c("x1", "y1"),
-      c("xend", "yend"), c("text_x", "text_y"), c("label_x", "label_y"), c("anchor_x", "anchor_y"))) {
-    if (!all(pair %in% names(data))) next
-    xy <- ggchord_radial_points(data[[pair[1]]], data[[pair[2]]], ids, frames)
-    data[[pair[1]]] <- xy[, 1]; data[[pair[2]]] <- xy[, 2]
-  }
+  data <- ggchord_project_geometry_pairs(data, function(x, y)
+    ggchord_radial_points(x, y, ids, frames))
   if (fixed_angle) return(data)
   at <- match(ids, frames$key)
   for (field in intersect(c("angle", "text_angle", "label_angle"), names(data))) {
@@ -141,7 +137,7 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
   pieces <- list(); endpoints <- list(); channels <- list()
   for (i in unique(d$source_row)) {
     template <- d[d$source_row == i, , drop = FALSE]
-    q <- as.character(input$qaccver[i]); s <- as.character(input$saccver[i])
+    q <- as.character(input$seq_id[i]); s <- as.character(input$seq_id2[i])
     qi <- match(q, frames$key); si <- match(s, frames$key); count <- nrow(frames)
     forward <- (si - qi) %% count
     adjacent <- forward %in% c(1L, count - 1L)
@@ -183,11 +179,11 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
       ggchord_radial_points(xy[, 1L], xy[, 2L], id, frames)
     }
     if (component == "ribbon") {
-      qxy <- front(q, input$qstart[i], input$qend[i], normal_q, "query")
-      sxy <- front(s, input$sstart[i], input$send[i], normal_s, "subject")
+      qxy <- front(q, input$start[i], input$end[i], normal_q, "query")
+      sxy <- front(s, input$start2[i], input$end2[i], normal_s, "subject")
     } else {
-      qxy <- front(q, input$qpos[i], input$qpos[i], normal_q, "query")
-      sxy <- front(s, input$spos[i], input$spos[i], normal_s, "subject")
+      qxy <- front(q, input$pos[i], input$pos[i], normal_q, "query")
+      sxy <- front(s, input$pos2[i], input$pos2[i], normal_s, "subject")
     }
     bulge <- if (adjacent || delta == 0 || route$route == "straight") 0 else route$bulge
     if (bulge > 0) {
@@ -247,12 +243,12 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
       piece$linetype_val <- if (adjacent || qi == si) "solid" else "dashed"
       piece$.q_n <- nrow(qxy); piece$.s_n <- nrow(sxy)
       endpoints[[length(endpoints) + 1L]] <- data.frame(source_row = i,
-        qaccver = q, saccver = s, qstart = input$qstart[i], qend = input$qend[i],
-        sstart = input$sstart[i], send = input$send[i],
-        qboundary_start = if (input$qstart[i] <= input$qend[i]) input$qstart[i] - 1 else input$qstart[i],
-        qboundary_end = if (input$qstart[i] <= input$qend[i]) input$qend[i] else input$qend[i] - 1,
-        sboundary_start = if (input$sstart[i] <= input$send[i]) input$sstart[i] - 1 else input$sstart[i],
-        sboundary_end = if (input$sstart[i] <= input$send[i]) input$send[i] else input$send[i] - 1,
+        seq_id = q, seq_id2 = s, start = input$start[i], end = input$end[i],
+        start2 = input$start2[i], end2 = input$end2[i],
+        qboundary_start = if (input$start[i] <= input$end[i]) input$start[i] - 1 else input$start[i],
+        qboundary_end = if (input$start[i] <= input$end[i]) input$end[i] else input$end[i] - 1,
+        sboundary_start = if (input$start2[i] <= input$end2[i]) input$start2[i] - 1 else input$start2[i],
+        sboundary_end = if (input$start2[i] <= input$end2[i]) input$end2[i] else input$end2[i] - 1,
         qx_start = qxy[1, 1], qy_start = qxy[1, 2], qx_end = tail(qxy[, 1], 1), qy_end = tail(qxy[, 2], 1),
         sx_start = sxy[1, 1], sy_start = sxy[1, 2], sx_end = tail(sxy[, 1], 1), sy_end = tail(sxy[, 2], 1),
         adjacent = adjacent, channel_angle = delta,
@@ -281,14 +277,14 @@ ggchord_radial_inner <- function(layout, plot, frames) {
   pieces <- lapply(layout$layer_geometry, function(owner) owner$gene_poly)
   for (poly in pieces) {
     if (!NROW(poly)) next
-    at <- match(poly$accver, frames$key)
+    at <- match(poly$seq_id, frames$key)
     along <- poly$x - frames$axis_min[at]
     across <- abs(poly$y - frames$source_y[at]) + max(.45, gap + .135) * mm
     minimum <- max(minimum, across / tangent - along, na.rm = TRUE)
   }
   tracks <- layout$track_obstacles
   if (NROW(tracks)) {
-    id <- tracks$accver
+    id <- tracks$seq_id
     along <- pmin(ggchord_collinear_x(tracks$start, id, ref),
       ggchord_collinear_x(tracks$end, id, ref)) - frames$axis_min[match(id, frames$key)]
     across <- pmax(abs(tracks$normal_min), abs(tracks$normal_max)) + max(.45, gap) * mm
@@ -318,7 +314,7 @@ ggchord_project_radial_layout <- function(layout, plot) {
       layer <- plot$layers[[which(vapply(plot$layers, function(l) identical(l$ggchord_layer_id, owner), logical(1)))[1]]]
       params <- layer$ggchord_params
       if (component == "seq_label" && nrow(d)) {
-        at <- match(d$accver, frames$key)
+        at <- match(d$seq_id, frames$key)
         d$text_x <- tab$xmax[at] + .08
         d$text_y <- frames$source_y[at]
         horizontal <- identical(params$seq_label_orientation, "horizontal")
@@ -368,7 +364,7 @@ ggchord_project_radial_layout <- function(layout, plot) {
   layout$seq_labels_df <- ggchord_rbind_fill(lapply(layout$layer_geometry, function(owner) owner$seq_label)) %||% data.frame()
   # Expose both final bounds and the unchanged local axis used for inversion.
   tab$axis_min <- tab$xmin; tab$axis_max <- tab$xmax
-  path <- layout$seq_arcs[tab$accver]
+  path <- layout$seq_arcs[tab$seq_id]
   tab$xmin <- vapply(path, function(d) min(d$x), numeric(1))
   tab$xmax <- vapply(path, function(d) max(d$x), numeric(1))
   tab$ymin <- vapply(path, function(d) min(d$y), numeric(1))
@@ -388,7 +384,7 @@ ggchord_project_radial_layout <- function(layout, plot) {
   layout
 }
 
-ggchord_map_radial <- function(layout, accver, position, inverse, source) {
+ggchord_map_radial <- function(layout, seq_id, position, inverse, source) {
   if (!is.logical(inverse) || length(inverse) != 1L || is.na(inverse) ||
       !is.logical(source) || length(source) != 1L || is.na(source))
     ggchord_stop("map_ggchord_position(): inverse/source must be TRUE or FALSE")
@@ -403,12 +399,12 @@ ggchord_map_radial <- function(layout, accver, position, inverse, source) {
     if (!is.numeric(position) || any(!is.finite(position))) ggchord_stop("Supply finite sequence positions")
     count <- length(position)
   }
-  if (anyNA(accver) || !length(accver) %in% c(1L, count)) ggchord_stop("Supply matching accessions")
+  if (anyNA(seq_id) || !length(seq_id) %in% c(1L, count)) ggchord_stop("Supply matching accessions")
   frames <- layout$radial_frames; ref <- layout$sequence_reference
-  ids <- rep_len(as.character(accver), count)
+  ids <- rep_len(as.character(seq_id), count)
   at <- match(ids, frames$key)
   if (anyNA(at)) ggchord_stop("Unknown displayed Radial accession")
-  origin <- layout$sequence_layout$source_origin[match(ids, layout$sequence_layout$accver)]
+  origin <- layout$sequence_layout$source_origin[match(ids, layout$sequence_layout$seq_id)]
   if (inverse) {
     r <- xy[,1] * frames$tx[at] + xy[,2] * frames$ty[at]
     normal <- xy[,1] * frames$nx[at] + xy[,2] * frames$ny[at]
@@ -423,7 +419,7 @@ ggchord_map_radial <- function(layout, accver, position, inverse, source) {
   }
   if (any(pos < 1 - 1e-7 | pos > ref$lens[ids] + 1e-7))
     ggchord_stop("Radial position lies outside the specified sequence/window")
-  out <- data.frame(accver = ids, position = unname(pos + if (source) origin - 1 else 0),
-    x = xy[,1], y = xy[,2], sequence_unit = layout$sequence_unit, stringsAsFactors = FALSE)
+  out <- data.frame(seq_id = ids, position = unname(pos + if (source) origin - 1 else 0),
+    x = xy[,1], y = xy[,2], seq_unit = layout$seq_unit, stringsAsFactors = FALSE)
   ggchord_restore_instance_data(out, layout$display_instances)
 }

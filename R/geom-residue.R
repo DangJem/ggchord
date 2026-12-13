@@ -1,6 +1,6 @@
 #' Draw observed residues along sequence backbones
 #'
-#' @param data A layer table with one observed residue per source `accver` and
+#' @param data A layer table with one observed residue per source `seq_id` and
 #'   one-based `pos`. Supply the `letter` and its `alphabet` (DNA, RNA or AA).
 #'   Provide all positions or just the part to show. Optional `instance_id`
 #'   selects a particular displayed copy. A data function receives the references.
@@ -29,14 +29,14 @@
 #' @export
 #' @examples
 #' ring <- c(R = "ACGTACTGATCGTACGGTACAACGATGACTGA")
-#' ggchord(data.frame(accver = "R", length = nchar(ring))) +
+#' ggchord(data.frame(seq_id = "R", length = nchar(ring))) +
 #'   geom_seq() +
 #'   geom_residue(data = as_ggchord_residues(ring, "DNA")) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_circular()
 #'
 #' reads <- c(A = "ACGTACTGATCG", B = "GTACAACGATGA", C = "GCTATTCGACTG")
-#' refs <- data.frame(accver = names(reads), length = nchar(reads))
+#' refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 #' bases <- as_ggchord_residues(reads, alphabet = "DNA")
 #' paths <- ggchord(refs) +
 #'   geom_seq() +
@@ -49,18 +49,17 @@
 #' paths + coord_spokes()
 #'
 #' pair <- c("A", "B")
-#' shared <- data.frame(qaccver = "A", qstart = 3, qend = 6,
-#'                     saccver = "B", sstart = 1, send = 4)
-#' ggchord(refs[refs$accver %in% pair, ]) +
+#' shared <- data.frame(seq_id = "A", start = 3, end = 6,
+#'                     seq_id2 = "B", start2 = 1, end2 = 4)
+#' ggchord(refs[refs$seq_id %in% pair, ]) +
 #'   geom_link_ribbon(data = shared, fill = "#709AA6", alpha = .55) +
 #'   geom_seq() +
-#'   geom_residue(data = bases[bases$accver %in% pair, ]) +
+#'   geom_residue(data = bases[bases$seq_id %in% pair, ]) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_sankey(axis = "x")
 geom_residue <- function(mapping = NULL, data = NULL, representation = "tile_text",
     overflow = "tile", stat = "identity", position = "identity", ...,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   if (identical(representation, "tile") && !missing(overflow))
     ggchord_stop("geom_residue(): overflow applies only when text is drawn")
@@ -91,18 +90,18 @@ geom_residue <- function(mapping = NULL, data = NULL, representation = "tile_tex
 #' @export
 #' @examples
 #' aligned <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(aligned) + geom_grid(reference = "A") +
+#' ggchord(grid = alignment_cells(aligned)) + geom_grid(reference = "A") +
 #'   geom_consensus() + layout_grid(line_width = 2) + coord_grid()
 geom_grid <- function(mapping = NULL, data = NULL, representation = "tile_text",
     overflow = "tile", reference = NULL, stat = "identity", position = "identity", ...,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   if (identical(representation, "tile") && !missing(overflow))
     ggchord_stop("geom_grid(): overflow applies only when text is drawn")
   if (!is.null(reference) && (!is.character(reference) || length(reference) != 1L || is.na(reference) || !nzchar(reference)))
     ggchord_stop("geom_grid(): reference must name one aligned sequence")
-  if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
+  if (!is.null(data) && !is.data.frame(data) && !is.function(data) && !rlang::is_formula(data))
+    ggchord_stop("Supply a prepared cell table or a data function; expand compact alignments with alignment_cells()")
   ggchord_letter_layer("alignment", mapping, data, representation, overflow, stat,
     position, list(...), na.rm, show.legend, inherit.aes, id, reference)
 }
@@ -117,6 +116,8 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
   dots <- ggchord_colour_dots(dots, caller)
   ggchord_residue_validate_styles(c(names(mapping), names(dots)), representation, overflow, caller)
   ggchord_check_geom_params(dots, GeomResidue, caller)
+  if (!is.null(data) && !is.data.frame(data) && !is.function(data) && !rlang::is_formula(data))
+    ggchord_stop(caller, ": provide a prepared table or table callback")
   layer <- ggplot2::layer(mapping = mapping, data = data, stat = "identity", geom = GeomResidue,
     position = "identity", show.legend = show.legend, inherit.aes = inherit.aes,
     params = c(list(representation = representation, overflow = overflow,
@@ -141,7 +142,7 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
       mapping <- self$computed_mapping
       wrapped <- inherits(coord, "CoordGrid") && all(c("display_col", "display_row") %in% names(data))
       fallback <- if (wrapped) c(x = "display_col", y = "display_row", label = "letter") else
-        c(x = "col", y = "accver", label = "letter")
+        c(x = "column", y = "row_id", label = "letter")
       if (wrapped) mapping <- ggchord_alignment_mappings(mapping)
       if (backbone) {
         if (any(c("x", "y", "xend", "yend") %in% names(mapping)))
@@ -164,14 +165,14 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
       value <- ggproto_parent(layer, self)$compute_aesthetics(data, plot)
       if (nrow(value)) {
         if (!is.null(reference)) {
-          ggchord_require_columns(data, c("accver", "col", "letter"), caller)
+          ggchord_require_columns(data, c("row_id", "column", "letter"), caller)
           source <- plot$ggchord_alignment %||% data
-          ref <- source[as.character(source$accver) == reference, , drop = FALSE]
-          if (!nrow(ref) || anyDuplicated(ref$col))
+          ref <- source[as.character(source$row_id) == reference, , drop = FALSE]
+          if (!nrow(ref) || anyDuplicated(ref$column))
             ggchord_stop(caller, ": reference must identify a unique observed row")
-          index <- match(data$col, ref$col)
+          index <- match(data$column, ref$column)
           if (anyNA(index)) ggchord_stop(caller, ": reference is missing displayed columns")
-          value$.alignment_match <- as.character(data$accver) != reference &
+          value$.alignment_match <- as.character(data$row_id) != reference &
             !data$letter %in% c("-", ".") & toupper(data$letter) == toupper(ref$letter[index])
         }
         if (!backbone && anyDuplicated(data.frame(PANEL = value$PANEL, x = value$x, y = value$y)))
@@ -205,7 +206,7 @@ ggchord_residue_validate_styles <- function(styles, representation, overflow, ca
 #' @export
 #' @examples
 #' reads <- c(A = "ACGTACTGATCGTACG")
-#' refs <- data.frame(accver = names(reads), length = nchar(reads))
+#' refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 #' bases <- as_ggchord_residues(reads, alphabet = "DNA")
 #' ggchord(refs) +
 #'   geom_seq() +
@@ -231,7 +232,7 @@ geom_residue_text <- function(mapping = NULL, data = NULL, overflow = "hide",
 #' @export
 #' @examples
 #' reads <- c(A = "ACGTACTGATCGTACG")
-#' refs <- data.frame(accver = names(reads), length = nchar(reads))
+#' refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 #' bases <- as_ggchord_residues(reads, alphabet = "DNA")
 #' ggchord(refs) +
 #'   geom_seq() +
@@ -250,7 +251,6 @@ geom_residue_tile <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @export
 #' @importFrom ggplot2 ggplot_add
 ggplot_add.LayerResidue <- function(object, plot, ...) {
-  ggchord_local_console_errors()
   # Clone before supplying defaults: reusing a layer must not change its mapping.
   original <- object
   object <- ggproto(NULL, original)
@@ -275,12 +275,6 @@ ggplot_add.LayerResidue <- function(object, plot, ...) {
       plot <- plot + scale_x_continuous(expand = expansion(add = .15))
   }
   plot <- NextMethod()
-  if (object$ggchord_character_space == "alignment" &&
-      inherits(plot$coordinates, "CoordGrid") && !is.null(plot$ggchord)) {
-    class(plot) <- unique(c("ggchord_grid_plot", "ggchord_alignment_plot",
-      setdiff(class(plot), "ggchord")))
-    plot <- ggchord_grid_register(plot)
-  }
   if (object$geom_params$representation != "tile" && !identical(object$show.legend, FALSE))
     plot$guides <- ggchord_residue_guides(plot$guides)
   plot
@@ -351,8 +345,7 @@ GeomResidue <- ggproto("GeomResidue", ggplot2::Geom,
     cell_colour = "#64566F", cell_linewidth = .24),
   extra_params = c("na.rm", "representation", "overflow"),
   setup_data = function(data, params) {
-    ggchord_local_console_errors()
-    data$xmin <- data$x - .5; data$xmax <- data$x + .5
+      data$xmin <- data$x - .5; data$xmax <- data$x + .5
     data$ymin <- as.numeric(data$y) - .5; data$ymax <- as.numeric(data$y) + .5
     data
   },
@@ -367,8 +360,7 @@ GeomResidue <- ggproto("GeomResidue", ggplot2::Geom,
   },
   draw_panel = function(data, panel_params, coord, representation = "tile_text",
       overflow = "tile", line_width = NULL, auto_size = FALSE, na.rm = FALSE) {
-    ggchord_local_console_errors()
-    if (!inherits(coord, "CoordCartesian") || isTRUE(coord$ggchord_coord))
+      if (!inherits(coord, "CoordCartesian") || isTRUE(coord$ggchord_coord))
       ggchord_stop("geom_grid(): Cartesian coordinates are required")
     for (axis in c("x", "y")) {
       scale <- panel_params[[axis]]$scale
@@ -402,7 +394,6 @@ ggchord_residue_glyph_fit <- function(data, width, height) {
 #' @export
 #' @importFrom grid makeContent
 makeContent.ggchord_residue_grob <- function(x) {
-  ggchord_local_console_errors()
   d <- x$data
   if (!is.null(d$.alignment_match)) d$label[d$.alignment_match] <- "\u00b7"
   center <- x$coord$transform(d, x$panel_params)

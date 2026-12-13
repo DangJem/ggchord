@@ -89,6 +89,7 @@
     "pages": [
       "formats",
       "data",
+      "standard-tables",
       "import-sequences",
       "import-relations",
       "import-signals",
@@ -96,8 +97,10 @@
       "evidence-operations",
       "projection",
       "residue-positions",
+      "grid-guide",
       "layer-grammar",
       "legends",
+      "scale-scope",
       "parameters",
       "output",
       "diagnostics"

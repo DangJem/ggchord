@@ -20,8 +20,10 @@ ggchord_fusion_native_table <- function(plot, limit = NULL) {
     table <- compact
     context <- ggchord_panel_context(table, built)
   }
-  context$geometry_metric_status <- "measured_positions; glyph_fit_at_draw"
-  context$converged <- TRUE
+  if (is.null(built$plot$ggchord$grid_refinement) && identical(context$status, "measured")) {
+    context$geometry_metric_status <- "measured_positions; glyph_fit_at_draw"
+    context$converged <- TRUE
+  }
   attr(table, "ggchord_render_context") <- context
   attr(table, "ggchord_render_layout") <- layout
   attr(table, "ggchord_render_built") <- built
@@ -277,7 +279,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
       converged=context$converged,stringsAsFactors=FALSE)
     d <- layout$display_instances
     if (is.null(d)) d <- data.frame(instance_id = layout$seqs %||% character(),
-      accver = layout$seqs %||% character(), key = layout$seqs %||% character())
+      seq_id = layout$seqs %||% character(), key = layout$seqs %||% character())
     d$panel_id <- rep(id, nrow(d))
     instances[[id]] <- d
     # Report actual gtable guide bounds without claiming arbitrary label collision coverage.
@@ -321,8 +323,8 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     for (row in seq_len(nrow(input))) {
       record <- input[row, , drop = FALSE]
       report <- record
-      report$qpanel_path <- list(ggchord_fusion_selector(record, "qpanel_path"))
-      report$spanel_path <- list(ggchord_fusion_selector(record, "spanel_path"))
+      report$panel_path <- list(ggchord_fusion_selector(record, "panel_path"))
+      report$panel_path2 <- list(ggchord_fusion_selector(record, "panel_path2"))
       report$layer_id <- layer$id
       report$composition_id <- ""
       source_row <- (record[[".source_row"]] %||% record[["source_row"]] %||% row)[1L]
@@ -336,7 +338,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
             selector <- ggchord_fusion_endpoint_selectors(record, side, "Fusion link")
             if (!is.null(selector$panel) && !selector$panel %in% names(panels))
               ggchord_stop("Fusion link: unknown leaf panel '", selector$panel, "'")
-            required <- layer$required[startsWith(layer$required, side)]
+            required <- layer$required[endsWith(layer$required, "2") == (side == "s")]
             if (!ggchord_fusion_incomplete(record, required))
               ggchord_fusion_endpoint(panels, record, side, layer$id, source_row, layer$kind)
           }
@@ -357,16 +359,16 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
         if (identical(q$entity, s$entity))
           ggchord_fusion_reference_match(q, s, "Fusion link")
         if (layer$kind == "ribbon") {
-          record$qstrand <- q$strand
-          record$sstrand <- s$strand
+          record$strand <- q$strand
+          record$strand2 <- s$strand
           direction <- ggchord_reference_direction(record, "Fusion ribbon")
           if (is.finite(direction) && q$start != q$end && s$start != s$end &&
               sign(q$end - q$start) * sign(s$end - s$start) != direction) {
             if (!s$strand %in% c("+", "-")) s[c("start", "end")] <- s[c("end", "start")]
             else if (!q$strand %in% c("+", "-")) q[c("start", "end")] <- q[c("end", "start")]
           }
-          report$qstrand <- q$strand
-          report$sstrand <- s$strand
+          report$strand <- q$strand
+          report$strand2 <- s$strand
           report$reference_direction <- direction
         }
         qf <- ggchord_fusion_front(panels[[q$panel]], q)
@@ -384,13 +386,13 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
           front$endpoint <- prefix
           front$panel_id <- endpoint$panel
           front$instance_id <- endpoint$instance
-          front$accver <- endpoint$entity
+          front$seq_id <- endpoint$entity
           front$layer_id <- layer$id
           front$composition_id <- ""
           front$source_row <- source_row
           front$facet_key <- rep(list(endpoint$facet_key), nrow(front))
           front$units <- "mm"
-          front$sequence_unit <- endpoint$unit
+          front$seq_unit <- endpoint$unit
           front$control_normal_x <- normals[prefix, 1L]
           front$control_normal_y <- normals[prefix, 2L]
           front
@@ -411,13 +413,13 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
         report$route <- layer$route
         report$qpanel <- q$panel
         report$spanel <- s$panel
-        report$qinstance <- q$instance
-        report$sinstance <- s$instance
-        report$qpanel_path <- list(ggchord_fusion_path_ids(q$panel))
-        report$spanel_path <- list(ggchord_fusion_path_ids(s$panel))
-        report$qfacet <- list(q$facet_key)
-        report$sfacet <- list(s$facet_key)
-        report$sequence_unit <- q$unit
+        report$instance_id <- q$instance
+        report$instance_id2 <- s$instance
+        report$panel_path <- list(ggchord_fusion_path_ids(q$panel))
+        report$panel_path2 <- list(ggchord_fusion_path_ids(s$panel))
+        report$facet <- list(q$facet_key)
+        report$facet2 <- list(s$facet_key)
+        report$seq_unit <- q$unit
         report$retained <- TRUE
         report$reason <- NA_character_
         list(fronts = row_fronts, path = d, grob = grob, report = report)

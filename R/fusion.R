@@ -1,3 +1,7 @@
+GGChordFusion <- S7::new_class("GGChordFusion", package = "ggchord",
+  parent = ggplot2::class_ggplot,
+  constructor = function(plot) S7::new_object(plot))
+
 # Composition owns device-local panels; source plots remain independent.
 
 #' Compose independent plots
@@ -16,22 +20,22 @@
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' p_over <- ggchord(seqs) + geom_seq() +
@@ -40,10 +44,10 @@
 #'   geom_gene(data = genes) + coord_collinear()
 #' ggchord_fusion(list(overview = p_over, detail = p_detail))
 ggchord_fusion <- function(panels, layout = NULL, guides = "auto") {
-  ggchord_local_console_errors()
+
   if (!is.list(panels) || !length(panels))
     ggchord_stop("ggchord_fusion(): panels must be a nonempty list")
-  if (!all(vapply(panels, inherits, logical(1), "ggplot")))
+  if (!all(vapply(panels, ggplot2::is_ggplot, logical(1))))
     ggchord_stop("ggchord_fusion(): each panel must be an independent plot or Fusion")
   ids <- names(panels) %||% rep("", length(panels))
   if (anyNA(ids) || anyDuplicated(ids[nzchar(ids)]) ||
@@ -71,6 +75,7 @@ ggchord_fusion <- function(panels, layout = NULL, guides = "auto") {
   plot$scope_scales <- list()
   plot$allow_overlap <- layout$allow_overlap
   plot$fusion_guides <- ggchord_match_arg(guides, c("auto", "keep", "collect"))
+  plot <- GGChordFusion(plot)
   class(plot) <- c("ggchord_fusion", class(plot))
   set_last_plot(plot)
   plot
@@ -84,12 +89,12 @@ ggchord_fusion <- function(panels, layout = NULL, guides = "auto") {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -103,7 +108,7 @@ ggchord_fusion <- function(panels, layout = NULL, guides = "auto") {
 #' ggchord_fusion(list(left = p_basic, right = p_basic),
 #'   layout = layout_fusion(areas))
 layout_fusion <- function(areas, units = "relative", allow_overlap = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- "layout_fusion()"
   fields <- c("xmin", "xmax", "ymin", "ymax")
   ggchord_require_columns(areas, c("panel", fields), caller)
@@ -139,12 +144,12 @@ layout_fusion <- function(areas, units = "relative", allow_overlap = FALSE) {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -158,7 +163,7 @@ layout_fusion <- function(areas, units = "relative", allow_overlap = FALSE) {
 #'                              widths = c(2, 1)))
 layout_fusion_grid <- function(design = NULL, widths = 1, heights = 1,
     nrow = NULL, ncol = NULL, gap = 0) {
-  ggchord_local_console_errors()
+
   if (!is.null(design) && (!is.matrix(design) || !is.character(design) ||
       !length(design) || all(is.na(design)) || any(!is.na(design) & !nzchar(design))))
     ggchord_stop("layout_fusion_grid(): design must be a nonempty character matrix")
@@ -241,8 +246,8 @@ ggchord_fusion_check_path <- function(path, label) {
   ggchord_fusion_path_key(path)
 }
 
-ggchord_fusion_link_roles <- c("qpanel_path", "spanel_path", "qinstance",
-  "sinstance", "qfacet", "sfacet")
+ggchord_fusion_link_roles <- c("panel_path", "panel_path2", "instance_id",
+  "instance_id2", "facet", "facet2")
 
 ggchord_fusion_link_spec <- function(layer) {
   p <- layer$ggchord_params
@@ -263,9 +268,9 @@ ggchord_fusion_link_spec <- function(layer) {
   unsupported <- c(p$fusion_controls, if (p$route$explicit_bulge) "bulge",
     if (p$route$route == "shared") "shared route")
   styles <- c(if (kind == "ribbon") "fill", "colour", "alpha", "linewidth", "linetype")
-  required <- c("qaccver", "saccver", if (kind == "ribbon")
-    c("qstart", "qend", "sstart", "send") else c("qpos", "spos"))
-  roles <- union(c(required, "qstrand", "sstrand", "direction", "relative_strand"),
+  required <- if (kind == "ribbon") ggchord_schema$interval_link$required else
+    ggchord_schema$point_link$required
+  roles <- union(c(required, "strand", "strand2", "direction", "relative_strand"),
     ggchord_fusion_link_roles)
   fixed <- layer$aes_params
   for (name in names(fixed)) mapping[[name]] <- NULL
@@ -277,7 +282,8 @@ ggchord_fusion_link_spec <- function(layer) {
     ggchord_stop(caller, " on Fusion: unsupported parameters or aesthetics: ",
       paste(unsupported, collapse = ", "))
   if (any(lengths(fixed) != 1L)) ggchord_stop(caller, " on Fusion: fixed styles must be scalar")
-  ggchord_require_columns(data, setdiff(required, names(mapping)), caller)
+  ggchord_require_columns(data, required, caller)
+  ggchord_check_structural_mapping(mapping, roles, data, caller)
   structure(list(data = data, mapping = mapping, roles = roles, required = required,
     kind = kind, route = p$route$route, curvature = p$route$curvature,
     geom = layer$geom, params = params, fixed = c(fixed, params[options]),
@@ -287,9 +293,9 @@ ggchord_fusion_link_spec <- function(layer) {
 
 ggchord_fusion_input <- function(layer) {
   data <- as.data.frame(layer$data)
-  for (role in intersect(names(layer$mapping), layer$roles)) {
+  for (role in setdiff(intersect(names(layer$mapping), layer$roles), ggchord_structural_fields)) {
     value <- eval_tidy(layer$mapping[[role]], data = layer$data)
-    if (role %in% c("qfacet", "sfacet") && is.list(value) && length(names(value)))
+    if (role %in% c("facet", "facet2") && is.list(value) && length(names(value)))
       value <- list(value)
     if (length(value) == 1L) value <- rep(value, nrow(data))
     if (length(value) != nrow(data))
@@ -324,9 +330,9 @@ ggchord_fusion_subset_ribbons <- function(plot, ids) {
   plot
 }
 
-#' @export
-`+.ggchord_fusion` <- function(e1, e2) {
-  ggchord_local_console_errors()
+S7::method(`+`, list(GGChordFusion, S7::class_any)) <- function(e1, e2) {
+  if (is.null(e2)) return(e1)
+
   if (is.list(e2) && !is.object(e2)) {
     for (component in e2) e1 <- e1 + component
     return(e1)
@@ -433,7 +439,7 @@ ggchord_fusion_guide_semantics <- function(built, guide, source) {
         unit = attr(column, "unit"), measure = attr(column, "measure")))
       list(expression = as_label(value), columns = units)
     })
-    list(mapping = values, unit = layer$ggchord_params$unit,
+    list(mapping = values, unit = layer$ggchord_params$value_unit %||% layer$ggchord_params$unit,
       measure = layer$ggchord_params$measure)
   })
   variables <- unique(Filter(Negate(is.null), variables))
@@ -768,12 +774,12 @@ ggchord_fusion_facet_match <- function(key, selector) {
 }
 
 ggchord_fusion_endpoint_selectors <- function(row, prefix, where) {
-  path <- ggchord_fusion_selector(row, paste0(prefix, "panel_path"))
+  path <- ggchord_fusion_selector(row, ggchord_endpoint_field(prefix, "panel_path"))
   panel <- if (!is.null(path)) ggchord_fusion_check_path(path, where)
-  instance <- ggchord_fusion_selector(row, paste0(prefix, "instance"))
+  instance <- ggchord_fusion_selector(row, ggchord_endpoint_field(prefix, "instance_id"))
   if (!is.null(instance) && (!is.character(instance) || length(instance) != 1L || !nzchar(instance)))
     ggchord_stop(where, "instance selector must be a nonempty string")
-  facet <- ggchord_fusion_facet(ggchord_fusion_selector(row, paste0(prefix, "facet")), where)
+  facet <- ggchord_fusion_facet(ggchord_fusion_selector(row, ggchord_endpoint_field(prefix, "facet")), where)
   list(panel = panel, instance = instance, facet = facet)
 }
 
@@ -781,11 +787,11 @@ ggchord_fusion_endpoint <- function(panels, row, prefix, layer_id, source_row, k
   where <- paste0("Fusion ", layer_id, " row ", source_row, " ", prefix, ": ")
   selected <- ggchord_fusion_endpoint_selectors(row, prefix, where)
   point <- kind == "link"
-  entity <- as.character(row[[paste0(prefix, "accver")]])
-  start <- row[[paste0(prefix, if (point) "pos" else "start")]]
-  end <- if (point) start else row[[paste0(prefix, "end")]]
+  entity <- as.character(row[[ggchord_endpoint_field(prefix, "seq_id")]])
+  start <- row[[ggchord_endpoint_field(prefix, if (point) "pos" else "start")]]
+  end <- if (point) start else row[[ggchord_endpoint_field(prefix, "end")]]
   strand <- if (!point) ggchord_link_endpoint_strand(start, end,
-    row[[paste0(prefix, "strand")]], where, paste0(prefix, "strand"))
+    row[[ggchord_endpoint_field(prefix, "strand")]], where, ggchord_endpoint_field(prefix, "strand"))
   if (identical(strand, "-")) {
     lower <- min(start, end)
     start <- max(start, end)
@@ -832,16 +838,16 @@ ggchord_resolve_panel_interval <- function(panels, entity, start, end,
       if (!length(keys)) next
       instances <- frame$display_instances
       match_instance <- match(keys, instances$key)
-      entities <- instances$accver[match_instance] %||% keys
+      entities <- instances$seq_id[match_instance] %||% keys
       instance_ids <- instances$instance_id[match_instance] %||% keys
       source <- ggchord_focus_source(panels[[id]]$seq_data)
-      at <- match(entities, panels[[id]]$seq_data$accver)
-      originals <- source$accver[at]
+      at <- match(entities, panels[[id]]$seq_data$seq_id)
+      originals <- source$seq_id[at]
       origins <- source$origin[at]
       tab <- frame$sequence_layout
-      if (is.data.frame(tab) && all(c("source_accver", "source_origin") %in% names(tab))) {
-        tab <- tab[match(keys, tab$accver), , drop = FALSE]
-        originals[!is.na(tab$source_accver)] <- tab$source_accver[!is.na(tab$source_accver)]
+      if (is.data.frame(tab) && all(c("source_seq_id", "source_origin") %in% names(tab))) {
+        tab <- tab[match(keys, tab$seq_id), , drop = FALSE]
+        originals[!is.na(tab$source_seq_id)] <- tab$source_seq_id[!is.na(tab$source_seq_id)]
         origins[!is.na(tab$source_origin)] <- tab$source_origin[!is.na(tab$source_origin)]
       }
       for (j in which(!is.na(originals))) {
@@ -855,7 +861,7 @@ ggchord_resolve_panel_interval <- function(panels, entity, start, end,
           reference_length = source$length[at[j]],
           reference_namespace = panels[[id]]$seq_data[["reference_namespace"]][at[j]],
           start = start, end = end, point = point,
-          unit = frame$sequence_unit %||% "bp")
+          unit = frame$seq_unit %||% "bp")
         available[[length(available) + 1L]] <- endpoint
         if (originals[j] == entity && min(start, end) >= origin && max(start, end) <= endpoint$visible_end &&
             (is.null(selected_instance) || identical(endpoint$instance, selected_instance)) &&
@@ -983,7 +989,7 @@ ggchord_fusion_path <- function(q, s, curvature) {
 
 #' @export
 print.ggchord_fusion <- function(x, ...) {
-  ggchord_local_console_errors()
+
   set_last_plot(x)
   grid::grid.newpage()
   grid.draw(x)
@@ -993,7 +999,7 @@ print.ggchord_fusion <- function(x, ...) {
 #' @export
 #' @importFrom grid grid.draw
 grid.draw.ggchord_fusion <- function(x, recording = TRUE) {
-  ggchord_local_console_errors()
+
   # Keep the composition in the display list, rather than fixed-mm primitives.
   # Recorded plots may be replayed on a device with a different size or DPI.
   # Rebuild there so panels, interval fronts and leaders share the final metric.
@@ -1007,7 +1013,7 @@ grid.draw.ggchord_fusion <- function(x, recording = TRUE) {
 
 #' @export
 ggplot_build.ggchord_fusion <- function(plot, ...) {
-  ggchord_local_console_errors()
+
   ggchord_stop("Fusion is a composition: use grid.draw(), ggsave() or export_ggchord_layout()")
 }
 

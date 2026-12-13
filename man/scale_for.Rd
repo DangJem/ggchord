@@ -42,36 +42,36 @@ that share a guide without a verified category use separate slots within it.
 library(ggplot2)
 
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
 )
 
 links <- data.frame(
-  qaccver = "A", saccver = "B", qstart = c(100, 400),
-  qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-  qstrand = "+", sstrand = c("+", "-"),
-  pident = c(98, 90), link_id = c("l1", "l2")
+  seq_id = "A", seq_id2 = "B", start = c(100, 400),
+  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+  strand = "+", strand2 = c("+", "-"),
+  identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
 gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
 
 ggchord(data = seqs) + geom_seq() +
   geom_gene(data = genes, aes(fill = type), id = "genes") +
-  geom_link_ribbon(data = links, aes(fill = pident), id = "matches") +
+  geom_link_ribbon(data = links, aes(fill = identity_pct), id = "matches") +
   scale_for(scale_fill_manual(values = gene_colours, name = "Type"), layers = "genes") +
   scale_for(scale_fill_gradient(limits = c(0, 100), name = "Identity (\%)"),
     layers = "matches") +
   coord_chord()
 
 ggchord(seqs) +
-  geom_seq(aes(colour = accver)) +
+  geom_seq(aes(colour = seq_id)) +
   scale_for(scale_colour_viridis_d()) +
-  geom_gene(aes(fill = accver), data = genes, alpha = 0.5)
+  geom_gene(aes(fill = seq_id), data = genes, alpha = 0.5)
 }

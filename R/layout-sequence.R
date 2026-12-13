@@ -22,25 +22,25 @@
 #'   coordinate frame.
 #' @param align Display alignment of linear paths: start, center or end.
 #' @param anchor Source anchor positions or intervals for linear alignment.
-#' @param windows An optional table with instance_id, accver, start and end.
+#' @param windows An optional table with instance_id, seq_id, start and end.
 #' @return A layout declaration to add to a ggchord plot.
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' windows <- data.frame(accver = "A", start = 1, end = 500, window_id = "w1")
+#' windows <- data.frame(seq_id = "A", start = 1, end = 500, window_id = "w1")
 #'
 #' ggchord(data = seqs) +
 #'   geom_seq() + geom_gene(data = genes) +
@@ -51,7 +51,7 @@
 #'   coord_collinear()
 #'
 #' w <- data.frame(instance_id = c("A_left", "A_right"),
-#'                 accver = "A", start = c(1, 501), end = c(500, 1000),
+#'                 seq_id = "A", start = c(1, 501), end = c(500, 1000),
 #'                 row_id = "A_split")
 #' ggchord(data = one_seq) + geom_seq() +
 #'   layout_sequences(windows = w, segment_gap = 3) + coord_collinear()
@@ -65,16 +65,16 @@ layout_sequences <- function(order = NULL, orientation = 1, length_mode = "propo
     angular_gap = NULL, row_gap = NULL, segment_gap = NULL, column_gap = NULL,
     radius = NULL, inner_radius = NULL, curvature = NULL, align = NULL,
     anchor = NULL, windows = NULL) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(order)) ggchord_id_vector(order, "order")
   length_mode <- ggchord_match_choice(length_mode, c("proportional", "equal"), "length_mode")
   if (!is.null(align)) align <- ggchord_match_choice(align, c("start", "center", "end"), "align")
   if (!is.null(windows)) {
-    ggchord_require_columns(windows, c("instance_id", "accver", "start", "end"), "layout_sequences(windows)")
+    ggchord_require_columns(windows, c("instance_id", "seq_id", "start", "end"), "layout_sequences(windows)")
     windows <- as.data.frame(windows)
     ggchord_id_vector(windows$instance_id, "windows instance_id")
-    if (anyNA(windows$accver) || any(!nzchar(windows$accver)))
+    if (anyNA(windows$seq_id) || any(!nzchar(windows$seq_id)))
       ggchord_stop("windows must identify a source reference for every instance")
     for (key in c("start", "end")) {
       x <- windows[[key]]
@@ -102,7 +102,7 @@ ggchord_id_vector <- function(x, field) {
 
 #' @export
 ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
-  ggchord_local_console_errors()
+
   if (!inherits(plot, "ggchord")) ggchord_stop("Add a reference layout to a ggchord plot")
   if (!is.null(plot$ggchord$sequence_layout) || !is.null(plot$ggchord$dotplot_layout))
     message("A reference layout is already present and will be replaced.")
@@ -121,15 +121,15 @@ ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' ggchord(data = seqs) +
@@ -138,7 +138,7 @@ ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
 #'   coord_dotplot()
 layout_dotplot <- function(x_order = NULL, y_order = NULL, x_orientation = 1,
     y_orientation = 1, x_gap = 0, y_gap = 0) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(x_order)) ggchord_id_vector(x_order, "x_order")
   if (!is.null(y_order)) ggchord_id_vector(y_order, "y_order")
@@ -221,16 +221,16 @@ ggchord_configure_layout <- function(plot) {
   if (!mode %in% c("circular", "chord") && !is.null(windows$ring_id))
     ggchord_stop("windows ring_id requires coord_circular() or coord_chord()")
   if (!is.null(windows)) {
-    at <- match(windows$accver, source$accver)
+    at <- match(windows$seq_id, source$seq_id)
     if (anyNA(at) || any(windows$end > source$length[at]))
       ggchord_stop("Layout windows must lie within a known complete reference")
   }
-  keys <- windows$instance_id %||% source$accver
+  keys <- windows$instance_id %||% source$seq_id
   order <- layout$order %||% sort(keys, method = "radix")
   if (!setequal(order, keys) || length(order) != length(keys))
     ggchord_stop("layout_sequences(order) must list every reference or display instance exactly once")
   if (!is.null(windows)) windows <- windows[match(order, keys), , drop = FALSE]
-  ids <- windows$accver %||% order
+  ids <- windows$seq_id %||% order
   layout$order <- order
   values <- function(name, default) ggchord_layout_values(layout[[name]], ids, order, name, default)
   layout$orientation <- values("orientation", 1)
@@ -263,12 +263,12 @@ ggchord_configure_layout <- function(plot) {
       anchor <- layout$anchor
       if (!is.data.frame(anchor)) ggchord_stop("anchor must be a data frame")
       if ("pos" %in% names(anchor)) anchor$position <- anchor$pos
-      if ("instance_id" %in% names(anchor)) anchor$accver <- anchor$instance_id
+      if ("instance_id" %in% names(anchor)) anchor$seq_id <- anchor$instance_id
       ggchord_validate_collinear_anchor(anchor)
       updates$collinear_anchor <- anchor
     }
     if (!is.null(windows$row_id)) {
-      updates$collinear_segments <- data.frame(accver = order,
+      updates$collinear_segments <- data.frame(seq_id = order,
         row_id = windows$row_id, orientation = unname(layout$orientation))
       updates$collinear_segment_gap_mm <- ggchord_layout_mm(layout$segment_gap %||% 2, "segment_gap")
     }
@@ -333,7 +333,7 @@ ggchord_auto_row_gap <- function(plot) {
   } else {
     segments <- plot$coordinates$collinear_segments
     rows <- if (is.null(segments)) length(ids) else
-      length(unique(segments$row_id[segments$accver %in% ids]))
+      length(unique(segments$row_id[segments$seq_id %in% ids]))
     axis <- if (identical(plot$coordinates$collinear_seq_axis, "vertical")) 1L else 2L
     share <- .32 + .06 * min(4L, max(0L, rows - 2L))
     gap <- ggchord_auto_spacing_mm(plot, axis, rows - 1L, share, .72)
@@ -347,7 +347,7 @@ ggchord_reference_spacing <- function(layout) {
   paths <- layout$seq_arcs
   metric <- ggchord_annotation_metric(layout)
   pieces <- unlist(layout$layer_geometry, recursive = FALSE)
-  pieces <- Filter(function(d) NROW(d) && all(c("accver", "x", "y") %in% names(d)), pieces)
+  pieces <- Filter(function(d) NROW(d) && all(c("seq_id", "x", "y") %in% names(d)), pieces)
   lapply(c("x", "y"), function(axis) {
     path <- vapply(paths, function(d) range(d[[axis]]), numeric(2))
     low <- high <- setNames(numeric(length(paths)), names(paths))
@@ -357,7 +357,7 @@ ggchord_reference_spacing <- function(layout) {
       upper <- c(columns, intersect(paste0("bbox_", axis, "max"), names(d)))
       lo <- do.call(pmin, c(unname(as.list(d[lower])), list(na.rm = TRUE)))
       hi <- do.call(pmax, c(unname(as.list(d[upper])), list(na.rm = TRUE)))
-      by_path <- split(seq_len(nrow(d)), as.character(d$accver))
+      by_path <- split(seq_len(nrow(d)), as.character(d$seq_id))
       for (id in intersect(names(by_path), names(paths))) {
         at <- by_path[[id]]
         low[id] <- max(low[id], path[1L, id] - lo[at], na.rm = TRUE)
@@ -488,7 +488,7 @@ ggchord_layout_sequence_step <- function(
     path_data <- generate_curvature_path(
       starts[id], ends[id], seqRadius[id], seq_curvature[id], nSeg
     )
-    path_data$accver <- id
+    path_data$seq_id <- id
     if (orientation[id] == -1) {
       path_data <- path_data[nrow(path_data):1, ]
     }
@@ -525,15 +525,15 @@ ggchord_layout_sequence_step <- function(
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' suggestion <- suggest_sequence_layout(seqs, links, weight = "count")
@@ -542,12 +542,12 @@ ggchord_layout_sequence_step <- function(
 #'   do.call(layout_sequences, suggestion$layout) + coord_collinear()
 suggest_sequence_layout <- function(sequences, links, order = NULL, reference = NULL,
     weight = "aligned_length", min_support = 0.1) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   caller <- "suggest_sequence_layout()"
   sequences <- ggchord_reference_table(sequences, caller)
   links <- as_ggchord_link(links)
-  ids <- sort(sequences$accver, method = "radix")
+  ids <- sort(sequences$seq_id, method = "radix")
   if (!is.null(order)) {
     ggchord_id_vector(order, "order")
     if (!setequal(order, ids)) ggchord_stop(caller, ": order must list all references")
@@ -559,11 +559,11 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
     ggchord_stop(caller, ": min_support must be in [0, 1]")
   if (!is.character(weight) || length(weight) != 1L || is.na(weight))
     ggchord_stop(caller, ": weight must identify one weighting rule or column")
-  ggchord_check_reference_ids(links, c("qaccver", "saccver"), ids, caller)
-  unit <- setNames(sequences$sequence_unit, sequences$accver)
-  q <- links$qaccver
-  s <- links$saccver
-  aligned <- pmin(links$qend - links$qstart, links$send - links$sstart) + 1
+  ggchord_check_reference_ids(links, c("seq_id", "seq_id2"), ids, caller)
+  unit <- setNames(sequences$seq_unit, sequences$seq_id)
+  q <- links$seq_id
+  s <- links$seq_id2
+  aligned <- pmin(links$end - links$start, links$end2 - links$start2) + 1
   if (weight == "aligned_length" && any(unit[q] != unit[s]))
     ggchord_stop(caller, ": aligned length requires comparable endpoint units")
   values <- switch(weight, count = rep(1, nrow(links)), aligned_length = aligned, links[[weight]])
@@ -584,7 +584,7 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
   }
   reference <- reference %||% order[1L]
   orientation <- setNames(rep(1, length(ids)), ids)
-  evidence <- data.frame(accver = order, forward_support = 0, reverse_support = 0,
+  evidence <- data.frame(seq_id = order, forward_support = 0, reverse_support = 0,
     confidence = NA_real_, orientation = 1, status = "unresolved")
   evidence$status[order == reference] <- "reference"
   evidence$source_rows <- rep(list(integer()), length(ids))
@@ -610,8 +610,8 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
     visited <- c(visited, id)
   }
   evidence$orientation <- unname(orientation[order])
-  unresolved <- evidence[evidence$status == "unresolved", c("accver", "confidence")]
-  unresolved$reason <- ifelse(rowSums(adjacency)[unresolved$accver] == 0, "isolated",
+  unresolved <- evidence[evidence$status == "unresolved", c("seq_id", "confidence")]
+  unresolved$reason <- ifelse(rowSums(adjacency)[unresolved$seq_id] == 0, "isolated",
     ifelse(is.na(unresolved$confidence), "missing_direction", "insufficient_support"))
   list(layout = list(order = order, orientation = orientation[order]),
     evidence = evidence, diagnostics = unresolved)

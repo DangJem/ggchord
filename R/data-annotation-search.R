@@ -1,12 +1,12 @@
 ggchord_search_annotation_table <- function(data, location) {
   core <- if (location == "cut") {
-    c("accver", "pos", "cut_top", "cut_bottom", "strand", "label", "site_id")
+    c("seq_id", "pos", "cut_top", "cut_bottom", "strand", "label", "site_id")
   } else {
-    c("accver", "start", "end", "strand", "label", "type", "feature_id")
+    c("seq_id", "start", "end", "strand", "label", "type", "feature_id")
   }
   data$location_kind <- rep(location, nrow(data))
-  data$sequence_unit <- rep("bp", nrow(data))
-  visible <- intersect(c(core, "location_kind", "sequence_unit", "segments"), names(data))
+  data$seq_unit <- rep("bp", nrow(data))
+  visible <- intersect(c(core, "location_kind", "seq_unit", "segments"), names(data))
   data <- data[c(visible, setdiff(names(data), visible))]
   # Retain the schema even after subsetting a result to zero rows.
   attr(data, "ggchord_annotation_location") <- location
@@ -71,14 +71,14 @@ ggchord_feature_search_codes <- function(sequence, genetic_code, ids, caller) {
 #' shown[c("label", "pos", "cut_top", "cut_bottom")]
 filter_restriction_sites <- function(sites, enzymes = NULL, min_site_length = NULL,
     cuts = NULL, window = NULL, commercial_only = FALSE, representatives = "all", profile = NULL) {
-  ggchord_local_console_errors()
+
   caller <- "filter_restriction_sites()"
   representatives <- ggchord_match_arg(representatives, c("all", "preferred"))
-  ggchord_require_columns(sites, c("accver", "pos", "enzyme", "site_id", "enzyme_site_count"), caller)
+  ggchord_require_columns(sites, c("seq_id", "pos", "enzyme", "site_id", "enzyme_site_count"), caller)
   if (!is.null(profile) && (!is.character(profile) || anyNA(profile) || any(!nzchar(profile))))
     ggchord_stop(caller, ": profile must contain nonempty enzyme names or 'reference'")
   if (!is.null(window)) {
-    ggchord_require_columns(window, c("accver", "start", "end"), caller)
+    ggchord_require_columns(window, c("seq_id", "start", "end"), caller)
     ggchord_conversion_coordinates(window, c("start", "end"), caller)
     if (any(window$start > window$end)) ggchord_stop(caller, ": window endpoints must be ordered")
   }
@@ -97,7 +97,7 @@ filter_restriction_sites <- function(sites, enzymes = NULL, min_site_length = NU
     selected <- selected[selected$enzyme %in% enzymes, , drop = FALSE]
   if (!is.null(window)) {
     inside <- vapply(seq_len(nrow(selected)), function(i) {
-      relevant <- which(window$accver == selected$accver[i])
+      relevant <- which(window$seq_id == selected$seq_id[i])
       any(selected$pos[i] >= window$start[relevant] & selected$pos[i] <= window$end[relevant])
     }, logical(1))
     selected <- selected[inside, , drop = FALSE]
@@ -105,7 +105,7 @@ filter_restriction_sites <- function(sites, enzymes = NULL, min_site_length = NU
   if (representatives == "preferred" && nrow(selected)) {
     ggchord_require_columns(selected, c("preferred_enzyme", "is_preferred_enzyme",
       "cut_top", "cut_bottom"), caller)
-    key <- selected[c("accver", "preferred_enzyme", "pos", "cut_top", "cut_bottom")]
+    key <- selected[c("seq_id", "preferred_enzyme", "pos", "cut_top", "cut_bottom")]
     index <- order(!selected$is_preferred_enzyme, selected$enzyme, selected$site_id)
     selected <- selected[sort(index[!duplicated(key[index, , drop = FALSE])]), , drop = FALSE]
   }

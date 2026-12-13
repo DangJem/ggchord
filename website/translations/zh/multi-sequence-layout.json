@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c461fa2a3bac09ecd2ac9183caef3798df5f93f26c3569f7894b863934c02f2f",
+  "source_sha256": "7e471f99d0efcf1a9fc6f5accc2545666d1886231ff59a4dd137719fec175b73",
   "blocks": {
     "0": {
       "source_sha256": "a069ba1dd5662aa46fa1a59da7b5c485b418840b683e45252ec70bc5d4e66d57",
@@ -42,9 +42,9 @@
       "translation": "## 选定接收连接的参考副本 {#instances}\n"
     },
     "10": {
-      "source_sha256": "3f3fc2b7bd73a8b84eabe7b25ce29590f253143e4dce5a8fdb58aed7bdaa0f14",
+      "source_sha256": "b3f7400260b1278817562a7ab7d5c34a1aa811fb305d439d34eaa9d6f1740a38",
       "status": "reviewed",
-      "translation": "`top` 和 `bottom` 两个窗口都显示 A，中间行显示 B。两行连接数据直接给出 `qinstance` 与 `sinstance`，一条带从上方连向中间，另一条从下方连向中间。\n"
+      "translation": "`top` 和 `bottom` 两个窗口都显示 A，中间行显示 B。两行连接数据直接给出 `instance_id` 与 `instance_id2`，一条带从上方连向中间，另一条从下方连向中间。\n"
     },
     "11": {
       "source_sha256": "e43ce29330f4a0dec1d890c8fadca2b0da605ca0d4687767d718cfdbada9d87d",

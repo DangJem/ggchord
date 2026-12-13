@@ -22,15 +22,15 @@ ggchord_restriction_label_lanes <- function(
   # main-track fan into many unnecessary radial spill tracks.
   provisional_boxes$w <- provisional_boxes$w * 1.18
   provisional_boxes$h <- provisional_boxes$h * 1.08
-  arc_ids <- vapply(seq_arcs, function(arc) as.character(arc$accver[1L]),
+  arc_ids <- vapply(seq_arcs, function(arc) as.character(arc$seq_id[1L]),
     character(1))
 
   # Split the circle at genuine genomic gaps. Each local fan is packed near its
   # own sites, then neighbouring fans are reconciled without making a dense MCS
   # drag labels from a distant part of the plasmid.
   groups <- list()
-  for (id in unique(as.character(gl$accver))) {
-    rows <- which(as.character(gl$accver) == id)
+  for (id in unique(as.character(gl$seq_id))) {
+    rows <- which(as.character(gl$seq_id) == id)
     arc <- seq_arcs[[match(id, arc_ids)]]
     distance <- c(0, cumsum(sqrt(diff(arc$x)^2 + diff(arc$y)^2)))
     keep <- !duplicated(distance)
@@ -189,9 +189,9 @@ ggchord_restriction_label_lanes <- function(
   # Adjacent genomic fans on the same physical side must share one measured
   # rail.  Repack them together after local classification; otherwise two
   # individually valid top fans can overlap at the origin seam.
-  if (FALSE) for (id in unique(as.character(gl$accver))) {
+  if (FALSE) for (id in unique(as.character(gl$seq_id))) {
     for (rail_side in c("left", "right", "top", "bottom")) {
-      rows <- which(as.character(gl$accver) == id &
+      rows <- which(as.character(gl$seq_id) == id &
         labels$.restriction_rail_side %in% rail_side)
       if (length(rows) < 2L) next
       vertical <- rail_side %in% c("left", "right")
@@ -255,8 +255,8 @@ ggchord_restriction_label_lanes <- function(
   labels$.restriction_text_sign <- NA_real_
   labels$.restriction_cut_spill <- FALSE
   radial_sign <- if (identical(side, "inside")) -1 else 1
-  contour_radius_by_id <- vapply(unique(as.character(gl$accver)), function(id) {
-    rows <- which(as.character(gl$accver) == id)
+  contour_radius_by_id <- vapply(unique(as.character(gl$seq_id)), function(id) {
+    rows <- which(as.character(gl$seq_id) == id)
     base <- if (radial_sign > 0) max(anchor_radius[rows], na.rm = TRUE) else
       min(anchor_radius[rows], na.rm = TRUE)
     nominal <- base + radial_sign * max(.040, .30 * label_offset)
@@ -287,7 +287,7 @@ ggchord_restriction_label_lanes <- function(
   for (g in seq_along(groups)) {
     rows <- groups[[g]]
     if (!length(rows)) next
-    id <- as.character(gl$accver[rows[1L]])
+    id <- as.character(gl$seq_id[rows[1L]])
     ordered <- rows
     theta <- atan2(gl$anchor_y[ordered], gl$anchor_x[ordered])
     arc <- seq_arcs[[match(id, arc_ids)]]
@@ -395,9 +395,9 @@ ggchord_restriction_label_lanes <- function(
   # when its actual horizontal text boxes overlap a previously placed fan, and
   # it moves forward as one rigid unit. This preserves both the internal rhythm
   # and genomic order without letting one dense region drag distant labels.
-  if (FALSE) for (id in unique(as.character(gl$accver))) {
+  if (FALSE) for (id in unique(as.character(gl$seq_id))) {
     fan_ids <- which(vapply(groups, function(rows) {
-      identical(as.character(gl$accver[rows[1L]]), id)
+      identical(as.character(gl$seq_id[rows[1L]]), id)
     }, logical(1)))
     placed <- integer()
     for (fan_id in fan_ids) {
@@ -497,8 +497,8 @@ ggchord_restriction_label_lanes <- function(
     box$ymax <- box$ymax + padding
     box
   }
-  for (id in unique(as.character(gl$accver))) {
-    rows <- which(as.character(gl$accver) == id)
+  for (id in unique(as.character(gl$seq_id))) {
+    rows <- which(as.character(gl$seq_id) == id)
     if (length(rows) < 2L) next
     base_radius <- unique(labels$.restriction_contour_radius[rows])
     base_radius <- base_radius[is.finite(base_radius)][1L]
@@ -572,7 +572,7 @@ ggchord_restriction_label_lanes <- function(
   labels$.text_center_x <- boxes$cx
   labels$.text_center_y <- boxes$cy
   list(labels = labels, directions = directions, tracks = tracks,
-    lanes = paste(gl$accver, side, sep = "\r"),
+    lanes = paste(gl$seq_id, side, sep = "\r"),
     draw_segment = !is.na(gl$text) & nzchar(gl$text))
 }
 
@@ -600,7 +600,7 @@ ggchord_restriction_text_metrics <- function(text, size, units_per_inch,
 
 ggchord_restriction_geometry <- function(data, params, layout) {
   ggchord_require_columns(
-    data, c("accver", "position", "enzyme"), "geom_restriction_site()"
+    data, c("seq_id", "position", "enzyme"), "geom_restriction_site()"
   )
   lens <- layout$sequence_reference$lens
   if (!is.numeric(data$position) || any(!is.finite(data$position))) {
@@ -632,8 +632,8 @@ ggchord_restriction_geometry <- function(data, params, layout) {
     output[[length(output) + 1L]] <<- points
   }
 
-  for (id in intersect(as.character(data$accver), names(lens))) {
-    idx <- which(as.character(data$accver) == id)
+  for (id in intersect(as.character(data$seq_id), names(lens))) {
+    idx <- which(as.character(data$seq_id) == id)
     pattern_order <- if ("pattern_id" %in% names(data)) {
       as.character(data$pattern_id[idx])
     } else rep("", length(idx))
@@ -744,7 +744,7 @@ ggchord_restriction_geometry <- function(data, params, layout) {
     gl <- data.frame(
       text = raw_labels, text_x = tips$x, text_y = tips$y,
       text_angle = 0, hjust = .5, vjust = .5,
-      size = params$label_size %||% 2.9, accver = id,
+      size = params$label_size %||% 2.9, seq_id = id,
       group = seq_along(idx), source_row = idx,
       genomic_position = data$position[idx],
       sequence_length = unname(lens[id]),

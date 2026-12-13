@@ -40,7 +40,7 @@ ggchord_diagnostic_text_styles <- function(data, layer) {
   if (is.data.frame(original) && nrow(original) == nrow(data) &&
       inherits(layer$stat, 'StatIdentity') && inherits(layer$position, 'PositionIdentity')) for (field in setdiff(intersect(
         c('.arc_parent_group', '.arc_glyph_index', '.axis_label', 'source_row',
-          'accver', 'display_instance_id'), names(original)), names(data))) data[[field]] <- original[[field]]
+          'seq_id', 'display_instance_id'), names(original)), names(data))) data[[field]] <- original[[field]]
   if (!'.component' %in% names(data)) return(data)
   apply_style <- function(component, style, overrides = list()) {
     at <- which(data$.component %in% component)
@@ -147,7 +147,7 @@ ggchord_diagnostic_text <- function(data, coordinate, panel, context, parse = FA
     data.frame(source_row = value("source_row", NA_integer_), label = as.character(data$label[i]),
       text_object = if (value('.component', '') %in% 'arc_text' || !is.na(value('.arc_glyph_index', NA_real_)))
         paste0('arc-', value('.arc_parent_group', value('group', NA_real_)), '/', value('source_row', NA_integer_), '/',
-          value('display_instance_id', value('accver', ''))) else paste0('row-', i),
+          value('display_instance_id', value('seq_id', ''))) else paste0('row-', i),
       size_mm = as.numeric(data$size[i]) * points_per_unit / (72.27/25.4), xmin_mm = cx - bw / 2, xmax_mm = cx + bw / 2,
       ymin_mm = cy - bh / 2, ymax_mm = cy + bh / 2,
       centre_x_mm = cx, centre_y_mm = cy, width_mm = w, height_mm = h,
@@ -179,12 +179,12 @@ ggchord_diagnostic_text <- function(data, coordinate, panel, context, parse = FA
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -196,7 +196,7 @@ ggchord_diagnostic_text <- function(data, coordinate, panel, context, parse = FA
 #' diagnose_ggchord(p_basic, width = 8, height = 4, device = "pdf")
 diagnose_ggchord <- function(plot, width = NULL, height = NULL, units = "in",
     device = NULL, dpi = 300, action = "report") {
-  ggchord_local_console_errors()
+
   caller <- "diagnose_ggchord()"
   measured <- inherits(plot, "ggchord_measured_layout")
   if (!measured) ggchord_output_plot(plot, caller)
@@ -289,7 +289,7 @@ ggchord_diagnose_sources <- function(plot) {
         ggchord_fusion_check_style_mapping(layer)
         rows <- seq_len(nrow(input))
         for (row in rows) {
-          paths <- lapply(c("qpanel_path", "spanel_path"), function(name) {
+          paths <- lapply(c("panel_path", "panel_path2"), function(name) {
             value <- ggchord_fusion_selector(input[row, , drop = FALSE], name)
             if (!is.null(value)) ggchord_fusion_check_path(value, "Fusion link")
           })
@@ -321,7 +321,7 @@ ggchord_diagnose_sources <- function(plot) {
         ggchord_validate_coord_contract(plot)
         plot <- ggchord_prepare_geometry_inputs(plot, prepare_instances = FALSE)
         sequences <- plot$ggchord$data$seq_data
-        lengths <- setNames(sequences$length, sequences$accver)
+        lengths <- setNames(sequences$length, sequences$seq_id)
         before <- length(issues)
         for (layer in plot$layers) {
           if (is.null(layer$ggchord_type)) {
@@ -332,8 +332,8 @@ ggchord_diagnose_sources <- function(plot) {
             input <- ggchord_resolve_layer_input(layer,
               ggchord_layer_fallback(layer, plot$ggchord$data))
             if (identical(layer$ggchord_params$type, "gene")) {
-              ggchord_require_columns(input, c("accver", "start", "end"), "Feature layer")
-              ggchord_check_reference_ids(input, "accver", sequences$accver, "Feature layer")
+              ggchord_require_columns(input, c("seq_id", "start", "end"), "Feature layer")
+              ggchord_check_reference_ids(input, "seq_id", sequences$seq_id, "Feature layer")
               ggchord_check_feature_bounds(input, lengths)
             }
           }, path, layer$ggchord_layer_id)
@@ -464,7 +464,7 @@ ggchord_diagnostic_text_boxes <- function(text) {
 
 #' @export
 print.ggchord_diagnostics <- function(x, ...) {
-  ggchord_local_console_errors()
+
   cat("ggchord diagnostics\n")
   cat("Measurement: ", x$measurement$status, "\n", sep = "")
   print(x$issues, row.names = FALSE)

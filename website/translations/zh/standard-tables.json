@@ -1,0 +1,110 @@
+{
+  "source_sha256": "f0d4c9589499a836c1230f299649cb5caacd2f0371af7856ed6679166b4c4264",
+  "blocks": {
+    "0": {
+      "source_sha256": "608419fcde726b114bb5cbe6f2dc39afabcd987056ae898bb9ee6bb55aa34380",
+      "status": "reviewed",
+      "translation": "参考表只需说明来源和全长。图层说明在这些来源上观察到了什么。画两条关系不需要复制参考。分别准备数据，先检查表头，再添加几何图层。\n"
+    },
+    "1": {
+      "source_sha256": "4ef0ee86e195120a3fbbd37d681a5e0af5e065ff6af37eff679baef157af0091",
+      "status": "reviewed",
+      "translation": "## 从字符串到数据列 {#prepare}\n"
+    },
+    "3": {
+      "source_sha256": "474fa6f009cdeee91f746745796ac2241f0a5bfa85e189e6eda53b38e2417298",
+      "status": "reviewed",
+      "translation": "两条参考全长均为 8。第 2–4 位占三个单元，边界在 1 和 4。`strand2` 表示第二端的链向，不表示箭头或显示翻转。不同图层可以用 `aes(fill = type)` 或 `aes(y = depth)` 映射元数据。外部表用 `as_ggchord_feature()` 和 `columns` 转换；GRanges 对象交给同一辅助函数，无须列映射。不要用美学映射重命名结构列。\n"
+    },
+    "4": {
+      "source_sha256": "2a040990e58533050793096db4ee20e6bb8883c5b77dc2c3ff47ff927d3e791d",
+      "status": "reviewed",
+      "translation": "## 字段字典 {#fields}\n"
+    },
+    "5": {
+      "source_sha256": "11749e5fbcd8bb1a002be3c56f03e5a84e045377c65646fe7cdd8ca8ab87dfc2",
+      "status": "reviewed",
+      "translation": "科学标识是字符串，参考标识和全长均不可缺失。坐标为精确整数，切口以外从一开始。参考默认单位为 `bp`，氨基酸须声明 `aa`。已知拓扑可以是 `linear` 或 `circular`，与视图无关。原始序列列对绘图只是元数据。HSP 的比对列数用 `alignment_length`，百分一致性用 0–100 范围的 `identity_pct`。单碱基端点或缺失链向都不能证明正向遍历。\n"
+    },
+    "6": {
+      "source_sha256": "fa9f121dd5cff39c3eb022a6d1f9fbb448cfc004a8f3987d42b2a98d02122ce5",
+      "status": "reviewed",
+      "translation": "| 角色 | 必需字段 | 可选字段示例 | 约束 |\n"
+    },
+    "7": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "8": {
+      "source_sha256": "eef5f8ead6d6dead26fb983f1a079420f35d6a13a8f48b825bb1a5a4e2274a57",
+      "status": "reviewed",
+      "translation": "| `reference` | `seq_id length` | `seq_unit topology alphabet` | 唯一非空字符串和正的精确整数。全长不是显示宽度。 |\n"
+    },
+    "9": {
+      "source_sha256": "7be8bdce51bd61b8f15e8a7e1ec1cc9c0e87af1265b8459c7318b46a59534b0f",
+      "status": "reviewed",
+      "translation": "| `feature` | `seq_id start end` | `strand feature_id type label segments` | 有序闭区间；分段特征用分段表。 |\n"
+    },
+    "10": {
+      "source_sha256": "fd18e69e84011eb9220b13bbc63d54ab84678b06e8cae2648b1363ae68aef638",
+      "status": "reviewed",
+      "translation": "| `site` | `seq_id pos` | `feature_id strand label` | 一个来源残基位置。 |\n"
+    },
+    "11": {
+      "source_sha256": "eb1034d31a85611b0d5bcf9f597837ef65a4c2b42b11d4265e376fbd7d413179",
+      "status": "reviewed",
+      "translation": "| `cut` | `seq_id pos` | `cut_top cut_bottom cut_status` | 锚点是残基。切口是 0…L 之间的边界，也可未知。 |\n"
+    },
+    "12": {
+      "source_sha256": "78ae8674506940ab5f8cc8554115d9657ff5c0356ae38546a05d04bcefd942ab",
+      "status": "reviewed",
+      "translation": "| `point_link` | `seq_id pos seq_id2 pos2` | `link_id row_id row_id2` | 两个位置须分别落在各自来源上。 |\n"
+    },
+    "13": {
+      "source_sha256": "96d5569bb11bf9f93915f3eec507503f6aa30e26578f3f5073364f084280654f",
+      "status": "reviewed",
+      "translation": "| `interval_link` | `seq_id start end seq_id2 start2 end2` | `strand strand2 direction identity_pct alignment_length` | 两端各自有序。一致性为百分数，不是比例小数。 |\n"
+    },
+    "14": {
+      "source_sha256": "9b952f65ec1e654c74d6a43ab528a4ec420ce712c29b40165eb38adc0cff42ca",
+      "status": "reviewed",
+      "translation": "| `point_signal` | `seq_id pos` | `value` | 映射数值观测或显式指定统计。 |\n"
+    },
+    "15": {
+      "source_sha256": "934e2c00a01a158d516f351d556b02f158a90107d55d3c4a07fbb6f4ecf75b03",
+      "status": "reviewed",
+      "translation": "| `interval_signal` | `seq_id start end` | `value` | 窗口观测，不等同于窗口内残基数。 |\n"
+    },
+    "16": {
+      "source_sha256": "af7bc3caa9d15124cf27f61bde68412d62e8f5107f9e405a41e9d45ca79c58bc",
+      "status": "reviewed",
+      "translation": "| `residue` | `seq_id pos letter alphabet` | `instance_id` | 每个来源位置一个非空位字符。 |\n"
+    },
+    "17": {
+      "source_sha256": "3b174fb3a586e8ead6ae9cb93ef0bac6db18b720f31cf1a0193277df543abae6",
+      "status": "reviewed",
+      "translation": "| `grid` | `seq_id row_id column pos letter alphabet` | `is_gap seq_unit` | 局部列不表示同源关系。 |\n"
+    },
+    "18": {
+      "source_sha256": "7f5eac5c7e3cf959390a0e5554313cf64c604e9ef348670f4e03f0e1f0be740f",
+      "status": "reviewed",
+      "translation": "| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand` | 行列交点各一个单元，空位无来源位置。 |\n"
+    },
+    "19": {
+      "source_sha256": "e4f9001f551742fc6009b9d62e1c013d262666625bdfbc1f024ebb75e0b34c9f",
+      "status": "reviewed",
+      "translation": "| `window` | `instance_id seq_id start end` | `orientation` | 每个窗口须有独立显示实例。 |\n"
+    },
+    "20": {
+      "source_sha256": "412a465a3c78efec7fcb3e5041c64b3a80d79b9efacff69356129a6b0918f720",
+      "status": "reviewed",
+      "translation": "## 区分三类身份 {#identity}\n"
+    },
+    "21": {
+      "source_sha256": "638f1802d83a8098ef5218bc840be9b2d959f27cd178dfac4d32b9316939f0e2",
+      "status": "reviewed",
+      "translation": "A–B–A 视图只有两条参考，使用三个 `instance_id`。同一来源可对应多条比对行，必要时通过 `row_id` 和 `row_id2` 选择。第一端没有后缀，第二端添加 `2`。在全长 1,000 的环状序列上，跨原点特征可分成 900–1,000 和 1–100 两段，不能写成反序区间。另见[重复实例](instances.md)、[网格](grid-guide.md)和[轨道标度](scale-scope.md)。\n"
+    }
+  }
+}

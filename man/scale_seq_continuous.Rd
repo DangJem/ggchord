@@ -34,8 +34,8 @@ display windows. This scale sets sequence-path ticks and labels.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 ggchord(data = seqs) + geom_seq() +

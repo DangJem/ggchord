@@ -28,8 +28,8 @@ p_courseradialangle
 # ---- coursefusion ----
 pair_hsp <- head(sequence_detail_example$paf, 1)
 pair_seqs <- data.frame(
-  accver = c(pair_hsp$qaccver, pair_hsp$saccver),
-  length = c(pair_hsp$qlen, pair_hsp$slen)
+  seq_id = c(pair_hsp$seq_id, pair_hsp$seq_id2),
+  length = c(pair_hsp$ref_length, pair_hsp$ref_length2)
 )
 course_center <- ggchord(pair_seqs[1, ]) +
   geom_seq(show.legend = FALSE) +
@@ -125,7 +125,7 @@ ggsave("pUC19-tracks.png", p_multitrack, width = 9, height = 8, units = "in", dp
 library(ggchord)
 library(dplyr)
 seqs <- seq_data_example |>
-  select(accver, length)
+  select(seq_id, length)
 plot <- ggchord(prepare_ggchord_data(seqs, ribbon_data_example)) +
   geom_seq() +
   geom_link_ribbon() +
@@ -144,7 +144,7 @@ library(dplyr)
 source_sequence <- plasmid_example_pUC19
 bin_start <- seq.int(1L, source_sequence$length, by = 100L)
 track_bins <- tibble(
-  accver = source_sequence$accver, start = bin_start,
+  seq_id = source_sequence$seq_id, start = bin_start,
   end = pmin(bin_start + 99L, source_sequence$length)
 ) |>
   rowwise() |>
@@ -152,7 +152,7 @@ track_bins <- tibble(
     substr(source_sequence$sequence, start, end), "", fixed = TRUE
   )[[1]] %in% c("G", "C"))) |>
   ungroup()
-themed_track <- ggchord(source_sequence |> select(accver, length)) +
+themed_track <- ggchord(source_sequence |> select(seq_id, length)) +
   geom_seq() +
   track_band("GC", width = unit(5, "mm")) +
   geom_track(aes(x = start, y = gc), data = track_bins, geom = "point",
@@ -177,7 +177,7 @@ geom_feature_label(placement = 'repel', label_segment_layer = "above")
 # ---- courseblockaa ----
 features <- find_common_features(plasmid_example_pTRE_Tight_BI)
 feature_position <- position_feature_stack(base_position = position_offset(-0.1))
-ggchord(prepare_ggchord_data(plasmid_example_pTRE_Tight_BI[c("accver", "length")], feature_data = features)) +
+ggchord(prepare_ggchord_data(plasmid_example_pTRE_Tight_BI[c("seq_id", "length")], feature_data = features)) +
   geom_seq(seq_style = "double") +
   geom_feature(preset = 'plasmid', position = feature_position) +
   geom_feature_label(placement = 'repel',
@@ -211,8 +211,8 @@ library(ggchord)
 library(dplyr)
 # ---- courseblockai ----
 library(dplyr)
-plasmid_example_pUC19 |> select(accver, length)
-find_common_features(plasmid_example_pUC19) |> select(accver, start, end, strand, type, anno) |> slice_head(n = 5)
+plasmid_example_pUC19 |> select(seq_id, length)
+find_common_features(plasmid_example_pUC19) |> select(seq_id, start, end, strand, type, anno) |> slice_head(n = 5)
 # ---- courseblockaj ----
 library(ggchord)
 library(dplyr)
@@ -234,8 +234,8 @@ library(dplyr)
 data(ribbon_data_example)
 paired_rows <- ribbon_data_example |>
   transmute(
-    chrom1 = qaccver, start1 = pmin(qstart, qend) - 1, end1 = pmax(qstart, qend),
-    chrom2 = saccver, start2 = pmin(sstart, send) - 1, end2 = pmax(sstart, send)
+    chrom1 = seq_id, start1 = pmin(start, end) - 1, end1 = pmax(start, end),
+    chrom2 = seq_id2, start2 = pmin(start2, end2) - 1, end2 = pmax(start2, end2)
   )
 paired_file <- tempfile(fileext = ".bedpe")
 write.table(paired_rows, paired_file,
@@ -244,7 +244,7 @@ write.table(paired_rows, paired_file,
 paired_links <- read_bedpe(paired_file)
 unlink(paired_file)
 paired_links |>
-  select(qaccver, saccver, qstart, qend, sstart, send, q_mapped, s_mapped)
+  select(seq_id, seq_id2, start, end, start2, end2, mapped, mapped2)
 # ---- courseblockaq ----
 library(ggchord)
 library(dplyr)
@@ -252,18 +252,18 @@ library(dplyr)
 character_source <- sequence_detail_example$plasmid_source
 character_locus <- focus_ggchord_data(
   character_source,
-  loci = data.frame(accver = character_source$accver, start = 1001, end = 1060)
+  loci = data.frame(seq_id = character_source$seq_id, start = 1001, end = 1060)
 )
 character_locus$seq_data |>
-  select(accver, length, sequence, .source_origin)
+  select(seq_id, length, sequence, .source_origin)
 # ---- courseblockas ----
 aligned_dna <- sequence_detail_example$dna_alignment
 selected_rows <- rownames(aligned_dna)[c(1, 3, 7)]
 local_dna <- aligned_dna[selected_rows, 321:380]
 
 map_alignment_position(local_dna,
-  data.frame(accver = selected_rows[1], col = 342:344), from = "alignment", to = "source")
-map_alignment_position(local_dna, data.frame(source_accver = selected_rows[1], pos = 343))
+  data.frame(seq_id = selected_rows[1], col = 342:344), from = "alignment", to = "source")
+map_alignment_position(local_dna, data.frame(source_seq_id = selected_rows[1], pos = 343))
 
 p_characters <- ggchord(local_dna) +
   geom_grid(overflow = "error") +
@@ -283,7 +283,7 @@ ggchord(local_protein) +
 original_strings <- sequence_detail_example$aligned_strings
 fragment_sources <- original_strings |>
   transmute(
-    accver, source_accver = accver, start = 1, strand = "+",
+    seq_id, source_seq_id = seq_id, start = 1, strand = "+",
     sequence = gsub("[-.]", "", sequence)
   )
 checked_alignment <- as_ggchord_alignment(
@@ -297,10 +297,10 @@ coding <- sequence_detail_example$coding_features |>
 cds <- build_ggchord_cds(coding, genetic_code = 11)
 observed <- translate_ggchord_cds(cds, genome, initiation = "start")
 expected <- sequence_detail_example$coding_proteins |>
-  filter(accver == "BVI_023A_0009")
+  filter(seq_id == "BVI_023A_0009")
 stopifnot(sub("[*]$", "", observed$models$protein_sequence) == expected$sequence)
 observed$residues |>
-  select(col, letter, codon, source_positions) |>
+  select(column, letter, codon, source_positions) |>
   head()
 # ---- courseblockaw ----
 library(ggchord)
@@ -327,10 +327,10 @@ if (.Platform$OS.type != "windows" && requireNamespace("rtracklayer", quietly = 
   indexed_file <- system.file("extdata", "pUC19-gc-100.bw", package = "ggchord")
   selected_signal <- read_bigwig(
     indexed_file,
-    which = data.frame(accver = "pUC19", start = c(50, 100), end = c(150, 250)),
+    which = data.frame(seq_id = "pUC19", start = c(50, 100), end = c(150, 250)),
     source_file = TRUE
   )
-  selected_signal |> select(accver, start, end, value)
+  selected_signal |> select(seq_id, start, end, value)
 }
 # ---- courseblockay ----
 if (requireNamespace("GenomicAlignments", quietly = TRUE) &&
@@ -348,7 +348,7 @@ if (requireNamespace("GenomicAlignments", quietly = TRUE) &&
     runs <- read_coverage[[id]]
     ends <- cumsum(S4Vectors::runLength(runs))
     data.frame(
-      accver = id, start = c(1, head(ends, -1L) + 1), end = ends,
+      seq_id = id, start = c(1, head(ends, -1L) + 1), end = ends,
       value = S4Vectors::runValue(runs)
     )
   }))
@@ -362,7 +362,7 @@ if (requireNamespace("VariantAnnotation", quietly = TRUE)) {
   variant_file <- system.file("extdata", "chr22.vcf.gz", package = "VariantAnnotation")
   imported_variants <- read_vcf(variant_file, source_file = TRUE)
   imported_variants$features$variant |>
-    select(accver, start, end, feature_id, REF, ALT) |>
+    select(seq_id, start, end, feature_id, REF, ALT) |>
     head()
 }
 
@@ -370,7 +370,7 @@ if (requireNamespace("StructuralVariantAnnotation", quietly = TRUE)) {
   structural_file <- system.file("extdata", "gridss.vcf", package = "StructuralVariantAnnotation")
   structural <- read_vcf(structural_file, structural = TRUE)
   structural$links |>
-    select(qaccver, saccver, qstart, qend, sstart, send,
+    select(seq_id, seq_id2, start, end, start2, end2,
       q_breakend_orientation, s_breakend_orientation)
   structural$report$records[[1]]$warnings
 }
@@ -400,7 +400,7 @@ if (alignment_available) {
   observed_chain <- chains$ribbon_data |>
     filter(source_block == 1)
   observed_chain |>
-    select(qaccver, saccver, qstart, qend, sstart, send)
+    select(seq_id, seq_id2, start, end, start2, end2)
 }
 # ---- courseblockbc ----
 delta_decoder <- Sys.getenv("DELTA_DECODER", "show-coords")
@@ -410,10 +410,10 @@ if (nzchar(Sys.which(delta_decoder))) {
     executable = delta_decoder, source_file = TRUE
   )
   observed_intervals <- delta$ribbon_data |>
-    filter(qaccver == "3210101")
-  displayed_ids <- unique(c(observed_intervals$qaccver, observed_intervals$saccver))
+    filter(seq_id == "3210101")
+  displayed_ids <- unique(c(observed_intervals$seq_id, observed_intervals$seq_id2))
   displayed_sources <- delta$seq_data |>
-    filter(accver %in% displayed_ids)
+    filter(seq_id %in% displayed_ids)
 
   ggchord(displayed_sources) +
     geom_seq(show.legend = FALSE) +
@@ -432,14 +432,14 @@ if (nzchar(Sys.which(delta_decoder))) {
     executable = delta_decoder, source_file = TRUE
   )
   plant_delta$ribbon_data |>
-    select(qaccver, qstart, qend, saccver, sstart, send, pident) |>
+    select(seq_id, start, end, seq_id2, start2, end2, identity_pct) |>
     head()
 }
 # ---- courseblockbe ----
 signature_file <- system.file("extdata", "P00517-signatures.tsv", package = "ggchord")
 signatures <- read_signature_matches(signature_file, source_file = TRUE)
 signatures$features$signature |>
-  select(accver, start, end, signature_id, analysis, source_score)
+  select(seq_id, start, end, signature_id, analysis, source_score)
 
 if (requireNamespace("jsonlite", quietly = TRUE)) {
   cached_file <- system.file("extdata", "P51587-pfam.json", package = "ggchord")
@@ -461,14 +461,14 @@ position_file <- system.file("extdata", "plant-pair-features.gff", package = "gg
 # This four-column tool table is not GFF3. Explicitly declare source anchors.
 anchors <- read.table(
   position_file, header = FALSE, na.strings = character(),
-  col.names = c("accver", "feature_id", "start", "end"),
+  col.names = c("seq_id", "feature_id", "start", "end"),
   colClasses = c("character", "character", "numeric", "numeric")
 )
 relations <- read_feature_relations(
   pair_file, feature_data = anchors, source_file = TRUE
 )
 relations$ribbon_data |>
-  select(qfeature_id, sfeature_id, qaccver, qstart, qend, source_score)
+  select(feature_id, feature_id2, seq_id, start, end, source_score)
 
 groups <- read_feature_relations(group_file, format = "named_groups")
 groups$membership |>
@@ -514,7 +514,7 @@ library(ggchord)
 library(dplyr)
 first_hit <- ribbon_data_example |> slice_head(n = 1)
 channel_hits <- ribbon_data_example |>
-  filter(qaccver == first_hit$qaccver, saccver == first_hit$saccver) |>
+  filter(seq_id == first_hit$seq_id, seq_id2 == first_hit$seq_id2) |>
   mutate(route_group = 'explicit-display-channel')
 # Shared corridors describe drawing; they do not aggregate biological evidence.
 panel <- ggchord(seq_data_example) +
@@ -535,7 +535,7 @@ library(dplyr)
 # ---- courseblockbn ----
 data(seq_data_example)
 sequences <- seq_data_example |>
-  dplyr::select(accver, length)
+  dplyr::select(seq_id, length)
 base_panels <- ggchord(sequences) + geom_seq(show.legend = FALSE)
 central <- base_panels + coord_chord()
 mirrored <- base_panels + coord_sankey()
@@ -551,7 +551,7 @@ library(ggchord)
 guide_source <- ggchord(seq_data_example) + geom_seq(show.legend = FALSE)
 guide_fusion <- ggchord_fusion(guide_source, layout = "adaptive") +
   fusion_panel(guide_source + coord_collinear(), "detail") +
-  fusion_ribbon(ribbon_data_example, aes(fill = qaccver, alpha = pident),
+  fusion_ribbon(ribbon_data_example, aes(fill = seq_id, alpha = identity_pct),
     qpanel = "center", spanel = "detail") +
   ggplot2::guides(
     fill = ggplot2::guide_legend(position = "bottom", nrow = 1),
@@ -564,8 +564,8 @@ library(ggchord)
 library(dplyr)
 observed <- ribbon_data_example |> slice_head(n = 1) |>
   mutate(source_hsp_id = 'explicit-one-HSP-twelve-views')
-source_seqs <- seq_data_example |> select(accver, length)
-target_seqs <- source_seqs |> filter(accver == observed$saccver)
+source_seqs <- seq_data_example |> select(seq_id, length)
+target_seqs <- source_seqs |> filter(seq_id == observed$seq_id2)
 center <- ggchord(source_seqs) + geom_seq(show.legend = FALSE) +
   geom_seq_label(size = 2.7) +
   coord_chord() + theme(ggchord.axis = element_blank())
@@ -574,7 +574,7 @@ for (i in seq_len(12)) {
   id <- paste0('view-', i)
   view <- ggchord(target_seqs) + geom_seq(show.legend = FALSE) +
     coord_collinear(seq_axis = if (i %% 2) 'horizontal' else 'vertical') +
-    theme(ggchord.axis = element_blank()) + ggplot2::labs(title = paste(id, observed$saccver, sep = '\n'))
+    theme(ggchord.axis = element_blank()) + ggplot2::labs(title = paste(id, observed$seq_id2, sep = '\n'))
   auto_fusion <- auto_fusion +
     fusion_panel(view, id, side = 'auto') +
     fusion_ribbon(observed, qpanel = 'center', spanel = id, allow_repeated = TRUE,
@@ -602,7 +602,7 @@ library(dplyr)
 # ---- courseblockbs ----
 plasmid <- plasmid_example_pETDuet_1
 annotations <- find_common_features(plasmid)
-selected_region <- data.frame(accver = plasmid$accver, start = 101, end = 1900)
+selected_region <- data.frame(seq_id = plasmid$seq_id, start = 101, end = 1900)
 local_source <- focus_ggchord_data(
   plasmid,
   feature_data = annotations |> filter(start <= end),
@@ -634,12 +634,12 @@ focus_geometry$focus_regions
 focus_geometry$leaders
 # ---- courseblockbt ----
 library(dplyr)
-seqs <- seq_data_example |> select(accver, length)
+seqs <- seq_data_example |> select(seq_id, length)
 features <- gene_data_example |> mutate(strand = source_strand, type = 'CDS')
 hsp <- ribbon_data_example |> slice(1)
 regions <- bind_rows(
-  transmute(hsp, accver = qaccver, start = pmin(qstart, qend), end = pmax(qstart, qend)),
-  transmute(hsp, accver = saccver, start = pmin(sstart, send), end = pmax(sstart, send))
+  transmute(hsp, seq_id = seq_id, start = pmin(start, end), end = pmax(start, end)),
+  transmute(hsp, seq_id = seq_id2, start = pmin(start2, end2), end = pmax(start2, end2))
 )
 local <- focus_ggchord_data(seqs, feature_data = features,
   ribbon_data = hsp, loci = regions)
@@ -657,13 +657,13 @@ export_ggchord_fusion(paired_detail, width = 12, height = 8)$focus_regions
 # ---- courseblockbu ----
 library(ggchord)
 library(dplyr)
-seqs <- seq_data_example |> select(accver, length)
+seqs <- seq_data_example |> select(seq_id, length)
 hsp <- ribbon_data_example |> slice(1)
 regions <- bind_rows(
-  transmute(hsp, accver = qaccver, start = pmin(qstart, qend),
-    end = pmax(qstart, qend), detail_panel = "query"),
-  transmute(hsp, accver = saccver, start = pmin(sstart, send),
-    end = pmax(sstart, send), detail_panel = "subject")
+  transmute(hsp, seq_id = seq_id, start = pmin(start, end),
+    end = pmax(start, end), detail_panel = "query"),
+  transmute(hsp, seq_id = seq_id2, start = pmin(start2, end2),
+    end = pmax(start2, end2), detail_panel = "subject")
 )
 make_detail <- function(region) {
   local <- focus_ggchord_data(seqs, loci = region)
@@ -689,13 +689,13 @@ aligned <- sequence_detail_example$dna_alignment
 rows <- rownames(aligned)[c(1, 3)]
 window <- aligned[rows, 321:350]
 ungapped <- gsub("[-.]", "", as.character(aligned[rows, ]))
-sequences <- data.frame(accver = rows, length = nchar(ungapped))
+sequences <- data.frame(seq_id = rows, length = nchar(ungapped))
 regions <- alignment_cells(window) |>
   filter(!is_gap) |>
-  group_by(source_accver) |>
+  group_by(source_seq_id) |>
   summarise(start = min(pos), end = max(pos), .groups = "drop") |>
-  rename(accver = source_accver)
-letters <- ggchord(window) +
+  rename(seq_id = source_seq_id)
+letters <- ggchord(grid = alignment_cells(window)) +
   geom_grid(overflow = "error", show.legend = FALSE) +
   ggplot2::scale_y_discrete(limits = rev(rows),
     labels = setNames(c("AF191661.1", "AF191659.1"), rows),
@@ -706,7 +706,7 @@ letters <- ggchord(window) +
   theme(panel.grid = element_blank(), plot.title = element_text(face = "bold"),
     axis.text = element_text(colour = "#25363B"))
 macro <- ggchord(sequences) +
-  geom_seq(aes(seq_colour = accver), show.legend = FALSE) +
+  geom_seq(aes(seq_colour = seq_id), show.legend = FALSE) +
   geom_seq_label(labels = setNames(c("AF191661.1", "AF191659.1"), rows), size = 3.5) +
   coord_collinear() +
   labs(title = "Sequence context") +
@@ -724,9 +724,9 @@ library(dplyr)
 # ---- courseblockbx ----
 data(plasmid_example_pUC19)
 source_genome <- plasmid_example_pUC19 |>
-  dplyr::select(accver, length)
-large_region <- data.frame(accver = "pUC19", start = 101, end = 1900)
-small_region <- data.frame(accver = "pUC19", start = 301, end = 600)
+  dplyr::select(seq_id, length)
+large_region <- data.frame(seq_id = "pUC19", start = 101, end = 1900)
+small_region <- data.frame(seq_id = "pUC19", start = 301, end = 600)
 large_window <- focus_ggchord_data(source_genome, loci = large_region)
 small_window <- focus_ggchord_data(source_genome, loci = small_region)
 large_plot <- ggchord(large_window$seq_data) +
@@ -749,16 +749,16 @@ library(ggchord)
 library(dplyr)
 genome <- sequence_detail_example$plasmid_source
 source_length <- genome$length[[1L]]
-region <- tibble(accver = genome$accver, start = source_length - 46,
+region <- tibble(seq_id = genome$seq_id, start = source_length - 46,
   end = 35, wrap = TRUE)
 # Extract actual source characters, keeping their order across the origin.
 positions <- c(seq.int(region$start, source_length), seq_len(region$end))
 fragment <- paste0(substring(genome$sequence, positions, positions), collapse = '')
-source <- tibble(accver = 'origin-window', source_accver = genome$accver,
+source <- tibble(seq_id = 'origin-window', source_seq_id = genome$seq_id,
   start = region$start, strand = '+', sequence = genome$sequence)
 alignment <- as_ggchord_alignment(c('origin-window' = fragment), 'DNA',
   source_data = source, circular = TRUE)
-characters <- ggchord(alignment) +
+characters <- ggchord(grid = alignment_cells(alignment)) +
   geom_grid(aes(fill = letter), show.legend = FALSE) +
   ggplot2::theme_void() +
   ggplot2::labs(title = 'pUC19: source origin within an 82-base window')
@@ -807,12 +807,12 @@ flagship_theme <- theme_ggchord_publication() +
   )
 # ---- residuewrap ----
 genome <- genome_comparison_example$sequences |>
-  filter(accver == "MT108731.1")
-fragment <- setNames(substr(genome$sequence, 1, 100), genome$accver)
+  filter(seq_id == "MT108731.1")
+fragment <- setNames(substr(genome$sequence, 1, 100), genome$seq_id)
 alignment <- as_ggchord_alignment(fragment, "DNA",
-  source_data = data.frame(accver = genome$accver, start = 1, strand = "+",
+  source_data = data.frame(row_id = genome$seq_id, start = 1, strand = "+",
     sequence = genome$sequence))
-wrapped <- ggchord(alignment) +
+wrapped <- ggchord(grid = alignment_cells(alignment)) +
   geom_grid(overflow = "error") +
   layout_grid(line_width = 50) + coord_grid() +
   ggplot2::theme_minimal(base_size = 12) +
@@ -824,7 +824,7 @@ source_frame <- selected_region |>
 framed_view <- magnify_ggchord(whole_plasmid, selected_region, local_detail,
   frame_region = source_frame, highlight_width = 1.5)
 export_ggchord_fusion(framed_view, width = 12, height = 7)$focus_regions |>
-  select(accver, start, end, frame_start, frame_end)
+  select(seq_id, start, end, frame_start, frame_end)
 # ---- pucfeatures ----
 puc <- flagship_circular_example$references[["pUC19"]]
 p_pucfeatures <- ggchord(puc$seq_data) +

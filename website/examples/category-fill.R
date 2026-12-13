@@ -1,9 +1,9 @@
 library(ggchord)
 library(ggplot2)
 
-reference <- data.frame(accver = "R", length = 100)
+reference <- data.frame(seq_id = "R", length = 100)
 features <- data.frame(
-  accver = "R", start = c(10, 40, 70), end = c(25, 55, 85),
+  seq_id = "R", start = c(10, 40, 70), end = c(25, 55, 85),
   type = c("gene", "repeat", "gene")
 )
 

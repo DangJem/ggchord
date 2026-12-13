@@ -96,8 +96,8 @@ set_ggchord_coord <- function(plot, layout, axis_labels = NULL) {
       user_xlim = coord$user_xlim, user_ylim = coord$user_ylim
     )
     resolved$ggchord_collinear <- TRUE
-    for (field in c("collinear_align", "collinear_anchor", "collinear_orientation",
-        "collinear_min_support", "collinear_segments", "collinear_segment_gap_mm", "collinear_seq_axis",
+    for (field in c("collinear_align", "collinear_anchor",
+        "collinear_segments", "collinear_segment_gap_mm", "collinear_seq_axis",
         "ggchord_sankey", "sankey_column_gap_mm", "sankey_self_links", "sankey_axis",
         "ggchord_radial", "radial_start_angle", "radial_clockwise", "radial_inner_radius")) resolved[[field]] <- coord[[field]]
   }
@@ -392,7 +392,7 @@ prepare_ggchord_plot <- function(plot) {
 
 #' @export
 print.ggchord <- function(x, newpage = is.null(vp), vp = NULL, ...) {
-  ggchord_local_console_errors()
+
   if (newpage) grid::grid.newpage()
   if (!is.null(vp)) {
     if (is.character(vp)) grid::seekViewport(vp) else grid::pushViewport(vp)
@@ -422,7 +422,7 @@ ggplot_build.ggchord_alignment_plot <- function(plot, ...) {
 
 #' @export
 ggplot_build.ggchord <- function(plot, ...) {
-  ggchord_local_console_errors()
+
   if (is.null(.ggchord_render_state$text_metrics)) {
     .ggchord_render_state$text_metrics <- ggchord_render_text_cache()
     on.exit(.ggchord_render_state$text_metrics <- NULL, add = TRUE)

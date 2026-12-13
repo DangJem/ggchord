@@ -13,7 +13,7 @@ CCTAT-GATCC
 
 {{example:alignment-gaps}}
 
-The reader returns an alignment you can print as named, gapped rows. Slice it first, then use `alignment_cells()` to inspect individual positions in that window. The displayed `col` still counts columns in the original alignment. The gap in column 343 has no `pos`; the next letter consumes position 343 of the ungapped fragment. [Read aligned FASTA](../../man/read_aligned_fasta.Rd).
+The reader returns an alignment you can print as named, gapped rows. Slice it first, then use `alignment_cells()` to inspect individual positions in that window. The displayed `column` still counts columns in the original alignment. The gap in column 343 has no `pos`; the next letter consumes position 343 of the ungapped fragment. [Read aligned FASTA](../../man/read_aligned_fasta.Rd).
 
 ## Compare one row with the others {#compare}
 

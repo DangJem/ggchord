@@ -65,7 +65,7 @@ thin body, \code{"none"} with a full-span triangle or a single head, or
 }
 \value{
 A feature shape specification. Supply it to the layer's \code{shape}
-argument or as a value in \code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}.
+argument or as a value in \code{\link[ggplot2:scale_manual]{ggplot2::scale_shape_manual()}}.
 }
 \description{
 Specify feature geometry
@@ -125,9 +125,9 @@ At cuts, \code{tick} chooses the top boundary when known and otherwise the botto
 
 \examples{
 library(ggplot2)
-seqs <- data.frame(accver = "A", length = 1000, sequence_unit = "bp")
+seqs <- data.frame(seq_id = "A", length = 1000, seq_unit = "bp")
 intervals <- data.frame(
-  accver = "A", start = c(100, 580), end = c(430, 900),
+  seq_id = "A", start = c(100, 580), end = c(430, 900),
   strand = "+", kind = c("short", "standard")
 )
 ggchord(seqs) +
@@ -141,12 +141,12 @@ ggchord(seqs) +
   coord_collinear()
 
 block_reference <- data.frame(
-  accver = "A", length = 1000L, topology = "circular", sequence_unit = "bp"
+  seq_id = "A", length = 1000L, topology = "circular", seq_unit = "bp"
 )
-block_intervals <- data.frame(accver = "A", start = 120L, end = 310L, kind = "Interval")
-block_sites <- data.frame(accver = "A", pos = 490L, kind = "Site")
+block_intervals <- data.frame(seq_id = "A", start = 120L, end = 310L, kind = "Interval")
+block_sites <- data.frame(seq_id = "A", pos = 490L, kind = "Site")
 block_cuts <- data.frame(
-  accver = "A", pos = 700L, cut_top = 700L, cut_bottom = 810L, kind = "Cut"
+  seq_id = "A", pos = 700L, cut_top = 700L, cut_bottom = 810L, kind = "Cut"
 )
 prototype <- shape_feature(
   body_width = 4, body_fill = "#7ABCB7", body_colour = "#235354"

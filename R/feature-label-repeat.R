@@ -12,7 +12,7 @@ ggchord_prepare_repeat_labels <- function(gl, polygons, units_per_inch) {
     gl$sequence_length * 2*pi
   key <- paste(gl$text, gl$repeat_type, gl$repeat_direction,
     gl$feature_label_fill, gl$family, gl$fontface, sep="\r")
-  runs <- ggchord_repeat_runs(angle, spans, key, eligible, paste(gl$accver, gl$lane, sep = "\r"))
+  runs <- ggchord_repeat_runs(angle, spans, key, eligible, paste(gl$seq_id, gl$lane, sep = "\r"))
   for (members in runs) {
     extent <- ggchord_repeat_extent(angle[members], spans[members])
     representative <- members[1L]
@@ -106,7 +106,7 @@ ggchord_collect_feature_labels <- function(requests, input, target, geometry, la
   shape <- geometry[geometry$.component %in% c("polygon", "point"), , drop = FALSE]
   owners <- shape[!duplicated(shape$source_row), , drop = FALSE]
   if (!nrow(owners)) return(requests)
-  len <- unname(layout$sequence_reference$lens[owners$accver])
+  len <- unname(layout$sequence_reference$lens[owners$seq_id])
   distance <- (owners$end - owners$start) %% len
   angle <- 2 * pi * (owners$start + distance / 2) / len
   # A one-position interval still occupies one residue on the circle.
@@ -117,8 +117,8 @@ ggchord_collect_feature_labels <- function(requests, input, target, geometry, la
   closed <- vapply(layout$sequence_reference$refs, ggchord_closed_reference, logical(1))
   # Joined intervals need their own visible anchors; only single intervals
   # participate in a collective range.
-  if (is.null(owners$segments)) eligible <- !is.na(at) & unique_match & closed[owners$accver]
-  else eligible <- !is.na(at) & unique_match & closed[owners$accver] &
+  if (is.null(owners$segments)) eligible <- !is.na(at) & unique_match & closed[owners$seq_id]
+  else eligible <- !is.na(at) & unique_match & closed[owners$seq_id] &
     vapply(owners$segments, function(x) NROW(x) <= 1L, logical(1))
   req <- ggchord_rbind_fill(lapply(requests, `[[`, "row"))
   keys <- c(as.list(req[c("label", "size", "angle", "hjust", "vjust", "fontface", "family", "lineheight")]),
@@ -134,7 +134,7 @@ ggchord_collect_feature_labels <- function(requests, input, target, geometry, la
   }
   key <- do.call(ggchord_annotation_key, keys)[at]
   key <- ggchord_annotation_key(key, owners$biological_strand, owners$type %||% "", owners$feature_fill_explicit)
-  band <- ggchord_annotation_key(owners$accver, owners$normal_offset)
+  band <- ggchord_annotation_key(owners$seq_id, owners$normal_offset)
   runs <- ggchord_repeat_runs(angle, span, key, eligible, band)
   remove <- integer()
   metrics <- ggchord_annotation_metric(layout) * 25.4

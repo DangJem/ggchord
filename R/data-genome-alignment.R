@@ -25,7 +25,7 @@ for path in files:
         for number,alignment in enumerate(Align.parse(source,config['format']),1):
             rows=[]
             for index,record in enumerate(alignment.sequences):
-                row={'accver':record.id,'length':len(record.seq),'annotations':preserve(record.annotations)}
+                row={'seq_id':record.id,'length':len(record.seq),'annotations':preserve(record.annotations)}
                 if config['format']=='maf': row['symbols']=alignment[index]
                 rows.append(row)
             blocks.append({'source_block':number,'sequences':rows,
@@ -45,16 +45,16 @@ ggchord_alignment_source <- function(file, files, python, format, caller) {
     raw_files = setNames(lapply(paths, ggchord_read_text, caller = caller), paths))
 }
 
-ggchord_alignment_dictionary <- function(rows, sequence_unit, caller) {
-  if (!length(rows)) return(data.frame(accver = character(), length = numeric(), sequence_unit = character()))
+ggchord_alignment_dictionary <- function(rows, seq_unit, caller) {
+  if (!length(rows)) return(data.frame(seq_id = character(), length = numeric(), seq_unit = character()))
   out <- do.call(rbind, rows)
-  if (anyNA(out$accver) || any(!nzchar(out$accver))) ggchord_stop(caller, ': source IDs must be nonempty')
+  if (anyNA(out$seq_id) || any(!nzchar(out$seq_id))) ggchord_stop(caller, ': source IDs must be nonempty')
   if (any(!is.finite(out$length) | out$length < 1 | out$length > 2^53-1 | out$length != floor(out$length)))
     ggchord_stop(caller, ': source lengths must be exact positive integers')
-  for (id in unique(out$accver)) if (length(unique(out$length[out$accver == id])) != 1L)
+  for (id in unique(out$seq_id)) if (length(unique(out$length[out$seq_id == id])) != 1L)
     ggchord_stop(caller, ': conflicting full lengths for accession ', id, '; supply distinct source identifiers explicitly')
-  out <- out[!duplicated(out$accver), , drop = FALSE]
-  out$sequence_unit <- sequence_unit; rownames(out) <- NULL
+  out <- out[!duplicated(out$seq_id), , drop = FALSE]
+  out$seq_unit <- seq_unit; rownames(out) <- NULL
   out
 }
 
@@ -85,7 +85,7 @@ ggchord_alignment_report <- function(source, convention) list(
 #' head(x$alignments$maf)
 #' }
 read_maf <- function(file, alphabet = "DNA", python = "python3", source_file = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- 'read_maf()'
   alphabet <- ggchord_match_arg(alphabet, c('DNA', 'RNA', 'AA'))
   if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
@@ -98,34 +98,35 @@ read_maf <- function(file, alphabet = "DNA", python = "python3", source_file = F
       rows <- block$sequences
       coordinate <- do.call(rbind, lapply(block$coordinates, unlist))
       if (!length(rows)) next
-      ids <- vapply(rows, `[[`, character(1), 'accver')
+      ids <- vapply(rows, `[[`, character(1), 'seq_id')
       lengths <- vapply(rows, `[[`, numeric(1), 'length')
       if (anyDuplicated(ids)) ggchord_stop(caller, ': repeated component IDs within one block cannot identify a unique source row')
-      dictionary[[length(dictionary)+1L]] <- data.frame(accver = ids, length = lengths)
+      dictionary[[length(dictionary)+1L]] <- data.frame(seq_id = ids, length = lengths)
       first <- coordinate[, 1L]; last <- coordinate[, ncol(coordinate)]
       plus <- last > first
       start <- ifelse(plus, first+1, first); end <- ifelse(plus, last, last+1)
       nonempty <- first != last
       if (any(!nonempty)) empty[[length(empty)+1L]] <- data.frame(.source_input = i,
-        source_block = block$source_block, source_component = which(!nonempty), accver = ids[!nonempty],
+        source_block = block$source_block, source_component = which(!nonempty), seq_id = ids[!nonempty],
         reason = 'zero-length source component; no placed characters or anchor relation')
       if (!any(nonempty)) next
       if (any((pmin(start, end) < 1 | pmax(start, end) > lengths)[nonempty]))
         ggchord_stop(caller, ': decoded source interval exceeds its declared full length')
-      strings <- data.frame(accver = ids[nonempty], sequence = vapply(rows, `[[`, character(1), 'symbols')[nonempty])
-      positions <- data.frame(accver = ids[nonempty], source_accver = ids[nonempty],
+      strings <- setNames(vapply(rows, `[[`, character(1), 'symbols')[nonempty], ids[nonempty])
+      positions <- data.frame(row_id = ids[nonempty], seq_id = ids[nonempty],
         start = start[nonempty], strand = ifelse(plus[nonempty], '+', '-'))
       aligned <- alignment_cells(as_ggchord_alignment(strings, alphabet, source_data = positions))
-      aligned$source_length <- lengths[match(aligned$accver, ids)]
-      aligned$source_component <- match(aligned$accver, ids)
+      aligned$alignment_id <- rep(paste(i, block$source_block, sep = ":"), nrow(aligned))
+      aligned$source_length <- lengths[match(aligned$seq_id, ids)]
+      aligned$source_component <- match(aligned$seq_id, ids)
       aligned$source_input <- rep(i, nrow(aligned)); aligned$source_block <- rep(block$source_block, nrow(aligned))
       cells[[length(cells)+1L]] <- ggchord_add_source_file(aligned, source$paths[i], source_file)
       other <- which(nonempty & seq_along(rows) != 1L)
       if (!nonempty[1L] || !length(other)) next
-      out <- data.frame(qaccver = ids[1L], saccver = ids[other],
-        qstart = start[1L], qend = end[1L], sstart = start[other], send = end[other],
-        qstrand = if (plus[1L]) "+" else "-", sstrand = ifelse(plus[other], "+", "-"),
-        qlen = lengths[1L], slen = lengths[other], .source_input = i,
+      out <- data.frame(seq_id = ids[1L], seq_id2 = ids[other],
+        start = start[1L], end = end[1L], start2 = start[other], end2 = end[other],
+        strand = if (plus[1L]) "+" else "-", strand2 = ifelse(plus[other], "+", "-"),
+        ref_length = lengths[1L], ref_length2 = lengths[other], .source_input = i,
         source_block = block$source_block, source_component = other, stringsAsFactors = FALSE)
       links[[length(links)+1L]] <- ggchord_add_source_file(out, source$paths[i], source_file)
     }
@@ -173,7 +174,7 @@ ggchord_alignment_identity_maps <- function(query, subject, query_ids, subject_i
 #' @param file Local chain paths.
 #' @param query_ids,subject_ids Optional named source ID translations.
 #'   Renamed IDs must refer to distinct, consistent reference sequences.
-#' @param sequence_unit Native coordinate unit.
+#' @param seq_unit Native coordinate unit.
 #' @param python Python executable with Biopython available.
 #' @param source_file Whether to include row-level source paths.
 #' @return A ggchord_import collection with sequences, links$chain, and the
@@ -186,16 +187,16 @@ ggchord_alignment_identity_maps <- function(query, subject, query_ids, subject_i
 #' head(x$links$chain)
 #' }
 read_chain <- function(file, query_ids = NULL, subject_ids = NULL,
-                       sequence_unit = "bp", python = "python3", source_file = FALSE) {
-  ggchord_local_console_errors()
+                       seq_unit = "bp", python = "python3", source_file = FALSE) {
+
   caller <- "read_chain()"
-  sequence_unit <- ggchord_match_arg(sequence_unit, c("bp", "aa"))
+  seq_unit <- ggchord_match_arg(seq_unit, c("bp", "aa"))
   if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
     ggchord_stop(caller, ': source_file must be TRUE or FALSE')
   source <- ggchord_alignment_source(file, NULL, python, 'chain', caller)
   blocks <- unlist(lapply(source$parsed$files, `[[`, 'blocks'), recursive = FALSE)
-  q_original <- unique(vapply(blocks, function(b) b$sequences[[2L]]$accver, character(1)))
-  s_original <- unique(vapply(blocks, function(b) b$sequences[[1L]]$accver, character(1)))
+  q_original <- unique(vapply(blocks, function(b) b$sequences[[2L]]$seq_id, character(1)))
+  s_original <- unique(vapply(blocks, function(b) b$sequences[[1L]]$seq_id, character(1)))
   maps <- ggchord_alignment_identity_maps(q_original, s_original, query_ids, subject_ids, caller)
   q_names <- maps$query; s_names <- maps$subject
   dictionary <- list(); links <- list()
@@ -205,10 +206,10 @@ read_chain <- function(file, query_ids = NULL, subject_ids = NULL,
     first <- coordinate[, -ncol(coordinate), drop = FALSE]
     last <- coordinate[, -1L, drop = FALSE]
     keep <- which(first[1L, ] != last[1L, ] & first[2L, ] != last[2L, ])
-    original <- vapply(block$sequences, `[[`, character(1), 'accver')
+    original <- vapply(block$sequences, `[[`, character(1), 'seq_id')
     ids <- c(s_names[[original[1L]]], q_names[[original[2L]]])
     lengths <- vapply(block$sequences, `[[`, numeric(1), 'length')
-    dictionary[[length(dictionary)+1L]] <- data.frame(accver = ids, length = lengths)
+    dictionary[[length(dictionary)+1L]] <- data.frame(seq_id = ids, length = lengths)
     if (!length(keep)) next
     start <- ifelse(last > first, first+1, first)
     end <- ifelse(last > first, last, last+1)
@@ -216,17 +217,17 @@ read_chain <- function(file, query_ids = NULL, subject_ids = NULL,
         any(pmax(start[1L, keep], end[1L, keep]) > lengths[1L]) ||
         any(pmax(start[2L, keep], end[2L, keep]) > lengths[2L]))
       ggchord_stop(caller, ': chain block lies outside its declared source length')
-    out <- data.frame(qaccver = ids[2L], saccver = ids[1L],
-      qstart = start[2L, keep], qend = end[2L, keep],
-      sstart = start[1L, keep], send = end[1L, keep], qlen = lengths[2L], slen = lengths[1L],
-      qstrand = ifelse(last[2L, keep] > first[2L, keep], "+", "-"),
-      sstrand = ifelse(last[1L, keep] > first[1L, keep], "+", "-"),
+    out <- data.frame(seq_id = ids[2L], seq_id2 = ids[1L],
+      start = start[2L, keep], end = end[2L, keep],
+      start2 = start[1L, keep], end2 = end[1L, keep], ref_length = lengths[2L], ref_length2 = lengths[1L],
+      strand = ifelse(last[2L, keep] > first[2L, keep], "+", "-"),
+      strand2 = ifelse(last[1L, keep] > first[1L, keep], "+", "-"),
       q_source_accver = original[2L], s_source_accver = original[1L],
       .source_input = i, source_block = block$source_block, source_segment = keep, stringsAsFactors = FALSE)
     links[[length(links)+1L]] <- ggchord_add_source_file(out, source$paths[i], source_file)
   }
   report <- ggchord_alignment_report(source, 'chain 0-based boundary coordinates from Bio.Align')
   report$explicit_id_maps <- list(query = query_ids, subject = subject_ids)
-  ggchord_import_collection(ggchord_alignment_dictionary(dictionary, sequence_unit, caller),
+  ggchord_import_collection(ggchord_alignment_dictionary(dictionary, seq_unit, caller),
     links = list(chain = ggchord_canonical_read_links(links, caller)), report = report)
 }

@@ -23,7 +23,7 @@ ggchord_label_quality <- function(layout, text, built, context) {
     if (is.data.frame(labels) && nrow(labels)) {
       at <- which(labels$.component %in% 'segment')
       if (length(at)) {
-        part <- labels$accver %||% rep('', nrow(labels))
+        part <- labels$seq_id %||% rep('', nrow(labels))
         if (!is.null(labels$PANEL)) part <- paste(labels$PANEL, part, sep = "/")
         for (index in split(at, interaction(labels$source_row[at], part[at], drop = TRUE))) {
           add(id, 'gene_label_repel', labels$source_row[index[1L]], part[index[1L]],
@@ -113,7 +113,7 @@ ggchord_label_quality <- function(layout, text, built, context) {
   axis_clearance <- data.frame()
   if ('.axis_clearance_status' %in% names(axis)) {
     at <- axis$.component %in% 'text' & !is.na(axis$.axis_clearance_status)
-    axis_clearance <- unique(data.frame(accver = axis$accver[at], label = axis$.axis_label[at],
+    axis_clearance <- unique(data.frame(seq_id = axis$seq_id[at], label = axis$.axis_label[at],
       automatic_breaks = axis$.axis_automatic_breaks[at], explicit_offset = axis$.axis_offset_explicit[at],
       status = axis$.axis_clearance_status[at], radial_shift_mm = axis$.axis_clearance_mm[at],
       label_side = axis$.axis_label_side[at], tangent_gap_mm = axis$.axis_tangent_gap_mm[at]))

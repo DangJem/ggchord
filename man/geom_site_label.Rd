@@ -57,7 +57,7 @@ Label source point annotations
 }
 \details{
 An ordinary site label points to the centre of residue \code{pos}
-(numbered from one). For a cut, supply \code{accver}, the label, and
+(numbered from one). For a cut, supply \code{seq_id}, the label, and
 \code{cut_top} or \code{cut_bottom}. Both fields number the boundaries between
 residues from zero through the sequence length. A label uses \code{cut_top}
 when available and otherwise uses \code{cut_bottom}. The same rule applies
@@ -71,20 +71,20 @@ automatic leader starts at its painted outer edge on the boundary's ray.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 one_seq <- seqs[1, , drop = FALSE]
 
-sites <- data.frame(accver = "A", pos = 300, site_id = "s1", label = "Variant 300")
+sites <- data.frame(seq_id = "A", pos = 300, site_id = "s1", label = "Variant 300")
 
 ggchord(one_seq) +
   geom_site(data = sites, id = "sites") +
   geom_site_label(aes(label = label), anchor_layer = "sites") +
   coord_circular()
 
-cuts <- data.frame(accver = "A", cut_top = 300L, label = "Cut at 300")
+cuts <- data.frame(seq_id = "A", cut_top = 300L, label = "Cut at 300")
 ggchord(one_seq) +
   geom_seq() +
   geom_site_label(aes(label = label), data = cuts, anchor_layer = NULL) +

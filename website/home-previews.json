@@ -8,13 +8,14 @@
     "dpi": 160,
     "file": "man/figures/homechord.png",
     "full": "flagchord",
-    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "source": "Current case-chord data and layers with the homepage label and framing settings in tools/home-previews.R.",
     "preview_box": [
       127,
       70,
       717,
       657
-    ]
+    ],
+    "sha256": "44171c945755400ff9f3bc1349bd28b00776235cd782037a3565f22713b1341e"
   },
   {
     "id": "homecollinear",
@@ -25,13 +26,14 @@
     "dpi": 160,
     "file": "man/figures/homecollinear.png",
     "full": "flaglinear",
-    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "source": "Current case-collinear data and layers with the homepage label and framing settings in tools/home-previews.R.",
     "preview_box": [
       120,
       182,
       800,
       554
-    ]
+    ],
+    "sha256": "23265aedbabfeb86ed9d49387979d87ece1e3c6f34cf17cd7e74d27b0ffb67b9"
   },
   {
     "id": "homeradial",
@@ -42,13 +44,14 @@
     "dpi": 160,
     "file": "man/figures/homeradial.png",
     "full": "flagradial",
-    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "source": "Current case-radial data and layers with the homepage label and framing settings in tools/home-previews.R.",
     "preview_box": [
       44,
       128,
       733,
       599
-    ]
+    ],
+    "sha256": "edca90113b77196f56f2e6eee357efcd81031be28ddb3994a6875b0173c76032"
   },
   {
     "id": "homesankey",
@@ -59,13 +62,14 @@
     "dpi": 160,
     "file": "man/figures/homesankey.png",
     "full": "flagsankey",
-    "source": "Existing source-backed examples; original preview retained; homepage framing trims plain outer margins only; original geometry input records retained; reduced annotation text/legends documented in generator.",
+    "source": "Current case-sankey data and layers with the homepage label and framing settings in tools/home-previews.R.",
     "preview_box": [
       74,
       38,
       723,
       703
-    ]
+    ],
+    "sha256": "6dddbdab14b93eebc5e5a329a197a9fb374daa47f984163f203e0004a6023c3a"
   },
   {
     "id": "homecircular",
@@ -83,7 +87,7 @@
       1135,
       960
     ],
-    "sha256": "8a656c5f09b5b74cd24aa369b73a09a2cabbf31299a529c0ffda8e163961e7d2"
+    "sha256": "486bdfeb6c9474225d0d60c65242c02163e94829fcb9fdb21322788b4a549119"
   },
   {
     "id": "homedotplot",
@@ -101,7 +105,7 @@
       1040,
       832
     ],
-    "sha256": "be0e0068be9ac7418938e7f80b276ae63f13fa2d2adf3496337ae009c8e26a6f"
+    "sha256": "ad27a93ee519d391a919be979774415335c9c8adb743bb0fc4aa1a0f9b2f9281"
   },
   {
     "id": "homefusion",
@@ -118,6 +122,7 @@
       10,
       1577,
       1592
-    ]
+    ],
+    "sha256": "919b57e45371bb07f2e2c1c3756e4b8c6d39e8a464a945e6ab361f0cd8d0ed24"
   }
 ]

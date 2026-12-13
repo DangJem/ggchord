@@ -1,0 +1,30 @@
+{
+  "source_sha256": "acfc70311400e88b866d6cdf1862eca1ce859bb2aacf2616ee0415be4c98774f",
+  "blocks": {
+    "0": {
+      "source_sha256": "c9a199845880c6857dd5fcf578f32aabd0dc10a218f33e9bfa67d57b0c7ccefa",
+      "status": "reviewed",
+      "translation": "## 长度相同不等于已经比对 {#ordinary}\n"
+    },
+    "1": {
+      "source_sha256": "3253135a77584f0033fbfef78d9054c2768a199de445cc769ec315437a18d27b",
+      "status": "reviewed",
+      "translation": "网格只负责排列字符。普通序列的局部列号从一开始，每条序列保留自身长度。请显式选择 `DNA`、`RNA` 或 `AA`。不会为短序列虚构观测。`grid` 参数指定主坐标表，绘制图层或改变层序不会重新选择它。\n"
+    },
+    "3": {
+      "source_sha256": "4d525c09b2b08e02450dc8c1eee87d4182511bef92f4dec49ba36bf83b7981be",
+      "status": "reviewed",
+      "translation": "## 空位占比对列，不占来源位置 {#alignment}\n"
+    },
+    "4": {
+      "source_sha256": "503e6711879cfb3f02446a18713ae8fc24087059fd36e6f5b73dc04df7902d3d",
+      "status": "reviewed",
+      "translation": "以下教学字符串已经比对。`alignment_id` 是表中的显式字段。A 行第 3 列为空位，`pos = NA`；第 4 列才是第 3 个碱基。绘图使用展开后的单元表。要改变统计分母，请在计算前选择比对数据；用 `layout_grid()` 选择可见行不会改变分母。\n"
+    },
+    "6": {
+      "source_sha256": "45c0ed6c3c45ab1881865860d8eaa7e6c5e1cf660ba9b4e1cf181bad1e0c8ef2",
+      "status": "reviewed",
+      "translation": "第 3 列有两个观测和一个空位；非空位票选结果为 T。平局标 `+`，全空位列标 `-`。Logo 频率只用标准字母作分母。连接不能跨换行块。随包 FASTA 和换行后的来源回查见[残基位置](residue-positions.md#gap)。\n"
+    }
+  }
+}

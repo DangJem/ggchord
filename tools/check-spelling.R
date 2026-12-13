@@ -12,7 +12,7 @@ main <- function() {
   # metadata. The wordlist deliberately retains legitimate British spellings.
   rd <- spelling::spell_check_package(".", vignettes = FALSE, use_wordlist = TRUE)
   prose <- spelling::spell_check_files(
-    c("README.md", "MIGRATION.md", "vignettes/ggchord_vignette.Rmd"),
+    c("README.md", "vignettes/ggchord_vignette.Rmd"),
     ignore = words, lang = "en_US")
   # An English dictionary cannot judge the Han navigation labels that appear
   # in paired documents; keep every finding containing an English letter.

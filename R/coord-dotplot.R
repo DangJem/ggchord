@@ -12,24 +12,24 @@
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' ggchord(data = seqs) +
-#'   geom_dotplot_segment(data = links, aes(colour = pident)) +
+#'   geom_dotplot_segment(data = links, aes(colour = identity_pct)) +
 #'   layout_dotplot(x_order = "A", y_order = "B") +
 #'   coord_dotplot(ratio = 1)
 coord_dotplot <- function(ratio = 1, xlim = NULL, ylim = NULL,
     expand = FALSE, clip = "on", fit = "geometry") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   settings <- ggchord_coord_settings(ratio, xlim, ylim, expand, clip, fit)
   ggproto("CoordDotplot", ggplot2::CoordCartesian, !!!settings, ggchord_dotplot = TRUE)
@@ -37,27 +37,27 @@ coord_dotplot <- function(ratio = 1, xlim = NULL, ylim = NULL,
 
 ggchord_dotplot_axis <- function(seqs, ids, orientation, gap, axis) {
   if (!is.character(ids) || !length(ids) || anyNA(ids) || anyDuplicated(ids) ||
-      any(!ids %in% seqs$accver))
+      any(!ids %in% seqs$seq_id))
     ggchord_stop("coord_dotplot(): ", axis, "_seqs must be unique known accessions")
   orientation <- ggchord_layout_values(orientation, ids, field = paste0(axis, "_orientation"), default = 1)
   gap <- ggchord_layout_values(gap, ids, field = paste0(axis, "_gap"), default = 0)
   if (any(!orientation %in% c(-1, 1))) ggchord_stop("Dotplot orientation must be 1 or -1")
-  idx <- match(ids, seqs$accver)
+  idx <- match(ids, seqs$seq_id)
   lens <- seqs$length[idx]
   unit <- ggchord_sequence_unit(seqs[idx, , drop = FALSE], paste("Dotplot", axis, "axis"))
   # Position 1 is a point, not the left boundary of a one-base interval.
   # Offsets use length + gap, preserving one source unit between positions.
   offset <- c(0, head(cumsum(lens + gap), -1L))
-  data.frame(axis = axis, accver = ids, length = lens,
+  data.frame(axis = axis, seq_id = ids, length = lens,
     offset = offset, orientation = orientation,
-    min = offset + 1, max = offset + lens, sequence_unit = unit,
-    source_accver = if (".source_accver" %in% names(seqs)) seqs$.source_accver[idx] else ids,
+    min = offset + 1, max = offset + lens, seq_unit = unit,
+    source_seq_id = if (".source_seq_id" %in% names(seqs)) seqs$.source_seq_id[idx] else ids,
     source_origin = if (".source_origin" %in% names(seqs)) seqs$.source_origin[idx] else 1,
     stringsAsFactors = FALSE)
 }
 
-ggchord_dotplot_project <- function(frame, accver, position, inverse = FALSE) {
-  idx <- match(accver, frame$accver)
+ggchord_dotplot_project <- function(frame, seq_id, position, inverse = FALSE) {
+  idx <- match(seq_id, frame$seq_id)
   if (anyNA(idx)) ggchord_stop("Dotplot projection: accession is not on this axis")
   offset <- frame$offset[idx]; len <- frame$length[idx]; dir <- frame$orientation[idx]
   if (inverse) {
@@ -76,10 +76,10 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   ggchord_validate_coord_contract(plot)
   keys <- ggchord_facet_vars(plot)
   seqs <- plot$ggchord$data$seq_data
-  if (anyNA(seqs$accver) || anyDuplicated(seqs$accver) || !is.numeric(seqs$length) ||
+  if (anyNA(seqs$seq_id) || anyDuplicated(seqs$seq_id) || !is.numeric(seqs$length) ||
       any(!is.finite(seqs$length)) || any(seqs$length < 1))
     ggchord_stop("coord_dotplot(): sequence accessions must be unique with positive finite lengths")
-  units <- setNames(seqs$sequence_unit, seqs$accver)
+  units <- setNames(seqs$seq_unit, seqs$seq_id)
   inputs <- list()
   for (layer in plot$layers) {
     if (is.null(layer$ggchord_type)) next
@@ -89,10 +89,10 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
     source <- ggchord_layer_source(layer, fallback)
     input <- ggchord_resolve_layer_input(layer, fallback, data = source)
     point <- identical(layer$ggchord_params$dotplot_mark, "point")
-    fields <- if (point) c("qaccver", "saccver", "qpos", "spos") else
-      c("qaccver", "saccver", "qstart", "qend", "sstart", "send")
+    fields <- if (point) c("seq_id", "seq_id2", "pos", "pos2") else
+      c("seq_id", "seq_id2", "start", "end", "start2", "end2")
     if (is.null(input)) {
-      input <- data.frame(qaccver = character(), saccver = character())
+      input <- data.frame(seq_id = character(), seq_id2 = character())
       for (field in fields[-(1:2)]) input[[field]] <- numeric()
     }
     caller <- ggchord_layer_input_context(layer)
@@ -104,8 +104,8 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
         ggchord_stop(caller, ": prepare canonical ", key, " values before faceting")
     }
     for (side in c("q", "s")) {
-      ids <- as.character(input[[paste0(side, "accver")]])
-      unit <- input[[paste0(side, "sequence_unit")]] %||% input$sequence_unit
+      ids <- as.character(input[[ggchord_endpoint_field(side, "seq_id")]])
+      unit <- input[[ggchord_endpoint_field(side, "seq_unit")]] %||% input$seq_unit
       bad_unit <- !is.na(unit) & unit != units[ids]
       if (any(bad_unit)) ggchord_stop(caller, ": ", side, " endpoint sequence unit disagrees with the reference",
         ggchord_input_rows(bad_unit))
@@ -125,7 +125,7 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   count <- if (is.null(panels)) 1L else nrow(panels)
   membership <- if (!is.null(panels)) ggchord_facet_backbones(plot, panels, facet$params)
   build_axis <- function(axis) {
-    ids <- config[[paste0(axis, "_order")]] %||% seqs$accver
+    ids <- config[[paste0(axis, "_order")]] %||% seqs$seq_id
     frame <- ggchord_dotplot_axis(seqs, ids, config[[paste0(axis, "_orientation")]],
       config[[paste0(axis, "_gap")]], axis)
     if (!isTRUE(free[[axis]])) return(rep(list(frame), count))
@@ -133,10 +133,10 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
     scales <- panels[[key]]
     frames <- lapply(unique(scales), function(group) {
       selected <- unique(unlist(lapply(membership[scales == group], `[[`, "displayed")))
-      local <- frame[frame$accver %in% selected, , drop = FALSE]
+      local <- frame[frame$seq_id %in% selected, , drop = FALSE]
       if (!nrow(local)) ggchord_stop("No complete reference for free Dotplot ", axis, " axis")
-      ggchord_dotplot_axis(seqs, local$accver, setNames(local$orientation, local$accver),
-        ggchord_layout_values(config[[paste0(axis, "_gap")]], ids, field = "gap", default = 0)[local$accver], axis)
+      ggchord_dotplot_axis(seqs, local$seq_id, setNames(local$orientation, local$seq_id),
+        ggchord_layout_values(config[[paste0(axis, "_gap")]], ids, field = "gap", default = 0)[local$seq_id], axis)
     })
     frames[match(scales, unique(scales))]
   }
@@ -169,20 +169,20 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
     for (i in seq_len(count)) {
       rows <- members$.ggchord_row[as.integer(members$PANEL) == i]
       d <- input[rows, , drop = FALSE]
-      keep <- d$qaccver %in% x[[i]]$accver & d$saccver %in% y[[i]]$accver
+      keep <- d$seq_id %in% x[[i]]$seq_id & d$seq_id2 %in% y[[i]]$seq_id
       skipped[[i]] <- data.frame(layer_id = rep(id, length(rows)), source_row = rows,
         PANEL = rep(i, length(rows)), retained = keep,
         reason = ifelse(keep, "retained", "outside_axis_selection"))
       d <- d[keep, , drop = FALSE]
       if (point) {
-        d$x <- ggchord_dotplot_project(x[[i]], d$qaccver, d$qpos)
-        d$y <- ggchord_dotplot_project(y[[i]], d$saccver, d$spos)
+        d$x <- ggchord_dotplot_project(x[[i]], d$seq_id, d$pos)
+        d$y <- ggchord_dotplot_project(y[[i]], d$seq_id2, d$pos2)
       } else {
         slope <- direction[rows[keep]]
-        d$x <- ggchord_dotplot_project(x[[i]], d$qaccver, d$qstart)
-        d$xend <- ggchord_dotplot_project(x[[i]], d$qaccver, d$qend)
-        d$y <- ggchord_dotplot_project(y[[i]], d$saccver, ifelse(slope > 0, d$sstart, d$send))
-        d$yend <- ggchord_dotplot_project(y[[i]], d$saccver, ifelse(slope > 0, d$send, d$sstart))
+        d$x <- ggchord_dotplot_project(x[[i]], d$seq_id, d$start)
+        d$xend <- ggchord_dotplot_project(x[[i]], d$seq_id, d$end)
+        d$y <- ggchord_dotplot_project(y[[i]], d$seq_id2, ifelse(slope > 0, d$start2, d$end2))
+        d$yend <- ggchord_dotplot_project(y[[i]], d$seq_id2, ifelse(slope > 0, d$end2, d$start2))
       }
       d$source_row <- rows[keep]; d$layer_id <- rep(id, nrow(d))
       d$component <- rep(if (point) "point" else "alignment", nrow(d))
@@ -205,8 +205,8 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   }
   list(dotplot = TRUE, axis_layout = axis, alignment = geometries,
     layer_inputs = inputs, connection_report = report, facet_layout = facet$panels,
-    sequence_unit = if (length(unique(axis$sequence_unit)) == 1L) axis$sequence_unit[1L] else NA_character_,
-    seqs = as.character(seqs$accver),
+    seq_unit = if (length(unique(axis$seq_unit)) == 1L) axis$seq_unit[1L] else NA_character_,
+    seqs = as.character(seqs$seq_id),
     axis_panels = axis_panels, free_axes = free,
     xlim = c(1, max(vapply(x, function(d) max(d$max), numeric(1)))),
     ylim = c(1, max(vapply(y, function(d) max(d$max), numeric(1)))),
@@ -248,7 +248,7 @@ ggchord_prepare_dotplot <- function(plot) {
     if (plot$scales$has_scale(axis)) next
     axis_data <- layout$axis_panels[[1L]]
     frame <- axis_data[axis_data$axis == axis, , drop = FALSE]
-    unit <- frame$sequence_unit[1L]
+    unit <- frame$seq_unit[1L]
     if (isTRUE(layout$free_axes[[axis]])) {
       scale <- if (axis == "x") scale_x_continuous else scale_y_continuous
       name <- paste0(if (axis == "x") "Query position" else "Subject position", " (", unit, ")")
@@ -260,14 +260,14 @@ ggchord_prepare_dotplot <- function(plot) {
       extent <- c(1, frame$length[i])
       pos <- pretty(extent, n = if (nrow(frame) > 1L) 2 else 3)
       pos <- sort(unique(c(extent, pos[pos >= extent[1L] & pos <= extent[2L]])))
-      breaks[[i]] <- ggchord_dotplot_project(frame, rep(frame$accver[i], length(pos)), pos)
+      breaks[[i]] <- ggchord_dotplot_project(frame, rep(frame$seq_id[i], length(pos)), pos)
       labels[[i]] <- format(pos, trim = TRUE, scientific = FALSE,
         big.mark = if (nrow(frame) > 1L) "," else "")
     }
     scale <- if (axis == "x") scale_x_continuous else scale_y_continuous
     # Blank expansion geometry trains complete axis extents without censoring
     # additional ordinary annotation layers or changing the source HSP data.
-    segment_labels <- paste0(frame$accver, "\n1-",
+    segment_labels <- paste0(frame$seq_id, "\n1-",
       format(frame$length, trim = TRUE, scientific = FALSE, big.mark = ","), " ", unit)
     centers <- (frame$min + frame$max) / 2
     if (nrow(frame) > 1L) {
@@ -288,7 +288,7 @@ ggchord_prepare_dotplot <- function(plot) {
       }
     } else {
       plot$scales$add(scale(name = paste0(if (axis == "x") "Query" else "Subject",
-        ": ", frame$accver, " (", unit, ")"),
+        ": ", frame$seq_id, " (", unit, ")"),
         breaks = unlist(breaks), labels = unlist(labels),
         guide = guide_axis(check.overlap = TRUE)))
     }
@@ -341,7 +341,7 @@ ggchord_export_dotplot <- function(plot, include, original_data) {
   out$axis_layout <- layout$axis_layout
   if (!is.null(layout$facet_layout)) out$facet_layout <- layout$facet_layout
   out$connection_report <- layout$connection_report
-  out$metadata <- list(coordinate_system = "dotplot", sequence_unit = layout$sequence_unit,
+  out$metadata <- list(coordinate_system = "dotplot", seq_unit = layout$seq_unit,
     position_convention = "one-based positions", xlim = plot$coordinates$limits$x %||% layout$xlim,
     ylim = plot$coordinates$limits$y %||% layout$ylim)
   if (original_data) out$original_data <- layout$layer_inputs
@@ -352,24 +352,24 @@ ggchord_export_dotplot <- function(plot, include, original_data) {
   out
 }
 
-ggchord_map_dotplot <- function(plot, accver, position, inverse, source, axis) {
+ggchord_map_dotplot <- function(plot, seq_id, position, inverse, source, axis) {
   if (is.null(axis)) ggchord_stop("map_ggchord_position(): specify axis = 'x' or 'y' for a Dotplot")
   axis <- ggchord_match_arg(axis, c("x", "y"))
   if (!is.logical(inverse) || length(inverse) != 1L || is.na(inverse) ||
       !is.logical(source) || length(source) != 1L || is.na(source))
     ggchord_stop("map_ggchord_position(): inverse/source must be TRUE or FALSE")
-  if (!is.numeric(position) || any(!is.finite(position)) || anyNA(accver) ||
-      !length(accver) %in% c(1L, length(position)))
+  if (!is.numeric(position) || any(!is.finite(position)) || anyNA(seq_id) ||
+      !length(seq_id) %in% c(1L, length(position)))
     ggchord_stop("map_ggchord_position(): supply finite positions and matching accessions")
   layout <- get_chord_layout(plot)
   frame <- layout$axis_layout[layout$axis_layout$axis == axis, , drop = FALSE]
-  ids <- rep_len(as.character(accver), length(position))
-  origin <- frame$source_origin[match(ids, frame$accver)]
+  ids <- rep_len(as.character(seq_id), length(position))
+  origin <- frame$source_origin[match(ids, frame$seq_id)]
   pos <- position - if (source && !inverse) origin - 1 else 0
   value <- ggchord_dotplot_project(frame, ids, pos, inverse)
   local <- if (inverse) value else pos
   global <- if (inverse) position else value
-  data.frame(accver = ids, position = local + if (source) origin - 1 else 0,
+  data.frame(seq_id = ids, position = local + if (source) origin - 1 else 0,
     axis = axis, x = if (axis == "x") global else NA_real_,
-    y = if (axis == "y") global else NA_real_, sequence_unit = layout$sequence_unit)
+    y = if (axis == "y") global else NA_real_, seq_unit = layout$seq_unit)
 }

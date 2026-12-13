@@ -24,7 +24,7 @@ map_ggchord_position(
 \item{plot}{A ggchord plot, registered character plot, Fusion or the
 result of \code{\link[=measure_ggchord_layout]{measure_ggchord_layout()}}.}
 
-\item{data}{Query rows with source_accver/source_position, accver/pos, or
+\item{data}{Query rows with source_seq_id/source_position, seq_id/pos, or
 x/y in normalised panel coordinates, according to from.}
 
 \item{from, to}{Coordinate spaces: source, local or display.}
@@ -36,7 +36,9 @@ x/y in normalised panel coordinates, according to from.}
 \item{instance}{Optional exact \code{instance_id} from the query result. For
 wrapped character rows, each displayed line has its own instance ID.}
 
-\item{width, height}{Optional target device dimensions, specified together.}
+\item{width}{Optional target device dimensions, specified together.}
+
+\item{height}{Optional target device dimensions, specified together.}
 
 \item{units}{Device dimensions in inches, millimetres or centimetres.}
 
@@ -56,12 +58,12 @@ Query source, local and display positions
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
@@ -71,6 +73,6 @@ p_basic <- ggchord(seqs) + geom_seq() +
   geom_gene(data = genes) + coord_collinear()
 
 map_ggchord_position(p_basic,
-  data.frame(source_accver = "A", source_position = 150),
+  data.frame(source_seq_id = "A", source_position = 150),
   width = 8, height = 5, device = "pdf")
 }

@@ -26,10 +26,10 @@ table to distinguish members with the same row number in different files.
 }
 \examples{
 links <- data.frame(
-  qaccver = "A", saccver = "B", qstart = c(100, 400),
-  qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-  qstrand = "+", sstrand = c("+", "-"),
-  pident = c(98, 90), link_id = c("l1", "l2")
+  seq_id = "A", seq_id2 = "B", start = c(100, 400),
+  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+  strand = "+", strand2 = c("+", "-"),
+  identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
 selected <- filter_ggchord_links(links, min_pident=95)

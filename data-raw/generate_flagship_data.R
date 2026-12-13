@@ -13,20 +13,20 @@ show_adjacent <- genome_comparison_example$adjacent_links
 # Orientation belongs to the presentation; alignment endpoints remain in source order.
 chord_orientation <- c("MT108731.1" = -1, "MT118296.1" = 1,
   "OQ646790.1" = 1, "OR222515.1" = -1)
-radial_orientation <- setNames(rep(1, nrow(show_sequences)), show_sequences$accver)
+radial_orientation <- setNames(rep(1, nrow(show_sequences)), show_sequences$seq_id)
 
 radial_seqs <- seq_data_example |>
-  select(accver, length)
+  select(seq_id, length)
 radial_hsp <- ribbon_data_example |>
   mutate(source_hsp_id = paste0("bundled:", row_number())) |>
-  filter(length >= 900, pident >= 75) |>
-  group_by(qaccver, saccver) |>
-  slice_max(length, n = 2, with_ties = FALSE) |>
+  filter(alignment_length >= 900, identity_pct >= 75) |>
+  group_by(seq_id, seq_id2) |>
+  slice_max(alignment_length, n = 2, with_ties = FALSE) |>
   ungroup()
 radial_features <- gene_data_example |>
-  transmute(accver, start, end, strand = source_strand, anno, type = "CDS")
+  transmute(seq_id, start, end, strand = source_strand, anno, type = "CDS")
 radial_events <- radial_hsp |>
-  transmute(accver = qaccver, pos = qstart)
+  transmute(seq_id = seq_id, pos = start)
 flagship_comparison_example <- list(
   comparison = list(seq_data = radial_seqs, links = radial_hsp, features = radial_features, events = radial_events),
   chord = list(seq_data = show_sequences, links = show_links,
@@ -34,7 +34,7 @@ flagship_comparison_example <- list(
     orientation = chord_orientation),
   collinear = list(seq_data = show_sequences, adjacent_links = show_adjacent,
     cross_links = show_cross, features = show_linear_features,
-    labels = arrange(show_linear_features, desc(nchar(anno)), accver, start)),
+    labels = arrange(show_linear_features, desc(nchar(anno)), seq_id, start)),
   radial = list(seq_data = show_sequences, links = show_links,
     features = chord_genes, labels = chord_genes, orientation = radial_orientation),
   sankey = list(seq_data = show_sequences, adjacent_links = show_adjacent,
@@ -47,69 +47,69 @@ dotplot_input <- "data-raw/dotplot-all-pairs.tsv"
 dotplot_hsp <- read_blast(dotplot_input) |>
   mutate(.source_file = dotplot_input, source_hsp_id = paste0("all-pairs-HSP-", .source_line))
 dotplot_pair_counts <- dotplot_hsp |>
-  count(qaccver, saccver, name = "HSP")
+  count(seq_id, seq_id2, name = "HSP")
 # Count every pair of matching starts. The website recomputes the same
 # table from the packaged FASTA strings, so no large redundant table is shipped.
-dotplot_fasta <- file.path("examples/fasta", paste0(flagship_sequences$accver, ".fna"))
+dotplot_fasta <- file.path("examples/fasta", paste0(flagship_sequences$seq_id, ".fna"))
 dotplot_records <- genome_comparison_example$sequences
 for (i in seq_along(dotplot_fasta)) {
   fasta <- readLines(dotplot_fasta[i], warn = FALSE)
-  stopifnot(sub(" .*", "", substring(fasta[1], 2L)) == dotplot_records$accver[i],
+  stopifnot(sub(" .*", "", substring(fasta[1], 2L)) == dotplot_records$seq_id[i],
     identical(paste0(fasta[-1L], collapse = ""), dotplot_records$sequence[i]))
 }
 dotplot_points <- find_kmer_matches(dotplot_records, k = 9, strand = "forward")
 stopifnot(nrow(dotplot_points) == 952368L, nrow(dotplot_hsp) == 78L)
-dotplot_point_counts <- count(dotplot_points, qaccver, saccver, name = "dots")
+dotplot_point_counts <- count(dotplot_points, seq_id, seq_id2, name = "dots")
 dotplot_gap <- 4000
 dotplot_frames <- flagship_sequences |>
   mutate(offset = c(0, head(cumsum(length + dotplot_gap), -1L)),
     min = offset + 1, max = offset + length)
 dotplot_cells <- tidyr::expand_grid(
-  qaccver = flagship_sequences$accver, saccver = flagship_sequences$accver
+  seq_id = flagship_sequences$seq_id, seq_id2 = flagship_sequences$seq_id
 ) |>
-  inner_join(dotplot_pair_counts, by = c("qaccver", "saccver"), unmatched = "error") |>
-  inner_join(dotplot_point_counts, by = c("qaccver", "saccver"), unmatched = "error") |>
+  inner_join(dotplot_pair_counts, by = c("seq_id", "seq_id2"), unmatched = "error") |>
+  inner_join(dotplot_point_counts, by = c("seq_id", "seq_id2"), unmatched = "error") |>
   left_join(dotplot_frames |>
-    transmute(qaccver = accver, x = min, xmax = max), by = "qaccver") |>
+    transmute(seq_id = seq_id, x = min, xmax = max), by = "seq_id") |>
   left_join(dotplot_frames |>
-    transmute(saccver = accver, y = max, ymin = min), by = "saccver") |>
+    transmute(seq_id2 = seq_id, y = max, ymin = min), by = "seq_id2") |>
   mutate(x = x + (xmax - x) * 0.04, y = y - (y - ymin) * 0.05,
     label = paste(HSP, "HSP"))
 
 flagship_dotplot_example <- list(seq_data = flagship_sequences,
   links = dotplot_hsp, cell_labels = dotplot_cells, pair_counts = dotplot_pair_counts,
   axis_gap = dotplot_gap)
-fusion_orientation <- setNames(rep(1, nrow(flagship_sequences)), flagship_sequences$accver)
+fusion_orientation <- setNames(rep(1, nrow(flagship_sequences)), flagship_sequences$seq_id)
 fusion_display_hsp <- flagship_hsp |>
-  group_by(qaccver, saccver) |>
-  arrange(abs(length - 4000), .by_group = TRUE) |>
+  group_by(seq_id, seq_id2) |>
+  arrange(abs(alignment_length - 4000), .by_group = TRUE) |>
   slice_head(n = 1) |>
   ungroup()
-fusion_relation_ab <- fusion_display_hsp |> filter(qaccver == "MT108731.1", saccver == "MT118296.1")
-fusion_relation_ac <- fusion_display_hsp |> filter(qaccver == "OQ646790.1", saccver == "OR222515.1")
-flagship_selected <- fusion_display_hsp |> filter(qaccver == "MT118296.1", saccver == "OQ646790.1")
+fusion_relation_ab <- fusion_display_hsp |> filter(seq_id == "MT108731.1", seq_id2 == "MT118296.1")
+fusion_relation_ac <- fusion_display_hsp |> filter(seq_id == "OQ646790.1", seq_id2 == "OR222515.1")
+flagship_selected <- fusion_display_hsp |> filter(seq_id == "MT118296.1", seq_id2 == "OQ646790.1")
 flagship_windows <- bind_rows(
-  flagship_selected |> transmute(accver = qaccver, start = pmin(qstart, qend), end = pmax(qstart, qend)),
-  flagship_selected |> transmute(accver = saccver, start = pmin(sstart, send), end = pmax(sstart, send))
+  flagship_selected |> transmute(seq_id = seq_id, start = pmin(start, end), end = pmax(start, end)),
+  flagship_selected |> transmute(seq_id = seq_id2, start = pmin(start2, end2), end = pmax(start2, end2))
 ) |>
-  left_join(flagship_sequences, by = "accver") |>
+  left_join(flagship_sequences, by = "seq_id") |>
   mutate(start = pmax(1, start - 800), end = pmin(length, end + 800)) |>
-  select(accver, start, end)
+  select(seq_id, start, end)
 flagship_focused <- focus_ggchord_data(
   ggchord_data(flagship_sequences, features = list(genes = flagship_features),
     links = list(observed = flagship_selected)),
-  mutate(flagship_windows, locus_id = paste0(accver, "_detail")))
+  mutate(flagship_windows, locus_id = paste0(seq_id, "_detail")))
 fusion_detail_features <- flagship_focused$features$genes
-fusion_context_sequences <- flagship_sequences |> filter(accver %in% flagship_windows$accver)
+fusion_context_sequences <- flagship_sequences |> filter(seq_id %in% flagship_windows$seq_id)
 fusion_detail_source_features <- flagship_features |>
-  semi_join(fusion_detail_features, by = join_by(accver == source_accver, feature_id))
+  semi_join(fusion_detail_features, by = join_by(seq_id == source_seq_id, feature_id))
 # Select the second displayed CDS on E's lower sequence, then read its real bases.
 fusion_base_cds <- fusion_detail_source_features |>
-  filter(accver == tail(flagship_focused$sequences$source_accver, 1)) |>
+  filter(seq_id == tail(flagship_focused$sequences$source_seq_id, 1)) |>
   arrange(start) |>
   slice(2)
 fusion_base_genome <- genome_comparison_example$sequences |>
-  filter(accver == fusion_base_cds$accver)
+  filter(seq_id == fusion_base_cds$seq_id)
 fusion_base_start <- if (fusion_base_cds$strand == "+") fusion_base_cds$start else fusion_base_cds$end - 59
 fusion_base_end <- fusion_base_start + 59
 fusion_base_string <- substring(fusion_base_genome$sequence, fusion_base_start, fusion_base_end)
@@ -118,36 +118,36 @@ if (fusion_base_cds$strand == "-") {
     rev(strsplit(fusion_base_string, "", fixed = TRUE)[[1]])), collapse = "")
 }
 fusion_base_cells <- alignment_cells(as_ggchord_alignment(setNames(fusion_base_string, fusion_base_cds$feature_id),
-  "DNA", source_data = data.frame(accver = fusion_base_cds$feature_id,
-    source_accver = fusion_base_cds$accver,
+  "DNA", alignment_id = "flagship-reference-comparison", source_data = data.frame(row_id = fusion_base_cds$feature_id,
+    seq_id = fusion_base_cds$seq_id,
     start = if (fusion_base_cds$strand == "+") fusion_base_start else fusion_base_end,
     strand = fusion_base_cds$strand, sequence = fusion_base_genome$sequence)))
 fusion_focus_regions <- bind_rows(
   flagship_windows |> mutate(source_panel = "center", detail_panel = "zoom"),
-  data.frame(accver = fusion_base_cds$accver, start = fusion_base_start, end = fusion_base_end,
+  data.frame(seq_id = fusion_base_cds$seq_id, start = fusion_base_start, end = fusion_base_end,
     source_panel = "zoom", detail_panel = "bases")
 )
 # Show all named products, plus every CDS that meets a displayed alignment
 # or zoom window. Work in source coordinates on both sides of each HSP.
 fusion_regions <- bind_rows(
-  fusion_display_hsp |> transmute(accver = qaccver, start = pmin(qstart, qend), end = pmax(qstart, qend)),
-  fusion_display_hsp |> transmute(accver = saccver, start = pmin(sstart, send), end = pmax(sstart, send)),
+  fusion_display_hsp |> transmute(seq_id = seq_id, start = pmin(start, end), end = pmax(start, end)),
+  fusion_display_hsp |> transmute(seq_id = seq_id2, start = pmin(start2, end2), end = pmax(start2, end2)),
   flagship_windows
 )
 fusion_named_features <- flagship_features |>
   filter(!is.na(anno), nzchar(anno), anno != "hypothetical protein")
 fusion_display_features <- flagship_features |>
-  semi_join(fusion_regions, by = join_by(accver, start <= end, end >= start)) |>
+  semi_join(fusion_regions, by = join_by(seq_id, start <= end, end >= start)) |>
   union(fusion_named_features) |>
-  arrange(accver, start, end, feature_id)
+  arrange(seq_id, start, end, feature_id)
 fusion_context_features <- fusion_display_features |>
-  semi_join(fusion_context_sequences, by = "accver")
+  semi_join(fusion_context_sequences, by = "seq_id")
 
 flagship_fusion_example <- list(
   seq_data = flagship_sequences, links = fusion_display_hsp,
   features = fusion_display_features, orientation = fusion_orientation,
   all_features = flagship_features,
-  events = transmute(flagship_hsp, accver = qaccver, pos = pmin(qstart, qend)),
+  events = transmute(flagship_hsp, seq_id = seq_id, pos = pmin(start, end)),
   relation_ab = mutate(fusion_relation_ab, relation = "A - B"),
   relation_ac = mutate(fusion_relation_ac, relation = "A - C"),
   relation_cd = mutate(flagship_selected, relation = "C - D"),
@@ -162,7 +162,7 @@ flagship_fusion_example <- list(
 sequence <- mutate(plasmid_example_pETDuet_1, topology = "circular")
 dense_sites <- find_restriction_sites(sequence)
 flagship_circular_example <- list(dense = list(
-  seq_data = select(sequence, accver, length),
+  seq_data = select(sequence, seq_id, length),
   features = find_common_features(sequence, mode = "reference"),
   primers = find_primer_bindings(sequence, set = "reference"),
   all_site_count = nrow(dense_sites),
@@ -194,14 +194,14 @@ records <- lapply(objects, function(object) {
   }
   targets <- sequence$length * c(1, 3, 5) / 6
   nearest <- vapply(targets, function(x) which.min(abs(all_sites$pos - x)), integer(1))
-  list(seq_data = select(sequence, accver, length), source_sequence = sequence,
+  list(seq_data = select(sequence, seq_id, length), source_sequence = sequence,
     features = features, primers = find_primer_bindings(sequence, set = "reference"),
     all_site_count = nrow(all_sites), sites = sites, policy = policy, gallery_sites = all_sites[unique(nearest), ])
 })
-names(records) <- vapply(records, function(x) x$seq_data$accver, character(1))
+names(records) <- vapply(records, function(x) x$seq_data$seq_id, character(1))
 flagship_circular_example$references <- records
 flagship_circular_example$summary <- bind_rows(lapply(records, function(x)
-  tibble(accver = x$seq_data$accver, length = x$seq_data$length, features = nrow(x$features))))
+  tibble(seq_id = x$seq_data$seq_id, length = x$seq_data$length, features = nrow(x$features))))
 # Store plain source/display tables and explicit presets, never compiled plots.
 for (name in c("flagship_comparison_example", "flagship_dotplot_example",
                "flagship_fusion_example", "flagship_circular_example")) {

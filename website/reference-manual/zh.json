@@ -1,5 +1,5 @@
 {
-  "source_sha256": "84b5610915637c73907bed0d6e4b43a7f27c3cd711fe2fba482a4bbdc82caa2d",
+  "source_sha256": "bc47a3efaa04e03498810beec5c1d65f3b4fc27fcf265eec71a7d837904e8031",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -81,11 +81,11 @@
   "topics": {
     "ggchord": {
       "title": "从参考序列或字符表开始绘图",
-      "intro": "用一张参考表开始绘图，每条序列占一行。`accver` 是序列标识，`length` 是全长。对于 DNA，全长以碱基对（bp）计。注释表沿用相同的序列标识，位点给出一个位置，区间给出起点和终点。\n\n下面绘制环状质粒 pUC19。参考表只有一行，`accver = \"pUC19\"` 表示分子名称，`length = 2686` 表示全长为 2,686 bp。这一行就足以画出完整的圆环。[带注释的 pUC19 图](../case-circular.html#inputs)展示了怎样在同一条参考上继续添加特征。",
+      "intro": "用一张参考表开始绘图，每条序列占一行。`seq_id` 是序列标识，`length` 是全长。对于 DNA，全长以碱基对（bp）计。注释表沿用相同的序列标识，位点给出一个位置，区间给出起点和终点。\n\n下面绘制环状质粒 pUC19。参考表只有一行，`seq_id = \"pUC19\"` 表示分子名称，`length = 2686` 表示全长为 2,686 bp。这一行就足以画出完整的圆环。[带注释的 pUC19 图](../case-circular.html#inputs)展示了怎样在同一条参考上继续添加特征。",
       "arguments": [
         {
-          "format": "参考表 / 比对对象 / NULL",
-          "description": "可传入含 `accver` 与完整 `length`（默认 bp）的参考表、紧凑比对对象或其单元表。主图没有数据时，可由骨架图层提供参考。"
+          "format": "data.frame / NULL",
+          "description": "包含 `seq_id` 和 `length` 的完整参考表。空图可通过 `geom_seq()` 单独声明参考。"
         },
         {
           "format": "aes()",
@@ -94,10 +94,14 @@
         {
           "format": "必须为空",
           "description": "此处须留空。"
+        },
+        {
+          "format": "data.frame / NULL",
+          "description": "用 `as_ggchord_grid()` 或 `alignment_cells()` 准备的单元表。该参数登记唯一的网格坐标域。"
         }
       ],
       "value": "返回可编辑的图。参考表用来开始序列图；紧凑比对对象或其单元表用来开始登记来源位置的字符网格。",
-      "details": "在 `ggchord(data = ...)` 中提供完整参考表，或在空图上通过骨架图层声明参考。已提供图级参考时，骨架层可以绘制与之一致的子集。在空图上由多层骨架声明参考时，各层提供的完整参考表须一致。普通观测层可以提供自己的数据。使用继承数据时，读取的是传给 `ggchord(data = ...)` 的图级表。骨架层声明的表为坐标系提供参考，图级数据保持原值。\n\n空调用和含 `accver`、`length` 的序列参考表默认使用 `coord_chord()`。传入比对对象或 `as_ggchord_grid()` 生成的单元表时，默认使用 `coord_grid()`。坐标系在添加图层前就已由构造函数选定。 未指定排列时，参考序列按 `accver` 排序。用 `layout_sequences(order = ...)` 设置序列路径的顺序，用 `layout_dotplot()` 分别排列点图的两条轴。\n\n普通视觉标度按美学通道跨图层训练。图层 ID 用于绑定和导出。用 `scale_for()` 指定参与标度训练的图层或轨带，用 `scales_ggchord()` 选用传统配色。\n\n对已比对的字符，将具名带空位字符串交给 `as_ggchord_alignment()`。把得到的对象或其截窗传给 `ggchord()` 后，主图使用 `coord_grid()`，并为 Fusion 登记原始来源位置。加上 `geom_grid()` 即可绘制字母；其他注释需要逐格位置时再用 `alignment_cells()`。若沿序列路径排列字母，则给 `geom_residue(data = ...)` 提供独立的观测表。",
+      "details": "各图层独立准备观测表。`ggchord(ref)` 默认使用 `coord_chord()`。显示字符时用 `ggchord(ref, grid = cells)` 或 `ggchord(grid = cells)` 登记单元表，再添加 `geom_grid()`。若提供参考，位置不得越界。绘图不读 `sequence` 列。紧凑比对须先用 `alignment_cells()` 展开。`scale_for()` 可明确选择图层或轨道。",
       "errors": "参考长度、单位或拓扑互相冲突时会报错。构建图形需要完整参考，不能从特征或连接的端点推断序列全长。",
       "roles": [],
       "example_setup": "先打印参考表，核对名称与全长，再将它交给 `ggchord()`。`geom_seq()` 画出骨架，圆形坐标将序列的首尾相接。"
@@ -147,7 +151,7 @@
         }
       ],
       "value": "保留原层数据、映射、Stat、Geom 与 Position 的带身份图层。",
-      "details": "1. 原生 geom_point 的 x/y 仍是该绘图环境的原生画布/位置语义，赋 ID 不会把它改成源序列注释层。\n\n2. 图层 ID 与 feature_id、accver、display instance、Fusion panel_path 不互换。",
+      "details": "1. 原生 geom_point 的 x/y 仍是该绘图环境的原生画布/位置语义，赋 ID 不会把它改成源序列注释层。\n\n2. 图层 ID 与 feature_id、seq_id、display instance、Fusion panel_path 不互换。",
       "errors": "- ID 重复、空值，或输入不是一个 Layer。",
       "roles": [],
       "example_setup": "示例中的点位于画布坐标上。为点图层命名后，即使继续加上其他图层，也能按名称再次选中它。"
@@ -536,7 +540,7 @@
       "arguments": [
         {
           "format": "character / NULL",
-          "description": "显示参考或窗口实例的完整顺序。NULL 按参考 accver 的稳定规范顺序；有 windows 时按其 instance_id 稳定顺序。显式 order 必须恰好列出本次显示集合，不通过省略 ID 隐式筛数据。"
+          "description": "显示参考或窗口实例的完整顺序。NULL 按参考 seq_id 的稳定规范顺序；有 windows 时按其 instance_id 稳定顺序。显式 order 必须恰好列出本次显示集合，不通过省略 ID 隐式筛数据。"
         },
         {
           "format": "±1 配置",
@@ -580,15 +584,15 @@
         },
         {
           "format": "data.frame / NULL",
-          "description": "可选accver或instance_id＋pos，或start/end的源位置锚点表。仅Collinear；每个显示参考恰一个。配合align对齐锚点的起端/中心/末端，不推断同源基因，也不改源坐标。"
+          "description": "可选seq_id或instance_id＋pos，或start/end的源位置锚点表。仅Collinear；每个显示参考恰一个。配合align对齐锚点的起端/中心/末端，不推断同源基因，也不改源坐标。"
         },
         {
           "format": "data.frame / NULL",
-          "description": "显示实例表：instance_id、accver、start、end必需；row_id、orientation、ring_id、facet字段可选。端点必须位于完整参考内。NULL显示完整参考；可重复显示同一源区间，但实例ID必须不同。"
+          "description": "显示实例表：instance_id、seq_id、start、end必需；row_id、orientation、ring_id、facet字段可选。端点必须位于完整参考内。NULL显示完整参考；可重复显示同一源区间，但实例ID必须不同。"
         }
       ],
       "value": "可用 + 添加的参考布局对象。它保存声明和验证合同；参考解析及设备相关的实际路径在构建时计算。",
-      "details": "1. 所有显式参数必须被当前 Coord 支持。NULL 才采用该模式的默认；显式不适用的参数报错，不能忽略。布局不会定义或覆盖参考 length/sequence_unit。\n\n2. 共同 order/orientation/length_mode 可用于 Chord、Collinear、Radial synteny、Sankey；Circular 每面板仅一参考。Dotplot 使用自己的 layout_dotplot()。\n\n3. 同一 source 出现多次用 windows 创建显示实例。多环需要 distinct instance_id 和 ring_id，半径配置按 instance 指定；不能把重复 accver 当成两条新的生物序列。\n\n4. windows 只裁剪显示几何并保留源位置。Stat 在明确的源输入上先计算；多个窗口显示同一结果不增加计数、不改变 coverage 分母。需要窗口内重新统计时传入 Stat windows 或显式 focus 数据。\n\n5. 一个图最终只有一个参考布局对象。再次添加完整 Layout 替换旧声明并提示；它不是逐次积累差分配置的隐藏状态。\n\n6. 省略物理间距时，共线图与桑基图根据面板空间、特征、文字和引线安排路径，并在序列端点外保留空间。",
+      "details": "1. 所有显式参数必须被当前 Coord 支持。NULL 才采用该模式的默认；显式不适用的参数报错，不能忽略。布局不会定义或覆盖参考 length/seq_unit。\n\n2. 共同 order/orientation/length_mode 可用于 Chord、Collinear、Radial synteny、Sankey；Circular 每面板仅一参考。Dotplot 使用自己的 layout_dotplot()。\n\n3. 同一 source 出现多次用 windows 创建显示实例。多环需要 distinct instance_id 和 ring_id，半径配置按 instance 指定；不能把重复 seq_id 当成两条新的生物序列。\n\n4. windows 只裁剪显示几何并保留源位置。Stat 在明确的源输入上先计算；多个窗口显示同一结果不增加计数、不改变 coverage 分母。需要窗口内重新统计时传入 Stat windows 或显式 focus 数据。\n\n5. 一个图最终只有一个参考布局对象。再次添加完整 Layout 替换旧声明并提示；它不是逐次积累差分配置的隐藏状态。\n\n6. 省略物理间距时，共线图与桑基图根据面板空间、特征、文字和引线安排路径，并在序列端点外保留空间。",
       "errors": "- 参考/实例ID不明、重复或order不完整。\n\n- 窗口超出完整参考、orientation不是±1、间距单位非法。\n\n- 角空白覆盖整周、inner_radius不在[0,1)、不兼容的布局项。\n\n- equal长度模式下请求未绑定实例的统一长度参照条。",
       "roles": [],
       "example_setup": "表 `seqs` 列出 A 和 B 两条参考序列。此处布局将 B 排在首行，并把它的显示方向设为 −1。可对照 B 的箭头与 A 上保持原方向的箭头。"
@@ -622,7 +626,7 @@
       "arguments": [
         {
           "format": "规范参考表",
-          "description": "提供完整accver/length/sequence_unit。这里只读取参考定义，不从links端点估计长度。"
+          "description": "提供完整seq_id/length/seq_unit。这里只读取参考定义，不从links端点估计长度。"
         },
         {
           "format": "规范区间关系表",
@@ -638,7 +642,7 @@
         },
         {
           "format": "character(1)",
-          "description": "\"count\"每条关系权重1；\"aligned_length\"使用两端闭区间长度的较小值，要求两端单位相同；其他字符串明确指向非负有限权重列。不得根据pident列存在自动选择它。"
+          "description": "\"count\"每条关系权重1；\"aligned_length\"使用两端闭区间长度的较小值，要求两端单位相同；其他字符串明确指向非负有限权重列。不得根据identity_pct列存在自动选择它。"
         },
         {
           "format": "numeric(1)",
@@ -665,7 +669,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 accver、完整 length、sequence_unit 或 topology。"
+          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、seq_unit 或 topology。"
         },
         {
           "format": "character(1)",
@@ -705,10 +709,10 @@
         }
       ],
       "value": "一个可添加到 ggchord 图的参考几何层。若它是唯一参考声明入口，同时提供待解析的完整参考数据；不修改传入表。",
-      "details": "1. 有图级参考时，本层只可画相同参考或一致子集；不能用新的长度、单位或 topology 覆盖。无图级参考时，所有显式参考声明必须在规范字段和成员集合上等价，不自动合并或按添加顺序覆盖。\n\n2. 多个 geom_seq 可描绘同一套参考；图层数量不等于参考数量。骨架样式叠加不会重复训练源参考或重新计算其他层布局。\n\n3. 参考解析先于统计与图层绘制；geom_seq 的显式 data 不回填 plot$data。只有显式完整表可以成为参考种子，函数式 data 需要已存在的参考。\n\n4. aes 只提供骨架视觉映射；不能用 aes(length=...) 或 aes(accver=...) 改写规范参考身份和完整长度。全局视觉映射仍按 inherit.aes 规则求值。\n\n5. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。",
+      "details": "1. 有图级参考时，本层只可画相同参考或一致子集；不能用新的长度、单位或 topology 覆盖。无图级参考时，所有显式参考声明必须在规范字段和成员集合上等价，不自动合并或按添加顺序覆盖。\n\n2. 多个 geom_seq 可描绘同一套参考；图层数量不等于参考数量。骨架样式叠加不会重复训练源参考或重新计算其他层布局。\n\n3. 参考解析先于统计与图层绘制；geom_seq 的显式 data 不回填 plot$data。只有显式完整表可以成为参考种子，函数式 data 需要已存在的参考。\n\n4. aes 只提供骨架视觉映射；不能用 aes(length=...) 或 aes(seq_id=...) 改写规范参考身份和完整长度。全局视觉映射仍按 inherit.aes 规则求值。\n\n5. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。",
       "errors": "- 没有任何完整参考种子。\n\n- 两个声明的身份/完整长度/单位/拓扑或成员集合不一致。\n\n- 在有权威参考时局部表引入新参考，或给 line 设置 band 专用属性。",
       "roles": [
-        "骨架外观；规范 accver/length/sequence_unit 不作为可重映射的身份字段。",
+        "骨架外观；规范 seq_id/length/seq_unit 不作为可重映射的身份字段。",
         "仅 band 使用的带填充。"
       ],
       "example_setup": ""
@@ -727,7 +731,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 accver、完整 length、sequence_unit 或 topology。 本函数只能消费参考，不能成为新的参考声明入口；局部表可增加 label 元数据，但须按 accver 明确匹配。"
+          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、seq_unit 或 topology。 本函数只能消费参考，不能成为新的参考声明入口；局部表可增加 label 元数据，但须按 seq_id 明确匹配。"
         },
         {
           "format": "character(1)",
@@ -767,10 +771,10 @@
         }
       ],
       "value": "一个参考文字层；不生成、推断或修改参考数据。",
-      "details": "1. 默认 label 为规范 accver；自定义文字通过 aes(label=...)，不会猜 description/name 等列。\n\n2. data=NULL 和函数式 data 从已解析参考取数据；inherit.aes 默认 TRUE，观察表特有的全局映射若在参考中不存在则报错。\n\n3. 参考窗口有多个实例时每个实例单独标注；可用包含 instance_id 的明确子集选择目标，不把实例 ID 写回 accver。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n5. center 是支持坐标的明确锚点；普通 start/middle/end 不改变数据参考顺序。",
+      "details": "1. 默认 label 为规范 seq_id；自定义文字通过 aes(label=...)，不会猜 description/name 等列。\n\n2. data=NULL 和函数式 data 从已解析参考取数据；inherit.aes 默认 TRUE，观察表特有的全局映射若在参考中不存在则报错。\n\n3. 参考窗口有多个实例时每个实例单独标注；可用包含 instance_id 的明确子集选择目标，不把实例 ID 写回 seq_id。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n5. center 是支持坐标的明确锚点；普通 start/middle/end 不改变数据参考顺序。",
       "errors": "- 没有已解析参考。\n\n- center 在无唯一参考中心的 Coord 中使用；center 与非 identity Position 或 repel 排版组合。",
       "roles": [
-        "要显示的文字；默认 accver。",
+        "要显示的文字；默认 seq_id。",
         "文字视觉属性；显式 angle 优先于自动方向。"
       ],
       "example_setup": ""
@@ -789,7 +793,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 accver、完整 length、sequence_unit 或 topology。 本函数只能消费参考，不能成为新的参考声明入口；局部表可增加 label 元数据，但须按 accver 明确匹配。"
+          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、seq_unit 或 topology。 本函数只能消费参考，不能成为新的参考声明入口；局部表可增加 label 元数据，但须按 seq_id 明确匹配。"
         },
         {
           "format": "identity",
@@ -821,10 +825,10 @@
         }
       ],
       "value": "一个参考文字层；不生成、推断或修改参考数据。",
-      "details": "1. 默认 label 为规范 accver；自定义文字通过 aes(label=...)，不会猜 description/name 等列。\n\n2. data=NULL 和函数式 data 从已解析参考取数据；inherit.aes 默认 TRUE，观察表特有的全局映射若在参考中不存在则报错。\n\n3. 参考窗口有多个实例时每个实例单独标注；可用包含 instance_id 的明确子集选择目标，不把实例 ID 写回 accver。\n\n4. 严格展开为 geom_seq_label(anchor=\"center\", position=\"identity\", label_layout=layout_label_fixed(orientation=\"horizontal\"), ...)；anchor 固定为 center，其他公开样式可覆盖。\n\n5. 仅支持当前规范中每面板一个参考的 Circular；多参考 Chord、Radial、线性与 Dotplot 无唯一“序列中心”时明确拒绝。",
+      "details": "1. 默认 label 为规范 seq_id；自定义文字通过 aes(label=...)，不会猜 description/name 等列。\n\n2. data=NULL 和函数式 data 从已解析参考取数据；inherit.aes 默认 TRUE，观察表特有的全局映射若在参考中不存在则报错。\n\n3. 参考窗口有多个实例时每个实例单独标注；可用包含 instance_id 的明确子集选择目标，不把实例 ID 写回 seq_id。\n\n4. 严格展开为 geom_seq_label(anchor=\"center\", position=\"identity\", label_layout=layout_label_fixed(orientation=\"horizontal\"), ...)；anchor 固定为 center，其他公开样式可覆盖。\n\n5. 仅支持当前规范中每面板一个参考的 Circular；多参考 Chord、Radial、线性与 Dotplot 无唯一“序列中心”时明确拒绝。",
       "errors": "- 没有已解析参考。\n\n- center 在无唯一参考中心的 Coord 中使用；center 与非 identity Position 或 repel 排版组合。",
       "roles": [
-        "要显示的文字；默认 accver。",
+        "要显示的文字；默认 seq_id。",
         "文字视觉属性；显式 angle 优先于自动方向。"
       ],
       "example_setup": ""
@@ -843,7 +847,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 accver、完整 length、sequence_unit 或 topology。 此处数据仅选择参考或 instance_id；断点来自 Layout 的窗口边界，不从任意 start/end 列重新建立。"
+          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、seq_unit 或 topology。 此处数据仅选择参考或 instance_id；断点来自 Layout 的窗口边界，不从任意 start/end 列重新建立。"
         },
         {
           "format": "character(1)",
@@ -1619,7 +1623,7 @@
     },
     "geom_link_line": {
       "title": "连接两个位置",
-      "intro": "绘制两个位置之间的连接。每条记录用 `qaccver` 和 `qpos` 指定查询端，用 `saccver` 和 `spos` 指定目标端。坐标系和路由共同决定两端的连接方式。",
+      "intro": "绘制两个位置之间的连接。每条记录用 `seq_id` 和 `pos` 指定查询端，用 `seq_id2` 和 `pos2` 指定目标端。坐标系和路由共同决定两端的连接方式。",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -1635,7 +1639,7 @@
         },
         {
           "format": "Stat / character",
-          "description": "只能使用明确输出 qaccver/qpos/saccver/spos 的点关系 Stat。"
+          "description": "只能使用明确输出 seq_id/pos/seq_id2/pos2 的点关系 Stat。"
         },
         {
           "format": "相容 Position 或省略",
@@ -1672,7 +1676,7 @@
       ],
       "value": "一个点连接层；每条路径保留两端源点与 link_id。",
       "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。连接已登记的 Grid 单元格时，线端落在朝向另一端的色块边缘。\n\n在 `coord_grid()` 中用 `\"straight\"` 或 `\"curve\"` 连接不同行单元格的相向边缘。相邻行之间的空隙不足时会自动留出连线空间。`space = \"source\"` 使用原始序列位置，`space = \"column\"` 使用原始列号。两个端点都必须在单个面板的同一换行块内可见。使用恒等 Stat 和 Position。行内配对用 `route = \"arc\"`，两端仍须指定行 ID。每条记录独立绘制，弧线可以相交。\n\n查询端相同且样式相容的连接可以共用一段走廊，各条来源记录仍独立。单序列圆图在其唯一参考上使用适用的行内路由。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，须指定 `space = \"source\"` 或 `\"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 |",
-      "errors": "- 缺少 qpos/spos；仅提供 HSP 区间却未选择点代表。\n\n- 未知端点参考或位置超界；不兼容 Stat/Position/route。\n\n网格弧线只能连接同一行、同一换行区块中的两个可见端点。\n\n跨行连接的端点若缺失、被行列筛选隐藏、落在坐标范围外或分处不同换行块，都会报错。",
+      "errors": "- 缺少 pos/pos2；仅提供 HSP 区间却未选择点代表。\n\n- 未知端点参考或位置超界；不兼容 Stat/Position/route。\n\n网格弧线只能连接同一行、同一换行区块中的两个可见端点。\n\n跨行连接的端点若缺失、被行列筛选隐藏、落在坐标范围外或分处不同换行块，都会报错。",
       "roles": [
         "查询端和目标端参考标识。Grid 中填写显示行 ID。弧线两端相同，跨行直线或曲线两端不同。",
         "从 1 开始的查询端和目标端位置。Grid 中由 `space` 指定坐标空间。",
@@ -1759,7 +1763,7 @@
         }
       ],
       "value": "一个区间关系层，含真实来源前沿、可选统计成员与绘制路径；样式不改变区间端点。",
-      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n5. solid 的 fill 不自动取 pident。endpoint 两个颜色角色分别对应 q/s 端；共域可用普通 scale_fill_* 的 aesthetics=c(\"fill_from\",\"fill_to\")，需要独立域时显式指定。\n\n6. tip 是绘制装饰，不产生新的源残基或真实比对端点；导出把它与来源前沿分别标记。\n\n7. 聚合关系的导出必须保留来源成员与聚合性质；一个宽带不能被错误解释为整个带内每个碱基均已比对。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n连带间隙和轮廓避障只改变绘制前沿，源区间保留原值。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。\n\n在单个 Grid 面板中须指定 `space`，并用 `qaccver` 和 `saccver` 指定两条不同的显示行。连带两端各延伸至区间首末单元格的外缘，中间的比对空位计入宽度。两个完整区间必须各自占据连续的列，且处于同一换行块。支持倒序显示。使用恒等 Stat 和 Position，并选择直线或曲线。相邻且有连带的行会预留绘图空间，端点间距由 `gap` 控制。\n\n在 Fusion 中将连带加到组合上，Grid 面板须登记原始位置。完整源区间须对应同一换行块内的一条显示行。连带在单元格朝向另一面板的边缘接合，中间空位仍计入宽度。",
+      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n5. solid 的 fill 不自动取 identity_pct。endpoint 两个颜色角色分别对应 q/s 端；共域可用普通 scale_fill_* 的 aesthetics=c(\"fill_from\",\"fill_to\")，需要独立域时显式指定。\n\n6. tip 是绘制装饰，不产生新的源残基或真实比对端点；导出把它与来源前沿分别标记。\n\n7. 聚合关系的导出必须保留来源成员与聚合性质；一个宽带不能被错误解释为整个带内每个碱基均已比对。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n连带间隙和轮廓避障只改变绘制前沿，源区间保留原值。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。\n\n在单个 Grid 面板中须指定 `space`，并用 `seq_id` 和 `seq_id2` 指定两条不同的显示行。连带两端各延伸至区间首末单元格的外缘，中间的比对空位计入宽度。两个完整区间必须各自占据连续的列，且处于同一换行块。支持倒序显示。使用恒等 Stat 和 Position，并选择直线或曲线。相邻且有连带的行会预留绘图空间，端点间距由 `gap` 控制。\n\n在 Fusion 中将连带加到组合上，Grid 面板须登记原始位置。完整源区间须对应同一换行块内的一条显示行。连带在单元格朝向另一面板的边缘接合，中间空位仍计入宽度。",
       "errors": "- 缺失或无效区间前沿/来源单位。\n\n- 同时使用 solid fill 与 endpoint 通道；未定义端点颜色域。\n\n- tip_length 在 tip=\"none\" 时显式给定；不兼容路由参数或统计输出。\n\n若行、区间单元格或其外缘不可见，或某个区间及两端连接跨越换行块，Grid 会报错。Grid 路由仅支持普通直线或曲线，未开放共享走廊、显式 bulge、轮廓避障和装饰尖端。",
       "roles": [
         "两端参考与一基闭区间，源身份和完整前沿必须保留。",
@@ -1847,7 +1851,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "每行给出一次观测，包含 `qaccver`、`qpos`、`saccver` 和 `spos`。也可传入返回这些列的函数。"
+          "description": "每行给出一次观测，包含 `seq_id`、`pos`、`seq_id2` 和 `pos2`。也可传入返回这些列的函数。"
         },
         {
           "format": "identity",
@@ -1902,7 +1906,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "传入一个数据框，或一个接收参考表、返回数据框的函数。默认的 `NULL` 没有提供任何观测，绘图时须显式传表。每行给出参考名 `accver`、从 1 起算的位置 `pos`、实际字母 `letter` 及 `alphabet`（DNA、RNA 或 AA）。只需标记某些位置时，提供相应的行即可。",
+          "description": "传入一个数据框，或一个接收参考表、返回数据框的函数。默认的 `NULL` 没有提供任何观测，绘图时须显式传表。每行给出参考名 `seq_id`、从 1 起算的位置 `pos`、实际字母 `letter` 及 `alphabet`（DNA、RNA 或 AA）。只需标记某些位置时，提供相应的行即可。",
           "in_prose": [
             "format",
             "default"
@@ -1983,7 +1987,7 @@
       "details": "每个字母都沿相应参考序列定位到其来源位置，在各个可见副本上显示。可只提供需要展示的位置，或以可选的 `instance_id` 指定某个显示副本。",
       "errors": "对每个位置及其显示副本提供一个实际字母。五种具有骨架的坐标系均能定位这些字母。比对点图的两条轴需要各自的位置。",
       "roles": [
-        "由当前坐标系将 `accver` 和 `pos` 投影到序列骨架。",
+        "由当前坐标系将 `seq_id` 和 `pos` 投影到序列骨架。",
         "来自 `letter` 的实际字符。",
         "色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
@@ -2013,7 +2017,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "传入一个数据框，或一个接收参考表、返回数据框的函数。默认的 `NULL` 没有提供任何观测，绘图时须显式传表。每行给出参考名 `accver`、从 1 起算的位置 `pos`、实际字母 `letter` 及 `alphabet`（DNA、RNA 或 AA）。只需标记某些位置时，提供相应的行即可。",
+          "description": "传入一个数据框，或一个接收参考表、返回数据框的函数。默认的 `NULL` 没有提供任何观测，绘图时须显式传表。每行给出参考名 `seq_id`、从 1 起算的位置 `pos`、实际字母 `letter` 及 `alphabet`（DNA、RNA 或 AA）。只需标记某些位置时，提供相应的行即可。",
           "in_prose": [
             "format",
             "default"
@@ -2086,7 +2090,7 @@
       "details": "每个字母都沿相应参考序列定位到其来源位置，在各个可见副本上显示。可只提供需要展示的位置，或以可选的 `instance_id` 指定某个显示副本。",
       "errors": "对每个位置及其显示副本提供一个实际字母。五种具有骨架的坐标系均能定位这些字母。比对点图的两条轴需要各自的位置。",
       "roles": [
-        "由当前坐标系将 `accver` 和 `pos` 投影到序列骨架。",
+        "由当前坐标系将 `seq_id` 和 `pos` 投影到序列骨架。",
         "来自 `letter` 的实际字符。",
         "色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
@@ -2109,7 +2113,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "传入一个数据框，或一个接收参考表、返回数据框的函数。默认的 `NULL` 没有提供任何观测，绘图时须显式传表。每行给出参考名 `accver`、从 1 起算的位置 `pos`、实际字母 `letter` 及 `alphabet`（DNA、RNA 或 AA）。只需标记某些位置时，提供相应的行即可。",
+          "description": "传入一个数据框，或一个接收参考表、返回数据框的函数。默认的 `NULL` 没有提供任何观测，绘图时须显式传表。每行给出参考名 `seq_id`、从 1 起算的位置 `pos`、实际字母 `letter` 及 `alphabet`（DNA、RNA 或 AA）。只需标记某些位置时，提供相应的行即可。",
           "in_prose": [
             "format",
             "default"
@@ -2175,7 +2179,7 @@
       "details": "这是 `geom_residue(representation = \"tile\")` 的简写。色块沿骨架排列，在弯曲路径上呈弧段。填色默认映射到观测字母。可只提供需要显示的位置，或使用 `instance_id` 指定一个显示副本。",
       "errors": "对每个位置及其显示副本提供一个实际字母。五种具有骨架的坐标系均能定位这些字母。比对点图的两条轴需要各自的位置。",
       "roles": [
-        "由当前坐标系将 `accver` 和 `pos` 投影到序列骨架。",
+        "由当前坐标系将 `seq_id` 和 `pos` 投影到序列骨架。",
         "来自 `letter` 的实际字符。",
         "色块默认按字母使用 ggplot2 离散配色。可指定填色值或添加填色标度。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
@@ -2185,7 +2189,7 @@
     },
     "geom_grid": {
       "title": "绘制比对字符网格",
-      "intro": "把比对对象交给 `ggchord()`，加上这一层即可逐列比较各记录中的字母和空位。指定参考行后更容易读出差异。",
+      "intro": "为 `ggchord(grid = cells)` 添加字符。空位保留列号，不占用来源位置。",
       "arguments": [
         {
           "format": "aes / NULL",
@@ -2196,8 +2200,8 @@
           ]
         },
         {
-          "format": "比对对象 / 数据框 / 函数 / NULL",
-          "description": "默认使用主图的比对，也可传入紧凑比对对象、显式单元表或返回图层数据的函数。"
+          "format": "data.frame / function / NULL",
+          "description": "使用登记的单元表、与其一致的子集，或返回相符单元的函数。"
         },
         {
           "format": "character(1)",
@@ -2278,7 +2282,7 @@
       "details": "用 layout_grid() 换行，用 scale_seq_discrete() 设置列刻度标签。\n\n添加 [geom_consensus()](geom_consensus.html) 可显示共识行，添加 [geom_logo()](geom_logo.html) 可显示每列标准字符的分布。",
       "errors": "请传入已比对的字符表。若只有单条参考上的位置及相应字母，可使用骨架残基图层。换行宽度在 `coord_grid()` 中指定。",
       "roles": [
-        "比对列与序列行分别来自 `col` 和 `accver`。",
+        "比对列与序列行分别来自 `column` 和 `seq_id`。",
         "来自 `letter` 的实际字符。",
         "色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
         "色块边框的颜色和线宽。只要绘制了色块就会使用这两项，包括用色块替代放不下的字母。",
@@ -2297,7 +2301,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 accver、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 accver/start/end，不使用 y。"
+          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
         },
         {
           "format": "character(1)",
@@ -2363,7 +2367,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 accver、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 accver/start/end，不使用 y。"
+          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
         },
         {
           "format": "Stat / character",
@@ -2424,7 +2428,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 accver、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 accver/start/end，不使用 y。"
+          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
         },
         {
           "format": "Stat / character",
@@ -2485,7 +2489,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 accver、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 accver/start/end，不使用 y。"
+          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
         },
         {
           "format": "Stat / character",
@@ -2546,7 +2550,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 accver、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 accver/start/end，不使用 y。"
+          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
         },
         {
           "format": "Stat / character",
@@ -2607,7 +2611,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 accver、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 accver/start/end，不使用 y。"
+          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
         },
         {
           "format": "Stat / character",
@@ -2668,7 +2672,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 accver、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 accver/start/end，不使用 y。"
+          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
         },
         {
           "format": "Stat / character",
@@ -2729,7 +2733,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 accver、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 accver/start/end，不使用 y。"
+          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
         },
         {
           "format": "Stat / character",
@@ -2790,7 +2794,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 accver、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 accver/start/end，不使用 y。"
+          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
         },
         {
           "format": "Stat / character",
@@ -2851,7 +2855,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 accver、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 accver/start/end，不使用 y。"
+          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
         },
         {
           "format": "Stat / character",
@@ -2905,7 +2909,7 @@
         },
         {
           "format": "character(1) / NULL",
-          "description": "目标 accver。仅有一个可比较参考时 NULL 自动选择；多参考且比例不同则必须指定。"
+          "description": "目标 seq_id。仅有一个可比较参考时 NULL 自动选择；多参考且比例不同则必须指定。"
         },
         {
           "format": "character(1) / NULL",
@@ -3066,7 +3070,7 @@
         },
         {
           "format": "data.frame / NULL",
-          "description": "明确窗口表，必需accver/start/end，window_id可省略后确定性生成。端点为1基闭区间正整数，ID唯一；窗口可以重叠，各自独立统计。"
+          "description": "明确窗口表，必需seq_id/start/end，window_id可省略后确定性生成。端点为1基闭区间正整数，ID唯一；窗口可以重叠，各自独立统计。"
         },
         {
           "format": "character",
@@ -3098,7 +3102,7 @@
         }
       ],
       "value": "一个同时声明Coverage Stat和所选Track Geom的图层；statistics阶段可导出每个窗口及其来源成员。",
-      "details": "1. 输出包含accver、window_id、window_start/window_end、denominator、covered、depth_sum、coverage、mean_depth、n_interval和source_members。covered为区间并集长度；depth_sum为各覆盖区间相交长度之和；coverage=covered/denominator，mean_depth=depth_sum/denominator。两者分别记录measure元数据，不能因都无量纲而混为同一量。 同时提供规范几何角色：x=(window_start+window_end)/2、start=window_start、end=window_end、width=denominator（源单位）；窗口元数据仍保留。\n\n2. 数值型 Track 的默认 y=after_stat(coverage)，不默认映射 fill；可显式 aes(y=after_stat(mean_depth))。点/线/列等数值几何使用计算后的 x；用于 track_interval 时使用 start/end，既不生成默认 y 映射，也不训练 y，颜色必须显式映射计算变量。\n\n3. 源位置保持线性bp/aa。分母由真实窗口长度确定；显示变换、Coord、Layout windows或重复显示都不重算它。计算后的y只通过相应Scale变换一次。\n\n4. group使用aes(group=...)；未明确group时沿用ggplot离散映射分组。每个有观察数据的参考×组产生窗口序列，其中无命中的窗口为0；不凭空构造未观察过的样本组。无分组且未观察到任何区间的已声明参考仍输出其窗口的0覆盖。\n\n5. 复合segments逐真实片段参与覆盖：covered按片段并集合并，depth_sum保留不同来源记录重叠；同一实体内部重叠片段先去重复，避免一条记录重复计数。\n\n6. stat_coverage(geom=\"track_col\")默认identity；geom_track_col(stat=\"coverage\")仍继承col的stack默认。比较两个入口时需显式使用相同最终Position。",
+      "details": "1. 输出包含seq_id、window_id、window_start/window_end、denominator、covered、depth_sum、coverage、mean_depth、n_interval和source_members。covered为区间并集长度；depth_sum为各覆盖区间相交长度之和；coverage=covered/denominator，mean_depth=depth_sum/denominator。两者分别记录measure元数据，不能因都无量纲而混为同一量。 同时提供规范几何角色：x=(window_start+window_end)/2、start=window_start、end=window_end、width=denominator（源单位）；窗口元数据仍保留。\n\n2. 数值型 Track 的默认 y=after_stat(coverage)，不默认映射 fill；可显式 aes(y=after_stat(mean_depth))。点/线/列等数值几何使用计算后的 x；用于 track_interval 时使用 start/end，既不生成默认 y 映射，也不训练 y，颜色必须显式映射计算变量。\n\n3. 源位置保持线性bp/aa。分母由真实窗口长度确定；显示变换、Coord、Layout windows或重复显示都不重算它。计算后的y只通过相应Scale变换一次。\n\n4. group使用aes(group=...)；未明确group时沿用ggplot离散映射分组。每个有观察数据的参考×组产生窗口序列，其中无命中的窗口为0；不凭空构造未观察过的样本组。无分组且未观察到任何区间的已声明参考仍输出其窗口的0覆盖。\n\n5. 复合segments逐真实片段参与覆盖：covered按片段并集合并，depth_sum保留不同来源记录重叠；同一实体内部重叠片段先去重复，避免一条记录重复计数。\n\n6. stat_coverage(geom=\"track_col\")默认identity；geom_track_col(stat=\"coverage\")仍继承col的stack默认。比较两个入口时需显式使用相同最终Position。",
       "errors": "- binwidth/windows同时给出或同时缺失。\n\n- 参考长度/计数端点非正整数、窗口越界或重复ID。\n\n- 单位不一致、缺少source关系、bounds非法。\n\n- 将coverage与mean_depth强行放入同一已知度量的轨道域。",
       "roles": [
         "统计前必须存在；start/end可以显式映射，但不能使用after_stat表达式。",
@@ -3162,7 +3166,7 @@
         }
       ],
       "value": "一个区间关系统计图层；统计输出为聚合或保留原记录的规范link表，带source_members、n_members与sum_weight。",
-      "details": "1. 两端中点分别确定q/s网格。必须按qaccver/saccver、两端方向证据、分面及显式group分区；冲突方向不合并。q/s身份不互换。\n\n2. aes(weight=...)提供有限非负权重，未映射时每行1；aes(group=...)继续分组。weight影响sum_weight，不改变min_bundle的原记录数量阈值，也不自动映射透明度/宽度。\n\n3. 输出q/s区间为来源成员的包围范围，明确标记aggregated；包围长度不等于真实比对并集或重比对长度。n_members低于阈值的原行保留其自身来源。\n\n4. 不会默认生成平均pident，不能把汇总后的包围范围冒充原始HSP。只在组内完全一致的非坐标字段可以确定性保留；其余信息通过source_members追溯。\n\n5. 数据层bundle_ggchord_links()与本Stat采用相同分箱/分组/权重合同；区别在于前者直接返回表，本入口将结果交给Geom。",
+      "details": "1. 两端中点分别确定q/s网格。必须按seq_id/seq_id2、两端方向证据、分面及显式group分区；冲突方向不合并。q/s身份不互换。\n\n2. aes(weight=...)提供有限非负权重，未映射时每行1；aes(group=...)继续分组。weight影响sum_weight，不改变min_bundle的原记录数量阈值，也不自动映射透明度/宽度。\n\n3. 输出q/s区间为来源成员的包围范围，明确标记aggregated；包围长度不等于真实比对并集或重比对长度。n_members低于阈值的原行保留其自身来源。\n\n4. 不会默认生成平均identity_pct，不能把汇总后的包围范围冒充原始HSP。只在组内完全一致的非坐标字段可以确定性保留；其余信息通过source_members追溯。\n\n5. 数据层bundle_ggchord_links()与本Stat采用相同分箱/分组/权重合同；区别在于前者直接返回表，本入口将结果交给Geom。",
       "errors": "- bins不是正整数或命名不是q/s。\n\n- min_bundle小于2、权重负/无穷、参考或方向身份不明确。\n\n- 选择只接收点端点的Geom，要求Stat隐式取中点。",
       "roles": [
         "统计前可显式映射；不从visual变量推断端点。",
@@ -3230,7 +3234,7 @@
         }
       ],
       "value": "保留原关系行的统计图层；统计输出附加q_bin/s_bin、bin_weight、bin_area、density_raw、density、normalization与来源成员信息。",
-      "details": "1. bin_weight为格内非负weight之和，未映射weight时每行1；bin_area为q格源长度乘s格源长度。density_raw=bin_weight/bin_area，单位记录为weight/(q_unit×s_unit)。这是中点位置密度，不是HSP覆盖面积比例。\n\n2. normalization=\"pair_max\"只生成相对分数，density_raw仍保留。不同序列对的相对分数不可被解释为绝对密度相同；标题和导出metadata应记录normalization。\n\n3. 不默认把density映射到fill/alpha；用户必须显式写aes(fill=after_stat(density))等。原有pident列不会触发配色。\n\n4. 分组使用aes(group)，必要的q/s参考、方向证据和facet分区不合并。统计产生的新变量不能覆盖来源中同名且不同意义的列，存在命名冲突应明确报告。\n\n统计表还记录原始密度单位 density_unit。两个分箱字段可在 after_stat() 中引用。",
+      "details": "1. bin_weight为格内非负weight之和，未映射weight时每行1；bin_area为q格源长度乘s格源长度。density_raw=bin_weight/bin_area，单位记录为weight/(q_unit×s_unit)。这是中点位置密度，不是HSP覆盖面积比例。\n\n2. normalization=\"pair_max\"只生成相对分数，density_raw仍保留。不同序列对的相对分数不可被解释为绝对密度相同；标题和导出metadata应记录normalization。\n\n3. 不默认把density映射到fill/alpha；用户必须显式写aes(fill=after_stat(density))等。原有identity_pct列不会触发配色。\n\n4. 分组使用aes(group)，必要的q/s参考、方向证据和facet分区不合并。统计产生的新变量不能覆盖来源中同名且不同意义的列，存在命名冲突应明确报告。\n\n统计表还记录原始密度单位 density_unit。两个分箱字段可在 after_stat() 中引用。",
       "errors": "- 未知normalization、无效bins/weight、参考长度或单位缺失。\n\n- 同名统计变量冲突而无法保留来源含义。\n\n- 不兼容Geom或期望输出自动删除低密度记录。",
       "roles": [
         "原端点保持，不产生聚合包围区间。",
@@ -3493,7 +3497,7 @@
         },
         {
           "format": "具名字符向量 / NULL",
-          "description": "规范角色名到输入列名的对应，例如 c(accver=\"chrom\", length=\"size\")。NULL 使用规范字段。重复目标、未知角色及不存在的输入列报错；不是 aes()。"
+          "description": "规范角色名到输入列名的对应，例如 c(seq_id=\"chrom\", length=\"size\")。NULL 使用规范字段。重复目标、未知角色及不存在的输入列报错；不是 aes()。"
         },
         {
           "format": "具名数值向量 / NULL",
@@ -3510,13 +3514,17 @@
         {
           "format": "character / NULL",
           "description": "linear/circular，可按参考命名。NULL 保留输入拓扑，缺失时标为 linear 并在报告记录默认来源；绘图 Coord 不改变生物学拓扑。"
+        },
+        {
+          "format": "character",
+          "description": "原始字符串须指定 `DNA`、`RNA` 或 `AA`，辅助函数会检查字母并计算完整长度。"
         }
       ],
-      "value": "规范 data.frame，至少含 accver、length、sequence_unit、topology；保留可对应的元数据及统一转换 provenance，可用 data_report() 查询。",
-      "details": "1. accver 为稳定字符串；同名多条参考必须先由用户消歧，函数不自动加前缀。length 必须为正、有限且精确可表示的整数量。\n\n2. 支持的 S4/序列对象只使用其公开、完整的序列字典；只有片段范围、无完整长度时要求 lengths。转换不会把显示窗口的长度伪装成原始完整长度。",
+      "value": "规范 data.frame，至少含 seq_id、length、seq_unit、topology；保留可对应的元数据及统一转换 provenance，可用 data_report() 查询。",
+      "details": "1. seq_id 为稳定字符串；同名多条参考必须先由用户消歧，函数不自动加前缀。length 必须为正、有限且精确可表示的整数量。\n\n2. 支持的 S4/序列对象只使用其公开、完整的序列字典；只有片段范围、无完整长度时要求 lengths。转换不会把显示窗口的长度伪装成原始完整长度。",
       "errors": "- 参考 ID 重复、长度非正/缺失、单位冲突或只有区间端点且未给完整长度。",
       "roles": [],
-      "example_setup": "输入列名为 chrom 和 size。转换后，可在 accver 和 length 两列中找到原先的两个标识和长度，单位为 bp。"
+      "example_setup": "输入列名为 chrom 和 size。转换后，可在 seq_id 和 length 两列中找到原先的两个标识和长度，单位为 bp。"
     },
     "as_ggchord_feature": {
       "title": "规范化注释位置",
@@ -3528,7 +3536,7 @@
         },
         {
           "format": "具名字符向量 / NULL",
-          "description": "规范角色名到输入列名的对应，例如 c(accver=\"chrom\",start=\"begin\")。NULL 使用规范字段。重复目标、未知角色及不存在的输入列报错；不是 aes()。"
+          "description": "规范角色名到输入列名的对应，例如 c(seq_id=\"chrom\",start=\"begin\")。NULL 使用规范字段。重复目标、未知角色及不存在的输入列报错；不是 aes()。"
         },
         {
           "format": "character / NULL",
@@ -3539,7 +3547,7 @@
           "description": "闭区间用 `\"interval\"`，残基位点用 `\"site\"`，带残基锚点的残基间切口用 `\"cut\"`。`\"auto\"` 只接受能唯一判断位置类型的表。"
         }
       ],
-      "value": "注释数据框，包含 `accver`、`location_kind`、相应的坐标及可用的链向和元数据。通过 `data_report()` 检查实体、分段和原始行来源。",
+      "value": "注释数据框，包含 `seq_id`、`location_kind`、相应的坐标及可用的链向和元数据。通过 `data_report()` 检查实体、分段和原始行来源。",
       "details": "区间使用从 1 开始且包含两端的 `start`、`end`，并可含多个分段。位点用从 1 开始的 `pos`。切口保留 `pos` 残基锚点，`cut_top` 和 `cut_bottom` 则记录 0 到所声明参考长度之间的残基间边界。可按记录类型提供稳定的 `entity_id`、`feature_id` 或 `site_id`。 一条切口记录可以缺失一个或两个边界。`cut_status` 字段记录已知边界的状态。",
       "errors": "- 字段缺失、非有限坐标、分段与父区间矛盾，或无证据却要求恢复未知链向。",
       "roles": [],
@@ -3555,18 +3563,18 @@
         },
         {
           "format": "具名字符向量 / NULL",
-          "description": "规范角色名到输入列名的对应，例如 c(accver=\"chrom\",start=\"begin\")。NULL 使用规范字段。重复目标、未知角色及不存在的输入列报错；不是 aes()。"
+          "description": "规范角色名到输入列名的对应，例如 c(seq_id=\"chrom\",start=\"begin\")。NULL 使用规范字段。重复目标、未知角色及不存在的输入列报错；不是 aes()。"
         },
         {
           "format": "character",
-          "description": "interval 要求 qaccver/qstart/qend/saccver/sstart/send；point 要求 qaccver/qpos/saccver/spos。选项不同不能自动互换。"
+          "description": "interval 要求 seq_id/start/end/seq_id2/start2/end2；point 要求 seq_id/pos/seq_id2/pos2。选项不同不能自动互换。"
         },
         {
           "format": "character / NULL",
           "description": "可明确声明 bp 或 aa；NULL 保留输入的单位声明，缺少时保持未声明直到与权威参考绑定。已有声明与参数冲突时报错，不执行 bp/aa 换算。"
         }
       ],
-      "value": "规范 link data.frame，带所选 kind 的必需列和来源；存在的 pident、score、原始端点等按原含义保留，不创造不存在的统计量。",
+      "value": "规范 link data.frame，带所选 kind 的必需列和来源；存在的 identity_pct、score、原始端点等按原含义保留，不创造不存在的统计量。",
       "details": "成对位点选 `kind = \"point\"`，成对区间选 `\"interval\"`。区间转换将输入端点保存在 `source_*` 列，返回按升序排列的边界。绘制点图线段时须提供观测链向或相对方向证据。",
       "errors": "- 必需的两端角色缺失、ID/单位矛盾，或方向信息在标准化中无法无损保存。",
       "roles": [],
@@ -3578,7 +3586,7 @@
       "arguments": [
         {
           "format": "具名字符 / 表 / Biostrings 对象",
-          "description": "具名向量、含 `accver` 与 `sequence` 的表，或 Biostrings 有类型的 DNA/RNA/AA StringSet 与 MultipleAlignment。"
+          "description": "具名向量、含 `row_id` 与 `sequence` 的表，或 Biostrings 有类型的 DNA/RNA/AA StringSet 与 MultipleAlignment。"
         },
         {
           "format": "字符 / NULL",
@@ -3586,11 +3594,15 @@
         },
         {
           "format": "data.frame / NULL",
-          "description": "按唯一、非缺失 accver 匹配显示行的表，必需 accver、source_accver、首个非 gap 的 start、strand；不能依赖行顺序。可另给完整 source_length 或完整前向 sequence 进行范围/字符核验。NULL 只定义当前未加 gap 片段从 1 开始的局部坐标。"
+          "description": "按唯一、非缺失 row_id 匹配显示行的表，必需 row_id、seq_id、首个非 gap 的 start、strand；不能依赖行顺序。可另给完整 source_length 或完整前向 sequence 进行范围/字符核验。NULL 只定义当前未加 gap 片段从 1 开始的局部坐标。"
         },
         {
           "format": "logical",
           "description": "是否允许源位置按完整 source_length 跨原点；TRUE 必须提供完整长度且不能超过一周。不由圆形绘图坐标触发。"
+        },
+        {
+          "format": "character",
+          "description": "标识一份比对的非空字符串。多份独立比对须使用不同标识。"
         }
       ],
       "value": "一个紧凑的 `ggchord_alignment` 对象，每条记录保留一行带空位的字符及其来源映射。",
@@ -3610,7 +3622,7 @@
       ],
       "roles": [],
       "value": "记录比对行名、原始列、字母、空位状态以及来源位置的数据框。",
-      "details": "`col` 计算比对列，包含空位。`pos` 沿原始序列计数，空位没有来源位置。截窗后两种地址都会保留。",
+      "details": "`column` 计算比对列，包含空位。`pos` 沿原始序列计数，空位没有来源位置。截窗后两种地址都会保留。",
       "errors": "请传入已准备好的比对对象。",
       "example_setup": "A 的选定窗口中间是空位。可以对照原始列号和缺失的来源位置。"
     },
@@ -3651,7 +3663,7 @@
       "arguments": [
         {
           "format": "data.frame",
-          "description": "权威参考表，含唯一 accver、完整正长度 length 和 sequence_unit。长度不能由所选记录的最大端点代替。"
+          "description": "权威参考表，含唯一 seq_id、完整正长度 length 和 seq_unit。长度不能由所选记录的最大端点代替。"
         },
         {
           "format": "data.frame",
@@ -3740,11 +3752,11 @@
         },
         {
           "format": "numeric / NULL",
-          "description": "比对一致性百分比 `pident` 的含端点下限。"
+          "description": "比对一致性百分比 `identity_pct` 的含端点下限。"
         },
         {
           "format": "numeric / NULL",
-          "description": "比对一致性百分比 `pident` 的含端点上限。"
+          "description": "比对一致性百分比 `identity_pct` 的含端点上限。"
         },
         {
           "format": "numeric / NULL",
@@ -3760,11 +3772,11 @@
         },
         {
           "format": "numeric / NULL",
-          "description": "查询端覆盖百分比下限。有 `qcovs` 列时使用该列，否则用含端点的查询跨度除以 `qlen` 再乘 100。"
+          "description": "查询端覆盖百分比下限。有 `qcovs` 列时使用该列，否则用含端点的查询跨度除以 `ref_length` 再乘 100。"
         },
         {
           "format": "numeric / NULL",
-          "description": "目标端覆盖百分比下限，按含端点的目标跨度除以 `slen` 再乘 100。"
+          "description": "目标端覆盖百分比下限，按含端点的目标跨度除以 `ref_length2` 再乘 100。"
         },
         {
           "format": "data.frame / NULL",
@@ -3772,7 +3784,7 @@
         },
         {
           "format": "logical",
-          "description": "TRUE 显式删除 qaccver==saccver；默认保留自连接，是否支持其几何由图层能力决定。"
+          "description": "TRUE 显式删除 seq_id==seq_id2；默认保留自连接，是否支持其几何由图层能力决定。"
         },
         {
           "format": "character / NULL",
@@ -3803,7 +3815,7 @@
         },
         {
           "format": "character",
-          "description": "first 保留输入首条；best_pident 需 pident，longest 需明确来源 alignment length。并列使用原输入顺序。"
+          "description": "first 保留输入首条；best_pident 需 identity_pct，longest 需明确来源 alignment length。并列使用原输入顺序。"
         },
         {
           "format": "numeric",
@@ -3830,7 +3842,7 @@
         },
         {
           "format": "numeric / NULL",
-          "description": "可选的来源 identity 最大百分比差。NULL 不按 identity 限制；提供时必须有 pident。"
+          "description": "可选的来源 identity 最大百分比差。NULL 不按 identity 限制；提供时必须有 identity_pct。"
         },
         {
           "format": "character / NULL",
@@ -3861,7 +3873,7 @@
         },
         {
           "format": "data.frame",
-          "description": "权威参考表，含唯一 accver、完整正长度 length 和 sequence_unit。长度不能由所选记录的最大端点代替。"
+          "description": "权威参考表，含唯一 seq_id、完整正长度 length 和 seq_unit。长度不能由所选记录的最大端点代替。"
         },
         {
           "format": "integer",
@@ -3873,14 +3885,14 @@
         },
         {
           "format": "character / NULL",
-          "description": "明确的数值权重列名；NULL 每条权重为 1。所有权重必须有限、非负；不默认使用 pident。"
+          "description": "明确的数值权重列名；NULL 每条权重为 1。所有权重必须有限、非负；不默认使用 identity_pct。"
         },
         {
           "format": "character / NULL",
           "description": "附加数据分组字段；两端参考、两端方向证据始终分开。"
         }
       ],
-      "value": "规范 link data.frame，含 source_members、n_members、sum_weight、is_summary 与必要端点；原统计随成员保存在报告，不自动生成平均 pident。",
+      "value": "规范 link data.frame，含 source_members、n_members、sum_weight、is_summary 与必要端点；原统计随成员保存在报告，不自动生成平均 identity_pct。",
       "details": "按参考配对、方向、可选分组列和两轴的区间中点分箱。方向已知且行数达到 `min_bundle` 的格子生成汇总范围。其余输入逐行保留，其中可以包括此前生成的汇总。",
       "errors": "",
       "roles": [],
@@ -3892,7 +3904,7 @@
       "arguments": [
         {
           "format": "data.frame",
-          "description": "含 feature_id/accver/start/end 的特征锚点；可有 strand/segments。"
+          "description": "含 feature_id/seq_id/start/end 的特征锚点；可有 strand/segments。"
         },
         {
           "format": "data.frame",
@@ -3900,7 +3912,7 @@
         },
         {
           "format": "data.frame",
-          "description": "显式 qaccver/saccver 比较列表，决定两端角色。"
+          "description": "显式 seq_id/seq_id2 比较列表，决定两端角色。"
         },
         {
           "format": "character",
@@ -3908,7 +3920,7 @@
         },
         {
           "format": "character",
-          "description": "error 不把不连续特征自动当连续锚点；span 显式采用外边界，真实分段另存 qsegments/ssegments。"
+          "description": "error 不把不连续特征自动当连续锚点；span 显式采用外边界，真实分段另存 segments/segments2。"
         },
         {
           "format": "character",
@@ -3920,7 +3932,7 @@
         }
       ],
       "value": "link data.frame，含 cluster_id、两端成员 ID、source_members、真实 segments；data_report() 包含成员解析与各比较保留/省略原因。",
-      "details": "1. 负链信息保留为 qstrand/sstrand，端点仍有序。特征关系不是碱基逐列比对，不能据此投影真实字符。\n\n2. 重复或反向 pairs 不自动去重；应由用户明确目标比较。span 的包围区间只是显示锚点，不表示其内部所有位置都有对应关系。",
+      "details": "1. 负链信息保留为 strand/strand2，端点仍有序。特征关系不是碱基逐列比对，不能据此投影真实字符。\n\n2. 重复或反向 pairs 不自动去重；应由用户明确目标比较。span 的包围区间只是显示锚点，不表示其内部所有位置都有对应关系。",
       "errors": "",
       "roles": [],
       "example_setup": "把 A 和 B 上各一个特征归入同一家族，查看由成员关系生成的连接。"
@@ -3931,11 +3943,11 @@
       "arguments": [
         {
           "format": "data.frame",
-          "description": "权威参考表，含唯一 accver、完整正长度 length 和 sequence_unit。长度不能由所选记录的最大端点代替。"
+          "description": "权威参考表，含唯一 seq_id、完整正长度 length 和 seq_unit。长度不能由所选记录的最大端点代替。"
         },
         {
           "format": "data.frame",
-          "description": "含 feature_id/accver/start/end/strand 的特征表。重复 ID 只有在明确代表同一来源同一方向的分段时才允许。"
+          "description": "含 feature_id/seq_id/start/end/strand 的特征表。重复 ID 只有在明确代表同一来源同一方向的分段时才允许。"
         },
         {
           "format": "character",
@@ -3950,7 +3962,7 @@
           "description": "生物学下游扩展长度。未知方向仅允许与 upstream 相同的对称扩展。"
         }
       ],
-      "value": "窗口 data.frame：locus_id/target_id/accver/start/end/strand、target_source_rows、clipped_left/right；locus_id 默认等于明确目标 ID。",
+      "value": "窗口 data.frame：locus_id/target_id/seq_id/start/end/strand、target_source_rows、clipped_left/right；locus_id 默认等于明确目标 ID。",
       "details": "1. 窗口边界限定于已知完整参考，发生截断在报告中列出。多个相交目标仍是不同窗口，不自动合并。\n\n2. 本版不将跨原点片段包装成普通 start>end 窗口；需显式 segments/分窗口表达。",
       "errors": "",
       "roles": [],
@@ -3966,7 +3978,7 @@
         },
         {
           "format": "data.frame",
-          "description": "含 accver/start/end 以及唯一、非缺失 locus_id 的明确窗口表；locus_id 必需。一条来源可出现多个独立窗口。"
+          "description": "含 seq_id/start/end 以及唯一、非缺失 locus_id 的明确窗口表；locus_id 必需。一条来源可出现多个独立窗口。"
         },
         {
           "format": "numeric",
@@ -3977,8 +3989,8 @@
           "description": "trim 保留与窗口交集，drop 仅保留完全位于窗口内的对象；所有裁剪与删除进入报告。"
         }
       ],
-      "value": "与 x 同类的局部数据容器；sequences 的 accver 为唯一 locus_id，length 为窗口长度，source_accver/source_origin 保留最初来源；完整变换可由 data_report() 查询。",
-      "details": "1. 重复 focus 仍能回溯最初来源；局部 reference 身份与重复显示 instance 身份分开。序列字符只截取，不因负链 feature 而自动反向互补。\n\n2. 分段与点轨道分别按自身合同裁剪；不插值制造边界样本。HSP 只有端点时的裁剪属于显示投影，明确标 estimated；被裁剪行的原 pident/length 以 source_* 保留，不冒充重算的局部比对统计。\n\n3. 字符 alignment 使用已有 source/column 对应选择，gap 仍无源位置。窗口重复可产生多个局部副本，但不创造新的生物学证据。\n\n切口按其残基锚点选择窗口。局部表只保留窗口内的切口边界。`cut_status` 记录局部边界的状态，`source_cut_status` 保留来源状态。",
+      "value": "与 x 同类的局部数据容器；sequences 的 seq_id 为唯一 locus_id，length 为窗口长度，source_seq_id/source_origin 保留最初来源；完整变换可由 data_report() 查询。",
+      "details": "1. 重复 focus 仍能回溯最初来源；局部 reference 身份与重复显示 instance 身份分开。序列字符只截取，不因负链 feature 而自动反向互补。\n\n2. 分段与点轨道分别按自身合同裁剪；不插值制造边界样本。HSP 只有端点时的裁剪属于显示投影，明确标 estimated；被裁剪行的原 identity_pct/length 以 source_* 保留，不冒充重算的局部比对统计。\n\n3. 字符 alignment 使用已有 source/column 对应选择，gap 仍无源位置。窗口重复可产生多个局部副本，但不创造新的生物学证据。\n\n切口按其残基锚点选择窗口。局部表只保留窗口内的切口边界。`cut_status` 记录局部边界的状态，`source_cut_status` 保留来源状态。",
       "errors": "",
       "roles": [],
       "example_setup": "截取 A 上 10–40 的窗口，对照每个基因的局部起止位置与来源坐标。",
@@ -3997,11 +4009,11 @@
         },
         {
           "format": "data.frame",
-          "description": "权威参考表，含唯一 accver、完整正长度 length 和 sequence_unit。长度不能由所选记录的最大端点代替。"
+          "description": "权威参考表，含唯一 seq_id、完整正长度 length 和 seq_unit。长度不能由所选记录的最大端点代替。"
         },
         {
           "format": "data.frame",
-          "description": "与 focus_ggchord_data() 相同，必需 accver/start/end 以及唯一、非缺失 locus_id。"
+          "description": "与 focus_ggchord_data() 相同，必需 seq_id/start/end 以及唯一、非缺失 locus_id。"
         },
         {
           "format": "character",
@@ -4012,7 +4024,7 @@
           "description": "interval 的 trim/drop 政策；point 只保留窗口内实际样本，不造边界点。"
         }
       ],
-      "value": "轨道 data.frame，accver 变为窗口 ID，坐标为局部；source_accver/source_position 或 source_start/source_end 保留最初来源，报告记录一对多窗口关系。",
+      "value": "轨道 data.frame，seq_id 变为窗口 ID，坐标为局部；source_seq_id/source_position 或 source_start/source_end 保留最初来源，报告记录一对多窗口关系。",
       "details": "1. 分离的局部窗口是不同参考，后续 line/path 不能跨窗口自动连线。\n\n2. 不做平均、平滑、补零或插值，也不因选窗口而更改测量单位。",
       "errors": "",
       "roles": [],
@@ -4028,7 +4040,7 @@
         },
         {
           "format": "data.frame",
-          "description": "必需 accver/start/end 以及唯一、非缺失 locus_id 的窗口表；可附 row_id 指定局部窗口显示在哪一行。"
+          "description": "必需 seq_id/start/end 以及唯一、非缺失 locus_id 的窗口表；可附 row_id 指定局部窗口显示在哪一行。"
         },
         {
           "format": "character",
@@ -4078,7 +4090,7 @@
       "arguments": [
         {
           "format": "具名字符向量 / data.frame",
-          "description": "真实 DNA 字符或 accver/sequence 表；可提供 topology 元数据。"
+          "description": "真实 DNA 字符或 seq_id/sequence 表；可提供 topology 元数据。"
         },
         {
           "format": "具名字符向量 / data.frame / NULL",
@@ -4105,7 +4117,7 @@
           "description": "TRUE 仅保留每个寡核苷酸在每条完整目标上恰好一个结合位置的命中；按不同序列而非别名计数。"
         }
       ],
-      "value": "每个结合区间一行。前几列是 `accver`、`start`、`end`、`strand`、`label` 和 `feature_id`。跨原点时，实际覆盖范围见 `segments`。目录别名和来源证据在绘图字段之后。",
+      "value": "每个结合区间一行。前几列是 `seq_id`、`start`、`end`、`strand`、`label` 和 `feature_id`。跨原点时，实际覆盖范围见 `segments`。目录别名和来源证据在绘图字段之后。",
       "details": "1. 源 DNA 按两条链搜索，结合 strand 来自目标匹配；不采用目录名称中的 Forward/Reverse 作为事实。\n\n2. 跨原点的命中保留分段；three_prime 的坐标只指实际退火部分。若附 Tm 估计，明确记录公式/来源，不当成实测温度。\n\n3. 显式提供 primers 时 set 不再选择目录；若同时显式要求 reference 等相冲突的来源，则报错。",
       "errors": "- 目标不是明确 DNA、目录/自定义来源冲突、无合法 3′ 阈值，或 reference 模式未找到完全一致的来源。",
       "roles": [],
@@ -4117,7 +4129,7 @@
       "arguments": [
         {
           "format": "具名字符向量 / data.frame",
-          "description": "真实前向 DNA 字符或 accver/sequence 表；支持明确 topology。"
+          "description": "真实前向 DNA 字符或 seq_id/sequence 表；支持明确 topology。"
         },
         {
           "format": "character / NULL",
@@ -4140,7 +4152,7 @@
           "description": "可选 `\"unknown\"`（默认）、`\"none\"` 或 `\"dam_dcm\"`。"
         }
       ],
-      "value": "每个匹配一行。前几列是 `accver`、`pos`、`cut_top`、`cut_bottom`、`strand`、`label` 和 `site_id`。`location_kind` 声明切口类型，整张表可以直接传给 `geom_feature()`。识别区间、整条参考的 `enzyme_site_count`、甲基化元数据和参考显示设置仍可查询。",
+      "value": "每个匹配一行。前几列是 `seq_id`、`pos`、`cut_top`、`cut_bottom`、`strand`、`label` 和 `site_id`。`location_kind` 声明切口类型，整张表可以直接传给 `geom_feature()`。识别区间、整条参考的 `enzyme_site_count`、甲基化元数据和参考显示设置仍可查询。",
       "details": "1. cut_top/cut_bottom 的 n 表示第 n 个残基之后，0 为第一个残基之前；它们不是相对偏移或普通残基位置。切口缺证据时为 NA，不能由 pos 补造。\n\n2. 环状来源按长度折返并记录原始边界；0 与 length 的接缝指同一环状位置，但保存输入/计算证据。线性来源外的切口不能夹到边界假装准确。\n\n3. enzyme_site_count 在完整目标、显示筛选之前计算；别名和等效模式不会被当成额外真实切点。dam_dcm 解释依赖声明，不等于测得实际甲基化状态。",
       "errors": "- 未知酶或自定义模式不合法、目标字符与字母表冲突，或切口规则无可解释来源。",
       "roles": [],
@@ -4168,7 +4180,7 @@
         },
         {
           "format": "data.frame / NULL",
-          "description": "按 accver/start/end 限制显示锚点；不裁剪或移动原始切口坐标。"
+          "description": "按 seq_id/start/end 限制显示锚点；不裁剪或移动原始切口坐标。"
         },
         {
           "format": "logical",
@@ -4191,7 +4203,7 @@
     },
     "find_common_features": {
       "title": "按明确证据方式发现常见注释",
-      "intro": "按选定的匹配方式在输入中查找注释。示例读取随包提供的 pUC19 FASTA 文件，输出命中记录的参考标识（`accver`）、区间端点（`start`、`end`）及特征类型（`type`）。根据这些列可以在质粒上找到每条返回的注释。",
+      "intro": "按选定的匹配方式在输入中查找注释。示例读取随包提供的 pUC19 FASTA 文件，输出命中记录的参考标识（`seq_id`）、区间端点（`start`、`end`）及特征类型（`type`）。根据这些列可以在质粒上找到每条返回的注释。",
       "arguments": [
         {
           "format": "具名字符向量 / data.frame",
@@ -4234,7 +4246,7 @@
           "description": "best 按公开固定排序保留冲突集合的最佳证据；all 保留所有候选并标注冲突。"
         }
       ],
-      "value": "每个区间一行。前几列是 `accver`、`start`、`end`、`strand`、`label`、`type` 和 `feature_id`。多段或跨原点记录的实际覆盖范围见 `segments`。表中保留来源颜色、形状提示和匹配证据。 可将 `type` 直接传给 `pal_feature_type()`，或映射到填色并使用 `scale_fill_feature_type()`。如需显示每条记录的颜色，将 `feature_color` 映射到填色并添加 `scale_fill_identity()`。",
+      "value": "每个区间一行。前几列是 `seq_id`、`start`、`end`、`strand`、`label`、`type` 和 `feature_id`。多段或跨原点记录的实际覆盖范围见 `segments`。表中保留来源颜色、形状提示和匹配证据。 可将 `type` 直接传给 `pal_feature_type()`，或映射到填色并使用 `scale_fill_feature_type()`。如需显示每条记录的颜色，将 `feature_color` 映射到填色并添加 `scale_fill_identity()`。",
       "details": "区间表可直接传给 `geom_feature()` 或 `geom_feature_label()`。跨原点或由多个片段组成的特征在 `segments` 列保存各段跨度。`confidence`、`identity` 和 `coverage` 描述匹配证据。蛋白模式逐一检查阅读框，须显式声明遗传密码表。",
       "errors": "",
       "roles": [],
@@ -4246,7 +4258,7 @@
       "arguments": [
         {
           "format": "data.frame",
-          "description": "含 feature_id/accver/start/end/strand/phase 的 CDS 段表，或一个实体带 segments 和明确初始 phase/codon_start。必须先显式筛选 CDS。"
+          "description": "含 feature_id/seq_id/start/end/strand/phase 的 CDS 段表，或一个实体带 segments 和明确初始 phase/codon_start。必须先显式筛选 CDS。"
         },
         {
           "format": "integer / 具名整数向量 / NULL",
@@ -4284,7 +4296,7 @@
           "description": "基因组反投影时 error 要求完整密码子边界；expand 显式扩到相邻完整密码子并报告。"
         }
       ],
-      "value": "投影后的 Feature data.frame，含目标 accver/start/end/strand/segments、父模型和 source_* 端点；data_report() 记录每一源区间的投影和显式扩展。",
+      "value": "投影后的 Feature data.frame，含目标 seq_id/start/end/strand/segments、父模型和 source_* 端点；data_report() 记录每一源区间的投影和显式扩展。",
       "details": "1. aa→bp 是坐标对应，不重新判断功能；原蛋白 identity/score 保持来源域，不能改称核酸统计。\n\n2. 一个特征必须明确关联一个可解释模型；多父、未知模型、编码范围外及歧义密码子边界需显式解决。",
       "errors": "",
       "roles": [],
@@ -4296,7 +4308,7 @@
       "arguments": [
         {
           "format": "data.frame",
-          "description": "qfeature_id/sfeature_id 指向 CDS model；两端蛋白 qstart/qend/sstart/send 为有序区间。"
+          "description": "用 `feature_id` 和 `feature_id2` 指定 CDS 模型。两端的 `start`/`end` 与 `start2`/`end2` 为残基数相同的蛋白闭区间。如提供 `gapopen`，其值须为零。如提供 `alignment_length`，其值须等于残基数。"
         },
         {
           "format": "ggchord_cds",
@@ -4307,8 +4319,8 @@
           "description": "必须显式 TRUE，确认逐残基无 gap 对应；两端跨度相等本身不足以证明无 gap。"
         }
       ],
-      "value": "规范 link data.frame，保留两端模型、q/sstrand、source_members、piece_index、projected_bases 及 source_* 蛋白统计；data_report() 保留完整映射。",
-      "details": "1. 要求两端观察残基跨度相等且方向证据一致；有 gap 的一般比对需逐列字符/映射，不能靠端点线性插值。\n\n2. 原蛋白 pident/length 重命名为明确 source_* 字段；不生成新的核酸 pident 或声称核酸 alignment length。",
+      "value": "规范 link data.frame，保留两端模型、q/strand2、source_members、piece_index、projected_bases 及 source_* 蛋白统计；data_report() 保留完整映射。",
+      "details": "1. 要求两端观察残基跨度相等且方向证据一致；有 gap 的一般比对需逐列字符/映射，不能靠端点线性插值。\n\n2. 原蛋白 identity_pct/length 重命名为明确 source_* 字段；不生成新的核酸 identity_pct 或声称核酸 alignment length。",
       "errors": "- ungapped 未明确为TRUE、两端跨度不等、来源gap证据冲突、模型或密码子对应缺失。",
       "roles": [],
       "example_setup": "从两个方向相反的编码区间之间的一段三残基匹配，找回两端的核酸坐标。"
@@ -4388,7 +4400,7 @@
           "description": "是否另在输出记录中添加 .source_file 列。无论是否添加此列，data_report() 都保留文件级来源；该开关不关闭追溯。"
         }
       ],
-      "value": "特征 data.frame：accver/start/end、可用的 name→label、strand、score 和 segments；data_report() 保留原始字段、物理行与转换。",
+      "value": "特征 data.frame：seq_id/start/end、可用的 name→label、strand、score 和 segments；data_report() 保留原始字段、物理行与转换。",
       "details": "1. BED 本身不保证完整染色体长度；不能把最大 chromEnd 当参考 length。\n\n2. 缺失或“.”方向保持 unknown；thickStart/thickEnd 等注释保留，不自动变成绘图形状。空区间无法作为普通闭区间 Feature，应列入未放置记录或报错。",
       "errors": "",
       "roles": [],
@@ -4407,7 +4419,7 @@
           "description": "是否另在输出记录中添加 .source_file 列。无论是否添加此列，data_report() 都保留文件级来源；该开关不关闭追溯。"
         }
       ],
-      "value": "轨道区间 data.frame：accver/start/end/value；文件级与行级来源由 data_report() 提供。",
+      "value": "轨道区间 data.frame：seq_id/start/end/value；文件级与行级来源由 data_report() 提供。",
       "details": "1. 不插值、不补零、不推断信号单位，缺失区域仍然缺失。\n\n2. 没有完整参考长度时需另读 FASTA 或提供权威参考。用 geom_track_interval(aes(fill=value)) 表示满带色块，不能自动将区间变为点轨道。",
       "errors": "",
       "roles": [],
@@ -4431,7 +4443,7 @@
         }
       ],
       "value": "区间 link data.frame，保留 q/s 原始字段和未放置记录报告；没有完整长度时不创建伪参考。",
-      "details": "1. score 保持来源分数，不更名为 pident；strand1/strand2 保留为独立方向证据。\n\n2. 不能通过两端距离或区间长度推断读段支持数。缺失端点/未定位染色体记录在报告中明确处理，不静默移到坐标 1。",
+      "details": "1. score 保持来源分数，不更名为 identity_pct；strand1/strand2 保留为独立方向证据。\n\n2. 不能通过两端距离或区间长度推断读段支持数。缺失端点/未定位染色体记录在报告中明确处理，不静默移到坐标 1。",
       "errors": "",
       "roles": [],
       "example_setup": "读取一行 BEDPE，查看两端的参考区间与链方向。"
@@ -4446,14 +4458,14 @@
         },
         {
           "format": "data.frame / GRanges / NULL",
-          "description": "NULL 读取全部；否则为 accver/start/end 的一基闭区间选择。多个重叠查询先取并集，避免重复导入同一信号。"
+          "description": "NULL 读取全部；否则为 seq_id/start/end 的一基闭区间选择。多个重叠查询先取并集，避免重复导入同一信号。"
         },
         {
           "format": "logical",
           "description": "是否另在输出记录中添加 .source_file 列。无论是否添加此列，data_report() 都保留文件级来源；该开关不关闭追溯。"
         }
       ],
-      "value": "accver/start/end/value 轨道表；data_report() 含 decoder、完整序列字典、原查询及有效选择并集。",
+      "value": "seq_id/start/end/value 轨道表；data_report() 含 decoder、完整序列字典、原查询及有效选择并集。",
       "details": "用可选的 rtracklayer 解码，并可声明选区来读入一部分记录。返回数据保留信号值和可用的参考序列元数据。BigWig 解码需要非 Windows 平台。在 Windows 上读取已有 bedGraph 文件，可用 `read_bedgraph()`。",
       "errors": "",
       "roles": [],
@@ -4485,7 +4497,7 @@
         }
       ],
       "value": "区间 link data.frame；q/s 端点规范为有序区间，原端点和方向证据保留，来源统计列保持原单位。",
-      "details": "读取标准 12 列 outfmt 6、声明字段的 outfmt 7，或已指定列名的自定义表。结果使用从小到大排列的一基闭区间。`source_qstart`、`source_qend`、`source_sstart` 和 `source_send` 保留输入端点顺序，链列保留方向证据。文件缺少完整参考长度时需另行提供。",
+      "details": "读取标准 12 列 outfmt 6、声明字段的 outfmt 7，或已指定列名的自定义表。结果使用从小到大排列的一基闭区间。`source_start`、`source_end`、`source_start2` 和 `source_end2` 保留输入端点顺序，链列保留方向证据。文件缺少完整参考长度时需另行提供。",
       "errors": "",
       "roles": [],
       "example_setup": "这条自拟 outfmt6 记录的查询端正向，目标端反向。对照原始目标端点 55、35 与读取器返回的有序边界和链向。"
@@ -4520,7 +4532,7 @@
         }
       ],
       "value": "ggchord_import，sequences 为来源完整长度表，links$chain 为分块关系，其余集合为空；report 保存 chain ID/score、原文与坐标矩阵。",
-      "details": "1. query→qaccver、target→saccver。相同最终 ID 必须代表同一真实来源并有一致完整长度，否则报错。\n\n2. chain score 不是 identity。保留 source_block/source_segment；缺失序列字符不能由块端点恢复。需要已安装的相应 Python 解码依赖。",
+      "details": "1. query→seq_id、target→seq_id2。相同最终 ID 必须代表同一真实来源并有一致完整长度，否则报错。\n\n2. chain score 不是 identity。保留 source_block/source_segment；缺失序列字符不能由块端点恢复。需要已安装的相应 Python 解码依赖。",
       "errors": "",
       "roles": [],
       "example_setup": "需要已安装 Biopython 的本地 Python 环境。可用 GGCHORD_PYTHON 指定解释器。"
@@ -4581,7 +4593,7 @@
           "description": "是否另在输出记录中添加 .source_file 列。无论是否添加此列，data_report() 都保留文件级来源；该开关不关闭追溯。"
         }
       ],
-      "value": "accver/length/sequence_unit 参考 data.frame；keep_sequence=TRUE 时有 sequence；报告保存文件与原标题。",
+      "value": "seq_id/length/seq_unit 参考 data.frame；keep_sequence=TRUE 时有 sequence；报告保存文件与原标题。",
       "details": "1. 面向未加 gap 的来源 FASTA；含 gap 的输入明确报错并提示 read_aligned_fasta()，不能把 gap 当真实残基计入生物学长度。\n\n2. 输入文件可能是用户准备的局部片段，函数只断言其完整输入记录长度，不宣称它是完整染色体。片段到更早来源的映射须显式声明。",
       "errors": "",
       "roles": [],
@@ -4613,7 +4625,7 @@
         }
       ],
       "value": "固定 list(pairs, membership, links, report)；links 是具名集合 links$feature_relations，仅含完整放置的输入 pair。分组输入不会自动生成两两连接。",
-      "details": "1. 数值形状的 ID 仍为字符串；原 score 为来源字符串或数值，不升级为 pident。\n\n2. 分段特征需明确提供连续 anchor，不能默认用外包围区间代替真正的逐段比对。",
+      "details": "1. 数值形状的 ID 仍为字符串；原 score 为来源字符串或数值，不升级为 identity_pct。\n\n2. 分段特征需明确提供连续 anchor，不能默认用外包围区间代替真正的逐段比对。",
       "errors": "",
       "roles": [],
       "example_setup": "读取 g1 与 g2 这一对标识，再用特征表确定连接两端的位置。"
@@ -4678,7 +4690,7 @@
           "description": "是否另在输出记录中添加 .source_file 列。无论是否添加此列，data_report() 都保留文件级来源；该开关不关闭追溯。"
         }
       ],
-      "value": "特征 data.frame，含 accver/start/end/strand/label/type、feature_id、parent_ids、phase 和原 attributes；report 保存完整行与文件声明。",
+      "value": "特征 data.frame，含 seq_id/start/end/strand/label/type、feature_id、parent_ids、phase 和原 attributes；report 保存完整行与文件声明。",
       "details": "1. 重复 ID 可能代表同一不连续实体，多个 Parent 按列表保留；不擅自合并成连续 envelope。\n\n2. phase=\".\" 保持未知，不能默认补 0；序列长度只接受文件明确序列字典或另给参考，不从注释端点推断。",
       "errors": "",
       "roles": [],
@@ -4706,7 +4718,7 @@
         }
       ],
       "value": "ggchord_import：sequences、links$maf 与 alignments$maf 可用，report 包含块分数、原文和解码元数据。字符表必须携带 source_input/source_block 作为独立上下文。",
-      "details": "1. 每个块的第一条非空性不被静默修正：第一组件是显式 query anchor，空 anchor 的块不另选其它成员生成关系；其余有效成员与该 anchor 配对，不生成全连接图。\n\n2. 各块的 col 从 1 开始；绘制字符面板前必须选定 block，不能跨块拼接假对齐。负链位置来自前向源坐标的正确转换，不是 reverse-complement 字符串上的偏移。\n\n3. 保留实际字符并不等于核验了完整来源序列；不凭块 score 制造 pident。",
+      "details": "1. 每个块的第一条非空性不被静默修正：第一组件是显式 query anchor，空 anchor 的块不另选其它成员生成关系；其余有效成员与该 anchor 配对，不生成全连接图。\n\n2. 各块的 col 从 1 开始；绘制字符面板前必须选定 block，不能跨块拼接假对齐。负链位置来自前向源坐标的正确转换，不是 reverse-complement 字符串上的偏移。\n\n3. 保留实际字符并不等于核验了完整来源序列；不凭块 score 制造 identity_pct。",
       "errors": "",
       "roles": [],
       "example_setup": "需要已安装 Biopython 的本地 Python 环境。可用 GGCHORD_PYTHON 指定解释器。"
@@ -4724,8 +4736,8 @@
           "description": "是否另在输出记录中添加 .source_file 列。无论是否添加此列，data_report() 都保留文件级来源；该开关不关闭追溯。"
         }
       ],
-      "value": "区间 link data.frame，包含 qlen/slen、qstrand/sstrand、match_count、alignment_block_length、mapq 及 tags；报告保存可核对的来源序列字典。",
-      "details": "1. 对来源提供的匹配数/比对块长，可产生明确标为该定义的 pident=100×match_count/alignment_block_length；mapq 不被用作 identity。\n\n2. PAF 链向为两端相对方向证据；query 采用格式的前向框架，subject 方向由该证据确定，原字段同时保留。cg/cs 字符串不等于已经持有完整源字符。",
+      "value": "区间 link data.frame，包含 ref_length/ref_length2、strand/strand2、match_count、alignment_block_length、mapq 及 tags；报告保存可核对的来源序列字典。",
+      "details": "1. 对来源提供的匹配数/比对块长，可产生明确标为该定义的 identity_pct=100×match_count/alignment_block_length；mapq 不被用作 identity。\n\n2. PAF 链向为两端相对方向证据；query 采用格式的前向框架，subject 方向由该证据确定，原字段同时保留。cg/cs 字符串不等于已经持有完整源字符。",
       "errors": "",
       "roles": [],
       "example_setup": "读取一行 PAF 比对，在结果中查看查询端与目标端的坐标。"
@@ -4748,7 +4760,7 @@
         }
       ],
       "value": "ggchord_import：sequences 为明确声明长度的蛋白参考，features$signature 为匹配位置；report 包含原字段、分数、数据库/签名 ID 与分页信息。",
-      "details": "1. 不同成员数据库的 score/evalue 保留各自类型和来源，不合并成通用 confidence 或 pident。\n\n2. JSON location 中的 fragments 保留 segments，不填补片段间空隙；模型 ID 是标签，不当成唯一观测 feature_id。缓存中有下一页链接也不会自动联网补取。",
+      "details": "1. 不同成员数据库的 score/evalue 保留各自类型和来源，不合并成通用 confidence 或 identity_pct。\n\n2. JSON location 中的 fragments 保留 segments，不填补片段间空隙；模型 ID 是标签，不当成唯一观测 feature_id。缓存中有下一页链接也不会自动联网补取。",
       "errors": "",
       "roles": [],
       "example_setup": "读取 ggchord 安装时自带的示例文件，查看前三条蛋白质特征匹配区间。"
@@ -4775,7 +4787,7 @@
         }
       ],
       "value": "固定 ggchord_import：features$variant、links$structural（未请求时为空）及 report 可用；breakends 存 report$breakends。sequences 保存头部字典，未声明的 length 保持 NA。",
-      "details": "1. 带缺失长度的 sequences 是部分导入字典，尚不是合法权威参考；先用 as_ggchord_seq(lengths=..., sequence_unit=\"bp\") 明确补全再起图。\n\n2. 多等位记录保持一条来源记录与 ALT 列表，不静默归一化/拆分样本。结构端点的导数链方向与同源比对方向不同，不赋造 q/s 同源 strand 或 identity。\n\n3. BCF 通过指定环境的现有解码器转换；文本行号不冒充原二进制物理位置。不可定位/越界记录保留在 report，不夹到边界制造精确位点。",
+      "details": "1. 带缺失长度的 sequences 是部分导入字典，尚不是合法权威参考；先用 as_ggchord_seq(lengths=..., seq_unit=\"bp\") 明确补全再起图。\n\n2. 多等位记录保持一条来源记录与 ALT 列表，不静默归一化/拆分样本。结构端点的导数链方向与同源比对方向不同，不赋造 q/s 同源 strand 或 identity。\n\n3. BCF 通过指定环境的现有解码器转换；文本行号不冒充原二进制物理位置。不可定位/越界记录保留在 report，不夹到边界制造精确位点。",
       "errors": "",
       "roles": [],
       "example_setup": "本例使用可选的 Bioconductor 包 VariantAnnotation。一行输入含两个替代等位基因。"
@@ -4894,7 +4906,7 @@
         },
         {
           "format": "data.frame",
-          "description": "source输入含source_accver/pos；alignment输入含accver/col。可多行。"
+          "description": "source输入含source_seq_id/pos；alignment输入含seq_id/col。可多行。"
         },
         {
           "format": "\"source\" / \"alignment\"",
@@ -4902,11 +4914,11 @@
         },
         {
           "format": "显示行ID / NULL",
-          "description": "用accver明确某条alignment行；NULL返回全部合法对应并保留行ID。"
+          "description": "用seq_id明确某条alignment行；NULL返回全部合法对应并保留行ID。"
         }
       ],
       "value": "对应关系表及status/reason；gap反查源位置为NA且reason=\"gap\"，未显示位置为NA且reason=\"not_present\"。",
-      "details": "输入表明确给出来源或比对坐标。空位占据比对列（`col`），其来源位置（`pos`）为空。多个比对行若覆盖同一来源位置，查询可返回多条结果。",
+      "details": "输入表明确给出来源或比对坐标。空位占据比对列（`column`），其来源位置（`pos`）为空。多个比对行若覆盖同一来源位置，查询可返回多条结果。",
       "errors": "",
       "roles": [],
       "example_setup": "查询 AC-G 的第三列，查看缺口没有对应来源残基时的结果。"
@@ -4991,7 +5003,7 @@
         },
         {
           "format": "查询表",
-          "description": "source含source_accver/source_position；local含accver/pos；display含x/y（目标数据面板0–1坐标）。"
+          "description": "source含source_seq_id/source_position；local含seq_id/pos；display含x/y（目标数据面板0–1坐标）。"
         },
         {
           "format": "\"source\" / \"local\" / \"display\"",
@@ -5120,7 +5132,7 @@
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 accver、完整 length、sequence_unit 或 topology。"
+          "description": "规范参考表、参考子集、函数或 NULL。NULL 使用已解析的唯一参考；函数接收该参考。显式数据不能改写已登记的 seq_id、完整 length、seq_unit 或 topology。"
         },
         {
           "format": "\"identity\" 或 StatIdentity 对象",
@@ -5159,7 +5171,7 @@
       "details": "箭头沿参考序列的显示方向绘制。可像 geom_seq() 一样声明参考、映射颜色和指定图层 ID。",
       "errors": "带状或双线骨架使用 geom_seq()。",
       "roles": [
-        "骨架外观；规范 accver/length/sequence_unit 不作为可重映射的身份字段。"
+        "骨架外观；规范 seq_id/length/seq_unit 不作为可重映射的身份字段。"
       ],
       "example_setup": ""
     },
@@ -5181,7 +5193,7 @@
         }
       ],
       "value": "一个 ggplot2 视觉标度。",
-      "details": "骨架 colour 和特征 fill 都映射到 `accver` 时，如果类别、顺序和 Guide 设置一致，可在同一图例键中组合两个图元，各通道保留自己的色板。需要两种通道共用颜色值、范围或标题时，可用 `aesthetics = c(\"colour\", \"fill\")` 让一个标度管理两者。",
+      "details": "骨架 colour 和特征 fill 都映射到 `seq_id` 时，如果类别、顺序和 Guide 设置一致，可在同一图例键中组合两个图元，各通道保留自己的色板。需要两种通道共用颜色值、范围或标题时，可用 `aesthetics = c(\"colour\", \"fill\")` 让一个标度管理两者。",
       "errors": "",
       "roles": [],
       "example_setup": "颜色图例列出 A 和 B。沿一种颜色找到对应的序列箭头，箭头长度仍由参考表给出。"
@@ -5414,7 +5426,7 @@
       "arguments": [
         {
           "format": "字符向量",
-          "description": "可用 `\"auto\"`，也可从 `\"sequence\"`、`\"strand\"`、`\"feature_type\"`、`\"pident\"`、`\"link_pident\"` 和 `\"signal\"` 中选择。"
+          "description": "可用 `\"auto\"`，也可从 `\"sequence\"`、`\"strand\"`、`\"feature_type\"`、`\"identity_pct\"`、`\"link_pident\"` 和 `\"signal\"` 中选择。"
         }
       ],
       "value": "一个配色预设声明。",
@@ -5747,7 +5759,7 @@
         },
         {
           "format": "源区间表",
-          "description": "一基闭区间 accver、start、end，可附两端的实例和分面字段。"
+          "description": "一基闭区间 seq_id、start、end，可附两端的实例和分面字段。"
         },
         {
           "format": "Coord",
@@ -5807,7 +5819,7 @@
         },
         {
           "format": "源区间表",
-          "description": "一基闭区间 accver、start、end，可附两端的实例和分面字段。"
+          "description": "一基闭区间 seq_id、start、end，可附两端的实例和分面字段。"
         },
         {
           "format": "Fusion 布局或 NULL",
@@ -6387,13 +6399,13 @@
     "as_ggchord_residues": {
       "title": "将序列字符串展开为骨架残基表",
       "intro": "给每个字符串指定参考名。转换结果把字母放在各自的位置，可直接交给骨架残基图层。",
-      "value": "含 `accver`、`pos`、`letter` 和 `alphabet` 的数据框。",
+      "value": "含 `seq_id`、`pos`、`letter` 和 `alphabet` 的数据框。",
       "details": "完整字符串从 1 起算。若只提供片段，在输入表的 `start` 写入其首位的来源坐标。不同字符串可以不等长，字母保留原大小写。",
       "errors": "名称须唯一，字符串由声明字母表中的非空位字符组成。含空位的已比对字符串交给 as_ggchord_alignment()。",
       "arguments": [
         {
           "format": "character / data.frame",
-          "description": "具名字符串，或包含 `accver`、`sequence` 及可选 `start` 的表格。"
+          "description": "具名字符串，或包含 `seq_id`、`sequence` 及可选 `start` 的表格。"
         },
         {
           "format": "character",
@@ -6416,7 +6428,7 @@
         },
         {
           "format": "具名表达式",
-          "description": "其他视觉映射，例如 colour = accver。"
+          "description": "其他视觉映射，例如 colour = seq_id。"
         }
       ],
       "roles": [],
@@ -6788,13 +6800,13 @@
       "arguments": {
         "data": "默认 `NULL`，使用 [`ggchord()`](ggchord.html#api-ggchord) 或其他骨架层登记的参考。也可提供参考表，或传入从已登记参考中选择行的函数。",
         "geometry": "仅用于 `geom_seq()`。默认 `\"auto\"` 在 [`coord_circular()`](coord_circular.html#api-coord_circular) 中使用双线，在其他支持的投影中使用单线。可指定 `\"line\"`、`\"double\"` 或 `\"band\"` 来固定骨架样式。",
-        "thickness": "仅用于 `geom_seq()` 的双线或带状骨架。取正值，单位为 mm，也可使用绝对 grid 单位，默认 1 mm。对双线表示线间距，对带状骨架表示带宽。可用按 `accver` 命名的向量逐条设置。单线的线宽用 `linewidth` 控制。",
+        "thickness": "仅用于 `geom_seq()` 的双线或带状骨架。取正值，单位为 mm，也可使用绝对 grid 单位，默认 1 mm。对双线表示线间距，对带状骨架表示带宽。可用按 `seq_id` 命名的向量逐条设置。单线的线宽用 `linewidth` 控制。",
         "stat": "两个入口均要求恒等 Stat，默认 `\"identity\"`。",
         "position": "使用恒等 Position（默认值），也可用 [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) 偏移骨架。",
         "...": "具名样式及图层参数，例如 `colour`、`linewidth` 和 `linetype`。带状骨架还接受 `fill`。箭头单线的路径及箭头共用 `colour`。",
         "arrow": "`geom_seq_arrow()` 的显式参数。传入 `grid::arrow()` 声明，或用 `NULL` 绘制普通单线。箭头随 [`layout_sequences()`](layout_sequences.html#parameter-orientation) 的参考显示方向转向。 如需在基本骨架中直接设置箭头，可在 `geom_seq(geometry = \"line\")` 中通过 `...` 传入 `arrow`。"
       },
-      "roles": "参考表通过 `accver` 和 `length` 定义序列身份与长度，也可声明 `sequence_unit` 和 `topology`。用 `aes()` 映射视觉属性，两个入口都接受 `colour`、`linewidth`、`linetype` 和 `alpha`。如需映射 `fill`，在 `geom_seq()` 中设置 `geometry = \"band\"`。",
+      "roles": "参考表通过 `seq_id` 和 `length` 定义序列身份与长度，也可声明 `seq_unit` 和 `topology`。用 `aes()` 映射视觉属性，两个入口都接受 `colour`、`linewidth`、`linetype` 和 `alpha`。如需映射 `fill`，在 `geom_seq()` 中设置 `geometry = \"band\"`。",
       "details": "两个入口都返回 ggplot2 图层。给骨架层传入完整参考表，可以为原本为空的 `ggchord()` 图登记参考。登记后，其他骨架层可以选取参考的子集或独立设置样式。参考定义冲突或使用未知的序列 ID 会报错。",
       "example_intro": "第一个示例绘制一条带状骨架。第二个示例绘制两条有向骨架，以比较箭头的朝向。",
       "examples": {
@@ -6809,13 +6821,13 @@
       }
     },
     "geom_seq_label": {
-      "intro": "用 `geom_seq_label()` 在已登记参考的路径旁添加标签。要在单序列圆图中心放置文字，可用 `geom_seq_label_center()`。它将 `anchor` 固定为 `\"center\"`，默认同样使用水平固定布局。\n\n第一个示例从 `accver` 列取出名称，沿两段带箭头的圆弧分别标出 A 与 B。第二个示例只有一条环状参考，把它的名字写在圆心。",
+      "intro": "用 `geom_seq_label()` 在已登记参考的路径旁添加标签。要在单序列圆图中心放置文字，可用 `geom_seq_label_center()`。它将 `anchor` 固定为 `\"center\"`，默认同样使用水平固定布局。\n\n第一个示例从 `seq_id` 列取出名称，沿两段带箭头的圆弧分别标出 A 与 B。第二个示例只有一条环状参考，把它的名字写在圆心。",
       "arguments": {
         "anchor": "仅在 `geom_seq_label()` 中提供。沿参考路径可选 `\"start\"`、`\"middle\"`（默认）或 `\"end\"`；圆图中心用 `\"center\"`。中心标签快捷入口固定使用 `\"center\"`。",
         "position": "默认 `\"identity\"`。可用 [`position_feature_offset()`](position_feature_offset.html#api-position_feature_offset) 偏移路径标签。中心标签要求使用恒等 Position。",
         "label_layout": "路径标签默认使用 `layout_label_fixed(orientation = \"horizontal\", offset = 3)`，偏移单位为毫米。中心标签的默认偏移为零，并要求固定布局。路径文字沿参考方向排列时，在 [`layout_label_fixed()`](layout_label_fixed.html#api-layout_label_fixed) 中设 `orientation = \"tangent\"`。"
       },
-      "roles": "两个入口都读取已登记的参考。省略标签映射时，文字为参考的 `accver`。用 `aes(label = ...)` 映射参考表中的其他文字。每个选定的显示实例可分别标注。文字属性包括 `colour`、`size`、`family`、`fontface`、`angle` 和 `alpha`。",
+      "roles": "两个入口都读取已登记的参考。省略标签映射时，文字为参考的 `seq_id`。用 `aes(label = ...)` 映射参考表中的其他文字。每个选定的显示实例可分别标注。文字属性包括 `colour`、`size`、`family`、`fontface`、`angle` 和 `alpha`。",
       "details": "两个入口均返回 ggplot2 图层。沿路径的标签适用于具有序列路径的坐标系。中心文字使用 [`coord_circular()`](coord_circular.html#api-coord_circular)，每个面板须有一条有效参考。",
       "example_intro": "先在共线图中标出各参考的起点，再在圆图中心放置文字。",
       "examples": {
@@ -6920,8 +6932,8 @@
         "inherit.aes": "默认 `TRUE`。继承图级映射，并在图层数据中求值。",
         "space": "Grid 中用 `\"source\"` 指定原始序列位置，或用 `\"column\"` 指定原始网格列号。序列路径和 Fusion 根组合使用 NULL。"
       },
-      "roles": "区间连接提供 `qaccver`、`qstart`、`qend`、`saccver`、`sstart` 和 `send`。适用时，提供端点链方向或方向字段。普通连带可映射 `fill`、`colour`、`alpha`、`linewidth` 和 `linetype`，端点填色使用 `fill_mode = \"endpoint\"`。统计支持 `weight`（非负，每条记录默认为 1）和 `group`。",
-      "details": "等价的汇总调用为 `stat_link_bundle(bins = 20)` 与 `geom_link_ribbon(stat = \"link_bundle\", bins = 20)`。汇总按两端中点所在分箱、方向、参考对和分组形成连带，绘制包围区间并保留来源成员。密度统计以分箱总权重除以双轴分箱面积，还可按每个参考对的最大值归一化。原始密度表示中点聚集程度。两种统计都提供可用于映射的计算列。\n\n在单个 Grid 面板中须指定 `space`，并用 `qaccver` 和 `saccver` 指定两条不同的显示行。连带两端各延伸至区间首末单元格的外缘，中间的比对空位计入宽度。两个完整区间必须各自占据连续的列，且处于同一换行块。支持倒序显示。使用恒等 Stat 和 Position，并选择直线或曲线。相邻且有连带的行会预留绘图空间，端点间距由 `gap` 控制。\n\n在 Fusion 中将连带加到组合上，Grid 面板须登记原始位置。完整源区间须对应同一换行块内的一条显示行。连带在单元格朝向另一面板的边缘接合，中间空位仍计入宽度。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，须指定 `space = \"source\"` 或 `\"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 |",
+      "roles": "区间连接提供 `seq_id`、`start`、`end`、`seq_id2`、`start2` 和 `end2`。适用时，提供端点链方向或方向字段。普通连带可映射 `fill`、`colour`、`alpha`、`linewidth` 和 `linetype`，端点填色使用 `fill_mode = \"endpoint\"`。统计支持 `weight`（非负，每条记录默认为 1）和 `group`。",
+      "details": "等价的汇总调用为 `stat_link_bundle(bins = 20)` 与 `geom_link_ribbon(stat = \"link_bundle\", bins = 20)`。汇总按两端中点所在分箱、方向、参考对和分组形成连带，绘制包围区间并保留来源成员。密度统计以分箱总权重除以双轴分箱面积，还可按每个参考对的最大值归一化。原始密度表示中点聚集程度。两种统计都提供可用于映射的计算列。\n\n在单个 Grid 面板中须指定 `space`，并用 `seq_id` 和 `seq_id2` 指定两条不同的显示行。连带两端各延伸至区间首末单元格的外缘，中间的比对空位计入宽度。两个完整区间必须各自占据连续的列，且处于同一换行块。支持倒序显示。使用恒等 Stat 和 Position，并选择直线或曲线。相邻且有连带的行会预留绘图空间，端点间距由 `gap` 控制。\n\n在 Fusion 中将连带加到组合上，Grid 面板须登记原始位置。完整源区间须对应同一换行块内的一条显示行。连带在单元格朝向另一面板的边缘接合，中间空位仍计入宽度。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，须指定 `space = \"source\"` 或 `\"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 |",
       "example_intro": "先看不同视图中的原始区间，再对照统计示例中的汇总成员数与区间连接密度。",
       "examples": {
         "geom_link_ribbon": {
@@ -6951,7 +6963,7 @@
         "show.legend": "默认 `NA`。用逻辑值或具名逻辑向量控制图例键。",
         "inherit.aes": "默认 `TRUE`。继承图级映射，并在轨道数据中求值。"
       },
-      "roles": "使用 `accver` 标识参考。`x` 映射为源单位下的位置，`y` 映射为测量单位下的值。计数柱计算 `after_stat(count)`，可另设 `weight` 映射。全带区间使用 `start` 和 `end`，占满物理轨带且不参与数值标度训练。用 `group` 区分同一参考上的数据系列。[轨带声明](layout_track.html#api-layout_track)控制物理空间，[`scale_y_continuous()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)控制数值标度。",
+      "roles": "使用 `seq_id` 标识参考。`x` 映射为源单位下的位置，`y` 映射为测量单位下的值。计数柱计算 `after_stat(count)`，可另设 `weight` 映射。全带区间使用 `start` 和 `end`，占满物理轨带且不参与数值标度训练。用 `group` 区分同一参考上的数据系列。[轨带声明](layout_track.html#api-layout_track)控制物理空间，[`scale_y_continuous()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)控制数值标度。",
       "details": "每个独立添加的轨道图层创建一条轨带，并获得稳定的自动轨带 ID。要共享一条轨带，可为多个图层指定同一个 `track` 名称，或用 `add_track()` 组合它们。用 `layout_track()` 配置轨带的物理位置。\n\n在序列路径坐标系中，原生 `scale_y_*()` 配置最近轨带的数值域。用 `scale_for()` 可指定具名轨带，`by = \"panel\"` 则按分面独立训练。轨道 X 使用序列位置。Dotplot 的原生 X、Y 标度用于全图。普通视觉标度按美学通道共同训练。",
       "example_intro": "各示例共用一组小型参考序列，并加入与几何相应的测量、计数或区间数据。",
       "examples": {
@@ -7051,7 +7063,7 @@
     },
     "geom_residue": {
       "intro": "沿参考序列绘制一张独立数据表中记录的残基。将各条参考的名称与全长交给 `ggchord()`，再加上 `geom_seq()` 和残基图层。",
-      "details": "参考表写 `accver` 和 `length`。图层另收一张写有 `accver`、`pos`、`letter` 和 `alphabet` 的表，只标一段时可只提供这一段的字母。每个可见副本按自己的路径和窗口放置字母。反转视图时，字母随位置移动。可用 `instance_id` 选择某个副本。\n\n弦图、单序列圆图、共线性图、径向图与桑基图都具备序列骨架。若需将多行序列的比对列上下对齐，用 `as_ggchord_alignment()` 整理已经对齐的字符串，再以 `geom_grid()` 绘制。\n\n只需显示字母时可用 `geom_residue_text()`，只需色块时用 `geom_residue_tile()`。文字能否容纳取决于导出尺寸下的可用空间，`overflow` 可以让图层改画色块、隐藏字母或报告错误。\n\n已有无空位的完整序列或片段时，将具名字符串或片段表交给 `as_ggchord_residues()`。色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
+      "details": "参考表写 `seq_id` 和 `length`。图层另收一张写有 `seq_id`、`pos`、`letter` 和 `alphabet` 的表，只标一段时可只提供这一段的字母。每个可见副本按自己的路径和窗口放置字母。反转视图时，字母随位置移动。可用 `instance_id` 选择某个副本。\n\n弦图、单序列圆图、共线性图、径向图与桑基图都具备序列骨架。若需将多行序列的比对列上下对齐，用 `as_ggchord_alignment()` 整理已经对齐的字符串，再以 `geom_grid()` 绘制。\n\n只需显示字母时可用 `geom_residue_text()`，只需色块时用 `geom_residue_tile()`。文字能否容纳取决于导出尺寸下的可用空间，`overflow` 可以让图层改画色块、隐藏字母或报告错误。\n\n已有无空位的完整序列或片段时，将具名字符串或片段表交给 `as_ggchord_residues()`。色块默认将字母映射到 ggplot2 的离散填色标度。可添加 `scale_fill_residue(\"DNA\")` 选用核苷酸色板，或指定自己的标度。文字默认使用黑色，要按字母区分文字颜色可映射 `aes(colour = letter)`。",
       "value": "沿 ggchord 序列路径定位的 ggplot2 图层。"
     },
     "layout_label_fixed": {
@@ -7097,7 +7109,7 @@
     "primer_catalog": {
       "intro": "查阅引物定义，或在参考序列中搜索结合位置。\n\n目录条目说明是哪条引物，结合记录还说明它在某条参考上匹配到哪里。要在图上标位置，需要后面这项信息。",
       "details": "`primer_catalog()` 选取引物记录，`find_primer_bindings()` 在输入序列中搜索。搜索依赖拓扑或匹配条件时，明确填写相应参数。",
-      "value": "`primer_catalog()` 返回引物目录记录。`find_primer_bindings()` 每个匹配区间返回一行，前六列依次为 `accver`、`start`、`end`、`strand`、`label`、`feature_id`。可将整张表传给 `geom_primer()`。跨原点区间的组成片段保存在 `segments` 列。"
+      "value": "`primer_catalog()` 返回引物目录记录。`find_primer_bindings()` 每个匹配区间返回一行，前六列依次为 `seq_id`、`start`、`end`、`strand`、`label`、`feature_id`。可将整张表传给 `geom_primer()`。跨原点区间的组成片段保存在 `segments` 列。"
     },
     "find_restriction_sites": {
       "intro": "查找酶切识别位点，并筛选需要保留的观测。\n\n识别序列占若干碱基，切口则是某条链上的一个边界，位置可以不同。要决定标哪一个位置，得分别读这两种坐标。",

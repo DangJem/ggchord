@@ -2,7 +2,7 @@ Suppose a comparison reports a match between two sequences named A and B. If the
 
 ## Keep both interval spans {#intervals}
 
-Read one row from left to right. `qaccver` and `saccver` identify the two reference sequences. `qstart` and `qend` bound the query interval on A, and `sstart` and `send` bound the subject interval on B. The coordinates are one-based and include both ends. On the circle below, follow one edge of the ribbon from A to B, then the other edge to read the full span.
+Read one row from left to right. `seq_id` and `seq_id2` identify the two reference sequences. `start` and `end` bound the query interval on A, and `start2` and `end2` bound the subject interval on B. The coordinates are one-based and include both ends. On the circle below, follow one edge of the ribbon from A to B, then the other edge to read the full span.
 
 {{example:first-chord}}
 
@@ -14,7 +14,7 @@ The first figure uses arcs to locate one pair. To compare two widths side by sid
 
 ## Join positions on the same references {#points}
 
-For a pair of measured sites, supply their positions directly as `qpos` and `spos`. Here we use the lower of the two middle bases for an even-length interval. The midpoints of the first pair are 30 and 40. The second pair has midpoints 72.5 and 12.5, so the plotted positions are 72 and 12. Find these four integers in the example’s point table and read each line against the ticks at its two ends.
+For a pair of measured sites, supply their positions directly as `pos` and `pos2`. Here we use the lower of the two middle bases for an even-length interval. The midpoints of the first pair are 30 and 40. The second pair has midpoints 72.5 and 12.5, so the plotted positions are 72 and 12. Find these four integers in the example’s point table and read each line against the ticks at its two ends.
 
 {{example:link-midpoints}}
 

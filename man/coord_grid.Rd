@@ -25,5 +25,5 @@ keep their own lengths. Set row order and wrapping with \code{\link[=layout_grid
 }
 \examples{
 cells <- as_ggchord_grid(c(A = "ACG", B = "ACGT"))
-ggchord(cells) + geom_seq() + geom_grid() + coord_grid(ratio = 1)
+ggchord(grid = cells) + geom_seq() + geom_grid() + coord_grid(ratio = 1)
 }

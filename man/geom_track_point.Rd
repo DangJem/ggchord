@@ -18,8 +18,8 @@ geom_track_point(
 )
 }
 \arguments{
-\item{mapping}{On a grid, map \code{x = col} to attach measurements to columns or
-\code{x = accver} to attach them to rows. Map the numerical value to \code{y} on
+\item{mapping}{On a grid, map \code{x = column} to attach measurements to columns or
+\code{x = row_id} to attach them to rows. Map the numerical value to \code{y} on
 either side. Use \code{\link[=layout_track]{layout_track()}} to choose placement.
 Aesthetic mapping from \code{aes()}. A local mapping overrides the matching inherited channel.}
 
@@ -54,11 +54,11 @@ Numerical tracks use \code{x} in sequence units and \code{y} in measurement unit
 library(ggplot2)
 
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
-signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 
 ggchord(seqs) +

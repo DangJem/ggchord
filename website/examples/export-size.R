@@ -1,7 +1,7 @@
 library(ggchord)
 library(ggplot2)
 
-reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+reference <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
 
 plot <- ggchord(reference) +
   geom_seq_arrow() +

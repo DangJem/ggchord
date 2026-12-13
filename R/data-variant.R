@@ -40,7 +40,7 @@ ggchord_variant_breakends <- function(vcf, caller) {
   single <- capture(StructuralVariantAnnotation::breakendRanges(vcf, nominalPosition = FALSE))
   ranges <- capture(c(paired, single))
   metadata <- as.data.frame(S4Vectors::mcols(ranges))
-  ends <- data.frame(accver = as.character(GenomicRanges::seqnames(ranges)),
+  ends <- data.frame(seq_id = as.character(GenomicRanges::seqnames(ranges)),
     start = as.numeric(GenomicRanges::start(ranges)), end = as.numeric(GenomicRanges::end(ranges)),
     breakend_orientation = as.character(GenomicRanges::strand(ranges)),
     decoder_id = names(ranges), stringsAsFactors = FALSE)
@@ -53,23 +53,23 @@ ggchord_variant_breakends <- function(vcf, caller) {
   # Refuse inconsistent partner graphs instead of inventing/deduplicating events.
   if (length(keep) && any(is.na(partner[partner[keep]]) | partner[partner[keep]] != keep))
     ggchord_stop(caller, ': structural decoder returned nonreciprocal partners')
-  links <- data.frame(qaccver = ends$accver[keep], saccver = ends$accver[partner[keep]],
-    qstart = ends$start[keep], qend = ends$end[keep],
-    sstart = ends$start[partner[keep]], send = ends$end[partner[keep]],
+  links <- data.frame(seq_id = ends$seq_id[keep], seq_id2 = ends$seq_id[partner[keep]],
+    start = ends$start[keep], end = ends$end[keep],
+    start2 = ends$start[partner[keep]], end2 = ends$end[partner[keep]],
     q_breakend_orientation = ends$breakend_orientation[keep],
     s_breakend_orientation = ends$breakend_orientation[partner[keep]],
     q_decoder_id = ends$decoder_id[keep], s_decoder_id = ends$decoder_id[partner[keep]],
     q_source_record = ends$.source_record[keep], s_source_record = ends$.source_record[partner[keep]],
     stringsAsFactors = FALSE)
   information <- ggchord_conversion_seqinfo(GenomicRanges::seqinfo(vcf), caller)
-  full_length <- information$length[match(ends$accver, information$accver)]
+  full_length <- information$length[match(ends$seq_id, information$seq_id)]
   ends$.plottable <- ends$start >= 1 & ends$end >= ends$start &
     (is.na(full_length) | ends$end <= full_length)
   placed <- ends$.plottable[keep] & ends$.plottable[partner[keep]]
   unplaced <- links[!placed, , drop = FALSE]
   links <- links[placed, , drop = FALSE]
   # Breakend orientation describes derivative sequence, not homology strand.
-  # Keep interval endpoints ascending and do not manufacture pident/Orientation.
+  # Keep interval endpoints ascending and do not manufacture identity_pct/Orientation.
   list(breakends = ends, links = links, unplaced_links = unplaced,
     parsed_ranges = ranges, warnings = unique(warnings))
 }
@@ -77,14 +77,14 @@ ggchord_variant_breakends <- function(vcf, caller) {
 #' @noRd
 ggchord_variant_dictionary <- function(tables) {
   x <- ggchord_rbind_fill(tables)
-  ids <- unique(x$accver)
+  ids <- unique(x$seq_id)
   lengths <- vapply(ids, function(id) {
-    values <- unique(x$length[x$accver == id & !is.na(x$length)])
+    values <- unique(x$length[x$seq_id == id & !is.na(x$length)])
     if (length(values) > 1L) ggchord_stop("read_vcf(): conflicting full length for ", id)
     if (length(values)) values else NA_real_
   }, numeric(1))
-  data.frame(accver = ids %||% character(), length = unname(lengths),
-    sequence_unit = rep("bp", length(ids)))
+  data.frame(seq_id = ids %||% character(), length = unname(lengths),
+    seq_unit = rep("bp", length(ids)))
 }
 #' Read local variant and structural relationship records
 #'
@@ -113,7 +113,7 @@ ggchord_variant_dictionary <- function(tables) {
 #' }
 read_vcf <- function(file, structural = FALSE,
                      python = 'python3', source_file = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- 'read_vcf()'
   ggchord_conversion_require('VariantAnnotation', caller)
   for (name in c('structural', 'source_file')) {
@@ -139,7 +139,7 @@ read_vcf <- function(file, structural = FALSE,
     })
     if (nrow(vcf) != length(rows)) ggchord_stop(caller, ': decoder record count differs from source text: ', path)
     ranges <- GenomicRanges::granges(vcf)
-    out <- data.frame(accver = as.character(GenomicRanges::seqnames(ranges)),
+    out <- data.frame(seq_id = as.character(GenomicRanges::seqnames(ranges)),
       start = as.numeric(GenomicRanges::start(ranges)),
       end = as.numeric(GenomicRanges::start(ranges)) + nchar(as.character(VariantAnnotation::ref(vcf))) - 1,
       feature_id = ids, strand = rep('.', nrow(vcf)), directionality = rep('none', nrow(vcf)), type = rep('variant', nrow(vcf)),
@@ -149,7 +149,7 @@ read_vcf <- function(file, structural = FALSE,
     out$ALT <- I(lapply(as.list(VariantAnnotation::alt(vcf)), as.character))
     if (!binary) out$.source_line <- rows
     information <- ggchord_conversion_seqinfo(GenomicRanges::seqinfo(vcf), caller)
-    full_length <- information$length[match(out$accver, information$accver)]
+    full_length <- information$length[match(out$seq_id, information$seq_id)]
     placed <- out$start >= 1 & out$end >= out$start & (is.na(full_length) | out$end <= full_length)
     unplaced <- out[!placed, , drop = FALSE]
     if (nrow(unplaced)) unplaced$reason <- 'reference allele span outside known reference bounds'

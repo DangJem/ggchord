@@ -17,17 +17,17 @@
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details The source is the complete reference table with `accver` and `length`. A backbone can select an authoritative subset. An explicit complete table in geom_seq() can register a reference when the plot has no global data.
+#' @details The source is the complete reference table with `seq_id` and `length`. A backbone can select an authoritative subset. An explicit complete table in geom_seq() can register a reference when the plot has no global data.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
 #' display_windows <- data.frame(
-#'   instance_id = c("A_left", "A_right"), accver = "A",
+#'   instance_id = c("A_left", "A_right"), seq_id = "A",
 #'   start = c(1, 600), end = c(300, 1000), row_id = "A"
 #' )
 #' ggchord(one_seq) +
@@ -38,7 +38,7 @@
 geom_seq_break <- function(mapping = NULL, data = NULL, mark = "slash", size = 2,
     position = "identity", ..., na.rm = FALSE, show.legend = NA,
     inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   mark <- ggchord_match_arg(mark, c("slash", "double_slash", "zigzag"))
   size <- ggchord_physical_mm(size, "geom_seq_break(size)", nonnegative = TRUE)
@@ -64,7 +64,7 @@ geom_seq_break <- function(mapping = NULL, data = NULL, mark = "slash", size = 2
 
 ggchord_empty_seq_break_geometry <- function() data.frame(
   x = numeric(), y = numeric(), group = integer(), source_row = integer(),
-  accver = character(), source_end = character(), display_end = character(),
+  seq_id = character(), source_end = character(), display_end = character(),
   .component = character(), stringsAsFactors = FALSE)
 
 # Automatic structural discontinuities are part of the sequence path style,
@@ -81,8 +81,8 @@ ggchord_segment_break_geometry <- function(layout) {
       result[[length(result) + 1L]] <- data.frame(
         x = x + stroke * width / 4 + c(-1, 1) * width / 4,
         y = data$y[i] + c(-1, 1) * .02,
-        accver = data$accver[i],
-        group = paste(data$accver[i], "segment-break", side, stroke, sep = "\r"),
+        seq_id = data$seq_id[i],
+        group = paste(data$seq_id[i], "segment-break", side, stroke, sep = "\r"),
         .component = "break", .decoration = "segment_break", stringsAsFactors = FALSE)
     }
   }
@@ -119,8 +119,8 @@ ggchord_seq_break_flags <- function(data) {
 
 ggchord_seq_break_geometry <- function(data, params, layout, chord) {
   if (is.null(data) || !nrow(data)) return(ggchord_empty_seq_break_geometry())
-  ggchord_require_columns(data, "accver", "geom_seq_break()")
-  ids <- as.character(data$accver)
+  ggchord_require_columns(data, "seq_id", "geom_seq_break()")
+  ids <- as.character(data$seq_id)
   ref <- layout$sequence_reference
   flags <- ggchord_seq_break_flags(data)
   sizes <- ggchord_geometry_parameter(params$size_mm, layout$seqs, chord, "geom_seq_break(size)", 2)
@@ -141,7 +141,7 @@ ggchord_seq_break_geometry <- function(data, params, layout, chord) {
       xy <- outer(points[, 1L] * size, tangent) + outer(points[, 2L] * size, normal)
       result[[length(result) + 1L]] <<- data.frame(
         x = center[1L] + xy[, 1L], y = center[2L] + xy[, 2L],
-        group = length(result) + 1L, source_row = row, accver = id,
+        group = length(result) + 1L, source_row = row, seq_id = id,
         source_end = side, display_end = if (ref$orientation[[id]] == -1)
           switch(side, left = "right", right = "left") else side, .component = "display_break")
     }

@@ -71,7 +71,7 @@ ggchord_prepare_geometry_inputs <- function(plot, prepare_instances = TRUE) {
   for (layer in plot$layers) {
     type <- layer$ggchord_params$type %||% ""
     if (type %in% c("seq_region", "link", "ribbon", "gene", "gene_label", "gene_label_repel", "restriction_site"))
-      layer$ggchord_params$reference_ids <- sequences$accver
+      layer$ggchord_params$reference_ids <- sequences$seq_id
     if (type %in% c("seq_region", "link", "restriction_site")) {
       input <- ggchord_layer_source(layer, ggchord_layer_fallback(layer, plot$ggchord$data))
       unit <- ggchord_sequence_unit(sequences)
@@ -116,17 +116,6 @@ compute_chord_geometry_prepared <- function(plot) {
     ggchord_stop("Not a valid ggchord object: no data stored on the plot")
   }
 
-  if (isTRUE(plot$coordinates$ggchord_collinear)) {
-    evidence <- lapply(plot$layers, function(layer) {
-      if (!identical(layer$ggchord_params$type, "ribbon")) return(NULL)
-      ggchord_resolve_layer_input(layer, chord$data$ribbon_data)
-    })
-    evidence <- Filter(function(d) is.data.frame(d) && nrow(d), evidence)
-    plot$ggchord$collinear_evidence <- if (length(evidence)) {
-      unique(ggchord_rbind_fill(evidence))
-    } else chord$data$ribbon_data
-  }
-
   plot <- ggchord_resolve_feature_geometry_context(plot)
   geometry_cache <- new.env(parent = emptyenv())
   plan <- chord$body_position_plan %||% ggchord_plan_body_positions(plot, geometry_cache)
@@ -169,8 +158,8 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
   primary$instance_omissions <- plot$ggchord$instance_omissions
   if (!is.null(primary$display_instances)) {
     instances <- primary$display_instances
-    entities <- unique(instances$accver)
-    first <- match(entities, instances$accver)
+    entities <- unique(instances$seq_id)
+    first <- match(entities, instances$seq_id)
     primary$legend_seqs <- entities
     primary$legend_seq_colors <- setNames(unname(primary$seq_colors[instances$key[first]]), entities)
     primary$legend_seq_labels <- setNames(entities, entities)
@@ -263,7 +252,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       registry[[id]][[component]] <- if (identical(component, "seq")) {
         ggchord_seq_style_geometry(
           sub_layout$seq_arcs[intersect(names(sub_layout$seq_arcs), as.character(
-            ggchord_resolve_layer_input(lyr, chord$data$seq_data)$accver))],
+            ggchord_resolve_layer_input(lyr, chord$data$seq_data)$seq_id))],
           modifyList(lyr$ggchord_params, list(
             circular = isTRUE(sub_layout$circular),
             geometry_reference_ids = sub_layout$seqs,
@@ -371,7 +360,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     if (identical(component,"gene_label_repel") && isTRUE(primary$circular) &&
         is.data.frame(d) && all(c("feature_label_mode","anchor_x","anchor_y") %in% names(d))) {
       text <- d[d$.component %in% "text",,drop=FALSE]
-      backbone <- unname(primary$seqRadius[as.character(text$accver)])
+      backbone <- unname(primary$seqRadius[as.character(text$seq_id)])
       internal_exit <- text$feature_label_mode %in% "external" &
         sqrt(text$anchor_x^2+text$anchor_y^2) < backbone -
           .1*(primary$text_units_per_inch %||% .35)/25.4
@@ -496,7 +485,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     show_axis = primary$show_axis && is.null(primary$shared_axis)
   )
 
-  if (identical(primary$sequence_unit, "aa") && is.data.frame(primary$sequence_layout)) {
+  if (identical(primary$seq_unit, "aa") && is.data.frame(primary$sequence_layout)) {
     primary$sequence_layout$units_per_bp <- NA_real_
     if ("gap_bp" %in% names(primary$sequence_layout)) {
       primary$sequence_layout$gap_positions <- primary$sequence_layout$gap_bp
@@ -546,7 +535,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       y_min = min(yy, na.rm = TRUE), y_max = max(yy, na.rm = TRUE))
   }
   primary$track_band_polygons <- lapply(primary$track_band_polygons, function(band) {
-    xy <- ggchord_project_position_points(as.matrix(band[c("x", "y")]), band$accver, primary)
+    xy <- ggchord_project_position_points(as.matrix(band[c("x", "y")]), band$seq_id, primary)
     band$x <- xy[, 1L]; band$y <- xy[, 2L]
     band
   })

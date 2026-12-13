@@ -1,5 +1,5 @@
 # Inspect current exports and signatures without installing or checking the package.
-pkgload::load_all(quiet = TRUE)
+pkgload::load_all(quiet = TRUE, helpers = FALSE, export_all = FALSE)
 output <- commandArgs(trailingOnly = TRUE)
 if (length(output) > 1L) stop("Usage: Rscript tools/teaching-inventory.R [inventory.json]")
 ns <- asNamespace("ggchord")

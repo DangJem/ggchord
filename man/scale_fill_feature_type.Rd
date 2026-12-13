@@ -24,7 +24,7 @@ filtering data or adding types. Missing types use the scale's \code{na.value}.
 Built-in types match regardless of case. The legend keeps the source
 spelling. Distinct names can share a colour.
 For files that already assign colours to individual features, map the
-colour column to \code{fill} and use \code{\link[ggplot2:scale_fill_identity]{ggplot2::scale_fill_identity()}}.
+colour column to \code{fill} and use \code{\link[ggplot2:scale_identity]{ggplot2::scale_fill_identity()}}.
 }
 \examples{
 features <- transform(gene_data_example, type = "CDS")

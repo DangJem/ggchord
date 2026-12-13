@@ -286,8 +286,8 @@ scale_region_fill_manual <- function(..., values) {
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' ggchord(data = seqs) + geom_seq() +
@@ -303,7 +303,7 @@ scale_region_fill_manual <- function(..., values) {
 guide_seq_axis <- function(sequences = NULL, side = "positive", angle = "auto",
     check.overlap = TRUE, theme = NULL, gap = NULL, orientation = "auto",
     placement = "local", position = NULL) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_check_axis_selection(sequences)
   side <- ggchord_match_choice(side, c("positive", "negative"), "side")
@@ -352,7 +352,7 @@ ggchord_check_axis_selection <- function(selection) {
 
 ggchord_axis_selection <- function(selection, sources, instances = NULL) {
   if (is.null(selection)) return(NULL)
-  source_ids <- instances$accver %||% sources
+  source_ids <- instances$seq_id %||% sources
   keys <- instances$key %||% sources
   source <- if (is.list(selection)) selection$source else selection
   local <- if (is.list(selection)) selection$instance
@@ -384,8 +384,8 @@ ggchord_check_axis_theme <- function(theme, overlap) {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' ggchord(data = seqs) + geom_seq() +
@@ -396,7 +396,7 @@ ggchord_check_axis_theme <- function(theme, overlap) {
 scale_seq_continuous <- function(name = waiver(), breaks = waiver(),
     minor_breaks = waiver(), labels = waiver(), coordinates = "local",
     guide = guide_seq_axis()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   guide_explicit <- !missing(guide)
   coordinates <- ggchord_match_choice(coordinates, c("local", "source"), "coordinates")
@@ -498,11 +498,11 @@ ggchord_prepare_position_scales <- function(plot) {
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+#' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
 #' p1 <- ggchord(data = seqs) +
@@ -514,7 +514,7 @@ ggchord_prepare_position_scales <- function(plot) {
 #' p1 + scale_y_continuous(limits = rng$limits[[1]])
 #' p2 + scale_y_continuous(limits = rng$limits[[1]])
 track_limits <- function(plots, tracks = NULL) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if (inherits(plots, "ggchord")) plots <- list(plots)
   if (!is.list(plots) || !length(plots) || !all(vapply(plots, inherits, logical(1), "ggchord")))
@@ -597,12 +597,12 @@ ggchord_filter_sequence_axes <- function(layout, selection = NULL) {
       paste(unknown, collapse = ", "), "; focused/segmented views require window IDs")
     for (component in c("axis_lines", "axis_ticks")) {
       data <- layout[[component]]
-      if (is.data.frame(data) && nrow(data) && "accver" %in% names(data)) {
-        layout[[component]] <- data[data$accver %in% selection, , drop = FALSE]
+      if (is.data.frame(data) && nrow(data) && "seq_id" %in% names(data)) {
+        layout[[component]] <- data[data$seq_id %in% selection, , drop = FALSE]
       }
     }
   }
-  layout$axis_selection <- data.frame(accver = seqs,
+  layout$axis_selection <- data.frame(seq_id = seqs,
     selected = if (is.null(selection)) rep(TRUE, length(seqs)) else seqs %in% selection,
     stringsAsFactors = FALSE)
   layout

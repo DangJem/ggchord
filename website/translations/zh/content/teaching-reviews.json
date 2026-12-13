@@ -1,5 +1,5 @@
 {
-  "source_sha256": "012c93db50e1f9355a7728a959f393fccdfdb90cb716374f0f84b6b0c1c905ce",
+  "source_sha256": "6cbe4b5d28d0697ef3e186386d9a5e9e0ecb201910bd5f88b8b7ec0f5f992324",
   "strings": {
     "aes/purpose": {
       "source_sha256": "1f18c58a24dc5b5d92f428e8b94f76bcf54aabd45fae0856bb2f6a246a5e247d",
@@ -347,9 +347,9 @@
       "translation": "绘制序列间的点连接"
     },
     "geom_link_line/modes_localized": {
-      "source_sha256": "89896c58b2ad0f18baf28271cfe7550a08fdfa5fdb7bed22f35791bfd90a7433",
+      "source_sha256": "3ce321a75889c0a4be08c51208805c2901280c5c47b9d7dcc7dde0b7a3fd6c9e",
       "status": "reviewed",
-      "translation": "弦图/共线性；需 qpos/spos；圆图拒绝；Radial见新增视图支持矩阵"
+      "translation": "弦图/共线性；需 pos/pos2；圆图拒绝；Radial见新增视图支持矩阵"
     },
     "geom_link_ribbon/purpose": {
       "source_sha256": "c36dcfd861440c155591f9751c72ebf3583af4c06969e989f82bd75f219b5c47",

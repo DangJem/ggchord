@@ -10,12 +10,12 @@ read_bigwig(file, which = NULL, source_file = FALSE)
 \item{file}{Local BigWig paths.}
 
 \item{which}{Optional genomic selection as a supported interval object
-or an accver/start/end table.}
+or an seq_id/start/end table.}
 
 \item{source_file}{Whether to include row-level source paths.}
 }
 \value{
-An accver/start/end/value track table with a decoder and selection report.
+An seq_id/start/end/value track table with a decoder and selection report.
 }
 \description{
 Read source intervals using the optional rtracklayer decoder. Missing

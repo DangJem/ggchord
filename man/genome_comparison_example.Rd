@@ -12,7 +12,7 @@ source-file and HSP identifiers). \code{genes} contains all CDS. \code{links},
 \code{features}, \code{chord_features}, \code{linear_features}, \code{adjacent_links} and
 \code{cross_links} are the existing deterministic display selections, in their
 original order. Coordinates are one-based inclusive, lengths are in bp,
-and pident is a percentage. Displayed negative subject endpoints may be
+and identity_pct is a percentage. Displayed negative subject endpoints may be
 descending. Import provenance is retained on the imported tables.
 }
 \source{

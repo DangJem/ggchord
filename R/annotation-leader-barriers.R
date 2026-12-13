@@ -322,7 +322,7 @@ ggchord_detour_crossing_leaders <- function(registry, layout) {
           # is allowed, running through its interior is not.
           inside <- TRUE
           if (component == "domain_label" && label$annotation_side[1L] %in% "inner") {
-            radius <- layout$backbone_bounds$inner[match(label$accver[1L], layout$backbone_bounds$accver)]
+            radius <- layout$backbone_bounds$inner[match(label$seq_id[1L], layout$backbone_bounds$seq_id)]
             inside <- length(radius) == 1L && is.finite(radius) &&
               all(rowSums(route^2) <= radius^2 + 1e-8)
           }

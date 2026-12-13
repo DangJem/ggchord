@@ -1,4 +1,4 @@
-One sequence table, named `reference` in the example, contains A (100 bp) and B (80 bp). We will draw these two references twice, first as arcs and then on parallel rows. Mapping colour to `accver` in both views lets a single legend identify the same sequence in each panel. The panel widths can then be chosen for their labels and axes.
+One sequence table, named `reference` in the example, contains A (100 bp) and B (80 bp). We will draw these two references twice, first as arcs and then on parallel rows. Mapping colour to `seq_id` in both views lets a single legend identify the same sequence in each panel. The panel widths can then be chosen for their labels and axes.
 
 ## Allocate space to the reading task {#space}
 

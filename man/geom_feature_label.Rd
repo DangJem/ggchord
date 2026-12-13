@@ -96,12 +96,12 @@ when the text leaves its anchor.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
@@ -112,9 +112,9 @@ ggchord(seqs) +
   geom_feature_label(aes(label = label), anchor_layer = "genes") +
   coord_collinear(fit = "labels")
 
-repeats <- data.frame(accver = "p", start = c(10, 44, 78),
+repeats <- data.frame(seq_id = "p", start = c(10, 44, 78),
   end = c(28, 62, 96), strand = ".", label = "repeat")
-ggchord(data.frame(accver = "p", length = 2400, topology = "circular")) +
+ggchord(data.frame(seq_id = "p", length = 2400, topology = "circular")) +
   geom_feature(data = repeats, id = "features", position = position_plasmid_inside()) +
   geom_feature_label(aes(label = label), anchor_layer = "features",
     repeats = "collect", label_layout = layout_label_repel(region = "inside")) +

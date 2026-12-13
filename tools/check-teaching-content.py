@@ -54,7 +54,8 @@ for page in PAGES:
             rendering='HTML links/anchors checked by check-documentation.py',
             visual_scope='browser interaction acceptance cancelled by user; source/R/asset checks only',
             findings='; '.join(hits)))
-out = ROOT / 'tools/teaching-audit'
+out = ROOT / '.cache/teaching-audit'
+out.mkdir(parents=True, exist_ok=True)
 for name, data, fields in [
     (f'content-pages-{series}.csv', rows, list(rows[0])),
     (f'content-findings-{series}.csv', findings,

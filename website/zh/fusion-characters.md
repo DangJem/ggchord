@@ -6,7 +6,7 @@
 
 {{step:fusion-character-window:source}}
 
-如果用自己的 FASTA，可调用 [`read_fasta_lengths()`](../../man/read_fasta_lengths.Rd)，同时设置 `sequence_unit = "bp"` 和 `keep_sequence = TRUE`。
+如果用自己的 FASTA，可调用 [`read_fasta_lengths()`](../../man/read_fasta_lengths.Rd)，同时设置 `seq_unit = "bp"` 和 `keep_sequence = TRUE`。
 
 ## 用骨架画出全长参考序列 {#overview}
 

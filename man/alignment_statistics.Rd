@@ -11,8 +11,8 @@ alignment_statistics(alignment, margin = "column", correction = FALSE)
 \code{\link[=alignment_cells]{alignment_cells()}} table with one observation per row and column. Select
 rows and columns before computing the summary. Missing cells are rejected.}
 
-\item{margin}{Use \code{"column"} to group by the original \code{col} or \code{"row"} to
-group by \code{accver}. Group order follows the input.}
+\item{margin}{Use \code{"column"} to group by the original \code{column} or \code{"row"} to
+group by \code{row_id}. Group order follows the input.}
 
 \item{correction}{Apply the small-sample correction to information in bits.
 The default is false. With \code{K} standard symbols and \code{n_canonical}

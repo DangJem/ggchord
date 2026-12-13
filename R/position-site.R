@@ -1,7 +1,7 @@
 # Site symbols may move while their source anchors and cut contacts stay fixed.
 # Projection is applied to the measured marks before any symbol allocation.
 ggchord_project_position_points <- function(xy, reference, layout) {
-  xy <- data.frame(x = xy[, 1L], y = xy[, 2L], accver = reference)
+  xy <- data.frame(x = xy[, 1L], y = xy[, 2L], seq_id = reference)
   if (isTRUE(layout$curved_backbone))
     xy <- ggchord_bend_local_data(xy, layout$sequence_reference, "position")
   if (isTRUE(layout$radial_projected))
@@ -93,7 +93,7 @@ ggchord_site_body_record <- function(layer, geometry, input, row, id, identity,
     value + from - 1
   })
   names(source) <- fields
-  source$accver <- reference
+  source$seq_id <- reference
   data.frame(owner_layer = layer$id, entity_id = entity,
     placement_unit_id = ggchord_annotation_key(layer$id, instance, identity$key),
     reference_id = reference, display_instance = instance,
@@ -123,7 +123,7 @@ ggchord_position_site_symbols <- function(layout, plot) {
     position <- p$feature_position
     strategy <- position$strategy %||% "identity"
     identity <- ggchord_annotation_identity(input, p$annotation_location)
-    refs <- ggchord_position_references(layout, as.character(input$accver))
+    refs <- ggchord_position_references(layout, as.character(input$seq_id))
     p$id <- owner
     p$display_instances <- layout$display_instances
     if (strategy == "site_spread") {
@@ -133,7 +133,7 @@ ggchord_position_site_symbols <- function(layout, plot) {
     for (vertices in split(seq_len(nrow(data)), data$source_row)) {
       mark <- data[vertices, , drop = FALSE]
       row <- mark$source_row[1L]
-      id <- input$accver[row]
+      id <- input$seq_id[row]
       params <- list(data = mark, rows = vertices, row = row, id = id, p = p, strategy = strategy,
         input = input, identity = identity[row, , drop = FALSE],
         refs = list(source = refs$source[row], instance = refs$instance[row]),

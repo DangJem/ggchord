@@ -9,7 +9,7 @@
 #'
 #' @param data Track data frame.
 #' @param sequences Complete reference dictionary.
-#' @param loci Window table with accver, start, end and distinct locus_id.
+#' @param loci Window table with seq_id, start, end and distinct locus_id.
 #' @param type `"point"` uses pos. `"interval"` uses start and end.
 #' @param boundary `"trim"` intersects intervals with the window, and
 #'   `"drop"` keeps whole observations only.
@@ -17,18 +17,18 @@
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+#' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
-#' loci <- data.frame(accver="A", start=50, end=500, locus_id="A_local")
+#' loci <- data.frame(seq_id="A", start=50, end=500, locus_id="A_local")
 #' local_signal <- focus_ggchord_track(signal, seqs, loci, type="point")
 #' data_report(local_signal)$lineage
 focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary = "trim") {
-  ggchord_local_console_errors()
+
   seq_data <- sequences
   type <- ggchord_match_arg(type, c("point", "interval"))
   boundary <- ggchord_match_arg(boundary, c("trim", "drop"))
@@ -36,20 +36,20 @@ focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary 
   seq_data <- as_ggchord_seq(seq_data)
   if (!is.data.frame(data)) ggchord_stop(caller, ": data must be a data.frame")
   coords <- if (type == "point") "pos" else c("start", "end")
-  ggchord_require_columns(data, c("accver", coords), caller)
-  ids <- ggchord_conversion_ids(data$accver, caller)
+  ggchord_require_columns(data, c("seq_id", coords), caller)
+  ids <- ggchord_conversion_ids(data$seq_id, caller)
   ggchord_conversion_coordinates(data, coords, caller)
-  at <- match(ids, seq_data$accver)
+  at <- match(ids, seq_data$seq_id)
   if (anyNA(at) || any(vapply(coords, function(name) any(data[[name]] > seq_data$length[at]), logical(1))))
     ggchord_stop(caller, ": coordinates must lie within known sequence lengths")
-  ggchord_check_declared_unit(data[["sequence_unit"]], seq_data$sequence_unit[at], caller)
+  ggchord_check_declared_unit(data[["seq_unit"]], seq_data$seq_unit[at], caller)
   if (type == "interval" && any(data$start > data$end)) ggchord_stop(caller,
     ": split origin-crossing intervals explicitly before linear window selection")
   windows <- ggchord_explicit_focus_loci(seq_data, loci, 0, caller)
   source <- ggchord_focus_source(seq_data)
   start <- if (type == "point") data$pos else data$start
   end <- if (type == "point") start else data$end
-  hits <- ggchord_track_window_hits(at, start, end, match(windows$.source_accver, seq_data$accver),
+  hits <- ggchord_track_window_hits(at, start, end, match(windows$.source_seq_id, seq_data$seq_id),
     windows$.focus_start, windows$.focus_end, boundary)
   lineage <- hits$input
   # Row binding can reconstruct dimnames, POSIXlt fields and subclass
@@ -68,8 +68,8 @@ focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary 
     origin <- source$origin[at[lineage]]
     a <- start[lineage]
     b <- end[lineage]
-    out$accver <- windows$.output_accver[hits$window]
-    out$.source_accver <- ggchord_track_source_values(out[[".source_accver"]], source$accver[at[lineage]])
+    out$seq_id <- windows$.output_accver[hits$window]
+    out$.source_seq_id <- ggchord_track_source_values(out[[".source_seq_id"]], source$seq_id[at[lineage]])
     out$.source_row <- ggchord_track_source_values(out[[".source_row"]], lineage)
     out$.source_origin <- origin + lo - 1
     if (type == "point") {
@@ -88,7 +88,7 @@ focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary 
   attr(out, "ggchord_track_focus") <- list(type = type, input_rows = nrow(data),
     output_input_rows = lineage, omitted_rows = setdiff(seq_len(nrow(data)), lineage),
     windows = windows, source_focus = attr(data, "ggchord_track_focus"))
-  out$source_accver <- out[[".source_accver"]] %||% character()
+  out$source_seq_id <- out[[".source_seq_id"]] %||% character()
   if (type == "point") out$source_position <- out[[".source_pos"]] %||% numeric()
   else {
     out$source_start <- out[[".source_start"]] %||% numeric()

@@ -21,10 +21,16 @@ stat_coverage(
 )
 }
 \arguments{
-\item{mapping, data}{Standard layer input. Supply accver and source positions
+\item{mapping}{Standard layer input. Supply seq_id and source positions
 through x/pos, or interval start/end. Map y or supply the value column.
 Start-stage expressions read the layer's source columns, including the
-original accession when \code{accver} is mapped. A zero-row input must still
+original accession when \code{seq_id} is mapped. A zero-row input must still
+provide the columns used by these expressions.}
+
+\item{data}{Standard layer input. Supply seq_id and source positions
+through x/pos, or interval start/end. Map y or supply the value column.
+Start-stage expressions read the layer's source columns, including the
+original accession when \code{seq_id} is mapped. A zero-row input must still
 provide the columns used by these expressions.}
 
 \item{geom}{Track geometry, e.g. \code{"track_col"}, \code{"track_line"}, or
@@ -37,8 +43,8 @@ Feature placement belongs on feature layers.}
 \item{binwidth}{A positive whole number of sequence units, starting at 1.
 Supply exactly one of \code{binwidth} and \code{windows}.}
 
-\item{windows}{A data frame of \code{accver}, \code{start}, \code{end} and optional unique
-\code{window_id} and \code{sequence_unit}. Windows may overlap. Each independently
+\item{windows}{A data frame of \code{seq_id}, \code{start}, \code{end} and optional unique
+\code{window_id} and \code{seq_unit}. Windows may overlap. Each independently
 records its contributing interval rows. Window coordinates refer to the
 input reference, including the local coordinates of a focused reference.}
 
@@ -62,8 +68,8 @@ contribution to each guide, including guides on named track scales.}
 }
 \value{
 A track layer. Exported statistics include \code{window_id}, local
-\code{window_start} and \code{window_end}, original \code{source_accver}, \code{source_start},
-\code{source_end}, \code{sequence_unit}, and the actual window length \code{denominator}.
+\code{window_start} and \code{window_end}, original \code{source_seq_id}, \code{source_start},
+\code{source_end}, \code{seq_unit}, and the actual window length \code{denominator}.
 \code{covered} counts the interval union, \code{depth_sum} counts overlapping
 lengths with multiplicity, and \code{source_rows} indexes the layer source
 table. Dividing the two counts by \code{denominator} gives \code{coverage} and
@@ -83,18 +89,18 @@ Give sample columns names distinct from statistical and geometry fields.
 library(ggplot2)
 
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
 )
 
-intervals <- genes[c("accver", "start", "end")]
+intervals <- genes[c("seq_id", "start", "end")]
 
 ggchord(data = seqs) + geom_seq() +
   layout_track("coverage", thickness = 5) +

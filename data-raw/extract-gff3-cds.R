@@ -10,7 +10,7 @@ library(readr)
 library(stringr)
 
 gff_columns <- c(
-  "accver", "source", "type", "start", "end", "score", "strand", "phase", "attributes"
+  "seq_id", "source", "type", "start", "end", "score", "strand", "phase", "attributes"
 )
 gff_files <- list.files("examples/gff3", pattern = "\\.gff3$", full.names = TRUE)
 if (!length(gff_files)) stop("No examples/gff3 input files were found.")
@@ -23,6 +23,6 @@ gff_rows <- lapply(gff_files, function(path) {
 gene_track <- gff_rows |>
   filter(type == "CDS") |>
   mutate(anno = str_extract(attributes, "(?<=product=)[^;]+")) |>
-  select(accver, start, end, strand, anno)
+  select(seq_id, start, end, strand, anno)
 
 write_tsv(gene_track, args[[1L]])

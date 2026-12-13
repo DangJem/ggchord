@@ -8,7 +8,7 @@ register_ggchord_alignment(plot, data)
 }
 \arguments{
 \item{plot}{A single-panel Cartesian ggplot with geom_grid layers mapping
-x = col, y = accver, label = letter. Identity/reverse x scales
+x = column, y = row_id, label = letter. Identity/reverse x scales
 and a discrete y scale are supported. Additional independent annotations
 are allowed. Both \code{\link[ggplot2:coord_fixed]{ggplot2::coord_fixed()}} and \code{\link[ggplot2:coord_cartesian]{ggplot2::coord_cartesian()}}
 can retain this map. All registered cell centres must stay visible, along
@@ -18,9 +18,8 @@ adjustments moving registered cells are rejected.
 Grids created with \code{\link[=ggchord]{ggchord()}} use \code{\link[=layout_grid]{layout_grid()}} for wrapping. Each selected source interval
 must lie within one displayed line; split cross-line selections explicitly.}
 
-\item{data}{A selected alignment from \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}},
-\code{\link[=read_aligned_fasta]{read_aligned_fasta()}} or translate_ggchord_cds()$nucleotides/residues.
-One cell per accver/col; source coordinates must be unique
+\item{data}{A prepared cell table from \code{\link[=alignment_cells]{alignment_cells()}} with explicit source positions.
+One cell per row_id/column; source coordinates must be unique
 within each row. Keep original columns when filtering a window. Every
 selected source base must be present; split spliced regions explicitly.
 Origin-wrapping magnify regions require explicit circular source metadata. Gap columns remain visible but have no source coordinate.}
@@ -37,14 +36,13 @@ Attaches an explicit source/column map to an ordinary Cartesian ggplot.
 It remains editable and independently printable. Fusion and magnify rebuild
 the plot at its final physical size, check registered cells against actual
 geom_grid positions/labels, and project exact source boundaries. No HSP
-interpolation or implicit alignment is performed. Passing the alignment returned by
-\code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} to \code{\link[=ggchord]{ggchord()}} registers its source positions automatically.
+interpolation or implicit alignment is performed. Pass prepared \code{\link[=alignment_cells]{alignment_cells()}} to the \code{grid} argument of \code{\link[=ggchord]{ggchord()}} to register a Grid.
 }
 \examples{
 library(ggplot2)
 
 aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-p <- ggplot(alignment_cells(aln), aes(col, accver, label = letter)) +
+p <- ggplot(alignment_cells(aln), aes(column, row_id, label = letter)) +
   geom_grid(aes(fill = letter)) + scale_fill_residue("DNA")
-registered <- register_ggchord_alignment(p, aln)
+registered <- register_ggchord_alignment(p, alignment_cells(aln))
 }

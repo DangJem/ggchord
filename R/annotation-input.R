@@ -15,8 +15,6 @@ ggchord_direction_strand <- function(value) {
 
 ggchord_normalize_feature_input <- function(data) {
   if (is.null(data)) return(NULL)
-  if (inherits(data, "GRanges")) data <- as_ggchord_feature(data)
-  data <- ggchord_normalize_accver(data)
   if (!is.data.frame(data)) return(data) # structured validation reports this
   if (!"strand" %in% names(data)) {
     data$strand <- rep(".", nrow(data))
@@ -54,7 +52,7 @@ ggchord_source_registry <- function(data) {
     field <- intersect(c("feature_class", "type", "role"), names(input))[1L]
     data.frame(source_id = paste0(table, ":", seq_len(n)), source_table = table,
       source_row = seq_len(n),
-      accver = if ("accver" %in% names(input)) as.character(input$accver) else rep(NA_character_, n),
+      seq_id = if ("seq_id" %in% names(input)) as.character(input$seq_id) else rep(NA_character_, n),
       feature_class = if (is.na(field)) rep(NA_character_, n) else as.character(input[[field]]),
       stringsAsFactors = FALSE)
   })

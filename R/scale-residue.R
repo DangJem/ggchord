@@ -20,11 +20,11 @@
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-GT", B = "ACTGT"), alphabet = "DNA")
-#' ggchord(aln) + geom_grid() +
+#' ggchord(grid = alignment_cells(aln)) + geom_grid() +
 #'   scale_fill_residue("DNA", values = c(G = "#D9A400"))
 scale_fill_residue <- function(alphabet = "DNA", name = waiver(), values = NULL,
     na.value = "#B8C1C5", guide = "legend", palette = "default", ...) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function(), scale_fill_manual)
   ggchord_scale_residue(scale_fill_manual, "scale_fill_residue()", alphabet,
     name, values, na.value, guide, palette, list(...))
@@ -37,11 +37,11 @@ scale_fill_residue <- function(alphabet = "DNA", name = waiver(), values = NULL,
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACGTN"))
-#' ggchord(cells) + geom_grid(aes(colour = letter), representation = "text") +
+#' ggchord(grid = cells) + geom_grid(aes(colour = letter), representation = "text") +
 #'   scale_colour_residue(palette = "purine_pyrimidine")
 scale_colour_residue <- function(alphabet = "DNA", name = waiver(), values = NULL,
     na.value = "#B8C1C5", guide = "legend", palette = "default", ...) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function(), ggplot2::scale_colour_manual)
   ggchord_scale_residue(ggplot2::scale_colour_manual, "scale_colour_residue()", alphabet,
     name, values, na.value, guide, palette, list(...))
@@ -67,7 +67,7 @@ ggchord_scale_residue <- function(scale, caller, alphabet, name, values, na.valu
 #' @return A named vector of colours for the selected alphabet, including gaps.
 #' @export
 pal_residue <- function(alphabet = "DNA", values = NULL, palette = "default") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   alphabet <- ggchord_match_choice(alphabet, c("DNA", "RNA", "AA"), "alphabet")
   schemes <- if (alphabet == "AA") c("chemistry", "chemistry2", "clustalx_static", "taylor") else

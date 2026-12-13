@@ -69,7 +69,7 @@ ggchord_capture_layer_input <- function(lyr, data, mapping, roles) {
     ggchord_stop("Layer '", lyr$ggchord_type, "' cannot use a feature position")
   mapping <- ggchord_normalize_mapping(mapping)
   if (rlang::is_formula(data)) data <- rlang::as_function(data)
-  lyr$ggchord_input_data <- ggchord_normalize_accver(data)
+  lyr$ggchord_input_data <- data
   lyr$ggchord_input_mapping <- mapping
   lyr$ggchord_role_aes <- roles
   lyr
@@ -159,9 +159,6 @@ ggchord_cache_render_inputs <- function(plot, prepare_residues = FALSE) {
 #' @noRd
 ggchord_normalize_mapping <- function(mapping) {
   if (is.null(mapping)) return(mapping)
-  if ("seq_id" %in% names(mapping)) {
-    ggchord_stop("`seq_id` mapping was removed in v0.13.1; use `accver`")
-  }
   if (anyDuplicated(names(mapping))) {
     duplicated_names <- unique(names(mapping)[duplicated(names(mapping))])
     ggchord_stop(
@@ -263,11 +260,18 @@ ggchord_check_reference_ids <- function(data, fields, ids, caller) {
 ggchord_validate_layer_link <- function(data, type, reference, caller, allow_missing = FALSE) {
   if (is.null(reference) || !type %in% c("link", "ribbon")) return(invisible(NULL))
   ggchord_check_interval_unit(data, ggchord_sequence_unit(reference), caller)
+  if (type == "ribbon") for (side in c("q", "s")) {
+    a <- ggchord_endpoint_field(side, "start")
+    b <- ggchord_endpoint_field(side, "end")
+    ggchord_require_columns(data, c(a, b), caller)
+    bad <- !is.na(data[[a]]) & !is.na(data[[b]]) & data[[a]] > data[[b]]
+    if (any(bad)) ggchord_stop(caller, ": ", a, " must not exceed ", b, ggchord_input_rows(bad))
+  }
   for (side in c("q", "s")) {
-    id <- paste0(side, "accver")
-    fields <- paste0(side, if (type == "link") "pos" else c("start", "end"))
+    id <- ggchord_endpoint_field(side, "seq_id")
+    fields <- ggchord_endpoint_field(side, if (type == "link") "pos" else c("start", "end"))
     ggchord_require_columns(data, c(id, fields), caller)
-    at <- match(data[[id]], reference$accver)
+    at <- match(data[[id]], reference$seq_id)
     if (anyNA(at)) ggchord_stop(caller, ": unknown reference in ", id)
     limit <- reference$length[at]
     for (field in fields) {
@@ -307,20 +311,9 @@ ggchord_layer_source <- function(lyr, fallback) {
   data <- ggchord_layer_input_data(lyr, fallback)
   if (is.null(data)) return(NULL)
   type <- lyr$ggchord_params$type %||% ""
-  if (inherits(data, "GRanges") || inherits(data, "Seqinfo")) {
-    data <- if (type %in% c("seq", "seq_label", "seq_break", "seq_center_label")) {
-      as_ggchord_seq(data)
-    } else if (inherits(data, "GRanges")) as_ggchord_feature(data) else {
-      ggchord_stop("Seqinfo supplies sequence lengths; use GRanges for feature layers")
-    }
-  } else if (inherits(data, "GInteractions")) {
-    data <- as_ggchord_link(data)
-  }
-  if (!is.data.frame(data)) {
-    ggchord_stop("ggchord layer data must be a data.frame, a supported interval object, ",
-      "or a function returning supported data")
-  }
-  data <- ggchord_normalize_accver(as.data.frame(data, stringsAsFactors = FALSE))
+  caller <- ggchord_layer_input_context(lyr)
+  ggchord_require_columns(data, character(), caller)
+  data <- as.data.frame(data, stringsAsFactors = FALSE)
   if (identical(type, "seq") && is.function(lyr$ggchord_input_data)) {
     caller <- ggchord_layer_input_context(lyr)
     if (nrow(data)) {
@@ -454,7 +447,7 @@ ggchord_draw_layer <- function(layer, geometry, input = NULL) {
   if (!nrow(geometry) || is.null(visual$data)) return(prepared)
   rows <- geometry$source_row
   if (is.null(rows)) {
-    key <- intersect(c("display_instance_id", "accver"), intersect(names(geometry), names(input)))[1L]
+    key <- intersect(c("display_instance_id", "seq_id"), intersect(names(geometry), names(input)))[1L]
     if (is.na(key)) return(prepared)
     rows <- match(geometry[[key]], input[[key]])
   }
@@ -522,7 +515,8 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   roles <- setdiff(intersect(lyr$ggchord_role_aes %||% character(0), names(mapping)),
     ggchord_position_controls)
   input <- data
-  for (role in roles) {
+  ggchord_check_structural_mapping(mapping, roles, data, ggchord_layer_input_context(lyr))
+  for (role in setdiff(roles, ggchord_structural_fields)) {
     expr <- get_expr(mapping[[role]])
     if (ggchord_has_stage(expr)) {
       ggchord_stop(
@@ -547,7 +541,7 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     lyr$ggchord_params$reference, ggchord_layer_input_context(lyr))
   reference_ids <- lyr$ggchord_params$reference_ids
   if (!is.null(reference_ids)) {
-    fields <- if (type %in% c("link", "ribbon")) c("qaccver", "saccver") else "accver"
+    fields <- if (type %in% c("link", "ribbon")) c("seq_id", "seq_id2") else "seq_id"
     ggchord_check_reference_ids(data, fields, reference_ids, ggchord_layer_input_context(lyr))
   }
   link_stat_input <- !is.null(lyr$ggchord_params$link_stat) &&
@@ -672,7 +666,7 @@ ggchord_effective_mapping <- function(lyr) {
   user <- lyr$ggchord_input_mapping
   input <- lyr$ggchord_resolved_input
   if (identical(lyr$ggchord_type, "ribbon") && !is.null(input) &&
-      !"pident" %in% names(input) && !"ribbon_fill" %in% names(user)) {
+      !"identity_pct" %in% names(input) && !"ribbon_fill" %in% names(user)) {
     out$ribbon_fill <- NULL
   }
   if (lyr$ggchord_type %in% c("gene_poly") && !is.null(input) &&
@@ -705,7 +699,7 @@ ggchord_attach_input_columns <- function(geometry, input) {
     "zlinetype", "outline_col", "linetype_val", "seq_colour",
     "ribbon_fill", "ribbon_alpha", "ribbon_colour",
     "ribbon_linetype", "gene_fill", "feature_fill", "feature_shape",
-    "scale_length", "bp_length", "sequence_unit", ".ggchord_adjacent",
+    "scale_length", "bp_length", "seq_unit", ".ggchord_adjacent",
     "feature_label_colour", "feature_label_orientation", "region_fill", ".component",
     ".shape_spec", ".shape_part", ".shape_paint", ".block_size", "cut_side",
     ".perimeter_callout", ".label_over_feature", ".arc_units", ".leader_crosses_backbone",
@@ -716,8 +710,8 @@ ggchord_attach_input_columns <- function(geometry, input) {
   )
   if ("source_row" %in% names(geometry)) {
     idx <- geometry$source_row
-  } else if ("accver" %in% names(geometry) && "accver" %in% names(input)) {
-    idx <- match(as.character(geometry$accver), as.character(input$accver))
+  } else if ("seq_id" %in% names(geometry) && "seq_id" %in% names(input)) {
+    idx <- match(as.character(geometry$seq_id), as.character(input$seq_id))
     geometry <- geometry[!is.na(idx), , drop = FALSE]
     idx <- idx[!is.na(idx)]
   } else {

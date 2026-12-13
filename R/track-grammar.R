@@ -35,16 +35,16 @@
 #' When exported track geometry combines factor shape categories and fixed
 #' numeric point symbols, the combined column uses their character values.
 #' Per-layer statistics retain the factor levels of the mapped categories.
-#' An explicit sequence_unit in track data must match the reference (bp or aa).
+#' An explicit seq_unit in track data must match the reference (bp or aa).
 #' When a sequence layer supplies the backbone table, its accessions, lengths
 #' and units define the reference for tracks and coverage windows.
 #' Bin source membership follows the native statistic, including outer edges
 #' and its numerical boundary tolerance, before data positions move the bars.
 #' Mapping x/y refers to source position/local numerical value, not screen x/y.
-#' @param mapping,data Standard layer input. Supply accver and source positions
+#' @param mapping,data Standard layer input. Supply seq_id and source positions
 #'   through x/pos, or interval start/end. Map y or supply the value column.
 #'   Start-stage expressions read the layer's source columns, including the
-#'   original accession when `accver` is mapped. A zero-row input must still
+#'   original accession when `seq_id` is mapped. A zero-row input must still
 #'   provide the columns used by these expressions.
 #' @param geom,stat Native geometry and statistic names, or `stat = "coverage"`
 #'   for interval coverage. The seven native
@@ -77,7 +77,7 @@
 #'   Geom raises an error. For example, name a custom Stat's search radius
 #'   `radius` to use it alongside a column Geom's `width`.
 #' @section Interval coverage:
-#' Supply one inclusive interval per row with accver, start and end. Endpoint
+#' Supply one inclusive interval per row with seq_id, start and end. Endpoint
 #' columns can be mapped with `aes(start = ..., end = ...)`. Supply the
 #' observation table to the layer. Compound features can declare their actual
 #' intervals in `segments`. Each accession or focused window
@@ -110,8 +110,8 @@
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
-#' seqs <- data.frame(accver = "A", length = 100)
-#' gc_bins <- data.frame(accver = "A", pos = c(20, 50, 80), gc = c(.4, .5, .6))
+#' seqs <- data.frame(seq_id = "A", length = 100)
+#' gc_bins <- data.frame(seq_id = "A", pos = c(20, 50, 80), gc = c(.4, .5, .6))
 #' ggchord(seqs) + geom_seq() +
 #'   geom_track_col(aes(x = pos, y = gc), data = gc_bins) +
 #'   scale_y_continuous(limits = c(0, 1)) +
@@ -119,7 +119,7 @@
 geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
     position = NULL, track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geoms <- c("point", "line", "path", "step", "col", "bar", "area", "tile", "interval")
   if (!is.character(geom) || length(geom) != 1L || !geom %in% geoms)
@@ -195,7 +195,7 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
     if (is.null(width) == is.null(windows))
       ggchord_stop("Coverage requires exactly one of binwidth or windows")
     if (!is.null(windows) && !is.data.frame(windows))
-      ggchord_stop("Coverage windows must be a table of accver, start and end")
+      ggchord_stop("Coverage windows must be a table of seq_id, start and end")
     if (!is.null(width) && (!is.numeric(width) || length(width) != 1L ||
         !is.finite(width) || width < 1 || width != floor(width)))
       ggchord_stop("Coverage requires binwidth in positive whole sequence units")
@@ -249,8 +249,8 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
 
 #' Draw a track point layer
 #' @export
-#' @param mapping On a grid, map `x = col` to attach measurements to columns or
-#'   `x = accver` to attach them to rows. Map the numerical value to `y` on
+#' @param mapping On a grid, map `x = column` to attach measurements to columns or
+#'   `x = row_id` to attach them to rows. Map the numerical value to `y` on
 #'   either side. Use [layout_track()] to choose placement.
 #'   Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Track observation table, or a function returning it. Numerical measurements use source positions and values.
@@ -268,11 +268,11 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+#' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
 #' ggchord(seqs) +
@@ -283,7 +283,7 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
 geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geom_track(mapping, data, geom = "point", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
@@ -308,11 +308,11 @@ geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+#' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
 #' ggchord(seqs) +
@@ -323,7 +323,7 @@ geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
 geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geom_track(mapping, data, geom = "line", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
@@ -348,11 +348,11 @@ geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+#' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
 #' ggchord(seqs) +
@@ -363,7 +363,7 @@ geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
 geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geom_track(mapping, data, geom = "path", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
@@ -388,11 +388,11 @@ geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+#' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
 #' ggchord(seqs) +
@@ -403,7 +403,7 @@ geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
 geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geom_track(mapping, data, geom = "step", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
@@ -428,11 +428,11 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+#' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
 #' ggchord(seqs) +
@@ -443,7 +443,7 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
 geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "stack", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geom_track(mapping, data, geom = "col", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
@@ -468,11 +468,11 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+#' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
 #' ggchord(seqs) +
@@ -483,7 +483,7 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
 geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
     position = "stack", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geom_track(mapping, data, geom = "bar", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
@@ -508,11 +508,11 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+#' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
 #' ggchord(seqs) +
@@ -523,7 +523,7 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
 geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "stack", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geom_track(mapping, data, geom = "area", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
@@ -548,11 +548,11 @@ geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity",
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+#' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
 #' ggchord(seqs) +
@@ -563,7 +563,7 @@ geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity",
 geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geom_track(mapping, data, geom = "tile", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
@@ -588,18 +588,18 @@ geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' states <- genes[c("accver", "start", "end", "type")]
+#' states <- genes[c("seq_id", "start", "end", "type")]
 #'
 #' gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
 #'
@@ -611,7 +611,7 @@ geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
 geom_track_interval <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geom_track(mapping, data, geom = "interval", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
@@ -629,11 +629,11 @@ ggchord_track_mapping_aliases <- function(mapping) {
 }
 
 ggchord_track_reference_index <- function(input, sequences, caller) {
-  ggchord_require_columns(input, "accver", caller)
-  ids <- as.character(input$accver)
-  index <- match(ids, sequences$accver)
+  ggchord_require_columns(input, "seq_id", caller)
+  ids <- as.character(input$seq_id)
+  index <- match(ids, sequences$seq_id)
   bad <- is.na(index) | is.na(ids) | !nzchar(ids)
-  if (any(bad)) ggchord_stop(caller, ": unknown reference accession in accver ",
+  if (any(bad)) ggchord_stop(caller, ": unknown reference accession in seq_id ",
     paste(head(unique(ids[bad]), 5L), collapse = ", "), ggchord_input_rows(bad),
     ". For a focused reference, use its window IDs.")
   index
@@ -737,8 +737,16 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
   source_data <- raw
   layer$ggchord_params$measure <- p$measure <- ggchord_measure_name(p$measure %||%
     attr(raw, "measure", exact = TRUE))
-  layer$ggchord_params$value_unit <- ggchord_measure_name(attr(raw, "value_unit", exact = TRUE) %||%
-    attr(raw, "unit", exact = TRUE))
+  row_units <- original_source[["value_unit"]]
+  if (!is.null(row_units) && (!is.character(row_units) || !is.null(dim(row_units)) ||
+      any(!is.na(row_units) & !nzchar(trimws(row_units)))))
+    ggchord_stop("Track '", p$track_id, "': value_unit must contain nonempty strings or NA")
+  units <- unique(c(row_units[!is.na(row_units)],
+    ggchord_measure_name(attr(original_source, "value_unit", exact = TRUE) %||%
+      attr(original_source, "unit", exact = TRUE))))
+  if (length(units) > 1L)
+    ggchord_stop("Track '", p$track_id, "' mixes incompatible value units")
+  layer$ggchord_params$value_unit <- if (length(units)) units
   capture <- p$stage_capture
   caller <- if (coverage) "Coverage intervals" else "Track input"
   if (!inherits(plot$coordinates, "CoordGrid"))
@@ -765,20 +773,24 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     for (key in setdiff(names(inherited), c(names(mapping), fixed)))
       mapping[[key]] <- inherited[[key]]
   }
-  for (key in intersect(c("accver", "group"), names(mapping))) {
+  for (key in intersect(c("seq_id", "group"), names(mapping))) {
     if (ggchord_has_stage(mapping[[key]]))
       ggchord_stop("geom_track(): ", key, " must be available before the source statistic")
   }
-  native_roles <- setdiff(names(mapping), c("accver", "group", if (coverage) c("start", "end")))
+  if (!inherits(plot$coordinates, "CoordGrid")) {
+    ggchord_require_columns(raw, "seq_id", caller)
+    ggchord_check_structural_mapping(mapping, c("seq_id", "start", "end", "pos"), raw, caller)
+  }
+  native_roles <- setdiff(names(mapping), c("seq_id", "group", if (coverage) c("start", "end")))
   reference_data <- raw
-  if ("accver" %in% names(mapping)) {
-    ids <- ggchord_eval_input_mapping("accver", mapping$accver, raw, caller)
+  if ("seq_id" %in% names(mapping)) {
+    ids <- ggchord_eval_input_mapping("seq_id", mapping$seq_id, raw, caller)
     if (!length(ids) %in% c(1L, nrow(raw)))
-      ggchord_stop("geom_track(): mapped accver must be scalar or supply one accession per input row")
-    reference_data$accver <- rep_len(ids, nrow(raw))
-    if ("accver" %in% facet_keys && !identical(as.character(reference_data$accver), as.character(raw$accver)))
-      ggchord_stop("Facet accver conflicts with the mapped reference. Copy the source facet to a sample column.")
-    mapping$accver <- NULL
+      ggchord_stop("geom_track(): mapped seq_id must be scalar or supply one accession per input row")
+    reference_data$seq_id <- rep_len(ids, nrow(raw))
+    if ("seq_id" %in% facet_keys && !identical(as.character(reference_data$seq_id), as.character(raw$seq_id)))
+      ggchord_stop("Facet seq_id conflicts with the mapped reference. Copy the source facet to a sample column.")
+    mapping$seq_id <- NULL
   }
   reference_index <- ggchord_track_reference_index(reference_data, sequences, caller)
   if (coverage) {
@@ -799,11 +811,10 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     mapping$xmin <- quo(.coverage_start)
     mapping$xmax <- quo(.coverage_end)
   }
-  for(field in if (!coverage) intersect(c("pos","start","end"),names(raw))) {
-    if(is.factor(raw[[field]]) || is.character(raw[[field]])) {
-      value <- suppressWarnings(as.numeric(as.character(raw[[field]])))
-      if(any(is.na(value) & !is.na(raw[[field]])))ggchord_stop("geom_track(): ",field," must contain numeric coordinate labels")
-      raw[[field]]<-value
+  if (!coverage && !inherits(plot$coordinates, "CoordGrid")) {
+    for (field in intersect(c("pos", "start", "end"), names(raw))) {
+      if (!is.numeric(raw[[field]]) || !is.null(dim(raw[[field]])))
+        ggchord_stop("geom_track(): ", field, " must be a numeric coordinate column")
     }
   }
   interval_x <- FALSE
@@ -850,7 +861,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
   }
   # Partition source statistics by accession and facet values in ONE native
   # layer. ggplot2 evaluates after_stat() after all panels have been combined.
-  domain_keys <- c("accver", if (!is.null(facet_rows)) ".ggchord_stat_panel")
+  domain_keys <- c("seq_id", if (!is.null(facet_rows)) ".ggchord_stat_panel")
   reference_data$.ggchord_stat_panel <- raw$.ggchord_stat_panel
   domain_id <- do.call(interaction, c(unname(lapply(reference_data[domain_keys], function(x)
     match(x, unique(x)))), list(drop = TRUE, lex.order = TRUE)))
@@ -885,7 +896,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
   }
   if (!is.null(capture) && "mapped" %in% capture$requested) {
     mapped <- source
-    mapped$accver <- reference_data$accver
+    mapped$seq_id <- reference_data$seq_id
     for (key in native_roles) {
       value <- start_aes$data[[paste0(".ggchord_start_", key)]]
       if (!is.null(value)) mapped[[key]] <- value
@@ -919,13 +930,13 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     if (!grouped) {
       reference_members <- ggchord_facet_stat_input(sequences, plot, layer)
       if (is.null(reference_members)) {
-        missing <- data.frame(accver = sequences$accver)
+        missing <- data.frame(seq_id = sequences$seq_id)
       } else {
-        missing <- data.frame(accver = sequences$accver[reference_members$.ggchord_input_index],
+        missing <- data.frame(seq_id = sequences$seq_id[reference_members$.ggchord_input_index],
           .ggchord_stat_panel = as.integer(reference_members$PANEL))
       }
       missing <- missing[!duplicated(missing), , drop = FALSE]
-      domain_key <- function(x) paste(x$accver, x$.ggchord_stat_panel %||% 1L, sep = "\r")
+      domain_key <- function(x) paste(x$seq_id, x$.ggchord_stat_panel %||% 1L, sep = "\r")
       missing <- missing[!domain_key(missing) %in% domain_key(domains), , drop = FALSE]
       if (nrow(missing)) {
         missing$.track_domain <- nrow(domains) + seq_len(nrow(missing))
@@ -934,7 +945,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
         # reference domain, without contributing an interval to any window.
         zeros <- start_aes$data[rep(NA_integer_, nrow(missing)), , drop = FALSE]
         zeros$.track_domain <- missing$.track_domain
-        zeros$.track_reference <- match(missing$accver, sequences$accver)
+        zeros$.track_reference <- match(missing$seq_id, sequences$seq_id)
         zeros$.coverage_start <- zeros$.coverage_end <- rep(0, nrow(missing))
         zeros$.track_input_index <- rep(0L, nrow(missing))
         start_aes$data <- rbind(start_aes$data, zeros)
@@ -998,7 +1009,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     domain <- if (nrow(domains) > 1L) panel$.track_domain[match(computed$PANEL, panel$PANEL)] else
       rep(domains$.track_domain[1L], nrow(computed))
     at <- match(domain, domains$.track_domain)
-    computed$accver <- domains$accver[at]
+    computed$seq_id <- domains$seq_id[at]
     computed$PANEL <- NULL
     computed$pos <- computed$x %||% ((computed$xmin + computed$xmax) / 2)
     computed$track_value <- computed$y %||% computed$ymax
@@ -1037,7 +1048,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     output <- computed
   } else output <- NULL
   if (is.null(output) || !nrow(output)) {
-    if (is.null(output)) output <- domains[FALSE, "accver", drop = FALSE]
+    if (is.null(output)) output <- domains[FALSE, "seq_id", drop = FALSE]
     # ggplot2 skips a Stat with no input. Supply its documented variables
     # without invoking an estimator or guessing extension-specific columns.
     numeric_fields <- switch(p$native_stat,
@@ -1071,7 +1082,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     panel <- if (nrow(output)) domains$.ggchord_stat_panel[at] else integer()
     output$.ggchord_stat_panel <- panel
     panels <- plot$ggchord$source_facet_setup$panels
-    for (key in setdiff(facet_keys, "accver")) output[[key]] <- panels[[key]][panel]
+    for (key in setdiff(facet_keys, "seq_id")) output[[key]] <- panels[[key]][panel]
   }
   if (!is.null(capture) && "statistic" %in% capture$requested) {
     statistic <- output
@@ -1266,18 +1277,18 @@ ggchord_track_points <- function(d, p, layout, at_value, heights) {
   if (any(heights < 0 | heights > 1))
     ggchord_stop("Track values extend outside their physical band")
   pos <- d$pos[rows]
-  accver <- d$accver[rows]
-  sequence_length <- unname(layout$sequence_reference$lens[accver])
+  seq_id <- d$seq_id[rows]
+  sequence_length <- unname(layout$sequence_reference$lens[seq_id])
   if (any(pos < 0 | pos > sequence_length)) {
     if (p$bounds == "error")
       ggchord_stop("Track source geometry outside sequence boundaries; set bounds='clip' or adjust width")
     pos <- pmax(0, pmin(pos, sequence_length))
   }
   xy <- matrix(NA_real_, nrow = length(rows), ncol = 2L)
-  for (at in split(seq_along(rows), accver))
-    xy[at, ] <- at_value(pos[at], accver[at[1L]], heights[at])
+  for (at in split(seq_along(rows), seq_id))
+    xy[at, ] <- at_value(pos[at], seq_id[at[1L]], heights[at])
   data.frame(x = xy[, 1L], y = xy[, 2L], group = seq_along(rows), source_row = rows,
-    accver = accver, track_id = p$track_id, label = NA_character_, .component = "track_point")
+    seq_id = seq_id, track_id = p$track_id, label = NA_character_, .component = "track_point")
 }
 
 ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows) {
@@ -1288,7 +1299,7 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
     mapped <- map_value(value)
     if (any(!is.finite(pos)) || any(!is.finite(mapped))) return()
     if (any(mapped < 0 | mapped > 1)) ggchord_stop("Track values extend outside their physical band")
-    acc <- d$accver[rows[1L]]
+    acc <- d$seq_id[rows[1L]]
     len <- layout$sequence_reference$lens[[acc]]
     if (any(pos < 0 | pos > len)) {
       if (p$bounds == "error") ggchord_stop("Track source geometry outside sequence boundaries; set bounds='clip' or adjust width")
@@ -1297,7 +1308,7 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
     xy <- at_value(pos, acc, mapped)
     group <<- group + 1L
     pieces[[length(pieces) + 1L]] <<- data.frame(x = xy[, 1], y = xy[, 2],
-      group = group, source_row = rep_len(rows, length(pos)), accver = acc,
+      group = group, source_row = rep_len(rows, length(pos)), seq_id = acc,
       track_id = p$track_id,
       label = if (p$native_geom == "text") as.character(d$label[rep_len(rows, length(pos))]) else NA_character_,
       .component = component)
@@ -1317,7 +1328,7 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
   }
   geom <- p$native_geom
   if (geom %in% c("line", "path", "step", "area", "ribbon")) {
-    series <- split(seq_len(nrow(d)), interaction(d$accver, d$group, drop = TRUE))
+    series <- split(seq_len(nrow(d)), interaction(d$seq_id, d$group, drop = TRUE))
     for (rows in series) {
       if (!identical(geom, "path")) rows <- rows[order(d$pos[rows])]
       valid <- is.finite(d$pos[rows]) & is.finite(d$track_ymin[rows]) & is.finite(d$track_ymax[rows])
@@ -1350,7 +1361,7 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
             add(bottom$x, bottom$y, bottom$rows, "track_line")
         } else {
           if (isTRUE(p$closed) && length(run) == length(rows) && all(valid)) {
-            len <- layout$sequence_reference$lens[[d$accver[run[1L]]]]
+            len <- layout$sequence_reference$lens[[d$seq_id[run[1L]]]]
             seam <- seq(tail(x, 1L), x[1L] + len, length.out = 24L)
             top$x <- c(top$x, seam %% len)
             top$y <- c(top$y, seq(tail(upper, 1L), upper[1L], length.out = 24L))

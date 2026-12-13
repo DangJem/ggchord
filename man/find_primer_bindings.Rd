@@ -16,7 +16,7 @@ find_primer_bindings(
 }
 \arguments{
 \item{sequence}{DNA text, a named character vector, or a data frame with
-\code{accver} and \code{sequence}.}
+\code{seq_id} and \code{sequence}.}
 
 \item{primers}{Optional custom primers with \code{sequence} and optional \code{name}
 and \code{primer_id} (one ID per distinct sequence), or a named character vector.}
@@ -34,7 +34,7 @@ suffix length for \code{three_prime} matching. Fractional values are rejected.}
 \item{unique_only}{Keep only primer sequences with one binding site per target.}
 }
 \value{
-One row per binding interval, with \code{accver}, \code{start}, \code{end},
+One row per binding interval, with \code{seq_id}, \code{start}, \code{end},
 \code{strand}, \code{label} and \code{feature_id} first. For origin-crossing intervals,
 use \code{segments} for the covered pieces. The \code{aliases} list-column
 preserves the associated catalogue names. Pass the table to \code{\link[=geom_primer]{geom_primer()}}.
@@ -53,7 +53,7 @@ annotations supply it; ambiguous bases do not contribute to that estimate.
 target <- c(A="TTGCAAAAACG")
 bindings <- find_primer_bindings(target, primers=c(test="ACGTTGCA"),
                                 circular=TRUE, min_annealed_bases=8)
-ref <- as_ggchord_seq(data.frame(accver="A", length=nchar(target)), sequence_unit="bp", topology="circular")
+ref <- as_ggchord_seq(data.frame(seq_id="A", length=nchar(target)), seq_unit="bp", topology="circular")
 ggchord(ref) + geom_primer(data=bindings) + coord_circular()
 }
 \seealso{

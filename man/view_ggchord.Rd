@@ -16,7 +16,9 @@ view_ggchord(
 \arguments{
 \item{plot}{A ggchord plot, Fusion or registered character plot.}
 
-\item{width, height}{Optional target device dimensions, specified together.}
+\item{width}{Optional target device dimensions, specified together.}
+
+\item{height}{Optional target device dimensions, specified together.}
 
 \item{units}{Device dimensions in inches, millimetres or centimetres.}
 
@@ -32,12 +34,12 @@ Preview a plot using explicit device dimensions
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")

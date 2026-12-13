@@ -1,7 +1,7 @@
 # Shared primitives for interval relationship data.
 
 ggchord_ribbon_required_columns <- function() {
-  c("qaccver", "saccver", "qstart", "qend", "sstart", "send")
+  c("seq_id", "seq_id2", "start", "end", "start2", "end2")
 }
 
 ggchord_typed_na <- function(x) {

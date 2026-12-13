@@ -6,7 +6,7 @@ The package's `genome_comparison_example$sequences` includes the complete DNA st
 
 {{step:fusion-character-window:source}}
 
-For your own FASTA, use [`read_fasta_lengths()`](../../man/read_fasta_lengths.Rd) with `sequence_unit = "bp"` and `keep_sequence = TRUE`.
+For your own FASTA, use [`read_fasta_lengths()`](../../man/read_fasta_lengths.Rd) with `seq_unit = "bp"` and `keep_sequence = TRUE`.
 
 ## Draw the whole reference as a backbone {#overview}
 

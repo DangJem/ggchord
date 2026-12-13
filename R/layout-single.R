@@ -84,8 +84,8 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   arrangement <- chord$sequence_layout
   # --- Process sequences ---
   seq_data <- data_list$seq_data
-  sequence_unit <- ggchord_sequence_unit(seq_data, "ggchord layout")
-  if (identical(sequence_unit, "aa")) {
+  seq_unit <- ggchord_sequence_unit(seq_data, "ggchord layout")
+  if (identical(seq_unit, "aa")) {
     if (any(seq_data$length != floor(seq_data$length))) ggchord_stop(
       "ggchord(): protein lengths must be whole amino-acid counts")
     for (layer in plot$layers) {
@@ -100,7 +100,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
       }
     }
   }
-  seqs     <- seq_data$accver
+  seqs     <- seq_data$seq_id
   lens     <- setNames(seq_data$length, seqs)
 
   if (!is.null(arrangement$order)) {
@@ -130,7 +130,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
 
   circular <- isTRUE(plot$coordinates$ggchord_circular)
   if (circular) {
-    source <- chord$display_instances$accver %||% seqs
+    source <- chord$display_instances$seq_id %||% seqs
     if (length(unique(source)) != 1L)
       ggchord_stop("coord_circular() requires one reference per panel")
   }
@@ -171,7 +171,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   ribbon_clearance <- if ((ribbon_layer_requested && ribbon_gap_auto) ||
       isTRUE(plot$coordinates$radial_inner_automatic))
     ggchord_backbone_clearance(plot, seqs) else NULL
-  ribbon_color_scheme <- ribbon_params$ribbon_color_scheme %||% "pident"
+  ribbon_color_scheme <- ribbon_params$ribbon_color_scheme %||% "identity_pct"
   ribbon_color_by     <- ribbon_params$ribbon_color_by
   ribbon_color_limits <- ribbon_params$ribbon_color_limits
   ribbon_color_breaks <- ribbon_params$ribbon_color_breaks
@@ -191,8 +191,8 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   ribbon_direction_alpha <- ribbon_params$ribbon_direction_alpha %||% c(same = 1, reverse = 0.45)
 
   ribbon_colors <- ribbon_params$ribbon_colors
-  if (!ribbon_color_scheme %in% c("pident", "query", "subject", "single")) {
-    ggchord_stop("ribbon_color_scheme must be 'pident', 'query', 'subject', or 'single'")
+  if (!ribbon_color_scheme %in% c("identity_pct", "query", "subject", "single")) {
+    ggchord_stop("ribbon_color_scheme must be 'identity_pct', 'query', 'subject', or 'single'")
   }
   if (!is.null(ribbon_color_by)) {
     ribbon_color_scheme <- "value"
@@ -232,8 +232,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     NULL
   }
   collinear_transform <- if (collinear) ggchord_collinear_transform(
-    seqs, lens, orientation, chord$collinear_evidence %||% ribbon_data %||%
-      data_list$ribbon_data, plot$coordinates,
+    seqs, lens, orientation, plot$coordinates,
     length_mode = arrangement$length_mode %||% "proportional"
   ) else NULL
   if (collinear) orientation <- collinear_transform$orientation
@@ -245,29 +244,29 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     strand <- ggchord_link_orientation(ribbon_data)
     reversed <- strand == "opposite"
     ribbon_data$.ggchord_relative_direction <- ifelse(reversed, "reverse", strand)
-    q_minus <- ribbon_data$qstrand %in% "-" & length(ribbon_data$qstrand) > 0L
+    q_minus <- ribbon_data$strand %in% "-" & length(ribbon_data$strand) > 0L
     if (!length(q_minus)) q_minus <- rep(FALSE, nrow(ribbon_data))
     s_minus <- xor(q_minus, reversed)
-    ribbon_data[c("qstart", "qend")] <- list(
-      ifelse(q_minus, pmax(ribbon_data$qstart, ribbon_data$qend),
-        pmin(ribbon_data$qstart, ribbon_data$qend)),
-      ifelse(q_minus, pmin(ribbon_data$qstart, ribbon_data$qend),
-        pmax(ribbon_data$qstart, ribbon_data$qend)))
-    ribbon_data[c("sstart", "send")] <- list(
-      ifelse(s_minus, pmax(ribbon_data$sstart, ribbon_data$send),
-        pmin(ribbon_data$sstart, ribbon_data$send)),
-      ifelse(s_minus, pmin(ribbon_data$sstart, ribbon_data$send),
-        pmax(ribbon_data$sstart, ribbon_data$send)))
+    ribbon_data[c("start", "end")] <- list(
+      ifelse(q_minus, pmax(ribbon_data$start, ribbon_data$end),
+        pmin(ribbon_data$start, ribbon_data$end)),
+      ifelse(q_minus, pmin(ribbon_data$start, ribbon_data$end),
+        pmax(ribbon_data$start, ribbon_data$end)))
+    ribbon_data[c("start2", "end2")] <- list(
+      ifelse(s_minus, pmax(ribbon_data$start2, ribbon_data$end2),
+        pmin(ribbon_data$start2, ribbon_data$end2)),
+      ifelse(s_minus, pmin(ribbon_data$start2, ribbon_data$end2),
+        pmax(ribbon_data$start2, ribbon_data$end2)))
   }
   display_rows <- if (collinear && "row_index" %in% names(collinear_transform$table))
     setNames(collinear_transform$table$row_index, seqs) else NULL
-  if (identical(sequence_unit, "aa") && !is.null(ribbon_data) && nrow(ribbon_data)) {
-    columns <- c("qstart", "qend", "sstart", "send")
+  if (identical(seq_unit, "aa") && !is.null(ribbon_data) && nrow(ribbon_data)) {
+    columns <- c("start", "end", "start2", "end2")
     ggchord_require_columns(ribbon_data, columns, "Protein alignments")
     for (column in columns) ggchord_conversion_coordinates(ribbon_data, column, "Protein alignments")
 
   }
-  ggchord_check_interval_unit(ribbon_data, sequence_unit, "Ribbon layer")
+  ggchord_check_interval_unit(ribbon_data, seq_unit, "Ribbon layer")
   ribbon_selection <- ggchord_select_ribbons(ribbon_data, seqs, ribbon_params, collinear, display_rows,
     cyclic = isTRUE(plot$coordinates$ggchord_radial))
   ribbon_data <- ribbon_selection$data
@@ -296,7 +295,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
                 maxColorValue = 255)
           })
         },
-        pident = c("#440154FF","#482878FF","#3E4A89FF","#31688EFF",
+        identity_pct = c("#440154FF","#482878FF","#3E4A89FF","#31688EFF",
                     "#26828EFF","#1F9E89FF","#35B779FF","#6DCD59FF",
                     "#B4DE2CFF","#FDE725FF"),
         value = c("#440154FF","#482878FF","#3E4A89FF","#31688EFF",
@@ -306,8 +305,8 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     if (ribbon_color_scheme %in% c("query", "subject")) {
       ribbon_colors <- process_sequence_param(ribbon_colors, seqs,
                                               "ribbon_colors")
-    } else if (ribbon_color_scheme %in% c("pident", "value") && length(ribbon_colors) < 2) {
-      ggchord_stop("The 'pident'/'value' scheme requires at least two ribbon_colors")
+    } else if (ribbon_color_scheme %in% c("identity_pct", "value") && length(ribbon_colors) < 2) {
+      ggchord_stop("The 'identity_pct'/'value' scheme requires at least two ribbon_colors")
     } else if (ribbon_color_scheme == "single" && length(ribbon_colors) < 1) {
       ggchord_stop("The 'single' scheme requires at least one ribbon_colors")
     }
@@ -351,7 +350,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   }
   if (isTRUE(gene_params$is_feature) && !is.null(names(gene_cols)) && !is.null(gene_data_override$anno))
     gene_cols <- gene_cols[names(gene_cols) %in% gene_data_override$anno]
-  ggchord_check_interval_unit(gene_data_override %||% ggchord_annotation_fallback(data_list), sequence_unit, "Feature layer")
+  ggchord_check_interval_unit(gene_data_override %||% ggchord_annotation_fallback(data_list), seq_unit, "Feature layer")
   gene_ord  <- gene_params$gene_order
   # Gene label settings come from the dedicated geom_gene_label() layer, with
   # the legacy geom_feature(preset = 'gene') arguments as fallback.
@@ -528,7 +527,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   if (!is.null(gene_data_layout) && nrow(gene_data_layout)) {
     gene_data_layout$.feature_width <- vapply(seq_len(nrow(gene_data_layout)),
       function(i) {
-        sid <- as.character(gene_data_layout$accver[i])
+        sid <- as.character(gene_data_layout$seq_id[i])
         strand <- as.character(gene_data_layout$strand[i])
         base_width <- geneWidth[[sid]][strand]
         base_width * as.numeric(
@@ -665,7 +664,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
       sc <- position_scale$clone()
       instances <- chord$display_instances
       provenance <- ggchord_focus_source(seq_data)
-      at <- match(id, seq_data$accver)
+      at <- match(id, seq_data$seq_id)
       instance <- if (is.null(instances)) NA_integer_ else match(id, instances$key)
       source_axis <- identical(position_scale$ggchord_position_coordinates, "source")
       origin <- if (source_axis) provenance$origin[at] else
@@ -674,7 +673,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
         axis_origins[id] <- origin
         if (id != axis_selection) next
       }
-      source_id <- if (!is.na(instance)) instances$accver[instance] else id
+      source_id <- if (!is.na(instance)) instances$seq_id[instance] else id
       for (field in names(position_scale$ggchord_axis_spec)) {
         values <- position_scale$ggchord_axis_spec[[field]]
         if (is.list(values) && !is_waiver(values)) {
@@ -747,7 +746,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
       seq_labels
     } else {
       # Process through the standard parameter helper so that unnamed vectors
-      # are matched positionally to the sequences (named by accver).
+      # are matched positionally to the sequences (named by seq_id).
       process_sequence_param(seq_label_params$seq_labels, seqs, "seq_labels",
                              default_value = seqs)
     }
@@ -913,8 +912,8 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     labelSize = labelSize, labelOffset = labelOffset,
     axis_text_style = {
       style <- ggchord_theme_element(axis_plot, "ggchord.axis.text")
-      text_style <- if(inherits(style,"element_text")) list(family=style@family,
-        fontface=style@face,lineheight=style@lineheight) else list()
+      text_style <- if(inherits(style,"element_text")) list(family=style$family,
+        fontface=style$face,lineheight=style$lineheight) else list()
       c(text_style, list(offset_explicit = isTRUE(axis_theme$text.offset.explicit),
         backbone = backbone, inward = inward_axis, tick_direction = -side_sign,
         allow_clearance = axisLabelHide))
@@ -937,12 +936,12 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   layout$ribbon_stat_report <- ribbon_stat_report
   layout$ribbon_selection <- ribbon_selection$report
   if (collinear) {
-    source_rows <- match(seqs, as.character(seq_data$accver))
+    source_rows <- match(seqs, as.character(seq_data$seq_id))
     layout$sequence_layout$source_origin <- if (".source_origin" %in% names(seq_data)) {
       seq_data$.source_origin[source_rows]
     } else if (".focus_start" %in% names(seq_data)) seq_data$.focus_start[source_rows] else 1
-    layout$sequence_layout$source_accver <- if (".source_accver" %in% names(seq_data)) {
-      seq_data$.source_accver[source_rows]
+    layout$sequence_layout$source_seq_id <- if (".source_seq_id" %in% names(seq_data)) {
+      seq_data$.source_seq_id[source_rows]
     } else seqs
     layout$sequence_layout$source_end <- layout$sequence_layout$source_origin + unname(lens[seqs]) - 1
     layout$sequence_layout$source_length <- if (".source_length" %in% names(seq_data))
@@ -955,12 +954,12 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     }
   }
   layout$backbone_bounds <- if (circular) backbone else if (collinear) data.frame(
-    accver = seqs, center = unname(layout$sequence_reference$y[seqs]),
+    seq_id = seqs, center = unname(layout$sequence_reference$y[seqs]),
     lower = unname(layout$sequence_reference$y[seqs]) - seqBackboneOuter,
     upper = unname(layout$sequence_reference$y[seqs]) + seqBackboneOuter,
     stringsAsFactors = FALSE
   ) else data.frame(
-    accver = names(seqRadius), center = as.numeric(seqRadius),
+    seq_id = names(seqRadius), center = as.numeric(seqRadius),
     inner = as.numeric(seqRadius) - seqBackboneOuter,
     outer = as.numeric(seqRadius) + seqBackboneOuter,
     stringsAsFactors = FALSE
@@ -974,10 +973,10 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
       setNames(names(layout$seq_arcs))
   }
 
-  layout$sequence_unit <- sequence_unit
+  layout$seq_unit <- seq_unit
   layout$ribbon_clearance <- ribbon_clearance
   if (is.data.frame(layout$sequence_layout)) {
-    layout$sequence_layout$sequence_unit <- sequence_unit
+    layout$sequence_layout$seq_unit <- seq_unit
     layout$sequence_layout$units_per_position <- layout$sequence_layout$units_per_bp
   }
   if (!is.null(axis_selection))

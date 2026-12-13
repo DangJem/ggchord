@@ -22,11 +22,11 @@ Report shared numerical limits across independent plots
 library(ggplot2)
 
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
-signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 
 p1 <- ggchord(data = seqs) +

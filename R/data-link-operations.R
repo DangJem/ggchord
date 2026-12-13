@@ -1,7 +1,7 @@
 ggchord_link_orientation <- function(data, caller = "link") {
   n <- nrow(data)
-  q <- as.character(data[["qstrand"]] %||% rep(".", n))
-  s <- as.character(data[["sstrand"]] %||% rep(".", n))
+  q <- as.character(data[["strand"]] %||% rep(".", n))
+  s <- as.character(data[["strand2"]] %||% rep(".", n))
   explicit <- as.character(data[["direction"]] %||% data[["relative_strand"]] %||% rep(NA_character_, n))
   known <- q %in% c("+", "-") & s %in% c("+", "-")
   orientation <- ifelse(known, ifelse(q == s, "same", "opposite"), "unknown")
@@ -10,7 +10,7 @@ ggchord_link_orientation <- function(data, caller = "link") {
   invalid <- !is.na(explicit) & !explicit %in% c("", ".", "?", "*", "0", "unknown") & is.na(declared)
   if (any(invalid)) ggchord_stop(caller, ": invalid relative direction")
   if (any(known & !is.na(declared) & orientation != declared))
-    ggchord_stop(caller, ": relative direction conflicts with qstrand/sstrand")
+    ggchord_stop(caller, ": relative direction conflicts with strand/strand2")
   orientation[!is.na(declared)] <- declared[!is.na(declared)]
   known_orientation <- data[["orientation_known"]]
   if (!is.null(known_orientation)) {
@@ -37,8 +37,8 @@ ggchord_link_group_columns <- function(data, group_by, caller) {
 }
 
 ggchord_link_pair_group <- function(data, orientation, group = NULL) {
-  a <- list(data$qaccver, data$saccver, data[["qstrand"]] %||% rep(".", nrow(data)),
-    data[["sstrand"]] %||% rep(".", nrow(data)), orientation)
+  a <- list(data$seq_id, data$seq_id2, data[["strand"]] %||% rep(".", nrow(data)),
+    data[["strand2"]] %||% rep(".", nrow(data)), orientation)
   if (!is.null(group)) a <- c(a, if (is.list(group)) unname(as.list(group)) else list(group))
   if (any(lengths(a) != nrow(data))) ggchord_stop("link grouping: groups must align with rows")
   # Length prefixing keeps user-supplied IDs and missing group keys distinct.
@@ -61,13 +61,13 @@ ggchord_link_bins <- function(data, sequences, bins, weight = NULL, group = NULL
   ggchord_require_columns(data, ggchord_ribbon_required_columns(), caller)
   direction <- ggchord_link_orientation(data, caller)
   axis_bins <- function(side) {
-    ids <- data[[paste0(side, "accver")]]
-    source <- match(ids, sequences$accver)
+    ids <- data[[ggchord_endpoint_field(side, "seq_id")]]
+    source <- match(ids, sequences$seq_id)
     length <- sequences$length[source]
-    midpoint <- (data[[paste0(side, "start")]] + data[[paste0(side, "end")]]) / 2
+    midpoint <- (data[[ggchord_endpoint_field(side, "start")]] + data[[ggchord_endpoint_field(side, "end")]]) / 2
     bin_span <- length / bins[[side]]
     index <- pmin(bins[[side]], floor((midpoint - 1) / bin_span) + 1)
-    list(index = index, span = bin_span, unit = sequences$sequence_unit[source])
+    list(index = index, span = bin_span, unit = sequences$seq_unit[source])
   }
   q <- axis_bins("q")
   s <- axis_bins("s")
@@ -174,17 +174,17 @@ ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
   result$is_summary <- n > 1L | result$n_members > 1 |
     vapply(groups, function(i) any(summary[i]), logical(1))
   if (!is.null(weight)) result$sum_weight <- vapply(groups, function(i) sum(weight[i]), numeric(1))
-  coordinates <- c("qstart", "qend", "sstart", "send")
+  coordinates <- c("start", "end", "start2", "end2")
   for (column in coordinates) {
     bound <- if (endsWith(column, "start")) min else max
     result[[column]] <- vapply(groups, function(i) bound(data[[column]][i]), numeric(1))
   }
-  geometry <- c("qaccver", "saccver", coordinates, "qstrand", "sstrand", "direction", "orientation_known",
-    "sequence_unit")
+  geometry <- c("seq_id", "seq_id2", coordinates, "strand", "strand2", "direction", "orientation_known",
+    "seq_unit")
   original <- setdiff(names(data), c(geometry, "source_members", "source_member_locations",
     "n_members", "sum_weight", "is_summary"))
   provenance <- grepl("^(\\.source|source_)", original)
-  per_record <- original %in% c("length", "link_id", "pident", "qsegments", "ssegments")
+  per_record <- original %in% c("alignment_length", "link_id", "identity_pct", "segments", "segments2")
   for (column in original) {
     if (extra_columns == "list") {
       result[[column]] <- I(lapply(groups, function(i) data[[column]][i]))
@@ -200,7 +200,7 @@ ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
   }
   if (identity_summary == "weighted_mean") {
     result$summary_pident <- vapply(groups, function(i) {
-      stats::weighted.mean(data$pident[i], data$length[i])
+      stats::weighted.mean(data$identity_pct[i], data$alignment_length[i])
     }, numeric(1))
   }
   rownames(result) <- NULL
@@ -234,22 +234,22 @@ ggchord_bundle_binned_links <- function(data, grid, min_bundle) {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' bundled <- bundle_ggchord_links(links, seqs, bins=c(q=20, s=20), min_bundle=2)
 #' ggchord(seqs) + geom_link_ribbon(data=bundled)
 bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
                                  weight = NULL, group_by = NULL) {
-  ggchord_local_console_errors()
+
   caller <- "bundle_ggchord_links()"
   if (!is.null(weight) && (!is.character(weight) || length(weight) != 1L ||
       !weight %in% names(data))) ggchord_stop(caller, ": weight must name an input column")
@@ -271,15 +271,15 @@ bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' strong <- filter_ggchord_links(links, min_pident=95, drop_self_links=TRUE)
@@ -289,7 +289,7 @@ filter_ggchord_links <- function(data, seq_ids = NULL, min_pident = NULL,
     max_pident = NULL, min_length = NULL, max_evalue = NULL, min_bitscore = NULL,
     min_query_coverage = NULL, min_subject_coverage = NULL, keep_pairs = NULL,
     drop_self_links = FALSE, sort_by = NULL) {
-  ggchord_local_console_errors()
+
   result <- ggchord_filter_link_rows(data, seq_ids = seq_ids, min_pident = min_pident,
     max_pident = max_pident, min_length = min_length, max_evalue = max_evalue,
     min_bitscore = min_bitscore, min_query_coverage = min_query_coverage,
@@ -341,10 +341,10 @@ ggchord_exact_link_representatives <- function(compared, kept, removed) {
 #' @export
 #' @examples
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' duplicated_input <- rbind(links, links[1, ])
@@ -352,7 +352,7 @@ ggchord_exact_link_representatives <- function(compared, kept, removed) {
 #' data_report(unique_links)$changes
 deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
                                        keep = "first", min_reciprocal_overlap = 0.9) {
-  ggchord_local_console_errors()
+
   by <- ggchord_match_arg(by, c("exact", "coordinates", "overlap"))
   keep <- ggchord_match_arg(keep, c("first", "longest", "best_pident"))
   links <- as_ggchord_link(data)
@@ -367,9 +367,9 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
     part <- links[rows, , drop = FALSE]
     if (by == "exact") {
       compared <- part[setdiff(names(part), c(".source_row", ".source_line", ".source_file", "link_id",
-        "source_qstart", "source_qend", "source_sstart", "source_send", "source_members",
+        "source_start", "source_end", "source_start2", "source_end2", "source_members",
         "source_member_locations"))]
-      rank <- switch(keep, first = seq_along(rows), longest = order(-part$length), best_pident = order(-part$pident))
+      rank <- switch(keep, first = seq_along(rows), longest = order(-part$alignment_length), best_pident = order(-part$identity_pct))
       if (!length(rank)) ggchord_stop("deduplicate_ggchord_links(): representative criterion requires its source column")
       kept <- rank[!duplicated(compared[rank, , drop = FALSE])]
       removed <- setdiff(seq_along(rows), kept)
@@ -412,15 +412,15 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' summaries <- merge_ggchord_links(links, max_gap=20, extra_columns="consistent")
@@ -428,7 +428,7 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
 #' data_report(summaries)$lineage
 merge_ggchord_links <- function(data, max_gap = 0, max_pident_difference = NULL,
     group_by = NULL, extra_columns = "consistent", identity_summary = "none") {
-  ggchord_local_console_errors()
+
   caller <- "merge_ggchord_links()"
   max_gap <- ggchord_link_axis_pair(max_gap, caller, "max_gap")
   identity_summary <- ggchord_match_arg(identity_summary, c("none", "weighted_mean"))
@@ -438,21 +438,21 @@ merge_ggchord_links <- function(data, max_gap = 0, max_pident_difference = NULL,
   if (!is.null(max_pident_difference) && (!is.numeric(max_pident_difference) ||
       length(max_pident_difference) != 1L || !is.finite(max_pident_difference) ||
       max_pident_difference < 0)) ggchord_stop(caller, ": invalid max_pident_difference")
-  fields <- c(if (!is.null(max_pident_difference) || identity_summary == "weighted_mean") "pident",
-    if (identity_summary == "weighted_mean") "length")
+  fields <- c(if (!is.null(max_pident_difference) || identity_summary == "weighted_mean") "identity_pct",
+    if (identity_summary == "weighted_mean") "alignment_length")
   ggchord_require_columns(links, fields, caller)
   ggchord_ribbon_numeric_input(links, fields, caller)
-  if (identity_summary == "weighted_mean" && any(links$length <= 0))
+  if (identity_summary == "weighted_mean" && any(links$alignment_length <= 0))
     ggchord_stop(caller, ": source alignment lengths must be positive")
   direction <- ggchord_link_orientation(links, caller)
   groups <- split(seq_len(nrow(links)), ggchord_link_pair_group(links, direction, grouping))
   compatible <- lapply(groups, function(rows) {
     if (length(rows) == 1L || direction[rows[1L]] == "unknown") return(as.list(rows))
     reverse <- direction[rows[1L]] == "opposite"
-    qlo <- links$qstart[rows]
-    qhi <- links$qend[rows]
-    slo <- if (reverse) -links$send[rows] else links$sstart[rows]
-    shi <- if (reverse) -links$sstart[rows] else links$send[rows]
+    qlo <- links$start[rows]
+    qhi <- links$end[rows]
+    slo <- if (reverse) -links$end2[rows] else links$start2[rows]
+    shi <- if (reverse) -links$start2[rows] else links$end2[rows]
     ordered <- order(qlo, slo, qhi, shi)
     last <- ordered[-length(ordered)]
     current <- ordered[-1L]
@@ -463,15 +463,15 @@ merge_ggchord_links <- function(data, max_gap = 0, max_pident_difference = NULL,
     rows <- rows[ordered]
     # Coordinates compare adjacent records. Identity spans the entire active run.
     if (!is.null(max_pident_difference)) {
-      pident <- links$pident[rows]
-      low <- high <- pident[1L]
+      identity_pct <- links$identity_pct[rows]
+      low <- high <- identity_pct[1L]
       for (i in seq.int(2L, length(rows))) {
         if (!starts[i]) {
-          low <- min(low, pident[i])
-          high <- max(high, pident[i])
+          low <- min(low, identity_pct[i])
+          high <- max(high, identity_pct[i])
           starts[i] <- high - low > max_pident_difference
         }
-        if (starts[i]) low <- high <- pident[i]
+        if (starts[i]) low <- high <- identity_pct[i]
       }
     }
     unname(split(rows, cumsum(starts)))
@@ -480,7 +480,7 @@ merge_ggchord_links <- function(data, max_gap = 0, max_pident_difference = NULL,
   compatible <- compatible[order(vapply(compatible, min, integer(1)))]
   out <- ggchord_summarize_link_groups(links, compatible, extra_columns = extra_columns,
     identity_summary = identity_summary)
-  out$qspan <- out$qend - out$qstart + 1
-  out$sspan <- out$send - out$sstart + 1
+  out$qspan <- out$end - out$start + 1
+  out$sspan <- out$end2 - out$start2 + 1
   out
 }

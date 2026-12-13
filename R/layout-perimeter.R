@@ -518,7 +518,7 @@ ggchord_assign_perimeter_sides <- function(tasks, canvas, units_per_inch) {
     }
   }
   # The lower queue is usually sparse. Retain a contiguous central run and
-  # send only its measured width excess to the neighbouring lower sides.
+  # end2 only its measured width excess to the neighbouring lower sides.
   members <- which(tasks$side=="bottom")
   if(length(members) && sum(tasks$pack_w[members]) > width_budget) {
     order <- order(abs(atan2(tasks$direction_x[members],-tasks$direction_y[members])))
@@ -624,7 +624,7 @@ ggchord_contour_candidates <- function(tasks, backbone_outer, units_per_inch,
     candidate <- ggchord_contour_turns(candidate, clearance, radius)
     candidate <- ggchord_contour_clear_shoulders(candidate, clearance, shoulder)
     if (!any(polar) || ggchord_contour_fans_clear(candidate, natural)) return(candidate)
-    # A balanced split can send a source too far past its pole. Retain
+    # A balanced split can end2 a source too far past its pole. Retain
     # only the nearer half of the transferred bearings, keeping ties intact.
     transferred <- which(tasks$side != natural)
     if (!length(transferred)) {
@@ -1196,7 +1196,7 @@ ggchord_perimeter_candidates <- function(tasks, backbone_outer, units_per_inch,
       }
     }
     # Every leader ends on the circle-facing edge of this one row. Stacking
-    # rows would send an upper-row leader through lower-row glyphs, so width
+    # rows would end2 an upper-row leader through lower-row glyphs, so width
     # pressure is resolved along the tangent while retaining root order. A
     # shallow outer arch restores a circular reading rhythm: middle labels
     # sit farther from the backbone, while the outer labels terminate early.

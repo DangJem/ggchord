@@ -25,8 +25,8 @@ ggchord_branch_built <- function(built) {
     ribbon <- params$type == "ribbon"
     side <- params$link_branch
     cols <- if (ribbon) {
-      if (side == "query") c("qaccver","qstart","qend") else c("saccver","sstart","send")
-    } else if (side == "query") c("qaccver","qpos") else c("saccver","spos")
+      if (side == "query") c("seq_id","start","end") else c("seq_id2","start2","end2")
+    } else if (side == "query") c("seq_id","pos") else c("seq_id2","pos2")
     style_cols <- intersect(c("PANEL", "ribbon_fill","ribbon_alpha","ribbon_colour",
       "ribbon_linetype","link_colour","link_alpha","link_linewidth","link_linetype",
       "fill","colour","alpha","linewidth","linetype",

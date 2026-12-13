@@ -16,13 +16,13 @@ ggchord_instance_param <- function(value, instances) {
       selected <- !is.na(at)
       local <- if (any(selected)) setNames(value$instance[at[selected]],
         instances$instance_id[selected])
-      value <- list(source = value$source[intersect(names(value$source), instances$accver)],
+      value <- list(source = value$source[intersect(names(value$source), instances$seq_id)],
         instance = local)
     } else if (length(names(value)) && any(names(value) %in%
-        c(parent$instance_id, parent$accver))) {
+        c(parent$instance_id, parent$seq_id))) {
       at <- match(instances$source_instance_id, names(value))
       remaining <- is.na(at)
-      at[remaining] <- match(instances$accver[remaining], names(value))
+      at[remaining] <- match(instances$seq_id[remaining], names(value))
       value <- value[at[!is.na(at)]]
       names(value) <- instances$instance_id[!is.na(at)]
     } else if (is.null(names(value)) && length(value) > 1L && length(value) == nrow(parent)) {
@@ -34,13 +34,13 @@ ggchord_instance_param <- function(value, instances) {
     source <- value$source
     local <- value$instance
     if (anyDuplicated(names(source)) || anyDuplicated(names(local)) ||
-        any(!names(source) %in% instances$accver) ||
+        any(!names(source) %in% instances$seq_id) ||
         any(!names(local) %in% instances$instance_id))
       ggchord_stop("Unknown or repeated source/instance parameter keys")
     out <- lapply(seq_len(nrow(instances)), function(i) {
       id <- instances$instance_id[i]
-      accver <- instances$accver[i]
-      if (id %in% names(local)) local[[id]] else if (accver %in% names(source)) source[[accver]]
+      seq_id <- instances$seq_id[i]
+      if (id %in% names(local)) local[[id]] else if (seq_id %in% names(source)) source[[seq_id]]
     })
     names(out) <- instances$key
     out <- Filter(Negate(is.null), out)
@@ -49,11 +49,11 @@ ggchord_instance_param <- function(value, instances) {
     return(out)
   }
   if (is.null(names(value))) return(value)
-  keys <- unique(c(instances$accver, instances$instance_id))
+  keys <- unique(c(instances$seq_id, instances$instance_id))
   if (!all(names(value) %in% keys)) return(value)
   out <- list()
   for (i in seq_len(nrow(instances))) {
-    available <- c(instances$instance_id[i], instances$accver[i])
+    available <- c(instances$instance_id[i], instances$seq_id[i])
     key <- available[available %in% names(value)][1L]
     if (!is.na(key)) out[[instances$key[i]]] <- value[[key]]
   }
@@ -63,12 +63,12 @@ ggchord_instance_param <- function(value, instances) {
 ggchord_instance_expand <- function(input, instances, reference = FALSE, location = NULL,
                                       check_window = TRUE, label_boundary = NULL) {
   if (is.null(input)) return(list(data = NULL, rows = integer()))
-  ggchord_require_columns(input, "accver", "display instances")
+  ggchord_require_columns(input, "seq_id", "display instances")
   point <- isTRUE(location %in% c("site", "cut"))
   interval <- !point && all(c("start", "end") %in% names(input))
   rows <- integer(); targets <- integer()
   for (i in seq_len(nrow(input))) {
-    at <- which(instances$accver == as.character(input$accver[i]))
+    at <- which(instances$seq_id == as.character(input$seq_id[i]))
     selected <- input$instance_id[i] %||% input$display_instance_id[i]
     if (!is.null(selected) && !is.na(selected)) {
       parent <- instances$source_instance_id %||% instances$instance_id
@@ -87,7 +87,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
     rows <- c(rows, rep(i, length(at))); targets <- c(targets, at)
   }
   out <- input[rows, , drop = FALSE]
-  out$accver <- instances$key[targets]
+  out$seq_id <- instances$key[targets]
   out$display_instance_id <- instances$instance_id[targets]
   if ("window_start" %in% names(instances)) {
     from <- instances$window_start[targets]
@@ -127,7 +127,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
 ggchord_route_instances <- function(input, instances, between, layer_id, mirrored = FALSE,
     source_rows = seq_len(nrow(input)), exact_windows = FALSE) {
   if (is.null(input)) return(list(data = NULL, report = data.frame()))
-  ggchord_require_columns(input, c("qaccver", "saccver"), "instance routing")
+  ggchord_require_columns(input, c("seq_id", "seq_id2"), "instance routing")
   parent <- instances$source_instance_id %||% instances$instance_id
   if (!is.null(between)) {
     if (length(between) != 2L || anyNA(between)) ggchord_stop("between needs exactly two display instances")
@@ -141,35 +141,35 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
   }
   report <- list(); out <- input
   omitted <- rep(NA_character_, nrow(input))
-  out$qaccver <- as.character(out$qaccver); out$saccver <- as.character(out$saccver)
+  out$seq_id <- as.character(out$seq_id); out$seq_id2 <- as.character(out$seq_id2)
   for (i in seq_len(nrow(input))) {
-    q <- which(instances$accver == as.character(input$qaccver[i]))
-    s <- which(instances$accver == as.character(input$saccver[i]))
+    q <- which(instances$seq_id == as.character(input$seq_id[i]))
+    s <- which(instances$seq_id == as.character(input$seq_id2[i]))
     if (mirrored) { q <- q[instances$side[q] == "left"]; s <- s[instances$side[s] == "right"] }
     if ("window_start" %in% names(instances)) {
       endpoint <- function(at, side) {
-        low <- (input[[paste0(side, "start")]] %||% input[[paste0(side, "pos")]])[i]
-        high <- (input[[paste0(side, "end")]] %||% input[[paste0(side, "pos")]])[i]
+        low <- (input[[ggchord_endpoint_field(side, "start")]] %||% input[[ggchord_endpoint_field(side, "pos")]])[i]
+        high <- (input[[ggchord_endpoint_field(side, "end")]] %||% input[[ggchord_endpoint_field(side, "pos")]])[i]
         at[pmax(low, high) >= instances$window_start[at] &
           pmin(low, high) <= instances$window_end[at]]
       }
       q <- endpoint(q, "q")
       s <- endpoint(s, "s")
     }
-    if (!is.null(input$qinstance) && !is.na(input$qinstance[i]))
-      q <- q[instances$instance_id[q] == input$qinstance[i] | parent[q] == input$qinstance[i]]
-    if (!is.null(input$sinstance) && !is.na(input$sinstance[i]))
-      s <- s[instances$instance_id[s] == input$sinstance[i] | parent[s] == input$sinstance[i]]
+    if (!is.null(input$instance_id) && !is.na(input$instance_id[i]))
+      q <- q[instances$instance_id[q] == input$instance_id[i] | parent[q] == input$instance_id[i]]
+    if (!is.null(input$instance_id2) && !is.na(input$instance_id2[i]))
+      s <- s[instances$instance_id[s] == input$instance_id2[i] | parent[s] == input$instance_id2[i]]
     candidates <- expand.grid(q = q, s = s)
     if (!is.null(between)) candidates <- candidates[
       (instances$instance_id[candidates$q] %in% between | parent[candidates$q] %in% between) &
       (instances$instance_id[candidates$s] %in% between | parent[candidates$s] %in% between), , drop = FALSE]
-    if (!is.null(between) && input$qaccver[i] == input$saccver[i])
+    if (!is.null(between) && input$seq_id[i] == input$seq_id2[i])
       candidates <- candidates[instances$instance_id[candidates$q] == between[1] |
         parent[candidates$q] == between[1], , drop = FALSE]
-    if (exact_windows && nrow(candidates) && all(c("qstart", "qend", "sstart", "send") %in% names(input))) {
+    if (exact_windows && nrow(candidates) && all(c("start", "end", "start2", "end2") %in% names(input))) {
       full <- function(at, side) {
-        ends <- c(input[[paste0(side, "start")]][i], input[[paste0(side, "end")]][i])
+        ends <- c(input[[ggchord_endpoint_field(side, "start")]][i], input[[ggchord_endpoint_field(side, "end")]][i])
         min(ends) >= instances$window_start[at] & max(ends) <= instances$window_end[at]
       }
       candidates <- candidates[which(full(candidates$q, "q") & full(candidates$s, "s")), , drop = FALSE]
@@ -183,20 +183,20 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
       next
     }
     if (!nrow(candidates) && "window_start" %in% names(instances) &&
-        is.null(between) && is.null(input$qinstance) && is.null(input$sinstance)) {
+        is.null(between) && is.null(input$instance_id) && is.null(input$instance_id2)) {
       omitted[i] <- "endpoint_not_displayed"
       next
     }
     if (nrow(candidates) != 1L) ggchord_stop("HSP row ", i,
       " has an absent or ambiguous instance route; specify between = c(instance1, instance2)")
     qi <- candidates$q; si <- candidates$s
-    out$qaccver[i] <- instances$key[qi]; out$saccver[i] <- instances$key[si]
+    out$seq_id[i] <- instances$key[qi]; out$seq_id2[i] <- instances$key[si]
     if ("window_start" %in% names(instances)) {
       for (name in c("q", "s")) {
         window <- if (name == "q") qi else si
         from <- instances$window_start[window]
         to <- instances$window_end[window]
-        for (field in intersect(paste0(name, c("start", "end", "pos")), names(input))) {
+        for (field in intersect(ggchord_endpoint_field(name, c("start", "end", "pos")), names(input))) {
           source_field <- paste0(".window_source_", field)
           out[[source_field]][i] <- input[[field]][i]
           out[[field]][i] <- pmax(from, pmin(to, input[[field]][i])) - from + 1
@@ -209,7 +209,7 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
     report[[i]] <- data.frame(layer_id = layer_id, input_row = source_rows[i],
       source_hsp_id = source_id, source_scope = if (stable) "declared" else "layer",
       displayed_relation_id = paste0(layer_id, ":display:", i),
-      qaccver = as.character(input$qaccver[i]), saccver = as.character(input$saccver[i]),
+      seq_id = as.character(input$seq_id[i]), seq_id2 = as.character(input$seq_id2[i]),
       q_instance = instances$instance_id[qi], s_instance = instances$instance_id[si],
       repeated_display = FALSE, stringsAsFactors = FALSE)
   }
@@ -218,38 +218,44 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
   list(data = out[keep, , drop = FALSE], rows = which(keep),
     omissions = data.frame(layer_id = rep(layer_id, length(dropped)),
       input_row = source_rows[dropped], reason = omitted[dropped],
-      qaccver = as.character(input$qaccver[dropped]), saccver = as.character(input$saccver[dropped])),
+      seq_id = as.character(input$seq_id[dropped]), seq_id2 = as.character(input$seq_id2[dropped])),
     report = ggchord_rbind_fill(report) %||% data.frame())
 }
 
 ggchord_reference_table <- function(data, caller) {
-  ggchord_require_columns(data, c("accver", "length"), caller)
+  ggchord_require_columns(data, ggchord_schema$reference$required, caller)
   if (!nrow(data)) ggchord_stop(caller, ": the reference table is empty")
-  out <- as_ggchord_seq(data)
-  ggchord_require_columns(out, c("accver", "length"), caller)
-  if (anyDuplicated(out$accver) || anyNA(out$accver) || any(!nzchar(trimws(out$accver))))
-    ggchord_stop(caller, ": reference IDs must be unique and nonempty")
-  if (!is.numeric(out$length) || any(!is.finite(out$length) | out$length < 1 |
-      out$length != trunc(out$length)))
-    ggchord_stop(caller, ": length must contain complete positive integer sequence lengths")
-  if (is.null(out$sequence_unit)) out$sequence_unit <- rep("bp", nrow(out))
-  if (is.null(out$topology)) out$topology <- rep(NA_character_, nrow(out))
+  out <- as.data.frame(data)
+  ids <- out[["seq_id"]]
+  if (!(is.character(ids) || is.factor(ids)) || !is.null(dim(ids)) ||
+      anyDuplicated(ids) || anyNA(ids) || any(!nzchar(trimws(ids))))
+    ggchord_stop(caller, ": seq_id must contain unique nonempty reference identifiers")
+  out$seq_id <- as.character(ids)
+  n <- out[["length"]]
+  if (!is.numeric(n) || !is.null(dim(n)) || any(!is.finite(n) | n < 1 | n > 2^53 - 1 | n != trunc(n)))
+    ggchord_stop(caller, ": length must contain complete positive exact integer sequence lengths")
+  if (is.null(out[["seq_unit"]])) out$seq_unit <- rep("bp", nrow(out))
+  if (!is.character(out$seq_unit) || any(!out$seq_unit %in% c("bp", "aa")))
+    ggchord_stop(caller, ": seq_unit must be 'bp' or 'aa'")
+  if (is.null(out[["topology"]])) out$topology <- rep(NA_character_, nrow(out))
+  if (!is.character(out$topology) || any(!is.na(out$topology) & !out$topology %in% c("linear", "circular")))
+    ggchord_stop(caller, ": topology must be 'linear' or 'circular' when supplied")
   out
 }
 
 ggchord_check_reference_claim <- function(reference, claim, facet_fields, subset, caller) {
-  at <- match(claim$accver, reference$accver)
+  at <- match(claim$seq_id, reference$seq_id)
   if (anyNA(at) || (!subset && length(at) != nrow(reference)))
     ggchord_stop(caller, ": conflicting reference accession sets")
   original <- ggchord_focus_source(reference)
   proposed <- ggchord_focus_source(claim)
-  for (field in c("accver", "origin", "length")) {
+  for (field in c("seq_id", "origin", "length")) {
     left <- original[[field]]
     right <- proposed[[field]]
     if (!identical(unname(left[at]), unname(right)))
       ggchord_stop(caller, ": conflicting reference source ", field)
   }
-  fields <- unique(c("length", "sequence_unit", "topology", facet_fields))
+  fields <- unique(c("length", "seq_unit", "topology", facet_fields))
   for (name in fields) {
     left <- reference[[name]]
     right <- claim[[name]]
@@ -278,10 +284,10 @@ ggchord_resolve_reference <- function(plot) {
   }
   if (is.null(reference)) ggchord_stop(
     "ggchord(): supply a complete reference in ggchord(data = ...) or geom_seq(data = ...)")
-  reference <- reference[order(reference$accver, method = "radix"), , drop = FALSE]
+  reference <- reference[order(reference$seq_id, method = "radix"), , drop = FALSE]
   rownames(reference) <- NULL
   plot$ggchord$data$seq_data <- reference
-  plot$ggchord$complete_reference_ids <- reference$accver
+  plot$ggchord$complete_reference_ids <- reference$seq_id
   plot$ggchord$reference_resolved <- TRUE
   plot
 }
@@ -294,18 +300,18 @@ ggchord_prepare_instances <- function(plot, seqs) {
   if (isTRUE(plot$ggchord$instances_prepared)) return(plot)
   arrangement <- plot$ggchord$sequence_layout
   windows <- arrangement$windows
-  order <- arrangement$order %||% seqs$accver
+  order <- arrangement$order %||% seqs$seq_id
   configured <- any(vapply(plot$layers, function(l) !is.null(l$ggchord_params$between), logical(1)))
   mirrored <- isTRUE(plot$coordinates$ggchord_sankey)
   if (is.null(windows) && !mirrored && !configured) return(plot)
-  refs <- windows$accver %||% order
+  refs <- windows$seq_id %||% order
   ids <- windows$instance_id %||% order
   if (mirrored) {
     ids <- c(paste0("left:", ids), paste0("right:", ids))
     refs <- rep(refs, 2L)
   }
   side <- if (mirrored) rep(c("left", "right"), each = length(ids) / 2L) else rep(NA_character_, length(ids))
-  instances <- data.frame(instance_id = ids, accver = refs,
+  instances <- data.frame(instance_id = ids, seq_id = refs,
     declared_order = seq_along(ids), key = ids, side = side, stringsAsFactors = FALSE)
   derivation <- plot$ggchord$magnify_instances
   if (!is.null(derivation)) {
@@ -313,10 +319,10 @@ ggchord_prepare_instances <- function(plot, seqs) {
     attr(instances, "magnify_reference") <- plot$ggchord$magnify_reference
   }
   original <- plot$ggchord$data
-  virtual <- seqs[match(instances$accver, seqs$accver), , drop = FALSE]
+  virtual <- seqs[match(instances$seq_id, seqs$seq_id), , drop = FALSE]
   # Keep the biological reference when display keys acquire an instance prefix.
   provenance <- ggchord_focus_source(virtual)
-  virtual$.source_accver <- provenance$accver
+  virtual$.source_seq_id <- provenance$seq_id
   virtual$.source_origin <- provenance$origin
   virtual$.source_length <- provenance$length
   if (!is.null(windows)) {
@@ -326,11 +332,11 @@ ggchord_prepare_instances <- function(plot, seqs) {
     if (!is.null(windows$ring_id)) instances$ring_id <- windows$ring_id[at]
     virtual$.source_origin <- provenance$origin + instances$window_start - 1L
     virtual$length <- as.numeric(instances$window_end - instances$window_start + 1L)
-    for (field in setdiff(names(windows), c("instance_id", "accver", "start", "end", "orientation", "ring_id", "row_id")))
+    for (field in setdiff(names(windows), c("instance_id", "seq_id", "start", "end", "orientation", "ring_id", "row_id")))
       virtual[[field]] <- windows[[field]][at]
   }
   plot$ggchord$facet_reference <- virtual
-  virtual$accver <- instances$key
+  virtual$seq_id <- instances$key
   routes <- omissions <- list()
   facet <- plot$facet$params
   facet_keys <- names(c(facet$facets, facet$rows, facet$cols))
@@ -355,18 +361,18 @@ ggchord_prepare_instances <- function(plot, seqs) {
       retain <- function(keep,reason) {
         if (any(!keep)) omissions[[length(omissions)+1L]] <<- data.frame(
           layer_id=layer$ggchord_layer_id,input_row=input_rows[!keep],reason=reason,
-          qaccver=as.character(input$qaccver[!keep]),saccver=as.character(input$saccver[!keep]))
+          seq_id=as.character(input$seq_id[!keep]),seq_id2=as.character(input$seq_id2[!keep]))
         input <<- input[keep,,drop=FALSE]; input_rows <<- input_rows[keep]
       }
       if (!is.null(input) && nrow(input)) {
-        if (any(!input$qaccver %in% seqs$accver | !input$saccver %in% seqs$accver))
+        if (any(!input$seq_id %in% seqs$seq_id | !input$seq_id2 %in% seqs$seq_id))
           ggchord_stop("Instance routing: unknown source sequence ID")
-        retain(input$qaccver %in% instances$accver & input$saccver %in% instances$accver,"sequence_not_displayed")
+        retain(input$seq_id %in% instances$seq_id & input$seq_id2 %in% instances$seq_id,"sequence_not_displayed")
         if (mirrored && !isTRUE(plot$coordinates$sankey_self_links))
-          retain(as.character(input$qaccver) != as.character(input$saccver),"self_link_filtered")
+          retain(as.character(input$seq_id) != as.character(input$seq_id2),"self_link_filtered")
         if (!is.null(p$pairs)) {
           key <- function(q,s) paste(pmin(q,s), pmax(q,s), sep="\r")
-          retain(key(input$qaccver,input$saccver) %in% key(p$pairs$qaccver,p$pairs$saccver),"pair_not_selected")
+          retain(key(input$seq_id,input$seq_id2) %in% key(p$pairs$seq_id,p$pairs$seq_id2),"pair_not_selected")
         }
       }
       routed <- ggchord_route_instances(input, instances, p$between, layer$ggchord_layer_id,
@@ -385,22 +391,22 @@ ggchord_prepare_instances <- function(plot, seqs) {
       }
       if (!is.null(p$between)) {
         if (isTRUE(p$adjacent_only)) {
-          delta <- abs(match(input$qaccver,instances$key)-match(input$saccver,instances$key))
+          delta <- abs(match(input$seq_id,instances$key)-match(input$seq_id2,instances$key))
           adjacent <- delta == 1L | ((!isTRUE(plot$coordinates$ggchord_collinear) || isTRUE(plot$coordinates$ggchord_radial)) & delta == nrow(instances)-1L)
           if (any(!adjacent)) ggchord_stop("between conflicts with explicit adjacent_only=TRUE")
         } else p$adjacent_only <- FALSE
       }
       p$pairs <- NULL
       if (mirrored) p$adjacent_only <- FALSE
-    } else if (!is.null(input) && "accver" %in% names(input)) {
+    } else if (!is.null(input) && "seq_id" %in% names(input)) {
       location <- p$annotation_location %||% p$anchor_location
       label_boundary <- NULL
       if (is.null(location) && type == "domain_label" && NROW(input) &&
           ggchord_label_kind(p, input) == "site") {
         location <- ggchord_annotation_location(input, caller = "Site label")
         if (location == "cut") {
-          label_boundary <- ggchord_site_label_boundary(input, seqs$length[match(input$accver, seqs$accver)])
-          if (is.null(input$source_accver)) input$source_accver <- input$.source_accver %||% input$accver
+          label_boundary <- ggchord_site_label_boundary(input, seqs$length[match(input$seq_id, seqs$seq_id)])
+          if (is.null(input$source_seq_id)) input$source_seq_id <- input$.source_seq_id %||% input$seq_id
           if (is.null(input$.source_row)) input$.source_row <- seq_len(nrow(input))
         }
       }
@@ -410,9 +416,9 @@ ggchord_prepare_instances <- function(plot, seqs) {
         reference = ggchord_reference_layer(type, p$label_kind), location = location,
         check_window = !follow_target, label_boundary = label_boundary)
       if (type == "seq_break" && "window_start" %in% names(instances) && nrow(expanded$data)) {
-        window <- instances[match(expanded$data$accver, instances$key), , drop = FALSE]
+        window <- instances[match(expanded$data$seq_id, instances$key), , drop = FALSE]
         flags <- ggchord_seq_break_flags(input)
-        full_length <- seqs$length[match(window$accver, seqs$accver)]
+        full_length <- seqs$length[match(window$seq_id, seqs$seq_id)]
         expanded$data$.truncated_left <- flags$left[expanded$rows] | window$window_start > 1
         expanded$data$.truncated_right <- flags$right[expanded$rows] | window$window_end < full_length
       }
@@ -422,9 +428,9 @@ ggchord_prepare_instances <- function(plot, seqs) {
           isTRUE(p$anchor_same_source), p$anchor_location)
         members <- attr(matching, "entity_rows") %||% as.list(matching)
         targets <- ggchord_instance_expand(p$anchor_data, instances, location = p$anchor_location)
-        visible <- split(targets$rows, targets$data$accver)
+        visible <- split(targets$rows, targets$data$seq_id)
         keep <- vapply(seq_along(expanded$rows), function(row) {
-          any(members[[expanded$rows[row]]] %in% visible[[expanded$data$accver[row]]])
+          any(members[[expanded$rows[row]]] %in% visible[[expanded$data$seq_id[row]]])
         }, logical(1))
         expanded$data <- expanded$data[keep, , drop = FALSE]
         expanded$rows <- expanded$rows[keep]
@@ -450,10 +456,10 @@ ggchord_prepare_instances <- function(plot, seqs) {
     for (field in intersect(names(p), numeric_fields)) p[[field]] <- ggchord_instance_param(p[[field]], instances)
     if (type == "seq") {
       p$backbone_input <- NULL
-      p$seq_labels <- p$seq_labels %||% setNames(instances$accver, instances$key)
-      entities <- unique(instances$accver)
+      p$seq_labels <- p$seq_labels %||% setNames(instances$seq_id, instances$key)
+      entities <- unique(instances$seq_id)
       colours <- setNames(chord_default_palette(length(entities)), entities)
-      p$seq_colors <- setNames(unname(colours[instances$accver]), instances$key)
+      p$seq_colors <- setNames(unname(colours[instances$seq_id]), instances$key)
     }
     layer$ggchord_params <- p
     plot$layers[[i]] <- layer
@@ -463,7 +469,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
   if (!is.null(coord$collinear_anchor) || !is.null(coord$collinear_segments)) {
     source_coord <- coord
     coord <- ggproto(NULL, source_coord)
-    if (!is.null(coord$collinear_anchor) && any(!coord$collinear_anchor$accver %in% instances$key))
+    if (!is.null(coord$collinear_anchor) && any(!coord$collinear_anchor$seq_id %in% instances$key))
       coord$collinear_anchor <- ggchord_instance_expand(coord$collinear_anchor, instances)$data
     plot$coordinates <- coord
   }
@@ -530,14 +536,14 @@ ggchord_check_displayed_hsps <- function(layout, plot) {
 
 ggchord_restore_instance_data <- function(data, instances, fields = names(data)) {
   if (!is.data.frame(data) || !nrow(data) || is.null(instances)) return(data)
-  for (pair in list(c("accver", "display_instance_id"), c("qaccver", "q_instance"), c("saccver", "s_instance"))) {
+  for (pair in list(c("seq_id", "display_instance_id"), c("seq_id", "q_instance"), c("seq_id2", "s_instance"))) {
     if (!pair[1] %in% fields || !pair[1] %in% names(data)) next
     at <- match(as.character(data[[pair[1]]]), instances$key)
     known <- !is.na(at)
     if (!any(known)) next
     if (!pair[2] %in% names(data)) data[[pair[2]]] <- rep(NA_character_, nrow(data))
     data[[pair[2]]][known] <- instances$instance_id[at[known]]
-    data[[pair[1]]][known] <- instances$accver[at[known]]
+    data[[pair[1]]][known] <- instances$seq_id[at[known]]
   }
   data
 }

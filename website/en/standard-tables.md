@@ -1,0 +1,51 @@
+A reference table says how long each source is. A layer describes what was observed there. You can draw two relationships without copying either reference. Prepare each source separately and inspect the tables before adding geometry.
+
+## From strings to columns {#prepare}
+
+```{.r}
+library(ggchord)
+library(ggplot2)
+raw <- c(A = "AACCGGTT", B = "AACCTGTT")
+ref <- as_ggchord_seq(raw, alphabet = "DNA")
+feature <- data.frame(seq_id = "A", start = 2, end = 4, type = "CDS")
+link <- data.frame(seq_id = "A", start = 2, end = 4,
+                   seq_id2 = "B", start2 = 3, end2 = 5,
+                   strand = "+", strand2 = "-")
+ref[c("seq_id", "length")]
+head(feature)
+head(link)
+p <- ggchord(ref) + geom_seq() +
+  geom_feature(aes(fill = type), data = feature) +
+  geom_link_ribbon(data = link)
+p + coord_collinear()
+p + coord_chord()
+p + coord_spokes()
+p + coord_sankey()
+ggchord(ref, grid = as_ggchord_grid(raw)) + geom_grid() +
+  geom_feature(data = feature) + geom_link_ribbon(data = link)
+```
+
+Both references have length 8. Bases 2–4 occupy three cells, with edges at 1 and 4. `strand2` describes the second endpoint, not an arrow or a display reversal. Different layers can map the same metadata with `aes(fill = type)` or `aes(y = depth)`. Use `as_ggchord_feature()` with `columns` for an external table, or for a GRanges object without a column map. Do not use aesthetics to rename structural columns.
+
+## Field dictionary {#fields}
+
+Scientific IDs are strings. Reference ID and length are never missing. Coordinates are exact integers, one-based except for cuts. A reference defaults to `bp`; declare `aa` for amino acids. Use `linear` or `circular` for known topology, independently of the view. A sequence column is metadata to the plot. Use `alignment_length` for HSP columns and `identity_pct` on a 0–100 scale. Neither a single-base endpoint nor a missing strand proves forward traversal.
+
+| Role | Required fields | Selected optional fields | Rule |
+| --- | --- | --- | --- |
+| `reference` | `seq_id length` | `seq_unit topology alphabet` | A unique nonblank string and a positive exact integer. Full length, not the displayed width. |
+| `feature` | `seq_id start end` | `strand feature_id type label segments` | Ordered closed bounds; use segments for a split feature. |
+| `site` | `seq_id pos` | `feature_id strand label` | One observed source position. |
+| `cut` | `seq_id pos` | `cut_top cut_bottom cut_status` | The anchor is a residue. Cuts are boundaries in 0…L or unknown. |
+| `point_link` | `seq_id pos seq_id2 pos2` | `link_id row_id row_id2` | Each point must exist on its own source. |
+| `interval_link` | `seq_id start end seq_id2 start2 end2` | `strand strand2 direction identity_pct alignment_length` | Order each end independently. Identity is a percentage, not a fraction. |
+| `point_signal` | `seq_id pos` | `value` | Map a numerical measurement or choose an explicit statistic. |
+| `interval_signal` | `seq_id start end` | `value` | A window observation, not the count of its residues. |
+| `residue` | `seq_id pos letter alphabet` | `instance_id` | One nongap symbol per source position. |
+| `grid` | `seq_id row_id column pos letter alphabet` | `is_gap seq_unit` | Local columns do not assert homology. |
+| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand` | One cell per row and column. A gap has no source position. |
+| `window` | `instance_id seq_id start end` | `orientation` | One unique display instance per window. |
+
+## Keep identities separate {#identity}
+
+A repeated A–B–A view has two references and three `instance_id` values. A single source may supply several alignment rows; select `row_id` and `row_id2` when necessary. The first endpoint has no suffix and the second uses `2`. A feature spanning the origin of a 1,000-base circle can be recorded in pieces 900–1,000 and 1–100, never as a reversed interval. See [instances](instances.md), [grids](grid-guide.md) and [track scales](scale-scope.md).

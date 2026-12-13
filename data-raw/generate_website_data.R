@@ -5,65 +5,65 @@
 pkgload::load_all(".", quiet = TRUE)
 library(dplyr)
 # Unchanged repository inputs; the full tables and display subsets are saved separately.
-show_sequences <- read_fasta_lengths("examples/fasta/*.fna", sequence_unit = "bp") |>
-  select(accver, length)
+show_sequences <- read_fasta_lengths("examples/fasta/*.fna", seq_unit = "bp") |>
+  select(seq_id, length)
 show_annotations <- read_gff3("examples/gff3/*.gff3", unstranded = "keep")
 show_genes <- show_annotations |>
   filter(type == "CDS") |>
-  select(accver, start, end, strand, anno)
+  select(seq_id, start, end, strand, anno)
 show_alignments <- read_blast("examples/blastn-standard/*.tsv")
 # At most three substantial observed HSPs per pair; no coordinates are invented.
 show_links <- show_alignments |>
-  filter(length >= 900, pident >= 75) |>
-  group_by(qaccver, saccver) |>
-  slice_max(length, n = 3, with_ties = FALSE) |>
+  filter(alignment_length >= 900, identity_pct >= 75) |>
+  group_by(seq_id, seq_id2) |>
+  slice_max(alignment_length, n = 3, with_ties = FALSE) |>
   ungroup()
 # Select up to four source CDS per sequence, spread across annotation order.
 # No feature is moved or invented; keep complete source tables separately.
 show_features <- show_genes |>
   filter(end - start + 1 >= 500) |>
-  group_by(accver) |>
+  group_by(seq_id) |>
   arrange(start, .by_group = TRUE) |>
   mutate(display_bin = ntile(row_number(), 4), informative = !is.na(anno) & anno != "hypothetical protein") |>
-  group_by(accver, display_bin) |>
+  group_by(seq_id, display_bin) |>
   arrange(desc(informative), desc(end - start), .by_group = TRUE) |>
   slice_head(n = 1) |>
   ungroup() |>
-  select(accver, start, end, strand, anno)
+  select(seq_id, start, end, strand, anno)
 # Also retain well-separated negative-strand CDS, if not already represented.
 show_reverse <- show_genes |>
   filter(strand == "-", end - start + 1 >= 500) |>
-  group_by(accver) |>
+  group_by(seq_id) |>
   arrange(start, .by_group = TRUE) |>
   dplyr::slice(c(1, n())) |>
   ungroup()
 show_features <- bind_rows(show_features, show_reverse) |>
-  distinct(accver, start, end, strand, .keep_all = TRUE) |>
-  arrange(accver, start)
+  distinct(seq_id, start, end, strand, .keep_all = TRUE) |>
+  arrange(seq_id, start)
 show_labels <- show_features
 # Sample each observed strand separately across the source coordinates.
 # Keep short CDS and retain the original strand and coordinates.
 # Prefer a CDS overlapping a displayed ribbon endpoint within each positive-strand bin.
 chord_link_ends <- bind_rows(
-  transmute(show_links, accver = qaccver, lo = pmin(qstart, qend), hi = pmax(qstart, qend)),
-  transmute(show_links, accver = saccver, lo = pmin(sstart, send), hi = pmax(sstart, send))
+  transmute(show_links, seq_id = seq_id, lo = pmin(start, end), hi = pmax(start, end)),
+  transmute(show_links, seq_id = seq_id2, lo = pmin(start2, end2), hi = pmax(start2, end2))
 )
 chord_endpoint_genes <- show_genes |>
   filter(strand == "+") |>
-  semi_join(chord_link_ends, by = join_by(accver, overlaps(start, end, lo, hi)))
+  semi_join(chord_link_ends, by = join_by(seq_id, overlaps(start, end, lo, hi)))
 chord_genes <- show_genes |>
   filter(strand %in% c("+", "-")) |>
   left_join(mutate(chord_endpoint_genes, at_endpoint = TRUE),
-    by = c("accver", "start", "end", "strand", "anno")) |>
-  group_by(accver, strand) |>
+    by = c("seq_id", "start", "end", "strand", "anno")) |>
+  group_by(seq_id, strand) |>
   arrange(start, .by_group = TRUE) |>
   mutate(display_bin = ntile(row_number(), if (first(strand) == "+") 4L else 3L)) |>
-  group_by(accver, strand, display_bin) |>
+  group_by(seq_id, strand, display_bin) |>
   arrange(desc(coalesce(at_endpoint, FALSE)), is.na(anno) | anno == "hypothetical protein",
     start, .by_group = TRUE) |>
   slice_head(n = 1) |>
   ungroup() |>
-  select(accver, start, end, strand, anno)
+  select(seq_id, start, end, strand, anno)
 # Omit two short, crowded candidates from this linear display only.
 # Both source rows remain in show_features and in the chord display.
 show_linear_features <- show_features |>
@@ -71,20 +71,20 @@ show_linear_features <- show_features |>
 # Separate adjacent and cross-row links, retaining original endpoint values.
 show_pair_rows <- show_links |>
   mutate(
-    query_row = match(qaccver, show_sequences$accver),
-    subject_row = match(saccver, show_sequences$accver),
+    query_row = match(seq_id, show_sequences$seq_id),
+    subject_row = match(seq_id2, show_sequences$seq_id),
     span = abs(query_row - subject_row)
   )
 show_adjacent <- show_pair_rows |> filter(span == 1)
 # One longest observed HSP per non-neighbour pair keeps the long routes legible.
 show_cross <- show_pair_rows |>
   filter(span > 1) |>
-  group_by(qaccver, saccver) |>
-  slice_max(length, n = 1, with_ties = FALSE) |>
+  group_by(seq_id, seq_id2) |>
+  slice_max(alignment_length, n = 1, with_ties = FALSE) |>
   ungroup()
 
 genome_comparison_example <- list(
-  sequences = read_fasta_lengths("examples/fasta/*.fna", sequence_unit = "bp", keep_sequence = TRUE),
+  sequences = read_fasta_lengths("examples/fasta/*.fna", seq_unit = "bp", keep_sequence = TRUE),
   seq_data = show_sequences,
   annotations = show_annotations,
   alignments = show_alignments,
@@ -95,10 +95,10 @@ genome_comparison_example <- list(
   adjacent_links = show_adjacent, cross_links = show_cross
 )
 aligned_dna <- read_aligned_fasta("examples/alignment/opuntia-aligned.fasta", "DNA", source_file = TRUE)
-aligned_strings <- data.frame(accver = rownames(aligned_dna), length = ncol(aligned_dna),
+aligned_strings <- data.frame(seq_id = rownames(aligned_dna), length = ncol(aligned_dna),
   sequence = unname(as.character(aligned_dna)))
 sequence_detail_example <- list(
-  plasmid_source = read_fasta_lengths("examples/plasmid/pUC19.fna", sequence_unit = "bp",
+  plasmid_source = read_fasta_lengths("examples/plasmid/pUC19.fna", seq_unit = "bp",
     keep_sequence = TRUE, source_file = TRUE),
   paf = read_paf("examples/format-inputs/emales-pair.paf"),
   dna_alignment = aligned_dna,
@@ -107,10 +107,10 @@ sequence_detail_example <- list(
   protein_hits = read_blast("examples/format-inputs/emales-mavirus-blastp.tsv", source_file = TRUE),
   source_coding_features = read_gff3("examples/format-inputs/emales-BVI_023A.gff3", unstranded = "keep", source_file = TRUE),
   coding_genome = read_fasta_lengths("examples/format-inputs/emales-BVI_023A.fna",
-    sequence_unit = "bp", keep_sequence = TRUE),
+    seq_unit = "bp", keep_sequence = TRUE),
   coding_features = read_gff3("examples/format-inputs/emales-BVI_023A.gff3", unstranded = "keep"),
   coding_proteins = read_fasta_lengths("examples/format-inputs/protein-pair.faa",
-    sequence_unit = "aa", keep_sequence = TRUE)
+    seq_unit = "aa", keep_sequence = TRUE)
 )
 # Import provenance retains source file names and coordinate conventions.
 # A separate manifest fingerprints the unchanged source files for rebuilding.

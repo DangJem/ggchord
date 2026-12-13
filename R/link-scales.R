@@ -1,7 +1,7 @@
 #' Scales for point links and alignment segments
 #'
 #' Point-link aesthetics are independent of sequence and ribbon aesthetics.
-#' Automatically generated numeric pident mappings use the 0-100 domain and
+#' Automatically generated numeric identity_pct mappings use the 0-100 domain and
 #' ticks 0/50/80/90/95/100. Explicit scales keep their own limits and breaks.
 #' @param ... Arguments passed to the corresponding ggplot2 scale.
 #' @param values Manual aesthetic values.
@@ -58,7 +58,7 @@ ggchord_add_link_scales <- function(plot) {
         link_linetype = scale_link_linetype_manual)
       scale <- fun(name = info$label, values = values, guide = guide)
     }
-    if (identical(info$kind, "continuous") && all(info$labels == "pident")) {
+    if (identical(info$kind, "continuous") && all(info$labels == "identity_pct")) {
       scale$name <- "Identity (%)"
       scale$limits <- c(0, 100)
       scale$breaks <- c(0, 50, 80, 90, 95, 100)

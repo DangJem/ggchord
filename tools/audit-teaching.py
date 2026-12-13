@@ -74,7 +74,7 @@ def main():
             params.append(dict(api=name,parameter=parameter,default=default,type=contract['type'],constraint=contract['constraint'],modes=row['modes'],lesson=(review.get('page','')+'#'+review.get('anchor','')) if review else '',priority='standard ggplot2 interface' if parameter in ('mapping','data','position','show.legend','inherit.aes','...') else ('core learning' if review and parameter in review['parameters'] and review['level']=='L3' else ('common advanced' if name.startswith(('geom_','coord_','position_','scale_','theme_')) else 'specialist by task')),rd=row['rd'],pages=row['pages'],
                 level=review['level'] if review and parameter in review['parameters'] else ('L1' if any(re.search(r'(?<![\w.])'+re.escape(parameter)+r'(?![\w.])', expanded_pages[p]) for p in evidence+mentions) else 'L0'),
                 validation='current formals and Rd contract; L3 applies only to explicitly reviewed comparison parameters',version=version,source_sha=revision))
-    out=ROOT/'tools/teaching-audit';out.mkdir(exist_ok=True)
+    out=ROOT/'.cache/teaching-audit';out.mkdir(parents=True,exist_ok=True)
     series='v'+'.'.join(version.split('.')[:3])
     for filename, data in [(f'teaching-api-{series}.csv',rows),(f'teaching-parameters-{series}.csv',params)]:
         with (out/filename).open('w') as f:

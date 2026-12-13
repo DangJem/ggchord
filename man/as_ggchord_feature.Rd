@@ -4,14 +4,14 @@
 \alias{as_ggchord_feature}
 \title{Adapt sequence annotations}
 \usage{
-as_ggchord_feature(x, columns = NULL, sequence_unit = NULL, location = "auto")
+as_ggchord_feature(x, columns = NULL, seq_unit = NULL, location = "auto")
 }
 \arguments{
 \item{x}{A data frame or \code{GRanges} object.}
 
 \item{columns}{Named mapping from canonical roles to input column names.}
 
-\item{sequence_unit}{Optional native \code{"bp"} or \code{"aa"} declaration. An
+\item{seq_unit}{Optional native \code{"bp"} or \code{"aa"} declaration. An
 existing declaration must agree. Undeclared observation units can be
 resolved against a reference later.}
 
@@ -19,7 +19,7 @@ resolved against a reference later.}
 detection uses the coordinate fields or a single declared \code{location_kind}.}
 }
 \value{
-A feature data frame with \code{accver}, \code{location_kind}, the location's
+A feature data frame with \code{seq_id}, \code{location_kind}, the location's
 coordinate fields, strand and source metadata. Use \code{\link[=data_report]{data_report()}} for provenance.
 }
 \description{
@@ -35,14 +35,14 @@ local to the input table.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 raw <- data.frame(chrom = "A", begin = 100, finish = 240, direction = "+")
 features <- as_ggchord_feature(raw, columns = c(
-  accver = "chrom", start = "begin", end = "finish", strand = "direction"))
+  seq_id = "chrom", start = "begin", end = "finish", strand = "direction"))
 ggchord(seqs) + geom_feature(data = features)
 
-as_ggchord_feature(data.frame(accver = "A", pos = 120), location = "site")
+as_ggchord_feature(data.frame(seq_id = "A", pos = 120), location = "site")
 }

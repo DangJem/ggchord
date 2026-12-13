@@ -6,7 +6,7 @@ GeomChordFeatureBase <- ggproto(
 feature_polygon_geom <- GeomChordFeatureBase
 
 ggchord_check_feature_bounds <- function(data, lengths) {
-  limit <- unname(lengths[as.character(data$accver)])
+  limit <- unname(lengths[as.character(data$seq_id)])
   if (any(data$start > limit | data$end > limit, na.rm = TRUE))
     ggchord_stop("geom_feature(): intervals extend outside their reference")
 }
@@ -109,7 +109,7 @@ feature_geom <- ggproto(
 #' @noRd
 ggchord_feature_data <- function(data, fixed_shape = "block",
                                  expand_segments = TRUE) {
-  ggchord_require_columns(data, c("accver", "start", "end"), "geom_feature()")
+  ggchord_require_columns(data, c("seq_id", "start", "end"), "geom_feature()")
   if (!"strand" %in% names(data)) data$strand <- rep(".", nrow(data))
   for (coordinate in c("start", "end")) {
     if (is.factor(data[[coordinate]]))
@@ -123,7 +123,7 @@ ggchord_feature_data <- function(data, fixed_shape = "block",
   }
   if (isTRUE(expand_segments)) data <- ggchord_expand_feature_segments(data)
   out <- as.data.frame(data, stringsAsFactors = FALSE)
-  out$accver <- as.character(out$accver)
+  out$seq_id <- as.character(out$seq_id)
   out$strand <- as.character(out$strand)
   out$strand[is.na(out$strand)] <- "."
   if (any(!out$strand %in% c("+", "-", "+/-", ".")))
@@ -179,7 +179,7 @@ ggchord_geometry_parameter <- function(value, seqs, chord, field, default, stran
   scoped <- is.list(value) && length(names(value)) && all(names(value) %in% c("source", "instance"))
   if (scoped && is.null(instances) && !all(names(value) %in% ids)) {
     # With a single displayed copy its instance and reference have the same ID.
-    instances <- data.frame(accver = ids, instance_id = ids, key = ids)
+    instances <- data.frame(seq_id = ids, instance_id = ids, key = ids)
   }
   if (!strand_pair && !is.null(instances)) value <- ggchord_instance_param(value, instances)
   if (!strands) {
@@ -348,7 +348,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
     source_stat = geom_params$stat
   )
   layer <- ggchord_capture_layer_input(layer, data, mapping,
-    c("accver", "start", "end", "strand", "feature_shape"))
+    c("seq_id", "start", "end", "strand", "feature_shape"))
   if (shape_mapped) layer$mapping$shape <- as.name(".feature_shape_raw")
   layer$ggchord_input_transform <- function(x)
     ggchord_feature_data(x, fixed_shape = if (shape_mapped) NULL else shape)
@@ -390,7 +390,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Intervals use `accver` and one-based inclusive `start` and `end`.
+#' @details Intervals use `seq_id` and one-based inclusive `start` and `end`.
 #' Intervals cover complete cells, including both endpoints. Sites lie at cell centres.
 #' These interval shapes work in both [coord_collinear()] and
 #' [coord_circular()]:
@@ -424,7 +424,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' a circle at the interval midpoint, or assign `"point"` to a group with
 #' [ggplot2::scale_shape_manual()]. The source interval retains its endpoints.
 #'
-#' Sites use `accver` and one-based `pos`. Their shapes are `"tick"` (the
+#' Sites use `seq_id` and one-based `pos`. Their shapes are `"tick"` (the
 #' default), `"point"`, `"diamond"`, `"lollipop"` and `"block"`. A lollipop
 #' uses the visible midpoint for an interval and `pos` for a site. See
 #' [geom_site()] for the size and placement of site symbols.
@@ -448,12 +448,12 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -471,7 +471,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #'   scale_fill_manual(values = gene_colours) +
 #'   coord_collinear()
 #'
-#' sites <- data.frame(accver = "A", pos = 300, site_id = "s1", label = "Site 1")
+#' sites <- data.frame(seq_id = "A", pos = 300, site_id = "s1", label = "Site 1")
 #' ggchord(seqs) + geom_seq() +
 #'   geom_feature(data = sites, shape = "lollipop", id = "sites") +
 #'   geom_feature_label(aes(label = label), anchor_layer = "sites",
@@ -486,10 +486,10 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' shape_numbers <- sprintf("%02d", seq_along(interval_shapes))
 #'
 #' shape_reference <- data.frame(
-#'   accver = "demo", length = 2650L, sequence_unit = "bp", topology = "circular"
+#'   seq_id = "demo", length = 2650L, seq_unit = "bp", topology = "circular"
 #' )
 #' shape_intervals <- data.frame(
-#'   accver = "demo",
+#'   seq_id = "demo",
 #'   start = seq(45L, by = 240L, length.out = length(interval_shapes)),
 #'   strand = "+",
 #'   label = shape_numbers,
@@ -540,7 +540,7 @@ geom_feature <- function(mapping = NULL, data = NULL, location = "auto", shape =
     thickness = 2, stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id(),
     space = "auto") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   location <- ggchord_match_arg(location, c("auto", "interval", "site", "cut"))
   args <- list(shape = shape, fixed_shape = !is.null(shape), thickness = thickness,
@@ -592,7 +592,7 @@ ggchord_materialize_annotation <- function(layer, plot) {
   if (isTRUE(layer$inherit.aes)) {
     for (key in setdiff(names(plot$mapping), names(mapping))) mapping[[key]] <- plot$mapping[[key]]
   }
-  projected <- intersect(names(mapping), c("accver", "start", "end", "pos", "cut_top", "cut_bottom"))
+  projected <- intersect(names(mapping), c("seq_id", "start", "end", "pos", "cut_top", "cut_bottom"))
   schema <- source
   for (key in setdiff(projected, names(schema))) schema[[key]] <- rep(NA_real_, nrow(source))
   location <- ggchord_annotation_location(schema, "auto", "geom_feature()")

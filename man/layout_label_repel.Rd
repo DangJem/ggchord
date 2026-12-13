@@ -80,21 +80,21 @@ queue while preserving the source anchor and the queue order.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 one_seq <- seqs[1, , drop = FALSE]
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
 )
 
 ggchord(one_seq) +
-  geom_feature(data = subset(genes, accver == "A"), id = "features") +
+  geom_feature(data = subset(genes, seq_id == "A"), id = "features") +
   geom_feature_label(
     aes(label = label), anchor_layer = "features", outer_size = 3.3,
     label_layout = layout_label_repel(

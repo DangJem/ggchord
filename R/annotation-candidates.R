@@ -69,7 +69,7 @@ ggchord_label_styles <- function(layer, input, plot) {
 # Resolve overrides on the matched source row before constructing each label request.
 ggchord_label_row_settings <- function(policy, kind, source, plot, layout) {
   result <- list()
-  ids <- as.character(source$accver)
+  ids <- as.character(source$seq_id)
   use_strand <- kind == "feature" && inherits(policy, "LabelLayoutFixed")
   defaults <- list(offset = 1, along = 0)
   if (inherits(policy, "LabelLayoutFixed")) defaults$side <- "positive"
@@ -102,7 +102,7 @@ ggchord_label_center_resources <- function(plot, layout) {
     if (!NROW(input)) return(NULL)
     p <- layer$ggchord_params
     styles <- ggchord_label_styles(layer, input, plot)
-    text <- as.character(input$label %||% input$source_accver %||% input$accver)
+    text <- as.character(input$label %||% input$source_seq_id %||% input$seq_id)
     strategy <- ggchord_resolve_label_policy(p$label_layout, policy$scenario,
       "sequence", NULL, NA_character_, TRUE)$layout
     row_settings <- ggchord_label_row_settings(strategy, "sequence", input, plot, layout)
@@ -152,7 +152,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     ggchord_stop("Use anchor = 'auto' to label a site residue or a documented cut boundary.")
   center <- anchor == "center"
   if (center && !isTRUE(layout$circular)) ggchord_stop("A centre label requires coord_circular()")
-  ids <- as.character(input$accver)
+  ids <- as.character(input$seq_id)
   if (any(!ids %in% layout$seqs)) ggchord_stop("Label data contains an unknown reference")
   lens <- unname(layout$sequence_reference$lens[ids])
   matched <- seq_len(nrow(input))
@@ -173,14 +173,14 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     location <- p$anchor_location %||% ggchord_annotation_location(source, caller = "Site label")
     cut_anchor <- identical(location, "cut")
     if (cut_anchor) {
-      if (identical(layout$sequence_unit, "aa")) ggchord_stop("Site label: cleavage boundaries require bp coordinates")
+      if (identical(layout$seq_unit, "aa")) ggchord_stop("Site label: cleavage boundaries require bp coordinates")
       pos <- ggchord_site_label_boundary(source, lens)
     } else {
-      ggchord_require_columns(source, c("accver", "pos"), "Site label")
+      ggchord_require_columns(source, c("seq_id", "pos"), "Site label")
       pos <- source$pos
     }
   } else {
-    ggchord_require_columns(source, c("accver", "start", "end"), "Feature label")
+    ggchord_require_columns(source, c("seq_id", "start", "end"), "Feature label")
     strand <- source$.feature_biological_strand %||% source$strand %||% rep(".", nrow(source))
     if (anchor %in% c("head", "tail") && any(!strand %in% c("+", "-")))
       ggchord_stop("head and tail anchors require a known biological strand")
@@ -208,7 +208,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     ggchord_stop("Label anchor positions are outside their reference")
   if (kind != "sequence" && is.null(input$label))
     ggchord_stop("Provide a label column or map aes(label = ...)")
-  label <- as.character(input$label %||% input$source_accver %||% input$accver)
+  label <- as.character(input$label %||% input$source_seq_id %||% input$seq_id)
   rows <- rows[!is.na(label[rows]) & nzchar(label[rows])]
   scenario <- ggchord_annotation_policy(plot)$scenario
   metrics <- ggchord_annotation_metric(layout) * 25.4
@@ -259,7 +259,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     if (kind == "site" && isTRUE(cut_anchor) && is.null(owner) && p$leader == "auto" &&
         !independent_offset && isTRUE(layout$circular)) {
       backbone <- layout$backbone_bounds
-      index <- match(id, backbone$accver)
+      index <- match(id, backbone$seq_id)
       ref <- layout$sequence_reference$refs[[id]]
       if (isTRUE(backbone$rendered[index]) && isTRUE(ref$circle) && ggchord_closed_reference(ref)) {
         native <- drop(frame$xy)
@@ -312,7 +312,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       members <- if (is.null(target)) list(input$.source_row[i] %||% i) else
         (target$source_members %||% as.list(target$.source_row %||% seq_len(nrow(target))))[original]
     }
-    reference <- as.character(source$source_accver[i] %||% source$accver[i])
+    reference <- as.character(source$source_seq_id[i] %||% source$seq_id[i])
     source_pos <- if (kind == "site" && isTRUE(cut_anchor)) {
       field <- if (!is.na((source$cut_top %||% rep(NA_real_, nrow(source)))[i])) "cut_top" else "cut_bottom"
       source[[paste0(".window_source_", field)]][i] %||% pos[i]
@@ -328,7 +328,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       xend = NA_real_, yend = NA_real_, label = label[i], size = styles$size[i],
       angle = styles$angle[i], hjust = styles$hjust[i], vjust = styles$vjust[i],
       family = styles$family[i], fontface = styles$fontface[i],
-      lineheight = styles$lineheight[i], source_row = i, accver = id, group = i,
+      lineheight = styles$lineheight[i], source_row = i, seq_id = id, group = i,
       anchor_x = display[1L] * metrics[1L], anchor_y = display[2L] * metrics[2L],
       anchor_layer = owner %||% NA_character_, anchor_position = pos[i],
       .component = "text", .perimeter_callout = FALSE, .label_over_feature = FALSE,
@@ -354,7 +354,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
         sqrt(sum((display - xy)^2)) * 25.4 * sign(sum((display-xy) * normal)),
       anchor_owner = owner %||% NA_character_)
     record$source_members <- list(unique(unlist(members, use.names = FALSE)))
-    record$source_anchor <- list(list(accver = reference, pos = source_pos,
+    record$source_anchor <- list(list(seq_id = reference, pos = source_pos,
       anchor = anchor, kind = kind,
       coordinate_type = if (kind == "site" && isTRUE(cut_anchor)) "interbase" else "residue"))
     record$display_anchor <- list(list(x = row$x, y = row$y, angle = NA_real_))
@@ -446,8 +446,8 @@ ggchord_label_hard_resources <- function(plot, layout, metrics) {
 
 ggchord_label_region_frame <- function(request, layout, metrics) {
   if (!isTRUE(layout$circular)) return(NULL)
-  id <- request$row$accver
-  at <- match(id, layout$backbone_bounds$accver)
+  id <- request$row$seq_id
+  at <- match(id, layout$backbone_bounds$seq_id)
   # Circular projection supplies concentric rails centred on the origin.
   # Region checks use native radii, even under unequal x/y device scales.
   radius <- sqrt(sum((request$xy * metrics)^2))
@@ -553,7 +553,7 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
   tasks$direction_x <- tasks$root_x / pmax(radius, 1e-8)
   tasks$direction_y <- tasks$root_y / pmax(radius, 1e-8)
   out <- list()
-  for (at in split(seq_along(rows), interaction(tasks$accver, tasks$contour, drop = TRUE))) {
+  for (at in split(seq_along(rows), interaction(tasks$seq_id, tasks$contour, drop = TRUE))) {
     local <- tasks[at, , drop = FALSE]
     side_width <- vapply(c(FALSE, TRUE), function(right)
       max(c(0, local$w[(local$root_x >= 0) == right])), numeric(1))
@@ -582,7 +582,7 @@ ggchord_label_inner_tracks <- function(layout, resources) {
   if (!isTRUE(layout$circular) ||
       abs(diff(resources$metrics)) / max(resources$metrics) >= .01) return(list())
   bands <- ggchord_rbind_fill(lapply(resources$polygons, function(polygon) {
-    id <- as.character(polygon$accver[1L])
+    id <- as.character(polygon$seq_id[1L])
     if (!length(id) || is.na(id)) return(NULL)
     normal <- polygon$normal_offset[1L]
     owner <- polygon$.label_polygon_owner[1L]
@@ -620,7 +620,7 @@ ggchord_label_owner_corridors <- function(plot, layout) {
     stroke <- ggchord_outline_half_mm(layer, plot$mapping) * ggplot2::.pt * 25.4 / 96 *
       max(ggchord_annotation_metric(layout))
     radius <- sqrt(p$x^2 + p$y^2)
-    data.frame(id = p$accver, offset = p$normal_offset, unit = p$.placement_unit_id,
+    data.frame(id = p$seq_id, offset = p$normal_offset, unit = p$.placement_unit_id,
       inner = radius - stroke, outer = radius + stroke)
   })
   pieces <- ggchord_rbind_fill(pieces)
@@ -682,7 +682,7 @@ ggchord_label_inner_neighbours <- function(requests, sequence) {
   if (length(at) < 2L) return(list())
   position <- do.call(rbind, lapply(requests[at], `[[`, "display"))
   angles <- atan2(position[, 2L], position[, 1L])
-  bands <- paste(vapply(requests[at], function(r) r$row$accver, character(1)),
+  bands <- paste(vapply(requests[at], function(r) r$row$seq_id, character(1)),
     round(sqrt(rowSums(position^2)), 6L), sep = "/")
   out <- lapply(seq_along(at), function(i) {
     later <- which(seq_along(at) > i & bands == bands[i])
@@ -1136,7 +1136,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
       measured <- ggchord_text_boxes(sample, units_per_inch = 1)
       dimensions <- c(measured$w, measured$h)
       slots <- ggchord_label_slots(request, region, arrangement, frame, resources$metrics,
-        dimensions, resources$center_radius, resources$inner_tracks[[request$row$accver]],
+        dimensions, resources$center_radius, resources$inner_tracks[[request$row$seq_id]],
         resources$inner_neighbours[[request$row$request_id]], variant$size, owner_edge)
       if (!nrow(slots)) { reason <- "region_boundary"; next }
       slots$vjust <- .5
@@ -1502,7 +1502,7 @@ ggchord_label_pick_inputs <- function(request, layout, resources) {
     frame = ggchord_label_region_frame(request, layout, resources$metrics),
     metrics = resources$metrics, center = resources$center_radius,
     seed = if (first == "outside") resources$outer_seeds[[request$row$request_id]],
-    tracks = if (first == "inside") resources$inner_tracks[[request$row$accver]],
+    tracks = if (first == "inside") resources$inner_tracks[[request$row$seq_id]],
     neighbours = if (first == "inside") resources$inner_neighbours[[request$row$request_id]])
 }
 
@@ -1580,7 +1580,7 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
   priority <- vapply(requests, `[[`, numeric(1), "priority")
   freedom <- vapply(requests, function(r)
     if (identical(r$regions, "fixed")) 0L else length(r$regions), integer(1))
-  reference <- vapply(requests, function(r) r$row$accver, character(1))
+  reference <- vapply(requests, function(r) r$row$seq_id, character(1))
   source_position <- vapply(requests, function(r) r$row$anchor_position, numeric(1))
   order <- order(!center, -priority, freedom, enc2utf8(reference), source_position,
     enc2utf8(ids), method = "radix")

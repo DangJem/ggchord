@@ -8,7 +8,7 @@ subsets <- lapply(seq_along(roles), function(n) {
 })
 entries <- do.call(c, subsets)
 labels <- vapply(entries, paste, collapse = "+", FUN.VALUE = "")
-reference <- data.frame(accver = c(labels, "target"), length = 100)
+reference <- data.frame(seq_id = c(labels, "target"), length = 100)
 
 for_role <- function(role) {
   present <- vapply(entries, function(entry) role %in% entry, logical(1))
@@ -16,25 +16,25 @@ for_role <- function(role) {
 }
 
 intervals <- function(role, start, end) {
-  data.frame(accver = for_role(role), start = start, end = end, strand = "+")
+  data.frame(seq_id = for_role(role), start = start, end = end, strand = "+")
 }
 
-backbones <- data.frame(accver = for_role("B"), length = 100)
-sites <- data.frame(accver = for_role("S"), pos = 45)
-links <- data.frame(qaccver = for_role("L"), qpos = 45, saccver = "target", spos = 55)
+backbones <- data.frame(seq_id = for_role("B"), length = 100)
+sites <- data.frame(seq_id = for_role("S"), pos = 45)
+links <- data.frame(seq_id = for_role("L"), pos = 45, seq_id2 = "target", pos2 = 55)
 ribbons <- data.frame(
-  qaccver = for_role("R"), qstart = 20, qend = 33,
-  saccver = "target", sstart = 30, send = 45
+  seq_id = for_role("R"), start = 20, end = 33,
+  seq_id2 = "target", start2 = 30, end2 = 45
 )
 
 atlas <- ggchord(reference) +
-  geom_seq(aes(colour = accver), data = backbones, geometry = "line") +
-  geom_gene(aes(fill = accver), data = intervals("G", 15, 30), position = "identity") +
-  geom_feature(aes(fill = accver), data = intervals("F", 35, 60), position = "identity") +
-  geom_primer(aes(fill = accver), data = intervals("P", 65, 85), position = "identity") +
-  geom_site(aes(colour = accver), data = sites, shape = "diamond") +
-  geom_link_line(aes(colour = qaccver), data = links, linewidth = 0.8) +
-  geom_link_ribbon(aes(fill = qaccver), data = ribbons, gap = 0, alpha = 0.55) +
+  geom_seq(aes(colour = seq_id), data = backbones, geometry = "line") +
+  geom_gene(aes(fill = seq_id), data = intervals("G", 15, 30), position = "identity") +
+  geom_feature(aes(fill = seq_id), data = intervals("F", 35, 60), position = "identity") +
+  geom_primer(aes(fill = seq_id), data = intervals("P", 65, 85), position = "identity") +
+  geom_site(aes(colour = seq_id), data = sites, shape = "diamond") +
+  geom_link_line(aes(colour = seq_id), data = links, linewidth = 0.8) +
+  geom_link_ribbon(aes(fill = seq_id), data = ribbons, gap = 0, alpha = 0.55) +
   coord_chord() +
   scale_seq_continuous(guide = "none") +
   theme(

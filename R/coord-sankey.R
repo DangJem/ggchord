@@ -8,22 +8,22 @@
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' ggchord(data = seqs) +
@@ -34,7 +34,7 @@
 #'   coord_sankey()
 coord_sankey <- function(axis = "y", ratio = NULL, xlim = NULL, ylim = NULL,
     expand = FALSE, clip = "on", fit = "geometry") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   base <- coord_collinear(axis = axis, ratio = ratio, xlim = xlim, ylim = ylim,
     expand = expand, clip = clip, fit = fit)
@@ -53,14 +53,10 @@ ggchord_sankey_points <- function(x, y, id, frames) {
 
 ggchord_project_sankey_data <- function(data, frames, id = NULL) {
   if (!is.data.frame(data) || !nrow(data)) return(data)
-  ids <- data$accver %||% rep(id, nrow(data))
-  if (is.null(ids) || !length(ids)) return(data)
-  for (pair in list(c("x", "y"), c("x0", "y0"), c("x1", "y1"), c("xend", "yend"),
-      c("text_x", "text_y"), c("label_x", "label_y"), c("anchor_x", "anchor_y"))) {
-    if (!all(pair %in% names(data))) next
-    xy <- ggchord_sankey_points(data[[pair[1]]], data[[pair[2]]], ids, frames)
-    data[[pair[1]]] <- xy[,1]; data[[pair[2]]] <- xy[,2]
-  }
+  ids <- data[["seq_id"]] %||% rep(id, nrow(data))
+  if (!length(ids)) return(data)
+  data <- ggchord_project_geometry_pairs(data, function(x, y)
+    ggchord_sankey_points(x, y, ids, frames))
   angles <- intersect(c("angle", "text_angle", "label_angle"), names(data))
   if (isTRUE(attr(frames, "horizontal"))) return(data)
   for (field in angles) {
@@ -80,7 +76,7 @@ ggchord_project_sankey_data <- function(data, frames, id = NULL) {
 # the across-column and along-column dimensions independently.
 ggchord_sankey_bent_ticks <- function(ticks, local, layout, horizontal) {
   ref <- layout$sequence_reference
-  ids <- as.character(local$accver)
+  ids <- as.character(local$seq_id)
   rows <- which(unname(ref$curvature[ids]) != 0)
   if (!length(rows)) return(ticks)
   scale <- ggchord_annotation_metric(layout)
@@ -160,7 +156,7 @@ ggchord_project_sankey_layout <- function(layout, plot) {
   ref <- layout$sequence_reference
   tab <- layout$sequence_layout
   left <- which(instances$side == "left")
-  span <- setNames(tab$xmax-tab$xmin, tab$accver)
+  span <- setNames(tab$xmax-tab$xmin, tab$seq_id)
   gaps <- if (length(left) > 1L) abs(diff(unname(ref$y[instances$key[left]]))) else numeric()
   top <- c(0, -cumsum(head(unname(span[instances$key[left]]), -1) + gaps))
   frames <- instances
@@ -176,7 +172,7 @@ ggchord_project_sankey_layout <- function(layout, plot) {
   facing <- setNames(ifelse(frames$side == "left", 1, -1) * frames$normal_sign,
     frames$key)
   frames$source_y <- unname(ref$y[frames$key])
-  frames$axis_min <- tab$xmin[match(frames$key,tab$accver)]
+  frames$axis_min <- tab$xmin[match(frames$key,tab$seq_id)]
   normal_mm <- ggchord_units_per_mm(ggchord_path_normal_axis(plot$coordinates))
   for (owner in names(layout$layer_geometry)) for (component in names(layout$layer_geometry[[owner]])) {
     d <- layout$layer_geometry[[owner]][[component]]
@@ -225,16 +221,16 @@ ggchord_project_sankey_layout <- function(layout, plot) {
     for (i in seq_len(nrow(input))) {
       template <- d[d$source_row == i, , drop=FALSE]
       if (!nrow(template)) next
-      q <- as.character(input$qaccver[i]); s <- as.character(input$saccver[i])
+      q <- as.character(input$seq_id[i]); s <- as.character(input$seq_id2[i])
       if (component == "ribbon") {
-        qxy <- front(q, ggchord_interval_front(input$qstart[i], input$qend[i]), 2L, "query")
-        sxy <- front(s, ggchord_interval_front(input$sstart[i], input$send[i]), 2L, "subject")
+        qxy <- front(q, ggchord_interval_front(input$start[i], input$end[i]), 2L, "query")
+        sxy <- front(s, ggchord_interval_front(input$start2[i], input$end2[i]), 2L, "subject")
         edge <- function(a, b) ggchord_sankey_route(a, b, params$route, horizontal)
         a <- edge(qxy[1,],sxy[1,]); b <- edge(qxy[nrow(qxy),],sxy[nrow(sxy),])
         xy <- rbind(qxy,b,sxy[nrow(sxy):1,,drop=FALSE],a[nrow(a):1,,drop=FALSE])
       } else {
-        a <- front(q, rep(ggchord_residue_center(input$qpos[i]), 2L), 1L, "query")[1L, ]
-        b <- front(s, rep(ggchord_residue_center(input$spos[i]), 2L), 1L, "subject")[1L, ]
+        a <- front(q, rep(ggchord_residue_center(input$pos[i]), 2L), 1L, "query")[1L, ]
+        b <- front(s, rep(ggchord_residue_center(input$pos2[i]), 2L), 1L, "subject")[1L, ]
         xy <- ggchord_sankey_route(a, b, params$route, horizontal)
 
       }
@@ -258,14 +254,14 @@ ggchord_project_sankey_layout <- function(layout, plot) {
     layout[[pair[1]]] <- ggchord_rbind_fill(parts)
   }
   tab$axis_min <- tab$xmin; tab$axis_max <- tab$xmax
-  at <- match(tab$accver,frames$key)
-  tab$ymax <- frames$top[at]; tab$ymin <- tab$ymax - unname(span[tab$accver])
+  at <- match(tab$seq_id,frames$key)
+  tab$ymax <- frames$top[at]; tab$ymin <- tab$ymax - unname(span[tab$seq_id])
   tab$xmin <- tab$xmax <- frames$column_x[at]; tab$y <- (tab$ymax+tab$ymin)/2
   if (isTRUE(layout$curved_backbone)) {
-    tab$xmin <- vapply(layout$seq_arcs[tab$accver], function(d) min(d$x), numeric(1))
-    tab$xmax <- vapply(layout$seq_arcs[tab$accver], function(d) max(d$x), numeric(1))
-    tab$ymin <- vapply(layout$seq_arcs[tab$accver], function(d) min(d$y), numeric(1))
-    tab$ymax <- vapply(layout$seq_arcs[tab$accver], function(d) max(d$y), numeric(1))
+    tab$xmin <- vapply(layout$seq_arcs[tab$seq_id], function(d) min(d$x), numeric(1))
+    tab$xmax <- vapply(layout$seq_arcs[tab$seq_id], function(d) max(d$x), numeric(1))
+    tab$ymin <- vapply(layout$seq_arcs[tab$seq_id], function(d) min(d$y), numeric(1))
+    tab$ymax <- vapply(layout$seq_arcs[tab$seq_id], function(d) max(d$y), numeric(1))
   }
   layout$sequence_layout <- tab
   geometry <- c(unlist(layout$layer_geometry,recursive=FALSE), list(layout$axis_lines,layout$axis_ticks))

@@ -30,7 +30,7 @@ NULL
 #' @param ... Other aesthetic mappings, evaluated in the layer data.
 #' @return A ggplot2 aesthetic mapping.
 #' @examples
-#' refs <- data.frame(accver = c("A", "B"), length = c(100, 80))
-#' ggchord(refs) + geom_seq(aes(colour = accver)) + coord_collinear()
+#' refs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
+#' ggchord(refs) + geom_seq(aes(colour = seq_id)) + coord_collinear()
 #' @export
 ggplot2::aes

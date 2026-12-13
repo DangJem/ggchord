@@ -1,9 +1,9 @@
 library(ggchord)
 
-reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
-hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart = 30, send = 50)
+reference <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
+hit <- data.frame(seq_id = "A", start = 20, end = 40, seq_id2 = "B", start2 = 30, end2 = 50)
 
 ggchord(reference) +
-  geom_seq_arrow(aes(colour = accver)) +
+  geom_seq_arrow(aes(colour = seq_id)) +
   geom_link_ribbon(data = hit) +
   coord_spokes(start_angle = 90, fit = "labels")

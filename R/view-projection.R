@@ -1,12 +1,18 @@
-# Final view projection changes geometry, never source input tables.
-ggchord_project_vertical_data <- function(data) {
-  if (!is.data.frame(data) || !nrow(data)) return(data)
+ggchord_project_geometry_pairs <- function(data, project) {
   for (pair in list(c("x", "y"), c("x0", "y0"), c("x1", "y1"), c("xend", "yend"),
       c("text_x", "text_y"), c("label_x", "label_y"), c("anchor_x", "anchor_y"))) {
     if (!all(pair %in% names(data))) next
-    x <- data[[pair[1L]]]; y <- data[[pair[2L]]]
-    data[[pair[1L]]] <- y; data[[pair[2L]]] <- x
+    xy <- project(data[[pair[1L]]], data[[pair[2L]]])
+    data[[pair[1L]]] <- xy[, 1L]
+    data[[pair[2L]]] <- xy[, 2L]
   }
+  data
+}
+
+# Final view projection changes geometry, never source input tables.
+ggchord_project_vertical_data <- function(data) {
+  if (!is.data.frame(data) || !nrow(data)) return(data)
+  data <- ggchord_project_geometry_pairs(data, function(x, y) cbind(y, x))
   for (field in intersect(c("angle", "text_angle", "label_angle"), names(data))) {
     value <- (90 - data[[field]] + 180) %% 360 - 180
     # Preserve readable text rather than turning labels upside down.

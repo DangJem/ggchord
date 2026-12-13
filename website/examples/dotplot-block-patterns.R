@@ -10,9 +10,9 @@ subject_order <- list(
   Duplication = c("A", "B", "B", "C", "D")
 )
 
-blocks <- function(accver, order) {
+blocks <- function(seq_id, order) {
   data.frame(
-    accver, feature_id = paste(accver, seq_along(order), sep = "-"),
+    seq_id, feature_id = paste(seq_id, seq_along(order), sep = "-"),
     block = sub("^-", "", order),
     start = (seq_along(order) - 1L) * 20L + 1L, end = seq_along(order) * 20L,
     strand = ifelse(startsWith(order, "-"), "-", "+")
@@ -25,10 +25,10 @@ paper <- "#FFFCF5"
 make_views <- function(name, order) {
   subject <- blocks("S", order)
   features <- bind_rows(query, subject)
-  references <- summarise(features, length = max(end), .by = accver)
+  references <- summarise(features, length = max(end), .by = seq_id)
   matches <- inner_join(
-    transmute(query, block, qaccver = accver, qstart = start, qend = end, qstrand = strand),
-    transmute(subject, block, saccver = accver, sstart = start, send = end, sstrand = strand),
+    transmute(query, block, seq_id = seq_id, start = start, end = end, strand = strand),
+    transmute(subject, block, seq_id2 = seq_id, start2 = start, end2 = end, strand2 = strand),
     by = "block", relationship = "one-to-many"
   )
 
@@ -51,7 +51,7 @@ make_views <- function(name, order) {
       plot.margin = margin(5, 4, 3, 4))
 
   if (name == "Baseline") {
-    ribbons <- ribbons + geom_seq_label(aes(label = accver), anchor = "start", hjust = 1,
+    ribbons <- ribbons + geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1,
       size = 3.5, fontface = "bold",
       label_layout = layout_label_fixed(orientation = "horizontal", along = -1.8, offset = 0))
   }

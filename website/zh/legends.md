@@ -1,8 +1,10 @@
+轨道数值轴的配置见[标度作用域与隐式目标](scale-scope.md)。
+
 图例说明颜色、线条、形状、大小或字符代表哪些数据值。**标度**为数据分配视觉值并选出断点，**图例（guide）**把断点呈现给读者，**图例键**是断点旁的图符。可以先查[图例类型](#guide-types)，再用[图例键图谱](#key-atlas)对照 ggchord 内置七种角色的全部组合。多面板图的处理见 [Fusion 图例](#fusion-guides)。
 
 ## 图层为什么会出现在图例里？ {#participation}
 
-示例有两条参考序列 A（100 bp）和 B（80 bp），每条各有一条基因。骨架将 `colour` 映射到 `accver`。基因层使用固定的深色填充，图例选项采用默认的 `show.legend = NA`，所以 A、B 两个图例键只显示骨架。
+示例有两条参考序列 A（100 bp）和 B（80 bp），每条各有一条基因。骨架将 `colour` 映射到 `seq_id`。基因层使用固定的深色填充，图例选项采用默认的 `show.legend = NA`，所以 A、B 两个图例键只显示骨架。
 
 {{step:legend-layer-participation:fixed}}
 
@@ -14,7 +16,7 @@
 
 ## 图层什么时候共用一个键？ {#combined-keys}
 
-现在把基因的 `fill` 也映射到 `accver`。这里的 `colour` 和 `fill` 使用兼容的离散标度，训练所得的类别和顺序一致。ggchord 在每个参考序列的键里一起绘制骨架和箭头。每个键对应一个类别，键中图符的排布帮助读者认出主图里的图形。
+现在把基因的 `fill` 也映射到 `seq_id`。这里的 `colour` 和 `fill` 使用兼容的离散标度，训练所得的类别和顺序一致。ggchord 在每个参考序列的键里一起绘制骨架和箭头。每个键对应一个类别，键中图符的排布帮助读者认出主图里的图形。
 
 {{step:legend-layer-participation:shared}}
 
@@ -56,7 +58,7 @@
 
 {{step:legend-guide-types:binned}}
 
-点连接和点阵图线段都可把 `pident` 映射到线色。`guide_legend()` 在选定的数值处绘制带颜色的线键。要让 ggchord 传统配色自动使用线键，可以用 [`scales_ggchord()`](../../man/scales_ggchord.Rd) 并指定 `roles = "link_pident"`。直接使用 [`scale_colour_link_pident()`](../../man/scale_colour_ggchord.Rd) 时，传 `guide = guide_legend()` 可得到线键，也可以沿用该标度的连续色条。
+点连接和点阵图线段都可把 `identity_pct` 映射到线色。`guide_legend()` 在选定的数值处绘制带颜色的线键。要让 ggchord 传统配色自动使用线键，可以用 [`scales_ggchord()`](../../man/scales_ggchord.Rd) 并指定 `roles = "link_pident"`。直接使用 [`scale_colour_link_pident()`](../../man/scale_colour_ggchord.Rd) 时，传 `guide = guide_legend()` 可得到线键，也可以沿用该标度的连续色条。
 
 {{example:legend-guide-types}}
 

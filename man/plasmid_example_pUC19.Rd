@@ -17,10 +17,10 @@
 \alias{plasmid_example_pTRIPZ}
 \title{Circular plasmid sequence examples}
 \format{
-A one-row data frame with \code{accver}, display \code{label}, \code{length}, and
+A one-row data frame with \code{seq_id}, display \code{label}, \code{length}, and
 the DNA \code{sequence}.
 The \code{plasmid_example_pUC19c} name is an alias
-of \code{plasmid_example_pUC19}, including its \code{accver}. It must not be confused
+of \code{plasmid_example_pUC19}, including its \code{seq_id}. It must not be confused
 with an independently imported GenBank pUC19c record such as L09137.2.
 }
 \source{
@@ -28,7 +28,7 @@ with an independently imported GenBank pUC19c record such as L09137.2.
 }
 \description{
 Thirteen one-row data frames generated from every reference FASTA record
-under \verb{examples/plasmid/}. The file stem is used unchanged as both \code{accver}
+under \verb{examples/plasmid/}. The file stem is used unchanged as both \code{seq_id}
 and the display \code{label}; the DNA sequence is copied without biological
 modification. Feature and restriction annotations are generated at run time
 with \code{\link[=find_common_features]{find_common_features()}} and \code{\link[=find_restriction_sites]{find_restriction_sites()}}.

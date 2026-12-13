@@ -20,12 +20,12 @@
 #' @examples
 #' library(ggplot2)
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -38,7 +38,7 @@
 #'   theme(legend.position = "bottom",
 #'   ggchord.axis.text = element_text(colour = "#40545A"))
 theme_ggchord <- function(base_size = 11, base_family = "") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_make_theme(base_size, base_family, "default")
 }
@@ -49,12 +49,12 @@ theme_ggchord <- function(base_size = 11, base_family = "") {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -65,7 +65,7 @@ theme_ggchord <- function(base_size = 11, base_family = "") {
 #'
 #' p_basic + theme_ggchord_minimal(base_size = 11)
 theme_ggchord_minimal <- function(base_size = 11, base_family = "") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_make_theme(base_size, base_family, "minimal")
 }
@@ -76,12 +76,12 @@ theme_ggchord_minimal <- function(base_size = 11, base_family = "") {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -92,7 +92,7 @@ theme_ggchord_minimal <- function(base_size = 11, base_family = "") {
 #'
 #' p_basic + theme_ggchord_dark(base_size = 11)
 theme_ggchord_dark <- function(base_size = 11, base_family = "") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_make_theme(base_size, base_family, "dark")
 }
@@ -103,12 +103,12 @@ theme_ggchord_dark <- function(base_size = 11, base_family = "") {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -119,7 +119,7 @@ theme_ggchord_dark <- function(base_size = 11, base_family = "") {
 #'
 #' p_basic + theme_ggchord_publication(base_size = 10)
 theme_ggchord_publication <- function(base_size = 10, base_family = "") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_make_theme(base_size, base_family, "publication")
 }
@@ -134,24 +134,24 @@ theme_ggchord_publication <- function(base_size = 10, base_family = "") {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' ggchord(data = one_seq) + geom_seq() +
-#'   geom_gene(data = subset(genes, accver == "A")) +
+#'   geom_gene(data = subset(genes, seq_id == "A")) +
 #'   coord_circular() + theme_ggchord_plasmid()
 theme_ggchord_plasmid <- function(base_size = 11, base_family = "") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_make_theme(base_size, base_family, "plasmid")
 }
@@ -331,11 +331,11 @@ ggchord_theme_element <- function(plot, name) {
   theme <- plot$theme
   if (name %in% c("ggchord.axis.ticks", "ggchord.axis.minor.ticks")) {
     element <- theme[[name]]
-    if (inherits(element, "element_line") && is.null(element@linewidth)) {
+    if (inherits(element, "element_line") && is.null(element$linewidth)) {
       widths <- if (isTRUE(plot$coordinates$ggchord_circular)) {
         c(major = .45, minor = .3)
       } else c(major = .25, minor = .2)
-      element@linewidth <- unname(widths[if (name == "ggchord.axis.ticks") "major" else "minor"])
+      element$linewidth <- unname(widths[if (name == "ggchord.axis.ticks") "major" else "minor"])
       theme[[name]] <- element
     }
   }
@@ -344,16 +344,16 @@ ggchord_theme_element <- function(plot, name) {
 #' @noRd
 ggchord_theme_text_size <- function(plot, name, fallback) {
   el <- ggchord_theme_element(plot, name)
-  if (is.null(el) || inherits(el, "element_blank") || is.null(el@size) ||
-      length(el@size) != 1L || !is.finite(el@size)) return(fallback)
-  el@size / ggplot2::.pt
+  if (is.null(el) || inherits(el, "element_blank") || is.null(el$size) ||
+      length(el$size) != 1L || !is.finite(el$size)) return(fallback)
+  el$size / ggplot2::.pt
 }
 #' @noRd
 ggchord_theme_point_size <- function(plot, name, fallback) {
   el <- ggchord_theme_element(plot, name)
-  if (is.null(el) || inherits(el, "element_blank") || is.null(el@size) ||
-      length(el@size) != 1L || !is.finite(el@size)) return(fallback)
-  el@size
+  if (is.null(el) || inherits(el, "element_blank") || is.null(el$size) ||
+      length(el$size) != 1L || !is.finite(el$size)) return(fallback)
+  el$size
 }
 
 ggchord_resolve_theme_component <- function(plot, lyr, param_name, element_name) {
@@ -362,8 +362,8 @@ ggchord_resolve_theme_component <- function(plot, lyr, param_name, element_name)
   if (is.null(el)) return(current)
   if (inherits(el, "element_blank")) current$alpha <- 0
   else if (inherits(el, "element_line")) {
-    vals <- list(colour = el@colour, linewidth = el@linewidth,
-      linetype = el@linetype, lineend = el@lineend, linejoin = el@linejoin)
+    vals <- list(colour = el$colour, linewidth = el$linewidth,
+      linetype = el$linetype, lineend = el$lineend, linejoin = el$linejoin)
     # A composite layer may map text colour while its segment component
     # still needs an independent theme colour. Component line styles
     # are applied after scale mapping, so a layer-level mapping must not
@@ -373,9 +373,9 @@ ggchord_resolve_theme_component <- function(plot, lyr, param_name, element_name)
       current[[nm]] <- vals[[nm]]
     }
   } else if (inherits(el, "element_text")) {
-    vals <- list(colour = el@colour, size = el@size / ggplot2::.pt,
-      family = el@family,
-      fontface = el@face, lineheight = el@lineheight)
+    vals <- list(colour = el$colour, size = el$size / ggplot2::.pt,
+      family = el$family,
+      fontface = el$face, lineheight = el$lineheight)
     for (nm in names(vals)) if (is.null(current[[nm]]) &&
         is.null(lyr$mapping[[nm]]) && !is.null(vals[[nm]])) {
       current[[nm]] <- vals[[nm]]

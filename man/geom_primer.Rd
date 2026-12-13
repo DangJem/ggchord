@@ -51,21 +51,21 @@ A ggplot2 layer for addition to a plot.
 Draw primer binding intervals
 }
 \details{
-Provide one-based closed intervals with \code{accver}, \code{start} and
+Provide one-based closed intervals with \code{seq_id}, \code{start} and
 \code{end}. A strand or disjoint segments can be supplied where appropriate.
 This shortcut uses the interval shapes listed in \code{\link[=geom_feature]{geom_feature()}}.
 The default \code{"arrow_arc"} follows the reference path with a narrow directional stroke.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 one_seq <- seqs[1, , drop = FALSE]
 
 primers <- data.frame(
-  accver = "A", feature_id = c("p1", "p2"),
+  seq_id = "A", feature_id = c("p1", "p2"),
   start = c(80, 700), end = c(100, 720),
   strand = c("+", "-"), label = c("Forward", "Reverse")
 )

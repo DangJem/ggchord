@@ -380,18 +380,18 @@
     if ('ResizeObserver' in window) new ResizeObserver(scheduleOutline).observe(document.querySelector('main'));
     updateOutline();
   }
-  function openLinkedSection(){
-    const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    const fold=target?.closest('.example-code-fold');
-    if(fold && !fold.open){
-      fold.open=true;
-      target.scrollIntoView({block:'start'});
-    }
-    if(parameterFilter&&target&&/^(param-|api-)/.test(target.id)){
-      parameterFilter.value='';parameterFilter.dispatchEvent(new Event('input'));
+  function openLinkedSection() {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+    const target = document.getElementById(id);
+    const fold = target?.closest('.example-code-fold');
+    if (fold && !fold.open) {
+      fold.open = true;
+      target.scrollIntoView({block: 'start'});
     }
   }
-  openLinkedSection();addEventListener('hashchange',openLinkedSection);
+  openLinkedSection();
+  addEventListener('hashchange', openLinkedSection);
 })();
 
 // Filter the reference index locally; the unfiltered lists work without JavaScript.

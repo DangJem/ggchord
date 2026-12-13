@@ -44,7 +44,7 @@
       "en": "Connect points with arrows"
     },
     "api": "geom_link_line",
-    "parameters": "qpos, spos, route, arrow",
+    "parameters": "pos, pos2, route, arrow",
     "modes": "A / B",
     "page": "multi-sequence-links#points",
     "level": "advanced"
@@ -284,7 +284,7 @@
       "en": "Import FASTA, GFF3 and alignments"
     },
     "api": "read_fasta_lengths",
-    "parameters": "sequence_unit",
+    "parameters": "seq_unit",
     "modes": "general",
     "page": "formats",
     "level": "basics"
@@ -294,7 +294,7 @@
       "en": "Plot native protein comparisons"
     },
     "api": "ggchord",
-    "parameters": "seq_data: sequence_unit",
+    "parameters": "seq_data: seq_unit",
     "modes": "A / B (aa)",
     "page": "protein-alignments",
     "level": "advanced"
@@ -484,7 +484,7 @@
       "en": "Connect real intervals across panels"
     },
     "api": "geom_link_ribbon",
-    "parameters": "data, qpanel_path, spanel_path, route",
+    "parameters": "data, panel_path, panel_path2, route",
     "modes": "Fusion",
     "page": "fusion-source-links#endpoints",
     "level": "advanced"
@@ -524,7 +524,7 @@
       "en": "Look up source positions and alignment columns"
     },
     "api": "map_alignment_position",
-    "parameters": "data, accver, position, inverse",
+    "parameters": "data, seq_id, position, inverse",
     "modes": "DNA / RNA / AA",
     "page": "aligned-sequences#aligned-source",
     "level": "advanced"

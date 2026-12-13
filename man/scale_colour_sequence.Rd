@@ -24,7 +24,7 @@ including layers displaying a subset of references. On a plain ggplot
 colours follow the scale limits.
 }
 \details{
-Mapping both backbone colour and feature fill to \code{accver} composes their
+Mapping both backbone colour and feature fill to \code{seq_id} composes their
 glyphs when the discrete scales train the same ordered category keys and
 their guides are compatible. Each channel keeps its own palette. Use
 \code{aesthetics = c("colour", "fill")} to supply one explicit scale for both
@@ -32,10 +32,10 @@ channels, for example to set a common title or limits.
 }
 \examples{
 ggchord(seq_data_example) +
-  geom_seq(aes(colour = accver)) +
+  geom_seq(aes(colour = seq_id)) +
   scale_colour_sequence(name = "Sequence")
 
 ggchord(seq_data_example) +
-  geom_seq(aes(colour = accver)) +
-  geom_gene(aes(fill = accver), data = gene_data_example)
+  geom_seq(aes(colour = seq_id)) +
+  geom_gene(aes(fill = seq_id), data = gene_data_example)
 }

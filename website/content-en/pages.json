@@ -2054,7 +2054,7 @@
   {
     "slug": "migration",
     "title": {
-      "en": "Version choice"
+      "en": "Current documentation"
     },
     "group": "information",
     "id": "migration",
@@ -4477,5 +4477,70 @@
     "figure_ids": [],
     "translation_key": "flagship-data",
     "aliases": []
+  },
+  {
+    "slug": "scale-scope",
+    "id": "scale-scope",
+    "kind": "tutorial",
+    "canonical_path": "scale-scope.html",
+    "translation_key": "scale-scope",
+    "aliases": [],
+    "group": "data",
+    "module": "data",
+    "parent": "formats",
+    "title": {
+      "en": "Scale scope and implicit targets"
+    },
+    "apis": [
+      "scale_for",
+      "add_track",
+      "layout_track",
+      "track_limits"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "standard-tables",
+    "id": "standard-tables",
+    "kind": "tutorial",
+    "canonical_path": "standard-tables.html",
+    "translation_key": "standard-tables",
+    "aliases": [],
+    "group": "data",
+    "module": "data",
+    "parent": "formats",
+    "title": {
+      "en": "Standard scientific tables"
+    },
+    "apis": [
+      "as_ggchord_seq",
+      "as_ggchord_feature",
+      "as_ggchord_link"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "grid-guide",
+    "id": "grid-guide",
+    "kind": "tutorial",
+    "canonical_path": "grid-guide.html",
+    "translation_key": "grid-guide",
+    "aliases": [],
+    "group": "data",
+    "module": "data",
+    "parent": "formats",
+    "title": {
+      "en": "Sequence grids and alignments"
+    },
+    "apis": [
+      "geom_grid",
+      "geom_consensus",
+      "geom_logo",
+      "alignment_cells"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
   }
 ]

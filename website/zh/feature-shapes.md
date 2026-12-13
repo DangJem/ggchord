@@ -36,9 +36,9 @@
 library(ggchord)
 library(ggplot2)
 
-reference <- data.frame(accver = "A", length = 100, sequence_unit = "bp")
+reference <- data.frame(seq_id = "A", length = 100, seq_unit = "bp")
 features <- data.frame(
-  accver = "A", start = c(15, 62), end = c(45, 81),
+  seq_id = "A", start = c(15, 62), end = c(45, 81),
   strand = c("+", "."), kind = c("Coding", "Region")
 )
 

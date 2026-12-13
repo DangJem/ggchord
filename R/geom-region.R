@@ -16,7 +16,7 @@
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Provide one-based closed intervals with `accver`, `start` and
+#' @details Provide one-based closed intervals with `seq_id`, `start` and
 #' `end`. A strand or disjoint segments can be supplied where appropriate.
 #' This shortcut uses the interval shapes listed in [geom_feature()].
 #' The default `"block"` is drawn with `alpha = 0.25`.
@@ -25,12 +25,12 @@
 #' Set both endpoints to 1 to highlight all of the first base.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -43,7 +43,7 @@
 geom_seq_region <- function(mapping = NULL, data = NULL, shape = "block",
     thickness = 2, stat = "identity", position = ggplot2::waiver(),
     alpha = 0.25, ..., na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   layer <- ggchord_annotation_layer(mapping, data, "interval", shape, !missing(shape), thickness,
     stat, position, c(list(alpha = alpha), list(...)), na.rm, show.legend, inherit.aes, id,

@@ -223,7 +223,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
     abs(atan2(sin(d), cos(d)))
   }, numeric(1))
   grouping <- vapply(requests[linked], function(r)
-    paste(r$row$accver, r$priority, sep = "/"), character(1))
+    paste(r$row$seq_id, r$priority, sep = "/"), character(1))
   groups <- unlist(lapply(split(seq_along(linked), grouping), function(at) {
     # A run of repeated names reads through its ordered fan. Keep the
     # common physical pitch and avoid stretching its search into sectors
@@ -366,7 +366,7 @@ ggchord_label_refine_inner <- function(choices, requests, layout, resources, rep
         index <- ggchord_inner_trial_matches(memo, signature, keys, dirty, r$inner_corridor, metrics)
         reused <- which(!is.na(index))
         proposals <- vector("list", length(at))
-        scope <- matrix(c(Inf, -Inf, Inf, -Inf), nrow = length(at), ncol = 4L, byrow = TRUE)
+        scope <- matrix(rep(c(Inf, -Inf, Inf, -Inf), length(at)), ncol = 4L, byrow = TRUE)
         if (length(reused)) {
           scope[reused, ] <- memo$scope[index[reused], , drop = FALSE]
           proposals[reused] <- memo$options[index[reused]]
@@ -723,7 +723,7 @@ ggchord_label_spread_inner_words <- function(choices, requests, layout, resource
   if (length(eligible) < 3L) return(choices)
   margin <- vapply(choices[eligible], function(x) .38 * x$row$size / 25.4, numeric(1))
   envelopes <- Map(function(i, m) ggchord_label_reading_box(choices[[i]]$box, m), eligible, margin)
-  reference <- vapply(requests[eligible], function(r) r$row$accver, character(1))
+  reference <- vapply(requests[eligible], function(r) r$row$seq_id, character(1))
   priority <- vapply(requests[eligible], `[[`, numeric(1), "priority")
   peer <- interaction(reference, priority, drop = TRUE)
   neighbours <- function(j) {

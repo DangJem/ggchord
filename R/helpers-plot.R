@@ -58,8 +58,8 @@ if_null_else <- function (x, y)
 #' Extracts x/y coordinate extremes from all plot elements (sequence arcs, ribbons, gene arrows, etc.) for adjusting the plot range
 #'
 #' @param allRibbon data.frame, ribbon data (with x, y columns), default NULL
-#' @param seqArcs List, sequence arc data (each element is a data frame with x, y, accver), default NULL
-#' @param axisLines data.frame, axis line data (with x, y, accver columns), default NULL
+#' @param seqArcs List, sequence arc data (each element is a data frame with x, y, seq_id), default NULL
+#' @param axisLines data.frame, axis line data (with x, y, seq_id columns), default NULL
 #' @param axisTicks data.frame, tick mark data (with x0, y0, x1, y1, label_x, label_y columns), default NULL
 #' @param gene_arrows data.frame, gene label data (with text_x, text_y columns), default NULL
 #' @param gene_polys data.frame, gene arrow polygon data (with x, y columns), default NULL

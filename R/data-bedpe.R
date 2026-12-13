@@ -9,7 +9,7 @@
 #' subject. Unplaced rows are recorded in the data report.
 #'
 #' @param file Local BEDPE paths.
-#' @param sequence_unit The native coordinate unit, `"bp"` or `"aa"`.
+#' @param seq_unit The native coordinate unit, `"bp"` or `"aa"`.
 #' @param source_file Whether to include a row-level source path column.
 #' @return An interval relationship table. [data_report()] records source
 #'   paths, original fields, and unplaced records.
@@ -19,10 +19,10 @@
 #' writeLines("A	99	240	B	149	290	pair1	10	+	-", f)
 #' paired <- read_bedpe(f)
 #' unlink(f)
-read_bedpe <- function(file, sequence_unit = "bp", source_file = FALSE) {
-  ggchord_local_console_errors()
+read_bedpe <- function(file, seq_unit = "bp", source_file = FALSE) {
+
   caller <- "read_bedpe()"
-  sequence_unit <- ggchord_match_arg(sequence_unit, c("bp", "aa"))
+  seq_unit <- ggchord_match_arg(seq_unit, c("bp", "aa"))
   if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
     ggchord_stop(caller, ": source_file must be TRUE or FALSE")
   paths <- ggchord_resolve_files(file, NULL, "read_bedpe")
@@ -69,18 +69,21 @@ read_bedpe <- function(file, sequence_unit = "bp", source_file = FALSE) {
       mapped <- chrom != "." & start >= 0 & end >= 1
       low <- ifelse(start >= 0, start + 1, NA_real_)
       high <- ifelse(end >= 1, end, NA_real_)
-      list(accver = ifelse(chrom == ".", NA_character_, chrom), strand = strand, mapped = mapped,
-        start = ifelse(strand == "-", high, low), end = ifelse(strand == "-", low, high))
+      list(seq_id = ifelse(chrom == ".", NA_character_, chrom), strand = strand, mapped = mapped,
+        start = low, end = high)
     }
     q <- anchor(1L); s <- anchor(2L)
     known <- q$mapped & s$mapped & q$strand != "." & s$strand != "."
-    out <- data.frame(qaccver = q$accver, saccver = s$accver,
-      qstart = q$start, qend = q$end, sstart = s$start, send = s$end,
-      qstrand = q$strand, sstrand = s$strand, q_mapped = q$mapped, s_mapped = s$mapped,
+    out <- data.frame(seq_id = q$seq_id, seq_id2 = s$seq_id,
+      start = q$start, end = q$end, start2 = s$start, end2 = s$end,
+      strand = q$strand, strand2 = s$strand, mapped = q$mapped, mapped2 = s$mapped,
       orientation_known = known,
       direction = ifelse(known, ifelse(q$strand == s$strand, "same", "reverse"), NA_character_),
       stringsAsFactors = FALSE)
-    for (name in names(raw)) out[[name]] <- raw[[name]]
+    for (name in names(raw)) {
+      field <- if (name %in% names(out)) paste0("bedpe_", name) else name
+      out[[field]] <- raw[[name]]
+    }
     out$bedpe_extra <- I(lapply(fields, function(x) {
       if (length(x) <= 10L) return(setNames(character(), character()))
       setNames(x[seq.int(11L, length(x))], paste0("column_", seq.int(11L, length(x))))
@@ -90,8 +93,8 @@ read_bedpe <- function(file, sequence_unit = "bp", source_file = FALSE) {
   })
   out <- ggchord_format_import(ggchord_rbind_fill(tables), paths, "BEDPE", vapply(tables, nrow, integer(1)))
   out <- ggchord_order_link_endpoints(out, caller)
-  out$sequence_unit <- rep(sequence_unit, nrow(out))
-  placed <- out$q_mapped & out$s_mapped
+  out$seq_unit <- rep(seq_unit, nrow(out))
+  placed <- out$mapped & out$mapped2
   attr(out, "ggchord_import")$unplaced <- out[!placed, , drop = FALSE]
   out[placed, , drop = FALSE]
 }

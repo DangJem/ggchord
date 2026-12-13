@@ -31,7 +31,7 @@ ggchord_validate_hierarchy_keys <- function(seq_data, genomes, strict = FALSE) {
       "duplicate_column", "error", "Column names must be unique")
     !length(absent) && !anyDuplicated(names(data))
   }
-  seq_ok <- check(seq_data, "seq", c("accver", "genome"))
+  seq_ok <- check(seq_data, "seq", c("seq_id", "genome"))
   genome_ok <- check(genomes, "genomes", "genome")
   keys <- function(x, table, column, unique_required) {
     if (!is.atomic(x) || is.list(x)) {
@@ -49,9 +49,9 @@ ggchord_validate_hierarchy_keys <- function(seq_data, genomes, strict = FALSE) {
   }
   sid <- membership <- genome <- character()
   if (seq_ok) {
-    sid <- keys(seq_data$accver, "seq", "accver", TRUE)
+    sid <- keys(seq_data$seq_id, "seq", "seq_id", TRUE)
     membership <- keys(seq_data$genome, "seq", "genome", FALSE)
-    if (!nrow(seq_data)) add("seq", NA_integer_, "accver", "empty", "error", "At least one contig is required")
+    if (!nrow(seq_data)) add("seq", NA_integer_, "seq_id", "empty", "error", "At least one contig is required")
   }
   if (genome_ok) {
     genome <- keys(genomes$genome, "genomes", "genome", TRUE)
@@ -102,7 +102,7 @@ ggchord_validate_hierarchy_keys <- function(seq_data, genomes, strict = FALSE) {
 #' describe one discontinuous feature, `segment_policy = "span"` requires
 #' one sequence, one strand, and non-overlapping intervals. The link then
 #' anchors the feature's outer genomic bounds; real segments remain in the
-#' `qsegments` and `ssegments` list-columns. This span is a feature anchor,
+#' `segments` and `segments2` list-columns. This span is a feature anchor,
 #' never an exon-to-exon alignment, and does not remove intervening sequence.
 #' Nested `segments` fields in a single feature row are retained unchanged.
 #'
@@ -113,11 +113,11 @@ ggchord_validate_hierarchy_keys <- function(seq_data, genomes, strict = FALSE) {
 #' listed in the report. Negative strands reverse their link endpoints;
 #' unknown strands retain increasing coordinates and `orientation_known = FALSE`.
 #'
-#' @param features Feature data frame with `feature_id`, `accver`, `start`,
+#' @param features Feature data frame with `feature_id`, `seq_id`, `start`,
 #'   `end`, and optional `strand`, accepted by [as_ggchord_feature()].
 #' @param membership Data frame with `feature_id` and `cluster_id`. A feature
 #'   can belong to one cluster; extra columns are retained in the report.
-#' @param pairs Data frame with explicit `qaccver` and `saccver` comparisons.
+#' @param pairs Data frame with explicit `seq_id` and `seq_id2` comparisons.
 #' @param paralogs How to handle multiple members per cluster and sequence:
 #'   `"drop"` (default) or explicit `"all"`.
 #' @param segment_policy `"error"` (default) rejects repeated feature IDs;
@@ -131,24 +131,24 @@ ggchord_validate_hierarchy_keys <- function(seq_data, genomes, strict = FALSE) {
 #' @param unmatched Whether missing or unplaced feature matches form an error or are omitted with a report.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' membership <- data.frame(feature_id=c("g1","g3"), cluster_id="cluster1")
-#' pairs <- data.frame(qaccver="A", saccver="B")
+#' pairs <- data.frame(seq_id="A", seq_id2="B")
 #' cluster_links <- link_ggchord_clusters(genes, membership, pairs)
 #' ggchord(seqs) + geom_link_ribbon(data=cluster_links)
 link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop",
     segment_policy = "error", unmatched = "error", max_links = 10000) {
-  ggchord_local_console_errors()
+
   caller <- "link_ggchord_clusters()"
   feature_data <- features
   paralogs <- ggchord_match_arg(paralogs, c("drop", "all"))
@@ -163,12 +163,12 @@ link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop"
   }
   ggchord_require_columns(feature_data, "feature_id", caller)
   ggchord_require_columns(membership, c("feature_id", "cluster_id"), caller)
-  ggchord_require_columns(pairs, c("qaccver", "saccver"), caller)
+  ggchord_require_columns(pairs, c("seq_id", "seq_id2"), caller)
   feature_id <- ggchord_relation_ids(feature_data$feature_id, "feature_id", caller)
   member_id <- ggchord_relation_ids(membership$feature_id, "membership$feature_id", caller)
   cluster_id <- ggchord_relation_ids(membership$cluster_id, "cluster_id", caller)
-  qid <- ggchord_relation_ids(pairs$qaccver, "pairs$qaccver", caller)
-  sid <- ggchord_relation_ids(pairs$saccver, "pairs$saccver", caller)
+  qid <- ggchord_relation_ids(pairs$seq_id, "pairs$seq_id", caller)
+  sid <- ggchord_relation_ids(pairs$seq_id2, "pairs$seq_id2", caller)
   if (!nrow(pairs)) ggchord_stop(caller, ": request at least one explicit sequence pair")
   if (any(qid == sid)) ggchord_stop(caller, ": pairs must compare distinct sequences")
   conflicts <- vapply(split(cluster_id, member_id), function(id) length(unique(id)) > 1L, logical(1))
@@ -176,7 +176,7 @@ link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop"
   features <- as_ggchord_feature(feature_data)
   if (any(features$start > features$end)) ggchord_stop(caller,
     ": feature intervals must be ordered; split origin-crossing features explicitly")
-  unknown_pair <- setdiff(unique(c(qid, sid)), features$accver)
+  unknown_pair <- setdiff(unique(c(qid, sid)), features$seq_id)
   if (length(unknown_pair)) ggchord_stop(caller, ": pair sequence ID absent from feature_data: ", paste(unknown_pair, collapse = ", "))
 
   ids <- unique(feature_id)
@@ -191,12 +191,12 @@ link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop"
     if (multisegment && segment_policy == "error") ggchord_stop(caller,
       ": repeated feature_id '", ids[i], "'; use segment_policy = 'span' only for one discontinuous feature")
     data <- features[rows, , drop = FALSE]
-    if (length(unique(data$accver)) != 1L || length(unique(data$strand)) != 1L) ggchord_stop(caller,
+    if (length(unique(data$seq_id)) != 1L || length(unique(data$strand)) != 1L) ggchord_stop(caller,
       ": repeated feature_id '", ids[i], "' must have one sequence and strand")
     ordered <- data[order(data$start, data$end), , drop = FALSE]
     if (nrow(ordered) > 1L && any(ordered$start[-1L] <= head(ordered$end, -1L))) ggchord_stop(caller,
       ": repeated feature_id '", ids[i], "' has overlapping or duplicate segments")
-    list(feature_id = ids[i], accver = data$accver[1L], strand = data$strand[1L],
+    list(feature_id = ids[i], seq_id = data$seq_id[1L], strand = data$strand[1L],
       start = min(data$start), end = max(data$end), source_rows = rows,
       segments = ggchord_rbind_fill(lapply(seq_along(rows), function(j) {
         if (is.data.frame(nested[[j]]) && nrow(nested[[j]])) nested[[j]]
@@ -218,7 +218,7 @@ link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop"
   members$.membership_row <- seq_len(nrow(members))
   members$.status <- ifelse(resolved, "resolved", "unknown_feature")
   members$.resolved_accver <- vapply(member_index, function(index) {
-    if (!is.na(index)) representative[[index]]$accver else NA_character_
+    if (!is.na(index)) representative[[index]]$seq_id else NA_character_
   }, character(1))
   members$.feature_rows <- I(lapply(member_index, function(index) {
     if (!is.na(index)) representative[[index]]$source_rows else integer()
@@ -252,35 +252,35 @@ link_ggchord_clusters <- function(features, membership, pairs, paralogs = "drop"
       query <- representative[[member_id[qrow]]]
       subject <- representative[[member_id[srow]]]
       known <- query$strand %in% c("+", "-") && subject$strand %in% c("+", "-")
-      row <- data.frame(qaccver = query$accver, saccver = subject$accver,
-        qstart = query$start, qend = query$end,
-        sstart = subject$start, send = subject$end,
-        qstrand = query$strand, sstrand = subject$strand,
+      row <- data.frame(seq_id = query$seq_id, seq_id2 = subject$seq_id,
+        start = query$start, end = query$end,
+        start2 = subject$start, end2 = subject$end,
+        strand = query$strand, strand2 = subject$strand,
         orientation_known = known,
         direction = if (known) if (query$strand == subject$strand) "same" else "reverse" else NA_character_,
-        cluster_id = comparison$cluster_id, qfeature_id = query$feature_id, sfeature_id = subject$feature_id,
+        cluster_id = comparison$cluster_id, feature_id = query$feature_id, feature_id2 = subject$feature_id,
         .pair_row = comparison$pair_row, .query_membership_row = qrow, .subject_membership_row = srow,
         stringsAsFactors = FALSE)
       row$.query_feature_rows <- I(list(query$source_rows))
       row$.subject_feature_rows <- I(list(subject$source_rows))
-      row$qsegments <- I(list(query$segments))
-      row$ssegments <- I(list(subject$segments))
+      row$segments <- I(list(query$segments))
+      row$segments2 <- I(list(subject$segments))
       output[[length(output) + 1L]] <- row
     }
   }
-  empty <- data.frame(qaccver = character(), saccver = character(), qstart = numeric(), qend = numeric(),
-    sstart = numeric(), send = numeric(), qstrand = character(), sstrand = character(),
+  empty <- data.frame(seq_id = character(), seq_id2 = character(), start = numeric(), end = numeric(),
+    start2 = numeric(), end2 = numeric(), strand = character(), strand2 = character(),
     orientation_known = logical(), direction = character(), cluster_id = character(),
-    qfeature_id = character(), sfeature_id = character(), .pair_row = integer(),
+    feature_id = character(), feature_id2 = character(), .pair_row = integer(),
     .query_membership_row = integer(), .subject_membership_row = integer(), stringsAsFactors = FALSE)
-  for (name in c(".query_feature_rows", ".subject_feature_rows", "qsegments", "ssegments")) empty[[name]] <- I(list())
+  for (name in c(".query_feature_rows", ".subject_feature_rows", "segments", "segments2")) empty[[name]] <- I(list())
   data <- if (length(output)) do.call(rbind, output) else empty
   rownames(data) <- NULL
   comparison_report <- if (length(comparisons)) do.call(rbind, lapply(comparisons, function(x) {
-    data.frame(pair_row = x$pair_row, qaccver = qid[x$pair_row], saccver = sid[x$pair_row],
+    data.frame(pair_row = x$pair_row, seq_id = qid[x$pair_row], seq_id2 = sid[x$pair_row],
       cluster_id = x$cluster_id, n_query = x$n_query, n_subject = x$n_subject,
       n_possible = x$n_possible, n_output = x$n_output, reason = x$reason, stringsAsFactors = FALSE)
-  })) else data.frame(pair_row = integer(), qaccver = character(), saccver = character(), cluster_id = character(),
+  })) else data.frame(pair_row = integer(), seq_id = character(), seq_id2 = character(), cluster_id = character(),
     n_query = integer(), n_subject = integer(), n_possible = numeric(), n_output = numeric(), reason = character())
   data$source_members <- I(Map(function(query, subject) list(query = query, subject = subject),
     data$.query_feature_rows, data$.subject_feature_rows))

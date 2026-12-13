@@ -8,11 +8,11 @@ ggchord_collinear_row_styles <- function(coord) {
 ggchord_select_ribbons <- function(data, seqs, params, collinear = FALSE, display_rows = NULL, cyclic = FALSE) {
   if (is.null(data)) return(list(data = NULL, report = data.frame()))
   n <- nrow(data)
-  qi <- match(as.character(data$qaccver), seqs)
-  si <- match(as.character(data$saccver), seqs)
+  qi <- match(as.character(data$seq_id), seqs)
+  si <- match(as.character(data$seq_id2), seqs)
   if (!is.null(display_rows)) {
-    qi <- unname(display_rows[as.character(data$qaccver)])
-    si <- unname(display_rows[as.character(data$saccver)])
+    qi <- unname(display_rows[as.character(data$seq_id)])
+    si <- unname(display_rows[as.character(data$seq_id2)])
   }
   adjacent <- abs(qi - si) == 1L
   if ((!collinear || cyclic) && length(seqs) > 1L) {
@@ -29,8 +29,8 @@ ggchord_select_ribbons <- function(data, seqs, params, collinear = FALSE, displa
     reason[valid & !adjacent] <- "non_adjacent"
   }
   if (!is.null(explicit_pairs)) {
-    q <- as.character(explicit_pairs$qaccver)
-    s <- as.character(explicit_pairs$saccver)
+    q <- as.character(explicit_pairs$seq_id)
+    s <- as.character(explicit_pairs$seq_id2)
     if (anyNA(q) || anyNA(s) || any(!q %in% seqs | !s %in% seqs) || any(q == s)) {
       ggchord_stop("geom_link_ribbon(): pairs must name distinct displayed sequences")
     }
@@ -45,13 +45,13 @@ ggchord_select_ribbons <- function(data, seqs, params, collinear = FALSE, displa
       )
     }
     pair_key <- function(a, b) paste(pmin(a, b), pmax(a, b), sep = "\r")
-    selected <- pair_key(as.character(data$qaccver), as.character(data$saccver)) %in%
+    selected <- pair_key(as.character(data$seq_id), as.character(data$seq_id2)) %in%
       pair_key(q, s)
     reason[keep & !selected] <- "unselected_pair"
     keep <- keep & selected
   }
-  report <- data.frame(source_row = seq_len(n), qaccver = data$qaccver,
-    saccver = data$saccver, retained = keep, reason = reason,
+  report <- data.frame(source_row = seq_len(n), seq_id = data$seq_id,
+    seq_id2 = data$seq_id2, retained = keep, reason = reason,
     stringsAsFactors = FALSE)
   out <- data[keep, , drop = FALSE]
   out$.ggchord_source_row <- which(keep)
@@ -73,7 +73,7 @@ ggchord_collinear_check_gap <- function(q, s, qgap, sgap, ref, caller) {
 }
 
 ggchord_match_feature_rows <- function(labels, features, same_source, strict = FALSE) {
-  coordinates <- c("accver", "start", "end", "strand")
+  coordinates <- c("seq_id", "start", "end", "strand")
   if (is.null(labels) || is.null(features) ||
       !all(coordinates %in% intersect(names(labels), names(features)))) return(NULL)
   if (!nrow(labels)) return(integer())
@@ -84,7 +84,7 @@ ggchord_match_feature_rows <- function(labels, features, same_source, strict = F
       id <- as.character(d$feature_id)
       # Repeated accessions have distinct internal display keys at this stage.
       ifelse(is.na(id) | !nzchar(id), NA_character_,
-        paste(nchar(d$accver), d$accver, id, sep = ":"))
+        paste(nchar(d$seq_id), d$seq_id, id, sep = ":"))
     }
     a <- key(labels)
     b <- key(features)
@@ -103,8 +103,8 @@ ggchord_match_feature_rows <- function(labels, features, same_source, strict = F
     if (!same_source || nrow(labels) != nrow(features)) return(NULL)
     index <- seq_len(nrow(labels))
   }
-  fields <- c(coordinates, intersect(c(".source_file", ".source_accver", ".source_input",
-    "source_sha256", "sequence_unit", ".feature_biological_strand"),
+  fields <- c(coordinates, intersect(c(".source_file", ".source_seq_id", ".source_input",
+    "source_sha256", "seq_unit", ".feature_biological_strand"),
     intersect(names(features), names(labels))))
   for (field in fields) {
     a <- as.character(labels[[field]])

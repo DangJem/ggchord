@@ -123,9 +123,9 @@ ggchord_colourbar_dimensions <- function(native, user_theme, size_scale) {
       required <- 0
       if(length(labels)>1 && !inherits(measured,"element_blank")) {
         extents <- vapply(seq_along(labels),function(i) {
-          g <- textGrob(labels[i],rot=measured@angle %||% 0,
-            gp=gpar(fontsize=measured@size %||% 8,
-              fontfamily=measured@family %||% "",fontface=measured@face %||% "plain"))
+          g <- textGrob(labels[i],rot=measured$angle %||% 0,
+            gp=gpar(fontsize=measured$size %||% 8,
+              fontfamily=measured$family %||% "",fontface=measured$face %||% "plain"))
           if(horizontal) convertWidth(grobWidth(g),"mm",TRUE) else
             convertHeight(grobHeight(g),"mm",TRUE)
         },numeric(1))
@@ -187,10 +187,10 @@ ggchord_role_guide_spec <- function(plot, role, colourbar = FALSE) {
   for (field in names(text_fields)) {
     style <- plot$theme[[field]] %||% element_text()
     if (inherits(style, "element_text") &&
-        (is.null(style@size) || inherits(style@size, "rel"))) {
+        (is.null(style$size) || inherits(style$size, "rel"))) {
       style <- ggchord_theme_element(plot, field) %||% style
       if (inherits(style, "element_text"))
-        style@size <- ggchord_theme_point_size(plot, field, text_fields[[field]]) * size_scale
+        style$size <- ggchord_theme_point_size(plot, field, text_fields[[field]]) * size_scale
     }
     vals[[field]] <- style
   }
@@ -234,7 +234,7 @@ ggchord_identity_title_gap <- function(guide) {
     title <- elements$title
     supplied <- theme$legend.title
     if (!inherits(title, "element_text") ||
-        (inherits(supplied, "element_text") && !is.null(supplied@margin)))
+        (inherits(supplied, "element_text") && !is.null(supplied$margin)))
       return(elements)
     # Endpoint labels are centred on the edge of the bar and extend past it.
     position <- elements$title_position
@@ -246,14 +246,14 @@ ggchord_identity_title_gap <- function(guide) {
       label <- params$key$.label[c(1L, length(params$key$.label))]
       measure <- if (params$direction == "horizontal") grobWidth else grobHeight
       endpoint <- max(vapply(seq_along(label), function(i) {
-        glyph <- textGrob(label[i], rot = params$angle %||% text@angle %||% 0,
-          gp = gpar(fontsize = text@size, fontfamily = text@family, fontface = text@face))
+        glyph <- textGrob(label[i], rot = params$angle %||% text$angle %||% 0,
+          gp = gpar(fontsize = text$size, fontfamily = text$family, fontface = text$face))
         convertUnit(measure(glyph), "mm", valueOnly = TRUE)
       }, numeric(1)))
     }
-    gap <- convertUnit(title@margin %||% margin(), "mm", valueOnly = TRUE)
+    gap <- convertUnit(title$margin %||% margin(), "mm", valueOnly = TRUE)
     gap[facing] <- max(gap[facing], endpoint / 2 + 1.2)
-    title@margin <- margin(gap[1L], gap[2L], gap[3L], gap[4L], unit = "mm")
+    title$margin <- margin(gap[1L], gap[2L], gap[3L], gap[4L], unit = "mm")
     elements$title <- title
     elements
   })
@@ -272,9 +272,9 @@ ggchord_identity_guide <- function(plot = NULL, aesthetic = "ribbon_fill") {
     horizontal <- identical(spec$direction, "horizontal") ||
       spec$position %in% c("top", "bottom")
     style <- spec$theme$legend.text
-    points <- if(inherits(style,"element_text") && is.numeric(style@size)) style@size else 8
-    family <- if(inherits(style,"element_text")) style@family %||% "" else ""
-    face <- if(inherits(style,"element_text")) style@face %||% "plain" else "plain"
+    points <- if(inherits(style,"element_text") && is.numeric(style$size)) style$size else 8
+    family <- if(inherits(style,"element_text")) style$family %||% "" else ""
+    face <- if(inherits(style,"element_text")) style$face %||% "plain" else "plain"
     values <- c(0,50,80,90,95,100)
     context <- ggchord_render_context()
     dimensions <- if (inherits(style, "element_blank")) rep(0, length(values)) else
@@ -324,12 +324,12 @@ ggchord_guide_columns <- function(labels, spec) {
   canvas <- context$canvas_mm %||% ggchord_render_dimensions()
   if (any(!is.finite(canvas))) return(NULL)
   text_style <- spec$theme$legend.text
-  size <- if (inherits(text_style,"element_text") && is.numeric(text_style@size)) text_style@size else 8 * spec$size_scale
+  size <- if (inherits(text_style,"element_text") && is.numeric(text_style$size)) text_style$size else 8 * spec$size_scale
   metrics <- if(inherits(text_style,"element_blank")) matrix(c(0,0),nrow=1,dimnames=list(NULL,c("width","height"))) else
     do.call(rbind,lapply(as.character(labels),function(label) {
       g <- textGrob(label,gp=gpar(fontsize=size,
-        fontfamily=if(inherits(text_style,"element_text"))text_style@family %||% "" else "",
-        fontface=if(inherits(text_style,"element_text"))text_style@face %||% "plain" else "plain"))
+        fontfamily=if(inherits(text_style,"element_text"))text_style$family %||% "" else "",
+        fontface=if(inherits(text_style,"element_text"))text_style$face %||% "plain" else "plain"))
       c(width=convertWidth(grobWidth(g),"mm",TRUE),
         height=convertHeight(grobHeight(g),"mm",TRUE))
     }))

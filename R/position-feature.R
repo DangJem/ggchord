@@ -59,8 +59,8 @@ ggchord_position_mm <- function(value, field, default,
   list(default = scalar(value))
 }
 
-ggchord_position_value <- function(position, field, accver, instance,
-    seqs = accver, instances = instance) {
+ggchord_position_value <- function(position, field, seq_id, instance,
+    seqs = seq_id, instances = instance) {
   spec <- position$physical[[field]]
   if (is.null(spec)) return(if (field == "lane_pitch") NA_real_ else 0)
   for (domain in c("sequence", "instance")) {
@@ -69,7 +69,7 @@ ggchord_position_value <- function(position, field, accver, instance,
       " key in ", field, ": ", paste(keys, collapse = ", "))
   }
   local <- unname(spec$instance[match(instance, names(spec$instance))])
-  source <- unname(spec$sequence[match(accver, names(spec$sequence))])
+  source <- unname(spec$sequence[match(seq_id, names(spec$sequence))])
   if (length(local) && !is.na(local)) return(local)
   if (length(source) && !is.na(source)) return(source)
   spec$default
@@ -79,16 +79,16 @@ ggchord_position_references <- function(layout, refs) {
   table <- layout$display_instances
   complete <- layout$complete_display_instances %||% table
   at <- match(refs, table$key)
-  source <- table$accver[at] %||% as.character(refs)
+  source <- table$seq_id[at] %||% as.character(refs)
   instance <- table$instance_id[at] %||% as.character(refs)
   parent <- table$source_instance_id[at] %||% instance
   list(source = source, instance = instance, parent = parent,
-    sources = unique(c(layout$complete_reference_ids, complete$accver, source)),
+    sources = unique(c(layout$complete_reference_ids, complete$seq_id, source)),
     instances = unique(c(complete$instance_id, table$source_instance_id, instance)))
 }
 
 ggchord_position_values <- function(position, field, data, layout) {
-  refs <- ggchord_position_references(layout, as.character(data$accver))
+  refs <- ggchord_position_references(layout, as.character(data$seq_id))
   vapply(seq_along(refs$source), function(i) {
     instance <- refs$instance[i]
     keys <- names(position$physical[[field]]$instance)
@@ -193,8 +193,8 @@ ggchord_allocator_position <- function(strategy, clearance, lane_gap, padding,
 #'   Link endpoint positions preserve the coordinates and lineage of the
 #'   original connection.
 #' @examples
-#' seqs <- data.frame(accver = "A", length = 1000, topology = "linear")
-#' features <- data.frame(accver = "A", start = c(80, 120),
+#' seqs <- data.frame(seq_id = "A", length = 1000, topology = "linear")
+#' features <- data.frame(seq_id = "A", start = c(80, 120),
 #'   end = c(230, 300), feature_id = c("one", "two"))
 #' ggchord(seqs) +
 #'   geom_seq() +

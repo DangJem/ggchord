@@ -1,5 +1,5 @@
 {
-  "source_sha256": "48b5af969c2b2bac23940c50b1b2e00173dbb7443eabefe0bf66bf862acac3cf",
+  "source_sha256": "b488086834bc6fad1e4004cf37e2a2767f804a945761a13865686381a065f5b3",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -327,9 +327,9 @@
       "translation": "案例图库"
     },
     "65/title": {
-      "source_sha256": "c2c78864582860c80669a1f1fda8254c1a0bf18460bd5fcbb6ecbca2fe1ab5ef",
+      "source_sha256": "e05fe8464525f1d95268de4415476cb3d76576e616087dfaeb9a30bd37cbeda9",
       "status": "reviewed",
-      "translation": "版本选择"
+      "translation": "当前文档"
     },
     "66/title": {
       "source_sha256": "94ec411fb9d7e5870d4c542b6321c0197176d2d77804d2bd1e2664fddf750066",
@@ -650,6 +650,21 @@
       "source_sha256": "c537f7e5dd3c1e807063f040e817e0f4f3aabee4a630af2a70b9aad9c3923083",
       "status": "reviewed",
       "translation": "旗舰数据来源与构建"
+    },
+    "130/title": {
+      "source_sha256": "5440e5d5fe4af15fe8d5279fe1924e4dee53c49ccf9f5f68b701048a6eb82496",
+      "status": "reviewed",
+      "translation": "标度作用域与隐式目标"
+    },
+    "131/title": {
+      "source_sha256": "226a92e5d03c77559630add50129cfc1aea0337637c95722dd71e33e73088dde",
+      "status": "reviewed",
+      "translation": "标准科学数据表"
+    },
+    "132/title": {
+      "source_sha256": "1e8d6e6290c36692d86de080623878a069e8b95bacad526e9a08d2e0cffb3c25",
+      "status": "reviewed",
+      "translation": "普通序列网格与多序列比对"
     }
   }
 }

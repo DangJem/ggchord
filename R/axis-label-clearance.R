@@ -42,12 +42,12 @@ ggchord_space_axis_endpoints <- function(layout) {
   }
   if (!length(crowded)) return(ticks)
 
-  paths <- if (NROW(layout$axis_lines)) split(layout$axis_lines, layout$axis_lines$accver)
+  paths <- if (NROW(layout$axis_lines)) split(layout$axis_lines, layout$axis_lines$seq_id)
   reserved <- setdiff(seq_len(nrow(boxes)), crowded)
   occupied <- ggchord_annotation_text_obstacles(layout$layer_geometry, layout,
     include_axis = FALSE, scale = metric)
   for (i in crowded) {
-    id <- as.character(labels$accver[i])
+    id <- as.character(labels$seq_id[i])
     path <- paths[[id]] %||% layout$seq_arcs[[id]]
     if (NROW(path) < 2L) next
     n <- nrow(path)
@@ -218,7 +218,7 @@ ggchord_clear_circular_axis_text <- function(text, layout) {
   seam <- which(text$.axis_seam_combined %in% TRUE)
   seam_conflict <- function(boxes, i) {
     if (!isTRUE(layout$axis_label_hide_overlaps) || !nrow(boxes)) return(FALSE)
-    for (j in seam[text$accver[seam] == text$accver[i]]) {
+    for (j in seam[text$seq_id[seam] == text$seq_id[i]]) {
       if (!nrow(tick_boxes[[j]])) next
       center <- atan2(text$text_y[j], text$text_x[j])
       a <- angular_span(boxes, center)

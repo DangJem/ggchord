@@ -26,7 +26,7 @@ ggchord_signature_row <- function(id, length, start, end, signature, description
   start <- ggchord_signature_integer(start, 'start', caller)
   end <- ggchord_signature_integer(end, 'end', caller)
   if (end < start || end > length) ggchord_stop(caller, ': signature interval exceeds its declared protein length')
-  out <- data.frame(accver = id, start = start, end = end, strand = '.', directionality = 'none',
+  out <- data.frame(seq_id = id, start = start, end = end, strand = '.', directionality = 'none',
     feature_id = NA_character_, anno = signature, type = type,
     signature_id = signature, signature_description = description,
     analysis = analysis, model_id = model, source_length = length,
@@ -54,7 +54,7 @@ ggchord_signature_tsv <- function(text, caller) {
     out$source_md5 <- fields[2L]
     out$.source_line <- index[i]; out$.source_record <- i
     rows[[i]] <- out; original[[i]] <- fields
-    sequences[[i]] <- out[c('accver', 'source_length', 'source_md5')]
+    sequences[[i]] <- out[c('seq_id', 'source_length', 'source_md5')]
   }
   list(rows = rows, sequences = sequences, parsed = original, pagination = NULL)
 }
@@ -77,7 +77,7 @@ ggchord_signature_json <- function(parsed, caller) {
       protein <- entry$proteins[[j]]
       id <- ggchord_signature_text(protein$accession, 'protein accession', caller)
       length <- ggchord_signature_integer(protein$protein_length, 'full protein length', caller)
-      sequences[[length(sequences)+1L]] <- data.frame(accver = id, source_length = length,
+      sequences[[length(sequences)+1L]] <- data.frame(seq_id = id, source_length = length,
         source_md5 = NA_character_, stringsAsFactors = FALSE)
       for (k in seq_along(protein$entry_protein_locations)) {
         location <- protein$entry_protein_locations[[k]]
@@ -129,7 +129,7 @@ ggchord_signature_json <- function(parsed, caller) {
 #' file <- system.file("extdata", "P00517-signatures.tsv", package = "ggchord")
 #' read_signature_matches(file)
 read_signature_matches <- function(file, format = "scan_tsv", source_file = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- "read_signature_matches()"
   format <- ggchord_match_arg(format, c("scan_tsv", "entry_json"))
   if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
@@ -152,13 +152,13 @@ read_signature_matches <- function(file, format = "scan_tsv", source_file = FALS
   }
   features <- ggchord_rbind_fill(tables) %||% data.frame()
   source <- ggchord_rbind_fill(dictionary)
-  if (!is.null(source)) for (id in unique(source$accver)) {
-    known <- source$source_md5[source$accver == id]
+  if (!is.null(source)) for (id in unique(source$seq_id)) {
+    known <- source$source_md5[source$seq_id == id]
     known <- unique(known[!is.na(known) & nzchar(known) & known != '-'])
     if (length(unique(tolower(known))) > 1L) ggchord_stop(caller, ': conflicting source MD5 declarations for ', id)
   }
   sequence_rows <- lapply(Filter(Negate(is.null), dictionary), function(d)
-    data.frame(accver = d$accver, length = d$source_length))
+    data.frame(seq_id = d$seq_id, length = d$source_length))
   features$label <- features$anno
   ggchord_import_collection(ggchord_alignment_dictionary(sequence_rows, 'aa', caller),
     features = list(signature = features),

@@ -50,7 +50,7 @@ A ggplot2 layer for addition to a plot.
 Draw source point annotations
 }
 \details{
-Provide \code{accver} and one-based \code{pos}. Use \code{"tick"} (default)
+Provide \code{seq_id} and one-based \code{pos}. Use \code{"tick"} (default)
 for a normal stroke, \code{"point"} for a circle, \code{"diamond"} for a diamond,
 \code{"block"} for a square, or \code{"lollipop"} for a stem and circular head.
 Each row marks the centre of one residue. Use \code{pos = 1L} to mark base 1
@@ -61,18 +61,18 @@ The lollipop extends from \code{pos} in the positive normal direction. Its
 stem length is 1.5 times \code{size}. Configure its head size or independently
 style the stem and head with \code{\link[=shape_feature]{shape_feature()}}. \code{\link[=position_feature_offset]{position_feature_offset()}}
 shifts the entire mark. Map shapes with \code{aes(shape = ...)} and
-\code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}.
+\code{\link[ggplot2:scale_manual]{ggplot2::scale_shape_manual()}}.
 }
 \examples{
 library(ggplot2)
 
 # Site shapes are anchored at recorded residue positions.
 site_reference <- data.frame(
-  accver = "demo", length = 2200L, sequence_unit = "bp", topology = "circular"
+  seq_id = "demo", length = 2200L, seq_unit = "bp", topology = "circular"
 )
 site_kinds <- c("tick", "point", "diamond", "block", "lollipop")
 position_sites <- data.frame(
-  accver = "demo",
+  seq_id = "demo",
   pos = c(300L, 700L, 1100L, 1500L, 1900L),
   kind = factor(site_kinds, levels = site_kinds),
   label = c("300", "700", "1100", "1500", "1900")

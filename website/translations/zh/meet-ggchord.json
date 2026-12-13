@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9b6bb5865dfb133d3fc85423f87099d5962aad0098bc2aa12fcdfbb3e4b95aff",
+  "source_sha256": "56023600e5cc24d80880f27c5b0630229b777c8caaa9ef0e0b4cfa304c14a41c",
   "blocks": {
     "0": {
       "source_sha256": "bfcfe3f90427c3d7b5ed3f7cef9b903725c0e0cad80960977a77add87e6d506a",
@@ -92,9 +92,9 @@
       "translation": "## 读懂最初的四行绘图代码 {#origins}\n"
     },
     "19": {
-      "source_sha256": "a88b4a7503ba26c7b1039aaa44c399a1aff5838932f73232f6a12167a66776df",
+      "source_sha256": "26726152b6d5249af7dd465fc58b2a0fa1693298efbe50c802c59152d2d5e799",
       "status": "reviewed",
-      "translation": "把纸带换成 R 里的两张表。第一张表的 `accver` 写序列名，`length` 写全长。在匹配表里，`q` 代表查询序列，`s` 代表目标序列。看到 `qstart`，就把它读作“这段匹配在查询序列上的起点”。\n"
+      "translation": "把纸带换成 R 里的两张表。第一张表的 `seq_id` 写序列名，`length` 写全长。在匹配表里，`q` 代表查询序列，`s` 代表目标序列。看到 `start`，就把它读作“这段匹配在查询序列上的起点”。\n"
     },
     "21": {
       "source_sha256": "6e919b9fba7c718130a706df98694fce74025c46a21173891581840550352a93",

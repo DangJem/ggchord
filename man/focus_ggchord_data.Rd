@@ -9,7 +9,7 @@ focus_ggchord_data(x, loci, expand = 0, boundary = "trim")
 \arguments{
 \item{x}{A data collection with a complete reference.}
 
-\item{loci}{Window table with accver, start, end and unique locus_id.}
+\item{loci}{Window table with seq_id, start, end and unique locus_id.}
 
 \item{expand}{Optional padding in source units.}
 
@@ -22,7 +22,7 @@ A collection of the same class as x in local coordinates.
 Alignment tables require \code{source_scope = "source"} and explicit source
 coordinates. Each focused row keeps its original identity in
 \code{alignment_row}, its window in \code{locus_id}, and its original alignment
-columns, including gaps between retained residues. The output \code{accver}
+columns, including gaps between retained residues. The output \code{seq_id}
 identifies a displayed alignment row. Repeated row IDs are made unique
 across windows and source blocks. \code{local_position} contains the position
 in the window for each retained nongap cell.
@@ -32,26 +32,26 @@ the source fields.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
 )
 
 links <- data.frame(
-  qaccver = "A", saccver = "B", qstart = c(100, 400),
-  qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-  qstrand = "+", sstrand = c("+", "-"),
-  pident = c(98, 90), link_id = c("l1", "l2")
+  seq_id = "A", seq_id2 = "B", start = c(100, 400),
+  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+  strand = "+", strand2 = c("+", "-"),
+  identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
 bundle <- ggchord_data(seqs, features=list(genes=genes), links=list(matches=links))
-loci <- data.frame(accver=c("A","B"), start=c(50,100), end=c(700,700),
+loci <- data.frame(seq_id=c("A","B"), start=c(50,100), end=c(700,700),
                    locus_id=c("A_window","B_window"))
 local <- focus_ggchord_data(bundle, loci)
 ggchord(local$sequences) + geom_gene(data=local$features$genes)

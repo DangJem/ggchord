@@ -24,4 +24,4 @@ Draw the two ribbons. For each one, start at a copy of A and trace its other end
 
 {{example:layout-instances}}
 
-Use `accver` to identify the sequence, an annotation ID to identify a feature, and a layer ID to specify which layer to query. Select `instance_id` from a position query to recover an individual window or wrapped line. In a Fusion, the panel path identifies the child view; on a dot plot the query must specify the axis. [Query a wrapped line](residue-positions.md#query).
+Use `seq_id` to identify the sequence, an annotation ID to identify a feature, and a layer ID to specify which layer to query. Select `instance_id` from a position query to recover an individual window or wrapped line. In a Fusion, the panel path identifies the child view; on a dot plot the query must specify the axis. [Query a wrapped line](residue-positions.md#query).

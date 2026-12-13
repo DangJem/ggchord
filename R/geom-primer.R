@@ -15,20 +15,20 @@
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Provide one-based closed intervals with `accver`, `start` and
+#' @details Provide one-based closed intervals with `seq_id`, `start` and
 #' `end`. A strand or disjoint segments can be supplied where appropriate.
 #' This shortcut uses the interval shapes listed in [geom_feature()].
 #' The default `"arrow_arc"` follows the reference path with a narrow directional stroke.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
 #' primers <- data.frame(
-#'   accver = "A", feature_id = c("p1", "p2"),
+#'   seq_id = "A", feature_id = c("p1", "p2"),
 #'   start = c(80, 700), end = c(100, 720),
 #'   strand = c("+", "-"), label = c("Forward", "Reverse")
 #' )
@@ -39,7 +39,7 @@
 geom_primer <- function(mapping = NULL, data = NULL, shape = "arrow_arc",
     thickness = 2, stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_annotation_layer(mapping, data, "interval", shape, !missing(shape), thickness,
     stat, position, list(...), na.rm, show.legend, inherit.aes, id,

@@ -67,7 +67,7 @@ and 1 gives wider transitions. The minimum clearance applies at every strength.}
 
 \item{space}{Required in \code{\link[=coord_grid]{coord_grid()}}. Use \code{"source"} for original
 sequence positions or \code{"column"} for original grid column IDs. In both
-cases \code{qaccver} and \code{saccver} are displayed row IDs. Leave this argument
+cases \code{seq_id} and \code{seq_id2} are displayed row IDs. Leave this argument
 NULL for sequence paths and Fusion composition links.}
 }
 \value{
@@ -78,15 +78,15 @@ Draw interval-to-interval links
 }
 \details{
 On a Fusion root, provide a relationship data frame and use
-\code{qpanel_path} and \code{spanel_path}, \code{qinstance} and \code{sinstance}, and
-\code{qfacet} and \code{sfacet} as optional endpoint roles in the data or in \code{aes()}.
+\code{panel_path} and \code{panel_path2}, \code{instance_id} and \code{instance_id2}, and
+\code{facet} and \code{facet2} as optional endpoint roles in the data or in \code{aes()}.
 Facets are named lists of facet values. Paths can be single IDs or list
 columns of character vectors. Omitted selectors must resolve uniquely.
 Fusion uses identity Stat and Position, straight or curved routes, and
 native visual scales. Endpoints are projected on the actual backbone
 without an additional gap or obstacle routing.
 
-Source references are \code{qaccver} and \code{saccver}. Point links consume \code{qpos} and \code{spos}. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable \code{qstrand} and \code{sstrand} or explicit relative direction when the geometry requires it.
+Source references are \code{seq_id} and \code{seq_id2}. Point links consume \code{pos} and \code{pos2}. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable \code{strand} and \code{strand2} or explicit relative direction when the geometry requires it.
 Ribbons retain same-reference and non-neighbouring relationships. A
 same-row linear ribbon needs a curved route. A shared route retains
 independent source relationships and uses \code{corridor_width} in mm.
@@ -112,10 +112,10 @@ remain part of its displayed width.
 Use \code{\link[=geom_dotplot_segment]{geom_dotplot_segment()}} for interval pairs on Dotplot axes.
 }
 \examples{
-seqs <- data.frame(accver = c("A", "B"), length = c(100, 80))
+seqs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
 
 link <- data.frame(
-  qaccver = "A", qstart = 20, qend = 45, saccver = "B", sstart = 10, send = 35
+  seq_id = "A", start = 20, end = 45, seq_id2 = "B", start2 = 10, end2 = 35
 )
 
 ggchord(seqs) +
@@ -123,7 +123,7 @@ ggchord(seqs) +
   geom_link_ribbon(data = link) +
   coord_chord()
 
-oriented <- transform(link, qstrand = "+", sstrand = "-",
+oriented <- transform(link, strand = "+", strand2 = "-",
   from = "Query", to = "Subject")
 
 ggchord(seqs) +
@@ -139,18 +139,18 @@ ggchord(seqs) +
   coord_collinear()
 
 local_match <- data.frame(
-  qaccver = "A", qstart = 20, qend = 30,
-  saccver = "A", sstart = 60, send = 75
+  seq_id = "A", start = 20, end = 30,
+  seq_id2 = "A", start2 = 60, end2 = 75
 )
 
-ggchord(seqs[seqs$accver == "A", ]) +
+ggchord(seqs[seqs$seq_id == "A", ]) +
   geom_seq_arrow() +
   geom_link_ribbon(data = local_match, route = "curve") +
   coord_collinear()
 
 branches <- data.frame(
-  qaccver = "A", qstart = 20, qend = 35,
-  saccver = "B", sstart = c(8, 42), send = c(21, 55)
+  seq_id = "A", start = 20, end = 35,
+  seq_id2 = "B", start2 = c(8, 42), end2 = c(21, 55)
 )
 
 ggchord(seqs) +
@@ -160,13 +160,13 @@ ggchord(seqs) +
 
 aligned <- as_ggchord_alignment(c(A = "AC-GTAACGT", B = "AGCTA-GC-T"), "DNA")
 source_match <- data.frame(
-  qaccver = "A", qstart = 2, qend = 3, saccver = "B", sstart = 2, send = 4
+  seq_id = "A", start = 2, end = 3, seq_id2 = "B", start2 = 2, end2 = 4
 )
 column_match <- data.frame(
-  qaccver = "A", qstart = 6, qend = 8, saccver = "B", sstart = 7, send = 10
+  seq_id = "A", start = 6, end = 8, seq_id2 = "B", start2 = 7, end2 = 10
 )
 
-ggchord(aligned) +
+ggchord(grid = alignment_cells(aligned)) +
   geom_grid() +
   geom_link_ribbon(data = source_match, space = "source", fill = "#187B77") +
   geom_link_ribbon(data = column_match, space = "column", route = "straight",
@@ -175,20 +175,20 @@ ggchord(aligned) +
   scale_fill_residue("DNA") +
   coord_grid()
 
-overview <- ggchord(seqs[seqs$accver == "A", ]) +
+overview <- ggchord(seqs[seqs$seq_id == "A", ]) +
   geom_seq() +
   coord_collinear()
 mapped <- as_ggchord_alignment(
   c(C = "AC-GT"), alphabet = "DNA",
-  source_data = data.frame(accver = "C", start = 8, strand = "+", source_length = 20)
+  source_data = data.frame(row_id = "C", start = 8, strand = "+", source_length = 20)
 )
-detail <- ggchord(mapped) +
+detail <- ggchord(grid = alignment_cells(mapped)) +
   geom_grid() +
   scale_fill_residue("DNA") +
   coord_grid()
 match <- data.frame(
-  qaccver = "A", qstart = 20, qend = 45, qpanel_path = "overview",
-  saccver = "C", sstart = 8, send = 10, spanel_path = "detail"
+  seq_id = "A", start = 20, end = 45, panel_path = "overview",
+  seq_id2 = "C", start2 = 8, end2 = 10, panel_path2 = "detail"
 )
 
 areas <- data.frame(

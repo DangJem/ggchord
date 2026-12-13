@@ -10,7 +10,7 @@ ggchord_ribbon_numeric_input <- function(data, columns, caller) {
     if (!is.numeric(data[[column]]) || any(!is.finite(data[[column]])))
       ggchord_stop(caller, ": ", column, " must contain finite numeric values")
   }
-  for (column in intersect(c("qaccver", "saccver"), names(data)))
+  for (column in intersect(c("seq_id", "seq_id2"), names(data)))
     ggchord_conversion_ids(data[[column]], caller)
   invisible(NULL)
 }
@@ -32,7 +32,7 @@ ggchord_filter_link_rows <- function(
     ggchord_stop("filter_ggchord_links(): ribbon_data must be a data.frame",
          call. = FALSE)
   }
-  req <- c("qaccver", "saccver")
+  req <- c("seq_id", "seq_id2")
   missing <- setdiff(req, colnames(ribbon_data))
   if (length(missing) > 0) {
     ggchord_stop("filter_ggchord_links(): ribbon_data is missing required column(s): ",
@@ -65,23 +65,23 @@ ggchord_filter_link_rows <- function(
   }
 
   if (!is.null(seq_ids)) {
-    idx <- which(!(ribbon_data$qaccver %in% seq_ids &
-                     ribbon_data$saccver %in% seq_ids))
+    idx <- which(!(ribbon_data$seq_id %in% seq_ids &
+                     ribbon_data$seq_id2 %in% seq_ids))
     if (length(idx) > 0) mark_reason(idx, "seq_ids")
   }
   if (!is.null(min_pident)) {
-    require_col("pident", "min_pident")
-    idx <- which(is.na(ribbon_data$pident) | ribbon_data$pident < min_pident)
+    require_col("identity_pct", "min_pident")
+    idx <- which(is.na(ribbon_data$identity_pct) | ribbon_data$identity_pct < min_pident)
     if (length(idx) > 0) mark_reason(idx, "min_pident")
   }
   if (!is.null(max_pident)) {
-    require_col("pident", "max_pident")
-    idx <- which(is.na(ribbon_data$pident) | ribbon_data$pident > max_pident)
+    require_col("identity_pct", "max_pident")
+    idx <- which(is.na(ribbon_data$identity_pct) | ribbon_data$identity_pct > max_pident)
     if (length(idx) > 0) mark_reason(idx, "max_pident")
   }
   if (!is.null(min_length)) {
-    require_col("length", "min_length")
-    idx <- which(is.na(ribbon_data$length) | ribbon_data$length < min_length)
+    require_col("alignment_length", "min_length")
+    idx <- which(is.na(ribbon_data$alignment_length) | ribbon_data$alignment_length < min_length)
     if (length(idx) > 0) mark_reason(idx, "min_length")
   }
   if (!is.null(max_evalue)) {
@@ -99,32 +99,32 @@ ggchord_filter_link_rows <- function(
       require_col("qcovs", "min_query_coverage")
       cov <- ribbon_data$qcovs
     } else {
-      require_col("qlen", "min_query_coverage")
-      require_col("qstart", "min_query_coverage")
-      require_col("qend", "min_query_coverage")
+      require_col("ref_length", "min_query_coverage")
+      require_col("start", "min_query_coverage")
+      require_col("end", "min_query_coverage")
       cov <- ifelse(
-        is.na(ribbon_data$qlen) | ribbon_data$qlen <= 0, NA_real_,
-        (abs(ribbon_data$qend - ribbon_data$qstart) + 1) /
-          ribbon_data$qlen * 100
+        is.na(ribbon_data$ref_length) | ribbon_data$ref_length <= 0, NA_real_,
+        (abs(ribbon_data$end - ribbon_data$start) + 1) /
+          ribbon_data$ref_length * 100
       )
     }
     idx <- which(is.na(cov) | cov < min_query_coverage)
     if (length(idx) > 0) mark_reason(idx, "min_query_coverage")
   }
   if (!is.null(min_subject_coverage)) {
-    require_col("slen", "min_subject_coverage")
-    require_col("sstart", "min_subject_coverage")
-    require_col("send", "min_subject_coverage")
+    require_col("ref_length2", "min_subject_coverage")
+    require_col("start2", "min_subject_coverage")
+    require_col("end2", "min_subject_coverage")
     cov <- ifelse(
-      is.na(ribbon_data$slen) | ribbon_data$slen <= 0, NA_real_,
-      (abs(ribbon_data$send - ribbon_data$sstart) + 1) /
-        ribbon_data$slen * 100
+      is.na(ribbon_data$ref_length2) | ribbon_data$ref_length2 <= 0, NA_real_,
+      (abs(ribbon_data$end2 - ribbon_data$start2) + 1) /
+        ribbon_data$ref_length2 * 100
     )
     idx <- which(is.na(cov) | cov < min_subject_coverage)
     if (length(idx) > 0) mark_reason(idx, "min_subject_coverage")
   }
   if (isTRUE(drop_self_links)) {
-    idx <- which(ribbon_data$qaccver == ribbon_data$saccver)
+    idx <- which(ribbon_data$seq_id == ribbon_data$seq_id2)
     if (length(idx) > 0) mark_reason(idx, "self_link")
   }
   if (!is.null(keep_pairs)) {
@@ -132,8 +132,8 @@ ggchord_filter_link_rows <- function(
     ggchord_conversion_ids(pairs$q, "ggchord_filter_link_rows() keep_pairs")
     ggchord_conversion_ids(pairs$s, "ggchord_filter_link_rows() keep_pairs")
     keep_row <- vapply(seq_len(n_input), function(i) {
-      q <- as.character(ribbon_data$qaccver[i])
-      s <- as.character(ribbon_data$saccver[i])
+      q <- as.character(ribbon_data$seq_id[i])
+      s <- as.character(ribbon_data$seq_id2[i])
       any((pairs$q == q & pairs$s == s) | (pairs$q == s & pairs$s == q))
     }, logical(1))
     idx <- which(!keep_row)
@@ -270,13 +270,13 @@ ggchord_deduplicate_link_rows <- function(
          call. = FALSE)
   }
   req <- c(ggchord_ribbon_required_columns(),
-    switch(keep, first = character(), longest = "length", best_pident = "pident"))
+    switch(keep, first = character(), longest = "alignment_length", best_pident = "identity_pct"))
   missing <- setdiff(req, colnames(ribbon_data))
   if (length(missing) > 0) {
     ggchord_stop("deduplicate_ggchord_links(): ribbon_data is missing required column(s): ",
          paste(missing, collapse = ", "), call. = FALSE)
   }
-  ggchord_ribbon_numeric_input(ribbon_data, setdiff(req, c("qaccver", "saccver")),
+  ggchord_ribbon_numeric_input(ribbon_data, setdiff(req, c("seq_id", "seq_id2")),
     "ggchord_deduplicate_link_rows()")
   if (!is.numeric(tolerance) || length(tolerance) != 1 || is.na(tolerance) ||
       !is.finite(tolerance) || tolerance < 0) {
@@ -304,7 +304,7 @@ ggchord_deduplicate_link_rows <- function(
     ))
   }
 
-  pair <- paste(ribbon_data$qaccver, ribbon_data$saccver, sep = "\r")
+  pair <- paste(ribbon_data$seq_id, ribbon_data$seq_id2, sep = "\r")
   grp <- split(seq_len(n), pair)
   relative_direction <- ggchord_link_orientation(ribbon_data)
   keep_idx <- logical(n)
@@ -315,29 +315,29 @@ ggchord_deduplicate_link_rows <- function(
     if (relative_direction[a] != relative_direction[b]) return(FALSE)
     if (by == "exact") {
       return(identical(
-        unname(unlist(ribbon_data[a, c("qstart", "qend", "sstart", "send")])),
-        unname(unlist(ribbon_data[b, c("qstart", "qend", "sstart", "send")]))))
+        unname(unlist(ribbon_data[a, c("start", "end", "start2", "end2")])),
+        unname(unlist(ribbon_data[b, c("start", "end", "start2", "end2")]))))
     }
     if (by == "coordinates") {
-      d <- max(abs(ribbon_data$qstart[a] - ribbon_data$qstart[b]),
-               abs(ribbon_data$qend[a] - ribbon_data$qend[b]),
-               abs(ribbon_data$sstart[a] - ribbon_data$sstart[b]),
-               abs(ribbon_data$send[a] - ribbon_data$send[b]))
+      d <- max(abs(ribbon_data$start[a] - ribbon_data$start[b]),
+               abs(ribbon_data$end[a] - ribbon_data$end[b]),
+               abs(ribbon_data$start2[a] - ribbon_data$start2[b]),
+               abs(ribbon_data$end2[a] - ribbon_data$end2[b]))
       return(d <= tolerance)
     }
-    qr <- interval_recip_overlap(ribbon_data$qstart[a], ribbon_data$qend[a],
-                                 ribbon_data$qstart[b], ribbon_data$qend[b])
-    sr <- interval_recip_overlap(ribbon_data$sstart[a], ribbon_data$send[a],
-                                 ribbon_data$sstart[b], ribbon_data$send[b])
+    qr <- interval_recip_overlap(ribbon_data$start[a], ribbon_data$end[a],
+                                 ribbon_data$start[b], ribbon_data$end[b])
+    sr <- interval_recip_overlap(ribbon_data$start2[a], ribbon_data$end2[a],
+                                 ribbon_data$start2[b], ribbon_data$end2[b])
     is.finite(qr) && is.finite(sr) &&
       qr >= min_reciprocal_overlap && sr >= min_reciprocal_overlap
   }
   better <- function(a, b) {
     if (keep == "best_pident") {
-      return(ribbon_data$pident[a] > ribbon_data$pident[b])
+      return(ribbon_data$identity_pct[a] > ribbon_data$identity_pct[b])
     }
     if (keep == "longest") {
-      return(ribbon_data$length[a] > ribbon_data$length[b])
+      return(ribbon_data$alignment_length[a] > ribbon_data$alignment_length[b])
     }
     FALSE  # "first": never replace the earlier representative
   }
@@ -353,7 +353,7 @@ ggchord_deduplicate_link_rows <- function(
     ord_g <- if (keep == "first") {
       g
     } else {
-      g[order(ribbon_data$qstart[g], ribbon_data$sstart[g])]
+      g[order(ribbon_data$start[g], ribbon_data$start2[g])]
     }
     for (i in seq_along(ord_g)) {
       cur <- ord_g[i]

@@ -15,5 +15,5 @@ such as \code{"reporter"}. Related types can share a colour. For names from an
 annotation table, \code{\link[=pal_feature_type]{pal_feature_type()}} matches presets regardless of case
 and preserves the input spelling. It also assigns colours to custom types.
 To use a record's own colour, map its colour column to fill and add
-\code{\link[ggplot2:scale_fill_identity]{ggplot2::scale_fill_identity()}}.
+\code{\link[ggplot2:scale_identity]{ggplot2::scale_fill_identity()}}.
 }

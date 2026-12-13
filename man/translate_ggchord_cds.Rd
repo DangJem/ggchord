@@ -16,7 +16,7 @@ translate_ggchord_cds(
 \item{cds}{A map from \code{\link[=build_ggchord_cds]{build_ggchord_cds()}}.}
 
 \item{sequences}{Named character vector of complete forward source strings,
-or a data frame with unique accver and sequence (e.g. \code{\link[=read_fasta_lengths]{read_fasta_lengths()}}
+or a data frame with unique seq_id and sequence (e.g. \code{\link[=read_fasta_lengths]{read_fasta_lengths()}}
 with keep_sequence = TRUE). DNAStringSet/RNAStringSet are also accepted.
 Every CDS source must exist and contain its declared intervals.}
 
@@ -34,8 +34,8 @@ A list with models (coding_sequence, protein_sequence and policies),
 nucleotides (one row per observed coding base) and residues (one row per
 codon, with source_positions, source_cds_rows and source_cds_segments list
 columns in transcription order). Residues use the CDS feature_id as their
-observed-protein accver, not an inferred external accession. Nucleotides
-retain genomic source_accver/pos and codon_index/codon_base;
+observed-protein seq_id, not an inferred external accession. Nucleotides
+retain genomic seq_id/pos and codon_index/codon_base;
 both tables can be displayed with \code{\link[=geom_grid]{geom_grid()}}. Source input and the
 original CDS map remain in provenance. No alignment is computed.
 Both tables declare \code{source_scope = "source"} for their coordinate
@@ -56,7 +56,7 @@ translation, not a validation of gene function or a predicted full protein.
 Partial-end trimming follows the supplied CDS map and is reported in models.
 }
 \examples{
-coding <- data.frame(feature_id="cds1", accver="A", start=1, end=9, strand="+", phase=0)
+coding <- data.frame(feature_id="cds1", seq_id="A", start=1, end=9, strand="+", phase=0)
 cds <- build_ggchord_cds(coding, genetic_code=11)
 translated <- translate_ggchord_cds(cds, c(A="ATGAAATAA"), alphabet="DNA")
 translated$models

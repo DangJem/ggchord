@@ -12,7 +12,7 @@ or \code{\link[=read_aligned_fasta]{read_aligned_fasta()}}. Subset it first to e
 }
 \value{
 One row per selected sequence and alignment column, with the original
-\code{accver}, \code{col}, \code{letter}, \code{pos}, gap flags, alphabet and source metadata.
+\code{row_id}, \code{column}, \code{letter}, \code{pos}, gap flags, alphabet and source metadata.
 Gaps return a missing source position. Source verification records a
 comparison with the supplied reference string when available.
 }

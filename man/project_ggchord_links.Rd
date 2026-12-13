@@ -7,10 +7,10 @@
 project_ggchord_links(links, cds, ungapped = FALSE)
 }
 \arguments{
-\item{links}{Data frame with \code{qfeature_id}, \code{sfeature_id} identifying CDS
-models and ordered inclusive protein \code{qstart}, \code{qend}, \code{sstart}, \code{send}.
+\item{links}{Data frame with \code{feature_id}, \code{feature_id2} identifying CDS
+models and ordered inclusive protein \code{start}, \code{end}, \code{start2}, \code{end2}.
 Query and subject residue spans must be equal. If present, \code{gapopen} must
-be zero and source \code{length} must equal this residue span.}
+be zero and \code{alignment_length} must equal this residue span.}
 
 \item{cds}{A map from \code{\link[=build_ggchord_cds]{build_ggchord_cds()}}.}
 
@@ -27,18 +27,18 @@ Splits paired protein intervals wherever either CDS crosses a segment
 boundary, retaining query/subject roles and genomic endpoint directions.
 This is a codon-coordinate correspondence, not a new nucleotide alignment.
 Source protein identity and length remain prefixed metadata and are never
-emitted as nucleotide \code{pident} or alignment \code{length}. General gapped
+emitted as nucleotide \code{identity_pct} or \code{alignment_length}. General gapped
 alignments require explicit per-column alignment information and cannot be
 projected by this endpoint-only helper.
-Any supplied \code{sequence_unit}, \code{qsequence_unit} or \code{ssequence_unit} must be
+Any supplied \code{seq_unit} or \code{seq_unit2} must be
 \code{"aa"} for the input protein coordinates.
 }
 \examples{
-coding <- data.frame(feature_id=c("ca","cb"), accver=c("A","B"),
+coding <- data.frame(feature_id=c("ca","cb"), seq_id=c("A","B"),
   start=c(1,10), end=c(9,18), strand=c("+","-"), phase=0)
 cds <- build_ggchord_cds(coding, genetic_code=11)
-protein_links <- data.frame(qfeature_id="ca", sfeature_id="cb",
-  qstart=1, qend=3, sstart=1, send=3)
+protein_links <- data.frame(feature_id = "ca", feature_id2 = "cb",
+  start=1, end=3, start2=1, end2=3)
 project_ggchord_links(protein_links, cds, ungapped=TRUE)
 }
 \seealso{

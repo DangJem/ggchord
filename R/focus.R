@@ -2,15 +2,15 @@
 
 ggchord_focus_validate_loci <- function(seq_data, loci, expand, caller) {
   if (!is.data.frame(seq_data) ||
-      !all(c("accver", "length") %in% names(seq_data))) {
-    ggchord_stop(caller, ": seq_data must contain accver and length")
+      !all(c("seq_id", "length") %in% names(seq_data))) {
+    ggchord_stop(caller, ": seq_data must contain seq_id and length")
   }
   if (!is.data.frame(loci) ||
-      !all(c("accver", "start", "end") %in% names(loci))) {
-    ggchord_stop(caller, ": loci must contain accver, start and end")
+      !all(c("seq_id", "start", "end") %in% names(loci))) {
+    ggchord_stop(caller, ": loci must contain seq_id, start and end")
   }
   if (nrow(loci) == 0L) ggchord_stop(caller, ": loci must not be empty")
-  seq_ids <- as.character(seq_data$accver)
+  seq_ids <- as.character(seq_data$seq_id)
   if (anyNA(seq_ids) || any(!nzchar(seq_ids)) || anyDuplicated(seq_ids) ||
       !is.numeric(seq_data$length) || any(!is.finite(seq_data$length)) ||
       any(seq_data$length <= 0)) {
@@ -28,16 +28,16 @@ ggchord_focus_validate_loci <- function(seq_data, loci, expand, caller) {
   if (length(expand) == 1L) expand <- rep(expand, nrow(loci))
 
   out <- as.data.frame(loci, stringsAsFactors = FALSE)
-  out$accver <- as.character(out$accver)
-  unknown <- setdiff(unique(out$accver), seq_ids)
+  out$seq_id <- as.character(out$seq_id)
+  unknown <- setdiff(unique(out$seq_id), seq_ids)
   if (length(unknown)) {
     ggchord_stop(caller, ": loci contain unknown sequence ID(s): ",
                  paste(unknown, collapse = ", "))
   }
   lens <- setNames(as.numeric(seq_data$length), seq_ids)
-  out$.source_accver <- out$accver
+  out$.source_seq_id <- out$seq_id
   out$.focus_start <- pmax(1, pmin(out$start, out$end) - expand)
-  out$.focus_end <- pmin(lens[out$accver], pmax(out$start, out$end) + expand)
+  out$.focus_end <- pmin(lens[out$seq_id], pmax(out$start, out$end) + expand)
   if (any(out$.focus_end < out$.focus_start)) {
     ggchord_stop(caller, ": every expanded locus must overlap its sequence")
   }
@@ -49,10 +49,10 @@ ggchord_focus_validate_loci <- function(seq_data, loci, expand, caller) {
       ggchord_stop(caller, ": locus_id must be non-missing and non-empty")
     }
   } else {
-    repeated <- duplicated(out$accver) | duplicated(out$accver, fromLast = TRUE)
-    output_id <- out$accver
+    repeated <- duplicated(out$seq_id) | duplicated(out$seq_id, fromLast = TRUE)
+    output_id <- out$seq_id
     output_id[repeated] <- paste0(
-      out$accver[repeated], ":", out$.focus_start[repeated], "-",
+      out$seq_id[repeated], ":", out$.focus_start[repeated], "-",
       out$.focus_end[repeated]
     )
   }
@@ -85,11 +85,11 @@ ggchord_focus_source <- function(seq_data) {
   }
   origin <- number("source_origin", number(".source_origin",
     number(".source_start", number(".focus_start", rep(1, nrow(seq_data))))))
-  source_accver <- as.character(seq_data$source_accver %||% seq_data[[".source_accver"]] %||% seq_data$accver)
+  source_seq_id <- as.character(seq_data$source_seq_id %||% seq_data[[".source_seq_id"]] %||% seq_data$seq_id)
   source_length <- number("source_length", number(".source_length", if (".focus_start" %in% names(seq_data)) {
     rep(NA_real_, nrow(seq_data))
   } else as.numeric(seq_data$length)))
-  list(origin = origin, accver = source_accver, length = source_length)
+  list(origin = origin, seq_id = source_seq_id, length = source_length)
 }
 
 ggchord_focus_original <- function(row, name, fallback) {
@@ -193,20 +193,18 @@ ggchord_focus_tables <- function(
     expand = 0,
     boundary = c("trim", "drop")) {
 
-  seq_data <- ggchord_normalize_accver(seq_data)
   feature_data <- ggchord_normalize_feature_input(feature_data)
-  loci <- ggchord_normalize_accver(loci)
 
   caller <- "focus_ggchord_data()"
   boundary <- ggchord_match_arg(boundary)
   focus <- ggchord_focus_validate_loci(seq_data, loci, expand, caller)
 
-  seq_index <- match(focus$.source_accver, as.character(seq_data$accver))
+  seq_index <- match(focus$.source_seq_id, as.character(seq_data$seq_id))
   source <- ggchord_focus_source(seq_data)
   source_origin <- source$origin[seq_index] + focus$.focus_start - 1
   seq_out <- as.data.frame(seq_data[seq_index, , drop = FALSE],
                            stringsAsFactors = FALSE)
-  seq_out$.source_accver <- source$accver[seq_index]
+  seq_out$.source_seq_id <- source$seq_id[seq_index]
   seq_out$.source_start <- seq_out$.source_origin <- source_origin
   seq_out$.source_end <- source$origin[seq_index] + focus$.focus_end - 1
   seq_out$.source_length <- source$length[seq_index]
@@ -216,7 +214,7 @@ ggchord_focus_tables <- function(
   seq_out$.focus_start <- focus$.focus_start
   seq_out$.focus_end <- focus$.focus_end
   seq_out$.locus_row <- focus$.locus_row
-  seq_out$accver <- focus$.output_accver
+  seq_out$seq_id <- focus$.output_accver
   seq_out$length <- focus$.focus_end - focus$.focus_start + 1
   if ("sequence" %in% names(seq_data)) {
     characters <- seq_data$sequence
@@ -232,15 +230,15 @@ ggchord_focus_tables <- function(
   feature_out <- NULL
   feature_kept <- ribbon_kept <- integer()
   if (!is.null(feature_data)) {
-    required <- c("accver", "start", "end", "strand")
+    required <- c("seq_id", "start", "end", "strand")
     if (!is.data.frame(feature_data) || any(!required %in% names(feature_data)) ||
         !is.numeric(feature_data$start) || !is.numeric(feature_data$end) ||
         any(!is.finite(feature_data$start)) || any(!is.finite(feature_data$end))) {
-      ggchord_stop(caller, ": feature_data must contain accver, numeric start/end, and strand")
+      ggchord_stop(caller, ": feature_data must contain seq_id, numeric start/end, and strand")
     }
     pieces <- list()
     for (i in seq_len(nrow(feature_data))) {
-      hits <- which(focus$.source_accver == as.character(feature_data$accver[i]))
+      hits <- which(focus$.source_seq_id == as.character(feature_data$seq_id[i]))
       if (!length(hits)) next
       a <- feature_data$start[i]
       b <- feature_data$end[i]
@@ -259,7 +257,7 @@ ggchord_focus_tables <- function(
         input_seq <- seq_index[j]
         row <- ggchord_focus_feature_parts(row, lo, hi, source$origin[input_seq], caller)
         if (is.null(row)) next
-        row$accver <- focus$.output_accver[j]
+        row$seq_id <- focus$.output_accver[j]
         if (a <= b) {
           row$start <- clipped[1] - lo + 1
           row$end <- clipped[2] - lo + 1
@@ -271,7 +269,7 @@ ggchord_focus_tables <- function(
           a + source$origin[input_seq] - 1)
         row$.source_end <- ggchord_focus_original(row, ".source_end",
           b + source$origin[input_seq] - 1)
-        row$.source_accver <- source$accver[input_seq]
+        row$.source_seq_id <- source$seq_id[input_seq]
         row$.source_origin <- source_origin[j]
         row$.truncated_left <- isTRUE(row$.truncated_left) || clipped[1L] > glo
         row$.truncated_right <- isTRUE(row$.truncated_right) || clipped[2L] < ghi
@@ -283,7 +281,7 @@ ggchord_focus_tables <- function(
     }
     feature_out <- if (length(pieces)) ggchord_rbind_fill(pieces) else {
       empty <- feature_data[0, , drop = FALSE]
-      empty$.source_accver <- character(0)
+      empty$.source_seq_id <- character(0)
       empty$.source_start <- empty$.source_end <- empty$.source_origin <- numeric()
       empty$.truncated_left <- empty$.truncated_right <- logical()
       empty$.source_row <- integer(0)
@@ -296,16 +294,16 @@ ggchord_focus_tables <- function(
   if (!is.null(ribbon_data)) {
     pieces <- list()
     for (i in seq_len(nrow(ribbon_data))) {
-      qhits <- which(focus$.source_accver == as.character(ribbon_data$qaccver[i]))
-      shits <- which(focus$.source_accver == as.character(ribbon_data$saccver[i]))
+      qhits <- which(focus$.source_seq_id == as.character(ribbon_data$seq_id[i]))
+      shits <- which(focus$.source_seq_id == as.character(ribbon_data$seq_id2[i]))
       if (!length(qhits) || !length(shits)) next
       for (qj in qhits) for (sj in shits) {
         qr <- ggchord_focus_interval(
-          ribbon_data$qstart[i], ribbon_data$qend[i],
+          ribbon_data$start[i], ribbon_data$end[i],
           focus$.focus_start[qj], focus$.focus_end[qj]
         )
         sr <- ggchord_focus_interval(
-          ribbon_data$sstart[i], ribbon_data$send[i],
+          ribbon_data$start2[i], ribbon_data$end2[i],
           focus$.focus_start[sj], focus$.focus_end[sj]
         )
         if (is.null(qr) || is.null(sr)) next
@@ -318,29 +316,29 @@ ggchord_focus_tables <- function(
         if (tr[2] < tr[1]) next
         row <- as.data.frame(ribbon_data[i, , drop = FALSE],
                              stringsAsFactors = FALSE)
-        qcoord <- ribbon_data$qstart[i] + tr *
-          (ribbon_data$qend[i] - ribbon_data$qstart[i])
-        scoord <- ribbon_data$sstart[i] + tr *
-          (ribbon_data$send[i] - ribbon_data$sstart[i])
-        row$qaccver <- focus$.output_accver[qj]
-        row$saccver <- focus$.output_accver[sj]
-        row$qstart <- round(qcoord[1] - focus$.focus_start[qj] + 1)
-        row$qend <- round(qcoord[2] - focus$.focus_start[qj] + 1)
-        row$sstart <- round(scoord[1] - focus$.focus_start[sj] + 1)
-        row$send <- round(scoord[2] - focus$.focus_start[sj] + 1)
+        qcoord <- ribbon_data$start[i] + tr *
+          (ribbon_data$end[i] - ribbon_data$start[i])
+        scoord <- ribbon_data$start2[i] + tr *
+          (ribbon_data$end2[i] - ribbon_data$start2[i])
+        row$seq_id <- focus$.output_accver[qj]
+        row$seq_id2 <- focus$.output_accver[sj]
+        row$start <- round(qcoord[1] - focus$.focus_start[qj] + 1)
+        row$end <- round(qcoord[2] - focus$.focus_start[qj] + 1)
+        row$start2 <- round(scoord[1] - focus$.focus_start[sj] + 1)
+        row$end2 <- round(scoord[2] - focus$.focus_start[sj] + 1)
         query_source <- seq_index[qj]; subject_source <- seq_index[sj]
         for (end in c("q", "s")) {
           source_seq <- if (end == "q") query_source else subject_source
           locus_row <- if (end == "q") qj else sj
-          original <- as.numeric(ribbon_data[i, paste0(end, c("start", "end"))])
+          original <- as.numeric(ribbon_data[i, ggchord_endpoint_field(end, c("start", "end"))])
           projected <- if (end == "q") qcoord else scoord
           for (coordinate in c("start", "end")) {
-            name <- paste0(".source_", end, coordinate)
+            name <- paste0(".source_", ggchord_endpoint_field(end, coordinate))
             row[[name]] <- ggchord_focus_original(row, name,
               original[if (coordinate == "start") 1L else 2L] +
                 source$origin[source_seq] - 1)
           }
-          row[[paste0(".source_", end, "accver")]] <- source$accver[source_seq]
+          row[[paste0(".source_", ggchord_endpoint_field(end, "seq_id"))]] <- source$seq_id[source_seq]
           row[[paste0(".", end, "source_origin")]] <- source_origin[locus_row]
           row[[paste0(".", end, "truncated_left")]] <-
             isTRUE(row[[paste0(".", end, "truncated_left")]]) ||
@@ -353,15 +351,15 @@ ggchord_focus_tables <- function(
         row$.alignment_clipped <- isTRUE(row$.alignment_clipped) || clipped
         row$.alignment_projection <- if (row$.alignment_clipped) "linear" else "unchanged"
         row$.length_estimated <- isTRUE(row$.length_estimated) ||
-          (clipped && "length" %in% names(ribbon_data))
-        if ("length" %in% names(ribbon_data)) {
+          (clipped && "alignment_length" %in% names(ribbon_data))
+        if ("alignment_length" %in% names(ribbon_data)) {
           row$.source_alignment_length <- ggchord_focus_original(row,
-            ".source_alignment_length", ribbon_data$length[i])
+            ".source_alignment_length", ribbon_data$alignment_length[i])
         }
-        if ("pident" %in% names(ribbon_data)) {
-          row$.source_pident <- ggchord_focus_original(row, ".source_pident", ribbon_data$pident[i])
+        if ("identity_pct" %in% names(ribbon_data)) {
+          row$.source_identity_pct <- ggchord_focus_original(row, ".source_identity_pct", ribbon_data$identity_pct[i])
         }
-        if ("length" %in% names(ribbon_data)) row$length <- max(1, round(ribbon_data$length[i] * diff(tr)))
+        if ("alignment_length" %in% names(ribbon_data)) row$alignment_length <- max(1, round(ribbon_data$alignment_length[i] * diff(tr)))
         row$.source_row <- ggchord_focus_original(row, ".source_row", i)
         row$.query_locus_row <- focus$.locus_row[qj]
         row$.subject_locus_row <- focus$.locus_row[sj]
@@ -373,9 +371,9 @@ ggchord_focus_tables <- function(
       empty <- ribbon_data[0, , drop = FALSE]
       empty$.source_row <- integer(0)
       for (end in c("q", "s")) {
-        empty[[paste0(".source_", end, "accver")]] <- character()
+        empty[[paste0(".source_", ggchord_endpoint_field(end, "seq_id"))]] <- character()
         for (coordinate in c("start", "end")) {
-          empty[[paste0(".source_", end, coordinate)]] <- numeric()
+          empty[[paste0(".source_", ggchord_endpoint_field(end, coordinate))]] <- numeric()
         }
         empty[[paste0(".", end, "source_origin")]] <- numeric()
         empty[[paste0(".", end, "truncated_left")]] <- logical()
@@ -383,8 +381,8 @@ ggchord_focus_tables <- function(
       }
       empty$.alignment_clipped <- empty$.length_estimated <- logical()
       empty$.alignment_projection <- character()
-      if ("length" %in% names(empty)) empty$.source_alignment_length <- numeric()
-      if ("pident" %in% names(empty)) empty$.source_pident <- numeric()
+      if ("alignment_length" %in% names(empty)) empty$.source_alignment_length <- numeric()
+      if ("identity_pct" %in% names(empty)) empty$.source_identity_pct <- numeric()
       empty$.query_locus_row <- integer(0)
       empty$.subject_locus_row <- integer(0)
       empty

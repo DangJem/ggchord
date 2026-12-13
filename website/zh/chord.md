@@ -26,7 +26,7 @@
 
 ## 换用自己的参考序列 {#adapt}
 
-提供 `accver` 和采用相同单位的完整 `length`，再按同一标识选取观测，包括原有的版本后缀。[数据表](data.md)并列展示这些字段。接着看[链向与基因位置](chord-features.md)。
+提供 `seq_id` 和采用相同单位的完整 `length`，再按同一标识选取观测，包括原有的版本后缀。[数据表](data.md)并列展示这些字段。接着看[链向与基因位置](chord-features.md)。
 
 ## 旗舰图 {#flagships}
 

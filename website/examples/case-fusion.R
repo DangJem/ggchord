@@ -28,10 +28,10 @@ panel_theme <- theme_ggchord_publication() +
 # Each panel uses the original source coordinates, including the windowed detail.
 relationship_view <- function(sequences, links, genes) {
   ggchord(sequences) +
-    geom_link_ribbon(aes(fill = pident), data = links, alpha = 0.42,
+    geom_link_ribbon(aes(fill = identity_pct), data = links, alpha = 0.42,
       linewidth = 0.22, colour = "#516960", curvature = 0.55, avoid = "smooth") +
     # Collect all categories from each mapped guide, including in subset panels.
-    geom_seq_arrow(aes(colour = accver), linewidth = 1,
+    geom_seq_arrow(aes(colour = seq_id), linewidth = 1,
       show.legend = c(colour = TRUE, fill = FALSE),
       arrow = arrow(length = unit(1.6, "mm"), type = "closed")) +
     geom_gene(
@@ -53,10 +53,10 @@ relationship_view <- function(sequences, links, genes) {
     render_policy(mode = "fixed")
 }
 overview <- relationship_view(study$seq_data, study$links, study$features)
-seq_names <- geom_seq_label(aes(label = accver), anchor = "start", hjust = 1, size = 3.25,
+seq_names <- geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1, size = 3.25,
   label_layout = layout_label_fixed(orientation = "horizontal", along = -5, side = "negative", offset = 3))
 chord <- overview +
-  geom_seq_label(aes(label = accver), size = 3.3,
+  geom_seq_label(aes(label = seq_id), size = 3.3,
     label_layout = layout_label_fixed(orientation = "tangent", offset = 10)) +
   scale_seq_continuous(guide = "none") +
   layout_sequences(angular_gap = 7, orientation = study$orientation) +
@@ -71,7 +71,7 @@ include_endpoints <- function(breaks) {
 overview_axis <- scale_seq_continuous(name = NULL, breaks = include_endpoints(breaks_extended(n = 3)),
   labels = label_comma(), minor_breaks = NULL, guide = guide_seq_axis(side = "negative"))
 spoke_names <- function(sequences, hjust) {
-  geom_seq_label(aes(label = accver), data = sequences, anchor = "end", size = 3.25,
+  geom_seq_label(aes(label = seq_id), data = sequences, anchor = "end", size = 3.25,
     hjust = hjust,
     label_layout = layout_label_fixed(orientation = "horizontal", offset = 0, along = 5.5))
 }
@@ -85,15 +85,15 @@ radial <- overview +
   labs(title = "C  |  Radial", subtitle = "Shared intervals; A / D")
 
 # @section detail
-windows <- study$windows |> mutate(instance_id = accver)
+windows <- study$windows |> mutate(instance_id = seq_id)
 detail_genes <- study$features |>
-  semi_join(windows, by = join_by(accver, start <= end, end >= start))
+  semi_join(windows, by = join_by(seq_id, start <= end, end >= start))
 # Label the longest visible CDS on each row and the CDS enlarged in F.
 longest_visible <- detail_genes |>
-  inner_join(windows, by = "accver", suffix = c("", ".window")) |>
+  inner_join(windows, by = "seq_id", suffix = c("", ".window")) |>
   mutate(visible_bp = pmin(end, end.window) - pmax(start, start.window) + 1) |>
-  arrange(accver, desc(visible_bp), start) |>
-  group_by(accver) |>
+  arrange(seq_id, desc(visible_bp), start) |>
+  group_by(seq_id) |>
   slice_head(n = 1) |>
   ungroup()
 detail_label <- function(features, side, hjust = 0) {
@@ -104,9 +104,9 @@ detail_label <- function(features, side, hjust = 0) {
       orientation = "horizontal", offset = 6, padding = 1.2,
       fit = "wrap", wrap = 19, max_lines = 3))
 }
-linked_gene <- semi_join(detail_genes, study$base_cds, by = c("accver", "feature_id"))
+linked_gene <- semi_join(detail_genes, study$base_cds, by = c("seq_id", "feature_id"))
 detail_labels <- list(
-  detail_label(anti_join(longest_visible, linked_gene, by = c("accver", "feature_id")), "positive", hjust = 1),
+  detail_label(anti_join(longest_visible, linked_gene, by = c("seq_id", "feature_id")), "positive", hjust = 1),
   detail_label(linked_gene, "positive", hjust = 0)
 )
 
@@ -123,15 +123,15 @@ areas <- tribble(
 )
 # @section connections
 connections <- bind_rows(
-  mutate(study$relation_ab, qpanel_path = "chord", spanel_path = "sankey",
-    sinstance = paste0("right:", saccver)),
-  mutate(study$relation_ac, qpanel_path = "chord", spanel_path = "radial"),
-  mutate(study$relation_cd, qpanel_path = "radial", spanel_path = "center")
+  mutate(study$relation_ab, panel_path = "chord", panel_path2 = "sankey",
+    instance_id2 = paste0("right:", seq_id2)),
+  mutate(study$relation_ac, panel_path = "chord", panel_path2 = "radial"),
+  mutate(study$relation_cd, panel_path = "radial", panel_path2 = "center")
 )
-# @step panel-pairs data count(connections, qpanel_path, spanel_path)
+# @step panel-pairs data count(connections, panel_path, panel_path2)
 # @section sankey
 sankey <- overview +
-  geom_seq_label(aes(label = accver), size = 2.9,
+  geom_seq_label(aes(label = seq_id), size = 2.9,
     label_layout = layout_label_fixed(orientation = "horizontal", offset = 3.7)) +
   scale_seq_continuous(guide = "none") +
   layout_sequences(column_gap = 32, row_gap = 8, orientation = study$orientation) +
@@ -163,16 +163,16 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
     labs(title = "E  |  Local zoom", subtitle = "Source windows + 800 bp flanks")
 
   # Fixed aspect keeps the bordered cells square. The source ruler shares their frame.
-  bases <- ggchord(cells) +
+  bases <- ggchord(grid = cells) +
     geom_grid(aes(fill = letter), size = residue_size, fontface = "bold",
       cell_colour = "#64566F", cell_linewidth = 0.24,
       overflow = "error", show.legend = FALSE) +
     scale_fill_residue("DNA", guide = "none") +
-    scale_seq_discrete(labels = function(col) comma(cells$pos[match(col, cells$col)], accuracy = 1)) +
+    scale_seq_discrete(labels = function(col) comma(cells$pos[match(col, cells$column)], accuracy = 1)) +
     scale_y_discrete(labels = function(row) rep("DNA", length(row))) +
     coord_grid(expand = FALSE) +
     labs(title = "F  |  Nucleotide detail", x = "Source position (bp)", y = NULL,
-      subtitle = paste0(study$base_cds$accver, " / ", study$base_cds$feature_id,
+      subtitle = paste0(study$base_cds$seq_id, " / ", study$base_cds$feature_id,
         "  |  first 60 coding bases (", study$base_cds$strand, ")  |  ",
         study$base_start, "-", study$base_end, " bp")) +
     theme_minimal(base_size = 10) +

@@ -20,14 +20,14 @@
 #'   direction reversal. Set `angle` for a fixed text angle.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' ggchord(seqs) +
 #'   geom_seq() +
 #'   geom_seq_label(
-#'     aes(label = accver), anchor = "start",
+#'     aes(label = seq_id), anchor = "start",
 #'     label_layout = layout_label_fixed(orientation = "horizontal", offset = 6, along = 4)
 #'   ) +
 #'   coord_collinear(fit = "labels")
@@ -38,7 +38,7 @@
 geom_seq_label <- function(mapping = NULL, data = NULL, anchor = "middle",
     position = "identity", label_layout = layout_label_fixed(orientation = "horizontal", offset = 3),
     leader = "auto", ..., na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   anchor <- ggchord_match_arg(anchor, c("start", "middle", "end", "center"))
   if (missing(label_layout)) label_layout <- ggplot2::waiver()

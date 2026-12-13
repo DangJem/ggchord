@@ -19,8 +19,8 @@ geom_logo(
 \arguments{
 \item{mapping}{Visual aesthetics. Fill defaults to the letter.}
 
-\item{data}{An alignment, a frequency table, or a data function. The
-default derives frequencies from the displayed alignment.}
+\item{data}{An alignment cell table, a frequency table, or a data function. The
+default derives frequencies from the full registered alignment, before any display selection.}
 
 \item{method}{Stack glyphs by \code{"probability"}, \code{"count"} or information
 in \code{"bits"}, using a uniform background over the standard alphabet.}
@@ -43,13 +43,13 @@ A glyph layer for \code{\link[=coord_grid]{coord_grid()}}.
 }
 \description{
 Use an existing alignment or supply one row per column and standard
-letter with \code{col}, \code{letter}, \code{alphabet} and \code{frequency}. Columns with
+letter with \code{column}, \code{letter}, \code{alphabet} and \code{frequency}. Columns with
 observations sum to one. Counts and correction require \code{count} or
 \code{n_canonical}. Gaps, ambiguous letters and stops are excluded.
 }
 \examples{
 alignment <- as_ggchord_alignment(c(A = "ACG", B = "ATG"), "DNA")
-ggchord(alignment) +
+ggchord(grid = alignment_cells(alignment)) +
   geom_grid() +
   geom_logo(method = "bits") +
   coord_grid()

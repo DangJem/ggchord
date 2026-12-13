@@ -3,7 +3,7 @@
 #' @param alignment A compact alignment returned by [as_ggchord_alignment()]
 #'   or [read_aligned_fasta()]. Subset it first to expand only the desired cells.
 #' @return One row per selected sequence and alignment column, with the original
-#'   `accver`, `col`, `letter`, `pos`, gap flags, alphabet and source metadata.
+#'   `row_id`, `column`, `letter`, `pos`, gap flags, alphabet and source metadata.
 #'   Gaps return a missing source position. Source verification records a
 #'   comparison with the supplied reference string when available.
 #' @export
@@ -31,10 +31,10 @@ alignment_cells <- function(alignment) {
       x$source$strand[i] == "-", x$circular, x$source$source_length[i])
   }
   n <- length(row)
-  out <- data.frame(accver = ids[row], col = rep(cols, length(x$rows)), letter = letter, pos = pos,
-    source_accver = as.character(x$source$source_accver[row]), is_gap = is.na(pos),
+  out <- data.frame(alignment_id = rep(x$alignment_id, n), row_id = ids[row], column = rep(cols, length(x$rows)), letter = letter, pos = pos,
+    seq_id = as.character(x$source$seq_id[row]), is_gap = is.na(pos),
     strand = as.character(x$source$strand[row]), alphabet = rep(x$alphabet, n),
-    sequence_unit = rep(if (x$alphabet == "AA") "aa" else "bp", n),
+    seq_unit = rep(if (x$alphabet == "AA") "aa" else "bp", n),
     source_verified = rep("sequence" %in% names(x$source), n), .source_row = row,
     source_scope = rep(x$scope, n), stringsAsFactors = FALSE)
   if (x$circular) out$source_circular <- rep(TRUE, nrow(out))

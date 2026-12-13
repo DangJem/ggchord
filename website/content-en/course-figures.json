@@ -126,7 +126,7 @@
     "caption": {
       "en": "Length and backbone"
     },
-    "source": "Existing pUC19 origin row accver=pUC19, start=867, end=1455, type=rep_origin, anno=ori; matches the audited inspectorigin output and source annotation. No recognition is run in this section."
+    "source": "Existing pUC19 origin row seq_id=pUC19, start=867, end=1455, type=rep_origin, anno=ori; matches the audited inspectorigin output and source annotation. No recognition is run in this section."
   },
   {
     "id": "coursecirclefeature",
@@ -142,7 +142,7 @@
     "caption": {
       "en": "Prepared annotation and label"
     },
-    "source": "Existing pUC19 origin row accver=pUC19, start=867, end=1455, type=rep_origin, anno=ori; matches the audited inspectorigin output and source annotation. No recognition is run in this section."
+    "source": "Existing pUC19 origin row seq_id=pUC19, start=867, end=1455, type=rep_origin, anno=ori; matches the audited inspectorigin output and source annotation. No recognition is run in this section."
   },
   {
     "id": "coursefocusedview",

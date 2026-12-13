@@ -42,8 +42,8 @@ ggchord_empty_seq_scale_geometry <- function() data.frame(
 #' @return A ggplot2 layer for addition to a plot.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
@@ -55,7 +55,7 @@ ggchord_empty_seq_scale_geometry <- function() data.frame(
 annotation_seq_scalebar <- function(length, sequence = NULL, instance = NULL,
     location = "bottomleft", label = NULL, height = 1, text_size = 3,
     colour = "black", id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if (missing(length) || !is.numeric(length) || base::length(length) != 1L ||
       !is.finite(length) || length <= 0)
@@ -121,7 +121,7 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
   selected <- ids
   if (!is.null(params$sequence))
     selected <- if (is.null(instances)) intersect(selected, params$sequence) else
-      intersect(selected, instances$key[instances$accver == params$sequence])
+      intersect(selected, instances$key[instances$seq_id == params$sequence])
   if (!is.null(params$instance))
     selected <- if (is.null(instances)) intersect(selected, params$instance) else
       intersect(selected, instances$key[instances$instance_id == params$instance])
@@ -149,7 +149,7 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
       any(!is.finite(supplied)) || any(supplied <= 0))
     ggchord_stop(caller, ": each bar requires one positive source length")
   labels <- if (is.function(params$label)) params$label(supplied) else params$label %||% data$label
-  unit <- layout$sequence_unit %||% "bp"
+  unit <- layout$seq_unit %||% "bp"
   automatic_labels <- paste(format(supplied, big.mark = ",", scientific = FALSE, trim = TRUE), unit)
   if (is.null(labels)) labels <- automatic_labels
   if (length(labels) == 1L) labels <- rep(labels, nrow(data))
@@ -169,7 +169,7 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
   bounds <- c(xmin = min(arcs$x), xmax = max(arcs$x), ymin = min(arcs$y), ymax = max(arcs$y))
   if (is.data.frame(layout$track_registry) && nrow(layout$track_registry)) {
     bands <- layout$track_registry
-    y <- unname(ref$y[bands$accver])
+    y <- unname(ref$y[bands$seq_id])
     bounds[c("ymin", "ymax")] <- range(c(bounds[c("ymin", "ymax")],
       y + bands$normal_min, y + bands$normal_max))
   }
@@ -192,7 +192,7 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
       yend = c(NA, NA, y + height / 2, y + height / 2, NA),
       label = c(NA_character_, NA_character_, NA_character_, NA_character_, labels[i]),
       group = group + c(1L, 1L, 2L, 3L, 4L), source_row = i,
-      scale_length = supplied[i], sequence_unit = unit,
+      scale_length = supplied[i], seq_unit = unit,
       bp_length = if (identical(unit, "bp")) supplied[i] else NA_real_,
       measurement_status = status, component_type = "scale_annotation",
       .component = c("line", "line", "major_tick", "major_tick", "text"),

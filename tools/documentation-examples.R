@@ -3,12 +3,12 @@
 # ---- setup ----
 library(dplyr)
 seqs <- seq_data_example |>
-  select(accver, length)
+  select(seq_id, length)
 links <- ribbon_data_example |>
-  select(qaccver, saccver, qstart, qend, sstart, send)
+  select(seq_id, seq_id2, start, end, start2, end2)
 # Recover biological strands from the source annotation field.
 genes <- gene_data_example |>
-  transmute(accver, start, end, strand = source_strand, type = "gene")
+  transmute(seq_id, start, end, strand = source_strand, type = "gene")
 # ---- sequencepalette ----
 # Optional appearance choices; none of these columns or scales is required input.
 seq_palette <- setNames(
@@ -69,7 +69,7 @@ doc_axis <- function(coordinates = "relative") {
 }
 # ---- chord ----
 p_chord <- ggchord(prepare_ggchord_data(seq_data = seqs, ribbon_data = links, feature_data = genes)) +
-  geom_link_ribbon(aes(ribbon_fill = qaccver), alpha = .7) +
+  geom_link_ribbon(aes(ribbon_fill = seq_id), alpha = .7) +
   scale_ribbon_fill_manual(values = seq_palette, guide = "none") +
   geom_seq(show.legend = FALSE) +
   geom_feature(preset = 'gene', position = position_strand(.1), width = .04) +
@@ -83,10 +83,10 @@ p_chord
 library(dplyr)
 data(plasmid_example_pUC19)
 plasmid_seq <- plasmid_example_pUC19 |>
-  select(accver, length)
+  select(seq_id, length)
 feature_source <- find_common_features(plasmid_example_pUC19)
 features <- feature_source |>
-  select(accver, start, end, strand, type, anno)
+  select(seq_id, start, end, strand, type, anno)
 # ---- circular ----
 circle_features <- features |>
   filter(type %in% c("CDS", "rep_origin"))
@@ -101,12 +101,12 @@ p_circular <- ggchord(data = plasmid_seq) +
 p_circular
 # ---- collinear ----
 anchors <- genes |>
-  group_by(accver) |>
+  group_by(seq_id) |>
   slice_max(end - start, n = 1, with_ties = FALSE) |>
   ungroup() |>
-  select(accver, start, end)
+  select(seq_id, start, end)
 p_collinear <- ggchord(prepare_ggchord_data(seq_data = seqs, ribbon_data = links, feature_data = genes)) +
-  geom_link_ribbon(aes(ribbon_fill = qaccver), alpha = .7) +
+  geom_link_ribbon(aes(ribbon_fill = seq_id), alpha = .7) +
   scale_ribbon_fill_manual(values = seq_palette, guide = "none") +
   geom_seq() +
   geom_feature(preset = 'gene', position = position_strand(.1)) +
@@ -120,11 +120,11 @@ p_collinear
 # ---- adjustments ----
 p_mapped <- ggchord(seq_data_example) +
   geom_seq() +
-  geom_link_ribbon(aes(ribbon_fill = pident), data = head(ribbon_data_example, 3)) +
+  geom_link_ribbon(aes(ribbon_fill = identity_pct), data = head(ribbon_data_example, 3)) +
   coord_chord()
 p_mapped
 # ---- labels ----
-label_data <- head(subset(gene_data_example, accver == "OQ646790.1"), 4)
+label_data <- head(subset(gene_data_example, seq_id == "OQ646790.1"), 4)
 label_data$strand <- label_data$source_strand
 p_labels <- ggchord(seq_data_example) +
   geom_seq() +
@@ -134,9 +134,9 @@ p_labels <- ggchord(seq_data_example) +
 p_labels
 # ---- trackdata ----
 plasmid <- plasmid_example_pUC19
-track_seq <- plasmid[c("accver", "length")]
+track_seq <- plasmid[c("seq_id", "length")]
 starts <- seq.int(1, plasmid$length, by = 100)
-bins <- data.frame(accver = plasmid$accver, start = starts,
+bins <- data.frame(seq_id = plasmid$seq_id, start = starts,
                    end = pmin(starts + 99, plasmid$length))
 bins$gc <- vapply(seq_len(nrow(bins)), function(i) {
   bases <- strsplit(substr(plasmid$sequence, bins$start[i], bins$end[i]), "")[[1]]
@@ -154,11 +154,11 @@ p_tracks <- ggchord(track_seq) +
 p_tracks
 # ---- recognition ----
 data(plasmid_example_pUC19)
-target <- setNames(plasmid_example_pUC19$sequence, plasmid_example_pUC19$accver)
+target <- setNames(plasmid_example_pUC19$sequence, plasmid_example_pUC19$seq_id)
 primers <- find_primer_bindings(target, set = "universal")
 sites <- find_restriction_sites(target, enzymes = c("EcoRI", "BamHI", "HindIII"), methylation = "none")
 recognition_seq <- plasmid_example_pUC19 |>
-  select(accver, length)
+  select(seq_id, length)
 p_sites <- ggchord(data = recognition_seq) +
   geom_seq() +
   geom_primer(data = primers, colour = "#A020F0") +
@@ -168,18 +168,18 @@ p_sites
 # ---- homologinput ----
 library(dplyr)
 homolog_source <- bind_rows(plasmid_example_pUC19, plasmid_example_pETDuet_1)
-homolog_seq <- select(homolog_source, accver, length)
+homolog_seq <- select(homolog_source, seq_id, length)
 cluster_features <- homolog_source |>
   find_common_features() |>
   filter(type == "CDS", anno == "AmpR") |>
-  mutate(feature_id = paste0(accver, "_AmpR"))
+  mutate(feature_id = paste0(seq_id, "_AmpR"))
 select(cluster_features, feature_id, start, end, strand)
 # ---- homologdna ----
 reverse_complement <- function(dna) {
   bases <- rev(strsplit(dna, "")[[1]])
   chartr("ACGT", "TGCA", paste(bases, collapse = ""))
 }
-coding <- left_join(cluster_features, homolog_source, by = "accver") |>
+coding <- left_join(cluster_features, homolog_source, by = "seq_id") |>
   rowwise() |>
   mutate(dna = substr(sequence, start, end),
          dna = if (strand == "-") reverse_complement(dna) else dna) |>
@@ -193,12 +193,12 @@ membership <- tibble(
   cluster_id = match(cds_dna, unique(cds_dna))
 )
 homologs <- link_ggchord_clusters(cluster_features, membership,
-  pairs = tibble(qaccver = "pUC19", saccver = "pETDuet-1")
+  pairs = tibble(seq_id = "pUC19", seq_id2 = "pETDuet-1")
 )
 membership
 # ---- homologs ----
 local_homologs <- focus_ggchord_data(homolog_seq, homologs$data, cluster_features,
-  loci = select(cluster_features, accver, start, end), expand = 200
+  loci = select(cluster_features, seq_id, start, end), expand = 200
 )
 p_homologs <- ggchord(local_homologs$seq_data) +
   geom_seq() +
@@ -218,7 +218,7 @@ domains <- tibble(feature_id = "selected_residues", parent_id = coding$feature_i
 genomic <- project_ggchord_features(domains, cds)
 genomic
 # ---- focus ----
-focus_loci <- data.frame(accver = seq_data_example$accver, start = 10000, end = pmin(40000, seq_data_example$length))
+focus_loci <- data.frame(seq_id = seq_data_example$seq_id, start = 10000, end = pmin(40000, seq_data_example$length))
 focused <- focus_ggchord_data(seq_data_example, ribbon_data_example, loci = focus_loci)
 p_focus <- ggchord(focused$seq_data) +
   geom_seq() +
@@ -229,7 +229,7 @@ p_focus <- ggchord(focused$seq_data) +
 p_focus
 # ---- segment ----
 windows <- data.frame(
-  accver = "MT108731.1", start = c(1, 40000), end = c(20000, 55000),
+  seq_id = "MT108731.1", start = c(1, 40000), end = c(20000, 55000),
   locus_id = c("left", "right"), orientation = c(1, -1)
 )
 segmented <- segment_ggchord_data(seq_data_example[1, ], windows = windows)
@@ -274,10 +274,10 @@ real_filtered$report
 # ---- realfeatures ----
 real_display_features <- feature_real |>
   filter(type == "CDS") |>
-  group_by(accver) |>
+  group_by(seq_id) |>
   slice_max(end - start + 1, n = 6, with_ties = FALSE) |>
   ungroup()
-head(select(real_display_features, accver, start, end, strand), 3)
+head(select(real_display_features, seq_id, start, end, strand), 3)
 # ---- realchord ----
 p_real_chord <- ggchord(seq_real) +
   geom_seq() +
@@ -317,27 +317,27 @@ p_plasmid
 # Deliberately corrupt copies to demonstrate diagnostics; original rows remain intact.
 problem_links <- ribbon_data_example |>
   slice_head(n = 2) |>
-  select(qaccver, saccver, qstart, qend, sstart, send, pident) |>
+  select(seq_id, seq_id2, start, end, start2, end2, identity_pct) |>
   mutate(
-    qaccver = replace(qaccver, 2, "absent"),
-    pident = replace(pident, 1, 103)
+    seq_id = replace(seq_id, 2, "absent"),
+    identity_pct = replace(identity_pct, 1, 103)
   )
 problem_report <- validate_ggchord_data(seqs, problem_links)
 repaired <- clean_ggchord_data(seqs, problem_links, unknown_id = "drop", invalid_pident = "clip")
 # ---- hierarchy ----
 # Each source record represents a separate complete phage genome.
 contigs <- seqs |>
-  mutate(genome = accver)
-genomes <- tibble(genome = seqs$accver)
+  mutate(genome = seq_id)
+genomes <- tibble(genome = seqs$seq_id)
 hierarchy <- validate_ggchord_hierarchy(contigs, genomes, strict = TRUE)
 # ---- adapters ----
 renamed_sequences <- seqs |>
-  rename(chrom = accver, size = length)
-sequence_input <- as_ggchord_seq(renamed_sequences, mapping = c(accver = "chrom", length = "size"))
+  rename(chrom = seq_id, size = length)
+sequence_input <- as_ggchord_seq(renamed_sequences, mapping = c(seq_id = "chrom", length = "size"))
 renamed_features <- genes |>
-  rename(chrom = accver, left = start, right = end)
+  rename(chrom = seq_id, left = start, right = end)
 feature_input <- as_ggchord_feature(renamed_features,
-  mapping = c(accver = "chrom", start = "left", end = "right")
+  mapping = c(seq_id = "chrom", start = "left", end = "right")
 )
 link_input <- as_ggchord_link(links)
 # ---- formats ----
@@ -350,10 +350,10 @@ bed_features
 paf_source <- read_paf(system.file("extdata", "tutorial", "emales-pair.paf", package = "ggchord", mustWork = TRUE))
 paf_links <- filter(paf_source, !is.na(mapq), mapq >= 30)
 paf_seqs <- bind_rows(
-  transmute(paf_source, accver = qaccver, length = qlen),
-  transmute(paf_source, accver = saccver, length = slen)
+  transmute(paf_source, seq_id = seq_id, length = ref_length),
+  transmute(paf_source, seq_id = seq_id2, length = ref_length2)
 ) |> distinct()
-head(select(paf_links, qaccver, qstart, qend, saccver, sstart, send), 3)
+head(select(paf_links, seq_id, start, end, seq_id2, start2, end2), 3)
 # ---- drawpaf ----
 p_paf <- ggchord(paf_seqs) +
   geom_seq() +
@@ -365,12 +365,12 @@ p_paf
 blast_source <- read_blast(system.file("extdata", "tutorial", "MT108731.1__MT118296.1.tsv", package = "ggchord", mustWork = TRUE))
 head(blast_source[1:12], 3)
 # ---- blastendpoints ----
-blast_links <- blast_source[c("qaccver", "saccver", "qstart", "qend", "sstart", "send")]
+blast_links <- blast_source[c("seq_id", "seq_id2", "start", "end", "start2", "end2")]
 head(blast_links, 3)
 # ---- nativeproteininput ----
-protein_seq_data_example[c("accver", "length", "sequence_unit")]
+protein_seq_data_example[c("seq_id", "length", "seq_unit")]
 # ---- nativeproteinlinks ----
-protein_ribbon_data_example[c("qaccver", "saccver", "qstart", "qend", "sstart", "send", "pident")]
+protein_ribbon_data_example[c("seq_id", "seq_id2", "start", "end", "start2", "end2", "identity_pct")]
 # ---- nativeproteinplot ----
 p_native_protein <- ggchord(prepare_ggchord_data(protein_seq_data_example, protein_ribbon_data_example)) +
   geom_seq() +
@@ -392,23 +392,23 @@ emale_source <- sequence_detail_example$source_coding_features
 # The source declares complete Prodigal CDS and translation table 11.
 emale_coding <- emale_source |>
   filter(grepl("partial=00", attributes)) |>
-  select(feature_id, accver, start, end, strand, phase)
+  select(feature_id, seq_id, start, end, strand, phase)
 emale_cds <- build_ggchord_cds(emale_coding, genetic_code = 11)
 # Keep strong HSPs whose query protein has a known complete CDS.
 # Gaps are retained: projecting one query span does not assert an ungapped pair.
 protein_kept <- protein_source |>
-  filter(qaccver %in% emale_coding$feature_id, evalue <= 1e-10, length >= 50) |>
+  filter(seq_id %in% emale_coding$feature_id, evalue <= 1e-10, length >= 50) |>
   arrange(desc(bitscore))
 selected_hsp <- protein_kept |>
   slice_head(n = 1)
-select(selected_hsp, qaccver, qstart, qend, length, evalue)
+select(selected_hsp, seq_id, start, end, length, evalue)
 # ---- proteinproject ----
 query_interval <- tibble(
-  feature_id = "query_HSP", parent_id = selected_hsp$qaccver,
-  start = selected_hsp$qstart, end = selected_hsp$qend
+  feature_id = "query_HSP", parent_id = selected_hsp$seq_id,
+  start = selected_hsp$start, end = selected_hsp$end
 )
 projected_query <- project_ggchord_features(query_interval, emale_cds)
-head(projected_query[c("accver", "start", "end", "strand")])
+head(projected_query[c("seq_id", "start", "end", "strand")])
 # ---- genbank ----
 # The original NCBI L09137.2 record identifies pUC19c; keep that identity.
 genbank_result <- NULL
@@ -425,9 +425,9 @@ if (requireNamespace("GenomicRanges", quietly = TRUE)) {
     filter(strand == ".") |>
     slice_head(n = 1)
   ranges <- GenomicRanges::GRanges(
-    seqnames = unknown$accver,
+    seqnames = unknown$seq_id,
     ranges = IRanges::IRanges(unknown$start, unknown$end), strand = "*",
-    seqlengths = setNames(plasmid_seq$length, plasmid_seq$accver)
+    seqlengths = setNames(plasmid_seq$length, plasmid_seq$seq_id)
   )
   range_inputs <- list(seq_data = as_ggchord_seq(ranges), features = as_ggchord_feature(ranges))
 }
@@ -455,8 +455,8 @@ p_bundle <- ggchord(prepare_ggchord_data(ribbon_sequences, observed_links)) +
 p_density
 # ---- pointlinks ----
 points <- transform(head(observed_links, 3),
-  qpos = floor((qstart + qend) / 2),
-  spos = floor((sstart + send) / 2)
+  pos = floor((start + end) / 2),
+  pos2 = floor((start2 + end2) / 2)
 )
 p_points <- ggchord(data = ribbon_sequences) +
   geom_seq() +
@@ -507,7 +507,7 @@ p_multitrack <- p_tracks +
   geom_track_line(aes(track_value = gc_mean), data = line_bins,
                   track = "gc")
 focused_bins <- focus_ggchord_track(bins, track_seq,
-  loci = data.frame(accver = track_seq$accver, start = 500, end = 1500), type = "interval")
+  loci = data.frame(seq_id = track_seq$seq_id, start = 500, end = 1500), type = "interval")
 p_multitrack
 # ---- linkprojection ----
 # Exact CDS DNA equality supplies evidence for these selected ungapped residues.
@@ -517,8 +517,8 @@ paired_coding <- cluster_features |>
   mutate(phase = 0)
 paired_cds <- build_ggchord_cds(paired_coding)
 protein_link <- tibble(
-  qfeature_id = matching$qfeature_id, sfeature_id = matching$sfeature_id,
-  qstart = 1, qend = 20, sstart = 1, send = 20
+  feature_id = matching$feature_id, feature_id2 = matching$feature_id2,
+  start = 1, end = 20, start2 = 1, end2 = 20
 )
 projected_links <- project_ggchord_links(protein_link, paired_cds, ungapped = TRUE)
 projected_links
@@ -530,7 +530,7 @@ p_marked
 # ---- styling ----
 p_styled <- ggchord(seq_data_example) +
   geom_seq() +
-  geom_link_ribbon(aes(ribbon_fill = qaccver), data = head(ribbon_data_example, 1)) +
+  geom_link_ribbon(aes(ribbon_fill = seq_id), data = head(ribbon_data_example, 1)) +
   scale_ribbon_fill_manual(values = c("MT108731.1" = "#269B82"), name = "Query") +
   coord_chord()
 p_styled
@@ -559,11 +559,11 @@ p_parameter_vector
 # ---- parametergenes ----
 parameter_genes <- gene_data_example |>
   dplyr::filter(
-    (accver == "OQ646790.1" & start == 43765) |
-    (accver == "OR222515.1" & start %in% c(2624, 19246))
+    (seq_id == "OQ646790.1" & start == 43765) |
+    (seq_id == "OR222515.1" & start %in% c(2624, 19246))
   ) |>
   dplyr::mutate(strand = source_strand)
-parameter_genes[c("accver", "start", "end", "strand", "anno")]
+parameter_genes[c("seq_id", "start", "end", "strand", "anno")]
 # ---- parameterstrand ----
 p_parameter_strand <- ggchord(seq_data_example) +
   geom_seq() +
@@ -588,16 +588,16 @@ seq_data_example
 # ---- frontlinks ----
 chord_links <- head(ribbon_data_example, 1)
 # ---- frontlinktable ----
-head(ribbon_data_example[c("qaccver", "qstart", "qend", "saccver", "sstart", "send", "pident")], 5)
+head(ribbon_data_example[c("seq_id", "start", "end", "seq_id2", "start2", "end2", "identity_pct")], 5)
 # ---- frontgenes ----
-chord_genes_example <- subset(gene_data_example, accver == "OQ646790.1" & start == 43765)
+chord_genes_example <- subset(gene_data_example, seq_id == "OQ646790.1" & start == 43765)
 chord_genes_example$strand <- chord_genes_example$source_strand
 # ---- frontgenetable ----
 example_cds <- head(gene_data_example, 5)
 example_cds$strand <- example_cds$source_strand
-example_cds[c("accver", "start", "end", "strand", "anno")]
+example_cds[c("seq_id", "start", "end", "strand", "anno")]
 # ---- frontselectedgene ----
-chord_genes_example[c("accver", "start", "end", "strand", "anno")]
+chord_genes_example[c("seq_id", "start", "end", "strand", "anno")]
 # ---- frontbackbone ----
 p_chord_backbone <- ggchord(data = seq_data_example) +
   geom_seq() +
@@ -650,7 +650,7 @@ p_chord_route <- p_chord_backbone +
   geom_link_ribbon(data = chord_links, link_ctrl_point = c(0, 0.8))
 p_chord_route
 # ---- frontobstacle ----
-chord_obstacle <- subset(gene_data_example, accver == "MT108731.1" & start == 48053)
+chord_obstacle <- subset(gene_data_example, seq_id == "MT108731.1" & start == 48053)
 chord_obstacle$strand <- chord_obstacle$source_strand
 p_chord_obstacle <- p_chord_backbone +
   geom_feature(preset = 'gene', data = chord_obstacle, position = position_strand(c("+" = -0.05)))
@@ -674,10 +674,10 @@ p_chord_gene_labels <- p_chord_feature +
 p_chord_gene_labels
 # ---- frontmarkers ----
 chord_query_region <- data.frame(
-  accver = chord_links$qaccver, start = chord_links$qstart, end = chord_links$qend
+  seq_id = chord_links$seq_id, start = chord_links$start, end = chord_links$end
 )
 chord_midpoints <- transform(chord_links,
-  qpos = floor((qstart + qend) / 2), spos = floor((sstart + send) / 2)
+  pos = floor((start + end) / 2), pos2 = floor((start2 + end2) / 2)
 )
 p_chord_markers <- p_chord_backbone +
   geom_seq_region(data = chord_query_region, region_side = "outside") +
@@ -717,7 +717,7 @@ p_linear_scale <- p_linear_link + geom_seq_scale(length = 10000)
 p_linear_scale
 # ---- frontlinearcross ----
 cross_link <- head(subset(ribbon_data_example,
-  qaccver == "MT108731.1" & saccver == "OQ646790.1"), 1)
+  seq_id == "MT108731.1" & seq_id2 == "OQ646790.1"), 1)
 p_linear_cross <- p_linear_link +
   geom_link_ribbon(data = cross_link, adjacent_only = FALSE)
 p_linear_cross
@@ -735,10 +735,10 @@ p_cross_same
 head(read_fasta_lengths(files = system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord", mustWork = TRUE)), 4)
 # ---- frontimportgff ----
 gff <- read_gff3(files = system.file("extdata", "tutorial", "MT108731.1.gff3", package = "ggchord", mustWork = TRUE), unstranded = "keep")
-head(gff[c("accver", "start", "end", "strand", "type")], 4)
+head(gff[c("seq_id", "start", "end", "strand", "type")], 4)
 # ---- frontimportblast ----
 hits <- read_blast(file = system.file("extdata", "tutorial", "MT108731.1__MT118296.1.tsv", package = "ggchord", mustWork = TRUE))
-head(hits[c("qaccver", "saccver", "qstart", "qend", "sstart", "send")], 3)
+head(hits[c("seq_id", "seq_id2", "start", "end", "start2", "end2")], 3)
 # ---- frontimportgr ----
 gr <- GenomicRanges::GRanges("a", IRanges::IRanges(10, 30), strand = "+", seqlengths = c(a = 100))
 as_ggchord_feature(gr)
@@ -759,8 +759,8 @@ layout <- export_ggchord_layout(p_linear_base, include = "seq")
 head(unique(layout$seq[c("layer_id", "component", "source_row")]), 4)
 # ---- firstcomparison ----
 lesson_ids <- c("MT108731.1", "MT118296.1")
-lesson_sequences <- subset(seq_data_example, accver %in% lesson_ids)
-lesson_links <- subset(ribbon_data_example, qaccver %in% lesson_ids & saccver %in% lesson_ids)
+lesson_sequences <- subset(seq_data_example, seq_id %in% lesson_ids)
+lesson_links <- subset(ribbon_data_example, seq_id %in% lesson_ids & seq_id2 %in% lesson_ids)
 # ---- firstchord ----
 p_first_chord <- ggchord(prepare_ggchord_data(seq_data = lesson_sequences, ribbon_data = lesson_links)) +
   geom_seq() +
@@ -799,7 +799,7 @@ p_circle_rotated <- p_first_features + coord_circular(rotation = 90)
 p_circle_rotated
 # ---- practicegenes ----
 # Restore the biological strand saved separately in this bundled teaching table.
-lesson_genes <- subset(gene_data_example, accver %in% lesson_ids)
+lesson_genes <- subset(gene_data_example, seq_id %in% lesson_ids)
 lesson_genes$strand <- lesson_genes$source_strand
 # Select one CDS per sequence. Prefer a specific annotation when available.
 lesson_genes <- subset(lesson_genes, !is.na(anno))
@@ -807,7 +807,7 @@ lesson_genes <- lesson_genes[order(
   lesson_genes$anno == "hypothetical protein",
   -(lesson_genes$end - lesson_genes$start)
 ), ]
-lesson_genes <- lesson_genes[!duplicated(lesson_genes$accver), ]
+lesson_genes <- lesson_genes[!duplicated(lesson_genes$seq_id), ]
 lesson_position <- position_strand(0.09)
 # ---- practicechord ----
 p_annotated_chord <- p_first_chord +
@@ -821,11 +821,11 @@ p_annotated_linear <- p_first_linear +
   geom_seq_scale(length = 10000)
 p_annotated_linear
 # ---- inspectlinks ----
-head(lesson_links[c("qaccver", "qstart", "qend", "saccver", "sstart", "send")], 2)
+head(lesson_links[c("seq_id", "start", "end", "seq_id2", "start2", "end2")], 2)
 # ---- inspectgenes ----
-lesson_genes[c("accver", "start", "end", "strand", "anno")]
+lesson_genes[c("seq_id", "start", "end", "strand", "anno")]
 # ---- inspectorigin ----
-origins[c("accver", "start", "end", "type", "anno")]
+origins[c("seq_id", "start", "end", "type", "anno")]
 # ---- practiceplasmid ----
 p_annotated_plasmid <- p_first_features +
   geom_feature_label(
@@ -839,14 +839,14 @@ ggsave("first-comparison.png", p_first_linear, width = 8, height = 5, units = "i
 library(dplyr)
 ids <- c("MT108731.1", "MT118296.1")
 first_sequences <- seq_data_example |>
-  filter(accver %in% ids) |>
-  select(accver, length)
+  filter(seq_id %in% ids) |>
+  select(seq_id, length)
 first_genes <- gene_data_example |>
-  filter(accver %in% ids) |>
-  transmute(accver, start, end, strand = source_strand, type = "gene")
+  filter(seq_id %in% ids) |>
+  transmute(seq_id, start, end, strand = source_strand, type = "gene")
 first_links <- ribbon_data_example |>
-  filter(qaccver %in% ids, saccver %in% ids) |>
-  select(qaccver, saccver, qstart, qend, sstart, send)
+  filter(seq_id %in% ids, seq_id2 %in% ids) |>
+  select(seq_id, seq_id2, start, end, start2, end2)
 # ---- firstplot ----
 first_colours <- setNames(c("#E64B35", "#233E4A"), ids)
 p_first <- ggchord(prepare_ggchord_data(
@@ -855,7 +855,7 @@ p_first <- ggchord(prepare_ggchord_data(
 ) +
   geom_link_ribbon(fill = "#82B6AD", alpha = .55) +
   geom_seq(colour = "#233E4A", show.legend = FALSE) +
-  geom_feature(preset = 'gene', aes(gene_fill = accver), position = position_strand(.10), width = .045) +
+  geom_feature(preset = 'gene', aes(gene_fill = seq_id), position = position_strand(.10), width = .045) +
   geom_seq_label(size = 4) +
   coord_collinear() +
   scale_gene_fill_manual(
@@ -973,12 +973,12 @@ show_linear_coord <- coord_collinear(align = "center", orientation = "auto", rat
 show_cross_controls <- flagship_comparison_example$collinear$route_controls
 p_show_collinear <- ggchord(prepare_ggchord_data(show_sequences, feature_data = show_linear_features)) +
   geom_link_ribbon(
-    aes(ribbon_fill = pident),
+    aes(ribbon_fill = identity_pct),
     data = show_adjacent,
     link_avoid = "smooth", alpha = 0.48, linewidth = 0.22
   ) +
   geom_link_ribbon(
-    aes(ribbon_fill = pident),
+    aes(ribbon_fill = identity_pct),
     data = show_cross,
     adjacent_only = FALSE, link_ctrl_point = show_cross_controls,
     link_avoid = "smooth", alpha = 0.28, linewidth = 0.3
@@ -1068,8 +1068,8 @@ catalog_summary <- flagship_circular_example$summary
 # ---- catalogplots ----
 make_catalog_plot <- function(sequence, features) {
   placement <- position_feature_stack(spacing = 0.085, base_position = position_offset(-0.1))
-  sites <- flagship_circular_example$references[[sequence$accver]]$gallery_sites
-  ggchord(data = sequence |> select(accver, length)) +
+  sites <- flagship_circular_example$references[[sequence$seq_id]]$gallery_sites
+  ggchord(data = sequence |> select(seq_id, length)) +
     geom_seq(seq_style = "double", colour = "#252525") +
     geom_feature(preset = 'plasmid', data = features, position = placement) +
     geom_feature_label(placement = 'repel',
@@ -1087,7 +1087,7 @@ make_catalog_plot <- function(sequence, features) {
 }
 # ---- catalogbatch ----
 catalog_plots <- map2(catalog_sequences, catalog_features, make_catalog_plot)
-names(catalog_plots) <- catalog_summary$accver
+names(catalog_plots) <- catalog_summary$seq_id
 # Save any record at the same size used in the gallery.
 # ggsave("pBR322.png", catalog_plots[["pBR322"]], width = 10, height = 8, dpi = 144)
 # ---- optionalinteractions ----
@@ -1096,23 +1096,23 @@ if (requireNamespace("GenomicRanges", quietly = TRUE) &&
   requireNamespace("InteractionSet", quietly = TRUE)) {
   source_links <- ribbon_data_example |>
     slice_head(n = 2)
-  lengths <- setNames(seq_data_example$length, seq_data_example$accver)
+  lengths <- setNames(seq_data_example$length, seq_data_example$seq_id)
   query <- GenomicRanges::GRanges(
-    seqnames = source_links$qaccver,
+    seqnames = source_links$seq_id,
     ranges = IRanges::IRanges(
-      pmin(source_links$qstart, source_links$qend),
-      pmax(source_links$qstart, source_links$qend)
+      pmin(source_links$start, source_links$end),
+      pmax(source_links$start, source_links$end)
     ),
-    strand = ifelse(source_links$qstart <= source_links$qend, "+", "-"),
+    strand = ifelse(source_links$start <= source_links$end, "+", "-"),
     seqlengths = lengths
   )
   subject <- GenomicRanges::GRanges(
-    seqnames = source_links$saccver,
+    seqnames = source_links$seq_id2,
     ranges = IRanges::IRanges(
-      pmin(source_links$sstart, source_links$send),
-      pmax(source_links$sstart, source_links$send)
+      pmin(source_links$start2, source_links$end2),
+      pmax(source_links$start2, source_links$end2)
     ),
-    strand = ifelse(source_links$sstart <= source_links$send, "+", "-"),
+    strand = ifelse(source_links$start2 <= source_links$end2, "+", "-"),
     seqlengths = lengths
   )
   interactions <- InteractionSet::GInteractions(query, subject)
@@ -1123,9 +1123,9 @@ if (requireNamespace("GenomicRanges", quietly = TRUE) &&
 }
 # ---- inspectends ----
 link_endpoints <- show_links |>
-  select(qaccver, saccver, qstart, qend, sstart, send) |>
+  select(seq_id, seq_id2, start, end, start2, end2) |>
   tidyr::pivot_longer(
-    cols = c(qstart, qend, sstart, send),
+    cols = c(start, end, start2, end2),
     names_to = c("side", "endpoint"), names_pattern = "([qs])(start|end)",
     values_to = "position"
   )
@@ -1139,12 +1139,12 @@ data.frame(features = nrow(show_plasmid_features), primers = nrow(show_plasmid_p
 # ---- frontgctable ----
 head(bins, 4)
 # ---- frontlayoutchoice ----
-data.frame(accver = names(layout_choice$seq_orientation),
+data.frame(seq_id = names(layout_choice$seq_orientation),
            orientation = unname(layout_choice$seq_orientation))
 # ---- alignbase ----
 library(ggchord)
-seqs_align <- seq_data_example[c("accver", "length")]
-links_align <- ribbon_data_example[c("qaccver", "saccver", "qstart", "qend", "sstart", "send")]
+seqs_align <- seq_data_example[c("seq_id", "length")]
+links_align <- ribbon_data_example[c("seq_id", "seq_id2", "start", "end", "start2", "end2")]
 base_align <- ggchord(prepare_ggchord_data(seqs_align, ribbon_data = links_align)) +
   geom_seq() +
   geom_link_ribbon() +
@@ -1158,7 +1158,7 @@ p_aligncenter
 p_alignright <- base_align + coord_collinear(align = "right")
 p_alignright
 # ---- alignanchor ----
-anchors <- setNames(seqs_align$length / 2, seqs_align$accver)
+anchors <- setNames(seqs_align$length / 2, seqs_align$seq_id)
 p_alignanchor <- base_align + coord_collinear(align = "left", anchor = anchors)
 p_alignanchor
 # ---- alignauto ----
@@ -1178,12 +1178,12 @@ p_tracktile
 library(ggchord)
 library(dplyr)
 source_gene <- gene_data_example |>
-  filter(accver == "OQ646790.1", start == 43765) |>
-  transmute(accver, start, end, strand = source_strand, type = "gene", anno)
+  filter(seq_id == "OQ646790.1", start == 43765) |>
+  transmute(seq_id, start, end, strand = source_strand, type = "gene", anno)
 gene_window <- focus_ggchord_data(
-  seq_data = filter(seq_data_example, accver == "OQ646790.1"),
+  seq_data = filter(seq_data_example, seq_id == "OQ646790.1"),
   feature_data = source_gene,
-  loci = data.frame(accver = "OQ646790.1", start = 43000, end = 47000)
+  loci = data.frame(seq_id = "OQ646790.1", start = 43000, end = 47000)
 )
 gene_base <- ggchord(prepare_ggchord_data(gene_window$seq_data, feature_data = gene_window$feature_data)) +
   geom_seq() +
@@ -1200,10 +1200,10 @@ p_comparegenetriangle <- gene_base + geom_feature(preset = 'gene', arrow_head_wi
 p_comparegenetriangle
 # ---- comparebranchdata ----
 library(ggchord)
-branch_seqs <- data.frame(accver = c("query", "target_a", "target_b"), length = 1000)
+branch_seqs <- data.frame(seq_id = c("query", "target_a", "target_b"), length = 1000)
 branch_links <- data.frame(
-  qaccver = c("query", "query"), saccver = c("target_a", "target_b"),
-  qstart = 200, qend = 600, sstart = c(100, 300), send = c(500, 700)
+  seq_id = c("query", "query"), seq_id2 = c("target_a", "target_b"),
+  start = 200, end = 600, start2 = c(100, 300), end2 = c(500, 700)
 )
 branch_base <- ggchord(prepare_ggchord_data(branch_seqs, ribbon_data = branch_links)) +
   geom_seq() + geom_seq_label() + coord_chord(rotation = 0)
@@ -1219,9 +1219,9 @@ p_comparebranchfraction <- branch_base +
 p_comparebranchfraction
 # ---- comparepointdata ----
 point_links <- data.frame(
-  qaccver = branch_links$qaccver, saccver = branch_links$saccver,
-  qpos = (branch_links$qstart + branch_links$qend) / 2,
-  spos = (branch_links$sstart + branch_links$send) / 2
+  seq_id = branch_links$seq_id, seq_id2 = branch_links$seq_id2,
+  pos = (branch_links$start + branch_links$end) / 2,
+  pos2 = (branch_links$start2 + branch_links$end2) / 2
 )
 # ---- comparelinkcurve ----
 p_comparelinkcurve <- branch_base + geom_link_line(data = point_links, link_type = "curve")
@@ -1243,7 +1243,7 @@ p_comparetrackthin
 library(ggchord)
 library(dplyr)
 finish_dna <- plasmid_example_pUC19
-finish_seq <- finish_dna[c("accver", "length")]
+finish_seq <- finish_dna[c("seq_id", "length")]
 finish_features <- head(find_common_features(finish_dna), 6)
 finish_circle <- ggchord(finish_seq) + geom_seq() + coord_circular()
 finish_labels <- finish_features |>
@@ -1360,7 +1360,7 @@ p_comparepositionstack
 # ---- comparefinishdnabase ----
 library(ggchord)
 finish_dna <- plasmid_example_pUC19
-finish_seq <- finish_dna[c("accver", "length")]
+finish_seq <- finish_dna[c("seq_id", "length")]
 finish_recognition_base <- ggchord(finish_seq) + geom_seq(seq_style = "double") +
   geom_seq_center_label() + coord_circular()
 # ---- comparefinishprimer ----
@@ -1456,11 +1456,11 @@ p_compareshortblock
 # ---- comparefinishchord ----
 library(ggchord)
 library(dplyr)
-finish_seqs <- seq_data_example[c("accver", "length")]
+finish_seqs <- seq_data_example[c("seq_id", "length")]
 finish_chord <- ggchord(finish_seqs) + geom_seq() + coord_chord(rotation = 0)
 finish_region <- ribbon_data_example |>
   slice_head(n = 1) |>
-  transmute(accver = qaccver, start = pmin(qstart, qend), end = pmax(qstart, qend))
+  transmute(seq_id = seq_id, start = pmin(start, end), end = pmax(start, end))
 
 # ---- compareseqlabelarc ----
 p_compareseqlabelarc <- finish_chord + geom_seq_label(seq_label_orientation = "arc")
@@ -1488,14 +1488,14 @@ finish_sites[c("enzyme", "position", "enzyme_site_count", "methylation_status")]
 # ---- comparescaledata ----
 library(ggchord)
 library(dplyr)
-scale_seqs <- seq_data_example[c("accver", "length")]
+scale_seqs <- seq_data_example[c("seq_id", "length")]
 scale_links <- ribbon_data_example
-scale_ids <- scale_seqs$accver
+scale_ids <- scale_seqs$seq_id
 scale_colours <- setNames(c("#E64B35", "#233E4A", "#269B82", "#D59B17"), scale_ids)
 scale_opacity <- setNames(c(0.35, 0.55, 0.75, 0.95), scale_ids)
 scale_lines <- setNames(c("solid", "dashed", "dotted", "dotdash"), scale_ids)
 scale_base <- ggchord(prepare_ggchord_data(scale_seqs, ribbon_data = scale_links)) + geom_seq() + coord_chord()
-scale_numeric <- scale_base + geom_link_ribbon(aes(ribbon_fill = pident))
+scale_numeric <- scale_base + geom_link_ribbon(aes(ribbon_fill = identity_pct))
 
 # ---- comparescalegradient ----
 p_comparescalegradient <- scale_numeric +
@@ -1515,8 +1515,8 @@ p_comparescalesteps
 
 # ---- comparescalemanual ----
 p_scale_manual <- scale_base +
-  geom_link_ribbon(aes(ribbon_fill = qaccver, ribbon_alpha = qaccver,
-    ribbon_colour = qaccver, ribbon_linetype = qaccver)) +
+  geom_link_ribbon(aes(ribbon_fill = seq_id, ribbon_alpha = seq_id,
+    ribbon_colour = seq_id, ribbon_linetype = seq_id)) +
   scale_ribbon_fill_manual(values = scale_colours) +
   scale_ribbon_alpha_manual(values = scale_opacity) +
   scale_ribbon_colour_manual(values = scale_colours) +
@@ -1527,7 +1527,7 @@ invisible(ggplot2::ggplot_build(p_scale_manual))
 
 # ---- comparescaleidentity ----
 scale_identity_links <- scale_links |>
-  mutate(display_colour = if_else(pident >= 90, "#269B82", "#303B71"))
+  mutate(display_colour = if_else(identity_pct >= 90, "#269B82", "#303B71"))
 p_scale_identity <- ggchord(prepare_ggchord_data(scale_seqs, ribbon_data = scale_identity_links)) +
   geom_seq() + geom_link_ribbon(aes(ribbon_fill = display_colour)) +
   scale_ribbon_fill_identity() + coord_chord()
@@ -1536,13 +1536,13 @@ invisible(ggplot2::ggplot_build(p_scale_identity))
 # ---- comparescalelinkdata ----
 scale_points <- scale_links |>
   slice_head(n = 6) |>
-  mutate(qpos = floor((qstart + qend) / 2), spos = floor((sstart + send) / 2))
+  mutate(pos = floor((start + end) / 2), pos2 = floor((start2 + end2) / 2))
 p_scale_linkbase <- ggchord(scale_seqs) + geom_seq() + coord_chord()
 
 # ---- comparescalelinkmanual ----
 p_scale_linkmanual <- p_scale_linkbase +
-  geom_link_line(aes(link_colour = saccver, link_alpha = saccver,
-    link_linewidth = saccver, link_linetype = saccver), data = scale_points) +
+  geom_link_line(aes(link_colour = seq_id2, link_alpha = seq_id2,
+    link_linewidth = seq_id2, link_linetype = seq_id2), data = scale_points) +
   scale_link_colour_manual(values = scale_colours) +
   scale_link_alpha_manual(values = scale_opacity) +
   scale_link_linewidth_manual(values = setNames(c(0.3, 0.5, 0.7, 0.9), scale_ids)) +
@@ -1551,8 +1551,8 @@ invisible(ggplot2::ggplot_build(p_scale_linkmanual))
 
 # ---- comparescalelinkcontinuous ----
 p_comparescalelinkcontinuous <- p_scale_linkbase +
-  geom_link_line(aes(link_colour = pident, link_alpha = pident,
-    link_linewidth = pident), data = scale_points) +
+  geom_link_line(aes(link_colour = identity_pct, link_alpha = identity_pct,
+    link_linewidth = identity_pct), data = scale_points) +
   scale_link_colour_gradientn(
     colours = c("#303B71", "#ECEB31"), limits = c(0, 100),
     breaks = c(0, 50, 80, 90, 95, 100), name = "Identity (%)",
@@ -1588,10 +1588,10 @@ invisible(ggplot2::ggplot_build(p_scale_preset))
 
 # ---- comparescalegenering ----
 scale_gene_data <- gene_data_example |>
-  transmute(accver, start, end, strand = source_strand, type = "gene")
+  transmute(seq_id, start, end, strand = source_strand, type = "gene")
 p_scale_gene <- ggchord(prepare_ggchord_data(scale_seqs, feature_data = scale_gene_data)) + geom_seq() +
   geom_feature(preset = 'gene') + scale_gene_fill_manual(values = c("+" = "#CE1536", "-" = "#346B9D")) + coord_chord()
-p_scale_ring <- ggchord(scale_seqs) + geom_seq(aes(seq_ring = accver)) +
+p_scale_ring <- ggchord(scale_seqs) + geom_seq(aes(seq_ring = seq_id)) +
   scale_seq_ring_manual(values = setNames(c(0.8, 1, 1.2, 1.4), scale_ids)) + coord_chord()
 invisible(ggplot2::ggplot_build(p_scale_gene))
 invisible(ggplot2::ggplot_build(p_scale_ring))
@@ -1599,9 +1599,9 @@ invisible(ggplot2::ggplot_build(p_scale_ring))
 # ---- comparescaleregion ----
 scale_region_data <- scale_links |>
   slice_head(n = 3) |>
-  transmute(accver = qaccver, start = pmin(qstart, qend), end = pmax(qstart, qend))
+  transmute(seq_id = seq_id, start = pmin(start, end), end = pmax(start, end))
 p_scale_region <- ggchord(scale_seqs) + geom_seq() +
-  geom_seq_region(aes(region_fill = accver), data = scale_region_data) +
+  geom_seq_region(aes(region_fill = seq_id), data = scale_region_data) +
   scale_region_fill_manual(values = scale_colours) + coord_chord()
 invisible(ggplot2::ggplot_build(p_scale_region))
 
@@ -1661,7 +1661,7 @@ order_choice <- optimize_ggchord_layout(scale_seqs, scale_links,
 list(measurement = diagnostics$measurement, order = order_choice$seq_order)
 
 # ---- comparetrackfocus ----
-track_loci <- data.frame(accver = track_seq$accver, start = 500, end = 1500)
+track_loci <- data.frame(seq_id = track_seq$seq_id, start = 500, end = 1500)
 focused_bins <- focus_ggchord_track(bins, track_seq, track_loci, type = "interval")
 head(focused_bins)
 
@@ -1757,7 +1757,7 @@ p_comparetrackorder <- make_gc_tracks(colour_order = 0)
 p_comparetrackorder
 # ---- comparefindloci ----
 source_target <- source_gene |>
-  mutate(feature_id = paste(accver, start, end, sep = ":"))
+  mutate(feature_id = paste(seq_id, start, end, sep = ":"))
 selected_locus <- find_ggchord_loci(seq_data_example, source_target,
   targets = source_target$feature_id, upstream = 100, downstream = 100)
 selected_locus
@@ -1767,17 +1767,17 @@ foundation_source <- ribbon_data_example |>
   mutate(source_hsp_id = paste0("bundled:", row_number()))
 foundation_pair <- foundation_source |>
   slice_head(n = 1) |>
-  select(qaccver, saccver)
-foundation_ids <- c(foundation_pair$qaccver, foundation_pair$saccver)
+  select(seq_id, seq_id2)
+foundation_ids <- c(foundation_pair$seq_id, foundation_pair$seq_id2)
 foundation_seqs <- seq_data_example |>
-  filter(accver %in% foundation_ids) |>
-  select(accver, length)
+  filter(seq_id %in% foundation_ids) |>
+  select(seq_id, length)
 foundation_hsp <- foundation_source |>
-  filter(qaccver %in% foundation_ids, saccver %in% foundation_ids,
-    qaccver != saccver)
+  filter(seq_id %in% foundation_ids, seq_id2 %in% foundation_ids,
+    seq_id != seq_id2)
 foundation_features <- gene_data_example |>
-  filter(accver %in% foundation_ids) |>
-  transmute(accver, start, end, strand = source_strand, anno)
+  filter(seq_id %in% foundation_ids) |>
+  transmute(seq_id, start, end, strand = source_strand, anno)
 # ---- foundationinstances ----
 foundation_order <- setNames(
   c(foundation_ids[1], foundation_ids[2], foundation_ids[1]),
@@ -1808,7 +1808,7 @@ p_foundationsankey <- ggchord(prepare_ggchord_data(foundation_seqs, foundation_h
 p_foundationsankey
 # ---- foundationcount ----
 foundation_events <- foundation_hsp |>
-  transmute(accver = qaccver, pos = qstart)
+  transmute(seq_id = seq_id, pos = start)
 p_foundationcount <- ggchord(foundation_seqs) +
   geom_seq() +
   track_band("query_starts") +
@@ -1828,7 +1828,7 @@ p_foundationarrow
 p_foundationequal <- ggchord(prepare_ggchord_data(foundation_seqs, foundation_hsp)) +
   layout_sequences(length_mode = "equal") +
   geom_seq() +
-  geom_link_ribbon(aes(ribbon_fill = pident), tip = "none") +
+  geom_link_ribbon(aes(ribbon_fill = identity_pct), tip = "none") +
   coord_collinear()
 p_foundationequal
 
@@ -1836,16 +1836,16 @@ p_foundationequal
 dotplot_hsp <- sequence_detail_example$paf
 pair <- dotplot_hsp[1, ]
 dotplot_seqs <- data.frame(
-  accver = c(pair$qaccver, pair$saccver), length = c(pair$qlen, pair$slen)
+  seq_id = c(pair$seq_id, pair$seq_id2), length = c(pair$ref_length, pair$ref_length2)
 )
 # ---- dotplotview ----
 p_viewdotplot <- ggchord(dotplot_seqs) +
-  geom_dotplot_segment(aes(link_colour = pident), data = dotplot_hsp, linewidth = 0.65) +
+  geom_dotplot_segment(aes(link_colour = identity_pct), data = dotplot_hsp, linewidth = 0.65) +
   coord_dotplot()
 p_viewdotplot
 # ---- dotplotreverse ----
 dotplot_reversed <- ggchord(dotplot_seqs) +
-  geom_dotplot_segment(aes(link_colour = pident), data = dotplot_hsp, linewidth = 0.65) +
+  geom_dotplot_segment(aes(link_colour = identity_pct), data = dotplot_hsp, linewidth = 0.65) +
   coord_dotplot(y_orientation = -1)
 dotplot_layout <- export_ggchord_layout(dotplot_reversed)
 dotplot_layout$axis_layout
@@ -1871,9 +1871,9 @@ p_viewradial <- ggchord(prepare_ggchord_data(radial_seqs, radial_hsp, feature_da
 p_viewradial
 # ---- radialmap ----
 radial_layout <- export_ggchord_layout(p_viewradial, original_data = TRUE)
-radial_location <- map_ggchord_position(p_viewradial, radial_seqs$accver[1], 1000)
+radial_location <- map_ggchord_position(p_viewradial, radial_seqs$seq_id[1], 1000)
 radial_roundtrip <- map_ggchord_position(
-  p_viewradial, radial_seqs$accver[1], radial_location[c("x", "y")], inverse = TRUE
+  p_viewradial, radial_seqs$seq_id[1], radial_location[c("x", "y")], inverse = TRUE
 )
 radial_roundtrip
 # ---- radialrotate ----
@@ -1883,7 +1883,7 @@ radial_rotated
 
 # ---- expansionminimal ----
 ggchord(prepare_ggchord_data(seq_data_example, ribbon_data_example)) +
-  geom_dotplot_segment(aes(link_colour = pident)) +
+  geom_dotplot_segment(aes(link_colour = identity_pct)) +
   coord_dotplot()
 
 ggchord(prepare_ggchord_data(seq_data_example, ribbon_data_example)) +
@@ -1895,18 +1895,18 @@ ggchord(prepare_ggchord_data(seq_data_example, ribbon_data_example)) +
 library(dplyr)
 fusion_hsp <- sequence_detail_example$paf
 fusion_seqs <- bind_rows(
-  fusion_hsp |> transmute(accver = qaccver, length = qlen),
-  fusion_hsp |> transmute(accver = saccver, length = slen)
+  fusion_hsp |> transmute(seq_id = seq_id, length = ref_length),
+  fusion_hsp |> transmute(seq_id = seq_id2, length = ref_length2)
 ) |>
   distinct()
-fusion_colours <- setNames(c("#0072B2", "#D55E00"), fusion_seqs$accver)
+fusion_colours <- setNames(c("#0072B2", "#D55E00"), fusion_seqs$seq_id)
 fusion_links <- fusion_hsp |>
-  filter(length >= 900, pident >= 85)
+  filter(length >= 900, identity_pct >= 85)
 fusion_events <- fusion_hsp |>
-  transmute(accver = qaccver, pos = qstart)
+  transmute(seq_id = seq_id, pos = start)
 # ---- fusionpanels ----
 fusion_center <- ggchord(fusion_seqs |> slice(1)) +
-  geom_seq(aes(seq_colour = accver), show.legend = FALSE) +
+  geom_seq(aes(seq_colour = seq_id), show.legend = FALSE) +
   track_band("hsp-start-count", width = unit(6, "mm")) +
   geom_track(
     data = fusion_events, geom = "bar", stat = "bin", binwidth = 2000,
@@ -1950,14 +1950,14 @@ fusion_gradient <- ggchord_fusion(fusion_center) +
   )
 fusion_mapped <- ggchord_fusion(fusion_center) +
   fusion_panel(fusion_vertical, id = "detail") +
-  fusion_ribbon(fusion_links, aes(fill = pident), qpanel = "center", spanel = "detail") +
+  fusion_ribbon(fusion_links, aes(fill = identity_pct), qpanel = "center", spanel = "detail") +
   ggplot2::scale_fill_gradient(low = "#3B528B", high = "#FDE725", limits = c(0, 100))
 # ---- fusionexport ----
 fusion_layout <- export_ggchord_fusion(p_fusionview, width = 11, height = 8)
 fusion_layout$connections |>
   select(layer_id, source_row, qpanel, q_instance, spanel, s_instance, retained)
 fusion_layout$fronts |>
-  select(panel_id, accver, position_boundary, x, y) |>
+  select(panel_id, seq_id, position_boundary, x, y) |>
   slice_head(n = 4)
 # ---- fusionsave ----
 ggsave("fusion.png", p_fusionview, width = 11, height = 8, units = "in", dpi = 300)

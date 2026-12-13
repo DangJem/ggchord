@@ -39,17 +39,17 @@ A ggplot2 point layer for \code{\link[=coord_dotplot]{coord_dotplot()}}.
 \description{
 Put the query position on the horizontal axis and the subject position
 on the vertical axis. Each row identifies one pair using one-based
-\code{qpos} and \code{spos} within \code{qaccver} and \code{saccver}. For example, the
+\code{pos} and \code{pos2} within \code{seq_id} and \code{seq_id2}. For example, the
 positions can be starts of identical words in two sequences. The caller
 supplies the matches and can map their score or category to an aesthetic.
 \code{\link[=layout_dotplot]{layout_dotplot()}} controls axis order and orientation.
 }
 \examples{
 # Match the same letters on two short rulers.
-a <- data.frame(qaccver = "A", qpos = 1:4, letter = c("A", "C", "A", "G"))
-b <- data.frame(saccver = "B", spos = 1:4, letter = c("T", "C", "A", "G"))
+a <- data.frame(seq_id = "A", pos = 1:4, letter = c("A", "C", "A", "G"))
+b <- data.frame(seq_id2 = "B", pos2 = 1:4, letter = c("T", "C", "A", "G"))
 matches <- merge(a, b, by = "letter")
-seqs <- data.frame(accver = c("A", "B"), length = 4)
+seqs <- data.frame(seq_id = c("A", "B"), length = 4)
 ggchord(seqs) +
   geom_dotplot_point(aes(colour = letter), data = matches, size = 3) +
   layout_dotplot(x_order = "A", y_order = "B") +

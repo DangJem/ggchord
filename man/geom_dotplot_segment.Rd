@@ -42,9 +42,9 @@ A ggplot2 layer for addition to a plot.
 Draw HSP alignments as Dotplot segments
 }
 \details{
-Each row represents one observed HSP on \code{qaccver} and \code{saccver}.
+Each row represents one observed HSP on \code{seq_id} and \code{seq_id2}.
 Supply ordered, one-based integer endpoints within each reference and
-specify the slope with \code{qstrand} and \code{sstrand} or a relative direction.
+specify the slope with \code{strand} and \code{strand2} or a relative direction.
 \code{\link[=layout_dotplot]{layout_dotplot()}} controls the display direction of each axis.
 Use \code{\link[=geom_dotplot_point]{geom_dotplot_point()}} for an observed pair of positions.
 }
@@ -52,19 +52,19 @@ Use \code{\link[=geom_dotplot_point]{geom_dotplot_point()}} for an observed pair
 library(ggplot2)
 
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 links <- data.frame(
-  qaccver = "A", saccver = "B", qstart = c(100, 400),
-  qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-  qstrand = "+", sstrand = c("+", "-"),
-  pident = c(98, 90), link_id = c("l1", "l2")
+  seq_id = "A", seq_id2 = "B", start = c(100, 400),
+  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+  strand = "+", strand2 = c("+", "-"),
+  identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
 ggchord(seqs) +
-  geom_dotplot_segment(aes(colour = pident), data = links) +
+  geom_dotplot_segment(aes(colour = identity_pct), data = links) +
   layout_dotplot(x_order = "A", y_order = "B") +
   coord_dotplot(ratio = 1) +
   scale_colour_gradient(limits = c(0, 100))

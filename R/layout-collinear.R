@@ -20,7 +20,7 @@ ggchord_collinear_gap_profile <- function(
   out <- rep(close_gap, length(pos))
   if (identical(avoid, "none") || is.null(obstacles) || !nrow(obstacles) ||
       !length(pos)) return(out)
-  obs <- obstacles[obstacles$accver == id, , drop = FALSE]
+  obs <- obstacles[obstacles$seq_id == id, , drop = FALSE]
   if (!nrow(obs)) return(out)
   clearance <- if (direction > 0) obs$normal_max else -obs$normal_min
   keep <- is.finite(clearance) & clearance > 0
@@ -69,7 +69,7 @@ ggchord_outside_controls <- function(route, frames, endpoints, from, to) {
   if (!inherits(route, "ggchord_link_route") || !isTRUE(route$explicit_bulge) || route$bulge <= 0 ||
       !identical(route$route, "curve") || from[2L] == to[2L]) return(NULL)
   fraction <- (frames$y - from[2L]) / (to[2L] - from[2L])
-  between <- which(fraction > 0 & fraction < 1 & !frames$accver %in% endpoints)
+  between <- which(fraction > 0 & fraction < 1 & !frames$seq_id %in% endpoints)
   if (!length(between)) return(NULL)
   bend <- ggchord_connection_bend(route)
   y_curve <- function(t) 3 * (1 - t)^2 * t * bend +
@@ -87,12 +87,12 @@ ggchord_collinear_ribbons <- function(p, layout) {
   input <- p$ribbon_data
   if (is.null(input) || !nrow(input)) return(NULL)
   ref <- layout$sequence_reference
-  valid <- which(input$qaccver %in% layout$seqs & input$saccver %in% layout$seqs)
+  valid <- which(input$seq_id %in% layout$seqs & input$seq_id2 %in% layout$seqs)
   if (!length(valid)) {
     warning("No valid alignment data available for plotting", call. = FALSE)
     return(NULL)
   }
-  scheme <- p$ribbon_color_scheme %||% "pident"
+  scheme <- p$ribbon_color_scheme %||% "identity_pct"
   alpha <- rep(p$ribbon_alpha %||% .42, nrow(input))
   if (!is.null(p$ribbon_alpha_by)) {
     av <- as.numeric(input[[p$ribbon_alpha_by]][valid])
@@ -131,7 +131,7 @@ ggchord_collinear_ribbons <- function(p, layout) {
   obstacle_index <- ggchord_obstacle_index(p$ribbon_obstacles, p$link_avoid)
   pieces <- lapply(seq_along(valid), function(j) {
     i <- valid[j]
-    q <- as.character(input$qaccver[i]); s <- as.character(input$saccver[i])
+    q <- as.character(input$seq_id[i]); s <- as.character(input$seq_id2[i])
     direction_q <- sign(ref$y[s] - ref$y[q])
     channel <- abs(unname(ref$y[q] - ref$y[s]))
     same_row <- channel == 0
@@ -156,8 +156,8 @@ ggchord_collinear_ribbons <- function(p, layout) {
         ggchord_bend_front(id, x, y, ref)
       list(xy = xy, gap = max(front$gap))
     }
-    q_front <- make_front(q, input$qstart[i], input$qend[i], direction_q, "query")
-    s_front <- make_front(s, input$sstart[i], input$send[i], direction_s, "subject")
+    q_front <- make_front(q, input$start[i], input$end[i], direction_q, "query")
+    s_front <- make_front(s, input$start2[i], input$end2[i], direction_s, "subject")
     q_xy <- q_front$xy; s_xy <- s_front$xy
     ggchord_collinear_check_gap(q, s, q_front$gap, s_front$gap, ref,
       "geom_link_ribbon()")
@@ -207,8 +207,8 @@ ggchord_collinear_ribbons <- function(p, layout) {
       .ggchord_adjacent = isTRUE(input$.ggchord_adjacent[i]),
       .q_n = nrow(q_xy), .s_n = nrow(s_xy),
       q_gap = q_front$gap, s_gap = s_front$gap, stringsAsFactors = FALSE)
-    if (identical(scheme, "pident")) {
-      out$pident <- input$pident[i] %||% NA_real_
+    if (identical(scheme, "identity_pct")) {
+      out$identity_pct <- input$identity_pct[i] %||% NA_real_
     } else if (identical(scheme, "value")) {
       out$value <- as.numeric(input[[p$ribbon_color_by]][i])
     } else {
@@ -232,7 +232,7 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
     ggchord_stop("link_gap must contain finite numbers")
   }
   pieces <- lapply(rows, function(i) {
-    q_id <- as.character(data$qaccver[i]); s_id <- as.character(data$saccver[i])
+    q_id <- as.character(data$seq_id[i]); s_id <- as.character(data$seq_id2[i])
     endpoint <- function(id, pos, destination, end_role) {
       direction <- sign(ref$y[destination] - ref$y[id])
       gap <- unname(gaps[[id]])
@@ -247,8 +247,8 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
       if (isTRUE(layout$defer_connection_bend)) c(x, y) else
         ggchord_bend_front(id, x, y, ref)[1L, ]
     }
-    q <- endpoint(q_id, data$qpos[i], s_id, "query")
-    s <- endpoint(s_id, data$spos[i], q_id, "subject")
+    q <- endpoint(q_id, data$pos[i], s_id, "query")
+    s <- endpoint(s_id, data$pos2[i], q_id, "subject")
     curvature <- ggchord_connection_bend(params$route)
     outside <- ggchord_outside_controls(params$route, layout$sequence_layout, c(q_id, s_id), q, s)
     controls <- if (ref$y[q_id] == ref$y[s_id]) {
@@ -275,13 +275,13 @@ ggchord_collinear_entity_obstacles <- function(layer, layout, input) {
   stroke_mm <- ggchord_outline_half_mm(layer)
   pieces <- lapply(split(polygons, polygons$group), function(d) {
     row <- input[d$source_row[1L], , drop = FALSE]
-    id <- as.character(row$accver)
+    id <- as.character(row$seq_id)
     local_x <- (d$x - unname(ref$x_offset[id] %||% 0)) / ggchord_collinear_scale(id, ref)
     positions <- if (ref$orientation[id] == 1) local_x else
       unname(ref$lens[id]) - local_x
     offsets <- d$y - unname(ref$y[id])
     low <- min(offsets); high <- max(offsets)
-    data.frame(accver = id, start = max(0, min(positions)),
+    data.frame(seq_id = id, start = max(0, min(positions)),
       end = min(unname(ref$lens[id]), max(positions)),
       side = if (low >= 0) "positive" else if (high <= 0) "negative" else "both",
       normal_min = low, normal_max = high, priority = 1,
@@ -318,7 +318,7 @@ compute_collinear_layout <- function(...) {
     curvature = p$seq_curvature, span = setNames(segment_table$xmax - segment_table$xmin, seqs))
   seq_arcs <- setNames(lapply(seqs, function(id) {
     data.frame(x = ggchord_collinear_x(c(0, lens[[id]]), id, ref),
-      y = unname(y[id]), accver = id, stringsAsFactors = FALSE)
+      y = unname(y[id]), seq_id = id, stringsAsFactors = FALSE)
   }), seqs)
   empty <- data.frame()
   layout <- list(

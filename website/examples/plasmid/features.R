@@ -12,7 +12,7 @@ map <- ggchord(reference$seq_data) +
 
 # @section labels
 map <- map +
-  geom_seq_label_center(aes(label = paste0(accver, "\n", scales::comma(length), " bp")),
+  geom_seq_label_center(aes(label = paste0(seq_id, "\n", scales::comma(length), " bp")),
     size = 3.55, fontface = "bold") +
   scale_seq_continuous(name = NULL, labels = scales::label_comma(),
     guide = guide_seq_axis(side = "negative")) +

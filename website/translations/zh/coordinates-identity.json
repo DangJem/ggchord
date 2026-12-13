@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8667f1fe575622124a82b77c5fd5d4b6e886cbaa6fa8452f28f96dffd35e5107",
+  "source_sha256": "8c6e89d94f8149ab17b802eb3e2865ff1a3aee82d666b29d437f467627583430",
   "blocks": {
     "0": {
       "source_sha256": "62fc544bfbab9a1943c6e171c9141d190e3ab447749ccb9cbb94af3eeaf43861",
@@ -67,9 +67,9 @@
       "translation": "画出两条带。分别从两个 A 的副本出发，沿着带追踪到中间一行。\n"
     },
     "15": {
-      "source_sha256": "dd46242131eb28a0b188a386255162db5fdc486aa649a876b396112d2cabb1b1",
+      "source_sha256": "8f679c3c23afccdbe8a527611bf774e492e88e3d73e0e7ecce44729bb70e7641",
       "status": "reviewed",
-      "translation": "用 `accver` 识别序列，用注释标识识别特征，用图层标识选择查询对象。位置查询返回的 `instance_id` 可用于找回一份窗口或一行换行显示的字符。在 Fusion 中由面板路径指定子图，在比对点图上还需指定查询轴。[查询换行后的字符](residue-positions.md#query)。\n"
+      "translation": "用 `seq_id` 识别序列，用注释标识识别特征，用图层标识选择查询对象。位置查询返回的 `instance_id` 可用于找回一份窗口或一行换行显示的字符。在 Fusion 中由面板路径指定子图，在比对点图上还需指定查询轴。[查询换行后的字符](residue-positions.md#query)。\n"
     }
   }
 }

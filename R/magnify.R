@@ -1,7 +1,7 @@
 ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
     fill = "#187B77", alpha = 0.12, colour = "#187B77", linewidth = 0.4, id = NULL,
     connector = "interval", linetype = NULL) {
-  ggchord_local_console_errors()
+
   caller <- "Fusion Magnify"
   connector <- ggchord_match_choice(connector, c("interval", "border"), "connector")
   if (!is.null(linetype)) {
@@ -15,9 +15,9 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
   from_key <- ggchord_fusion_check_path(from, caller)
   to_key <- ggchord_fusion_check_path(to, caller)
   if (identical(from_key, to_key)) ggchord_stop(caller, ": provide distinct panels")
-  ggchord_require_columns(region, c("accver", "start", "end"), caller)
-  if (!is.character(region$accver) || anyNA(region$accver) || any(!nzchar(region$accver)))
-    ggchord_stop(caller, ": accver must contain nonempty source IDs")
+  ggchord_require_columns(region, c("seq_id", "start", "end"), caller)
+  if (!is.character(region$seq_id) || anyNA(region$seq_id) || any(!nzchar(region$seq_id)))
+    ggchord_stop(caller, ": seq_id must contain nonempty source IDs")
   ggchord_project_integer(region$start, "start", caller)
   ggchord_project_integer(region$end, "end", caller)
   if (!nrow(region) || any(region$start < 1 | region$start > region$end)) ggchord_stop(caller, ": intervals must have ordered endpoints")
@@ -29,7 +29,7 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
     if (!is.list(region[[name]])) ggchord_stop(caller, ": facet selectors must be a list column")
     for (value in region[[name]]) ggchord_fusion_facet(value, caller)
   }
-  if (anyDuplicated(region[intersect(c("accver", "start", "end", "from_instance",
+  if (anyDuplicated(region[intersect(c("seq_id", "start", "end", "from_instance",
       "to_instance", "from_facet", "to_facet"), names(region))]))
     ggchord_stop(caller, ": duplicate region declarations require distinct instance selectors")
   if (!is.logical(highlight) || length(highlight) != 1L || is.na(highlight))
@@ -55,7 +55,7 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #' @param detail For Auto, an optional editor for the derived plot. Set
 #'   `level = "residue"` to edit a registered character plot.
 #'   For standalone Manual, an independent detail plot.
-#' @param region Nonempty data frame of root source `accver`, `start` and `end`
+#' @param region Nonempty data frame of root source `seq_id`, `start` and `end`
 #'   (one-based closed intervals). Use `from_instance` and `to_instance` to
 #'   select display instances and named list columns `from_facet` and
 #'   `to_facet` to select actual facet values.
@@ -78,9 +78,8 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #'   a Fusion.
 #' @details Auto derives display windows over the original reference and source
 #'   observations. Feature detail has the original visual and Track domains.
-#'   Residue detail uses the reference `sequence` column or a registered
-#'   character plot. Set `alphabet` in the reference when its unit and
-#'   characters cannot identify DNA, RNA or amino acids. Observed alignment
+#'   Residue detail uses one explicit [geom_residue()] table or a registered
+#'   character plot. Reference metadata never supplies letters. Observed alignment
 #'   cells retain their original columns and gaps, and reference windows are
 #'   shown on independent rows. The default Auto character detail keeps cells
 #'   square and at most 10 mm wide on a large canvas. A default character
@@ -94,19 +93,19 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #'   two columns, in a 2:1 ratio.
 #' @name fusion_magnify
 #' @examples
-#' seqs <- data.frame(accver = "A", length = 1000, sequence_unit = "bp")
+#' seqs <- data.frame(seq_id = "A", length = 1000, seq_unit = "bp")
 #' overview <- ggchord(seqs) + geom_seq() + coord_collinear()
-#' region <- data.frame(accver = "A", start = 100, end = 240)
+#' region <- data.frame(seq_id = "A", start = 100, end = 240)
 #' fusion_magnify_auto(overview, region, expand = 40)
 #'
 #' detail <- overview + layout_sequences(windows = data.frame(
-#'   instance_id = "A_window", accver = "A", start = 60, end = 280))
+#'   instance_id = "A_window", seq_id = "A", start = 60, end = 280))
 #' fusion_magnify_manual(overview, detail, region, connector = "border")
 #'
 #' cells <- flagship_fusion_example$base_cells
-#' characters <- ggchord(cells) + geom_grid()
+#' characters <- ggchord(grid = cells) + geom_grid()
 #' first <- min(cells$pos, na.rm = TRUE)
-#' bases <- data.frame(accver = cells$source_accver[1], start = first, end = first + 9)
+#' bases <- data.frame(seq_id = cells$seq_id[1], start = first, end = first + 9)
 #' fusion_magnify_auto(characters, bases, level = "residue")
 NULL
 
@@ -116,7 +115,7 @@ fusion_magnify_auto <- function(overview = NULL, region,
     detail_coord = coord_collinear(), expand = 0, layout = NULL,
     guides = "collect", ..., detail = NULL, from = NULL, to = NULL,
     level = "auto") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(detail) && !is.function(detail))
     ggchord_stop("fusion_magnify_auto(): detail must be a function of the derived plot")
@@ -135,7 +134,7 @@ fusion_magnify_auto <- function(overview = NULL, region,
 #' @export
 fusion_magnify_manual <- function(overview = NULL, detail = NULL, region,
     layout = NULL, guides = "keep", ..., from = NULL, to = NULL) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_magnify("manual", overview, detail, region, from, to, layout, guides,
     !missing(layout) || !missing(guides), list(...))
@@ -219,11 +218,11 @@ ggchord_magnify_register_windows <- function(spec, windows) {
 ggchord_magnify_residue_detail <- function(spec, recipe, caller, reason) {
   if (is.null(recipe$alphabet))
     ggchord_stop(caller, ": residue level requires real, source-mapped characters (",
-      recipe$reason, "). Register a character alignment or supply the reference sequence and alphabet.")
+      recipe$reason, "). Register prepared grid cells or add one explicit geom_residue() table.")
   view <- ggchord_magnify_residue_plot(recipe)
   registered <- view$ggchord_alignment
   if (!is.null(spec$edit)) view <- spec$edit(view)
-  if (!inherits(view, "ggplot") || inherits(view, "ggchord_fusion") ||
+  if (!ggplot2::is_ggplot(view) || inherits(view, "ggchord_fusion") ||
       !identical(view$ggchord_alignment, registered))
     ggchord_stop(caller, ": a residue detail editor must preserve the source cell registration")
   spec$edit <- NULL
@@ -254,32 +253,32 @@ ggchord_magnify_derive <- function(source, spec, caller) {
     local_start <- r$start - reference$source_origin + 1
     local_end <- r$end - reference$source_origin + 1
     selected <- ggchord_fusion_selector(r, "from_instance")
-    hit <- which(reference$source_accver == r$accver &
+    hit <- which(reference$source_seq_id == r$seq_id &
       local_start >= reference$local_start & local_end <= reference$local_end &
       (is.null(selected) | reference$instance_id %in% selected))
     if (length(hit) != 1L)
       ggchord_stop(caller, ": region row ", i, " must select one fully visible source window; candidates: ",
-        paste(reference$instance_id[reference$source_accver == r$accver], collapse = ", "))
+        paste(reference$instance_id[reference$source_seq_id == r$seq_id], collapse = ", "))
     origin <- reference$source_origin[hit]
     lo <- max(reference$local_start[hit], local_start[hit] - spec$expand)
     hi <- min(reference$local_end[hit], local_end[hit] + spec$expand)
     parent <- reference$instance_id[hit]
     orientation <- configured$ggchord$sequence_layout$orientation
     orientation_key <- if (isTRUE(source$coordinates$ggchord_sankey)) sub("^(left|right):", "", parent) else parent
-    data.frame(instance_id = target[i], accver = reference$accver[hit],
+    data.frame(instance_id = target[i], seq_id = reference$seq_id[hit],
       start = lo, end = hi, pred = parent, source_origin = origin,
-      source_accver = r$accver, sequence_unit = reference$sequence_unit[hit],
+      source_seq_id = r$seq_id, seq_unit = reference$seq_unit[hit],
       orientation = unname(orientation[orientation_key]),
       expand_clipped = lo > local_start[hit] - spec$expand || hi < local_end[hit] + spec$expand)
   })
   windows <- do.call(rbind, windows)
   seqs <- configured$ggchord$data$seq_data
-  claimed_unit <- region[["sequence_unit"]]
-  if (!is.null(claimed_unit) && any(!is.na(claimed_unit) & claimed_unit != windows$sequence_unit))
+  claimed_unit <- region[["seq_unit"]]
+  if (!is.null(claimed_unit) && any(!is.na(claimed_unit) & claimed_unit != windows$seq_unit))
     ggchord_stop(caller, ": region unit differs from the source reference")
   recipe <- if (spec$level != "feature" && !spec$coord_explicit &&
       (is.null(spec$edit) || spec$level == "residue"))
-    ggchord_magnify_residue_reference(ggchord_magnify_reference_strings(source, seqs), windows)
+    ggchord_magnify_residue_reference(source, seqs, windows)
   if (spec$level == "residue")
     return(ggchord_magnify_residue_detail(spec, recipe, caller, "explicit_residue"))
   spec$effective_level <- "feature"
@@ -291,14 +290,14 @@ ggchord_magnify_derive <- function(source, spec, caller) {
       !isTRUE(coord$ggchord_coord))
     ggchord_stop(caller, ": choose a Collinear, Chord, Circular or Radial Feature detail Coord, or use Manual")
   if (isTRUE(coord$ggchord_circular) && (nrow(windows) != 1L || windows$start != 1 ||
-      windows$end != seqs$length[match(windows$accver, seqs$accver)] ||
-      isTRUE(ggchord_focus_source(seqs)$origin[match(windows$accver, seqs$accver)] != 1)))
+      windows$end != seqs$length[match(windows$seq_id, seqs$seq_id)] ||
+      isTRUE(ggchord_focus_source(seqs)$origin[match(windows$seq_id, seqs$seq_id)] != 1)))
     ggchord_stop(caller, ": Circular detail requires a complete reference; use a linear detail for windows")
-  if (nrow(windows) > 1L && !isTRUE(coord$ggchord_collinear) && anyDuplicated(windows$accver))
+  if (nrow(windows) > 1L && !isTRUE(coord$ggchord_collinear) && anyDuplicated(windows$seq_id))
     ggchord_stop(caller, ": use Collinear for repeated windows of one reference")
   original <- source$ggchord$sequence_layout
   arrangement <- layout_sequences(order = windows$instance_id,
-    windows = windows[c("instance_id", "accver", "start", "end", "orientation")],
+    windows = windows[c("instance_id", "seq_id", "start", "end", "orientation")],
     length_mode = original$length_mode %||% "proportional")
   parent_layout <- configured$ggchord$sequence_layout
   match_parent <- match(sub("^(left|right):", "", windows$pred), parent_layout$order)
@@ -332,7 +331,7 @@ ggchord_magnify_derive <- function(source, spec, caller) {
   axis$ggchord_position_coordinates <- "source"
   selected <- axis$ggchord_axis_sequences
   if (length(selected)) {
-    selected <- windows$instance_id[windows$pred %in% selected | windows$accver %in% selected]
+    selected <- windows$instance_id[windows$pred %in% selected | windows$seq_id %in% selected]
     axis$ggchord_axis_sequences <- axis$ggchord_axis_guide$sequences <- selected
   }
   detail$scales$add(axis)
@@ -340,6 +339,7 @@ ggchord_magnify_derive <- function(source, spec, caller) {
   for (i in seq_along(detail$layers)) {
     layer <- detail$layers[[i]]
     p <- layer$ggchord_params
+    if (identical(layer$ggchord_character_space, "backbone")) next
     if (is.null(layer$ggchord_type))
       ggchord_stop(caller, ": unsupported layer '", layer$ggchord_layer_id, "'; use Manual")
     if (identical(p$label_kind, "sequence") && identical(p$anchor, "center") &&
@@ -426,7 +426,7 @@ ggchord_render_zoom <- function(layer, panels) {
   resolve <- function(region, panel, side, row) {
     instance <- ggchord_fusion_selector(region, paste0(side, "_instance"))
     facet <- ggchord_fusion_selector(region, paste0(side, "_facet"))
-    ggchord_resolve_panel_interval(panels, region$accver, region$start, region$end,
+    ggchord_resolve_panel_interval(panels, region$seq_id, region$start, region$end,
       panel, instance, paste0("Fusion Magnify '", layer$id, "' row ", row, " ", side, ": "), facet)
   }
   source_overlay <- function(front) {
@@ -479,7 +479,7 @@ ggchord_render_zoom <- function(layer, panels) {
     region$to_instance <- s$instance
     region$from_panel_path <- list(layer$from)
     region$to_panel_path <- list(layer$to)
-    region$sequence_unit <- q$unit
+    region$seq_unit <- q$unit
     region$layer_id <- layer$id
     region$source_row <- i
     region$connector <- connector

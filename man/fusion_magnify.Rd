@@ -35,7 +35,7 @@ fusion_magnify_manual(
 \item{overview}{An independent source plot. Leave NULL when adding to an
 existing Fusion with \code{from} and \code{to}.}
 
-\item{region}{Nonempty data frame of root source \code{accver}, \code{start} and \code{end}
+\item{region}{Nonempty data frame of root source \code{seq_id}, \code{start} and \code{end}
 (one-based closed intervals). Use \code{from_instance} and \code{to_instance} to
 select display instances and named list columns \code{from_facet} and
 \code{to_facet} to select actual facet values.}
@@ -76,9 +76,8 @@ Compose an overview and a source-aligned detail
 \details{
 Auto derives display windows over the original reference and source
 observations. Feature detail has the original visual and Track domains.
-Residue detail uses the reference \code{sequence} column or a registered
-character plot. Set \code{alphabet} in the reference when its unit and
-characters cannot identify DNA, RNA or amino acids. Observed alignment
+Residue detail uses one explicit \code{\link[=geom_residue]{geom_residue()}} table or a registered
+character plot. Reference metadata never supplies letters. Observed alignment
 cells retain their original columns and gaps, and reference windows are
 shown on independent rows. The default Auto character detail keeps cells
 square and at most 10 mm wide on a large canvas. A default character
@@ -92,18 +91,18 @@ interval in both views. A standalone composition gives overview and detail
 two columns, in a 2:1 ratio.
 }
 \examples{
-seqs <- data.frame(accver = "A", length = 1000, sequence_unit = "bp")
+seqs <- data.frame(seq_id = "A", length = 1000, seq_unit = "bp")
 overview <- ggchord(seqs) + geom_seq() + coord_collinear()
-region <- data.frame(accver = "A", start = 100, end = 240)
+region <- data.frame(seq_id = "A", start = 100, end = 240)
 fusion_magnify_auto(overview, region, expand = 40)
 
 detail <- overview + layout_sequences(windows = data.frame(
-  instance_id = "A_window", accver = "A", start = 60, end = 280))
+  instance_id = "A_window", seq_id = "A", start = 60, end = 280))
 fusion_magnify_manual(overview, detail, region, connector = "border")
 
 cells <- flagship_fusion_example$base_cells
-characters <- ggchord(cells) + geom_grid()
+characters <- ggchord(grid = cells) + geom_grid()
 first <- min(cells$pos, na.rm = TRUE)
-bases <- data.frame(accver = cells$source_accver[1], start = first, end = first + 9)
+bases <- data.frame(seq_id = cells$seq_id[1], start = first, end = first + 9)
 fusion_magnify_auto(characters, bases, level = "residue")
 }

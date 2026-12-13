@@ -21,8 +21,8 @@ entity or source row keys can follow the unique compatible layer when it
 omits coordinates. Use \code{anchor_layer = NULL} for independent labels.
 }
 \examples{
-seqs <- data.frame(accver = "A", length = 1000)
-genes <- data.frame(accver = "A", start = 100, end = 240,
+seqs <- data.frame(seq_id = "A", length = 1000)
+genes <- data.frame(seq_id = "A", start = 100, end = 240,
   strand = "+", label = "g1")
 ggchord(seqs) + geom_gene(data = genes) +
   geom_gene_label(aes(label = label)) + coord_collinear(fit = "labels")

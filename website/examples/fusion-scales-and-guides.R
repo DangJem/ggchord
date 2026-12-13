@@ -1,10 +1,10 @@
 library(ggchord)
 library(tibble)
 
-reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+reference <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
 
 backbones <- ggchord(reference) +
-  geom_seq_arrow(aes(colour = accver), id = "backbone")
+  geom_seq_arrow(aes(colour = seq_id), id = "backbone")
 arc <- backbones + coord_chord()
 rows <- backbones + coord_collinear()
 members <- tibble(panel_path = list("arc", "rows"), layer_id = "backbone")

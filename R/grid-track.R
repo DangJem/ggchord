@@ -18,27 +18,40 @@ ggchord_prepare_grid_tracks <- function(plot, columns, rows) {
     if (is.null(params$native_geom)) ggchord_stop("Grid tracks require a native geom")
     mapping <- params$native_mapping
     address <- mapping$x %||% (if (isTRUE(params$native_inherit)) plot$mapping$x)
-    if (is.null(address)) ggchord_stop("Grid tracks require a column or row x mapping")
-    x <- ggchord_eval_input_mapping("x", ggchord_start_mapping(address), source, "Grid track")
+    ggchord_require_columns(source, character(), "Grid track")
+    if (is.null(address)) {
+      ggchord_require_columns(source, c("seq_id", "pos"), "Grid point track")
+      if (!identical(params$native_geom, "point") || !identical(params$native_stat, "identity"))
+        ggchord_stop("Grid tracks without an explicit x mapping require point Geom and identity Stat")
+      ggchord_project_integer(source$pos, "pos", "Grid point track")
+      cells <- plot$ggchord_alignment
+      target <- ggchord_grid_target_rows(cells, source$seq_id, source[["row_id"]], "Grid point track")
+      observed <- !cells$is_gap
+      # Match by registered row and source position, not by apparent grid column.
+      key <- function(row, pos) paste(nchar(row, type = "bytes"), row, sprintf("%.0f", pos), sep = ":")
+      at <- match(key(target, source$pos), key(cells$row_id[observed], cells$pos[observed]))
+      if (anyNA(at)) ggchord_stop("Grid point track: an observation is not registered in its source row")
+      x <- cells$column[observed][at]
+    } else x <- ggchord_eval_input_mapping("x", ggchord_start_mapping(address), source, "Grid track")
     if (!length(x) %in% c(1L, nrow(source))) ggchord_stop("Grid track x must be scalar or per observation")
     x <- rep_len(x, nrow(source))
     by_row <- is.character(x) || is.factor(x)
-    if (by_row && any(!x %in% plot$ggchord_alignment$accver))
+    if (by_row && any(!x %in% plot$ggchord_alignment$row_id))
       ggchord_stop("Grid track x contains an unknown row ID")
     if (!by_row) ggchord_project_integer(x, "x", "Grid track")
     index <- match(x, if (by_row) rows else columns)
-    layer$ggchord_params$native_mapping$accver <- NULL
+    layer$ggchord_params$native_mapping$seq_id <- NULL
     retained <- which(!is.na(index))
     data <- source[retained, , drop = FALSE]
     index_name <- tail(make.unique(c(names(data), ".ggchord_grid_index")), 1L)
     data[[index_name]] <- index[retained]
     layer$ggchord_params$native_mapping$x <- new_quosure(sym(index_name), emptyenv())
     reference <- make.unique(c(rows, "Grid"))[length(rows) + 1L]
-    mapping_accver <- make.unique(c(names(data), ".ggchord_grid_reference"))[ncol(data) + 1L]
-    data[[mapping_accver]] <- rep(reference, nrow(data))
-    layer$ggchord_params$native_mapping$accver <- new_quosure(sym(mapping_accver), emptyenv())
+    mapping_reference <- make.unique(c(names(data), ".ggchord_grid_reference"))[ncol(data) + 1L]
+    data[[mapping_reference]] <- rep(reference, nrow(data))
+    layer$ggchord_params$native_mapping$seq_id <- new_quosure(sym(mapping_reference), emptyenv())
     list(layer = layer, source = data, original = source, retained = retained, by_row = by_row,
-      reference = data.frame(accver = reference, length = if (by_row) length(rows) else length(columns)))
+      reference = data.frame(seq_id = reference, length = if (by_row) length(rows) else length(columns)))
   })
   plot$ggchord$grid_track_side <- setNames(lapply(prepared, function(item)
     if (item$by_row) "right" else "top"),
@@ -54,7 +67,7 @@ ggchord_prepare_grid_tracks <- function(plot, columns, rows) {
       ggchord_stop("Track '", id, "': side must match the column or row mapping")
     if (item$by_row && !is.null(band$rows))
       ggchord_stop("layout_track(): rows applies to column tracks")
-    if (length(setdiff(band$rows, unique(plot$ggchord_alignment$accver))))
+    if (length(setdiff(band$rows, unique(plot$ggchord_alignment$row_id))))
       ggchord_stop("layout_track(): unknown row ID")
     copy <- if (isTRUE(item$interval)) layer else
       ggchord_compute_track_input(layer, plot, item$source, item$reference, FALSE)
@@ -85,7 +98,7 @@ ggchord_prepare_grid_tracks <- function(plot, columns, rows) {
       resolve <- function(value, field) {
         if (!nzchar(target) && length(unlist(value)) != 1L)
           ggchord_stop("Global grid track ", field, " must be one distance")
-        ids <- if (nzchar(target)) unique(plot$ggchord_alignment$accver) else ""
+        ids <- if (nzchar(target)) unique(plot$ggchord_alignment$row_id) else ""
         as.numeric(process_sequence_param(value, ids, field, 0)[match(target, ids)])
       }
       width <- resolve(band$width, "thickness")
@@ -109,12 +122,12 @@ ggchord_project_grid_tracks <- function(plot, frame, metric, space) {
   limits <- list()
   tracks <- which(vapply(plot$layers, function(layer)
     identical(layer$ggchord_type, "track"), logical(1)))
-  rows <- unique(plot$ggchord_alignment$accver)
+  rows <- unique(plot$ggchord_alignment$row_id)
   block_starts <- seq.int(1L, length(domain$columns), by = domain$width)
-  instances <- expand.grid(accver = rows, col = domain$columns[block_starts],
+  instances <- expand.grid(seq_id = rows, column = domain$columns[block_starts],
     stringsAsFactors = FALSE)
   instances$instance_id <- instances$key <-
-    ggchord_grid_addresses(domain, instances$accver, instances$col)$instance
+    ggchord_grid_addresses(domain, instances$seq_id, instances$column)$instance
   for (index in tracks) {
     layer <- ggchord_bind_visual_mapping(plot$layers[[index]], plot)
     params <- layer$ggchord_params
@@ -140,7 +153,7 @@ ggchord_project_grid_tracks <- function(plot, frame, metric, space) {
         count <- min(domain$width, length(domain$columns) - first + 1L)
         if (horizontal) {
           edge <- if (nzchar(placement$row)) {
-            row_labels$y[match(placement$row, row_labels$accver)] +
+            row_labels$y[match(placement$row, row_labels$row_id)] +
               if (positive) .5 + space$pair * metric[2L] else -.5
           } else if (positive) {
             frame$content_top[block] - space$logo * metric[2L] - space$top * metric[2L]
@@ -152,7 +165,7 @@ ggchord_project_grid_tracks <- function(plot, frame, metric, space) {
           edge <- if (positive) count + .5 else .5
           length_along <- length(domain$rows)
           offset <- 0
-          positions <- row_labels$y[match(domain$rows, row_labels$accver)]
+          positions <- row_labels$y[match(domain$rows, row_labels$row_id)]
           along <- function(pos) {
             stats::approx(c(0, seq_along(positions) - .5, length(positions)),
               c(positions[1L] + .5, positions, tail(positions, 1L) - .5), pos)$y
@@ -193,7 +206,7 @@ ggchord_project_grid_tracks <- function(plot, frame, metric, space) {
             local[[field]] <- local[[field]] - offset - .5
         }
         if (!interval && nrow(local)) {
-          reference <- local$accver[1L]
+          reference <- local$seq_id[1L]
           layout <- list(collinear = TRUE,
             sequence_reference = list(lens = setNames(length_along, reference)))
           geometry_params <- params
@@ -208,7 +221,7 @@ ggchord_project_grid_tracks <- function(plot, frame, metric, space) {
             parts[[length(parts) + 1L]] <- geometry
           }
         }
-        instance <- unique(frame$blocks$instance[frame$blocks$accver == placement$row &
+        instance <- unique(frame$blocks$instance[frame$blocks$row_id == placement$row &
           frame$blocks$block == block])
         if (!interval && isTRUE(scale$ggchord_track_axis) && any(c(placement$row, instance) %in% chosen)) {
           axis_scale <- scale

@@ -162,14 +162,24 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
   source_line <- which(nzchar(trimws(content)))
   if (!is.null(dots$skip)) source_line <- source_line[source_line > dots$skip]
   if (!is.null(dots$nrows) && dots$nrows >= 0) source_line <- head(source_line, dots$nrows)
-  if (!length(source_line)) ggchord_stop("read_blast(): no data rows parsed from ", file)
-  widths <- lengths(strsplit(paste0(content[source_line], "\t"), "\t", fixed = TRUE))
-  if (length(unique(widths)) != 1L) ggchord_stop(
-    "read_blast(): inconsistent field counts in ", file, " at source lines ",
-    paste(source_line[widths != widths[1L]], collapse = ", "))
   std12 <- c("qaccver", "saccver", "pident", "length", "mismatch", "gapopen",
              "qstart", "qend", "sstart", "send", "evalue", "bitscore")
   ext17 <- c(std12, "qcovs", "qlen", "slen", "sstrand", "stitle")
+  empty <- !length(source_line)
+  if (empty) {
+    zero_hits <- any(grepl("^#\\s*0 hits found\\s*$", lines, perl = TRUE))
+    fields <- col_names %||% header_names
+    if (is.null(fields) && (format == "outfmt6" || (format != "custom" && zero_hits)))
+      fields <- std12
+    if (is.null(fields)) ggchord_stop("read_blast(): no data rows or declared fields in ", file)
+    widths <- length(fields)
+    col_names <- fields
+  } else {
+    widths <- lengths(strsplit(paste0(content[source_line], "\t"), "\t", fixed = TRUE))
+    if (length(unique(widths)) != 1L) ggchord_stop(
+      "read_blast(): inconsistent field counts in ", file, " at source lines ",
+      paste(source_line[widths != widths[1L]], collapse = ", "))
+  }
   classes <- dots$colClasses %||% "character"
   if (!is.null(names(classes))) {
     fields <- col_names %||% header_names %||% switch(as.character(widths[1L]),
@@ -187,11 +197,12 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
   dots$colClasses <- NULL
   missing_values <- dots$na.strings %||% character()
   dots$na.strings <- NULL
-  raw <- do.call(utils::read.table, c(list(
+  raw <- if (empty) as.data.frame(matrix(character(), 0L, widths)) else
+    do.call(utils::read.table, c(list(
     text = paste(lines, collapse = "\n"), sep = "\t", header = FALSE, quote = "",
     comment.char = comment, fill = FALSE,
     stringsAsFactors = FALSE, colClasses = classes, na.strings = missing_values), dots))
-  if (ncol(raw) == 0 || nrow(raw) == 0) {
+  if (ncol(raw) == 0 || (!empty && nrow(raw) == 0)) {
     ggchord_stop("read_blast(): no data rows parsed from ", file, call. = FALSE)
   }
 
@@ -236,6 +247,16 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
   if (!is.character(col_names) || anyNA(col_names) || any(!nzchar(col_names)) ||
       anyDuplicated(col_names) || ".source_line" %in% col_names)
     ggchord_stop("read_blast(): col_names must be unique nonempty names; .source_line is reserved for file provenance")
+  # The input vocabulary here is BLAST's own (-outfmt) field grammar.
+  # Translate once at the format boundary, never in a plotting layer.
+  roles <- c(qseqid = "seq_id", qaccver = "seq_id", qacc = "seq_id",
+    sseqid = "seq_id2", saccver = "seq_id2", sacc = "seq_id2",
+    qstart = "start", qend = "end", sstart = "start2", send = "end2",
+    qstrand = "strand", sstrand = "strand2", qlen = "ref_length",
+    slen = "ref_length2", pident = "identity_pct", length = "alignment_length")
+  at <- match(col_names, names(roles)); known <- !is.na(at)
+  col_names[known] <- unname(roles[at[known]])
+  if (anyDuplicated(col_names)) ggchord_stop("read_blast(): multiple input fields map to the same Link role")
   names(raw) <- col_names
   raw$.source_line <- source_line[seq_len(nrow(raw))]
 
@@ -246,9 +267,9 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
          paste(missing, collapse = ", "), call. = FALSE)
   }
 
-  num_cols <- intersect(c("pident", "length", "mismatch", "gapopen",
-                          "qstart", "qend", "sstart", "send",
-                          "evalue", "bitscore", "ppos", "qcovs", "qcovhsp", "qlen", "slen",
+  num_cols <- intersect(c("identity_pct", "alignment_length", "mismatch", "gapopen",
+                          "start", "end", "start2", "end2",
+                          "evalue", "bitscore", "ppos", "qcovs", "qcovhsp", "ref_length", "ref_length2",
                           "score", "nident", "positive", "gaps", "qframe", "sframe"),
                         col_names)
   for (nm in num_cols) {
@@ -262,6 +283,13 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
       raw[[nm]] <- converted
     }
   }
+  ggchord_conversion_ids(raw$seq_id, "read_blast()")
+  ggchord_conversion_ids(raw$seq_id2, "read_blast()")
+  ggchord_conversion_coordinates(raw, c("start", "end", "start2", "end2",
+    intersect(c("alignment_length", "ref_length", "ref_length2"), names(raw))), "read_blast()")
+  identity <- raw[["identity_pct"]]
+  if (any(!is.finite(identity) | identity < 0 | identity > 100))
+    ggchord_stop("read_blast(): identity_pct must be a finite percentage in [0, 100]")
 
   extra <- setdiff(names(raw), req)
   raw[, c(req, extra), drop = FALSE]
@@ -273,6 +301,7 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
 #' custom table. Retain the original alignment column count and source
 #' identity, and preserve direction separately from ordered endpoints.
 #' Standard BLAST output does not declare complete reference lengths.
+#' Files reporting zero hits return a typed empty table.
 #'
 #' @param file Local BLAST table paths.
 #' @param format `"auto"`, `"outfmt6"`, `"outfmt7"`, or `"custom"`.
@@ -288,14 +317,14 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
 #' unlink(f)
 read_blast <- function(file, format = "auto", col_names = NULL,
                        comment = "#", source_file = FALSE) {
-  ggchord_local_console_errors()
+
   format <- ggchord_match_arg(format, c("auto", "outfmt6", "outfmt7", "custom"))
   paths <- ggchord_resolve_files(file, NULL, "read_blast")
   out <- lapply(paths, function(f) {
     data <- read_blast_single(f, format = format, col_names = col_names,
                               comment = comment)
     if (all(ggchord_ribbon_required_columns() %in% names(data))) {
-      for (field in intersect(c("qstrand", "sstrand"), names(data))) {
+      for (field in intersect(c("strand", "strand2"), names(data))) {
         original <- as.character(data[[field]])
         text <- tolower(trimws(original))
         named <- text %in% c("plus", "minus")
@@ -354,10 +383,16 @@ read_gff3_single <- function(file, feature_types = "CDS",
   raw$end <- suppressWarnings(as.numeric(raw$end))
   for (column in c("score", "phase")) raw[[column]] <- utils::type.convert(
     raw[[column]], as.is = TRUE, na.strings = character())
-  if (anyNA(raw$start) || anyNA(raw$end)) {
-    warning("read_gff3(): some start/end values could not be parsed as numbers",
-            call. = FALSE)
-  }
+  invalid <- !is.finite(raw$start) | !is.finite(raw$end) |
+    raw$start < 1 | raw$start > raw$end | raw$end > 2^53 - 1 |
+    raw$start != floor(raw$start) | raw$end != floor(raw$end)
+  if (any(invalid))
+    ggchord_stop("read_gff3(): invalid one-based closed interval in ", file,
+      " at line ", raw$.source_line[which(invalid)[1L]])
+  invalid <- !raw$strand %in% c("+", "-", ".", "?")
+  if (any(invalid))
+    ggchord_stop("read_gff3(): invalid strand in ", file,
+      " at line ", raw$.source_line[which(invalid)[1L]])
 
   sub <- if (is.null(feature_types)) raw else raw[raw$type %in% feature_types, , drop = FALSE]
   if (nrow(sub) == 0) {
@@ -390,7 +425,7 @@ read_gff3_single <- function(file, feature_types = "CDS",
   }, character(1), USE.NAMES = FALSE)
 
   out <- data.frame(
-    accver = sub$seqid,
+    seq_id = sub$seqid,
     start = sub$start,
     end = sub$end,
     strand = sub$strand,
@@ -443,7 +478,7 @@ read_gff3_single <- function(file, feature_types = "CDS",
 read_gff3 <- function(file, feature_types = NULL,
                       label_from = c("product", "Name", "gene", "ID"),
                       unstranded = "keep", source_file = FALSE) {
-  ggchord_local_console_errors()
+
   unstranded <- ggchord_match_arg(unstranded, c("keep", "drop"))
   paths <- ggchord_resolve_files(file, NULL, "read_gff3")
   out <- lapply(seq_along(paths), function(i) {
@@ -528,7 +563,7 @@ read_fasta_lengths_single <- function(file, header_delim = NULL, keep_sequence =
   index <- collect("index")
   lens <- numeric(record)
   if (length(index)) lens[unique(index)] <- rowsum(collect("length"), index, reorder = FALSE)[, 1L]
-  out <- data.frame(accver = collect("ids"), length = lens, source_title = collect("title"),
+  out <- data.frame(seq_id = collect("ids"), length = lens, source_title = collect("title"),
     .source_line = collect("line"))
   if (keep_sequence) {
     sequence <- character(record)
@@ -547,36 +582,36 @@ read_fasta_lengths_single <- function(file, header_delim = NULL, keep_sequence =
 #' record originated.
 #'
 #' @param file Local FASTA paths.
-#' @param sequence_unit Explicit `"bp"` or `"aa"` coordinate unit.
+#' @param seq_unit Explicit `"bp"` or `"aa"` coordinate unit.
 #' @param header_delim Optional literal identifier separator. The default
 #'   uses the first whitespace-separated token.
 #' @param keep_sequence Include original ungapped characters.
 #' @param source_file Whether to include row-level source paths.
-#' @return A reference data frame with accver, length and sequence_unit, and
+#' @return A reference data frame with seq_id, length and seq_unit, and
 #'   optional sequence. Headers and file provenance are retained.
 #' @export
 #' @examples
 #' f <- tempfile(fileext=".fa")
 #' writeLines(c(">A", "ACGTACGT"), f)
-#' ref <- read_fasta_lengths(f, sequence_unit="bp", keep_sequence=TRUE)
+#' ref <- read_fasta_lengths(f, seq_unit="bp", keep_sequence=TRUE)
 #' unlink(f)
-read_fasta_lengths <- function(file, sequence_unit, header_delim = NULL,
+read_fasta_lengths <- function(file, seq_unit, header_delim = NULL,
                                keep_sequence = FALSE, source_file = FALSE) {
-  ggchord_local_console_errors()
+
   if (!is.logical(keep_sequence) || length(keep_sequence) != 1L || is.na(keep_sequence))
     ggchord_stop("read_fasta_lengths(): keep_sequence must be TRUE or FALSE")
-  if (missing(sequence_unit) || is.null(sequence_unit))
-    ggchord_stop("read_fasta_lengths(): declare sequence_unit as 'bp' or 'aa'")
-  sequence_unit <- ggchord_match_arg(sequence_unit, c("bp", "aa"))
+  if (missing(seq_unit) || is.null(seq_unit))
+    ggchord_stop("read_fasta_lengths(): declare seq_unit as 'bp' or 'aa'")
+  seq_unit <- ggchord_match_arg(seq_unit, c("bp", "aa"))
 
   paths <- ggchord_resolve_files(file, NULL, "read_fasta_lengths")
   out <- lapply(paths, function(f) {
     data <- read_fasta_lengths_single(f, header_delim = header_delim, keep_sequence = keep_sequence)
-    data$sequence_unit <- sequence_unit
+    data$seq_unit <- seq_unit
     ggchord_add_source_file(data, f, source_file)
   })
   res <- ggchord_rbind_fill(out)
-  if (anyDuplicated(res$accver)) ggchord_stop("read_fasta_lengths(): duplicate reference IDs")
+  if (anyDuplicated(res$seq_id)) ggchord_stop("read_fasta_lengths(): duplicate reference IDs")
   if (any(res$length < 1)) ggchord_stop("read_fasta_lengths(): empty records are not complete references")
   ggchord_format_import(res, paths, "FASTA", vapply(out, nrow, integer(1)),
     "sequence-lengths")

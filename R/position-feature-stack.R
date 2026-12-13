@@ -10,8 +10,8 @@ ggchord_circular_axis_inner_limit <- function(limit, ticks, plot, units_per_mm) 
       if (major) "ggchord.axis.ticks" else "ggchord.axis.minor.ticks")
     if (!inherits(element, "element_line")) next
     at <- ticks$is_major == major
-    reach <- tapply(tick_radius[at] - (element@linewidth %||% 0) * units_per_mm / 2,
-      ticks$accver[at], min)
+    reach <- tapply(tick_radius[at] - (element$linewidth %||% 0) * units_per_mm / 2,
+      ticks$seq_id[at], min)
     limit[names(reach)] <- pmin(limit[names(reach)], reach)
   }
   if (!inherits(ggchord_theme_element(plot, "ggchord.axis.text"), "element_text"))
@@ -45,11 +45,11 @@ ggchord_circular_axis_inner_limit <- function(limit, ticks, plot, units_per_mm) 
     movable <- text$.axis_automatic_breaks[idx] %in% TRUE &
       text$.axis_allow_clearance[idx] %in% TRUE & !(text$.axis_offset_explicit[idx] %in% TRUE)
     depth[idx] <- inner
-    depth[idx[movable]] <- pmax(inner[movable], edge[text$accver[idx[movable]]] -
+    depth[idx[movable]] <- pmax(inner[movable], edge[text$seq_id[idx[movable]]] -
       .85 * units_per_mm - (outer[movable] - inner[movable]))
   }
   reach <- tapply(depth[is.finite(depth) & depth > 0],
-    text$accver[is.finite(depth) & depth > 0], min)
+    text$seq_id[is.finite(depth) & depth > 0], min)
   limit[names(reach)] <- pmin(limit[names(reach)], reach)
   limit
 }
@@ -79,7 +79,7 @@ ggchord_body_identity <- function(data, source) {
 ggchord_body_units <- function(data, layer, strategy, layout, metric) {
   caller <- paste0("Layer '", layer, "' position_", strategy)
   ggchord_validate_position_controls(data, ggchord_body_controls(strategy), caller)
-  ref <- ggchord_position_references(layout, data$accver)
+  ref <- ggchord_position_references(layout, data$seq_id)
   identity <- ggchord_body_identity(data, ref$source)
   unit <- as.character(data$position_unit %||% rep(NA_character_, nrow(data)))
   invalid <- !is.na(unit) & !nzchar(unit)
@@ -90,7 +90,7 @@ ggchord_body_units <- function(data, layer, strategy, layout, metric) {
   if (any(indistinct)) default_unit[indistinct] <- ggchord_annotation_key(
     default_unit[indistinct], (data$.biological_source_row %||% seq_len(nrow(data)))[indistinct])
   unit_id <- ifelse(is.na(unit), default_unit, ggchord_annotation_key("unit", unit))
-  key <- ggchord_annotation_key(layer, data$accver, ref$instance, unit_id)
+  key <- ggchord_annotation_key(layer, data$seq_id, ref$instance, unit_id)
   groups <- split(seq_len(nrow(data)), key)
   lapply(groups, function(rows) {
     i <- rows[1L]
@@ -115,7 +115,7 @@ ggchord_body_units <- function(data, layer, strategy, layout, metric) {
       canonical = unique(identity$key[rows]), ambiguous = any(identity$ambiguous[rows]),
       start = min(start), end = max(end), data = data[rows, , drop = FALSE],
       rows = rows, members = unique(unlist(members, use.names = FALSE)),
-      layer = layer, sid = as.character(data$accver[i]), source = ref$source[i],
+      layer = layer, sid = as.character(data$seq_id[i]), source = ref$source[i],
       instance = ref$instance[i], source_bounds = data.frame(start = start, end = end,
         strand = strand), strand = unique(strand),
       half = max(data$.feature_clearance_width[rows] %||% 0) / (2 * metric),
@@ -499,7 +499,7 @@ ggchord_body_track_bounds <- function(plot, sid, layout, metric, central) {
     gaps <- vapply(dimensions, function(x) x$gap$mm[[sid]], numeric(1))
     far <- cumsum(widths + gaps)
     if (side == "inside" && isTRUE(layout$circular)) {
-      radius <- layout$backbone_bounds$center[match(sid, layout$backbone_bounds$accver)] / metric
+      radius <- layout$backbone_bounds$center[match(sid, layout$backbone_bounds$seq_id)] / metric
       if (tail(far, 1L) >= radius - central)
         ggchord_stop("Track '", tail(names(use), 1L), "': fixed track intersects the centre or its reserved contents")
     }
@@ -644,7 +644,7 @@ ggchord_body_label_demands <- function(plot, inputs, frame, policy) {
       text_x = 0, text_y = 0)
     boxes <- ggchord_text_boxes(data, units_per_inch = 25.4)
     chosen <- target[rows[keep], , drop = FALSE]
-    lens <- unname(frame$sequence_reference$lens[chosen$accver])
+    lens <- unname(frame$sequence_reference$lens[chosen$seq_id])
     anchor <- p$anchor
     if (anchor == "auto") anchor <- if (identical(p$anchor_role, "primer")) "head" else "middle"
     positions <- ggchord_feature_label_position(chosen, lens, anchor,
@@ -934,7 +934,7 @@ ggchord_prepare_body_positions <- function(plot, cache) {
   frame$display_instances <- plot$ggchord$display_instances
   frame$complete_display_instances <- plot$ggchord$complete_display_instances
   frame$complete_reference_ids <- plot$ggchord$complete_reference_ids %||%
-    plot$ggchord$data$seq_data$accver
+    plot$ggchord$data$seq_data$seq_id
   metric <- ggchord_units_per_mm(ggchord_path_normal_axis(plot$coordinates))
   central <- list(radius_mm = 0, circle_mm = 0, boxes = data.frame())
   if (needs_geometry && isTRUE(frame$circular))
@@ -1058,7 +1058,7 @@ ggchord_body_shared_resources <- function(prepared, contexts, backbone) {
 ggchord_body_shared_projection <- function(plot, frame, units, contours, resources) {
   if (!isTRUE(frame$collinear)) return(frame)
   bend <- function(part, id) {
-    d <- data.frame(x = part$xy[, 1L], y = part$xy[, 2L], accver = unname(id))
+    d <- data.frame(x = part$xy[, 1L], y = part$xy[, 2L], seq_id = unname(id))
     if (isTRUE(frame$curved_backbone)) {
       d <- ggchord_bend_subdivide(d, frame$sequence_reference, part$closed)
       d$y <- d$y + ggchord_backbone_bend(d$x, id, frame$sequence_reference)
@@ -1079,7 +1079,7 @@ ggchord_body_shared_projection <- function(plot, frame, units, contours, resourc
     if (length(bands)) frame$track_obstacles <- ggchord_rbind_fill(lapply(bands, function(band) {
       id <- band$sid
       normal <- band$part$xy[, 2L] - frame$sequence_reference$y[[id]]
-      data.frame(accver = id, start = 1L, end = frame$sequence_reference$lens[[id]],
+      data.frame(seq_id = id, start = 1L, end = frame$sequence_reference$lens[[id]],
         normal_min = min(normal), normal_max = max(normal))
     }))
     frame$ribbon_clearance <- ggchord_backbone_clearance(plot, frame$seqs)
@@ -1106,7 +1106,7 @@ ggchord_body_shared_conflict <- function(plot, units, prepared, contexts, resour
   scale <- ggchord_annotation_metric(frame)
   project <- function(xy, id, closed) {
     if (isTRUE(frame$curved_backbone)) {
-      d <- ggchord_bend_subdivide(data.frame(x = xy[, 1L], y = xy[, 2L], accver = unname(id)),
+      d <- ggchord_bend_subdivide(data.frame(x = xy[, 1L], y = xy[, 2L], seq_id = unname(id)),
         frame$sequence_reference, closed)
       xy <- as.matrix(d[c("x", "y")])
     }
@@ -1251,7 +1251,7 @@ ggchord_resolve_body_positions <- function(plot, prepared, domains) {
     backbone_edge <- ggchord_backbone_clearance(plot, frame$seqs)
     angular <- isTRUE(frame$circular)
     axis_floor <- if (angular) ggchord_circular_axis_inner_limit(
-      setNames(visible$inner, visible$accver), frame$axis_ticks, plot, metric)
+      setNames(visible$inner, visible$seq_id), frame$axis_ticks, plot, metric)
     contexts <- lapply(frame$seqs, function(key) {
       at <- which(sid == key)
       ref <- ggchord_body_reference(frame, key, metric, ggchord_path_normal_axis(plot$coordinates))
@@ -1262,7 +1262,7 @@ ggchord_resolve_body_positions <- function(plot, prepared, domains) {
         ggchord_body_error(units[[at[which(strategies)[1L]]]],
           "plasmid positions require a circular reference path")
       edge <- if (angular) {
-        row <- visible[match(key, visible$accver), , drop = FALSE]
+        row <- visible[match(key, visible$seq_id), , drop = FALSE]
         unname(c((min(row$inner, axis_floor[[key]]) - row$center) / metric,
           (row$outer - row$center) / metric))
       } else unname(c(-backbone_edge$negative[[key]], backbone_edge$positive[[key]]))
@@ -1425,7 +1425,7 @@ ggchord_body_position_records <- function(plan, layout) {
       position_frame = unit$frame, normal_offset_mm = unit$center, tangent_offset_mm = 0,
       anchor_owner = unit$anchor_owner %||% NA_character_,
       status = "placed", reason_code = NA_character_,
-      source_anchor = list(accver = unit$source, intervals = unit$source_bounds),
+      source_anchor = list(seq_id = unit$source, intervals = unit$source_bounds),
       source_members = unit$members, display_anchor = setNames(point, c("x", "y")))
   })
   fields <- names(rows[[1L]])

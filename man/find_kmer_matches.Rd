@@ -15,7 +15,7 @@ find_kmer_matches(
 }
 \arguments{
 \item{query, subject}{Named character vectors, data frames containing
-\code{accver} and \code{sequence}, or named Biostrings DNA, RNA or AA string sets.
+\code{seq_id} and \code{sequence}, or named Biostrings DNA, RNA or AA string sets.
 Each ID must have a single sequence and origin. A data frame can specify
 \code{start}, the one-based source position of its first character. Strings
 are literal sequences. Read files first with a sequence reader.
@@ -36,7 +36,7 @@ count above this limit triggers an error before expanding the pairs.}
 }
 \value{
 A data frame in query ID, query position, subject ID, subject
-position and direction order. \code{qaccver}, \code{qpos}, \code{saccver} and \code{spos}
+position and direction order. \code{seq_id}, \code{pos}, \code{seq_id2} and \code{pos2}
 locate the one-based, lower start on each original forward reference.
 Each window ends at its start plus \code{k - 1}. Columns \code{k}, \code{direction}
 (\code{+} or \code{-}) and uppercase \code{word} in query orientation describe the
@@ -57,10 +57,10 @@ window wraps across the end of a string. Each direction is a separate
 observation, including both directions of a reverse-complement palindrome.
 }
 \examples{
-fragments <- data.frame(accver = c("A", "B"), sequence = c("ACATAC", "GTATGT"))
+fragments <- data.frame(seq_id = c("A", "B"), sequence = c("ACATAC", "GTATGT"))
 matches <- find_kmer_matches(fragments[1, ], fragments[2, ], k = 2,
   alphabet = "DNA", strand = "both", max_matches = 100)
-ggchord(data.frame(accver = fragments$accver, length = 6)) +
+ggchord(data.frame(seq_id = fragments$seq_id, length = 6)) +
   geom_dotplot_point(aes(colour = direction), data = matches) +
   layout_dotplot(x_order = "A", y_order = "B") +
   coord_dotplot()

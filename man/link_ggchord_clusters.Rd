@@ -15,13 +15,13 @@ link_ggchord_clusters(
 )
 }
 \arguments{
-\item{features}{Feature data frame with \code{feature_id}, \code{accver}, \code{start},
+\item{features}{Feature data frame with \code{feature_id}, \code{seq_id}, \code{start},
 \code{end}, and optional \code{strand}, accepted by \code{\link[=as_ggchord_feature]{as_ggchord_feature()}}.}
 
 \item{membership}{Data frame with \code{feature_id} and \code{cluster_id}. A feature
 can belong to one cluster; extra columns are retained in the report.}
 
-\item{pairs}{Data frame with explicit \code{qaccver} and \code{saccver} comparisons.}
+\item{pairs}{Data frame with explicit \code{seq_id} and \code{seq_id2} comparisons.}
 
 \item{paralogs}{How to handle multiple members per cluster and sequence:
 \code{"drop"} (default) or explicit \code{"all"}.}
@@ -55,7 +55,7 @@ Feature IDs normally identify one row. If repeated rows deliberately
 describe one discontinuous feature, \code{segment_policy = "span"} requires
 one sequence, one strand, and non-overlapping intervals. The link then
 anchors the feature's outer genomic bounds; real segments remain in the
-\code{qsegments} and \code{ssegments} list-columns. This span is a feature anchor,
+\code{segments} and \code{segments2} list-columns. This span is a feature anchor,
 never an exon-to-exon alignment, and does not remove intervening sequence.
 Nested \code{segments} fields in a single feature row are retained unchanged.
 
@@ -68,19 +68,19 @@ unknown strands retain increasing coordinates and \code{orientation_known = FALS
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
 )
 
 membership <- data.frame(feature_id=c("g1","g3"), cluster_id="cluster1")
-pairs <- data.frame(qaccver="A", saccver="B")
+pairs <- data.frame(seq_id="A", seq_id2="B")
 cluster_links <- link_ggchord_clusters(genes, membership, pairs)
 ggchord(seqs) + geom_link_ribbon(data=cluster_links)
 }

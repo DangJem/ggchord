@@ -51,12 +51,12 @@
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -70,7 +70,7 @@
 #'   width = 8, height = 5, units = "in", device = "pdf")
 export_ggchord_layout <- function(plot, layers = NULL, stages = "geometry",
     width = NULL, height = NULL, units = "in", device = NULL, dpi = 300) {
-  ggchord_local_console_errors()
+
   caller <- "export_ggchord_layout()"
   measured <- inherits(plot, "ggchord_measured_layout")
   if (!measured) ggchord_output_plot(plot, caller)
@@ -233,7 +233,7 @@ export_ggchord_layout <- function(plot, layers = NULL, stages = "geometry",
 
 ggchord_output_plot <- function(plot, caller) {
   if (!inherits(plot, c("ggchord", "ggchord_fusion")) &&
-      (!inherits(plot, "ggplot") || is.null(plot$ggchord_alignment)))
+      (!ggplot2::is_ggplot(plot) || is.null(plot$ggchord_alignment)))
     ggchord_stop(caller, ": expected ggchord, Fusion or registered character plot")
 }
 
@@ -780,10 +780,10 @@ ggchord_capture_positions <- function(entries, positions, results) {
 
 ggchord_output_geometry_metrics <- function(leaves, device_status, failure, failures) {
   row <- function(path, panel = NA_integer_, panel_status = "unavailable",
-      metric_status = "unavailable", converged = NA, passes = NA_integer_) {
+      metric_status = "unavailable", converged = NA, passes = NA_integer_, residual = NA_real_) {
     data.frame(panel_path = I(list(ggchord_fusion_path_ids(path))), PANEL = panel,
       panel_measurement = panel_status, geometry_metric_status = metric_status,
-      converged = converged, refinement_passes = passes)
+      converged = converged, refinement_passes = passes, refinement_residual = residual)
   }
   if (!is.null(failure)) return(row("", metric_status = "failed"))
   if (identical(device_status, "unavailable")) return(row(""))
@@ -801,7 +801,7 @@ ggchord_output_geometry_metrics <- function(leaves, device_status, failure, fail
         if (isTRUE(leaf$layout$character)) "measured_positions" else "measured"
       row(path, panels[i], info$status, status,
         if (passes > 0L && identical(info$status, "measured")) info$converged else NA,
-        as.integer(passes))
+        as.integer(passes), info$refinement_residual %||% NA_real_)
     }))
   })
   panel_failures <- Filter(function(x) is.null(x$layer_id), failures)
@@ -853,8 +853,8 @@ ggchord_sequence_display <- function(layout) {
   span <- if (!isTRUE(layout$collinear)) abs(ref$ends[ids] - ref$starts[ids]) else
     if (all(c("axis_min", "axis_max") %in% names(tab))) tab$axis_max - tab$axis_min else
       tab$xmax - tab$xmin
-  data.frame(accver = ids, source_length = length, display_length = unname(span),
+  data.frame(seq_id = ids, source_length = length, display_length = unname(span),
     display_scale_factor = unname(span / length), length_mode = layout$length_mode %||% "proportional",
-    sequence_unit = layout$sequence_unit %||% "bp",
+    seq_unit = layout$seq_unit %||% "bp",
     display_unit = if (isTRUE(layout$collinear)) "layout" else "radian")
 }

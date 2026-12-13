@@ -21,8 +21,8 @@
 #'   and the perimeter for generic views. Explicit layer arrangements win.
 #' @return An annotation policy for addition to a ggchord view.
 #' @examples
-#' seqs <- data.frame(accver = "A", length = 1000, topology = "circular")
-#' genes <- data.frame(accver = "A", start = c(160, 205), end = c(175, 220),
+#' seqs <- data.frame(seq_id = "A", length = 1000, topology = "circular")
+#' genes <- data.frame(seq_id = "A", start = c(160, 205), end = c(175, 220),
 #'   strand = "+", label = c("First", "Second"))
 #' p <- ggchord(seqs) +
 #'   geom_seq() +

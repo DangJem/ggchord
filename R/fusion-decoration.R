@@ -29,7 +29,7 @@ ggchord_fusion_decoration <- function(x) {
 }
 
 ggchord_build_fusion <- function(x, on_error = NULL) {
-  ggchord_local_console_errors()
+
   previous <- .ggchord_render_state$composite_fusion
   .ggchord_render_state$composite_fusion <- TRUE
   on.exit(.ggchord_render_state$composite_fusion <- previous)

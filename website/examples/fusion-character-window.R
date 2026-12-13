@@ -4,24 +4,27 @@ library(ggplot2)
 library(dplyr)
 
 reference <- genome_comparison_example$sequences |>
-  filter(accver == "OQ646790.1") |>
-  select(accver, length, sequence_unit, sequence) |>
+  filter(seq_id == "OQ646790.1") |>
+  select(seq_id, length, seq_unit, sequence) |>
   mutate(alphabet = "DNA")
-# @step source data select(reference, accver, length, sequence_unit, alphabet)
+# @step source data select(reference, seq_id, length, seq_unit, alphabet)
 
 # @section overview
+observations <- as_ggchord_residues(reference, "DNA") |>
+  filter(pos >= 11014, pos <= 11021)
 overview <- ggchord(reference) +
+  geom_residue_tile(data = observations) +
   geom_seq() +
   coord_collinear() +
   scale_seq_continuous(
     breaks = c(1, 10000, 20000, 30000, 40000, 50000, reference$length),
     minor_breaks = NULL
   ) +
-  labs(title = reference$accver)
+  labs(title = reference$seq_id)
 # @step overview plot overview
 
 # @section window
-window <- data.frame(accver = reference$accver, start = 11014, end = 11021)
+window <- data.frame(seq_id = reference$seq_id, start = 11014, end = 11021)
 # @step window data window
 
 fusion_magnify_auto(

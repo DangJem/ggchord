@@ -13,7 +13,7 @@ CCTAT-GATCC
 
 {{example:alignment-gaps}}
 
-读取结果可以按具名的带空位字符行直接阅读。先截取比对，再用 `alignment_cells()` 查看窗口内的单元。打印的 `col` 仍对应该列在原比对中的编号。第 343 列的空位没有 `pos`，下一个字母才占用去掉空位后片段的第 343 个位置。[读取已比对 FASTA](../../man/read_aligned_fasta.Rd)。
+读取结果可以按具名的带空位字符行直接阅读。先截取比对，再用 `alignment_cells()` 查看窗口内的单元。打印的 `column` 仍对应该列在原比对中的编号。第 343 列的空位没有 `pos`，下一个字母才占用去掉空位后片段的第 343 个位置。[读取已比对 FASTA](../../man/read_aligned_fasta.Rd)。
 
 ## 用一条参考行比较其他序列 {#compare}
 

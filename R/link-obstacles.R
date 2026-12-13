@@ -1,6 +1,6 @@
 # Internal provider protocol. Positive normal points toward increasing track
 # radius in map_to_curve(), not necessarily away from the plot origin.
-ggchord_empty_obstacles <- function() data.frame(accver = character(), start = numeric(),
+ggchord_empty_obstacles <- function() data.frame(seq_id = character(), start = numeric(),
   end = numeric(), side = character(), normal_min = numeric(), normal_max = numeric(),
   priority = numeric(), source_layer = character())
 
@@ -34,7 +34,7 @@ ggchord_backbone_clearance <- function(plot, ids) {
     half <- if (identical(params$seq_style, "single")) 0 else
       process_sequence_param(thickness, ids, "thickness", 1) / 2
     shift <- ggchord_position_values(params$feature_position, "offset",
-      data.frame(accver = ids), plot$ggchord)
+      data.frame(seq_id = ids), plot$ggchord)
     mapping <- if (isTRUE(layer$inherit.aes)) plot$mapping else NULL
     edge <- half + ggchord_outline_half_mm(layer, mapping)
     positive[] <- pmax(positive, shift + edge)
@@ -117,7 +117,7 @@ ggchord_entity_obstacles <- function(layer, layout, input) {
   stroke_mm <- ggchord_outline_half_mm(layer)
   parts <- lapply(split(polys, polys$group), function(d) {
     row <- input[d$source_row[1], , drop = FALSE]
-    id <- as.character(row$accver)
+    id <- as.character(row$seq_id)
     ref <- refs$refs[[id]]
     # Project the actual rendered polygon, including lollipop heads and stems.
     xy <- ggchord_rotate_points(as.matrix(d[c("x", "y")]), -layout$rotation)
@@ -144,7 +144,7 @@ ggchord_entity_obstacles <- function(layer, layout, input) {
       local <- profile
       if (!is.null(local)) local[, "pos"] <- local[, "pos"] + shift
       ends <- pmin(size, pmax(0, extent + shift))
-      data.frame(accver = id, start = ends[1L], end = ends[2L],
+      data.frame(seq_id = id, start = ends[1L], end = ends[2L],
         side = if (lo >= 0) "positive" else if (hi <= 0) "negative" else "both",
         normal_min = lo, normal_max = hi, priority = 1,
         source_layer = layer$ggchord_layer_id, stroke_mm = stroke_mm,
@@ -156,7 +156,7 @@ ggchord_entity_obstacles <- function(layer, layout, input) {
 
 ggchord_obstacle_index <- function(obstacles, avoid) {
   if (identical(avoid, "none") || !NROW(obstacles)) return(list())
-  split(obstacles, obstacles$accver)
+  split(obstacles, obstacles$seq_id)
 }
 
 ggchord_ribbon_base_gap <- function(clearance, id, direction, normal_mm, gap_mm = .15) {
@@ -288,7 +288,7 @@ ggchord_collect_obstacles <- function(plot, cache) {
 ggchord_gap_profile <- function(pos, id, obstacles, avoid = "smooth", close_gap = .035) {
   out <- rep(close_gap, length(pos))
   if (avoid == "none" || is.null(obstacles) || !nrow(obstacles) || !length(pos)) return(out)
-  obs <- obstacles[obstacles$accver == id & obstacles$normal_max > 0 & obstacles$side != "negative",,drop=FALSE]
+  obs <- obstacles[obstacles$seq_id == id & obstacles$normal_max > 0 & obstacles$side != "negative",,drop=FALSE]
   if (!nrow(obs)) return(out)
   if (avoid == "uniform") {
     hit <- obs$start <= max(pos) & obs$end >= min(pos)

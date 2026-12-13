@@ -30,7 +30,7 @@ geom_feature(
 
 \item{shape}{A preset name or \code{\link[=shape_feature]{shape_feature()}} specification for the
 chosen location. Omit it to map interval
-categories with \code{aes(shape = ...)} and \code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}},
+categories with \code{aes(shape = ...)} and \code{\link[ggplot2:scale_manual]{ggplot2::scale_shape_manual()}},
 or to use the default listed below. A fixed shape takes priority over
 the mapping.}
 
@@ -70,7 +70,7 @@ Features have a dark 0.25 mm outline by default. Compact symbols use a
 finer outline unless a linewidth is set or mapped.
 }
 \details{
-Intervals use \code{accver} and one-based inclusive \code{start} and \code{end}.
+Intervals use \code{seq_id} and one-based inclusive \code{start} and \code{end}.
 Intervals cover complete cells, including both endpoints. Sites lie at cell centres.
 These interval shapes work in both \code{\link[=coord_collinear]{coord_collinear()}} and
 \code{\link[=coord_circular]{coord_circular()}}:
@@ -103,9 +103,9 @@ A short interval uses the shape selected for its layer or mapped group.
 A band or arrow can appear as a fine stroke when its displayed extent
 is narrower than one output pixel. Choose \code{shape = "point"} to draw
 a circle at the interval midpoint, or assign \code{"point"} to a group with
-\code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}. The source interval retains its endpoints.
+\code{\link[ggplot2:scale_manual]{ggplot2::scale_shape_manual()}}. The source interval retains its endpoints.
 
-Sites use \code{accver} and one-based \code{pos}. Their shapes are \code{"tick"} (the
+Sites use \code{seq_id} and one-based \code{pos}. Their shapes are \code{"tick"} (the
 default), \code{"point"}, \code{"diamond"}, \code{"lollipop"} and \code{"block"}. A lollipop
 uses the visible midpoint for an interval and \code{pos} for a site. See
 \code{\link[=geom_site]{geom_site()}} for the size and placement of site symbols.
@@ -130,12 +130,12 @@ the interval and 1.6 times that thickness across it.
 library(ggplot2)
 
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
@@ -153,7 +153,7 @@ ggchord(seqs) +
   scale_fill_manual(values = gene_colours) +
   coord_collinear()
 
-sites <- data.frame(accver = "A", pos = 300, site_id = "s1", label = "Site 1")
+sites <- data.frame(seq_id = "A", pos = 300, site_id = "s1", label = "Site 1")
 ggchord(seqs) + geom_seq() +
   geom_feature(data = sites, shape = "lollipop", id = "sites") +
   geom_feature_label(aes(label = label), anchor_layer = "sites",
@@ -168,10 +168,10 @@ interval_shapes <- c(
 shape_numbers <- sprintf("\%02d", seq_along(interval_shapes))
 
 shape_reference <- data.frame(
-  accver = "demo", length = 2650L, sequence_unit = "bp", topology = "circular"
+  seq_id = "demo", length = 2650L, seq_unit = "bp", topology = "circular"
 )
 shape_intervals <- data.frame(
-  accver = "demo",
+  seq_id = "demo",
   start = seq(45L, by = 240L, length.out = length(interval_shapes)),
   strand = "+",
   label = shape_numbers,

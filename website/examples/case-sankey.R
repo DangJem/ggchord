@@ -7,7 +7,7 @@ library(scales)
 comparison <- flagship_comparison_example$sankey
 # Stable entity keys let the selected names follow their own CDS arrows.
 genes <- comparison$features |>
-  mutate(feature_id = paste(accver, start, end, strand, sep = "/"))
+  mutate(feature_id = paste(seq_id, start, end, strand, sep = "/"))
 # @step routes-count data c(adjacent = nrow(comparison$adjacent_links), crossing = nrow(comparison$cross_links))
 # @section palette
 sequence_colours <- c(
@@ -18,11 +18,11 @@ strand_colours <- c("+" = "#CE1536", "-" = "#346B9D", "." = "#8291A6")
 
 overview <- ggchord(comparison$seq_data) +
 # @section drawing
-  geom_link_ribbon(aes(fill = pident), data = comparison$adjacent_links, avoid = "smooth",
+  geom_link_ribbon(aes(fill = identity_pct), data = comparison$adjacent_links, avoid = "smooth",
     alpha = 0.50) +
-  geom_link_ribbon(aes(fill = pident), data = comparison$cross_links, avoid = "smooth",
+  geom_link_ribbon(aes(fill = identity_pct), data = comparison$cross_links, avoid = "smooth",
     alpha = 0.33, colour = "#547568", linewidth = 0.28) +
-  geom_seq_arrow(aes(colour = accver), linewidth = 1.1) +
+  geom_seq_arrow(aes(colour = seq_id), linewidth = 1.1) +
 # @section detail
   geom_gene(
     aes(fill = strand, position_offset = case_when(
@@ -47,7 +47,7 @@ overview <- ggchord(comparison$seq_data) +
 # Each display column points its CDS names away from the ribbons.
 # @section labels
 column_labels <- lapply(c("left", "right"), function(column) {
-  rows <- genes |> mutate(instance_id = paste(column, accver, sep = ":"))
+  rows <- genes |> mutate(instance_id = paste(column, seq_id, sep = ":"))
   geom_gene_label(aes(label = anno), data = rows, anchor_layer = "genes", anchor = "tail",
     hjust = if (column == "left") 1 else 0, size = 3.25,
     segment_colour = "#767A73", segment_linewidth = 0.18,
@@ -59,8 +59,8 @@ column_labels <- lapply(c("left", "right"), function(column) {
 sequence_labels <- function(size = 3.9) {
   lapply(c("left", "right"), function(column) {
     left <- column == "left"
-    rows <- comparison$seq_data |> mutate(instance_id = paste(column, accver, sep = ":"))
-    geom_seq_label(aes(label = accver), data = rows, anchor = "start",
+    rows <- comparison$seq_data |> mutate(instance_id = paste(column, seq_id, sep = ":"))
+    geom_seq_label(aes(label = seq_id), data = rows, anchor = "start",
       hjust = if (left) 1 else 0, vjust = 0,
       label_layout = layout_label_fixed(orientation = "horizontal", along = -2.5,
         side = if (left) "negative" else "positive", offset = 1.5), size = size)

@@ -55,13 +55,13 @@ ggchord_layout_ribbon_step <- function(
 
     # Pre-extract columns for faster iteration and validation.
     n_ribbons <- nrow(ribbon_data)
-    rib_q <- ribbon_data$qaccver
-    rib_s <- ribbon_data$saccver
-    rib_qstart <- ribbon_data$qstart
-    rib_qend <- ribbon_data$qend
-    rib_sstart <- ribbon_data$sstart
-    rib_send <- ribbon_data$send
-    rib_pident <- ribbon_data$pident %||% rep(NA_real_, nrow(ribbon_data))
+    rib_q <- ribbon_data$seq_id
+    rib_s <- ribbon_data$seq_id2
+    rib_qstart <- ribbon_data$start
+    rib_qend <- ribbon_data$end
+    rib_sstart <- ribbon_data$start2
+    rib_send <- ribbon_data$end2
+    rib_pident <- ribbon_data$identity_pct %||% rep(NA_real_, nrow(ribbon_data))
 
     valid <- rib_q %in% seqs & rib_s %in% seqs
     valid_idx <- which(valid)
@@ -244,7 +244,7 @@ ggchord_layout_ribbon_step <- function(
       dir_val <- ribbon_data$.ggchord_relative_direction[i]
       ribbon_dir_vec[j] <- dir_val
 
-      if (ribbon_color_scheme == "pident") {
+      if (ribbon_color_scheme == "identity_pct") {
         ribbon_pident[j] <- rib_pident[i]
       } else if (ribbon_color_scheme == "value") {
         ribbon_value[j] <- as.numeric(ribbon_data[[ribbon_color_by]][i])
@@ -294,12 +294,12 @@ ggchord_layout_ribbon_step <- function(
       q_gap_vals <- rep(ribbon_q_gap, times = polygon_sizes)
       s_gap_vals <- rep(ribbon_s_gap, times = polygon_sizes)
 
-      if (ribbon_color_scheme == "pident") {
+      if (ribbon_color_scheme == "identity_pct") {
         if (front_fallbacks > 0L) warning(sprintf("Smooth avoidance used uniform fallback at %d endpoint(s)",
     front_fallbacks), call. = FALSE)
     ribbon_polys <- data.frame(
           x = m[, 1], y = m[, 2],
-          pident = rep(ribbon_pident, times = polygon_sizes),
+          identity_pct = rep(ribbon_pident, times = polygon_sizes),
           group = group_vals,
           source_row = source_row_vals,
           alpha = alpha_vals,

@@ -13,15 +13,15 @@
 #'   the plot, its inputs, the font settings or the target device.
 #' @export
 #' @examples
-#' seqs <- data.frame(accver = "A", length = 1000)
+#' seqs <- data.frame(seq_id = "A", length = 1000)
 #' p <- ggchord(seqs) + geom_seq() + coord_collinear()
 #' measured <- measure_ggchord_layout(p, width = 6, height = 4, device = "pdf")
 #' diagnose_ggchord(measured)
-#' map_ggchord_position(measured, data.frame(source_accver = "A", source_position = 100))
+#' map_ggchord_position(measured, data.frame(source_seq_id = "A", source_position = 100))
 #' export_ggchord_layout(measured, stages = "geometry")
 measure_ggchord_layout <- function(plot, width, height, units = "in",
     device = NULL, dpi = 300) {
-  ggchord_local_console_errors()
+
   caller <- "measure_ggchord_layout()"
   ggchord_output_plot(plot, caller)
   request <- ggchord_output_request(width, height, units, device, dpi, caller)

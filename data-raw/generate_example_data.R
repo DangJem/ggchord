@@ -11,8 +11,6 @@ raw_genes <- utils::read.delim(
   "examples/gene_track.tsv", stringsAsFactors = FALSE, check.names = FALSE
 )
 
-names(seq_data_example)[names(seq_data_example) == "seq_id"] <- "accver"
-names(raw_genes)[names(raw_genes) == "seq_id"] <- "accver"
 
 # Choose a small, readable set that spans each complete sequence. Informative
 # annotations receive a modest preference over repeated "hypothetical
@@ -20,9 +18,9 @@ names(raw_genes)[names(raw_genes) == "seq_id"] <- "accver"
 select_demo_genes <- function(data, sequence_data, n_per_sequence = 8L) {
   selected <- vector("list", nrow(sequence_data))
   for (i in seq_len(nrow(sequence_data))) {
-    sid <- sequence_data$accver[i]
+    sid <- sequence_data$seq_id[i]
     sequence_length <- sequence_data$length[i]
-    candidates <- data[data$accver == sid, , drop = FALSE]
+    candidates <- data[data$seq_id == sid, , drop = FALSE]
     candidates$.source_order <- seq_len(nrow(candidates))
     candidates$.midpoint <- (candidates$start + candidates$end) / 2
     candidates$.feature_length <- abs(candidates$end - candidates$start) + 1
@@ -46,7 +44,7 @@ select_demo_genes <- function(data, sequence_data, n_per_sequence = 8L) {
     }
 
     demo <- candidates[chosen, c(
-      "accver", "start", "end", "strand", "anno"
+      "seq_id", "start", "end", "strand", "anno"
     ), drop = FALSE]
     demo <- demo[order(demo$start, demo$end), , drop = FALSE]
     demo$source_strand <- demo$strand
@@ -76,11 +74,11 @@ raw_ribbons <- read_blast(blast_files, format = "outfmt7")
 # farthest-point sampling retains long, high-identity alignments distributed
 # across both sequences instead of several nearly coincident short ribbons.
 select_demo_ribbons <- function(data, max_per_pair = 3L) {
-  data <- data[data$length >= 300, , drop = FALSE]
+  data <- data[data$alignment_length >= 300, , drop = FALSE]
   data$.source_order <- seq_len(nrow(data))
   data$.pair <- paste(
-    pmin(data$qaccver, data$saccver),
-    pmax(data$qaccver, data$saccver),
+    pmin(data$seq_id, data$seq_id2),
+    pmax(data$seq_id, data$seq_id2),
     sep = "\r"
   )
   groups <- split(seq_len(nrow(data)), data$.pair, drop = TRUE)
@@ -91,12 +89,12 @@ select_demo_ribbons <- function(data, max_per_pair = 3L) {
       selected <- c(selected, rows)
       next
     }
-    qmid <- (data$qstart[rows] + data$qend[rows]) / 2 / data$qlen[rows]
-    smid <- (data$sstart[rows] + data$send[rows]) / 2 / data$slen[rows]
-    length_score <- log1p(data$length[rows])
+    qmid <- (data$start[rows] + data$end[rows]) / 2 / data$ref_length[rows]
+    smid <- (data$start2[rows] + data$end2[rows]) / 2 / data$ref_length2[rows]
+    length_score <- log1p(data$alignment_length[rows])
     length_score <- (length_score - min(length_score)) /
       max(diff(range(length_score)), 1)
-    identity_score <- data$pident[rows] / 100
+    identity_score <- data$identity_pct[rows] / 100
     utility <- 0.12 * length_score + 0.03 * identity_score
     chosen <- which.max(utility)
 
@@ -176,7 +174,7 @@ if (anyDuplicated(plasmid_object_names)) {
 make_plasmid_object <- function(key) {
   record <- plasmids[[key]]
   data.frame(
-    accver = key,
+    seq_id = key,
     label = key,
     length = nchar(record$sequence),
     sequence = record$sequence,

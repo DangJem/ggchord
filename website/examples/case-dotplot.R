@@ -10,8 +10,8 @@ matches <- find_kmer_matches(
 )
 bin_width <- 1000L
 bins <- matches |>
-  count(qaccver, saccver, qbin = (qpos - 1) %/% bin_width,
-    sbin = (spos - 1) %/% bin_width, name = "starts") |>
+  count(seq_id, seq_id2, qbin = (pos - 1) %/% bin_width,
+    sbin = (pos2 - 1) %/% bin_width, name = "starts") |>
   mutate(density = cut(starts, c(0, 5, 10, 20, 50, Inf),
     labels = c("1–5", "6–10", "11–20", "21–50", "51+")))
 
@@ -20,13 +20,13 @@ first <- c(1, head(cumsum(sequences$length + observed$axis_gap), -1) + 1)
 last <- first + sequences$length - 1
 centres <- (first + last) / 2
 bin_centre <- function(id, bin) {
-  index <- match(id, sequences$accver)
+  index <- match(id, sequences$seq_id)
   left <- first[index] + bin * bin_width
   right <- pmin(left + bin_width - 1, last[index])
   (left + right) / 2
 }
 density_marks <- bins |>
-  mutate(x = bin_centre(qaccver, qbin), y = bin_centre(saccver, sbin))
+  mutate(x = bin_centre(seq_id, qbin), y = bin_centre(seq_id2, sbin))
 position_breaks <- as.vector(rbind(first, last))
 position_labels <- as.vector(rbind("1", scales::label_comma()(sequences$length)))
 
@@ -36,7 +36,7 @@ matrix_plot <- function(point_size) ggchord(sequences) +
 # @section drawing
   geom_point(aes(x, y, fill = density), data = density_marks, inherit.aes = FALSE,
     shape = 21, stroke = 0, size = point_size, alpha = 0.88) +
-  geom_dotplot_segment(aes(colour = pident, linewidth = length),
+  geom_dotplot_segment(aes(colour = identity_pct, linewidth = alignment_length),
     data = observed$links, alpha = 0.95) +
 # @section detail
   scale_fill_manual("Pairs per 1 kb × 1 kb bin", values = c(
@@ -58,7 +58,7 @@ matrix_plot <- function(point_size) ggchord(sequences) +
     guide = guide_legend(nrow = 1, order = 2, override.aes = list(colour = "#465F58"),
       theme = theme(legend.key.width = grid::unit(12, "mm")))
   ) +
-  layout_dotplot(x_order = sequences$accver, y_order = sequences$accver,
+  layout_dotplot(x_order = sequences$seq_id, y_order = sequences$seq_id,
     x_gap = observed$axis_gap, y_gap = observed$axis_gap) +
   coord_dotplot() +
   theme_ggchord_publication(base_size = 12) +
@@ -78,12 +78,12 @@ matrix_plot <- function(point_size) ggchord(sequences) +
 # @section labels
 overview <- matrix_plot(point_size = 0.83)
 counts <- observed$cell_labels
-# @step pair-count data subset(counts, qaccver %in% c("MT108731.1", "MT118296.1") & saccver %in% c("MT108731.1", "MT118296.1"), select = c(qaccver, saccver, dots, HSP))
+# @step pair-count data subset(counts, seq_id %in% c("MT108731.1", "MT118296.1") & seq_id2 %in% c("MT108731.1", "MT118296.1"), select = c(seq_id, seq_id2, dots, HSP))
 overview +
   scale_x_continuous("Query position (bp)", breaks = position_breaks, labels = position_labels,
     guide = guide_axis(n.dodge = 2),
-    sec.axis = dup_axis(name = NULL, breaks = centres, labels = sequences$accver)) +
-  scale_y_continuous("Subject sequence", breaks = centres, labels = sequences$accver,
+    sec.axis = dup_axis(name = NULL, breaks = centres, labels = sequences$seq_id)) +
+  scale_y_continuous("Subject sequence", breaks = centres, labels = sequences$seq_id,
     sec.axis = dup_axis(name = "Subject position (bp)", breaks = position_breaks,
       labels = position_labels, guide = guide_axis(check.overlap = TRUE))) +
   geom_label(aes(x = x, y = y, label = scales::comma(dots)), data = counts,

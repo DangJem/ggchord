@@ -2,7 +2,8 @@
 # Specification: https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md
 
 ggchord_project_integer <- function(x, name, caller, minimum = 1) {
-  if (!is.numeric(x) || any(!is.finite(x)) || any(x < minimum | x != floor(x)))
+  if (!is.numeric(x) || !is.null(dim(x)) ||
+      any(!is.finite(x) | x < minimum | x > 2^53 - 1 | x != floor(x)))
     ggchord_stop(caller, ": ", name, " must contain finite integer values >= ", minimum)
   out <- as.numeric(x)
   names(out) <- names(x)
@@ -157,7 +158,7 @@ ggchord_project_intervals <- function(row, caller) {
 #' triplet map and are rejected
 #' when declared. No full protein length or identity is inferred.
 #'
-#' @param cds_data Data frame with `feature_id`, `accver`, ordered one-based
+#' @param cds_data Data frame with `feature_id`, `seq_id`, ordered one-based
 #'   inclusive `start`/`end`, `strand` (`+`/`-`) and GFF3 `phase` (0–2,
 #'   numeric or literal text as returned by [read_gff3()]). `.` remains unknown;
 #'   unknown initial phase requires explicit `codon_start` for nested CDS.
@@ -179,18 +180,18 @@ ggchord_project_intervals <- function(row, caller) {
 #' @seealso \code{\link{ggchord_data_contract}}
 #' @export
 #' @examples
-#' coding <- data.frame(feature_id="cds1", accver="A", start=1, end=9,
+#' coding <- data.frame(feature_id="cds1", seq_id="A", start=1, end=9,
 #'                      strand="+", phase=0)
 #' cds <- build_ggchord_cds(coding, genetic_code=11)
 #' cds$models
 build_ggchord_cds <- function(cds_data, genetic_code = NULL, partial = "error") {
-  ggchord_local_console_errors()
+
   caller <- "build_ggchord_cds()"
   if (identical(ggchord_sequence_unit(cds_data, caller), "aa"))
     ggchord_stop(caller, ": CDS models require genomic bp coordinates")
   partial <- ggchord_match_arg(partial, c("error", "trim"))
   if (!is.data.frame(cds_data) || !nrow(cds_data)) ggchord_stop(caller, ": cds_data must be a nonempty data.frame")
-  ggchord_require_columns(cds_data, c("feature_id", "accver", "start", "end", "strand"), caller)
+  ggchord_require_columns(cds_data, c("feature_id", "seq_id", "start", "end", "strand"), caller)
   if ("type" %in% names(cds_data) && (anyNA(cds_data$type) || any(cds_data$type != "CDS")))
     ggchord_stop(caller, ": select CDS rows explicitly; noncoding feature envelopes are not coding models")
   if (anyNA(cds_data$strand) || any(!cds_data$strand %in% c("+", "-")))
@@ -201,7 +202,7 @@ build_ggchord_cds <- function(cds_data, genetic_code = NULL, partial = "error") 
   data <- ggchord_project_expand_cds(cds_data, caller)
   data$strand <- as.character(data$strand)
   data$feature_id <- ggchord_conversion_ids(data$feature_id, caller)
-  data$accver <- ggchord_conversion_ids(data$accver, caller)
+  data$seq_id <- ggchord_conversion_ids(data$seq_id, caller)
   for (name in c("start", "end")) data[[name]] <- ggchord_project_integer(data[[name]], name, caller)
   data$phase <- ggchord_project_integer(data$phase, "phase", caller, 0)
   if (any(data$phase > 2) || any(data$start > data$end) || anyNA(data$strand) ||
@@ -229,7 +230,7 @@ build_ggchord_cds <- function(cds_data, genetic_code = NULL, partial = "error") 
   for (id in ids) {
     rows <- which(data$feature_id == id)
     x <- data[rows, , drop = FALSE]
-    if (length(unique(x$accver)) != 1L || length(unique(x$strand)) != 1L)
+    if (length(unique(x$seq_id)) != 1L || length(unique(x$strand)) != 1L)
       ggchord_stop(caller, ": CDS '", id, "' must have one sequence and strand")
     genomic <- order(x$start, x$end)
     if (length(rows) > 1L && any(x$start[genomic][-1L] <= head(x$end[genomic], -1L)))
@@ -276,12 +277,12 @@ build_ggchord_cds <- function(cds_data, genetic_code = NULL, partial = "error") 
     local_last <- last[keep] - before[keep] - 1
     gs <- if (x$strand[1L] == "+") x$start[keep] + local_first else x$end[keep] - local_last
     ge <- if (x$strand[1L] == "+") x$start[keep] + local_last else x$end[keep] - local_first
-    segments[[id]] <- data.frame(feature_id = id, accver = x$accver[1L], strand = x$strand[1L],
+    segments[[id]] <- data.frame(feature_id = id, seq_id = x$seq_id[1L], strand = x$strand[1L],
       segment_index = which(keep), start = gs, end = ge,
       cds_start = first[keep] - initial, cds_end = last[keep] - initial,
       phase = x$phase[keep], source_row = x$.cds_source_row[keep],
       source_segment_index = x$.cds_source_segment[keep], stringsAsFactors = FALSE)
-    summary <- data.frame(feature_id = id, accver = x$accver[1L], strand = x$strand[1L],
+    summary <- data.frame(feature_id = id, seq_id = x$seq_id[1L], strand = x$strand[1L],
       genetic_code = code, initial_phase = initial, partial5 = partial5, partial3 = partial3,
       terminal_bases = tail_bases, codon_count = (total - tail_bases) / 3,
       stringsAsFactors = FALSE)
@@ -327,7 +328,7 @@ ggchord_project_genomic <- function(segment, lower, upper) {
 #' inconsistent-strand and ambiguous codon-boundary input produce errors.
 #' `codon_boundary = "expand"` explicitly permits an inverse interval to cover
 #' partial codons and reports this expansion; it does not modify source bases.
-#' If supplied, `sequence_unit` must match `from`: `"aa"` for protein or
+#' If supplied, `seq_unit` must match `from`: `"aa"` for protein or
 #' `"bp"` for genome.
 #'
 #' @param features Domain/feature data frame with `feature_id`, `parent_id`
@@ -335,27 +336,27 @@ ggchord_project_genomic <- function(segment, lower, upper) {
 #' @param cds A map from [build_ggchord_cds()].
 #' @param from `"protein"` (default) or `"genome"`.
 #' @param codon_boundary Inverse projection policy: `"error"` or `"expand"`.
-#' @return Ordinary feature table with projected `accver`, `start`, `end`,
+#' @return Ordinary feature table with projected `seq_id`, `start`, `end`,
 #'   `strand`, `directionality`, `segments`, parent IDs, genetic-code metadata,
 #'   source coordinates and a `ggchord_projection` provenance attribute.
 #' @md
 #' @seealso \code{\link{ggchord_data_contract}}
 #' @export
 #' @examples
-#' coding <- data.frame(feature_id="cds1", accver="A", start=1, end=9, strand="+", phase=0)
+#' coding <- data.frame(feature_id="cds1", seq_id="A", start=1, end=9, strand="+", phase=0)
 #' cds <- build_ggchord_cds(coding, genetic_code=11)
 #' domain <- data.frame(feature_id="domain1", parent_id="cds1", start=2, end=3)
 #' genomic <- project_ggchord_features(domain, cds, from="protein")
 #' genomic
 project_ggchord_features <- function(features, cds, from = "protein", codon_boundary = "error") {
-  ggchord_local_console_errors()
+
   caller <- "project_ggchord_features()"
   feature_data <- features
   from <- ggchord_match_arg(from, c("protein", "genome"))
   codon_boundary <- ggchord_match_arg(codon_boundary, c("error", "expand"))
   cds <- ggchord_project_model(cds, caller)
   if (!is.data.frame(feature_data)) ggchord_stop(caller, ": feature_data must be a data.frame")
-  ggchord_check_declared_unit(feature_data[["sequence_unit"]], if (from == "protein") "aa" else "bp", caller)
+  ggchord_check_declared_unit(feature_data[["seq_unit"]], if (from == "protein") "aa" else "bp", caller)
   ggchord_require_columns(feature_data, c("feature_id", "start", "end"), caller)
   ids <- ggchord_conversion_ids(feature_data$feature_id, caller)
   parents <- ggchord_project_parent(feature_data, caller)
@@ -374,13 +375,13 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
       pieces <- ggchord_rbind_fill(lapply(seq_len(nrow(intervals)), function(j)
         ggchord_project_genomic(segment, (intervals$start[j] - 1) * 3 + 1, intervals$end[j] * 3)))
       pieces$segment_index <- seq_len(nrow(pieces))
-      accver <- model$accver; strand <- model$strand
+      seq_id <- model$seq_id; strand <- model$strand
       lower <- min(pieces$start); upper <- max(pieces$end)
     } else {
       source_model <- cds$expanded_data[cds$expanded_data$feature_id == parents[i], , drop = FALSE]
       if (original$start < min(source_model$start) || original$end > max(source_model$end))
         ggchord_stop(caller, ": genomic interval lies outside its CDS parent envelope")
-      if ("accver" %in% names(original) && (is.na(original$accver) || as.character(original$accver) != model$accver))
+      if ("seq_id" %in% names(original) && (is.na(original$seq_id) || as.character(original$seq_id) != model$seq_id))
         ggchord_stop(caller, ": genomic sequence does not match its CDS parent")
       if ("strand" %in% names(original) && !as.character(original$strand) %in% c(model$strand, ".", "*"))
         ggchord_stop(caller, ": genomic strand conflicts with its CDS parent")
@@ -412,12 +413,12 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
       pieces <- data.frame(start = unname(lower_aa), end = unname(upper_aa), segment_index = seq_along(aa_indices),
         segment_type = "standard", stringsAsFactors = FALSE)
       excluded <- sum(intervals$end - intervals$start + 1) - sum(coding$end - coding$start + 1)
-      accver <- parents[i]; strand <- "."; lower <- min(lower_aa); upper <- max(upper_aa)
+      seq_id <- parents[i]; strand <- "."; lower <- min(lower_aa); upper <- max(upper_aa)
     }
-    row <- data.frame(feature_id = ids[i], parent_id = parents[i], accver = accver,
+    row <- data.frame(feature_id = ids[i], parent_id = parents[i], seq_id = seq_id,
       start = lower, end = upper, strand = strand,
       directionality = if (strand == "+") "forward" else if (strand == "-") "reverse" else "none",
-      sequence_unit = if (from == "protein") "bp" else "aa",
+      seq_unit = if (from == "protein") "bp" else "aa",
       genetic_code = model$genetic_code, source_start = original$start, source_end = original$end,
       source_coordinate_system = if (from == "protein") "observed-protein-1-based-inclusive" else "genome-1-based-inclusive",
       source_row = i, excluded_bases = excluded, codon_expanded = expanded,
@@ -428,7 +429,7 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
     result[[i]] <- row
   }
   if (!length(result)) {
-    out <- data.frame(feature_id = character(), parent_id = character(), accver = character(),
+    out <- data.frame(feature_id = character(), parent_id = character(), seq_id = character(),
       start = numeric(), end = numeric(), strand = character(), directionality = character())
     out$parent_ids <- I(list()); out$segments <- I(list())
   } else out <- ggchord_rbind_fill(result)
@@ -445,16 +446,16 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
 #' boundary, retaining query/subject roles and genomic endpoint directions.
 #' This is a codon-coordinate correspondence, not a new nucleotide alignment.
 #' Source protein identity and length remain prefixed metadata and are never
-#' emitted as nucleotide `pident` or alignment `length`. General gapped
+#' emitted as nucleotide `identity_pct` or `alignment_length`. General gapped
 #' alignments require explicit per-column alignment information and cannot be
 #' projected by this endpoint-only helper.
-#' Any supplied `sequence_unit`, `qsequence_unit` or `ssequence_unit` must be
+#' Any supplied `seq_unit` or `seq_unit2` must be
 #' `"aa"` for the input protein coordinates.
 #'
-#' @param links Data frame with `qfeature_id`, `sfeature_id` identifying CDS
-#'   models and ordered inclusive protein `qstart`, `qend`, `sstart`, `send`.
+#' @param links Data frame with `feature_id`, `feature_id2` identifying CDS
+#'   models and ordered inclusive protein `start`, `end`, `start2`, `end2`.
 #'   Query and subject residue spans must be equal. If present, `gapopen` must
-#'   be zero and source `length` must equal this residue span.
+#'   be zero and `alignment_length` must equal this residue span.
 #' @param cds A map from [build_ggchord_cds()].
 #' @param ungapped Must explicitly be `TRUE`, confirming an ungapped residue
 #'   correspondence rather than inferring it from equal endpoint spans.
@@ -465,35 +466,37 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
 #' @seealso \code{\link{ggchord_data_contract}}
 #' @export
 #' @examples
-#' coding <- data.frame(feature_id=c("ca","cb"), accver=c("A","B"),
+#' coding <- data.frame(feature_id=c("ca","cb"), seq_id=c("A","B"),
 #'   start=c(1,10), end=c(9,18), strand=c("+","-"), phase=0)
 #' cds <- build_ggchord_cds(coding, genetic_code=11)
-#' protein_links <- data.frame(qfeature_id="ca", sfeature_id="cb",
-#'   qstart=1, qend=3, sstart=1, send=3)
+#' protein_links <- data.frame(feature_id = "ca", feature_id2 = "cb",
+#'   start=1, end=3, start2=1, end2=3)
 #' project_ggchord_links(protein_links, cds, ungapped=TRUE)
 project_ggchord_links <- function(links, cds, ungapped = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- "project_ggchord_links()"
   link_data <- links
   cds <- ggchord_project_model(cds, caller)
   if (!isTRUE(ungapped)) ggchord_stop(caller, ": set ungapped = TRUE only for a known ungapped residue correspondence")
   if (!is.data.frame(link_data)) ggchord_stop(caller, ": link_data must be a data.frame")
-  for (column in c("sequence_unit", "qsequence_unit", "ssequence_unit"))
+  for (column in c("seq_unit", "seq_unit2"))
     ggchord_check_declared_unit(link_data[[column]], "aa", caller, column)
-  required <- c("qfeature_id", "sfeature_id", "qstart", "qend", "sstart", "send")
+  required <- c("feature_id", "feature_id2", "start", "end", "start2", "end2")
   ggchord_require_columns(link_data, required, caller)
-  for (name in c("qstart", "qend", "sstart", "send")) ggchord_project_integer(link_data[[name]], name, caller)
-  qids <- ggchord_conversion_ids(link_data$qfeature_id, caller); sids <- ggchord_conversion_ids(link_data$sfeature_id, caller)
+  for (name in c("start", "end", "start2", "end2")) ggchord_project_integer(link_data[[name]], name, caller)
+  qids <- ggchord_conversion_ids(link_data$feature_id, caller)
+  sids <- ggchord_conversion_ids(link_data$feature_id2, caller)
   qi <- match(qids, cds$models$feature_id); si <- match(sids, cds$models$feature_id)
-  if (anyNA(qi) || anyNA(si)) ggchord_stop(caller, ": unknown CDS parent in qfeature_id/sfeature_id")
-  width <- link_data$qend - link_data$qstart + 1
-  if (any(width < 1 | link_data$send < link_data$sstart | width != link_data$send - link_data$sstart + 1) ||
-      any(link_data$qend > cds$models$codon_count[qi] | link_data$send > cds$models$codon_count[si]))
+  if (anyNA(qi) || anyNA(si)) ggchord_stop(caller, ": unknown CDS parent in feature_id/feature_id2")
+  width <- link_data$end - link_data$start + 1
+  if (any(width < 1 | link_data$end2 < link_data$start2 | width != link_data$end2 - link_data$start2 + 1) ||
+      any(link_data$end > cds$models$codon_count[qi] | link_data$end2 > cds$models$codon_count[si]))
     ggchord_stop(caller, ": ordered equal residue spans within observed CDS codons are required")
-  for (name in intersect(c("length", "gapopen"), names(link_data))) {
+  for (name in intersect(c("alignment_length", "gapopen"), names(link_data))) {
     values <- link_data[[name]]
     if (!is.numeric(values) || any(!is.finite(values)) ||
-        any(values != if (name == "length") width else 0)) ggchord_stop(caller, ": source ", name, " conflicts with ungapped residue spans")
+        any(values != if (name == "alignment_length") width else 0))
+      ggchord_stop(caller, ": source ", name, " conflicts with ungapped residue spans")
   }
   output <- list()
   position <- function(segment, offset) {
@@ -504,28 +507,32 @@ project_ggchord_links <- function(links, cds, ungapped = FALSE) {
   }
   for (i in seq_len(nrow(link_data))) {
     q <- cds$segments[[qids[i]]]; s <- cds$segments[[sids[i]]]
-    q0 <- (link_data$qstart[i] - 1) * 3 + 1; s0 <- (link_data$sstart[i] - 1) * 3 + 1
+    q0 <- (link_data$start[i] - 1) * 3 + 1; s0 <- (link_data$start2[i] - 1) * 3 + 1
     span <- width[i] * 3
     cuts <- sort(unique(c(0, span, q$cds_end - q0 + 1, s$cds_end - s0 + 1)))
     cuts <- cuts[cuts >= 0 & cuts <= span]
     for (j in seq_len(length(cuts) - 1L)) {
       lower <- cuts[j]; upper <- cuts[j + 1L] - 1
-      row <- data.frame(qaccver = cds$models$accver[qi[i]], saccver = cds$models$accver[si[i]],
-        qstart = position(q, q0 + lower), qend = position(q, q0 + upper),
-        sstart = position(s, s0 + lower), send = position(s, s0 + upper),
-        qfeature_id = qids[i], sfeature_id = sids[i],
-        sequence_unit = "bp",
-        qstrand = cds$models$strand[qi[i]], sstrand = cds$models$strand[si[i]],
+      row <- data.frame(seq_id = cds$models$seq_id[qi[i]], seq_id2 = cds$models$seq_id[si[i]],
+        start = position(q, q0 + lower), end = position(q, q0 + upper),
+        start2 = position(s, s0 + lower), end2 = position(s, s0 + upper),
+        feature_id = qids[i], feature_id2 = sids[i],
+        seq_unit = "bp",
+        strand = cds$models$strand[qi[i]], strand2 = cds$models$strand[si[i]],
         source_row = i, projection_piece = j, projected_bases = upper - lower + 1,
         orientation_known = TRUE, direction = if (cds$models$strand[qi[i]] == cds$models$strand[si[i]]) "same" else "reverse",
         stringsAsFactors = FALSE)
-      extras <- link_data[i, setdiff(names(link_data), c("qfeature_id", "sfeature_id")), drop = FALSE]
+      extras <- link_data[i, setdiff(names(link_data), c("feature_id", "feature_id2")), drop = FALSE]
       names(extras) <- paste0("source_", names(extras))
       output[[length(output) + 1L]] <- ggchord_conversion_append(row, extras, prefix = "source_")$data
     }
   }
   if (length(output)) out <- ggchord_rbind_fill(output) else out <- data.frame(
-    qaccver = character(), saccver = character(), qstart = numeric(), qend = numeric(), sstart = numeric(), send = numeric())
+    seq_id = character(), seq_id2 = character(), start = numeric(), end = numeric(),
+    start2 = numeric(), end2 = numeric(), feature_id = character(), feature_id2 = character(),
+    seq_unit = character(), strand = character(), strand2 = character(), source_row = integer(),
+    projection_piece = integer(), projected_bases = numeric(), orientation_known = logical(),
+    direction = character())
   rownames(out) <- NULL
   out <- ggchord_order_link_endpoints(out, caller)
   if (!"source_row" %in% names(out)) out$source_row <- integer()

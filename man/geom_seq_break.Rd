@@ -49,18 +49,18 @@ A ggplot2 layer for addition to a plot.
 Mark display breaks on reference paths
 }
 \details{
-The source is the complete reference table with \code{accver} and \code{length}. A backbone can select an authoritative subset. An explicit complete table in geom_seq() can register a reference when the plot has no global data.
+The source is the complete reference table with \code{seq_id} and \code{length}. A backbone can select an authoritative subset. An explicit complete table in geom_seq() can register a reference when the plot has no global data.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 one_seq <- seqs[1, , drop = FALSE]
 
 display_windows <- data.frame(
-  instance_id = c("A_left", "A_right"), accver = "A",
+  instance_id = c("A_left", "A_right"), seq_id = "A",
   start = c(1, 600), end = c(300, 1000), row_id = "A"
 )
 ggchord(one_seq) +

@@ -15,8 +15,8 @@ map_alignment_position(
 \arguments{
 \item{alignment}{A character table or a registered character plot.}
 
-\item{positions}{Query table with source_accver/pos or
-accver/col, according to from.}
+\item{positions}{Query table with seq_id/pos or
+row_id/column, according to from.}
 
 \item{from, to}{The input and output spaces, source or alignment.}
 
@@ -33,6 +33,6 @@ Look up exact source positions and alignment columns
 \examples{
 aln <- as_ggchord_alignment(c(A = "AC-G"), alphabet = "DNA")
 map_alignment_position(aln,
-  data.frame(accver = "A", col = 3),
+  data.frame(row_id = "A", column = 3),
   from = "alignment", to = "source")
 }

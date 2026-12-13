@@ -234,7 +234,7 @@ ggchord_normalize_restriction_patterns <- function(patterns) {
 #' Find restriction pattern matches and cleavage coordinates
 #'
 #' @param sequence DNA text, a named character vector, or a data frame with
-#' `accver` and `sequence`.
+#' `seq_id` and `sequence`.
 #' @param enzymes Optional character vector of enzyme names.
 #' @param patterns Optional custom definitions.
 #' @param circular Allow recognition and cleavage coordinates to wrap origin.
@@ -259,11 +259,11 @@ ggchord_normalize_restriction_patterns <- function(patterns) {
 #' @examples
 #' target <- c(A="ACGGAATTCGTT")
 #' found <- find_restriction_sites(target, enzymes="EcoRI", circular=FALSE)
-#' ref <- as_ggchord_seq(data.frame(accver="A", length=nchar(target)), sequence_unit="bp")
+#' ref <- as_ggchord_seq(data.frame(seq_id="A", length=nchar(target)), seq_unit="bp")
 #' ggchord(ref) + geom_restriction_site(data=found) + coord_collinear()
 find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     circular = NULL, database = NULL, methylation = "unknown") {
-  ggchord_local_console_errors()
+
   caller <- "find_restriction_sites()"
   methylation <- ggchord_match_arg(methylation, c("unknown", "none", "dam_dcm"))
   normalized <- ggchord_normalize_sequence_input(
@@ -282,7 +282,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     defs<-defs[order(match(defs$enzyme,enzymes),seq_len(nrow(defs))),,drop=FALSE]
   }
   empty_template <- function(){
-    out<-data.frame(accver=character(),match_id=character(),pattern_id=character(),pattern_source_row=integer(),enzyme=character(),preferred_enzyme=character(),is_preferred_enzyme=logical(),motif=character(),source_motif=character(),motif_length=integer(),recognition_sequence=character(),start=integer(),end=integer(),crosses_origin=logical(),strand=character(),ncuts=integer(),blunt=logical(),end_type=character(),position=numeric(),display_position=numeric(),enzyme_site_count=integer(),anchor_kind=character(),organism=character(),supplier_codes=character(),suppliers=character(),commercial=logical(),database_version=character(),source=character(),blocked_by=character(),methylation_motif=character(),sensitivity_source=character(),methylation_status=character(),display_warning=character(),stringsAsFactors=FALSE)
+    out<-data.frame(seq_id=character(),match_id=character(),pattern_id=character(),pattern_source_row=integer(),enzyme=character(),preferred_enzyme=character(),is_preferred_enzyme=logical(),motif=character(),source_motif=character(),motif_length=integer(),recognition_sequence=character(),start=integer(),end=integer(),crosses_origin=logical(),strand=character(),ncuts=integer(),blunt=logical(),end_type=character(),position=numeric(),display_position=numeric(),enzyme_site_count=integer(),anchor_kind=character(),organism=character(),supplier_codes=character(),suppliers=character(),commercial=logical(),database_version=character(),source=character(),blocked_by=character(),methylation_motif=character(),sensitivity_source=character(),methylation_status=character(),display_warning=character(),stringsAsFactors=FALSE)
     for(k in 1:4){out[[paste0("cut_offset_",k)]]<-numeric();out[[paste0("cut_",k,"_unwrapped")]]<-numeric();out[[paste0("cut_",k)]]<-numeric()};out
   }
   rows<-list();match_number<-0L
@@ -322,7 +322,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
         known_indices<-which(known);has_cut<-length(known_indices)>0L
         first_known<-if(has_cut)known_indices[1L] else NA_integer_
         position<-if(has_cut)cuts[,first_known] else starts
-        row<-data.frame(accver=rep(ids[s],count),match_id=sprintf("%s:%s:%s:%d:%06d",ids[s],defs$pattern_id[d],site_strand,starts,numbers),pattern_id=rep(defs$pattern_id[d],count),pattern_source_row=rep(defs$pattern_source_row[d],count),enzyme=rep(defs$enzyme[d],count),preferred_enzyme=rep(defs$preferred_enzyme[d],count),is_preferred_enzyme=rep(defs$is_preferred_enzyme[d],count),motif=rep(motif,count),source_motif=rep(defs$source_motif[d],count),motif_length=rep(m,count),recognition_sequence=substring(search,starts,starts+m-1L),start=starts,end=finish,crosses_origin=finish_unwrapped>len,strand=rep(site_strand,count),ncuts=rep(defs$ncuts[d],count),blunt=rep(defs$blunt[d],count),end_type=rep(end_type,count),position=position,display_position=position,anchor_kind=rep(if(has_cut)"cut" else "recognition",count),organism=rep(defs$organism[d],count),supplier_codes=rep(defs$supplier_codes[d],count),suppliers=rep(defs$suppliers[d],count),commercial=rep(defs$commercial[d],count),database_version=rep(defs$database_version[d],count),source=rep(defs$source[d],count),blocked_by=rep(defs$blocked_by[d],count),methylation_motif=rep(defs$methylation_motif[d],count),sensitivity_source=rep(defs$sensitivity_source[d],count),methylation_status=rep(defs$methylation_status[d],count),display_warning=rep(defs$display_warning[d],count),stringsAsFactors=FALSE)
+        row<-data.frame(seq_id=rep(ids[s],count),match_id=sprintf("%s:%s:%s:%d:%06d",ids[s],defs$pattern_id[d],site_strand,starts,numbers),pattern_id=rep(defs$pattern_id[d],count),pattern_source_row=rep(defs$pattern_source_row[d],count),enzyme=rep(defs$enzyme[d],count),preferred_enzyme=rep(defs$preferred_enzyme[d],count),is_preferred_enzyme=rep(defs$is_preferred_enzyme[d],count),motif=rep(motif,count),source_motif=rep(defs$source_motif[d],count),motif_length=rep(m,count),recognition_sequence=substring(search,starts,starts+m-1L),start=starts,end=finish,crosses_origin=finish_unwrapped>len,strand=rep(site_strand,count),ncuts=rep(defs$ncuts[d],count),blunt=rep(defs$blunt[d],count),end_type=rep(end_type,count),position=position,display_position=position,anchor_kind=rep(if(has_cut)"cut" else "recognition",count),organism=rep(defs$organism[d],count),supplier_codes=rep(defs$supplier_codes[d],count),suppliers=rep(defs$suppliers[d],count),commercial=rep(defs$commercial[d],count),database_version=rep(defs$database_version[d],count),source=rep(defs$source[d],count),blocked_by=rep(defs$blocked_by[d],count),methylation_motif=rep(defs$methylation_motif[d],count),sensitivity_source=rep(defs$sensitivity_source[d],count),methylation_status=rep(defs$methylation_status[d],count),display_warning=rep(defs$display_warning[d],count),stringsAsFactors=FALSE)
         for(k in 1:4){row[[paste0("cut_offset_",k)]]<-rep(as.numeric(defs[[paste0("cut_offset_",k)]][d]),count);row[[paste0("cut_",k,"_unwrapped")]]<-unwrapped[,k];row[[paste0("cut_",k)]]<-cuts[,k]}
         rows[[length(rows)+1L]]<-row
       }
@@ -330,7 +330,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
   }}
   out<-if(length(rows))ggchord_rbind_fill(rows)else empty_template();rownames(out)<-NULL
   if(nrow(out)){
-    enzyme_key<-paste(out$accver,out$enzyme,sep="\r")
+    enzyme_key<-paste(out$seq_id,out$enzyme,sep="\r")
     count_by_enzyme<-vapply(split(out$position,enzyme_key),function(x)
       length(unique(x[is.finite(x)])),integer(1L))
     out$enzyme_site_count<-unname(count_by_enzyme[enzyme_key])
@@ -349,7 +349,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
       if (is.na(profile_index)) return(NULL)
       profile <- common_db$reference_enzyme_profiles[
         profile_index, , drop = FALSE]
-      profile$accver <- ids[i]
+      profile$seq_id <- ids[i]
       profile
     })
     profile_rows <- Filter(Negate(is.null), profile_rows)
@@ -376,11 +376,11 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
         }
         blocker <- tolower(out$blocked_by[i])
         if (!blocker %in% c("dam", "dcm")) return(FALSE)
-        target <- target_by_id[[as.character(out$accver[i])]]
+        target <- target_by_id[[as.character(out$seq_id[i])]]
         len <- nchar(target)
         positions <- seq.int(out$start[i] - 6L,
           out$start[i] + out$motif_length[i] + 5L)
-        positions <- if (topology[[as.character(out$accver[i])]]) ((positions - 1L) %% len) + 1L else
+        positions <- if (topology[[as.character(out$seq_id[i])]]) ((positions - 1L) %% len) + 1L else
           positions[positions >= 1L & positions <= len]
         window <- paste0(strsplit(target, "", fixed = TRUE)[[1L]][positions],
           collapse = "")
@@ -400,7 +400,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
   out$recognition_end <- out$end
   out$cut_top <- out$cut_1
   out$cut_bottom <- out$cut_2
-  out$segments <- I(ggchord_segment_search_matches(out$start, out$end, nchar(seqs[match(out$accver, ids)])))
+  out$segments <- I(ggchord_segment_search_matches(out$start, out$end, nchar(seqs[match(out$seq_id, ids)])))
   out <- ggchord_search_annotation_table(out, "cut")
   attr(out, "reference_enzyme_profiles") <- reference_profiles
   ggchord_attach_data_report(out, "find_restriction_sites", inputs = ids,
@@ -411,7 +411,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
 ggchord_filter_restriction_profile<-function(sites,set=c("all","unique","unique_dual","six_plus","unique_6plus","commercial","reference"),enzymes=NULL,min_site_length=NULL,cuts=NULL,window=NULL,commercial_only=FALSE,parent_set=c("all","commercial_all","commercial_nonredundant")){
   if(!is.data.frame(sites))ggchord_stop("filter_restriction_sites(): sites must be a data frame")
   set<-ggchord_match_arg(set);parent_set<-ggchord_match_arg(parent_set);if(!nrow(sites))return(sites)
-  ggchord_require_columns(sites,c("accver","enzyme","motif_length","position"),"filter_restriction_sites()")
+  ggchord_require_columns(sites,c("seq_id","enzyme","motif_length","position"),"filter_restriction_sites()")
   if (set == "reference") {
     profiles <- attr(sites, "reference_enzyme_profiles")
     if (!is.data.frame(profiles) || !nrow(profiles)) {
@@ -420,17 +420,17 @@ ggchord_filter_restriction_profile<-function(sites,set=c("all","unique","unique_
         "enzyme profile is available"
       )
     }
-    missing_profiles <- setdiff(unique(as.character(sites$accver)),
-      as.character(profiles$accver))
+    missing_profiles <- setdiff(unique(as.character(sites$seq_id)),
+      as.character(profiles$seq_id))
     if (length(missing_profiles)) {
       ggchord_stop(
         "filter_restriction_sites(set = \"reference\"): no profile for ",
         paste(missing_profiles, collapse = ", ")
       )
     }
-    filtered <- lapply(unique(as.character(sites$accver)), function(id) {
-      part <- sites[as.character(sites$accver) == id, , drop = FALSE]
-      profile <- profiles[match(id, profiles$accver), , drop = FALSE]
+    filtered <- lapply(unique(as.character(sites$seq_id)), function(id) {
+      part <- sites[as.character(sites$seq_id) == id, , drop = FALSE]
+      profile <- profiles[match(id, profiles$seq_id), , drop = FALSE]
       if (profile$profile_type == "none") return(part[FALSE, , drop = FALSE])
       if (profile$profile_type == "custom") {
         return(ggchord_filter_restriction_profile(part, set = "all",
@@ -456,7 +456,7 @@ ggchord_filter_restriction_profile<-function(sites,set=c("all","unique","unique_
       attr(out,nm)<-attrs[[nm]]
     return(out)
   }
-  key<-paste(sites$accver,sites$enzyme,sep="\r")
+  key<-paste(sites$seq_id,sites$enzyme,sep="\r")
   site_count<-if("enzyme_site_count"%in%names(sites))
     as.integer(sites$enzyme_site_count) else as.integer(table(key)[key])
   keep<-rep(TRUE,nrow(sites))
@@ -497,7 +497,7 @@ ggchord_filter_restriction_profile<-function(sites,set=c("all","unique","unique_
     ggchord_require_columns(sites,c("preferred_enzyme","is_preferred_enzyme"),"filter_restriction_sites()")
     candidate<-which(keep)
     if(length(candidate)){
-      group<-paste(sites$accver[candidate],sites$preferred_enzyme[candidate],
+      group<-paste(sites$seq_id[candidate],sites$preferred_enzyme[candidate],
         sites$start[candidate],sep="\r")
       source_order<-if("pattern_source_row"%in%names(sites))
         sites$pattern_source_row[candidate] else candidate

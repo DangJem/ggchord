@@ -39,7 +39,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #' @param space Required in [coord_grid()]. Use `"column"` for original
 #'   grid column IDs or `"source"` for original sequence positions. Leave
 #'   NULL for sequence paths and Fusion composition links.
-#' @details In [coord_grid()], `qaccver` and `saccver` identify the displayed
+#' @details In [coord_grid()], `seq_id` and `seq_id2` identify the displayed
 #'   rows. A straight or curved route joins the facing cell edges on different
 #'   rows. Linked adjacent rows get a visible gap when needed. Both endpoints
 #'   must be visible in the same wrapped block. A missing cell, a filtered
@@ -53,8 +53,8 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   Sankey support curved and straight links. For a pair of positions on the
 #'   two axes of a Dotplot, use [geom_dotplot_point()].
 #' @details On a Fusion root, provide a relationship data frame and use
-#'   `qpanel_path` and `spanel_path`, `qinstance` and `sinstance`, and
-#'   `qfacet` and `sfacet` as optional endpoint roles in the data or in `aes()`.
+#'   `panel_path` and `panel_path2`, `instance_id` and `instance_id2`, and
+#'   `facet` and `facet2` as optional endpoint roles in the data or in `aes()`.
 #'   Facets are named lists of facet values. Paths can be single IDs or list
 #'   columns of character vectors. Omitted selectors must resolve uniquely.
 #'   Fusion uses identity Stat and Position, straight or curved routes, and
@@ -62,11 +62,11 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   edge of a registered character cell. Supply explicit source registration
 #'   for a Grid fragment.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Source references are `qaccver` and `saccver`. Point links consume `qpos` and `spos`. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable `qstrand` and `sstrand` or explicit relative direction when the geometry requires it.
+#' @details Source references are `seq_id` and `seq_id2`. Point links consume `pos` and `pos2`. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable `strand` and `strand2` or explicit relative direction when the geometry requires it.
 #' @examples
-#' seqs <- data.frame(accver = c("A", "B"), length = c(100, 80))
+#' seqs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
 #'
-#' points <- data.frame(qaccver = "A", qpos = 30, saccver = "B", spos = 45)
+#' points <- data.frame(seq_id = "A", pos = 30, seq_id2 = "B", pos2 = 45)
 #'
 #' ggchord(seqs) +
 #'   geom_seq_arrow() +
@@ -82,7 +82,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   coord_collinear()
 #'
 #' branches <- data.frame(
-#'   qaccver = "A", qpos = 30, saccver = "B", spos = c(15, 45, 65)
+#'   seq_id = "A", pos = 30, seq_id2 = "B", pos2 = c(15, 45, 65)
 #' )
 #'
 #' ggchord(seqs) +
@@ -91,10 +91,10 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   coord_chord()
 #'
 #' aligned <- as_ggchord_alignment(c(A = "A-CGU", B = "AGCUU"), alphabet = "RNA")
-#' source_pair <- data.frame(qaccver = "A", qpos = 1, saccver = "A", spos = 3)
-#' column_pair <- data.frame(qaccver = "B", qpos = 2, saccver = "B", spos = 5)
+#' source_pair <- data.frame(seq_id = "A", pos = 1, seq_id2 = "A", pos2 = 3)
+#' column_pair <- data.frame(seq_id = "B", pos = 2, seq_id2 = "B", pos2 = 5)
 #'
-#' ggchord(aligned) +
+#' ggchord(grid = alignment_cells(aligned)) +
 #'   geom_grid() +
 #'   geom_link_line(data = source_pair, route = "arc", space = "source",
 #'     colour = "#187B77") +
@@ -105,10 +105,10 @@ ggchord_link_route <- function(route, dots, caller) {
 #' wrapped <- as_ggchord_alignment(
 #'   c(A = "A-CGUACGUU", B = "AGCUUAG-CU"), alphabet = "RNA"
 #' )
-#' source_link <- data.frame(qaccver = "A", qpos = 3, saccver = "B", spos = 2)
-#' column_link <- data.frame(qaccver = "A", qpos = 7, saccver = "B", spos = 10)
+#' source_link <- data.frame(seq_id = "A", pos = 3, seq_id2 = "B", pos2 = 2)
+#' column_link <- data.frame(seq_id = "A", pos = 7, seq_id2 = "B", pos2 = 10)
 #'
-#' ggchord(wrapped) +
+#' ggchord(grid = alignment_cells(wrapped)) +
 #'   geom_grid() +
 #'   geom_link_line(data = source_link, route = "straight", space = "source",
 #'     colour = "#135754", linewidth = .9) +
@@ -118,20 +118,20 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   scale_fill_residue("RNA") +
 #'   coord_grid()
 #'
-#' overview <- ggchord(seqs[seqs$accver == "A", ]) +
+#' overview <- ggchord(seqs[seqs$seq_id == "A", ]) +
 #'   geom_seq() +
 #'   coord_collinear()
 #' mapped <- as_ggchord_alignment(
 #'   c(C = "AC-GT"), alphabet = "DNA",
-#'   source_data = data.frame(accver = "C", start = 8, strand = "+", source_length = 20)
+#'   source_data = data.frame(row_id = "C", start = 8, strand = "+", source_length = 20)
 #' )
-#' detail <- ggchord(mapped) +
+#' detail <- ggchord(grid = alignment_cells(mapped)) +
 #'   geom_grid() +
 #'   scale_fill_residue("DNA") +
 #'   coord_grid()
 #' match <- data.frame(
-#'   qaccver = "A", qpos = 30, qpanel_path = "overview",
-#'   saccver = "C", spos = 10, spanel_path = "detail"
+#'   seq_id = "A", pos = 30, panel_path = "overview",
+#'   seq_id2 = "C", pos2 = 10, panel_path2 = "detail"
 #' )
 #'
 #' areas <- data.frame(
@@ -147,7 +147,7 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", route = "curve", ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id(),
     space = NULL) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   caller <- "geom_link_line()"
   dots <- ggchord_colour_dots(list(...), caller)
@@ -184,7 +184,7 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     link_branch = if (controls$route == "shared") "query" else "none",
     link_branch_fraction = 0.15, source_stat = parameters$stat,
     grid_arc_space = if (grid_arc) space, grid_link_space = if (!grid_arc) space)
-  ggchord_capture_layer_input(layer, data, mapping, c("qaccver", "saccver", "qpos", "spos"))
+  ggchord_capture_layer_input(layer, data, mapping, c("seq_id", "seq_id2", "pos", "pos2"))
 }
 
 GeomChordLinkLine <- ggproto("GeomChordLinkLine", ggplot2::GeomPath,
@@ -244,7 +244,7 @@ ggchord_connection_offsets <- function(params, sequences, instances = NULL,
                                        complete_instances = instances,
                                        complete_sequences = sequences) {
   position <- params$feature_position
-  data <- data.frame(accver = sequences)
+  data <- data.frame(seq_id = sequences)
   layout <- list(display_instances = instances, complete_display_instances = complete_instances,
     complete_reference_ids = complete_sequences)
   resolve <- function(field) {
@@ -260,12 +260,12 @@ ggchord_interval_front <- function(start, end) {
 }
 
 ggchord_link_geometry <- function(data, params, layout) {
-  if (is.null(data)) ggchord_stop("geom_link_line(): supply data with qaccver/saccver/qpos/spos")
-  ggchord_require_columns(data, c("qaccver", "saccver", "qpos", "spos"), "geom_link_line()")
+  if (is.null(data)) ggchord_stop("geom_link_line(): supply data with seq_id/seq_id2/pos/pos2")
+  ggchord_require_columns(data, c("seq_id", "seq_id2", "pos", "pos2"), "geom_link_line()")
   ggchord_validate_position_controls(data, character(), "geom_link_line()")
   ref <- layout$sequence_reference
-  rows <- which(data$qaccver %in% names(ref$lens) & data$saccver %in% names(ref$lens))
-  for (pair in list(c("qaccver", "qpos"), c("saccver", "spos"))) {
+  rows <- which(data$seq_id %in% names(ref$lens) & data$seq_id2 %in% names(ref$lens))
+  for (pair in list(c("seq_id", "pos"), c("seq_id2", "pos2"))) {
     ids <- as.character(data[[pair[1]]][rows]); pos <- data[[pair[2]]][rows]
     if (!is.numeric(pos) || any(!is.finite(pos)) || any(pos < 1 | pos > ref$lens[ids]))
       ggchord_stop("geom_link_line(): positions must be finite and within sequence length")
@@ -286,8 +286,8 @@ ggchord_link_geometry <- function(data, params, layout) {
     }
     xy
   }
-  query <- endpoints(as.character(data$qaccver[rows]), data$qpos[rows], "query")
-  subject <- endpoints(as.character(data$saccver[rows]), data$spos[rows], "subject")
+  query <- endpoints(as.character(data$seq_id[rows]), data$pos[rows], "query")
+  subject <- endpoints(as.character(data$seq_id2[rows]), data$pos2[rows], "subject")
   out <- lapply(seq_along(rows), function(j) {
     i <- rows[j]
     q <- query[j, ]; s <- subject[j, ]
@@ -338,19 +338,19 @@ ggchord_link_body_positions <- function(layout, plot) {
     }
     display <- Map(function(vertices, q, s)
       list(query = anchor(vertices, q), subject = anchor(vertices, s)), groups, q_front, s_front)
-    q_ids <- as.character(input$qaccver[rows])
-    s_ids <- as.character(input$saccver[rows])
+    q_ids <- as.character(input$seq_id[rows])
+    s_ids <- as.character(input$seq_id2[rows])
     query <- ggchord_position_references(layout, q_ids)
     subject <- ggchord_position_references(layout, s_ids)
     source <- function(prefix, reference) {
       fields <- if (type == "link") "pos" else c("start", "end")
       values <- lapply(fields, function(field) {
-        key <- paste0(prefix, field)
+        key <- ggchord_endpoint_field(prefix, field)
         original <- input[[paste0(".source_", key)]] %||%
           input[[paste0(".window_source_", key)]] %||% input[[key]]
         original[rows]
       })
-      arguments <- c(list(accver = reference), setNames(values, fields))
+      arguments <- c(list(seq_id = reference), setNames(values, fields))
       do.call(Map, c(list(f = list), arguments))
     }
     anchors <- Map(function(q, s) list(query = q, subject = s),

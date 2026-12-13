@@ -8,7 +8,7 @@
 #' into Cartesian (x, y) coordinates and stores them in a layout list.
 #'
 #' @param seqs Vector of sequence IDs (order already processed)
-#' @param lens Named vector of sequence lengths (names = accver)
+#' @param lens Named vector of sequence lengths (names = seq_id)
 #' @param seq_labels Named vector of sequence labels
 #' @param seqRadius Named vector of sequence radii
 #' @param seq_curvature Named vector of sequence curvatures

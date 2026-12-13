@@ -9,8 +9,9 @@ as_ggchord_seq(
   columns = NULL,
   lengths = NULL,
   ids = NULL,
-  sequence_unit = NULL,
-  topology = NULL
+  seq_unit = NULL,
+  topology = NULL,
+  alphabet = NULL
 )
 }
 \arguments{
@@ -18,7 +19,7 @@ as_ggchord_seq(
 \code{Seqinfo}, \code{GRanges}, \code{GInteractions} or Biostrings sequence object.}
 
 \item{columns}{Named mapping from canonical roles to data-frame fields,
-such as \code{c(accver = "chrom", length = "size")}.}
+such as \code{c(seq_id = "chrom", length = "size")}.}
 
 \item{lengths}{Named positive integral lengths. They may fill missing
 dictionary values and must agree with known lengths.}
@@ -26,15 +27,18 @@ dictionary values and must agree with known lengths.}
 \item{ids}{Explicit reference IDs for unnamed input. Established source
 IDs retain their original identity.}
 
-\item{sequence_unit}{Native \code{"bp"} or \code{"aa"}. The input declaration takes
+\item{seq_unit}{Native \code{"bp"} or \code{"aa"}. The input declaration takes
 precedence over the documented default of \code{"bp"}. Explicit declarations
 must agree.}
 
 \item{topology}{\code{"linear"}, \code{"circular"}, or a named configuration by
 reference ID. Absent source topology defaults to linear.}
+
+\item{alphabet}{Alphabet of a named character vector or a table with \code{sequence}
+(\code{DNA}, \code{RNA} or \code{AA}). Validate letters and count complete ungapped sequences.}
 }
 \value{
-An ordinary data frame with \code{accver}, \code{length}, \code{sequence_unit},
+An ordinary data frame with \code{seq_id}, \code{length}, \code{seq_unit},
 and \code{topology}. \code{\link[=data_report]{data_report()}} records source metadata and defaults.
 }
 \description{
@@ -45,7 +49,7 @@ lengths. Observation endpoints cannot establish a full sequence length.
 }
 \examples{
 raw <- data.frame(chrom = c("A", "B"), size = c(1000, 800))
-ref <- as_ggchord_seq(raw, columns = c(accver = "chrom", length = "size"),
-                       sequence_unit = "bp")
+ref <- as_ggchord_seq(raw, columns = c(seq_id = "chrom", length = "size"),
+                       seq_unit = "bp")
 ggchord(ref) + geom_seq()
 }

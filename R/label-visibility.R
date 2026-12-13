@@ -20,7 +20,7 @@ ggchord_label_visibility <- function(layout) {
       selected <- if (visible) text[at[1],,drop=FALSE] else data.frame()
       scalar <- function(field,default=NA_real_) if (visible && field %in% names(selected)) selected[[field]][1] else default
       rows[[length(rows)+1L]] <- data.frame(layer_id=owner,component=component,source_row=i,
-        accver=as.character(input$accver[i]),source_text=source_text,visible=visible,
+        seq_id=as.character(input$seq_id[i]),source_text=source_text,visible=visible,
         reason=if(visible && 'source_rows' %in% names(selected) && length(selected$source_rows[[1]])>1)'represented_by_shared_label' else if(visible)'visible' else if(!is.na(source_text) && !nzchar(source_text))'empty_label' else 'not_placed_by_layer_policy',
         actual_label=as.character(scalar('label',NA_character_)),
         displayed_source_row=scalar('source_row'),

@@ -7,7 +7,7 @@ library(scales)
 comparison <- flagship_comparison_example$chord
 # Stable entity keys let the selected names follow their own CDS arrows.
 genes <- comparison$features |>
-  mutate(feature_id = paste(accver, start, end, strand, sep = "/"))
+  mutate(feature_id = paste(seq_id, start, end, strand, sep = "/"))
 # @section palette
 sequence_colours <- c(
   "MT108731.1" = "#E64B35", "MT118296.1" = "#233E4A",
@@ -17,15 +17,15 @@ strand_colours <- c("+" = "#CE1536", "-" = "#346B9D", "." = "#8291A6")
 
 # Follow the local tangent and reserve room inside each backbone.
 sequence_labels <- function(size, offset) {
-  geom_seq_label(aes(label = accver), size = size,
+  geom_seq_label(aes(label = seq_id), size = size,
     label_layout = layout_label_fixed(orientation = "tangent", side = "negative",
       offset = offset))
 }
 overview <- ggchord(comparison$seq_data) +
 # @section drawing
-  geom_link_ribbon(aes(fill = pident), data = comparison$links, curvature = 1, avoid = "smooth",
+  geom_link_ribbon(aes(fill = identity_pct), data = comparison$links, curvature = 1, avoid = "smooth",
     alpha = 0.46, linewidth = 0.16) +
-  geom_seq_arrow(aes(colour = accver), linewidth = 1.1) +
+  geom_seq_arrow(aes(colour = seq_id), linewidth = 1.1) +
 # @section detail
   geom_gene(
     aes(fill = strand, position_offset = case_when(
@@ -60,13 +60,13 @@ overview <- ggchord(comparison$seq_data) +
 # Let the text extend away from the gap between their attachment points.
 # @section labels
 nearby_labels <- genes |>
-  filter(accver %in% c("MT108731.1", "OQ646790.1")) |>
-  group_by(accver) |>
+  filter(seq_id %in% c("MT108731.1", "OQ646790.1")) |>
+  group_by(seq_id) |>
   slice_min(start, n = 2, with_ties = FALSE) |>
   arrange(start, .by_group = TRUE) |>
   mutate(text_side = if_else(row_number() == 1L, "left", "right")) |>
   ungroup()
-# @step anchors data select(nearby_labels, accver, start, text_side)
+# @step anchors data select(nearby_labels, seq_id, start, text_side)
 # @section label-layer
 outside_labels <- function(records, hjust = 0.5) {
   geom_gene_label(aes(label = anno), data = records, anchor_layer = "genes", hjust = hjust,

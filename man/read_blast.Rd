@@ -31,6 +31,7 @@ Read standard 12-column outfmt 6, outfmt 7 with declared fields or a
 custom table. Retain the original alignment column count and source
 identity, and preserve direction separately from ordered endpoints.
 Standard BLAST output does not declare complete reference lengths.
+Files reporting zero hits return a typed empty table.
 }
 \examples{
 f <- tempfile(fileext = ".tsv")

@@ -1,6 +1,6 @@
 ggchord_explicit_focus_loci <- function(sequences, loci, expand, caller) {
   if (!is.data.frame(loci)) ggchord_stop(caller, ": loci must be a data frame")
-  ggchord_require_columns(loci, c("accver", "start", "end", "locus_id"), caller)
+  ggchord_require_columns(loci, c("seq_id", "start", "end", "locus_id"), caller)
   ggchord_conversion_coordinates(loci, c("start", "end"), caller)
   if (any(loci$start > loci$end)) ggchord_stop(caller, ": locus endpoints must be ordered")
   out <- ggchord_focus_validate_loci(sequences, loci, expand, caller)
@@ -10,26 +10,26 @@ ggchord_explicit_focus_loci <- function(sequences, loci, expand, caller) {
 }
 
 ggchord_focus_link_table <- function(data, sequences, loci, boundary, caller) {
-  point <- all(c("qpos", "spos") %in% names(data)) &&
-    !any(ggchord_ribbon_required_columns()[3:6] %in% names(data))
+  point <- all(c("pos", "pos2") %in% names(data)) &&
+    !any(c("start", "end", "start2", "end2") %in% names(data))
   canonical <- as_ggchord_link(data, kind = if (point) "point" else "interval")
   validate_ggchord_data(canonical, role = "link", sequences = sequences, action = "error")
   if (point) {
     rows <- list()
     original <- ggchord_focus_source(sequences)
     for (i in seq_len(nrow(canonical))) {
-      q <- loci$locus_id[loci$accver == canonical$qaccver[i] &
-        loci$start <= canonical$qpos[i] & loci$end >= canonical$qpos[i]]
-      s <- loci$locus_id[loci$accver == canonical$saccver[i] &
-        loci$start <= canonical$spos[i] & loci$end >= canonical$spos[i]]
+      q <- loci$locus_id[loci$seq_id == canonical$seq_id[i] &
+        loci$start <= canonical$pos[i] & loci$end >= canonical$pos[i]]
+      s <- loci$locus_id[loci$seq_id == canonical$seq_id2[i] &
+        loci$start <= canonical$pos2[i] & loci$end >= canonical$pos2[i]]
       for (qid in q) for (sid in s) {
         row <- canonical[i, , drop = FALSE]
         for (side in c("q", "s")) {
           out_id <- if (side == "q") qid else sid
-          id <- paste0(side, "accver")
-          pos <- paste0(side, "pos")
-          at <- match(row[[id]], sequences$accver)
-          row[[paste0("source_", id)]] <- row[[paste0("source_", id)]] %||% original$accver[at]
+          id <- ggchord_endpoint_field(side, "seq_id")
+          pos <- ggchord_endpoint_field(side, "pos")
+          at <- match(row[[id]], sequences$seq_id)
+          row[[paste0("source_", id)]] <- row[[paste0("source_", id)]] %||% original$seq_id[at]
           row[[paste0("source_", pos)]] <- row[[paste0("source_", pos)]] %||%
             (row[[pos]] + original$origin[at] - 1)
           row[[id]] <- out_id
@@ -43,15 +43,15 @@ ggchord_focus_link_table <- function(data, sequences, loci, boundary, caller) {
   # The clipping routine traverses intervals in alignment order. Recreate
   # that order transiently from evidence, then restore ordered coordinates.
   direction <- ggchord_link_orientation(canonical, caller)
-  q_negative <- canonical$qstrand %in% "-"
-  s_negative <- canonical$sstrand %in% "-"
-  q_negative <- q_negative | (!canonical$qstrand %in% c("+", "-") &
-    canonical$sstrand %in% c("+", "-") & ((direction == "opposite") != s_negative))
-  s_negative <- s_negative | (!canonical$sstrand %in% c("+", "-") &
+  q_negative <- canonical$strand %in% "-"
+  s_negative <- canonical$strand2 %in% "-"
+  q_negative <- q_negative | (!canonical$strand %in% c("+", "-") &
+    canonical$strand2 %in% c("+", "-") & ((direction == "opposite") != s_negative))
+  s_negative <- s_negative | (!canonical$strand2 %in% c("+", "-") &
     ((direction == "opposite") != q_negative))
   for (side in c("q", "s")) {
-    start <- paste0(side, "start")
-    end <- paste0(side, "end")
+    start <- ggchord_endpoint_field(side, "start")
+    end <- ggchord_endpoint_field(side, "end")
     reverse <- if (side == "q") q_negative else s_negative
     saved <- canonical[[start]][reverse]
     canonical[[start]][reverse] <- canonical[[end]][reverse]
@@ -60,69 +60,63 @@ ggchord_focus_link_table <- function(data, sequences, loci, boundary, caller) {
   selected <- ggchord_focus_tables(sequences, ribbon_data = canonical, loci = loci,
     boundary = boundary)$ribbon_data
   clipped <- selected$.alignment_clipped %in% TRUE
-  for (column in intersect(c("pident", "length"), names(selected))) {
-    source <- if (column == "length") ".source_alignment_length" else ".source_pident"
+  for (column in intersect(c("identity_pct", "alignment_length"), names(selected))) {
+    source <- if (column == "alignment_length") ".source_alignment_length" else ".source_identity_pct"
     selected[[paste0("source_", column)]] <- selected[[source]]
     selected[[column]][clipped] <- NA
   }
   selected$coordinate_status <- ifelse(clipped, "estimated", "source")
-  for (side in c("q", "s")) for (field in c("accver", "start", "end")) {
-    prior <- paste0(".source_", side, field)
-    if (!is.null(selected[[prior]])) selected[[paste0("source_", side, field)]] <- selected[[prior]]
+  for (side in c("q", "s")) for (field in c("seq_id", "start", "end")) {
+    prior <- paste0(".source_", ggchord_endpoint_field(side, field))
+    if (!is.null(selected[[prior]])) selected[[paste0("source_", ggchord_endpoint_field(side, field))]] <- selected[[prior]]
   }
   ggchord_order_link_endpoints(selected, caller)
 }
 
 ggchord_focus_alignment_table <- function(data, sequences, loci, caller) {
   if (!nrow(data)) return(data)
-  ggchord_require_columns(data, c("accver", "col", "source_accver",
+  ggchord_require_columns(data, c("row_id", "column", "seq_id",
     "pos", "is_gap"), caller)
   scope <- data[["source_scope"]]
   if (is.null(scope) || any(!scope %in% "source"))
     ggchord_stop(caller, ": alignment focus requires source_scope = 'source' and explicit source coordinates")
   if (!is.logical(data$is_gap) || anyNA(data$is_gap) ||
       any(data$is_gap != is.na(data$pos)) ||
-      anyNA(data$accver) || anyNA(data$source_accver) ||
-      any(!nzchar(as.character(data$accver))) || any(!nzchar(as.character(data$source_accver))))
+      anyNA(data$row_id) || anyNA(data$seq_id) ||
+      any(!nzchar(as.character(data$row_id))) || any(!nzchar(as.character(data$seq_id))))
     ggchord_stop(caller, ": alignment focus requires consistent gap positions and nonempty row and source IDs")
-  ggchord_project_integer(data$col, "col", caller)
+  ggchord_project_integer(data$column, "column", caller)
   ggchord_project_integer(data$pos[!data$is_gap], "pos", caller)
 
-  # Older focused tables put the local reference in accver. Recover their
-  # alignment row before matching another window on the same root reference.
-  if (is.null(data[["locus_id"]]) && all(c("alignment_row", "local_position") %in% names(data))) {
-    data$locus_id <- data$accver
-    data$accver <- data$alignment_row
-  }
   previous_loci <- if ("local_position" %in% names(data)) data[["locus_id"]]
-  data$alignment_row <- as.character(data[["alignment_row"]] %||% data$accver)
+  data$alignment_row <- as.character(data[["alignment_row"]] %||% data$row_id)
   if (anyNA(data$alignment_row) || any(!nzchar(data$alignment_row)))
     ggchord_stop(caller, ": alignment_row must contain nonempty IDs")
   if (!is.null(previous_loci) && (anyNA(previous_loci) || any(!nzchar(previous_loci))))
     ggchord_stop(caller, ": focused alignment locus_id must contain nonempty window IDs")
-  context <- intersect(c("source_input", ".source_input", "source_block", "accver"), names(data))
+  context <- intersect(c("source_input", ".source_input", "source_block", "row_id"), names(data))
   if (!is.null(previous_loci)) context <- c(context, "locus_id")
   # Integer codes distinguish tuples without interpreting punctuation in IDs
   # or dropping rows whose optional block metadata is missing.
   codes <- lapply(data[context], function(x) match(x, sort(unique(x), na.last = TRUE, method = "radix")))
   row_key <- do.call(paste, unname(codes))
-  if (anyDuplicated(data.frame(row_key, column = data$col)))
+  if (anyDuplicated(data.frame(row_key, column = data$column)))
     ggchord_stop(caller, ": duplicate alignment cells within a row and source block")
 
   rows <- list()
   root <- ggchord_focus_source(sequences)
-  units <- data[["sequence_unit"]]
+  units <- data[["seq_unit"]]
   for (j in seq_len(nrow(loci))) {
-    at <- match(loci$accver[j], sequences$accver)
+    at <- match(loci$seq_id[j], sequences$seq_id)
     lower <- loci$start[j] + root$origin[at] - 1
     upper <- loci$end[j] + root$origin[at] - 1
-    matches <- data$source_accver == root$accver[at]
-    if (!is.null(previous_loci)) matches <- matches & previous_loci == loci$accver[j]
+    matches <- data$seq_id == root$seq_id[at]
+    if (!is.null(previous_loci)) matches <- matches & previous_loci == loci$seq_id[j]
     candidates <- which(matches)
-    ggchord_check_declared_unit(units[candidates], sequences$sequence_unit[at], caller)
+    ggchord_check_declared_unit(units[candidates], sequences$seq_unit[at], caller)
     groups <- split(candidates, row_key[candidates])
     for (rows_for_source in groups) {
-      columns <- data$col[rows_for_source]
+      columns <- data$column[rows_for_source]
       cells <- data[rows_for_source[order(columns)], , drop = FALSE]
       members <- which(!cells$is_gap & cells$pos >= lower & cells$pos <= upper)
       if (!length(members)) next
@@ -134,8 +128,8 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, caller) {
       rows[[length(rows) + 1L]] <- cells
     }
   }
-  ids <- make.unique(vapply(rows, function(cells) as.character(cells$accver[1L]), character(1)))
-  for (i in seq_along(rows)) rows[[i]]$accver <- ids[i]
+  ids <- make.unique(vapply(rows, function(cells) as.character(cells$row_id[1L]), character(1)))
+  for (i in seq_along(rows)) rows[[i]]$row_id <- ids[i]
   out <- ggchord_rbind_fill(rows) %||% data[0, , drop = FALSE]
   if (!length(rows)) {
     out$locus_id <- character()
@@ -149,8 +143,8 @@ ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, loc
   out <- focus_ggchord_track(data, sequences, loci, type = "point", boundary = boundary)
   if (location == "cut") {
     input_rows <- data_report(out, sections = "lineage")$lineage$input_row
-    lower <- loci$start[match(out$accver, loci$locus_id)] - 1
-    upper <- loci$end[match(out$accver, loci$locus_id)]
+    lower <- loci$start[match(out$seq_id, loci$locus_id)] - 1
+    upper <- loci$end[match(out$seq_id, loci$locus_id)]
     source_offset <- out$.source_origin - lower - 1
     keep <- rep(TRUE, nrow(out))
     out$source_cut_status <- out$source_cut_status %||% out$cut_status
@@ -175,7 +169,7 @@ ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, loc
 #' Alignment tables require `source_scope = "source"` and explicit source
 #' coordinates. Each focused row keeps its original identity in
 #' `alignment_row`, its window in `locus_id`, and its original alignment
-#' columns, including gaps between retained residues. The output `accver`
+#' columns, including gaps between retained residues. The output `seq_id`
 #' identifies a displayed alignment row. Repeated row IDs are made unique
 #' across windows and source blocks. `local_position` contains the position
 #' in the window for each retained nongap cell.
@@ -183,38 +177,38 @@ ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, loc
 #' boundaries outside the window and preserves their original positions in
 #' the source fields.
 #' @param x A data collection with a complete reference.
-#' @param loci Window table with accver, start, end and unique locus_id.
+#' @param loci Window table with seq_id, start, end and unique locus_id.
 #' @param expand Optional padding in source units.
 #' @param boundary Trim overlaps or retain only complete observations.
 #' @return A collection of the same class as x in local coordinates.
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' bundle <- ggchord_data(seqs, features=list(genes=genes), links=list(matches=links))
-#' loci <- data.frame(accver=c("A","B"), start=c(50,100), end=c(700,700),
+#' loci <- data.frame(seq_id=c("A","B"), start=c(50,100), end=c(700,700),
 #'                    locus_id=c("A_window","B_window"))
 #' local <- focus_ggchord_data(bundle, loci)
 #' ggchord(local$sequences) + geom_gene(data=local$features$genes)
 focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
-  ggchord_local_console_errors()
+
   caller <- "focus_ggchord_data()"
   if (!ggchord_is_data_collection(x)) ggchord_stop(caller, ": expected a data or import collection")
   boundary <- ggchord_match_arg(boundary, c("trim", "drop"))
@@ -226,10 +220,10 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
   out <- x
   base <- ggchord_focus_tables(sequences, loci = normalized)
   out$sequences <- base$seq_data
-  out$sequences$source_accver <- out$sequences$.source_accver
+  out$sequences$source_seq_id <- out$sequences$.source_seq_id
   out$sequences$source_origin <- out$sequences$.source_origin
   out$sequences$source_length <- out$sequences$.source_length
-  cropped <- normalized$start > 1 | normalized$end < sequences$length[match(normalized$accver, sequences$accver)]
+  cropped <- normalized$start > 1 | normalized$end < sequences$length[match(normalized$seq_id, sequences$seq_id)]
   out$sequences$topology[cropped] <- "linear"
   out$sequences$circular[cropped] <- FALSE
   lineage <- list()
@@ -247,7 +241,7 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
     scoped <- ggchord_focus_tables(sequences, feature_data = features,
       loci = normalized, boundary = boundary)
     table <- scoped$feature_data
-    table$source_accver <- table$.source_accver
+    table$source_seq_id <- table$.source_seq_id
     table$source_start <- table$.source_start
     table$source_end <- table$.source_end
     attr(table, "ggchord_import") <- ggchord_annotation_import(features)
@@ -289,32 +283,32 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' bundle <- ggchord_data(seqs, features=list(genes=genes))
-#' loci <- data.frame(accver=c("A","A"), start=c(1,400), end=c(300,700),
+#' loci <- data.frame(seq_id=c("A","A"), start=c(1,400), end=c(300,700),
 #'                    locus_id=c("left","right"), row_id="row1")
 #' seg <- segment_ggchord_data(bundle, loci)
 #' ggchord(seg$data$sequences) + geom_gene(data=seg$data$features$genes) +
 #'   seg$layout + coord_collinear()
 segment_ggchord_data <- function(x, loci, boundary = "trim",
                                   orientation = 1, segment_gap = 2) {
-  ggchord_local_console_errors()
+
   data <- focus_ggchord_data(x, loci, boundary = boundary)
   sequences <- data$sequences
   row_id <- loci$row_id %||% loci$locus_id
-  windows <- data.frame(accver = sequences$accver, instance_id = sequences$accver,
+  windows <- data.frame(seq_id = sequences$seq_id, instance_id = sequences$seq_id,
     start = 1, end = sequences$length, row_id = row_id)
-  layout <- layout_sequences(order = sequences$accver, orientation = orientation,
-    segment_gap = segment_gap, windows = windows)
+  layout <- layout_sequences(order = sequences$seq_id, orientation = orientation,
+    segment_gap = if (anyDuplicated(row_id)) segment_gap, windows = windows)
   list(data = data, layout = layout, report = list(focus = data_report(data), windows = windows))
 }

@@ -24,7 +24,7 @@ TCGCGCGTTTCGGTGA
 ```{.r}
 library(ggchord)
 file <- system.file("extdata", "tutorial", "pUC19.fna", package = "ggchord")
-read_fasta_lengths(file, sequence_unit = "bp")
+read_fasta_lengths(file, seq_unit = "bp")
 ```
 
 ## 把读出的注释放回它所属的参考序列 {#file-to-plot}

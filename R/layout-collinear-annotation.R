@@ -59,14 +59,14 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
   input <- p$gene_data
   if (is.null(input) || !nrow(input)) return(data.frame())
   input$.source_row <- seq_len(nrow(input))
-  input <- input[input$accver %in% p$seqs, , drop = FALSE]
+  input <- input[input$seq_id %in% p$seqs, , drop = FALSE]
   genes <- ggchord_expand_feature_render_runs(input)
   if (!isTRUE(p$draw_gene_geometry)) return(data.frame())
   ref <- layout$sequence_reference
   out <- list()
   for (i in seq_len(nrow(genes))) {
     row <- genes[i, , drop = FALSE]
-    id <- as.character(row$accver)
+    id <- as.character(row$seq_id)
     strand <- as.character(row$strand)
     width <- as.numeric(p$geneWidth[[id]][strand]) *
       as.numeric(row$.feature_width_factor %||% 1)
@@ -96,7 +96,7 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
         .shape_paint = attr(xy, "paint") %||% NA_character_,
         biological_strand = biological,
         feature_fill_explicit = as.character(row$feature_color %||% NA_character_),
-        accver = id, sequence_y = backbone,
+        seq_id = id, sequence_y = backbone,
         position_name = fields$position_name, base_offset = fields$base_offset,
         lane = fields$lane, lane_offset = fields$lane_offset,
         normal_offset = fields$normal_offset,
@@ -172,14 +172,14 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
 ggchord_collinear_region_geometry <- function(p, layout) {
   d <- p$region_data
   if (is.null(d) || !nrow(d)) return(data.frame())
-  ggchord_require_columns(d, c("accver", "start", "end"), "geom_seq_region()")
+  ggchord_require_columns(d, c("seq_id", "start", "end"), "geom_seq_region()")
   if (all(c("colour", "color") %in% names(d))) {
     ggchord_stop("geom_seq_region(): data may contain only one of colour and color")
   }
   ref <- layout$sequence_reference
   out <- lapply(seq_len(nrow(d)), function(i) {
     row <- d[i, , drop = FALSE]
-    id <- as.character(row$accver)
+    id <- as.character(row$seq_id)
     if (!id %in% p$seqs) return(NULL)
     positions <- as.numeric(c(row$start, row$end))
     if (any(!is.finite(positions))) return(NULL)
@@ -193,7 +193,7 @@ ggchord_collinear_region_geometry <- function(p, layout) {
       as.character(row[[colour_col]]) else p$region_fill
     data.frame(x = x[c(1, 2, 2, 1)],
       y = center + c(-1, -1, 1, 1) * p$region_width / 2,
-      group = i, source_row = i, accver = id,
+      group = i, source_row = i, seq_id = id,
       zregionfill = fill, colour = p$region_color, alpha = p$region_alpha,
       label = as.character(row$label %||% NA_character_),
       category = as.character(row$category %||% NA_character_),
@@ -223,7 +223,7 @@ ggchord_collinear_axis <- function(p, layout) {
     y <- unname(ref$y[id]) - gap
     lines[[id]] <- data.frame(
       x = ggchord_collinear_x(c(0, ref$lens[id]), id, ref),
-      y = rep(y, 2L), accver = id
+      y = rep(y, 2L), seq_id = id
     )
     available <- if (length(along_units) == 1L && is.finite(along_units) && along_units > 0)
       unname(ref$lens[id]) * ggchord_collinear_scale(id, ref) / along_units else NULL
@@ -272,7 +272,7 @@ ggchord_collinear_axis <- function(p, layout) {
       .axis_allow_clearance = isTRUE(p$axis_text_style$allow_clearance),
       .axis_inward = FALSE,
       is_major = major, is_origin = pos == 0,
-      is_endpoint = major & pos %in% c(1, ref$lens[id]), accver = id,
+      is_endpoint = major & pos %in% c(1, ref$lens[id]), seq_id = id,
       stringsAsFactors = FALSE
     )
   }
@@ -294,7 +294,7 @@ ggchord_collinear_seq_labels <- function(p, layout) {
     hjust = if (isTRUE(p$collinear_vertical) && !isTRUE(p$seq_label_hjust_explicit)) .5 else if (is.null(p$seq_label_hjust)) 1 else unname(p$seq_label_hjust[id]),
     vjust = if (isTRUE(p$collinear_vertical) && !isTRUE(p$seq_label_vjust_explicit)) 1 else if (is.null(p$seq_label_vjust)) .5 else unname(p$seq_label_vjust[id]),
     .ggchord_vjust_explicit = isTRUE(p$seq_label_vjust_explicit),
-    accver = id, stringsAsFactors = FALSE
+    seq_id = id, stringsAsFactors = FALSE
   )))
 }
 
@@ -307,7 +307,7 @@ ggchord_collinear_gene_labels <- function(p, layout) {
   ref <- layout$sequence_reference
   labels <- lapply(seq_len(nrow(d)), function(i) {
     row <- d[i, , drop = FALSE]
-    id <- as.character(row$accver); strand <- as.character(row$strand)
+    id <- as.character(row$seq_id); strand <- as.character(row$strand)
     if (!id %in% p$seqs) return(NULL)
     text <- as.character(if (is.null(p$gene_label_text)) row$anno else
       p$gene_label_text[i])
@@ -343,7 +343,7 @@ ggchord_collinear_gene_labels <- function(p, layout) {
       text_angle = as.numeric(angle), hjust = .5, vjust = .5,
       size = p$gene_label_size, family = p$gene_label_family,
       fontface = p$gene_label_fontface, lineheight = p$gene_label_lineheight,
-      accver = id, sequence_y = unname(ref$y[id]), group = i, source_row = i,
+      seq_id = id, sequence_y = unname(ref$y[id]), group = i, source_row = i,
       anchor_position = anchor_pos, sequence_length = unname(ref$lens[id]),
       position_name = fields$position_name, base_offset = fields$base_offset,
       lane = fields$lane, lane_offset = fields$lane_offset,
@@ -400,7 +400,7 @@ ggchord_collinear_gene_labels <- function(p, layout) {
   gl$feature_label_mode[inside] <- "inside"
   gl$feature_label_colour[inside] <- gl$.inside_colour[inside]
   gl <- ggchord_label_fit_metadata(gl)
-  layout$label_fit_diagnostics <- gl[intersect(c("source_row", "accver",
+  layout$label_fit_diagnostics <- gl[intersect(c("source_row", "seq_id",
     "label_text_original", "label_size_requested", "label_size_final",
     "label_size_min", "label_fit_reason", "feature_label_mode"), names(gl))]
   # Final collision placement is shared across all layer registries below.
@@ -412,7 +412,7 @@ ggchord_collinear_gene_labels <- function(p, layout) {
       segment <- data.frame(x0 = gl$anchor_x[rows], y0 = gl$anchor_y[rows],
         x1 = gl$text_x[rows], y1 = gl$text_y[rows],
         group = gl$group[rows], source_row = gl$source_row[rows],
-        accver = gl$accver[rows], alpha = 1, occluded = FALSE,
+        seq_id = gl$seq_id[rows], alpha = 1, occluded = FALSE,
         linetype = if (identical(p$gene_label_segment_linetype, "auto"))
           ifelse(gl$side_flipped[rows], "dashed", "solid") else
             gl$label_segment_linetype[rows],
@@ -482,7 +482,7 @@ ggchord_collinear_share_labels <- function(registry, layout) {
   registry <- lapply(registry, function(owner) lapply(owner, map_xy))
   paths <- lapply(layout$seq_arcs, function(d) map_xy(d))
   normal <- function(row, normalize = TRUE) {
-    id <- as.character(row$accver)
+    id <- as.character(row$seq_id)
     if (isTRUE(layout$radial_projected)) {
       frame <- layout$radial_frames[match(id, layout$radial_frames$key), ]
       v <- c(frame$nx, frame$ny)
@@ -528,23 +528,23 @@ ggchord_collinear_share_labels <- function(registry, layout) {
   # public gene/feature registry and from source-owned polygon exemptions.
   track_bands <- layout$track_registry
   if (is.data.frame(track_bands) && nrow(track_bands) &&
-      all(c("accver", "normal_min", "normal_max") %in% names(track_bands))) {
+      all(c("seq_id", "normal_min", "normal_max") %in% names(track_bands))) {
     for (i in seq_len(nrow(track_bands))) {
-      id <- as.character(track_bands$accver[i])
+      id <- as.character(track_bands$seq_id[i])
       if (!id %in% layout$seqs) next
       limits <- range(ggchord_collinear_x(c(0, ref$lens[id]), id, ref))
       lower <- unname(ref$y[id]) + track_bands$normal_min[i]
       upper <- unname(ref$y[id]) + track_bands$normal_max[i]
       if (!all(is.finite(c(limits, lower, upper)))) next
       band <- data.frame(x = limits[c(1L, 2L, 2L, 1L, 1L)],
-        y = c(lower, lower, upper, upper, lower), accver = id, .is_track = TRUE,
+        y = c(lower, lower, upper, upper, lower), seq_id = id, .is_track = TRUE,
         group = 1L, .component = "polygon")
       if (isTRUE(layout$curved_backbone)) band <- ggchord_bend_local_data(band, ref, "gene_poly")
       if (isTRUE(layout$radial_projected)) {
-        xy <- ggchord_radial_points(band$x, band$y, band$accver, layout$radial_frames)
+        xy <- ggchord_radial_points(band$x, band$y, band$seq_id, layout$radial_frames)
         band$x <- xy[, 1]; band$y <- xy[, 2]
       } else if (isTRUE(layout$sankey_projected)) {
-        xy <- ggchord_sankey_points(band$x, band$y, band$accver, layout$sankey_frames)
+        xy <- ggchord_sankey_points(band$x, band$y, band$seq_id, layout$sankey_frames)
         band$x <- xy[, 1]; band$y <- xy[, 2]
       } else if (projected) {
         old_x <- band$x; band$x <- -band$y; band$y <- old_x
@@ -561,10 +561,10 @@ ggchord_collinear_share_labels <- function(registry, layout) {
     layout$show_axis, units_per_inch = units, box_padding = .015)
   own_polygons <- function(row) vapply(polygons, function(polygon) {
       if (
-          !all(c("accver", "start", "end") %in% names(row)) ||
-          !all(c("accver", "start", "end") %in% names(polygon))) return(FALSE)
+          !all(c("seq_id", "start", "end") %in% names(row)) ||
+          !all(c("seq_id", "start", "end") %in% names(polygon))) return(FALSE)
       first <- polygon[1L, , drop = FALSE]
-      identical(as.character(first$accver), as.character(row$accver)) &&
+      identical(as.character(first$seq_id), as.character(row$seq_id)) &&
         first$start == row$start && first$end == row$end &&
         abs((first$normal_offset %||% 0) - (row$normal_offset %||% 0)) < 1e-9
     }, logical(1L))
@@ -572,7 +572,7 @@ ggchord_collinear_share_labels <- function(registry, layout) {
     own <- owner & isTRUE(row$feature_label_inside)
     if (ggchord_boxes_hit_features(box, polygons[!own])) return(TRUE)
     any(vapply(names(paths), function(id) {
-      if (isTRUE(row$feature_label_inside) && identical(id, as.character(row$accver))) return(FALSE)
+      if (isTRUE(row$feature_label_inside) && identical(id, as.character(row$seq_id))) return(FALSE)
       path <- paths[[id]]
       if (!is.data.frame(path) || !nrow(path)) return(FALSE)
       if (nrow(path) == 2L) return(ggchord_linear_line_hits_box(
@@ -611,7 +611,7 @@ ggchord_collinear_share_labels <- function(registry, layout) {
           mean(c(route$a[2], route$b[2])), poly)
     }, logical(1L)))
     geometry <- geometry + sum(vapply(names(paths), function(id) {
-      if (identical(id, as.character(row$accver))) return(FALSE)
+      if (identical(id, as.character(row$seq_id))) return(FALSE)
       path <- paths[[id]]
       if (!is.data.frame(path) || !nrow(path)) return(FALSE)
       ggchord_segments_cross(route$a[1], route$a[2], route$b[1], route$b[2],

@@ -18,7 +18,7 @@ In B the upper bank carries the query copies and the lower bank carries the subj
 
 ## Distinguish a relationship from a magnified window {#layers}
 
-Three sets of intervals connect A–B, A–C and C–D. Each end names its panel. B shows each accession twice, so `sinstance` selects its subject copy. Internally this bank keeps the name `right:` even when the Sankey is horizontal and the bank is drawn below. The D→E and E→F leaders instead outline the intervals enlarged in the next view.
+Three sets of intervals connect A–B, A–C and C–D. Each end names its panel. B shows each accession twice, so `instance_id2` selects its subject copy. Internally this bank keeps the name `right:` even when the Sankey is horizontal and the bank is drawn below. The D→E and E→F leaders instead outline the intervals enlarged in the next view.
 
 {{snippet:case-fusion:connections}}
 

@@ -8,7 +8,7 @@
 #'
 #' @param file Local bedGraph paths.
 #' @param source_file Whether to include row-level source paths.
-#' @return A track table with accver, start, end, value and source provenance.
+#' @return A track table with seq_id, start, end, value and source provenance.
 #' @export
 #' @examples
 #' f <- tempfile(fileext = ".bedgraph")
@@ -16,7 +16,7 @@
 #' signal_intervals <- read_bedgraph(f)
 #' unlink(f)
 read_bedgraph <- function(file, source_file = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- 'read_bedgraph()'
   if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
     ggchord_stop(caller, ': source_file must be TRUE or FALSE')
@@ -37,7 +37,7 @@ read_bedgraph <- function(file, source_file = FALSE) {
     bad <- which(!grepl(number, fields[, 4]) | !is.finite(value))
     if (length(bad)) ggchord_stop(caller, ': dataValue must be a finite real number in ',
       path, ' at line ', parsed$line[bad[1L]])
-    out <- data.frame(accver = fields[, 1], start = start+1, end = end, value = value,
+    out <- data.frame(seq_id = fields[, 1], start = start+1, end = end, value = value,
       chromStart = start, chromEnd = end, dataValue = value,
       .source_line = parsed$line, stringsAsFactors = FALSE)
     list(data = ggchord_add_source_file(out, path, source_file), headers = parsed$headers)
@@ -56,23 +56,23 @@ ggchord_bigwig_selection <- function(which, information, caller) {
   if (is.null(which)) return(NULL)
   if (inherits(which, 'GRanges')) {
     query <- which
-    d <- data.frame(accver = as.character(GenomicRanges::seqnames(query)),
+    d <- data.frame(seq_id = as.character(GenomicRanges::seqnames(query)),
       start = as.numeric(GenomicRanges::start(query)), end = as.numeric(GenomicRanges::end(query)))
   } else if (is.data.frame(which)) {
-    ggchord_require_columns(which, c('accver', 'start', 'end'), caller)
-    d <- which[c('accver', 'start', 'end')]
+    ggchord_require_columns(which, c('seq_id', 'start', 'end'), caller)
+    d <- which[c('seq_id', 'start', 'end')]
     query <- NULL
-  } else ggchord_stop(caller, ': which must be NULL, a GRanges, or an accver/start/end data frame')
-  if (!is.character(d$accver) || anyNA(d$accver) || any(!nzchar(d$accver)) ||
+  } else ggchord_stop(caller, ': which must be NULL, a GRanges, or an seq_id/start/end data frame')
+  if (!is.character(d$seq_id) || anyNA(d$seq_id) || any(!nzchar(d$seq_id)) ||
       !is.numeric(d$start) || !is.numeric(d$end) || any(!is.finite(c(d$start, d$end))) ||
       any(d$start < 1 | d$end < d$start) || any(c(d$start, d$end) != floor(c(d$start, d$end))) ||
       any(d$end > .Machine$integer.max)) ggchord_stop(caller,
         ': queries need ordered positive integer coordinates within the GRanges range')
-  at <- match(d$accver, information$accver)
+  at <- match(d$seq_id, information$seq_id)
   if (anyNA(at)) ggchord_stop(caller, ': query accession absent from the BigWig header: ',
-    paste(unique(d$accver[is.na(at)]), collapse = ', '))
+    paste(unique(d$seq_id[is.na(at)]), collapse = ', '))
   if (any(d$end > information$length[at])) ggchord_stop(caller, ': query exceeds a stored sequence length')
-  if (is.null(query)) query <- GenomicRanges::GRanges(d$accver,
+  if (is.null(query)) query <- GenomicRanges::GRanges(d$seq_id,
     ranges = IRanges::IRanges(as.integer(d$start), as.integer(d$end)))
   GenomicRanges::reduce(query, ignore.strand = TRUE)
 }
@@ -86,9 +86,9 @@ ggchord_bigwig_selection <- function(which, information, caller) {
 #'
 #' @param file Local BigWig paths.
 #' @param which Optional genomic selection as a supported interval object
-#'   or an accver/start/end table.
+#'   or an seq_id/start/end table.
 #' @param source_file Whether to include row-level source paths.
-#' @return An accver/start/end/value track table with a decoder and selection report.
+#' @return An seq_id/start/end/value track table with a decoder and selection report.
 #' @export
 #' @examples
 #' if (.Platform$OS.type != "windows" && requireNamespace("rtracklayer", quietly = TRUE)) {
@@ -96,7 +96,7 @@ ggchord_bigwig_selection <- function(which, information, caller) {
 #'   read_bigwig(file)
 #' }
 read_bigwig <- function(file, which = NULL, source_file = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- 'read_bigwig()'
   if (.Platform$OS.type == 'windows') ggchord_stop(caller,
     ': optional rtracklayer BigWig decoding is unsupported on Windows; use read_bedgraph() with an existing bedGraph file')
@@ -129,11 +129,11 @@ read_bigwig <- function(file, which = NULL, source_file = FALSE) {
       GenomicRanges::ranges(ranges) <- IRanges::IRanges(clipped_start, clipped_end)
       scores <- scores[source]
     }
-    out <- data.frame(accver = as.character(GenomicRanges::seqnames(ranges)),
+    out <- data.frame(seq_id = as.character(GenomicRanges::seqnames(ranges)),
       start = as.numeric(GenomicRanges::start(ranges)), end = as.numeric(GenomicRanges::end(ranges)),
       value = scores, score = scores, stringsAsFactors = FALSE)
     chosen <- if (is.null(selection)) NULL else data.frame(
-      accver = as.character(GenomicRanges::seqnames(selection)),
+      seq_id = as.character(GenomicRanges::seqnames(selection)),
       start = as.numeric(GenomicRanges::start(selection)), end = as.numeric(GenomicRanges::end(selection)))
     list(data = ggchord_add_source_file(out, path, source_file), information = information, selection = chosen)
   })

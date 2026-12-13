@@ -66,7 +66,7 @@ make_ggchord_scales <- function(layout, has_seq = FALSE, has_gene = FALSE,
 
   ribbon_fill_scale <- NULL
   if (!is.null(layout$ribbon_polys)) {
-    if (layout$ribbon_color_scheme %in% c("pident", "value")) {
+    if (layout$ribbon_color_scheme %in% c("identity_pct", "value")) {
       value_scheme <- identical(layout$ribbon_color_scheme, "value")
       ribbon_name <- if (value_scheme) {
         layout$ribbon_color_name %||% "value"
@@ -283,8 +283,8 @@ ggchord_infer_visual_scales <- function(plot, layout, scales) {
     info <- ggchord_mapping_info(plot, aesthetic)
     if (is.null(info)) next
     if (identical(aesthetic, "ribbon_fill") && info$kind == "continuous" &&
-        identical(layout$ribbon_color_scheme, "pident") &&
-        all(info$labels == "pident")) next
+        identical(layout$ribbon_color_scheme, "identity_pct") &&
+        all(info$labels == "identity_pct")) next
     scales <- Filter(function(s) !aesthetic %in% s$aesthetics, scales)
     if (info$kind == "discrete") {
       levels <- unique(as.character(info$values))
@@ -357,7 +357,7 @@ ggchord_infer_visual_scales <- function(plot, layout, scales) {
         labels=if(identical(info$kind,"discrete")) unique(as.character(info$values)) else NULL
       )
     }
-    if (identical(info$kind, "continuous") && all(info$labels == "pident")) {
+    if (identical(info$kind, "continuous") && all(info$labels == "identity_pct")) {
       scale$name <- "Identity (%)"
       scale$limits <- c(0, 100)
       scale$breaks <- c(0, 50, 80, 90, 95, 100)
@@ -397,40 +397,40 @@ ggchord_infer_visual_scales <- function(plot, layout, scales) {
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
 #'
 #' ggchord(data = seqs) + geom_seq() +
 #'   geom_gene(data = genes, aes(fill = type), id = "genes") +
-#'   geom_link_ribbon(data = links, aes(fill = pident), id = "matches") +
+#'   geom_link_ribbon(data = links, aes(fill = identity_pct), id = "matches") +
 #'   scale_for(scale_fill_manual(values = gene_colours, name = "Type"), layers = "genes") +
 #'   scale_for(scale_fill_gradient(limits = c(0, 100), name = "Identity (%)"),
 #'     layers = "matches") +
 #'   coord_chord()
 #'
 #' ggchord(seqs) +
-#'   geom_seq(aes(colour = accver)) +
+#'   geom_seq(aes(colour = seq_id)) +
 #'   scale_for(scale_colour_viridis_d()) +
-#'   geom_gene(aes(fill = accver), data = genes, alpha = 0.5)
+#'   geom_gene(aes(fill = seq_id), data = genes, alpha = 0.5)
 scale_for <- function(scale, layers = NULL, tracks = NULL, by = "shared") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if (missing(scale) || !inherits(scale, "Scale") || !length(scale$aesthetics))
     ggchord_stop("scale_for(): supply a ggplot2 scale, for example scale_for(scale_fill_discrete(), layers = 'a')")
@@ -788,13 +788,13 @@ ggchord_mapped_scale <- function(plot, layers, aesthetic, roles, preset_roles) {
     scale$ggchord_preset_role <- key
     scale
   }
-  if (role %in% c("accver", "strand", "type")) {
+  if (role %in% c("seq_id", "strand", "type")) {
     discrete <- vapply(layers, function(layer) {
       value <- ggchord_scale_column(layer, aesthetic, role)
       is.character(value) || is.factor(value)
     }, logical(1))
     if (!all(discrete)) return(NULL)
-    if (role == "accver" && all(kinds == "seq" | feature))
+    if (role == "seq_id" && all(kinds == "seq" | feature))
       return(choose("sequence", scale_colour_sequence(aesthetics = aesthetic)))
     if (role == "strand" && all(feature))
       return(choose("strand", scale_fill_strand(aesthetics = aesthetic)))
@@ -811,9 +811,9 @@ ggchord_mapped_scale <- function(plot, layers, aesthetic, roles, preset_roles) {
       return(choose("signal", scale_colour_ggchord(aesthetics = aesthetic)))
   }
   types <- if (aesthetic == "fill") c("ribbon", "fusion_ribbon") else c("link", "alignment")
-  if (!identical(role, "pident") || !all(kinds %in% types)) return(NULL)
+  if (!identical(role, "identity_pct") || !all(kinds %in% types)) return(NULL)
   name <- if (aesthetic %in% names(plot$labels)) waiver() else "Identity (%)"
-  if (aesthetic == "fill") return(choose("pident", scale_fill_pident(name = name)))
+  if (aesthetic == "fill") return(choose("identity_pct", scale_fill_pident(name = name)))
   key_width <- plot$ggchord$theme_explicit$legend.key.width %||%
     plot$ggchord$theme_explicit$legend.key.size %||% unit(5, "mm")
   choose("link_pident", scale_colour_link_pident(name = name,

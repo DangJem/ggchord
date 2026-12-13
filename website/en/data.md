@@ -2,9 +2,9 @@ The example compares two sequences, A (100 base pairs, or bp) and B (80 bp). The
 
 ## Declare complete references {#fields}
 
-Give each sequence one row. In the table below, `accver` identifies the sequence and `length` gives its full length in bp. The feature and match tables use the same identifiers.
+Give each sequence one row. In the table below, `seq_id` identifies the sequence and `length` gives its full length in bp. The feature and match tables use the same identifiers.
 
-| accver | length (bp) |
+| seq_id | length (bp) |
 | --- | ---: |
 | A | 100 |
 | B | 80 |
@@ -17,9 +17,9 @@ The fields below identify a reference and give the units for its length.
 
 | Field | Required? | Meaning |
 | --- | --- | --- |
-| `accver` | Yes | Exact sequence identifier, including the accession version where supplied. |
+| `seq_id` | Yes | Exact sequence identifier, including the accession version where supplied. |
 | `length` | Yes | Full reference length in the declared unit. |
-| `sequence_unit` | For protein coordinates | `"aa"` counts amino acids. The nucleotide default is `"bp"`. |
+| `seq_unit` | For protein coordinates | `"aa"` counts amino acids. The nucleotide default is `"bp"`. |
 
 </div>
 
@@ -27,7 +27,7 @@ The fields below identify a reference and give the units for its length.
 
 Read the first row of the example below as “on A, from 60 through 75, there is a feature called g1”. The sequence name and the feature name do different jobs. Many features can all share A as their reference, while each can have its own label and strand.
 
-| accver | start (bp) | end (bp) | strand | feature_id |
+| seq_id | start (bp) | end (bp) | strand | feature_id |
 | --- | ---: | ---: | --- | --- |
 | A | 60 | 75 | + | g1 |
 | B | 12 | 20 | - | g2 |
@@ -40,7 +40,7 @@ The fields below cover intervals, individual sites and cut boundaries. The two g
 
 | Field | Location kind | Meaning |
 | --- | --- | --- |
-| `accver`, `start`, `end` | Interval | Bounds on one reference, one-based and inclusive. Keep multipart segments together under their identity. |
+| `seq_id`, `start`, `end` | Interval | Bounds on one reference, one-based and inclusive. Keep multipart segments together under their identity. |
 | `pos` | Site | Centre of a known base or residue. |
 | `cut_top`, `cut_bottom` | Cut | Interbase boundaries on each strand, counted from zero. Retain an unknown boundary as `NA`. |
 | `feature_id`, `strand`, `type` | Annotation | Identity, biological strand and the class recorded by the source. |
@@ -51,7 +51,7 @@ The fields below cover intervals, individual sites and cut boundaries. The two g
 
 Read the columns in two groups. The prefix `q` means query, the sequence being compared; `s` means subject, its partner. One row must name both partners because a pair cannot be reconstructed just from a list of unrelated features on A and B.
 
-| qaccver | qstart | qend | saccver | sstart | send |
+| seq_id | start | end | seq_id2 | start2 | end2 |
 | --- | ---: | ---: | --- | ---: | ---: |
 | A | 20 | 40 | B | 30 | 50 |
 
@@ -63,9 +63,9 @@ Use the paired fields below to locate the two ends and, when available, retain w
 
 | Field | Role | Meaning |
 | --- | --- | --- |
-| `qaccver`, `saccver` | Required | Query and subject reference IDs. |
-| `qstart`, `qend`, `sstart`, `send` | Required for a span | Low and high inclusive bounds on each end of a normalized alignment. |
-| `qstrand`, `sstrand`, `pident` | Where supported by the input | Biological strand on each side and measured percentage identity. |
+| `seq_id`, `seq_id2` | Required | Query and subject reference IDs. |
+| `start`, `end`, `start2`, `end2` | Required for a span | Low and high inclusive bounds on each end of a normalized alignment. |
+| `strand`, `strand2`, `identity_pct` | Where supported by the input | Biological strand on each side and measured percentage identity. |
 
 </div>
 
@@ -73,7 +73,7 @@ Use the paired fields below to locate the two ends and, when available, retain w
 
 To compare the midpoints of the two intervals above, record one position on A and one on B.
 
-| qaccver | qpos (bp) | saccver | spos (bp) |
+| seq_id | pos (bp) | seq_id2 | pos2 (bp) |
 | --- | ---: | --- | ---: |
 | A | 30 | B | 40 |
 
@@ -85,8 +85,8 @@ For an observed pair of individual positions, enter the two positions directly i
 
 | Field | Role | Meaning |
 | --- | --- | --- |
-| `qaccver`, `qpos` | First end | Reference and single position. |
-| `saccver`, `spos` | Second end | Reference and single position in the same unit. |
+| `seq_id`, `pos` | First end | Reference and single position. |
+| `seq_id2`, `pos2` | Second end | Reference and single position in the same unit. |
 
 </div>
 
@@ -94,7 +94,7 @@ For an observed pair of individual positions, enter the two positions directly i
 
 Suppose you measured a signal across the first ten bases of A. One row can store both the place where it was measured and the value you obtained.
 
-| accver | start (bp) | end (bp) | value (arbitrary units) |
+| seq_id | start (bp) | end (bp) | value (arbitrary units) |
 | --- | ---: | ---: | ---: |
 | A | 1 | 10 | 3 |
 
@@ -106,8 +106,8 @@ For a signal, record the unit of the value as well as the bounds of its window. 
 
 | Field | Data role | Meaning |
 | --- | --- | --- |
-| `accver`, `start`, `end`, `value` | Interval measurement | Value with its source window and measurement unit. |
-| `accver`, `col`, `letter`, `pos` | Character alignment | Sequence row, alignment column, observed letter or gap, and its source position (missing for a gap). |
+| `seq_id`, `start`, `end`, `value` | Interval measurement | Value with its source window and measurement unit. |
+| `seq_id`, `column`, `letter`, `pos` | Character alignment | Sequence row, alignment column, observed letter or gap, and its source position (missing for a gap). |
 
 </div>
 

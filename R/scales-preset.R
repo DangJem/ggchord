@@ -5,18 +5,18 @@
 #' the preset a second time replaces the previous declaration.
 #'
 #' @param roles `"auto"` or a vector of roles selected from `"sequence"`,
-#'   `"strand"`, `"feature_type"`, `"pident"`, `"link_pident"` and `"signal"`.
+#'   `"strand"`, `"feature_type"`, `"identity_pct"`, `"link_pident"` and `"signal"`.
 #' @return A palette declaration to add to a ggchord plot.
 #' @export
 #' @examples
 #' library(ggplot2)
-#' p <- ggchord(seq_data_example) + geom_seq(aes(colour = accver))
+#' p <- ggchord(seq_data_example) + geom_seq(aes(colour = seq_id))
 #' p + labs(title = "ggplot2 default colours")
 #' p + scales_ggchord() + labs(title = "Traditional ggchord colours")
 scales_ggchord <- function(roles = "auto") {
-  ggchord_local_console_errors()
+
   ggchord_id_vector(roles, "roles")
-  known <- c("sequence", "strand", "feature_type", "pident", "link_pident", "signal")
+  known <- c("sequence", "strand", "feature_type", "identity_pct", "link_pident", "signal")
   if (!identical(roles, "auto") && any(!roles %in% known))
     ggchord_stop("scales_ggchord(): roles must be 'auto' or chosen from ", paste(known, collapse = ", "))
   structure(list(roles = roles), class = "ggchord_palette_preset")

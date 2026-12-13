@@ -2,7 +2,7 @@
 
 ## 指定两端的源区间 {#endpoints}
 
-示例的查询端是 `overview` 中 A 的 20–40 bp，目标端是 `detail` 中 B 的 30–50 bp。`qpanel_path` 与 `spanel_path` 分别指定面板，连带在组合根部连接两端。
+示例的查询端是 `overview` 中 A 的 20–40 bp，目标端是 `detail` 中 B 的 30–50 bp。`panel_path` 与 `panel_path2` 分别指定面板，连带在组合根部连接两端。
 
 {{example:first-fusion}}
 
@@ -10,7 +10,7 @@
 
 ## 选择位点或区间 {#point}
 
-若有两个实测位点，可将 `qpos` 和 `spos` 传给 `geom_link_line()`，并像上例那样分别标明面板。由区间计算的中点是派生位置；若源跨度很重要，应说明这个选择。需要读出两端跨度时，可使用区间连带。
+若有两个实测位点，可将 `pos` 和 `pos2` 传给 `geom_link_line()`，并像上例那样分别标明面板。由区间计算的中点是派生位置；若源跨度很重要，应说明这个选择。需要读出两端跨度时，可使用区间连带。
 
 ## 查找含糊的端点 {#selection}
 

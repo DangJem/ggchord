@@ -18,7 +18,7 @@ Keep a distinction between fraction and distance here. The same 21 bp is about a
 
 ## Choose the receiving copy of a reference {#instances}
 
-Windows `top` and `bottom` both display A. The middle row displays B. The two connection rows name `qinstance` and `sinstance` directly. One ribbon runs from top to middle and the other from bottom to middle.
+Windows `top` and `bottom` both display A. The middle row displays B. The two connection rows name `instance_id` and `instance_id2` directly. One ribbon runs from top to middle and the other from bottom to middle.
 
 Before drawing, read the two pairs of instance IDs. The top and bottom copies of A each connect once to the middle copy of B. This predicts which rows the two ribbons will meet.
 

@@ -1,7 +1,7 @@
-seqs <- data.frame(accver = c("A", "B"), length = 1000)
-links <- data.frame(qaccver = "A", saccver = "B", qstart = 100,
-  qend = 200, sstart = 300, send = 400, qstrand = "+", sstrand = "+")
-genes <- data.frame(accver = c("A", "B"), start = c(100, 400),
+seqs <- data.frame(seq_id = c("A", "B"), length = 1000)
+links <- data.frame(seq_id = "A", seq_id2 = "B", start = 100,
+  end = 200, start2 = 300, end2 = 400, strand = "+", strand2 = "+")
+genes <- data.frame(seq_id = c("A", "B"), start = c(100, 400),
   end = c(200, 500), strand = c("+", "-"), label = c("alpha", "beta"))
 
 test_that("core layers build and keep manual gene colours", {
@@ -26,7 +26,7 @@ test_that("fixed and repelled labels retain representative annotations", {
 })
 
 test_that("feature, region and point-link layers retain their source tables", {
-  points <- data.frame(qaccver = "A", saccver = "B", qpos = 100, spos = 400)
+  points <- data.frame(seq_id = "A", seq_id2 = "B", pos = 100, pos2 = 400)
   p <- ggchord(seqs) + geom_feature(data = genes, id = "genes") +
     geom_seq_region(data = genes, id = "region") +
     geom_link_line(data = points, id = "points")
@@ -47,7 +47,7 @@ test_that("explicit ribbon styles follow all sequence relationship projections",
 test_that("empty primer results compose with circular layers", {
   hits <- find_primer_bindings(c(A = "AAAAAAAAAAAAAAAAAAAA"),
     primers = c(test = "ACGTTGCA"), min_annealed_bases = 8)
-  p <- ggchord(data.frame(accver = "A", length = 20)) + geom_seq() +
+  p <- ggchord(data.frame(seq_id = "A", length = 20)) + geom_seq() +
     geom_primer(data = hits) + geom_primer_label(data = hits, label_layout = layout_label_repel()) +
     coord_circular()
   out <- export_ggchord_layout(p, stages = "source")

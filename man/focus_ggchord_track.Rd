@@ -11,7 +11,7 @@ focus_ggchord_track(data, sequences, loci, type = "point", boundary = "trim")
 
 \item{sequences}{Complete reference dictionary.}
 
-\item{loci}{Window table with accver, start, end and distinct locus_id.}
+\item{loci}{Window table with seq_id, start, end and distinct locus_id.}
 
 \item{type}{\code{"point"} uses pos. \code{"interval"} uses start and end.}
 
@@ -30,14 +30,14 @@ A declared coordinate unit must agree with the observation's reference.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
-signal <- data.frame(accver = rep(c("A", "B"), each = 3),
+signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 
-loci <- data.frame(accver="A", start=50, end=500, locus_id="A_local")
+loci <- data.frame(seq_id="A", start=50, end=500, locus_id="A_local")
 local_signal <- focus_ggchord_track(signal, seqs, loci, type="point")
 data_report(local_signal)$lineage
 }

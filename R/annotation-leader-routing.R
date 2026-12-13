@@ -160,7 +160,7 @@ ggchord_mark_leader_crossings <- function(registry, layout) {
     if (!length(leaders)) next
     starts <- split(leaders, data$source_row[leaders])
     for (at in starts) {
-      path <- paths[[data$accver[at[1L]]]]
+      path <- paths[[data$seq_id[at[1L]]]]
       line <- ggchord_annotation_segments(data[at, , drop = FALSE])
       if (NROW(path))
         data$.leader_crosses_backbone[at] <- ggchord_inner_leaders_cross(line, path)

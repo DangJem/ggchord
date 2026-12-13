@@ -7,7 +7,7 @@
 build_ggchord_cds(cds_data, genetic_code = NULL, partial = "error")
 }
 \arguments{
-\item{cds_data}{Data frame with \code{feature_id}, \code{accver}, ordered one-based
+\item{cds_data}{Data frame with \code{feature_id}, \code{seq_id}, ordered one-based
 inclusive \code{start}/\code{end}, \code{strand} (\code{+}/\code{-}) and GFF3 \code{phase} (0–2,
 numeric or literal text as returned by \code{\link[=read_gff3]{read_gff3()}}). \code{.} remains unknown;
 unknown initial phase requires explicit \code{codon_start} for nested CDS.
@@ -64,7 +64,7 @@ triplet map and are rejected
 when declared. No full protein length or identity is inferred.
 }
 \examples{
-coding <- data.frame(feature_id="cds1", accver="A", start=1, end=9,
+coding <- data.frame(feature_id="cds1", seq_id="A", start=1, end=9,
                      strand="+", phase=0)
 cds <- build_ggchord_cds(coding, genetic_code=11)
 cds$models

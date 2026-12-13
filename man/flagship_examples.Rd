@@ -55,7 +55,7 @@ focusing or base extraction is needed on the plotting pages. Original
 genome source tables remain available in \link{genome_comparison_example}.
 }
 \details{
-Nucleotide coordinates are one-based inclusive and measured in bp; pident
+Nucleotide coordinates are one-based inclusive and measured in bp; identity_pct
 is a percentage. Biological strands and descending reverse-HSP endpoints
 are unchanged. Display orientation, route controls and cell-label positions
 are explicit presets, not biological observations. Rebuild the applicable

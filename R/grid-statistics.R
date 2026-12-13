@@ -6,29 +6,29 @@
 #' [alignment_cells()] instead.
 #'
 #' @inheritParams as_ggchord_residues
-#' @return A data frame with one row per observed character. `accver` identifies
-#'   the row, `col` counts displayed characters from one and `pos` counts source
+#' @return A data frame with one row per observed character. `seq_id` identifies
+#'   the row, `column` counts displayed characters from one and `pos` counts source
 #'   positions from `start` (one by default). `letter` keeps its input case,
 #'   `alphabet` names the alphabet, and `is_gap` is always false.
 #' @export
 #' @examples
 #' fragments <- data.frame(
-#'   accver = c("A", "B"), sequence = c("AcGT", "AG"), start = c(8, 21)
+#'   seq_id = c("A", "B"), sequence = c("AcGT", "AG"), start = c(8, 21)
 #' )
 #' as_ggchord_grid(fragments, alphabet = "DNA")
 as_ggchord_grid <- function(sequences, alphabet = "DNA") {
-  ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   alphabet <- ggchord_match_choice(alphabet, c("DNA", "RNA", "AA"), "alphabet")
   if (is.data.frame(sequences)) {
-    ggchord_require_columns(sequences, c("accver", "sequence"), "as_ggchord_grid()")
+    ggchord_require_columns(sequences, c("seq_id", "sequence"), "as_ggchord_grid()")
     if ("alphabet" %in% names(sequences) && any(!sequences$alphabet %in% alphabet))
       ggchord_stop("as_ggchord_grid(): alphabet disagrees with the input table")
   }
   cells <- as_ggchord_residues(sequences, alphabet)
-  cells$col <- sequence(rle(cells$accver)$lengths)
-  cells$is_gap <- FALSE
-  cells <- cells[c("accver", "col", "pos", "letter", "alphabet", "is_gap")]
+  cells$column <- sequence(rle(cells$seq_id)$lengths)
+  cells$row_id <- cells$seq_id
+  cells$is_gap <- rep(FALSE, nrow(cells))
+  cells <- cells[c("seq_id", "row_id", "column", "pos", "letter", "alphabet", "is_gap")]
   attr(cells, "ggchord_conversion") <- list(format = "unaligned characters",
     alphabet = alphabet, coordinates = "one-based local columns and one-based source positions")
   cells
@@ -41,25 +41,19 @@ ggchord_canonical_letters <- function(alphabet) {
 
 ggchord_stat_cells <- function(alignment, caller) {
   if (inherits(alignment, "ggchord_alignment")) return(alignment_cells(alignment))
-  ggchord_require_columns(alignment, c("accver", "col", "letter", "alphabet"), caller)
-  if (identical(attr(alignment, "ggchord_conversion")$format, "unaligned characters"))
-    ggchord_stop(caller, ": unaligned rows have no alignment columns")
-  if (!nrow(alignment)) {
-    if (is.null(alignment$pos)) alignment$pos <- numeric()
-    if (is.null(alignment$is_gap)) alignment$is_gap <- logical()
-    return(as.data.frame(alignment))
-  }
+  ggchord_require_columns(alignment, c("alignment_id", ggchord_alignment_columns), caller)
   cells <- ggchord_alignment_cells(alignment, caller)
+  if (!nrow(cells)) return(cells)
   if (length(unique(cells$alphabet)) != 1L)
     ggchord_stop(caller, ": use one alphabet for all rows")
-  if (nrow(cells) != as.double(length(unique(cells$accver))) * length(unique(cells$col)))
+  if (nrow(cells) != as.double(length(unique(cells$row_id))) * length(unique(cells$column)))
     ggchord_stop(caller, ": supply one observation per row and column, including observed gaps")
   cells
 }
 
 ggchord_stat_counts <- function(cells, margin) {
   # Keep column IDs and row IDs in input order, including non-contiguous views.
-  address <- if (margin == "row") as.character(cells$accver) else cells$col
+  address <- if (margin == "row") as.character(cells$row_id) else cells$column
   keys <- unique(address)
   alphabet <- if (nrow(cells)) as.character(cells$alphabet[1L]) else
     attr(cells, "ggchord_conversion")$alphabet %||% "DNA"
@@ -76,7 +70,9 @@ ggchord_stat_counts <- function(cells, margin) {
   summary <- data.frame(alphabet = rep(alphabet, n), n_total = total, n_gap = gaps,
     n_nongap = total - gaps, n_canonical = valid, n_ambiguous = total - gaps - valid - stops,
     n_stop = stops, stringsAsFactors = FALSE)
-  key <- if (margin == "row") data.frame(accver = keys) else data.frame(col = keys)
+  key <- if (margin == "row") data.frame(row_id = keys) else data.frame(column = keys)
+  if ("alignment_id" %in% names(cells)) key$alignment_id <- rep(unique(cells$alignment_id), length.out = n)
+  if (margin == "row") key$seq_id <- cells$seq_id[match(keys, cells$row_id)]
   frequencies <- canonical / replace(valid, valid == 0, NA_real_)
   list(summary = cbind(key, summary), counts = counts, canonical = canonical,
     frequencies = frequencies)
@@ -123,7 +119,7 @@ ggchord_stat_summary <- function(x, correction) {
 #' @param alignment An existing [as_ggchord_alignment()] object or a rectangular
 #'   [alignment_cells()] table with one observation per row and column. Select
 #'   rows and columns before computing the summary. Missing cells are rejected.
-#' @return A data frame with a row for each original `col` and standard
+#' @return A data frame with a row for each original `column` and standard
 #'   `letter`, including zero counts. `frequency` divides `count` by
 #'   `n_canonical`, with missing frequencies where this denominator is zero.
 #'   The alphabet and counts of all observations, gaps, nongap residues,
@@ -137,7 +133,6 @@ ggchord_stat_summary <- function(x, correction) {
 #' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ATNG"), "DNA")
 #' alignment_frequencies(aln[, 2:3])
 alignment_frequencies <- function(alignment) {
-  ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   cells <- ggchord_stat_cells(alignment, "alignment_frequencies()")
   x <- ggchord_stat_counts(cells, "column")
@@ -155,8 +150,8 @@ alignment_frequencies <- function(alignment) {
 #' Summarise an existing alignment by column or row
 #'
 #' @inheritParams alignment_frequencies
-#' @param margin Use `"column"` to group by the original `col` or `"row"` to
-#'   group by `accver`. Group order follows the input.
+#' @param margin Use `"column"` to group by the original `column` or `"row"` to
+#'   group by `row_id`. Group order follows the input.
 #' @param correction Apply the small-sample correction to information in bits.
 #'   The default is false. With `K` standard symbols and `n_canonical`
 #'   observations, subtract `(K - 1) / (2 * log(2) * n_canonical)` from
@@ -179,7 +174,6 @@ alignment_frequencies <- function(alignment) {
 #' alignment_statistics(aln)
 #' alignment_statistics(aln, margin = "row", correction = TRUE)
 alignment_statistics <- function(alignment, margin = "column", correction = FALSE) {
-  ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   margin <- ggchord_match_choice(margin, c("column", "row"), "margin")
   cells <- ggchord_stat_cells(alignment, "alignment_statistics()")
@@ -201,14 +195,13 @@ alignment_statistics <- function(alignment, margin = "column", correction = FALS
 #' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ATNG"), "DNA")
 #' alignment_differences(aln, reference = "A")
 alignment_differences <- function(alignment, reference) {
-  ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   cells <- ggchord_stat_cells(alignment, "alignment_differences()")
   if (!is.character(reference) || length(reference) != 1L || is.na(reference) ||
-      !nzchar(reference) || (nrow(cells) && !reference %in% cells$accver))
+      !nzchar(reference) || (nrow(cells) && !reference %in% cells$row_id))
     ggchord_stop("alignment_differences(): reference must name one displayed alignment row")
-  ref <- cells[cells$accver == reference, , drop = FALSE]
-  index <- match(cells$col, ref$col)
+  ref <- cells[cells$row_id == reference, , drop = FALSE]
+  index <- match(cells$column, ref$column)
   keep <- toupper(cells$letter) != toupper(ref$letter[index]) &
     !(cells$is_gap & ref$is_gap[index])
   out <- cells[keep, , drop = FALSE]
@@ -228,15 +221,20 @@ alignment_differences <- function(alignment, reference) {
 #' @return A data frame with one row per sequence in input order. It includes
 #'   the counts and rates described in [alignment_statistics()] and columns
 #'   such as `n_A` and `frequency_A` for each standard residue. Frequencies use
-#'   `n_canonical` as denominator. The inputs may have different lengths.
+#'   `n_canonical` as denominator. `modal_letter` is a literal nongap mode
+#'   (`+` for a tie), not a consensus across homologous sites.
 #' @export
 #' @examples
 #' sequence_statistics(c(A = "ACGU", B = "GUUNN"), alphabet = "RNA")
 sequence_statistics <- function(sequences, alphabet = "DNA") {
-  ggchord_local_console_errors()
   ggchord_check_argument_names(sys.call(), sys.function())
   x <- ggchord_stat_counts(as_ggchord_grid(sequences, alphabet), "row")
   out <- ggchord_stat_summary(x, FALSE)
+  names(out)[names(out) == "consensus"] <- "modal_letter"
+  out$row_id <- NULL
+  definition <- attr(out, "ggchord_statistics")
+  names(definition)[names(definition) == "consensus"] <- "modal_letter"
+  attr(out, "ggchord_statistics") <- definition
   for (symbol in colnames(x$canonical)) {
     out[[paste0("n_", symbol)]] <- x$canonical[, symbol]
     out[[paste0("frequency_", symbol)]] <- x$frequencies[, symbol]
@@ -246,7 +244,7 @@ sequence_statistics <- function(sequences, alphabet = "DNA") {
 
 ggchord_grid_consensus_data <- function(alignment) {
   out <- alignment_statistics(alignment)
-  out$accver <- rep("Consensus", nrow(out))
+  out$row_id <- rep("Consensus", nrow(out))
   out$pos <- rep(NA_real_, nrow(out))
   out$letter <- out$consensus
   out$is_gap <- out$letter == "-"

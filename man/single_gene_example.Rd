@@ -4,7 +4,7 @@
 \alias{single_gene_example}
 \title{Minimal single-genome gene fixture}
 \format{
-A data frame with \code{accver}, \code{start}, \code{end}, \code{strand}, and \code{anno}.
+A data frame with \code{seq_id}, \code{start}, \code{end}, \code{strand}, and \code{anno}.
 }
 \source{
 \code{examples/single-genome/features.tsv}.

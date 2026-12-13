@@ -24,7 +24,7 @@ ggchord_builtin_primers <- function() {
 #' catalog[c("primer_id", "name", "sequence")]
 #' primer_catalog(set="universal", aliases=TRUE)
 primer_catalog <- function(set = "all", aliases = FALSE) {
-  ggchord_local_console_errors()
+
   set <- ggchord_match_arg(set, c("all", "universal"))
   if (!is.logical(aliases) || length(aliases) != 1L || is.na(aliases)) {
     ggchord_stop("primer_catalog(): aliases must be TRUE or FALSE")
@@ -96,7 +96,7 @@ ggchord_primer_definitions <- function(primers, set) {
 
 ggchord_primer_empty <- function() {
   data.frame(
-    accver = character(), primer_id = character(), name = character(),
+    seq_id = character(), primer_id = character(), name = character(),
     sequence = character(), start = integer(), end = integer(),
     crosses_origin = logical(), strand = character(),
     annealed_bases = character(), annealed_length = integer(),
@@ -137,7 +137,7 @@ ggchord_reference_primer_bindings <- function(ids, sequences) {
       hit$start <- hit$start + 1L
       hit$end <- hit$end + 1L
     }
-    hit$accver <- ids[i]
+    hit$seq_id <- ids[i]
     hit$crosses_origin <- hit$end < hit$start
     hit$annealed_length <- nchar(hit$annealed_bases)
     hit$mismatch_count <- 0L
@@ -167,7 +167,7 @@ ggchord_reference_primer_bindings <- function(ids, sequences) {
 #' annotations supply it; ambiguous bases do not contribute to that estimate.
 #'
 #' @param sequence DNA text, a named character vector, or a data frame with
-#'   `accver` and `sequence`.
+#'   `seq_id` and `sequence`.
 #' @param primers Optional custom primers with `sequence` and optional `name`
 #'   and `primer_id` (one ID per distinct sequence), or a named character vector.
 #' @param set Bundled catalogue subset. `reference` returns authoritative primer
@@ -177,7 +177,7 @@ ggchord_reference_primer_bindings <- function(ids, sequences) {
 #'   suffix length for `three_prime` matching. Fractional values are rejected.
 #' @param circular Allow matches to cross the sequence origin.
 #' @param unique_only Keep only primer sequences with one binding site per target.
-#' @return One row per binding interval, with `accver`, `start`, `end`,
+#' @return One row per binding interval, with `seq_id`, `start`, `end`,
 #'   `strand`, `label` and `feature_id` first. For origin-crossing intervals,
 #'   use `segments` for the covered pieces. The `aliases` list-column
 #'   preserves the associated catalogue names. Pass the table to [geom_primer()].
@@ -187,11 +187,11 @@ ggchord_reference_primer_bindings <- function(ids, sequences) {
 #' target <- c(A="TTGCAAAAACG")
 #' bindings <- find_primer_bindings(target, primers=c(test="ACGTTGCA"),
 #'                                 circular=TRUE, min_annealed_bases=8)
-#' ref <- as_ggchord_seq(data.frame(accver="A", length=nchar(target)), sequence_unit="bp", topology="circular")
+#' ref <- as_ggchord_seq(data.frame(seq_id="A", length=nchar(target)), seq_unit="bp", topology="circular")
 #' ggchord(ref) + geom_primer(data=bindings) + coord_circular()
 find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
     match = "exact", min_annealed_bases = 15L, circular = NULL, unique_only = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- "find_primer_bindings()"
   set <- ggchord_match_arg(set, c("universal", "all", "reference"))
   match <- ggchord_match_arg(match, c("exact", "three_prime"))
@@ -202,14 +202,14 @@ find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
   }
   finish <- function(out) {
     if (unique_only) out <- out[out$is_unique, , drop = FALSE]
-    out$feature_id <- paste(out$accver, out$primer_id, out$strand, out$start, sep = ":")[seq_len(nrow(out))]
+    out$feature_id <- paste(out$seq_id, out$primer_id, out$strand, out$start, sep = ":")[seq_len(nrow(out))]
     out$label <- out$name
     out$matched_bases <- out$annealed_length
     out$segments <- I(ggchord_segment_search_matches(out$start, out$end,
-      nchar(normalized$sequences[match(out$accver, normalized$ids)])))
+      nchar(normalized$sequences[match(out$seq_id, normalized$ids)])))
     across_origin <- which(out$crosses_origin)
     out$start[across_origin] <- 1
-    out$end[across_origin] <- nchar(normalized$sequences[match(out$accver[across_origin], normalized$ids)])
+    out$end[across_origin] <- nchar(normalized$sequences[match(out$seq_id[across_origin], normalized$ids)])
     out <- ggchord_search_annotation_table(out, "interval")
     ggchord_attach_data_report(out, "find_primer_bindings", inputs = normalized$ids,
       metadata = list(set = set, match = match, min_annealed_bases = min_annealed_bases,
@@ -227,7 +227,7 @@ find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
     if (any(!normalized$sequences %in% references))
       ggchord_stop(caller, ": reference mode requires matching complete source characters")
     out <- ggchord_reference_primer_bindings(normalized$ids, normalized$sequences)
-    out <- out[!out$crosses_origin | topology[match(out$accver, normalized$ids)], , drop = FALSE]
+    out <- out[!out$crosses_origin | topology[match(out$seq_id, normalized$ids)], , drop = FALSE]
     out$aliases <- I(lapply(out$name, function(x) x))
     return(finish(out))
   }
@@ -254,7 +254,7 @@ find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
           starts <- ggchord_restriction_match_starts(search, pattern, target_length)
           if (length(starts)) {
             found[[length(found) + 1L]] <- data.frame(
-              accver = normalized$ids[s], primer_id = definitions$catalog$primer_id[d],
+              seq_id = normalized$ids[s], primer_id = definitions$catalog$primer_id[d],
               name = definitions$catalog$preferred_name[d], sequence = full,
               start = starts, end = ((starts + annealed_length - 2L) %% target_length) + 1L,
               crosses_origin = starts + annealed_length - 1L > target_length,
@@ -280,7 +280,7 @@ find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
     return(finish(out))
   }
   out <- do.call(rbind, rows)
-  key <- paste(out$accver, out$primer_id, sep = "\r")
+  key <- paste(out$seq_id, out$primer_id, sep = "\r")
   out$binding_count <- ave(seq_along(key), key, FUN = length)
   out$is_unique <- out$binding_count == 1L
   alias_map <- split(definitions$aliases$name, definitions$aliases$primer_id)

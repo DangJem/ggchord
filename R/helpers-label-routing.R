@@ -20,7 +20,7 @@ ggchord_inner_label_preferences <- function(gl, metrics, feature_bands,
   adjacent <- which(!(gl$feature_label_inside %in% TRUE) &
     !is.na(gl$text) & nzchar(gl$text))
   for (i in adjacent) {
-    sid <- as.character(gl$accver[i])
+    sid <- as.character(gl$seq_id[i])
     radii <- internal_tracks[[sid]]
     bounds <- source_bounds[[as.character(gl$source_row[i])]]
     clearance <- metrics$h[i] / 2 + .35*units_per_inch/25.4
@@ -31,7 +31,7 @@ ggchord_inner_label_preferences <- function(gl, metrics, feature_bands,
   }
   eligible <- adjacent[is.finite(nearest[adjacent])]
   groups <- split(eligible, paste(
-    gl$accver[eligible], gl$lane[eligible],
+    gl$seq_id[eligible], gl$lane[eligible],
     format(nearest[eligible], digits = 14),
     sep = "\r"
   ))
@@ -676,7 +676,7 @@ ggchord_feature_label_lanes <- function(gl, gene_polys, seq_arcs,
     }, numeric(1)), na.rm = TRUE)
   } else Inf
   concentric_circle <- FALSE
-  if (length(seq_arcs) == 1L && length(unique(gl$accver)) == 1L) {
+  if (length(seq_arcs) == 1L && length(unique(gl$seq_id)) == 1L) {
     arc_radius <- sqrt(seq_arcs[[1L]]$x^2 + seq_arcs[[1L]]$y^2)
     concentric_circle <- all(is.finite(arc_radius)) &&
       diff(range(arc_radius)) <= max(mean(arc_radius) * .02, 1e-6)
@@ -707,20 +707,20 @@ ggchord_feature_label_lanes <- function(gl, gene_polys, seq_arcs,
       function(x) c(min = min(x$.radius), max = max(x$.radius)))
   }
   internal_tracks <- setNames(
-    vector("list", length(unique(gl$accver))), unique(gl$accver)
+    vector("list", length(unique(gl$seq_id))), unique(gl$seq_id)
   )
   feature_track_ids <- setNames(
-    vector("list", length(unique(gl$accver))), unique(gl$accver)
+    vector("list", length(unique(gl$seq_id))), unique(gl$seq_id)
   )
   label_track_ids <- setNames(
-    vector("list", length(unique(gl$accver))), unique(gl$accver)
+    vector("list", length(unique(gl$seq_id))), unique(gl$seq_id)
   )
   feature_bands <- setNames(
-    vector("list", length(unique(gl$accver))), unique(gl$accver)
+    vector("list", length(unique(gl$seq_id))), unique(gl$seq_id)
   )
   for (sid in names(internal_tracks)) {
     if (!concentric_circle) next
-    rows <- which(gl$accver == sid)
+    rows <- which(gl$seq_id == sid)
     band_rows <- lapply(sort(unique(gl$lane[rows])), function(lane_value) {
       sources <- unique(as.character(gl$source_row[
         rows[gl$lane[rows] == lane_value]
@@ -800,7 +800,7 @@ ggchord_feature_label_lanes <- function(gl, gene_polys, seq_arcs,
   order_rows <- order_rows[!is.na(gl$text[order_rows]) & nzchar(gl$text[order_rows])]
   grouped_external <- rep(FALSE, n)
   if (concentric_circle && isTRUE(allow_external)) {
-    same_label <- split(seq_len(n), paste(gl$accver, gl$lane, gl$text,
+    same_label <- split(seq_len(n), paste(gl$seq_id, gl$lane, gl$text,
       sep = "\r"))
     for (members in same_label) {
       if (length(members) < 4L ||
@@ -839,7 +839,7 @@ ggchord_feature_label_lanes <- function(gl, gene_polys, seq_arcs,
     tangent_step <- max(.040, measured$h * .68)
     starts_inside <- gl$feature_label_inside[i] %in% TRUE
     polar_angle <- atan2(gl$anchor_y[i], gl$anchor_x[i])
-    sid_tracks <- internal_tracks[[as.character(gl$accver[i])]]
+    sid_tracks <- internal_tracks[[as.character(gl$seq_id[i])]]
     if (!length(sid_tracks)) sid_tracks <- numeric()
     bounds <- source_bounds[[as.character(gl$source_row[i])]]
     feature_radius <- if (length(bounds) == 2L) mean(bounds) else
@@ -1114,7 +1114,7 @@ ggchord_feature_label_lanes <- function(gl, gene_polys, seq_arcs,
     } else {
       mode[i] <- "adjacent"
     }
-    sid <- as.character(gl$accver[i])
+    sid <- as.character(gl$seq_id[i])
     source_feature_track <- unname(
       feature_track_ids[[sid]][as.character(gl$lane[i])]
     )
@@ -1158,11 +1158,11 @@ ggchord_feature_label_lanes <- function(gl, gene_polys, seq_arcs,
   result$feature_label_mode <- mode
   result$feature_track <- feature_tracks
   result$outer_cluster_key <- ifelse(grouped_external,
-    paste(result$accver, result$lane, result$text, sep = "\r"),
+    paste(result$seq_id, result$lane, result$text, sep = "\r"),
     NA_character_)
   layout <- list(
     labels = result,
-    lanes = paste(result$accver, mode, tracks, sep = "\r"),
+    lanes = paste(result$seq_id, mode, tracks, sep = "\r"),
     directions = directions, tracks = tracks, draw_segment = moved
   )
   layout$leader_segments <- ggchord_rbind_fill(selected_routes) %||% data.frame()
@@ -1225,7 +1225,7 @@ ggchord_uncross_labels <- function(gl, lanes = NULL, max_swaps = NULL,
                                    endpoint_fun = NULL) {
   n <- nrow(gl)
   if (n < 2) return(list(labels = gl, swaps = 0L))
-  if (is.null(lanes)) lanes <- gl$accver %||% rep("all", n)
+  if (is.null(lanes)) lanes <- gl$seq_id %||% rep("all", n)
   if (length(lanes) != n) {
     ggchord_stop("lanes must have one value per gene label")
   }
@@ -1345,11 +1345,11 @@ ggchord_label_curve_frame <- function(gl, seq_arcs) {
   if (n == 0) return(frame)
 
   arc_ids <- vapply(seq_arcs, function(a) {
-    if (nrow(a) == 0) "" else as.character(unique(a$accver)[1])
+    if (nrow(a) == 0) "" else as.character(unique(a$seq_id)[1])
   }, character(1))
 
-  for (sid in unique(gl$accver)) {
-    rows <- which(gl$accver == sid)
+  for (sid in unique(gl$seq_id)) {
+    rows <- which(gl$seq_id == sid)
     arc_pos <- match(sid, arc_ids)
     if (is.na(arc_pos) || nrow(seq_arcs[[arc_pos]]) < 2) next
     arc <- seq_arcs[[arc_pos]]
@@ -1478,7 +1478,7 @@ ggchord_side_label_columns <- function(gl, seq_arcs,
   # congestion without treating unused sides as a target to distribute toward.
   if (is.null(directions)) directions <- ifelse(desired_x < 0, "left", "right")
   directions[!active] <- NA_character_
-  base_lanes <- paste(gl$accver, directions, sep = "\r")
+  base_lanes <- paste(gl$seq_id, directions, sep = "\r")
 
   gl$text_angle[active] <- 0
   gl$hjust[active] <- c(left = 1, right = 0, top = 0.5, bottom = 0.5)[
@@ -1741,7 +1741,7 @@ ggchord_offset_label_tracks <- function(gl, seq_arcs,
     clearance
   )
 
-  base_lanes <- paste(gl$accver, side_sign, sep = "\r")
+  base_lanes <- paste(gl$seq_id, side_sign, sep = "\r")
   lane_rows <- split(which(active), base_lanes[active], drop = TRUE)
   tracks <- rep(NA_integer_, n)
   placed_boxes <- NULL

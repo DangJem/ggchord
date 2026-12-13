@@ -275,7 +275,7 @@ ggchord_layout_label_step <- function(
     # Segment builders use row indices. Resolve these to stable label group
     # IDs before hidden/shared children are removed; source ownership survives.
     gene_labels <- ggchord_label_fit_metadata(gene_labels)
-    label_fit_diagnostics <- gene_labels[intersect(c("source_row", "accver",
+    label_fit_diagnostics <- gene_labels[intersect(c("source_row", "seq_id",
       "label_text_original", "label_size_requested", "label_size_final",
       "label_size_min", "label_fit_reason", "feature_label_mode"), names(gene_labels))]
     visible_labels <- !is.na(gene_labels$text) & nzchar(gene_labels$text)

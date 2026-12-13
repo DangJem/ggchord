@@ -27,12 +27,12 @@ ggchord_measure_guides <- function(plot,boxes) {
     text <- own_theme$legend.text %||% plot$theme$legend.text
     title_style <- own_theme$legend.title %||% plot$theme$legend.title
     size <- function(style,element,fallback) {
-      value <- if(inherits(style,'element_text'))style@size else NULL
+      value <- if(inherits(style,'element_text'))style$size else NULL
       if(is.numeric(value) && !inherits(value,'rel') && length(value)==1 && is.finite(value))value else
         ggchord_theme_point_size(plot,element,fallback)
     }
-    family <- if(inherits(text,'element_text'))text@family %||% '' else ''
-    face <- if(inherits(text,'element_text'))text@face %||% 'plain' else 'plain'
+    family <- if(inherits(text,'element_text'))text$family %||% '' else ''
+    face <- if(inherits(text,'element_text'))text$face %||% 'plain' else 'plain'
     font_size <- size(text,'legend.text',8)
     title <- params$title
     if(is.null(title)||inherits(title,'waiver'))title<-scale$name
@@ -43,7 +43,7 @@ ggchord_measure_guides <- function(plot,boxes) {
     }
     metrics<-if(!length(labels) || inherits(text,"element_blank")) matrix(c(0,0),nrow=1) else do.call(rbind,lapply(labels,measure,points=font_size,face=face))
     title_metrics<-measure(title,size(title_style,'legend.title',9),
-      if(inherits(title_style,'element_text'))title_style@face %||% 'plain' else 'plain')
+      if(inherits(title_style,'element_text'))title_style$face %||% 'plain' else 'plain')
     requested <- function(field) {
       value<-own_theme[[field]] %||% plot$theme[[field]]
       if(is.unit(value))convertUnit(value,'mm',valueOnly=TRUE) else NA_real_

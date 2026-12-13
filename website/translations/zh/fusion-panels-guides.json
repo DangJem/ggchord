@@ -1,10 +1,10 @@
 {
-  "source_sha256": "b07b197854eb6af47f9853fbb3459409741d1a154ff4b6f181db5ba734b4fc3d",
+  "source_sha256": "fb1f18a279d992695bcee64dc168bded51f23326183dcbdd43a053f3328fdb02",
   "blocks": {
     "0": {
-      "source_sha256": "88d5b617d454f406a9e3c5ccd6d9461cd3e7dd6c1ae7cc044cdb38e89e435047",
+      "source_sha256": "a0a4ce381584ca21e35daab8786de75594000b3373cce63f68b58d2560933078",
       "status": "reviewed",
-      "translation": "示例中的 `reference` 是一张序列表，里面有 A（100 bp）和 B（80 bp）两行。先把这两条序列画成圆弧，再用平行行绘制一次。在两幅图中都把颜色映射到 `accver`，就可以用同一份图例辨认同一条序列。两个面板的宽度则可以根据标签和坐标轴所需的空间设置。\n"
+      "translation": "示例中的 `reference` 是一张序列表，里面有 A（100 bp）和 B（80 bp）两行。先把这两条序列画成圆弧，再用平行行绘制一次。在两幅图中都把颜色映射到 `seq_id`，就可以用同一份图例辨认同一条序列。两个面板的宽度则可以根据标签和坐标轴所需的空间设置。\n"
     },
     "1": {
       "source_sha256": "8ab84b2c5081c7c9695a52c4cf1a839be5e25a83a4a0353f5efa3f92a578d040",

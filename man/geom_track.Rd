@@ -19,10 +19,10 @@ geom_track(
 )
 }
 \arguments{
-\item{mapping, data}{Standard layer input. Supply accver and source positions
+\item{mapping, data}{Standard layer input. Supply seq_id and source positions
 through x/pos, or interval start/end. Map y or supply the value column.
 Start-stage expressions read the layer's source columns, including the
-original accession when \code{accver} is mapped. A zero-row input must still
+original accession when \code{seq_id} is mapped. A zero-row input must still
 provide the columns used by these expressions.}
 
 \item{geom, stat}{Native geometry and statistic names, or \code{stat = "coverage"}
@@ -102,7 +102,7 @@ scale's missing-value settings. An explicit group must be non-missing.
 When exported track geometry combines factor shape categories and fixed
 numeric point symbols, the combined column uses their character values.
 Per-layer statistics retain the factor levels of the mapped categories.
-An explicit sequence_unit in track data must match the reference (bp or aa).
+An explicit seq_unit in track data must match the reference (bp or aa).
 When a sequence layer supplies the backbone table, its accessions, lengths
 and units define the reference for tracks and coverage windows.
 Bin source membership follows the native statistic, including outer edges
@@ -114,7 +114,7 @@ Numerical tracks use \code{x} in sequence units and \code{y} in measurement unit
 }
 \section{Interval coverage}{
 
-Supply one inclusive interval per row with accver, start and end. Endpoint
+Supply one inclusive interval per row with seq_id, start and end. Endpoint
 columns can be mapped with \code{aes(start = ..., end = ...)}. Supply the
 observation table to the layer. Compound features can declare their actual
 intervals in \code{segments}. Each accession or focused window
@@ -148,8 +148,8 @@ on one band and \code{\link[=scale_for]{scale_for()}} to select complete bands e
 
 \examples{
 library(ggplot2)
-seqs <- data.frame(accver = "A", length = 100)
-gc_bins <- data.frame(accver = "A", pos = c(20, 50, 80), gc = c(.4, .5, .6))
+seqs <- data.frame(seq_id = "A", length = 100)
+gc_bins <- data.frame(seq_id = "A", pos = c(20, 50, 80), gc = c(.4, .5, .6))
 ggchord(seqs) + geom_seq() +
   geom_track_col(aes(x = pos, y = gc), data = gc_bins) +
   scale_y_continuous(limits = c(0, 1)) +

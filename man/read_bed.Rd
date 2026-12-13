@@ -22,8 +22,8 @@ A BED name provides a label, and a missing strand stays unknown.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 f <- tempfile(fileext = ".bed")

@@ -44,15 +44,15 @@ ggchord_track_axis_style <- function(plot, id) {
   angle <- guide$params$angle
   if (!is.null(angle) && !is_waiver(angle)) {
     if (!is.numeric(angle) || length(angle) != 1L || !is.finite(angle)) ggchord_stop("Track guide_axis(): angle must be finite")
-    if (!inherits(text, "element_blank")) text@angle <- angle
+    if (!inherits(text, "element_blank")) text$angle <- angle
   }
   as_params <- function(el) {
     if (inherits(el, "element_blank")) return(list(hidden = TRUE))
-    if (inherits(el, "element_line")) list(colour = el@colour, linewidth = el@linewidth, linetype = el@linetype,
-      lineend = el@lineend, linejoin = el@linejoin) else list(colour = el@colour,
-        size = el@size / ggplot2::.pt, family = el@family, fontface = el@face,
-        angle = el@angle %||% 0, hjust = el@hjust %||% .5, vjust = el@vjust %||% .5,
-        lineheight = el@lineheight %||% 1.2)
+    if (inherits(el, "element_line")) list(colour = el$colour, linewidth = el$linewidth, linetype = el$linetype,
+      lineend = el$lineend, linejoin = el$linejoin) else list(colour = el$colour,
+        size = el$size / ggplot2::.pt, family = el$family, fontface = el$face,
+        angle = el$angle %||% 0, hjust = el$hjust %||% .5, vjust = el$vjust %||% .5,
+        lineheight = el$lineheight %||% 1.2)
   }
   offset <- function(name, fallback) {
     key <- paste0("ggchord.track.axis.", name, ".offset")

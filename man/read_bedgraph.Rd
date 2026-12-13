@@ -12,7 +12,7 @@ read_bedgraph(file, source_file = FALSE)
 \item{source_file}{Whether to include row-level source paths.}
 }
 \value{
-A track table with accver, start, end, value and source provenance.
+A track table with seq_id, start, end, value and source provenance.
 }
 \description{
 Convert half-open spans to one-based closed source intervals without

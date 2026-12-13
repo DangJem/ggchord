@@ -1,7 +1,7 @@
 library(ggchord)
 library(ggplot2)
 
-reference <- data.frame(accver = "A", length = 100)
+reference <- data.frame(seq_id = "A", length = 100)
 
 invalid_radius <- ggchord(reference) +
   layout_sequences(radius = c("+" = 0.72)) +

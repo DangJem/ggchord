@@ -6,7 +6,7 @@
 \usage{
 read_fasta_lengths(
   file,
-  sequence_unit,
+  seq_unit,
   header_delim = NULL,
   keep_sequence = FALSE,
   source_file = FALSE
@@ -15,7 +15,7 @@ read_fasta_lengths(
 \arguments{
 \item{file}{Local FASTA paths.}
 
-\item{sequence_unit}{Explicit \code{"bp"} or \code{"aa"} coordinate unit.}
+\item{seq_unit}{Explicit \code{"bp"} or \code{"aa"} coordinate unit.}
 
 \item{header_delim}{Optional literal identifier separator. The default
 uses the first whitespace-separated token.}
@@ -25,7 +25,7 @@ uses the first whitespace-separated token.}
 \item{source_file}{Whether to include row-level source paths.}
 }
 \value{
-A reference data frame with accver, length and sequence_unit, and
+A reference data frame with seq_id, length and seq_unit, and
 optional sequence. Headers and file provenance are retained.
 }
 \description{
@@ -37,6 +37,6 @@ record originated.
 \examples{
 f <- tempfile(fileext=".fa")
 writeLines(c(">A", "ACGTACGT"), f)
-ref <- read_fasta_lengths(f, sequence_unit="bp", keep_sequence=TRUE)
+ref <- read_fasta_lengths(f, seq_unit="bp", keep_sequence=TRUE)
 unlink(f)
 }

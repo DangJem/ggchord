@@ -20,7 +20,7 @@ geom_residue_text(
 \arguments{
 \item{mapping}{Aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.}
 
-\item{data}{A layer table with one observed residue per source \code{accver} and
+\item{data}{A layer table with one observed residue per source \code{seq_id} and
 one-based \code{pos}. Supply the \code{letter} and its \code{alphabet} (DNA, RNA or AA).
 Provide all positions or just the part to show. Optional \code{instance_id}
 selects a particular displayed copy. A data function receives the references.}
@@ -28,7 +28,9 @@ selects a particular displayed copy. A data function receives the references.}
 \item{overflow}{When text is too small, draw its tile, hide the letter or
 report an error (\code{"tile"}, \code{"hide"} or \code{"error"}).}
 
-\item{stat, position}{Use the identity statistic and position.}
+\item{stat}{Use the identity statistic and position.}
+
+\item{position}{Use the identity statistic and position.}
 
 \item{...}{Additional named visual styles.}
 
@@ -48,7 +50,7 @@ Draw letters on a sequence backbone
 }
 \examples{
 reads <- c(A = "ACGTACTGATCGTACG")
-refs <- data.frame(accver = names(reads), length = nchar(reads))
+refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 bases <- as_ggchord_residues(reads, alphabet = "DNA")
 ggchord(refs) +
   geom_seq() +

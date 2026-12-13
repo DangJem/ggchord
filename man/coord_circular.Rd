@@ -21,7 +21,9 @@ whether increasing sequence positions move clockwise or counterclockwise.}
 
 \item{direction}{Direction of the positive reference frame.}
 
-\item{xlim, ylim}{Optional increasing pairs of view limits.}
+\item{xlim}{Optional increasing pairs of view limits.}
+
+\item{ylim}{Optional increasing pairs of view limits.}
 
 \item{expand}{Whether to expand automatic view limits.}
 
@@ -37,14 +39,14 @@ Project a reference sequence onto a circle
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 one_seq <- seqs[1, , drop = FALSE]
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")
@@ -52,7 +54,7 @@ genes <- data.frame(
 
 ggchord(data = one_seq) +
   geom_seq() +
-  geom_gene(data = subset(genes, accver == "A"), aes(fill = type)) +
+  geom_gene(data = subset(genes, seq_id == "A"), aes(fill = type)) +
   layout_sequences(angular_gap = 12) +
   coord_circular()
 }

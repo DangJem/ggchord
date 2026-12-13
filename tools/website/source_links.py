@@ -31,7 +31,7 @@ def asset_sources():
         rows += json.loads((WEB/name).read_text())
     result = {r['id']+'.png': '../../'+r['file'] for r in rows}
     result['logo.svg'] = '../../man/figures/logo.svg'
-    result.update({n: '../../'+n for n in ('NEWS.md','MIGRATION.md','MIGRATION-Hans.md')})
+    result.update({n: '../../'+n for n in ('NEWS.md',)})
     result['ASSET-SOURCES.md'] = '../ASSET-SOURCES.md'
     result['documentation-examples.R'] = '../../tools/documentation-examples.R'
     result['plasmid-map.R'] = '../../inst/examples/plasmid-map.R'
@@ -144,7 +144,7 @@ def check_repository_urls(text):
     errors = []
     base = 'https://github.com/DangJem/ggchord/'
     def revision(ref):
-        if re.fullmatch(r'v\d+\.\d+\.\d+', ref):
+        if re.fullmatch(r'v\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?', ref):
             return 'refs/tags/'+ref
         if re.fullmatch(r'[0-9a-f]{7,40}', ref):
             return ref

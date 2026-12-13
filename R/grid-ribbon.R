@@ -1,19 +1,19 @@
 ggchord_grid_ribbon_interval <- function(observed, displayed, domain, bounds, space, caller) {
-  bounds <- sort(bounds)
+  if (bounds[1L] > bounds[2L]) ggchord_stop(caller, ": start must not exceed end")
   column_bounds <- bounds
   if (space == "source") {
     positions <- observed$pos
     inside <- which(positions >= bounds[1L] & positions <= bounds[2L])
     if (length(inside) != diff(bounds) + 1)
       ggchord_stop(caller, ": source interval is incomplete on its grid row")
-    column_bounds <- range(observed$col[inside])
-    between <- which(!observed$is_gap & observed$col >= column_bounds[1L] &
-      observed$col <= column_bounds[2L])
+    column_bounds <- range(observed$column[inside])
+    between <- which(!observed$is_gap & observed$column >= column_bounds[1L] &
+      observed$column <= column_bounds[2L])
     if (!identical(between, inside))
       ggchord_stop(caller, ": source interval cannot be displayed as one continuous grid interval")
   }
-  columns <- sort(observed$col[observed$col >= column_bounds[1L] &
-    observed$col <= column_bounds[2L]])
+  columns <- sort(observed$column[observed$column >= column_bounds[1L] &
+    observed$column <= column_bounds[2L]])
   if (length(columns) != diff(column_bounds) + 1 || !all(columns %in% displayed))
     ggchord_stop(caller, ": interval is not fully visible on its grid row")
   address <- ggchord_grid_addresses(domain, "", columns)
@@ -28,17 +28,17 @@ ggchord_grid_ribbon_interval <- function(observed, displayed, domain, bounds, sp
     reversed = any(steps < 0L) != (observed$strand[1L] == "-"))
 }
 
-ggchord_prepare_grid_ribbon <- function(layer, input, domain, observed, displayed, space, caller) {
+ggchord_prepare_grid_ribbon <- function(layer, input, domain, observed, displayed, space, caller, cells) {
   params <- layer$ggchord_params
   if (params$link_avoid != "none" || "avoid_strength" %in% params$fusion_controls ||
       params$tip != "none")
     ggchord_stop(caller, ": use a straight or curved route without bulge, obstacle avoidance or tips")
-  required <- c("qaccver", "qstart", "qend", "saccver", "sstart", "send")
+  required <- ggchord_schema$interval_link$required
   ggchord_require_columns(input, required, caller)
   for (field in required[c(2L, 3L, 5L, 6L)])
     ggchord_project_integer(input[[field]], field, caller)
-  q_ids <- as.character(input$qaccver)
-  s_ids <- as.character(input$saccver)
+  q_ids <- ggchord_grid_target_rows(cells, input$seq_id, input[["row_id"]], caller)
+  s_ids <- ggchord_grid_target_rows(cells, input$seq_id2, input[["row_id2"]], caller)
   if (any(!q_ids %in% domain$rows | !s_ids %in% domain$rows))
     ggchord_stop(caller, ": both interval rows must be visible in the grid")
   if (any(q_ids == s_ids)) ggchord_stop(caller, ": use two distinct grid rows")
@@ -54,8 +54,8 @@ ggchord_prepare_grid_ribbon <- function(layer, input, domain, observed, displaye
     ggchord_rbind_fill(rows) %||% data.frame(block = integer(), left = numeric(),
       right = numeric(), reversed = logical(), row = integer(), gap = numeric())
   }
-  q <- ends(q_ids, input$qstart, input$qend, "query")
-  s <- ends(s_ids, input$sstart, input$send, "subject")
+  q <- ends(q_ids, input$start, input$end, "query")
+  s <- ends(s_ids, input$start2, input$end2, "subject")
   if (any(q$block != s$block))
     ggchord_stop(caller, ": the query and subject intervals are in different wrapped blocks",
       ggchord_input_rows(q$block != s$block))

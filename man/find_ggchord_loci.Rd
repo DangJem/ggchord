@@ -9,7 +9,7 @@ find_ggchord_loci(sequences, features, targets, upstream = 0, downstream = 0)
 \arguments{
 \item{sequences}{Complete reference dictionary.}
 
-\item{features}{Feature table with accver/start/end and feature_id.
+\item{features}{Feature table with seq_id/start/end and feature_id.
 Repeated IDs must identify segments of one feature on one reference and
 strand.}
 
@@ -29,12 +29,12 @@ individual overlapping windows and clips them to source boundaries.
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 genes <- data.frame(
-  accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
   start = c(100, 400, 150), end = c(240, 620, 380),
   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
   type = c("CDS", "tRNA", "CDS")

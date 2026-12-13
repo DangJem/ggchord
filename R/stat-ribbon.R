@@ -39,7 +39,7 @@ ggchord_prepare_link_statistics <- function(plot, references) {
     caller <- ggchord_layer_input_context(layer)
     input <- ggchord_resolve_layer_input(layer, ggchord_layer_fallback(layer, plot$ggchord$data))
     if (is.null(input)) ggchord_stop(caller, ": supply interval link data")
-    fields <- c("qstart", "qend", "sstart", "send")
+    fields <- c("start", "end", "start2", "end2")
     ggchord_require_columns(input, fields, caller)
     fields <- c(fields, intersect("weight", names(input)))
     for (field in fields) {
@@ -60,7 +60,8 @@ ggchord_prepare_link_statistics <- function(plot, references) {
     normalization <- if (density)
       ggchord_match_arg(arguments$normalization %||% "none", c("none", "pair_max"))
     compute <- function(raw) {
-      data <- as_ggchord_link(raw)
+      data <- raw
+      ggchord_require_columns(data, ggchord_schema$interval_link$required, caller)
       group <- raw[intersect("group", names(raw))]
       grid <- ggchord_link_bins(data, references, arguments$bins %||% 80,
         raw$weight, group, caller)
@@ -144,15 +145,15 @@ ggchord_prepare_link_statistics <- function(plot, references) {
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' ggchord(data = seqs) + geom_seq() +
@@ -162,7 +163,7 @@ ggchord_prepare_link_statistics <- function(plot, references) {
 stat_link_bundle <- function(mapping = NULL, data = NULL, geom = "link_ribbon",
     position = "identity", bins = 80, min_bundle = 2, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!identical(geom, "link_ribbon")) ggchord_stop("stat_link_bundle(): requires an interval link geometry")
   geom_link_ribbon(mapping, data, stat = "link_bundle", position = position,
@@ -203,15 +204,15 @@ stat_link_bundle <- function(mapping = NULL, data = NULL, geom = "link_ribbon",
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' ggchord(data = seqs) + geom_seq() +
@@ -223,7 +224,7 @@ stat_link_bundle <- function(mapping = NULL, data = NULL, geom = "link_ribbon",
 stat_link_density <- function(mapping = NULL, data = NULL, geom = "link_ribbon",
     position = "identity", bins = 80, normalization = "none", ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!identical(geom, "link_ribbon")) ggchord_stop("stat_link_density(): requires an interval link geometry")
   geom_link_ribbon(mapping, data, stat = "link_density", position = position,

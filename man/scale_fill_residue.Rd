@@ -48,6 +48,6 @@ The ClustalX preset uses a static lookup independent of column composition.
 }
 \examples{
 aln <- as_ggchord_alignment(c(A = "AC-GT", B = "ACTGT"), alphabet = "DNA")
-ggchord(aln) + geom_grid() +
+ggchord(grid = alignment_cells(aln)) + geom_grid() +
   scale_fill_residue("DNA", values = c(G = "#D9A400"))
 }

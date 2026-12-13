@@ -735,7 +735,7 @@
     "page": "multi-sequence-links",
     "anchor": "point-links",
     "reason": "Reviewed input/output, constraints and runnable canonical section; key-parameter level applies only to listed behavior",
-    "modes": "chord/collinear; explicit qpos/spos; circular rejected; Radial per view-expansion matrix",
+    "modes": "chord/collinear; explicit pos/pos2; circular rejected; Radial per view-expansion matrix",
     "parameters": [
       "link_type",
       "link_gap",
@@ -750,7 +750,7 @@
     "case": "chord",
     "scope": "documented canonical use; not all combinations",
     "modes_localized": {
-      "en": "chord/collinear; explicit qpos/spos; circular rejected; Radial per new-view support matrix"
+      "en": "chord/collinear; explicit pos/pos2; circular rejected; Radial per new-view support matrix"
     }
   },
   "geom_link_ribbon": {
@@ -1267,7 +1267,7 @@
     "modes": "Collinear / Dotplot / Radial",
     "parameters": [
       "plot",
-      "accver",
+      "seq_id",
       "position",
       "inverse",
       "source"
@@ -1589,7 +1589,7 @@
     "parameters": [
       "file",
       "files",
-      "sequence_unit",
+      "seq_unit",
       "keep_sequence"
     ],
     "purpose": {
@@ -2870,7 +2870,7 @@
     "reason": "Runnable real aligned-character workflow and explicit source/column/physical-space boundaries",
     "modes": "Local aligned characters",
     "parameters": [
-      "accver",
+      "seq_id",
       "position",
       "inverse"
     ],
@@ -3074,7 +3074,7 @@
       "files",
       "query_ids",
       "subject_ids",
-      "sequence_unit",
+      "seq_unit",
       "python",
       "source_file"
     ],

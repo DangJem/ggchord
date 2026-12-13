@@ -2,22 +2,23 @@ By the end of this page you will have a figure you can open outside R. It has tw
 
 <a id="requirements"></a>
 
-## Install the beta {#requirements}
+## Install this development source {#requirements}
 
-Start a fresh R session. This manual follows the local ggchord v0.50.0-beta.2 development checkout with R 4.1.0 or later and ggplot2 4.0.0 or later. Check which version R will load.
+Ask the maintainer for the complete local source tree for `v0.50.0-beta.2`, including the uncommitted changes. A published archive or a clone of the [public repository](https://github.com/DangJem/ggchord) need not contain this work. Open R in the directory containing `DESCRIPTION`. Use R 4.1.0 or later and ggplot2 4.0.0 or later.
+
+```{.r}
+stopifnot(file.exists("DESCRIPTION"))
+install.packages("remotes")
+remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
+```
+
+Restart R and check the installation. The version `0.49.9002` alone does not distinguish local revisions. Use the examples from the source you just installed.
 
 ```{.r}
 packageVersion("ggchord")
 ```
 
-If R reports 0.49.9002, continue to the first figure. Otherwise run the installation from the root of the local development checkout and check again in a fresh session.
-
-```{.r}
-install.packages("remotes")
-remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
-```
-
-For reproducible work with a published beta, use a tagged [GitHub release](https://github.com/DangJem/ggchord/releases) and the documentation for that tag.
+Start with [standard tables](standard-tables.md). For character data, see [sequence grids](grid-guide.md); for multiple tracks, see [scale scope](scale-scope.md).
 
 The first figure only loads `ggchord`. Some later lessons use `library(dplyr)` to select or group rows. If R reports that dplyr is missing on one of those pages, run `install.packages("dplyr")` once, then rerun that example. Each complete example lists the packages it uses at the top.
 
@@ -35,7 +36,7 @@ Read the code from top to bottom. `library(ggchord)` makes the plotting function
 
 Follow the ribbon from 20–40 bp on A to 30–50 bp on B. Each interval includes 21 bases. The arcs extend beyond the ribbon to the ends of both references.
 
-Try changing only `qend` from 40 to 50 and rerun the block. The band now covers 31 bases on A and still covers 21 on B. This is a teaching record you can edit. Reading a real alignment, you would take both endpoints from its file.
+Try changing only `end` from 40 to 50 and rerun the block. The band now covers 31 bases on A and still covers 21 on B. This is a teaching record you can edit. Reading a real alignment, you would take both endpoints from its file.
 
 <a id="layouts"></a>
 

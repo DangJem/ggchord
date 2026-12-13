@@ -36,10 +36,10 @@ NULL
 
 # Resolve the native coordinate domain without inferring it from alphabet or IDs.
 ggchord_sequence_unit <- function(seq_data, caller = "ggchord") {
-  if (!is.data.frame(seq_data) || !"sequence_unit" %in% names(seq_data)) return("bp")
-  units <- as.character(seq_data$sequence_unit)
+  if (!is.data.frame(seq_data) || !"seq_unit" %in% names(seq_data)) return("bp")
+  units <- as.character(seq_data$seq_unit)
   if (!length(units) || anyNA(units) || any(!units %in% c("bp", "aa"))) {
-    ggchord_stop(caller, ": sequence_unit must be 'bp' or 'aa'")
+    ggchord_stop(caller, ": seq_unit must be 'bp' or 'aa'")
   }
   if (length(unique(units)) != 1L) ggchord_stop(caller,
     ": bp and aa cannot share one native coordinate domain; project protein intervals to CDS coordinates or use separate plots")
@@ -48,11 +48,13 @@ ggchord_sequence_unit <- function(seq_data, caller = "ggchord") {
 
 # Apply explicit interval declarations to the sequence coordinate domain.
 ggchord_check_interval_unit <- function(data, unit, caller) {
-  if (is.data.frame(data) && nrow(data) && "sequence_unit" %in% names(data) &&
-      !identical(ggchord_sequence_unit(data, caller), unit)) {
-    ggchord_stop(caller, ": interval sequence_unit (", ggchord_sequence_unit(data, caller),
-      ") disagrees with the sequence table (", unit, ")")
-  }
+  if (is.data.frame(data) && nrow(data))
+    for (field in intersect(c("seq_unit", "seq_unit2"), names(data))) {
+      declared <- data[[field]]
+      if (!is.character(declared) || !is.null(dim(declared)) ||
+          any(!is.na(declared) & declared != unit))
+        ggchord_stop(caller, ": ", field, " must match the reference unit '", unit, "'")
+    }
   invisible(NULL)
 }
 
@@ -165,10 +167,10 @@ ggchord_annotation_key <- function(...) {
 ggchord_annotation_identity <- function(data, location, namespace = NULL,
                                         caller = "Annotation") {
   n <- nrow(data)
-  source_ref <- data[[".source_accver"]] %||% data[["source_accver"]]
-  original_ref <- as.character(source_ref %||% data$accver)
+  source_ref <- data[[".source_seq_id"]] %||% data[["source_seq_id"]]
+  original_ref <- as.character(source_ref %||% data$seq_id)
   unresolved_ref <- is.na(original_ref) | !nzchar(original_ref)
-  original_ref[unresolved_ref] <- as.character(data$accver[unresolved_ref])
+  original_ref[unresolved_ref] <- as.character(data$seq_id[unresolved_ref])
   displayed <- !is.null(source_ref) && (".source_origin" %in% names(data) ||
     "source_origin" %in% names(data))
   source_row <- seq_len(n)
@@ -204,7 +206,7 @@ ggchord_annotation_identity <- function(data, location, namespace = NULL,
   groups <- split(which(repeated), key[repeated])
   gff3 <- identical(ggchord_annotation_import(data)$format, "GFF3")
   for (rows in groups) {
-    if (displayed && !anyDuplicated(data.frame(reference = data$accver[rows],
+    if (displayed && !anyDuplicated(data.frame(reference = data$seq_id[rows],
         source_row = source_row[rows]))) {
       rows_to_check <- rows[!duplicated(source_row[rows])]
       if (length(rows_to_check) == 1L) next
@@ -235,7 +237,7 @@ ggchord_annotation_identity <- function(data, location, namespace = NULL,
   temporary <- is.na(id) | ambiguous
   if (any(temporary)) {
     row_key <- as.character(source_row[temporary])
-    distinct_rows <- ggchord_annotation_key(scope[temporary], data$accver[temporary], row_key)
+    distinct_rows <- ggchord_annotation_key(scope[temporary], data$seq_id[temporary], row_key)
     duplicate_row <- is.na(row_key) | duplicated(distinct_rows) | duplicated(distinct_rows, fromLast = TRUE)
     row_key[duplicate_row] <- ggchord_annotation_key(row_key[duplicate_row], which(temporary)[duplicate_row])
     key[temporary] <- ggchord_annotation_key(scope[temporary], original_ref[temporary], location,
@@ -248,10 +250,10 @@ ggchord_annotation_identity <- function(data, location, namespace = NULL,
 ggchord_annotation_lineage <- function(data, identity) {
   out <- data.frame(annotation_row = seq_len(nrow(data)), entity_key = identity$key,
     entity_id = identity$id, id_column = identity$id_column, ambiguous_id = identity$ambiguous,
-    accver = data$accver, source_file = identity$source_file, source_row = identity$source_row,
+    seq_id = data$seq_id, source_file = identity$source_file, source_row = identity$source_row,
     stringsAsFactors = FALSE)
   fields <- intersect(c(".source_input", ".source_record", ".source_feature", ".source_line",
-    ".source_row", ".source_accver", "source_accver", "source_members", "feature_id", "site_id",
+    ".source_row", ".source_seq_id", "source_seq_id", "source_members", "feature_id", "site_id",
     "parent_ids", "phase", "source_start", "source_end", "source_position", "source_cut_top",
     "source_cut_bottom", "source_cut_status"), names(data))
   for (field in fields) out[[field]] <- data[[field]]
@@ -298,7 +300,7 @@ ggchord_annotation_segment_index <- function(data, identity) {
 
 # Check declared units against a scalar domain or the reference of each row.
 # A missing declaration leaves the domain to the calling operation.
-ggchord_check_declared_unit <- function(units, expected, caller, column = "sequence_unit") {
+ggchord_check_declared_unit <- function(units, expected, caller, column = "seq_unit") {
   units <- as.character(units)
   invalid <- which(!is.na(units) & !units %in% c("bp", "aa"))
   if (length(invalid)) ggchord_stop(caller, ": ", column, " must be 'bp' or 'aa' at row ", invalid[1L])

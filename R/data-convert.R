@@ -27,7 +27,7 @@ ggchord_conversion_append <- function(out, extra, prefix = "metadata_") {
   for (i in seq_along(extra)) {
     source <- source_names[i]
     target <- source
-    if (!nzchar(target) || target %in% c(names(out), "seq_id")) target <- paste0(prefix, source)
+    if (!nzchar(target) || target %in% names(out)) target <- paste0(prefix, source)
     while (target %in% names(out)) target <- paste0(prefix, target)
     out[[target]] <- extra[[i]]
     targets[i] <- target
@@ -76,8 +76,10 @@ ggchord_conversion_finish <- function(out, x, map, metadata = NULL) {
 }
 
 ggchord_conversion_ids <- function(ids, caller) {
+  if (!is.atomic(ids) || !is.null(dim(ids)))
+    ggchord_stop(caller, ": supply a vector of sequence identifiers")
   ids <- as.character(ids)
-  if (anyNA(ids) || any(!nzchar(ids))) ggchord_stop(
+  if (anyNA(ids) || any(!nzchar(trimws(ids)))) ggchord_stop(
     caller, ": sequence identifiers must be non-missing and non-empty")
   ids
 }
@@ -85,7 +87,8 @@ ggchord_conversion_ids <- function(ids, caller) {
 ggchord_conversion_coordinates <- function(out, columns, caller) {
   for (column in columns) {
     value <- out[[column]]
-    if (!is.numeric(value) || any(!is.finite(value)) || any(value < 1 | value > 2^53 | value != floor(value))) {
+    if (!is.numeric(value) || !is.null(dim(value)) || any(!is.finite(value)) ||
+        any(value < 1 | value > 2^53 - 1 | value != floor(value))) {
       ggchord_stop(caller, ": ", column, " must contain positive integer ",
         "1-based inclusive coordinates; convert zero-based inputs explicitly")
     }
@@ -96,8 +99,8 @@ ggchord_conversion_coordinates <- function(out, columns, caller) {
 ggchord_declare_sequence_unit <- function(data, unit, caller, default = NULL) {
   allowed <- c("bp", "aa")
   if (!is.null(unit) && (!is.character(unit) || length(unit) != 1L || !unit %in% allowed))
-    ggchord_stop(caller, ": sequence_unit must be 'bp' or 'aa'")
-  existing <- data$sequence_unit
+    ggchord_stop(caller, ": seq_unit must be 'bp' or 'aa'")
+  existing <- data[["seq_unit"]]
   if (!is.null(existing)) {
     existing <- as.character(existing)
     ggchord_check_declared_unit(existing, unit, caller)
@@ -107,7 +110,7 @@ ggchord_declare_sequence_unit <- function(data, unit, caller, default = NULL) {
     if (is.null(existing)) existing <- rep(NA_character_, nrow(data))
     existing[is.na(existing)] <- selected
   }
-  if (!is.null(existing)) data$sequence_unit <- existing
+  if (!is.null(existing)) data$seq_unit <- existing
   data
 }
 
@@ -143,15 +146,11 @@ ggchord_link_endpoint_strand <- function(start, end, strand, caller, field,
 
 ggchord_order_link_endpoints <- function(data, caller, directional_order = FALSE) {
   for (prefix in c("q", "s")) {
-    start <- paste0(prefix, "start")
-    end <- paste0(prefix, "end")
-    strand <- paste0(prefix, "strand")
+    start <- ggchord_endpoint_field(prefix, "start")
+    end <- ggchord_endpoint_field(prefix, "end")
+    strand <- ggchord_endpoint_field(prefix, "strand")
     before <- data[[start]]
     after <- data[[end]]
-    if (!nrow(data)) {
-      data[[strand]] <- character()
-      next
-    }
     direction <- ggchord_link_endpoint_strand(before, after, data[[strand]], caller, strand,
       directional_order)
     for (field in c(start, end)) {
@@ -169,7 +168,7 @@ ggchord_conversion_ranges <- function(x, caller) {
   ggchord_conversion_require("GenomicRanges", caller)
   ggchord_conversion_require("S4Vectors", caller)
   out <- data.frame(
-    accver = as.character(GenomicRanges::seqnames(x)),
+    seq_id = as.character(GenomicRanges::seqnames(x)),
     start = as.numeric(GenomicRanges::start(x)),
     end = as.numeric(GenomicRanges::end(x)),
     strand = as.character(GenomicRanges::strand(x)),
@@ -194,7 +193,7 @@ ggchord_conversion_seqinfo <- function(x, caller) {
   if (!"seqlengths" %in% names(info)) ggchord_stop(
     caller, ": sequence information does not expose seqlengths")
   sequence_names <- if ("seqnames" %in% names(info)) as.character(info$seqnames) else rownames(info)
-  out <- data.frame(accver = sequence_names, length = as.numeric(info$seqlengths),
+  out <- data.frame(seq_id = sequence_names, length = as.numeric(info$seqlengths),
     stringsAsFactors = FALSE)
   if ("isCircular" %in% names(info)) out$circular <- info$isCircular
   if ("genome" %in% names(info)) out$genome <- info$genome
@@ -211,44 +210,69 @@ ggchord_conversion_seqinfo <- function(x, caller) {
 #' @param x A reference data frame, named length vector, or supported
 #'   `Seqinfo`, `GRanges`, `GInteractions` or Biostrings sequence object.
 #' @param columns Named mapping from canonical roles to data-frame fields,
-#'   such as `c(accver = "chrom", length = "size")`.
+#'   such as `c(seq_id = "chrom", length = "size")`.
 #' @param lengths Named positive integral lengths. They may fill missing
 #'   dictionary values and must agree with known lengths.
+#' @param alphabet Alphabet of a named character vector or a table with `sequence`
+#'   (`DNA`, `RNA` or `AA`). Validate letters and count complete ungapped sequences.
 #' @param ids Explicit reference IDs for unnamed input. Established source
 #'   IDs retain their original identity.
-#' @param sequence_unit Native `"bp"` or `"aa"`. The input declaration takes
+#' @param seq_unit Native `"bp"` or `"aa"`. The input declaration takes
 #'   precedence over the documented default of `"bp"`. Explicit declarations
 #'   must agree.
 #' @param topology `"linear"`, `"circular"`, or a named configuration by
 #'   reference ID. Absent source topology defaults to linear.
-#' @return An ordinary data frame with `accver`, `length`, `sequence_unit`,
+#' @return An ordinary data frame with `seq_id`, `length`, `seq_unit`,
 #'   and `topology`. [data_report()] records source metadata and defaults.
 #' @export
 #' @examples
 #' raw <- data.frame(chrom = c("A", "B"), size = c(1000, 800))
-#' ref <- as_ggchord_seq(raw, columns = c(accver = "chrom", length = "size"),
-#'                        sequence_unit = "bp")
+#' ref <- as_ggchord_seq(raw, columns = c(seq_id = "chrom", length = "size"),
+#'                        seq_unit = "bp")
 #' ggchord(ref) + geom_seq()
 as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
-                           sequence_unit = NULL, topology = NULL) {
-  ggchord_local_console_errors()
+                           seq_unit = NULL, topology = NULL, alphabet = NULL) {
+
   caller <- "as_ggchord_seq()"
   map <- data.frame(source = character(), output = character(), stringsAsFactors = FALSE)
   metadata <- NULL
   sequence_object <- inherits(x, "XStringSet") || inherits(x, "XString")
+  if (!is.null(alphabet) && !is.character(x) && !is.data.frame(x))
+    ggchord_stop(caller, ": alphabet applies to raw character vectors or tables")
   if (is.numeric(x) && is.null(dim(x))) {
     if (!is.null(columns)) ggchord_stop(caller, ": columns are only for data-frame inputs")
     vector_ids <- names(x) %||% ids
     if (is.null(vector_ids) || length(vector_ids) != length(x))
       ggchord_stop(caller, ": provide one reference ID per length")
-    x <- data.frame(accver = vector_ids, length = unname(x))
+    x <- data.frame(seq_id = vector_ids, length = unname(x))
+  }
+  if (is.character(x) && is.null(dim(x))) {
+    if (is.null(alphabet) || !is.null(columns)) ggchord_stop(caller,
+      ": supply alphabet for raw named sequences; columns applies only to tables")
+    declared <- names(x) %||% ids
+    if (is.null(declared) || length(declared) != length(x))
+      ggchord_stop(caller, ": supply one seq_id per sequence")
+    x <- data.frame(seq_id = declared, sequence = unname(x), stringsAsFactors = FALSE)
   }
   if (is.data.frame(x)) {
-    converted <- ggchord_conversion_frame(x, columns, c("accver", "length", "sequence_unit",
-      "topology", "circular", "source_accver", "source_origin", "source_length"), caller)
+    converted <- ggchord_conversion_frame(x, columns, c("seq_id", "length", "seq_unit",
+      "sequence", "topology", "circular", "source_seq_id", "source_origin", "source_length"), caller)
     out <- converted$data; map <- converted$map
-    if (!"accver" %in% names(out) && !is.null(ids) && length(ids) == nrow(out)) out$accver <- ids
-    ggchord_require_columns(out, "accver", caller)
+    if (!"seq_id" %in% names(out) && !is.null(ids) && length(ids) == nrow(out)) out$seq_id <- ids
+    ggchord_require_columns(out, "seq_id", caller)
+    if (!is.null(alphabet)) {
+      alphabet <- ggchord_match_choice(alphabet, c("DNA", "RNA", "AA"), "alphabet")
+      ggchord_require_columns(out, c("seq_id", "sequence"), caller)
+      observed <- lengths(ggchord_character_records(out, alphabet, caller), use.names = FALSE)
+      if ("length" %in% names(out) && any(!is.na(out$length) & out$length != observed))
+        ggchord_stop(caller, ": length disagrees with the complete sequence strings")
+      out$length <- observed
+      out$alphabet <- rep(alphabet, nrow(out))
+      native <- if (alphabet == "AA") "aa" else "bp"
+      if (!is.null(seq_unit) && !identical(seq_unit, native))
+        ggchord_stop(caller, ": alphabet and seq_unit disagree")
+      seq_unit <- native
+    }
     if (!"length" %in% names(out)) out$length <- rep(NA_real_, nrow(out))
   } else {
     if (!is.null(columns)) ggchord_stop(caller, ": columns are for data-frame inputs")
@@ -266,11 +290,16 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
         if (any(source_ids[known] != ids[known])) ggchord_stop(caller,
           ": ids disagree with existing source sequence names; identifiers are not renamed")
       }
-      widths <- if (inherits(x, "XString")) length(x) else Biostrings::width(x)
-      out <- data.frame(accver = ids, length = as.numeric(widths),
-        sequence_unit = if (inherits(x, "AAString") || inherits(x, "AAStringSet")) "aa" else
-          if (inherits(x, "DNAString") || inherits(x, "DNAStringSet") ||
-              inherits(x, "RNAString") || inherits(x, "RNAStringSet")) "bp" else "character",
+      strings <- unname(as.character(x))
+      if (any(grepl("[-.]", strings)))
+        ggchord_stop(caller, ": aligned strings contain gaps; prepare an alignment first")
+      native_alphabet <- if (inherits(x, c("AAString", "AAStringSet"))) "AA" else
+        if (inherits(x, c("DNAString", "DNAStringSet"))) "DNA" else
+          if (inherits(x, c("RNAString", "RNAStringSet"))) "RNA" else NA_character_
+      out <- data.frame(seq_id = ids, length = as.numeric(nchar(strings)),
+        seq_unit = if (is.na(native_alphabet)) NA_character_ else
+          if (native_alphabet == "AA") "aa" else "bp",
+        alphabet = rep(native_alphabet, count),
         .source_row = seq_len(count), stringsAsFactors = FALSE)
       if (inherits(x, "Annotated")) metadata <- S4Vectors::metadata(x)
       if (inherits(x, "XStringSet")) {
@@ -285,13 +314,13 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
       used <- unique(c(as.character(GenomicRanges::seqnames(first)),
         as.character(GenomicRanges::seqnames(second))))
       out <- ggchord_conversion_seqinfo(InteractionSet::regions(x), caller)
-      out <- out[match(used, out$accver), , drop = FALSE]
+      out <- out[match(used, out$seq_id), , drop = FALSE]
       metadata <- S4Vectors::metadata(x)
     } else if (inherits(x, "GRanges") || inherits(x, "Seqinfo")) {
       out <- ggchord_conversion_seqinfo(x, caller)
       if (inherits(x, "GRanges")) {
         used <- unique(as.character(GenomicRanges::seqnames(x)))
-        out <- out[match(used, out$accver), , drop = FALSE]
+        out <- out[match(used, out$seq_id), , drop = FALSE]
       }
       metadata <- if (inherits(x, "GRanges")) S4Vectors::metadata(x) else NULL
     } else ggchord_stop(caller, ": x must be lengths, a data frame, or a supported sequence object")
@@ -300,38 +329,39 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
   if (!is.null(ids)) {
     if (!is.character(ids) || length(ids) != nrow(out) || anyNA(ids) || any(!nzchar(ids)))
       ggchord_stop(caller, ": ids must provide one nonempty ID per reference")
-    known <- !is.na(out$accver) & nzchar(out$accver)
-    if (any(out$accver[known] != ids[known])) ggchord_stop(caller, ": ids cannot replace source IDs")
-    out$accver <- ids
+    known <- !is.na(out$seq_id) & nzchar(out$seq_id)
+    if (any(out$seq_id[known] != ids[known])) ggchord_stop(caller, ": ids cannot replace source IDs")
+    out$seq_id <- ids
   }
-  out$accver <- ggchord_conversion_ids(out$accver, caller)
-  if (anyDuplicated(out$accver)) ggchord_stop(caller, ": every sequence ID must occur once")
-  if (!is.numeric(out$length)) ggchord_stop(caller, ": sequence lengths must be numeric")
+  out$seq_id <- ggchord_conversion_ids(out$seq_id, caller)
+  if (anyDuplicated(out$seq_id)) ggchord_stop(caller, ": every sequence ID must occur once")
+  if (!is.numeric(out$length) || !is.null(dim(out$length)))
+    ggchord_stop(caller, ": sequence lengths must be a numeric vector")
   if (!is.null(lengths)) {
     if (!is.numeric(lengths) || is.null(names(lengths)) || anyNA(names(lengths)) ||
         any(!nzchar(names(lengths))) || anyDuplicated(names(lengths)) ||
         any(!is.finite(lengths)) || any(lengths < 1 | lengths != floor(lengths)) ||
-        any(!names(lengths) %in% out$accver)) {
+        any(!names(lengths) %in% out$seq_id)) {
       ggchord_stop(caller, ": lengths must be a named vector of positive integer lengths")
     }
-    supplied <- lengths[match(out$accver, names(lengths))]
+    supplied <- lengths[match(out$seq_id, names(lengths))]
     conflict <- is.finite(out$length) & !is.na(supplied) & out$length != supplied
     if (any(conflict)) ggchord_stop(caller, ": explicit lengths disagree with source lengths for: ",
-      paste(out$accver[conflict], collapse = ", "))
+      paste(out$seq_id[conflict], collapse = ", "))
     fill <- is.na(out$length) & !is.na(supplied)
     out$length[fill] <- supplied[fill]
   }
-  bad <- !is.finite(out$length) | out$length < 1 | out$length > 2^53 | out$length != floor(out$length)
+  bad <- !is.finite(out$length) | out$length < 1 | out$length > 2^53 - 1 | out$length != floor(out$length)
   if (any(bad)) {
     ggchord_stop(caller, ": unknown or invalid full sequence lengths for: ",
-      paste(out$accver[bad], collapse = ", "),
-      "; set source seqlengths or supply lengths = c(accver = ...); ",
+      paste(out$seq_id[bad], collapse = ", "),
+      "; set source seqlengths or supply lengths = c(seq_id = ...); ",
       "feature endpoints are not full sequence lengths")
   }
-  default_unit <- if (is.null(sequence_unit)) {
-    if (is.null(out$sequence_unit)) out$accver else out$accver[is.na(out$sequence_unit)]
+  default_unit <- if (is.null(seq_unit)) {
+    if (is.null(out$seq_unit)) out$seq_id else out$seq_id[is.na(out$seq_unit)]
   } else character()
-  out <- ggchord_declare_sequence_unit(out, sequence_unit, caller, default = "bp")
+  out <- ggchord_declare_sequence_unit(out, seq_unit, caller, default = "bp")
   known_topology <- out$topology
   if (is.null(known_topology)) known_topology <- rep(NA_character_, nrow(out))
   if (!is.null(out$circular)) {
@@ -345,9 +375,9 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
     if (!is.character(topology) || any(!topology %in% ggchord_sequence_topologies))
       ggchord_stop(caller, ": topology must be 'linear' or 'circular'")
     if (!is.null(names(topology))) {
-      if (anyDuplicated(names(topology)) || any(!names(topology) %in% out$accver))
+      if (anyDuplicated(names(topology)) || any(!names(topology) %in% out$seq_id))
         ggchord_stop(caller, ": topology keys must be unique reference IDs")
-      topology <- unname(topology[out$accver])
+      topology <- unname(topology[out$seq_id])
     } else if (length(topology) != 1L) {
       ggchord_stop(caller, ": use a scalar topology or values named by reference ID")
     }
@@ -363,9 +393,9 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
   out$topology <- as.character(known_topology)
   out$circular <- out$topology == "circular"
   out <- ggchord_conversion_finish(out, x, map, metadata)
-  attr(out, "ggchord_conversion")$defaults <- list(sequence_unit = if (length(default_unit))
+  attr(out, "ggchord_conversion")$defaults <- list(seq_unit = if (length(default_unit))
     setNames(rep("bp", length(default_unit)), default_unit),
-    topology = out$accver[default_topology])
+    topology = out$seq_id[default_topology])
   out
 }
 
@@ -383,35 +413,35 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
 #'
 #' @param x A data frame or `GRanges` object.
 #' @param columns Named mapping from canonical roles to input column names.
-#' @param sequence_unit Optional native `"bp"` or `"aa"` declaration. An
+#' @param seq_unit Optional native `"bp"` or `"aa"` declaration. An
 #'   existing declaration must agree. Undeclared observation units can be
 #'   resolved against a reference later.
 #' @param location `"auto"`, `"interval"`, `"site"`, or `"cut"`. Automatic
 #'   detection uses the coordinate fields or a single declared `location_kind`.
-#' @return A feature data frame with `accver`, `location_kind`, the location's
+#' @return A feature data frame with `seq_id`, `location_kind`, the location's
 #'   coordinate fields, strand and source metadata. Use [data_report()] for provenance.
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' raw <- data.frame(chrom = "A", begin = 100, finish = 240, direction = "+")
 #' features <- as_ggchord_feature(raw, columns = c(
-#'   accver = "chrom", start = "begin", end = "finish", strand = "direction"))
+#'   seq_id = "chrom", start = "begin", end = "finish", strand = "direction"))
 #' ggchord(seqs) + geom_feature(data = features)
 #'
-#' as_ggchord_feature(data.frame(accver = "A", pos = 120), location = "site")
-as_ggchord_feature <- function(x, columns = NULL, sequence_unit = NULL, location = "auto") {
-  ggchord_local_console_errors()
+#' as_ggchord_feature(data.frame(seq_id = "A", pos = 120), location = "site")
+as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location = "auto") {
+
   caller <- "as_ggchord_feature()"
   metadata <- NULL
   if (is.data.frame(x)) {
-    roles <- c("accver", "start", "end", "pos", "cut_top", "cut_bottom", "cut_status",
+    roles <- c("seq_id", "start", "end", "pos", "cut_top", "cut_bottom", "cut_status",
       "location_kind", "strand", "directionality", "entity_id", "feature_id", "site_id",
       "parent_ids", "type", "label", "anno", "feature_color", "display_priority", "segments",
-      "sequence_unit")
+      "seq_unit")
     converted <- ggchord_conversion_frame(x, columns, roles, caller)
   } else if (inherits(x, "GRanges")) {
     if (!is.null(columns)) ggchord_stop(caller, ": columns is for data-frame inputs")
@@ -422,8 +452,8 @@ as_ggchord_feature <- function(x, columns = NULL, sequence_unit = NULL, location
   attr(out, "ggchord_annotation_location") <- attr(x, "ggchord_annotation_location", exact = TRUE)
   location <- ggchord_annotation_location(out, location, caller)
   fields <- ggchord_annotation_coordinates(location)
-  ggchord_require_columns(out, c("accver", fields), caller)
-  out$accver <- ggchord_conversion_ids(out$accver, caller)
+  ggchord_require_columns(out, c("seq_id", fields), caller)
+  out$seq_id <- ggchord_conversion_ids(out$seq_id, caller)
   ggchord_conversion_coordinates(out, fields, caller)
   if (location == "interval") {
     if (any(out$start > out$end)) ggchord_stop(caller,
@@ -464,8 +494,8 @@ as_ggchord_feature <- function(x, columns = NULL, sequence_unit = NULL, location
     stringsAsFactors = FALSE))
   out$location_kind <- rep(location, nrow(out))
   attr(out, "ggchord_annotation_location") <- location
-  out <- ggchord_declare_sequence_unit(out, sequence_unit, caller, default = if (location == "cut") "bp")
-  if (location == "cut") ggchord_check_declared_unit(out$sequence_unit, "bp", caller)
+  out <- ggchord_declare_sequence_unit(out, seq_unit, caller, default = if (location == "cut") "bp")
+  if (location == "cut") ggchord_check_declared_unit(out$seq_unit, "bp", caller)
   out <- ggchord_conversion_finish(out, x, map, metadata)
   conversion <- attr(out, "ggchord_conversion")
   conversion$coordinate_system <- switch(location, interval = "1-based-inclusive",
@@ -493,38 +523,38 @@ as_ggchord_feature <- function(x, columns = NULL, sequence_unit = NULL, location
 #'
 #' @param x Data frame, or a `GInteractions` object for interval links.
 #' @param columns Named mapping from canonical roles to input fields.
-#' @param kind `"interval"` consumes qstart/qend and sstart/send.
-#'   `"point"` consumes qpos and spos. Both require qaccver and saccver.
-#' @param sequence_unit Optional declaration of native `"bp"` or `"aa"`.
+#' @param kind `"interval"` consumes start/end and start2/end2.
+#'   `"point"` consumes pos and pos2. Both require seq_id and seq_id2.
+#' @param seq_unit Optional declaration of native `"bp"` or `"aa"`.
 #'   This operation preserves the scientific meaning of existing units.
 #' @return A point or interval relationship table and conversion provenance.
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' paired <- as_ggchord_link(links, kind = "interval", sequence_unit = "bp")
+#' paired <- as_ggchord_link(links, kind = "interval", seq_unit = "bp")
 #' ggchord(seqs) + geom_link_ribbon(data = paired)
-as_ggchord_link <- function(x, columns = NULL, kind = "interval", sequence_unit = NULL) {
-  ggchord_local_console_errors()
+as_ggchord_link <- function(x, columns = NULL, kind = "interval", seq_unit = NULL) {
+
   caller <- "as_ggchord_link()"
   kind <- ggchord_match_arg(kind, c("interval", "point"))
-  endpoints <- if (kind == "interval") c("qstart", "qend", "sstart", "send") else c("qpos", "spos")
-  required <- c("qaccver", "saccver", endpoints)
+  endpoints <- if (kind == "interval") c("start", "end", "start2", "end2") else c("pos", "pos2")
+  required <- c("seq_id", "seq_id2", endpoints)
   metadata <- NULL
   if (is.data.frame(x)) {
     converted <- ggchord_conversion_frame(x, columns,
-      c(required, "qstrand", "sstrand", "pident", "length", "direction", "orientation_known",
-        "link_id", "qlen", "slen", "sequence_unit", "qsegments", "ssegments"), caller)
+      c(required, "strand", "strand2", "identity_pct", "alignment_length", "direction", "orientation_known",
+        "link_id", "ref_length", "ref_length2", "seq_unit", "segments", "segments2"), caller)
     out <- converted$data; map <- converted$map
   } else if (inherits(x, "GInteractions")) {
     if (kind == "point") ggchord_stop(caller, ": provide explicit point endpoints for kind = 'point'")
@@ -534,22 +564,29 @@ as_ggchord_link <- function(x, columns = NULL, kind = "interval", sequence_unit 
     second <- InteractionSet::anchors(x, type = "second", id = FALSE)
     query <- ggchord_conversion_ranges(first, caller)$data
     subject <- ggchord_conversion_ranges(second, caller)$data
-    out <- data.frame(qaccver = query$accver, saccver = subject$accver,
-      qstart = ifelse(query$strand == "-", query$end, query$start),
-      qend = ifelse(query$strand == "-", query$start, query$end),
-      sstart = ifelse(subject$strand == "-", subject$end, subject$start),
-      send = ifelse(subject$strand == "-", subject$start, subject$end),
-      qstrand = query$strand, sstrand = subject$strand,
+    # Keep numeric coordinates even when an interaction subset has no rows.
+    orient <- function(anchor, first, last) {
+      reverse <- anchor$strand == "-"
+      replace(anchor[[first]], reverse, anchor[[last]][reverse])
+    }
+    out <- data.frame(seq_id = query$seq_id, seq_id2 = subject$seq_id,
+      start = orient(query, "start", "end"),
+      end = orient(query, "end", "start"),
+      start2 = orient(subject, "start", "end"),
+      end2 = orient(subject, "end", "start"),
+      strand = query$strand, strand2 = subject$strand,
       .source_row = seq_along(x),
       .query_anchor = InteractionSet::anchors(x, type = "first", id = TRUE),
       .subject_anchor = InteractionSet::anchors(x, type = "second", id = TRUE),
       stringsAsFactors = FALSE)
-    out$orientation_known <- out$qstrand %in% c("+", "-") & out$sstrand %in% c("+", "-")
-    out$direction <- ifelse(out$orientation_known,
-      ifelse(out$qstrand == out$sstrand, "same", "reverse"), NA_character_)
+    out$orientation_known <- out$strand %in% c("+", "-") & out$strand2 %in% c("+", "-")
+    out$direction <- rep(NA_character_, nrow(out))
+    known <- out$orientation_known
+    out$direction[known] <- c("reverse", "same")[1L +
+      (out$strand[known] == out$strand2[known])]
     if (!is.null(names(x))) out$.source_name <- names(x)
     map <- data.frame(source = character(), output = character(), stringsAsFactors = FALSE)
-    anchor_roles <- c("accver", "start", "end", "strand", ".source_row")
+    anchor_roles <- c("seq_id", "start", "end", "strand", ".source_row")
     for (pair in list(list(data = query, prefix = "query_"),
         list(data = subject, prefix = "subject_"))) {
       extra <- pair$data[setdiff(names(pair$data), anchor_roles)]
@@ -563,11 +600,11 @@ as_ggchord_link <- function(x, columns = NULL, kind = "interval", sequence_unit 
     metadata <- S4Vectors::metadata(x)
   } else ggchord_stop(caller, ": x must be a data.frame or GInteractions")
   ggchord_require_columns(out, required, caller)
-  out$qaccver <- ggchord_conversion_ids(out$qaccver, caller)
-  out$saccver <- ggchord_conversion_ids(out$saccver, caller)
+  out$seq_id <- ggchord_conversion_ids(out$seq_id, caller)
+  out$seq_id2 <- ggchord_conversion_ids(out$seq_id2, caller)
   ggchord_conversion_coordinates(out, endpoints, caller)
   if (kind == "interval") out <- ggchord_order_link_endpoints(out, caller)
   ggchord_link_orientation(out, caller)
-  out <- ggchord_declare_sequence_unit(out, sequence_unit, caller)
+  out <- ggchord_declare_sequence_unit(out, seq_unit, caller)
   ggchord_conversion_finish(out, x, map, metadata)
 }

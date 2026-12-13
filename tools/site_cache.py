@@ -11,6 +11,36 @@ def digest(path):
 def key(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
+def external_readers():
+    readers = {}
+    for variable, default in (('GGCHORD_PYTHON', 'python3'), ('GGCHORD_SHOW_COORDS', 'show-coords')):
+        command = os.environ.get(variable, default)
+        executable = shutil.which(command)
+        readers[variable] = dict(command=command, path=executable,
+                                 sha256=digest(Path(executable)) if executable else None)
+    python = readers['GGCHORD_PYTHON']['path']
+    if python:
+        script = '''
+import importlib.util, json, sys
+from pathlib import Path
+
+roots = {}
+for name in ("Bio", "numpy"):
+    spec = importlib.util.find_spec(name)
+    roots[name] = str(Path(spec.origin).resolve().parent) if spec and spec.origin else None
+print(json.dumps(dict(version=sys.version, roots=roots)))
+'''
+        result = subprocess.run([python, '-c', script], capture_output=True, text=True)
+        if result.returncode:
+            raise RuntimeError('Cannot fingerprint the selected Python reader; use --no-cache')
+        interpreter = json.loads(result.stdout)
+        for name, directory in interpreter.pop('roots').items():
+            files = (Path(directory).rglob('*') if directory else ())
+            interpreter[name] = {str(path): digest(path) for path in sorted(files)
+                                 if path.is_file() and '__pycache__' not in path.parts}
+        readers['GGCHORD_PYTHON']['runtime'] = interpreter
+    return readers
+
 def runtime():
     # Versions alone cannot detect replaced package data or native binaries.
     script = '''paths <- unique(vapply(.libPaths(),normalizePath,"")); files <- unlist(lapply(paths,function(p) list.files(p,recursive=TRUE,full.names=TRUE,all.files=TRUE))); files <- files[file.info(files)$isdir %in% FALSE]; hashes <- tools::md5sum(files); names(hashes) <- vapply(files,function(f) {i<-which(startsWith(f,paste0(paths,"/")))[1];paste0(i,":",substring(f,nchar(paths[i])+2))},""); cat(jsonlite::toJSON(list(R=unclass(R.version),home=R.home(),capabilities=capabilities(Xchk=FALSE),packages=as.list(hashes)),auto_unbox=TRUE))'''
@@ -29,10 +59,10 @@ def runtime():
     if shutil.which('ldconfig'):
         listing=subprocess.check_output(['ldconfig','-p'],text=True)
         native={name:digest(Path(name)) for name in sorted({line.split(' => ')[1] for line in listing.splitlines() if ' => ' in line}) if Path(name).is_file()}
-    return dict(R=r,engine=engine,fonts=fonts,native=native,os=platform.platform(),year=datetime.now(timezone.utc).year,
+    return dict(R=r,engine=engine,fonts=fonts,native=native,readers=external_readers(),os=platform.platform(),year=datetime.now(timezone.utc).year,
                 pandoc=subprocess.check_output(['Rscript','--vanilla','-e','cat(as.character(rmarkdown::pandoc_version()))'],text=True),
                 locale={'en':'en','zh':'zh_CN'},TZ='UTC',seed=1014,
-                environment={k:v for k,v in os.environ.items() if k in {'R_LIBS_SITE','R_DEFAULT_PACKAGES','FONTCONFIG_FILE','FONTCONFIG_PATH','LC_ALL','LC_CTYPE','LANG'}})
+                environment={k:v for k,v in os.environ.items() if k in {'R_LIBS','R_LIBS_SITE','R_LIBS_USER','R_DEFAULT_PACKAGES','FONTCONFIG_FILE','FONTCONFIG_PATH','LC_ALL','LC_CTYPE','LANG','PYTHONPATH'}})
 
 def inputs(paths):
     return {str(p.relative_to(ROOT)):digest(p) for p in sorted(set(paths))

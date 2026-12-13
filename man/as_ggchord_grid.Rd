@@ -7,15 +7,15 @@
 as_ggchord_grid(sequences, alphabet = "DNA")
 }
 \arguments{
-\item{sequences}{Named character vector, or a table with \code{accver} and
+\item{sequences}{Named character vector, or a table with \code{seq_id} and
 \code{sequence}. Strings may have different lengths. For a fragment, the table
 may include \code{start}, the one-based position of its first letter.}
 
 \item{alphabet}{One of \code{"DNA"}, \code{"RNA"} or \code{"AA"}, shared by these strings.}
 }
 \value{
-A data frame with one row per observed character. \code{accver} identifies
-the row, \code{col} counts displayed characters from one and \code{pos} counts source
+A data frame with one row per observed character. \code{seq_id} identifies
+the row, \code{column} counts displayed characters from one and \code{pos} counts source
 positions from \code{start} (one by default). \code{letter} keeps its input case,
 \code{alphabet} names the alphabet, and \code{is_gap} is always false.
 }
@@ -27,7 +27,7 @@ For pre-aligned strings with gaps, use \code{\link[=as_ggchord_alignment]{as_ggc
 }
 \examples{
 fragments <- data.frame(
-  accver = c("A", "B"), sequence = c("AcGT", "AG"), start = c(8, 21)
+  seq_id = c("A", "B"), sequence = c("AcGT", "AG"), start = c(8, 21)
 )
 as_ggchord_grid(fragments, alphabet = "DNA")
 }

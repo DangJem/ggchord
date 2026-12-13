@@ -7,14 +7,14 @@
 as_ggchord_residues(sequences, alphabet)
 }
 \arguments{
-\item{sequences}{Named character vector, or a table with \code{accver} and
+\item{sequences}{Named character vector, or a table with \code{seq_id} and
 \code{sequence}. Strings may have different lengths. For a fragment, the table
 may include \code{start}, the one-based position of its first letter.}
 
 \item{alphabet}{One of \code{"DNA"}, \code{"RNA"} or \code{"AA"}, shared by these strings.}
 }
 \value{
-A data frame with \code{accver}, \code{pos}, \code{letter} and \code{alphabet} for
+A data frame with \code{seq_id}, \code{pos}, \code{letter} and \code{alphabet} for
 \code{\link[=geom_residue]{geom_residue()}}. Letters retain their case and occupy successive
 positions from one, or from the supplied start. To draw gaps in aligned
 strings, use \code{\link[=as_ggchord_alignment]{as_ggchord_alignment()}} and \code{\link[=geom_grid]{geom_grid()}}.

@@ -125,15 +125,15 @@ ggchord_track_point <- function(pos, id, offset_native, offset_mm, layout) {
 }
 
 ggchord_empty_track_geometry <- function() data.frame(x = numeric(), y = numeric(),
-  group = integer(), source_row = integer(), accver = character(), track_id = character(),
+  group = integer(), source_row = integer(), seq_id = character(), track_id = character(),
   label = character(), .component = character(), stringsAsFactors = FALSE)
 
 ggchord_track_annotation_range <- function(registry, seq, layout) {
   points <- list()
   registry[[".automatic-axis"]] <- list(lines = layout$axis_lines, ticks = layout$axis_ticks)
   for (owner in registry) for (data in owner) {
-    if (!is.data.frame(data) || !nrow(data) || !"accver" %in% names(data)) next
-    data <- data[!is.na(data$accver) & as.character(data$accver) == seq, , drop = FALSE]
+    if (!is.data.frame(data) || !nrow(data) || !"seq_id" %in% names(data)) next
+    data <- data[!is.na(data$seq_id) & as.character(data$seq_id) == seq, , drop = FALSE]
     if (!nrow(data)) next
     for (pair in list(c("x", "y"), c("x0", "y0"), c("x1", "y1")))
       if (all(pair %in% names(data))) points[[length(points) + 1L]] <- as.matrix(data[pair])
@@ -255,9 +255,9 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     d <- data[[i]]; p <- layers[[i]]$ggchord_params
     if (is.null(d)) ggchord_stop("Track layers require explicit data")
     cols <- if (!is.null(p$native_geom) || p$track_kind == "line") "pos" else c("start", "end")
-    ggchord_require_columns(d, c("accver", cols), "track layer")
-    d$accver <- ggchord_conversion_ids(d$accver, "track layer")
-    if (any(!d$accver %in% seqs)) ggchord_stop("Track input contains an unknown displayed accession; focus to window IDs explicitly")
+    ggchord_require_columns(d, c("seq_id", cols), "track layer")
+    d$seq_id <- ggchord_conversion_ids(d$seq_id, "track layer")
+    if (any(!d$seq_id %in% seqs)) ggchord_stop("Track input contains an unknown displayed accession; focus to window IDs explicitly")
     for (name in cols) if (!is.numeric(d[[name]]) || any(!is.finite(d[[name]])) ||
         (is.null(p$native_geom) && any(d[[name]] != floor(d[[name]]))))
       ggchord_stop("Track genomic coordinates must be finite integers")
@@ -269,9 +269,9 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     if (!"group" %in% names(d)) d$group <- rep(1L, nrow(d))
     if (anyNA(d$group)) ggchord_stop("Track series group IDs must be non-missing")
     if (isTRUE(p$closed)) {
-      shown <- unique(d$accver)
+      shown <- unique(d$seq_id)
       reference <- plot$ggchord$data$seq_data
-      reference <- reference[match(shown, reference$accver), , drop = FALSE]
+      reference <- reference[match(shown, reference$seq_id), , drop = FALSE]
       source <- ggchord_focus_source(reference)
       gap <- plot$ggchord$sequence_layout$gap[shown]
       if (!isTRUE(layout$circular) || any(gap != 0) ||
@@ -280,7 +280,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
         ggchord_stop("closed=TRUE requires a complete circular reference without an angular gap")
     }
     if (p$track_kind == "line" && is.null(p$native_geom)) {
-      groups <- split(seq_len(nrow(d)), interaction(match(d$accver, unique(d$accver)),
+      groups <- split(seq_len(nrow(d)), interaction(match(d$seq_id, unique(d$seq_id)),
         match(d$group, unique(d$group)), drop = TRUE))
       for (g in groups) if (length(g) > 1L && any(diff(d$pos[g]) <= 0))
         ggchord_stop("Line positions must increase strictly within each accession/series; sort or resolve duplicates explicitly")
@@ -346,7 +346,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       offsets <- c(rowSums((lower - frame$base) * frame$normal), rowSums((upper - frame$base) * frame$normal))
       if (isTRUE(layout$circular) && any(rowSums(upper * frame$base) <= 0))
         ggchord_stop("Track inner band reaches the circular centre; reduce width or move tracks outside")
-      row <- data.frame(track_id = id, accver = seq, side = p$side,
+      row <- data.frame(track_id = id, seq_id = seq, side = p$side,
         order = p$track_order, direction = direction,
         offset_native = direction * near_native, offset_mm = direction * near_mm,
         width_native = width_native, width_mm = width_mm,
@@ -360,13 +360,13 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       bands[[length(bands) + 1L]] <- row
       polygon <- rbind(lower, upper[nrow(upper):1L, , drop = FALSE])
       band_polygons[[length(band_polygons) + 1L]] <- data.frame(
-        x = polygon[, 1], y = polygon[, 2], accver = seq, track_id = id)
+        x = polygon[, 1], y = polygon[, 2], seq_id = seq, track_id = id)
       counters[[counter]] <- list(native = near_native + width_native, mm = near_mm + width_mm)
     }
   }
   band_table <- ggchord_rbind_fill(bands)
   if (!isTRUE(layout$collinear) && length(seqs) > 1L) {
-    for (i in seq_len(nrow(band_table))) for (other in setdiff(seqs, band_table$accver[i])) {
+    for (i in seq_len(nrow(band_table))) for (other in setdiff(seqs, band_table$seq_id[i])) {
       path <- ggchord_track_frame(seq(0, ref$lens[[other]], length.out = 65L), other, layout)$base
       polygon <- band_polygons[[i]]
       if (any(vapply(seq_len(nrow(path)), function(j)
@@ -374,7 +374,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
         ggchord_stop("Track band reaches another sequence backbone; change sequence layout or reduce track width/gap")
     }
     if (nrow(band_table) > 1L) for (i in seq_len(nrow(band_table) - 1L)) for (j in seq.int(i + 1L, nrow(band_table))) {
-      if (band_table$accver[i] == band_table$accver[j]) next
+      if (band_table$seq_id[i] == band_table$seq_id[j]) next
       if (ggchord_track_polygons_overlap(band_polygons[[i]], band_polygons[[j]]))
         ggchord_stop("Tracks from different sequences intersect; change curvature/layout or reduce track widths")
     }
@@ -383,7 +383,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     # A band may not spill over another backbone or another row's full band.
     bounds <- layout$sequence_layout
     for (i in seq_len(nrow(band_table))) {
-      b <- band_table[i, ]; at <- match(b$accver, bounds$accver)
+      b <- band_table[i, ]; at <- match(b$seq_id, bounds$seq_id)
       lo <- bounds$y[at] + b$normal_min; hi <- bounds$y[at] + b$normal_max
       others <- which(bounds$y != bounds$y[at] & bounds$xmax >= bounds$xmin[at] & bounds$xmin <= bounds$xmax[at])
       if (any(bounds$y[others] >= lo & bounds$y[others] <= hi))
@@ -391,7 +391,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     }
     if (nrow(band_table) > 1L) for (i in seq_len(nrow(band_table) - 1L)) for (j in seq.int(i + 1L, nrow(band_table))) {
       a <- band_table[i, ]; b <- band_table[j, ]
-      ai <- match(a$accver, bounds$accver); bi <- match(b$accver, bounds$accver)
+      ai <- match(a$seq_id, bounds$seq_id); bi <- match(b$seq_id, bounds$seq_id)
       if (bounds$y[ai] == bounds$y[bi] || bounds$xmax[ai] < bounds$xmin[bi] || bounds$xmax[bi] < bounds$xmin[ai]) next
       if (min(bounds$y[ai] + a$normal_max, bounds$y[bi] + b$normal_max) >
           max(bounds$y[ai] + a$normal_min, bounds$y[bi] + b$normal_min))
@@ -409,7 +409,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       ggchord_stop("Track scale oob policy allows values outside its physical band; use limits with censor or squish")
     reason <- ifelse(is.na(mapped), ifelse(is.na(d$track_value %||% rep(NA_real_, nrow(d))), "missing_value", "outside_scale_limits"), "retained")
     clipped <- rep(FALSE, nrow(d))
-    band_for <- function(seq) band_table[band_table$track_id == id & band_table$accver == seq, , drop = FALSE]
+    band_for <- function(seq) band_table[band_table$track_id == id & band_table$seq_id == seq, , drop = FALSE]
     at_value <- function(pos, seq, value) {
       b <- band_for(seq)
       ggchord_track_point(pos, seq,
@@ -419,7 +419,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     add <- function(xy, source, seq, component) {
       group <<- group + 1L
       geometry[[length(geometry) + 1L]] <<- data.frame(x = xy[, 1L], y = xy[, 2L],
-        group = group, source_row = rep_len(source, nrow(xy)), accver = unname(seq),
+        group = group, source_row = rep_len(source, nrow(xy)), seq_id = unname(seq),
         track_id = id, label = NA_character_, .component = component, stringsAsFactors = FALSE)
     }
     # Statistics and data positions remain in source units. Convert native
@@ -427,7 +427,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     draw_data <- d
     if (!is.null(p$native_geom)) {
       if (p$native_geom %in% c("point", "line", "path", "step", "area")) {
-        sequence_length <- unname(ref$lens[d$accver])
+        sequence_length <- unname(ref$lens[d$seq_id])
         outside <- is.finite(mapped) & (d$pos < 0 | d$pos > sequence_length)
         if (any(outside)) {
           if (p$bounds == "error") ggchord_stop("Track sample coordinate outside sequence length")
@@ -454,7 +454,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       if (p$track_kind == "bar" && p$bounds == "clip") {
         # Native columns already carry edge coordinates: base 1 spans [0, 1].
         # Touching the frame at a single edge adds no visible interval width.
-        sequence_length <- unname(ref$lens[d$accver])
+        sequence_length <- unname(ref$lens[d$seq_id])
         exceeds <- draw_data$start < 0 | draw_data$end > sequence_length
         outside <- exceeds & (draw_data$end <= 0 | draw_data$start >= sequence_length)
         clipped <- exceeds & !outside
@@ -466,16 +466,16 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       geometry <- list(ggchord_track_native_geometry(draw_data, p, layout, sc, at_value, draw_rows))
     } else if (p$track_kind == "line") {
       usable <- !is.na(mapped)
-      outside <- d$pos < 1 | d$pos > unname(ref$lens[d$accver])
+      outside <- d$pos < 1 | d$pos > unname(ref$lens[d$seq_id])
       if (any(outside) && p$bounds == "error") ggchord_stop("Track sample coordinate outside sequence length")
       usable[outside] <- FALSE; reason[outside] <- "outside_window"; clipped[outside] <- TRUE
-      series <- split(seq_len(nrow(d)), interaction(match(d$accver, unique(d$accver)),
+      series <- split(seq_len(nrow(d)), interaction(match(d$seq_id, unique(d$seq_id)),
         match(d$group, unique(d$group)), drop = TRUE))
       for (rows in series) {
         runs <- split(rows[usable[rows]], cumsum(!usable[rows])[usable[rows]])
         for (run in runs) {
           if (length(run) < 2L) { reason[run] <- "isolated_sample"; next }
-          seq <- d$accver[run[1L]]; vertices <- list(); sources <- integer()
+          seq <- d$seq_id[run[1L]]; vertices <- list(); sources <- integer()
           for (j in seq_len(length(run) - 1L)) {
             a <- run[j]; b <- run[j + 1L]
             count <- if (isTRUE(layout$collinear)) 2L else 16L
@@ -495,7 +495,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       }
     } else for (j in seq_len(nrow(d))) {
       if (is.na(mapped[j])) next
-      seq <- d$accver[j]; len <- ref$lens[[seq]]
+      seq <- d$seq_id[j]; len <- ref$lens[[seq]]
       a <- if (identical(p$native_stat, "coverage")) d$window_start[j] else d$start[j]
       z <- if (identical(p$native_stat, "coverage")) d$window_end[j] else d$end[j]
       if ((min(a, z) < 1 || max(a, z) > len) && p$bounds == "error") ggchord_stop("Track interval outside sequence length")
@@ -515,13 +515,13 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     registry[[owner]] <- list(track = ggchord_attach_input_columns(out, d))
     inputs[[owner]] <- list(track = d)
     diagnostics[[owner]] <- data.frame(layer_id = rep(owner, nrow(d)), track_id = rep(id, nrow(d)),
-      source_row = seq_len(nrow(d)), accver = d$accver,
+      source_row = seq_len(nrow(d)), seq_id = d$seq_id,
       retained = seq_len(nrow(d)) %in% out$source_row,
       reason = reason, coordinate_clipped = clipped,
       baseline = rep(if (p$track_kind == "bar") p$baseline else NA_real_, nrow(d)), stringsAsFactors = FALSE)
   }
   obstacle <- band_table
-  obstacle$start <- 1; obstacle$end <- unname(ref$lens[obstacle$accver])
+  obstacle$start <- 1; obstacle$end <- unname(ref$lens[obstacle$seq_id])
   if (!isTRUE(layout$collinear)) {
     low <- pmin(obstacle$normal_min * obstacle$mapper_sign, obstacle$normal_max * obstacle$mapper_sign)
     high <- pmax(obstacle$normal_min * obstacle$mapper_sign, obstacle$normal_max * obstacle$mapper_sign)
@@ -568,7 +568,7 @@ ggchord_track_axis_geometry <- function(sc, id, seq, style, point, tangent, scre
     matrix(rep(as.numeric(tangent) * text_distance,
       length(fractions)), ncol = 2L, byrow = TRUE)
   line <- data.frame(x = ends[, 1], y = ends[, 2], group = -1L,
-    source_row = NA_integer_, accver = seq, track_id = id, label = NA_character_,
+    source_row = NA_integer_, seq_id = seq, track_id = id, label = NA_character_,
     .component = "track_axis_line")
   tick <- text <- ggchord_empty_track_geometry()
   if (length(marks)) {
@@ -576,11 +576,11 @@ ggchord_track_axis_geometry <- function(sc, id, seq, style, point, tangent, scre
       rep(style$minor_tick_length_mm, length(minor)))
     tip <- ticks + outer(lengths, as.numeric(tangent))
     tick <- data.frame(x = ticks[, 1L], y = ticks[, 2L], xend = tip[, 1L], yend = tip[, 2L],
-      group = -seq_along(marks), source_row = NA_integer_, accver = seq,
+      group = -seq_along(marks), source_row = NA_integer_, seq_id = seq,
       track_id = id, label = NA_character_, .component = "track_axis_tick")
   }
   if (length(labels)) text <- data.frame(x = label_points[, 1], y = label_points[, 2],
-    group = -seq_along(fractions) - 1L, source_row = NA_integer_, accver = seq,
+    group = -seq_along(fractions) - 1L, source_row = NA_integer_, seq_id = seq,
     track_id = id, label = as.character(labels), .component = "track_axis_text")
   guide_title <- if (is.null(guide)) waiver() else guide$params$title
   title <- if (!is_waiver(guide_title)) guide_title else
@@ -593,7 +593,7 @@ ggchord_track_axis_geometry <- function(sc, id, seq, style, point, tangent, scre
       max(style$title_offset_mm, text_distance + label_extent + title_extent + 1)
     value <- point(.5) + tangent * title_distance
     title_row <- data.frame(x = value[1, 1], y = value[1, 2], group = -1000L,
-      source_row = NA_integer_, accver = seq, track_id = id, label = title,
+      source_row = NA_integer_, seq_id = seq, track_id = id, label = title,
       .component = "track_axis_title")
     text <- ggchord_rbind_fill(list(text, title_row))
   }
@@ -627,13 +627,13 @@ ggchord_track_axes <- function(layout, registry, plot) {
     bands <- layout$track_registry[layout$track_registry$track_id == id &
       layout$track_registry$domain_status == "trained", , drop = FALSE]
     if (!nrow(bands)) next
-    chosen <- chosen %||% bands$accver[1L]
-    bands <- bands[bands$accver %in% chosen, , drop = FALSE]
+    chosen <- chosen %||% bands$seq_id[1L]
+    bands <- bands[bands$seq_id %in% chosen, , drop = FALSE]
     style <- ggchord_track_axis_style(plot, id)
     for (i in seq_len(nrow(bands))) {
       band <- bands[i, , drop = FALSE]
       owner <- band$source_layers[[1L]][1L]
-      seq <- band$accver
+      seq <- band$seq_id
       forward <- layout$sequence_reference$orientation[seq] == 1
       if (!isTRUE(layout$collinear)) forward <- forward ==
         !identical(plot$coordinates$reference_direction, "clockwise")

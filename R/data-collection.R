@@ -31,22 +31,22 @@ ggchord_import_collection <- function(sequences, features = list(), links = list
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' d <- ggchord_data(seqs,
@@ -56,7 +56,7 @@ ggchord_import_collection <- function(sequences, features = list(), links = list
 #'   geom_link_ribbon(data = d$links$blast)
 ggchord_data <- function(sequences, features = list(), links = list(),
                           tracks = list(), alignments = list()) {
-  ggchord_local_console_errors()
+
   caller <- "ggchord_data()"
   sequences <- as_ggchord_seq(sequences)
   collections <- list(features = features, links = links, tracks = tracks, alignments = alignments)
@@ -97,17 +97,17 @@ ggchord_attach_data_report <- function(x, operation, inputs = NULL, lineage = NU
 #' @export
 #' @examples
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' selected <- filter_ggchord_links(links, min_pident=95)
 #' data_report(selected)
 #' data_report(selected, sections=c("changes", "lineage"))
 data_report <- function(x, sections = NULL) {
-  ggchord_local_console_errors()
+
   report_names <- c("operation", "inputs", "lineage", "issues", "changes", "metadata")
   result <- attr(x, "ggchord_data_report")
   if (is.null(result)) {
@@ -158,7 +158,7 @@ data_report <- function(x, sections = NULL) {
     !is.null(attr(x, "ggchord_conversion", exact = TRUE)))
   need_segments <- identical(location, "interval") && "metadata" %in% requested
   if (is.data.frame(x) && !is.null(location) &&
-      all(c("accver", ggchord_annotation_coordinates(location)) %in% names(x)) &&
+      all(c("seq_id", ggchord_annotation_coordinates(location)) %in% names(x)) &&
       (need_lineage || need_segments)) {
     identity <- ggchord_annotation_identity(x, location, caller = "data_report()")
     if (need_lineage) result$lineage <- ggchord_annotation_lineage(x, identity)

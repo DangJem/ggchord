@@ -91,6 +91,14 @@ ggchord_panel_context <- function(table, built) {
   }
   context <- ggchord_measure_panel(table, table$layout[panel, ], built$layout$panel_params[[1L]], unavailable)
   context$reference_spacing <- layout$reference_spacing
+  refinement <- built$plot$ggchord$grid_refinement
+  if (!is.null(refinement) && identical(context$status, "measured")) {
+    context$refinement_passes <- if (refinement$status == "not_required") 0L else refinement$iterations
+    context$geometry_metric_status <- switch(refinement$status,
+      not_required = "measured_positions", measured = "measured", "estimated")
+    context$converged <- if (refinement$status == "not_required") NA else refinement$status == "measured"
+    context$refinement_residual <- refinement$residual
+  }
   context
 }
 
@@ -266,6 +274,7 @@ ggchord_render_table <- function(built, force = FALSE) {
             built <- trial$built; result <- trial$result; table <- trial$table
             table_context <- proposed
             context <- trial$context
+            context$refinement_residual <- trial$relative
             context$converged <- TRUE; context$geometry_metric_status <- 'measured'
             passes <- evaluations
             break
@@ -296,12 +305,15 @@ ggchord_render_table <- function(built, force = FALSE) {
       metric <- context$facet_units_per_mm %||% context$units_per_mm
       previous <- input$facet_units_per_mm %||% input$units_per_mm
       relative <- if (identical(dim(metric), dim(previous))) max(abs(metric / previous - 1)) else Inf
+      context$refinement_residual <- relative
       stable_annotations <- identical(previous_annotations, annotation_state(built))
       context$converged <- is.finite(relative) && relative <= .005 && stable_annotations
       context$geometry_metric_status <- if (isTRUE(context$converged)) "measured" else "estimated"
       if (length(context$facet_contexts)) {
         for (i in seq_along(context$facet_contexts)) {
           ok <- stable_annotations && identical(dim(metric), dim(previous)) && all(abs(metric[i, ] / previous[i, ] - 1) <= .005)
+          context$facet_contexts[[i]]$refinement_residual <-
+            if (identical(dim(metric), dim(previous))) max(abs(metric[i, ] / previous[i, ] - 1)) else Inf
           context$facet_contexts[[i]]$converged <- ok
           context$facet_contexts[[i]]$geometry_metric_status <- if (ok) "measured" else "estimated"
         }
@@ -349,6 +361,6 @@ ggchord_render_table <- function(built, force = FALSE) {
 #' @export
 #' @importFrom ggplot2 ggplot_gtable
 ggplot_gtable.ggchord_built <- function(data) {
-  ggchord_local_console_errors()
+
   ggchord_output_render_stage(ggchord_render_table(data), data)
 }

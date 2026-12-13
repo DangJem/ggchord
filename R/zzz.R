@@ -5,6 +5,7 @@
 # Register package-specific theme elements with ggplot2. These elements affect
 # annotations drawn by ggchord; data-dependent fill and colour remain scales.
 .onLoad <- function(libname, pkgname) {
+  S7::methods_register()
   ggplot2::register_theme_elements(
     ggchord.axis.line = element_line(),
     ggchord.axis.ticks = element_line(),
@@ -41,22 +42,8 @@
 # Error signalling
 # ====================================================================
 
-# RStudio tags its automatic break handlers. Suspend them inside package
-# entry points, including errors raised by R or dependencies, and restore
-# the original option on return or unwind.
-ggchord_local_console_errors <- function(frame = parent.frame()) {
-  if (!interactive()) return(invisible(NULL))
-  hook <- getOption("error")
-  if (is.call(hook)) hook <- hook[[1L]]
-  if (is.function(hook) && isTRUE(attr(hook, "rstudioErrorHandler", exact = TRUE)) &&
-      identical(attr(hook, "errorHandlerType", exact = TRUE), "break"))
-    rlang::local_options(error = NULL, .frame = frame)
-  invisible(NULL)
-}
-
 ggchord_signal_input_error <- function(error) {
   class(error) <- c("ggchord_input_error", class(error))
-  ggchord_local_console_errors()
   stop(error)
 }
 
@@ -67,12 +54,10 @@ ggchord_stop <- function(..., call. = FALSE) {
 
 # Keep rlang's structured report or parent error for data validation and mappings.
 ggchord_abort <- function(message, class = NULL, ..., call = rlang::caller_env()) {
-  ggchord_local_console_errors()
   abort(message, class = c(class, "ggchord_input_error"), ..., call = call)
 }
 
 ggchord_rethrow <- function(error) {
-  ggchord_local_console_errors()
   stop(error)
 }
 
@@ -85,20 +70,6 @@ ggchord_match_arg <- function(arg, choices) {
   force(arg)
   force(choices)
   tryCatch(match.arg(arg, choices), error = ggchord_signal_input_error)
-}
-
-#' Reject removed public arguments with a concise migration message
-#' @noRd
-ggchord_reject_retired <- function(dots, caller, migrations,
-                                   call = sys.call(-1L)) {
-  raw <- names(as.list(call)[-1L]) %||% character()
-  supplied <- unique(intersect(c(names(dots), raw), names(migrations)))
-  if (!length(supplied)) return(invisible(NULL))
-  advice <- unique(unname(migrations[supplied]))
-  ggchord_stop(
-    caller, ": removed argument(s): ", paste(supplied, collapse = ", "),
-    ". Use ", paste(advice, collapse = "; "), "."
-  )
 }
 
 # ====================================================================
@@ -211,7 +182,7 @@ ggchord_axis_geometry <- function(layout, clear = TRUE) {
   }
   if (nrow(line)) {
     line$.component <- "line"
-    line$group <- line$accver
+    line$group <- line$seq_id
   }
   if (nrow(tick)) {
     tick$.component <- ifelse(tick$is_major, "major_tick", "minor_tick")
@@ -310,7 +281,7 @@ ggchord_repel_geometry <- function(layout) {
   if (nrow(text) && !isTRUE(layout$circular)) text$.feature_internal_exit <- FALSE
   if (nrow(text) && identical(layout$gene_label_layout, "feature") &&
       isTRUE(layout$circular)) {
-    radius <- unname(layout$seqRadius[as.character(text$accver)])
+    radius <- unname(layout$seqRadius[as.character(text$seq_id)])
     text$.feature_internal_exit <- isTRUE(layout$circular) &
       text$feature_label_mode %in% "external" & is.finite(radius) &
       sqrt(text$anchor_x^2+text$anchor_y^2) < radius -
@@ -340,7 +311,7 @@ ggchord_repel_geometry <- function(layout) {
         "group" %in% names(text)) {
       label_index <- match(segment$group, text$group)
       for (nm in intersect(
-          c("source_row", "accver", "feature_track", "label_track", "feature_label_mode", ".feature_internal_exit"),
+          c("source_row", "seq_id", "feature_track", "label_track", "feature_label_mode", ".feature_internal_exit"),
           names(text))) {
         segment[[nm]] <- text[[nm]][label_index]
       }

@@ -5,4 +5,4 @@ file <- system.file("extdata", "tutorial", "opuntia-aligned.fasta", package = "g
 alignment <- read_aligned_fasta(file, alphabet = "DNA")
 window <- alignment["gi|6273285|gb|AF191659.1|AF191", 341:345]
 alignment_cells(window) |>
-  select(col, letter, is_gap, pos, source_scope)
+  select(column, letter, is_gap, pos, source_scope)

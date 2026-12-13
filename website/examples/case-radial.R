@@ -7,7 +7,7 @@ library(scales)
 comparison <- flagship_comparison_example$radial
 # Stable entity keys let the selected names follow their own CDS arrows.
 genes <- comparison$features |>
-  mutate(feature_id = paste(accver, start, end, strand, sep = "/"))
+  mutate(feature_id = paste(seq_id, start, end, strand, sep = "/"))
 # @section palette
 sequence_colours <- c(
   "MT108731.1" = "#E64B35", "MT118296.1" = "#233E4A",
@@ -16,9 +16,9 @@ sequence_colours <- c(
 strand_colours <- c("+" = "#CE1536", "-" = "#346B9D", "." = "#8291A6")
 
 # @section routes
-spokes <- comparison$seq_data$accver
+spokes <- comparison$seq_data$seq_id
 relationships <- comparison$links |>
-  mutate(distance = abs(match(qaccver, spokes) - match(saccver, spokes)),
+  mutate(distance = abs(match(seq_id, spokes) - match(seq_id2, spokes)),
     route_class = if_else(distance %in% c(1, length(spokes) - 1L), "neighbour", "across"))
 # @step routes-count data count(relationships, route_class)
 # @section names
@@ -28,17 +28,17 @@ spokes_on_left <- cos(spoke_angles) < 0
 spoke_labels <- function(size, along = 0) {
   lapply(c("left", "right"), function(side) {
     indices <- spokes_on_left == (side == "left")
-    geom_seq_label(aes(label = accver), data = comparison$seq_data[indices, ],
+    geom_seq_label(aes(label = seq_id), data = comparison$seq_data[indices, ],
       anchor = "end", hjust = if (side == "left") 1.08 else -0.08, size = size,
       label_layout = layout_label_fixed(orientation = "horizontal", along = along, offset = 1))
   })
 }
 overview <- ggchord(comparison$seq_data) +
 # @section drawing
-  geom_link_ribbon(aes(fill = pident, linetype = route_class), data = relationships, curvature = 0.86, bulge = 0.20, avoid = "smooth",
+  geom_link_ribbon(aes(fill = identity_pct, linetype = route_class), data = relationships, curvature = 0.86, bulge = 0.20, avoid = "smooth",
     alpha = 0.48, colour = "#3F695D", linewidth = 0.27) +
   scale_linetype_manual(values = c(neighbour = "solid", across = "dashed"), guide = "none") +
-  geom_seq_arrow(aes(colour = accver), linewidth = 1.1) +
+  geom_seq_arrow(aes(colour = seq_id), linewidth = 1.1) +
 # @section detail
   geom_gene(
     aes(fill = strand, position_offset = case_when(
@@ -65,11 +65,11 @@ overview <- ggchord(comparison$seq_data) +
 
 # Alternate CDS names across a spoke, then align the nearer text edge with its leader.
 gene_names <- genes |>
-  arrange(accver, start) |>
-  group_by(accver) |>
+  arrange(seq_id, start) |>
+  group_by(seq_id) |>
   mutate(side = if_else(row_number() %% 2L == 1L, "negative", "positive")) |>
   ungroup() |>
-  mutate(normal_x = -sin(spoke_angles[match(accver, spokes)]),
+  mutate(normal_x = -sin(spoke_angles[match(seq_id, spokes)]),
     read_left = if_else(side == "positive", normal_x < 0, normal_x > 0)) |>
   group_by(side, read_left) |>
   group_map(function(records, placement) {

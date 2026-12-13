@@ -5,7 +5,7 @@ script <- readLines(file("stdin"), warn = FALSE)
 plot_seen <- FALSE
 for (expr in parse(text = script)) {
   result <- withVisible(eval(expr, envir = .GlobalEnv))
-  if (result$visible && inherits(result$value, c("ggplot", "ggchord_fusion", "grob", "gtable"))) {
+  if (result$visible && (ggplot2::is_ggplot(result$value) || inherits(result$value, c("grob", "gtable")))) {
     print(result$value)
     plot_seen <- TRUE
   }

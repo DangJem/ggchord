@@ -1,8 +1,8 @@
 library(ggchord)
 library(dplyr)
 
-reference <- data.frame(accver = "A", length = 15)
-intervals <- data.frame(accver = "A", start = c(2, 5, 12), end = c(6, 9, 14))
+reference <- data.frame(seq_id = "A", length = 15)
+intervals <- data.frame(seq_id = "A", start = c(2, 5, 12), end = c(6, 9, 14))
 plot <- ggchord(reference) +
   geom_seq() +
   stat_coverage(data = intervals, binwidth = 10, id = "windows") +

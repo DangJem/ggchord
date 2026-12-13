@@ -831,7 +831,7 @@ ggchord_share_external_annotations <- function(registry, layout) {
       if (length(position) != 1L || !is.finite(position)) position <- row
       tasks[[length(tasks) + 1L]] <- data.frame(
         id = id, row = row,
-        accver = as.character(geometry$accver[row]),
+        seq_id = as.character(geometry$seq_id[row]),
         angle = atan2(root_xy[2L], root_xy[1L]),
         anchor_position = position,
         stringsAsFactors = FALSE
@@ -842,8 +842,8 @@ ggchord_share_external_annotations <- function(registry, layout) {
   if (length(tasks)) {
     tasks <- do.call(rbind, tasks)
     ordered <- integer()
-    for (sid in unique(tasks$accver)) {
-      rows <- which(tasks$accver == sid)
+    for (sid in unique(tasks$seq_id)) {
+      rows <- which(tasks$seq_id == sid)
       ordered <- c(ordered, rows[ggchord_open_circular_order(
         tasks$angle[rows], tasks$anchor_position[rows]
       )])

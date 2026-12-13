@@ -102,6 +102,7 @@
       },
       "pages": [
         "data",
+        "standard-tables",
         "import-sequences",
         "import-relations",
         "import-signals"
@@ -116,7 +117,8 @@
         "coordinates-identity",
         "evidence-operations",
         "projection",
-        "residue-positions"
+        "residue-positions",
+        "grid-guide"
       ]
     },
     {
@@ -127,6 +129,7 @@
       "pages": [
         "layer-grammar",
         "legends",
+        "scale-scope",
         "parameters",
         "output",
         "diagnostics"

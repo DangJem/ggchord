@@ -1,5 +1,5 @@
 {
-  "source_sha256": "aec7599640152cd3ecda7716664aa6d8a82a3fa0fa0802d08746545612e40aac",
+  "source_sha256": "cf0e12eaec7439df5207e35f5b0999e2bb22a74c951c0c2425d8dca63ff2320c",
   "blocks": {
     "0": {
       "source_sha256": "ae6dfc850e4296425c163e802878dc6dc3705670eaff7a4d201d43beda257193",
@@ -17,9 +17,9 @@
       "translation": "下面两行序列仅摘录随包比对的第 338–348 列。代码读取完整文件，显示第一行序列的第 341–345 列。第 343 列为缺口，没有来源位置；第 344 列的 T 对应该片段第 343 个碱基。\n"
     },
     "5": {
-      "source_sha256": "78d9d2d920d885e7ab04d48981efd775308436ac355684617b9d65b26bed49fb",
+      "source_sha256": "c61b5aee7d774fb81b062699046c98cc9f8a0a48539fed962f2837a0fed9875a",
       "status": "reviewed",
-      "translation": "读取结果可以按具名的带空位字符行直接阅读。先截取比对，再用 `alignment_cells()` 查看窗口内的单元。打印的 `col` 仍对应该列在原比对中的编号。第 343 列的空位没有 `pos`，下一个字母才占用去掉空位后片段的第 343 个位置。[读取已比对 FASTA](../../man/read_aligned_fasta.Rd)。\n"
+      "translation": "读取结果可以按具名的带空位字符行直接阅读。先截取比对，再用 `alignment_cells()` 查看窗口内的单元。打印的 `column` 仍对应该列在原比对中的编号。第 343 列的空位没有 `pos`，下一个字母才占用去掉空位后片段的第 343 个位置。[读取已比对 FASTA](../../man/read_aligned_fasta.Rd)。\n"
     },
     "6": {
       "source_sha256": "2f494edf517ebe9b29568c9f92bae80532c18fcd2ffabf85c1a834e07a031150",

@@ -32,14 +32,14 @@
 
 ## 读懂最初的四行绘图代码 {#origins}
 
-把纸带换成 R 里的两张表。第一张表的 `accver` 写序列名，`length` 写全长。在匹配表里，`q` 代表查询序列，`s` 代表目标序列。看到 `qstart`，就把它读作“这段匹配在查询序列上的起点”。
+把纸带换成 R 里的两张表。第一张表的 `seq_id` 写序列名，`length` 写全长。在匹配表里，`q` 代表查询序列，`s` 代表目标序列。看到 `start`，就把它读作“这段匹配在查询序列上的起点”。
 
 ```{.r}
 library(ggchord)
 
-seqs <- data.frame(accver = c("A", "B"), length = c(100, 80))
-hit <- data.frame(qaccver = "A", qstart = 20, qend = 40,
-                  saccver = "B", sstart = 30, send = 50)
+seqs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
+hit <- data.frame(seq_id = "A", start = 20, end = 40,
+                  seq_id2 = "B", start2 = 30, end2 = 50)
 
 ggchord(seqs) +
   geom_seq_arrow() +

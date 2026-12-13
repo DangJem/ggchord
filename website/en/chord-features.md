@@ -2,7 +2,7 @@ A gene arrow has two pieces of information. Its body covers a stretch of a refer
 
 ## Read one CDS before drawing it {#fields}
 
-One row supplies `accver`, the two inclusive bounds and `strand`. The gene at 60–75 bp on A spans 16 bases on the plus strand. The gene at 12–20 bp on B is on the minus strand.
+One row supplies `seq_id`, the two inclusive bounds and `strand`. The gene at 60–75 bp on A spans 16 bases on the plus strand. The gene at 12–20 bp on B is on the minus strand.
 
 ## Separate the two strands {#lanes}
 

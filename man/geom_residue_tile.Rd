@@ -19,12 +19,14 @@ geom_residue_tile(
 \arguments{
 \item{mapping}{Aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.}
 
-\item{data}{A layer table with one observed residue per source \code{accver} and
+\item{data}{A layer table with one observed residue per source \code{seq_id} and
 one-based \code{pos}. Supply the \code{letter} and its \code{alphabet} (DNA, RNA or AA).
 Provide all positions or just the part to show. Optional \code{instance_id}
 selects a particular displayed copy. A data function receives the references.}
 
-\item{stat, position}{Use the identity statistic and position.}
+\item{stat}{Use the identity statistic and position.}
+
+\item{position}{Use the identity statistic and position.}
 
 \item{...}{Additional named visual styles.}
 
@@ -46,7 +48,7 @@ represents that position's observed letter by default. This is shorthand for
 }
 \examples{
 reads <- c(A = "ACGTACTGATCGTACG")
-refs <- data.frame(accver = names(reads), length = nchar(reads))
+refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 bases <- as_ggchord_residues(reads, alphabet = "DNA")
 ggchord(refs) +
   geom_seq() +

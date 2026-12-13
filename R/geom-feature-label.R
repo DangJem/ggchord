@@ -26,12 +26,12 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #' @details Layout policies arrange text in physical units while preserving the entity and its anchor. Supply the resulting declaration to a label geometry.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -49,7 +49,7 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #'   coord_collinear(fit = "labels")
 layout_label_fixed <- function(orientation = "feature", side = "positive",
     offset = 1, along = 0, overlap = "allow", fit = "none", wrap = NULL) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   orientation <- ggchord_match_arg(orientation, c("feature", "tangent", "normal", "horizontal", "vertical"))
   side <- ggchord_fixed_label_side(side)
@@ -123,21 +123,21 @@ ggchord_fixed_label_side <- function(side) {
 #'   queue while preserving the source anchor and the queue order.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' ggchord(one_seq) +
-#'   geom_feature(data = subset(genes, accver == "A"), id = "features") +
+#'   geom_feature(data = subset(genes, seq_id == "A"), id = "features") +
 #'   geom_feature_label(
 #'     aes(label = label), anchor_layer = "features", outer_size = 3.3,
 #'     label_layout = layout_label_repel(
@@ -149,7 +149,7 @@ layout_label_repel <- function(region = "adjacent", fallback = character(),
     arrangement = "auto", orientation = "auto", side = "both", offset = 1,
     padding = 1, fit = "none", wrap = NULL, max_lines = 2, min_size = 1.5,
     overflow = "report") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   regions <- c("on_feature", "adjacent", "inside", "outside")
   region <- ggchord_match_arg(region, regions)
@@ -268,7 +268,7 @@ GeomDomainLabel <- ggproto("GeomDomainLabel", ggplot2::GeomText,
 
 ggchord_label_empty <- function() data.frame(
   x = numeric(), y = numeric(), xend = numeric(), yend = numeric(), label = character(),
-  size = numeric(), angle = numeric(), source_row = integer(), accver = character(),
+  size = numeric(), angle = numeric(), source_row = integer(), seq_id = character(),
   .component = character(), .perimeter_callout = logical(), .label_over_feature = logical(),
   .arc_units = numeric(), enzyme_label = character(), coordinate_label = character(),
   label_order = character(), .leader_crosses_backbone = logical(),
@@ -285,10 +285,10 @@ ggchord_prepare_label_theme <- function(plot) {
     params <- layer$ggchord_params
     mapping <- layer$ggchord_input_mapping
     if (!isTRUE(params$label_size_fixed) && is.null(mapping$size) &&
-        inherits(explicit, "ggplot2::element_geom") && !is.null(explicit@fontsize))
-      params$label_size <- geom@fontsize
+        inherits(explicit, "ggplot2::element_geom") && !is.null(explicit$fontsize))
+      params$label_size <- geom$fontsize
     if (is.null(params$text_style$family) && is.null(mapping$family))
-      params$text_style$family <- geom@family
+      params$text_style$family <- geom$family
     layer$ggchord_params <- params
   }
   plot
@@ -365,9 +365,9 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
     text_style = dots[intersect(names(dots), c("angle", "hjust", "vjust",
       "family", "fontface", "lineheight"))])
   roles <- switch(kind,
-    sequence = "label", feature = c("accver", "start", "end", "pos", "strand", "cut_top", "cut_bottom",
+    sequence = "label", feature = c("seq_id", "start", "end", "pos", "strand", "cut_top", "cut_bottom",
       "label", "entity_id", "feature_id", "site_id"),
-    site = c("accver", "pos", "cut_top", "cut_bottom", "label", "entity_id", "site_id"))
+    site = c("seq_id", "pos", "cut_top", "cut_bottom", "label", "entity_id", "site_id"))
   ggchord_capture_layer_input(layer, data, mapping, union(roles,
     c("angle", "hjust", "vjust", "family", "fontface", "lineheight")))
 }
@@ -425,12 +425,12 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' when the text leaves its anchor.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -441,9 +441,9 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #'   geom_feature_label(aes(label = label), anchor_layer = "genes") +
 #'   coord_collinear(fit = "labels")
 #'
-#' repeats <- data.frame(accver = "p", start = c(10, 44, 78),
+#' repeats <- data.frame(seq_id = "p", start = c(10, 44, 78),
 #'   end = c(28, 62, 96), strand = ".", label = "repeat")
-#' ggchord(data.frame(accver = "p", length = 2400, topology = "circular")) +
+#' ggchord(data.frame(seq_id = "p", length = 2400, topology = "circular")) +
 #'   geom_feature(data = repeats, id = "features", position = position_plasmid_inside()) +
 #'   geom_feature_label(aes(label = label), anchor_layer = "features",
 #'     repeats = "collect", label_layout = layout_label_repel(region = "inside")) +
@@ -453,7 +453,7 @@ geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity",
     label_layout = ggplot2::waiver(), leader = "auto", outer_size = NULL, ...,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id(),
     repeats = "individual") {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   anchor <- ggchord_match_arg(anchor, c("auto", "middle", "start", "end", "head", "tail"))
   repeats <- ggchord_match_arg(repeats, c("individual", "collect"))
@@ -478,13 +478,13 @@ geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @return A declaration resolved against the layers in the same plot.
 #' @export
 #' @examples
-#' seqs <- data.frame(accver = "A", length = 1000)
-#' genes <- data.frame(accver = "A", start = 100, end = 240,
+#' seqs <- data.frame(seq_id = "A", length = 1000)
+#' genes <- data.frame(seq_id = "A", start = 100, end = 240,
 #'   strand = "+", label = "g1")
 #' ggchord(seqs) + geom_gene(data = genes) +
 #'   geom_gene_label(aes(label = label)) + coord_collinear(fit = "labels")
 auto_anchor <- function() {
-  ggchord_local_console_errors()
+
   structure(list(), class = "ggchord_auto_anchor")
 }
 
@@ -498,9 +498,9 @@ ggchord_resolve_auto_anchors <- function(plot) {
     coordinates <- (role %in% c("site", "feature") &&
         any(c("pos", ggchord_annotation_cut_columns) %in% fields)) ||
       (role != "site" && all(c("start", "end") %in% fields))
-    independent <- "accver" %in% fields && coordinates
+    independent <- "seq_id" %in% fields && coordinates
     if (!is.null(input)) {
-      keyed <- !independent && NROW(input) > 0L && "accver" %in% fields &&
+      keyed <- !independent && NROW(input) > 0L && "seq_id" %in% fields &&
         (any(c("entity_id", "feature_id", "site_id") %in% fields) ||
           (any(c(".source_row", ".source_line", ".source_feature") %in% fields) &&
             any(!is.na(ggchord_annotation_source_files(input)))))
@@ -572,7 +572,7 @@ ggchord_label_source_rows <- function(input, target, lhs, rhs) {
   key <- function(data, identity, field) {
     row <- data[[field]]
     if (!is.numeric(row)) return(rep(NA_character_, nrow(data)))
-    id <- ggchord_annotation_key(data$accver, identity$namespace, row)
+    id <- ggchord_annotation_key(data$seq_id, identity$namespace, row)
     id[is.na(identity$namespace) | !is.finite(row) | row < 1 | row != trunc(row)] <- NA_character_
     id
   }
@@ -586,8 +586,8 @@ ggchord_label_match <- function(input, target, kind, allow_row_match, location =
   location <- location %||% if (kind == "feature") "interval" else "site"
   lhs <- ggchord_annotation_identity(input, location, caller = "Label data")
   rhs <- ggchord_annotation_identity(target, location, caller = "Label target")
-  keys <- ggchord_annotation_key(target$accver, rhs$key)
-  reference_id <- ggchord_annotation_key(target$accver, rhs$id)
+  keys <- ggchord_annotation_key(target$seq_id, rhs$key)
+  reference_id <- ggchord_annotation_key(target$seq_id, rhs$id)
   by_id <- split(seq_len(nrow(target))[!is.na(rhs$id)], reference_id[!is.na(rhs$id)])
   alias_names <- intersect(unique(lhs$id_column), names(target))
   aliases <- setNames(vector("list", length(alias_names)), alias_names)
@@ -597,7 +597,7 @@ ggchord_label_match <- function(input, target, kind, allow_row_match, location =
     present <- !is.na(value) & nzchar(value)
     if (!any(present)) next
     aliases[[column]] <- split(which(present),
-      ggchord_annotation_key(target$accver[present], value[present]))
+      ggchord_annotation_key(target$seq_id[present], value[present]))
   }
   by_entity <- split(seq_len(nrow(target)), keys)
   by_source <- NULL
@@ -610,14 +610,14 @@ ggchord_label_match <- function(input, target, kind, allow_row_match, location =
     matches <- Filter(Negate(is.null), all_matches)
     if (length(matches)) Reduce(intersect, matches) else integer()
   }
-  coordinates <- c("accver", ggchord_annotation_coordinates(location))
+  coordinates <- c("seq_id", ggchord_annotation_coordinates(location))
   numeric_coordinate <- function(value) {
     if (is.factor(value)) value <- as.character(value)
     suppressWarnings(as.numeric(value))
   }
   row_match <- allow_row_match && nrow(input) == nrow(target) &&
     all(coordinates %in% names(input)) &&
-    identical(as.character(input$accver), as.character(target$accver)) &&
+    identical(as.character(input$seq_id), as.character(target$seq_id)) &&
     all(vapply(coordinates[-1L], function(key) identical(
       numeric_coordinate(input[[key]]), numeric_coordinate(target[[key]])), logical(1)))
   matches <- lapply(seq_len(nrow(input)), function(i) {
@@ -628,7 +628,7 @@ ggchord_label_match <- function(input, target, kind, allow_row_match, location =
       if (length(found)) ggchord_stop("Ambiguous annotation source row for label row ", i)
       ggchord_stop("Supply a stable entity_id, feature_id, site_id or a matching source row to bind label row ", i)
     }
-    key <- ggchord_annotation_key(input$accver[i], lhs$id[i])
+    key <- ggchord_annotation_key(input$seq_id[i], lhs$id[i])
     index <- aliases[[lhs$id_column[i]]] %||% by_id
     found <- index[[key]]
     if (!is.na(lhs$namespace[i])) {

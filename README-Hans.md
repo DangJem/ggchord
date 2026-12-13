@@ -12,7 +12,7 @@
 > [!IMPORTANT]
 > 当前源码在 **v0.50.0-beta.2** 开发分支上继续完善，目标正式版为 v0.50.0。`v0.50.0-beta.2` 是开发标签；R 显示的是 `DESCRIPTION` 的 `Version` 字段，使用数字版本 `0.49.9002`。它排在 `0.50.0` 之前，但不能唯一标识某个源码修订。v0.50.0 重构与 v0.29.0 及以前版本不兼容，不提供兼容层或弃用过渡期。如果现有脚本仍使用旧 API，请固定使用 GitHub 发布版 **v0.29.0**。试用开发版时，请配套使用同一份源码、文档和示例。图集中部分图片仍来自较早的快照。
 
-[绘制第一张图](#quick-start) · [开发版教程](vignettes/ggchord_guide_hans.Rmd) · [已上线的网站（v0.28.2）](https://dangjem.github.io/ggchord/)
+[绘制第一张图](#quick-start) · [开发版教程](vignettes/ggchord_guide_hans.Rmd) · [已发布网站（独立快照）](https://dangjem.github.io/ggchord/)
 
 <a id="modules"></a>
 ## 四个绘图模块
@@ -73,7 +73,7 @@
 <a id="installation"></a>
 ### 安装
 
-请在本地 v0.50.0-beta.2 检出的根目录运行下列代码。要求 R 4.1.0 或更高版本及 ggplot2 4.0.0 或更高版本。R 报告的数字版本为 0.49.9002。
+向维护者取得完整开发源码。在含 `DESCRIPTION` 的目录启动 R，从该目录安装。公开仓库可能尚未包含这些改动。
 
 ```r
 install.packages("remotes")
@@ -90,8 +90,8 @@ remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```r
 library(ggchord)
 
-reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
-hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart = 30, send = 50)
+reference <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
+hit <- data.frame(seq_id = "A", start = 20, end = 40, seq_id2 = "B", start2 = 30, end2 = 50)
 
 comparison <- ggchord(reference) +
   geom_seq_arrow() +

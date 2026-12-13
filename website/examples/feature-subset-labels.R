@@ -1,8 +1,8 @@
 library(ggchord)
 
-reference <- data.frame(accver = "R", length = 100)
+reference <- data.frame(seq_id = "R", length = 100)
 features <- data.frame(
-  accver = "R", feature_id = c("Left interval", "Middle interval", "Right interval"),
+  seq_id = "R", feature_id = c("Left interval", "Middle interval", "Right interval"),
   start = c(12, 24, 32), end = c(30, 38, 55)
 )
 

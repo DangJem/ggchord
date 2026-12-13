@@ -55,8 +55,8 @@ available positive numbers on each side after explicit orders are reserved.
 }
 \examples{
 library(ggplot2)
-seqs <- data.frame(accver = "A", length = 100)
-signal <- data.frame(accver = "A", pos = c(20, 50), value = c(.2, .7))
+seqs <- data.frame(seq_id = "A", length = 100)
+signal <- data.frame(seq_id = "A", pos = c(20, 50), value = c(.2, .7))
 ggchord(seqs) + geom_seq() +
   geom_track_col(data = signal) +
   layout_track(thickness = 10, gap = 2, axis_position = "both",
@@ -65,9 +65,9 @@ ggchord(seqs) + geom_seq() +
   coord_collinear()
 
 cells <- as_ggchord_grid(c(A = "ACT", B = "ATC"))
-scores <- data.frame(col = 1:3, value = c(1, 3, 2))
-ggchord(cells) + geom_grid() +
-  geom_track(aes(x = col, y = value), data = scores, geom = "col") +
+scores <- data.frame(column = 1:3, value = c(1, 3, 2))
+ggchord(grid = cells) + geom_grid() +
+  geom_track(aes(x = column, y = value), data = scores, geom = "col") +
   layout_track(rows = "A", side = "top", thickness = 8) +
   coord_grid()
 }

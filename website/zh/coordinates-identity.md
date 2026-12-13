@@ -24,4 +24,4 @@
 
 {{example:layout-instances}}
 
-用 `accver` 识别序列，用注释标识识别特征，用图层标识选择查询对象。位置查询返回的 `instance_id` 可用于找回一份窗口或一行换行显示的字符。在 Fusion 中由面板路径指定子图，在比对点图上还需指定查询轴。[查询换行后的字符](residue-positions.md#query)。
+用 `seq_id` 识别序列，用注释标识识别特征，用图层标识选择查询对象。位置查询返回的 `instance_id` 可用于找回一份窗口或一行换行显示的字符。在 Fusion 中由面板路径指定子图，在比对点图上还需指定查询轴。[查询换行后的字符](residue-positions.md#query)。

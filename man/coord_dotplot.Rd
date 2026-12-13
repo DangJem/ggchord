@@ -33,19 +33,19 @@ local alignments with \code{\link[=geom_dotplot_segment]{geom_dotplot_segment()}
 }
 \examples{
 seqs <- data.frame(
-  accver = c("A", "B"), length = c(1000, 800),
-  sequence_unit = "bp", topology = "linear"
+  seq_id = c("A", "B"), length = c(1000, 800),
+  seq_unit = "bp", topology = "linear"
 )
 
 links <- data.frame(
-  qaccver = "A", saccver = "B", qstart = c(100, 400),
-  qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-  qstrand = "+", sstrand = c("+", "-"),
-  pident = c(98, 90), link_id = c("l1", "l2")
+  seq_id = "A", seq_id2 = "B", start = c(100, 400),
+  end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+  strand = "+", strand2 = c("+", "-"),
+  identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
 ggchord(data = seqs) +
-  geom_dotplot_segment(data = links, aes(colour = pident)) +
+  geom_dotplot_segment(data = links, aes(colour = identity_pct)) +
   layout_dotplot(x_order = "A", y_order = "B") +
   coord_dotplot(ratio = 1)
 }

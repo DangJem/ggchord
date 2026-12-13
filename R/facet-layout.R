@@ -96,7 +96,7 @@ ggchord_check_panel_layout <- function(layer, reference = FALSE) {
 
 ggchord_facet_backbones <- function(plot, panels, params) {
   data <- plot$ggchord$facet_reference %||% plot$ggchord$data$seq_data
-  ids <- plot$ggchord$data$seq_data$accver
+  ids <- plot$ggchord$data$seq_data$seq_id
   keys <- ggchord_facet_vars(plot)
   rows <- data[intersect(keys, names(data))]
   rows$.ggchord_input_index <- seq_len(nrow(data))
@@ -118,7 +118,7 @@ ggchord_facet_feature_styles <- function(plot, sources, members, backbones) {
     map <- members[[i]]
     if (is.numeric(layer$layout)) map <- map[as.integer(map$PANEL) %in% layer$layout, , drop = FALSE]
     rows <- split(map$.ggchord_input_index, as.integer(map$PANEL))
-    rows <- Map(function(idx, panel) idx[sources[[i]]$accver[idx] %in% backbones[[panel]]$displayed],
+    rows <- Map(function(idx, panel) idx[sources[[i]]$seq_id[idx] %in% backbones[[panel]]$displayed],
       rows, as.integer(names(rows)))
     rows <- sort(unique(as.integer(unlist(rows, use.names = FALSE))))
     data <- sources[[i]][rows, , drop = FALSE]
@@ -214,8 +214,8 @@ ggchord_facet_layout <- function(plot) {
   if (isTRUE(plot$coordinates$ggchord_circular)) {
     reference <- plot$ggchord$data$seq_data
     source <- plot$ggchord$display_instances
-    originals <- if (is.null(source)) setNames(reference$accver, reference$accver) else
-      setNames(source$accver, source$key)
+    originals <- if (is.null(source)) setNames(reference$seq_id, reference$seq_id) else
+      setNames(source$seq_id, source$key)
     bad <- which(vapply(backbones, function(x) length(unique(originals[x$displayed])) != 1L, logical(1)))
     if (length(bad)) ggchord_stop("coord_circular() requires one reference per panel (panel ", bad[1L], ")")
   }
@@ -242,10 +242,10 @@ ggchord_facet_layout <- function(plot) {
     sub <- plot
     sub$facet <- ggplot2::facet_null()
     sub$ggchord$complete_reference_ids <- plot$ggchord$complete_reference_ids %||%
-      plot$ggchord$data$seq_data$accver
+      plot$ggchord$data$seq_data$seq_id
     sub$ggchord$complete_display_order <- backbones[[panel]]$order
     sub$ggchord$data$seq_data <- sub$ggchord$data$seq_data[
-      match(local, sub$ggchord$data$seq_data$accver), , drop = FALSE]
+      match(local, sub$ggchord$data$seq_data$seq_id), , drop = FALSE]
     if (!is.null(sub$ggchord$display_instances))
       sub$ggchord$display_instances <- sub$ggchord$display_instances[
         sub$ggchord$display_instances$key %in% local, , drop = FALSE]
@@ -273,9 +273,9 @@ ggchord_facet_layout <- function(plot) {
       map <- members[[i]]
       rows <- map$.ggchord_input_index[as.integer(map$PANEL) == panel]
       source_data <- sources[[i]]
-      if ("accver" %in% names(source_data)) rows <- rows[source_data$accver[rows] %in% local]
-      if (all(c("qaccver", "saccver") %in% names(source_data)))
-        rows <- rows[source_data$qaccver[rows] %in% local & source_data$saccver[rows] %in% local]
+      if ("seq_id" %in% names(source_data)) rows <- rows[source_data$seq_id[rows] %in% local]
+      if (all(c("seq_id", "seq_id2") %in% names(source_data)))
+        rows <- rows[source_data$seq_id[rows] %in% local & source_data$seq_id2[rows] %in% local]
       panel_rows[[i]] <<- rows
       copy$ggchord_params$visual_source <- ggchord_visual_rows(layer$ggchord_params$visual_source, rows)
       panel_input <- sources[[i]][rows, , drop = FALSE]
@@ -374,7 +374,7 @@ ggchord_facet_layout <- function(plot) {
     reference <- sources[[tail(which(types == "seq"), 1L)]]
     list(collinear = isTRUE(coord$ggchord_collinear), circular = isTRUE(coord$ggchord_circular),
       seq_axis = coord$collinear_seq_axis, seqs = character(), sequence_layout = data.frame(),
-      sequence_display = data.frame(), sequence_unit = ggchord_sequence_unit(reference),
+      sequence_display = data.frame(), seq_unit = ggchord_sequence_unit(reference),
       length_mode = plot$ggchord$sequence_layout$length_mode, radial_frames = data.frame(key = character()),
       display_instances = plot$ggchord$display_instances, instance_routing = plot$ggchord$instance_routing,
       instance_omissions = plot$ggchord$instance_omissions)
@@ -410,7 +410,7 @@ ggchord_facet_layout <- function(plot) {
       "ribbon_color_limits", "ribbon_color_breaks"), names(drawn))
     result[fields] <- drawn[fields]
   }
-  fields <- c("seqs", "sequence_layout", "sequence_reference", "sequence_unit",
+  fields <- c("seqs", "sequence_layout", "sequence_reference", "seq_unit",
     "collinear", "circular", "curved_backbone", "rotation", "seq_axis", "display_instances",
     "sankey_projected", "sankey_frames", "radial_projected", "radial_frames", "reference_spacing")
   result$panel_references <- lapply(layouts, function(x) {

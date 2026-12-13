@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a2b92ad90d49235ca0799ce6ab71eceec32471baf61fe5183b4957fb8fe6cf64",
+  "source_sha256": "75c1be45b3a1f397916b5cad38e2e230d37cde7ecf11d186158fccc6a86ef456",
   "blocks": {
     "0": {
       "source_sha256": "5fcd8b2e4d3cb5a2bd624ae1271859a8b84319b4b76eaf54e6ebb19b3f901f3b",
@@ -17,7 +17,7 @@
       "translation": "每条轴先放 A（100 bp），再放 B（80 bp），区块间预留 5 bp 的显示间隔。唯一一条示意比对的查询为 A、目标为 B。在横轴找到 A 区块、纵轴找到 B 区块，即可定位这条线段。\n"
     },
     "4": {
-      "source_sha256": "cce42e1acda9c705f1fe165bef983e95de27e018909676eea06ea578425fbd15",
+      "source_sha256": "d77cc8b8ec0698bbd08c7939f4ef830d1ff114d5e4cd92b2c61c3caeb2af4018",
       "status": "reviewed",
       "translation": "从线段向下找到横轴上的序列名，再横向找到纵轴上的序列名。这样无需依靠底色或图注，也能读出这段匹配属于哪一格。若把两个名字对调，就会找到另一格：一条原始记录只在查询与目标顺序相符的那一格里产生一条线段。\n"
     },

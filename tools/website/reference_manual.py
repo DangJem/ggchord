@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import textwrap
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -308,10 +309,11 @@ def render_examples(assets, structure, cache=None, environment=None):
     scripts = prepare_examples(structure)
     from site_cache import inputs as cache_inputs, key as cache_key
     identity = dict(runtime=cache_key(environment), scripts=scripts,
-                    inputs=cache_inputs(list((ROOT/'R').glob('*.R')) +
+                    inputs=cache_inputs(list((ROOT/'R').iterdir()) +
                         list((ROOT/'data').glob('*')) +
                           [p for folder in ('examples', 'data-raw', 'inst') for p in (ROOT/folder).rglob('*') if p.is_file()] + list((ROOT/'man').glob('*.Rd')) +
                         [ROOT/'DESCRIPTION', ROOT/'NAMESPACE',
+                         Path(__file__),
                          ROOT/'tools/website/render-reference-examples.R',
                          ROOT/'website/r-comments-zh.json']))
     cached = assets / '.cached-reference'
@@ -325,14 +327,40 @@ def render_examples(assets, structure, cache=None, environment=None):
         return results
     with TemporaryDirectory(prefix='ggchord-reference-examples-') as temporary:
         staging = Path(temporary)
-        inputs = staging / 'inputs.json'
         generated = staging / 'output'
-        write_json(inputs, dict(topics={
+        generated.mkdir()
+        topics = {
             name: dict(signature=invocation(topic), sources={lang: localize_r(scripts[name], lang) for lang in LOCALES})
-            for name, topic in structure['topics'].items()}))
-        subprocess.run(['Rscript', '--vanilla', 'tools/website/render-reference-examples.R',
-                        str(inputs), str(generated)], cwd=ROOT, check=True)
-        results = read(generated / 'results.json')
+            for name, topic in structure['topics'].items()}
+        jobs = int(os.environ.get('GGCHORD_REFERENCE_JOBS', '1'))
+        if jobs < 1:
+            raise ValueError('GGCHORD_REFERENCE_JOBS must be a positive integer')
+        partitions = [list(topics)[index::jobs] for index in range(min(jobs, len(topics)))]
+
+        def render_partition(partition):
+            folder = staging / partition[0]
+            folder.mkdir()
+            inputs = folder / 'inputs.json'
+            outputs = folder / 'output'
+            write_json(inputs, dict(topics={name: topics[name] for name in partition}))
+            subprocess.run(['Rscript', '--vanilla', 'tools/website/render-reference-examples.R',
+                            str(inputs), str(outputs)], cwd=ROOT, check=True)
+            return outputs, read(outputs / 'results.json')
+
+        with ThreadPoolExecutor(max_workers=len(partitions)) as executor:
+            batches = list(executor.map(render_partition, partitions))
+        errors = {name: detail for _, batch in batches for name, detail in
+                  (batch['errors'].items() if batch['errors'] else [])}
+        if errors:
+            raise RuntimeError('API examples failed:\n' + '\n'.join(
+                f'{name}: {errors[name]}' for name in topics if name in errors))
+        combined = {name: entry for _, batch in batches for name, entry in batch['topics'].items()}
+        results = {key: batches[0][1][key] for key in ('width', 'height')}
+        results['topics'] = {name: combined[name] for name in topics}
+        for outputs, _ in batches:
+            for figure in outputs.glob('*.png'):
+                shutil.copy2(figure, generated / figure.name)
+        write_json(generated / 'results.json', results)
         folder = assets / 'reference-examples'
         folder.mkdir(parents=True, exist_ok=True)
         figures = {figure for entry in results['topics'].values()

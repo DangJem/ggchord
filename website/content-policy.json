@@ -668,6 +668,21 @@
       "source": "en/feature-shapes.md",
       "translations": "translations/zh/feature-shapes.json",
       "output": "zh/feature-shapes.md"
+    },
+    {
+      "source": "en/scale-scope.md",
+      "translations": "translations/zh/scale-scope.json",
+      "output": "zh/scale-scope.md"
+    },
+    {
+      "source": "en/standard-tables.md",
+      "translations": "translations/zh/standard-tables.json",
+      "output": "zh/standard-tables.md"
+    },
+    {
+      "source": "en/grid-guide.md",
+      "translations": "translations/zh/grid-guide.json",
+      "output": "zh/grid-guide.md"
     }
   ],
   "structured": [

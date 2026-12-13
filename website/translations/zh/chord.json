@@ -1,5 +1,5 @@
 {
-  "source_sha256": "82b1ce8b085d57a3ede93ba50b44ba6f8fcac9ce9d355dfd578d20624f9bc0cf",
+  "source_sha256": "bd14b6a6deaa2b26b8539ee2324d21f8b26d6e87c61351f0234448c42a8036e0",
   "blocks": {
     "0": {
       "source_sha256": "efa617dbe1fd538f3fa95955a43e12a2c077332195bd691a7186c8b3f0f2a300",
@@ -57,9 +57,9 @@
       "translation": "## 换用自己的参考序列 {#adapt}\n"
     },
     "14": {
-      "source_sha256": "55aaad85ce865a856cee018acd1ec65edcb85682ec0d483c1012283b96f221c2",
+      "source_sha256": "7d1332b08ddee7147da9ee4edd5a9d36767bbd2798585b2b32b2690772869f98",
       "status": "reviewed",
-      "translation": "提供 `accver` 和采用相同单位的完整 `length`，再按同一标识选取观测，包括原有的版本后缀。[数据表](data.md)并列展示这些字段。接着看[链向与基因位置](chord-features.md)。\n"
+      "translation": "提供 `seq_id` 和采用相同单位的完整 `length`，再按同一标识选取观测，包括原有的版本后缀。[数据表](data.md)并列展示这些字段。接着看[链向与基因位置](chord-features.md)。\n"
     },
     "15": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",

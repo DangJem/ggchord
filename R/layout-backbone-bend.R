@@ -17,7 +17,7 @@ ggchord_backbone_bend <- function(x, id, ref, slope = FALSE) {
 # the bend between their stored vertices. Keep metadata with its source row.
 ggchord_bend_subdivide <- function(d, ref, closed = FALSE) {
   if (nrow(d) < 2L || !all(is.finite(d$x) & is.finite(d$y))) return(d)
-  id <- as.character(d$accver[1L])
+  id <- as.character(d$seq_id[1L])
   if (!isTRUE(unname(ref$curvature[id]) != 0)) return(d)
   n <- nrow(d)
   ends <- if (closed) c(seq.int(2L, n), 1L) else seq.int(2L, n)
@@ -35,13 +35,13 @@ ggchord_bend_subdivide <- function(d, ref, closed = FALSE) {
 }
 
 ggchord_bend_local_data <- function(d, ref, component) {
-  if (!is.data.frame(d) || !nrow(d) || !"accver" %in% names(d)) return(d)
+  if (!is.data.frame(d) || !nrow(d) || !"seq_id" %in% names(d)) return(d)
   path_components <- c("reference", "axis_lines", "seq", "gene_poly", "seq_region", "track")
   if (component %in% path_components && all(c("x", "y") %in% names(d))) {
     kind <- d$.component %||% rep("", nrow(d))
     strip <- d$group %||% seq_len(nrow(d))
-    if (component %in% c("reference", "axis_lines")) strip <- d$accver
-    key <- interaction(d$accver, strip, kind, drop = TRUE)
+    if (component %in% c("reference", "axis_lines")) strip <- d$seq_id
+    key <- interaction(d$seq_id, strip, kind, drop = TRUE)
     by_path <- split(seq_len(nrow(d)), match(key, unique(key)))
     d <- do.call(rbind, lapply(by_path, function(rows) {
       shape <- kind[rows[1L]]
@@ -55,16 +55,16 @@ ggchord_bend_local_data <- function(d, ref, component) {
   for (pair in list(c("x", "y"), c("x0", "y0"), c("x1", "y1"), c("xend", "yend"),
       c("text_x", "text_y"), c("label_x", "label_y"), c("anchor_x", "anchor_y"))) {
     if (!all(pair %in% names(d))) next
-    at <- which(d$accver %in% names(ref$curvature) & is.finite(d[[pair[1L]]]))
+    at <- which(d$seq_id %in% names(ref$curvature) & is.finite(d[[pair[1L]]]))
     d[[pair[2L]]][at] <- d[[pair[2L]]][at] +
-      ggchord_backbone_bend(d[[pair[1L]]][at], as.character(d$accver[at]), ref)
+      ggchord_backbone_bend(d[[pair[1L]]][at], as.character(d$seq_id[at]), ref)
   }
   d
 }
 
 ggchord_bend_front <- function(id, x, y, ref) {
   if (!isTRUE(unname(ref$curvature[id]) != 0)) return(cbind(x = x, y = y))
-  d <- ggchord_bend_subdivide(data.frame(x = x, y = y, accver = id), ref)
+  d <- ggchord_bend_subdivide(data.frame(x = x, y = y, seq_id = id), ref)
   cbind(x = d$x, y = d$y + ggchord_backbone_bend(d$x, id, ref))
 }
 
@@ -83,9 +83,9 @@ ggchord_bend_local_layout <- function(layout) {
   }
   ticks <- layout$axis_ticks
   if (NROW(ticks)) {
-    orientation <- as.character(layout$axisLabelOrientation[as.character(ticks$accver)])
+    orientation <- as.character(layout$axisLabelOrientation[as.character(ticks$seq_id)])
     at <- which(orientation %in% c("auto", "parallel", "perpendicular", "tangent"))
-    slope <- ggchord_backbone_bend(ticks$label_x[at], as.character(ticks$accver[at]), ref, slope = TRUE)
+    slope <- ggchord_backbone_bend(ticks$label_x[at], as.character(ticks$seq_id[at]), ref, slope = TRUE)
     ticks$label_angle[at] <- (ticks$label_angle[at] + atan(slope) * 180 / pi + 90) %% 180 - 90
     layout$axis_ticks <- ticks
   }

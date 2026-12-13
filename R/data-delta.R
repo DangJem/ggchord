@@ -11,16 +11,16 @@ ggchord_delta_source <- function(text, caller) {
     fields <- strsplit(value, '[[:space:]]+')[[1L]]
     if (startsWith(value, '>')) {
       if (length(fields) != 4L) ggchord_stop(caller, ': malformed delta sequence header at line ', line)
-      current <- list(saccver = substring(fields[1L], 2L), qaccver = fields[2L],
-        slen = ggchord_format_integer(fields[3L], 'reference length', caller, 1),
-        qlen = ggchord_format_integer(fields[4L], 'query length', caller, 1), .source_line = line)
+      current <- list(seq_id2 = substring(fields[1L], 2L), seq_id = fields[2L],
+        ref_length2 = ggchord_format_integer(fields[3L], 'reference length', caller, 1),
+        ref_length = ggchord_format_integer(fields[4L], 'query length', caller, 1), .source_line = line)
       headers[[length(headers)+1L]] <- current; active <- NULL
     } else if (length(fields) == 7L) {
       if (is.null(current)) ggchord_stop(caller, ': delta alignment precedes its sequence header')
       coordinates <- ggchord_format_integer(fields, 'delta alignment fields', caller)
       active <- length(alignments)+1L
-      alignments[[active]] <- c(current, list(sstart = coordinates[1L], send = coordinates[2L],
-        qstart = coordinates[3L], qend = coordinates[4L], errors = coordinates[5L],
+      alignments[[active]] <- c(current, list(start2 = coordinates[1L], end2 = coordinates[2L],
+        start = coordinates[3L], end = coordinates[4L], errors = coordinates[5L],
         similarity_errors = coordinates[6L], stops = coordinates[7L],
         alignment_line = line, delta_script = numeric()))
     } else if (length(fields) == 1L && !is.null(active) && grepl('^-?[0-9]+$', value)) {
@@ -58,7 +58,7 @@ ggchord_delta_source <- function(text, caller) {
 #' }
 read_delta <- function(file, executable = "show-coords",
                        query_ids = NULL, subject_ids = NULL, source_file = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- 'read_delta()'
   if (!is.character(executable) || length(executable) != 1L || is.na(executable) || !nzchar(executable))
     ggchord_stop(caller, ': executable must name one existing show-coords program')
@@ -71,8 +71,8 @@ read_delta <- function(file, executable = "show-coords",
   parsed <- lapply(text, ggchord_delta_source, caller = caller)
   headers <- unlist(lapply(parsed, `[[`, 'headers'), recursive = FALSE)
   maps <- ggchord_alignment_identity_maps(
-    unique(vapply(headers, `[[`, character(1), 'qaccver')),
-    unique(vapply(headers, `[[`, character(1), 'saccver')), query_ids, subject_ids, caller)
+    unique(vapply(headers, `[[`, character(1), 'seq_id')),
+    unique(vapply(headers, `[[`, character(1), 'seq_id2')), query_ids, subject_ids, caller)
   temporary <- tempfile('ggchord-delta-'); dir.create(temporary)
   on.exit(unlink(temporary, recursive = TRUE), add = TRUE)
   links <- list(); dictionary <- list(); reports <- list()
@@ -84,15 +84,15 @@ read_delta <- function(file, executable = "show-coords",
     messages <- readLines(log, warn = FALSE)
     if (!identical(status, 0L)) ggchord_stop(caller, ': optional decoder failed: ', paste(messages, collapse = '\n'))
     native_text <- readLines(output, warn = FALSE)
-    columns <- c('sstart', 'send', 'qstart', 'qend', 'sspan', 'qspan', 'pident',
+    columns <- c('start2', 'end2', 'start', 'end', 'sspan', 'qspan', 'identity_pct',
       if (input$mode == 'PROMER') c('similarity_percent', 'stop_percent'),
-      'slen', 'qlen', 'subject_frame', 'query_frame', 'saccver', 'qaccver')
+      'ref_length2', 'ref_length', 'subject_frame', 'query_frame', 'seq_id2', 'seq_id')
     if (length(native_text)) {
       native <- utils::read.delim(text = paste(native_text, collapse = '\n'), header = FALSE,
         quote = '', comment.char = '', colClasses = 'character', na.strings = character(), check.names = FALSE)
       if (ncol(native) != length(columns)) ggchord_stop(caller, ': unexpected show-coords output columns; require -THld compatible output')
       names(native) <- columns
-      for (name in setdiff(columns, c('qaccver', 'saccver'))) {
+      for (name in setdiff(columns, c('seq_id', 'seq_id2'))) {
         native[[name]] <- suppressWarnings(as.numeric(native[[name]]))
         if (any(!is.finite(native[[name]]))) ggchord_stop(caller, ': decoder returned nonfinite numeric ', name)
       }
@@ -100,20 +100,20 @@ read_delta <- function(file, executable = "show-coords",
     if (nrow(native) != length(input$alignments)) ggchord_stop(caller,
       ': decoder row count differs from source alignments; no filtered output can be used')
     for (header in input$headers) dictionary[[length(dictionary)+1L]] <- data.frame(
-      accver = c(maps$query[[header$qaccver]], maps$subject[[header$saccver]]),
-      length = c(header$qlen, header$slen))
+      seq_id = c(maps$query[[header$seq_id]], maps$subject[[header$seq_id2]]),
+      length = c(header$ref_length, header$ref_length2))
     if (nrow(native)) {
-      for (name in c('qaccver', 'saccver', 'qstart', 'qend', 'sstart', 'send', 'qlen', 'slen')) {
-        original <- vapply(input$alignments, `[[`, if (name %in% c('qaccver', 'saccver')) character(1) else numeric(1), name)
+      for (name in c('seq_id', 'seq_id2', 'start', 'end', 'start2', 'end2', 'ref_length', 'ref_length2')) {
+        original <- vapply(input$alignments, `[[`, if (name %in% c('seq_id', 'seq_id2')) character(1) else numeric(1), name)
         if (!identical(native[[name]], original)) ggchord_stop(caller,
           ': decoder reordered or altered source endpoints/identifiers; cannot associate source evidence safely')
       }
-      if (any(pmin(native$qstart, native$qend) < 1 | pmax(native$qstart, native$qend) > native$qlen |
-          pmin(native$sstart, native$send) < 1 | pmax(native$sstart, native$send) > native$slen) ||
-          any(native$pident < 0 | native$pident > 100)) ggchord_stop(caller, ': invalid decoded bounds or percent identity')
+      if (any(pmin(native$start, native$end) < 1 | pmax(native$start, native$end) > native$ref_length |
+          pmin(native$start2, native$end2) < 1 | pmax(native$start2, native$end2) > native$ref_length2) ||
+          any(native$identity_pct < 0 | native$identity_pct > 100)) ggchord_stop(caller, ': invalid decoded bounds or percent identity')
       out <- native
-      out$q_source_accver <- native$qaccver; out$s_source_accver <- native$saccver
-      out$qaccver <- unname(maps$query[native$qaccver]); out$saccver <- unname(maps$subject[native$saccver])
+      out$q_source_accver <- native$seq_id; out$s_source_accver <- native$seq_id2
+      out$seq_id <- unname(maps$query[native$seq_id]); out$seq_id2 <- unname(maps$subject[native$seq_id2])
       out$.source_input <- i; out$source_alignment <- seq_len(nrow(out))
       out$.source_line <- vapply(input$alignments, `[[`, integer(1), 'alignment_line')
       out$source_header_line <- vapply(input$alignments, `[[`, integer(1), '.source_line')

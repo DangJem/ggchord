@@ -3,8 +3,8 @@
 pkgload::load_all(quiet = TRUE)
 library(dplyr)
 fasta_file <- "examples/protein/four-proteins.faa"
-protein_seq_data_example <- read_fasta_lengths(fasta_file, sequence_unit = "aa") |>
-  select(accver, length, sequence_unit)
+protein_seq_data_example <- read_fasta_lengths(fasta_file, seq_unit = "aa") |>
+  select(seq_id, length, seq_unit)
 fasta <- readLines(fasta_file)
 records <- split(fasta, cumsum(startsWith(fasta, ">")))
 protein_seq_data_example$sequence <- vapply(records,
@@ -12,11 +12,11 @@ protein_seq_data_example$sequence <- vapply(records,
 stopifnot(all(nchar(protein_seq_data_example$sequence) == protein_seq_data_example$length))
 
 protein_ribbon_data_example <- read_blast("examples/protein/all-vs-all-blastp.tsv") |>
-  mutate(qrank = match(qaccver, protein_seq_data_example$accver),
-         srank = match(saccver, protein_seq_data_example$accver)) |>
+  mutate(qrank = match(seq_id, protein_seq_data_example$seq_id),
+         srank = match(seq_id2, protein_seq_data_example$seq_id)) |>
   filter(qrank < srank) |>
   select(-qrank, -srank) |>
-  mutate(sequence_unit = "aa")
+  mutate(seq_unit = "aa")
 stopifnot(nrow(protein_seq_data_example) == 4L,
           nrow(protein_ribbon_data_example) == choose(4, 2))
 stopifnot(validate_ggchord_data(protein_ribbon_data_example, role = "link",

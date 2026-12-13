@@ -36,7 +36,7 @@ reconstruct_layer <- function(lyr, data, mapping = NULL) {
 #' @examples
 #' ggchord(seq_data_example) + geom_seq(id = auto_id())
 auto_id <- function() {
-  ggchord_local_console_errors()
+
   structure(list(), class = "ggchord_auto_id")
 }
 

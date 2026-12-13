@@ -1,5 +1,30 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Prepare standard tables before plotting. References use `seq_id` and
+  `length`. Interval links use `seq_id/start/end` and `seq_id2/start2/end2`.
+  Layers keep their own tables and mappings. String parsing, length inference
+  and external object conversion belong to preparation functions.
+- Register prepared character cells with `ggchord(grid = cells)`. An explicit
+  `alignment_id` enables alignment statistics and survives CSV round trips.
+  Ordinary grids preserve their own row lengths.
+- Track value units can be declared with the `value_unit` column. Shared
+  quantitative scales check declared units, and Fusion keeps guides with
+  different declared units distinct.
+- Keep ordered biological coordinates for reverse BEDPE anchors. Reject
+  invalid BLAST and GFF3 coordinates at read time. Restore S7 plot recognition
+  in Fusion, source registration, layout export and site example rendering.
+- Flag missing or empty alignment IDs and invalid alignment lengths when
+  validating standard tables.
+- Preserve numeric endpoints and typed direction columns when converting an
+  empty Bioconductor GInteractions object with `as_ggchord_link()`.
+- Report the measured residual after an accelerated circular-layout refinement.
+  Tight circular annotation layouts report the placement failure without an
+  unrelated empty-matrix warning.
+- Keep layout inference in `suggest_sequence_layout()`. Collinear builds
+  use the chosen display orientation and skip the extra pass over links.
+- Paired feature relationships and CDS projections use `feature_id` and
+  `feature_id2`. Layout export reports the final refinement residual and
+  preserves Grid convergence status for standalone and Fusion panels.
 - Draw ordinary sequences and existing alignments with `geom_grid()`,
   `coord_grid()`, `layout_grid()` and `scale_seq_discrete()`. Use
   `geom_consensus()` and `geom_logo()` for character summaries,

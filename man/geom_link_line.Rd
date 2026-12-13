@@ -57,7 +57,7 @@ A ggplot2 layer for addition to a plot.
 Draw point-to-point sequence links
 }
 \details{
-In \code{\link[=coord_grid]{coord_grid()}}, \code{qaccver} and \code{saccver} identify the displayed
+In \code{\link[=coord_grid]{coord_grid()}}, \code{seq_id} and \code{seq_id2} identify the displayed
 rows. A straight or curved route joins the facing cell edges on different
 rows. Linked adjacent rows get a visible gap when needed. Both endpoints
 must be visible in the same wrapped block. A missing cell, a filtered
@@ -73,8 +73,8 @@ Sankey support curved and straight links. For a pair of positions on the
 two axes of a Dotplot, use \code{\link[=geom_dotplot_point]{geom_dotplot_point()}}.
 
 On a Fusion root, provide a relationship data frame and use
-\code{qpanel_path} and \code{spanel_path}, \code{qinstance} and \code{sinstance}, and
-\code{qfacet} and \code{sfacet} as optional endpoint roles in the data or in \code{aes()}.
+\code{panel_path} and \code{panel_path2}, \code{instance_id} and \code{instance_id2}, and
+\code{facet} and \code{facet2} as optional endpoint roles in the data or in \code{aes()}.
 Facets are named lists of facet values. Paths can be single IDs or list
 columns of character vectors. Omitted selectors must resolve uniquely.
 Fusion uses identity Stat and Position, straight or curved routes, and
@@ -82,12 +82,12 @@ native visual scales. Endpoints can land on a backbone or on the facing
 edge of a registered character cell. Supply explicit source registration
 for a Grid fragment.
 
-Source references are \code{qaccver} and \code{saccver}. Point links consume \code{qpos} and \code{spos}. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable \code{qstrand} and \code{sstrand} or explicit relative direction when the geometry requires it.
+Source references are \code{seq_id} and \code{seq_id2}. Point links consume \code{pos} and \code{pos2}. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable \code{strand} and \code{strand2} or explicit relative direction when the geometry requires it.
 }
 \examples{
-seqs <- data.frame(accver = c("A", "B"), length = c(100, 80))
+seqs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
 
-points <- data.frame(qaccver = "A", qpos = 30, saccver = "B", spos = 45)
+points <- data.frame(seq_id = "A", pos = 30, seq_id2 = "B", pos2 = 45)
 
 ggchord(seqs) +
   geom_seq_arrow() +
@@ -103,7 +103,7 @@ ggchord(seqs) +
   coord_collinear()
 
 branches <- data.frame(
-  qaccver = "A", qpos = 30, saccver = "B", spos = c(15, 45, 65)
+  seq_id = "A", pos = 30, seq_id2 = "B", pos2 = c(15, 45, 65)
 )
 
 ggchord(seqs) +
@@ -112,10 +112,10 @@ ggchord(seqs) +
   coord_chord()
 
 aligned <- as_ggchord_alignment(c(A = "A-CGU", B = "AGCUU"), alphabet = "RNA")
-source_pair <- data.frame(qaccver = "A", qpos = 1, saccver = "A", spos = 3)
-column_pair <- data.frame(qaccver = "B", qpos = 2, saccver = "B", spos = 5)
+source_pair <- data.frame(seq_id = "A", pos = 1, seq_id2 = "A", pos2 = 3)
+column_pair <- data.frame(seq_id = "B", pos = 2, seq_id2 = "B", pos2 = 5)
 
-ggchord(aligned) +
+ggchord(grid = alignment_cells(aligned)) +
   geom_grid() +
   geom_link_line(data = source_pair, route = "arc", space = "source",
     colour = "#187B77") +
@@ -126,10 +126,10 @@ ggchord(aligned) +
 wrapped <- as_ggchord_alignment(
   c(A = "A-CGUACGUU", B = "AGCUUAG-CU"), alphabet = "RNA"
 )
-source_link <- data.frame(qaccver = "A", qpos = 3, saccver = "B", spos = 2)
-column_link <- data.frame(qaccver = "A", qpos = 7, saccver = "B", spos = 10)
+source_link <- data.frame(seq_id = "A", pos = 3, seq_id2 = "B", pos2 = 2)
+column_link <- data.frame(seq_id = "A", pos = 7, seq_id2 = "B", pos2 = 10)
 
-ggchord(wrapped) +
+ggchord(grid = alignment_cells(wrapped)) +
   geom_grid() +
   geom_link_line(data = source_link, route = "straight", space = "source",
     colour = "#135754", linewidth = .9) +
@@ -139,20 +139,20 @@ ggchord(wrapped) +
   scale_fill_residue("RNA") +
   coord_grid()
 
-overview <- ggchord(seqs[seqs$accver == "A", ]) +
+overview <- ggchord(seqs[seqs$seq_id == "A", ]) +
   geom_seq() +
   coord_collinear()
 mapped <- as_ggchord_alignment(
   c(C = "AC-GT"), alphabet = "DNA",
-  source_data = data.frame(accver = "C", start = 8, strand = "+", source_length = 20)
+  source_data = data.frame(row_id = "C", start = 8, strand = "+", source_length = 20)
 )
-detail <- ggchord(mapped) +
+detail <- ggchord(grid = alignment_cells(mapped)) +
   geom_grid() +
   scale_fill_residue("DNA") +
   coord_grid()
 match <- data.frame(
-  qaccver = "A", qpos = 30, qpanel_path = "overview",
-  saccver = "C", spos = 10, spanel_path = "detail"
+  seq_id = "A", pos = 30, panel_path = "overview",
+  seq_id2 = "C", pos2 = 10, panel_path2 = "detail"
 )
 
 areas <- data.frame(

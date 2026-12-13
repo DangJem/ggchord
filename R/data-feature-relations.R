@@ -1,9 +1,9 @@
 # Offline precomputed feature relationships; never infer pairwise edges from groups.
 
 ggchord_relation_features <- function(data, caller) {
-  if (!is.data.frame(data) || !all(c('feature_id', 'accver', 'start', 'end') %in% names(data)))
-    ggchord_stop(caller, ': feature_data needs feature_id, accver, start and end')
-  for (key in c('feature_id', 'accver')) {
+  if (!is.data.frame(data) || !all(c('feature_id', 'seq_id', 'start', 'end') %in% names(data)))
+    ggchord_stop(caller, ': feature_data needs feature_id, seq_id, start and end')
+  for (key in c('feature_id', 'seq_id')) {
     if (!is.character(data[[key]]) || anyNA(data[[key]]) || any(!nzchar(data[[key]])))
       ggchord_stop(caller, ': feature_data ', key, ' must contain nonempty character IDs')
   }
@@ -38,22 +38,22 @@ ggchord_relation_features <- function(data, caller) {
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
 #' links <- data.frame(
-#'   qaccver = "A", saccver = "B", qstart = c(100, 400),
-#'   qend = c(240, 620), sstart = c(150, 450), send = c(290, 650),
-#'   qstrand = "+", sstrand = c("+", "-"),
-#'   pident = c(98, 90), link_id = c("l1", "l2")
+#'   seq_id = "A", seq_id2 = "B", start = c(100, 400),
+#'   end = c(240, 620), start2 = c(150, 450), end2 = c(290, 650),
+#'   strand = "+", strand2 = c("+", "-"),
+#'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
 #' f <- tempfile(fileext=".txt")
@@ -63,7 +63,7 @@ ggchord_relation_features <- function(data, caller) {
 #' unlink(f)
 read_feature_relations <- function(file, format = "pairs", features = NULL,
     unmatched = "error", source_file = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- "read_feature_relations()"
   format <- ggchord_match_arg(format, c("pairs", "named_groups", "groups"))
   unmatched <- ggchord_match_arg(unmatched, c("error", "report"))
@@ -83,7 +83,7 @@ read_feature_relations <- function(file, format = "pairs", features = NULL,
       provenance <- data.frame(.source_input = input, .source_record = row, .source_line = kept[row])
       if (format == 'pairs') {
         if (!length(x) %in% c(2L, 3L)) ggchord_stop(caller, ': pairs need 2 or 3 fields in ', paths[input], ' at line ', kept[row])
-        out <- cbind(data.frame(qfeature_id = x[1L], sfeature_id = x[2L],
+        out <- cbind(data.frame(feature_id = x[1L], feature_id2 = x[2L],
           source_score = if (length(x) == 3L) x[3L] else NA_character_), provenance)
         pairs[[length(pairs)+1L]] <- ggchord_add_source_file(out, paths[input], source_file)
       } else {
@@ -98,30 +98,30 @@ read_feature_relations <- function(file, format = "pairs", features = NULL,
       }
     }
   }
-  pair_table <- ggchord_rbind_fill(pairs) %||% data.frame(qfeature_id = character(),
-    sfeature_id = character(), source_score = character(), .source_input = integer(),
+  pair_table <- ggchord_rbind_fill(pairs) %||% data.frame(feature_id = character(),
+    feature_id2 = character(), source_score = character(), .source_input = integer(),
     .source_record = integer(), .source_line = integer())
   membership <- ggchord_rbind_fill(members) %||% data.frame(group_id = character(),
     feature_id = character(), .source_group = integer(), .source_member = integer(),
     .source_input = integer(), .source_record = integer(), .source_line = integer())
-  ids <- unique(c(pair_table$qfeature_id, pair_table$sfeature_id, membership$feature_id))
+  ids <- unique(c(pair_table$feature_id, pair_table$feature_id2, membership$feature_id))
   missing <- if (is.null(feature_data)) ids else setdiff(ids, feature_data$feature_id)
   if (!is.null(feature_data) && length(missing) && unmatched == 'error')
     ggchord_stop(caller, ': unmatched feature_id: ', paste(head(missing, 8L), collapse = ', '),
       '; supply exact IDs or use unmatched="report"')
   anchor <- function(ids) {
     index <- match(ids, feature_data$feature_id)
-    data.frame(accver = if (is.null(feature_data)) rep(NA_character_, length(ids)) else feature_data$accver[index],
+    data.frame(seq_id = if (is.null(feature_data)) rep(NA_character_, length(ids)) else feature_data$seq_id[index],
       start = if (is.null(feature_data)) rep(NA_real_, length(ids)) else feature_data$start[index],
       end = if (is.null(feature_data)) rep(NA_real_, length(ids)) else feature_data$end[index],
       strand = if (is.null(feature_data) || !'strand' %in% names(feature_data)) rep('.', length(ids)) else feature_data$strand[index],
       mapped = !is.na(index))
   }
-  q <- anchor(pair_table$qfeature_id); s <- anchor(pair_table$sfeature_id)
-  pair_table$q_mapped <- q$mapped; pair_table$s_mapped <- s$mapped
-  links <- cbind(data.frame(qaccver = q$accver, saccver = s$accver,
-    qstart = q$start, qend = q$end, sstart = s$start, send = s$end,
-    qfeature_strand = q$strand, sfeature_strand = s$strand,
+  q <- anchor(pair_table$feature_id); s <- anchor(pair_table$feature_id2)
+  pair_table$mapped <- q$mapped; pair_table$mapped2 <- s$mapped
+  links <- cbind(data.frame(seq_id = q$seq_id, seq_id2 = s$seq_id,
+    start = q$start, end = q$end, start2 = s$start, end2 = s$end,
+    feature_strand = q$strand, feature_strand2 = s$strand,
     orientation_known = rep(FALSE, nrow(pair_table)), direction = rep(NA_character_, nrow(pair_table))), pair_table)
   placed <- q$mapped & s$mapped
   a <- anchor(membership$feature_id)

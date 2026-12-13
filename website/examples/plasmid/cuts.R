@@ -2,7 +2,7 @@
 cut_labels <- reference$sites |>
   mutate(boundary = coalesce(cut_top, cut_bottom)) |>
   filter(!is.na(boundary)) |>
-  group_by(accver, boundary) |>
+  group_by(seq_id, boundary) |>
   summarise(pos = first(pos), cut_top = first(cut_top), cut_bottom = first(cut_bottom),
     enzyme_label = paste(unique(enzyme), collapse = " – "),
     source_members = list(site_id), site_id = first(site_id), .groups = "drop") |>

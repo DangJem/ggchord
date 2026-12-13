@@ -4,7 +4,7 @@
 \alias{single_genome_example}
 \title{Minimal single-genome sequence fixture}
 \format{
-A one-row data frame with \code{accver} and \code{length}.
+A one-row data frame with \code{seq_id} and \code{length}.
 }
 \source{
 \code{examples/single-genome/minimal.fasta}.

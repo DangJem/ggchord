@@ -1,5 +1,5 @@
 {
-  "source_sha256": "65bd091a6f3646e3ce3b06281bbccb0d903f57b20a8bc48ae4594ba59cc1f41f",
+  "source_sha256": "e4bfe56e932640637c7c176dc100e0644e04e0ba7e1653e35ccabb86b8e50ecd",
   "blocks": {
     "0": {
       "source_sha256": "17575e09181cd78d90cc604460452fba5e496bb5bc7095a16e864188a825326b",
@@ -12,9 +12,9 @@
       "translation": "## 先读一条 CDS 记录 {#fields}\n"
     },
     "2": {
-      "source_sha256": "cae9e0b4df055baeb59c753372b3d1db870d6e9f2514104ed05482a18c6e1e24",
+      "source_sha256": "98beebb70902798b2ebab0907eddac915f15f5334308f3255288ae17c21ff98c",
       "status": "reviewed",
-      "translation": "一行给出 `accver`、两端均包含的边界和 `strand`。A 的正链基因覆盖 60–75 bp，共 16 个碱基；B 的基因位于 12–20 bp，在负链上。\n"
+      "translation": "一行给出 `seq_id`、两端均包含的边界和 `strand`。A 的正链基因覆盖 60–75 bp，共 16 个碱基；B 的基因位于 12–20 bp，在负链上。\n"
     },
     "3": {
       "source_sha256": "d234b0d862167be0e4205344ec170d76c8e4fe5caa04d01788197a18c2cb7490",

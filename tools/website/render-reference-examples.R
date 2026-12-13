@@ -95,10 +95,18 @@ render <- function(topic, entry) {
   list(signature = highlight(entry$signature), steps = steps)
 }
 
-results <- lapply(names(inputs$topics), function(topic) {
+topics <- names(inputs$topics)
+evaluate_topic <- function(topic) {
   tryCatch(render(topic, inputs$topics[[topic]]),
-    error = function(error) stop(topic, ": ", conditionMessage(error), call. = FALSE))
+    error = function(error) error)
+}
+results <- lapply(topics, evaluate_topic)
+names(results) <- topics
+failed <- vapply(results, function(result) is.null(result) ||
+  inherits(result, c("error", "try-error")), logical(1))
+messages <- lapply(results[failed], function(result) {
+  if (inherits(result, "error")) conditionMessage(result) else
+    if (is.null(result)) "Example produced no result" else as.character(result)[1L]
 })
-names(results) <- names(inputs$topics)
-jsonlite::write_json(list(topics = results,
+jsonlite::write_json(list(topics = results[!failed], errors = messages,
   width = plot_width, height = plot_height), file.path(output_dir, "results.json"), auto_unbox = TRUE)

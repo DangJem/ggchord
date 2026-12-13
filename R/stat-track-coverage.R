@@ -11,8 +11,8 @@
 #' @inheritParams geom_track
 #' @param geom Track geometry, e.g. `"track_col"`, `"track_line"`, or
 #'   `"track_tile"` for a full-band interval coloured by a window statistic.
-#' @param windows A data frame of `accver`, `start`, `end` and optional unique
-#'   `window_id` and `sequence_unit`. Windows may overlap. Each independently
+#' @param windows A data frame of `seq_id`, `start`, `end` and optional unique
+#'   `window_id` and `seq_unit`. Windows may overlap. Each independently
 #'   records its contributing interval rows. Window coordinates refer to the
 #'   input reference, including the local coordinates of a focused reference.
 #' @param binwidth A positive whole number of sequence units, starting at 1.
@@ -22,8 +22,8 @@
 #'   reference. Explicit windows must lie within their reference in either mode.
 #' @param ... Track geometry parameters, including fixed styles.
 #' @return A track layer. Exported statistics include `window_id`, local
-#'   `window_start` and `window_end`, original `source_accver`, `source_start`,
-#'   `source_end`, `sequence_unit`, and the actual window length `denominator`.
+#'   `window_start` and `window_end`, original `source_seq_id`, `source_start`,
+#'   `source_end`, `seq_unit`, and the actual window length `denominator`.
 #'   `covered` counts the interval union, `depth_sum` counts overlapping
 #'   lengths with multiplicity, and `source_rows` indexes the layer source
 #'   table. Dividing the two counts by `denominator` gives `coverage` and
@@ -34,18 +34,18 @@
 #' library(ggplot2)
 #'
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' intervals <- genes[c("accver", "start", "end")]
+#' intervals <- genes[c("seq_id", "start", "end")]
 #'
 #' ggchord(data = seqs) + geom_seq() +
 #'   layout_track("coverage", thickness = 5) +
@@ -62,7 +62,7 @@ stat_coverage <- function(mapping = NULL, data = NULL, geom = "track_col",
     position = "identity", binwidth = NULL, windows = NULL, bounds = "error",
     track = NULL, ..., na.rm = FALSE, show.legend = NA,
     inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.character(geom) || length(geom) != 1L || !startsWith(geom, "track_"))
     ggchord_stop("stat_coverage(): choose a compatible track geometry")
@@ -77,16 +77,16 @@ ggchord_coverage_grid <- function(sequences, binwidth, windows, observed) {
   if (is.null(windows)) {
     parts <- lapply(observed, function(i) {
       start <- as.double(seq(1, sequences$length[i], by = binwidth))
-      data.frame(accver = as.character(sequences$accver[i]), start = start,
+      data.frame(seq_id = as.character(sequences$seq_id[i]), start = start,
         end = pmin(start + binwidth - 1, sequences$length[i]))
     })
     windows <- ggchord_rbind_fill(parts)
-    if (is.null(windows)) windows <- data.frame(accver = character(), start = numeric(), end = numeric())
+    if (is.null(windows)) windows <- data.frame(seq_id = character(), start = numeric(), end = numeric())
   }
-  ggchord_require_columns(windows, c("accver", "start", "end"), "Coverage windows")
+  ggchord_require_columns(windows, c("seq_id", "start", "end"), "Coverage windows")
   ggchord_check_interval_unit(windows, unit, "Coverage windows")
-  index <- match(windows$accver, sequences$accver)
-  if (anyNA(index)) ggchord_stop("Coverage windows contain an unknown reference accession in accver",
+  index <- match(windows$seq_id, sequences$seq_id)
+  if (anyNA(index)) ggchord_stop("Coverage windows contain an unknown reference accession in seq_id",
     ggchord_input_rows(is.na(index)))
   for (key in c("start", "end")) {
     value <- windows[[key]]
@@ -100,12 +100,12 @@ ggchord_coverage_grid <- function(sequences, binwidth, windows, observed) {
   end <- as.double(windows$end)
   source <- ggchord_focus_source(sequences)
   id <- if (!is.null(windows$window_id)) as.character(windows$window_id) else
-    if (length(start)) paste(windows$accver, start, end, sep = ":") else character()
+    if (length(start)) paste(windows$seq_id, start, end, sep = ":") else character()
   bad <- is.na(id) | !nzchar(id) | duplicated(id) | duplicated(id, fromLast = TRUE)
   if (any(bad)) ggchord_stop("Coverage windows need unique non-missing window_id values", ggchord_input_rows(bad))
   grid <- data.frame(window_id = id, window_start = start, window_end = end,
-    source_accver = source$accver[index], source_start = source$origin[index] + start - 1,
-    source_end = source$origin[index] + end - 1, sequence_unit = rep(unit, length(start)),
+    source_seq_id = source$seq_id[index], source_start = source$origin[index] + start - 1,
+    source_end = source$origin[index] + end - 1, seq_unit = rep(unit, length(start)),
     denominator = end - start + 1)
   split(grid, factor(index, levels = seq_len(nrow(sequences))))
 }

@@ -1,54 +1,34 @@
-# A recipe carries existing strings or registered observations. No alignment
-# columns are inferred from interval links.
-ggchord_magnify_reference_strings <- function(plot, seqs) {
-  for (layer in plot$layers) {
-    if (!identical(layer$ggchord_type, "seq")) next
-    claim <- layer$ggchord_input_data
-    if (!is.data.frame(claim)) next
-    at <- match(claim$accver, seqs$accver)
-    for (key in intersect(c("sequence", "alphabet", "reference_namespace"), names(claim))) {
-      supplied <- as.character(claim[[key]])
-      current <- as.character(seqs[[key]] %||% rep(NA_character_, nrow(seqs)))
-      known <- !is.na(supplied)
-      conflict <- known & !is.na(current[at]) & current[at] != supplied
-      if (any(conflict))
-        ggchord_stop("Auto Magnify: conflicting ", key, " in registered reference declarations")
-      current[at[known]] <- supplied[known]
-      seqs[[key]] <- current
-    }
-  }
-  seqs
-}
-
-ggchord_magnify_residue_reference <- function(seqs, windows) {
-  at <- match(windows$accver, seqs$accver)
-  strings <- seqs[["sequence"]][at]
-  if (is.null(strings) || anyNA(strings) || any(!nzchar(strings)))
-    return(list(reason = "missing_reference_characters"))
-  if (!is.character(strings) || any(nchar(strings) != seqs$length[at]) ||
-      any(grepl("[-.[:space:]]", strings)))
-    return(list(reason = "invalid_reference_characters"))
-  declared <- seqs[["alphabet"]][at] %||% rep(NA_character_, length(at))
-  unit <- windows$sequence_unit
-  has_u <- grepl("U", strings, ignore.case = TRUE)
-  has_t <- grepl("T", strings, ignore.case = TRUE)
-  inferred <- ifelse(unit == "aa", "AA",
-    ifelse(unit == "bp" & xor(has_u, has_t), ifelse(has_u, "RNA", "DNA"), NA_character_))
-  alphabet <- ifelse(is.na(declared), inferred, toupper(declared))
-  if (anyNA(alphabet)) return(list(reason = "reference_alphabet_required"))
-  if (any(!alphabet %in% c("DNA", "RNA", "AA")) ||
-      any(unit != ifelse(alphabet == "AA", "aa", "bp")))
-    return(list(reason = "reference_alphabet_unit_conflict"))
-  if (length(unique(alphabet)) != 1L) return(list(reason = "mixed_residue_alphabets"))
-  pattern <- switch(alphabet[1L], DNA = "[^ACGTRYSWKMBDHVN]",
-    RNA = "[^ACGURYSWKMBDHVN]", AA = "[^ACDEFGHIKLMNPQRSTVWYBXZJUO*]")
-  if (any(grepl(pattern, strings, ignore.case = TRUE)))
-    return(list(reason = "invalid_reference_alphabet_characters"))
-  root <- ggchord_focus_source(seqs)
-  list(alphabet = alphabet[1L], strings = strings, windows = windows, width = max(windows$end - windows$start + 1),
-    reference_length = root$length[at], namespace = seqs[["reference_namespace"]][at],
-    circular = seqs$topology[at] %in% "circular", row = at,
-    provenance = attr(seqs, "ggchord_import") %||% attr(seqs, "ggchord_conversion"))
+# Auto detail consumes observations, never raw reference metadata. A callback
+# is intentionally not executed here: its lifetime belongs to a render.
+ggchord_magnify_residue_reference <- function(plot, seqs, windows) {
+  candidates <- Filter(function(x) identical(x$ggchord_character_space, "backbone") &&
+    is.data.frame(x$data), plot$layers)
+  if (length(candidates) != 1L) return(list(reason = "need_one_prepared_residue_layer"))
+  data <- candidates[[1L]]$data
+  ggchord_require_columns(data, c("seq_id", "pos", "letter", "alphabet"), "Auto Magnify")
+  match_rows <- lapply(seq_len(nrow(windows)), function(i) {
+    w <- windows[i, , drop = FALSE]
+    low <- w$source_origin + w$start - 1
+    high <- w$source_origin + w$end - 1
+    at <- data$seq_id == w$source_seq_id & data$pos >= low & data$pos <= high
+    if (!is.null(data[["instance_id"]])) at <- at & (is.na(data$instance_id) | data$instance_id == w$pred)
+    d <- data[which(at), , drop = FALSE]
+    if (nrow(d) != high - low + 1 || anyDuplicated(d$pos)) return(NULL)
+    # Display reversal does not change the observed letters or biological strand.
+    d <- d[order(d$pos, decreasing = isTRUE(w$orientation == -1)), , drop = FALSE]
+    d$row_id <- w$instance_id
+    d$column <- seq_len(nrow(d))
+    d$strand <- if (isTRUE(w$orientation == -1)) "-" else "+"
+    d$source_scope <- "source"
+    d$seq_unit <- w$seq_unit
+    d$source_length <- ggchord_focus_source(seqs)$length[match(w$seq_id, seqs$seq_id)]
+    d
+  })
+  if (any(vapply(match_rows, is.null, logical(1)))) return(list(reason = "incomplete_residue_window"))
+  cells <- ggchord_rbind_fill(match_rows)
+  alphabet <- unique(cells$alphabet)
+  if (length(alphabet) != 1L) return(list(reason = "mixed_residue_alphabets"))
+  list(cells = cells, windows = windows, alphabet = alphabet, width = max(cells$column))
 }
 
 ggchord_magnify_residue_alignment <- function(source, spec, caller) {
@@ -60,11 +40,11 @@ ggchord_magnify_residue_alignment <- function(source, spec, caller) {
     region <- spec$region[i, , drop = FALSE]
     instance <- ggchord_fusion_selector(region, "from_instance")
     matches <- ggchord_alignment_interval(list(layout = layout), spec$from_key,
-      region$accver, region$start, region$end, instance)
+      region$seq_id, region$start, region$end, instance)
     matches <- Filter(function(match) !isTRUE(match$fragment), matches)
     if (length(matches) != 1L)
       ggchord_stop(caller, ": residue interval must match one source-backed character row; candidates: ",
-        paste(unique(data$display_row[data$source_accver == region$accver]), collapse = ", "))
+        paste(unique(data$display_row[data$seq_id == region$seq_id]), collapse = ", "))
     endpoint <- matches[[1L]]
     ggchord_check_interval_unit(region, endpoint$unit, caller)
     row <- data[data$display_row == endpoint$instance, , drop = FALSE]
@@ -73,16 +53,16 @@ ggchord_magnify_residue_alignment <- function(source, spec, caller) {
     chosen <- Filter(function(x) min(x) <= region$start && max(x) >= region$end, block)
     lo <- max(region$start - spec$expand, min(chosen[[1L]]))
     hi <- min(region$end + spec$expand, max(chosen[[1L]]))
-    boundaries <- range(row$col[!row$is_gap & row$pos %in% c(lo, hi)])
-    row <- row[row$col >= boundaries[1L] & row$col <= boundaries[2L], , drop = FALSE]
-    row$parent_alignment_row <- as.character(row$accver)
-    row$accver <- ids[i]
-    windows[[i]] <<- data.frame(instance_id = ids[i], accver = row$parent_alignment_row[1L],
+    boundaries <- range(row$column[!row$is_gap & row$pos %in% c(lo, hi)])
+    row <- row[row$column >= boundaries[1L] & row$column <= boundaries[2L], , drop = FALSE]
+    row$parent_alignment_row <- as.character(row$row_id)
+    row$row_id <- ids[i]
+    windows[[i]] <<- data.frame(instance_id = ids[i], seq_id = row$seq_id[1L],
       start = lo, end = hi, pred = endpoint$instance, source_origin = 1,
-      source_accver = region$accver, sequence_unit = endpoint$unit,
+      source_seq_id = region$seq_id, seq_unit = endpoint$unit,
       orientation = if (row$strand[1L] == "+") 1 else -1,
       expand_clipped = lo > region$start - spec$expand || hi < region$end + spec$expand)
-    row[c("display_column", "display_row")] <- NULL
+    row[c("display_column", "display_col", "display_y", "display_row")] <- NULL
     row
   })
   cells <- ggchord_rbind_fill(cells)
@@ -90,54 +70,26 @@ ggchord_magnify_residue_alignment <- function(source, spec, caller) {
   if (length(alphabet) != 1L) ggchord_stop(caller, ": split mixed alphabets across residue views")
   attr(cells, "ggchord_conversion") <- attr(source$ggchord_alignment, "ggchord_conversion")
   list(cells = cells, windows = do.call(rbind, windows), alphabet = alphabet,
-    width = diff(range(cells$col)) + 1)
+    width = diff(range(cells$column)) + 1)
 }
 
 ggchord_magnify_residue_plot <- function(recipe) {
   cells <- recipe$cells
-  if (is.null(cells)) {
-    windows <- recipe$windows
-    cells <- lapply(seq_len(nrow(windows)), function(i) {
-      window <- windows[i, , drop = FALSE]
-      observed <- substring(recipe$strings[i], window$start, window$end)
-      reversed <- isTRUE(window$orientation == -1)
-      if (reversed) {
-        observed <- paste(rev(strsplit(observed, "", fixed = TRUE)[[1L]]), collapse = "")
-        observed <- ggchord_alignment_complement(observed, recipe$alphabet)
-      }
-      source_start <- window$source_origin + (if (reversed) window$end else window$start) - 1
-      source <- data.frame(accver = window$instance_id, source_accver = window$source_accver,
-        start = source_start, strand = if (reversed) "-" else "+",
-        source_length = recipe$reference_length[i])
-      if (window$source_origin == 1 && isTRUE(nchar(recipe$strings[i]) == recipe$reference_length[i]))
-        source$sequence <- recipe$strings[i]
-      out <- alignment_cells(as_ggchord_alignment(setNames(observed, window$instance_id),
-        alphabet = recipe$alphabet, source_data = source, circular = recipe$circular[i] &&
-          is.finite(recipe$reference_length[i])))
-      out$.source_row <- recipe$row[i]
-      if (length(recipe$namespace)) out$reference_namespace <- recipe$namespace[i]
-      out
-    })
-    cells <- ggchord_rbind_fill(cells)
-    attr(cells, "ggchord_conversion") <- list(format = "reference windows",
-      source_windows = windows, reference_input = recipe$provenance)
-  }
-  cells$accver <- factor(cells$accver, levels = rev(recipe$windows$instance_id))
-  labels <- with(recipe$windows, setNames(paste0(source_accver, " ",
+  labels <- with(recipe$windows, setNames(paste0(source_seq_id, " ",
     start + source_origin - 1, "-", end + source_origin - 1), instance_id))
-  columns <- sort(unique(cells$col))
+  columns <- sort(unique(cells$column))
   positions <- if (nrow(recipe$windows) == 1L)
-    cells$pos[match(columns, cells$col)]
+    cells$pos[match(columns, cells$column)]
   x_scale <- if (is.null(positions)) scale_seq_discrete(breaks = NULL) else {
     occupied <- columns[!is.na(positions)]
     scale_seq_discrete(breaks = ggchord_alignment_breaks(occupied),
       labels = function(column) positions[match(column, columns)])
   }
-  plot <- ggchord(cells) + x_scale +
+  plot <- ggchord(grid = cells) + layout_grid(order = recipe$windows$instance_id) + x_scale +
     ggplot2::scale_y_discrete(labels = labels) +
     geom_grid(id = "residues") +
     ggplot2::labs(x = if (!is.null(positions))
-      paste0("Source position (", cells$sequence_unit[1L], ")"))
+      paste0("Source position (", cells$seq_unit[1L], ")"))
   plot$coordinates$ggchord_max_cell_mm <- 10
   plot
 }

@@ -2,15 +2,15 @@ In this example the left panel, `overview`, shows sequence A as a circle. The ri
 
 ## Identify both source intervals {#endpoints}
 
-In this example the query is A at 20–40 bp in `overview` and the subject is B at 30–50 bp in `detail`. `qpanel_path` and `spanel_path` name those views. The ribbon joins them at the root of the composition.
+In this example the query is A at 20–40 bp in `overview` and the subject is B at 30–50 bp in `detail`. `panel_path` and `panel_path2` name those views. The ribbon joins them at the root of the composition.
 
 {{example:first-fusion}}
 
-Trace the band backwards, starting from the vertical panel. In the table its endpoint still has the subject fields and the panel name `detail`. You can read the figure in either direction; the meaning of the fields comes from the recorded comparison. A mistaken panel name would send the lookup to a view that may not even contain that reference.
+Trace the band backwards, starting from the vertical panel. In the table its endpoint still has the subject fields and the panel name `detail`. You can read the figure in either direction; the meaning of the fields comes from the recorded comparison. A mistaken panel name would end2 the lookup to a view that may not even contain that reference.
 
 ## Choose a point or an interval {#point}
 
-For a pair of observed positions, supply `qpos` and `spos` to `geom_link_line()` and identify both panels as before. A midpoint calculated from an interval is a derived position. Report that choice if its source spans matter. Use the interval ribbon when you want the reader to see both spans.
+For a pair of observed positions, supply `pos` and `pos2` to `geom_link_line()` and identify both panels as before. A midpoint calculated from an interval is a derived position. Report that choice if its source spans matter. Use the interval ribbon when you want the reader to see both spans.
 
 ## Resolve an ambiguous endpoint {#selection}
 

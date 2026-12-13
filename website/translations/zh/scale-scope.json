@@ -1,0 +1,140 @@
+{
+  "source_sha256": "3e52e87beb4d1f9890f68c919c3da6ed3b18321e093e12435d5143e376e72ff5",
+  "blocks": {
+    "0": {
+      "source_sha256": "036bdf949d597e448134c556a722709c9dc59e133a17fb005dff6d172547d9cc",
+      "status": "reviewed",
+      "translation": "同样是 6 条读段，在物理高度相等的两根轴上，0–8 轴上的峰比 0–16 轴上的峰高一倍。比较峰高之前，先确认每根轴属于哪条轨道。颜色标度回答的是另一个问题：哪些观测应当用同一种颜色表示？\n"
+    },
+    "1": {
+      "source_sha256": "cf3cd4916e27c9bf59be855a32d9a0c082e8501153d98a34ddc654840222d59c",
+      "status": "reviewed",
+      "translation": "## 为一条轨道设置数值轴 {#one}\n"
+    },
+    "2": {
+      "source_sha256": "c3a747e8ee0f43a659d4c91c6cc33a6a01b97376341de4a8dc96f4a3a0cc1324",
+      "status": "reviewed",
+      "translation": "请依次运行各段代码。参考表记录来源标识和以碱基为单位的长度。三条教学观测使用同一来源标识，位置从 1 开始计数，数值是该处的读段数。参考表不必包含信号，信号表也不需要轨道标识。\n"
+    },
+    "4": {
+      "source_sha256": "4abe72b2464fc0267fee4f40c4d1104300c66cb2552279ae0845a15613e85763",
+      "status": "reviewed",
+      "translation": "两次查询都应得到 `c(0, 8)`。两幅图中位置 50 的读数都是 6。添加折线时已选中它所在的轨道，所以可以省略选择器。显式写法则直接指定同一条轨道。两种写法都不修改 `one`。12 mm 是轨道在页面上的厚度，与读段数无关。\n"
+    },
+    "5": {
+      "source_sha256": "3445d744a28b09707c97eb2b0642ccb9b6c0f86241de2c4e32f91f97c0128217",
+      "status": "reviewed",
+      "translation": "## 判断下一条标度会应用到哪里 {#order}\n"
+    },
+    "6": {
+      "source_sha256": "62621c622d22bdebc96575b772293056dafbe7f932466a116374bbcbe3bfa9c3",
+      "status": "reviewed",
+      "translation": "添加标度时就会确定目标。后来添加的图层不会把已绑定的标度移到别处。后加到同一轨道的数值图层也会共用这根轴。\n"
+    },
+    "7": {
+      "source_sha256": "8f70b15b62131c139ca6f880e195158e2d3c5ba7961beeb93e32c94aba8b5bb0",
+      "status": "reviewed",
+      "translation": "| 刚添加的组件 | 对下一条标度的影响 |\n"
+    },
+    "8": {
+      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "status": "reviewed",
+      "translation": "| --- | --- |\n"
+    },
+    "9": {
+      "source_sha256": "bf70e2bbbff51ae50442b857de10ca370dfe88c2befd1fca027a09be6e6701ef",
+      "status": "reviewed",
+      "translation": "| 轨道图层或 `add_track()` | 选中整条轨道。直接添加 `scale_y_continuous()` 要求轨道包含数值高度。 |\n"
+    },
+    "10": {
+      "source_sha256": "3d19baa23123a6d6b2b1c869213617cfc7209f4c060da848722be92ec6b1991b",
+      "status": "reviewed",
+      "translation": "| 特征、骨架或普通 ggplot2 图层 | 不写选择器的 `scale_for()` 转而选中该层。此时直接添加轨道 Y 标度没有目标。 |\n"
+    },
+    "11": {
+      "source_sha256": "f0cdeb0090ad40983876a972f139c1b4e09ebd79fb70dc18a6d6efc12f6b821c",
+      "status": "reviewed",
+      "translation": "| 主题、坐标系、标度或局部布局设置 | 保持原有选择。在局部布局中指定其他轨道并不会选中它。 |\n"
+    },
+    "12": {
+      "source_sha256": "92bcc231c041294ffc5a34425d5a747961d04deccd05696b0a04a27f95fe0e97",
+      "status": "reviewed",
+      "translation": "| 组件列表 | 从左到右依次应用以上规则。 |\n"
+    },
+    "14": {
+      "source_sha256": "b63145bfd6009b25a54eb7ca85b1d143262231a14b1cabf663730a3615577ccf",
+      "status": "reviewed",
+      "translation": "这里用显式选择器设置了 0–8 的轴。若把 `axis8` 直接加到 `annotated` 上，构建时会报错，因为 ggchord 不会跳过特征层向前寻找轨道。若插入的是主题，则不影响选择。在可复用的绘图函数中，建议明确指定目标名称。\n"
+    },
+    "15": {
+      "source_sha256": "18f7e241e7f92753ea048d1051d9583dfb90cc6b3ab95f59cad50a3d360ac442",
+      "status": "reviewed",
+      "translation": "## 区分两条轨道与同轨两层 {#many}\n"
+    },
+    "16": {
+      "source_sha256": "ef40bb50966aa9c70da1e81386ad331e168ff96f5e55f76eb90efe834c9158a7",
+      "status": "reviewed",
+      "translation": "这里用同一条轨道上的点和线显示同一组观测。第二个样本的深度是第一个的两倍。两张表的单位相同，第一条轨道上的两个图层也声明了同一种测量量。\n"
+    },
+    "18": {
+      "source_sha256": "e7ae7edf16fec6517c17286c765dd25a1e7d09e471248d730c625be45d79c34e",
+      "status": "reviewed",
+      "translation": "在 `separate` 中，未写选择器的标度作用于第二条轨道，两条轨道的范围分别为 0–8 和 0–16。两个峰占各自轴长的比例相同。在 `together` 中，两条轨道共用 0–16 的范围。从零点算起，读数为 12 的峰高是读数为 6 的两倍。共同训练标度既不会合并观测，也不会把它们移到同一条轨道上。\n"
+    },
+    "19": {
+      "source_sha256": "1981148d28dfbd1b1a224c19baac26ebe4e4ce5529e2ef4c2cd75d7887c50f0d",
+      "status": "reviewed",
+      "translation": "不要把读段数与百分比合到同一个数值域中。修改轴标题不能换算单位。比较测量值时，测量定义、单位和变换方式都应一致。轨道 Y 使用不带副轴的连续标度。在分面图中，`by = \"panel\"` 让所选轨道在各分面内分别训练，默认则为 `by = \"shared\"`。\n"
+    },
+    "20": {
+      "source_sha256": "3d75cb5e2e7e80040ca3548fd61347a300809803e1df23f8b1182f244e062dd1",
+      "status": "reviewed",
+      "translation": "## 将视觉标度与数值轴分开 {#visual}\n"
+    },
+    "21": {
+      "source_sha256": "69b3971ddb59fda0dcdd29bc8d96f0ca4fb96c0e2e2d4451bd215fcf888120e7",
+      "status": "reviewed",
+      "translation": "未指定独立作用域时，普通视觉映射按美学通道共同训练。在 `aes()` 外指定的固定填色不参与训练。离散的特征类型与连续的评分不能共用一套填色标度。即使二者来自同一张表，也应分别设置图例。\n"
+    },
+    "23": {
+      "source_sha256": "355c434b67afb75b37de7238dfa04caf38e2c30580f6984c9dd751c68071020b",
+      "status": "reviewed",
+      "translation": "最后一次调用选中 `confidence`。普通的 `scale_fill_gradient()` 并不表示“仅作用于上一层”，它管理未划入独立作用域的填色映射。局部视觉标度要求每个被选中的图层都有对应映射。用 `layers` 只选轨道中的某一层，用 `tracks` 选择整条轨道的所有图层。\n"
+    },
+    "24": {
+      "source_sha256": "8df9059090e883b27e451425d5ea958daf0bbc88180566ad86d2f3f5528d8b42",
+      "status": "reviewed",
+      "translation": "## 排查冲突 {#diagnose}\n"
+    },
+    "25": {
+      "source_sha256": "f7ffce6bae00d75b5b22e06bddefa89875201192aa5491fdbb95d9c1a3303d18",
+      "status": "reviewed",
+      "translation": "连续序列路径的位置轴用 `scale_seq_continuous()`，Grid 的列轴用 `scale_seq_discrete()`。在点阵图中，原生 X 和 Y 标度分别对应两条来源轴，不属于轨道。\n"
+    },
+    "26": {
+      "source_sha256": "a764c16c2a5b2f61c6615096f1d995eadff645266235b09b94507092975fc18e",
+      "status": "reviewed",
+      "translation": "对同一轨道再次直接添加 Y 标度时，后一条会替换前一条并给出消息。用 `scale_for()` 包裹的 Y 声明优先于直接添加的声明，与二者的先后次序无关。两条局部 Y 声明的目标重叠会报错；两条局部视觉标度重复指定同一图层的同一通道也会报错。若按图层标识指定轨道 Y，须选全每条目标轨道中的数值层，不能只选点线叠加轨道中的点层。\n"
+    },
+    "27": {
+      "source_sha256": "7f9ae87de2420ae0c2c2aafd87d5ef3e844e5d82fa60ade87249b769dff9bc38",
+      "status": "reviewed",
+      "translation": "可用 `track_limits()` 查询连续序列路径图的数值范围。多条轨道并存时，请指定轨道标识；`status = \"unknown\"` 表示测量信息不完整。排查问题时，可试用 `diagnose_ggchord(with_axis)` 并查看 `ggplot_build(with_axis)` 的消息。仅检查源数据无法确定图例能否放下。\n"
+    },
+    "28": {
+      "source_sha256": "16e63b1b7dd892d611ccc8866f0778cfd00555114ece2542251b42f0c6c9fa14",
+      "status": "reviewed",
+      "translation": "## 组合视图时保留各自的数值轴 {#fusion}\n"
+    },
+    "29": {
+      "source_sha256": "95db51139c8d7a4ad3a1964742667d8228e5d4bc0d06bffe5b43caccf07a3838",
+      "status": "reviewed",
+      "translation": "先在各子图内设置轨道 Y，再组合视图。Fusion 根节点不会继承某张子图最后选中的轨道。下面的选择器把面板路径与图层标识配对，所以两个视图可使用同名图层。各视图保留自己的轨道数值范围。\n"
+    },
+    "31": {
+      "source_sha256": "37fae5a4e15c5a59a32ce5a7ba34882fa9f5a1bf2ca52fadcb1dfcd2789b352d",
+      "status": "reviewed",
+      "translation": "这里共享的是视觉标度而非数值轴。空路径用于选择根节点连接。若不写选择器，根节点的局部标度可选中当前根连接，不能选中子图轨道。收集图例只改变图例的放置方式，不能证明单位兼容。另见[轨道几何](tracks.md)和[两套填色图例](styling.md#styles)。\n"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "34c80977918c2ced5b314828355cfa4903a49020d4cd20e16665f0148abea8b5",
+  "source_sha256": "5a2455eb55474a6f6ddfa89e3e328da8209a5591ee9edf6c9c3de8a9721b0958",
   "blocks": {
     "0": {
       "source_sha256": "700d346d77d8107c333203b0e76eb867add1f079683873b653950fd115fbf62d",
@@ -12,12 +12,12 @@
       "translation": "## 指定两端的源区间 {#endpoints}\n"
     },
     "2": {
-      "source_sha256": "31cba6789b8d482cbdf2174405fae6e1c9da661ad81046ae5892ecd488ad1531",
+      "source_sha256": "4b19b28d31f0503241880c7aea6f9a2699379c3504d8359288e1500d0292e7a6",
       "status": "reviewed",
-      "translation": "示例的查询端是 `overview` 中 A 的 20–40 bp，目标端是 `detail` 中 B 的 30–50 bp。`qpanel_path` 与 `spanel_path` 分别指定面板，连带在组合根部连接两端。\n"
+      "translation": "示例的查询端是 `overview` 中 A 的 20–40 bp，目标端是 `detail` 中 B 的 30–50 bp。`panel_path` 与 `panel_path2` 分别指定面板，连带在组合根部连接两端。\n"
     },
     "4": {
-      "source_sha256": "37069ea817661eebc018b1e0d1429704773502712454f0026977709bee4e7f89",
+      "source_sha256": "ee7628f80cbc9c86c320ba43ea92b2f6a1b51aecf5785319ddd718463a9255a7",
       "status": "reviewed",
       "translation": "试着从竖直面板反向沿着连带找回圆图。竖直面板这一端在表里仍写在目标端的字段里，面板名仍为 `detail`。人可以从任何一侧读图，字段的含义则由原来的比对记录决定。若把面板名写错，程序就会去另一幅图里找，那里可能根本没有这条参考序列。\n"
     },
@@ -27,9 +27,9 @@
       "translation": "## 选择位点或区间 {#point}\n"
     },
     "6": {
-      "source_sha256": "9fd60b8cc21a04e1037dbbbf085e869de137b30446581dfebd03a291617b438f",
+      "source_sha256": "3b4a175cd29f8465526cb5e550d5f10f28b9c87204e7c8860c2897e60aea0bc8",
       "status": "reviewed",
-      "translation": "若有两个实测位点，可将 `qpos` 和 `spos` 传给 `geom_link_line()`，并像上例那样分别标明面板。由区间计算的中点是派生位置；若源跨度很重要，应说明这个选择。需要读出两端跨度时，可使用区间连带。\n"
+      "translation": "若有两个实测位点，可将 `pos` 和 `pos2` 传给 `geom_link_line()`，并像上例那样分别标明面板。由区间计算的中点是派生位置；若源跨度很重要，应说明这个选择。需要读出两端跨度时，可使用区间连带。\n"
     },
     "7": {
       "source_sha256": "7cd4257a5fb443e22ad37fa7d279d256e49443b4dd82761c44f1ba50f5fb6c9d",

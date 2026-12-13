@@ -15,11 +15,11 @@ ggchord_prepare_grid_connections <- function(plot, domain) {
     layer <- plot$layers[[i]]
     data <- layer$layer_data(plot$data)
     plot$layers[[i]] <<- ggproto(NULL, layer, data = data)
-    data[c("accver", "col")]
+    data[c("row_id", "column")]
   })
   displayed <- if (length(shown)) do.call(rbind, shown) else plot$ggchord_alignment
-  displayed <- split(displayed$col, displayed$accver, drop = TRUE)
-  observed <- split(plot$ggchord_alignment, plot$ggchord_alignment$accver, drop = TRUE)
+  displayed <- split(displayed$column, displayed$row_id, drop = TRUE)
+  observed <- split(plot$ggchord_alignment, plot$ggchord_alignment$row_id, drop = TRUE)
 
   for (i in connections) {
     layer <- plot$layers[[i]]
@@ -27,7 +27,7 @@ ggchord_prepare_grid_connections <- function(plot, domain) {
     ribbon <- identical(layer$ggchord_type, "ribbon")
     caller <- if (ribbon) "geom_link_ribbon() in coord_grid()" else "geom_link_line() in coord_grid()"
     space <- if (ribbon) params$grid_ribbon_space else params$grid_link_space
-    if (is.null(space)) ggchord_stop(caller, ": specify space = 'source' or 'column'")
+    if (is.null(space)) space <- "source"
     if (!is.null(params$source_stat) || !is.null(params$link_stat) ||
         !ggchord_is_data_identity(params$feature_position))
       ggchord_stop(caller, ": use identity Stat and Position")
@@ -40,28 +40,28 @@ ggchord_prepare_grid_connections <- function(plot, domain) {
     layer$aes_params[c("x", "y", "group")] <- NULL
     input <- ggchord_resolve_layer_input(layer, plot$data)
     prepare <- if (ribbon) ggchord_prepare_grid_ribbon else ggchord_prepare_grid_link
-    plot$layers[[i]] <- prepare(layer, input, domain, observed, displayed, space, caller)
+    plot$layers[[i]] <- prepare(layer, input, domain, observed, displayed, space, caller, plot$ggchord_alignment)
   }
   plot
 }
 
-ggchord_prepare_grid_link <- function(layer, input, domain, observed, displayed, space, caller) {
-  ggchord_require_columns(input, c("qaccver", "qpos", "saccver", "spos"), caller)
-  ggchord_project_integer(input$qpos, "qpos", caller)
-  ggchord_project_integer(input$spos, "spos", caller)
-  q_ids <- as.character(input$qaccver)
-  s_ids <- as.character(input$saccver)
+ggchord_prepare_grid_link <- function(layer, input, domain, observed, displayed, space, caller, cells) {
+  ggchord_require_columns(input, ggchord_schema$point_link$required, caller)
+  ggchord_project_integer(input$pos, "pos", caller)
+  ggchord_project_integer(input$pos2, "pos2", caller)
+  q_ids <- ggchord_grid_target_rows(cells, input$seq_id, input[["row_id"]], caller)
+  s_ids <- ggchord_grid_target_rows(cells, input$seq_id2, input[["row_id2"]], caller)
   if (any(!q_ids %in% domain$rows | !s_ids %in% domain$rows))
     ggchord_stop(caller, ": both endpoint rows must be visible in the grid")
   if (any(q_ids == s_ids))
     ggchord_stop(caller, ": use two distinct rows, or route = 'arc' for pairs in one row")
-  field <- if (space == "source") "pos" else "col"
+  field <- if (space == "source") "pos" else "column"
   ends <- function(ids, positions, side) {
     if (!length(ids)) return(data.frame(row = integer(), x = numeric(), block = integer()))
     columns <- vapply(seq_along(ids), function(i) {
       id <- ids[i]
       cells <- observed[[id]]
-      column <- cells$col[match(positions[i], cells[[field]])]
+      column <- cells$column[match(positions[i], cells[[field]])]
       if (!column %in% displayed[[id]])
         ggchord_stop(caller, ": ", side, " endpoint is not visible on row '", id, "' (record ", i, ")")
       column
@@ -72,8 +72,8 @@ ggchord_prepare_grid_link <- function(layer, input, domain, observed, displayed,
         ggchord_input_rows(is.na(address$block)))
     data.frame(row = match(ids, domain$rows), x = address$x, block = address$block)
   }
-  q <- ends(q_ids, input$qpos, "query")
-  s <- ends(s_ids, input$spos, "subject")
+  q <- ends(q_ids, input$pos, "query")
+  s <- ends(s_ids, input$pos2, "subject")
   if (any(q$block != s$block))
     ggchord_stop(caller, ": endpoints are in different wrapped blocks", ggchord_input_rows(q$block != s$block))
   layer$ggchord_params$grid_link <- list(input = input, q = q, s = s)

@@ -1,8 +1,8 @@
 library(ggchord)
 
-reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+reference <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
 genes <- data.frame(
-  accver = c("A", "B", "A"), start = c(60, 12, 65), end = c(75, 20, 80),
+  seq_id = c("A", "B", "A"), start = c(60, 12, 65), end = c(75, 20, 80),
   strand = c("+", "-", "-")
 )
 

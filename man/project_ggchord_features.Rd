@@ -22,7 +22,7 @@ project_ggchord_features(
 \item{codon_boundary}{Inverse projection policy: \code{"error"} or \code{"expand"}.}
 }
 \value{
-Ordinary feature table with projected \code{accver}, \code{start}, \code{end},
+Ordinary feature table with projected \code{seq_id}, \code{start}, \code{end},
 \code{strand}, \code{directionality}, \code{segments}, parent IDs, genetic-code metadata,
 source coordinates and a \code{ggchord_projection} provenance attribute.
 }
@@ -43,11 +43,11 @@ before projection. Unknown parent, intronic-only, out-of-range, reversed,
 inconsistent-strand and ambiguous codon-boundary input produce errors.
 \code{codon_boundary = "expand"} explicitly permits an inverse interval to cover
 partial codons and reports this expansion; it does not modify source bases.
-If supplied, \code{sequence_unit} must match \code{from}: \code{"aa"} for protein or
+If supplied, \code{seq_unit} must match \code{from}: \code{"aa"} for protein or
 \code{"bp"} for genome.
 }
 \examples{
-coding <- data.frame(feature_id="cds1", accver="A", start=1, end=9, strand="+", phase=0)
+coding <- data.frame(feature_id="cds1", seq_id="A", start=1, end=9, strand="+", phase=0)
 cds <- build_ggchord_cds(coding, genetic_code=11)
 domain <- data.frame(feature_id="domain1", parent_id="cds1", start=2, end=3)
 genomic <- project_ggchord_features(domain, cds, from="protein")

@@ -32,14 +32,14 @@ Which arrangement would you show to a colleague who asks whether several genes a
 
 ## Read your first four plotting lines {#origins}
 
-Here are the paper strips in R. In the first table, `accver` names each reference and `length` gives its full length. In the match table, `q` stands for query and `s` for subject. Read a field such as `qstart` as “where the match starts on the query”.
+Here are the paper strips in R. In the first table, `seq_id` names each reference and `length` gives its full length. In the match table, `q` stands for query and `s` for subject. Read a field such as `start` as “where the match starts on the query”.
 
 ```{.r}
 library(ggchord)
 
-seqs <- data.frame(accver = c("A", "B"), length = c(100, 80))
-hit <- data.frame(qaccver = "A", qstart = 20, qend = 40,
-                  saccver = "B", sstart = 30, send = 50)
+seqs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
+hit <- data.frame(seq_id = "A", start = 20, end = 40,
+                  seq_id2 = "B", start2 = 30, end2 = 50)
 
 ggchord(seqs) +
   geom_seq_arrow() +

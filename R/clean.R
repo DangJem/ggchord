@@ -14,12 +14,12 @@
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -31,7 +31,7 @@
 clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
     reversed_interval = "error", invalid_pident = "error", empty_label = "keep",
     replacement_label = "unannotated") {
-  ggchord_local_console_errors()
+
   caller <- "clean_ggchord_data()"
   if (!ggchord_is_data_collection(x)) ggchord_stop(caller, ": expected a data or import collection")
   unknown_id <- ggchord_match_arg(unknown_id, c("error", "drop"))
@@ -70,7 +70,7 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
       endpoints <- ggchord_data_endpoints(table, role, location)
       for (id in names(endpoints)) {
         columns <- endpoints[[id]]
-        at <- match(table[[id]], references$accver)
+        at <- match(table[[id]], references$seq_id)
         bad <- which(live & is.na(at))
         if (length(bad)) {
           if (unknown_id == "error") fail(bad, "an unknown reference")
@@ -93,7 +93,7 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
             if (role != "link" && any(circular))
               fail(reversed[circular], "ambiguous circular endpoints; supply ordered segments")
             if (role == "link") {
-              strand <- sub("accver$", "strand", id)
+              strand <- sub("seq_id$", "strand", id)
               declared <- as.character(table[[strand]] %||% rep(NA_character_, nrow(table)))
               inferred <- ggchord_link_endpoint_strand(a[reversed], b[reversed], declared[reversed],
                 paste(caller, path), strand)
@@ -153,7 +153,7 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
           table[[column]][clipped] <- adjusted
         }
         if (length(clipped) && role == "link") {
-          for (column in intersect(c("pident", "length"), names(table))) {
+          for (column in intersect(c("identity_pct", "alignment_length"), names(table))) {
             source <- paste0("source_", column)
             if (!source %in% names(table)) table[[source]] <- table[[column]]
             table[[column]][clipped] <- NA
@@ -179,16 +179,16 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
       }
       if (any(live & normalized_links))
         ggchord_link_orientation(table[live & normalized_links, , drop = FALSE], paste(caller, path))
-      if ("pident" %in% names(table)) {
-        value <- table$pident
-        if (!is.numeric(value)) ggchord_stop(caller, ": ", path, "$pident must be numeric")
+      if ("identity_pct" %in% names(table)) {
+        value <- table$identity_pct
+        if (!is.numeric(value)) ggchord_stop(caller, ": ", path, "$identity_pct must be numeric")
         bad <- which(live & !is.na(value) & (!is.finite(value) | value < 0 | value > 100))
         if (length(bad)) {
           if (invalid_pident == "error") fail(bad, "invalid identity percentages")
-          record(bad, "pident", value[bad], NA_real_, invalid_pident, "invalid_pident")
+          record(bad, "identity_pct", value[bad], NA_real_, invalid_pident, "invalid_pident")
           if (invalid_pident == "drop") live[bad] <- FALSE else {
             if (!"source_pident" %in% names(table)) table$source_pident <- value
-            table$pident[bad] <- NA_real_
+            table$identity_pct[bad] <- NA_real_
           }
         }
       }

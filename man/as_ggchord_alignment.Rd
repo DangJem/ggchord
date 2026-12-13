@@ -8,13 +8,14 @@ as_ggchord_alignment(
   sequences,
   alphabet = NULL,
   source_data = NULL,
-  circular = FALSE
+  circular = FALSE,
+  alignment_id = "alignment"
 )
 }
 \arguments{
 \item{sequences}{Named character vector of aligned strings, or a data frame
-with unique \code{accver} and character \code{sequence}. All strings must have the
-same positive width and each record must contain a nongap letter. Named
+with unique \code{row_id} and character \code{sequence}. All strings must have the
+same positive width. Named
 Biostrings DNA/RNA/AA string sets and multiple alignments are also accepted.
 Masked rows and columns are hidden while retaining their original addresses.}
 
@@ -22,9 +23,9 @@ Masked rows and columns are hidden while retaining their original addresses.}
 ambiguity codes and protein ambiguity/rare-residue codes are accepted;
 \code{*} is accepted only for AA. The alphabet is never guessed.}
 
-\item{source_data}{Optional data frame with one row per alignment \code{accver},
+\item{source_data}{Optional data frame with one row per alignment \code{row_id},
 \code{start} (first nongap source coordinate) and \code{strand} (\code{"+"} or \code{"-"}).
-Optional \code{source_accver} declares a different source ID; optional character
+Optional \code{seq_id} declares a different source ID; optional character
 \code{sequence} supplies the full forward source for verification. Optional
 \code{source_length} gives the full source length as a positive exact integer.
 Linear nongap positions must be within a declared length. If both length
@@ -36,6 +37,9 @@ default FALSE. Requires source_data with full source_length or full sequence.
 Coordinates wrap at that length in the declared strand direction; nongap
 characters may cover at most one complete tour. Adds source_circular and
 source_length columns. A circular plot never activates this conversion.}
+
+\item{alignment_id}{Nonempty identifier for this alignment. Use distinct IDs for
+independently prepared alignments that will be stored together.}
 }
 \value{
 A compact alignment object. Printing shows one gapped string per
@@ -47,7 +51,7 @@ origins and input file provenance remain available after selection.
 \description{
 Accepts an existing alignment, never computes one. Equal character counts
 are necessary but do not establish homology. Each input character has a
-column number (\code{col}). The characters \code{-} and \code{.} are retained gaps with missing
+column number (\code{column}). The characters \code{-} and \code{.} are retained gaps with missing
 \code{pos}. Case and ambiguous symbols are retained. Lowercase
 characters consume positions: this is not an A3M insertion parser.
 }
@@ -63,5 +67,5 @@ Missing full source strings mean unverified characters, not invented data.
 }
 \examples{
 aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(aln) + geom_grid()
+ggchord(grid = alignment_cells(aln)) + geom_grid()
 }

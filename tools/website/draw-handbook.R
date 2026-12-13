@@ -94,7 +94,8 @@ if (length(args) < 3L || args[[3L]] != "--example") {
     }
     if (is.list(value) && inherits(value[["diagnostics"]], "ggchord_diagnostics"))
       value <- value[["plot"]]
-    if (!inherits(value, c("ggplot", "ggchord_fusion", "grob", "gtable"))) stop(id, ": expected a plot")
+    if (!ggplot2::is_ggplot(value) && !inherits(value, c("grob", "gtable")))
+      stop(id, ": expected a plot")
     if (identical(stem, "case-fusion")) value <- checked_fusion_grob(value)
     width <- if (is.null(dimensions$width)) spec$width else dimensions$width
     height <- if (is.null(dimensions$height)) spec$height else dimensions$height

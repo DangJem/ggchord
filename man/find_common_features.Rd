@@ -19,7 +19,7 @@ find_common_features(
 }
 \arguments{
 \item{sequence}{DNA text, a named character vector, or a data frame with
-\code{accver} and \code{sequence}.}
+\code{seq_id} and \code{sequence}.}
 
 \item{database}{Optional normalized database list or custom data frame.}
 
@@ -40,7 +40,7 @@ thresholds, each one finite number in \verb{[0, 1]}.}
 }
 \value{
 One row per interval, ready for \code{\link[=geom_feature]{geom_feature()}} and
-\code{\link[=geom_feature_label]{geom_feature_label()}}. The leading columns are \code{accver}, \code{start}, \code{end},
+\code{\link[=geom_feature_label]{geom_feature_label()}}. The leading columns are \code{seq_id}, \code{start}, \code{end},
 \code{strand}, \code{label}, \code{type} and \code{feature_id}. Coordinates are one-based and
 inclusive. The \code{segments} list-column preserves individual spans of a
 joined or origin-crossing interval. Pass \code{type} directly to

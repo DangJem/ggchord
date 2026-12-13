@@ -1,7 +1,7 @@
 #' Query source, local and display positions
 #' @param plot A ggchord plot, registered character plot, Fusion or the
 #'   result of [measure_ggchord_layout()].
-#' @param data Query rows with source_accver/source_position, accver/pos, or
+#' @param data Query rows with source_seq_id/source_position, seq_id/pos, or
 #'   x/y in normalised panel coordinates, according to from.
 #' @param from,to Coordinate spaces: source, local or display.
 #' @param axis A required x or y selector in a Dotplot.
@@ -16,12 +16,12 @@
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -31,12 +31,12 @@
 #'   geom_gene(data = genes) + coord_collinear()
 #'
 #' map_ggchord_position(p_basic,
-#'   data.frame(source_accver = "A", source_position = 150),
+#'   data.frame(source_seq_id = "A", source_position = 150),
 #'   width = 8, height = 5, device = "pdf")
 map_ggchord_position <- function(plot, data, from = "source", to = "display",
     axis = NULL, panel = NULL, instance = NULL, width = NULL, height = NULL,
     units = "in", device = NULL, dpi = 300, facet = NULL) {
-  ggchord_local_console_errors()
+
   caller <- "map_ggchord_position()"
   snapshot <- if (inherits(plot, "ggchord_measured_layout")) plot
   if (!is.null(snapshot)) plot <- snapshot$catalogue$plot
@@ -44,8 +44,8 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
   spaces <- c("source", "local", "display")
   from <- ggchord_match_arg(from, spaces)
   to <- ggchord_match_arg(to, spaces)
-  fields <- list(source = c("source_accver", "source_position"),
-    local = c("accver", "pos"), display = c("x", "y"))
+  fields <- list(source = c("source_seq_id", "source_position"),
+    local = c("seq_id", "pos"), display = c("x", "y"))
   ggchord_require_columns(data, fields[[from]], caller)
   request <- ggchord_output_request(width, height, units, device, dpi, caller)
   if (!is.null(snapshot)) request <- ggchord_check_measured_request(snapshot, request,
@@ -112,10 +112,10 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
     reference <- reference[reference$instance_id == instance, , drop = FALSE]
   measurement <- ggchord_output_measurement(request, !is.null(context), failure,
     actual = attr(context, "measurement_device"))
-  empty <- data.frame(input_row = integer(), source_accver = character(),
-    source_position = numeric(), accver = character(), pos = numeric(),
+  empty <- data.frame(input_row = integer(), source_seq_id = character(),
+    source_position = numeric(), seq_id = character(), pos = numeric(),
     x = numeric(), y = numeric(), instance_id = character(), PANEL = integer(),
-    sequence_unit = character(), status = character(), reason = character(),
+    seq_unit = character(), status = character(), reason = character(),
     panel_path = I(list()), facet_key = I(list()))
   if (dotplot) empty$axis <- character()
   result <- lapply(seq_len(nrow(data)), function(i) {
@@ -169,20 +169,20 @@ ggchord_query_clone <- function(plot) {
 }
 
 ggchord_query_character_reference <- function(data) data.frame(
-  accver = as.character(data$accver), instance_id = data$display_row,
-  source_accver = data$source_accver, source_position = data$pos,
-  pos = data$col, sequence_unit = data$sequence_unit, is_gap = data$is_gap)
+  seq_id = as.character(data$seq_id), instance_id = data$display_row,
+  source_seq_id = data$seq_id, source_position = data$pos,
+  pos = data$column, seq_unit = data$seq_unit, is_gap = data$is_gap)
 
 ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
   if (!is.null(measured_cells)) return(ggchord_query_character_reference(measured_cells))
   cells <- plot$ggchord_alignment
   if (!is.null(cells)) {
-    cells$display_row <- as.character(cells$accver)
+    cells$display_row <- as.character(cells$row_id)
     if (inherits(plot$coordinates, "CoordGrid")) {
       scale <- plot$scales$get_scales("seq_position") %||% scale_seq_discrete()
       domain <- ggchord_grid_domain(cells, plot$ggchord$grid_layout %||% layout_grid(), scale)
-      cells <- cells[cells$accver %in% domain$rows & cells$col %in% domain$columns, , drop = FALSE]
-      cells$display_row <- ggchord_grid_addresses(domain, cells$accver, cells$col)$instance
+      cells <- cells[cells$row_id %in% domain$rows & cells$column %in% domain$columns, , drop = FALSE]
+      cells$display_row <- ggchord_grid_addresses(domain, cells$row_id, cells$column)$instance
     }
     return(ggchord_query_character_reference(cells))
   }
@@ -191,13 +191,13 @@ ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
   layout <- plot$ggchord$sequence_layout
   windows <- layout$windows
   if (is.null(windows)) {
-    ids <- layout$order %||% seqs$accver
+    ids <- layout$order %||% seqs$seq_id
     if (!is.null(axis)) {
       axis_layout <- plot$ggchord$dotplot_layout
       ids <- axis_layout[[paste0(axis, "_order")]] %||% ids
     }
-    windows <- data.frame(accver = ids, instance_id = ids, start = 1,
-      end = seqs$length[match(ids, seqs$accver)])
+    windows <- data.frame(seq_id = ids, instance_id = ids, start = 1,
+      end = seqs$length[match(ids, seqs$seq_id)])
   }
   if (isTRUE(plot$coordinates$ggchord_sankey)) {
     left <- right <- windows
@@ -205,22 +205,22 @@ ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
     right$instance_id <- paste0("right:", right$instance_id)
     windows <- rbind(left, right)
   }
-  at <- match(windows$accver, seqs$accver)
+  at <- match(windows$seq_id, seqs$seq_id)
   original <- ggchord_focus_source(seqs)
-  data.frame(accver = windows$accver, instance_id = windows$instance_id,
-    source_accver = original$accver[at], source_origin = original$origin[at],
+  data.frame(seq_id = windows$seq_id, instance_id = windows$instance_id,
+    source_seq_id = original$seq_id[at], source_origin = original$origin[at],
     local_start = windows$start, local_end = windows$end,
-    sequence_unit = seqs$sequence_unit[at])
+    seq_unit = seqs$seq_unit[at])
 }
 
 ggchord_query_match <- function(reference, space, input) {
   if (space == "display") return(reference)
   characters <- "is_gap" %in% names(reference)
   from_source <- space == "source"
-  accession <- if (from_source) input$source_accver else input$accver
+  accession <- if (from_source) input$source_seq_id else input$seq_id
   position <- if (from_source) input$source_position else input$pos
   if (is.na(accession) || is.na(position)) return(reference[FALSE, ])
-  id <- if (from_source) reference$source_accver else reference$accver
+  id <- if (from_source) reference$source_seq_id else reference$seq_id
   if (characters) {
     coordinates <- if (from_source) reference$source_position else reference$pos
     return(reference[which(id == accession & coordinates == position), , drop = FALSE])
@@ -283,8 +283,8 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
       candidate <- candidates[i, , drop = FALSE]
       id <- candidate$instance_id
       if (isTRUE(layout$character)) {
-        at <- which(layout$character_data$accver == candidate$accver &
-          layout$character_data$col == candidate$pos)
+        at <- which(layout$character_data$display_row == id &
+          layout$character_data$column == candidate$pos)
         if (length(at) != 1L) return(NULL)
         cell <- layout$character_data[at, , drop = FALSE]
         row <- if (inherits(built$layout$coord, "CoordGrid")) cell$display_y else cell$display_row
@@ -296,7 +296,7 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
           layout$display_instances$key[match(id, layout$display_instances$instance_id)]
         if (is.na(key)) return(NULL)
         if (is.null(axis) && !key %in% projected$seqs) return(NULL)
-        if (!is.null(axis) && !key %in% frame$accver) return(NULL)
+        if (!is.null(axis) && !key %in% frame$seq_id) return(NULL)
         project <- function(pos) {
           xy <- if (is.null(axis)) ggchord_panel_backbone_frame(projected, key, ggchord_residue_center(pos))$xy else {
             value <- ggchord_dotplot_project(frame, rep(key, length(pos)), pos)

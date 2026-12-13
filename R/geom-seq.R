@@ -48,13 +48,13 @@ GeomChordSeq <- ggproto(
 ggchord_seq_style_geometry <- function(seq_arcs, params, layout) {
   style <- params$seq_style
   if (identical(style, "none") || !length(seq_arcs)) return(data.frame(x = numeric(), y = numeric(),
-    accver = character(), group = character(), .component = character()))
+    seq_id = character(), group = character(), .component = character()))
   ids <- names(seq_arcs)
   physical <- params$seq_thickness_mm
   thickness <- process_sequence_param(physical, params$geometry_reference_ids %||% ids,
     "thickness", 1)[ids]
   offset <- setNames(ggchord_position_values(params$feature_position, "offset",
-    data.frame(accver = ids), layout), ids)
+    data.frame(seq_id = ids), layout), ids)
   pieces <- lapply(names(seq_arcs), function(id) {
     arc <- seq_arcs[[id]]
     n <- nrow(arc)
@@ -109,20 +109,20 @@ ggchord_seq_style_geometry <- function(seq_arcs, params, layout) {
 # sequence layers. Radius is a centre path; a double path uses two strokes.
 ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
   ids <- names(radii)
-  bounds <- data.frame(accver = ids, center = unname(radii),
+  bounds <- data.frame(seq_id = ids, center = unname(radii),
     inner = unname(radii), outer = unname(radii),
     inner_path = unname(radii), outer_path = unname(radii), rendered = FALSE)
   for (layer in plot$layers) {
     if (!identical(layer$ggchord_type, "seq") || identical(layer$ggchord_params$seq_style, "none")) next
     params <- layer$ggchord_params
     source <- ggchord_resolve_layer_input(layer, plot$ggchord$data$seq_data)
-    rows <- which(ids %in% as.character(source$accver))
+    rows <- which(ids %in% as.character(source$seq_id))
     if (!length(rows)) next
     thickness <- if (params$seq_style %in% c("double", "band"))
       process_sequence_param(params$seq_thickness_mm, ids, "thickness", 1) else
       rep(0, length(ids))
     offset <- ggchord_position_values(params$feature_position, "offset",
-      data.frame(accver = ids), plot$ggchord)
+      data.frame(seq_id = ids), plot$ggchord)
     centers <- radii + offset * units_per_mm
     half_gap <- thickness * units_per_mm / 2
     stroke <- as.numeric(layer$aes_params$linewidth %||% GeomChordSeq$default_aes$linewidth)
@@ -158,15 +158,15 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details The source is the complete reference table with `accver` and `length`. A backbone can select an authoritative subset. An explicit complete table in geom_seq() can register a reference when the plot has no global data.
+#' @details The source is the complete reference table with `seq_id` and `length`. A backbone can select an authoritative subset. An explicit complete table in geom_seq() can register a reference when the plot has no global data.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' genes <- data.frame(
-#'   accver = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
+#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
 #'   start = c(100, 400, 150), end = c(240, 620, 380),
 #'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
 #'   type = c("CDS", "tRNA", "CDS")
@@ -184,7 +184,7 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
     thickness = 1, stat = "identity", position = "identity", ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   geometry <- ggchord_match_arg(geometry, c("auto", "line", "double", "band", "none"))
   if (!ggchord_identity_stat(stat)) ggchord_stop("geom_seq(): stat must be identity")
@@ -199,7 +199,7 @@ geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
   dots <- ggchord_colour_dots(list(...), "geom_seq()")
   if (geometry != "band" && "fill" %in% c(names(mapping), names(dots)))
     ggchord_stop("geom_seq(): fill applies only to band")
-  if (any(c("accver", "length", "sequence_unit", "topology", "seq_ring") %in% names(mapping)))
+  if (any(c("seq_id", "length", "seq_unit", "topology", "seq_ring") %in% names(mapping)))
     ggchord_stop("geom_seq(): reference identity is defined by the table")
   ggchord_check_geom_params(dots, GeomChordSeq, "geom_seq()")
   layer <- ggplot2::layer(
@@ -231,19 +231,19 @@ geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
 #'   sequence band, use [geom_seq()] with `geometry = "band"` and map `fill`.
 #' @export
 #' @examples
-#' seqs <- data.frame(accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear")
+#' seqs <- data.frame(seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear")
 #' ggchord(seqs) +
-#'   geom_seq_arrow(aes(colour = accver)) +
+#'   geom_seq_arrow(aes(colour = seq_id)) +
 #'   layout_sequences(orientation = c(A = 1, B = -1)) +
 #'   coord_collinear()
 geom_seq_arrow <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", ..., arrow = grid::arrow(length = grid::unit(2, "mm"), type = "closed"),
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   if ("fill" %in% c(names(mapping), ...names()))
-    ggchord_stop("geom_seq_arrow(): use colour for the arrow, e.g. aes(colour = accver). ",
+    ggchord_stop("geom_seq_arrow(): use colour for the arrow, e.g. aes(colour = seq_id). ",
       "For a filled band use geom_seq(geometry = 'band').")
   geom_seq(mapping = mapping, data = data, geometry = "line", stat = stat,
     position = position, ..., arrow = arrow, na.rm = na.rm,

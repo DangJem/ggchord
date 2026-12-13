@@ -2,22 +2,23 @@
 
 <a id="requirements"></a>
 
-## 安装测试版 {#requirements}
+## 安装这份开发源码 {#requirements}
 
-打开新的 R 会话。本手册对应 ggchord v0.50.0-beta.2 本地开发检出，要求 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。先查询当前 R 会载入的版本。
+向维护者取得 `v0.50.0-beta.2` 的完整本地源码树，包括尚未提交的修改。已发布的压缩包或从[公开仓库](https://github.com/DangJem/ggchord)克隆的副本未必包含本次改动。在含 `DESCRIPTION` 的目录启动 R。需要 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。
+
+```{.r}
+stopifnot(file.exists("DESCRIPTION"))
+install.packages("remotes")
+remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
+```
+
+重启 R 后核对安装结果。仅凭版本号 `0.49.9002` 无法区分本地修订，请使用刚安装的那份源码中的示例。
 
 ```{.r}
 packageVersion("ggchord")
 ```
 
-如果 R 显示 0.49.9002，可直接绘制第一张图。否则在本地开发检出的根目录执行下列安装命令，然后在新会话中再次查询。
-
-```{.r}
-install.packages("remotes")
-remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
-```
-
-要用已发布的测试版复现结果，请使用带标签的 [GitHub Release](https://github.com/DangJem/ggchord/releases) 及相应文档。
+先了解[标准科学数据表](standard-tables.md)。字符数据见[普通序列网格与多序列比对](grid-guide.md)，多轨道配置见[标度作用域](scale-scope.md)。
 
 第一张图只需载入 `ggchord`。后面的部分课程会用 `library(dplyr)` 挑选或分组记录。如果读到这些课程时 R 提示没有 dplyr，先运行一次 `install.packages("dplyr")`，再运行该示例。每个完整示例都会在开头载入它用到的包。
 
@@ -35,7 +36,7 @@ remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 
 沿连带从 A 的 20–40 bp 找到 B 的 30–50 bp。两端各含 21 个碱基，弧线则延伸到各自参考序列的末端。
 
-可以只把 `qend` 从 40 改为 50，再运行整个代码块。连带在 A 上现在覆盖 31 个碱基，在 B 上仍覆盖 21 个。这是可以动手修改的教学记录；阅读真实比对时，两端的坐标都应从文件中取得。
+可以只把 `end` 从 40 改为 50，再运行整个代码块。连带在 A 上现在覆盖 31 个碱基，在 B 上仍覆盖 21 个。这是可以动手修改的教学记录；阅读真实比对时，两端的坐标都应从文件中取得。
 
 <a id="layouts"></a>
 

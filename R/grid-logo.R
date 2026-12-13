@@ -2,20 +2,21 @@
 # group totals before computing information; do not silently normalise it.
 ggchord_logo_frequencies <- function(x, needs_counts) {
   caller <- "geom_logo()"
-  ggchord_require_columns(x, c("col", "alphabet", "letter", "frequency"), caller)
-  ggchord_project_integer(x$col, "col", caller)
+  ggchord_require_columns(x, c("column", "alphabet", "letter", "frequency"), caller)
+  ggchord_project_integer(x$column, "column", caller)
   x$letter <- toupper(x$letter)
   alphabet <- as.character(unique(x$alphabet))
-  if (length(alphabet) != 1L || !alphabet %in% c("DNA", "RNA", "AA") ||
+  if (nrow(x) && (length(alphabet) != 1L || !alphabet %in% c("DNA", "RNA", "AA") ||
       any(!x$letter %in% ggchord_canonical_letters(alphabet)) ||
-      anyDuplicated(x[c("col", "letter")]))
+      anyDuplicated(x[c("column", "letter")])))
     ggchord_stop(caller, ": use distinct standard letters per column from one alphabet")
-  index <- match(x$col, unique(x$col))
+  index <- match(x$column, unique(x$column))
   f <- x$frequency
   if (!is.numeric(f) || any(is.nan(f) | (!is.na(f) & (!is.finite(f) | f < 0 | f > 1))))
     ggchord_stop(caller, ": frequencies must lie in [0, 1]")
   tolerance <- sqrt(.Machine$double.eps)
-  sum_by_col <- function(value) as.numeric(rowsum(value, index, reorder = FALSE))[index]
+  sum_by_col <- function(value) if (length(index))
+    as.numeric(rowsum(as.numeric(value), index, reorder = FALSE))[index] else numeric()
   for (field in intersect(c("count", "n_canonical"), names(x))) {
     values <- x[[field]]
     if (!is.numeric(values) || any(!is.finite(values) | values < 0 | values != trunc(values)))
@@ -48,12 +49,17 @@ ggchord_logo_frequencies <- function(x, needs_counts) {
   x
 }
 
+ggchord_logo_frequency_table <- function(data) {
+  is.data.frame(data) && "frequency" %in% names(data) &&
+    !all(ggchord_alignment_columns %in% names(data))
+}
+
 ggchord_grid_logo_data <- function(alignment, method = "probability", correction = FALSE) {
   method <- ggchord_match_choice(method, c("count", "probability", "bits"), "method")
   ggchord_check_correction(correction)
   if (correction && method != "bits")
     ggchord_stop("geom_logo(): correction applies to method = 'bits'")
-  x <- if (is.data.frame(alignment) && "frequency" %in% names(alignment)) {
+  x <- if (ggchord_logo_frequency_table(alignment)) {
     ggchord_logo_frequencies(as.data.frame(alignment), method == "count" || correction)
   } else alignment_frequencies(alignment)
   if (!nrow(x)) {
@@ -61,7 +67,7 @@ ggchord_grid_logo_data <- function(alignment, method = "probability", correction
     attr(x, "max_height") <- 1
     return(x)
   }
-  index <- match(x$col, unique(x$col))
+  index <- match(x$column, unique(x$column))
   p <- replace(x$frequency, is.na(x$frequency), 0)
   if (method == "bits") {
     k <- length(ggchord_canonical_letters(as.character(x$alphabet[1L])))
@@ -78,7 +84,7 @@ ggchord_grid_logo_data <- function(alignment, method = "probability", correction
   }
   # Smallest letter at the base. Ties use a stable alphabetic order.
   x <- x[order(index, x$height, x$letter, method = "radix"), , drop = FALSE]
-  x$ymax <- stats::ave(x$height, x$col, FUN = cumsum)
+  x$ymax <- stats::ave(x$height, x$column, FUN = cumsum)
   x$ymin <- x$ymax - x$height
   rownames(x) <- NULL
   attr(x, "max_height") <- limit
@@ -166,12 +172,12 @@ ggchord_grid_logo_grob <- function(letter, xmin, xmax, ymin, ymax, fill, alpha =
 #' Draw a sequence logo in each grid block
 #'
 #' Use an existing alignment or supply one row per column and standard
-#' letter with `col`, `letter`, `alphabet` and `frequency`. Columns with
+#' letter with `column`, `letter`, `alphabet` and `frequency`. Columns with
 #' observations sum to one. Counts and correction require `count` or
 #' `n_canonical`. Gaps, ambiguous letters and stops are excluded.
 #' @param mapping Visual aesthetics. Fill defaults to the letter.
-#' @param data An alignment, a frequency table, or a data function. The
-#'   default derives frequencies from the displayed alignment.
+#' @param data An alignment cell table, a frequency table, or a data function. The
+#'   default derives frequencies from the full registered alignment, before any display selection.
 #' @param method Stack glyphs by `"probability"`, `"count"` or information
 #'   in `"bits"`, using a uniform background over the standard alphabet.
 #' @param correction For bits, subtract the small-sample term
@@ -182,7 +188,7 @@ ggchord_grid_logo_grob <- function(letter, xmin, xmax, ymin, ymax, fill, alpha =
 #' @export
 #' @examples
 #' alignment <- as_ggchord_alignment(c(A = "ACG", B = "ATG"), "DNA")
-#' ggchord(alignment) +
+#' ggchord(grid = alignment_cells(alignment)) +
 #'   geom_grid() +
 #'   geom_logo(method = "bits") +
 #'   coord_grid()
@@ -192,7 +198,8 @@ geom_logo <- function(mapping = NULL, data = NULL, method = "probability",
   ggchord_check_argument_names(sys.call(), sys.function())
   method <- ggchord_match_choice(method, c("probability", "count", "bits"), "method")
   ggchord_check_correction(correction)
-  if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
+  if (!is.null(data) && !is.data.frame(data) && !is.function(data) && !rlang::is_formula(data))
+    ggchord_stop("Supply a prepared cell table or a data function; expand compact alignments with alignment_cells()")
   mapping <- mapping %||% aes()
   if (is.null(mapping$fill)) mapping$fill <- quo(letter)
   for (field in c("xmin", "xmax", "ymin", "ymax", "label"))

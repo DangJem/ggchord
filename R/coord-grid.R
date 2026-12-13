@@ -11,7 +11,7 @@
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACG", B = "ACGT"))
-#' ggchord(cells) + geom_seq() + geom_grid() + coord_grid(ratio = 1)
+#' ggchord(grid = cells) + geom_seq() + geom_grid() + coord_grid(ratio = 1)
 coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip = "on") {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(ratio) && (!is.numeric(ratio) || length(ratio) != 1L ||
@@ -37,7 +37,7 @@ coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip 
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-GTT", B = "ACTGTA"), "DNA")
-#' ggchord(aln) + geom_grid() +
+#' ggchord(grid = alignment_cells(aln)) + geom_grid() +
 #'   layout_grid(order = c("B", "A"), line_width = 3, row_gap = 1,
 #'               block_gap = 4, repeat_labels = FALSE)
 layout_grid <- function(order = NULL, line_width = NULL, row_gap = NULL,
@@ -74,7 +74,7 @@ layout_grid <- function(order = NULL, line_width = NULL, row_gap = NULL,
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACGT", B = "ACG"))
-#' ggchord(cells) + geom_grid() +
+#' ggchord(grid = cells) + geom_grid() +
 #'   scale_seq_discrete(name = "Column", limits = c(4, 3, 1),
 #'                     breaks = c(4, 1), labels = c("Last", "First"), drop = FALSE,
 #'                     guide = guide_seq_axis(angle = 30))
@@ -97,10 +97,10 @@ scale_seq_discrete <- function(name = waiver(), limits = NULL, breaks = waiver()
 
 ggchord_grid_domain <- function(cells, layout, scale) {
   if (!isTRUE(scale$ggchord_grid_scale)) ggchord_stop("coord_grid() requires scale_seq_discrete()")
-  ids <- unique(as.character(cells$accver))
+  ids <- unique(as.character(cells$row_id))
   rows <- layout$order %||% ids
   if (!all(rows %in% ids)) ggchord_stop("layout_grid(): unknown row ", setdiff(rows, ids)[1L])
-  observed <- unique(cells$col[cells$accver %in% rows])
+  observed <- sort(unique(cells$column[cells$row_id %in% rows]))
   limits <- scale$ggchord_axis_spec$limits
   if (is.function(limits)) limits <- limits(observed)
   cols <- limits %||% observed
@@ -113,7 +113,7 @@ ggchord_grid_domain <- function(cells, layout, scale) {
   trained$train(factor(cols, levels = cols))
   cols <- cols[match(trained$get_limits(), as.character(cols))]
   width <- min(layout$line_width %||% length(cols), length(cols))
-  list(rows = rows, columns = cols, width = width, count = ceiling(length(cols) / width),
+  list(rows = rows, registered_rows = ids, columns = cols, width = width, count = ceiling(length(cols) / width),
     scale = trained, layout = layout)
 }
 
@@ -123,7 +123,7 @@ ggchord_grid_addresses <- function(domain, ids, columns) {
   first <- (block - 1L) * domain$width + 1L
   last <- pmin(block * domain$width, length(domain$columns))
   instance <- as.character(ids)
-  if (domain$count > 1L) instance <- paste0(instance, " [", domain$columns[first],
+  if (domain$count > 1L && length(columns)) instance <- paste0(instance, " [", domain$columns[first],
     "-", domain$columns[last], "]")
   data.frame(block = block, x = index - first + 1L, instance = instance)
 }
@@ -140,12 +140,12 @@ ggchord_alignment_breaks <- function(columns, n = NULL) {
 }
 
 # Redirect only positional mappings for an ordinary annotation overlay.
-# Its label, colour or grouping may still refer to the original col or accver.
+# Its label, colour or grouping may still refer to the original column or row_id.
 ggchord_alignment_mappings <- function(mapping) {
   for (axis in intersect(c("x", "y", "xend", "yend"), names(mapping))) {
-    name <- if (axis %in% c("x", "xend")) "col" else "accver"
+    name <- if (axis %in% c("x", "xend")) "column" else "row_id"
     if (identical(ggchord_legend_variable(mapping[[axis]], name), name))
-      mapping[[axis]] <- new_quosure(sym(if (name == "col") "display_col" else "display_row"), emptyenv())
+      mapping[[axis]] <- new_quosure(sym(if (name == "column") "display_col" else "display_row"), emptyenv())
   }
   mapping
 }

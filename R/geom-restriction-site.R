@@ -137,7 +137,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
     unknown_cut = unknown_cut, explicit_cut = explicit_cut, feature_position = position,
     position_explicit = declared,
     physical_layout = TRUE, source_stat = parameters$stat)
-  ggchord_capture_layer_input(layer, data, mapping, c("accver", "pos", "cut_top", "cut_bottom"))
+  ggchord_capture_layer_input(layer, data, mapping, c("seq_id", "pos", "cut_top", "cut_bottom"))
 }
 
 #' Draw source point annotations
@@ -156,7 +156,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Provide `accver` and one-based `pos`. Use `"tick"` (default)
+#' @details Provide `seq_id` and one-based `pos`. Use `"tick"` (default)
 #' for a normal stroke, `"point"` for a circle, `"diamond"` for a diamond,
 #' `"block"` for a square, or `"lollipop"` for a stem and circular head.
 #' Each row marks the centre of one residue. Use `pos = 1L` to mark base 1
@@ -173,11 +173,11 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #'
 #' # Site shapes are anchored at recorded residue positions.
 #' site_reference <- data.frame(
-#'   accver = "demo", length = 2200L, sequence_unit = "bp", topology = "circular"
+#'   seq_id = "demo", length = 2200L, seq_unit = "bp", topology = "circular"
 #' )
 #' site_kinds <- c("tick", "point", "diamond", "block", "lollipop")
 #' position_sites <- data.frame(
-#'   accver = "demo",
+#'   seq_id = "demo",
 #'   pos = c(300L, 700L, 1100L, 1500L, 1900L),
 #'   kind = factor(site_kinds, levels = site_kinds),
 #'   label = c("300", "700", "1100", "1500", "1900")
@@ -201,7 +201,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
     stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_annotation_layer(mapping, data, "site", shape, !missing(shape), size,
     stat, position, list(...), na.rm, show.legend, inherit.aes, id,
@@ -245,13 +245,13 @@ geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
 #' valid boundary. A bound cut label requires at least one known boundary.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
-#' cut_sites <- data.frame(accver = "A", pos = 4, site_id = "s1",
+#' cut_sites <- data.frame(seq_id = "A", pos = 4, site_id = "s1",
 #'   cut_top = 0, cut_bottom = 4, label = "Cut at 0")
 #' ggchord(one_seq) +
 #'   geom_seq() +
@@ -268,7 +268,7 @@ geom_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
 geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "tick", size = 2,
     stat = "identity", position = ggplot2::waiver(), ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_annotation_layer(mapping, data, "cut", shape, !missing(shape), size,
     stat, position, list(...), na.rm, show.legend, inherit.aes, id,
@@ -294,7 +294,7 @@ geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "tick", s
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details An ordinary site label points to the centre of residue `pos`
-#' (numbered from one). For a cut, supply `accver`, the label, and
+#' (numbered from one). For a cut, supply `seq_id`, the label, and
 #' `cut_top` or `cut_bottom`. Both fields number the boundaries between
 #' residues from zero through the sequence length. A label uses `cut_top`
 #' when available and otherwise uses `cut_bottom`. The same rule applies
@@ -307,20 +307,20 @@ geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "tick", s
 #' automatic leader starts at its painted outer edge on the boundary's ray.
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
-#' sites <- data.frame(accver = "A", pos = 300, site_id = "s1", label = "Variant 300")
+#' sites <- data.frame(seq_id = "A", pos = 300, site_id = "s1", label = "Variant 300")
 #'
 #' ggchord(one_seq) +
 #'   geom_site(data = sites, id = "sites") +
 #'   geom_site_label(aes(label = label), anchor_layer = "sites") +
 #'   coord_circular()
 #'
-#' cuts <- data.frame(accver = "A", cut_top = 300L, label = "Cut at 300")
+#' cuts <- data.frame(seq_id = "A", cut_top = 300L, label = "Cut at 300")
 #' ggchord(one_seq) +
 #'   geom_seq() +
 #'   geom_site_label(aes(label = label), data = cuts, anchor_layer = NULL) +
@@ -328,7 +328,7 @@ geom_restriction_site <- function(mapping = NULL, data = NULL, shape = "tick", s
 geom_site_label <- function(mapping = NULL, data = NULL, stat = "identity",
     anchor_layer = auto_anchor(), position = NULL, label_layout = ggplot2::waiver(),
     leader = "auto", outer_size = NULL, ..., na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
-  ggchord_local_console_errors()
+
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_domain_label(mapping, data, stat, anchor_layer, "site", position,
     label_layout, leader, "site", list(...), na.rm, show.legend, inherit.aes, id,
@@ -336,7 +336,7 @@ geom_site_label <- function(mapping = NULL, data = NULL, stat = "identity",
 }
 
 ggchord_site_empty <- function() data.frame(
-  x = numeric(), y = numeric(), group = integer(), accver = character(),
+  x = numeric(), y = numeric(), group = integer(), seq_id = character(),
   source_row = integer(), .component = character(), normal_offset = numeric(),
   .shape_spec = character(), .shape_part = character(), .block_size = numeric(), cut_side = character()
 )
@@ -391,10 +391,10 @@ ggchord_prepare_site_size_scales <- function(plot) {
 
 ggchord_site_geometry <- function(layer, input, layout, plot) {
   if (!NROW(input)) return(ggchord_site_empty())
-  ggchord_require_columns(input, c("accver", "pos"), "geom_site()")
+  ggchord_require_columns(input, c("seq_id", "pos"), "geom_site()")
   p <- layer$ggchord_params
   visual <- layer$ggchord_input_mapping
-  ids <- as.character(input$accver)
+  ids <- as.character(input$seq_id)
   lens <- unname(layout$sequence_reference$lens[ids])
   if (anyNA(lens) || !is.numeric(input$pos) || any(!is.finite(input$pos) |
       input$pos != trunc(input$pos) | input$pos < 1 | input$pos > lens))
@@ -447,7 +447,7 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
     ggchord_stop("geom_site(): fill applies to point, diamond, block and lollipop symbols")
   if (p$explicit_cut && (!at_cut || any(!shape %in% c("tick", "cut"))))
     ggchord_stop("geom_site(): unknown_cut requires a cut location with shape 'tick' or 'cut'")
-  if ((at_cut || any(shape == "cut")) && identical(layout$sequence_unit, "aa"))
+  if ((at_cut || any(shape == "cut")) && identical(layout$seq_unit, "aa"))
     ggchord_stop("geom_site(): cleavage boundaries require bp coordinates")
   boundary <- lapply(c("cut_top", "cut_bottom"), function(column) {
     values <- input[[column]] %||% rep(NA_real_, nrow(input))
@@ -508,7 +508,7 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
   symbol <- length(drawn) + anchor
   vertex <- 2L * length(drawn) + seq_along(source)
   data.frame(x = projected[vertex, 1L], y = projected[vertex, 2L],
-    group = group, accver = ids[source], source_row = source,
+    group = group, seq_id = ids[source], source_row = source,
     .component = vapply(marks, `[[`, character(1), "component")[group],
     normal_offset = offsets[source] * ggchord_units_per_mm(),
     anchor_x = projected[anchor, 1L], anchor_y = projected[anchor, 2L],

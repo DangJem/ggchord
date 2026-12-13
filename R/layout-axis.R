@@ -15,7 +15,7 @@ ggchord_layout_axis_step <- function(
   # Step 5: generate axes (lines, ticks, labels)
   # ====================================================================
   axis_lines <- data.frame(x = numeric(0), y = numeric(0),
-                            accver = character(0),
+                            seq_id = character(0),
                             stringsAsFactors = FALSE)
   axis_ticks <- data.frame(x0 = numeric(0), y0 = numeric(0),
                            x1 = numeric(0), y1 = numeric(0),
@@ -25,7 +25,7 @@ ggchord_layout_axis_step <- function(
                            label_angle_relative = logical(0),
                            label_along_axis = logical(0),
                            label_gap = numeric(0),
-                           accver = character(0),
+                           seq_id = character(0),
                            stringsAsFactors = FALSE)
 
   if (show_axis) {
@@ -36,7 +36,7 @@ ggchord_layout_axis_step <- function(
       if (!isTRUE(circular)) return(reference_radius - axisGap[id])
       backbone <- axis_text_style$backbone
       edge <- if (isTRUE(axis_text_style$inward)) "inner" else "outer"
-      unname(backbone[[edge]][match(id, backbone$accver)] %||% reference_radius) +
+      unname(backbone[[edge]][match(id, backbone$seq_id)] %||% reference_radius) +
         if (edge == "inner") -abs(axisGap[id]) else abs(axisGap[id])
     }
     circular_xy <- function(angle, radius) {
@@ -45,12 +45,12 @@ ggchord_layout_axis_step <- function(
     axis_lines <- do.call(rbind, lapply(seqs, function(id) {
       backbone <- axis_text_style$backbone
       if (isTRUE(circular) && axisGap[id] == 0 &&
-          isTRUE(backbone$rendered[match(id, backbone$accver)])) return(axis_lines)
+          isTRUE(backbone$rendered[match(id, backbone$seq_id)])) return(axis_lines)
       ref <- seq_refs[[id]]
       angles <- seq(starts[id], ends[id], length.out = nSeg)
       pts <- if (isTRUE(circular)) circular_xy(angles, radius(id)) else
         map_to_curve_many(angles, radius(id), ref)
-      data.frame(x = pts[, 1], y = pts[, 2], accver = id, stringsAsFactors = FALSE)
+      data.frame(x = pts[, 1], y = pts[, 2], seq_id = id, stringsAsFactors = FALSE)
     }))
 
     # Tick marks
@@ -189,7 +189,7 @@ ggchord_layout_axis_step <- function(
         is_major = pts$is_major,
         is_origin = origin_tick,
         is_endpoint = pts$is_major & pts$pos %in% c(1, lens[id]),
-        accver = id,
+        seq_id = id,
         stringsAsFactors = FALSE
       )
     }))
@@ -236,16 +236,16 @@ ggchord_axis_heading <- function(plot, layout) {
   scale <- plot$scales$get_scales("seq_position")
   if (is.null(scale)) return(NULL)
   title <- scale$name
-  if (is_waiver(title)) title <- paste0("Position (", layout$sequence_unit, ")")
+  if (is_waiver(title)) title <- paste0("Position (", layout$seq_unit, ")")
   if (is.null(title)) return(NULL)
   view <- ggchord_seq_axis_plot(plot, scale$ggchord_axis_guide)
   element <- ggchord_theme_element(view, "ggchord.axis.title")
   if (inherits(element, "element_blank")) return(NULL)
   ticks <- layout$axis_ticks
   selection <- layout$axis_selection
-  ids <- if (is.null(selection)) layout$seqs else selection$accver[selection$selected]
+  ids <- if (is.null(selection)) layout$seqs else selection$seq_id[selection$selected]
   if (!length(ids)) return(NULL)
-  selected <- ticks[ticks$accver == ids[1L], , drop = FALSE]
+  selected <- ticks[ticks$seq_id == ids[1L], , drop = FALSE]
   if (!is.null(layout$shared_axis) && nrow(layout$axis_lines)) {
     horizontal <- !isTRUE(layout$vertical_projected)
     xy <- vapply(layout$axis_lines[c("x", "y")], function(x) mean(range(x)), numeric(1L))
@@ -272,9 +272,9 @@ ggchord_axis_heading <- function(plot, layout) {
   xy <- xy + normal * mm * 5
   data.frame(label = ggchord_axis_label_text(title), .axis_plotmath = is.expression(title),
     label_x = xy[1L], label_y = xy[2L],
-    label_angle = 0, label_hjust = .5, label_vjust = .5, accver = ids[1L],
-    family = if (inherits(element, "element_text")) element@family %||% "" else "",
-    fontface = if (inherits(element, "element_text")) element@face %||% "plain" else "plain",
-    lineheight = if (inherits(element, "element_text")) element@lineheight %||% 1.2 else 1.2,
+    label_angle = 0, label_hjust = .5, label_vjust = .5, seq_id = ids[1L],
+    family = if (inherits(element, "element_text")) element$family %||% "" else "",
+    fontface = if (inherits(element, "element_text")) element$face %||% "plain" else "plain",
+    lineheight = if (inherits(element, "element_text")) element$lineheight %||% 1.2 else 1.2,
     size = ggchord_theme_text_size(view, "ggchord.axis.title", 3), group = "axis-title")
 }

@@ -5,7 +5,7 @@
 #' including layers displaying a subset of references. On a plain ggplot
 #' colours follow the scale limits.
 #'
-#' Mapping both backbone colour and feature fill to `accver` composes their
+#' Mapping both backbone colour and feature fill to `seq_id` composes their
 #' glyphs when the discrete scales train the same ordered category keys and
 #' their guides are compatible. Each channel keeps its own palette. Use
 #' `aesthetics = c("colour", "fill")` to supply one explicit scale for both
@@ -18,14 +18,14 @@
 #' @export
 #' @examples
 #' ggchord(seq_data_example) +
-#'   geom_seq(aes(colour = accver)) +
+#'   geom_seq(aes(colour = seq_id)) +
 #'   scale_colour_sequence(name = "Sequence")
 #'
 #' ggchord(seq_data_example) +
-#'   geom_seq(aes(colour = accver)) +
-#'   geom_gene(aes(fill = accver), data = gene_data_example)
+#'   geom_seq(aes(colour = seq_id)) +
+#'   geom_gene(aes(fill = seq_id), data = gene_data_example)
 scale_colour_sequence <- function(name = waiver(), ..., aesthetics = "colour") {
-  ggchord_local_console_errors()
+
   scale <- discrete_scale(aesthetics, palette = pal_ggchord, name = name, ...)
   scale$ggchord_palette <- "sequence"
   scale
@@ -43,7 +43,7 @@ scale_colour_sequence <- function(name = waiver(), ..., aesthetics = "colour") {
 #'   geom_gene(aes(fill = strand), data = gene_data_example) +
 #'   scale_fill_strand(name = "Strand")
 scale_fill_strand <- function(name = waiver(), ..., aesthetics = "fill") {
-  ggchord_local_console_errors()
+
   scale_fill_manual(name = name, values = pal_strand(), aesthetics = aesthetics, ...)
 }
 
@@ -65,7 +65,7 @@ scale_fill_strand <- function(name = waiver(), ..., aesthetics = "fill") {
 #'   geom_gene(aes(fill = type), data = features) +
 #'   scale_fill_feature_type()
 scale_fill_feature_type <- function(name = waiver(), ..., aesthetics = "fill") {
-  ggchord_local_console_errors()
+
   scale <- discrete_scale(aesthetics, palette = ggchord_feature_type_palette,
     name = name, ...)
   scale
@@ -120,17 +120,17 @@ pal_feature_type <- function(types) {
 #' @export
 #' @examples
 #' ggchord(seq_data_example) +
-#'   geom_link_ribbon(aes(fill = pident), data = ribbon_data_example) +
+#'   geom_link_ribbon(aes(fill = identity_pct), data = ribbon_data_example) +
 #'   scale_fill_pident()
 scale_fill_pident <- function(name = "Identity (%)", ..., limits = c(0, 100),
     breaks = c(0, 50, 80, 90, 95, 100), guide = waiver()) {
-  ggchord_local_console_errors()
+
   automatic <- is_waiver(guide)
   if (automatic) guide <- ggchord_identity_guide(aesthetic = "fill")
   scale <- ggplot2::scale_fill_stepsn(name = name,
     colours = pal_pident(),
     limits = limits, breaks = breaks, guide = guide, ...)
-  if (automatic) scale$ggchord_palette <- "pident"
+  if (automatic) scale$ggchord_palette <- "identity_pct"
   scale
 }
 
@@ -149,7 +149,7 @@ ggchord_prepare_domain_scale <- function(scale, plot, guide_overrides = NULL) {
         c(palette, setNames(tail(colours, length(extra)), extra))
       }
     }
-  } else if (identical(copy$ggchord_palette, "pident")) {
+  } else if (identical(copy$ggchord_palette, "identity_pct")) {
     # Guides$setup uses an explicit plot guide before the scale's guide.
     # Avoid measuring an automatic guide that will never be drawn.
     supplied <- vapply(copy$aesthetics, function(aes) !is.null(guide_overrides[[aes]]), logical(1))

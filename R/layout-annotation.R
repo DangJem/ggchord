@@ -14,20 +14,20 @@ ggchord_layout_annotation_step <- function(
   # ====================================================================
   region_polys <- data.frame()
   if (!is.null(region_data) && nrow(region_data) > 0) {
-    req <- c("accver", "start", "end")
+    req <- c("seq_id", "start", "end")
     if (!all(req %in% colnames(region_data))) {
-      ggchord_stop("regions must contain accver, start and end columns")
+      ggchord_stop("regions must contain seq_id, start and end columns")
     }
     region_data$.source_row <- seq_len(nrow(region_data))
     region_data$start <- as.numeric(region_data$start)
     region_data$end <- as.numeric(region_data$end)
     ok_rows <- is.finite(region_data$start) & is.finite(region_data$end) &
-      region_data$accver %in% seqs
+      region_data$seq_id %in% seqs
     if (any(!ok_rows)) region_data <- region_data[ok_rows, , drop = FALSE]
     if (nrow(region_data) > 0) {
       region_poly_list <- lapply(seq_len(nrow(region_data)), function(i) {
         row <- region_data[i, ]
-        sid <- as.character(row$accver)
+        sid <- as.character(row$seq_id)
         len <- lens[sid]
         sp <- max(0, min(row$start, row$end) - 1)
         ep <- min(len, max(row$start, row$end))
@@ -93,7 +93,7 @@ ggchord_layout_annotation_step <- function(
   gene_labels <- data.frame()
 
   if (!is.null(gene_data) && nrow(gene_data) > 0) {
-    valid_gene_rows <- which(gene_data$accver %in% seqs)
+    valid_gene_rows <- which(gene_data$seq_id %in% seqs)
     valid_genes <- gene_data[valid_gene_rows, , drop = FALSE]
     valid_genes$.source_row <- valid_gene_rows
     geometry_genes <- ggchord_expand_feature_render_runs(valid_genes,
@@ -132,7 +132,7 @@ ggchord_layout_annotation_step <- function(
     }
     for (i in gene_rows_to_draw) {
       gene <- geometry_genes[i, ]
-      sid <- gene$accver
+      sid <- gene$seq_id
       strand <- gene$strand
       anno <- gene$anno
 
@@ -336,7 +336,7 @@ ggchord_layout_annotation_step <- function(
       )
       gene_labels <- do.call(rbind, lapply(seq_len(nrow(valid_genes)), function(i) {
         gene <- valid_genes[i, ]
-        sid <- gene$accver
+        sid <- gene$seq_id
         strand <- gene$strand
         seq_len <- lens[sid]
         ref <- seq_refs[[sid]]
@@ -589,7 +589,7 @@ ggchord_layout_annotation_step <- function(
           family = gene_label_family,
           fontface = gene_label_fontface,
           lineheight = gene_label_lineheight,
-          accver = sid,
+          seq_id = sid,
           group = i,
           source_row = gene$.source_row,
           anchor_position = feature_anchor_position,
@@ -657,7 +657,7 @@ ggchord_layout_annotation_step <- function(
         text_angle = text_angle,
         size = seq_label_size[id],
         hjust = hjust, vjust = vjust,
-        accver = id,
+        seq_id = id,
         stringsAsFactors = FALSE
       )
     }))

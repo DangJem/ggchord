@@ -7,7 +7,7 @@
 sequence_statistics(sequences, alphabet = "DNA")
 }
 \arguments{
-\item{sequences}{Named character vector, or a table with \code{accver} and
+\item{sequences}{Named character vector, or a table with \code{seq_id} and
 \code{sequence}. Strings may have different lengths. For a fragment, the table
 may include \code{start}, the one-based position of its first letter.}
 
@@ -17,7 +17,8 @@ may include \code{start}, the one-based position of its first letter.}
 A data frame with one row per sequence in input order. It includes
 the counts and rates described in \code{\link[=alignment_statistics]{alignment_statistics()}} and columns
 such as \code{n_A} and \code{frequency_A} for each standard residue. Frequencies use
-\code{n_canonical} as denominator. The inputs may have different lengths.
+\code{n_canonical} as denominator. \code{modal_letter} is a literal nongap mode
+(\code{+} for a tie), not a consensus across homologous sites.
 }
 \description{
 Summarise the composition of unaligned sequences

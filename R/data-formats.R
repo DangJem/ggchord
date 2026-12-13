@@ -52,8 +52,8 @@ ggchord_format_import <- function(out, paths, format, rows_per_file,
 }
 
 ggchord_canonical_read_links <- function(parts, caller, directional_order = FALSE) {
-  links <- ggchord_rbind_fill(parts) %||% data.frame(qaccver = character(),
-    saccver = character(), qstart = numeric(), qend = numeric(), sstart = numeric(), send = numeric())
+  links <- ggchord_rbind_fill(parts) %||% data.frame(seq_id = character(),
+    seq_id2 = character(), start = numeric(), end = numeric(), start2 = numeric(), end2 = numeric())
   ggchord_order_link_endpoints(links, caller, directional_order)
 }
 
@@ -70,8 +70,8 @@ ggchord_canonical_read_links <- function(parts, caller, directional_order = FALS
 #' @export
 #' @examples
 #' seqs <- data.frame(
-#'   accver = c("A", "B"), length = c(1000, 800),
-#'   sequence_unit = "bp", topology = "linear"
+#'   seq_id = c("A", "B"), length = c(1000, 800),
+#'   seq_unit = "bp", topology = "linear"
 #' )
 #'
 #' f <- tempfile(fileext = ".bed")
@@ -80,7 +80,7 @@ ggchord_canonical_read_links <- function(parts, caller, directional_order = FALS
 #' ggchord(seqs) + geom_feature(data = bed)
 #' unlink(f)
 read_bed <- function(file, source_file = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- "read_bed()"
   paths <- ggchord_resolve_files(file, NULL, "read_bed")
   tables <- lapply(seq_along(paths), function(i) {
@@ -114,7 +114,7 @@ read_bed <- function(file, source_file = FALSE) {
     if (all(c("thickStart", "thickEnd") %in% names(raw)) && any(raw$thickEnd < raw$thickStart)) {
       ggchord_stop(caller, ": thickEnd must be >= thickStart")
     }
-    out <- data.frame(accver = raw$chrom, start = raw$chromStart + 1,
+    out <- data.frame(seq_id = raw$chrom, start = raw$chromStart + 1,
       end = raw$chromEnd, strand = strand,
       directionality = unname(c("+" = "forward", "-" = "reverse", "." = "none")[strand]),
       stringsAsFactors = FALSE)
@@ -174,44 +174,43 @@ read_bed <- function(file, source_file = FALSE) {
 #' paf <- read_paf(f)
 #' unlink(f)
 read_paf <- function(file, source_file = FALSE) {
-  ggchord_local_console_errors()
+
   caller <- "read_paf()"
   paths <- ggchord_resolve_files(file, NULL, "read_paf")
   tables <- lapply(paths, function(path) {
     input <- ggchord_format_lines(path, caller)
     if (any(lengths(input$fields) < 12L)) ggchord_stop(caller, ": PAF requires at least 12 tab-separated fields: ", path)
     raw <- as.data.frame(do.call(rbind, lapply(input$fields, head, 12L)), stringsAsFactors = FALSE)
-    names(raw) <- c("qaccver", "qlen", "query_start0", "query_end0", "relative_strand",
-      "saccver", "slen", "target_start0", "target_end0", "nmatch", "length", "source_mapq")
-    for (field in setdiff(names(raw), c("qaccver", "saccver", "relative_strand"))) {
+    names(raw) <- c("seq_id", "ref_length", "query_start0", "query_end0", "relative_strand",
+      "seq_id2", "ref_length2", "target_start0", "target_end0", "nmatch", "alignment_length", "source_mapq")
+    for (field in setdiff(names(raw), c("seq_id", "seq_id2", "relative_strand"))) {
       raw[[field]] <- ggchord_format_integer(raw[[field]], field, caller)
     }
-    if (any(!nzchar(raw$qaccver) | !nzchar(raw$saccver)) ||
+    if (any(!nzchar(raw$seq_id) | !nzchar(raw$seq_id2)) ||
         any(!raw$relative_strand %in% c("+", "-"))) {
       ggchord_stop(caller, ": PAF requires nonempty sequence IDs and relative strand '+' or '-' ")
     }
-    if (any(raw$qlen < 1 | raw$slen < 1 | raw$query_end0 <= raw$query_start0 |
-        raw$target_end0 <= raw$target_start0 | raw$query_end0 > raw$qlen |
-        raw$target_end0 > raw$slen)) {
+    if (any(raw$ref_length < 1 | raw$ref_length2 < 1 | raw$query_end0 <= raw$query_start0 |
+        raw$target_end0 <= raw$target_start0 | raw$query_end0 > raw$ref_length |
+        raw$target_end0 > raw$ref_length2)) {
       ggchord_stop(caller, ": PAF intervals must be nonempty and within their declared sequence lengths")
     }
-    if (any(raw$length < 1 | raw$nmatch > raw$length | raw$source_mapq > 255)) {
+    if (any(raw$alignment_length < 1 | raw$nmatch > raw$alignment_length | raw$source_mapq > 255)) {
       ggchord_stop(caller, ": PAF requires 0 <= nmatch <= positive block length and mapq in [0, 255]")
     }
     reverse <- raw$relative_strand == "-"
-    out <- data.frame(qaccver = raw$qaccver, saccver = raw$saccver,
-      qstart = raw$query_start0 + 1, qend = raw$query_end0,
-      sstart = ifelse(reverse, raw$target_end0, raw$target_start0 + 1),
-      send = ifelse(reverse, raw$target_start0 + 1, raw$target_end0),
+    out <- data.frame(seq_id = raw$seq_id, seq_id2 = raw$seq_id2,
+      start = raw$query_start0 + 1, end = raw$query_end0,
+      start2 = ifelse(reverse, raw$target_end0, raw$target_start0 + 1),
+      end2 = ifelse(reverse, raw$target_start0 + 1, raw$target_end0),
       stringsAsFactors = FALSE)
-    for (field in setdiff(names(raw), c("qaccver", "saccver"))) out[[field]] <- raw[[field]]
+    for (field in setdiff(names(raw), c("seq_id", "seq_id2"))) out[[field]] <- raw[[field]]
     out$match_count <- out$nmatch
-    out$alignment_block_length <- out$length
-    out$qstrand <- "+"
-    out$sstrand <- raw$relative_strand
+    out$strand <- "+"
+    out$strand2 <- raw$relative_strand
     out <- ggchord_order_link_endpoints(out, caller)
-    out$pident <- 100 * out$nmatch / out$length
-    out$pident_basis <- "reported_matches/block_length"
+    out$identity_pct <- 100 * out$nmatch / out$alignment_length
+    out$identity_basis <- "reported_matches/block_length"
     out$mapq <- ifelse(out$source_mapq == 255, NA_real_, out$source_mapq)
     out$orientation_known <- TRUE
     out$direction <- ifelse(reverse, "reverse", "same")
@@ -221,7 +220,7 @@ read_paf <- function(file, source_file = FALSE) {
   })
   out <- ggchord_format_import(ggchord_rbind_fill(tables), paths, "PAF", vapply(tables, nrow, integer(1)))
   attr(out, "ggchord_import")$sequences <- ggchord_alignment_dictionary(list(
-    data.frame(accver = out$qaccver, length = out$qlen),
-    data.frame(accver = out$saccver, length = out$slen)), "bp", caller)
+    data.frame(seq_id = out$seq_id, length = out$ref_length),
+    data.frame(seq_id = out$seq_id2, length = out$ref_length2)), "bp", caller)
   out
 }

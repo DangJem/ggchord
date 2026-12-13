@@ -1,6 +1,6 @@
 library(ggchord)
 
-reference <- data.frame(accver = c("A", "B", "C"), length = c(100, 80, 60))
+reference <- data.frame(seq_id = c("A", "B", "C"), length = c(100, 80, 60))
 
 ggchord(reference) +
   geom_seq_arrow() +

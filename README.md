@@ -12,7 +12,7 @@ Draw sequence comparisons in R and follow a region from a whole genome down to i
 > [!IMPORTANT]
 > This checkout continues development on **v0.50.0-beta.2**, toward v0.50.0. `v0.50.0-beta.2` is the development label; R reports `0.49.9002` because the `Version` field in `DESCRIPTION` uses numeric components. That number sorts before `0.50.0` and does not identify an exact source revision. The v0.50.0 redesign is incompatible with v0.29.0 and earlier and does not provide compatibility wrappers or a deprecation period. If your scripts use the old API, pin the GitHub release **v0.29.0**. Use the documentation and example code from the same checkout as the package source. Some gallery figures still come from an earlier snapshot.
 
-[Draw a first plot](#quick-start) · [Development tutorial](vignettes/ggchord_vignette.Rmd) · [Published website (v0.28.2)](https://dangjem.github.io/ggchord/)
+[Draw a first plot](#quick-start) · [Development tutorial](vignettes/ggchord_vignette.Rmd) · [Published website (separate snapshot)](https://dangjem.github.io/ggchord/)
 
 <a id="modules"></a>
 ## Four plotting modules
@@ -73,7 +73,7 @@ Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the fo
 <a id="installation"></a>
 ### Installation
 
-Run this from the root of the local v0.50.0-beta.2 checkout with R 4.1.0 or later and ggplot2 4.0.0 or later. R reports the numeric package version 0.49.9002.
+Obtain the complete development source from the maintainer. Open R in the directory containing `DESCRIPTION` and install from that directory. The public repository may not yet contain these changes.
 
 ```r
 install.packages("remotes")
@@ -90,8 +90,8 @@ Sequence A is 100 bp long and B is 80 bp long. The first table gives their lengt
 ```r
 library(ggchord)
 
-reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
-hit <- data.frame(qaccver = "A", qstart = 20, qend = 40, saccver = "B", sstart = 30, send = 50)
+reference <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
+hit <- data.frame(seq_id = "A", start = 20, end = 40, seq_id2 = "B", start2 = 30, end2 = 50)
 
 comparison <- ggchord(reference) +
   geom_seq_arrow() +

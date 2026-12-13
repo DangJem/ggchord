@@ -32,14 +32,14 @@ library(ggplot2)
 
 Start from the complete reference table. Each observation layer takes its own data and evaluates mappings on that table. Add another geom_seq() to draw a second backbone style on the same reference, or omit the backbone while keeping the coordinate frame.
 
-Map ribbon fill to `pident` and add `scale_fill_pident()` for the stepped Identity (%) guide from 0 to 100.
+Map ribbon fill to `identity_pct` and add `scale_fill_pident()` for the stepped Identity (%) guide from 0 to 100.
 
 ```{r workflow-2}
 refs <- seq_data_example
 relationships <- ribbon_data_example
 
 comparison <- ggchord(refs) +
-  geom_link_ribbon(aes(fill = pident), data = relationships) +
+  geom_link_ribbon(aes(fill = identity_pct), data = relationships) +
   scale_fill_pident() +
   geom_seq(linewidth = 0.6) +
   geom_seq_label() +
@@ -53,7 +53,7 @@ comparison + coord_chord(start_angle = 90)
 The reference layout owns display order, orientation and physical spacing. The coordinate system projects that arrangement. Use an explicit orientation to reverse a displayed reference while retaining the original biological strands.
 
 ```{r workflow-3}
-order <- refs$accver
+order <- refs$seq_id
 direction <- setNames(c(-1, rep(1, length(order) - 1)), order)
 comparison +
   layout_sequences(order = order, orientation = direction, row_gap = 8) +
@@ -65,9 +65,9 @@ comparison +
 Use one reference per Circular panel. Add `layout_annotations(scenario = "plasmid")` to place interval features and genes inside the ring. The labels follow the layer named `genes`. Their default layout tries the feature itself, then an open area inside the ring, then an outside callout. Set `leader` on the label layer to control the connecting line.
 
 ```{r workflow-4}
-ref <- data.frame(accver = "map", length = 1000, topology = "circular")
+ref <- data.frame(seq_id = "map", length = 1000, topology = "circular")
 features <- data.frame(
-  accver = "map", start = c(50, 450), end = c(360, 740),
+  seq_id = "map", start = c(50, 450), end = c(360, 740),
   strand = c("+", "-"), label = c("Feature A", "Feature B")
 )
 
@@ -82,7 +82,7 @@ ggchord() +
 
 For your own map, supply a reference ID and its full length in bp. Each feature row uses the same ID and one-based inclusive `start` and `end`. Add `label` for names, `strand` for direction and `type` for colour. Represent joined or origin-spanning intervals with ordered `segments`. A FASTA record supplies the reference. An annotated GenBank file read with `read_genbank()` also supplies a feature table in `features$annotation` alongside `sequences` (optional Python dependency, Biopython). Select one reference and its rows when a file contains several records.
 
-To use the full catalogue styling with your own tables, load the installed recipe below. It uses the optional dplyr package. Cut sites and primers are optional tables. For cuts, supply `accver`, the recognition position `pos`, a known interbase boundary (`cut_top` or `cut_bottom`) and `enzyme` or `label`. The map places one outside label at each distinct boundary. Follow its leader to the outer edge of the backbone. A primer row uses `accver`, `start`, `end`, `strand` and `label`. Use `display_priority` to place a feature nearer the backbone when it competes for the same lane. Ties are resolved by feature length. A recorded `feature_color` takes precedence over the type palette. Unlabelled features still draw. The catalogue keeps additional source, matching and display metadata for reproducing its figures.
+To use the full catalogue styling with your own tables, load the installed recipe below. It uses the optional dplyr package. Cut sites and primers are optional tables. For cuts, supply `seq_id`, the recognition position `pos`, a known interbase boundary (`cut_top` or `cut_bottom`) and `enzyme` or `label`. The map places one outside label at each distinct boundary. Follow its leader to the outer edge of the backbone. A primer row uses `seq_id`, `start`, `end`, `strand` and `label`. Use `display_priority` to place a feature nearer the backbone when it competes for the same lane. Ties are resolved by feature length. A recorded `feature_color` takes precedence over the type palette. Unlabelled features still draw. The catalogue keeps additional source, matching and display metadata for reproducing its figures.
 
 ```{r plasmid-recipe}
 source(system.file("examples", "plasmid-map.R", package = "ggchord"))
@@ -102,10 +102,10 @@ To label a local run of matching features once, set `repeats = "collect"` on `ge
 Dotplot uses query coordinates for x and subject coordinates for y. Provide reliable strand evidence or an explicit relative direction. Selection and order on each axis are declared in layout_dotplot().
 
 ```{r workflow-5}
-refs_pair <- data.frame(accver = c("A", "B"), length = c(1000, 800))
+refs_pair <- data.frame(seq_id = c("A", "B"), length = c(1000, 800))
 hsp <- data.frame(
-  qaccver = "A", qstart = 120, qend = 410, qstrand = "+",
-  saccver = "B", sstart = 80, send = 370, sstrand = "-"
+  seq_id = "A", start = 120, end = 410, strand = "+",
+  seq_id2 = "B", start2 = 80, end2 = 370, strand2 = "-"
 )
 
 ggchord(refs_pair) +
@@ -119,8 +119,8 @@ ggchord(refs_pair) +
 A band declares physical space. The scale maps measurements to that band's height. Position is measured in the reference unit and the track's value remains in its measurement unit.
 
 ```{r workflow-6}
-ref <- data.frame(accver = "A", length = 1000)
-signal <- data.frame(accver = "A", pos = c(50, 250, 450, 650, 850),
+ref <- data.frame(seq_id = "A", length = 1000)
+signal <- data.frame(seq_id = "A", pos = c(50, 250, 450, 650, 850),
   value = c(3, 7, 6, 10, 4))
 
 ggchord(ref) +
@@ -136,8 +136,8 @@ ggchord(ref) +
 Fusion arranges independent plots by view ID. Use `geom_link_ribbon()` or `geom_link_line()` for observed relationships. Auto magnification derives a display window from the original observations. Use Manual when a detail plot is already prepared. Use `level = "feature"` for an annotation window or `level = "residue"` for true characters. The default measures the available panel before choosing. Explicit residue detail requires a reference with characters or a registered character plot.
 
 ```{r workflow-7}
-ref <- data.frame(accver = "A", length = 1000)
-region <- data.frame(accver = "A", start = 200, end = 500)
+ref <- data.frame(seq_id = "A", length = 1000)
+region <- data.frame(seq_id = "A", start = 200, end = 500)
 
 overview <- ggchord(ref) + geom_seq() + coord_circular()
 combined <- fusion_magnify_auto(overview, region, expand = 50)

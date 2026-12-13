@@ -9,7 +9,10 @@
       "side": "NULL",
       "order": "NULL",
       "thickness": "NULL",
-      "gap": "NULL"
+      "gap": "NULL",
+      "axis_position": "NULL",
+      "axis_sequences": "NULL",
+      "rows": "NULL"
     }
   },
   {
@@ -28,6 +31,33 @@
     "alias": "",
     "parameters": {
       "alignment": ""
+    }
+  },
+  {
+    "name": "alignment_differences",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "alignment": "",
+      "reference": ""
+    }
+  },
+  {
+    "name": "alignment_frequencies",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "alignment": ""
+    }
+  },
+  {
+    "name": "alignment_statistics",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "alignment": "",
+      "margin": "\"column\"",
+      "correction": "FALSE"
     }
   },
   {
@@ -54,7 +84,8 @@
       "sequences": "",
       "alphabet": "NULL",
       "source_data": "NULL",
-      "circular": "FALSE"
+      "circular": "FALSE",
+      "alignment_id": "\"alignment\""
     }
   },
   {
@@ -64,8 +95,17 @@
     "parameters": {
       "x": "",
       "columns": "NULL",
-      "sequence_unit": "NULL",
+      "seq_unit": "NULL",
       "location": "\"auto\""
+    }
+  },
+  {
+    "name": "as_ggchord_grid",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "sequences": "",
+      "alphabet": "\"DNA\""
     }
   },
   {
@@ -76,7 +116,7 @@
       "x": "",
       "columns": "NULL",
       "kind": "\"interval\"",
-      "sequence_unit": "NULL"
+      "seq_unit": "NULL"
     }
   },
   {
@@ -97,8 +137,9 @@
       "columns": "NULL",
       "lengths": "NULL",
       "ids": "NULL",
-      "sequence_unit": "NULL",
-      "topology": "NULL"
+      "seq_unit": "NULL",
+      "topology": "NULL",
+      "alphabet": "NULL"
     }
   },
   {
@@ -148,19 +189,6 @@
       "invalid_pident": "\"error\"",
       "empty_label": "\"keep\"",
       "replacement_label": "\"unannotated\""
-    }
-  },
-  {
-    "name": "coord_alignment",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "line_width": "NULL",
-      "ratio": "1",
-      "xlim": "NULL",
-      "ylim": "NULL",
-      "expand": "TRUE",
-      "clip": "\"on\""
     }
   },
   {
@@ -219,17 +247,15 @@
     }
   },
   {
-    "name": "coord_radial_synteny",
+    "name": "coord_grid",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
-      "start_angle": "0",
-      "direction": "\"clockwise\"",
+      "ratio": "1",
       "xlim": "NULL",
       "ylim": "NULL",
-      "expand": "FALSE",
-      "clip": "\"on\"",
-      "fit": "\"geometry\""
+      "expand": "TRUE",
+      "clip": "\"on\""
     }
   },
   {
@@ -239,6 +265,20 @@
     "parameters": {
       "axis": "\"y\"",
       "ratio": "NULL",
+      "xlim": "NULL",
+      "ylim": "NULL",
+      "expand": "FALSE",
+      "clip": "\"on\"",
+      "fit": "\"geometry\""
+    }
+  },
+  {
+    "name": "coord_spokes",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "start_angle": "0",
+      "direction": "\"clockwise\"",
       "xlim": "NULL",
       "ylim": "NULL",
       "expand": "FALSE",
@@ -360,6 +400,19 @@
     }
   },
   {
+    "name": "find_kmer_matches",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "query": "",
+      "subject": "NULL",
+      "k": "",
+      "alphabet": "\"DNA\"",
+      "strand": "\"auto\"",
+      "max_matches": "5e+06"
+    }
+  },
+  {
     "name": "find_primer_bindings",
     "owner": "ggchord",
     "alias": "",
@@ -443,40 +496,7 @@
     }
   },
   {
-    "name": "geom_alignment",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "mapping": "NULL",
-      "data": "NULL",
-      "representation": "\"tile_text\"",
-      "overflow": "\"tile\"",
-      "reference": "NULL",
-      "stat": "\"identity\"",
-      "position": "\"identity\"",
-      "...": "",
-      "na.rm": "FALSE",
-      "show.legend": "FALSE",
-      "inherit.aes": "TRUE",
-      "id": "auto_id()"
-    }
-  },
-  {
-    "name": "geom_alignment_consensus",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "mapping": "NULL",
-      "data": "NULL",
-      "...": "",
-      "na.rm": "FALSE",
-      "show.legend": "FALSE",
-      "inherit.aes": "FALSE",
-      "id": "auto_id()"
-    }
-  },
-  {
-    "name": "geom_alignment_conservation",
+    "name": "geom_consensus",
     "owner": "ggchord",
     "alias": "",
     "parameters": {
@@ -537,7 +557,8 @@
       "na.rm": "FALSE",
       "show.legend": "NA",
       "inherit.aes": "TRUE",
-      "id": "auto_id()"
+      "id": "auto_id()",
+      "space": "\"auto\""
     }
   },
   {
@@ -602,6 +623,25 @@
     }
   },
   {
+    "name": "geom_grid",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "representation": "\"tile_text\"",
+      "overflow": "\"tile\"",
+      "reference": "NULL",
+      "stat": "\"identity\"",
+      "position": "\"identity\"",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "FALSE",
+      "inherit.aes": "TRUE",
+      "id": "auto_id()"
+    }
+  },
+  {
     "name": "geom_link_line",
     "owner": "ggchord",
     "alias": "",
@@ -615,7 +655,8 @@
       "na.rm": "FALSE",
       "show.legend": "NA",
       "inherit.aes": "TRUE",
-      "id": "auto_id()"
+      "id": "auto_id()",
+      "space": "NULL"
     }
   },
   {
@@ -636,7 +677,24 @@
       "id": "auto_id()",
       "gap": "0.4",
       "avoid": "\"none\"",
-      "avoid_strength": "0.5"
+      "avoid_strength": "0.5",
+      "space": "NULL"
+    }
+  },
+  {
+    "name": "geom_logo",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "mapping": "NULL",
+      "data": "NULL",
+      "method": "\"probability\"",
+      "correction": "FALSE",
+      "...": "",
+      "na.rm": "FALSE",
+      "show.legend": "NA",
+      "inherit.aes": "FALSE",
+      "id": "auto_id()"
     }
   },
   {
@@ -1068,7 +1126,8 @@
     "parameters": {
       "data": "NULL",
       "mapping": "aes()",
-      "...": ""
+      "...": "",
+      "grid": "NULL"
     }
   },
   {
@@ -1104,19 +1163,9 @@
       "check.overlap": "TRUE",
       "theme": "NULL",
       "gap": "NULL",
-      "orientation": "\"auto\""
-    }
-  },
-  {
-    "name": "guide_track_axis",
-    "owner": "ggchord",
-    "alias": "",
-    "parameters": {
-      "position": "\"start\"",
-      "sequences": "NULL",
-      "angle": "waiver()",
-      "check.overlap": "FALSE",
-      "theme": "NULL"
+      "orientation": "\"auto\"",
+      "placement": "\"local\"",
+      "position": "NULL"
     }
   },
   {
@@ -1175,6 +1224,18 @@
       "nrow": "NULL",
       "ncol": "NULL",
       "gap": "0"
+    }
+  },
+  {
+    "name": "layout_grid",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "order": "NULL",
+      "line_width": "NULL",
+      "row_gap": "NULL",
+      "block_gap": "NULL",
+      "repeat_labels": "TRUE"
     }
   },
   {
@@ -1239,7 +1300,10 @@
       "side": "NULL",
       "order": "NULL",
       "thickness": "NULL",
-      "gap": "NULL"
+      "gap": "NULL",
+      "axis_position": "NULL",
+      "axis_sequences": "NULL",
+      "rows": "NULL"
     }
   },
   {
@@ -1354,7 +1418,8 @@
     "alias": "",
     "parameters": {
       "alphabet": "\"DNA\"",
-      "values": "NULL"
+      "values": "NULL",
+      "palette": "\"default\""
     }
   },
   {
@@ -1600,7 +1665,7 @@
     "alias": "",
     "parameters": {
       "file": "",
-      "sequence_unit": "\"bp\"",
+      "seq_unit": "\"bp\"",
       "source_file": "FALSE"
     }
   },
@@ -1634,7 +1699,7 @@
       "file": "",
       "query_ids": "NULL",
       "subject_ids": "NULL",
-      "sequence_unit": "\"bp\"",
+      "seq_unit": "\"bp\"",
       "python": "\"python3\"",
       "source_file": "FALSE"
     }
@@ -1657,7 +1722,7 @@
     "alias": "",
     "parameters": {
       "file": "",
-      "sequence_unit": "",
+      "seq_unit": "",
       "header_delim": "NULL",
       "keep_sequence": "FALSE",
       "source_file": "FALSE"
@@ -1780,6 +1845,20 @@
     }
   },
   {
+    "name": "scale_colour_residue",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "alphabet": "\"DNA\"",
+      "name": "waiver()",
+      "values": "NULL",
+      "na.value": "\"#B8C1C5\"",
+      "guide": "\"legend\"",
+      "palette": "\"default\"",
+      "...": ""
+    }
+  },
+  {
     "name": "scale_colour_sequence",
     "owner": "ggchord",
     "alias": "",
@@ -1846,6 +1925,7 @@
       "values": "NULL",
       "na.value": "\"#B8C1C5\"",
       "guide": "\"legend\"",
+      "palette": "\"default\"",
       "...": ""
     }
   },
@@ -1892,6 +1972,19 @@
     }
   },
   {
+    "name": "scale_seq_discrete",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "name": "waiver()",
+      "limits": "NULL",
+      "breaks": "waiver()",
+      "labels": "waiver()",
+      "drop": "FALSE",
+      "guide": "guide_seq_axis()"
+    }
+  },
+  {
     "name": "scales_ggchord",
     "owner": "ggchord",
     "alias": "",
@@ -1909,6 +2002,15 @@
       "boundary": "\"trim\"",
       "orientation": "1",
       "segment_gap": "2"
+    }
+  },
+  {
+    "name": "sequence_statistics",
+    "owner": "ggchord",
+    "alias": "",
+    "parameters": {
+      "sequences": "",
+      "alphabet": "\"DNA\""
     }
   },
   {

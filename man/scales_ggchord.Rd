@@ -8,7 +8,7 @@ scales_ggchord(roles = "auto")
 }
 \arguments{
 \item{roles}{\code{"auto"} or a vector of roles selected from \code{"sequence"},
-\code{"strand"}, \code{"feature_type"}, \code{"pident"}, \code{"link_pident"} and \code{"signal"}.}
+\code{"strand"}, \code{"feature_type"}, \code{"identity_pct"}, \code{"link_pident"} and \code{"signal"}.}
 }
 \value{
 A palette declaration to add to a ggchord plot.
@@ -20,7 +20,7 @@ the preset a second time replaces the previous declaration.
 }
 \examples{
 library(ggplot2)
-p <- ggchord(seq_data_example) + geom_seq(aes(colour = accver))
+p <- ggchord(seq_data_example) + geom_seq(aes(colour = seq_id))
 p + labs(title = "ggplot2 default colours")
 p + scales_ggchord() + labs(title = "Traditional ggchord colours")
 }

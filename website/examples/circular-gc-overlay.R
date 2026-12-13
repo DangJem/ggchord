@@ -1,8 +1,8 @@
 library(ggchord)
 library(ggplot2)
 
-reference <- data.frame(accver = "R", length = 99)
-windows <- data.frame(accver = "R", midpoint = c(17, 50, 83), span = 33,
+reference <- data.frame(seq_id = "R", length = 99)
+windows <- data.frame(seq_id = "R", midpoint = c(17, 50, 83), span = 33,
                       value = c(2, 6, 4))
 
 ggchord(reference) +

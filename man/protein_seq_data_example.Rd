@@ -7,9 +7,9 @@
 \format{
 A data frame with four rows and columns:
 \describe{
-\item{accver}{Unchanged protein identifier.}
+\item{seq_id}{Unchanged protein identifier.}
 \item{length}{Full length in amino acids.}
-\item{sequence_unit}{The declared coordinate unit, \code{"aa"}.}
+\item{seq_unit}{The declared coordinate unit, \code{"aa"}.}
 \item{sequence}{Complete protein residues retained from the source FASTA.}
 }
 }

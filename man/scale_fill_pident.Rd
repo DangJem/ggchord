@@ -15,7 +15,7 @@ scale_fill_pident(
 \arguments{
 \item{name}{Legend title.}
 
-\item{...}{Additional arguments for \code{\link[ggplot2:scale_fill_stepsn]{ggplot2::scale_fill_stepsn()}}.}
+\item{...}{Additional arguments for \code{\link[ggplot2:scale_steps]{ggplot2::scale_fill_stepsn()}}.}
 
 \item{limits}{Numeric limits of the percentage domain.}
 
@@ -32,6 +32,6 @@ guide displays intervals in proportion to their widths.
 }
 \examples{
 ggchord(seq_data_example) +
-  geom_link_ribbon(aes(fill = pident), data = ribbon_data_example) +
+  geom_link_ribbon(aes(fill = identity_pct), data = ribbon_data_example) +
   scale_fill_pident()
 }

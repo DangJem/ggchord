@@ -12,7 +12,7 @@ alignment_frequencies(alignment)
 rows and columns before computing the summary. Missing cells are rejected.}
 }
 \value{
-A data frame with a row for each original \code{col} and standard
+A data frame with a row for each original \code{column} and standard
 \code{letter}, including zero counts. \code{frequency} divides \code{count} by
 \code{n_canonical}, with missing frequencies where this denominator is zero.
 The alphabet and counts of all observations, gaps, nongap residues,

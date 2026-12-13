@@ -1,14 +1,14 @@
 library(ggchord)
 library(ggplot2)
 
-reference <- data.frame(accver = c("A", "B"), length = c(100, 80))
+reference <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
 genes <- data.frame(
-  accver = c("A", "B"), start = c(25, 35), end = c(60, 65),
+  seq_id = c("A", "B"), start = c(25, 35), end = c(60, 65),
   strand = c("+", "-")
 )
 
 backbones <- ggchord(reference) +
-  geom_seq(aes(colour = accver)) +
+  geom_seq(aes(colour = seq_id)) +
   coord_collinear()
 
 fixed <- backbones +
@@ -20,7 +20,7 @@ forced <- backbones +
 # @step forced plot forced
 
 shared <- backbones +
-  geom_gene(aes(fill = accver), data = genes)
+  geom_gene(aes(fill = seq_id), data = genes)
 # @step shared plot shared
 
 backbones +

@@ -6,7 +6,7 @@
 \title{Six pairwise BLASTp alignments between the example proteins}
 \format{
 A data frame with six rows containing the twelve standard BLAST
-fields, physical \code{.source_line} provenance and \code{sequence_unit = "aa"}.
+fields, physical \code{.source_line} provenance and \code{seq_unit = "aa"}.
 Endpoints are one-based inclusive amino-acid positions.
 }
 \source{

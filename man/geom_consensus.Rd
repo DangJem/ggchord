@@ -17,8 +17,8 @@ geom_consensus(
 \arguments{
 \item{mapping}{Aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.}
 
-\item{data}{An alignment, a rectangular cell table, or a data function.
-The default uses the displayed rows and columns of the plot alignment.}
+\item{data}{An alignment cell table, or a function returning one.
+The default uses the entire registered alignment, unaffected by displayed rows or wrapping.}
 
 \item{...}{Additional named visual styles.}
 
@@ -34,13 +34,13 @@ The default uses the displayed rows and columns of the plot alignment.}
 A character layer for \code{\link[=coord_grid]{coord_grid()}}.
 }
 \description{
-Each visible row has one vote. Letters compare without regard to case,
+Each row of the declared analysis table has one vote. Letters compare without regard to case,
 including ambiguity codes. A tie displays \code{+} and an all-gap column
 displays \code{-}. The summary cells have no source positions.
 }
 \examples{
 alignment <- as_ggchord_alignment(c(A = "AC-G", B = "AT-G"), "DNA")
-ggchord(alignment) +
+ggchord(grid = alignment_cells(alignment)) +
   geom_grid() +
   geom_consensus() +
   coord_grid()

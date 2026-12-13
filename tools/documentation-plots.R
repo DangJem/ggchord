@@ -90,7 +90,7 @@ extra$object <- extra_objects
 # The three progressive linear illustrations share one measured canvas.
 extra$width <- ifelse(extra$id %in% c("linearseq", "linearlinks", "linearlabels"), 12, 10)
 extra$height <- 8
-extra$input <- c(rep("Progressive layers using the same four repository FASTA/GFF3 records and explicitly selected observed HSPs/CDS", 7), rep("Bundled pUC19; stepwise backbone, source annotations and labels", 3), paste("Bundled source-backed reference", env$catalog_summary$accver, "with current feature recognition; see plasmid-catalog.csv"))
+extra$input <- c(rep("Progressive layers using the same four repository FASTA/GFF3 records and explicitly selected observed HSPs/CDS", 7), rep("Bundled pUC19; stepwise backbone, source annotations and labels", 3), paste("Bundled source-backed reference", env$catalog_summary$seq_id, "with current feature recognition; see plasmid-catalog.csv"))
 assets <- rbind(assets, extra)
 assets <- rbind(assets, data.frame(
  id=c("firstchord", "firstlinear", "firstcircle", "firstfeatures",
@@ -148,7 +148,7 @@ assets$background[assets$id %in% basic_ids] <- "white"
 protein_assets <- assets[match(c("firstlinear", "firstchord"), assets$id), ]
 protein_assets$id <- c("nativeprotein", "nativeproteinchord")
 protein_assets$object <- c("p_native_protein", "p_native_chord")
-protein_assets$input <- "Four complete EMALE/Mavirus proteins and six observed BLASTp comparisons; sequence_unit = aa"
+protein_assets$input <- "Four complete EMALE/Mavirus proteins and six observed BLASTp comparisons; seq_unit = aa"
 protein_assets$background <- "white"
 assets <- rbind(assets, protein_assets)
 basic_ids <- c(basic_ids, protein_assets$id)
@@ -256,7 +256,7 @@ results<-list(
    primers=nrow(env$plasmid_primers),all_sites=nrow(env$plasmid_sites),display_sites=nrow(env$display_sites)),
  projection=list(genomic_features=nrow(env$genomic),projected_links=nrow(env$projected_links)),
  minimal=list(sequence_columns=ncol(env$seqs),link_columns=ncol(env$links),gene_columns=ncol(env$genes)),
- protein=list(input_HSPs=nrow(env$protein_source),complete_query_CDS=nrow(env$emale_coding),retained_query_HSPs=nrow(env$protein_kept),query_aa_start=env$selected_hsp$qstart,query_aa_end=env$selected_hsp$qend,projected_regions=nrow(env$projected_query)),
+ protein=list(input_HSPs=nrow(env$protein_source),complete_query_CDS=nrow(env$emale_coding),retained_query_HSPs=nrow(env$protein_kept),query_aa_start=env$selected_hsp$start,query_aa_end=env$selected_hsp$end,projected_regions=nrow(env$projected_query)),
  optional=list(genbank=if(is.null(env$genbank_result))'SKIP: Biopython unavailable' else 'PASS',
    ranges=if(is.null(env$range_inputs))'SKIP: GenomicRanges unavailable' else 'PASS',
    interactions=if(is.null(env$interaction_inputs))'SKIP: InteractionSet or GenomicRanges unavailable' else 'PASS'))

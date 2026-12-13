@@ -15,7 +15,7 @@ find_restriction_sites(
 }
 \arguments{
 \item{sequence}{DNA text, a named character vector, or a data frame with
-\code{accver} and \code{sequence}.}
+\code{seq_id} and \code{sequence}.}
 
 \item{enzymes}{Optional character vector of enzyme names.}
 
@@ -49,7 +49,7 @@ Find restriction pattern matches and cleavage coordinates
 \examples{
 target <- c(A="ACGGAATTCGTT")
 found <- find_restriction_sites(target, enzymes="EcoRI", circular=FALSE)
-ref <- as_ggchord_seq(data.frame(accver="A", length=nchar(target)), sequence_unit="bp")
+ref <- as_ggchord_seq(data.frame(seq_id="A", length=nchar(target)), seq_unit="bp")
 ggchord(ref) + geom_restriction_site(data=found) + coord_collinear()
 }
 \seealso{
