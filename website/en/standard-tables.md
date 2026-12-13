@@ -33,19 +33,25 @@ Scientific IDs are strings. Reference ID and length are never missing. Coordinat
 
 | Role | Required fields | Selected optional fields | Rule |
 | --- | --- | --- | --- |
-| `reference` | `seq_id length` | `seq_unit topology alphabet` | A unique nonblank string and a positive exact integer. Full length, not the displayed width. |
+| `reference` | `seq_id length` | `seq_unit topology alphabet sequence` | A unique nonblank string and a positive exact integer. Full length, not the displayed width. |
 | `feature` | `seq_id start end` | `strand feature_id type label segments` | Ordered closed bounds; use segments for a split feature. |
 | `site` | `seq_id pos` | `feature_id strand label` | One observed source position. |
 | `cut` | `seq_id pos` | `cut_top cut_bottom cut_status` | The anchor is a residue. Cuts are boundaries in 0…L or unknown. |
-| `point_link` | `seq_id pos seq_id2 pos2` | `link_id row_id row_id2` | Each point must exist on its own source. |
+| `point_link` | `seq_id pos seq_id2 pos2` | `link_id row_id row_id2 instance_id instance_id2` | Each point must exist on its own source. |
 | `interval_link` | `seq_id start end seq_id2 start2 end2` | `strand strand2 direction identity_pct alignment_length` | Order each end independently. Identity is a percentage, not a fraction. |
-| `point_signal` | `seq_id pos` | `value` | Map a numerical measurement or choose an explicit statistic. |
-| `interval_signal` | `seq_id start end` | `value` | A window observation, not the count of its residues. |
+| `point_signal` | `seq_id pos` | `value value_unit` | Map a numerical measurement or choose an explicit statistic. |
+| `interval_signal` | `seq_id start end` | `value value_unit` | A window observation, not the count of its residues. |
 | `residue` | `seq_id pos letter alphabet` | `instance_id` | One nongap symbol per source position. |
-| `grid` | `seq_id row_id column pos letter alphabet` | `is_gap seq_unit` | Local columns do not assert homology. |
-| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand` | One cell per row and column. A gap has no source position. |
+| `grid` | `seq_id row_id column pos letter alphabet` | `is_gap seq_unit strand source_scope` | Local columns do not assert homology. |
+| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | One cell per row and column. A gap has no source position. |
 | `window` | `instance_id seq_id start end` | `orientation` | One unique display instance per window. |
 
 ## Keep identities separate {#identity}
 
 A repeated A–B–A view has two references and three `instance_id` values. A single source may supply several alignment rows; select `row_id` and `row_id2` when necessary. The first endpoint has no suffix and the second uses `2`. A feature spanning the origin of a 1,000-base circle can be recorded in pieces 900–1,000 and 1–100, never as a reversed interval. See [instances](instances.md), [grids](grid-guide.md) and [track scales](scale-scope.md).
+
+For either link shape, use `row_id` and `row_id2` to select Grid rows, `instance_id` and `instance_id2` for repeated displays, or `panel_path` and `panel_path2` for Fusion panels. Within a Fusion panel, `facet` and `facet2` accept named lists of facet values. These selectors address a display, not a new source.
+
+On a signal table, `value_unit` is a nonempty measurement unit or `NA`, not a track height. On a Grid, `display_col` and `display_row` are reserved for geometry. Only an alignment can have gaps: each `-` or `.` keeps its column and has `pos = NA`.
+
+Use `data_report()` for input lineage. In a layout export, check `stage_status` before using a layer’s geometry. A position query returns `x` and `y` for the display, not replacements for `seq_id` and `pos`. Inspect `status` and `reason` when a position cannot be resolved.

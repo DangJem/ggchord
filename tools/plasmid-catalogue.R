@@ -18,7 +18,7 @@ draw_readme_plasmid <- function() {
 # and the pTRIPZ label placement used in the handbook.
 draw_plasmid_catalogue <- function() {
   lapply(flagship_circular_example$references, function(reference) {
-    outside_features <- if (reference$seq_data$accver[[1L]] == "pTRIPZ") {
+    outside_features <- if (reference$seq_data$seq_id[[1L]] == "pTRIPZ") {
       reference$features$feature_id[reference$features$label %in% "tet operator"]
     } else character()
     draw_reference_map(reference, outside_features = outside_features)

@@ -198,7 +198,7 @@ ggchord_fusion_text_obstacles <- function(panel, id) {
     xy <- panel$built$layout$coord$transform(layer, panel$built$layout$panel_params[[1L]])
     # Use the same installed ggplot2 resolver as GeomText for inward/outward
     # justification; do not approximate it differently in composition space.
-    justify <- utils::getFromNamespace('compute_just', 'ggplot2')
+    justify <- ggchord_ggplot2_private("compute_just")
     if ('hjust' %in% names(xy)) layer$hjust <- justify(xy$hjust, xy$x, xy$y, xy$angle %||% 0)
     if ('vjust' %in% names(xy)) layer$vjust <- justify(xy$vjust, xy$y, xy$x, xy$angle %||% 0)
     for (i in seq_len(nrow(layer))) {

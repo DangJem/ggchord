@@ -10,7 +10,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-<!-- Reviewed English source SHA-256: d3d3fa662bb633984206ef3e947572814976b0a01e25e9e9e90c4bbcc12705ab -->
+<!-- Reviewed English source SHA-256: c35dea211e1226fd75261af66104c5aad90c2b0c5d104ad2e648f10bf1febc0c -->
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(eval = FALSE, collapse = TRUE)
@@ -42,10 +42,10 @@ comparison <- ggchord(refs) +
   geom_link_ribbon(aes(fill = identity_pct), data = relationships) +
   scale_fill_pident() +
   geom_seq(linewidth = 0.6) +
-  geom_seq_label() +
+  geom_seq_label(label_layout = layout_label_fixed(orientation = "tangent", offset = 5)) +
   scale_seq_continuous(guide = "none")
 
-comparison + coord_chord(start_angle = 90)
+comparison + coord_chord(start_angle = 90, fit = "labels")
 ```
 
 ## 调整显示布局并保留观察数据 {#multi-sequence-start-collinear}

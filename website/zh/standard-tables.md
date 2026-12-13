@@ -33,19 +33,25 @@ ggchord(ref, grid = as_ggchord_grid(raw)) + geom_grid() +
 
 | 角色 | 必需字段 | 可选字段示例 | 约束 |
 | --- | --- | --- | --- |
-| `reference` | `seq_id length` | `seq_unit topology alphabet` | 唯一非空字符串和正的精确整数。全长不是显示宽度。 |
+| `reference` | `seq_id length` | `seq_unit topology alphabet sequence` | 唯一非空字符串和正的精确整数。全长不是显示宽度。 |
 | `feature` | `seq_id start end` | `strand feature_id type label segments` | 有序闭区间；分段特征用分段表。 |
 | `site` | `seq_id pos` | `feature_id strand label` | 一个来源残基位置。 |
 | `cut` | `seq_id pos` | `cut_top cut_bottom cut_status` | 锚点是残基。切口是 0…L 之间的边界，也可未知。 |
-| `point_link` | `seq_id pos seq_id2 pos2` | `link_id row_id row_id2` | 两个位置须分别落在各自来源上。 |
+| `point_link` | `seq_id pos seq_id2 pos2` | `link_id row_id row_id2 instance_id instance_id2` | 两个位置须分别落在各自来源上。 |
 | `interval_link` | `seq_id start end seq_id2 start2 end2` | `strand strand2 direction identity_pct alignment_length` | 两端各自有序。一致性为百分数，不是比例小数。 |
-| `point_signal` | `seq_id pos` | `value` | 映射数值观测或显式指定统计。 |
-| `interval_signal` | `seq_id start end` | `value` | 窗口观测，不等同于窗口内残基数。 |
+| `point_signal` | `seq_id pos` | `value value_unit` | 映射数值观测或显式指定统计。 |
+| `interval_signal` | `seq_id start end` | `value value_unit` | 窗口观测，不等同于窗口内残基数。 |
 | `residue` | `seq_id pos letter alphabet` | `instance_id` | 每个来源位置一个非空位字符。 |
-| `grid` | `seq_id row_id column pos letter alphabet` | `is_gap seq_unit` | 局部列不表示同源关系。 |
-| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand` | 行列交点各一个单元，空位无来源位置。 |
+| `grid` | `seq_id row_id column pos letter alphabet` | `is_gap seq_unit strand source_scope` | 局部列不表示同源关系。 |
+| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | 行列交点各一个单元，空位无来源位置。 |
 | `window` | `instance_id seq_id start end` | `orientation` | 每个窗口须有独立显示实例。 |
 
 ## 区分三类身份 {#identity}
 
 A–B–A 视图只有两条参考，使用三个 `instance_id`。同一来源可对应多条比对行，必要时通过 `row_id` 和 `row_id2` 选择。第一端没有后缀，第二端添加 `2`。在全长 1,000 的环状序列上，跨原点特征可分成 900–1,000 和 1–100 两段，不能写成反序区间。另见[重复实例](instances.md)、[网格](grid-guide.md)和[轨道标度](scale-scope.md)。
+
+点连接和区间连接均可用 `row_id` 和 `row_id2` 选择 Grid 行，用 `instance_id` 和 `instance_id2` 区分重复展示，或用 `panel_path` 和 `panel_path2` 指定 Fusion 面板。同一 Fusion 面板内，`facet` 和 `facet2` 接收由分面值组成的命名列表。这些选择字段定位显示目标，不会新增来源。
+
+信号表的 `value_unit` 为非空的观测单位字符串或 `NA`，与轨道高度无关。Grid 中的 `display_col` 和 `display_row` 是几何保留字段。只有比对允许出现空位：每个 `-` 或 `.` 都保留所在列，且 `pos = NA`。
+
+用 `data_report()` 追溯输入记录。使用布局导出的图层几何前，先检查 `stage_status`。位置查询返回的 `x` 和 `y` 是显示坐标，不能替代 `seq_id` 和 `pos`。若无法定位，可查阅 `status` 和 `reason`。

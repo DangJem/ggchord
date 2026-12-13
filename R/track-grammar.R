@@ -1245,8 +1245,8 @@ ggchord_track_bin_stat <- function(stat) {
   # edges/outer inclusion must be shared with StatBin, not approximated here.
   # Verified against ggplot2 >= 4.0.0's R/bin.R and R/stat-bin.R:
   # https://github.com/tidyverse/ggplot2/tree/v4.0.0/R
-  compute_bins <- utils::getFromNamespace("compute_bins", "ggplot2")
-  bin_cut <- utils::getFromNamespace("bin_cut", "ggplot2")
+  compute_bins <- ggchord_ggplot2_private("compute_bins")
+  bin_cut <- ggchord_ggplot2_private("bin_cut")
   ggproto(NULL, stat,
     dropped_aes = unique(c(stat$dropped_aes, ".ggchord_source_index")),
     compute_group = function(data, scales, binwidth = NULL, bins = NULL,

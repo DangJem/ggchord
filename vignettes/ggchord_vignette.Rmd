@@ -42,10 +42,10 @@ comparison <- ggchord(refs) +
   geom_link_ribbon(aes(fill = identity_pct), data = relationships) +
   scale_fill_pident() +
   geom_seq(linewidth = 0.6) +
-  geom_seq_label() +
+  geom_seq_label(label_layout = layout_label_fixed(orientation = "tangent", offset = 5)) +
   scale_seq_continuous(guide = "none")
 
-comparison + coord_chord(start_angle = 90)
+comparison + coord_chord(start_angle = 90, fit = "labels")
 ```
 
 ## Change the display and keep the observations {#multi-sequence-start-collinear}

@@ -8,12 +8,12 @@ library(scales)
 draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
                              overview = FALSE, outside_features = character(),
                              feature_linewidth = 0.32) {
-  sequence <- as_ggchord_seq(sequence, sequence_unit = "bp", topology = "circular")
+  sequence <- as_ggchord_seq(sequence, seq_unit = "bp", topology = "circular")
   if (nrow(sequence) != 1L) stop("Select one reference for this map.")
-  features <- as_ggchord_feature(features, sequence_unit = "bp", location = "interval")
+  features <- as_ggchord_feature(features, seq_unit = "bp", location = "interval")
   for (observations in list(features, sites, primers)) {
-    if (NROW(observations) && (!"accver" %in% names(observations) ||
-        any(!observations$accver %in% sequence$accver))) {
+    if (NROW(observations) && (!"seq_id" %in% names(observations) ||
+        any(!observations$seq_id %in% sequence$seq_id))) {
       stop("Each observation must belong to the selected reference.")
     }
   }
@@ -73,7 +73,7 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
     scale_fill_identity() +
     scale_shape_identity() +
     geom_seq_label_center(
-      aes(label = paste0(accver, "\n", comma(length), " bp")),
+      aes(label = paste0(seq_id, "\n", comma(length), " bp")),
       size = 3.55, fontface = "bold"
     ) +
     scale_seq_continuous(
@@ -123,7 +123,7 @@ draw_plasmid_map <- function(sequence, features, sites = NULL, primers = NULL,
     site_labels <- sites |>
       mutate(cut_boundary = coalesce(cut_top, cut_bottom)) |>
       filter(!is.na(cut_boundary)) |>
-      group_by(accver, cut_boundary) |>
+      group_by(seq_id, cut_boundary) |>
       summarise(
         across(any_of("pos"), first),
         cut_top = first(cut_top),

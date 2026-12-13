@@ -20,6 +20,6 @@ data to visual properties such as colour, fill or size. Load ggchord to
 make these mappings directly. Supply a constant style outside aes().
 }
 \examples{
-refs <- data.frame(accver = c("A", "B"), length = c(100, 80))
-ggchord(refs) + geom_seq(aes(colour = accver)) + coord_collinear()
+refs <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
+ggchord(refs) + geom_seq(aes(colour = seq_id)) + coord_collinear()
 }

@@ -112,7 +112,7 @@ ggchord_diagnostic_text <- function(data, coordinate, panel, context, parse = FA
   data <- data[selected, , drop = FALSE]
   if (!nrow(data)) return(data.frame())
   xy <- coordinate$transform(data, panel)
-  justify <- utils::getFromNamespace('compute_just', 'ggplot2')
+  justify <- ggchord_ggplot2_private("compute_just")
   data$hjust <- justify(xy$hjust %||% .5, xy$x, xy$y, xy$angle %||% 0)
   data$vjust <- justify(xy$vjust %||% .5, xy$y, xy$x, xy$angle %||% 0)
   points_per_unit <- switch(size_unit, mm = 72.27/25.4, cm = 72.27/2.54,
