@@ -7,7 +7,10 @@ library(scales)
 comparison <- flagship_comparison_example$chord
 # Stable entity keys let the selected names follow their own CDS arrows.
 genes <- comparison$features |>
-  mutate(feature_id = paste(seq_id, start, end, strand, sep = "/"))
+  mutate(feature_id = paste(seq_id, start, end, strand, sep = "/"),
+    label = vapply(anno, function(x) {
+      paste(strwrap(x, width = 19), collapse = "\n")
+    }, character(1)))
 # @section palette
 sequence_colours <- c(
   "MT108731.1" = "#E64B35", "MT118296.1" = "#233E4A",
@@ -69,16 +72,20 @@ nearby_labels <- genes |>
 # @step anchors data select(nearby_labels, seq_id, start, text_side)
 # @section label-layer
 outside_labels <- function(records, hjust = 0.5) {
-  geom_gene_label(aes(label = anno), data = records, anchor_layer = "genes", hjust = hjust,
+  geom_gene_label(aes(label = label), data = records, anchor_layer = "genes", hjust = hjust,
+    leader = "elbow", segment_linetype = "auto",
     segment_colour = "#666D64", segment_linewidth = 0.23,
     label_layout = layout_label_repel(arrangement = "local", orientation = "horizontal",
-      side = "positive", offset = 10, padding = 1.1, fit = "wrap_shrink", min_size = 3.15,
-      wrap = 18, max_lines = 3), size = 3.9)
+      side = "positive", offset = 18, padding = 2.5, fit = "none"), size = 3.65)
 }
+# Orient the remaining text away from the left and right arcs.
+arc_labels <- anti_join(genes, nearby_labels, by = "feature_id")
 overview +
   outside_labels(filter(nearby_labels, text_side == "left"), hjust = 1) +
   outside_labels(filter(nearby_labels, text_side == "right"), hjust = 0) +
-  outside_labels(anti_join(genes, nearby_labels, by = "feature_id")) +
+  outside_labels(filter(arc_labels, seq_id == "MT108731.1")) +
+  outside_labels(filter(arc_labels, seq_id %in% c("MT118296.1", "OQ646790.1")), hjust = 1) +
+  outside_labels(filter(arc_labels, seq_id == "OR222515.1"), hjust = 0) +
   sequence_labels(size = 4.35, offset = 17) +
   scale_seq_continuous(name = NULL, minor_breaks = NULL,
     labels = label_comma()) +

@@ -53,14 +53,14 @@ relationship_view <- function(sequences, links, genes) {
     render_policy(mode = "fixed")
 }
 overview <- relationship_view(study$seq_data, study$links, study$features)
-seq_names <- geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1, size = 3.25,
-  label_layout = layout_label_fixed(orientation = "horizontal", along = -5, side = "negative", offset = 3))
+seq_names <- function(offset = 3) geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1, size = 3.25,
+  label_layout = layout_label_fixed(orientation = "horizontal", along = -5, side = "negative", offset = offset))
 chord <- overview +
   geom_seq_label(aes(label = seq_id), size = 3.3,
     label_layout = layout_label_fixed(orientation = "tangent", offset = 10)) +
   scale_seq_continuous(guide = "none") +
   layout_sequences(angular_gap = 7, orientation = study$orientation) +
-  coord_chord(start_angle = 45, fit = "labels") +
+  coord_chord(start_angle = 27, fit = "labels") +
   labs(title = "A  |  Chord", subtitle = "6 HSPs; CDS on four genomes")
 include_endpoints <- function(breaks) {
   function(limits) {
@@ -68,20 +68,21 @@ include_endpoints <- function(breaks) {
     sort(unique(c(limits, inner[inner > limits[1] & inner < limits[2]])))
   }
 }
-overview_axis <- scale_seq_continuous(name = NULL, breaks = include_endpoints(breaks_extended(n = 3)),
+overview_axis <- scale_seq_continuous(name = NULL, breaks = include_endpoints(breaks_width(25000)),
   labels = label_comma(), minor_breaks = NULL, guide = guide_seq_axis(side = "negative"))
-spoke_names <- function(sequences, hjust) {
-  geom_seq_label(aes(label = seq_id), data = sequences, anchor = "end", size = 3.25,
-    hjust = hjust,
-    label_layout = layout_label_fixed(orientation = "horizontal", offset = 0, along = 5.5))
+# The third tip sits just inside a long ribbon. Label it beyond the arc.
+spoke_names <- function(rows, along) {
+  geom_seq_label(aes(label = seq_id), data = slice(study$seq_data, rows),
+    anchor = "end", size = 3.25,
+    label_layout = layout_label_fixed(orientation = "normal", offset = 0, along = along))
 }
-# With the 45-degree start, the first two spokes point right and the other two left.
 radial <- overview +
-  spoke_names(slice(study$seq_data, 1:2), hjust = 0) +
-  spoke_names(slice(study$seq_data, 3:4), hjust = 1) +
+  spoke_names(c(1, 2, 4), 5) +
+  spoke_names(3, 11) +
   scale_seq_continuous(guide = "none") +
-  layout_sequences(inner_radius = 0.26, orientation = study$orientation) +
+  layout_sequences(inner_radius = 0.16, orientation = study$orientation) +
   coord_spokes(start_angle = 45, fit = "labels") +
+  theme(plot.title = element_text(hjust = 1), plot.subtitle = element_text(hjust = 1)) +
   labs(title = "C  |  Radial", subtitle = "Shared intervals; A / D")
 
 # @section detail
@@ -114,11 +115,11 @@ cells <- study$base_cells
 
 areas <- tribble(
   ~panel,     ~xmin, ~xmax, ~ymin, ~ymax,
-  "chord",    0.01,  0.46,  0.62,  0.99,
-  "sankey",   0.465, 0.99,  0.697, 0.99,
-  "radial",   0.01,  0.46,  0.20,  0.60,
-  "center",   0.465, 0.99,  0.405, 0.69,
-  "zoom",     0.48,  0.99,  0.17,  0.395,
+  "chord",    0.01,  0.405, 0.589, 0.99,
+  "sankey",   0.41,  0.99,  0.70,  0.99,
+  "radial",   0.01,  0.405, 0.154, 0.58,
+  "center",   0.41,  0.99,  0.405, 0.69,
+  "zoom",     0.43,  0.99,  0.17,  0.395,
   "bases",    0.025, 0.98,  0.005, 0.126
 )
 # @section connections
@@ -131,16 +132,21 @@ connections <- bind_rows(
 # @step panel-pairs data count(connections, panel_path, panel_path2)
 # @section sankey
 sankey <- overview +
-  geom_seq_label(aes(label = seq_id), size = 2.9,
-    label_layout = layout_label_fixed(orientation = "horizontal", offset = 3.7)) +
+  # Put the two sets of names outside the ribbon channel.
+  lapply(c("left", "right"), function(column) {
+    rows <- study$seq_data |> mutate(instance_id = paste(column, seq_id, sep = ":"))
+    geom_seq_label(aes(label = seq_id), data = rows, size = 3.1,
+      label_layout = layout_label_fixed(orientation = "horizontal",
+        side = if (column == "left") "positive" else "negative", offset = 6))
+  }) +
   scale_seq_continuous(guide = "none") +
-  layout_sequences(column_gap = 32, row_gap = 8, orientation = study$orientation) +
+  layout_sequences(column_gap = 44, row_gap = 5, orientation = study$orientation) +
   coord_sankey(axis = "x", fit = "labels", clip = "off") +
   labs(title = "B  |  Horizontal Sankey", subtitle = "Query and subject copies of the four genomes")
 
 # @section drawing
-linear <- overview + seq_names + overview_axis +
-  layout_sequences(row_gap = 14, align = "center", orientation = study$orientation) +
+linear <- overview + seq_names() + overview_axis +
+  layout_sequences(row_gap = 18, align = "center", orientation = study$orientation) +
   coord_collinear(fit = "labels", clip = "off") +
   labs(title = "D  |  Collinear", subtitle = "Four full-length rows; two source windows enlarged in E")
 
@@ -150,7 +156,7 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
                         residue_size = 5.4, legend_title = "Correspondence") {
 # @section zoom
   zoom <- relationship_view(study$context_sequences, study$selected, detail_genes) +
-    seq_names +
+    seq_names(offset = 0) +
     detail_labels +
     layout_sequences(windows = windows, row_gap = zoom_gap, align = "center") +
     coord_collinear(ylim = c(-0.92, zoom_top), fit = "labels", clip = "off") +

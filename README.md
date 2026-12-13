@@ -10,7 +10,7 @@
 Draw sequence comparisons in R and follow a region from a whole genome down to its letters. ggchord places genes, alignment ribbons and quantitative tracks on sequence coordinates. You can follow the same interval in a chord diagram, on parallel rows or in a magnified detail.
 
 > [!IMPORTANT]
-> This checkout continues development on **v0.50.0-beta.2**, toward v0.50.0. `v0.50.0-beta.2` is the development label; R reports `0.49.9002` because the `Version` field in `DESCRIPTION` uses numeric components. That number sorts before `0.50.0` and does not identify an exact source revision. The v0.50.0 redesign is incompatible with v0.29.0 and earlier and does not provide compatibility wrappers or a deprecation period. If your scripts use the old API, pin the GitHub release **v0.29.0**. Use the documentation and example code from the same checkout as the package source. Some gallery figures still come from an earlier snapshot.
+> This checkout continues development on **v0.50.0-beta.2**, toward v0.50.0. `v0.50.0-beta.2` is the development label; R reports `0.49.9002` because the `Version` field in `DESCRIPTION` uses numeric components. That number sorts before `0.50.0` and does not identify an exact source revision. The v0.50.0 redesign is incompatible with v0.29.0 and earlier and does not provide compatibility wrappers or a deprecation period. If your scripts use the old API, pin the GitHub release **v0.29.0**. Use the documentation and example code from the same checkout as the package source.
 
 [Draw a first plot](#quick-start) · [Development tutorial](vignettes/ggchord_vignette.Rmd) · [Published website (separate snapshot)](https://dangjem.github.io/ggchord/)
 
@@ -19,7 +19,7 @@ Draw sequence comparisons in R and follow a region from a whole genome down to i
 
 | Module | Use it to | Views |
 | --- | --- | --- |
-| [I · Multi-sequence relationships](#multi-sequence) | Compare matched intervals and the order of genes across references. | Chord · Collinear · Radial · Sankey |
+| [I · Multi-sequence relationships](#multi-sequence) | Compare matched intervals and the order of genes across references. | Chord · Collinear · Spokes · Sankey |
 | [II · Single-sequence circular maps](#single-sequence) | Locate genes, primers and cuts around a single molecule. | Circular |
 | [III · Alignment dot plots](#alignment) | Read the position and direction of each local match on query and subject axes. | Dotplot |
 | [IV · Multi-view composition](#composition) | Connect an overview to a detail by its sequence and interval. | Fusion |
@@ -32,36 +32,36 @@ Draw sequence comparisons in R and follow a region from a whole genome down to i
 
 <table>
   <tr>
-    <td width="50%"><strong>Chord · relationships across four genomes</strong><br><a href="man/figures/showcasechord.png"><img src="man/figures/showcasechord.png" alt="Four-genome Chord flagship with labelled genes and alignment ribbons" width="460"></a><br>Compare four genome references with strand-aware gene arrows and ribbons coloured by reported alignment identity.</td>
-    <td width="50%"><strong>Collinear · order, orientation and cross-row links</strong><br><a href="man/figures/showcasecollinear.png"><img src="man/figures/showcasecollinear.png" alt="Four-genome Collinear flagship with strand-separated genes and cross-row ribbons" width="460"></a><br>Parallel rows share a base-pair scale. Trace a ribbon from one row to the next to compare the order of matching regions.</td>
+    <td width="50%"><strong>Chord · relationships across four genomes</strong><br><a href="man/figures/readme/showcasechord.png"><img src="man/figures/readme/showcasechord.png" alt="Four-genome Chord flagship with labelled genes and alignment ribbons" width="460"></a><br>Compare four genome references with strand-aware gene arrows and ribbons coloured by reported alignment identity.</td>
+    <td width="50%"><strong>Collinear · order, orientation and cross-row links</strong><br><a href="man/figures/readme/showcasecollinear.png"><img src="man/figures/readme/showcasecollinear.png" alt="Four-genome Collinear flagship with strand-separated genes and cross-row ribbons" width="460"></a><br>Parallel rows share a base-pair scale. Trace a ribbon from one row to the next to compare the order of matching regions.</td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="50%"><strong>Radial · synteny along radial spokes</strong><br><a href="man/figures/flagradial.png"><img src="man/figures/flagradial.png" alt="Radial flagship derived from the four-genome Chord example" width="460"></a><br>Each spoke carries one reference. Follow a ribbon between spokes to locate the corresponding intervals.</td>
-    <td width="50%"><strong>Sankey · source intervals across two mirrored columns</strong><br><a href="man/figures/flagsankey.png"><img src="man/figures/flagsankey.png" alt="Sankey flagship derived from the four-genome Collinear example" width="460"></a><br>Each reference appears once in the query column and once in the subject column. Ribbon colour shows the percentage of identical letters in the alignment.</td>
+    <td width="50%"><strong>Radial · synteny along radial spokes</strong><br><a href="man/figures/readme/flagradial.png"><img src="man/figures/readme/flagradial.png" alt="Radial flagship derived from the four-genome Chord example" width="460"></a><br>Each spoke carries one reference. Follow a ribbon between spokes to locate the corresponding intervals.</td>
+    <td width="50%"><strong>Sankey · source intervals across two mirrored columns</strong><br><a href="man/figures/readme/flagsankey.png"><img src="man/figures/readme/flagsankey.png" alt="Sankey flagship derived from the four-genome Collinear example" width="460"></a><br>Each reference appears once in the query column and once in the subject column. Ribbon colour shows the percentage of identical letters in the alignment.</td>
   </tr>
 </table>
 
 <a id="single-sequence"></a>
 ### II · Single-sequence circular maps
 
-<a href="man/figures/showcaseplasmid.png"><img src="man/figures/showcaseplasmid.png" alt="pETDuet-1 circular map with features, primers and cut-site labels" width="460"></a>
+<a href="man/figures/readme/completeduet.png"><img src="man/figures/readme/completeduet.png" alt="pETDuet-1 circular map with features, primers and cut-site labels" width="460"></a>
 
-On the pETDuet-1 map, a purple leader points to a primer arrow. A grey leader meets the outer edge of the backbone at a cut boundary. The two ATG annotations are 3 bp arrows. This dense view uses 139 enzyme observations. The [handbook figure](man/figures/completeduet.png) shows the same plasmid with 58 observations at a smaller size.
+The pETDuet-1 map draws genes, primer arrows and restriction-site labels around one reference. The figure uses 58 enzyme observations and groups labels that share a cut boundary.
 
 <a id="alignment"></a>
 ### III · Alignment dot plots
 
-<a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="Four-by-four matrix of exact word matches and observed alignments for the same four sequences" width="460"></a>
+<a href="man/figures/readme/flagdotplot.png"><img src="man/figures/readme/flagdotplot.png" alt="Four-by-four matrix of exact word matches and observed alignments for the same four sequences" width="460"></a>
 
 The 16 comparisons between four references count all 952,368 forward nine-letter word-start pairs in 1 kb × 1 kb bins. Darker blue-green points mark denser bins. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length.
 
 <a id="composition"></a>
 ### IV · Multi-view composition
 
-<a href="man/figures/flagfusion.png"><img src="man/figures/flagfusion.png" alt="Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS" width="460"></a>
+<a href="man/figures/readme/flagfusion.png"><img src="man/figures/readme/flagfusion.png" alt="Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS" width="460"></a>
 
 Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp).
 
@@ -101,7 +101,7 @@ comparison <- ggchord(reference) +
 comparison
 ```
 
-<a href="man/figures/readme-first-plot.png"><img src="man/figures/readme-first-plot.png" alt="Arrows labelled A and B form two arcs. One ribbon joins positions 20–40 on A to 30–50 on B." width="540"></a>
+<a href="man/figures/readme/readme-first-plot.png"><img src="man/figures/readme/readme-first-plot.png" alt="Arrows labelled A and B form two arcs. One ribbon joins positions 20–40 on A to 30–50 on B." width="540"></a>
 
 Follow the ribbon to the scale on each arrow. To see the same intervals on parallel rows, replace `coord_chord()` in the example with `coord_collinear()`.
 

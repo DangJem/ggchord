@@ -1,5 +1,5 @@
 {
-  "source_sha256": "2475fc50934b4e2e2e9e6a46bab8bd703576b6e142d1476c0e876d549b22562f",
+  "source_sha256": "07345d172eda030c888104e333e54494890a669ee97258b694f84c4aa258fd32",
   "blocks": {
     "0": {
       "source_sha256": "cfad7b031c1165085c288b492439db01ab513ddbe51d3b1e46473e70d7250249",
@@ -37,21 +37,26 @@
       "translation": "先画连带，再画序列方向箭头。连带填色映射一致性百分比。基因层名为 `genes`，可以单独按链向填色，并按特征 ID 绑定名称。两条参考各自的前两个标签锚点相邻，代码让起点在前的名称向左伸展，后一个向右伸展。\n"
     },
     "11": {
+      "source_sha256": "7b503c0c631179e008bd594452d4286a64603addf26dd344bd2afd6a559dd64c",
+      "status": "reviewed",
+      "translation": "示例拉开了注释与骨架之间的距离，增加文字四周的间距，并把长名称换行。折线引导线从文字可见的一侧接近，不再把拐点放进文字区域。\n"
+    },
+    "12": {
       "source_sha256": "9639db52cfbda91a33d4be561dc87448af4a7432950d880fb902b0060abd2771",
       "status": "reviewed",
       "translation": "核对选出的四个锚点。在这两条参考序列上，较早的名字都向左排，下一个向右排；引线仍归属于各自的 CDS。\n"
     },
-    "14": {
+    "15": {
       "source_sha256": "1b4eed0a9cf3af394929c5a01ac44dbf1dcb156bb609fab1a34b0e79dd3f253d",
       "status": "reviewed",
       "translation": "在成图中，MT108731.1 上 26,298–51,139 bp 的带端连接到 MT118296.1 上的 7,121–31,959 bp。按一致性图例读带的填色，再按链向图例读旁边的 CDS 箭头。\n"
     },
-    "15": {
+    "16": {
       "source_sha256": "897797046f8a5092254703dad00353c7c4474722fa95ccd5e6fe6558cc7c8f40",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#map}\n"
     },
-    "16": {
+    "17": {
       "source_sha256": "7a0bfc023a016fb45cd490957ed5e592b4f5541556e02702aa1f9da380471816",
       "status": "reviewed",
       "translation": "在已安装 ggchord v0.50.0-beta.2 的新 R 会话中运行以下完整代码。下图使用 12 × 10 英寸画布、144 dpi。\n"

@@ -7,7 +7,10 @@ library(scales)
 comparison <- flagship_comparison_example$radial
 # Stable entity keys let the selected names follow their own CDS arrows.
 genes <- comparison$features |>
-  mutate(feature_id = paste(seq_id, start, end, strand, sep = "/"))
+  mutate(feature_id = paste(seq_id, start, end, strand, sep = "/"),
+    label = mapply(function(x, width) {
+      paste(strwrap(x, width = width), collapse = "\n")
+    }, anno, if_else(seq_id == "OQ646790.1", 15, 19)))
 # @section palette
 sequence_colours <- c(
   "MT108731.1" = "#E64B35", "MT118296.1" = "#233E4A",
@@ -25,12 +28,14 @@ relationships <- comparison$links |>
 # Sequence names sit beyond the spoke tips, facing the nearest plot margin.
 spoke_angles <- (45 - (seq_along(spokes) - 1) * 360 / length(spokes)) * pi / 180
 spokes_on_left <- cos(spoke_angles) < 0
-spoke_labels <- function(size, along = 0) {
-  lapply(c("left", "right"), function(side) {
-    indices <- spokes_on_left == (side == "left")
+spoke_labels <- function(size, along = 0, normal = character()) {
+  groups <- split(seq_along(spokes), interaction(spokes_on_left, spokes %in% normal, drop = TRUE))
+  lapply(groups, function(indices) {
+    orientation <- if (spokes[indices[1]] %in% normal) "normal" else "horizontal"
     geom_seq_label(aes(label = seq_id), data = comparison$seq_data[indices, ],
-      anchor = "end", hjust = if (side == "left") 1.08 else -0.08, size = size,
-      label_layout = layout_label_fixed(orientation = "horizontal", along = along, offset = 1))
+      anchor = "end", leader = "none",
+      hjust = if (spokes_on_left[indices[1]]) 1.08 else -0.08, size = size,
+      label_layout = layout_label_fixed(orientation = orientation, along = along, offset = 1))
   })
 }
 overview <- ggchord(comparison$seq_data) +
@@ -52,7 +57,7 @@ overview <- ggchord(comparison$seq_data) +
   scale_for(scale_fill_manual(name = "Strand", values = strand_colours,
     breaks = c("+", "-"),
     guide = guide_legend(nrow = 1, order = 1)), layers = "genes") +
-  layout_sequences(orientation = comparison$orientation, inner_radius = 0.19) +
+  layout_sequences(orientation = comparison$orientation, inner_radius = 0.27) +
   coord_spokes(start_angle = 45, fit = "labels", clip = "off") +
   theme_ggchord_publication(base_size = 11) +
   theme(plot.background = element_rect(fill = "#FFFCF5", colour = NA),
@@ -61,27 +66,39 @@ overview <- ggchord(comparison$seq_data) +
     legend.title = element_text(size = 11.5, face = "bold"),
     legend.text = element_text(size = 10.5), legend.spacing.y = unit(1.7, "mm"),
     plot.title = element_text(face = "bold", size = 18),
+    plot.subtitle = element_text(hjust = 0.5),
     plot.margin = margin(10, 14, 10, 14))
 
-# Alternate CDS names across a spoke, then align the nearer text edge with its leader.
+# Editorial offsets for this 12 x 10.5 in figure: (right, up) in mm from each
+# CDS, in ascending source order. These are not changes to genomic positions.
+# Convert each pair to along-spoke and normal distances for the label layout.
+placements <- list(
+  "MT108731.1" = rbind(c(-13, 7), c(-11, 15), c(-18, 24), c(-6, 12)),
+  "MT118296.1" = rbind(c(-12, 9), c(-10, 21), c(-11, 39), c(-15, 65)),
+  "OQ646790.1" = rbind(c(1, 21), c(-2, 18), c(-16, 15), c(-37, 0), c(-42, -6)),
+  "OR222515.1" = rbind(c(9, 7), c(9, 10), c(19, 21), c(9, 27), c(4, 33), c(-10, -7), c(8, 7))
+)
 gene_names <- genes |>
   arrange(seq_id, start) |>
   group_by(seq_id) |>
-  mutate(side = if_else(row_number() %% 2L == 1L, "negative", "positive")) |>
-  ungroup() |>
-  mutate(normal_x = -sin(spoke_angles[match(seq_id, spokes)]),
-    read_left = if_else(side == "positive", normal_x < 0, normal_x > 0)) |>
-  group_by(side, read_left) |>
-  group_map(function(records, placement) {
-    geom_gene_label(aes(label = anno), data = records, anchor_layer = "genes",
-      hjust = as.integer(placement$read_left), size = 3.2,
-      segment_colour = "#767A73", segment_linewidth = 0.22,
-      label_layout = layout_label_repel(arrangement = "local", orientation = "horizontal",
-        side = placement$side, offset = 4, padding = 1,
-        fit = "wrap_shrink", min_size = 2.55, wrap = 22, max_lines = 3))
-  })
+  group_map(function(records, key) {
+    a <- spoke_angles[match(key$seq_id, spokes)]
+    xy <- placements[[key$seq_id]]
+    stopifnot(nrow(records) == nrow(xy))
+    lapply(seq_len(nrow(records)), function(i) {
+      along <- sum(xy[i, ] * c(cos(a), sin(a)))
+      offset <- sum(xy[i, ] * c(-sin(a), cos(a)))
+      geom_gene_label(aes(label = label), data = records[i, ], anchor_layer = "genes",
+        hjust = as.integer(xy[i, 1] < 0), size = 3.4,
+        leader = "elbow", segment_linetype = "auto",
+        segment_colour = "#666D64", segment_linewidth = 0.23,
+        label_layout = layout_label_fixed(orientation = "horizontal",
+          side = if (offset < 0) "negative" else "positive", offset = abs(offset), along = along))
+    })
+  }, .keep = TRUE)
 overview + gene_names +
-  spoke_labels(size = 3.7, along = 6.5) +
+  spoke_labels(size = 3.7, normal = "MT118296.1", along = c(
+    "MT108731.1" = 7, "MT118296.1" = 9.5, "OQ646790.1" = 12, "OR222515.1" = 7)) +
   scale_seq_continuous(name = NULL, minor_breaks = NULL,
     labels = label_comma()) +
   guides(fill = guide_coloursteps(direction = "horizontal", even.steps = FALSE,

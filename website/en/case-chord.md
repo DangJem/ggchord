@@ -20,6 +20,8 @@ The plot draws ribbons before sequence arrows. Ribbon fill maps to percent ident
 
 {{snippet:case-chord:labels}}
 
+The example uses more space between the annotations and the backbone, slightly wider text clearance and shorter lines of text. Elbow leaders approach the nearest visible side of the text instead of turning inside it.
+
 Check the four selected anchors. On each of these references the earlier label extends left and the next extends right. The leader still ends at its own CDS.
 
 {{step:case-chord:anchors}}

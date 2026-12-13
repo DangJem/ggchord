@@ -10,7 +10,7 @@
 用 R 比较序列，从基因组总览一直读到局部的碱基。ggchord 按序列位置绘制基因、比对连带和定量轨道。同一段区间可以在弦图、平行排列的序列或放大的局部图中找到。
 
 > [!IMPORTANT]
-> 当前源码在 **v0.50.0-beta.2** 开发分支上继续完善，目标正式版为 v0.50.0。`v0.50.0-beta.2` 是开发标签；R 显示的是 `DESCRIPTION` 的 `Version` 字段，使用数字版本 `0.49.9002`。它排在 `0.50.0` 之前，但不能唯一标识某个源码修订。v0.50.0 重构与 v0.29.0 及以前版本不兼容，不提供兼容层或弃用过渡期。如果现有脚本仍使用旧 API，请固定使用 GitHub 发布版 **v0.29.0**。试用开发版时，请配套使用同一份源码、文档和示例。图集中部分图片仍来自较早的快照。
+> 当前源码在 **v0.50.0-beta.2** 开发分支上继续完善，目标正式版为 v0.50.0。`v0.50.0-beta.2` 是开发标签；R 显示的是 `DESCRIPTION` 的 `Version` 字段，使用数字版本 `0.49.9002`。它排在 `0.50.0` 之前，但不能唯一标识某个源码修订。v0.50.0 重构与 v0.29.0 及以前版本不兼容，不提供兼容层或弃用过渡期。如果现有脚本仍使用旧 API，请固定使用 GitHub 发布版 **v0.29.0**。试用开发版时，请配套使用同一份源码、文档和示例。
 
 [绘制第一张图](#quick-start) · [开发版教程](vignettes/ggchord_guide_hans.Rmd) · [已发布网站（独立快照）](https://dangjem.github.io/ggchord/)
 
@@ -19,7 +19,7 @@
 
 | 模块 | 主要用途 | 视图 |
 | --- | --- | --- |
-| [I · 多序列关系](#multi-sequence) | 比较不同参考序列上的匹配区间与基因顺序。 | Chord · Collinear · Radial · Sankey |
+| [I · 多序列关系](#multi-sequence) | 比较不同参考序列上的匹配区间与基因顺序。 | Chord · Collinear · Spokes · Sankey |
 | [II · 单序列圆图](#single-sequence) | 沿一个分子的圆周查找基因、引物和切口。 | Circular |
 | [III · 序列点阵图](#alignment) | 在查询轴和目标轴上查看局部匹配的位置与方向。 | Dotplot |
 | [IV · 多视图组合](#composition) | 按序列名和区间，将总览与局部详图相连。 | Fusion |
@@ -32,36 +32,36 @@
 
 <table>
   <tr>
-    <td width="50%"><strong>Chord · 四条基因组的关系总览</strong><br><a href="man/figures/showcasechord.png"><img src="man/figures/showcasechord.png" alt="四条基因组的弦图旗舰：基因标签与比对连接带" width="460"></a><br>比较四条基因组参考。基因箭头显示链向，连带按原始比对一致性着色。</td>
-    <td width="50%"><strong>Collinear · 顺序、方向与跨行连接</strong><br><a href="man/figures/showcasecollinear.png"><img src="man/figures/showcasecollinear.png" alt="四条基因组的共线性旗舰：分链基因与跨行连接带" width="460"></a><br>平行排列的序列共用碱基对标尺。顺着连带从一行读到下一行，可以比较匹配区段的先后顺序。</td>
+    <td width="50%"><strong>Chord · 四条基因组的关系总览</strong><br><a href="man/figures/readme/showcasechord.png"><img src="man/figures/readme/showcasechord.png" alt="四条基因组的弦图旗舰：基因标签与比对连接带" width="460"></a><br>比较四条基因组参考。基因箭头显示链向，连带按原始比对一致性着色。</td>
+    <td width="50%"><strong>Collinear · 顺序、方向与跨行连接</strong><br><a href="man/figures/readme/showcasecollinear.png"><img src="man/figures/readme/showcasecollinear.png" alt="四条基因组的共线性旗舰：分链基因与跨行连接带" width="460"></a><br>平行排列的序列共用碱基对标尺。顺着连带从一行读到下一行，可以比较匹配区段的先后顺序。</td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="50%"><strong>Radial · 径向辐条上的共线性</strong><br><a href="man/figures/flagradial.png"><img src="man/figures/flagradial.png" alt="从四基因组弦图派生的 Radial 旗舰" width="460"></a><br>每根辐条承载一条参考序列。沿连带从一根辐条读到另一根，可以找到对应的区间。</td>
-    <td width="50%"><strong>Sankey · 镜像双列中的来源区间</strong><br><a href="man/figures/flagsankey.png"><img src="man/figures/flagsankey.png" alt="从四基因组共线性图派生的 Sankey 旗舰" width="460"></a><br>每条参考在查询列和目标列各出现一次。连带的颜色表示比对中相同字母的百分比。</td>
+    <td width="50%"><strong>Radial · 径向辐条上的共线性</strong><br><a href="man/figures/readme/flagradial.png"><img src="man/figures/readme/flagradial.png" alt="从四基因组弦图派生的 Radial 旗舰" width="460"></a><br>每根辐条承载一条参考序列。沿连带从一根辐条读到另一根，可以找到对应的区间。</td>
+    <td width="50%"><strong>Sankey · 镜像双列中的来源区间</strong><br><a href="man/figures/readme/flagsankey.png"><img src="man/figures/readme/flagsankey.png" alt="从四基因组共线性图派生的 Sankey 旗舰" width="460"></a><br>每条参考在查询列和目标列各出现一次。连带的颜色表示比对中相同字母的百分比。</td>
   </tr>
 </table>
 
 <a id="single-sequence"></a>
 ### II · 单序列圆图
 
-<a href="man/figures/showcaseplasmid.png"><img src="man/figures/showcaseplasmid.png" alt="pETDuet-1 圆图，含特征、引物和酶切位点标签" width="460"></a>
+<a href="man/figures/readme/completeduet.png"><img src="man/figures/readme/completeduet.png" alt="pETDuet-1 圆图，含特征、引物和酶切位点标签" width="460"></a>
 
-在 pETDuet-1 圆图上，紫色引线指向引物箭头，灰色引线与骨架外缘相接的位置就是切口边界。图中的两条 ATG 注释均为 3 bp 的短箭头。这张密集图使用 139 条酶观测。[手册中的圆图](man/figures/completeduet.png)选用其中 58 条，以较小画幅展示同一质粒。
+pETDuet-1 圆图沿同一条参考绘制基因、引物箭头与酶切位点标签。图中使用 58 条酶切观测，同一切口的标签合并显示。
 
 <a id="alignment"></a>
 ### III · 序列点阵图
 
-<a href="man/figures/flagdotplot.png"><img src="man/figures/flagdotplot.png" alt="相同四条参考序列的短词匹配点与局部比对线段组成的四乘四矩阵" width="460"></a>
+<a href="man/figures/readme/flagdotplot.png"><img src="man/figures/readme/flagdotplot.png" alt="相同四条参考序列的短词匹配点与局部比对线段组成的四乘四矩阵" width="460"></a>
 
 四条参考序列的 16 种比较将全部 952,368 对正向九字母短词起点按 1 kb × 1 kb 分箱计数。青绿色点越深，该分箱的起点对越多。78 条已报告局部比对的阶梯色条表示一致性，线宽表示长度。
 
 <a id="composition"></a>
 ### IV · 多视图组合
 
-<a href="man/figures/flagfusion.png"><img src="man/figures/flagfusion.png" alt="六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基" width="460"></a>
+<a href="man/figures/readme/flagfusion.png"><img src="man/figures/readme/flagfusion.png" alt="六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基" width="460"></a>
 
 先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。
 
@@ -101,7 +101,7 @@ comparison <- ggchord(reference) +
 comparison
 ```
 
-<a href="man/figures/readme-first-plot.png"><img src="man/figures/readme-first-plot.png" alt="A、B 两支序列箭头围成两段圆弧，一条连带把 A 的第 20–40 位与 B 的第 30–50 位相连。" width="540"></a>
+<a href="man/figures/readme/readme-first-plot.png"><img src="man/figures/readme/readme-first-plot.png" alt="A、B 两支序列箭头围成两段圆弧，一条连带把 A 的第 20–40 位与 B 的第 30–50 位相连。" width="540"></a>
 
 沿连带看两支箭头上的刻度，就能找到表中记录的两段位置。把代码中的 `coord_chord()` 换成 `coord_collinear()`，即可把同一对区间排成平行行来比较。
 

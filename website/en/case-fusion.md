@@ -34,4 +34,6 @@ Find MT118296.1 and OQ646790.1 in D. E enlarges 7,122–11,192 bp on the first r
 
 Run the complete code in a fresh R session with ggchord v0.50.0-beta.2. The figure shown below uses a 16 × 14 in canvas at 120 dpi.
 
+The layout gives each panel room in a different way. A uses more of its allocated width, the paired rows in B label outward, the names in C sit away from the outer arcs, and D spreads its rulers farther apart. The overview was rearranged without changing the links or source intervals leading into E and F.
+
 {{example:case-fusion}}

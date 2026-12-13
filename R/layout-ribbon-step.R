@@ -294,10 +294,11 @@ ggchord_layout_ribbon_step <- function(
       q_gap_vals <- rep(ribbon_q_gap, times = polygon_sizes)
       s_gap_vals <- rep(ribbon_s_gap, times = polygon_sizes)
 
+      if (front_fallbacks > 0L) warning(sprintf(
+        "Smooth avoidance used uniform fallback at %d endpoint(s) with reversed or crossing fronts",
+        front_fallbacks), call. = FALSE)
       if (ribbon_color_scheme == "identity_pct") {
-        if (front_fallbacks > 0L) warning(sprintf("Smooth avoidance used uniform fallback at %d endpoint(s)",
-    front_fallbacks), call. = FALSE)
-    ribbon_polys <- data.frame(
+        ribbon_polys <- data.frame(
           x = m[, 1], y = m[, 2],
           identity_pct = rep(ribbon_pident, times = polygon_sizes),
           group = group_vals,

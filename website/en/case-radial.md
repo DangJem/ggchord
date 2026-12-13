@@ -12,6 +12,8 @@ Compare the two mappings in the ribbon layer. The body colour comes from identit
 
 {{snippet:case-radial:drawing}}
 
+The gene labels use explicit positions for this four-spoke example and export size. They occupy the open spaces between ribbon routes, with elbow leaders back to their original features. The border line type describes spoke adjacency; it does not indicate whether a ribbon avoided a feature.
+
 <a id="small-example"></a>
 
 ## Classify neighbours around the circle {#layers}

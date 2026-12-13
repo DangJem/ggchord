@@ -15,7 +15,7 @@
       717,
       657
     ],
-    "sha256": "44171c945755400ff9f3bc1349bd28b00776235cd782037a3565f22713b1341e"
+    "sha256": "fa43d0b11a0cc32bd0a51e1a436d00c2700097d728ea83985ede83efa50811a1"
   },
   {
     "id": "homecollinear",
@@ -33,7 +33,7 @@
       800,
       554
     ],
-    "sha256": "23265aedbabfeb86ed9d49387979d87ece1e3c6f34cf17cd7e74d27b0ffb67b9"
+    "sha256": "0fd016a0bcc3a75ec4d710b5f24dfac2dcfac4b608207cdcce476efaed69cf23"
   },
   {
     "id": "homeradial",
@@ -46,12 +46,12 @@
     "full": "flagradial",
     "source": "Current case-radial data and layers with the homepage label and framing settings in tools/home-previews.R.",
     "preview_box": [
-      44,
-      128,
-      733,
-      599
+      20,
+      103,
+      757,
+      632
     ],
-    "sha256": "edca90113b77196f56f2e6eee357efcd81031be28ddb3994a6875b0173c76032"
+    "sha256": "23b6529e6b4df6c118d6a3accdd78c3418616c2678e113c290d9bb532780ace3"
   },
   {
     "id": "homesankey",
@@ -69,7 +69,7 @@
       723,
       703
     ],
-    "sha256": "6dddbdab14b93eebc5e5a329a197a9fb374daa47f984163f203e0004a6023c3a"
+    "sha256": "b4b9259689c40508c59176538398255c081669a9590c5cefc7419f6780ddf45f"
   },
   {
     "id": "homecircular",
@@ -123,6 +123,6 @@
       1577,
       1592
     ],
-    "sha256": "919b57e45371bb07f2e2c1c3756e4b8c6d39e8a464a945e6ab361f0cd8d0ed24"
+    "sha256": "dfc01c2bb51333e57ff369748f7917b2af87f86b9761ad00cb9c91f75a88e210"
   }
 ]

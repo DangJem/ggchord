@@ -103,5 +103,11 @@
   "Use an input-row key to bind grouped labels when the file has no IDs.": "文件缺少标识时，使用输入行号绑定分组标签。",
   "Group the labels at shared cut boundaries, retaining the member site IDs.": "将切割边界相同的标签分组，同时保留各成员位点的标识。",
   "The first two Opuntia records in the bundled Biopython alignment.": "随包 Biopython 比对中的前两条仙人掌属序列。",
-  "Label the longest visible CDS on each row and the CDS enlarged in F.": "标注每行可见跨度最长的 CDS，以及面板 F 放大的那条 CDS。"
+  "Label the longest visible CDS on each row and the CDS enlarged in F.": "标注每行可见跨度最长的 CDS，以及面板 F 放大的那条 CDS。",
+  "Orient the remaining text away from the left and right arcs.": "其余文字朝左右两段弧线的外侧排列。",
+  "Editorial offsets for this 12 x 10.5 in figure: (right, up) in mm from each": "这张 12 × 10.5 英寸图使用手工调整的偏移量：相对各 CDS 向右、向上偏移的毫米数，",
+  "CDS, in ascending source order. These are not changes to genomic positions.": "按 CDS 在来源序列中的位置升序排列。原始基因组坐标不变。",
+  "Convert each pair to along-spoke and normal distances for the label layout.": "把每对偏移量分别投影到辐条方向和法线方向，用于定位标签。",
+  "The third tip sits just inside a long ribbon. Label it beyond the arc.": "第三根辐条的尖端紧靠一条长连带的内侧。把名称放到弧线外。",
+  "Put the two sets of names outside the ribbon channel.": "把两组名称分别放在连带通道外侧。"
 }

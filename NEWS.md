@@ -20,6 +20,9 @@
 - Report the measured residual after an accelerated circular-layout refinement.
   Tight circular annotation layouts report the placement failure without an
   unrelated empty-matrix warning.
+- Approach feature-label boxes from a visible edge when using elbow leaders.
+  Refine smooth ribbon clearance with local contour heights and a shared
+  obstacle envelope instead of stacking broad transitions.
 - Keep layout inference in `suggest_sequence_layout()`. Collinear builds
   use the chosen display orientation and skip the extra pass over links.
 - Paired feature relationships and CDS projections use `feature_id` and

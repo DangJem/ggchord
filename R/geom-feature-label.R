@@ -698,10 +698,26 @@ ggchord_feature_label_position <- function(source, lengths, anchor, strand) {
 
 ggchord_domain_leader_route <- function(attachment, box, units, elbow, shrink = .03 * units) {
   if (!elbow) return(ggchord_inner_label_leader(attachment, box, units, shrink = shrink))
-  corner <- (attachment$anchor_x + attachment$text_x) / 2
-  first <- data.frame(x0 = attachment$anchor_x, y0 = attachment$anchor_y,
-    x1 = corner, y1 = attachment$text_y)
-  attachment$anchor_x <- corner
-  attachment$anchor_y <- attachment$text_y
-  rbind(first, ggchord_inner_label_leader(attachment, box, units, shrink = shrink))
+  # The text origin need not be the centre of the painted label. A bend
+  # halfway to that origin can already cross the text, before the terminal
+  # segment is clipped. Approach a visible face of the padded envelope.
+  anchor <- c(attachment$anchor_x, attachment$anchor_y)
+  lower <- c(min(box$xmin), min(box$ymin))
+  upper <- c(max(box$xmax), max(box$ymax))
+  gap <- pmax(lower - anchor, anchor - upper)
+  if (all(gap <= 0)) {
+    # Within a rotated envelope, clip to the actual oriented glyphs.
+    return(ggchord_inner_label_leader(attachment, box, units, shrink = 0))
+  }
+  axis <- if (gap[1L] > 0) 1L else 2L
+  bend <- (lower + upper) / 2
+  sign <- if (anchor[axis] < lower[axis]) -1 else 1
+  edge <- if (sign < 0) lower[axis] else upper[axis]
+  bend[axis] <- edge + sign * min(gap[axis] / 2, .15 * units)
+  first <- data.frame(x0 = anchor[1L], y0 = anchor[2L], x1 = bend[1L], y1 = bend[2L])
+  attachment$anchor_x <- bend[1L]
+  attachment$anchor_y <- bend[2L]
+  attachment$text_x <- mean(c(lower[1L], upper[1L]))
+  attachment$text_y <- mean(c(lower[2L], upper[2L]))
+  rbind(first, ggchord_inner_label_leader(attachment, box, units, shrink = 0))
 }

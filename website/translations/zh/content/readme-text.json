@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b2fde094465bde65d5439f957cae89ae2d42ca579f930a82e413c5be9c66ae31",
+  "source_sha256": "581beb3d7e87bd762b4d7ba67c43d9eb48c427d1bae67f3318e591c89e695889",
   "strings": {
     "title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -122,9 +122,9 @@
       "translation": "四条基因组的共线性旗舰：分链基因与跨行连接带"
     },
     "circular-caption": {
-      "source_sha256": "41f5f6dfa2f632278d664014ddcfe6b94dc1d6cefa97f41931273f0ff3e4ac9f",
+      "source_sha256": "889ce2cc8df54f17796d09c309a72808fb2c64c0b43fe9ed834aa227c808664d",
       "status": "reviewed",
-      "translation": "在 pETDuet-1 圆图上，紫色引线指向引物箭头，灰色引线与骨架外缘相接的位置就是切口边界。图中的两条 ATG 注释均为 3 bp 的短箭头。这张密集图使用 139 条酶观测。[手册中的圆图](man/figures/completeduet.png)选用其中 58 条，以较小画幅展示同一质粒。"
+      "translation": "pETDuet-1 圆图沿同一条参考绘制基因、引物箭头与酶切位点标签。图中使用 58 条酶切观测，同一切口的标签合并显示。"
     },
     "circular-alt": {
       "source_sha256": "4c942ae361eeb9c365570cdcc09d9a702949d854f586dd193c7f2472906ea115",
@@ -247,9 +247,9 @@
       "translation": "向维护者取得完整开发源码。在含 `DESCRIPTION` 的目录启动 R，从该目录安装。公开仓库可能尚未包含这些改动。"
     },
     "development-status": {
-      "source_sha256": "2b9584b3a3f7b5ec9299b8786b5d415c8f267457aa18e25271de6c5068af07b1",
+      "source_sha256": "232a9b950712874c7eb6480baee82a5f3124bbcb731f6d87e0f7264de98a9569",
       "status": "reviewed",
-      "translation": "当前源码在 **v0.50.0-beta.2** 开发分支上继续完善，目标正式版为 v0.50.0。`v0.50.0-beta.2` 是开发标签；R 显示的是 `DESCRIPTION` 的 `Version` 字段，使用数字版本 `0.49.9002`。它排在 `0.50.0` 之前，但不能唯一标识某个源码修订。v0.50.0 重构与 v0.29.0 及以前版本不兼容，不提供兼容层或弃用过渡期。如果现有脚本仍使用旧 API，请固定使用 GitHub 发布版 **v0.29.0**。试用开发版时，请配套使用同一份源码、文档和示例。图集中部分图片仍来自较早的快照。"
+      "translation": "当前源码在 **v0.50.0-beta.2** 开发分支上继续完善，目标正式版为 v0.50.0。`v0.50.0-beta.2` 是开发标签；R 显示的是 `DESCRIPTION` 的 `Version` 字段，使用数字版本 `0.49.9002`。它排在 `0.50.0` 之前，但不能唯一标识某个源码修订。v0.50.0 重构与 v0.29.0 及以前版本不兼容，不提供兼容层或弃用过渡期。如果现有脚本仍使用旧 API，请固定使用 GitHub 发布版 **v0.29.0**。试用开发版时，请配套使用同一份源码、文档和示例。"
     },
     "tutorial-path": {
       "source_sha256": "7e6f4823dc0b74cab367f8fce31577bd11e22fde392fb97f279d3dcd4126c3aa",

@@ -167,13 +167,16 @@ ggchord_ribbon_base_gap <- function(clearance, id, direction, normal_mm, gap_mm 
 # The outside of a disk swept along each outline segment. In the local
 # (distance, normal) frame, a segment of slope m reaches its highest offset
 # at the source station shifted by padding * m / sqrt(1 + m^2).
-ggchord_front_outline <- function(profile, direction, along, padding) {
+ggchord_front_outline <- function(profile, direction, along, padding, normal_mm) {
   stations <- profile[, "pos"]
   x <- (stations - stations[1L]) * along
   y <- if (direction > 0) profile[, "high"] else -profile[, "low"]
   slope <- diff(y) / diff(x)
   turn <- c(pi / 2, atan(slope), -pi / 2)
-  fractions <- seq(0, 1, length.out = 7L)
+  # Adaptive chord spacing; the caller compensates for the subdivision cap.
+  step <- 4 * asin(sqrt(.009 * normal_mm / (2 * padding)))
+  count <- max(6L, min(256L, ceiling(max(abs(diff(turn))) / step)))
+  fractions <- seq(0, 1, length.out = count + 1L)
   angles <- outer(turn[-length(turn)], 1 - fractions) + outer(turn[-1L], fractions)
   knots <- (x - padding * sin(angles)) / along + stations[1L]
   list(stations = stations, x = x, y = y, slope = slope,
@@ -209,11 +212,16 @@ ggchord_connection_front <- function(bounds, obstacles, direction, avoid,
   stroke <- obstacles$stroke_mm %||% rep(0, NROW(obstacles))
   stroke[!is.finite(stroke)] <- 0
   # Small extra margin bounds the error from connecting samples of a corner arc.
-  padding <- (gap_mm + stroke + .01) * normal_mm
+  # Bound subdivision even for very large gaps: if 256 chords per half
+  # turn would exceed the tolerance, circumscribe rather than cut the disk.
+  requested <- (gap_mm + stroke) * normal_mm
+  padding <- pmax(requested + .01 * normal_mm, requested / cos(pi / 512))
   height <- pmax(0, clearance + padding - base)
   along <- max(along_per_position, .Machine$double.eps)
-  transition <- (padding + pmin(2.4, pmax(.25, height / normal_mm)) *
-    (.45 + 1.1 * strength) * normal_mm) / along
+  # Bound the search by the tallest point. The actual tails below use
+  # each terminal height independently, not the height of the whole glyph.
+  reach <- .15 + 1.35 * strength
+  transition <- (padding + pmin(2.4 * normal_mm, height) * reach) / along
   ends <- range(bounds)
   keep <- which(clearance > 0 & height > 0 &
     obstacles$start - transition < ends[2L] & obstacles$end + transition > ends[1L])
@@ -223,42 +231,63 @@ ggchord_connection_front <- function(bounds, obstacles, direction, avoid,
     return(list(position = positions,
       gap = rep(max(base, clearance[active] + padding[active]), n)))
   }
-  ramps <- c(.25, .50, .75, 1)
-  points <- c(obstacles$start[keep], obstacles$end[keep],
-    as.vector(outer(obstacles$start[keep], ramps, function(x, y) x - transition[keep] * y)),
-    as.vector(outer(obstacles$end[keep], ramps, function(x, y) x + transition[keep] * y)))
   outlines <- lapply(keep, function(i) {
     profile <- obstacles$profile[[i]]
-    if (is.matrix(profile)) ggchord_front_outline(profile, direction, along, padding[i])
+    pad <- padding[i]
+    if (is.matrix(profile)) {
+      outline <- ggchord_front_outline(profile, direction, along, pad, normal_mm)
+      edges <- outline$stations[c(1L, length(outline$stations))]
+      top <- outline$y[c(1L, length(outline$y))]
+    } else {
+      # A point or a provider without a polygon has a flat cap.
+      edges <- c(obstacles$start[i], obstacles$end[i])
+      top <- rep(clearance[i], 2L)
+      step <- 4 * asin(sqrt(.009 * normal_mm / (2 * pad)))
+      count <- max(6L, min(128L, ceiling(pi / (2 * step))))
+      arc <- seq(0, pi / 2, length.out = count + 1L)
+      outline <- list(knots = as.vector(edges + outer(c(-1, 1), pad * sin(arc) / along)))
+    }
+    # Leave the swept disk tangentially at slope -m, then round the last
+    # third of the descent with a quadratic tangent to the baseline.
+    # This convex continuation never cuts the concave corner arc.
+    m <- (4 / 3) / reach * pmax(1, (top + pad - base) / (2.4 * normal_mm))
+    start <- pad * m / sqrt(1 + m^2)
+    h <- pmax(0, top - base + pad / sqrt(1 + m^2))
+    span <- (4 / 3) * h / m
+    ramps <- start + outer(span, c(0, seq(.5, 1, length.out = 7L)))
+    outline$knots <- c(outline$knots, edges, edges + c(-1, 1) * ramps / along)
+    outline$edges <- edges
+    outline$start <- start
+    outline$height <- h
+    outline$span <- span
+    outline
   })
-  points <- c(points, unlist(lapply(outlines, `[[`, "knots"), use.names = FALSE))
+  points <- unlist(lapply(outlines, `[[`, "knots"), use.names = FALSE)
   if (n > 1L) positions <- sort(unique(c(positions,
     points[points > ends[1L] & points < ends[2L]])), decreasing = diff(bounds) < 0)
   bump <- numeric(length(positions))
   for (j in seq_along(keep)) {
     i <- keep[j]
-    distance <- pmax(obstacles$start[i] - positions, positions - obstacles$end[i], 0)
-    at <- which(distance < transition[i])
-    if (!length(at)) next
-    drop <- distance[at] / transition[i]
-    weight <- 1 - drop^3 * (10 - 15 * drop + 6 * drop^2)
     outline <- outlines[[j]]
-    if (is.null(outline)) {
-      rise <- height[i] * weight
+    left <- outline$edges[1L] - positions
+    right <- positions - outline$edges[2L]
+    distance <- pmax(left, right, 0)
+    at <- which(distance <= transition[i])
+    if (!length(at)) next
+    d <- distance[at] * along
+    if (is.null(outline$slope)) {
+      peak <- ifelse(d <= padding[i],
+        clearance[i] + sqrt(pmax(0, padding[i]^2 - d^2)), -Inf)
     } else {
-      at_position <- positions[at]
-      peak <- ggchord_front_outline_at(outline, at_position, along, padding[i])
-      extension <- ifelse(at_position <= outline$stations[1L], outline$y[1L],
-        tail(outline$y, 1L)) + padding[i] - base
-      outside <- distance[at] > 0
-      rise <- pmax(0, peak - base, ifelse(outside, extension * weight, 0))
+      peak <- ggchord_front_outline_at(outline, positions[at], along, padding[i])
     }
-    # A compact smooth maximum rounds neighbouring turns while staying
-    # outside both envelopes. It contributes nothing off the obstacles.
-    previous <- bump[at]
-    width <- pmin((.08 + .24 * strength) * normal_mm, previous, rise)
-    blend <- pmax(0, width - abs(previous - rise))^2 / (4 * pmax(width, .Machine$double.eps))
-    bump[at] <- pmax(previous, rise) + blend
+    side <- ifelse(left[at] > 0, 1L, 2L)
+    u <- (d - outline$start[side]) / pmax(outline$span[side], .Machine$double.eps)
+    tail_height <- outline$height[side] * ifelse(u < 0, 0,
+      ifelse(u < .5, 1 - (4 / 3) * u, (4 / 3) * pmax(0, 1 - u)^2))
+    # Union, not incremental soft maxima: duplicates and row order cannot
+    # inflate the clearance. Interpolation across a valley rounds it locally.
+    bump[at] <- pmax(bump[at], peak - base, tail_height)
   }
   list(position = positions, gap = base + bump)
 }

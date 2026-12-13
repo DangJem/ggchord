@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ab443abd2cbd397ae3f83aa1c7c070b8d7713128c30cc3bf3f3e888b83883e3c",
+  "source_sha256": "37a7e1f5e20fd49bba6ef822996868a2e81e08625c4ca48329ee9ca3b6deee7e",
   "blocks": {
     "0": {
       "source_sha256": "fba6f464915ba34e5e4bf4d4cc3670ce7277f1777a2c3304d7608d79d3c14297",
@@ -55,6 +55,11 @@
       "source_sha256": "e9dbfd919bb60cc0a3bdde2a1e48627dd2491e5190cacd6c3bb8a52a2f26100d",
       "status": "reviewed",
       "translation": "在已安装 ggchord v0.50.0-beta.2 的新 R 会话中运行以下完整代码。下图使用 16 × 14 英寸画布、120 dpi。\n"
+    },
+    "18": {
+      "source_sha256": "8f1436455c8cdce32276be22e39bf6a8c183cda839f5863ca61122ce2891c3d2",
+      "status": "reviewed",
+      "translation": "各面板采用不同的调整：A 让弦图占用更多分配宽度；B 两排名称各向外侧排；C 把序列名称从外侧弧带移开；D 拉开四把尺子之间的行距。重排概览不改变通往 E、F 的连接或来源区间。\n"
     }
   }
 }
