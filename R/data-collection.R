@@ -94,6 +94,14 @@ ggchord_attach_data_report <- function(x, operation, inputs = NULL, lineage = NU
 #'   while `changes` describes the recorded operation. If a summary combines
 #'   records with source locations, inspect its `source_member_locations`
 #'   table to distinguish members with the same row number in different files.
+#'
+#'   For BLAST, PAF and BEDPE tables, `.source_input` indexes the files in
+#'   a single read. Pair `.source_token` with `.source_line` when combining
+#'   separate reads. The token identifies a local normalized path, not file
+#'   contents. Keep each original report to map
+#'   `metadata$ggchord_import$file_tokens` to `inputs`; binding tables can
+#'   discard their attributes. Set `source_file = TRUE` when paths are
+#'   needed in the rows.
 #' @export
 #' @examples
 #' links <- data.frame(
@@ -117,9 +125,7 @@ data_report <- function(x, sections = NULL) {
     report <- if (is.list(x) && !is.data.frame(x)) x$report else NULL
     if (is.null(report)) {
       lineage <- if (is.data.frame(x)) {
-        fields <- intersect(c(".source_file", ".source_input", "source_input", ".source_row", ".source_line",
-          ".source_record", ".source_feature", "source_rows", "source_row", "source_block",
-          "source_segment", "source_members", "source_member_locations"), names(x))
+        fields <- intersect(ggchord_output_schema$lineage, names(x))
         if (length(fields)) x[fields]
       }
       if (length(provenance)) {
@@ -145,8 +151,9 @@ data_report <- function(x, sections = NULL) {
     # describe the operation on the original input.
     result$lineage <- NULL
     if ("source_members" %in% names(x)) {
-      fields <- intersect(c("source_members", "source_member_locations", ".source_input", ".source_file", ".source_row",
-        ".source_line", ".source_record", "source_block", "source_segment"), names(x))
+      fields <- intersect(c("source_members", "source_member_locations", ".source_input",
+        ".source_file", ".source_token", ".source_row", ".source_line", ".source_record",
+        "source_block", "source_segment"), names(x))
       result$lineage <- data.frame(output_row = seq_len(nrow(x)), x[fields], check.names = FALSE)
     }
   }

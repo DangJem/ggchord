@@ -99,8 +99,8 @@
           "description": "Prepared cells from `as_ggchord_grid()` or `alignment_cells()`. This argument registers the sole Grid domain."
         }
       ],
-      "value": "An editable plot. A reference table starts a sequence plot; a compact alignment or its cell table starts a character grid registered to source positions.",
-      "details": "Prepare each observation table independently. `ggchord(ref)` starts with `coord_chord()`. To display characters, register a table with `ggchord(ref, grid = cells)` or `ggchord(grid = cells)` and add `geom_grid()`. The reference, if supplied, bounds the positions. A `sequence` column is not read. Compact alignments must be expanded with `alignment_cells()` before drawing. `scale_for()` targets named layers or tracks.",
+      "value": "An editable ggchord plot. Without `grid` the initial coordinate system is `coord_chord()`. A prepared cell table in `grid` selects `coord_grid()`. Both plots accept layers with `+`.",
+      "details": "Prepare each observation table independently. `ggchord(ref)` starts with `coord_chord()`. To display characters, register a table with `ggchord(ref, grid = cells)` or `ggchord(grid = cells)` and add `geom_grid()`. The reference, if supplied, bounds the positions. A `sequence` column is not read. Compact alignments must be expanded with `alignment_cells()` before drawing. `scale_for()` targets named layers or tracks.\n\nUse `ggplot2::add_gg(p, table)` to replace the plot-level reference or, on a Grid plot, the registered cell table. This leaves explicit layer tables and any separate Grid reference unchanged.",
       "errors": "Conflicting reference lengths, units or topology are errors. A graph without a complete reference cannot infer lengths from feature or link positions.",
       "roles": [],
       "example_setup": "Print the reference row, then pass that table to `ggchord()`. The sequence layer draws the backbone and the circular coordinate places the first and last positions next to each other."
@@ -1670,14 +1670,14 @@
         },
         {
           "format": "character(1) / NULL",
-          "description": "Required in a character grid. Specify `\"column\"` for original grid column IDs or `\"source\"` for original sequence positions. Leave NULL for sequence paths and Fusion."
+          "description": "In Grid, `\"source\"` uses original sequence positions and `\"column\"` uses original column IDs. Cross-row connections default to `\"source\"`. Leave `NULL` for sequence paths and Fusion. Set `space` explicitly for `route = \"arc\"`."
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use `seq_id/pos` and `seq_id2/pos2` for the endpoints. Curved and straight paths retain the exact point origins. A shared route uses a physical corridor and retains the source members.\n\nOn a curved collinear link that spans intervening rows, a positive bulge sets the outer clearance as a fraction of the longest visible backbone. A radial outer route clears intervening spoke tips.\n\nOn Fusion, supply an explicit relationship table. Optional q/s panel paths, instances, and named facet selectors must resolve each endpoint to one leaf. Use identity Stat and Position, and curve or straight routing. A link meets a registered Grid cell at the edge facing the other endpoint.\n\nIn `coord_grid()`, use `\"straight\"` or `\"curve\"` to join the facing edges of cells on different rows. Linked adjacent rows get a visible gap when needed. Supply `space = \"source\"` for original positions or `space = \"column\"` for original column IDs. Both endpoints must be visible in a single panel and the same wrapped block. Use identity Stat and Position. Use `route = \"arc\"` for a pair on one row. Both row IDs are required. Arcs can cross and each record draws a separate path.\n\nA shared corridor can join links with the same query origin and compatible styles without aggregating their source records. Circular maps use supported same-reference routes on their one sequence.\n\n| View | Point links | Interval ribbons |\n| --- | --- | --- |\n| Chord and Collinear | Curved, straight or shared routes | Curved, straight or shared routes. Use a curve to connect two intervals on the same Collinear row. |\n| Spokes and Sankey | Curved or straight routes | Curved or straight routes |\n| Character Grid | Straight or curved links between rows, or arcs within a row. Endpoints share one wrapped block. | Between two rows in the same wrapped block. Supply `space = \"source\"` or `\"column\"`. |\n| Fusion | Straight or curved route on the composition, with a unique panel or instance at each end | Straight or curved route on the composition, with two visible source intervals |\n| Dotplot | [geom_dotplot_point()](geom_dotplot_point.html) marks a pair of coordinates on its two axes. | [geom_dotplot_segment()](geom_dotplot_segment.html) represents a pair of alignment intervals on the two axes. |",
+      "details": "Use `seq_id/pos` and `seq_id2/pos2` for the endpoints. Curved and straight paths retain the exact point origins. A shared route uses a physical corridor and retains the source members.\n\nOn a curved collinear link that spans intervening rows, a positive bulge sets the outer clearance as a fraction of the longest visible backbone. A radial outer route clears intervening spoke tips.\n\nOn Fusion, supply an explicit relationship table. Optional q/s panel paths, instances, and named facet selectors must resolve each endpoint to one leaf. Use identity Stat and Position, and curve or straight routing. A link meets a registered Grid cell at the edge facing the other endpoint.\n\nIn `coord_grid()`, use `\"straight\"` or `\"curve\"` to join the facing edges of cells on different rows. Linked adjacent rows get a visible gap when needed. Supply `space = \"source\"` for original positions or `space = \"column\"` for original column IDs. Both endpoints must be visible in a single panel and the same wrapped block. Use identity Stat and Position. Use `route = \"arc\"` for a pair on one row. Specify `space` explicitly for an arc. `seq_id` and `seq_id2` identify sources. If a source appears in several rows, select the intended rows with `row_id` and `row_id2`. Arcs can cross and each record draws a separate path.\n\nA shared corridor can join links with the same query origin and compatible styles without aggregating their source records. Circular maps use supported same-reference routes on their one sequence.\n\n| View | Point links | Interval ribbons |\n| --- | --- | --- |\n| Chord and Collinear | Curved, straight or shared routes | Curved, straight or shared routes. Use a curve to connect two intervals on the same Collinear row. |\n| Spokes and Sankey | Curved or straight routes | Curved or straight routes |\n| Character Grid | Straight or curved links between rows, or arcs within a row. Endpoints share one wrapped block. | Between two rows in the same wrapped block. Use source positions by default, or `space = \"column\"` for column IDs. |\n| Fusion | Straight or curved route on the composition, with a unique panel or instance at each end | Straight or curved route on the composition, with two visible source intervals |\n| Dotplot | [geom_dotplot_point()](geom_dotplot_point.html) marks a pair of coordinates on its two axes. | [geom_dotplot_segment()](geom_dotplot_segment.html) represents a pair of alignment intervals on the two axes. |",
       "errors": "Interval-only input needs an explicit choice of representative point. Unknown references, invalid endpoints and unsupported route options are errors.\n\nGrid arcs cannot connect different rows or two visible endpoints in different wrapped blocks.\n\nA cross-row Grid link raises an error if an endpoint is missing, hidden by a row or column selection, clipped by coordinate limits, or in another wrapped block.",
       "roles": [
-        "Query and subject reference IDs. In Grid these are displayed row IDs, equal for an arc and distinct for a straight or curved route.",
+        "`seq_id` and `seq_id2` identify sources. If a source appears in several rows, select the intended rows with `row_id` and `row_id2`.",
         "One-based query and subject positions. In Grid, `space` defines how to read these positions.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Observation grouping within the reference and panel."
@@ -1758,15 +1758,15 @@
         },
         {
           "format": "character(1) / NULL",
-          "description": "In Grid, use `\"source\"` for original sequence positions or `\"column\"` for original grid column IDs. Leave NULL on reference paths and the Fusion root."
+          "description": "In Grid, `\"source\"` uses original sequence positions and `\"column\"` uses original column IDs. Cross-row connections default to `\"source\"`. Leave `NULL` for sequence paths and Fusion."
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use query and subject endpoints with explicit direction evidence. A one-residue interval has its full front. Self-links and nonadjacent links are preserved when supported. Endpoint fills, shared routes and optional tips are visual controls.\n\nOn a curved collinear link that spans intervening rows, a positive bulge sets the outer clearance as a fraction of the longest visible backbone. A radial outer route clears intervening spoke tips.\n\nRibbon clearance and obstacle avoidance adjust the drawn fronts while preserving the source intervals.\n\nOn Fusion, supply an explicit relationship table. Optional q/s panel paths, instances, and named facet selectors must resolve each endpoint to one leaf. Use identity Stat and Position, and curve or straight routing.\n\nIn one Grid panel, set `space` and identify two distinct displayed rows with `seq_id` and `seq_id2`. A front reaches the outer edges of the first and last cells, including interior alignment gaps. Both complete intervals must occupy consecutive columns in the same wrapped block. Displaying those columns in reverse order also works. Use identity Stat and Position and a straight or curved route. Grid reserves enough space for adjacent linked rows and uses the endpoint clearances from `gap`.\n\nIn Fusion, add the ribbon to the composition and use a Grid leaf with registered original positions. The complete source interval must resolve to one displayed row in one wrapped block. The front meets the facing edge of the cells and includes any interior alignment gaps.",
+      "details": "Use query and subject endpoints with explicit direction evidence. A one-residue interval has its full front. Self-links and nonadjacent links are preserved when supported. Endpoint fills, shared routes and optional tips are visual controls.\n\nOn a curved collinear link that spans intervening rows, a positive bulge sets the outer clearance as a fraction of the longest visible backbone. A radial outer route clears intervening spoke tips.\n\nRibbon clearance and obstacle avoidance adjust the drawn fronts while preserving the source intervals.\n\nOn Fusion, supply an explicit relationship table. Optional q/s panel paths, instances, and named facet selectors must resolve each endpoint to one leaf. Use identity Stat and Position, and curve or straight routing.\n\nWithin one Grid panel a ribbon joins two distinct rows. `seq_id` and `seq_id2` identify sources. If a source appears in several rows, select the intended rows with `row_id` and `row_id2`. A front reaches the outer edges of the first and last cells, including interior alignment gaps. Both complete intervals must occupy consecutive columns in the same wrapped block. Displaying those columns in reverse order also works. Use identity Stat and Position and a straight or curved route. Grid reserves enough space for adjacent linked rows and uses the endpoint clearances from `gap`.\n\nIn Fusion, add the ribbon to the composition and use a Grid leaf with registered original positions. The complete source interval must resolve to one displayed row in one wrapped block. The front meets the facing edge of the cells and includes any interior alignment gaps.",
       "errors": "Unknown references and invalid interval endpoints are rejected. Route controls and direction evidence must be compatible with the selected geometry.\n\nGrid reports an error when a row, an interval cell or its outer edge is hidden, or when an interval or a connection crosses a wrapped block. Grid routes accept no shared corridor, explicit bulge, obstacle avoidance or decorative tips.",
       "roles": [
         "Reference identities that locate source observations.",
-        "Direction evidence from the query and subject strands, or an explicit relative direction.",
+        "Where direction is needed, supply `strand` and `strand2` or relative evidence in the `direction` or `relative_strand` column of the input table. Do not redefine the evidence in `aes()`.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values.",
         "Fill at the two endpoint fronts.",
         "Observation grouping within the reference and panel."
@@ -1827,11 +1827,11 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "Use one observed HSP per row, with ascending, one-based integer endpoints within each reference. The segment slopes upward on two forward axes when the query and subject strands agree, and downward when they differ. An explicit `direction` can supply the relative orientation. Reversing one display axis flips the slope.\n\nThe layer accepts the identity Stat and identity Position. Missing or conflicting directions, invalid endpoints and aggregate envelopes raise an error. For a merged or bundled envelope, use `geom_link_ribbon()` on a sequence-path coordinate system.",
+      "details": "Use one observed HSP per row, with ascending, one-based integer endpoints within each reference. The segment slopes upward on two forward axes when the query and subject strands agree, and downward when they differ. Where direction is needed, supply `strand` and `strand2` or relative evidence in the `direction` or `relative_strand` column of the input table. Do not redefine the evidence in `aes()`. Reversing one display axis flips the slope.\n\nThe layer accepts the identity Stat and identity Position. Missing or conflicting directions, invalid endpoints and aggregate envelopes raise an error. For a merged or bundled envelope, use `geom_link_ribbon()` on a sequence-path coordinate system.",
       "errors": "Use a Dotplot with valid references on each axis. Source bounds and units must be compatible.",
       "roles": [
         "Reference identities that locate source observations.",
-        "Direction evidence from the query and subject strands, or an explicit relative direction.",
+        "Where direction is needed, supply `strand` and `strand2` or relative evidence in the `direction` or `relative_strand` column of the input table. Do not redefine the evidence in `aes()`.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
       ],
       "example_setup": "Each row draws one local alignment. Both query strands are positive; the subject strand changes, so the two segments slope in different directions."
@@ -2312,7 +2312,7 @@
         },
         {
           "format": "Position / character / NULL",
-          "description": "Native data adjustment such as `\"identity\"`, `\"stack\"` or `ggplot2::position_dodge(width = 10)`. Source x uses sequence units. Feature placement belongs on feature layers."
+          "description": "`NULL` chooses by geometry and statistic. Ordinary columns, counting bars and areas stack by default; other geometries default to `\"identity\"`. Coverage and full-band intervals require `\"identity\"`."
         },
         {
           "format": "character or NULL",
@@ -2617,8 +2617,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "Position / character / NULL",
+          "description": "`NULL` selects stacking except for `stat = \"coverage\"`, which requires `\"identity\"`."
         },
         {
           "format": "character or NULL",
@@ -2646,7 +2646,7 @@
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
-      "details": "The identity Stat uses supplied measurement heights. Stacking is the default position and can be explicitly changed. Width is in source units and the baseline uses the measurement unit.",
+      "details": "The identity Stat uses supplied measurement heights. Ordinary columns stack by default. Width is in source units and the baseline uses the measurement unit.",
       "errors": "A nonlinear scale requires a valid baseline and a compatible non-stacking Position.",
       "roles": [
         "Reference identity.",
@@ -2678,8 +2678,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "Position / character / NULL",
+          "description": "`NULL` selects stacking except for `stat = \"coverage\"`, which requires `\"identity\"`."
         },
         {
           "format": "character or NULL",
@@ -2739,8 +2739,8 @@
           "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
         },
         {
-          "format": "Position / character",
-          "description": "A compatible Position for placement of the layer geometry."
+          "format": "Position / character / NULL",
+          "description": "`NULL` selects stacking except for `stat = \"coverage\"`, which requires `\"identity\"`."
         },
         {
           "format": "character or NULL",
@@ -3049,19 +3049,19 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "Standard layer input. Supply seq_id and source positions through x/pos, or interval start/end. Map y/track_value for identity values. Start-stage expressions read the layer's source columns, including the original accession when `seq_id` is mapped. A zero-row input must still provide the columns used by these expressions."
+          "description": "Map groups and visual styles with `aes()`. Use `after_stat(coverage)` for the fraction covered or `after_stat(mean_depth)` to count repeated coverage."
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "Standard layer input. Supply seq_id and source positions through x/pos, or interval start/end. Map y/track_value for identity values. Start-stage expressions read the layer's source columns, including the original accession when `seq_id` is mapped. A zero-row input must still provide the columns used by these expressions."
+          "description": "Supply one interval per row with `seq_id`, `start` and `end`. Prepare these columns before drawing; `aes()` cannot rename them."
         },
         {
           "format": "compatible Geom",
-          "description": "Track geometry, e.g. `\"track_col\"`, `\"track_line\"`, or `\"track_tile\"` for a full-band interval coloured by a window statistic."
+          "description": "`stat_coverage(geom = \"track_interval\")` and `geom_track_interval(stat = \"coverage\")` fill the entire band without training a numerical Y scale. Use `aes(fill = after_stat(coverage))` for the colour. A `\"track_tile\"` has a numerical height instead."
         },
         {
-          "format": "Position name or object",
-          "description": "Native data adjustment such as `\"identity\"`, `\"stack\"` or `ggplot2::position_dodge(width = 10)`. Source x uses sequence units. Feature placement belongs on feature layers."
+          "format": "\"identity\" / identity Position",
+          "description": "`stat_coverage()` and `stat = \"coverage\"` use identity placement. Fractions for different groups may cover the same bases, so stacking would double count them. Compare groups in separate facets."
         },
         {
           "format": "positive integer source units / NULL",
@@ -3101,10 +3101,10 @@
         }
       ],
       "value": "A track layer. Exported statistics include `window_id`, local `window_start` and `window_end`, original `source_seq_id`, `source_start`, `source_end`, `seq_unit`, and the actual window length `denominator`. `covered` counts the interval union, `depth_sum` counts overlapping lengths with multiplicity, and `source_rows` indexes the layer source table. Dividing the two counts by `denominator` gives `coverage` and `mean_depth`. Windows without a hit in an observed group have zero counts.",
-      "details": "Supply closed source intervals and exactly one of a bin width or explicit windows. The union length gives covered bases. Summed intersections give depth. The window's actual length is the denominator.",
+      "details": "Supply closed source intervals and exactly one of a bin width or explicit windows. The union length gives covered bases. Summed intersections give depth. The window's actual length is the denominator.\n\n`stat_coverage()` and `stat = \"coverage\"` use identity placement. Fractions for different groups may cover the same bases, so stacking would double count them. Compare groups in separate facets. `stat_coverage(geom = \"track_interval\")` and `geom_track_interval(stat = \"coverage\")` fill the entire band without training a numerical Y scale. Use `aes(fill = after_stat(coverage))` for the colour. A `\"track_tile\"` has a numerical height instead.\n\nUngrouped coverage includes zero-valued windows for registered references without intervals. Grouped coverage includes only observed groups on each reference. A window without hits in an observed group has zero coverage.",
       "errors": "Invalid windows, unsupported geometry choices and incompatible units are rejected. An explicit clipping policy can trim supported out-of-range inputs.",
       "roles": [
-        "Reference identities that locate source observations.",
+        "Supply one interval per row with `seq_id`, `start` and `end`. Prepare these columns before drawing; `aes()` cannot rename them.",
         "Observation grouping within the reference and panel.",
         "Track measurement, including values supplied by a compatible Stat.",
         "Visual attributes supported by the selected mark. Map through a scale or set fixed values."
@@ -3732,7 +3732,7 @@
         }
       ],
       "value": "A report with section-level availability, operation, inputs, lineage, issues, changes and metadata.",
-      "details": "Inspect the source evidence, issues or transformation report available on a data object. A plain data frame can expose its explicit provenance columns in the lineage section. The available sections are `operation`, `inputs`, `lineage`, `issues`, `changes` and `metadata`.\n\nOn a filtered, deduplicated or summarized link table, lineage follows the current row order when the source member column is retained. The changes section describes the recorded operation. For summaries with source locations, `source_member_locations` identifies the file, line or other location for each member.",
+      "details": "Inspect the source evidence, issues or transformation report available on a data object. A plain data frame can expose its explicit provenance columns in the lineage section. The available sections are `operation`, `inputs`, `lineage`, `issues`, `changes` and `metadata`.\n\nOn a filtered, deduplicated or summarized link table, lineage follows the current row order when the source member column is retained. The changes section describes the recorded operation. For summaries with source locations, `source_member_locations` identifies the file, line or other location for each member.\n\nFor BLAST, PAF and BEDPE tables, `.source_input` indexes the files in a single read. Pair `.source_token` with `.source_line` when combining separate reads. The token identifies a normalized local path, not file contents. Keep each original report to map `metadata$ggchord_import$file_tokens` to `inputs`; binding tables can discard their attributes. Set `source_file = TRUE` when paths are needed in the rows.",
       "errors": "",
       "roles": [],
       "example_setup": "After filtering alignments at 95% identity, inspect which input rows contributed to the retained records."
@@ -5002,7 +5002,7 @@
         },
         {
           "format": "query table",
-          "description": "Query rows with source_seq_id/source_position, seq_id/pos, or x/y in normalised panel coordinates, according to from."
+          "description": "Use `source_seq_id` and `source_position` for a source query or `seq_id` and `pos` for a local query. A display query uses normalized panel coordinates `x` and `y`. For Dotplot, supply just the column selected by `axis`."
         },
         {
           "format": "\"source\" / \"local\" / \"display\"",
@@ -5042,7 +5042,7 @@
         }
       ],
       "value": "A correspondence table retaining all matching instances and recording reasons for unavailable positions.",
-      "details": "Choose source, local or display coordinates. Display queries use the target device dimensions or a measured layout. Each matching copy has an `instance_id`. Pass it unchanged to `instance` when selecting the same window or the same wrapped character row. An unavailable correspondence has a reason.",
+      "details": "Choose source, local or display coordinates. Display queries use the target device dimensions or a measured layout. Each matching copy has an `instance_id`. Pass it unchanged to `instance` when selecting the same window or the same wrapped character row. An unavailable correspondence has a reason.\n\nFor a Dotplot query from `\"display\"` to `\"source\"`, use `axis = \"x\"` with an `x` column or `axis = \"y\"` with a `y` column. The other axis, if present, is ignored. The lookup uses the selected scale, including reversed or logarithmic scales. Check the returned status before treating a coordinate as a source position.",
       "errors": "A Dotplot requires an axis and a Fusion requires a leaf view path. An unknown instance ID, incomplete width/height pair or invalid coordinate raises an error.",
       "roles": [],
       "example_setup": "Find source position 3 in the wrapped text panel, then use the returned instance ID to query that same line.",
@@ -6929,10 +6929,10 @@
         "na.rm": "Defaults to `FALSE`. Set `TRUE` to omit records with missing endpoints or weights silently where supported. Invalid references, units and coordinates still raise errors.",
         "show.legend": "Defaults to `NA`. Use a logical value or named logical vector to control legend keys.",
         "inherit.aes": "Defaults to `TRUE`. Inherit plot mappings and evaluate them on the layer data.",
-        "space": "In Grid, use `\"source\"` for original sequence positions or `\"column\"` for original grid column IDs. Leave NULL on reference paths and the Fusion root."
+        "space": "In Grid, `\"source\"` uses original sequence positions and `\"column\"` uses original column IDs. Cross-row connections default to `\"source\"`. Leave `NULL` for sequence paths and Fusion."
       },
-      "roles": "An interval link supplies `seq_id`, `start`, `end`, `seq_id2`, `start2` and `end2`. Supply endpoint strands or direction where applicable. Map `fill`, `colour`, `alpha`, `linewidth` and `linetype` for ordinary ribbons, or endpoint fills with `fill_mode = \"endpoint\"`. The statistics accept `weight` (nonnegative, one per record by default) and `group`.",
-      "details": "The equivalent bundle calls are `stat_link_bundle(bins = 20)` and `geom_link_ribbon(stat = \"link_bundle\", bins = 20)`. The bundle statistic groups links by the bins of their two midpoints, direction, reference pair and grouping. It draws the enclosing intervals and preserves source membership. The density statistic divides bin weight by the two-axis bin area and can additionally normalize density relative to each pair maximum. Its raw density describes midpoint concentration. Both statistics make computed columns available for mapping.\n\nIn one Grid panel, set `space` and identify two distinct displayed rows with `seq_id` and `seq_id2`. A front reaches the outer edges of the first and last cells, including interior alignment gaps. Both complete intervals must occupy consecutive columns in the same wrapped block. Displaying those columns in reverse order also works. Use identity Stat and Position and a straight or curved route. Grid reserves enough space for adjacent linked rows and uses the endpoint clearances from `gap`.\n\nIn Fusion, add the ribbon to the composition and use a Grid leaf with registered original positions. The complete source interval must resolve to one displayed row in one wrapped block. The front meets the facing edge of the cells and includes any interior alignment gaps.\n\n| View | Point links | Interval ribbons |\n| --- | --- | --- |\n| Chord and Collinear | Curved, straight or shared routes | Curved, straight or shared routes. Use a curve to connect two intervals on the same Collinear row. |\n| Spokes and Sankey | Curved or straight routes | Curved or straight routes |\n| Character Grid | Straight or curved links between rows, or arcs within a row. Endpoints share one wrapped block. | Between two rows in the same wrapped block. Supply `space = \"source\"` or `\"column\"`. |\n| Fusion | Straight or curved route on the composition, with a unique panel or instance at each end | Straight or curved route on the composition, with two visible source intervals |\n| Dotplot | [geom_dotplot_point()](geom_dotplot_point.html) marks a pair of coordinates on its two axes. | [geom_dotplot_segment()](geom_dotplot_segment.html) represents a pair of alignment intervals on the two axes. |",
+      "roles": "An interval link supplies `seq_id`, `start`, `end`, `seq_id2`, `start2` and `end2`. Where direction is needed, supply `strand` and `strand2` or relative evidence in the `direction` or `relative_strand` column of the input table. Do not redefine the evidence in `aes()`. Map `fill`, `colour`, `alpha`, `linewidth` and `linetype` for ordinary ribbons, or endpoint fills with `fill_mode = \"endpoint\"`. The statistics accept `weight` (nonnegative, one per record by default) and `group`.",
+      "details": "The equivalent bundle calls are `stat_link_bundle(bins = 20)` and `geom_link_ribbon(stat = \"link_bundle\", bins = 20)`. The bundle statistic groups links by the bins of their two midpoints, direction, reference pair and grouping. It draws the enclosing intervals and preserves source membership. The density statistic divides bin weight by the two-axis bin area and can additionally normalize density relative to each pair maximum. Its raw density describes midpoint concentration. Both statistics make computed columns available for mapping.\n\nWithin one Grid panel a ribbon joins two distinct rows. `seq_id` and `seq_id2` identify sources. If a source appears in several rows, select the intended rows with `row_id` and `row_id2`. A front reaches the outer edges of the first and last cells, including interior alignment gaps. Both complete intervals must occupy consecutive columns in the same wrapped block. Displaying those columns in reverse order also works. Use identity Stat and Position and a straight or curved route. Grid reserves enough space for adjacent linked rows and uses the endpoint clearances from `gap`.\n\nIn Fusion, add the ribbon to the composition and use a Grid leaf with registered original positions. The complete source interval must resolve to one displayed row in one wrapped block. The front meets the facing edge of the cells and includes any interior alignment gaps.\n\n| View | Point links | Interval ribbons |\n| --- | --- | --- |\n| Chord and Collinear | Curved, straight or shared routes | Curved, straight or shared routes. Use a curve to connect two intervals on the same Collinear row. |\n| Spokes and Sankey | Curved or straight routes | Curved or straight routes |\n| Character Grid | Straight or curved links between rows, or arcs within a row. Endpoints share one wrapped block. | Between two rows in the same wrapped block. Use source positions by default, or `space = \"column\"` for column IDs. |\n| Fusion | Straight or curved route on the composition, with a unique panel or instance at each end | Straight or curved route on the composition, with two visible source intervals |\n| Dotplot | [geom_dotplot_point()](geom_dotplot_point.html) marks a pair of coordinates on its two axes. | [geom_dotplot_segment()](geom_dotplot_segment.html) represents a pair of alignment intervals on the two axes. |",
       "example_intro": "See the original intervals in several views, then compare member counts and interval-link density in the statistical examples.",
       "examples": {
         "geom_link_ribbon": {
@@ -6956,14 +6956,14 @@
         "data": "A track table or a callback receiving plot-level data. Supply positions, observations or endpoints for the selected geometry and statistic.",
         "geom": "Explicit in `geom_track()`. Choose `\"point\"` (default), `\"line\"`, `\"path\"`, `\"step\"`, `\"col\"`, `\"bar\"`, `\"area\"`, `\"tile\"` or `\"interval\"`. Each shortcut selects its corresponding geometry.",
         "stat": "The general entry point uses `NULL` to choose the default for the geometry. Bars default to `\"count\"`; the other shortcuts default to `\"identity\"`. Supply a compatible Stat or supported name such as `\"bin\"`, `\"summary\"`, `\"smooth\"` or `\"coverage\"`. For coverage inputs and computed columns, see [`stat_coverage()`](stat_coverage.html#api-stat_coverage).",
-        "position": "The general entry uses `NULL` to choose the default for the geometry. Columns, counting bars and areas default to `\"stack\"`; the others default to `\"identity\"`. A full-height interval with identity Stat requires identity Position.",
+        "position": "`NULL` chooses by geometry and statistic. Ordinary columns, counting bars and areas stack by default; other geometries default to `\"identity\"`. Coverage and full-band intervals require `\"identity\"`.",
         "track": "Supply the ID of a declared track, or omit to create an individual band. Use add_track() for multiple layers in one band.",
         "...": "Styles and parameters for the selected geometry or Stat. Lines and paths support `closed` for a continuous complete circle; steps use `direction`. Columns, bars and areas accept `baseline`; areas also accept `outline`. Widths along the reference are in source units. Tile heights use the track’s numerical units. Use `measure` to name a numerical quantity and `bounds` to control errors or clipping outside the reference. A nonzero `baseline` requires identity Position. A parameter accepted by both an external Stat and the Geom must be disambiguated.",
         "show.legend": "Defaults to `NA`. Use a logical or named logical vector to control legend keys.",
         "inherit.aes": "Defaults to `TRUE`. Inherit plot mappings and evaluate them on the track data."
       },
       "roles": "Use `seq_id` to identify the reference. Map `x` in source units and `y` in measurement units. A counting bar computes `after_stat(count)` and accepts an optional `weight` mapping. Interval layers use `start` and `end` and fill the physical band without training its numeric scale. Use `group` to distinguish series on the same reference. A [track band](layout_track.html#api-layout_track) controls physical space and [`scale_y_continuous()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html) controls the numerical scale.",
-      "details": "Each standalone track layer creates a band with a stable automatic track ID. Supply the same named `track` to layers that share a band, or group them with `add_track()`. Use `layout_track()` to set physical placement.\n\nOn sequence-path coordinates a native `scale_y_*()` configures the latest band's numerical domain. Use `scale_for()` to select named track domains, with `by = \"panel\"` for per-facet training. Track X uses sequence positions. In Dotplot the native X and Y scales stay global. Ordinary visual scales train together by aesthetic.",
+      "details": "Each standalone track layer creates a band with a stable automatic track ID. Supply the same named `track` to layers that share a band, or group them with `add_track()`. Use `layout_track()` to set physical placement.\n\nOn sequence-path coordinates a native `scale_y_*()` configures the latest band's numerical domain. Use `scale_for()` to select named track domains, with `by = \"panel\"` for per-facet training. Track X uses sequence positions. In Dotplot the native X and Y scales stay global. Ordinary visual scales train together by aesthetic.\n\n`stat_coverage()` and `stat = \"coverage\"` use identity placement. Fractions for different groups may cover the same bases, so stacking would double count them. Compare groups in separate facets. `stat_coverage(geom = \"track_interval\")` and `geom_track_interval(stat = \"coverage\")` fill the entire band without training a numerical Y scale. Use `aes(fill = after_stat(coverage))` for the colour. A `\"track_tile\"` has a numerical height instead.",
       "example_intro": "Each example uses the same small reference fixture. The examples add measurements, counts or intervals appropriate to the geometry.",
       "examples": {
         "geom_track": {

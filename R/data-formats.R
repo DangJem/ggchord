@@ -45,9 +45,27 @@ ggchord_format_integer <- function(x, name, caller, minimum = 0) {
 ggchord_format_import <- function(out, paths, format, rows_per_file,
                                    input_coordinates = "0-based-half-open") {
   rownames(out) <- NULL
-  attr(out, "ggchord_import") <- list(format = format, files = paths,
+  metadata <- list(format = format, files = paths,
     rows_per_file = rows_per_file, input_coordinates = input_coordinates,
     output_coordinates = if (input_coordinates == "sequence-lengths") "sequence-lengths" else "1-based-inclusive")
+  links <- format %in% c("BLAST", "PAF", "BEDPE")
+  if (links || length(paths) > 1L) {
+    # The original file index must travel with the observation, not be
+    # reconstructed from row counts after the table has been sorted or subset.
+    if (length(paths) != length(rows_per_file) || sum(rows_per_file) != nrow(out))
+      ggchord_stop(format, ": source file counts disagree with the imported rows")
+    if (is.null(out[[".source_input"]]))
+      out$.source_input <- rep.int(seq_along(paths), rows_per_file)
+  }
+  if (links) {
+    # File ordinals restart in every read. A local path token, not a content
+    # checksum, distinguishes the same line number across separately read files.
+    canonical <- enc2utf8(normalizePath(paths, winslash = "/", mustWork = TRUE))
+    metadata$file_tokens <- vapply(canonical, rlang::hash, character(1), USE.NAMES = FALSE)
+    out$.source_token <- metadata$file_tokens[out$.source_input]
+    out$.source_row <- seq_len(nrow(out))
+  }
+  attr(out, "ggchord_import") <- metadata
   out
 }
 

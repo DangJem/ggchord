@@ -1,7 +1,15 @@
+# Derived or projected tables replace the render's source snapshot. Do not
+# call the original layer_data() again or discard the new display coordinates.
+ggchord_grid_materialized_layer <- function(layer, data, mapping = layer$mapping) {
+  ggproto(NULL, layer, data = data, mapping = mapping,
+    layer_data = function(self, plot_data) self$data)
+}
+
 # The constructor registers one prepared character table independently of drawing layers.
 ggchord_grid_inputs <- function(plot) {
   cells <- plot$ggchord_alignment
   if (is.null(cells) || !nrow(cells)) ggchord_stop("coord_grid(): declare a nonempty cell table with ggchord(grid = cells)")
+  plot <- ggchord_cache_render_inputs(plot)
   plot$ggchord_alignment <- cells
   reference <- plot$ggchord$data$seq_data
   for (layer in plot$layers) {
@@ -14,12 +22,7 @@ ggchord_grid_inputs <- function(plot) {
       else reference <- claim
     }
   }
-  if (!is.null(reference)) {
-    at <- match(cells$seq_id, reference$seq_id)
-    if (anyNA(at) || any(cells$pos > reference$length[at], na.rm = TRUE) ||
-        any(cells$seq_unit != reference$seq_unit[at]))
-      ggchord_stop("Grid observations conflict with the declared sequence references")
-  }
+  if (!is.null(reference)) ggchord_grid_check_reference(cells, reference)
   plot$ggchord$data$seq_data <- reference
   plot$data <- cells
   plot$layers <- lapply(plot$layers, function(layer) {
@@ -47,7 +50,7 @@ ggchord_grid_inputs <- function(plot) {
       return(layer)
     if (is_waiver(layer$data)) return(layer)
     d <- check_cells(layer$layer_data(cells), "geom_grid()")
-    ggproto(NULL, layer, data = d)
+    ggchord_grid_materialized_layer(layer, d)
   })
   plot <- ggchord_register_layers(plot)
   plot$scales <- plot$scales$clone()
@@ -70,7 +73,7 @@ ggchord_grid_inputs <- function(plot) {
     }
     data <- if (consensus) ggchord_grid_consensus_data(data) else
       ggchord_grid_logo_data(data, layer$grid_logo$method, layer$grid_logo$correction)
-    ggproto(NULL, layer, data = data)
+    ggchord_grid_materialized_layer(layer, data)
   })
   # A native row scale may supply labels. The layout alone sets their order.
   for (spec in plot$ggchord$position_scales) if (is.null(spec$track)) {
@@ -414,7 +417,7 @@ ggchord_grid_project <- function(plot, space, metric) {
       data$.grid_xmax <- address$x[keep] + .45
       data$.grid_ymin <- base + data$ymin / limit * 11 * metric[2L]
       data$.grid_ymax <- base + data$ymax / limit * 11 * metric[2L]
-      return(ggproto(NULL, layer, data = data))
+      return(ggchord_grid_materialized_layer(layer, data))
     }
     if (all(c("row_id", "column") %in% names(data))) {
       summary <- NULL
@@ -423,7 +426,7 @@ ggchord_grid_project <- function(plot, space, metric) {
         summary <- frame$consensus[consensus_index]
       }
       data <- ggchord_grid_cells(data, frame, summary)
-      return(ggproto(NULL, layer, data = data,
+      return(ggchord_grid_materialized_layer(layer, data,
         mapping = ggchord_alignment_mappings(layer$mapping)))
     }
     layer

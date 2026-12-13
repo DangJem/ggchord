@@ -1,5 +1,5 @@
 {
-  "source_sha256": "bc47a3efaa04e03498810beec5c1d65f3b4fc27fcf265eec71a7d837904e8031",
+  "source_sha256": "acb71b576ab34484925a07076701f7395404b6a54f2bae0dd8b31c6aec994d9d",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -100,8 +100,8 @@
           "description": "用 `as_ggchord_grid()` 或 `alignment_cells()` 准备的单元表。该参数登记唯一的网格坐标域。"
         }
       ],
-      "value": "返回可编辑的图。参考表用来开始序列图；紧凑比对对象或其单元表用来开始登记来源位置的字符网格。",
-      "details": "各图层独立准备观测表。`ggchord(ref)` 默认使用 `coord_chord()`。显示字符时用 `ggchord(ref, grid = cells)` 或 `ggchord(grid = cells)` 登记单元表，再添加 `geom_grid()`。若提供参考，位置不得越界。绘图不读 `sequence` 列。紧凑比对须先用 `alignment_cells()` 展开。`scale_for()` 可明确选择图层或轨道。",
+      "value": "返回可继续编辑的 ggchord 图。省略 `grid` 时默认使用 `coord_chord()`；通过 `grid` 提供准备好的单元表时默认使用 `coord_grid()`。两种图都可以用 `+` 添加图层。",
+      "details": "各图层独立准备观测表。`ggchord(ref)` 默认使用 `coord_chord()`。显示字符时用 `ggchord(ref, grid = cells)` 或 `ggchord(grid = cells)` 登记单元表，再添加 `geom_grid()`。若提供参考，位置不得越界。绘图不读 `sequence` 列。紧凑比对须先用 `alignment_cells()` 展开。`scale_for()` 可明确选择图层或轨道。\n\n用 `ggplot2::add_gg(p, table)` 替换图级参考表。在 Grid 图上，它替换的是登记的单元表。图层显式提供的表和 Grid 单独登记的参考表均不变。",
       "errors": "参考长度、单位或拓扑互相冲突时会报错。构建图形需要完整参考，不能从特征或连接的端点推断序列全长。",
       "roles": [],
       "example_setup": "先打印参考表，核对名称与全长，再将它交给 `ggchord()`。`geom_seq()` 画出骨架，圆形坐标将序列的首尾相接。"
@@ -1671,14 +1671,14 @@
         },
         {
           "format": "character(1) / NULL",
-          "description": "字符网格中必填。用 `\"column\"` 指定原始网格列号，或用 `\"source\"` 指定原始序列位置。沿序列路径和在 Fusion 根组合上使用 NULL。"
+          "description": "在 Grid 中，`\"source\"` 使用原始序列位置，`\"column\"` 使用原始列号。跨行连接默认使用 `\"source\"`。序列路径和 Fusion 使用 `NULL`。行内配对使用 `route = \"arc\"` 时须显式设置 `space`。"
         }
       ],
       "value": "一个点连接层；每条路径保留两端源点与 link_id。",
-      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。连接已登记的 Grid 单元格时，线端落在朝向另一端的色块边缘。\n\n在 `coord_grid()` 中用 `\"straight\"` 或 `\"curve\"` 连接不同行单元格的相向边缘。相邻行之间的空隙不足时会自动留出连线空间。`space = \"source\"` 使用原始序列位置，`space = \"column\"` 使用原始列号。两个端点都必须在单个面板的同一换行块内可见。使用恒等 Stat 和 Position。行内配对用 `route = \"arc\"`，两端仍须指定行 ID。每条记录独立绘制，弧线可以相交。\n\n查询端相同且样式相容的连接可以共用一段走廊，各条来源记录仍独立。单序列圆图在其唯一参考上使用适用的行内路由。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，须指定 `space = \"source\"` 或 `\"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 |",
+      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。连接已登记的 Grid 单元格时，线端落在朝向另一端的色块边缘。\n\n在 `coord_grid()` 中用 `\"straight\"` 或 `\"curve\"` 连接不同行单元格的相向边缘。相邻行之间的空隙不足时会自动留出连线空间。`space = \"source\"` 使用原始序列位置，`space = \"column\"` 使用原始列号。两个端点都必须在单个面板的同一换行块内可见。使用恒等 Stat 和 Position。行内配对用 `route = \"arc\"`，须显式设置 `space`。`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。每条记录独立绘制，弧线可以相交。\n\n查询端相同且样式相容的连接可以共用一段走廊，各条来源记录仍独立。单序列圆图在其唯一参考上使用适用的行内路由。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，默认使用来源位置；使用原始列号时指定 `space = \"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 |",
       "errors": "- 缺少 pos/pos2；仅提供 HSP 区间却未选择点代表。\n\n- 未知端点参考或位置超界；不兼容 Stat/Position/route。\n\n网格弧线只能连接同一行、同一换行区块中的两个可见端点。\n\n跨行连接的端点若缺失、被行列筛选隐藏、落在坐标范围外或分处不同换行块，都会报错。",
       "roles": [
-        "查询端和目标端参考标识。Grid 中填写显示行 ID。弧线两端相同，跨行直线或曲线两端不同。",
+        "`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。",
         "从 1 开始的查询端和目标端位置。Grid 中由 `space` 指定坐标空间。",
         "标准线条视觉映射。",
         "路径组别；不同输入连接仍保留独立 link_id，不能隐式统计合并。"
@@ -1759,15 +1759,15 @@
         },
         {
           "format": "character(1) / NULL",
-          "description": "Grid 中用 `\"source\"` 指定原始序列位置，或用 `\"column\"` 指定原始网格列号。序列路径和 Fusion 根组合使用 NULL。"
+          "description": "在 Grid 中，`\"source\"` 使用原始序列位置，`\"column\"` 使用原始列号。跨行连接默认使用 `\"source\"`。序列路径和 Fusion 使用 `NULL`。"
         }
       ],
       "value": "一个区间关系层，含真实来源前沿、可选统计成员与绘制路径；样式不改变区间端点。",
-      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n5. solid 的 fill 不自动取 identity_pct。endpoint 两个颜色角色分别对应 q/s 端；共域可用普通 scale_fill_* 的 aesthetics=c(\"fill_from\",\"fill_to\")，需要独立域时显式指定。\n\n6. tip 是绘制装饰，不产生新的源残基或真实比对端点；导出把它与来源前沿分别标记。\n\n7. 聚合关系的导出必须保留来源成员与聚合性质；一个宽带不能被错误解释为整个带内每个碱基均已比对。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n连带间隙和轮廓避障只改变绘制前沿，源区间保留原值。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。\n\n在单个 Grid 面板中须指定 `space`，并用 `seq_id` 和 `seq_id2` 指定两条不同的显示行。连带两端各延伸至区间首末单元格的外缘，中间的比对空位计入宽度。两个完整区间必须各自占据连续的列，且处于同一换行块。支持倒序显示。使用恒等 Stat 和 Position，并选择直线或曲线。相邻且有连带的行会预留绘图空间，端点间距由 `gap` 控制。\n\n在 Fusion 中将连带加到组合上，Grid 面板须登记原始位置。完整源区间须对应同一换行块内的一条显示行。连带在单元格朝向另一面板的边缘接合，中间空位仍计入宽度。",
+      "details": "1. curve 的 curvature=0.5 为无量纲弯曲强度；Radial 非相邻连接可用 bulge=0.2 调整离参考的弯曲，属于路由几何。straight 不接受显式 curvature/bulge。shared 使用 corridor_width=2（mm）的共享走廊，仍保留独立路径和成员，不等同 stat_link_bundle。\n\n2. 全图默认不自动排除 self-links 或非相邻链接；要过滤时显式处理 data。布局/Coord 不偷偷改变记录集合。\n\n3. geom_link_line 接受点端点，geom_link_ribbon 接受区间前沿。不能把区间输入静默取中点后当作点连接；需要代表点时用户显式计算。\n\n4. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n5. solid 的 fill 不自动取 identity_pct。endpoint 两个颜色角色分别对应 q/s 端；共域可用普通 scale_fill_* 的 aesthetics=c(\"fill_from\",\"fill_to\")，需要独立域时显式指定。\n\n6. tip 是绘制装饰，不产生新的源残基或真实比对端点；导出把它与来源前沿分别标记。\n\n7. 聚合关系的导出必须保留来源成员与聚合性质；一个宽带不能被错误解释为整个带内每个碱基均已比对。\n\n对于跨行的共线曲线路由，显式正值 bulge 以最长可见骨架长度的一定比例设置外侧间距。径向外弧绕过中间辐条的端点。\n\n连带间隙和轮廓避障只改变绘制前沿，源区间保留原值。\n\n在 Fusion 根部使用显式关系表。可选的查询端和目标端视图路径、实例及具名分面选择器必须各自对应唯一叶视图。使用恒等 Stat 和 Position，并选择曲线或直线路由。\n\n单个 Grid 面板内的连带须连接两条不同的行。`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。连带两端各延伸至区间首末单元格的外缘，中间的比对空位计入宽度。两个完整区间必须各自占据连续的列，且处于同一换行块。支持倒序显示。使用恒等 Stat 和 Position，并选择直线或曲线。相邻且有连带的行会预留绘图空间，端点间距由 `gap` 控制。\n\n在 Fusion 中将连带加到组合上，Grid 面板须登记原始位置。完整源区间须对应同一换行块内的一条显示行。连带在单元格朝向另一面板的边缘接合，中间空位仍计入宽度。",
       "errors": "- 缺失或无效区间前沿/来源单位。\n\n- 同时使用 solid fill 与 endpoint 通道；未定义端点颜色域。\n\n- tip_length 在 tip=\"none\" 时显式给定；不兼容路由参数或统计输出。\n\n若行、区间单元格或其外缘不可见，或某个区间及两端连接跨越换行块，Grid 会报错。Grid 路由仅支持普通直线或曲线，未开放共享走廊、显式 bulge、轮廓避障和装饰尖端。",
       "roles": [
         "两端参考与一基闭区间，源身份和完整前沿必须保留。",
-        "两端绝对方向与独立相对方向证据；未知不自动改为正链。",
+        "需要方向证据时，在输入表中提供 `strand` 和 `strand2`，或在 `direction` 或 `relative_strand` 列给出相对方向。不要用 `aes()` 改写方向证据。",
         "solid 填充与边线的标准视觉映射。",
         "endpoint 模式的 q/s 端颜色变量；在明确的普通 Scale 中共同或分别训练。",
         "显式组别，不改变单条连接的来源成员。"
@@ -1828,11 +1828,11 @@
         }
       ],
       "value": "一个 Dotplot HSP 线段层；保留 q/s 原始身份、四端点、方向证据和显示轴位置。",
-      "details": "每行提供一条原始 HSP，两端分别使用各自参考范围内的升序一基整数坐标。在两条正向显示轴上，查询与目标同链时线段上升，异链时下降。也可用 `direction` 提供相对方向。反转一条显示轴会翻转斜率。\n\n该图层使用 identity Stat 和 identity Position。方向缺失或冲突、端点无效、输入是汇总范围时均会报错。要展示合并或分箱后的区间范围，可在序列路径坐标系中使用 `geom_link_ribbon()`。",
+      "details": "每行提供一条原始 HSP，两端分别使用各自参考范围内的升序一基整数坐标。在两条正向显示轴上，查询与目标同链时线段上升，异链时下降。需要方向证据时，在输入表中提供 `strand` 和 `strand2`，或在 `direction` 或 `relative_strand` 列给出相对方向。不要用 `aes()` 改写方向证据。反转一条显示轴会翻转斜率。\n\n该图层使用 identity Stat 和 identity Position。方向缺失或冲突、端点无效、输入是汇总范围时均会报错。要展示合并或分箱后的区间范围，可在序列路径坐标系中使用 `geom_link_ribbon()`。",
       "errors": "- 在非 Dotplot 坐标使用；显式 Position 非 identity。\n\n- 缺失斜率方向证据，或把聚合包围区间冒充真实 HSP。",
       "roles": [
         "必需的两轴区间合同。",
-        "两端方向或独立相对方向证据；不互相伪造。",
+        "需要方向证据时，在输入表中提供 `strand` 和 `strand2`，或在 `direction` 或 `relative_strand` 列给出相对方向。不要用 `aes()` 改写方向证据。",
         "线条视觉映射。"
       ],
       "example_setup": "一行数据画一条局部比对线段。两行的查询端都在正链，目标端链向不同，所以两段线的倾斜方向不同。"
@@ -2313,7 +2313,7 @@
         },
         {
           "format": "Position / character / NULL",
-          "description": "NULL 按所选 Geom 默认：bar/col/area=stack，其余 identity。改 Stat 不自动改 Position；显式值优先，不兼容时报错。"
+          "description": "`NULL` 根据图形和统计方法选择位置调整。普通数值柱、计数柱和面积默认堆叠，其他图形默认使用 `\"identity\"`。覆盖度统计及全带区间只允许 `\"identity\"`。"
         },
         {
           "format": "字符串或 NULL",
@@ -2618,8 +2618,8 @@
           "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
-          "format": "Position / character",
-          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "format": "Position / character / NULL",
+          "description": "`NULL` 默认选择堆叠，但 `stat = \"coverage\"` 只允许 `\"identity\"`。"
         },
         {
           "format": "字符串或 NULL",
@@ -2647,7 +2647,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"col\", stat=\"identity\", position=\"stack\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：width=NULL（源单位；NULL 用 0.9 倍组内最小正 x 间距）、baseline=0（原数值单位）、just=0.5、colour=NA、fill=\"grey60\"、linewidth=0.3、alpha=1。只有一个独立 x 时默认 width=1 源单位。默认 Position 为 stack；不想堆叠时明确 identity。\n\n8. stat_coverage() 默认 Position=identity；若通过 geom_track_col(stat=\"coverage\") 使用同一统计，本快捷式仍默认 stack。要求等价结果时明确 position=\"identity\"。",
+      "details": "1. `NULL` 默认选择堆叠，但 `stat = \"coverage\"` 只允许 `\"identity\"`。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：width=NULL（源单位；NULL 用 0.9 倍组内最小正 x 间距）、baseline=0（原数值单位）、just=0.5、colour=NA、fill=\"grey60\"、linewidth=0.3、alpha=1。只有一个独立 x 时默认 width=1 源单位。普通数值柱默认堆叠；不想堆叠时明确指定 identity。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需参考身份。",
@@ -2679,8 +2679,8 @@
           "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
-          "format": "Position / character",
-          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "format": "Position / character / NULL",
+          "description": "`NULL` 默认选择堆叠，但 `stat = \"coverage\"` 只允许 `\"identity\"`。"
         },
         {
           "format": "字符串或 NULL",
@@ -2708,7 +2708,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"bar\", stat=\"count\", position=\"stack\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效几何参数同 col；默认 Stat=count，y 为 after_stat(count)，不能同时显式映射输入 y。权重用 aes(weight=...)。需要输入 y 的现成高度时使用 col 或显式 identity Stat。",
+      "details": "1. `NULL` 默认选择堆叠，但 `stat = \"coverage\"` 只允许 `\"identity\"`。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效几何参数同 col；默认 Stat=count，y 为 after_stat(count)，不能同时显式映射输入 y。权重用 aes(weight=...)。需要输入 y 的现成高度时使用 col 或显式 identity Stat。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "参考与计数位置；x 默认 pos。",
@@ -2740,8 +2740,8 @@
           "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
         },
         {
-          "format": "Position / character",
-          "description": "使用与本几何数据域兼容的 Position。interval 首版仅 identity，其他兼容范围按数值坐标要求检查。"
+          "format": "Position / character / NULL",
+          "description": "`NULL` 默认选择堆叠，但 `stat = \"coverage\"` 只允许 `\"identity\"`。"
         },
         {
           "format": "字符串或 NULL",
@@ -2769,7 +2769,7 @@
         }
       ],
       "value": "一个 Track 图层；数值几何输出保留参考源位置、统计成员及带内数值映射。interval 只输出区间与容器几何，不伪造 y 统计。",
-      "details": "1. 默认严格展开为 geom_track(geom=\"area\", stat=\"identity\", position=\"stack\", track=NULL, ...)；用户显式参数覆盖可覆盖默认，不再次强制注入。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：baseline=0（原 y 单位）、fill=\"grey60\"、colour=NA、alpha=1、linewidth=0.3、outline=\"upper\"（upper/both/full）。默认 Position=stack；不跨缺失数据段、窗口或参考填充。不能通过 closed 连接不同来源组。",
+      "details": "1. `NULL` 默认选择堆叠，但 `stat = \"coverage\"` 只允许 `\"identity\"`。\n\n2. 适用于具有序列参考路径的 Chord、Collinear、Radial synteny、Sankey、Circular；Circular 每个分面须只有一个有效参考。Dotplot 的双轴 HSP 使用 geom_dotplot_segment。\n\n3. x 始终处于原生序列单位；y 是轨道数值。layout_track 管物理容器厚度和间距，原生 scale_y_*() 管 y 的实际映射，fill/colour 使用普通视觉 Scale。\n\n4. 省略 track 会创建独立轨带。具名轨带用 layout_track() 声明，或用 add_track() 组合其成员。共带的数值层训练同一个 Y 域，普通视觉标度按映射通道跨层训练。\n\n5. 函数式 data 只接收图级 data；不会自动找已有 interval 或 signal 层。group、参考、分面与显示实例的边界不会被几何跨越。\n\n6. 输入 y 的尺度与 Stat 生命周期按统一规则处理：已变换输入不二次变换，新计算的 after_stat y 在其阶段变换一次。非线性 y 尺度与 stack 不兼容；baseline 为原 y 单位，log 下必须有效。\n\n7. 有效参数：baseline=0（原 y 单位）、fill=\"grey60\"、colour=NA、alpha=1、linewidth=0.3、outline=\"upper\"（upper/both/full）。普通面积默认堆叠；不跨缺失数据段、窗口或参考填充。不能通过 closed 连接不同来源组。",
       "errors": "- 未知 track ID、未知参考或超界来源坐标。\n\n- 几何不支持的 y/width/height/closed 参数，或不兼容 Stat/Position。\n\n- 同带已知度量/单位不一致；非线性尺度与 stack 组合；非法 baseline。",
       "roles": [
         "必需参考身份。",
@@ -3050,19 +3050,19 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "本层数据角色与视觉映射。显式本层映射覆盖同名全局映射；after_stat()可引用下文列出的计算变量。"
+          "description": "用 `aes()` 映射分组和外观。覆盖比例用 `after_stat(coverage)`，需重复计入覆盖时用 `after_stat(mean_depth)`。"
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表。NULL仅继承ggchord图级data（通常为参考表），不自动取得某张links/features表；缺必需角色报错。函数式data接收图级data。"
+          "description": "每行提供一个区间，包含 `seq_id`、`start` 和 `end`。绘图前准备好这三列，不能通过 `aes()` 改名。"
         },
         {
           "format": "兼容Geom",
-          "description": "消费统计输出的几何。只接受输入角色兼容的Geom；不通过默默取区间中点把输出改成点连接。"
+          "description": "`stat_coverage(geom = \"track_interval\")` 与 `geom_track_interval(stat = \"coverage\")` 都填满轨带，不训练数值 Y 标度。用 `aes(fill = after_stat(coverage))` 映射填色。`\"track_tile\"` 的高度则使用数值单位。"
         },
         {
-          "format": "Position 名称或对象",
-          "description": "统计输出后的摆放。显式选择优先；本Stat默认identity，不隐式堆叠覆盖比例或区间前沿。"
+          "format": "\"identity\" / 恒等 Position",
+          "description": "`stat_coverage()` 和 `stat = \"coverage\"` 均使用恒等位置调整。不同组可能覆盖相同位置，堆叠会重复计入这些位置。请分面比较各组。"
         },
         {
           "format": "正整数源单位 / NULL",
@@ -3101,11 +3101,11 @@
           "description": "默认自动分配图内 ID。可使用唯一名称显式引用该图层。"
         }
       ],
-      "value": "一个同时声明Coverage Stat和所选Track Geom的图层；statistics阶段可导出每个窗口及其来源成员。",
-      "details": "1. 输出包含seq_id、window_id、window_start/window_end、denominator、covered、depth_sum、coverage、mean_depth、n_interval和source_members。covered为区间并集长度；depth_sum为各覆盖区间相交长度之和；coverage=covered/denominator，mean_depth=depth_sum/denominator。两者分别记录measure元数据，不能因都无量纲而混为同一量。 同时提供规范几何角色：x=(window_start+window_end)/2、start=window_start、end=window_end、width=denominator（源单位）；窗口元数据仍保留。\n\n2. 数值型 Track 的默认 y=after_stat(coverage)，不默认映射 fill；可显式 aes(y=after_stat(mean_depth))。点/线/列等数值几何使用计算后的 x；用于 track_interval 时使用 start/end，既不生成默认 y 映射，也不训练 y，颜色必须显式映射计算变量。\n\n3. 源位置保持线性bp/aa。分母由真实窗口长度确定；显示变换、Coord、Layout windows或重复显示都不重算它。计算后的y只通过相应Scale变换一次。\n\n4. group使用aes(group=...)；未明确group时沿用ggplot离散映射分组。每个有观察数据的参考×组产生窗口序列，其中无命中的窗口为0；不凭空构造未观察过的样本组。无分组且未观察到任何区间的已声明参考仍输出其窗口的0覆盖。\n\n5. 复合segments逐真实片段参与覆盖：covered按片段并集合并，depth_sum保留不同来源记录重叠；同一实体内部重叠片段先去重复，避免一条记录重复计数。\n\n6. stat_coverage(geom=\"track_col\")默认identity；geom_track_col(stat=\"coverage\")仍继承col的stack默认。比较两个入口时需显式使用相同最终Position。",
+      "value": "返回轨道图层。导出 statistic 阶段可查到每个窗口的区间、实际分母和 `source_rows` 中的输入行号。",
+      "details": "1. 输出包含seq_id、window_id、window_start/window_end、denominator、covered、depth_sum、coverage、mean_depth、n_interval和source_rows。covered为区间并集长度；depth_sum为各覆盖区间相交长度之和；coverage=covered/denominator，mean_depth=depth_sum/denominator。两者分别记录measure元数据，不能因都无量纲而混为同一量。 同时提供规范几何角色：x=(window_start+window_end)/2、start=window_start、end=window_end、width=denominator（源单位）；窗口元数据仍保留。\n\n2. 数值型 Track 的默认 y=after_stat(coverage)，不默认映射 fill；可显式 aes(y=after_stat(mean_depth))。点/线/列等数值几何使用计算后的 x；用于 track_interval 时使用 start/end，既不生成默认 y 映射，也不训练 y，颜色必须显式映射计算变量。\n\n3. 源位置保持线性bp/aa。分母由真实窗口长度确定；显示变换、Coord、Layout windows或重复显示都不重算它。计算后的y只通过相应Scale变换一次。\n\n4. group使用aes(group=...)；未明确group时沿用ggplot离散映射分组。每个有观察数据的参考×组产生窗口序列，其中无命中的窗口为0；不凭空构造未观察过的样本组。无分组且未观察到任何区间的已声明参考仍输出其窗口的0覆盖。\n\n5. 复合segments逐真实片段参与覆盖：covered按片段并集合并，depth_sum保留不同来源记录重叠；同一实体内部重叠片段先去重复，避免一条记录重复计数。\n\n`stat_coverage()` 和 `stat = \"coverage\"` 均使用恒等位置调整。不同组可能覆盖相同位置，堆叠会重复计入这些位置。请分面比较各组。 `stat_coverage(geom = \"track_interval\")` 与 `geom_track_interval(stat = \"coverage\")` 都填满轨带，不训练数值 Y 标度。用 `aes(fill = after_stat(coverage))` 映射填色。`\"track_tile\"` 的高度则使用数值单位。",
       "errors": "- binwidth/windows同时给出或同时缺失。\n\n- 参考长度/计数端点非正整数、窗口越界或重复ID。\n\n- 单位不一致、缺少source关系、bounds非法。\n\n- 将coverage与mean_depth强行放入同一已知度量的轨道域。",
       "roles": [
-        "统计前必须存在；start/end可以显式映射，但不能使用after_stat表达式。",
+        "每行提供一个区间，包含 `seq_id`、`start` 和 `end`。绘图前准备好这三列，不能通过 `aes()` 改名。",
         "在参考和分面必要分区之内继续分组。",
         "默认after_stat(coverage)，可选择after_stat(mean_depth)。",
         "只在显式声明时映射；可使用after_stat计算变量。"
@@ -3733,7 +3733,7 @@
         }
       ],
       "value": "具名报告 list，含 operation、inputs、lineage、issues、changes、metadata 和 section_status；没有来源元数据的普通表明确标记 unavailable，而非伪造已验证状态。",
-      "details": "读取数据对象已有的来源记录、问题和转换报告。普通数据框的显式来源列也可在 `lineage` 段查看。已选段在对象中缺失时，`section_status` 会标为 `unavailable`。\n\n筛选、去重或汇总后的连接表保留来源成员列时，lineage 与当前行序一致。changes 记录执行该次操作时发生的变更。汇总前有文件、行号等来源信息时，可在 `source_member_locations` 中逐个核对成员的出处。",
+      "details": "读取数据对象已有的来源记录、问题和转换报告。普通数据框的显式来源列也可在 `lineage` 段查看。已选段在对象中缺失时，`section_status` 会标为 `unavailable`。\n\n筛选、去重或汇总后的连接表保留来源成员列时，lineage 与当前行序一致。changes 记录执行该次操作时发生的变更。汇总前有文件、行号等来源信息时，可在 `source_member_locations` 中逐个核对成员的出处。\n\n读取 BLAST、PAF 和 BEDPE 时，`.source_input` 只给本次读取的文件编号。合并多次读取的表时，用 `.source_token` 和 `.source_line` 一起定位记录。标识对应规范化的本地路径，不代表文件内容。拼接表时属性可能丢失，请保留每次读取的原始报告，以便将 `metadata$ggchord_import$file_tokens` 与 `inputs` 对照。若需在每行保留路径，设置 `source_file = TRUE`。",
       "errors": "",
       "roles": [],
       "example_setup": "按 95% 一致性筛选比对后，查看保留记录分别来自哪些输入行。"
@@ -5003,7 +5003,7 @@
         },
         {
           "format": "查询表",
-          "description": "source含source_seq_id/source_position；local含seq_id/pos；display含x/y（目标数据面板0–1坐标）。"
+          "description": "查询来源位置时提供 `source_seq_id` 和 `source_position`，查询局部位置时提供 `seq_id` 和 `pos`。显示位置使用面板归一化坐标 `x` 和 `y`。序列点阵图只需提供 `axis` 指定的那一列。"
         },
         {
           "format": "\"source\" / \"local\" / \"display\"",
@@ -5043,7 +5043,7 @@
         }
       ],
       "value": "带 source/local/display 位置、panel_path、instance_id、status/reason 的表。显示几何可用时附 estimated/measured 及设备条件；不可用时明确状态和原因。没有有效对应时返回 NA，不吸附到附近碱基。",
-      "details": "可在来源、局部或显示坐标间查询。查询显示位置时使用目标设备尺寸或已有测量结果。每个匹配的显示副本具有 `instance_id`，将其原样传给 `instance` 即可选中同一窗口或同一条换行字符行。无法建立对应时，结果会说明原因。",
+      "details": "可在来源、局部或显示坐标间查询。查询显示位置时使用目标设备尺寸或已有测量结果。每个匹配的显示副本具有 `instance_id`，将其原样传给 `instance` 即可选中同一窗口或同一条换行字符行。无法建立对应时，结果会说明原因。\n\n在序列点阵图上从 `\"display\"` 反查 `\"source\"` 时，指定 `axis = \"x\"` 并提供 `x` 列，或指定 `axis = \"y\"` 并提供 `y` 列。即使传入另一轴的数据，也不会用它定位。反查使用所选轴的实际标度，包括反向和对数标度。先检查返回状态，再判断坐标是否对应来源位置。",
       "errors": "Dotplot 需要指定轴，Fusion 需要指定叶视图路径。实例标识未知、只给出宽高之一或坐标无效时会报错。",
       "roles": [],
       "example_setup": "在换行的字符面板中找到来源位置 3，再用返回的实例标识重新查询同一行。",
@@ -6930,10 +6930,10 @@
         "na.rm": "默认 `FALSE`。在支持的情况下用 `TRUE` 静默省略缺失端点或权重的记录。参考、单位或坐标非法时会报错。",
         "show.legend": "默认 `NA`。用逻辑值或具名逻辑向量控制图例键。",
         "inherit.aes": "默认 `TRUE`。继承图级映射，并在图层数据中求值。",
-        "space": "Grid 中用 `\"source\"` 指定原始序列位置，或用 `\"column\"` 指定原始网格列号。序列路径和 Fusion 根组合使用 NULL。"
+        "space": "在 Grid 中，`\"source\"` 使用原始序列位置，`\"column\"` 使用原始列号。跨行连接默认使用 `\"source\"`。序列路径和 Fusion 使用 `NULL`。"
       },
-      "roles": "区间连接提供 `seq_id`、`start`、`end`、`seq_id2`、`start2` 和 `end2`。适用时，提供端点链方向或方向字段。普通连带可映射 `fill`、`colour`、`alpha`、`linewidth` 和 `linetype`，端点填色使用 `fill_mode = \"endpoint\"`。统计支持 `weight`（非负，每条记录默认为 1）和 `group`。",
-      "details": "等价的汇总调用为 `stat_link_bundle(bins = 20)` 与 `geom_link_ribbon(stat = \"link_bundle\", bins = 20)`。汇总按两端中点所在分箱、方向、参考对和分组形成连带，绘制包围区间并保留来源成员。密度统计以分箱总权重除以双轴分箱面积，还可按每个参考对的最大值归一化。原始密度表示中点聚集程度。两种统计都提供可用于映射的计算列。\n\n在单个 Grid 面板中须指定 `space`，并用 `seq_id` 和 `seq_id2` 指定两条不同的显示行。连带两端各延伸至区间首末单元格的外缘，中间的比对空位计入宽度。两个完整区间必须各自占据连续的列，且处于同一换行块。支持倒序显示。使用恒等 Stat 和 Position，并选择直线或曲线。相邻且有连带的行会预留绘图空间，端点间距由 `gap` 控制。\n\n在 Fusion 中将连带加到组合上，Grid 面板须登记原始位置。完整源区间须对应同一换行块内的一条显示行。连带在单元格朝向另一面板的边缘接合，中间空位仍计入宽度。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，须指定 `space = \"source\"` 或 `\"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 |",
+      "roles": "区间连接提供 `seq_id`、`start`、`end`、`seq_id2`、`start2` 和 `end2`。需要方向证据时，在输入表中提供 `strand` 和 `strand2`，或在 `direction` 或 `relative_strand` 列给出相对方向。不要用 `aes()` 改写方向证据。普通连带可映射 `fill`、`colour`、`alpha`、`linewidth` 和 `linetype`，端点填色使用 `fill_mode = \"endpoint\"`。统计支持 `weight`（非负，每条记录默认为 1）和 `group`。",
+      "details": "等价的汇总调用为 `stat_link_bundle(bins = 20)` 与 `geom_link_ribbon(stat = \"link_bundle\", bins = 20)`。汇总按两端中点所在分箱、方向、参考对和分组形成连带，绘制包围区间并保留来源成员。密度统计以分箱总权重除以双轴分箱面积，还可按每个参考对的最大值归一化。原始密度表示中点聚集程度。两种统计都提供可用于映射的计算列。\n\n单个 Grid 面板内的连带须连接两条不同的行。`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。连带两端各延伸至区间首末单元格的外缘，中间的比对空位计入宽度。两个完整区间必须各自占据连续的列，且处于同一换行块。支持倒序显示。使用恒等 Stat 和 Position，并选择直线或曲线。相邻且有连带的行会预留绘图空间，端点间距由 `gap` 控制。\n\n在 Fusion 中将连带加到组合上，Grid 面板须登记原始位置。完整源区间须对应同一换行块内的一条显示行。连带在单元格朝向另一面板的边缘接合，中间空位仍计入宽度。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，默认使用来源位置；使用原始列号时指定 `space = \"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 |",
       "example_intro": "先看不同视图中的原始区间，再对照统计示例中的汇总成员数与区间连接密度。",
       "examples": {
         "geom_link_ribbon": {
@@ -6957,14 +6957,14 @@
         "data": "轨道表，或接收图级数据的回调。按所选几何与统计提供位置、观测值或端点。",
         "geom": "`geom_track()` 的显式参数。可选 `\"point\"`（默认）、`\"line\"`、`\"path\"`、`\"step\"`、`\"col\"`、`\"bar\"`、`\"area\"`、`\"tile\"` 或 `\"interval\"`。快捷入口直接选用对应几何。",
         "stat": "通用入口默认 `NULL`，按几何选择统计。计数柱默认 `\"count\"`，其他快捷入口默认 `\"identity\"`。可传入兼容的 Stat 或受支持的名称，例如 `\"bin\"`、`\"summary\"`、`\"smooth\"` 或 `\"coverage\"`。覆盖度的输入和计算列见 [`stat_coverage()`](stat_coverage.html#api-stat_coverage)。",
-        "position": "通用入口默认 `NULL`，由几何决定默认位置调整。数值柱、计数柱和面积默认 `\"stack\"`，其他默认 `\"identity\"`。使用恒等 Stat 的全带区间要求恒等 Position。",
+        "position": "`NULL` 根据图形和统计方法选择位置调整。普通数值柱、计数柱和面积默认堆叠，其他图形默认使用 `\"identity\"`。覆盖度统计及全带区间只允许 `\"identity\"`。",
         "track": "填写已声明的轨带 ID。省略时独立建带。用 add_track() 将多层放入同一轨带。",
         "...": "所选几何或 Stat 的样式及参数。折线与路径支持用 `closed` 闭合连续完整的圆，阶梯用 `direction` 指定跳变方式。数值柱、计数柱和面积可设 `baseline`，面积还可设 `outline`。沿参考方向的宽度使用源单位。矩形块的高度使用轨道的数值单位。 用 `measure` 命名数值代表的测量量，用 `bounds` 控制超出参考范围时是报错还是裁剪。非零 `baseline` 要求恒等 Position。外部 Stat 和 Geom 同时接受同名参数时，须消除歧义。",
         "show.legend": "默认 `NA`。用逻辑值或具名逻辑向量控制图例键。",
         "inherit.aes": "默认 `TRUE`。继承图级映射，并在轨道数据中求值。"
       },
       "roles": "使用 `seq_id` 标识参考。`x` 映射为源单位下的位置，`y` 映射为测量单位下的值。计数柱计算 `after_stat(count)`，可另设 `weight` 映射。全带区间使用 `start` 和 `end`，占满物理轨带且不参与数值标度训练。用 `group` 区分同一参考上的数据系列。[轨带声明](layout_track.html#api-layout_track)控制物理空间，[`scale_y_continuous()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)控制数值标度。",
-      "details": "每个独立添加的轨道图层创建一条轨带，并获得稳定的自动轨带 ID。要共享一条轨带，可为多个图层指定同一个 `track` 名称，或用 `add_track()` 组合它们。用 `layout_track()` 配置轨带的物理位置。\n\n在序列路径坐标系中，原生 `scale_y_*()` 配置最近轨带的数值域。用 `scale_for()` 可指定具名轨带，`by = \"panel\"` 则按分面独立训练。轨道 X 使用序列位置。Dotplot 的原生 X、Y 标度用于全图。普通视觉标度按美学通道共同训练。",
+      "details": "每个独立添加的轨道图层创建一条轨带，并获得稳定的自动轨带 ID。要共享一条轨带，可为多个图层指定同一个 `track` 名称，或用 `add_track()` 组合它们。用 `layout_track()` 配置轨带的物理位置。\n\n在序列路径坐标系中，原生 `scale_y_*()` 配置最近轨带的数值域。用 `scale_for()` 可指定具名轨带，`by = \"panel\"` 则按分面独立训练。轨道 X 使用序列位置。Dotplot 的原生 X、Y 标度用于全图。普通视觉标度按美学通道共同训练。\n\n`stat_coverage()` 和 `stat = \"coverage\"` 均使用恒等位置调整。不同组可能覆盖相同位置，堆叠会重复计入这些位置。请分面比较各组。 `stat_coverage(geom = \"track_interval\")` 与 `geom_track_interval(stat = \"coverage\")` 都填满轨带，不训练数值 Y 标度。用 `aes(fill = after_stat(coverage))` 映射填色。`\"track_tile\"` 的高度则使用数值单位。",
       "example_intro": "各示例共用一组小型参考序列，并加入与几何相应的测量、计数或区间数据。",
       "examples": {
         "geom_track": {

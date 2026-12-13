@@ -22,7 +22,9 @@
 #'
 #' @section Coordinates and identity:
 #' Source intervals are one-based and closed. Keep biological strand
-#' separate from display orientation. Interbase cut coordinates count
+#' separate from display orientation. Put relative alignment evidence in the data
+#' columns `direction` or `relative_strand`; use layout to change display direction.
+#' Interbase cut coordinates count
 #' from the boundary before the first residue. Use bp or aa according to
 #' the original sequence. Position offsets and track thickness are in mm.
 #' Give each referenced layer an explicit identifier. Source entity,

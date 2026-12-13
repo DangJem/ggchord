@@ -1,5 +1,5 @@
 {
-  "source_sha256": "581beb3d7e87bd762b4d7ba67c43d9eb48c427d1bae67f3318e591c89e695889",
+  "source_sha256": "ac14adea51c09c4d0001c22fa567ce7c07373d721cbe89010ada11661e33a08d",
   "strings": {
     "title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -242,9 +242,9 @@
       "translation": "开始使用"
     },
     "install-development": {
-      "source_sha256": "0f589fdeb64c9a93dba2b9743b97638dd3642d7bd555e03896f14ec12ebc9eb1",
+      "source_sha256": "6b7b9412426b7af6a9167b7919ae1d3f2e623bc1677bc8262eea735e7b39b3e8",
       "status": "reviewed",
-      "translation": "向维护者取得完整开发源码。在含 `DESCRIPTION` 的目录启动 R，从该目录安装。公开仓库可能尚未包含这些改动。"
+      "translation": "请使用与这份 README 对应的源码。在 GitHub 上打开你要复现的提交，下载该提交的源码压缩包。解压后，在含 `DESCRIPTION` 的目录启动 R。如果已有本地源码，直接在该目录启动 R。"
     },
     "development-status": {
       "source_sha256": "232a9b950712874c7eb6480baee82a5f3124bbcb731f6d87e0f7264de98a9569",

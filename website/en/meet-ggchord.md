@@ -32,7 +32,7 @@ Which arrangement would you show to a colleague who asks whether several genes a
 
 ## Read your first four plotting lines {#origins}
 
-Here are the paper strips in R. In the first table, `seq_id` names each reference and `length` gives its full length. In the match table, `q` stands for query and `s` for subject. Read a field such as `start` as “where the match starts on the query”.
+Here are the paper strips in R. In the first table, `seq_id` names each reference and `length` gives its full length. In the match table, `start` is the first position on the query (A), and `start2` is the first position on the subject (B). The suffix `2` always identifies the second endpoint.
 
 ```{.r}
 library(ggchord)

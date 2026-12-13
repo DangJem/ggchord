@@ -16,6 +16,7 @@ ggchord_require_columns <- function(data, columns, caller) {
 # harmless, but expressions cannot turn arbitrary input into observations.
 ggchord_structural_fields <- unique(c("length", "row_id", "row_id2", "column", "column2",
   "cut_top", "cut_bottom", "seq_unit", "seq_unit2", "topology",
+  "direction", "relative_strand",
   unlist(lapply(c("q", "s"), ggchord_endpoint_field,
     field = c("seq_id", "start", "end", "pos", "strand")), use.names = FALSE)))
 

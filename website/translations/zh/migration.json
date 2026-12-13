@@ -1,10 +1,10 @@
 {
-  "source_sha256": "e70a604cc1334e8cac75e37519241eeef31b12283038da7d3ff8ce12181a1fed",
+  "source_sha256": "d18bf2007027cb88f52886e234870e116b8c6edeea3067684b84af29f5267690",
   "blocks": {
     "1": {
-      "source_sha256": "95bceb3d558c0d470cc224f1e79b309190bd5dd96d956b00c8274ee55c81e2e2",
+      "source_sha256": "946ee959f29a4b2662b11cd9d07186fdb31e450cd974747754847227d4071f58",
       "status": "reviewed",
-      "translation": "第一张图从[标准科学数据表](standard-tables.md)开始。[安装说明](installation.md)介绍如何核对本地源码。\n"
+      "translation": "使用当前开发版时，请先阅读[安装说明](installation.md)，再用[标准科学数据表](standard-tables.md)绘制第一张图。如果已有脚本使用早期 API，请查阅 [v0.29.0 英语和汉语教程](https://github.com/DangJem/ggchord/tree/447cba729e356c092459d931091b368dbcc6fd4b/vignettes)。\n"
     }
   }
 }

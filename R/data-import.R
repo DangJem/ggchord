@@ -245,8 +245,12 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
       length(col_names), ncol(raw)))
   }
   if (!is.character(col_names) || anyNA(col_names) || any(!nzchar(col_names)) ||
-      anyDuplicated(col_names) || ".source_line" %in% col_names)
-    ggchord_stop("read_blast(): col_names must be unique nonempty names; .source_line is reserved for file provenance")
+      anyDuplicated(col_names))
+    ggchord_stop("read_blast(): col_names must be unique nonempty names")
+  reserved <- intersect(col_names, c(".source_line", ".source_row", ".source_file",
+    ".source_input", ".source_token"))
+  if (length(reserved)) ggchord_stop("read_blast(): columns reserved for file provenance: ",
+    paste(reserved, collapse = ", "))
   # The input vocabulary here is BLAST's own (-outfmt) field grammar.
   # Translate once at the format boundary, never in a plotting layer.
   roles <- c(qseqid = "seq_id", qaccver = "seq_id", qacc = "seq_id",

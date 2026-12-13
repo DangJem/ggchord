@@ -3041,7 +3041,7 @@
       ]
     },
     "geom_track_col": {
-      "usage": "geom_track_col(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"stack\",\n  track = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_track_col(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = NULL,\n  track = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -3093,7 +3093,7 @@
         "mapping": "NULL",
         "data": "NULL",
         "stat": "\"identity\"",
-        "position": "\"stack\"",
+        "position": "NULL",
         "track": "NULL",
         "...": "",
         "na.rm": "FALSE",
@@ -3110,7 +3110,7 @@
       ]
     },
     "geom_track_bar": {
-      "usage": "geom_track_bar(\n  mapping = NULL,\n  data = NULL,\n  stat = \"count\",\n  position = \"stack\",\n  track = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_track_bar(\n  mapping = NULL,\n  data = NULL,\n  stat = \"count\",\n  position = NULL,\n  track = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -3162,7 +3162,7 @@
         "mapping": "NULL",
         "data": "NULL",
         "stat": "\"count\"",
-        "position": "\"stack\"",
+        "position": "NULL",
         "track": "NULL",
         "...": "",
         "na.rm": "FALSE",
@@ -3178,7 +3178,7 @@
       ]
     },
     "geom_track_area": {
-      "usage": "geom_track_area(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"stack\",\n  track = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
+      "usage": "geom_track_area(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = NULL,\n  track = NULL,\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -3230,7 +3230,7 @@
         "mapping": "NULL",
         "data": "NULL",
         "stat": "\"identity\"",
-        "position": "\"stack\"",
+        "position": "NULL",
         "track": "NULL",
         "...": "",
         "na.rm": "FALSE",

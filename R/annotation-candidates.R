@@ -38,15 +38,12 @@ ggchord_label_styles <- function(layer, input, plot) {
     evaluate(field, defaults[[field]]) else rep_len(p$text_style[[field]], n)
   if (!isTRUE(p$label_size_fixed) && !is.null(visual$size)) {
     if (!is.null(p$outer_size)) ggchord_stop("outer_size conflicts with mapped size")
-    values <- evaluate("size", p$label_size)
-    size_scale <- p$size_scale %||% plot$scales$get_scales("size")
-    if (is.null(size_scale)) size_scale <- if (is.factor(values) || is.character(values))
-      ggplot2::scale_size_discrete() else ggplot2::scale_size_continuous()
-    if (is.null(p$size_scale)) {
-      size_scale <- size_scale$clone()
-      size_scale$train(size_scale$transform(values))
-    }
-    styles$size <- size_scale$map(size_scale$transform(values))
+    start <- ggchord_start_mapping(visual$size)
+    cached <- ggchord_visual_value(p$visual_source, "size", start, input, seq_len(n))
+    values <- if (is.null(cached)) evaluate("size", p$label_size) else cached[[1L]]
+    if (inherits(values, "AsIs")) styles$size <- ggchord_identity_sizes(values, n)
+    else if (!is.null(p$size_scale))
+      styles$size <- rep_len(p$size_scale$map(p$size_scale$transform(values)), n)
     styles$size[!is.finite(styles$size)] <- p$label_size
   }
   styles$has_fill <- rep(!is.null(visual$fill) ||

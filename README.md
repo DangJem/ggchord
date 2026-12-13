@@ -73,7 +73,7 @@ Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the fo
 <a id="installation"></a>
 ### Installation
 
-Obtain the complete development source from the maintainer. Open R in the directory containing `DESCRIPTION` and install from that directory. The public repository may not yet contain these changes.
+Use the same source revision as this README. On GitHub, open the commit you want to reproduce and download its source archive. Unpack it and start R in the directory containing `DESCRIPTION`. For a local checkout, start R in that same directory.
 
 ```r
 install.packages("remotes")

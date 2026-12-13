@@ -4,7 +4,9 @@ By the end of this page you will have a figure you can open outside R. It has tw
 
 ## Install this development source {#requirements}
 
-Ask the maintainer for the complete local source tree for `v0.50.0-beta.2`, including the uncommitted changes. A published archive or a clone of the [public repository](https://github.com/DangJem/ggchord) need not contain this work. Open R in the directory containing `DESCRIPTION`. Use R 4.1.0 or later and ggplot2 4.0.0 or later.
+This guide uses the `v0.50.0-beta.2` development code with R 4.1.0 or later and ggplot2 4.0.0 or later. Use the installation command below. A GitHub installation checks the exact commit used to build this manual. If the command installs from `.` instead, start R in the directory containing `DESCRIPTION` in the same checkout as this page.
+
+<!-- ggchord:install -->
 
 ```{.r}
 stopifnot(file.exists("DESCRIPTION"))
@@ -12,10 +14,15 @@ install.packages("remotes")
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-Restart R and check the installation. The version `0.49.9002` alone does not distinguish local revisions. Use the examples from the source you just installed.
+Restart R. Different development snapshots can report the same version, `0.49.9002`. Check that the installed package also accepts the two ends of a match as `seq_id` and `seq_id2`. If the check fails, reinstall from the same source as this page before trying the example.
 
 ```{.r}
-packageVersion("ggchord")
+stopifnot(packageVersion("ggchord") == "0.49.9002")
+probe <- data.frame(
+  seq_id = "A", start = 20, end = 40,
+  seq_id2 = "B", start2 = 30, end2 = 50
+)
+stopifnot(ggchord::validate_ggchord_data(probe, role = "link")$valid)
 ```
 
 Start with [standard tables](standard-tables.md). For character data, see [sequence grids](grid-guide.md); for multiple tracks, see [scale scope](scale-scope.md).

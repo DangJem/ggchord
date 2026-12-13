@@ -1,31 +1,48 @@
+# Native Grid ribbons and registered Fusion endpoints must cover exactly the
+# same cells. Check original columns (including gaps) separately from their
+# display slots: consecutive source positions alone cannot prove either.
+ggchord_grid_source_span <- function(observed, bounds) {
+  limits <- range(bounds)
+  inside <- which(observed$pos >= limits[1L] & observed$pos <= limits[2L])
+  if (length(inside) != diff(limits) + 1) return(NULL)
+  cols <- range(observed$column[inside])
+  span <- which(observed$column >= cols[1L] & observed$column <= cols[2L])
+  if (length(span) != diff(cols) + 1) return(NULL)
+  span <- span[order(observed$column[span])]
+  bases <- span[!observed$is_gap[span]]
+  step <- if (observed$strand[1L] == "-") -1 else 1
+  if (length(bases) != length(inside) || any(diff(observed$pos[bases]) != step)) return(NULL)
+  span
+}
+
+ggchord_grid_consecutive_slots <- function(slots) {
+  steps <- diff(slots)
+  !anyNA(slots) && (all(steps == 1L) || all(steps == -1L))
+}
+
 ggchord_grid_ribbon_interval <- function(observed, displayed, domain, bounds, space, caller) {
   if (bounds[1L] > bounds[2L]) ggchord_stop(caller, ": start must not exceed end")
-  column_bounds <- bounds
   if (space == "source") {
-    positions <- observed$pos
-    inside <- which(positions >= bounds[1L] & positions <= bounds[2L])
-    if (length(inside) != diff(bounds) + 1)
-      ggchord_stop(caller, ": source interval is incomplete on its grid row")
-    column_bounds <- range(observed$column[inside])
-    between <- which(!observed$is_gap & observed$column >= column_bounds[1L] &
-      observed$column <= column_bounds[2L])
-    if (!identical(between, inside))
-      ggchord_stop(caller, ": source interval cannot be displayed as one continuous grid interval")
+    span <- ggchord_grid_source_span(observed, bounds)
+    if (is.null(span)) ggchord_stop(caller,
+      ": source interval is incomplete or inconsistent with the grid row's strand and columns")
+    columns <- observed$column[span]
+  } else {
+    columns <- sort(observed$column[observed$column >= bounds[1L] & observed$column <= bounds[2L]])
+    if (length(columns) != diff(bounds) + 1)
+      ggchord_stop(caller, ": interval is not fully visible on its grid row")
   }
-  columns <- sort(observed$column[observed$column >= column_bounds[1L] &
-    observed$column <= column_bounds[2L]])
-  if (length(columns) != diff(column_bounds) + 1 || !all(columns %in% displayed))
+  if (!all(columns %in% displayed))
     ggchord_stop(caller, ": interval is not fully visible on its grid row")
   address <- ggchord_grid_addresses(domain, "", columns)
   if (anyNA(address$block))
     ggchord_stop(caller, ": interval is not fully visible on its grid row")
   if (any(address$block != address$block[1L]))
     ggchord_stop(caller, ": interval spans different wrapped blocks")
-  steps <- diff(address$x)
-  if (!(all(steps == 1L) || all(steps == -1L)))
+  if (!ggchord_grid_consecutive_slots(address$x))
     ggchord_stop(caller, ": interval requires consecutive grid columns in forward or reverse order")
   list(block = address$block[1L], left = min(address$x) - .5, right = max(address$x) + .5,
-    reversed = any(steps < 0L) != (observed$strand[1L] == "-"))
+    reversed = (address$x[1L] > tail(address$x, 1L)) != (observed$strand[1L] == "-"))
 }
 
 ggchord_prepare_grid_ribbon <- function(layer, input, domain, observed, displayed, space, caller, cells) {

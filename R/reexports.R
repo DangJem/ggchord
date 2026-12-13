@@ -6,7 +6,7 @@
 #' @importFrom ggplot2 guide_legend guides is_waiver labs last_plot layer margin position_identity
 #' @importFrom ggplot2 rel scale_colour_gradientn scale_colour_manual scale_fill_gradientn
 #' @importFrom ggplot2 scale_fill_identity scale_fill_manual scale_x_continuous scale_y_continuous
-#' @importFrom ggplot2 set_last_plot stage theme theme_void waiver
+#' @importFrom ggplot2 set_last_plot stage theme theme_void update_ggplot waiver
 #' @importFrom grDevices col2rgb dev.cur dev.size
 #' @importFrom grid convertHeight convertUnit convertWidth gList gpar grid.draw grobHeight
 #' @importFrom grid grobTree grobWidth is.unit nullGrob polygonGrob popViewport pushViewport

@@ -65,10 +65,11 @@ to follow the facing feature outlines at ribbon endpoints.}
 transitions extend. With \code{avoid = "smooth"}, 0 follows contours most closely
 and 1 gives wider transitions. The minimum clearance applies at every strength.}
 
-\item{space}{Required in \code{\link[=coord_grid]{coord_grid()}}. Use \code{"source"} for original
-sequence positions or \code{"column"} for original grid column IDs. In both
-cases \code{seq_id} and \code{seq_id2} are displayed row IDs. Leave this argument
-NULL for sequence paths and Fusion composition links.}
+\item{space}{In \code{\link[=coord_grid]{coord_grid()}}, NULL uses \code{"source"} for original sequence
+positions. Use \code{"column"} for original grid column IDs. In both spaces
+\code{seq_id} and \code{seq_id2} identify source sequences. Use \code{row_id} and \code{row_id2}
+to select a displayed row when a source is repeated.
+Leave NULL for sequence paths and Fusion composition links.}
 }
 \value{
 A ggplot2 layer for addition to a plot.
@@ -86,7 +87,9 @@ Fusion uses identity Stat and Position, straight or curved routes, and
 native visual scales. Endpoints are projected on the actual backbone
 without an additional gap or obstacle routing.
 
-Source references are \code{seq_id} and \code{seq_id2}. Point links consume \code{pos} and \code{pos2}. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable \code{strand} and \code{strand2} or explicit relative direction when the geometry requires it.
+Source references are \code{seq_id} and \code{seq_id2}. Point links consume \code{pos} and \code{pos2}. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable \code{strand} and \code{strand2} or explicit relative evidence in the \code{direction}
+or \code{relative_strand} data column when the geometry requires it. Prepare this evidence
+before plotting; aesthetic mappings must not rewrite it.
 Ribbons retain same-reference and non-neighbouring relationships. A
 same-row linear ribbon needs a curved route. A shared route retains
 independent source relationships and uses \code{corridor_width} in mm.

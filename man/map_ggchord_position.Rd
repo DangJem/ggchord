@@ -25,7 +25,8 @@ map_ggchord_position(
 result of \code{\link[=measure_ggchord_layout]{measure_ggchord_layout()}}.}
 
 \item{data}{Query rows with source_seq_id/source_position, seq_id/pos, or
-x/y in normalised panel coordinates, according to from.}
+x/y in normalised panel coordinates, according to from. For a Dotplot
+display query, only the selected \code{x} or \code{y} column is required.}
 
 \item{from, to}{Coordinate spaces: source, local or display.}
 

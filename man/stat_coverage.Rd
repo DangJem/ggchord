@@ -21,24 +21,19 @@ stat_coverage(
 )
 }
 \arguments{
-\item{mapping}{Standard layer input. Supply seq_id and source positions
-through x/pos, or interval start/end. Map y or supply the value column.
-Start-stage expressions read the layer's source columns, including the
-original accession when \code{seq_id} is mapped. A zero-row input must still
-provide the columns used by these expressions.}
+\item{mapping}{Grouping and visual mappings. Use \code{aes(y = after_stat(mean_depth))}
+for depth instead of union coverage, or \code{aes(fill = after_stat(coverage))}
+to colour a full-band interval.}
 
-\item{data}{Standard layer input. Supply seq_id and source positions
-through x/pos, or interval start/end. Map y or supply the value column.
-Start-stage expressions read the layer's source columns, including the
-original accession when \code{seq_id} is mapped. A zero-row input must still
-provide the columns used by these expressions.}
+\item{data}{A table with \code{seq_id}, \code{start} and \code{end}, or a function that
+returns such a table. Each row supplies an inclusive source interval.}
 
 \item{geom}{Track geometry, e.g. \code{"track_col"}, \code{"track_line"}, or
-\code{"track_tile"} for a full-band interval coloured by a window statistic.}
+\code{"track_interval"} for a full-band interval coloured by a window
+statistic. \code{"track_tile"} instead uses a numerical height.}
 
-\item{position}{Native data adjustment such as \code{"identity"}, \code{"stack"} or
-\code{ggplot2::position_dodge(width = 10)}. Source x uses sequence units.
-Feature placement belongs on feature layers.}
+\item{position}{Only identity placement is supported. Facet by group to
+compare coverage fractions without adding overlapping intervals.}
 
 \item{binwidth}{A positive whole number of sequence units, starting at 1.
 Supply exactly one of \code{binwidth} and \code{windows}.}

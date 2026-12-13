@@ -1,5 +1,24 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Preserve both closed endpoints when merging or bundling interval links.
+  Multi-input readers retain a source token and source row so summaries can
+  distinguish observations on the same line of different files.
+- Read alignment direction from the prepared observation table, not an
+  aesthetic that could rewrite the reported evidence.
+- Use the same complete, consecutive displayed Grid interval for standalone
+  and Fusion ribbons, preserving interior gaps and rejecting partial or
+  reordered selections. Check known reference metadata and retain valid
+  focused grids at their original source positions.
+- Inverse Dotplot queries accept a single axis column and respect supported
+  continuous axis transforms. Measuring layouts accepts named dimensions,
+  verifies the actual device size and does not close a pre-existing device.
+- Read native and Grid layer callbacks once per render, including physical
+  refinement. Replacing plot data updates the declared source atomically;
+  saving the last plot uses the final composed plot, not an intermediate one.
+- Draw valid summary lines and steps without requiring unused bounds. Coverage
+  uses identity positioning across track entry points; a scoped scale can
+  validate its mapping even when the selected track has no observations.
+
 - Prepare standard tables before plotting. References use `seq_id` and
   `length`. Interval links use `seq_id/start/end` and `seq_id2/start2/end2`.
   Layers keep their own tables and mappings. String parsing, length inference

@@ -28,10 +28,11 @@
 #' @param avoid_strength A number from 0 to 1 controlling how far the rounded
 #'   transitions extend. With `avoid = "smooth"`, 0 follows contours most closely
 #'   and 1 gives wider transitions. The minimum clearance applies at every strength.
-#' @param space Required in [coord_grid()]. Use `"source"` for original
-#'   sequence positions or `"column"` for original grid column IDs. In both
-#'   cases `seq_id` and `seq_id2` are displayed row IDs. Leave this argument
-#'   NULL for sequence paths and Fusion composition links.
+#' @param space In [coord_grid()], NULL uses `"source"` for original sequence
+#'   positions. Use `"column"` for original grid column IDs. In both spaces
+#'   `seq_id` and `seq_id2` identify source sequences. Use `row_id` and `row_id2`
+#'   to select a displayed row when a source is repeated.
+#'   Leave NULL for sequence paths and Fusion composition links.
 #' @details On a Fusion root, provide a relationship data frame and use
 #'   `panel_path` and `panel_path2`, `instance_id` and `instance_id2`, and
 #'   `facet` and `facet2` as optional endpoint roles in the data or in `aes()`.
@@ -41,7 +42,9 @@
 #'   native visual scales. Endpoints are projected on the actual backbone
 #'   without an additional gap or obstacle routing.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Source references are `seq_id` and `seq_id2`. Point links consume `pos` and `pos2`. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable `strand` and `strand2` or explicit relative direction when the geometry requires it.
+#' @details Source references are `seq_id` and `seq_id2`. Point links consume `pos` and `pos2`. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable `strand` and `strand2` or explicit relative evidence in the `direction`
+#' or `relative_strand` data column when the geometry requires it. Prepare this evidence
+#' before plotting; aesthetic mappings must not rewrite it.
 #' Ribbons retain same-reference and non-neighbouring relationships. A
 #' same-row linear ribbon needs a curved route. A shared route retains
 #' independent source relationships and uses `corridor_width` in mm.
@@ -221,7 +224,7 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
     link_branch_fraction = .15, source_stat = parameters$stat, grid_ribbon_space = space)
   layer <- ggchord_capture_layer_input(layer, data, mapping,
     c("seq_id", "start", "end", "seq_id2", "start2", "end2",
-      "strand", "strand2", "direction"))
+      "strand", "strand2", "direction", "relative_strand"))
   layer$ggchord_params$fusion_controls <- union(fusion_controls,
     intersect(c("tip", "tip_length"), names(list(...))))
   if (!is.null(special$stat)) layer <- ggchord_apply_ribbon_stat(layer, special)

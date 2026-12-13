@@ -120,7 +120,7 @@ ggchord_link_is_summary <- function(data, counts = ggchord_link_member_counts(da
 }
 
 ggchord_link_member_locations <- function(data, members, groups) {
-  fields <- intersect(c(".source_file", ".source_input", ".source_line", ".source_record",
+  fields <- intersect(c(".source_file", ".source_token", ".source_input", ".source_line", ".source_record",
     "source_block", "source_segment"), names(data))
   existing <- data[["source_member_locations"]]
   if (is.null(existing) && (!length(fields) || all(lengths(groups) <= 1L))) return(NULL)
@@ -146,7 +146,7 @@ ggchord_link_member_locations <- function(data, members, groups) {
 }
 
 ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
-    extra_columns = "consistent", identity_summary = "none") {
+    extra_columns = "consistent", identity_summary = "none", input = data) {
   member <- ggchord_link_source_members(data)
   identified <- ggchord_link_identified_counts(data)
   counts <- ggchord_link_member_counts(data, identified)
@@ -174,9 +174,12 @@ ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
   result$is_summary <- n > 1L | result$n_members > 1 |
     vapply(groups, function(i) any(summary[i]), logical(1))
   if (!is.null(weight)) result$sum_weight <- vapply(groups, function(i) sum(weight[i]), numeric(1))
-  coordinates <- c("start", "end", "start2", "end2")
+  # Intervals on both references are stored in ascending source coordinates,
+  # even when the link runs in the opposite direction.
+  bounds <- list(start = min, end = max, start2 = min, end2 = max)
+  coordinates <- names(bounds)
   for (column in coordinates) {
-    bound <- if (endsWith(column, "start")) min else max
+    bound <- bounds[[column]]
     result[[column]] <- vapply(groups, function(i) bound(data[[column]][i]), numeric(1))
   }
   geometry <- c("seq_id", "seq_id2", coordinates, "strand", "strand2", "direction", "orientation_known",
@@ -204,14 +207,18 @@ ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
     }, numeric(1))
   }
   rownames(result) <- NULL
+  # Conversion builds a new data frame. Keep the preceding reader or operation
+  # report, not just the column map from this step's temporary conversion.
+  prior <- if (any(c("ggchord_import", "ggchord_data_report") %in% names(attributes(input))))
+    input else data
   ggchord_attach_data_report(result, "summarize_links",
-    inputs = data_report(data), lineage = data.frame(output_row = seq_len(nrow(result)),
+    inputs = data_report(prior), lineage = data.frame(output_row = seq_len(nrow(result)),
       source_members = result$source_members),
     metadata = list(source_records = data,
       grouped_rows = groups, identity_summary = identity_summary))
 }
 
-ggchord_bundle_binned_links <- function(data, grid, min_bundle) {
+ggchord_bundle_binned_links <- function(data, grid, min_bundle, input = data) {
   if (!is.numeric(min_bundle) || length(min_bundle) != 1L ||
       !is.finite(min_bundle) || min_bundle < 2 || min_bundle != floor(min_bundle))
     ggchord_stop("link bundle: min_bundle must be an integer of at least two")
@@ -220,7 +227,7 @@ ggchord_bundle_binned_links <- function(data, grid, min_bundle) {
     if (length(idx) < min_bundle || grid$direction[idx[1L]] == "unknown") as.list(idx) else list(idx)
   }), recursive = FALSE)
   groups <- groups[order(vapply(groups, min, integer(1)))]
-  ggchord_summarize_link_groups(data, groups, grid$weight)
+  ggchord_summarize_link_groups(data, groups, grid$weight, input = input)
 }
 
 #' Aggregate interval links in a complete-reference grid
@@ -257,7 +264,7 @@ bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
   links <- as_ggchord_link(data)
   row_weight <- if (!is.null(weight)) data[[weight]]
   grid <- ggchord_link_bins(links, sequences, bins, row_weight, groups, caller)
-  ggchord_bundle_binned_links(links, grid, min_bundle)
+  ggchord_bundle_binned_links(links, grid, min_bundle, input = data)
 }
 
 #' Select original link rows
@@ -366,7 +373,8 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
   for (rows in grouped) {
     part <- links[rows, , drop = FALSE]
     if (by == "exact") {
-      compared <- part[setdiff(names(part), c(".source_row", ".source_line", ".source_file", "link_id",
+      compared <- part[setdiff(names(part), c(".source_row", ".source_line", ".source_file",
+        ".source_input", ".source_token", "link_id",
         "source_start", "source_end", "source_start2", "source_end2", "source_members",
         "source_member_locations"))]
       rank <- switch(keep, first = seq_along(rows), longest = order(-part$alignment_length), best_pident = order(-part$identity_pct))
@@ -479,7 +487,7 @@ merge_ggchord_links <- function(data, max_gap = 0, max_pident_difference = NULL,
   compatible <- unlist(compatible, recursive = FALSE)
   compatible <- compatible[order(vapply(compatible, min, integer(1)))]
   out <- ggchord_summarize_link_groups(links, compatible, extra_columns = extra_columns,
-    identity_summary = identity_summary)
+    identity_summary = identity_summary, input = data)
   out$qspan <- out$end - out$start + 1
   out$sspan <- out$end2 - out$start2 + 1
   out

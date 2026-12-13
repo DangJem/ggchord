@@ -60,6 +60,8 @@
 #' @param track Character ID declared with [layout_track()]. Omit to create an individual band.
 #' @param position Native data adjustment such as `"identity"`, `"stack"` or
 #'   `ggplot2::position_dodge(width = 10)`. Source x uses sequence units.
+#'   `NULL` selects stacking for bars, columns and areas and identity for
+#'   other geometries. Coverage always requires identity placement.
 #'   Feature placement belongs on feature layers.
 #' @param id Layer identifier for visual scales and exported rows. See [auto_id()].
 #' @param show.legend Standard ggplot2 layer legend selection. A named logical
@@ -77,8 +79,8 @@
 #'   Geom raises an error. For example, name a custom Stat's search radius
 #'   `radius` to use it alongside a column Geom's `width`.
 #' @section Interval coverage:
-#' Supply one inclusive interval per row with seq_id, start and end. Endpoint
-#' columns can be mapped with `aes(start = ..., end = ...)`. Supply the
+#' Supply one inclusive interval per row with seq_id, start and end. Prepare
+#' these standard columns before adding the layer. Supply the
 #' observation table to the layer. Compound features can declare their actual
 #' intervals in `segments`. Each accession or focused window
 #' starts at position 1. With binwidth 4, bins are 1-4, 5-8 and so on.
@@ -86,8 +88,9 @@
 #' their intersection with each bin. Missing endpoints are errors. The default
 #' bounds policy rejects out-of-range intervals; clip intersects them with the
 #' sequence first. For grouped data, compute a complete grid per observed
-#' group within each accession. An accession/sample without observations
-#' has no statistical rows. Explicit windows may overlap; see [stat_coverage()].
+#' group within each accession. Absent groups have no statistical rows.
+#' Without grouping, windows on registered references with no intervals
+#' have zero coverage. Explicit windows may overlap; see [stat_coverage()].
 #'
 #' The default height `after_stat(coverage)` is the fraction covered by the
 #' union of intervals. `after_stat(mean_depth)` divides the sum of intersection
@@ -96,8 +99,10 @@
 #' depth_sum (sum of intersection lengths), n_interval (intersecting input rows),
 #' window_start and window_end (inclusive source coordinates). Empty bins have
 #' zero values and an empty source_rows list element. Bars span the bin,
-#' points/lines/steps use its centre, and tiles fill its full band and
-#' interval. Coverage layers use identity position.
+#' points/lines/steps use its centre, and `geom_track_interval()` fills the
+#' full band without a numerical axis. `geom_track_tile()` has a numerical
+#' height. Coverage always uses identity position: group fractions can
+#' overlap and must not be stacked. Facet by group to compare them.
 #' @return A ggplot2 track layer.
 #' @section Track scales:
 #' Add a continuous ggplot2 `scale_y_*()` after a numerical track to
@@ -166,7 +171,8 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
   if (!is.character(stat) || length(stat) != 1L ||
       (!stat %in% c(names(stats), "coverage") && is.null(custom_stat)))
     ggchord_stop("geom_track(): use a ggplot2 Stat object or a supported statistic name")
-  position <- position %||% if (geom %in% c("bar", "col", "area")) "stack" else "identity"
+  position <- position %||% if (stat != "coverage" && geom %in% c("bar", "col", "area"))
+    "stack" else "identity"
   estimates <- list(smooth = c("line", "path", "point"),
     density = c("line", "path", "point", "area"), ecdf = c("line", "path", "point", "step"))
   if (ggchord_local_position(position))
@@ -187,9 +193,8 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
   if (interval && stat != "coverage")
     ggchord_stop("geom_track_interval(): this Stat does not supply source interval edges")
   if (stat == "coverage") {
-    if (!geom %in% c("bar", "col", "point", "line", "step", "tile", "path", "area") ||
-        (interval && !identity_position))
-      ggchord_stop("Coverage requires a compatible track geometry and position")
+    if (!identity_position)
+      ggchord_stop("Coverage requires position='identity'; facet by group rather than stacking overlapping windows")
     width <- dots[["binwidth"]]
     windows <- dots[["windows"]]
     if (is.null(width) == is.null(windows))
@@ -415,7 +420,8 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Track observation table, or a function returning it. Numerical measurements use source positions and values.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position `NULL` uses stacking except for `stat = "coverage"`, which
+#'   requires identity placement. Pass `"identity"` for unstacked marks.
 #' @param track ID of the physical band. Omit to create an individual band.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
@@ -441,7 +447,7 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "stack", track = NULL, ...,
+    position = NULL, track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -455,7 +461,8 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Track observation table, or a function returning it. Numerical measurements use source positions and values.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position `NULL` uses stacking except for `stat = "coverage"`, which
+#'   requires identity placement. Pass `"identity"` for unstacked marks.
 #' @param track ID of the physical band. Omit to create an individual band.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
@@ -481,7 +488,7 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   scale_y_continuous(name = "Count") +
 #'   coord_collinear()
 geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
-    position = "stack", track = NULL, ...,
+    position = NULL, track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -495,7 +502,8 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Track observation table, or a function returning it. Numerical measurements use source positions and values.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position A compatible Position for placement of the layer geometry.
+#' @param position `NULL` uses stacking except for `stat = "coverage"`, which
+#'   requires identity placement. Pass `"identity"` for unstacked marks.
 #' @param track ID of the physical band. Omit to create an individual band.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
@@ -521,7 +529,7 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "stack", track = NULL, ...,
+    position = NULL, track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -875,9 +883,12 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
   if (!is.null(p$custom_stat) && any(c("source_row", "source_rows") %in% names(mapping)))
     ggchord_stop("Custom track statistics reserve source_row and source_rows for provenance")
   if (coverage) {
-    stat <- StatGgchordCoverage
-    if (isTRUE(p$interval))
-      stat <- ggproto(NULL, stat, default_aes = aes(y = after_stat(0.5)))
+    # ggproto resolves its parent lazily; referring to 'stat' here would
+    # make the interval variant its own parent. The tile's temporary centre
+    # supplies no quantitative height to the full-band projection.
+    stat <- if (isTRUE(p$interval)) {
+      ggproto(NULL, StatGgchordCoverage, default_aes = aes(y = after_stat(0.5)))
+    } else StatGgchordCoverage
     params$window_grid <- ggchord_coverage_grid(sequences, params$binwidth, params$windows,
       seq_len(nrow(sequences)))
     params$binwidth <- params$windows <- NULL
@@ -986,6 +997,9 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     visual <- ggplot2::scale_discrete_identity(
       aesthetics = c("fill", "colour", "linetype", "shape"))
     visual$map <- identity
+    # This temporary Stat plot must not become the default for ggsave().
+    previous_plot <- last_plot()
+    on.exit(set_last_plot(previous_plot), add = TRUE)
     q <- ggplot() + native + visual +
       ggplot2::scale_continuous_identity(
         aesthetics = c("alpha", "size", "linewidth", "stroke", ".ggchord_stat_x"))
@@ -1076,6 +1090,9 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     }
     output$source_rows <- I(list())
     if (!is.null(p$custom_stat)) output$source_status <- character()
+    # A scope targets the declared mapping even if no rows survive. Do not
+    # evaluate it again or train an artificial value on the empty layer.
+    layer$ggchord_params$empty_track_mapping <- mapping
     mapping <- late_mapping <- aes()
   }
   if (!is.null(facet_rows)) {
@@ -1328,16 +1345,21 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
   }
   geom <- p$native_geom
   if (geom %in% c("line", "path", "step", "area", "ribbon")) {
+    band <- geom %in% c("area", "ribbon")
+    # Summary statistics can return a valid centre and missing interval
+    # bounds. Only the channels drawn by this geometry should break a run.
+    drawable <- is.finite(d$pos) & if (band) {
+      is.finite(d$track_ymin) & is.finite(d$track_ymax)
+    } else is.finite(d$track_value)
     series <- split(seq_len(nrow(d)), interaction(d$seq_id, d$group, drop = TRUE))
     for (rows in series) {
       if (!identical(geom, "path")) rows <- rows[order(d$pos[rows])]
-      valid <- is.finite(d$pos[rows]) & is.finite(d$track_ymin[rows]) & is.finite(d$track_ymax[rows])
+      valid <- drawable[rows]
       runs <- split(rows[valid], cumsum(!valid)[valid])
       for (run in runs) {
         if (length(run) < 2L) next
         x <- d$pos[run]
-        upper <- if (geom %in% c("area", "ribbon")) d$track_ymax[run] else d$track_value[run]
-        lower <- d$track_ymin[run]
+        upper <- if (band) d$track_ymax[run] else d$track_value[run]
         if (geom == "step") {
           direction <- p$native_params$direction %||% "hv"
           if (direction == "mid") {
@@ -1351,8 +1373,8 @@ ggchord_track_native_geometry <- function(d, p, layout, sc, at_value, draw_rows)
           }
         }
         top <- path(x, upper, run)
-        if (geom %in% c("area", "ribbon")) {
-          bottom <- path(rev(d$pos[run]), rev(lower), rev(run))
+        if (band) {
+          bottom <- path(rev(d$pos[run]), rev(d$track_ymin[run]), rev(run))
           partial <- geom == "area" && !identical(p$outline, "full")
           add(c(top$x,bottom$x), c(top$y,bottom$y), c(top$rows,bottom$rows),
             if (partial) "track_area_fill" else "track_poly")

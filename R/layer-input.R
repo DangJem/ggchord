@@ -97,13 +97,13 @@ ggchord_render_data_once <- function(callback) {
   reader
 }
 
-ggchord_native_facet_input <- function(layer) {
+ggchord_native_render_input <- function(layer) {
   copy <- ggproto(NULL, layer)
-  # Materialize the subclass method on this render's clone, including any
-  # transformation it applies after reading data or running a data callback.
+  # Snapshot the subclass's result lazily, not just its data function. Facet
+  # selection, repeated physical fits and stage export must see the same rows.
   read <- ggchord_render_data_once(copy$layer_data)
   copy$layer_data <- function(plot_data) read(plot_data)
-  copy$ggchord_facet_input_cached <- TRUE
+  copy$ggchord_native_input_cached <- TRUE
   copy
 }
 
@@ -127,11 +127,9 @@ ggchord_cache_render_inputs <- function(plot, prepare_residues = FALSE) {
       layer <- ggchord_backbone_residues(layer, plot)
       plot$layers[[i]] <- layer
     }
-    # A native layer may introduce or rename samples. Facet selection and
-    # ggplot2 drawing must see the same result from its layer_data() method.
-    if (is.null(layer$ggchord_type) && !inherits(plot$facet, "FacetNull") &&
-        !isTRUE(layer$ggchord_facet_input_cached)) {
-      plot$layers[[i]] <- ggchord_native_facet_input(layer)
+    if (is.null(layer$ggchord_type)) {
+      if (!isTRUE(layer$ggchord_native_input_cached))
+        plot$layers[[i]] <- ggchord_native_render_input(layer)
       next
     }
     reader <- layer$ggchord_input_data
@@ -318,7 +316,10 @@ ggchord_layer_source <- function(lyr, fallback) {
     caller <- ggchord_layer_input_context(lyr)
     if (nrow(data)) {
       data <- ggchord_reference_table(data, caller)
-      ggchord_check_reference_claim(lyr$ggchord_params$reference, data, character(), TRUE, caller)
+      # Grid can resolve a sequence-layer claim before populating layer metadata;
+      # its supplied fallback is already the authoritative reference, not cells.
+      reference <- lyr$ggchord_params$reference %||% fallback
+      ggchord_check_reference_claim(reference, data, character(), TRUE, caller)
     }
   }
   capture <- lyr$ggchord_params$stage_capture

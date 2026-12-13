@@ -9,8 +9,16 @@
 #' Give sample columns names distinct from statistical and geometry fields.
 #' `after_stat()` expressions then see all statistical rows in the layer.
 #' @inheritParams geom_track
+#' @param mapping Grouping and visual mappings. Use `aes(y = after_stat(mean_depth))`
+#'   for depth instead of union coverage, or `aes(fill = after_stat(coverage))`
+#'   to colour a full-band interval.
+#' @param data A table with `seq_id`, `start` and `end`, or a function that
+#'   returns such a table. Each row supplies an inclusive source interval.
 #' @param geom Track geometry, e.g. `"track_col"`, `"track_line"`, or
-#'   `"track_tile"` for a full-band interval coloured by a window statistic.
+#'   `"track_interval"` for a full-band interval coloured by a window
+#'   statistic. `"track_tile"` instead uses a numerical height.
+#' @param position Only identity placement is supported. Facet by group to
+#'   compare coverage fractions without adding overlapping intervals.
 #' @param windows A data frame of `seq_id`, `start`, `end` and optional unique
 #'   `window_id` and `seq_unit`. Windows may overlap. Each independently
 #'   records its contributing interval rows. Window coordinates refer to the

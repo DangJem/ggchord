@@ -23,6 +23,14 @@ For link operation results, \code{lineage} follows the current rows
 while \code{changes} describes the recorded operation. If a summary combines
 records with source locations, inspect its \code{source_member_locations}
 table to distinguish members with the same row number in different files.
+
+For BLAST, PAF and BEDPE tables, \code{.source_input} indexes the files in
+a single read. Pair \code{.source_token} with \code{.source_line} when combining
+separate reads. The token identifies a local normalized path, not file
+contents. Keep each original report to map
+\code{metadata$ggchord_import$file_tokens} to \code{inputs}; binding tables can
+discard their attributes. Set \code{source_file = TRUE} when paths are
+needed in the rows.
 }
 \examples{
 links <- data.frame(

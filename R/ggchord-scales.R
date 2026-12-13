@@ -507,7 +507,7 @@ ggchord_validate_scope_mapping <- function(plot, spec) {
     # Empty display geometry uses an empty drawing mapping. Its source
     # declaration still determines whether the scale applies to the layer.
     if (!NROW(layer$data) && !is.null(layer$ggchord_input_mapping))
-      mapping <- layer$ggchord_input_mapping
+      mapping <- layer$ggchord_params$empty_track_mapping %||% layer$ggchord_input_mapping
     if (isTRUE(layer$inherit.aes)) for (key in setdiff(names(plot$mapping), names(mapping)))
       mapping[[key]] <- plot$mapping[[key]]
     defaults <- layer$stat$default_aes
@@ -697,6 +697,8 @@ ggchord_scope_guide <- function(guide, aliases) {
 
 ggchord_scope_scale <- function(scale, aliases, theme) {
   if (is.null(scale$palette)) {
+    previous_plot <- last_plot()
+    on.exit(set_last_plot(previous_plot), add = TRUE)
     palette <- ggplot()$scales
     palette$add(scale)
     palette$set_palettes(theme)

@@ -15,10 +15,9 @@ def verify_reuse(report, pages, edited):
     for kind in ('markdown', 'article'):
         actual = sorted((r['language'], r['page'], r['status']) for r in report if r['kind'] == kind and r['page'] in rendered)
         assert actual == expected, f'{kind} reuse differs from the current bilingual article inventory'
-    # API results are replayed from current code on each build. Their rendered
-    # article shells may be restored whenever that exact payload recurs.
-    api = json.loads((ROOT/'website/reference-manual/structure.json').read_text())['topics']
-    expected_api = {(lang, 'reference/'+name) for lang in languages for name in ('index', *api)}
+    # The renderer caches one article per family, not one per public function.
+    families = json.loads((ROOT/'website/reference-manual/families.json').read_text())
+    expected_api = {(lang, 'reference/'+name) for lang in languages for name in ('index', *families)}
     articles = {(r['language'], r['page']) for r in report if r['kind']=='article' and r['page'].startswith('reference/')}
     assert articles == expected_api
     return len(expected) - len(languages)
@@ -81,7 +80,9 @@ def main():
         canonical.write_text(source)
         translations.write_text(sync.json_text(record))
         sync.sync(check=False)
-        run(*build)
+        # This edit intentionally makes the checkout dirty. Only the restored
+        # source below can produce an artifact with publication provenance.
+        run(*(arg for arg in build if arg != '--publication'))
         report=json.loads((out/'cache-report.json').read_text())
         other_articles = verify_reuse(report, pages, slug)
         assert paragraph.strip() in (ROOT/'.site/en'/f'{slug}.html').read_text()

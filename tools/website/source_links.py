@@ -84,6 +84,41 @@ def source_revision():
     return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
 
 
+def github_install_commit(head, dirty, environ):
+    """Only an official GitHub build can advertise an installable revision.
+
+    Offline previews (including locally committed but unpublished work) keep
+    the checkout instructions. Never advertise a PR merge ref or a fork.
+    """
+    if (not dirty and re.fullmatch(r'[0-9a-f]{40}', head)
+            and environ.get('GITHUB_ACTIONS') == 'true'
+            and environ.get('GITHUB_SERVER_URL') == 'https://github.com'
+            and environ.get('GITHUB_REPOSITORY', '').lower() == 'dangjem/ggchord'
+            and environ.get('GITHUB_EVENT_NAME') in {'workflow_dispatch', 'push'}
+            and environ.get('GITHUB_REF', '').startswith(('refs/heads/', 'refs/tags/'))
+            and environ.get('GITHUB_SHA') == head):
+        return head
+    return None
+
+
+def installation_markdown(text, commit):
+    """Keep readable checkout instructions in source; stamp a verified CI build."""
+    marker = r'^<!-- ggchord:install -->\n\n(```\{\.r\}\n.*?^```)$'
+    def render(match):
+        if not commit:
+            return match[1]
+        if not re.fullmatch(r'[0-9a-f]{40}', commit):
+            raise ValueError('Installation requires a full commit SHA')
+        return (f'```{{.r}}\ninstall.packages("remotes")\nref <- "{commit}"\n'
+                'remotes::install_github("DangJem/ggchord", ref = ref,\n'
+                '  dependencies = NA, upgrade = "never", build = FALSE)\n'
+                'stopifnot(identical(packageDescription("ggchord")$RemoteSha, ref))\n```')
+    result, count = re.subn(marker, render, text, flags=re.M | re.S)
+    if count != 1:
+        raise ValueError('Expected one installation block in the development guide')
+    return result
+
+
 def site_document(text, figures='../assets'):
     """Resolve repository paths for HTML/tutorial output, before adding macros."""
     # Explicit source anchors coexist with Pandoc IDs only in the Markdown.

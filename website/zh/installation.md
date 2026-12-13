@@ -4,7 +4,9 @@
 
 ## 安装这份开发源码 {#requirements}
 
-向维护者取得 `v0.50.0-beta.2` 的完整本地源码树，包括尚未提交的修改。已发布的压缩包或从[公开仓库](https://github.com/DangJem/ggchord)克隆的副本未必包含本次改动。在含 `DESCRIPTION` 的目录启动 R。需要 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。
+本教程使用 `v0.50.0-beta.2` 开发版，需要 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。请使用下方命令安装。从 GitHub 安装时，命令会核对软件包与本教程是否来自同一提交。如果命令从 `.` 安装，请在这份教程所在源码中找到含 `DESCRIPTION` 的目录，从那里启动 R。
+
+<!-- ggchord:install -->
 
 ```{.r}
 stopifnot(file.exists("DESCRIPTION"))
@@ -12,10 +14,15 @@ install.packages("remotes")
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-重启 R 后核对安装结果。仅凭版本号 `0.49.9002` 无法区分本地修订，请使用刚安装的那份源码中的示例。
+重启 R。不同开发快照可能都显示版本号 `0.49.9002`。再检查已安装的包能否识别以 `seq_id` 和 `seq_id2` 标识的两个匹配端点。若检查失败，请先用这份教程对应的源码重新安装，再运行示例。
 
 ```{.r}
-packageVersion("ggchord")
+stopifnot(packageVersion("ggchord") == "0.49.9002")
+probe <- data.frame(
+  seq_id = "A", start = 20, end = 40,
+  seq_id2 = "B", start2 = 30, end2 = 50
+)
+stopifnot(ggchord::validate_ggchord_data(probe, role = "link")$valid)
 ```
 
 先了解[标准科学数据表](standard-tables.md)。字符数据见[普通序列网格与多序列比对](grid-guide.md)，多轨道配置见[标度作用域](scale-scope.md)。

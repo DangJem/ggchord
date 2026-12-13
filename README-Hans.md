@@ -73,7 +73,7 @@ pETDuet-1 圆图沿同一条参考绘制基因、引物箭头与酶切位点标�
 <a id="installation"></a>
 ### 安装
 
-向维护者取得完整开发源码。在含 `DESCRIPTION` 的目录启动 R，从该目录安装。公开仓库可能尚未包含这些改动。
+请使用与这份 README 对应的源码。在 GitHub 上打开你要复现的提交，下载该提交的源码压缩包。解压后，在含 `DESCRIPTION` 的目录启动 R。如果已有本地源码，直接在该目录启动 R。
 
 ```r
 install.packages("remotes")

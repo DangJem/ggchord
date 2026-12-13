@@ -2,7 +2,8 @@
 #' @param plot A ggchord plot, registered character plot, Fusion or the
 #'   result of [measure_ggchord_layout()].
 #' @param data Query rows with source_seq_id/source_position, seq_id/pos, or
-#'   x/y in normalised panel coordinates, according to from.
+#'   x/y in normalised panel coordinates, according to from. For a Dotplot
+#'   display query, only the selected `x` or `y` column is required.
 #' @param from,to Coordinate spaces: source, local or display.
 #' @param axis A required x or y selector in a Dotplot.
 #' @param panel The target panel ID path in a Fusion.
@@ -46,7 +47,6 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
   to <- ggchord_match_arg(to, spaces)
   fields <- list(source = c("source_seq_id", "source_position"),
     local = c("seq_id", "pos"), display = c("x", "y"))
-  ggchord_require_columns(data, fields[[from]], caller)
   request <- ggchord_output_request(width, height, units, device, dpi, caller)
   if (!is.null(snapshot)) request <- ggchord_check_measured_request(snapshot, request,
     !missing(device), !missing(dpi), caller)
@@ -70,8 +70,12 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
   dotplot <- isTRUE(leaf$coordinates$ggchord_dotplot)
   if (dotplot && is.null(axis)) ggchord_stop(caller, ": supply a Dotplot axis")
   if (!dotplot && !is.null(axis)) ggchord_stop(caller, ": axis applies only to Dotplot")
-  if (dotplot) axis <- ggchord_match_arg(axis, c("x", "y"))
-  input_pos <- if (from == "display") if (dotplot) axis else c("x", "y") else fields[[from]][2L]
+  if (dotplot) {
+    axis <- ggchord_match_arg(axis, c("x", "y"))
+    fields$display <- axis
+  }
+  ggchord_require_columns(data, fields[[from]], caller)
+  input_pos <- if (from == "display") fields$display else fields[[from]][2L]
   if (!all(vapply(data[input_pos], function(x)
       is.numeric(x) && all(is.finite(x) | is.na(x)), logical(1))))
     ggchord_stop(caller, ": query positions must be finite numbers or NA")
@@ -239,6 +243,7 @@ ggchord_query_transform <- function(leaf, xy, panel, axis = NULL) {
   scales <- list(x = built$layout$panel_scales_x[[index$SCALE_X]],
     y = built$layout$panel_scales_y[[index$SCALE_Y]])
   transformed <- lapply(c("x", "y"), function(name) {
+    if (!is.null(axis) && name != axis) return(rep(0, nrow(xy)))
     value <- xy[, if (name == "x") 1L else 2L]
     scale <- scales[[name]]
     if (isTRUE(scale$is_discrete())) scale$map(value) else scale$transform(as.numeric(value))
@@ -349,6 +354,17 @@ ggchord_query_inverse <- function(point, limits, samples, project) {
   at <- which.min(distances)
   position <- positions[at] + fractions[at] * (positions[at + 1L] - positions[at])
   error <- function(pos) sum((project(pos) - point)^2)
+  if (length(point) == 1L) {
+    # Bracket the selected Dotplot axis only. A visually small interpolation
+    # error on a long, nonlinear axis can still span many source positions.
+    residual <- path[, 1L] - point
+    if (!all(is.finite(residual)) || min(residual) > 0 || max(residual) < 0)
+      return(NA_real_)
+    if (isTRUE(error(position) == 0)) return(position)
+    root <- stats::uniroot(function(pos) project(pos)[1L] - point, interval = limits,
+      f.lower = residual[1L], f.upper = residual[2L], tol = 1e-10)$root
+    return(if (isTRUE(error(root) <= 1e-16)) root else NA_real_)
+  }
   if (isTRUE(error(position) <= 1e-16)) return(position)
   if (samples > 2L) {
     bounds <- positions[c(max(1L, at - 1L), min(length(positions), at + 2L))]

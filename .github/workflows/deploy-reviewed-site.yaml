@@ -38,7 +38,7 @@ jobs:
           run = json.loads(subprocess.check_output(['gh', 'api',
               'repos/' + os.environ['GH_REPO'] + '/actions/runs/' + os.environ['SOURCE_RUN']]))
           assert run['path'] == '.github/workflows/documentation.yaml'
-          assert run['status'] == 'completed'
+          assert run['status'] == 'completed' and run['conclusion'] == 'success'
           source = run['head_sha']
           subprocess.run(['git', 'merge-base', '--is-ancestor', source, 'HEAD'], check=True)
           changed = subprocess.check_output(['git', 'diff', '--name-only', source, 'HEAD'], text=True).splitlines()
@@ -64,6 +64,9 @@ jobs:
           site = candidates[0].parent
           manifest = json.loads(candidates[0].read_text())
           assert manifest['source_commit'] == pathlib.Path('artifact-source.txt').read_text()
+          assert manifest['dirty'] is False
+          if manifest['channel'] == 'development':
+              assert manifest['install_commit'] == manifest['source_commit']
           shutil.move(str(site), '.site')
           PYTHON
       - name: Verify the deployed baseline and patch commits

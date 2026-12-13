@@ -44,7 +44,9 @@ Draw HSP alignments as Dotplot segments
 \details{
 Each row represents one observed HSP on \code{seq_id} and \code{seq_id2}.
 Supply ordered, one-based integer endpoints within each reference and
-specify the slope with \code{strand} and \code{strand2} or a relative direction.
+supply \code{strand} and \code{strand2} or relative evidence in the \code{direction} or
+\code{relative_strand} data column. Prepare this evidence before plotting;
+aesthetic mappings must not rewrite it.
 \code{\link[=layout_dotplot]{layout_dotplot()}} controls the display direction of each axis.
 Use \code{\link[=geom_dotplot_point]{geom_dotplot_point()}} for an observed pair of positions.
 }

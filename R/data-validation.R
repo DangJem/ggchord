@@ -248,7 +248,8 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
       which(!is.na(rows) & (!is.finite(rows) | rows < 1 | rows != floor(rows))), ".source_row")
   }
   if (enabled("duplicates") && nrow(data)) {
-    keys <- data[setdiff(names(data), c(".source_row", ".source_line", ".source_file"))]
+    keys <- data[setdiff(names(data), c(".source_row", ".source_line", ".source_file",
+      ".source_input", ".source_token"))]
     if (length(keys)) add("duplicate_row", "Duplicate data record", which(duplicated(keys)),
       severity = "warning")
   }

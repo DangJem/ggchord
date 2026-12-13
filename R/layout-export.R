@@ -248,6 +248,11 @@ ggchord_output_request <- function(width, height, units, device, dpi, caller) {
       (!is.character(device) || length(device) != 1L || is.na(device) ||
         !device %in% c("png", "pdf", "svg")))
     ggchord_stop(caller, ": use a png, pdf or svg device name or a device function")
+  # Values sliced from a named vector can otherwise become width.width etc.
+  if (!is.null(width)) {
+    width <- unname(width)
+    height <- unname(height)
+  }
   size <- if (!is.null(width)) c(width = width, height = height) /
     switch(units, "in" = 1, "mm" = 25.4, "cm" = 2.54)
   list(size = size, width = width, height = height, units = units, device = device, dpi = dpi)
@@ -255,12 +260,18 @@ ggchord_output_request <- function(width, height, units, device, dpi, caller) {
 
 ggchord_with_output_device <- function(request, code) {
   previous <- dev.cur()
+  existing <- grDevices::dev.list()
   owned <- NULL
   estimated <- is.null(request$device)
   path <- tempfile("ggchord-output-", fileext = if (is.character(request$device))
     paste0(".", request$device) else ".pdf")
   on.exit({
-    if (!is.null(owned) && owned %in% grDevices::dev.list()) grDevices::dev.off(owned)
+    # An opener can throw after creating a device. Freeze ownership as soon
+    # as it succeeds; never adopt a pre-existing device or one opened by code().
+    ids <- owned %||% setdiff(grDevices::dev.list(), existing)
+    for (id in rev(ids)) if (id %in% grDevices::dev.list()) grDevices::dev.off(id)
+  }, add = TRUE)
+  on.exit({
     if (previous %in% grDevices::dev.list()) grDevices::dev.set(previous)
     unlink(path)
   }, add = TRUE)
@@ -268,6 +279,7 @@ ggchord_with_output_device <- function(request, code) {
   height <- request$size[["height"]]
   if (estimated) {
     close <- ggchord_measurement_device(width = width, height = height)
+    owned <- integer() # The private device has its own cleanup function.
     on.exit(close(), add = TRUE)
   } else if (is.function(request$device)) {
     formals <- names(formals(request$device))
@@ -282,8 +294,19 @@ ggchord_with_output_device <- function(request, code) {
   } else {
     ggchord_diagnostic_device(path, request$device, width, height, request$dpi)
   }
-  if (dev.cur() == previous) ggchord_stop("The requested measurement device did not open")
-  if (!estimated) owned <- dev.cur()
+  if (!estimated) {
+    owned <- setdiff(grDevices::dev.list(), existing)
+    if (length(owned) != 1L || !dev.cur() %in% owned)
+      ggchord_stop("The requested measurement device must open one new, active graphics device")
+    actual <- dev.size("in")
+    pixels <- dev.size("px")
+    # Raster backends may truncate either dimension by almost one pixel.
+    tolerance <- ifelse(is.finite(pixels) & pixels > 0, actual / pixels, 1 / request$dpi)
+    if (any(!is.finite(actual) | actual <= 0) ||
+        any(abs(actual - request$size) > tolerance + sqrt(.Machine$double.eps)))
+      ggchord_stop("Measurement device size mismatch: requested ",
+        paste(request$size, collapse = " x "), " in, got ", paste(actual, collapse = " x "), " in")
+  }
   grid::grid.newpage()
   value <- code()
   if (!is.null(value)) attr(value, "measurement_device") <- names(dev.cur())
@@ -332,7 +355,8 @@ ggchord_output_layer_ids <- function(plot) {
 
 ggchord_output_copy_native <- function(layer, id) {
   copy <- ggproto(NULL, layer, ggchord_layer_id = id)
-  if (is.function(layer$data)) copy$data <- ggchord_render_data_once(layer$data)
+  if (!isTRUE(layer$ggchord_native_input_cached) && is.function(layer$data))
+    copy$data <- ggchord_render_data_once(layer$data)
   copy
 }
 
@@ -428,7 +452,10 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
       })
     plot <- ggchord_register_layers(ggchord_render_plot_copy(plot))
     reference <- plot$ggchord$data$seq_data
-  } else reference <- plot$ggchord_alignment
+  } else {
+    reference <- plot$ggchord_alignment
+    if (inherits(plot, "ggchord_grid_plot")) plot <- ggchord_cache_render_inputs(plot)
+  }
   if (!is.null(reference)) catalogue$reference <- c(catalogue$reference,
     list(list(panel_path = path, data = reference)))
   ids <- ggchord_output_layer_ids(plot)
@@ -450,6 +477,9 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
       local({
         lyr <- layer
         fallback <- ggchord_layer_fallback(lyr, plot$ggchord$data)
+        if (inherits(plot, "ggchord_grid_plot") &&
+            !ggchord_reference_layer(lyr$ggchord_params$type, lyr$ggchord_params$label_kind))
+          fallback <- plot$data
         anchor <- lyr$ggchord_params$anchor_layer
         function() {
           if (is.null(anchor) || is.data.frame(lyr$ggchord_input_data))

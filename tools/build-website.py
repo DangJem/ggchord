@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from site_cache import Cache, runtime, key as cache_key, shell_inputs, inputs as cache_inputs
 from website.search import search_records
-from website.source_links import tracked_paths
+from website.source_links import github_install_commit, installation_markdown, tracked_paths
 from website import ROOT
 from website.handbook import WEB, displayed_source, expand, manifest, record_step_outputs
 from website.reference_manual import (build as build_api_reference, prepare as prepare_api_reference,
@@ -208,6 +208,13 @@ def build_site(out, args):
         example_runtime=subprocess.check_output(['Rscript','--vanilla','-e',
           'cat(R.version.string, "; ggplot2 ", as.character(packageVersion("ggplot2")), sep="")'],cwd=ROOT,text=True).strip(),
         deployment='prepared for authorized deployment; builder does not deploy' if args.publication else 'local preview; not deployed')
+    if metadata['channel'] == 'development':
+        dirty = bool(subprocess.check_output(['git','status','--porcelain'], cwd=ROOT))
+        metadata['install_commit'] = github_install_commit(metadata['source_commit'], dirty, os.environ)
+        if metadata['install_commit']:
+            metadata['installation'] = 'Install the exact GitHub revision in install_commit; verify RemoteSha.'
+        elif args.publication and os.environ.get('GITHUB_ACTIONS') == 'true':
+            raise RuntimeError('Development publication needs a clean, matching official GitHub revision')
     (out/'build-metadata.json').write_text(json.dumps(metadata,indent=2)+'\n')
     for name in ('logo.webp', 'favicon.png', 'icon.json', 'site.css', 'site.js'):
         shutil.copy2(WEB/'assets'/name, assets/name)
@@ -237,7 +244,10 @@ def build_site(out, args):
     for lang in payload:
         for page in PAGES:
             if page['slug']=='reference' or page.get('kind')=='alias':continue
-            md=expand((WEB/lang/(page['slug']+'.md')).read_text(),lang,base='../assets',output=assets/'handbook')
+            source = (WEB/lang/(page['slug']+'.md')).read_text()
+            if page['slug'] == 'installation' and metadata['channel'] == 'development':
+                source = installation_markdown(source, metadata['install_commit'])
+            md=expand(source,lang,base='../assets',output=assets/'handbook')
             md_identity = dict(schema=1,language=lang,slug=page['slug'],markdown=md,pandoc=environment.get('pandoc'),generator='markdown+pipe_tables+header_attributes/html5/wrap-none')
             body_dir=out/'.native-markdown'/lang/page['slug']
             if cache.restore('markdown',md_identity,body_dir):
@@ -449,6 +459,8 @@ def finalize(out,args,render_snapshot,input_hashes,reference_search):
         deployment='prepared for authorized deployment; builder does not deploy' if args.publication else 'local preview; not deployed',
         source_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
     manifest.update(metadata)
+    if manifest.get('install_commit') and (manifest['dirty'] or manifest['commit'] != manifest['install_commit']):
+        raise RuntimeError('Source changed after stamping the installation command')
     assert_render_source_snapshot(render_snapshot, input_hashes)
     (out/'source-snapshot.json').write_text(json.dumps(dict(
         status='verified unchanged across rendering and finalization',

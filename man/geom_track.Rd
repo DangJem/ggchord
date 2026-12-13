@@ -39,6 +39,8 @@ accession and facet as the result.}
 
 \item{position}{Native data adjustment such as \code{"identity"}, \code{"stack"} or
 \code{ggplot2::position_dodge(width = 10)}. Source x uses sequence units.
+\code{NULL} selects stacking for bars, columns and areas and identity for
+other geometries. Coverage always requires identity placement.
 Feature placement belongs on feature layers.}
 
 \item{track}{Character ID declared with \code{\link[=layout_track]{layout_track()}}. Omit to create an individual band.}
@@ -114,8 +116,8 @@ Numerical tracks use \code{x} in sequence units and \code{y} in measurement unit
 }
 \section{Interval coverage}{
 
-Supply one inclusive interval per row with seq_id, start and end. Endpoint
-columns can be mapped with \code{aes(start = ..., end = ...)}. Supply the
+Supply one inclusive interval per row with seq_id, start and end. Prepare
+these standard columns before adding the layer. Supply the
 observation table to the layer. Compound features can declare their actual
 intervals in \code{segments}. Each accession or focused window
 starts at position 1. With binwidth 4, bins are 1-4, 5-8 and so on.
@@ -123,8 +125,9 @@ The final bin uses its actual length. Cross-bin intervals contribute only
 their intersection with each bin. Missing endpoints are errors. The default
 bounds policy rejects out-of-range intervals; clip intersects them with the
 sequence first. For grouped data, compute a complete grid per observed
-group within each accession. An accession/sample without observations
-has no statistical rows. Explicit windows may overlap; see \code{\link[=stat_coverage]{stat_coverage()}}.
+group within each accession. Absent groups have no statistical rows.
+Without grouping, windows on registered references with no intervals
+have zero coverage. Explicit windows may overlap; see \code{\link[=stat_coverage]{stat_coverage()}}.
 
 The default height \code{after_stat(coverage)} is the fraction covered by the
 union of intervals. \code{after_stat(mean_depth)} divides the sum of intersection
@@ -133,8 +136,10 @@ are covered (distinct covered units), denominator (actual window length),
 depth_sum (sum of intersection lengths), n_interval (intersecting input rows),
 window_start and window_end (inclusive source coordinates). Empty bins have
 zero values and an empty source_rows list element. Bars span the bin,
-points/lines/steps use its centre, and tiles fill its full band and
-interval. Coverage layers use identity position.
+points/lines/steps use its centre, and \code{geom_track_interval()} fills the
+full band without a numerical axis. \code{geom_track_tile()} has a numerical
+height. Coverage always uses identity position: group fractions can
+overlap and must not be stacked. Facet by group to compare them.
 }
 
 \section{Track scales}{

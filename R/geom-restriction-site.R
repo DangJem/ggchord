@@ -341,7 +341,13 @@ ggchord_site_empty <- function() data.frame(
   .shape_spec = character(), .shape_part = character(), .block_size = numeric(), cut_side = character()
 )
 
-# Site dimensions enter the geometry before ggplot2 draws the marks. Train
+ggchord_identity_sizes <- function(value, n) {
+  if (!is.numeric(value) || any(is.nan(value) | is.infinite(value) | value < 0, na.rm = TRUE))
+    ggchord_stop("I(size) requires finite, non-negative sizes in millimetres or NA")
+  rep_len(as.numeric(value), n)
+}
+
+# Site and label dimensions enter geometry before ggplot2 draws the marks. Train
 # each participating size domain once across its layers, before faceting.
 ggchord_prepare_site_size_scales <- function(plot) {
   layers <- plot$layers
@@ -352,9 +358,12 @@ ggchord_prepare_site_size_scales <- function(plot) {
     if (!"size" %in% layer$geom$aesthetics()) return(NULL)
     ggchord_start_mapping(layer$mapping$size %||% if (isTRUE(layer$inherit.aes)) plot$mapping$size)
   })
-  sites <- which(vapply(layers, function(layer) identical(layer$ggchord_type, "restriction_site") &&
-    !isTRUE(layer$ggchord_params$fixed_size), logical(1)) & lengths(mapping) > 0L)
-  if (!length(sites)) return(plot)
+  physical <- which(vapply(layers, function(layer) {
+    p <- layer$ggchord_params
+    (identical(layer$ggchord_type, "restriction_site") && !isTRUE(p$fixed_size)) ||
+      (identical(layer$ggchord_type, "domain_label") && !isTRUE(p$label_size_fixed))
+  }, logical(1)) & lengths(mapping) > 0L)
+  if (!length(physical)) return(plot)
   previous_plot <- last_plot()
   on.exit(set_last_plot(previous_plot), add = TRUE)
 
@@ -363,7 +372,7 @@ ggchord_prepare_site_size_scales <- function(plot) {
   global <- setdiff(mapped, unlist(lapply(scopes, `[[`, "selected")))
   domains <- c(scopes, list(list(selected = global, scale = plot$scales$get_scales("size"))))
   for (domain in domains) {
-    owners <- intersect(sites, domain$selected)
+    owners <- intersect(physical, domain$selected)
     if (!length(owners)) next
     values <- lapply(domain$selected[lengths(mapping[domain$selected]) > 0L], function(i) {
       layer <- layers[[i]]
@@ -375,15 +384,18 @@ ggchord_prepare_site_size_scales <- function(plot) {
       if (!is.null(cached)) return(cached[[1L]])
       ggchord_eval_input_mapping("size", mapping[[i]], data, ggchord_layer_input_context(layer))
     })
-    values <- Filter(length, values)
+    values <- Filter(function(x) length(x) && !inherits(x, "AsIs"), values)
     if (!length(values)) next
-    scale <- (domain$scale %||% ggplot2::scale_size())$clone()
     # Use ggplot2's active theme and default palette, which can be deferred
     # until its scale is initialized.
     carrier <- ggplot(mapping = aes(x = 0, y = 0, size = value)) + plot$theme
     for (value in values) carrier <- carrier + ggplot2::geom_point(data = data.frame(value = unique(value)))
-    scale$aesthetics <- "size"
-    trained <- ggplot_build(carrier + scale)$plot$scales$get_scales("size")
+    if (!is.null(domain$scale)) {
+      scale <- domain$scale$clone()
+      scale$aesthetics <- "size"
+      carrier <- carrier + scale
+    }
+    trained <- ggplot_build(carrier)$plot$scales$get_scales("size")
     for (i in owners) plot$layers[[i]]$ggchord_params$size_scale <- trained
   }
   plot
@@ -420,6 +432,10 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
     mapped <- if (is.null(cached)) ggchord_eval_input_mapping(channel, start, input, "geom_site()") else cached[[1L]]
     if (!length(mapped) %in% c(1L, nrow(input)))
       ggchord_stop("geom_site(): invalid length for ", channel, " mapping")
+    if (channel == "size" && inherits(mapped, "AsIs")) {
+      size <- ggchord_identity_sizes(mapped, nrow(input))
+      next
+    }
     if (channel == "shape") {
       scale <- p$shape_scale %||% plot$scales$get_scales("shape")
       if (is.null(scale)) ggchord_stop("geom_site(): shape mapping requires an explicit visual scale")

@@ -73,6 +73,11 @@ ggchord_alignment_cells <- function(data, caller) {
   if (is.null(data[["is_gap"]])) data$is_gap <- data$letter %in% c("-", ".")
   if (is.null(data[["source_scope"]]))
     data$source_scope <- rep("source", nrow(data))
+  scope <- data[["source_scope"]]
+  if (!(is.character(scope) || is.factor(scope)) || !is.null(dim(scope)) ||
+      any(!scope %in% c("source", "fragment")))
+    ggchord_stop(caller, ": source_scope must be 'source' or 'fragment'")
+  data$source_scope <- as.character(scope)
   if (is.null(data[["strand"]])) data$strand <- rep("+", nrow(data))
   if (is.null(data[["seq_unit"]])) data$seq_unit <- as.character(ifelse(data$alphabet == "AA", "aa", "bp"))
   for (name in c("row_id", "seq_id", "letter", "strand", "seq_unit", "alphabet"))
@@ -87,8 +92,24 @@ ggchord_alignment_cells <- function(data, caller) {
   ggchord_project_integer(data$pos[!data$is_gap], "pos", caller)
   if (any(c(data$column, data$pos[!data$is_gap]) > 2^53 - 1))
     ggchord_stop(caller, ": coordinates must be exact positive integers")
+  size <- data[["source_length"]]
+  if (!is.null(size) && (!is.null(dim(size)) || any(ggchord_alignment_invalid_length(size)) ||
+      any(data$pos > size, na.rm = TRUE)))
+    ggchord_stop(caller, ": source_length must be a positive exact integer covering every known position")
+  circular <- data[["source_circular"]]
+  if (!is.null(circular) && (!is.logical(circular) || !is.null(dim(circular))))
+    ggchord_stop(caller, ": source_circular must be logical")
+  for (field in intersect(c("seq_unit", "source_length", "source_circular"), names(data))) {
+    value <- data[[field]]
+    known <- which(data$source_scope == "source" & !is.na(value))
+    first <- known[match(data$seq_id[known], data$seq_id[known])]
+    if (any(value[known] != value[first]))
+      ggchord_stop(caller, ": conflicting ", field, " declarations for one source sequence")
+  }
   for (id in unique(as.character(data$row_id))) {
     d <- data[as.character(data$row_id) == id, , drop = FALSE]
+    if (length(unique(d$source_scope)) != 1L)
+      ggchord_stop(caller, ": conflicting source_scope declarations for row '", id, "'")
     alphabet <- unique(as.character(d$alphabet))
     allowed <- if (length(alphabet) == 1L) ggchord_alphabet_letters(alphabet)
     if (is.null(allowed) || any(!toupper(d$letter) %in% c(allowed, "-", ".")) ||
@@ -100,6 +121,45 @@ ggchord_alignment_cells <- function(data, caller) {
       ggchord_stop(caller, ": ambiguous source/column registration for '", id, "'")
   }
   as.data.frame(data)
+}
+
+# Focus keeps source IDs and positions on cells, not the local ruler's ID
+# and coordinates. Compare declared full lengths only with full lengths.
+ggchord_grid_check_reference <- function(cells, reference) {
+  root <- ggchord_focus_source(reference)
+  source <- cells$source_scope == "source"
+  at <- match(cells$seq_id, root$seq_id)
+  at[!source] <- match(cells$seq_id[!source], reference$seq_id)
+  selected <- rep(FALSE, nrow(cells))
+  if (all(c("locus_id", "local_position") %in% names(cells))) {
+    locus <- match(cells$locus_id, reference$seq_id)
+    selected <- source & !is.na(locus)
+    at[selected] <- locus[selected]
+  }
+  if (anyNA(at) || any(cells$seq_id[source] != root$seq_id[at[source]]))
+    ggchord_stop("Grid observations conflict with the declared sequence references: unknown source or locus")
+  repeated <- duplicated(root$seq_id) | duplicated(root$seq_id, fromLast = TRUE)
+  if (any(source & repeated[at] & !selected))
+    ggchord_stop("Grid observations match multiple reference windows; use cells with an explicit locus_id and local_position")
+  local <- cells$pos - ifelse(source, root$origin[at] - 1, 0)
+  if (any(local < 1 | local > reference$length[at], na.rm = TRUE) ||
+      any(cells$seq_unit != reference$seq_unit[at]))
+    ggchord_stop("Grid observations conflict with the declared sequence references: position or unit")
+  if (any(selected) && (!is.numeric(cells$local_position) ||
+      !isTRUE(all.equal(local[selected], cells$local_position[selected], tolerance = 0, check.attributes = FALSE))))
+    ggchord_stop("Grid local_position disagrees with the selected source window")
+  full <- root$length[at]
+  size <- cells[["source_length"]]
+  if (!is.null(size) && any(source & !is.na(size) & !is.na(full) & size != full))
+    ggchord_stop("Grid source_length disagrees with the declared full reference length")
+  circular <- cells[["source_circular"]]
+  # A cropped window is linear even when its original source is circular.
+  whole <- source & root$origin[at] == 1 & !is.na(full) & reference$length[at] == full
+  topology <- reference$topology[at]
+  if (!is.null(circular) && any(whole & !is.na(topology) & !is.na(circular) &
+      circular != (topology == "circular")))
+    ggchord_stop("Grid source_circular disagrees with the declared reference topology")
+  invisible(NULL)
 }
 
 ggchord_alignment_layout <- function(built, data) {
@@ -151,15 +211,13 @@ ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, 
   candidates <- list()
   for (row in unique(d$display_row[d$seq_id == entity])) {
     if (!is.null(instance) && row != instance) next
-    a <- d[d$display_row == row & !d$is_gap, , drop = FALSE]
-    lo <- min(start, end); hi <- max(start, end)
-    a <- a[a$pos >= lo & a$pos <= hi, , drop = FALSE]
-    if (!nrow(a) || nrow(a) != hi - lo + 1 || min(a$pos) != lo || max(a$pos) != hi) next
-    a <- a[order(a$column), , drop = FALSE]
-    sign <- if (a$strand[1L] == "+") 1 else -1
-    if (nrow(a) > 1L && any(diff(a$pos) != sign)) next
+    a <- d[d$display_row == row, , drop = FALSE]
+    span <- ggchord_grid_source_span(a, c(start, end))
+    if (is.null(span) || !ggchord_grid_consecutive_slots(a$display_column[span])) next
+    a <- a[span[!a$is_gap[span]], , drop = FALSE]
+    strand_sign <- if (a$strand[1L] == "+") 1 else -1
     ends <- match(c(start, end), a$pos)
-    direction <- sign * if (end >= start) 1 else -1
+    direction <- strand_sign * if (end >= start) 1 else -1
     if (nrow(a) > 1L) direction <- direction *
       sign(tail(a$display_column, 1L) - a$display_column[1L])
     # Source boundaries flank exact endpoint cells; interior gap columns are retained.

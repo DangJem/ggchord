@@ -49,7 +49,7 @@ The fields below cover intervals, individual sites and cut boundaries. The two g
 
 ## Match a pair of intervals {#alignments}
 
-Read the columns in two groups. The prefix `q` means query, the sequence being compared; `s` means subject, its partner. One row must name both partners because a pair cannot be reconstructed just from a list of unrelated features on A and B.
+Read the columns in two groups. The unsuffixed fields `seq_id`, `start` and `end` describe the first interval (the query). The fields ending in `2` describe the second interval (the subject). One row must name both partners because a pair cannot be reconstructed just from a list of unrelated features on A and B.
 
 | seq_id | start | end | seq_id2 | start2 | end2 |
 | --- | ---: | ---: | --- | ---: | ---: |

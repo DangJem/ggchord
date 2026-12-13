@@ -36,16 +36,19 @@ ggchord_link_route <- function(route, dots, caller) {
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
-#' @param space Required in [coord_grid()]. Use `"column"` for original
-#'   grid column IDs or `"source"` for original sequence positions. Leave
-#'   NULL for sequence paths and Fusion composition links.
-#' @details In [coord_grid()], `seq_id` and `seq_id2` identify the displayed
-#'   rows. A straight or curved route joins the facing cell edges on different
+#' @param space In [coord_grid()], use `"source"` for original sequence
+#'   positions or `"column"` for original grid column IDs. Cross-row links
+#'   default to `"source"`. Specify `space` for `route = "arc"`. Leave NULL
+#'   for sequence paths and Fusion composition links.
+#' @details In [coord_grid()], `seq_id` and `seq_id2` identify source
+#'   sequences. For a source with multiple rows, select the intended rows
+#'   with `row_id` and `row_id2`.
+#'   A straight or curved route joins the facing cell edges on different
 #'   rows. Linked adjacent rows get a visible gap when needed. Both endpoints
 #'   must be visible in the same wrapped block. A missing cell, a filtered
 #'   position or a clipped endpoint raises an error. Use identity Stat and Position.
 #'   Use `route = "arc"` to pair two positions on the same row. Supply both
-#'   row IDs even for a single grid row. One layer can draw arcs on several rows. Each record
+#'   source IDs even for a single grid row. One layer can draw arcs on several rows. Each record
 #'   draws a separate arc and arcs may cross. Visible endpoints must share a
 #'   wrapped block.
 #' @details A shared corridor joins links with a common query endpoint and

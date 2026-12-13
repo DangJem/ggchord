@@ -43,6 +43,7 @@ test_that("link utilities each retain a basic success path", {
   blocks <- rbind(link, transform(link, start = 201, end = 301,
     start2 = 199, end2 = 299))
   merged <- merge_ggchord_links(merge_ggchord_links(blocks))
-  expect_equal(merged$n_members, 2L)
+  expect_equal(c(merged$start, merged$end, merged$start2, merged$end2, merged$n_members),
+    c(100, 301, 199, 400, 2))
   expect_true(merged$is_summary)
 })

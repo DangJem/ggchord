@@ -46,9 +46,10 @@ backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips
 
 \item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
 
-\item{space}{Required in \code{\link[=coord_grid]{coord_grid()}}. Use \code{"column"} for original
-grid column IDs or \code{"source"} for original sequence positions. Leave
-NULL for sequence paths and Fusion composition links.}
+\item{space}{In \code{\link[=coord_grid]{coord_grid()}}, use \code{"source"} for original sequence
+positions or \code{"column"} for original grid column IDs. Cross-row links
+default to \code{"source"}. Specify \code{space} for \code{route = "arc"}. Leave NULL
+for sequence paths and Fusion composition links.}
 }
 \value{
 A ggplot2 layer for addition to a plot.
@@ -57,13 +58,15 @@ A ggplot2 layer for addition to a plot.
 Draw point-to-point sequence links
 }
 \details{
-In \code{\link[=coord_grid]{coord_grid()}}, \code{seq_id} and \code{seq_id2} identify the displayed
-rows. A straight or curved route joins the facing cell edges on different
+In \code{\link[=coord_grid]{coord_grid()}}, \code{seq_id} and \code{seq_id2} identify source
+sequences. For a source with multiple rows, select the intended rows
+with \code{row_id} and \code{row_id2}.
+A straight or curved route joins the facing cell edges on different
 rows. Linked adjacent rows get a visible gap when needed. Both endpoints
 must be visible in the same wrapped block. A missing cell, a filtered
 position or a clipped endpoint raises an error. Use identity Stat and Position.
 Use \code{route = "arc"} to pair two positions on the same row. Supply both
-row IDs even for a single grid row. One layer can draw arcs on several rows. Each record
+source IDs even for a single grid row. One layer can draw arcs on several rows. Each record
 draws a separate arc and arcs may cross. Visible endpoints must share a
 wrapped block.
 

@@ -55,13 +55,17 @@ globalVariables(c(
 #'   [geom_seq()] can also define the reference when the plot has no data.
 #'   Provide grid cells separately through `grid`; a data frame is never
 #'   classified as a grid by its columns. An empty call starts with [coord_chord()].
+#'   `ggplot2::add_gg(p, table)` replaces the plot-level reference or, for a
+#'   Grid plot, the registered cell table. Explicit layer tables and any
+#'   separate Grid reference are unchanged.
 #' @param grid Optional explicitly prepared grid cell table.
 #' @param mapping Default aesthetic mapping, constructed with [`aes()`][ggplot2::aes] from ggplot2.
 #'   Evaluate inherited mappings on the data of each layer.
 #' @param ... Must be empty.
 #'
-#' @return A ggchord plot for a reference table, or an editable Cartesian
-#'   ggplot with source registration for an alignment table. Both accept layers with `+`.
+#' @return An editable ggchord plot. Without `grid` it starts with
+#'   [coord_chord()]; a prepared cell table in `grid` starts a [coord_grid()]
+#'   plot. Both accept layers with `+`.
 #' @seealso [ggchord_api_contract], [ggchord_data_contract],
 #'   [ggchord_layout_contract], [view_ggchord()]
 #' @importFrom utils head
@@ -98,30 +102,25 @@ ggchord <- function(data = NULL, mapping = aes(), ..., grid = NULL) {
   if (length(list(...))) ggchord_stop("ggchord(): `...` must be empty")
   if (!ggplot2::is_mapping(mapping)) ggchord_stop("ggchord(): mapping must be aes()")
   if (!is.null(data)) data <- ggchord_reference_table(data, "ggchord()")
-  if (!is.null(grid)) {
-    cells <- ggchord_alignment_cells(grid, "ggchord(grid = ...)")
-    plot <- ggplot(cells, ggchord_normalize_mapping(mapping)) + coord_grid() + theme_ggchord() +
-      theme(axis.line = element_blank(), axis.ticks = element_blank(), axis.title.y = element_blank())
+  mapping <- ggchord_normalize_mapping(mapping)
+  ggchord_record_plot({
+    if (!is.null(grid)) {
+      cells <- ggchord_alignment_cells(grid, "ggchord(grid = ...)")
+      plot <- ggplot(cells, mapping) + coord_grid() + theme_ggchord() +
+        theme(axis.line = element_blank(), axis.ticks = element_blank(), axis.title.y = element_blank())
+      plot$ggchord_alignment <- cells
+      tags <- c("ggchord_grid_plot", "ggchord_alignment_plot")
+    } else {
+      plot <- ggplot(data = data, mapping = mapping) + coord_chord() + theme_ggchord()
+      tags <- "ggchord"
+    }
     plot$coordinates$default <- TRUE
-    plot$ggchord_alignment <- cells
     plot$ggchord <- list(data = list(seq_data = data), global = list(rotation = 0, debug = FALSE),
       ref = new.env(parent = emptyenv()))
     plot <- GGChordPlot(plot)
-    class(plot) <- c("ggchord_grid_plot", "ggchord_alignment_plot", class(plot))
-    return(plot)
-  }
-
-  p <- ggplot(data = data, mapping = ggchord_normalize_mapping(mapping)) +
-    coord_chord() + theme_ggchord()
-  p$coordinates$default <- TRUE
-  p$ggchord <- list(
-    data = list(seq_data = data),
-    global = list(rotation = 0, debug = FALSE),
-    ref = new.env(parent = emptyenv())
-  )
-  p <- GGChordPlot(p)
-  class(p) <- c("ggchord", class(p))
-  p
+    class(plot) <- c(tags, class(plot))
+    plot
+  })
 }
 
 #' Assign an identifier to a ggplot2 layer
@@ -155,24 +154,51 @@ layer_id <- function(layer, id) {
 # +.ggchord method
 # ====================================================================
 
+# Only a complete user plot belongs in ggsave()'s default slot. An error
+# while evaluating expr (including a list of additions) leaves the previous
+# value in target, even if an intermediate ggplot registered itself.
+ggchord_record_plot <- function(expr) {
+  target <- last_plot()
+  on.exit(set_last_plot(target), add = TRUE)
+  target <- force(expr)
+  target
+}
+
 S7::method(`+`, list(GGChordPlot, S7::class_any)) <- function(e1, e2) {
   if (is.null(e2)) return(e1)
   # Geometry preparation drops the domain build tag before native drawing.
   if (!inherits(e1, c("ggchord", "ggchord_grid_plot")))
     return(ggchord_add_native(e1, e2))
-  ggchord_add(e1, e2)
+  ggchord_record_plot(ggchord_add(e1, e2))
 }
 
 ggchord_add_native <- function(plot, object) {
   plot$scales <- plot$scales$clone()
-  plot <- ggplot2::ggplot_add(object, plot, deparse(substitute(object)))
-  ggplot2::set_last_plot(plot)
-  plot
+  ggplot2::ggplot_add(object, plot, deparse(substitute(object)))
+}
+
+# ggplot2's default method replaces only plot$data. Keep the registration
+# used by geometry, queries and Fusion in step, without guessing the domain
+# from columns. This method also handles add_gg() on pre-4.3 versions of R.
+S7::method(update_ggplot, list(S7::class_data.frame, GGChordPlot)) <- function(object, plot, ...) {
+  if (!is.null(plot$ggchord_alignment)) {
+    data <- ggchord_alignment_cells(object, "ggchord() Grid replacement")
+    plot$ggchord_alignment <- data
+  } else {
+    data <- ggchord_reference_table(object, "ggchord() reference replacement")
+    plot$ggchord$data$seq_data <- data
+    plot$ggchord$reference_resolved <- NULL
+  }
+  plot$data <- data
+  ggchord_reset_plot_cache(plot)
 }
 
 ggchord_add <- function(e1, e2) {
   # Compose ordinary lists through the same per-component bookkeeping as +.
-  if (identical(class(e2), "list")) return(Reduce(`+`, e2, init = e1))
+  if (identical(class(e2), "list")) return(Reduce(function(plot, component) {
+    # Older R cannot dispatch + between a plot and an Ops.data.frame.
+    if (is.data.frame(component)) ggchord_add(plot, component) else plot + component
+  }, e2, init = e1))
 
   if (inherits(e2, "ggchord_grid_layout")) {
     e1$ggchord$grid_layout <- e2

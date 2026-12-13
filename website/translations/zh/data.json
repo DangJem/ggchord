@@ -1,5 +1,5 @@
 {
-  "source_sha256": "87b0ccc64335e61a2e0e61149d8b6b9b3c83402c2a5f378325b77dd15c87db8d",
+  "source_sha256": "cc75db4a192bee4a930b0dffc9d0d830619489dcac396540123279b0a640e07b",
   "blocks": {
     "0": {
       "source_sha256": "8bd20def06c7bb1c009ecf3118e77d3c6e52df417ac9c37909ce4fb299872a63",
@@ -147,9 +147,9 @@
       "translation": "## 建立两个区间的对应 {#alignments}\n"
     },
     "33": {
-      "source_sha256": "0a30084272859fdb91f4db862111cc8569c0083e5eae7cd315f80bc96ad65cf8",
+      "source_sha256": "fae5aafa3713fcd10c0cee9efa45e2ff432cae757d7543db442615f2acfafec4",
       "status": "reviewed",
-      "translation": "将字段分两组读。前缀 `q` 表示查询序列，前缀 `s` 表示与它比较的目标序列。一条记录需要把双方一起写明。只有 A 和 B 上各有哪些特征，并不能推出 A 上哪一段与 B 上哪一段互相匹配。\n"
+      "translation": "将字段分两组读。不带后缀的 `seq_id`、`start` 和 `end` 描述第一个区间（查询端），以 `2` 结尾的字段描述第二个区间（目标端）。一条记录需要把双方一起写明。只有 A 和 B 上各有哪些特征，并不能推出 A 上哪一段与 B 上哪一段互相匹配。\n"
     },
     "34": {
       "source_sha256": "bcec1e07be6eb1c9d3b569dd4609aab5cb000d2d6428f2d89d31e18250212e3c",

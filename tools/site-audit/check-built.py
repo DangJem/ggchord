@@ -980,7 +980,22 @@ def main():
             require('start-comparison' in expected and 'ggsave' in text(main_content),
                     rel+': getting started should draw and save the first plot')
             instructions = text(main_content)
-            install = 'remotes::install_local' if manifest.get('channel') == 'development' else 'remotes::install_github'
+            development = manifest.get('channel') == 'development'
+            commit = manifest.get('install_commit')
+            install = 'remotes::install_local' if development and not commit else 'remotes::install_github'
+            if development:
+                require('validate_ggchord_data' in instructions and 'seq_id2' in instructions,
+                        rel+': missing the two-endpoint data check')
+                if commit:
+                    require(re.fullmatch(r'[0-9a-f]{40}', commit) and
+                            commit == manifest.get('source_commit') == manifest.get('commit') and
+                            manifest.get('dirty') is False and f'ref <- "{commit}"' in instructions and
+                            'install_github("DangJem/ggchord", ref = ref,' in instructions and
+                            'identical(packageDescription("ggchord")$RemoteSha, ref)' in instructions,
+                            rel+': development installation does not match the verified source')
+                else:
+                    require('remotes::install_github' not in instructions,
+                            rel+': local development preview advertises an unverified GitHub revision')
             require('packageVersion("ggchord")' in instructions and install in instructions and
                     manifest.get('release_tag', 'v'+manifest['version']) in instructions and
                     manifest['version'] in instructions,

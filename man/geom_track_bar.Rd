@@ -8,7 +8,7 @@ geom_track_bar(
   mapping = NULL,
   data = NULL,
   stat = "count",
-  position = "stack",
+  position = NULL,
   track = NULL,
   ...,
   na.rm = FALSE,
@@ -24,7 +24,8 @@ geom_track_bar(
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{position}{A compatible Position for placement of the layer geometry.}
+\item{position}{\code{NULL} uses stacking except for \code{stat = "coverage"}, which
+requires identity placement. Pass \code{"identity"} for unstacked marks.}
 
 \item{track}{ID of the physical band. Omit to create an individual band.}
 

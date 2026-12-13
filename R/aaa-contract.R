@@ -103,7 +103,7 @@ ggchord_field_dictionary <- local({
 # These names are not additional required input columns.
 ggchord_output_schema <- list(
   grid_reserved = c("display_col", "display_row"),
-  lineage = c(".source_file", ".source_input", "source_input", ".source_row",
+  lineage = c(".source_file", ".source_token", ".source_input", "source_input", ".source_row",
     ".source_line", ".source_record", ".source_feature", "source_rows", "source_row",
     "source_block", "source_segment", "source_members", "source_member_locations"),
   data_report = c("operation", "inputs", "lineage", "issues", "changes", "metadata"),

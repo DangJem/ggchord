@@ -11,7 +11,10 @@ ggchord(data = NULL, mapping = aes(), ..., grid = NULL)
 Omitted units default to bp. An explicit reference table supplied to
 \code{\link[=geom_seq]{geom_seq()}} can also define the reference when the plot has no data.
 Provide grid cells separately through \code{grid}; a data frame is never
-classified as a grid by its columns. An empty call starts with \code{\link[=coord_chord]{coord_chord()}}.}
+classified as a grid by its columns. An empty call starts with \code{\link[=coord_chord]{coord_chord()}}.
+\code{ggplot2::add_gg(p, table)} replaces the plot-level reference or, for a
+Grid plot, the registered cell table. Explicit layer tables and any
+separate Grid reference are unchanged.}
 
 \item{mapping}{Default aesthetic mapping, constructed with \code{\link[ggplot2:aes]{aes()}} from ggplot2.
 Evaluate inherited mappings on the data of each layer.}
@@ -21,8 +24,9 @@ Evaluate inherited mappings on the data of each layer.}
 \item{grid}{Optional explicitly prepared grid cell table.}
 }
 \value{
-A ggchord plot for a reference table, or an editable Cartesian
-ggplot with source registration for an alignment table. Both accept layers with \code{+}.
+An editable ggchord plot. Without \code{grid} it starts with
+\code{\link[=coord_chord]{coord_chord()}}; a prepared cell table in \code{grid} starts a \code{\link[=coord_grid]{coord_grid()}}
+plot. Both accept layers with \code{+}.
 }
 \description{
 Compare multiple sequences with \code{\link[=coord_chord]{coord_chord()}}, \code{\link[=coord_collinear]{coord_collinear()}},
