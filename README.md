@@ -10,7 +10,7 @@
 Draw sequence comparisons in R and follow a region from a whole genome down to its letters. ggchord places genes, alignment ribbons and quantitative tracks on sequence coordinates. You can follow the same interval in a chord diagram, on parallel rows or in a magnified detail.
 
 > [!IMPORTANT]
-> This checkout is **v0.50.0-beta.2**. R reports the package version as `0.49.9002`. The beta suffix is part of the release tag. The `Version` field in R's `DESCRIPTION` uses numeric components, so `0.49.9002` sorts before the target release `0.50.0`. The API is undergoing a major redesign. Any update, including a new beta, can replace or remove substantial parts of the API. During this phase, we make these changes without backward compatibility or a deprecation period. For code that uses the pre-redesign API, we recommend pinning the GitHub release **v0.29.0**.
+> This checkout continues development on **v0.50.0-beta.2**, toward v0.50.0. `v0.50.0-beta.2` is the development label; R reports `0.49.9002` because the `Version` field in `DESCRIPTION` uses numeric components. That number sorts before `0.50.0` and does not identify an exact source revision. The v0.50.0 redesign is incompatible with v0.29.0 and earlier and does not provide compatibility wrappers or a deprecation period. If your scripts use the old API, pin the GitHub release **v0.29.0**. Use the documentation and example code from the same checkout as the package source. Some gallery figures still come from an earlier snapshot.
 
 [Draw a first plot](#quick-start) · [Development tutorial](vignettes/ggchord_vignette.Rmd) · [Published website (v0.28.2)](https://dangjem.github.io/ggchord/)
 
