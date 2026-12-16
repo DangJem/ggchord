@@ -32,8 +32,9 @@ returns such a table. Each row supplies an inclusive source interval.}
 \code{"track_interval"} for a full-band interval coloured by a window
 statistic. \code{"track_tile"} instead uses a numerical height.}
 
-\item{position}{Only identity placement is supported. Facet by group to
-compare coverage fractions without adding overlapping intervals.}
+\item{position}{Uses \code{"identity"} by default. \code{NULL} or
+\code{\link[ggplot2:position_identity]{ggplot2::position_identity()}} also uses identity placement. Facet by
+group to compare coverage fractions when groups cover the same positions.}
 
 \item{binwidth}{A positive whole number of sequence units, starting at 1.
 Supply exactly one of \code{binwidth} and \code{windows}.}

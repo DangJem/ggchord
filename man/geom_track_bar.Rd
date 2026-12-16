@@ -22,7 +22,8 @@ geom_track_bar(
 
 \item{data}{Track observation table, or a function returning it. Numerical measurements use source positions and values.}
 
-\item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
+\item{stat}{A compatible ggplot2 Stat or its name. The default, \code{"count"},
+counts observations at each source position within each group.}
 
 \item{position}{\code{NULL} uses stacking except for \code{stat = "coverage"}, which
 requires identity placement. Pass \code{"identity"} for unstacked marks.}

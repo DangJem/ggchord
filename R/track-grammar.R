@@ -478,7 +478,8 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Track observation table, or a function returning it. Numerical measurements use source positions and values.
-#' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
+#' @param stat A compatible ggplot2 Stat or its name. The default, `"count"`,
+#'   counts observations at each source position within each group.
 #' @param position `NULL` uses stacking except for `stat = "coverage"`, which
 #'   requires identity placement. Pass `"identity"` for unstacked marks.
 #' @param track ID of the physical band. Omit to create an individual band.

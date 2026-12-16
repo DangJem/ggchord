@@ -1,5 +1,5 @@
 {
-  "source_sha256": "acb71b576ab34484925a07076701f7395404b6a54f2bae0dd8b31c6aec994d9d",
+  "source_sha256": "e70a234ea846b4d41ecb59d10ce727e3957abe590958b4c65995bbd80d07746a",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -2615,11 +2615,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "兼容的 ggplot2 Stat 对象或名称。默认 `\"identity\"`，直接使用输入的测量值。"
         },
         {
           "format": "Position / character / NULL",
-          "description": "`NULL` 默认选择堆叠，但 `stat = \"coverage\"` 只允许 `\"identity\"`。"
+          "description": "`NULL` 为普通轨道选择 `\"stack\"`，为 `stat = \"coverage\"` 选择 `\"identity\"`。普通轨道可传 `\"identity\"`，让图元各自从基线起画。"
         },
         {
           "format": "字符串或 NULL",
@@ -2676,11 +2676,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "兼容的 ggplot2 Stat 对象或名称。默认 `\"count\"`，按组统计每个来源位置的观测次数。"
         },
         {
           "format": "Position / character / NULL",
-          "description": "`NULL` 默认选择堆叠，但 `stat = \"coverage\"` 只允许 `\"identity\"`。"
+          "description": "`NULL` 为普通轨道选择 `\"stack\"`，为 `stat = \"coverage\"` 选择 `\"identity\"`。普通轨道可传 `\"identity\"`，让图元各自从基线起画。"
         },
         {
           "format": "字符串或 NULL",
@@ -2737,11 +2737,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "显式兼容统计可覆盖。改变 Stat 不自动改变下一个 position 默认。"
+          "description": "兼容的 ggplot2 Stat 对象或名称。默认 `\"identity\"`，直接使用输入的测量值。"
         },
         {
           "format": "Position / character / NULL",
-          "description": "`NULL` 默认选择堆叠，但 `stat = \"coverage\"` 只允许 `\"identity\"`。"
+          "description": "`NULL` 为普通轨道选择 `\"stack\"`，为 `stat = \"coverage\"` 选择 `\"identity\"`。普通轨道可传 `\"identity\"`，让图元各自从基线起画。"
         },
         {
           "format": "字符串或 NULL",
@@ -3061,8 +3061,8 @@
           "description": "`stat_coverage(geom = \"track_interval\")` 与 `geom_track_interval(stat = \"coverage\")` 都填满轨带，不训练数值 Y 标度。用 `aes(fill = after_stat(coverage))` 映射填色。`\"track_tile\"` 的高度则使用数值单位。"
         },
         {
-          "format": "\"identity\" / 恒等 Position",
-          "description": "`stat_coverage()` 和 `stat = \"coverage\"` 均使用恒等位置调整。不同组可能覆盖相同位置，堆叠会重复计入这些位置。请分面比较各组。"
+          "format": "\"identity\" / 恒等 Position / NULL",
+          "description": "默认使用 `\"identity\"`。`NULL` 或 `ggplot2::position_identity()` 也采用恒等位置调整。多个组覆盖相同位置时，可分面比较各组的覆盖比例。"
         },
         {
           "format": "正整数源单位 / NULL",

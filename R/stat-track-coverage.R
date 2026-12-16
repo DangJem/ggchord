@@ -17,8 +17,9 @@
 #' @param geom Track geometry, e.g. `"track_col"`, `"track_line"`, or
 #'   `"track_interval"` for a full-band interval coloured by a window
 #'   statistic. `"track_tile"` instead uses a numerical height.
-#' @param position Only identity placement is supported. Facet by group to
-#'   compare coverage fractions without adding overlapping intervals.
+#' @param position Uses `"identity"` by default. `NULL` or
+#'   [ggplot2::position_identity()] also uses identity placement. Facet by
+#'   group to compare coverage fractions when groups cover the same positions.
 #' @param windows A data frame of `seq_id`, `start`, `end` and optional unique
 #'   `window_id` and `seq_unit`. Windows may overlap. Each independently
 #'   records its contributing interval rows. Window coordinates refer to the

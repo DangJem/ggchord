@@ -2614,11 +2614,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
+          "description": "A compatible ggplot2 Stat or its name. The default, `\"identity\"`, uses the supplied measurements."
         },
         {
           "format": "Position / character / NULL",
-          "description": "`NULL` selects stacking except for `stat = \"coverage\"`, which requires `\"identity\"`."
+          "description": "`NULL` selects `\"stack\"` for ordinary tracks and `\"identity\"` for `stat = \"coverage\"`. Pass `\"identity\"` to place ordinary marks without stacking."
         },
         {
           "format": "character or NULL",
@@ -2675,11 +2675,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
+          "description": "A compatible ggplot2 Stat or its name. The default, `\"count\"`, counts observations at each source position within each group."
         },
         {
           "format": "Position / character / NULL",
-          "description": "`NULL` selects stacking except for `stat = \"coverage\"`, which requires `\"identity\"`."
+          "description": "`NULL` selects `\"stack\"` for ordinary tracks and `\"identity\"` for `stat = \"coverage\"`. Pass `\"identity\"` to place ordinary marks without stacking."
         },
         {
           "format": "character or NULL",
@@ -2736,11 +2736,11 @@
         },
         {
           "format": "Stat / character",
-          "description": "A compatible ggplot2 Stat or its name. The default uses the supplied records."
+          "description": "A compatible ggplot2 Stat or its name. The default, `\"identity\"`, uses the supplied measurements."
         },
         {
           "format": "Position / character / NULL",
-          "description": "`NULL` selects stacking except for `stat = \"coverage\"`, which requires `\"identity\"`."
+          "description": "`NULL` selects `\"stack\"` for ordinary tracks and `\"identity\"` for `stat = \"coverage\"`. Pass `\"identity\"` to place ordinary marks without stacking."
         },
         {
           "format": "character or NULL",
@@ -3060,8 +3060,8 @@
           "description": "`stat_coverage(geom = \"track_interval\")` and `geom_track_interval(stat = \"coverage\")` fill the entire band without training a numerical Y scale. Use `aes(fill = after_stat(coverage))` for the colour. A `\"track_tile\"` has a numerical height instead."
         },
         {
-          "format": "\"identity\" / identity Position",
-          "description": "`stat_coverage()` and `stat = \"coverage\"` use identity placement. Fractions for different groups may cover the same bases, so stacking would double count them. Compare groups in separate facets."
+          "format": "\"identity\" / identity Position / NULL",
+          "description": "Defaults to `\"identity\"`. `NULL` or `ggplot2::position_identity()` also uses identity placement. Compare coverage fractions in separate facets when groups cover the same positions."
         },
         {
           "format": "positive integer source units / NULL",
