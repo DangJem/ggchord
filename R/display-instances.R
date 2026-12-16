@@ -234,8 +234,9 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
       omitted[i] <- "endpoint_not_displayed"
       next
     }
-    if (nrow(candidates) != 1L) ggchord_stop("HSP row ", i,
-      " has an absent or ambiguous instance route; specify between = c(instance1, instance2)")
+    if (nrow(candidates) != 1L) ggchord_stop("Link row ", i,
+      " has an absent or ambiguous display-instance route; use `instance_id` and `instance_id2` ",
+      "in the link data to select the first and second display instances.")
     qi <- candidates$q; si <- candidates$s
     out$seq_id[i] <- instances$key[qi]; out$seq_id2[i] <- instances$key[si]
     if ("window_start" %in% names(instances)) {

@@ -1,5 +1,8 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- For an ambiguous link between repeated display instances, the error
+  identifies the `instance_id` and `instance_id2` columns used to select
+  the two endpoints.
 - The published development guide pins installation to the commit that
   built its examples and checks the installed commit after R restarts.
 - Prevent names on `sort_by` entries from being interpreted as arguments to
