@@ -1,5 +1,5 @@
 {
-  "source_sha256": "acfc70311400e88b866d6cdf1862eca1ce859bb2aacf2616ee0415be4c98774f",
+  "source_sha256": "520649f29548e6a14aabfe943a22edcfbfb307dd2b75180aac7e1ddc252e6739",
   "blocks": {
     "0": {
       "source_sha256": "c9a199845880c6857dd5fcf578f32aabd0dc10a218f33e9bfa67d57b0c7ccefa",
@@ -7,9 +7,9 @@
       "translation": "## 长度相同不等于已经比对 {#ordinary}\n"
     },
     "1": {
-      "source_sha256": "3253135a77584f0033fbfef78d9054c2768a199de445cc769ec315437a18d27b",
+      "source_sha256": "2582ee67c79e25e636c46a17f126a0bba47c523f323108d8236f4afa8da3e5b3",
       "status": "reviewed",
-      "translation": "网格只负责排列字符。普通序列的局部列号从一开始，每条序列保留自身长度。请显式选择 `DNA`、`RNA` 或 `AA`。不会为短序列虚构观测。`grid` 参数指定主坐标表，绘制图层或改变层序不会重新选择它。\n"
+      "translation": "网格只负责排列字符。普通序列的局部列号从一开始，每条序列保留自身长度。请显式选择 `DNA`、`RNA` 或 `AA`。不会为短序列虚构观测。使用 `coord_grid()` 时，传给 `ggchord(data = ...)` 的单元表定义行列。图层可以按任意顺序绘制这些单元的子集。\n"
     },
     "3": {
       "source_sha256": "4d525c09b2b08e02450dc8c1eee87d4182511bef92f4dec49ba36bf83b7981be",

@@ -305,6 +305,10 @@ ggchord_diagnose_sources <- function(plot) {
         walk(plot$panels[[id]]$plot, c(path, ggchord_fusion_path_ids(id)))
       return(invisible(NULL))
     }
+    if (inherits(plot, "ggchord_grid_plot")) {
+      plot <- check(ggchord_grid_inputs(plot), path)
+      if (is.null(plot)) return(invisible(NULL))
+    }
     if (!inherits(plot, "ggchord")) {
       ids <- ggchord_output_layer_ids(plot)
       for (i in seq_along(plot$layers))

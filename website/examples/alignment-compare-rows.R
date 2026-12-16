@@ -6,7 +6,7 @@ window <- alignment[c("A", "B", "C"), 2:8]
 
 scores <- alignment_statistics(window)
 
-ggchord(grid = alignment_cells(window)) +
+ggchord(data = alignment_cells(window)) +
   geom_seq() +
   geom_grid(reference = "A") +
   geom_consensus() +

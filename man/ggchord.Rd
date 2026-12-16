@@ -4,29 +4,27 @@
 \alias{ggchord}
 \title{Layered sequence comparisons, circular maps and dot plots}
 \usage{
-ggchord(data = NULL, mapping = aes(), ..., grid = NULL)
+ggchord(data = NULL, mapping = aes(), ...)
 }
 \arguments{
-\item{data}{A complete reference table with \code{seq_id} and \code{length}.
-Omitted units default to bp. An explicit reference table supplied to
-\code{\link[=geom_seq]{geom_seq()}} can also define the reference when the plot has no data.
-Provide grid cells separately through \code{grid}; a data frame is never
-classified as a grid by its columns. An empty call starts with \code{\link[=coord_chord]{coord_chord()}}.
-\code{ggplot2::add_gg(p, table)} replaces the plot-level reference or, for a
-Grid plot, the registered cell table. Explicit layer tables and any
-separate Grid reference are unchanged.}
+\item{data}{The default table for the plot, validated at build time
+according to the final coordinate system. Continuous sequence views use a
+complete reference table with \code{seq_id} and \code{length}; omitted units
+default to bp. When \code{data} is NULL, an explicit table in \code{\link[=geom_seq]{geom_seq()}}
+can define that reference. With \code{\link[=coord_grid]{coord_grid()}}, supply prepared cells
+as \code{data}. Supply a separate complete reference, when needed, with
+\code{geom_seq(data = reference, geometry = "none")}.
+\code{ggplot2::add_gg(p, table)} replaces the default table and preserves
+explicit layer tables.}
 
 \item{mapping}{Default aesthetic mapping, constructed with \code{\link[ggplot2:aes]{aes()}} from ggplot2.
 Evaluate inherited mappings on the data of each layer.}
 
 \item{...}{Must be empty.}
-
-\item{grid}{Optional explicitly prepared grid cell table.}
 }
 \value{
-An editable ggchord plot. Without \code{grid} it starts with
-\code{\link[=coord_chord]{coord_chord()}}; a prepared cell table in \code{grid} starts a \code{\link[=coord_grid]{coord_grid()}}
-plot. Both accept layers with \code{+}.
+An editable ggchord plot that starts with \code{\link[=coord_chord]{coord_chord()}}
+and accepts layers and a different coordinate system with \code{+}.
 }
 \description{
 Compare multiple sequences with \code{\link[=coord_chord]{coord_chord()}}, \code{\link[=coord_collinear]{coord_collinear()}},
@@ -59,7 +57,7 @@ ggchord() +
 ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
 
 aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(grid = alignment_cells(aln)) + geom_grid()
+ggchord(data = alignment_cells(aln)) + geom_grid() + coord_grid()
 }
 \seealso{
 \link{ggchord_api_contract}, \link{ggchord_data_contract},

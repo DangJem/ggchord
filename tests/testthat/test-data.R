@@ -6,7 +6,7 @@ test_that("validation and cleaning preserve usable input", {
   cleaned <- clean_ggchord_data(data, reversed_interval = "normalize")
   expect_true(validate_ggchord_data(cleaned)$valid)
   expect_equal(cleaned$links$hsps$strand2, as_ggchord_link(links)$strand2)
-  expect_error(ggchord(transform(seqs, length = "bad")), "length")
+  expect_error(ggplot2::ggplot_build(ggchord(transform(seqs, length = "bad"))), "length")
 })
 
 test_that("basic readers retain identifiers and coordinate conventions", {

@@ -59,7 +59,7 @@ ggchord_fusion_scale_targets <- function(plot, targets, scale) {
     } else {
       genomic <- inherits(view, "ggchord")
       if (genomic) view <- ggchord_register_layers(view)
-      if (!genomic && is.null(view$ggchord_alignment))
+      if (!genomic && !ggchord_character_plot(view))
         ggchord_stop("Fusion scale_for(): ordinary ggplot does not declare a supported source layer")
       known <- vapply(view$layers, function(layer) layer$ggchord_layer_id %||% "", character(1))
       if (any(!selected %in% known))

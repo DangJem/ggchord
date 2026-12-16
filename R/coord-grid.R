@@ -2,6 +2,7 @@
 #'
 #' Columns of an existing alignment include observed gaps. Ordinary sequences
 #' keep their own lengths. Set row order and wrapping with [layout_grid()].
+#' Supply the prepared cell table as `data` in [ggchord()].
 #' @param ratio Physical row height divided by column width. Set to NULL
 #'   to fill the panel without imposing an aspect ratio.
 #' @param xlim,ylim Optional visible ranges in projected cell units.
@@ -11,7 +12,7 @@
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACG", B = "ACGT"))
-#' ggchord(grid = cells) + geom_seq() + geom_grid() + coord_grid(ratio = 1)
+#' ggchord(data = cells) + geom_seq() + geom_grid() + coord_grid(ratio = 1)
 coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip = "on") {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(ratio) && (!is.numeric(ratio) || length(ratio) != 1L ||
@@ -37,9 +38,9 @@ coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip 
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-GTT", B = "ACTGTA"), "DNA")
-#' ggchord(grid = alignment_cells(aln)) + geom_grid() +
+#' ggchord(data = alignment_cells(aln)) + geom_grid() +
 #'   layout_grid(order = c("B", "A"), line_width = 3, row_gap = 1,
-#'               block_gap = 4, repeat_labels = FALSE)
+#'               block_gap = 4, repeat_labels = FALSE) + coord_grid()
 layout_grid <- function(order = NULL, line_width = NULL, row_gap = NULL,
     block_gap = NULL, repeat_labels = TRUE) {
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -74,10 +75,10 @@ layout_grid <- function(order = NULL, line_width = NULL, row_gap = NULL,
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACGT", B = "ACG"))
-#' ggchord(grid = cells) + geom_grid() +
+#' ggchord(data = cells) + geom_grid() +
 #'   scale_seq_discrete(name = "Column", limits = c(4, 3, 1),
 #'                     breaks = c(4, 1), labels = c("Last", "First"), drop = FALSE,
-#'                     guide = guide_seq_axis(angle = 30))
+#'                     guide = guide_seq_axis(angle = 30)) + coord_grid()
 scale_seq_discrete <- function(name = waiver(), limits = NULL, breaks = waiver(),
     labels = waiver(), drop = FALSE, guide = guide_seq_axis()) {
   ggchord_check_argument_names(sys.call(), sys.function())

@@ -84,7 +84,7 @@
       "arguments": [
         {
           "format": "data.frame / NULL",
-          "description": "A complete table of `seq_id` and `length`. A reference can also be supplied by `geom_seq()` on an empty plot."
+          "description": "Default table, validated at build time. Continuous sequence views use a complete `seq_id` and `length` reference table. On an empty plot, an explicit `geom_seq()` table can supply the reference. With `coord_grid()`, supply prepared cells from `as_ggchord_grid()` or `alignment_cells()`."
         },
         {
           "format": "aes()",
@@ -93,17 +93,13 @@
         {
           "format": "must be empty",
           "description": "Must be empty."
-        },
-        {
-          "format": "data.frame / NULL",
-          "description": "Prepared cells from `as_ggchord_grid()` or `alignment_cells()`. This argument registers the sole Grid domain."
         }
       ],
-      "value": "An editable ggchord plot. Without `grid` the initial coordinate system is `coord_chord()`. A prepared cell table in `grid` selects `coord_grid()`. Both plots accept layers with `+`.",
-      "details": "Prepare each observation table independently. `ggchord(ref)` starts with `coord_chord()`. To display characters, register a table with `ggchord(ref, grid = cells)` or `ggchord(grid = cells)` and add `geom_grid()`. The reference, if supplied, bounds the positions. A `sequence` column is not read. Compact alignments must be expanded with `alignment_cells()` before drawing. `scale_for()` targets named layers or tracks.\n\nUse `ggplot2::add_gg(p, table)` to replace the plot-level reference or, on a Grid plot, the registered cell table. This leaves explicit layer tables and any separate Grid reference unchanged.",
-      "errors": "Conflicting reference lengths, units or topology are errors. A graph without a complete reference cannot infer lengths from feature or link positions.",
+      "value": "An editable ggchord plot that starts with `coord_chord()`. Use `+` to add layers or select another coordinate system.",
+      "details": "Prepare each layer’s observations independently. The final coordinate determines the role of `data`. For a Grid, add `coord_grid()` and draw the cells with `geom_grid()`. To check the cells against a complete reference, add `geom_seq(data = reference, geometry = \"none\")`. Expand a compact alignment with `alignment_cells()` before drawing. Use `scale_for()` to target named layers or tracks.\n\nUse `ggplot2::add_gg(p, table)` to replace the plot-level table. Each layer continues to use its own explicitly supplied table.",
+      "errors": "An invalid table for the selected coordinate, or conflicting source identifiers, lengths, units or topology, produces an error. In a continuous view, a complete reference supplies the lengths.",
       "roles": [],
-      "example_setup": "Print the reference row, then pass that table to `ggchord()`. The sequence layer draws the backbone and the circular coordinate places the first and last positions next to each other."
+      "example_setup": "The first plot uses the pUC19 reference row to draw a circle. The second passes a prepared cell table through the same `data` argument and selects `coord_grid()` explicitly."
     },
     "ggchord_data": {
       "title": "Organize reference and observation tables",
@@ -2188,7 +2184,7 @@
     },
     "geom_grid": {
       "title": "Draw aligned letters in a grid",
-      "intro": "Add letters to `ggchord(grid = cells)`. A gap retains its column, not a source position.",
+      "intro": "Draw letters from the cell table passed to `ggchord(data = cells)` with `coord_grid()`. A gap keeps its column and has no source position.",
       "arguments": [
         {
           "format": "aes / NULL",

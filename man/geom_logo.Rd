@@ -49,7 +49,7 @@ observations sum to one. Counts and correction require \code{count} or
 }
 \examples{
 alignment <- as_ggchord_alignment(c(A = "ACG", B = "ATG"), "DNA")
-ggchord(grid = alignment_cells(alignment)) +
+ggchord(data = alignment_cells(alignment)) +
   geom_grid() +
   geom_logo(method = "bits") +
   coord_grid()

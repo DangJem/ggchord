@@ -10,7 +10,7 @@
 #' @export
 #' @examples
 #' alignment <- as_ggchord_alignment(c(A = "AC-G", B = "AT-G"), "DNA")
-#' ggchord(grid = alignment_cells(alignment)) +
+#' ggchord(data = alignment_cells(alignment)) +
 #'   geom_grid() +
 #'   geom_consensus() +
 #'   coord_grid()

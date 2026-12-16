@@ -118,7 +118,7 @@ aligned <- as_ggchord_alignment(c(A = "A-CGU", B = "AGCUU"), alphabet = "RNA")
 source_pair <- data.frame(seq_id = "A", pos = 1, seq_id2 = "A", pos2 = 3)
 column_pair <- data.frame(seq_id = "B", pos = 2, seq_id2 = "B", pos2 = 5)
 
-ggchord(grid = alignment_cells(aligned)) +
+ggchord(data = alignment_cells(aligned)) +
   geom_grid() +
   geom_link_line(data = source_pair, route = "arc", space = "source",
     colour = "#187B77") +
@@ -132,7 +132,7 @@ wrapped <- as_ggchord_alignment(
 source_link <- data.frame(seq_id = "A", pos = 3, seq_id2 = "B", pos2 = 2)
 column_link <- data.frame(seq_id = "A", pos = 7, seq_id2 = "B", pos2 = 10)
 
-ggchord(grid = alignment_cells(wrapped)) +
+ggchord(data = alignment_cells(wrapped)) +
   geom_grid() +
   geom_link_line(data = source_link, route = "straight", space = "source",
     colour = "#135754", linewidth = .9) +
@@ -149,7 +149,7 @@ mapped <- as_ggchord_alignment(
   c(C = "AC-GT"), alphabet = "DNA",
   source_data = data.frame(row_id = "C", start = 8, strand = "+", source_length = 20)
 )
-detail <- ggchord(grid = alignment_cells(mapped)) +
+detail <- ggchord(data = alignment_cells(mapped)) +
   geom_grid() +
   scale_fill_residue("DNA") +
   coord_grid()

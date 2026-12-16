@@ -172,7 +172,7 @@ column_match <- data.frame(
   seq_id = "A", start = 6, end = 8, seq_id2 = "B", start2 = 7, end2 = 10
 )
 
-ggchord(grid = alignment_cells(aligned)) +
+ggchord(data = alignment_cells(aligned)) +
   geom_grid() +
   geom_link_ribbon(data = source_match, space = "source", fill = "#187B77") +
   geom_link_ribbon(data = column_match, space = "column", route = "straight",
@@ -188,7 +188,7 @@ mapped <- as_ggchord_alignment(
   c(C = "AC-GT"), alphabet = "DNA",
   source_data = data.frame(row_id = "C", start = 8, strand = "+", source_length = 20)
 )
-detail <- ggchord(grid = alignment_cells(mapped)) +
+detail <- ggchord(data = alignment_cells(mapped)) +
   geom_grid() +
   scale_fill_residue("DNA") +
   coord_grid()

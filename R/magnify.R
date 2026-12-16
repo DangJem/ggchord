@@ -103,7 +103,7 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #' fusion_magnify_manual(overview, detail, region, connector = "border")
 #'
 #' cells <- flagship_fusion_example$base_cells
-#' characters <- ggchord(grid = cells) + geom_grid()
+#' characters <- ggchord(data = cells) + geom_grid() + coord_grid()
 #' first <- min(cells$pos, na.rm = TRUE)
 #' bases <- data.frame(seq_id = cells$seq_id[1], start = first, end = first + 9)
 #' fusion_magnify_auto(characters, bases, level = "residue")
@@ -220,10 +220,10 @@ ggchord_magnify_residue_detail <- function(spec, recipe, caller, reason) {
     ggchord_stop(caller, ": residue level requires real, source-mapped characters (",
       recipe$reason, "). Register prepared grid cells or add one explicit geom_residue() table.")
   view <- ggchord_magnify_residue_plot(recipe)
-  registered <- view$ggchord_alignment
+  registered <- view$data
   if (!is.null(spec$edit)) view <- spec$edit(view)
   if (!ggplot2::is_ggplot(view) || inherits(view, "ggchord_fusion") ||
-      !identical(view$ggchord_alignment, registered))
+      !inherits(view, "ggchord_grid_plot") || !identical(view$data, registered))
     ggchord_stop(caller, ": a residue detail editor must preserve the source cell registration")
   spec$edit <- NULL
   spec$effective_level <- "residue"
@@ -232,7 +232,7 @@ ggchord_magnify_residue_detail <- function(spec, recipe, caller, reason) {
 }
 
 ggchord_magnify_derive <- function(source, spec, caller) {
-  if (!is.null(source$ggchord_alignment)) {
+  if (ggchord_character_plot(source)) {
     if (spec$level == "feature" || spec$coord_explicit)
       ggchord_stop(caller, ": a registered character source supports residue detail; use Manual for Feature")
     recipe <- ggchord_magnify_residue_alignment(source, spec, caller)

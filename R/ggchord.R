@@ -50,22 +50,21 @@ globalVariables(c(
 #' The layout is computed lazily when the plot is built (e.g. via \code{print()},
 #' \code{ggsave()}, or \code{ggplot_build()}).
 #'
-#' @param data A complete reference table with `seq_id` and `length`.
-#'   Omitted units default to bp. An explicit reference table supplied to
-#'   [geom_seq()] can also define the reference when the plot has no data.
-#'   Provide grid cells separately through `grid`; a data frame is never
-#'   classified as a grid by its columns. An empty call starts with [coord_chord()].
-#'   `ggplot2::add_gg(p, table)` replaces the plot-level reference or, for a
-#'   Grid plot, the registered cell table. Explicit layer tables and any
-#'   separate Grid reference are unchanged.
-#' @param grid Optional explicitly prepared grid cell table.
+#' @param data The default table for the plot, validated at build time
+#'   according to the final coordinate system. Continuous sequence views use a
+#'   complete reference table with `seq_id` and `length`; omitted units
+#'   default to bp. When `data` is NULL, an explicit table in [geom_seq()]
+#'   can define that reference. With [coord_grid()], supply prepared cells
+#'   as `data`. Supply a separate complete reference, when needed, with
+#'   `geom_seq(data = reference, geometry = "none")`.
+#'   `ggplot2::add_gg(p, table)` replaces the default table and preserves
+#'   explicit layer tables.
 #' @param mapping Default aesthetic mapping, constructed with [`aes()`][ggplot2::aes] from ggplot2.
 #'   Evaluate inherited mappings on the data of each layer.
 #' @param ... Must be empty.
 #'
-#' @return An editable ggchord plot. Without `grid` it starts with
-#'   [coord_chord()]; a prepared cell table in `grid` starts a [coord_grid()]
-#'   plot. Both accept layers with `+`.
+#' @return An editable ggchord plot that starts with [coord_chord()]
+#'   and accepts layers and a different coordinate system with `+`.
 #' @seealso [ggchord_api_contract], [ggchord_data_contract],
 #'   [ggchord_layout_contract], [view_ggchord()]
 #' @importFrom utils head
@@ -95,30 +94,22 @@ globalVariables(c(
 #' ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
 #'
 #' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(grid = alignment_cells(aln)) + geom_grid()
-ggchord <- function(data = NULL, mapping = aes(), ..., grid = NULL) {
+#' ggchord(data = alignment_cells(aln)) + geom_grid() + coord_grid()
+ggchord <- function(data = NULL, mapping = aes(), ...) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (length(list(...))) ggchord_stop("ggchord(): `...` must be empty")
   if (!ggplot2::is_mapping(mapping)) ggchord_stop("ggchord(): mapping must be aes()")
-  if (!is.null(data)) data <- ggchord_reference_table(data, "ggchord()")
+  if (!is.null(data) && !is.data.frame(data))
+    ggchord_stop("ggchord(): data must be a prepared data frame")
   mapping <- ggchord_normalize_mapping(mapping)
   ggchord_record_plot({
-    if (!is.null(grid)) {
-      cells <- ggchord_alignment_cells(grid, "ggchord(grid = ...)")
-      plot <- ggplot(cells, mapping) + coord_grid() + theme_ggchord() +
-        theme(axis.line = element_blank(), axis.ticks = element_blank(), axis.title.y = element_blank())
-      plot$ggchord_alignment <- cells
-      tags <- c("ggchord_grid_plot", "ggchord_alignment_plot")
-    } else {
-      plot <- ggplot(data = data, mapping = mapping) + coord_chord() + theme_ggchord()
-      tags <- "ggchord"
-    }
+    plot <- ggplot(data = data, mapping = mapping) + coord_chord() + theme_ggchord()
     plot$coordinates$default <- TRUE
-    plot$ggchord <- list(data = list(seq_data = data), global = list(rotation = 0, debug = FALSE),
+    plot$ggchord <- list(data = list(), global = list(rotation = 0, debug = FALSE),
       ref = new.env(parent = emptyenv()))
     plot <- GGChordPlot(plot)
-    class(plot) <- c(tags, class(plot))
+    class(plot) <- c("ggchord", class(plot))
     plot
   })
 }
@@ -177,19 +168,12 @@ ggchord_add_native <- function(plot, object) {
   ggplot2::ggplot_add(object, plot, deparse(substitute(object)))
 }
 
-# ggplot2's default method replaces only plot$data. Keep the registration
-# used by geometry, queries and Fusion in step, without guessing the domain
-# from columns. This method also handles add_gg() on pre-4.3 versions of R.
+# Resolve the replacement against the final coordinate, just like the
+# constructor. This also handles add_gg() on pre-4.3 versions of R.
 S7::method(update_ggplot, list(S7::class_data.frame, GGChordPlot)) <- function(object, plot, ...) {
-  if (!is.null(plot$ggchord_alignment)) {
-    data <- ggchord_alignment_cells(object, "ggchord() Grid replacement")
-    plot$ggchord_alignment <- data
-  } else {
-    data <- ggchord_reference_table(object, "ggchord() reference replacement")
-    plot$ggchord$data$seq_data <- data
-    plot$ggchord$reference_resolved <- NULL
-  }
-  plot$data <- data
+  plot$data <- object
+  plot$ggchord$data$seq_data <- NULL
+  plot$ggchord$reference_resolved <- NULL
   ggchord_reset_plot_cache(plot)
 }
 
@@ -301,8 +285,6 @@ ggchord_add <- function(e1, e2) {
       e1$ggchord$theme_explicit %||% list(), incoming, isTRUE(attr(e2, "complete")))
     p$ggchord$native_theme <- if (is.null(e1$ggchord$native_theme)) e2 else e1$ggchord$native_theme + e2
   }
-  if (!inherits(p$coordinates, "CoordGrid") && !is.null(e1$ggchord_alignment))
-    ggchord_stop("Declared grid cells require coord_grid(); start a reference plot for a path coordinate")
   if (inherits(p$coordinates, "CoordGrid")) {
     class(p) <- unique(c("ggchord_grid_plot", "ggchord_alignment_plot",
       setdiff(class(p), "ggchord")))

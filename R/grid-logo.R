@@ -188,7 +188,7 @@ ggchord_grid_logo_grob <- function(letter, xmin, xmax, ymin, ymax, fill, alpha =
 #' @export
 #' @examples
 #' alignment <- as_ggchord_alignment(c(A = "ACG", B = "ATG"), "DNA")
-#' ggchord(grid = alignment_cells(alignment)) +
+#' ggchord(data = alignment_cells(alignment)) +
 #'   geom_grid() +
 #'   geom_logo(method = "bits") +
 #'   coord_grid()

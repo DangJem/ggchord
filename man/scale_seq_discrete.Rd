@@ -38,8 +38,8 @@ The original column numbers survive wrapping and source lookups.
 }
 \examples{
 cells <- as_ggchord_grid(c(A = "ACGT", B = "ACG"))
-ggchord(grid = cells) + geom_grid() +
+ggchord(data = cells) + geom_grid() +
   scale_seq_discrete(name = "Column", limits = c(4, 3, 1),
                     breaks = c(4, 1), labels = c("Last", "First"), drop = FALSE,
-                    guide = guide_seq_axis(angle = 30))
+                    guide = guide_seq_axis(angle = 30)) + coord_grid()
 }

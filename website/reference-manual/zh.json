@@ -1,5 +1,5 @@
 {
-  "source_sha256": "e70a234ea846b4d41ecb59d10ce727e3957abe590958b4c65995bbd80d07746a",
+  "source_sha256": "e2c70dd9ba953abec3dc65a5eb5436202c605dec9e873a1d045e0d96e4a03a61",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -85,7 +85,7 @@
       "arguments": [
         {
           "format": "data.frame / NULL",
-          "description": "包含 `seq_id` 和 `length` 的完整参考表。空图可通过 `geom_seq()` 单独声明参考。"
+          "description": "图级默认表，在构建时校验。连续序列视图使用包含 `seq_id` 和 `length` 的完整参考表。空图也可用 `geom_seq()` 显式提供参考表。使用 `coord_grid()` 时，传入 `as_ggchord_grid()` 或 `alignment_cells()` 准备的单元表。"
         },
         {
           "format": "aes()",
@@ -94,17 +94,13 @@
         {
           "format": "必须为空",
           "description": "此处须留空。"
-        },
-        {
-          "format": "data.frame / NULL",
-          "description": "用 `as_ggchord_grid()` 或 `alignment_cells()` 准备的单元表。该参数登记唯一的网格坐标域。"
         }
       ],
-      "value": "返回可继续编辑的 ggchord 图。省略 `grid` 时默认使用 `coord_chord()`；通过 `grid` 提供准备好的单元表时默认使用 `coord_grid()`。两种图都可以用 `+` 添加图层。",
-      "details": "各图层独立准备观测表。`ggchord(ref)` 默认使用 `coord_chord()`。显示字符时用 `ggchord(ref, grid = cells)` 或 `ggchord(grid = cells)` 登记单元表，再添加 `geom_grid()`。若提供参考，位置不得越界。绘图不读 `sequence` 列。紧凑比对须先用 `alignment_cells()` 展开。`scale_for()` 可明确选择图层或轨道。\n\n用 `ggplot2::add_gg(p, table)` 替换图级参考表。在 Grid 图上，它替换的是登记的单元表。图层显式提供的表和 Grid 单独登记的参考表均不变。",
-      "errors": "参考长度、单位或拓扑互相冲突时会报错。构建图形需要完整参考，不能从特征或连接的端点推断序列全长。",
+      "value": "返回可继续编辑的 ggchord 图，初始坐标系为 `coord_chord()`。用 `+` 添加图层或选择其他坐标系。",
+      "details": "独立准备各图层的观测表。最终坐标系决定 `data` 的用途。绘制网格时用 `coord_grid()` 选择坐标，用 `geom_grid()` 绘制单元。若需按完整参考校验单元，添加 `geom_seq(data = reference, geometry = \"none\")`。绘图前用 `alignment_cells()` 展开紧凑比对。用 `scale_for()` 选择命名图层或轨道。\n\n用 `ggplot2::add_gg(p, table)` 替换图级表。各图层继续使用各自显式提供的表。",
+      "errors": "表不符合所选坐标系的要求，或来源标识、长度、单位或拓扑互相冲突时会报错。连续视图所需的长度来自完整参考表。",
       "roles": [],
-      "example_setup": "先打印参考表，核对名称与全长，再将它交给 `ggchord()`。`geom_seq()` 画出骨架，圆形坐标将序列的首尾相接。"
+      "example_setup": "第一幅图使用 pUC19 的参考行绘制环图。第二幅图通过同一个 `data` 参数传入准备好的单元表，并显式选择 `coord_grid()`。"
     },
     "ggchord_data": {
       "title": "组织多类生物数据",
@@ -2189,7 +2185,7 @@
     },
     "geom_grid": {
       "title": "绘制比对字符网格",
-      "intro": "为 `ggchord(grid = cells)` 添加字符。空位保留列号，不占用来源位置。",
+      "intro": "在 `coord_grid()` 中绘制 `ggchord(data = cells)` 所提供的字符。空位保留列号，来源位置缺失。",
       "arguments": [
         {
           "format": "aes / NULL",

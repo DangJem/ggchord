@@ -246,7 +246,7 @@ export_ggchord_layout <- function(plot, layers = NULL, stages = "geometry",
 
 ggchord_output_plot <- function(plot, caller) {
   if (!inherits(plot, c("ggchord", "ggchord_fusion")) &&
-      (!ggplot2::is_ggplot(plot) || is.null(plot$ggchord_alignment)))
+      (!ggplot2::is_ggplot(plot) || !ggchord_character_plot(plot)))
     ggchord_stop(caller, ": expected ggchord, Fusion or registered character plot")
 }
 
@@ -467,8 +467,15 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
     plot <- ggchord_register_layers(ggchord_render_plot_copy(plot))
     reference <- plot$ggchord$data$seq_data
   } else {
-    reference <- plot$ggchord_alignment
-    if (inherits(plot, "ggchord_grid_plot")) plot <- ggchord_cache_render_inputs(plot)
+    reference <- tryCatch(ggchord_character_data(plot), error = function(e) {
+      if (!length(path) || is.null(catalogue$on_error)) ggchord_rethrow(e)
+      catalogue$on_error(path, e)
+      NULL
+    })
+    if (inherits(plot, "ggchord_grid_plot")) {
+      if (!is.null(reference)) plot$data <- reference
+      plot <- ggchord_cache_render_inputs(plot)
+    }
   }
   if (!is.null(reference)) catalogue$reference <- c(catalogue$reference,
     list(list(panel_path = path, data = reference)))
@@ -490,12 +497,16 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
         layer$ggchord_params$source_stat_cache <- new.env(parent = emptyenv())
       local({
         lyr <- layer
+        grid <- inherits(plot, "ggchord_grid_plot")
+        type <- lyr$ggchord_params$type
         fallback <- ggchord_layer_fallback(lyr, plot$ggchord$data)
-        if (inherits(plot, "ggchord_grid_plot") &&
-            !ggchord_reference_layer(lyr$ggchord_params$type, lyr$ggchord_params$label_kind))
+        if (grid && !ggchord_reference_layer(type, lyr$ggchord_params$label_kind))
           fallback <- plot$data
+        grid_reference <- grid && identical(type, "seq") && !is.null(lyr$ggchord_input_data)
+        cells <- if (grid_reference) plot$data
         anchor <- lyr$ggchord_params$anchor_layer
         function() {
+          if (grid_reference) return(ggchord_grid_reference_claim(lyr, cells))
           if (is.null(anchor) || is.data.frame(lyr$ggchord_input_data))
             return(ggchord_layer_source(lyr, fallback))
           # An anchored callback consumes the target's source/statistic stage.
@@ -553,7 +564,8 @@ ggchord_output_build_stages <- function(plot, on_error = NULL, path = character(
     }
   } else {
     built <- ggplot_build(plot)
-    if (!is.null(plot$ggchord_alignment)) ggchord_alignment_layout(built, plot$ggchord_alignment)
+    cells <- built$plot$ggchord_alignment
+    if (!is.null(cells)) ggchord_alignment_layout(built, cells)
     ggchord_output_capture_build(plot, built, built$plot$ggchord$ref$layout)
   }
 }
@@ -610,7 +622,7 @@ ggchord_output_build_geometry <- function(plot, on_error = NULL, draw = TRUE, gu
       layout = attr(table, "ggchord_render_layout"), context = attr(table, "ggchord_render_context"),
       seq_data = built$plot$ggchord$data$seq_data)
   } else {
-    layout <- ggchord_alignment_layout(built, plot$ggchord_alignment)
+    layout <- ggchord_alignment_layout(built, built$plot$ggchord_alignment)
     table <- ggchord_output_render_stage(ggplot_gtable(built))
     leaf <- list(built = built, layout = layout, context = ggchord_panel_context(table, built))
   }

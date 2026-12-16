@@ -78,9 +78,13 @@
   `length`. Interval links use `seq_id/start/end` and `seq_id2/start2/end2`.
   Layers keep their own tables and mappings. String parsing, length inference
   and external object conversion belong to preparation functions.
-- Register prepared character cells with `ggchord(grid = cells)`. An explicit
-  `alignment_id` enables alignment statistics and survives CSV round trips.
-  Ordinary grids preserve their own row lengths.
+- Supply the plot-level table in `ggchord(data = ...)`. The final coordinate
+  determines its role at build time: continuous sequence views require a
+  reference table, and `coord_grid()` requires a prepared cell table. For a
+  Grid that also needs a complete reference, add
+  `geom_seq(data = reference, geometry = "none")`. An explicit `alignment_id`
+  enables alignment statistics and survives CSV round trips. Ordinary grids
+  preserve their own row lengths.
 - Track value units can be declared with the `value_unit` column. Shared
   quantitative scales check declared units, and Fusion keeps guides with
   different declared units distinct.

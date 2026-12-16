@@ -78,7 +78,7 @@ ggchord_measure_name <- function(measure) {
 #'
 #' cells <- as_ggchord_grid(c(A = "ACT", B = "ATC"))
 #' scores <- data.frame(column = 1:3, value = c(1, 3, 2))
-#' ggchord(grid = cells) + geom_grid() +
+#' ggchord(data = cells) + geom_grid() +
 #'   geom_track(aes(x = column, y = value), data = scores, geom = "col") +
 #'   layout_track(rows = "A", side = "top", thickness = 8) +
 #'   coord_grid()

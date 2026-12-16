@@ -21,9 +21,16 @@ p + coord_collinear()
 p + coord_chord()
 p + coord_spokes()
 p + coord_sankey()
-ggchord(ref, grid = as_ggchord_grid(raw)) + geom_grid() +
-  geom_feature(data = feature) + geom_link_ribbon(data = link)
+cells <- as_ggchord_grid(raw, alphabet = "DNA")
+ggchord(data = cells) +
+  geom_seq(data = ref, geometry = "none") +
+  geom_grid() +
+  geom_feature(data = feature) +
+  geom_link_ribbon(data = link) +
+  coord_grid()
 ```
+
+The coordinate determines how `ggchord(data = ...)` uses the default table at build time. Continuous views use the reference table. `coord_grid()` uses the cell table. The Grid example supplies the complete reference in its own `geom_seq()` layer to validate the source positions.
 
 Both references have length 8. Bases 2–4 occupy three cells, with edges at 1 and 4. `strand2` describes the second endpoint, not an arrow or a display reversal. Different layers can map the same metadata with `aes(fill = type)` or `aes(y = depth)`. Use `as_ggchord_feature()` with `columns` for an external table, or for a GRanges object without a column map. Do not use aesthetics to rename structural columns.
 

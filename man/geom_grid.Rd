@@ -37,9 +37,7 @@ report an error (\code{"tile"}, \code{"hide"} or \code{"error"}).}
 rows display as a middle dot. Colours, queries and connections still use
 each observed letter. Leave NULL to display every character.}
 
-\item{stat}{Use the identity statistic and position.}
-
-\item{position}{Use the identity statistic and position.}
+\item{stat, position}{Use the identity statistic and position.}
 
 \item{...}{Additional named visual styles.}
 
@@ -69,6 +67,6 @@ for alphabet-specific colours.
 }
 \examples{
 aligned <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(grid = alignment_cells(aligned)) + geom_grid(reference = "A") +
+ggchord(data = alignment_cells(aligned)) + geom_grid(reference = "A") +
   geom_consensus() + layout_grid(line_width = 2) + coord_grid()
 }

@@ -22,8 +22,9 @@ A Cartesian coordinate system for \code{\link[=geom_grid]{geom_grid()}}.
 \description{
 Columns of an existing alignment include observed gaps. Ordinary sequences
 keep their own lengths. Set row order and wrapping with \code{\link[=layout_grid]{layout_grid()}}.
+Supply the prepared cell table as \code{data} in \code{\link[=ggchord]{ggchord()}}.
 }
 \examples{
 cells <- as_ggchord_grid(c(A = "ACG", B = "ACGT"))
-ggchord(grid = cells) + geom_seq() + geom_grid() + coord_grid(ratio = 1)
+ggchord(data = cells) + geom_seq() + geom_grid() + coord_grid(ratio = 1)
 }

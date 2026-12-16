@@ -1126,8 +1126,7 @@
     "parameters": {
       "data": "NULL",
       "mapping": "aes()",
-      "...": "",
-      "grid": "NULL"
+      "...": ""
     }
   },
   {

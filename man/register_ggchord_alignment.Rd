@@ -36,7 +36,8 @@ Attaches an explicit source/column map to an ordinary Cartesian ggplot.
 It remains editable and independently printable. Fusion and magnify rebuild
 the plot at its final physical size, check registered cells against actual
 geom_grid positions/labels, and project exact source boundaries. No HSP
-interpolation or implicit alignment is performed. Pass prepared \code{\link[=alignment_cells]{alignment_cells()}} to the \code{grid} argument of \code{\link[=ggchord]{ggchord()}} to register a Grid.
+interpolation or implicit alignment is performed. For a ggchord Grid,
+supply prepared \code{\link[=alignment_cells]{alignment_cells()}} as \code{data} and add \code{\link[=coord_grid]{coord_grid()}}.
 }
 \examples{
 library(ggplot2)

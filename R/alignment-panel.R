@@ -4,7 +4,8 @@
 #' It remains editable and independently printable. Fusion and magnify rebuild
 #' the plot at its final physical size, check registered cells against actual
 #' geom_grid positions/labels, and project exact source boundaries. No HSP
-#' interpolation or implicit alignment is performed. Pass prepared [alignment_cells()] to the `grid` argument of [ggchord()] to register a Grid.
+#' interpolation or implicit alignment is performed. For a ggchord Grid,
+#' supply prepared [alignment_cells()] as `data` and add [coord_grid()].
 #'
 #' @param plot A single-panel Cartesian ggplot with geom_grid layers mapping
 #'   x = column, y = row_id, label = letter. Identity/reverse x scales
@@ -49,6 +50,17 @@ register_ggchord_alignment <- function(plot, data) {
 }
 
 ggchord_alignment_columns <- ggchord_schema$grid$required
+
+ggchord_character_plot <- function(plot) {
+  inherits(plot, "ggchord_grid_plot") || !is.null(plot$ggchord_alignment)
+}
+
+ggchord_character_data <- function(plot) {
+  if (!inherits(plot, "ggchord_grid_plot")) return(plot$ggchord_alignment)
+  if (is.null(plot$data) || is_waiver(plot$data) || !nrow(plot$data))
+    ggchord_stop("coord_grid(): supply a nonempty cell table in ggchord(data = ...)")
+  ggchord_alignment_cells(plot$data, "coord_grid() plot data")
+}
 
 ggchord_alignment_cells <- function(data, caller) {
   ggchord_require_columns(data, ggchord_alignment_columns, caller)

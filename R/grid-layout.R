@@ -5,26 +5,28 @@ ggchord_grid_materialized_layer <- function(layer, data, mapping = layer$mapping
     layer_data = function(self, plot_data) self$data)
 }
 
-# The constructor registers one prepared character table independently of drawing layers.
+ggchord_grid_reference_claim <- function(layer, cells) {
+  ggchord_reference_table(ggchord_layer_input_data(layer, cells), "geom_seq()")
+}
+
 ggchord_grid_inputs <- function(plot) {
-  cells <- plot$ggchord_alignment
-  if (is.null(cells) || !nrow(cells)) ggchord_stop("coord_grid(): declare a nonempty cell table with ggchord(grid = cells)")
+  cells <- ggchord_character_data(plot)
+  plot$data <- cells
   plot <- ggchord_cache_render_inputs(plot)
   plot$ggchord_alignment <- cells
-  reference <- plot$ggchord$data$seq_data
+  reference <- NULL
   for (layer in plot$layers) {
     if (!identical(layer$ggchord_type, "seq")) next
     if (!layer$ggchord_params$seq_style %in% c("none", "auto"))
       ggchord_stop("geom_seq(): coord_grid() accepts only geometry = 'auto' or 'none'")
     if (!is.null(layer$ggchord_input_data)) {
-      claim <- ggchord_reference_table(ggchord_layer_source(layer, reference), "geom_seq()")
+      claim <- ggchord_grid_reference_claim(layer, cells)
       if (!is.null(reference)) ggchord_check_reference_claim(reference, claim, character(), TRUE, "geom_seq()")
       else reference <- claim
     }
   }
   if (!is.null(reference)) ggchord_grid_check_reference(cells, reference)
   plot$ggchord$data$seq_data <- reference
-  plot$data <- cells
   plot$layers <- lapply(plot$layers, function(layer) {
     if (identical(layer$ggchord_type, "annotation")) layer <- ggchord_materialize_annotation(layer, plot)
     layer
@@ -465,6 +467,13 @@ ggchord_grid_project <- function(plot, space, metric) {
 
 ggchord_build_grid <- function(plot) {
   plot <- ggchord_grid_inputs(plot)
+  native_theme <- plot$ggchord$native_theme
+  if (!isTRUE(attr(native_theme, "complete"))) {
+    # Grid starts with these elements blank. A partial override takes any
+    # missing properties from its parent elements in the theme hierarchy.
+    for (name in c("axis.line", "axis.ticks", "axis.title.y"))
+      plot$theme[[name]] <- native_theme[[name]] %||% element_blank()
+  }
   domain <- plot$ggchord$grid_domain
   plot$ggchord$grid_axis <- ggchord_grid_wrapped_axis(plot)
   space <- ggchord_grid_spacing(plot)

@@ -169,7 +169,7 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
     labs(title = "E  |  Local zoom", subtitle = "Source windows + 800 bp flanks")
 
   # Fixed aspect keeps the bordered cells square. The source ruler shares their frame.
-  bases <- ggchord(grid = cells) +
+  bases <- ggchord(data = cells) +
     geom_grid(aes(fill = letter), size = residue_size, fontface = "bold",
       cell_colour = "#64566F", cell_linewidth = 0.24,
       overflow = "error", show.legend = FALSE) +

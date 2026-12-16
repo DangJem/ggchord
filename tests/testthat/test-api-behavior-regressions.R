@@ -30,7 +30,7 @@ test_that("declared Stat n is forwarded without accepting misspelled na.rm", {
 
 test_that("cropping a Grid changes visibility without renumbering source cells", {
   cells <- as_ggchord_grid(c(A = "ACGT", B = "TGCA"))
-  p <- ggchord(grid = cells) + geom_grid(id = "cells") +
+  p <- ggchord(data = cells) + geom_grid(id = "cells") +
     coord_grid(xlim = c(.5, 3.5), expand = FALSE)
   measured <- measure_ggchord_layout(p, 6, 4, device = "pdf")
   visible <- map_ggchord_position(measured,

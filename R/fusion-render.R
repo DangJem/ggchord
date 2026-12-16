@@ -12,7 +12,8 @@ ggchord_fusion_clone_layers <- function(plot) {
 
 ggchord_fusion_native_table <- function(plot, limit = NULL) {
   built <- ggchord_fusion_build_leaf(plot)
-  layout <- if (!is.null(plot$ggchord_alignment)) ggchord_alignment_layout(built, plot$ggchord_alignment)
+  cells <- built$plot$ggchord_alignment
+  layout <- if (!is.null(cells)) ggchord_alignment_layout(built, cells)
   table <- ggchord_output_render_stage(ggplot_gtable(ggchord_fusion_hide_guides(built)))
   context <- ggchord_panel_context(table, built)
   compact <- ggchord_magnify_compact_cells(table, built, context, limit)
@@ -117,9 +118,14 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     if (!exists(id, tables, inherits = FALSE)) {
       view <- x$panels[[id]]$plot
       targets <- Filter(function(zoom) identical(zoom$mode, "auto") &&
-        identical(zoom$from_key, id) && !is.null(x$panels[[zoom$to_key]]$plot$ggchord_alignment), x$zooms)
+        identical(zoom$from_key, id) && ggchord_character_plot(x$panels[[zoom$to_key]]$plot), x$zooms)
       limit <- NULL
-      if (length(targets) && !is.null(view$ggchord_alignment) && isTRUE(view$coordinates$default)) {
+      coord <- view$coordinates
+      default_grid <- inherits(view, "ggchord_grid_plot") && identical(coord$ratio, 1) &&
+        is.null(coord$limits$x) && is.null(coord$limits$y) &&
+        isTRUE(coord$expand) && identical(coord$clip, "on")
+      if (length(targets) && ggchord_character_plot(view) &&
+          (default_grid || isTRUE(coord$default))) {
         widths <- vapply(targets, function(zoom) {
           child <- tryCatch(native_table(zoom$to_key), error = function(e) NULL)
           if (is.null(child)) return(Inf)
@@ -221,7 +227,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     if (id %in% names(panels)) ggchord_stop("Fusion: nested panel path collision: ", id)
     # Clone build-local ggproto state without serializing quosure/data-function
     # environments: a teaching environment can contain many unrelated plots.
-    character_panel <- !is.null(spec$plot$ggchord_alignment)
+    character_panel <- ggchord_character_plot(spec$plot)
     genomic_panel <- inherits(spec$plot, "ggchord")
     plot <- if (genomic_panel) ggchord_render_plot_copy(spec$plot) else spec$plot
     table <- tryCatch(if (!genomic_panel) native_table(id) else local({
@@ -258,7 +264,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     measured_leaves[[id]] <- panels[[id]]
     if (!is.null(layout))
       obstacle_parts[[paste0(id, "/text")]] <- ggchord_fusion_text_obstacles(panels[[id]], id)
-    sources[[id]] <- spec$plot$ggchord_alignment %||% spec$plot$ggchord$sources
+    sources[[id]] <- built$plot$ggchord_alignment %||% spec$plot$ggchord$sources
     backgrounds[[id]] <- grobTree(ggchord_canvas_background(plot),
       ggchord_fusion_partition(ggchord_clear_table_paper(table), TRUE), vp = viewport)
     foregrounds[[id]] <- grobTree(ggchord_fusion_partition(table,FALSE),vp=viewport)

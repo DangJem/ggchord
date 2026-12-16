@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9dfb049c800d95e73f6f1a8dab67aae8b9eeb66ef07980455588d99e0064ed09",
+  "source_sha256": "ed48533bede070aa971a148f6f96bdad2afe0c954eba4f32e9d024f053b090dd",
   "blocks": {
     "0": {
       "source_sha256": "608419fcde726b114bb5cbe6f2dc39afabcd987056ae898bb9ee6bb55aa34380",
@@ -12,111 +12,116 @@
       "translation": "## 从字符串到数据列 {#prepare}\n"
     },
     "3": {
+      "source_sha256": "f8986ecf7401d70fe7f9bf39584c86b6928e1fdb6a12b2745fe7a007a8456ccc",
+      "status": "reviewed",
+      "translation": "构建时，坐标系决定如何使用 `ggchord(data = ...)` 提供的默认表。连续视图使用参考表，`coord_grid()` 使用单元表。网格示例另用独立的 `geom_seq()` 图层提供完整参考，以核验来源位置。\n"
+    },
+    "4": {
       "source_sha256": "474fa6f009cdeee91f746745796ac2241f0a5bfa85e189e6eda53b38e2417298",
       "status": "reviewed",
       "translation": "两条参考全长均为 8。第 2–4 位占三个单元，边界在 1 和 4。`strand2` 表示第二端的链向，不表示箭头或显示翻转。不同图层可以用 `aes(fill = type)` 或 `aes(y = depth)` 映射元数据。外部表用 `as_ggchord_feature()` 和 `columns` 转换；GRanges 对象交给同一辅助函数，无须列映射。不要用美学映射重命名结构列。\n"
     },
-    "4": {
+    "5": {
       "source_sha256": "2a040990e58533050793096db4ee20e6bb8883c5b77dc2c3ff47ff927d3e791d",
       "status": "reviewed",
       "translation": "## 字段字典 {#fields}\n"
     },
-    "5": {
+    "6": {
       "source_sha256": "11749e5fbcd8bb1a002be3c56f03e5a84e045377c65646fe7cdd8ca8ab87dfc2",
       "status": "reviewed",
       "translation": "科学标识是字符串，参考标识和全长均不可缺失。坐标为精确整数，切口以外从一开始。参考默认单位为 `bp`，氨基酸须声明 `aa`。已知拓扑可以是 `linear` 或 `circular`，与视图无关。原始序列列对绘图只是元数据。HSP 的比对列数用 `alignment_length`，百分一致性用 0–100 范围的 `identity_pct`。单碱基端点或缺失链向都不能证明正向遍历。\n"
     },
-    "6": {
+    "7": {
       "source_sha256": "fa9f121dd5cff39c3eb022a6d1f9fbb448cfc004a8f3987d42b2a98d02122ce5",
       "status": "reviewed",
       "translation": "| 角色 | 必需字段 | 可选字段示例 | 约束 |\n"
     },
-    "7": {
+    "8": {
       "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
       "status": "reviewed",
       "translation": "| --- | --- | --- | --- |\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "1ce877d1c368fe3e77810321bffc761b6a463871332583a9d9e0a9068c40f2f5",
       "status": "reviewed",
       "translation": "| `reference` | `seq_id length` | `seq_unit topology alphabet sequence` | 唯一非空字符串和正的精确整数。全长不是显示宽度。 |\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "7be8bdce51bd61b8f15e8a7e1ec1cc9c0e87af1265b8459c7318b46a59534b0f",
       "status": "reviewed",
       "translation": "| `feature` | `seq_id start end` | `strand feature_id type label segments` | 有序闭区间；分段特征用分段表。 |\n"
     },
-    "10": {
+    "11": {
       "source_sha256": "fd18e69e84011eb9220b13bbc63d54ab84678b06e8cae2648b1363ae68aef638",
       "status": "reviewed",
       "translation": "| `site` | `seq_id pos` | `feature_id strand label` | 一个来源残基位置。 |\n"
     },
-    "11": {
+    "12": {
       "source_sha256": "eb1034d31a85611b0d5bcf9f597837ef65a4c2b42b11d4265e376fbd7d413179",
       "status": "reviewed",
       "translation": "| `cut` | `seq_id pos` | `cut_top cut_bottom cut_status` | 锚点是残基。切口是 0…L 之间的边界，也可未知。 |\n"
     },
-    "12": {
+    "13": {
       "source_sha256": "17c5cfa53911177fe08e046faa0ceb8b487857ae29a0b2f8220a672ab163e749",
       "status": "reviewed",
       "translation": "| `point_link` | `seq_id pos seq_id2 pos2` | `link_id row_id row_id2 instance_id instance_id2` | 两个位置须分别落在各自来源上。 |\n"
     },
-    "13": {
+    "14": {
       "source_sha256": "96d5569bb11bf9f93915f3eec507503f6aa30e26578f3f5073364f084280654f",
       "status": "reviewed",
       "translation": "| `interval_link` | `seq_id start end seq_id2 start2 end2` | `strand strand2 direction identity_pct alignment_length` | 两端各自有序。一致性为百分数，不是比例小数。 |\n"
     },
-    "14": {
+    "15": {
       "source_sha256": "9c233d8c39c7dfdfe7a4857815b7c5611c5f3f8375387c86cf3b767288a459fe",
       "status": "reviewed",
       "translation": "| `point_signal` | `seq_id pos` | `value value_unit` | 映射数值观测或显式指定统计。 |\n"
     },
-    "15": {
+    "16": {
       "source_sha256": "b2e97c2a3d8dc48bff889dc45413e4493d1bc7e7a4059fc1bf8d95577c509f35",
       "status": "reviewed",
       "translation": "| `interval_signal` | `seq_id start end` | `value value_unit` | 窗口观测，不等同于窗口内残基数。 |\n"
     },
-    "16": {
+    "17": {
       "source_sha256": "af7bc3caa9d15124cf27f61bde68412d62e8f5107f9e405a41e9d45ca79c58bc",
       "status": "reviewed",
       "translation": "| `residue` | `seq_id pos letter alphabet` | `instance_id` | 每个来源位置一个非空位字符。 |\n"
     },
-    "17": {
+    "18": {
       "source_sha256": "67481a36b51855a656a69d6106856caef1e5c100ee30906f6845c30e6625e63d",
       "status": "reviewed",
       "translation": "| `grid` | `seq_id row_id column pos letter alphabet` | `is_gap seq_unit strand source_scope` | 局部列不表示同源关系。 |\n"
     },
-    "18": {
+    "19": {
       "source_sha256": "9784e2d5fce3b1dcd3bcb970b2f59d438cee7cf3bcd306d72998ecc8c29c7de0",
       "status": "reviewed",
       "translation": "| `alignment` | `alignment_id seq_id row_id column pos letter alphabet` | `is_gap strand seq_unit source_scope` | 行列交点各一个单元，空位无来源位置。 |\n"
     },
-    "19": {
+    "20": {
       "source_sha256": "e4f9001f551742fc6009b9d62e1c013d262666625bdfbc1f024ebb75e0b34c9f",
       "status": "reviewed",
       "translation": "| `window` | `instance_id seq_id start end` | `orientation` | 每个窗口须有独立显示实例。 |\n"
     },
-    "20": {
+    "21": {
       "source_sha256": "412a465a3c78efec7fcb3e5041c64b3a80d79b9efacff69356129a6b0918f720",
       "status": "reviewed",
       "translation": "## 区分三类身份 {#identity}\n"
     },
-    "21": {
+    "22": {
       "source_sha256": "638f1802d83a8098ef5218bc840be9b2d959f27cd178dfac4d32b9316939f0e2",
       "status": "reviewed",
       "translation": "A–B–A 视图只有两条参考，使用三个 `instance_id`。同一来源可对应多条比对行，必要时通过 `row_id` 和 `row_id2` 选择。第一端没有后缀，第二端添加 `2`。在全长 1,000 的环状序列上，跨原点特征可分成 900–1,000 和 1–100 两段，不能写成反序区间。另见[重复实例](instances.md)、[网格](grid-guide.md)和[轨道标度](scale-scope.md)。\n"
     },
-    "22": {
+    "23": {
       "source_sha256": "a9e7f0cb05df09cca631b8b1dbdee5229546a67046675d4a0f1df12d688f1af5",
       "status": "reviewed",
       "translation": "点连接和区间连接均可用 `row_id` 和 `row_id2` 选择 Grid 行，用 `instance_id` 和 `instance_id2` 区分重复展示，或用 `panel_path` 和 `panel_path2` 指定 Fusion 面板。同一 Fusion 面板内，`facet` 和 `facet2` 接收由分面值组成的命名列表。这些选择字段定位显示目标，不会新增来源。\n"
     },
-    "23": {
+    "24": {
       "source_sha256": "2768a4e55dab37ca84a1d013a417ef80c76ceebe665e39c0c2679a237589ab79",
       "status": "reviewed",
       "translation": "信号表的 `value_unit` 为非空的观测单位字符串或 `NA`，与轨道高度无关。Grid 中的 `display_col` 和 `display_row` 是几何保留字段。只有比对允许出现空位：每个 `-` 或 `.` 都保留所在列，且 `pos = NA`。\n"
     },
-    "24": {
+    "25": {
       "source_sha256": "d71f043b8335bf1513f544b83b2c87a55bd2548937543eafebb394debd78c922",
       "status": "reviewed",
       "translation": "用 `data_report()` 追溯输入记录。使用布局导出的图层几何前，先检查 `stage_status`。位置查询返回的 `x` 和 `y` 是显示坐标，不能替代 `seq_id` 和 `pos`。若无法定位，可查阅 `status` 和 `reason`。\n"

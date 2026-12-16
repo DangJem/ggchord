@@ -179,7 +179,7 @@ ggchord_query_character_reference <- function(data) data.frame(
 
 ggchord_query_reference <- function(plot, axis, measured_cells = NULL) {
   if (!is.null(measured_cells)) return(ggchord_query_character_reference(measured_cells))
-  cells <- plot$ggchord_alignment
+  cells <- ggchord_character_data(plot)
   if (!is.null(cells)) {
     cells$display_row <- as.character(cells$row_id)
     if (inherits(plot$coordinates, "CoordGrid")) {

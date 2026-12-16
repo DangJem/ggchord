@@ -318,8 +318,9 @@ ggchord_check_reference_claim <- function(reference, claim, facet_fields, subset
 
 ggchord_resolve_reference <- function(plot) {
   if (isTRUE(plot$ggchord$reference_resolved)) return(plot)
-  reference <- if (!is_waiver(plot$data)) plot$data
+  reference <- if (!is_waiver(plot$data)) ggchord_reference_table(plot$data, "ggchord(data = ...)")
   global <- !is.null(reference)
+  if (global) plot$data <- reference
   facet <- plot$facet$params
   fields <- names(c(facet$facets, facet$rows, facet$cols))
   for (layer in plot$layers) {

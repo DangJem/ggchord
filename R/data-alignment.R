@@ -60,7 +60,7 @@ ggchord_alignment_invalid_length <- function(value) {
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(grid = alignment_cells(aln)) + geom_grid()
+#' ggchord(data = alignment_cells(aln)) + geom_grid() + coord_grid()
 as_ggchord_alignment <- function(sequences, alphabet = NULL, source_data = NULL, circular = FALSE,
                                  alignment_id = "alignment") {
   caller <- "as_ggchord_alignment()"
@@ -238,9 +238,11 @@ map_alignment_position <- function(alignment, positions, from = "source",
   to <- ggchord_match_arg(to, spaces)
   data <- if (inherits(alignment, "ggchord_alignment")) alignment_cells(alignment) else alignment
   if (ggplot2::is_ggplot(alignment)) {
-    data <- alignment$ggchord_alignment
-    if (is.null(data)) ggchord_stop(caller, ": register the character plot first")
-    ggchord_alignment_layout(ggplot_build(alignment), data)
+    if (!ggchord_character_plot(alignment))
+      ggchord_stop(caller, ": supply a coord_grid() plot or a registered character plot")
+    built <- ggplot_build(alignment)
+    data <- built$plot$ggchord_alignment
+    ggchord_alignment_layout(built, data)
   }
   required <- c("row_id", "column", "seq_id", "pos", "is_gap")
   if (!all(required %in% names(data)) && all(ggchord_alignment_columns %in% names(data)))

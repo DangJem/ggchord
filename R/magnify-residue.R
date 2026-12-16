@@ -32,11 +32,13 @@ ggchord_magnify_residue_reference <- function(plot, seqs, windows) {
 }
 
 ggchord_magnify_residue_alignment <- function(source, spec, caller) {
-  layout <- ggchord_alignment_layout(ggplot_build(source), source$ggchord_alignment)
+  built <- ggplot_build(source)
+  cells <- built$plot$ggchord_alignment
+  layout <- ggchord_alignment_layout(built, cells)
   data <- layout$character_data
   ids <- ggchord_magnify_window_ids(spec$region, caller)
   windows <- vector("list", nrow(spec$region))
-  cells <- lapply(seq_len(nrow(spec$region)), function(i) {
+  parts <- lapply(seq_len(nrow(spec$region)), function(i) {
     region <- spec$region[i, , drop = FALSE]
     instance <- ggchord_fusion_selector(region, "from_instance")
     matches <- ggchord_alignment_interval(list(layout = layout), spec$from_key,
@@ -65,12 +67,12 @@ ggchord_magnify_residue_alignment <- function(source, spec, caller) {
     row[c("display_column", "display_col", "display_y", "display_row")] <- NULL
     row
   })
-  cells <- ggchord_rbind_fill(cells)
-  alphabet <- unique(cells$alphabet)
+  detail <- ggchord_rbind_fill(parts)
+  alphabet <- unique(detail$alphabet)
   if (length(alphabet) != 1L) ggchord_stop(caller, ": split mixed alphabets across residue views")
-  attr(cells, "ggchord_conversion") <- attr(source$ggchord_alignment, "ggchord_conversion")
-  list(cells = cells, windows = do.call(rbind, windows), alphabet = alphabet,
-    width = diff(range(cells$column)) + 1)
+  attr(detail, "ggchord_conversion") <- attr(cells, "ggchord_conversion")
+  list(cells = detail, windows = do.call(rbind, windows), alphabet = alphabet,
+    width = diff(range(detail$column)) + 1)
 }
 
 ggchord_magnify_residue_plot <- function(recipe) {
@@ -85,9 +87,10 @@ ggchord_magnify_residue_plot <- function(recipe) {
     scale_seq_discrete(breaks = ggchord_alignment_breaks(occupied),
       labels = function(column) positions[match(column, columns)])
   }
-  plot <- ggchord(grid = cells) + layout_grid(order = recipe$windows$instance_id) + x_scale +
+  plot <- ggchord(data = cells) + layout_grid(order = recipe$windows$instance_id) + x_scale +
     ggplot2::scale_y_discrete(labels = labels) +
     geom_grid(id = "residues") +
+    coord_grid() +
     ggplot2::labs(x = if (!is.null(positions))
       paste0("Source position (", cells$seq_unit[1L], ")"))
   plot$coordinates$ggchord_max_cell_mm <- 10

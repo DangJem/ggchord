@@ -90,7 +90,7 @@ geom_residue <- function(mapping = NULL, data = NULL, representation = "tile_tex
 #' @export
 #' @examples
 #' aligned <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(grid = alignment_cells(aligned)) + geom_grid(reference = "A") +
+#' ggchord(data = alignment_cells(aligned)) + geom_grid(reference = "A") +
 #'   geom_consensus() + layout_grid(line_width = 2) + coord_grid()
 geom_grid <- function(mapping = NULL, data = NULL, representation = "tile_text",
     overflow = "tile", reference = NULL, stat = "identity", position = "identity", ...,
@@ -259,7 +259,8 @@ ggplot_add.LayerResidue <- function(object, plot, ...) {
   # Clone before supplying defaults: reusing a layer must not change its mapping.
   original <- object
   object <- ggproto(NULL, original)
-  if (object$ggchord_character_space == "backbone" && !inherits(plot, "ggchord"))
+  if (object$ggchord_character_space == "backbone" &&
+      !inherits(plot, c("ggchord", "ggchord_grid_plot")))
     ggchord_stop("geom_residue(): add this layer to a ggchord sequence backbone")
   if (object$ggchord_character_space == "alignment" && !inherits(plot, c("ggchord", "ggchord_alignment_plot")))
     class(plot) <- c("ggchord_alignment_plot", class(plot))

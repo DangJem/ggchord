@@ -695,12 +695,13 @@ regions <- alignment_cells(window) |>
   group_by(source_seq_id) |>
   summarise(start = min(pos), end = max(pos), .groups = "drop") |>
   rename(seq_id = source_seq_id)
-letters <- ggchord(grid = alignment_cells(window)) +
+letters <- ggchord(data = alignment_cells(window)) +
   geom_grid(overflow = "error", show.legend = FALSE) +
   ggplot2::scale_y_discrete(limits = rev(rows),
     labels = setNames(c("AF191661.1", "AF191659.1"), rows),
     expand = expansion(add = 0.6)) +
-  ggplot2::scale_x_continuous(breaks = seq(321, 350, 5), expand = expansion(add = 0.6)) +
+  scale_seq_discrete(breaks = seq(321, 350, 5)) +
+  coord_grid() +
   labs(title = "Aligned nucleotide detail", x = "Alignment column", y = NULL) +
   ggplot2::theme_minimal(base_size = 12) +
   theme(panel.grid = element_blank(), plot.title = element_text(face = "bold"),
@@ -758,8 +759,9 @@ source <- tibble(seq_id = 'origin-window', source_seq_id = genome$seq_id,
   start = region$start, strand = '+', sequence = genome$sequence)
 alignment <- as_ggchord_alignment(c('origin-window' = fragment), 'DNA',
   source_data = source, circular = TRUE)
-characters <- ggchord(grid = alignment_cells(alignment)) +
+characters <- ggchord(data = alignment_cells(alignment)) +
   geom_grid(aes(fill = letter), show.legend = FALSE) +
+  coord_grid() +
   ggplot2::theme_void() +
   ggplot2::labs(title = 'pUC19: source origin within an 82-base window')
 whole <- ggchord(genome) + geom_seq(show.legend = FALSE) + coord_circular()
@@ -812,7 +814,7 @@ fragment <- setNames(substr(genome$sequence, 1, 100), genome$seq_id)
 alignment <- as_ggchord_alignment(fragment, "DNA",
   source_data = data.frame(row_id = genome$seq_id, start = 1, strand = "+",
     sequence = genome$sequence))
-wrapped <- ggchord(grid = alignment_cells(alignment)) +
+wrapped <- ggchord(data = alignment_cells(alignment)) +
   geom_grid(overflow = "error") +
   layout_grid(line_width = 50) + coord_grid() +
   ggplot2::theme_minimal(base_size = 12) +

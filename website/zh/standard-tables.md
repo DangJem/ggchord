@@ -21,9 +21,16 @@ p + coord_collinear()
 p + coord_chord()
 p + coord_spokes()
 p + coord_sankey()
-ggchord(ref, grid = as_ggchord_grid(raw)) + geom_grid() +
-  geom_feature(data = feature) + geom_link_ribbon(data = link)
+cells <- as_ggchord_grid(raw, alphabet = "DNA")
+ggchord(data = cells) +
+  geom_seq(data = ref, geometry = "none") +
+  geom_grid() +
+  geom_feature(data = feature) +
+  geom_link_ribbon(data = link) +
+  coord_grid()
 ```
+
+构建时，坐标系决定如何使用 `ggchord(data = ...)` 提供的默认表。连续视图使用参考表，`coord_grid()` 使用单元表。网格示例另用独立的 `geom_seq()` 图层提供完整参考，以核验来源位置。
 
 两条参考全长均为 8。第 2–4 位占三个单元，边界在 1 和 4。`strand2` 表示第二端的链向，不表示箭头或显示翻转。不同图层可以用 `aes(fill = type)` 或 `aes(y = depth)` 映射元数据。外部表用 `as_ggchord_feature()` 和 `columns` 转换；GRanges 对象交给同一辅助函数，无须列映射。不要用美学映射重命名结构列。
 
