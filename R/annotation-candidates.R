@@ -205,7 +205,22 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     ggchord_stop("Label anchor positions are outside their reference")
   if (kind != "sequence" && is.null(input$label))
     ggchord_stop("Provide a label column or map aes(label = ...)")
-  label <- as.character(input$label %||% input$source_seq_id %||% input$seq_id)
+  label <- input$label %||% input$source_seq_id
+  if (is.null(label) && kind == "sequence" && isTRUE(layout$sankey_projected)) {
+    # A mirrored key identifies the display side, not the reference name.
+    # Resolve it via the registry: a real ID may itself start with 'left:'.
+    instances <- layout$display_instances
+    label <- instances$seq_id[match(ids, instances$key)]
+  }
+  label <- as.character(label %||% input$seq_id)
+  # The rendered reference carries the composed focus + window origin.
+  # A display key is not the source ID, even when it names another source.
+  refs <- plot$ggchord$data$seq_data
+  ref_rows <- match(ids, refs$seq_id)
+  provenance <- ggchord_focus_source(refs)
+  source_ids <- source$source_seq_id %||% provenance$seq_id[ref_rows]
+  origins <- if (is.null(layout$display_instances$window_start)) provenance$origin[ref_rows] else
+    refs$.source_origin[ref_rows]
   rows <- rows[!is.na(label[rows]) & nzchar(label[rows])]
   scenario <- ggchord_annotation_policy(plot)$scenario
   metrics <- ggchord_annotation_metric(layout) * 25.4
@@ -233,6 +248,21 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   if (independent_offset && !is.null(controls$position_offset)) {
     override <- !is.na(controls$position_offset)
     normal_offset[override] <- controls$position_offset[override]
+  }
+  # A painted outline is centred on its polygon. Use its inward half in
+  # physical inches when testing an on-feature fit, not for adjacent labels.
+  owner_stroke <- numeric(nrow(input))
+  if (!is.null(owner) && kind == "feature") {
+    for (body_layer in plot$layers) {
+      if (!identical(body_layer$ggchord_layer_id, owner) ||
+          !identical(body_layer$ggchord_type, "gene_poly")) next
+      style <- body_layer$aes_params
+      # GeomPolygon applies alpha to the fill, not the outline.
+      if (!is.null(style$linetype) && all(style$linetype %in% c(0, "blank"))) break
+      mapping <- if (isTRUE(body_layer$inherit.aes)) plot$mapping
+      owner_stroke <- ggchord_ink_half_mm(body_layer, matched, mapping) * ggplot2::.pt / 96
+      break
+    }
   }
   identifier <- layer$ggchord_layer_id
   input_ids <- input$entity_id %||% input$feature_id %||% input$site_id %||%
@@ -264,7 +294,9 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       }
     }
     geometry_offset <- target_geometry$normal_offset[body[i]]
-    if (kind == "site" && (!isTRUE(cut_anchor) || !is.null(target))) geometry_offset <- 0
+    # Only a bound site inherits a physical anchor from its owner. An
+    # independent point uses its own Position just like an interbase label.
+    if (kind == "site" && !is.null(target)) geometry_offset <- 0
     offset <- if (length(geometry_offset) && is.finite(geometry_offset)) {
       direction <- drop(frame$normal)
       sqrt(sum((direction / metrics)^2)) * geometry_offset
@@ -309,16 +341,13 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       members <- if (is.null(target)) list(input$.source_row[i] %||% i) else
         (target$source_members %||% as.list(target$.source_row %||% seq_len(nrow(target))))[original]
     }
-    reference <- as.character(source$source_seq_id[i] %||% source$seq_id[i])
-    source_pos <- if (kind == "site" && isTRUE(cut_anchor)) {
-      field <- if (!is.na((source$cut_top %||% rep(NA_real_, nrow(source)))[i])) "cut_top" else "cut_bottom"
-      source[[paste0(".window_source_", field)]][i] %||% pos[i]
-    } else source$.window_source_pos[i] %||% pos[i]
-    if (!is.null(source$.window_source_start) && kind == "feature") {
-      instance <- layout$display_instances
-      at <- match(id, instance$key)
-      if (length(at) && !is.na(at)) source_pos <- pos[i] + instance$window_start[at] - 1
-    }
+    reference <- as.character(source_ids[i])
+    source_pos <- pos[i] + origins[i] - 1
+    boundary <- (kind == "site" && isTRUE(cut_anchor)) ||
+      (kind == "sequence" && anchor %in% c("start", "end"))
+    # Sequence paths run from boundary 0 to L. A middle anchor is
+    # reported in the one-based residue space used by position queries.
+    if (kind == "sequence" && !boundary) source_pos <- source_pos + .5
     if (center) source_pos <- NA_real_
     request_id <- paste(identifier, id, stable, format(pos[i]), label[i], sep = "/")
     row <- data.frame(x = display[1L] * metrics[1L], y = display[2L] * metrics[2L],
@@ -353,7 +382,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     record$source_members <- list(unique(unlist(members, use.names = FALSE)))
     record$source_anchor <- list(list(seq_id = reference, pos = source_pos,
       anchor = anchor, kind = kind,
-      coordinate_type = if (kind == "site" && isTRUE(cut_anchor)) "interbase" else "residue"))
+      coordinate_type = if (boundary) "interbase" else "residue"))
     record$display_anchor <- list(list(x = row$x, y = row$y, angle = NA_real_))
     record$resolved_label_layout <- list(strategy)
     record$candidate_regions <- list(regions)
@@ -362,6 +391,8 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       tangent = tangent, strategy = strategy, regions = regions, priority = priority[i],
       matched = original, center = center, kind = kind, has_fill = styles$has_fill[i],
       outer_size = p$outer_size, leader = p$leader, anchor = anchor,
+      leader_linewidth = layer$geom_params$leader_style$linewidth %||% .3,
+      owner_stroke = owner_stroke[i],
       tip_anchor = tip_anchor, role = p$anchor_role,
       fontface_explicit = !is.null(p$text_style$fontface) ||
         "fontface" %in% names(layer$ggchord_input_mapping) ||
@@ -395,7 +426,9 @@ ggchord_label_hard_resources <- function(plot, layout, metrics) {
     band$.label_polygon_owner <- paste0("track:", band$track_id[1L])
     polygons[[length(polygons) + 1L]] <- band
   }
-  backbones <- ggchord_annotation_backbones(layout, metrics)
+  geometry <- ggchord_annotation_backbones(plot, layout, metrics)
+  backbones <- geometry$lines
+  polygons <- c(polygons, geometry$bands)
   for (owner in names(registry)) {
     site <- registry[[owner]]$restriction_site
     if (!NROW(site)) next
@@ -429,6 +462,7 @@ ggchord_label_hard_resources <- function(plot, layout, metrics) {
   resources <- list(polygons = polygons, polygon_bounds = ggchord_polygon_bounds(polygons),
     polygon_owners = vapply(polygons, function(p) p$.label_polygon_owner[1L], character(1)),
     polygons_source_rows = vapply(polygons, function(p) as.integer(p$source_row[1L]), integer(1)),
+    backbone_paths = geometry$paths,
     backbones = ggchord_rbind_fill(backbones) %||% data.frame(),
     static_boxes = boxes, xlim = x / metrics[1L], ylim = y / metrics[2L],
     canvas = ggchord_render_dimensions() / 25.4, metrics = metrics)
@@ -1132,6 +1166,11 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
       } else if (renderer == "site") renderer <- "text"
       measured <- ggchord_text_boxes(sample, units_per_inch = 1)
       dimensions <- c(measured$w, measured$h)
+      needs_leader <- request$leader != "none" &&
+        !(request$leader == "auto" && region == "fixed")
+      inside_stroke <- region == "on_feature" && isTRUE(request$owner_stroke > 0)
+      overhang <- if (renderer == "text" && !request$parse && !request$center &&
+          (inside_stroke || needs_leader)) ggchord_label_text_overhang(sample, measured$h)
       slots <- ggchord_label_slots(request, region, arrangement, frame, resources$metrics,
         dimensions, resources$center_radius, resources$inner_tracks[[request$row$seq_id]],
         resources$inner_neighbours[[request$row$request_id]], variant$size, owner_edge)
@@ -1211,8 +1250,10 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
           next
         }
         box <- candidate$box
+        footprint <- if (inside_stroke)
+          ggchord_label_ink_box(box, overhang, request$owner_stroke) else box
         contained <- region %in% c("fixed", "on_feature") && length(own_polygons) &&
-          ggchord_feature_contains_label(box, own_polygons, 1L)
+          ggchord_feature_contains_label(footprint, own_polygons, 1L)
         if (region == "on_feature" && !contained) {
           reason <- "owner_footprint"
           next
@@ -1250,6 +1291,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
           }
         }
         candidate$region <- region
+        candidate$overhang <- overhang
         candidate$inner_elbow <- inward_elbow && prefer_radial
         candidate$arrangement <- slots$arrangement[j]
         candidate$departure <- c(slots$route_x[j], slots$route_y[j])
@@ -1336,6 +1378,53 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
     boundary_hits = boundary_hits, tested = tested)
 }
 
+# grid centres ordinary text on its nominal height, which may exclude
+# descenders. Measure only the extra ink once per style/variant, not per slot.
+ggchord_label_text_overhang <- function(row, height) {
+  device <- dev.cur()
+  if (device == 1L || (names(device) %in% c("pdf", "postscript") &&
+      any(utf8ToInt(row$text) > 127L))) {
+    close <- ggchord_measurement_device(text = row$text)
+    on.exit(close())
+  }
+  ink <- ggchord_measure_inches(row$text, row$size, row$family, row$fontface,
+    row$lineheight, "leader_ink", function(i) {
+      g <- textGrob(row$text, gp = gpar(fontsize = row$size * (72.27 / 25.4),
+        fontfamily = row$family, fontface = row$fontface, lineheight = row$lineheight))
+      c(convertHeight(grid::grobAscent(g), "inches", valueOnly = TRUE),
+        convertHeight(grid::grobDescent(g), "inches", valueOnly = TRUE))
+    })
+  pmax(0, ink[, 1L] - c(height, 0))
+}
+
+# Leave the solver's occupancy untouched. Clip a leader to the first face
+# of the oriented ink, allowing for its stroke; count layout padding once.
+ggchord_label_terminal_box <- function(request, candidate) {
+  width <- request$leader_linewidth %||% .3
+  gap <- (.08 + max(0, width, na.rm = TRUE) / 2) / 25.4
+  ggchord_label_ink_box(candidate$box, candidate$overhang, gap)
+}
+
+ggchord_label_ink_box <- function(box, overhang, gap) {
+  overhang <- overhang %||% c(0, 0)
+  extra <- gap - (box$.route_padding %||% 0)
+  above <- pmax(0, extra + overhang[1L])
+  below <- pmax(0, extra + overhang[2L])
+  if (!any(above > 0 | below > 0)) return(box)
+  shift <- (above - below) / 2
+  cs <- cos(box$angle); sn <- sin(box$angle)
+  box$cx <- box$cx - shift * sn
+  box$cy <- box$cy + shift * cs
+  box$ow <- box$ow + 2 * pmax(0, extra)
+  box$oh <- box$oh + above + below
+  # Keep the elbow's first leg outside the enlarged, rotated envelope too.
+  dx <- (abs(cs) * box$ow + abs(sn) * box$oh) / 2
+  dy <- (abs(sn) * box$ow + abs(cs) * box$oh) / 2
+  box$xmin <- box$cx - dx; box$xmax <- box$cx + dx
+  box$ymin <- box$cy - dy; box$ymax <- box$cy + dy
+  box
+}
+
 ggchord_label_leader_route <- function(request, candidate, resources,
     attachment = request$display) {
   text <- c(candidate$row$x, candidate$row$y) / resources$metrics
@@ -1395,11 +1484,12 @@ ggchord_label_leader_route <- function(request, candidate, resources,
       x1 = departure[1L], y1 = departure[2L]))
     root <- list(anchor_x = unname(departure[1L]), anchor_y = unname(departure[2L]),
       text_x = unname(text[1L]), text_y = unname(text[2L]))
-    return(rbind(first, ggchord_domain_leader_route(root, candidate$box, 1, FALSE)))
+    return(rbind(first, ggchord_domain_leader_route(root,
+      ggchord_label_terminal_box(request, candidate), 1, FALSE)))
   }
   root <- list(anchor_x = unname(attachment[1L]), anchor_y = unname(attachment[2L]),
     text_x = unname(text[1L]), text_y = unname(text[2L]))
-  ggchord_domain_leader_route(root, candidate$box, 1,
+  ggchord_domain_leader_route(root, ggchord_label_terminal_box(request, candidate), 1,
     request$leader == "elbow" || (request$leader == "auto" && candidate$arrangement == "columns"))
 }
 
@@ -1779,7 +1869,8 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
   layout$annotation_positions <- ggchord_rbind_fill(positions)
   if (isTRUE(layout$circular))
     layout$layer_geometry <- ggchord_detour_crossing_leaders(layout$layer_geometry, layout)
-  layout$layer_geometry <- ggchord_mark_leader_crossings(layout$layer_geometry, layout)
+  layout$layer_geometry <- ggchord_mark_leader_crossings(layout$layer_geometry, layout,
+    resources$backbone_paths)
   layout$annotation_positions$leader_route_status <- NA_character_
   drawn_ids <- layout$annotation_positions$request_id
   collective <- layout$annotation_positions$collective_id

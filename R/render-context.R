@@ -137,6 +137,7 @@ ggchord_measure_panel <- function(table, entry, range, unavailable) {
 
 ggchord_physical_requested <- function(plot) {
   any(vapply(plot$layers, function(layer) {
+    if (isTRUE(layer$ggchord_backbone_residue)) return(TRUE)
     params <- layer$ggchord_params
     if (is.null(params)) return(FALSE)
     params$type %in% c("seq", "track") || isTRUE(params$physical_layout) ||
@@ -215,11 +216,38 @@ ggchord_render_table <- function(built, force = FALSE) {
   result <- guided(built)
   built <- result$built; table <- result$table %||% ggchord_base_gtable(built)
   context <- ggchord_panel_context(table, built)
+  initial <- built$plot$ggchord$ref$layout
+  front_layers <- if (isTRUE(built$plot$ggchord$sequence_layout$auto_row_gap) &&
+      inherits(source$coordinates, "CoordCollinear") &&
+      is.null(source$coordinates$user_xlim) && is.null(source$coordinates$user_ylim) &&
+      is.null(source$coordinates$collinear_segments) && NROW(initial$ribbon_polys) &&
+      (isTRUE(initial$curved_backbone) || any(vapply(initial$panel_references,
+        function(p) isTRUE(p$curved_backbone), logical(1))))) {
+    # Only ordinary front pairs. Shared trunks, decorative tips and
+    # deliberately shifted endpoints have different physical contracts.
+    eligible <- Filter(function(layer) {
+      p <- layer$ggchord_params
+      identical(layer$ggchord_type, "ribbon") && identical(p$tip, "none") &&
+        identical(p$link_branch, "none") && is.null(p$feature_position$strategy)
+    }, built$plot$layers)
+    vapply(eligible, function(l) l$ggchord_layer_id, character(1))
+  }
+  initial <- NULL
+  fitted_rows <- NULL
   passes <- 0L
   evaluations <- 0L
   history <- list()
   acceleration <- list(attempted = FALSE, accepted = FALSE)
   if (physical && identical(context$status, "measured")) {
+    ink <- ggchord_render_ink(built)
+    frame <- ggchord_shifted_chord_frame(built, source, context, ink)
+    if (!is.null(frame)) {
+      context$x_range <- frame$limits$xlim
+      context$y_range <- frame$limits$ylim
+      context$units_per_mm <- context$units_per_mm * frame$zoom
+      context$axis_units_per_inch <- context$units_per_mm * 25.4
+      context$units_per_inch <- max(context$axis_units_per_inch)
+    }
     passes_allowed <- 10L
     for (pass in seq_len(passes_allowed)) {
       # Try one scalar extrapolation only for an observed circular contraction.
@@ -244,7 +272,7 @@ ggchord_render_table <- function(built, force = FALSE) {
         }
         if (is.finite(predicted) && predicted > 0 && predicted >= current*.5 && predicted <= current*3) {
           acceleration$attempted <- TRUE
-          proposed <- context
+          proposed <- ggchord_ink_context(context, ink)
           proposed$units_per_mm <- setNames(rep(predicted, 2L), c('x', 'y'))
           proposed$axis_units_per_inch <- proposed$units_per_mm*25.4
           proposed$units_per_inch <- predicted*25.4
@@ -281,7 +309,12 @@ ggchord_render_table <- function(built, force = FALSE) {
           }
         }
       }
-      input <- context
+      input <- ggchord_ink_context(context, ink)
+      if (length(fitted_rows)) {
+        if (length(input$facet_contexts)) {
+          for (j in seq_along(fitted_rows)) input$facet_contexts[[j]]$bent_row_gap <- fitted_rows[[j]]
+        } else input$bent_row_gap <- fitted_rows[[1L]]
+      }
       # Discrete callout slots can alternate between two tight viewports.
       # After the measured residual changes sign, retain space that fits the
       # labels. The next measured gtable must still meet the usual tolerance.
@@ -294,6 +327,12 @@ ggchord_render_table <- function(built, force = FALSE) {
       }
       previous_annotations <- annotation_state(built)
       next_plot <- ggchord_render_plot_copy(source)
+      if (!is.null(frame)) next_plot$ggchord$measured_chord_frame <- frame$limits
+      # Native expansion is added after limit selection. Do not feed it back
+      # into the next pass as additional spare space on the transverse axis.
+      if (inherits(built$plot$coordinates, "CoordCollinear") &&
+          any(built$plot$coordinates$expand))
+        input$unexpanded_limits <- built$plot$coordinates$limits
       table_context <- input
       built <- ggchord_with_render_context(input, ggplot_build(next_plot))
       result <- ggchord_with_render_context(input, guided(built))
@@ -319,9 +358,19 @@ ggchord_render_table <- function(built, force = FALSE) {
         }
       }
       history <- c(history, list(c(input = max(input$units_per_mm), output = max(context$units_per_mm))))
-      if (isTRUE(context$converged)) break
+      if (isTRUE(context$converged)) {
+        if (!length(front_layers)) break
+        fitted_rows <- ggchord_bent_ribbon_fit(built$plot$ggchord$ref$layout, context,
+          front_layers, pass < passes_allowed, fitted_rows)
+        if (!length(fitted_rows)) break
+        context$converged <- FALSE
+        context$geometry_metric_status <- "estimated"
+      }
     }
   }
+  if (length(front_layers) && identical(context$status, "measured") && !isTRUE(context$converged))
+    ggchord_bent_ribbon_fit(built$plot$ggchord$ref$layout, context, front_layers,
+      FALSE, fitted_rows)
   if (frame_only) table <- ggchord_with_render_context(table_context, ggchord_base_gtable(built))
   context$refinement_passes <- passes
   context$refinement_acceleration <- acceleration

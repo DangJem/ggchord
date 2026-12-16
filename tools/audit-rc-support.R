@@ -24,5 +24,7 @@ for (p in c("rlang", "scales", "readxl", "digest", "GenomicRanges", "Interaction
 }
 rows[[length(rows) + 1L]] <- row("GenBank parser", "External Python + Biopython selected explicitly by reader",
   "not probed or installed by RC tools", "NOT_RUN", "No native parser or optional environment guarantee inferred")
-write.csv(do.call(rbind, rows), "design-roadmap/audit-generated/rc-support-v0.16.6.csv", row.names = FALSE)
+source("tools/local-cache.R", local = TRUE)
+write.csv(do.call(rbind, rows), file.path(ggchord_audit_dir("api-inventory"), "rc-support-v0.16.6.csv"),
+          row.names = FALSE)
 cat("Support declaration, installed versions and unknown combinations separated.\n")

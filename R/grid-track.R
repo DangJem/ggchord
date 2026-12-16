@@ -70,7 +70,8 @@ ggchord_prepare_grid_tracks <- function(plot, columns, rows) {
     if (length(setdiff(band$rows, unique(plot$ggchord_alignment$row_id))))
       ggchord_stop("layout_track(): unknown row ID")
     copy <- if (isTRUE(item$interval)) layer else
-      ggchord_compute_track_input(layer, plot, item$source, item$reference, FALSE)
+      ggchord_compute_track_input(layer, plot, item$source, item$reference, FALSE,
+        grid_rows = item$retained)
     if (!isTRUE(item$interval)) {
       source_members <- function(rows) if (!is.null(rows)) item$retained[rows]
       copy$ggchord_input_data$source_rows <- I(lapply(copy$ggchord_input_data$source_rows, source_members))

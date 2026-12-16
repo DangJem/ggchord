@@ -317,7 +317,39 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
           } else {
             max(2L, length(projected$sequence_reference$refs[[key]]$angles) + 2L)
           }
-          position <- ggchord_query_inverse(point, limits, samples, project)
+          # In these two views the bend moves the normal coordinate only.
+          # Restrict the shortcut to affine position scales on the actual panel.
+          along <- NULL
+          if (is.null(axis) && samples > 2L && isTRUE(projected$collinear) &&
+              !isTRUE(projected$radial_projected)) {
+            vertical <- identical(projected$seq_axis, "vertical")
+            row <- match(panel, as.integer(grid$PANEL))
+            scale <- if (vertical) built$layout$panel_scales_y[[grid$SCALE_Y[row]]] else
+              built$layout$panel_scales_x[[grid$SCALE_X[row]]]
+            if (inherits(scale, "ScaleContinuousPosition") &&
+                isTRUE(scale$get_transformation()$name %in% c("identity", "reverse")))
+              along <- if (vertical) 2L else 1L
+          }
+          if (is.null(axis) && samples > 2L && isTRUE(projected$collinear) &&
+              isTRUE(projected$radial_projected) && limits[2L] > limits[1L]) {
+            row <- match(panel, as.integer(grid$PANEL))
+            scales <- list(built$layout$panel_scales_x[[grid$SCALE_X[row]]],
+              built$layout$panel_scales_y[[grid$SCALE_Y[row]]])
+            if (all(vapply(scales, function(scale) inherits(scale, "ScaleContinuousPosition") &&
+                isTRUE(scale$get_transformation()$name %in% c("identity", "reverse")), logical(1)))) {
+              # Transform the actual frame normal into this panel. Its
+              # perpendicular removes the bend even on a non-square panel.
+              backbone <- ggchord_panel_backbone_frame(projected, key,
+                ggchord_residue_center(mean(limits)))
+              pair <- ggchord_query_transform(leaf,
+                rbind(backbone$xy, backbone$xy + backbone$normal), panel)
+              delta <- pair[2L, ] - pair[1L, ]
+              size <- sqrt(sum(delta^2))
+              if (is.finite(size) && size > sqrt(.Machine$double.eps))
+                along <- unname(c(-delta[2L], delta[1L]) / size)
+            }
+          }
+          position <- ggchord_query_inverse(point, limits, samples, project, along)
           if (!is.finite(position)) return(NULL)
           candidate$pos <- candidate$local_start + position - 1
           candidate$source_position <- candidate$source_origin + candidate$pos - 1
@@ -336,12 +368,30 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
   ggchord_rbind_fill(parts) %||% data.frame()
 }
 
-ggchord_query_inverse <- function(point, limits, samples, project) {
+ggchord_query_inverse <- function(point, limits, samples, project, along = NULL) {
   if (any(!is.finite(point))) return(NA_real_)
   if (limits[1L] == limits[2L]) return(if
     (sum((project(limits[1L]) - point)^2) <= 1e-16) limits[1L] else NA_real_)
   positions <- seq(limits[1L], limits[2L], length.out = samples)
   path <- project(positions)
+  if (!is.null(along)) {
+    radial <- length(along) == 2L
+    value <- if (radial) function(x) as.numeric(x %*% along) else function(x) x[, along]
+    values <- value(path)
+    span <- values[samples] - values[1L]
+    if (all(is.finite(values)) && is.finite(span) && span != 0) {
+      fraction <- (value(matrix(point, nrow = 1L)) - values[1L]) / span
+      tolerance <- 32 * .Machine$double.eps * max(1, abs(values))
+      if (is.finite(fraction) && fraction >= 0 && fraction <= 1 &&
+          (!radial || all(sign(span) * diff(values) > tolerance)) &&
+          max(abs(values - seq(values[1L], values[samples], length.out = samples))) <= tolerance) {
+        estimate <- limits[1L] + diff(limits) * fraction
+        residual <- project(estimate) - point
+        if (isTRUE(abs(value(residual)) <= tolerance && sum(residual^2) <= 1e-16))
+          return(estimate)
+      }
+    }
+  }
   a <- path[-nrow(path), , drop = FALSE]
   b <- path[-1L, , drop = FALSE]
   toward <- sweep(a, 2L, point, function(x, y) y - x)

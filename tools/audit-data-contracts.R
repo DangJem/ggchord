@@ -60,7 +60,8 @@ parameters <- do.call(rbind, lapply(functions, function(fn) {
   }))
 }))
 stopifnot(identical(hashes, tools::md5sum(files)))
-out <- 'design-roadmap/audit-generated'
+source("tools/local-cache.R", local = TRUE)
+out <- ggchord_audit_dir("api-inventory")
 write.csv(parameters, file.path(out,'data-parameters-v0.16.2.csv'), row.names = FALSE)
 contract_lines <- readLines('design-roadmap/API-DATA-CONTRACTS-v0.16.2.md', encoding = 'UTF-8')
 contract_lines <- grep('^\\| `[a-z0-9_]+` \\|', contract_lines, value = TRUE)

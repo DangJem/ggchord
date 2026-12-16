@@ -154,10 +154,11 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
         ggchord_stop("coord_spokes(): endpoints must be finite and within sequence length")
       bounds <- if (component == "ribbon") ggchord_interval_front(start, end) else
         ggchord_residue_center(c(start, end))
+      endpoint_gap <- ggchord_endpoint_gap(ribbon_gap_mm, id, i)
       base <- if (is.null(configured))
         ggchord_ribbon_base_gap(layout$ribbon_clearance, id, sign, normal_mm,
-          ribbon_gap_mm[[id]]) else gaps[[id]]
-      gap_mm <- if (component == "ribbon") ribbon_gap_mm[[id]] else .30
+          endpoint_gap) else gaps[[id]]
+      gap_mm <- if (component == "ribbon") endpoint_gap else .30
       profile <- ggchord_connection_front(bounds, obstacles[[id]], sign, avoid,
         base, normal_mm, ggchord_collinear_scale(id, ref),
         n = if (component == "ribbon") 2L else 1L,
@@ -168,7 +169,7 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
       angle <- frames$theta[at]
       units <- ggchord_track_units(matrix(c(-sin(angle), cos(angle)), nrow = 1L), layout)
       xy <- ggchord_bend_front(id, ggchord_collinear_x(pos, id, ref),
-        ref$y[id] + sign * gap + offsets[[end_role]][[id]] * units, ref)
+        ref$y[id] + sign * gap, ref, offsets[[end_role]][[id]], units)
       r <- frames$inner[at] + xy[, 1L] - frames$axis_min[at]
       # Oversized fixed/automatic bands would invert the front or consume its
       # angular channel. Do not silently clamp the user's physical geometry.
@@ -375,7 +376,11 @@ ggchord_project_radial_layout <- function(layout, plot) {
   layout$radial_frames <- frames
   layout$radial_endpoints <- ggchord_rbind_fill(endpoints) %||% data.frame()
   geometry <- c(unlist(layout$layer_geometry, recursive = FALSE), list(layout$axis_lines, layout$axis_ticks))
-  xx <- yy <- numeric()
+  # Character layers are projected after this pass. Include their source
+  # paths even if no explicit backbone or axis contributes geometry yet.
+  letters <- any(vapply(plot$layers, function(layer) isTRUE(layer$ggchord_backbone_residue), logical(1)))
+  xx <- if (letters) c(tab$xmin, tab$xmax) else numeric()
+  yy <- if (letters) c(tab$ymin, tab$ymax) else numeric()
   for (d in geometry) if (is.data.frame(d)) for (pair in list(c("x", "y"), c("x0", "y0"), c("x1", "y1"), c("text_x", "text_y"), c("label_x", "label_y")))
     if (all(pair %in% names(d))) { xx <- c(xx, d[[pair[1]]]); yy <- c(yy, d[[pair[2]]]) }
   layout$extremes <- list(x_min = min(xx, na.rm = TRUE), x_max = max(xx, na.rm = TRUE),

@@ -52,6 +52,18 @@ ggchord_focus_link_table <- function(data, sequences, loci, boundary, caller) {
   for (side in c("q", "s")) {
     start <- ggchord_endpoint_field(side, "start")
     end <- ggchord_endpoint_field(side, "end")
+    # Preserve the original endpoint order before making a temporary traversal
+    # copy. A nested focus already has root coordinates; do not offset twice.
+    id <- ggchord_endpoint_field(side, "seq_id")
+    origin <- ggchord_focus_source(sequences)$origin[match(canonical[[id]], sequences$seq_id)]
+    for (field in c(start, end)) {
+      prior <- paste0(".source_", field)
+      if (is.null(canonical[[prior]])) {
+        original <- canonical[[paste0("source_", field)]] %||% canonical[[field]]
+        if (is.null(canonical[[paste0("source_", id)]])) original <- original + origin - 1
+        canonical[[prior]] <- original
+      }
+    }
     reverse <- if (side == "q") q_negative else s_negative
     saved <- canonical[[start]][reverse]
     canonical[[start]][reverse] <- canonical[[end]][reverse]
@@ -94,7 +106,7 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, caller) {
     ggchord_stop(caller, ": alignment_row must contain nonempty IDs")
   if (!is.null(previous_loci) && (anyNA(previous_loci) || any(!nzchar(previous_loci))))
     ggchord_stop(caller, ": focused alignment locus_id must contain nonempty window IDs")
-  context <- intersect(c("source_input", ".source_input", "source_block", "row_id"), names(data))
+  context <- intersect(c("source_input", ".source_input", "source_block", "alignment_id", "row_id"), names(data))
   if (!is.null(previous_loci)) context <- c(context, "locus_id")
   # Integer codes distinguish tuples without interpreting punctuation in IDs
   # or dropping rows whose optional block metadata is missing.
@@ -142,7 +154,8 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, caller) {
 ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, location) {
   out <- focus_ggchord_track(data, sequences, loci, type = "point", boundary = boundary)
   if (location == "cut") {
-    input_rows <- data_report(out, sections = "lineage")$lineage$input_row
+    # Use the immediate hit map, not pre-existing annotation or root row IDs.
+    input_rows <- data_report(out, sections = "metadata")$metadata$output_input_rows
     lower <- loci$start[match(out$seq_id, loci$locus_id)] - 1
     upper <- loci$end[match(out$seq_id, loci$locus_id)]
     source_offset <- out$.source_origin - lower - 1

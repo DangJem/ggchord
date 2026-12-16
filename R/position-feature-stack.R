@@ -76,7 +76,20 @@ ggchord_body_identity <- function(data, source) {
   identity
 }
 
-ggchord_body_units <- function(data, layer, strategy, layout, metric) {
+# Only the implicit row fallback for plain interval bodies is a view-independent
+# layer index. Do not reinterpret supplied lineage or the output of a Stat.
+ggchord_body_member_rows <- function(layer, data, rows, expanded = FALSE) {
+  p <- layer$ggchord_params
+  if (!identical(layer$ggchord_type, "gene_poly") || !isTRUE(p$is_feature)) return(NULL)
+  if (!is.null(p$body_member_rows)) return(p$body_member_rows[rows])
+  if (expanded || !is.null(p$source_stat) ||
+      any(c("source_members", ".biological_source_row", ".source_row",
+            ".source_record", ".source_feature", ".source_line") %in% names(data)))
+    return(NULL)
+  rows
+}
+
+ggchord_body_units <- function(data, layer, strategy, layout, metric, member_rows = NULL) {
   caller <- paste0("Layer '", layer, "' position_", strategy)
   ggchord_validate_position_controls(data, ggchord_body_controls(strategy), caller)
   ref <- ggchord_position_references(layout, data$seq_id)
@@ -109,7 +122,7 @@ ggchord_body_units <- function(data, layer, strategy, layout, metric) {
     start <- (data$.window_source_start %||% data$.source_start %||% data$start)[rows]
     end <- (data$.window_source_end %||% data$.source_end %||% data$end)[rows]
     members <- data$source_members[rows] %||% as.list(
-      (data$.biological_source_row %||% identity$source_row)[rows])
+      (data$.biological_source_row %||% member_rows %||% identity$source_row)[rows])
     list(id = key[i], entity = unique(ifelse(is.na(identity$id[rows]),
         identity$key[rows], identity$id[rows])),
       canonical = unique(identity$key[rows]), ambiguous = any(identity$ambiguous[rows]),
@@ -287,26 +300,25 @@ ggchord_body_native_contours <- function(unit, center, ref) {
     width <- gene$.feature_width
     pieces <- ggchord_feature_intervals(gene$start, gene$end, lens[id], strand,
       circular = circular, continuous = continuous, full_cells = isTRUE(gene$.feature_full_cells))
+    cut <- ggchord_feature_cut_ends(gene)
     for (j in seq_along(pieces)) {
       piece <- pieces[[j]]
-      start_head <- isTRUE(gene$.feature_draw_start_head %||% both)
-      head <- piece$draw_head && isTRUE(gene$.feature_draw_head %||% TRUE)
-      tail_cut <- isTRUE(if (strand == "-") gene$.truncated_right else gene$.truncated_left)
+      start_head <- !cut$tail && j == 1L && isTRUE(gene$.feature_draw_start_head %||% both)
+      head <- !cut$head && piece$draw_head && isTRUE(gene$.feature_draw_head %||% TRUE)
       point <- !isTRUE(gene$.feature_full_cells) && gene$start == gene$end && !shape %in% ggchord_midpoint_shapes
       if (isTRUE(layout$collinear)) {
         x <- ggchord_collinear_x(c(piece$start, piece$end), id, sequence)
         backbone <- unname(sequence$y[id])
         normal <- backbone + center * ref$metric
-        head_cut <- isTRUE(if (strand == "-") gene$.truncated_left else gene$.truncated_right)
         parts <- if (point) list(cbind(rep(x[1L], 2L), normal + c(-.5, .5) * width)) else
           ggchord_collinear_feature_parts(shape, x[1L], x[2L], normal, width,
             backbone, list(feature_normal_axis = ref$normal_axis),
             head_width = gene$.feature_head_width,
             head_length = gene$.feature_head_length %||% (2 * ref$along_metric),
-            short = gene$.feature_short %||% "shrink", draw_head = head && !head_cut,
-            draw_start_head = start_head && !tail_cut, bidirectional = both,
+            short = gene$.feature_short %||% "shrink", draw_head = head,
+            draw_start_head = start_head, bidirectional = both,
             profile = gene$.feature_profile[[1L]],
-            nominal_width = gene$.feature_nominal_width, draw_tail = !tail_cut)
+            nominal_width = gene$.feature_nominal_width, draw_tail = !cut$tail)
       } else {
         interval <- ggchord_feature_angle_interval(piece, lens[id], sequence$orientation[id],
           sequence$starts[id], sequence$ends[id])
@@ -327,11 +339,11 @@ ggchord_body_native_contours <- function(unit, center, ref) {
               gene$.feature_head_width / width,
             short_feature = gene$.feature_short %||% "shrink",
             end_stroke_mm = if (identical(unit$strategy, "plasmid_inside")) stroke else 0,
-            draw_head = head, draw_start_head = j == 1L && start_head, bidirectional = both,
+            draw_head = head, draw_start_head = start_head, bidirectional = both,
             fixed_body_width = isTRUE(gene$.feature_fixed_body_width),
             profile = gene$.feature_profile[[1L]], nominal_width = gene$.feature_nominal_width,
             along_metric = ggchord_units_per_mm(), normal_metric = ggchord_units_per_mm(),
-            draw_tail = j == 1L && !tail_cut)
+            draw_tail = j == 1L && !cut$tail)
           parts <- lapply(geometry, function(part) {
             xy <- part$xy %||% map_to_curve_many(part$angle, part$radius, curve)
             attr(xy, "paint") <- part$paint
@@ -953,7 +965,8 @@ ggchord_prepare_body_positions <- function(plot, cache) {
     if (!NROW(data)) return(list())
     position <- specs[[id]]$position
     strategy <- position$strategy %||% "identity"
-    units <- ggchord_body_units(data, id, strategy, frame, metric)
+    units <- ggchord_body_units(data, id, strategy, frame, metric,
+      interval[[id]]$ggchord_params$body_member_rows)
     if (needs_geometry) {
       for (field in names(position$physical))
         ggchord_position_values(position, field, data, frame)

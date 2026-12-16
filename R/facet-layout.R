@@ -285,6 +285,9 @@ ggchord_facet_layout <- function(plot) {
         attr(panel_input, "ggchord_source") <- source
       }
       copy$ggchord_params$panel_input <- panel_input
+      copy$ggchord_params$ink_source_rows <- rows
+      copy$ggchord_params$body_member_rows <- ggchord_body_member_rows(
+        layer, source_data, rows, expanded = !is.null(plot$ggchord$display_instances))
       if (types[i] %in% c("link", "ribbon")) {
         field <- paste0(types[i], "_ctrl_point")
         copy$ggchord_params[[field]] <- ggchord_link_control_rows(layer$ggchord_params[[field]], rows)
@@ -379,6 +382,8 @@ ggchord_facet_layout <- function(plot) {
       display_instances = plot$ggchord$display_instances, instance_routing = plot$ggchord$instance_routing,
       instance_omissions = plot$ggchord$instance_omissions)
   }
+  # The combined rows span all panels; the first child only knows its own keys.
+  result$display_instances <- plot$ggchord$display_instances
   style_fields <- setdiff(names(feature_styles), "scales")
   result[style_fields] <- feature_styles[style_fields]
   for (layout in layouts) {

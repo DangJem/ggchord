@@ -1,3 +1,13 @@
+# Exact names claimed by the Stat are not abbreviations of layer defaults.
+# Limit the exception to this known collision. All other forwarded names still
+# use the existing argument guard and layer-specific validation.
+ggchord_track_stat_n_argument <- function(stat) {
+  builtins <- c(smooth = "StatSmooth", density = "StatDensity", ecdf = "StatEcdf")
+  if (is.character(stat) && length(stat) == 1L && stat %in% names(builtins))
+    stat <- getExportedValue("ggplot2", builtins[[stat]])
+  if (inherits(stat, "Stat") && "n" %in% stat$parameters(TRUE)) "n" else character()
+}
+
 # Native statistical grammar runs on source coordinates, before any projection.
 #' Draw a sequence-local data layer with ggplot2 grammar
 #'
@@ -125,11 +135,14 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
     position = NULL, track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geoms <- c("point", "line", "path", "step", "col", "bar", "area", "tile", "interval")
   if (!is.character(geom) || length(geom) != 1L || !geom %in% geoms)
     ggchord_stop("geom_track(): unsupported geometry")
   dots <- ggchord_colour_dots(list(...), "geom_track()")
+  if (geom == "step" && "direction" %in% names(dots))
+    dots$direction <- ggchord_match_choice(dots[["direction"]], c("hv", "vh", "mid"), "direction")
   bounds <- ggchord_match_arg(dots$bounds %||% "error", c("error", "clip"))
   baseline <- dots$baseline %||% 0
   measure <- dots$measure
@@ -289,7 +302,8 @@ geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "point", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
@@ -329,7 +343,8 @@ geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "line", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
@@ -369,7 +384,8 @@ geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "path", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
@@ -409,7 +425,8 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "step", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
@@ -450,7 +467,8 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
     position = NULL, track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "col", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
@@ -491,7 +509,8 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
     position = NULL, track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "bar", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
@@ -532,7 +551,8 @@ geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity",
     position = NULL, track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "area", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
@@ -572,7 +592,8 @@ geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "tile", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
@@ -620,7 +641,8 @@ geom_track_interval <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", track = NULL, ...,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  ggchord_check_argument_names(sys.call(), sys.function())
+  ggchord_check_argument_names(sys.call(), sys.function(),
+    dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "interval", stat = stat, position = position,
     track = track, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
@@ -714,7 +736,7 @@ ggchord_coverage_measure <- function(height) {
   if (is_string(key) && key %in% measures) key
 }
 
-ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
+ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, grid_rows = NULL) {
   p <- layer$ggchord_params
   facet_keys <- ggchord_facet_vars(plot)
   if (!isTRUE(plot$coordinates$ggchord_coord) && !inherits(plot$coordinates, "CoordGrid"))
@@ -875,7 +897,10 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     match(x, unique(x)))), list(drop = TRUE, lex.order = TRUE)))
   raw$.track_domain <- as.integer(domain_id)
   input_domain <- raw$.track_domain
-  raw$.track_input_index <- seq_len(nrow(raw))
+  # Layer source, not a displayed Grid subset or facet-expanded working table.
+  # Built-in statistics retain their existing local membership convention.
+  source_keys <- if (is.null(grid_rows)) original_index else grid_rows[original_index]
+  raw$.track_input_index <- if (is.null(p$custom_stat)) seq_len(nrow(raw)) else source_keys
   domains <- reference_data[domain_keys]
   domains$.track_domain <- raw$.track_domain
   domains <- domains[!duplicated(domains$.track_domain), , drop = FALSE]
@@ -916,7 +941,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
       mapped$start <- raw$.coverage_start
       mapped$end <- raw$.coverage_end
     }
-    mapped$source_row <- original_index
+    mapped$source_row <- source_keys
     capture$mapped <- mapped
   }
   if (coverage && nrow(raw) && !is.null(raw$segments)) {
@@ -1039,7 +1064,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
     members <- switch(p$native_stat,
       identity = as.list(computed$.ggchord_source_index),
       bin = computed$.ggchord_bin_rows,
-      custom = ggchord_track_custom_members(computed$source_rows, domain, input_domain),
+      custom = ggchord_track_custom_members(computed$source_rows, domain, input_domain, source_keys),
       computed$.ggchord_group_rows)
     members <- lapply(members, function(rows) {
       if (is.null(rows)) return(NULL)
@@ -1149,7 +1174,8 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage) {
   layer$ggchord_params$source_edges <- TRUE
   layer$ggchord_params$track_sources <- original_source
   layer$ggchord_params$native_prepared <- TRUE
-  layer$geom_params$native_draw_params <- params[intersect(names(params),c("arrow","lineend","linejoin","linemitre","parse","check_overlap","rule"))]
+  drawing <- c("arrow", "arrow.fill", "lineend", "linejoin", "linemitre", "parse", "check_overlap", "rule")
+  layer$geom_params$native_draw_params <- params[intersect(names(params), drawing)]
   layer$geom_params$native_key <- native_key
   layer$geom_params$track_kind <- p$native_geom
   layer
@@ -1206,19 +1232,38 @@ ggchord_track_source_layer <- function(layer, capture, implicit_group, interval_
     })
 }
 
-ggchord_track_custom_members <- function(members, domain, input_domain) {
+ggchord_track_custom_members <- function(members, domain, input_domain,
+    source_keys = seq_along(input_domain)) {
   if (is.null(members)) return(vector("list", length(domain)))
   if (!is.list(members) || length(members) != length(domain))
     ggchord_stop("Custom track Stat source_rows must be a list with one entry per output row")
-  lapply(seq_along(members), function(i) {
+  invalid <- function(i) ggchord_stop("Custom track Stat reported invalid source_rows at output row ", i,
+    "; use the source_row indices supplied for this reference and facet")
+  counts <- lengths(members)
+  for (i in seq_along(members)) {
     rows <- members[[i]]
-    if (is.null(rows)) return(NULL)
-    if (!is.numeric(rows) || any(!is.finite(rows) | rows != floor(rows) |
-        rows < 1 | rows > length(input_domain)) || anyDuplicated(rows) ||
-        any(input_domain[rows] != domain[i]))
-      ggchord_stop("Custom track Stat reported invalid source_rows at output row ", i,
-        "; use the source_row indices supplied for this reference and facet")
-    as.integer(rows)
+    if (is.null(rows)) next
+    if (!is.numeric(rows) || !is.null(dim(rows)) || any(!is.finite(rows) |
+        rows != floor(rows) | rows < 1 | rows > .Machine$integer.max) || anyDuplicated(rows))
+      invalid(i)
+  }
+  if (!any(counts)) return(lapply(members, function(rows)
+    if (!is.null(rows)) integer()))
+
+  # A row may participate in multiple facets. Both key components are integer
+  # IDs; use one exact composite lookup over the full, flattened membership.
+  input_keys <- paste(input_domain, source_keys, sep = ":")
+  if (anyDuplicated(input_keys))
+    ggchord_stop("Custom track Stat requires unambiguous source rows within each reference and facet")
+  owner <- rep.int(seq_along(members), counts)
+  keys <- as.integer(unlist(members, use.names = FALSE))
+  local <- match(paste(domain[owner], keys, sep = ":"), input_keys, nomatch = 0L)
+  bad <- which(local == 0L)
+  if (length(bad)) invalid(owner[bad[1L]])
+
+  offsets <- cumsum(as.double(counts)) - counts
+  lapply(seq_along(members), function(i) {
+    if (!is.null(members[[i]])) local[offsets[i] + seq_len(counts[i])]
   })
 }
 

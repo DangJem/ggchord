@@ -696,7 +696,7 @@ ggchord_feature_label_position <- function(source, lengths, anchor, strand) {
   list(pos = pos, along = along)
 }
 
-ggchord_domain_leader_route <- function(attachment, box, units, elbow, shrink = .03 * units) {
+ggchord_domain_leader_route <- function(attachment, box, units, elbow, shrink = 0) {
   if (!elbow) return(ggchord_inner_label_leader(attachment, box, units, shrink = shrink))
   # The text origin need not be the centre of the painted label. A bend
   # halfway to that origin can already cross the text, before the terminal

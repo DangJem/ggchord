@@ -181,6 +181,14 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   ribbon_alpha_range <- ribbon_params$ribbon_alpha_range %||% c(0.15, 0.9)
   ribbon_ctrl_pt  <- if (collinear) ribbon_params$ribbon_ctrl_point else
     ribbon_params$ribbon_ctrl_point %||% c(0, 0)
+  # Restrict the physical corner correction to plain uninked Chord fronts.
+  if (inherits(plot$coordinates, "CoordChord") && !circular && !collinear &&
+      identical(ribbon_params$link_avoid, "smooth") && all(seq_curvature == 1) &&
+      identical(ribbon_params$tip, "none") && identical(ribbon_params$fill_mode, "solid") &&
+      !isTRUE(ribbon_params$position_explicit) && inherits(ribbon_ctrl_pt, "ggchord_link_route") &&
+      identical(ribbon_ctrl_pt$route, "curve") &&
+      length(ribbon_layer$aes_params$colour) == 1L && is.na(ribbon_layer$aes_params$colour))
+    ribbon_ctrl_pt$check_corner_gap <- TRUE
   ribbon_outline_by   <- ribbon_params$ribbon_outline_by
   ribbon_outline_colors <- ribbon_params$ribbon_outline_colors
   ribbon_linetype_by  <- ribbon_params$ribbon_linetype_by
@@ -519,7 +527,9 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
     if (identical(gene_params$unknown_strand, "error") && any(unknown))
       ggchord_stop("geom_feature(): directional shapes require a known strand")
     mapped_shape[unknown] <- "block"
-    gene_data_layout$.feature_full_cells <- gene_params$feature_role %in% c("feature", "region")
+    # All interval shortcuts share geom_feature()'s closed-cell extent.
+    # A one-cell gene or primer is an interval, not a site.
+    gene_data_layout$.feature_full_cells <- TRUE
     gene_data_layout$.feature_shape <- mapped_shape
     gene_data_layout$.feature_width_factor <- rep(1, length(mapped_shape))
 

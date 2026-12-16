@@ -72,11 +72,19 @@ ggchord_arrow_display_interval <- function(a_start, a_end, r0, width,
   midpoint + direction * c(-.5, .5) * minimum_angle
 }
 
+# Clipping is in source order. Display reversal only swaps the drawn ends.
+ggchord_feature_cut_ends <- function(row) {
+  left <- isTRUE(row$.truncated_left)
+  right <- isTRUE(row$.truncated_right)
+  if (identical(as.character(row$strand), "-")) list(head = left, tail = right) else
+    list(head = right, tail = left)
+}
+
 ggchord_feature_intervals <- function(start, end, length, strand,
                                       circular = FALSE, continuous = FALSE,
                                       full_cells = FALSE) {
-  # Most glyphs run from the centre of their first residue to the centre
-  # of their last. A region highlight covers both terminal cells in full.
+  # Interval layers include both terminal cells; centre-only callers may
+  # still request the interval between the two residue centres.
   span <- function(lo, hi) {
     if (full_cells) c(lo - 1, hi) else ggchord_residue_center(c(lo, hi))
   }
@@ -354,7 +362,7 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
     to <- a_end - direction * inset
     cap_length <- direction * min(abs(to - from) / 2,
       along_width * .56 / max(abs(r0), .1))
-    line_width <- max(width * .055, .0015)
+    line_width <- width * .055
     body <- ggchord_shape_block(from, to, r0, line_width)
     start_cap <- ggchord_shape_block(
       from, from + cap_length, r0, width * .48
@@ -365,7 +373,7 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
     return(c(body, start_cap, end_cap))
   }
   if (identical(shape, "arrow_arc")) {
-    line_width <- max(width * .24, .0015)
+    line_width <- width * .24
     if (!draw_head && !draw_start_head)
       return(ggchord_shape_block(a_start, a_end, r0, line_width))
 
@@ -383,6 +391,9 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
     return(ggchord_shape_arrow(a_start, a_end, r0, line_width,
       head_length = head_length, head_width = head_width, short_feature = "shrink"))
   }
+  # A plain block has no directional ends, even on a bidirectional row.
+  if (identical(shape, "block"))
+    return(ggchord_shape_block(a_start, a_end, r0, width))
   if (isTRUE(bidirectional) &&
       isTRUE(draw_head) && isTRUE(draw_start_head)) {
     interval <- if (identical(short_feature, "auto")) {
@@ -399,7 +410,6 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
   }
   switch(
     shape,
-    block = ggchord_shape_block(a_start, a_end, r0, width),
     chevron = ggchord_shape_chevron(a_start, a_end, r0, width),
     if (isTRUE(draw_start_head) && !isTRUE(draw_head)) {
       interval <- if (identical(short_feature, "auto")) {

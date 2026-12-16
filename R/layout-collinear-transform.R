@@ -80,8 +80,14 @@ ggchord_collinear_transform <- function(seqs, lens, orientation, coord,
       any(!is.finite(orientation)) || any(!orientation %in% c(-1, 1))) {
     ggchord_stop("coord_collinear(): sequence lengths and directions must be valid")
   }
-  if (!is.null(coord$collinear_segments)) return(
-    ggchord_segmented_transform(seqs, lens, coord, length_mode))
+  segmented <- NULL
+  if (!is.null(coord$collinear_segments)) {
+    segmented <- ggchord_segmented_transform(seqs, lens, coord, length_mode)
+    if (is.null(coord$collinear_anchor)) return(segmented)
+    if (anyDuplicated(segmented$table$row_index))
+      ggchord_stop("layout_sequences(): anchor cannot align multiple windows sharing a display row")
+    orientation <- segmented$orientation
+  }
   diagnostics <- data.frame(seq_id = seqs, forward_support = 0,
     reverse_support = 0, confidence = NA_real_, status = "manual",
     orientation = unname(orientation), opposing_support = 0,
@@ -103,6 +109,13 @@ ggchord_collinear_transform <- function(seqs, lens, orientation, coord,
     anchor_start = ranges$start, anchor_end = ranges$end,
     anchor_position = ifelse(orientation == 1, anchor, lens - anchor),
     anchor_x = 0, align = align, stringsAsFactors = FALSE)
+  if (!is.null(segmented)) {
+    # One path per row: use ordinary anchor geometry, retaining row identity,
+    # segment diagnostics and the original truncation flags.
+    segmented$table[names(table)] <- table
+    segmented$offset <- offset
+    return(segmented)
+  }
   list(orientation = orientation, offset = offset, table = table,
     diagnostics = diagnostics)
 }

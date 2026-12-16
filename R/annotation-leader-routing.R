@@ -125,12 +125,46 @@ ggchord_annotation_segments <- function(data, scale = c(1, 1)) {
     x1 = data$xend[valid] / scale[1L], y1 = data$yend[valid] / scale[2L]))
 }
 
-ggchord_annotation_backbones <- function(layout, scale = c(1, 1)) {
-  lapply(layout$seq_arcs, function(path) {
-    if (NROW(path) < 2L) return(data.frame())
-    data.frame(x0 = head(path$x, -1L) / scale[1L], y0 = head(path$y, -1L) / scale[2L],
-      x1 = tail(path$x, -1L) / scale[1L], y1 = tail(path$y, -1L) / scale[2L])
-  })
+# A reference centreline is not a drawing. Work from registered paths,
+# after layer selection, offsets, and double/band construction. Keep
+# references and path groups separate: a jump is not a crossing.
+ggchord_annotation_backbones <- function(plot, layout, scale) {
+  paths <- bands <- list()
+  for (layer in plot$layers) {
+    if (!identical(layer$ggchord_type, "seq")) next
+    owner <- layer$ggchord_layer_id
+    d <- layout$layer_geometry[[owner]][["seq"]]
+    if (!NROW(d)) next
+    style <- layer$aes_params
+    alpha_zero <- length(style$alpha) && all(style$alpha %in% 0)
+    stroke <- !(length(style$colour) && all(is.na(style$colour))) &&
+      !(length(style$linetype) && all(style$linetype %in% c(0, "blank")))
+    fill <- !alpha_zero && !(length(style$fill) && all(is.na(style$fill)))
+    for (at in split(seq_len(nrow(d)), d$group)) {
+      if (length(at) < 2L) next
+      band <- identical(d$.component[at[1L]], "band")
+      # GeomPolygon applies alpha to the fill only; a band outline
+      # can still be visible when an ordinary path would be invisible.
+      if (if (band) !stroke && !fill else !stroke || alpha_zero) next
+      id <- as.character(d$seq_id[at[1L]])
+      # A trained zero-alpha or empty colour can remove a mapped path.
+      if (isFALSE(ggchord_ink_visible(layer, id))) next
+      x <- d$x[at]; y <- d$y[at]
+      if (band) {
+        if (fill) bands[[length(bands) + 1L]] <- data.frame(
+          x = x / scale[1L], y = y / scale[2L], source_row = NA_integer_,
+          .label_polygon_owner = paste0("backbone:", owner))
+        x <- c(x, x[1L]); y <- c(y, y[1L])
+      }
+      segments <- data.frame(x0 = head(x, -1L), y0 = head(y, -1L),
+        x1 = tail(x, -1L), y1 = tail(y, -1L))
+      paths[[id]] <- rbind(paths[[id]], segments)
+    }
+  }
+  lines <- lapply(paths, function(d) data.frame(
+    x0 = d$x0 / scale[1L], y0 = d$y0 / scale[2L],
+    x1 = d$x1 / scale[1L], y1 = d$y1 / scale[2L]))
+  list(paths = paths, lines = lines, bands = bands)
 }
 
 ggchord_annotation_polygons <- function(registry, scale) {
@@ -149,8 +183,7 @@ ggchord_annotation_polygons <- function(registry, scale) {
 
 # Routing can break a leader into several segments. A crossing belongs to its
 # source label, so preserve one line type through every bend.
-ggchord_mark_leader_crossings <- function(registry, layout) {
-  paths <- ggchord_annotation_backbones(layout)
+ggchord_mark_leader_crossings <- function(registry, layout, paths) {
   text_boxes <- NULL
   metric <- ggchord_annotation_metric(layout) * 25.4
   for (id in names(registry)) {

@@ -25,8 +25,42 @@ ggchord_ribbon_visible_polygon <- function(path, nq, ns, tip) {
     if (shape$tip == "none") subject, shape$edge1[ne:1L, , drop = FALSE])
 }
 
+# A point formed by averaging an avoided front can lie *inside* the feature.
+# On straight references trim the decorative edges to the first station
+# inside both facing support lines. Keep the stored interval fronts intact.
+ggchord_tip_corridor <- function(a, b, query, subject, from, to, axis) {
+  n <- nrow(a)
+  raised <- function(front) nrow(front) > 2L && diff(range(front[, axis])) > 0
+  if (!(from && raised(query)) && !(to && raised(subject))) return(NULL)
+  cut <- function(front, idx) {
+    if (!raised(front)) return(0)
+    left <- a[idx, axis]
+    right <- b[idx, axis]
+    side <- sign(left[n] + right[n] - left[1L] - right[1L])
+    if (!side) return(0)
+    clearance <- pmin(side * left, side * right) - max(side * front[, axis])
+    unsafe <- which(clearance < 0)
+    if (!length(unsafe)) return(0)
+    k <- tail(unsafe, 1L)
+    if (k == n) return(NA_real_)
+    k - 1L - clearance[k] / (clearance[k + 1L] - clearance[k])
+  }
+  first <- if (from) 1 + cut(query, seq_len(n)) else 1
+  last <- if (to) n - cut(subject, n:1L) else n
+  if (!is.finite(first) || !is.finite(last) || first >= last)
+    ggchord_stop("geom_link_ribbon(): no clear tip corridor; increase row spacing or omit the tip")
+  # Both edge vertices may already touch the safe line. Their midpoint,
+  # not the sampling-density-weighted front mean, is still the right apex.
+  if (first == 1 && last == n) return(list(a = a, b = b))
+  keep <- seq_len(n)
+  at <- c(first, keep[keep > first & keep < last], last)
+  trim <- function(edge) cbind(x = approx(keep, edge[, 1L], xout = at)$y,
+    y = approx(keep, edge[, 2L], xout = at)$y)
+  list(a = trim(a), b = trim(b))
+}
+
 # Keep the projected interval fronts and compute tip decoration separately.
-ggchord_ribbon_trace <- function(data, tip, tip_length, coord, panel, metric) {
+ggchord_ribbon_trace <- function(data, tip, tip_length, coord, panel, metric, front_axis = NULL) {
   if (!all(c("flow_qn", "flow_sn") %in% names(data))) return(NULL)
   nq <- as.integer(data$flow_qn[1L])
   ns <- as.integer(data$flow_sn[1L])
@@ -38,9 +72,16 @@ ggchord_ribbon_trace <- function(data, tip, tip_length, coord, panel, metric) {
   a <- xy[nrow(xy) - seq_len(ne) + 1L, , drop = FALSE]
   b <- xy[nq + seq_len(ne), , drop = FALSE]
   tips <- list()
+  paint <- NULL
   from <- tip %in% c("from", "both") && !identical(data$.arrow_first[1L], FALSE)
   to <- tip %in% c("to", "both") && !identical(data$.arrow_last[1L], FALSE)
   if (from || to) {
+    corridor <- if (!is.null(front_axis))
+      ggchord_tip_corridor(a, b, query, subject, from, to, front_axis)
+    if (!is.null(corridor)) {
+      a <- corridor$a
+      b <- corridor$b
+    }
     center <- (a + b) / 2
     screen <- coord$transform(data.frame(x = center[, 1L], y = center[, 2L]), panel)
     arc <- c(0, cumsum(sqrt((diff(screen$x) * metric[1L])^2 +
@@ -55,9 +96,19 @@ ggchord_ribbon_trace <- function(data, tip, tip_length, coord, panel, metric) {
         numeric(length(samples)))
       a <- resample(a)
       b <- resample(b)
+      # A shoulder subdivides an existing colour interval. Preserve the
+      # original station weights and palette size, including on curved paths.
+      if (length(samples) > length(arc) && all(diff(arc) > 0)) {
+        t <- approx(arc, seq(0, 1, length.out = length(arc)),
+          xout = samples, ties = "ordered")$y
+        if (length(t) == nrow(a) && length(t) == nrow(b) && all(is.finite(t)) &&
+            t[1L] == 0 && t[length(t)] == 1 && all(diff(t) > 0))
+          paint <- list(t = t, count = length(arc))
+      }
       add_tip <- function(front, at, distance, side) {
         cut <- if (side == "from") tail(at, 1L) else at[1L]
-        marker <- colMeans(front)
+        marker <- if (is.null(corridor)) colMeans(front) else
+          center[if (side == "from") 1L else nrow(center), ]
         a[at, ] <<- outer(1 - distance, a[cut, ]) + outer(distance, marker)
         b[at, ] <<- outer(1 - distance, b[cut, ]) + outer(distance, marker)
         tips[[side]] <<- rbind(a[at, , drop = FALSE], b[rev(at), , drop = FALSE])
@@ -74,8 +125,10 @@ ggchord_ribbon_trace <- function(data, tip, tip_length, coord, panel, metric) {
       }
     }
   }
-  list(polygon = rbind(query, b, subject, a[rev(seq_len(nrow(a))), , drop = FALSE]),
+  trace <- list(polygon = rbind(query, b, subject, a[rev(seq_len(nrow(a))), , drop = FALSE]),
     edge1 = a, edge2 = b, tips = tips)
+  if (!is.null(paint)) trace$paint <- paint
+  trace
 }
 
 # A straight approach at both ends gives the same inflected profile to a
@@ -126,18 +179,26 @@ GeomRibbonFlow <- ggproto("GeomRibbonFlow", ggplot2::GeomPolygon,
   default_aes = aes(fill = "grey70", colour = "#53776A", alpha = .6, linewidth = .18,
     linetype = 1, fill_from = NA_character_, fill_to = NA_character_,
     flow_qn = 0, flow_sn = 0),
-  extra_params = c("na.rm", "flow", "tip", "tip_length"),
+  extra_params = c("na.rm", "flow", "tip", "tip_length", ".front_axis"),
   draw_panel = function(data, panel_params, coord, na.rm = FALSE, rule = "evenodd",
-      flow = FALSE, tip = "none", tip_length = 2) {
+      flow = FALSE, tip = "none", tip_length = 2, .front_axis = NULL) {
     if (!flow && tip == "none")
       return(ggplot2::GeomPolygon$draw_panel(data, panel_params, coord, rule = rule))
     groups <- split(data, data$group)
     device_pixels <- if (dev.cur() == 1L) 1e6 else prod(dev.size("px"))
     pixel_budget <- min(8e6, max(2e6, device_pixels * 4)) / max(1, length(groups))
-    metric <- c(convertWidth(unit(1, "npc"), "mm", TRUE),
-      convertHeight(unit(1, "npc"), "mm", TRUE))
+    # During gtable construction the active viewport is normally the full
+    # canvas, not the eventual panel. Use the same metric as geometry export.
+    context <- ggchord_render_context()
+    index <- as.integer(data$PANEL[1L])
+    if (length(context$facet_contexts) && length(index) && !is.na(index))
+      context <- context$facet_contexts[[index]]
+    metric <- context$panel_mm
+    if (length(metric) != 2L || any(!is.finite(metric)) || any(metric <= 0))
+      metric <- c(convertWidth(unit(1, "npc"), "mm", TRUE),
+        convertHeight(unit(1, "npc"), "mm", TRUE))
     grobs <- lapply(groups, function(d) {
-      trace <- ggchord_ribbon_trace(d, tip, tip_length, coord, panel_params, metric)
+      trace <- ggchord_ribbon_trace(d, tip, tip_length, coord, panel_params, metric, .front_axis)
       if (is.null(trace))
         return(ggplot2::GeomPolygon$draw_panel(d, panel_params, coord, rule = rule))
       xy <- trace$polygon
@@ -147,11 +208,11 @@ GeomRibbonFlow <- ggproto("GeomRibbonFlow", ggplot2::GeomPolygon,
       endpoints <- c(d$fill_from[1L], d$fill_to[1L])
       if (anyNA(endpoints)) return(nullGrob())
       opacity <- col2rgb(endpoints, alpha = TRUE)[4L, ] / 255
-      n <- max(2L, nrow(trace$edge1) - 1L)
+      n <- max(2L, (trace$paint$count %||% nrow(trace$edge1)) - 1L)
       colors <- alpha(grDevices::colorRampPalette(endpoints, space = "Lab")(n),
         seq(opacity[1L], opacity[2L], length.out = n))
       fill <- ggchord_ribbon_mesh_fill(trace$edge1, trace$edge2, xy, colors, d$alpha[1L],
-        coord, panel_params, pixel_budget)
+        coord, panel_params, pixel_budget, progress = trace$paint$t)
       border$fill <- NA
       grobTree(fill,
         ggplot2::GeomPolygon$draw_panel(border, panel_params, coord, rule = rule))
@@ -184,6 +245,16 @@ ggchord_ribbon_flow <- function(layer, geometry, layout, plot) {
   layer$mapping$flow_qn <- aes(flow_qn = I(.q_n))$flow_qn
   layer$mapping$flow_sn <- aes(flow_sn = I(.s_n))$flow_sn
   coord <- plot$coordinates
+  if (isTRUE(coord$ggchord_collinear) && !isTRUE(coord$ggchord_sankey) &&
+      !isTRUE(coord$ggchord_radial) && identical(layer$ggchord_params$link_avoid, "smooth") &&
+      identical(layer$ggchord_params$link_branch, "none") &&
+      !identical(layer$ggchord_params$tip, "none")) {
+    frames <- layout$panel_references %||% list(layout)
+    straight <- vapply(frames, function(frame)
+      !isTRUE(frame$curved_backbone) && !anyDuplicated(frame$sequence_reference$y), logical(1))
+    if (all(straight)) layer$geom_params$.front_axis <-
+      if (identical(coord$collinear_seq_axis, "vertical")) 1L else 2L
+  }
   if (ggchord_collinear_row_styles(coord) || isTRUE(coord$ggchord_radial)) {
     inherited <- if (isTRUE(layer$inherit.aes)) names(plot$mapping)
     explicit <- c(names(mapping), names(layer$aes_params), inherited)
@@ -196,7 +267,8 @@ ggchord_ribbon_flow <- function(layer, geometry, layout, plot) {
 
 # Paint the mesh once so translucent strips cannot accumulate edge seams.
 # Geometry/outlines remain the original paths; only the continuous fill is raster.
-ggchord_ribbon_mesh_fill <- function(edge1,edge2,outline,colours,alpha,coord,panel_params,pixel_budget=8e6) {
+ggchord_ribbon_mesh_fill <- function(edge1,edge2,outline,colours,alpha,coord,panel_params,
+    pixel_budget=8e6,progress=NULL) {
   transform <- function(xy) {
     d <- coord$transform(data.frame(x=xy[,1],y=xy[,2]),panel_params)
     cbind(x=d$x,y=d$y)
@@ -217,7 +289,7 @@ ggchord_ribbon_mesh_fill <- function(edge1,edge2,outline,colours,alpha,coord,pan
   # remain. Its colour is the corresponding endpoint, not screen-x colour.
   q<-colMeans(rbind(a[1,],b[1,]));s<-colMeans(rbind(tail(a,1),tail(b,1)))
   values<-outer(yy,xx,function(y,x) as.numeric((x-s[1])^2+(y-s[2])^2 < (x-q[1])^2+(y-q[2])^2))
-  t<-seq(0,1,length.out=nrow(a))
+  t<-progress %||% seq(0,1,length.out=nrow(a))
   trace<-function(p,v) {
     ix<-which(xx>=min(p[,1]) & xx<=max(p[,1]));iy<-which(yy>=min(p[,2]) & yy<=max(p[,2]))
     if(!length(ix)||!length(iy))return()

@@ -141,7 +141,7 @@ ggchord_collinear_ribbons <- function(p, layout) {
       bounds <- ggchord_interval_front(start, end)
       normal_mm <- p$ribbon_normal_mm
       front <- if (isTRUE(p$ribbon_gap_auto)) {
-        gap_mm <- p$ribbon_gap_mm[[id]]
+        gap_mm <- ggchord_endpoint_gap(p$ribbon_gap_mm, id, input$.ggchord_source_row[i] %||% i)
         base <- ggchord_ribbon_base_gap(p$ribbon_clearance, id, direction, normal_mm, gap_mm)
         ggchord_connection_front(bounds, obstacle_index[[id]], direction, p$link_avoid,
           base, normal_mm, ggchord_collinear_scale(id, ref) * normal_mm /
@@ -150,10 +150,10 @@ ggchord_collinear_ribbons <- function(p, layout) {
       } else list(position = bounds, gap = rep(unname(p$ribbonGap[[id]]), 2L))
       x <- ggchord_collinear_x(front$position, id, ref)
       displacement <- p$ribbon_offset[[end_role]][[id]] %||% 0
-      if (isTRUE(p$defer_connection_bend)) displacement <- 0
-      y <- unname(ref$y[id]) + direction * front$gap + displacement * normal_mm
+      y <- unname(ref$y[id]) + direction * front$gap
       xy <- if (isTRUE(p$defer_connection_bend)) cbind(x = x, y = y) else
-        ggchord_bend_front(id, x, y, ref)
+        ggchord_bend_front(id, x, y, ref, displacement, normal_mm,
+          ggchord_units_per_mm(if (isTRUE(p$collinear_vertical)) "y" else "x"))
       list(xy = xy, gap = max(front$gap))
     }
     q_front <- make_front(q, input$start[i], input$end[i], direction_q, "query")
@@ -166,7 +166,8 @@ ggchord_collinear_ribbons <- function(p, layout) {
     edge <- function(index, control_edge) {
       from <- q_xy[index[1L], ]; to <- s_xy[index[2L], ]
       route <- p$ribbon_ctrl_point
-      if (same_row) {
+      # Distinct spokes share only a temporary linear origin, not a row.
+      if (same_row && (!isTRUE(p$collinear_radial) || identical(q, s))) {
         if (identical(route$route, "straight"))
           ggchord_stop("geom_link_ribbon(): a same-row ribbon requires a curved route")
         rise <- abs(to[1L] - from[1L]) * (route$curvature %||% .5)
@@ -227,7 +228,9 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
     layout$seqs, "link_gap", .035)
   offsets <- ggchord_connection_offsets(params, layout$seqs, layout$display_instances,
     layout$complete_display_instances, layout$complete_reference_ids)
-  units <- ggchord_units_per_mm(if (identical(layout$seq_axis, "vertical")) "x" else "y")
+  # Point links are built before the final projection sets seq_axis.
+  vertical <- identical(ref$normal_axis, "x")
+  units <- ggchord_units_per_mm(if (vertical) "x" else "y")
   if (!is.numeric(gaps) || any(!is.finite(gaps))) {
     ggchord_stop("link_gap must contain finite numbers")
   }
@@ -241,11 +244,10 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
       if (is.null(params$link_gap)) gap <- ggchord_collinear_gap_profile(
         pos, id, direction, layout$obstacles, params$link_avoid %||% "none", gap)
       x <- ggchord_collinear_x(ggchord_residue_center(pos), id, ref)
-      displacement <- offsets[[end_role]][[id]] * units
-      if (isTRUE(layout$defer_connection_bend)) displacement <- 0
-      y <- unname(ref$y[id]) + direction * gap + displacement
+      y <- unname(ref$y[id]) + direction * gap
       if (isTRUE(layout$defer_connection_bend)) c(x, y) else
-        ggchord_bend_front(id, x, y, ref)[1L, ]
+        ggchord_bend_front(id, x, y, ref, offsets[[end_role]][[id]], units,
+          ggchord_units_per_mm(if (vertical) "y" else "x"))[1L, ]
     }
     q <- endpoint(q_id, data$pos[i], s_id, "query")
     s <- endpoint(s_id, data$pos2[i], q_id, "subject")
@@ -272,8 +274,8 @@ ggchord_collinear_entity_obstacles <- function(layer, layout, input) {
     return(ggchord_empty_obstacles())
   }
   ref <- layout$sequence_reference
-  stroke_mm <- ggchord_outline_half_mm(layer)
   pieces <- lapply(split(polygons, polygons$group), function(d) {
+    stroke_mm <- ggchord_ink_half_mm(layer, d$source_row[1L])
     row <- input[d$source_row[1L], , drop = FALSE]
     id <- as.character(row$seq_id)
     local_x <- (d$x - unname(ref$x_offset[id] %||% 0)) / ggchord_collinear_scale(id, ref)
@@ -312,6 +314,7 @@ compute_collinear_layout <- function(...) {
   }
   if (isTRUE(p$collinear_right_normal)) y <- -y
   ref <- list(mode = "collinear", lens = lens, orientation = p$orientation,
+    normal_axis = p$feature_normal_axis,
     x_scale = if (identical(p$length_mode, "equal")) setNames(
       p$collinear_transform$table$units_per_bp, seqs) else p$collinear_transform$table$units_per_bp[1L], y = y,
     x_offset = p$collinear_transform$offset %||% setNames(rep(0, n), seqs),

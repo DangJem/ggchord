@@ -81,6 +81,7 @@ ggchord_layout_ribbon_step <- function(
     ribbon_q_n <- ribbon_s_n <- integer(length(valid_idx))
 
     obstacle_index <- ggchord_obstacle_index(ribbon_obstacles, link_avoid)
+    check_gap <- is.list(ribbon_ctrl_point) && isTRUE(ribbon_ctrl_point$check_corner_gap)
     along_units <- vapply(seq_refs, function(ref)
       sum(sqrt(diff(ref$path$x)^2 + diff(ref$path$y)^2)), numeric(1)) / lens
     horizontal_ref <- vapply(seq_refs, function(ref) diff(range(ref$path$y)) < 1e-12,
@@ -164,7 +165,8 @@ ggchord_layout_ribbon_step <- function(
         # Sequence drawing uses outward offsets (up for a horizontal path).
         # The curve mapper uses its left normal, which can point inward.
         side <- if (outward >= 0) direction else -direction
-        gap_mm <- ribbon_gap_mm[[id]] %||% .15
+        gap_mm <- ggchord_endpoint_gap(ribbon_gap_mm, id,
+          ribbon_data$.ggchord_source_row[i] %||% i) %||% .15
         baseline <- ggchord_ribbon_base_gap(ribbon_clearance, id, side,
           ribbon_normal_mm, gap_mm)
         obstacles <- obstacle_index[[id]]
@@ -174,13 +176,18 @@ ggchord_layout_ribbon_step <- function(
         a <- angles(id, front$position)
         gap <- direction * front$gap + offset
         xy <- map_to_curve_many(a, radius + gap, ref)
-        if (any(front$gap > baseline) &&
-            ggchord_front_invalid(xy, map_to_curve_many(a, radius, ref))) {
+        raised <- any(front$gap > baseline)
+        if (raised) base_xy <- map_to_curve_many(a, radius, ref)
+        if (raised && ggchord_front_invalid(xy, base_xy)) {
           # A tightly curved path can fold back when the normal displacement
           # varies. Fall back to an enclosing front for this endpoint alone.
           gap <- rep(direction * max(front$gap) + offset, length(a))
           xy <- map_to_curve_many(a, radius + gap, ref)
           front_fallbacks <<- front_fallbacks + 1L
+        } else if (raised && check_gap && direction > 0 && offset == 0 &&
+                   gap_mm > 1e-8 && id != other) {
+          xy <- ggchord_chord_front_clearance(xy, base_xy, id,
+            ribbon_obstacles, gap_mm, ribbon_normal_mm)
         }
         list(xy = xy, gap = max(abs(gap)))
       }
@@ -350,4 +357,100 @@ ggchord_layout_ribbon_step <- function(
 
   list(ribbon_polys = ribbon_polys, ribbon_use_outline = ribbon_use_outline,
     ribbon_use_linetype = ribbon_use_linetype)
+}
+
+# A disk in unrolled backbone coordinates is smaller at an inward shoulder.
+# Correct only an actual shortfall, with an angular rotation of existing
+# vertices. No endpoint, radius, ribbon control point or gap metadata moves.
+ggchord_chord_front_clearance <- function(xy, base_xy, id, obstacles, gap, mm) {
+  n <- nrow(xy)
+  metric <- ggchord_render_context()$units_per_mm
+  if (length(metric) != 2L || !isTRUE(abs(diff(metric)) < mm*1e-6)) return(xy)
+  if (n < 4L || !NROW(obstacles) || length(obstacles$profile) != nrow(obstacles))
+    return(xy)
+  shapes <- lapply(obstacles$profile, attr, which = "arc_xy", exact = TRUE)
+  if (!all(vapply(shapes, is.matrix, logical(1)))) return(xy)
+  sizes <- vapply(shapes, nrow, integer(1))
+  # Bound the pairwise scratch space; unsupported or ambiguous cases keep
+  # the original front, including all other shoulders on that endpoint.
+  if (any(sizes < 3L) || n * sum(as.double(sizes)) > 200000) return(xy)
+  c0 <- do.call(rbind, shapes) / mm
+  ends <- cumsum(sizes)
+  next_vertex <- seq_len(nrow(c0)) + 1L
+  next_vertex[ends] <- ends - sizes + 1L
+  d0 <- c0[next_vertex, , drop = FALSE]
+  own <- rep(as.character(obstacles$seq_id) == id, sizes)
+  foot <- function(p, a, b) {
+    u <- b - a
+    t <- rowSums((p-a)*u) / pmax(rowSums(u*u), 1e-24)
+    a + u * pmax(0, pmin(1, t))
+  }
+  pad <- min(.004, gap/100)
+  violations <- function(z, repair = FALSE) {
+    bound <- if (repair) gap + pad else gap
+    a <- z[-n, , drop = FALSE]; b <- z[-1L, , drop = FALSE]
+    near <- function(k) {
+      outer(pmin(a[, k], b[, k]) - bound, pmax(c0[, k], d0[, k]), "<=") &
+        outer(pmax(a[, k], b[, k]) + bound, pmin(c0[, k], d0[, k]), ">=")
+    }
+    pair <- which(near(1L) & near(2L), arr.ind = TRUE)
+    if (!nrow(pair)) return(NULL)
+    i <- pair[, 1L]; j <- pair[, 2L]
+    a <- a[i, , drop = FALSE]; b <- b[i, , drop = FALSE]
+    u <- c0[j, , drop = FALSE]; v <- d0[j, , drop = FALSE]
+    if (any(ggchord_segments_cross(a[,1], a[,2], b[,1], b[,2],
+        u[,1], u[,2], v[,1], v[,2], tol = 0))) return(FALSE)
+    # On two disjoint segments a minimum involves at least one vertex.
+    p <- rbind(foot(u, a, b), foot(v, a, b), a, b)
+    q <- rbind(u, v, foot(a, u, v), foot(b, u, v))
+    dist <- matrix(rowSums((p-q)^2), ncol = 4L)
+    at <- seq_along(i) + length(i) * (max.col(-dist, ties.method = "first") - 1L)
+    hit <- which(dist[at] < (gap - 1e-9)^2)
+    if (!length(hit)) return(NULL)
+    # Ignore deficits within the panel's 0.5% metric convergence tolerance.
+    if (!repair || all(dist[at[hit]] >= (.995 * gap)^2) ||
+        any(!own[j[hit]]) || any(dist[at[hit]] < (gap/2)^2)) return(FALSE)
+    # Include both sides of a short corner, not an unrelated clear shoulder.
+    h <- j[hit]
+    local <- c(h, next_vertex[h], match(h, next_vertex))
+    hit <- which(dist[at] < bound^2 & j %in% local)
+    k <- at[hit]
+    list(i = i[hit], edge = q[k, , drop = FALSE],
+      normal = (p[k, , drop = FALSE] - q[k, , drop = FALSE]) / sqrt(dist[k]))
+  }
+  z <- xy / mm
+  bad <- violations(z, TRUE)
+  if (is.null(bad) || identical(bad, FALSE)) return(xy)
+  # Support lines at the closest point constrain both ends of each short
+  # segment. Bound the local nudge and retain angular order, including ties.
+  step <- atan2(z[-n,1]*z[-1L,2] - z[-n,2]*z[-1L,1],
+    rowSums(z[-n, , drop = FALSE] * z[-1L, , drop = FALSE]))
+  t <- c(0, cumsum(abs(step))) * .3
+  spread <- function(x) pmax(cummax(x+t)-t, rev(cummax(rev(x-t)))+t)
+  plus <- minus <- numeric(n)
+  for (i in list(bad$i, bad$i + 1L)) {
+    p <- z[i, , drop = FALSE]
+    distance <- rowSums((p-bad$edge)*bad$normal)
+    speed <- p[,1]*bad$normal[,2] - p[,2]*bad$normal[,1]
+    shift <- pmax(0, gap + pad - distance) / speed
+    if (any(!is.finite(shift))) return(xy)
+    for (k in seq_along(i)) {
+      plus[i[k]] <- max(plus[i[k]], shift[k])
+      minus[i[k]] <- max(minus[i[k]], -shift[k])
+    }
+  }
+  plus <- spread(plus); minus <- spread(minus)
+  if (any(plus > 1e-12 & minus > 1e-12)) return(xy)
+  # Cap each rotation at .05 mm along the original backbone. Keep the
+  # entire endpoint unchanged if a cap prevents complete clearance.
+  radius <- sqrt(max(rowSums(base_xy^2))) / mm
+  if (!is.finite(radius) || radius <= 0 || any(rowSums(z*z) > radius^2)) return(xy)
+  limit <- min(.05, gap/8)/radius
+  turn <- pmin(limit, pmax(-limit, plus - minus))
+  turn[abs(turn) < 1e-12] <- 0
+  if (any(turn[c(1L, n)] != 0)) return(xy)
+  candidate <- xy*cos(turn) + cbind(-xy[,2], xy[,1])*sin(turn)
+  if (!is.null(violations(candidate/mm)) || ggchord_front_invalid(candidate, base_xy))
+    return(xy)
+  candidate
 }

@@ -543,7 +543,8 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
 
 # Each endpoint has a local projection. All other axis decisions, including
 # physical text offsets, come from the same trained scale and guide.
-ggchord_track_axis_geometry <- function(sc, id, seq, style, point, tangent, screen_tangent) {
+ggchord_track_axis_geometry <- function(sc, id, seq, style, point, tangent, screen_tangent,
+                                        width_mm = NULL) {
   guide <- sc$ggchord_track_axis_guide
   breaks <- sc$get_breaks()
   labels <- sc$get_labels(breaks)
@@ -582,6 +583,32 @@ ggchord_track_axis_geometry <- function(sc, id, seq, style, point, tangent, scre
   if (length(labels)) text <- data.frame(x = label_points[, 1], y = label_points[, 2],
     group = -seq_along(fractions) - 1L, source_row = NA_integer_, seq_id = seq,
     track_id = id, label = as.character(labels), .component = "track_axis_text")
+  # Keep the trained positions and ticks. Only automatic labels may be
+  # thinned; give the two ends priority when both fit on the physical band.
+  if (!is.null(width_mm) && length(labels) > 1L && is_waiver(sc$breaks) &&
+      is.null(sc$n.breaks) && is_waiver(sc$labels) && !isTRUE(style$axis_check_overlap)) {
+    distance <- width_mm * fractions
+    spacing <- 2 * ggchord_track_axis_extent(labels, style$axis_text_params,
+      c(-screen_tangent[2L], screen_tangent[1L]))
+    ord <- order(distance)
+    if (is.finite(spacing) && any(diff(distance[ord]) < spacing)) {
+      first <- last <- ord[1L]
+      end <- ord[length(ord)]
+      shown <- seq_along(labels) == first
+      if (distance[end] - distance[first] >= spacing) {
+        shown[end] <- TRUE
+        # Leave a little clearance for glyphs that exceed their measured boxes.
+        spacing <- 1.1 * spacing
+        for (j in ord[-c(1L, length(ord))]) {
+          if (distance[j] - distance[last] >= spacing && distance[end] - distance[j] >= spacing) {
+            shown[j] <- TRUE
+            last <- j
+          }
+        }
+      }
+      text <- text[shown, , drop = FALSE]
+    }
+  }
   guide_title <- if (is.null(guide)) waiver() else guide$params$title
   title <- if (!is_waiver(guide_title)) guide_title else
     if (is_waiver(sc$name)) id else as.character(sc$name)
@@ -649,7 +676,7 @@ ggchord_track_axes <- function(layout, registry, plot) {
         tangent <- matrix(c(-normal[2L], normal[1L]) * if (first) 1 else -1, nrow = 1L)
         screen <- ggchord_track_metric_vector(tangent, seq, layout)
         out <- ggchord_track_axis_geometry(sc, id, seq, style, point,
-          tangent * ggchord_track_units(screen, layout), screen[1L, ])
+          tangent * ggchord_track_units(screen, layout), screen[1L, ], width_mm = band$width_mm)
         # Separate groups prevent a path joining the axes at opposite ends.
         out$group <- length(axes) + 1L
         axes[[length(axes) + 1L]] <- out

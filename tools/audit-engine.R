@@ -1,7 +1,8 @@
 # Rebuild v0.16.3 structural evidence, not runtime/release validation.
 pkgload::load_all(quiet=TRUE)
 ns <- asNamespace('ggchord')
-outdir <- 'design-roadmap/audit-generated'
+source("tools/local-cache.R", local = TRUE)
+outdir <- ggchord_audit_dir("api-inventory")
 revision <- system2('git',c('rev-parse','HEAD'),stdout=TRUE)
 files <- sort(list.files('R',pattern='\\.R$',full.names=TRUE))
 parsed <- lapply(files,parse,keep.source=TRUE)

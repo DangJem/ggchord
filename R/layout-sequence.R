@@ -331,6 +331,8 @@ ggchord_auto_row_gap <- function(plot) {
     # Most of this axis is needed for the lengths of the stacked sequences.
     gap <- ggchord_auto_spacing_mm(plot, axis, rows - 1L, .065, .30, clearance = 4)
   } else {
+    fitted <- ggchord_render_context()$bent_row_gap
+    if (!is.null(fitted) && all(ids %in% names(fitted))) return(fitted[ids])
     segments <- plot$coordinates$collinear_segments
     rows <- if (is.null(segments)) length(ids) else
       length(unique(segments$row_id[segments$seq_id %in% ids]))

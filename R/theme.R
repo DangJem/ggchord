@@ -260,7 +260,16 @@ ggchord_make_theme <- function(base_size, base_family, variant) {
     legend.key.spacing.y = unit(1.5, "mm"))
   if (plasmid) out <- out + theme(ggchord.axis.minor.ticks.length = unit(.8, "mm"), plot.margin = margin(6, 6, 6, 6))
   if (publication) out <- out + theme(plot.margin = margin(4, 4, 4, 4, unit = "mm"))
-  attr(out, "ggchord.explicit_theme") <- list()
+  if (dark) {
+    # Leave native ink inherited (black), distinct from a user's explicit
+    # black. Only ggchord marks on this panel use the lighter fallback.
+    S7::prop(out$geom, "ink") <- NULL
+    attr(out, "ggchord.domain_ink") <- list(colour = fg, background = bg)
+  }
+  # Keep the preset size in private metadata, never on the numeric
+  # aesthetic that ggplot2 also passes through to native layers.
+  attr(out, "ggchord.explicit_theme") <- structure(list(),
+    ggchord.base_fontsize = out$geom$fontsize)
   out
 }
 
@@ -290,7 +299,7 @@ ggchord_unit_inches <- function(x) {
   value <- as.numeric(x)
   switch(unitType(x), inches = value, cm = value / 2.54,
     mm = value / 25.4, points = value / 72.27,
-    bigpts = value / 72, picas = value / 6,
+    bigpts = value / 72, picas = value * 12 / 72.27,
     ggchord_stop("ggchord axis units must be absolute physical units"))
 }
 

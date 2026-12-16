@@ -204,17 +204,18 @@ ggchord_project_sankey_layout <- function(layout, plot) {
       layout$complete_display_instances, layout$complete_reference_ids)
     front <- function(id, bounds, samples, end_role) {
       direction <- facing[[id]]
+      endpoint_gap <- ggchord_endpoint_gap(ribbon_gap_mm, id, i)
       base <- if (is.null(configured_gap))
         ggchord_ribbon_base_gap(layout$ribbon_clearance, id, direction, normal_mm,
-          ribbon_gap_mm[[id]]) else
+          endpoint_gap) else
         gaps_by_id[[id]]
-      gap_mm <- if (component == "ribbon") ribbon_gap_mm[[id]] else .30
+      gap_mm <- if (component == "ribbon") endpoint_gap else .30
       profile <- ggchord_connection_front(bounds, obstacles[[id]], direction, avoid,
         base, normal_mm, ggchord_collinear_scale(id, ref) * normal_mm / along_mm,
         n = samples, gap_mm = gap_mm, strength = params$avoid_strength %||% .5)
-      displacement <- offsets[[end_role]][[id]] * normal_mm
       xy <- ggchord_bend_front(id, ggchord_collinear_x(profile$position, id, ref),
-        unname(ref$y[id]) + direction * profile$gap + displacement, ref)
+        unname(ref$y[id]) + direction * profile$gap, ref,
+        offsets[[end_role]][[id]], normal_mm, along_mm)
       ggchord_sankey_points(xy[, 1L], xy[, 2L], id, frames)
     }
     pieces <- list()

@@ -504,6 +504,15 @@ ggchord_render_zoom <- function(layer, panels) {
           detail_edge <- detail_edge[rev(seq_len(nrow(detail_edge))), , drop = FALSE]
       }
       xy <- ggchord_fusion_path(source_edge, detail_edge, curvature = 0)
+      # Signed polygon area can cancel on a twisted interval. Diagnose only
+      # a truly collinear decoration, without moving the source or its detail.
+      delta <- sweep(xy, 2L, xy[1L, ], "-")
+      span <- delta[which.max(rowSums(delta^2)), ]
+      if (all(abs(delta[, 1L] * span[2L] - delta[, 2L] * span[1L]) <=
+          64 * .Machine$double.eps * max(1, sum(span^2))))
+        warning("Fusion Magnify '", layer$id, "' row ", i,
+          ": interval connector has zero area; place panels across the reference ",
+          "(stack horizontal sequences) or use connector = 'border'.", call. = FALSE)
       path <- data.frame(x = xy[, 1L], y = xy[, 2L], layer_id = layer$id,
         source_row = i, component_type = "decoration", composition_id = "", units = "mm")
       grob <- polygonGrob(path$x, path$y, default.units = "mm", gp = outline)

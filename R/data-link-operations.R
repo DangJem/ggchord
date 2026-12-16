@@ -2,16 +2,26 @@ ggchord_link_orientation <- function(data, caller = "link") {
   n <- nrow(data)
   q <- as.character(data[["strand"]] %||% rep(".", n))
   s <- as.character(data[["strand2"]] %||% rep(".", n))
-  explicit <- as.character(data[["direction"]] %||% data[["relative_strand"]] %||% rep(NA_character_, n))
   known <- q %in% c("+", "-") & s %in% c("+", "-")
-  orientation <- ifelse(known, ifelse(q == s, "same", "opposite"), "unknown")
-  declared <- unname(c(same = "same", forward = "same", "+" = "same", "1" = "same",
-    reverse = "opposite", opposite = "opposite", "-" = "opposite", "-1" = "opposite")[explicit])
-  invalid <- !is.na(explicit) & !explicit %in% c("", ".", "?", "*", "0", "unknown") & is.na(declared)
-  if (any(invalid)) ggchord_stop(caller, ": invalid relative direction")
-  if (any(known & !is.na(declared) & orientation != declared))
-    ggchord_stop(caller, ": relative direction conflicts with strand/strand2")
-  orientation[!is.na(declared)] <- declared[!is.na(declared)]
+  orientation <- if (!n) character() else ifelse(known, ifelse(q == s, "same", "opposite"), "unknown")
+  # Unknown codes supply no evidence. Check all declarations before the
+  # existing orientation_known mask, not just the first available column.
+  for (field in intersect(c("direction", "relative_strand"), names(data))) {
+    value <- data[[field]]
+    if (!is.atomic(value) || !is.null(dim(value)) || length(value) != n)
+      ggchord_stop(caller, ": ", field, " must be a vector with one value per row")
+    explicit <- as.character(value)
+    declared <- unname(c(same = "same", forward = "same", "+" = "same", "1" = "same",
+      reverse = "opposite", opposite = "opposite", "-" = "opposite", "-1" = "opposite")[explicit])
+    invalid <- !is.na(explicit) & !explicit %in% c("", ".", "?", "*", "0", "unknown") & is.na(declared)
+    if (any(invalid)) ggchord_stop(caller, ": invalid relative direction")
+    conflict <- !is.na(declared) & orientation != "unknown" & orientation != declared
+    if (any(known & conflict))
+      ggchord_stop(caller, ": relative direction conflicts with strand/strand2")
+    if (any(conflict))
+      ggchord_stop(caller, ": direction conflicts with relative_strand", ggchord_input_rows(conflict))
+    orientation[!is.na(declared)] <- declared[!is.na(declared)]
+  }
   known_orientation <- data[["orientation_known"]]
   if (!is.null(known_orientation)) {
     if (!is.logical(known_orientation)) ggchord_stop(caller, ": orientation_known must be logical")
@@ -43,15 +53,61 @@ ggchord_link_pair_group <- function(data, orientation, group = NULL) {
   if (any(lengths(a) != nrow(data))) ggchord_stop("link grouping: groups must align with rows")
   # Length prefixing keeps user-supplied IDs and missing group keys distinct.
   keys <- lapply(a, function(x) {
+    # Display labels can collapse distinct doubles or sub-second instants.
+    # Encode exact equivalence within the column before composing the tuple.
+    if (is.double(x) && (!is.object(x) || identical(class(x), "Date") ||
+        identical(class(x), c("POSIXct", "POSIXt")))) {
+      values <- unclass(x)
+      x <- match(values, values)
+    }
     x <- as.character(x)
     ifelse(is.na(x), "-1:", paste0(nchar(x, type = "bytes"), ":", x))
   })
   do.call(paste0, keys)
 }
 
+# Compute floor(((start - 1) + (end - 1)) * bins / (2 * size))
+# when the direct numerator may exceed binary64's exact integer range.
+# At each binary digit of bins, keep (quotient, remainder) for each
+# endpoint separately. Comparing before addition keeps every selected
+# remainder below size without ever rounding a large absolute midpoint.
+ggchord_large_link_cells <- function(first, last, size, bins) {
+  x <- c(first, last) - 1
+  scale <- c(size, size)
+  bits <- logical()
+  while (bins > 0) {
+    half <- floor(bins / 2)
+    bits <- c(bins != 2 * half, bits)
+    bins <- half
+  }
+  q <- r <- numeric(length(x))
+  for (bit in bits) {
+    gap <- scale - r
+    carry <- r >= gap
+    r <- ifelse(carry, r - gap, r + r)
+    q <- 2 * q + carry
+    if (bit) {
+      gap <- scale - x
+      carry <- r >= gap
+      r <- ifelse(carry, r - gap, r + x)
+      q <- q + carry
+    }
+  }
+  # Average the two quotients without adding them at full magnitude.
+  # Their odd parts plus a carry from both residues may add one cell.
+  i <- seq_along(first)
+  j <- i + length(first)
+  half <- floor(q / 2)
+  odd <- q - 2 * half
+  carry <- r[i] >= size - r[j]
+  half[i] + half[j] + (odd[i] + odd[j] + carry >= 2)
+}
+
 ggchord_link_bins <- function(data, sequences, bins, weight = NULL, group = NULL,
                               caller = "link bins") {
   bins <- ggchord_link_axis_pair(bins, caller, "bins", positive_integer = TRUE)
+  if (any(bins > 2^53 - 1))
+    ggchord_stop(caller, ": bins must be positive exact integers no greater than 2^53 - 1")
   weight <- weight %||% rep(1, nrow(data))
   if (!is.numeric(weight) || length(weight) != nrow(data) || any(!is.finite(weight) | weight < 0))
     ggchord_stop(caller, ": weight must provide a finite nonnegative number per record")
@@ -64,9 +120,24 @@ ggchord_link_bins <- function(data, sequences, bins, weight = NULL, group = NULL
     ids <- data[[ggchord_endpoint_field(side, "seq_id")]]
     source <- match(ids, sequences$seq_id)
     length <- sequences$length[source]
-    midpoint <- (data[[ggchord_endpoint_field(side, "start")]] + data[[ggchord_endpoint_field(side, "end")]]) / 2
+    # Promote before addition: two valid integer coordinates can overflow.
+    first <- as.double(data[[ggchord_endpoint_field(side, "start")]])
+    last <- as.double(data[[ggchord_endpoint_field(side, "end")]])
+    midpoint <- (first + last) / 2
     bin_span <- length / bins[[side]]
-    index <- pmin(bins[[side]], floor((midpoint - 1) / bin_span) + 1)
+    # For integer endpoints with exact half-steps, avoid dividing by a
+    # rounded cell width. Use quotient/remainder arithmetic only when needed.
+    numerator <- (midpoint - 1) * 2 * bins[[side]]
+    denominator <- 2 * length
+    exact <- is.finite(numerator) & numerator < 2^53 & midpoint < 2^52
+    cell <- floor(numerator / denominator)
+    # A floating quotient rounded up to an integer must still satisfy k*d <= n.
+    cell <- cell - (cell * denominator > numerator)
+    if (any(!exact)) {
+      cell[!exact] <- ggchord_large_link_cells(first[!exact], last[!exact],
+        length[!exact], bins[[side]])
+    }
+    index <- pmin(bins[[side]], cell + 1)
     list(index = index, span = bin_span, unit = sequences$seq_unit[source])
   }
   q <- axis_bins("q")
@@ -74,7 +145,9 @@ ggchord_link_bins <- function(data, sequences, bins, weight = NULL, group = NULL
   pair <- ggchord_link_pair_group(data, direction, group)
   data.frame(qbin = q$index, sbin = s$index, area = q$span * s$span,
     q_unit = q$unit, s_unit = s$unit, weight = weight, direction = direction,
-    pair_group = pair, bin_group = if (nrow(data)) paste(pair, q$index, s$index, sep = "/") else character())
+    # Formatting a large index with default display precision can merge adjacent cells.
+    pair_group = pair, bin_group = if (nrow(data))
+      paste(pair, sprintf("%.0f", q$index), sprintf("%.0f", s$index), sep = "/") else character())
 }
 
 ggchord_link_source_members <- function(data) {
@@ -96,6 +169,9 @@ ggchord_link_identified_counts <- function(data) {
   vapply(seq_len(nrow(data)), function(i) {
     known <- locations[[i]]
     if (is.data.frame(known)) return(length(ggchord_link_member_entries(known$member)))
+    # A local row number is not a global identity. Preserve the multiplicity
+    # of anonymous observations through a second aggregation.
+    if (is.atomic(members[[i]])) return(sum(!is.na(members[[i]])))
     length(unique(ggchord_link_member_entries(members[[i]])))
   }, integer(1))
 }
@@ -124,11 +200,33 @@ ggchord_link_member_locations <- function(data, members, groups) {
     "source_block", "source_segment"), names(data))
   existing <- data[["source_member_locations"]]
   if (is.null(existing) && (!length(fields) || all(lengths(groups) <= 1L))) return(NULL)
+  # A nullable metadata column can be added while combining input tables.
+  # Its presence alone cannot turn a local row number into a shared address.
+  distinct_locations <- function(records) {
+    duplicate <- duplicated(records)
+    if (!any(duplicate)) return(records)
+    anonymous <- duplicate
+    for (field in setdiff(names(records), "member")) {
+      value <- records[[field]]
+      if (!is.atomic(value) || !is.null(dim(value))) return(unique(records))
+      empty <- is.na(value)
+      if (is.character(value) || is.factor(value))
+        empty <- empty | !nzchar(trimws(as.character(value)))
+      anonymous <- anonymous & empty
+    }
+    # Keep the existing policy for structured members and explicit addresses.
+    if (any(anonymous) && "member" %in% names(records)) {
+      local <- records[["member"]][anonymous]
+      duplicate[anonymous] <- !vapply(local, function(x)
+        is.numeric(x) && length(x) == 1L && is.finite(x), logical(1))
+    }
+    records[!duplicate, , drop = FALSE]
+  }
   if (is.null(existing) && all(lengths(members) == 1L)) {
     records <- data[fields]
     records$member <- I(as.list(members))
     return(lapply(groups, function(i) {
-      if (length(i) > 1L) unique(records[i, , drop = FALSE])
+      if (length(i) > 1L) distinct_locations(records[i, , drop = FALSE])
     }))
   }
   source <- function(i) {
@@ -141,7 +239,7 @@ ggchord_link_member_locations <- function(data, members, groups) {
   }
   lapply(groups, function(i) {
     if (length(i) == 1L) return(existing[[i]])
-    unique(ggchord_rbind_fill(lapply(i, source)))
+    distinct_locations(ggchord_rbind_fill(lapply(i, source)))
   })
 }
 
@@ -153,14 +251,29 @@ ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
   summary <- ggchord_link_is_summary(data, counts)
   locations <- ggchord_link_member_locations(data, member, groups)
   n <- lengths(groups)
+  bounds <- list(start = min, end = max, start2 = min, end2 = max)
+  coordinates <- names(bounds)
+  geometry <- c("seq_id", "seq_id2", coordinates, "strand", "strand2", "direction",
+    "relative_strand", "orientation_known", "seq_unit")
+  original <- setdiff(names(data), c(geometry, "source_members", "source_member_locations",
+    "n_members", "sum_weight", "is_summary"))
+  for (column in original) {
+    x <- data[[column]]
+    if (!is.null(dim(x)) && !(is.matrix(x) && is.atomic(x) && !is.raw(x)))
+      ggchord_stop("link summary: unsupported metadata shape in ", column,
+        "; supply an atomic matrix that supports missing values or a list column")
+  }
   result <- data[vapply(groups, `[`, integer(1), 1L), , drop = FALSE]
   if (!is.null(locations)) result$source_member_locations <- I(locations)
   result$source_members <- I(lapply(seq_along(groups), function(j) {
     i <- groups[[j]]
     if (length(i) == 1L) return(member[[i]])
+    # Complete source locations have already been deduplicated. Bare row
+    # numbers can restart in every independently converted input table.
     entries <- if (!is.null(locations)) ggchord_link_member_entries(locations[[j]]$member) else
-      unique(do.call(c, lapply(member[i], ggchord_link_member_entries)))
-    if (all(vapply(entries, is.atomic, logical(1)))) unlist(entries, use.names = FALSE) else entries
+      do.call(c, lapply(member[i], ggchord_link_member_entries))
+    if (all(vapply(entries, is.atomic, logical(1)))) return(unlist(entries, use.names = FALSE))
+    if (is.null(locations)) unique(entries) else entries
   }))
   # Distinct input rows still count when they have no known member IDs.
   # An earlier aggregate may also declare more observations than it identifies.
@@ -176,20 +289,43 @@ ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
   if (!is.null(weight)) result$sum_weight <- vapply(groups, function(i) sum(weight[i]), numeric(1))
   # Intervals on both references are stored in ascending source coordinates,
   # even when the link runs in the opposite direction.
-  bounds <- list(start = min, end = max, start2 = min, end2 = max)
-  coordinates <- names(bounds)
   for (column in coordinates) {
     bound <- bounds[[column]]
     result[[column]] <- vapply(groups, function(i) bound(data[[column]][i]), numeric(1))
   }
-  geometry <- c("seq_id", "seq_id2", coordinates, "strand", "strand2", "direction", "orientation_known",
-    "seq_unit")
-  original <- setdiff(names(data), c(geometry, "source_members", "source_member_locations",
-    "n_members", "sum_weight", "is_summary"))
   provenance <- grepl("^(\\.source|source_)", original)
   per_record <- original %in% c("alignment_length", "link_id", "identity_pct", "segments", "segments2")
+  # A grouped NA must not hide invalid evidence. Only plain scalar columns
+  # satisfying the link roles throughout can use the consistent-value path.
+  scalar_role <- function(field, value) {
+    if (!field %in% c("identity_pct", "alignment_length", ".source_row") ||
+        !typeof(value) %in% c("integer", "double") || is.object(value) ||
+        length(setdiff(names(attributes(value)), "names")) || any(is.nan(value)))
+      return(FALSE)
+    # Match the percentage and source-row bounds in data-validation.R.
+    switch(field,
+      alignment_length = !any(ggchord_alignment_invalid_length(value)),
+      identity_pct = all(is.na(value) | (value >= 0 & value <= 100)),
+      .source_row = all(is.na(value) |
+        (is.finite(value) & value >= 1 & value == floor(value))))
+  }
   for (column in original) {
-    if (extra_columns == "list") {
+    x <- data[[column]]
+    if (is.matrix(x)) {
+      # A matrix stores one complete observation per row, not per element.
+      if (extra_columns == "list") {
+        result[[column]] <- I(lapply(groups, function(i) x[i, , drop = FALSE]))
+      } else {
+        for (j in which(n > 1L)) {
+          entries <- groups[[j]]
+          first <- unname(x[entries[1L], , drop = FALSE])
+          different <- !all(vapply(entries, function(i)
+            identical(unname(x[i, , drop = FALSE]), first), logical(1)))
+          if (different || column %in% original[provenance | per_record])
+            result[[column]][j, ] <- NA
+        }
+      }
+    } else if (extra_columns == "list" && !scalar_role(column, x)) {
       result[[column]] <- I(lapply(groups, function(i) data[[column]][i]))
     } else {
       for (j in which(n > 1L)) {
@@ -227,7 +363,22 @@ ggchord_bundle_binned_links <- function(data, grid, min_bundle, input = data) {
     if (length(idx) < min_bundle || grid$direction[idx[1L]] == "unknown") as.list(idx) else list(idx)
   }), recursive = FALSE)
   groups <- groups[order(vapply(groups, min, integer(1)))]
-  ggchord_summarize_link_groups(data, groups, grid$weight, input = input)
+  out <- ggchord_summarize_link_groups(data, groups, grid$weight, input = input)
+  combined <- lengths(groups) > 1L
+  if (!any(combined)) return(out)
+  for (field in intersect(c("qspan", "sspan"), names(data))) {
+    value <- data[[field]]
+    if (!typeof(value) %in% c("integer", "double") || is.object(value) ||
+        length(setdiff(names(attributes(value)), "names"))) next
+    # Equal input spans are not the width of the new envelope. Do not
+    # replace malformed evidence with apparent missing measurements.
+    clear <- combined
+    invalid <- ggchord_alignment_invalid_length(value)
+    if (any(invalid))
+      clear <- clear & !vapply(groups, function(i) any(invalid[i]), logical(1))
+    if (any(clear)) out[[field]][clear] <- ggchord_typed_na(value)
+  }
+  out
 }
 
 #' Aggregate interval links in a complete-reference grid
@@ -238,6 +389,14 @@ ggchord_bundle_binned_links <- function(data, grid, min_bundle, input = data) {
 #' @param weight A nonnegative numeric weight column, or NULL for unit weights.
 #' @param group_by Optional extra grouping columns.
 #' @return A link table with source members and a data report.
+#'   If present, plain numeric `qspan` and `sspan` are input spans,
+#'   not widths of a new envelope. Combining multiple input rows sets
+#'   these columns to typed `NA` for valid spans (positive exact counts
+#'   or `NA`), even when equal. Single input rows keep their values.
+#'   For original input rows in output group `j`, use
+#'   `m <- data_report(result)$metadata` and
+#'   `m$source_records[m$grouped_rows[[j]], , drop = FALSE]` before
+#'   reordering the result.
 #' @export
 #' @examples
 #' seqs <- data.frame(
@@ -411,6 +570,20 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
 #' @param max_pident_difference Optional maximum source identity difference.
 #' @param group_by Additional grouping columns.
 #' @param extra_columns Keep consistent values or a list of source values.
+#'   Direction columns are structural, not extra columns. If present,
+#'   `direction` and `relative_strand` keep their input form from the first
+#'   row of each group, even when equivalent codes differ.
+#'   In either mode, standard numeric `identity_pct`, `alignment_length`
+#'   and `.source_row` columns keep their type. A group of one input row
+#'   keeps its values; a group of multiple rows gets typed `NA` values in
+#'   these columns. This exception to list output applies only to plain
+#'   integer or double vectors with valid values or ordinary `NA` throughout.
+#'   Invalid input is not repaired by this option.
+#'   A requested weighted mean is reported separately in `summary_pident`.
+#'   For input records of the original output group `j`, use
+#'   `m <- data_report(result)$metadata` and
+#'   `m$source_records[m$grouped_rows[[j]], , drop = FALSE]`.
+#'   These indices describe the operation, not a later ordering of the rows.
 #' @param identity_summary Optionally report a length-weighted source mean.
 #' @return A table with envelope spans, source members, and summary indicators.
 #'   `n_members` counts the original observations. A previously merged
@@ -439,6 +612,8 @@ merge_ggchord_links <- function(data, max_gap = 0, max_pident_difference = NULL,
 
   caller <- "merge_ggchord_links()"
   max_gap <- ggchord_link_axis_pair(max_gap, caller, "max_gap")
+  # Promote both gaps before adding them to integer endpoints on either axis.
+  storage.mode(max_gap) <- "double"
   identity_summary <- ggchord_match_arg(identity_summary, c("none", "weighted_mean"))
   extra_columns <- ggchord_match_arg(extra_columns, c("consistent", "list"))
   grouping <- ggchord_link_group_columns(data, group_by, caller)

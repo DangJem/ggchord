@@ -678,6 +678,10 @@ ggchord_scope_layer <- function(layer, aliases, plot_mapping) {
       geom$draw_layer(ggchord_alias_aes(data, inverse), params, layout, coord)
     },
     draw_key = function(data, params, size) {
+      # ggplot2 applies override.aes after scale training, under public names.
+      # A key must expose each channel only once, with the override winning.
+      replaced <- intersect(names(aliases), names(data))
+      data[intersect(unname(aliases[replaced]), names(data))] <- NULL
       geom$draw_key(ggchord_alias_aes(data, inverse), params, size)
     })
   copy

@@ -17,6 +17,7 @@ feature_geom_defaults$linewidth <- .25
 feature_geom_defaults$shape <- NA_character_
 feature_geom_defaults$feature_shape <- "arrow"
 feature_geom_defaults$.panel_shape <- NA_character_
+feature_geom_defaults$.component <- "polygon"
 feature_geom_defaults$.shape_spec <- NA_character_
 feature_geom_defaults$.shape_part <- NA_character_
 feature_geom_defaults$.shape_paint <- NA_character_
@@ -263,7 +264,12 @@ ggchord_run_source_stat <- function(data, specification, roles, caller, facet, l
   compute <- function(part) {
     if (!nrow(part)) return(part)
     axes <- list(x = scale_x_continuous(), y = scale_y_continuous())
-    for (axis in intersect(c("x", "y"), names(part))) axes[[axis]]$train(part[[axis]])
+    for (axis in intersect(c("x", "y"), names(part))) {
+      value <- part[[axis]]
+      if (is.character(value) || is.factor(value) || is.logical(value))
+        axes[[axis]] <- if (axis == "x") ggplot2::scale_x_discrete() else ggplot2::scale_y_discrete()
+      axes[[axis]]$train(value)
+    }
     computed <- do.call(stat$compute_panel, c(list(data = part, scales = axes),
       params[intersect(names(params), param_names)]))
     if (!is.data.frame(computed)) ggchord_stop(caller, ": Stat must return a data frame")
@@ -324,7 +330,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
     data = data.frame(x = numeric(), y = numeric(), group = integer()),
     mapping = aes(x = x, y = y, group = group, .panel_shape = I(feature_shape),
       .shape_spec = I(.shape_spec), .shape_part = I(.shape_part),
-      .shape_paint = I(.shape_paint)),
+      .shape_paint = I(.shape_paint), .component = I(.component)),
     stat = "identity", geom = feature_geom, position = "identity",
     show.legend = show.legend, inherit.aes = inherit.aes, check.param = FALSE,
     params = c(list(na.rm = na.rm,

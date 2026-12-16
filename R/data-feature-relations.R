@@ -14,8 +14,12 @@ ggchord_relation_features <- function(data, caller) {
       ggchord_stop(caller, ': feature_data ', key, ' must contain exact positive source coordinates')
   }
   if (any(data$end < data$start)) ggchord_stop(caller, ': feature_data needs ascending 1-based-inclusive intervals')
-  if ('segments' %in% names(data) && any(lengths(data$segments) > 0L))
-    ggchord_stop(caller, ': segmented features need an explicit contiguous anchor table; bounding spans would fill gaps')
+  if ('segments' %in% names(data)) {
+    # A valid zero-row table has columns but no parts. Keep the parent anchor.
+    if (any(vapply(data$segments, NROW, integer(1)) > 0L))
+      ggchord_stop(caller, ': segmented features need an explicit contiguous anchor table; bounding spans would fill gaps')
+    ggchord_validate_feature_segments(data, caller)
+  }
   if ('strand' %in% names(data) &&
       (!is.character(data$strand) || anyNA(data$strand) || any(!data$strand %in% c('+', '-', '.'))))
     ggchord_stop(caller, ': feature_data strand must be +, - or .')

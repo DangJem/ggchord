@@ -95,6 +95,8 @@ python3 tools/check-documentation.py
 
 To serve `.site/` for local reading, run `python3 -m http.server 8765 --directory .site --bind 127.0.0.1` and visit `http://127.0.0.1:8765/`. Maintainers verify the generated files and links statically.
 
+Build staging, reusable render intermediates, diagnostics and temporary worker files use the [local development cache](../tools/LOCAL-STORAGE.md#开发缓存). On macOS it defaults to `~/Library/Caches/ggchord/`. Run `python3 tools/local_paths.py` to display the cache location. An absolute `GGCHORD_CACHE_DIR` can select another local directory outside the checkout. Keep that setting consistent when building and running `tools/site_cache.py --verify-and-publish`.
+
 Both editions use the same images for the four groups of homepage previews. The case scripts under `website/examples/` supply the linked full figures. The homepage previews use the same cases and are regenerated with `Rscript tools/render-site-flagships.R`. For changes to a figure in the website, package README or offline tutorial, keep a record of the input data, filtering rules, plotting code and image source. [Artwork, third-party assets and licenses](ASSET-SOURCES.md)
 
 ## CI and deployment

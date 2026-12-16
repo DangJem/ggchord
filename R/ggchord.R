@@ -289,6 +289,14 @@ ggchord_add <- function(e1, e2) {
   }
   if (inherits(e2, "theme")) {
     incoming <- attr(e2, "ggchord.explicit_theme") %||% as.list(e2)
+    # A precomposed theme retains its preset metadata. Only a changed
+    # fontsize is distinguishable from an untouched inherited default.
+    preset <- attr(incoming, "ggchord.base_fontsize")
+    if (!is.null(preset) && inherits(e2$geom, "ggplot2::element_geom") &&
+        !is.null(e2$geom$fontsize) && !identical(e2$geom$fontsize, preset)) {
+      incoming$geom <- ggplot2::element_geom()
+      incoming$geom$fontsize <- e2$geom$fontsize
+    }
     p$ggchord$theme_explicit <- ggchord_merge_theme_constraints(
       e1$ggchord$theme_explicit %||% list(), incoming, isTRUE(attr(e2, "complete")))
     p$ggchord$native_theme <- if (is.null(e1$ggchord$native_theme)) e2 else e1$ggchord$native_theme + e2

@@ -887,7 +887,7 @@ ggchord_expand_feature_segments <- function(data) {
         data$start[i] > data$end[i]) {
       row <- data[i, , drop = FALSE]
       row$.biological_source_row <- i
-      visible <- segments[segments$segment_type != "gap", , drop = FALSE]
+      visible <- segments[!segments$segment_type %in% "gap", , drop = FALSE]
       if (!nrow(visible)) next
       runs <- lapply(seq_len(nrow(visible)), function(j) {
         segment <- visible[j, , drop = FALSE]
@@ -916,7 +916,7 @@ ggchord_expand_feature_segments <- function(data) {
     segments$.hi <- pmax(segments$start, segments$end)
     segments <- segments[order(segments$.lo, segments$.hi,
       segments$segment_index), , drop = FALSE]
-    standard <- segments$segment_type != "gap"
+    standard <- !segments$segment_type %in% "gap"
     if (!any(standard)) next
 
     # A segmented database record describes one biological feature. Adjacent
@@ -1024,10 +1024,16 @@ ggchord_expand_feature_render_runs <- function(data, lengths = NULL,
   for (i in seq_len(nrow(data))) {
     runs <- data$.feature_runs[[i]]
     if (!is.data.frame(runs) || !nrow(runs)) {
-      rows[[length(rows) + 1L]] <- data[i, , drop = FALSE]
+      # Set the ordinary row's defaults before binding it with explicit runs.
+      # Otherwise fill columns become NA, which isTRUE() treats as a veto.
+      row <- data[i, , drop = FALSE]
+      row$.feature_draw_head <- row$.feature_draw_head %||% TRUE
+      row$.feature_draw_start_head <- row$.feature_draw_start_head %||%
+        identical(as.character(row$.feature_biological_strand %||% row$strand), "+/-")
+      rows[[length(rows) + 1L]] <- row
       next
     }
-    if (isTRUE(circular) && nrow(runs) > 1L) {
+    if (isTRUE(circular) && nrow(runs) > 1L && !isFALSE(data$.window_complete_circle[i])) {
       id <- as.character(data$seq_id[i])
       length <- unname(lengths[id])
       segments <- data$segments[[i]]
@@ -1044,6 +1050,10 @@ ggchord_expand_feature_render_runs <- function(data, lengths = NULL,
       row$start <- runs$start[j]
       row$end <- runs$end[j]
       row$.segment_index <- runs$segment_index[j]
+      # Only the clipped piece loses its terminal cap; a separate piece may
+      # own the true head on the same side of a wrapped feature.
+      if (!is.null(runs$.truncated_left)) row$.truncated_left <- runs$.truncated_left[j]
+      if (!is.null(runs$.truncated_right)) row$.truncated_right <- runs$.truncated_right[j]
       row$.feature_draw_head <- runs$draw_head[j]
       row$.feature_draw_start_head <- runs$draw_start_head[j]
       row$.feature_boundaries <- I(list(runs$boundaries[[j]]))
@@ -1072,7 +1082,7 @@ ggchord_segments_cross_seam <- function(segments, length) {
 # The source table may store an ascending bounding interval for a wrapped
 # entity. Use its segment order for the terminal heads, and merge the runs
 # meeting at the display seam only if they truly continue across it.
-ggchord_join_circular_feature_runs <- function(runs, sequence_length, strand, segments) {
+ggchord_join_circular_feature_runs <- function(runs, sequence_length, strand, segments, join = TRUE) {
   before <- which(runs$end == sequence_length)
   after <- which(runs$start == 1)
   if (length(before) != 1L || length(after) != 1L || before == after) return(runs)
@@ -1088,6 +1098,7 @@ ggchord_join_circular_feature_runs <- function(runs, sequence_length, strand, se
   if (strand == "-") runs$draw_head[order[1L]] <- TRUE
   if (strand %in% c("+", "+/-")) runs$draw_head[tail(order, 1L)] <- TRUE
   if (strand == "+/-") runs$draw_start_head[order[1L]] <- TRUE
+  if (!join) return(runs)
 
   gap <- if (is.data.frame(segments)) segments[segments$segment_type %in% "gap", , drop = FALSE]
   seam_gap <- NROW(gap) && any(gap$start > gap$end |

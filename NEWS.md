@@ -1,5 +1,55 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Prevent names on `sort_by` entries from being interpreted as arguments to
+  `order()`. Filtering uses the requested columns and keeps selector names in
+  the data report without changing the sort order or dropping rows.
+- Reject link sort keys that produce more or fewer than one ordering value
+  per retained row, before subsetting can silently drop rows or insert
+  rows without a source. Valid row-wise sort keys keep their behavior.
+- Name the offending `sort_by` column when link filtering cannot sort a
+  plain list over multiple rows, instead of leaking a base R comparison error.
+  Sortable vector classes and empty or one-row results keep their behavior.
+- Read `direction` and `relative_strand` row by row for links. Unknown values
+  no longer hide known evidence; contradictory or invalid declarations are
+  rejected. A supplied `relative_strand` remains a structural column in link
+  summaries, not a list of extra values.
+- Keep valid `identity_pct`, `alignment_length`, and `.source_row` columns
+  atomic with `merge_ggchord_links(extra_columns = "list")`. Original member
+  values remain available in the data report; requested summaries stay separate.
+- In link bundles that combine multiple input rows, mark existing valid input
+  spans as missing rather than return stale widths for the new envelope.
+  Single input rows and the original input spans are unchanged.
+- Keep original implicit feature segment ordinals when focusing to multiple
+  windows, so matching members across windows does not confuse distinct parts.
+- Accept valid zero-row segment tables in feature-relation anchors as
+  ordinary contiguous intervals, while still rejecting nonempty segments
+  and malformed anchor data.
+- Keep ordinary intervals in the reported segment index when their nested
+  segment table is empty. A missing segment type no longer interrupts
+  feature drawing or focusing; only explicitly marked gaps are excluded.
+- Apply minimum link coverage thresholds exactly for derived closed integer
+  spans and supported decimal percentages, without changing supplied
+  query coverage or relaxing comparisons near the boundary.
+- Crop and translate nested track segments with their parent interval in
+  focus_ggchord_track(), retaining closed gaps and earliest source coordinates.
+- Preserve the colour and transparency progression of endpoint gradients
+  when arrow tips add shoulder points to a ribbon. Ribbon geometry and
+  ribbons without tips are unchanged.
+- Preserve the original layer input row for implicit members of plain
+  interval bodies across display-instance expansion and facets. Supplied
+  or computed lineage and drawing coordinates are unchanged.
+- Correct small clearance shortfalls at inward shoulders of plain Chord
+  ribbons when a local adjustment can preserve their endpoints and routing.
+- Move the default title of a simple vertical sequence ruler clear of tick
+  labels when measured overlap is present and the panel has enough space.
+- Improve the default ink for ggchord labels and Dotplot points on the dark
+  preset without rewriting explicit colours, scales, or native ggplot2 layers.
+- In a simple horizontal single-reference coverage plot, move the implicit
+  sequence guide to the clear side when filled bars obscure its tick labels.
+  Explicit guide and track directions keep their original placement.
+- Keep supported standalone Chord backbone paths and their arrows in frame
+  when outward physical offsets would otherwise clip the visible centerline.
+  Unclipped plots and explicit coordinate limits keep their original framing.
 - Preserve both closed endpoints when merging or bundling interval links.
   Multi-input readers retain a source token and source row so summaries can
   distinguish observations on the same line of different files.

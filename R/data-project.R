@@ -60,6 +60,15 @@ ggchord_project_expand_cds <- function(input, caller) {
     }
     if (!is.data.frame(nested) || !nrow(nested)) ggchord_stop(caller, ": CDS segments must be nonempty data frames")
     ggchord_require_columns(nested, c("start", "end"), caller)
+    # Expanding a nested table copies the parent row. Check any explicit
+    # child key before that copy could silently replace a different source.
+    if ("seq_id" %in% names(nested)) {
+      id <- ggchord_conversion_ids(row$seq_id, caller)
+      child <- nested[["seq_id"]]
+      if (!is.atomic(child) || !is.null(dim(child)) ||
+          any(!is.na(child) & as.character(child) != id))
+        ggchord_stop(caller, ": nested segment seq_id conflicts with parent at input row ", i)
+    }
     for (column in c("start", "end")) ggchord_project_integer(nested[[column]], column, caller)
     for (column in c("start", "end")) ggchord_project_integer(row[[column]], column, caller)
     if (row$start > row$end || any(nested$start > nested$end) ||
@@ -430,8 +439,14 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
   }
   if (!length(result)) {
     out <- data.frame(feature_id = character(), parent_id = character(), seq_id = character(),
-      start = numeric(), end = numeric(), strand = character(), directionality = character())
+      start = numeric(), end = numeric(), strand = character(), directionality = character(),
+      seq_unit = character(), genetic_code = cds$models$genetic_code[integer()],
+      source_start = feature_data$start, source_end = feature_data$end,
+      source_coordinate_system = character(), source_row = integer(),
+      excluded_bases = numeric(), codon_expanded = logical())
     out$parent_ids <- I(list()); out$segments <- I(list())
+    extras <- feature_data[setdiff(names(feature_data), c("feature_id", "parent_id", "parent_ids"))]
+    out <- ggchord_conversion_append(out, extras, prefix = "source_")$data
   } else out <- ggchord_rbind_fill(result)
   rownames(out) <- NULL
   attr(out, "ggchord_projection") <- list(from = from, coordinate_system = "1-based-inclusive",

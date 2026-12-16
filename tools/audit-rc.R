@@ -2,8 +2,10 @@
 # writes only rc-*-v0.16.6.csv, never the historical candidate snapshots.
 # Run from the checkout root: Rscript tools/audit-rc.R
 pkgload::load_all(quiet = TRUE)
-out <- "design-roadmap/audit-generated"
-read <- function(name) read.csv(file.path(out, paste0("candidate-", name,
+source("tools/local-cache.R", local = TRUE)
+out <- ggchord_audit_dir("api-inventory")
+baseline <- "design-roadmap/audit-generated"
+read <- function(name) read.csv(file.path(baseline, paste0("candidate-", name,
   "-v0.16.4.csv")), na.strings = character(), check.names = FALSE)
 write <- function(x, name) write.csv(x, file.path(out,
   paste0("rc-", name, "-v0.16.6.csv")), row.names = FALSE, na = "")
@@ -88,7 +90,7 @@ write(returns[c("function_name", "documentation", "detailed_contract", "rd_chang
   "current_return", "review")], "returns")
 s3 <- read("s3")
 stopifnot(setequal(s3$registration, grep("^S3method", readLines("NAMESPACE"), value = TRUE)))
-old_s3 <- read.csv(file.path(out, "api_s3.csv"))
+old_s3 <- read.csv(file.path(baseline, "api_s3.csv"))
 s3$source <- vapply(s3$registration, function(r)
   sources[[old_s3$method[match(r, old_s3$registration)]]], character(1))
 s3$review <- "KEEP_DISPATCH; ggproto callbacks remain internal, original generic protocol retained"
@@ -110,6 +112,7 @@ write(migrations[c("function_name", "old_entry", "entry_kind", "current_status",
 compat <- read("compatibility")
 compat$rc_evidence <- "NOT_RUN_IN_RC; inherited source contract / finite evidence retained"
 behavior_file <- file.path(out, "rc-behavior-v0.16.6.csv")
+if (!file.exists(behavior_file)) behavior_file <- file.path(baseline, basename(behavior_file))
 if (file.exists(behavior_file)) {
   behavior <- read.csv(behavior_file)
   scenes <- list(

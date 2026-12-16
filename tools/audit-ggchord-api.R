@@ -6,7 +6,9 @@
 options(expressions = 50000L)
 argv <- commandArgs(trailingOnly = TRUE)
 repo <- normalizePath(if (length(argv)) argv[[1L]] else ".", mustWork = TRUE)
-out <- if (length(argv) >= 2L) argv[[2L]] else file.path(repo, "design-roadmap/audit-generated")
+script_file <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[[1L]])
+source(file.path(dirname(script_file), "local-cache.R"), local = TRUE)
+out <- if (length(argv) >= 2L) argv[[2L]] else ggchord_audit_dir("api-inventory", repo = repo)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 out <- normalizePath(out, mustWork = TRUE)
 git <- function(...) {
@@ -726,6 +728,8 @@ write_table(ref_summary, "api_symbol_references_HEURISTIC")
 write_table(coverage, "source_coverage"); write_table(hashes, "source_hashes")
 source_dirty <- git("status", "--short", "--", "R", "NAMESPACE", "DESCRIPTION", "man",
   shQuote("design-roadmap/audit-reviewed/*.csv"), shQuote("design-roadmap/audit-reviewed-details/*.csv"))
+rebuild_command <- paste("python3 tools/local_paths.py -- Rscript tools/audit-ggchord-api.R",
+                         shQuote(repo), shQuote(out), shQuote(audit_start))
 manifest <- row(key = c("audit_start_revision", "git_head_at_generation", "source_fingerprint_md5",
   "source_worktree_status", "source_snapshot_status", "generator_md5", "package_version", "R_version",
   "source_file_count", "export_names", "own_export_names", "reexports", "S3_registrations",
@@ -751,7 +755,7 @@ manifest <- row(key = c("audit_start_revision", "git_head_at_generation", "sourc
    if (is.null(s3$review_status)) 0L else sum(s3$review_status != "REVIEW_REQUIRED"),
    if (source_review_complete) "SOURCE_REVIEW_COVERED; runtime unknowns and deferred decisions remain explicit; NOT_RELEASE_ACCEPTANCE" else
      "OPEN; syntax coverage and partial semantic review are not whole-audit completion", "NOT_LOADED_OR_EXECUTED",
-   paste("Rscript tools/audit-ggchord-api.R . design-roadmap/audit-generated", audit_start)))
+   rebuild_command))
 write_table(manifest, "manifest")
 readme <- c("# ggchord API 静态审计基线", "",
   "此目录由 `tools/audit-ggchord-api.R` 生成。完整覆盖状态见 manifest.csv；源码复核、局部运行验证与发布验收分别记录。", "",
@@ -759,7 +763,7 @@ readme <- c("# ggchord API 静态审计基线", "",
   paste0("输入指纹（MD5，仅作可重复性标识）：`", source_fingerprint, "`。"),
   "源码、已保存 Rd 与人工复核输入的逐文件散列见 source_hashes.csv；工作树状态单独记录，不能把带改动源码冒充原始提交。",
   "解析前固定输入文件列表、散列与 HEAD，写表前再次核对；并发改动会使生成失败并要求重跑，不写入不一致的新产物。", "",
-  "## 重建", "", "```sh", paste("Rscript tools/audit-ggchord-api.R . design-roadmap/audit-generated", audit_start), "```", "",
+  "## 重建", "", "```sh", rebuild_command, "```", "",
   "读取 CSV 时使用 `read.csv(path, na.strings = character(), check.names = FALSE)`，以免把代码默认表达式 NA 误读为 CSV 缺失值。", "",
   "## 覆盖", "", paste0("- ", nrow(coverage), " 个 R 文件全部成功解析；", sum(coverage$function_tokens), " 个 FUNCTION token 与访问数逐文件相等。"),
   paste0("- ", length(exports), " 个导出名称，", length(reexport_names), " 个重导出，", nrow(s3), " 个 S3 注册；导出不等于独立函数。"),

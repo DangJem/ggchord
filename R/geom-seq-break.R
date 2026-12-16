@@ -124,13 +124,17 @@ ggchord_seq_break_geometry <- function(data, params, layout, chord) {
   ref <- layout$sequence_reference
   flags <- ggchord_seq_break_flags(data)
   sizes <- ggchord_geometry_parameter(params$size_mm, layout$seqs, chord, "geom_seq_break(size)", 2)
-  units <- ggchord_units_per_mm()
+  # Geometry is built in the local path frame. Its tangent and normal can
+  # have very different native lengths per mm on the final device.
+  layout$track_projection_axis <- if (identical(ref$normal_axis, "x")) "vertical" else "horizontal"
   offsets <- ggchord_position_values(params$feature_position, "offset", data, layout)
   result <- list()
   add <- function(id, row, side, position) {
     basis <- ggchord_track_frame(position, id, layout)
     normal <- drop(basis$normal); tangent <- c(normal[2L], -normal[1L])
-    center <- drop(basis$base) + normal * offsets[row] * units
+    directions <- ggchord_track_metric_vector(rbind(tangent, normal), id, layout)
+    units <- ggchord_track_units(directions, layout)
+    center <- drop(basis$base) + normal * offsets[row] * units[2L]
     size <- sizes[[id]] * units
     pattern <- switch(params$mark,
       slash = list(rbind(c(-.25, -.5), c(.25, .5))),
@@ -138,7 +142,8 @@ ggchord_seq_break_geometry <- function(data, params, layout, chord) {
         rbind(c(0, -.5), c(.50, .5))),
       zigzag = list(rbind(c(-.5, -.5), c(-.1, .5), c(.1, -.5), c(.5, .5))))
     for (points in pattern) {
-      xy <- outer(points[, 1L] * size, tangent) + outer(points[, 2L] * size, normal)
+      xy <- outer(points[, 1L] * size[1L], tangent) +
+        outer(points[, 2L] * size[2L], normal)
       result[[length(result) + 1L]] <<- data.frame(
         x = center[1L] + xy[, 1L], y = center[2L] + xy[, 2L],
         group = length(result) + 1L, source_row = row, seq_id = id,

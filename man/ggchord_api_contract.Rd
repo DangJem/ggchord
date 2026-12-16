@@ -31,6 +31,12 @@ resulting scale. \code{\link[=theme_ggchord]{theme_ggchord()}} controls appearan
 Source intervals are one-based and closed. Keep biological strand
 separate from display orientation. Put relative alignment evidence in the data
 columns \code{direction} or \code{relative_strand}; use layout to change display direction.
+For link conversion, grouping and ribbon layout, supply one code per row
+in each direction column. Known codes must agree with each other and
+with a known strand pair. The codes \code{same}, \code{forward}, \code{+} and \code{1} agree;
+\code{opposite}, \code{reverse}, \code{-} and \code{-1} denote the other direction.
+Missing values, an empty string, \code{.}, \code{?}, \code{*}, \code{0} and \code{unknown} add no
+evidence and do not override known codes in another column.
 Interbase cut coordinates count
 from the boundary before the first residue. Use bp or aa according to
 the original sequence. Position offsets and track thickness are in mm.

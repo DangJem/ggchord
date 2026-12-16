@@ -245,10 +245,20 @@ ggchord_prepare_dotplot <- function(plot) {
   }
   plot <- ggchord_add_link_scales(plot)
   for (axis in c("x", "y")) {
-    if (plot$scales$has_scale(axis)) next
     axis_data <- layout$axis_panels[[1L]]
     frame <- axis_data[axis_data$axis == axis, , drop = FALSE]
     unit <- frame$seq_unit[1L]
+    if (plot$scales$has_scale(axis)) {
+      # Native scales still need a public fallback for the projected x/y fields.
+      # Leave explicitly named scales, labs() and intentionally blank titles alone.
+      if (is_waiver(plot$scales$get_scales(axis)$name) && !axis %in% names(plot$labels)) {
+        role <- if (axis == "x") "Query" else "Subject"
+        what <- if (nrow(frame) == 1L && !isTRUE(layout$free_axes[[axis]]))
+          paste0(": ", frame$seq_id) else " position"
+        plot$labels[[axis]] <- paste0(role, what, " (", unit, ")")
+      }
+      next
+    }
     if (isTRUE(layout$free_axes[[axis]])) {
       scale <- if (axis == "x") scale_x_continuous else scale_y_continuous
       name <- paste0(if (axis == "x") "Query position" else "Subject position", " (", unit, ")")

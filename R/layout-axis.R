@@ -270,11 +270,54 @@ ggchord_axis_heading <- function(plot, layout) {
   normal <- normal / magnitude
   mm <- ggchord_track_units(matrix(normal, nrow = 1L), layout)
   xy <- xy + normal * mm * 5
-  data.frame(label = ggchord_axis_label_text(title), .axis_plotmath = is.expression(title),
+  heading <- data.frame(label = ggchord_axis_label_text(title), .axis_plotmath = is.expression(title),
     label_x = xy[1L], label_y = xy[2L],
     label_angle = 0, label_hjust = .5, label_vjust = .5, seq_id = ids[1L],
     family = if (inherits(element, "element_text")) element$family %||% "" else "",
     fontface = if (inherits(element, "element_text")) element$face %||% "plain" else "plain",
     lineheight = if (inherits(element, "element_text")) element$lineheight %||% 1.2 else 1.2,
     size = ggchord_theme_text_size(view, "ggchord.axis.title", 3), group = "axis-title")
+  ggchord_clear_vertical_heading(plot, layout, heading, normal, scale$ggchord_axis_guide)
+}
+
+# Only move an overlapping horizontal title of a single vertical ruler.
+# Preserve all tick choices, locked offsets and panels with other marks.
+ggchord_clear_vertical_heading <- function(plot, layout, heading, normal, guide) {
+  coord <- plot$coordinates
+  context <- ggchord_render_context()
+  if (!identical(context$status, "measured") || !isTRUE(layout$vertical_projected) ||
+      !identical(coord$collinear_seq_axis, "vertical") || !identical(coord$fit, "geometry") ||
+      !is.null(coord$ratio) || !is.null(coord$user_xlim) || !is.null(coord$user_ylim) ||
+      !inherits(plot$facet, "FacetNull") || length(layout$seqs) != 1L ||
+      length(plot$layers) != 1L || !identical(plot$layers[[1L]]$ggchord_type, "seq") ||
+      length(plot$layers[[1L]]$aes_params) || length(plot$mapping) || NROW(layout$obstacles) ||
+      !is.null(guide$gap) || !is.null(guide$theme) || !identical(guide$angle, "auto") ||
+      abs(normal[2L]) > 1e-6 || isTRUE(heading$.axis_plotmath)) return(heading)
+  backbone <- plot$layers[[1L]]
+  if (!identical(backbone$ggchord_params$seq_style, "single") ||
+      !inherits(backbone$ggchord_params$feature_position, "PositionIdentity") ||
+      length(backbone$ggchord_input_mapping) || isTRUE(layout$curved_backbone) ||
+      !identical(guide$orientation, "auto") || !NROW(layout$axis_ticks)) return(heading)
+  ticks <- layout$axis_ticks
+  ticks <- ticks[!is.na(ticks$label) & nzchar(ticks$label), , drop = FALSE]
+  if (!nrow(ticks) || any(ticks$.axis_plotmath %in% TRUE)) return(heading)
+  ux <- context$units_per_mm[["x"]]; uy <- context$units_per_mm[["y"]]
+  box <- function(x) {
+    x$label_x <- x$label_x / ux
+    x$label_y <- x$label_y / uy
+    ggchord_text_boxes(x, "label_x", "label_y", "label", "label_angle",
+      hjust_col = "label_hjust", vjust_col = "label_vjust", units_per_inch = 25.4)
+  }
+  title <- box(heading)
+  marks <- box(ticks)
+  overlap <- marks$ymax > title$ymin & marks$ymin < title$ymax
+  if (!any(overlap & marks$xmax > title$xmin & marks$xmin < title$xmax)) return(heading)
+  shift <- if (normal[1L] > 0) max(marks$xmax[overlap]) + .8 - title$xmin else
+    min(marks$xmin[overlap]) - .8 - title$xmax
+  xr <- context$x_range / ux; yr <- context$y_range / uy
+  if (length(xr) != 2L || length(yr) != 2L || !all(is.finite(c(xr, yr, shift))) ||
+      title$xmin + shift < min(xr) + 1 || title$xmax + shift > max(xr) - 1 ||
+      title$ymin < min(yr) + 1 || title$ymax > max(yr) - 1) return(heading)
+  heading$label_x <- heading$label_x + shift * ux
+  heading
 }

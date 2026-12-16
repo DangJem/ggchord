@@ -59,7 +59,9 @@ ggchord_scale_residue <- function(scale, caller, alphabet, name, values, na.valu
   tryCatch(col2rgb(c(palette, na.value)), error = function(e)
     ggchord_stop(caller, ": ", conditionMessage(e)))
   if (is_waiver(name)) name <- alphabet
-  do.call(scale, c(list(name = name, values = palette, na.value = na.value, guide = guide), dots))
+  # Already evaluated arguments may include language objects such as plotmath titles.
+  do.call(scale, c(list(name = name, values = palette, na.value = na.value, guide = guide), dots),
+    quote = TRUE)
 }
 
 #' Colours for residue symbols

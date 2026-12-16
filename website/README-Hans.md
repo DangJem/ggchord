@@ -95,6 +95,8 @@ python3 tools/check-documentation.py
 
 本地阅读时，可用 `python3 -m http.server 8765 --directory .site --bind 127.0.0.1` 提供 `.site/`，再打开 `http://127.0.0.1:8765/`。维护验收直接静态检查生成文件和链接。
 
+网站暂存文件、可复用的渲染中间产物、诊断和工作进程临时文件均写入[本机开发缓存](../tools/LOCAL-STORAGE.md#开发缓存)。macOS 上默认使用 `~/Library/Caches/ggchord/`。运行 `python3 tools/local_paths.py` 可查看实际路径。可将 `GGCHORD_CACHE_DIR` 设为仓库外其他本机目录的绝对路径，构建和运行 `tools/site_cache.py --verify-and-publish` 时使用同一设置。
+
 两种语言的首页共用四组预览图。点击预览可查看完整图，由 `website/examples/` 下的案例脚本绘制。首页预览沿用同组案例，通过 `Rscript tools/render-site-flagships.R` 重新生成。修改网站、包 README 或离线教程的图像时，保留输入数据、过滤规则、绘图代码及图像来源记录。[原画、第三方资产及许可](ASSET-SOURCES.md)
 
 ## 持续集成与部署

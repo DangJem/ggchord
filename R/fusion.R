@@ -16,6 +16,8 @@ GGChordFusion <- S7::new_class("GGChordFusion", package = "ggchord",
 #'   NULL selects an automatic grid. A layout added with `+` replaces it.
 #' @param guides Guide policy: `"auto"` allows collection by a parent,
 #'   `"keep"` preserves a local boundary, and `"collect"` collects outside guides.
+#'   If the same title and visual channel imply incompatible scales across
+#'   panels, their guide boxes stay local so each key retains its owner.
 #' @return A composition accepted by print and [ggplot2::ggsave()].
 #' @export
 #' @examples
@@ -535,6 +537,41 @@ ggchord_fusion_collect_guides <- function(x, partial = FALSE) {
     plot
   }
   for (id in names(x$panels)) x$panels[[id]]$plot <- walk(x$panels[[id]]$plot, id)
+
+  # Two different keys headed identically on the same visual channel cannot
+  # identify which child they describe once detached. Hide/restore a complete
+  # side, the unit of ownership in ggchord_fusion_hide_guides().
+  if (length(boxes) > 1L && !identical(root_theme$legend.position, "none")) {
+    sources <- vapply(boxes, `[[`, "", "source")
+    sides <- vapply(boxes, `[[`, "", "side")
+    channels <- lapply(boxes, function(b)
+      unlist(lapply(b$semantics$scales, `[[`, "aesthetics"), use.names = FALSE))
+    conflict <- logical(length(boxes))
+    for (i in seq_along(boxes)) for (j in seq_len(i - 1L)) {
+      if (sources[i] == sources[j] || !length(intersect(channels[[i]], channels[[j]]))) next
+      a <- boxes[[i]]$semantics
+      b <- boxes[[j]]$semantics
+      if (identical(a$title, b$title) && !identical(a$scales, b$scales))
+        conflict[c(i, j)] <- TRUE
+    }
+    if (any(conflict)) {
+      restore <- function(plot, path) {
+        local <- unique(sides[conflict & sources == path])
+        if (length(local)) {
+          plot$ggchord_fusion_omit_guides <- setdiff(plot$ggchord_fusion_omit_guides, local)
+          for (side in local) retained[[length(retained) + 1L]] <<-
+            list(source = path, side = side, reason = "conflicting_scale")
+        }
+        if (inherits(plot, "ggchord_fusion") && !identical(plot$fusion_guides, "keep"))
+          for (id in names(plot$panels)) plot$panels[[id]]$plot <-
+            restore(plot$panels[[id]]$plot, paste(path, id, sep = "/"))
+        plot
+      }
+      for (id in names(x$panels)) x$panels[[id]]$plot <- restore(x$panels[[id]]$plot, id)
+      boxes <- boxes[!vapply(seq_along(boxes), function(i)
+        any(conflict & sources == sources[i] & sides == sides[i]), logical(1))]
+    }
+  }
   list(plot = x, boxes = boxes, retained = retained)
 }
 
@@ -562,12 +599,14 @@ ggchord_fusion_shared_guides <- function(styles, boxes, x, canvas) {
     signatures[[i]]
   }
   keep <- integer()
+  group <- integer(length(boxes))
   for (i in seq_along(boxes)) {
-    duplicate <- any(vapply(keep, function(j)
+    duplicate <- which(vapply(keep, function(j)
       identical(boxes[[j]]$side, boxes[[i]]$side) &&
         identical(boxes[[j]]$semantics, boxes[[i]]$semantics) &&
         identical(appearance(j), appearance(i)), logical(1)))
-    if (!duplicate) keep <- c(keep, i)
+    if (!length(duplicate)) keep <- c(keep, i)
+    group[i] <- if (length(duplicate)) duplicate[1L] else length(keep)
   }
   unique_boxes <- boxes[keep]
   for (side in unique(vapply(unique_boxes,`[[`,"","side"))) {
@@ -601,7 +640,7 @@ ggchord_fusion_shared_guides <- function(styles, boxes, x, canvas) {
   }
   styles$side <- if(length(styles$guides)==1L) names(styles$guides) else "multiple"
   styles$report$collected <- list(input=length(boxes),shared=length(unique_boxes),
-    sources=vapply(boxes,`[[`,"","source"),mode="collect")
+    sources=vapply(boxes,`[[`,"","source"),group=group,mode="collect")
   styles
 }
 
@@ -839,20 +878,26 @@ ggchord_resolve_panel_interval <- function(panels, entity, start, end,
         as.list(layout$facet_layout[facet_at, layout$facet_keys, drop = FALSE]) else list()
       keys <- frame$seqs
       if (!length(keys)) next
+      # prepare_instances() keys the built reference by display ID. Its
+      # private provenance already includes both focus and window offsets.
+      # An accession can name another display, so never join by accession.
       instances <- frame$display_instances
-      match_instance <- match(keys, instances$key)
-      entities <- instances$seq_id[match_instance] %||% keys
-      instance_ids <- instances$instance_id[match_instance] %||% keys
-      source <- ggchord_focus_source(panels[[id]]$seq_data)
-      at <- match(entities, panels[[id]]$seq_data$seq_id)
+      records <- panels[[id]]$seq_data
+      at <- match(keys, records$seq_id)
+      if (anyNA(at)) ggchord_stop(where, "the displayed backbone has no reference row")
+      if (is.null(instances)) {
+        instance_ids <- keys
+        source <- ggchord_focus_source(records)
+      } else {
+        index <- match(keys, instances$key)
+        if (anyNA(index) || !all(c(".source_seq_id", ".source_origin", ".source_length") %in% names(records)))
+          ggchord_stop(where, "the displayed backbone has no instance provenance")
+        instance_ids <- instances$instance_id[index]
+        source <- list(seq_id = records[[".source_seq_id"]], origin = records[[".source_origin"]],
+          length = records[[".source_length"]])
+      }
       originals <- source$seq_id[at]
       origins <- source$origin[at]
-      tab <- frame$sequence_layout
-      if (is.data.frame(tab) && all(c("source_seq_id", "source_origin") %in% names(tab))) {
-        tab <- tab[match(keys, tab$seq_id), , drop = FALSE]
-        originals[!is.na(tab$source_seq_id)] <- tab$source_seq_id[!is.na(tab$source_seq_id)]
-        origins[!is.na(tab$source_origin)] <- tab$source_origin[!is.na(tab$source_origin)]
-      }
       for (j in which(!is.na(originals))) {
         key <- keys[j]
         origin <- origins[j]
@@ -862,7 +907,7 @@ ggchord_resolve_panel_interval <- function(panels, entity, start, end,
           instance = as.character(instance_ids[j]), entity = originals[j],
           origin = origin, visible_end = origin + size - 1,
           reference_length = source$length[at[j]],
-          reference_namespace = panels[[id]]$seq_data[["reference_namespace"]][at[j]],
+          reference_namespace = records[["reference_namespace"]][at[j]],
           start = start, end = end, point = point,
           unit = frame$seq_unit %||% "bp")
         available[[length(available) + 1L]] <- endpoint
@@ -1008,11 +1053,28 @@ grid.draw.ggchord_fusion <- function(x, recording = TRUE) {
   # Keep the composition in the display list, rather than fixed-mm primitives.
   # Recorded plots may be replayed on a device with a different size or DPI.
   # Rebuild there so panels, interval fronts and leaders share the final metric.
-  grob <- grid::recordGrob(
-    grid.draw(ggchord_build_fusion(plot)$grob, recording = FALSE),
-    list(plot = x, ggchord_build_fusion = ggchord_build_fusion)
-  )
+  # Let grid finish the recorded operation before propagating the initial
+  # error. An error escaping recordGrob can leave R 4.6's device locked.
+  # Never cache a rendered table: successful replays need their own metric.
+  state <- new.env(parent = emptyenv())
+  state$initial <- TRUE
+  grob <- grid::recordGrob({
+    if (!isTRUE(state$failed)) {
+      tryCatch(grid.draw(ggchord_build_fusion(plot)$grob, recording = FALSE),
+        error = function(e) {
+          if (!isTRUE(state$initial)) stop(e)
+          state$failed <- TRUE
+          state$error <- e
+        })
+    }
+  }, list(plot = x, ggchord_build_fusion = ggchord_build_fusion, state = state))
   grid.draw(grob, recording = recording)
+  state$initial <- FALSE
+  if (isTRUE(state$failed)) {
+    failure <- state$error
+    state$error <- NULL
+    stop(failure)
+  }
   invisible(x)
 }
 

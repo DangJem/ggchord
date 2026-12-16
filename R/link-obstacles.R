@@ -13,11 +13,129 @@ ggchord_outline_half_mm <- function(layer, mapping = NULL) {
   if (is.numeric(width)) max(0, width[is.finite(width)]) / 2 else 0
 }
 
+# Use trained, already-mapped channels, not the raw data or a second scale
+# evaluation. The lookup is local to a render, panel, owner and source row.
+ggchord_render_ink <- function(built) {
+  panels <- vector("list", length(built$layout$panel_params))
+  visible <- function(colour) {
+    !is.na(colour) & colour != "transparent" & !grepl("^#[[:xdigit:]]{6}00$", colour)
+  }
+  for (i in seq_along(built$plot$layers)) {
+    layer <- built$plot$layers[[i]]
+    role <- layer$ggchord_type
+    owner <- layer$ggchord_layer_id
+    if (is.null(owner) || !isTRUE(role %in% c("seq", "gene_poly", "ribbon"))) next
+    data <- built$data[[i]]
+    aliases <- layer$ggchord_key_aliases
+    if (length(aliases)) data <- ggchord_alias_aes(data, setNames(names(aliases), aliases))
+    raw <- layer$data
+    if (!is.data.frame(raw) || !NROW(data) || nrow(raw) != nrow(data) ||
+        is.null(data$linewidth) || is.null(data$colour)) next
+    # These layers are rendered by identity Stats on one expanded row per
+    # vertex. Use a group representative, not the grouper's integer as an ID.
+    key <- if (role == "seq") raw$display_instance_id %||% raw$seq_id else raw$source_row
+    if (is.null(key)) next
+    # Path vertices are consecutive. Avoid hashing a data frame of every
+    # vertex for dense ribbons; repeated parts are combined by owner below.
+    n <- nrow(data)
+    group <- data$group
+    panel <- as.integer(data$PANEL)
+    at <- which(!is.na(key) & c(TRUE, group[-1L] != group[-n] | panel[-1L] != panel[-n]))
+    if (role == "seq") at <- at[raw$.component[at] %in% c("band", "path")]
+    if (role == "gene_poly") at <- at[raw$.component[at] %in% c("polygon", "path")]
+    if (!length(at)) next
+    key <- as.character(key[at])
+    d <- data[at, , drop = FALSE]
+    if (role == "gene_poly") {
+      if (!identical(layer$geom_params$adaptive_outline, FALSE)) {
+        small <- d$.panel_shape %in% c("diamond", "chevron", "lollipop")
+        d$linewidth[small] <- pmin(d$linewidth[small], .18)
+      }
+      parts <- d$.shape_part
+      parts[is.na(parts)] <- "body"
+      d <- ggchord_shape_part_styles(d, d$.shape_spec, parts,
+        layer$geom_params$body_style_explicit)
+    }
+    # GeomPolygon applies alpha to fill only; GeomPath applies it to colour.
+    path <- rep(FALSE, nrow(d))
+    if (!is.null(raw$.component)) path <- raw$.component[at] %in% "path"
+    if (!is.null(d$.shape_paint)) path <- path | d$.shape_paint %in% "path"
+    outline <- d$colour
+    if (any(path)) outline[path] <- alpha(outline[path], d$alpha[path])
+    pen <- visible(outline) & is.finite(d$linewidth) & d$linewidth > 0 &
+      !is.na(d$linetype) & !d$linetype %in% c("blank", "0")
+    if (role == "gene_poly" && !is.null(d$.shape_paint))
+      pen <- pen & !d$.shape_paint %in% "fill"
+    half <- ifelse(pen, d$linewidth / 2, 0)
+    mark <- pen
+    if (role == "seq" && !is.null(d$fill)) {
+      if (is.list(d$fill)) mark[!path & !pen] <- NA else
+        mark <- mark | (!path & visible(alpha(d$fill, d$alpha)))
+    }
+    for (k in unique(panel[at])) {
+      rows <- which(panel[at] == k)
+      if (anyDuplicated(key[rows])) {
+        parts <- split(rows, key[rows])
+        widths <- vapply(parts, function(j) max(half[j]), numeric(1))
+        presence <- if (role == "seq") vapply(parts, function(j) any(mark[j]), logical(1))
+      } else {
+        widths <- setNames(half[rows], key[rows])
+        presence <- if (role == "seq") setNames(mark[rows], key[rows])
+      }
+      panels[[k]][[owner]] <- list(half = widths, visible = presence)
+    }
+  }
+  panels
+}
+
+ggchord_ink_context <- function(context, ink) {
+  if (!length(ink)) return(context)
+  if (!length(context$facet_contexts)) context$layer_ink <- ink[[1L]] else
+    for (i in seq_along(context$facet_contexts))
+      context$facet_contexts[[i]]$layer_ink <- ink[[i]]
+  context
+}
+
+ggchord_ink_lookup <- function(layer, keys, field) {
+  owner <- layer$ggchord_layer_id
+  if (is.null(owner)) return(rep(NA, length(keys)))
+  values <- ggchord_render_context()$layer_ink[[owner]][[field]]
+  rows <- layer$ggchord_params$ink_source_rows
+  if (length(rows) && !identical(layer$ggchord_type, "seq")) keys <- rows[keys]
+  if (is.null(values)) return(rep(NA, length(keys)))
+  unname(values[as.character(keys)])
+}
+
+ggchord_ink_visible <- function(layer, keys) ggchord_ink_lookup(layer, keys, "visible")
+
+ggchord_ink_half_mm <- function(layer, keys, mapping = NULL) {
+  width <- ggchord_ink_lookup(layer, keys, "half")
+  if (anyNA(width)) width[is.na(width)] <- ggchord_outline_half_mm(layer, mapping)
+  width
+}
+
+# The gap vector is per sequence. The extra pen is per ribbon, and the
+# radial layout may still need its upper bound when sizing the central hole.
+ggchord_endpoint_gap <- function(gaps, id, row) {
+  corrections <- attr(gaps, "pen_correction")
+  if (is.null(corrections)) return(gaps[[id]])
+  delta <- corrections[as.character(row)]
+  gaps[[id]] + if (is.na(delta)) 0 else unname(delta)
+}
+
 ggchord_ribbon_gap_mm <- function(params, ids, layer = NULL, mapping = NULL) {
   default <- if (is.null(params$front_gap_mm)) .15 else .4
   gap <- process_sequence_param(params$front_gap_mm, ids, "gap", default)
-  if (!is.null(layer) && !is.null(params$front_gap_mm))
-    gap <- gap + ggchord_outline_half_mm(layer, mapping)
+  if (!is.null(layer) && !is.null(params$front_gap_mm)) {
+    half <- ggchord_render_context()$layer_ink[[layer$ggchord_layer_id]]$half
+    rows <- layer$ggchord_params$ink_source_rows
+    if (length(half) && length(rows)) half <- setNames(half[as.character(rows)], seq_along(rows))
+    half <- half[is.finite(half)]
+    if (length(half)) {
+      gap <- gap + max(half)
+      if (min(half) != max(half)) attr(gap, "pen_correction") <- half - max(half)
+    } else gap <- gap + ggchord_outline_half_mm(layer, mapping)
+  }
   gap
 }
 
@@ -27,6 +145,11 @@ ggchord_backbone_clearance <- function(plot, ids) {
   for (layer in plot$layers) {
     if (!identical(layer$ggchord_type, "seq")) next
     params <- layer$ggchord_params
+    if (identical(params$seq_style, "none")) next
+    # Match the rendered layer's resolved rows, including display instances.
+    source <- ggchord_resolve_layer_input(layer, plot$ggchord$data$seq_data)
+    visible <- ids %in% as.character(source$seq_id)
+    if (!any(visible)) next
     thickness <- params$seq_thickness_mm
     if (!is.null(instances)) {
       thickness <- ggchord_instance_param(thickness, instances)
@@ -36,9 +159,9 @@ ggchord_backbone_clearance <- function(plot, ids) {
     shift <- ggchord_position_values(params$feature_position, "offset",
       data.frame(seq_id = ids), plot$ggchord)
     mapping <- if (isTRUE(layer$inherit.aes)) plot$mapping else NULL
-    edge <- half + ggchord_outline_half_mm(layer, mapping)
-    positive[] <- pmax(positive, shift + edge)
-    negative[] <- pmax(negative, edge - shift)
+    edge <- half + ggchord_ink_half_mm(layer, ids, mapping)
+    positive[visible] <- pmax(positive[visible], (shift + edge)[visible])
+    negative[visible] <- pmax(negative[visible], (edge - shift)[visible])
   }
   list(positive = positive, negative = negative)
 }
@@ -114,8 +237,8 @@ ggchord_entity_obstacles <- function(layer, layout, input) {
       length2 = pmax(length2, .Machine$double.eps), step = sqrt(max(length2)))
   })
   names(paths) <- names(refs$refs)
-  stroke_mm <- ggchord_outline_half_mm(layer)
   parts <- lapply(split(polys, polys$group), function(d) {
+    stroke_mm <- ggchord_ink_half_mm(layer, d$source_row[1L])
     row <- input[d$source_row[1], , drop = FALSE]
     id <- as.character(row$seq_id)
     ref <- refs$refs[[id]]
@@ -133,6 +256,10 @@ ggchord_entity_obstacles <- function(layer, layout, input) {
     }
     lo <- min(offset); hi <- max(offset)
     profile <- ggchord_obstacle_profile(pos, offset)
+    # Keep the true contour for the final curved-front clearance check.
+    if (is.matrix(profile) && identical(d$feature_shape[1L], "block") &&
+        isTRUE(stroke_mm == 0) && !isTRUE(ref$circle) && !isTRUE(ref$periodic))
+      attr(profile, "arc_xy") <- xy
     extent <- range(pos)
     shifts <- 0
     # Keep a seam-crossing contour local to the two ends of a full circle.

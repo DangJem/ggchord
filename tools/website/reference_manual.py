@@ -13,6 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from local_paths import use_local_temp
 from . import ROOT
 from .example_text import localize_r
 
@@ -1074,6 +1075,7 @@ def main():
         structure, _ = load()
         print(f'PASS: {len(structure["topics"])} paired API entries')
     else:
+        use_local_temp()
         build(options.output)
 
 

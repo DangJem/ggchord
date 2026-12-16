@@ -1,11 +1,11 @@
 #!/usr/bin/env Rscript
-# Rscript --vanilla tools/audit-api-disposition.R  (from the checkout root)
+# From the checkout root: python3 tools/local_paths.py -- Rscript --vanilla tools/audit-api-disposition.R
 # Developer evidence only; leaves tests, reference docs and the package untouched.
 # Source locations, references, syntax and Rd are evidence, not observed execution.
 suppressPackageStartupMessages(library(ggplot2))
-out <- ".cache/v3-review/api-disposition"
-dir.create(out, recursive = TRUE, showWarnings = FALSE)
 stopifnot(file.exists("R/ggchord.R"))
+source("tools/local-cache.R", local = TRUE)
+out <- ggchord_audit_dir("v3-review", "api-disposition")
 src <- list.files("R", "\\.R$", full.names = TRUE)
 rd <- list.files("man", "\\.Rd$", full.names = TRUE)
 examples <- list.files(c("website/examples", "tests", "inst/examples", "tools"),
@@ -221,7 +221,8 @@ stopifnot(setequal(intersect(names(bindings), public), setdiff(public, "aes")),
           identical(extra$aes, ggplot2::aes))
 aliases <- lapply(extra, function(fun) names(Filter(function(f) identical(f, fun),
                                                       fn[intersect(names(bindings), names(fn))])))
-previous <- ".cache/v3-review/code-baseline/functions.tsv"
+previous <- file.path(dirname(out), "code-baseline", "functions.tsv")
+if (!file.exists(previous)) previous <- ".cache/v3-review/code-baseline/functions.tsv"
 old <- if (file.exists(previous)) read.delim(previous, na.strings = character()) else NULL
 entries <- params <- list()
 for (id in c(ids, paste0("runtime:", names(extra)))) {
@@ -300,5 +301,5 @@ writeLines(c(date(), system("git rev-parse HEAD", intern = TRUE), R.version.stri
   "All dispositions are conservative review suggestions, not runtime coverage.",
   "Text hits include comments/legacy scripts. Uses include nested and quoted expressions.",
   "Public units and bounds: consult description and validation_syntax; not inferred for undocumented internals.",
-  "prior compares unique top-level bindings with optional .cache/v3-review/code-baseline/functions.tsv."),
+  "prior compares unique top-level bindings with the optional v3-review/code-baseline/functions.tsv."),
   file.path(out, "scope.txt"))

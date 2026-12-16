@@ -28,6 +28,14 @@ bundle_ggchord_links(
 }
 \value{
 A link table with source members and a data report.
+If present, plain numeric \code{qspan} and \code{sspan} are input spans,
+not widths of a new envelope. Combining multiple input rows sets
+these columns to typed \code{NA} for valid spans (positive exact counts
+or \code{NA}), even when equal. Single input rows keep their values.
+For original input rows in output group \code{j}, use
+\code{m <- data_report(result)$metadata} and
+\code{m$source_records[m$grouped_rows[[j]], , drop = FALSE]} before
+reordering the result.
 }
 \description{
 Aggregate interval links in a complete-reference grid

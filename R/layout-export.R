@@ -17,6 +17,11 @@
 #'   for each body placement unit or annotation request. It includes source
 #'   members, layer and view identity, the resolved policy and its origin,
 #'   lane and offsets, candidate and selected regions, and the final status.
+#'   For plain interval feature bodies with the identity Stat and no supplied
+#'   lineage, `source_members` identifies the one-based layer input rows
+#'   before window expansion or panel selection. Supplied or computed members
+#'   can be record identifiers, labels or sets; a numeric member is not
+#'   necessarily a subscript into the layer input.
 #'   Resolved body settings, request priority and selected label arrangement
 #'   explain the policy used for each placement.
 #'   `leader_route_status` records a detour or an unresolved routing conflict
@@ -37,8 +42,12 @@
 #' guide layout and jointly trained visual scale domains. Character views
 #' include observed cells and their view paths in `geometry$residue_cells`.
 #' Auto records its requested and measured display levels in `geometry$zoom_regions`.
-#' `measurement$status` describes the device used for measurement. With the
-#' geometry stage, `geometry$metrics` reports each panel's measurement status,
+#' `measurement$status` describes the device used for measurement. When a
+#' successful measurement is reused for mapped or statistical data, the
+#' reported device is the captured one, even without requesting geometry.
+#' Reading a snapshot does not open a new device. A source-only export does not
+#' report a measurement. With the geometry stage, `geometry$metrics` reports
+#' each panel's measurement status,
 #' geometry metric status, convergence and number of refinement passes. A
 #' render using a private estimate device can converge on that device while
 #' its geometry metrics remain estimates for the requested output. Native
@@ -181,6 +190,10 @@ export_ggchord_layout <- function(plot, layers = NULL, stages = "geometry",
         layer_id, suggestion = issue$condition$suggestion %||% NA_character_)
     })))
   }
+  # Reading a successful snapshot does not discard its device provenance.
+  if (measured && need_build && is.null(measurement_device) &&
+      !is.null(plot$actual) && !is.null(plot$result) && is.null(plot$failure))
+    measurement_device <- plot$actual
   measurement <- ggchord_output_measurement(device_request, !is.null(measurement_device),
     failure = if ((need_geometry || need_position) && is.null(measurement_device)) failure,
     actual = measurement_device)
@@ -361,6 +374,7 @@ ggchord_output_copy_native <- function(layer, id) {
 }
 
 ggchord_output_native_stat <- function(layer, capture) {
+  force(capture)
   parent <- layer$stat
   copy <- ggproto(NULL, layer)
   failed_panels <- new.env(parent = emptyenv())
@@ -654,7 +668,8 @@ ggchord_output_attach_geometry <- function(entries, results, text_cache = NULL) 
           panel <- as.integer(piece$PANEL[1L])
           context <- leaf$context$facet_contexts[[panel]] %||% leaf$context
           trace <- ggchord_ribbon_trace(piece, params$tip, params$tip_length,
-            built$layout$coord, built$layout$panel_params[[panel]], context$panel_mm)
+            built$layout$coord, built$layout$panel_params[[panel]], context$panel_mm,
+            params$.front_axis)
           ggchord_rbind_fill(lapply(names(trace$tips), function(side) {
             xy <- trace$tips[[side]]
             data.frame(x = xy[, 1L], y = xy[, 2L], PANEL = panel,

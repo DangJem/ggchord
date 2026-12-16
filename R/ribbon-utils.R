@@ -15,6 +15,36 @@ ggchord_ribbon_numeric_input <- function(data, columns, caller) {
   invisible(NULL)
 }
 
+ggchord_link_coverage_rejections <- function(start, end, reference, minimum) {
+  unavailable <- is.na(reference) | reference <= 0
+  if (all(unavailable)) return(which(unavailable))
+  span <- abs(end - start) + 1
+  pct <- ifelse(unavailable, NA_real_, span / reference * 100)
+  below <- is.na(pct) | pct < minimum
+  if (minimum <= 0 || minimum > 100) return(which(below))
+
+  # Use decimal percentages with up to six places only if they round-trip
+  # exactly. Never round an adjacent threshold onto the grid.
+  scale <- 1e6
+  k <- round(minimum * scale)
+  if (k / scale != minimum) return(which(below))
+  rows <- which(!unavailable & reference < 2^53 & reference == floor(reference) &
+    is.finite(span) & span >= 1 & span < 2^53 & span == floor(span))
+
+  # Compare discrete spans to ceil(d*k/base) without forming the large product.
+  # Use ceil(r*k/base) = r - floor(r*(base-k)/base) above 50%. This keeps
+  # the tail product below 5e15 and q*k <= d. Both are exact integers and
+  # half an ULP of each quotient is less than the smallest step (1/base).
+  base <- 100 * scale
+  d <- reference[rows]
+  q <- floor(d / base)
+  r <- d - base * q
+  tail <- r * min(k, base - k) / base
+  units <- if (k <= base / 2) ceiling(tail) else r - floor(tail)
+  below[rows] <- span[rows] < q * k + units
+  which(below)
+}
+
 ggchord_filter_link_rows <- function(
     ribbon_data,
     seq_ids = NULL,
@@ -98,33 +128,33 @@ ggchord_filter_link_rows <- function(
     if ("qcovs" %in% colnames(ribbon_data)) {
       require_col("qcovs", "min_query_coverage")
       cov <- ribbon_data$qcovs
+      idx <- which(is.na(cov) | cov < min_query_coverage)
     } else {
       require_col("ref_length", "min_query_coverage")
       require_col("start", "min_query_coverage")
       require_col("end", "min_query_coverage")
-      cov <- ifelse(
-        is.na(ribbon_data$ref_length) | ribbon_data$ref_length <= 0, NA_real_,
-        (abs(ribbon_data$end - ribbon_data$start) + 1) /
-          ribbon_data$ref_length * 100
-      )
+      idx <- ggchord_link_coverage_rejections(ribbon_data$start, ribbon_data$end,
+        ribbon_data$ref_length, min_query_coverage)
     }
-    idx <- which(is.na(cov) | cov < min_query_coverage)
     if (length(idx) > 0) mark_reason(idx, "min_query_coverage")
   }
   if (!is.null(min_subject_coverage)) {
     require_col("ref_length2", "min_subject_coverage")
     require_col("start2", "min_subject_coverage")
     require_col("end2", "min_subject_coverage")
-    cov <- ifelse(
-      is.na(ribbon_data$ref_length2) | ribbon_data$ref_length2 <= 0, NA_real_,
-      (abs(ribbon_data$end2 - ribbon_data$start2) + 1) /
-        ribbon_data$ref_length2 * 100
-    )
-    idx <- which(is.na(cov) | cov < min_subject_coverage)
+    idx <- ggchord_link_coverage_rejections(ribbon_data$start2, ribbon_data$end2,
+      ribbon_data$ref_length2, min_subject_coverage)
     if (length(idx) > 0) mark_reason(idx, "min_subject_coverage")
   }
   if (isTRUE(drop_self_links)) {
-    idx <- which(ribbon_data$seq_id == ribbon_data$seq_id2)
+    q <- ribbon_data$seq_id
+    s <- ribbon_data$seq_id2
+    # Endpoint factors can use independent level sets. Compare labels only.
+    if (is.factor(q) && is.factor(s)) {
+      q <- as.character(q)
+      s <- as.character(s)
+    }
+    idx <- which(q == s)
     if (length(idx) > 0) mark_reason(idx, "self_link")
   }
   if (!is.null(keep_pairs)) {
@@ -169,10 +199,23 @@ ggchord_filter_link_rows <- function(
     })
     ord_args <- lapply(keys, function(k) {
       v <- out[[k$col]]
+      if (nrow(out) > 1L && typeof(v) == "list" && !isS4(v) &&
+          all(class(v) %in% c("list", "AsIs")) && is.null(dim(v))) {
+        ggchord_stop("filter_ggchord_links(): sort_by column '", k$col,
+          "' is a list; supply one sortable value per row",
+          " (for merged links, consider extra_columns = 'consistent')")
+      }
       if (is.character(v)) v <- factor(v, levels = unique(v))
-      if (k$desc) -xtfrm(v) else xtfrm(v)
+      key <- if (k$desc) -xtfrm(v) else xtfrm(v)
+      size <- length(key)
+      if (size != nrow(out)) {
+        ggchord_stop("filter_ggchord_links(): sort_by column '", k$col,
+          "' must produce one ordering value per retained row; got ",
+          size, ", expected ", nrow(out))
+      }
+      key
     })
-    ord <- do.call(order, ord_args)
+    ord <- do.call(order, unname(ord_args))
     out <- out[ord, , drop = FALSE]
     kept_src <- kept_src[ord]
     sort_info <- sort_by
@@ -332,28 +375,19 @@ ggchord_deduplicate_link_rows <- function(
     is.finite(qr) && is.finite(sr) &&
       qr >= min_reciprocal_overlap && sr >= min_reciprocal_overlap
   }
-  better <- function(a, b) {
-    if (keep == "best_pident") {
-      return(ribbon_data$identity_pct[a] > ribbon_data$identity_pct[b])
-    }
-    if (keep == "longest") {
-      return(ribbon_data$alignment_length[a] > ribbon_data$alignment_length[b])
-    }
-    FALSE  # "first": never replace the earlier representative
-  }
-
   for (g in grp) {
     if (length(g) <= 1) {
       keep_idx[g] <- TRUE
       next
     }
-    # "first" means first in the user's input, not first after coordinate
-    # sorting. Other policies retain coordinate order to avoid needless
-    # comparisons between distant blocks.
+    # Visit the best candidate first. A better late replacement can otherwise
+    # duplicate another survivor, or inherit rows it does not itself match.
+    # Rank ties retain the existing coordinate order, then input order.
     ord_g <- if (keep == "first") {
       g
     } else {
-      g[order(ribbon_data$start[g], ribbon_data$start2[g])]
+      score <- if (keep == "longest") ribbon_data$alignment_length else ribbon_data$identity_pct
+      g[order(-score[g], ribbon_data$start[g], ribbon_data$start2[g])]
     }
     for (i in seq_along(ord_g)) {
       cur <- ord_g[i]
@@ -368,15 +402,6 @@ ggchord_deduplicate_link_rows <- function(
         }
       }
       if (is.na(dup_of)) {
-        keep_idx[cur] <- TRUE
-      } else if (better(cur, dup_of)) {
-        keep_idx[dup_of] <- FALSE
-        # Earlier duplicates must point at the final representative rather
-        # than at the representative that has just been replaced.
-        removed$duplicate_of[removed$duplicate_of == dup_of] <- cur
-        removed <- rbind(removed, data.frame(
-          row = dup_of, duplicate_of = cur,
-          reason = paste0("duplicate_", by), stringsAsFactors = FALSE))
         keep_idx[cur] <- TRUE
       } else {
         removed <- rbind(removed, data.frame(

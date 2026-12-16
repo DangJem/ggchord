@@ -64,7 +64,9 @@ ggchord_check_geom_params <- function(dots, geom, caller, position = "identity",
 #' Capture user data and mappings separately from the computed placeholder
 #' @noRd
 ggchord_capture_layer_input <- function(lyr, data, mapping, roles) {
-  if (!is.null(lyr$ggchord_params$source_stat)) roles <- union(roles, "group")
+  # Input grouping belongs to source statistics, never to projected vertices.
+  if ("group" %in% names(lyr$mapping) || !is.null(lyr$ggchord_params$source_stat))
+    roles <- union(roles, "group")
   if (ggchord_local_position(lyr$position) && is.null(lyr$ggchord_params$feature_position))
     ggchord_stop("Layer '", lyr$ggchord_type, "' cannot use a feature position")
   mapping <- ggchord_normalize_mapping(mapping)
@@ -405,7 +407,9 @@ ggchord_visual_value <- function(visual, key, start, geometry, rows, projected =
       value <- ggchord_eval_input_mapping(key, start, source, caller)
       if (!is.null(value) && !length(value) %in% c(1L, nrow(source)))
         ggchord_stop("Mapped ", key, " must be scalar or supply one value per input row")
-      if (length(value) == 1L) value <- rep(value, nrow(source))
+      if (length(value) == 1L) {
+        value <- if (inherits(value, "AsIs")) value[rep.int(1L, nrow(source))] else rep(value, nrow(source))
+      }
       visual$values[[key]] <- list(value)
     }
     return(list(visual$values[[key]][[1L]][visual$rows[rows]]))
@@ -445,6 +449,8 @@ ggchord_draw_layer <- function(layer, geometry, input = NULL) {
   }
   visual <- layer$ggchord_params$visual_source
   prepared <- reconstruct_layer(layer, geometry, mapping)
+  if ("group" %in% names(mapping) && "group" %in% names(geometry))
+    prepared$aes_params$group <- NULL
   if (!nrow(geometry) || is.null(visual$data)) return(prepared)
   rows <- geometry$source_row
   if (is.null(rows)) {
@@ -511,6 +517,11 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     source$rows <- source$rows[selected]
   }
   mapping <- lyr$ggchord_input_mapping
+  fixed_group <- lyr$aes_params[["group"]]
+  if (!is.null(fixed_group) && "group" %in% lyr$ggchord_role_aes &&
+      (!length(fixed_group) %in% c(1L, nrow(data)) || anyNA(fixed_group)))
+    ggchord_stop(ggchord_layer_input_context(lyr),
+      ": group must be non-missing and scalar or supply one value per input row")
   controls <- ggchord_position_input_mappings(lyr, mapping, data)
   data <- controls$data
   roles <- setdiff(intersect(lyr$ggchord_role_aes %||% character(0), names(mapping)),
@@ -666,6 +677,14 @@ ggchord_effective_mapping <- function(lyr) {
   out <- lyr$mapping
   user <- lyr$ggchord_input_mapping
   input <- lyr$ggchord_resolved_input
+  # Domain marks own their projected axes. A quantitative track maps its own
+  # native inputs, and the scale-bar layer explicitly accepts source x/y roles.
+  if (!identical(lyr$ggchord_type, "track")) {
+    axes <- intersect(c("x", "y", "xend", "yend"), names(out))
+    conflict <- intersect(axes, c(names(lyr$aes_params), setdiff(names(user), lyr$ggchord_role_aes)))
+    if (length(conflict)) ggchord_stop(ggchord_layer_input_context(lyr), ": ",
+      paste(conflict, collapse = ", "), " comes from the projected geometry")
+  }
   if (identical(lyr$ggchord_type, "ribbon") && !is.null(input) &&
       !"identity_pct" %in% names(input) && !"ribbon_fill" %in% names(user)) {
     out$ribbon_fill <- NULL
@@ -681,7 +700,9 @@ ggchord_effective_mapping <- function(lyr) {
     for (nm in visual) out[[nm]] <- user[[nm]]
   }
   # Fixed aesthetics bypass scales, including automatically supplied mappings.
-  out[intersect(names(out), names(lyr$aes_params))] <- NULL
+  # Keep primitive identity through any intermediate reconstruction. A fixed
+  # input group is consumed by the Stat and removed on the final drawing copy.
+  out[intersect(names(out), setdiff(names(lyr$aes_params), "group"))] <- NULL
   out
 }
 
@@ -780,6 +801,25 @@ ggchord_bind_visual_mapping <- function(layer, plot) {
   user <- layer$ggchord_input_mapping
   if (isTRUE(layer$inherit.aes)) for (nm in setdiff(names(plot$mapping), names(user)))
     user[[nm]] <- plot$mapping[[nm]]
+  ink <- attr(plot$theme, "ggchord.domain_ink", exact = TRUE)
+  if (!is.null(ink) && (identical(layer$ggchord_type, "domain_label") ||
+      (identical(layer$ggchord_type, "alignment") &&
+       identical(layer$ggchord_params$dotplot_mark, "point")))) {
+    style <- plot$theme[["geom"]]
+    panel <- plot$theme[["panel.background"]]
+    defaults <- layer$geom$default_aes
+    if (inherits(style, "ggplot2::element_geom") && is.null(style$ink) && is.null(style$colour) &&
+        inherits(panel, "element_rect") && identical(panel$fill, ink$background) &&
+        !any(c("colour", "link_colour") %in% c(names(user), names(layer$aes_params))) &&
+        # A caller may have set a fixed default or their own from_theme()
+        # expression with update_geom_defaults(). Neither is ours to replace.
+        rlang::is_quosure(defaults$colour) &&
+        identical(rlang::quo_get_env(defaults$colour), environment(ggplot2::from_theme)) &&
+        rlang::is_call(rlang::quo_get_expr(defaults$colour), "from_theme")) {
+      defaults$colour <- ink$colour
+      layer$geom <- ggchord_geom_defaults(layer$geom, defaults)
+    }
+  }
   if (identical(layer$ggchord_type, "domain_label")) {
     layer$geom_params$auto_contrast <- !"colour" %in% c(names(user), names(layer$aes_params))
     return(layer)

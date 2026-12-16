@@ -1,12 +1,13 @@
 # One explicit visual scene at a time, PNG only. Not a release device matrix.
 # Rscript tools/render-rc.R [circular|inside|dense|chord|collinear|track] [output-dir]
-# Images/session/manifest go only to .codex-tmp or an explicitly supplied directory.
+# Images and logs go to the local ggchord cache or an explicit output directory.
 pkgload::load_all(quiet = TRUE)
 source("tools/rc-fixtures.R")
 args <- commandArgs(trailingOnly = TRUE)
 case <- if (length(args)) args[1L] else "circular"
 stopifnot(case %in% c("circular", "inside", "dense", "chord", "collinear", "track"), length(args) <= 2L)
-out <- if (length(args) == 2L) args[2L] else ".codex-tmp/rc-v0.16.6/visual"
+source("tools/local-cache.R", local = TRUE)
+out <- if (length(args) == 2L) args[2L] else ggchord_audit_dir("rc-v0.16.6", "visual")
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 f <- rc_fixtures()
 p <- switch(case,

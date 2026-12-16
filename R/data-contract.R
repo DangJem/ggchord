@@ -261,7 +261,7 @@ ggchord_annotation_lineage <- function(data, identity) {
 }
 
 ggchord_annotation_segment_index <- function(data, identity) {
-  nested <- if (is.null(data$segments)) integer() else which(lengths(data$segments) > 0L)
+  nested <- if (is.null(data$segments)) integer() else which(vapply(data$segments, NROW, integer(1)) > 0L)
   plain <- setdiff(seq_len(nrow(data)), nested)
   rows <- function(index) {
     data.frame(entity_key = identity$key[index], annotation_row = index,

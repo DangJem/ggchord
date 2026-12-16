@@ -21,6 +21,7 @@
 ^man/figures$
 
 ^\.cache$
+^\.Renviron$
 
 (^|/)Rplots\.pdf$
 

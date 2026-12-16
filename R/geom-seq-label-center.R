@@ -28,6 +28,9 @@ geom_seq_label_center <- function(mapping = NULL, data = NULL, position = "ident
     na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
+  if ("anchor" %in% ...names())
+    ggchord_stop("geom_seq_label_center() fixes anchor = 'center'. ",
+      "Use geom_seq_label() to choose a different anchor.")
   if (missing(label_layout)) label_layout <- ggplot2::waiver()
   geom_seq_label(mapping, data, anchor = "center", position = position,
     label_layout = label_layout, ..., na.rm = na.rm, show.legend = show.legend,

@@ -24,7 +24,8 @@ ggchord_seq_scale_distance <- function(value, axis, layout, name) {
 
 ggchord_empty_seq_scale_geometry <- function() data.frame(
   x = numeric(), y = numeric(), xend = numeric(), yend = numeric(),
-  label = character(), group = integer(), source_row = integer(),
+  label = character(), hjust = numeric(), vjust = numeric(),
+  group = integer(), source_row = integer(),
   bp_length = numeric(), measurement_status = character(),
   .component = character(), stringsAsFactors = FALSE)
 
@@ -103,7 +104,8 @@ ggchord_seq_scale_layer <- function(mapping = NULL, data = NULL, length = NULL, 
   ggchord_check_geom_params(alias$dots, GeomChordAxis, "geom_seq_scale()", position)
   layer <- ggplot2::layer(geom = GeomChordAxis, stat = "identity", data = ggchord_empty_seq_scale_geometry(),
     mapping = aes(x = x, y = y, xend = xend, yend = yend,
-      label = label, group = group, .component = .component),
+      label = label, hjust = I(hjust), vjust = I(vjust),
+      group = group, .component = .component),
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
     params = c(styles, alias$dots))
   layer$ggchord_type <- "seq_scale"
@@ -161,10 +163,14 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
   if (nrow(data) > 1L && !all(has_position)) ggchord_stop(caller, ": multiple bars require explicit x/y positions")
   if (all(has_position) && (!is.numeric(data$x) || !is.numeric(data$y) ||
       any(!is.finite(data$x)) || any(!is.finite(data$y)))) ggchord_stop(caller, ": x/y positions must be finite layout coordinates")
+  # The bar is still in the local sequence frame. Use the final device axes
+  # for its along and normal distances before the vertical view transposes it.
+  vertical <- identical(ref$normal_axis, "x")
+  axes <- if (vertical) c("y", "x") else c("x", "y")
   offset <- vapply(seq_len(2L), function(i) ggchord_seq_scale_distance(params$offset[i],
-    c("x", "y")[i], layout, "offset"), numeric(1))
-  height <- ggchord_seq_scale_distance(params$tick_height, "y", layout, "tick_height")
-  gap <- ggchord_seq_scale_distance(params$label_gap, "y", layout, "label_gap")
+    axes[i], layout, "offset"), numeric(1))
+  height <- ggchord_seq_scale_distance(params$tick_height, axes[2L], layout, "tick_height")
+  gap <- ggchord_seq_scale_distance(params$label_gap, axes[2L], layout, "label_gap")
   arcs <- ggchord_rbind_fill(layout$seq_arcs)
   bounds <- c(xmin = min(arcs$x), xmax = max(arcs$x), ymin = min(arcs$y), ymax = max(arcs$y))
   if (is.data.frame(layout$track_registry) && nrow(layout$track_registry)) {
@@ -174,6 +180,9 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
       y + bands$normal_min, y + bands$normal_max))
   }
   bottom <- grepl("bottom", params$location)
+  # The gap separates the tick from the text edge, not its centre. Keep
+  # captions horizontal when the sequence is projected vertically.
+  near_edge <- if (bottom) 1 else 0
   left <- grepl("left", params$location)
   context <- if (exists("ggchord_render_context", mode = "function")) ggchord_render_context() else NULL
   measured <- !is.null(context) && identical(context$status, "measured") &&
@@ -191,6 +200,8 @@ ggchord_seq_scale_geometry <- function(data, params, layout) {
       xend = c(NA, NA, x, x + width, NA),
       yend = c(NA, NA, y + height / 2, y + height / 2, NA),
       label = c(NA_character_, NA_character_, NA_character_, NA_character_, labels[i]),
+      hjust = if (vertical) near_edge else .5,
+      vjust = if (vertical) .5 else near_edge,
       group = group + c(1L, 1L, 2L, 3L, 4L), source_row = i,
       scale_length = supplied[i], seq_unit = unit,
       bp_length = if (identical(unit, "bp")) supplied[i] else NA_real_,

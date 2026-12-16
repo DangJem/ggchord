@@ -31,12 +31,10 @@ ggchord_grid_inputs <- function(plot) {
   })
   # Freeze character callbacks once per build and validate even when no
   # connections are drawn. Selection may remove cells, never redefine them.
-  key <- function(d) if (nrow(d)) paste(nchar(d$row_id, type = "bytes"), d$row_id,
-    sprintf("%.0f", d$column), sep = ":") else character()
-  keys <- key(cells)
+  keys <- ggchord_grid_cell_key(cells)
   check_cells <- function(data, caller) {
     data <- ggchord_alignment_cells(data, caller)
-    at <- match(key(data), keys)
+    at <- match(ggchord_grid_cell_key(data), keys)
     fields <- c("seq_id", "pos", "letter", "alphabet", "strand", "alignment_id",
       "seq_unit", "source_scope", "source_length", "source_circular")
     matches <- function(field) isTRUE(all.equal(data[[field]], cells[[field]][at],
@@ -156,6 +154,28 @@ ggchord_grid_frame <- function(domain, space, metric) {
     y = c(-(domain$count - 1L) * stride - extent, 0),
     axis_edge = -(seq_len(domain$count) - 1L) * stride -
       (if (space$axis_top) top_axis * metric[2L] else content + space$bottom * metric[2L]))
+}
+
+ggchord_grid_cell_key <- function(d) {
+  if (!nrow(d)) return(character())
+  paste(nchar(d$row_id, type = "bytes"), d$row_id, sprintf("%.0f", d$column), sep = ":")
+}
+
+# An identity expression can return a registered source coordinate instead
+# of its projected slot. Reproject it once without reevaluating the mapping.
+# A permutation of identical letters is not evidence of source identity.
+ggchord_grid_observation_aes <- function(value, data, caller) {
+  same <- function(a, b) {
+    if (length(a) != length(b) || anyNA(a) || !is.null(dim(a))) return(FALSE)
+    if (is.numeric(b)) return(is.numeric(a) && all(a == b))
+    identical(as.character(a), as.character(b))
+  }
+  if (same(value$x, data$column)) value$x <- data$display_col
+  if (same(value$y, data$row_id)) value$y <- data$display_row
+  if (!same(value$x, data$display_col) || !same(value$y, data$display_row) ||
+      !same(value$label, data$letter))
+    ggchord_stop(caller, ": mapped coordinates and labels must identify their registered cells")
+  value
 }
 
 ggchord_grid_cells <- function(data, frame, summary = NULL) {

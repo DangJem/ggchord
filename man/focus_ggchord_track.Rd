@@ -27,6 +27,10 @@ are present in the window. Signals keep their original values and
 measurement units. Earliest source coordinates are available through
 the source columns and \code{\link[=data_report]{data_report()}}.
 A declared coordinate unit must agree with the observation's reference.
+With segmented interval input, segments are cropped and translated to each
+window along with the parent interval. A parent with supplied segments is
+omitted from a window if no non-gap segment remains. NULL or zero-row
+segment tables retain the ordinary unsegmented interval behaviour.
 }
 \examples{
 seqs <- data.frame(

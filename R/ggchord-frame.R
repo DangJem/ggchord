@@ -4,7 +4,7 @@ set_ggchord_coord <- function(plot, layout, axis_labels = NULL) {
   coord <- plot$coordinates
   if (!isTRUE(coord$ggchord_coord) || !length(layout$seqs)) return(plot)
 
-  lim <- switch(
+  lim <- plot$ggchord$measured_chord_frame %||% switch(
     coord$fit %||% "labels",
     labels = ggchord_adaptive_limits(layout, axis_labels),
     geometry = ggchord_geometry_limits(layout),
@@ -34,6 +34,7 @@ set_ggchord_coord <- function(plot, layout, axis_labels = NULL) {
     key <- paste0(axis, "lim")
     context <- ggchord_render_context()
     span <- unname(context$units_per_mm[axis] * context$panel_mm[if (vertical) "width" else "height"])
+    if (!is.null(context$unexpanded_limits[[axis]])) span <- diff(context$unexpanded_limits[[axis]])
     if (length(span) == 1L && is.finite(span) && span > diff(lim[[key]]))
       lim[[key]] <- mean(lim[[key]]) + c(-.5, .5) * span
   }
@@ -53,7 +54,16 @@ set_ggchord_coord <- function(plot, layout, axis_labels = NULL) {
     margin <- units * (1.55 * size / sqrt(2))
     if (inherits(coord, "CoordCollinear") && is.null(coord$ratio)) {
       vertical <- identical(coord$collinear_seq_axis, "vertical") || identical(coord$sankey_axis, "y")
-      margin[if (vertical) 1L else 2L] <- 0
+      # Fit against actual backbone centres, not the already expanded panel:
+      # adding the same padding to spare space on every pass cannot converge.
+      normal <- if (vertical) 1L else 2L
+      key <- c("xlim", "ylim")[normal]
+      axis <- c("x", "y")[normal]
+      paths <- unlist(lapply(layout$panel_references %||% list(layout),
+        function(panel) lapply(panel$seq_arcs, function(path) path[[axis]])))
+      paths <- paths[is.finite(paths)]
+      if (length(paths)) lim[[key]] <- range(lim[[key]], range(paths) + c(-1, 1) * margin[normal])
+      margin[normal] <- 0
     }
     lim$xlim <- lim$xlim + c(-1, 1) * margin[1L]
     lim$ylim <- lim$ylim + c(-1, 1) * margin[2L]
@@ -459,4 +469,77 @@ ggplot_build.ggchord <- function(plot, ...) {
   attr(built, "ggchord_source_plot") <- source
   class(built) <- unique(c("ggchord_built", class(built)))
   built
+}
+
+# Closed-form bound for a measured, guide-free Chord made only of simple paths.
+# At a common zoom s a point is b/s + d millimetres from panel centre:
+# b is the original unshifted position and d the physical displacement.
+# Solve both signed edge inequalities once, before the measured rebuild.
+ggchord_shifted_chord_frame <- function(built, source, context, ink) {
+  coord <- source$coordinates
+  if (!inherits(coord, "CoordChord") || any(coord$expand) ||
+      identical(coord$fit, "manual") || !is.null(coord$user_xlim) || !is.null(coord$user_ylim) ||
+      !is.null(source$ggchord$layout_policy) || !is.null(context$facet_contexts) ||
+      !inherits(source$facet, "FacetNull") || !is.null(context$available_canvas_mm) ||
+      isTRUE(.ggchord_render_state$composite_fusion) || !is.null(ggchord_render_context())) return(NULL)
+  layout <- built$plot$ggchord$ref$layout
+  if (!identical(layout$show_axis, FALSE) || length(layout$panel_references) ||
+      !length(ink) || !length(layout$seq_arcs)) return(NULL)
+  layers <- built$plot$layers
+  if (!all(vapply(layers, function(l) identical(l$ggchord_type, "seq") &&
+      identical(l$ggchord_params$seq_style, "single"), logical(1)))) return(NULL)
+  bounds <- list(xlim = context$x_range, ylim = context$y_range)
+  centre <- vapply(bounds, mean, numeric(1))
+  half <- unname(context$panel_mm) / 2
+  edge <- rbind(half, half)
+  if (identical(coord$clip, "off")) {
+    origin <- unname(context$panel_bounds_mm[c(1L, 3L)]) + half
+    edge <- rbind(origin, unname(context$canvas_mm) - origin)
+  }
+  if (length(edge) != 4L || any(!is.finite(edge)) || any(edge <= 0)) return(NULL)
+  clipped <- FALSE
+  zoom <- 1
+  for (i in seq_along(layers)) {
+    layer <- layers[[i]]
+    position <- layer$ggchord_params$feature_position
+    if (!ggchord_local_position(position)) next
+    owner <- layer$ggchord_layer_id
+    path <- layout$layer_geometry[[owner]]$seq
+    paint <- ink[[1L]][[owner]]
+    if (!NROW(path) || !length(paint)) next
+    arrow <- layer$geom_params$arrow
+    if (!is.null(arrow) && !identical(arrow, grid::arrow(length = grid::unit(2, "mm"),
+        type = "closed"))) return(NULL)
+    if (!all(built$data[[i]]$linetype %in% c(1, "solid"))) next
+    # Validate named offsets in the original layer's complete key space.
+    # Visibility filters the fit, never the domain of the position settings.
+    keys <- unique(as.character(path$seq_id[path$.component == "path"]))
+    offset <- ggchord_position_values(position, "offset", data.frame(seq_id = keys), layout)
+    for (j in which(offset > 0 & paint$visible[keys] %in% TRUE)) {
+      id <- keys[j]
+      arc <- layout$seq_arcs[[id]]
+      d <- path[path$seq_id == id & path$.component == "path", , drop = FALSE]
+      if (!NROW(d) || nrow(arc) != nrow(d)) return(NULL)
+      dx <- d$x - arc$x
+      dy <- d$y - arc$y
+      norm <- sqrt(dx^2 + dy^2)
+      if (any(!is.finite(norm)) || min(norm) <= 1e-12) return(NULL)
+      pad <- rep(unname(paint$half[id]) * ggplot2::.pt * 25.4 / 96 + .05, nrow(d))
+      if (!is.null(arrow)) pad[nrow(d)] <- pad[nrow(d)] + 2
+      for (k in 1:2) {
+        base <- (arc[[c("x", "y")[k]]] - centre[k]) / context$units_per_mm[k]
+        shift <- offset[j] * (if (k == 1L) dx else dy) / norm
+        for (side in 1:2) {
+          sign <- if (side == 1L) -1 else 1
+          if (any(sign * (base + shift) > edge[side, k] + .01)) clipped <- TRUE
+          room <- half[k] - sign * shift - pad
+          if (any(!is.finite(room)) || any(room <= 0)) return(NULL)
+          zoom <- max(zoom, sign * base / room)
+        }
+      }
+    }
+  }
+  if (!clipped || !is.finite(zoom) || zoom <= 1 || zoom > 2) return(NULL)
+  for (k in 1:2) bounds[[k]] <- centre[k] + zoom * (bounds[[k]] - centre[k])
+  list(limits = bounds, zoom = zoom)
 }

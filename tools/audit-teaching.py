@@ -3,6 +3,7 @@
 import csv, json, re, subprocess, hashlib
 from collections import Counter
 from documentation_lib import ROOT, WEB, PAGES, snippets, expand
+from local_paths import cache_dir, use_local_temp
 
 def teaching_family(name):
     if name=='ggchord': return 'constructor'
@@ -24,6 +25,7 @@ def teaching_family(name):
     return 'data/workflows' if '_ggchord_' in name or name.startswith(('read_','as_','find_','filter_','list_','primer_')) else 'upstream helpers'
 
 def main():
+    use_local_temp()
     revision = subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     version = re.search(r'^Version: (.+)$',(ROOT/'DESCRIPTION').read_text(),re.M)[1]
     raw = subprocess.check_output(['Rscript','tools/teaching-inventory.R'],cwd=ROOT,text=True)
@@ -74,7 +76,8 @@ def main():
             params.append(dict(api=name,parameter=parameter,default=default,type=contract['type'],constraint=contract['constraint'],modes=row['modes'],lesson=(review.get('page','')+'#'+review.get('anchor','')) if review else '',priority='standard ggplot2 interface' if parameter in ('mapping','data','position','show.legend','inherit.aes','...') else ('core learning' if review and parameter in review['parameters'] and review['level']=='L3' else ('common advanced' if name.startswith(('geom_','coord_','position_','scale_','theme_')) else 'specialist by task')),rd=row['rd'],pages=row['pages'],
                 level=review['level'] if review and parameter in review['parameters'] else ('L1' if any(re.search(r'(?<![\w.])'+re.escape(parameter)+r'(?![\w.])', expanded_pages[p]) for p in evidence+mentions) else 'L0'),
                 validation='current formals and Rd contract; L3 applies only to explicitly reviewed comparison parameters',version=version,source_sha=revision))
-    out=ROOT/'.cache/teaching-audit';out.mkdir(parents=True,exist_ok=True)
+    out = cache_dir() / 'audits/teaching'
+    out.mkdir(parents=True, exist_ok=True)
     series='v'+'.'.join(version.split('.')[:3])
     for filename, data in [(f'teaching-api-{series}.csv',rows),(f'teaching-parameters-{series}.csv',params)]:
         with (out/filename).open('w') as f:

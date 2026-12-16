@@ -100,7 +100,7 @@ ggchord_backbone_residues <- function(layer, plot) {
   })
   data <- do.call(rbind, per_reference)
   ggproto(NULL, layer, data = data, ggchord_backbone_residue = TRUE,
-    geom = GeomBackboneResidue)
+    geom = ggproto(NULL, GeomBackboneResidue, draw_key = layer$geom$draw_key))
 }
 
 # Use the same origin, oriented backbone and panel frames as source-position

@@ -104,7 +104,7 @@ ggchord_focus_points <- function(value, lo, hi) {
 }
 
 ggchord_focus_nested_intervals <- function(data, lo, hi, origin, caller,
-                                           point_column = NULL) {
+                                           point_column = NULL, index_segments = FALSE) {
   if (is.null(data) || (is.data.frame(data) && !nrow(data))) return(data)
   if (!is.data.frame(data) || !all(c("start", "end") %in% names(data)) ||
       !is.numeric(data$start) || !is.numeric(data$end) ||
@@ -141,6 +141,11 @@ ggchord_focus_nested_intervals <- function(data, lo, hi, origin, caller,
     }
   }
   out$.lo <- out$.hi <- NULL
+  # The same parent can appear in multiple windows. Number its original
+  # parts, not just those retained in this window.
+  if (index_segments && !"segment_index" %in% names(out)) {
+    out$segment_index <- unname(which(keep))
+  }
   out
 }
 
@@ -153,12 +158,11 @@ ggchord_focus_feature_parts <- function(row, lo, hi, origin, caller) {
     is.data.frame(row$segments[[1L]]) && nrow(row$segments[[1L]]) > 0L
   if (has_segments) {
     segments <- ggchord_focus_nested_intervals(
-      row$segments[[1L]], lo, hi, origin, caller)
+      row$segments[[1L]], lo, hi, origin, caller, index_segments = TRUE)
     if (!nrow(segments)) return(NULL)
-    if (!"segment_index" %in% names(segments)) segments$segment_index <- seq_len(nrow(segments))
     if (!"segment_type" %in% names(segments)) segments$segment_type <- "standard"
     if (!"color" %in% names(segments)) segments$color <- NA_character_
-    if (!any(segments$segment_type != "gap")) return(NULL)
+    if (all(segments$segment_type %in% "gap")) return(NULL)
     row$segments <- I(list(segments))
     if ("segment_count" %in% names(row)) row$segment_count <- nrow(segments)
     # These fields derive from segments. Keeping a cached run would overwrite

@@ -42,6 +42,11 @@ The position stage returns a table of logical placements, with one row
 for each body placement unit or annotation request. It includes source
 members, layer and view identity, the resolved policy and its origin,
 lane and offsets, candidate and selected regions, and the final status.
+For plain interval feature bodies with the identity Stat and no supplied
+lineage, \code{source_members} identifies the one-based layer input rows
+before window expansion or panel selection. Supplied or computed members
+can be record identifiers, labels or sets; a numeric member is not
+necessarily a subscript into the layer input.
 Resolved body settings, request priority and selected label arrangement
 explain the policy used for each placement.
 \code{leader_route_status} records a detour or an unresolved routing conflict
@@ -67,8 +72,12 @@ Its statistic stage is not applicable. Composition geometry also reports
 guide layout and jointly trained visual scale domains. Character views
 include observed cells and their view paths in \code{geometry$residue_cells}.
 Auto records its requested and measured display levels in \code{geometry$zoom_regions}.
-\code{measurement$status} describes the device used for measurement. With the
-geometry stage, \code{geometry$metrics} reports each panel's measurement status,
+\code{measurement$status} describes the device used for measurement. When a
+successful measurement is reused for mapped or statistical data, the
+reported device is the captured one, even without requesting geometry.
+Reading a snapshot does not open a new device. A source-only export does not
+report a measurement. With the geometry stage, \code{geometry$metrics} reports
+each panel's measurement status,
 geometry metric status, convergence and number of refinement passes. A
 render using a private estimate device can converge on that device while
 its geometry metrics remain estimates for the requested output. Native

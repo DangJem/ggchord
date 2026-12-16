@@ -55,6 +55,10 @@ The statistic bins the midpoints of closed query and subject
 intervals over their complete references. Bins are evaluated within
 reference pairs, orientation, explicit groups and facets. Bins below
 \code{min_bundle} retain separate source records.
+For a bundle of multiple input rows, existing plain numeric
+\code{qspan} and \code{sspan} columns of valid input spans are set to typed
+\code{NA}, even when equal. A single input row keeps its values.
+Inspect the source stage for the original spans.
 }
 \examples{
 library(ggplot2)

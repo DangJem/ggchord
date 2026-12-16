@@ -114,6 +114,9 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
   if (!ggchord_identity_stat(stat) || !ggchord_is_data_identity(position))
     ggchord_stop(caller, ": use identity Stat and Position")
   dots <- ggchord_colour_dots(dots, caller)
+  fixed <- intersect(names(dots), c("x", "y", "xend", "yend", "label"))
+  if (length(fixed)) ggchord_stop(caller, ": ", paste(fixed, collapse = ", "),
+    " must come from the cell data, not a fixed aesthetic")
   ggchord_residue_validate_styles(c(names(mapping), names(dots)), representation, overflow, caller)
   ggchord_check_geom_params(dots, GeomResidue, caller)
   if (!is.null(data) && !is.data.frame(data) && !is.function(data) && !rlang::is_formula(data))
@@ -164,6 +167,8 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
       self$computed_mapping <- mapping
       value <- ggproto_parent(layer, self)$compute_aesthetics(data, plot)
       if (nrow(value)) {
+        if (wrapped && !isTRUE(self$grid_consensus))
+          value <- ggchord_grid_observation_aes(value, data, caller)
         if (!is.null(reference)) {
           ggchord_require_columns(data, c("row_id", "column", "letter"), caller)
           source <- plot$ggchord_alignment %||% data
@@ -292,6 +297,27 @@ ggchord_residue_guides <- function(guides) {
         ggchord_residue_key_guide(guide, breaks)
       })
       ggproto_parent(guides, self)$merge()
+    },
+    package_box = function(self, grobs, position, theme) {
+      package <- ggproto_parent(guides, self)$package_box
+      box <- package(grobs, position, theme)
+      # Keep explicit packing, side and individual guide settings. Reflow
+      # only an overflowing pair of text and fallback-palette guides.
+      if (!is.null(theme$legend.box) || !position %in% c("left", "right", "top", "bottom") ||
+          length(grobs) != 2L || length(self$params) != 2L) return(box)
+      channels <- unlist(lapply(self$params, function(p) p$ggchord_residue_channels))
+      if (!setequal(channels, c("colour", "fill"))) return(box)
+      canvas <- ggchord_render_dimensions()
+      if (!all(is.finite(canvas))) return(box)
+      margins <- ggplot2::calc_element("plot.margin", theme)
+      if (length(margins) == 4L) canvas <- canvas - c(
+        convertWidth(sum(margins[c(2L, 4L)]), "mm", TRUE),
+        convertHeight(sum(margins[c(1L, 3L)]), "mm", TRUE))
+      axis <- if (position %in% c("left", "right")) 2L else 1L
+      if (ggchord_guide_size(box)[axis] <= canvas[axis]) return(box)
+      theme$legend.box <- if (axis == 2L) "horizontal" else "vertical"
+      paired <- package(grobs, position, theme)
+      if (all(ggchord_guide_size(paired) < canvas)) paired else box
     })
 }
 
@@ -299,12 +325,29 @@ ggchord_residue_key_guide <- function(guide, breaks) {
   force(breaks)
   ggproto(NULL, guide, get_layer_key = function(params, layers, data, theme = NULL) {
     out <- guide$get_layer_key(params, layers, data, theme)
-    channels <- intersect(params$aesthetic, c("colour", "fill"))
-    if (!length(channels) || length(out$decor) != length(layers)) return(out)
+    if (length(out$decor) != length(layers)) return(out)
     for (i in seq_along(out$decor)) {
       layer <- layers[[i]]
-      if (!inherits(layer, "LayerResidue") || !is.null(out$decor[[i]]$data$label)) next
+      if (!inherits(layer, "LayerResidue")) next
+      # Match the guide to this layer's own scale, including scoped aliases.
+      channels <- c(colour = "colour", fill = "fill")
+      aliases <- layer$ggchord_key_aliases
+      scoped <- intersect(names(channels), names(aliases))
+      channels[scoped] <- aliases[scoped]
       mapping <- layer$computed_mapping
+      channels <- channels[channels %in% intersect(names(mapping), params$aesthetic)]
+      out$ggchord_residue_channels <- union(out$ggchord_residue_channels, names(channels))
+      key <- out$decor[[i]]
+      if (!length(channels) || !is.null(key$data$label)) next
+      # A fallback palette needs a fill key. When both channels are merged,
+      # avoid painting text over its own identical colour.
+      if ("fill" %in% names(channels) && identical(key$params$representation, "text") &&
+          identical(key$params$overflow, "tile")) {
+        if (!"colour" %in% names(channels))
+          out$decor[[i]]$params$representation <- "tile"
+        else if (!identical(key$data[[channels["fill"]]], key$data[[channels["colour"]]]))
+          out$decor[[i]]$params$representation <- "tile_text"
+      }
       label <- as_label(mapping$label)
       # Match the raw break to its source field, even when colours coincide.
       mapped <- Filter(function(expr) {
@@ -358,7 +401,7 @@ GeomResidue <- ggproto("GeomResidue", ggplot2::Geom,
     tile <- ggplot2::draw_key_polygon(data, params, size)
     if (kind == "tile") tile else grobTree(tile, letters)
   },
-  draw_panel = function(data, panel_params, coord, representation = "tile_text",
+  draw_panel = function(self, data, panel_params, coord, representation = "tile_text",
       overflow = "tile", line_width = NULL, auto_size = FALSE, na.rm = FALSE) {
       if (!inherits(coord, "CoordCartesian") || isTRUE(coord$ggchord_coord))
       ggchord_stop("geom_grid(): Cartesian coordinates are required")
@@ -371,7 +414,7 @@ GeomResidue <- ggproto("GeomResidue", ggplot2::Geom,
     if (!nrow(data)) return(nullGrob())
     grid::gTree(data = data, panel_params = panel_params, coord = coord,
       overflow = overflow, representation = representation, auto_size = auto_size,
-      cl = "ggchord_residue_grob")
+      consensus = inherits(self, "GeomGridConsensus"), cl = "ggchord_residue_grob")
   })
 
 ggchord_residue_glyph_metrics <- function(data) {
@@ -425,6 +468,11 @@ makeContent.ggchord_residue_grob <- function(x) {
     gp = gpar(col = alpha(d$colour[fit], d$alpha[fit]),
       fontsize = d$size[fit] * 72.27 / 25.4, fontfamily = d$family[fit],
       fontface = d$fontface[fit], lineheight = d$lineheight[fit]))
+  if (length(x$grid_bridges) && any(tile_rows)) {
+    bridges <- ggchord_grid_tile_bridges(x$grid_bridges, tiles, c(panel_w, panel_h),
+      d[tile_rows, , drop = FALSE], fit[tile_rows])
+    return(grid::setChildren(x, gList(tiles, bridges, letters)))
+  }
   grid::setChildren(x, gList(tiles, letters))
 }
 

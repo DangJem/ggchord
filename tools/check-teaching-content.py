@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from local_paths import cache_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = json.loads((ROOT / 'website/pages.json').read_text())
@@ -54,7 +55,7 @@ for page in PAGES:
             rendering='HTML links/anchors checked by check-documentation.py',
             visual_scope='browser interaction acceptance cancelled by user; source/R/asset checks only',
             findings='; '.join(hits)))
-out = ROOT / '.cache/teaching-audit'
+out = cache_dir() / 'audits/teaching'
 out.mkdir(parents=True, exist_ok=True)
 for name, data, fields in [
     (f'content-pages-{series}.csv', rows, list(rows[0])),

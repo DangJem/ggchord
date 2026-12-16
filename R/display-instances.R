@@ -60,8 +60,44 @@ ggchord_instance_param <- function(value, instances) {
   if (is.list(value)) out else unlist(out, use.names = TRUE)
 }
 
+# A display window is applied after the feature input transform. Source
+# cropping deliberately discards derived render runs, but this final routing
+# step will not repeat the transform. Clip the prepared runs independently
+# from the source segments; never replace disjoint pieces by their envelope.
+ggchord_window_feature_parts <- function(source, lo, hi, circular_length) {
+  caller <- "layout_sequences(windows)"
+  row <- ggchord_focus_feature_parts(source, lo, hi, origin = 1, caller = caller)
+  if (is.null(row) || !NROW(source$segments[[1L]])) return(row)
+  runs <- source$.feature_runs[[1L]]
+  if (!NROW(runs)) return(row)
+  strand <- (source$.feature_biological_strand %||% source$strand)[1L]
+  if (length(circular_length) == 1L && is.finite(circular_length)) {
+    row$.window_complete_circle <- lo == 1 && hi == circular_length
+    pieces <- source$segments[[1L]]
+    if (nrow(runs) > 1L && (isTRUE(source$cross_origin[1L]) ||
+        isTRUE(source$crosses_origin[1L]) || ggchord_segments_cross_seam(pieces, circular_length)))
+      runs <- ggchord_join_circular_feature_runs(runs, circular_length, strand, pieces, join = FALSE)
+  }
+  # A previous focus may already have removed a biological end. Carry
+  # that state to the outer piece before applying the next display window.
+  if (isTRUE(source$.truncated_left))
+    runs$.truncated_left <- (runs$.truncated_left %||% FALSE) | runs$start == min(runs$start)
+  if (isTRUE(source$.truncated_right))
+    runs$.truncated_right <- (runs$.truncated_right %||% FALSE) | runs$end == max(runs$end)
+  runs <- ggchord_focus_nested_intervals(runs, lo, hi, 1, caller, point_column = "boundaries")
+  if (!NROW(runs)) return(NULL)
+  clipped <- if (identical(strand, "-")) runs$.truncated_left else runs$.truncated_right
+  runs$draw_head[clipped] <- FALSE
+  runs$draw_start_head[runs$.truncated_left] <- FALSE
+  row$.truncated_left <- isTRUE(source$.truncated_left) || any(runs$.truncated_left)
+  row$.truncated_right <- isTRUE(source$.truncated_right) || any(runs$.truncated_right)
+  row$.feature_runs <- I(list(runs))
+  row
+}
+
 ggchord_instance_expand <- function(input, instances, reference = FALSE, location = NULL,
-                                      check_window = TRUE, label_boundary = NULL) {
+                                      check_window = TRUE, label_boundary = NULL,
+                                      circular_lengths = NULL, feature = FALSE) {
   if (is.null(input)) return(list(data = NULL, rows = integer()))
   ggchord_require_columns(input, "seq_id", "display instances")
   point <- isTRUE(location %in% c("site", "cut"))
@@ -105,6 +141,17 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
         out[[field]] <- pmax(from - boundary, pmin(to, out[[field]])) - from + 1
       }
     }
+    if (feature && interval) {
+      # Use the original inclusive bounds, not the translated local values.
+      # Prepared multi-run bodies retain their own end flags. A truncated
+      # bounding box at a seam does not mean a visible run was cut.
+      plain <- if (is.null(out$.feature_runs)) rep(TRUE, nrow(out)) else
+        !vapply(out$.feature_runs, function(x) NROW(x) > 0L, logical(1))
+      out$.truncated_left <- (out$.truncated_left %||% rep(FALSE, nrow(out))) |
+        (plain & out$.window_source_start < from)
+      out$.truncated_right <- (out$.truncated_right %||% rep(FALSE, nrow(out))) |
+        (plain & out$.window_source_end > to)
+    }
     if (identical(location, "cut") && "cut_status" %in% names(out)) {
       out$.window_source_cut_status <- out$cut_status
       out$cut_status <- ggchord_annotation_cut_status(out)
@@ -113,8 +160,8 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
     nested <- c("segments", ".feature_runs", ".feature_boundaries", "cleavage_arrows")
     if (check_window && !point && nrow(out) && any(nested %in% names(out))) {
       parts <- lapply(seq_len(nrow(out)), function(i) {
-        ggchord_focus_feature_parts(out[i, , drop = FALSE], from[i], to[i],
-          origin = 1, caller = "layout_sequences(windows)")
+        ggchord_window_feature_parts(out[i, , drop = FALSE], from[i], to[i],
+          circular_lengths[instances$seq_id[targets[i]]])
       })
       keep <- !vapply(parts, is.null, logical(1))
       out <- if (any(keep)) ggchord_rbind_fill(parts[keep]) else out[FALSE, , drop = FALSE]
@@ -414,7 +461,10 @@ ggchord_prepare_instances <- function(plot, seqs) {
         NROW(p$anchor_data) && "window_start" %in% names(instances)
       expanded <- ggchord_instance_expand(input, instances,
         reference = ggchord_reference_layer(type, p$label_kind), location = location,
-        check_window = !follow_target, label_boundary = label_boundary)
+        check_window = !follow_target, label_boundary = label_boundary,
+        feature = type == "gene",
+        circular_lengths = if (isTRUE(plot$coordinates$ggchord_circular))
+          setNames(seqs$length, seqs$seq_id))
       if (type == "seq_break" && "window_start" %in% names(instances) && nrow(expanded$data)) {
         window <- instances[match(expanded$data$seq_id, instances$key), , drop = FALSE]
         flags <- ggchord_seq_break_flags(input)
@@ -435,6 +485,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
         expanded$data <- expanded$data[keep, , drop = FALSE]
         expanded$rows <- expanded$rows[keep]
       }
+      p$body_member_rows <- ggchord_body_member_rows(layer, input, expanded$rows)
       input <- expanded$data
       p$visual_source <- ggchord_visual_rows(p$visual_source, expanded$rows)
       if (length(keys)) p$instance_facet_rows <- expanded$rows
@@ -469,8 +520,26 @@ ggchord_prepare_instances <- function(plot, seqs) {
   if (!is.null(coord$collinear_anchor) || !is.null(coord$collinear_segments)) {
     source_coord <- coord
     coord <- ggproto(NULL, source_coord)
-    if (!is.null(coord$collinear_anchor) && any(!coord$collinear_anchor$seq_id %in% instances$key))
-      coord$collinear_anchor <- ggchord_instance_expand(coord$collinear_anchor, instances)$data
+    anchor <- coord$collinear_anchor
+    if (!is.null(windows) && !is.null(anchor)) {
+      # Anchors use source coordinates, including when an instance selects
+      # the destination. Expand once, then hand local positions to the layout.
+      if (!is.null(anchor[["instance_id"]])) {
+        at <- match(anchor$instance_id, instances$instance_id)
+        stated <- arrangement$anchor[["seq_id"]]
+        if (anyNA(at) || (!is.null(stated) && (anyNA(stated) ||
+            any(as.character(stated) != instances$seq_id[at]))))
+          ggchord_stop("layout_sequences(): anchor instance must match its source")
+        anchor$seq_id <- instances$seq_id[at]
+      }
+      point <- !is.null(anchor[["position"]])
+      if (point) anchor$pos <- anchor$position
+      anchor <- ggchord_instance_expand(anchor, instances)$data
+      if (point) anchor$position <- anchor$pos
+      coord$collinear_anchor <- anchor
+    } else if (!is.null(anchor) && any(!anchor$seq_id %in% instances$key)) {
+      coord$collinear_anchor <- ggchord_instance_expand(anchor, instances)$data
+    }
     plot$coordinates <- coord
   }
   plot$ggchord$complete_display_instances <- instances
@@ -536,14 +605,29 @@ ggchord_check_displayed_hsps <- function(layout, plot) {
 
 ggchord_restore_instance_data <- function(data, instances, fields = names(data)) {
   if (!is.data.frame(data) || !nrow(data) || is.null(instances)) return(data)
-  for (pair in list(c("seq_id", "display_instance_id"), c("seq_id", "q_instance"), c("seq_id2", "s_instance"))) {
-    if (!pair[1] %in% fields || !pair[1] %in% names(data)) next
-    at <- match(as.character(data[[pair[1]]]), instances$key)
+  # Input keys are display addresses. A restored source name can itself be
+  # another display address, so resolve each endpoint once, not once per alias.
+  for (field in intersect(c("seq_id", "seq_id2"), intersect(fields, names(data)))) {
+    subject <- field == "seq_id2"
+    aliases <- if (subject) "s_instance" else
+      c("display_instance_id", if ("seq_id2" %in% names(data)) "q_instance")
+    key <- as.character(data[[field]])
+    at <- match(key, instances$key)
+    # Some callers pass already restored rows. Retain their display address
+    # when it identifies this source. A resolved address outranks a selector.
+    selector <- if (subject) "instance_id2" else "instance_id"
+    for (tag in intersect(c(selector, rev(aliases)), names(data))) {
+      stated <- match(as.character(data[[tag]]), instances$instance_id)
+      restored <- !is.na(stated) & !is.na(key) & key == instances$seq_id[stated]
+      at[restored] <- stated[restored]
+    }
     known <- !is.na(at)
     if (!any(known)) next
-    if (!pair[2] %in% names(data)) data[[pair[2]]] <- rep(NA_character_, nrow(data))
-    data[[pair[2]]][known] <- instances$instance_id[at[known]]
-    data[[pair[1]]][known] <- instances$seq_id[at[known]]
+    for (tag in aliases) {
+      if (!tag %in% names(data)) data[[tag]] <- rep(NA_character_, nrow(data))
+      data[[tag]][known] <- instances$instance_id[at[known]]
+    }
+    data[[field]][known] <- instances$seq_id[at[known]]
   }
   data
 }

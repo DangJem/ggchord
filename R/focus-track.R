@@ -6,6 +6,10 @@
 #' measurement units. Earliest source coordinates are available through
 #' the source columns and [data_report()].
 #' A declared coordinate unit must agree with the observation's reference.
+#' With segmented interval input, segments are cropped and translated to each
+#' window along with the parent interval. A parent with supplied segments is
+#' omitted from a window if no non-gap segment remains. NULL or zero-row
+#' segment tables retain the ordinary unsegmented interval behaviour.
 #'
 #' @param data Track data frame.
 #' @param sequences Complete reference dictionary.
@@ -52,6 +56,33 @@ focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary 
   hits <- ggchord_track_window_hits(at, start, end, match(windows$.source_seq_id, seq_data$seq_id),
     windows$.focus_start, windows$.focus_end, boundary)
   lineage <- hits$input
+  projected <- NULL
+  if (type == "interval" && "segments" %in% names(data)) {
+    parts <- data[["segments"]]
+    if (!is.list(parts) || !is.null(dim(parts)))
+      ggchord_stop(caller, ": segments must be a list of interval tables")
+    # Coverage treats NULL and zero-row tables as unsegmented observations.
+    # Do not confuse them with a compound interval whose parts were all cut.
+    empty <- vapply(parts, function(x) is.null(x) ||
+      (is.data.frame(x) && !nrow(x)), logical(1))
+    check <- data
+    if (any(empty)) check$segments[empty] <- list(NULL)
+    ggchord_validate_feature_segments(check, caller)
+    projected <- parts[lineage]
+    keep <- rep(TRUE, length(lineage))
+    for (j in which(!empty[lineage])) {
+      i <- lineage[j]
+      w <- hits$window[j]
+      piece <- ggchord_focus_nested_intervals(parts[[i]],
+        windows$.focus_start[w], windows$.focus_end[w], source$origin[at[i]], caller)
+      keep[j] <- nrow(piece) > 0L && (is.null(piece[["segment_type"]]) ||
+        any(!piece[["segment_type"]] %in% "gap"))
+      projected[[j]] <- piece
+    }
+    lineage <- lineage[keep]
+    hits$window <- hits$window[keep]
+    projected <- projected[keep]
+  }
   # Row binding can reconstruct dimnames, POSIXlt fields and subclass
   # attributes. Keep those input methods when gathering structured metadata.
   standard_attributes <- c("names", "row.names", "class", "groups", "ggchord_track_focus", "ggchord_data_report")
@@ -76,6 +107,7 @@ focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary 
       out$.source_pos <- ggchord_track_source_values(out[[".source_pos"]], a + origin - 1)
       out$pos <- a - lo + 1
     } else {
+      if (!is.null(projected)) out$segments <- projected
       out$.source_start <- ggchord_track_source_values(out[[".source_start"]], a + origin - 1)
       out$.source_end <- ggchord_track_source_values(out[[".source_end"]], b + origin - 1)
       out$start <- pmax(a, lo) - lo + 1

@@ -93,7 +93,7 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
             if (role != "link" && any(circular))
               fail(reversed[circular], "ambiguous circular endpoints; supply ordered segments")
             if (role == "link") {
-              strand <- sub("seq_id$", "strand", id)
+              strand <- if (id == "seq_id2") "strand2" else "strand"
               declared <- as.character(table[[strand]] %||% rep(NA_character_, nrow(table)))
               inferred <- ggchord_link_endpoint_strand(a[reversed], b[reversed], declared[reversed],
                 paste(caller, path), strand)

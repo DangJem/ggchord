@@ -1,13 +1,17 @@
 # Current plotting signatures and compatibility evidence, separate from the
 # immutable v0.16.0 full-source audit. No plots or package tests are executed.
 pkgload::load_all(quiet = TRUE)
-out <- "design-roadmap/audit-generated"
+source("tools/local-cache.R", local = TRUE)
+out <- ggchord_audit_dir("api-inventory")
 files <- sort(c(list.files("R", pattern = "[.]R$", full.names = TRUE),
   list.files("man", pattern = "[.]Rd$", full.names = TRUE), "NAMESPACE",
   "DESCRIPTION", "tools/audit-grammar.R"))
 before <- tools::md5sum(files)
 exports <- sort(getNamespaceExports("ggchord"))
-own <- read.csv(file.path(out, "api_exports.csv"), na.strings = character())
+export_inventory <- file.path(out, "api_exports.csv")
+if (!file.exists(export_inventory))
+  export_inventory <- "design-roadmap/audit-generated/api_exports.csv"
+own <- read.csv(export_inventory, na.strings = character())
 exports <- intersect(exports, own$symbol[!own$is_third_party_reexport])
 functions <- exports[grepl("^(geom_|stat_|position_|coord_|scale_|guide_|theme_)", exports) |
   exports == "ggchord"]

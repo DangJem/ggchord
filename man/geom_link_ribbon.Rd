@@ -44,7 +44,10 @@ The default outline is muted green (#53776A), 0.18 mm wide. Set
 \code{colour = NA} to omit it. When \code{linetype} is omitted and unmapped, visible outlines connecting
 nonadjacent rows or radial spokes are dashed. Radial adjacency is cyclic.
 Set \code{tip} to \code{"from"}, \code{"to"} or \code{"both"} for a directional tip, with
-\code{tip_length} in mm. Endpoint colours use \code{fill_from} and \code{fill_to} with
+\code{tip_length} in mm, capped at half the available centreline. With smooth
+avoidance between distinct straight collinear rows, the decorative tip
+starts inside the clear corridor; the recorded interval fronts stay intact.
+Endpoint colours use \code{fill_from} and \code{fill_to} with
 \code{fill_mode = "endpoint"}, supplied as fixed colours or using explicit scales.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}

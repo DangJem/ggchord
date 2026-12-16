@@ -20,10 +20,27 @@ python3 tools/clean-local-artifacts.py --clean
 以下内容保留：`R/`、`data/`、原始 `examples/`、`man/` 及正式引用图像、设计文档、审计脚本与既有验证材料、个人备份和 Git 分支/标签/历史。
 工具不清理整个 `.codex-tmp`，不执行 `git clean`、历史重写或自动垃圾回收。
 
-日常诊断图、失败候选和大布局缓存应输出到系统临时目录或 `.codex-tmp`；需要
-保留证据时，优先记录精简指标、来源和生成命令，只提交必要最终图。相同图像
-按校验和复用已有文件。文档图仍在原位更新，避免为每次重跑另存整套图片。
-旧发布日志、输入和来源记录不应为节省少量空间而一并清空。
+## 开发缓存
+
+日常审计、诊断图、失败候选和布局实验使用仓库外的本机缓存。在 macOS 上默认是
+`~/Library/Caches/ggchord/`，Linux 使用 `${XDG_CACHE_HOME:-$HOME/.cache}/ggchord/`，
+Windows 使用 `%LOCALAPPDATA%\ggchord\`。如需改位置，设置绝对路径 `GGCHORD_CACHE_DIR`。
+手工审计也可用下面的命令取得缓存位置并在 `audits/` 下创建任务目录。
+
+```sh
+python3 tools/local_paths.py
+python3 tools/local_paths.py -- Rscript --vanilla tools/audit-api-disposition.R
+```
+
+启动器会在 R 启动前把临时目录设为本机缓存下的 `r-tmp/`。缓存路径含空格时，R 临时
+文件使用系统临时目录。网站构建也把该设置传给所有子进程。在当前 Mac checkout 中，
+普通 R 启动从项目 `.Renviron` 读取本机临时路径。
+直接使用 `Rscript --vanilla` 会跳过项目 `.Renviron`，使用系统环境提供的临时路径。
+需要保留的精简指标、来源和复现命令继续随对应报告保存。
+
+网站在本机缓存中暂存构建，验收成功后更新 `.site/` 预览。中间渲染缓存保存在
+`website/`，诊断在 `website-diagnostics/`，排错时可到 `website-builds/` 查找失败构建。
+历史文档中的 `.cache/` 和 `.codex-tmp/` 路径按当时记录解释。
 
 本次实际清理与校验见
 [v0.27.0-storage-cleanup-results.json](long-term-audit/v0.27.0-storage-cleanup-results.json)。

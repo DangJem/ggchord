@@ -190,13 +190,49 @@ ggchord_alignment_layout <- function(built, data) {
     data$display_row <- slots$instance[addresses]
     data$display_column <- data$display_col
   }
-  observed <- do.call(rbind, lapply(built$data[layers], function(d) d[c("x", "y", "label")]))
+  native_grid <- !is.null(frame) && inherits(coord, "CoordGrid")
+  if (native_grid) {
+    # Restrict the registry to the union of the actual, already validated
+    # observation layers. An optional overlay must not duplicate hit targets.
+    registry <- ggchord_grid_cell_key(data)
+    visible <- lapply(layers, function(i) {
+      chosen <- built$plot$layers[[i]]$data
+      if (!is.data.frame(chosen) || !all(c("row_id", "column") %in% names(chosen)))
+        ggchord_stop(caller, ": missing registered cell identity")
+      at <- match(ggchord_grid_cell_key(chosen), registry)
+      ink <- built$data[[i]]
+      if (anyNA(at) || anyDuplicated(at) || length(at) != nrow(ink) ||
+          (length(at) && (!isTRUE(all(ink$x == xs$transform(data$display_column[at]))) ||
+           !isTRUE(all(ink$y == data$display_y[at])) ||
+           !identical(as.character(ink$label), data$letter[at]))))
+        ggchord_stop(caller, ": displayed rows conflict with the registered cells")
+      at
+    })
+    data <- data[sort(unique(unlist(visible, use.names = FALSE))), , drop = FALSE]
+  }
+  observed <- do.call(rbind, lapply(built$data[layers], function(d) {
+    if (!nrow(d)) return(data.frame(x = numeric(), y = numeric(), label = character()))
+    d[c("x", "y", "label")]
+  }))
   key <- function(x, y, label) paste(x, y, label, sep = "\r")
   expected <- key(xs$transform(data$display_column), data$display_y, data$letter)
   positions <- coord$transform(observed, built$layout$panel_params[[1L]])
+  # An explicit native Grid viewport crops paint, not the registered cells.
+  # Ordinary registered Cartesian plots still require every centre in view.
+  outside <- function(value, centre, limits) {
+    off <- value < 0 | value > 1
+    if (!any(off)) return(FALSE)
+    if (!native_grid || !is.numeric(limits) || length(limits) != 2L ||
+        any(is.infinite(limits) | is.nan(limits))) return(TRUE)
+    if (!anyNA(limits)) limits <- sort(limits)
+    cropped <- (!is.na(limits[1L]) & centre < limits[1L]) |
+      (!is.na(limits[2L]) & centre > limits[2L])
+    any(off & !cropped)
+  }
   if (!setequal(expected, key(observed$x, observed$y, observed$label)) ||
-      any(!is.finite(positions$x) | !is.finite(positions$y) |
-        positions$x < 0 | positions$x > 1 | positions$y < 0 | positions$y > 1))
+      any(!is.finite(positions$x) | !is.finite(positions$y)) ||
+      outside(positions$x, observed$x, coord$limits$x) ||
+      outside(positions$y, observed$y, coord$limits$y))
     ggchord_stop(caller, ": registered cells no longer match rendered residue positions/labels")
   ids <- unique(data$display_row)
   list(character = TRUE, seqs = ids, character_data = data,

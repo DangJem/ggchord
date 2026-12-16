@@ -24,6 +24,7 @@ Rplots.pdf
 /.codex-tmp/
 /.cache/
 /.site/
+/.site-swap-*/
 .Rproj.user/
 __pycache__/
 /cran-results/

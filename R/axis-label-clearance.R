@@ -1,3 +1,69 @@
+# The implicit sequence guide and an unconfigured coverage column track both
+# start above a linear reference. Only take the unused side in a measured,
+# otherwise empty row. Explicit declarations (even default-valued ones) win.
+ggchord_clear_coverage_axis <- function(plot, layout, registry) {
+  coord <- plot$coordinates
+  context <- ggchord_render_context()
+  if (!identical(context$status, "measured") || !inherits(coord, "CoordCollinear") ||
+      !identical(coord$collinear_seq_axis, "horizontal") || isTRUE(layout$curved_backbone) ||
+      !inherits(plot$facet, "FacetNull") || length(layout$seqs) != 1L ||
+      !is.null(coord$ratio) || !identical(coord$fit, "geometry") ||
+      !is.null(coord$user_xlim) || !is.null(coord$user_ylim) ||
+      !is.null(plot$scales$get_scales("seq_position")) || length(plot$ggchord$theme_explicit) ||
+      !is.null(layout$shared_axis) || length(plot$layers) != 2L ||
+      length(plot$mapping) || NROW(layout$obstacles)) return(layout)
+
+  seq <- Filter(function(x) identical(x$ggchord_type, "seq"), plot$layers)
+  track <- Filter(function(x) identical(x$ggchord_type, "track"), plot$layers)
+  if (length(seq) != 1L || length(track) != 1L) return(layout)
+  backbone <- seq[[1L]]$ggchord_params
+  p <- track[[1L]]$ggchord_params
+  if (!identical(p$native_stat, "coverage") || !identical(p$native_geom, "col") ||
+      length(plot$ggchord$track_entries[[p$track_id]]$layout) ||
+      !identical(backbone$seq_style, "single") || !inherits(backbone$feature_position, "PositionIdentity") ||
+      length(seq[[1L]]$aes_params) || length(seq[[1L]]$ggchord_input_mapping) ||
+      length(p$fixed_aesthetics) || length(track[[1L]]$ggchord_input_mapping)) return(layout)
+
+  ticks <- layout$axis_ticks
+  bars <- registry[[track[[1L]]$ggchord_layer_id]]$track
+  if (!NROW(ticks) || !NROW(bars) || !NROW(layout$axis_lines)) return(layout)
+  labels <- ticks[!is.na(ticks$label) & nzchar(ticks$label), , drop = FALSE]
+  bars <- bars[bars$.component == "track_poly", , drop = FALSE]
+  if (!nrow(labels) || !nrow(bars) || nrow(bars) %% 4L ||
+      !all(labels$label_angle == 0 & labels$label_vjust == 0)) return(layout)
+
+  # Measure in millimetres on this device. Check the filled portion of each
+  # rectangle, not the reserved band (empty and short bars must not move it).
+  ux <- context$units_per_mm[["x"]]; uy <- context$units_per_mm[["y"]]
+  base <- unname(layout$sequence_reference$y[1L])
+  labels$label_x <- labels$label_x / ux
+  labels$label_y <- (labels$label_y - base) / uy
+  boxes <- ggchord_text_boxes(labels, "label_x", "label_y", "label", "label_angle",
+    hjust_col = "label_hjust", vjust_col = "label_vjust", units_per_inch = 25.4)
+  a <- seq.int(1L, nrow(bars), by = 4L); b <- a + 2L
+  left <- pmin(bars$x[a], bars$x[b]) / ux; right <- pmax(bars$x[a], bars$x[b]) / ux
+  lower <- (pmin(bars$y[a], bars$y[b]) - base) / uy
+  upper <- (pmax(bars$y[a], bars$y[b]) - base) / uy
+  hit <- vapply(seq_len(nrow(boxes)), function(i)
+    any(left < boxes$xmin[i] & right > boxes$xmax[i] &
+      lower < boxes$ymin[i] & upper > boxes$cy[i]), logical(1))
+  if (!any(hit)) return(layout)
+
+  # Require the entire mirrored guide to clear the panel, with a physical
+  # margin. Do not enlarge the panel to manufacture clearance.
+  xr <- context$x_range / ux; yr <- (context$y_range - base) / uy
+  if (length(xr) != 2L || length(yr) != 2L || !all(is.finite(c(xr, yr))) ||
+      min(boxes$xmin) < min(xr) + .5 || max(boxes$xmax) > max(xr) - .5 ||
+      -max(boxes$ymax) < min(yr) + .5 || min(lower) <= 0 ||
+      min(c(layout$axis_lines$y, ticks$y0, ticks$y1) - base) < .7 * uy) return(layout)
+
+  layout$axis_lines$y <- 2 * base - layout$axis_lines$y
+  for (field in c("y0", "y1", "label_y")) ticks[[field]] <- 2 * base - ticks[[field]]
+  ticks$label_vjust <- 1 - ticks$label_vjust
+  layout$axis_ticks <- ticks
+  layout
+}
+
 # Automatically positioned circular strings may acquire bounded radial
 # clearance. Tick anchors, explicit breaks and physical offsets stay put.
 ggchord_axis_endpoints <- function(data) {

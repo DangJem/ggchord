@@ -80,10 +80,9 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
     source_span <- if (full_cells) ggchord_interval_front(row$start, row$end) else
       ggchord_residue_center(c(row$start, row$end))
     biological_x <- range(ggchord_collinear_x(source_span, id, ref))
-    cut_left <- isTRUE(row$.truncated_left)
-    cut_right <- isTRUE(row$.truncated_right)
-    head_cut <- if (identical(strand, "-")) cut_left else cut_right
-    start_head_cut <- if (identical(strand, "-")) cut_right else cut_left
+    cut <- ggchord_feature_cut_ends(row)
+    head_cut <- cut$head
+    start_head_cut <- cut$tail
     part_index <- 0L
     add_part <- function(xy, component = "polygon", boundary = NA_character_) {
       part_index <<- part_index + 1L

@@ -3,6 +3,7 @@
 import argparse, hashlib, json, os, platform, re, shutil, subprocess, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from local_paths import cache_dir, use_local_temp
 ROOT = Path(__file__).resolve().parents[1]
 
 def digest(path):
@@ -72,9 +73,13 @@ def inputs(paths):
 def shell_inputs():
     return inputs([ROOT/p for p in ['DESCRIPTION','NAMESPACE','LICENSE','inst/licenses/LICENSE.md','_pkgdown.yml','tools/render-website.R','tools/build-website.py','tools/site_cache.py','tools/website/handbook.py','tools/website/registry.py','tools/website-dependencies.R','website/pages.json','website/navigation.json']]+list((ROOT/'pkgdown').rglob('*')))
 
+def pending_dir():
+    return cache_dir() / 'pending-website' / key(str(ROOT))
+
+
 class Cache:
     def __init__(self, out, enabled=True):
-        self.out=out; self.enabled=enabled; self.root=ROOT/'.cache/website'; self.pending=ROOT/'.cache/pending-website'
+        self.out=out; self.enabled=enabled; self.root=cache_dir()/'website'; self.pending=pending_dir()
         if self.enabled:
             shutil.rmtree(self.pending,ignore_errors=True)
         self.report=[]; self.producer=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
@@ -110,6 +115,7 @@ class Cache:
 
 def publish():
     # Run the complete current site check before any entry becomes reusable.
+    use_local_temp()
     subprocess.run(['python3','tools/check-documentation.py'],cwd=ROOT,check=True)
     out=ROOT/'.site'; snap=json.loads((out/'source-snapshot.json').read_text())
     assert snap['status']=='verified unchanged across rendering and finalization'
@@ -117,14 +123,15 @@ def publish():
         assert all(digest(ROOT/n)==v for n,v in snap[group].items()),'Build inputs moved before cache promotion'
     manifest=json.loads((out/'build-manifest.json').read_text())
     for name, expected in manifest['source_sha256'].items():assert digest(ROOT/name)==expected
-    for path in (ROOT/'.cache/pending-website').glob('*/*'):
+    pending = pending_dir()
+    for path in pending.glob('*/*'):
         receipt=json.loads((path/'entry.json').read_text()); assert receipt['status']=='pending'
         assert {str(p.relative_to(path/'files')):digest(p) for p in (path/'files').rglob('*') if p.is_file()}==receipt['files']
         receipt['status']='verified';(path/'entry.json').write_text(json.dumps(receipt,sort_keys=True)+'\n')
-        target=ROOT/'.cache/website'/receipt['kind']/key(receipt['identity']);target.parent.mkdir(parents=True,exist_ok=True)
+        target=cache_dir()/'website'/receipt['kind']/key(receipt['identity']);target.parent.mkdir(parents=True,exist_ok=True)
         if target.exists():shutil.rmtree(target)
         os.replace(path,target)
-    shutil.rmtree(ROOT/'.cache/pending-website',ignore_errors=True)
+    shutil.rmtree(pending,ignore_errors=True)
     print('Verified current site and promoted native intermediate cache')
 
 if __name__=='__main__':

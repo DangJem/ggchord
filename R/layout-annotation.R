@@ -187,6 +187,7 @@ ggchord_layout_annotation_step <- function(
         gene$start, gene$end, sequence_length, strand,
         circular = circular, continuous = isTRUE(ref$periodic), full_cells = full_cells
       )
+      cut <- ggchord_feature_cut_ends(gene)
       part_index <- 0L
       for (piece_index in seq_along(pieces)) {
         piece <- pieces[[piece_index]]
@@ -197,8 +198,8 @@ ggchord_layout_annotation_step <- function(
           gene, sid, strand, mean(interval)
         )
         biological_strand <- as.character(gene$.feature_biological_strand %||% strand)
-        draw_head <- piece$draw_head && isTRUE(gene$.feature_draw_head %||% TRUE)
-        draw_start_head <- piece_index == 1L && isTRUE(
+        draw_head <- !cut$head && piece$draw_head && isTRUE(gene$.feature_draw_head %||% TRUE)
+        draw_start_head <- !cut$tail && piece_index == 1L && isTRUE(
           gene$.feature_draw_start_head %||% identical(biological_strand, "+/-")
         )
         shape_parts <- ggchord_feature_geometry(
@@ -215,8 +216,7 @@ ggchord_layout_annotation_step <- function(
           fixed_body_width = isTRUE(gene$.feature_fixed_body_width),
           profile = gene$.feature_profile[[1L]], nominal_width = gene$.feature_nominal_width %||% width,
           along_metric = ggchord_units_per_mm(), normal_metric = ggchord_units_per_mm(),
-          draw_tail = piece_index == 1L &&
-            !isTRUE(if (strand == "-") gene$.truncated_right else gene$.truncated_left)
+          draw_tail = piece_index == 1L && !cut$tail
         )
         piece_polygons <- list()
         for (part in seq_along(shape_parts)) {

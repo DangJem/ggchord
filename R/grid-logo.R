@@ -202,12 +202,13 @@ geom_logo <- function(mapping = NULL, data = NULL, method = "probability",
     ggchord_stop("Supply a prepared cell table or a data function; expand compact alignments with alignment_cells()")
   mapping <- mapping %||% aes()
   if (is.null(mapping$fill)) mapping$fill <- quo(letter)
+  dots <- list(...)
   for (field in c("xmin", "xmax", "ymin", "ymax", "label"))
-    if (field %in% names(mapping)) ggchord_stop("geom_logo(): ", field, " comes from the frequency table")
+    if (field %in% c(names(mapping), names(dots)))
+      ggchord_stop("geom_logo(): ", field, " comes from the frequency table")
   defaults <- aes(xmin = .grid_xmin, xmax = .grid_xmax, ymin = .grid_ymin,
     ymax = .grid_ymax, label = letter)
   for (field in names(defaults)) mapping[[field]] <- defaults[[field]]
-  dots <- list(...)
   if ("fill" %in% names(dots)) mapping$fill <- NULL
   layer <- ggplot2::layer(mapping = mapping, data = data, geom = GeomGridLogo,
     stat = "identity", position = "identity", show.legend = show.legend,
@@ -220,7 +221,15 @@ geom_logo <- function(mapping = NULL, data = NULL, method = "probability",
 GeomGridLogo <- ggproto("GeomGridLogo", ggplot2::Geom,
   required_aes = c("xmin", "xmax", "ymin", "ymax", "label"),
   default_aes = aes(fill = "grey20", alpha = NA_real_),
-  draw_key = ggplot2::draw_key_rect,
+  draw_key = function(data, params, size) {
+    # ggplot2 4.0.0 only reads the colour fallback of draw_key_rect().
+    # Keep its full, borderless key and alpha rather than substituting a polygon.
+    if (!is.na(data$fill %||% NA)) {
+      data$colour <- data$fill
+      data$fill <- NA
+    }
+    ggplot2::draw_key_rect(data, params, size)
+  },
   draw_panel = function(data, panel_params, coord, na.rm = FALSE) {
     if (!inherits(coord, "CoordGrid")) ggchord_stop("geom_logo(): use coord_grid()")
     projected <- coord$transform(data, panel_params)

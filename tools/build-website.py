@@ -13,6 +13,7 @@ import tempfile
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from local_paths import cache_dir, use_local_temp
 from site_cache import Cache, runtime, key as cache_key, shell_inputs, inputs as cache_inputs
 from website.search import search_records
 from website.source_links import github_install_commit, installation_markdown, tracked_paths
@@ -132,6 +133,39 @@ def assert_render_source_snapshot(snapshot, input_hashes):
                            'retain partial files but do not mark the build complete.')
 
 
+def replace_preview(out, preview, previous):
+    if preview.is_symlink():
+        raise RuntimeError('Refusing a symlink output directory')
+    if preview.exists():
+        preview.rename(previous)
+    try:
+        out.rename(preview)
+    except OSError:
+        if previous.exists():
+            previous.rename(preview)
+        raise
+
+
+def install_preview(out, preview):
+    if out.stat().st_dev == preview.parent.stat().st_dev:
+        replace_preview(out, preview, out.parent / 'previous')
+        return
+    # Only the verified final site crosses volumes. Keep the swap and rollback
+    # on the preview volume, after the copy has completed.
+    swap = Path(tempfile.mkdtemp(prefix='.site-swap-', dir=preview.parent))
+    previous = swap / 'previous'
+    try:
+        candidate = shutil.copytree(out, swap / 'site')
+        replace_preview(candidate, preview, previous)
+    except BaseException:
+        if previous.exists():
+            print(f'Previous preview retained at {previous}', flush=True)
+        else:
+            shutil.rmtree(swap)
+        raise
+    shutil.rmtree(swap)
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--reference-only',action='store_true',
@@ -146,14 +180,16 @@ def main():
     if args.reference_only:
         if args.publication:
             parser.error('--reference-only builds a local preview')
+        use_local_temp()
         build_api_reference(ROOT/'.site')
         return
+    use_local_temp()
     os.environ['TZ'] = 'UTC'
     preview = ROOT / '.site'
     if preview.is_symlink():
         raise SystemExit('Refusing a symlink output directory')
-    scratch = ROOT / '.cache'
-    scratch.mkdir(exist_ok=True)
+    scratch = cache_dir() / 'website-builds'
+    scratch.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='build-site-', dir=scratch))
     out = work / 'site'
     out.mkdir()
@@ -161,15 +197,7 @@ def main():
         build_site(out, args)
         subprocess.run(['python3', 'tools/site-audit/check-built.py', '--site', str(out),
                         '--report', str(out/'static-audit.json')], cwd=ROOT, check=True)
-        previous = work / 'previous'
-        if preview.exists():
-            preview.rename(previous)
-        try:
-            out.rename(preview)
-        except OSError:
-            if previous.exists():
-                previous.rename(preview)
-            raise
+        install_preview(out, preview)
     except BaseException:
         print(f'Unfinished website build retained at {work}', flush=True)
         raise
@@ -186,7 +214,7 @@ def build_site(out, args):
     cache = Cache(out,enabled=not args.no_cache)
     environment = runtime() if not args.no_cache else {}
     shell_identity = dict(schema=1,runtime=cache_key(environment),inputs=shell_inputs())
-    diagnostics = ROOT/'.cache/website-diagnostics'
+    diagnostics = cache_dir() / 'website-diagnostics'
     diagnostics.mkdir(parents=True, exist_ok=True)
     (diagnostics/'cache-runtime.json').write_text(json.dumps(environment,sort_keys=True)+'\n')
     (diagnostics/'cache-inputs.json').write_text(json.dumps(dict(shell=shell_identity),sort_keys=True)+'\n')

@@ -19,7 +19,7 @@ geom_consensus <- function(mapping = NULL, data = NULL, ...,
   layer <- geom_grid(mapping, data, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
   layer$grid_consensus <- TRUE
-  layer$geom <- ggproto(NULL, GeomGridConsensus)
+  layer$geom <- ggproto(NULL, GeomGridConsensus, draw_key = layer$geom$draw_key)
   layer
 }
 
@@ -28,7 +28,7 @@ ggchord_grid_link_arcs <- function(layer, plot, frame, metric) {
   copy <- reconstruct_layer(layer, layer$data, layer$mapping)
   copy$ggchord_params$reference <- NULL
   pairs <- ggchord_resolve_layer_input(copy, plot$data)
-  ggchord_require_columns(pairs, copy$ggchord_role_aes, caller)
+  ggchord_require_columns(pairs, c("seq_id", "seq_id2", "pos", "pos2"), caller)
   ggchord_project_integer(pairs$pos, "pos", caller)
   ggchord_project_integer(pairs$pos2, "pos2", caller)
   cells <- plot$ggchord_alignment

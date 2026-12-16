@@ -22,7 +22,21 @@ merge_ggchord_links(
 
 \item{group_by}{Additional grouping columns.}
 
-\item{extra_columns}{Keep consistent values or a list of source values.}
+\item{extra_columns}{Keep consistent values or a list of source values.
+Direction columns are structural, not extra columns. If present,
+\code{direction} and \code{relative_strand} keep their input form from the first
+row of each group, even when equivalent codes differ.
+In either mode, standard numeric \code{identity_pct}, \code{alignment_length}
+and \code{.source_row} columns keep their type. A group of one input row
+keeps its values; a group of multiple rows gets typed \code{NA} values in
+these columns. This exception to list output applies only to plain
+integer or double vectors with valid values or ordinary \code{NA} throughout.
+Invalid input is not repaired by this option.
+A requested weighted mean is reported separately in \code{summary_pident}.
+For input records of the original output group \code{j}, use
+\code{m <- data_report(result)$metadata} and
+\code{m$source_records[m$grouped_rows[[j]], , drop = FALSE]}.
+These indices describe the operation, not a later ordering of the rows.}
 
 \item{identity_summary}{Optionally report a length-weighted source mean.}
 }

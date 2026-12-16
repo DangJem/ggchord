@@ -31,77 +31,92 @@ ggchord_apply_ribbon_stat <- function(layer, specification) {
   layer
 }
 
+# Resolve roles and calculate their statistic as a single render-local value.
+# Display refinement must never combine a second mapping with a prior result.
+ggchord_link_stat_snapshot <- function(layer, plot, references, specification) {
+  caller <- ggchord_layer_input_context(layer)
+  fallback <- ggchord_layer_fallback(layer, plot$ggchord$data)
+  source <- ggchord_layer_source(layer, fallback)
+  input <- ggchord_resolve_layer_input(layer, fallback, data = source)
+  if (is.null(input)) ggchord_stop(caller, ": supply interval link data")
+  fields <- c("start", "end", "start2", "end2")
+  ggchord_require_columns(input, fields, caller)
+  fields <- c(fields, intersect("weight", names(input)))
+  for (field in fields) {
+    value <- input[[field]]
+    if (is.logical(value) && all(is.na(value))) input[[field]] <- as.numeric(value)
+  }
+  if (!is.null(input$weight) && (!is.numeric(input$weight) ||
+      any(is.infinite(input$weight) | is.nan(input$weight) | input$weight < 0, na.rm = TRUE)))
+    ggchord_stop(caller, ": weight must be numeric, finite and nonnegative")
+  missing <- !complete.cases(input[fields])
+  if (!".source_row" %in% names(input)) input$.source_row <- seq_len(nrow(input))
+  if (any(missing) && !isTRUE(layer$geom_params$na.rm))
+    warning(caller, ": omitted ", sum(missing), " incomplete relationship row(s)", call. = FALSE)
+  observations <- input[!missing, , drop = FALSE]
+  members <- ggchord_facet_stat_input(observations, plot, layer)
+  arguments <- specification$arguments
+  density <- identical(specification$type, "link_density")
+  normalization <- if (density)
+    ggchord_match_arg(arguments$normalization %||% "none", c("none", "pair_max"))
+  compute <- function(raw) {
+    data <- raw
+    ggchord_require_columns(data, ggchord_schema$interval_link$required, caller)
+    group <- raw[intersect("group", names(raw))]
+    grid <- ggchord_link_bins(data, references, arguments$bins %||% 80,
+      raw$weight, group, caller)
+    if (!density)
+      return(ggchord_bundle_binned_links(data, grid, arguments$min_bundle %||% 2))
+    computed <- c("q_bin", "s_bin", "bin_weight", "bin_area", "density_raw", "density",
+      "normalization", "density_unit")
+    if (any(computed %in% names(data))) ggchord_stop(caller, ": density fields collide with source columns")
+    data$q_bin <- grid$qbin
+    data$s_bin <- grid$sbin
+    data$bin_weight <- if (nrow(grid)) ave(grid$weight, grid$bin_group, FUN = sum) else numeric()
+    data$bin_area <- grid$area
+    data$density_raw <- data$bin_weight / grid$area
+    data$density <- data$density_raw
+    if (normalization == "pair_max" && nrow(data)) {
+      pair_max <- ave(data$density_raw, grid$pair_group, FUN = max)
+      data$density <- ifelse(pair_max > 0, data$density_raw / pair_max, 0)
+    }
+    data$normalization <- rep(normalization, nrow(data))
+    data$density_unit <- if (nrow(grid)) paste0("weight/(", grid$q_unit, " \u00d7 ", grid$s_unit, ")") else character()
+    data$source_members <- I(ggchord_link_source_members(data))
+    data
+  }
+  if (is.null(members)) result <- compute(observations) else {
+    panels <- plot$ggchord$source_facet_setup$panels
+    keys <- ggchord_facet_vars(plot)
+    result <- ggchord_rbind_fill(lapply(seq_len(nrow(panels)), function(panel) {
+      rows <- members$.ggchord_input_index[as.integer(members$PANEL) == panel]
+      part <- observations[rows, , drop = FALSE]
+      out <- compute(part)
+      out$.ggchord_stat_panel <- rep.int(panel, nrow(out))
+      for (key in keys) out[[key]] <- rep(panels[[key]][panel], nrow(out))
+      out
+    }))
+  }
+  if (density) attr(result, "ggchord_density_normalization") <- normalization
+  list(source = source, mapped = input, statistic = result)
+}
+
 ggchord_prepare_link_statistics <- function(plot, references) {
   for (layer in plot$layers) {
     p <- layer$ggchord_params
     specification <- p$link_stat
     if (is.null(specification)) next
-    caller <- ggchord_layer_input_context(layer)
-    input <- ggchord_resolve_layer_input(layer, ggchord_layer_fallback(layer, plot$ggchord$data))
-    if (is.null(input)) ggchord_stop(caller, ": supply interval link data")
-    fields <- c("start", "end", "start2", "end2")
-    ggchord_require_columns(input, fields, caller)
-    fields <- c(fields, intersect("weight", names(input)))
-    for (field in fields) {
-      value <- input[[field]]
-      if (is.logical(value) && all(is.na(value))) input[[field]] <- as.numeric(value)
-    }
-    if (!is.null(input$weight) && (!is.numeric(input$weight) ||
-        any(is.infinite(input$weight) | is.nan(input$weight) | input$weight < 0, na.rm = TRUE)))
-      ggchord_stop(caller, ": weight must be numeric, finite and nonnegative")
-    missing <- !complete.cases(input[fields])
-    if (!".source_row" %in% names(input)) input$.source_row <- seq_len(nrow(input))
-    if (any(missing) && !isTRUE(layer$geom_params$na.rm))
-      warning(caller, ": omitted ", sum(missing), " incomplete relationship row(s)", call. = FALSE)
-    observations <- input[!missing, , drop = FALSE]
-    members <- ggchord_facet_stat_input(observations, plot, layer)
-    arguments <- specification$arguments
-    density <- identical(specification$type, "link_density")
-    normalization <- if (density)
-      ggchord_match_arg(arguments$normalization %||% "none", c("none", "pair_max"))
-    compute <- function(raw) {
-      data <- raw
-      ggchord_require_columns(data, ggchord_schema$interval_link$required, caller)
-      group <- raw[intersect("group", names(raw))]
-      grid <- ggchord_link_bins(data, references, arguments$bins %||% 80,
-        raw$weight, group, caller)
-      if (!density)
-        return(ggchord_bundle_binned_links(data, grid, arguments$min_bundle %||% 2))
-      computed <- c("q_bin", "s_bin", "bin_weight", "bin_area", "density_raw", "density",
-        "normalization", "density_unit")
-      if (any(computed %in% names(data))) ggchord_stop(caller, ": density fields collide with source columns")
-      data$q_bin <- grid$qbin
-      data$s_bin <- grid$sbin
-      data$bin_weight <- if (nrow(grid)) ave(grid$weight, grid$bin_group, FUN = sum) else numeric()
-      data$bin_area <- grid$area
-      data$density_raw <- data$bin_weight / grid$area
-      data$density <- data$density_raw
-      if (normalization == "pair_max" && nrow(data)) {
-        pair_max <- ave(data$density_raw, grid$pair_group, FUN = max)
-        data$density <- ifelse(pair_max > 0, data$density_raw / pair_max, 0)
-      }
-      data$normalization <- rep(normalization, nrow(data))
-      data$density_unit <- if (nrow(grid)) paste0("weight/(", grid$q_unit, " \u00d7 ", grid$s_unit, ")") else character()
-      data$source_members <- I(ggchord_link_source_members(data))
-      data
-    }
     cache <- p$link_stat_cache
-    if (!is.null(cache$result)) result <- cache$result else if (is.null(members)) result <- compute(observations) else {
-      panels <- plot$ggchord$source_facet_setup$panels
-      keys <- ggchord_facet_vars(plot)
-      result <- ggchord_rbind_fill(lapply(seq_len(nrow(panels)), function(panel) {
-        rows <- members$.ggchord_input_index[as.integer(members$PANEL) == panel]
-        part <- observations[rows, , drop = FALSE]
-        out <- compute(part)
-        out$.ggchord_stat_panel <- rep.int(panel, nrow(out))
-        for (key in keys) out[[key]] <- rep(panels[[key]][panel], nrow(out))
-        out
-      }))
+    snapshot <- cache$snapshot
+    if (is.null(snapshot)) {
+      snapshot <- ggchord_link_stat_snapshot(layer, plot, references, specification)
+      if (!is.null(cache)) cache$snapshot <- snapshot
     }
-    if (density) attr(result, "ggchord_density_normalization") <- normalization
-    if (!is.null(cache)) cache$result <- result
+    input <- snapshot$mapped
+    result <- snapshot$statistic
     capture <- p$stage_capture
     if (!is.null(capture)) {
+      if ("source" %in% capture$requested) capture$source <- snapshot$source
       if ("mapped" %in% capture$requested) capture$mapped <- input
       if ("statistic" %in% capture$requested) capture$statistic <- result
     }
@@ -141,6 +156,10 @@ ggchord_prepare_link_statistics <- function(plot, references) {
 #'   intervals over their complete references. Bins are evaluated within
 #'   reference pairs, orientation, explicit groups and facets. Bins below
 #'   `min_bundle` retain separate source records.
+#'   For a bundle of multiple input rows, existing plain numeric
+#'   `qspan` and `sspan` columns of valid input spans are set to typed
+#'   `NA`, even when equal. A single input row keeps its values.
+#'   Inspect the source stage for the original spans.
 #' @examples
 #' library(ggplot2)
 #'

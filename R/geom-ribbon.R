@@ -15,7 +15,10 @@
 #'   `colour = NA` to omit it. When `linetype` is omitted and unmapped, visible outlines connecting
 #'   nonadjacent rows or radial spokes are dashed. Radial adjacency is cyclic.
 #'   Set `tip` to `"from"`, `"to"` or `"both"` for a directional tip, with
-#'   `tip_length` in mm. Endpoint colours use `fill_from` and `fill_to` with
+#'   `tip_length` in mm, capped at half the available centreline. With smooth
+#'   avoidance between distinct straight collinear rows, the decorative tip
+#'   starts inside the clear corridor; the recorded interval fronts stay intact.
+#'   Endpoint colours use `fill_from` and `fill_to` with
 #'   `fill_mode = "endpoint"`, supplied as fixed colours or using explicit scales.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -180,6 +183,7 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
   declared <- !missing(position)
   position <- ggchord_as_feature_position(position, caller, allowed = "link_endpoints")
   dots <- ggchord_colour_dots(list(...), caller)
+  if (".front_axis" %in% names(dots)) ggchord_stop(caller, ": .front_axis is internal")
   gap <- ggchord_physical_mm(gap, "geom_link_ribbon(): gap", TRUE)
   avoid <- ggchord_match_arg(avoid, c("none", "smooth"))
   if (!is.numeric(avoid_strength) || length(avoid_strength) != 1L ||

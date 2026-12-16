@@ -267,8 +267,9 @@ GeomGgchordTrack <- ggproto("GeomGgchordTrack", ggplot2::Geom,
       if (!identical(geom,ggplot2::GeomPolygon)) args$na.rm <- na.rm
       do.call(geom$draw_panel,c(args,native_draw_params[intersect(names(native_draw_params),keys)]))
     }
-    if (nrow(polys)) grobs[[length(grobs) + 1L]] <- draw(ggplot2::GeomPolygon,polys,"rule")
-    if (nrow(lines)) grobs[[length(grobs) + 1L]] <- draw(ggplot2::GeomPath,lines,c("arrow","lineend","linejoin","linemitre"))
+    strokes <- c("lineend", "linejoin", "linemitre")
+    if (nrow(polys)) grobs[[length(grobs) + 1L]] <- draw(ggplot2::GeomPolygon, polys, c("rule", strokes))
+    if (nrow(lines)) grobs[[length(grobs) + 1L]] <- draw(ggplot2::GeomPath, lines, c("arrow", "arrow.fill", strokes))
     if (nrow(points)) grobs[[length(grobs) + 1L]] <- ggplot2::GeomPoint$draw_panel(points, panel_params, coord, na.rm = na.rm)
     if (nrow(labels)) {
       labels$angle <- labels$angle %||% 0

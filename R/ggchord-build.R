@@ -313,6 +313,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     primary <- tracks$layout; registry <- tracks$registry; inputs <- tracks$inputs
     axes <- ggchord_track_axes(primary, registry, plot)
     registry <- axes$registry; primary$track_axes <- axes$axes
+    primary <- ggchord_clear_coverage_axis(plot, primary, registry)
     primary$obstacles <- ggchord_rbind_fill(list(primary$obstacles, primary$track_obstacles))
     # Only requested automatic avoidance consumes the newly registered bands.
     for (id in names(groups)) {

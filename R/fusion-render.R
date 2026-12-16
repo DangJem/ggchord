@@ -310,6 +310,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
   fronts <- list()
   paths <- list()
   ribbons <- list()
+  grid_lines <- list()
   for (i in seq_along(x$ribbons)) {
     layer <- x$ribbons[[i]]
     input <- ribbon_mapped[[layer$id]]
@@ -431,6 +432,15 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
         fronts <- c(fronts, connection$fronts)
         paths[[length(paths) + 1L]] <- connection$path
         ribbons[[length(ribbons) + 1L]] <- connection$grob
+        if (layer$kind == "link") for (front in connection$fronts) {
+          # A vertical exit has already left the source row. Do not reveal
+          # the connection through a different or repeated display row.
+          if (is.null(front$cell_half_height_mm) || front$normal_y != 0) next
+          id <- front$panel_id
+          trace <- list(grob = connection$grob, edge = c(front$x, front$y),
+            direction = front$normal_x, row = front$local_y, half = front$cell_half_height_mm)
+          grid_lines[[id]] <- c(grid_lines[[id]], list(trace))
+        }
         report <- connection$report
       }
       connection_rows[[length(connection_rows) + 1L]] <- report
@@ -478,6 +488,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     background = nullGrob(), foreground = guide, bounds = NULL)
   overlap_mode <- isTRUE(x$allow_overlap) || any(vapply(nested_results,
     function(n) nrow(n$export$overlaps) > 0L, logical(1)))
+  if (length(grid_lines) && !overlap_mode) render_events <- ggchord_fusion_grid_lines(render_events, grid_lines)
   grob <- ggchord_fusion_render_events(render_events, connection_grobs, overlay_grobs, canvas, overlap_mode)
   bind <- function(rows) if(length(rows)) ggchord_rbind_fill(rows) else data.frame()
   child_tables <- function(name) lapply(nested_results, function(n) n$export[[name]])

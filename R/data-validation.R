@@ -108,17 +108,51 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
       }
     }
   }
-  reliable_reference <- is.data.frame(references) &&
-    all(c("seq_id", "length") %in% names(references)) && is.numeric(references$length)
+  # Membership uses keys alone. A missing or nonnumeric length must not
+  # silently disable it, and an ambiguous key cannot choose the first row.
+  reference_ids <- NULL
+  if (!is.null(references) && role %in% c("link", "feature", "track") &&
+      (enabled("references") || enabled("coordinates") || enabled("units"))) {
+    ids <- if (is.data.frame(references)) references[["seq_id"]]
+    if (is.null(ids) || !is.atomic(ids) || !is.null(dim(ids)) || anyDuplicated(names(references))) {
+      add("invalid_reference_dictionary", "Reference dictionary needs a unique seq_id column",
+        column = "seq_id")
+      references <- NULL
+    } else if (anyDuplicated(as.character(ids))) {
+      add("duplicate_reference_id", "Reference dictionary IDs must be unique", column = "seq_id")
+      references <- NULL
+    } else {
+      reference_ids <- ids
+    }
+  }
   for (key in names(endpoints)) {
     columns <- intersect(endpoints[[key]], names(data))
-    if (!length(columns)) next
-    ref_match <- if (reliable_reference && key %in% names(data) && is.atomic(data[[key]]) &&
-      role %in% c("link", "feature", "track")) match(data[[key]], references$seq_id)
-    if (!is.null(ref_match) && enabled("references"))
-      add("unknown_reference", "Observation reference is absent from the dictionary",
-        which(is.na(ref_match)), key)
-    if (!enabled("coordinates")) next
+    ref_match <- NULL
+    if (!is.null(reference_ids)) {
+      obs <- data[[key]]
+      if (is.null(obs) || !is.atomic(obs) || !is.null(dim(obs))) {
+        if (enabled("references") && !enabled("schema"))
+          add("invalid_id", paste(key, "must identify an observation reference"), column = key)
+      } else {
+        ref_match <- match(obs, reference_ids)
+        ref_match[is.na(obs) | !nzchar(trimws(as.character(obs)))] <- NA_integer_
+        if (enabled("references"))
+          add("unknown_reference", "Observation reference is absent from the dictionary",
+            which(is.na(ref_match)), key)
+      }
+    }
+    if (!length(columns) || !enabled("coordinates")) next
+    limits <- NULL
+    if (!is.null(ref_match)) {
+      sizes <- references[["length"]]
+      limits <- if (is.numeric(sizes) && is.null(dim(sizes))) sizes[ref_match] else
+        rep(NA_real_, length(ref_match))
+      invalid <- !is.na(ref_match) & (!is.finite(limits) | limits < 1 |
+        limits > 2^53 - 1 | limits != floor(limits))
+      add("invalid_reference_length", "Matched reference requires a positive integer length",
+        which(invalid), key)
+      limits[invalid] <- NA_real_
+    }
     for (column in columns) {
       values <- data[[column]]
       if (!is.numeric(values) || !is.null(dim(values))) {
@@ -134,7 +168,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         which(bad), column)
       if (!is.null(ref_match)) {
         add("out_of_range", paste(column, "is outside its reference"),
-          which(values > references$length[ref_match]), column)
+          which(values > limits), column)
       }
     }
     if (length(columns) == 2L && all(vapply(data[columns], is.numeric, logical(1)))) {
@@ -151,7 +185,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         add("invalid_coordinate", paste(column, "must contain nonnegative integral interbase boundaries or NA"),
           which(ggchord_invalid_interbase(values)), column)
         if (!is.null(ref_match)) add("out_of_range", paste(column, "is outside its reference"),
-          which(values > references$length[ref_match]), column)
+          which(values > limits), column)
       }
     }
   }

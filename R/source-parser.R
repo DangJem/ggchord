@@ -13,8 +13,25 @@ ggchord_parse_external_source <- function(script_text, configuration, python, ca
   jsonlite::write_json(configuration, config, auto_unbox = TRUE)
   status <- suppressWarnings(system2(executable, c(shQuote(script), shQuote(config), shQuote(output)), stdout = log, stderr = log))
   messages <- if (file.exists(log)) readLines(log, warn = FALSE) else character()
-  if (!identical(status, 0L) || !file.exists(output)) ggchord_stop(caller,
-    ': optional source parser failed: ', paste(messages, collapse = '\n'))
+  if (!identical(status, 0L) || !file.exists(output)) {
+    # Only repeat fixed guidance authored by our adapter, never raw parser output.
+    last <- if (length(messages)) messages[[length(messages)]] else ''
+    detail <- if (startsWith(last, 'The selected Python ') &&
+        nchar(last, type = 'bytes') <= 200L && any(grepl(last, script_text, fixed = TRUE))) {
+      last
+    } else if (startsWith(last, 'ValueError:')) {
+      'ValueError. Check the input format and file completeness.'
+    } else {
+      'Check the input file and selected Python environment.'
+    }
+    error <- simpleError(paste0(caller, ': optional source parser failed: ', detail))
+    # Parent messages are printed by rlang; raw diagnostics stay opt-in.
+    error$parent <- simpleError(if (identical(status, 0L)) 'Python returned no output file.'
+      else paste0('Python exited with status ', status, '.'))
+    error$parent$status <- status
+    error$parent$messages <- messages
+    ggchord_signal_input_error(error)
+  }
   list(data = jsonlite::read_json(output, simplifyVector = FALSE), messages = messages)
 }
 

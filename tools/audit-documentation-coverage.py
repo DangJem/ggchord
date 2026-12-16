@@ -8,6 +8,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from local_paths import cache_dir, use_local_temp
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -15,6 +16,7 @@ def main():
     inventory = ROOT/'design-roadmap/audit-generated/candidate-exports-v0.16.4.csv'
     if not inventory.is_file():
         raise SystemExit(f'This historical audit requires the local v0.16.4 inventory: {inventory}. See tools/README.md for current documentation checks.')
+    use_local_temp()
     with inventory.open() as source:
         entries = list(csv.DictReader(source))
     # Parse actual calls, so prose mentions and commented calls are not examples.
@@ -49,7 +51,8 @@ def main():
             shared_code_has_call=name in calls,
             english_prose_pages=';'.join(sorted(mentions['en'])),han_prose_pages=';'.join(sorted(mentions['zh'])),
             interpretation='Reference presence, prose mentions and source calls are separate evidence; none certifies tutorial depth or execution'))
-    path=ROOT/'design-roadmap/audit-generated/documentation-coverage-v0.16.5.csv'
+    path = cache_dir() / 'audits/api-inventory/documentation-coverage-v0.16.5.csv'
+    path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('w') as f:
         w=csv.DictWriter(f,fieldnames=output[0].keys(),lineterminator='\n');w.writeheader();w.writerows(output)
     owned=[row for row in output if row['ownership']=='ggchord']
