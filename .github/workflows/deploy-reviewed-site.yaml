@@ -110,7 +110,7 @@ jobs:
           tar -xf reviewed/artifact.tar -C .site
           git archive "$PATCH_COMMIT" .pages-overlay | tar -xf -
           python3 tools/site-audit/apply-tutorial-overlay.py .site .pages-overlay
-      - run: python3 tools/site-audit/check-built.py --site .site --report .site/static-audit.json
+      - run: python3 tools/site-audit/check-built.py --site .site --require-install-commit --report .site/static-audit.json
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .site/

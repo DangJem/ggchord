@@ -4,7 +4,7 @@ By the end of this page you will have a figure you can open outside R. It has tw
 
 ## Install this development source {#requirements}
 
-This guide uses the `v0.50.0-beta.2` development code with R 4.1.0 or later and ggplot2 4.0.0 or later. Use the installation command below. A GitHub installation checks the exact commit used to build this manual. If the command installs from `.` instead, start R in the directory containing `DESCRIPTION` in the same checkout as this page.
+This guide uses the `v0.50.0-beta.2` development code with R 4.1.0 or later and ggplot2 4.0.0 or later. The published guide installs the exact GitHub commit used to build its examples. If you are reading a local preview and the command installs from `.`, start R in the directory containing `DESCRIPTION` in the checkout that built the preview.
 
 <!-- ggchord:install -->
 
@@ -14,7 +14,9 @@ install.packages("remotes")
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-Restart R. Different development snapshots can report the same version, `0.49.9002`. Check that the installed package also accepts the two ends of a match as `seq_id` and `seq_id2`. If the check fails, reinstall from the same source as this page before trying the example.
+Restart R and run the checks below before trying the example. Several development commits report version `0.49.9002`. For a GitHub installation the first check verifies the installed commit. The last check confirms that the package accepts `seq_id` and `seq_id2` as the two ends of a match. If a check fails, reinstall using the command above.
+
+<!-- ggchord:check-install -->
 
 ```{.r}
 stopifnot(packageVersion("ggchord") == "0.49.9002")

@@ -65,6 +65,27 @@ def text(elem):
     return ''.join(elem.itertext()) if elem is not None else ''
 
 
+def check_development_installation(main, commit, require, page):
+    blocks = [text(code) for code in main.findall('.//pre/code')]
+    installs = [block for block in blocks if 'remotes::install_' in block]
+    require(len(installs) == 1, page + ': expected one installation command')
+    checks = [block for block in blocks if 'packageVersion("ggchord")' in block]
+    require(len(checks) == 1 and 'validate_ggchord_data' in checks[0] and 'seq_id2' in checks[0],
+            page + ': missing the two-endpoint data check')
+    if commit:
+        require(len(installs) == 1 and f'ref <- "{commit}"' in installs[0] and
+                'remotes::install_github("DangJem/ggchord", ref = ref,' in installs[0] and
+                'remotes::install_local' not in installs[0],
+                page + ': install command must pin the verified source commit')
+        require(len(checks) == 1 and f'expected_ref <- "{commit}"' in checks[0] and
+                'identical(packageDescription("ggchord")$RemoteSha, expected_ref)' in checks[0],
+                page + ': check the installed source commit after restarting R')
+    else:
+        require(len(installs) == 1 and 'remotes::install_local' in installs[0] and
+                'remotes::install_github' not in installs[0],
+                page + ': local preview must use the checkout installation')
+
+
 def console_text(value):
     # Template rendering removes the padding printed after table columns.
     return '\n'.join(line.rstrip(' \t') for line in value.split('\n'))
@@ -304,6 +325,8 @@ def main():
     parser.add_argument('--site', type=Path, default=ROOT/'.site')
     parser.add_argument('--reference-only', action='store_true',
                         help='Audit the current bilingual API reference, search and incoming bookmarks in an existing handbook')
+    parser.add_argument('--require-install-commit', action='store_true',
+                        help='Require a verified source commit for a development site prepared for deployment')
     parser.add_argument('--report', type=Path, help='Write a JSON summary at this path')
     parser.add_argument('--reference-inputs', type=Path, help='Save the actual EN/Han reference clipboard inputs for independent replay')
     args = parser.parse_args()
@@ -311,6 +334,18 @@ def main():
     if not (site/'build-manifest.json').is_file():
         parser.error(f'{site} has no completed build manifest')
     manifest = read(site/'build-manifest.json')
+    if manifest.get('channel') == 'development':
+        commit = manifest.get('install_commit')
+        if args.require_install_commit and not commit:
+            parser.error('A development site prepared for deployment must pin its installation commit')
+        if commit:
+            metadata = read(site/'build-metadata.json')
+            if (not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit)
+                    or manifest.get('dirty') is not False
+                    or any(record.get(field) != commit for record in (manifest, metadata)
+                           for field in ('source_commit', 'runtime_source_commit', 'install_commit'))
+                    or manifest.get('commit') != commit):
+                parser.error('Development installation commit disagrees with the verified source')
     registry = read(WEB/'pages.json')
     pages = {p['slug']:p for p in registry if p['kind']!='alias'}
     plasmid_cases = [p['canonical_path'] for p in pages.values() if p.get('parent')=='plasmid-catalog']
@@ -981,25 +1016,14 @@ def main():
                     rel+': getting started should draw and save the first plot')
             instructions = text(main_content)
             development = manifest.get('channel') == 'development'
-            commit = manifest.get('install_commit')
-            install = 'remotes::install_local' if development and not commit else 'remotes::install_github'
             if development:
-                require('validate_ggchord_data' in instructions and 'seq_id2' in instructions,
-                        rel+': missing the two-endpoint data check')
-                if commit:
-                    require(re.fullmatch(r'[0-9a-f]{40}', commit) and
-                            commit == manifest.get('source_commit') == manifest.get('commit') and
-                            manifest.get('dirty') is False and f'ref <- "{commit}"' in instructions and
-                            'install_github("DangJem/ggchord", ref = ref,' in instructions and
-                            'identical(packageDescription("ggchord")$RemoteSha, ref)' in instructions,
-                            rel+': development installation does not match the verified source')
-                else:
-                    require('remotes::install_github' not in instructions,
-                            rel+': local development preview advertises an unverified GitHub revision')
-            require('packageVersion("ggchord")' in instructions and install in instructions and
+                check_development_installation(main_content, manifest.get('install_commit'), require, rel)
+            else:
+                require('remotes::install_github' in instructions, rel+': missing the package installation command')
+            require('packageVersion("ggchord")' in instructions and
                     manifest.get('release_tag', 'v'+manifest['version']) in instructions and
                     manifest['version'] in instructions,
-                    rel+': missing the matching version and package installation command')
+                    rel+': missing the matching version')
         blocks = [n for n in main_content.iter() if n.get('data-example-kind')]
         visible_examples = [name for name in expected if not specs[name].get('figure_only')]
         require(len(visible_examples)==len(blocks), f'{rel}: expected {len(visible_examples)} inline examples, found {len(blocks)}')

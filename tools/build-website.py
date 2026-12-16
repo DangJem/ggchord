@@ -195,8 +195,10 @@ def main():
     out.mkdir()
     try:
         build_site(out, args)
+        publication_check = ['--require-install-commit'] if args.publication else []
         subprocess.run(['python3', 'tools/site-audit/check-built.py', '--site', str(out),
-                        '--report', str(out/'static-audit.json')], cwd=ROOT, check=True)
+                        '--report', str(out/'static-audit.json'), *publication_check],
+                       cwd=ROOT, check=True)
         install_preview(out, preview)
     except BaseException:
         print(f'Unfinished website build retained at {work}', flush=True)
@@ -207,6 +209,17 @@ def main():
 
 def build_site(out, args):
     build_started = time.monotonic()
+    metadata=json.loads((WEB/'version.json').read_text())
+    metadata['source_commit'] = subprocess.check_output(
+        ['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    if metadata['channel'] == 'development':
+        dirty = bool(subprocess.check_output(['git','status','--porcelain'], cwd=ROOT))
+        metadata['install_commit'] = github_install_commit(metadata['source_commit'], dirty, os.environ)
+        if metadata['install_commit']:
+            metadata['runtime_source_commit'] = metadata['install_commit']
+            metadata['installation'] = 'Install the exact GitHub revision in install_commit; verify RemoteSha.'
+        elif args.publication:
+            raise RuntimeError('Development publication needs a clean, matching official GitHub revision')
     subprocess.run(["python3", "tools/check-documentation.py", "--source-only"], cwd=ROOT, check=True)
     render_snapshot = render_source_snapshot()
     assets = out / 'assets'
@@ -230,19 +243,10 @@ def build_site(out, args):
         print(f'Completed {name}: {elapsed:.1f}s', flush=True)
     phase('source_preflight', build_started)
     preparation_started = time.monotonic()
-    metadata=json.loads((WEB/'version.json').read_text())
-    metadata.update(source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-        build_time=datetime.now(timezone.utc).isoformat(),
+    metadata.update(build_time=datetime.now(timezone.utc).isoformat(),
         example_runtime=subprocess.check_output(['Rscript','--vanilla','-e',
           'cat(R.version.string, "; ggplot2 ", as.character(packageVersion("ggplot2")), sep="")'],cwd=ROOT,text=True).strip(),
         deployment='prepared for authorized deployment; builder does not deploy' if args.publication else 'local preview; not deployed')
-    if metadata['channel'] == 'development':
-        dirty = bool(subprocess.check_output(['git','status','--porcelain'], cwd=ROOT))
-        metadata['install_commit'] = github_install_commit(metadata['source_commit'], dirty, os.environ)
-        if metadata['install_commit']:
-            metadata['installation'] = 'Install the exact GitHub revision in install_commit; verify RemoteSha.'
-        elif args.publication and os.environ.get('GITHUB_ACTIONS') == 'true':
-            raise RuntimeError('Development publication needs a clean, matching official GitHub revision')
     (out/'build-metadata.json').write_text(json.dumps(metadata,indent=2)+'\n')
     for name in ('logo.webp', 'favicon.png', 'icon.json', 'site.css', 'site.js'):
         shutil.copy2(WEB/'assets'/name, assets/name)

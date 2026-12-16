@@ -4,7 +4,7 @@
 
 ## 安装这份开发源码 {#requirements}
 
-本教程使用 `v0.50.0-beta.2` 开发版，需要 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。请使用下方命令安装。从 GitHub 安装时，命令会核对软件包与本教程是否来自同一提交。如果命令从 `.` 安装，请在这份教程所在源码中找到含 `DESCRIPTION` 的目录，从那里启动 R。
+本教程使用 `v0.50.0-beta.2` 开发版，需要 R 4.1.0 或更高版本、ggplot2 4.0.0 或更高版本。官网安装命令会安装构建本页示例所用的 GitHub 提交。如果你正在阅读本地预览，且命令从 `.` 安装，请在生成这份预览的 checkout 中，从含 `DESCRIPTION` 的目录启动 R。
 
 <!-- ggchord:install -->
 
@@ -14,7 +14,9 @@ install.packages("remotes")
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-重启 R。不同开发快照可能都显示版本号 `0.49.9002`。再检查已安装的包能否识别以 `seq_id` 和 `seq_id2` 标识的两个匹配端点。若检查失败，请先用这份教程对应的源码重新安装，再运行示例。
+重启 R，先运行下面的检查，再尝试示例。多个开发提交可能使用相同的版本号 `0.49.9002`。从 GitHub 安装时，第一项会核对已安装包的提交。最后一项检查已安装的包能否识别匹配两端的 `seq_id` 和 `seq_id2`。如果检查失败，请用上方命令重新安装。
+
+<!-- ggchord:check-install -->
 
 ```{.r}
 stopifnot(packageVersion("ggchord") == "0.49.9002")

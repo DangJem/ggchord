@@ -102,21 +102,34 @@ def github_install_commit(head, dirty, environ):
 
 
 def installation_markdown(text, commit):
-    """Keep readable checkout instructions in source; stamp a verified CI build."""
-    marker = r'^<!-- ggchord:install -->\n\n(```\{\.r\}\n.*?^```)$'
-    def render(match):
+    """Keep local instructions for previews and verify the published SHA after restart."""
+    if commit and not re.fullmatch(r'[0-9a-f]{40}', commit):
+        raise ValueError('Installation requires a full commit SHA')
+
+    def replace_block(source, name, render):
+        marker = rf'^<!-- ggchord:{name} -->\n\n(```\{{\.r\}}\n)(.*?)(^```)$'
+        pattern = re.compile(marker, re.M | re.S)
+        if len(pattern.findall(source)) != 1:
+            raise ValueError(f'Expected one {name} block in the development guide')
+        return pattern.sub(lambda match: match[1] + render(match[2]) + match[3], source)
+
+    def install(local):
         if not commit:
-            return match[1]
-        if not re.fullmatch(r'[0-9a-f]{40}', commit):
-            raise ValueError('Installation requires a full commit SHA')
-        return (f'```{{.r}}\ninstall.packages("remotes")\nref <- "{commit}"\n'
+            return local
+        return ('install.packages("remotes")\n'
+                f'ref <- "{commit}"\n'
                 'remotes::install_github("DangJem/ggchord", ref = ref,\n'
-                '  dependencies = NA, upgrade = "never", build = FALSE)\n'
-                'stopifnot(identical(packageDescription("ggchord")$RemoteSha, ref))\n```')
-    result, count = re.subn(marker, render, text, flags=re.M | re.S)
-    if count != 1:
-        raise ValueError('Expected one installation block in the development guide')
-    return result
+                '  dependencies = NA, upgrade = "never", build = FALSE)\n')
+
+    def check(probe):
+        if not commit:
+            return probe
+        return (f'expected_ref <- "{commit}"\n'
+                'stopifnot(identical(packageDescription("ggchord")$RemoteSha, expected_ref))\n'
+                + probe)
+
+    text = replace_block(text, 'install', install)
+    return replace_block(text, 'check-install', check)
 
 
 def site_document(text, figures='../assets'):
