@@ -64,8 +64,7 @@ ggchord_external_place <- function(row, occupied, units_per_inch,
                                     clustered = FALSE,
                                     leader_segments = data.frame(),
                                     occupied_leaders = data.frame(),
-                                    preferred_centres = data.frame(),
-                                    rail_leaders = data.frame()) {
+                                    preferred_centres = data.frame()) {
   x <- row$text_x %||% row$x
   y <- row$text_y %||% row$y
   radius <- sqrt(x^2 + y^2)
@@ -222,83 +221,7 @@ ggchord_external_place <- function(row, occupied, units_per_inch,
       leader_segments = candidate_leaders, radial_half = radial_half)
   }
   chosen <- NULL
-  # Cartesian perimeter rails are intentionally not candidates.  The retained
-  # argument is schema-compatible with earlier development builds only.
-  if (FALSE && nrow(leader_segments) && nrow(rail_leaders)) {
-    root <- c(leader_segments$x1[1L], leader_segments$y1[1L])
-    root_side <- if (abs(root[1L]) >= abs(root[2L])) {
-      if (root[1L] >= 0) "right" else "left"
-    } else if (root[2L] >= 0) "top" else "bottom"
-    horizontal <- root_side %in% c("top", "bottom")
-    fixed_endpoint <- if (horizontal) rail_leaders$y2 else rail_leaders$x2
-    endpoint_key <- round(fixed_endpoint, 3L)
-    counts <- table(endpoint_key)
-    eligible_keys <- as.numeric(names(counts)[counts >= 3L])
-    eligible_keys <- eligible_keys[is.finite(eligible_keys) &
-      if (root_side %in% c("right", "top")) {
-        eligible_keys > (base_edge_radius %||% 0)
-      } else eligible_keys < -(base_edge_radius %||% 0)]
-    if (length(eligible_keys)) {
-      rail_value <- eligible_keys[which.max(abs(eligible_keys))]
-      rail_rows <- which(abs(fixed_endpoint - rail_value) <= .0015)
-      root_axis <- if (horizontal) rail_leaders$x1[rail_rows] else
-        rail_leaders$y1[rail_rows]
-      root_fixed <- if (horizontal) rail_leaders$y1[rail_rows] else
-        rail_leaders$x1[rail_rows]
-      endpoint_axis <- if (horizontal) rail_leaders$x2[rail_rows] else
-        rail_leaders$y2[rail_rows]
-      ord <- order(root_axis, endpoint_axis)
-      root_axis <- root_axis[ord]
-      root_fixed <- root_fixed[ord]
-      endpoint_axis <- endpoint_axis[ord]
-      source_axis <- if (horizontal) root[1L] else root[2L]
-      target_axis <- approx(
-        root_axis, endpoint_axis,
-        xout = source_axis,
-        rule = 2, ties = "ordered"
-      )$y
-      entry_fixed <- approx(
-        root_axis, root_fixed, xout = source_axis,
-        rule = 2, ties = "ordered"
-      )$y
-      moving <- if ("move_endpoint" %in% names(leader_segments)) {
-        which(leader_segments$move_endpoint %in% TRUE)[1L]
-      } else 1L
-      old_endpoint <- c(leader_segments$x2[moving],
-        leader_segments$y2[moving])
-      target <- if (horizontal) c(target_axis, rail_value) else
-        c(rail_value, target_axis)
-      entry <- if (horizontal) c(source_axis, entry_fixed) else
-        c(entry_fixed, source_axis)
-      base_centre <- c(x, y) + target - old_endpoint
-      outward <- switch(root_side, right = c(1, 0), left = c(-1, 0),
-        top = c(0, 1), bottom = c(0, -1))
-      for (band in 0:8) {
-        candidate <- row
-        centre <- base_centre + outward * band * step
-        candidate$text_x <- centre[1L]
-        candidate$text_y <- centre[2L]
-        label_endpoint <- old_endpoint + centre - c(x, y)
-        routed <- data.frame(
-          x1 = c(root[1L], entry[1L], target[1L]),
-          y1 = c(root[2L], entry[2L], target[2L]),
-          x2 = c(entry[1L], target[1L], label_endpoint[1L]),
-          y2 = c(entry[2L], target[2L], label_endpoint[2L]),
-          move_endpoint = c(FALSE, FALSE, FALSE)
-        )
-        trial <- assess_candidate(
-          candidate, band + 1L, 0L, segments = routed,
-          shift_segments = FALSE
-        )
-        if (!trial$collision) {
-          chosen <- trial
-          break
-        }
-      }
-    }
-  }
-  if ((is.null(chosen) || isTRUE(chosen$collision)) &&
-      nrow(preferred_centres)) for (peer in seq_len(nrow(preferred_centres))) {
+  if (nrow(preferred_centres)) for (peer in seq_len(nrow(preferred_centres))) {
     peer_radius <- sqrt(preferred_centres$x[peer]^2 +
       preferred_centres$y[peer]^2)
     if (!is.finite(peer_radius) || peer_radius <= 1e-8) next
@@ -364,63 +287,6 @@ ggchord_external_place <- function(row, occupied, units_per_inch,
   }
   if (!is.null(best_failed) &&
       (is.null(chosen) || isTRUE(chosen$collision))) chosen <- best_failed
-  # Never fall back to a Cartesian side wall.  Horizontal text is allowed to
-  # extend beyond the circular anchor track; only its measured box participates
-  # in collision and local outward stacking.
-  if (FALSE && isTRUE(chosen$collision) && nrow(occupied)) {
-    box_cx <- (occupied$xmin + occupied$xmax) / 2
-    box_cy <- (occupied$ymin + occupied$ymax) / 2
-    side_specs <- list()
-    right <- which(box_cx > .45)
-    left <- which(box_cx < -.45)
-    top <- which(box_cy > .45)
-    bottom <- which(box_cy < -.45)
-    if (length(right)) side_specs$right <- c(min(occupied$xmin[right]), 0)
-    if (length(left)) side_specs$left <- c(max(occupied$xmax[left]), 0)
-    if (length(top)) side_specs$top <- c(0, min(occupied$ymin[top]))
-    if (length(bottom)) side_specs$bottom <- c(0, max(occupied$ymax[bottom]))
-    side_vectors <- list(right = c(1, 0), left = c(-1, 0),
-      top = c(0, 1), bottom = c(0, -1))
-    side_names <- names(side_specs)
-    if (length(side_names)) {
-      side_names <- side_names[order(vapply(side_names, function(side) {
-        -sum(direction * side_vectors[[side]])
-      }, numeric(1L)))]
-      rail_candidates <- ggchord_external_candidates(
-        max_band = 4L, max_slot = 12L, class = class
-      )
-      for (side in side_names) {
-        for (i in seq_len(nrow(rail_candidates))) {
-          band <- rail_candidates$band[i]
-          slot <- rail_candidates$slot[i]
-          candidate <- row
-          if (side == "right") {
-            candidate$text_x <- side_specs[[side]][1L] +
-              measured$w[1L] / 2 + .050 + (band - 1L) * step
-            candidate$text_y <- y + slot * slot_step
-          } else if (side == "left") {
-            candidate$text_x <- side_specs[[side]][1L] -
-              measured$w[1L] / 2 - .050 - (band - 1L) * step
-            candidate$text_y <- y + slot * slot_step
-          } else if (side == "top") {
-            candidate$text_x <- x + slot * slot_step
-            candidate$text_y <- side_specs[[side]][2L] +
-              measured$h[1L] / 2 + .050 + (band - 1L) * step
-          } else {
-            candidate$text_x <- x + slot * slot_step
-            candidate$text_y <- side_specs[[side]][2L] -
-              measured$h[1L] / 2 - .050 - (band - 1L) * step
-          }
-          trial <- assess_candidate(candidate, band, slot)
-          if (!trial$collision) {
-            chosen <- trial
-            break
-          }
-        }
-        if (!chosen$collision) break
-      }
-    }
-  }
   chosen
 }
 
@@ -721,7 +587,6 @@ ggchord_share_external_annotations <- function(registry, layout) {
   } else NULL
   occupied <- data.frame()
   occupied_leaders <- data.frame()
-  restriction_leaders <- data.frame()
   placed_external <- data.frame(
     root_x = numeric(), root_y = numeric(), x = numeric(), y = numeric(),
     cluster_key = character()
@@ -777,8 +642,6 @@ ggchord_share_external_annotations <- function(registry, layout) {
       )
       occupied_leaders <- if (!nrow(occupied_leaders)) segments else
         rbind(occupied_leaders, segments)
-      restriction_leaders <- if (!nrow(restriction_leaders)) segments else
-        rbind(restriction_leaders, segments)
       label_row <- rows[match(source, sites$source_row[rows])]
       if (length(label_row) == 1L && is.finite(label_row)) {
         placed_external <- rbind(placed_external, data.frame(
@@ -899,8 +762,7 @@ ggchord_share_external_annotations <- function(registry, layout) {
         class = class, clustered = clustered,
         leader_segments = leader_segments,
         occupied_leaders = occupied_leaders,
-        preferred_centres = preferred_centres,
-        rail_leaders = restriction_leaders
+        preferred_centres = preferred_centres
       )
       geometry <- ggchord_shift_feature_callout(geometry, row, candidate)
       occupied <- if (!nrow(occupied)) candidate$box else

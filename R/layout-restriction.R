@@ -4,7 +4,7 @@
 # contour; only collision-bound clusters use a nearby outer contour.
 ggchord_restriction_label_lanes <- function(
     gl, seq_arcs, side = "outside", units_per_inch = .3,
-    label_offset = .13, min_label_gap = NULL) {
+    label_offset = .13) {
   frame <- ggchord_label_curve_frame(gl, seq_arcs)
   labels <- gl
   labels$.radial_bend_x <- NA_real_
@@ -48,29 +48,6 @@ ggchord_restriction_label_lanes <- function(
       ord <- c(if (cut < length(ord)) ord[seq.int(cut + 1L, length(ord))]
         else integer(), ord[seq_len(cut)])
     }
-    opened <- preferred[ord]
-    if (length(opened) > 1L) {
-      for (j in 2:length(opened)) if (opened[j] < opened[j - 1L]) {
-        opened[j:length(opened)] <- opened[j:length(opened)] + total
-      }
-    }
-    # Neighbouring labels can collide even when their sites are several percent
-    # of a plasmid apart, especially around 12/6 o'clock where horizontal text
-    # occupies substantial tangential width. Solve such neighbours as one
-    # ordered contour fan instead of allowing independently centred fans to
-    # overlap.
-    base_fan_gap <- max(.025, min_label_gap %||% .014) * total
-    theta <- atan2(gl$anchor_y[rows[ord]], gl$anchor_x[rows[ord]])
-    tangent_half_extent <-
-      abs(sin(theta)) * provisional_boxes$w[rows[ord]] / 2 +
-      abs(cos(theta)) * provisional_boxes$h[rows[ord]] / 2
-    adaptive_gap <- if (length(opened) > 1L) {
-      pmax(
-        base_fan_gap,
-        tangent_half_extent[-length(tangent_half_extent)] +
-          tangent_half_extent[-1L] + .025
-      )
-    } else numeric()
     groups[[length(groups) + 1L]] <- rows[ord]
   }
   # Groups remain genomic/circular clusters.  Do not split them at Cartesian
@@ -101,142 +78,6 @@ ggchord_restriction_label_lanes <- function(
   labels$.restriction_rail_edge_x <- NA_real_
   labels$.restriction_rail_edge_y <- NA_real_
 
-  # Retained fields keep the layout schema stable.  Four-sided Cartesian rails
-  # were an intermediate experiment and are deliberately disabled: horizontal
-  # text may extend beyond its circular anchor track, while its measured box is
-  # used only for collision detection and local outward stacking.
-  if (FALSE && !identical(side, "inside")) for (column_group in seq_along(groups)) {
-    rows <- groups[[column_group]]
-    if (length(rows) < 3L) next
-    radius <- sqrt(gl$anchor_x[rows]^2 + gl$anchor_y[rows]^2)
-    radius[radius <= 1e-10] <- 1
-    x_score <- mean(abs(gl$anchor_x[rows]) / radius)
-    y_score <- mean(abs(gl$anchor_y[rows]) / radius)
-    vertical_cut <- .70
-    vertical <- all(abs(gl$anchor_x[rows]) >= vertical_cut * radius)
-    if (vertical && length(rows) < 5L) next
-    cardinal <- if (vertical) x_score else y_score
-    half_coordinate <- if (vertical) gl$anchor_x[rows] else gl$anchor_y[rows]
-    one_half <- length(unique(sign(half_coordinate))) == 1L
-    if (!one_half || cardinal < .55) next
-    rail_side <- if (vertical) {
-      if (mean(gl$anchor_x[rows]) >= 0) "right" else "left"
-    } else if (mean(gl$anchor_y[rows]) >= 0) "top" else "bottom"
-
-    genomic <- if ("genomic_position" %in% names(gl)) {
-      gl$genomic_position[rows]
-    } else seq_along(rows)
-    ord <- order(genomic, rows)
-    ordered <- rows[ord]
-    axis_anchor <- if (vertical) gl$anchor_y[ordered] else
-      gl$anchor_x[ordered]
-    half_extent <- if (vertical) boxes$h[ordered] / 2 else
-      boxes$w[ordered] / 2
-    axis_position <- ggchord_pack_label_axis_outward(
-      axis_anchor, axis_anchor, half_extent, half_extent,
-      centre = 0,
-      gap = if (vertical) .023 else .045
-    )
-
-    displacement <- abs(axis_position - axis_anchor)
-    displacement_scale <- max(displacement)
-    if (!is.finite(displacement_scale) || displacement_scale <= 1e-10) {
-      displacement_scale <- 1
-    }
-    # Vary the radial departure with travel distance so the fan opens
-    # gradually instead of creating one visible shared bend wall.
-    stub <- .014 + .030 * sqrt(displacement / displacement_scale)
-    stub <- pmax(.014, pmin(.046, stub))
-    labels$.radial_bend_x[ordered] <- gl$anchor_x[ordered] +
-      frame$outward_x[ordered] * stub
-    labels$.radial_bend_y[ordered] <- gl$anchor_y[ordered] +
-      frame$outward_y[ordered] * stub
-    boundary <- max(radius, na.rm = TRUE) + max(.075, .55 * label_offset)
-    if (rail_side == "right") {
-      edge_x <- rep(boundary, length(ordered))
-      edge_y <- axis_position
-      labels$text_x[ordered] <- edge_x + boxes$w[ordered] / 2
-      labels$text_y[ordered] <- edge_y
-    } else if (rail_side == "left") {
-      edge_x <- rep(-boundary, length(ordered))
-      edge_y <- axis_position
-      labels$text_x[ordered] <- edge_x - boxes$w[ordered] / 2
-      labels$text_y[ordered] <- edge_y
-    } else if (rail_side == "top") {
-      edge_x <- axis_position
-      edge_y <- rep(boundary, length(ordered))
-      labels$text_x[ordered] <- edge_x
-      labels$text_y[ordered] <- edge_y + boxes$h[ordered] / 2
-    } else {
-      edge_x <- axis_position
-      edge_y <- rep(-boundary, length(ordered))
-      labels$text_x[ordered] <- edge_x
-      labels$text_y[ordered] <- edge_y - boxes$h[ordered] / 2
-    }
-    labels$.restriction_column[rows] <- TRUE
-    labels$.restriction_column_edge[ordered] <- if (vertical) edge_x else edge_y
-    labels$.restriction_column_radius[rows] <- boundary
-    labels$.restriction_column_side[rows] <- rail_side
-    labels$.restriction_column_group[rows] <- column_group
-    labels$.restriction_column_index[ordered] <- seq_along(ordered)
-    labels$.restriction_column_center_y[rows] <- mean(labels$text_y[ordered])
-    labels$.restriction_rail_side[ordered] <- rail_side
-    labels$.restriction_rail_edge_x[ordered] <- edge_x
-    labels$.restriction_rail_edge_y[ordered] <- edge_y
-    directions[rows] <- rail_side
-    tracks[rows] <- 1L
-  }
-  # Adjacent genomic fans on the same physical side must share one measured
-  # rail.  Repack them together after local classification; otherwise two
-  # individually valid top fans can overlap at the origin seam.
-  if (FALSE) for (id in unique(as.character(gl$seq_id))) {
-    for (rail_side in c("left", "right", "top", "bottom")) {
-      rows <- which(as.character(gl$seq_id) == id &
-        labels$.restriction_rail_side %in% rail_side)
-      if (length(rows) < 2L) next
-      vertical <- rail_side %in% c("left", "right")
-      anchor_axis <- if (vertical) gl$anchor_y[rows] else gl$anchor_x[rows]
-      # The rail order follows the roots' projected physical order.  Around a
-      # circular origin, sorting by the raw genomic coordinate can reverse one
-      # side of the fan even though every local group is internally ordered.
-      ordered <- rows[order(anchor_axis, gl$genomic_position[rows], rows)]
-      half_extent <- if (vertical) boxes$h[ordered] / 2 else
-        boxes$w[ordered] / 2
-      axis_position <- ggchord_pack_label_axis_outward(
-        anchor_axis[order(anchor_axis, gl$genomic_position[rows], rows)],
-        anchor_axis[order(anchor_axis, gl$genomic_position[rows], rows)],
-        half_extent, half_extent,
-        centre = 0,
-        gap = if (vertical) .023 else .045
-      )
-      boundary <- max(labels$.restriction_column_radius[ordered], na.rm = TRUE)
-      if (rail_side == "right") {
-        edge_x <- rep(boundary, length(ordered))
-        edge_y <- axis_position
-        labels$text_x[ordered] <- edge_x + boxes$w[ordered] / 2
-        labels$text_y[ordered] <- edge_y
-      } else if (rail_side == "left") {
-        edge_x <- rep(-boundary, length(ordered))
-        edge_y <- axis_position
-        labels$text_x[ordered] <- edge_x - boxes$w[ordered] / 2
-        labels$text_y[ordered] <- edge_y
-      } else if (rail_side == "top") {
-        edge_x <- axis_position
-        edge_y <- rep(boundary, length(ordered))
-        labels$text_x[ordered] <- edge_x
-        labels$text_y[ordered] <- edge_y + boxes$h[ordered] / 2
-      } else {
-        edge_x <- axis_position
-        edge_y <- rep(-boundary, length(ordered))
-        labels$text_x[ordered] <- edge_x
-        labels$text_y[ordered] <- edge_y - boxes$h[ordered] / 2
-      }
-      labels$.restriction_rail_edge_x[ordered] <- edge_x
-      labels$.restriction_rail_edge_y[ordered] <- edge_y
-      labels$.restriction_column_edge[ordered] <- if (vertical) edge_x else edge_y
-      labels$.restriction_column_radius[ordered] <- boundary
-    }
-  }
   # Put every enzyme-facing text edge on one compact circular contour.  The
   # labels are packed only along that contour, in genomic order.  Horizontal
   # text then produces the characteristic stepped silhouette without a rigid
@@ -389,78 +230,6 @@ ggchord_restriction_label_lanes <- function(
       frame$outward_x[ordered] * stub
     labels$.radial_bend_y[ordered] <- gl$anchor_y[ordered] +
       frame$outward_y[ordered] * stub
-  }
-
-  # Reconcile neighbouring local fans on the same contour. A fan moves only
-  # when its actual horizontal text boxes overlap a previously placed fan, and
-  # it moves forward as one rigid unit. This preserves both the internal rhythm
-  # and genomic order without letting one dense region drag distant labels.
-  if (FALSE) for (id in unique(as.character(gl$seq_id))) {
-    fan_ids <- which(vapply(groups, function(rows) {
-      identical(as.character(gl$seq_id[rows[1L]]), id)
-    }, logical(1)))
-    placed <- integer()
-    for (fan_id in fan_ids) {
-      members <- which(labels$.restriction_fan_group == fan_id)
-      if (length(members) && all(!is.na(
-          labels$.restriction_rail_side[members]))) {
-        placed <- c(placed, members)
-        next
-      }
-      if (!length(placed)) {
-        placed <- members
-        next
-      }
-      orientation <- labels$.restriction_orientation[members[1L]]
-      for (attempt in 0:0) {
-        side_sign <- labels$.restriction_text_sign[members]
-        centre_x <- labels$.restriction_contour_x[members] +
-          side_sign * boxes$w[members] / 2
-        current <- data.frame(
-          xmin = centre_x - boxes$w[members] / 2 - .015,
-          xmax = centre_x + boxes$w[members] / 2 + .015,
-          ymin = labels$.restriction_contour_y[members] -
-            boxes$h[members] / 2 - .015,
-          ymax = labels$.restriction_contour_y[members] +
-            boxes$h[members] / 2 + .015
-        )
-        placed_sign <- labels$.restriction_text_sign[placed]
-        placed_cx <- labels$.restriction_contour_x[placed] +
-          placed_sign * boxes$w[placed] / 2
-        previous <- data.frame(
-          xmin = placed_cx - boxes$w[placed] / 2 - .015,
-          xmax = placed_cx + boxes$w[placed] / 2 + .015,
-          ymin = labels$.restriction_contour_y[placed] -
-            boxes$h[placed] / 2 - .015,
-          ymax = labels$.restriction_contour_y[placed] +
-            boxes$h[placed] / 2 + .015
-        )
-        overlap <- any(vapply(seq_len(nrow(current)), function(i) any(
-          current$xmin[i] < previous$xmax &
-            current$xmax[i] > previous$xmin &
-            current$ymin[i] < previous$ymax &
-            current$ymax[i] > previous$ymin
-        ), logical(1)))
-        if (!overlap) break
-        theta <- atan2(labels$.restriction_contour_y[members],
-          labels$.restriction_contour_x[members]) + orientation * .003
-        radius <- labels$.restriction_contour_radius[members]
-        labels$.restriction_contour_x[members] <- radius * cos(theta)
-        labels$.restriction_contour_y[members] <- radius * sin(theta)
-      }
-      side_sign <- radial_sign * ifelse(
-        labels$.restriction_contour_x[members] < 0, -1, 1
-      )
-      labels$.restriction_text_sign[members] <- side_sign
-      labels$text_x[members] <- labels$.restriction_contour_x[members] +
-        side_sign * boxes$w[members] / 2
-      labels$text_y[members] <- labels$.restriction_contour_y[members]
-      directions[members] <- ifelse(side_sign < 0, "left", "right")
-      dense <- labels$.restriction_column[members]
-      labels$.restriction_column_edge[members[dense]] <-
-        labels$.restriction_contour_x[members[dense]]
-      placed <- c(placed, members)
-    }
   }
 
   # Reconcile the remaining boundary collisions with local exterior tracks.
@@ -759,8 +528,7 @@ ggchord_restriction_geometry <- function(data, params, layout) {
     solved <- ggchord_restriction_label_lanes(
       gl, layout$seq_arcs, side = params$label_side,
       units_per_inch = units_per_inch,
-      label_offset = params$label_offset %||% .13,
-      min_label_gap = params$min_label_gap
+      label_offset = params$label_offset %||% .13
     )
     labels <- solved$labels
     directions <- solved$directions
