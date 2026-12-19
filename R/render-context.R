@@ -1,9 +1,10 @@
 # A render-local measurement context. It is restored after nested builds and
 # never stored in global R options or reused by another plot/device.
 .ggchord_render_state <- new.env(parent = emptyenv())
-.ggchord_render_state$context <- NULL
-
-ggchord_render_context <- function() .ggchord_render_state$context
+ggchord_render_context <- function() {
+  scope <- .ggchord_render_state$context
+  if (!is.null(scope) && identical(scope$device, dev.cur())) scope$metrics
+}
 
 ggchord_render_cache_key <- function() {
   context <- ggchord_render_context()
@@ -19,9 +20,10 @@ ggchord_cache_layout <- function(plot, layout) {
 
 ggchord_with_render_context <- function(context, expr) {
   previous <- .ggchord_render_state$context
-  .ggchord_render_state$context <- context
+  # A user callback can draw an independent plot on another device.
+  .ggchord_render_state$context <- list(device = dev.cur(), metrics = context)
   on.exit(.ggchord_render_state$context <- previous, add = TRUE)
-  eval(substitute(expr), envir = parent.frame())
+  force(expr)
 }
 
 ggchord_render_plot_copy <- function(plot) {
@@ -191,7 +193,7 @@ ggchord_base_gtable <- function(built, frame_only = FALSE) {
   ggplot_gtable(ggchord_fusion_hide_guides(built))
 }
 
-ggchord_render_table <- function(built, force = FALSE) {
+ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   previous_metrics <- .ggchord_render_state$text_metrics
   on.exit(.ggchord_render_state$text_metrics <- previous_metrics, add = TRUE)
   .ggchord_render_state$text_metrics <- ggchord_render_text_cache()
@@ -401,8 +403,10 @@ ggchord_render_table <- function(built, force = FALSE) {
   }
   attr(table, "ggchord_render_context") <- context
   attr(table, "ggchord_render_layout") <- layout
-  attr(table, "ggchord_render_built") <- built
-  if (!isTRUE(.ggchord_render_state$composite_fusion)) ggchord_warn_composite_keys(table)
+  # Diagnostics and Fusion consume the refined build. A drawable gtable
+  # need not retain the source plot, callbacks and their environments.
+  if (keep_built) attr(table, "ggchord_render_built") <- built
+  if (is.null(ggchord_render_context()$available_canvas_mm)) ggchord_warn_composite_keys(table)
   table
 }
 
@@ -411,5 +415,5 @@ ggchord_render_table <- function(built, force = FALSE) {
 #' @importFrom ggplot2 ggplot_gtable
 ggplot_gtable.ggchord_built <- function(data) {
 
-  ggchord_output_render_stage(ggchord_render_table(data), data)
+  ggchord_output_render_stage(ggchord_render_table(data, keep_built = FALSE), data)
 }

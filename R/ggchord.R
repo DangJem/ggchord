@@ -142,7 +142,7 @@ layer_id <- function(layer, id) {
 }
 
 # ====================================================================
-# +.ggchord method
+# Plot addition
 # ====================================================================
 
 # Only a complete user plot belongs in ggsave()'s default slot. An error
@@ -155,33 +155,36 @@ ggchord_record_plot <- function(expr) {
   target
 }
 
-S7::method(`+`, list(GGChordPlot, S7::class_any)) <- function(e1, e2) {
+ggchord_plot_plus <- function(e1, e2) {
   if (is.null(e2)) return(e1)
+  # Like ggplot2's + method, take the expression from the Ops dispatch frame.
+  # Forward it without evaluating the user's addition a second time.
+  addition <- substitute(e2, env = rlang::caller_env(2))
   # Geometry preparation drops the domain build tag before native drawing.
   if (!inherits(e1, c("ggchord", "ggchord_grid_plot")))
-    return(ggchord_add_native(e1, e2))
-  ggchord_record_plot(ggchord_add(e1, e2))
+    return(ggchord_add_native(e1, e2, addition))
+  ggchord_record_plot(ggchord_add(e1, e2, addition))
 }
 
-ggchord_add_native <- function(plot, object) {
+ggchord_add_native <- function(plot, object, addition) {
   plot$scales <- plot$scales$clone()
-  ggplot2::ggplot_add(object, plot, deparse(substitute(object)))
+  ggplot2::ggplot_add(object, plot, deparse(addition))
 }
 
 # Resolve the replacement against the final coordinate, just like the
 # constructor. This also handles add_gg() on pre-4.3 versions of R.
-S7::method(update_ggplot, list(S7::class_data.frame, GGChordPlot)) <- function(object, plot, ...) {
+ggchord_replace_data <- function(object, plot, ...) {
   plot$data <- object
   plot$ggchord$data$seq_data <- NULL
   plot$ggchord$reference_resolved <- NULL
   ggchord_reset_plot_cache(plot)
 }
 
-ggchord_add <- function(e1, e2) {
+ggchord_add <- function(e1, e2, addition) {
   # Compose ordinary lists through the same per-component bookkeeping as +.
   if (identical(class(e2), "list")) return(Reduce(function(plot, component) {
     # Older R cannot dispatch + between a plot and an Ops.data.frame.
-    if (is.data.frame(component)) ggchord_add(plot, component) else plot + component
+    if (is.data.frame(component)) ggchord_add(plot, component, addition) else plot + component
   }, e2, init = e1))
 
   if (inherits(e2, "ggchord_grid_layout")) {
@@ -266,7 +269,7 @@ ggchord_add <- function(e1, e2) {
   }
 
   if (inherits(e2, "theme")) ggchord_check_theme_elements(e2)
-  p <- ggchord_add_native(e1, e2)
+  p <- ggchord_add_native(e1, e2, addition)
   if (length(p$layers) > length(e1$layers)) {
     p <- ggchord_register_annotation_sources(p, length(e1$layers))
     p$ggchord$active_scope <- scope

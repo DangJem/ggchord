@@ -16,7 +16,7 @@ measure <- function(plot, id, width = 10, height = 8) {
   path <- file.path(folder, paste0(prefix, id, '.png'))
   ggchord_diagnostic_device(path, 'png', width, height, 110)
   on.exit(grDevices::dev.off())
-  table <- ggplot2::ggplotGrob(plot)
+  table <- ggchord_render_table(ggplot2::ggplot_build(plot))
   grid::grid.newpage(); grid::grid.draw(table)
   layout <- attr(table, 'ggchord_render_layout')
   context <- attr(table, 'ggchord_render_context')

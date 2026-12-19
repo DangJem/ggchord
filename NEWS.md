@@ -10,6 +10,12 @@
   `value` column when computing heights from x. Track, feature, site and
   label layers also keep similarly named custom `Stat` parameters separate
   from their own settings.
+- Isolate a plot exported on another device inside a Fusion callback from
+  the outer panel's dimensions. Fusion panels with names such as
+  `make.row.names` now retain their data during layout export.
+- Register plot methods once on package load. Errors when adding an
+  unsupported component now identify the expression supplied to `+`.
+  Drawable gtables no longer retain a complete copy of the refined build.
 - Accept `NA` in `shape_feature()` to suppress a part's fill or outline.
 - Apply `stat_coverage(empty_domain = ...)` to unobserved references even
   when mapped discrete styles group the observed intervals. Empty references

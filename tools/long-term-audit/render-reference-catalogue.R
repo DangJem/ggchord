@@ -39,7 +39,7 @@ for(id in ids) {
  path<-paste0('tools/long-term-audit/',output_prefix,'-',id,'.png')
  ggchord_diagnostic_device(path,'png',10,8,110)
  warnings<-character()
- table<-withCallingHandlers(ggplot2::ggplotGrob(p),warning=function(w){
+ table<-withCallingHandlers(ggchord_render_table(ggplot2::ggplot_build(p)),warning=function(w){
   warnings<<-c(warnings,conditionMessage(w));invokeRestart('muffleWarning')})
  grid::grid.newpage();grid::grid.draw(table)
  l<-attr(table,'ggchord_render_layout')

@@ -28,14 +28,12 @@ ggchord_fusion_decoration <- function(x) {
     labels = built$plot$labels, table = table)
 }
 
-ggchord_build_fusion <- function(x, on_error = NULL) {
-
-  previous <- .ggchord_render_state$composite_fusion
-  .ggchord_render_state$composite_fusion <- TRUE
-  on.exit(.ggchord_render_state$composite_fusion <- previous)
-  if (!isTRUE(previous)) {
-    restore <- last_plot()
-    on.exit(set_last_plot(restore), add = TRUE)
+ggchord_build_fusion <- function(x, on_error = NULL, nested = FALSE) {
+  restore <- last_plot()
+  on.exit(set_last_plot(restore), add = TRUE)
+  # Only children of this composition were prepared by their parent.
+  # A new composition requested from a user callback has its own sources.
+  if (!nested) {
     x <- ggchord_fusion_prepare_sources(x, on_error)
     x <- ggchord_fusion_train_scales(x, on_error)
     x <- ggchord_fusion_auto_scales(x, on_error)
@@ -45,7 +43,7 @@ ggchord_build_fusion <- function(x, on_error = NULL) {
   result$grob <- grobTree(paper, result$grob)
   # Nested compositions are flattened into render events. Retain their
   # canvas below child backgrounds and below the cross-panel connections.
-  if (isTRUE(previous)) {
+  if (nested) {
     size <- result$export$metadata$canvas_mm
     bounds <- c(0, size[1L], 0, size[2L])
     first <- result$render_events[[1L]]
@@ -59,14 +57,12 @@ ggchord_build_fusion <- function(x, on_error = NULL) {
       result$render_events <- c(list(event), result$render_events)
     }
   }
-  if (!isTRUE(previous) && ggchord_legend_crowded(result$grob)) ggchord_legend_warning()
+  if (!nested && ggchord_legend_crowded(result$grob)) ggchord_legend_warning()
   result
 }
 
 ggchord_build_decorated_fusion <- function(x, on_error) {
   if (!ggchord_fusion_has_decoration(x)) return(ggchord_build_fusion_core(x, on_error))
-  previous <- last_plot()
-  on.exit(set_last_plot(previous))
   canvas <- c(width = convertWidth(unit(1, 'npc'), 'mm', TRUE),
     height = convertHeight(unit(1, 'npc'), 'mm', TRUE))
   origin <- grid::deviceLoc(unit(0, 'npc'), unit(0, 'npc'), valueOnly = TRUE)

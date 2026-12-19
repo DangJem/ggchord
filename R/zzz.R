@@ -2,10 +2,14 @@
 # Plot data, parameters and persistent layout caches belong to each plot.
 # Temporary render measurement context is scoped and restored in render-context.R.
 
-# Register package-specific theme elements with ggplot2. These elements affect
-# annotations drawn by ggchord; data-dependent fill and colour remain scales.
 .onLoad <- function(libname, pkgname) {
-  S7::methods_register()
+  # All three generics are available at load time. Register once here in
+  # both installed and source-loaded namespaces, without replaying methods.
+  S7::method(`+`, list(GGChordPlot, S7::class_any)) <- ggchord_plot_plus
+  S7::method(`+`, list(GGChordFusion, S7::class_any)) <- ggchord_fusion_plus
+  S7::method(update_ggplot, list(S7::class_data.frame, GGChordPlot)) <- ggchord_replace_data
+
+  # Theme elements affect annotations. Data-dependent styles remain scales.
   ggplot2::register_theme_elements(
     ggchord.axis.line = element_line(),
     ggchord.axis.ticks = element_line(),

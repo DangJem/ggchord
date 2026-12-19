@@ -1,7 +1,7 @@
 # Imports used by implementation code. The public aes() re-export is documented below.
 #' @importFrom ggplot2 aes after_stat continuous_scale
 #' @importFrom ggplot2 discrete_scale el_def element_blank element_line element_rect element_text
-#' @importFrom ggplot2 expansion ggplot ggplotGrob ggplot_build ggplot_gtable ggproto
+#' @importFrom ggplot2 expansion ggplot ggplot_build ggplot_gtable ggproto
 #' @importFrom ggplot2 ggproto_parent guide_axis guide_colourbar guide_coloursteps
 #' @importFrom ggplot2 guide_legend guides is_waiver labs last_plot layer margin position_identity
 #' @importFrom ggplot2 rel scale_colour_gradientn scale_colour_manual scale_fill_gradientn

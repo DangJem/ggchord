@@ -32,8 +32,6 @@ ggchord_fusion_native_table <- function(plot, limit = NULL) {
 }
 
 ggchord_build_fusion_core <- function(x, on_error = NULL) {
-  previous_plot <- last_plot()
-  on.exit(set_last_plot(previous_plot),add=TRUE)
   canvas <- c(width=convertWidth(unit(1,"npc"),"mm",TRUE),
     height=convertHeight(unit(1,"npc"),"mm",TRUE))
   origin <- grid::deviceLoc(unit(0,"npc"),unit(0,"npc"),valueOnly=TRUE)
@@ -174,7 +172,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
       nested <- tryCatch(local({
         pushViewport(viewport)
         on.exit(popViewport())
-        ggchord_build_fusion(spec$plot, child_error)
+        ggchord_build_fusion(spec$plot, child_error, nested = TRUE)
       }), error = panel_error)
       if (is.null(nested)) next
       offset <- center - dimensions / 2
@@ -234,7 +232,10 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
       pushViewport(viewport)
       on.exit(popViewport())
       plot <- ggchord_fusion_clone_layers(plot)
-      ggchord_with_render_context(list(available_canvas_mm = dimensions), ggplotGrob(plot))
+      ggchord_with_render_context(list(available_canvas_mm = dimensions), {
+        built <- ggplot_build(plot)
+        ggchord_output_render_stage(ggchord_render_table(built), built)
+      })
     }), error = panel_error)
     if (is.null(table)) next
     # Guide bounds are measured while the actual child viewport is active.
@@ -256,6 +257,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     context$panel_bounds_mm <- context$panel_bounds_mm - rep(origin, each = 2L)
     layout <- attr(table,"ggchord_render_layout")
     built <- attr(table,"ggchord_render_built")
+    attr(table, "ggchord_render_built") <- NULL
     ggchord_output_capture_build(plot, built, layout)
     panels[[id]] <- list(layout = layout, built = built, context = context,
       seq_data = built$plot$ggchord$data$seq_data %||% spec$plot$ggchord$data$seq_data,

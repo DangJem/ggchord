@@ -481,7 +481,7 @@ ggchord_shifted_chord_frame <- function(built, source, context, ink) {
       identical(coord$fit, "manual") || !is.null(coord$user_xlim) || !is.null(coord$user_ylim) ||
       !is.null(source$ggchord$layout_policy) || !is.null(context$facet_contexts) ||
       !inherits(source$facet, "FacetNull") || !is.null(context$available_canvas_mm) ||
-      isTRUE(.ggchord_render_state$composite_fusion) || !is.null(ggchord_render_context())) return(NULL)
+      !is.null(ggchord_render_context())) return(NULL)
   layout <- built$plot$ggchord$ref$layout
   if (!identical(layout$show_axis, FALSE) || length(layout$panel_references) ||
       !length(ink) || !length(layout$seq_arcs)) return(NULL)

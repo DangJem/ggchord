@@ -230,7 +230,7 @@ ggchord_fusion_grid_areas <- function(spec, ids, canvas, gap = spec$gap) {
     data.frame(panel = id, xmin = x$start[left], xmax = x$end[right],
       ymin = 1 - y$end[bottom], ymax = 1 - y$start[top])
   })
-  layout_fusion(do.call(rbind, rows))
+  layout_fusion(ggchord_rbind_fill(rows))
 }
 
 ggchord_fusion_path_key <- function(path) {
@@ -333,7 +333,7 @@ ggchord_fusion_subset_ribbons <- function(plot, ids) {
   plot
 }
 
-S7::method(`+`, list(GGChordFusion, S7::class_any)) <- function(e1, e2) {
+ggchord_fusion_plus <- function(e1, e2) {
   if (is.null(e2)) return(e1)
   ggchord_record_plot(ggchord_add_fusion(e1, e2))
 }
