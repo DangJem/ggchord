@@ -113,7 +113,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
         (location != "cut" || !preset %in% c("tick", "cut")))
       ggchord_stop("geom_site(): unknown_cut requires a cut location with shape 'tick' or 'cut'")
   }
-  unknown_cut <- ggchord_match_arg(dots$unknown_cut %||% "site", c("site", "error"))
+  unknown_cut <- ggchord_match_arg(dots[["unknown_cut"]] %||% "site", c("site", "error"))
   explicit_cut <- "unknown_cut" %in% names(dots)
   dots$unknown_cut <- NULL
   if (fixed_shape) mapping$shape <- NULL

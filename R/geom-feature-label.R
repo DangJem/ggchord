@@ -324,11 +324,11 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
   leader_style <- dots[intersect(names(dots), leader_names)]
   names(leader_style) <- sub("^segment_", "", names(leader_style))
   dots[leader_names] <- NULL
-  if (isTRUE(dots$check_overlap))
+  if (isTRUE(dots[["check_overlap"]]))
     ggchord_stop("Use the label layout to select a text overlap policy")
   ggchord_check_geom_params(dots, GeomDomainLabel, "label layer", stat = stat)
   parameters <- ggchord_split_source_stat(stat, dots, GeomDomainLabel)
-  initial_size <- dots$size %||% if (kind == "sequence") 3.5 else 3
+  initial_size <- dots[["size"]] %||% if (kind == "sequence") 3.5 else 3
   if (!is.null(outer_size)) {
     outer_size <- ggchord_physical_mm(outer_size, "outer_size")
     if (!is.numeric(outer_size) || length(outer_size) != 1L || outer_size <= 0)
@@ -361,7 +361,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
     anchor_layer = anchor_layer, label_layout = label_layout, leader = leader, feature_position = position,
     declared_label_position = declared_position, outer_size = outer_size,
     source_stat = parameters$stat, physical_layout = TRUE, label_size = initial_size,
-    label_size_fixed = !is.null(dots$size),
+    label_size_fixed = !is.null(dots[["size"]]),
     text_style = dots[intersect(names(dots), c("angle", "hjust", "vjust",
       "family", "fontface", "lineheight"))])
   roles <- switch(kind,

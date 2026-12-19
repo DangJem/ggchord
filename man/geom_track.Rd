@@ -20,7 +20,10 @@ geom_track(
 }
 \arguments{
 \item{mapping, data}{Standard layer input. Supply seq_id and source positions
-through x/pos, or interval start/end. Map y or supply the value column.
+through x/pos, or interval start/end.
+For statistics that need input heights, map y or supply the value column.
+Count, bin, density and ecdf compute heights from x and ignore an
+unmapped value column.
 Start-stage expressions read the layer's source columns, including the
 original accession when \code{seq_id} is mapped. A zero-row input must still
 provide the columns used by these expressions.}

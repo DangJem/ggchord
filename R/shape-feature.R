@@ -234,6 +234,7 @@ ggchord_resolve_feature_profile <- function(name, options = list()) {
 }
 
 ggchord_encode_body_colour <- function(value) {
+  if (identical(value, NA)) return("NA")
   if (!is.character(value) || length(value) != 1L)
     ggchord_stop("shape_feature(): colours must be single colour strings or NA")
   if (is.na(value)) return("NA")

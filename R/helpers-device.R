@@ -116,3 +116,24 @@ ggchord_text_inches <- function(text, size, family, face, lineheight, mode) {
       convertHeight(grobHeight(grob), "inches", valueOnly = TRUE))
   })
 }
+
+# Convert absolute device units without opening a graphics device. Keep the
+# names in a flexible parameter so layout can resolve them against instances.
+ggchord_physical_mm <- function(value, caller, nonnegative = FALSE) {
+  keys <- names(value)
+  if (length(keys) && (anyNA(keys) || any(!nzchar(keys)) || anyDuplicated(keys)))
+    ggchord_stop(caller, ": expected unique, nonempty keys")
+  if (inherits(value, "unit")) {
+    conversion <- c(mm = 1, cm = 10, inches = 25.4, points = 25.4 / 72.27,
+      picas = 25.4 / 6.0225, bigpts = 25.4 / 72)
+    unit_type <- unitType(value)
+    if (any(!unit_type %in% names(conversion)))
+      ggchord_stop(caller, ": use absolute physical units")
+    value <- setNames(as.numeric(value) * unname(conversion[unit_type]), names(value))
+  }
+  if (is.list(value)) return(lapply(value, ggchord_physical_mm,
+    caller = caller, nonnegative = nonnegative))
+  if (!is.numeric(value) || !length(value) || any(!is.finite(value)) ||
+      (nonnegative && any(value < 0))) ggchord_stop(caller, ": invalid physical size")
+  value
+}

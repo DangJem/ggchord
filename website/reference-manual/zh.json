@@ -1,5 +1,5 @@
 {
-  "source_sha256": "69254b17c4c8a4c3f7614d6f7b0eb450792fd9db8a73a82e6b5c2b81a767aece",
+  "source_sha256": "f2a9d6fc62f79f135f51c3426791cb32e91da0dc63e858be1e5c725751233650",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -2293,11 +2293,11 @@
       "arguments": [
         {
           "format": "aes / NULL",
-          "description": "aes() 映射或 NULL。局部映射覆盖同名图级映射；inherit.aes=TRUE 时，其余全局映射在本层实际数据中求值。固定视觉值显式提供时覆盖同通道映射；省略的默认视觉值不能压过映射。"
+          "description": "标准图层输入。提供 seq_id，并用 x 映射或 pos 列给出位置，区间则用 start 和 end。需要输入高度的统计可映射 y 或使用 value 列。count、bin、density 和 ecdf 从 x 计算高度，忽略未映射的 value 列。起始阶段的表达式读取图层的源列，包括映射 seq_id 时的原始序列标识。零行输入也须提供表达式使用的列。"
         },
         {
           "format": "data.frame / function / NULL",
-          "description": "本层观察表、返回表的函数或 NULL。通常显式提供；NULL 只继承 ggchord 的图级 data，该表通常只有参考字段，缺少本层必需字段时即报错。函数式 data 接收 plot$data，不搜索其他层或数据容器。 identity 数值几何的唯一默认角色为 seq_id、x=pos、y=value；其他列名需要显式 aes。interval 几何使用 seq_id/start/end，不使用 y。"
+          "description": "标准图层输入。提供 seq_id，并用 x 映射或 pos 列给出位置，区间则用 start 和 end。需要输入高度的统计可映射 y 或使用 value 列。count、bin、density 和 ecdf 从 x 计算高度，忽略未映射的 value 列。起始阶段的表达式读取图层的源列，包括映射 seq_id 时的原始序列标识。零行输入也须提供表达式使用的列。"
         },
         {
           "format": "character(1)",

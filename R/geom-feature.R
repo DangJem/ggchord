@@ -140,27 +140,6 @@ ggchord_feature_data <- function(data, fixed_shape = "block",
   out
 }
 
-# Convert absolute device units without opening a graphics device. Keep the
-# names in a flexible parameter so layout can resolve them against instances.
-ggchord_physical_mm <- function(value, caller, nonnegative = FALSE) {
-  keys <- names(value)
-  if (length(keys) && (anyNA(keys) || any(!nzchar(keys)) || anyDuplicated(keys)))
-    ggchord_stop(caller, ": expected unique, nonempty keys")
-  if (inherits(value, "unit")) {
-    conversion <- c(mm = 1, cm = 10, inches = 25.4, points = 25.4 / 72.27,
-      picas = 25.4 / 6.0225, bigpts = 25.4 / 72)
-    unit_type <- unitType(value)
-    if (any(!unit_type %in% names(conversion)))
-      ggchord_stop(caller, ": use absolute physical units")
-    value <- setNames(as.numeric(value) * unname(conversion[unit_type]), names(value))
-  }
-  if (is.list(value)) return(lapply(value, ggchord_physical_mm,
-    caller = caller, nonnegative = nonnegative))
-  if (!is.numeric(value) || !length(value) || any(!is.finite(value)) ||
-      (nonnegative && any(value < 0))) ggchord_stop(caller, ": invalid physical size")
-  value
-}
-
 ggchord_units_per_mm <- function(axis = NULL) {
   units <- ggchord_render_context()$units_per_mm
   if (!is.null(axis)) units <- units[axis]
@@ -313,9 +292,9 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
   boundary_args <- c("boundary_colour", "boundary_linewidth", "boundary_linetype")
   custom <- c("unknown_strand", "segment_boundaries", boundary_args)
   if (length(intersect(boundary_args, names(dots))) &&
-      !isTRUE(dots$segment_boundaries))
+      !isTRUE(dots[["segment_boundaries"]]))
     ggchord_stop(caller, ": boundary styles require segment_boundaries = TRUE")
-  unknown <- ggchord_match_arg(dots$unknown_strand %||% "undirected", c("undirected", "error"))
+  unknown <- ggchord_match_arg(dots[["unknown_strand"]] %||% "undirected", c("undirected", "error"))
   geom_dots <- dots[setdiff(names(dots), custom)]
   ggchord_check_geom_params(geom_dots, feature_geom, caller, "identity", stat)
   geom_params <- ggchord_split_source_stat(stat, geom_dots, feature_geom)
@@ -334,11 +313,11 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
     stat = "identity", geom = feature_geom, position = "identity",
     show.legend = show.legend, inherit.aes = inherit.aes, check.param = FALSE,
     params = c(list(na.rm = na.rm,
-      segment_boundaries = isTRUE(dots$segment_boundaries),
-      boundary_colour = dots$boundary_colour,
-      boundary_linewidth = dots$boundary_linewidth %||% 0.3,
-      boundary_linetype = dots$boundary_linetype %||% 1,
-      adaptive_outline = is.null(dots$linewidth),
+      segment_boundaries = isTRUE(dots[["segment_boundaries"]]),
+      boundary_colour = dots[["boundary_colour"]],
+      boundary_linewidth = dots[["boundary_linewidth"]] %||% 0.3,
+      boundary_linetype = dots[["boundary_linetype"]] %||% 1,
+      adaptive_outline = is.null(dots[["linewidth"]]),
       arrow_key = list(shape = shape, thickness = key_thickness)), geom_params$geom)
   )
   layer$ggchord_type <- "gene_poly"
@@ -350,7 +329,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
     gene_color_scheme = "manual", feature_role = feature_role,
     feature_shape_mapped = shape_mapped,
     feature_shape = shape, user_feature_fill = TRUE,
-    feature_fill_mapping = mapping$fill, feature_fill_fixed = dots$fill,
+    feature_fill_mapping = mapping$fill, feature_fill_fixed = dots[["fill"]],
     source_stat = geom_params$stat
   )
   layer <- ggchord_capture_layer_input(layer, data, mapping,

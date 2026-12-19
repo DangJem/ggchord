@@ -6,6 +6,11 @@
   or triggers dynamic signature rewriting. Both layers reject unnamed and
   duplicate parameters in `...`. Exact lookups keep custom `Stat` parameters
   separate from route and ribbon tip controls with similar names.
+- Track layers using `bin`, `density` or `ecdf` now ignore an unmapped
+  `value` column when computing heights from x. Track, feature, site and
+  label layers also keep similarly named custom `Stat` parameters separate
+  from their own settings.
+- Accept `NA` in `shape_feature()` to suppress a part's fill or outline.
 - Apply `stat_coverage(empty_domain = ...)` to unobserved references even
   when mapped discrete styles group the observed intervals. Empty references
   contribute one series per panel with no input style or source members,
