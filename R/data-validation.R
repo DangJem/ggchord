@@ -22,18 +22,27 @@ ggchord_data_validation_result <- function(issues, action, caller, checks_run,
   result
 }
 
-ggchord_data_endpoints <- function(data, role, location = NULL) {
+ggchord_data_table_role <- function(data, role) {
+  location <- switch(role, features = "auto", feature = "interval", site = "site", cut = "cut")
+  if (!is.null(location)) {
+    location <- ggchord_annotation_location(data, location)
+    return(if (location == "interval") "feature" else location)
+  }
   switch(role,
-    sequence = list(seq_id = "length"),
-    feature = list(seq_id = ggchord_annotation_coordinates(location %||%
-      ggchord_annotation_location(data))),
-    link = if (all(c("pos", "pos2") %in% names(data)) &&
-      !any(c("start", "end", "start2", "end2") %in% names(data))) {
-      list(seq_id = "pos", seq_id2 = "pos2")
-    } else list(seq_id = c("start", "end"), seq_id2 = c("start2", "end2")),
-    track = if (any(c("start", "end") %in% names(data))) list(seq_id = c("start", "end")) else
-      list(seq_id = "pos"),
-    alignment = list(row_id = "column", seq_id = "pos"))
+    links = if (all(c("pos", "pos2") %in% names(data)) &&
+      !any(c("start", "end", "start2", "end2") %in% names(data))) "point_link" else "interval_link",
+    tracks = if (any(c("start", "end") %in% names(data))) "interval_signal" else "point_signal",
+    alignments = "alignment",
+    role)
+}
+
+ggchord_data_endpoints <- function(role) {
+  required <- ggchord_schema[[role]]$required
+  endpoints <- list(seq_id = intersect(required, c("length", "start", "end", "pos")))
+  if ("seq_id2" %in% required)
+    endpoints$seq_id2 <- intersect(required, c("start2", "end2", "pos2"))
+  if ("row_id" %in% required) endpoints$row_id <- "column"
+  endpoints
 }
 
 ggchord_data_validate_table <- function(data, role, references, enabled, add) {
@@ -41,35 +50,36 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     if (enabled("schema")) add("not_dataframe", "Expected a data frame")
     return(invisible(NULL))
   }
-  location <- NULL
-  if (role == "feature") {
-    location <- tryCatch(ggchord_annotation_location(data), error = identity)
-    if (inherits(location, "error")) {
-      if (enabled("schema") || enabled("coordinates")) add("invalid_annotation_location",
-        conditionMessage(location), column = "location_kind")
-      location <- "interval"
-    }
+  resolved <- tryCatch(ggchord_data_table_role(data, role), error = identity)
+  if (inherits(resolved, "error")) {
+    if (enabled("schema") || enabled("coordinates")) add("invalid_annotation_location",
+      conditionMessage(resolved), column = "location_kind")
+    if (role == "features") role <- "feature"
+  } else {
+    role <- resolved
   }
-  endpoints <- ggchord_data_endpoints(data, role, location)
-  required <- c(names(endpoints), unlist(endpoints, use.names = FALSE),
-    switch(role, alignment = c("alignment_id", "letter", "alphabet")))
+  endpoints <- ggchord_data_endpoints(role)
+  required <- ggchord_schema[[role]]$required
+  cells <- role %in% c("grid", "alignment")
+  gaps <- if (cells) data[["letter"]] %in% c(".", "-") else rep(FALSE, nrow(data))
   if (enabled("schema")) {
     for (column in setdiff(required, names(data))) {
       add("missing_column", paste("Missing required column", column), column = column)
     }
     if (anyDuplicated(names(data))) add("duplicate_column", "Column names must be unique")
-    for (key in intersect(names(endpoints), names(data))) {
+    ids <- intersect(required, c("seq_id", "seq_id2", "row_id", "instance_id"))
+    for (key in intersect(ids, names(data))) {
       values <- data[[key]]
-      if (is.atomic(values)) {
+      if (is.atomic(values) && is.null(dim(values))) {
         add("invalid_id", paste(key, "must contain nonempty IDs"),
-          which(is.na(values) | !nzchar(as.character(values))), key)
+          which(is.na(values) | !nzchar(trimws(as.character(values)))), key)
       } else add("invalid_id", paste(key, "must be an identifier column"), column = key)
     }
-    if (role == "sequence" && "seq_id" %in% names(data)) {
-      add("duplicate_id", "Reference IDs must be unique", which(duplicated(data$seq_id)), "seq_id")
-      if (!nrow(data)) add("empty_reference", "At least one complete reference is required")
-    }
-    if (role == "sequence") {
+    if (role == "reference") {
+      if ("seq_id" %in% names(data)) {
+        add("duplicate_id", "Reference IDs must be unique", which(duplicated(data$seq_id)), "seq_id")
+        if (!nrow(data)) add("empty_reference", "At least one complete reference is required")
+      }
       topology <- data[["topology"]]
       circular <- data[["circular"]]
       add("invalid_topology", "topology must be linear or circular",
@@ -81,7 +91,15 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
           which(topology %in% ggchord_sequence_topologies & !is.na(circular) &
             (topology == "circular") != circular), "topology")
     }
-    if (role == "feature") {
+    if (role == "window") {
+      add("duplicate_id", "Display instance IDs must be unique",
+        which(duplicated(data[["instance_id"]])), "instance_id")
+      orientation <- data[["orientation"]]
+      if (!is.null(orientation))
+        add("invalid_orientation", "Window orientation must be 1 or -1",
+          which(is.na(orientation) | !orientation %in% c(-1, 1)), "orientation")
+    }
+    if (role %in% c("feature", "site", "cut")) {
       for (id in intersect(c("entity_id", "feature_id", "site_id"), names(data))) {
         value <- data[[id]]
         if (!is.atomic(value) || !is.null(dim(value)))
@@ -101,7 +119,7 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
             which(!invalid & !is.na(expected) & strand != expected), "strand")
         }
       }
-      if (identical(location, "cut") && "cut_status" %in% names(data)) {
+      if (role == "cut" && "cut_status" %in% names(data)) {
         status <- ggchord_annotation_cut_status(data)
         add("invalid_cut_status", "cut_status must agree with the known interbase positions",
           which(is.na(data$cut_status) | data$cut_status != status), "cut_status")
@@ -111,7 +129,8 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
   # Membership uses keys alone. A missing or nonnumeric length must not
   # silently disable it, and an ambiguous key cannot choose the first row.
   reference_ids <- NULL
-  if (!is.null(references) && role %in% c("link", "feature", "track") &&
+  reference_matches <- list()
+  if (!is.null(references) && role != "reference" &&
       (enabled("references") || enabled("coordinates") || enabled("units"))) {
     ids <- if (is.data.frame(references)) references[["seq_id"]]
     if (is.null(ids) || !is.atomic(ids) || !is.null(dim(ids)) || anyDuplicated(names(references))) {
@@ -128,14 +147,25 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
   for (key in names(endpoints)) {
     columns <- intersect(endpoints[[key]], names(data))
     ref_match <- NULL
-    if (!is.null(reference_ids)) {
+    position_offset <- 0
+    if (!is.null(reference_ids) && key %in% c("seq_id", "seq_id2")) {
       obs <- data[[key]]
       if (is.null(obs) || !is.atomic(obs) || !is.null(dim(obs))) {
         if (enabled("references") && !enabled("schema"))
           add("invalid_id", paste(key, "must identify an observation reference"), column = key)
       } else {
         ref_match <- match(obs, reference_ids)
+        # Focused cells keep source positions and identify their local reference
+        # with locus_id. Use its origin only for comparison with window bounds.
+        locus <- if (cells && "local_position" %in% names(data)) data[["locus_id"]]
+        if (!is.null(locus) && is.atomic(locus) && is.null(dim(locus))) {
+          source <- ggchord_focus_source(references)
+          ref_match <- match(locus, reference_ids)
+          ref_match[which(is.na(obs) | obs != source$seq_id[ref_match])] <- NA_integer_
+          position_offset <- source$origin[ref_match] - 1
+        }
         ref_match[is.na(obs) | !nzchar(trimws(as.character(obs)))] <- NA_integer_
+        reference_matches[[key]] <- ref_match
         if (enabled("references"))
           add("unknown_reference", "Observation reference is absent from the dictionary",
             which(is.na(ref_match)), key)
@@ -155,27 +185,29 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
     }
     for (column in columns) {
       values <- data[[column]]
+      if (cells && column == "pos" && is.logical(values) && all(is.na(values)))
+        values <- as.numeric(values)
       if (!is.numeric(values) || !is.null(dim(values))) {
         add("invalid_coordinate_type", paste(column, "must be a numeric vector"), column = column)
         next
       }
       bad <- !is.finite(values) | values < 1 | values > 2^53 - 1 | values != floor(values)
-      if (role == "alignment" && column == "pos") {
-        gaps <- if (is.logical(data$is_gap)) data$is_gap %in% TRUE else rep(FALSE, length(values))
-        bad <- (bad & !gaps) | (gaps & !is.na(values))
+      if (cells && column == "pos" && length(gaps) == length(values)) {
+        bad <- (bad & !gaps) | (gaps & (!is.na(values) | is.nan(values)))
       }
       add("invalid_coordinate", paste(column, "must contain valid one-based coordinates"),
         which(bad), column)
       if (!is.null(ref_match)) {
+        local <- values - position_offset
         add("out_of_range", paste(column, "is outside its reference"),
-          which(values > limits), column)
+          which(local > limits | (values >= 1 & local < 1 & !is.na(limits))), column)
       }
     }
     if (length(columns) == 2L && all(vapply(data[columns], is.numeric, logical(1)))) {
       add("reversed_interval", "Interval endpoints must be ordered", which(data[[columns[1L]]] >
         data[[columns[2L]]]), columns[1L])
     }
-    if (identical(location, "cut")) {
+    if (role == "cut") {
       for (column in intersect(ggchord_annotation_cut_columns, names(data))) {
         values <- data[[column]]
         if (!ggchord_interbase_numeric(values)) {
@@ -189,13 +221,14 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
       }
     }
   }
-  if (enabled("coordinates") && "identity_pct" %in% names(data)) {
+  link <- role %in% c("point_link", "interval_link")
+  if (enabled("coordinates") && link && "identity_pct" %in% names(data)) {
     values <- data$identity_pct
     if (!is.numeric(values)) add("invalid_pident", "identity_pct must be numeric", column = "identity_pct")
     else add("invalid_pident", "identity_pct must be a percentage in [0, 100]",
       which(!is.na(values) & (!is.finite(values) | values < 0 | values > 100)), "identity_pct")
   }
-  if (enabled("coordinates") && role == "link" && "alignment_length" %in% names(data)) {
+  if (enabled("coordinates") && link && "alignment_length" %in% names(data)) {
     value <- data[["alignment_length"]]
     if (!is.atomic(value) || !is.null(dim(value))) {
       add("invalid_alignment_length", "alignment_length must be a vector of exact counts or NA",
@@ -205,13 +238,13 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         which(ggchord_alignment_invalid_length(value)), "alignment_length")
     }
   }
-  if (enabled("coordinates") && identical(location, "interval") && "segments" %in% names(data) &&
+  if (enabled("coordinates") && role == "feature" && "segments" %in% names(data) &&
       all(c("start", "end") %in% names(data)) && is.numeric(data$start) && is.numeric(data$end)) {
     error <- tryCatch({ ggchord_validate_feature_segments(data, "validate_ggchord_data()"); NULL },
       error = identity)
     if (!is.null(error)) add("invalid_segments", conditionMessage(error), column = "segments")
   }
-  if (enabled("coordinates") && role == "alignment" && "source_length" %in% names(data)) {
+  if (enabled("coordinates") && cells && "source_length" %in% names(data)) {
     source_length <- data[["source_length"]]
     invalid <- ggchord_alignment_invalid_length(source_length)
     add("invalid_source_length", "source_length must be a positive exact integer",
@@ -222,42 +255,56 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
         which(!invalid & position > source_length), "pos")
     }
   }
-  if (enabled("schema") && role == "alignment") {
-    if ("alignment_id" %in% names(data)) {
+  if (enabled("schema") && (cells || role == "residue")) {
+    if (cells && "alignment_id" %in% names(data)) {
       ids <- data[["alignment_id"]]
       if (!is.atomic(ids) || !is.null(dim(ids))) {
         add("invalid_alignment_id", "alignment_id must be an identifier column", column = "alignment_id")
       } else {
         add("invalid_alignment_id", "alignment_id must identify the alignment for each cell",
-          which(is.na(ids) | !nzchar(as.character(ids))), "alignment_id")
+          which(is.na(ids) | !nzchar(trimws(as.character(ids)))), "alignment_id")
       }
     }
-    if ("is_gap" %in% names(data)) {
-      if (!is.logical(data$is_gap)) add("invalid_gap", "is_gap must be logical", column = "is_gap")
-      else add("invalid_gap", "is_gap must be known for each cell", which(is.na(data$is_gap)), "is_gap")
+    if (cells && !"alignment_id" %in% names(data)) {
+      add("undeclared_gap", "Gap cells require a declared alignment_id", which(gaps), "letter")
     }
-    if (all(c("letter", "is_gap") %in% names(data)) && is.logical(data$is_gap)) {
-      letter <- as.character(data$letter)
-      bad <- is.na(letter) | nchar(letter) != 1L | ((letter %in% c(".", "-")) != data$is_gap)
-      add("invalid_symbol", "Characters and gap status must agree", which(bad), "letter")
+    is_gap <- data[["is_gap"]]
+    if (cells && !is.null(is_gap)) {
+      if (!is.logical(is_gap) || !is.null(dim(is_gap))) {
+        add("invalid_gap", "is_gap must be a logical vector", column = "is_gap")
+      } else {
+        add("invalid_gap", "is_gap must be known for each cell", which(is.na(is_gap)), "is_gap")
+        add("invalid_symbol", "Characters and gap status must agree", which(is_gap != gaps), "letter")
+      }
     }
-    if ("alphabet" %in% names(data)) add("invalid_alphabet", "Alphabet must be DNA, RNA, or AA",
-      which(!data$alphabet %in% c("DNA", "RNA", "AA")), "alphabet")
-    if ("source_scope" %in% names(data)) add("invalid_source_scope", "source_scope must be source or fragment",
-      which(!is.na(data$source_scope) & !data$source_scope %in% c("source", "fragment")), "source_scope")
-    if (all(c("row_id", "column") %in% names(data))) {
+    alphabet <- data[["alphabet"]]
+    letter <- data[["letter"]]
+    add("invalid_alphabet", "Alphabet must be DNA, RNA, or AA",
+      which(!alphabet %in% c("DNA", "RNA", "AA")), "alphabet")
+    for (type in intersect(c("DNA", "RNA", "AA"), alphabet)) {
+      at <- which(alphabet == type)
+      allowed <- c(ggchord_alphabet_letters(type), if (cells) c(".", "-"))
+      add("invalid_symbol", "Character is outside the declared alphabet",
+        at[!toupper(letter[at]) %in% allowed], "letter")
+    }
+    scope <- data[["source_scope"]]
+    if (cells && !is.null(scope)) add("invalid_source_scope", "source_scope must be source or fragment",
+      which(!scope %in% c("source", "fragment")), "source_scope")
+    if (cells && "strand" %in% names(data)) add("invalid_strand", "Cell strands must be '+' or '-'",
+      which(!data[["strand"]] %in% c("+", "-")), "strand")
+    if (cells && all(c("row_id", "column") %in% names(data))) {
       context <- intersect(c("alignment_id", "row_id", "column"), names(data))
-      add("duplicate_cell", "Each alignment row and column must identify one cell",
+      add("duplicate_cell", "Each row and column must identify one cell",
         which(duplicated(data[context])), "column")
     }
   }
   if (enabled("units")) {
     units <- data[["seq_unit"]]
-    if (identical(location, "cut")) {
+    if (role == "cut") {
       add("invalid_cut_unit", "Interbase cut boundaries require bp coordinates",
         which(!is.na(units) & units != "bp"), "seq_unit")
       if (is.data.frame(references) && "seq_id" %in% names(data)) {
-        reference_units <- references[["seq_unit"]][match(data$seq_id, references$seq_id)]
+        reference_units <- references[["seq_unit"]][reference_matches[["seq_id"]]]
         add("invalid_cut_unit", "Interbase cut boundaries require a bp reference",
           which(!is.na(reference_units) & reference_units != "bp"), "seq_unit")
       }
@@ -268,8 +315,8 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
       add("invalid_unit", "Sequence units must be bp or aa", which(!is.na(units) &
         !units %in% c("bp", "aa")), field)
       expected <- if (is.data.frame(references)) references[["seq_unit"]]
-      if (!is.null(units) && !is.null(expected) && !role %in% c("sequence", "alignment")) {
-        unit <- expected[match(data[[key]], references$seq_id)]
+      if (!is.null(units) && !is.null(expected) && !is.null(reference_matches[[key]])) {
+        unit <- expected[reference_matches[[key]]]
         add("unit_mismatch", "Observation and reference sequence units disagree",
           which(!is.na(units) & !is.na(unit) & units != unit), field)
       }
@@ -293,14 +340,18 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
 #' Validate explicit biological data contracts
 #'
 #' @param x A collection or one data frame.
-#' @param role The role of a single table.
+#' @param role The standard role of a single table: `"reference"`,
+#'   `"feature"` (interval), `"site"`, `"cut"`, `"point_link"`,
+#'   `"interval_link"`, `"point_signal"`, `"interval_signal"`,
+#'   `"residue"`, `"grid"`, `"alignment"`, or `"window"`.
+#'   Collections use the roles of their named tables; leave `role = NULL`.
 #' @param sequences Optional reference data for a single observation table.
 #' @param action Report, warn, or signal an error with the complete report.
 #' @param checks Which checks to run. The schema check includes declared
-#'   reference topology, feature location, strand and directionality. Track
-#'   location tables can omit values; individual numeric geoms check their
-#'   value requirements.
-#'   The coordinates check includes declared alignment source lengths.
+#'   required fields for each [standard table][ggchord_data_contract], reference topology,
+#'   annotation location and strand, and character metadata. Signal tables
+#'   can omit values; individual numeric geoms check their value requirements.
+#'   The coordinates check includes declared Grid and alignment source lengths.
 #' @return A validation result with source and row information for each issue.
 #' @export
 #' @examples
@@ -326,13 +377,15 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
 #' bundle <- ggchord_data(seqs, features=list(genes=genes), links=list(blast=links))
 #' report <- validate_ggchord_data(bundle)
 #' report$issues
-#' validate_ggchord_data(genes, role="feature", sequences=seqs, action="error")
+#' validate_ggchord_data(genes, role = "feature", sequences = seqs, action = "error")
+#'
+#' grid <- as_ggchord_grid(c(A = "ACT", B = "AC"), alphabet = "DNA")
+#' validate_ggchord_data(grid, role = "grid", sequences = seqs)
 validate_ggchord_data <- function(x, role = NULL, sequences = NULL, action = "report",
                                   checks = c("schema", "coordinates", "units", "references", "provenance")) {
 
   caller <- "validate_ggchord_data()"
   action <- ggchord_match_arg(action, c("report", "warn", "error"))
-  roles <- c(features = "feature", links = "link", tracks = "track", alignments = "alignment")
   allowed_checks <- c("schema", "coordinates", "units", "references", "provenance", "duplicates")
   if (!is.character(checks) || anyNA(checks) || any(!checks %in% allowed_checks))
     ggchord_stop(caller, ": unknown check")
@@ -343,8 +396,8 @@ validate_ggchord_data <- function(x, role = NULL, sequences = NULL, action = "re
   }
   if (grouped) sequences <- x$sequences
   if (!grouped && is.null(role)) ggchord_stop(caller, ": role is required for a single table")
-  if (!grouped) role <- ggchord_match_arg(role, c("sequence", unname(roles)))
-  if (!grouped && identical(role, "sequence")) sequences <- x
+  if (!grouped) role <- ggchord_match_choice(role, names(ggchord_schema), paste0(caller, ": role"))
+  if (!grouped && identical(role, "reference")) sequences <- x
   skipped <- if (is.null(sequences)) intersect(checks, "references") else character()
   checks_run <- setdiff(checks, skipped)
   enabled <- function(check) check %in% checks_run
@@ -359,10 +412,10 @@ validate_ggchord_data <- function(x, role = NULL, sequences = NULL, action = "re
     ggchord_data_validate_table(data, role, sequences, enabled, add)
   }
   if (grouped) {
-    check_table(sequences, "sequence", "sequences")
-    for (collection in names(roles)) {
+    check_table(sequences, "reference", "sequences")
+    for (collection in c("features", "links", "tracks", "alignments")) {
       tables <- x[[collection]]
-      for (table in names(tables)) check_table(tables[[table]], roles[[collection]],
+      for (table in names(tables)) check_table(tables[[table]], collection,
         table, paste(collection, table, sep = "/"))
     }
   } else {
@@ -391,7 +444,7 @@ validate_ggchord_data <- function(x, role = NULL, sequences = NULL, action = "re
 validate_ggchord_hierarchy <- function(sequences, genomes, action = "report") {
 
   action <- ggchord_match_arg(action, c("report", "warn", "error"))
-  reference <- validate_ggchord_data(sequences, role = "sequence")
+  reference <- validate_ggchord_data(sequences, role = "reference")
   seq_key <- sequences
   genome_key <- genomes
   if (is.data.frame(seq_key)) {

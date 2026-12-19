@@ -299,7 +299,7 @@ ggchord_validate_layer_table <- function(data, role, reference, caller) {
 
 ggchord_validate_layer_point <- function(data, location, reference, caller) {
   attr(data, "ggchord_annotation_location") <- location
-  ggchord_validate_layer_table(data, "feature", reference, caller)
+  ggchord_validate_layer_table(data, location, reference, caller)
   if (identical(location, "cut") && is.null(data$cut_status))
     data$cut_status <- ggchord_annotation_cut_status(data)
   data

@@ -24,7 +24,7 @@ probe <- data.frame(
   seq_id = "A", start = 20, end = 40,
   seq_id2 = "B", start2 = 30, end2 = 50
 )
-stopifnot(ggchord::validate_ggchord_data(probe, role = "link")$valid)
+stopifnot(ggchord::validate_ggchord_data(probe, role = "interval_link")$valid)
 ```
 
 先了解[标准科学数据表](standard-tables.md)。字符数据见[普通序列网格与多序列比对](grid-guide.md)，多轨道配置见[标度作用域](scale-scope.md)。

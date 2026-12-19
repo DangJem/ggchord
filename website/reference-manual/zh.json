@@ -1,5 +1,5 @@
 {
-  "source_sha256": "e2c70dd9ba953abec3dc65a5eb5436202c605dec9e873a1d045e0d96e4a03a61",
+  "source_sha256": "0cb2182e454236f9e47fef84188939c06590b5184d889e84ff391809808149b7",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -3073,6 +3073,10 @@
           "description": "用 `\"error\"` 拒绝越出参考序列的源区间，或用 `\"clip\"` 只统计区间落在参考序列内的部分。两种模式均要求显式窗口完全位于参考序列内。"
         },
         {
+          "format": "\"zero\" / \"na\" / \"drop\"",
+          "description": "对于面板中已登记但没有输入区间的参考序列，`\"zero\"`（默认）将计数记为零，`\"na\"` 将测量值记为缺测，`\"drop\"` 省略对应窗口。显式映射或固定设置 `group` 时，只报告已观测到的组。"
+        },
+        {
           "format": "字符串或 NULL",
           "description": "具名轨带 ID。省略时独立建带，用 add_track() 可组合多层。"
         },
@@ -3097,8 +3101,8 @@
           "description": "默认自动分配图内 ID。可使用唯一名称显式引用该图层。"
         }
       ],
-      "value": "返回轨道图层。导出 statistic 阶段可查到每个窗口的区间、实际分母和 `source_rows` 中的输入行号。",
-      "details": "1. 输出包含seq_id、window_id、window_start/window_end、denominator、covered、depth_sum、coverage、mean_depth、n_interval和source_rows。covered为区间并集长度；depth_sum为各覆盖区间相交长度之和；coverage=covered/denominator，mean_depth=depth_sum/denominator。两者分别记录measure元数据，不能因都无量纲而混为同一量。 同时提供规范几何角色：x=(window_start+window_end)/2、start=window_start、end=window_end、width=denominator（源单位）；窗口元数据仍保留。\n\n2. 数值型 Track 的默认 y=after_stat(coverage)，不默认映射 fill；可显式 aes(y=after_stat(mean_depth))。点/线/列等数值几何使用计算后的 x；用于 track_interval 时使用 start/end，既不生成默认 y 映射，也不训练 y，颜色必须显式映射计算变量。\n\n3. 源位置保持线性bp/aa。分母由真实窗口长度确定；显示变换、Coord、Layout windows或重复显示都不重算它。计算后的y只通过相应Scale变换一次。\n\n4. group使用aes(group=...)；未明确group时沿用ggplot离散映射分组。每个有观察数据的参考×组产生窗口序列，其中无命中的窗口为0；不凭空构造未观察过的样本组。无分组且未观察到任何区间的已声明参考仍输出其窗口的0覆盖。\n\n5. 复合segments逐真实片段参与覆盖：covered按片段并集合并，depth_sum保留不同来源记录重叠；同一实体内部重叠片段先去重复，避免一条记录重复计数。\n\n`stat_coverage()` 和 `stat = \"coverage\"` 均使用恒等位置调整。不同组可能覆盖相同位置，堆叠会重复计入这些位置。请分面比较各组。 `stat_coverage(geom = \"track_interval\")` 与 `geom_track_interval(stat = \"coverage\")` 都填满轨带，不训练数值 Y 标度。用 `aes(fill = after_stat(coverage))` 映射填色。`\"track_tile\"` 的高度则使用数值单位。",
+      "value": "返回轨道图层。导出 statistic 阶段可查到每个窗口的区间、实际分母和 `source_rows` 中的输入行号。 `domain_status` 为 `\"observed\"`、`\"zero\"` 或 `\"missing\"`。",
+      "details": "1. 输出包含seq_id、window_id、window_start/window_end、denominator、covered、depth_sum、coverage、mean_depth、n_interval和source_rows。covered为区间并集长度；depth_sum为各覆盖区间相交长度之和；coverage=covered/denominator，mean_depth=depth_sum/denominator。两者分别记录measure元数据，不能因都无量纲而混为同一量。 同时提供规范几何角色：x=(window_start+window_end)/2、start=window_start、end=window_end、width=denominator（源单位）；窗口元数据仍保留。\n\n2. 数值型 Track 的默认 y=after_stat(coverage)，不默认映射 fill；可显式 aes(y=after_stat(mean_depth))。点/线/列等数值几何使用计算后的 x；用于 track_interval 时使用 start/end，既不生成默认 y 映射，也不训练 y，颜色必须显式映射计算变量。\n\n3. 源位置保持线性bp/aa。分母由真实窗口长度确定；显示变换、Coord、Layout windows或重复显示都不重算它。计算后的y只通过相应Scale变换一次。\n\n4. 离散输入样式（如 `aes(fill = category)`）仍对已观测区间分组。若面板中某条参考没有任何输入区间，`\"zero\"` 和 `\"na\"` 为该参考输出一组窗口，输入样式为缺测，来源成员为空。统计不会推定样式类别，也不会为已有观测的参考补出未出现的组。已观测组内没有命中的窗口覆盖为零。\n\n5. 复合segments逐真实片段参与覆盖：covered按片段并集合并，depth_sum保留不同来源记录重叠；同一实体内部重叠片段先去重复，避免一条记录重复计数。\n\n`stat_coverage()` 和 `stat = \"coverage\"` 均使用恒等位置调整。不同组可能覆盖相同位置，堆叠会重复计入这些位置。请分面比较各组。 `stat_coverage(geom = \"track_interval\")` 与 `geom_track_interval(stat = \"coverage\")` 都填满轨带，不训练数值 Y 标度。用 `aes(fill = after_stat(coverage))` 映射填色。`\"track_tile\"` 的高度则使用数值单位。",
       "errors": "- binwidth/windows同时给出或同时缺失。\n\n- 参考长度/计数端点非正整数、窗口越界或重复ID。\n\n- 单位不一致、缺少source关系、bounds非法。\n\n- 将coverage与mean_depth强行放入同一已知度量的轨道域。",
       "roles": [
         "每行提供一个区间，包含 `seq_id`、`start` 和 `end`。绘图前准备好这三列，不能通过 `aes()` 改名。",
@@ -3632,7 +3636,7 @@
         },
         {
           "format": "character / NULL",
-          "description": "单表必须指定 sequence/feature/link/track/alignment；容器按命名集合检查，role 应为 NULL。"
+          "description": "参考字典用 `\"reference\"`。区间注释用 `\"feature\"`，残基位点用 `\"site\"`，碱基间切口用 `\"cut\"`。连接用 `\"point_link\"` 或 `\"interval_link\"`，信号用 `\"point_signal\"` 或 `\"interval_signal\"`，字符观测用 `\"residue\"`、`\"grid\"` 或 `\"alignment\"`，显示窗口用 `\"window\"`。验证数据集合时保留 `role = NULL`，按集合内的命名表检查。"
         },
         {
           "format": "data.frame / NULL",
@@ -3644,11 +3648,11 @@
         },
         {
           "format": "character",
-          "description": "选择检查组；允许另加 duplicates 进行重复诊断。不能由绘图侧借此绕过必需结构验证。"
+          "description": "选择要运行的检查。字段检查按规范角色核对必需列，坐标检查也核对 Grid 和比对所声明的来源长度。可另加 `\"duplicates\"` 报告重复记录。"
         }
       ],
       "value": "ggchord_validation 结果：valid、issues、summary、checks_run、checks_skipped；issues 含 severity/code/source/table/row/column/message，原输入不改变。",
-      "details": "1. partial 导入字典的未知完整长度产生参考问题；不会用观察最大端点修补。\n\n2. 绘图的 Geom/Stat/Position/Coord 组合检查与输出设备诊断另行执行。成功报告不是永远有效的证书，后续改表或映射后仍检查实际数据。",
+      "details": "1. partial 导入字典的未知完整长度产生参考问题；不会用观察最大端点修补。\n\n2. 绘图的 Geom/Stat/Position/Coord 组合检查与输出设备诊断另行执行。成功报告不是永远有效的证书，后续改表或映射后仍检查实际数据。\n\n普通 Grid 单元格可以省略 `alignment_id`，比对表必须提供它。缺口单元格需要比对 ID，且来源位置应为缺测。切口边界可以为零，切口的残基锚点和其他来源位置从一开始。",
       "errors": "",
       "roles": [],
       "example_setup": "A 的全长为 100 bp，示例特征却终止于 110 bp。可从诊断表找到越界记录，在绘图前核实。"

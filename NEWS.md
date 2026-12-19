@@ -1,5 +1,15 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Apply `stat_coverage(empty_domain = ...)` to unobserved references even
+  when mapped discrete styles group the observed intervals. Empty references
+  contribute one series per panel with no input style or source members,
+  unless the domain is dropped or a group is explicitly supplied.
+- Use standard table roles in single-table validation. Supply `"reference"`
+  for the reference dictionary, explicit point or interval roles for links and
+  signals, and `"feature"`, `"site"` or `"cut"` for annotations. Residue,
+  Grid, alignment and display-window tables have their own validation roles.
+  When normalizing reversed link endpoints, `clean_ggchord_data()` preserves
+  strand evidence on circular references as well as linear ones.
 - For an ambiguous link between repeated display instances, the error
   identifies the `instance_id` and `instance_id2` columns used to select
   the two endpoints.

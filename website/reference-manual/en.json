@@ -3072,6 +3072,10 @@
           "description": "Use `\"error\"` to reject source intervals outside their reference, or `\"clip\"` to count only the part inside it. Explicit windows must lie within their reference in either mode."
         },
         {
+          "format": "\"zero\" / \"na\" / \"drop\"",
+          "description": "For each registered reference in a panel with no input intervals, use `\"zero\"` (default) for zero counts, `\"na\"` for missing measurements, or `\"drop\"` to omit its windows. With an explicit `group` mapping or fixed `group`, only observed groups are reported."
+        },
+        {
           "format": "character or NULL",
           "description": "Named track ID. Omit to create a separate band, or use add_track() to group layers."
         },
@@ -3096,8 +3100,8 @@
           "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
         }
       ],
-      "value": "A track layer. Exported statistics include `window_id`, local `window_start` and `window_end`, original `source_seq_id`, `source_start`, `source_end`, `seq_unit`, and the actual window length `denominator`. `covered` counts the interval union, `depth_sum` counts overlapping lengths with multiplicity, and `source_rows` indexes the layer source table. Dividing the two counts by `denominator` gives `coverage` and `mean_depth`. Windows without a hit in an observed group have zero counts.",
-      "details": "Supply closed source intervals and exactly one of a bin width or explicit windows. The union length gives covered bases. Summed intersections give depth. The window's actual length is the denominator.\n\n`stat_coverage()` and `stat = \"coverage\"` use identity placement. Fractions for different groups may cover the same bases, so stacking would double count them. Compare groups in separate facets. `stat_coverage(geom = \"track_interval\")` and `geom_track_interval(stat = \"coverage\")` fill the entire band without training a numerical Y scale. Use `aes(fill = after_stat(coverage))` for the colour. A `\"track_tile\"` has a numerical height instead.\n\nUngrouped coverage includes zero-valued windows for registered references without intervals. Grouped coverage includes only observed groups on each reference. A window without hits in an observed group has zero coverage.",
+      "value": "A track layer. Exported statistics include `window_id`, local `window_start` and `window_end`, original `source_seq_id`, `source_start`, `source_end`, `seq_unit`, and the actual window length `denominator`. The exported `domain_status` is `\"observed\"`, `\"zero\"`, or `\"missing\"`. `covered` counts the interval union, `depth_sum` counts overlapping lengths with multiplicity, and `source_rows` indexes the layer source table. Dividing the two counts by `denominator` gives `coverage` and `mean_depth`. Windows without a hit in an observed group have zero counts.",
+      "details": "Supply closed source intervals and exactly one of a bin width or explicit windows. The union length gives covered bases. Summed intersections give depth. The window's actual length is the denominator.\n\n`stat_coverage()` and `stat = \"coverage\"` use identity placement. Fractions for different groups may cover the same bases, so stacking would double count them. Compare groups in separate facets. `stat_coverage(geom = \"track_interval\")` and `geom_track_interval(stat = \"coverage\")` fill the entire band without training a numerical Y scale. Use `aes(fill = after_stat(coverage))` for the colour. A `\"track_tile\"` has a numerical height instead.\n\nA discrete input style such as `aes(fill = category)` still groups observed intervals. If the reference has no intervals in that panel, `\"zero\"` and `\"na\"` add one series with missing input styles and no source members. They do not infer a style category or add missing groups to observed references. A window without hits in an observed group has zero coverage.",
       "errors": "Invalid windows, unsupported geometry choices and incompatible units are rejected. An explicit clipping policy can trim supported out-of-range inputs.",
       "roles": [
         "Supply one interval per row with `seq_id`, `start` and `end`. Prepare these columns before drawing; `aes()` cannot rename them.",
@@ -3631,7 +3635,7 @@
         },
         {
           "format": "character / NULL",
-          "description": "The role of a single table."
+          "description": "Use `\"reference\"` for a reference dictionary; `\"feature\"` for an interval annotation, `\"site\"` for a residue site, or `\"cut\"` for an interbase cut. Choose `\"point_link\"` or `\"interval_link\"` for a connection, `\"point_signal\"` or `\"interval_signal\"` for a signal, `\"residue\"`, `\"grid\"` or `\"alignment\"` for character observations, and `\"window\"` for a display window. For a collection, leave `role = NULL` to validate its named tables."
         },
         {
           "format": "data.frame / NULL",
@@ -3643,11 +3647,11 @@
         },
         {
           "format": "character",
-          "description": "Which checks to run."
+          "description": "Select the checks to run. The schema check uses the standard required columns for the role. The coordinates check includes declared Grid and alignment source lengths. Add `\"duplicates\"` to report duplicate records."
         }
       ],
       "value": "A validation result with source and row information for each issue.",
-      "details": "Check selected contracts such as schema, coordinates, units and reference IDs. Specify data roles and a complete dictionary where needed. Choose report, warning or error handling.",
+      "details": "Check selected contracts such as schema, coordinates, units and reference IDs. Specify data roles and a complete dictionary where needed. Choose report, warning or error handling.\n\nA Grid can contain ordinary unaligned cells without an `alignment_id`. An alignment requires that ID. Cells with gaps need an alignment ID and an absent source position. Cut boundaries can start at zero, while their residue anchor and other source positions are one-based.",
       "errors": "",
       "roles": [],
       "example_setup": "A ends at 100 bp but the test feature ends at 110. Use the issue row to identify the offending interval before plotting it."

@@ -42,15 +42,15 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
   if (!is.character(replacement_label) || length(replacement_label) != 1L || is.na(replacement_label))
     ggchord_stop(caller, ": replacement_label must be one character value")
   references <- as_ggchord_seq(x$sequences)
-  collections <- c(features = "feature", links = "link", tracks = "track")
+  collections <- c("features", "links", "tracks")
   changes <- list()
   lineage <- list()
   out <- x
-  for (collection in names(collections)) {
+  for (collection in collections) {
     for (name in names(x[[collection]])) {
       table <- x[[collection]][[name]]
       path <- paste(collection, name, sep = "/")
-      role <- collections[[collection]]
+      role <- ggchord_data_table_role(table, collection)
       validate_ggchord_data(table, role = role, sequences = references, action = "error",
         checks = c("schema", "units"))
       live <- rep(TRUE, nrow(table))
@@ -66,8 +66,7 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
       fail <- function(index, issue) {
         ggchord_stop(caller, ": ", path, " row ", original[index[1L]], " has ", issue)
       }
-      location <- if (role == "feature") ggchord_annotation_location(table, caller = caller)
-      endpoints <- ggchord_data_endpoints(table, role, location)
+      endpoints <- ggchord_data_endpoints(role)
       for (id in names(endpoints)) {
         columns <- endpoints[[id]]
         at <- match(table[[id]], references$seq_id)
@@ -90,9 +89,9 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
           if (length(reversed)) {
             if (reversed_interval == "error") fail(reversed, "reversed endpoints")
             circular <- references$topology[at[reversed]] == "circular"
-            if (role != "link" && any(circular))
+            if (collection != "links" && any(circular))
               fail(reversed[circular], "ambiguous circular endpoints; supply ordered segments")
-            if (role == "link") {
+            if (collection == "links") {
               strand <- if (id == "seq_id2") "strand2" else "strand"
               declared <- as.character(table[[strand]] %||% rep(NA_character_, nrow(table)))
               inferred <- ggchord_link_endpoint_strand(a[reversed], b[reversed], declared[reversed],
@@ -119,7 +118,7 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
         start <- table[[columns[1L]]]
         end <- table[[tail(columns, 1L)]]
         limit <- references$length[at]
-        if (identical(location, "cut")) {
+        if (role == "cut") {
           for (column in intersect(ggchord_annotation_cut_columns, names(table))) {
             positions <- table[[column]]
             if (!ggchord_interbase_numeric(positions))
@@ -152,7 +151,7 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
           }
           table[[column]][clipped] <- adjusted
         }
-        if (length(clipped) && role == "link") {
+        if (length(clipped) && collection == "links") {
           for (column in intersect(c("identity_pct", "alignment_length"), names(table))) {
             source <- paste0("source_", column)
             if (!source %in% names(table)) table[[source]] <- table[[column]]

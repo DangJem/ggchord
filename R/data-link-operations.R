@@ -112,7 +112,7 @@ ggchord_link_bins <- function(data, sequences, bins, weight = NULL, group = NULL
   if (!is.numeric(weight) || length(weight) != nrow(data) || any(!is.finite(weight) | weight < 0))
     ggchord_stop(caller, ": weight must provide a finite nonnegative number per record")
   sequences <- as_ggchord_seq(sequences)
-  validate_ggchord_data(data, role = "link", sequences = sequences, action = "error",
+  validate_ggchord_data(data, role = "interval_link", sequences = sequences, action = "error",
     checks = c("schema", "coordinates", "units", "references"))
   ggchord_require_columns(data, ggchord_ribbon_required_columns(), caller)
   direction <- ggchord_link_orientation(data, caller)

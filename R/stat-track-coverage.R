@@ -29,10 +29,18 @@
 #' @param bounds Use `"error"` (default) to reject source intervals that extend
 #'   outside their reference, or `"clip"` to count only the part inside the
 #'   reference. Explicit windows must lie within their reference in either mode.
+#' @param empty_domain Policy for each registered reference in a panel with no
+#'   input intervals. `"zero"` (default) reports zero counts, `"na"` reports
+#'   missing measurements, and `"drop"` omits those windows. Discrete style
+#'   mappings still group observed intervals. With `"zero"` or `"na"`, an
+#'   empty reference contributes one series per panel with missing input
+#'   styles and no source members. With an explicit `group` mapping or fixed
+#'   `group`, only observed groups are reported.
 #' @param ... Track geometry parameters, including fixed styles.
 #' @return A track layer. Exported statistics include `window_id`, local
 #'   `window_start` and `window_end`, original `source_seq_id`, `source_start`,
-#'   `source_end`, `seq_unit`, and the actual window length `denominator`.
+#'   `source_end`, `seq_unit`, the actual window length `denominator`, and
+#'   `domain_status` (`"observed"`, `"zero"`, or `"missing"`).
 #'   `covered` counts the interval union, `depth_sum` counts overlapping
 #'   lengths with multiplicity, and `source_rows` indexes the layer source
 #'   table. Dividing the two counts by `denominator` gives `coverage` and
@@ -69,16 +77,17 @@
 #'   coord_collinear()
 stat_coverage <- function(mapping = NULL, data = NULL, geom = "track_col",
     position = "identity", binwidth = NULL, windows = NULL, bounds = "error",
-    track = NULL, ..., na.rm = FALSE, show.legend = NA,
+    empty_domain = "zero", track = NULL, ..., na.rm = FALSE, show.legend = NA,
     inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.character(geom) || length(geom) != 1L || !startsWith(geom, "track_"))
     ggchord_stop("stat_coverage(): choose a compatible track geometry")
+  empty_domain <- ggchord_match_arg(empty_domain, c("zero", "na", "drop"))
   geom_track(mapping, data, geom = sub("^track_", "", geom), stat = "coverage",
     position = position, track = track, ..., binwidth = binwidth, windows = windows,
-    bounds = bounds, na.rm = na.rm, show.legend = show.legend,
-    inherit.aes = inherit.aes, id = id)
+    bounds = bounds, empty_domain = empty_domain, na.rm = na.rm,
+    show.legend = show.legend, inherit.aes = inherit.aes, id = id)
 }
 
 ggchord_coverage_grid <- function(sequences, binwidth, windows, observed) {
@@ -121,7 +130,26 @@ ggchord_coverage_grid <- function(sequences, binwidth, windows, observed) {
 
 # Each intersecting pair contains the later of its two starts. The first
 # pass includes ties and the second excludes them, for one entry per pair.
-ggchord_coverage_windows <- function(data, grid) {
+ggchord_coverage_windows <- function(data, grid, empty_domain = "zero") {
+  sentinel_only <- nrow(data) > 0L && all(data$.ggchord_source_index == 0L)
+  if (sentinel_only) {
+    grid$xmin <- grid$window_start - 1
+    grid$xmax <- grid$window_end
+    grid$x <- (grid$window_start + grid$window_end) / 2
+    grid$start <- grid$window_start
+    grid$end <- grid$window_end
+    grid$width <- grid$denominator
+    is_na <- identical(empty_domain, "na")
+    fill_num <- if (is_na) NA_real_ else 0
+    grid$covered <- rep(fill_num, nrow(grid))
+    grid$depth_sum <- rep(fill_num, nrow(grid))
+    grid$coverage <- rep(fill_num, nrow(grid))
+    grid$mean_depth <- rep(fill_num, nrow(grid))
+    grid$n_interval <- rep(if (is_na) NA_integer_ else 0L, nrow(grid))
+    grid$domain_status <- rep(if (is_na) "missing" else "zero", nrow(grid))
+    grid$.ggchord_group_rows <- I(vector("list", nrow(grid)))
+    return(grid)
+  }
   ord <- order(data$xmin)
   left <- data$xmin[ord]
   right <- data$xmax[ord]
@@ -163,6 +191,7 @@ ggchord_coverage_windows <- function(data, grid) {
   grid$coverage <- covered / grid$denominator
   grid$mean_depth <- depth_sum / grid$denominator
   grid$n_interval <- lengths(hits)
+  grid$domain_status <- rep("observed", nrow(grid))
   grid$.ggchord_group_rows <- I(hits)
   grid
 }
@@ -171,8 +200,8 @@ StatGgchordCoverage <- ggproto("StatGgchordCoverage", ggplot2::Stat,
   required_aes = c("xmin", "xmax", ".ggchord_source_index", ".ggchord_reference"),
   dropped_aes = c("xmin", "xmax", ".ggchord_source_index", ".ggchord_reference"),
   default_aes = aes(y = after_stat(coverage)),
-  compute_group = function(data, scales, window_grid) {
-    ggchord_coverage_windows(data, window_grid[[data$.ggchord_reference[1L]]])
+  compute_group = function(data, scales, window_grid, empty_domain = "zero") {
+    ggchord_coverage_windows(data, window_grid[[data$.ggchord_reference[1L]]], empty_domain = empty_domain)
   })
 
 ggchord_coverage_input <- function(input, mapping, sequences, bounds, index) {

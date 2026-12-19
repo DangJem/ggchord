@@ -13,7 +13,8 @@ ggchord_focus_link_table <- function(data, sequences, loci, boundary, caller) {
   point <- all(c("pos", "pos2") %in% names(data)) &&
     !any(c("start", "end", "start2", "end2") %in% names(data))
   canonical <- as_ggchord_link(data, kind = if (point) "point" else "interval")
-  validate_ggchord_data(canonical, role = "link", sequences = sequences, action = "error")
+  role <- if (point) "point_link" else "interval_link"
+  validate_ggchord_data(canonical, role = role, sequences = sequences, action = "error")
   if (point) {
     rows <- list()
     original <- ggchord_focus_source(sequences)
@@ -242,8 +243,9 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
   lineage <- list()
   for (name in names(out$features)) {
     features <- as_ggchord_feature(out$features[[name]])
-    validate_ggchord_data(features, role = "feature", sequences = sequences, action = "error")
     location <- ggchord_annotation_location(features, caller = caller)
+    role <- if (location == "interval") "feature" else location
+    validate_ggchord_data(features, role = role, sequences = sequences, action = "error")
     path <- paste("features", name, sep = "/")
     if (location != "interval") {
       table <- ggchord_focus_point_annotations(features, sequences, normalized, boundary, location)

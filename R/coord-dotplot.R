@@ -89,15 +89,15 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
     source <- ggchord_layer_source(layer, fallback)
     input <- ggchord_resolve_layer_input(layer, fallback, data = source)
     point <- identical(layer$ggchord_params$dotplot_mark, "point")
-    fields <- if (point) c("seq_id", "seq_id2", "pos", "pos2") else
-      c("seq_id", "seq_id2", "start", "end", "start2", "end2")
+    role <- if (point) "point_link" else "interval_link"
+    fields <- ggchord_schema[[role]]$required
     if (is.null(input)) {
       input <- data.frame(seq_id = character(), seq_id2 = character())
-      for (field in fields[-(1:2)]) input[[field]] <- numeric()
+      for (field in setdiff(fields, names(input))) input[[field]] <- numeric()
     }
     caller <- ggchord_layer_input_context(layer)
     ggchord_require_columns(input, fields, caller)
-    ggchord_validate_layer_table(input[fields], "link", seqs, caller)
+    ggchord_validate_layer_table(input[fields], role, seqs, caller)
     if (length(keys)) {
       ggchord_check_panel_layout(layer)
       for (key in intersect(keys, names(source))) if (!identical(as.character(input[[key]]), as.character(source[[key]])))

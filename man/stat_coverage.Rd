@@ -12,6 +12,7 @@ stat_coverage(
   binwidth = NULL,
   windows = NULL,
   bounds = "error",
+  empty_domain = "zero",
   track = NULL,
   ...,
   na.rm = FALSE,
@@ -48,6 +49,14 @@ input reference, including the local coordinates of a focused reference.}
 outside their reference, or \code{"clip"} to count only the part inside the
 reference. Explicit windows must lie within their reference in either mode.}
 
+\item{empty_domain}{Policy for each registered reference in a panel with no
+input intervals. \code{"zero"} (default) reports zero counts, \code{"na"} reports
+missing measurements, and \code{"drop"} omits those windows. Discrete style
+mappings still group observed intervals. With \code{"zero"} or \code{"na"}, an
+empty reference contributes one series per panel with missing input
+styles and no source members. With an explicit \code{group} mapping or fixed
+\code{group}, only observed groups are reported.}
+
 \item{track}{Character ID declared with \code{\link[=layout_track]{layout_track()}}. Omit to create an individual band.}
 
 \item{...}{Track geometry parameters, including fixed styles.}
@@ -65,7 +74,8 @@ contribution to each guide, including guides on named track scales.}
 \value{
 A track layer. Exported statistics include \code{window_id}, local
 \code{window_start} and \code{window_end}, original \code{source_seq_id}, \code{source_start},
-\code{source_end}, \code{seq_unit}, and the actual window length \code{denominator}.
+\code{source_end}, \code{seq_unit}, the actual window length \code{denominator}, and
+\code{domain_status} (\code{"observed"}, \code{"zero"}, or \code{"missing"}).
 \code{covered} counts the interval union, \code{depth_sum} counts overlapping
 lengths with multiplicity, and \code{source_rows} indexes the layer source
 table. Dividing the two counts by \code{denominator} gives \code{coverage} and

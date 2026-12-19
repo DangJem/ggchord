@@ -123,6 +123,9 @@ def load():
     exports = set(re.findall(r'^export\(([^)]+)\)', (ROOT / 'NAMESPACE').read_text(), re.M))
     if set(topics) != exports | NATIVE:
         raise ValueError(f'Reference inventory mismatch: {sorted(set(topics) ^ (exports | NATIVE))}')
+    subprocess.run(
+        ['Rscript', '--vanilla', 'tools/website/check-reference-signatures.R'],
+        cwd=ROOT, check=True)
     grouped = [topic for group in structure['groups'].values() for topic in group['topics']]
     if len(grouped) != len(set(grouped)) or set(grouped) != set(topics):
         raise ValueError('Each reference topic must appear in exactly one category')

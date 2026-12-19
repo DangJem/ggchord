@@ -7,7 +7,7 @@ hits <- data.frame(
   seq_id2 = "B", start2 = c(20, 20, 27, 50, 70), end2 = c(25, 25, 30, 55, 72),
   strand = "+", strand2 = "+", identity_pct = c(95, 95, 96, 99, 75)
 )
-report <- validate_ggchord_data(hits, role = "link", sequences = reference)
+report <- validate_ggchord_data(hits, role = "interval_link", sequences = reference)
 stopifnot(report$valid)
 
 # @step observations data hits[c("start", "end", "identity_pct")]

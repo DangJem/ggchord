@@ -199,7 +199,7 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
     # for its build. Coverage consumes its public windows before that build.
     receiver_stat <- if (stat == "coverage") StatGgchordCoverage else custom_stat %||% stat
     geom_aesthetics <- ggchord_check_geom_params(dots, geom, "geom_track()", position, receiver_stat,
-      extra = if (stat == "coverage") c("binwidth", "windows"))
+      extra = if (stat == "coverage") c("binwidth", "windows", "empty_domain"))
     names(dots) <- ggplot2::standardise_aes_names(names(dots))
     fixed <- intersect(names(dots), geom_aesthetics)
   }
@@ -917,6 +917,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     } else StatGgchordCoverage
     params$window_grid <- ggchord_coverage_grid(sequences, params$binwidth, params$windows,
       seq_len(nrow(sequences)))
+    params$empty_domain <- ggchord_match_arg(params$empty_domain %||% "zero", c("zero", "na", "drop"))
     params$binwidth <- params$windows <- NULL
     mapping$.ggchord_reference <- quo(.track_reference)
   }
@@ -960,33 +961,28 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     })
     start_aes$data <- ggchord_rbind_fill(expanded)
   }
-  if (coverage && implicit_group) {
-    style_columns <- paste0(".ggchord_start_", c("fill", "colour", "linetype", "shape"))
-    style_columns <- intersect(style_columns, names(start_aes$data))
-    grouped <- any(vapply(start_aes$data[style_columns], function(x) !is.numeric(x), logical(1)))
-    if (!grouped) {
-      reference_members <- ggchord_facet_stat_input(sequences, plot, layer)
-      if (is.null(reference_members)) {
-        missing <- data.frame(seq_id = sequences$seq_id)
-      } else {
-        missing <- data.frame(seq_id = sequences$seq_id[reference_members$.ggchord_input_index],
-          .ggchord_stat_panel = as.integer(reference_members$PANEL))
-      }
-      missing <- missing[!duplicated(missing), , drop = FALSE]
-      domain_key <- function(x) paste(x$seq_id, x$.ggchord_stat_panel %||% 1L, sep = "\r")
-      missing <- missing[!domain_key(missing) %in% domain_key(domains), , drop = FALSE]
-      if (nrow(missing)) {
-        missing$.track_domain <- nrow(domains) + seq_len(nrow(missing))
-        domains <- rbind(domains, missing)
-        # A zero-width sentinel before the first residue trains the missing
-        # reference domain, without contributing an interval to any window.
-        zeros <- start_aes$data[rep(NA_integer_, nrow(missing)), , drop = FALSE]
-        zeros$.track_domain <- missing$.track_domain
-        zeros$.track_reference <- match(missing$seq_id, sequences$seq_id)
-        zeros$.coverage_start <- zeros$.coverage_end <- rep(0, nrow(missing))
-        zeros$.track_input_index <- rep(0L, nrow(missing))
-        start_aes$data <- rbind(start_aes$data, zeros)
-      }
+  if (coverage && implicit_group && !identical(params$empty_domain, "drop")) {
+    reference_members <- ggchord_facet_stat_input(sequences, plot, layer)
+    if (is.null(reference_members)) {
+      missing <- data.frame(seq_id = sequences$seq_id)
+    } else {
+      missing <- data.frame(seq_id = sequences$seq_id[reference_members$.ggchord_input_index],
+        .ggchord_stat_panel = as.integer(reference_members$PANEL))
+    }
+    missing <- missing[!duplicated(missing), , drop = FALSE]
+    domain_key <- function(x) paste(x$seq_id, x$.ggchord_stat_panel %||% 1L, sep = "\r")
+    missing <- missing[!domain_key(missing) %in% domain_key(domains), , drop = FALSE]
+    if (nrow(missing)) {
+      missing$.track_domain <- nrow(domains) + seq_len(nrow(missing))
+      domains <- rbind(domains, missing)
+      # An empty reference/panel contributes one series with no source group
+      # or mapped input style. Its sentinel is outside every source window.
+      empty <- start_aes$data[rep(NA_integer_, nrow(missing)), , drop = FALSE]
+      empty$.track_domain <- missing$.track_domain
+      empty$.track_reference <- match(missing$seq_id, sequences$seq_id)
+      empty$.coverage_start <- empty$.coverage_end <- rep(0, nrow(missing))
+      empty$.track_input_index <- rep(0L, nrow(missing))
+      start_aes$data <- rbind(start_aes$data, empty)
     }
   }
   native_key <- NULL
@@ -1113,6 +1109,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       output$width <- output$covered <- output$depth_sum <- numeric()
       output$coverage <- output$mean_depth <- numeric()
       output$n_interval <- integer()
+      output$domain_status <- character()
     }
     output$source_rows <- I(list())
     if (!is.null(p$custom_stat)) output$source_status <- character()

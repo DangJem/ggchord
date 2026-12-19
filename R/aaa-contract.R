@@ -25,7 +25,7 @@ ggchord_schema <- local({
     residue = list(required = c("seq_id", "pos", "letter", "alphabet"),
       optional = c("instance_id")),
     grid = list(required = c("seq_id", "row_id", "column", "pos", "letter", "alphabet"),
-      optional = c("is_gap", "seq_unit", "strand", "source_scope")),
+      optional = c("alignment_id", "is_gap", "seq_unit", "strand", "source_scope")),
     alignment = list(required = c("alignment_id", "seq_id", "row_id", "column", "pos", "letter", "alphabet"),
       optional = c("is_gap", "strand", "seq_unit", "source_scope")),
     window = list(required = c("instance_id", "seq_id", "start", "end"),
@@ -92,7 +92,7 @@ ggchord_field_dictionary <- local({
       rules$absent[fields == "strand"] <- "+"
       rules$missing[fields == "strand"] <- "reject"
       rules$rule[fields == "strand"] <- "+ or -"
-      if (role == "alignment") rules$missing[fields == "pos"] <- "gap only"
+      rules$missing[fields == "pos"] <- if (role == "grid") "declared alignment gap only" else "gap only"
     }
     data.frame(role = role, field = fields, endpoint = endpoint, rules)
   })

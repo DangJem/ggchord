@@ -3543,7 +3543,7 @@
       ]
     },
     "stat_coverage": {
-      "usage": "stat_coverage(\n  mapping = NULL, data = NULL,\n  geom = \"track_col\", position = \"identity\",\n  binwidth = NULL, windows = NULL, bounds = \"error\",\n  track = NULL, ..., na.rm = FALSE,\n  show.legend = NA, inherit.aes = TRUE, id = auto_id()\n)",
+      "usage": "stat_coverage(\n  mapping = NULL, data = NULL,\n  geom = \"track_col\", position = \"identity\",\n  binwidth = NULL, windows = NULL, bounds = \"error\",\n  empty_domain = \"zero\", track = NULL, ..., na.rm = FALSE,\n  show.legend = NA, inherit.aes = TRUE, id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -3565,6 +3565,9 @@
         ],
         [
           "bounds"
+        ],
+        [
+          "empty_domain"
         ],
         [
           "track"
@@ -3608,6 +3611,7 @@
         "binwidth": "NULL",
         "windows": "NULL",
         "bounds": "\"error\"",
+        "empty_domain": "\"zero\"",
         "track": "NULL",
         "...": "",
         "na.rm": "FALSE",

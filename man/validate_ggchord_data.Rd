@@ -15,17 +15,21 @@ validate_ggchord_data(
 \arguments{
 \item{x}{A collection or one data frame.}
 
-\item{role}{The role of a single table.}
+\item{role}{The standard role of a single table: \code{"reference"},
+\code{"feature"} (interval), \code{"site"}, \code{"cut"}, \code{"point_link"},
+\code{"interval_link"}, \code{"point_signal"}, \code{"interval_signal"},
+\code{"residue"}, \code{"grid"}, \code{"alignment"}, or \code{"window"}.
+Collections use the roles of their named tables; leave \code{role = NULL}.}
 
 \item{sequences}{Optional reference data for a single observation table.}
 
 \item{action}{Report, warn, or signal an error with the complete report.}
 
 \item{checks}{Which checks to run. The schema check includes declared
-reference topology, feature location, strand and directionality. Track
-location tables can omit values; individual numeric geoms check their
-value requirements.
-The coordinates check includes declared alignment source lengths.}
+required fields for each \link[=ggchord_data_contract]{standard table}, reference topology,
+annotation location and strand, and character metadata. Signal tables
+can omit values; individual numeric geoms check their value requirements.
+The coordinates check includes declared Grid and alignment source lengths.}
 }
 \value{
 A validation result with source and row information for each issue.
@@ -56,5 +60,8 @@ links <- data.frame(
 bundle <- ggchord_data(seqs, features=list(genes=genes), links=list(blast=links))
 report <- validate_ggchord_data(bundle)
 report$issues
-validate_ggchord_data(genes, role="feature", sequences=seqs, action="error")
+validate_ggchord_data(genes, role = "feature", sequences = seqs, action = "error")
+
+grid <- as_ggchord_grid(c(A = "ACT", B = "AC"), alphabet = "DNA")
+validate_ggchord_data(grid, role = "grid", sequences = seqs)
 }

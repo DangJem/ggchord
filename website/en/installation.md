@@ -24,7 +24,7 @@ probe <- data.frame(
   seq_id = "A", start = 20, end = 40,
   seq_id2 = "B", start2 = 30, end2 = 50
 )
-stopifnot(ggchord::validate_ggchord_data(probe, role = "link")$valid)
+stopifnot(ggchord::validate_ggchord_data(probe, role = "interval_link")$valid)
 ```
 
 Start with [standard tables](standard-tables.md). For character data, see [sequence grids](grid-guide.md); for multiple tracks, see [scale scope](scale-scope.md).
