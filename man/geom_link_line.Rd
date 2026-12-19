@@ -9,13 +9,13 @@ geom_link_line(
   data = NULL,
   stat = "identity",
   position = "identity",
-  route = "curve",
   ...,
+  route = "curve",
+  space = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
-  id = auto_id(),
-  space = NULL
+  id = auto_id()
 )
 }
 \arguments{
@@ -28,6 +28,9 @@ geom_link_line(
 \item{position}{\code{"identity"} or \code{\link[=position_link_endpoints]{position_link_endpoints()}} for independent
 offsets along each endpoint's local reference normal.}
 
+\item{...}{Named line styles and route controls, such as \code{colour}, \code{arrow},
+\code{curvature} for curves, or \code{corridor_width} in mm for a shared route.}
+
 \item{route}{Choose curved or straight routes, a shared corridor where
 supported, or \code{"arc"} for pairs within a grid row. In a grid, curved
 and straight routes connect different rows.
@@ -35,8 +38,10 @@ On a curved collinear route, an explicit positive \code{bulge} clears the high
 coordinate end of intervening rows by that fraction of the longest visible
 backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips.}
 
-\item{...}{Named line styles and route controls, such as \code{colour}, \code{arrow},
-\code{curvature} for curves, or \code{corridor_width} in mm for a shared route.}
+\item{space}{In \code{\link[=coord_grid]{coord_grid()}}, use \code{"source"} for original sequence
+positions or \code{"column"} for original grid column IDs. Cross-row links
+default to \code{"source"}. Specify \code{space} for \code{route = "arc"}. Leave NULL
+for sequence paths and Fusion composition links.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -45,11 +50,6 @@ backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips
 \item{inherit.aes}{Whether to inherit plot mappings and evaluate them on the layer data.}
 
 \item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
-
-\item{space}{In \code{\link[=coord_grid]{coord_grid()}}, use \code{"source"} for original sequence
-positions or \code{"column"} for original grid column IDs. Cross-row links
-default to \code{"source"}. Specify \code{space} for \code{route = "arc"}. Leave NULL
-for sequence paths and Fusion composition links.}
 }
 \value{
 A ggplot2 layer for addition to a plot.

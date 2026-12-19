@@ -5,11 +5,6 @@
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
 #' @param position `"identity"` or [position_link_endpoints()] for independent
 #'   offsets along each endpoint's local reference normal.
-#' @param route Choose curved or straight routes, or a shared corridor where supported.
-#'   On a curved collinear route, an explicit positive `bulge` clears the high
-#'   coordinate end of intervening rows by that fraction of the longest visible
-#'   backbone. Radial curves with positive `bulge` clear intermediate spoke tips.
-#' @param fill_mode Use solid fill or map independent query and subject endpoint colours.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #'   The default outline is muted green (#53776A), 0.18 mm wide. Set
 #'   `colour = NA` to omit it. When `linetype` is omitted and unmapped, visible outlines connecting
@@ -20,10 +15,11 @@
 #'   starts inside the clear corridor; the recorded interval fronts stay intact.
 #'   Endpoint colours use `fill_from` and `fill_to` with
 #'   `fill_mode = "endpoint"`, supplied as fixed colours or using explicit scales.
-#' @param na.rm Suppress warnings for missing observations that the layer can omit.
-#' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
-#' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
-#' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
+#' @param route Choose curved or straight routes, or a shared corridor where supported.
+#'   On a curved collinear route, an explicit positive `bulge` clears the high
+#'   coordinate end of intervening rows by that fraction of the longest visible
+#'   backbone. Radial curves with positive `bulge` clear intermediate spoke tips.
+#' @param fill_mode Use solid fill or map independent query and subject endpoint colours.
 #' @param gap Nonnegative clearance in mm between a ribbon front and the edge of
 #'   the sequence or avoided feature. Accepts flexible per-sequence values.
 #' @param avoid Use `"none"` for a constant sequence gap (the default), or `"smooth"`
@@ -36,6 +32,10 @@
 #'   `seq_id` and `seq_id2` identify source sequences. Use `row_id` and `row_id2`
 #'   to select a displayed row when a source is repeated.
 #'   Leave NULL for sequence paths and Fusion composition links.
+#' @param na.rm Suppress warnings for missing observations that the layer can omit.
+#' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
+#' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
+#' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @details On a Fusion root, provide a relationship data frame and use
 #'   `panel_path` and `panel_path2`, `instance_id` and `instance_id2`, and
 #'   `facet` and `facet2` as optional endpoint roles in the data or in `aes()`.
@@ -160,29 +160,22 @@
 #'   layout_fusion(areas) +
 #'   geom_link_ribbon(data = match, route = "curve", fill = "#187B77", alpha = .45)
 geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", route = "curve", fill_mode = "solid", ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id(),
-    gap = 0.4, avoid = "none", avoid_strength = 0.5, space = NULL) {
+    position = "identity", ..., route = "curve", fill_mode = "solid",
+    gap = 0.4, avoid = "none", avoid_strength = 0.5, space = NULL,
+    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
-  call <- match.call(function(...) NULL, sys.call(), envir = parent.frame())
-  if ("fill" %in% names(call) && !"fill_mode" %in% names(call)) {
-    # Reserve the exact visual argument so R cannot treat it as an
-    # abbreviation of fill_mode before ... is evaluated.
-    signature <- sys.function()
-    formals(signature) <- c(as.list(formals(signature)), alist(fill = ))
-    call <- match.call(signature, call, envir = parent.frame())
-    if (is.null(call[["fill_mode"]])) call[["fill_mode"]] <- "solid"
-    return(eval(call, parent.frame()))
-  }
-  fusion_controls <- c(if (!missing(gap)) "gap", if (!missing(avoid)) "avoid",
-    if (!missing(avoid_strength)) "avoid_strength", if (!missing(fill_mode) && fill_mode != "solid") "fill_mode")
   ggchord_check_argument_names(sys.call(), sys.function(), dots = "fill")
   caller <- "geom_link_ribbon()"
+  fill_mode_supplied <- !missing(fill_mode)
   if (!is.null(space)) space <- ggchord_match_choice(space, c("source", "column"), "space")
   fill_mode <- ggchord_match_arg(fill_mode, c("solid", "endpoint"))
+  fusion_controls <- c(if (!missing(gap)) "gap", if (!missing(avoid)) "avoid",
+    if (!missing(avoid_strength)) "avoid_strength",
+    if (fill_mode_supplied && fill_mode != "solid") "fill_mode")
   declared <- !missing(position)
   position <- ggchord_as_feature_position(position, caller, allowed = "link_endpoints")
-  dots <- ggchord_colour_dots(list(...), caller)
+  raw_dots <- list(...)
+  dots <- ggchord_colour_dots(raw_dots, caller)
   if (".front_axis" %in% names(dots)) ggchord_stop(caller, ": .front_axis is internal")
   gap <- ggchord_physical_mm(gap, "geom_link_ribbon(): gap", TRUE)
   avoid <- ggchord_match_arg(avoid, c("none", "smooth"))
@@ -192,10 +185,10 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
   controls <- ggchord_link_route(route, dots, caller)
   dots <- controls$dots
   controls$dots <- NULL
-  tip <- ggchord_match_arg(dots$tip %||% "none", c("none", "from", "to", "both"))
+  tip <- ggchord_match_arg(dots[["tip"]] %||% "none", c("none", "from", "to", "both"))
   if (tip == "none" && "tip_length" %in% names(dots))
     ggchord_stop(caller, ": tip_length requires a tip")
-  tip_length <- ggchord_physical_mm(dots$tip_length %||% 2, "tip_length", TRUE)
+  tip_length <- ggchord_physical_mm(dots[["tip_length"]] %||% 2, "tip_length", TRUE)
   if (length(tip_length) != 1L || tip_length <= 0)
     ggchord_stop(caller, ": tip_length must be positive")
   dots[c("tip", "tip_length")] <- NULL
@@ -230,7 +223,7 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
     c("seq_id", "start", "end", "seq_id2", "start2", "end2",
       "strand", "strand2", "direction", "relative_strand"))
   layer$ggchord_params$fusion_controls <- union(fusion_controls,
-    intersect(c("tip", "tip_length"), names(list(...))))
+    intersect(c("tip", "tip_length"), names(raw_dots)))
   if (!is.null(special$stat)) layer <- ggchord_apply_ribbon_stat(layer, special)
   layer
 }

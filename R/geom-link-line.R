@@ -1,19 +1,24 @@
 ggchord_link_route <- function(route, dots, caller) {
   route <- ggchord_match_arg(route, c("curve", "straight", "shared"))
-  curvature <- dots$curvature %||% 0.5
-  bulge <- dots$bulge %||% 0.2
-  corridor <- ggchord_physical_mm(dots$corridor_width %||% 2, "corridor_width", TRUE)
+  keys <- names(dots)
+  if (length(dots) && (is.null(keys) || any(!nzchar(keys))))
+    ggchord_stop(caller, " needs named parameters in `...`")
+  if (anyDuplicated(keys))
+    ggchord_stop(caller, " received duplicate parameter '", keys[anyDuplicated(keys)], "'")
+  curvature <- dots[["curvature"]] %||% 0.5
+  bulge <- dots[["bulge"]] %||% 0.2
+  corridor <- ggchord_physical_mm(dots[["corridor_width"]] %||% 2, "corridor_width", TRUE)
   if (!is.numeric(curvature) || length(curvature) != 1L || !is.finite(curvature) ||
       curvature < 0 || curvature > 1 || !is.numeric(bulge) || length(bulge) != 1L ||
       !is.finite(bulge) || bulge < 0 || length(corridor) != 1L || corridor <= 0)
     ggchord_stop(caller, ": invalid route curvature, bulge, or corridor width")
-  if (route == "straight" && any(c("curvature", "bulge") %in% names(dots)))
+  if (route == "straight" && any(c("curvature", "bulge") %in% keys))
     ggchord_stop(caller, ": straight links do not use curvature or bulge")
-  if (route != "shared" && "corridor_width" %in% names(dots))
+  if (route != "shared" && "corridor_width" %in% keys)
     ggchord_stop(caller, ": corridor_width requires route = 'shared'")
-  args <- dots[setdiff(names(dots), c("curvature", "bulge", "corridor_width"))]
+  args <- dots[!keys %in% c("curvature", "bulge", "corridor_width")]
   structure(list(route = route, curvature = curvature, bulge = bulge,
-    explicit_bulge = "bulge" %in% names(dots), corridor_width = corridor, dots = args),
+    explicit_bulge = "bulge" %in% keys, corridor_width = corridor, dots = args),
     class = "ggchord_link_route")
 }
 
@@ -24,22 +29,22 @@ ggchord_link_route <- function(route, dots, caller) {
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
 #' @param position `"identity"` or [position_link_endpoints()] for independent
 #'   offsets along each endpoint's local reference normal.
+#' @param ... Named line styles and route controls, such as `colour`, `arrow`,
+#'   `curvature` for curves, or `corridor_width` in mm for a shared route.
 #' @param route Choose curved or straight routes, a shared corridor where
 #'   supported, or `"arc"` for pairs within a grid row. In a grid, curved
 #'   and straight routes connect different rows.
 #'   On a curved collinear route, an explicit positive `bulge` clears the high
 #'   coordinate end of intervening rows by that fraction of the longest visible
 #'   backbone. Radial curves with positive `bulge` clear intermediate spoke tips.
-#' @param ... Named line styles and route controls, such as `colour`, `arrow`,
-#'   `curvature` for curves, or `corridor_width` in mm for a shared route.
-#' @param na.rm Suppress warnings for missing observations that the layer can omit.
-#' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
-#' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
-#' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @param space In [coord_grid()], use `"source"` for original sequence
 #'   positions or `"column"` for original grid column IDs. Cross-row links
 #'   default to `"source"`. Specify `space` for `route = "arc"`. Leave NULL
 #'   for sequence paths and Fusion composition links.
+#' @param na.rm Suppress warnings for missing observations that the layer can omit.
+#' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
+#' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
+#' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @details In [coord_grid()], `seq_id` and `seq_id2` identify source
 #'   sequences. For a source with multiple rows, select the intended rows
 #'   with `row_id` and `row_id2`.
@@ -147,9 +152,8 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   layout_fusion(areas) +
 #'   geom_link_line(data = match, route = "curve", colour = "#187B77", linewidth = .9)
 geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", route = "curve", ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id(),
-    space = NULL) {
+    position = "identity", ..., route = "curve", space = NULL,
+    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   caller <- "geom_link_line()"

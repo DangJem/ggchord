@@ -9,17 +9,17 @@ geom_link_ribbon(
   data = NULL,
   stat = "identity",
   position = "identity",
+  ...,
   route = "curve",
   fill_mode = "solid",
-  ...,
-  na.rm = FALSE,
-  show.legend = NA,
-  inherit.aes = TRUE,
-  id = auto_id(),
   gap = 0.4,
   avoid = "none",
   avoid_strength = 0.5,
-  space = NULL
+  space = NULL,
+  na.rm = FALSE,
+  show.legend = NA,
+  inherit.aes = TRUE,
+  id = auto_id()
 )
 }
 \arguments{
@@ -32,13 +32,6 @@ geom_link_ribbon(
 \item{position}{\code{"identity"} or \code{\link[=position_link_endpoints]{position_link_endpoints()}} for independent
 offsets along each endpoint's local reference normal.}
 
-\item{route}{Choose curved or straight routes, or a shared corridor where supported.
-On a curved collinear route, an explicit positive \code{bulge} clears the high
-coordinate end of intervening rows by that fraction of the longest visible
-backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips.}
-
-\item{fill_mode}{Use solid fill or map independent query and subject endpoint colours.}
-
 \item{...}{Additional named visual styles and parameters accepted by this layer.
 The default outline is muted green (#53776A), 0.18 mm wide. Set
 \code{colour = NA} to omit it. When \code{linetype} is omitted and unmapped, visible outlines connecting
@@ -50,13 +43,12 @@ starts inside the clear corridor; the recorded interval fronts stay intact.
 Endpoint colours use \code{fill_from} and \code{fill_to} with
 \code{fill_mode = "endpoint"}, supplied as fixed colours or using explicit scales.}
 
-\item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
+\item{route}{Choose curved or straight routes, or a shared corridor where supported.
+On a curved collinear route, an explicit positive \code{bulge} clears the high
+coordinate end of intervening rows by that fraction of the longest visible
+backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips.}
 
-\item{show.legend}{Logical or named logical indicating whether the layer contributes legend keys.}
-
-\item{inherit.aes}{Whether to inherit plot mappings and evaluate them on the layer data.}
-
-\item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
+\item{fill_mode}{Use solid fill or map independent query and subject endpoint colours.}
 
 \item{gap}{Nonnegative clearance in mm between a ribbon front and the edge of
 the sequence or avoided feature. Accepts flexible per-sequence values.}
@@ -73,6 +65,14 @@ positions. Use \code{"column"} for original grid column IDs. In both spaces
 \code{seq_id} and \code{seq_id2} identify source sequences. Use \code{row_id} and \code{row_id2}
 to select a displayed row when a source is repeated.
 Leave NULL for sequence paths and Fusion composition links.}
+
+\item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
+
+\item{show.legend}{Logical or named logical indicating whether the layer contributes legend keys.}
+
+\item{inherit.aes}{Whether to inherit plot mappings and evaluate them on the layer data.}
+
+\item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
 }
 \value{
 A ggplot2 layer for addition to a plot.

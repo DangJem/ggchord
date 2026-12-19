@@ -2150,7 +2150,7 @@
       ]
     },
     "geom_link_line": {
-      "usage": "geom_link_line(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  route = \"curve\",\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id(),\n  space = NULL\n)",
+      "usage": "geom_link_line(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  route = \"curve\",\n  space = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -2165,10 +2165,13 @@
           "position"
         ],
         [
+          "..."
+        ],
+        [
           "route"
         ],
         [
-          "..."
+          "space"
         ],
         [
           "na.rm"
@@ -2181,9 +2184,6 @@
         ],
         [
           "id"
-        ],
-        [
-          "space"
         ]
       ],
       "roles": [
@@ -2209,13 +2209,13 @@
         "data": "NULL",
         "stat": "\"identity\"",
         "position": "\"identity\"",
-        "route": "\"curve\"",
         "...": "",
+        "route": "\"curve\"",
+        "space": "NULL",
         "na.rm": "FALSE",
         "show.legend": "NA",
         "inherit.aes": "TRUE",
-        "id": "auto_id()",
-        "space": "NULL"
+        "id": "auto_id()"
       },
       "example_fixtures": [
         "seqs",
@@ -2223,7 +2223,7 @@
       ]
     },
     "geom_link_ribbon": {
-      "usage": "geom_link_ribbon(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  route = \"curve\",\n  fill_mode = \"solid\",\n  ...,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id(),\n  gap = 0.4,\n  avoid = \"none\",\n  avoid_strength = 0.5,\n  space = NULL\n)",
+      "usage": "geom_link_ribbon(\n  mapping = NULL,\n  data = NULL,\n  stat = \"identity\",\n  position = \"identity\",\n  ...,\n  route = \"curve\",\n  fill_mode = \"solid\",\n  gap = 0.4,\n  avoid = \"none\",\n  avoid_strength = 0.5,\n  space = NULL,\n  na.rm = FALSE,\n  show.legend = NA,\n  inherit.aes = TRUE,\n  id = auto_id()\n)",
       "arguments": [
         [
           "mapping"
@@ -2238,25 +2238,13 @@
           "position"
         ],
         [
+          "..."
+        ],
+        [
           "route"
         ],
         [
           "fill_mode"
-        ],
-        [
-          "..."
-        ],
-        [
-          "na.rm"
-        ],
-        [
-          "show.legend"
-        ],
-        [
-          "inherit.aes"
-        ],
-        [
-          "id"
         ],
         [
           "gap"
@@ -2269,6 +2257,18 @@
         ],
         [
           "space"
+        ],
+        [
+          "na.rm"
+        ],
+        [
+          "show.legend"
+        ],
+        [
+          "inherit.aes"
+        ],
+        [
+          "id"
         ]
       ],
       "roles": [
@@ -2291,17 +2291,17 @@
         "data": "NULL",
         "stat": "\"identity\"",
         "position": "\"identity\"",
+        "...": "",
         "route": "\"curve\"",
         "fill_mode": "\"solid\"",
-        "...": "",
-        "na.rm": "FALSE",
-        "show.legend": "NA",
-        "inherit.aes": "TRUE",
-        "id": "auto_id()",
         "gap": "0.4",
         "avoid": "\"none\"",
         "avoid_strength": "0.5",
-        "space": "NULL"
+        "space": "NULL",
+        "na.rm": "FALSE",
+        "show.legend": "NA",
+        "inherit.aes": "TRUE",
+        "id": "auto_id()"
       },
       "example_fixtures": [
         "seqs",

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0cb2182e454236f9e47fef84188939c06590b5184d889e84ff391809808149b7",
+  "source_sha256": "69254b17c4c8a4c3f7614d6f7b0eb450792fd9db8a73a82e6b5c2b81a767aece",
   "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
   "groups": {
     "construct": {
@@ -1642,12 +1642,16 @@
           "description": "用恒等 Position 时没有额外偏移。用 position_link_endpoints() 可分别偏移查询端和目标端。"
         },
         {
+          "format": "具名参数",
+          "description": "固定 colour=\"grey40\"、linewidth=0.5、linetype=1、alpha=1；箭头 arrow=NULL 或 grid::arrow() 仅是端部装饰，箭头尺寸为物理单位。路由参数为 curvature、bulge、corridor_width，见 Details。"
+        },
+        {
           "format": "character(1)",
           "description": "curve、straight 或 shared，默认 curve。curve 是独立弯曲连线；straight 为直接连接；shared 共享绘制走廊但不合并数据记录。显式选择不受该 Coord 支持的路由应报错。 网格行内配对使用 `\"arc\"`。 Grid 跨行点连接可用直线或曲线。"
         },
         {
-          "format": "具名参数",
-          "description": "固定 colour=\"grey40\"、linewidth=0.5、linetype=1、alpha=1；箭头 arrow=NULL 或 grid::arrow() 仅是端部装饰，箭头尺寸为物理单位。路由参数为 curvature、bulge、corridor_width，见 Details。"
+          "format": "character(1) / NULL",
+          "description": "在 Grid 中，`\"source\"` 使用原始序列位置，`\"column\"` 使用原始列号。跨行连接默认使用 `\"source\"`。序列路径和 Fusion 使用 `NULL`。行内配对使用 `route = \"arc\"` 时须显式设置 `space`。"
         },
         {
           "format": "logical",
@@ -1664,10 +1668,6 @@
         {
           "format": "auto_id() / 单个字符串 / NULL / NA",
           "description": "默认自动分配图内 ID。可使用唯一名称显式引用该图层。"
-        },
-        {
-          "format": "character(1) / NULL",
-          "description": "在 Grid 中，`\"source\"` 使用原始序列位置，`\"column\"` 使用原始列号。跨行连接默认使用 `\"source\"`。序列路径和 Fusion 使用 `NULL`。行内配对使用 `route = \"arc\"` 时须显式设置 `space`。"
         }
       ],
       "value": "一个点连接层；每条路径保留两端源点与 link_id。",
@@ -1714,32 +1714,16 @@
           "description": "用恒等 Position 时没有额外偏移。用 position_link_endpoints() 可分别偏移查询端和目标端。"
         },
         {
+          "format": "具名参数",
+          "description": "固定 fill=\"grey70\"、colour=\"#53776A\"、alpha=0.6、linewidth=0.18；tip=\"none\"/\"from\"/\"to\"/\"both\" 为端部装饰，tip_length=2 mm，仅非 none 时有效。路由参数 curvature、bulge、corridor_width；兼容 Stat 参数如 bins/min_bundle/normalization。 未显式设置或映射线型时，跨过中间行或辐条的连带描边默认用虚线。径向首尾辐条视为相邻。固定或映射的线型优先。 显式指定 colour=NA 可隐藏描边。"
+        },
+        {
           "format": "character(1)",
           "description": "curve、straight 或 shared，默认 curve。curve 是独立弯曲连线；straight 为直接连接；shared 共享绘制走廊但不合并数据记录。显式选择不受该 Coord 支持的路由应报错。"
         },
         {
           "format": "character(1)",
           "description": "solid 或 endpoint，默认 solid。solid 消费 fill；endpoint 消费 fill_from/fill_to，不能同时显式提供互斥通道。"
-        },
-        {
-          "format": "具名参数",
-          "description": "固定 fill=\"grey70\"、colour=\"#53776A\"、alpha=0.6、linewidth=0.18；tip=\"none\"/\"from\"/\"to\"/\"both\" 为端部装饰，tip_length=2 mm，仅非 none 时有效。路由参数 curvature、bulge、corridor_width；兼容 Stat 参数如 bins/min_bundle/normalization。 未显式设置或映射线型时，跨过中间行或辐条的连带描边默认用虚线。径向首尾辐条视为相邻。固定或映射的线型优先。 显式指定 colour=NA 可隐藏描边。"
-        },
-        {
-          "format": "logical",
-          "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
-        },
-        {
-          "format": "logical / 具名逻辑向量",
-          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
-        },
-        {
-          "format": "logical",
-          "description": "TRUE 合并图级 aes；FALSE 仅使用局部 aes 和该 Geom 公开的规范角色默认。即使显式给 data，默认也仍然继承映射；缺列不自动从参考表连接补齐。"
-        },
-        {
-          "format": "auto_id() / 单个字符串 / NULL / NA",
-          "description": "默认自动分配图内 ID。可使用唯一名称显式引用该图层。"
         },
         {
           "format": "numeric / unit / vector",
@@ -1756,6 +1740,22 @@
         {
           "format": "character(1) / NULL",
           "description": "在 Grid 中，`\"source\"` 使用原始序列位置，`\"column\"` 使用原始列号。跨行连接默认使用 `\"source\"`。序列路径和 Fusion 使用 `NULL`。"
+        },
+        {
+          "format": "logical",
+          "description": "FALSE 时对可移除的缺失绘制记录给出提示，TRUE 时静默移除。它不关闭未知参考、单位冲突、无效身份或非有限结构坐标的检查。"
+        },
+        {
+          "format": "logical / 具名逻辑向量",
+          "description": "NA 按映射决定图例键，FALSE 不贡献图例键，TRUE 请求贡献；也可使用按 aesthetic 命名的逻辑向量。不控制整个图例的布局。"
+        },
+        {
+          "format": "logical",
+          "description": "TRUE 合并图级 aes；FALSE 仅使用局部 aes 和该 Geom 公开的规范角色默认。即使显式给 data，默认也仍然继承映射；缺列不自动从参考表连接补齐。"
+        },
+        {
+          "format": "auto_id() / 单个字符串 / NULL / NA",
+          "description": "默认自动分配图内 ID。可使用唯一名称显式引用该图层。"
         }
       ],
       "value": "一个区间关系层，含真实来源前沿、可选统计成员与绘制路径；样式不改变区间端点。",

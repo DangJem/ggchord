@@ -1641,12 +1641,16 @@
           "description": "Use identity for zero additional offset, or position_link_endpoints() to offset the query and subject separately."
         },
         {
+          "format": "named arguments",
+          "description": "Additional named visual styles and parameters accepted by this layer."
+        },
+        {
           "format": "character(1)",
           "description": "Choose curved or straight routes, or a shared corridor where supported. Use `\"arc\"` for a grid row. Straight and curved routes connect different Grid rows."
         },
         {
-          "format": "named arguments",
-          "description": "Additional named visual styles and parameters accepted by this layer."
+          "format": "character(1) / NULL",
+          "description": "In Grid, `\"source\"` uses original sequence positions and `\"column\"` uses original column IDs. Cross-row connections default to `\"source\"`. Leave `NULL` for sequence paths and Fusion. Set `space` explicitly for `route = \"arc\"`."
         },
         {
           "format": "logical",
@@ -1663,10 +1667,6 @@
         {
           "format": "auto_id() / character(1) / NULL / NA",
           "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
-        },
-        {
-          "format": "character(1) / NULL",
-          "description": "In Grid, `\"source\"` uses original sequence positions and `\"column\"` uses original column IDs. Cross-row connections default to `\"source\"`. Leave `NULL` for sequence paths and Fusion. Set `space` explicitly for `route = \"arc\"`."
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",
@@ -1713,32 +1713,16 @@
           "description": "Use identity for zero additional offset, or position_link_endpoints() to offset the query and subject separately."
         },
         {
+          "format": "named arguments",
+          "description": "Additional named visual styles and parameters accepted by this layer. Omitted, unmapped linetypes use dashed outlines across intervening rows and radial spokes. The first and last spokes are adjacent. Fixed or mapped linetypes take precedence. The default outline is #53776A at 0.18 mm. Set colour = NA to omit it."
+        },
+        {
           "format": "character(1)",
           "description": "Choose curved or straight routes, or a shared corridor where supported."
         },
         {
           "format": "character(1)",
           "description": "Use solid fill or map independent query and subject endpoint colours."
-        },
-        {
-          "format": "named arguments",
-          "description": "Additional named visual styles and parameters accepted by this layer. Omitted, unmapped linetypes use dashed outlines across intervening rows and radial spokes. The first and last spokes are adjacent. Fixed or mapped linetypes take precedence. The default outline is #53776A at 0.18 mm. Set colour = NA to omit it."
-        },
-        {
-          "format": "logical",
-          "description": "Suppress warnings for missing observations that the layer can omit."
-        },
-        {
-          "format": "logical / named logical",
-          "description": "Logical or named logical indicating whether the layer contributes legend keys."
-        },
-        {
-          "format": "logical",
-          "description": "Whether to inherit plot mappings and evaluate them on the layer data."
-        },
-        {
-          "format": "auto_id() / character(1) / NULL / NA",
-          "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
         },
         {
           "format": "numeric / unit / vector",
@@ -1755,6 +1739,22 @@
         {
           "format": "character(1) / NULL",
           "description": "In Grid, `\"source\"` uses original sequence positions and `\"column\"` uses original column IDs. Cross-row connections default to `\"source\"`. Leave `NULL` for sequence paths and Fusion."
+        },
+        {
+          "format": "logical",
+          "description": "Suppress warnings for missing observations that the layer can omit."
+        },
+        {
+          "format": "logical / named logical",
+          "description": "Logical or named logical indicating whether the layer contributes legend keys."
+        },
+        {
+          "format": "logical",
+          "description": "Whether to inherit plot mappings and evaluate them on the layer data."
+        },
+        {
+          "format": "auto_id() / character(1) / NULL / NA",
+          "description": "Automatic plot-local layer ID. Use a unique name for explicit references."
         }
       ],
       "value": "A ggplot2 layer for addition to a plot.",

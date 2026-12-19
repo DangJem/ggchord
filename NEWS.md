@@ -1,5 +1,11 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Move `route` after `...` in both `geom_link_ribbon()` and `geom_link_line()`,
+  and move `fill_mode` after `...` in `geom_link_ribbon()`. These arguments now
+  require full names. In ribbons, `fill` no longer partially matches `fill_mode`
+  or triggers dynamic signature rewriting. Both layers reject unnamed and
+  duplicate parameters in `...`. Exact lookups keep custom `Stat` parameters
+  separate from route and ribbon tip controls with similar names.
 - Apply `stat_coverage(empty_domain = ...)` to unobserved references even
   when mapped discrete styles group the observed intervals. Empty references
   contribute one series per panel with no input style or source members,
