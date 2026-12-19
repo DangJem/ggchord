@@ -15,10 +15,9 @@ License: MIT + file LICENSE
 Depends: R (>= 4.1.0)
 Imports: ggplot2 (>= 4.0.0), grDevices, grid, rlang, scales, S7, stats, utils
 VignetteBuilder: knitr
-Suggests: knitr, rmarkdown, qpdf, dplyr, purrr, tidyr, svglite, testthat (>= 3.0.0),
-    readxl, digest, GenomicRanges, InteractionSet, IRanges, S4Vectors,
-    jsonlite, Biostrings, colorspace, rtracklayer, VariantAnnotation,
-    StructuralVariantAnnotation, GenomicAlignments, Rsamtools
+Suggests: knitr, rmarkdown, dplyr, svglite, testthat (>= 3.0.0),
+    GenomicRanges, InteractionSet, IRanges, S4Vectors, jsonlite,
+    Biostrings, rtracklayer, VariantAnnotation, StructuralVariantAnnotation
 Encoding: UTF-8
 LazyData: true
 URL: https://github.com/DangJem/ggchord, https://dangjem.github.io/ggchord/
@@ -26,4 +25,8 @@ BugReports: https://github.com/DangJem/ggchord/issues
 NeedsCompilation: no
 Config/roxygen2/version: 8.0.0
 Roxygen: list(markdown = TRUE)
-Config/Needs/website: pkgdown, jsonlite, pkgload
+Config/Needs/website: pkgdown, jsonlite, pkgload, rmarkdown, yaml, xml2,
+    downlit, ragg, png, dplyr, purrr, tidyr, Biostrings, VariantAnnotation,
+    rtracklayer, GenomicAlignments, Rsamtools
+Config/Needs/data: readxl, digest, xml2, tidyr
+Config/Needs/audit: digest, qpdf, GenomicAlignments, Rsamtools

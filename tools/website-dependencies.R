@@ -2,8 +2,9 @@
 # --vanilla intentionally ignores the runner profile; set the mirror explicitly.
 options(repos = c(CRAN = Sys.getenv("RSPM", "https://cloud.r-project.org")))
 cran <- c("ggplot2", "S7", "rlang", "scales", "pkgload", "rmarkdown", "jsonlite",
-  "pkgdown", "dplyr", "downlit", "ragg", "png")
-bioconductor <- c("Biostrings", "VariantAnnotation", "rtracklayer")
+  "pkgdown", "dplyr", "downlit", "ragg", "png", "yaml", "xml2", "purrr", "tidyr")
+bioconductor <- c("Biostrings", "VariantAnnotation", "rtracklayer",
+  "GenomicAlignments", "Rsamtools")
 missing <- function(packages) packages[!vapply(packages, requireNamespace,
   logical(1), quietly = TRUE)]
 needed <- missing(cran)

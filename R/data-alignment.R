@@ -71,6 +71,7 @@ as_ggchord_alignment <- function(sequences, alphabet = NULL, source_data = NULL,
   typed <- types[vapply(types, function(type) inherits(sequences, paste0(type, "StringSet")) ||
     inherits(sequences, paste0(type, "MultipleAlignment")), logical(1))]
   if (length(typed)) {
+    ggchord_conversion_require("Biostrings", caller)
     if (!is.null(alphabet) && !identical(alphabet, typed))
       ggchord_stop(caller, ": alphabet disagrees with the Biostrings object")
     alphabet <- typed
