@@ -15,7 +15,9 @@ endpoints require a registered source map.}
 NULL selects an automatic grid. A layout added with \code{+} replaces it.}
 
 \item{guides}{Guide policy: \code{"auto"} allows collection by a parent,
-\code{"keep"} preserves a local boundary, and \code{"collect"} collects outside guides.}
+\code{"keep"} preserves a local boundary, and \code{"collect"} collects outside guides.
+If the same title and visual channel imply incompatible scales across
+panels, their guide boxes stay local so each key retains its owner.}
 }
 \value{
 A composition accepted by print and \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}.
