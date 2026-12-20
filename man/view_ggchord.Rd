@@ -16,9 +16,7 @@ view_ggchord(
 \arguments{
 \item{plot}{A ggchord plot, Fusion or registered character plot.}
 
-\item{width}{Optional target device dimensions, specified together.}
-
-\item{height}{Optional target device dimensions, specified together.}
+\item{width, height}{Optional target device dimensions, specified together.}
 
 \item{units}{Device dimensions in inches, millimetres or centimetres.}
 

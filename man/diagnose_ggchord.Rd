@@ -18,9 +18,7 @@ diagnose_ggchord(
 \item{plot}{A ggchord plot, Fusion, registered character plot or the
 result of \code{\link[=measure_ggchord_layout]{measure_ggchord_layout()}}.}
 
-\item{width}{Optional target device dimensions, specified together.}
-
-\item{height}{Optional target device dimensions, specified together.}
+\item{width, height}{Optional target device dimensions, specified together.}
 
 \item{units}{Device dimensions in inches, millimetres or centimetres.}
 

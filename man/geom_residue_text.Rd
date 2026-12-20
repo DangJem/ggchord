@@ -28,9 +28,7 @@ selects a particular displayed copy. A data function receives the references.}
 \item{overflow}{When text is too small, draw its tile, hide the letter or
 report an error (\code{"tile"}, \code{"hide"} or \code{"error"}).}
 
-\item{stat}{Use the identity statistic and position.}
-
-\item{position}{Use the identity statistic and position.}
+\item{stat, position}{Use the identity statistic and position.}
 
 \item{...}{Additional named visual styles.}
 

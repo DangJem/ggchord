@@ -24,9 +24,7 @@ one-based \code{pos}. Supply the \code{letter} and its \code{alphabet} (DNA, RNA
 Provide all positions or just the part to show. Optional \code{instance_id}
 selects a particular displayed copy. A data function receives the references.}
 
-\item{stat}{Use the identity statistic and position.}
-
-\item{position}{Use the identity statistic and position.}
+\item{stat, position}{Use the identity statistic and position.}
 
 \item{...}{Additional named visual styles.}
 

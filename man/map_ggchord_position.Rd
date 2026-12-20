@@ -37,9 +37,7 @@ display query, only the selected \code{x} or \code{y} column is required.}
 \item{instance}{Optional exact \code{instance_id} from the query result. For
 wrapped character rows, each displayed line has its own instance ID.}
 
-\item{width}{Optional target device dimensions, specified together.}
-
-\item{height}{Optional target device dimensions, specified together.}
+\item{width, height}{Optional target device dimensions, specified together.}
 
 \item{units}{Device dimensions in inches, millimetres or centimetres.}
 

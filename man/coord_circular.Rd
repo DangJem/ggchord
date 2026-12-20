@@ -21,9 +21,7 @@ whether increasing sequence positions move clockwise or counterclockwise.}
 
 \item{direction}{Direction of the positive reference frame.}
 
-\item{xlim}{Optional increasing pairs of view limits.}
-
-\item{ylim}{Optional increasing pairs of view limits.}
+\item{xlim, ylim}{Optional increasing pairs of view limits.}
 
 \item{expand}{Whether to expand automatic view limits.}
 

@@ -27,10 +27,7 @@ and a row track on the \code{"left"} or \code{"right"}. Defaults are top and rig
 
 \item{order}{Positive integer order from the reference.}
 
-\item{thickness}{Band thickness and preceding gap in millimetres or absolute
-grid units. Named values can vary by reference or display instance.}
-
-\item{gap}{Band thickness and preceding gap in millimetres or absolute
+\item{thickness, gap}{Band thickness and preceding gap in millimetres or absolute
 grid units. Named values can vary by reference or display instance.}
 
 \item{axis_position}{Attach the local value axis to the displayed \code{"start"}
