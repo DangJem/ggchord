@@ -61,7 +61,7 @@ The lollipop extends from \code{pos} in the positive normal direction. Its
 stem length is 1.5 times \code{size}. Configure its head size or independently
 style the stem and head with \code{\link[=shape_feature]{shape_feature()}}. \code{\link[=position_feature_offset]{position_feature_offset()}}
 shifts the entire mark. Map shapes with \code{aes(shape = ...)} and
-\code{\link[ggplot2:scale_manual]{ggplot2::scale_shape_manual()}}.
+\code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}.
 }
 \examples{
 library(ggplot2)

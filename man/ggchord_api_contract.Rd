@@ -21,7 +21,7 @@ Use ordinary ggplot2 aesthetics and visual scales. In a visual mapping,
 \code{.data$type} reads the layer's column and
 \code{.env$type} reads the variable in the mapping's environment. \code{\link[=scale_for]{scale_for()}}
 assigns a separate visual scale to explicitly named layers.
-\code{\link[=layout_track]{layout_track()}} declares a physical container, \code{\link[ggplot2:scale_continuous]{scale_y_continuous()}}
+\code{\link[=layout_track]{layout_track()}} declares a physical container, \code{\link[ggplot2:scale_y_continuous]{scale_y_continuous()}}
 controls its numerical height, and \code{\link[ggplot2:guide_axis]{ggplot2::guide_axis()}} explains the
 resulting scale. \code{\link[=theme_ggchord]{theme_ggchord()}} controls appearance.
 }
@@ -35,7 +35,7 @@ For link conversion, grouping and ribbon layout, supply one code per row
 in each direction column. Known codes must agree with each other and
 with a known strand pair. The codes \code{same}, \code{forward}, \code{+} and \code{1} agree;
 \code{opposite}, \code{reverse}, \code{-} and \code{-1} denote the other direction.
-Missing values, an empty string, \code{.}, \code{?}, \code{*}, \code{0} and \code{unknown} add no
+Missing values, an empty string, \code{.}, \verb{?}, \code{*}, \code{0} and \code{unknown} add no
 evidence and do not override known codes in another column.
 Interbase cut coordinates count
 from the boundary before the first residue. Use bp or aa according to

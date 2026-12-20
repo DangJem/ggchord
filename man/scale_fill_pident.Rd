@@ -15,7 +15,7 @@ scale_fill_pident(
 \arguments{
 \item{name}{Legend title.}
 
-\item{...}{Additional arguments for \code{\link[ggplot2:scale_steps]{ggplot2::scale_fill_stepsn()}}.}
+\item{...}{Additional arguments for \code{\link[ggplot2:scale_fill_stepsn]{ggplot2::scale_fill_stepsn()}}.}
 
 \item{limits}{Numeric limits of the percentage domain.}
 

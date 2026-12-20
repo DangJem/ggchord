@@ -65,7 +65,7 @@ thin body, \code{"none"} with a full-span triangle or a single head, or
 }
 \value{
 A feature shape specification. Supply it to the layer's \code{shape}
-argument or as a value in \code{\link[ggplot2:scale_manual]{ggplot2::scale_shape_manual()}}.
+argument or as a value in \code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}.
 }
 \description{
 Specify feature geometry

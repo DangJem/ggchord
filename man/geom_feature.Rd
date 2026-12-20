@@ -30,7 +30,7 @@ geom_feature(
 
 \item{shape}{A preset name or \code{\link[=shape_feature]{shape_feature()}} specification for the
 chosen location. Omit it to map interval
-categories with \code{aes(shape = ...)} and \code{\link[ggplot2:scale_manual]{ggplot2::scale_shape_manual()}},
+categories with \code{aes(shape = ...)} and \code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}},
 or to use the default listed below. A fixed shape takes priority over
 the mapping.}
 
@@ -103,7 +103,7 @@ A short interval uses the shape selected for its layer or mapped group.
 A band or arrow can appear as a fine stroke when its displayed extent
 is narrower than one output pixel. Choose \code{shape = "point"} to draw
 a circle at the interval midpoint, or assign \code{"point"} to a group with
-\code{\link[ggplot2:scale_manual]{ggplot2::scale_shape_manual()}}. The source interval retains its endpoints.
+\code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}. The source interval retains its endpoints.
 
 Sites use \code{seq_id} and one-based \code{pos}. Their shapes are \code{"tick"} (the
 default), \code{"point"}, \code{"diamond"}, \code{"lollipop"} and \code{"block"}. A lollipop
