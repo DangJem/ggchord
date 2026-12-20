@@ -1,5 +1,8 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Grid views now place cuts on cell edges and support sequence and
+  annotation labels across wrapped rows. Bound labels follow the selected
+  feature or documented cut boundary in both drawing and layout export.
 - Move `route` after `...` in both `geom_link_ribbon()` and `geom_link_line()`,
   and move `fill_mode` after `...` in `geom_link_ribbon()`. These arguments now
   require full names. In ribbons, `fill` no longer partially matches `fill_mode`

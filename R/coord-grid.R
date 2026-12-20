@@ -3,6 +3,11 @@
 #' Columns of an existing alignment include observed gaps. Ordinary sequences
 #' keep their own lengths. Set row order and wrapping with [layout_grid()].
 #' Supply the prepared cell table as `data` in [ggchord()].
+#' Cut marks follow the edges of the displayed cells. A bound cut label
+#' uses the top boundary when known, otherwise the bottom boundary.
+#' Sequence and annotation labels follow their visible rows across wrapped
+#' blocks. Fixed layouts use the specified offset. Repelled labels stagger
+#' vertically within each block.
 #' @param ratio Physical row height divided by column width. Set to NULL
 #'   to fill the panel without imposing an aspect ratio.
 #' @param xlim,ylim Optional visible ranges in projected cell units.

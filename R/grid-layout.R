@@ -9,6 +9,15 @@ ggchord_grid_reference_claim <- function(layer, cells) {
   ggchord_reference_table(ggchord_layer_input_data(layer, cells), "geom_seq()")
 }
 
+ggchord_grid_bind_annotations <- function(plot) {
+  plot$layers <- lapply(plot$layers, function(layer) {
+    if (identical(layer$ggchord_type, "annotation")) layer <- ggchord_materialize_annotation(layer, plot)
+    layer
+  })
+  plot <- ggchord_resolve_auto_anchors(plot)
+  ggchord_bind_domain_labels(plot)
+}
+
 ggchord_grid_inputs <- function(plot) {
   cells <- ggchord_character_data(plot)
   plot$data <- cells
@@ -27,10 +36,7 @@ ggchord_grid_inputs <- function(plot) {
   }
   if (!is.null(reference)) ggchord_grid_check_reference(cells, reference)
   plot$ggchord$data$seq_data <- reference
-  plot$layers <- lapply(plot$layers, function(layer) {
-    if (identical(layer$ggchord_type, "annotation")) layer <- ggchord_materialize_annotation(layer, plot)
-    layer
-  })
+  plot <- ggchord_grid_bind_annotations(plot)
   # Freeze character callbacks once per build and validate even when no
   # connections are drawn. Selection may remove cells, never redefine them.
   keys <- ggchord_grid_cell_key(cells)
@@ -111,6 +117,15 @@ ggchord_grid_spacing <- function(plot) {
   }
   space$pair <- if (any(vapply(plot$layers, function(l)
     !is.null(l$ggchord_params$grid_arc_space), logical(1)))) 6 else 0
+  for (layer in plot$layers) {
+    params <- layer$ggchord_params
+    if (!identical(params$type, "domain_label")) next
+    policy <- params$label_layout
+    sides <- unlist(policy$side %||% "positive")
+    margin <- max(unlist(policy$offset %||% 3)) + max(params$label_size)
+    if (any(sides != "negative")) space$row_top <- pmax(space$row_top, margin)
+    if ("negative" %in% sides) space$row_bottom <- pmax(space$row_bottom, margin)
+  }
   space$logo <- sum(vapply(plot$layers, function(l) !is.null(l$grid_logo), logical(1))) * 12
   guide <- domain$scale$ggchord_axis_guide
   space$axis <- plot$ggchord$grid_axis$extent %||% 0
@@ -190,19 +205,41 @@ ggchord_grid_cells <- function(data, frame, summary = NULL) {
   data[!is.na(i), , drop = FALSE]
 }
 
+ggchord_grid_cut_edges <- function(boundary, part, observed, available, field) {
+  # The two cells flanking a boundary can fall in different wrapped blocks.
+  # Prefer the preceding cell when both occur in this block, even across gaps.
+  positions <- if (field == "column") part$column else
+    observed$pos[match(part$column, observed$column)]
+  index <- match(boundary, positions)
+  before <- is.na(index)
+  if (before) index <- match(boundary + 1, positions)
+  if (is.na(index)) return(numeric())
+  direction <- if (nrow(available) > 1L && available$column[1L] > available$column[2L]) -1 else 1
+  if (field == "source" && observed$strand[1L] == "-") direction <- -direction
+  part$x[index] + direction * (if (before) -.5 else .5)
+}
+
+ggchord_grid_annotation_space <- function(params, input) {
+  field <- params$space %||% "auto"
+  if (field != "auto" || !nrow(input) || !"space" %in% names(input))
+    return(if (field == "auto") "source" else field)
+  field <- unique(as.character(input$space))
+  if (length(field) != 1L || !field %in% c("source", "column"))
+    ggchord_stop("Grid annotations require a single space: 'source' or 'column'")
+  field
+}
+
 ggchord_grid_feature <- function(layer, plot, frame, metric) {
   params <- layer$ggchord_params
   site <- layer$ggchord_type == "restriction_site"
   cells <- plot$ggchord_alignment
   input <- ggchord_resolve_layer_input(layer, cells)
   caller <- "geom_feature() in coord_grid()"
-  field <- params$space %||% "auto"
-  if (field == "auto") field <- "source"
+  field <- ggchord_grid_annotation_space(params, input)
   if (!identical(params$feature_position$strategy %||% "identity", "identity") ||
       !is.null(params$source_stat))
     ggchord_stop(caller, ": use identity Stat and Position")
-  if (site && identical(params$annotation_location, "cut"))
-    ggchord_stop(caller, ": cuts require a continuous sequence coordinate")
+  at_cut <- site && identical(params$annotation_location, "cut")
   targets <- ggchord_grid_target_rows(cells, input$seq_id, input[["row_id"]], caller)
   widths <- process_sequence_param(params$feature_mm %||% params$site_size,
     unique(cells$seq_id), "thickness", 1)
@@ -222,6 +259,32 @@ ggchord_grid_feature <- function(layer, plot, frame, metric) {
     available <- slots[slots$row_id == targets[index], , drop = FALSE]
     observed <- cells[cells$row_id == targets[index], , drop = FALSE]
     if (!nrow(available)) next
+    shape_spec <- rep_len(shape, NROW(input))[index]
+    profile <- ggchord_parse_feature_shape(shape_spec)
+    if (site && at_cut) {
+      if (any(observed$seq_unit == "aa", na.rm = TRUE))
+        ggchord_stop(caller, ": cleavage boundaries require bp coordinates")
+      boundaries <- c(row[["cut_top"]] %||% NA_real_, row[["cut_bottom"]] %||% NA_real_)
+      if (all(is.na(boundaries)) && identical(params$unknown_cut, "error"))
+        ggchord_stop(caller, ": no documented cut for source row ", index)
+      # Choose strands once in source space. A hidden boundary is still known.
+      marks <- ggchord_anchor_mark(profile, "cut", row$pos, boundaries,
+        widths[[as.character(row$seq_id)]])
+      for (block in unique(available$block)) {
+        part <- available[available$block == block, , drop = FALSE]
+        for (mark in marks) {
+          edges <- ggchord_grid_cut_edges(mark$pos, part, observed, available, field)
+          for (edge in edges) {
+            geometry[[length(geometry) + 1L]] <- data.frame(x = edge,
+              y = part$y[1L] + mark$normal * metric[2L], group = length(geometry) + 1L,
+              seq_id = row$seq_id, row_id = targets[index], source_row = index,
+              feature_shape = profile$name, .shape_spec = shape_spec, .shape_part = mark$part,
+              .shape_paint = NA_character_, .block_size = mark$width, .component = mark$component)
+          }
+        }
+      }
+      next
+    }
     ends <- if (site) rep(row$pos, 2L) else c(row$start, row$end)
     ggchord_project_integer(ends, "positions", caller)
     source_direction <- 1
@@ -234,8 +297,6 @@ ggchord_grid_feature <- function(layer, plot, frame, metric) {
     }
     visible <- available[available$column >= ends[1L] & available$column <= ends[2L], , drop = FALSE]
     if (!nrow(visible)) next
-    shape_spec <- rep_len(shape, NROW(input))[index]
-    profile <- ggchord_parse_feature_shape(shape_spec)
     width <- widths[[as.character(row$seq_id)]] * metric[2L]
     for (block in unique(visible$block)) {
       part <- visible[visible$block == block, , drop = FALSE]
@@ -247,7 +308,6 @@ ggchord_grid_feature <- function(layer, plot, frame, metric) {
           .shape_paint = paint, .block_size = size, .component = component)
       }
       if (site) {
-        if (profile$name == "cut") ggchord_stop(caller, ": cuts require a continuous sequence coordinate")
         marks <- ggchord_anchor_mark(profile, "site", part$x[1L], c(NA_real_, NA_real_),
           widths[[as.character(row$seq_id)]])
         for (mark in marks)
@@ -404,6 +464,163 @@ ggchord_grid_axes <- function(plot, frame, metric) {
   plot
 }
 
+ggchord_grid_label <- function(layer, plot, frame, metric) {
+  params <- layer$ggchord_params
+  cells <- plot$ggchord_alignment
+  caller <- "geom_feature_label() in coord_grid()"
+  kind <- params$label_kind %||% "feature"
+  slots <- frame$blocks
+  layout <- params$label_layout
+  automatic <- is_waiver(layout)
+  if (automatic) layout <- layout_label_fixed(orientation = "horizontal", offset = 3)
+  repel <- inherits(layout, "LabelLayoutRepel")
+  if (identical(params$anchor, "center")) ggchord_stop("A centre label requires coord_circular()")
+  if (kind == "sequence" && is.null(layer$ggchord_input_data) && is.null(params$reference)) {
+    refs <- unique(cells[c("seq_id", "row_id")])
+    input <- ggchord_resolve_layer_input(layer, data = refs)
+  } else {
+    input <- ggchord_resolve_layer_input(layer, cells)
+  }
+  if (!NROW(input)) return(list())
+  kind <- ggchord_label_kind(params, input)
+  source <- input
+  owner_params <- params
+  if (!is.null(params$anchor_data)) {
+    matched <- ggchord_label_match(input, params$anchor_data, kind,
+      isTRUE(params$anchor_same_source), params$anchor_location)
+    source <- params$anchor_data[matched, , drop = FALSE]
+    owner <- match(params$anchor_layer, vapply(plot$layers, function(x) x$ggchord_layer_id %||% "", ""))
+    owner_params <- plot$layers[[owner]]$ggchord_params
+  }
+  field <- ggchord_grid_annotation_space(owner_params, source)
+  targets <- ggchord_grid_target_rows(cells, source$seq_id, source[["row_id"]], caller)
+  labels <- as.character(input$label %||% source$label %||% source$seq_id)
+  if (identical(layout$fit, "wrap")) labels <- ggchord_label_wrap_text(labels, layout$wrap)
+  styles <- ggchord_label_styles(layer, input, plot)
+  settings <- ggchord_label_row_settings(layout, kind, source, plot,
+    list(seqs = unique(as.character(cells$seq_id))))
+  side <- rep_len(settings$side %||% layout$side, nrow(source))
+  offset <- rep_len(settings$offset %||% layout$offset, nrow(source)) * ifelse(side == "negative", -1, 1)
+  along <- rep_len(settings$along %||% layout$along %||% 0, nrow(source))
+  anchor <- params$anchor
+  if (anchor == "auto") anchor <- if (identical(params$anchor_role, "primer")) "head" else "middle"
+  cut <- kind == "site" && identical(params$anchor_location %||%
+    ggchord_annotation_location(source, caller = caller), "cut")
+  if (cut) boundary <- ggchord_site_label_boundary(source)
+  rows <- list()
+  for (i in seq_len(nrow(input))) {
+    if (is.na(labels[i]) || !nzchar(labels[i])) next
+    available <- slots[slots$row_id == targets[i], , drop = FALSE]
+    observed <- cells[cells$row_id == targets[i], , drop = FALSE]
+    for (block in unique(available$block)) {
+      part <- available[available$block == block, , drop = FALSE]
+      if (cut) {
+        edges <- ggchord_grid_cut_edges(boundary[i], part, observed, available, field)
+        if (!length(edges)) next
+        ax <- edges[1L]
+      } else if (kind == "site") {
+        column <- if (field == "column") source$pos[i] else
+          observed$column[match(source$pos[i], observed$pos)]
+        ax <- part$x[match(column, part$column)]
+      } else {
+        pos <- if (field == "column" || kind == "sequence") part$column else
+          observed$pos[match(part$column, observed$column)]
+        visible <- if (kind == "sequence") seq_along(pos) else
+          which(pos >= source$start[i] & pos <= source$end[i])
+        if (!length(visible)) next
+        limits <- range(part$x[visible]) + c(-.5, .5)
+        reverse <- if (length(visible) > 1L) pos[visible[1L]] > pos[tail(visible, 1L)] else
+          is.unsorted(available$column) != (kind == "feature" && field == "source" &&
+            identical(as.character(observed$strand[1L]), "-"))
+        if (reverse) limits <- rev(limits)
+        if (anchor %in% c("head", "tail")) {
+          strand <- as.character(source$strand[i])
+          if (!length(strand) || !strand %in% c("+", "-"))
+            ggchord_stop("head and tail anchors require a known biological strand")
+          if (strand == "-") limits <- rev(limits)
+        }
+        ax <- switch(anchor, start = , tail = limits[1L], end = , head = limits[2L], mean(limits))
+      }
+      if (!is.finite(ax)) next
+      ay <- part$y[1L]
+      if (automatic || repel) ay <- ay + if (side[i] == "negative") -.5 else .5
+      rows[[length(rows) + 1L]] <- data.frame(index = i, block = block,
+        anchor_x = ax, anchor_y = ay, x = ax + along[i] * metric[1L],
+        y = ay + offset[i] * metric[2L], label = labels[i], size = styles$size[i])
+    }
+  }
+  if (!length(rows)) return(list())
+  df <- do.call(rbind, rows)
+  if ((repel || identical(layout$overlap, "hide")) && nrow(df) > 1L) {
+    keep <- rep(TRUE, nrow(df))
+    width <- pmax(.6, nchar(df$label, type = "width") * .55 * df$size * metric[1L])
+    height <- 1.2 * df$size * metric[2L]
+    for (block in unique(df$block)) {
+      placed <- integer()
+      for (k in which(df$block == block)) {
+        near <- placed[abs(df$x[placed] - df$x[k]) < (width[placed] + width[k]) / 2]
+        direction <- if (side[df$index[k]] == "negative") -1 else 1
+        for (j in near[order(direction * df$y[near])]) {
+          gap <- (height[k] + height[j]) / 2
+          if (abs(df$y[k] - df$y[j]) >= gap) next
+          if (!repel) {
+            keep[k] <- FALSE
+            break
+          }
+          df$y[k] <- df$y[j] + direction * (gap + layout$padding * metric[2L])
+        }
+        if (keep[k]) placed <- c(placed, k)
+      }
+    }
+    df <- df[keep, , drop = FALSE]
+  }
+  out_layers <- list()
+  leader_mode <- params$leader %||% "auto"
+  moved <- abs(df$x - df$anchor_x) > 1e-6 | abs(df$y - df$anchor_y) > 1e-6
+  if ((leader_mode %in% c("straight", "elbow") || (repel && leader_mode == "auto")) && any(moved)) {
+    seg_df <- df[moved, , drop = FALSE]
+    lstyle <- params$leader_style %||% list()
+    if (leader_mode == "elbow") {
+      first <- seg_df
+      first$x <- first$anchor_x
+      seg_df$anchor_y <- seg_df$y
+      seg_df <- rbind(first, seg_df)
+    }
+    seg_layer <- ggplot2::geom_segment(
+      data = seg_df,
+      mapping = aes(x = anchor_x, y = anchor_y, xend = x, yend = y),
+      inherit.aes = FALSE,
+      colour = lstyle$colour %||% "#555555",
+      linewidth = lstyle$linewidth %||% 0.3,
+      linetype = lstyle$linetype %||% "solid",
+      alpha = lstyle$alpha %||% 0.85
+    )
+    out_layers[[length(out_layers) + 1L]] <- seg_layer
+  }
+  mapping <- aes(x = x, y = y, label = label)
+  args <- list(inherit.aes = FALSE, show.legend = layer$show.legend,
+    na.rm = isTRUE(layer$geom_params$na.rm))
+  for (key in c("colour", "alpha", "size")) {
+    q <- layer$ggchord_input_mapping[[key]]
+    fixed <- layer$aes_params[[key]]
+    if (key == "size" && params$label_size_fixed) fixed <- params$label_size
+    if (!is.null(q) && is.null(fixed)) {
+      mapping[[key]] <- q
+    } else args[[key]] <- fixed %||% switch(key, colour = "#1A1A1A", size = params$label_size)
+  }
+  styles$angle[is.na(styles$angle)] <- if (layout$orientation %in% c("vertical", "normal")) 90 else 0
+  styles$hjust[is.na(styles$hjust)] <- .5
+  styles$vjust[is.na(styles$vjust)] <- .5
+  for (key in c("angle", "hjust", "vjust", "family", "fontface", "lineheight"))
+    args[[key]] <- styles[[key]][df$index]
+  text <- input[df$index, , drop = FALSE]
+  text[c("x", "y", "label")] <- df[c("x", "y", "label")]
+  text_layer <- do.call(ggplot2::geom_text, c(list(data = text, mapping = mapping), args))
+  text_layer$ggchord_layer_id <- layer$ggchord_layer_id
+  out_layers[[length(out_layers) + 1L]] <- text_layer
+  out_layers
+}
+
 ggchord_grid_project <- function(plot, space, metric) {
   domain <- plot$ggchord$grid_domain
   frame <- ggchord_grid_frame(domain, space, metric)
@@ -415,16 +632,18 @@ ggchord_grid_project <- function(plot, space, metric) {
   plot$mapping <- ggchord_alignment_mappings(plot$mapping)
   logo_index <- 0L
   consensus_index <- 0L
-  plot$layers <- lapply(plot$layers, function(layer) {
+  plot$layers <- unlist(lapply(plot$layers, function(layer) {
     type <- layer$ggchord_type %||% ""
-    if (type == "seq") return(ggplot2::geom_blank(data = data.frame(), inherit.aes = FALSE))
-    if (type == "track") return(layer)
+    if (type == "seq") return(list(ggplot2::geom_blank(data = data.frame(), inherit.aes = FALSE)))
+    if (type == "track") return(list(layer))
     if (type %in% c("gene_poly", "restriction_site"))
-      return(ggchord_grid_feature(layer, plot, frame, metric))
+      return(list(ggchord_grid_feature(layer, plot, frame, metric)))
+    if (identical(layer$ggchord_params$type, "domain_label"))
+      return(ggchord_grid_label(layer, plot, frame, metric))
     if (!is.null(layer$ggchord_params$grid_arc_space))
-      return(ggchord_grid_link_arcs(layer, plot, frame, metric))
-    if (type == "link") return(ggchord_project_grid_link(layer, plot, frame))
-    if (type == "ribbon") return(ggchord_project_grid_ribbon(layer, plot, frame, metric))
+      return(list(ggchord_grid_link_arcs(layer, plot, frame, metric)))
+    if (type == "link") return(list(ggchord_project_grid_link(layer, plot, frame)))
+    if (type == "ribbon") return(list(ggchord_project_grid_ribbon(layer, plot, frame, metric)))
     if (nzchar(type) || identical(layer$ggchord_character_space, "backbone"))
       ggchord_stop("This layer cannot be drawn in coord_grid()")
     data <- layer$layer_data(plot$data)
@@ -439,7 +658,7 @@ ggchord_grid_project <- function(plot, space, metric) {
       data$.grid_xmax <- address$x[keep] + .45
       data$.grid_ymin <- base + data$ymin / limit * 11 * metric[2L]
       data$.grid_ymax <- base + data$ymax / limit * 11 * metric[2L]
-      return(ggchord_grid_materialized_layer(layer, data))
+      return(list(ggchord_grid_materialized_layer(layer, data)))
     }
     if (all(c("row_id", "column") %in% names(data))) {
       summary <- NULL
@@ -448,11 +667,11 @@ ggchord_grid_project <- function(plot, space, metric) {
         summary <- frame$consensus[consensus_index]
       }
       data <- ggchord_grid_cells(data, frame, summary)
-      return(ggchord_grid_materialized_layer(layer, data,
-        mapping = ggchord_alignment_mappings(layer$mapping)))
+      return(list(ggchord_grid_materialized_layer(layer, data,
+        mapping = ggchord_alignment_mappings(layer$mapping))))
     }
-    layer
-  })
+    list(layer)
+  }), recursive = FALSE)
   if (length(plot$ggchord$track_entries)) {
     plot <- ggchord_project_grid_tracks(plot, frame, metric, space)
   }

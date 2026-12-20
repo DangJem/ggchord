@@ -387,7 +387,7 @@
         }
       ],
       "value": "A ggchord coordinate system for an alignment grid.",
-      "details": "Columns of an existing alignment include observed gaps. Ordinary sequences\nkeep their own lengths. Set row order and wrapping with layout_grid().",
+      "details": "Columns of an existing alignment include observed gaps. Ordinary sequences\nkeep their own lengths. Set row order and wrapping with layout_grid().\n\nCut marks follow the edges of the displayed cells. A bound cut label uses the top boundary when known, otherwise the bottom boundary. Sequence and annotation labels follow their visible rows across wrapped blocks. Fixed layouts use the specified offset. Repelled labels stagger vertically within each block.",
       "errors": "Use a positive whole number for the line width and a positive number or NULL for the ratio.",
       "roles": [],
       "example_setup": "Compare a two-column wrap with a grid stretched to fill the panel."

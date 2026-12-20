@@ -507,6 +507,30 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
         anchor <- lyr$ggchord_params$anchor_layer
         function() {
           if (grid_reference) return(ggchord_grid_reference_claim(lyr, cells))
+          if (grid && identical(type, "domain_label") && !is.data.frame(lyr$ggchord_input_data)) {
+            if (identical(lyr$ggchord_params$label_kind, "sequence")) {
+              refs <- NULL
+              for (candidate in plot$layers) {
+                if (identical(candidate$ggchord_type, "seq") && !is.null(candidate$ggchord_input_data)) {
+                  refs <- ggchord_grid_reference_claim(candidate, plot$data)
+                  break
+                }
+              }
+              refs <- refs %||% unique(plot$data[c("seq_id", "row_id")])
+              return(ggchord_layer_source(lyr, refs))
+            }
+            if (!is.null(anchor)) {
+              # Resolve the same deferred feature types and IDs as the Grid build.
+              branch <- plot
+              targets <- if (inherits(anchor, "ggchord_auto_anchor"))
+                Filter(function(x) isTRUE(x$ggchord_type %in% c("annotation", "gene_poly", "restriction_site")),
+                  plot$layers) else plot$layers[ids %in% anchor]
+              branch$layers <- c(targets, list(lyr))
+              branch <- ggchord_grid_bind_annotations(branch)
+              bound <- branch$layers[[length(branch$layers)]]
+              return(ggchord_layer_source(bound, bound$ggchord_params$anchor_data %||% fallback))
+            }
+          }
           if (is.null(anchor) || is.data.frame(lyr$ggchord_input_data))
             return(ggchord_layer_source(lyr, fallback))
           # An anchored callback consumes the target's source/statistic stage.

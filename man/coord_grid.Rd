@@ -23,6 +23,11 @@ A Cartesian coordinate system for \code{\link[=geom_grid]{geom_grid()}}.
 Columns of an existing alignment include observed gaps. Ordinary sequences
 keep their own lengths. Set row order and wrapping with \code{\link[=layout_grid]{layout_grid()}}.
 Supply the prepared cell table as \code{data} in \code{\link[=ggchord]{ggchord()}}.
+Cut marks follow the edges of the displayed cells. A bound cut label
+uses the top boundary when known, otherwise the bottom boundary.
+Sequence and annotation labels follow their visible rows across wrapped
+blocks. Fixed layouts use the specified offset. Repelled labels stagger
+vertically within each block.
 }
 \examples{
 cells <- as_ggchord_grid(c(A = "ACG", B = "ACGT"))
