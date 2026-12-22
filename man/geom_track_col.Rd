@@ -46,7 +46,7 @@ A ggplot2 layer for addition to a plot.
 Draw a track col layer
 }
 \details{
-Numerical tracks use \code{x} in sequence units and \code{y} in measurement units. They default to the \code{pos} and \code{value} columns. An interval fills the band across \code{start} and \code{end} without training a numerical height. Track bands set geometry in millimetres.
+Numerical tracks use \code{x} in sequence units and \code{y} in measurement units. Map both axes explicitly for measured observations. An interval fills the band across \code{start} and \code{end} without training a numerical height. Track bands set geometry in millimetres.
 }
 \examples{
 library(ggplot2)

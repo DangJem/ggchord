@@ -99,15 +99,27 @@ ggchord_register_layers <- function(plot) {
     if (!identical(type, "track")) {
       local <- copy$ggchord_input_mapping %||% aes()
       if (isTRUE(copy$inherit.aes)) {
-        for (name in setdiff(names(plot$mapping), names(local))) local[[name]] <- plot$mapping[[name]]
+        ignored <- setdiff(ggchord_source_roles, copy$ggchord_role_aes)
+        for (name in setdiff(names(plot$mapping), c(names(local), ignored))) local[[name]] <- plot$mapping[[name]]
       }
       defaults <- copy$ggchord_params$style_defaults
       fixed <- setdiff(names(copy$aes_params), names(defaults)[defaults])
       local[intersect(names(local), fixed)] <- NULL
+      required <- switch(copy$ggchord_type,
+        gene_poly = c("seq_id", "start", "end"),
+        restriction_site = c("seq_id", "pos"),
+        domain_label = "label", link = ggchord_slots$geom_link_line,
+        ribbon = ggchord_slots$geom_link_ribbon,
+        alignment = if (copy$ggchord_params$dotplot_mark == "point")
+          ggchord_slots$geom_dotplot_point else ggchord_slots$geom_dotplot_segment,
+        character())
+      ggchord_required_mapping(local, required, ggchord_layer_input_context(copy))
       copy$ggchord_input_mapping <- local
       copy$inherit.aes <- FALSE
     }
     ggchord_inherit_feature_shape(copy)
   })
-  ggchord_resolve_auto_anchors(plot)
+  plot <- ggchord_resolve_auto_anchors(plot)
+  plot$ggchord$layer_specs <- lapply(plot$layers, ggchord_layer_spec)
+  plot
 }

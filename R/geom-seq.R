@@ -199,8 +199,7 @@ geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
   dots <- ggchord_colour_dots(list(...), "geom_seq()")
   if (geometry != "band" && "fill" %in% c(names(mapping), names(dots)))
     ggchord_stop("geom_seq(): fill applies only to band")
-  if (any(c("seq_id", "length", "seq_unit", "topology", "seq_ring") %in% names(mapping)))
-    ggchord_stop("geom_seq(): reference identity is defined by the table")
+  mapping <- ggchord_local_mapping(mapping, ggchord_slots$geom_seq, "geom_seq()")
   ggchord_check_geom_params(dots, GeomChordSeq, "geom_seq()")
   layer <- ggplot2::layer(
     data = data.frame(x = numeric(), y = numeric(), group = character()),
@@ -216,7 +215,7 @@ geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
     seq_thickness_supplied = thickness_supplied,
     seq_backbone_gap = 0, seq_backbone_width = 0,
     feature_position = position, seq_thickness_mm = thickness)
-  ggchord_capture_layer_input(layer, data, mapping, character())
+  ggchord_capture_layer_input(layer, data, mapping, ggchord_reference_roles)
 }
 
 #' Draw a directional sequence backbone

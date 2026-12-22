@@ -285,8 +285,7 @@ ggchord_fusion_link_spec <- function(layer) {
     ggchord_stop(caller, " on Fusion: unsupported parameters or aesthetics: ",
       paste(unsupported, collapse = ", "))
   if (any(lengths(fixed) != 1L)) ggchord_stop(caller, " on Fusion: fixed styles must be scalar")
-  ggchord_require_columns(data, required, caller)
-  ggchord_check_structural_mapping(mapping, roles, data, caller)
+  ggchord_required_mapping(mapping, required, caller)
   structure(list(data = data, mapping = mapping, roles = roles, required = required,
     kind = kind, route = p$route$route, curvature = p$route$curvature,
     geom = layer$geom, params = params, fixed = c(fixed, params[options]),
@@ -296,7 +295,7 @@ ggchord_fusion_link_spec <- function(layer) {
 
 ggchord_fusion_input <- function(layer) {
   data <- as.data.frame(layer$data)
-  for (role in setdiff(intersect(names(layer$mapping), layer$roles), ggchord_structural_fields)) {
+  for (role in intersect(names(layer$mapping), layer$roles)) {
     value <- eval_tidy(layer$mapping[[role]], data = layer$data)
     if (role %in% c("facet", "facet2") && is.list(value) && length(names(value)))
       value <- list(value)

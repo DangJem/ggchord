@@ -63,7 +63,29 @@ ggchord_character_data <- function(plot) {
   if (!inherits(plot, "ggchord_grid_plot")) return(plot$ggchord_alignment)
   if (is.null(plot$data) || is_waiver(plot$data) || !nrow(plot$data))
     ggchord_stop("coord_grid(): supply a nonempty cell table in ggchord(data = ...)")
-  ggchord_alignment_cells(plot$data, "coord_grid() plot data")
+  if (!is.null(plot$ggchord_alignment)) return(plot$ggchord_alignment)
+  mapping <- plot$mapping
+  if (!all(ggchord_alignment_columns %in% names(mapping))) {
+    for (layer in plot$layers) {
+      if (!identical(layer$ggchord_character_space, "alignment")) next
+      mapping <- ggchord_character_mapping(layer, plot)
+      if (all(ggchord_alignment_columns %in% names(mapping))) break
+    }
+  }
+  ggchord_character_table(plot$data, mapping, "coord_grid() plot data")
+}
+
+ggchord_character_mapping <- function(layer, plot) {
+  mapping <- layer$ggchord_address %||% aes()
+  if (isTRUE(layer$inherit.aes))
+    for (key in setdiff(names(plot$mapping), names(mapping))) mapping[[key]] <- plot$mapping[[key]]
+  mapping
+}
+
+ggchord_character_table <- function(data, mapping, caller) {
+  ggchord_required_mapping(mapping, ggchord_alignment_columns, caller)
+  data <- ggchord_map_roles(data, mapping, c(ggchord_alignment_columns, "alignment_id", "strand"), caller)
+  ggchord_alignment_cells(data, caller)
 }
 
 ggchord_alignment_cells <- function(data, caller) {

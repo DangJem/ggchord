@@ -105,6 +105,8 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
   position <- ggchord_as_feature_position(position, "geom_site()",
     allowed = c("feature_offset", "site_spread"))
   dots <- ggchord_colour_dots(dots, "geom_site()")
+  mapping <- ggchord_local_mapping(mapping, ggchord_slots$geom_site, "geom_site()")
+  ggchord_fixed_conflict(mapping, c(if (fixed_shape) "shape", if (fixed_size) "size"), "geom_site()")
   mapped_shape <- !fixed_shape && !is.null(mapping$shape)
   if ((fixed_shape || !mapped_shape) && !inherit.aes) {
     if ("fill" %in% c(names(dots), names(mapping)) && !preset %in% ggchord_site_filled_shapes)

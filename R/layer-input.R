@@ -69,7 +69,16 @@ ggchord_capture_layer_input <- function(lyr, data, mapping, roles) {
     roles <- union(roles, "group")
   if (ggchord_local_position(lyr$position) && is.null(lyr$ggchord_params$feature_position))
     ggchord_stop("Layer '", lyr$ggchord_type, "' cannot use a feature position")
-  mapping <- ggchord_normalize_mapping(mapping)
+  slots <- switch(lyr$ggchord_type,
+    link = ggchord_slots$geom_link_line, ribbon = ggchord_slots$geom_link_ribbon,
+    alignment = if (lyr$ggchord_params$dotplot_mark == "point")
+      ggchord_slots$geom_dotplot_point else ggchord_slots$geom_dotplot_segment,
+    domain_label = "label", seq_break = "seq_id", character())
+  mapping <- ggchord_local_mapping(mapping, slots, lyr$ggchord_type,
+    axes = lyr$ggchord_type %in% c("track", "seq_scale"))
+  defaults <- lyr$ggchord_params$style_defaults
+  fixed <- setdiff(names(lyr$aes_params), names(defaults)[defaults])
+  ggchord_fixed_conflict(mapping, fixed, lyr$ggchord_type)
   if (rlang::is_formula(data)) data <- rlang::as_function(data)
   lyr$ggchord_input_data <- data
   lyr$ggchord_input_mapping <- mapping
@@ -527,23 +536,12 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   roles <- setdiff(intersect(lyr$ggchord_role_aes %||% character(0), names(mapping)),
     ggchord_position_controls)
   input <- data
-  ggchord_check_structural_mapping(mapping, roles, data, ggchord_layer_input_context(lyr))
-  for (role in setdiff(roles, ggchord_structural_fields)) {
-    expr <- get_expr(mapping[[role]])
-    if (ggchord_has_stage(expr)) {
-      ggchord_stop(
-        ggchord_layer_input_context(lyr), ": role aesthetic `", role,
-        "` controls geometry and cannot use after_stat() or after_scale()"
-      )
-    }
-    value <- ggchord_eval_input_mapping(role, mapping[[role]], input, ggchord_layer_input_context(lyr))
-    if (length(value) == 1 && nrow(data) != 1) value <- rep(value, nrow(data))
-    if (length(value) != nrow(data)) {
-      ggchord_stop(ggchord_layer_input_context(lyr), ": mapped `", role, " = ",
-        as_label(mapping[[role]]), "` must return one value per input row (got ",
-        length(value), " for ", nrow(data), " rows)")
-    }
-    data[[role]] <- value
+  data <- ggchord_map_roles(input, mapping, roles, ggchord_layer_input_context(lyr))
+  # Optional source columns must never silently set direction or cut geometry.
+  if (type %in% c("gene", "ribbon", "link", "restriction_site", "alignment")) {
+    unused <- setdiff(c("strand", "strand2", "relative_strand", "direction",
+      "cut_top", "cut_bottom", "cut_status", "location_kind"), names(mapping))
+    data[intersect(unused, names(data))] <- NULL
   }
   location <- lyr$ggchord_params$annotation_location
   strict_location <- !is.null(location)

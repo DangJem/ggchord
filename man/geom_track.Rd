@@ -97,7 +97,7 @@ line/path/point/step. Other combinations are explicitly rejected.
 Count counts identical positions; bin requires explicit binwidth or breaks.
 An explicit group mapping or fixed group takes priority over discrete
 style mappings. For example, \code{group = 1} pools the source observations.
-A fixed aesthetic overrides the layer or inherited mapping before statistics
+A fixed aesthetic conflicts with a local mapping and overrides an inherited mapping before statistics
 and grouping.
 Point shape categories and their factor order are shared with other point
 layers through the plot's shape scale. Use \code{scale_shape_manual()} to choose
@@ -115,7 +115,7 @@ and its numerical boundary tolerance, before data positions move the bars.
 Mapping x/y refers to source position/local numerical value, not screen x/y.
 }
 \details{
-Numerical tracks use \code{x} in sequence units and \code{y} in measurement units. They default to the \code{pos} and \code{value} columns. An interval fills the band across \code{start} and \code{end} without training a numerical height. Track bands set geometry in millimetres.
+Numerical tracks use \code{x} in sequence units and \code{y} in measurement units. Map both axes explicitly for measured observations. An interval fills the band across \code{start} and \code{end} without training a numerical height. Track bands set geometry in millimetres.
 }
 \section{Interval coverage}{
 

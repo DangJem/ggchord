@@ -16,6 +16,7 @@
 #'   coord_grid()
 geom_consensus <- function(mapping = NULL, data = NULL, ...,
     na.rm = FALSE, show.legend = FALSE, inherit.aes = FALSE, id = auto_id()) {
+  mapping <- ggchord_local_mapping(mapping, character(), "geom_consensus()")
   layer <- geom_grid(mapping, data, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
   layer$grid_consensus <- TRUE

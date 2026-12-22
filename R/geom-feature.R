@@ -298,8 +298,8 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
   geom_dots <- dots[setdiff(names(dots), custom)]
   ggchord_check_geom_params(geom_dots, feature_geom, caller, "identity", stat)
   geom_params <- ggchord_split_source_stat(stat, geom_dots, feature_geom)
-  mapping <- ggchord_normalize_mapping(mapping)
-  if (fixed_shape) mapping$shape <- NULL
+  mapping <- ggchord_local_mapping(mapping, ggchord_slots$geom_gene, caller)
+  ggchord_fixed_conflict(mapping, c(names(geom_dots), if (fixed_shape) "shape"), caller)
   shape_mapped <- "shape" %in% names(mapping)
   if (shape_mapped) names(mapping)[names(mapping) == "shape"] <- "feature_shape"
   # The panel needs the resolved glyph even when shape is fixed and no
@@ -528,6 +528,11 @@ geom_feature <- function(mapping = NULL, data = NULL, location = "auto", shape =
 
   ggchord_check_argument_names(sys.call(), sys.function())
   location <- ggchord_match_arg(location, c("auto", "interval", "site", "cut"))
+  n <- sum(attr(mapping, "ggchord_positions", exact = TRUE)$raw == "")
+  interval <- location == "interval" || (location == "auto" &&
+    (n >= 3L || any(c("start", "end") %in% names(mapping))))
+  slots <- if (interval) ggchord_slots$geom_gene else ggchord_slots$geom_site
+  mapping <- ggchord_local_mapping(mapping, slots, "geom_feature()")
   args <- list(shape = shape, fixed_shape = !is.null(shape), thickness = thickness,
     stat = stat, position = position, dots = list(...), na.rm = na.rm,
     show.legend = show.legend, inherit.aes = inherit.aes, id = id,
@@ -578,8 +583,7 @@ ggchord_materialize_annotation <- function(layer, plot) {
     for (key in setdiff(names(plot$mapping), names(mapping))) mapping[[key]] <- plot$mapping[[key]]
   }
   projected <- intersect(names(mapping), c("seq_id", "start", "end", "pos", "cut_top", "cut_bottom"))
-  schema <- source
-  for (key in setdiff(projected, names(schema))) schema[[key]] <- rep(NA_real_, nrow(source))
+  schema <- mapping[projected]
   location <- ggchord_annotation_location(schema, "auto", "geom_feature()")
   resolved <- do.call(ggchord_annotation_layer,
     c(list(layer$ggchord_input_mapping, source, location), layer$ggchord_params$annotation_args))

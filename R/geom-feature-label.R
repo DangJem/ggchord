@@ -365,7 +365,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
     text_style = dots[intersect(names(dots), c("angle", "hjust", "vjust",
       "family", "fontface", "lineheight"))])
   roles <- switch(kind,
-    sequence = "label", feature = c("seq_id", "start", "end", "pos", "strand", "cut_top", "cut_bottom",
+    sequence = c("seq_id", "label"), feature = c("seq_id", "start", "end", "pos", "strand", "cut_top", "cut_bottom",
       "label", "entity_id", "feature_id", "site_id"),
     site = c("seq_id", "pos", "cut_top", "cut_bottom", "label", "entity_id", "site_id"))
   ggchord_capture_layer_input(layer, data, mapping, union(roles,
@@ -494,7 +494,7 @@ ggchord_resolve_auto_anchors <- function(plot) {
     if (!inherits(p$anchor_layer, "ggchord_auto_anchor")) next
     role <- p$anchor_role %||% p$label_kind
     input <- layer$ggchord_input_data
-    fields <- c(names(input %||% plot$data), names(layer$ggchord_input_mapping))
+    fields <- names(layer$ggchord_input_mapping)
     coordinates <- (role %in% c("site", "feature") &&
         any(c("pos", ggchord_annotation_cut_columns) %in% fields)) ||
       (role != "site" && all(c("start", "end") %in% fields))

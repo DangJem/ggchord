@@ -8,16 +8,14 @@ ggchord(data = NULL, mapping = aes(), ...)
 }
 \arguments{
 \item{data}{The default table for the plot, validated at build time
-according to the final coordinate system. Continuous sequence views use a
-complete reference table with \code{seq_id} and \code{length}; omitted units
-default to bp. When \code{data} is NULL, an explicit table in \code{\link[=geom_seq]{geom_seq()}}
-can define that reference. With \code{\link[=coord_grid]{coord_grid()}}, supply prepared cells
-as \code{data}. Supply a separate complete reference, when needed, with
-\code{geom_seq(data = reference, geometry = "none")}.
+according to the final coordinate system. Map both \code{seq_id} and \code{length}
+to register a reference, or use an independent \code{\link[=geom_seq]{geom_seq()}} layer
+when this table contains observations. With \code{\link[=coord_grid]{coord_grid()}}, map the
+source, row, column, position, letter and alphabet of each cell.
 \code{ggplot2::add_gg(p, table)} replaces the default table and preserves
 explicit layer tables.}
 
-\item{mapping}{Default aesthetic mapping, constructed with \code{\link[ggplot2:aes]{aes()}} from ggplot2.
+\item{mapping}{Default aesthetic mapping, constructed with \code{\link[=aes]{aes()}} using named roles.
 Evaluate inherited mappings on the data of each layer.}
 
 \item{...}{Must be empty.}
@@ -48,16 +46,19 @@ genes <- data.frame(
   type = c("CDS", "tRNA", "CDS")
 )
 
-ggchord(data = seqs) +
-  geom_seq() + geom_gene(data = genes) + coord_collinear()
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_seq() + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_collinear()
 
 ggchord() +
-  geom_seq(data = seqs) + geom_gene(data = genes) + coord_chord()
+  geom_seq(aes(seq_id, length), data = seqs) + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_chord()
 
-ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
+ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_collinear()
 
 aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(data = alignment_cells(aln)) + geom_grid() + coord_grid()
+ggchord(alignment_cells(aln),
+  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+      letter = letter, alphabet = alphabet, alignment_id = alignment_id)) +
+  geom_grid() + coord_grid()
 }
 \seealso{
 \link{ggchord_api_contract}, \link{ggchord_data_contract},

@@ -200,7 +200,12 @@ geom_logo <- function(mapping = NULL, data = NULL, method = "probability",
   ggchord_check_correction(correction)
   if (!is.null(data) && !is.data.frame(data) && !is.function(data) && !rlang::is_formula(data))
     ggchord_stop("Supply a prepared cell table or a data function; expand compact alignments with alignment_cells()")
-  mapping <- mapping %||% aes()
+  mapping <- ggchord_local_mapping(mapping, character(), "geom_logo()") %||% aes()
+  roles <- intersect(names(mapping), c(ggchord_alignment_columns, "alignment_id", "strand",
+    "frequency", "count", "n_canonical"))
+  address <- mapping[roles]
+  mapping[roles] <- NULL
+  ggchord_fixed_conflict(mapping, names(list(...)), "geom_logo()")
   if (is.null(mapping$fill)) mapping$fill <- quo(letter)
   dots <- list(...)
   for (field in c("xmin", "xmax", "ymin", "ymax", "label"))
@@ -213,6 +218,7 @@ geom_logo <- function(mapping = NULL, data = NULL, method = "probability",
   layer <- ggplot2::layer(mapping = mapping, data = data, geom = GeomGridLogo,
     stat = "identity", position = "identity", show.legend = show.legend,
     inherit.aes = inherit.aes, params = c(list(na.rm = na.rm), dots))
+  layer$ggchord_address <- address
   layer$grid_logo <- list(method = method, correction = correction)
   layer$ggchord_layer_id <- ggchord_declared_id(id)
   layer

@@ -109,11 +109,17 @@ geom_grid <- function(mapping = NULL, data = NULL, representation = "tile_text",
 ggchord_letter_layer <- function(space, mapping, data, representation, overflow, stat,
     position, dots, na.rm, show.legend, inherit.aes, id, reference = NULL) {
   caller <- if (space == "alignment") "geom_grid()" else "geom_residue()"
+  slots <- if (space == "alignment") ggchord_slots$geom_grid else ggchord_slots$geom_residue
+  mapping <- ggchord_local_mapping(mapping, slots, caller, axes = space == "alignment")
+  roles <- intersect(names(mapping), c(ggchord_alignment_columns, "alignment_id", "strand", "instance_id"))
+  address <- mapping[roles]
+  if (length(roles)) mapping[roles] <- NULL
   representation <- ggchord_match_arg(representation, c("text", "tile", "tile_text"))
   overflow <- ggchord_match_arg(overflow, c("tile", "hide", "error"))
   if (!ggchord_identity_stat(stat) || !ggchord_is_data_identity(position))
     ggchord_stop(caller, ": use identity Stat and Position")
   dots <- ggchord_colour_dots(dots, caller)
+  ggchord_fixed_conflict(mapping, names(dots), caller)
   fixed <- intersect(names(dots), c("x", "y", "xend", "yend", "label"))
   if (length(fixed)) ggchord_stop(caller, ": ", paste(fixed, collapse = ", "),
     " must come from the cell data, not a fixed aesthetic")
@@ -127,7 +133,7 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
       na.rm = na.rm), dots))
   name <- ggchord_declared_id(id)
   if (!is.null(name)) layer <- layer_id(layer, name)
-  ggproto("LayerResidue", layer, ggchord_character_space = space,
+  ggproto("LayerResidue", layer, ggchord_character_space = space, ggchord_address = address,
     compute_aesthetics = function(self, data, plot) {
       coord <- plot$coordinates
       backbone <- isTRUE(self$ggchord_backbone_residue)

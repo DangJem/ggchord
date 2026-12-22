@@ -227,7 +227,7 @@ ggchord_track_layer <- function(kind, mapping, data, track, fill, colour,
   for (role in names(keys)) names(styles)[names(styles) == role] <- keys[[role]]
   local_styles <- names(mapping)
   for (role in names(keys)) local_styles[local_styles == keys[[role]]] <- role
-  mapping[intersect(names(mapping), c(names(defaults)[fixed], fixed_names))] <- NULL
+  ggchord_fixed_conflict(mapping, c(names(defaults)[fixed], fixed_names), "geom_track()")
   ggchord_check_geom_params(dots, geom, paste0("geom_track_", kind, "()"))
   layer <- ggplot2::layer(data = data.frame(x = numeric(), y = numeric(), group = integer()),
     mapping = aes(x = x, y = y, group = group, label = label,
@@ -356,6 +356,7 @@ ggchord_prepare_track_layers <- function(plot, sequences = ggchord_sequence_refe
       if (!name %in% names(mapping)) mapping[[name]] <- inherited[[name]]
     for (name in intersect(names(layer$aes_params), names(mapping))) mapping[[name]] <- NULL
     layer <- reconstruct_layer(layer, layer$data, mapping = layer$mapping)
+    ggchord_required_mapping(mapping, ggchord_slots$geom_track_interval, caller)
     layer$ggchord_input_mapping <- ggchord_track_stage_mapping(mapping, layer$ggchord_params$track_id)
     layer$inherit.aes <- FALSE
     input <- ggchord_resolve_layer_input(layer, plot$ggchord$data$seq_data, data = source)

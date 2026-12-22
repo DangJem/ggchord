@@ -17,10 +17,14 @@ ggchord_prepare_grid_tracks <- function(plot, columns, rows) {
     }
     if (is.null(params$native_geom)) ggchord_stop("Grid tracks require a native geom")
     mapping <- params$native_mapping
-    address <- mapping$x %||% (if (isTRUE(params$native_inherit)) plot$mapping$x)
+    axes <- intersect(names(mapping), c("column", "row_id", "x"))
+    if (length(axes) > 1L) ggchord_stop("Grid track: choose one address axis")
+    address <- if (length(axes)) mapping[[axes]] else if (isTRUE(params$native_inherit)) plot$mapping$x
+    layer$ggchord_params$native_mapping[intersect(axes, c("column", "row_id"))] <- NULL
     ggchord_require_columns(source, character(), "Grid track")
     if (is.null(address)) {
-      ggchord_require_columns(source, c("seq_id", "pos"), "Grid point track")
+      ggchord_required_mapping(mapping, c("seq_id", "pos"), "Grid point track")
+      source <- ggchord_map_roles(source, mapping, c("seq_id", "pos"), "Grid point track")
       if (!identical(params$native_geom, "point") || !identical(params$native_stat, "identity"))
         ggchord_stop("Grid tracks without an explicit x mapping require point Geom and identity Stat")
       ggchord_project_integer(source$pos, "pos", "Grid point track")

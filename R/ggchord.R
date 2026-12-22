@@ -51,15 +51,13 @@ globalVariables(c(
 #' \code{ggsave()}, or \code{ggplot_build()}).
 #'
 #' @param data The default table for the plot, validated at build time
-#'   according to the final coordinate system. Continuous sequence views use a
-#'   complete reference table with `seq_id` and `length`; omitted units
-#'   default to bp. When `data` is NULL, an explicit table in [geom_seq()]
-#'   can define that reference. With [coord_grid()], supply prepared cells
-#'   as `data`. Supply a separate complete reference, when needed, with
-#'   `geom_seq(data = reference, geometry = "none")`.
+#'   according to the final coordinate system. Map both `seq_id` and `length`
+#'   to register a reference, or use an independent [geom_seq()] layer
+#'   when this table contains observations. With [coord_grid()], map the
+#'   source, row, column, position, letter and alphabet of each cell.
 #'   `ggplot2::add_gg(p, table)` replaces the default table and preserves
 #'   explicit layer tables.
-#' @param mapping Default aesthetic mapping, constructed with [`aes()`][ggplot2::aes] from ggplot2.
+#' @param mapping Default aesthetic mapping, constructed with [aes()] using named roles.
 #'   Evaluate inherited mappings on the data of each layer.
 #' @param ... Must be empty.
 #'
@@ -85,16 +83,19 @@ globalVariables(c(
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' ggchord(data = seqs) +
-#'   geom_seq() + geom_gene(data = genes) + coord_collinear()
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_collinear()
 #'
 #' ggchord() +
-#'   geom_seq(data = seqs) + geom_gene(data = genes) + coord_chord()
+#'   geom_seq(aes(seq_id, length), data = seqs) + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_chord()
 #'
-#' ggchord(data = seqs) + geom_gene(data = genes) + coord_collinear()
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_collinear()
 #'
 #' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(data = alignment_cells(aln)) + geom_grid() + coord_grid()
+#' ggchord(alignment_cells(aln),
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)) +
+#'   geom_grid() + coord_grid()
 ggchord <- function(data = NULL, mapping = aes(), ...) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -102,7 +103,7 @@ ggchord <- function(data = NULL, mapping = aes(), ...) {
   if (!ggplot2::is_mapping(mapping)) ggchord_stop("ggchord(): mapping must be aes()")
   if (!is.null(data) && !is.data.frame(data))
     ggchord_stop("ggchord(): data must be a prepared data frame")
-  mapping <- ggchord_normalize_mapping(mapping)
+  mapping <- ggchord_local_mapping(mapping, character(), "ggchord()", axes = TRUE)
   ggchord_record_plot({
     plot <- ggplot(data = data, mapping = mapping) + coord_chord() + theme_ggchord()
     plot$coordinates$default <- TRUE
@@ -249,7 +250,7 @@ ggchord_add <- function(e1, e2, addition) {
   if (inherits(e2, "Layer")) {
     if (isTRUE(e2$ggchord_type %in% c("ribbon", "link")) &&
         length(intersect(c("panel_path", "panel_path2", "facet", "facet2"),
-          union(names(e2$ggchord_input_mapping), union(names(e2$ggchord_input_data), names(e1$mapping))))))
+          union(names(e2$ggchord_input_mapping), names(e1$mapping)))))
       ggchord_stop("View selectors in Link aes() require a Fusion root")
     occupied <- vapply(e1$layers, function(layer) layer$ggchord_layer_id %||% "", character(1))
     e2 <- ggchord_assign_layer_id(e2, occupied, length(e1$layers) + 1L)

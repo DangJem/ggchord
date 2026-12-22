@@ -135,7 +135,10 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     }
   }
   if (isTRUE(p$native_inherit)) {
-    inherited <- ggchord_track_mapping_aliases(plot$mapping)
+    inherited <- plot$mapping
+    ignored <- setdiff(ggchord_source_roles, c("seq_id", if (coverage) c("start", "end") else "pos"))
+    inherited[intersect(names(inherited), ignored)] <- NULL
+    inherited <- ggchord_track_mapping_aliases(inherited)
     if (isTRUE(p$interval) && any(c("y", "ymin", "ymax") %in% names(inherited))) {
       warning("geom_track_interval(): ignored inherited y aesthetics", call. = FALSE)
       inherited[intersect(c("y", "ymin", "ymax"), names(inherited))] <- NULL
@@ -148,8 +151,8 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
       ggchord_stop("geom_track(): ", key, " must be available before the source statistic")
   }
   if (!inherits(plot$coordinates, "CoordGrid")) {
-    ggchord_require_columns(raw, "seq_id", caller)
-    ggchord_check_structural_mapping(mapping, c("seq_id", "start", "end", "pos"), raw, caller)
+    ggchord_required_mapping(mapping, if (coverage) ggchord_slots$stat_coverage else "seq_id", caller)
+    if (coverage) raw <- ggchord_map_roles(raw, mapping, c("start", "end"), caller)
   }
   native_roles <- setdiff(names(mapping), c("seq_id", "group", if (coverage) c("start", "end")))
   reference_data <- raw
@@ -181,20 +184,10 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     mapping$xmin <- quo(.coverage_start)
     mapping$xmax <- quo(.coverage_end)
   }
-  if (!coverage && !inherits(plot$coordinates, "CoordGrid")) {
-    for (field in intersect(c("pos", "start", "end"), names(raw))) {
-      if (!is.numeric(raw[[field]]) || !is.null(dim(raw[[field]])))
-        ggchord_stop("geom_track(): ", field, " must be a numeric coordinate column")
-    }
-  }
   interval_x <- FALSE
-  if (!coverage && !"x" %in% names(mapping)) {
-    if ("pos" %in% names(raw)) mapping$x <- quo(pos) else
-      ggchord_stop("geom_track(): map x or supply the pos column")
-  }
-  # A one-dimensional statistic computes its own height from x.
-  if (!p$native_stat %in% c("coverage", "count", "bin", "density", "ecdf") &&
-      !"y" %in% names(mapping) && "value" %in% names(raw)) mapping$y <- quo(value)
+  if (!coverage) ggchord_required_mapping(mapping, "x", caller)
+  if (!p$native_stat %in% c("coverage", "count", "bin", "density", "ecdf", "custom"))
+    ggchord_required_mapping(mapping, "y", caller)
   if (p$native_stat == "count" && "y" %in% names(mapping) &&
       !is.null(ggchord_start_mapping(mapping$y))) ggchord_stop(
     "geom_track_bar(): count does not accept supplied heights; use geom_track_col() or explicit stat='identity'")

@@ -6,7 +6,7 @@ ggchord_grid_materialized_layer <- function(layer, data, mapping = layer$mapping
 }
 
 ggchord_grid_reference_claim <- function(layer, cells) {
-  ggchord_reference_table(ggchord_layer_input_data(layer, cells), "geom_seq()")
+  ggchord_reference_claim(ggchord_layer_input_data(layer, cells), layer$ggchord_input_mapping, "geom_seq()")
 }
 
 ggchord_grid_bind_annotations <- function(plot) {
@@ -55,7 +55,9 @@ ggchord_grid_inputs <- function(plot) {
     if (!identical(layer$ggchord_character_space, "alignment") || isTRUE(layer$grid_consensus))
       return(layer)
     if (is_waiver(layer$data)) return(layer)
-    d <- check_cells(layer$layer_data(cells), "geom_grid()")
+    mapped <- ggchord_character_table(layer$layer_data(cells),
+      ggchord_character_mapping(layer, plot), "geom_grid()")
+    d <- check_cells(mapped, "geom_grid()")
     ggchord_grid_materialized_layer(layer, d)
   })
   plot <- ggchord_register_layers(plot)
@@ -70,7 +72,13 @@ ggchord_grid_inputs <- function(plot) {
     if (!consensus && is.null(layer$grid_logo)) return(layer)
     data <- layer$layer_data(cells)
     if (!is.data.frame(data)) ggchord_stop("Grid summaries require a prepared table")
-    if (!consensus && ggchord_logo_frequency_table(data)) {
+    mapping <- ggchord_character_mapping(layer, plot)
+    frequency <- !consensus && "frequency" %in% names(mapping)
+    required <- if (frequency) c("column", "alphabet", "letter", "frequency") else ggchord_alignment_columns
+    ggchord_required_mapping(mapping, required, "Grid summary")
+    data <- ggchord_map_roles(data, mapping, c(required, "alignment_id", "strand", "count", "n_canonical"),
+      "Grid summary")
+    if (frequency) {
       if (any(!data$column %in% cells$column) || any(!data$alphabet %in% cells$alphabet) ||
           any(!data[["alignment_id"]] %in% cells[["alignment_id"]]))
         ggchord_stop("geom_logo(): frequency table conflicts with the declared grid domain")

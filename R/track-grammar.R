@@ -35,7 +35,7 @@ ggchord_track_stat_n_argument <- function(stat) {
 #' Count counts identical positions; bin requires explicit binwidth or breaks.
 #' An explicit group mapping or fixed group takes priority over discrete
 #' style mappings. For example, `group = 1` pools the source observations.
-#' A fixed aesthetic overrides the layer or inherited mapping before statistics
+#' A fixed aesthetic conflicts with a local mapping and overrides an inherited mapping before statistics
 #' and grouping.
 #' Point shape categories and their factor order are shared with other point
 #' layers through the plot's shape scale. Use `scale_shape_manual()` to choose
@@ -125,7 +125,7 @@ ggchord_track_stat_n_argument <- function(stat) {
 #' on one band and [scale_for()] to select complete bands explicitly.
 #' @export
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
-#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
 #' seqs <- data.frame(seq_id = "A", length = 100)
@@ -163,6 +163,8 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
     ggchord_stop("geom_track_interval(): measure requires a numerical height")
   outline <- ggchord_match_arg(outline, c("upper", "both", "full"))
   dots[c("bounds", "baseline", "measure", "closed", "outline")] <- NULL
+  if (geom == "interval")
+    mapping <- ggchord_local_mapping(mapping, ggchord_slots$geom_track_interval, "geom_track_interval()")
   if (geom == "interval" && ggchord_identity_stat(stat %||% "identity")) {
     if (!ggchord_is_data_identity(position %||% "identity") ||
         any(c("x", "y", "ymin", "ymax", "height", "width") %in% c(names(mapping), names(dots))))
@@ -233,7 +235,10 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
     ggchord_stop("geom_track(): text size currently uses mm")
   if (!is.null(dots[["outline.type"]]) && !identical(dots[["outline.type"]],"full"))
     ggchord_stop("geom_track(): only full polygon outlines are supported")
-  mapping <- ggchord_normalize_mapping(mapping) %||% aes()
+  slots <- if (interval || identical(stat, "coverage")) ggchord_slots$geom_track_interval else
+    if (geom == "bar") "x" else c("x", "y")
+  mapping <- ggchord_local_mapping(mapping, slots, "geom_track()", axes = TRUE) %||% aes()
+  ggchord_fixed_conflict(mapping, fixed, "geom_track()")
   mapping <- ggchord_track_mapping_aliases(mapping)
   mapping[fixed] <- NULL
   dots$na.rm <- na.rm
@@ -284,7 +289,7 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
 #'
@@ -325,7 +330,7 @@ geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
 #'
@@ -366,7 +371,7 @@ geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
 #'
@@ -407,7 +412,7 @@ geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
 #'
@@ -449,7 +454,7 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
 #'
@@ -492,7 +497,7 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
 #'
@@ -534,7 +539,7 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
 #'
@@ -575,7 +580,7 @@ geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
 #'
@@ -616,7 +621,7 @@ geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. They default to the `pos` and `value` columns. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
 #' @examples
 #' library(ggplot2)
 #'

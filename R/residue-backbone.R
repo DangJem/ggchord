@@ -62,9 +62,10 @@ ggchord_backbone_residues <- function(layer, plot) {
     ggchord_stop(caller, ": a dotplot uses paired query and subject positions; use a separate character panel")
   seqs <- plot$ggchord$data$seq_data
   roots <- ggchord_focus_source(seqs)
-  if (is_waiver(layer$data)) ggchord_stop(caller,
-    ": supply a residue table in data with seq_id, pos, letter and alphabet")
-  bases <- layer$layer_data(seqs)
+  mapping <- ggchord_character_mapping(layer, plot)
+  ggchord_required_mapping(mapping, ggchord_schema$residue$required, caller)
+  bases <- ggchord_map_roles(layer$layer_data(plot$data), mapping,
+    c(ggchord_schema$residue$required, "instance_id", "strand"), caller)
   ggchord_require_columns(bases, ggchord_schema$residue$required, caller)
   if (anyNA(bases$seq_id) || any(!bases$seq_id %in% roots$seq_id))
     ggchord_stop(caller, ": a residue names an unknown source reference")
