@@ -680,8 +680,7 @@ ggchord_grid_project <- function(plot, space, metric) {
   plot$layers <- c(plot$layers, list(ggplot2::geom_blank(
     data = data.frame(x = frame$x, y = frame$y), mapping = aes(x = x, y = y), inherit.aes = FALSE)))
   plot <- ggchord_grid_axes(plot, frame, metric)
-  class(plot) <- setdiff(class(plot), c("ggchord_grid_plot", "ggchord_alignment_plot"))
-  ggplot_build(ggchord_frame_facets(plot))
+  ggchord_build_native(ggchord_frame_facets(plot))
 }
 
 ggchord_build_grid <- function(plot) {

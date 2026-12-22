@@ -160,8 +160,7 @@ ggchord_plot_plus <- function(e1, e2) {
   # Like ggplot2's + method, take the expression from the Ops dispatch frame.
   # Forward it without evaluating the user's addition a second time.
   addition <- substitute(e2, env = rlang::caller_env(2))
-  # Geometry preparation drops the domain build tag before native drawing.
-  if (!inherits(e1, c("ggchord", "ggchord_grid_plot")))
+  if (!inherits(e1, "ggchord"))
     return(ggchord_add_native(e1, e2, addition))
   ggchord_record_plot(ggchord_add(e1, e2, addition))
 }
@@ -288,10 +287,10 @@ ggchord_add <- function(e1, e2, addition) {
       e1$ggchord$theme_explicit %||% list(), incoming, isTRUE(attr(e2, "complete")))
     p$ggchord$native_theme <- if (is.null(e1$ggchord$native_theme)) e2 else e1$ggchord$native_theme + e2
   }
-  if (inherits(p$coordinates, "CoordGrid")) {
-    class(p) <- unique(c("ggchord_grid_plot", "ggchord_alignment_plot",
-      setdiff(class(p), "ggchord")))
-  } else class(p) <- unique(c("ggchord", setdiff(class(p), c("ggchord_grid_plot", "ggchord_alignment_plot"))))
+  # Grid is a projection, not a replacement for the plot's build class.
+  class(p) <- setdiff(class(p), "ggchord_grid_plot")
+  if (inherits(p$coordinates, "CoordGrid"))
+    class(p) <- c("ggchord_grid_plot", class(p))
   ggchord_reset_plot_cache(p)
 }
 

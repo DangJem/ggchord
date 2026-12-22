@@ -905,6 +905,6 @@ ggchord_add_visual_scales <- function(plot, explicit_aes = character()) {
     plot$guides <- ggproto(NULL, parent, guides = guides)
   }
   plot$guides <- ggchord_geometry_guides(plot$guides, plot$ggchord$theme_explicit,
-    inherits(plot, "ggchord") && !isTRUE(plot$coordinates$ggchord_dotplot), explicit_aes)
+    ggchord_sequence_plot(plot) && !isTRUE(plot$coordinates$ggchord_dotplot), explicit_aes)
   plot
 }

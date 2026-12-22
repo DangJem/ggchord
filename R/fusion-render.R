@@ -226,7 +226,7 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     # Clone build-local ggproto state without serializing quosure/data-function
     # environments: a teaching environment can contain many unrelated plots.
     character_panel <- ggchord_character_plot(spec$plot)
-    genomic_panel <- inherits(spec$plot, "ggchord")
+    genomic_panel <- ggchord_sequence_plot(spec$plot)
     plot <- if (genomic_panel) ggchord_render_plot_copy(spec$plot) else spec$plot
     table <- tryCatch(if (!genomic_panel) native_table(id) else local({
       pushViewport(viewport)

@@ -451,7 +451,7 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
     }
     return(plot)
   }
-  genomic <- inherits(plot, "ggchord")
+  genomic <- ggchord_sequence_plot(plot)
   if (genomic) {
     # An auto-typed feature reads its source to determine its layer type.
     # Capture readers first so even a failed leaf uses the same callback
@@ -629,7 +629,7 @@ ggchord_output_render_stage <- function(expr, built = NULL) {
 ggchord_output_has_extension <- function(plot) {
   if (inherits(plot, "ggchord_fusion")) return(any(vapply(plot$panels,
     function(panel) ggchord_output_has_extension(panel$plot), logical(1))))
-  !inherits(plot, "ggchord") || any(vapply(plot$layers, function(layer)
+  !ggchord_sequence_plot(plot) || any(vapply(plot$layers, function(layer)
     is.null(layer$ggchord_type) || !is.null(layer$ggchord_params$native_geom), logical(1)))
 }
 
@@ -640,7 +640,7 @@ ggchord_output_build_geometry <- function(plot, on_error = NULL, draw = TRUE, gu
     return(list(fusion = fusion, leaves = fusion$panel_registry))
   }
   built <- ggplot_build(plot)
-  if (inherits(plot, "ggchord")) {
+  if (ggchord_sequence_plot(plot)) {
     table <- ggchord_output_render_stage(ggchord_render_table(built, force = TRUE), built)
     leaf <- list(built = attr(table, "ggchord_render_built"),
       layout = attr(table, "ggchord_render_layout"), context = attr(table, "ggchord_render_context"),

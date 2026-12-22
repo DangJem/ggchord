@@ -51,6 +51,10 @@ register_ggchord_alignment <- function(plot, data) {
 
 ggchord_alignment_columns <- ggchord_schema$grid$required
 
+ggchord_sequence_plot <- function(plot) {
+  inherits(plot, "ggchord") && !inherits(plot$coordinates, "CoordGrid")
+}
+
 ggchord_character_plot <- function(plot) {
   inherits(plot, "ggchord_grid_plot") || !is.null(plot$ggchord_alignment)
 }

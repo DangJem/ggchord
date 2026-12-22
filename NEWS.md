@@ -1,5 +1,9 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Grid plots retain their ggchord identity. Adding a rendering policy before
+  or after the coordinate now applies the same sizing rules. `track_limits()`
+  reports the trained numerical range of Grid tracks, including bar baselines
+  and user scale limits.
 - Grid views now place cuts on cell edges and support sequence and
   annotation labels across wrapped rows. Bound labels follow the selected
   feature or documented cut boundary in both drawing and layout export.

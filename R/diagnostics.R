@@ -309,7 +309,7 @@ ggchord_diagnose_sources <- function(plot) {
       plot <- check(ggchord_grid_inputs(plot), path)
       if (is.null(plot)) return(invisible(NULL))
     }
-    if (!inherits(plot, "ggchord")) {
+    if (!ggchord_sequence_plot(plot)) {
       ids <- ggchord_output_layer_ids(plot)
       for (i in seq_along(plot$layers))
         check(plot$layers[[i]]$layer_data(plot$data), path, ids[i])

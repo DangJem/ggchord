@@ -263,7 +263,7 @@ ggchord_identity_title_gap <- function(guide) {
 ggchord_identity_guide <- function(plot = NULL, aesthetic = "ribbon_fill") {
   spec <- if (!is.null(plot)) ggchord_role_guide_spec(plot,"ribbon",TRUE) else list()
   if (isTRUE(spec$hidden)) return("none")
-  if (identical(aesthetic, "fill") && inherits(plot, "ggchord") &&
+  if (identical(aesthetic, "fill") && ggchord_sequence_plot(plot) &&
       identical(spec$position, "right") && is.null(plot$ggchord$theme_explicit[["legend.position"]]))
     spec$position <- "left"
   # Generic legend key sizes describe categorical swatches, not the full

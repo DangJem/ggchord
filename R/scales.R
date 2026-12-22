@@ -523,6 +523,8 @@ track_limits <- function(plots, tracks = NULL) {
   labels <- names(plots) %||% as.character(seq_along(plots))
   labels[!nzchar(labels)] <- as.character(which(!nzchar(labels)))
   reports <- lapply(plots, function(plot) {
+    if (inherits(plot$coordinates, "CoordGrid"))
+      return(ggchord_grid_inputs(ggchord_render_plot_copy(plot)))
     plot <- ggchord_render_inputs(plot)
     plot <- ggchord_register_layers(plot)
     plot <- ggchord_prepare_position_scales(plot)
@@ -551,20 +553,24 @@ track_limits <- function(plots, tracks = NULL) {
       owners <- owners_for(plot, resolved)
       if (!length(owners)) ggchord_stop("No numerical layer in track '", id,
         "'. Available tracks: ", paste(names(plot$ggchord$track_quantities), collapse = ", "))
-      group <- ggchord_track_y_scale(plot, resolved)$ggchord_track_group %||% resolved
-      selected <- unlist(lapply(group, function(owner) owners_for(plot, owner)), recursive = FALSE)
-      source <- lapply(selected, ggchord_resolve_layer_input)
-      panelwise <- identical(ggchord_track_y_scale(plot, resolved)$ggchord_facet_domain, "panel")
-      panels <- if (panelwise) plot$ggchord$source_facet_setup$panels$PANEL
-      train <- function(panel = NULL) {
-        values <- Map(function(data, layer) {
-          if (!is.null(panel) && ".ggchord_stat_panel" %in% names(data))
-            data <- data[data$.ggchord_stat_panel %in% panel, , drop = FALSE]
-          ggchord_track_domain_values(data, layer$ggchord_params)
-        }, source, selected)
-        ggchord_train_track_scale(plot, resolved, unlist(values, use.names = FALSE))
+      scales <- if (inherits(plot$coordinates, "CoordGrid")) {
+        plot$ggchord$grid_track_domains[resolved]
+      } else {
+        group <- ggchord_track_y_scale(plot, resolved)$ggchord_track_group %||% resolved
+        selected <- unlist(lapply(group, function(owner) owners_for(plot, owner)), recursive = FALSE)
+        source <- lapply(selected, ggchord_resolve_layer_input)
+        panelwise <- identical(ggchord_track_y_scale(plot, resolved)$ggchord_facet_domain, "panel")
+        panels <- if (panelwise) plot$ggchord$source_facet_setup$panels$PANEL
+        train <- function(panel = NULL) {
+          values <- Map(function(data, layer) {
+            if (!is.null(panel) && ".ggchord_stat_panel" %in% names(data))
+              data <- data[data$.ggchord_stat_panel %in% panel, , drop = FALSE]
+            ggchord_track_domain_values(data, layer$ggchord_params)
+          }, source, selected)
+          ggchord_train_track_scale(plot, resolved, unlist(values, use.names = FALSE))
+        }
+        if (length(panels)) lapply(as.integer(panels), train) else list(train())
       }
-      scales <- if (length(panels)) lapply(as.integer(panels), train) else list(train())
       scales <- lapply(Filter(function(domain) domain$has_domain, scales), `[[`, "scale")
       if (!length(scales)) ggchord_stop("No numerical domain in track '", id, "'")
       sc <- scales[[1L]]

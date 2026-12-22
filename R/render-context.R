@@ -93,11 +93,12 @@ ggchord_panel_context <- function(table, built) {
   }
   context <- ggchord_measure_panel(table, table$layout[panel, ], built$layout$panel_params[[1L]], unavailable)
   context$reference_spacing <- layout$reference_spacing
+  context$adaptive_layout <- built$plot$ggchord$adaptive_report
   refinement <- built$plot$ggchord$grid_refinement
   if (!is.null(refinement) && identical(context$status, "measured")) {
     context$refinement_passes <- if (refinement$status == "not_required") 0L else refinement$iterations
     context$geometry_metric_status <- switch(refinement$status,
-      not_required = "measured_positions", measured = "measured", "estimated")
+      not_required = "measured_positions", refinement$status)
     context$converged <- if (refinement$status == "not_required") NA else refinement$status == "measured"
     context$refinement_residual <- refinement$residual
   }

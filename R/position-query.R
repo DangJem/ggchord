@@ -168,7 +168,7 @@ ggchord_query_clone <- function(plot) {
       plot$panels[[key]]$plot <- ggchord_query_clone(plot$panels[[key]]$plot)
     return(plot)
   }
-  if (inherits(plot, "ggchord")) return(ggchord_render_plot_copy(plot))
+  if (ggchord_sequence_plot(plot)) return(ggchord_render_plot_copy(plot))
   plot
 }
 

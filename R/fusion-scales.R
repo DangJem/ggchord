@@ -57,7 +57,7 @@ ggchord_fusion_scale_targets <- function(plot, targets, scale) {
       layers <- lapply(layers, function(layer)
         list(mapping = layer$mapping, data = layer$data))
     } else {
-      genomic <- inherits(view, "ggchord")
+      genomic <- ggchord_sequence_plot(view)
       if (genomic) view <- ggchord_register_layers(view)
       if (!genomic && !ggchord_character_plot(view))
         ggchord_stop("Fusion scale_for(): ordinary ggplot does not declare a supported source layer")
@@ -96,7 +96,7 @@ ggchord_fusion_add_scope <- function(plot, groups, scale) {
     plot <- ggchord_fusion_modify(plot, group$path, function(view) {
       if (inherits(view, "ggchord_fusion")) {
         view$scope_scales <- c(view$scope_scales, list(scope))
-      } else if (!inherits(view, "ggchord")) {
+      } else if (!ggchord_sequence_plot(view)) {
         view$ggchord_fusion_native_scopes <- c(view$ggchord_fusion_native_scopes, list(scope))
       } else {
         view$ggchord$scoped_scales <- c(view$ggchord$scoped_scales, list(scope))
@@ -166,7 +166,7 @@ ggchord_fusion_prepare_sources <- function(plot, on_error, path = character()) {
     prepared <- tryCatch({
       if (inherits(view, "ggchord_fusion")) {
         ggchord_fusion_prepare_sources(view, on_error, child_path)
-      } else if (inherits(view, "ggchord")) {
+      } else if (ggchord_sequence_plot(view)) {
         source <- if (length(panel$derived_from) == 1L)
           plot$panels[[ggchord_fusion_path_key(panel$derived_from)]]$plot
         view <- ggchord_render_plot_copy(view)

@@ -238,7 +238,7 @@ ggchord_magnify_derive <- function(source, spec, caller) {
     recipe <- ggchord_magnify_residue_alignment(source, spec, caller)
     return(ggchord_magnify_residue_detail(spec, recipe, caller, "registered_source"))
   }
-  if (!inherits(source, "ggchord") || !inherits(source$facet, "FacetNull") ||
+  if (!ggchord_sequence_plot(source) || !inherits(source$facet, "FacetNull") ||
       isTRUE(source$coordinates$ggchord_dotplot) || length(spec$from) > 1L)
     ggchord_stop(caller, ": Auto requires a direct, unfaceted sequence-path ggchord or a registered character view; use Manual")
   source <- ggchord_render_plot_copy(source)
@@ -357,7 +357,7 @@ ggchord_magnify_derive <- function(source, spec, caller) {
     }))
   before <- detail
   if (!is.null(spec$edit)) detail <- spec$edit(detail)
-  if (!inherits(detail, "ggchord") || !inherits(detail$facet, "FacetNull") ||
+  if (!ggchord_sequence_plot(detail) || !inherits(detail$facet, "FacetNull") ||
       !identical(detail$coordinates, before$coordinates) ||
       !identical(detail$ggchord$data, before$ggchord$data) ||
       !identical(detail$ggchord$sequence_layout, arrangement))

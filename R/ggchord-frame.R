@@ -421,13 +421,25 @@ print.ggchord <- function(x, newpage = is.null(vp), vp = NULL, ...) {
 #' @export
 print.ggchord_alignment_plot <- print.ggchord
 
+# Hand only a projected copy to the parent builder. Calling the generic on
+# the domain plot here would start a second top-level build.
+ggchord_build_native <- function(plot) {
+  ggplot_build(S7::convert(plot, ggplot2::class_ggplot))
+}
+
 #' @export
 ggplot_build.ggchord_alignment_plot <- function(plot, ...) {
   if (inherits(plot$coordinates, "CoordGrid")) return(ggchord_build_grid(plot))
-  if (inherits(plot, "ggchord_grid_plot"))
-    ggchord_stop("Grid data require coord_grid()")
   plot <- ggchord_frame_facets(plot)
   NextMethod()
+}
+
+# Resolve the source before projection. Grid owns its domain and must never
+# enter continuous reference or sequence-track preparation.
+ggchord_build_context <- function(plot) {
+  grid <- inherits(plot$coordinates, "CoordGrid")
+  source <- if (grid) plot else ggchord_render_track_source(ggchord_render_inputs(plot))
+  list(source = source, styled = ggchord_apply_adaptive_styles(source))
 }
 
 #' @export
@@ -441,6 +453,8 @@ ggplot_build.ggchord <- function(plot, ...) {
     ggchord_stop("Not a valid ggchord object: no data stored on the plot. ",
          "Please build the plot with ggchord().")
   }
+  if (inherits(plot$coordinates, "CoordGrid"))
+    return(ggchord_build_grid(ggchord_build_context(plot)$styled))
   for (layer in plot$layers) {
     params <- layer$ggchord_params
     if (!is.null(params$grid_link_space)) ggchord_stop("geom_link_line(): space requires coord_grid()")
@@ -450,8 +464,9 @@ ggplot_build.ggchord <- function(plot, ...) {
   if (any(vapply(plot$layers, function(l) identical(l$ggchord_character_space, "alignment") ||
       !is.null(l$grid_logo) || !is.null(l$ggchord_params$grid_arc_space), logical(1))))
     ggchord_stop("Grid layers require coord_grid()")
-  source <- ggchord_render_track_source(ggchord_render_inputs(plot))
-  plot <- ggchord_frame_facets(ggchord_apply_adaptive_styles(source))
+  context <- ggchord_build_context(plot)
+  source <- context$source
+  plot <- ggchord_frame_facets(context$styled)
   plot$ggchord$ref <- new.env(parent = emptyenv())
   plot <- prepare_ggchord_plot(plot)
   plot$ggchord$ref$layout$adaptive_layout <- plot$ggchord$adaptive_report
@@ -463,8 +478,7 @@ ggplot_build.ggchord <- function(plot, ...) {
   plot <- ggchord_apply_scoped_scales(plot, scopes)
   plot <- ggchord_track_mapping_titles(plot)
   plot <- ggchord_add_visual_scales(plot, explicit_aes)
-  class(plot) <- setdiff(class(plot), "ggchord")
-  built <- ggchord_branch_built(ggplot_build(plot))
+  built <- ggchord_branch_built(ggchord_build_native(plot))
   ggchord_cache_layout(source, built$plot$ggchord$ref$layout)
   attr(built, "ggchord_source_plot") <- source
   class(built) <- unique(c("ggchord_built", class(built)))
