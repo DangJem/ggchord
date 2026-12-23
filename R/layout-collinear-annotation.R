@@ -773,7 +773,7 @@ ggchord_collinear_annotations <- function(p, layout) {
   layout$text_units_per_inch <- ggchord_device_units_per_inch(
     unlist(lapply(layout$seq_arcs, `[[`, "x"), use.names = FALSE),
     unlist(lapply(layout$seq_arcs, `[[`, "y"), use.names = FALSE))
-  layout$gene_polys <- ggchord_collinear_gene_geometry(p, layout)
+  if (isTRUE(p$draw_gene_geometry)) layout$gene_polys <- ggchord_collinear_gene_geometry(p, layout)
   layout$region_polys <- ggchord_collinear_region_geometry(p, layout)
   layout <- ggchord_collinear_axis(p, layout)
   layout$seq_labels_df <- ggchord_collinear_seq_labels(p, layout)

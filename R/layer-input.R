@@ -119,6 +119,8 @@ ggchord_native_render_input <- function(layer) {
 }
 
 ggchord_render_inputs <- function(plot) {
+  # Check explicit dependencies before invoking any data provider.
+  ggchord_build_plan(plot$layers)
   plot <- ggchord_resolve_reference(plot)
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]

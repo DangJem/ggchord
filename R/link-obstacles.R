@@ -425,11 +425,17 @@ ggchord_collect_obstacles <- function(plot, cache) {
   seq_layers <- which(vapply(plot$layers, function(l) identical(l$ggchord_type, "seq"), logical(1)))
   parts <- lapply(providers, function(i) {
     layer <- plot$layers[[i]]
-    sub <- plot
-    sub$layers <- plot$layers[sort(unique(c(seq_layers, i)))]
-    sub$ggchord$obstacles <- ggchord_empty_obstacles()
-    layout <- compute_chord_geometry_single(sub, cache)
-    input <- ggchord_resolve_layer_input(layer, ggchord_annotation_fallback(plot$ggchord$data))
+    body <- cache$bodies[[layer$ggchord_layer_id]]
+    if (!is.null(body)) {
+      layout <- ggchord_body_layout(cache$reference, body)
+      input <- body$input
+    } else {
+      sub <- plot
+      sub$layers <- plot$layers[sort(unique(c(seq_layers, i)))]
+      sub$ggchord$obstacles <- ggchord_empty_obstacles()
+      layout <- compute_chord_geometry_single(sub, cache)
+      input <- ggchord_resolve_layer_input(layer, ggchord_annotation_fallback(plot$ggchord$data))
+    }
     out <- layer$ggchord_obstacle_provider(layer, layout, input)
     ggchord_require_columns(out, names(ggchord_empty_obstacles()), "obstacle provider")
     numeric <- c("start", "end", "normal_min", "normal_max", "priority")

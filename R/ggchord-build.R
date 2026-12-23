@@ -118,6 +118,7 @@ compute_chord_geometry_prepared <- function(plot) {
 
   plot <- ggchord_resolve_feature_geometry_context(plot)
   geometry_cache <- new.env(parent = emptyenv())
+  ggchord_panel_plan(plot, geometry_cache)
   plan <- chord$body_position_plan %||% ggchord_plan_body_positions(plot, geometry_cache)
   # A gap trial can move one or more inner lanes on the same reference.
   # Share label work only within these trials at one physical scale.
@@ -135,6 +136,7 @@ compute_chord_geometry_prepared <- function(plot) {
 ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cache = NULL) {
   chord <- plot$ggchord
   plot$ggchord$body_position_plan <- plan
+  ggchord_place_bodies(geometry_cache, plan)
   avoid_requested <- any(vapply(plot$layers, function(layer) {
     params <- layer$ggchord_params
     !is.null(params) && params$type %in% c("ribbon", "link") &&
@@ -147,7 +149,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
   } else {
     ggchord_empty_obstacles()
   }
-  primary <- compute_chord_geometry_single(plot, geometry_cache)
+  primary <- geometry_cache$reference %||% compute_chord_geometry_single(plot, geometry_cache)
   if (isTRUE(plot$coordinates$ggchord_radial)) primary$radial_angles <- setNames(
     (plot$coordinates$radial_start_angle + (if (plot$coordinates$radial_clockwise) -1 else 1) *
       360 * (seq_along(primary$seqs) - 1) / length(primary$seqs)) * pi / 180, primary$seqs)
@@ -206,7 +208,11 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     if (main_type == "gene" &&
         any(group_type %in% c("gene_label", "gene_label_repel"))) needs_own <- TRUE
     sub_layout <- primary
-    if (isTRUE(needs_own)) {
+    body <- geometry_cache$bodies[[id]]
+    if (!is.null(body)) {
+      sub_layout <- ggchord_body_layout(primary, body)
+    } else if (isTRUE(needs_own) && main_type %in% c("gene", "ribbon", "gene_label",
+        "gene_label_repel", "seq_region")) {
       deps <- seq_dep
       matched_feature_rows <- NULL
       if (main_type %in% c("gene_label", "gene_label_repel")) {
@@ -273,6 +279,8 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       inputs[[id]][[component]] <- if (
           component == "ribbon" && !is.null(sub_layout$ribbon_stat_data)) {
         sub_layout$ribbon_stat_data
+      } else if (!is.null(body)) {
+        body$input
       } else {
         ggchord_resolve_layer_input(lyr, fallback)
       }
@@ -561,6 +569,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       (isTRUE(plot$coordinates$ggchord_sankey) && is.null(plot$coordinates$sankey_column_gap_mm)))
     primary$reference_spacing <- ggchord_reference_spacing(primary)
   primary <- ggchord_check_displayed_hsps(primary, plot)
+  primary$results <- ggchord_panel_results(plot, primary)
   primary
 }
 

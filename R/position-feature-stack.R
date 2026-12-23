@@ -942,7 +942,7 @@ ggchord_prepare_body_positions <- function(plot, cache) {
   needs_geometry <- any(strategy != "identity")
   sub <- plot
   sub$layers <- backbone
-  frame <- if (needs_geometry) compute_chord_geometry_single(sub, cache) else list()
+  frame <- cache$reference %||% if (needs_geometry) compute_chord_geometry_single(sub, cache) else list()
   frame$display_instances <- plot$ggchord$display_instances
   frame$complete_display_instances <- plot$ggchord$complete_display_instances
   frame$complete_reference_ids <- plot$ggchord$complete_reference_ids %||%
@@ -953,6 +953,7 @@ ggchord_prepare_body_positions <- function(plot, cache) {
     central <- ggchord_label_center_resources(plot, frame)
   inputs <- lapply(names(interval), function(id) {
     layer <- interval[[id]]
+    if (!is.null(cache$bodies[[id]])) return(cache$bodies[[id]]$data)
     if (needs_geometry) {
       sub$layers <- c(backbone, list(layer))
       compute_chord_geometry_single(sub, cache, body_measure = TRUE)
