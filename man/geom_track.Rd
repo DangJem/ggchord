@@ -7,11 +7,19 @@
 geom_track(
   mapping = NULL,
   data = NULL,
-  geom = "point",
   stat = NULL,
   position = NULL,
-  track = NULL,
   ...,
+  location_type = NULL,
+  geom = "point",
+  track = NULL,
+  bounds = "error",
+  baseline = 0,
+  measure = NULL,
+  closed = FALSE,
+  outline = "upper",
+  direction = "hv",
+  shape = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -28,6 +36,25 @@ Start-stage expressions read the layer's source columns, including the
 original accession when \code{seq_id} is mapped. A zero-row input must still
 provide the columns used by these expressions.}
 
+\item{position}{Native data adjustment such as \code{"identity"}, \code{"stack"} or
+\code{ggplot2::position_dodge(width = 10)}. Source x uses sequence units.
+\code{NULL} selects stacking for bars, columns and areas and identity for
+other geometries. Coverage always requires identity placement.
+Feature placement belongs on feature layers.}
+
+\item{...}{Native geom/stat parameters and fixed styles. Coverage requires
+a positive whole \code{binwidth} in sequence units or explicit \code{windows}.
+\code{measure} names the quantity represented by height. Different declared
+measures need separate bands. Coverage and mean depth identify their
+measures automatically. \code{bounds} controls whether out-of-range positions
+fail or are clipped, and a nonzero \code{baseline} requires identity placement.
+\code{outline} controls the border drawn by area tracks.
+A supplied parameter accepted by both an external Stat and the selected
+Geom raises an error. For example, name a custom Stat's search radius
+\code{radius} to use it alongside a column Geom's \code{width}.}
+
+\item{location_type}{Source cell anchor. Use start, center or end, or two anchors for intervals.}
+
 \item{geom, stat}{Native geometry and statistic names, or \code{stat = "coverage"}
 for interval coverage. The seven native
 statistics also accept their built-in ggplot2 Stat objects, for example
@@ -40,24 +67,21 @@ as NULL with \code{source_status = "unknown"}. An explicit empty integer vector
 denotes a known empty set. Reported members must belong to the same
 accession and facet as the result.}
 
-\item{position}{Native data adjustment such as \code{"identity"}, \code{"stack"} or
-\code{ggplot2::position_dodge(width = 10)}. Source x uses sequence units.
-\code{NULL} selects stacking for bars, columns and areas and identity for
-other geometries. Coverage always requires identity placement.
-Feature placement belongs on feature layers.}
-
 \item{track}{Character ID declared with \code{\link[=layout_track]{layout_track()}}. Omit to create an individual band.}
 
-\item{...}{Native geom/stat parameters and fixed styles. Coverage requires
-a positive whole \code{binwidth} in sequence units or explicit \code{windows}.
-\code{measure} names the quantity represented by height. Different declared
-measures need separate bands. Coverage and mean depth identify their
-measures automatically. \code{bounds} controls whether out-of-range positions
-fail or are clipped, and a nonzero \code{baseline} requires identity placement.
-\code{outline} controls the border drawn by area tracks.
-A supplied parameter accepted by both an external Stat and the selected
-Geom raises an error. For example, name a custom Stat's search radius
-\code{radius} to use it alongside a column Geom's \code{width}.}
+\item{bounds}{Reject out-of-range coordinates or clip to the reference.}
+
+\item{baseline}{Reference height for a filled track.}
+
+\item{measure}{Optional name of the measured quantity.}
+
+\item{closed}{Whether to close a line on a complete circular reference.}
+
+\item{outline}{Which area borders to draw.}
+
+\item{direction}{Step direction, one of hv, vh or mid.}
+
+\item{shape}{Interval shape preset or a fixed point shape.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 

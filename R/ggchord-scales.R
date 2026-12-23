@@ -389,8 +389,8 @@ ggchord_infer_visual_scales <- function(plot, layout, scales) {
 #'   character column `layer_id` in a Fusion. An empty path selects root Links.
 #'   Structured selectors jointly train a visual scale across selected views.
 #' @param tracks Track IDs. Supply at most one of `layers` and `tracks`.
-#' @param by Train a shared domain or one domain per facet panel. The latter
-#'   applies to track Y scales.
+#' @param by Train a shared domain, or use `"panel"` or `"ring"` for a track
+#'   Y scale trained per facet panel or per circular ring within each panel.
 #' @return A scale declaration for a ggchord plot or a Fusion root.
 #' @export
 #' @examples
@@ -440,14 +440,14 @@ scale_for <- function(scale, layers = NULL, tracks = NULL, by = "shared") {
     ggchord_output_selection(layers, "scale_for()")
   } else if (!is.null(layers)) ggchord_id_vector(layers, "layers")
   if (!is.null(tracks)) ggchord_id_vector(tracks, "tracks")
-  by <- ggchord_match_choice(by, c("shared", "panel"), "by")
+  by <- ggchord_match_choice(by, c("shared", "panel", "ring"), "by")
   y <- "y" %in% scale$aesthetics
   visual <- c("fill", "colour", "alpha", "linewidth", "linetype", "shape",
     "size", "stroke", "fill_from", "fill_to")
   if (y) ggchord_check_track_y_scale(scale)
   if (!y && any(!scale$aesthetics %in% visual))
     ggchord_stop("scale_for(): use an ordinary visual scale or a continuous track Y scale")
-  if (!y && by == "panel") ggchord_stop("scale_for(): by = 'panel' requires a track Y scale")
+  if (!y && by != "shared") ggchord_stop("scale_for(): by = panel or ring requires a track Y scale")
   structure(list(layers = layers, tracks = tracks, scale = scale, by = by, y = y),
     class = "ggchord_scoped_scale")
 }

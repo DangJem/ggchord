@@ -1,5 +1,8 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- A track group can include its own visual and numerical scales. Duplicate
+  Y bindings now report a conflict. Use `scale_for(..., by = "ring")` to
+  train a continuous Y domain separately for each circular ring.
 - Draw known event members with `geom_cuts()` and true edges with
   `geom_site(aes(seq_id, boundary = edge))`. Cell-based sites and genes
   accept `location_type` without changing the original source coordinates.

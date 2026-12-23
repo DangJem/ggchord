@@ -426,7 +426,9 @@ ggchord_check_track_y_scale <- function(scale) {
     ggchord_stop("Track Y does not support secondary axes")
 }
 
-ggchord_track_y_scale <- function(plot, id) plot$ggchord$track_y_scales[[id]]
+ggchord_track_y_scale <- function(plot, id) {
+  plot$ggchord$scale_plan$y[[id]] %||% plot$ggchord$track_y_scales[[id]]
+}
 
 ggchord_prepare_position_scales <- function(plot) {
   if (isTRUE(plot$ggchord$position_scales_prepared)) return(plot)
@@ -455,11 +457,13 @@ ggchord_prepare_position_scales <- function(plot) {
       if (!spec$track %in% owners[numerical])
         ggchord_stop("Track '", spec$track, "' has no numerical layers for a Y scale")
       if (!is.null(assigned[[spec$track]]))
-        message("Scale for y in track '", spec$track, "' is already present. The new scale replaces it.")
+        ggchord_stop("Track '", spec$track, "' already has a continuous Y scale")
       assigned[[spec$track]] <- list(scale = spec$scale, by = "shared", group = spec$track)
     }
-    claimed <- character()
+    claimed <- names(assigned)
     for (scope in explicit) {
+      if (scope$by == "ring" && !isTRUE(plot$coordinates$ggchord_circular))
+        ggchord_stop("scale_for(): by = 'ring' requires coord_circular()")
       selected <- ggchord_scope_layers(plot, scope)
       if (!is.null(scope$layers) && !all(numerical[selected]))
         ggchord_stop("scale_for(): Y can target only complete numerical tracks")
@@ -483,6 +487,9 @@ ggchord_prepare_position_scales <- function(plot) {
       sc
     })
   }
+  plot$ggchord$scale_plan <- list(y = plot$ggchord$track_y_scales,
+    owners = lapply(plot$ggchord$track_entries, `[[`, "members"),
+    visual = ggchord_scale_scopes(plot))
   plot$ggchord$position_scales_prepared <- TRUE
   plot
 }
@@ -559,9 +566,19 @@ track_limits <- function(plots, tracks = NULL) {
         group <- ggchord_track_y_scale(plot, resolved)$ggchord_track_group %||% resolved
         selected <- unlist(lapply(group, function(owner) owners_for(plot, owner)), recursive = FALSE)
         source <- lapply(selected, ggchord_resolve_layer_input)
-        panelwise <- identical(ggchord_track_y_scale(plot, resolved)$ggchord_facet_domain, "panel")
+        by <- ggchord_track_y_scale(plot, resolved)$ggchord_facet_domain
+        panelwise <- isTRUE(by %in% c("panel", "ring"))
         panels <- if (panelwise) plot$ggchord$source_facet_setup$panels$PANEL
         train <- function(panel = NULL) {
+          if (identical(by, "ring")) {
+            part <- lapply(source, function(data) {
+              if (!is.null(panel) && ".ggchord_stat_panel" %in% names(data))
+                data <- data[data$.ggchord_stat_panel %in% panel, , drop = FALSE]
+              data
+            })
+            keys <- unique(unlist(lapply(part, `[[`, "seq_id"), use.names = FALSE))
+            return(ggchord_ring_domains(plot, selected, part, ggchord_track_rings(plot, keys))[[resolved]])
+          }
           values <- Map(function(data, layer) {
             if (!is.null(panel) && ".ggchord_stat_panel" %in% names(data))
               data <- data[data$.ggchord_stat_panel %in% panel, , drop = FALSE]
@@ -569,7 +586,8 @@ track_limits <- function(plots, tracks = NULL) {
           }, source, selected)
           ggchord_train_track_scale(plot, resolved, unlist(values, use.names = FALSE))
         }
-        if (length(panels)) lapply(as.integer(panels), train) else list(train())
+        domains <- if (length(panels)) lapply(as.integer(panels), train) else list(train())
+        if (identical(by, "ring")) do.call(c, domains) else domains
       }
       scales <- lapply(Filter(function(domain) domain$has_domain, scales), `[[`, "scale")
       if (!length(scales)) ggchord_stop("No numerical domain in track '", id, "'")

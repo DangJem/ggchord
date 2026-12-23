@@ -126,6 +126,14 @@ ggchord_track_stat_n_argument <- function(stat) {
 #' @export
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @param location_type Source cell anchor. Use start, center or end, or two anchors for intervals.
+#' @param shape Interval shape preset or a fixed point shape.
+#' @param baseline Reference height for a filled track.
+#' @param measure Optional name of the measured quantity.
+#' @param closed Whether to close a line on a complete circular reference.
+#' @param outline Which area borders to draw.
+#' @param bounds Reject out-of-range coordinates or clip to the reference.
+#' @param direction Step direction, one of hv, vh or mid.
 #' @examples
 #' library(ggplot2)
 #' seqs <- data.frame(seq_id = "A", length = 100)
@@ -134,8 +142,9 @@ ggchord_track_stat_n_argument <- function(stat) {
 #'   geom_track_col(aes(x = pos, y = gc), data = gc_bins) +
 #'   scale_y_continuous(limits = c(0, 1)) +
 #'   coord_collinear()
-geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
-    position = NULL, track = NULL, ...,
+geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL, ...,
+    location_type = NULL, geom = "point", track = NULL, bounds = "error", baseline = 0,
+    measure = NULL, closed = FALSE, outline = "upper", direction = "hv", shape = NULL,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(),
@@ -144,20 +153,19 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
   if (!is.character(geom) || length(geom) != 1L || !geom %in% geoms)
     ggchord_stop("geom_track(): unsupported geometry")
   dots <- ggchord_colour_dots(list(...), "geom_track()")
-  if (geom == "step" && "direction" %in% names(dots))
-    dots$direction <- ggchord_match_choice(dots[["direction"]], c("hv", "vh", "mid"), "direction")
-  bounds <- ggchord_match_arg(dots[["bounds"]] %||% "error", c("error", "clip"))
-  baseline <- dots[["baseline"]] %||% 0
-  measure <- dots[["measure"]]
-  closed <- dots[["closed"]] %||% FALSE
-  outline <- dots[["outline"]] %||% "upper"
+  if (geom == "step") dots$direction <- ggchord_match_choice(direction, c("hv", "vh", "mid"), "direction")
+  if (geom != "step" && !missing(direction)) ggchord_stop("direction requires step geometry")
+  if (geom == "point" && !is.null(shape)) dots$shape <- shape
+  if (!is.null(shape) && !geom %in% c("point", "interval")) ggchord_stop("shape requires point or interval geometry")
+  bounds <- ggchord_match_arg(bounds, c("error", "clip"))
+  if (!is.null(location_type)) location_type <- ggchord_location_type(location_type, geom == "interval")
   if (!is.logical(closed) || length(closed) != 1L || is.na(closed))
     ggchord_stop("geom_track(): closed must be TRUE or FALSE")
-  if ("closed" %in% names(dots) && !geom %in% c("line", "path"))
+  if (!missing(closed) && !geom %in% c("line", "path"))
     ggchord_stop("geom_track(): only line and path support closing")
-  if ("baseline" %in% names(dots) && !geom %in% c("col", "bar", "area"))
+  if (!missing(baseline) && !geom %in% c("col", "bar", "area"))
     ggchord_stop("geom_track(): baseline requires col, bar or area")
-  if ("outline" %in% names(dots) && geom != "area")
+  if (!missing(outline) && geom != "area")
     ggchord_stop("geom_track(): outline applies to area")
   if (geom == "interval" && !is.null(measure))
     ggchord_stop("geom_track_interval(): measure requires a numerical height")
@@ -169,10 +177,13 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
     if (!ggchord_is_data_identity(position %||% "identity") ||
         any(c("x", "y", "ymin", "ymax", "height", "width") %in% c(names(mapping), names(dots))))
       ggchord_stop("geom_track_interval(): use interval endpoints and an identity position")
-    return(ggchord_track_layer("tile", mapping, data, track,
+    l <- ggchord_track_layer("tile", mapping, data, track,
       "grey60", NA, 1, 0.2, 1, bounds, 0, FALSE, show.legend, inherit.aes,
       c(fill = FALSE, colour = FALSE, alpha = FALSE, linewidth = FALSE, linetype = FALSE),
-      c(list(na.rm = na.rm), dots), id))
+      c(list(na.rm = na.rm), dots), id)
+    l$ggchord_params$location_type <- location_type
+    l$ggchord_params$interval_shape <- shape %||% "block"
+    return(l)
   }
   interval <- geom == "interval"
   if (interval) geom <- "tile"
@@ -252,6 +263,7 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
   l$layout <- dots[["layout"]]
   dots$layout <- NULL
   l$ggchord_params$id <- id
+  l$ggchord_params$location_type <- location_type
   l$ggchord_params$native_geom <- geom
   l$ggchord_params$interval <- interval
   l$ggchord_params$closed <- closed
@@ -290,6 +302,9 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @param location_type Source cell anchor. Use start, center or end, or two anchors for intervals.
+#' @param measure Optional name of the measured quantity.
+#' @param bounds Reject out-of-range coordinates or clip to the reference.
 #' @examples
 #' library(ggplot2)
 #'
@@ -307,13 +322,15 @@ geom_track <- function(mapping = NULL, data = NULL, geom = "point", stat = NULL,
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", track = NULL, ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(),
     dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "point", stat = stat, position = position,
-    track = track, ..., na.rm = na.rm, show.legend = show.legend,
+    track = track, ...,
+    location_type = location_type, measure = measure, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
 
@@ -331,6 +348,10 @@ geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @param location_type Source cell anchor. Use start, center or end, or two anchors for intervals.
+#' @param measure Optional name of the measured quantity.
+#' @param closed Whether to close a line on a complete circular reference.
+#' @param bounds Reject out-of-range coordinates or clip to the reference.
 #' @examples
 #' library(ggplot2)
 #'
@@ -348,13 +369,16 @@ geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", track = NULL, ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, closed = FALSE, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE,
+    id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(),
     dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "line", stat = stat, position = position,
-    track = track, ..., na.rm = na.rm, show.legend = show.legend,
+    track = track, ...,
+    location_type = location_type, measure = measure, closed = closed, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
 
@@ -372,6 +396,10 @@ geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @param location_type Source cell anchor. Use start, center or end, or two anchors for intervals.
+#' @param measure Optional name of the measured quantity.
+#' @param closed Whether to close a line on a complete circular reference.
+#' @param bounds Reject out-of-range coordinates or clip to the reference.
 #' @examples
 #' library(ggplot2)
 #'
@@ -389,13 +417,16 @@ geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", track = NULL, ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, closed = FALSE, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE,
+    id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(),
     dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "path", stat = stat, position = position,
-    track = track, ..., na.rm = na.rm, show.legend = show.legend,
+    track = track, ...,
+    location_type = location_type, measure = measure, closed = closed, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
 
@@ -413,6 +444,10 @@ geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @param location_type Source cell anchor. Use start, center or end, or two anchors for intervals.
+#' @param measure Optional name of the measured quantity.
+#' @param bounds Reject out-of-range coordinates or clip to the reference.
+#' @param direction Step direction, one of hv, vh or mid.
 #' @examples
 #' library(ggplot2)
 #'
@@ -430,13 +465,16 @@ geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", track = NULL, ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, direction = "hv", na.rm = FALSE, show.legend = NA, inherit.aes = TRUE,
+    id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(),
     dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "step", stat = stat, position = position,
-    track = track, ..., na.rm = na.rm, show.legend = show.legend,
+    track = track, ...,
+    location_type = location_type, measure = measure, bounds = bounds, direction = direction,
+    na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
 
@@ -455,6 +493,10 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @param location_type Source cell anchor. Use start, center or end, or two anchors for intervals.
+#' @param baseline Reference height for a filled track.
+#' @param measure Optional name of the measured quantity.
+#' @param bounds Reject out-of-range coordinates or clip to the reference.
 #' @examples
 #' library(ggplot2)
 #'
@@ -471,14 +513,16 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   geom_track_col(aes(x = pos, y = value), data = signal, width = 40) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
-geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = NULL, track = NULL, ...,
+geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
+    ..., location_type = NULL, track = NULL, bounds = "error", baseline = 0, measure = NULL,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(),
     dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "col", stat = stat, position = position,
-    track = track, ..., na.rm = na.rm, show.legend = show.legend,
+    track = track, ...,
+    location_type = location_type, baseline = baseline, measure = measure, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
 
@@ -498,6 +542,10 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @param location_type Source cell anchor. Use start, center or end, or two anchors for intervals.
+#' @param baseline Reference height for a filled track.
+#' @param measure Optional name of the measured quantity.
+#' @param bounds Reject out-of-range coordinates or clip to the reference.
 #' @examples
 #' library(ggplot2)
 #'
@@ -514,14 +562,16 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   geom_track_bar(aes(x = pos), data = signal, width = 40) +
 #'   scale_y_continuous(name = "Count") +
 #'   coord_collinear()
-geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
-    position = NULL, track = NULL, ...,
+geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count", position = NULL, ...,
+    location_type = NULL, track = NULL, bounds = "error", baseline = 0, measure = NULL,
     na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(),
     dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "bar", stat = stat, position = position,
-    track = track, ..., na.rm = na.rm, show.legend = show.legend,
+    track = track, ...,
+    location_type = location_type, baseline = baseline, measure = measure, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
 
@@ -540,6 +590,11 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @param location_type Source cell anchor. Use start, center or end, or two anchors for intervals.
+#' @param baseline Reference height for a filled track.
+#' @param measure Optional name of the measured quantity.
+#' @param outline Which area borders to draw.
+#' @param bounds Reject out-of-range coordinates or clip to the reference.
 #' @examples
 #' library(ggplot2)
 #'
@@ -556,14 +611,16 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count",
 #'   geom_track_area(aes(x = pos, y = value), data = signal, position = "identity") +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
-geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = NULL, track = NULL, ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
+    ..., location_type = NULL, track = NULL, bounds = "error", baseline = 0, measure = NULL,
+    outline = "upper", na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(),
     dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "area", stat = stat, position = position,
-    track = track, ..., na.rm = na.rm, show.legend = show.legend,
+    track = track, ...,
+    location_type = location_type, baseline = baseline, measure = measure, outline = outline, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
 
@@ -581,6 +638,9 @@ geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @param location_type Source cell anchor. Use start, center or end, or two anchors for intervals.
+#' @param measure Optional name of the measured quantity.
+#' @param bounds Reject out-of-range coordinates or clip to the reference.
 #' @examples
 #' library(ggplot2)
 #'
@@ -598,13 +658,15 @@ geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", track = NULL, ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    measure = NULL, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(),
     dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "tile", stat = stat, position = position,
-    track = track, ..., na.rm = na.rm, show.legend = show.legend,
+    track = track, ...,
+    location_type = location_type, measure = measure, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
 
@@ -622,6 +684,9 @@ geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Numerical tracks use `x` in sequence units and `y` in measurement units. Map both axes explicitly for measured observations. An interval fills the band across `start` and `end` without training a numerical height. Track bands set geometry in millimetres.
+#' @param location_type Source cell anchor. Use start, center or end, or two anchors for intervals.
+#' @param shape Interval shape preset or a fixed point shape.
+#' @param bounds Reject out-of-range coordinates or clip to the reference.
 #' @examples
 #' library(ggplot2)
 #'
@@ -647,13 +712,15 @@ geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   scale_fill_manual(values = gene_colours) +
 #'   coord_collinear()
 geom_track_interval <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", track = NULL, ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., location_type = NULL, track = NULL, bounds = "error",
+    shape = "block", na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(),
     dots = if ("n" %in% ...names()) ggchord_track_stat_n_argument(stat) else character())
   geom_track(mapping, data, geom = "interval", stat = stat, position = position,
-    track = track, ..., na.rm = na.rm, show.legend = show.legend,
+    track = track, ...,
+    location_type = location_type, shape = shape, bounds = bounds,
+    na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
 

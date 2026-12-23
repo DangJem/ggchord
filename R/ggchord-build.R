@@ -63,7 +63,7 @@ ggchord_prepare_geometry_inputs <- function(plot, prepare_instances = TRUE) {
       layer$ggchord_params$visual_source <- new.env(parent = emptyenv())
   }
   sequences <- ggchord_sequence_reference_data(plot)
-  for (scope in ggchord_scale_scopes(plot)) {
+  for (scope in plot$ggchord$scale_plan$visual) {
     if (!"shape" %in% scope$aesthetics) next
     for (i in scope$selected) if (plot$layers[[i]]$ggchord_type %in% c("gene_poly", "restriction_site"))
       plot$layers[[i]]$ggchord_params$shape_scale <- scope$scale

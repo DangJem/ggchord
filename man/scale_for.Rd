@@ -15,8 +15,8 @@ Structured selectors jointly train a visual scale across selected views.}
 
 \item{tracks}{Track IDs. Supply at most one of \code{layers} and \code{tracks}.}
 
-\item{by}{Train a shared domain or one domain per facet panel. The latter
-applies to track Y scales.}
+\item{by}{Train a shared domain, or use \code{"panel"} or \code{"ring"} for a track
+Y scale trained per facet panel or per circular ring within each panel.}
 }
 \value{
 A scale declaration for a ggchord plot or a Fusion root.

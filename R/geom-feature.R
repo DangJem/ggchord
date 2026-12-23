@@ -419,7 +419,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' strand boundaries separately. The `"block"`, `"point"`, `"diamond"`
 #' and `"lollipop"` presets also mark each known boundary. When both
 #' boundaries are unknown, the two line presets can mark the recognition
-#' position `pos`. See [geom_restriction_site()].
+#' position `pos`. See [geom_cuts()].
 #'
 #' Supply strand `+`, `-`, `+/-` (both directions), or `.` (undirected),
 #' with disjoint segments when applicable. Bidirectional arrow shapes retain

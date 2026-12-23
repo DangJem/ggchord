@@ -9,9 +9,9 @@ stat_link_bundle(
   data = NULL,
   geom = "link_ribbon",
   position = "identity",
+  ...,
   bins = 80,
   min_bundle = 2,
-  ...,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -27,11 +27,11 @@ stat_link_bundle(
 
 \item{position}{A compatible Position for placement of the layer geometry.}
 
+\item{...}{Additional named visual styles and parameters accepted by this layer.}
+
 \item{bins}{Number of bins for both axes, or a named vector with q and s counts.}
 
 \item{min_bundle}{Minimum number of source records required to aggregate a bin.}
-
-\item{...}{Additional named visual styles and parameters accepted by this layer.}
 
 \item{na.rm}{Omit records with missing endpoint coordinates or weights.
 Set to \code{TRUE} to omit them silently. Invalid references, units and

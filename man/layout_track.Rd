@@ -12,7 +12,8 @@ layout_track(
   gap = NULL,
   axis_position = NULL,
   axis_sequences = NULL,
-  rows = NULL
+  rows = NULL,
+  rings = NULL
 )
 }
 \arguments{
@@ -43,6 +44,8 @@ label angle, overlap handling and local theme.}
 \item{rows}{Attach a grid column track to the specified row IDs. Each row
 receives its own band. Select which of their axes to draw separately
 with \code{axis_sequences}. Leave \code{NULL} for a global track.}
+
+\item{rings}{Optional ring IDs for a circular layout.}
 }
 \value{
 A physical layout declaration to add to a ggchord plot.

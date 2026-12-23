@@ -57,6 +57,7 @@ ggchord_measure_name <- function(measure) {
 #'   `scale_y_continuous(guide = "none")` or [ggplot2::guide_none()] to hide
 #'   the value axis. Use [ggplot2::guide_axis()] for its title, tick marks,
 #'   label angle, overlap handling and local theme.
+#' @param rings Optional ring IDs for a circular layout.
 #' @param rows Attach a grid column track to the specified row IDs. Each row
 #'   receives its own band. Select which of their axes to draw separately
 #'   with `axis_sequences`. Leave `NULL` for a global track.
@@ -82,24 +83,24 @@ ggchord_measure_name <- function(measure) {
 #'   geom_track(aes(x = column, y = value), data = scores, geom = "col") +
 #'   layout_track(rows = "A", side = "top", thickness = 8) +
 #'   coord_grid()
-layout_track <- function(id = NULL, side = NULL, order = NULL,
-    thickness = NULL, gap = NULL, axis_position = NULL,
-    axis_sequences = NULL, rows = NULL) {
+layout_track <- function(id = NULL, side = NULL, order = NULL, thickness = NULL, gap = NULL,
+    axis_position = NULL, axis_sequences = NULL, rows = NULL, rings = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(id)) ggchord_track_id(id)
   structure(list(id = id, patch = ggchord_track_layout_patch(side, order, thickness, gap,
-    axis_position, axis_sequences, rows)),
+    axis_position, axis_sequences, rows, rings)),
     class = "ggchord_track_layout")
 }
 
 ggchord_track_layout_patch <- function(side, order, thickness, gap,
-    axis_position, axis_sequences, rows) {
+    axis_position, axis_sequences, rows, rings) {
   if (!is.null(side)) side <- ggchord_match_choice(side,
-    c("positive", "negative", "top", "bottom", "left", "right"), "layout_track() side")
+    c("positive", "negative", "top", "bottom", "left", "right", "inside", "outside"), "layout_track() side")
   if (!is.null(axis_position)) axis_position <- ggchord_match_choice(axis_position,
     c("start", "end", "both"), "layout_track() axis_position")
   ggchord_check_axis_selection(axis_sequences)
+  if (!is.null(rings)) ggchord_id_vector(rings, "layout_track() rings")
   if (!is.null(rows)) ggchord_id_vector(rows, "layout_track() rows")
   if (!is.null(order) && (!is.numeric(order) || length(order) != 1L || !is.finite(order) ||
       order < 1 || order != trunc(order)))
@@ -110,14 +111,14 @@ ggchord_track_layout_patch <- function(side, order, thickness, gap,
     ggchord_stop("layout_track(): thickness must be positive")
   if (!is.null(gap)) gap <- ggchord_physical_mm(gap, "layout_track(gap)", nonnegative = TRUE)
   Filter(Negate(is.null), list(side = side, track_order = order, width = width, gap = gap,
-    axis_position = axis_position, axis_sequences = axis_sequences, rows = rows))
+    axis_position = axis_position, axis_sequences = axis_sequences, rows = rows, rings = rings))
 }
 
 #' Add several track layers to one band
 #'
 #' @inheritParams layout_track
 #' @param id Unique track identifier, or [auto_id()] to assign one.
-#' @param ... Track layers, in drawing order.
+#' @param ... Track layers in drawing order and optional local scales.
 #' @return A track declaration to add to a ggchord plot.
 #' @export
 #' @examples
@@ -128,19 +129,25 @@ ggchord_track_layout_patch <- function(side, order, thickness, gap,
 #'   add_track(geom_track_col(data = signal), geom_track_line(data = signal),
 #'             axis_position = "end", axis_sequences = "A", thickness = 8) +
 #'   scale_y_continuous(limits = c(0, 1)) + coord_collinear()
-add_track <- function(..., id = auto_id(), side = NULL, order = NULL,
-    thickness = NULL, gap = NULL, axis_position = NULL,
-    axis_sequences = NULL, rows = NULL) {
+add_track <- function(..., id = auto_id(), side = NULL, order = NULL, thickness = NULL,
+    gap = NULL, axis_position = NULL, axis_sequences = NULL, rows = NULL, rings = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  layers <- list(...)
+  items <- list(...)
+  scales <- Filter(function(x) inherits(x, "Scale"), items)
+  channels <- unlist(lapply(scales, `[[`, "aesthetics"), use.names = FALSE)
+  if (anyDuplicated(channels)) ggchord_stop("add_track(): repeated scale channel")
+  layers <- Filter(function(x) !inherits(x, "Scale"), items)
+  if (any(vapply(layers, function(layer) inherits(layer, "Layer") &&
+      !is.null(layer$ggchord_params$track_id), logical(1))))
+    ggchord_stop("add_track(): set the track ID only on the group")
   if (!length(layers) || !all(vapply(layers, function(layer)
     inherits(layer, "Layer") && identical(layer$ggchord_type, "track"), logical(1))))
     ggchord_stop("add_track(): supply one or more geom_track_*() layers")
   if (!inherits(id, "ggchord_auto_id")) ggchord_track_id(id)
-  structure(list(layers = layers, id = id,
+  structure(list(layers = layers, scales = scales, id = id,
     patch = ggchord_track_layout_patch(side, order, thickness, gap,
-      axis_position, axis_sequences, rows)), class = "ggchord_add_track")
+      axis_position, axis_sequences, rows, rings)), class = "ggchord_add_track")
 }
 
 ggchord_next_track_id <- function(plot) {
@@ -158,7 +165,18 @@ ggchord_next_track_id <- function(plot) {
 ggchord_patch_track_layout <- function(plot, id, patch) {
   entry <- plot$ggchord$track_entries[[id]]
   layout <- entry$layout %||% list()
-  layout[names(patch)] <- patch
+  if (!is.null(patch$rings)) {
+    rings <- patch$rings
+    patch$rings <- NULL
+    for (ring in rings) {
+      current <- entry$ring_layouts[[ring]] %||% list()
+      for (key in intersect(names(current), names(patch)))
+        if (!identical(current[[key]], patch[[key]]))
+          ggchord_stop("Conflicting ", key, " on track ", id, " in ring ", ring)
+      current[names(patch)] <- patch
+      entry$ring_layouts[[ring]] <- current
+    }
+  } else layout[names(patch)] <- patch
   entry$layout <- layout
   plot$ggchord$track_entries[[id]] <- entry
   plot

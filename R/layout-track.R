@@ -27,6 +27,8 @@ ggchord_prepare_track_layout <- function(plot) {
         ggchord_stop("layout_track(): a global grid track has no per-sequence axes")
     } else {
       side <- band$side %||% "positive"
+      if (isTRUE(plot$coordinates$ggchord_circular) && side %in% c("inside", "outside"))
+        side <- if (side == "inside") "negative" else "positive"
       if (!side %in% c("positive", "negative") || !is.null(band$rows))
         ggchord_stop("layout_track(): rows and grid sides require coord_grid()")
       band$side <- if (side == "positive") "outside" else "inside"
@@ -237,7 +239,7 @@ ggchord_facet_track_scales <- function(plot, sources, members, panels) {
     if (!identical(layer$ggchord_type, "track") || p$track_kind == "tile" ||
         (is.numeric(layer$layout) && !any(panels$PANEL %in% layer$layout))) next
     scale <- ggchord_track_y_scale(plot, p$track_id)
-    if (identical(scale$ggchord_facet_domain, "panel")) next
+    if (isTRUE(scale$ggchord_facet_domain %in% c("panel", "ring"))) next
     rows <- unique(members[[i]]$.ggchord_input_index)
     values[[p$track_id]] <- c(values[[p$track_id]],
       ggchord_track_domain_values(sources[[i]][rows, , drop = FALSE], p))
@@ -289,6 +291,14 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
   }
   ids <- vapply(layers, function(l) l$ggchord_params$track_id, character(1))
   unique_ids <- unique(ids)
+  rings <- ggchord_track_rings(plot, seqs)
+  ring_domains <- ggchord_ring_domains(plot, layers, data, rings)
+  for (id in unique_ids) {
+    entry <- plot$ggchord$track_entries[[id]]
+    selected <- union(names(entry$ring_layouts), entry$selected_rings)
+    if (length(selected) && (!isTRUE(layout$circular) || any(!selected %in% rings)))
+      ggchord_stop("Unknown or non-circular ring in track ", id)
+  }
   numeric_layers <- which(vapply(layers, function(l) l$ggchord_params$track_kind != "tile", logical(1)))
   values <- lapply(split(numeric_layers, ids[numeric_layers]), function(rows)
     unlist(lapply(rows, function(i) ggchord_track_domain_values(data[[i]],
@@ -330,7 +340,22 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
   for (id in names(declarations)[ordered]) {
     declaration <- declarations[[id]]; p <- declaration$position
     direction <- if (p$side == "outside") 1 else -1
+    entry <- plot$ggchord$track_entries[[id]]
     for (seq in seqs) {
+      ring <- rings[[seq]]
+      if (length(entry$selected_rings) && !ring %in% entry$selected_rings) next
+      domain <- ring_domains[[id]][[ring]]
+      if (!is.null(ring_domains[[id]]) && is.null(domain)) next
+      declaration <- declarations[[id]]
+      p <- declaration$position
+      patch <- entry$ring_layouts[[ring]]
+      if (length(patch)) {
+        p[names(patch)] <- patch
+        if (p$side %in% c("positive", "negative")) p$side <- if (p$side == "positive") "outside" else "inside"
+        dimensions <- ggchord_track_band_dimensions(p, seqs, plot)
+        declaration[names(dimensions)] <- dimensions
+      }
+      direction <- if (p$side == "outside") 1 else -1
       counter <- paste(seq, p$side, sep = "\r")
       start <- counters[[counter]] %||% list(native = 0, mm = 0)
       near_native <- start$native + unname(declaration$gap$native[seq])
@@ -355,8 +380,14 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
         domain_status = if (is.null(scales[[id]])) "categorical_or_fixed" else if (isTRUE(trained[[id]])) "trained" else "untrained",
         measure = declaration$measure %||% NA_character_,
         unit = scales[[id]]$ggchord_track_unit %||% NA_character_, stringsAsFactors = FALSE)
+      if (isTRUE(layout$circular)) row$ring_id <- ring
       row$source_layers <- I(list(declaration$layers))
       row$limits <- I(list(if (isTRUE(trained[[id]])) scales[[id]]$get_transformation()$inverse(scales[[id]]$get_limits()) else numeric()))
+      if (!is.null(domain)) {
+        row$domain_status <- if (domain$has_domain) "trained" else "untrained"
+        row$limits <- I(list(if (domain$has_domain)
+          domain$scale$get_transformation()$inverse(domain$scale$get_limits()) else numeric()))
+      }
       bands[[length(bands) + 1L]] <- row
       polygon <- rbind(lower, upper[nrow(upper):1L, , drop = FALSE])
       band_polygons[[length(band_polygons) + 1L]] <- data.frame(
@@ -405,6 +436,13 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     sc <- scales[[id]]
     mapped <- if (p$track_kind == "tile") rep(1, nrow(d)) else if (isTRUE(trained[[id]]))
       ggchord_track_fraction(sc, suppressWarnings(sc$transform(d$track_value))) else rep(NA_real_, nrow(d))
+    local_scales <- ring_domains[[id]]
+    partition <- split(seq_len(nrow(d)), rings[d$seq_id])
+    if (!is.null(local_scales)) for (key in names(partition)) {
+      rows <- partition[[key]]
+      local_scale <- local_scales[[key]]$scale
+      mapped[rows] <- ggchord_track_fraction(local_scale, local_scale$transform(d$track_value[rows]))
+    }
     if (any(!is.na(mapped) & (!is.finite(mapped) | mapped < 0 | mapped > 1)))
       ggchord_stop("Track scale oob policy allows values outside its physical band; use limits with censor or squish")
     reason <- ifelse(is.na(mapped), ifelse(is.na(d$track_value %||% rep(NA_real_, nrow(d))), "missing_value", "outside_scale_limits"), "retained")
@@ -434,7 +472,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
           draw_data$pos[outside] <- pmax(1, pmin(d$pos[outside], sequence_length[outside]))
         }
       }
-      draw_data$pos <- ggchord_residue_center(draw_data$pos)
+      draw_data$pos <- ggchord_cell_edge(draw_data$pos, p$location_type %||% "center")
       if (!is.null(d$xend)) draw_data$xend <- ggchord_residue_center(d$xend)
       if (!identical(p$native_stat, "coverage")) {
         draw_data$start <- ggchord_residue_center(d$start)
@@ -443,7 +481,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     }
     if (identical(p$native_geom, "point")) {
       heights <- mapped
-      if (!is.null(ggchord_track_y_scale(plot, id)) || !is.null(shared[[id]])) {
+      if (is.null(local_scales) && (!is.null(ggchord_track_y_scale(plot, id)) || !is.null(shared[[id]]))) {
         # A user scale callback can depend on how many values it receives.
         heights <- vapply(d$track_value, function(value)
           ggchord_track_fraction(sc, suppressWarnings(sc$transform(value))), numeric(1))
@@ -463,7 +501,18 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
         draw_data$start <- pmax(0, draw_data$start)
         draw_data$end <- pmin(sequence_length, draw_data$end)
       }
-      geometry <- list(ggchord_track_native_geometry(draw_data, p, layout, sc, at_value, draw_rows))
+      if (is.null(local_scales)) {
+        geometry <- list(ggchord_track_native_geometry(draw_data, p, layout, sc, at_value, draw_rows))
+      } else for (key in names(partition)) {
+        rows <- partition[[key]]
+        g <- ggchord_track_native_geometry(draw_data[rows, , drop = FALSE], p, layout,
+          local_scales[[key]]$scale, at_value, which(rows %in% draw_rows))
+        if (nrow(g)) {
+          g$source_row <- rows[g$source_row]
+          g$group <- paste(key, g$group, sep = "/")
+          geometry[[length(geometry) + 1L]] <- g
+        }
+      }
     } else if (p$track_kind == "line") {
       usable <- !is.na(mapped)
       outside <- d$pos < 1 | d$pos > unname(ref$lens[d$seq_id])
@@ -505,7 +554,8 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       pieces <- if (a > z) list(c(a, len), c(1, z)) else list(c(a, z))
       baseline <- if (p$track_kind == "bar") ggchord_track_fraction(sc, sc$transform(p$baseline)) else 0
       for (part in pieces) {
-        edges <- c(part[1L] - 1, part[2L])
+        edges <- ggchord_cell_edge(part, p$location_type %||% c("start", "end"))
+        if (edges[2L] <= edges[1L]) ggchord_stop("Track interval needs positive width")
         pos <- seq(edges[1L], edges[2L], length.out = if (isTRUE(layout$collinear)) 2L else 32L)
         xy <- rbind(at_value(pos, seq, baseline), at_value(rev(pos), seq, mapped[j]))
         add(xy, j, seq, "track_poly")
@@ -530,6 +580,7 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
   obstacle$side <- ifelse(obstacle$normal_min >= 0, "positive", ifelse(obstacle$normal_max <= 0, "negative", "both"))
   obstacle$priority <- 1; obstacle$source_layer <- paste0("track:", obstacle$track_id)
   layout$track_registry <- band_table; layout$track_scales <- scales
+  layout$ring_domains <- ring_domains
   layout$track_band_polygons <- band_polygons
   layout$track_obstacles <- obstacle[names(ggchord_empty_obstacles())]
   layout$track_diagnostics <- ggchord_rbind_fill(diagnostics)
@@ -654,11 +705,13 @@ ggchord_track_axes <- function(layout, registry, plot) {
     bands <- layout$track_registry[layout$track_registry$track_id == id &
       layout$track_registry$domain_status == "trained", , drop = FALSE]
     if (!nrow(bands)) next
-    chosen <- chosen %||% bands$seq_id[1L]
+    chosen <- chosen %||% if (!is.null(layout$ring_domains[[id]]))
+      bands$seq_id[!duplicated(bands$ring_id)] else bands$seq_id[1L]
     bands <- bands[bands$seq_id %in% chosen, , drop = FALSE]
     style <- ggchord_track_axis_style(plot, id)
     for (i in seq_len(nrow(bands))) {
       band <- bands[i, , drop = FALSE]
+      if (!is.null(layout$ring_domains[[id]])) sc <- layout$ring_domains[[id]][[band$ring_id]]$scale
       owner <- band$source_layers[[1L]][1L]
       seq <- band$seq_id
       forward <- layout$sequence_reference$orientation[seq] == 1
@@ -685,4 +738,36 @@ ggchord_track_axes <- function(layout, registry, plot) {
     }
   }
   list(registry = registry, axes = ggchord_rbind_fill(axes) %||% data.frame())
+}
+
+ggchord_track_rings <- function(plot, seqs) {
+  instances <- plot$ggchord$instance_table
+  keys <- instances$instance_id
+  rings <- instances$ring_id %||% keys
+  if (is.null(keys)) return(setNames(seqs, seqs))
+  setNames(rings[match(seqs, keys)], seqs)
+}
+
+ggchord_ring_domains <- function(plot, layers, data, rings) {
+  ids <- vapply(layers, function(layer) layer$ggchord_params$track_id, character(1))
+  domains <- list()
+  for (id in unique(ids)) {
+    sc <- ggchord_track_y_scale(plot, id)
+    if (!identical(sc$ggchord_facet_domain, "ring") || !is.null(domains[[id]])) next
+    group <- sc$ggchord_track_group %||% id
+    members <- which(ids %in% group)
+    values <- lapply(members, function(i) {
+      d <- data[[i]]
+      indices <- split(seq_len(nrow(d)), rings[d$seq_id])
+      lapply(indices, function(rows)
+        ggchord_track_domain_values(d[rows, , drop = FALSE], layers[[i]]$ggchord_params))
+    })
+    keys <- unique(unlist(lapply(values, names), use.names = FALSE))
+    trained <- setNames(lapply(keys, function(key) {
+      v <- unlist(lapply(values, `[[`, key), use.names = FALSE)
+      ggchord_train_track_scale(plot, id, v)
+    }), keys)
+    domains[group] <- rep(list(trained), length(group))
+  }
+  domains
 }

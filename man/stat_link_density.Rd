@@ -9,9 +9,9 @@ stat_link_density(
   data = NULL,
   geom = "link_ribbon",
   position = "identity",
+  ...,
   bins = 80,
   normalization = "none",
-  ...,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -27,11 +27,11 @@ stat_link_density(
 
 \item{position}{A compatible Position for placement of the layer geometry.}
 
+\item{...}{Additional named visual styles and parameters accepted by this layer.}
+
 \item{bins}{Number of bins for both axes, or a named vector with q and s counts.}
 
 \item{normalization}{Return raw bin density or also normalize relative to the pair maximum.}
-
-\item{...}{Additional named visual styles and parameters accepted by this layer.}
 
 \item{na.rm}{Omit records with missing endpoint coordinates or weights.
 Set to \code{TRUE} to omit them silently. Invalid references, units and

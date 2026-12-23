@@ -469,7 +469,9 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     column <- paste0(".track_", key)
     output[[column]] <- output[[key]]
     target <- key
-    visual[[target]] <- new_quosure(sym(column), emptyenv())
+    source_expr <- get_expr(ggchord_start_mapping(mapping[[key]]))
+    visual[[target]] <- if (is_call(source_expr, "I"))
+      new_quosure(call("I", sym(column)), baseenv()) else new_quosure(sym(column), emptyenv())
   }
   for (key in names(late_mapping)) {
     target <- key

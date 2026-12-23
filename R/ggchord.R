@@ -212,9 +212,10 @@ ggchord_add <- function(e1, e2, addition) {
       e1 <- automatic$plot
       id <- automatic$id
     }
-    if (length(e1$ggchord$track_entries[[id]]$members))
+    if (!is.null(e1$ggchord$track_entries[[id]]))
       ggchord_stop("add_track(): track '", id, "' already has layers")
     p <- ggchord_patch_track_layout(e1, id, e2$patch)
+    p$ggchord$track_entries[[id]]$selected_rings <- e2$patch$rings
     for (layer in e2$layers) {
       declared <- layer$ggchord_params$track_id
       if (!is.null(declared) && !identical(declared, id))
@@ -222,6 +223,24 @@ ggchord_add <- function(e1, e2, addition) {
       layer <- reconstruct_layer(layer, layer$data, mapping = layer$mapping)
       layer$ggchord_params$track_id <- id
       p <- p + layer
+    }
+    p$ggchord$track_entries[[id]]$combined <- TRUE
+    for (scale in e2$scales) {
+      if ("y" %in% scale$aesthetics) {
+        p <- p + scale_for(scale, tracks = id)
+      } else {
+        use <- vapply(e2$layers, function(layer) {
+          params <- layer$ggchord_params
+          mapping <- params$native_mapping %||% layer$ggchord_input_mapping
+          channels <- names(mapping)
+          if (isTRUE(params$native_inherit %||% layer$inherit.aes))
+            channels <- union(channels, names(p$mapping))
+          any(scale$aesthetics %in% setdiff(channels, c(params$fixed_aesthetics, names(layer$aes_params))))
+        }, logical(1))
+        if (!any(use)) ggchord_stop("add_track(): no member maps the scale channel")
+        ids <- p$ggchord$track_entries[[id]]$members
+        p <- p + scale_for(scale, layers = ids[use])
+      }
     }
     return(p)
   }
@@ -262,6 +281,8 @@ ggchord_add <- function(e1, e2, addition) {
         id <- automatic$id
         e1 <- ggchord_patch_track_layout(automatic$plot, id, list())
       }
+      if (isTRUE(e1$ggchord$track_entries[[id]]$combined))
+        ggchord_stop("Track '", id, "' already belongs to add_track()")
       e1 <- ggchord_register_track_member(e1, id, e2$ggchord_layer_id)
       e2$ggchord_params$track_id <- id
       scope <- list(selector = "tracks", id = id)

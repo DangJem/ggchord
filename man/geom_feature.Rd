@@ -115,7 +115,7 @@ when known and otherwise \code{cut_bottom}. Choose \code{"cut"} to show the two
 strand boundaries separately. The \code{"block"}, \code{"point"}, \code{"diamond"}
 and \code{"lollipop"} presets also mark each known boundary. When both
 boundaries are unknown, the two line presets can mark the recognition
-position \code{pos}. See \code{\link[=geom_restriction_site]{geom_restriction_site()}}.
+position \code{pos}. See \code{\link[=geom_cuts]{geom_cuts()}}.
 
 Supply strand \code{+}, \code{-}, \verb{+/-} (both directions), or \code{.} (undirected),
 with disjoint segments when applicable. Bidirectional arrow shapes retain

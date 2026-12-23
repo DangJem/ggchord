@@ -76,9 +76,9 @@
 #'                   stat = "coverage", binwidth = 100) +
 #'   coord_collinear()
 stat_coverage <- function(mapping = NULL, data = NULL, geom = "track_col",
-    position = "identity", binwidth = NULL, windows = NULL, bounds = "error",
-    empty_domain = "zero", track = NULL, ..., na.rm = FALSE, show.legend = NA,
-    inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., binwidth = NULL, windows = NULL, bounds = "error",
+    empty_domain = "zero", track = NULL, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE,
+    id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.character(geom) || length(geom) != 1L || !startsWith(geom, "track_"))

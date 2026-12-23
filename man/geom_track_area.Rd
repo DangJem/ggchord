@@ -9,8 +9,13 @@ geom_track_area(
   data = NULL,
   stat = "identity",
   position = NULL,
-  track = NULL,
   ...,
+  location_type = NULL,
+  track = NULL,
+  bounds = "error",
+  baseline = 0,
+  measure = NULL,
+  outline = "upper",
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -27,9 +32,19 @@ geom_track_area(
 \item{position}{\code{NULL} uses stacking except for \code{stat = "coverage"}, which
 requires identity placement. Pass \code{"identity"} for unstacked marks.}
 
+\item{...}{Additional named visual styles and parameters accepted by this layer.}
+
+\item{location_type}{Source cell anchor. Use start, center or end, or two anchors for intervals.}
+
 \item{track}{ID of the physical band. Omit to create an individual band.}
 
-\item{...}{Additional named visual styles and parameters accepted by this layer.}
+\item{bounds}{Reject out-of-range coordinates or clip to the reference.}
+
+\item{baseline}{Reference height for a filled track.}
+
+\item{measure}{Optional name of the measured quantity.}
+
+\item{outline}{Which area borders to draw.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 

@@ -180,8 +180,8 @@ ggchord_prepare_link_statistics <- function(plot, references) {
 #'     min_bundle = 2, aes(fill = after_stat(n_members))) +
 #'   scale_fill_viridis_c(name = "Members") + coord_chord()
 stat_link_bundle <- function(mapping = NULL, data = NULL, geom = "link_ribbon",
-    position = "identity", bins = 80, min_bundle = 2, ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., bins = 80, min_bundle = 2, na.rm = FALSE, show.legend = NA,
+    inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!identical(geom, "link_ribbon")) ggchord_stop("stat_link_bundle(): requires an interval link geometry")
@@ -241,8 +241,8 @@ stat_link_bundle <- function(mapping = NULL, data = NULL, geom = "link_ribbon",
 #'   scale_fill_viridis_c(name = "Relative density", limits = c(0, 1)) +
 #'   coord_chord()
 stat_link_density <- function(mapping = NULL, data = NULL, geom = "link_ribbon",
-    position = "identity", bins = 80, normalization = "none", ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., bins = 80, normalization = "none", na.rm = FALSE,
+    show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!identical(geom, "link_ribbon")) ggchord_stop("stat_link_density(): requires an interval link geometry")

@@ -9,12 +9,12 @@ stat_coverage(
   data = NULL,
   geom = "track_col",
   position = "identity",
+  ...,
   binwidth = NULL,
   windows = NULL,
   bounds = "error",
   empty_domain = "zero",
   track = NULL,
-  ...,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -37,6 +37,8 @@ statistic. \code{"track_tile"} instead uses a numerical height.}
 \code{\link[ggplot2:position_identity]{ggplot2::position_identity()}} also uses identity placement. Facet by
 group to compare coverage fractions when groups cover the same positions.}
 
+\item{...}{Track geometry parameters, including fixed styles.}
+
 \item{binwidth}{A positive whole number of sequence units, starting at 1.
 Supply exactly one of \code{binwidth} and \code{windows}.}
 
@@ -58,8 +60,6 @@ styles and no source members. With an explicit \code{group} mapping or fixed
 \code{group}, only observed groups are reported.}
 
 \item{track}{Character ID declared with \code{\link[=layout_track]{layout_track()}}. Omit to create an individual band.}
-
-\item{...}{Track geometry parameters, including fixed styles.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
