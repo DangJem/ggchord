@@ -1,5 +1,5 @@
 # Compute geometry for one sequence layout and its drawing layers.
-compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_measure = FALSE,
+compute_chord_geometry_single <- function(plot, geometry_cache = NULL,
                                           layers = plot$layers) {
   # Step 1: collect data and parameters from the plot object
   chord <- plot$ggchord
@@ -490,7 +490,6 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   axis_selection <- ggchord_axis_selection(position_scale$ggchord_axis_sequences,
     chord$complete_reference_ids %||% seqs, chord$complete_display_instances)
   if (!is.null(gene_data_layout)) ggchord_check_feature_bounds(gene_data_layout, lens)
-  if (body_measure) return(gene_data_layout)
   position_rows <- chord$body_position_plan$rows[[gene_owner %||% ""]]
   if (!is.null(position_rows)) {
     gene_data_layout[names(position_rows)] <- position_rows

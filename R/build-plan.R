@@ -20,12 +20,10 @@ ggchord_build_plan <- function(layers) {
 # changed geometry or another refinement pass gets a fresh reference and bodies.
 ggchord_panel_plan <- function(plot, cache) {
   coord <- plot$coordinates
-  if (!isTRUE(coord$ggchord_collinear) || isTRUE(coord$ggchord_radial) ||
-      isTRUE(coord$ggchord_sankey)) return()
   layers <- plot$layers
   types <- vapply(layers, function(l) l$ggchord_type %||% "native", character(1))
-  if (any(types %in% c("ribbon", "gene_label", "gene_label_repel"))) return()
-  frame <- compute_chord_geometry_single(plot, cache, layers = layers[types != "gene_poly"])
+  frame <- compute_chord_geometry_single(plot, cache,
+    layers = layers[!types %in% c("gene_poly", "ribbon", "gene_label", "gene_label_repel")])
   cache$reference <- frame
   cache$bodies <- list()
   normal <- ggchord_path_normal_axis(coord)
@@ -40,7 +38,7 @@ ggchord_panel_plan <- function(plot, cache) {
     width <- ggchord_geometry_parameter(params$feature_mm, frame$seqs, plot$ggchord,
       "thickness", 2, strands = TRUE)
     width <- lapply(width, `*`, metric)
-    body <- ggchord_measure_body(plot, params, input, width, metric, normal, FALSE)
+    body <- ggchord_measure_body(plot, params, input, width, metric, normal, isTRUE(frame$circular))
     ggchord_check_feature_bounds(body$data, frame$sequence_reference$lens)
     body$input <- input
     body$width <- width
@@ -57,9 +55,24 @@ ggchord_place_bodies <- function(cache, plan) {
     data <- body$data
     positions <- plan$rows[[id]]
     if (!is.null(positions)) data[names(positions)] <- positions
-    p <- list(gene_data = data, geneWidth = body$width, seqs = frame$seqs,
-      draw_gene_geometry = TRUE, feature_normal_axis = body$normal)
-    cache$bodies[[id]]$geometry <- ggchord_collinear_gene_geometry(p, frame)
+    if (isTRUE(frame$collinear)) {
+      p <- list(gene_data = data, geneWidth = body$width, seqs = frame$seqs,
+        draw_gene_geometry = TRUE, feature_normal_axis = body$normal)
+      geometry <- ggchord_collinear_gene_geometry(p, frame)
+    } else {
+      ref <- frame$sequence_reference
+      data$.source_row <- seq_len(nrow(data))
+      genes <- ggchord_expand_feature_render_runs(data, lengths = ref$lens, circular = frame$circular)
+      radius <- function(gene, sid, strand, angle)
+        ggchord_arc_feature_radius(gene, sid, strand, angle, ref$radius, ref$refs)
+      geometry <- ggchord_arc_gene_polygons(genes, TRUE, body$width, ref$lens, ref$refs,
+        frame$circular, ref$orientation, ref$starts, ref$ends, ref$radius, radius,
+        2 * ggchord_units_per_mm(), "shrink")
+      rotation <- frame$rotation %||% 0
+      geometry <- ggchord_rotate_layout_data(geometry, rotation * pi / 180, rotation)
+      if (nrow(geometry)) geometry <- geometry[order(geometry$group, geometry$ord), ]
+    }
+    cache$bodies[[id]]$geometry <- geometry
   }
 }
 

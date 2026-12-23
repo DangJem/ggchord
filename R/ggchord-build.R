@@ -117,8 +117,8 @@ compute_chord_geometry_prepared <- function(plot) {
   }
 
   plot <- ggchord_resolve_feature_geometry_context(plot)
-  geometry_cache <- new.env(parent = emptyenv())
-  ggchord_panel_plan(plot, geometry_cache)
+  geometry_cache <- plot$ggchord$body_geometry_cache %||% new.env(parent = emptyenv())
+  if (is.null(geometry_cache$reference)) ggchord_panel_plan(plot, geometry_cache)
   plan <- chord$body_position_plan %||% ggchord_plan_body_positions(plot, geometry_cache)
   # A gap trial can move one or more inner lanes on the same reference.
   # Share label work only within these trials at one physical scale.
@@ -203,6 +203,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     main_type <- group_type[[id]]
     if (main_type == "track") next
     needs_own <- nzchar(main_type) && (type_counts[[main_type]] > 1 ||
+      (main_type == "ribbon" && !is.null(geometry_cache$reference)) ||
       main_type %in% c("gene_label", "gene_label_repel"))
     # A label layer owns its Position independently of the entity polygons.
     # Do not reuse a primary layout whose active Position came from a label.
@@ -221,7 +222,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
         if (!is.null(matched_feature_rows))
           deps <- c(deps, groups[[matched_feature_rows$layer_id]])
       }
-      if (main_type == "ribbon") deps <- c(deps, gene_geometry_dep)
+      if (main_type == "ribbon" && is.null(geometry_cache$bodies)) deps <- c(deps, gene_geometry_dep)
       sub_plot <- plot
       sub_plot$ggchord$matched_feature_rows <- matched_feature_rows
       sub_plot$layers <- plot$layers[sort(unique(c(deps, idx)))]
@@ -340,7 +341,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
           !is.null(params$ribbon_gap %||% params$link_gap)) next
       if (params$type == "ribbon") {
         sub <- plot; sub$ggchord$obstacles <- primary$obstacles
-        sub$layers <- plot$layers[sort(unique(c(seq_dep, gene_geometry_dep, idx)))]
+        sub$layers <- plot$layers[sort(unique(c(seq_dep, idx)))]
         updated <- compute_chord_geometry_single(sub, geometry_cache)
         layouts[[id]] <- updated
         registry[[id]]$ribbon <- ggchord_attach_input_columns(updated$ribbon_polys, inputs[[id]]$ribbon)
@@ -409,6 +410,17 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
   primary$layer_geometry <- registry
   primary$layer_inputs <- inputs
   primary$layer_layouts <- layouts
+  # Legacy scale consumers read aggregate metadata from the containing view.
+  # The values originate from the first declared Ribbon layer, whose geometry
+  # was computed separately from the reference.
+  ribbons <- names(group_type)[group_type == "ribbon"]
+  if (length(ribbons)) {
+    first <- layouts[[ribbons[1L]]]
+    fields <- intersect(c("ribbon_color_scheme", "ribbon_colors", "ribbon_alpha",
+      "ribbon_color_by", "ribbon_color_limits", "ribbon_color_breaks", "ribbon_color_name",
+      "ribbon_use_outline", "ribbon_use_linetype", "ribbon_clearance"), names(first))
+    primary[fields] <- first[fields]
+  }
   connection_reports <- lapply(names(layouts), function(id) {
     if (!identical(group_type[[id]], "ribbon")) return(NULL)
     d <- layouts[[id]]$ribbon_selection

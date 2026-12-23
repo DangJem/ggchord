@@ -322,7 +322,11 @@ ggchord_facet_layout <- function(plot) {
       sub <- child$plot
       if (isTRUE(sub$ggchord$sequence_layout$auto_row_gap))
         sub$ggchord$sequence_layout$row_gap <- context(panel, ggchord_auto_row_gap(sub))
-      context(panel, ggchord_prepare_body_positions(sub, new.env(parent = emptyenv())))
+      cache <- new.env(parent = emptyenv())
+      result <- context(panel, ggchord_prepare_body_positions(sub, cache))
+      sub$ggchord$body_geometry_cache <- cache
+      children[[panel]]$plot <<- sub
+      result
     })
     domains <- ggchord_learn_position_domains(prepared)
     plans <- lapply(seq_along(children), function(panel) {

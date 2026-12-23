@@ -933,16 +933,14 @@ ggchord_prepare_body_positions <- function(plot, cache) {
   if (!length(interval)) return(NULL)
   ids <- vapply(interval, function(x) x$ggchord_layer_id, character(1))
   interval <- setNames(interval[order(ids)], sort(ids))
-  backbone <- Filter(function(x) identical(x$ggchord_type, "seq"), plot$layers)
   policy <- ggchord_annotation_policy(plot)
   specs <- lapply(interval, function(layer) ggchord_body_strategy(
     layer$ggchord_params$feature_position, layer$ggchord_params$feature_role, policy))
   order <- ggchord_body_dependency_order(specs)
   strategy <- vapply(specs, function(x) x$position$strategy %||% "identity", character(1))
   needs_geometry <- any(strategy != "identity")
-  sub <- plot
-  sub$layers <- backbone
-  frame <- cache$reference %||% if (needs_geometry) compute_chord_geometry_single(sub, cache) else list()
+  if (is.null(cache$reference)) ggchord_panel_plan(plot, cache)
+  frame <- cache$reference
   frame$display_instances <- plot$ggchord$display_instances
   frame$complete_display_instances <- plot$ggchord$complete_display_instances
   frame$complete_reference_ids <- plot$ggchord$complete_reference_ids %||%
@@ -953,11 +951,7 @@ ggchord_prepare_body_positions <- function(plot, cache) {
     central <- ggchord_label_center_resources(plot, frame)
   inputs <- lapply(names(interval), function(id) {
     layer <- interval[[id]]
-    if (!is.null(cache$bodies[[id]])) return(cache$bodies[[id]]$data)
-    if (needs_geometry) {
-      sub$layers <- c(backbone, list(layer))
-      compute_chord_geometry_single(sub, cache, body_measure = TRUE)
-    } else ggchord_resolve_layer_input(layer, ggchord_layer_fallback(layer, plot$ggchord$data))
+    cache$bodies[[id]]$data
   })
   names(inputs) <- names(interval)
   demands <- if (isTRUE(frame$circular) && any(strategy == "plasmid_inside"))
