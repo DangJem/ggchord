@@ -1081,29 +1081,46 @@ def main():
                     rel+': missing a homepage bookmark')
             cards = styled(main_content,'home-module','section')
             modules = home['modules']
-            require([card.get('data-module') for card in cards]==['multi-sequence','circular','dotplot','fusion'] and
-                    [len(item['figures']) for item in modules]==[4,1,1,1],
-                    rel+': expected four homepage groups and seven previews')
+            require([card.get('data-module') for card in cards]==[item['slug'] for item in modules] and
+                    len(modules)==8 and [len(item['figures']) for item in modules]==[1,1,1,1,2,1,1,1],
+                    rel+': expected eight dashboard modules and nine previews')
             for card,item in zip(cards,modules):
                 pictures = styled(card,'home-preview','figure')
                 keys = [Path(img.get('src','')).stem for preview in pictures for img in preview.iter('img')]
                 require(keys==item['figures'],rel+': wrong flagship preview in '+item['slug'])
                 anchor_id = 'home-'+item['slug']
-                require(card.get('aria-labelledby')==anchor_id and
-                        numbered_link(card.find(f'./h2[@id="{anchor_id}"]'))[1]==item['title'][lang],
+                h2 = card.find(f'.//h2[@id="{anchor_id}"]')
+                require(card.get('aria-labelledby')==anchor_id and h2 is not None and
+                        numbered_link(h2)[1]==item['title'][lang],
                         rel+': missing or incorrect homepage group heading '+anchor_id)
-                for key,preview in zip(keys,pictures):
-                    case_links = styled(preview if len(keys)>1 else card.find('h2'),'home-case','a')
+                tabbed = item.get('mode') == 'tabs' and len(keys) > 1
+                if tabbed:
+                    tabs = styled(card, 'home-tab', 'button')
+                    require([t.get('data-home-tab') for t in tabs] == keys,
+                            rel+': homepage tab switcher does not match '+item['slug'])
+                for idx, (key, preview) in enumerate(zip(keys, pictures)):
                     links_to_figure = styled(preview,'figure-link','a')
-                    require(len(case_links)==len(links_to_figure)==1,rel+': preview needs distinct case and full figure links')
-                    if not (case_links and links_to_figure and key in previews):
+                    require(len(links_to_figure)==1,rel+': preview needs a full figure link')
+                    if not (links_to_figure and key in previews):
                         continue
                     case = full_cases[previews[key]['full']]
                     ids = example_cases.get(case,[])
                     expected_figure = previews[key].get('full_example', ids[0] if len(ids)==1 else case.removesuffix('.html'))
                     anchor = links_to_figure[0]
-                    require(case_links[0].get('href')==anchor.get('data-code-url')==case and
-                            text(case_links[0])==(home['figure_titles'][key][lang] if len(keys)>1 else item['title'][lang]) and
+                    if tabbed:
+                        if idx == 0:
+                            header_links = styled(h2,'home-case','a') if h2 is not None else []
+                            require(len(header_links)==1 and header_links[0].get('href')==case and
+                                    text(header_links[0])==item['title'][lang],
+                                    rel+': tabbed homepage card header does not match default case '+key)
+                        require(preview.get('data-case-url')==case,
+                                rel+': tabbed homepage preview missing data-case-url for '+key)
+                    else:
+                        case_links = styled(preview if len(keys)>1 else h2,'home-case','a')
+                        require(len(case_links)==1 and case_links[0].get('href')==case and
+                                text(case_links[0])==(home['figure_titles'][key][lang] if len(keys)>1 else item['title'][lang]),
+                                rel+': preview needs distinct case link for '+key)
+                    require(anchor.get('data-code-url')==case and
                             anchor.get('aria-label')==home['figure_labels']['full'][lang]+' ('+home['figure_titles'][key][lang]+')' and expected_figure in ids and
                             destination(rel,anchor.get('href',''))==('assets/handbook/'+expected_figure+'.png',''),
                             rel+': homepage expanded image does not match case script for '+key)
@@ -1128,8 +1145,8 @@ def main():
                     require(primary in case_plots and images==[('assets/handbook/'+primary+'.png','')],
                             rel+': gallery thumbnail differs from the complete example '+case)
             require(previews_here==['case-circular'] and
-                    len(linked_cases)==len(set(linked_cases))==7 and set(linked_cases)==set(example_cases),
-                    rel+': missing one of the seven public figure families')
+                    len(linked_cases)==len(set(linked_cases))==9 and set(linked_cases)==set(example_cases),
+                    rel+': missing one of the nine public flagship cases')
         require(not re.search(r'\{\{(?:example:|snippet:|step:|preview:|case-gallery|manualhome|flagships:)',text(main_content)),
                 rel+': unresolved handbook directive')
     all_html = set(identifiers)

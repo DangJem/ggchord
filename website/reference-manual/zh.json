@@ -1,13 +1,13 @@
 {
-  "source_sha256": "c9d033e4c2e1616d26653f6d6882dfa6d8fedba6cc2b081d47b35528bf13b923",
+  "source_sha256": "5e016da538d7113859dde3254da39e2cd91969f857db6d7b275b4e1f7705a29e",
   "topic_sha256": {
-    "ggchord": "7770366c4c675abf72d75ada2513574c27885b709191d26c813e546540a8eeb1",
+    "ggchord": "176e8164c748ce3deaa32c88501918af1cd95541ef56161ec5bda4e10e3cfde3",
     "ggchord_data": "141fbd1143b4b2bf5674d7235edb26c91e7b3705853a5a5b646a616ed6814b1b",
     "layer_id": "6b7c6501fbb5546624ef965ff9478fe06c7c478f3be11c6b1a5281b90d00c263",
     "auto_id": "64d961d6e15a7d4fea68850abe0c2b0b4b76ad8e71b0373d3d0fb171ec0d9bd1",
     "auto_layer": "f47e99599e86f2a0f782bae9fb8df8acf0033b17eaf517c65c8f17f47d142ca2",
     "coord_chord": "db4f939feb5200877db746a359536ec60cec23efe43b2afa3d1805ff847bc11d",
-    "coord_circular": "c81c360a6958f102f74b7ee7b5fadef5c1a8c0fe87394c53df03ac906611d071",
+    "coord_circular": "c5f7d408663dbe58d13030b17b77f672a0255370ac7b5ea340913118b13b1f3e",
     "coord_collinear": "91d998ae605100634e59ed2403ae4332fe55e88d252aec1f4ea95d9fb4a6a367",
     "coord_spokes": "17661c07664e818870b67dd03ab538ff7c6e86d44b5ea10a2c2e8f1612d8c675",
     "coord_sankey": "dcf68be8cec37e99835c7f99c56fda290bf19af20af71c3a24a6629f45ffd281",
@@ -26,13 +26,13 @@
     "geom_seq_label_circle_center": "d5625db1a082f96476d8c6b273bbf05712402a4d04ce851bb620f71be8b929d7",
     "geom_seq_group_label": "61c6339ed14e261bdfc24d1b4c2495c4a7f736f51b2ee6ea79b4ca0a40905c09",
     "geom_seq_break": "b3aa84bca1d7b5c7f1af824190dedae35c35cdf7c3a69dc5c6db4a34f96dd48b",
-    "geom_feature": "3768f73eab89b9dc09498f38b037a7acd999d724873adef40e19571b1e9ff514",
-    "geom_gene": "8853dcd184887b72b55c362444303099f77e5517b13636b80d77960cedcdb457",
-    "geom_primer": "109695c7a2f66ee697e36bb42d090662d076bf490339bd84ecd75ccc11f825a1",
+    "geom_feature": "058699ea30c63da0c744e13ede27496c5d9c4446834be4e7bedad464ce97fabc",
+    "geom_gene": "f6c65e6e24c31e68fc40ad2bbff3f89dbf44b85bfbf7eec8dcedc3f49fa8d9ca",
+    "geom_primer": "c25fee30707d565868f8abb49799d534f503605568d523e8734ea38bb8c4af81",
     "geom_seq_region": "1aead076226e7228cd3941fb93769b3498e5ef887813ebc054142414e6751d3a",
     "geom_site": "98242525e7de95fc2e06fbc03bbd7fbabe4a47cede8e1a659e670f213ae3b559",
     "geom_cuts": "af400cdc5b04b837bd249e794d9475ad78ab0da5b14f9fa4176d00a737646905",
-    "shape_spec": "1fb199a4a47b25cf78e94c12b748d569b571804e60be248f1a8635993f8953ac",
+    "shape_spec": "6f344a98754210ebfbae16047d13dc46b156a98969df0abe5f71d7b0bbb0a04f",
     "shape_part": "6cc1b3f30cecefd3166a5e4eefb8941686050f24cedd66a56024e9c0d4165a2d",
     "geom_feature_label": "3f25dc3f6dd542fda152e6fbf08fdf0ba846ffd0b0f9f52845a74c96f123866d",
     "geom_gene_label": "b925dababfc6ecf14a8e4b0b6549e9f4b86a33c7195069393eb6a6b32d656102",
@@ -185,82 +185,95 @@
     "layout_pair": "e7e3678dd752fcf9ad083e09b6ae9a1eef4649efe4a5a31a297d8244db9f1fc4",
     "layout_ring": "02764488f718468c486652f77c2f9fcb357ffe23770e871e6bfb898ab1b8cba6"
   },
-  "description": "可按函数名筛选，也可从要绘制的对象、要调整的布局或要读取的数据查起。每个函数族页面集中列出相关函数、参数和可运行的示例。",
+  "description": "面向熟练用户的 ggchord 工具书，按 10 个功能分架完整收录全部 180 个导出函数与 3 个原生 ggplot2 分面辅助函数，便于快速查检函数签名、数据角色、默认值、返回结构与错误契约。初次接触 ggchord 的读者请先阅读「绘图指南」与「数据与操作」。",
   "groups": {
-    "construct": {
-      "title": "构图与视图",
-      "intro": "建立图形与映射，再选择坐标投影和分面。",
+    "core": {
+      "title": "核心构图、映射与分面",
+      "intro": "绘图入口、显式美学映射、图层身份标识、原生 ggplot2 分面与渲染策略。",
       "sections": {
-        "plot": "构图、映射与图层身份",
-        "projections": "坐标投影",
-        "facets": "分面"
+        "entry": "构图入口、映射与图层标识",
+        "facets": "分面与渲染策略"
       }
     },
-    "layout": {
-      "title": "布局、位置与标签",
-      "intro": "排列参考和轨带，安排标签，并调整特征、位点与连接的位置。",
+    "coordinates": {
+      "title": "坐标系与布局控制",
+      "intro": "全部七套坐标系，以及配套的序列、多环、双链配对、点阵图、网格与注释布局控制。",
       "sections": {
-        "arrangement": "序列、轨带与注释布局",
-        "labels": "标签排版",
-        "positions": "特征、位点与连接位置"
+        "coords": "七大坐标系（coord_*）",
+        "layouts": "序列、多环、双链、点阵与网格布局"
       }
     },
-    "geom": {
-      "title": "绘图图层与统计",
-      "intro": "按需选择共享的骨架、特征、连接和轨带图层，或使用点阵图与字符网格专用图层。",
+    "geoms": {
+      "title": "几何图层：骨架、特征、连接与网格",
+      "intro": "序列骨架、残基字符、区间/位点/切口特征、形状规格、连接带与连线、点阵图、字符网格及尺度/末端注释图层。",
       "sections": {
-        "sequence": "序列骨架与字符注释",
-        "features": "共享特征、位点和标签",
-        "links": "序列关系与连接",
-        "dotplot": "点阵图",
-        "alignment": "字符比对网格",
-        "tracks": "共享轨带",
-        "annotations": "参照注记",
-        "statistics": "覆盖度与关系统计"
-      },
-      "section_links": {
-        "alignment": "行内配对使用"
+        "sequence": "骨架、截断记号与残基",
+        "features": "区间特征、位点、切口与形状规格",
+        "links": "区间连带与点连接",
+        "dotplot_grid": "点阵图与字符网格图层",
+        "annotations": "比例尺与链末端极性标注"
       }
     },
-    "scale": {
-      "title": "标度、图例与轴",
-      "intro": "控制数据映射、色板、视觉图例和位置轴。",
+    "labels_positions": {
+      "title": "标签、位置调整与统计层",
+      "intro": "序列与特征标签图层、固定/避让排布策略、偏移与分道位置调整，以及覆盖度与连接汇总统计层。",
       "sections": {
-        "scope": "共享与分设标度",
-        "axes": "位置标度与轴",
-        "mapping": "将数据映射为颜色",
-        "palettes": "查看或复用色值"
+        "labels": "序列、特征与位点标签及排布引擎",
+        "positions": "偏移、分道堆叠与疏散位置调整",
+        "stats": "覆盖度与连接统计汇总"
       }
     },
-    "theme": {
-      "title": "主题与外观",
-      "intro": "设置文字、背景和其他与数据映射无关的外观。"
-    },
-    "data": {
-      "title": "数据准备与读取",
-      "intro": "读取输入，校验和转换数据表，并在绘图前计算汇总或投影注释。",
+    "tracks": {
+      "title": "定量数据轨",
+      "intro": "定量轨带容器，以及点线序列、柱状、面积、热图瓦片和满带区间几何图层。",
       "sections": {
-        "read": "文件读取",
-        "input": "整理与核对输入",
-        "select": "选择连接或序列窗口",
-        "annotations": "查询序列注释",
-        "project": "翻译与坐标投影",
-        "alignment": "比对登记与位置回查"
+        "containers": "轨带布局与共享容器",
+        "geoms": "点线序列与柱状/面积/瓦片/区间几何"
       }
     },
-    "composition": {
-      "title": "多视图组合",
-      "intro": "排列 Fusion 视图，连接各视图中的观察记录，并放大来源区段。"
+    "scales_themes": {
+      "title": "标度、坐标轴、调色板与主题",
+      "intro": "局部视觉与轨带标度作用域、序列坐标轴、按语义成对组织的配色标度、预设调色板与出版级主题。",
+      "sections": {
+        "scope_axes": "标度作用域与序列位置轴",
+        "colour_scales": "语义颜色与填充标度对",
+        "palettes": "预设调色板",
+        "themes": "主题样式"
+      }
     },
-    "diagnostics": {
-      "title": "位置查询与诊断",
-      "intro": "测量布局，查询显示坐标，或检查几何结果及其来源记录。",
-      "shortcut_title": "查询比对位置"
+    "fusion": {
+      "title": "Fusion 多视图组合",
+      "intro": "将独立构建的子图组合为联动多面板布局，支持跨面板源区间连带与自动/手动局部放大。",
+      "sections": {
+        "compose": "组合入口、面板网格与局部放大"
+      }
     },
-    "output": {
-      "title": "预览与输出",
-      "intro": "按预定输出尺寸预览图形，或导出已计算的布局。",
-      "shortcut_title": "导出计算结果表"
+    "readers": {
+      "title": "文件读取器",
+      "intro": "将主流生物信息学文件直接读入标准 ggchord 数据表，不在绘图阶段隐式运行比对或推断。",
+      "sections": {
+        "seq_ann": "序列、注释与变异（FASTA、GenBank、GFF3、VCF）",
+        "alignments": "成对与多序列比对（BLAST、PAF、chain、delta、MAF）",
+        "bed_signals": "BED 区间与定量信号（BED、BEDPE、bedGraph、BigWig）"
+      }
+    },
+    "data_ops": {
+      "title": "数据构造、筛选与序列分析",
+      "intro": "标准表容器与转换器、数据校验、连接筛选与归并、窗口聚焦、引物/酶切检索、CDS 投影、比对统计及 k-mer 匹配。",
+      "sections": {
+        "construct_validate": "容器、标准表构造与校验",
+        "links_loci": "连接归并、聚类、位点检索与窗口聚焦",
+        "search_project": "引物、酶切、常见特征、CDS 翻译与跨坐标投影",
+        "stats_kmers": "比对与序列统计及 k-mer 匹配"
+      }
+    },
+    "inspect": {
+      "title": "测量、坐标反查、导出与预览",
+      "intro": "查询已拟合的轨带值域、导出并测量最终布局几何、反查来源或比对位置、诊断布局问题，以及按真实导出尺寸静态预览。",
+      "sections": {
+        "measure_query": "布局导出、测量、诊断、坐标反查与轨带范围",
+        "preview": "目标尺寸静态预览"
+      }
     }
   },
   "topics": {
@@ -282,7 +295,7 @@
         }
       ],
       "value": "返回可继续编辑的 ggchord 图，初始坐标系为 `coord_chord()`。用 `+` 添加图层或选择其他坐标系。",
-      "details": "独立准备各图层的观测表。最终坐标系决定 `data` 的用途。绘制网格时用 `coord_grid()` 选择坐标，用 `geom_grid()` 绘制单元。若需按完整参考校验单元，添加 `geom_seq(data = reference, geometry = \"none\")`。绘图前用 `alignment_cells()` 展开紧凑比对。用 `scale_for()` 选择命名图层或轨道。\n\n用 `ggplot2::add_gg(p, table)` 替换图级表。各图层继续使用各自显式提供的表。",
+      "details": "独立准备各图层的观测表。最终坐标系决定 `data` 的用途。绘制网格时用 `coord_grid()` 选择坐标，用 `geom_grid()` 绘制单元。若需按完整参考校验单元，添加 `geom_seq(aes(seq_id = seq_id, length = length), data = reference, shape = \"none\")`。绘图前用 `alignment_cells()` 展开紧凑比对。用 `scale_for()` 选择命名图层或轨道。\n\n用 `ggplot2::add_gg(p, table)` 替换图级表。各图层继续使用各自显式提供的表。",
       "errors": "表不符合所选坐标系的要求，或来源标识、长度、单位或拓扑互相冲突时会报错。连续视图所需的长度来自完整参考表。",
       "roles": [],
       "example_setup": "第一幅图使用 pUC19 的参考行绘制环图。第二幅图通过同一个 `data` 参数传入准备好的单元表，并显式选择 `coord_grid()`。"
@@ -422,8 +435,8 @@
       "example_setup": "从 A 的 20–45 bp 沿带的两条边追到 B 的 10–35 bp。旋转原点会改变两段弧在纸面上的位置，两端的跨度仍与表中一致。"
     },
     "coord_circular": {
-      "title": "绘制单参考圆形图",
-      "intro": "把一条参考序列画成圆环。示例中的参考表 `circle` 记录了一条名为 A、全长 100 bp 的序列。沿圆周读到最后一个碱基（第 100 位），下一格就是第 1 位。序列从这处接缝开始编号。",
+      "title": "单环与同心多环环形坐标系",
+      "intro": "将单条环状参考投影为闭合圆环（`rings = \"auto\"`），或通过 `rings = \"groups\"`（配合 `seq_groups()`）与 `rings = \"sequences\"` 搭配 `layout_ring()` 将多条序列排布为同心多环。",
       "arguments": [
         {
           "format": "numeric(1)",
@@ -480,8 +493,8 @@
         }
       ],
       "value": "可添加到图上的单参考圆形 Coord；不选择 feature preset，不启动标签避让或生物学识别。",
-      "details": "每个面板要求恰好一条有效参考。圆图默认使用双圈骨架，并为圆内注释和圈外标注提供专用布局。特征和轨道能否跨过原点，取决于有效序列的拓扑和显示窗口。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置半径或角度间隙。需要将参考弧段排在同一环上并绘制连接时，见 [`coord_chord()`](coord_chord.html#api-coord_chord)。",
-      "errors": "- 一个面板有零条或多条有效参考。\n\n- 没有环状来源却将倒序端点解释为跨原点。\n\n- 使用不适用的线性布局项或原生 free 分面。",
+      "details": "单条有效序列时，`coord_circular()` 默认将原点置于 12 点钟方向，提供质粒双圈骨架以及圈内/圈外注释空间；当有效拓扑为环状时，特征与轨带可跨原点衔接。启用 `rings = \"groups\"` 或 `rings = \"sequences\"` 时，序列按组或逐条分配到同心环，由 [`layout_ring()`](layout_ring.html#api-layout_ring) 控制各环半径、环距与对齐，并按毫米严格校验相邻环、轨带与注释的物理净空，同时支持跨环连带（`geom_link_ribbon(route = \"radial\")`）。按序列调整半径或角间隔见 [`layout_sequences()`](layout_sequences.html#api-layout_sequences)；若需多条序列共享同一圆环，请使用 [`coord_chord()`](coord_chord.html#api-coord_chord)。",
+      "errors": "- 面板没有有效参考，或在 `rings = \"auto\"` 下传入多条未分配环层的参考。\n- 同心环、轨带与特征总厚度超过目标画布半径导致物理净空不足。\n- 非环状来源出现倒序区间并试图按跨原点解释。\n- 使用不适用的线性布局参数或原生 free 分面。",
       "roles": [],
       "example_setup": "沿 A 的位置刻度绕行一周，最后一个碱基与第一个相邻。一条完整参考就占据整个圆环。"
     },
@@ -1546,7 +1559,7 @@
         }
       ],
       "value": "一个 feature 图层；一条输入实体可以展开为多个几何片段，但保持实体 ID 与来源区间，不修改输入表。",
-      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。在圆形参考上，区间三角和菱形的两侧沿轨道渐收，直至相邻顶点。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。双向三角在区间两端各有一个尖端。用 [`shape_spec()`](#api-shape_spec) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_spec(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。短区间保留所选形状。箭头的端部若放不进可见区间，默认的 `short_span = \"shrink\"` 会缩短端部。若只想标出中点，可显式使用 `geom_feature(shape = \"point\")`，也可以用 `scale_shape_manual()` 把某一类别映射到 `\"point\"`。来源表和导出的位置都保留原区间的两个端点。\n\n特征图符以所显示首、末残基的中心为端点。若要填满这些残基的完整区间，可使用 `geom_seq_region()` 高亮区域。",
+      "details": "`arrow_block` 为带肩矩形箭身，`arrow_flush` 的头根与箭身等宽，`triangle` 把整个区间画成三角，`arrow` 则以细线主体连接三角箭头。在圆形参考上，区间三角和菱形的两侧沿轨道渐收，直至相邻顶点。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。双向三角在区间两端各有一个尖端。用 [`shape_spec()`](#api-shape_spec) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_spec(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。短区间保留所选形状。箭头的端部若放不进可见区间，默认的 `short_span = \"shrink\"` 会缩短端部。若只想标出中点，可显式使用 `geom_feature(shape = \"point\")`，也可以用 `scale_shape_manual()` 把某一类别映射到 `\"point\"`。来源表和导出的位置都保留原区间的两个端点。\n\n特征图符以所显示首、末残基的中心为端点。若要填满这些残基的完整区间，可使用 `geom_seq_region()` 高亮区域。",
       "errors": "- 未知或矛盾参考、超出未裁剪完整参考的端点、无效分段来源。\n\n- 给某形状提供不适用的高级参数；非法 shape Scale 输出；厚度或头部尺寸非正。\n\n- 需要有向锚点或 unknown_strand=\"error\" 时缺少方向。",
       "roles": [
         "必需参考身份；默认使用同名规范列。",
@@ -1627,7 +1640,7 @@
         }
       ],
       "value": "一个 feature 图层；一条输入实体可以展开为多个几何片段，但保持实体 ID 与来源区间，不修改输入表。",
-      "details": "`arrow` 带肩，`arrow_flush` 的头根与箭身等宽，`arrow_triangle` 把整个区间画成三角。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。双向三角在区间两端各有一个尖端。用 [`shape_spec()`](#api-shape_spec) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_spec(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。",
+      "details": "`arrow_block` 为带肩矩形箭身，`arrow_flush` 的头根与箭身等宽，`triangle` 把整个区间画成三角，`arrow` 则以细线主体连接三角箭头。在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。双向三角在区间两端各有一个尖端。用 [`shape_spec()`](#api-shape_spec) 设置尺寸和短区间绘制规则。短头箭头可写成 `shape_spec(\"arrow\", head_length = 1)`。图例用直线样段示意同一份几何规格。",
       "errors": "- 未知或矛盾参考、超出未裁剪完整参考的端点、无效分段来源。\n\n- 给某形状提供不适用的高级参数；非法 shape Scale 输出；厚度或头部尺寸非正。\n\n- 需要有向锚点或 unknown_strand=\"error\" 时缺少方向。",
       "roles": [
         "必需参考身份；默认使用同名规范列。",
@@ -1708,7 +1721,7 @@
         }
       ],
       "value": "一个 feature 图层；一条输入实体可以展开为多个几何片段，但保持实体 ID 与来源区间，不修改输入表。",
-      "details": "此快捷入口支持 geom_feature() 的区间预设。默认的 arrow_arc 沿参考路径绘制细方向线。",
+      "details": "此快捷入口支持 geom_feature() 的区间预设。默认的 `arrow` 预设沿参考路径绘制带三角箭头的细方向线。",
       "errors": "- 未知或矛盾参考、超出未裁剪完整参考的端点、无效分段来源。\n\n- 给某形状提供不适用的高级参数；非法 shape Scale 输出；厚度或头部尺寸非正。\n\n- 需要有向锚点或 unknown_strand=\"error\" 时缺少方向。",
       "roles": [
         "必需参考身份；默认使用同名规范列。",
@@ -1995,7 +2008,7 @@
       "intro": "用原型组合轮廓，或调整具名分型的部件，供固定图层或形状标度使用。",
       "value": "供 `shape` 或 `scale_shape_manual()` 使用的形状规格。",
       "details": "### 特征形状分型 {#feature-shape-presets}\n\n`shape_spec()` 从两端平齐的块开始。用 `body_shape`、`head_shape` 和 `tail_shape` 组合轮廓，也可指定分型名称，直接使用该分型的三个部件。头尾随链向排列，`none` 表示没有该部件。\n\n{{feature-preset-table}}\n\n用 `shape_spec(\"prototype\")` 从平端块开始。用 `body_shape`、`head_shape` 和 `tail_shape` 组合轮廓。具名分型固定轮廓，可以调整现有部件的尺寸和颜色。可见区间决定总长，主体填满两端之间的空间。方向性图形根据链方向确定头尾。图例用示意样段呈现同一份轮廓。\n\n`arrow` 有带肩的三角头。 在单序列圆图中，带肩箭头的默认头长为箭身厚度的 1.4 倍，头宽为 1.6 倍。短区间限制箭头长度，显式指定的头部尺寸优先。 `arrow_flush` 的头根与主体等宽。 `arrow_triangle` 占满整个区间。 `arrow_arc` 将细主体与三角头配对。 `chevron` 将三角头与缺口尾配对。 `capped_line` 由细主体和两个端帽组成。原型中使用 `body_shape = \"line\"`、`head_shape = \"cap\"` 和 `tail_shape = \"cap\"` 可得到同一轮廓。\n\n用 `body_shape = \"line\"` 和 `head_shape = \"circle\"` 组合棒棒糖，无主体时选择圆头或菱形头即可组合成圆点或菱形。刻线或切口主体配平端，形成沿法向的短线。主体为块且三角头的宽度与主体相等时，组合得到 `arrow_flush` 的等宽轮廓。\n\n同一份平端块规格也能用于位点和切口。它覆盖可见区间，在 `pos` 处画居中的方块，或在每个已知切口边界的对应侧画方块。没有已知边界的切口不画方块。切口图例用一对错开的方块示意。位点和切口图层沿用各自列出的图符。\n\n同一份棒棒糖规格把柄的起点放在可见区间或分段的中点、实际位点 `pos`，或每个已知切口边界。区间的柄连到特征轨道。位点和切口的柄长为图层尺寸的 1.5 倍。圆点和菱形的中心遵循同样的锚点规则。刻线使区间标在可见中点、位点标在 `pos`。\n\n每个部件可设置填色和轮廓色。图层固定或映射的 `fill` 和 `colour` 分别覆盖所有部件的对应通道。显式 `NA` 隐藏对应通道。分色部件共用外轮廓，各段外轮廓可以使用不同颜色。\n\n短区间保留所选形状。箭头的端部若放不进可见区间，默认的 `short_span = \"shrink\"` 会缩短端部。若只想标出中点，可显式使用 `geom_feature(shape = \"point\")`，也可以用 `scale_shape_manual()` 把某一类别映射到 `\"point\"`。来源表和导出的位置都保留原区间的两个端点。",
-      "errors": "未知名称、在分型上指定拓扑、设置不存在的部件，或提供不兼容及非正尺寸，都会报错。",
+      "errors": "未知预设名称、将预设的 body/head/tail 拓扑改为不同形状、为不存在的部件传参，以及不兼容或非正尺寸均会报错。",
       "arguments": [
         {
           "format": "单个字符值",
@@ -8346,41 +8359,76 @@
   },
   "families": {
     "ggchord": "开始绘图",
-    "ggchord_data": "组织参考与观测数据表",
+    "aes": "把数据映射到视觉属性",
     "layer_id": "图层标识与标签锚定",
+    "facet_null": "分面",
+    "render_policy": "渲染策略控制",
     "coord_chord": "弦图",
-    "coord_circular": "单序列圆图",
     "coord_collinear": "共线序列图",
-    "coord_spokes": "径向共线图",
+    "coord_spokes": "辐条共线性坐标系",
     "coord_sankey": "桑基序列图",
+    "coord_circular": "单环与多环环形坐标系",
     "coord_dotplot": "序列点阵图",
     "coord_grid": "比对网格坐标",
-    "facet_null": "分面",
     "layout_sequences": "序列顺序、方向与窗口",
+    "layout_pair": "配置双链配对的显示顺序与间距",
+    "layout_ring": "配置多环圆图的单环半径、净距与角度",
     "layout_dotplot": "点图的查询轴与目标轴",
+    "layout_grid": "排列字符网格",
+    "layout_annotations": "视图内的注释布局",
     "geom_seq": "序列骨架",
-    "geom_seq_label": "序列标签",
     "geom_seq_break": "序列断点标记",
-    "geom_feature": "特征、位点与切口",
+    "geom_residue": "骨架上的残基",
+    "geom_feature": "区间特征、基因、引物与区域图层",
+    "geom_site": "位点与酶切边界图层",
     "shape_spec": "特征形状规格",
-    "geom_feature_label": "特征、位点与切口标签",
+    "geom_link_ribbon": "区间连接带",
     "geom_link_line": "点到点连接",
-    "geom_link_ribbon": "源区间之间的连带",
     "geom_dotplot_segment": "点图比对区间",
     "geom_dotplot_point": "点图匹配位置",
-    "geom_residue": "骨架上的残基",
     "geom_grid": "比对字符网格",
-    "geom_track": "数值轨道图层",
+    "geom_consensus": "比对共识行",
+    "geom_logo": "序列 Logo",
     "annotation_seq_scalebar": "序列比例尺",
+    "annotation_seq_ends": "标注序列端部延长线与极性标签",
+    "geom_seq_label": "序列标签",
+    "geom_feature_label": "特征、基因、引物与通用标签图层",
+    "geom_site_label": "位点与酶切标签图层",
     "label_fixed": "标签布局",
-    "position_offset": "特征、位点与连接端点的摆放",
+    "position_offset": "固定、数据驱动与跟随位置偏移",
+    "position_lanes": "自动、分组与手动分道排布",
+    "position_lanes_strand": "按链向、转录本与读码框分道",
+    "position_spread": "位点疏散与连接端点偏移",
     "stat_coverage": "区间覆盖统计",
+    "stat_link_bundle": "连接归并与密度统计",
+    "layout_track": "配置轨带布局",
+    "geom_track": "轨带总入口与点/线/路径/阶梯序列",
+    "geom_track_col": "轨带柱状、计数条、面积、瓦片与区间几何",
     "scale_for": "为指定图层或轨带设定标度",
-    "scale_colour_sequence": "序列、特征与一致性标度",
-    "scale_fill_residue": "残基填色标度",
+    "scales_ggchord": "启用传统 ggchord 配色",
+    "scale_seq_continuous": "序列位置标度",
+    "scale_seq_discrete": "设置离散序列列标度",
     "guide_seq_axis": "序列轴与轨道轴",
+    "scale_colour_sequence": "序列颜色与填充标度",
+    "scale_fill_strand": "链向填充与颜色标度",
+    "scale_fill_feature_type": "特征类型填充与颜色标度",
+    "scale_fill_identity_pct": "比对一致性百分比填充与颜色标度",
+    "scale_fill_signal": "定量信号填充与颜色标度",
+    "scale_fill_residue": "残基字符填充与颜色标度",
+    "scale_colour_ggchord": "通用 ggchord 与质粒颜色/填充标度",
+    "pal_ggchord": "类别、比对一致性、信号与残基色板",
     "theme_ggchord": "绘图主题",
+    "ggchord_fusion": "组合图与局部放大",
+    "layout_fusion": "Fusion 面板布局",
+    "fusion_magnify_auto": "按源区间放大",
+    "read_fasta_lengths": "FASTA 长度与比对序列",
+    "read_genbank": "注释与特征关系文件",
+    "read_vcf": "变异文件",
+    "read_blast": "序列比对文件",
+    "read_bed": "基因组区间与信号文件",
+    "ggchord_data": "组织参考与观测数据表",
     "as_ggchord_seq": "输入表转换",
+    "as_ggchord_grid": "将普通序列展开为字符格",
     "alignment_cells": "逐格展开比对",
     "validate_ggchord_data": "数据校验与清理",
     "filter_ggchord_links": "连接筛选与聚合",
@@ -8390,39 +8438,15 @@
     "find_common_features": "常见特征识别",
     "build_ggchord_cds": "编码序列与翻译",
     "project_ggchord_features": "特征与连接的坐标投影",
-    "read_fasta_lengths": "FASTA 长度与比对序列",
-    "read_bed": "基因组区间与信号文件",
-    "read_blast": "序列比对文件",
-    "read_genbank": "注释与特征关系文件",
-    "read_vcf": "变异文件",
-    "ggchord_fusion": "组合图与局部放大",
-    "layout_fusion": "Fusion 面板布局",
-    "register_ggchord_alignment": "比对注册与位置查询",
-    "view_ggchord": "绘图尺寸与预览",
-    "export_ggchord_layout": "布局导出与检查",
-    "layout_track": "配置轨带布局",
-    "scale_seq_continuous": "序列位置标度",
-    "track_limits": "定量轨带数值范围",
-    "scales_ggchord": "启用传统 ggchord 配色",
-    "pal_ggchord": "类别、比对一致性、信号与残基色板",
-    "scale_colour_ggchord": "类别、比对一致性与信号的线色和填色标度",
-    "fusion_magnify_auto": "按源区间放大",
-    "layout_annotations": "视图内的注释布局",
-    "geom_consensus": "比对共识行",
-    "aes": "把数据映射到视觉属性",
-    "layout_grid": "排列字符网格",
-    "geom_logo": "序列 Logo",
-    "as_ggchord_grid": "将普通序列展开为字符格",
     "alignment_frequencies": "统计逐列标准残基频率",
     "alignment_statistics": "汇总比对的列或行",
     "alignment_differences": "比较比对中的差异",
     "sequence_statistics": "汇总普通序列组成",
     "find_kmer_matches": "查找全部精确短词起点对",
-    "scale_seq_discrete": "设置离散序列列标度",
-    "scale_colour_residue": "按残基字母设置描边或文字色",
-    "annotation_seq_ends": "标注序列端部延长线与极性标签",
-    "layout_pair": "配置双链配对的显示顺序与间距",
-    "layout_ring": "配置多环圆图的单环半径、净距与角度"
+    "export_ggchord_layout": "布局导出、测量与诊断",
+    "map_ggchord_position": "来源与比对位置反查",
+    "track_limits": "定量轨带数值范围",
+    "view_ggchord": "目标尺寸静态预览"
   },
   "articles": {
     "annotation_seq_ends": {
@@ -8446,9 +8470,9 @@
       "value": "返回编码坐标模型，或带源映射残基的翻译结果。"
     },
     "export_ggchord_layout": {
-      "intro": "可导出图的数据和排版结果，按指定尺寸测量一次供多次查询，或诊断实绘效果。用 `map_ggchord_position()` 可定位某个源残基在图上的位置。\n\n一个标记出现在意料之外的位置时，先找它的来源行，再看它在哪一步换了位置。针对已测量的布局查询，可以在同一画布尺寸下做比较。",
-      "details": "`source` 返回输入记录，已有的来源成员可在 `provenance` 中查到。`mapped` 返回数据角色和美学映射的结果，`statistic` 返回统计结果，`position` 记录本体与标签的排版结果，也保留未能放置的可选标签。`geometry` 返回目标尺寸下绘制的几何组成。各图层、各阶段的可用状态见 `stage_status`。支持位置记录的图层可以返回状态可用的空表。没有位置记录这一概念的图层在该阶段返回 `not_applicable`。\n\n`measurement$status` 说明使用的设备，`geometry$metrics` 记录各面板的几何度量状态与收敛情况。`measure_ggchord_layout()` 按一组输入、尺寸和设备完成一次测量。可将结果传给其余三个查询函数，共用已求得的数据、统计和几何。输入、尺寸、设备或字体设置改变后，应从原图重新测量。\n\n位置查询为每个显示副本返回一个 `instance_id`。把它原样传给 `instance` 即可选中该副本，包括换行字符图中的某一行。查询 Fusion 时用 `panel` 指定叶视图，查询 Dotplot 时用 `axis` 指定轴。",
-      "value": "各入口分别返回含逐层阶段状态和来源的导出对象、坐标对应表、诊断报告，或可由其余三个函数复用的测量结果。"
+      "intro": "导出完整解析布局表（`export_ggchord_layout()`）、按目标物理尺寸一次测量并复用（`measure_ggchord_layout()`），或核查排布与净空诊断（`diagnose_ggchord()`）。",
+      "details": "三个函数共享完全一致的渲染布局引擎，确保同尺寸下的测量结果与最终 `ggsave()` 输出一致。使用导出坐标前应检查 `stage_status` 与诊断标记。",
+      "value": "结构化布局导出对象、可复用测量快照或诊断摘要表。"
     },
     "facet_null": {
       "intro": "用 ggplot2 原生分面把观测拆成多个面板。\n\n多份样本如果要画相同的图层，可以按样本列或分组列把记录分到小面板。读懂第一格之后，其他格里的图形也按同一套规则阅读。",
@@ -8491,7 +8515,7 @@
       }
     },
     "geom_feature": {
-      "intro": "用 `geom_feature()` 绘制序列注释。`geom_gene()`、`geom_primer()`、`geom_seq_region()`、`geom_site()` 和 `geom_cuts()` 提供各自的默认样式。\n\n基因占据一段范围，切口可以落在一个边界上。先判断自己的记录是一个区间还是一个位置，再选图层，就能知道表里要准备哪些坐标。",
+      "intro": "使用 `geom_feature()` 绘制区间注释，或使用预设快捷入口 `geom_gene()`（默认 `arrow_flush`）、`geom_primer()`（默认 `arrow`）与 `geom_seq_region()`（默认半透明 `block`）。单点位点与酶切边界请见 `geom_site()` 与 `geom_cuts()`。",
       "arguments": {
         "shape": "可以直接指定形状预设或 [`shape_spec()`](#api-shape_spec) 规格。按类别映射时，省略固定形状，在 `aes(shape = category)` 中映射类别，再用 `scale_shape_manual()` 为各类别指定预设或形状规格。",
         "thickness": "相对于路径法向的物理厚度，默认 2 mm。可用以 mm 计的数值、绝对 grid 单位，或按参考序列或链指定的值。圆图中，此参数控制箭头类形状的箭身厚度。 通过 `geom_site()` 的 `size` 或 `geom_feature()` 的 `thickness` 设置位点图符大小。",
@@ -8500,8 +8524,8 @@
         "...": "附加的固定视觉样式和所选 Stat 的参数。用 [`shape_spec()`](#api-shape_spec) 设置箭头尺寸。",
         "stat": "默认 identity；可选产生规范 feature 区间和实体身份的兼容 Stat，不接受缺少源区间的输出。"
       },
-      "roles": "区间用从 1 开始且包含两端的 `start` 和 `end`，有方向的形状还使用 `strand`。整个闭区间覆盖首末残基的单元边界。Grid 需要区分原始序列位置与比对列号。普通位点标在第 `pos` 个残基的中心。切口边界用切口之前的碱基数表示，0 在第一个碱基之前，1 在第一、第二个碱基之间。用 `cut_top` 和 `cut_bottom` 记录相应链的已知边界。`location = \"auto\"` 可按表中统一声明的 `location_kind` 识别位置类型，例如保留识别区间的切口表。跨图层匹配记录时，使用稳定的 `entity_id`、`feature_id` 或 `site_id`。",
-      "details": "### 特征形状分型 {#feature-shape-presets}\n\n完整分型、部件尺寸与映射见 [shape_spec()](shape_spec.html#feature-shape-presets)。\n\n绘制区间时，`geom_feature()` 和 `geom_seq_region()` 默认用 `block`，`geom_gene()` 用 `arrow_flush`，`geom_primer()` 用 `arrow_arc`。普通位点与切口都默认用 `tick`。切口的短线优先取上链边界，上链边界缺失时取下链边界。\n\n这些区间形状均可用于[共线坐标](coord_collinear.html#api-coord_collinear)和[圆形坐标](coord_circular.html#api-coord_circular)。用 `aes(shape = category)` 和 `scale_shape_manual(values = c(...))` 为各类别指定形状。整层使用同一形状时，直接设置 `shape`。\n\n默认的 `\"tick\"` 在 `cut_top` 处画一条短刻线。上链边界缺失时，它取 `cut_bottom`。设为 `shape = \"cut\"` 可分别标记两条链上已知的边界，上下链的刻线位于骨架两侧。图例中 `\"tick\"` 显示一笔，`\"cut\"` 显示两笔。`block` 在相应侧画方块，`point` 和 `diamond` 位于边界中心，`lollipop` 从边界向外伸出。如果两条链的边界均未知，默认的 `unknown_cut = \"site\"` 让 `\"tick\"` 和 `\"cut\"` 在识别位置 `pos` 画刻线。设为 `unknown_cut = \"error\"` 可要求边界必须已知。其余形状跳过未知边界。\n\n链方向可填 `\"+\"`、`\"-\"`、`\"+/-\"` 或 `\".\"`。一个 `\"+/-\"` 区间可以绘制两个箭头，仍对应同一条源记录。图例用统一大小示意图形。长度、方向和摆放位置以主图为准。[注释标签](geom_feature_label.html#api-geom_feature_label)随显示锚点放置。",
+      "roles": "必需：`seq_id` 以及升序一基闭区间 `start`、`end`。可选：`strand`（`+`、`-`、`+/-`、`.`）、用于标签绑定的 `feature_id`/`entity_id`，以及网格视图中的 `coord_space`（`\"source\"` 或 `\"column\"`）。",
+      "details": "### 特征形状分型 {#feature-shape-presets}\n\n完整分型、部件尺寸与映射见 [shape_spec()](shape_spec.html#feature-shape-presets)。\n\n绘制区间时，`geom_feature()` 和 `geom_seq_region()` 默认用 `block`，`geom_gene()` 用 `arrow_flush`，`geom_primer()` 用 `arrow`。普通位点与切口都默认用 `tick`。切口的短线优先取上链边界，上链边界缺失时取下链边界。\n\n这些区间形状均可用于[共线坐标](coord_collinear.html#api-coord_collinear)和[圆形坐标](coord_circular.html#api-coord_circular)。用 `aes(shape = category)` 和 `scale_shape_manual(values = c(...))` 为各类别指定形状。整层使用同一形状时，直接设置 `shape`。\n\n默认的 `\"tick\"` 在 `cut_top` 处画一条短刻线。上链边界缺失时，它取 `cut_bottom`。设为 `shape = \"cut\"` 可分别标记两条链上已知的边界，上下链的刻线位于骨架两侧。图例中 `\"tick\"` 显示一笔，`\"cut\"` 显示两笔。`block` 在相应侧画方块，`point` 和 `diamond` 位于边界中心，`lollipop` 从边界向外伸出。如果两条链的边界均未知，默认的 `unknown_cut = \"site\"` 让 `\"tick\"` 和 `\"cut\"` 在识别位置 `pos` 画刻线。设为 `unknown_cut = \"error\"` 可要求边界必须已知。其余形状跳过未知边界。\n\n链方向可填 `\"+\"`、`\"-\"`、`\"+/-\"` 或 `\".\"`。一个 `\"+/-\"` 区间可以绘制两个箭头，仍对应同一条源记录。图例用统一大小示意图形。长度、方向和摆放位置以主图为准。[注释标签](geom_feature_label.html#api-geom_feature_label)随显示锚点放置。",
       "example_intro": "先看区间、单个位点及切口两条链的边界。形状示例再用共线图、圆图和图例，对照自定义轮廓、具名分型，以及同一种块形在三类位置上的表现。",
       "examples": {
         "geom_feature": {
@@ -8519,19 +8543,11 @@
         "geom_seq_region": {
           "title": "突出一个区间",
           "description": "先画出 25 至 60 的区间，再添加骨架。"
-        },
-        "geom_site": {
-          "title": "标记序列位点",
-          "description": "用刻线标记位点。"
-        },
-        "geom_cuts": {
-          "title": "对照残基和切口坐标",
-          "description": "在五碱基参考上，色带覆盖前两个碱基，圆点标在第一个碱基中心，两条切口线分别标在它的前后边界。"
         }
       }
     },
     "geom_feature_label": {
-      "intro": "用 `geom_feature_label()` 标记区间、位点或切口。基因、引物及位点快捷入口各自选择相应的目标类型。每个入口都可以采用固定或避让文字排版。\n\n任选一个名称，沿引线找回对应的特征。有了稳定的特征 ID，即使相邻文字为避让而移动，也能找到原来的标记。",
+      "intro": "将文本标签绑定到已排布的区间特征（`geom_feature_label()`）、基因（`geom_gene_label()`）、引物（`geom_primer_label()`）或任意具名图层（`geom_labels()`）。位点与切口标签见 `geom_site_label()` 与 `geom_cuts_label()`。",
       "arguments": {
         "data": "绑定目标后，省略 `data` 即使用目标层完成统计后的实体。子集表可按序列及实体 ID，或按来源文件与原始行匹配。显式绑定到具名目标的回调函数接收该目标的实体表。",
         "stat": "兼容的 ggplot2 Stat 或其名称，默认 `\"identity\"`。绑定时标签层须使用恒等 Stat，实体取自目标层的统计结果。",
@@ -8559,43 +8575,6 @@
         "geom_primer_label": {
           "title": "标注引物的 3′ 端",
           "description": "跟随引物层，默认以方向所指的头部为锚点。"
-        },
-        "geom_site_label": {
-          "title": "标注一个位点和一个切口边界",
-          "description": "普通位点名称跟随相应的标记。另一个标签从自己的数据行读取 64 号边界，并用引线连到骨架。"
-        }
-      }
-    },
-    "geom_link_ribbon": {
-      "intro": "用 `geom_link_ribbon()` 连接两个源区间。用 `stat_link_bundle()` 汇总邻近的区间连接，或用 `stat_link_density()` 为连接计算双轴密度。两个统计入口都会用连带绘制结果。连接两个源位置时，见 [`geom_link_line()`](geom_link_line.html#api-geom_link_line)。\n\n第一幅示例图用 A 和 B 作为两条序列的名称。匹配表 `link` 给出 A 上的查询区间（20–45）和 B 上的目标区间（10–35）。连带的两条边在各自的参考序列上标出该区间的起止位置。",
-      "arguments": {
-        "mapping": "用 `aes()` 指定映射，局部映射优先于对应的继承映射。要显示计算值，汇总可映射 `after_stat(n_members)`，密度可映射 `after_stat(density)`。",
-        "data": "连接关系表，或接收图级数据的回调。提供查询端及目标端的 1 基闭区间端点。",
-        "position": "默认 `\"identity\"`。在序列路径上可用 [position_offset_ends()](position_offset_ends.html) 沿两端各自的法向独立偏移。",
-        "stat": "`geom_link_ribbon()` 的显式参数。默认 `\"identity\"` 使用输入记录。选用 `\"link_bundle\"` 或 `\"link_density\"`，可采用与快捷入口相同的统计。",
-        "geom": "两个统计快捷入口均支持其默认值 `\"link_ribbon\"`。",
-        "bins": "设置汇总和密度统计的双端网格。可为两轴指定同一个正分箱数，或传入按 `q` 和 `s` 命名的向量。默认 80。",
-        "...": "具名视觉样式、路径控制项与几何参数。调用 `geom_link_ribbon(stat = ...)` 时，也可在这里传递所选统计的参数。",
-        "na.rm": "默认 `FALSE`。在支持的情况下用 `TRUE` 静默省略缺失端点或权重的记录。参考、单位或坐标非法时会报错。",
-        "show.legend": "默认 `NA`。用逻辑值或具名逻辑向量控制图例键。",
-        "inherit.aes": "默认 `TRUE`。继承图级映射，并在图层数据中求值。",
-        "coord_space": "在 Grid 中，`\"source\"` 使用原始序列位置，`\"column\"` 使用原始列号。跨行连接默认使用 `\"source\"`。序列路径和 Fusion 使用 `NULL`。"
-      },
-      "roles": "区间连接提供 `seq_id`、`start`、`end`、`seq_id2`、`start2` 和 `end2`。需要方向证据时，在输入表中提供 `strand` 和 `strand2`，或在 `direction` 或 `relative_strand` 列给出相对方向。不要用 `aes()` 改写方向证据。普通连带可映射 `fill`、`colour`、`alpha`、`linewidth` 和 `linetype`，端点填色使用 `fill_mode = \"endpoint\"`。统计支持 `weight`（非负，每条记录默认为 1）和 `group`。",
-      "details": "等价的汇总调用为 `stat_link_bundle(bins = 20)` 与 `geom_link_ribbon(stat = \"link_bundle\", bins = 20)`。汇总按两端中点所在分箱、方向、参考对和分组形成连带，绘制包围区间并保留来源成员。密度统计以分箱总权重除以双轴分箱面积，还可按每个参考对的最大值归一化。原始密度表示中点聚集程度。两种统计都提供可用于映射的计算列。\n\n单个 Grid 面板内的连带须连接两条不同的行。`seq_id` 和 `seq_id2` 标识来源序列。同一来源对应多行时，使用 `row_id` 和 `row_id2` 选择目标行。连带两端各延伸至区间首末单元格的外缘，中间的比对空位计入宽度。两个完整区间必须各自占据连续的列，且处于同一换行块。支持倒序显示。使用恒等 Stat 和 Position，并选择直线或曲线。相邻且有连带的行会预留绘图空间，端点间距由 `gap` 控制。\n\n在 Fusion 中将连带加到组合上，Grid 面板须登记原始位置。完整源区间须对应同一换行块内的一条显示行。连带在单元格朝向另一面板的边缘接合，中间空位仍计入宽度。\n\n| 视图 | 点连接 | 区间连带 |\n| --- | --- | --- |\n| 弦图和共线性图 | 曲线、直线或共享走廊 | 曲线、直线或共享走廊。共线性图同一行的两个区间使用曲线。 |\n| 径向辐条和桑基图 | 曲线或直线 | 曲线或直线 |\n| 字符网格 | 跨行用直线或曲线，行内用弧线。端点须位于同一换行块。 | 同一换行块内的两条行之间可绘制连带，默认使用来源位置；使用原始列号时指定 `space = \"column\"`。 |\n| Fusion | 将直线或曲线加到组合上，两端各解析到唯一的面板或实例 | 将直线或曲线加到组合上，两端各对应可见的源区间 |\n| 点阵图 | 用 [geom_dotplot_point()](geom_dotplot_point.html) 在两个坐标轴上标出一对坐标。 | 用 [geom_dotplot_segment()](geom_dotplot_segment.html) 在两个坐标轴上展示一对比对区间。 |",
-      "example_intro": "先看不同视图中的原始区间，再对照统计示例中的汇总成员数与区间连接密度。",
-      "examples": {
-        "geom_link_ribbon": {
-          "title": "绘制原始区间关系",
-          "description": "连续序列路径、Grid 跨行和 Fusion 跨面板连带都沿用同一组双端闭区间字段。"
-        },
-        "stat_link_bundle": {
-          "title": "按双端分箱汇总连接",
-          "description": "指定分箱数和最少成员数，再映射计算出的成员数。"
-        },
-        "stat_link_density": {
-          "title": "映射区间连接密度",
-          "description": "按参考对归一化，用计算出的密度映射填色。"
         }
       }
     },
@@ -8651,7 +8630,7 @@
       }
     },
     "geom_track": {
-      "intro": "在轨道上绘制对应源位置的测量值或区间。用 `geom_track()` 按名称选择几何，也可使用点、折线、路径、阶梯、数值柱、计数柱、面积、矩形块和全带区间的快捷入口。\n\n读信号要回答两件事：沿序列在哪里测量，以及数值有多大。用点、线或柱可以呈现同一批数值，但读者注意到的变化会有所不同。",
+      "intro": "定量轨带总入口 `geom_track()`，以及点/线/路径/阶梯系列快捷图层（`geom_track_point()`、`geom_track_line()`、`geom_track_path()`、`geom_track_step()`）。柱状、计数条、面积、瓦片与满带区间见 `geom_track_col()`。",
       "arguments": {
         "mapping": "在 `aes()` 中将源位置映射到 `x`，按几何需要将测量值映射到 `y`。起始阶段表达式读取该层原始列，`.data` 指向该表，`.env` 指向映射的定义环境。即使输入有零行，仍须具备被引用的列。计数等统计结果用 `after_stat()` 映射。占满轨带的区间提供 `start` 和 `end`。",
         "data": "轨道表，或接收图级数据的回调。按所选几何与统计提供位置、观测值或端点。",
@@ -8686,26 +8665,6 @@
         "geom_track_step": {
           "title": "绘制阶梯变化",
           "description": "用水平与竖直线段连接数值。"
-        },
-        "geom_track_col": {
-          "title": "绘制给定数值高度",
-          "description": "用输入中的测量值作为柱高。"
-        },
-        "geom_track_bar": {
-          "title": "统计观测次数",
-          "description": "只映射源位置，并使用计算出的次数作为柱高。"
-        },
-        "geom_track_area": {
-          "title": "填充轨道面积",
-          "description": "填充测量折线与基线之间的区域。"
-        },
-        "geom_track_tile": {
-          "title": "在轨道坐标处绘制矩形块",
-          "description": "用测量值控制每个矩形块的竖直位置和填色。"
-        },
-        "geom_track_interval": {
-          "title": "高亮全带区间",
-          "description": "用填色标示源区间，填满轨带高度。"
         }
       }
     },
@@ -8766,9 +8725,9 @@
       }
     },
     "position_offset": {
-      "intro": "按本体语义选择定位策略，再让标签绑定定位结果。\n\n两个基因可以在序列上重叠，同时在图中分道绘制。选分道方式前，先决定读者应该从道位看出链向、类别，还是只需要能分清两个箭头。",
-      "details": "距离接受毫米数值或绝对 grid 单位。用按序列命名的向量，或用含 `default`、`sequence`、`instance` 的列表设置参考和显示实例。实例值优先。局部正负侧随参考路径定义。\n\n用 `position_unit` 共同放置多个部件，用 `position_category` 指定类别带，用 `position_lane` 指定从 1 开始的硬固定车道，用 `position_priority` 控制分配顺序，用 `position_offset` 声明带符号的法向位移，用 `position_frame` 指定读框。这些映射由相容 Position 读取，独立于视觉标度和统计分组。\n\n例如，`position_offset(list(default = 1, sequence = c(A = 2), instance = c(A_copy = 3)))` 给显示实例 `A_copy` 指定 3 毫米，给序列 A 的其他实例指定 2 毫米，其余使用 1 毫米。所填序列和实例名须已存在于图中。质粒视图通过 [`layout_annotations(preset = \"circular_inside\")`](layout_annotations.html#api-layout_annotations) 将普通区间与基因默认放在圈内。要将某层本体放到圈外，使用 `position_lanes()`。只需移动文字时，设置标签布局即可。",
-      "value": "返回相容图层可用的物理定位策略。"
+      "intro": "按毫米固定值或数据映射设置法向偏移（`position_offset()`），或让图层紧随另一个具名图层的最终净空位置（`position_follow()`）。",
+      "details": "偏移量为垂直于局部序列路径的有符号毫米距离（`positive` / `negative` 侧）。`position_offset()` 支持标量、按序列/链向命名的向量或美学映射的 `position_offset`；`position_follow()` 则基于目标具名图层的已解析位置向外或向内紧邻排布，无需重复计算通道。",
+      "value": "适用于特征、位点或切口图层的 ggchord Position 对象。"
     },
     "primer_catalog": {
       "intro": "查阅引物定义，或在参考序列中搜索结合位置。\n\n目录条目说明是哪条引物，结合记录还说明它在某条参考上匹配到哪里。要在图上标位置，需要后面这项信息。",
@@ -8800,20 +8759,15 @@
       "details": "GenBank 与 GFF3 提供参考注释。注释特征之间的连接可用关系读取器，蛋白或特征签名可用签名读取器。参考 ID 和可选依赖按各格式的参数说明设置。",
       "value": "返回注释行，或含特征、参考或关系的数据集合。"
     },
-    "register_ggchord_alignment": {
-      "intro": "为字符图登记来源，或直接在字符表中查询坐标。\n\n一个字母既有比对列号，也有来源位置，换行显示后还落在某个格子里。登记比对后才能在这几种位置之间换算。",
-      "details": "空位占用比对列，没有对应的来源位置。`ggchord(alignment)` 自动登记两套坐标。要给普通 ggplot 登记，可先用 `alignment_cells(alignment)` 作为底表绘图，再把图与比对对象交给 `register_ggchord_alignment()`。",
-      "value": "返回已登记的图或坐标对应表。"
-    },
     "scale_colour_ggchord": {
-      "intro": "用 ggplot2 原生标度应用 ggchord 预设配色。\n\n先决定颜色用来区分类别，还是表示测量值。读参考名称图例是在找“哪条序列”，读一致性图例则是在看“有多相似”。",
-      "details": "按 `aes()` 中映射的通道选择标度。对分类数据，`scale_colour_ggchord()` 控制线条和轮廓，`scale_fill_ggchord()` 控制内部填色。对质粒特征类型，`scale_fill_plasmid()` 提供对应的特征填色。\n\n对数值数据，`scale_colour_identity_pct()` 按一致性百分比为两个位置之间的连接线着色。在信号轨道中，`scale_fill_signal()` 把测量值映射到填色，`scale_colour_signal()` 把它映射到颜色。",
-      "value": "返回 ggplot2 标度。"
+      "intro": "应用 ggchord 通用离散/连续配色标度（`scale_colour_ggchord()`、`scale_fill_ggchord()`）或质粒特征专用填充标度（`scale_fill_plasmid()`）。",
+      "details": "可直接作为原生 ggplot2 标度添加，或在多图层需要独立填色域时配合 `scale_for()` 局部绑定。",
+      "value": "ggplot2 颜色或填充标度。"
     },
     "scale_colour_sequence": {
-      "intro": "为参考标识、链方向、特征类型或比对一致性应用配色。\n\n在图例里选一个参考名，再找图上同色的标记。要让这种读法跨图层成立，每层都应按同一个参考标识映射颜色。",
-      "details": "`scale_colour_sequence()` 将参考标识映射到颜色。填充标度将链方向和特征类型作为分类映射，将比对一致性百分比作为连续量映射。先在 `aes()` 中声明数据映射，再添加对应标度。\n\n使用 `scale_fill_feature_type()` 时，已知类型使用质粒色板，其他类型按名称获得稳定配色，预设类型查询时忽略大小写，图例保留原始拼写。如果文件已为各特征指定颜色，将颜色列映射到 `fill` 并添加 `scale_fill_identity()`。一致性百分比用 `scale_fill_identity_pct()`，默认阶梯色条的分界是 0、50、80、90、95 和 100。\n\n直接添加标度可在图层之间共享映射。用 `scale_for()` 包装，可为指定图层独立训练。不同特征名可能得到相同的颜色。",
-      "value": "返回相应数据角色的 ggplot2 标度。"
+      "intro": "将离散 `seq_id` 映射到一致的序列轮廓色（`scale_colour_sequence()`）或填充色（`scale_fill_sequence()`）。",
+      "details": "两者均调用 `pal_sequence()`，确保同一 `seq_id` 的骨架、连接与注释在跨面板和图例中保持色彩一致。",
+      "value": "ggplot2 连续、分段或离散颜色/填充标度。"
     },
     "shape_spec": {
       "intro": "使用 `shape_spec()` 描述区间、位点、切口与序列的复合轮廓，并用 `shape_part()` 定义单部件样式。",
@@ -8838,10 +8792,70 @@
       "details": "用 `validate_ggchord_data()` 检查一张表或一个数据集合，用 `validate_ggchord_hierarchy()` 检查基因组与 contig 的归属，用 `clean_ggchord_data()` 执行显式选择的清理操作。\n\n连接表筛选或排序后，用 `data_report(x, sections = \"lineage\")$lineage` 查看当前各行的来源成员。截取子表时保留 `source_members` 列。查询 `\"changes\"` 可查看操作记录中的输入行变更。",
       "value": "返回验证报告、清理后的对象，或已有对象的报告。"
     },
-    "view_ggchord": {
-      "intro": "按输出尺寸预览图形，并控制允许的渲染调整。\n\n大画布上放得下的名称，缩到期刊栏宽后可能与邻居相挤。先按最终宽高预览，再决定改排字还是改输出尺寸。",
-      "details": "`view_ggchord()` 按设备或预览尺寸测量图形，用 `render_policy()` 设置该尺寸下允许调整的布局项。复核最终出图时沿用同一物理尺寸。",
-      "value": "返回预览和测量结果，或渲染策略声明。"
+    "geom_site": {
+      "intro": "使用 `geom_site()` 绘制单残基位点记号，使用 `geom_cuts()` 绘制分链碱基间酶切边界记号。",
+      "details": "`geom_site()` 锚定在一基残基 `pos` 的中心；`geom_cuts()` 锚定在 `0..length` 的碱基间边界（`cut_top` / `cut_bottom`，双链配对视图中为 `boundary` / `boundary2`）。两者默认均采用 `shape = \"tick\"`，并兼容 `shape_spec()` 的位点/切口预设（`block`、`circle`、`diamond`、`lollipop`、`arrow`、`tick`）。缺少切口边界时，`unknown_cut = \"site\"` 回退到 `pos`，`unknown_cut = \"error\"` 则直接报错。",
+      "value": "绘制位点或碱基间切口注释的 ggplot2 图层。"
+    },
+    "geom_site_label": {
+      "intro": "为单点位点（`geom_site_label()`）与酶切边界（`geom_cuts_label()`）绑定带可选引线的文本标签。",
+      "details": "将 `layer` 指向具名的 `geom_site()` 或 `geom_cuts()` 图层即可继承解析后的最终锚点，也可传入显式的 `pos` 或切口行。通过 `label_fixed()`（毫米固定偏移）或 `label_repel()`（带引线的防碰撞排布）控制文字落位。",
+      "value": "绘制位点或酶切标签的 ggplot2 图层。"
+    },
+    "position_lanes": {
+      "intro": "将重叠区间自动排入互不重叠的通道（`position_lanes()`）、按离散分组排道（`position_lanes_group()`），或按显式整数道号排布（`position_lanes_manual()`）。",
+      "details": "分道排布仅以毫米分开碰撞的特征图形，保持来源 `start`/`end` 坐标不变。支持按毫米设置 `side`、`base_offset`、`lane_gap` 与 `clearance`；标签层通过 `layer = ...` 绑定到该图层即可继承最终道位。",
+      "value": "ggchord 分道排布 Position 对象。"
+    },
+    "position_lanes_strand": {
+      "intro": "直接按生物链向（`position_lanes_strand()`）、转录本标识（`position_lanes_transcript()`）或读码框（`position_lanes_frame()`）分配特征通道。",
+      "details": "`position_lanes_strand()` 将正负链特征分置骨架两侧或独立通道，是多序列视图中基因层的默认策略；`position_lanes_transcript()` 让同一转录本的外显子/内含子保持在同一道内；`position_lanes_frame()` 按读码框分离编码区间。",
+      "value": "按生物属性分道的 ggchord Position 对象。"
+    },
+    "position_spread": {
+      "intro": "疏散密集的位点/切口记号（`position_spread()`），或将连接带/连线的两端锚点从骨架偏移留出净空（`position_offset_ends()`）。",
+      "details": "`position_spread()` 在不改动记录坐标的前提下缓解拥挤酶切或位点记号的重叠；`position_offset_ends()` 以毫米分别偏移 `geom_link_ribbon()` 或 `geom_link_line()` 的第一端（`offset`）与第二端（`offset2`），避免压住骨架或基因轨。",
+      "value": "适用于位点/切口（`position_spread()`）或连接层（`position_offset_ends()`）的 Position 对象。"
+    },
+    "stat_link_bundle": {
+      "intro": "在图层内直接汇总密集的成对区间连接：归并邻近匹配（`stat_link_bundle()`）或计算两端连接密度（`stat_link_density()`）。",
+      "details": "两个统计层均读取标准区间连接，并向 `after_stat()` 暴露汇总计算变量（如 `n_links`、`link_density` 与汇总一致性）。不会静默丢弃原始证据；若需在绘图前显式生成归并数据表，请调用 `bundle_ggchord_links()`。",
+      "value": "执行连接归并或密度统计变换的 ggplot2 图层。"
+    },
+    "geom_track_col": {
+      "intro": "绘制柱状、计数、面积、热图瓦片与区间高亮轨带：已知高度柱（`geom_track_col()`）、计数条（`geom_track_bar()`）、填充面积（`geom_track_area()`）、热图瓦片（`geom_track_tile()`）以及满带区间（`geom_track_interval()`）。",
+      "details": "五个快捷图层共用轨带坐标契约：显式映射 `seq_id`、`x`（`geom_track_interval()` 映射 `start`/`end`）以及数值高度 `y`。`geom_track_col()`、`geom_track_bar()` 与 `geom_track_area()` 支持 `baseline`（非零基线须配合 `position = \"identity\"`）。用 `scale_for(..., tracks = ...)` 绑定轨带 Y 标度，用 `track_limits()` 查询拟合值域。",
+      "value": "绘制柱状、计数条、面积、瓦片或满带区间的 ggplot2 轨带图层。"
+    },
+    "scale_fill_strand": {
+      "intro": "将生物链向（`+`、`-`、`+/-`、`.`）映射到语义填充色（`scale_fill_strand()`）或轮廓色（`scale_colour_strand()`）。",
+      "details": "基于 `pal_strand()` 构建，保留标准链向顺序，并清晰区分未知链向（`.`）与有向链。",
+      "value": "ggplot2 连续、分段或离散颜色/填充标度。"
+    },
+    "scale_fill_feature_type": {
+      "intro": "将基因组特征类别（如 `CDS`、`promoter`、`terminator`、`origin` 等）映射到填充色（`scale_fill_feature_type()`）或轮廓色（`scale_colour_feature_type()`）。",
+      "details": "基于 `pal_feature_type()` 构建，为常见序列注释类型提供稳定且色盲友好的配色。",
+      "value": "ggplot2 连续、分段或离散颜色/填充标度。"
+    },
+    "scale_fill_identity_pct": {
+      "intro": "将成对比对一致性百分比（0–100 标度）映射到填充色（`scale_fill_identity_pct()`）或线条/轮廓色（`scale_colour_identity_pct()`）。",
+      "details": "支持分段模式（`mode = \"binned\"`，基于 `pal_identity_pct_binned()`）与连续模式（`mode = \"continuous\"`，基于 `pal_identity_pct_continuous()`）。输入应为 0–100 百分数，而非 0–1 小数。",
+      "value": "ggplot2 连续、分段或离散颜色/填充标度。"
+    },
+    "scale_fill_signal": {
+      "intro": "将连续定量轨带测量值映射到感知均匀的填充色（`scale_fill_signal()`）或轮廓色（`scale_colour_signal()`）。",
+      "details": "基于 `pal_signal()` 构建，适用于热图瓦片、密度轨带、GC 含量及连续覆盖度强度。",
+      "value": "ggplot2 连续、分段或离散颜色/填充标度。"
+    },
+    "scale_fill_residue": {
+      "intro": "将核苷酸或氨基酸残基字符映射到填充色（`scale_fill_residue()`）或文字/轮廓色（`scale_colour_residue()`）。",
+      "details": "基于 `pal_residue()`，内置 DNA、RNA 与氨基酸配色方案，并显式处理空位（`-`）与简并 IUPAC 字母。",
+      "value": "ggplot2 连续、分段或离散颜色/填充标度。"
+    },
+    "map_ggchord_position": {
+      "intro": "在来源序列坐标与显示坐标之间互查（`map_ggchord_position()`）、查询折行比对单元格（`map_alignment_position()`），或注册比对对象以供来源感知查询（`register_ggchord_alignment()`）。",
+      "details": "`map_ggchord_position()` 将 `(seq_id, pos)`（可选 `instance_id` / `panel_path`）解析为显示 `x`/`y` 坐标，并在遇到空位、裁切窗口或歧义时明确报告 `status` 与 `reason`；`map_alignment_position()` 则在比对列号、折行显示块与一基来源残基位置之间准确换算。",
+      "value": "带状态诊断的坐标映射表，或已注册比对信息的绘图对象。"
     }
   }
 }

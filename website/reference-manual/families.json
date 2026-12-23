@@ -2,19 +2,24 @@
   "ggchord": [
     "ggchord"
   ],
-  "ggchord_data": [
-    "ggchord_data"
+  "aes": [
+    "aes"
   ],
   "layer_id": [
     "layer_id",
     "auto_id",
     "auto_layer"
   ],
+  "facet_null": [
+    "facet_null",
+    "facet_wrap",
+    "facet_grid"
+  ],
+  "render_policy": [
+    "render_policy"
+  ],
   "coord_chord": [
     "coord_chord"
-  ],
-  "coord_circular": [
-    "coord_circular"
   ],
   "coord_collinear": [
     "coord_collinear"
@@ -25,42 +30,54 @@
   "coord_sankey": [
     "coord_sankey"
   ],
+  "coord_circular": [
+    "coord_circular"
+  ],
   "coord_dotplot": [
     "coord_dotplot"
   ],
   "coord_grid": [
     "coord_grid"
   ],
-  "facet_null": [
-    "facet_null",
-    "facet_wrap",
-    "facet_grid"
-  ],
   "layout_sequences": [
     "layout_sequences",
     "suggest_sequence_layout",
     "seq_groups"
   ],
+  "layout_pair": [
+    "layout_pair"
+  ],
+  "layout_ring": [
+    "layout_ring"
+  ],
   "layout_dotplot": [
     "layout_dotplot"
+  ],
+  "layout_grid": [
+    "layout_grid"
+  ],
+  "layout_annotations": [
+    "layout_annotations"
   ],
   "geom_seq": [
     "geom_seq",
     "geom_seq_arrow"
   ],
-  "geom_seq_label": [
-    "geom_seq_label",
-    "geom_seq_label_circle_center",
-    "geom_seq_group_label"
-  ],
   "geom_seq_break": [
     "geom_seq_break"
+  ],
+  "geom_residue": [
+    "geom_residue",
+    "geom_residue_text",
+    "geom_residue_tile"
   ],
   "geom_feature": [
     "geom_feature",
     "geom_gene",
     "geom_primer",
-    "geom_seq_region",
+    "geom_seq_region"
+  ],
+  "geom_site": [
     "geom_site",
     "geom_cuts"
   ],
@@ -68,21 +85,11 @@
     "shape_spec",
     "shape_part"
   ],
-  "geom_feature_label": [
-    "geom_feature_label",
-    "geom_gene_label",
-    "geom_primer_label",
-    "geom_site_label",
-    "geom_cuts_label",
-    "geom_labels"
+  "geom_link_ribbon": [
+    "geom_link_ribbon"
   ],
   "geom_link_line": [
     "geom_link_line"
-  ],
-  "geom_link_ribbon": [
-    "geom_link_ribbon",
-    "stat_link_bundle",
-    "stat_link_density"
   ],
   "geom_dotplot_segment": [
     "geom_dotplot_segment"
@@ -90,28 +97,37 @@
   "geom_dotplot_point": [
     "geom_dotplot_point"
   ],
-  "geom_residue": [
-    "geom_residue",
-    "geom_residue_text",
-    "geom_residue_tile"
-  ],
   "geom_grid": [
     "geom_grid"
   ],
-  "geom_track": [
-    "geom_track",
-    "geom_track_point",
-    "geom_track_line",
-    "geom_track_path",
-    "geom_track_step",
-    "geom_track_col",
-    "geom_track_bar",
-    "geom_track_area",
-    "geom_track_tile",
-    "geom_track_interval"
+  "geom_consensus": [
+    "geom_consensus"
+  ],
+  "geom_logo": [
+    "geom_logo"
   ],
   "annotation_seq_scalebar": [
     "annotation_seq_scalebar"
+  ],
+  "annotation_seq_ends": [
+    "annotation_seq_ends",
+    "annotation_seq_end_line",
+    "annotation_seq_end_label"
+  ],
+  "geom_seq_label": [
+    "geom_seq_label",
+    "geom_seq_label_circle_center",
+    "geom_seq_group_label"
+  ],
+  "geom_feature_label": [
+    "geom_feature_label",
+    "geom_gene_label",
+    "geom_primer_label",
+    "geom_labels"
+  ],
+  "geom_site_label": [
+    "geom_site_label",
+    "geom_cuts_label"
   ],
   "label_fixed": [
     "label_fixed",
@@ -119,36 +135,101 @@
   ],
   "position_offset": [
     "position_offset",
+    "position_follow"
+  ],
+  "position_lanes": [
     "position_lanes",
     "position_lanes_group",
-    "position_lanes_manual",
-    "position_follow",
+    "position_lanes_manual"
+  ],
+  "position_lanes_strand": [
     "position_lanes_strand",
     "position_lanes_transcript",
-    "position_lanes_frame",
+    "position_lanes_frame"
+  ],
+  "position_spread": [
     "position_spread",
     "position_offset_ends"
   ],
   "stat_coverage": [
     "stat_coverage"
   ],
+  "stat_link_bundle": [
+    "stat_link_bundle",
+    "stat_link_density"
+  ],
+  "layout_track": [
+    "layout_track",
+    "add_track"
+  ],
+  "geom_track": [
+    "geom_track",
+    "geom_track_point",
+    "geom_track_line",
+    "geom_track_path",
+    "geom_track_step"
+  ],
+  "geom_track_col": [
+    "geom_track_col",
+    "geom_track_bar",
+    "geom_track_area",
+    "geom_track_tile",
+    "geom_track_interval"
+  ],
   "scale_for": [
     "scale_for"
   ],
-  "scale_colour_sequence": [
-    "scale_colour_sequence",
-    "scale_fill_strand",
-    "scale_fill_feature_type",
-    "scale_fill_identity_pct",
-    "scale_fill_sequence",
-    "scale_colour_strand",
-    "scale_colour_feature_type"
+  "scales_ggchord": [
+    "scales_ggchord"
   ],
-  "scale_fill_residue": [
-    "scale_fill_residue"
+  "scale_seq_continuous": [
+    "scale_seq_continuous"
+  ],
+  "scale_seq_discrete": [
+    "scale_seq_discrete"
   ],
   "guide_seq_axis": [
     "guide_seq_axis"
+  ],
+  "scale_colour_sequence": [
+    "scale_colour_sequence",
+    "scale_fill_sequence"
+  ],
+  "scale_fill_strand": [
+    "scale_fill_strand",
+    "scale_colour_strand"
+  ],
+  "scale_fill_feature_type": [
+    "scale_fill_feature_type",
+    "scale_colour_feature_type"
+  ],
+  "scale_fill_identity_pct": [
+    "scale_fill_identity_pct",
+    "scale_colour_identity_pct"
+  ],
+  "scale_fill_signal": [
+    "scale_fill_signal",
+    "scale_colour_signal"
+  ],
+  "scale_fill_residue": [
+    "scale_fill_residue",
+    "scale_colour_residue"
+  ],
+  "scale_colour_ggchord": [
+    "scale_colour_ggchord",
+    "scale_fill_ggchord",
+    "scale_fill_plasmid"
+  ],
+  "pal_ggchord": [
+    "pal_ggchord",
+    "pal_sequence",
+    "pal_strand",
+    "pal_feature_type",
+    "pal_plasmid",
+    "pal_identity_pct_binned",
+    "pal_identity_pct_continuous",
+    "pal_signal",
+    "pal_residue"
   ],
   "theme_ggchord": [
     "theme_ggchord",
@@ -157,12 +238,55 @@
     "theme_ggchord_publication",
     "theme_ggchord_plasmid"
   ],
+  "ggchord_fusion": [
+    "ggchord_fusion"
+  ],
+  "layout_fusion": [
+    "layout_fusion",
+    "layout_fusion_grid"
+  ],
+  "fusion_magnify_auto": [
+    "fusion_magnify_auto",
+    "fusion_magnify_manual"
+  ],
+  "read_fasta_lengths": [
+    "read_fasta_lengths",
+    "read_aligned_fasta"
+  ],
+  "read_genbank": [
+    "read_genbank",
+    "read_gff3",
+    "read_feature_relations",
+    "read_signature_matches"
+  ],
+  "read_vcf": [
+    "read_vcf"
+  ],
+  "read_blast": [
+    "read_blast",
+    "read_paf",
+    "read_chain",
+    "read_delta",
+    "read_maf"
+  ],
+  "read_bed": [
+    "read_bed",
+    "read_bedpe",
+    "read_bedgraph",
+    "read_bigwig"
+  ],
+  "ggchord_data": [
+    "ggchord_data"
+  ],
   "as_ggchord_seq": [
     "as_ggchord_seq",
     "as_ggchord_feature",
     "as_ggchord_link",
     "as_ggchord_alignment",
     "as_ggchord_residues"
+  ],
+  "as_ggchord_grid": [
+    "as_ggchord_grid"
   ],
   "alignment_cells": [
     "alignment_cells"
@@ -205,107 +329,6 @@
     "project_ggchord_features",
     "project_ggchord_links"
   ],
-  "read_fasta_lengths": [
-    "read_fasta_lengths",
-    "read_aligned_fasta"
-  ],
-  "read_bed": [
-    "read_bed",
-    "read_bedpe",
-    "read_bedgraph",
-    "read_bigwig"
-  ],
-  "read_blast": [
-    "read_blast",
-    "read_paf",
-    "read_chain",
-    "read_delta",
-    "read_maf"
-  ],
-  "read_genbank": [
-    "read_genbank",
-    "read_gff3",
-    "read_feature_relations",
-    "read_signature_matches"
-  ],
-  "read_vcf": [
-    "read_vcf"
-  ],
-  "ggchord_fusion": [
-    "ggchord_fusion"
-  ],
-  "layout_fusion": [
-    "layout_fusion",
-    "layout_fusion_grid"
-  ],
-  "register_ggchord_alignment": [
-    "register_ggchord_alignment",
-    "map_alignment_position"
-  ],
-  "view_ggchord": [
-    "view_ggchord",
-    "render_policy"
-  ],
-  "export_ggchord_layout": [
-    "export_ggchord_layout",
-    "map_ggchord_position",
-    "diagnose_ggchord",
-    "measure_ggchord_layout"
-  ],
-  "layout_track": [
-    "layout_track",
-    "add_track"
-  ],
-  "scale_seq_continuous": [
-    "scale_seq_continuous"
-  ],
-  "track_limits": [
-    "track_limits"
-  ],
-  "scales_ggchord": [
-    "scales_ggchord"
-  ],
-  "pal_ggchord": [
-    "pal_ggchord",
-    "pal_sequence",
-    "pal_strand",
-    "pal_feature_type",
-    "pal_plasmid",
-    "pal_identity_pct_binned",
-    "pal_identity_pct_continuous",
-    "pal_signal",
-    "pal_residue"
-  ],
-  "scale_colour_ggchord": [
-    "scale_colour_ggchord",
-    "scale_fill_ggchord",
-    "scale_fill_plasmid",
-    "scale_colour_identity_pct",
-    "scale_fill_signal",
-    "scale_colour_signal"
-  ],
-  "fusion_magnify_auto": [
-    "fusion_magnify_auto",
-    "fusion_magnify_manual"
-  ],
-  "layout_annotations": [
-    "layout_annotations"
-  ],
-  "geom_consensus": [
-    "geom_consensus"
-  ],
-  "aes": [
-    "aes"
-  ],
-  "layout_grid": [
-    "layout_grid"
-  ],
-  "geom_logo": [
-    "geom_logo"
-  ],
-  "as_ggchord_grid": [
-    "as_ggchord_grid"
-  ],
   "alignment_frequencies": [
     "alignment_frequencies"
   ],
@@ -321,21 +344,20 @@
   "find_kmer_matches": [
     "find_kmer_matches"
   ],
-  "scale_seq_discrete": [
-    "scale_seq_discrete"
+  "export_ggchord_layout": [
+    "export_ggchord_layout",
+    "measure_ggchord_layout",
+    "diagnose_ggchord"
   ],
-  "scale_colour_residue": [
-    "scale_colour_residue"
+  "map_ggchord_position": [
+    "map_ggchord_position",
+    "map_alignment_position",
+    "register_ggchord_alignment"
   ],
-  "annotation_seq_ends": [
-    "annotation_seq_ends",
-    "annotation_seq_end_line",
-    "annotation_seq_end_label"
+  "track_limits": [
+    "track_limits"
   ],
-  "layout_pair": [
-    "layout_pair"
-  ],
-  "layout_ring": [
-    "layout_ring"
+  "view_ggchord": [
+    "view_ggchord"
   ]
 }

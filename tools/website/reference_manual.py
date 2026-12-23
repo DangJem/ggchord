@@ -845,6 +845,13 @@ def reference_index(structure, locale, lang, owners):
         return f'<section class="reference-group">{body}</section>'
 
     contents = ''.join(index_group(key, group) for key, group in structure['groups'].items())
+    nav_label = '快速跳转到功能分架' if lang == 'zh' else 'Jump to reference shelf'
+    chips = ''.join(
+        f'<a class="reference-group-chip" href="#family-{key}">'
+        f'{html.escape(groups[key]["title"])} <span class="reference-group-count">{len(group["topics"])}</span></a>'
+        for key, group in structure['groups'].items()
+    )
+    jump_nav = f'<nav class="reference-group-nav" aria-label="{nav_label}">{chips}</nav>'
     field = ('<div class="reference-filter" hidden><label for="reference-filter">'
              f'{titles["filter"]}</label><input id="reference-filter" type="search" autocomplete="off">'
              '<output id="reference-filter-count" aria-live="polite"></output></div>')
@@ -852,7 +859,7 @@ def reference_index(structure, locale, lang, owners):
         f'<li>{link("https://ggplot2.tidyverse.org/reference/" + href, name)}</li>'
         for name, href in UPSTREAM) + '</ul>'
     body = (f'<p class="lead">{html.escape(locale["description"])}</p>' +
-            field + contents + section('upstream', titles['upstream'], upstream))
+            field + jump_nav + contents + section('upstream', titles['upstream'], upstream))
     return dict(slug='reference/index', title=titles['reference'], body=body)
 
 

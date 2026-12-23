@@ -593,17 +593,21 @@ main pre span.co{color:#506466}
   text-decoration-thickness:.12em;
   text-underline-offset:.28em;
 }
-.reference-filter{margin:1rem 0 2rem}
+.reference-filter{margin:1rem 0 1rem}
 .reference-filter label{display:block;font-weight:600;margin-bottom:.35rem}
 .reference-filter input{box-sizing:border-box;width:min(100%,30rem);padding:.45rem .65rem;color:inherit;background:var(--bs-body-bg);border:1px solid var(--bs-border-color);border-radius:.25rem}
 .reference-filter output{display:block;margin-top:.35rem}
-.reference-group{margin-block:2.25rem;container-type:inline-size}
-.reference-group dl{margin-top:.85rem}
-.reference-section{margin-block:1rem 1.4rem}
-.reference-section-label{margin:0;padding-top:.55rem;border-top:1px solid var(--color-rule);font-weight:700;color:var(--text-strong)}
-.reference-section dl{margin-top:.25rem}
+.reference-group-nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:.25rem 0 1.75rem;padding:.75rem;border:1px solid var(--color-rule);border-radius:8px;background:var(--surface-soft)}
+.reference-group-chip{display:inline-flex;align-items:center;gap:.38rem;padding:.24rem .62rem;border:1px solid var(--color-rule);border-radius:999px;background:var(--bs-body-bg);color:var(--text-strong);font-size:.82rem;font-weight:600;text-decoration:none;transition:border-color .15s,background .15s}
+.reference-group-chip:hover{border-color:var(--color-brand);background:var(--nav-reference-tint);text-decoration:none}
+.reference-group-count{display:inline-block;padding:0 .38rem;border-radius:999px;background:var(--surface-soft);color:var(--text-muted);font-size:.74rem;font-variant-numeric:tabular-nums}
+.reference-group{margin-block:1.9rem;container-type:inline-size}
+.reference-group dl{margin-top:.65rem}
+.reference-section{margin-block:.85rem 1.2rem}
+.reference-section-label{margin:0;padding-top:.5rem;border-top:1px solid var(--color-rule);font-weight:700;color:var(--text-strong)}
+.reference-section dl{margin-top:.2rem}
 .reference-rail-section > span{display:block;margin:.5rem 0 .1rem;color:var(--text-muted);font-weight:650;font-size:.86em}
-.reference-index-row{display:grid;grid-template-columns:minmax(10em,2fr) minmax(0,3fr);gap:.3rem 1rem;padding-block:.35rem}
+.reference-index-row{display:grid;grid-template-columns:minmax(10em,2fr) minmax(0,3fr);gap:.25rem 1rem;padding-block:.28rem}
 .reference-index-row[hidden]{display:none}
 .reference-index-row dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .7rem;margin:0}
 .reference-index-row dd > a{white-space:nowrap}
