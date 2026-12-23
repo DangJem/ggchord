@@ -46,23 +46,24 @@ genes <- data.frame(
 
 windows <- data.frame(seq_id = "A", start = 1, end = 500, window_id = "w1")
 
-ggchord(data = seqs) +
-  geom_seq() + geom_gene(data = genes) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_seq() +
+  geom_gene(aes(seq_id, start, end, strand), data = genes) +
   layout_sequences(
-    order = c("B", "A"), orientation = c(A = 1, B = -1),
-    row_gap = 8, align = "center"
+    order = c("B", "A"), orientation = c(A = 1, B = -1)
   ) +
-  coord_collinear()
+  coord_collinear(row_gap = 8, align = "center")
 
 w <- data.frame(instance_id = c("A_left", "A_right"),
                 seq_id = "A", start = c(1, 501), end = c(500, 1000),
                 row_id = "A_split")
-ggchord(data = one_seq) + geom_seq() +
-  layout_sequences(windows = w, segment_gap = 3) + coord_collinear()
-
-ggchord(seqs) +
+ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(data = genes) +
-  layout_sequences(curvature = c(A = 0.6, B = -0.4)) +
-  coord_collinear()
+  layout_sequences(windows = w) +
+  coord_collinear(segment_gap = 3)
+
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_seq() +
+  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  coord_collinear(curvature = c(A = 0.6, B = -0.4))
 }

@@ -47,6 +47,12 @@ links <- data.frame(
 
 suggestion <- suggest_sequence_layout(seqs, links, weight = "count")
 suggestion$evidence
-ggchord(data = seqs) + geom_seq() + geom_link_ribbon(data = links) +
-  do.call(layout_sequences, suggestion$layout) + coord_collinear()
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_seq() +
+  geom_link_ribbon(
+    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
+    data = links
+  ) +
+  do.call(layout_sequences, suggestion$layout) +
+  coord_collinear()
 }

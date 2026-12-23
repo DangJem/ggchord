@@ -75,8 +75,12 @@ links <- data.frame(
   identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-ggchord(data = seqs) + geom_seq() +
-  stat_link_bundle(data = links, bins = c(q = 20, s = 20),
-    min_bundle = 2, aes(fill = after_stat(n_members))) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
+  stat_link_bundle(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        fill = after_stat(n_members)),
+    data = links, bins = c(q = 20, s = 20), min_bundle = 2
+  ) +
   scale_fill_viridis_c(name = "Members") + coord_chord()
 }

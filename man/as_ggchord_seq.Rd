@@ -51,5 +51,5 @@ lengths. Observation endpoints cannot establish a full sequence length.
 raw <- data.frame(chrom = c("A", "B"), size = c(1000, 800))
 ref <- as_ggchord_seq(raw, columns = c(seq_id = "chrom", length = "size"),
                        seq_unit = "bp")
-ggchord(ref) + geom_seq()
+ggchord(ref, aes(seq_id = seq_id, length = length)) + geom_seq()
 }

@@ -41,7 +41,7 @@ seqs <- data.frame(
 signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 
-loci <- data.frame(seq_id="A", start=50, end=500, locus_id="A_local")
-local_signal <- focus_ggchord_track(signal, seqs, loci, type="point")
+loci <- data.frame(seq_id = "A", start = 50, end = 500, locus_id = "A_local")
+local_signal <- focus_ggchord_track(signal, seqs, loci, kind = "point")
 data_report(local_signal)$lineage
 }

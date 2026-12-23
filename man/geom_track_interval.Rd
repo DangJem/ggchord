@@ -75,9 +75,9 @@ states <- genes[c("seq_id", "start", "end", "type")]
 
 gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
 
-ggchord(seqs) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_track_interval(aes(fill = type), data = states) +
+  geom_track_interval(aes(seq_id = seq_id, start = start, end = end, fill = type), data = states) +
   scale_fill_manual(values = gene_colours) +
   coord_collinear()
 }

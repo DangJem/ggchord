@@ -190,8 +190,10 @@ ggchord_diagnostic_text <- function(data, coordinate, panel, context, parse = FA
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' p_basic <- ggchord(seqs) + geom_seq() +
-#'   geom_gene(data = genes) + coord_collinear()
+#' p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   coord_collinear()
 #'
 #' diagnose_ggchord(p_basic, width = 8, height = 4, device = "pdf")
 diagnose_ggchord <- function(plot, width = NULL, height = NULL, units = "in",

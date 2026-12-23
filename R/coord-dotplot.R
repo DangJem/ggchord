@@ -23,8 +23,12 @@
 #'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' ggchord(data = seqs) +
-#'   geom_dotplot_segment(data = links, aes(colour = identity_pct)) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_dotplot_segment(
+#'     aes(seq_id, start, end, seq_id2, start2, end2,
+#'         strand = strand, strand2 = strand2, colour = identity_pct),
+#'     data = links
+#'   ) +
 #'   layout_dotplot(x_order = "A", y_order = "B") +
 #'   coord_dotplot(ratio = 1)
 coord_dotplot <- function(ratio = 1, xlim = NULL, ylim = NULL,
@@ -250,8 +254,8 @@ ggchord_prepare_dotplot <- function(plot) {
     layer$ggchord_resolved_input <- inputs$alignment
     geometry <- layout$alignment[[layer$ggchord_layer_id]]
     drawing <- inputs$alignment[geometry$source_row, , drop = FALSE]
-    roles <- intersect(layer$ggchord_role_aes, names(inputs$source))
-    drawing[roles] <- inputs$source[geometry$source_row, roles, drop = FALSE]
+    restore <- names(inputs$source)
+    drawing[restore] <- inputs$source[geometry$source_row, restore, drop = FALSE]
     mapping <- ggchord_effective_mapping(layer)
     # Keep user columns (including x, y or source_row) visible to visual
     # mappings. Only the geom's position aesthetics use projected data.

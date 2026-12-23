@@ -62,16 +62,27 @@ links <- data.frame(
 
 gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
 
-ggchord(data = seqs) + geom_seq() +
-  geom_gene(data = genes, aes(fill = type), id = "genes") +
-  geom_link_ribbon(data = links, aes(fill = identity_pct), id = "matches") +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_seq() +
+  geom_gene(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type),
+    data = genes, id = "genes"
+  ) +
+  geom_link_ribbon(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2, fill = identity_pct),
+    data = links, id = "matches"
+  ) +
   scale_for(scale_fill_manual(values = gene_colours, name = "Type"), layers = "genes") +
   scale_for(scale_fill_gradient(limits = c(0, 100), name = "Identity (\%)"),
     layers = "matches") +
   coord_chord()
 
-ggchord(seqs) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq(aes(colour = seq_id)) +
   scale_for(scale_colour_viridis_d()) +
-  geom_gene(aes(fill = seq_id), data = genes, alpha = 0.5)
+  geom_gene(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = seq_id),
+    data = genes, alpha = 0.5
+  )
 }

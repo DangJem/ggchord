@@ -71,10 +71,13 @@ links <- data.frame(
   identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-ggchord(data = seqs) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(data = genes) +
-  geom_link_ribbon(data = links) +
-  layout_sequences(orientation = c(A = 1, B = -1), row_gap = 8) +
-  coord_collinear(axis = "x")
+  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  geom_link_ribbon(
+    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
+    data = links
+  ) +
+  layout_sequences(orientation = c(A = 1, B = -1)) +
+  coord_collinear(axis = "x", row_gap = 8)
 }

@@ -59,8 +59,8 @@ genes <- data.frame(
   type = c("CDS", "tRNA", "CDS")
 )
 
-ggchord(seqs) +
-  geom_gene(data = genes, id = "genes") +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_gene(aes(seq_id, start, end, strand), data = genes, id = "genes") +
   geom_feature_label(
     aes(label = label), layer = "genes",
     label_layout = label_fixed(

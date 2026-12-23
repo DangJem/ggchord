@@ -79,10 +79,13 @@ links <- data.frame(
   identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-ggchord(data = seqs) + geom_seq() +
-  stat_link_density(data = links,
-    aes(fill = after_stat(density)), bins = 20,
-    normalization = "pair_max") +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
+  stat_link_density(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        fill = after_stat(density)),
+    data = links, bins = 20, normalization = "pair_max"
+  ) +
   scale_fill_viridis_c(name = "Relative density", limits = c(0, 1)) +
   coord_chord()
 }

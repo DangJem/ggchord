@@ -84,17 +84,22 @@ library(ggplot2)
 site_reference <- data.frame(
   seq_id = "demo", length = 2200L, seq_unit = "bp", topology = "circular"
 )
-site_kinds <- c("tick", "point", "diamond", "block", "lollipop")
+site_kinds <- c("tick", "circle", "diamond", "block", "lollipop")
 position_sites <- data.frame(
   seq_id = "demo",
   pos = c(300L, 700L, 1100L, 1500L, 1900L),
   kind = factor(site_kinds, levels = site_kinds),
   label = c("300", "700", "1100", "1500", "1900")
 )
-site_comparison <- ggchord(site_reference) +
-  geom_seq(geometry = "line", colour = "#89979A", show.legend = FALSE) +
-  geom_site(aes(seq_id, pos, shape = kind), data = position_sites, id = "position_marks", size = 3,
-    colour = "#24474A") +
+site_comparison <- ggchord(
+  site_reference,
+  aes(seq_id = seq_id, length = length, topology = topology)
+) +
+  geom_seq(shape = "line", colour = "#89979A", show.legend = FALSE) +
+  geom_site(
+    aes(seq_id = seq_id, pos = pos, shape = kind),
+    data = position_sites, id = "position_marks", size = 3, colour = "#24474A"
+  ) +
   geom_site_label(aes(label = label), layer = "position_marks",
     label_layout = label_fixed(orientation = "horizontal", offset = 13),
     leader = "none", size = 3.2) +

@@ -35,9 +35,9 @@
 #'   start = c(80, 700), end = c(100, 720),
 #'   strand = c("+", "-"), label = c("Forward", "Reverse")
 #' )
-#' ggchord(one_seq) +
-#'   geom_seq(geometry = "double", thickness = 3) +
-#'   geom_primer(data = primers, thickness = 0.6, id = "primers") +
+#' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq(shape = "double", thickness = 3) +
+#'   geom_primer(aes(seq_id, start, end, strand), data = primers, thickness = 0.6, id = "primers") +
 #'   coord_circular()
 geom_primer <- function(mapping = NULL, data = NULL, stat = "identity",
     position = ggplot2::waiver(), ..., pair_member = NULL, location_type = NULL,

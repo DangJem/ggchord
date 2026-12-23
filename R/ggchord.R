@@ -129,7 +129,8 @@ ggchord <- function(data = NULL, mapping = aes(), ...) {
 #'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' ggchord(seqs) + geom_seq() +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
 #'   layer_id(geom_point(data = data.frame(x = 0, y = 0),
 #'     aes(x, y), inherit.aes = FALSE), "canvas_points")
 layer_id <- function(layer, id) {

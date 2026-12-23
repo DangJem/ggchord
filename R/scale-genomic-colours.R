@@ -17,13 +17,13 @@
 #' @return A ggplot2 scale that can also be used inside [scale_for()].
 #' @export
 #' @examples
-#' ggchord(seq_data_example) +
+#' ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq(aes(colour = seq_id)) +
 #'   scale_colour_sequence(name = "Sequence")
 #'
-#' ggchord(seq_data_example) +
+#' ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq(aes(colour = seq_id)) +
-#'   geom_gene(aes(fill = seq_id), data = gene_data_example)
+#'   geom_gene(aes(seq_id, start, end, strand, fill = seq_id), data = gene_data_example)
 scale_colour_sequence <- function(name = ggplot2::waiver(), ..., aesthetics = "colour") {
 
   scale <- discrete_scale(aesthetics, palette = pal_ggchord, name = name, ...)
@@ -39,8 +39,8 @@ scale_colour_sequence <- function(name = ggplot2::waiver(), ..., aesthetics = "c
 #' @inherit scale_colour_sequence return
 #' @export
 #' @examples
-#' ggchord(seq_data_example) +
-#'   geom_gene(aes(fill = strand), data = gene_data_example) +
+#' ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
+#'   geom_gene(aes(seq_id, start, end, strand, fill = strand), data = gene_data_example) +
 #'   scale_fill_strand(name = "Strand")
 scale_fill_strand <- function(name = ggplot2::waiver(), ..., aesthetics = "fill") {
 
@@ -61,8 +61,8 @@ scale_fill_strand <- function(name = ggplot2::waiver(), ..., aesthetics = "fill"
 #' @export
 #' @examples
 #' features <- transform(gene_data_example, type = "CDS")
-#' ggchord(seq_data_example) +
-#'   geom_gene(aes(fill = type), data = features) +
+#' ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
+#'   geom_gene(aes(seq_id, start, end, strand, fill = type), data = features) +
 #'   scale_fill_feature_type()
 scale_fill_feature_type <- function(name = ggplot2::waiver(), ..., aesthetics = "fill") {
 
@@ -120,8 +120,12 @@ pal_feature_type <- function(types) {
 #' @inherit scale_colour_sequence return
 #' @export
 #' @examples
-#' ggchord(seq_data_example) +
-#'   geom_link_ribbon(aes(fill = identity_pct), data = ribbon_data_example) +
+#' ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2,
+#'         strand = strand, strand2 = strand2, fill = identity_pct),
+#'     data = ribbon_data_example
+#'   ) +
 #'   scale_fill_identity_pct()
 scale_fill_identity_pct <- function(name = "Identity (%)", ..., limits = c(0, 100),
     breaks = c(0, 50, 80, 90, 95, 100), guide = ggplot2::waiver(), binned = TRUE) {

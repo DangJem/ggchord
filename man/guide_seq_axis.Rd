@@ -61,14 +61,14 @@ seqs <- data.frame(
   seq_unit = "bp", topology = "linear"
 )
 
-ggchord(data = seqs) + geom_seq() +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
   scale_seq_continuous(breaks = scales::breaks_width(200),
     guide = guide_seq_axis(sequences = "A", side = "negative",
       gap = grid::unit(1, "mm"), orientation = "horizontal",
       theme = theme(axis.text = element_text(size = 8)))) +
   coord_collinear()
 
-ggchord(seqs) + geom_seq() +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
   scale_seq_continuous(guide = guide_seq_axis(placement = "shared")) +
   coord_collinear()
 }

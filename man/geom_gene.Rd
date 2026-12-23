@@ -91,8 +91,10 @@ gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(aes(seq_id, start, end, strand, fill = type), data = genes,
-    id = "genes", location_type = c("start", "end")) +
+  geom_gene(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = type),
+    data = genes, id = "genes", location_type = c("start", "end")
+  ) +
   scale_fill_manual(values = gene_colours) +
   coord_collinear(fit = "labels")
 }

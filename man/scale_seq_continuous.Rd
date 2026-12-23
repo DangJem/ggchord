@@ -38,7 +38,7 @@ seqs <- data.frame(
   seq_unit = "bp", topology = "linear"
 )
 
-ggchord(data = seqs) + geom_seq() +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
   scale_seq_continuous(
     breaks = scales::breaks_width(200),
     labels = scales::label_number(suffix = " bp")

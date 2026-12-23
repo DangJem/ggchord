@@ -67,20 +67,29 @@ To show aligned letters and gaps in rows, see \code{\link[=geom_grid]{geom_grid(
 }
 \examples{
 ring <- c(R = "ACGTACTGATCGTACGGTACAACGATGACTGA")
-ggchord(data.frame(seq_id = "R", length = nchar(ring))) +
+ggchord(
+  data.frame(seq_id = "R", length = nchar(ring)),
+  aes(seq_id = seq_id, length = length)
+) +
   geom_seq() +
-  geom_residue(data = as_ggchord_residues(ring, "DNA")) +
+  geom_residue(
+    aes(seq_id, pos, letter, alphabet = alphabet),
+    data = as_ggchord_residues(ring, "DNA")
+  ) +
   scale_seq_continuous(guide = "none") +
   coord_circular()
 
 reads <- c(A = "ACGTACTGATCG", B = "GTACAACGATGA", C = "GCTATTCGACTG")
 refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 bases <- as_ggchord_residues(reads, alphabet = "DNA")
-paths <- ggchord(refs) +
+paths <- ggchord(refs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_residue(data = bases) +
+  geom_residue(
+    aes(seq_id, pos, letter, alphabet = alphabet),
+    data = bases
+  ) +
   scale_seq_continuous(guide = "none")
-paths + layout_sequences(angular_gap = 12) + coord_chord()
+paths + coord_chord(angular_gap = 12)
 
 paths + coord_collinear()
 
@@ -89,10 +98,19 @@ paths + coord_spokes()
 pair <- c("A", "B")
 shared <- data.frame(seq_id = "A", start = 3, end = 6,
                     seq_id2 = "B", start2 = 1, end2 = 4)
-ggchord(refs[refs$seq_id \%in\% pair, ]) +
-  geom_link_ribbon(data = shared, fill = "#709AA6", alpha = .55) +
+ggchord(
+  refs[refs$seq_id \%in\% pair, ],
+  aes(seq_id = seq_id, length = length)
+) +
+  geom_link_ribbon(
+    aes(seq_id, start, end, seq_id2, start2, end2),
+    data = shared, fill = "#709AA6", alpha = .55
+  ) +
   geom_seq() +
-  geom_residue(data = bases[bases$seq_id \%in\% pair, ]) +
+  geom_residue(
+    aes(seq_id, pos, letter, alphabet = alphabet),
+    data = bases[bases$seq_id \%in\% pair, ]
+  ) +
   scale_seq_continuous(guide = "none") +
   coord_sankey(axis = "x")
 }

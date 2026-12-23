@@ -29,11 +29,13 @@ seqs <- data.frame(
 signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 
-p1 <- ggchord(data = seqs) +
-  geom_track_line(data = signal, aes(x = pos, y = value)) + coord_collinear()
+p1 <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal) +
+  coord_collinear()
 signal2 <- transform(signal, value = value * 2)
-p2 <- ggchord(data = seqs) +
-  geom_track_line(data = signal2, aes(x = pos, y = value)) + coord_collinear()
+p2 <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal2) +
+  coord_collinear()
 rng <- track_limits(list(first = p1, second = p2))
 p1 + scale_y_continuous(limits = rng$limits[[1]])
 p2 + scale_y_continuous(limits = rng$limits[[1]])

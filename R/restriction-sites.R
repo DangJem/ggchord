@@ -257,10 +257,13 @@ ggchord_normalize_restriction_patterns <- function(patterns) {
 #' @seealso \code{\link{ggchord_data_contract}}
 #' @export
 #' @examples
-#' target <- c(A="ACGGAATTCGTT")
-#' found <- find_restriction_sites(target, enzymes="EcoRI", circular=FALSE)
-#' ref <- as_ggchord_seq(data.frame(seq_id="A", length=nchar(target)), seq_unit="bp")
-#' ggchord(ref) + geom_restriction_site(data=found) + coord_collinear()
+#' target <- c(A = "ACGGAATTCGTT")
+#' found <- find_restriction_sites(target, enzymes = "EcoRI", circular = FALSE)
+#' ref <- as_ggchord_seq(data.frame(seq_id = "A", length = nchar(target)), seq_unit = "bp")
+#' ggchord(ref, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_cuts(aes(seq_id, boundary = cut_top, boundary2 = cut_bottom), data = found) +
+#'   coord_collinear()
 find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
     circular = NULL, database = NULL, methylation = "unknown") {
 

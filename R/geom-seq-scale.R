@@ -49,7 +49,7 @@ ggchord_empty_seq_scale_geometry <- function() data.frame(
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
-#' ggchord(one_seq) +
+#' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   coord_collinear() +
 #'   annotation_seq_scalebar(length = 100, sequence = "A")

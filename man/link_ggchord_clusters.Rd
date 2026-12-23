@@ -82,7 +82,11 @@ genes <- data.frame(
 membership <- data.frame(feature_id=c("g1","g3"), cluster_id="cluster1")
 pairs <- data.frame(seq_id="A", seq_id2="B")
 cluster_links <- link_ggchord_clusters(genes, membership, pairs)
-ggchord(seqs) + geom_link_ribbon(data=cluster_links)
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_link_ribbon(
+    aes(seq_id, start, end, seq_id2, start2, end2),
+    data = cluster_links
+  )
 }
 \seealso{
 \code{\link{ggchord_data_contract}}

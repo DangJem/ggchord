@@ -21,7 +21,7 @@
 #'
 #' one_seq <- seqs[1, , drop = FALSE]
 #'
-#' ggchord(one_seq) +
+#' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_seq_label_circle_center(aes(label = seq_id), size = 5) +
 #'   coord_circular()

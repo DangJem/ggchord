@@ -10,7 +10,8 @@
 #' @export
 #' @examples
 #' library(ggplot2)
-#' p <- ggchord(seq_data_example) + geom_seq(aes(colour = seq_id))
+#' p <- ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq(aes(colour = seq_id))
 #' p + labs(title = "ggplot2 default colours")
 #' p + scales_ggchord() + labs(title = "Traditional ggchord colours")
 scales_ggchord <- function(roles = "auto") {

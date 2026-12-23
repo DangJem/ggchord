@@ -56,9 +56,13 @@ ggchord_import_collection <- function(sequences, features = list(), links = list
 #'
 #' d <- ggchord_data(seqs,
 #'   features = list(genes = genes), links = list(blast = links))
-#' ggchord(d$sequences) + geom_seq() +
-#'   geom_gene(data = d$features$genes) +
-#'   geom_link_ribbon(data = d$links$blast)
+#' ggchord(d$sequences, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(aes(seq_id, start, end, strand), data = d$features$genes) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
+#'     data = d$links$blast
+#'   )
 ggchord_data <- function(sequences, features = list(), links = list(),
                           tracks = list(), alignments = list()) {
 

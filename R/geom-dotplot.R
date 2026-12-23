@@ -33,8 +33,13 @@
 #'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' ggchord(seqs) +
-#'   geom_dotplot_segment(aes(colour = identity_pct), data = links) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_dotplot_segment(
+#'     aes(seq_id = seq_id, start = start, end = end,
+#'         seq_id2 = seq_id2, start2 = start2, end2 = end2,
+#'         strand = strand, strand2 = strand2, colour = identity_pct),
+#'     data = links
+#'   ) +
 #'   layout_dotplot(x_order = "A", y_order = "B") +
 #'   coord_dotplot(ratio = 1) +
 #'   scale_colour_gradient(limits = c(0, 100))
@@ -69,8 +74,11 @@ geom_dotplot_segment <- function(mapping = NULL, data = NULL, stat = "identity",
 #' b <- data.frame(seq_id2 = "B", pos2 = 1:4, letter = c("T", "C", "A", "G"))
 #' matches <- merge(a, b, by = "letter")
 #' seqs <- data.frame(seq_id = c("A", "B"), length = 4)
-#' ggchord(seqs) +
-#'   geom_dotplot_point(aes(colour = letter), data = matches, size = 3) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_dotplot_point(
+#'     aes(seq_id, pos, seq_id2, pos2, colour = letter),
+#'     data = matches, size = 3
+#'   ) +
 #'   layout_dotplot(x_order = "A", y_order = "B") +
 #'   coord_dotplot(expand = TRUE)
 geom_dotplot_point <- function(mapping = NULL, data = NULL, stat = "identity",

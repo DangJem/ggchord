@@ -91,20 +91,26 @@ ggchord_grid_inputs <- function(plot) {
     if (!is.data.frame(data)) ggchord_stop("Grid summaries require a prepared table")
     mapping <- ggchord_character_mapping(layer, plot)
     frequency <- !consensus && "frequency" %in% names(mapping)
-    required <- if (frequency) c("column", "alphabet", "letter", "frequency") else ggchord_alignment_columns
-    ggchord_required_mapping(mapping, required, "Grid summary")
-    data <- ggchord_map_roles(data, mapping, c(required, "alignment_id", "strand", "count", "n_canonical"),
-      "Grid summary")
-    if (frequency) {
-      if (any(!data$column %in% cells$column) || any(!data$alphabet %in% cells$alphabet) ||
-          any(!data[["alignment_id"]] %in% cells[["alignment_id"]]))
-        ggchord_stop("geom_logo(): frequency table conflicts with the declared grid domain")
-    } else if (!is_waiver(layer$data)) {
-      data <- check_cells(data, if (consensus) "geom_consensus()" else "geom_logo()")
+    if (!frequency && is_waiver(layer$data) && !length(layer$ggchord_address)) {
+      data <- cells
+    } else {
+      required <- if (frequency) c("column", "alphabet", "letter", "frequency") else ggchord_alignment_columns
+      ggchord_required_mapping(mapping, required, "Grid summary")
+      data <- ggchord_map_roles(data, mapping, c(required, "alignment_id", "strand", "count", "n_canonical"),
+        "Grid summary")
+      if (frequency) {
+        if (any(!data$column %in% cells$column) || any(!data$alphabet %in% cells$alphabet) ||
+            any(!data[["alignment_id"]] %in% cells[["alignment_id"]]))
+          ggchord_stop("geom_logo(): frequency table conflicts with the declared grid domain")
+      } else if (!is_waiver(layer$data)) {
+        data <- check_cells(data, if (consensus) "geom_consensus()" else "geom_logo()")
+      }
     }
     data <- if (consensus) ggchord_grid_consensus_data(data) else
       ggchord_grid_logo_data(data, layer$grid_logo$method, layer$grid_logo$correction)
-    ggchord_grid_materialized_layer(layer, data)
+    out <- ggchord_grid_materialized_layer(layer, data)
+    out$inherit.aes <- FALSE
+    out
   })
   # A native row scale may supply labels. The layout alone sets their order.
   for (spec in plot$ggchord$position_scales) if (is.null(spec$track)) {

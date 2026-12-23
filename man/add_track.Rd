@@ -59,8 +59,13 @@ Add several track layers to one band
 library(ggplot2)
 seqs <- data.frame(seq_id = "A", length = 100)
 signal <- data.frame(seq_id = "A", pos = c(20, 50), value = c(.2, .7))
-ggchord(seqs) + geom_seq() +
-  add_track(geom_track_col(data = signal), geom_track_line(data = signal),
-            axis_position = "end", axis_sequences = "A", thickness = 8) +
-  scale_y_continuous(limits = c(0, 1)) + coord_collinear()
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_seq() +
+  add_track(
+    geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal),
+    geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal),
+    axis_position = "end", axis_sequences = "A", thickness = 8
+  ) +
+  scale_y_continuous(limits = c(0, 1)) +
+  coord_collinear()
 }

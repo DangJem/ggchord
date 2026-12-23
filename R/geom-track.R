@@ -70,8 +70,9 @@ ggchord_measure_name <- function(measure) {
 #' library(ggplot2)
 #' seqs <- data.frame(seq_id = "A", length = 100)
 #' signal <- data.frame(seq_id = "A", pos = c(20, 50), value = c(.2, .7))
-#' ggchord(seqs) + geom_seq() +
-#'   geom_track_col(data = signal) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal) +
 #'   layout_track(thickness = 10, gap = 2, axis_position = "both",
 #'                axis_sequences = "A") +
 #'   scale_y_continuous(limits = c(0, 1), guide = guide_axis(angle = 0)) +
@@ -79,8 +80,13 @@ ggchord_measure_name <- function(measure) {
 #'
 #' cells <- as_ggchord_grid(c(A = "ACT", B = "ATC"))
 #' scores <- data.frame(column = 1:3, value = c(1, 3, 2))
-#' ggchord(data = cells) + geom_grid() +
-#'   geom_track(aes(x = column, y = value), data = scores, geom = "col") +
+#' ggchord(
+#'   cells,
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet)
+#' ) +
+#'   geom_grid() +
+#'   geom_track(aes(x = column, y = value), data = scores, geom = "col", inherit.aes = FALSE) +
 #'   layout_track(rows = "A", side = "top", thickness = 8) +
 #'   coord_grid()
 layout_track <- function(id = NULL, side = NULL, order = NULL, thickness = NULL, gap = NULL,
@@ -125,10 +131,15 @@ ggchord_track_layout_patch <- function(side, order, thickness, gap,
 #' library(ggplot2)
 #' seqs <- data.frame(seq_id = "A", length = 100)
 #' signal <- data.frame(seq_id = "A", pos = c(20, 50), value = c(.2, .7))
-#' ggchord(seqs) + geom_seq() +
-#'   add_track(geom_track_col(data = signal), geom_track_line(data = signal),
-#'             axis_position = "end", axis_sequences = "A", thickness = 8) +
-#'   scale_y_continuous(limits = c(0, 1)) + coord_collinear()
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   add_track(
+#'     geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal),
+#'     geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal),
+#'     axis_position = "end", axis_sequences = "A", thickness = 8
+#'   ) +
+#'   scale_y_continuous(limits = c(0, 1)) +
+#'   coord_collinear()
 add_track <- function(..., id = auto_id(), side = NULL, order = NULL, thickness = NULL,
     gap = NULL, axis_position = NULL, axis_sequences = NULL, rows = NULL, rings = NULL) {
 
@@ -370,7 +381,8 @@ ggchord_prepare_track_layers <- function(plot, sequences = ggchord_sequence_refe
     inherited <- if (isTRUE(layer$inherit.aes)) ggchord_normalize_mapping(plot$mapping)
     if (any(c("y", "ymin", "ymax") %in% names(inherited)))
       warning("geom_track_interval(): ignored inherited y aesthetics", call. = FALSE)
-    for (name in setdiff(names(inherited), c("x", "y", "ymin", "ymax")))
+    ignored <- setdiff(ggchord_source_roles, layer$ggchord_role_aes)
+    for (name in setdiff(names(inherited), c("x", "y", "ymin", "ymax", ignored)))
       if (!name %in% names(mapping)) mapping[[name]] <- inherited[[name]]
     for (name in intersect(names(layer$aes_params), names(mapping))) mapping[[name]] <- NULL
     layer <- reconstruct_layer(layer, layer$data, mapping = layer$mapping)

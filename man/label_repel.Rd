@@ -93,8 +93,11 @@ genes <- data.frame(
   type = c("CDS", "tRNA", "CDS")
 )
 
-ggchord(one_seq) +
-  geom_feature(data = subset(genes, seq_id == "A"), id = "features") +
+ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
+  geom_feature(
+    aes(seq_id, start, end, strand = strand),
+    data = subset(genes, seq_id == "A"), id = "features"
+  ) +
   geom_feature_label(
     aes(label = label), layer = "features", outside_size = 3.3,
     label_layout = label_repel(

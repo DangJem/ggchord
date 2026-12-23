@@ -70,9 +70,9 @@ seqs <- data.frame(
 signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 
-ggchord(seqs) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_track_line(aes(x = pos, y = value), data = signal) +
+  geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal) +
   scale_y_continuous(name = "Signal") +
   coord_collinear()
 }

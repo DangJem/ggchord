@@ -81,8 +81,11 @@ genes <- data.frame(
   type = c("CDS", "tRNA", "CDS")
 )
 
-ggchord(seqs) +
-  geom_seq_region(data = genes, fill = "#E5B66A", thickness = 4) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_seq_region(
+    aes(seq_id, start, end, strand = strand),
+    data = genes, fill = "#E5B66A", thickness = 4
+  ) +
   geom_seq() +
   coord_collinear()
 }

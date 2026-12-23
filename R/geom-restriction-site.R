@@ -189,17 +189,22 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #' site_reference <- data.frame(
 #'   seq_id = "demo", length = 2200L, seq_unit = "bp", topology = "circular"
 #' )
-#' site_kinds <- c("tick", "point", "diamond", "block", "lollipop")
+#' site_kinds <- c("tick", "circle", "diamond", "block", "lollipop")
 #' position_sites <- data.frame(
 #'   seq_id = "demo",
 #'   pos = c(300L, 700L, 1100L, 1500L, 1900L),
 #'   kind = factor(site_kinds, levels = site_kinds),
 #'   label = c("300", "700", "1100", "1500", "1900")
 #' )
-#' site_comparison <- ggchord(site_reference) +
-#'   geom_seq(geometry = "line", colour = "#89979A", show.legend = FALSE) +
-#'   geom_site(aes(seq_id, pos, shape = kind), data = position_sites, id = "position_marks", size = 3,
-#'     colour = "#24474A") +
+#' site_comparison <- ggchord(
+#'   site_reference,
+#'   aes(seq_id = seq_id, length = length, topology = topology)
+#' ) +
+#'   geom_seq(shape = "line", colour = "#89979A", show.legend = FALSE) +
+#'   geom_site(
+#'     aes(seq_id = seq_id, pos = pos, shape = kind),
+#'     data = position_sites, id = "position_marks", size = 3, colour = "#24474A"
+#'   ) +
 #'   geom_site_label(aes(label = label), layer = "position_marks",
 #'     label_layout = label_fixed(orientation = "horizontal", offset = 13),
 #'     leader = "none", size = 3.2) +
@@ -317,15 +322,15 @@ geom_cuts <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' sites <- data.frame(seq_id = "A", pos = 300, site_id = "s1", label = "Variant 300")
 #'
-#' ggchord(one_seq) +
-#'   geom_site(data = sites, id = "sites") +
+#' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
+#'   geom_site(aes(seq_id, pos), data = sites, id = "sites") +
 #'   geom_site_label(aes(label = label), layer = "sites") +
 #'   coord_circular()
 #'
-#' cuts <- data.frame(seq_id = "A", cut_top = 300L, label = "Cut at 300")
-#' ggchord(one_seq) +
+#' standalone <- data.frame(seq_id = "A", pos = 300L, label = "Site at 300")
+#' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_site_label(aes(label = label), data = cuts, layer = NULL) +
+#'   geom_site_label(aes(seq_id = seq_id, pos = pos, label = label), data = standalone, layer = NULL) +
 #'   coord_circular()
 geom_site_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
     ..., location_type = NULL, layer = auto_layer(), pair_member = NULL, anchor = "auto",

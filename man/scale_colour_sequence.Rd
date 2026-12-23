@@ -34,11 +34,11 @@ their guides are compatible. Each channel keeps its own palette. Use
 channels, for example to set a common title or limits.
 }
 \examples{
-ggchord(seq_data_example) +
+ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
   geom_seq(aes(colour = seq_id)) +
   scale_colour_sequence(name = "Sequence")
 
-ggchord(seq_data_example) +
+ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
   geom_seq(aes(colour = seq_id)) +
-  geom_gene(aes(fill = seq_id), data = gene_data_example)
+  geom_gene(aes(seq_id, start, end, strand, fill = seq_id), data = gene_data_example)
 }

@@ -57,10 +57,12 @@ links <- data.frame(
   identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-ggchord(data = seqs) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(data = genes) +
-  geom_link_ribbon(data = links) +
-  layout_sequences(inner_radius = 0.3) +
-  coord_spokes(start_angle = 90)
+  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  geom_link_ribbon(
+    aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
+    data = links
+  ) +
+  coord_spokes(start_angle = 90, inner_radius = 0.3)
 }

@@ -415,8 +415,12 @@ ggchord_bundle_binned_links <- function(data, grid, min_bundle, input = data) {
 #'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' bundled <- bundle_ggchord_links(links, seqs, bins=c(q=20, s=20), min_bundle=2)
-#' ggchord(seqs) + geom_link_ribbon(data=bundled)
+#' bundled <- bundle_ggchord_links(links, seqs, bins = c(q = 20, s = 20), min_bundle = 2)
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     data = bundled
+#'   )
 bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
                                  weight = NULL, group_by = NULL) {
 
@@ -452,8 +456,12 @@ bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
 #'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' strong <- filter_ggchord_links(links, min_identity_pct=95, drop_self_links=TRUE)
-#' ggchord(seqs) + geom_link_ribbon(data=strong)
+#' strong <- filter_ggchord_links(links, min_identity_pct = 95, drop_self_links = TRUE)
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     data = strong
+#'   )
 #' data_report(strong)
 filter_ggchord_links <- function(data, seq_ids = NULL, min_identity_pct = NULL,
     max_identity_pct = NULL, min_length = NULL, max_evalue = NULL, min_bitscore = NULL,
@@ -608,8 +616,12 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
 #'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' summaries <- merge_ggchord_links(links, max_gap=20, extra_columns="consistent")
-#' ggchord(seqs) + geom_link_ribbon(data=summaries)
+#' summaries <- merge_ggchord_links(links, max_gap = 20, extra_columns = "consistent")
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     data = summaries
+#'   )
 #' data_report(summaries)$lineage
 merge_ggchord_links <- function(data, max_gap = 0, max_identity_diff_pct = NULL,
     group_by = NULL, extra_columns = "consistent", identity_summary = "none") {

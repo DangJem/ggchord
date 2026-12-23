@@ -30,11 +30,11 @@
 #'   instance_id = c("A_left", "A_right"), seq_id = "A",
 #'   start = c(1, 600), end = c(300, 1000), row_id = "A"
 #' )
-#' ggchord(one_seq) +
-#'   layout_sequences(windows = display_windows, segment_gap = 3) +
+#' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
+#'   layout_sequences(windows = display_windows) +
 #'   geom_seq() +
 #'   geom_seq_break(shape = "double_slash", size = c(A = 2, A_right = 4)) +
-#'   coord_collinear()
+#'   coord_collinear(segment_gap = 3)
 geom_seq_break <- function(mapping = NULL, data = NULL, position = "identity", ..., shape = "slash", size = 2, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())

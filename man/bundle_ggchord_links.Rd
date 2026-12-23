@@ -53,6 +53,10 @@ links <- data.frame(
   identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-bundled <- bundle_ggchord_links(links, seqs, bins=c(q=20, s=20), min_bundle=2)
-ggchord(seqs) + geom_link_ribbon(data=bundled)
+bundled <- bundle_ggchord_links(links, seqs, bins = c(q = 20, s = 20), min_bundle = 2)
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_link_ribbon(
+    aes(seq_id, start, end, seq_id2, start2, end2),
+    data = bundled
+  )
 }

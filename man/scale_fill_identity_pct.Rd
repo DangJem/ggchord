@@ -34,7 +34,11 @@ Map percentage identity to a stepped purple-to-yellow fill. The default
 guide displays intervals in proportion to their widths.
 }
 \examples{
-ggchord(seq_data_example) +
-  geom_link_ribbon(aes(fill = identity_pct), data = ribbon_data_example) +
+ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
+  geom_link_ribbon(
+    aes(seq_id, start, end, seq_id2, start2, end2,
+        strand = strand, strand2 = strand2, fill = identity_pct),
+    data = ribbon_data_example
+  ) +
   scale_fill_identity_pct()
 }

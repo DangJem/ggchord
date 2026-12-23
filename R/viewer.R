@@ -16,8 +16,10 @@
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' p_basic <- ggchord(seqs) + geom_seq() +
-#'   geom_gene(data = genes) + coord_collinear()
+#' p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   coord_collinear()
 #'
 #' view_ggchord(p_basic, width = 180, height = 100, units = "mm")
 view_ggchord <- function(plot, width = 8, height = 6, units = "in",

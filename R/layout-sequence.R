@@ -24,25 +24,26 @@
 #'
 #' windows <- data.frame(seq_id = "A", start = 1, end = 500, window_id = "w1")
 #'
-#' ggchord(data = seqs) +
-#'   geom_seq() + geom_gene(data = genes) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
 #'   layout_sequences(
-#'     order = c("B", "A"), orientation = c(A = 1, B = -1),
-#'     row_gap = 8, align = "center"
+#'     order = c("B", "A"), orientation = c(A = 1, B = -1)
 #'   ) +
-#'   coord_collinear()
+#'   coord_collinear(row_gap = 8, align = "center")
 #'
 #' w <- data.frame(instance_id = c("A_left", "A_right"),
 #'                 seq_id = "A", start = c(1, 501), end = c(500, 1000),
 #'                 row_id = "A_split")
-#' ggchord(data = one_seq) + geom_seq() +
-#'   layout_sequences(windows = w, segment_gap = 3) + coord_collinear()
-#'
-#' ggchord(seqs) +
+#' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_gene(data = genes) +
-#'   layout_sequences(curvature = c(A = 0.6, B = -0.4)) +
-#'   coord_collinear()
+#'   layout_sequences(windows = w) +
+#'   coord_collinear(segment_gap = 3)
+#'
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   coord_collinear(curvature = c(A = 0.6, B = -0.4))
 layout_sequences <- function(order = NULL, orientation = 1, length_mode = "proportional", windows = NULL, group_by = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -110,8 +111,12 @@ ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
 #'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' ggchord(data = seqs) +
-#'   geom_dotplot_segment(data = links) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_dotplot_segment(
+#'     aes(seq_id, start, end, seq_id2, start2, end2,
+#'         strand = strand, strand2 = strand2),
+#'     data = links
+#'   ) +
 #'   layout_dotplot(x_order = "A", y_order = "B", y_orientation = -1) +
 #'   coord_dotplot()
 layout_dotplot <- function(x_order = NULL, y_order = NULL, x_orientation = 1,
@@ -568,8 +573,14 @@ ggchord_layout_sequence_step <- function(
 #'
 #' suggestion <- suggest_sequence_layout(seqs, links, weight = "count")
 #' suggestion$evidence
-#' ggchord(data = seqs) + geom_seq() + geom_link_ribbon(data = links) +
-#'   do.call(layout_sequences, suggestion$layout) + coord_collinear()
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
+#'     data = links
+#'   ) +
+#'   do.call(layout_sequences, suggestion$layout) +
+#'   coord_collinear()
 suggest_sequence_layout <- function(sequences, links, order = NULL, reference = NULL,
     weight = "aligned_length", min_support = 0.1) {
 

@@ -182,8 +182,8 @@ on one band and \code{\link[=scale_for]{scale_for()}} to select complete bands e
 library(ggplot2)
 seqs <- data.frame(seq_id = "A", length = 100)
 gc_bins <- data.frame(seq_id = "A", pos = c(20, 50, 80), gc = c(.4, .5, .6))
-ggchord(seqs) + geom_seq() +
-  geom_track_col(aes(x = pos, y = gc), data = gc_bins) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
+  geom_track_col(aes(seq_id = seq_id, x = pos, y = gc), data = gc_bins) +
   scale_y_continuous(limits = c(0, 1)) +
   coord_collinear()
 }

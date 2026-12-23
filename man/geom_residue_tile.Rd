@@ -51,9 +51,12 @@ represents that position's observed letter by default. This is shorthand for
 reads <- c(A = "ACGTACTGATCGTACG")
 refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 bases <- as_ggchord_residues(reads, alphabet = "DNA")
-ggchord(refs) +
+ggchord(refs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_residue_tile(data = bases) +
+  geom_residue_tile(
+    aes(seq_id, pos, letter, alphabet = alphabet),
+    data = bases
+  ) +
   scale_seq_continuous(guide = "none") +
   coord_circular()
 }

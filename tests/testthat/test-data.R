@@ -6,7 +6,8 @@ test_that("validation and cleaning preserve usable input", {
   cleaned <- clean_ggchord_data(data, reversed_interval = "normalize")
   expect_true(validate_ggchord_data(cleaned)$valid)
   expect_equal(cleaned$links$hsps$strand2, as_ggchord_link(links)$strand2)
-  expect_error(ggplot2::ggplot_build(ggchord(transform(seqs, length = "bad"))), "length")
+  expect_error(ggplot2::ggplot_build(ggchord(transform(seqs, length = "bad"),
+    aes(seq_id = seq_id, length = length))), "length")
 })
 
 test_that("basic readers retain identifiers and coordinate conventions", {
@@ -37,7 +38,7 @@ test_that("link utilities each retain a basic success path", {
   link <- data.frame(seq_id = "A", seq_id2 = "B", start = 100, end = 200,
     start2 = 300, end2 = 400, strand = "+", strand2 = "-", identity_pct = 95, alignment_length = 101)
   observations <- rbind(transform(link, identity_pct = 75), link, transform(link, identity_pct = 99))
-  retained <- filter_ggchord_links(observations, min_pident = 90)
+  retained <- filter_ggchord_links(observations, min_identity_pct = 90)
   expect_equal(unlist(data_report(retained[2:1, ])$lineage$source_members), c(3L, 2L))
   expect_equal(nrow(deduplicate_ggchord_links(rbind(link, link))), 1L)
   blocks <- rbind(link, transform(link, start = 201, end = 301,

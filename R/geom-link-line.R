@@ -80,16 +80,17 @@ ggchord_link_route <- function(route, dots, caller) {
 #'
 #' points <- data.frame(seq_id = "A", pos = 30, seq_id2 = "B", pos2 = 45)
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq_arrow() +
-#'   geom_link_line(data = points) +
+#'   geom_link_line(aes(seq_id, pos, seq_id2, pos2), data = points) +
 #'   coord_chord()
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq_arrow() +
 #'   geom_link_line(
+#'     aes(seq_id, pos, seq_id2, pos2),
 #'     data = points, route = "straight",
-#'     position = position_offset_ends(query_offset = 2, subject_offset = -2)
+#'     position = position_offset_ends(offset = 2, offset2 = -2)
 #'   ) +
 #'   coord_collinear()
 #'
@@ -97,21 +98,34 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   seq_id = "A", pos = 30, seq_id2 = "B", pos2 = c(15, 45, 65)
 #' )
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq_arrow() +
-#'   geom_link_line(data = branches, route = "shared", corridor_width = 2) +
+#'   geom_link_line(
+#'     aes(seq_id, pos, seq_id2, pos2),
+#'     data = branches, route = "shared", corridor_width = 2
+#'   ) +
 #'   coord_chord()
 #'
 #' aligned <- as_ggchord_alignment(c(A = "A-CGU", B = "AGCUU"), alphabet = "RNA")
 #' source_pair <- data.frame(seq_id = "A", pos = 1, seq_id2 = "A", pos2 = 3)
 #' column_pair <- data.frame(seq_id = "B", pos = 2, seq_id2 = "B", pos2 = 5)
 #'
-#' ggchord(data = alignment_cells(aligned)) +
+#' ggchord(
+#'   alignment_cells(aligned),
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#' ) +
 #'   geom_grid() +
-#'   geom_link_line(data = source_pair, route = "arc", space = "source",
-#'     colour = "#187B77") +
-#'   geom_link_line(data = column_pair, route = "arc", coord_space = "column",
-#'     colour = "#A2583B") +
+#'   geom_link_line(
+#'     aes(seq_id, pos, seq_id2, pos2),
+#'     data = source_pair, route = "arc", coord_space = "source",
+#'     colour = "#187B77"
+#'   ) +
+#'   geom_link_line(
+#'     aes(seq_id, pos, seq_id2, pos2),
+#'     data = column_pair, route = "arc", coord_space = "column",
+#'     colour = "#A2583B"
+#'   ) +
 #'   coord_grid()
 #'
 #' wrapped <- as_ggchord_alignment(
@@ -120,24 +134,41 @@ ggchord_link_route <- function(route, dots, caller) {
 #' source_link <- data.frame(seq_id = "A", pos = 3, seq_id2 = "B", pos2 = 2)
 #' column_link <- data.frame(seq_id = "A", pos = 7, seq_id2 = "B", pos2 = 10)
 #'
-#' ggchord(data = alignment_cells(wrapped)) +
+#' ggchord(
+#'   alignment_cells(wrapped),
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#' ) +
 #'   geom_grid() +
-#'   geom_link_line(data = source_link, route = "straight", space = "source",
-#'     colour = "#135754", linewidth = .9) +
-#'   geom_link_line(data = column_link, route = "curve", coord_space = "column",
-#'     colour = "#884726", linewidth = .9) +
-#'   layout_grid(line_width = 5, row_gap = 9) +
+#'   geom_link_line(
+#'     aes(seq_id, pos, seq_id2, pos2),
+#'     data = source_link, route = "straight", coord_space = "source",
+#'     colour = "#135754", linewidth = .9
+#'   ) +
+#'   geom_link_line(
+#'     aes(seq_id, pos, seq_id2, pos2),
+#'     data = column_link, route = "curve", coord_space = "column",
+#'     colour = "#884726", linewidth = .9
+#'   ) +
+#'   layout_grid(columns_per_line = 5, row_gap = 9) +
 #'   scale_fill_residue("RNA") +
 #'   coord_grid()
 #'
-#' overview <- ggchord(seqs[seqs$seq_id == "A", ]) +
+#' overview <- ggchord(
+#'   seqs[seqs$seq_id == "A", ],
+#'   aes(seq_id = seq_id, length = length)
+#' ) +
 #'   geom_seq() +
 #'   coord_collinear()
 #' mapped <- as_ggchord_alignment(
 #'   c(C = "AC-GT"), alphabet = "DNA",
 #'   source_data = data.frame(row_id = "C", start = 8, strand = "+", source_length = 20)
 #' )
-#' detail <- ggchord(data = alignment_cells(mapped)) +
+#' detail <- ggchord(
+#'   alignment_cells(mapped),
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#' ) +
 #'   geom_grid() +
 #'   scale_fill_residue("DNA") +
 #'   coord_grid()
@@ -154,7 +185,11 @@ ggchord_link_route <- function(route, dots, caller) {
 #'
 #' ggchord_fusion(list(overview = overview, detail = detail)) +
 #'   layout_fusion(areas) +
-#'   geom_link_line(data = match, route = "curve", colour = "#187B77", linewidth = .9)
+#'   geom_link_line(
+#'     aes(seq_id, pos, seq_id2, pos2,
+#'         panel_path = panel_path, panel_path2 = panel_path2),
+#'     data = match, route = "curve", colour = "#187B77", linewidth = .9
+#'   )
 geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", ..., location_type = NULL, location_type2 = NULL, route = "curve",
     crossing = "auto", shape = "line", arrow = NULL, coord_space = NULL, na.rm = FALSE,

@@ -24,14 +24,14 @@
 #' seqs <- data.frame(seq_id = "A", length = 1000, topology = "circular")
 #' genes <- data.frame(seq_id = "A", start = c(160, 205), end = c(175, 220),
 #'   strand = "+", label = c("First", "Second"))
-#' p <- ggchord(seqs) +
+#' p <- ggchord(seqs, aes(seq_id = seq_id, length = length, topology = topology)) +
 #'   geom_seq() +
-#'   geom_gene(data = genes, id = "genes") +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes, id = "genes") +
 #'   geom_feature_label(aes(label = label), layer = "genes",
 #'     label_layout = label_repel(region = "outside")) +
 #'   coord_circular(fit = "labels")
 #' p + layout_annotations(preset = "circular_inside")
-#' p + layout_annotations(preset = "circular_inside", outside = "perimeter")
+#' p + layout_annotations(preset = "circular_inside", outside_layout = "perimeter")
 #' @export
 layout_annotations <- function(preset = "default", center_radius = NULL, center_padding = 2, band_gap = 1, on_failure = "error", outside_layout = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())

@@ -60,7 +60,13 @@ ggchord_alignment_invalid_length <- function(value) {
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(data = alignment_cells(aln)) + geom_grid() + coord_grid()
+#' ggchord(
+#'   alignment_cells(aln),
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#' ) +
+#'   geom_grid() +
+#'   coord_grid()
 as_ggchord_alignment <- function(sequences, alphabet = NULL, source_data = NULL, circular = FALSE,
                                  alignment_id = "alignment") {
   caller <- "as_ggchord_alignment()"

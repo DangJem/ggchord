@@ -41,8 +41,10 @@ genes <- data.frame(
   type = c("CDS", "tRNA", "CDS")
 )
 
-p_basic <- ggchord(seqs) + geom_seq() +
-  geom_gene(data = genes) + coord_collinear()
+p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_seq() +
+  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  coord_collinear()
 
 ggchord_fusion(list(a = p_basic, b = p_basic),
   layout = layout_fusion_grid(matrix(c("a", "b"), nrow = 1),

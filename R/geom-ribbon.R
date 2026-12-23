@@ -80,18 +80,23 @@
 #'   seq_id = "A", start = 20, end = 45, seq_id2 = "B", start2 = 10, end2 = 35
 #' )
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq_arrow() +
-#'   geom_link_ribbon(data = link) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     data = link
+#'   ) +
 #'   coord_chord()
 #'
 #' oriented <- transform(link, strand = "+", strand2 = "-",
 #'   from = "Query", to = "Subject")
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq_arrow() +
 #'   geom_link_ribbon(
-#'     aes(fill_from = from, fill_to = to),
+#'     aes(seq_id, start, end, seq_id2, start2, end2,
+#'         strand = strand, strand2 = strand2,
+#'         fill_from = from, fill_to = to),
 #'     data = oriented, route = "straight", fill_mode = "endpoint", tip = "to"
 #'   ) +
 #'   ggplot2::scale_fill_manual(
@@ -105,9 +110,15 @@
 #'   seq_id2 = "A", start2 = 60, end2 = 75
 #' )
 #'
-#' ggchord(seqs[seqs$seq_id == "A", ]) +
+#' ggchord(
+#'   seqs[seqs$seq_id == "A", ],
+#'   aes(seq_id = seq_id, length = length)
+#' ) +
 #'   geom_seq_arrow() +
-#'   geom_link_ribbon(data = local_match, route = "curve") +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     data = local_match, route = "curve"
+#'   ) +
 #'   coord_collinear()
 #'
 #' branches <- data.frame(
@@ -115,9 +126,12 @@
 #'   seq_id2 = "B", start2 = c(8, 42), end2 = c(21, 55)
 #' )
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq_arrow() +
-#'   geom_link_ribbon(data = branches, route = "shared", corridor_width = 2) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     data = branches, route = "shared", corridor_width = 2
+#'   ) +
 #'   coord_chord()
 #'
 #' aligned <- as_ggchord_alignment(c(A = "AC-GTAACGT", B = "AGCTA-GC-T"), "DNA")
@@ -128,23 +142,40 @@
 #'   seq_id = "A", start = 6, end = 8, seq_id2 = "B", start2 = 7, end2 = 10
 #' )
 #'
-#' ggchord(data = alignment_cells(aligned)) +
+#' ggchord(
+#'   alignment_cells(aligned),
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#' ) +
 #'   geom_grid() +
-#'   geom_link_ribbon(data = source_match, space = "source", fill = "#187B77") +
-#'   geom_link_ribbon(data = column_match, coord_space = "column", route = "straight",
-#'     fill = "#A2583B") +
-#'   layout_grid(line_width = 5, row_gap = 10) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     data = source_match, coord_space = "source", fill = "#187B77"
+#'   ) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     data = column_match, coord_space = "column", route = "straight",
+#'     fill = "#A2583B"
+#'   ) +
+#'   layout_grid(columns_per_line = 5, row_gap = 10) +
 #'   scale_fill_residue("DNA") +
 #'   coord_grid()
 #'
-#' overview <- ggchord(seqs[seqs$seq_id == "A", ]) +
+#' overview <- ggchord(
+#'   seqs[seqs$seq_id == "A", ],
+#'   aes(seq_id = seq_id, length = length)
+#' ) +
 #'   geom_seq() +
 #'   coord_collinear()
 #' mapped <- as_ggchord_alignment(
 #'   c(C = "AC-GT"), alphabet = "DNA",
 #'   source_data = data.frame(row_id = "C", start = 8, strand = "+", source_length = 20)
 #' )
-#' detail <- ggchord(data = alignment_cells(mapped)) +
+#' detail <- ggchord(
+#'   alignment_cells(mapped),
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#' ) +
 #'   geom_grid() +
 #'   scale_fill_residue("DNA") +
 #'   coord_grid()
@@ -161,7 +192,11 @@
 #'
 #' ggchord_fusion(list(overview = overview, detail = detail)) +
 #'   layout_fusion(areas) +
-#'   geom_link_ribbon(data = match, route = "curve", fill = "#187B77", alpha = .45)
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2,
+#'         panel_path = panel_path, panel_path2 = panel_path2),
+#'     data = match, route = "curve", fill = "#187B77", alpha = .45
+#'   )
 geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
     position = "identity", ..., location_type = NULL, location_type2 = NULL, route = "curve",
     crossing = "auto", shape = "ribbon", tip = "none", tip_length = NULL, fill_mode = "solid",

@@ -40,10 +40,17 @@ GGChordFusion <- S7::new_class("GGChordFusion", package = "ggchord",
 #'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' p_over <- ggchord(seqs) + geom_seq() +
-#'   geom_link_ribbon(data = links) + coord_chord()
-#' p_detail <- ggchord(seqs) + geom_seq() +
-#'   geom_gene(data = genes) + coord_collinear()
+#' p_over <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
+#'     data = links
+#'   ) +
+#'   coord_chord()
+#' p_detail <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   coord_collinear()
 #' ggchord_fusion(list(overview = p_over, detail = p_detail))
 ggchord_fusion <- function(panels, layout = NULL, guides = "auto") {
 
@@ -103,8 +110,10 @@ ggchord_fusion <- function(panels, layout = NULL, guides = "auto") {
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' p_basic <- ggchord(seqs) + geom_seq() +
-#'   geom_gene(data = genes) + coord_collinear()
+#' p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   coord_collinear()
 #'
 #' areas <- data.frame(panel = c("left", "right"),
 #'   xmin = c(0, .65), xmax = c(.6, 1), ymin = 0, ymax = 1)
@@ -158,8 +167,10 @@ layout_fusion <- function(areas, units = "relative", allow_overlap = FALSE) {
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' p_basic <- ggchord(seqs) + geom_seq() +
-#'   geom_gene(data = genes) + coord_collinear()
+#' p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   coord_collinear()
 #'
 #' ggchord_fusion(list(a = p_basic, b = p_basic),
 #'   layout = layout_fusion_grid(matrix(c("a", "b"), nrow = 1),

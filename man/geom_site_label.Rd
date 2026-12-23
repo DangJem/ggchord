@@ -88,14 +88,14 @@ one_seq <- seqs[1, , drop = FALSE]
 
 sites <- data.frame(seq_id = "A", pos = 300, site_id = "s1", label = "Variant 300")
 
-ggchord(one_seq) +
-  geom_site(data = sites, id = "sites") +
+ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
+  geom_site(aes(seq_id, pos), data = sites, id = "sites") +
   geom_site_label(aes(label = label), layer = "sites") +
   coord_circular()
 
-cuts <- data.frame(seq_id = "A", cut_top = 300L, label = "Cut at 300")
-ggchord(one_seq) +
+standalone <- data.frame(seq_id = "A", pos = 300L, label = "Site at 300")
+ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_site_label(aes(label = label), data = cuts, layer = NULL) +
+  geom_site_label(aes(seq_id = seq_id, pos = pos, label = label), data = standalone, layer = NULL) +
   coord_circular()
 }

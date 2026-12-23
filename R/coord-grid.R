@@ -17,7 +17,14 @@
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACG", B = "ACGT"))
-#' ggchord(data = cells) + geom_seq() + geom_grid() + coord_grid(ratio = 1)
+#' ggchord(
+#'   cells,
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet)
+#' ) +
+#'   geom_seq() +
+#'   geom_grid() +
+#'   coord_grid(ratio = 1)
 coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip = "on") {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(ratio) && (!is.numeric(ratio) || length(ratio) != 1L ||
@@ -45,9 +52,15 @@ coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip 
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-GTT", B = "ACTGTA"), "DNA")
-#' ggchord(data = alignment_cells(aln)) + geom_grid() +
+#' ggchord(
+#'   alignment_cells(aln),
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#' ) +
+#'   geom_grid() +
 #'   layout_grid(order = c("B", "A"), columns_per_line = 3, row_gap = 1,
-#'               block_gap = 4, repeat_labels = FALSE) + coord_grid()
+#'               block_gap = 4, repeat_labels = FALSE) +
+#'   coord_grid()
 layout_grid <- function(order = NULL, columns_per_line = NULL, row_gap = NULL,
     block_gap = NULL, repeat_labels = TRUE, group_by = NULL, group_gap = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
@@ -83,10 +96,16 @@ layout_grid <- function(order = NULL, columns_per_line = NULL, row_gap = NULL,
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACGT", B = "ACG"))
-#' ggchord(data = cells) + geom_grid() +
+#' ggchord(
+#'   cells,
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet)
+#' ) +
+#'   geom_grid() +
 #'   scale_seq_discrete(name = "Column", limits = c(4, 3, 1),
 #'                     breaks = c(4, 1), labels = c("Last", "First"), drop = FALSE,
-#'                     guide = guide_seq_axis(angle = 30)) + coord_grid()
+#'                     guide = guide_seq_axis(angle = 30)) +
+#'   coord_grid()
 scale_seq_discrete <- function(name = ggplot2::waiver(), limits = NULL, breaks = ggplot2::waiver(), labels = ggplot2::waiver(), drop = FALSE, guide = guide_seq_axis()) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.logical(drop) || length(drop) != 1L || is.na(drop))

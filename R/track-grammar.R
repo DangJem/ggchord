@@ -138,8 +138,8 @@ ggchord_track_stat_n_argument <- function(stat) {
 #' library(ggplot2)
 #' seqs <- data.frame(seq_id = "A", length = 100)
 #' gc_bins <- data.frame(seq_id = "A", pos = c(20, 50, 80), gc = c(.4, .5, .6))
-#' ggchord(seqs) + geom_seq() +
-#'   geom_track_col(aes(x = pos, y = gc), data = gc_bins) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
+#'   geom_track_col(aes(seq_id = seq_id, x = pos, y = gc), data = gc_bins) +
 #'   scale_y_continuous(limits = c(0, 1)) +
 #'   coord_collinear()
 geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL, ...,
@@ -316,9 +316,9 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_point(aes(x = pos, y = value), data = signal, size = 2) +
+#'   geom_track_point(aes(seq_id = seq_id, x = pos, y = value), data = signal, size = 2) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
@@ -363,9 +363,9 @@ geom_track_point <- function(mapping = NULL, data = NULL, stat = "identity",
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_line(aes(x = pos, y = value), data = signal) +
+#'   geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
@@ -411,9 +411,9 @@ geom_track_line <- function(mapping = NULL, data = NULL, stat = "identity",
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_path(aes(x = pos, y = value), data = signal) +
+#'   geom_track_path(aes(seq_id = seq_id, x = pos, y = value), data = signal) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
@@ -459,9 +459,9 @@ geom_track_path <- function(mapping = NULL, data = NULL, stat = "identity",
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_step(aes(x = pos, y = value), data = signal, direction = "hv") +
+#'   geom_track_step(aes(seq_id = seq_id, x = pos, y = value), data = signal, direction = "hv") +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
@@ -508,9 +508,9 @@ geom_track_step <- function(mapping = NULL, data = NULL, stat = "identity",
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_col(aes(x = pos, y = value), data = signal, width = 40) +
+#'   geom_track_col(aes(seq_id = seq_id, x = pos, y = value), data = signal, width = 40) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
@@ -557,9 +557,9 @@ geom_track_col <- function(mapping = NULL, data = NULL, stat = "identity", posit
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_bar(aes(x = pos), data = signal, width = 40) +
+#'   geom_track_bar(aes(seq_id = seq_id, x = pos), data = signal, width = 40) +
 #'   scale_y_continuous(name = "Count") +
 #'   coord_collinear()
 geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count", position = NULL, ...,
@@ -606,9 +606,9 @@ geom_track_bar <- function(mapping = NULL, data = NULL, stat = "count", position
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_area(aes(x = pos, y = value), data = signal, position = "identity") +
+#'   geom_track_area(aes(seq_id = seq_id, x = pos, y = value), data = signal, position = "identity") +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
@@ -652,9 +652,9 @@ geom_track_area <- function(mapping = NULL, data = NULL, stat = "identity", posi
 #' signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 #'   pos = rep(c(100, 400, 700), 2), value = c(2, 5, 3, 1, 4, 2))
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_tile(aes(x = pos, y = value, fill = value), data = signal, width = 40, height = 0.5) +
+#'   geom_track_tile(aes(seq_id = seq_id, x = pos, y = value, fill = value), data = signal, width = 40, height = 0.5) +
 #'   scale_y_continuous(name = "Signal") +
 #'   coord_collinear()
 geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
@@ -706,9 +706,9 @@ geom_track_tile <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_track_interval(aes(fill = type), data = states) +
+#'   geom_track_interval(aes(seq_id = seq_id, start = start, end = end, fill = type), data = states) +
 #'   scale_fill_manual(values = gene_colours) +
 #'   coord_collinear()
 geom_track_interval <- function(mapping = NULL, data = NULL, stat = "identity",

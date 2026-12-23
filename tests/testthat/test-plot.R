@@ -6,8 +6,10 @@ genes <- data.frame(seq_id = c("A", "B"), start = c(100, 400),
 
 test_that("core layers build and keep manual gene colours", {
   colours <- c("+" = "#56887C", "-" = "#B58169")
-  p <- ggchord() + geom_seq(data = seqs) + geom_link_ribbon(data = links) +
-    geom_gene(ggplot2::aes(fill = strand), data = genes) +
+  p <- ggchord() + geom_seq(aes(seq_id, length), data = seqs) +
+    geom_link_ribbon(aes(seq_id, start, end, seq_id2, start2, end2,
+      strand = strand, strand2 = strand2), data = links) +
+    geom_gene(aes(seq_id, start, end, strand, fill = strand), data = genes) +
     ggplot2::scale_fill_manual(values = colours)
   built <- ggplot2::ggplot_build(p)
   fills <- unlist(lapply(built$data, function(layer) layer$fill))
@@ -16,9 +18,10 @@ test_that("core layers build and keep manual gene colours", {
 })
 
 test_that("fixed and repelled labels retain representative annotations", {
-  p <- ggchord(seqs) + geom_gene(data = genes, id = "genes") + coord_collinear()
-  for (layer in list(geom_gene_label(anchor_layer = "genes"),
-                     geom_gene_label(anchor_layer = "genes", label_layout = layout_label_repel()))) {
+  p <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+    geom_gene(aes(seq_id, start, end, strand), data = genes, id = "genes") + coord_collinear()
+  for (layer in list(geom_gene_label(aes(label), layer = "genes"),
+                     geom_gene_label(aes(label), layer = "genes", label_layout = label_repel()))) {
     built <- ggplot2::ggplot_build(p + layer)
     labels <- unlist(lapply(built$data, function(layer) as.character(layer$label)))
     expect_true(all(genes$label %in% labels))
@@ -27,9 +30,10 @@ test_that("fixed and repelled labels retain representative annotations", {
 
 test_that("feature, region and point-link layers retain their source tables", {
   points <- data.frame(seq_id = "A", seq_id2 = "B", pos = 100, pos2 = 400)
-  p <- ggchord(seqs) + geom_feature(data = genes, id = "genes") +
-    geom_seq_region(data = genes, id = "region") +
-    geom_link_line(data = points, id = "points")
+  p <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+    geom_feature(aes(seq_id, start, end, strand), data = genes, id = "genes") +
+    geom_seq_region(aes(seq_id, start, end, strand), data = genes, id = "region") +
+    geom_link_line(aes(seq_id, pos, seq_id2, pos2), data = points, id = "points")
   out <- export_ggchord_layout(p, stages = "source")
   expect_setequal(out$stage_status$layer_id, c("genes", "region", "points"))
   expect_true(all(out$stage_status$status == "available"))
@@ -37,8 +41,10 @@ test_that("feature, region and point-link layers retain their source tables", {
 
 test_that("explicit ribbon styles follow all sequence relationship projections", {
   for (coord in list(coord_chord(), coord_collinear(), coord_spokes(), coord_sankey())) {
-    p <- ggchord(seqs) + geom_link_ribbon(data = links, colour = "black",
-      linetype = "dotted") + coord
+    p <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+      geom_link_ribbon(aes(seq_id, start, end, seq_id2, start2, end2,
+        strand = strand, strand2 = strand2), data = links, colour = "black",
+        linetype = "dotted") + coord
     built <- ggplot2::ggplot_build(p)
     expect_true("dotted" %in% built$data[[1]]$linetype)
   }
@@ -47,8 +53,10 @@ test_that("explicit ribbon styles follow all sequence relationship projections",
 test_that("empty primer results compose with circular layers", {
   hits <- find_primer_bindings(c(A = "AAAAAAAAAAAAAAAAAAAA"),
     primers = c(test = "ACGTTGCA"), min_annealed_bases = 8)
-  p <- ggchord(data.frame(seq_id = "A", length = 20)) + geom_seq() +
-    geom_primer(data = hits) + geom_primer_label(data = hits, label_layout = layout_label_repel()) +
+  p <- ggchord(data.frame(seq_id = "A", length = 20), aes(seq_id = seq_id, length = length)) +
+    geom_seq() +
+    geom_primer(aes(seq_id, start, end, strand), data = hits) +
+    geom_primer_label(aes(label), data = hits, label_layout = label_repel()) +
     coord_circular()
   out <- export_ggchord_layout(p, stages = "source")
   expect_true(all(out$stage_status$status == "available"))

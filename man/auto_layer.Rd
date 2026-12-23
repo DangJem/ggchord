@@ -24,6 +24,8 @@ omits coordinates. Use \code{layer = NULL} for independent labels.
 seqs <- data.frame(seq_id = "A", length = 1000)
 genes <- data.frame(seq_id = "A", start = 100, end = 240,
   strand = "+", label = "g1")
-ggchord(seqs) + geom_gene(data = genes) +
-  geom_gene_label(aes(label = label)) + coord_collinear(fit = "labels")
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  geom_gene_label(aes(label = label)) +
+  coord_collinear(fit = "labels")
 }

@@ -14,5 +14,6 @@ IDs identify layers for \code{\link[=scale_for]{scale_for()}}, label binding and
 visual scales are shared across layers by aesthetic.
 }
 \examples{
-ggchord(seq_data_example) + geom_seq(id = auto_id())
+ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
+  geom_seq(id = auto_id())
 }

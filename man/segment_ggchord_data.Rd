@@ -40,6 +40,8 @@ bundle <- ggchord_data(seqs, features=list(genes=genes))
 loci <- data.frame(seq_id=c("A","A"), start=c(1,400), end=c(300,700),
                    locus_id=c("left","right"), row_id="row1")
 seg <- segment_ggchord_data(bundle, loci)
-ggchord(seg$data$sequences) + geom_gene(data=seg$data$features$genes) +
-  seg$layout + coord_collinear()
+ggchord(seg$data$sequences, aes(seq_id = seq_id, length = length)) +
+  geom_gene(aes(seq_id, start, end, strand), data = seg$data$features$genes) +
+  seg$layout +
+  coord_collinear()
 }

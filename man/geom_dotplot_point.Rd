@@ -54,8 +54,11 @@ a <- data.frame(seq_id = "A", pos = 1:4, letter = c("A", "C", "A", "G"))
 b <- data.frame(seq_id2 = "B", pos2 = 1:4, letter = c("T", "C", "A", "G"))
 matches <- merge(a, b, by = "letter")
 seqs <- data.frame(seq_id = c("A", "B"), length = 4)
-ggchord(seqs) +
-  geom_dotplot_point(aes(colour = letter), data = matches, size = 3) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_dotplot_point(
+    aes(seq_id, pos, seq_id2, pos2, colour = letter),
+    data = matches, size = 3
+  ) +
   layout_dotplot(x_order = "A", y_order = "B") +
   coord_dotplot(expand = TRUE)
 }

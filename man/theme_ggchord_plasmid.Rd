@@ -34,7 +34,12 @@ genes <- data.frame(
   type = c("CDS", "tRNA", "CDS")
 )
 
-ggchord(data = one_seq) + geom_seq() +
-  geom_gene(data = subset(genes, seq_id == "A")) +
-  coord_circular() + theme_ggchord_plasmid()
+ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
+  geom_seq() +
+  geom_gene(
+    aes(seq_id, start, end, strand),
+    data = subset(genes, seq_id == "A")
+  ) +
+  coord_circular() +
+  theme_ggchord_plasmid()
 }

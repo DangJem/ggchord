@@ -30,20 +30,29 @@
 #' @export
 #' @examples
 #' ring <- c(R = "ACGTACTGATCGTACGGTACAACGATGACTGA")
-#' ggchord(data.frame(seq_id = "R", length = nchar(ring))) +
+#' ggchord(
+#'   data.frame(seq_id = "R", length = nchar(ring)),
+#'   aes(seq_id = seq_id, length = length)
+#' ) +
 #'   geom_seq() +
-#'   geom_residue(data = as_ggchord_residues(ring, "DNA")) +
+#'   geom_residue(
+#'     aes(seq_id, pos, letter, alphabet = alphabet),
+#'     data = as_ggchord_residues(ring, "DNA")
+#'   ) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_circular()
 #'
 #' reads <- c(A = "ACGTACTGATCG", B = "GTACAACGATGA", C = "GCTATTCGACTG")
 #' refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 #' bases <- as_ggchord_residues(reads, alphabet = "DNA")
-#' paths <- ggchord(refs) +
+#' paths <- ggchord(refs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_residue(data = bases) +
+#'   geom_residue(
+#'     aes(seq_id, pos, letter, alphabet = alphabet),
+#'     data = bases
+#'   ) +
 #'   scale_seq_continuous(guide = "none")
-#' paths + layout_sequences(angular_gap = 12) + coord_chord()
+#' paths + coord_chord(angular_gap = 12)
 #'
 #' paths + coord_collinear()
 #'
@@ -52,10 +61,19 @@
 #' pair <- c("A", "B")
 #' shared <- data.frame(seq_id = "A", start = 3, end = 6,
 #'                     seq_id2 = "B", start2 = 1, end2 = 4)
-#' ggchord(refs[refs$seq_id %in% pair, ]) +
-#'   geom_link_ribbon(data = shared, fill = "#709AA6", alpha = .55) +
+#' ggchord(
+#'   refs[refs$seq_id %in% pair, ],
+#'   aes(seq_id = seq_id, length = length)
+#' ) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     data = shared, fill = "#709AA6", alpha = .55
+#'   ) +
 #'   geom_seq() +
-#'   geom_residue(data = bases[bases$seq_id %in% pair, ]) +
+#'   geom_residue(
+#'     aes(seq_id, pos, letter, alphabet = alphabet),
+#'     data = bases[bases$seq_id %in% pair, ]
+#'   ) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_sankey(axis = "x")
 geom_residue <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity",
@@ -95,8 +113,15 @@ geom_residue <- function(mapping = NULL, data = NULL, stat = "identity", positio
 #' @export
 #' @examples
 #' aligned <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(data = alignment_cells(aligned)) + geom_grid(reference = "A") +
-#'   geom_consensus() + layout_grid(line_width = 2) + coord_grid()
+#' ggchord(
+#'   alignment_cells(aligned),
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#' ) +
+#'   geom_grid(reference = "A") +
+#'   geom_consensus() +
+#'   layout_grid(columns_per_line = 2) +
+#'   coord_grid()
 geom_grid <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity", ..., representation = "tile_text", overflow = "tile", reference = NULL, na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (identical(representation, "tile") && !missing(overflow))
@@ -222,9 +247,12 @@ ggchord_residue_validate_styles <- function(styles, representation, overflow, ca
 #' reads <- c(A = "ACGTACTGATCGTACG")
 #' refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 #' bases <- as_ggchord_residues(reads, alphabet = "DNA")
-#' ggchord(refs) +
+#' ggchord(refs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_residue_text(aes(colour = letter), data = bases) +
+#'   geom_residue_text(
+#'     aes(seq_id, pos, letter, alphabet = alphabet, colour = letter),
+#'     data = bases
+#'   ) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_circular()
 geom_residue_text <- function(mapping = NULL, data = NULL, stat = "identity",
@@ -248,9 +276,12 @@ geom_residue_text <- function(mapping = NULL, data = NULL, stat = "identity",
 #' reads <- c(A = "ACGTACTGATCGTACG")
 #' refs <- data.frame(seq_id = names(reads), length = nchar(reads))
 #' bases <- as_ggchord_residues(reads, alphabet = "DNA")
-#' ggchord(refs) +
+#' ggchord(refs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_residue_tile(data = bases) +
+#'   geom_residue_tile(
+#'     aes(seq_id, pos, letter, alphabet = alphabet),
+#'     data = bases
+#'   ) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_circular()
 geom_residue_tile <- function(mapping = NULL, data = NULL, stat = "identity",

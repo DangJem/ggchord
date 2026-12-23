@@ -94,7 +94,9 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #' @name fusion_magnify
 #' @examples
 #' seqs <- data.frame(seq_id = "A", length = 1000, seq_unit = "bp")
-#' overview <- ggchord(seqs) + geom_seq() + coord_collinear()
+#' overview <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   coord_collinear()
 #' region <- data.frame(seq_id = "A", start = 100, end = 240)
 #' fusion_magnify_auto(overview, region, expand = 40)
 #'
@@ -103,7 +105,13 @@ ggchord_magnify_spec <- function(from, to, region, highlight = TRUE,
 #' fusion_magnify_manual(overview, detail, region, connector = "border")
 #'
 #' cells <- flagship_fusion_example$base_cells
-#' characters <- ggchord(data = cells) + geom_grid() + coord_grid()
+#' characters <- ggchord(
+#'   cells,
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#' ) +
+#'   geom_grid() +
+#'   coord_grid()
 #' first <- min(cells$pos, na.rm = TRUE)
 #' bases <- data.frame(seq_id = cells$seq_id[1], start = first, end = first + 9)
 #' fusion_magnify_auto(characters, bases, level = "residue")

@@ -81,7 +81,7 @@ genes <- data.frame(
 )
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
-  geom_gene(data = genes, id = "genes") +
+  geom_gene(aes(seq_id, start, end, strand), data = genes, id = "genes") +
   geom_gene_label(aes(label = label), layer = "genes") +
   coord_collinear(fit = "labels")
 }

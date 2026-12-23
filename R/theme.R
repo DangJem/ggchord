@@ -31,8 +31,13 @@
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' p_basic <- ggchord(seqs) + geom_seq() +
-#'   geom_gene(data = genes) + coord_collinear()
+#' p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
+#'     data = genes
+#'   ) +
+#'   coord_collinear()
 #'
 #' p_basic + theme_ggchord(base_size = 12) +
 #'   theme(legend.position = "bottom",
@@ -60,8 +65,13 @@ theme_ggchord <- function(base_size = 11, base_family = "") {
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' p_basic <- ggchord(seqs) + geom_seq() +
-#'   geom_gene(data = genes) + coord_collinear()
+#' p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
+#'     data = genes
+#'   ) +
+#'   coord_collinear()
 #'
 #' p_basic + theme_ggchord_minimal(base_size = 11)
 theme_ggchord_minimal <- function(base_size = 11, base_family = "") {
@@ -87,8 +97,13 @@ theme_ggchord_minimal <- function(base_size = 11, base_family = "") {
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' p_basic <- ggchord(seqs) + geom_seq() +
-#'   geom_gene(data = genes) + coord_collinear()
+#' p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
+#'     data = genes
+#'   ) +
+#'   coord_collinear()
 #'
 #' p_basic + theme_ggchord_dark(base_size = 11)
 theme_ggchord_dark <- function(base_size = 11, base_family = "") {
@@ -114,8 +129,13 @@ theme_ggchord_dark <- function(base_size = 11, base_family = "") {
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' p_basic <- ggchord(seqs) + geom_seq() +
-#'   geom_gene(data = genes) + coord_collinear()
+#' p_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(
+#'     aes(seq_id = seq_id, start = start, end = end, strand = strand),
+#'     data = genes
+#'   ) +
+#'   coord_collinear()
 #'
 #' p_basic + theme_ggchord_publication(base_size = 10)
 theme_ggchord_publication <- function(base_size = 10, base_family = "") {
@@ -147,9 +167,14 @@ theme_ggchord_publication <- function(base_size = 10, base_family = "") {
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' ggchord(data = one_seq) + geom_seq() +
-#'   geom_gene(data = subset(genes, seq_id == "A")) +
-#'   coord_circular() + theme_ggchord_plasmid()
+#' ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   geom_gene(
+#'     aes(seq_id, start, end, strand),
+#'     data = subset(genes, seq_id == "A")
+#'   ) +
+#'   coord_circular() +
+#'   theme_ggchord_plasmid()
 theme_ggchord_plasmid <- function(base_size = 11, base_family = "") {
 
   ggchord_check_argument_names(sys.call(), sys.function())

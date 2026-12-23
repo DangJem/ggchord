@@ -55,9 +55,11 @@ genes <- data.frame(
   type = c("CDS", "tRNA", "CDS")
 )
 
-ggchord(data = one_seq) +
+ggchord(one_seq, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(data = subset(genes, seq_id == "A"), aes(fill = type)) +
-  layout_sequences(angular_gap = 12) +
-  coord_circular()
+  geom_gene(
+    aes(seq_id, start, end, strand, fill = type),
+    data = subset(genes, seq_id == "A")
+  ) +
+  coord_circular(angular_gap = 12)
 }

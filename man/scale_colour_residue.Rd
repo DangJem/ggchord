@@ -40,6 +40,12 @@ Colour residue lettering by alphabet
 }
 \examples{
 cells <- as_ggchord_grid(c(A = "ACGTN"))
-ggchord(data = cells) + geom_grid(aes(colour = letter), representation = "text") +
-  scale_colour_residue(palette = "purine_pyrimidine") + coord_grid()
+ggchord(
+  cells,
+  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+      letter = letter, alphabet = alphabet)
+) +
+  geom_grid(aes(colour = letter), representation = "text") +
+  scale_colour_residue(palette = "purine_pyrimidine") +
+  coord_grid()
 }

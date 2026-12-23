@@ -18,8 +18,9 @@ test_that("declared Stat n is forwarded without accepting misspelled na.rm", {
     compute_group = function(data, scales, n = 7L) {
       data[seq_len(n), , drop = FALSE]
     })
-  p <- ggchord(data.frame(seq_id = "A", length = 25)) + geom_seq() +
-    coord_collinear() + geom_track_line(data = track, stat = stat, n = 9L)
+  p <- ggchord(data.frame(seq_id = "A", length = 25), aes(seq_id = seq_id, length = length)) +
+    geom_seq() + coord_collinear() +
+    geom_track_line(aes(pos, value, seq_id = seq_id), data = track, stat = stat, n = 9L)
   statistic <- export_ggchord_layout(p, stages = "statistic")$statistic[[2]]$data
 
   expect_equal(nrow(statistic), 9L)
@@ -30,7 +31,9 @@ test_that("declared Stat n is forwarded without accepting misspelled na.rm", {
 
 test_that("cropping a Grid changes visibility without renumbering source cells", {
   cells <- as_ggchord_grid(c(A = "ACGT", B = "TGCA"))
-  p <- ggchord(data = cells) + geom_grid(id = "cells") +
+  p <- ggchord(data = cells) +
+    geom_grid(aes(column, row_id, letter, seq_id = seq_id, pos = pos,
+      alphabet = alphabet, alignment_id = alignment_id), id = "cells") +
     coord_grid(xlim = c(.5, 3.5), expand = FALSE)
   measured <- measure_ggchord_layout(p, 6, 4, device = "pdf")
   visible <- map_ggchord_position(measured,
@@ -54,8 +57,10 @@ test_that("explicit collinear expansion converges without repeating the data cal
     calls <<- calls + 1L
     links
   }
-  p <- ggchord(references) + geom_seq() +
-    geom_link_ribbon(data = link_data) + coord_collinear(expand = TRUE, fit = "geometry")
+  p <- ggchord(references, aes(seq_id = seq_id, length = length)) + geom_seq() +
+    geom_link_ribbon(aes(seq_id, start, end, seq_id2, start2, end2,
+      strand = strand, strand2 = strand2), data = link_data) +
+    coord_collinear(expand = TRUE, fit = "geometry")
   measured <- measure_ggchord_layout(p, 10, 5, device = "pdf")
 
   expect_length(measured$failures, 0L)
@@ -97,11 +102,13 @@ test_that("overlapping source and instance IDs are restored once in geometry", {
   links <- data.frame(seq_id = c("A", "B"), seq_id2 = c("B", "A"),
     start = 47, end = 54, start2 = 82, end2 = 89,
     instance_id = ids[c(1, 3)], instance_id2 = ids[c(3, 2)])
-  p <- ggchord(references) + geom_seq(id = "back") +
-    geom_feature(data = features, id = "features", shape = "block") +
-    geom_link_ribbon(data = links, id = "links") +
-    layout_sequences(windows = windows, order = ids, row_gap = 18) +
-    coord_collinear()
+  p <- ggchord(references, aes(seq_id = seq_id, length = length)) + geom_seq(id = "back") +
+    geom_feature(aes(seq_id, start, end, strand, feature_id = feature_id),
+      data = features, id = "features", shape = "block") +
+    geom_link_ribbon(aes(seq_id, start, end, seq_id2, start2, end2,
+      instance_id = instance_id, instance_id2 = instance_id2), data = links, id = "links") +
+    layout_sequences(windows = windows, order = ids) +
+    coord_collinear(row_gap = 18)
   result <- export_ggchord_layout(p, stages = c("source", "position", "geometry"),
     width = 8, height = 5, device = "pdf")
   layer_geometry <- function(id)
@@ -126,13 +133,14 @@ test_that("non-first facets retain the parent display instance address", {
     start = c(21, 41, 21), end = c(100, 160, 100))
   features <- data.frame(seq_id = c("A", "B"), feature_id = c("X", "Y"),
     start = 60, end = 72, strand = "+")
-  p <- ggchord(references) + geom_seq(id = "back", geometry = "band",
-    thickness = 2, position = position_feature_offset(0)) +
-    geom_feature(data = features, id = "features", shape = "block",
-      thickness = 2, position = position_feature_offset(4)) +
-    layout_sequences(windows = windows, order = ids, length_mode = "equal",
-      align = "start", row_gap = 18) +
-    coord_collinear(xlim = c(-.25, 2.25), ylim = c(-1.875, .525),
+  p <- ggchord(references, aes(seq_id = seq_id, length = length)) +
+    geom_seq(id = "back", shape = "band",
+      thickness = 2, position = position_offset(0)) +
+    geom_feature(aes(seq_id, start, end, strand, feature_id = feature_id),
+      data = features, id = "features", shape = "block",
+      thickness = 2, position = position_offset(4)) +
+    layout_sequences(windows = windows, order = ids, length_mode = "equal") +
+    coord_collinear(align = "start", row_gap = 18, xlim = c(-.25, 2.25), ylim = c(-1.875, .525),
       fit = "manual", expand = FALSE) + scale_seq_continuous(guide = "none") +
     ggplot2::facet_wrap(ggplot2::vars(seq_id), nrow = 1)
   measured <- measure_ggchord_layout(p, 10, 5, device = "pdf")
@@ -158,7 +166,8 @@ test_that("non-first facets retain the parent display instance address", {
 
 test_that("Sankey default labels use source names rather than mirrored keys", {
   references <- data.frame(seq_id = c("A", "B", "C"), length = c(100, 70, 50))
-  p <- ggchord(references) + geom_seq() + geom_seq_label() +
+  p <- ggchord(references, aes(seq_id = seq_id, length = length)) + geom_seq() +
+    geom_seq_label(aes(seq_id)) +
     coord_sankey(axis = "y", fit = "geometry")
   grDevices::pdf(NULL, width = 8, height = 5)
   on.exit(grDevices::dev.off(), add = TRUE)
@@ -205,7 +214,7 @@ test_that("integer gap thresholds cannot drop links near the endpoint limit", {
     expect_equal(c(result$start, result$end, result$start2, result$end2), expected)
     expect_identical(data_report(result)$metadata$source_records$link_id, input$link_id)
     expect_equal(merge_ggchord_links(input, max_gap = integer_gap,
-      max_pident_difference = 0)$n_members, 2L)
+      max_identity_diff_pct = 0)$n_members, 2L)
     expect_equal(nrow(merge_ggchord_links(input, max_gap = 0L)), 2L)
   }
 })

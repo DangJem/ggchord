@@ -60,10 +60,13 @@ new_coord_chord <- function(rotation, ratio, xlim, ylim, expand, clip, fit,
 #'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' ggchord(data = seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_gene(data = genes, aes(fill = type)) +
-#'   geom_link_ribbon(data = links) +
+#'   geom_gene(aes(seq_id, start, end, strand, fill = type), data = genes) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2, strand = strand, strand2 = strand2),
+#'     data = links
+#'   ) +
 #'   coord_chord(start_angle = 90)
 coord_chord <- function(start_angle = 0, direction = "counterclockwise", xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry", ..., angular_gap = NULL, radius = NULL, curvature = NULL, group_gap = NULL) {
 

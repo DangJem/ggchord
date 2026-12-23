@@ -108,15 +108,20 @@ genes <- data.frame(
 
 intervals <- genes[c("seq_id", "start", "end")]
 
-ggchord(data = seqs) + geom_seq() +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_seq() +
   layout_track("coverage", thickness = 5) +
-  stat_coverage(data = intervals, binwidth = 100, track = "coverage") +
+  stat_coverage(
+    aes(seq_id = seq_id, start = start, end = end),
+    data = intervals, binwidth = 100, track = "coverage"
+  ) +
   scale_y_continuous(limits = c(0, 1),
                     labels = scales::label_percent()) +
   coord_collinear()
 
-ggchord(data = seqs) +
-  geom_track_line(data = intervals, aes(y = after_stat(mean_depth)),
-                  stat = "coverage", binwidth = 100) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_track_line(
+    aes(seq_id = seq_id, start = start, end = end, y = after_stat(mean_depth)),
+    data = intervals, stat = "coverage", binwidth = 100
+  ) +
   coord_collinear()
 }

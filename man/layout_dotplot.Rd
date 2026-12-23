@@ -47,8 +47,12 @@ links <- data.frame(
   identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-ggchord(data = seqs) +
-  geom_dotplot_segment(data = links) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_dotplot_segment(
+    aes(seq_id, start, end, seq_id2, start2, end2,
+        strand = strand, strand2 = strand2),
+    data = links
+  ) +
   layout_dotplot(x_order = "A", y_order = "B", y_orientation = -1) +
   coord_dotplot()
 }

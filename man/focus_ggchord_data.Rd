@@ -54,5 +54,6 @@ bundle <- ggchord_data(seqs, features=list(genes=genes), links=list(matches=link
 loci <- data.frame(seq_id=c("A","B"), start=c(50,100), end=c(700,700),
                    locus_id=c("A_window","B_window"))
 local <- focus_ggchord_data(bundle, loci)
-ggchord(local$sequences) + geom_gene(data=local$features$genes)
+ggchord(local$sequences, aes(seq_id = seq_id, length = length)) +
+  geom_gene(aes(seq_id, start, end, strand), data = local$features$genes)
 }

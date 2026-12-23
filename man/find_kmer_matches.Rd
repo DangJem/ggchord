@@ -60,8 +60,14 @@ observation, including both directions of a reverse-complement palindrome.
 fragments <- data.frame(seq_id = c("A", "B"), sequence = c("ACATAC", "GTATGT"))
 matches <- find_kmer_matches(fragments[1, ], fragments[2, ], k = 2,
   alphabet = "DNA", strand = "both", max_matches = 100)
-ggchord(data.frame(seq_id = fragments$seq_id, length = 6)) +
-  geom_dotplot_point(aes(colour = direction), data = matches) +
+ggchord(
+  data.frame(seq_id = fragments$seq_id, length = 6),
+  aes(seq_id = seq_id, length = length)
+) +
+  geom_dotplot_point(
+    aes(seq_id, pos, seq_id2, pos2, colour = direction),
+    data = matches
+  ) +
   layout_dotplot(x_order = "A", y_order = "B") +
   coord_dotplot()
 }

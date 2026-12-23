@@ -113,15 +113,21 @@ genes <- data.frame(
   type = c("CDS", "tRNA", "CDS")
 )
 
-ggchord(seqs) +
-  geom_gene(data = genes, id = "genes") +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_gene(aes(seq_id, start, end, strand), data = genes, id = "genes") +
   geom_feature_label(aes(label = label), layer = "genes") +
   coord_collinear(fit = "labels")
 
 repeats <- data.frame(seq_id = "p", start = c(10, 44, 78),
   end = c(28, 62, 96), strand = ".", label = "repeat")
-ggchord(data.frame(seq_id = "p", length = 2400, topology = "circular")) +
-  geom_feature(data = repeats, id = "features", position = position_lanes(side = "inside")) +
+ggchord(
+  data.frame(seq_id = "p", length = 2400, topology = "circular"),
+  aes(seq_id = seq_id, length = length, topology = topology)
+) +
+  geom_feature(
+    aes(seq_id, start, end, strand = strand),
+    data = repeats, id = "features", position = position_lanes(side = "inside")
+  ) +
   geom_feature_label(aes(label = label), layer = "features",
     repeats = "collect", label_layout = label_repel(region = "inside")) +
   coord_circular()

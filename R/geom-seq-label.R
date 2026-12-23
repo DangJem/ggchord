@@ -26,16 +26,20 @@
 #'   seq_unit = "bp", topology = "linear"
 #' )
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
 #'   geom_seq_label(
 #'     aes(label = seq_id), anchor = "start",
-#'     label_layout = label_fixed(orientation = "horizontal", offset = 6, along = 4)
+#'     label_layout = label_fixed(orientation = "horizontal", offset = 6, offset_along = 4)
 #'   ) +
 #'   coord_collinear(fit = "labels")
 #'
-#' ggchord(seqs) + geom_seq_arrow() +
-#'   geom_seq_label(label_layout = label_fixed(orientation = "tangent", offset = 4)) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq_arrow() +
+#'   geom_seq_label(
+#'     aes(label = seq_id),
+#'     label_layout = label_fixed(orientation = "tangent", offset = 4)
+#'   ) +
 #'   coord_chord(start_angle = 40)
 geom_seq_label <- function(mapping = NULL, data = NULL, position = "identity", ...,
     layer = auto_layer(), pair_member = NULL, anchor = "center",

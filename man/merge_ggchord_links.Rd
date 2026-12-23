@@ -63,7 +63,11 @@ links <- data.frame(
   identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-summaries <- merge_ggchord_links(links, max_gap=20, extra_columns="consistent")
-ggchord(seqs) + geom_link_ribbon(data=summaries)
+summaries <- merge_ggchord_links(links, max_gap = 20, extra_columns = "consistent")
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_link_ribbon(
+    aes(seq_id, start, end, seq_id2, start2, end2),
+    data = summaries
+  )
 data_report(summaries)$lineage
 }

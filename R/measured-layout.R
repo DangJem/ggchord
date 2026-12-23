@@ -14,7 +14,9 @@
 #' @export
 #' @examples
 #' seqs <- data.frame(seq_id = "A", length = 1000)
-#' p <- ggchord(seqs) + geom_seq() + coord_collinear()
+#' p <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq() +
+#'   coord_collinear()
 #' measured <- measure_ggchord_layout(p, width = 6, height = 4, device = "pdf")
 #' diagnose_ggchord(measured)
 #' map_ggchord_position(measured, data.frame(source_seq_id = "A", source_position = 100))

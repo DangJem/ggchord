@@ -20,8 +20,14 @@
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-GT", B = "ACTGT"), alphabet = "DNA")
-#' ggchord(data = alignment_cells(aln)) + geom_grid() +
-#'   scale_fill_residue("DNA", values = c(G = "#D9A400")) + coord_grid()
+#' ggchord(
+#'   alignment_cells(aln),
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+#' ) +
+#'   geom_grid() +
+#'   scale_fill_residue("DNA", values = c(G = "#D9A400")) +
+#'   coord_grid()
 scale_fill_residue <- function(alphabet = "DNA", name = ggplot2::waiver(), values = NULL, na.value = "#B8C1C5", guide = "legend", palette = "default", ...) {
 
   ggchord_check_argument_names(sys.call(), sys.function(), scale_fill_manual)
@@ -36,8 +42,14 @@ scale_fill_residue <- function(alphabet = "DNA", name = ggplot2::waiver(), value
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACGTN"))
-#' ggchord(data = cells) + geom_grid(aes(colour = letter), representation = "text") +
-#'   scale_colour_residue(palette = "purine_pyrimidine") + coord_grid()
+#' ggchord(
+#'   cells,
+#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+#'       letter = letter, alphabet = alphabet)
+#' ) +
+#'   geom_grid(aes(colour = letter), representation = "text") +
+#'   scale_colour_residue(palette = "purine_pyrimidine") +
+#'   coord_grid()
 scale_colour_residue <- function(alphabet = "DNA", name = ggplot2::waiver(), values = NULL, na.value = "#B8C1C5", guide = "legend", palette = "default", ...) {
 
   ggchord_check_argument_names(sys.call(), sys.function(), ggplot2::scale_colour_manual)

@@ -34,7 +34,8 @@ reconstruct_layer <- function(lyr, data, mapping = NULL) {
 #' @return A declaration resolved when the layer is added.
 #' @export
 #' @examples
-#' ggchord(seq_data_example) + geom_seq(id = auto_id())
+#' ggchord(seq_data_example, aes(seq_id = seq_id, length = length)) +
+#'   geom_seq(id = auto_id())
 auto_id <- function() {
 
   structure(list(), class = "ggchord_auto_id")

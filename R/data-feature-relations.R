@@ -62,8 +62,12 @@ ggchord_relation_features <- function(data, caller) {
 #'
 #' f <- tempfile(fileext=".txt")
 #' writeLines("g1 g3", f)
-#' relations <- read_feature_relations(f, features=genes)
-#' ggchord(seqs) + geom_link_ribbon(data=relations$links$feature_relations)
+#' relations <- read_feature_relations(f, features = genes)
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_link_ribbon(
+#'     aes(seq_id, start, end, seq_id2, start2, end2),
+#'     data = relations$links$feature_relations
+#'   )
 #' unlink(f)
 read_feature_relations <- function(file, format = "pairs", features = NULL,
     unmatched = "error", keep_source_file = FALSE) {

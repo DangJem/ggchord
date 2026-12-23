@@ -187,8 +187,10 @@ ggchord_reference_primer_bindings <- function(ids, sequences) {
 #' target <- c(A="TTGCAAAAACG")
 #' bindings <- find_primer_bindings(target, primers=c(test="ACGTTGCA"),
 #'                                 circular=TRUE, min_annealed_bases=8)
-#' ref <- as_ggchord_seq(data.frame(seq_id="A", length=nchar(target)), seq_unit="bp", topology="circular")
-#' ggchord(ref) + geom_primer(data=bindings) + coord_circular()
+#' ref <- as_ggchord_seq(data.frame(seq_id = "A", length = nchar(target)), seq_unit = "bp", topology = "circular")
+#' ggchord(ref, aes(seq_id = seq_id, length = length, topology = topology)) +
+#'   geom_primer(aes(seq_id, start, end, strand), data = bindings) +
+#'   coord_circular()
 find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
     match = "exact", min_annealed_bases = 15L, circular = NULL, unique_only = FALSE) {
 
