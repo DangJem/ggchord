@@ -348,12 +348,14 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
-#' @param space Interpret positions in the source sequence (`"source"`) or
-#'   directly in grid columns (`"column"`). The default `"auto"` uses source
-#'   positions on paths. Grid tables must declare a single `space` or set this
-#'   argument explicitly. A gap has no source position.
-#' @param location Annotation position type: `"interval"`, `"site"`, `"cut"`, or
-#'   `"auto"` to determine it from the input columns and role mappings.
+#' @param geom Select interval, site or cuts. Auto resolves mapped roles after inheritance.
+#' @param coord_space Interpret positions in source cells or grid columns.
+#' @param location_type Cell anchor for points or interval endpoints.
+#' @param size Physical symbol size for sites and cuts.
+#' @param side,gap Placement side and clearance for marks.
+#' @param anchor Endpoint selection for interval cleavage events.
+#' @param pair_member Member selection for paired references.
+#' @param unknown_cut Handling of missing cleavage positions.
 #' @param shape A preset name or [shape_feature()] specification for the
 #'   chosen location. Omit it to map interval
 #'   categories with `aes(shape = ...)` and [ggplot2::scale_shape_manual()],
@@ -375,174 +377,39 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' @param inherit.aes Whether to inherit plot mappings and evaluate them on the layer data.
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
-#' @details Intervals use `seq_id` and one-based inclusive `start` and `end`.
-#' Intervals cover complete cells, including both endpoints. Sites lie at cell centres.
-#' These interval shapes work in both [coord_collinear()] and
-#' [coord_circular()]:
-#'
-#' - `"block"`: the default. A filled band drawn along the interval.
-#' - `"arrow"`: a filled directional band with a pointed end.
-#' - `"arrow_flush"`: directional band with the head base and shaft equally wide.
-#' - `"arrow_triangle"`: a wedge spanning the whole directional interval.
-#' - `"diamond"` and `"point"`: a diamond or circle at the visible midpoint.
-#' - `"tick"`: a short normal stroke at the visible midpoint.
-#' - `"capped_line"`: a thin stroke with a cap inside each end. Set or map
-#'   `colour` to style both the stroke and the caps.
-#' - `"arrow_arc"`: a slender directional stroke that follows the sequence
-#'   path. A standalone legend shows a straight sample of its outline.
-#' - `"chevron"`: a pointed band with a notched tail.
-#' - `"lollipop"`: a stem from the backbone to a round head at the midpoint
-#'   of the displayed interval or visible segment.
-#'
-#' On a circular reference, the flanks of an interval triangle or diamond
-#' taper along the track between their vertices.
-#'
-#' Use [shape_feature()] to set part dimensions, colours and short-interval
-#' behaviour. Use `shape_feature("prototype", ...)` to assemble an interval
-#' outline from its body, head and tail. A legend uses a representative
-#' sample of the same specification. A bidirectional `"arrow_triangle"`
-#' has two tips across the interval.
-#'
-#' A short interval uses the shape selected for its layer or mapped group.
-#' A band or arrow can appear as a fine stroke when its displayed extent
-#' is narrower than one output pixel. Choose `shape = "point"` to draw
-#' a circle at the interval midpoint, or assign `"point"` to a group with
-#' [ggplot2::scale_shape_manual()]. The source interval retains its endpoints.
-#'
-#' Sites use `seq_id` and one-based `pos`. Their shapes are `"tick"` (the
-#' default), `"point"`, `"diamond"`, `"lollipop"` and `"block"`. A lollipop
-#' uses the visible midpoint for an interval and `pos` for a site. See
-#' [geom_site()] for the size and placement of site symbols.
-#'
-#' A cut's default `"tick"` marks one interbase position, using `cut_top`
-#' when known and otherwise `cut_bottom`. Choose `"cut"` to show the two
-#' strand boundaries separately. The `"block"`, `"point"`, `"diamond"`
-#' and `"lollipop"` presets also mark each known boundary. When both
-#' boundaries are unknown, the two line presets can mark the recognition
-#' position `pos`. See [geom_cuts()].
-#'
-#' Supply strand `+`, `-`, `+/-` (both directions), or `.` (undirected),
-#' with disjoint segments when applicable. Bidirectional arrow shapes retain
-#' one source entity and use heads at both ends. The gene shortcut defaults to
-#' an arrow and strand placement. The primer shortcut defaults to a directional
-#' narrow path, and the region shortcut defaults to a translucent block.
-#' In circular coordinates, `"arrow"` on feature and gene layers retains the
-#' full body thickness. Its default head is 1.4 times that thickness along
-#' the interval and 1.6 times that thickness across it.
+#' @details Auto uses mapped start and end for intervals, pos or boundary
+#'   for sites and boundary2 for cuts. Select cuts explicitly for paired
+#'   point records or for marks derived from an interval.
 #' @examples
-#' library(ggplot2)
-#'
-#' seqs <- data.frame(
-#'   seq_id = c("A", "B"), length = c(1000, 800),
-#'   seq_unit = "bp", topology = "linear"
-#' )
-#'
-#' genes <- data.frame(
-#'   seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
-#'   start = c(100, 400, 150), end = c(240, 620, 380),
-#'   strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
-#'   type = c("CDS", "tRNA", "CDS")
-#' )
-#'
-#' gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
-#'
-#' ggchord(seqs) +
-#'   geom_seq() +
-#'   geom_feature(
-#'     aes(shape = type, fill = type), data = genes,
-#'     thickness = c(A = 2.5, B = 1.5)
-#'   ) +
-#'   scale_shape_manual(values = c(CDS = "arrow", tRNA = "block")) +
-#'   scale_fill_manual(values = gene_colours) +
+#' refs <- data.frame(chr = "A", n = 100)
+#' regions <- data.frame(chr = "A", lo = 8, hi = 45)
+#' ggchord() +
+#'   geom_seq(aes(chr, n), data = refs) +
+#'   geom_feature(aes(chr, lo, hi), data = regions) +
+#'   geom_feature(aes(chr, lo, hi), data = regions, geom = "cuts", gap = 1) +
 #'   coord_collinear()
-#'
-#' sites <- data.frame(seq_id = "A", pos = 300, site_id = "s1", label = "Site 1")
-#' ggchord(seqs) + geom_seq() +
-#'   geom_feature(data = sites, shape = "lollipop", id = "sites") +
-#'   geom_feature_label(aes(label = label), layer = "sites",
-#'     label_layout = layout_label_fixed(offset = 9), leader = "none") +
-#'   coord_collinear(fit = "labels")
-#'
-#' # Compare interval shapes on the same reference.
-#' interval_shapes <- c(
-#'   "block", "arrow", "arrow_flush", "arrow_triangle", "diamond",
-#'   "capped_line", "arrow_arc", "chevron", "lollipop", "point", "tick"
-#' )
-#' shape_numbers <- sprintf("%02d", seq_along(interval_shapes))
-#'
-#' shape_reference <- data.frame(
-#'   seq_id = "demo", length = 2650L, seq_unit = "bp", topology = "circular"
-#' )
-#' shape_intervals <- data.frame(
-#'   seq_id = "demo",
-#'   start = seq(45L, by = 240L, length.out = length(interval_shapes)),
-#'   strand = "+",
-#'   label = shape_numbers,
-#'   glyph = factor(interval_shapes, levels = interval_shapes)
-#' )
-#' shape_intervals$end <- shape_intervals$start + 165L
-#'
-#' shape_comparison <- ggchord(shape_reference) +
-#'   geom_seq(geometry = "line", colour = "#89979A", show.legend = FALSE) +
-#'   geom_feature(
-#'     aes(shape = glyph), data = shape_intervals, location = "interval",
-#'     id = "interval_marks", position = position_offset(6), thickness = 3,
-#'     fill = "#77B5AE", colour = "#24474A"
-#'   ) +
-#'   geom_feature_label(
-#'     aes(label = label), layer = "interval_marks", anchor = "middle",
-#'     label_layout = layout_label_fixed(orientation = "horizontal", offset = 5),
-#'     leader = "none", colour = "#24474A", size = 3.2
-#'   ) +
-#'   scale_shape_manual(
-#'     name = "Interval shape",
-#'     values = stats::setNames(interval_shapes, interval_shapes),
-#'     breaks = interval_shapes,
-#'     labels = paste(shape_numbers, interval_shapes),
-#'     guide = guide_legend(ncol = 4, theme = theme(legend.byrow = TRUE))
-#'   ) +
-#'   scale_seq_continuous(guide = "none") +
-#'   theme_ggchord_minimal() +
-#'   theme(
-#'     legend.position = "bottom",
-#'     legend.title.position = "top",
-#'     legend.key.width = grid::unit(11, "mm"),
-#'     legend.key.height = grid::unit(6, "mm"),
-#'     legend.text = element_text(size = 10),
-#'     plot.margin = margin(9, 12, 9, 12)
-#'   )
-#'
-#' collinear_shapes <- shape_comparison + coord_collinear() +
-#'   labs(title = "Interval shapes in collinear coordinates")
-#' circular_shapes <- shape_comparison + coord_circular(fit = "labels") +
-#'   guides(shape = guide_legend(ncol = 1)) +
-#'   theme(legend.position = "right") +
-#'   labs(title = "Interval shapes in circular coordinates")
-#'
-#' collinear_shapes
-#' circular_shapes
-geom_feature <- function(mapping = NULL, data = NULL, location = "auto", shape = NULL,
-    thickness = 2, stat = "identity", position = ggplot2::waiver(), ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id(),
-    space = "auto") {
+geom_feature <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = ggplot2::waiver(), ..., geom = "auto", location_type = NULL,
+    coord_space = "auto", shape = NULL, thickness = NULL, size = NULL, anchor = NULL,
+    side = NULL, gap = NULL, pair_member = NULL, unknown_cut = NULL, na.rm = FALSE,
+    show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  location <- ggchord_match_arg(location, c("auto", "interval", "site", "cut"))
+  if (isTRUE(geom %in% c("gene", "primer")))
+    ggchord_stop("Use geom_", geom, "() for that preset or geom = 'interval'")
+  geom <- ggchord_match_choice(geom, c("auto", "interval", "site", "cuts"), "geom")
   n <- sum(attr(mapping, "ggchord_positions", exact = TRUE)$raw == "")
-  interval <- location == "interval" || (location == "auto" &&
-    (n >= 3L || any(c("start", "end") %in% names(mapping))))
-  slots <- if (interval) ggchord_slots$geom_gene else ggchord_slots$geom_site
+  slots <- switch(geom, cuts = ggchord_slots$geom_cuts, interval = ggchord_slots$geom_gene,
+    site = ggchord_slots$geom_site, if (n >= 3L || any(c("start", "end") %in% names(mapping)))
+      ggchord_slots$geom_gene else ggchord_slots$geom_site)
   mapping <- ggchord_local_mapping(mapping, slots, "geom_feature()")
-  args <- list(shape = shape, fixed_shape = !is.null(shape), thickness = thickness,
-    stat = stat, position = position, dots = list(...), na.rm = na.rm,
+  space <- ggchord_match_choice(coord_space, c("auto", "source", "column"), "coord_space")
+  args <- list(stat = stat, position = position, dots = list(...), na.rm = na.rm,
     show.legend = show.legend, inherit.aes = inherit.aes, id = id,
-    fixed_size = !missing(thickness))
-  space <- ggchord_match_choice(space, c("auto", "source", "column"), "space")
-  if (location != "auto") {
-    layer <- do.call(ggchord_annotation_layer, c(list(mapping, data, location), args))
-    layer$ggchord_params$space <- space
-    return(layer)
-  }
+    options = Filter(Negate(is.null), list(shape = shape, location_type = location_type,
+      pair_member = pair_member, size = size, thickness = thickness, anchor = anchor,
+      side = side, gap = gap, unknown_cut = unknown_cut)))
+  if (geom != "auto") return(ggchord_feature_dispatch(mapping, data, geom, args, space))
 
   ggchord_reject_shape_dots(args$dots)
   # Inherited role mappings and data callbacks can reveal the location only
@@ -553,6 +420,28 @@ geom_feature <- function(mapping = NULL, data = NULL, location = "auto", shape =
   layer$ggchord_type <- "annotation"
   layer$ggchord_params <- list(type = "annotation", id = id, annotation_args = args, space = space)
   ggchord_capture_layer_input(layer, data, mapping, character())
+}
+
+ggchord_feature_dispatch <- function(mapping, data, geom, args, space) {
+  options <- args$options
+  args$options <- NULL
+  invalid <- intersect(names(options), switch(geom,
+    interval = c("size", "side", "anchor", "gap", "unknown_cut"),
+    site = c("thickness", "anchor", "unknown_cut"), cuts = "thickness"))
+  if (length(invalid)) ggchord_stop("geom_feature(): ", invalid[1L], " does not apply to ", geom)
+  if (geom != "interval") {
+    dots <- args$dots
+    args$dots <- NULL
+    return(do.call(if (geom == "cuts") geom_cuts else geom_site,
+      c(list(mapping = mapping, data = data, coord_space = space), args, options, dots)))
+  }
+  layer <- do.call(ggchord_annotation_layer, c(list(mapping = mapping, data = data,
+    location = "interval", shape = options$shape, fixed_shape = !is.null(options$shape),
+    thickness = options$thickness %||% 2), args))
+  layer$ggchord_params$space <- space
+  layer$ggchord_params$location_type <- options$location_type
+  layer$ggchord_params$pair_member <- options$pair_member
+  layer
 }
 
 ggchord_annotation_layer <- function(mapping, data, location, shape, fixed_shape,
@@ -582,12 +471,14 @@ ggchord_materialize_annotation <- function(layer, plot) {
   if (isTRUE(layer$inherit.aes)) {
     for (key in setdiff(names(plot$mapping), names(mapping))) mapping[[key]] <- plot$mapping[[key]]
   }
-  projected <- intersect(names(mapping), c("seq_id", "start", "end", "pos", "cut_top", "cut_bottom"))
-  schema <- mapping[projected]
-  location <- ggchord_annotation_location(schema, "auto", "geom_feature()")
-  resolved <- do.call(ggchord_annotation_layer,
-    c(list(layer$ggchord_input_mapping, source, location), layer$ggchord_params$annotation_args))
-  resolved$ggchord_params$space <- layer$ggchord_params$space
+  roles <- names(mapping)
+  interval <- any(c("start", "end") %in% roles)
+  site <- any(c("pos", "boundary") %in% roles)
+  if ((interval && site) || (interval && "boundary2" %in% roles))
+    ggchord_stop("geom_feature(): ambiguous address, select geom explicitly")
+  geom <- if ("boundary2" %in% roles) "cuts" else if (site) "site" else "interval"
+  resolved <- ggchord_feature_dispatch(layer$ggchord_input_mapping, source, geom,
+    layer$ggchord_params$annotation_args, layer$ggchord_params$space)
   resolved$ggchord_layer_id <- layer$ggchord_layer_id
   resolved$ggchord_params$id <- layer$ggchord_params$id
   resolved$ggchord_params$annotation_source_key <- layer$ggchord_params$annotation_source_key

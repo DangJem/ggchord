@@ -1,5 +1,7 @@
 #' Highlight reference intervals
 #' @export
+#' @param pair_member Select a member of a paired reference.
+#' @param location_type Cell position for each endpoint.
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
 #' @param shape Preset name or [shape_feature()] specification. A fixed shape takes priority over its mapping.
@@ -40,14 +42,17 @@
 #'   geom_seq_region(data = genes, fill = "#E5B66A", thickness = 4) +
 #'   geom_seq() +
 #'   coord_collinear()
-geom_seq_region <- function(mapping = NULL, data = NULL, shape = "block",
-    thickness = 2, stat = "identity", position = ggplot2::waiver(),
-    alpha = 0.25, ..., na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+geom_seq_region <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = ggplot2::waiver(), ..., pair_member = NULL, location_type = NULL,
+    shape = "block", thickness = 2, alpha = 0.25, na.rm = FALSE, show.legend = NA,
+    inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   layer <- ggchord_annotation_layer(mapping, data, "interval", shape, !missing(shape), thickness,
     stat, position, c(list(alpha = alpha), list(...)), na.rm, show.legend, inherit.aes, id,
     feature_role = "region")
+  layer$ggchord_params$location_type <- location_type
+  layer$ggchord_params$pair_member <- pair_member
   layer$ggchord_params$style_defaults["alpha"] <- missing(alpha)
   layer
 }

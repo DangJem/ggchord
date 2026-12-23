@@ -7,17 +7,24 @@
 geom_feature(
   mapping = NULL,
   data = NULL,
-  location = "auto",
-  shape = NULL,
-  thickness = 2,
   stat = "identity",
   position = ggplot2::waiver(),
   ...,
+  geom = "auto",
+  location_type = NULL,
+  coord_space = "auto",
+  shape = NULL,
+  thickness = NULL,
+  size = NULL,
+  anchor = NULL,
+  side = NULL,
+  gap = NULL,
+  pair_member = NULL,
+  unknown_cut = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
-  id = auto_id(),
-  space = "auto"
+  id = auto_id()
 )
 }
 \arguments{
@@ -25,8 +32,21 @@ geom_feature(
 
 \item{data}{Observation table or a data function. For ggchord layers, provide the required data-role columns.}
 
-\item{location}{Annotation position type: \code{"interval"}, \code{"site"}, \code{"cut"}, or
-\code{"auto"} to determine it from the input columns and role mappings.}
+\item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.
+A custom Stat works on source intervals. An explicit group takes priority;
+otherwise discrete starting visual aesthetics group the records within each panel.
+Device refinement reuses the source statistic from the current render.}
+
+\item{position}{A local \link[=position_offset]{Position}. When omitted,
+the position follows the annotation role and \code{\link[=layout_annotations]{layout_annotations()}}.}
+
+\item{...}{Additional named visual styles and parameters accepted by this layer.}
+
+\item{geom}{Select interval, site or cuts. Auto resolves mapped roles after inheritance.}
+
+\item{location_type}{Cell anchor for points or interval endpoints.}
+
+\item{coord_space}{Interpret positions in source cells or grid columns.}
 
 \item{shape}{A preset name or \code{\link[=shape_feature]{shape_feature()}} specification for the
 chosen location. Omit it to map interval
@@ -39,15 +59,15 @@ references or biological strands, e.g. \code{c("+" = 2, "-" = 5)}. A missing
 strand uses 2 mm. For a site, use a single value
 to set the symbol size, as with the \code{size} argument to \code{\link[=geom_site]{geom_site()}}.}
 
-\item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.
-A custom Stat works on source intervals. An explicit group takes priority;
-otherwise discrete starting visual aesthetics group the records within each panel.
-Device refinement reuses the source statistic from the current render.}
+\item{size}{Physical symbol size for sites and cuts.}
 
-\item{position}{A local \link[=position_offset]{Position}. When omitted,
-the position follows the annotation role and \code{\link[=layout_annotations]{layout_annotations()}}.}
+\item{anchor}{Endpoint selection for interval cleavage events.}
 
-\item{...}{Additional named visual styles and parameters accepted by this layer.}
+\item{side, gap}{Placement side and clearance for marks.}
+
+\item{pair_member}{Member selection for paired references.}
+
+\item{unknown_cut}{Handling of missing cleavage positions.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -56,11 +76,6 @@ the position follows the annotation role and \code{\link[=layout_annotations]{la
 \item{inherit.aes}{Whether to inherit plot mappings and evaluate them on the layer data.}
 
 \item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
-
-\item{space}{Interpret positions in the source sequence (\code{"source"}) or
-directly in grid columns (\code{"column"}). The default \code{"auto"} uses source
-positions on paths. Grid tables must declare a single \code{space} or set this
-argument explicitly. A gap has no source position.}
 }
 \value{
 A ggplot2 layer for addition to a plot.
@@ -70,152 +85,16 @@ Features have a dark 0.25 mm outline by default. Compact symbols use a
 finer outline unless a linewidth is set or mapped.
 }
 \details{
-Intervals use \code{seq_id} and one-based inclusive \code{start} and \code{end}.
-Intervals cover complete cells, including both endpoints. Sites lie at cell centres.
-These interval shapes work in both \code{\link[=coord_collinear]{coord_collinear()}} and
-\code{\link[=coord_circular]{coord_circular()}}:
-\itemize{
-\item \code{"block"}: the default. A filled band drawn along the interval.
-\item \code{"arrow"}: a filled directional band with a pointed end.
-\item \code{"arrow_flush"}: directional band with the head base and shaft equally wide.
-\item \code{"arrow_triangle"}: a wedge spanning the whole directional interval.
-\item \code{"diamond"} and \code{"point"}: a diamond or circle at the visible midpoint.
-\item \code{"tick"}: a short normal stroke at the visible midpoint.
-\item \code{"capped_line"}: a thin stroke with a cap inside each end. Set or map
-\code{colour} to style both the stroke and the caps.
-\item \code{"arrow_arc"}: a slender directional stroke that follows the sequence
-path. A standalone legend shows a straight sample of its outline.
-\item \code{"chevron"}: a pointed band with a notched tail.
-\item \code{"lollipop"}: a stem from the backbone to a round head at the midpoint
-of the displayed interval or visible segment.
-}
-
-On a circular reference, the flanks of an interval triangle or diamond
-taper along the track between their vertices.
-
-Use \code{\link[=shape_feature]{shape_feature()}} to set part dimensions, colours and short-interval
-behaviour. Use \code{shape_feature("prototype", ...)} to assemble an interval
-outline from its body, head and tail. A legend uses a representative
-sample of the same specification. A bidirectional \code{"arrow_triangle"}
-has two tips across the interval.
-
-A short interval uses the shape selected for its layer or mapped group.
-A band or arrow can appear as a fine stroke when its displayed extent
-is narrower than one output pixel. Choose \code{shape = "point"} to draw
-a circle at the interval midpoint, or assign \code{"point"} to a group with
-\code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}. The source interval retains its endpoints.
-
-Sites use \code{seq_id} and one-based \code{pos}. Their shapes are \code{"tick"} (the
-default), \code{"point"}, \code{"diamond"}, \code{"lollipop"} and \code{"block"}. A lollipop
-uses the visible midpoint for an interval and \code{pos} for a site. See
-\code{\link[=geom_site]{geom_site()}} for the size and placement of site symbols.
-
-A cut's default \code{"tick"} marks one interbase position, using \code{cut_top}
-when known and otherwise \code{cut_bottom}. Choose \code{"cut"} to show the two
-strand boundaries separately. The \code{"block"}, \code{"point"}, \code{"diamond"}
-and \code{"lollipop"} presets also mark each known boundary. When both
-boundaries are unknown, the two line presets can mark the recognition
-position \code{pos}. See \code{\link[=geom_cuts]{geom_cuts()}}.
-
-Supply strand \code{+}, \code{-}, \verb{+/-} (both directions), or \code{.} (undirected),
-with disjoint segments when applicable. Bidirectional arrow shapes retain
-one source entity and use heads at both ends. The gene shortcut defaults to
-an arrow and strand placement. The primer shortcut defaults to a directional
-narrow path, and the region shortcut defaults to a translucent block.
-In circular coordinates, \code{"arrow"} on feature and gene layers retains the
-full body thickness. Its default head is 1.4 times that thickness along
-the interval and 1.6 times that thickness across it.
+Auto uses mapped start and end for intervals, pos or boundary
+for sites and boundary2 for cuts. Select cuts explicitly for paired
+point records or for marks derived from an interval.
 }
 \examples{
-library(ggplot2)
-
-seqs <- data.frame(
-  seq_id = c("A", "B"), length = c(1000, 800),
-  seq_unit = "bp", topology = "linear"
-)
-
-genes <- data.frame(
-  seq_id = c("A", "A", "B"), feature_id = c("g1", "g2", "g3"),
-  start = c(100, 400, 150), end = c(240, 620, 380),
-  strand = c("+", "-", "+"), label = c("g1", "g2", "g3"),
-  type = c("CDS", "tRNA", "CDS")
-)
-
-gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
-
-ggchord(seqs) +
-  geom_seq() +
-  geom_feature(
-    aes(shape = type, fill = type), data = genes,
-    thickness = c(A = 2.5, B = 1.5)
-  ) +
-  scale_shape_manual(values = c(CDS = "arrow", tRNA = "block")) +
-  scale_fill_manual(values = gene_colours) +
+refs <- data.frame(chr = "A", n = 100)
+regions <- data.frame(chr = "A", lo = 8, hi = 45)
+ggchord() +
+  geom_seq(aes(chr, n), data = refs) +
+  geom_feature(aes(chr, lo, hi), data = regions) +
+  geom_feature(aes(chr, lo, hi), data = regions, geom = "cuts", gap = 1) +
   coord_collinear()
-
-sites <- data.frame(seq_id = "A", pos = 300, site_id = "s1", label = "Site 1")
-ggchord(seqs) + geom_seq() +
-  geom_feature(data = sites, shape = "lollipop", id = "sites") +
-  geom_feature_label(aes(label = label), layer = "sites",
-    label_layout = layout_label_fixed(offset = 9), leader = "none") +
-  coord_collinear(fit = "labels")
-
-# Compare interval shapes on the same reference.
-interval_shapes <- c(
-  "block", "arrow", "arrow_flush", "arrow_triangle", "diamond",
-  "capped_line", "arrow_arc", "chevron", "lollipop", "point", "tick"
-)
-shape_numbers <- sprintf("\%02d", seq_along(interval_shapes))
-
-shape_reference <- data.frame(
-  seq_id = "demo", length = 2650L, seq_unit = "bp", topology = "circular"
-)
-shape_intervals <- data.frame(
-  seq_id = "demo",
-  start = seq(45L, by = 240L, length.out = length(interval_shapes)),
-  strand = "+",
-  label = shape_numbers,
-  glyph = factor(interval_shapes, levels = interval_shapes)
-)
-shape_intervals$end <- shape_intervals$start + 165L
-
-shape_comparison <- ggchord(shape_reference) +
-  geom_seq(geometry = "line", colour = "#89979A", show.legend = FALSE) +
-  geom_feature(
-    aes(shape = glyph), data = shape_intervals, location = "interval",
-    id = "interval_marks", position = position_offset(6), thickness = 3,
-    fill = "#77B5AE", colour = "#24474A"
-  ) +
-  geom_feature_label(
-    aes(label = label), layer = "interval_marks", anchor = "middle",
-    label_layout = layout_label_fixed(orientation = "horizontal", offset = 5),
-    leader = "none", colour = "#24474A", size = 3.2
-  ) +
-  scale_shape_manual(
-    name = "Interval shape",
-    values = stats::setNames(interval_shapes, interval_shapes),
-    breaks = interval_shapes,
-    labels = paste(shape_numbers, interval_shapes),
-    guide = guide_legend(ncol = 4, theme = theme(legend.byrow = TRUE))
-  ) +
-  scale_seq_continuous(guide = "none") +
-  theme_ggchord_minimal() +
-  theme(
-    legend.position = "bottom",
-    legend.title.position = "top",
-    legend.key.width = grid::unit(11, "mm"),
-    legend.key.height = grid::unit(6, "mm"),
-    legend.text = element_text(size = 10),
-    plot.margin = margin(9, 12, 9, 12)
-  )
-
-collinear_shapes <- shape_comparison + coord_collinear() +
-  labs(title = "Interval shapes in collinear coordinates")
-circular_shapes <- shape_comparison + coord_circular(fit = "labels") +
-  guides(shape = guide_legend(ncol = 1)) +
-  theme(legend.position = "right") +
-  labs(title = "Interval shapes in circular coordinates")
-
-collinear_shapes
-circular_shapes
 }

@@ -1,5 +1,8 @@
 #' Draw primer binding intervals
 #' @export
+#' @param pair_member Select a member of a paired reference.
+#' @param location_type Cell position for each endpoint.
+#' @param coord_space Address space for the interval.
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
 #' @param shape Preset name or [shape_feature()] specification. A fixed shape takes priority over its mapping.
@@ -36,12 +39,17 @@
 #'   geom_seq(geometry = "double", thickness = 3) +
 #'   geom_primer(data = primers, thickness = 0.6, id = "primers") +
 #'   coord_circular()
-geom_primer <- function(mapping = NULL, data = NULL, shape = "arrow_arc",
-    thickness = 2, stat = "identity", position = ggplot2::waiver(), ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+geom_primer <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = ggplot2::waiver(), ..., pair_member = NULL, location_type = NULL,
+    coord_space = "auto", shape = "arrow", thickness = 2, na.rm = FALSE, show.legend = NA,
+    inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  ggchord_annotation_layer(mapping, data, "interval", shape, !missing(shape), thickness,
+  layer <- ggchord_annotation_layer(mapping, data, "interval", shape, !missing(shape), thickness,
     stat, position, list(...), na.rm, show.legend, inherit.aes, id,
     feature_role = "primer")
+  layer$ggchord_params$location_type <- location_type
+  layer$ggchord_params$pair_member <- pair_member
+  layer$ggchord_params$space <- ggchord_match_choice(coord_space, c("auto", "source", "column"), "coord_space")
+  layer
 }
