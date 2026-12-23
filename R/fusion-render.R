@@ -259,10 +259,11 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
     built <- attr(table,"ggchord_render_built")
     attr(table, "ggchord_render_built") <- NULL
     ggchord_output_capture_build(plot, built, layout)
-    panels[[id]] <- list(layout = layout, built = built, context = context,
-      seq_data = built$plot$ggchord$data$seq_data %||% spec$plot$ggchord$data$seq_data,
-      guides = ggchord_diagnostic_guides(table, dimensions),
-      magnify_scale_status = spec$plot$ggchord$magnify_scale_status)
+    panels[[id]] <- ggchord_scene(built, layout, context)
+    panels[[id]]$seq_data <- panels[[id]]$seq_data %||% spec$plot$ggchord$data$seq_data
+    panels[[id]]$guides <- ggchord_diagnostic_guides(table, dimensions)
+    panels[[id]]$magnify_scale_status <- spec$plot$ggchord$magnify_scale_status
+    attr(table, "ggchord_render_scene") <- NULL
     measured_leaves[[id]] <- panels[[id]]
     if (!is.null(layout))
       obstacle_parts[[paste0(id, "/text")]] <- ggchord_fusion_text_obstacles(panels[[id]], id)
@@ -349,7 +350,8 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
               ggchord_stop("Fusion link: unknown leaf panel '", selector$panel, "'")
             required <- layer$required[endsWith(layer$required, "2") == (side == "s")]
             if (!ggchord_fusion_incomplete(record, required))
-              ggchord_fusion_endpoint(panels, record, side, layer$id, source_row, layer$kind)
+              ggchord_fusion_endpoint(panels, record, side, layer$id, source_row, layer$kind,
+                if (side == "q") layer$location_type else layer$location_type2)
           }
           TRUE
         }, error = function(e) ggchord_fusion_layer_error(layer, "geometry", e, on_error))
@@ -359,8 +361,8 @@ ggchord_build_fusion_core <- function(x, on_error = NULL) {
         next
       }
       connection <- tryCatch({
-        q <- ggchord_fusion_endpoint(panels, record, "q", layer$id, source_row, layer$kind)
-        s <- ggchord_fusion_endpoint(panels, record, "s", layer$id, source_row, layer$kind)
+        q <- ggchord_fusion_endpoint(panels, record, "q", layer$id, source_row, layer$kind, layer$location_type)
+        s <- ggchord_fusion_endpoint(panels, record, "s", layer$id, source_row, layer$kind, layer$location_type2)
         if (q$panel == s$panel) ggchord_stop("Fusion: links require distinct panels")
         if (q$unit != s$unit) ggchord_stop("Fusion: bp/aa links require an explicit source projection")
         ggchord_check_character_origin(q, s, "Fusion link")

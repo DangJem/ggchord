@@ -280,7 +280,7 @@ ggchord_alignment_layout <- function(built, data) {
     seq_unit = unique(data$seq_unit))
 }
 
-ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, point = FALSE) {
+ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, point = FALSE, location_type = NULL) {
   d <- panel$layout$character_data
   candidates <- list()
   for (row in unique(d$display_row[d$seq_id == entity])) {
@@ -295,8 +295,12 @@ ggchord_alignment_interval <- function(panel, id, entity, start, end, instance, 
     if (nrow(a) > 1L) direction <- direction *
       sign(tail(a$display_column, 1L) - a$display_column[1L])
     # Source boundaries flank exact endpoint cells; interior gap columns are retained.
-    x <- if (point) a$display_column[ends[1L]] else
-      a$display_column[ends] + c(-.5, .5) * direction
+    type <- location_type %||% ggchord_location_type(NULL, interval = !point)
+    x <- if (point) a$display_column[ends[1L]] +
+      (ggchord_cell_edge(1, type)-.5)*strand_sign else {
+      if (start > end) type <- rev(type)
+      a$display_column[ends] + (ggchord_cell_edge(rep(1,2),type)-.5)*strand_sign
+    }
     candidates[[length(candidates) + 1L]] <- list(panel = id, key = row, instance = row,
       entity = entity, origin = 1, start = start, end = end, unit = a$seq_unit[1L],
       character_x = x, character_y = a$display_y[1L], point = point, facet = 1L, facet_key = list(),

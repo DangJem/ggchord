@@ -250,7 +250,7 @@ ggchord_fusion_check_path <- function(path, label) {
 }
 
 ggchord_fusion_link_roles <- c("panel_path", "panel_path2", "instance_id",
-  "instance_id2", "facet", "facet2")
+  "instance_id2", "facet", "facet2", "ring_id", "ring_id2")
 
 ggchord_fusion_link_spec <- function(layer) {
   p <- layer$ggchord_params
@@ -269,7 +269,7 @@ ggchord_fusion_link_spec <- function(layer) {
       ggchord_local_position(p$feature_position))
     ggchord_stop(caller, " on Fusion: use identity Stat and Position")
   unsupported <- c(p$fusion_controls, if (p$route$explicit_bulge) "bulge",
-    if (p$route$route == "shared") "shared route")
+    if (!p$route$route %in% c("curve", "straight")) p$route$route)
   styles <- c(if (kind == "ribbon") "fill", "colour", "alpha", "linewidth", "linetype")
   required <- if (kind == "ribbon") ggchord_schema$interval_link$required else
     ggchord_schema$point_link$required
@@ -285,9 +285,10 @@ ggchord_fusion_link_spec <- function(layer) {
     ggchord_stop(caller, " on Fusion: unsupported parameters or aesthetics: ",
       paste(unsupported, collapse = ", "))
   if (any(lengths(fixed) != 1L)) ggchord_stop(caller, " on Fusion: fixed styles must be scalar")
-  ggchord_required_mapping(mapping, required, caller)
+  ggchord_required_mapping(mapping, c(required, "panel_path", "panel_path2"), caller)
   structure(list(data = data, mapping = mapping, roles = roles, required = required,
     kind = kind, route = p$route$route, curvature = p$route$curvature,
+    location_type = p$route$location_type, location_type2 = p$route$location_type2,
     geom = layer$geom, params = params, fixed = c(fixed, params[options]),
     na.rm = params$na.rm, show.legend = layer$show.legend, id = p$id),
     class = "ggchord_fusion_link")
@@ -295,6 +296,8 @@ ggchord_fusion_link_spec <- function(layer) {
 
 ggchord_fusion_input <- function(layer) {
   data <- as.data.frame(layer$data)
+  unmapped <- setdiff(c(ggchord_fusion_link_roles, "strand", "strand2", "direction", "relative_strand"), names(layer$mapping))
+  data[intersect(names(data), unmapped)] <- NULL
   for (role in intersect(names(layer$mapping), layer$roles)) {
     value <- eval_tidy(layer$mapping[[role]], data = layer$data)
     if (role %in% c("facet", "facet2") && is.list(value) && length(names(value)))
@@ -821,10 +824,12 @@ ggchord_fusion_endpoint_selectors <- function(row, prefix, where) {
   if (!is.null(instance) && (!is.character(instance) || length(instance) != 1L || !nzchar(instance)))
     ggchord_stop(where, "instance selector must be a nonempty string")
   facet <- ggchord_fusion_facet(ggchord_fusion_selector(row, ggchord_endpoint_field(prefix, "facet")), where)
-  list(panel = panel, instance = instance, facet = facet)
+  ring <- ggchord_fusion_selector(row, ggchord_endpoint_field(prefix, "ring_id"))
+  if (!is.null(ring)) ggchord_check_layer_id(ring)
+  list(panel = panel, instance = instance, facet = facet, ring = ring)
 }
 
-ggchord_fusion_endpoint <- function(panels, row, prefix, layer_id, source_row, kind) {
+ggchord_fusion_endpoint <- function(panels, row, prefix, layer_id, source_row, kind, location_type = NULL) {
   where <- paste0("Fusion ", layer_id, " row ", source_row, " ", prefix, ": ")
   selected <- ggchord_fusion_endpoint_selectors(row, prefix, where)
   point <- kind == "link"
@@ -839,13 +844,14 @@ ggchord_fusion_endpoint <- function(panels, row, prefix, layer_id, source_row, k
     end <- lower
   }
   resolved <- ggchord_resolve_panel_interval(panels, entity, start, end,
-    selected$panel, selected$instance, where, selected$facet, point)
+    selected$panel, selected$instance, where, selected$facet, point, selected$ring, location_type)
   resolved$strand <- strand
   resolved
 }
 
 ggchord_resolve_panel_interval <- function(panels, entity, start, end,
-    selected_panel, selected_instance, where, selected_facet = NULL, point = FALSE) {
+    selected_panel, selected_instance, where, selected_facet = NULL, point = FALSE,
+    selected_ring = NULL, location_type = NULL) {
   if (length(entity)!=1 || is.na(entity) || !nzchar(entity) ||
       !is.numeric(start) || !is.numeric(end) || any(!is.finite(c(start,end))) || min(start,end) < 1 ||
       any(c(start,end) != floor(c(start,end)))) ggchord_stop(where, "invalid accession or one-based interval")
@@ -858,9 +864,9 @@ ggchord_resolve_panel_interval <- function(panels, entity, start, end,
   for (id in selected) {
     layout <- panels[[id]]$layout
     if (isTRUE(layout$character)) {
-      if (!length(selected_facet))
+      if (!length(selected_facet) && is.null(selected_ring))
         candidates <- c(candidates, ggchord_alignment_interval(panels[[id]], id,
-          entity, start, end, selected_instance, point = point))
+          entity, start, end, selected_instance, point = point, location_type = location_type))
       next
     }
     if (isTRUE(layout$dotplot) || is.null(layout) || is.null(layout$sequence_reference)) {
@@ -907,11 +913,13 @@ ggchord_resolve_panel_interval <- function(panels, entity, start, end,
           origin = origin, visible_end = origin + size - 1,
           reference_length = source$length[at[j]],
           reference_namespace = records[["reference_namespace"]][at[j]],
-          start = start, end = end, point = point,
+          start = start, end = end, point = point, location_type = location_type,
+          ring_id = frame$seq_ring[[key]],
           unit = frame$seq_unit %||% "bp")
         available[[length(available) + 1L]] <- endpoint
         if (originals[j] == entity && min(start, end) >= origin && max(start, end) <= endpoint$visible_end &&
             (is.null(selected_instance) || identical(endpoint$instance, selected_instance)) &&
+            (is.null(selected_ring) || identical(endpoint$ring_id, selected_ring)) &&
             ggchord_fusion_facet_match(facet_key, selected_facet))
           candidates[[length(candidates) + 1L]] <- endpoint
       }
@@ -963,8 +971,9 @@ ggchord_fusion_front <- function(panel, endpoint) {
   if (isTRUE(panel$layout$character)) return(ggchord_alignment_front(panel, endpoint))
   facet <- endpoint$facet %||% 1L
   layout <- panel$layout$panel_references[[facet]] %||% panel$layout
-  boundary <- ggchord_interval_front(endpoint$start, endpoint$end) - endpoint$origin + 1
-  pos <- if (isTRUE(endpoint$point)) ggchord_residue_center(endpoint$start - endpoint$origin + 1) else
+  type <- endpoint$location_type %||% ggchord_location_type(NULL, interval = !isTRUE(endpoint$point))
+  boundary <- if (!isTRUE(endpoint$point)) ggchord_interval_front(endpoint$start, endpoint$end, type) - endpoint$origin + 1
+  pos <- if (isTRUE(endpoint$point)) ggchord_cell_edge(endpoint$start - endpoint$origin + 1, type) else
     seq(boundary[1L], boundary[2L], length.out = 40)
   frame <- ggchord_panel_backbone_frame(layout, endpoint$key, pos)
   xy <- frame$xy
