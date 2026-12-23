@@ -306,8 +306,8 @@ ggchord_common_candidate <- function(seq_id, feature, method, start, end,
   } else if (strand == ".") {
     "block"
   } else if (feature_type %in% c("primer_bind", "protein_bind")) {
-    shape_feature("arrow", head_length = 1)
-  } else "arrow"
+    shape_spec("arrow_block", head_length = 1)
+  } else "arrow_block"
   data.frame(
     seq_id = seq_id,
     start = as.integer(start), end = as.integer(end), strand = strand,

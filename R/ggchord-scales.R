@@ -6,8 +6,8 @@ ggchord_uses_plasmid_feature_scale <- function(circular, levels) {
 }
 
 ggchord_default_feature_shapes <- function(levels) {
-  first <- c("arrow", "arrow_flush", "arrow_triangle", "diamond")
-  shapes <- c(first, setdiff(ggchord_feature_shapes, c(first, "prototype", "point", "tick")))
+  first <- c("arrow_block", "arrow_flush", "triangle", "diamond")
+  shapes <- c(first, setdiff(ggchord_feature_shapes, c(first, "prototype", "circle", "tick")))
   is_shape <- levels %in% ggchord_feature_shapes | startsWith(levels, "ggchord:")
   values <- if (all(is_shape)) levels else rep(shapes, length.out = length(levels))
   setNames(values, levels)

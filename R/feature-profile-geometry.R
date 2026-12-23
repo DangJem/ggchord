@@ -6,15 +6,30 @@ ggchord_anchor_mark <- function(profile, location, pos, boundaries, size) {
   }
   local <- function(pos, direction = 1, side = NA_character_) {
     switch(shape,
+      arrow = {
+        if (identical(profile$orientation, "along") ||
+            isTRUE(profile$direction %in% c("forward", "reverse")))
+          ggchord_stop("A site arrow must extend across the reference")
+        shaft <- profile$body_length %||% size
+        head <- profile$head_length %||% (size * .55)
+        half <- (profile$head_width %||% size) / 2
+        away <- identical(profile$direction, "away")
+        neck <- if (away) shaft else head
+        tip <- if (away) shaft + head else 0
+        base <- if (away) 0 else shaft + head
+        triangle <- glyph(pos, direction * c(neck, tip, neck), "triangle", "head", side)
+        triangle$along <- c(-half, 0, half)
+        list(glyph(pos, direction * c(base, neck), "path", "body", side), triangle)
+      },
       block = {
         width <- profile$body_width %||% size
         list(glyph(pos, if (is.na(side)) 0 else direction * width / 2,
           "block", "body", side, width))
       },
-      point = list(glyph(pos, 0, "point", "head", side, profile$head_width %||% size)),
+      circle = list(glyph(pos, 0, "point", "head", side, profile$head_width %||% size)),
       diamond = list(glyph(pos, 0, "diamond", "head", side, profile$head_width %||% size)),
       lollipop = {
-        tip <- direction * 1.5 * size
+        tip <- direction * (profile$body_length %||% (1.5 * size))
         list(glyph(pos, c(0, tip), "path", "body", side),
           glyph(pos, tip, "point", "head", side, profile$head_width %||% size))
       },
@@ -66,7 +81,7 @@ ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
   body_width <- if (profile$body_shape == "line" && is.null(profile$body_width)) {
     nominal_width * (if (profile$name == "capped_line") .055 else .24)
   } else width
-  if (profile$name == "arrow" && !fixed_body_width &&
+  if (profile$name == "arrow_block" && !fixed_body_width &&
       is.null(profile$body_width) && is.null(profile$head_width))
     body_width <- width * .72
   body_width <- max(body_width, .Machine$double.eps)
@@ -81,7 +96,7 @@ ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
     if (kind == "cap") return(nominal_width * .56 / radius)
     if (kind == "notch") return(span * .28)
     if (profile$name == "chevron") return(span * .32)
-    if (profile$name == "arrow_arc") return(min(span * .28, nominal_width * .55 / radius))
+    if (profile$name == "arrow") return(min(span * .28, nominal_width * .55 / radius))
     length_mm <- if (roles[[side]] == "head")
       ggchord_arrow_head_mm(profile, body_width / normal_metric, fixed_body_width) else 2
     length_mm * along_metric / radius
@@ -92,8 +107,8 @@ ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
     requested <- profile[[paste0(roles[[side]], "_width")]]
     if (!is.null(requested)) return(requested * normal_metric)
     if (kind == "cap") return(max(nominal_width * .48, body_width * 1.3))
-    if (profile$name == "arrow_arc") return(nominal_width * .62)
-    if (profile$name %in% c("arrow_triangle", "chevron")) return(width)
+    if (profile$name == "arrow") return(nominal_width * .62)
+    if (profile$name %in% c("triangle", "chevron")) return(width)
     body_width * if (fixed_body_width) ggchord_circular_arrow_head_ratio else 1.42
   }
   lengths <- vapply(names(ends), shape_length, numeric(1))
@@ -105,7 +120,7 @@ ggchord_profile_geometry <- function(profile, a_start, a_end, r0, width,
     if (profile$short_feature == "block") return(as_block())
     lengths <- lengths * (.9 * span / total)
   }
-  if (profile$name %in% c("arrow", "arrow_flush")) {
+  if (profile$name %in% c("arrow_block", "arrow_flush")) {
     lengths <- pmin(lengths, span * if (bidirectional) .225 else .45)
   }
   limits <- c(0, lengths[["tail"]], span - lengths[["head"]], span)

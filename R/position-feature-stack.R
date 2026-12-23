@@ -296,7 +296,7 @@ ggchord_body_native_contours <- function(unit, center, ref) {
     strand <- as.character(gene$strand)
     biological <- gene$.feature_biological_strand %||% strand
     both <- identical(biological, "+/-")
-    shape <- as.character(gene$.feature_shape %||% "arrow")
+    shape <- as.character(gene$.feature_shape %||% "arrow_block")
     width <- gene$.feature_width
     pieces <- ggchord_feature_intervals(gene$start, gene$end, lens[id], strand,
       circular = circular, continuous = continuous, full_cells = isTRUE(gene$.feature_full_cells), row = gene)

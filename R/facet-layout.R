@@ -166,7 +166,7 @@ ggchord_facet_feature_styles <- function(plot, sources, members, backbones) {
     trained <- shape_scale$clone()
     trained$train(shape_order)
     mapped_shapes <- as.character(trained$map(shape_order))
-    mapped_shapes[is.na(mapped_shapes)] <- "arrow"
+    mapped_shapes[is.na(mapped_shapes)] <- "arrow_block"
     result$feature_shape_order <- shape_order
     result$feature_shape_pal <- setNames(mapped_shapes, shape_order)
   }

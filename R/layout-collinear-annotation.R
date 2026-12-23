@@ -74,7 +74,7 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
     fields <- ggchord_collinear_position_fields(row)
     backbone <- unname(ref$y[id])
     center <- backbone + fields$normal_offset
-    shape <- as.character(row$.feature_shape %||% "arrow")
+    shape <- as.character(row$.feature_shape %||% "arrow_block")
     biological <- as.character(row$.feature_biological_strand %||% strand)
     full_cells <- isTRUE(row$.feature_full_cells)
     source_span <- if (full_cells) ggchord_interval_front(row$start, row$end) else

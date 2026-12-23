@@ -37,7 +37,7 @@ source grouping and reuse during rendering.}
 
 \item{location_type}{Cell position for each endpoint.}
 
-\item{shape}{Preset name or \code{\link[=shape_feature]{shape_feature()}} specification. A fixed shape takes priority over its mapping.}
+\item{shape}{Preset name or \code{\link[=shape_spec]{shape_spec()}} specification. A fixed shape takes priority over its mapping.}
 
 \item{thickness}{Interval thickness in mm or absolute grid units. Named values select
 references or biological strands, e.g. \code{c("+" = 2, "-" = 5)}. A missing

@@ -132,10 +132,10 @@ key_glyph_ribbon <- function(data, params, size) {
 #' @noRd
 ggchord_feature_key_spec <- function(data, params) {
   mapped <- as.character(data$shape)[1L]
-  value <- if (is.na(mapped)) params$arrow_key$shape %||% "arrow" else mapped
+  value <- if (is.na(mapped)) params$arrow_key$shape %||% "arrow_block" else mapped
   spec <- ggchord_parse_feature_shape(value)
   if (spec$name %in% ggchord_feature_shapes) spec else
-    ggchord_parse_feature_shape(params$arrow_key$shape %||% "arrow")
+    ggchord_parse_feature_shape(params$arrow_key$shape %||% "arrow_block")
 }
 
 ggchord_feature_key_shape <- function(data, params) {
@@ -160,7 +160,7 @@ key_glyph_feature <- function(data, params, size) {
       lwd = (style$linewidth %||% .25) * ggplot2::.pt, lty = style$linetype %||% 1,
       linejoin = "round", lineend = "round")
   }
-  if (shape %in% c("lollipop", "point", "tick")) {
+  if (shape %in% c("lollipop", "circle", "tick")) {
     data$shape <- spec$value %||% shape
     data$size <- key$thickness %||% 2
     data$alpha <- opacity

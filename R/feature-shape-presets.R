@@ -35,18 +35,16 @@ ggchord_feature_presets <- local({
   midpoint <- c(interval = "midpoint", site = "pos", cut = "each_boundary")
   list(
     block = ggchord_feature_preset("block", placement = all_locations),
-    arrow = ggchord_feature_preset("block", "triangle"),
+    arrow_block = ggchord_feature_preset("block", "triangle"),
     arrow_flush = ggchord_feature_preset("block", "triangle", width_rule = "body"),
-    arrow_triangle = ggchord_feature_preset("none", "triangle"),
+    triangle = ggchord_feature_preset("none", "triangle"),
     diamond = ggchord_feature_preset("none", "diamond", placement = midpoint),
     capped_line = ggchord_feature_preset("line", "cap", "cap"),
-    arrow_arc = ggchord_feature_preset("line", "triangle"),
+    arrow = ggchord_feature_preset("line", "triangle", placement = all_locations),
     chevron = ggchord_feature_preset("block", "triangle", "notch"),
     lollipop = ggchord_feature_preset("line", "circle", placement = midpoint),
-    point = ggchord_feature_preset("none", "circle", placement = midpoint),
-    tick = ggchord_feature_preset("tick",
-      placement = c(interval = "midpoint", site = "pos", cut = "preferred_boundary")),
-    cut = ggchord_feature_preset("cut", placement = c(cut = "each_boundary"))
+    circle = ggchord_feature_preset("none", "circle", placement = midpoint),
+    tick = ggchord_feature_preset("tick", placement = midpoint)
   )
 })
 
@@ -76,7 +74,6 @@ ggchord_feature_preset_rd <- function() {
   }, character(1))
   c("@section Presets and locations:",
     "A site uses its residue position. Intervals use their visible span or its midpoint.",
-    "At cuts, `tick` chooses the top boundary when known and otherwise the bottom one.",
-    "`cut` draws the known strand boundaries separately.", "",
+    "At cuts, the mark is drawn for each known member.", "",
     "| Preset | Body | Head | Tail | Locations |", "| --- | --- | --- | --- | --- |", rows)
 }

@@ -48,7 +48,7 @@ the position follows the annotation role and \code{\link[=layout_annotations]{la
 
 \item{coord_space}{Interpret positions in source cells or grid columns.}
 
-\item{shape}{A preset name or \code{\link[=shape_feature]{shape_feature()}} specification for the
+\item{shape}{A preset name or \code{\link[=shape_spec]{shape_spec()}} specification for the
 chosen location. Omit it to map interval
 categories with \code{aes(shape = ...)} and \code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}},
 or to use the default listed below. A fixed shape takes priority over

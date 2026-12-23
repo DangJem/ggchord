@@ -40,7 +40,7 @@ Identity positions keep the symbol at its recorded residue.}
 
 \item{coord_space}{Interpret coordinates in source or alignment column space.}
 
-\item{shape}{Preset name or \code{\link[=shape_feature]{shape_feature()}} specification. A fixed shape takes priority over its mapping.}
+\item{shape}{Preset name or \code{\link[=shape_spec]{shape_spec()}} specification. A fixed shape takes priority over its mapping.}
 
 \item{size}{Fixed symbol size in millimetres. To map size to data, use
 \code{aes(size = ...)} with a shared or \code{\link[=scale_for]{scale_for()}} size scale.}
@@ -73,7 +73,7 @@ whole span from the boundary before base 1 through the boundary after
 base 2, use \code{\link[=geom_seq_region]{geom_seq_region()}} with \code{start = 1L} and \code{end = 2L}.
 The lollipop extends from \code{pos} in the positive normal direction. Its
 stem length is 1.5 times \code{size}. Configure its head size or independently
-style the stem and head with \code{\link[=shape_feature]{shape_feature()}}. \code{\link[=position_offset]{position_offset()}}
+style the stem and head with \code{\link[=shape_spec]{shape_spec()}}. \code{\link[=position_offset]{position_offset()}}
 shifts the entire mark. Map shapes with \code{aes(shape = ...)} and
 \code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}.
 }

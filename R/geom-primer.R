@@ -5,7 +5,7 @@
 #' @param coord_space Address space for the interval.
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
-#' @param shape Preset name or [shape_feature()] specification. A fixed shape takes priority over its mapping.
+#' @param shape Preset name or [shape_spec()] specification. A fixed shape takes priority over its mapping.
 #' @param thickness Interval thickness in mm or absolute grid units. Named values select
 #'   references or biological strands, e.g. `c("+" = 2, "-" = 5)`. A missing
 #'   strand uses 2 mm.
@@ -21,7 +21,7 @@
 #' @details Provide one-based closed intervals with `seq_id`, `start` and
 #' `end`. A strand or disjoint segments can be supplied where appropriate.
 #' This shortcut uses the interval shapes listed in [geom_feature()].
-#' The default `"arrow_arc"` follows the reference path with a narrow directional stroke.
+#' The default `"arrow"` follows the reference path with a narrow directional stroke.
 #' @examples
 #' seqs <- data.frame(
 #'   seq_id = c("A", "B"), length = c(1000, 800),

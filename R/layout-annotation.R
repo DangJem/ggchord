@@ -147,7 +147,7 @@ ggchord_layout_annotation_step <- function(
       feature_shape <- if (".feature_shape" %in% names(gene)) {
         as.character(gene[[".feature_shape"]])
       } else {
-        "arrow"
+        "arrow_block"
       }
       full_cells <- isTRUE(gene$.feature_full_cells)
       if (!full_cells && gene$start == gene$end && !feature_shape %in% ggchord_midpoint_shapes) {
@@ -459,7 +459,7 @@ ggchord_layout_annotation_step <- function(
             fontface = gene_label_fontface,
             lineheight = gene_label_lineheight
           ), units_per_inch = label_measure_units)
-          shape <- as.character(gene$.feature_shape %||% "arrow")
+          shape <- as.character(gene$.feature_shape %||% "arrow_block")
           head_reserve <- if (shape %in% ggchord_block_arrow_shapes)
             gene$.feature_head_length %||% arrow_head_length else 0
           if (identical(as.character(gene$.feature_biological_strand %||% strand), "+/-"))

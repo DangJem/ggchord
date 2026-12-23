@@ -1,167 +1,101 @@
-#' Specify feature geometry
+#' Configure one component of a shape
 #'
-#' @param name Select the starting configuration. The default, `"prototype"`,
-#'   starts with a flat-ended block and lets you choose its body, head and
-#'   tail. A named preset supplies those parts and accepts adjustments to
-#'   their dimensions and styles. See Details for the supported locations.
-#' @param head_length,tail_length Requested end length along the sequence in
-#'   millimetres or absolute grid units. The full-span triangle uses the
-#'   interval length.
-#' @param head_width,tail_width End width across the sequence in millimetres
-#'   or absolute grid units. A notch and the head of `"arrow_flush"` use
-#'   the body width. For a circle or diamond, `head_width` sets the
-#'   nominal symbol diameter or cross-sequence width.
-#' @param short_feature End treatment when the visible interval is too short.
-#'   Choose `"shrink"` (default), `"block"`, or `"error"`.
-#' @param body_width Body width in millimetres or absolute grid units. For a
-#'   block at a site or cut boundary it sets the side of the square. For a
-#'   lollipop it sets stem thickness. For tick and cut it sets the full
-#'   normal extent, with each cut stroke using half.
+#' @param shape Part outline, interpreted by the receiving slot.
+#' @param length,width Positive physical dimensions in mm or absolute grid units.
+#' @param fill,colour Fill and outline. Use NA to suppress a channel.
+#' @return Component settings for [shape_spec()].
+#' @examples
+#' shape_part(width = 3, fill = "#B54F39")
+#' @export
+shape_part <- function(shape = NULL, length = NULL, width = NULL, fill = NULL, colour = NULL) {
+  ggchord_check_argument_names(sys.call(), sys.function())
+  if (!is.null(shape)) shape <- ggchord_match_choice(shape, c("block", "line", "double",
+    "band", "none", "tick", "triangle", "cap", "notch", "circle", "diamond"), "shape")
+  for (colour_value in list(fill, colour))
+    if (!is.null(colour_value)) ggchord_encode_body_colour(colour_value)
+  structure(Filter(Negate(is.null), list(shape = shape,
+    length = ggchord_feature_shape_mm(length, "length"),
+    width = ggchord_feature_shape_mm(width, "width"), fill = fill, colour = colour)),
+    class = "ggchord_shape_part")
+}
+
+#' Specify the geometry and paint of a shape
+#'
+#' @param name Preset or prototype for a custom outline.
+#' @param orientation Extension axis, auto, along or across.
+#' @param direction Forward or reverse along a path, toward or away across it.
+#' @param body,head,tail Components from [shape_part()]. Each field can be set once.
+#' @param marker Triangle, circle, diamond or a marker component.
+#' @param marker_at Relative positions from zero to one.
+#' @param marker_count Number of evenly spaced markers, exclusive with marker_at.
+#' @param marker_mode Automatic, overlay or integrated placement.
+#' @param body_shape,head_shape,tail_shape Prototype component outlines.
+#' @param body_length,head_length,tail_length,cap_length Physical lengths in mm.
+#' @param body_width,head_width,tail_width,cap_width Physical widths in mm.
 #' @param body_fill,body_colour,head_fill,head_colour,tail_fill,tail_colour
-#'   Fill and outline of each part. An explicit layer value or mapped
-#'   aesthetic takes priority for the corresponding channel. `NA` suppresses
-#'   the specified channel.
-#' @param body_shape For the prototype, `"block"` (default), `"line"` for a
-#'   thin body, `"none"` with a full-span triangle or a single head, or
-#'   `"tick"` and `"cut"` for normal strokes.
-#' @param head_shape,tail_shape For the prototype, `"none"` (flat),
-#'   `"triangle"`, `"cap"`, or `"notch"`. A head can also be
-#'   `"circle"` or `"diamond"` for anchored marks.
-#' @param cap_length,cap_width Common length and width for ends that use
-#'   `"cap"`. A dimension supplied for a particular end takes priority.
-#' @return A feature shape specification. Supply it to the layer's `shape`
-#'   argument or as a value in [ggplot2::scale_shape_manual()].
-#' @details `shape_feature()` starts as a block with two flat ends. A preset
-#'   selects a predefined outline and accepts dimensions and styles for its
-#'   active parts. Use the prototype to change the outline. The visible
-#'   interval sets the total length. The body fills the space between both
-#'   ends. The strand determines where the head and tail go on directional
-#'   shapes. Legend keys show a representative sample of the same profile.
-#'
-#' `"arrow"` adds a shouldered triangular head. Short intervals limit its
-#' length. Explicit head dimensions take precedence over the default proportions.
-#' `"arrow_flush"` uses a
-#' head as wide as its body. `"arrow_triangle"` is a full-span triangle.
-#' `"arrow_arc"` pairs a narrow body with a triangular head. `"chevron"`
-#' adds a triangular head and notched tail. `"capped_line"` has a narrow body
-#' with a cap at each end. Settings for absent parts raise an error.
-#'
-#' The same block specification spans an interval, draws a square centred on
-#' a site, or draws a square on the corresponding side of each known cut
-#' boundary. With no known cut boundary, the block is omitted. When no
-#' spec width is supplied, the layer's thickness or size supplies the width.
-#' Block legend keys show a representative location, including two squares
-#' for a staggered cut.
-#'
-#' Use a circular head with a line body for `"lollipop"`, or with no
-#' body for `"point"`. A diamond head with no body gives `"diamond"`.
-#' Use a tick or cut body with flat ends for `"tick"` or `"cut"`.
-#' The same lollipop specification starts from the sequence backbone at a
-#' visible interval midpoint, from the recorded `pos` at a site, or
-#' from each recorded chain boundary at a cut. On sites and cuts the
-#' stem extends 1.5 times the layer size. Interval stems reach the feature
-#' track. The layer controls placement in each location.
+#'   Part paints override the layer colour for that part. NA switches off a channel.
+#' @param short_span Treatment for short intervals, shrink, block or error.
+#' @return A single character key suitable for a layer or manual shape scale.
 #' @eval ggchord_feature_preset_rd()
 #' @examples
-#' library(ggplot2)
-#' seqs <- data.frame(seq_id = "A", length = 1000, seq_unit = "bp")
-#' intervals <- data.frame(
-#'   seq_id = "A", start = c(100, 580), end = c(430, 900),
-#'   strand = "+", kind = c("short", "standard")
-#' )
-#' ggchord(seqs) +
-#'   geom_seq() +
-#'   geom_feature(aes(shape = kind), data = intervals,
-#'     position = position_offset(4), fill = "#77B5AE") +
-#'   scale_shape_manual(name = "Arrow geometry", values = c(
-#'     short = shape_feature("arrow", head_length = 1),
-#'     standard = "arrow"
-#'   )) +
-#'   coord_collinear()
-#'
-#' block_reference <- data.frame(
-#'   seq_id = "A", length = 1000L, topology = "circular", seq_unit = "bp"
-#' )
-#' block_intervals <- data.frame(seq_id = "A", start = 120L, end = 310L, kind = "Interval")
-#' block_sites <- data.frame(seq_id = "A", pos = 490L, kind = "Site")
-#' block_cuts <- data.frame(
-#'   seq_id = "A", pos = 700L, cut_top = 700L, cut_bottom = 810L, kind = "Cut"
-#' )
-#' prototype <- shape_feature(
-#'   body_width = 4, body_fill = "#7ABCB7", body_colour = "#235354"
-#' )
-#'
-#' block_plot <- ggchord(block_reference) +
-#'   geom_seq(geometry = "line", colour = "#89979A", show.legend = FALSE) +
-#'   geom_feature(aes(shape = kind), data = block_intervals) +
-#'   geom_feature(aes(shape = kind), data = block_sites) +
-#'   geom_feature(aes(shape = kind), data = block_cuts) +
-#'   scale_shape_manual(
-#'     name = "Location type",
-#'     values = c(Interval = prototype, Site = prototype, Cut = prototype),
-#'     breaks = c("Interval", "Site", "Cut"),
-#'     guide = guide_legend(nrow = 1)
-#'   ) +
-#'   scale_seq_continuous(guide = "none") +
-#'   theme_ggchord_minimal() +
-#'   theme(
-#'     legend.position = "bottom",
-#'     legend.key.width = grid::unit(10, "mm"),
-#'     legend.key.height = grid::unit(8, "mm"),
-#'     plot.margin = margin(12, 14, 12, 14)
-#'   )
-#'
-#' block_plot + coord_collinear() +
-#'   labs(title = "One block specification in collinear coordinates")
-#' block_plot + coord_circular(fit = "labels") +
-#'   labs(title = "One block specification in circular coordinates")
-#'
-#' double_cap <- shape_feature(
-#'   body_shape = "line", head_shape = "cap", tail_shape = "cap",
-#'   body_width = 0.4, cap_length = 1, cap_width = 2, tail_width = 3,
-#'   head_fill = "#D98245", tail_fill = "#5885B2"
-#' )
-#' ggchord(seqs) +
-#'   geom_seq() +
-#'   geom_feature(data = intervals, shape = double_cap,
-#'     position = position_offset(4)) +
-#'   coord_collinear()
-#'
-#' # A cap at the head and a triangle at the tail form a custom outline.
-#' custom <- shape_feature(head_shape = "cap", tail_shape = "triangle",
-#'   head_width = 3, tail_length = 2)
-#' ggchord(seqs) + geom_seq() +
-#'   geom_feature(data = intervals, shape = custom) +
-#'   coord_collinear()
-#'
-#' lollipop <- shape_feature(
-#'   body_shape = "line", head_shape = "circle",
-#'   body_width = 0.4, body_colour = "#274F80",
-#'   head_width = 3, head_fill = "#EF9F55"
-#' )
-#' ggchord(block_reference) +
-#'   geom_seq() +
-#'   geom_feature(data = block_sites, shape = lollipop) +
-#'   geom_feature(data = block_cuts, shape = lollipop) +
-#'   coord_circular()
+#' red <- shape_part(width = 3, fill = "#B54F39")
+#' arrow_key <- shape_spec("arrow_block", head = red, head_length = 2)
+#' shape_spec("lollipop", head = red, body_length = 5, body_width = 0.35,
+#'   orientation = "across")
+#' ggplot2::scale_shape_manual(values = c(CDS = arrow_key, domain = "block"))
 #' @export
-shape_feature <- function(name = "prototype", head_length = NULL, head_width = NULL,
-    short_feature = NULL, body_width = NULL, body_fill = NULL, body_colour = NULL,
-    body_shape = NULL, head_shape = NULL, tail_shape = NULL,
-    tail_length = NULL, tail_width = NULL, cap_length = NULL, cap_width = NULL,
-    head_fill = NULL, head_colour = NULL, tail_fill = NULL, tail_colour = NULL) {
+shape_spec <- function(name = "prototype", orientation = "auto", direction = "auto",
+    body = NULL, head = NULL, tail = NULL, marker = NULL, marker_at = NULL,
+    marker_count = NULL, marker_mode = "auto", body_shape = NULL, body_length = NULL,
+    body_width = NULL, head_shape = NULL, head_length = NULL, head_width = NULL,
+    tail_shape = NULL, tail_length = NULL, tail_width = NULL, cap_length = NULL,
+    cap_width = NULL, body_fill = NULL, body_colour = NULL, head_fill = NULL,
+    head_colour = NULL, tail_fill = NULL, tail_colour = NULL, short_span = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
-  name <- ggchord_match_choice(name, c("prototype", names(ggchord_feature_presets)),
-    "shape_feature(): name")
+  name <- ggchord_match_choice(name, c("prototype", names(ggchord_feature_presets),
+    "line", "double", "band", "ribbon", "slash", "double_slash", "zigzag"), "name")
+  orientation <- ggchord_match_choice(orientation, c("auto", "along", "across"), "orientation")
+  direction <- ggchord_match_choice(direction, c("auto", "forward", "reverse", "toward", "away"), "direction")
+  marker_mode <- ggchord_match_choice(marker_mode, c("auto", "overlay", "integrated"), "marker_mode")
+  if (!is.null(marker_at) && !is.null(marker_count))
+    ggchord_stop("Choose marker_at or marker_count")
+  if (!is.null(marker_at) && (!is.numeric(marker_at) || !length(marker_at) ||
+      any(!is.finite(marker_at) | marker_at < 0 | marker_at > 1)))
+    ggchord_stop("marker_at must contain relative positions from 0 to 1")
+  if (!is.null(marker_count) && (!is.numeric(marker_count) || length(marker_count) != 1L ||
+      !is.finite(marker_count) || marker_count < 0 || marker_count != trunc(marker_count)))
+    ggchord_stop("marker_count must be a nonnegative integer")
+  if (is.character(marker)) marker <- shape_part(shape = marker)
+  if (!is.null(marker) && (!inherits(marker, "ggchord_shape_part") ||
+      (!is.null(marker$shape) && !marker$shape %in% c("circle", "diamond", "triangle"))))
+    ggchord_stop("Invalid marker component")
+  short_feature <- short_span
   options <- list(body_shape = body_shape, head_shape = head_shape, tail_shape = tail_shape,
     short_feature = short_feature, body_width = body_width, head_length = head_length,
     head_width = head_width, tail_length = tail_length, tail_width = tail_width,
     cap_length = cap_length, cap_width = cap_width, body_fill = body_fill,
     body_colour = body_colour, head_fill = head_fill, head_colour = head_colour,
     tail_fill = tail_fill, tail_colour = tail_colour)
+  options$body_length <- body_length
+  parts <- list(body = body, head = head, tail = tail, marker = marker)
+  for (slot in names(parts)) {
+    part <- parts[[slot]]
+    if (is.null(part)) next
+    if (!inherits(part, "ggchord_shape_part")) ggchord_stop(slot, " must use shape_part()")
+    for (field in names(part)) {
+      key <- paste(slot, field, sep = "_")
+      if (!is.null(options[[key]])) ggchord_stop("Duplicate shape field: ", key)
+      options[[key]] <- part[[field]]
+    }
+  }
+  if (orientation != "auto") options$orientation <- orientation
+  if (direction != "auto") options$direction <- direction
+  if (marker_mode != "auto") options$marker_mode <- marker_mode
+  if (!is.null(marker_at)) options$marker_at <- paste(marker_at, collapse = ",")
+  options$marker_count <- marker_count
   options <- Filter(Negate(is.null), options)
   if (!length(options)) return(if (name == "prototype") "block" else name)
-  sizes <- intersect(names(options), c("body_width", "head_length", "head_width",
+  sizes <- intersect(names(options), c("body_length", "body_width", "head_length", "head_width",
     "tail_length", "tail_width", "cap_length", "cap_width"))
   for (field in sizes)
     options[[field]] <- ggchord_feature_shape_mm(options[[field]], field)
@@ -173,45 +107,51 @@ shape_feature <- function(name = "prototype", head_length = NULL, head_width = N
 }
 
 ggchord_feature_parts_fields <- function() {
-  c("body_shape", "head_shape", "tail_shape", "short_feature", "body_width",
+  c("orientation", "direction", "body_length", "marker_mode", "marker_at", "marker_count",
+    "marker_shape", "marker_width", "marker_length", "marker_fill", "marker_colour",
+    "body_shape", "head_shape", "tail_shape", "short_feature", "body_width",
     "head_length", "head_width", "tail_length", "tail_width", "cap_length",
     "cap_width", "body_fill", "body_colour", "head_fill", "head_colour",
     "tail_fill", "tail_colour")
 }
 
 ggchord_resolve_feature_profile <- function(name, options = list()) {
+  extra <- options[grep("^(marker_|orientation$|direction$|body_length$)", names(options))]
+  options[names(extra)] <- NULL
+  if (name %in% c("line", "double", "band", "ribbon", "slash", "double_slash", "zigzag"))
+    return(c(list(name = name), options, extra))
   topology <- intersect(c("body_shape", "head_shape", "tail_shape"), names(options))
   if (name == "prototype") {
     body <- ggchord_match_choice(options$body_shape %||% "block",
-      c("block", "line", "none", "tick", "cut"), "shape_feature(): body_shape")
+      c("block", "line", "none", "tick", "cut"), "shape_spec(): body_shape")
     ends <- c("none", "triangle", "cap", "notch")
     head <- ggchord_match_choice(options$head_shape %||% "none", c(ends, "circle", "diamond"),
-      "shape_feature(): head_shape")
-    tail <- ggchord_match_choice(options$tail_shape %||% "none", ends, "shape_feature(): tail_shape")
+      "shape_spec(): head_shape")
+    tail <- ggchord_match_choice(options$tail_shape %||% "none", ends, "shape_spec(): tail_shape")
     preset <- match(paste(body, head, tail), ggchord_feature_topologies)
     if (!is.na(preset)) {
       name <- names(ggchord_feature_presets)[preset]
       profile <- ggchord_feature_presets[[preset]]
     } else {
       if (!body %in% c("block", "line") || !head %in% ends)
-        ggchord_stop("shape_feature(): use an admissible body, head and tail combination")
+        ggchord_stop("shape_spec(): use an admissible body, head and tail combination")
       profile <- ggchord_feature_preset(body, head, tail)
     }
   } else {
     profile <- ggchord_feature_presets[[name]]
     if (is.null(profile)) {
-      if (length(options)) ggchord_stop("shape_feature(): unknown preset ", name)
+      if (length(options)) ggchord_stop("shape_spec(): unknown preset ", name)
       return(list(name = name))
     }
     if (length(topology))
-      ggchord_stop("shape_feature(): use the prototype to configure the body, head or tail shape")
+      ggchord_stop("shape_spec(): use the prototype to configure the body, head or tail shape")
   }
   invalid <- setdiff(names(options), c(topology, profile$parameters))
   if (length(invalid))
-    ggchord_stop("shape_feature(): ", invalid[1L], " does not apply to this profile")
+    ggchord_stop("shape_spec(): ", invalid[1L], " does not apply to this profile")
   profile[names(options)] <- options
   profile$short_feature <- ggchord_match_choice(profile$short_feature %||% "shrink",
-    c("shrink", "block", "error"), "shape_feature(): short_feature")
+    c("shrink", "block", "error"), "shape_spec(): short_feature")
   for (end in c("head", "tail")) {
     if (profile[[paste0(end, "_shape")]] != "cap") next
     for (dimension in c("length", "width")) {
@@ -225,18 +165,27 @@ ggchord_resolve_feature_profile <- function(name, options = list()) {
   # Use the existing whole-outline draw for unmodified presets. A configured
   # end, component size or part colour uses the common component geometry.
   active <- setdiff(names(options), topology)
-  changes_parts <- if (name %in% c("arrow", "arrow_flush"))
+  changes_parts <- if (name %in% c("arrow_block", "arrow_flush"))
     setdiff(active, c("head_length", "head_width", "short_feature")) else active
   profile$components <- profile$anchor == "span" && (identical(name, "prototype") ||
     (name != "block" && length(changes_parts) > 0L))
   profile$name <- name
-  profile
+  direction <- extra$direction %||% "auto"
+  axis <- extra$orientation %||% "auto"
+  if (direction != "auto" && !name %in% c("arrow", "arrow_block", "arrow_flush", "triangle", "chevron", "prototype"))
+    ggchord_stop("A direction requires a directional shape")
+  if ((axis == "along" && direction %in% c("toward", "away")) ||
+      (axis == "across" && direction %in% c("forward", "reverse")))
+    ggchord_stop("Incompatible shape direction and orientation")
+  if (!is.null(extra$body_length) && !name %in% c("arrow", "lollipop"))
+    ggchord_stop("body_length requires a transverse arrow or lollipop")
+  c(profile, extra)
 }
 
 ggchord_encode_body_colour <- function(value) {
   if (identical(value, NA)) return("NA")
   if (!is.character(value) || length(value) != 1L)
-    ggchord_stop("shape_feature(): colours must be single colour strings or NA")
+    ggchord_stop("shape_spec(): colours must be single colour strings or NA")
   if (is.na(value)) return("NA")
   rgb <- grDevices::col2rgb(value, alpha = TRUE)
   grDevices::rgb(rgb[1L], rgb[2L], rgb[3L], rgb[4L], maxColorValue = 255)
@@ -246,27 +195,23 @@ ggchord_feature_shape_mm <- function(value, name) {
   if (is.null(value)) return(NULL)
   mm <- ggchord_physical_mm(value, name, TRUE)
   if (!is.numeric(mm) || length(mm) != 1L || mm <= 0)
-    ggchord_stop("shape_feature(): ", name, " must be a positive physical size")
+    ggchord_stop("shape_spec(): ", name, " must be a positive physical size")
   mm
 }
 
 ggchord_parse_feature_shape <- function(value) {
   if (!is.character(value) || length(value) != 1L || is.na(value))
-    ggchord_stop("shape must be a preset name or a shape_feature() specification")
+    ggchord_stop("shape must be a preset name or a shape_spec() specification")
   if (!startsWith(value, "ggchord:")) {
-    if (identical(value, "primer_arc"))
-      ggchord_stop("Use shape = 'arrow_arc' in place of 'primer_arc'")
-    if (value %in% c("compact_arrow", "promoter_arrow", "primer_arrow"))
-      ggchord_stop("Use shape_feature('arrow', head_length = 1) for a short-headed arrow")
     return(ggchord_resolve_feature_profile(value))
   }
   fields <- strsplit(value, ":", fixed = TRUE)[[1L]]
   if (length(fields) == 4L && identical(fields[2L], "parts")) {
     pairs <- strsplit(strsplit(fields[4L], ";", fixed = TRUE)[[1L]], "=", fixed = TRUE)
-    if (any(lengths(pairs) != 2L)) ggchord_stop("Invalid shape_feature() specification")
+    if (any(lengths(pairs) != 2L)) ggchord_stop("Invalid shape_spec() specification")
     keys <- vapply(pairs, `[[`, character(1), 1L)
     if (anyDuplicated(keys) || any(!keys %in% ggchord_feature_parts_fields()))
-      ggchord_stop("Invalid shape_feature() specification")
+      ggchord_stop("Invalid shape_spec() specification")
     options <- setNames(lapply(pairs, `[[`, 2L), keys)
     sizes <- grep("_(length|width)$", keys, value = TRUE)
     for (field in sizes) options[[field]] <- ggchord_feature_shape_mm(
@@ -275,19 +220,10 @@ ggchord_parse_feature_shape <- function(value) {
     for (field in paints)
       if (options[[field]] != "NA") options[[field]] <- ggchord_encode_body_colour(options[[field]])
     result <- ggchord_resolve_feature_profile(fields[3L], options)
-  } else if (length(fields) == 6L && fields[6L] %in% c("shape", "block")) {
-    # Specifications captured by an earlier development snapshot remain
-    # usable in bundled data and saved plots.
-    legacy <- if (fields[6L] == "block") c("body_width", "body_fill", "body_colour") else
-      c("head_length", "head_width", "short_feature")
-    options <- as.list(setNames(fields[3:5], legacy))
-    options <- Filter(nzchar, options)
-    sizes <- grep("_(length|width)$", names(options), value = TRUE)
-    for (field in sizes) options[[field]] <- ggchord_feature_shape_mm(
-      suppressWarnings(as.numeric(options[[field]])), field)
-    result <- ggchord_resolve_feature_profile(fields[2L], options)
+    if (!is.null(result$marker_at)) result$marker_at <- as.numeric(strsplit(result$marker_at, ",", fixed = TRUE)[[1L]])
+    if (!is.null(result$marker_count)) result$marker_count <- as.numeric(result$marker_count)
   } else {
-    ggchord_stop("Invalid shape_feature() specification")
+    ggchord_stop("Invalid shape_spec() specification")
   }
   result$value <- value
   result
@@ -303,7 +239,7 @@ ggchord_shape_part_styles <- function(data, specifications, part, explicit) {
   roles <- rep_len(part, length(specifications))
   for (value in values) {
     spec <- ggchord_parse_feature_shape(value)
-    for (channel in setdiff(c("fill", "colour"), explicit)) {
+    for (channel in c("fill", "colour")) {
       for (role in unique(roles[specifications %in% value])) {
         colour <- spec[[paste(role, channel, sep = "_")]]
         rows <- which(specifications == value & roles == role)
@@ -316,8 +252,8 @@ ggchord_shape_part_styles <- function(data, specifications, part, explicit) {
 
 ggchord_reject_shape_dots <- function(dots) {
   if ("head_style" %in% names(dots))
-    ggchord_stop("head_style was replaced by shape = 'arrow', 'arrow_flush', or 'arrow_triangle'")
+    ggchord_stop("head_style was replaced by shape = 'arrow', 'arrow_flush', or 'triangle'")
   moved <- intersect(c("head_length", "head_width", "short_feature"), names(dots))
   if (length(moved))
-    ggchord_stop(moved[1L], " now belongs in shape = shape_feature(...)")
+    ggchord_stop(moved[1L], " now belongs in shape = shape_spec(...)")
 }

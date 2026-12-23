@@ -15,7 +15,7 @@ feature_geom_defaults <- feature_polygon_geom$default_aes
 feature_geom_defaults$colour <- "#353A3E"
 feature_geom_defaults$linewidth <- .25
 feature_geom_defaults$shape <- NA_character_
-feature_geom_defaults$feature_shape <- "arrow"
+feature_geom_defaults$feature_shape <- "arrow_block"
 feature_geom_defaults$.panel_shape <- NA_character_
 feature_geom_defaults$.component <- "polygon"
 feature_geom_defaults$.shape_spec <- NA_character_
@@ -356,7 +356,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' @param anchor Endpoint selection for interval cleavage events.
 #' @param pair_member Member selection for paired references.
 #' @param unknown_cut Handling of missing cleavage positions.
-#' @param shape A preset name or [shape_feature()] specification for the
+#' @param shape A preset name or [shape_spec()] specification for the
 #'   chosen location. Omit it to map interval
 #'   categories with `aes(shape = ...)` and [ggplot2::scale_shape_manual()],
 #'   or to use the default listed below. A fixed shape takes priority over

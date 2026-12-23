@@ -47,7 +47,7 @@ Use start, center or end. True boundaries do not use this option.}
 
 \item{side, gap}{Side and physical separation of the marker.}
 
-\item{shape}{Preset name or \code{\link[=shape_feature]{shape_feature()}} specification. A fixed shape takes priority over its mapping.}
+\item{shape}{Preset name or \code{\link[=shape_spec]{shape_spec()}} specification. A fixed shape takes priority over its mapping.}
 
 \item{size}{Fixed symbol size in millimetres. To map size to data, use
 \code{aes(size = ...)} with a shared or \code{\link[=scale_for]{scale_for()}} size scale.}

@@ -30,14 +30,14 @@ ggchord_feature_width_factor <- function(shape) {
   rep(1, length(shape))
 }
 
-ggchord_block_arrow_shapes <- c("arrow", "arrow_flush")
+ggchord_block_arrow_shapes <- c("arrow_block", "arrow_flush")
 ggchord_circular_arrow_head_ratio <- 1.6
 
 # Physical proportions of a shouldered arrow on a closed circular band.
 # Express the longitudinal dimension relative to the visible shaft thickness.
 ggchord_arrow_head_mm <- function(spec, body_mm, circular_band) {
   if (!is.null(spec$head_length)) return(spec$head_length)
-  if (circular_band && identical(spec$name, "arrow")) return(1.4 * body_mm)
+  if (circular_band && identical(spec$name, "arrow_block")) return(1.4 * body_mm)
   2
 }
 
@@ -169,7 +169,7 @@ ggchord_shape_arrow <- function(a_start, a_end, r0, width,
       # thinner than neighbouring features merely because it is short.
       head_width <- min(head_width, 1)
       head_length <- min(available * .36, width * .45)
-      fallback <- "arrow"
+      fallback <- "arrow_block"
     }
     if (identical(fallback, "error"))
       ggchord_stop("geom_feature(): the visible interval is shorter than its arrow head")
@@ -282,7 +282,7 @@ ggchord_interval_anchor_parts <- function(profile, start, end, center, width,
   theta <- seq(0, 2 * pi, length.out = 48L)
   head <- list(xy = cbind(xy[1L] + head_radius * (if (is.null(ref)) ratio else 1) * cos(theta),
     xy[2L] + head_radius * sin(theta)), part = "head", paint = "full")
-  if (shape == "point") return(list(head))
+  if (shape == "circle") return(list(head))
   half <- if (is.null(profile$body_width)) width * ratio * .10 / radius else
     profile$body_width * along_metric / (2 * radius)
   if (span > 0) half <- min(half, span * if (is.null(profile$body_width)) .08 else .5)
@@ -304,7 +304,7 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
                                      nominal_width = width, along_metric = 1,
                                      normal_metric = 1, draw_tail = TRUE,
                                      end_stroke_mm = 0) {
-  circular_arrow <- fixed_body_width && shape == "arrow" && isTRUE(ref$circle)
+  circular_arrow <- fixed_body_width && shape == "arrow_block" && isTRUE(ref$circle)
   drawn_radius <- if (circular_arrow) ggchord_circle_drawn_radius(r0, ref) else r0
   arc_radius <- max(abs(drawn_radius), if (circular_arrow) .Machine$double.eps else .1)
   # Centre the end stroke inside the interval. Adjacent closed glyphs can
@@ -322,7 +322,7 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
     return(ggchord_profile_geometry(profile, a_start, a_end, r0, width,
       nominal_width, along_metric, normal_metric, draw_head, draw_start_head,
       draw_tail, bidirectional, fixed_body_width, arc_radius))
-  if (identical(shape, "arrow") && is.null(arrow_head_width)) {
+  if (identical(shape, "arrow_block") && is.null(arrow_head_width)) {
     if (fixed_body_width) {
       arrow_head_width <- ggchord_circular_arrow_head_ratio
     } else {
@@ -333,7 +333,7 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
     }
   }
   arrow_head_width <- arrow_head_width %||% 1
-  if (identical(shape, "arrow_triangle")) {
+  if (identical(shape, "triangle")) {
     curved <- isTRUE(ref$circle)
     if (draw_head && draw_start_head && bidirectional) {
       mid <- (a_start + a_end) / 2
@@ -373,7 +373,7 @@ ggchord_feature_geometry <- function(shape, a_start, a_end, r0, width,
     )
     return(c(body, start_cap, end_cap))
   }
-  if (identical(shape, "arrow_arc")) {
+  if (identical(shape, "arrow")) {
     line_width <- width * .24
     if (!draw_head && !draw_start_head)
       return(ggchord_shape_block(a_start, a_end, r0, line_width))

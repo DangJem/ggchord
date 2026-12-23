@@ -12,7 +12,7 @@ ggchord_measure_body <- function(plot, gene_params, gene_data_layout, geneWidth,
       nrow(gene_data_layout) > 0L) {
     raw_shape <- as.character(
       gene_data_layout$.feature_shape_raw %||%
-        rep(gene_params$feature_shape %||% "arrow", nrow(gene_data_layout))
+        rep(gene_params$feature_shape %||% "arrow_block", nrow(gene_data_layout))
     )
     feature_shape_order <- unique(raw_shape)
     shape_values <- raw_shape
@@ -30,6 +30,17 @@ ggchord_measure_body <- function(plot, gene_params, gene_data_layout, geneWidth,
     specs <- lapply(values, ggchord_parse_feature_shape)
     by_row <- specs[match(shape_values, values)]
     mapped_shape <- vapply(by_row, `[[`, character(1), "name")
+    for (spec in specs) {
+      if (spec$name == "arrow" && (identical(spec$orientation, "across") ||
+          isTRUE(spec$direction %in% c("toward", "away")) || !is.null(spec$body_length)))
+        ggchord_stop("Interval arrows extend along the source span")
+    }
+    reverse <- vapply(by_row, function(spec) identical(spec$direction, "reverse"), logical(1))
+    if (any(reverse)) {
+      strand <- as.character(gene_data_layout$strand)
+      strand[reverse] <- unname(c("+" = "-", "-" = "+", "." = ".", "+/-" = "+/-")[strand[reverse]])
+      gene_data_layout$strand <- strand
+    }
     if (any(!mapped_shape %in% ggchord_feature_shapes))
       ggchord_stop("geom_feature(): shape scale must produce interval shapes")
     along_axis <- if (!is.null(metric_axis)) if (metric_axis == "x") "y" else "x"
@@ -85,7 +96,7 @@ ggchord_measure_body <- function(plot, gene_params, gene_data_layout, geneWidth,
     lift <- if (length(outline) && any(is.finite(outline))) max(outline[is.finite(outline)]) else 0
     head <- gene_data_layout$.feature_head_width %||% rep(NA_real_, nrow(gene_data_layout))
     if (band) {
-      shoulder <- gene_data_layout$.feature_shape %in% "arrow"
+      shoulder <- gene_data_layout$.feature_shape %in% "arrow_block"
       gene_data_layout$.feature_fixed_body_width <- shoulder
       default <- shoulder & is.na(head)
       head[default] <- ggchord_circular_arrow_head_ratio * gene_data_layout$.feature_width[default]

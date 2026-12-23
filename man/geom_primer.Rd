@@ -39,7 +39,7 @@ source grouping and reuse during rendering.}
 
 \item{coord_space}{Address space for the interval.}
 
-\item{shape}{Preset name or \code{\link[=shape_feature]{shape_feature()}} specification. A fixed shape takes priority over its mapping.}
+\item{shape}{Preset name or \code{\link[=shape_spec]{shape_spec()}} specification. A fixed shape takes priority over its mapping.}
 
 \item{thickness}{Interval thickness in mm or absolute grid units. Named values select
 references or biological strands, e.g. \code{c("+" = 2, "-" = 5)}. A missing
@@ -63,7 +63,7 @@ Draw primer binding intervals
 Provide one-based closed intervals with \code{seq_id}, \code{start} and
 \code{end}. A strand or disjoint segments can be supplied where appropriate.
 This shortcut uses the interval shapes listed in \code{\link[=geom_feature]{geom_feature()}}.
-The default \code{"arrow_arc"} follows the reference path with a narrow directional stroke.
+The default \code{"arrow"} follows the reference path with a narrow directional stroke.
 }
 \examples{
 seqs <- data.frame(

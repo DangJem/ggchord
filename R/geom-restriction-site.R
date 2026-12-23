@@ -27,7 +27,7 @@ GeomSequenceSite <- ggproto("GeomSequenceSite", ggplot2::Geom,
     width <- data$size %||% 2
     cut <- identical(location, "cut")
     lollipop <- identical(spec$name, "lollipop")
-    boundaries <- if (spec$name == "tick") c(.5, NA_real_) else c(.28, .72)
+    boundaries <- c(.28, .72)
     marks <- ggchord_anchor_mark(spec, location, .5, boundaries, width)
     span <- max(abs(unlist(lapply(marks, `[[`, "normal"))), width / 2)
     centre <- if (lollipop && !cut) .20 else .50
@@ -39,10 +39,12 @@ GeomSequenceSite <- ggproto("GeomSequenceSite", ggplot2::Geom,
         col = scales::alpha(style$colour, style$alpha),
         lwd = style$linewidth * ggplot2::.pt, lty = style$linetype)
       y <- centre + extent * mark$normal / span
-      if (cut && spec$name %in% c("point", "diamond"))
+      if (cut && spec$name %in% c("circle", "diamond"))
         y <- y + if (mark$side == "top") .14 else -.14
       # Start both chain strokes at the centre so dash patterns rotate too.
       if (cut && spec$name == "cut" && mark$side == "bottom") y <- rev(y)
+      if (mark$component == "triangle")
+        return(grid::polygonGrob(mark$pos + mark$along * extent / span, y, gp = gp))
       if (mark$component == "block") {
         side <- unit(min(if (cut) .36 else .58, mark$width / min(size)), "snpc")
         return(grid::rectGrob(mark$pos, y, width = side, height = side, gp = gp))
@@ -56,7 +58,7 @@ GeomSequenceSite <- ggproto("GeomSequenceSite", ggplot2::Geom,
         point$y <- unit(y, "npc")
         return(point)
       }
-      if (lollipop && !is.null(spec$body_width))
+      if (spec$name %in% c("lollipop", "arrow") && !is.null(spec$body_width))
         gp$lwd <- spec$body_width * ggplot2::.pt
       segmentsGrob(mark$pos, y[1L], mark$pos, y[2L], gp = gp)
     })
@@ -68,7 +70,7 @@ GeomSequenceSite <- ggproto("GeomSequenceSite", ggplot2::Geom,
     paths <- data[data$.component == "path", , drop = FALSE]
     for (value in unique(paths$.shape_spec)) {
       spec <- ggchord_parse_feature_shape(value)
-      if (spec$name == "lollipop" && !is.null(spec$body_width))
+      if (spec$name %in% c("lollipop", "arrow") && !is.null(spec$body_width))
         paths$linewidth[paths$.shape_spec == value] <- spec$body_width
     }
     points <- data[data$.component %in% c("point", "diamond"), , drop = FALSE]
@@ -76,6 +78,9 @@ GeomSequenceSite <- ggproto("GeomSequenceSite", ggplot2::Geom,
     grobs <- list()
     if (nrow(paths)) grobs[[1L]] <- ggplot2::GeomPath$draw_panel(
       paths, panel_params, coord, lineend = "butt", na.rm = na.rm)
+    arrows <- data[data$.component == "triangle", , drop = FALSE]
+    if (nrow(arrows)) grobs[[length(grobs) + 1L]] <- ggplot2::GeomPolygon$draw_panel(
+      arrows, panel_params, coord)
     if (nrow(points)) {
       points$shape <- ifelse(points$.component == "point", 21, 23)
       points$size <- points$.block_size
@@ -146,7 +151,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
-#' @param shape Preset name or [shape_feature()] specification. A fixed shape takes priority over its mapping.
+#' @param shape Preset name or [shape_spec()] specification. A fixed shape takes priority over its mapping.
 #' @param size Fixed symbol size in millimetres. To map size to data, use
 #'   `aes(size = ...)` with a shared or [scale_for()] size scale.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
@@ -167,7 +172,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #' base 2, use [geom_seq_region()] with `start = 1L` and `end = 2L`.
 #' The lollipop extends from `pos` in the positive normal direction. Its
 #' stem length is 1.5 times `size`. Configure its head size or independently
-#' style the stem and head with [shape_feature()]. [position_offset()]
+#' style the stem and head with [shape_spec()]. [position_offset()]
 #' shifts the entire mark. Map shapes with `aes(shape = ...)` and
 #' [ggplot2::scale_shape_manual()].
 #' @param location_type Source cell position, one of `"start"`, `"center"` or
@@ -440,10 +445,12 @@ ggchord_prepare_site_size_scales <- function(plot) {
 }
 
 ggchord_place_mark <- function(marks, direction, gap) {
+  inset <- if (length(marks) == 1L && marks[[1L]]$component %in% c("point", "diamond", "block"))
+    marks[[1L]]$width / 2 else 0
+  tick <- length(marks) == 1L && marks[[1L]]$component == "path"
   lapply(marks, function(mark) {
-    span <- range(mark$normal)
-    inset <- if (mark$component == "path") 0 else mark$width / 2
-    mark$normal <- direction * (mark$normal - span[1L] + inset + gap)
+    distance <- if (tick) mark$normal - min(mark$normal) else abs(mark$normal)
+    mark$normal <- direction * (distance + inset + gap)
     mark
   })
 }
@@ -529,7 +536,7 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
     profile <- by_row[[row]]
     width <- size[row]
     if (profile$name %in% c("block", "tick", "cut")) width <- profile$body_width %||% width
-    if (profile$name %in% c("point", "diamond")) width <- profile$head_width %||% width
+    if (profile$name %in% c("circle", "diamond")) width <- profile$head_width %||% width
     if (is.na(width)) next
     cut <- c(boundary[[1L]][row], boundary[[2L]][row])
     # A crop can hide a documented boundary. Keep the single mark attached
@@ -565,6 +572,8 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
   if (!length(feature_rows)) return(ggchord_site_empty())
   marks <- unlist(marks, recursive = FALSE, use.names = FALSE)
   normals <- lapply(marks, `[[`, "normal")
+  along <- unlist(lapply(marks, function(mark) mark$along %||% numeric(length(mark$normal))),
+    use.names = FALSE)
   group <- rep(seq_along(marks), lengths(normals))
   source <- feature_rows[group]
   mark_pos <- vapply(marks, `[[`, numeric(1), "pos")[group]
@@ -590,6 +599,15 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
   anchor <- match(source, drawn)
   symbol <- length(drawn) + anchor
   vertex <- 2L * length(drawn) + seq_along(source)
+  tips <- which(along != 0)
+  for (rows in split(tips, ids[source[tips]])) {
+    id <- ids[source[rows[1L]]]
+    normal <- ggchord_track_frame(mark_pos[rows], id, layout)$normal
+    tangent <- cbind(normal[, 2L], -normal[, 1L])
+    metric <- ggchord_track_units(ggchord_track_metric_vector(tangent, id, layout), layout)
+    projected[vertex[rows], ] <- projected[vertex[rows], , drop = FALSE] +
+      tangent * (along[rows] * metric)
+  }
   contacts <- projected[anchor, , drop = FALSE]
   if (isTRUE(p$event)) {
     for (rows in split(seq_along(source), ids[source]))

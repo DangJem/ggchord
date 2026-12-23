@@ -132,7 +132,7 @@ scale_feature_shape_manual <- function(..., values, name = "Feature",
   out <- discrete_scale(
     aesthetics = "feature_shape",
     palette = scales::manual_pal(values),
-    ..., name = name, limits = limits, na.value = "arrow", guide = guide
+    ..., name = name, limits = limits, na.value = "arrow_block", guide = guide
   )
   attr(out, "ggchord_scale_priority") <- 2L
   out
@@ -230,13 +230,13 @@ scale_feature_fill_plasmid <- function(..., limits = NULL) {
 
 #' @noRd
 scale_feature_shape_plasmid <- function(..., limits = NULL, guide = "none") {
-  short <- shape_feature("arrow", head_length = 1)
+  short <- shape_spec("arrow_block", head_length = 1)
   values <- c(
-    CDS="arrow", gene="arrow", resistance_gene="arrow",
-    selection_marker="arrow", reporter="arrow", peptide=short,
+    CDS="arrow_block", gene="arrow_block", resistance_gene="arrow_block",
+    selection_marker="arrow_block", reporter="arrow_block", peptide=short,
     tag=short,
-    rep_origin="arrow", replication_origin="arrow", ori="arrow",
-    promoter="arrow", primer_bind=short,
+    rep_origin="arrow_block", replication_origin="arrow_block", ori="arrow_block",
+    promoter="arrow_block", primer_bind=short,
     primer=short, protein_bind="block", binding_site="block",
     operator="block", terminator="block", enhancer="block",
     regulatory=short, RBS="block", polyA_signal="block",

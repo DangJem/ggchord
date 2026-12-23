@@ -249,7 +249,7 @@ ggchord_legend_annotation <- function(part, box, opacity, scale, standalone) {
   outlines <- if (inherits(glyph, "gTree")) glyph$children else list(glyph)
   polygons <- vapply(outlines, inherits, logical(1), "polygon")
   edges <- vapply(outlines, inherits, logical(1), "polyline")
-  if (identical(part$shape, "arrow_arc") && !isTRUE(spec$components) &&
+  if (identical(part$shape, "arrow") && !isTRUE(spec$components) &&
       strand %in% c("+", "-") && all(polygons)) {
     gp <- ggchord_legend_pen(part, outlines[[1L]]$gp, if (standalone) 2.35 else 1.8, .25)
     gp$col <- if (is.null(gp$col) || is.na(gp$col)) gp$fill else gp$col
@@ -272,7 +272,7 @@ ggchord_legend_annotation <- function(part, box, opacity, scale, standalone) {
     xs <- range(unlist(lapply(outlines, function(g) as.numeric(g$x))))
     ys <- range(unlist(lapply(outlines, function(g) as.numeric(g$y))))
     outline_width <- if (!standalone) .65 else
-      if (part$shape %in% c("capped_line", "arrow_arc")) 1 else 2.15
+      if (part$shape %in% c("capped_line", "arrow")) 1 else 2.15
     result <- lapply(outlines, function(g) {
       x <- left + (as.numeric(g$x) - xs[1L]) / diff(xs) * width
       y <- top + (ys[2L] - as.numeric(g$y)) / diff(ys) * height

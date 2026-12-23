@@ -1,5 +1,10 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Choose interval, site or cleavage geometry with `geom_feature(geom = ...)`.
+  `shape_spec()` and `shape_part()` provide manual scale keys. A line arrow
+  uses `arrow`, a shouldered arrow uses `arrow_block`, and an equal-width
+  arrow uses `arrow_flush`. Site and cut arrows point toward the reference
+  by default. Part paints take priority over whole-layer colours.
 - Use `position_offset()`, `position_lanes()`, `position_follow()` and
   `position_spread()` to place annotations. Map `position_group` to allocate
   separate lane groups. Endpoint offsets are independent of link addresses.
