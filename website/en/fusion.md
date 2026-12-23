@@ -18,7 +18,7 @@ Try following the same accession in each panel. A and B belong to different refe
 
 ## Choose the next adjustment {#shared-guides}
 
-Arrange space, colours and legends in [panel layout and shared guides](fusion-panels-guides.md). For biological endpoints follow [source-linked panels](fusion-source-links.md). To display the same source window at two sizes see [automatic and manual detail views](fusion-magnification.md).
+Arrange space, colours and legends in [panel layout and shared guides](fusion-panels-guides.md). For biological endpoints follow [source-linked panels](fusion-source-links.md). To display the same source window at two sizes see [automatic and manual detail views](fusion-magnification.md). For cross-panel scale scoping, legend participation, and physical export measurements, consult [Scale scope](scale-scope.md), [Legends and keys](legends.md), and [Measure and save](output.md) in **Data and operations**.
 
 ## Flagship figures {#flagships}
 

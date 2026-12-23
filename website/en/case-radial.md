@@ -1,8 +1,8 @@
-What happens to a four-genome comparison if each reference gets a straight ruler pointing out from the centre? Choose one spoke, follow a ribbon to a second one, and read the two intervals against their own ticks. The inputs are the same 12 HSPs and 20 coding sequences as in the [chord case](case-chord.md). Reusing them lets you concentrate on two new questions: which spokes are neighbours, and how should a band travel between them? The [two-spoke lesson](radial-synteny.md#draw) shows where a ribbon meets the ruler on each spoke. Here that same reading step applies to each genome pair.
+What happens to a four-genome comparison if each reference gets a straight ruler pointing out from the centre as a spoke? Choose one spoke, follow a ribbon to a second one, and read the two intervals against their own ticks. The inputs are the same 12 HSPs and 20 coding sequences as in the [chord case](case-chord.md). Reusing them lets you concentrate on two new questions: which spokes are neighbours, and how should a band travel between them? The [two-spoke lesson](radial-synteny.md#draw) shows where a ribbon meets the ruler on each spoke. Here that same reading step applies to each genome pair.
 
 ## Take the same records from another view {#inputs}
 
-The script reads `flagship_comparison_example$radial`. Source order supplies the spoke neighbours. The plot starts at 45 degrees and leaves an inner opening; line type is mapped from the distance between spoke indices. Identity is read from ribbon fill.
+The script reads `flagship_comparison_example$radial` and projects it with `coord_spokes()`. Source order supplies the spoke neighbours. The plot starts at 45 degrees and leaves an inner opening; line type is mapped from the distance between spoke indices. Identity is read from ribbon fill.
 
 The reference table fixes the order around the centre. The same accessions, CDS identifiers and matches are available in the chord case, which makes a change of geometry easy to check against a particular source record.
 

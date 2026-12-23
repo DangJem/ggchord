@@ -1,65 +1,70 @@
 {
-  "source_sha256": "7e471f99d0efcf1a9fc6f5accc2545666d1886231ff59a4dd137719fec175b73",
+  "source_sha256": "b4b2b2bf5207c0b4b200326f0269139578ff79319d11fb977da28068e420a1fa",
   "blocks": {
     "0": {
-      "source_sha256": "a069ba1dd5662aa46fa1a59da7b5c485b418840b683e45252ec70bc5d4e66d57",
+      "source_sha256": "977bac0a877409e921ea340d40a78f22e9b033874f7e4fe92558e37bbc85607a",
       "status": "reviewed",
-      "translation": "示例比较两条序列，A 长 100 bp，B 长 80 bp。它们之间有一条匹配，连接 A 的第 20–40 位和 B 的第 30–50 位。接下来把 B 放在 A 上方，再将 A 反向摆放。画完后重新找到 A 的第 20–40 位，就能看到它在画面上的位置随布局移动，匹配表里的坐标仍然相同。\n"
+      "translation": "`layout_sequences()` 统一控制弦图、共线性图、辐条图、桑基图和多环环形图中的序列顺序、方向、相对长度比例、分组（`seq_groups()`）以及显示窗口。若希望自动减少连带交叉，`suggest_sequence_layout()` 可根据区间连接表给出候选排序与方向建议。\n"
     },
     "1": {
+      "source_sha256": "c48141a21082b9f83f5b18599690cf76259edfca53bd1001e3d1ef4372927413",
+      "status": "reviewed",
+      "translation": "下面各示例比较两条序列 A（100 bp）和 B（80 bp），二者之间有一条从 A 20–40 bp 连向 B 30–50 bp 的匹配。移动或翻转显示序列只会改变画面布局，不会修改来源坐标。\n"
+    },
+    "2": {
       "source_sha256": "9d4ae082582de8fc2fd6dbbaa5da528eba9ef3efe18c065e17ac72c1db7ab634",
       "status": "reviewed",
       "translation": "## 翻转一条参考的显示方向 {#direction}\n"
     },
-    "2": {
+    "3": {
       "source_sha256": "8b74baf5422ea50068b76dbcac901cb4afbd801f944d9e276ceb2d26ee80c956",
       "status": "reviewed",
       "translation": "将 B 移到最上方，并按名称反转 A。A 上的箭头现在朝左，连带仍连接 A 的 20–40 bp 和 B 的 30–50 bp。\n"
     },
-    "4": {
-      "source_sha256": "cae328413bf6ba6589c43415549643c398ee55f427144fdf81c778f5e47ee94e",
-      "status": "reviewed",
-      "translation": "在弦图中，用 `layout_sequences()` 设置 `radius`、`curvature` 和 `angular_gap`。减小半径会将骨架移向内侧，调整角间隔会改变相邻参考间的空隙。对照[按名称指定半径的例子](parameters.md#scalar)，一次观察一个变化。\n"
-    },
     "5": {
+      "source_sha256": "f17789aa59bc6dd7851cf8cb982eb971851d1afe1449d656bba95770e37860f0",
+      "status": "reviewed",
+      "translation": "在不同坐标系中，`layout_sequences()` 都通过 `seq_groups()` 传递共享分组：在弦图、共线性图、辐条图和桑基图中对应 `group_gap`，搭配 `coord_circular(rings = \"groups\")` 和 `layout_ring()` 时则形成同心多环。在弦图或辐条图中，可按序列名称设置 `radius`、`curvature` 和 `angular_gap`；对照[按名称指定半径的例子](parameters.md#scalar)可逐项观察变化。\n"
+    },
+    "6": {
       "source_sha256": "c087505685039dea7701387a8d7ad7360897875eaba601da2abb00f7ca0574b6",
       "status": "reviewed",
       "translation": "## 用等长的行比较区间占比 {#length}\n"
     },
-    "6": {
+    "7": {
       "source_sha256": "8943c8a3c11d1de2ba6d8f42bbf7bc1d9bb04368cca24ffc34723a830f152c2f",
       "status": "reviewed",
       "translation": "设置 `length_mode = \"equal\"` 后，两行的显示宽度相同。端点刻度仍给出各自的全长 100 和 80 bp。21 bp 的区间在 B 这一行所占的比例更大。\n"
     },
-    "8": {
+    "9": {
       "source_sha256": "c02219c83fb7e98977ec3d1b9b3b5c63ed4faf7234b335e224a3a909fc54ec31",
       "status": "reviewed",
       "translation": "这里要分清占比与实际距离。同为 21 bp，在 A 中约占五分之一，在 B 中约占四分之一。两行画得一样长以后，比较碱基数时要读取各行的坐标刻度。\n"
     },
-    "9": {
+    "10": {
       "source_sha256": "376cc778435ad119389eddda462c534158f09916a58863837ac01f633571f0e1",
       "status": "reviewed",
       "translation": "## 选定接收连接的参考副本 {#instances}\n"
     },
-    "10": {
+    "11": {
       "source_sha256": "b3f7400260b1278817562a7ab7d5c34a1aa811fb305d439d34eaa9d6f1740a38",
       "status": "reviewed",
       "translation": "`top` 和 `bottom` 两个窗口都显示 A，中间行显示 B。两行连接数据直接给出 `instance_id` 与 `instance_id2`，一条带从上方连向中间，另一条从下方连向中间。\n"
     },
-    "11": {
+    "12": {
       "source_sha256": "e43ce29330f4a0dec1d890c8fadca2b0da605ca0d4687767d718cfdbada9d87d",
       "status": "reviewed",
       "translation": "绘图前先读两对实例标识。上方和下方的 A 各与中间的 B 相连一次，由此就能预判两条带分别会落到哪一行。\n"
     },
-    "13": {
+    "14": {
       "source_sha256": "065178b407768e2102aa7ca1d2b575a2d989e96d045c5a44363111f3b8056f4e",
       "status": "reviewed",
       "translation": "现在把这些实例标识分别交给布局和连接层。沿每条带就能找到它指定的副本。\n"
     },
-    "15": {
-      "source_sha256": "706a5841c94ccf29f7992aa2929c0e8a152a713cff2a8be8d7f4d683c2803423",
+    "16": {
+      "source_sha256": "78d4c5d976a3750b8ca19250bdd2aa2d8f81e79e6564983af8a485b85ae7198d",
       "status": "reviewed",
-      "translation": "可用[共线性坐标](collinear.md)沿各行比较基因顺序与比对区间，也可查阅[坐标与身份](coordinates-identity.md)了解窗口和实例。\n"
+      "translation": "回到[弦图](chord.md)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)、[桑基图](sankey.md)或[多环环形图](circular-rings.md)即可在具体坐标系中应用这些规则，或查阅[坐标与身份](coordinates-identity.md)了解窗口与显示实例。\n"
     }
   }
 }

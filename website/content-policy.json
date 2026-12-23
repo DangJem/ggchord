@@ -683,6 +683,31 @@
       "source": "en/grid-guide.md",
       "translations": "translations/zh/grid-guide.json",
       "output": "zh/grid-guide.md"
+    },
+    {
+      "source": "en/collinear-pairs.md",
+      "translations": "translations/zh/collinear-pairs.json",
+      "output": "zh/collinear-pairs.md"
+    },
+    {
+      "source": "en/circular-rings.md",
+      "translations": "translations/zh/circular-rings.json",
+      "output": "zh/circular-rings.md"
+    },
+    {
+      "source": "en/case-circular-rings.md",
+      "translations": "translations/zh/case-circular-rings.json",
+      "output": "zh/case-circular-rings.md"
+    },
+    {
+      "source": "en/grid-annotations.md",
+      "translations": "translations/zh/grid-annotations.json",
+      "output": "zh/grid-annotations.md"
+    },
+    {
+      "source": "en/case-grid.md",
+      "translations": "translations/zh/case-grid.json",
+      "output": "zh/case-grid.md"
     }
   ],
   "structured": [

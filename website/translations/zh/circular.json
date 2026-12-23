@@ -1,10 +1,10 @@
 {
-  "source_sha256": "6b0b3dd7ce083985ca5576c67e4c93b143c5df3fa2bb26b900fac419343a25dd",
+  "source_sha256": "5ca68274750627dc1247c7257b700c7efc09bc81489c780f3811e34a3791f381",
   "blocks": {
     "0": {
       "source_sha256": "d3cf952417cecd2e7b8032715a27f6c401e2019335157c2ee7c2ac22b1046382",
       "status": "reviewed",
-      "translation": "如果一个质粒的某段注释从序列快结束的地方开始，又延续到开头，该把它画在哪里？环状分子上的这两个地方其实相邻。为了给每个位置编号，我们选定一个碱基作为起点。先看一条叫 R 的小圆环：最后一个碱基 100 紧挨着第 1 个。先找起点、读刻度，再按位置把基因放上去。\n"
+      "translation": "如果一个特征从质粒末尾附近开始、又延续到开头附近，该画在哪里？在环状分子上，这两处本来就首尾相连。只要选定一个碱基作为原点，每个特征就能获得明确地址。先从一个 100 bp 的小圆 R 开始：它的最后一个碱基 100 紧挨着第 1 位。先找原点、读刻度，再往这些位置上添加基因。\n"
     },
     "1": {
       "source_sha256": "0bf7c1c90b59ee326fdb403b18b93fd7bdb530ad790ec1320ff10fc6a05b4a0b",
@@ -14,37 +14,42 @@
     "2": {
       "source_sha256": "2ca11e63e8a58034200e04cf2ad149edeee4af33eba0fedba5c377345eadf668",
       "status": "reviewed",
-      "translation": "参考表给出名称和全长。按 `coord_circular()` 的默认方向，第 1 个碱基位于十二点钟方向。顺时针读刻度，依次可见 25、50 和 75 bp。\n"
+      "translation": "参考表给出名称和全长。在 `coord_circular()` 的默认方向下，第 1 位位于 12 点钟方向，沿顺时针依次经过 25、50 与 75 bp 刻度。\n"
     },
     "4": {
       "source_sha256": "01041eac7e33fa242030d0fdd0018475e56c70589dd466bd4d4981d1d8ccc6b1",
       "status": "reviewed",
-      "translation": "## 保持原点位置，叠加注释 {#adapt}\n"
+      "translation": "## 在保持原点不变的前提下添加注释 {#adapt}\n"
     },
     "5": {
       "source_sha256": "4ede139a61b3ac2042365f0381c69da73af2c4b62b3630129a9f71c45c554d79",
       "status": "reviewed",
-      "translation": "第二个表给 R 添加两个基因。正链箭头从 12 指向 40 bp，负链箭头从 55 指回 32 bp。两个区间有重叠，将它们分道画在圈内，便于辨认各自的箭头。\n"
+      "translation": "下一张表在 R 上加入两个基因：正链箭头从 12 bp 延伸到 40 bp，负链箭头从 55 bp 指向 32 bp。二者在区间上重叠，因此把它们分到圆环内侧的不同通道中。\n"
     },
     "7": {
       "source_sha256": "d4daf6c7657cf9b37b7d6a6bec7d7f8277fdf2e251186c2ad28911bad11b4775",
       "status": "reviewed",
-      "translation": "在 32 到 40 之间，两支箭可以同时看到。想象从圆心穿过其中一个碱基画一条直线，你会遇到同一条参考序列上的两个特征。把一支箭往圆心挪一层，可以分开它们的形状，同一个碱基依然同时属于两者。\n"
+      "translation": "在 32 到 40 bp 之间可以同时看到两支箭头。从圆心引一条射线穿过其中任意一个碱基，都会同时穿过这两个特征。把其中一支箭头向圆心方向挪近，只分开它们的图形轮廓，而两者的共同坐标丝毫不变。\n"
     },
     "8": {
-      "source_sha256": "2b7f94bbbd3be7f8f879b96b9e2f686765413f0c71cdfb42aaa16ee9b88c823f",
+      "source_sha256": "7bf57e06c87d372623146a5642adf7957bbeead3955269a522b997bdf04e6166",
       "status": "reviewed",
-      "translation": "接着[阅读跨原点特征区间](circular-intervals.md)。\n"
+      "translation": "接下来可以学习[跨越原点的环形区间](circular-intervals.md)、[引物位点与酶切边界](circular-cuts.md)，或进一步扩展到[同心多环环形比较](circular-rings.md)。\n"
     },
     "9": {
+      "source_sha256": "9546a9f58ab65281b1d9c3408f7a05745a4954c76c5f0745c06ed4eac1d6b1d2",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 自定义箭头与记号轮廓见[用 `shape_spec()` 定制特征形状](feature-shapes.md)，分道堆叠与引线标签见[特征排布与标签绑定](annotations.md)，环形信号轨带见[定量轨道](tracks.md)。\n"
+    },
+    "10": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
       "status": "reviewed",
       "translation": "## 旗舰图 {#flagships}\n"
     },
-    "10": {
-      "source_sha256": "1126ef0acd4dde7f0d4a00e0d54fbfb866e24f667650e9ff1e3d2d5e68b92587",
+    "11": {
+      "source_sha256": "43f3e7c4ebe56986e64562a4881d46b0a65c2867613dfdc2ed46f2865a91d73c",
       "status": "reviewed",
-      "translation": "打开 [pETDuet-1 旗舰图](plasmid-duet.md)。在圆顶附近，沿一条紫色引线找到它对应的引物箭头，再沿一条灰色引线找到骨架外缘的切口边界。初次练习也可以选注释较少的 [pUC19](case-circular.md)。\n"
+      "translation": "同时探索 `coord_circular()` 的两类典型应用：高密度单环 [pETDuet-1 质粒旗舰图](plasmid-duet.md)、更简洁的 [pUC19 教学图](case-circular.md)，以及四基因组同心[多环环形比较旗舰图](case-circular-rings.md)。\n"
     }
   }
 }

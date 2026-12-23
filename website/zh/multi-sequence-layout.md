@@ -1,4 +1,6 @@
-示例比较两条序列，A 长 100 bp，B 长 80 bp。它们之间有一条匹配，连接 A 的第 20–40 位和 B 的第 30–50 位。接下来把 B 放在 A 上方，再将 A 反向摆放。画完后重新找到 A 的第 20–40 位，就能看到它在画面上的位置随布局移动，匹配表里的坐标仍然相同。
+`layout_sequences()` 统一控制弦图、共线性图、辐条图、桑基图和多环环形图中的序列顺序、方向、相对长度比例、分组（`seq_groups()`）以及显示窗口。若希望自动减少连带交叉，`suggest_sequence_layout()` 可根据区间连接表给出候选排序与方向建议。
+
+下面各示例比较两条序列 A（100 bp）和 B（80 bp），二者之间有一条从 A 20–40 bp 连向 B 30–50 bp 的匹配。移动或翻转显示序列只会改变画面布局，不会修改来源坐标。
 
 ## 翻转一条参考的显示方向 {#direction}
 
@@ -6,7 +8,7 @@
 
 {{example:order-orientation}}
 
-在弦图中，用 `layout_sequences()` 设置 `radius`、`curvature` 和 `angular_gap`。减小半径会将骨架移向内侧，调整角间隔会改变相邻参考间的空隙。对照[按名称指定半径的例子](parameters.md#scalar)，一次观察一个变化。
+在不同坐标系中，`layout_sequences()` 都通过 `seq_groups()` 传递共享分组：在弦图、共线性图、辐条图和桑基图中对应 `group_gap`，搭配 `coord_circular(rings = "groups")` 和 `layout_ring()` 时则形成同心多环。在弦图或辐条图中，可按序列名称设置 `radius`、`curvature` 和 `angular_gap`；对照[按名称指定半径的例子](parameters.md#scalar)可逐项观察变化。
 
 ## 用等长的行比较区间占比 {#length}
 
@@ -28,4 +30,4 @@
 
 {{example:layout-instances}}
 
-可用[共线性坐标](collinear.md)沿各行比较基因顺序与比对区间，也可查阅[坐标与身份](coordinates-identity.md)了解窗口和实例。
+回到[弦图](chord.md)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)、[桑基图](sankey.md)或[多环环形图](circular-rings.md)即可在具体坐标系中应用这些规则，或查阅[坐标与身份](coordinates-identity.md)了解窗口与显示实例。

@@ -19,7 +19,9 @@
       "homeradial",
       "homesankey",
       "homecircular",
+      "homecircular-rings",
       "homedotplot",
+      "homegrid",
       "homefusion"
     ],
     "translation_key": "index",
@@ -125,7 +127,7 @@
       "en": "Genes on a chord backbone"
     },
     "apis": [
-      "position_feature_by_strand",
+      "position_lanes_strand",
       "ggchord",
       "geom_seq_arrow",
       "geom_gene",
@@ -183,12 +185,12 @@
       "zh": "为序列比较添加标签和配色",
       "en": "Label and colour a sequence comparison"
     },
-    "group": "plots",
+    "group": "data",
     "id": "styling",
     "kind": "tutorial",
     "canonical_path": "styling.html",
-    "parent": "installation",
-    "module": "plots",
+    "parent": "formats",
+    "module": "data",
     "apis": [
       "scale_for",
       "ggchord",
@@ -215,12 +217,12 @@
       "zh": "调整序列顺序、方向与形状",
       "en": "Arrange and orient sequence backbones"
     },
-    "group": "plots",
+    "group": "data",
     "id": "multi-sequence-layout",
     "kind": "tutorial",
     "canonical_path": "multi-sequence-layout.html",
-    "parent": "installation",
-    "module": "plots",
+    "parent": "formats",
+    "module": "data",
     "apis": [
       "layout_sequences",
       "ggchord",
@@ -275,8 +277,8 @@
   {
     "slug": "radial-synteny",
     "title": {
-      "zh": "径向共线性图",
-      "en": "Read a radial synteny plot"
+      "zh": "阅读辐条共线性图",
+      "en": "Read a spokes synteny plot"
     },
     "group": "plots",
     "id": "radial-synteny",
@@ -393,7 +395,7 @@
       "geom_link_ribbon",
       "geom_seq_arrow",
       "geom_gene",
-      "position_feature_offset",
+      "position_offset",
       "scale_fill_identity_pct",
       "scale_for",
       "layout_sequences",
@@ -429,7 +431,7 @@
       "ggchord",
       "geom_seq_arrow",
       "geom_gene",
-      "position_feature_offset",
+      "position_offset",
       "scale_fill_identity_pct",
       "scale_for",
       "layout_sequences",
@@ -460,8 +462,8 @@
     "translation_key": "case-radial",
     "aliases": [],
     "title": {
-      "zh": "四基因组径向图",
-      "en": "Four-genome radial map"
+      "zh": "四基因组辐条图",
+      "en": "Four-genome spokes map"
     },
     "kind": "case",
     "apis": [
@@ -471,7 +473,7 @@
       "geom_link_ribbon",
       "geom_seq_arrow",
       "geom_gene",
-      "position_feature_offset",
+      "position_offset",
       "scale_fill_identity_pct",
       "scale_for",
       "layout_sequences",
@@ -507,7 +509,7 @@
       "geom_link_ribbon",
       "geom_seq_arrow",
       "geom_gene",
-      "position_feature_offset",
+      "position_offset",
       "scale_fill_identity_pct",
       "scale_for",
       "layout_sequences",
@@ -529,8 +531,8 @@
   {
     "slug": "circular",
     "title": {
-      "zh": "绘制单序列圆图",
-      "en": "Draw a single-sequence circular map"
+      "zh": "绘制环形图",
+      "en": "Draw a circular map"
     },
     "group": "plots",
     "id": "circular",
@@ -544,7 +546,7 @@
       "geom_seq",
       "scale_seq_continuous",
       "geom_gene",
-      "position_feature_avoid_overlap"
+      "position_lanes"
     ],
     "recipe_ids": [
       "puc-backbone",
@@ -575,7 +577,7 @@
       "ggchord",
       "geom_seq",
       "geom_gene",
-      "position_feature_avoid_overlap",
+      "position_lanes",
       "scale_seq_continuous",
       "coord_circular",
       "geom_feature"
@@ -629,19 +631,19 @@
       "zh": "特征分道与标签绑定",
       "en": "Arrange features and bind their labels"
     },
-    "group": "plots",
+    "group": "data",
     "id": "annotations",
     "kind": "tutorial",
     "canonical_path": "annotations.html",
-    "parent": "installation",
-    "module": "plots",
+    "parent": "formats",
+    "module": "data",
     "apis": [
       "label_fixed",
       "label_repel",
       "ggchord",
       "geom_seq",
       "geom_gene",
-      "position_feature_avoid_overlap",
+      "position_lanes",
       "scale_seq_continuous",
       "coord_circular",
       "geom_feature",
@@ -664,12 +666,12 @@
       "zh": "用 shape_spec() 定义特征几何",
       "en": "Feature Shapes with shape_spec()"
     },
-    "group": "plots",
+    "group": "data",
     "id": "feature-shapes",
     "kind": "tutorial",
     "canonical_path": "feature-shapes.html",
-    "parent": "installation",
-    "module": "plots",
+    "parent": "formats",
+    "module": "data",
     "apis": [
       "shape_spec",
       "geom_feature",
@@ -685,15 +687,15 @@
   {
     "slug": "tracks",
     "title": {
-      "zh": "在圆图上添加定量轨道",
-      "en": "Add quantitative tracks to a circle"
+      "zh": "添加定量数据轨",
+      "en": "Add quantitative tracks"
     },
-    "group": "plots",
+    "group": "data",
     "id": "tracks",
     "kind": "tutorial",
     "canonical_path": "tracks.html",
-    "parent": "installation",
-    "module": "plots",
+    "parent": "formats",
+    "module": "data",
     "apis": [
       "add_track",
       "coord_circular",
@@ -737,7 +739,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_feature_avoid_overlap",
+      "position_lanes",
       "geom_feature_label",
       "label_repel",
       "scale_seq_continuous",
@@ -786,7 +788,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -828,7 +830,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -865,7 +867,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -903,7 +905,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -941,7 +943,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -979,7 +981,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -1020,7 +1022,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -1058,7 +1060,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -1096,7 +1098,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -1134,7 +1136,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -1172,7 +1174,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -1210,7 +1212,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -1248,7 +1250,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_plasmid_inside",
+      "position_lanes",
       "geom_seq_label_circle_center",
       "scale_seq_continuous",
       "guide_seq_axis",
@@ -1597,7 +1599,7 @@
       "geom_link_ribbon",
       "geom_seq_arrow",
       "geom_gene",
-      "position_feature_offset",
+      "position_offset",
       "scale_fill_identity_pct",
       "scale_for",
       "render_policy",
@@ -1627,8 +1629,8 @@
   {
     "slug": "formats",
     "title": {
-      "zh": "数据与机制",
-      "en": "Data and mechanisms"
+      "zh": "数据与操作",
+      "en": "Data and operations"
     },
     "group": "data",
     "id": "formats",
@@ -1893,7 +1895,7 @@
       "ggchord",
       "geom_seq",
       "geom_feature",
-      "position_feature_offset",
+      "position_offset",
       "coord_circular"
     ],
     "recipe_ids": [
@@ -1960,8 +1962,8 @@
     "parent": "formats",
     "module": "data",
     "apis": [
-      "position_feature_offset",
-      "position_feature_by_strand",
+      "position_offset",
+      "position_lanes_strand",
       "scale_seq_continuous",
       "guide_seq_axis",
       "ggchord",
@@ -4660,9 +4662,9 @@
     "canonical_path": "grid-guide.html",
     "translation_key": "grid-guide",
     "aliases": [],
-    "group": "data",
-    "module": "data",
-    "parent": "formats",
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
     "title": {
       "zh": "普通序列网格与多序列比对",
       "en": "Sequence grids and alignments"
@@ -4673,7 +4675,161 @@
       "geom_logo",
       "alignment_cells"
     ],
-    "recipe_ids": [],
-    "figure_ids": []
+    "recipe_ids": [
+      "grid-basic-alignment"
+    ],
+    "figure_ids": [
+      "grid-basic-alignment"
+    ]
+  },
+  {
+    "slug": "collinear-pairs",
+    "id": "collinear-pairs",
+    "kind": "tutorial",
+    "canonical_path": "collinear-pairs.html",
+    "translation_key": "collinear-pairs",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "双链配对与酶切视图",
+      "en": "Double-stranded pairs and cuts"
+    },
+    "apis": [
+      "layout_pair",
+      "coord_collinear",
+      "geom_seq",
+      "geom_cuts",
+      "geom_feature",
+      "annotation_seq_ends"
+    ],
+    "recipe_ids": [
+      "collinear-pair-strands"
+    ],
+    "figure_ids": [
+      "collinear-pair-strands"
+    ]
+  },
+  {
+    "slug": "circular-rings",
+    "id": "circular-rings",
+    "kind": "tutorial",
+    "canonical_path": "circular-rings.html",
+    "translation_key": "circular-rings",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "多环环形比较",
+      "en": "Multi-ring circular comparisons"
+    },
+    "apis": [
+      "coord_circular",
+      "layout_ring",
+      "layout_sequences",
+      "seq_groups",
+      "geom_link_ribbon",
+      "geom_track_col"
+    ],
+    "recipe_ids": [
+      "circular-multi-ring"
+    ],
+    "figure_ids": [
+      "circular-multi-ring"
+    ]
+  },
+  {
+    "slug": "case-circular-rings",
+    "id": "case-circular-rings",
+    "kind": "case",
+    "canonical_path": "case-circular-rings.html",
+    "translation_key": "case-circular-rings",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "四基因组双环比较图",
+      "en": "Four-genome two-ring circular map"
+    },
+    "apis": [
+      "coord_circular",
+      "layout_ring",
+      "layout_sequences",
+      "seq_groups",
+      "geom_seq",
+      "geom_gene",
+      "geom_track_area",
+      "geom_link_ribbon",
+      "geom_seq_label",
+      "label_fixed"
+    ],
+    "recipe_ids": [
+      "case-circular-rings"
+    ],
+    "figure_ids": [
+      "case-circular-rings"
+    ]
+  },
+  {
+    "slug": "grid-annotations",
+    "id": "grid-annotations",
+    "kind": "tutorial",
+    "canonical_path": "grid-annotations.html",
+    "translation_key": "grid-annotations",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "网格上的轨带、切点与弧线",
+      "en": "Tracks, cuts and arcs on a grid"
+    },
+    "apis": [
+      "coord_grid",
+      "geom_grid",
+      "geom_track_col",
+      "geom_cuts",
+      "geom_link_line"
+    ],
+    "recipe_ids": [
+      "grid-cuts-arcs"
+    ],
+    "figure_ids": [
+      "grid-cuts-arcs"
+    ]
+  },
+  {
+    "slug": "case-grid",
+    "id": "case-grid",
+    "kind": "case",
+    "canonical_path": "case-grid.html",
+    "translation_key": "case-grid",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "七序列比对网格图",
+      "en": "Seven-sequence alignment grid"
+    },
+    "apis": [
+      "coord_grid",
+      "layout_grid",
+      "as_ggchord_alignment",
+      "geom_grid",
+      "geom_consensus",
+      "geom_logo",
+      "geom_track_col",
+      "geom_cuts"
+    ],
+    "recipe_ids": [
+      "case-grid"
+    ],
+    "figure_ids": [
+      "case-grid"
+    ]
   }
 ]

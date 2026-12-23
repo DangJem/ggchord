@@ -1,4 +1,6 @@
-A gene tells you that something occupies a region. A signal tells you how much was measured there. Imagine cutting a 99 bp sequence R into three equal windows and recording 2, 6 and 4 arbitrary units. Each measurement needs both an address (which 33 bases?) and a value (how high?). The same three rows will let us read a bar, connect the values with a line, and finally wrap the whole track around a ring.
+A gene tells you that something occupies a region. A quantitative track tells you how much was measured there — whether along parallel rows (`coord_collinear()`), arcs (`coord_chord()`), single or concentric circles (`coord_circular()`), or above a character alignment (`coord_grid()`).
+
+Imagine cutting a 99 bp sequence R into three equal windows and recording 2, 6 and 4 arbitrary units. Each measurement needs both an address (which 33 bases?) and a value (how high?). The same three rows will let us read a bar, overlay a line in a shared band, and wrap the identical track around a ring.
 
 ## Read the span and height of a bar {#domain}
 
@@ -7,6 +9,8 @@ The window midpoints are 17, 50 and 83 bp. A bar covers the width in `span`; the
 {{example:gc-bars}}
 
 To recover the middle row from the picture, read the left and right sides along the sequence and the top against the value axis. The value 6 was supplied once for that whole window. A bar gives it a visible span; it does not establish a separate measurement at every base inside.
+
+Besides `geom_track_col()` and `geom_track_line()`, the track family includes `geom_track_point()`, `geom_track_path()`, `geom_track_step()`, `geom_track_bar()`, `geom_track_area()`, `geom_track_tile()`, and `geom_track_interval()`, all arranged inside bands configured by `layout_track()` or `add_track()`.
 
 ## Overlay the same values within one band {#shared-band}
 
@@ -20,4 +24,4 @@ The straight view makes the three heights easy to compare. Switch to `coord_circ
 
 ## Separate thickness from the data value {#units}
 
-The circular example reserves 12 mm for the track. A thicker band gives each signal unit more room on the page. For a recorded signal, see how to [read a bedGraph file](import-signals.md). Continue to [dense circular maps](circular-density.md) to inspect annotation spacing.
+The circular example reserves 12 mm for the track. A thicker band gives each signal unit more room on the page, while the y-axis limits remain governed by your `scale_y_continuous()` or `scale_for()` rules (see [Track and visual scale scope](scale-scope.md)). For a recorded signal, see how to [read a bedGraph or BigWig file](import-signals.md); for tracks on multi-ring circles or grids, see [Multi-ring circular maps](circular-rings.md) and [Tracks, cuts and arcs on a grid](grid-annotations.md).

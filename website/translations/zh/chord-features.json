@@ -1,5 +1,5 @@
 {
-  "source_sha256": "e4bfe56e932640637c7c176dc100e0644e04e0ba7e1653e35ccabb86b8e50ecd",
+  "source_sha256": "a64e34e2e87d62caf02d655a2fabf5b07261155f53898867a75b29a55e10e307",
   "blocks": {
     "0": {
       "source_sha256": "17575e09181cd78d90cc604460452fba5e496bb5bc7095a16e864188a825326b",
@@ -22,9 +22,9 @@
       "translation": "## 分开两条链的基因 {#lanes}\n"
     },
     "4": {
-      "source_sha256": "f2a001cb75d73c3d481682953afed118337a5500706131d3dea3c7a90a5285cf",
+      "source_sha256": "620119113a1e6dde3e338aff9d14e43dc8c8b9301a6c7165a30998e39f2f0c6b",
       "status": "reviewed",
-      "translation": "在 A 上增加一个 65–80 bp 的负链区间，它与同一骨架上的正链区间重叠。`position_feature_by_strand()` 将两个箭头分到骨架旁的不同通道。\n"
+      "translation": "在 A 上增加一个 65–80 bp 的负链区间，它与同一骨架上的正链区间重叠。`position_lanes_strand()` 将两个箭头分到骨架旁的不同通道。\n"
     },
     "6": {
       "source_sha256": "8193679942c77b428bfcc10e56f251ace464930b4cd19a87c0fdfc531126e7e1",
@@ -42,9 +42,9 @@
       "translation": "连带连接 A 的 20–40 bp 和 B 的 30–50 bp。A 上的基因在连接区间之后，B 上的基因在连接区间之前。直接对照两张表也能读出这一顺序。\n"
     },
     "10": {
-      "source_sha256": "eb68fcd764de808228d7e236da3a876d3538cb7a5ad16b970640f2d440b9c942",
+      "source_sha256": "3888c8b32dc12cf330d9de0913be353b6eb2d3d36ae7a7b34ca486ebe6b50db8",
       "status": "reviewed",
-      "translation": "接下来使用相同的区间边界，比较[点连接和区间连接](multi-sequence-links.md)。\n"
+      "translation": "接下来使用相同的区间边界，比较[点连接和区间连接](multi-sequence-links.md)。跨坐标系的全部通道堆叠与标签排布策略，详见**数据与操作**中的[排布特征并绑定标签](annotations.md)与[特征几何](feature-shapes.md)。\n"
     }
   }
 }

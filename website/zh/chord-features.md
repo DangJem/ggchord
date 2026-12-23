@@ -6,7 +6,7 @@
 
 ## 分开两条链的基因 {#lanes}
 
-在 A 上增加一个 65–80 bp 的负链区间，它与同一骨架上的正链区间重叠。`position_feature_by_strand()` 将两个箭头分到骨架旁的不同通道。
+在 A 上增加一个 65–80 bp 的负链区间，它与同一骨架上的正链区间重叠。`position_lanes_strand()` 将两个箭头分到骨架旁的不同通道。
 
 {{example:chord-gene-lanes}}
 
@@ -18,4 +18,4 @@
 
 {{example:first-features}}
 
-接下来使用相同的区间边界，比较[点连接和区间连接](multi-sequence-links.md)。
+接下来使用相同的区间边界，比较[点连接和区间连接](multi-sequence-links.md)。跨坐标系的全部通道堆叠与标签排布策略，详见**数据与操作**中的[排布特征并绑定标签](annotations.md)与[特征几何](feature-shapes.md)。

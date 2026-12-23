@@ -60,7 +60,7 @@ ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, uni
 
 ## Choose what to draw next {#choose}
 
-Follow the [two backbones](chord.md#backbones) to build up a multi-sequence figure, map a single [circular reference](circular.md), inspect an [alignment dot plot](dotplot.md), or combine an overview and a detail with [Fusion](fusion.md). If you already have files, start at [Data and mechanisms](formats.md).
+Each chapter in the **Plotting guide** focuses on one coordinate system in a step-by-step progression: start with [Chord](chord.md#backbones), [Collinear](collinear.md), [Spokes](radial-synteny.md), or [Sankey](sankey.md) for multi-sequence comparisons; [Circular](circular.md) for single plasmids and multi-ring genomes; [Dotplot](dotplot.md) for two-axis alignments and k-mer matrices; [Grid](grid-guide.md) for character alignments and logos; or [Fusion](fusion.md) for linked multi-panel views. For file readers, data operations, shapes, tracks, scales, and cross-coordinate mechanisms, visit [Data and operations](formats.md).
 
 ## Flagship figures {#flagships}
 

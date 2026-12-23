@@ -1,22 +1,24 @@
-拿到文件时，可以先问：“其中一行究竟告诉了我什么？”它可能记录一段基因的位置、一条序列与另一条序列的匹配，也可能是在一个窗口上测得的数值。三种记录都可能含有起点和终点，但它们要交给不同的绘图图层。可以按下表选择读入方式。如果数据已经在 R 里，直接看[最小输入表](data.md)。
+**数据与操作**是**绘图指南**的配套参考版块。每当问题跨越多个坐标系时——无论是把外部文件读入标准表、操作区间与序列、掌握共用的图层/标度/布局/轨带机制，还是测量与导出最终图形——都可以直接查阅本版块。
+
+先根据手头的数据或流程定位入口。若观测数据已在 R 中，可直接跳转到[最小输入表](data.md)或[标准科学数据表](standard-tables.md)。
 
 <a id="inputs"></a>
 
-## 按文件内的记录选择读取方法 {#inputs}
+## 按文件记录的证据类型选择读取函数 {#inputs}
 
-| 输入 | 能提供的内容 | 对应说明 |
+| 输入格式 | 可提供的信息 | 延伸阅读 |
 | --- | --- | --- |
-| FASTA、GFF3、GenBank、BED、VCF | 完整参考序列、注释片段或变异的源位置 | [读取序列与注释](import-sequences.md) |
-| BLAST、PAF、BEDPE、chain、delta、成员表 | 成对区间、比对块或成员归属 | [读取比对与关系](import-relations.md) |
-| bedGraph、BigWig、待计数区间 | 实测值或供窗口统计使用的区间 | [读取信号与窗口统计](import-signals.md) |
-| 已对齐 FASTA、登记的字符、CDS 注释 | 比对列及其源位置，或蛋白到基因组的坐标对应 | [字符位置](residue-positions.md) · [投影](projection.md) |
+| FASTA、GFF3、GenBank、BED、VCF | 完整参考序列、注释区间或来源变异位置 | [读取序列与注释](import-sequences.md) |
+| BLAST、PAF、BEDPE、chain、delta、成员关系表 | 区间配对、比对块或分组归属 | [读取比对与关系](import-relations.md) |
+| bedGraph、BigWig、待计数的区间输入 | 实测信号值或窗口统计的输入 | [读取信号与窗口统计](import-signals.md) |
+| 已比对 FASTA、已注册字符、CDS 注释 | 比对列、对应来源位置或蛋白到基因组的投影关系 | [字符位置](residue-positions.md) · [投影与窗口聚焦](projection.md) |
 
 <span id="reader-results"></span>
 <a id="results"></a>
 
-## 沿一条记录查到图形 {#results}
+## 沿一条观测记录追踪整幅图形 {#results}
 
-1. [识别所需表格](data.md)并确认其[坐标单位和身份](coordinates-identity.md)。将一个已知端点与原文件核对。
-2. [核验和筛选证据](evidence-operations.md)；如果关心某个局部区域，再[切窗或投影残基](projection.md)。
-3. [选择承载数据的图层或标度](layer-grammar.md)。要让读者读懂映射后的值，可查[图例与图例键](legends.md)。[灵活参数](parameters.md)说明怎样将具名值用于某条参考序列或某个显示实例。
-4. 在目标物理尺寸下[测量并保存](output.md)。要寻找未显示的观测或核对统计结果，可查阅[来源、诊断与性能](diagnostics.md)。
+1. **表格与文件读取**：先[识别各类输入表](data.md)并查阅[标准表与字段字典](standard-tables.md)，对照原始文件核对已知端点。
+2. **坐标、证据与数据操作**：确认[坐标单位与身份](coordinates-identity.md)，[校验并筛选证据](evidence-operations.md)，按需[聚焦窗口或投影残基](projection.md)，并检查[字符位置](residue-positions.md)。
+3. **跨坐标系绘图机制**：掌握[图层语法](layer-grammar.md)、[序列骨架排布](multi-sequence-layout.md)、[特征排布与标签绑定](annotations.md)、[特征几何](feature-shapes.md)、[定量轨道](tracks.md)、[配色与局部标度](styling.md) / [标度作用域](scale-scope.md)、[图例与图例键](legends.md)以及[灵活参数](parameters.md)。
+4. **输出、查询与诊断**：按目标物理尺寸[测量与保存](output.md)；若要追溯缺失观测或核查统计结果，参阅[溯源、诊断与性能](diagnostics.md)。

@@ -7,16 +7,15 @@
 | 预设 | 轮廓 | 适用位置 |
 | --- | --- | --- |
 | `block` | 平端区间或锚定方块 | 区间、位点、切口 |
-| `arrow` | 主体连接带肩部的三角形箭头 | 区间 |
-| `arrow_flush` | 与主体等宽的三角形箭头 | 区间 |
-| `arrow_triangle` | 覆盖整个区间的三角形 | 区间 |
-| `arrow_arc` | 细线主体连接三角形箭头 | 区间 |
+| `arrow_block` | 矩形主体连接带肩部的三角形箭头 | 区间 |
+| `arrow_flush` | 矩形主体连接与主体等宽的三角形箭头 | 区间 |
+| `triangle` | 覆盖整个区间的三角形 | 区间 |
+| `arrow` | 细线主体连接三角形箭头 | 区间、位点、切口 |
 | `chevron` | 三角形头部与凹口尾部 | 区间 |
 | `capped_line` | 两端有端帽的细线 | 区间 |
-| `point`、`diamond` | 居中的圆形或菱形 | 区间、位点、切口 |
+| `circle`、`diamond` | 居中的圆形或菱形 | 区间、位点、切口 |
 | `lollipop` | 杆与圆形头部 | 区间、位点、切口 |
 | `tick` | 垂直于骨架的短线 | 区间、位点、切口 |
-| `cut` | 每条链的已记录切口各画一笔 | 切口 |
 
 ## 设置头部、主体和尾部 {#parts}
 
@@ -33,8 +32,8 @@
 下面用一条示意参考绘制定向特征和区域。用 `aes(shape = kind)` 映射类别，再用 `scale_shape_manual()` 为每一类指定轮廓。图层显式指定的固定形状优先。
 
 ```r
-library(ggchord)
 library(ggplot2)
+library(ggchord)
 
 reference <- data.frame(seq_id = "A", length = 100, seq_unit = "bp")
 features <- data.frame(
@@ -43,9 +42,12 @@ features <- data.frame(
 )
 
 ggchord(reference) +
-  geom_seq() +
-  geom_feature(aes(shape = kind, fill = kind), data = features) +
-  scale_shape_manual(values = c(Coding = "arrow", Region = "block")) +
+  geom_seq(aes(seq_id = seq_id, length = length)) +
+  geom_feature(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand, shape = kind, fill = kind),
+    data = features
+  ) +
+  scale_shape_manual(values = c(Coding = "arrow_block", Region = "block")) +
   coord_collinear()
 ```
 

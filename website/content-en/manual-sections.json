@@ -2,42 +2,67 @@
   "plots": [
     {
       "title": {
-        "en": "Multi-sequence relationships"
+        "en": "Chord diagrams"
       },
       "pages": [
         "chord",
         "chord-features",
         "multi-sequence-links",
-        "styling",
-        "multi-sequence-layout",
-        "collinear",
-        "radial-synteny",
-        "sankey",
         "multi-sequence-views",
-        "case-chord",
-        "case-collinear",
-        "case-radial",
+        "case-chord"
+      ],
+      "flagships": [
+        "case-chord"
+      ]
+    },
+    {
+      "title": {
+        "en": "Collinear plots"
+      },
+      "pages": [
+        "collinear",
+        "collinear-pairs",
+        "case-collinear"
+      ],
+      "flagships": [
+        "case-collinear"
+      ]
+    },
+    {
+      "title": {
+        "en": "Spokes plots"
+      },
+      "pages": [
+        "radial-synteny",
+        "case-radial"
+      ],
+      "flagships": [
+        "case-radial"
+      ]
+    },
+    {
+      "title": {
+        "en": "Sankey views"
+      },
+      "pages": [
+        "sankey",
         "case-sankey"
       ],
       "flagships": [
-        "case-chord",
-        "case-collinear",
-        "case-radial",
         "case-sankey"
       ]
     },
     {
       "title": {
-        "en": "Single-sequence circular maps"
+        "en": "Circular maps"
       },
       "pages": [
         "circular",
         "circular-intervals",
         "circular-cuts",
-        "annotations",
-        "feature-shapes",
-        "tracks",
         "circular-density",
+        "circular-rings",
+        "case-circular-rings",
         "plasmid-catalog",
         "plasmid-psb",
         "case-circular",
@@ -54,7 +79,8 @@
         "plasmid-cas"
       ],
       "flagships": [
-        "plasmid-duet"
+        "plasmid-duet",
+        "case-circular-rings"
       ],
       "flagship_catalog": "plasmid-catalog"
     },
@@ -71,6 +97,19 @@
       ],
       "flagships": [
         "case-dotplot"
+      ]
+    },
+    {
+      "title": {
+        "en": "Sequence grids"
+      },
+      "pages": [
+        "grid-guide",
+        "grid-annotations",
+        "case-grid"
+      ],
+      "flagships": [
+        "case-grid"
       ]
     },
     {
@@ -93,7 +132,7 @@
   "data": [
     {
       "title": {
-        "en": "Tables and files"
+        "en": "Tables and file readers"
       },
       "pages": [
         "data",
@@ -105,25 +144,36 @@
     },
     {
       "title": {
-        "en": "Coordinates and evidence"
+        "en": "Coordinates, evidence and operations"
       },
       "pages": [
         "coordinates-identity",
         "evidence-operations",
         "projection",
-        "residue-positions",
-        "grid-guide"
+        "residue-positions"
       ]
     },
     {
       "title": {
-        "en": "Plot construction and output"
+        "en": "Cross-coordinate plotting mechanisms"
       },
       "pages": [
         "layer-grammar",
-        "legends",
+        "multi-sequence-layout",
+        "annotations",
+        "feature-shapes",
+        "tracks",
+        "styling",
         "scale-scope",
-        "parameters",
+        "legends",
+        "parameters"
+      ]
+    },
+    {
+      "title": {
+        "en": "Output, queries and diagnostics"
+      },
+      "pages": [
         "output",
         "diagnostics"
       ]

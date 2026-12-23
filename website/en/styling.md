@@ -18,4 +18,4 @@ Next add the gene layer to the stored plot. Match its fill to strand and attach 
 
 The code names the gene and ribbon layers. Each `scale_for()` points at one named layer. The gene scale assigns a colour to each strand. The ribbon scale groups the recorded percentage values into intervals, so a ribbon's fill tells you which interval contains its percentage identity.
 
-Next, change [sequence order and display direction](multi-sequence-layout.md) while retaining these data meanings.
+For track axes and multi-panel scale scoping, continue to [Track and visual scale scope](scale-scope.md). To change sequence order and orientation while keeping these data meanings, see [Arrange and orient sequence backbones](multi-sequence-layout.md).

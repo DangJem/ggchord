@@ -2,44 +2,72 @@
   "plots": [
     {
       "title": {
-        "zh": "多序列关系",
-        "en": "Multi-sequence relationships"
+        "zh": "弦图",
+        "en": "Chord diagrams"
       },
       "pages": [
         "chord",
         "chord-features",
         "multi-sequence-links",
-        "styling",
-        "multi-sequence-layout",
-        "collinear",
-        "radial-synteny",
-        "sankey",
         "multi-sequence-views",
-        "case-chord",
-        "case-collinear",
-        "case-radial",
+        "case-chord"
+      ],
+      "flagships": [
+        "case-chord"
+      ]
+    },
+    {
+      "title": {
+        "zh": "共线性图",
+        "en": "Collinear plots"
+      },
+      "pages": [
+        "collinear",
+        "collinear-pairs",
+        "case-collinear"
+      ],
+      "flagships": [
+        "case-collinear"
+      ]
+    },
+    {
+      "title": {
+        "zh": "辐条图",
+        "en": "Spokes plots"
+      },
+      "pages": [
+        "radial-synteny",
+        "case-radial"
+      ],
+      "flagships": [
+        "case-radial"
+      ]
+    },
+    {
+      "title": {
+        "zh": "桑基双列图",
+        "en": "Sankey views"
+      },
+      "pages": [
+        "sankey",
         "case-sankey"
       ],
       "flagships": [
-        "case-chord",
-        "case-collinear",
-        "case-radial",
         "case-sankey"
       ]
     },
     {
       "title": {
-        "zh": "单序列圆图",
-        "en": "Single-sequence circular maps"
+        "zh": "环形与多环图",
+        "en": "Circular maps"
       },
       "pages": [
         "circular",
         "circular-intervals",
         "circular-cuts",
-        "annotations",
-        "feature-shapes",
-        "tracks",
         "circular-density",
+        "circular-rings",
+        "case-circular-rings",
         "plasmid-catalog",
         "plasmid-psb",
         "case-circular",
@@ -56,7 +84,8 @@
         "plasmid-cas"
       ],
       "flagships": [
-        "plasmid-duet"
+        "plasmid-duet",
+        "case-circular-rings"
       ],
       "flagship_catalog": "plasmid-catalog"
     },
@@ -74,6 +103,20 @@
       ],
       "flagships": [
         "case-dotplot"
+      ]
+    },
+    {
+      "title": {
+        "zh": "序列网格图",
+        "en": "Sequence grids"
+      },
+      "pages": [
+        "grid-guide",
+        "grid-annotations",
+        "case-grid"
+      ],
+      "flagships": [
+        "case-grid"
       ]
     },
     {
@@ -97,8 +140,8 @@
   "data": [
     {
       "title": {
-        "zh": "表格与文件",
-        "en": "Tables and files"
+        "zh": "表格与文件读取",
+        "en": "Tables and file readers"
       },
       "pages": [
         "data",
@@ -110,27 +153,39 @@
     },
     {
       "title": {
-        "zh": "坐标与证据",
-        "en": "Coordinates and evidence"
+        "zh": "坐标、证据与数据操作",
+        "en": "Coordinates, evidence and operations"
       },
       "pages": [
         "coordinates-identity",
         "evidence-operations",
         "projection",
-        "residue-positions",
-        "grid-guide"
+        "residue-positions"
       ]
     },
     {
       "title": {
-        "zh": "绘图机制与输出",
-        "en": "Plot construction and output"
+        "zh": "跨坐标系绘图机制",
+        "en": "Cross-coordinate plotting mechanisms"
       },
       "pages": [
         "layer-grammar",
-        "legends",
+        "multi-sequence-layout",
+        "annotations",
+        "feature-shapes",
+        "tracks",
+        "styling",
         "scale-scope",
-        "parameters",
+        "legends",
+        "parameters"
+      ]
+    },
+    {
+      "title": {
+        "zh": "输出、查询与诊断",
+        "en": "Output, queries and diagnostics"
+      },
+      "pages": [
         "output",
         "diagnostics"
       ]

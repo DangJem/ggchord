@@ -1,175 +1,185 @@
 {
-  "source_sha256": "c8ad09ffcfde04eeaa265ca5d670acf0736d51662b207d93ff37b9a238d4a40c",
+  "source_sha256": "adea4fc084362a0660119382e095dab51d9fd8b1651665b49e8b11f76a526f0e",
   "blocks": {
     "0": {
-      "source_sha256": "bfcfe3f90427c3d7b5ed3f7cef9b903725c0e0cad80960977a77add87e6d506a",
+      "source_sha256": "49c8fd62e572029e6a33d1999307013a128dcb1652bd4110d1a1cb116c2328e8",
       "status": "reviewed",
-      "translation": "在桌上摆两条画着格子的纸带，每格都编上号。一条叫 A，另一条叫 B。在 A 上涂亮第 20 到 40 格，在 B 上涂亮第 30 到 50 格，再拿一条丝带，把两段涂过色的地方连起来。坐在对面的人即使没读过原来的比对报告，也能顺着你的手指，从 A 上的这一段找到 B 上对应的那一段。这就是 ggchord 起初想画的图。\n"
+      "translation": "想象在书桌上并排摆开两条带编号的纸带：一条叫 **A**（100 格），另一条叫 **B**（80 格）。你在 A 的第 20–40 格和 B 的第 30–50 格分别标上高亮，再用一条半透明色带把这两段连起来。任何人看一眼桌面，不用翻查原始比对表，就能直观追踪两段区域之间的对应关系。这幅直观图景，就是 **ggchord** 的核心思路。\n"
     },
     "1": {
-      "source_sha256": "67941e37637ec532e7b2c97cdc1175cffba07c9910968e5c8b6d4bc643cc7ce7",
+      "source_sha256": "0690e1260cf94c6681afb54269c23fe97b4313fbc6eb6db4139a612f1ff6e855",
       "status": "reviewed",
-      "translation": "在基因组上，每个有编号的格子都对应序列中的一个字母。比对软件能找出两条序列上哪些区段相互匹配。ggchord 接过这份结果，在 R 里把它画出来。读这篇引言时，不妨一直留意那两段涂过色的地方。哪怕图的形状变了，你也能凭编号认出它们。\n"
+      "translation": "在基因组学里，每个编号格子代表一个碱基（bp）或氨基酸（aa），每条纸带就是一条具有已知全长的参考序列。`ggchord` 把这套“标尺加图层”的模型带入 R 与 `ggplot2`，让你用同一套连贯语法探索基因组、基因、比对关系、定量信号以及单碱基字符。\n"
     },
     "2": {
-      "source_sha256": "68cca3054aae8ceba52ca5eaad926bbe9541a9e3f225e3426202955fab38db22",
+      "source_sha256": "f887d77a188355d4b9b56d3688d3d1911883fa039e69176ec2ec52287fd6e1f8",
       "status": "reviewed",
-      "translation": "## 两条纸带怎样变成了一套绘图工具 {#history}\n"
+      "translation": "## 设计哲学 {#philosophy}\n"
     },
     "3": {
-      "source_sha256": "9579aa003c6afbeaaf3bbada391e59489f8673990c894103356cb039fa156eb1",
+      "source_sha256": "9784feec2ac85f11770adf27f4ecc7eedd83b6173e9d39ed2aa58bcd85c34e53",
       "status": "reviewed",
-      "translation": "最初的 0.0.1 版用来画两条序列之间的匹配。把纸带弯成两段圆弧，让丝带横跨中间的空处，就是 ggchord 名字里的**弦图**。纸上只有 A 和 B 时，丝带从 A 出发，另一端自然在 B 上。到了 0.0.2 版，图上可以放第三条序列。从 A 出发的丝带可能去 B，也可能去 C，比对记录就得写明它连的是谁。\n"
+      "translation": "在动手写任何代码之前，四条简单原则几乎可以解释 `ggchord` 的每一项设计取舍：\n"
     },
     "4": {
-      "source_sha256": "adf7214b4db41aeba125d18daa23c8d26fe1568409e396dc8be91bf8d0d0c240",
+      "source_sha256": "436fe369d9d40f68338c82f0f58d48813ebdddcb33e0feec816e9498941113d9",
       "status": "reviewed",
-      "translation": "画基因时，问题又变了。一个基因占据一条序列上的一段位置。即使另一条序列上还没找到匹配，我们也可能想在原处标出它的名字。到了 0.1.0 版，序列全长、匹配和基因已经可以分别放在不同的表里。这个设计至今仍然管用。假如明天有人在 A 上发现了一个新基因，往基因表里添一行，就能把它画进图里。\n"
+      "translation": "- **始终保留真实来源坐标。** 一条全长 100 的序列永远跨越第 1 到第 100 位。无论是翻转显示方向、裁切局部窗口、将比对折行排版，还是放大到细节面板，都不会篡改或凭空捏造生物学坐标。\n"
     },
     "5": {
-      "source_sha256": "22f2c0c34b306caa15d6b495ddf9d232f23b095b3ac6882c6233225f1a4c952d",
+      "source_sha256": "8c87f9eedc50102b740140c397a43b0612df1c67a01d9156afac444e71d6e492",
       "status": "reviewed",
-      "translation": "0.9.0 版又向前走了一步。ggchord 借用了 ggplot2 的做法，让每个**图层**可以自己取数，自己决定怎么画。想象纸带上叠着几张透明纸。一张画基因，另一张画连带。揭走画连带的那一张，基因仍各自在原位。两个人拿到同一批记录，也可以各自挑出回答自己问题的图层。\n"
+      "translation": "- **数据表与图层彼此独立。** 序列全长、基因注释、成对匹配、酶切位点和覆盖度轨带各自存放在普通数据框中。每个图层独立读取自己的表，增删或隐藏任一图层都不会干扰其他图层。\n"
     },
     "6": {
-      "source_sha256": "b4894ff101b304f83ed2eeeb3c27a17934bfcd0d384c2cf63faadf0f2bb8bba7",
+      "source_sha256": "afab221e6416cfb16d44372cff713b3a5bd3ac434e2654f0c1846c3b794196e6",
       "status": "reviewed",
-      "translation": "## 标尺上可以放什么？ {#addresses}\n"
+      "translation": "- **映射关系必须显式声明。** 通过 `aes()` 明确告诉每个图层哪一列是序列标识、起点、终点或颜色。`ggchord` 绝不凭列名猜测语义，你的原始列名可以保持自由。\n"
     },
     "7": {
-      "source_sha256": "c7ad7c2bcb3acfd46f4656a7f93b08288486aaac8f4ca62c0266b5b31eafd8c2",
+      "source_sha256": "e13bb4db66c10dc0111f45f72c743e60ec58225a1f3f5834933b4d1dfaee16ef",
       "status": "reviewed",
-      "translation": "假设 A 长 100 个碱基对（bp），B 长 80 个。标尺上的每一格都代表一个碱基对。打开一份数据文件，可以先暂时放下列名，试着用一句话读懂**其中一行**。下面三行各自说了一件不同的事。\n"
+      "translation": "- **几何定义形状，坐标系定义投影。** 同一条连接带或基因箭头，只需替换最后一行 `coord_*()`，即可投影到弧线、平行行、放射辐条、双列、同心环、双轴点阵图或字符比对网格上。\n"
     },
     "8": {
-      "source_sha256": "cb3695d486744203eaa4f05e8f549ff490608f6b24cedd102965cb89577f82a5",
+      "source_sha256": "536545afab6a2531190b60abd904f51de3fec292ffdc5d256bed6bddd64efa50",
       "status": "reviewed",
-      "translation": "| 这一行写了什么 | 能在图上画什么 |\n"
+      "translation": "## ggchord 的演进脉络 {#history}\n"
     },
     "9": {
-      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "source_sha256": "6939efed9a5dafee3d1b4f17fffeeaa3095deb98891ca2cb9fd7074fad2e77d3",
       "status": "reviewed",
-      "translation": "| --- | --- |\n"
+      "translation": "| 阶段 | 新增能力 | 解决的问题 |\n"
     },
     "10": {
-      "source_sha256": "25985cae4c894c6439ec32c93ce6076e8fd287005379ffaaf4aa75f4979abaf2",
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
-      "translation": "| 序列 A 全长 100 bp。 | 一把从 1 到 100 的标尺。凡是在 A 上量的位置，都用这条序列作为**参考**。 |\n"
+      "translation": "| --- | --- | --- |\n"
     },
     "11": {
-      "source_sha256": "541473af75a42679aa46a69e658bd8485daf5a0f243609e834e77a39c13011aa",
+      "source_sha256": "f9bef2d8c6f3c9c92ce42537e58e34b688eceb02535b293993334c52a824e2a0",
       "status": "reviewed",
-      "translation": "| A 上有一个特征，从第 24 位延伸到第 29 位。 | 在 A 上标出这六个位置。**特征**是记录在某个位置上的东西，比如一个基因。 |\n"
+      "translation": "| **v0.0.1 – v0.1.0** | 多序列弦图连带与独立基因表 | 在环形布局上同时展示成对区间匹配与独立基因注释。 |\n"
     },
     "12": {
-      "source_sha256": "3f7ff2e3e189d39955d7e42642ddf051a4186bb4e9c9f2471297668ce3e9efee",
+      "source_sha256": "54054f7684fc114d44990242b672ce754a7fa3eb8a935828622f4bc97f155967",
       "status": "reviewed",
-      "translation": "| A 的第 20 到 40 位与 B 的第 30 到 50 位匹配。 | 一条连带，两端各搭在一把标尺上。每一端都要写明序列名、起点和终点。 |\n"
+      "translation": "| **v0.9.0** | `ggplot2` 风格的独立图层体系 | 让用户自由组合任意数量的序列、特征与连接图层。 |\n"
     },
     "13": {
-      "source_sha256": "57745e1c690f798ff63849139f469848f4b4cd902de7ad485099e887080f9cdc",
+      "source_sha256": "2ff5278bda83e79b248ffd85c3a60fbb62c403193a36b8a0c2aa4b7880576bdf",
       "status": "reviewed",
-      "translation": "首尾两格都要数。A 上从 20、21 一直数到 40，共有 21 个位置。B 上匹配的那一段也占 21 格。由于 B 的标尺更短，这段匹配占它全长的比例更大。A 上第 24 到 29 位的特征正好落在匹配区里。至于 B 上有没有人标过一个基因，还要去看 B 的特征记录。\n"
+      "translation": "| **v0.13 – v0.15** | 单序列环形图、共线性平行行与定量轨带 | 支持质粒注释、线性共线性比较以及沿骨架叠加的数值信号。 |\n"
     },
     "14": {
-      "source_sha256": "ef3c894a53b555dc60e02b68cce4a8412f63278dc5952a0a277d3b633425b2b6",
+      "source_sha256": "a54185fd767a9e360cfda362580efd5355685d23604c6da1dd44849092de36ef",
       "status": "reviewed",
-      "translation": "## 在四种视图里追踪同一条连带 {#ideas}\n"
+      "translation": "| **v0.18 – v0.28** | 辐条图、点阵图、Fusion 多面板组合与残基/比对网格 | 打通宏观基因组总览到单个比对碱基与空位的跨尺度展示。 |\n"
+    },
+    "15": {
+      "source_sha256": "3f07e075c2824e0566edacb44f5e48bca25e8b20885d58a8ead57699af18c769",
+      "status": "reviewed",
+      "translation": "| **v0.50.0（当前版本）** | 显式 `aes()` 映射、统一分层引擎、同心多环、双链配对与序列分组 | 彻底消除隐式列名猜测，统一七套坐标系，让复杂布局在物理尺寸上可预测。 |\n"
     },
     "16": {
-      "source_sha256": "9b03d2d4cd44e8d0ce39649e90e85fa39c52e3ca7c0cab34e133692839fc25ab",
+      "source_sha256": "6c7815c9083b5a73911332dbdbba3ff1ba26fdb92f2809d4caeef6e113551f5b",
       "status": "reviewed",
-      "translation": "先看圆弧。在 A 上找到第 20 到 40 位，沿着连带的一条边走到 B。再到平行的两行里找到同一条带，这回一眼就能看出两段匹配各自离序列开头有多远。径向图把每把标尺放在一根辐条上。双列图把用来发起比对的那一端（**查询序列**）放在一侧，与它比较的那一端（**目标序列**）放在另一侧。点击图片可以查看四种画法的读图指南。\n"
+      "translation": "## 四行代码读懂基本语法 {#origins}\n"
     },
     "17": {
-      "source_sha256": "1b25a9b2d044f9e8705678963ba7b8875bd187e5ae54b949bdd8f4b9f4f9eb2b",
+      "source_sha256": "84bbccc232743095149840ad8486987057be983baa091b6c64e9566a5a7c8d87",
       "status": "reviewed",
-      "translation": "如果同事想知道几个基因在两条序列上的排列顺序是否相同，你会给他看哪张图？试着在每一行上想象三个表示基因的箭头。把行平行摆放，就能从左到右逐个核对。另一个同事关心许多序列之间谁连着谁，他也许更愿意沿着圆弧追踪这些关系。在 ggchord 里，选择**坐标系**就是在做这样的决定。文件里的四个端点仍在原位。\n"
-    },
-    "18": {
-      "source_sha256": "6af91ac5860387d8c65c85be0c567393abcffbeb0e1d0e0821013483dba279af",
-      "status": "reviewed",
-      "translation": "## 读懂最初的四行绘图代码 {#origins}\n"
+      "translation": "读懂一张 `ggchord` 图并不需要死记大量函数。每幅图形都遵循相同的四段式结构：**参考表与映射**、**序列骨架**、**观测图层**和**坐标系**。\n"
     },
     "19": {
-      "source_sha256": "754cc1c6895bf5aa2246361764a104d243130d847fdd97bb33dcb9b01892cd6d",
+      "source_sha256": "04a926f479fb24cfafd9f741cb2117c2013c47a9fe20c3c8ffc8da18b2f7b130",
       "status": "reviewed",
-      "translation": "把纸带换成 R 里的两张表。第一张表的 `seq_id` 写序列名，`length` 写全长。匹配表中的 `start` 是查询序列 A 上的起点，`start2` 是目标序列 B 上的起点。后缀 `2` 表示连接的第二端。\n"
+      "translation": "用日常语言逐行读出最后四行代码：\n"
+    },
+    "20": {
+      "source_sha256": "747a2d8f8e50b2906712b48f7c9d7c23089d767c6e5c5d4afe71eb3adfe644cc",
+      "status": "reviewed",
+      "translation": "1. `ggchord(seqs, aes(...))` 登记两条参考标尺，并说明哪两列保存它们的名称和全长。\n"
     },
     "21": {
-      "source_sha256": "6e919b9fba7c718130a706df98694fce74025c46a21173891581840550352a93",
+      "source_sha256": "397764f875da6fadf02a8f433e801f7b56ea12bf00b44e686506ff7598fee5ca",
       "status": "reviewed",
-      "translation": "最后四行可以一行一句地读。取这两条参考序列。用箭头画出它们的标尺。照着匹配表里的一行画一条连带。把两把标尺平行摆放。想试试开头的圆弧，只需把末行换成 `coord_chord()`。如果比对报告更正了数据，说 A 上的匹配一直延伸到第 42 位，需要改的就是匹配表中的终点。\n"
+      "translation": "2. `geom_seq_arrow()` 把两条骨架画成带方向的箭头。\n"
     },
     "22": {
-      "source_sha256": "59d628a1df190359acb0fdce401c6cde1ef84f5c71dddae01df34f5ac15286db",
+      "source_sha256": "fe1856271e1f2847a78e0f1569828801c7c87e6ca98be5b98bb3ade1b211fe8f",
       "status": "reviewed",
-      "translation": "颜色又是另一个选择。假设每条匹配都记录了相同字母所占的百分比，你希望百分比越高，连带颜色越深。在 `aes()` 中设置**映射**，告诉 ggchord 去读哪一列。**标度**负责给不同值分配颜色，图例告诉同事怎样读这些颜色。需要设置颜色时，可以看看[按特征类别着色的例子](layer-grammar.md#scales)。\n"
+      "translation": "3. `geom_link_ribbon(...)` 画出一条连接 A 上 20–40 位与 B 上 30–50 位的连接带。\n"
     },
     "23": {
-      "source_sha256": "5fb8c729baca531238100f15595cc540e0c3f7c79ade8811ad00e79ce5d3e292",
+      "source_sha256": "7cd4ec36a7898c901457c00977de60f81a106fdb7d7eb667f9b9e4cb1c0219d1",
       "status": "reviewed",
-      "translation": "## 一条连带后来引出了哪些问题？ {#detail}\n"
-    },
-    "24": {
-      "source_sha256": "73429d05002e948dbfd9593120b9f0eaa0618962dd244ec9643653995bccafb9",
-      "status": "reviewed",
-      "translation": "**一个分子上都标了些什么？** 对于环状分子，最后一个碱基与第一个碱基相邻，一个特征可能跨过这条接缝。0.13.1 版的单序列圆图可以让读者沿着一整圈追踪这样的特征。0.14.0 版又把标尺拉直、平行排开，便于核对几条序列上的基因顺序。到了 0.15.0 版，还可以加入定量轨道。沿着标尺排上一行测量值，就能看见数值从哪里开始上升，又在哪里回落。\n"
+      "translation": "4. `coord_collinear()` 把标尺排成平行行——只需把这最后一行换成 `coord_chord()`，就能把完全相同的数据弯成圆弧。\n"
     },
     "25": {
-      "source_sha256": "0c3dcdaa0cc85b04afd267d91dcaa91a4d4bef06cf366125a215c4563eb761d5",
+      "source_sha256": "e767b1dff17506bb41be029e9b3357b9b8b535b0df8cfd4a5ed5216ab90597f0",
       "status": "reviewed",
-      "translation": "**一段匹配朝哪个方向延伸？** 序列点阵图把 A 放在一根轴上，把 B 放在另一根轴上。就像在方格纸上用行号和列号找格子，一对位置也有了自己的落点。在图上，一段匹配画作一条线段。沿查询轴向前看线段朝哪边倾斜，就能换个角度读出匹配的方向。\n"
+      "translation": "## 选择视图与下一步入口 {#questions}\n"
     },
     "26": {
-      "source_sha256": "05ef79ee13f931d43115da8ff2141e267e5a1093424442970d43b0b786162591",
+      "source_sha256": "3b8504b6a63cc29ab5bd615a0f5237c4c7c94b40141a27c02406fc07a11514d0",
       "status": "reviewed",
-      "translation": "**那个位置究竟写着哪个字母？** 知道连带的端点，还读不出 A 的第 23 位是什么字母，要看到它得有序列本身。若想把两条序列上下对齐、逐列读字母，还要有记下空位的比对结果。到 0.27.1 正式发布时，Fusion 已经可以按来源区间，把总览中的一段连到另一幅细节图。0.28 系列进一步允许把窗口放大到字母。在[六面板案例](case-fusion.md)里，可以从四行平行标尺中的一条连带找到两段对应的基因邻区，再沿其中一个基因找到显示 60 个碱基的小图。每个字母都能对回最初那把标尺上的位置。\n"
+      "translation": "准备好画出第一幅图了吗？可以从[安装与第一幅图](installation.md#layers)起步，也可以直接进入最契合你科学问题的坐标系章节：\n"
     },
     "27": {
-      "source_sha256": "327b608c00137f8d2f3e65f136be60c0197e16fb42f3afbe119fea5b76af7785",
+      "source_sha256": "eaa4b84bb3167017c75793b88f2cd4e680cd96512da411dc11e340fdc98f6235",
       "status": "reviewed",
-      "translation": "本手册采用 **v0.50.0-beta.2**的 API。使用早期 API 的最后一个 GitHub 正式版是 0.29.0。阅读较早的分析时，可以先用[版本指南](migration.md)找到与它配套的文档。逐版改动见[发布记录](../../NEWS.md)。\n"
+      "translation": "| 你的问题 | 坐标系 | 绘图指南章节 |\n"
     },
     "28": {
-      "source_sha256": "f8cddda0b1aa20b698290c2d25200f668318d7649a2f3b06617eafb2bf454f31",
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
-      "translation": "## 下一篇可以从哪里读起？ {#questions}\n"
+      "translation": "| --- | --- | --- |\n"
     },
     "29": {
-      "source_sha256": "e3ef7219bb4a7ecc85e098155b9bce8135ccfd6f5524619ddc8028a047268955",
+      "source_sha256": "86286d43703b2eee095468f53a813d11a4d15b443e5aeb266912afc2cfa6d225",
       "status": "reviewed",
-      "translation": "第一次试用 ggchord，可以从[画出并保存双序列图](installation.md#layers)开始。如果手头已经打开了自己的数据文件，先试着[读懂其中的一行](formats.md)。接下来，就按自己带来的问题选一章。\n"
+      "translation": "| 观察多条序列之间的全局区间关联 | `coord_chord()` | [弦图](chord.md) |\n"
     },
     "30": {
-      "source_sha256": "ad1821a765b469453317b69f48ae25c5f8ca1ceb5136a0ac8538c0cbd2071403",
+      "source_sha256": "48c29eca072482baa324a1863c07be58fb45a63a245fe8aeb18dda0d78e3a175",
       "status": "reviewed",
-      "translation": "| 想回答的问题 | 从这里开始 |\n"
+      "translation": "| 沿平行行比较基因顺序、倒位或正反双链 | `coord_collinear()` | [共线性图](collinear.md) |\n"
     },
     "31": {
-      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "source_sha256": "f35c4e986d321c93e9afb64780e4ac6d8f90781fbcaf8888c4a5fe1624bb6dea",
       "status": "reviewed",
-      "translation": "| --- | --- |\n"
+      "translation": "| 查看一条中心序列向多条伙伴序列发散的关系 | `coord_spokes()` | [辐条图](radial-synteny.md) |\n"
     },
     "32": {
-      "source_sha256": "5c62e8e97c00977544fb9f499144c8ce33f2c1a6681ae698267d24b072fb5c39",
+      "source_sha256": "46b542c7db5bdd3dcc80a995556d7aec0f8beaeb2657dd128d9cc6c94346cb32",
       "status": "reviewed",
-      "translation": "| 两条基因组上的对应基因顺序相同吗？ | [把基因放在平行标尺上比较](collinear.md)。 |\n"
+      "translation": "| 在双列间追踪从查询到目标的有向区间流向 | `coord_sankey()` | [桑基双列图](sankey.md) |\n"
     },
     "33": {
-      "source_sha256": "8a6ff9707fcf7316acabaae718109ae7a70733d97b55f45fcf8c257d98261c24",
+      "source_sha256": "b90f12794f45f96fd5ce1283f30514fbd254e2d686eb62ef0b44d7f70b791681",
       "status": "reviewed",
-      "translation": "| 一个分子上的特征与切口分别在哪里？ | 从原点出发，沿圆周[读一张单序列圆图](circular.md)。 |\n"
+      "translation": "| 绘制质粒、酶切位点或同心多环基因组比较 | `coord_circular()` | [环形图](circular.md) |\n"
     },
     "34": {
-      "source_sha256": "c0a6979d661a837f924ba905424b01f688a91f8b5917cfb368cd3e758051d1bf",
+      "source_sha256": "b9c51ec6235a23ff7c1ea0478434b2fdd3047e8ef2eca96fdc84ea075850a6c4",
       "status": "reviewed",
-      "translation": "| 哪些区段匹配，朝哪个方向延伸？ | 对照查询轴和目标轴[读一张比对点图](dotplot.md)。 |\n"
+      "translation": "| 从线段斜率与精确 k-mer 矩阵检视局部比对 | `coord_dotplot()` | [序列点阵图](dotplot.md) |\n"
     },
     "35": {
-      "source_sha256": "4b456e089e327f067514f2330fe24030ca9ff34f349d59f6b673e8592cdd9e48",
+      "source_sha256": "2310cf682c2a00b61fb2b3fb396c2c666cbccdb5d8d50328945d6d8db2694bc0",
       "status": "reviewed",
-      "translation": "| 怎样让读者在总览中找到插图放大的那一段？ | 按来源坐标[连接总览和局部细节](fusion.md)。 |\n"
+      "translation": "| 展示多序列比对、空位、一致序列与序列标识 | `coord_grid()` | [字符与比对网格](grid-guide.md) |\n"
+    },
+    "36": {
+      "source_sha256": "f92dc21d602aa2d8114e79d6f5421f2fa3a5b76e81f6d31f8c154849658d53d6",
+      "status": "reviewed",
+      "translation": "| 将基因组总览与局部放大残基视图联动组合 | `ggchord_fusion()` | [Fusion 多视图组合](fusion.md) |\n"
+    },
+    "37": {
+      "source_sha256": "643a88153eb25591de9af6bebf4a2582376320ffed1da803ffb64c7c425a2b03",
+      "status": "reviewed",
+      "translation": "如果手头已经有基因组学文件（FASTA、GFF3、GenBank、BLAST、PAF、BED、VCF）待读取，可随时查阅[数据与操作](formats.md)。\n"
     }
   }
 }

@@ -1,65 +1,110 @@
 {
-  "source_sha256": "89284d1af73551965f5ac2bcadb057dbca5849bb0885e2c969da93de2b2dfe6d",
+  "source_sha256": "b2b2374fa9d0911bc9c9afec4d44a0f7e4f8d224b75b7e89a683027ae56708d2",
   "blocks": {
     "0": {
-      "source_sha256": "cd8d7e44aaacbd5764669e101375370b6faaa1c0e48ee7f8cf8463107d3fa661",
+      "source_sha256": "4f23a0ec7f1d910bf8fe0b35681b332f07427f0397899c14c3a70e86d9c77df3",
       "status": "reviewed",
-      "translation": "如果想看两处匹配沿基因组的先后顺序，可以把序列各写在一条带刻度的纸条上，再将纸条平行摆放。对应区间之间用连带相接。先用[弦图](chord.md)里那条匹配观察同一对端点，接着加上第二条带子。两条直尺上的先后就很容易对照了。\n"
+      "translation": "当你需要沿多条基因组比较基因顺序、倒位和相对距离时，使用 `coord_collinear()` 将序列排成平行行。每条序列都保留各自的真实坐标标尺，因此跨行交叉的连接带会立刻揭示重排关系，同时完整保留每一个来源区间。\n"
     },
     "1": {
       "source_sha256": "ffd76dce18ce0024635edba27263a15b20504a1c8da7dc853f7b5897887f5632",
       "status": "reviewed",
-      "translation": "## 在两行骨架上找到一对区间 {#draw}\n"
+      "translation": "## 在两行上定位一对匹配区间 {#draw}\n"
     },
     "2": {
-      "source_sha256": "ef63ae0b28398f42f04c076cdcc87d4cdffdf2a5d7f5f97eee0dce8ff0fa93fe",
+      "source_sha256": "d9d27cf47af23b6b009ecee61dba74d1e72675c149efc5d6105f1df6f5694e28",
       "status": "reviewed",
-      "translation": "`coord_collinear()` 让每条参考各占一行。A 延伸到 100 bp，B 到 80 bp。沿带从 A 的 20–40 bp 找到 B 的 30–50 bp。\n"
+      "translation": "`coord_collinear()` 默认将每条参考序列排在水平行上（`axis = \"x\"`）。这里 A 长 100 bp、B 长 80 bp，顺着连接带即可从 A 的 20–40 bp 读到 B 的 30–50 bp。\n"
     },
     "4": {
       "source_sha256": "74798cefb2a0469353d75709f92f0c79fcb174c6c895731f003704d26aaa344f",
       "status": "reviewed",
-      "translation": "## 加入一对较窄的区间 {#adapt}\n"
+      "translation": "## 加入一条更窄的匹配区间 {#adapt}\n"
     },
     "5": {
       "source_sha256": "f75bd649ca7ae01f03b2bc35699412c4764269d49f3eea3306ae816080123807",
       "status": "reviewed",
-      "translation": "第二行把 A 的 70–75 bp 连到 B 的 10–15 bp。它在两条参考上各占 6 个碱基，所以比第一条带窄。\n"
+      "translation": "第二行记录连接 A 的 70–75 bp 与 B 的 10–15 bp。它在每条参考上仅跨 6 个碱基，因此肉眼可见比第一条带窄得多。\n"
     },
     "7": {
-      "source_sha256": "a526673286e537e3f5bee56e31d916d4211c411e3d4ec66ad514faee0638168a",
+      "source_sha256": "3cd775fd1ed07573b11e15a8d0513356bd8536c390cbbc7044919b12d1109355",
       "status": "reviewed",
-      "translation": "沿 A 从小坐标往大坐标读，先遇到宽带，再遇到窄带；沿 B 同样读一遍，先遇到的是窄带。两条带子交叉，反映出这两处匹配在当前排列下的先后顺序不同。要判断其中某一条比对的链向，还需要看那条记录自身的链向字段。\n"
+      "translation": "沿 A 从低坐标读到高坐标，宽匹配在前、窄匹配在后；沿 B 从低坐标读到高坐标，则是窄匹配在前。两带相交立刻提示这两个位点在当前排列下发生了位置重排。要判断单条比对自身的链向，则需核对 `strand` 与 `strand2` 字段。\n"
     },
     "8": {
-      "source_sha256": "47d0b608a08912328c496fb2d2f73bb7055dda6063d40e4c74e5b2a96f86bc0e",
+      "source_sha256": "9d5b84986d6eed02558e8f32dec2209985d69e63a1ffa9641031d04eaf7809f0",
       "status": "reviewed",
-      "translation": "## 对齐的行共用一条位置轴 {#shared-axis}\n"
+      "translation": "## 调节行距、对齐、弯曲度与共享坐标轴 {#shared-axis}\n"
     },
     "9": {
-      "source_sha256": "4606b23664ab8a4416dacd45c1eae1ba45013a94e530bc68f60dd4cc602ba829",
+      "source_sha256": "9159f1ea35d70742a5925c707f4fea43b98f8ec0582d139e8500ed748d625f27",
       "status": "reviewed",
-      "translation": "直线参考行的坐标原点、方向与比例一致时，可在图中加入下面的标度，在所有行的下方显示一条位置轴。轴的范围由最长的一行决定。\n"
+      "translation": "`coord_collinear()` 为常见的比较布局提供了专门的物理控制参数：\n"
+    },
+    "10": {
+      "source_sha256": "a9d4fe5bc38f2dbf60b799e7c8bee3d014ba74988391b9e0d591f7ea64746a99",
+      "status": "reviewed",
+      "translation": "- `axis = \"y\"` 可将水平行切换为竖直列；\n"
     },
     "11": {
-      "source_sha256": "3dfbf3f3607e00678f73208febde4a229eb3a452d12de0e53be18a2aab2c5247",
+      "source_sha256": "b62789dd258754a4587b991848aacab935ae2a5cd3c5bb44d0b124e72cebb81e",
       "status": "reviewed",
-      "translation": "用 `position = \"top\"` 将轴移到上方。参考路径竖排时支持 `\"left\"` 和 `\"right\"`。用 Guide 的 `gap` 和 `theme` 调整间距与样式。各行原点、方向或比例不同时，保留默认的局部轴。参见[序列位置轴参考](../../man/guide_seq_axis.Rd)。\n"
+      "translation": "- `row_gap`（单位 mm）控制平行行间距，`segment_gap` 控制同一行内多个窗口的间距；\n"
     },
     "12": {
-      "source_sha256": "308901852cb71fe509ca4fa8ab429942debc8fc25e865a764262fb07bd5e7e1d",
+      "source_sha256": "c68e1b8ab56a87a60fbea8a5c4feea9d8c52aaa4797933364c60d8e15ddfcdbc",
       "status": "reviewed",
-      "translation": "## 阅读跨行关系 {#neighbours}\n"
+      "translation": "- `align`（`\"left\"`、`\"center\"`、`\"right\"`，或配合 `anchor` 表使用 `\"anchor\"`）可按同源地标对齐各行；\n"
     },
     "13": {
-      "source_sha256": "bb6b75eb99328c33663258bd6806fb6c80ad5b8b6e33ebf4dd0b041fbb898f79",
+      "source_sha256": "420b7ff6ea7a71402baf36a48e871d054efd68b54436689cd33275e858ebff4c",
       "status": "reviewed",
-      "translation": "[四基因组案例](case-collinear.md)分别用两个图层处理相邻行和跨行关系。沿绕至外侧的连带回到两端各自的骨架。如果翻转或移走某一行，用参考标识和刻度重新定位每个端点。\n"
+      "translation": "- `curvature` 可使共线性骨架平滑弯曲，构建拱形共线性视图；\n"
     },
     "14": {
-      "source_sha256": "9d8c6e1c2588c5a3e8b24db60bc95cfe824471c24351df50b808ce4638c538a7",
+      "source_sha256": "fc50630cb9a7d13eaa272d827877dfda08c7cf290bbb69c2c210c70f3c57ed2a",
       "status": "reviewed",
-      "translation": "可以对比[等长显示](multi-sequence-layout.md#length)，再将这些匹配放到[径向辐条](radial-synteny.md)上阅读。\n"
+      "translation": "- 结合 `layout_sequences(group_by = seq_groups(...))` 与 `geom_seq_group_label()` 可对进化支或染色体进行分组标注。\n"
+    },
+    "15": {
+      "source_sha256": "34a0fd2d1fff7e5742e0d14844560b7287cdd82ddb78fefd1315267295105208",
+      "status": "reviewed",
+      "translation": "当多条直线行共用同一坐标起点、方向和比例尺时，可以改用共享位置坐标轴，而不必在每行重复刻度：\n"
+    },
+    "17": {
+      "source_sha256": "9282d85b8c4561a782d3cb9324779ac8171d8daad8be46223394c009fa0feacd",
+      "status": "reviewed",
+      "translation": "需要把轴放在顶部时设置 `position = \"top\"`（`axis = \"y\"` 时可用 `\"left\"` 或 `\"right\"`）。只要各行的起点、方向或长度比例不一致，就应保留默认的局部坐标轴。\n"
+    },
+    "18": {
+      "source_sha256": "308901852cb71fe509ca4fa8ab429942debc8fc25e865a764262fb07bd5e7e1d",
+      "status": "reviewed",
+      "translation": "## 阅读非相邻行之间的连接 {#neighbours}\n"
+    },
+    "19": {
+      "source_sha256": "7451a430dde735d1965341c17e50b2b7451c358c8645c1b987e51f78dd5c9188",
+      "status": "reviewed",
+      "translation": "在[四基因组共线性案例](case-collinear.md)中，一个连带图层负责连接相邻行，另一个图层则将长程匹配绕过中间行路由。若某一行被翻转或平移，请始终对照它的序列标签与刻度尺核验两端位置。\n"
+    },
+    "20": {
+      "source_sha256": "6752f1ceaf40a00a79754ba2616c5bbd82af087cc232ec36165454483132bd48",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 等长模式、翻转行和 `seq_groups()` 见[序列布局、窗口与分组](multi-sequence-layout.md)，基因分道见[特征排布与标签绑定](annotations.md)，在共线性行上下添加信号轨带见[定量轨道](tracks.md)。\n"
+    },
+    "21": {
+      "source_sha256": "547628e7c6fd954ed7b6b4337638e9fad2125bd17726bbc625daf8a86f30c6bc",
+      "status": "reviewed",
+      "translation": "继续阅读[双链配对与末端极性](collinear-pairs.md)。\n"
+    },
+    "22": {
+      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "status": "reviewed",
+      "translation": "## 旗舰图 {#flagships}\n"
+    },
+    "23": {
+      "source_sha256": "47521fc243339847a59d88f921cde87cf8c6db06ffb72c4aef9693f02faaa294",
+      "status": "reviewed",
+      "translation": "查看整合了基因箭头、跨行连带与地标标注的四基因组共线性旗舰图。\n"
     }
   }
 }

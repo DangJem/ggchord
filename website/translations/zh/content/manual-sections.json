@@ -1,40 +1,65 @@
 {
-  "source_sha256": "2b1aa2f1b974120b572b51c629ae46c278b2589336ba007054c7f5227ed5e5a4",
+  "source_sha256": "8760672cc0a3babafba7f923c66bddb5e43f9f217737ae95737f5ac8641065d4",
   "strings": {
     "plots/0/title": {
-      "source_sha256": "139441b5e05cbb6b9661e2edac3baa874aff978a2b263243eba94529428d7b3b",
+      "source_sha256": "7082654643eaeedc7bb77296bfa1b1ea33239aa9cf8fadd8545761758a175a26",
       "status": "reviewed",
-      "translation": "多序列关系"
+      "translation": "弦图"
     },
     "plots/1/title": {
-      "source_sha256": "8e89ea00d8a295af5d9641c6854745b0022a45268e5f0a89b3be758226ca26d7",
+      "source_sha256": "fb97e7343776629d7a1524fd27cce7fe56639f37be4736c2520c78c86c1f452b",
       "status": "reviewed",
-      "translation": "单序列圆图"
+      "translation": "共线性图"
     },
     "plots/2/title": {
+      "source_sha256": "64125a4f9a69cb97739a21f6b1daadfc29d08c34eeb946246e0261e1d2119089",
+      "status": "reviewed",
+      "translation": "辐条图"
+    },
+    "plots/3/title": {
+      "source_sha256": "a0230e5e7a3cb6a0a3de2ba46180f8200ced9ce70042246b60d1bc847b53b3f4",
+      "status": "reviewed",
+      "translation": "桑基双列图"
+    },
+    "plots/4/title": {
+      "source_sha256": "bb8863b265d5f5c352a2f18a907746412a8be37a7979a2bf4d4299201b01d740",
+      "status": "reviewed",
+      "translation": "环形与多环图"
+    },
+    "plots/5/title": {
       "source_sha256": "ba6f8f110ee920a34b17d4f370dc6ff64f2a93582960c86a192b40461cff5c02",
       "status": "reviewed",
       "translation": "序列点阵图"
     },
-    "plots/3/title": {
+    "plots/6/title": {
+      "source_sha256": "cfd8a74fa525232825253795e713bc51124d295c43985fdca43d3a9893483876",
+      "status": "reviewed",
+      "translation": "序列网格图"
+    },
+    "plots/7/title": {
       "source_sha256": "383bf6010be40ff367e47e827a80780107dc23a52dc81b7ff1d5519eb10716f8",
       "status": "reviewed",
       "translation": "Fusion 多视图组合"
     },
     "data/0/title": {
-      "source_sha256": "82d7b5415f90ae140e418beb57af9afc3af867a544ddd47ee5be9588a52a02f8",
+      "source_sha256": "91aa0ed049926a9405aa52aeb650dec7763cb251bf767ed499c14b02384140ad",
       "status": "reviewed",
-      "translation": "表格与文件"
+      "translation": "表格与文件读取"
     },
     "data/1/title": {
-      "source_sha256": "9edd66bd04ce7012ed4d02647ac402e34b6146865a087ebb160c5940d46e06d0",
+      "source_sha256": "62d6890580e99f697e388e8e9f2fa99e6fc3d123f509cc607edbee75cf1e7898",
       "status": "reviewed",
-      "translation": "坐标与证据"
+      "translation": "坐标、证据与数据操作"
     },
     "data/2/title": {
-      "source_sha256": "85a285829937381f8ccb0702d699ba97bfa4a70d1eac368863928f237b308333",
+      "source_sha256": "bf1fab0c58496f61564c568609f0710d0323dfa5bac2bab65d12587dd35cef6b",
       "status": "reviewed",
-      "translation": "绘图机制与输出"
+      "translation": "跨坐标系绘图机制"
+    },
+    "data/3/title": {
+      "source_sha256": "a0b9a89c0a4ef4bce25682b68cb4ed1d1d186f4b4b1e6299ecbb76059ccebdcc",
+      "status": "reviewed",
+      "translation": "输出、查询与诊断"
     },
     "information/0/title": {
       "source_sha256": "e89b30aa1dc30a6ad8c34610689bede83b3ef645a24c3a84a0990826687fb735",

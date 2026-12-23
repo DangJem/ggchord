@@ -302,7 +302,7 @@
     "height": 10.5,
     "dpi": 144,
     "caption": {
-      "en": "Radial synteny and annotations"
+      "en": "Spokes synteny and annotations"
     },
     "background": "#FFFCF5"
   },
@@ -923,6 +923,67 @@
       "fours": {
         "height": 4.48
       }
+    }
+  },
+  "collinear-pair-strands": {
+    "kind": "plot",
+    "width": 8,
+    "height": 3.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Forward and reverse strands paired by layout_pair() with 5'/3' end annotations and an EcoRI staggered cut."
+    }
+  },
+  "circular-multi-ring": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Two concentric rings defined by seq_groups() and layout_ring(), with an outer-ring track and cross-ring ribbons."
+    }
+  },
+  "grid-basic-alignment": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three short DNA sequences wrapped into two 7-column blocks with consensus letters and sequence logos."
+    },
+    "preview_page": "grid-guide"
+  },
+  "grid-cuts-arcs": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "A sequence grid combined with column occupancy bars, interbase cut marks, and a column-space arc link."
+    }
+  },
+  "case-grid": {
+    "kind": "plot",
+    "width": 12,
+    "height": 7.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Seven Opuntia chloroplast sequences (columns 335–384) wrapped into two 25-column blocks with consensus, logos, occupancy bars and cut markers."
+    }
+  },
+  "case-circular-rings": {
+    "kind": "plot",
+    "width": 11,
+    "height": 10,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Four bacteriophage genomes arranged into two concentric rings with per-ring GC% tracks, 266 CDS arrows and cross-ring BLASTN ribbons."
     }
   }
 }

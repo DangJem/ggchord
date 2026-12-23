@@ -1,4 +1,6 @@
-Start with a question about your file: what does one row tell you? A row could say where a gene sits on a sequence, which part of a second sequence matches it, or how much signal was measured across a window. Each can contain numbers called start and end, yet those numbers will feed different drawing layers. Pick the kind of evidence below. If your observations are already in R, skip straight to [the smallest input tables](data.md).
+**Data and operations** is the companion reference to the **Plotting guide**. Use it whenever a topic cuts across multiple coordinate systems: importing files into canonical tables, manipulating intervals and sequences, controlling shared layer/scale/layout/track mechanisms, or measuring and exporting final figures.
+
+Start with a question about your data or workflow. If your observations are already in R, skip straight to [the smallest input tables](data.md) or [standard tables](standard-tables.md).
 
 <a id="inputs"></a>
 
@@ -16,7 +18,7 @@ Start with a question about your file: what does one row tell you? A row could s
 
 ## Follow a record through the figure {#results}
 
-1. [Identify the tables](data.md) and their [coordinate units and identities](coordinates-identity.md). Check a known endpoint against the original file.
-2. [Validate and select evidence](evidence-operations.md), then [focus a window or project residues](projection.md) when the question concerns one region.
-3. [Choose the layer or scale](layer-grammar.md) that should carry the data. See [Legends and keys](legends.md) to explain mapped values to readers, and [Flexible parameters](parameters.md) to apply a named value to a reference or display instance.
-4. [Measure and save](output.md) at the intended size. To trace a missing observation or inspect a statistic, use [Provenance, diagnostics and performance](diagnostics.md).
+1. **Tables and file readers**: [Identify the tables](data.md) and review the [standard tables and field dictionary](standard-tables.md). Check a known endpoint against the original file.
+2. **Coordinates, evidence and operations**: Verify [coordinate units and identities](coordinates-identity.md), [validate and select evidence](evidence-operations.md), [focus windows or project residues](projection.md), and inspect [character positions](residue-positions.md).
+3. **Cross-coordinate plotting mechanisms**: Learn [layer grammar](layer-grammar.md), [arrange sequence backbones](multi-sequence-layout.md), [arrange features and bind labels](annotations.md), customize [feature shapes](feature-shapes.md), add [quantitative tracks](tracks.md), separate [colours and scoped scales](styling.md) / [scale scope](scale-scope.md), control [legends and keys](legends.md), and apply [flexible parameters](parameters.md).
+4. **Output, queries and diagnostics**: [Measure and save](output.md) at the intended physical size. To trace a missing observation or inspect a statistic, use [Provenance, diagnostics and performance](diagnostics.md).

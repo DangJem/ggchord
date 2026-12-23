@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3e72bee49449bf8a56dcd21425071388eaca0fc7782760ab331c1428d4f1112b",
+  "source_sha256": "56e193aa4a9f554f4c6c7801cb54b4c762ac3fb51e86992253db6ccddbb26469",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -47,9 +47,9 @@
       "translation": "共线性图"
     },
     "9/title": {
-      "source_sha256": "48b618411261ca7d7c66f5ba5dd31cf3681c1a207a7133d9b2ef458e55396d4b",
+      "source_sha256": "daeb3eecfc0ca4e02a780c3cb353ab6da12d46a12f927d02637a29b6752d98d9",
       "status": "reviewed",
-      "translation": "径向共线性图"
+      "translation": "阅读辐条共线性图"
     },
     "10/title": {
       "source_sha256": "4d5f4bb385351ba792d55fd1b3bbcdbb7f419fc88157014b6c21576ab926e523",
@@ -72,9 +72,9 @@
       "translation": "四基因组共线性图"
     },
     "14/title": {
-      "source_sha256": "4fbfce317ce5d0b902902999b6f677972c5d8332a793dc7affcb4b5f508df373",
+      "source_sha256": "bc5462336958f4082c73bd7ba025bf81e20757ff7776c7fa6987e5a12e51ff9f",
       "status": "reviewed",
-      "translation": "四基因组径向图"
+      "translation": "四基因组辐条图"
     },
     "15/title": {
       "source_sha256": "6f5805d27de72783d9197c7ba8ec4ac516fb619c8c6f0892aafdc16a72e22a2a",
@@ -82,9 +82,9 @@
       "translation": "四基因组双列区间图"
     },
     "16/title": {
-      "source_sha256": "e5f051363e2837c9b80f3526f22f98da27bcbee89918eb2a9abbaad74fd339c1",
+      "source_sha256": "e5517374422e589fc59ce9227b3091b5bc39c1c30edf28ceb8a71cedbf682dc4",
       "status": "reviewed",
-      "translation": "绘制单序列圆图"
+      "translation": "绘制环形图"
     },
     "17/title": {
       "source_sha256": "3761be8dd2805081b31d577fb48598e03d60146105486673e8bdb040ab05866c",
@@ -107,9 +107,9 @@
       "translation": "用 shape_spec() 定义特征几何"
     },
     "21/title": {
-      "source_sha256": "f8f4b4114f9e84551b76a6d5333824f5a4091aa1a1be69a1d6ddeadcb618c40d",
+      "source_sha256": "58de42c89ab62b9eaa241e1c8c8473f6c51b71a5ca813bc2a9377cee396bd3fd",
       "status": "reviewed",
-      "translation": "在圆图上添加定量轨道"
+      "translation": "添加定量数据轨"
     },
     "22/title": {
       "source_sha256": "b01006920d99b189404bfb4c4db840641f0b4e776d865f47973a23d6c3e6168e",
@@ -242,9 +242,9 @@
       "translation": "六面板比较与序列细节"
     },
     "48/title": {
-      "source_sha256": "177b2f57f590dd4964cfa3c8b52b398609c2bc0bb02c70b09f3ecdc9d50f321d",
+      "source_sha256": "5646f1467a5827a5854bbf2316b7271cafbf811a4df12062956177a8a29be39c",
       "status": "reviewed",
-      "translation": "数据与机制"
+      "translation": "数据与操作"
     },
     "49/title": {
       "source_sha256": "12a7f93c76c00b312876528579991ad8fa9316e26196c525e636ddfa354fb20e",
@@ -665,6 +665,31 @@
       "source_sha256": "1e8d6e6290c36692d86de080623878a069e8b95bacad526e9a08d2e0cffb3c25",
       "status": "reviewed",
       "translation": "普通序列网格与多序列比对"
+    },
+    "133/title": {
+      "source_sha256": "8e50f18b15261deeaaea06586f4035bdd89636ad1a86cbb9e519e29385cc8afd",
+      "status": "reviewed",
+      "translation": "双链配对与酶切视图"
+    },
+    "134/title": {
+      "source_sha256": "ec200a400a3f3112f34746669161e896730810c513b4008a00345de810dfa4c0",
+      "status": "reviewed",
+      "translation": "多环环形比较"
+    },
+    "135/title": {
+      "source_sha256": "450b25798a814dd599f2cbadb8a723feb70ba3a24c02f9a494acb6c38f7f74b2",
+      "status": "reviewed",
+      "translation": "四基因组双环比较图"
+    },
+    "136/title": {
+      "source_sha256": "d6efd0da36eae50a26244cfd0f0707c8c64e4d54f35f10271add43e5eeb5e19c",
+      "status": "reviewed",
+      "translation": "网格上的轨带、切点与弧线"
+    },
+    "137/title": {
+      "source_sha256": "56673a1fa416245643a1f5a670120c620ff50b49ad118427d5030a092ddde0da",
+      "status": "reviewed",
+      "translation": "七序列比对网格图"
     }
   }
 }

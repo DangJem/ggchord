@@ -18,7 +18,7 @@
 
 ## 选择下一步操作 {#shared-guides}
 
-要调整空间、颜色和图例，可看[面板排列与共享图例](fusion-panels-guides.md)。生物学端点详见[跨面板源区间连接](fusion-source-links.md)。同一源窗口的两种显示尺度可看[自动放大与手工对应](fusion-magnification.md)。
+要调整空间、颜色和图例，可看[面板排列与共享图例](fusion-panels-guides.md)。生物学端点详见[跨面板源区间连接](fusion-source-links.md)。同一源窗口的两种显示尺度可看[自动放大与手工对应](fusion-magnification.md)。有关跨面板标度作用域、图例参与规则及物理尺寸导出测量，请参阅**数据与操作**中的[标度作用域](scale-scope.md)、[图例与图例键](legends.md)以及[测量与保存](output.md)。
 
 ## 旗舰图 {#flagships}
 

@@ -1,10 +1,10 @@
 {
-  "source_sha256": "b1b38add225b3c4e3adcb38f2fa91be50ecec33ef4d8434654151ec9ced5e555",
+  "source_sha256": "1bdbe64e5cedc9b2872fa93fecca7ed6540de6da636827f801154e92edf06be2",
   "blocks": {
     "0": {
-      "source_sha256": "34e4af2f6fc77d5d2a91d57d468742384744603b1f5f70cdb6bcacc524d9586f",
+      "source_sha256": "278b793ad4379bc3c0f41d98e553bf066ed5aa93aec3b3ee784c35a58918e9ea",
       "status": "reviewed",
-      "translation": "两个名字挤到一块时，可以分两步处理。先看特征本身该放哪一层，才看得清它覆盖的位置；再决定图上哪些特征确实需要写名字。下面用两个重叠基因处理第一步，再换到有三个特征的小圆环，只给第一个和最后一个加名字。\n"
+      "translation": "特征排布与标签绑定在弦图、共线性图、辐条图、桑基图和环形图中的工作方式完全一致。当注释彼此拥挤时，需要分开处理两个决定：特征图形应当放在哪条通道，才能看清各自的跨度；以及图上哪些特征真正需要显示标签。下文以环形骨架为例演示这两步，同一套 `position_*()` 与 `label_*()` 规则可直接迁移到其他所有序列路径坐标系。\n"
     },
     "1": {
       "source_sha256": "ec044966adca0e0f770d9dfa25cdf722be5f92f65661131d833a247ec115444d",
@@ -12,54 +12,74 @@
       "translation": "## 决定特征图形的通道 {#placement}\n"
     },
     "2": {
-      "source_sha256": "133bba333787039b4a130efec41e3b6c26873dcdfb25d51cc3c7494827551de6",
+      "source_sha256": "a44ab0f5fd3e99af6d1a18d76313f9cf9d6ca0b1c9a6422e13498fb78ac84f9d",
       "status": "reviewed",
-      "translation": "找到 32–40 bp 的重叠区间。基因层的位置调整以毫米为单位分开这两条箭头，两端仍指向原来的碱基。\n"
+      "translation": "找到 32–40 bp 的重叠区间。基因层的位置调整以毫米为单位分开这两条箭头，同时保持来源坐标不变。ggchord 为不同排布任务提供了一组 `position_*()` 辅助函数：\n"
+    },
+    "3": {
+      "source_sha256": "1b01a4e31678a26f7c0713e19e969852ce443ec64496d201cb39b654d7c5319a",
+      "status": "reviewed",
+      "translation": "| 位置调整函数 | 用途 |\n"
     },
     "4": {
+      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "status": "reviewed",
+      "translation": "| --- | --- |\n"
+    },
+    "5": {
+      "source_sha256": "16cf27d796a10d43838b9ed7d810768d0b1016d249555af94d2df6a9769d932c",
+      "status": "reviewed",
+      "translation": "| `position_offset()` / `position_follow()` | 按毫米设置固定或数据驱动的有符号偏移，或跟随另一个具名图层 |\n"
+    },
+    "6": {
+      "source_sha256": "ccd22ebcb20fd2b30cc68feadbefad6b23dd0f38bc131b5f3385cf373c0d3a8b",
+      "status": "reviewed",
+      "translation": "| `position_lanes()` / `position_lanes_group()` / `position_lanes_manual()` | 将重叠区间自动、按组或按显式通道编号排入互不重叠的通道 |\n"
+    },
+    "7": {
+      "source_sha256": "32ea971392f920cdf78b00a745c188810dd61145846cf3e320ce81052eb924d5",
+      "status": "reviewed",
+      "translation": "| `position_lanes_strand()` / `position_lanes_transcript()` / `position_lanes_frame()` | 按生物链向、转录本标识或读码框分隔特征 |\n"
+    },
+    "8": {
+      "source_sha256": "405e4bcd0253d3eb30ad62ee1c7917485126c480f285babcec84dfc6cb135279",
+      "status": "reviewed",
+      "translation": "| `position_spread()` / `position_offset_ends()` | 沿路径疏散重叠的位点或切口记号，或偏移起止端点锚点 |\n"
+    },
+    "10": {
       "source_sha256": "7398f4f2d722103444e273d666283023a9ceb1c33deff7b44e79b19b996a0ee3",
       "status": "reviewed",
       "translation": "## 将两个标签绑定到已排好的特征 {#anchors}\n"
     },
-    "5": {
+    "11": {
       "source_sha256": "fb1873bce514efd17bfb621934f2b464b5b2e07ece45d93e640b4e597a4a89b4",
       "status": "reviewed",
       "translation": "给每个区间一个 `feature_id`，并为特征层命名。标签层只取第 1 和第 3 行，再用 `layer` 指向该特征层。中间的区间仍参与排布，只有两端的区间显示名称。\n"
     },
-    "6": {
+    "12": {
       "source_sha256": "b3cfbd41ca78ac77ac77ba37c10e40b8d859feeb43f3b3a356892f98b1ab6125",
       "status": "reviewed",
       "translation": "先选出需要标名字的两个区间。文字层只接收下方打印的两个标识；绘制特征的层仍然接收完整的三行。\n"
     },
-    "8": {
+    "14": {
       "source_sha256": "5233b06926221337cb5059ad4ecc9025a46786012910ef04b3776f0a8f5d684b",
       "status": "reviewed",
       "translation": "现在绘制这两个图层。检查中间特征：名称没有画出，代表区间的形状仍然保留。\n"
     },
-    "10": {
+    "16": {
       "source_sha256": "de2e3e72bbc316122167dfb1dc60bbf8189fbbf7937e95eca9002a14329baa4a",
       "status": "reviewed",
       "translation": "看看中间那块没有文字的形状：它依然占据原来的区间。如果在画特征的时候就删掉这一行，读图的人便看不到这条观测。形状层用全表、文字层只用需要标注的行，就能减少名字，同时保留所观察到的全部特征。\n"
     },
-    "11": {
+    "17": {
       "source_sha256": "e1cd58819c77bb84462fce96350f9ee4b7303c5d17a5d350b6e5d5b553b3f75b",
       "status": "reviewed",
       "translation": "## 选择文字可放置的区域 {#placement-policy}\n"
     },
-    "12": {
-      "source_sha256": "40ded21cf45f6307562190955e8b9557925ff0a7ee1bcd8df4fe94e1b47c2ade",
+    "18": {
+      "source_sha256": "cf2b42850ae7ec37d7e193b479ce75009554b8e0859599e771b53322bd4e2040",
       "status": "reviewed",
-      "translation": "位置已知时，可用 `label_fixed()` 指定偏移。本例用 `label_repel()` 将两个名称排在圈外的文字列内。沿引线可找到各自的特征。标签层的 `leader` 和线型参数控制引线的显示。可在[密集图谱](circular-density.md)中比较相同设置在出版尺寸下的效果。\n"
-    },
-    "13": {
-      "source_sha256": "844ec825dfc03c720a62db731863522043c1a08244f1c8a52d4b2fc666b2aa0d",
-      "status": "reviewed",
-      "translation": "接着为同一条参考[添加定量轨道](tracks.md)。\n"
-    },
-    "14": {
-      "source_sha256": "632a82059398e3b679f5c991836fab7368ccff2c876b2b363c742f2a8e121fc7",
-      "status": "reviewed",
-      "translation": "要选择或自定义轮廓，请阅读[特征几何](feature-shapes.md)。\n"
+      "translation": "位置已知时，可用 `label_fixed()` 以毫米指定偏移。本例用 `label_repel()` 将两个名称排在圈外的文字列内。沿引线可找到各自的特征。标签层的 `leader` 和线型参数控制引线的显示。质粒级密集排布调优见[密集环形图](circular-density.md)，自定义轮廓见[特征几何](feature-shapes.md)，定量环带与面板轨带见[定量轨道](tracks.md)。\n"
     }
   }
 }

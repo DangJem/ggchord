@@ -38,7 +38,7 @@
   {
     "id": "homeradial",
     "object": "home_radial",
-    "name": "Radial",
+    "name": "Spokes",
     "width": 5,
     "height": 4.6,
     "dpi": 160,
@@ -90,6 +90,24 @@
     "sha256": "486bdfeb6c9474225d0d60c65242c02163e94829fcb9fdb21322788b4a549119"
   },
   {
+    "id": "homecircular-rings",
+    "object": "home_circular_rings",
+    "name": "Circular (Multi-ring)",
+    "width": 5.4,
+    "height": 5.0,
+    "dpi": 160,
+    "file": "man/figures/homecircular-rings.png",
+    "full": "flagrings",
+    "source": "Four real phage genomes arranged on two concentric rings with per-ring GC% tracks, 266 CDS arrows and cross-ring BLASTN ribbons in website/examples/case-circular-rings.R.",
+    "preview_box": [
+      44,
+      32,
+      819,
+      775
+    ],
+    "sha256": "4ce873dca99a0c92cd7763ba1776749cea56821983f3313d524c42aad5cc4a0b"
+  },
+  {
     "id": "homedotplot",
     "object": "home_dotplot",
     "name": "Dotplot",
@@ -106,6 +124,24 @@
       832
     ],
     "sha256": "ad27a93ee519d391a919be979774415335c9c8adb743bb0fc4aa1a0f9b2f9281"
+  },
+  {
+    "id": "homegrid",
+    "object": "home_grid",
+    "name": "Grid",
+    "width": 6.2,
+    "height": 4.6,
+    "dpi": 160,
+    "file": "man/figures/homegrid.png",
+    "full": "flaggrid",
+    "source": "Seven aligned Opuntia chloroplast DNA sequences (columns 335-384) with consensus, sequence logo, occupancy track and boundary cuts in website/examples/case-grid.R.",
+    "preview_box": [
+      178,
+      7,
+      809,
+      732
+    ],
+    "sha256": "cdecb0ec846ff349a318a41008a31d1eb48ccc62da7b3857919965cf5c959dba"
   },
   {
     "id": "homefusion",

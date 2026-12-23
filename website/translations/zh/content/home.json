@@ -1,110 +1,130 @@
 {
-  "source_sha256": "14e04c0d1ffc36071f609a20f66da70a514167d8d3e3f35d2e8ed382fe2ea221",
+  "source_sha256": "83a484158ad9b232f5778f25aac04f5c4063018456bd4b9c7db7b4cb8ebb4e7d",
   "strings": {
     "hero/title": {
-      "source_sha256": "d8e4f4495c03286ef18d463414f6e3f6a7ea4a5bb5cc2b36cb796d5650c86936",
+      "source_sha256": "be24f1eb4aa690a45c08204cbb20703f73626bae1182c1d0a0d822b13bb0c768",
       "status": "reviewed",
-      "translation": "用 ggchord 绘制基因组注释图与序列比对图"
+      "translation": "基于 ggplot2 的分层基因组可视化"
     },
     "hero/description": {
-      "source_sha256": "9fa9694831a93fe71a2ea82dea0dd7316158ed73fd9aa8c3a23933903d06e090",
+      "source_sha256": "d30445a05f5330ecba53f9299e3b83b9cb0fe30fd576402b566da7aa1d26f711",
       "status": "reviewed",
-      "translation": "ggchord 基于 ggplot2，可绘制弦图、质粒圆图和比对点图，并将总览连接到局部详图。"
+      "translation": "七种坐标系与多面板 Fusion 组合，始终保留真实序列坐标。"
     },
     "hero/actions/0/label": {
-      "source_sha256": "61e8d44ad423a4a0951b21b9d11440a1c23a881fe79335c367f63be251c64800",
+      "source_sha256": "23234d1b38ddae96b845c0090a9fcf22e00c0f46f50009fb1b6259a822dd3ce6",
       "status": "reviewed",
-      "translation": "开始使用"
+      "translation": "认识 ggchord"
     },
     "hero/actions/1/label": {
-      "source_sha256": "25134a0e97c3f8d65fa1288eed7a5ddc46f6bf2ff3e155de44a49952ea684f4a",
+      "source_sha256": "94ec411fb9d7e5870d4c542b6321c0197176d2d77804d2bd1e2664fddf750066",
       "status": "reviewed",
-      "translation": "浏览案例"
+      "translation": "绘图指南"
     },
     "figure_labels/case": {
       "source_sha256": "fba3047820172839b34c3637f09fb413b957662d35b44d4582498b4da280a158",
       "status": "reviewed",
-      "translation": "案例与代码"
+      "translation": "完整案例与代码"
     },
     "figure_labels/full": {
       "source_sha256": "894efb452da8b689aee662c31227071192b8d46b94cea94645fcfb83123e23db",
       "status": "reviewed",
       "translation": "查看大图"
     },
+    "tab_labels/homecircular": {
+      "source_sha256": "87b9e58236c4c859740332e78868fab31c1299a83b8c88db08cfaddefc93f75c",
+      "status": "reviewed",
+      "translation": "单环质粒"
+    },
+    "tab_labels/homecircular-rings": {
+      "source_sha256": "c6c5ab7761ec76570d24212a434430663dd1cc20292a81ea2641e8fdd638abdb",
+      "status": "reviewed",
+      "translation": "多环比较"
+    },
     "figure_titles/homechord": {
       "source_sha256": "456bb0100878d4840d9afc2a296736fdb8e6eddb7641902a990da60ebe248977",
       "status": "reviewed",
-      "translation": "弦图"
+      "translation": "弦图 Chord"
     },
     "figure_titles/homecollinear": {
       "source_sha256": "8f9e4cc91dde749a8df1c472eb3737da1a14881a6e3f76800ea934ccc421c0f3",
       "status": "reviewed",
-      "translation": "共线性图"
+      "translation": "共线性图 Collinear"
     },
     "figure_titles/homeradial": {
-      "source_sha256": "02693d5af96479f14f504da89bf94efd593d4349794996af1cb7fb65ab0e5e9b",
+      "source_sha256": "bda1c83a4b62467c04a284a5bf53940c6afebf36d92cd4974e67f08e914c34be",
       "status": "reviewed",
-      "translation": "径向图"
+      "translation": "辐条图 Spokes"
     },
     "figure_titles/homesankey": {
       "source_sha256": "362c638c72a060cda5e08c29c6c957acae71da857d23eb85f35c78f9d2577638",
       "status": "reviewed",
-      "translation": "桑基图"
+      "translation": "双列图 Sankey"
     },
     "figure_titles/homecircular": {
-      "source_sha256": "4db513a88ede50e095b4b093e79f902ba37997be2b7189057adbf73260e02f37",
+      "source_sha256": "f41bc96509ac4ce41c3c652a4f4eb6845c2ba603e2ba40a90b14e9eecbbf96ca",
       "status": "reviewed",
-      "translation": "pETDuet-1 质粒"
+      "translation": "圆图（pETDuet-1 质粒）"
+    },
+    "figure_titles/homecircular-rings": {
+      "source_sha256": "b5ba2c5ab9543ff8237ee8b4e6dcc0c36367972f64422a134f565e00e51fbf8a",
+      "status": "reviewed",
+      "translation": "圆图（多环基因组比较）"
     },
     "figure_titles/homedotplot": {
-      "source_sha256": "a60df67b92e268cfc196f572e8d69bf77d7d8d638473b56907ce56d4cbf960ff",
+      "source_sha256": "23e0c453d1c57142f70568b885397305604d8e5ac48052e3cde6cbb8d6900c75",
       "status": "reviewed",
-      "translation": "四参考序列短词匹配矩阵"
+      "translation": "点阵图 Dotplot"
+    },
+    "figure_titles/homegrid": {
+      "source_sha256": "0d7d12ac624c66e687f98a68ce621c8a44531d5da1db7d0005aa215e2f1d964f",
+      "status": "reviewed",
+      "translation": "字符网格 Grid"
     },
     "figure_titles/homefusion": {
-      "source_sha256": "2bc6f2f1529c484fde428fedb8ee8d5a77bf2feb4ad66b25c58e3a6b2babf0a1",
+      "source_sha256": "09d7515ed4bf73b21d8708e6638abd1f1747e60bc831fbc51beb9952853560b0",
       "status": "reviewed",
-      "translation": "从总览到局部碱基"
+      "translation": "多视图组合 Fusion"
     },
     "modules/0/title": {
-      "source_sha256": "139441b5e05cbb6b9661e2edac3baa874aff978a2b263243eba94529428d7b3b",
+      "source_sha256": "456bb0100878d4840d9afc2a296736fdb8e6eddb7641902a990da60ebe248977",
       "status": "reviewed",
-      "translation": "多序列关系"
-    },
-    "modules/0/purpose": {
-      "source_sha256": "f2f746b758b85ccffb90714f3981eeeaea99c3ecb696ed35fbe6ef5059186a7d",
-      "status": "reviewed",
-      "translation": "用圆弧、平行行、辐条和双列比较参考序列之间的区间关系。"
+      "translation": "弦图"
     },
     "modules/1/title": {
-      "source_sha256": "8e89ea00d8a295af5d9641c6854745b0022a45268e5f0a89b3be758226ca26d7",
+      "source_sha256": "8f9e4cc91dde749a8df1c472eb3737da1a14881a6e3f76800ea934ccc421c0f3",
       "status": "reviewed",
-      "translation": "单序列圆图"
-    },
-    "modules/1/purpose": {
-      "source_sha256": "9cbb05fb85204efde99ace657e2da2d7effc060b8f56cb952ddbb9db5dabb14a",
-      "status": "reviewed",
-      "translation": "沿 pETDuet-1 的圆周辨认引物和酶切位点。"
+      "translation": "共线性图"
     },
     "modules/2/title": {
-      "source_sha256": "ba6f8f110ee920a34b17d4f370dc6ff64f2a93582960c86a192b40461cff5c02",
+      "source_sha256": "bda1c83a4b62467c04a284a5bf53940c6afebf36d92cd4974e67f08e914c34be",
       "status": "reviewed",
-      "translation": "序列点阵图"
-    },
-    "modules/2/purpose": {
-      "source_sha256": "6d12b209e0f8e4f6e26cbe274260967bb333edb427e7f09918baceda051df936",
-      "status": "reviewed",
-      "translation": "比较四条参考序列间的共同短词与比对区间。"
+      "translation": "辐条图"
     },
     "modules/3/title": {
-      "source_sha256": "383bf6010be40ff367e47e827a80780107dc23a52dc81b7ff1d5519eb10716f8",
+      "source_sha256": "362c638c72a060cda5e08c29c6c957acae71da857d23eb85f35c78f9d2577638",
       "status": "reviewed",
-      "translation": "Fusion 多视图组合"
+      "translation": "双列图"
     },
-    "modules/3/purpose": {
-      "source_sha256": "e24fdd9ea09b2be10232da0421cc1dd6f05f5523dab7282c672eaa0f21fe2b75",
+    "modules/4/title": {
+      "source_sha256": "d60fe26c4257a7a2973f4e90a43a5060f6d2f598a004ce53bebefa40cebe3fe8",
       "status": "reviewed",
-      "translation": "从基因组总览中的一段比对，逐步放大到单个碱基。"
+      "translation": "圆图"
+    },
+    "modules/5/title": {
+      "source_sha256": "23e0c453d1c57142f70568b885397305604d8e5ac48052e3cde6cbb8d6900c75",
+      "status": "reviewed",
+      "translation": "点阵图"
+    },
+    "modules/6/title": {
+      "source_sha256": "0d7d12ac624c66e687f98a68ce621c8a44531d5da1db7d0005aa215e2f1d964f",
+      "status": "reviewed",
+      "translation": "字符网格"
+    },
+    "modules/7/title": {
+      "source_sha256": "09d7515ed4bf73b21d8708e6638abd1f1747e60bc831fbc51beb9952853560b0",
+      "status": "reviewed",
+      "translation": "多视图组合"
     }
   }
 }

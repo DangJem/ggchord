@@ -44,6 +44,6 @@ The two Opuntia fragments AF191659.1 and AF191658.1 come from the bundled Biopyt
 
 ## Flagship figures {#flagships}
 
-Read one cell in the four-sequence matrix as a two-axis plot. Then find the same two sequence names with their positions swapped and compare the directions of the matching segments.
+Read one cell in the four-sequence matrix as a two-axis plot. Then find the same two sequence names with their positions swapped and compare the directions of the matching segments. For importing BLAST/PAF tables, filtering evidence, and inspecting exported coordinates, see [Read alignments and relationships](import-relations.md) and [Evidence operations](evidence-operations.md) in **Data and operations**.
 
 {{flagships:dotplot}}

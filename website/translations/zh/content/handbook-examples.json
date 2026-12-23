@@ -1,5 +1,5 @@
 {
-  "source_sha256": "1ae6a46d31c53372f4586f011e9668a007dbda3dd6d62720a8c0cb7b57defac1",
+  "source_sha256": "af733c4d8c9a25c721590e54afebbe78f44f9356bc1ff63f306243bbad297801",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -162,9 +162,9 @@
       "translation": "四条序列的共线性与基因方向"
     },
     "case-radial/caption": {
-      "source_sha256": "947525b834db472be2639525706917bcc215d79a445a715dab197f0003540e23",
+      "source_sha256": "b886d27f54829d3c5c348ff1ba64fe6c8c7b0d027a1886b3ba67546cbfb8b702",
       "status": "reviewed",
-      "translation": "径向共线性与注释"
+      "translation": "辐条共线性与注释"
     },
     "case-sankey/caption": {
       "source_sha256": "8421ba7517b2abbf9ce538cc9e213856687eaa8393ff7775bb7c5f1635634838",
@@ -520,6 +520,36 @@
       "source_sha256": "03765f7fe7d40e19e5c9a60d22c1770e9b7ca479c24fc593a34125535cff1c62",
       "status": "reviewed",
       "translation": "35 种四角色键。"
+    },
+    "collinear-pair-strands/caption": {
+      "source_sha256": "d1175d962feb7181255fac6cd749a902258f93dc6359fc01c2b5acdd0b2edb71",
+      "status": "reviewed",
+      "translation": "通过 layout_pair() 配对的正反双链，标有 5'/3' 末端注释与 EcoRI 交错酶切位点。"
+    },
+    "circular-multi-ring/caption": {
+      "source_sha256": "7b5baa70f0999f086c181fc05150820f35dd5cd7a66ae9c627b83842afd457ea",
+      "status": "reviewed",
+      "translation": "由 seq_groups() 与 layout_ring() 组织的双环视图，含外环定量轨带与跨环连接带。"
+    },
+    "grid-basic-alignment/caption": {
+      "source_sha256": "0aa5a886fd241adf05d79df17894377c477219ab90b494707d8444a804b89c86",
+      "status": "reviewed",
+      "translation": "三条短 DNA 序列按每行 7 列折行排布，附带一致序列字母与序列标识。"
+    },
+    "grid-cuts-arcs/caption": {
+      "source_sha256": "565d25080620ae58d2d7407e7a7a03ab9a888d52cbcd6678e103ae74b7656f45",
+      "status": "reviewed",
+      "translation": "序列网格叠加列占空率柱轨、碱基间切点标记以及列空间弧线连接。"
+    },
+    "case-grid/caption": {
+      "source_sha256": "deb14650e4f7fdd76a3f2f864231638d0351056b0635f0272e936aeab820d072",
+      "status": "reviewed",
+      "translation": "七条仙人掌叶绿体序列（第 335–384 列）按每行 25 列折行展示，整合一致序列、序列标识、占空率柱轨与切点标记。"
+    },
+    "case-circular-rings/caption": {
+      "source_sha256": "31a3a51976377390f513dfcc30d55a9c62608871b777e0da8d5ffbcd0629b7fb",
+      "status": "reviewed",
+      "translation": "四个噬菌体基因组排布为两个同心环，展示各环 GC% 轨带、266 个 CDS 箭头及跨环 BLASTN 连接带。"
     }
   }
 }

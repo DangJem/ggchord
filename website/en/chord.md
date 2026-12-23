@@ -26,10 +26,14 @@ Keep the ribbon and add a plus-strand gene at 60–75 bp on A and a minus-strand
 
 ## Use your own references {#adapt}
 
-Supply `seq_id` and the complete `length` in matching units. Select observations by the same accession strings, including any version suffix. The [data tables](data.md) show these fields side by side. Continue to [strand and gene placement](chord-features.md).
+Supply `seq_id` and the complete `length` in matching units. Select observations by the same accession strings, including any version suffix. You can tune `angular_gap`, `curvature`, and `group_gap` directly on `coord_chord()`, or summarize dense pairwise matches with `stat_link_bundle()` and `stat_link_density()`.
+
+> **Further reading in Data and operations:** See [Data model and minimal tables](data.md) for required fields, [Explicit mappings and layer grammar](layer-grammar.md) for `ggchord::aes()` positional shorthand, [Sequence layout, windows and groups](multi-sequence-layout.md) for ordering and `seq_groups()`, and [Positions and labels](annotations.md) for gene stacking and labels.
+
+Continue to [strand and gene placement on chord backbones](chord-features.md).
 
 ## Flagship figures {#flagships}
 
-These four figures compare the same genomes with different selections of matches. Start by tracing one ribbon to its two ends in the chord map. Try the same reading task on the straight, radial and mirrored backbones.
+Trace homology ribbons, gene arrows, and sequence labels in the full four-genome chord flagship.
 
 {{flagships:chord}}

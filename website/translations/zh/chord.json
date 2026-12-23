@@ -1,75 +1,85 @@
 {
-  "source_sha256": "bd14b6a6deaa2b26b8539ee2324d21f8b26d6e87c61351f0234448c42a8036e0",
+  "source_sha256": "da073bd899ab8fa9b5c85cc02c5b2bc377ee360e1a4e69db0339e664b25595cf",
   "blocks": {
     "0": {
       "source_sha256": "efa617dbe1fd538f3fa95955a43e12a2c077332195bd691a7186c8b3f0f2a300",
       "status": "reviewed",
-      "translation": "两条序列上相互匹配的部分分别从哪里开始？把两条带刻度的尺子弯成弧，放在同一个圆周上；每把尺子依然从自己的起点计数。下面先画两条带刻度的弧，再给一对匹配区间加一条带子，最后标出两个基因。每增加一张表，你都能看见图上多出了什么。\n"
+      "translation": "一段匹配究竟从每条序列的哪里开始？想象把两条带刻度的纸带弯成圆弧：弯曲让两条序列围成一个圆便于总览，而刻度依然各自独立度量每条纸带上的位置。下面我们先单独画两条骨架，再依次加上一条匹配连接带和两个基因箭头，清楚看到每张新表各自带来了什么信息。\n"
     },
     "1": {
       "source_sha256": "cf06097fc88cfe3cf1e15494d2fdafba4855fc3d6b8d62420fc3e3cfbbbe50ce",
       "status": "reviewed",
-      "translation": "## 把两条参考序列放到圆周上 {#backbones}\n"
+      "translation": "## 将两条参考放到圆周上 {#backbones}\n"
     },
     "2": {
       "source_sha256": "23677ca6c551a7eb932319d8199a16ac14ebbaa0a522ebb00b2c7a9debdaeb51",
       "status": "reviewed",
-      "translation": "参考表给出 A（100 bp）和 B（80 bp）的全长。`geom_seq_arrow()` 画出骨架，`coord_chord()` 将其排成弧。A 占据的弧长更大。\n"
+      "translation": "参考表给出 A（100 bp）和 B（80 bp）的完整长度。`geom_seq_arrow()` 绘制它们的骨架，`coord_chord()` 将它们排布为圆弧，其中较长的 A 占据更大弧长。\n"
     },
     "4": {
       "source_sha256": "e102df17e850823e0d327026aef93d726ef6b5e5a771603bd364225e91cd8640",
       "status": "reviewed",
-      "translation": "骨架的大箭头指向这条骨架绘制路径的末端。以后改变序列的位置或显示方向时，还可以沿箭头找到它的走向。后面添加的小箭头表示基因，其生物学链向由各自的注释决定。\n"
+      "translation": "大箭头标记的是绘制该骨架的路径终点，当序列的位置或显示方向改变时，它帮助你迅速辨认走势。后面加入的小箭头才是基因，各自遵循自己的生物链向。\n"
     },
     "5": {
       "source_sha256": "81955f94dfdc57ac6e030955332b48a649fad825096e991915f805fbc9546b15",
       "status": "reviewed",
-      "translation": "在两条弧上分别找到 40 bp。它位于 B 的中点附近，在 A 上还没到中点。这一对照用到了两条参考的完整长度。\n"
+      "translation": "在两段弧上分别找到 40 bp：它位于 B 的正中间，而在 A 上还不到一半。只有提供每条参考的完整长度，这种比例对比才成立。\n"
     },
     "6": {
       "source_sha256": "d8ac122409b4e3943a38a6d54b31d902a3e6a3e122953a5aa4e99114f32918d3",
       "status": "reviewed",
-      "translation": "## 追踪一对区间 {#draw}\n"
+      "translation": "## 追踪一对匹配区间 {#draw}\n"
     },
     "7": {
       "source_sha256": "68e40546a77fa7a6c7732feb17d9d98915ac9a116a49d87bb03e7c5d29c5efe6",
       "status": "reviewed",
-      "translation": "沿连带两条边找到它在 A 和 B 上的落点。A 端为 20–40 bp，B 端为 30–50 bp，与连接表中唯一的一行对应。\n"
+      "translation": "沿着连接带的两条边界阅读：它们准确界定 A 上的 20–40 bp 与 B 上的 30–50 bp，与单行连接表中的记录完全一致。\n"
     },
     "9": {
       "source_sha256": "a4b3abaceb9c742f70fc85b306fd2a08f9cc862030726b78370a07f38f31b8e1",
       "status": "reviewed",
-      "translation": "从第 20 个碱基数到第 40 个，首尾都算，一共有 21 个。连带在 A 和 B 上各有两个端点；同时看两条边，才能看出匹配覆盖了多长。只沿着带子中间走，就读不出这项信息。\n"
+      "translation": "两端边界都包含在内：从第 20 位到第 40 位共包含 21 个碱基。连接带同时使用 A 上的两端和 B 上的两端；若只连中点，就会丢失短匹配与长匹配之间的跨度差异。\n"
     },
     "10": {
       "source_sha256": "8e7665c85a5f5f0a505b6e0c7aa5b7251f288b84f14ad67263657ab8852ad97e",
       "status": "reviewed",
-      "translation": "## 定位一段编码区间 {#features}\n"
+      "translation": "## 定位编码区间 {#features}\n"
     },
     "11": {
       "source_sha256": "22c73df0bdeea3218082985cddb7831d8a13d50915c13ef8d8cbf65b244aacbb",
       "status": "reviewed",
-      "translation": "保留连带，在 A 的 60–75 bp 加入正链基因，在 B 的 12–20 bp 加入负链基因。比较两个箭头的朝向，沿同一骨架的刻度读取基因边界。[阅读基因图层](chord-features.md)。\n"
+      "translation": "保留这条连接带，再在 A 的 60–75 bp 加上一个正链基因、在 B 的 12–20 bp 加上一个负链基因。比较箭头朝向，并对照同一把骨架刻度读取基因边界，详见[基因层阅读](chord-features.md)。\n"
     },
     "13": {
       "source_sha256": "2467723c60f28605b364e8f9b48064a3464036fccf492190b4dfab818a95b686",
       "status": "reviewed",
-      "translation": "## 换用自己的参考序列 {#adapt}\n"
+      "translation": "## 换用你自己的参考序列 {#adapt}\n"
     },
     "14": {
-      "source_sha256": "7d1332b08ddee7147da9ee4edd5a9d36767bbd2798585b2b32b2690772869f98",
+      "source_sha256": "a43d32487046996b66709c535e70ceaaae0c3544b3f0e1526b64dc061278ea63",
       "status": "reviewed",
-      "translation": "提供 `seq_id` 和采用相同单位的完整 `length`，再按同一标识选取观测，包括原有的版本后缀。[数据表](data.md)并列展示这些字段。接着看[链向与基因位置](chord-features.md)。\n"
+      "translation": "提供单位一致的 `seq_id` 与完整 `length`，并用完全相同的序列编号（含版本号后缀）索引观测记录。可以直接在 `coord_chord()` 中调节 `angular_gap`、`curvature` 与 `group_gap`，也可以用 `stat_link_bundle()` 和 `stat_link_density()` 汇总密集的成对匹配。\n"
     },
     "15": {
+      "source_sha256": "2d0dd6ff2c6386a6c874ec9c329109f686959a5c9f90009227d3688933f1cd32",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 必需字段见[数据模型与最小表](data.md)，`ggchord::aes()` 位置简写见[显式映射与图层语法](layer-grammar.md)，排序与 `seq_groups()` 见[序列布局、窗口与分组](multi-sequence-layout.md)，基因分道与标签见[特征排布与标签绑定](annotations.md)。\n"
+    },
+    "16": {
+      "source_sha256": "273cd2ad23e75f112c50475bc6c12b484c918d4efa4d8d171157bc433345b58b",
+      "status": "reviewed",
+      "translation": "继续阅读[弦图骨架上的链向与基因排布](chord-features.md)。\n"
+    },
+    "17": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
       "status": "reviewed",
       "translation": "## 旗舰图 {#flagships}\n"
     },
-    "16": {
-      "source_sha256": "10f4f1131cfd02f8a86d2c8a8dc023fbb16f1618c45e39be9483c04b18372509",
+    "18": {
+      "source_sha256": "9144afde1a4cdc508533f4d2eb3a7d3d8c0b6dcc6a4fced12b464554dd3d5581",
       "status": "reviewed",
-      "translation": "四幅图比较同一组基因组，选取的匹配有所不同。先在弦图里选一条连带，沿着它找到两端。再到直线、径向和左右排列的骨架上分别挑一条带，试试哪种排法更容易读出两端的位置。\n"
+      "translation": "在完整的四基因组弦图旗舰案例中追踪同源连带、基因箭头与序列标签。\n"
     }
   }
 }

@@ -1,8 +1,15 @@
-When two names collide, there are two separate decisions to make. Where can the feature shapes sit so you can still read their spans? Which of those shapes actually needs a name on the figure? We will solve the first problem with two overlapping genes, then use a three-feature ring to label just the first and last features.
+Feature placement and label binding work the same way across Chord, Collinear, Spokes, Sankey, and Circular views. When annotations crowd one another, there are two separate decisions to make: where the feature shapes sit so you can still read their spans, and which of those shapes need labels on the figure. We demonstrate both decisions on a circular backbone below; the same `position_*()` and `label_*()` rules transfer directly to every other sequence-path coordinate system.
 
 ## Decide where feature bodies sit {#placement}
 
-Find bases 32–40, where both gene intervals are present. A position adjustment on the gene layer separates their shapes in millimetres. Their endpoints still refer to the same bases.
+Find bases 32–40, where both gene intervals are present. A position adjustment on the gene layer separates their shapes in millimetres while leaving their source coordinates untouched. ggchord provides a family of `position_*()` helpers for different tasks:
+
+| Position adjustment | Role |
+| --- | --- |
+| `position_offset()` / `position_follow()` | Fixed or data-driven signed offset in mm, or follow another named layer |
+| `position_lanes()` / `position_lanes_group()` / `position_lanes_manual()` | Pack overlapping intervals into non-overlapping lanes automatically, by group, or by explicit lane index |
+| `position_lanes_strand()` / `position_lanes_transcript()` / `position_lanes_frame()` | Separate features by biological strand, transcript ID, or reading frame |
+| `position_spread()` / `position_offset_ends()` | Spread overlapping site/cut marks along a path, or shift start/end anchors |
 
 {{example:first-circular}}
 
@@ -22,8 +29,4 @@ Read the unlabelled middle shape as a quick check. It still occupies its origina
 
 ## Choose where the text may go {#placement-policy}
 
-Use `label_fixed()` for a known offset. Here `label_repel()` puts the two names in columns outside the circle. Follow each leader to its feature. The label layer controls the `leader` setting and line style. Compare the same choices at publication size on the [dense map](circular-density.md).
-
-Next, [add a quantitative ring](tracks.md) to the same reference.
-
-To choose or customize the outline, see [Feature Shapes](feature-shapes.md).
+Use `label_fixed()` for a known offset in mm. Here `label_repel()` puts the two names in columns outside the circle. Follow each leader to its feature. The label layer controls the `leader` setting and line style. For plasmid-scale density tuning see [dense circular maps](circular-density.md); for custom outlines see [Feature shapes](feature-shapes.md); for quantitative rings and panels see [Quantitative tracks](tracks.md).

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0f7fea24f93156b2b464b658d1c76a518dde4e7fce6e1d907a370bac29533ef6",
+  "source_sha256": "b373724966eb32dfcb7451596b8d7f63c579b83f3e23be4b3046219e8e063c83",
   "blocks": {
     "0": {
       "source_sha256": "f02c39660399a419411d3c07fab66da94c021c4e619ecc7a36c7debf21042f7f",
@@ -87,9 +87,9 @@
       "translation": "## 将有符号偏移和物理厚度交给相应图层 {#strand}\n"
     },
     "29": {
-      "source_sha256": "2726dc02b0f61ca019565f69305b91deab4ef1a6cd3d1f09d67e077e4873357f",
+      "source_sha256": "e530a43cbabc011346fbe94728613af452b6029d1a201760ce43c6b84b412298",
       "status": "reviewed",
-      "translation": "在 R 上，正链基因 15–30 的偏移为 5 mm、厚度为 2 mm；负链基因 55–75 的偏移为 −9 mm、厚度为 5 mm。一个基因图层就能完成这两件事。把记录的偏移量映射给 `position_offset`，再使用 `position_feature_offset()` 放置基因。在同一层上设置 `thickness = c(\"+\" = 2, \"-\" = 5)`，便可按两种链向分别给定物理厚度。若要按链方向自动选边，可用 `position_feature_by_strand()`。\n"
+      "translation": "在 R 上，正链基因 15–30 的偏移为 5 mm、厚度为 2 mm；负链基因 55–75 的偏移为 −9 mm、厚度为 5 mm。一个基因图层就能完成这两件事。把记录的偏移量映射给 `position_offset`，再使用 `position_offset()` 放置基因。在同一层上设置 `thickness = c(\"+\" = 2, \"-\" = 5)`，便可按两种链向分别给定物理厚度。若要按链方向自动选边，可用 `position_lanes_strand()`。\n"
     },
     "31": {
       "source_sha256": "d735f80995694cd72f3ecea1c128d1db37ca26cf3beedb8ec38a03619cc74f90",

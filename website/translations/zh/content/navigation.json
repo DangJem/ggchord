@@ -1,5 +1,5 @@
 {
-  "source_sha256": "84015b408a38be5f445d92ccdb5a53a7857953d2f5e692aae2cb3c5580edf951",
+  "source_sha256": "25d696f48f0659271424ca3b7fae9ec64443f4ef05d08dad9a56828841be923b",
   "strings": {
     "0/title": {
       "source_sha256": "3a78695388b38b5cceefaf6796b0137877514593543b91af2752d5a17e3d736c",
@@ -17,9 +17,9 @@
       "translation": "绘图指南"
     },
     "3/title": {
-      "source_sha256": "177b2f57f590dd4964cfa3c8b52b398609c2bc0bb02c70b09f3ecdc9d50f321d",
+      "source_sha256": "5646f1467a5827a5854bbf2316b7271cafbf811a4df12062956177a8a29be39c",
       "status": "reviewed",
-      "translation": "数据与机制"
+      "translation": "数据与操作"
     },
     "4/title": {
       "source_sha256": "484ee9bb6e51e328b73f0db584c797bccfccf6c93a3b1157ec160f5d5950ff0d",

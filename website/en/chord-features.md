@@ -6,7 +6,7 @@ One row supplies `seq_id`, the two inclusive bounds and `strand`. The gene at 60
 
 ## Separate the two strands {#lanes}
 
-Add a minus-strand interval at 65–80 bp on A. It overlaps the plus-strand interval there. `position_feature_by_strand()` places the two arrows in separate lanes beside the same backbone.
+Add a minus-strand interval at 65–80 bp on A. It overlaps the plus-strand interval there. `position_lanes_strand()` places the two arrows in separate lanes beside the same backbone.
 
 {{example:chord-gene-lanes}}
 
@@ -18,4 +18,4 @@ Trace the ribbon between A at 20–40 bp and B at 30–50 bp. A's gene follows i
 
 {{example:first-features}}
 
-Next, compare [point and interval relationships](multi-sequence-links.md) using the same boundaries.
+Next, compare [point and interval relationships](multi-sequence-links.md) using the same boundaries. For all lane-packing and label-placement strategies across coordinate systems, see [Arrange features and bind labels](annotations.md) and [Feature shapes](feature-shapes.md) in **Data and operations**.

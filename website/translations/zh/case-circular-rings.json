@@ -1,0 +1,35 @@
+{
+  "source_sha256": "d0d8250a8c33c6df2dd14deb9d135610636f08b5dcdda6645da1071fa9602f83",
+  "blocks": {
+    "0": {
+      "source_sha256": "21d8d6e8dfee7fa85f92a3b96146e691fed14c4e9805f7082c1f300b0e049f2f",
+      "status": "reviewed",
+      "translation": "这份环形旗舰案例将 `genome_comparison_example` 中的四条真实噬菌体基因组排布为两个同心圆环，在各环叠加全部 266 个已记录的 CDS 箭头与按窗口计算的 GC% 轨带，并在环间走廊中连接跨环 BLASTN 同源比对。\n"
+    },
+    "1": {
+      "source_sha256": "c913e59585451438ca2c9fe570228f7ec616101e1711a9c1a74f00c584980b66",
+      "status": "reviewed",
+      "translation": "## 分配基因组到双环并计算 GC% 轨带 {#inputs}\n"
+    },
+    "2": {
+      "source_sha256": "cb5318e0c91969368f00189687bf1178f6676f12497db30d6bd72b6d952c2442",
+      "status": "reviewed",
+      "translation": "`MT108731.1` 与 `MT118296.1` 组成外环，`OQ646790.1` 与 `OR222515.1` 组成内环。跨环 BLASTN 比对保留原始升序区间、链向证据和序列一致性百分比；窗口 GC% 则直接从各基因组记录的核苷酸序列按 1,200 bp 窗口计算。\n"
+    },
+    "4": {
+      "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
+      "status": "reviewed",
+      "translation": "## 完整代码与成图 {#complete}\n"
+    },
+    "5": {
+      "source_sha256": "1d7b1fb6abcd6fea87bae325ab8f5cb68e1e77ab40f823c7aa7d8256e6309713",
+      "status": "reviewed",
+      "translation": "外环标签位于外环 GC% 轨带外侧，内环标签则收拢于内环内侧（`label_fixed(side = \"negative\", ...)`），把环间走廊完整留给八条跨环同源连接带。\n"
+    },
+    "7": {
+      "source_sha256": "7776e3d9ee6ebd80dd82b1805eba4af0fd79cd24396b36bb8d24ffeeb63d2e98",
+      "status": "reviewed",
+      "translation": "> **延伸阅读：** 在[多环环形比较](circular-rings.md)中回顾环分配与穿越检测规则，在[标度作用域](scale-scope.md)中了解局部标度绑定。\n"
+    }
+  }
+}

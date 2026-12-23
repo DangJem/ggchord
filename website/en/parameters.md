@@ -49,7 +49,7 @@ For fixed feature labels, `side = c("+" = "positive", "-" = "negative")` can fol
 <span id="lists"></span>
 <span id="width"></span>
 
-On R, the plus-strand gene at 15–30 has an offset of 5 mm and thickness of 2 mm. The minus-strand gene at 55–75 has an offset of −9 mm and thickness of 5 mm. One gene layer does both jobs. Map the recorded offset to `position_offset` and apply `position_feature_offset()`. Set `thickness = c("+" = 2, "-" = 5)` on that layer to give the two strands different physical widths. To select the side from strand automatically, use `position_feature_by_strand()`.
+On R, the plus-strand gene at 15–30 has an offset of 5 mm and thickness of 2 mm. The minus-strand gene at 55–75 has an offset of −9 mm and thickness of 5 mm. One gene layer does both jobs. Map the recorded offset to `position_offset` and apply `position_offset()`. Set `thickness = c("+" = 2, "-" = 5)` on that layer to give the two strands different physical widths. To select the side from strand automatically, use `position_lanes_strand()`.
 
 {{example:flex-strand}}
 

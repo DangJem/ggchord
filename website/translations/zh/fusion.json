@@ -1,5 +1,5 @@
 {
-  "source_sha256": "1789e8772d253142ae2c1cc3cd3fe31bfe6b37c7b30445899a4caa2eec874aad",
+  "source_sha256": "fd793d298f208f70d153424f3af43cd1a1efe8530ab3936134683dea1972c99e",
   "blocks": {
     "0": {
       "source_sha256": "c913e5faded123d8e788d09b3161660dbab23ba587e51dcb73a5e18a6b90da14",
@@ -42,9 +42,9 @@
       "translation": "## 选择下一步操作 {#shared-guides}\n"
     },
     "10": {
-      "source_sha256": "f60513d370e6b251573be3fc9ce55a820fe8fb3b32c9639b9481ef2c5c007432",
+      "source_sha256": "78259e4db425d2ce7f154da39e101374e10ee546389a6d8e0e5d347686582c62",
       "status": "reviewed",
-      "translation": "要调整空间、颜色和图例，可看[面板排列与共享图例](fusion-panels-guides.md)。生物学端点详见[跨面板源区间连接](fusion-source-links.md)。同一源窗口的两种显示尺度可看[自动放大与手工对应](fusion-magnification.md)。\n"
+      "translation": "要调整空间、颜色和图例，可看[面板排列与共享图例](fusion-panels-guides.md)。生物学端点详见[跨面板源区间连接](fusion-source-links.md)。同一源窗口的两种显示尺度可看[自动放大与手工对应](fusion-magnification.md)。有关跨面板标度作用域、图例参与规则及物理尺寸导出测量，请参阅**数据与操作**中的[标度作用域](scale-scope.md)、[图例与图例键](legends.md)以及[测量与保存](output.md)。\n"
     },
     "11": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",

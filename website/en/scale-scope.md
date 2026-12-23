@@ -14,9 +14,14 @@ signal <- data.frame(
 )
 head(signal)
 
-base <- ggchord(ref) + geom_seq() + coord_collinear()
+base <- ggchord(ref) +
+  geom_seq(aes(seq_id = seq_id, length = length)) +
+  coord_collinear()
 one <- base + add_track(
-  geom_track_line(data = signal, measure = "depth", id = "line"),
+  geom_track_line(
+    aes(seq_id = seq_id, x = pos, y = value),
+    data = signal, measure = "depth", id = "line"
+  ),
   id = "sample", thickness = 12
 )
 axis8 <- scale_y_continuous(name = "Depth (reads)", limits = c(0, 8))
@@ -42,7 +47,10 @@ A target is chosen when you add the scale. Later layers do not move a scale alre
 
 ```{.r}
 features <- data.frame(seq_id = "A", start = 35, end = 60, type = "CDS")
-annotated <- one + geom_feature(aes(fill = type), data = features, id = "genes")
+annotated <- one + geom_feature(
+  aes(seq_id = seq_id, start = start, end = end, fill = type),
+  data = features, id = "genes"
+)
 with_axis <- annotated + scale_for(axis8, tracks = "sample")
 track_limits(with_axis)$limits[[1]]
 ```
@@ -58,12 +66,12 @@ second <- signal
 second$value <- 2 * signal$value
 pair <- base +
   add_track(
-    geom_track_line(data = signal, measure = "depth", id = "trace"),
-    geom_track_point(data = signal, measure = "depth", id = "dots"),
+    geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = signal, measure = "depth", id = "trace"),
+    geom_track_point(aes(seq_id = seq_id, x = pos, y = value), data = signal, measure = "depth", id = "dots"),
     id = "first", thickness = 12
   ) +
   add_track(
-    geom_track_line(data = second, measure = "depth", id = "other"),
+    geom_track_line(aes(seq_id = seq_id, x = pos, y = value), data = second, measure = "depth", id = "other"),
     id = "second", thickness = 12
   )
 axis16 <- scale_y_continuous(name = "Depth (reads)", limits = c(0, 16))
@@ -87,7 +95,10 @@ Ordinary mappings train together by aesthetic unless given their own scope. A fi
 scores <- data.frame(seq_id = "A", start = 68, end = 90, score = 0.7)
 coloured <- annotated +
   scale_for(scale_fill_manual(values = c(CDS = "#187B77")), layers = "genes") +
-  geom_feature(aes(fill = score), data = scores, id = "confidence") +
+  geom_feature(
+    aes(seq_id = seq_id, start = start, end = end, fill = score),
+    data = scores, id = "confidence"
+  ) +
   scale_for(scale_fill_gradient(name = "Score", limits = c(0, 1)))
 coloured
 ```

@@ -334,8 +334,8 @@
     "height": 10.5,
     "dpi": 144,
     "caption": {
-      "zh": "径向共线性与注释",
-      "en": "Radial synteny and annotations"
+      "zh": "辐条共线性与注释",
+      "en": "Spokes synteny and annotations"
     },
     "background": "#FFFCF5"
   },
@@ -1027,6 +1027,73 @@
       "fours": {
         "height": 4.48
       }
+    }
+  },
+  "collinear-pair-strands": {
+    "kind": "plot",
+    "width": 8,
+    "height": 3.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "通过 layout_pair() 配对的正反双链，标有 5'/3' 末端注释与 EcoRI 交错酶切位点。",
+      "en": "Forward and reverse strands paired by layout_pair() with 5'/3' end annotations and an EcoRI staggered cut."
+    }
+  },
+  "circular-multi-ring": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "由 seq_groups() 与 layout_ring() 组织的双环视图，含外环定量轨带与跨环连接带。",
+      "en": "Two concentric rings defined by seq_groups() and layout_ring(), with an outer-ring track and cross-ring ribbons."
+    }
+  },
+  "grid-basic-alignment": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "三条短 DNA 序列按每行 7 列折行排布，附带一致序列字母与序列标识。",
+      "en": "Three short DNA sequences wrapped into two 7-column blocks with consensus letters and sequence logos."
+    },
+    "preview_page": "grid-guide"
+  },
+  "grid-cuts-arcs": {
+    "kind": "plot",
+    "width": 8.5,
+    "height": 4.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "序列网格叠加列占空率柱轨、碱基间切点标记以及列空间弧线连接。",
+      "en": "A sequence grid combined with column occupancy bars, interbase cut marks, and a column-space arc link."
+    }
+  },
+  "case-grid": {
+    "kind": "plot",
+    "width": 12,
+    "height": 7.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "七条仙人掌叶绿体序列（第 335–384 列）按每行 25 列折行展示，整合一致序列、序列标识、占空率柱轨与切点标记。",
+      "en": "Seven Opuntia chloroplast sequences (columns 335–384) wrapped into two 25-column blocks with consensus, logos, occupancy bars and cut markers."
+    }
+  },
+  "case-circular-rings": {
+    "kind": "plot",
+    "width": 11,
+    "height": 10,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "四个噬菌体基因组排布为两个同心环，展示各环 GC% 轨带、266 个 CDS 箭头及跨环 BLASTN 连接带。",
+      "en": "Four bacteriophage genomes arranged into two concentric rings with per-ring GC% tracks, 266 CDS arrows and cross-ring BLASTN ribbons."
     }
   }
 }

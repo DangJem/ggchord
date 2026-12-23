@@ -14,10 +14,12 @@ The next table adds two genes on R. The plus-strand arrow runs from 12 to 40 bp.
 
 Between 32 and 40 you can see both arrows at once. Draw an imaginary line from the centre through one of those bases: it passes through two features on the same reference. Moving one arrow closer to the centre separates their shapes while keeping that position common to both.
 
-Next, [read feature intervals across the origin](circular-intervals.md).
+Next, [read feature intervals across the origin](circular-intervals.md), explore [primer sites and restriction cuts](circular-cuts.md), or scale up to [concentric multi-ring circular maps](circular-rings.md).
+
+> **Further reading in Data and operations:** See [Feature shapes with `shape_spec()`](feature-shapes.md) for custom arrow and marker profiles, [Positions and labels](annotations.md) for lane stacking and callouts, and [Quantitative tracks](tracks.md) for circular signal bands.
 
 ## Flagship figures {#flagships}
 
-Open the [pETDuet-1 flagship](plasmid-duet.md). Near the top of the ring, follow a purple leader to its primer arrow. Then follow a grey leader to the cut boundary on the outer edge of the backbone. For a first exercise with fewer annotations, try [pUC19](case-circular.md).
+Explore both sides of `coord_circular()`: the high-density single-ring [pETDuet-1 plasmid flagship](plasmid-duet.md), the simpler [pUC19 teaching map](case-circular.md), and the concentric four-genome [multi-ring circular flagship](case-circular-rings.md).
 
 {{flagships:circular}}

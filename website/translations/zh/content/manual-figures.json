@@ -1,5 +1,5 @@
 {
-  "source_sha256": "93db062e7a8780c7db61625cfb325619014c1f438689d1cbf7a8567e6b0bfd4a",
+  "source_sha256": "ca58d6203e7a82f2141f8d3a38dbcc6823490004d1cbd0ea1d1e138fcab5d214",
   "strings": {
     "0/caption": {
       "source_sha256": "004468b8087ea2f1c09af8a3d3377b66fcb093ae223cc3abf25808428b8b903f",
@@ -12,9 +12,9 @@
       "translation": "四条序列的共线性与基因方向"
     },
     "2/caption": {
-      "source_sha256": "947525b834db472be2639525706917bcc215d79a445a715dab197f0003540e23",
+      "source_sha256": "b886d27f54829d3c5c348ff1ba64fe6c8c7b0d027a1886b3ba67546cbfb8b702",
       "status": "reviewed",
-      "translation": "径向共线性与注释"
+      "translation": "辐条共线性与注释"
     },
     "3/caption": {
       "source_sha256": "8421ba7517b2abbf9ce538cc9e213856687eaa8393ff7775bb7c5f1635634838",
@@ -100,6 +100,16 @@
       "source_sha256": "5cf2df89902060c535013466bd5c1bacf59974f0f2f09b58c80c60e5a6567a42",
       "status": "reviewed",
       "translation": "pSpCas9(BB)-2A-GFP (PX458) · 19 个特征，4 个酶切位置"
+    },
+    "20/caption": {
+      "source_sha256": "3f72bce6135bd69b4f7691a7b0309bc99d7444993b549c85c0ecce7c0aec62b9",
+      "status": "reviewed",
+      "translation": "双同心基因组环、分环 GC% 轨道、CDS 基因箭头与跨环 BLASTN 连带"
+    },
+    "21/caption": {
+      "source_sha256": "1bb4c8e8539b4027adaa1ed689f7166397bbdf39086469c6f3acb890d74c15d1",
+      "status": "reviewed",
+      "translation": "仙人掌叶绿体 DNA 多序列比对、真实缺口、共识行、序列 Logo、占据度柱轨与边界切口"
     }
   }
 }

@@ -3,30 +3,59 @@
 ## 从字符串到数据列 {#prepare}
 
 ```{.r}
-library(ggchord)
 library(ggplot2)
+library(ggchord)
 raw <- c(A = "AACCGGTT", B = "AACCTGTT")
 ref <- as_ggchord_seq(raw, alphabet = "DNA")
 feature <- data.frame(seq_id = "A", start = 2, end = 4, type = "CDS")
-link <- data.frame(seq_id = "A", start = 2, end = 4,
-                   seq_id2 = "B", start2 = 3, end2 = 5,
-                   strand = "+", strand2 = "-")
+link <- data.frame(
+  seq_id = "A", start = 2, end = 4,
+  seq_id2 = "B", start2 = 3, end2 = 5,
+  strand = "+", strand2 = "-"
+)
 ref[c("seq_id", "length")]
 head(feature)
 head(link)
-p <- ggchord(ref) + geom_seq() +
-  geom_feature(aes(fill = type), data = feature) +
-  geom_link_ribbon(data = link)
+p <- ggchord(ref) +
+  geom_seq(aes(seq_id = seq_id, length = length)) +
+  geom_feature(
+    aes(seq_id = seq_id, start = start, end = end, fill = type),
+    data = feature
+  ) +
+  geom_link_ribbon(
+    aes(
+      seq_id = seq_id, start = start, end = end,
+      seq_id2 = seq_id2, start2 = start2, end2 = end2,
+      strand = strand, strand2 = strand2
+    ),
+    data = link
+  )
 p + coord_collinear()
 p + coord_chord()
 p + coord_spokes()
 p + coord_sankey()
 cells <- as_ggchord_grid(raw, alphabet = "DNA")
-ggchord(data = cells) +
-  geom_seq(aes(seq_id = seq_id, length = length), data = ref, shape = "none") +
+ggchord(
+  data = cells,
+  mapping = aes(
+    seq_id = seq_id, row_id = row_id, column = column,
+    pos = pos, letter = letter, alphabet = alphabet
+  )
+) +
+  geom_seq(aes(seq_id = seq_id, length = length), data = ref, shape = "none", inherit.aes = FALSE) +
   geom_grid() +
-  geom_feature(data = feature) +
-  geom_link_ribbon(data = link) +
+  geom_feature(
+    aes(seq_id = seq_id, start = start, end = end),
+    data = feature, inherit.aes = FALSE
+  ) +
+  geom_link_ribbon(
+    aes(
+      seq_id = seq_id, start = start, end = end,
+      seq_id2 = seq_id2, start2 = start2, end2 = end2,
+      strand = strand, strand2 = strand2
+    ),
+    data = link, inherit.aes = FALSE
+  ) +
   coord_grid()
 ```
 

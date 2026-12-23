@@ -1,4 +1,4 @@
-Start with the same four genomes shown four ways. A chord diagram (A), a horizontal Sankey diagram (B) and a radial view (C) help you spot the shared intervals. The four collinear rows in D put each genome on a straight ruler. From there, follow one matched pair into E to see neighbouring genes, then follow one of those genes into F to read 60 bases. To practise tracing a connection, [connect two small panels with one interval pair](fusion.md#adapt).
+Start with the same four genomes shown four ways. A chord diagram (A), a horizontal Sankey diagram (B) and a spokes view (C) help you spot the shared intervals. The four collinear rows in D put each genome on a straight ruler. From there, follow one matched pair into E to see neighbouring genes, then follow one of those genes into F to read 60 bases. To practise tracing a connection, [connect two small panels with one interval pair](fusion.md#adapt).
 
 ## Choose the six views of the study {#inputs}
 

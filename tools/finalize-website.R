@@ -274,9 +274,10 @@ for(lang in c('en','zh')) {
       '</a>')
   }
 
-  # Keep each destination directly clickable and use a separate menu button.
-  directory_item <- function(link, label, children) {
-    paste0('<li class="nav-directory">',link,'<details class="nav-directory-pages" open><summary aria-label="',
+  # Keep each destination directly clickable and collapse deep sub-menus unless active.
+  directory_item <- function(link, label, children, open = FALSE) {
+    state <- if (isTRUE(open)) ' open' else ''
+    paste0('<li class="nav-directory">',link,'<details class="nav-directory-pages"',state,'><summary aria-label="',
       escape(paste(nav_text$toggle,label,sep=' · '),attribute=TRUE),
       '"></summary><ul>',children,'</ul></details></li>')
   }
@@ -287,8 +288,9 @@ for(lang in c('en','zh')) {
     paste(vapply(setdiff(keys, unlist(children)), function(key) {
       members <- intersect(keys, children[[key]])
       if (!length(members)) return(item(key))
+      is_open <- current_page %in% c(key, members)
       directory_item(link(key), page_record(key)$title[[lang]],
-        paste(vapply(members, item, ''), collapse=''))
+        paste(vapply(members, item, ''), collapse=''), open = is_open)
     }, ''), collapse='')
   }
   manual_section_links <- function(keys, section, link_heading = TRUE) {
@@ -349,7 +351,8 @@ for(lang in c('en','zh')) {
           escape(reference_locale$groups[[key]]$sections[[slug]]), '</span><ul>',
           paste(items,collapse=''), '</ul></li>')
       }, '') else vapply(heads, family_link, '')
-      directory_item(category, entries$title[i], paste(links,collapse=''))
+      is_open <- identical(relative, 'reference/index.html') || any(paste0('reference/', heads, '.html') == relative)
+      directory_item(category, entries$title[i], paste(links,collapse=''), open = is_open)
     },''),collapse='')
   }
   nav_items <- c(paste0('<li class="site-nav-item site-nav-home">',

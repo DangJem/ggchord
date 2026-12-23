@@ -1,21 +1,29 @@
-A spoke gives one sequence a straight position scale while leaving an open region between references. Use this view to follow relationships radiating from one query to several subjects.
+`coord_spokes()` projects each sequence onto a straight ruler radiating outward from a central hub. This layout combines the straight-line readability of a ruler with an open central and inter-spoke space for homology ribbons — especially helpful when one focal genome connects to several partner genomes.
 
 ## Trace a ribbon between two spokes {#draw}
 
-Start with two illustrative references and one interval pair. Read along the direction arrows from each spoke's origin. The band reaches A at 20–40 bp and B at 30–50 bp.
+Start with two sequences and one interval match. Follow the direction arrows outward from each spoke's origin: the ribbon joins 20–40 bp on A to 30–50 bp on B.
 
 {{example:views-radial}}
 
-Read one spoke at a time, starting at its labelled ticks. The ribbon touches a span along each spoke. The open space between spokes simply gives the connecting band room; it has no third sequence on which to read bases. This becomes especially helpful when the query acquires another partner.
+Read each spoke against its own labelled ticks. The open wedge between spokes gives connecting bands room to curve without overlapping adjacent sequence backbones.
 
 ## Give the query a second subject {#adapt}
 
-Add C, a 60 bp reference, and a row linking A at 70–75 bp to C at 10–15 bp. Two bands now leave A and end on different spokes. `start_angle` rotates the plot and `inner_radius` controls its central opening.
+Add C (60 bp) and a second match linking A (70–75 bp) to C (10–15 bp). Two bands now radiate from A to separate partner spokes. Use `start_angle` to rotate the hub, `inner_radius` to widen or tighten the central opening, `curvature` to bend individual spokes, and `group_gap` with `seq_groups()` to separate sequence clades.
 
 {{example:first-radial}}
 
 ## Read a relation that crosses intermediate spokes {#routing}
 
-A longer route in the [four-spoke case](case-radial.md) gives the ribbon room to pass around intermediate spokes. Compare its endpoints on the [chord case](case-chord.md), which uses the same observations. Route length on the page does not estimate alignment length.
+In the [four-genome spokes case](case-radial.md), a longer connecting route arcs cleanly past intermediate spokes while keeping both endpoints exact. Compare the same dataset in the [chord case](case-chord.md) to see how visual path length never alters source interval length.
 
-Continue to [two columns for query and subject](sankey.md).
+> **Further reading in Data and operations:** See [Sequence layout, windows and groups](multi-sequence-layout.md) for ordering, flipping, and grouping spokes, and [Flexible parameters](parameters.md) for setting per-sequence `curvature` or `radius` by named vector.
+
+Continue to [Sankey two-column plots](sankey.md).
+
+## Flagship figures {#flagships}
+
+Inspect the four-genome spokes flagship combining radiating backbones, CDS arrows, nonadjacent ribbons, and external labels.
+
+{{flagships:radial-synteny}}

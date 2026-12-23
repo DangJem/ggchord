@@ -204,20 +204,28 @@ def case_figure(page, example=None):
 def case_gallery(lang, base):
     pages = {p['slug']: p for p in json.loads((WEB / 'pages.json').read_text())}
     home = json.loads((WEB / 'home.json').read_text())
-    titles = {key.removeprefix('home'): home['figure_titles'][key][lang]
-              for key in home['modules'][0]['figures']}
-    titles.update({module['slug']: module['title'][lang] for module in home['modules'][1:]})
+    titles = {module['slug']: module['title'][lang] for module in home['modules']}
     specs = manifest()
     entries = []
-    for guide in ('chord', 'collinear', 'radial-synteny', 'sankey', 'circular', 'dotplot', 'fusion'):
-        module = 'radial' if guide == 'radial-synteny' else guide
-        case = 'plasmid-duet' if module == 'circular' else 'case-' + module
+    for slug, guide, case in (
+        ('chord', 'chord', 'case-chord'),
+        ('collinear', 'collinear', 'case-collinear'),
+        ('spokes', 'radial-synteny', 'case-radial'),
+        ('sankey', 'sankey', 'case-sankey'),
+        ('circular', 'circular', 'plasmid-duet'),
+        ('circular-rings', 'circular-rings', 'case-circular-rings'),
+        ('dotplot', 'dotplot', 'case-dotplot'),
+        ('grid', 'grid-guide', 'case-grid'),
+        ('fusion', 'fusion', 'case-fusion'),
+    ):
+        if case not in pages:
+            continue
         key = case_figure(case)
-        title = html.escape(titles[module])
+        title = html.escape(titles.get(slug, pages[case]['title'][lang]))
         caption = html.escape(specs[key]['caption'][lang], quote=True)
         label = html.escape(pages[case]['title'][lang])
-        action = '试画简图' if lang == 'zh' else 'Draw a small example'
-        entries.append(f'<section class="gallery-card"><h2 id="gallery-{guide}">{title}</h2>'
+        action = '阅读本坐标教程' if lang == 'zh' else 'Open coordinate guide'
+        entries.append(f'<section class="gallery-card"><h2 id="gallery-{slug}">{title}</h2>'
                        f'<a href="{case}.html"><img loading="lazy" src="{base}/handbook/{key}.png" alt="{caption}"></a>'
                        f'<p><a href="{case}.html">{label}</a></p><a href="{guide}.html">{action}</a></section>')
     return '<div class="handbook-gallery">' + ''.join(entries) + '</div>'

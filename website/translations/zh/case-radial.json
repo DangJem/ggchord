@@ -1,10 +1,10 @@
 {
-  "source_sha256": "5e8500ef2c4aea2e11fc48ef6019ff15de2ad0c24cd16a549e71aabdc181450f",
+  "source_sha256": "1187b445c88148528528aabce281b59e79227dfe684e2d9a344e482d20b8dcfa",
   "blocks": {
     "0": {
-      "source_sha256": "5ce635f88f859b12c94399d7399b75247679a571d6d39d601cad29d6d973600d",
+      "source_sha256": "eb7cadb5a60bc9bb3d6c9094f54f5cac89f4435b1164bdee7c845d9b027ae027",
       "status": "reviewed",
-      "translation": "如果给四个基因组各放一把从圆心向外的直尺，同一组比对会是什么样子？选中一根辐条，沿连带找到另一根，再对照各自的刻度读取两个区间。这里仍用[弦图案例](case-chord.md)里的 12 段局部比对和 20 段编码序列，可以专心看两个新问题：哪几根辐条相邻，带子在它们之间该怎样走？ 在[两根辐条的例子](radial-synteny.md#draw)中，可以看清连带在哪里接到每根辐条的刻度上。再用同样的方法读这里的每一对基因组。\n"
+      "translation": "如果给四个基因组各放一把从圆心向外延伸的直尺作为辐条，同一组比对会是什么样子？选中一根辐条，沿连带找到另一根，再对照各自的刻度读取两个区间。这里仍用[弦图案例](case-chord.md)里的 12 段局部比对和 20 段编码序列，可以专心看两个新问题：哪几根辐条相邻，带子在它们之间该怎样走？ 在[两根辐条的例子](radial-synteny.md#draw)中，可以看清连带在哪里接到每根辐条的刻度上。再用同样的方法读这里的每一对基因组。\n"
     },
     "1": {
       "source_sha256": "ca0e2fcaf04cb3fc0e2424e23af898193d7b783c8d3c9d85e6e3084aa7f8720f",
@@ -12,9 +12,9 @@
       "translation": "## 沿用弦图的观测记录 {#inputs}\n"
     },
     "2": {
-      "source_sha256": "108643edbed480dacd07f2ef0f425e5b468f83d52247e25e8000eb5f6e5fb7df",
+      "source_sha256": "cc45052481e154af2867f7f94d81ff43f3461ec20a213201ce2e554b3c67f18c",
       "status": "reviewed",
-      "translation": "脚本读取 `flagship_comparison_example$radial`。参考次序决定辐条之间的相邻关系，此图从 45 度起排并留出中心空隙。轮廓线型按辐条之间的序位距离映射，连带填色表示比对一致性。\n"
+      "translation": "脚本读取 `flagship_comparison_example$radial`，并通过 `coord_spokes()` 投影。参考次序决定辐条之间的相邻关系，此图从 45 度起排并留出中心空隙。轮廓线型按辐条之间的序位距离映射，连带填色表示比对一致性。\n"
     },
     "3": {
       "source_sha256": "0c74185ce822c7a465cc0db8112373a3aef99224a91f0fe3592f7a8aaf182140",

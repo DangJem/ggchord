@@ -1,4 +1,6 @@
-The example compares two sequences named A (100 bp) and B (80 bp). Its one match joins bases 20–40 on A to bases 30–50 on B. We will put B above A and turn A around. After drawing, find A’s 20–40 interval again: its position on the page follows the layout, while its coordinates in the match table stay the same.
+`layout_sequences()` controls sequence order, orientation, relative length scaling, grouping (`seq_groups()`), and display windows across Chord, Collinear, Spokes, Sankey, and multi-ring Circular views. For automated order and orientation suggestions that reduce link crossings, `suggest_sequence_layout()` computes candidate arrangements from an interval link table.
+
+The examples below compare two sequences named A (100 bp) and B (80 bp), joined by one match from 20–40 bp on A to 30–50 bp on B. Moving or flipping a displayed sequence updates its position on the page while leaving source coordinates unchanged.
 
 ## Reverse one displayed sequence {#direction}
 
@@ -6,7 +8,7 @@ Move B to the top and reverse A by name. The arrow on A now points left. The rib
 
 {{example:order-orientation}}
 
-In a chord view, use `layout_sequences()` for `radius`, `curvature` and `angular_gap`. A smaller radius brings one backbone inward; angular spacing opens a gap between neighbours. Compare a single change at a time with [the named radius example](parameters.md#scalar).
+Across coordinate systems, `layout_sequences()` also carries shared grouping via `seq_groups()` (which turns into `group_gap` on Chord, Collinear, Spokes, and Sankey, or concentric rings when paired with `coord_circular(rings = "groups")` and `layout_ring()`). In a Chord or Spokes view, set `radius`, `curvature`, and `angular_gap` by sequence name; compare a single change at a time with [the named radius example](parameters.md#scalar).
 
 ## Compare proportions on equal-length rows {#length}
 
@@ -28,4 +30,4 @@ Use those instance IDs in the layout and the ribbons. Each ribbon should reach i
 
 {{example:layout-instances}}
 
-Use [collinear coordinates](collinear.md) to compare gene order and alignments on rows, or inspect [coordinate identities](coordinates-identity.md) for windows and instances.
+Return to [Chord](chord.md), [Collinear](collinear.md), [Spokes](radial-synteny.md), [Sankey](sankey.md), or [Multi-ring circular maps](circular-rings.md) to apply these rules in a specific coordinate system, or inspect [coordinate identities](coordinates-identity.md) for windows and instances.

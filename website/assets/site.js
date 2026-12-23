@@ -520,6 +520,32 @@
     if (port !== root) visibility.observe(port);
     sizes.observe(port);
   }
+  // Homepage tabbed dashboard cards (e.g. Circular: single-ring plasmid vs multi-ring).
+  for (const list of document.querySelectorAll('.home-card-tabs')) {
+    const card = list.closest('.home-module');
+    const tabs = [...list.querySelectorAll('[role=tab]')];
+    const panels = [...card.querySelectorAll('[role=tabpanel]')];
+    const link = card.querySelector('.home-card-header a.home-case');
+    const activate = idx => {
+      tabs.forEach((tab, i) => tab.setAttribute('aria-selected', i === idx ? 'true' : 'false'));
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== idx;
+        if (i === idx && link && panel.dataset.caseUrl) link.href = panel.dataset.caseUrl;
+      });
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => activate(i));
+      tab.addEventListener('keydown', e => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+        e.preventDefault();
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 :
+          (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        activate(next);
+        tabs[next].focus();
+      });
+    });
+  }
+
   // Menus, examples and search results may change their overflow without
   // changing the outer dimensions of the scrollport.
   document.addEventListener('scroll',schedule,{capture:true,passive:true});

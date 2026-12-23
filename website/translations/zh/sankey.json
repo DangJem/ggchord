@@ -1,45 +1,90 @@
 {
-  "source_sha256": "6e90c3752d36766fa4b8a1191405be5842a53fd88c6abc4cda34cc11622840b3",
+  "source_sha256": "1265582e92aa7538f7a282a906bda7946d5a3540b59b5b1df2b13d8144a38d6c",
   "blocks": {
     "0": {
-      "source_sha256": "ab26166d24c9438aeacc19e609c71a34a36b329bc6bbe930fae0bffda3c9ddf3",
+      "source_sha256": "b7a74204a2663ba0812e1ba5c0a34ba4b4ccd63838b3609889cccc8de991c392",
       "status": "reviewed",
-      "translation": "一次比对有两个角色：拿来提问的序列叫查询序列，与它比较的叫目标序列。把查询放在左列、目标放在右列，就能从左边挑一条序列，只追踪从它出发的匹配。这类图里带子的宽度来自序列上的区间，要对着各自的刻度，分别读出两端覆盖了多少碱基。\n"
+      "translation": "成对比对天然包含两种角色：发起查询的**查询序列（query）**和与之比对的**目标序列（subject）**。`coord_sankey()` 将全部参考序列镜像排布到左侧查询列与右侧目标列，让你从左向右清晰追踪有向区间流向，且带体宽度严格按真实序列长度缩放。\n"
     },
     "1": {
       "source_sha256": "7f6a337b3da86e3fccd8875bf34b8c77fa7029905b4a95418388063b4cbda97f",
       "status": "reviewed",
-      "translation": "## 追踪一条有方向的比较 {#draw}\n"
+      "translation": "## 追踪一条有向比较 {#draw}\n"
     },
     "2": {
-      "source_sha256": "7e5a9be41ea48bbc619c83f5888a5ce6a27c2dcf7b2ed69e63a84e2c9c6b7bfc",
+      "source_sha256": "8e10dad23cbea90ee578a70b6b3ed4d9169ffafcecf4b2d136bb3fa4b361f557",
       "status": "reviewed",
-      "translation": "每一列都有两条参考。这行示意数据将左侧 A 连到右侧 B。其余副本标出其他端点可以落在哪里。\n"
+      "translation": "两条序列同时出现在左右两列。这条匹配把左侧查询列上的 A 连到右侧目标列上的 B；未连线的其余副本仍保留在位，供反向观测使用。\n"
     },
     "4": {
-      "source_sha256": "8f7ac3230e59f29bc324455fe7b7792637a5e80f2ab1d6b633fa47028c8187b6",
+      "source_sha256": "4e15e661761009b872179ce1d7e176fd6cf6c6858356b3878f5ea4e0b0ced005",
       "status": "reviewed",
-      "translation": "沿查询列到目标列读这条连接。若要显示 B 查询、A 为目标的对应关系，输入应有一行按这种角色记录的配对；画面多出的骨架副本本身没有提供这条观测。\n"
+      "translation": "若要展示以 B 为查询、A 为目标的匹配，请显式提供一行 `seq_id = \"B\"` 且 `seq_id2 = \"A\"` 的记录。镜像副本本身绝不会凭空制造观测关系。\n"
     },
     "5": {
       "source_sha256": "c279a2c1635721f27b61b6874df383a01674e4d75fa78f5342a87995250b354d",
       "status": "reviewed",
-      "translation": "## 比较两种区间宽度 {#adapt}\n"
+      "translation": "## 比较两条区间的宽度差异 {#adapt}\n"
     },
     "6": {
-      "source_sha256": "56d2644e739c7870e02ff5f4fafc3d8595fb5d1c8c91a7af6432146d6a86d2f0",
+      "source_sha256": "c932ac522d2d3aea8743fb1bdfb2fbfd2625333834d2867a4b76bfd488286d0b",
       "status": "reviewed",
-      "translation": "第二对区间位于 A 的 70–75 bp 和 B 的 10–15 bp。比较它的 6 bp 宽度和第一对的 21 bp 宽度。带的每一端都从所在区间读取宽度。\n"
+      "translation": "加入从 A（70–75 bp）连向 B（10–15 bp）的第二条匹配后，6 bp 跨度与上方 21 bp 跨度形成直接对比。连接带的每一端都严格按各自所在序列标尺的真实长度决定宽度。\n"
     },
     "8": {
-      "source_sha256": "f7925f1fa5abc6491147c28c3d3684d5d8d59a86e912c7c77c8175e5e97c16a2",
+      "source_sha256": "8ee1dc3a17dd90bdc4d1348dce52f72735708d0ecd4286fc5e0e71b72551dc17",
       "status": "reviewed",
-      "translation": "## 拉开双列间距 {#copies}\n"
+      "translation": "## 调节列距、行距、方向箭尖与镜像实例 {#copies}\n"
     },
     "9": {
-      "source_sha256": "a182e7b34b63bcc86fdf6ff4ecbb511685b4af7ea212d7525b8a9621dd00578b",
+      "source_sha256": "111238e7532242045144aafc4689748ddba8891c4d4bcde128c64070921707f9",
       "status": "reviewed",
-      "translation": "在 `layout_sequences()` 中用 `column_gap` 调整以毫米计的列间距。边缘的箭头和标签较拥挤时，按最终尺寸检查成图。[四参考案例](case-sankey.md)展示了重复副本上的注释。最后可[并排比较四种坐标](multi-sequence-views.md)。\n"
+      "translation": "`coord_sankey()` 直接以毫米为单位控制几何布局：\n"
+    },
+    "10": {
+      "source_sha256": "62bd400af02a8c3e61539c9074dc75c0b7001188a15facd7bbeccb69b58d93ce",
+      "status": "reviewed",
+      "translation": "- `column_gap` 调节查询列与目标列之间的水平距离（如 `coord_sankey(column_gap = 30)`）；\n"
+    },
+    "11": {
+      "source_sha256": "54a232d523ea9a06e4ec5422e7c2fa9717c46fd690f542bc3a0da66851c903bd",
+      "status": "reviewed",
+      "translation": "- `row_gap` 控制每列内部序列之间的竖直间距，`group_gap` 按 `seq_groups()` 分隔不同序列组；\n"
+    },
+    "12": {
+      "source_sha256": "031b76c01622f3d54ccc517748a100b32c1b4baf63df949e3629d92464eea16a",
+      "status": "reviewed",
+      "translation": "- `axis = \"x\"` 可将左右双列旋转为上下双排；\n"
+    },
+    "13": {
+      "source_sha256": "d1849330b492ad6b43dbca445d12dc0db567f0359dc069bb7e44109772e23564",
+      "status": "reviewed",
+      "translation": "- 在 `geom_link_ribbon()` 上设置 `tip = \"to\"`（或 `\"from\"` / `\"both\"`）可突出流向箭头；\n"
+    },
+    "14": {
+      "source_sha256": "f5bd80026d1e8fde5ea9608257fd4bd5d2a60368e0306feee3f21eee4d9de9ff",
+      "status": "reviewed",
+      "translation": "- 若只给某一侧镜像副本添加注释，通过 `instance_id`（`\"left:<seq_id>\"` 或 `\"right:<seq_id>\"`）显式指定目标副本。\n"
+    },
+    "15": {
+      "source_sha256": "d34a0e1fe144a76e04d6b8b128f9809bdf16d0d239a5b87292bd39a7724564d1",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 选择镜像副本见[坐标、单位与身份](coordinates-identity.md)，两列同步排序与分组见[序列布局、窗口与分组](multi-sequence-layout.md)。\n"
+    },
+    "16": {
+      "source_sha256": "1b0b7c4ed4f0e59974fef1aec4b7d9807250dc6616083522f1c0bf253ccbfca4",
+      "status": "reviewed",
+      "translation": "继续阅读[比较四种多序列坐标系](multi-sequence-views.md)。\n"
+    },
+    "17": {
+      "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
+      "status": "reviewed",
+      "translation": "## 旗舰图 {#flagships}\n"
+    },
+    "18": {
+      "source_sha256": "0362b6648090d9a295f476a6e15a9fce9b73a1713bc432beb72527619d88f865",
+      "status": "reviewed",
+      "translation": "查看整合镜像骨架、定向实例标签与有向同源连带的四基因组桑基旗舰图。\n"
     }
   }
 }

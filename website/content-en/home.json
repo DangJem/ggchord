@@ -1,22 +1,22 @@
 {
   "hero": {
     "title": {
-      "en": "Visualize genome annotations and sequence alignments with ggchord"
+      "en": "Layered genomic visualization in ggplot2"
     },
     "description": {
-      "en": "Built on ggplot2, ggchord draws chord, circular and dot plots and connects overviews to detailed views."
+      "en": "Seven coordinate systems and multi-panel Fusion on true sequence coordinates."
     },
     "actions": [
       {
-        "url": "installation.html",
+        "url": "meet-ggchord.html",
         "label": {
-          "en": "Get started"
+          "en": "Meet ggchord"
         }
       },
       {
-        "url": "gallery.html",
+        "url": "installation.html",
         "label": {
-          "en": "Browse examples"
+          "en": "Plotting guide"
         }
       }
     ]
@@ -29,6 +29,14 @@
       "en": "View full figure"
     }
   },
+  "tab_labels": {
+    "homecircular": {
+      "en": "Single ring"
+    },
+    "homecircular-rings": {
+      "en": "Multi-ring"
+    }
+  },
   "figure_titles": {
     "homechord": {
       "en": "Chord"
@@ -37,68 +45,105 @@
       "en": "Collinear"
     },
     "homeradial": {
-      "en": "Radial"
+      "en": "Spokes"
     },
     "homesankey": {
       "en": "Sankey"
     },
     "homecircular": {
-      "en": "pETDuet-1 plasmid"
+      "en": "Circular (pETDuet-1 plasmid)"
+    },
+    "homecircular-rings": {
+      "en": "Circular (multi-ring genomes)"
     },
     "homedotplot": {
-      "en": "Four-reference word-match matrix"
+      "en": "Dotplot"
+    },
+    "homegrid": {
+      "en": "Grid"
     },
     "homefusion": {
-      "en": "From overview to nucleotides"
+      "en": "Fusion"
     }
   },
   "modules": [
     {
-      "slug": "multi-sequence",
+      "slug": "chord",
+      "coord": "coord_chord()",
       "title": {
-        "en": "Multi-sequence relationships"
-      },
-      "purpose": {
-        "en": "Read the same interval relationships across arcs, parallel rows, spokes and columns."
+        "en": "Chord"
       },
       "figures": [
-        "homechord",
-        "homecollinear",
-        "homeradial",
+        "homechord"
+      ]
+    },
+    {
+      "slug": "collinear",
+      "coord": "coord_collinear()",
+      "title": {
+        "en": "Collinear"
+      },
+      "figures": [
+        "homecollinear"
+      ]
+    },
+    {
+      "slug": "spokes",
+      "coord": "coord_spokes()",
+      "title": {
+        "en": "Spokes"
+      },
+      "figures": [
+        "homeradial"
+      ]
+    },
+    {
+      "slug": "sankey",
+      "coord": "coord_sankey()",
+      "title": {
+        "en": "Sankey"
+      },
+      "figures": [
         "homesankey"
       ]
     },
     {
       "slug": "circular",
+      "coord": "coord_circular()",
+      "mode": "tabs",
       "title": {
-        "en": "Single-sequence circular maps"
-      },
-      "purpose": {
-        "en": "Follow the cut sites and primer labels around pETDuet-1."
+        "en": "Circular"
       },
       "figures": [
-        "homecircular"
+        "homecircular",
+        "homecircular-rings"
       ]
     },
     {
       "slug": "dotplot",
+      "coord": "coord_dotplot()",
       "title": {
-        "en": "Alignment dot plots"
-      },
-      "purpose": {
-        "en": "Compare shared words and alignment intervals across four references."
+        "en": "Dotplot"
       },
       "figures": [
         "homedotplot"
       ]
     },
     {
-      "slug": "fusion",
+      "slug": "grid",
+      "coord": "coord_grid()",
       "title": {
-        "en": "Fusion composition"
+        "en": "Grid"
       },
-      "purpose": {
-        "en": "Follow an aligned region from the genome overview to individual bases."
+      "figures": [
+        "homegrid"
+      ]
+    },
+    {
+      "slug": "fusion",
+      "coord": "ggchord_fusion()",
+      "title": {
+        "en": "Fusion"
       },
       "figures": [
         "homefusion"

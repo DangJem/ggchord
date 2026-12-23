@@ -7,16 +7,15 @@ Use `shape_spec("arrow_block")` for a directional interval with a visible shaft 
 | Preset | Outline | Locations |
 | --- | --- | --- |
 | `block` | Flat-ended interval or anchored square | Interval, site, cut |
-| `arrow` | Shaft and shouldered triangular head | Interval |
-| `arrow_flush` | Triangle as wide as the body | Interval |
-| `arrow_triangle` | Triangle occupying the full span | Interval |
-| `arrow_arc` | Narrow body with a triangular head | Interval |
+| `arrow_block` | Rectangular shaft and shouldered triangular head | Interval |
+| `arrow_flush` | Rectangular shaft with a head flush to the body width | Interval |
+| `triangle` | Triangle occupying the full span | Interval |
+| `arrow` | Line shaft with a triangular head | Interval, site, cut |
 | `chevron` | Triangular head and notched tail | Interval |
 | `capped_line` | Narrow path with caps at both ends | Interval |
-| `point`, `diamond` | Centred circle or diamond | Interval, site, cut |
+| `circle`, `diamond` | Centred circle or diamond | Interval, site, cut |
 | `lollipop` | Stem and circular head | Interval, site, cut |
-| `tick` | Normal stroke | Interval, site, cut |
-| `cut` | Separate stroke for each recorded strand boundary | Cut |
+| `tick` | Normal stroke perpendicular to the backbone | Interval, site, cut |
 
 ## Set the head, body and tail {#parts}
 
@@ -33,8 +32,8 @@ An interval has a start and an end. A site has one residue position. A cut is an
 Here a short illustrative reference holds a directional feature and a region. Map the category in `aes(shape = kind)` and give each category its outline with `scale_shape_manual()`. An explicit fixed shape on the layer takes precedence over this mapping.
 
 ```r
-library(ggchord)
 library(ggplot2)
+library(ggchord)
 
 reference <- data.frame(seq_id = "A", length = 100, seq_unit = "bp")
 features <- data.frame(
@@ -43,9 +42,12 @@ features <- data.frame(
 )
 
 ggchord(reference) +
-  geom_seq() +
-  geom_feature(aes(shape = kind, fill = kind), data = features) +
-  scale_shape_manual(values = c(Coding = "arrow", Region = "block")) +
+  geom_seq(aes(seq_id = seq_id, length = length)) +
+  geom_feature(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand, shape = kind, fill = kind),
+    data = features
+  ) +
+  scale_shape_manual(values = c(Coding = "arrow_block", Region = "block")) +
   coord_collinear()
 ```
 

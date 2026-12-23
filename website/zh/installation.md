@@ -60,7 +60,7 @@ ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, uni
 
 ## 选择下一种图形 {#choose}
 
-从[两条骨架](chord.md#backbones)逐步搭建多序列图，绘制[单序列圆图](circular.md)，在[比对点图](dotplot.md)上检查匹配，或用 [Fusion](fusion.md)连接总览图和详图。手头已有文件时，可以从[数据与机制](formats.md)开始。
+**绘图指南**按坐标系分章、循序渐进展开：多序列比较可从[弦图](chord.md#backbones)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)或[桑基图](sankey.md)开始；单分子质粒与多环基因组见[环形图](circular.md)；双轴比对与 k-mer 矩阵见[点阵图](dotplot.md)；字符比对与序列标识见[序列网格图](grid-guide.md)；跨面板联动组合见 [Fusion](fusion.md)。如需查阅文件读取、数据操作、形状、轨带、标度等跨坐标系机制，可随时转到[数据与操作](formats.md)。
 
 ## 旗舰图 {#flagships}
 

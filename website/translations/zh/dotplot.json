@@ -1,5 +1,5 @@
 {
-  "source_sha256": "15e52e838feb3467cebc1278c65df4d4ddeb72d64f567237c389e0080ff0f0c1",
+  "source_sha256": "e43d89091c95503153f9e52390d94b5d740abc71e21a501ddff0c0615b103aeb",
   "blocks": {
     "0": {
       "source_sha256": "d8d4ea3698b1d78156b12e8d8fd5201a78e8a1c56734e6716e81e328fdd03e7f",
@@ -112,9 +112,9 @@
       "translation": "## 旗舰图 {#flagships}\n"
     },
     "26": {
-      "source_sha256": "974faaf10574bd9106ec9f5755ca65cce94caf499d2b3a2b8968261403244762",
+      "source_sha256": "0265b1753c3bba49b435357d8866edb710f48e982425648ad7203b7601b56e6a",
       "status": "reviewed",
-      "translation": "先把四序列矩阵中的一格当作独立的两轴图，认出两轴的序列名称。再找到横纵轴名字对调的那一格，比较对应线段的走向。\n"
+      "translation": "先把四序列矩阵中的一格当作独立的两轴图，认出两轴的序列名称。再找到横纵轴名字对调的那一格，比较对应线段的走向。有关导入 BLAST/PAF 表格、筛选证据及检查导出坐标，详见**数据与操作**中的[读取比对与关系](import-relations.md)和[证据操作](evidence-operations.md)。\n"
     }
   }
 }
