@@ -150,7 +150,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #' @param size Fixed symbol size in millimetres. To map size to data, use
 #'   `aes(size = ...)` with a shared or [scale_for()] size scale.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position Optional [position_feature_offset()] or [position_site_spread()].
+#' @param position Optional [position_offset()] or [position_spread()].
 #'   Identity positions keep the symbol at its recorded residue.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
@@ -167,7 +167,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #' base 2, use [geom_seq_region()] with `start = 1L` and `end = 2L`.
 #' The lollipop extends from `pos` in the positive normal direction. Its
 #' stem length is 1.5 times `size`. Configure its head size or independently
-#' style the stem and head with [shape_feature()]. [position_feature_offset()]
+#' style the stem and head with [shape_feature()]. [position_offset()]
 #' shifts the entire mark. Map shapes with `aes(shape = ...)` and
 #' [ggplot2::scale_shape_manual()].
 #' @param location_type Source cell position, one of `"start"`, `"center"` or

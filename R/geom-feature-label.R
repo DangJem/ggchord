@@ -312,7 +312,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
   declared_position <- position
   position <- ggchord_as_feature_position(position %||% "identity", "label position")
   if (ggchord_local_position(position) && !identical(position$strategy, "feature_offset"))
-    ggchord_stop("An independent label may use identity or position_feature_offset()")
+    ggchord_stop("An independent label may use identity or position_offset()")
   if (identical(anchor, "center") &&
       (inherits(label_layout, "LabelLayoutRepel") || ggchord_local_position(position)))
     ggchord_stop("A centre label requires a fixed strategy and identity Position")
@@ -382,7 +382,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' @param layer Use [auto_layer()] to follow the unique compatible layer, a layer ID to select a target, or `NULL` for independent labels.
 #' @param anchor Position on the entity or reference path that anchors the text.
 #' @param position For a bound label, leave unset to inherit the feature's
-#'   position. An independent label can use identity or `position_feature_offset()`
+#'   position. An independent label can use identity or `position_offset()`
 #'   to place its anchor. With the offset Position, map `position_offset`
 #'   to supply the signed normal distance in millimetres for each row.
 #'   Use `label_layout` to move text relative to the anchor.
@@ -446,7 +446,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' repeats <- data.frame(seq_id = "p", start = c(10, 44, 78),
 #'   end = c(28, 62, 96), strand = ".", label = "repeat")
 #' ggchord(data.frame(seq_id = "p", length = 2400, topology = "circular")) +
-#'   geom_feature(data = repeats, id = "features", position = position_plasmid_inside()) +
+#'   geom_feature(data = repeats, id = "features", position = position_lanes(side = "inside")) +
 #'   geom_feature_label(aes(label = label), layer = "features",
 #'     repeats = "collect", label_layout = layout_label_repel(region = "inside")) +
 #'   coord_circular()

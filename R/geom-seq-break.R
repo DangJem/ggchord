@@ -9,7 +9,7 @@
 #'   Use one size, a vector in display order, or sizes named by reference or
 #'   display instance. An instance overrides its source. Unspecified copies
 #'   use 2 mm. Both ends of a given copy use the same size.
-#' @param position The identity Position or [position_feature_offset()] to
+#' @param position The identity Position or [position_offset()] to
 #'   move the mark along the local normal.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.

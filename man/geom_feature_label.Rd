@@ -32,7 +32,7 @@ geom_feature_label(
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
 \item{position}{For a bound label, leave unset to inherit the feature's
-position. An independent label can use identity or \code{position_feature_offset()}
+position. An independent label can use identity or \code{position_offset()}
 to place its anchor. With the offset Position, map \code{position_offset}
 to supply the signed normal distance in millimetres for each row.
 Use \code{label_layout} to move text relative to the anchor.}
@@ -121,7 +121,7 @@ ggchord(seqs) +
 repeats <- data.frame(seq_id = "p", start = c(10, 44, 78),
   end = c(28, 62, 96), strand = ".", label = "repeat")
 ggchord(data.frame(seq_id = "p", length = 2400, topology = "circular")) +
-  geom_feature(data = repeats, id = "features", position = position_plasmid_inside()) +
+  geom_feature(data = repeats, id = "features", position = position_lanes(side = "inside")) +
   geom_feature_label(aes(label = label), layer = "features",
     repeats = "collect", label_layout = layout_label_repel(region = "inside")) +
   coord_circular()

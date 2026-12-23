@@ -29,7 +29,7 @@ Use one size, a vector in display order, or sizes named by reference or
 display instance. An instance overrides its source. Unspecified copies
 use 2 mm. Both ends of a given copy use the same size.}
 
-\item{position}{The identity Position or \code{\link[=position_feature_offset]{position_feature_offset()}} to
+\item{position}{The identity Position or \code{\link[=position_offset]{position_offset()}} to
 move the mark along the local normal.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}

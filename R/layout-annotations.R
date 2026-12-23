@@ -78,8 +78,8 @@ ggchord_validate_annotation_policy <- function(plot) {
 ggchord_body_strategy <- function(declaration, role, policy) {
   if (!is_waiver(declaration)) return(list(position = declaration, origin = "explicit"))
   if (role %in% c("feature", "gene") && policy$scenario == "plasmid")
-    return(list(position = position_plasmid_inside(), origin = "scenario"))
+    return(list(position = position_lanes(side = "inside"), origin = "scenario"))
   if (identical(role, "gene"))
-    return(list(position = position_feature_by_strand(), origin = "geom"))
+    return(list(position = position_lanes_strand(), origin = "geom"))
   list(position = position_identity(), origin = "identity")
 }

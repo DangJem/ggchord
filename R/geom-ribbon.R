@@ -3,7 +3,7 @@
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position `"identity"` or [position_link_endpoints()] for independent
+#' @param position `"identity"` or [position_offset_ends()] for independent
 #'   offsets along each endpoint's local reference normal.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #'   The default outline is muted green (#53776A), 0.18 mm wide. Set

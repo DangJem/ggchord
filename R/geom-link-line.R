@@ -27,7 +27,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param position `"identity"` or [position_link_endpoints()] for independent
+#' @param position `"identity"` or [position_offset_ends()] for independent
 #'   offsets along each endpoint's local reference normal.
 #' @param ... Named line styles and route controls, such as `colour`, `arrow`,
 #'   `curvature` for curves, or `corridor_width` in mm for a shared route.
@@ -85,7 +85,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   geom_seq_arrow() +
 #'   geom_link_line(
 #'     data = points, route = "straight",
-#'     position = position_link_endpoints(query_offset = 2, subject_offset = -2)
+#'     position = position_offset_ends(query_offset = 2, subject_offset = -2)
 #'   ) +
 #'   coord_collinear()
 #'

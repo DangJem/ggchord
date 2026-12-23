@@ -62,7 +62,7 @@ ggchord_body_controls <- function(strategy) {
   c("position_unit", "position_priority",
     if (strategy %in% c(ggchord_body_allocators, "feature_offset", "feature_follow")) "position_offset",
     if (strategy %in% c(ggchord_body_allocators, "feature_manual_lanes")) "position_lane",
-    if (strategy == "feature_by_category") "position_category",
+    if (strategy == "feature_by_category") "position_group",
     if (strategy == "reading_frames") "position_frame")
 }
 
@@ -133,7 +133,7 @@ ggchord_body_units <- function(data, layer, strategy, layout, metric, member_row
         strand = strand), strand = unique(strand),
       half = max(data$.feature_clearance_width[rows] %||% 0) / (2 * metric),
       pin = as.integer(control("position_lane", NA_integer_)),
-      category = as.character(control("position_category", NA_character_)),
+      category = as.character(control("position_group", NA_character_)),
       priority = control("position_priority", 0), frame = frame,
       shift = control("position_offset", NA_real_), contour_cache = new.env(parent = emptyenv()))
   })
@@ -143,7 +143,7 @@ ggchord_body_partition <- function(unit, strategy, settings) {
   if (strategy == "reading_frames") return(if (unit$frame > 0) "positive" else "negative")
   if (strategy == "feature_by_category") {
     if (is.na(unit$category) || !nzchar(unit$category))
-      ggchord_stop("Layer '", unit$layer, "': missing position_category for unit ", unit$id)
+      ggchord_stop("Layer '", unit$layer, "': missing position_group for unit ", unit$id)
     return(unit$category)
   }
   if (strategy != "feature_by_strand") return(settings$side %||% NA_character_)
@@ -771,12 +771,12 @@ ggchord_body_pack_lanes <- function(units, ref, edge, central, tracks, settings,
 ggchord_body_category_domain <- function(units, settings, domain_key, domains) {
   observed <- vapply(units, `[[`, character(1), "category")
   trained <- if (settings$domain == "plot") domains[[domain_key]]
-  factors <- unique(unlist(lapply(units, function(x) levels(x$data$position_category)),
+  factors <- unique(unlist(lapply(units, function(x) levels(x$data$position_group)),
     use.names = FALSE))
   levels <- settings$levels %||% trained$levels %||% if (length(factors)) factors else
     sort(unique(observed), method = "radix")
   if (length(setdiff(observed, levels))) ggchord_body_error(units[[1L]],
-    paste("unknown position_category:", paste(setdiff(observed, levels), collapse = ", ")))
+    paste("unknown position_group:", paste(setdiff(observed, levels), collapse = ", ")))
   if (settings$drop) levels <- levels[levels %in% (trained$observed %||% observed)]
   list(levels = levels, capacity = trained$capacity, half = trained$half)
 }
@@ -1016,7 +1016,7 @@ ggchord_learn_position_domains <- function(preparations) {
   lapply(groups, function(group) {
     observed <- sort(unique(vapply(group, `[[`, character(1), "category")),
       na.last = NA, method = "radix")
-    factors <- Filter(length, lapply(group, function(x) levels(x$data$position_category)))
+    factors <- Filter(length, lapply(group, function(x) levels(x$data$position_group)))
     declared <- group[[1L]]$settings$levels
     if (is.null(declared) && length(factors)) {
       declared <- unique(unlist(factors, use.names = FALSE))

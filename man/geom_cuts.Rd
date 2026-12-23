@@ -32,7 +32,7 @@ geom_cuts(
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{position}{Optional \code{\link[=position_feature_offset]{position_feature_offset()}} or \code{\link[=position_site_spread]{position_site_spread()}}.
+\item{position}{Optional \code{\link[=position_offset]{position_offset()}} or \code{\link[=position_spread]{position_spread()}}.
 Identity positions keep the symbol at its recorded residue.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}

@@ -12,7 +12,7 @@
 #'   strand uses 2 mm.
 #' @param stat A compatible ggplot2 Stat or its name. See [geom_feature()] for
 #'   source grouping and reuse during rendering.
-#' @param position A local [Position][position_feature_offset]. By default, genes
+#' @param position A local [Position][position_offset]. By default, genes
 #'   avoid overlaps on their biological strand side, or occupy the inside in
 #'   the plasmid scenario.
 #' @param ... Additional named visual styles and parameters accepted by this layer.

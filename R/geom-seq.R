@@ -150,7 +150,7 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #' @param thickness Physical thickness in mm or absolute grid units. Named values select references.
 #' @param stat The identity statistic (`"identity"` or `ggplot2::StatIdentity`).
 #'   The backbone uses the full length of each selected reference.
-#' @param position The identity Position or [position_feature_offset()] to
+#' @param position The identity Position or [position_offset()] to
 #'   move the visible backbone along the local normal.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.

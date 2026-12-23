@@ -25,7 +25,7 @@ geom_link_line(
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{position}{\code{"identity"} or \code{\link[=position_link_endpoints]{position_link_endpoints()}} for independent
+\item{position}{\code{"identity"} or \code{\link[=position_offset_ends]{position_offset_ends()}} for independent
 offsets along each endpoint's local reference normal.}
 
 \item{...}{Named line styles and route controls, such as \code{colour}, \code{arrow},
@@ -101,7 +101,7 @@ ggchord(seqs) +
   geom_seq_arrow() +
   geom_link_line(
     data = points, route = "straight",
-    position = position_link_endpoints(query_offset = 2, subject_offset = -2)
+    position = position_offset_ends(query_offset = 2, subject_offset = -2)
   ) +
   coord_collinear()
 

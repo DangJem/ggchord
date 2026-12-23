@@ -30,7 +30,7 @@ geom_site(
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{position}{Optional \code{\link[=position_feature_offset]{position_feature_offset()}} or \code{\link[=position_site_spread]{position_site_spread()}}.
+\item{position}{Optional \code{\link[=position_offset]{position_offset()}} or \code{\link[=position_spread]{position_spread()}}.
 Identity positions keep the symbol at its recorded residue.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
@@ -73,7 +73,7 @@ whole span from the boundary before base 1 through the boundary after
 base 2, use \code{\link[=geom_seq_region]{geom_seq_region()}} with \code{start = 1L} and \code{end = 2L}.
 The lollipop extends from \code{pos} in the positive normal direction. Its
 stem length is 1.5 times \code{size}. Configure its head size or independently
-style the stem and head with \code{\link[=shape_feature]{shape_feature()}}. \code{\link[=position_feature_offset]{position_feature_offset()}}
+style the stem and head with \code{\link[=shape_feature]{shape_feature()}}. \code{\link[=position_offset]{position_offset()}}
 shifts the entire mark. Map shapes with \code{aes(shape = ...)} and
 \code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}.
 }

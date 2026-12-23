@@ -367,7 +367,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #'   A custom Stat works on source intervals. An explicit group takes priority;
 #'   otherwise discrete starting visual aesthetics group the records within each panel.
 #'   Device refinement reuses the source statistic from the current render.
-#' @param position A local [Position][position_feature_offset]. When omitted,
+#' @param position A local [Position][position_offset]. When omitted,
 #'   the position follows the annotation role and [layout_annotations()].
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
@@ -486,7 +486,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #'   geom_seq(geometry = "line", colour = "#89979A", show.legend = FALSE) +
 #'   geom_feature(
 #'     aes(shape = glyph), data = shape_intervals, location = "interval",
-#'     id = "interval_marks", position = position_feature_offset(6), thickness = 3,
+#'     id = "interval_marks", position = position_offset(6), thickness = 3,
 #'     fill = "#77B5AE", colour = "#24474A"
 #'   ) +
 #'   geom_feature_label(

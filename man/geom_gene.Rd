@@ -29,7 +29,7 @@ geom_gene(
 \item{stat}{A compatible ggplot2 Stat or its name. See \code{\link[=geom_feature]{geom_feature()}} for
 source grouping and reuse during rendering.}
 
-\item{position}{A local \link[=position_feature_offset]{Position}. By default, genes
+\item{position}{A local \link[=position_offset]{Position}. By default, genes
 avoid overlaps on their biological strand side, or occupy the inside in
 the plasmid scenario.}
 

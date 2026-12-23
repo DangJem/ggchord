@@ -29,7 +29,7 @@ geom_link_ribbon(
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{position}{\code{"identity"} or \code{\link[=position_link_endpoints]{position_link_endpoints()}} for independent
+\item{position}{\code{"identity"} or \code{\link[=position_offset_ends]{position_offset_ends()}} for independent
 offsets along each endpoint's local reference normal.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.

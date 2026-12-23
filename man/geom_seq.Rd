@@ -33,7 +33,7 @@ or \code{"band"} to choose the geometry explicitly.}
 \item{stat}{The identity statistic (\code{"identity"} or \code{ggplot2::StatIdentity}).
 The backbone uses the full length of each selected reference.}
 
-\item{position}{The identity Position or \code{\link[=position_feature_offset]{position_feature_offset()}} to
+\item{position}{The identity Position or \code{\link[=position_offset]{position_offset()}} to
 move the visible backbone along the local normal.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}

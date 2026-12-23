@@ -44,7 +44,7 @@ A custom Stat works on source intervals. An explicit group takes priority;
 otherwise discrete starting visual aesthetics group the records within each panel.
 Device refinement reuses the source statistic from the current render.}
 
-\item{position}{A local \link[=position_feature_offset]{Position}. When omitted,
+\item{position}{A local \link[=position_offset]{Position}. When omitted,
 the position follows the annotation role and \code{\link[=layout_annotations]{layout_annotations()}}.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
@@ -183,7 +183,7 @@ shape_comparison <- ggchord(shape_reference) +
   geom_seq(geometry = "line", colour = "#89979A", show.legend = FALSE) +
   geom_feature(
     aes(shape = glyph), data = shape_intervals, location = "interval",
-    id = "interval_marks", position = position_feature_offset(6), thickness = 3,
+    id = "interval_marks", position = position_offset(6), thickness = 3,
     fill = "#77B5AE", colour = "#24474A"
   ) +
   geom_feature_label(

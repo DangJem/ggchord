@@ -10,7 +10,7 @@ ggchord_is_data_identity <- function(position) {
 }
 
 ggchord_position_controls <- paste0("position_",
-  c("unit", "category", "lane", "offset", "priority", "frame"))
+  c("unit", "group", "lane", "offset", "priority", "frame"))
 
 ggchord_position_names <- c("feature_offset", "feature_avoid_overlap",
   "feature_by_category", "feature_manual_lanes", "feature_follow",
@@ -20,9 +20,6 @@ ggchord_position_names <- c("feature_offset", "feature_avoid_overlap",
 ggchord_as_feature_position <- function(position, caller = "feature layer",
     allowed = ggchord_position_names) {
   if (ggchord_is_data_identity(position)) return(position_identity())
-  if (is.character(position) && length(position) == 1L &&
-      position %in% setdiff(allowed, "feature_follow"))
-    position <- get(paste0("position_", position), envir = environment(ggchord_as_feature_position))()
   if (ggchord_local_position(position) && position$strategy %in% allowed) return(position)
   ggchord_stop(caller, ": incompatible Position; use identity or a supported ggchord Position")
 }
@@ -115,7 +112,9 @@ ggchord_position_flag <- function(value, field) {
 
 ggchord_allocator_position <- function(strategy, clearance, lane_gap, padding,
     collision, order, max_lanes, collision_scope, ..., physical = list()) {
-  collision <- ggchord_position_enum(collision, c("geometry", "segments", "span"))
+  collision <- ggchord_position_enum(collision, c("shape", "segments", "span"))
+  if (collision == "shape") collision <- "geometry"
+  if (is.null(lane_gap)) lane_gap <- if (strategy == "plasmid_inside") 7 else 1
   order <- ggchord_position_enum(order, c("source", "priority"))
   if (!is.numeric(max_lanes) || length(max_lanes) != 1L || is.na(max_lanes) ||
       max_lanes < 1 || max_lanes != floor(max_lanes) ||
@@ -148,13 +147,13 @@ ggchord_allocator_position <- function(strategy, clearance, lane_gap, padding,
 #' @param lane_gap Minimum gap between automatic lanes. For manual lanes and
 #'   reading frames it determines pitch only when `lane_pitch = NULL`.
 #' @param padding Additional padding along the reference path.
-#' @param collision Along-path occupancy based on `"geometry"`,
+#' @param collision Along-path occupancy based on `"shape"`,
 #'   `"segments"` or the complete `"span"`.
 #' @param order Allocate in `"source"` order or by decreasing `"priority"`.
 #' @param max_lanes Positive integer limit per partition, or `Inf`.
 #' @param collision_scope Optional name for a shared compatible allocation pool.
 #' @param levels Explicit category order, otherwise use factor levels or sorted labels.
-#' @param band_gap Minimum physical gap between category bands.
+#' @param group_gap Minimum physical gap between category bands.
 #' @param overlap Use `"separate"` to allocate within a band or `"keep"` to retain overlaps.
 #' @param domain Train the category domain in the `"plot"` or independently by `"panel"`.
 #' @param drop Whether to omit unused categories from the trained domain.
@@ -166,15 +165,15 @@ ggchord_allocator_position <- function(strategy, clearance, lane_gap, padding,
 #' @param neutral,bidirectional Placement of neutral and bidirectional features,
 #'   one of `"center"`, `"positive"`, `"negative"`, or `"error"`.
 #' @param compact Reuse transcript lanes when their occupancy does not conflict.
-#' @param direction Spread site symbols along the `"normal"` or `"tangent"`.
+#' @param orientation Spread symbols `"across"` or `"along"` the path.
 #' @param max_displacement Maximum physical site symbol displacement.
-#' @param query_offset,subject_offset Independent signed normal endpoint offsets.
+#' @param offset2 Independent signed normal endpoint offsets.
 #' @return A ggplot2 Position for a compatible ggchord layer.
 #' @details Physical lengths accept mm or absolute grid units and can be
 #'   supplied by named reference or by a list with `default`, `sequence`
 #'   and `instance` entries. Instance settings take precedence over sequence
 #'   settings. Use `aes(position_unit = ...)` for co-placed parts,
-#'   `position_category` for category bands, `position_lane` for one-based
+#'   `position_group` for category bands, `position_lane` for one-based
 #'   fixed lanes (NA for automatic), `position_offset` for a signed unit
 #'   adjustment, `position_priority` for priority order, and `position_frame`
 #'   for a signed biological frame from -3 to 3 excluding 0.
@@ -196,34 +195,38 @@ ggchord_allocator_position <- function(strategy, clearance, lane_gap, padding,
 #' seqs <- data.frame(seq_id = "A", length = 1000, topology = "linear")
 #' features <- data.frame(seq_id = "A", start = c(80, 120),
 #'   end = c(230, 300), feature_id = c("one", "two"))
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_feature(data = features, position = position_feature_avoid_overlap()) +
+#'   geom_gene(aes(seq_id, start, end), data = features, position = position_lanes()) +
 #'   coord_collinear()
 #' @export
-position_feature_offset <- function(offset = 0) {
+position_offset <- function(offset = 0, side = "auto") {
   ggchord_check_argument_names(sys.call(), sys.function())
-  ggchord_position("feature_offset",
-    physical = list(offset = ggchord_position_mm(offset, "offset", 0, signed = TRUE)))
+  side <- ggchord_position_enum(side, c("auto", "positive", "negative"))
+  distance <- ggchord_position_mm(offset, "offset", 0, signed = side == "auto")
+  if (side == "negative") distance <- lapply(distance, `-`)
+  ggchord_position("feature_offset", physical = list(offset = distance))
 }
 
-#' @rdname position_feature_offset
+#' @rdname position_offset
 #' @export
-position_feature_avoid_overlap <- function(side = "positive", clearance = 1,
-    lane_gap = 1, padding = 0, collision = "geometry", order = "source",
-    max_lanes = Inf, collision_scope = NULL) {
+position_lanes <- function(side = "positive", clearance = 1, lane_gap = NULL, padding = 0,
+    collision = "shape", order = "source", max_lanes = Inf, collision_scope = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
-  side <- ggchord_position_enum(side, c("positive", "negative"))
-  ggchord_allocator_position("feature_avoid_overlap", clearance, lane_gap, padding,
-    collision, order, max_lanes, collision_scope, side = side)
+  side <- ggchord_position_enum(side, c("positive", "negative", "inside", "outside"))
+  region <- if (side %in% c("inside", "outside")) side
+  strategy <- switch(side, inside = "plasmid_inside", outside = "plasmid_outside",
+    "feature_avoid_overlap")
+  ggchord_allocator_position(strategy, clearance, lane_gap, padding,
+    collision, order, max_lanes, collision_scope, body_region = region,
+    side = switch(side, inside = "negative", outside = "positive", side))
 }
 
-#' @rdname position_feature_offset
+#' @rdname position_offset
 #' @export
-position_feature_by_category <- function(levels = NULL, side = "positive",
-    clearance = 1, band_gap = 1, lane_gap = 1, padding = 0, overlap = "separate",
-    collision = "geometry", order = "source", domain = "plot", drop = FALSE,
-    max_lanes = Inf, collision_scope = NULL) {
+position_lanes_group <- function(levels = NULL, side = "positive", clearance = 1,
+    group_gap = 1, lane_gap = NULL, padding = 0, overlap = "separate", collision = "shape",
+    order = "source", domain = "plot", drop = FALSE, max_lanes = Inf, collision_scope = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(levels) && (!is.character(levels) || anyNA(levels) ||
       any(!nzchar(levels)) || anyDuplicated(levels)))
@@ -235,29 +238,29 @@ position_feature_by_category <- function(levels = NULL, side = "positive",
   ggchord_allocator_position("feature_by_category", clearance, lane_gap, padding,
     collision, order, max_lanes, collision_scope, side = side, levels = levels,
     overlap = overlap, domain = domain, drop = drop,
-    physical = list(band_gap = ggchord_position_mm(band_gap, "band_gap", 1)))
+    physical = list(band_gap = ggchord_position_mm(group_gap, "group_gap", 1)))
 }
 
 ggchord_fixed_lane_position <- function(strategy, clearance, lane_pitch, lane_gap, ...) {
   ggchord_position(strategy, ..., physical = list(
     clearance = ggchord_position_mm(clearance, "clearance", 1),
-    lane_gap = ggchord_position_mm(lane_gap, "lane_gap", 1),
+    lane_gap = ggchord_position_mm(lane_gap %||% 1, "lane_gap", 1),
     lane_pitch = if (!is.null(lane_pitch)) ggchord_position_mm(
       lane_pitch, "lane_pitch", NA_real_, positive = TRUE)))
 }
 
-#' @rdname position_feature_offset
+#' @rdname position_offset
 #' @export
-position_feature_manual_lanes <- function(side = "positive", lane_pitch = NULL,
-    clearance = 1, lane_gap = 1) {
+position_lanes_manual <- function(side = "positive", lane_pitch = NULL, clearance = 1,
+    lane_gap = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
   side <- ggchord_position_enum(side, c("positive", "negative"))
   ggchord_fixed_lane_position("feature_manual_lanes", clearance, lane_pitch, lane_gap, side = side)
 }
 
-#' @rdname position_feature_offset
+#' @rdname position_offset
 #' @export
-position_feature_follow <- function(layer, by = NULL, offset = 0) {
+position_follow <- function(layer, by = NULL, offset = 0) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.character(layer) || length(layer) != 1L || is.na(layer) || !nzchar(layer))
     ggchord_stop("layer must be one nonempty layer ID")
@@ -270,11 +273,11 @@ position_feature_follow <- function(layer, by = NULL, offset = 0) {
     physical = list(offset = ggchord_position_mm(offset, "offset", 0, signed = TRUE)))
 }
 
-#' @rdname position_feature_offset
+#' @rdname position_offset
 #' @export
-position_feature_by_strand <- function(clearance = 1, lane_gap = 1, padding = 0,
-    overlap = "separate", neutral = "center", bidirectional = "center",
-    collision = "geometry", order = "source", max_lanes = Inf, collision_scope = NULL) {
+position_lanes_strand <- function(clearance = 1, lane_gap = 1, padding = 0,
+    overlap = "separate", neutral = "center", bidirectional = "center", collision = "shape",
+    order = "source", max_lanes = Inf, collision_scope = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
   overlap <- ggchord_position_enum(overlap, c("separate", "keep"))
   options <- c("center", "positive", "negative", "error")
@@ -285,29 +288,11 @@ position_feature_by_strand <- function(clearance = 1, lane_gap = 1, padding = 0,
     neutral = neutral, bidirectional = bidirectional)
 }
 
-#' @rdname position_feature_offset
+#' @rdname position_offset
 #' @export
-position_plasmid_inside <- function(clearance = 1, lane_gap = 7, padding = 0,
-    collision = "geometry", order = "source", max_lanes = Inf, collision_scope = NULL) {
-  ggchord_check_argument_names(sys.call(), sys.function())
-  ggchord_allocator_position("plasmid_inside", clearance, lane_gap, padding,
-    collision, order, max_lanes, collision_scope, side = "negative", body_region = "inside")
-}
-
-#' @rdname position_feature_offset
-#' @export
-position_plasmid_outside <- function(clearance = 1, lane_gap = 1, padding = 0,
-    collision = "geometry", order = "source", max_lanes = Inf, collision_scope = NULL) {
-  ggchord_check_argument_names(sys.call(), sys.function())
-  ggchord_allocator_position("plasmid_outside", clearance, lane_gap, padding,
-    collision, order, max_lanes, collision_scope, side = "positive", body_region = "outside")
-}
-
-#' @rdname position_feature_offset
-#' @export
-position_transcript_lanes <- function(side = "positive", compact = FALSE,
-    clearance = 1, lane_gap = 1, padding = 0, collision = "span", order = "source",
-    max_lanes = Inf, collision_scope = NULL) {
+position_lanes_transcript <- function(side = "positive", compact = FALSE, clearance = 1,
+    lane_gap = NULL, padding = 0, collision = "span", order = "source", max_lanes = Inf,
+    collision_scope = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
   side <- ggchord_position_enum(side, c("positive", "negative"))
   compact <- ggchord_position_flag(compact, "compact")
@@ -315,19 +300,20 @@ position_transcript_lanes <- function(side = "positive", compact = FALSE,
     collision, order, max_lanes, collision_scope, side = side, compact = compact)
 }
 
-#' @rdname position_feature_offset
+#' @rdname position_offset
 #' @export
-position_reading_frames <- function(clearance = 1, lane_pitch = NULL, lane_gap = 1) {
+position_lanes_frame <- function(clearance = 1, lane_pitch = NULL, lane_gap = 1) {
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_fixed_lane_position("reading_frames", clearance, lane_pitch, lane_gap)
 }
 
-#' @rdname position_feature_offset
+#' @rdname position_offset
 #' @export
-position_site_spread <- function(direction = "normal", side = "positive",
-    max_displacement = 5, padding = 0, order = "source", collision_scope = NULL) {
+position_spread <- function(orientation = "across", side = "positive", max_displacement = 5,
+    padding = 0, order = "source", collision_scope = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
-  direction <- ggchord_position_enum(direction, c("normal", "tangent"))
+  orientation <- ggchord_position_enum(orientation, c("across", "along"))
+  direction <- if (orientation == "across") "normal" else "tangent"
   side <- ggchord_position_enum(side, c("positive", "negative", "both"))
   order <- ggchord_position_enum(order, c("source", "priority"))
   if (!is.null(collision_scope) && (!is.character(collision_scope) ||
@@ -339,13 +325,13 @@ position_site_spread <- function(direction = "normal", side = "positive",
       padding = ggchord_position_mm(padding, "padding", 0)))
 }
 
-#' @rdname position_feature_offset
+#' @rdname position_offset
 #' @export
-position_link_endpoints <- function(query_offset = 0, subject_offset = 0) {
+position_offset_ends <- function(offset = 0, offset2 = 0) {
   ggchord_check_argument_names(sys.call(), sys.function())
   ggchord_position("link_endpoints", physical = list(
-    query_offset = ggchord_position_mm(query_offset, "query_offset", 0, signed = TRUE),
-    subject_offset = ggchord_position_mm(subject_offset, "subject_offset", 0, signed = TRUE)))
+    query_offset = ggchord_position_mm(offset, "offset", 0, signed = TRUE),
+    subject_offset = ggchord_position_mm(offset2, "offset2", 0, signed = TRUE)))
 }
 
 ggchord_position_control_value <- function(mapping, data, name, caller) {
@@ -360,6 +346,7 @@ ggchord_position_input_mappings <- function(layer, mapping, data) {
   keys <- intersect(ggchord_position_controls, names(mapping))
   caller <- ggchord_layer_input_context(layer)
   stat <- list()
+  raw <- data
   for (name in keys) {
     q <- mapping[[name]]
     if (ggchord_has_stage(q, "after_scale"))
@@ -377,8 +364,10 @@ ggchord_position_input_mappings <- function(layer, mapping, data) {
     }
     start <- ggchord_start_mapping(q)
     if (!is.null(start))
-      data[[name]] <- ggchord_position_control_value(start, data, name, caller)
+      data[[name]] <- ggchord_position_control_value(start, raw, name, caller)
   }
+  if (!isTRUE(layer$ggchord_params$instance_input))
+    data[intersect(names(data), setdiff(ggchord_position_controls, keys))] <- NULL
   list(data = data, mapped = keys, stat = stat)
 }
 

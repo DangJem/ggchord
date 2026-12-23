@@ -222,7 +222,7 @@ ggchord_position_site_symbols <- function(layout, plot) {
         if (is.na(entity)) entity <- request$identity$key
         ggchord_stop("Site layer '", owner, "', entity '", entity,
           "': no legal symbol position found within ", request$limit,
-          " mm using position_site_spread()")
+          " mm using position_spread()")
       }
       shift <- distance * vector * units
       geometry$x <- geometry$x + shift[1L]

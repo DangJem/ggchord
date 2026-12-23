@@ -534,11 +534,13 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     ggchord_stop(ggchord_layer_input_context(lyr),
       ": group must be non-missing and scalar or supply one value per input row")
   controls <- ggchord_position_input_mappings(lyr, mapping, data)
-  data <- controls$data
   roles <- setdiff(intersect(lyr$ggchord_role_aes %||% character(0), names(mapping)),
     ggchord_position_controls)
   input <- data
   data <- ggchord_map_roles(input, mapping, roles, ggchord_layer_input_context(lyr))
+  fields <- intersect(names(controls$data), ggchord_position_controls)
+  data[intersect(names(data), ggchord_position_controls)] <- NULL
+  data[fields] <- controls$data[fields]
   # Optional source columns must never silently set direction or cut geometry.
   if (!isTRUE(lyr$ggchord_params$instance_input) &&
       type %in% c("gene", "ribbon", "link", "restriction_site", "alignment")) {
