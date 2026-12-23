@@ -103,14 +103,37 @@ ggchord_ring_settings <- function(plot, layout, ids, keys, windows) {
   layout
 }
 
-# Reserve the visible track envelope and a minimum reference channel before
-# choosing unlocked radii. This calculation is repeated at the active metric.
+# Reserve the visible backbone, feature and track envelopes before choosing
+# unlocked radii. This calculation is repeated at the active physical metric.
 ggchord_ring_radii <- function(plot, arrangement, seqs, radius) {
   rings <- arrangement$ring_ids[seqs]
   order <- unique(rings)
   settings <- arrangement$ring_settings
   if (!length(order)) return(radius)
+  metric <- ggchord_units_per_mm()
   estimate <- setNames(lapply(order, function(id) c(inside = 1, outside = 1)), order)
+  # Include explicit backbone thickness/linewidth and interval feature clearance
+  for (layer in plot$layers) {
+    type <- layer$ggchord_type %||% ""
+    p <- layer$ggchord_params
+    if (identical(type, "seq") && !identical(p$seq_style, "none")) {
+      stroke <- max(c(0, as.numeric(layer$aes_params$linewidth %||% 0.9)), na.rm = TRUE)
+      thick <- if (p$seq_style %in% c("double", "band"))
+        max(c(0, unlist(p$seq_thickness_mm, use.names = FALSE)), na.rm = TRUE) else 0
+      half_mm <- (thick + stroke) / 2
+      for (ring in order) {
+        estimate[[ring]]["inside"] <- max(estimate[[ring]]["inside"], 1 + half_mm)
+        estimate[[ring]]["outside"] <- max(estimate[[ring]]["outside"], 1 + half_mm)
+      }
+    } else if (identical(type, "gene_poly")) {
+      thick <- max(c(0, unlist(p$feature_mm %||% 2, use.names = FALSE)), na.rm = TRUE)
+      feat_mm <- thick + 1
+      for (ring in order) {
+        estimate[[ring]]["inside"] <- max(estimate[[ring]]["inside"], 1 + feat_mm)
+        estimate[[ring]]["outside"] <- max(estimate[[ring]]["outside"], 1 + feat_mm)
+      }
+    }
+  }
   for (id in names(plot$ggchord$track_bands)) {
     entry <- plot$ggchord$track_entries[[id]]
     band <- plot$ggchord$track_bands[[id]]
@@ -121,11 +144,12 @@ ggchord_ring_radii <- function(plot, arrangement, seqs, radius) {
       local[names(patch)] <- patch
       side <- if (local$side %in% c("inside", "negative")) "inside" else "outside"
       dims <- ggchord_track_band_dimensions(local, seqs, plot)
-      extent <- max(dims$width$mm[rings == ring] + dims$gap$mm[rings == ring])
+      sel <- rings == ring
+      native_mm <- if (metric > 0) (dims$width$native[sel] + dims$gap$native[sel]) / metric else 0
+      extent <- max(dims$width$mm[sel] + dims$gap$mm[sel] + native_mm)
       estimate[[ring]][side] <- estimate[[ring]][side] + extent
     }
   }
-  metric <- ggchord_units_per_mm()
   values <- setNames(numeric(length(order)), order)
   values[1L] <- settings[[order[1L]]]$radius %||% radius[seqs[1L]]
   for (i in seq_along(order)) {
@@ -138,13 +162,18 @@ ggchord_ring_radii <- function(plot, arrangement, seqs, radius) {
     gap <- settings[[id]]$gap %||% if (is.null(arrangement$group_gap)) 2 else
       if (is.null(names(arrangement$group_gap))) arrangement$group_gap else
         if (id %in% names(arrangement$group_gap)) arrangement$group_gap[[id]] else 2
-    maximum <- values[i] - (estimate[[id]][["inside"]] + gap +
-      estimate[[inner]][["outside"]]) * metric
+    req_mm <- estimate[[id]][["inside"]] + gap + estimate[[inner]][["outside"]]
+    maximum <- values[i] - req_mm * metric
     values[i+1L] <- settings[[inner]]$radius %||% maximum
     if (values[i+1L] > maximum + 1e-8 || values[i+1L] <= 0)
-      ggchord_stop("Ring ", id, " and ", inner, " cannot fit their radius and clearance at this output size")
+      ggchord_stop("Ring '", id, "' (r=", round(values[i], 3), ") and '", inner,
+        "' (r=", round(values[i+1L], 3), ") cannot fit required radial clearance of ",
+        round(req_mm, 2), " mm (inside=", round(estimate[[id]][["inside"]], 2),
+        ", gap=", round(gap, 2), ", outside=", round(estimate[[inner]][["outside"]], 2),
+        ") at this output size")
   }
   for (id in order) if (values[[id]] <= estimate[[id]][["inside"]] * metric)
-    ggchord_stop("Ring ", id, " has insufficient inner radius")
+    ggchord_stop("Ring '", id, "' (r=", round(values[[id]], 3),
+      ") has insufficient inner radius for ", round(estimate[[id]][["inside"]], 2), " mm")
   setNames(unname(values[rings]), seqs)
 }

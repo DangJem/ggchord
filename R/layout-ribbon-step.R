@@ -79,6 +79,8 @@ ggchord_layout_ribbon_step <- function(
     ribbon_q_gap <- numeric(length(valid_idx))
     ribbon_s_gap <- numeric(length(valid_idx))
     ribbon_q_n <- ribbon_s_n <- integer(length(valid_idx))
+    ribbon_ring_cross_rows <- integer()
+    ribbon_ring_cross_ids <- character()
 
     obstacle_index <- ggchord_obstacle_index(ribbon_obstacles, link_avoid)
     check_gap <- is.list(ribbon_ctrl_point) && isTRUE(ribbon_ctrl_point$check_corner_gap)
@@ -240,18 +242,35 @@ ggchord_layout_ribbon_step <- function(
       edge <- function(a, b, control, warn) {
         if (identical(route$route, "radial") && ring[[q]] != ring[[s]])
           return(ggchord_ring_connection(a, b, q, s, seqRadius, starts, ends,
-            ring, route$crossing, i, warn = warn))
+            ring, route$crossing, i, warn = FALSE))
         if (inherits(ribbon_ctrl_point, "ggchord_link_route") && ribbon_ctrl_point$route == "straight")
           return(rbind(a, b))
         bezier_pts(a, b, control, control, n = 50)
       }
-      b1 <- edge(q_coords[1, ], s_coords[1, ], c1, TRUE)
+      b1 <- edge(q_coords[1, ], s_coords[1, ], c1, FALSE)
       b2 <- edge(q_coords[nrow(q_coords), ], s_coords[nrow(s_coords), ], c2, FALSE)
 
-      ribbon_polys_list[[j]] <- cbind(
+      poly_xy <- cbind(
         x = c(q_coords[, 1], b2[, 1], rev(s_coords[, 1]), rev(b1[, 1])),
         y = c(q_coords[, 2], b2[, 2], rev(s_coords[, 2]), rev(b1[, 2]))
       )
+      if (identical(route$route, "radial") && !is.null(ring) && ring[[q]] != ring[[s]]) {
+        contour_hits <- union(
+          union(attr(b1, "crossed_rings") %||% character(), attr(b2, "crossed_rings") %||% character()),
+          ggchord_ribbon_ring_crossings(poly_xy, q, s, seqRadius, starts, ends, ring, 0)
+        )
+        if (length(contour_hits)) {
+          if (identical(route$crossing, "error"))
+            ggchord_stop("Connection row ", i, " crosses ring ", contour_hits[1L])
+          if (identical(route$crossing, "avoid"))
+            ggchord_stop("Connection row ", i, " has no available channel at ring ", contour_hits[1L])
+          if (identical(route$crossing, "auto")) {
+            ribbon_ring_cross_rows <- c(ribbon_ring_cross_rows, i)
+            ribbon_ring_cross_ids <- union(ribbon_ring_cross_ids, contour_hits)
+          }
+        }
+      }
+      ribbon_polys_list[[j]] <- poly_xy
       ribbon_group[j] <- j
 
       dir_val <- ribbon_data$.ggchord_relative_direction[i]
@@ -294,6 +313,12 @@ ggchord_layout_ribbon_step <- function(
 ")
     }
 
+    if (length(ribbon_ring_cross_rows)) {
+      warning(sprintf(
+        "geom_link_ribbon(): %d connection(s) cross intermediate ring(s): %s",
+        length(ribbon_ring_cross_rows), paste(ribbon_ring_cross_ids, collapse = ", ")
+      ), call. = FALSE)
+    }
     if (cntValid > 0) {
       m <- do.call(rbind, ribbon_polys_list)
       polygon_sizes <- vapply(ribbon_polys_list, nrow, integer(1))

@@ -1318,14 +1318,20 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
         }
         hard <- ggchord_label_hard_failure(request, box, region, frame, resources,
           exempt = if (contained) own else integer())
+        fixed_resource_conflict <- NULL
         if (!is.null(hard)) {
-          constraints <- attr(hard, "boundary_constraints", exact = TRUE)
-          if (length(constraints)) {
-            boundary_hits <- boundary_hits + 1L
-            boundary_constraints <- union(boundary_constraints, constraints)
+          if (identical(region, "fixed") && isTRUE(request$allow_overlap) &&
+              as.character(hard) %in% c("fixed_resource", "geometry_obstacle")) {
+            fixed_resource_conflict <- as.character(hard)
+          } else {
+            constraints <- attr(hard, "boundary_constraints", exact = TRUE)
+            if (length(constraints)) {
+              boundary_hits <- boundary_hits + 1L
+              boundary_constraints <- union(boundary_constraints, constraints)
+            }
+            reason <- as.character(hard)
+            next
           }
-          reason <- as.character(hard)
-          next
         }
         conflicts <- if (nrow(occupied)) {
           bounds <- c(min(box$xmin), max(box$xmax), min(box$ymin), max(box$ymax))
@@ -1359,7 +1365,8 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
         candidate$contained <- contained
         candidate$rejected <- rejected
         candidate$conflicts <- unique(conflicts$request_id)
-        if (!NROW(conflicts)) {
+        candidate$resource_conflict <- fixed_resource_conflict
+        if (!NROW(conflicts) && is.null(fixed_resource_conflict)) {
           if (candidate$contained || request$center || request$leader == "none" ||
               (region == "fixed" && request$leader == "auto")) {
             if (!is.null(witness)) witness$first <- j == 1L && v == 1L && region == request$regions[1L]
@@ -1408,9 +1415,10 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
           if (feasible >= route_budget) break
           next
         }
-        reason <- "text_collision"
+        reason <- fixed_resource_conflict %||% "text_collision"
         if (is.null(permitted_conflict) && request$allow_overlap &&
-            all(conflicts$allow_overlap %in% TRUE)) permitted_conflict <- candidate
+            (!NROW(conflicts) || all(conflicts$allow_overlap %in% TRUE)))
+          permitted_conflict <- candidate
       }
       if (!is.null(best)) {
         if (best$route_conflicts == 0L) return(best)
@@ -1860,7 +1868,7 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
         gap_feedback[[length(gap_feedback) + 1L]] <- ggchord_label_gap_request(request)
       status <- if (identical(strategy$overflow, "hide")) "hidden_overflow" else
         if (identical(strategy$overlap, "hide") &&
-            any(selected$rejected %in% "text_collision")) "hidden_overlap" else "unplaced"
+            any(selected$rejected %in% c("text_collision", "fixed_resource", "geometry_obstacle"))) "hidden_overlap" else "unplaced"
       region <- renderer <- NA_character_
       reason <- selected$reason
       # A hidden source still contributes its original visual mappings once.
@@ -1881,8 +1889,9 @@ ggchord_solve_domain_labels <- function(plot, layout, groups, inputs, gap_cache 
       region <- selected$region
       renderer <- selected$row$.label_renderer
       fit <- selected$fit
-      status <- if (length(selected$conflicts)) "overlap_allowed" else "placed"
-      reason <- NA_character_
+      has_conflict <- length(selected$conflicts) > 0L || !is.null(selected$resource_conflict)
+      status <- if (has_conflict) "overlap_allowed" else "placed"
+      reason <- selected$resource_conflict %||% NA_character_
     }
     record$selected_region <- region
     record$selected_arrangement <- if (is.na(region)) NA_character_ else selected$arrangement

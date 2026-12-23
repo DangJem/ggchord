@@ -477,5 +477,50 @@ ggchord_ring_connection <- function(from, to, first, second, radii, starts, ends
   radial <- a+(b-a)*u
   xy <- cbind(radial*cos(angle),radial*sin(angle))
   xy[1L,] <- from; xy[nrow(xy),] <- to
+  attr(xy, "crossed_rings") <- hits
   xy
+}
+
+# Full-contour intermediate-ring crossing check for wide ribbons (bandwidth + tips).
+ggchord_ribbon_ring_crossings <- function(poly_xy, first, second, radii, starts, ends,
+    rings, rotation = 0) {
+  if (is.null(rings) || rings[[first]] == rings[[second]]) return(character())
+  r_lo <- min(radii[[first]], radii[[second]])
+  r_hi <- max(radii[[first]], radii[[second]])
+  obstacles <- which(radii > r_lo + 1e-8 & radii < r_hi - 1e-8)
+  if (!length(obstacles)) return(character())
+  middle <- unique(rings[obstacles])
+  poly_df <- data.frame(x = poly_xy[, 1L], y = poly_xy[, 2L])
+  px <- poly_xy[, 1L]; py <- poly_xy[, 2L]
+  n_poly <- nrow(poly_xy)
+  p_next <- c(seq.int(2L, n_poly), 1L)
+  rot_rad <- rotation * pi / 180
+  hits <- character()
+  for (id in middle) {
+    rows <- which(rings == id)
+    crossed <- FALSE
+    for (ri in rows) {
+      r <- radii[ri]
+      ang <- seq(starts[ri] + rot_rad, ends[ri] + rot_rad, length.out = 49L)
+      ax <- r * cos(ang); ay <- r * sin(ang)
+      if (any(vapply(seq_along(ax), function(k)
+          ggchord_point_in_polygon(ax[k], ay[k], poly_df), logical(1)))) {
+        crossed <- TRUE
+        break
+      }
+      for (k in seq_len(length(ax) - 1L)) {
+        a0 <- c(ax[k], ay[k]); a1 <- c(ax[k + 1L], ay[k + 1L])
+        for (e in seq_len(n_poly)) {
+          if (ggchord_segment_intersects(a0, a1, c(px[e], py[e]), c(px[p_next[e]], py[p_next[e]]))) {
+            crossed <- TRUE
+            break
+          }
+        }
+        if (crossed) break
+      }
+      if (crossed) break
+    }
+    if (crossed) hits <- c(hits, id)
+  }
+  hits
 }
