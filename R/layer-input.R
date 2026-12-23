@@ -465,6 +465,8 @@ ggchord_draw_layer <- function(layer, geometry, input = NULL) {
     prepared$aes_params$group <- NULL
   if (!nrow(geometry) || is.null(visual$data)) return(prepared)
   rows <- geometry$source_row
+  if (!is.null(rows) && !is.null(input$.pair_source_row))
+    rows <- input$.pair_source_row[rows]
   if (is.null(rows)) {
     key <- intersect(c("display_instance_id", "seq_id"), intersect(names(geometry), names(input)))[1L]
     if (is.na(key)) return(prepared)

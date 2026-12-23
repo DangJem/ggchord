@@ -24,6 +24,7 @@ ggchord_panel_plan <- function(plot, cache) {
   types <- vapply(layers, function(l) l$ggchord_type %||% "native", character(1))
   frame <- compute_chord_geometry_single(plot, cache,
     layers = layers[!types %in% c("gene_poly", "ribbon", "gene_label", "gene_label_repel")])
+  frame$pair_paths <- ggchord_pair_paths(plot)
   cache$reference <- frame
   cache$bodies <- list()
   normal <- ggchord_path_normal_axis(coord)
@@ -42,6 +43,8 @@ ggchord_panel_plan <- function(plot, cache) {
     params$feature_outline_mm <- 2 * ggchord_outline_half_mm(layer, plot$mapping)
     input <- params$gene_data_override %||% ggchord_resolve_layer_input(layer,
       ggchord_layer_fallback(layer, plot$ggchord$data))
+    paired <- ggchord_apply_pair_member(input, layer, frame$pair_paths)
+    input <- paired$data
     ggchord_check_interval_unit(input, frame$seq_unit, "Feature layer")
     width <- ggchord_geometry_parameter(params$feature_mm, frame$seqs, plot$ggchord,
       "thickness", 2, strands = TRUE)
@@ -49,6 +52,7 @@ ggchord_panel_plan <- function(plot, cache) {
     body <- ggchord_measure_body(plot, params, input, width, metric, normal, isTRUE(frame$circular))
     ggchord_check_feature_bounds(body$data, frame$sequence_reference$lens)
     body$input <- input
+    body$pair_rows <- if (!identical(paired$rows, seq_len(NROW(input)))) paired$rows else NULL
     body$width <- width
     body$normal <- normal
     cache$bodies[[id]] <- body

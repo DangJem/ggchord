@@ -441,7 +441,7 @@ ggchord_feature_dispatch <- function(mapping, data, geom, args, space) {
     thickness = options$thickness %||% 2), args))
   layer$ggchord_params$space <- space
   layer$ggchord_params$location_type <- options$location_type
-  layer$ggchord_params$pair_member <- options$pair_member
+  layer$ggchord_params$pair_member <- ggchord_validate_pair_member_arg(options$pair_member)
   layer
 }
 

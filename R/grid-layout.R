@@ -36,6 +36,22 @@ ggchord_grid_inputs <- function(plot) {
     }
   }
   if (!is.null(reference)) ggchord_grid_check_reference(cells, reference)
+  if (is.null(reference)) {
+    ids <- unique(as.character(cells$seq_id))
+    lens <- vapply(ids, function(id) {
+      sub <- cells[cells$seq_id == id, , drop = FALSE]
+      sl <- sub$source_length[!is.na(sub$source_length)]
+      if (length(sl)) max(sl) else max(c(0, sub$pos[!is.na(sub$pos)]))
+    }, numeric(1))
+    units <- vapply(ids, function(id) {
+      u <- unique(as.character(cells$seq_unit[cells$seq_id == id]))
+      u <- u[!is.na(u) & nzchar(u)]
+      if (length(u)) u[1L] else "bp"
+    }, character(1))
+    circ <- vapply(ids, function(id) any(isTRUE(cells$source_circular[cells$seq_id == id])), logical(1))
+    reference <- data.frame(seq_id = ids, length = lens, seq_unit = units,
+      topology = ifelse(circ, "circular", "linear"), stringsAsFactors = FALSE)
+  }
   plot$ggchord$data$seq_data <- reference
   plot <- ggchord_grid_bind_annotations(plot)
   # Freeze character callbacks once per build and validate even when no
@@ -218,8 +234,16 @@ ggchord_grid_cells <- function(data, frame, summary = NULL) {
 ggchord_grid_cut_edges <- function(boundary, part, observed, available, field) {
   # The two cells flanking a boundary can fall in different wrapped blocks.
   # Prefer the preceding cell when both occur in this block, even across gaps.
+  # Also handle half-integer cell-center addresses (k - 0.5 -> cell k center).
   positions <- if (field == "column") part$column else
     observed$pos[match(part$column, observed$column)]
+  if (!is.finite(boundary)) return(numeric())
+  if (boundary != trunc(boundary)) {
+    cell <- round(boundary + 0.5)
+    index <- match(cell, positions)
+    if (is.na(index)) return(numeric())
+    return(part$x[index])
+  }
   index <- match(boundary, positions)
   before <- is.na(index)
   if (before) index <- match(boundary + 1, positions)
@@ -243,6 +267,11 @@ ggchord_grid_feature <- function(layer, plot, frame, metric) {
   params <- layer$ggchord_params
   site <- layer$ggchord_type == "restriction_site"
   cells <- plot$ggchord_alignment
+  if (identical(params$space, "column") && !is.null(layer$ggchord_params$reference)) {
+    col_ref <- layer$ggchord_params$reference
+    col_ref$length <- rep(max(cells$column), nrow(col_ref))
+    layer$ggchord_params$reference <- col_ref
+  }
   input <- ggchord_resolve_layer_input(layer, cells)
   caller <- "geom_feature() in coord_grid()"
   field <- ggchord_grid_annotation_space(params, input)
@@ -274,18 +303,70 @@ ggchord_grid_feature <- function(layer, plot, frame, metric) {
     if (site && at_cut) {
       if (any(observed$seq_unit == "aa", na.rm = TRUE))
         ggchord_stop(caller, ": cleavage boundaries require bp coordinates")
-      boundaries <- c(row[["cut_top"]] %||% NA_real_, row[["cut_bottom"]] %||% NA_real_)
-      if (all(is.na(boundaries)) && identical(params$unknown_cut, "error"))
-        ggchord_stop(caller, ": no documented cut for source row ", index)
-      # Choose strands once in source space. A hidden boundary is still known.
-      marks <- ggchord_anchor_mark(profile, "cut", row$pos, boundaries,
-        widths[[as.character(row$seq_id)]])
+      if (!is.null(params$pair_member) && params$pair_member %in% c("first", "second") &&
+          identical(params$side, if (params$pair_member == "first") "negative" else "positive"))
+        ggchord_stop("pair_member conflicts with the selected side")
+      if (isTRUE(params$event)) {
+        edge_pair <- c(first = row$.member_first %||% NA_real_, second = row$.member_second %||% NA_real_)
+        known <- names(edge_pair)[!is.na(edge_pair)]
+        if (length(params$pair_member) && params$pair_member %in% c("first", "second"))
+          known <- intersect(known, params$pair_member)
+        marks <- if (length(known)) {
+          unlist(lapply(known, function(member) {
+            contact <- edge_pair[[member]]
+            pair_vec <- rep(NA_real_, 2L)
+            pair_vec[match(member, c("first", "second"))] <- contact
+            direction <- switch(params$side %||% "auto", positive = 1, negative = -1,
+              if (member == "first") 1 else -1)
+            glyph <- ggchord_anchor_mark(profile, "cut", contact, pair_vec,
+              widths[[as.character(row$seq_id)]])
+            ggchord_place_mark(glyph, direction, (params$gap %||% 0) + 0.5 / metric[2L])
+          }), recursive = FALSE)
+        } else {
+          fb <- row$.cut_fallback_pos %||% NA_real_
+          if (!is.na(fb) && identical(profile$name, "tick"))
+            ggchord_anchor_mark(profile, "site", fb, c(NA_real_, NA_real_),
+              widths[[as.character(row$seq_id)]]) else list()
+        }
+      } else {
+        boundaries <- c(row[["cut_top"]] %||% NA_real_, row[["cut_bottom"]] %||% NA_real_)
+        if (all(is.na(boundaries)) && identical(params$unknown_cut, "error"))
+          ggchord_stop(caller, ": no documented cut for source row ", index)
+        marks <- ggchord_anchor_mark(profile, "cut", row$pos, boundaries,
+          widths[[as.character(row$seq_id)]])
+      }
       for (block in unique(available$block)) {
         part <- available[available$block == block, , drop = FALSE]
         for (mark in marks) {
           edges <- ggchord_grid_cut_edges(mark$pos, part, observed, available, field)
+          along_dx <- (mark$along %||% numeric(length(mark$normal))) * metric[1L]
           for (edge in edges) {
-            geometry[[length(geometry) + 1L]] <- data.frame(x = edge,
+            geometry[[length(geometry) + 1L]] <- data.frame(x = edge + along_dx,
+              y = part$y[1L] + mark$normal * metric[2L], group = length(geometry) + 1L,
+              seq_id = row$seq_id, row_id = targets[index], source_row = index,
+              feature_shape = profile$name, .shape_spec = shape_spec, .shape_part = mark$part,
+              .shape_paint = NA_character_, .block_size = mark$width, .component = mark$component)
+          }
+        }
+      }
+      next
+    }
+    if (site && "boundary" %in% names(layer$ggchord_input_mapping)) {
+      boundary_val <- row$.site_edge %||% row$boundary
+      glyph <- ggchord_anchor_mark(profile, "site", boundary_val, c(NA_real_, NA_real_),
+        widths[[as.character(row$seq_id)]])
+      marks <- if (!identical(params$side %||% "auto", "auto") || isTRUE((params$gap %||% 0) > 0)) {
+        directions <- switch(params$side %||% "auto", both = c(1, -1), negative = -1, 1)
+        unlist(lapply(directions, function(s) ggchord_place_mark(glyph, s, params$gap %||% 0)),
+          recursive = FALSE)
+      } else glyph
+      for (block in unique(available$block)) {
+        part <- available[available$block == block, , drop = FALSE]
+        for (mark in marks) {
+          edges <- ggchord_grid_cut_edges(mark$pos, part, observed, available, field)
+          along_dx <- (mark$along %||% numeric(length(mark$normal))) * metric[1L]
+          for (edge in edges) {
+            geometry[[length(geometry) + 1L]] <- data.frame(x = edge + along_dx,
               y = part$y[1L] + mark$normal * metric[2L], group = length(geometry) + 1L,
               seq_id = row$seq_id, row_id = targets[index], source_row = index,
               feature_shape = profile$name, .shape_spec = shape_spec, .shape_part = mark$part,
@@ -320,8 +401,16 @@ ggchord_grid_feature <- function(layer, plot, frame, metric) {
       if (site) {
         marks <- ggchord_anchor_mark(profile, "site", part$x[1L], c(NA_real_, NA_real_),
           widths[[as.character(row$seq_id)]])
-        for (mark in marks)
-          add(mark$pos, center + mark$normal * metric[2L], mark$component, mark$part, size = mark$width)
+        if (!identical(params$side %||% "auto", "auto") || isTRUE((params$gap %||% 0) > 0)) {
+          directions <- switch(params$side %||% "auto", both = c(1, -1), negative = -1, 1)
+          marks <- unlist(lapply(directions, function(s)
+            ggchord_place_mark(marks, s, params$gap %||% 0)), recursive = FALSE)
+        }
+        for (mark in marks) {
+          along_dx <- (mark$along %||% numeric(length(mark$normal))) * metric[1L]
+          add(mark$pos + along_dx, center + mark$normal * metric[2L], mark$component, mark$part,
+            size = mark$width)
+        }
       } else {
         runs <- split(seq_len(nrow(part)), cumsum(c(TRUE, diff(part$x) != 1)))
         for (run in runs) {

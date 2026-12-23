@@ -270,9 +270,6 @@ geom_cuts <- function(mapping = NULL, data = NULL, stat = "identity",
   gap <- ggchord_physical_mm(gap, "gap")
   if (length(gap) != 1L) ggchord_stop("gap must be one physical distance")
   layer$ggchord_params$gap <- gap
-  if ((identical(pair_member, "first") && side == "negative") ||
-      (identical(pair_member, "second") && side == "positive"))
-    ggchord_stop("pair_member conflicts with the selected side")
   layer$ggchord_params$unknown_cut <- ggchord_match_choice(unknown_cut, c("site", "error"), "unknown_cut")
   layer
 }
@@ -533,33 +530,52 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
   source_top <- input$.window_source_cut_top %||% boundary[[1L]]
   source_bottom <- input$.window_source_cut_bottom %||% boundary[[2L]]
   marks <- vector("list", nrow(input))
+  has_pair_col <- "pair_member" %in% names(visual) ||
+    (isTRUE(p$instance_input) && !is.null(input$pair_member))
   for (row in seq_len(nrow(input))) {
-    if (is.na(residue[row])) next
     profile <- by_row[[row]]
     width <- size[row]
     if (profile$name %in% c("block", "tick", "cut")) width <- profile$body_width %||% width
     if (profile$name %in% c("circle", "diamond")) width <- profile$head_width %||% width
     if (is.na(width)) next
     cut <- c(boundary[[1L]][row], boundary[[2L]][row])
+    paths <- layout$pair_paths[[ids[row]]]
     # A crop can hide a documented boundary. Keep the single mark attached
     # to the chosen source strand, and reserve fallback for unknown cuts.
     if (isTRUE(p$event)) {
+      if (!is.null(p$pair_member) && p$pair_member %in% c("first", "second") &&
+          p$side %in% c("positive", "negative")) {
+        natural <- if (!is.null(paths)) paths$side[[p$pair_member]] else
+          if (p$pair_member == "first") 1 else -1
+        requested <- if (p$side == "positive") 1 else -1
+        if (requested != natural) ggchord_stop("pair_member conflicts with the selected side")
+      }
       edge <- c(first = input$.member_first[row], second = input$.member_second[row])
       known <- names(edge)[!is.na(edge)]
       if (length(p$pair_member) && p$pair_member %in% c("first", "second")) known <- intersect(known, p$pair_member)
+      if (!length(known)) {
+        src_first <- (input$.window_source_.member_first %||% input$.member_first)[row]
+        src_second <- (input$.window_source_.member_second %||% input$.member_second)[row]
+        fb <- if (!is.null(input$.cut_fallback_pos)) input$.cut_fallback_pos[row] else NA_real_
+        if (is.na(src_first) && is.na(src_second) && !is.na(fb) && identical(profile$name, "tick")) {
+          glyph <- ggchord_anchor_mark(profile, "site", fb, c(NA_real_, NA_real_), width)
+          marks[[row]] <- glyph
+        }
+        next
+      }
       marks[[row]] <- unlist(lapply(known, function(member) {
         contact <- edge[[member]]
         pair <- rep(NA_real_, 2L)
         pair[match(member, c("first", "second"))] <- contact
-        direction <- switch(p$side, positive = 1, negative = -1, if (member == "first") 1 else -1)
-        paths <- layout$pair_paths[[ids[row]]]
-        if (!is.null(paths)) direction <- paths$side[[member]]
+        natural <- if (!is.null(paths)) paths$side[[member]] else if (member == "first") 1 else -1
+        direction <- switch(p$side, positive = 1, negative = -1, natural)
         inset <- abs(paths$extent[[member]] %||% 0)
         glyph <- ggchord_anchor_mark(profile, "cut", contact, pair, width)
         ggchord_place_mark(glyph, direction, p$gap + inset)
       }), recursive = FALSE)
       next
     }
+    if (is.na(residue[row])) next
     if (at_cut) {
       source_side <- match(TRUE, !is.na(c(source_top[row], source_bottom[row])))
       if (!is.na(source_side) && (all(is.na(cut)) ||
@@ -567,6 +583,42 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
     }
     if (at_cut && p$unknown_cut == "error" && all(is.na(cut)))
       ggchord_stop("geom_site(): no documented cut for source row ", row)
+    if (!at_cut) {
+      if (is.null(paths)) {
+        if (!is.null(p$pair_member) || (has_pair_col && !is.na(input$pair_member[row])))
+          ggchord_stop("geom_site(): pair_member requires layout_pair() on reference '", ids[row], "'")
+      } else {
+        row_member <- if (has_pair_col) as.character(input$pair_member[row]) else NULL
+        if (!is.null(row_member)) {
+          if (is.na(row_member) || !row_member %in% c("first", "second"))
+            ggchord_stop("geom_site(): pair_member must be 'first' or 'second'")
+          members <- if (!is.null(p$pair_member) && p$pair_member != "both" && row_member != p$pair_member)
+            character() else row_member
+        } else {
+          if (is.null(p$pair_member))
+            ggchord_stop("geom_site(): paired reference '", ids[row],
+              "' requires explicit pair_member ('first', 'second', or 'both') or aes(pair_member = ...)")
+          members <- if (p$pair_member == "both") names(paths$offset) else p$pair_member
+        }
+        if (!length(members)) next
+        glyph <- ggchord_anchor_mark(profile, p$annotation_location, residue[row], cut, width)
+        marks[[row]] <- unlist(lapply(members, function(member) {
+          side_sign <- paths$side[[member]]
+          if (!identical(p$side %||% "auto", "auto") && p$side %in% c("positive", "negative"))
+            side_sign <- if (p$side == "positive") 1 else -1
+          if (isTRUE(p$gap > 0) || !identical(p$side %||% "auto", "auto") ||
+              profile$name %in% c("arrow", "lollipop")) {
+            ggchord_place_mark(glyph, side_sign, p$gap + abs(paths$extent[[member]]))
+          } else {
+            lapply(glyph, function(m) {
+              m$normal <- m$normal + paths$offset[[member]]
+              m
+            })
+          }
+        }), recursive = FALSE)
+        next
+      }
+    }
     glyph <- ggchord_anchor_mark(profile, p$annotation_location, residue[row], cut, width)
     marks[[row]] <- if (!at_cut && (!identical(p$side %||% "auto", "auto") || isTRUE(p$gap > 0))) {
       directions <- switch(p$side, both = c(1, -1), negative = -1, 1)
@@ -587,6 +639,10 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
   # The same reference frame serves all contacts, displaced symbols and
   # vertices. Batch them so a circular path is interpolated once per reference.
   contact <- residue
+  if (isTRUE(p$event) && !is.null(input$.cut_fallback_pos)) {
+    fb_rows <- is.na(contact) & !is.na(input$.cut_fallback_pos)
+    contact[fb_rows] <- input$.cut_fallback_pos[fb_rows]
+  }
   if (at_cut) {
     bottom <- !is.na(boundary[[2L]])
     top <- !is.na(boundary[[1L]])

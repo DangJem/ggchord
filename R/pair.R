@@ -72,3 +72,70 @@ ggchord_pair_paths <- function(plot) {
       extent = side * (heights + pair$gap / 2), orientation = pair$orientation)
   }), keys)
 }
+
+ggchord_validate_pair_member_arg <- function(pair_member) {
+  if (is.null(pair_member)) return(NULL)
+  ggchord_match_choice(pair_member, c("first", "second", "both"), "pair_member")
+}
+
+ggchord_apply_pair_member <- function(input, layer, pair_paths) {
+  if (!NROW(input)) return(list(data = input, rows = seq_len(NROW(input))))
+  params <- layer$ggchord_params
+  caller <- paste0("Layer '", layer$ggchord_layer_id %||% params$id %||% params$type, "'")
+  param_member <- ggchord_validate_pair_member_arg(params$pair_member)
+  has_col <- "pair_member" %in% names(layer$ggchord_input_mapping) ||
+    (isTRUE(params$instance_input) && !is.null(input$pair_member))
+  ids <- as.character(input$seq_id)
+  if (is.null(pair_paths) || !length(pair_paths)) {
+    if (!is.null(param_member) || (has_col && any(!is.na(input$pair_member))))
+      ggchord_stop(caller, ": pair_member requires layout_pair()")
+    return(list(data = input, rows = seq_len(nrow(input))))
+  }
+  out_rows <- integer()
+  out_member <- character()
+  out_offset <- numeric()
+  out_side <- numeric()
+  out_extent <- numeric()
+  for (i in seq_len(nrow(input))) {
+    paths <- pair_paths[[ids[i]]]
+    if (is.null(paths)) {
+      if (!is.null(param_member) || (has_col && !is.na(input$pair_member[i])))
+        ggchord_stop(caller, ": pair_member requires layout_pair() on reference '", ids[i], "'")
+      out_rows <- c(out_rows, i)
+      out_member <- c(out_member, NA_character_)
+      out_offset <- c(out_offset, 0)
+      out_side <- c(out_side, 0)
+      out_extent <- c(out_extent, 0)
+      next
+    }
+    if (has_col) {
+      m <- as.character(input$pair_member[i])
+      if (is.na(m) || !m %in% c("first", "second"))
+        ggchord_stop(caller, ": pair_member must be 'first' or 'second'")
+      if (!is.null(param_member) && param_member != "both" && m != param_member) next
+      members <- m
+    } else {
+      if (is.null(param_member))
+        ggchord_stop(caller, ": paired reference '", ids[i],
+          "' requires explicit pair_member ('first', 'second', or 'both') or aes(pair_member = ...)")
+      members <- if (param_member == "both") names(paths$offset) else param_member
+    }
+    for (m in members) {
+      out_rows <- c(out_rows, i)
+      out_member <- c(out_member, m)
+      out_offset <- c(out_offset, paths$offset[[m]])
+      out_side <- c(out_side, paths$side[[m]])
+      out_extent <- c(out_extent, paths$extent[[m]])
+    }
+  }
+  res <- input[out_rows, , drop = FALSE]
+  rownames(res) <- NULL
+  res$.pair_member <- out_member
+  res$.pair_offset_mm <- out_offset
+  res$.pair_side <- out_side
+  res$.pair_extent_mm <- out_extent
+  res$.pair_source_row <- out_rows
+  if (length(out_rows) && any(!is.na(out_member)))
+    res$pair_member <- out_member
+  list(data = res, rows = out_rows)
+}

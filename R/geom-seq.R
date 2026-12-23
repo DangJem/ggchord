@@ -7,7 +7,8 @@ GeomChordSeq <- ggproto(
   required_aes = c("x", "y"),
   default_aes = ggplot2::aes(
     colour = "#3D4348", fill = "grey60", alpha = 1, linewidth = 0.9,
-    linetype = 1, .component = "path"
+    linetype = 1, .component = "path", .marker_width = NA_real_,
+    .marker_fill = NA_character_, .marker_colour = NA_character_
   ),
   extra_params = c("na.rm", "seq_key_style"),
   draw_key = function(data, params, size) {
@@ -38,6 +39,28 @@ GeomChordSeq <- ggproto(
       grobs[[length(grobs) + 1L]] <- ggplot2::GeomPath$draw_panel(
         markers, panel_params, coord, lineend = "butt", arrow = marker_arrow, na.rm = na.rm)
     }
+    marker_pts <- data[data$.component %in% c("marker_point", "marker_diamond"), , drop = FALSE]
+    if (nrow(marker_pts)) {
+      marker_pts$shape <- ifelse(marker_pts$.component == "marker_diamond", 23, 21)
+      if (!is.null(marker_pts$.marker_width))
+        marker_pts$size <- ifelse(is.na(marker_pts$.marker_width), 2.5, marker_pts$.marker_width)
+      if (!is.null(marker_pts$.marker_fill))
+        marker_pts$fill <- ifelse(is.na(marker_pts$.marker_fill), marker_pts$colour, marker_pts$.marker_fill)
+      if (!is.null(marker_pts$.marker_colour))
+        marker_pts$colour <- ifelse(is.na(marker_pts$.marker_colour), marker_pts$colour, marker_pts$.marker_colour)
+      marker_pts$stroke <- marker_pts$linewidth %||% 0.4
+      grobs[[length(grobs) + 1L]] <- ggplot2::GeomPoint$draw_panel(
+        marker_pts, panel_params, coord, na.rm = na.rm)
+    }
+    marker_polys <- data[data$.component == "marker_poly", , drop = FALSE]
+    if (nrow(marker_polys)) {
+      if (!is.null(marker_polys$.marker_fill))
+        marker_polys$fill <- ifelse(is.na(marker_polys$.marker_fill), marker_polys$colour, marker_polys$.marker_fill)
+      if (!is.null(marker_polys$.marker_colour))
+        marker_polys$colour <- ifelse(is.na(marker_polys$.marker_colour), marker_polys$colour, marker_polys$.marker_colour)
+      grobs[[length(grobs) + 1L]] <- ggplot2::GeomPolygon$draw_panel(
+        marker_polys, panel_params, coord)
+    }
     if (nrow(bands)) {
       grobs[[length(grobs) + 1L]] <- ggplot2::GeomPolygon$draw_panel(
         bands, panel_params, coord
@@ -55,7 +78,8 @@ GeomChordSeq <- ggproto(
 ggchord_seq_style_geometry <- function(seq_arcs, params, layout) {
   style <- params$seq_style
   if (identical(style, "none") || !length(seq_arcs)) return(data.frame(x = numeric(), y = numeric(),
-    seq_id = character(), group = character(), .component = character()))
+    seq_id = character(), group = character(), .component = character(),
+    .marker_width = numeric(), .marker_fill = character(), .marker_colour = character()))
   ids <- names(seq_arcs)
   physical <- params$seq_thickness_mm
   thickness <- process_sequence_param(physical, params$geometry_reference_ids %||% ids,
@@ -129,7 +153,13 @@ ggchord_seq_style_geometry <- function(seq_arcs, params, layout) {
       d
     }))
   })
-  ggchord_rbind_fill(pieces)
+  out <- ggchord_rbind_fill(pieces)
+  if (!is.null(out) && nrow(out)) {
+    if (!".marker_width" %in% names(out)) out$.marker_width <- NA_real_
+    if (!".marker_fill" %in% names(out)) out$.marker_fill <- NA_character_
+    if (!".marker_colour" %in% names(out)) out$.marker_colour <- NA_character_
+  }
+  out
 }
 
 # Both the axis and automatic track placement use the visible extent of the
@@ -246,7 +276,9 @@ geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = 
   ggchord_check_geom_params(dots, GeomChordSeq, "geom_seq()")
   layer <- ggplot2::layer(
     data = data.frame(x = numeric(), y = numeric(), group = character()),
-    mapping = aes(x = x, y = y, group = group, .component = I(.component)),
+    mapping = aes(x = x, y = y, group = group, .component = I(.component),
+      .marker_width = I(.marker_width), .marker_fill = I(.marker_fill),
+      .marker_colour = I(.marker_colour)),
     stat = "identity", geom = GeomChordSeq, position = position,
     show.legend = show.legend, inherit.aes = inherit.aes, check.param = FALSE,
     params = c(list(na.rm = na.rm, seq_key_style = geometry), dots)
@@ -327,6 +359,9 @@ ggchord_sequence_markers <- function(body, arc, id, params, layout) {
     if (1 %in% at) ggchord_stop("Marker overlaps the terminal arrow")
     at <- c(at, 1)
     sign <- c(sign, 1)
+    kinds <- c(rep(spec$marker_shape, length(at) - 1L), "arrow")
+  } else {
+    kinds <- rep(if (independent) spec$marker_shape else "arrow", length(at))
   }
   refs <- layout$data$seq_data
   index <- match(id, refs$seq_id)
@@ -335,22 +370,121 @@ ggchord_sequence_markers <- function(body, arc, id, params, layout) {
     at <- (at * source$length[index] - source$origin[index] + 1) / refs$length[index]
   }
   visible <- which(at >= 0 & at <= 1)
-  if (!length(visible)) return(body)
+  if (!length(visible)) {
+    body$.marker_width <- NA_real_
+    body$.marker_fill <- NA_character_
+    body$.marker_colour <- NA_character_
+    return(body)
+  }
   interpolate <- function(t) {
     k <- 1 + pmin(1, pmax(0, t)) * (n - 1)
     j <- pmin(n - 1L, floor(k))
     c(arc$x[j], arc$y[j]) * (1 - k + j) + c(arc$x[j+1L], arc$y[j+1L]) * (k - j)
   }
+  m_width <- spec$marker_width %||% 2.5
+  m_length <- spec$marker_length %||% m_width
+  m_fill <- if (!is.null(spec$marker_fill)) spec$marker_fill else NA_character_
+  m_col <- if (!is.null(spec$marker_colour)) spec$marker_colour else NA_character_
+  mode <- spec$marker_mode %||% "auto"
+  if (mode == "auto") mode <- "overlay"
+  metric <- ggchord_units_per_mm(params$normal_axis)
+  # Integrated mode gaps the path body around non-terminal markers.
+  if (identical(mode, "integrated") && any(body$.component == "path")) {
+    cuts <- sort(at[visible[kinds[visible] != "arrow"]])
+    if (length(cuts)) {
+      seg_lens <- sqrt(diff(arc$x)^2 + diff(arc$y)^2)
+      total_len <- sum(seg_lens)
+      half_t <- if (total_len > 1e-12) (m_length * metric / 2) / total_len else 0
+      if (half_t > 0) {
+        # Compute remaining [a, b] intervals in [0, 1] after removing [ct - half_t, ct + half_t]
+        starts <- numeric(); ends <- numeric()
+        cur <- 0
+        for (ct in cuts) {
+          lo <- max(0, ct - half_t); hi <- min(1, ct + half_t)
+          if (lo > cur + 1e-9) { starts <- c(starts, cur); ends <- c(ends, lo) }
+          cur <- max(cur, hi)
+        }
+        if (1 > cur + 1e-9) { starts <- c(starts, cur); ends <- c(ends, 1) }
+        split_body <- lapply(split(seq_len(nrow(body)), body$group), function(rows) {
+          seg <- body[rows, , drop = FALSE]
+          if (!identical(seg$.component[1L], "path") || nrow(seg) < 2L) return(seg)
+          s_lens <- c(0, cumsum(sqrt(diff(seg$x)^2 + diff(seg$y)^2)))
+          s_tot <- tail(s_lens, 1L)
+          if (s_tot <= 1e-12) return(seg)
+          ts <- s_lens / s_tot
+          interp_seg <- function(t_val) {
+            idx <- max(1L, min(length(ts) - 1L, findInterval(t_val, ts)))
+            dt <- ts[idx + 1L] - ts[idx]
+            w <- if (dt > 1e-12) (t_val - ts[idx]) / dt else 0
+            c(seg$x[idx] + w * (seg$x[idx + 1L] - seg$x[idx]),
+              seg$y[idx] + w * (seg$y[idx + 1L] - seg$y[idx]))
+          }
+          out_segs <- lapply(seq_along(starts), function(ri) {
+            a <- starts[ri]; b <- ends[ri]
+            inside <- which(ts > a + 1e-9 & ts < b - 1e-9)
+            pa <- interp_seg(a); pb <- interp_seg(b)
+            xs <- c(pa[1L], seg$x[inside], pb[1L])
+            ys <- c(pa[2L], seg$y[inside], pb[2L])
+            sub <- seg[rep(1L, length(xs)), , drop = FALSE]
+            sub$x <- xs; sub$y <- ys
+            sub$group <- paste(seg$group[1L], "seg", ri, sep = "\r")
+            sub
+          })
+          if (length(out_segs)) do.call(rbind, out_segs) else seg[FALSE, , drop = FALSE]
+        })
+        body <- do.call(rbind, split_body)
+      }
+    }
+  }
+  body$.marker_width <- NA_real_
+  body$.marker_fill <- NA_character_
+  body$.marker_colour <- NA_character_
   pieces <- lapply(visible, function(i) {
     tip <- interpolate(at[i])
     h <- min(.001, 1 / (n - 1))
     vector <- interpolate(at[i] + h) - interpolate(at[i] - h)
+    vlen <- sqrt(sum(vector^2))
+    unit_t <- if (vlen > 1e-12) vector / vlen else c(1, 0)
+    unit_n <- c(-unit_t[2], unit_t[1])
+    k <- kinds[i]
+    if (k %in% c("circle", "diamond")) {
+      mark <- arc[1L, , drop = FALSE]
+      mark$x <- tip[1]
+      mark$y <- tip[2]
+      mark$group <- paste(id, "marker", i, sep = "\r")
+      mark$.component <- if (k == "diamond") "marker_diamond" else "marker_point"
+      mark$.marker_width <- m_width
+      mark$.marker_fill <- m_fill
+      mark$.marker_colour <- m_col
+      return(mark)
+    }
+    if (k == "triangle" && (!is.null(spec$marker_width) || !is.null(spec$marker_length) ||
+        !is.null(spec$marker_fill) || !is.null(spec$marker_colour))) {
+      len_u <- m_length * metric
+      wid_u <- m_width * metric / 2
+      dir_t <- sign[i] * unit_t
+      p1 <- tip + dir_t * (len_u / 2)
+      p2 <- tip - dir_t * (len_u / 2) + unit_n * wid_u
+      p3 <- tip - dir_t * (len_u / 2) - unit_n * wid_u
+      mark <- arc[c(1L, 1L, 1L), , drop = FALSE]
+      mark$x <- c(p1[1], p2[1], p3[1])
+      mark$y <- c(p1[2], p2[2], p3[2])
+      mark$group <- paste(id, "marker", i, sep = "\r")
+      mark$.component <- "marker_poly"
+      mark$.marker_width <- m_width
+      mark$.marker_fill <- m_fill
+      mark$.marker_colour <- m_col
+      return(mark)
+    }
     mark <- arc[c(1, 1), , drop = FALSE]
     mark$x <- tip[1] - c(sign[i] * vector[1], 0)
     mark$y <- tip[2] - c(sign[i] * vector[2], 0)
     mark$group <- paste(id, "marker", i, sep = "\r")
     mark$.component <- "marker"
+    mark$.marker_width <- NA_real_
+    mark$.marker_fill <- NA_character_
+    mark$.marker_colour <- NA_character_
     mark
   })
-  do.call(rbind, c(list(body), pieces))
+  ggchord_rbind_fill(c(list(body), pieces))
 }

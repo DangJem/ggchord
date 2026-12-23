@@ -127,10 +127,27 @@ ggchord_event_addresses <- function(data, mapping, reference, params) {
     }
   }
   unknown <- is.na(first) & is.na(second)
+  prepared <- identical(attr(data, "ggchord_annotation_location", exact = TRUE), "cut") ||
+    isTRUE(attr(data, "ggchord_data_report", exact = TRUE)$operation %in%
+      c("find_restriction_sites", "as_ggchord_restriction_sites", "filter_restriction_sites"))
+  fallback <- rep(NA_real_, nrow(data))
+  if (prepared && "pos" %in% names(data) && is.numeric(data$pos)) {
+    limit <- reference$length[match(data$seq_id, reference$seq_id)]
+    valid_recog <- unknown & is.finite(data$pos) & data$pos == trunc(data$pos) &
+      data$pos >= 1 & data$pos <= limit
+    fallback[valid_recog] <- ggchord_cell_edge(data$pos[valid_recog], "center")
+  }
+  data$.cut_fallback_pos <- fallback
   if (any(unknown)) {
     if (identical(params$unknown_cut, "error")) ggchord_stop("geom_cuts(): unknown event address")
-    warning("geom_cuts(): no known member or declared recognition point for ",
-      sum(unknown), " record(s)", call. = FALSE)
+    with_recog <- unknown & !is.na(fallback)
+    without_recog <- unknown & is.na(fallback)
+    if (any(with_recog))
+      warning("geom_cuts(): falling back to prepared recognition site for ",
+        sum(with_recog), " unknown cut record(s) (tick only)", call. = FALSE)
+    if (any(without_recog))
+      warning("geom_cuts(): no known member or declared recognition point for ",
+        sum(without_recog), " record(s)", call. = FALSE)
   }
   data$.member_first_status <- if (!interval && !long && !"boundary" %in% keys)
     rep("undeclared", nrow(data)) else ifelse(is.na(first), "unknown", "known")

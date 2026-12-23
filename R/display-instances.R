@@ -120,7 +120,14 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
       if (!is.null(input$.member_first)) {
         visible <- function(edge) !is.na(edge) & edge >= instances$window_start[at] - 1 &
           edge <= instances$window_end[at]
-        at <- at[visible(input$.member_first[i]) | visible(input$.member_second[i])]
+        has_member <- !is.na(input$.member_first[i]) || !is.na(input$.member_second[i])
+        if (has_member) {
+          at <- at[visible(input$.member_first[i]) | visible(input$.member_second[i])]
+        } else if (!is.null(input$.cut_fallback_pos)) {
+          at <- at[visible(input$.cut_fallback_pos[i])]
+        } else {
+          at <- integer()
+        }
       } else if (!is.null(low)) at <- at[is.finite(low) & is.finite(high) &
         high >= instances$window_start[at] - as.integer(!is.null(label_boundary)) &
         low <= instances$window_end[at]]
@@ -144,6 +151,12 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
         visible <- edge >= from - 1 & edge <= to
         out[[key]] <- ifelse(visible, edge - from + 1, NA_real_)
         out[[paste0(key, "_status")]][!is.na(edge) & !visible] <- "clipped"
+      }
+      if (!is.null(out$.cut_fallback_pos)) {
+        fb <- out$.cut_fallback_pos
+        out$.window_source_.cut_fallback_pos <- fb
+        visible_fb <- !is.na(fb) & fb >= from - 1 & fb <= to
+        out$.cut_fallback_pos <- ifelse(visible_fb, fb - from + 1, NA_real_)
       }
       for (key in intersect(c(".event_start", ".event_end"), names(out)))
         out[[key]] <- out[[key]] - from + 1

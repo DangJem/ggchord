@@ -848,9 +848,11 @@ ggchord_body_allocate_reference <- function(units, ref, edge, central, tracks,
     strategy <- unit$strategy
     s <- unit$settings
     unit$lane <- NA_integer_
-    unit$center <- 0
+    pair_off <- if (!is.null(unit$data$.pair_offset_mm)) unit$data$.pair_offset_mm[1L] else 0
+    if (is.na(pair_off)) pair_off <- 0
+    unit$center <- pair_off
     unit$region <- if (strategy == "identity") "backbone" else "unconstrained"
-    if (strategy == "feature_offset") unit$center <- if (is.na(unit$shift)) s$offset else unit$shift
+    if (strategy == "feature_offset") unit$center <- pair_off + if (is.na(unit$shift)) s$offset else unit$shift
     if (strategy %in% c("reading_frames", "feature_manual_lanes")) {
       by_layer <- units[fixed][vapply(units[fixed], function(x) x$layer == unit$layer, logical(1))]
       width <- max(vapply(by_layer, `[[`, numeric(1), "half"))
@@ -979,6 +981,10 @@ ggchord_prepare_body_positions <- function(plot, cache) {
         paste(utils::capture.output(dput(list(settings, position$physical))), collapse = "")
       }
       unit$partition <- ggchord_body_partition(unit, strategy, s)
+      if (!is.null(unit$data$.pair_side) && !is.na(unit$data$.pair_side[1L]) &&
+          unit$data$.pair_side[1L] != 0 && strategy != "feature_by_category") {
+        unit$partition <- if (unit$data$.pair_side[1L] > 0) "positive" else "negative"
+      }
       explicit_scope <- s$collision_scope
       unit$scope <- if (!is.null(explicit_scope)) paste0("explicit:", explicit_scope) else
         if (policy$scenario == "plasmid" && strategy %in% c("plasmid_inside", "plasmid_outside")) {
@@ -1274,6 +1280,10 @@ ggchord_resolve_body_positions <- function(plot, prepared, domains) {
         unname(c((min(row$inner, axis_floor[[key]]) - row$center) / metric,
           (row$outer - row$center) / metric))
       } else unname(c(-backbone_edge$negative[[key]], backbone_edge$positive[[key]]))
+      pair <- frame$pair_paths[[key]]
+      if (!is.null(pair)) {
+        edge <- c(min(edge[1L], min(pair$extent)), max(edge[2L], max(pair$extent)))
+      }
       tracks <- ggchord_body_track_bounds(plot, key, frame, metric, central$radius_mm)
       list(ref = ref, edge = edge, tracks = tracks)
     })
@@ -1281,7 +1291,8 @@ ggchord_resolve_body_positions <- function(plot, prepared, domains) {
     units <- ggchord_allocate_shared_bodies(plot, prepared, contexts, backbone_edge, domains)
   } else {
     units <- lapply(units, function(unit) {
-      unit$center <- 0
+      pair_off <- if (!is.null(unit$data$.pair_offset_mm)) unit$data$.pair_offset_mm[1L] else 0
+      unit$center <- if (is.na(pair_off)) 0 else pair_off
       unit$lane <- NA_integer_
       unit$region <- "backbone"
       unit

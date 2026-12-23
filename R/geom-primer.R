@@ -49,7 +49,7 @@ geom_primer <- function(mapping = NULL, data = NULL, stat = "identity",
     stat, position, list(...), na.rm, show.legend, inherit.aes, id,
     feature_role = "primer")
   layer$ggchord_params$location_type <- location_type
-  layer$ggchord_params$pair_member <- pair_member
+  layer$ggchord_params$pair_member <- ggchord_validate_pair_member_arg(pair_member)
   layer$ggchord_params$space <- ggchord_match_choice(coord_space, c("auto", "source", "column"), "coord_space")
   layer
 }

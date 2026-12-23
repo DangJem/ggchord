@@ -52,7 +52,7 @@ geom_seq_region <- function(mapping = NULL, data = NULL, stat = "identity",
     stat, position, c(list(alpha = alpha), list(...)), na.rm, show.legend, inherit.aes, id,
     feature_role = "region")
   layer$ggchord_params$location_type <- location_type
-  layer$ggchord_params$pair_member <- pair_member
+  layer$ggchord_params$pair_member <- ggchord_validate_pair_member_arg(pair_member)
   layer$ggchord_params$style_defaults["alpha"] <- missing(alpha)
   layer
 }

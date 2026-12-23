@@ -67,7 +67,7 @@ geom_gene <- function(mapping = NULL, data = NULL, stat = "identity", position =
     feature_role = "gene")
   layer$ggchord_params$location_type <- location_type
   layer$ggchord_params$space <- ggchord_match_choice(coord_space, c("auto", "source", "column"), "coord_space")
-  layer$ggchord_params$pair_member <- pair_member
+  layer$ggchord_params$pair_member <- ggchord_validate_pair_member_arg(pair_member)
   layer
 }
 
