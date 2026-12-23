@@ -75,7 +75,7 @@ genes <- data.frame(
 )
 
 primers <- transform(genes, label = paste0("primer_", feature_id))
-ggchord(seqs) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_primer(data = primers, id = "primers") +
   geom_primer_label(aes(label = label), anchor_layer = "primers") +
   coord_collinear(fit = "labels")

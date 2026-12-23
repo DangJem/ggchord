@@ -82,10 +82,11 @@ ggchord_feature_cut_ends <- function(row) {
 
 ggchord_feature_intervals <- function(start, end, length, strand,
                                       circular = FALSE, continuous = FALSE,
-                                      full_cells = FALSE) {
+                                      full_cells = FALSE, row = NULL) {
   # Interval layers include both terminal cells; centre-only callers may
   # still request the interval between the two residue centres.
   span <- function(lo, hi) {
+    if (!is.null(row$.edge_start)) return(c(max(lo - 1, row$.edge_start), min(hi, row$.edge_end)))
     if (full_cells) c(lo - 1, hi) else ggchord_residue_center(c(lo, hi))
   }
   if (isTRUE(circular) && start > end) {

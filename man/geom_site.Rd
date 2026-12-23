@@ -7,11 +7,16 @@
 geom_site(
   mapping = NULL,
   data = NULL,
-  shape = "tick",
-  size = 2,
   stat = "identity",
   position = ggplot2::waiver(),
   ...,
+  location_type = NULL,
+  coord_space = "auto",
+  shape = "tick",
+  size = 2,
+  side = "auto",
+  gap = 0,
+  pair_member = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -23,17 +28,26 @@ geom_site(
 
 \item{data}{Observation table or a data function. For ggchord layers, provide the required data-role columns.}
 
-\item{shape}{Preset name or \code{\link[=shape_feature]{shape_feature()}} specification. A fixed shape takes priority over its mapping.}
-
-\item{size}{Fixed symbol size in millimetres. To map size to data, use
-\code{aes(size = ...)} with a shared or \code{\link[=scale_for]{scale_for()}} size scale.}
-
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
 \item{position}{Optional \code{\link[=position_feature_offset]{position_feature_offset()}} or \code{\link[=position_site_spread]{position_site_spread()}}.
 Identity positions keep the symbol at its recorded residue.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
+
+\item{location_type}{Source cell position, one of \code{"start"}, \code{"center"} or
+\code{"end"}. Intervals can specify two values. Leave unset for true boundaries.}
+
+\item{coord_space}{Interpret coordinates in source or alignment column space.}
+
+\item{shape}{Preset name or \code{\link[=shape_feature]{shape_feature()}} specification. A fixed shape takes priority over its mapping.}
+
+\item{size}{Fixed symbol size in millimetres. To map size to data, use
+\code{aes(size = ...)} with a shared or \code{\link[=scale_for]{scale_for()}} size scale.}
+
+\item{side, gap}{Side and physical separation of the marker.}
+
+\item{pair_member}{Select a displayed member of a paired sequence.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -79,7 +93,7 @@ position_sites <- data.frame(
 )
 site_comparison <- ggchord(site_reference) +
   geom_seq(geometry = "line", colour = "#89979A", show.legend = FALSE) +
-  geom_site(aes(shape = kind), data = position_sites, id = "position_marks", size = 3,
+  geom_site(aes(seq_id, pos, shape = kind), data = position_sites, id = "position_marks", size = 3,
     colour = "#24474A") +
   geom_site_label(aes(label = label), anchor_layer = "position_marks",
     label_layout = layout_label_fixed(orientation = "horizontal", offset = 13),

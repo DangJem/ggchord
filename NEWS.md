@@ -1,5 +1,10 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Draw known event members with `geom_cuts()` and true edges with
+  `geom_site(aes(seq_id, boundary = edge))`. Cell-based sites and genes
+  accept `location_type` without changing the original source coordinates.
+  Indexed preparation results expose `record_key` and a separate evidence
+  table through `data_report(x)$metadata$evidence`.
 - Map source roles explicitly. Local `ggchord::aes()` accepts a positional
   prefix, including six endpoints for ribbons. Named mappings work with
   either package. A sequence layer can register references independently

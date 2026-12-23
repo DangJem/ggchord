@@ -4,7 +4,7 @@
 \alias{as_ggchord_feature}
 \title{Adapt sequence annotations}
 \usage{
-as_ggchord_feature(x, columns = NULL, seq_unit = NULL, location = "auto")
+as_ggchord_feature(x, columns = NULL, seq_unit = NULL, location_type = NULL)
 }
 \arguments{
 \item{x}{A data frame or \code{GRanges} object.}
@@ -15,8 +15,9 @@ as_ggchord_feature(x, columns = NULL, seq_unit = NULL, location = "auto")
 existing declaration must agree. Undeclared observation units can be
 resolved against a reference later.}
 
-\item{location}{\code{"auto"}, \code{"interval"}, \code{"site"}, or \code{"cut"}. Automatic
-detection uses the coordinate fields or a single declared \code{location_kind}.}
+\item{location_type}{Optional source cell position, \code{"start"}, \code{"center"} or
+\code{"end"}. Supply two values to declare interval endpoints independently.
+The declaration does not change source cell numbers.}
 }
 \value{
 A feature data frame with \code{seq_id}, \code{location_kind}, the location's
@@ -42,7 +43,8 @@ seqs <- data.frame(
 raw <- data.frame(chrom = "A", begin = 100, finish = 240, direction = "+")
 features <- as_ggchord_feature(raw, columns = c(
   seq_id = "chrom", start = "begin", end = "finish", strand = "direction"))
-ggchord(seqs) + geom_feature(data = features)
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_feature(aes(seq_id, start, end), data = features)
 
-as_ggchord_feature(data.frame(seq_id = "A", pos = 120), location = "site")
+as_ggchord_feature(data.frame(seq_id = "A", pos = 120), location_type = "center")
 }

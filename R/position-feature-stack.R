@@ -299,7 +299,7 @@ ggchord_body_native_contours <- function(unit, center, ref) {
     shape <- as.character(gene$.feature_shape %||% "arrow")
     width <- gene$.feature_width
     pieces <- ggchord_feature_intervals(gene$start, gene$end, lens[id], strand,
-      circular = circular, continuous = continuous, full_cells = isTRUE(gene$.feature_full_cells))
+      circular = circular, continuous = continuous, full_cells = isTRUE(gene$.feature_full_cells), row = gene)
     cut <- ggchord_feature_cut_ends(gene)
     for (j in seq_along(pieces)) {
       piece <- pieces[[j]]

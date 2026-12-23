@@ -118,7 +118,7 @@ ggchord_collinear_gene_geometry <- function(p, layout) {
       add_part(cbind(rep(x, 2L), center + c(-half, half)), "point")
       next
     }
-    pieces <- ggchord_feature_intervals(row$start, row$end, ref$lens[id], strand, full_cells = full_cells)
+    pieces <- ggchord_feature_intervals(row$start, row$end, ref$lens[id], strand, full_cells = full_cells, row = row)
     for (piece in pieces) {
       x <- ggchord_collinear_x(c(piece$start, piece$end), id, ref)
       parts <- ggchord_collinear_feature_parts(

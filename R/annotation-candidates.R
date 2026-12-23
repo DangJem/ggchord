@@ -124,6 +124,10 @@ ggchord_label_center_resources <- function(plot, layout) {
 }
 
 ggchord_site_label_boundary <- function(data, lengths = NULL) {
+  if (!is.null(data$.site_edge)) {
+    if (anyNA(data$.site_edge)) ggchord_stop("A cut label requires a known member")
+    return(data$.site_edge)
+  }
   ends <- lapply(ggchord_annotation_cut_columns, function(field) {
     value <- data[[field]] %||% rep(NA_real_, nrow(data))
     if (!ggchord_interbase_numeric(value) || any(ggchord_invalid_interbase(value)) ||
@@ -168,9 +172,9 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     pos <- switch(anchor, start = rep(0, nrow(input)), end = lens, lens / 2)
   } else if (kind == "site") {
     location <- p$anchor_location %||% ggchord_annotation_location(source, caller = "Site label")
-    cut_anchor <- identical(location, "cut")
+    cut_anchor <- identical(location, "cut") || !is.null(source$.site_edge)
     if (cut_anchor) {
-      if (identical(layout$seq_unit, "aa")) ggchord_stop("Site label: cleavage boundaries require bp coordinates")
+      if (location == "cut" && identical(layout$seq_unit, "aa")) ggchord_stop("Site label: cleavage boundaries require bp coordinates")
       pos <- ggchord_site_label_boundary(source, lens)
     } else {
       ggchord_require_columns(source, c("seq_id", "pos"), "Site label")
@@ -201,7 +205,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   }
   minimum <- if (kind == "sequence" || (kind == "site" && isTRUE(cut_anchor))) 0 else 1
   if (!is.numeric(pos) || any(!is.finite(pos) | pos < minimum | pos > lens) ||
-      (kind == "site" && any(pos != trunc(pos))))
+      (kind == "site" && !cut_anchor && any(pos != trunc(pos))))
     ggchord_stop("Label anchor positions are outside their reference")
   if (kind != "sequence" && is.null(input$label))
     ggchord_stop("Provide a label column or map aes(label = ...)")

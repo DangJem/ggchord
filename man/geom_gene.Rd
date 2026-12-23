@@ -7,11 +7,14 @@
 geom_gene(
   mapping = NULL,
   data = NULL,
-  shape = "arrow_flush",
-  thickness = 2,
   stat = "identity",
   position = ggplot2::waiver(),
   ...,
+  pair_member = NULL,
+  location_type = NULL,
+  coord_space = "auto",
+  shape = "arrow_flush",
+  thickness = 2,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -23,12 +26,6 @@ geom_gene(
 
 \item{data}{Observation table or a data function. For ggchord layers, provide the required data-role columns.}
 
-\item{shape}{Preset name or \code{\link[=shape_feature]{shape_feature()}} specification. A fixed shape takes priority over its mapping.}
-
-\item{thickness}{Interval thickness in mm or absolute grid units. Named values select
-references or biological strands, e.g. \code{c("+" = 2, "-" = 5)}. A missing
-strand uses 2 mm.}
-
 \item{stat}{A compatible ggplot2 Stat or its name. See \code{\link[=geom_feature]{geom_feature()}} for
 source grouping and reuse during rendering.}
 
@@ -37,6 +34,19 @@ avoid overlaps on their biological strand side, or occupy the inside in
 the plasmid scenario.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
+
+\item{pair_member}{Select a displayed member of a paired sequence.}
+
+\item{location_type}{Source cell position, one of \code{"start"}, \code{"center"} or
+\code{"end"}. Intervals can specify two values. Leave unset for true boundaries.}
+
+\item{coord_space}{Interpret coordinates in source or alignment column space.}
+
+\item{shape}{Preset name or \code{\link[=shape_feature]{shape_feature()}} specification. A fixed shape takes priority over its mapping.}
+
+\item{thickness}{Interval thickness in mm or absolute grid units. Named values select
+references or biological strands, e.g. \code{c("+" = 2, "-" = 5)}. A missing
+strand uses 2 mm.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -79,9 +89,10 @@ genes <- data.frame(
 
 gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
 
-ggchord(seqs) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_gene(aes(fill = type), data = genes, id = "genes") +
+  geom_gene(aes(seq_id, start, end, strand, fill = type), data = genes,
+    id = "genes", location_type = c("start", "end")) +
   scale_fill_manual(values = gene_colours) +
   coord_collinear(fit = "labels")
 }

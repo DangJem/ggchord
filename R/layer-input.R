@@ -546,7 +546,32 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   location <- lyr$ggchord_params$annotation_location
   strict_location <- !is.null(location)
   strict_point <- strict_location && location %in% c("site", "cut")
-  if (strict_location) ggchord_annotation_location(data, location, ggchord_layer_input_context(lyr))
+  if (isTRUE(lyr$ggchord_params$event)) {
+    strict_point <- FALSE
+    if (is.null(data$.member_first)) data <- ggchord_event_addresses(data, mapping,
+      lyr$ggchord_params$reference, lyr$ggchord_params)
+  } else if (strict_location) {
+    fields <- intersect(c("seq_id", "pos", "boundary", "start", "end", "cut_top", "cut_bottom"), names(mapping))
+    ggchord_annotation_location(data[fields], location, ggchord_layer_input_context(lyr))
+    if (location == "site" && "boundary" %in% fields) {
+      if ("pos" %in% fields || !is.null(lyr$ggchord_params$location_type))
+        ggchord_stop("geom_site(): boundary excludes pos and location_type")
+      strict_point <- FALSE
+    }
+    if (location %in% c("site", "interval") && !is.null(lyr$ggchord_params$reference)) {
+      declared <- attr(input, "ggchord_location_type", exact = TRUE)
+      explicit <- lyr$ggchord_params$location_type
+      if (!is.null(declared) && !is.null(explicit) &&
+          !identical(declared, ggchord_location_type(explicit, location == "interval")))
+        ggchord_stop("Layer location_type conflicts with the prepared source declaration")
+      address <- ggchord_address(data[fields], lyr$ggchord_params$reference,
+        explicit %||% declared, area = location == "interval")
+      if (location == "site") data$.site_edge <- address$left else {
+        data$.edge_start <- address$left
+        data$.edge_end <- address$right
+      }
+    }
+  }
   if (strict_point) data <- ggchord_validate_layer_point(data, location,
     lyr$ggchord_params$reference, ggchord_layer_input_context(lyr))
   reference_ids <- lyr$ggchord_params$reference_ids

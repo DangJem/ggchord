@@ -79,6 +79,7 @@ ggchord_is_data_collection <- function(x) {
 
 ggchord_attach_data_report <- function(x, operation, inputs = NULL, lineage = NULL,
                                        issues = NULL, changes = NULL, metadata = NULL) {
+  x <- ggchord_record_table(x, operation)
   attr(x, "ggchord_data_report") <- list(operation = operation, inputs = inputs,
     lineage = lineage, issues = issues, changes = changes, metadata = metadata)
   x
@@ -86,6 +87,9 @@ ggchord_attach_data_report <- function(x, operation, inputs = NULL, lineage = NU
 
 #' Read the provenance and changes of a data operation
 #'
+#' @details Prepared records carry a stable `record_key`. For indexed tables,
+#'   `metadata$evidence` returns source records in the current table order.
+#'   Export this table separately when saving observations as CSV.
 #' @param x A ggchord data table or collection.
 #' @param sections Named report sections to select. NULL returns all sections.
 #' @return A report with section-level availability, operation, inputs,
@@ -170,6 +174,14 @@ data_report <- function(x, sections = NULL) {
     identity <- ggchord_annotation_identity(x, location, caller = "data_report()")
     if (need_lineage) result$lineage <- ggchord_annotation_lineage(x, identity)
     if (need_segments) result$metadata$segments <- ggchord_annotation_segment_index(x, identity)
+  }
+  if (is.data.frame(x) && !is.null(x[["record_key"]])) {
+    if ("metadata" %in% requested) result$metadata$evidence <- ggchord_evidence_rows(x)
+    if ("lineage" %in% requested) {
+      if (is.null(result$lineage)) result$lineage <- data.frame(record_key = x$record_key)
+      if (is.data.frame(result$lineage) && nrow(result$lineage) == nrow(x))
+        result$lineage$record_key <- x$record_key
+    }
   }
   available <- vapply(setNames(requested, requested), function(section) {
     if (is.null(result[[section]])) "unavailable" else "available"

@@ -74,7 +74,7 @@ genes <- data.frame(
   type = c("CDS", "tRNA", "CDS")
 )
 
-ggchord(seqs) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_gene(data = genes, id = "genes") +
   geom_gene_label(aes(label = label), anchor_layer = "genes") +
   coord_collinear(fit = "labels")

@@ -66,7 +66,7 @@ ggchord_format_import <- function(out, paths, format, rows_per_file,
     out$.source_row <- seq_len(nrow(out))
   }
   attr(out, "ggchord_import") <- metadata
-  out
+  ggchord_record_table(out, format)
 }
 
 ggchord_canonical_read_links <- function(parts, caller, directional_order = FALSE) {

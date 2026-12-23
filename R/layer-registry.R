@@ -107,7 +107,8 @@ ggchord_register_layers <- function(plot) {
       local[intersect(names(local), fixed)] <- NULL
       required <- switch(copy$ggchord_type,
         gene_poly = c("seq_id", "start", "end"),
-        restriction_site = c("seq_id", "pos"),
+        restriction_site = if (isTRUE(copy$ggchord_params$event)) "seq_id" else
+          c("seq_id", if ("boundary" %in% names(local)) "boundary" else "pos"),
         domain_label = "label", link = ggchord_slots$geom_link_line,
         ribbon = ggchord_slots$geom_link_ribbon,
         alignment = if (copy$ggchord_params$dotplot_mark == "point")

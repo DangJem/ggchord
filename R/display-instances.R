@@ -101,6 +101,7 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
   if (is.null(input)) return(list(data = NULL, rows = integer()))
   ggchord_require_columns(input, "seq_id", "display instances")
   point <- isTRUE(location %in% c("site", "cut"))
+  if (point && !is.null(input$.site_edge)) label_boundary <- input$.site_edge
   interval <- !point && all(c("start", "end") %in% names(input))
   rows <- integer(); targets <- integer()
   for (i in seq_len(nrow(input))) {
@@ -116,7 +117,11 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
       low <- if (!is.null(label_boundary)) label_boundary[i] else if (interval) input$start[i]
         else input$pos[i] %||% input$x[i]
       high <- if (interval) input$end[i] else low
-      if (!is.null(low)) at <- at[is.finite(low) & is.finite(high) &
+      if (!is.null(input$.member_first)) {
+        visible <- function(edge) !is.na(edge) & edge >= instances$window_start[at] - 1 &
+          edge <= instances$window_end[at]
+        at <- at[visible(input$.member_first[i]) | visible(input$.member_second[i])]
+      } else if (!is.null(low)) at <- at[is.finite(low) & is.finite(high) &
         high >= instances$window_start[at] - as.integer(!is.null(label_boundary)) &
         low <= instances$window_end[at]]
     }
@@ -128,6 +133,20 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
   if ("window_start" %in% names(instances)) {
     from <- instances$window_start[targets]
     to <- instances$window_end[targets]
+    for (key in intersect(c(".site_edge", ".edge_start", ".edge_end"), names(out))) {
+      out[[paste0(".window_source_", key)]] <- out[[key]]
+      out[[key]] <- pmax(from - 1, pmin(to, out[[key]])) - from + 1
+    }
+    if (!is.null(out$.member_first)) {
+      for (key in c(".member_first", ".member_second")) {
+        edge <- out[[key]]
+        out[[paste0(".window_source_", key)]] <- edge
+        visible <- edge >= from - 1 & edge <= to
+        out[[key]] <- ifelse(visible, edge - from + 1, NA_real_)
+        out[[paste0(key, "_status")]][!is.na(edge) & !visible] <- "clipped"
+      }
+      out$.site_edge <- ifelse(is.na(out$.member_first), out$.member_second, out$.member_first)
+    }
     fields <- c("pos", "x", "xmin", "xmax", "cut_top", "cut_bottom",
       "recognition_start", "recognition_end")
     if (!point) fields <- c("start", "end", fields)
@@ -355,6 +374,7 @@ ggchord_resolve_reference <- function(plot) {
     "ggchord(): supply a complete reference in ggchord(data = ...) or geom_seq(data = ...)")
   reference <- reference[order(reference$seq_id, method = "radix"), , drop = FALSE]
   rownames(reference) <- NULL
+  plot$ggchord$reference_table <- reference
   plot$ggchord$data$seq_data <- reference
   plot$ggchord$complete_reference_ids <- reference$seq_id
   plot$ggchord$reference_resolved <- TRUE
@@ -372,7 +392,12 @@ ggchord_prepare_instances <- function(plot, seqs) {
   order <- arrangement$order %||% seqs$seq_id
   configured <- any(vapply(plot$layers, function(l) !is.null(l$ggchord_params$between), logical(1)))
   mirrored <- isTRUE(plot$coordinates$ggchord_sankey)
-  if (is.null(windows) && !mirrored && !configured) return(plot)
+  if (is.null(windows) && !mirrored && !configured) {
+    plot$ggchord$instance_table <- data.frame(instance_id = order, seq_id = order,
+      declared_order = seq_along(order), window_start = 1,
+      window_end = seqs$length[match(order, seqs$seq_id)])
+    return(plot)
+  }
   refs <- windows$seq_id %||% order
   ids <- windows$instance_id %||% order
   if (mirrored) {
@@ -564,6 +589,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
     }
     plot$coordinates <- coord
   }
+  plot$ggchord$instance_table <- instances
   plot$ggchord$complete_display_instances <- instances
   arrangement$order <- instances$key
   if (mirrored) for (field in c("orientation", "gap", "row_gap", "radius", "curvature")) {

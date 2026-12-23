@@ -83,7 +83,7 @@ ggchord_site_body_record <- function(layer, geometry, input, row, id, identity,
   instance <- refs$instance
   entity <- identity$id
   if (is.na(entity) || identity$ambiguous) entity <- identity$key
-  fields <- intersect(c("pos", "cut_top", "cut_bottom"), names(input))
+  fields <- intersect(c("pos", "boundary", "boundary2", "cut_top", "cut_bottom"), names(input))
   source <- lapply(fields, function(name) {
     original <- input[[paste0(".source_", name)]] %||% input[[paste0(".window_source_", name)]]
     if (!is.null(original)) return(original[row])
@@ -192,7 +192,7 @@ ggchord_position_site_symbols <- function(layout, plot) {
     order <- order(
       -vapply(requests, `[[`, numeric(1), "priority"),
       vapply(requests, function(x) x$refs$source, character(1)),
-      vapply(requests, function(x) x$input$pos[x$row], numeric(1)),
+      vapply(requests, function(x) (x$input$.site_edge %||% x$input$pos)[x$row], numeric(1)),
       vapply(requests, function(x) x$identity$key, character(1)),
       vapply(requests, function(x) x$p$id, character(1)), method = "radix")
     for (request in requests[order]) {
@@ -200,7 +200,7 @@ ggchord_position_site_symbols <- function(layout, plot) {
       owner <- request$p$id
       direction <- request$p$feature_position$settings$direction
       side <- request$p$feature_position$settings$side
-      vector <- ggchord_site_symbol_direction(ggchord_residue_center(request$input$pos[request$row]), request$id,
+      vector <- ggchord_site_symbol_direction((request$input$.site_edge %||% ggchord_residue_center(request$input$pos))[request$row], request$id,
         layout, direction, units)
       margin <- request$padding * c(-1, 1, -1, 1)
       clear <- function(distance) {

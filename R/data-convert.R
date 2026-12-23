@@ -72,7 +72,7 @@ ggchord_conversion_finish <- function(out, x, map, metadata = NULL) {
     source_projection = attr(x, "ggchord_projection"),
     source_conversion = attr(x, "ggchord_conversion")
   )
-  out
+  ggchord_record_table(out, "conversion")
 }
 
 ggchord_conversion_ids <- function(ids, caller) {
@@ -416,8 +416,9 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
 #' @param seq_unit Optional native `"bp"` or `"aa"` declaration. An
 #'   existing declaration must agree. Undeclared observation units can be
 #'   resolved against a reference later.
-#' @param location `"auto"`, `"interval"`, `"site"`, or `"cut"`. Automatic
-#'   detection uses the coordinate fields or a single declared `location_kind`.
+#' @param location_type Optional source cell position, `"start"`, `"center"` or
+#'   `"end"`. Supply two values to declare interval endpoints independently.
+#'   The declaration does not change source cell numbers.
 #' @return A feature data frame with `seq_id`, `location_kind`, the location's
 #'   coordinate fields, strand and source metadata. Use [data_report()] for provenance.
 #' @export
@@ -430,10 +431,11 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
 #' raw <- data.frame(chrom = "A", begin = 100, finish = 240, direction = "+")
 #' features <- as_ggchord_feature(raw, columns = c(
 #'   seq_id = "chrom", start = "begin", end = "finish", strand = "direction"))
-#' ggchord(seqs) + geom_feature(data = features)
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_feature(aes(seq_id, start, end), data = features)
 #'
-#' as_ggchord_feature(data.frame(seq_id = "A", pos = 120), location = "site")
-as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location = "auto") {
+#' as_ggchord_feature(data.frame(seq_id = "A", pos = 120), location_type = "center")
+as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location_type = NULL) {
 
   caller <- "as_ggchord_feature()"
   metadata <- NULL
@@ -450,7 +452,11 @@ as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location = "a
   } else ggchord_stop(caller, ": x must be a data.frame or GRanges")
   out <- converted$data
   attr(out, "ggchord_annotation_location") <- attr(x, "ggchord_annotation_location", exact = TRUE)
-  location <- ggchord_annotation_location(out, location, caller)
+  location <- ggchord_annotation_location(out, "auto", caller)
+  if (!is.null(location_type)) {
+    declared <- ggchord_location_type(location_type, location == "interval")
+    attr(out, "ggchord_location_type") <- declared
+  }
   fields <- ggchord_annotation_coordinates(location)
   ggchord_require_columns(out, c("seq_id", fields), caller)
   out$seq_id <- ggchord_conversion_ids(out$seq_id, caller)

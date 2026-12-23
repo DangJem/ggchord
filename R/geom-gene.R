@@ -29,6 +29,10 @@
 #' Set `shape = "arrow"` to use a wider, shouldered arrowhead.
 #' This shortcut uses the interval shapes listed in [geom_feature()].
 #' Gene arrows use `"arrow_flush"` by default.
+#' @param location_type Source cell position, one of `"start"`, `"center"` or
+#'   `"end"`. Intervals can specify two values. Leave unset for true boundaries.
+#' @param coord_space Interpret coordinates in source or alignment column space.
+#' @param pair_member Select a displayed member of a paired sequence.
 #' @examples
 #' library(ggplot2)
 #'
@@ -46,19 +50,25 @@
 #'
 #' gene_colours <- c(CDS = "#187B77", tRNA = "#CC7D3A")
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq() +
-#'   geom_gene(aes(fill = type), data = genes, id = "genes") +
+#'   geom_gene(aes(seq_id, start, end, strand, fill = type), data = genes,
+#'     id = "genes", location_type = c("start", "end")) +
 #'   scale_fill_manual(values = gene_colours) +
 #'   coord_collinear(fit = "labels")
-geom_gene <- function(mapping = NULL, data = NULL, shape = "arrow_flush",
-    thickness = 2, stat = "identity", position = ggplot2::waiver(), ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+geom_gene <- function(mapping = NULL, data = NULL, stat = "identity", position = ggplot2::waiver(),
+    ..., pair_member = NULL, location_type = NULL, coord_space = "auto",
+    shape = "arrow_flush", thickness = 2, na.rm = FALSE,
+    show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  ggchord_annotation_layer(mapping, data, "interval", shape, !missing(shape), thickness,
+  layer <- ggchord_annotation_layer(mapping, data, "interval", shape, !missing(shape), thickness,
     stat, position, list(...), na.rm, show.legend, inherit.aes, id,
     feature_role = "gene")
+  layer$ggchord_params$location_type <- location_type
+  layer$ggchord_params$space <- ggchord_match_choice(coord_space, c("auto", "source", "column"), "coord_space")
+  layer$ggchord_params$pair_member <- pair_member
+  layer
 }
 
 #' Label gene intervals
@@ -94,7 +104,7 @@ geom_gene <- function(mapping = NULL, data = NULL, shape = "arrow_flush",
 #'   type = c("CDS", "tRNA", "CDS")
 #' )
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_gene(data = genes, id = "genes") +
 #'   geom_gene_label(aes(label = label), anchor_layer = "genes") +
 #'   coord_collinear(fit = "labels")
@@ -145,7 +155,7 @@ geom_gene_label <- function(mapping = NULL, data = NULL, stat = "identity",
 #' )
 #'
 #' primers <- transform(genes, label = paste0("primer_", feature_id))
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_primer(data = primers, id = "primers") +
 #'   geom_primer_label(aes(label = label), anchor_layer = "primers") +
 #'   coord_collinear(fit = "labels")

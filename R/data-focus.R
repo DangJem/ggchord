@@ -175,7 +175,8 @@ ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, loc
     out <- out[keep, , drop = FALSE]
   }
   attr(out, "ggchord_import") <- ggchord_annotation_import(data)
-  as_ggchord_feature(out, location = location)
+  attr(out, "ggchord_annotation_location") <- location
+  as_ggchord_feature(out)
 }
 
 #' Crop explicit source windows together with their observation tables

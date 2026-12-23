@@ -185,7 +185,7 @@ ggchord_layout_annotation_step <- function(
       }
       pieces <- ggchord_feature_intervals(
         gene$start, gene$end, sequence_length, strand,
-        circular = circular, continuous = isTRUE(ref$periodic), full_cells = full_cells
+        circular = circular, continuous = isTRUE(ref$periodic), full_cells = full_cells, row = gene
       )
       cut <- ggchord_feature_cut_ends(gene)
       part_index <- 0L

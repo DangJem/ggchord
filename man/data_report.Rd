@@ -19,6 +19,10 @@ lineage, issues, changes and metadata.
 Read the provenance and changes of a data operation
 }
 \details{
+Prepared records carry a stable \code{record_key}. For indexed tables,
+\code{metadata$evidence} returns source records in the current table order.
+Export this table separately when saving observations as CSV.
+
 For link operation results, \code{lineage} follows the current rows
 while \code{changes} describes the recorded operation. If a summary combines
 records with source locations, inspect its \code{source_member_locations}
