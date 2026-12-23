@@ -10,7 +10,7 @@ read_genbank(
   lengths = NULL,
   python = "python3",
   unsupported = "error",
-  source_file = FALSE
+  keep_source_file = FALSE
 )
 }
 \arguments{
@@ -25,7 +25,7 @@ read_genbank(
 \item{unsupported}{\code{"error"} stops at unsupported locations.
 \code{"report"} retains unplaced records in the report.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A ggchord_import collection with sequences, features$annotation,

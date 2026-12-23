@@ -4,7 +4,12 @@
 \alias{read_vcf}
 \title{Read local variant and structural relationship records}
 \usage{
-read_vcf(file, structural = FALSE, python = "python3", source_file = FALSE)
+read_vcf(
+  file,
+  structural = FALSE,
+  python = "python3",
+  keep_source_file = FALSE
+)
 }
 \arguments{
 \item{file}{Local VCF or BCF paths.}
@@ -13,7 +18,7 @@ read_vcf(file, structural = FALSE, python = "python3", source_file = FALSE)
 
 \item{python}{Python executable with pysam for BCF conversion.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A ggchord_import collection with a source dictionary,

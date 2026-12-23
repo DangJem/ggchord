@@ -190,7 +190,7 @@ ggchord_alignment_pos <- function(offset, start, negative, circular, source_leng
 #'   [as_ggchord_alignment()].
 #' @param circular Whether the explicit source positions can cross a known
 #'   circular origin.
-#' @param source_file Whether to include a row-level file path.
+#' @param keep_source_file Whether to include a row-level file path.
 #' @return A compact alignment object with one string per sequence. [alignment_cells()]
 #'   expands the selected rows and columns, including input line and optional file.
 #' @export
@@ -199,16 +199,16 @@ ggchord_alignment_pos <- function(offset, start, negative, circular, source_leng
 #' writeLines(c(">A", "AC-G", ">B", "ACTG"), f)
 #' aln <- read_aligned_fasta(f, alphabet = "DNA")
 #' unlink(f)
-read_aligned_fasta <- function(file, alphabet, source_data = NULL, circular = FALSE, source_file = FALSE) {
+read_aligned_fasta <- function(file, alphabet, source_data = NULL, circular = FALSE, keep_source_file = FALSE) {
   if (!is.character(file) || length(file) != 1L || is.na(file) || !file.exists(file) || dir.exists(file))
     ggchord_stop("read_aligned_fasta(): supply a single existing file")
-  if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
-    ggchord_stop("read_aligned_fasta(): source_file must be TRUE or FALSE")
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
+    ggchord_stop("read_aligned_fasta(): keep_source_file must be TRUE or FALSE")
   sequences <- read_fasta_lengths_single(file, keep_sequence = TRUE, allow_gaps = TRUE)
   result <- as_ggchord_alignment(setNames(sequences$sequence, sequences$seq_id),
     alphabet, source_data, circular = circular, alignment_id = basename(file))
   result$source$.source_line <- sequences$.source_line
-  if (source_file) result$source$.source_file <- file
+  if (keep_source_file) result$source$.source_file <- file
   attr(result, "ggchord_import") <- list(format = "aligned FASTA", files = file,
     rows_per_file = length(result$strings),
     input_coordinates = "aligned characters; no genomic coordinate conversion",

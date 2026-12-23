@@ -81,7 +81,7 @@ with open(sys.argv[2], 'w', encoding='utf-8') as handle:
 #' @param python Python executable with Biopython available.
 #' @param unsupported `"error"` stops at unsupported locations.
 #'   `"report"` retains unplaced records in the report.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A ggchord_import collection with sequences, features$annotation,
 #'   and a source and parser report.
 #' @export
@@ -94,7 +94,7 @@ with open(sys.argv[2], 'w', encoding='utf-8') as handle:
 #' }
 read_genbank <- function(file, feature_types = NULL,
     lengths = NULL, python = "python3", unsupported = "error",
-    source_file = FALSE) {
+    keep_source_file = FALSE) {
 
   caller <- "read_genbank()"
   unsupported <- ggchord_match_arg(unsupported, c("error", "report"))
@@ -102,8 +102,8 @@ read_genbank <- function(file, feature_types = NULL,
   if (!is.null(feature_types) && (!is.character(feature_types) || !length(feature_types) ||
       anyNA(feature_types) || any(!nzchar(feature_types)))) ggchord_stop(
     caller, ": feature_types must be NULL or nonempty feature type names")
-  if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
-    ggchord_stop(caller, ": source_file must be TRUE or FALSE")
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
+    ggchord_stop(caller, ": keep_source_file must be TRUE or FALSE")
   result <- ggchord_parse_external_source(ggchord_record_parser_script(),
     list(files = unname(as.list(normalizePath(paths)))), python, caller)
   parsed <- result$data
@@ -139,7 +139,7 @@ read_genbank <- function(file, feature_types = NULL,
       name = record$name, description = record$description,
       sequence_defined = record$sequence_defined %||% NA, .source_record = record$source_record,
       stringsAsFactors = FALSE)
-    seqs[[length(seqs) + 1L]] <- ggchord_add_source_file(seq_row, record$source_file, source_file)
+    seqs[[length(seqs) + 1L]] <- ggchord_add_source_file(seq_row, record$source_file, keep_source_file)
     for (feature in record$features) {
       if (!is.null(feature_types) && !feature$type %in% feature_types) next
       reason <- character()
@@ -231,7 +231,7 @@ read_genbank <- function(file, feature_types = NULL,
       parents <- feature$qualifiers$Parent %||% list()
       row$parent_ids <- I(list(unlist(lapply(parents, function(x)
         strsplit(as.character(x), ",", fixed = TRUE)[[1L]]), use.names = FALSE)))
-      features[[length(features) + 1L]] <- ggchord_add_source_file(row, record$source_file, source_file)
+      features[[length(features) + 1L]] <- ggchord_add_source_file(row, record$source_file, keep_source_file)
       feature_files <- c(feature_files, record$source_file)
     }
   }
@@ -259,7 +259,8 @@ read_genbank <- function(file, feature_types = NULL,
   attr(feature_data, "ggchord_import") <- feature_provenance
   feature_data$label <- feature_data$anno
   ggchord_import_collection(as_ggchord_seq(seq_data), features = list(annotation = feature_data), report = list(
-    parser = provenance, records = records,
-    raw_files = setNames(lapply(paths, readLines, warn = FALSE), paths),
+    parser = provenance,
+    records = lapply(records, function(record) record[setdiff(names(record), c("features", "sequence"))]),
+    raw_files = if (keep_source_file) setNames(lapply(paths, readLines, warn = FALSE), paths),
     parser_messages = messages, unplaced_features = unplaced))
 }

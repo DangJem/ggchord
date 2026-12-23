@@ -10,7 +10,7 @@ read_chain(
   subject_ids = NULL,
   seq_unit = "bp",
   python = "python3",
-  source_file = FALSE
+  keep_source_file = FALSE
 )
 }
 \arguments{
@@ -23,7 +23,7 @@ Renamed IDs must refer to distinct, consistent reference sequences.}
 
 \item{python}{Python executable with Biopython available.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A ggchord_import collection with sequences, links$chain, and the

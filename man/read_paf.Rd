@@ -4,12 +4,12 @@
 \alias{read_paf}
 \title{Read PAF relationships}
 \usage{
-read_paf(file, source_file = FALSE)
+read_paf(file, keep_source_file = FALSE)
 }
 \arguments{
 \item{file}{Local PAF paths.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A relationship table with ordered endpoints, declared reference

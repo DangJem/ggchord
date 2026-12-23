@@ -9,7 +9,7 @@ read_delta(
   executable = "show-coords",
   query_ids = NULL,
   subject_ids = NULL,
-  source_file = FALSE
+  keep_source_file = FALSE
 )
 }
 \arguments{
@@ -20,7 +20,7 @@ read_delta(
 \item{query_ids, subject_ids}{Optional named mappings to unambiguous
 reference IDs.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A ggchord_import collection with sequences, links$delta and a

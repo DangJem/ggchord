@@ -4,12 +4,12 @@
 \alias{read_bedgraph}
 \title{Read bedGraph signal intervals}
 \usage{
-read_bedgraph(file, source_file = FALSE)
+read_bedgraph(file, keep_source_file = FALSE)
 }
 \arguments{
 \item{file}{Local bedGraph paths.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A track table with seq_id, start, end, value and source provenance.

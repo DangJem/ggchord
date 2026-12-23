@@ -4,14 +4,14 @@
 \alias{read_signature_matches}
 \title{Read existing protein signature matches}
 \usage{
-read_signature_matches(file, format = "scan_tsv", source_file = FALSE)
+read_signature_matches(file, format = "scan_tsv", keep_source_file = FALSE)
 }
 \arguments{
 \item{file}{Local protein signature result paths.}
 
 \item{format}{\code{"scan_tsv"} or \code{"entry_json"}.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A ggchord_import collection with AA sequences,

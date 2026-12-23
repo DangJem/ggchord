@@ -9,7 +9,7 @@ read_aligned_fasta(
   alphabet,
   source_data = NULL,
   circular = FALSE,
-  source_file = FALSE
+  keep_source_file = FALSE
 )
 }
 \arguments{
@@ -23,7 +23,7 @@ read_aligned_fasta(
 \item{circular}{Whether the explicit source positions can cross a known
 circular origin.}
 
-\item{source_file}{Whether to include a row-level file path.}
+\item{keep_source_file}{Whether to include a row-level file path.}
 }
 \value{
 A compact alignment object with one string per sequence. \code{\link[=alignment_cells]{alignment_cells()}}

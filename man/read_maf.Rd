@@ -4,7 +4,7 @@
 \alias{read_maf}
 \title{Read true alignment characters and relationships from MAF}
 \usage{
-read_maf(file, alphabet = "DNA", python = "python3", source_file = FALSE)
+read_maf(file, alphabet = "DNA", python = "python3", keep_source_file = FALSE)
 }
 \arguments{
 \item{file}{Local MAF paths.}
@@ -13,7 +13,7 @@ read_maf(file, alphabet = "DNA", python = "python3", source_file = FALSE)
 
 \item{python}{Python executable with Biopython available.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A ggchord_import collection with sequences, links$maf,

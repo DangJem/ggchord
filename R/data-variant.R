@@ -96,7 +96,7 @@ ggchord_variant_dictionary <- function(tables) {
 #' @param file Local VCF or BCF paths.
 #' @param structural Decode supported structural breakend relationships.
 #' @param python Python executable with pysam for BCF conversion.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A ggchord_import collection with a source dictionary,
 #'   features$variant, optional links$structural, and a report with
 #'   breakends and unplaced records.
@@ -112,11 +112,11 @@ ggchord_variant_dictionary <- function(tables) {
 #'   unlink(f)
 #' }
 read_vcf <- function(file, structural = FALSE,
-                     python = 'python3', source_file = FALSE) {
+                     python = 'python3', keep_source_file = FALSE) {
 
   caller <- 'read_vcf()'
   ggchord_conversion_require('VariantAnnotation', caller)
-  for (name in c('structural', 'source_file')) {
+  for (name in c('structural', 'keep_source_file')) {
     value <- get(name)
     if (!is.logical(value) || length(value) != 1L || is.na(value)) ggchord_stop(caller, ': ', name, ' must be TRUE or FALSE')
   }
@@ -153,20 +153,21 @@ read_vcf <- function(file, structural = FALSE,
     placed <- out$start >= 1 & out$end >= out$start & (is.na(full_length) | out$end <= full_length)
     unplaced <- out[!placed, , drop = FALSE]
     if (nrow(unplaced)) unplaced$reason <- 'reference allele span outside known reference bounds'
-    features[[i]] <- ggchord_add_source_file(out[placed, , drop = FALSE], path, source_file)
+    features[[i]] <- ggchord_add_source_file(out[placed, , drop = FALSE], path, keep_source_file)
     sv <- if (structural) ggchord_variant_breakends(vcf, caller) else NULL
     for (name in c('breakends', 'links')) {
       table <- sv[[name]]
       if (is.null(table)) next
       table$.source_input <- rep(i, nrow(table))
-      table <- ggchord_add_source_file(table, path, source_file)
+      table <- ggchord_add_source_file(table, path, keep_source_file)
       if (name == 'breakends') breakends[[i]] <- table else links[[i]] <- table
     }
-    records[[i]] <- list(file = path, parsed = vcf, record_text = text[rows],
+    records[[i]] <- list(file = path,
+      record_text = text[rows],
       header_text = text[startsWith(text, '#')], original_ids = ids,
       text_origin = if (binary) 'pysam transcoded BCF, not original physical lines' else 'original decompressed VCF',
       binary_bridge = bridge, warnings = unique(c(warnings, sv$warnings)),
-      structural_ranges = sv$parsed_ranges,
+      structural_ranges = if (keep_source_file) sv$parsed_ranges,
       unplaced_links = sv$unplaced_links,
       unplaced_features = unplaced, sequence_info = information)
   }

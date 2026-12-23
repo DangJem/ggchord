@@ -534,6 +534,7 @@ as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location_type
 #' @param seq_unit Optional declaration of native `"bp"` or `"aa"`.
 #'   This operation preserves the scientific meaning of existing units.
 #' @return A point or interval relationship table and conversion provenance.
+#' @param location_type,location_type2 Optional cell anchors for the two endpoints.
 #' @export
 #' @examples
 #' seqs <- data.frame(
@@ -550,7 +551,8 @@ as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location_type
 #'
 #' paired <- as_ggchord_link(links, kind = "interval", seq_unit = "bp")
 #' ggchord(seqs) + geom_link_ribbon(data = paired)
-as_ggchord_link <- function(x, columns = NULL, kind = "interval", seq_unit = NULL) {
+as_ggchord_link <- function(x, columns = NULL, kind = "interval", seq_unit = NULL,
+    location_type = NULL, location_type2 = NULL) {
 
   caller <- "as_ggchord_link()"
   kind <- ggchord_match_arg(kind, c("interval", "point"))
@@ -612,5 +614,11 @@ as_ggchord_link <- function(x, columns = NULL, kind = "interval", seq_unit = NUL
   if (kind == "interval") out <- ggchord_order_link_endpoints(out, caller)
   ggchord_link_orientation(out, caller)
   out <- ggchord_declare_sequence_unit(out, seq_unit, caller)
-  ggchord_conversion_finish(out, x, map, metadata)
+  out <- ggchord_conversion_finish(out, x, map, metadata)
+  if (!is.null(location_type) || !is.null(location_type2)) {
+    attr(out, "ggchord_link_address_type") <- list(
+      first = ggchord_location_type(location_type, kind == "interval"),
+      second = ggchord_location_type(location_type2 %||% location_type, kind == "interval"))
+  }
+  out
 }

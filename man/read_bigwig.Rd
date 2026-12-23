@@ -4,15 +4,15 @@
 \alias{read_bigwig}
 \title{Read a BigWig signal track}
 \usage{
-read_bigwig(file, which = NULL, source_file = FALSE)
+read_bigwig(file, regions = NULL, keep_source_file = FALSE)
 }
 \arguments{
 \item{file}{Local BigWig paths.}
 
-\item{which}{Optional genomic selection as a supported interval object
+\item{regions}{Optional genomic selection as a supported interval object
 or an seq_id/start/end table.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 An seq_id/start/end/value track table with a decoder and selection report.

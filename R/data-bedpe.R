@@ -10,7 +10,7 @@
 #'
 #' @param file Local BEDPE paths.
 #' @param seq_unit The native coordinate unit, `"bp"` or `"aa"`.
-#' @param source_file Whether to include a row-level source path column.
+#' @param keep_source_file Whether to include a row-level source path column.
 #' @return An interval relationship table. [data_report()] records source
 #'   paths, original fields, and unplaced records.
 #' @export
@@ -19,12 +19,12 @@
 #' writeLines("A	99	240	B	149	290	pair1	10	+	-", f)
 #' paired <- read_bedpe(f)
 #' unlink(f)
-read_bedpe <- function(file, seq_unit = "bp", source_file = FALSE) {
+read_bedpe <- function(file, seq_unit = "bp", keep_source_file = FALSE) {
 
   caller <- "read_bedpe()"
   seq_unit <- ggchord_match_arg(seq_unit, c("bp", "aa"))
-  if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
-    ggchord_stop(caller, ": source_file must be TRUE or FALSE")
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
+    ggchord_stop(caller, ": keep_source_file must be TRUE or FALSE")
   paths <- ggchord_resolve_files(file, NULL, "read_bedpe")
   standard <- c("chrom1", "start1", "end1", "chrom2", "start2", "end2",
     "name", "score", "strand1", "strand2")
@@ -89,7 +89,7 @@ read_bedpe <- function(file, seq_unit = "bp", source_file = FALSE) {
       setNames(x[seq.int(11L, length(x))], paste0("column_", seq.int(11L, length(x))))
     }))
     out$.source_line <- kept
-    ggchord_add_source_file(out, path, source_file)
+    ggchord_add_source_file(out, path, keep_source_file)
   })
   out <- ggchord_format_import(ggchord_rbind_fill(tables), paths, "BEDPE", vapply(tables, nrow, integer(1)))
   out <- ggchord_order_link_endpoints(out, caller)

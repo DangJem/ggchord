@@ -13,7 +13,12 @@ ggchord_import_collection <- function(sequences, features = list(), links = list
                                        tracks = list(), alignments = list(), report) {
   collections <- list(features = features, links = links, tracks = tracks, alignments = alignments)
   report <- c(list(operation = "import"), report)
-  structure(c(list(sequences = sequences), collections, list(report = report)),
+  indexed <- Map(function(tables, role) {
+    lapply(names(tables), function(name) ggchord_record_table(tables[[name]],
+      paste("import", role, name, sep = "/"))) |> setNames(names(tables))
+  }, collections, names(collections))
+  sequences <- ggchord_record_table(sequences, "import/sequences")
+  structure(c(list(sequences = sequences), indexed, list(report = report)),
     class = "ggchord_import")
 }
 
@@ -104,7 +109,7 @@ ggchord_attach_data_report <- function(x, operation, inputs = NULL, lineage = NU
 #'   separate reads. The token identifies a local normalized path, not file
 #'   contents. Keep each original report to map
 #'   `metadata$ggchord_import$file_tokens` to `inputs`; binding tables can
-#'   discard their attributes. Set `source_file = TRUE` when paths are
+#'   discard their attributes. Set `keep_source_file = TRUE` when paths are
 #'   needed in the rows.
 #' @export
 #' @examples
@@ -115,7 +120,7 @@ ggchord_attach_data_report <- function(x, operation, inputs = NULL, lineage = NU
 #'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' selected <- filter_ggchord_links(links, min_pident=95)
+#' selected <- filter_ggchord_links(links, min_identity_pct=95)
 #' data_report(selected)
 #' data_report(selected, sections=c("changes", "lineage"))
 data_report <- function(x, sections = NULL) {

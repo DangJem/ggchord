@@ -48,8 +48,7 @@ ggchord_format_import <- function(out, paths, format, rows_per_file,
   metadata <- list(format = format, files = paths,
     rows_per_file = rows_per_file, input_coordinates = input_coordinates,
     output_coordinates = if (input_coordinates == "sequence-lengths") "sequence-lengths" else "1-based-inclusive")
-  links <- format %in% c("BLAST", "PAF", "BEDPE")
-  if (links || length(paths) > 1L) {
+  if (length(paths)) {
     # The original file index must travel with the observation, not be
     # reconstructed from row counts after the table has been sorted or subset.
     if (length(paths) != length(rows_per_file) || sum(rows_per_file) != nrow(out))
@@ -57,13 +56,13 @@ ggchord_format_import <- function(out, paths, format, rows_per_file,
     if (is.null(out[[".source_input"]]))
       out$.source_input <- rep.int(seq_along(paths), rows_per_file)
   }
-  if (links) {
+  if (length(paths)) {
     # File ordinals restart in every read. A local path token, not a content
     # checksum, distinguishes the same line number across separately read files.
     canonical <- enc2utf8(normalizePath(paths, winslash = "/", mustWork = TRUE))
     metadata$file_tokens <- vapply(canonical, rlang::hash, character(1), USE.NAMES = FALSE)
     out$.source_token <- metadata$file_tokens[out$.source_input]
-    out$.source_row <- seq_len(nrow(out))
+    if (is.null(out$.source_row)) out$.source_row <- seq_len(nrow(out))
   }
   attr(out, "ggchord_import") <- metadata
   ggchord_record_table(out, format)
@@ -82,7 +81,7 @@ ggchord_canonical_read_links <- function(parts, caller, directional_order = FALS
 #' A BED name provides a label, and a missing strand stays unknown.
 #'
 #' @param file Local BED paths.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A feature data frame and file provenance available from
 #'   [data_report()].
 #' @export
@@ -97,7 +96,7 @@ ggchord_canonical_read_links <- function(parts, caller, directional_order = FALS
 #' bed <- read_bed(f)
 #' ggchord(seqs) + geom_feature(data = bed)
 #' unlink(f)
-read_bed <- function(file, source_file = FALSE) {
+read_bed <- function(file, keep_source_file = FALSE) {
 
   caller <- "read_bed()"
   paths <- ggchord_resolve_files(file, NULL, "read_bed")
@@ -167,7 +166,7 @@ read_bed <- function(file, source_file = FALSE) {
     }
     out$.source_line <- input$line
     out$.source_input <- rep(i, nrow(out))
-    ggchord_add_source_file(out, path, source_file)
+    ggchord_add_source_file(out, path, keep_source_file)
   })
   result <- ggchord_format_import(ggchord_rbind_fill(tables), paths, "BED", vapply(tables, nrow, integer(1)))
   attr(result, "ggchord_import")$annotation_files <- normalizePath(paths)
@@ -182,7 +181,7 @@ read_bed <- function(file, source_file = FALSE) {
 #' reported match count divided by alignment block length.
 #'
 #' @param file Local PAF paths.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A relationship table with ordered endpoints, declared reference
 #'   lengths, matching positions, alignment block length, mapq and tags.
 #' @export
@@ -191,7 +190,7 @@ read_bed <- function(file, source_file = FALSE) {
 #' writeLines("A	1000	99	240	+	B	800	149	290	138	141	60", f)
 #' paf <- read_paf(f)
 #' unlink(f)
-read_paf <- function(file, source_file = FALSE) {
+read_paf <- function(file, keep_source_file = FALSE) {
 
   caller <- "read_paf()"
   paths <- ggchord_resolve_files(file, NULL, "read_paf")
@@ -234,7 +233,7 @@ read_paf <- function(file, source_file = FALSE) {
     out$direction <- ifelse(reverse, "reverse", "same")
     out$tags <- I(lapply(input$fields, function(fields) fields[-seq_len(12L)]))
     out$.source_line <- input$line
-    ggchord_add_source_file(out, path, source_file)
+    ggchord_add_source_file(out, path, keep_source_file)
   })
   out <- ggchord_format_import(ggchord_rbind_fill(tables), paths, "PAF", vapply(tables, nrow, integer(1)))
   attr(out, "ggchord_import")$sequences <- ggchord_alignment_dictionary(list(

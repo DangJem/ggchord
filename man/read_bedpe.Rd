@@ -4,14 +4,14 @@
 \alias{read_bedpe}
 \title{Read BEDPE interval pairs}
 \usage{
-read_bedpe(file, seq_unit = "bp", source_file = FALSE)
+read_bedpe(file, seq_unit = "bp", keep_source_file = FALSE)
 }
 \arguments{
 \item{file}{Local BEDPE paths.}
 
 \item{seq_unit}{The native coordinate unit, \code{"bp"} or \code{"aa"}.}
 
-\item{source_file}{Whether to include a row-level source path column.}
+\item{keep_source_file}{Whether to include a row-level source path column.}
 }
 \value{
 An interval relationship table. \code{\link[=data_report]{data_report()}} records source

@@ -4,7 +4,14 @@
 \alias{as_ggchord_link}
 \title{Adapt point or interval relationships}
 \usage{
-as_ggchord_link(x, columns = NULL, kind = "interval", seq_unit = NULL)
+as_ggchord_link(
+  x,
+  columns = NULL,
+  kind = "interval",
+  seq_unit = NULL,
+  location_type = NULL,
+  location_type2 = NULL
+)
 }
 \arguments{
 \item{x}{Data frame, or a \code{GInteractions} object for interval links.}
@@ -16,6 +23,8 @@ as_ggchord_link(x, columns = NULL, kind = "interval", seq_unit = NULL)
 
 \item{seq_unit}{Optional declaration of native \code{"bp"} or \code{"aa"}.
 This operation preserves the scientific meaning of existing units.}
+
+\item{location_type, location_type2}{Optional cell anchors for the two endpoints.}
 }
 \value{
 A point or interval relationship table and conversion provenance.

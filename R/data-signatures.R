@@ -121,19 +121,19 @@ ggchord_signature_json <- function(parsed, caller) {
 #'
 #' @param file Local protein signature result paths.
 #' @param format `"scan_tsv"` or `"entry_json"`.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A ggchord_import collection with AA sequences,
 #'   features$signature and a source report.
 #' @export
 #' @examples
 #' file <- system.file("extdata", "P00517-signatures.tsv", package = "ggchord")
 #' read_signature_matches(file)
-read_signature_matches <- function(file, format = "scan_tsv", source_file = FALSE) {
+read_signature_matches <- function(file, format = "scan_tsv", keep_source_file = FALSE) {
 
   caller <- "read_signature_matches()"
   format <- ggchord_match_arg(format, c("scan_tsv", "entry_json"))
-  if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
-    ggchord_stop(caller, ': source_file must be TRUE or FALSE')
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
+    ggchord_stop(caller, ': keep_source_file must be TRUE or FALSE')
   paths <- ggchord_resolve_files(file, NULL, 'read_signature_matches')
   if (format == 'entry_json') ggchord_conversion_require('jsonlite', caller)
   tables <- list(); reports <- list(); dictionary <- list(); raw <- list()
@@ -144,11 +144,11 @@ read_signature_matches <- function(file, format = "scan_tsv", source_file = FALS
     out <- ggchord_rbind_fill(input$rows)
     if (!is.null(out)) {
       out$.source_input <- rep(i, nrow(out))
-      tables[[i]] <- ggchord_add_source_file(out, paths[i], source_file)
+      tables[[i]] <- ggchord_add_source_file(out, paths[i], keep_source_file)
     }
     dictionary[[i]] <- ggchord_rbind_fill(input$sequences)
-    reports[[i]] <- list(file = paths[i], parsed = input$parsed, pagination = input$pagination)
-    raw[[i]] <- text
+    reports[[i]] <- list(file = paths[i], pagination = input$pagination)
+    if (keep_source_file) raw[[i]] <- text
   }
   features <- ggchord_rbind_fill(tables) %||% data.frame()
   source <- ggchord_rbind_fill(dictionary)
@@ -162,7 +162,7 @@ read_signature_matches <- function(file, format = "scan_tsv", source_file = FALS
   features$label <- features$anno
   ggchord_import_collection(ggchord_alignment_dictionary(sequence_rows, 'aa', caller),
     features = list(signature = features),
-    report = list(format = format, records = reports, raw_files = setNames(raw, paths),
+    report = list(format = format, records = reports, raw_files = if (keep_source_file) setNames(raw, paths),
       coordinates = 'declared AA full lengths and 1-based-inclusive source intervals; no shift',
       score_semantics = 'opaque native member-library evidence; not a common confidence measure'))
 }

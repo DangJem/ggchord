@@ -37,12 +37,12 @@ with open(sys.argv[2],'w',encoding='utf-8') as handle:
     json.dump({'decoder':{'package':'biopython','version':Bio.__version__},'files':parsed},handle,allow_nan=False)
 )---"
 
-ggchord_alignment_source <- function(file, files, python, format, caller) {
+ggchord_alignment_source <- function(file, files, python, format, caller, keep_source_file = FALSE) {
   paths <- ggchord_resolve_files(file, files, sub('()', '', caller, fixed = TRUE))
   parsed <- ggchord_parse_external_source(ggchord_genome_alignment_script(),
     list(files = unname(normalizePath(paths)), format = format), python, caller)
   list(paths = paths, parsed = parsed$data, messages = parsed$messages,
-    raw_files = setNames(lapply(paths, ggchord_read_text, caller = caller), paths))
+    raw_files = if (keep_source_file) setNames(lapply(paths, ggchord_read_text, caller = caller), paths))
 }
 
 ggchord_alignment_dictionary <- function(rows, seq_unit, caller) {
@@ -60,7 +60,11 @@ ggchord_alignment_dictionary <- function(rows, seq_unit, caller) {
 
 ggchord_alignment_report <- function(source, convention) list(
   decoder = source$parsed$decoder, messages = source$messages,
-  parsed_files = source$parsed$files, raw_files = source$raw_files,
+  parsed_files = lapply(source$parsed$files, function(file) list(file = file$file,
+    blocks = lapply(file$blocks, function(block) list(source_block = block$source_block,
+      annotations = block$annotations, score = block$score,
+      sequences = lapply(block$sequences, function(row) row[setdiff(names(row), "symbols")]))))),
+  raw_files = source$raw_files,
   input_coordinates = convention, output_coordinates = '1-based-inclusive',
   interpretation = 'existing alignment hypotheses, not newly validated homology; source block indices are provenance, not independent observation IDs')
 
@@ -74,7 +78,7 @@ ggchord_alignment_report <- function(source, convention) list(
 #' @param file Local MAF paths.
 #' @param alphabet Explicit DNA, RNA, or AA.
 #' @param python Python executable with Biopython available.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A ggchord_import collection with sequences, links$maf,
 #'   alignments$maf, and block provenance.
 #' @export
@@ -84,13 +88,13 @@ ggchord_alignment_report <- function(source, convention) list(
 #' x <- read_maf(f, python = "python3")
 #' head(x$alignments$maf)
 #' }
-read_maf <- function(file, alphabet = "DNA", python = "python3", source_file = FALSE) {
+read_maf <- function(file, alphabet = "DNA", python = "python3", keep_source_file = FALSE) {
 
   caller <- 'read_maf()'
   alphabet <- ggchord_match_arg(alphabet, c('DNA', 'RNA', 'AA'))
-  if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
-    ggchord_stop(caller, ': source_file must be TRUE or FALSE')
-  source <- ggchord_alignment_source(file, NULL, python, 'maf', caller)
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
+    ggchord_stop(caller, ': keep_source_file must be TRUE or FALSE')
+  source <- ggchord_alignment_source(file, NULL, python, 'maf', caller, keep_source_file)
   dictionary <- list(); links <- list(); cells <- list(); empty <- list()
   for (i in seq_along(source$parsed$files)) {
     input <- source$parsed$files[[i]]
@@ -120,7 +124,7 @@ read_maf <- function(file, alphabet = "DNA", python = "python3", source_file = F
       aligned$source_length <- lengths[match(aligned$seq_id, ids)]
       aligned$source_component <- match(aligned$seq_id, ids)
       aligned$source_input <- rep(i, nrow(aligned)); aligned$source_block <- rep(block$source_block, nrow(aligned))
-      cells[[length(cells)+1L]] <- ggchord_add_source_file(aligned, source$paths[i], source_file)
+      cells[[length(cells)+1L]] <- ggchord_add_source_file(aligned, source$paths[i], keep_source_file)
       other <- which(nonempty & seq_along(rows) != 1L)
       if (!nonempty[1L] || !length(other)) next
       out <- data.frame(seq_id = ids[1L], seq_id2 = ids[other],
@@ -128,7 +132,7 @@ read_maf <- function(file, alphabet = "DNA", python = "python3", source_file = F
         strand = if (plus[1L]) "+" else "-", strand2 = ifelse(plus[other], "+", "-"),
         ref_length = lengths[1L], ref_length2 = lengths[other], .source_input = i,
         source_block = block$source_block, source_component = other, stringsAsFactors = FALSE)
-      links[[length(links)+1L]] <- ggchord_add_source_file(out, source$paths[i], source_file)
+      links[[length(links)+1L]] <- ggchord_add_source_file(out, source$paths[i], keep_source_file)
     }
   }
   report <- ggchord_alignment_report(source, 'MAF forward 0-based boundary coordinates from Bio.Align')
@@ -176,7 +180,7 @@ ggchord_alignment_identity_maps <- function(query, subject, query_ids, subject_i
 #'   Renamed IDs must refer to distinct, consistent reference sequences.
 #' @param seq_unit Native coordinate unit.
 #' @param python Python executable with Biopython available.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A ggchord_import collection with sequences, links$chain, and the
 #'   source and decoder report.
 #' @export
@@ -187,13 +191,13 @@ ggchord_alignment_identity_maps <- function(query, subject, query_ids, subject_i
 #' head(x$links$chain)
 #' }
 read_chain <- function(file, query_ids = NULL, subject_ids = NULL,
-                       seq_unit = "bp", python = "python3", source_file = FALSE) {
+                       seq_unit = "bp", python = "python3", keep_source_file = FALSE) {
 
   caller <- "read_chain()"
   seq_unit <- ggchord_match_arg(seq_unit, c("bp", "aa"))
-  if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
-    ggchord_stop(caller, ': source_file must be TRUE or FALSE')
-  source <- ggchord_alignment_source(file, NULL, python, 'chain', caller)
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
+    ggchord_stop(caller, ': keep_source_file must be TRUE or FALSE')
+  source <- ggchord_alignment_source(file, NULL, python, 'chain', caller, keep_source_file)
   blocks <- unlist(lapply(source$parsed$files, `[[`, 'blocks'), recursive = FALSE)
   q_original <- unique(vapply(blocks, function(b) b$sequences[[2L]]$seq_id, character(1)))
   s_original <- unique(vapply(blocks, function(b) b$sequences[[1L]]$seq_id, character(1)))
@@ -224,7 +228,7 @@ read_chain <- function(file, query_ids = NULL, subject_ids = NULL,
       strand2 = ifelse(last[1L, keep] > first[1L, keep], "+", "-"),
       q_source_accver = original[2L], s_source_accver = original[1L],
       .source_input = i, source_block = block$source_block, source_segment = keep, stringsAsFactors = FALSE)
-    links[[length(links)+1L]] <- ggchord_add_source_file(out, source$paths[i], source_file)
+    links[[length(links)+1L]] <- ggchord_add_source_file(out, source$paths[i], keep_source_file)
   }
   report <- ggchord_alignment_report(source, 'chain 0-based boundary coordinates from Bio.Align')
   report$explicit_id_maps <- list(query = query_ids, subject = subject_ids)

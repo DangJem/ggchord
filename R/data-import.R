@@ -89,11 +89,11 @@ ggchord_blast_field_names <- function(file, lines = NULL) {
   make.unique(out, sep = "_")
 }
 
-ggchord_add_source_file <- function(data, file, source_file) {
-  if (!is.logical(source_file) || length(source_file) != 1 || is.na(source_file)) {
-    ggchord_stop("source_file must be TRUE or FALSE")
+ggchord_add_source_file <- function(data, file, keep_source_file) {
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1 || is.na(keep_source_file)) {
+    ggchord_stop("keep_source_file must be TRUE or FALSE")
   }
-  if (isTRUE(source_file)) data$.source_file <- rep(as.character(file), nrow(data))
+  if (isTRUE(keep_source_file)) data$.source_file <- rep(as.character(file), nrow(data))
   data
 }
 
@@ -270,7 +270,7 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
 #' @param format `"auto"`, `"outfmt6"`, `"outfmt7"`, or `"custom"`.
 #' @param col_names Explicit input column names for custom tables.
 #' @param comment Comment prefix. Supply an empty string to disable comments.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return An interval relationship table with file and row provenance.
 #' @export
 #' @examples
@@ -279,7 +279,7 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
 #' blast <- read_blast(f, format = "outfmt6")
 #' unlink(f)
 read_blast <- function(file, format = "auto", col_names = NULL,
-                       comment = "#", source_file = FALSE) {
+                       comment = "#", keep_source_file = FALSE) {
 
   format <- ggchord_match_arg(format, c("auto", "outfmt6", "outfmt7", "custom"))
   paths <- ggchord_resolve_files(file, NULL, "read_blast")
@@ -297,7 +297,7 @@ read_blast <- function(file, format = "auto", col_names = NULL,
       }
       data <- ggchord_order_link_endpoints(data, "read_blast()", directional_order = TRUE)
     }
-    ggchord_add_source_file(data, f, source_file)
+    ggchord_add_source_file(data, f, keep_source_file)
   })
   ggchord_format_import(ggchord_rbind_fill(out), paths, "BLAST",
     vapply(out, nrow, integer(1)), "1-based-inclusive")
@@ -428,7 +428,7 @@ read_gff3_single <- function(file, feature_types = "CDS",
 #' @param label_from Ordered attributes used to derive the label.
 #' @param unstranded `"keep"` retains unknown strands. `"drop"` removes
 #'   those rows.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A feature table with ordered source intervals, attributes,
 #'   labels, parent IDs, strand, phase and a file report.
 #' @export
@@ -440,7 +440,7 @@ read_gff3_single <- function(file, feature_types = "CDS",
 #' unlink(f)
 read_gff3 <- function(file, feature_types = NULL,
                       label_from = c("product", "Name", "gene", "ID"),
-                      unstranded = "keep", source_file = FALSE) {
+                      unstranded = "keep", keep_source_file = FALSE) {
 
   unstranded <- ggchord_match_arg(unstranded, c("keep", "drop"))
   paths <- ggchord_resolve_files(file, NULL, "read_gff3")
@@ -450,13 +450,14 @@ read_gff3 <- function(file, feature_types = NULL,
                              anno_from = label_from, unstranded = unstranded)
     data$label <- data$anno
     data$.source_input <- rep(i, nrow(data))
-    ggchord_add_source_file(data, f, source_file)
+    ggchord_add_source_file(data, f, keep_source_file)
   })
   result <- ggchord_format_import(ggchord_rbind_fill(out), paths, "GFF3",
     vapply(out, nrow, integer(1)), "1-based-inclusive")
   attr(result, "ggchord_import")$annotation_files <- normalizePath(paths)
   attr(result, "ggchord_import")$declarations <- setNames(lapply(out, attr, "source_declarations"), paths)
-  attr(result, "ggchord_import")$source_records <- setNames(lapply(out, attr, "source_records"), paths)
+  if (keep_source_file)
+    attr(result, "ggchord_import")$source_records <- setNames(lapply(out, attr, "source_records"), paths)
   result
 }
 
@@ -549,7 +550,7 @@ read_fasta_lengths_single <- function(file, header_delim = NULL, keep_sequence =
 #' @param header_delim Optional literal identifier separator. The default
 #'   uses the first whitespace-separated token.
 #' @param keep_sequence Include original ungapped characters.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A reference data frame with seq_id, length and seq_unit, and
 #'   optional sequence. Headers and file provenance are retained.
 #' @export
@@ -559,7 +560,7 @@ read_fasta_lengths_single <- function(file, header_delim = NULL, keep_sequence =
 #' ref <- read_fasta_lengths(f, seq_unit="bp", keep_sequence=TRUE)
 #' unlink(f)
 read_fasta_lengths <- function(file, seq_unit, header_delim = NULL,
-                               keep_sequence = FALSE, source_file = FALSE) {
+                               keep_sequence = FALSE, keep_source_file = FALSE) {
 
   if (!is.logical(keep_sequence) || length(keep_sequence) != 1L || is.na(keep_sequence))
     ggchord_stop("read_fasta_lengths(): keep_sequence must be TRUE or FALSE")
@@ -571,7 +572,7 @@ read_fasta_lengths <- function(file, seq_unit, header_delim = NULL,
   out <- lapply(paths, function(f) {
     data <- read_fasta_lengths_single(f, header_delim = header_delim, keep_sequence = keep_sequence)
     data$seq_unit <- seq_unit
-    ggchord_add_source_file(data, f, source_file)
+    ggchord_add_source_file(data, f, keep_source_file)
   })
   res <- ggchord_rbind_fill(out)
   if (anyDuplicated(res$seq_id)) ggchord_stop("read_fasta_lengths(): duplicate reference IDs")

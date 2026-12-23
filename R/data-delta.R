@@ -45,7 +45,7 @@ ggchord_delta_source <- function(text, caller) {
 #' @param executable Path or command for an existing show-coords.
 #' @param query_ids,subject_ids Optional named mappings to unambiguous
 #'   reference IDs.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A ggchord_import collection with sequences, links$delta and a
 #'   source/decoder report.
 #' @export
@@ -57,15 +57,15 @@ ggchord_delta_source <- function(text, caller) {
 #' head(x$links$delta)
 #' }
 read_delta <- function(file, executable = "show-coords",
-                       query_ids = NULL, subject_ids = NULL, source_file = FALSE) {
+                       query_ids = NULL, subject_ids = NULL, keep_source_file = FALSE) {
 
   caller <- 'read_delta()'
   if (!is.character(executable) || length(executable) != 1L || is.na(executable) || !nzchar(executable))
     ggchord_stop(caller, ': executable must name one existing show-coords program')
   program <- if (file.exists(executable)) file.path(normalizePath(dirname(executable)), basename(executable)) else unname(Sys.which(executable))
   if (!nzchar(program)) ggchord_stop(caller, ': optional show-coords executable not found; select an existing installation or supply a standard pair table')
-  if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
-    ggchord_stop(caller, ': source_file must be TRUE or FALSE')
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
+    ggchord_stop(caller, ': keep_source_file must be TRUE or FALSE')
   paths <- ggchord_resolve_files(file, NULL, 'read_delta')
   text <- setNames(lapply(paths, ggchord_read_text, caller = caller), paths)
   parsed <- lapply(text, ggchord_delta_source, caller = caller)
@@ -120,15 +120,15 @@ read_delta <- function(file, executable = "show-coords",
       for (name in c('errors', 'similarity_errors', 'stops')) out[[paste0('delta_', name)]] <- vapply(input$alignments, `[[`, numeric(1), name)
       out$delta_script <- I(lapply(input$alignments, `[[`, 'delta_script'))
       out$alignment_unit <- if (input$mode == 'PROMER') 'aa' else 'bp'
-      links[[i]] <- ggchord_add_source_file(out, paths[i], source_file)
+      links[[i]] <- ggchord_add_source_file(out, paths[i], keep_source_file)
     }
-    reports[[i]] <- list(file = paths[i], mode = input$mode, source = input,
-      native_output = native_text, messages = messages, arguments = c('-THld', normalizePath(paths[i])))
+    reports[[i]] <- list(file = paths[i], mode = input$mode, headers = input$headers,
+      native_output = if (keep_source_file) native_text, messages = messages, arguments = c('-THld', normalizePath(paths[i])))
   }
   relations <- ggchord_canonical_read_links(links, caller, directional_order = TRUE)
   ggchord_import_collection(ggchord_alignment_dictionary(dictionary, 'bp', caller),
     links = list(delta = relations),
-    report = list(raw_files = text, records = reports,
+    report = list(raw_files = if (keep_source_file) text, records = reports,
       decoder = list(executable = program, version = NA_character_,
         version_note = 'No version is inferred from a command path; record prepared environment provenance separately'),
       explicit_id_maps = list(query = query_ids, subject = subject_ids),

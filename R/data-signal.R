@@ -7,7 +7,7 @@
 #' computing values at unobserved positions.
 #'
 #' @param file Local bedGraph paths.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A track table with seq_id, start, end, value and source provenance.
 #' @export
 #' @examples
@@ -15,11 +15,11 @@
 #' writeLines(c("A	0	100	0.4", "A	100	200	0.6"), f)
 #' signal_intervals <- read_bedgraph(f)
 #' unlink(f)
-read_bedgraph <- function(file, source_file = FALSE) {
+read_bedgraph <- function(file, keep_source_file = FALSE) {
 
   caller <- 'read_bedgraph()'
-  if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
-    ggchord_stop(caller, ': source_file must be TRUE or FALSE')
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
+    ggchord_stop(caller, ': keep_source_file must be TRUE or FALSE')
   paths <- ggchord_resolve_files(file, NULL, 'read_bedgraph')
   input <- lapply(paths, function(path) {
     parsed <- ggchord_format_lines(path, caller, bed = TRUE)
@@ -40,7 +40,7 @@ read_bedgraph <- function(file, source_file = FALSE) {
     out <- data.frame(seq_id = fields[, 1], start = start+1, end = end, value = value,
       chromStart = start, chromEnd = end, dataValue = value,
       .source_line = parsed$line, stringsAsFactors = FALSE)
-    list(data = ggchord_add_source_file(out, path, source_file), headers = parsed$headers)
+    list(data = ggchord_add_source_file(out, path, keep_source_file), headers = parsed$headers)
   })
   tables <- lapply(input, `[[`, 'data')
   out <- ggchord_format_import(ggchord_rbind_fill(tables), paths, 'bedGraph', vapply(tables, nrow, integer(1)))
@@ -85,9 +85,9 @@ ggchord_bigwig_selection <- function(which, information, caller) {
 #' BigWig decoding requires a non-Windows platform.
 #'
 #' @param file Local BigWig paths.
-#' @param which Optional genomic selection as a supported interval object
+#' @param regions Optional genomic selection as a supported interval object
 #'   or an seq_id/start/end table.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return An seq_id/start/end/value track table with a decoder and selection report.
 #' @export
 #' @examples
@@ -95,22 +95,22 @@ ggchord_bigwig_selection <- function(which, information, caller) {
 #'   file <- system.file("extdata", "pUC19-gc-100.bw", package = "ggchord")
 #'   read_bigwig(file)
 #' }
-read_bigwig <- function(file, which = NULL, source_file = FALSE) {
+read_bigwig <- function(file, regions = NULL, keep_source_file = FALSE) {
 
   caller <- 'read_bigwig()'
   if (.Platform$OS.type == 'windows') ggchord_stop(caller,
     ': optional rtracklayer BigWig decoding is unsupported on Windows; use read_bedgraph() with an existing bedGraph file')
   if (!requireNamespace('rtracklayer', quietly = TRUE)) ggchord_stop(caller,
     ": requires optional package 'rtracklayer'; install it or read an existing bedGraph with read_bedgraph()")
-  if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
-    ggchord_stop(caller, ': source_file must be TRUE or FALSE')
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
+    ggchord_stop(caller, ': keep_source_file must be TRUE or FALSE')
   paths <- ggchord_resolve_files(file, NULL, 'read_bigwig')
   input <- lapply(paths, function(path) {
     resource <- rtracklayer::BigWigFile(path)
     information <- ggchord_conversion_seqinfo(GenomicRanges::seqinfo(resource), caller)
     if (any(!is.finite(information$length) | information$length < 1 | information$length != floor(information$length)))
       ggchord_stop(caller, ': decoder cannot supply complete positive sequence lengths from the BigWig header')
-    selection <- ggchord_bigwig_selection(which, information, caller)
+    selection <- ggchord_bigwig_selection(regions, information, caller)
     ranges <- if (is.null(selection)) rtracklayer::import(resource, as = 'GRanges') else
       if (!length(selection)) GenomicRanges::GRanges() else
         rtracklayer::import(resource, which = selection, as = 'GRanges')
@@ -135,7 +135,7 @@ read_bigwig <- function(file, which = NULL, source_file = FALSE) {
     chosen <- if (is.null(selection)) NULL else data.frame(
       seq_id = as.character(GenomicRanges::seqnames(selection)),
       start = as.numeric(GenomicRanges::start(selection)), end = as.numeric(GenomicRanges::end(selection)))
-    list(data = ggchord_add_source_file(out, path, source_file), information = information, selection = chosen)
+    list(data = ggchord_add_source_file(out, path, keep_source_file), information = information, selection = chosen)
   })
   tables <- lapply(input, `[[`, 'data')
   out <- ggchord_format_import(ggchord_rbind_fill(tables), paths, 'BigWig', vapply(tables, nrow, integer(1)))
@@ -143,7 +143,7 @@ read_bigwig <- function(file, which = NULL, source_file = FALSE) {
   provenance$decoder <- list(package = 'rtracklayer', version = as.character(utils::packageVersion('rtracklayer')))
   provenance$adapter_coordinates <- 'rtracklayer GRanges already 1-based-inclusive; no further shift'
   provenance$sequence_info <- setNames(lapply(input, `[[`, 'information'), paths)
-  provenance$query_input <- which
+  provenance$query_input <- regions
   provenance$selected_intervals <- setNames(lapply(input, `[[`, 'selection'), paths)
   provenance$values <- 'native imported floating-point signal; no imputation, aggregation or inferred units'
   attr(out, 'ggchord_import') <- provenance

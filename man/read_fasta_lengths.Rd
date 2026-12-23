@@ -9,7 +9,7 @@ read_fasta_lengths(
   seq_unit,
   header_delim = NULL,
   keep_sequence = FALSE,
-  source_file = FALSE
+  keep_source_file = FALSE
 )
 }
 \arguments{
@@ -22,7 +22,7 @@ uses the first whitespace-separated token.}
 
 \item{keep_sequence}{Include original ungapped characters.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A reference data frame with seq_id, length and seq_unit, and

@@ -9,7 +9,7 @@ read_feature_relations(
   format = "pairs",
   features = NULL,
   unmatched = "error",
-  source_file = FALSE
+  keep_source_file = FALSE
 )
 }
 \arguments{
@@ -22,7 +22,7 @@ read_feature_relations(
 \item{unmatched}{\code{"error"} rejects unknown IDs when features are given.
 \code{"report"} records unplaced observations.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A list with pairs, membership, links$feature_relations and report.

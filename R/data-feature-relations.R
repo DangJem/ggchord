@@ -37,7 +37,7 @@ ggchord_relation_features <- function(data, caller) {
 #' @param features Optional feature table to place exact IDs.
 #' @param unmatched `"error"` rejects unknown IDs when features are given.
 #'   `"report"` records unplaced observations.
-#' @param source_file Whether to include row-level source paths.
+#' @param keep_source_file Whether to include row-level source paths.
 #' @return A list with pairs, membership, links$feature_relations and report.
 #' @export
 #' @examples
@@ -66,14 +66,14 @@ ggchord_relation_features <- function(data, caller) {
 #' ggchord(seqs) + geom_link_ribbon(data=relations$links$feature_relations)
 #' unlink(f)
 read_feature_relations <- function(file, format = "pairs", features = NULL,
-    unmatched = "error", source_file = FALSE) {
+    unmatched = "error", keep_source_file = FALSE) {
 
   caller <- "read_feature_relations()"
   format <- ggchord_match_arg(format, c("pairs", "named_groups", "groups"))
   unmatched <- ggchord_match_arg(unmatched, c("error", "report"))
   feature_data <- features
-  if (!is.logical(source_file) || length(source_file) != 1L || is.na(source_file))
-    ggchord_stop(caller, ': source_file must be TRUE or FALSE')
+  if (!is.logical(keep_source_file) || length(keep_source_file) != 1L || is.na(keep_source_file))
+    ggchord_stop(caller, ': keep_source_file must be TRUE or FALSE')
   paths <- ggchord_resolve_files(file, NULL, 'read_feature_relations')
   if (!is.null(feature_data)) feature_data <- ggchord_relation_features(feature_data, caller)
   pairs <- list(); members <- list(); raw <- list(); records <- list()
@@ -89,7 +89,7 @@ read_feature_relations <- function(file, format = "pairs", features = NULL,
         if (!length(x) %in% c(2L, 3L)) ggchord_stop(caller, ': pairs need 2 or 3 fields in ', paths[input], ' at line ', kept[row])
         out <- cbind(data.frame(feature_id = x[1L], feature_id2 = x[2L],
           source_score = if (length(x) == 3L) x[3L] else NA_character_), provenance)
-        pairs[[length(pairs)+1L]] <- ggchord_add_source_file(out, paths[input], source_file)
+        pairs[[length(pairs)+1L]] <- ggchord_add_source_file(out, paths[input], keep_source_file)
       } else {
         if (format == 'named_groups' && length(x) < 2L)
           ggchord_stop(caller, ': named_groups need a group ID and at least one member at line ', kept[row])
@@ -98,7 +98,7 @@ read_feature_relations <- function(file, format = "pairs", features = NULL,
         out <- cbind(data.frame(group_id = group_id, feature_id = ids,
           .source_group = row, .source_member = seq_along(ids)), provenance[rep(1L, length(ids)), , drop = FALSE])
         rownames(out) <- NULL
-        members[[length(members)+1L]] <- ggchord_add_source_file(out, paths[input], source_file)
+        members[[length(members)+1L]] <- ggchord_add_source_file(out, paths[input], keep_source_file)
       }
     }
   }

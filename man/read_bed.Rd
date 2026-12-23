@@ -4,12 +4,12 @@
 \alias{read_bed}
 \title{Read BED features and their observed segments}
 \usage{
-read_bed(file, source_file = FALSE)
+read_bed(file, keep_source_file = FALSE)
 }
 \arguments{
 \item{file}{Local BED paths.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A feature data frame and file provenance available from

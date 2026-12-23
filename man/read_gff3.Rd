@@ -9,7 +9,7 @@ read_gff3(
   feature_types = NULL,
   label_from = c("product", "Name", "gene", "ID"),
   unstranded = "keep",
-  source_file = FALSE
+  keep_source_file = FALSE
 )
 }
 \arguments{
@@ -22,7 +22,7 @@ read_gff3(
 \item{unstranded}{\code{"keep"} retains unknown strands. \code{"drop"} removes
 those rows.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 A feature table with ordered source intervals, attributes,

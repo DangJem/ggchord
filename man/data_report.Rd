@@ -33,7 +33,7 @@ a single read. Pair \code{.source_token} with \code{.source_line} when combining
 separate reads. The token identifies a local normalized path, not file
 contents. Keep each original report to map
 \code{metadata$ggchord_import$file_tokens} to \code{inputs}; binding tables can
-discard their attributes. Set \code{source_file = TRUE} when paths are
+discard their attributes. Set \code{keep_source_file = TRUE} when paths are
 needed in the rows.
 }
 \examples{
@@ -44,7 +44,7 @@ links <- data.frame(
   identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-selected <- filter_ggchord_links(links, min_pident=95)
+selected <- filter_ggchord_links(links, min_identity_pct=95)
 data_report(selected)
 data_report(selected, sections=c("changes", "lineage"))
 }

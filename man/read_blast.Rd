@@ -9,7 +9,7 @@ read_blast(
   format = "auto",
   col_names = NULL,
   comment = "#",
-  source_file = FALSE
+  keep_source_file = FALSE
 )
 }
 \arguments{
@@ -21,7 +21,7 @@ read_blast(
 
 \item{comment}{Comment prefix. Supply an empty string to disable comments.}
 
-\item{source_file}{Whether to include row-level source paths.}
+\item{keep_source_file}{Whether to include row-level source paths.}
 }
 \value{
 An interval relationship table with file and row provenance.
