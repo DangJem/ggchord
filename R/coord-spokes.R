@@ -1,8 +1,9 @@
 #' Project references along radial spokes
 #'
-#' Use [layout_sequences()] with `curvature` to bend the spokes.
+#' Use `curvature` to bend the spokes.
 #'
 #' @inheritParams coord_chord
+#' @param inner_radius Inner radial clearance around the centre.
 #' @return A coordinate system for a ggchord plot.
 #' @export
 #' @examples

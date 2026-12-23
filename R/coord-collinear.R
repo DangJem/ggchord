@@ -3,7 +3,7 @@ CoordCollinear <- ggproto("CoordCollinear", CoordGgchord)
 
 #' Project references along parallel axes
 #'
-#' Use [layout_sequences()] with `curvature` to bend the reference paths.
+#' Use `curvature` to bend the reference paths.
 #'
 #' @inheritParams coord_dotplot
 #' @param axis Direction of the reference paths, either `"x"` or `"y"`.

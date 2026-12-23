@@ -32,33 +32,39 @@ spoke_labels <- function(size, along = 0, normal = character()) {
   groups <- split(seq_along(spokes), interaction(spokes_on_left, spokes %in% normal, drop = TRUE))
   lapply(groups, function(indices) {
     orientation <- if (spokes[indices[1]] %in% normal) "normal" else "horizontal"
-    geom_seq_label(aes(label = seq_id), data = comparison$seq_data[indices, ],
+    geom_seq_label(aes(seq_id = seq_id, label = seq_id), data = comparison$seq_data[indices, ],
       anchor = "end", leader = "none",
       hjust = if (spokes_on_left[indices[1]]) 1.08 else -0.08, size = size,
-      label_layout = layout_label_fixed(orientation = orientation, along = along, offset = 1))
+      label_layout = label_fixed(orientation = orientation, offset_along = along, offset = 1))
   })
 }
-overview <- ggchord(comparison$seq_data) +
+overview <- ggchord(comparison$seq_data, aes(seq_id = seq_id, length = length)) +
 # @section drawing
-  geom_link_ribbon(aes(fill = identity_pct, linetype = route_class), data = relationships, curvature = 0.86, bulge = 0.20, avoid = "smooth",
+  geom_link_ribbon(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        strand = strand, strand2 = strand2,
+        fill = identity_pct, linetype = route_class),
+    data = relationships, curvature = 0.86, bulge = 0.20, avoid = "smooth",
     alpha = 0.48, colour = "#3F695D", linewidth = 0.27) +
   scale_linetype_manual(values = c(neighbour = "solid", across = "dashed"), guide = "none") +
   geom_seq_arrow(aes(colour = seq_id), linewidth = 1.1) +
 # @section detail
   geom_gene(
-    aes(fill = strand, position_offset = case_when(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand,
+        feature_id = feature_id, fill = strand, position_offset = case_when(
       strand == "+" ~ -2.25, strand == "-" ~ 2.25, TRUE ~ 0
     )),
-    data = genes, id = "genes", position = position_feature_offset(), thickness = 2.25, colour = "#454842",
+    data = genes, id = "genes", position = position_offset(), thickness = 2.25, colour = "#454842",
     linewidth = 0.15) +
   scale_colour_manual(name = "Sequence", values = sequence_colours,
     guide = guide_legend(nrow = 1, order = 2)) +
-  scale_fill_pident() +
+  scale_fill_identity_pct() +
   scale_for(scale_fill_manual(name = "Strand", values = strand_colours,
     breaks = c("+", "-"),
     guide = guide_legend(nrow = 1, order = 1)), layers = "genes") +
-  layout_sequences(orientation = comparison$orientation, inner_radius = 0.27) +
-  coord_spokes(start_angle = 45, fit = "labels", clip = "off") +
+  layout_sequences(orientation = comparison$orientation) +
+  coord_spokes(start_angle = 45, inner_radius = 0.27, fit = "labels", clip = "off") +
   theme_ggchord_publication(base_size = 11) +
   theme(plot.background = element_rect(fill = "#FFFCF5", colour = NA),
     panel.background = element_blank(), legend.position = "bottom",
@@ -88,12 +94,12 @@ gene_names <- genes |>
     lapply(seq_len(nrow(records)), function(i) {
       along <- sum(xy[i, ] * c(cos(a), sin(a)))
       offset <- sum(xy[i, ] * c(-sin(a), cos(a)))
-      geom_gene_label(aes(label = label), data = records[i, ], anchor_layer = "genes",
+      geom_gene_label(aes(feature_id = feature_id, label = label), data = records[i, ], layer = "genes",
         hjust = as.integer(xy[i, 1] < 0), size = 3.4,
         leader = "elbow", segment_linetype = "auto",
         segment_colour = "#666D64", segment_linewidth = 0.23,
-        label_layout = layout_label_fixed(orientation = "horizontal",
-          side = if (offset < 0) "negative" else "positive", offset = abs(offset), along = along))
+        label_layout = label_fixed(orientation = "horizontal",
+          side = if (offset < 0) "negative" else "positive", offset = abs(offset), offset_along = along))
     })
   }, .keep = TRUE)
 overview + gene_names +

@@ -12,4 +12,4 @@
 
 {{example:circular-cut-detail}}
 
-单个碱基位置用 `geom_site()`。默认情况下，`geom_restriction_site()` 在上链边界画一条短刻线；如果只知道下链边界，就画在那里。本例设置 `shape = "cut"`，分别显示两条链的边界。在完整圆图上，[圈外标签](annotations.md)直接指向记录中的切口边界。
+单个碱基位置用 `geom_site()`。默认情况下，`geom_cuts()` 在每个已知切口边界（`boundary` 与 `boundary2`）绘制标记。本例设置 `shape = "tick"`，分别显示两条链的边界。在完整圆图上，[圈外标签](annotations.md)直接指向记录中的切口边界。

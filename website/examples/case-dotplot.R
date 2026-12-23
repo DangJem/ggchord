@@ -32,11 +32,15 @@ position_labels <- as.vector(rbind("1", scales::label_comma()(sequences$length))
 
 # @section overview
 paper <- "#FFFCF5"
-matrix_plot <- function(point_size) ggchord(sequences) +
+matrix_plot <- function(point_size) ggchord(sequences, aes(seq_id = seq_id, length = length)) +
 # @section drawing
   geom_point(aes(x, y, fill = density), data = density_marks, inherit.aes = FALSE,
     shape = 21, stroke = 0, size = point_size, alpha = 0.88) +
-  geom_dotplot_segment(aes(colour = identity_pct, linewidth = alignment_length),
+  geom_dotplot_segment(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        strand = strand, strand2 = strand2,
+        colour = identity_pct, linewidth = alignment_length),
     data = observed$links, alpha = 0.95) +
 # @section detail
   scale_fill_manual("Pairs per 1 kb × 1 kb bin", values = c(
@@ -45,7 +49,7 @@ matrix_plot <- function(point_size) ggchord(sequences) +
     guide = guide_legend(nrow = 1, order = 3,
       override.aes = list(shape = 21, size = 3.2, stroke = 0, alpha = 1))) +
   scale_colour_stepsn(
-    name = "Identity (%)", colours = pal_pident(), limits = c(0, 100),
+    name = "Identity (%)", colours = pal_identity_pct_binned(), limits = c(0, 100),
     breaks = c(0, 50, 80, 90, 95, 100),
     guide = guide_coloursteps(direction = "horizontal", order = 1,
       even.steps = FALSE, show.limits = TRUE,

@@ -199,7 +199,7 @@
       "unknown_id",
       "out_of_range",
       "reversed_interval",
-      "invalid_pident"
+      "invalid_identity_pct"
     ],
     "purpose": {
       "en": "Clean ggchord input data with explicit, report-driven policies"
@@ -439,7 +439,7 @@
     "reason": "Reviewed input/output, constraints and runnable canonical section; key-parameter level applies only to listed behavior",
     "modes": "observed alignment filtering, not recomputation",
     "parameters": [
-      "min_pident",
+      "min_identity_pct",
       "min_length"
     ],
     "purpose": {
@@ -629,7 +629,7 @@
       "shape",
       "width",
       "arrow_head_style",
-      "short_feature",
+      "short_span",
       "segment_boundaries",
       "preset",
       "arrow_head_length",
@@ -672,7 +672,7 @@
       "label_repeat",
       "label_segment_colour",
       "id",
-      "anchor_layer"
+      "layer"
     ],
     "purpose": {
       "en": "Label generic genomic features"
@@ -822,7 +822,7 @@
       "en": "bp single circular recommended; linear rejected"
     }
   },
-  "geom_restriction_site": {
+  "geom_cuts": {
     "level": "L3",
     "page": "restriction-sites",
     "anchor": "restriction-labels",

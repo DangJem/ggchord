@@ -109,5 +109,7 @@
   "CDS, in ascending source order. These are not changes to genomic positions.": "按 CDS 在来源序列中的位置升序排列。原始基因组坐标不变。",
   "Convert each pair to along-spoke and normal distances for the label layout.": "把每对偏移量分别投影到辐条方向和法线方向，用于定位标签。",
   "The third tip sits just inside a long ribbon. Label it beyond the arc.": "第三根辐条的尖端紧靠一条长连带的内侧。把名称放到弧线外。",
-  "Put the two sets of names outside the ribbon channel.": "把两组名称分别放在连带通道外侧。"
+  "Put the two sets of names outside the ribbon channel.": "把两组名称分别放在连带通道外侧。",
+  "Site shapes are anchored at recorded residue positions.": "位点形状锚定在记录中的残基位置。",
+  "Match the same letters on two short rulers.": "在两条短参考序列上匹配相同字母。"
 }

@@ -58,7 +58,7 @@ Map the same signal to point size with breaks at 3 and 7. Each size now stands f
 
 {{step:legend-guide-types:binned}}
 
-Point links and Dotplot segments can map `identity_pct` to line colour. `guide_legend()` shows representative coloured strokes at chosen numeric values. For the automatic line-key styling with the ggchord palette, use [`scales_ggchord()`](../../man/scales_ggchord.Rd) with `roles = "link_pident"`. When applying [`scale_colour_link_pident()`](../../man/scale_colour_ggchord.Rd) directly, pass `guide = guide_legend()` for line keys or use its ordinary gradient guide for a colour bar.
+Point links and Dotplot segments can map `identity_pct` to line colour. `guide_legend()` shows representative coloured strokes at chosen numeric values. For the automatic line-key styling with the ggchord palette, use [`scales_ggchord()`](../../man/scales_ggchord.Rd). When applying [`scale_colour_identity_pct()`](../../man/scale_colour_ggchord.Rd) directly, pass `guide = guide_legend()` for line keys or use its ordinary gradient guide for a colour bar.
 
 {{example:legend-guide-types}}
 
@@ -66,9 +66,9 @@ Point links and Dotplot segments can map `identity_pct` to line colour. `guide_l
 
 | Mapped data | Key and reading task |
 | --- | --- |
-| Reference and feature type | Use category keys to identify the sequence or object. [`scale_colour_sequence()`](../../man/scale_colour_sequence.Rd) and [`scale_fill_feature_type()`](../../man/scale_fill_feature_type.Rd) supply palettes. A mapped [`shape_feature()`](../../man/shape_feature.Rd) specification can show a distinct annotation outline per category. |
+| Reference and feature type | Use category keys to identify the sequence or object. [`scale_colour_sequence()`](../../man/scale_colour_sequence.Rd) and [`scale_fill_feature_type()`](../../man/scale_fill_feature_type.Rd) supply palettes. A mapped [`shape_spec()`](../../man/shape_spec.Rd) specification can show a distinct annotation outline per category. |
 | Strand | [`scale_fill_strand()`](../../man/scale_fill_strand.Rd) supplies strand colours. Gene keys can also show the arrow direction for the mapped strand. |
-| Ribbon percentage identity | [`scale_fill_pident()`](../../man/scale_fill_pident.Rd) uses a proportional stepped bar. Its default boundaries are 0, 50, 80, 90, 95 and 100 percent. The fill identifies an interval; shorter steps at the high end represent narrower intervals. |
+| Ribbon percentage identity | [`scale_fill_identity_pct()`](../../man/scale_fill_identity_pct.Rd) uses a proportional stepped bar. Its default boundaries are 0, 50, 80, 90, 95 and 100 percent. The fill identifies an interval; shorter steps at the high end represent narrower intervals. |
 | Site or cut shape | A point key can show a stroke, circle, diamond, block or lollipop. A two-strand cut key shows the two strand marks. The glyph is schematic; read the actual source position or cut boundaries from the plot and data. |
 | Residue or alignment character | Tile keys show swatches. With letters mapped to colour or fill, text and tile-plus-text keys can display the corresponding character for each break. [`scale_fill_residue()`](../../man/scale_fill_residue.Rd) supplies an explicit alphabet palette. |
 | Track values and Dotplot evidence | Point, line, tile and bar geoms draw keys suited to their marks. A mapped track measurement can use a colour bar, while its height uses the track axis. In a Dotplot, match points and alignment segments can carry separate mappings; read the guide for each mark. |

@@ -32,6 +32,16 @@ scale_colour_signal(...)
 \item{...}{Arguments for the corresponding ggplot2 scale.}
 
 \item{aesthetics}{Aesthetics trained by the discrete scale.}
+
+\item{name}{Legend or scale title.}
+
+\item{limits}{Scale limits for identity percentage scales.}
+
+\item{breaks}{Legend breaks for identity percentage scales.}
+
+\item{guide}{Legend or colourbar guide specification.}
+
+\item{binned}{Whether \code{scale_colour_identity_pct()} uses stepped bins instead of a gradient.}
 }
 \value{
 A ggplot2 scale.

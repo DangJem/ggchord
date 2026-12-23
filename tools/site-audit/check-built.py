@@ -908,7 +908,7 @@ def main():
                     'sequence':'../parameters.html#scalar', 'axis':'layout_dotplot.html#ref-details',
                     'strand':'../parameters.html#width', 'strand-offset':'../parameters.html#strand',
                     'fixed-label':'../parameters.html#scope', 'band':'../parameters.html#scope',
-                    'position':'position_feature_offset.html#ref-details',
+                    'position':'position_offset.html#ref-details',
                 }
                 label = '【支持灵活参数】' if lang=='zh' else '[Flexible parameter]'
                 for term in (scope if shared else entry).iter('dt'):

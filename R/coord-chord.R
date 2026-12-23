@@ -38,6 +38,11 @@ new_coord_chord <- function(rotation, ratio, xlim, ylim, expand, clip, fit,
 #' @inheritParams coord_dotplot
 #' @param start_angle Initial angle in degrees counterclockwise from the right.
 #' @param direction Direction of the positive reference frame.
+#' @param ... Reserved, must be empty.
+#' @param angular_gap Angular clearance in degrees between adjacent reference arcs.
+#' @param radius Reference radius or named per-sequence radii.
+#' @param curvature Signed reference bend.
+#' @param group_gap Extra angular clearance in degrees between sequence groups.
 #' @return A coordinate system for a ggchord plot.
 #' @export
 #' @examples

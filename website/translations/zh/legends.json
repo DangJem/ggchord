@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3677c4d5a84cc65f87b41130edce87032aeaef006b0349cac5eba591557943b8",
+  "source_sha256": "c7d589f106a2f31b03ee0e7afde73ba261fb76414b3a5ed8eda5e6312ed30302",
   "blocks": {
     "0": {
       "source_sha256": "250dd8b688fa9f867d294fe5654b785da2a5093b0cd2c25ef16cda7ec32994f9",
@@ -157,9 +157,9 @@
       "translation": "把同一信号映射到点的大小，用 3 和 7 划分区间。每种点的大小对应一个区间，刻度标在相邻图符之间。\n"
     },
     "37": {
-      "source_sha256": "a23ee5bff3892176ed82412ea1fc2a8f3c4a1669a61dc17207d5c3f2939f39ee",
+      "source_sha256": "9f7d877346fc70024f79f26302f575eb783e38eb12231a7266b5b9588d8b9914",
       "status": "reviewed",
-      "translation": "点连接和点阵图线段都可把 `identity_pct` 映射到线色。`guide_legend()` 在选定的数值处绘制带颜色的线键。要让 ggchord 传统配色自动使用线键，可以用 [`scales_ggchord()`](../../man/scales_ggchord.Rd) 并指定 `roles = \"link_pident\"`。直接使用 [`scale_colour_link_pident()`](../../man/scale_colour_ggchord.Rd) 时，传 `guide = guide_legend()` 可得到线键，也可以沿用该标度的连续色条。\n"
+      "translation": "点连接和点阵图线段都可把 `identity_pct` 映射到线色。`guide_legend()` 在选定的数值处绘制带颜色的线键。要让 ggchord 传统配色自动使用线键，可以用 [`scales_ggchord()`](../../man/scales_ggchord.Rd)。直接使用 [`scale_colour_identity_pct()`](../../man/scale_colour_ggchord.Rd) 时，传 `guide = guide_legend()` 可显示线键，或使用默认渐变色条。\n"
     },
     "39": {
       "source_sha256": "1de4aa4195a9fe134ca66a3a6e8e8724f146726f6ddb2b1f079b14b56810b571",
@@ -177,9 +177,9 @@
       "translation": "| --- | --- |\n"
     },
     "42": {
-      "source_sha256": "8ac1adbc4aae5b05d48b37df47873ed77d8b9929a56a7ca996c02c6f89f921b7",
+      "source_sha256": "3418003caff0e853dbc6d4c0a51c7775238a4ddb1ee9ab0a9b59d6edf43b5fe6",
       "status": "reviewed",
-      "translation": "| 参考序列和特征类型 | 按类别辨认序列或对象。[`scale_colour_sequence()`](../../man/scale_colour_sequence.Rd) 和 [`scale_fill_feature_type()`](../../man/scale_fill_feature_type.Rd) 提供配色。映射 [`shape_feature()`](../../man/shape_feature.Rd) 规格还可以让不同类别使用不同的注释轮廓。 |\n"
+      "translation": "| 参考序列和特征类型 | 按类别辨认序列或对象。[`scale_colour_sequence()`](../../man/scale_colour_sequence.Rd) 和 [`scale_fill_feature_type()`](../../man/scale_fill_feature_type.Rd) 提供配色。映射 [`shape_spec()`](../../man/shape_spec.Rd) 规格还可以让不同类别使用不同的注释轮廓。 |\n"
     },
     "43": {
       "source_sha256": "41e65bc8bf3c60250d819ff097b0a78a681a846991f79e90a6338f6622fb52c7",
@@ -187,9 +187,9 @@
       "translation": "| 链向 | [`scale_fill_strand()`](../../man/scale_fill_strand.Rd) 提供链向配色。基因的图例键也可以用箭头方向表达映射的链向。 |\n"
     },
     "44": {
-      "source_sha256": "c9eae1ecbfea002d4b68d08b545a3f07ef92a269239595cf958a64b8cbf8e2ab",
+      "source_sha256": "c35ca92d1691ecffb308e2873d48248cbb95ddecd14ce213f49393c00880297e",
       "status": "reviewed",
-      "translation": "| 连带的百分比一致性 | [`scale_fill_pident()`](../../man/scale_fill_pident.Rd) 使用等比例的分级色条，默认以 0、50、80、90、95 和 100% 为界。每种填色对应一个区间，接近 100% 的短色块对应更窄的区间。 |\n"
+      "translation": "| 连带的百分比一致性 | [`scale_fill_identity_pct()`](../../man/scale_fill_identity_pct.Rd) 使用等比例的分级色条，默认以 0、50、80、90、95 和 100% 为界。每种填色对应一个区间，接近 100% 的短色块对应更窄的区间。 |\n"
     },
     "45": {
       "source_sha256": "7cf847e5819d2a94f4ddf4c811ee8032a2daa137a016a1b98bee942d4ae6ff69",

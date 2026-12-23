@@ -7,22 +7,22 @@ genes <- data.frame(
   strand = c("+", "-")
 )
 
-backbones <- ggchord(reference) +
+backbones <- ggchord(reference, aes(seq_id = seq_id, length = length)) +
   geom_seq(aes(colour = seq_id)) +
   coord_collinear()
 
 fixed <- backbones +
-  geom_gene(data = genes, fill = "#354454")
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes, fill = "#354454")
 # @step fixed plot fixed
 
 forced <- backbones +
-  geom_gene(data = genes, fill = "#354454", show.legend = TRUE)
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = genes, fill = "#354454", show.legend = TRUE)
 # @step forced plot forced
 
 shared <- backbones +
-  geom_gene(aes(fill = seq_id), data = genes)
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = seq_id), data = genes)
 # @step shared plot shared
 
 backbones +
-  geom_gene(aes(fill = strand), data = genes, id = "genes") +
+  geom_gene(aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = strand), data = genes, id = "genes") +
   scale_for(scale_fill_strand(), layers = "genes")

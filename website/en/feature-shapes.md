@@ -1,8 +1,8 @@
-A feature table supplies a source location. `geom_feature()` interprets that location and draws an annotation. `shape_feature()` describes the outline. Changing the shape leaves the recorded coordinates intact.
+A feature table supplies a source location. `geom_feature()` interprets that location and draws an annotation. `shape_spec()` describes the outline. Changing the shape leaves the recorded coordinates intact.
 
 ## Choose a preset {#feature-shape-presets}
 
-Use `shape_feature("arrow")` for a directional interval with a visible shaft and shoulders. The [preset catalogue](../../man/shape_feature.Rd) lists the interval outlines and the presets shared with point and cut layers. Choose a body or end that is legible at the final output size.
+Use `shape_spec("arrow_block")` for a directional interval with a visible shaft and shoulders. The [preset catalogue](../../man/shape_spec.Rd) lists the interval outlines and the presets shared with point and cut layers. Choose a body or end that is legible at the final output size.
 
 | Preset | Outline | Locations |
 | --- | --- | --- |
@@ -20,9 +20,9 @@ Use `shape_feature("arrow")` for a directional interval with a visible shaft and
 
 ## Set the head, body and tail {#parts}
 
-Start from `shape_feature("prototype")` when you need independent control of the three parts. Dimensions use millimetres. The length of a visible arrowhead can be constrained by a short interval. To show a very short interval by its midpoint, choose the point preset and keep both source endpoints in the data.
+Start from `shape_spec("prototype")` when you need independent control of the three parts. Dimensions use millimetres. The length of a visible arrowhead can be constrained by a short interval. To show a very short interval by its midpoint, choose the `circle` preset and keep both source endpoints in the data.
 
-For an arrow, `head_length` runs along the reference and `head_width` runs across it. For a prototype with a notched tail, set `body_shape = "block"`, `head_shape = "triangle"` and `tail_shape = "notch"`. A preset only accepts options for parts it has. Use `short_feature = "shrink"`, `"block"` or `"error"` for a profile with adjustable end lengths.
+For an arrow, `head_length` runs along the reference and `head_width` runs across it. For a prototype with a notched tail, set `body_shape = "block"`, `head_shape = "triangle"` and `tail_shape = "notch"`. A preset only accepts options for parts it has. Use `short_span = "shrink"`, `"block"` or `"error"` for a profile with adjustable end lengths.
 
 ## Use a shape with different locations {#locations}
 

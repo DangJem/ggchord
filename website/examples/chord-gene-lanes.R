@@ -6,12 +6,13 @@ genes <- data.frame(
   strand = c("+", "-", "-")
 )
 
-ggchord(reference) +
+ggchord(reference, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow() +
   geom_gene(
-    aes(fill = strand), data = genes,
-    position = position_feature_by_strand()
+    aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = strand),
+    data = genes,
+    position = position_lanes_strand()
   ) +
   scale_fill_strand() +
-  geom_seq_label() +
+  geom_seq_label(aes(label = seq_id)) +
   coord_chord()

@@ -54,7 +54,7 @@
       "en": "Change gene arrow shapes"
     },
     "api": "geom_feature",
-    "parameters": "preset = gene, arrow_head_style, short_feature",
+    "parameters": "preset = gene, arrow_head_style, short_span",
     "modes": "A / B / C (bp)",
     "page": "feature-geometry#arrow-heads",
     "level": "advanced"
@@ -73,7 +73,7 @@
     "task": {
       "en": "Colour by identity"
     },
-    "api": "scale_fill_pident",
+    "api": "scale_fill_identity_pct",
     "parameters": "breaks, limits, guide",
     "modes": "A / B",
     "page": "legends#domain-keys",
@@ -94,7 +94,7 @@
       "en": "Filter, deduplicate and merge HSPs"
     },
     "api": "filter_ggchord_links",
-    "parameters": "min_pident, min_length",
+    "parameters": "min_identity_pct, min_length",
     "modes": "A / B",
     "page": "evidence-operations#members",
     "level": "advanced"
@@ -243,7 +243,7 @@
     "task": {
       "en": "Adjust restriction label leaders"
     },
-    "api": "geom_restriction_site",
+    "api": "geom_cuts",
     "parameters": "leader, label_style, label_side",
     "modes": "C (bp)",
     "page": "restriction-sites#restriction-labels",
@@ -333,7 +333,7 @@
     "task": {
       "en": "Style centre names and lengths"
     },
-    "api": "geom_seq_label_center",
+    "api": "geom_seq_label_circle_center",
     "parameters": "mapping, position, size",
     "modes": "C",
     "page": "case-circular#map",

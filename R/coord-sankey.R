@@ -1,9 +1,11 @@
 #' Project reference relationships onto two aligned sets of paths
 #'
-#' Use [layout_sequences()] with `curvature` to bend the paths. Automatic
+#' Use `curvature` to bend the paths. Automatic
 #' tick labels follow the visible tangent, including at the endpoints.
 #'
 #' @inheritParams coord_collinear
+#' @param column_gap Clearance between the mirrored query and subject columns in mm.
+#' @param group_gap Extra clearance in mm between sequence groups.
 #' @return A coordinate system for a ggchord plot.
 #' @export
 #' @examples

@@ -49,7 +49,7 @@ coord_collinear(
 A coordinate system for a ggchord plot.
 }
 \description{
-Use \code{\link[=layout_sequences]{layout_sequences()}} with \code{curvature} to bend the reference paths.
+Use \code{curvature} to bend the reference paths.
 }
 \examples{
 seqs <- data.frame(

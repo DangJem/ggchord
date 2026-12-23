@@ -1,10 +1,10 @@
 {
-  "source_sha256": "607beaa6d0207465e11327233bd4373305eb3aa584e30926eb4cfc1ef79ddffa",
+  "source_sha256": "1e57cf9523f197b54e378163bbc26af7bc82f84ba71df5f2b3a34f9a60a6bd6f",
   "blocks": {
     "0": {
-      "source_sha256": "fc0afc7bc4f06a00cbb789867ab291965d825d913f26f7b1be5bd4c27ab960e0",
+      "source_sha256": "4c67cd33fe4049caf505d57a73c65926a5fa7ef85819243da436e6fe82463a19",
       "status": "reviewed",
-      "translation": "特征表提供来源位置。`geom_feature()` 解释这些位置并绘制注释。`shape_feature()` 描述轮廓。更改形状会保留记录中的坐标。\n"
+      "translation": "特征表提供来源位置。`geom_feature()` 解释这些位置并绘制注释。`shape_spec()` 描述轮廓。更改形状会保留记录中的坐标。\n"
     },
     "1": {
       "source_sha256": "46a036721c30b8dcfaaa8b50a734cff8c211e565a3831c9610eabb06c1d1fc90",
@@ -12,9 +12,9 @@
       "translation": "## 选择预设 {#feature-shape-presets}\n"
     },
     "2": {
-      "source_sha256": "4626992a5e1460e417e026090b667011608a90b7249b0617cd70ee7cc7bb1b7f",
+      "source_sha256": "331faa5c0903390503716a762f9bc8adc24127c98ffd4d71acd894f2b62f0cc6",
       "status": "reviewed",
-      "translation": "定向区间可使用 `shape_feature(\"arrow\")` 绘制带主体和肩部的箭头。[预设目录](../../man/shape_feature.Rd)列出了区间轮廓以及与位点、切口图层共用的预设。请按最终输出尺寸选择清晰可辨的主体和端部。\n"
+      "translation": "定向区间可使用 `shape_spec(\"arrow_block\")` 绘制带主体和肩部的箭头。[预设目录](../../man/shape_spec.Rd)列出了区间轮廓以及与位点、切口图层共用的预设。请按最终输出尺寸选择清晰可辨的主体和端部。\n"
     },
     "3": {
       "source_sha256": "fb74815580bb3204d88c951246e9e5eaf641eb94499b0eb75586c95889844617",
@@ -87,14 +87,14 @@
       "translation": "## 设置头部、主体和尾部 {#parts}\n"
     },
     "17": {
-      "source_sha256": "8275852d3a61e038da2bdb63d01f4aa693b7f05578e6102f09bd7c3e5b829a03",
+      "source_sha256": "33aad94521803e3db1079b64f946ec5ba8e8098987a999d6c04ef6924806f815",
       "status": "reviewed",
-      "translation": "需要独立控制三部分时，从 `shape_feature(\"prototype\")` 开始。尺寸以毫米为单位。短区间可能限制可见箭头的长度。想用中点标出极短区间时，可选择圆点预设，并在数据中保留两个来源端点。\n"
+      "translation": "需要独立控制三部分时，从 `shape_spec(\"prototype\")` 开始。尺寸以毫米为单位。短区间可能限制可见箭头的长度。想用中点标出极短区间时，可选择 `circle` 预设，并在数据中保留两个来源端点。\n"
     },
     "18": {
-      "source_sha256": "61fd2675e450289cfdb4309f4b777a05ea2503acfcb9127a3a01da07f9b21fd4",
+      "source_sha256": "beb83e8c56217b9caa8cd6cb76505bc7cce50a66cb1ee03d0ea3216d25d64955",
       "status": "reviewed",
-      "translation": "箭头的 `head_length` 沿参考方向测量，`head_width` 垂直于参考方向。要给原型配置凹口尾部，可设置 `body_shape = \"block\"`、`head_shape = \"triangle\"` 和 `tail_shape = \"notch\"`。预设只接受其已有部件的参数。端部长度可调时，可用 `short_feature = \"shrink\"`、`\"block\"` 或 `\"error\"` 决定如何处理短区间。\n"
+      "translation": "箭头的 `head_length` 沿参考方向测量，`head_width` 垂直于参考方向。要给原型配置凹口尾部，可设置 `body_shape = \"block\"`、`head_shape = \"triangle\"` 和 `tail_shape = \"notch\"`。预设只接受其已有部件的参数。端部长度可调时，可用 `short_span = \"shrink\"`、`\"block\"` 或 `\"error\"` 决定如何处理短区间。\n"
     },
     "19": {
       "source_sha256": "314054c99abcfb15c695426c8022812ea072444a040f10d4a8cf77213f7dcd08",

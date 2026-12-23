@@ -23,7 +23,7 @@ p + coord_spokes()
 p + coord_sankey()
 cells <- as_ggchord_grid(raw, alphabet = "DNA")
 ggchord(data = cells) +
-  geom_seq(data = ref, geometry = "none") +
+  geom_seq(aes(seq_id = seq_id, length = length), data = ref, shape = "none") +
   geom_grid() +
   geom_feature(data = feature) +
   geom_link_ribbon(data = link) +

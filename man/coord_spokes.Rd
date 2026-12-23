@@ -30,12 +30,20 @@ coord_spokes(
 \item{clip}{Panel clipping, \code{"on"} or \code{"off"}.}
 
 \item{fit}{Fit geometry, include labels, or require manual limits.}
+
+\item{...}{Reserved, must be empty.}
+
+\item{inner_radius}{Inner radial clearance around the centre.}
+
+\item{curvature}{Signed reference bend.}
+
+\item{group_gap}{Extra angular clearance in degrees between sequence groups.}
 }
 \value{
 A coordinate system for a ggchord plot.
 }
 \description{
-Use \code{\link[=layout_sequences]{layout_sequences()}} with \code{curvature} to bend the spokes.
+Use \code{curvature} to bend the spokes.
 }
 \examples{
 seqs <- data.frame(

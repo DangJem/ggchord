@@ -36,13 +36,17 @@ coord_sankey(
 
 \item{row_gap}{Row clearance in mm.}
 
+\item{column_gap}{Clearance between the mirrored query and subject columns in mm.}
+
 \item{curvature}{Signed reference bend.}
+
+\item{group_gap}{Extra clearance in mm between sequence groups.}
 }
 \value{
 A coordinate system for a ggchord plot.
 }
 \description{
-Use \code{\link[=layout_sequences]{layout_sequences()}} with \code{curvature} to bend the paths. Automatic
+Use \code{curvature} to bend the paths. Automatic
 tick labels follow the visible tangent, including at the endpoints.
 }
 \examples{

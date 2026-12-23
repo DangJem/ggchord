@@ -1,9 +1,25 @@
 {
   "layout_sequences": {
-    "orientation": "sequence",
+    "orientation": "sequence"
+  },
+  "coord_chord": {
     "angular_gap": "sequence",
-    "row_gap": "sequence",
     "radius": "sequence",
+    "curvature": "sequence"
+  },
+  "coord_circular": {
+    "angular_gap": "sequence",
+    "radius": "sequence"
+  },
+  "coord_collinear": {
+    "row_gap": "sequence",
+    "curvature": "sequence"
+  },
+  "coord_sankey": {
+    "row_gap": "sequence",
+    "curvature": "sequence"
+  },
+  "coord_spokes": {
     "curvature": "sequence"
   },
   "segment_ggchord_data": {
@@ -27,12 +43,12 @@
   "geom_link_ribbon": {
     "gap": "sequence"
   },
-  "layout_label_fixed": {
+  "label_fixed": {
     "offset": "fixed-label",
-    "along": "fixed-label",
+    "offset_along": "fixed-label",
     "side": "fixed-label"
   },
-  "layout_label_repel": {
+  "label_repel": {
     "offset": "fixed-label"
   },
   "layout_track": {
@@ -49,60 +65,50 @@
     "x_gap": "axis",
     "y_gap": "axis"
   },
-  "position_feature_offset": {
+  "position_offset": {
     "offset": "position"
   },
-  "position_feature_avoid_overlap": {
+  "position_lanes": {
     "clearance": "position",
     "lane_gap": "position",
     "padding": "position"
   },
-  "position_feature_by_category": {
+  "position_lanes_group": {
     "clearance": "position",
-    "band_gap": "position",
+    "group_gap": "position",
     "lane_gap": "position",
     "padding": "position"
   },
-  "position_feature_manual_lanes": {
+  "position_lanes_manual": {
     "lane_pitch": "position",
     "clearance": "position",
     "lane_gap": "position"
   },
-  "position_feature_follow": {
+  "position_follow": {
     "offset": "position"
   },
-  "position_feature_by_strand": {
+  "position_lanes_strand": {
     "clearance": "position",
     "lane_gap": "position",
     "padding": "position"
   },
-  "position_plasmid_inside": {
+  "position_lanes_transcript": {
     "clearance": "position",
     "lane_gap": "position",
     "padding": "position"
   },
-  "position_plasmid_outside": {
-    "clearance": "position",
-    "lane_gap": "position",
-    "padding": "position"
-  },
-  "position_transcript_lanes": {
-    "clearance": "position",
-    "lane_gap": "position",
-    "padding": "position"
-  },
-  "position_reading_frames": {
+  "position_lanes_frame": {
     "clearance": "position",
     "lane_pitch": "position",
     "lane_gap": "position"
   },
-  "position_site_spread": {
+  "position_spread": {
     "max_displacement": "position",
     "padding": "position"
   },
-  "position_link_endpoints": {
-    "query_offset": "position",
-    "subject_offset": "position"
+  "position_offset_ends": {
+    "offset": "position",
+    "offset2": "position"
   },
   "geom_seq_break": {
     "size": "sequence"

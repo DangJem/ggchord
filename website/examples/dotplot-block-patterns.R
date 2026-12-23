@@ -32,15 +32,21 @@ make_views <- function(name, order) {
     by = "block", relationship = "one-to-many"
   )
 
-  ribbons <- ggchord(references) +
-    geom_link_ribbon(aes(fill = block), data = matches, route = "straight",
+  ribbons <- ggchord(references, aes(seq_id = seq_id, length = length)) +
+    geom_link_ribbon(
+      aes(seq_id = seq_id, start = start, end = end,
+          seq_id2 = seq_id2, start2 = start2, end2 = end2,
+          strand = strand, strand2 = strand2, fill = block),
+      data = matches, route = "straight",
       alpha = 0.53, colour = NA, gap = 0) +
-    geom_seq(geometry = "line", linewidth = 0.3) +
-    geom_feature(aes(fill = block), data = features, id = "blocks",
-      shape = shape_feature("arrow_flush", head_length = 1.5),
-      position = position_feature_offset(0), thickness = 3.5, colour = "white", linewidth = 0.25) +
-    geom_feature_label(aes(label = block), anchor_layer = "blocks", size = 3.3, colour = "#152529",
-      label_layout = layout_label_fixed(orientation = "horizontal",
+    geom_seq(shape = "line", linewidth = 0.3) +
+    geom_feature(
+      aes(seq_id = seq_id, start = start, end = end, strand = strand, fill = block),
+      data = features, id = "blocks",
+      shape = shape_spec("arrow_flush", head_length = 1.5),
+      position = position_offset(0), thickness = 3.5, colour = "white", linewidth = 0.25) +
+    geom_feature_label(aes(label = block), layer = "blocks", size = 3.3, colour = "#152529",
+      label_layout = label_fixed(orientation = "horizontal",
         side = c(Q = "positive", S = "negative"), offset = 4), leader = "none") +
     scale_fill_manual(values = block_colours, guide = "none") +
     scale_seq_continuous(guide = "none") +
@@ -53,11 +59,15 @@ make_views <- function(name, order) {
   if (name == "Baseline") {
     ribbons <- ribbons + geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1,
       size = 3.5, fontface = "bold",
-      label_layout = layout_label_fixed(orientation = "horizontal", along = -1.8, offset = 0))
+      label_layout = label_fixed(orientation = "horizontal", offset_along = -1.8, offset = 0))
   }
 
-  dots <- ggchord(references) +
-    geom_dotplot_segment(aes(colour = block), data = matches, linewidth = 1.2, alpha = 1) +
+  dots <- ggchord(references, aes(seq_id = seq_id, length = length)) +
+    geom_dotplot_segment(
+      aes(seq_id = seq_id, start = start, end = end,
+          seq_id2 = seq_id2, start2 = start2, end2 = end2,
+          strand = strand, strand2 = strand2, colour = block),
+      data = matches, linewidth = 1.2, alpha = 1) +
     scale_colour_manual(values = block_colours, guide = "none") +
     layout_dotplot(x_order = "Q", y_order = "S") +
     coord_dotplot() +

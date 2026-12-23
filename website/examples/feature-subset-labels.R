@@ -9,15 +9,16 @@ features <- data.frame(
 named_features <- features[c(1, 3), ]
 # @step names data named_features[c("feature_id", "start", "end")]
 
-ggchord(reference) +
+ggchord(reference, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   geom_feature(
+    aes(seq_id = seq_id, start = start, end = end, feature_id = feature_id),
     data = features, id = "features",
-    position = position_feature_avoid_overlap(side = "negative")
+    position = position_lanes(side = "negative")
   ) +
   geom_feature_label(
-    aes(label = feature_id), data = named_features, anchor_layer = "features",
-    label_layout = layout_label_repel(region = "outside", arrangement = "columns")
+    aes(feature_id = feature_id, label = feature_id), data = named_features, layer = "features",
+    label_layout = label_repel(region = "outside", arrangement = "columns")
   ) +
   scale_seq_continuous(breaks = c(1, 25, 50, 75)) +
   coord_circular(fit = "labels")

@@ -9,7 +9,13 @@ hits <- data.frame(
 )
 retained <- filter(hits, alignment_length >= 10)
 
-ggchord(reference) +
-  geom_dotplot_segment(aes(colour = identity_pct, linewidth = alignment_length), data = retained) +
+ggchord(reference, aes(seq_id = seq_id, length = length)) +
+  geom_dotplot_segment(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        strand = strand, strand2 = strand2,
+        colour = identity_pct, linewidth = alignment_length),
+    data = retained
+  ) +
   layout_dotplot(x_order = "A", y_order = "B") +
   coord_dotplot()

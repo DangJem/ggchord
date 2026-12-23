@@ -6,7 +6,10 @@ features <- data.frame(
   type = c("gene", "repeat", "gene")
 )
 
-ggchord(reference) +
+ggchord(reference, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_feature(data = features, fill = "#2B7580", position = position_feature_offset(-4)) +
+  geom_feature(
+    aes(seq_id = seq_id, start = start, end = end),
+    data = features, fill = "#2B7580", position = position_offset(-4)
+  ) +
   coord_circular()

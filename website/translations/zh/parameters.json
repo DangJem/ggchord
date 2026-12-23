@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8c903bd596befcaa6c8cb63db295ffd734420864d5a563ba2854555e9d5a47e2",
+  "source_sha256": "0f7fea24f93156b2b464b658d1c76a518dde4e7fce6e1d907a370bac29533ef6",
   "blocks": {
     "0": {
       "source_sha256": "f02c39660399a419411d3c07fab66da94c021c4e619ecc7a36c7debf21042f7f",
@@ -77,9 +77,9 @@
       "translation": "两项设置都只指定最后一个实例。它的截断记号增大到 4 mm，标签移动到局部路径负侧。第一份副本仍使用 2 mm 记号，标签留在正侧。比较两个截断记号时，同时留意区分序列箭头所表示的方向。如果同一个窗口的两端都被裁切，两端都使用该副本的大小。\n"
     },
     "24": {
-      "source_sha256": "f84cb2253710a99e4efd3e05a9bafdcf64c25e74b886a2e02ef966c00a433d03",
+      "source_sha256": "c10b551ec8783acc217f150b6324867aeee7355ff8966c783c7996e407ff6227",
       "status": "reviewed",
-      "translation": "对于固定特征标签，`side = c(\"+\" = \"positive\", \"-\" = \"negative\")` 可以按生物链选择位置，即使翻转显示方向也按原链匹配。固定序列标签和位点标签可按参考名或实例标识设置；这些标签本身没有特征的生物链。[固定标签布局](../../man/layout_label_fixed.Rd) · [标记截断端点](../../man/geom_seq_break.Rd)\n"
+      "translation": "对于固定特征标签，`side = c(\"+\" = \"positive\", \"-\" = \"negative\")` 可以按生物链选择位置，即使翻转显示方向也按原链匹配。固定序列标签和位点标签可按参考名或实例标识设置；这些标签本身没有特征的生物链。[固定标签布局](../../man/label_fixed.Rd) · [标记截断端点](../../man/geom_seq_break.Rd)\n"
     },
     "25": {
       "source_sha256": "e862f7fa49d6f1e65361cba2067bd4c2f0e1dc56e9dd8e8a71e23a2da0cfa86f",
@@ -132,9 +132,9 @@
       "translation": "| 比对点图的方向和间隔 | 两轴使用各自的顺序；方向为 1 或 −1，间隔用源单位。见[点图轴设置](../../man/layout_dotplot.Rd)。 |\n"
     },
     "42": {
-      "source_sha256": "92b94190a96c02928a25efa5d60beff6f7c4c734ae978fb8b330b9db3ca32017",
+      "source_sha256": "f3d7d854a9958af4150e68dd5e4ba0a118f6bc5789bb718e6bf21b0e07368aca",
       "status": "reviewed",
-      "translation": "| 固定排布、净距和道间距 | 按[位置调整家族](../../man/position_feature_offset.Rd)中的具体参数核对；物理间隔采用 mm。 |\n"
+      "translation": "| 固定排布、净距和道间距 | 按[位置调整家族](../../man/position_offset.Rd)中的具体参数核对；物理间隔采用 mm。 |\n"
     },
     "43": {
       "source_sha256": "3545fef59e5680f0649370e93321918accf52aa89afcacc42238a56b97b025ec",

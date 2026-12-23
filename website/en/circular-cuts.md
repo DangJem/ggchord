@@ -12,4 +12,4 @@ Zoom to bases 394–403. The shaded recognition interval spans 396–401 bp; the
 
 {{example:circular-cut-detail}}
 
-Use `geom_site()` for a base position. By default, `geom_restriction_site()` draws one short tick at the top boundary, or at the bottom boundary if only that one is known. Here `shape = "cut"` shows both strands separately. On the full map, the [outside labels](annotations.md) use the recorded boundaries directly.
+Use `geom_site()` for a base position. By default, `geom_cuts()` draws a mark at each known cut boundary (`boundary` and `boundary2`). Here `shape = "tick"` shows both strands separately. On the full map, the [outside labels](annotations.md) use the recorded boundaries directly.

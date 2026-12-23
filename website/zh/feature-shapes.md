@@ -1,8 +1,8 @@
-特征表提供来源位置。`geom_feature()` 解释这些位置并绘制注释。`shape_feature()` 描述轮廓。更改形状会保留记录中的坐标。
+特征表提供来源位置。`geom_feature()` 解释这些位置并绘制注释。`shape_spec()` 描述轮廓。更改形状会保留记录中的坐标。
 
 ## 选择预设 {#feature-shape-presets}
 
-定向区间可使用 `shape_feature("arrow")` 绘制带主体和肩部的箭头。[预设目录](../../man/shape_feature.Rd)列出了区间轮廓以及与位点、切口图层共用的预设。请按最终输出尺寸选择清晰可辨的主体和端部。
+定向区间可使用 `shape_spec("arrow_block")` 绘制带主体和肩部的箭头。[预设目录](../../man/shape_spec.Rd)列出了区间轮廓以及与位点、切口图层共用的预设。请按最终输出尺寸选择清晰可辨的主体和端部。
 
 | 预设 | 轮廓 | 适用位置 |
 | --- | --- | --- |
@@ -20,9 +20,9 @@
 
 ## 设置头部、主体和尾部 {#parts}
 
-需要独立控制三部分时，从 `shape_feature("prototype")` 开始。尺寸以毫米为单位。短区间可能限制可见箭头的长度。想用中点标出极短区间时，可选择圆点预设，并在数据中保留两个来源端点。
+需要独立控制三部分时，从 `shape_spec("prototype")` 开始。尺寸以毫米为单位。短区间可能限制可见箭头的长度。想用中点标出极短区间时，可选择 `circle` 预设，并在数据中保留两个来源端点。
 
-箭头的 `head_length` 沿参考方向测量，`head_width` 垂直于参考方向。要给原型配置凹口尾部，可设置 `body_shape = "block"`、`head_shape = "triangle"` 和 `tail_shape = "notch"`。预设只接受其已有部件的参数。端部长度可调时，可用 `short_feature = "shrink"`、`"block"` 或 `"error"` 决定如何处理短区间。
+箭头的 `head_length` 沿参考方向测量，`head_width` 垂直于参考方向。要给原型配置凹口尾部，可设置 `body_shape = "block"`、`head_shape = "triangle"` 和 `tail_shape = "notch"`。预设只接受其已有部件的参数。端部长度可调时，可用 `short_span = "shrink"`、`"block"` 或 `"error"` 决定如何处理短区间。
 
 ## 让同一形状适配不同位置 {#locations}
 

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b488086834bc6fad1e4004cf37e2a2767f804a945761a13865686381a065f5b3",
+  "source_sha256": "3e72bee49449bf8a56dcd21425071388eaca0fc7782760ab331c1428d4f1112b",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -102,9 +102,9 @@
       "translation": "特征分道与标签绑定"
     },
     "20/title": {
-      "source_sha256": "8a949ea432d21873108c0ba38d8c7293d4c1e50b7cf1b8fb9f555a1d54ce2acb",
+      "source_sha256": "54186bc2f461f17f5fbe09b8ef8747fdd34f141b7bf15f610e1348f1b03303a8",
       "status": "reviewed",
-      "translation": "用 shape_feature() 定义特征几何"
+      "translation": "用 shape_spec() 定义特征几何"
     },
     "21/title": {
       "source_sha256": "f8f4b4114f9e84551b76a6d5333824f5a4091aa1a1be69a1d6ddeadcb618c40d",

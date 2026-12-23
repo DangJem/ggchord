@@ -1,5 +1,5 @@
 {
-  "source_sha256": "86b41200177f18ee94c9d8694b1cd2c49a9db42133788c71d5a89d04ea3b2f10",
+  "source_sha256": "b1b38add225b3c4e3adcb38f2fa91be50ecec33ef4d8434654151ec9ced5e555",
   "blocks": {
     "0": {
       "source_sha256": "34e4af2f6fc77d5d2a91d57d468742384744603b1f5f70cdb6bcacc524d9586f",
@@ -22,9 +22,9 @@
       "translation": "## 将两个标签绑定到已排好的特征 {#anchors}\n"
     },
     "5": {
-      "source_sha256": "70ca971edadc3ab5b1009a4fd6f067e59feaaa067f8a9e1787167de4a835726c",
+      "source_sha256": "fb1873bce514efd17bfb621934f2b464b5b2e07ece45d93e640b4e597a4a89b4",
       "status": "reviewed",
-      "translation": "给每个区间一个 `feature_id`，并为特征层命名。标签层只取第 1 和第 3 行，再用 `anchor_layer` 指向该特征层。中间的区间仍参与排布，只有两端的区间显示名称。\n"
+      "translation": "给每个区间一个 `feature_id`，并为特征层命名。标签层只取第 1 和第 3 行，再用 `layer` 指向该特征层。中间的区间仍参与排布，只有两端的区间显示名称。\n"
     },
     "6": {
       "source_sha256": "b3cfbd41ca78ac77ac77ba37c10e40b8d859feeb43f3b3a356892f98b1ab6125",
@@ -47,9 +47,9 @@
       "translation": "## 选择文字可放置的区域 {#placement-policy}\n"
     },
     "12": {
-      "source_sha256": "91aa66730f03f58d3528445c250d592be92f0760c113126ef69015c13ed1f555",
+      "source_sha256": "40ded21cf45f6307562190955e8b9557925ff0a7ee1bcd8df4fe94e1b47c2ade",
       "status": "reviewed",
-      "translation": "位置已知时，可用 `layout_label_fixed()` 指定偏移。本例用 `layout_label_repel()` 将两个名称排在圈外的文字列内。沿引线可找到各自的特征。标签层的 `leader` 和线型参数控制引线的显示。可在[密集图谱](circular-density.md)中比较相同设置在出版尺寸下的效果。\n"
+      "translation": "位置已知时，可用 `label_fixed()` 指定偏移。本例用 `label_repel()` 将两个名称排在圈外的文字列内。沿引线可找到各自的特征。标签层的 `leader` 和线型参数控制引线的显示。可在[密集图谱](circular-density.md)中比较相同设置在出版尺寸下的效果。\n"
     },
     "13": {
       "source_sha256": "844ec825dfc03c720a62db731863522043c1a08244f1c8a52d4b2fc666b2aa0d",

@@ -41,7 +41,7 @@ Name just the last instance in both settings. Its break mark grows to 4 mm and i
 
 {{example:flex-window-breaks}}
 
-For fixed feature labels, `side = c("+" = "positive", "-" = "negative")` can follow biological strand even when a view is reversed. Reference names and instance IDs remain available for fixed sequence and site labels; their rows have no feature strand. [Fixed label placement](../../man/layout_label_fixed.Rd) · [Mark cropped ends](../../man/geom_seq_break.Rd)
+For fixed feature labels, `side = c("+" = "positive", "-" = "negative")` can follow biological strand even when a view is reversed. Reference names and instance IDs remain available for fixed sequence and site labels; their rows have no feature strand. [Fixed label placement](../../man/label_fixed.Rd) · [Mark cropped ends](../../man/geom_seq_break.Rd)
 
 ## Put signed offsets and physical widths on the correct layer {#strand}
 
@@ -70,7 +70,7 @@ For example, to keep your sequence backbones but hide their position guides, add
 | --- | --- |
 | Arc radius, curvature or angular gap | Sequence layout; use a named reference where it applies. |
 | Dot plot orientation and gap | Each axis uses its own order; orientations are 1 or −1 and gaps use source units. [Axis settings](../../man/layout_dotplot.Rd). |
-| Fixed placement, clearance and lane spacing | Consult the exact parameter on the [Position family](../../man/position_feature_offset.Rd); physical spacing is in mm. |
+| Fixed placement, clearance and lane spacing | Consult the exact parameter on the [Position family](../../man/position_offset.Rd); physical spacing is in mm. |
 | Feature colour or a measured signal | Map the data column and configure a visual scale. [Layer grammar](layer-grammar.md). |
 
 The [API reference](reference.md) marks support next to the individual argument. Read that entry before applying a format from one parameter to another.

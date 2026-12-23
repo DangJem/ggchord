@@ -6,7 +6,11 @@ hits <- data.frame(
   seq_id2 = "B", start2 = c(30, 10), end2 = c(50, 15)
 )
 
-ggchord(reference) +
+ggchord(reference, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow(aes(colour = seq_id)) +
-  geom_link_ribbon(data = hits) +
+  geom_link_ribbon(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2),
+    data = hits
+  ) +
   coord_sankey()

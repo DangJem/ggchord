@@ -856,7 +856,7 @@
   {
     "id": "compareshortauto",
     "object": "p_compareshortauto",
-    "parameter": "short_feature",
+    "parameter": "short_span",
     "value": "auto",
     "snippets": [
       "comparegenedata",
@@ -875,7 +875,7 @@
   {
     "id": "compareshortwedge",
     "object": "p_compareshortwedge",
-    "parameter": "short_feature",
+    "parameter": "short_span",
     "value": "wedge",
     "snippets": [
       "comparegenedata",
@@ -894,7 +894,7 @@
   {
     "id": "compareshortblock",
     "object": "p_compareshortblock",
-    "parameter": "short_feature",
+    "parameter": "short_span",
     "value": "block",
     "snippets": [
       "comparegenedata",

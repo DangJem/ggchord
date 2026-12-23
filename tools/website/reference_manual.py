@@ -43,7 +43,7 @@ FLEXIBLE_LINKS = {
     'sequence': '../parameters.html#scalar', 'axis': 'layout_dotplot.html#ref-details',
     'strand': '../parameters.html#width', 'strand-offset': '../parameters.html#strand',
     'fixed-label': '../parameters.html#scope', 'band': '../parameters.html#scope',
-    'position': 'position_feature_offset.html#ref-details',
+    'position': 'position_offset.html#ref-details',
 }
 UPSTREAM = (
     ('aes(), after_stat()', 'aes_eval.html'), ('vars()', 'vars.html'),
@@ -92,14 +92,16 @@ def feature_presets():
 
 def feature_preset_documentation(locale, arguments):
     presets = feature_presets()
-    topic = locale['topics']['shape_feature']
+    topic = locale['topics']['shape_spec']
     labels = topic['preset_table']
     separator = labels['separator']
     table = [labels['headers'], ['---'] * len(labels['headers'])]
     for name, spec in presets.items():
         parts = ' / '.join(f'`{spec[part + "_shape"]}`' for part in ('body', 'head', 'tail'))
         locations = separator.join(labels['placement'][role] for role in spec['placement'].values())
-        parameters = separator.join(f'`{param}`' for param in spec['parameters'])
+        parameters = separator.join(
+            f'`{"short_span" if param == "short_feature" else param}`' for param in spec['parameters']
+        )
         for rule in ('width_rule', 'length_rule'):
             if spec[rule] != 'adjustable':
                 parameters += '<br>' + labels['rules'][rule][spec[rule]]
@@ -111,14 +113,33 @@ def feature_preset_documentation(locale, arguments):
     row['description'] = row['description'].replace('{{feature-preset-names}}', terms)
 
 
+def topic_digests(en_locale):
+    return {
+        key: hashlib.sha256(
+            json.dumps(en_locale['topics'][key], sort_keys=True, ensure_ascii=False).encode('utf-8')
+        ).hexdigest()
+        for key in en_locale['topics']
+    }
+
+
 def load():
     structure = read(SOURCE / 'structure.json')
     locales = {lang: read(SOURCE / f'{lang}.json') for lang in LOCALES}
     digest = hashlib.sha256((SOURCE / 'en.json').read_bytes()).hexdigest()
     if locales['zh']['source_sha256'] != digest:
         raise ValueError('The Han reference requires review against the current English source')
+    recorded_topics = locales['zh'].get('topic_sha256')
+    if not isinstance(recorded_topics, dict):
+        raise ValueError('The Han reference must record topic-level English source SHA-256 digests')
+    expected_topics = topic_digests(locales['en'])
+    stale_topics = [k for k in expected_topics if recorded_topics.get(k) != expected_topics[k]]
+    extra_topics = sorted(set(recorded_topics) - set(expected_topics))
+    if stale_topics or extra_topics:
+        raise ValueError(
+            f'The Han reference topic_sha256 is out of date (stale={stale_topics[:8]}, extra={extra_topics[:8]})'
+        )
     for locale in locales.values():
-        feature_preset_documentation(locale, structure['topics']['shape_feature']['arguments'])
+        feature_preset_documentation(locale, structure['topics']['shape_spec']['arguments'])
     topics = structure['topics']
     exports = set(re.findall(r'^export\(([^)]+)\)', (ROOT / 'NAMESPACE').read_text(), re.M))
     if set(topics) != exports | NATIVE:

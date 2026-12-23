@@ -1,5 +1,5 @@
 {
-  "source_sha256": "cf0e12eaec7439df5207e35f5b0999e2bb22a74c951c0c2425d8dca63ff2320c",
+  "source_sha256": "1ab2f4167ccc22df82c4e45814d006196bff41ace2466acc53f4da29514d9804",
   "blocks": {
     "0": {
       "source_sha256": "ae6dfc850e4296425c163e802878dc6dc3705670eaff7a4d201d43beda257193",
@@ -47,9 +47,9 @@
       "translation": "下方 24 个字符来自 `examples/fasta/OQ646790.1.fna`，对应 OQ646790.1 正链第 11,006–11,029 位。给出片段首位的来源坐标和链方向，每 12 列折行，然后测量已注册的图。两次查询使用同一份测量快照。[来源文件与校验和](../../data-raw/website-data-sources.tsv)。\n"
     },
     "12": {
-      "source_sha256": "4f666d4784e2073575898554bb63d66948447313e3b1b8222a9a7295f4bcec71",
+      "source_sha256": "cd748217c7436b553633dda5f5d078fbd57dc8214f903a8deb45697324a0013b",
       "status": "reviewed",
-      "translation": "用 `geom_grid()` 绘制比对行，通过 `layout_grid(line_width = 12)` 让整个网格每 12 列换行。看第二行的第一个格子，它虽然回到了左边缘，比对列号仍是 13。\n"
+      "translation": "用 `geom_grid()` 绘制比对行，通过 `layout_grid(columns_per_line = 12)` 让整个网格每 12 列换行。看第二行的第一个格子，它虽然回到了左边缘，比对列号仍是 13。\n"
     },
     "14": {
       "source_sha256": "54b63db7978d4f07463dddb17ee39eda439390041f4ce5085233483b71e8b9d0",

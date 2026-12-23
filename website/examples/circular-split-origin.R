@@ -6,8 +6,8 @@ promoter$segments <- list(data.frame(start = c(5404, 1), end = c(5420, 2)))
 
 # @step pieces data promoter$segments[[1]]
 
-ggchord(reference) +
+ggchord(reference, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_feature(data = promoter) +
+  geom_feature(aes(seq_id = seq_id, start = start, end = end, strand = strand), data = promoter) +
   scale_seq_continuous(breaks = c(1, 1000, 2000, 3000, 4000, 5000)) +
   coord_circular()

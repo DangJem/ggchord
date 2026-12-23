@@ -219,7 +219,7 @@
       "unknown_id",
       "out_of_range",
       "reversed_interval",
-      "invalid_pident"
+      "invalid_identity_pct"
     ],
     "purpose": {
       "zh": "按明确策略清理输入并返回报告",
@@ -483,7 +483,7 @@
     "reason": "Reviewed input/output, constraints and runnable canonical section; key-parameter level applies only to listed behavior",
     "modes": "observed alignment filtering, not recomputation",
     "parameters": [
-      "min_pident",
+      "min_identity_pct",
       "min_length"
     ],
     "purpose": {
@@ -689,7 +689,7 @@
       "shape",
       "width",
       "arrow_head_style",
-      "short_feature",
+      "short_span",
       "segment_boundaries",
       "preset",
       "arrow_head_length",
@@ -734,7 +734,7 @@
       "label_repeat",
       "label_segment_colour",
       "id",
-      "anchor_layer"
+      "layer"
     ],
     "purpose": {
       "zh": "为通用基因组注释添加标签",
@@ -898,7 +898,7 @@
       "en": "bp single circular recommended; linear rejected"
     }
   },
-  "geom_restriction_site": {
+  "geom_cuts": {
     "level": "L3",
     "page": "restriction-sites",
     "anchor": "restriction-labels",
@@ -916,14 +916,14 @@
       "label_size"
     ],
     "purpose": {
-      "zh": "绘制酶切位点、标签和确定性引导线",
+      "zh": "绘制酶切或断裂切口标记",
       "en": "Draw restriction sites, labels and deterministic leaders"
     },
     "alias_of": "",
     "case": "plasmids",
     "scope": "documented canonical use; not all combinations",
     "modes_localized": {
-      "zh": "bp；推荐单圆图；共线性拒绝",
+      "zh": "按已知边界绘制；支持连续坐标与 Grid",
       "en": "bp single circular recommended; linear rejected"
     }
   },

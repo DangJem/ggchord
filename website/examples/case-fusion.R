@@ -27,22 +27,27 @@ panel_theme <- theme_ggchord_publication() +
 
 # Each panel uses the original source coordinates, including the windowed detail.
 relationship_view <- function(sequences, links, genes) {
-  ggchord(sequences) +
-    geom_link_ribbon(aes(fill = identity_pct), data = links, alpha = 0.42,
+  ggchord(sequences, aes(seq_id = seq_id, length = length)) +
+    geom_link_ribbon(
+      aes(seq_id = seq_id, start = start, end = end,
+          seq_id2 = seq_id2, start2 = start2, end2 = end2,
+          strand = strand, strand2 = strand2, fill = identity_pct),
+      data = links, alpha = 0.42,
       linewidth = 0.22, colour = "#516960", curvature = 0.55, avoid = "smooth") +
     # Collect all categories from each mapped guide, including in subset panels.
     geom_seq_arrow(aes(colour = seq_id), linewidth = 1,
       show.legend = c(colour = TRUE, fill = FALSE),
       arrow = arrow(length = unit(1.6, "mm"), type = "closed")) +
     geom_gene(
-      aes(fill = strand, position_offset = case_when(
+      aes(seq_id = seq_id, start = start, end = end, strand = strand,
+          feature_id = feature_id, fill = strand, position_offset = case_when(
         strand == "+" ~ 1.3, strand == "-" ~ -1.3, TRUE ~ 0
       )),
-      data = genes, id = "genes", position = position_feature_offset(), thickness = 1.55, linewidth = 0.17,
+      data = genes, id = "genes", position = position_offset(), thickness = 1.55, linewidth = 0.17,
       show.legend = c(fill = TRUE, colour = FALSE)) +
     scale_colour_manual(name = "Sequence", values = sequence_colours,
       limits = names(sequence_colours), drop = FALSE, guide = guide_legend(nrow = 2, order = 2)) +
-    scale_fill_pident() +
+    scale_fill_identity_pct() +
     scale_for(scale_fill_manual(name = "Strand", values = strand_colours,
       limits = names(strand_colours), drop = FALSE, guide = guide_legend(nrow = 1, order = 1,
         override.aes = list(strand = c("+", "-")),
@@ -54,13 +59,13 @@ relationship_view <- function(sequences, links, genes) {
 }
 overview <- relationship_view(study$seq_data, study$links, study$features)
 seq_names <- function(offset = 3) geom_seq_label(aes(label = seq_id), anchor = "start", hjust = 1, size = 3.25,
-  label_layout = layout_label_fixed(orientation = "horizontal", along = -5, side = "negative", offset = offset))
+  label_layout = label_fixed(orientation = "horizontal", offset_along = -5, side = "negative", offset = offset))
 chord <- overview +
   geom_seq_label(aes(label = seq_id), size = 3.3,
-    label_layout = layout_label_fixed(orientation = "tangent", offset = 10)) +
+    label_layout = label_fixed(orientation = "tangent", offset = 10)) +
   scale_seq_continuous(guide = "none") +
-  layout_sequences(angular_gap = 7, orientation = study$orientation) +
-  coord_chord(start_angle = 27, fit = "labels") +
+  layout_sequences(orientation = study$orientation) +
+  coord_chord(start_angle = 27, angular_gap = 7, fit = "labels") +
   labs(title = "A  |  Chord", subtitle = "6 HSPs; CDS on four genomes")
 include_endpoints <- function(breaks) {
   function(limits) {
@@ -72,16 +77,16 @@ overview_axis <- scale_seq_continuous(name = NULL, breaks = include_endpoints(br
   labels = label_comma(), minor_breaks = NULL, guide = guide_seq_axis(side = "negative"))
 # The third tip sits just inside a long ribbon. Label it beyond the arc.
 spoke_names <- function(rows, along) {
-  geom_seq_label(aes(label = seq_id), data = slice(study$seq_data, rows),
+  geom_seq_label(aes(seq_id = seq_id, label = seq_id), data = slice(study$seq_data, rows),
     anchor = "end", size = 3.25,
-    label_layout = layout_label_fixed(orientation = "normal", offset = 0, along = along))
+    label_layout = label_fixed(orientation = "normal", offset = 0, offset_along = along))
 }
 radial <- overview +
   spoke_names(c(1, 2, 4), 5) +
   spoke_names(3, 11) +
   scale_seq_continuous(guide = "none") +
-  layout_sequences(inner_radius = 0.16, orientation = study$orientation) +
-  coord_spokes(start_angle = 45, fit = "labels") +
+  layout_sequences(orientation = study$orientation) +
+  coord_spokes(start_angle = 45, inner_radius = 0.16, fit = "labels") +
   theme(plot.title = element_text(hjust = 1), plot.subtitle = element_text(hjust = 1)) +
   labs(title = "C  |  Radial", subtitle = "Shared intervals; A / D")
 
@@ -98,10 +103,10 @@ longest_visible <- detail_genes |>
   slice_head(n = 1) |>
   ungroup()
 detail_label <- function(features, side, hjust = 0) {
-  geom_gene_label(aes(label = anno), data = features,
-    anchor_layer = "genes", size = 2.9, hjust = hjust, segment_colour = "#70766B",
+  geom_gene_label(aes(feature_id = feature_id, label = anno), data = features,
+    layer = "genes", size = 2.9, hjust = hjust, segment_colour = "#70766B",
     segment_linewidth = 0.18,
-    label_layout = layout_label_repel(arrangement = "local", side = side,
+    label_layout = label_repel(arrangement = "local", side = side,
       orientation = "horizontal", offset = 6, padding = 1.2,
       fit = "wrap", wrap = 19, max_lines = 3))
 }
@@ -135,19 +140,19 @@ sankey <- overview +
   # Put the two sets of names outside the ribbon channel.
   lapply(c("left", "right"), function(column) {
     rows <- study$seq_data |> mutate(instance_id = paste(column, seq_id, sep = ":"))
-    geom_seq_label(aes(label = seq_id), data = rows, size = 3.1,
-      label_layout = layout_label_fixed(orientation = "horizontal",
+    geom_seq_label(aes(seq_id = seq_id, instance_id = instance_id, label = seq_id), data = rows, size = 3.1,
+      label_layout = label_fixed(orientation = "horizontal",
         side = if (column == "left") "positive" else "negative", offset = 6))
   }) +
   scale_seq_continuous(guide = "none") +
-  layout_sequences(column_gap = 44, row_gap = 5, orientation = study$orientation) +
-  coord_sankey(axis = "x", fit = "labels", clip = "off") +
+  layout_sequences(orientation = study$orientation) +
+  coord_sankey(axis = "x", column_gap = 44, row_gap = 5, fit = "labels", clip = "off") +
   labs(title = "B  |  Horizontal Sankey", subtitle = "Query and subject copies of the four genomes")
 
 # @section drawing
 linear <- overview + seq_names() + overview_axis +
-  layout_sequences(row_gap = 18, align = "center", orientation = study$orientation) +
-  coord_collinear(fit = "labels", clip = "off") +
+  layout_sequences(orientation = study$orientation) +
+  coord_collinear(row_gap = 18, align = "center", fit = "labels", clip = "off") +
   labs(title = "D  |  Collinear", subtitle = "Four full-length rows; two source windows enlarged in E")
 
 # @section assembly
@@ -158,8 +163,8 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
   zoom <- relationship_view(study$context_sequences, study$selected, detail_genes) +
     seq_names(offset = 0) +
     detail_labels +
-    layout_sequences(windows = windows, row_gap = zoom_gap, align = "center") +
-    coord_collinear(ylim = c(-0.92, zoom_top), fit = "labels", clip = "off") +
+    layout_sequences(windows = windows) +
+    coord_collinear(row_gap = zoom_gap, align = "center", ylim = c(-0.92, zoom_top), fit = "labels", clip = "off") +
     scale_seq_continuous(name = NULL, coordinates = "source",
       breaks = include_endpoints(breaks_width(4000, offset = 2000)), labels = label_comma(),
       minor_breaks = NULL, guide = guide_seq_axis(side = "negative")) +
@@ -169,7 +174,11 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
     labs(title = "E  |  Local zoom", subtitle = "Source windows + 800 bp flanks")
 
   # Fixed aspect keeps the bordered cells square. The source ruler shares their frame.
-  bases <- ggchord(data = cells) +
+  bases <- ggchord(
+    cells,
+    aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
+        letter = letter, alphabet = alphabet, alignment_id = alignment_id)
+  ) +
     geom_grid(aes(fill = letter), size = residue_size, fontface = "bold",
       cell_colour = "#64566F", cell_linewidth = 0.24,
       overflow = "error", show.legend = FALSE) +
@@ -196,9 +205,19 @@ draw_fusion <- function(panel_layout = areas, linear_view = linear, sankey_view 
                 center = linear_view, zoom = zoom, bases = bases)
   ggchord_fusion(views, guides = "collect") +
     layout_fusion(panel_layout) +
-    geom_link_ribbon(aes(fill = relation), data = filter(connections, relation == "A - B"),
+    geom_link_ribbon(
+      aes(seq_id = seq_id, start = start, end = end,
+          seq_id2 = seq_id2, start2 = start2, end2 = end2,
+          panel_path = panel_path, panel_path2 = panel_path2,
+          instance_id2 = instance_id2, fill = relation),
+      data = filter(connections, relation == "A - B"),
       curvature = 0.09, alpha = 0.30, colour = "#536571", linewidth = 0.22) +
-    geom_link_ribbon(aes(fill = relation), data = filter(connections, relation != "A - B"),
+    geom_link_ribbon(
+      aes(seq_id = seq_id, start = start, end = end,
+          seq_id2 = seq_id2, start2 = start2, end2 = end2,
+          panel_path = panel_path, panel_path2 = panel_path2,
+          fill = relation),
+      data = filter(connections, relation != "A - B"),
       curvature = 0.20, alpha = 0.46, colour = "#536571", linewidth = 0.22) +
     scale_fill_manual(name = legend_title,
       values = c("A - B" = "#527FB8", "A - C" = "#CE9741", "C - D" = "#9064AC")) +

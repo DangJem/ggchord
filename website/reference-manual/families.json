@@ -8,7 +8,7 @@
   "layer_id": [
     "layer_id",
     "auto_id",
-    "auto_anchor"
+    "auto_layer"
   ],
   "coord_chord": [
     "coord_chord"
@@ -38,7 +38,8 @@
   ],
   "layout_sequences": [
     "layout_sequences",
-    "suggest_sequence_layout"
+    "suggest_sequence_layout",
+    "seq_groups"
   ],
   "layout_dotplot": [
     "layout_dotplot"
@@ -49,7 +50,8 @@
   ],
   "geom_seq_label": [
     "geom_seq_label",
-    "geom_seq_label_center"
+    "geom_seq_label_circle_center",
+    "geom_seq_group_label"
   ],
   "geom_seq_break": [
     "geom_seq_break"
@@ -60,16 +62,19 @@
     "geom_primer",
     "geom_seq_region",
     "geom_site",
-    "geom_restriction_site"
+    "geom_cuts"
   ],
-  "shape_feature": [
-    "shape_feature"
+  "shape_spec": [
+    "shape_spec",
+    "shape_part"
   ],
   "geom_feature_label": [
     "geom_feature_label",
     "geom_gene_label",
     "geom_primer_label",
-    "geom_site_label"
+    "geom_site_label",
+    "geom_cuts_label",
+    "geom_labels"
   ],
   "geom_link_line": [
     "geom_link_line"
@@ -108,23 +113,21 @@
   "annotation_seq_scalebar": [
     "annotation_seq_scalebar"
   ],
-  "layout_label_fixed": [
-    "layout_label_fixed",
-    "layout_label_repel"
+  "label_fixed": [
+    "label_fixed",
+    "label_repel"
   ],
-  "position_feature_offset": [
-    "position_feature_offset",
-    "position_feature_avoid_overlap",
-    "position_feature_by_category",
-    "position_feature_manual_lanes",
-    "position_feature_follow",
-    "position_feature_by_strand",
-    "position_plasmid_inside",
-    "position_plasmid_outside",
-    "position_transcript_lanes",
-    "position_reading_frames",
-    "position_site_spread",
-    "position_link_endpoints"
+  "position_offset": [
+    "position_offset",
+    "position_lanes",
+    "position_lanes_group",
+    "position_lanes_manual",
+    "position_follow",
+    "position_lanes_strand",
+    "position_lanes_transcript",
+    "position_lanes_frame",
+    "position_spread",
+    "position_offset_ends"
   ],
   "stat_coverage": [
     "stat_coverage"
@@ -136,7 +139,10 @@
     "scale_colour_sequence",
     "scale_fill_strand",
     "scale_fill_feature_type",
-    "scale_fill_pident"
+    "scale_fill_identity_pct",
+    "scale_fill_sequence",
+    "scale_colour_strand",
+    "scale_colour_feature_type"
   ],
   "scale_fill_residue": [
     "scale_fill_residue"
@@ -265,8 +271,8 @@
     "pal_strand",
     "pal_feature_type",
     "pal_plasmid",
-    "pal_pident",
-    "pal_link_pident",
+    "pal_identity_pct_binned",
+    "pal_identity_pct_continuous",
     "pal_signal",
     "pal_residue"
   ],
@@ -274,7 +280,7 @@
     "scale_colour_ggchord",
     "scale_fill_ggchord",
     "scale_fill_plasmid",
-    "scale_colour_link_pident",
+    "scale_colour_identity_pct",
     "scale_fill_signal",
     "scale_colour_signal"
   ],
@@ -320,5 +326,16 @@
   ],
   "scale_colour_residue": [
     "scale_colour_residue"
+  ],
+  "annotation_seq_ends": [
+    "annotation_seq_ends",
+    "annotation_seq_end_line",
+    "annotation_seq_end_label"
+  ],
+  "layout_pair": [
+    "layout_pair"
+  ],
+  "layout_ring": [
+    "layout_ring"
   ]
 }

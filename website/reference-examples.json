@@ -29,7 +29,7 @@
   "focus_ggchord_data": "region <- data.frame(accver = seq_data_example$accver[1], start = 100, end = 1000)\nfocused <- focus_ggchord_data(seq_data_example, loci = region)\nfocused$seq_data",
   "find_common_features": "features <- find_common_features(plasmid_example_pUC19)\nhead(features[, c(\"accver\", \"start\", \"end\", \"strand\", \"anno\")])",
   "find_restriction_sites": "sites <- find_restriction_sites(plasmid_example_pUC19, enzymes = \"EcoRI\")\nhead(sites[, c(\"accver\", \"enzyme\", \"start\", \"end\", \"strand\")])",
-  "geom_restriction_site": "sites <- find_restriction_sites(plasmid_example_pUC19, enzymes = \"EcoRI\")\nggchord(plasmid_example_pUC19) +\n  geom_seq() +\n  geom_restriction_site(data = sites) +\n  coord_circular()",
+  "geom_cuts": "sites <- find_restriction_sites(plasmid_example_pUC19, enzymes = \"EcoRI\")\nggchord(plasmid_example_pUC19) +\n  geom_seq() +\n  geom_cuts(data = sites) +\n  coord_circular()",
   "as.data.frame.ggchord_validation": "report <- validate_ggchord_data(seq_data_example, ribbon_data_example)\nas.data.frame(report)",
   "print.ggchord_clean": "cleaned <- clean_ggchord_data(seq_data_example, ribbon_data_example)\nprint(cleaned)",
   "ggchord_data_contract": "sequences <- as_ggchord_seq(seq_data_example)\nhead(sequences)\nvalidate_ggchord_data(sequences, ribbon_data_example)",

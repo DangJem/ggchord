@@ -27,7 +27,7 @@ The consensus row gives each visible sequence one vote per column. A unique most
 
 The 24 letters below are the forward-strand bases 11,006–11,029 of OQ646790.1, copied from `examples/fasta/OQ646790.1.fna`. Supply the first source base and strand, wrap every 12 columns and measure the registered plot. Use the same snapshot for both queries. [Source files and checksums](../../data-raw/website-data-sources.tsv).
 
-Draw the aligned rows with `geom_grid()` and set `layout_grid(line_width = 12)` to wrap the grid after column 12. Find the first cell on the second line. Its alignment column is still 13 although it is back on the left edge.
+Draw the aligned rows with `geom_grid()` and set `layout_grid(columns_per_line = 12)` to wrap the grid after column 12. Find the first cell on the second line. Its alignment column is still 13 although it is back on the left edge.
 
 {{step:wrapped-position-query:wrapped}}
 

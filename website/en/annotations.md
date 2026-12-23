@@ -8,7 +8,7 @@ Find bases 32–40, where both gene intervals are present. A position adjustment
 
 ## Bind two labels to the placed features {#anchors}
 
-Give each interval a `feature_id` and name the feature layer. Supply rows 1 and 3 to the label layer and point its `anchor_layer` at that named layer. The middle interval participates in placement even though only the two outer intervals have labels.
+Give each interval a `feature_id` and name the feature layer. Supply rows 1 and 3 to the label layer and point its `layer` at that named layer. The middle interval participates in placement even though only the two outer intervals have labels.
 
 Select the two intervals that need names. The two printed IDs will go to the text layer; the full three-row table still goes to the feature layer.
 
@@ -22,7 +22,7 @@ Read the unlabelled middle shape as a quick check. It still occupies its origina
 
 ## Choose where the text may go {#placement-policy}
 
-Use `layout_label_fixed()` for a known offset. Here `layout_label_repel()` puts the two names in columns outside the circle. Follow each leader to its feature. The label layer controls the `leader` setting and line style. Compare the same choices at publication size on the [dense map](circular-density.md).
+Use `label_fixed()` for a known offset. Here `label_repel()` puts the two names in columns outside the circle. Follow each leader to its feature. The label layer controls the `leader` setting and line style. Compare the same choices at publication size on the [dense map](circular-density.md).
 
 Next, [add a quantitative ring](tracks.md) to the same reference.
 

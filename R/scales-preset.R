@@ -56,8 +56,13 @@ pal_identity_pct_continuous <- function() c("#34457E", "#2FA96B")
 pal_signal <- function() c("#31507D", "#65B4A8", "#F0D56A")
 
 #' Apply a traditional ggchord palette with a native scale
+#' @param name Legend or scale title.
 #' @param ... Arguments for the corresponding ggplot2 scale.
 #' @param aesthetics Aesthetics trained by the discrete scale.
+#' @param limits Scale limits for identity percentage scales.
+#' @param breaks Legend breaks for identity percentage scales.
+#' @param guide Legend or colourbar guide specification.
+#' @param binned Whether `scale_colour_identity_pct()` uses stepped bins instead of a gradient.
 #' @return A ggplot2 scale.
 #' @export
 scale_colour_ggchord <- function(..., aesthetics = "colour") {

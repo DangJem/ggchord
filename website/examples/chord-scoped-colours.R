@@ -10,14 +10,22 @@ hits <- data.frame(
   seq_id2 = "B", start2 = c(30, 10), end2 = c(50, 15), identity_pct = c(95, 80)
 )
 
-relations <- ggchord(reference) +
+relations <- ggchord(reference, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow() +
-  geom_link_ribbon(aes(fill = identity_pct), data = hits, id = "matches") +
-  scale_for(scale_fill_pident(), layers = "matches") +
+  geom_link_ribbon(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2, fill = identity_pct),
+    data = hits, id = "matches"
+  ) +
+  scale_for(scale_fill_identity_pct(), layers = "matches") +
   coord_chord(fit = "labels")
 # @step ribbons plot relations
 
 relations +
-  geom_gene(aes(fill = strand), data = genes, id = "coding") +
-  geom_gene_label(aes(label = feature_id), data = genes, anchor_layer = "coding") +
+  geom_gene(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand,
+        feature_id = feature_id, fill = strand),
+    data = genes, id = "coding"
+  ) +
+  geom_gene_label(aes(feature_id = feature_id, label = feature_id), data = genes, layer = "coding") +
   scale_for(scale_fill_strand(), layers = "coding")

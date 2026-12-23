@@ -47,6 +47,8 @@
 #'   Fusion uses identity Stat and Position, straight or curved routes, and
 #'   native visual scales. Endpoints are projected on the actual backbone
 #'   without an additional gap or obstacle routing.
+#' @param tip Optional decorative arrowhead placement on ribbon ends (`"none"`, `"from"`, `"to"`, or `"both"`).
+#' @param tip_length Length of ribbon endpoint arrowheads in mm.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Source references are `seq_id` and `seq_id2`. Point links consume `pos` and `pos2`. Interval links and alignment segments consume closed interval endpoints on both references. Supply reliable `strand` and `strand2` or explicit relative evidence in the `direction`
 #' or `relative_strand` data column when the geometry requires it. Prepare this evidence

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6cbe4b5d28d0697ef3e186386d9a5e9e0ecb201910bd5f88b8b7ec0f5f992324",
+  "source_sha256": "25c888a566914583033db12f1443b45c7fdf565ac8eebe970bf82df62523f72a",
   "strings": {
     "aes/purpose": {
       "source_sha256": "1f18c58a24dc5b5d92f428e8b94f76bcf54aabd45fae0856bb2f6a246a5e247d",
@@ -381,15 +381,15 @@
       "status": "reviewed",
       "translation": "bp；推荐单圆图；共线性拒绝"
     },
-    "geom_restriction_site/purpose": {
+    "geom_cuts/purpose": {
       "source_sha256": "68a0e8cf16592802412135309a375aa63f3e8f3d8e08b528865acea3d6a98255",
       "status": "reviewed",
-      "translation": "绘制酶切位点、标签和确定性引导线"
+      "translation": "绘制酶切或断裂切口标记"
     },
-    "geom_restriction_site/modes_localized": {
+    "geom_cuts/modes_localized": {
       "source_sha256": "2da703db337359a94000f07f2e38440504345413a0e1375975062372e0eda90e",
       "status": "reviewed",
-      "translation": "bp；推荐单圆图；共线性拒绝"
+      "translation": "按已知边界绘制；支持连续坐标与 Grid"
     },
     "geom_seq/purpose": {
       "source_sha256": "7566fdb73f96bfbf7655c14c0c7b30d08cb6a6532821f65b540f241aa59ad0f2",

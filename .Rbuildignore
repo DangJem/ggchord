@@ -8,7 +8,7 @@
 ^_pkgdown.yml$
 ^Meta$
 ^.gitignore$
-^.Rhistory$
+(^|/)\.Rhistory$
 ^.github$
 ^AGENTS\.md$
 ^design-roadmap$

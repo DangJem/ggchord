@@ -1107,63 +1107,6 @@
     "api-magnify_ggchord": "reference/fusion_magnify_auto.html#api-fusion_magnify_manual",
     "ref-examples": "reference/fusion_magnify_auto.html#fusion_magnify_manual-ref-examples"
   },
-  "reference/position_offset.html": {
-    "": "reference/position_feature_offset.html#api-position_feature_offset",
-    "ref-examples": "reference/position_feature_offset.html#ref-examples",
-    "main": "reference/position_feature_offset.html#api-position_feature_offset",
-    "ref-purpose": "reference/position_feature_offset.html#api-position_feature_offset",
-    "ref-description": "reference/position_feature_offset.html#api-position_feature_offset",
-    "ref-usage": "reference/position_feature_offset.html#api-position_feature_offset",
-    "ref-value": "reference/position_feature_offset.html#api-position_feature_offset",
-    "ref-details": "reference/position_feature_offset.html#api-position_feature_offset",
-    "ref-related": "reference/position_feature_offset.html#api-position_feature_offset",
-    "ref-arguments": "reference/position_feature_offset.html#api-position_feature_offset",
-    "api-position_offset": "reference/position_feature_offset.html#api-position_feature_offset",
-    "arg-offset": "reference/position_feature_offset.html#parameter-offset",
-    "parameter-offset": "reference/position_feature_offset.html#parameter-offset",
-    "position_offset-ref-examples": "reference/position_feature_offset.html#ref-examples",
-    "position_offset-main": "reference/position_feature_offset.html#api-position_feature_offset",
-    "position_offset-ref-purpose": "reference/position_feature_offset.html#api-position_feature_offset",
-    "position_offset-ref-description": "reference/position_feature_offset.html#api-position_feature_offset",
-    "position_offset-ref-usage": "reference/position_feature_offset.html#api-position_feature_offset",
-    "position_offset-ref-value": "reference/position_feature_offset.html#api-position_feature_offset",
-    "position_offset-ref-details": "reference/position_feature_offset.html#api-position_feature_offset",
-    "position_offset-ref-related": "reference/position_feature_offset.html#api-position_feature_offset",
-    "position_offset-ref-arguments": "reference/position_feature_offset.html#api-position_feature_offset",
-    "position_offset-api-position_offset": "reference/position_feature_offset.html#api-position_feature_offset",
-    "position_offset-arg-offset": "reference/position_feature_offset.html#parameter-offset",
-    "position_offset-parameter-offset": "reference/position_feature_offset.html#parameter-offset",
-    "position_strand-ref-examples": "reference/position_feature_offset.html#ref-examples",
-    "position_strand-main": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "position_strand-ref-purpose": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "position_strand-ref-description": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "position_strand-ref-usage": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "position_strand-ref-value": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "position_strand-ref-details": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "position_strand-ref-related": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "position_strand-ref-arguments": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "position_strand-api-position_strand": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "position_strand-arg-offset": "reference/position_feature_offset.html#position_feature_by_strand-parameter-clearance",
-    "position_strand-parameter-offset": "reference/position_feature_offset.html#position_feature_by_strand-parameter-clearance",
-    "position_feature_stack-ref-examples": "reference/position_feature_offset.html#ref-examples",
-    "position_feature_stack-main": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-ref-purpose": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-ref-description": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-ref-usage": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-ref-value": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-ref-details": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-ref-related": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-ref-arguments": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-api-position_feature_stack": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-arg-spacing": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-lane_gap",
-    "position_feature_stack-parameter-spacing": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-lane_gap",
-    "position_feature_stack-arg-base_position": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-parameter-base_position": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "position_feature_stack-arg-direction": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-side",
-    "position_feature_stack-parameter-direction": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-side",
-    "position_feature_stack-arg-order": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-order",
-    "position_feature_stack-parameter-order": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-order"
-  },
   "reference/position_strand.html": {
     "": "reference/position_feature_offset.html#api-position_feature_by_strand",
     "ref-examples": "reference/position_feature_offset.html#ref-examples",
@@ -1387,5 +1330,93 @@
     "ref-usage": "reference/geom_logo.html#ref-usage",
     "ref-value": "reference/geom_logo.html#ref-value",
     "source-geom_grid_logo": "reference/geom_logo.html#source-geom_logo"
+  },
+  "reference/auto_anchor.html": {
+    "target": "reference/layer_id.html#api-auto_layer",
+    "reason": "Renamed to auto_layer() in v0.50.0."
+  },
+  "reference/geom_restriction_site.html": {
+    "target": "reference/geom_feature.html#api-geom_cuts",
+    "reason": "Renamed to geom_cuts() in v0.50.0."
+  },
+  "reference/geom_seq_label_center.html": {
+    "target": "reference/geom_seq_label.html#api-geom_seq_label_circle_center",
+    "reason": "Renamed to geom_seq_label_circle_center() in v0.50.0."
+  },
+  "reference/layout_label_fixed.html": {
+    "target": "reference/label_fixed.html#api-label_fixed",
+    "reason": "Renamed to label_fixed() in v0.50.0."
+  },
+  "reference/layout_label_repel.html": {
+    "target": "reference/label_fixed.html#api-label_repel",
+    "reason": "Renamed to label_repel() in v0.50.0."
+  },
+  "reference/pal_pident.html": {
+    "target": "reference/pal_ggchord.html#api-pal_identity_pct_binned",
+    "reason": "Renamed to pal_identity_pct_binned() in v0.50.0."
+  },
+  "reference/pal_link_pident.html": {
+    "target": "reference/pal_ggchord.html#api-pal_identity_pct_continuous",
+    "reason": "Renamed to pal_identity_pct_continuous() in v0.50.0."
+  },
+  "reference/position_feature_offset.html": {
+    "target": "reference/position_offset.html#api-position_offset",
+    "reason": "Renamed to position_offset() in v0.50.0."
+  },
+  "reference/position_feature_avoid_overlap.html": {
+    "target": "reference/position_offset.html#api-position_lanes",
+    "reason": "Renamed to position_lanes() in v0.50.0."
+  },
+  "reference/position_feature_by_category.html": {
+    "target": "reference/position_offset.html#api-position_lanes_group",
+    "reason": "Renamed to position_lanes_group() in v0.50.0."
+  },
+  "reference/position_feature_by_strand.html": {
+    "target": "reference/position_offset.html#api-position_lanes_strand",
+    "reason": "Renamed to position_lanes_strand() in v0.50.0."
+  },
+  "reference/position_feature_follow.html": {
+    "target": "reference/position_offset.html#api-position_follow",
+    "reason": "Renamed to position_follow() in v0.50.0."
+  },
+  "reference/position_feature_manual_lanes.html": {
+    "target": "reference/position_offset.html#api-position_lanes_manual",
+    "reason": "Renamed to position_lanes_manual() in v0.50.0."
+  },
+  "reference/position_link_endpoints.html": {
+    "target": "reference/position_offset.html#api-position_offset_ends",
+    "reason": "Renamed to position_offset_ends() in v0.50.0."
+  },
+  "reference/position_reading_frames.html": {
+    "target": "reference/position_offset.html#api-position_lanes_frame",
+    "reason": "Renamed to position_lanes_frame() in v0.50.0."
+  },
+  "reference/position_site_spread.html": {
+    "target": "reference/position_offset.html#api-position_spread",
+    "reason": "Renamed to position_spread() in v0.50.0."
+  },
+  "reference/position_transcript_lanes.html": {
+    "target": "reference/position_offset.html#api-position_lanes_transcript",
+    "reason": "Renamed to position_lanes_transcript() in v0.50.0."
+  },
+  "reference/scale_colour_link_pident.html": {
+    "target": "reference/scale_colour_ggchord.html#api-scale_colour_identity_pct",
+    "reason": "Renamed to scale_colour_identity_pct() in v0.50.0."
+  },
+  "reference/scale_fill_pident.html": {
+    "target": "reference/scale_colour_sequence.html#api-scale_fill_identity_pct",
+    "reason": "Renamed to scale_fill_identity_pct() in v0.50.0."
+  },
+  "reference/shape_feature.html": {
+    "target": "reference/shape_spec.html#api-shape_spec",
+    "reason": "Renamed to shape_spec() in v0.50.0."
+  },
+  "reference/position_plasmid_inside.html": {
+    "target": "reference/position_offset.html#api-position_lanes",
+    "reason": "Replaced by position_lanes(side = \"inside\" / \"outside\") in v0.50.0."
+  },
+  "reference/position_plasmid_outside.html": {
+    "target": "reference/position_offset.html#api-position_lanes",
+    "reason": "Replaced by position_lanes(side = \"inside\" / \"outside\") in v0.50.0."
   }
 }

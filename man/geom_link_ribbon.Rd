@@ -60,6 +60,10 @@ backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips
 
 \item{shape}{Link geometry preset or compatible shape specification.}
 
+\item{tip}{Optional decorative arrowhead placement on ribbon ends (\code{"none"}, \code{"from"}, \code{"to"}, or \code{"both"}).}
+
+\item{tip_length}{Length of ribbon endpoint arrowheads in mm.}
+
 \item{fill_mode}{Use solid fill or map independent query and subject endpoint colours.}
 
 \item{gap}{Nonnegative clearance in mm between a ribbon front and the edge of

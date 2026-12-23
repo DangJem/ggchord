@@ -33,6 +33,16 @@ whether increasing sequence positions move clockwise or counterclockwise.}
 \item{clip}{Panel clipping, \code{"on"} or \code{"off"}.}
 
 \item{fit}{Fit geometry, include labels, or require manual limits.}
+
+\item{...}{Reserved, must be empty.}
+
+\item{angular_gap}{Angular clearance in degrees between adjacent reference arcs.}
+
+\item{radius}{Reference radius or named per-sequence radii.}
+
+\item{rings}{Multi-ring allocation mode: \code{"single"}, \code{"by_group"}, or \code{"by_sequence"}.}
+
+\item{group_gap}{Extra angular clearance in degrees between sequence groups.}
 }
 \value{
 A coordinate system for a ggchord plot.

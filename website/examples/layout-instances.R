@@ -12,9 +12,14 @@ hits <- data.frame(
 )
 
 # @step addresses data hits[c("seq_id", "instance_id", "seq_id2", "instance_id2")]
-ggchord(reference) +
+ggchord(reference, aes(seq_id = seq_id, length = length)) +
   layout_sequences(order = windows$instance_id, windows = windows) +
   geom_seq_arrow() +
-  geom_link_ribbon(data = hits) +
+  geom_link_ribbon(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        instance_id = instance_id, instance_id2 = instance_id2),
+    data = hits
+  ) +
   geom_seq_label(aes(label = seq_id)) +
   coord_collinear()

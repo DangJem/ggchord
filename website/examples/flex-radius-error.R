@@ -3,10 +3,9 @@ library(ggplot2)
 
 reference <- data.frame(seq_id = "A", length = 100)
 
-invalid_radius <- ggchord(reference) +
-  layout_sequences(radius = c("+" = 0.72)) +
+invalid_radius <- ggchord(reference, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  coord_chord()
+  coord_chord(radius = c("+" = 0.72))
 
 tryCatch(
   ggplot_build(invalid_radius),

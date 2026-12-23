@@ -58,7 +58,7 @@
 
 {{step:legend-guide-types:binned}}
 
-点连接和点阵图线段都可把 `identity_pct` 映射到线色。`guide_legend()` 在选定的数值处绘制带颜色的线键。要让 ggchord 传统配色自动使用线键，可以用 [`scales_ggchord()`](../../man/scales_ggchord.Rd) 并指定 `roles = "link_pident"`。直接使用 [`scale_colour_link_pident()`](../../man/scale_colour_ggchord.Rd) 时，传 `guide = guide_legend()` 可得到线键，也可以沿用该标度的连续色条。
+点连接和点阵图线段都可把 `identity_pct` 映射到线色。`guide_legend()` 在选定的数值处绘制带颜色的线键。要让 ggchord 传统配色自动使用线键，可以用 [`scales_ggchord()`](../../man/scales_ggchord.Rd)。直接使用 [`scale_colour_identity_pct()`](../../man/scale_colour_ggchord.Rd) 时，传 `guide = guide_legend()` 可显示线键，或使用默认渐变色条。
 
 {{example:legend-guide-types}}
 
@@ -66,9 +66,9 @@
 
 | 映射的数据 | 图例键与读法 |
 | --- | --- |
-| 参考序列和特征类型 | 按类别辨认序列或对象。[`scale_colour_sequence()`](../../man/scale_colour_sequence.Rd) 和 [`scale_fill_feature_type()`](../../man/scale_fill_feature_type.Rd) 提供配色。映射 [`shape_feature()`](../../man/shape_feature.Rd) 规格还可以让不同类别使用不同的注释轮廓。 |
+| 参考序列和特征类型 | 按类别辨认序列或对象。[`scale_colour_sequence()`](../../man/scale_colour_sequence.Rd) 和 [`scale_fill_feature_type()`](../../man/scale_fill_feature_type.Rd) 提供配色。映射 [`shape_spec()`](../../man/shape_spec.Rd) 规格还可以让不同类别使用不同的注释轮廓。 |
 | 链向 | [`scale_fill_strand()`](../../man/scale_fill_strand.Rd) 提供链向配色。基因的图例键也可以用箭头方向表达映射的链向。 |
-| 连带的百分比一致性 | [`scale_fill_pident()`](../../man/scale_fill_pident.Rd) 使用等比例的分级色条，默认以 0、50、80、90、95 和 100% 为界。每种填色对应一个区间，接近 100% 的短色块对应更窄的区间。 |
+| 连带的百分比一致性 | [`scale_fill_identity_pct()`](../../man/scale_fill_identity_pct.Rd) 使用等比例的分级色条，默认以 0、50、80、90、95 和 100% 为界。每种填色对应一个区间，接近 100% 的短色块对应更窄的区间。 |
 | 位点或切口形状 | 位点键可画短线、圆、菱形、方块或棒棒糖。分链切口键画出两条链的标记。图符用于辨认样式，具体位置和切口边界可在主图及数据中查到。 |
 | 残基或比对字符 | 色块键用填色辨认类别。若字符映射到颜色或填色，文字键和带文字的色块键可标出断点对应的字符。[`scale_fill_residue()`](../../man/scale_fill_residue.Rd) 提供可显式指定的字母表配色。 |
 | 轨道数值与点阵图证据 | 点、线、色块和柱各使用与几何相配的图符。轨道的测量值可用色条表达，轨道的高度由数值轴标示。点阵图的匹配点和比对线段可使用各自的映射，按标记类型查读图例。 |
