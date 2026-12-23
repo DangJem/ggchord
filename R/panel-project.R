@@ -1,6 +1,6 @@
 # One source backbone frame, before native scales/Coord and device conversion.
 # Mirrored and radial views reuse their own explicit instance transformations.
-ggchord_panel_backbone_frame <- function(layout, id, position) {
+ggchord_path_frame <- function(layout, id, position) {
   ref <- layout$sequence_reference
   if (!isTRUE(layout$collinear)) {
     frame <- ggchord_track_frame(position, id, layout)
@@ -18,6 +18,38 @@ ggchord_panel_backbone_frame <- function(layout, id, position) {
     if (identical(layout$seq_axis, "vertical")) function(p) cbind(x = p[, 2], y = p[, 1]) else identity
   tip <- project(xy + normal); xy <- project(xy)
   list(xy = xy, normal = tip - xy)
+}
+
+# Project local components before combining layers or computing scene bounds.
+ggchord_emit_components <- function(paths, local) {
+  endpoints <- list()
+  geometry <- lapply(names(local), function(owner) {
+    components <- names(local[[owner]])
+    setNames(lapply(components, function(component) {
+      result <- paths$emit(owner, component, local[[owner]][[component]])
+      if (!is.null(result$endpoints)) endpoints[[owner]] <<- result$endpoints
+      result$data
+    }), components)
+  })
+  list(geometry = setNames(geometry, names(local)),
+    endpoints = ggchord_rbind_fill(endpoints) %||% data.frame())
+}
+
+ggchord_panel_backbone_frame <- function(layout, id, position) {
+  frame <- ggchord_path_frame(layout, id, position)
+  limit <- unname(layout$sequence_reference$lens[id])
+  delta <- limit * 1e-6
+  a <- ggchord_path_frame(layout, id, pmax(0, position - delta))$xy
+  b <- ggchord_path_frame(layout, id, pmin(limit, position + delta))$xy
+  direction <- b - a
+  norm <- sqrt(rowSums(direction^2))
+  if (any(norm == 0, na.rm = TRUE)) ggchord_stop("Reference path has no local tangent")
+  frame$tangent <- direction / norm
+  if (isTRUE(layout$curved_backbone) || !isTRUE(layout$collinear)) {
+    normal <- cbind(-frame$tangent[, 2L], frame$tangent[, 1L])
+    frame$normal <- normal * sign(rowSums(normal * frame$normal))
+  }
+  frame
 }
 
 # Move child exports from their local composition to the enclosing canvas.

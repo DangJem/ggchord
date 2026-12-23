@@ -381,6 +381,22 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       d <- ggchord_label_fit_metadata(d)
     registry[[id]][[component]] <- d
   }
+  if (isTRUE(primary$curved_backbone)) {
+    primary$layer_geometry <- registry
+    primary <- ggchord_bend_local_layout(primary)
+    registry <- primary$layer_geometry
+    primary$layer_geometry <- NULL
+  }
+  if (isTRUE(plot$coordinates$ggchord_radial) || isTRUE(plot$coordinates$ggchord_sankey)) {
+    paths <- if (isTRUE(plot$coordinates$ggchord_radial)) {
+      primary$layer_geometry <- lapply(registry, function(owner) list(gene_poly = owner$gene_poly))
+      ggchord_radial_paths(primary, plot, inputs)
+    } else ggchord_sankey_paths(primary, plot, inputs)
+    primary <- paths$reference
+    projected <- ggchord_emit_components(paths, registry)
+    registry <- projected$geometry
+    primary$radial_endpoints <- projected$endpoints
+  }
   primary$layer_geometry <- registry
   primary$layer_inputs <- inputs
   primary$layer_layouts <- layouts
@@ -471,10 +487,6 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       layouts, function(x) x$feature_shape_order
     ), use.names = FALSE))
   }
-  if (isTRUE(primary$curved_backbone)) {
-    primary <- ggchord_bend_local_layout(primary)
-    registry <- primary$layer_geometry
-  }
   primary$extremes <- get_plot_extremes(
     allRibbon = ggchord_rbind_fill(Filter(Negate(is.null), list(
       primary$ribbon_polys, primary$link_lines, primary$restriction_sites,
@@ -501,12 +513,9 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       primary$sequence_layout$gap_bp <- NA_real_
     }
   }
-  if (!is.null(plot$ggchord$ref)) {
-    if (isTRUE(plot$coordinates$ggchord_radial)) primary <- ggchord_project_radial_layout(primary, plot) else
-    if (isTRUE(plot$coordinates$ggchord_sankey)) primary <- ggchord_project_sankey_layout(primary,plot) else
-      if (isTRUE(primary$collinear) && identical(plot$coordinates$collinear_seq_axis, "vertical"))
-      primary <- ggchord_project_vertical_layout(primary)
-  }
+  if (!isTRUE(primary$radial_projected) && !isTRUE(primary$sankey_projected) &&
+      isTRUE(primary$collinear) && identical(plot$coordinates$collinear_seq_axis, "vertical"))
+    primary <- ggchord_project_vertical_layout(primary)
   projected_labels <- any(vapply(primary$layer_geometry, function(owner) any(vapply(
     owner[intersect(names(owner), c("gene_text", "gene_text_repel", "gene_label_repel"))],
     function(d) is.data.frame(d) && nrow(d) > 0L, logical(1L))), logical(1L)))

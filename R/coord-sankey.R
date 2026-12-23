@@ -43,12 +43,7 @@ coord_sankey <- function(axis = "y", ratio = NULL, xlim = NULL, ylim = NULL,
 }
 
 ggchord_sankey_points <- function(x, y, id, frames) {
-  at <- match(id, frames$key)
-  normal <- frames$column_x[at] + frames$normal_sign[at] * (y - frames$source_y[at])
-  along <- frames$top[at] - (x - frames$axis_min[at])
-  if (isTRUE(attr(frames, "horizontal"))) cbind(x = -along, y = -normal) else
-    cbind(x = normal, y = along)
-
+  ggchord_path_transform(x, y, id, frames)
 }
 
 ggchord_project_sankey_data <- function(data, frames, id = NULL) {
@@ -150,8 +145,8 @@ ggchord_sankey_label_limits <- function(plot, layout, resources) {
   resources
 }
 
-ggchord_project_sankey_layout <- function(layout, plot) {
-  if (isTRUE(layout$sankey_projected)) return(layout)
+ggchord_sankey_paths <- function(layout, plot, inputs = NULL) {
+  if (isTRUE(layout$sankey_projected)) ggchord_stop("Reference already projected")
   instances <- layout$display_instances
   ref <- layout$sequence_reference
   tab <- layout$sequence_layout
@@ -169,13 +164,20 @@ ggchord_project_sankey_layout <- function(layout, plot) {
   gap <- column_mm * ggchord_layout_units_per_mm(across)
   frames$column_x <- ifelse(frames$side == "left", 0, gap)
   frames$normal_sign <- if (horizontal) -1 else 1
+  frames$origin_x <- if (horizontal) -frames$top else frames$column_x
+  frames$origin_y <- if (horizontal) -frames$column_x else frames$top
+  frames$tx <- as.numeric(horizontal)
+  frames$ty <- -as.numeric(!horizontal)
+  frames$nx <- as.numeric(!horizontal)
+  frames$ny <- as.numeric(horizontal)
   facing <- setNames(ifelse(frames$side == "left", 1, -1) * frames$normal_sign,
     frames$key)
   frames$source_y <- unname(ref$y[frames$key])
   frames$axis_min <- tab$xmin[match(frames$key,tab$seq_id)]
   normal_mm <- ggchord_units_per_mm(ggchord_path_normal_axis(plot$coordinates))
-  for (owner in names(layout$layer_geometry)) for (component in names(layout$layer_geometry[[owner]])) {
-    d <- layout$layer_geometry[[owner]][[component]]
+  source <- layout
+  emit <- function(owner, component, d) {
+    layout <- source
     if (!component %in% c("ribbon", "link")) {
       projected <- ggchord_project_sankey_data(d,frames)
       if (!horizontal && component == "seq_label" && is.data.frame(projected) && nrow(projected)) {
@@ -184,11 +186,10 @@ ggchord_project_sankey_layout <- function(layout, plot) {
         # Anchor its lower edge there, clear of the first coordinate tick.
         projected$vjust[automatic] <- 0
       }
-      layout$layer_geometry[[owner]][[component]] <- projected
-      next
+      return(list(data = projected))
     }
-    input <- layout$layer_inputs[[owner]][[component]]
-    if (!nrow(d) || is.null(input)) next
+    input <- inputs[[owner]][[component]]
+    if (!nrow(d) || is.null(input)) return(list(data = d))
     layer <- plot$layers[[which(vapply(plot$layers,function(l) identical(l$ggchord_layer_id,owner),logical(1)))[1]]]
     params <- layer$ggchord_params
     if (!identical(params$link_branch %||% "none", "none"))
@@ -241,19 +242,14 @@ ggchord_project_sankey_layout <- function(layout, plot) {
       if(component=="ribbon") {piece$.q_n<-nrow(qxy);piece$.s_n<-nrow(sxy)}
       pieces[[length(pieces)+1L]] <- piece
     }
-    layout$layer_geometry[[owner]][[component]] <- ggchord_rbind_fill(pieces) %||% d[FALSE,,drop=FALSE]
+    list(data = ggchord_rbind_fill(pieces) %||% d[FALSE,,drop=FALSE])
   }
   layout$seq_arcs <- lapply(layout$seq_arcs,ggchord_project_sankey_data,frames=frames)
   local_ticks <- layout$axis_ticks
-  for (field in c("axis_lines","axis_ticks","gene_polys","gene_labels","gene_label_segments",
-      "region_polys","seq_labels_df","sequence_scales","track_axes"))
+  for (field in c("axis_lines", "axis_ticks", "track_axes"))
     layout[[field]] <- ggchord_project_sankey_data(layout[[field]],frames)
   if (isTRUE(layout$curved_backbone) && NROW(local_ticks))
     layout$axis_ticks <- ggchord_sankey_bent_ticks(layout$axis_ticks, local_ticks, layout, horizontal)
-  for (pair in list(c("ribbon_polys","ribbon"),c("link_lines","link"))) {
-    parts <- lapply(layout$layer_geometry,function(owner)owner[[pair[2]]])
-    layout[[pair[1]]] <- ggchord_rbind_fill(parts)
-  }
   tab$axis_min <- tab$xmin; tab$axis_max <- tab$xmax
   at <- match(tab$seq_id,frames$key)
   tab$ymax <- frames$top[at]; tab$ymin <- tab$ymax - unname(span[tab$seq_id])
@@ -265,14 +261,8 @@ ggchord_project_sankey_layout <- function(layout, plot) {
     tab$ymax <- vapply(layout$seq_arcs[tab$seq_id], function(d) max(d$y), numeric(1))
   }
   layout$sequence_layout <- tab
-  geometry <- c(unlist(layout$layer_geometry,recursive=FALSE), list(layout$axis_lines,layout$axis_ticks))
-  xx <- yy <- numeric()
-  for(d in geometry) if(is.data.frame(d)) for(pair in list(c("x","y"),c("x0","y0"),c("x1","y1"),c("text_x","text_y"),c("label_x","label_y")))
-    if (all(pair %in% names(d))) {xx<-c(xx,d[[pair[1]]]);yy<-c(yy,d[[pair[2]]])}
-  layout$extremes <- list(x_min=min(xx,na.rm=TRUE),x_max=max(xx,na.rm=TRUE),
-    y_min=min(yy,na.rm=TRUE),y_max=max(yy,na.rm=TRUE))
   layout$sankey_frames <- frames
   layout$seq_axis <- if (horizontal) "horizontal" else "vertical"
   layout$sankey_projected <- TRUE
-  layout
+  list(reference = layout, emit = emit)
 }

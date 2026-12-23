@@ -302,8 +302,9 @@ ggchord_query_project <- function(candidates, leaf, from, input, axis, facet, se
         if (is.na(key)) return(NULL)
         if (is.null(axis) && !key %in% projected$seqs) return(NULL)
         if (!is.null(axis) && !key %in% frame$seq_id) return(NULL)
+        path <- if (is.null(axis)) ggchord_reference_path(projected, key)
         project <- function(pos) {
-          xy <- if (is.null(axis)) ggchord_panel_backbone_frame(projected, key, ggchord_residue_center(pos))$xy else {
+          xy <- if (is.null(axis)) path$point(ggchord_residue_center(pos)) else {
             value <- ggchord_dotplot_project(frame, rep(key, length(pos)), pos)
             if (axis == "x") cbind(value, 0) else cbind(0, value)
           }

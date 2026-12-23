@@ -544,6 +544,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
     if (type %in% c("gene", "gene_label", "gene_label_repel"))
       layer$ggchord_annotation_origin <- layer$ggchord_input_data
     layer$ggchord_input_data <- input
+    p$instance_input <- TRUE
     p$reference_ids <- NULL  # validated before replacing accessions with instance keys
     p$reference <- NULL
     layer$ggchord_input_transform <- NULL

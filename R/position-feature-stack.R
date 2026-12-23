@@ -1097,9 +1097,9 @@ ggchord_body_shared_projection <- function(plot, frame, units, contours, resourc
         normal_min = min(normal), normal_max = max(normal))
     }))
     frame$ribbon_clearance <- ggchord_backbone_clearance(plot, frame$seqs)
-    frame <- ggchord_project_radial_layout(frame, plot)
+    frame <- ggchord_radial_paths(frame, plot)$reference
   } else if (isTRUE(plot$coordinates$ggchord_sankey)) {
-    frame <- ggchord_project_sankey_layout(frame, plot)
+    frame <- ggchord_sankey_paths(frame, plot)$reference
   } else if (identical(plot$coordinates$collinear_seq_axis, "vertical")) {
     frame <- ggchord_project_vertical_layout(frame)
   }

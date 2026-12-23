@@ -540,7 +540,8 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   input <- data
   data <- ggchord_map_roles(input, mapping, roles, ggchord_layer_input_context(lyr))
   # Optional source columns must never silently set direction or cut geometry.
-  if (type %in% c("gene", "ribbon", "link", "restriction_site", "alignment")) {
+  if (!isTRUE(lyr$ggchord_params$instance_input) &&
+      type %in% c("gene", "ribbon", "link", "restriction_site", "alignment")) {
     unused <- setdiff(c("strand", "strand2", "relative_strand", "direction",
       "cut_top", "cut_bottom", "cut_status", "location_kind"), names(mapping))
     data[intersect(unused, names(data))] <- NULL

@@ -45,11 +45,7 @@ coord_spokes <- function(start_angle = 0, direction = "clockwise",
 # An isometry per source frame: along-axis distances and physical band widths
 # retain their units. Projection never rotates/rewrites the source tables.
 ggchord_radial_points <- function(x, y, ids, frames) {
-  at <- match(ids, frames$key)
-  r <- frames$inner[at] + x - frames$axis_min[at]
-  v <- y - frames$source_y[at]
-  cbind(x = r * frames$tx[at] + v * frames$nx[at],
-    y = r * frames$ty[at] + v * frames$ny[at])
+  ggchord_path_transform(x, y, ids, frames)
 }
 
 ggchord_project_radial_data <- function(data, frames, id = NULL, fixed_angle = FALSE) {
@@ -294,8 +290,8 @@ ggchord_radial_inner <- function(layout, plot, frames) {
   max(frames$inner, minimum)
 }
 
-ggchord_project_radial_layout <- function(layout, plot) {
-  if (isTRUE(layout$radial_projected)) return(layout)
+ggchord_radial_paths <- function(layout, plot, inputs = NULL) {
+  if (isTRUE(layout$radial_projected)) ggchord_stop("Reference already projected")
   n <- length(layout$seqs)
   if (n < 2L) ggchord_stop("coord_spokes(): at least two displayed sequences are required")
   theta <- (plot$coordinates$radial_start_angle +
@@ -306,17 +302,19 @@ ggchord_project_radial_layout <- function(layout, plot) {
     source_y = unname(layout$sequence_reference$y[layout$seqs]), axis_min = tab$xmin,
     ratio = plot$coordinates$ratio %||% 1)
   frames$inner[] <- ggchord_radial_inner(layout, plot, frames)
+  frames$origin_x <- frames$inner * frames$tx
+  frames$origin_y <- frames$inner * frames$ty
   layout$radial_clockwise <- plot$coordinates$radial_clockwise
   layout$radial_nonadjacent_bulge <- plot$coordinates$radial_nonadjacent_bulge %||% 0
-  endpoints <- list()
-  for (owner in names(layout$layer_geometry)) for (component in names(layout$layer_geometry[[owner]])) {
-    d <- layout$layer_geometry[[owner]][[component]]
+  source <- layout
+  emit <- function(owner, component, d) {
+    layout <- source
     if (!component %in% c("ribbon", "link")) {
       layer <- plot$layers[[which(vapply(plot$layers, function(l) identical(l$ggchord_layer_id, owner), logical(1)))[1]]]
       params <- layer$ggchord_params
       if (component == "seq_label" && nrow(d)) {
         at <- match(d$seq_id, frames$key)
-        d$text_x <- tab$xmax[at] + .08
+        d$text_x <- source$sequence_layout$xmax[at] + .08
         d$text_y <- frames$source_y[at]
         horizontal <- identical(params$seq_label_orientation, "horizontal")
         upright <- abs(frames$tx[at]) < .2
@@ -332,38 +330,30 @@ ggchord_project_radial_layout <- function(layout, plot) {
             !identical(params$label_layout$arrangement, "local")))) ||
         identical(params$seq_label_orientation, "horizontal") ||
         identical(params$gene_label_orientation, "horizontal") || !is.null(params$gene_label_rotation)
-      layout$layer_geometry[[owner]][[component]] <- ggchord_project_radial_data(d, frames, fixed_angle = fixed)
-      next
+      projected <- ggchord_project_radial_data(d, frames, fixed_angle = fixed)
+      return(list(data = projected))
     }
-    if (!is.data.frame(d) || !nrow(d)) next
-    input <- layout$layer_inputs[[owner]][[component]]
+    if (!is.data.frame(d) || !nrow(d)) return(list(data = d))
+    input <- inputs[[owner]][[component]]
     layer <- plot$layers[[which(vapply(plot$layers, function(l) identical(l$ggchord_layer_id, owner), logical(1)))[1]]]
     mapping <- if (isTRUE(layer$inherit.aes)) plot$mapping else NULL
     gap_mm <- ggchord_ribbon_gap_mm(layer$ggchord_params, layout$seqs, layer, mapping)
     result <- ggchord_radial_connections(d, input, layer$ggchord_params, component, layout,
       frames, gap_mm)
-    layout$layer_geometry[[owner]][[component]] <- result$data
     if (!is.null(result$endpoints)) {
       result$endpoints$layer_id <- owner
       result$endpoints$source_hsp_id <- if ("source_hsp_id" %in% names(input))
         as.character(input$source_hsp_id[result$endpoints$source_row]) else NA_character_
-      endpoints[[owner]] <- result$endpoints
     }
+    result
   }
   layout$seq_arcs <- lapply(layout$seq_arcs, ggchord_project_radial_data, frames = frames)
   guide <- plot$scales$get_scales("seq_position")$ggchord_axis_guide
   axis_angle <- ggchord_seq_axis_settings(plot, guide)$text.orientation
   fixed_axis <- is.numeric(axis_angle) || identical(axis_angle, "horizontal")
-  for (field in c("axis_lines", "axis_ticks", "gene_polys", "gene_labels", "gene_label_segments",
-      "region_polys", "seq_labels_df", "sequence_scales", "track_axes", "seq_breaks"))
+  for (field in c("axis_lines", "axis_ticks", "track_axes"))
     layout[[field]] <- ggchord_project_radial_data(layout[[field]], frames,
       fixed_angle = field == "axis_ticks" && fixed_axis)
-  for (pair in list(c("ribbon_polys", "ribbon"), c("link_lines", "link"))) {
-    combined <- ggchord_rbind_fill(lapply(layout$layer_geometry, function(owner) owner[[pair[2]]]))
-    layout[[pair[1]]] <- if (is.data.frame(combined) && nrow(combined)) combined else NULL
-  }
-  layout$seq_labels_df <- ggchord_rbind_fill(lapply(layout$layer_geometry, function(owner) owner$seq_label)) %||% data.frame()
-  # Expose both final bounds and the unchanged local axis used for inversion.
   tab$axis_min <- tab$xmin; tab$axis_max <- tab$xmax
   path <- layout$seq_arcs[tab$seq_id]
   tab$xmin <- vapply(path, function(d) min(d$x), numeric(1))
@@ -374,19 +364,8 @@ ggchord_project_radial_layout <- function(layout, plot) {
   tab$theta <- theta; tab$inner_radius <- frames$inner
   layout$sequence_layout <- tab
   layout$radial_frames <- frames
-  layout$radial_endpoints <- ggchord_rbind_fill(endpoints) %||% data.frame()
-  geometry <- c(unlist(layout$layer_geometry, recursive = FALSE), list(layout$axis_lines, layout$axis_ticks))
-  # Character layers are projected after this pass. Include their source
-  # paths even if no explicit backbone or axis contributes geometry yet.
-  letters <- any(vapply(plot$layers, function(layer) isTRUE(layer$ggchord_backbone_residue), logical(1)))
-  xx <- if (letters) c(tab$xmin, tab$xmax) else numeric()
-  yy <- if (letters) c(tab$ymin, tab$ymax) else numeric()
-  for (d in geometry) if (is.data.frame(d)) for (pair in list(c("x", "y"), c("x0", "y0"), c("x1", "y1"), c("text_x", "text_y"), c("label_x", "label_y")))
-    if (all(pair %in% names(d))) { xx <- c(xx, d[[pair[1]]]); yy <- c(yy, d[[pair[2]]]) }
-  layout$extremes <- list(x_min = min(xx, na.rm = TRUE), x_max = max(xx, na.rm = TRUE),
-    y_min = min(yy, na.rm = TRUE), y_max = max(yy, na.rm = TRUE))
   layout$seq_axis <- "radial"; layout$radial_projected <- TRUE
-  layout
+  list(reference = layout, emit = emit)
 }
 
 ggchord_map_radial <- function(layout, seq_id, position, inverse, source) {
