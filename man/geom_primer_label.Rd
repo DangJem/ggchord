@@ -8,13 +8,15 @@ geom_primer_label(
   mapping = NULL,
   data = NULL,
   stat = "identity",
-  anchor_layer = auto_anchor(),
-  anchor = "head",
   position = NULL,
+  ...,
+  location_type = NULL,
+  layer = auto_layer(),
+  pair_member = NULL,
+  anchor = "head",
   label_layout = ggplot2::waiver(),
   leader = "auto",
-  outer_size = NULL,
-  ...,
+  outside_size = NULL,
   na.rm = FALSE,
   show.legend = FALSE,
   inherit.aes = TRUE,
@@ -28,11 +30,17 @@ geom_primer_label(
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{anchor_layer}{Use \code{\link[=auto_anchor]{auto_anchor()}} to follow the unique compatible layer, a layer ID to select a target, or \code{NULL} for independent labels.}
+\item{position}{Position adjustment. For bound labels, leave this unset to follow the target layer.}
+
+\item{...}{Additional named visual styles and parameters accepted by this layer.}
+
+\item{location_type}{Address convention for an independent label.}
+
+\item{layer}{Use \code{\link[=auto_layer]{auto_layer()}} to follow the unique compatible layer, a layer ID to select a target, or \code{NULL} for independent labels.}
+
+\item{pair_member}{Select the first or second member of a pair.}
 
 \item{anchor}{Position on the entity or reference path that anchors the text.}
-
-\item{position}{Position adjustment. For bound labels, leave this unset to follow the target layer.}
 
 \item{label_layout}{A fixed or repelled label layout declaration.}
 
@@ -40,9 +48,7 @@ geom_primer_label(
 \code{"straight"} or \code{"elbow"}. Set fixed \code{segment_colour}, \code{segment_linewidth},
 \code{segment_linetype} or \code{segment_alpha} through \code{...}.}
 
-\item{outer_size}{Optional initial size for outside labels, in millimetres.}
-
-\item{...}{Additional named visual styles and parameters accepted by this layer.}
+\item{outside_size}{Optional initial size for outside labels, in millimetres.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -77,6 +83,6 @@ genes <- data.frame(
 primers <- transform(genes, label = paste0("primer_", feature_id))
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_primer(data = primers, id = "primers") +
-  geom_primer_label(aes(label = label), anchor_layer = "primers") +
+  geom_primer_label(aes(label = label), layer = "primers") +
   coord_collinear(fit = "labels")
 }

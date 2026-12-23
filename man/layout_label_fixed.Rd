@@ -62,7 +62,7 @@ genes <- data.frame(
 ggchord(seqs) +
   geom_gene(data = genes, id = "genes") +
   geom_feature_label(
-    aes(label = label), anchor_layer = "genes",
+    aes(label = label), layer = "genes",
     label_layout = layout_label_fixed(
       orientation = "horizontal", side = c("+" = "positive", "-" = "negative"),
       offset = 6

@@ -103,6 +103,8 @@ ggchord_event_addresses <- function(data, mapping, reference, params) {
     ggchord_required_mapping(mapping, c("start", "end"), "geom_cuts()")
     pos <- ggchord_address(data[c("seq_id", "start", "end")], reference,
       params$location_type, cuts = TRUE)
+    data$.event_start <- pos$left
+    data$.event_end <- pos$right
     choices <- list(start = pos$left, center = (pos$left + pos$right) / 2, end = pos$right)
     anchor <- params$cut_anchor
     if (!is.character(anchor) || !length(anchor) %in% 1:2 || any(!anchor %in% names(choices)))
@@ -140,6 +142,9 @@ ggchord_event_addresses <- function(data, mapping, reference, params) {
   }
   data$.event_key <- if ("feature_id" %in% keys) as.character(data$feature_id) else
     data[["record_key"]] %||% as.character(seq_len(nrow(data)))
+  event <- ggchord_annotation_key(data$seq_id, data$.event_key)
+  if (!long && anyDuplicated(event)) ggchord_stop("Duplicate cleavage event identity")
+  data$.preferred_member <- ifelse(event %in% event[!is.na(first)], "first", "second")
   data$.member_first <- first
   data$.member_second <- second
   data$.site_edge <- ifelse(is.na(first), second, first)

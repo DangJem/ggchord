@@ -459,7 +459,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #' sites <- data.frame(seq_id = "A", pos = 300, site_id = "s1", label = "Site 1")
 #' ggchord(seqs) + geom_seq() +
 #'   geom_feature(data = sites, shape = "lollipop", id = "sites") +
-#'   geom_feature_label(aes(label = label), anchor_layer = "sites",
+#'   geom_feature_label(aes(label = label), layer = "sites",
 #'     label_layout = layout_label_fixed(offset = 9), leader = "none") +
 #'   coord_collinear(fit = "labels")
 #'
@@ -490,7 +490,7 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
 #'     fill = "#77B5AE", colour = "#24474A"
 #'   ) +
 #'   geom_feature_label(
-#'     aes(label = label), anchor_layer = "interval_marks", anchor = "middle",
+#'     aes(label = label), layer = "interval_marks", anchor = "middle",
 #'     label_layout = layout_label_fixed(orientation = "horizontal", offset = 5),
 #'     leader = "none", colour = "#24474A", size = 3.2
 #'   ) +

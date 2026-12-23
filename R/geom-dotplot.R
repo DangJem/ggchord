@@ -100,4 +100,4 @@ ggchord_dotplot_layer <- function(mark, mapping, data, stat, position, dots,
 }
 
 GeomAlignmentSegment <- ggproto("GeomAlignmentSegment", ggplot2::GeomSegment,
-  default_aes = aes(colour = "#59636D", alpha = .6, linewidth = .4, linetype = 1))
+  default_aes = ggplot2::aes(colour = "#59636D", alpha = .6, linewidth = .4, linetype = 1))

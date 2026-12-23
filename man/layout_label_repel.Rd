@@ -96,7 +96,7 @@ genes <- data.frame(
 ggchord(one_seq) +
   geom_feature(data = subset(genes, seq_id == "A"), id = "features") +
   geom_feature_label(
-    aes(label = label), anchor_layer = "features", outer_size = 3.3,
+    aes(label = label), layer = "features", outside_size = 3.3,
     label_layout = layout_label_repel(
       region = "outside", arrangement = "columns", padding = 1.5
     )

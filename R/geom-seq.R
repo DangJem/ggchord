@@ -5,7 +5,7 @@
 GeomChordSeq <- ggproto(
   "GeomChordSeq", ggplot2::Geom,
   required_aes = c("x", "y"),
-  default_aes = aes(
+  default_aes = ggplot2::aes(
     colour = "#3D4348", fill = "grey60", alpha = 1, linewidth = 0.9,
     linetype = 1, .component = "path"
   ),

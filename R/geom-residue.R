@@ -390,7 +390,7 @@ ggchord_residue_wrap <- function(x, y, width, origin = NULL, last = max(x), row_
 
 GeomResidue <- ggproto("GeomResidue", ggplot2::Geom,
   required_aes = c("x", "y", "label"),
-  default_aes = aes(colour = "black", fill = "grey95", alpha = 1,
+  default_aes = ggplot2::aes(colour = "black", fill = "grey95", alpha = 1,
     size = 3, family = "mono", fontface = 2, lineheight = 1.2,
     cell_colour = "#64566F", cell_linewidth = .24),
   extra_params = c("na.rm", "representation", "overflow"),

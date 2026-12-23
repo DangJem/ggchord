@@ -120,7 +120,7 @@ ggchord_register_layers <- function(plot) {
     }
     ggchord_inherit_feature_shape(copy)
   })
-  plot <- ggchord_resolve_auto_anchors(plot)
+  plot <- ggchord_resolve_auto_layers(plot)
   plot$ggchord$build_plan <- ggchord_build_plan(plot$layers)
   plot
 }

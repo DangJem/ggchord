@@ -226,7 +226,7 @@ geom_logo <- function(mapping = NULL, data = NULL, method = "probability",
 
 GeomGridLogo <- ggproto("GeomGridLogo", ggplot2::Geom,
   required_aes = c("xmin", "xmax", "ymin", "ymax", "label"),
-  default_aes = aes(fill = "grey20", alpha = NA_real_),
+  default_aes = ggplot2::aes(fill = "grey20", alpha = NA_real_),
   draw_key = function(data, params, size) {
     # ggplot2 4.0.0 only reads the colour fallback of draw_key_rect().
     # Keep its full, borderless key and alpha rather than substituting a polygon.

@@ -37,7 +37,7 @@ ggchord_label_styles <- function(layer, input, plot) {
   for (field in names(defaults)) styles[[field]] <- if (is.null(p$text_style[[field]]))
     evaluate(field, defaults[[field]]) else rep_len(p$text_style[[field]], n)
   if (!isTRUE(p$label_size_fixed) && !is.null(visual$size)) {
-    if (!is.null(p$outer_size)) ggchord_stop("outer_size conflicts with mapped size")
+    if (!is.null(p$outside_size)) ggchord_stop("outside_size conflicts with mapped size")
     start <- ggchord_start_mapping(visual$size)
     cached <- ggchord_visual_value(p$visual_source, "size", start, input, seq_len(n))
     values <- if (is.null(cached)) evaluate("size", p$label_size) else cached[[1L]]
@@ -140,6 +140,47 @@ ggchord_site_label_boundary <- function(data, lengths = NULL) {
   as.numeric(boundary)
 }
 
+ggchord_event_labels <- function(input, target, params) {
+  keys <- ggchord_annotation_key(target$seq_id, target$.event_key)
+  query <- ggchord_annotation_key(input$seq_id, input$.event_key %||% input$feature_id)
+  groups <- split(seq_along(keys), keys)
+  label_groups <- split(seq_along(query), query)
+  rows <- which(!duplicated(query))
+  matched <- match(query, keys)
+  if (anyNA(matched)) ggchord_stop("No matching cleavage event for label")
+  edge <- rep(NA_real_, nrow(input))
+  for (i in rows) {
+    indices <- groups[[query[i]]]
+    labels <- label_groups[[query[i]]]
+    anchor <- params$event_anchor %||% "auto"
+    if (anchor != "auto") {
+      if (is.null(target$.event_start)) ggchord_stop("Interval anchor requires an interval event")
+      a <- target$.event_start[indices[1L]]
+      b <- target$.event_end[indices[1L]]
+      edge[labels] <- switch(anchor, start = a, center = (a + b) / 2, end = b)
+    } else {
+      member <- params$pair_member %||% target$.preferred_member[indices[1L]]
+      values <- target[[paste0(".member_", member)]][indices]
+      hit <- which(!is.na(values))
+      if (!length(hit)) {
+        if (any(target[[paste0(".member_", member, "_status")]][indices] == "clipped") ||
+            (member == "first" && any(target$.preferred_member[indices] == "first"))) {
+          rows <- setdiff(rows, i)
+          next
+        }
+        ggchord_stop("A cut label requires a known ", member, " member")
+      }
+      matched[labels] <- indices[hit[1L]]
+      edge[labels] <- values[hit[1L]]
+      if (!is.null(params$pair_member) && isTRUE(params$anchor_default_data))
+        rows[rows == i] <- matched[i]
+    }
+    if (is.null(params$pair_member) && length(unique(input$label[labels])) > 1L)
+      ggchord_stop("Conflicting event labels: select pair_member or provide one event label")
+  }
+  list(rows = rows, matched = matched, edge = edge)
+}
+
 ggchord_label_requests <- function(layer, input, plot, layout, target, target_geometry) {
   if (!NROW(input)) return(list())
   p <- layer$ggchord_params
@@ -161,7 +202,14 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   identity <- NULL
   entity_rows <- NULL
   source <- input
-  if (!is.null(target)) {
+  if (!is.null(target$.event_key)) {
+    selected <- ggchord_event_labels(input, target, p)
+    matched <- selected$matched
+    rows <- selected$rows
+    source <- target[matched, , drop = FALSE]
+    source$.site_edge <- selected$edge
+    identity <- list(id = target$.event_key, key = target$.event_key)
+  } else if (!is.null(target)) {
     matched <- ggchord_label_match(input, target, kind, isTRUE(p$anchor_same_source), p$anchor_location)
     entity_rows <- attr(matched, "entity_rows")
     identity <- attr(matched, "annotation_identity")
@@ -175,7 +223,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     cut_anchor <- identical(location, "cut") || !is.null(source$.site_edge)
     if (cut_anchor) {
       if (location == "cut" && identical(layout$seq_unit, "aa")) ggchord_stop("Site label: cleavage boundaries require bp coordinates")
-      pos <- ggchord_site_label_boundary(source, lens)
+      pos <- if (!is.null(source$.event_key)) source$.site_edge else ggchord_site_label_boundary(source, lens)
     } else {
       ggchord_require_columns(source, c("seq_id", "pos"), "Site label")
       pos <- source$pos
@@ -204,7 +252,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
     }
   }
   minimum <- if (kind == "sequence" || (kind == "site" && isTRUE(cut_anchor))) 0 else 1
-  if (!is.numeric(pos) || any(!is.finite(pos) | pos < minimum | pos > lens) ||
+  if (!is.numeric(pos) || any(!is.finite(pos[rows]) | pos[rows] < minimum | pos[rows] > lens[rows]) ||
       (kind == "site" && !cut_anchor && any(pos != trunc(pos))))
     ggchord_stop("Label anchor positions are outside their reference")
   if (kind != "sequence" && is.null(input$label))
@@ -394,7 +442,7 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
       outer_cut_attachment = outer_cut_attachment,
       tangent = tangent, strategy = strategy, regions = regions, priority = priority[i],
       matched = original, center = center, kind = kind, has_fill = styles$has_fill[i],
-      outer_size = p$outer_size, leader = p$leader, anchor = anchor,
+      outside_size = p$outside_size, leader = p$leader, anchor = anchor,
       leader_linewidth = layer$geom_params$leader_style$linewidth %||% .3,
       owner_stroke = owner_stroke[i],
       tip_anchor = tip_anchor, role = p$anchor_role,
@@ -537,7 +585,7 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
   if (!is.null(cache)) {
     # Several queues can be tried during one pass. Changing even one source
     # can displace its neighbours, so compare the entire ordered input.
-    fields <- c("row", "collective", "strategy", "outer_size", "kind", "role",
+    fields <- c("row", "collective", "strategy", "outside_size", "kind", "role",
       "leader", "has_fill", "fontface_explicit", "xy", "outer_cut_attachment")
     inputs <- list(lapply(rows, `[`, fields), layout$backbone_bounds,
       resources$metrics, resources$outside, canvas)
@@ -561,7 +609,7 @@ ggchord_label_outer_seeds <- function(requests, layout, resources) {
     }
     d$text <- d$label; d$text_x <- d$x; d$text_y <- d$y; d$text_angle <- 0
     d$hjust <- d$vjust <- .5
-    d$size <- r$outer_size %||% d$size
+    d$size <- r$outside_size %||% d$size
     if (r$kind == "feature" && !r$fontface_explicit) d$fontface <- "bold"
     d$.ggchord_composite_label <- r$kind == "site" &&
       !anyNA(c(d$enzyme_label, d$coordinate_label)) && d$fontface == "plain"
@@ -1144,7 +1192,7 @@ ggchord_label_pick <- function(request, layout, resources, occupied, radial_only
         all(nzchar(c(request$row$enzyme_label, request$row$coordinate_label))) &&
         identical(request$row$fontface, "plain"))
       renderer <- "site"
-    size <- if (region == "outside") request$outer_size %||% request$row$size else request$row$size
+    size <- if (region == "outside") request$outside_size %||% request$row$size else request$row$size
     fontface <- request$row$fontface
     if (region == "outside" && request$kind == "feature" && !request$fontface_explicit)
       fontface <- "bold"
@@ -1553,7 +1601,7 @@ ggchord_label_resolved_geometry <- function(request, candidate, layout, resource
   row$annotation_side <- switch(candidate$region, inside = "inner", outside = "outer", NA_character_)
   row$label_text_original <- request$row$label
   row$label_size_requested <- if (candidate$region == "outside")
-    request$outer_size %||% request$row$size else request$row$size
+    request$outside_size %||% request$row$size else request$row$size
   row$label_size_final <- row$size
   row$label_fit_reason <- candidate$fit
   row$label_status <- if (length(candidate$conflicts)) "overlap_allowed" else "visible"

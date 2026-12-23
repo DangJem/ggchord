@@ -522,7 +522,7 @@ ggchord_output_prepare <- function(plot, path, stages, catalogue) {
             if (!is.null(anchor)) {
               # Resolve the same deferred feature types and IDs as the Grid build.
               branch <- plot
-              targets <- if (inherits(anchor, "ggchord_auto_anchor"))
+              targets <- if (inherits(anchor, "ggchord_auto_layer"))
                 Filter(function(x) isTRUE(x$ggchord_type %in% c("annotation", "gene_poly", "restriction_site")),
                   plot$layers) else plot$layers[ids %in% anchor]
               branch$layers <- c(targets, list(lyr))

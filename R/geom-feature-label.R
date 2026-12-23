@@ -40,7 +40,7 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #' ggchord(seqs) +
 #'   geom_gene(data = genes, id = "genes") +
 #'   geom_feature_label(
-#'     aes(label = label), anchor_layer = "genes",
+#'     aes(label = label), layer = "genes",
 #'     label_layout = layout_label_fixed(
 #'       orientation = "horizontal", side = c("+" = "positive", "-" = "negative"),
 #'       offset = 6
@@ -139,7 +139,7 @@ ggchord_fixed_label_side <- function(side) {
 #' ggchord(one_seq) +
 #'   geom_feature(data = subset(genes, seq_id == "A"), id = "features") +
 #'   geom_feature_label(
-#'     aes(label = label), anchor_layer = "features", outer_size = 3.3,
+#'     aes(label = label), layer = "features", outside_size = 3.3,
 #'     label_layout = layout_label_repel(
 #'       region = "outside", arrangement = "columns", padding = 1.5
 #'     )
@@ -184,7 +184,7 @@ layout_label_repel <- function(region = "adjacent", fallback = character(),
 }
 
 GeomDomainLabel <- ggproto("GeomDomainLabel", ggplot2::GeomText,
-  default_aes = utils::modifyList(ggplot2::GeomText$default_aes, aes(fill = NA)),
+  default_aes = utils::modifyList(ggplot2::GeomText$default_aes, ggplot2::aes(fill = NA)),
   optional_aes = c("xend", "yend", ".component", ".perimeter_callout",
     ".label_over_feature", ".arc_units", "enzyme_label", "coordinate_label",
     "label_order", "annotation_side", ".ggchord_composite_label", ".leader_crosses_backbone",
@@ -296,15 +296,15 @@ ggchord_prepare_label_theme <- function(plot) {
 
 ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, position,
     label_layout, leader, kind, dots, na.rm, show.legend, inherit.aes, id,
-    outer_size = NULL) {
+    outside_size = NULL) {
   if (!inherits(label_layout, c("ggchord_label_layout", "waiver")))
     ggchord_stop("label_layout must be a label layout strategy")
-  if (inherits(anchor_layer, "ggchord_auto_anchor") &&
+  if (inherits(anchor_layer, "ggchord_auto_layer") &&
       ((!is.null(data) && !is.data.frame(data)) || !is.null(position) ||
         !ggchord_identity_stat(stat))) {
     anchor_layer <- NULL
   }
-  if (!is.null(anchor_layer) && !inherits(anchor_layer, "ggchord_auto_anchor")) {
+  if (!is.null(anchor_layer) && !inherits(anchor_layer, "ggchord_auto_layer")) {
     ggchord_check_layer_id(anchor_layer)
     if (!is.null(position) || !ggchord_identity_stat(stat))
       ggchord_stop("Bound labels require an identity Stat and an unspecified Position")
@@ -329,11 +329,11 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
   ggchord_check_geom_params(dots, GeomDomainLabel, "label layer", stat = stat)
   parameters <- ggchord_split_source_stat(stat, dots, GeomDomainLabel)
   initial_size <- dots[["size"]] %||% if (kind == "sequence") 3.5 else 3
-  if (!is.null(outer_size)) {
-    outer_size <- ggchord_physical_mm(outer_size, "outer_size")
-    if (!is.numeric(outer_size) || length(outer_size) != 1L || outer_size <= 0)
-      ggchord_stop("outer_size must be one positive physical size")
-    if (!is.null(mapping$size)) ggchord_stop("outer_size conflicts with mapped size")
+  if (!is.null(outside_size)) {
+    outside_size <- ggchord_physical_mm(outside_size, "outside_size")
+    if (!is.numeric(outside_size) || length(outside_size) != 1L || outside_size <= 0)
+      ggchord_stop("outside_size must be one positive physical size")
+    if (!is.null(mapping$size)) ggchord_stop("outside_size conflicts with mapped size")
   }
   geom_parameters <- parameters$geom
   # All physical styles have already been resolved on the candidate rows.
@@ -359,7 +359,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
   layer$ggchord_type <- "domain_label"
   layer$ggchord_params <- list(id = id, type = "domain_label", label_kind = kind, anchor = anchor,
     anchor_layer = anchor_layer, label_layout = label_layout, leader = leader, feature_position = position,
-    declared_label_position = declared_position, outer_size = outer_size,
+    declared_label_position = declared_position, outside_size = outside_size,
     source_stat = parameters$stat, physical_layout = TRUE, label_size = initial_size,
     label_size_fixed = !is.null(dots[["size"]]),
     text_style = dots[intersect(names(dots), c("angle", "hjust", "vjust",
@@ -367,7 +367,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
   roles <- switch(kind,
     sequence = c("seq_id", "label"), feature = c("seq_id", "start", "end", "pos", "strand", "cut_top", "cut_bottom",
       "label", "entity_id", "feature_id", "site_id"),
-    site = c("seq_id", "pos", "cut_top", "cut_bottom", "label", "entity_id", "site_id"))
+    site = c("seq_id", "pos", "boundary", "boundary2", "start", "end", "label", "entity_id", "feature_id", "site_id"))
   ggchord_capture_layer_input(layer, data, mapping, union(roles,
     c("angle", "hjust", "vjust", "family", "fontface", "lineheight")))
 }
@@ -377,7 +377,9 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Optional label table or function. With a bound anchor, the default data consists of the target entities.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param anchor_layer Use [auto_anchor()] to follow the unique compatible layer, a layer ID to select a target, or `NULL` for independent labels.
+#' @param location_type Address convention for an independent label.
+#' @param pair_member Select the first or second member of a pair.
+#' @param layer Use [auto_layer()] to follow the unique compatible layer, a layer ID to select a target, or `NULL` for independent labels.
 #' @param anchor Position on the entity or reference path that anchors the text.
 #' @param position For a bound label, leave unset to inherit the feature's
 #'   position. An independent label can use identity or `position_feature_offset()`
@@ -388,7 +390,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' @param leader How to route the optional label leader: `"auto"`, `"none"`,
 #'   `"straight"` or `"elbow"`. Set fixed `segment_colour`, `segment_linewidth`,
 #'   `segment_linetype` or `segment_alpha` through `...`.
-#' @param outer_size Optional initial outside-candidate text size in millimetres
+#' @param outside_size Optional initial outside-candidate text size in millimetres
 #'   or as an absolute grid unit. Incompatible with a mapped size.
 #' @param repeats Use `"collect"` to label nearby, consecutive matching interval
 #'   features on a circular lane once, with their count and a range bracket.
@@ -438,29 +440,32 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #'
 #' ggchord(seqs) +
 #'   geom_gene(data = genes, id = "genes") +
-#'   geom_feature_label(aes(label = label), anchor_layer = "genes") +
+#'   geom_feature_label(aes(label = label), layer = "genes") +
 #'   coord_collinear(fit = "labels")
 #'
 #' repeats <- data.frame(seq_id = "p", start = c(10, 44, 78),
 #'   end = c(28, 62, 96), strand = ".", label = "repeat")
 #' ggchord(data.frame(seq_id = "p", length = 2400, topology = "circular")) +
 #'   geom_feature(data = repeats, id = "features", position = position_plasmid_inside()) +
-#'   geom_feature_label(aes(label = label), anchor_layer = "features",
+#'   geom_feature_label(aes(label = label), layer = "features",
 #'     repeats = "collect", label_layout = layout_label_repel(region = "inside")) +
 #'   coord_circular()
-geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity",
-    anchor_layer = auto_anchor(), anchor = "auto", position = NULL,
-    label_layout = ggplot2::waiver(), leader = "auto", outer_size = NULL, ...,
-    na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id(),
-    repeats = "individual") {
+geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
+    ..., location_type = NULL, layer = auto_layer(), pair_member = NULL, anchor = "auto",
+    label_layout = ggplot2::waiver(), leader = "auto", outside_size = NULL,
+    repeats = "individual", na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE,
+    id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  anchor <- ggchord_match_arg(anchor, c("auto", "middle", "start", "end", "head", "tail"))
+  anchor <- ggchord_match_arg(anchor, c("auto", "center", "start", "end", "head", "tail"))
+  if (anchor == "center") anchor <- "middle"
   repeats <- ggchord_match_arg(repeats, c("individual", "collect"))
-  layer <- ggchord_domain_label(mapping, data, stat, anchor_layer, anchor, position,
+  layer <- ggchord_domain_label(mapping, data, stat, layer, anchor, position,
     label_layout, leader, "feature", list(...), na.rm, show.legend, inherit.aes, id,
-    outer_size = outer_size)
+    outside_size = outside_size)
   layer$ggchord_params$repeats <- repeats
+  layer$ggchord_params$location_type <- location_type
+  layer$ggchord_params$pair_member <- pair_member
   layer
 }
 
@@ -470,11 +475,11 @@ geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity",
 #' gene, primer or site layer, respectively. Generic feature labels can
 #' follow interval, site and cut layers, including genes, primers and regions.
 #' Layer order is immaterial. When several targets qualify, give the intended
-#' target an ID and pass that name as `anchor_layer`.
+#' target an ID and pass that name as `layer`.
 #' Label tables with their own coordinates, data callbacks, a non-identity
 #' Stat or a Position make labels independent by default. A label table with
 #' entity or source row keys can follow the unique compatible layer when it
-#' omits coordinates. Use `anchor_layer = NULL` for independent labels.
+#' omits coordinates. Use `layer = NULL` for independent labels.
 #' @return A declaration resolved against the layers in the same plot.
 #' @export
 #' @examples
@@ -483,15 +488,15 @@ geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   strand = "+", label = "g1")
 #' ggchord(seqs) + geom_gene(data = genes) +
 #'   geom_gene_label(aes(label = label)) + coord_collinear(fit = "labels")
-auto_anchor <- function() {
+auto_layer <- function() {
 
-  structure(list(), class = "ggchord_auto_anchor")
+  structure(list(), class = "ggchord_auto_layer")
 }
 
-ggchord_resolve_auto_anchors <- function(plot) {
+ggchord_resolve_auto_layers <- function(plot) {
   for (layer in plot$layers) {
     p <- layer$ggchord_params
-    if (!inherits(p$anchor_layer, "ggchord_auto_anchor")) next
+    if (!inherits(p$anchor_layer, "ggchord_auto_layer")) next
     role <- p$anchor_role %||% p$label_kind
     input <- layer$ggchord_input_data
     fields <- names(layer$ggchord_input_mapping)
@@ -514,7 +519,7 @@ ggchord_resolve_auto_anchors <- function(plot) {
     if (length(ids) > 1L)
       ggchord_stop("Label layer '", layer$ggchord_layer_id, "' has multiple compatible ",
         role, " targets: ", paste(ids, collapse = ", "),
-        ". Set anchor_layer to the intended ID, or supply data and anchor_layer = NULL.")
+        ". Set layer to the intended ID, or supply data and layer = NULL.")
     if (!length(ids) && !independent)
       ggchord_stop("Label layer '", layer$ggchord_layer_id, "' has no compatible ", role,
         " target. Add a target layer or supply independent label data.")
@@ -525,7 +530,7 @@ ggchord_resolve_auto_anchors <- function(plot) {
 
 ggchord_is_label_target <- function(layer, role) {
   if (identical(layer$ggchord_type, "restriction_site"))
-    return(role %in% c("site", "feature"))
+    return(role == "feature" || role == if (isTRUE(layer$ggchord_params$event)) "cuts" else "site")
   identical(layer$ggchord_type, "gene_poly") &&
     (role == "feature" || identical(layer$ggchord_params$feature_role, role))
 }
@@ -540,8 +545,10 @@ ggchord_bind_domain_labels <- function(plot) {
     anchor <- params$anchor_layer
     if (!identical(params$type, "domain_label") || is.null(anchor)) next
     target <- match(anchor, ids)
-    if (is.na(target) || !ggchord_is_label_target(plot$layers[[target]], params$label_kind))
+    if (is.na(target) || !ggchord_is_label_target(plot$layers[[target]], params$anchor_role %||% params$label_kind))
       ggchord_stop("Label layer '", ids[i], "' requires a compatible anchor layer: ", anchor)
+    if (!is.null(params$location_type))
+      ggchord_stop("Bound labels inherit location_type from the target")
     original <- plot$layers[[target]]
     owner <- reconstruct_layer(original, original$data, mapping = original$mapping)
     owner$ggchord_input_transform <- NULL

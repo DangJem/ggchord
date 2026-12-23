@@ -261,7 +261,7 @@ ggchord_track_layer <- function(kind, mapping, data, track, fill, colour,
 
 GeomGgchordTrack <- ggproto("GeomGgchordTrack", ggplot2::Geom,
   required_aes = c("x", "y"),
-  default_aes = aes(fill = "#86AFB9", colour = NA, alpha = 1,
+  default_aes = ggplot2::aes(fill = "#86AFB9", colour = NA, alpha = 1,
     linewidth = .25, linetype = 1, size = 2.2, shape = 19, stroke = .5,
     label = NA_character_, angle=0, hjust=.5, vjust=.5, family="",fontface=1,lineheight=1.2, .component = "track_poly"),
   extra_params = c("na.rm", "track_keys", "track_kind", "axis_colour", "axis_size", "native_draw_params", "native_key",

@@ -145,6 +145,8 @@ ggchord_instance_expand <- function(input, instances, reference = FALSE, locatio
         out[[key]] <- ifelse(visible, edge - from + 1, NA_real_)
         out[[paste0(key, "_status")]][!is.na(edge) & !visible] <- "clipped"
       }
+      for (key in intersect(c(".event_start", ".event_end"), names(out)))
+        out[[key]] <- out[[key]] - from + 1
       out$.site_edge <- ifelse(is.na(out$.member_first), out$.member_second, out$.member_first)
     }
     fields <- c("pos", "x", "xmin", "xmax", "cut_top", "cut_bottom",

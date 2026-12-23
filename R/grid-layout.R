@@ -14,7 +14,7 @@ ggchord_grid_bind_annotations <- function(plot) {
     if (identical(layer$ggchord_type, "annotation")) layer <- ggchord_materialize_annotation(layer, plot)
     layer
   })
-  plot <- ggchord_resolve_auto_anchors(plot)
+  plot <- ggchord_resolve_auto_layers(plot)
   ggchord_bind_domain_labels(plot)
 }
 

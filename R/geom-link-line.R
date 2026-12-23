@@ -196,7 +196,7 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
 
 GeomChordLinkLine <- ggproto("GeomChordLinkLine", ggplot2::GeomPath,
   rename_size = FALSE,
-  default_aes = aes(colour = "grey40", alpha = 1, linewidth = .5, linetype = 1),
+  default_aes = ggplot2::aes(colour = "grey40", alpha = 1, linewidth = .5, linetype = 1),
   draw_panel = function(data, panel_params, coord, arrow = NULL, lineend = "round",
                         linejoin = "round", linemitre = 10, na.rm = FALSE) {
     for (nm in c("colour", "alpha", "linewidth", "linetype")) data[[nm]] <- data[[nm]] %||% data[[paste0("link_", nm)]]

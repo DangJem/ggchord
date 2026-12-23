@@ -17,7 +17,7 @@ ggchord_site_key_shape <- function(data, params) {
 
 GeomSequenceSite <- ggproto("GeomSequenceSite", ggplot2::Geom,
   required_aes = c("x", "y"),
-  default_aes = aes(colour = "black", fill = "grey70", size = 2, alpha = 1,
+  default_aes = ggplot2::aes(colour = "black", fill = "grey70", size = 2, alpha = 1,
     linewidth = .4, linetype = 1, shape = 21, stroke = .4),
   optional_aes = c(".component", ".shape_spec", ".shape_part", ".block_size", "group"),
   extra_params = c("na.rm", "site_key_shape", "site_key_location", "body_style_explicit"),
@@ -193,7 +193,7 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
 #'   geom_seq(geometry = "line", colour = "#89979A", show.legend = FALSE) +
 #'   geom_site(aes(seq_id, pos, shape = kind), data = position_sites, id = "position_marks", size = 3,
 #'     colour = "#24474A") +
-#'   geom_site_label(aes(label = label), anchor_layer = "position_marks",
+#'   geom_site_label(aes(label = label), layer = "position_marks",
 #'     label_layout = layout_label_fixed(orientation = "horizontal", offset = 13),
 #'     leader = "none", size = 3.2) +
 #'   scale_shape_manual(name = "Site shape", values = stats::setNames(site_kinds, site_kinds),
@@ -216,8 +216,12 @@ geom_site <- function(mapping = NULL, data = NULL, stat = "identity", position =
     fixed_size = !missing(size))
   layer$ggchord_params$location_type <- location_type
   layer$ggchord_params$space <- ggchord_match_choice(coord_space, c("auto", "source", "column"), "coord_space")
+  if (!is.null(pair_member))
+    pair_member <- ggchord_match_choice(pair_member, c("first", "second", "both"), "pair_member")
   layer$ggchord_params$pair_member <- pair_member
-  layer$ggchord_params$side <- side
+  layer$ggchord_params$side <- ggchord_match_choice(side, c("auto", "positive", "negative", "both"), "side")
+  gap <- ggchord_physical_mm(gap, "gap")
+  if (length(gap) != 1L) ggchord_stop("gap must be one physical distance")
   layer$ggchord_params$gap <- gap
   layer
 }
@@ -252,9 +256,16 @@ geom_cuts <- function(mapping = NULL, data = NULL, stat = "identity",
   layer$ggchord_params$anchor_explicit <- !missing(anchor)
   layer$ggchord_params$location_type <- location_type
   layer$ggchord_params$space <- ggchord_match_choice(coord_space, c("auto", "source", "column"), "coord_space")
+  if (!is.null(pair_member))
+    pair_member <- ggchord_match_choice(pair_member, c("first", "second", "both"), "pair_member")
   layer$ggchord_params$pair_member <- pair_member
-  layer$ggchord_params$side <- side
+  layer$ggchord_params$side <- ggchord_match_choice(side, c("auto", "positive", "negative", "both"), "side")
+  gap <- ggchord_physical_mm(gap, "gap")
+  if (length(gap) != 1L) ggchord_stop("gap must be one physical distance")
   layer$ggchord_params$gap <- gap
+  if ((identical(pair_member, "first") && side == "negative") ||
+      (identical(pair_member, "second") && side == "positive"))
+    ggchord_stop("pair_member conflicts with the selected side")
   layer$ggchord_params$unknown_cut <- ggchord_match_choice(unknown_cut, c("site", "error"), "unknown_cut")
   layer
 }
@@ -264,13 +275,16 @@ geom_cuts <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Optional label table or function. With a bound anchor, the default data consists of the target entities.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param anchor_layer Use [auto_anchor()] to follow the unique compatible layer, a layer ID to select a target, or `NULL` for independent labels.
+#' @param anchor Use auto or center to follow the resolved point.
+#' @param location_type Address convention for an independent label.
+#' @param pair_member Select the first or second member of a pair.
+#' @param layer Use [auto_layer()] to follow the unique compatible layer, a layer ID to select a target, or `NULL` for independent labels.
 #' @param position Position adjustment. For bound labels, leave this unset to follow the target layer.
 #' @param label_layout A fixed or repelled label layout declaration.
 #' @param leader How to route the optional label leader: `"auto"`, `"none"`,
 #'   `"straight"` or `"elbow"`. Set fixed `segment_colour`, `segment_linewidth`,
 #'   `segment_linetype` or `segment_alpha` through `...`.
-#' @param outer_size Optional initial size for outside labels, in millimetres.
+#' @param outside_size Optional initial size for outside labels, in millimetres.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -301,22 +315,62 @@ geom_cuts <- function(mapping = NULL, data = NULL, stat = "identity",
 #'
 #' ggchord(one_seq) +
 #'   geom_site(data = sites, id = "sites") +
-#'   geom_site_label(aes(label = label), anchor_layer = "sites") +
+#'   geom_site_label(aes(label = label), layer = "sites") +
 #'   coord_circular()
 #'
 #' cuts <- data.frame(seq_id = "A", cut_top = 300L, label = "Cut at 300")
 #' ggchord(one_seq) +
 #'   geom_seq() +
-#'   geom_site_label(aes(label = label), data = cuts, anchor_layer = NULL) +
+#'   geom_site_label(aes(label = label), data = cuts, layer = NULL) +
 #'   coord_circular()
-geom_site_label <- function(mapping = NULL, data = NULL, stat = "identity",
-    anchor_layer = auto_anchor(), position = NULL, label_layout = ggplot2::waiver(),
-    leader = "auto", outer_size = NULL, ..., na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
+geom_site_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
+    ..., location_type = NULL, layer = auto_layer(), pair_member = NULL, anchor = "auto",
+    label_layout = ggplot2::waiver(), leader = "auto", outside_size = NULL, na.rm = FALSE,
+    show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  ggchord_domain_label(mapping, data, stat, anchor_layer, "site", position,
+  ggchord_match_arg(anchor, c("auto", "center"))
+  layer <- ggchord_domain_label(mapping, data, stat, layer, "site", position,
     label_layout, leader, "site", list(...), na.rm, show.legend, inherit.aes, id,
-    outer_size = outer_size)
+    outside_size = outside_size)
+  layer$ggchord_params$anchor_role <- "site"
+  layer$ggchord_params$location_type <- location_type
+  layer$ggchord_params$pair_member <- pair_member
+  layer
+}
+
+#' Label cleavage events
+#'
+#' @inheritParams geom_site_label
+#' @param anchor Select the first known member with auto, or start, center or
+#'   end of a recognition interval.
+#' @return A label layer with one default request per visible event.
+#' @examples
+#' refs <- data.frame(chr = "A", n = 100)
+#' events <- data.frame(chr = "A", a = 25, b = 29, enzyme = "E")
+#' ggchord() +
+#'   geom_seq(aes(chr, n), data = refs) +
+#'   geom_cuts(aes(chr, boundary = a, boundary2 = b), data = events, id = "cuts") +
+#'   geom_cuts_label(aes(enzyme), layer = "cuts") +
+#'   coord_collinear()
+#' @export
+geom_cuts_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
+    ..., location_type = NULL, layer = auto_layer(), pair_member = NULL, anchor = "auto",
+    label_layout = ggplot2::waiver(), leader = "auto", outside_size = NULL, na.rm = FALSE,
+    show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
+
+  ggchord_check_argument_names(sys.call(), sys.function())
+  anchor <- ggchord_match_arg(anchor, c("auto", "start", "center", "end"))
+  if (!is.null(pair_member))
+    pair_member <- ggchord_match_choice(pair_member, c("first", "second"), "pair_member")
+  layer <- ggchord_domain_label(mapping, data, stat, layer, "site", position,
+    label_layout, leader, "site", list(...), na.rm, show.legend, inherit.aes, id,
+    outside_size = outside_size)
+  layer$ggchord_params$anchor_role <- "cuts"
+  layer$ggchord_params$event_anchor <- anchor
+  layer$ggchord_params$location_type <- location_type
+  layer$ggchord_params$pair_member <- pair_member
+  layer
 }
 
 ggchord_site_empty <- function() data.frame(
@@ -383,6 +437,15 @@ ggchord_prepare_site_size_scales <- function(plot) {
     for (i in owners) plot$layers[[i]]$ggchord_params$size_scale <- trained
   }
   plot
+}
+
+ggchord_place_mark <- function(marks, direction, gap) {
+  lapply(marks, function(mark) {
+    span <- range(mark$normal)
+    inset <- if (mark$component == "path") 0 else mark$width / 2
+    mark$normal <- direction * (mark$normal - span[1L] + inset + gap)
+    mark
+  })
 }
 
 ggchord_site_geometry <- function(layer, input, layout, plot) {
@@ -479,7 +542,9 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
         contact <- edge[[member]]
         pair <- rep(NA_real_, 2L)
         pair[match(member, c("first", "second"))] <- contact
-        ggchord_anchor_mark(profile, "cut", contact, pair, width)
+        direction <- switch(p$side, positive = 1, negative = -1, if (member == "first") 1 else -1)
+        glyph <- ggchord_anchor_mark(profile, "cut", contact, pair, width)
+        ggchord_place_mark(glyph, direction, p$gap)
       }), recursive = FALSE)
       next
     }
@@ -490,7 +555,11 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
     }
     if (at_cut && p$unknown_cut == "error" && all(is.na(cut)))
       ggchord_stop("geom_site(): no documented cut for source row ", row)
-    marks[[row]] <- ggchord_anchor_mark(profile, p$annotation_location, residue[row], cut, width)
+    glyph <- ggchord_anchor_mark(profile, p$annotation_location, residue[row], cut, width)
+    marks[[row]] <- if (!at_cut && (!identical(p$side %||% "auto", "auto") || isTRUE(p$gap > 0))) {
+      directions <- switch(p$side, both = c(1, -1), negative = -1, 1)
+      unlist(lapply(directions, function(sign) ggchord_place_mark(glyph, sign, p$gap)), recursive = FALSE)
+    } else glyph
   }
   feature_rows <- rep(seq_along(marks), lengths(marks))
   if (!length(feature_rows)) return(ggchord_site_empty())
@@ -521,11 +590,16 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
   anchor <- match(source, drawn)
   symbol <- length(drawn) + anchor
   vertex <- 2L * length(drawn) + seq_along(source)
+  contacts <- projected[anchor, , drop = FALSE]
+  if (isTRUE(p$event)) {
+    for (rows in split(seq_along(source), ids[source]))
+      contacts[rows, ] <- ggchord_track_point(mark_pos[rows], ids[source[rows[1L]]], 0, 0, layout)
+  }
   data.frame(x = projected[vertex, 1L], y = projected[vertex, 2L],
     group = group, seq_id = ids[source], source_row = source,
     .component = vapply(marks, `[[`, character(1), "component")[group],
     normal_offset = offsets[source] * ggchord_units_per_mm(),
-    anchor_x = projected[anchor, 1L], anchor_y = projected[anchor, 2L],
+    anchor_x = contacts[, 1L], anchor_y = contacts[, 2L],
     x0 = projected[symbol, 1L], y0 = projected[symbol, 2L],
     .position_offset_mm = offsets[source], .shape_spec = shape_values[source],
     .shape_part = vapply(marks, `[[`, character(1), "part")[group],

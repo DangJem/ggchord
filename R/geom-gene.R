@@ -76,14 +76,16 @@ geom_gene <- function(mapping = NULL, data = NULL, stat = "identity", position =
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Optional label table or function. With a bound anchor, the default data consists of the target entities.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param anchor_layer Use [auto_anchor()] to follow the unique compatible layer, a layer ID to select a target, or `NULL` for independent labels.
+#' @param location_type Address convention for an independent label.
+#' @param pair_member Select the first or second member of a pair.
+#' @param layer Use [auto_layer()] to follow the unique compatible layer, a layer ID to select a target, or `NULL` for independent labels.
 #' @param anchor Position on the entity or reference path that anchors the text.
 #' @param position Position adjustment. For bound labels, leave this unset to follow the target layer.
 #' @param label_layout A fixed or repelled label layout declaration.
 #' @param leader How to route the optional label leader: `"auto"`, `"none"`,
 #'   `"straight"` or `"elbow"`. Set fixed `segment_colour`, `segment_linewidth`,
 #'   `segment_linetype` or `segment_alpha` through `...`.
-#' @param outer_size Optional initial size for outside labels, in millimetres.
+#' @param outside_size Optional initial size for outside labels, in millimetres.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -106,18 +108,19 @@ geom_gene <- function(mapping = NULL, data = NULL, stat = "identity", position =
 #'
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_gene(data = genes, id = "genes") +
-#'   geom_gene_label(aes(label = label), anchor_layer = "genes") +
+#'   geom_gene_label(aes(label = label), layer = "genes") +
 #'   coord_collinear(fit = "labels")
-geom_gene_label <- function(mapping = NULL, data = NULL, stat = "identity",
-    anchor_layer = auto_anchor(), anchor = "middle", position = NULL,
-    label_layout = ggplot2::waiver(), leader = "auto", outer_size = NULL,
-    ..., na.rm = FALSE,
+geom_gene_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
+    ..., location_type = NULL, layer = auto_layer(), pair_member = NULL, anchor = "center",
+    label_layout = ggplot2::waiver(), leader = "auto", outside_size = NULL, na.rm = FALSE,
     show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  layer <- geom_feature_label(mapping, data, stat, anchor_layer, anchor, position, label_layout, leader, outer_size,
-    ..., na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
+  layer <- geom_feature_label(mapping, data, stat, position, ..., layer = layer, anchor = anchor,
+    label_layout = label_layout, leader = leader, outside_size = outside_size, na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
   layer$ggchord_params$anchor_role <- "gene"
+  layer$ggchord_params$location_type <- location_type
+  layer$ggchord_params$pair_member <- pair_member
   layer
 }
 
@@ -126,14 +129,16 @@ geom_gene_label <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Optional label table or function. With a bound anchor, the default data consists of the target entities.
 #' @param stat A compatible ggplot2 Stat or its name. The default uses the supplied records.
-#' @param anchor_layer Use [auto_anchor()] to follow the unique compatible layer, a layer ID to select a target, or `NULL` for independent labels.
+#' @param location_type Address convention for an independent label.
+#' @param pair_member Select the first or second member of a pair.
+#' @param layer Use [auto_layer()] to follow the unique compatible layer, a layer ID to select a target, or `NULL` for independent labels.
 #' @param anchor Position on the entity or reference path that anchors the text.
 #' @param position Position adjustment. For bound labels, leave this unset to follow the target layer.
 #' @param label_layout A fixed or repelled label layout declaration.
 #' @param leader How to route the optional label leader: `"auto"`, `"none"`,
 #'   `"straight"` or `"elbow"`. Set fixed `segment_colour`, `segment_linewidth`,
 #'   `segment_linetype` or `segment_alpha` through `...`.
-#' @param outer_size Optional initial size for outside labels, in millimetres.
+#' @param outside_size Optional initial size for outside labels, in millimetres.
 #' @param ... Additional named visual styles and parameters accepted by this layer.
 #' @param na.rm Suppress warnings for missing observations that the layer can omit.
 #' @param show.legend Logical or named logical indicating whether the layer contributes legend keys.
@@ -157,16 +162,18 @@ geom_gene_label <- function(mapping = NULL, data = NULL, stat = "identity",
 #' primers <- transform(genes, label = paste0("primer_", feature_id))
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_primer(data = primers, id = "primers") +
-#'   geom_primer_label(aes(label = label), anchor_layer = "primers") +
+#'   geom_primer_label(aes(label = label), layer = "primers") +
 #'   coord_collinear(fit = "labels")
-geom_primer_label <- function(mapping = NULL, data = NULL, stat = "identity",
-    anchor_layer = auto_anchor(), anchor = "head", position = NULL,
-    label_layout = ggplot2::waiver(), leader = "auto", outer_size = NULL, ..., na.rm = FALSE,
+geom_primer_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
+    ..., location_type = NULL, layer = auto_layer(), pair_member = NULL, anchor = "head",
+    label_layout = ggplot2::waiver(), leader = "auto", outside_size = NULL, na.rm = FALSE,
     show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  layer <- geom_feature_label(mapping, data, stat, anchor_layer, anchor, position, label_layout, leader, outer_size,
-    ..., na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
+  layer <- geom_feature_label(mapping, data, stat, position, ..., layer = layer, anchor = anchor,
+    label_layout = label_layout, leader = leader, outside_size = outside_size, na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
   layer$ggchord_params$anchor_role <- "primer"
+  layer$ggchord_params$location_type <- location_type
+  layer$ggchord_params$pair_member <- pair_member
   layer
 }

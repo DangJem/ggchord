@@ -199,7 +199,7 @@ ggchord_coverage_windows <- function(data, grid, empty_domain = "zero") {
 StatGgchordCoverage <- ggproto("StatGgchordCoverage", ggplot2::Stat,
   required_aes = c("xmin", "xmax", ".ggchord_source_index", ".ggchord_reference"),
   dropped_aes = c("xmin", "xmax", ".ggchord_source_index", ".ggchord_reference"),
-  default_aes = aes(y = after_stat(coverage)),
+  default_aes = ggplot2::aes(y = after_stat(coverage)),
   compute_group = function(data, scales, window_grid, empty_domain = "zero") {
     ggchord_coverage_windows(data, window_grid[[data$.ggchord_reference[1L]]], empty_domain = empty_domain)
   })

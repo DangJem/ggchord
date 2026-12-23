@@ -8,18 +8,20 @@ geom_feature_label(
   mapping = NULL,
   data = NULL,
   stat = "identity",
-  anchor_layer = auto_anchor(),
-  anchor = "auto",
   position = NULL,
+  ...,
+  location_type = NULL,
+  layer = auto_layer(),
+  pair_member = NULL,
+  anchor = "auto",
   label_layout = ggplot2::waiver(),
   leader = "auto",
-  outer_size = NULL,
-  ...,
+  outside_size = NULL,
+  repeats = "individual",
   na.rm = FALSE,
   show.legend = FALSE,
   inherit.aes = TRUE,
-  id = auto_id(),
-  repeats = "individual"
+  id = auto_id()
 )
 }
 \arguments{
@@ -29,15 +31,21 @@ geom_feature_label(
 
 \item{stat}{A compatible ggplot2 Stat or its name. The default uses the supplied records.}
 
-\item{anchor_layer}{Use \code{\link[=auto_anchor]{auto_anchor()}} to follow the unique compatible layer, a layer ID to select a target, or \code{NULL} for independent labels.}
-
-\item{anchor}{Position on the entity or reference path that anchors the text.}
-
 \item{position}{For a bound label, leave unset to inherit the feature's
 position. An independent label can use identity or \code{position_feature_offset()}
 to place its anchor. With the offset Position, map \code{position_offset}
 to supply the signed normal distance in millimetres for each row.
 Use \code{label_layout} to move text relative to the anchor.}
+
+\item{...}{Additional named visual styles and parameters accepted by this layer.}
+
+\item{location_type}{Address convention for an independent label.}
+
+\item{layer}{Use \code{\link[=auto_layer]{auto_layer()}} to follow the unique compatible layer, a layer ID to select a target, or \code{NULL} for independent labels.}
+
+\item{pair_member}{Select the first or second member of a pair.}
+
+\item{anchor}{Position on the entity or reference path that anchors the text.}
 
 \item{label_layout}{A fixed or repelled label layout declaration.}
 
@@ -45,18 +53,8 @@ Use \code{label_layout} to move text relative to the anchor.}
 \code{"straight"} or \code{"elbow"}. Set fixed \code{segment_colour}, \code{segment_linewidth},
 \code{segment_linetype} or \code{segment_alpha} through \code{...}.}
 
-\item{outer_size}{Optional initial outside-candidate text size in millimetres
+\item{outside_size}{Optional initial outside-candidate text size in millimetres
 or as an absolute grid unit. Incompatible with a mapped size.}
-
-\item{...}{Additional named visual styles and parameters accepted by this layer.}
-
-\item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
-
-\item{show.legend}{Logical or named logical indicating whether the layer contributes legend keys.}
-
-\item{inherit.aes}{Whether to inherit plot mappings and evaluate them on the layer data.}
-
-\item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
 
 \item{repeats}{Use \code{"collect"} to label nearby, consecutive matching interval
 features on a circular lane once, with their count and a range bracket.
@@ -65,6 +63,14 @@ use the declared inside or outside regions of a repelled, bound feature
 layer. An obstructed bracket falls back to individual labels if every
 permitted side is blocked. The position export keeps each member and its
 anchor and reports \code{collective_id}, \code{collective_size} and \code{collective_label}.}
+
+\item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
+
+\item{show.legend}{Logical or named logical indicating whether the layer contributes legend keys.}
+
+\item{inherit.aes}{Whether to inherit plot mappings and evaluate them on the layer data.}
+
+\item{id}{Layer identifier. \code{\link[=auto_id]{auto_id()}} assigns a plot-local ID. Use a name for explicit references.}
 }
 \value{
 A ggplot2 layer for addition to a plot.
@@ -109,14 +115,14 @@ genes <- data.frame(
 
 ggchord(seqs) +
   geom_gene(data = genes, id = "genes") +
-  geom_feature_label(aes(label = label), anchor_layer = "genes") +
+  geom_feature_label(aes(label = label), layer = "genes") +
   coord_collinear(fit = "labels")
 
 repeats <- data.frame(seq_id = "p", start = c(10, 44, 78),
   end = c(28, 62, 96), strand = ".", label = "repeat")
 ggchord(data.frame(seq_id = "p", length = 2400, topology = "circular")) +
   geom_feature(data = repeats, id = "features", position = position_plasmid_inside()) +
-  geom_feature_label(aes(label = label), anchor_layer = "features",
+  geom_feature_label(aes(label = label), layer = "features",
     repeats = "collect", label_layout = layout_label_repel(region = "inside")) +
   coord_circular()
 }

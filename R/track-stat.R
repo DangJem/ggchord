@@ -246,7 +246,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     # make the interval variant its own parent. The tile's temporary centre
     # supplies no quantitative height to the full-band projection.
     stat <- if (isTRUE(p$interval)) {
-      ggproto(NULL, StatGgchordCoverage, default_aes = aes(y = after_stat(0.5)))
+      ggproto(NULL, StatGgchordCoverage, default_aes = ggplot2::aes(y = after_stat(0.5)))
     } else StatGgchordCoverage
     params$window_grid <- ggchord_coverage_grid(sequences, params$binwidth, params$windows,
       seq_len(nrow(sequences)))

@@ -27,7 +27,7 @@
 #' p <- ggchord(seqs) +
 #'   geom_seq() +
 #'   geom_gene(data = genes, id = "genes") +
-#'   geom_feature_label(aes(label = label), anchor_layer = "genes",
+#'   geom_feature_label(aes(label = label), layer = "genes",
 #'     label_layout = layout_label_repel(region = "outside")) +
 #'   coord_circular(fit = "labels")
 #' p + layout_annotations(scenario = "plasmid")
