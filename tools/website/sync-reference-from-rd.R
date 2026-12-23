@@ -28,7 +28,7 @@ usage_defaults <- function(call) {
   args <- as.list(call)[-1L]
   keys <- names(args)
   if (is.null(keys)) keys <- rep("", length(args))
-  out <- list()
+  out <- stats::setNames(list(), character())
   for (i in seq_along(args)) {
     if (keys[i] == "") out[[as.character(args[[i]])]] <- ""
     else out[[keys[i]]] <- expr_txt(args[[i]])

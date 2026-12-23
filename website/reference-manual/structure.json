@@ -521,7 +521,7 @@
         "layout_track"
       ],
       "native": false,
-      "defaults": [],
+      "defaults": {},
       "example_fixtures": []
     },
     "auto_layer": {
@@ -537,7 +537,7 @@
         "auto_id"
       ],
       "native": false,
-      "defaults": [],
+      "defaults": {},
       "example_fixtures": []
     },
     "coord_chord": {
@@ -7871,7 +7871,7 @@
       "examples": "pal_strand()",
       "related": [],
       "native": false,
-      "defaults": []
+      "defaults": {}
     },
     "pal_feature_type": {
       "usage": "pal_feature_type(types)",
@@ -7895,7 +7895,7 @@
       "examples": "pal_plasmid()",
       "related": [],
       "native": false,
-      "defaults": []
+      "defaults": {}
     },
     "pal_identity_pct_binned": {
       "usage": "pal_identity_pct_binned()",
@@ -7904,7 +7904,7 @@
       "examples": "pal_identity_pct_binned()",
       "related": [],
       "native": false,
-      "defaults": []
+      "defaults": {}
     },
     "pal_identity_pct_continuous": {
       "usage": "pal_identity_pct_continuous()",
@@ -7913,7 +7913,7 @@
       "examples": "pal_identity_pct_continuous()",
       "related": [],
       "native": false,
-      "defaults": []
+      "defaults": {}
     },
     "pal_signal": {
       "usage": "pal_signal()",
@@ -7922,7 +7922,7 @@
       "examples": "pal_signal()",
       "related": [],
       "native": false,
-      "defaults": []
+      "defaults": {}
     },
     "pal_residue": {
       "usage": "pal_residue(alphabet = \"DNA\", values = NULL, palette = \"default\")",
