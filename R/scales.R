@@ -393,9 +393,7 @@ ggchord_check_axis_theme <- function(theme, overlap) {
 #'     breaks = scales::breaks_width(200),
 #'     labels = scales::label_number(suffix = " bp")
 #'   ) + coord_collinear()
-scale_seq_continuous <- function(name = waiver(), breaks = waiver(),
-    minor_breaks = waiver(), labels = waiver(), coordinates = "local",
-    guide = guide_seq_axis()) {
+scale_seq_continuous <- function(name = ggplot2::waiver(), breaks = ggplot2::waiver(), minor_breaks = ggplot2::waiver(), labels = ggplot2::waiver(), coordinates = "local", guide = guide_seq_axis()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   guide_explicit <- !missing(guide)
@@ -523,6 +521,8 @@ ggchord_prepare_position_scales <- function(plot) {
 track_limits <- function(plots, tracks = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
+  if (inherits(plots, "ggchord_measured_layout"))
+    return(ggchord_snapshot_track_ranges(plots, tracks, "1"))
   if (inherits(plots, "ggchord")) plots <- list(plots)
   if (!is.list(plots) || !length(plots) || !all(vapply(plots, inherits, logical(1), "ggchord")))
     ggchord_stop("track_limits(): supply independent ggchord plots")

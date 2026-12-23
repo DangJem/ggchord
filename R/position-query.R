@@ -86,7 +86,8 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
     result <- snapshot$result
     recorded_leaf <- if (!length(path)) result$leaf else result$leaves[[ggchord_fusion_path_key(path)]]
   }
-  reference <- ggchord_query_reference(leaf, axis, recorded_leaf$layout$character_data)
+  reference <- if (!is.null(recorded_leaf))
+    ggchord_scene_reference(recorded_leaf, axis) else ggchord_query_reference(leaf, axis)
   if (!is.null(instance) && !instance %in% reference$instance_id)
     ggchord_stop(caller, ": unknown instance '", instance, "'")
   if (needs_display && !is.null(request$size)) {

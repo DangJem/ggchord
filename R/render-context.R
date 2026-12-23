@@ -404,6 +404,7 @@ ggchord_render_table <- function(built, force = FALSE, keep_built = TRUE) {
   }
   attr(table, "ggchord_render_context") <- context
   attr(table, "ggchord_render_layout") <- layout
+  if (keep_built) attr(table, "ggchord_render_scene") <- ggchord_scene(built, layout, context)
   # Diagnostics and Fusion consume the refined build. A drawable gtable
   # need not retain the source plot, callbacks and their environments.
   if (keep_built) attr(table, "ggchord_render_built") <- built

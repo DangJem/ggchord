@@ -637,23 +637,27 @@ ggchord_output_build_geometry <- function(plot, on_error = NULL, draw = TRUE, gu
   if (inherits(plot, "ggchord_fusion")) {
     fusion <- ggchord_build_fusion(plot, on_error)
     if (draw) ggchord_output_render_stage(grid.draw(fusion$grob))
-    return(list(fusion = fusion, leaves = fusion$panel_registry))
+    return(list(fusion = fusion, leaves = fusion$panel_registry, render_grob = fusion$grob))
   }
   built <- ggplot_build(plot)
   if (ggchord_sequence_plot(plot)) {
     table <- ggchord_output_render_stage(ggchord_render_table(built, force = TRUE), built)
-    leaf <- list(built = attr(table, "ggchord_render_built"),
-      layout = attr(table, "ggchord_render_layout"), context = attr(table, "ggchord_render_context"),
-      seq_data = built$plot$ggchord$data$seq_data)
+    leaf <- attr(table, "ggchord_render_scene")
+    if (is.null(leaf)) leaf <- ggchord_scene(attr(table, "ggchord_render_built"),
+      attr(table, "ggchord_render_layout"), attr(table, "ggchord_render_context"))
   } else {
     layout <- ggchord_alignment_layout(built, built$plot$ggchord_alignment)
     table <- ggchord_output_render_stage(ggplot_gtable(built))
-    leaf <- list(built = built, layout = layout, context = ggchord_panel_context(table, built))
+    leaf <- ggchord_scene(built, layout, ggchord_panel_context(table, built))
   }
   ggchord_output_capture_build(plot, leaf$built, leaf$layout)
   if (draw) ggchord_output_render_stage(grid.draw(table))
   if (guides) leaf$guides <- ggchord_diagnostic_guides(table, ggchord_render_dimensions())
-  list(leaf = leaf, leaves = setNames(list(leaf), ""))
+  # Retain the drawable table without copies of the build and scene in attributes.
+  attr(table, "ggchord_render_scene") <- NULL
+  attr(table, "ggchord_render_built") <- NULL
+  attr(table, "ggchord_render_layout") <- NULL
+  list(leaf = leaf, leaves = setNames(list(leaf), ""), render_grob = table)
 }
 
 ggchord_output_composition_key <- function(path) {

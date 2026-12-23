@@ -68,7 +68,7 @@ measure_ggchord_layout <- function(plot, width, height, units = "in",
   if (!is.null(result$fusion)) result$fusion <- result$fusion["export"]
   structure(list(catalogue = catalogue, result = result, request = request, positions = positions,
     actual = actual, failure = failure, failures = failures, setup_failures = setup_failures,
-    issues = issues, warnings = unique(warnings)), class = "ggchord_measured_layout")
+    issues = issues, warnings = unique(warnings)), class = c("ggchord_measured_layout", "ggchord_layout_snapshot"))
 }
 
 #' @export

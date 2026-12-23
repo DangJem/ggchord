@@ -24,16 +24,29 @@ view_ggchord <- function(plot, width = 8, height = 6, units = "in",
     device = "png", dpi = 150) {
 
   caller <- "view_ggchord()"
-  ggchord_output_plot(plot, caller)
-  request <- ggchord_output_request(width, height, units, device, dpi, caller)
+  measured <- inherits(plot, "ggchord_measured_layout")
+  if (!measured) ggchord_output_plot(plot, caller)
+  request <- if (measured && missing(width) && missing(height)) {
+    ggchord_output_request(NULL, NULL, units, if (missing(device)) NULL else device,
+      if (missing(dpi)) plot$request$dpi else dpi, caller)
+  } else ggchord_output_request(width, height, units, device, dpi, caller)
+  if (measured) request <- ggchord_check_measured_request(plot, request,
+    !missing(device), !missing(dpi), caller)
   if (is.null(request$size) || is.null(request$device))
     ggchord_stop(caller, ": specify a width, height and preview device")
   shown <- interactive()
   warnings <- character()
   preview <- withCallingHandlers(ggchord_with_output_device(request, function() {
     if (shown) grDevices::dev.control(displaylist = "enable")
-    result <- ggchord_output_build_geometry(ggchord_query_clone(plot))
-    list(issues = ggchord_diagnose_built(result, request$size * 25.4),
+    if (measured) {
+      if (is.null(plot$result$render_grob)) ggchord_stop("Measured layout has no drawable result")
+      grid.draw(plot$result$render_grob)
+      issues <- plot$issues
+    } else {
+      result <- ggchord_output_build_geometry(ggchord_query_clone(plot))
+      issues <- ggchord_diagnose_built(result, request$size * 25.4)
+    }
+    list(issues = issues,
       recording = if (shown) grDevices::recordPlot())
   }), warning = function(w) {
     warnings <<- c(warnings, conditionMessage(w))
