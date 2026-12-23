@@ -171,6 +171,7 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
   ggchord_check_argument_names(sys.call(), sys.function(), dots = "fill")
   caller <- "geom_link_ribbon()"
   fill_mode_supplied <- !missing(fill_mode)
+  tip_length_supplied <- !missing(tip_length)
   space <- coord_space
   crossing <- ggchord_match_choice(crossing, c("auto", "allow", "avoid", "error"), "crossing")
   if (route != "radial" && crossing != "auto") ggchord_stop("crossing requires route = 'radial'")
@@ -234,7 +235,7 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
     c("seq_id", "start", "end", "seq_id2", "start2", "end2",
       "strand", "strand2", "direction", "relative_strand", "ring_id", "ring_id2", "instance_id", "instance_id2"))
   layer$ggchord_params$fusion_controls <- union(fusion_controls,
-    c(if (tip != "none") "tip", if (!missing(tip_length)) "tip_length"))
+    c(if (tip != "none") "tip", if (tip_length_supplied) "tip_length"))
   if (!is.null(special$stat)) layer <- ggchord_apply_ribbon_stat(layer, special)
   layer
 }

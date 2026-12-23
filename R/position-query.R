@@ -144,7 +144,14 @@ map_ggchord_position <- function(plot, data, from = "source", to = "display",
       value <- if (any_display) {
         ggchord_query_project(candidates, context, from, input, axis, panel_number, facet_selector)
       } else candidates
-      if (!nrow(value)) value <- miss("not_present") else {
+      if (!nrow(value)) {
+        miss_reason <- if (from %in% c("source", "local")) {
+          acc <- if (from == "source") input$source_seq_id else input$seq_id
+          ids <- if (from == "source") reference$source_seq_id else reference$seq_id
+          if (!is.na(acc) && !acc %in% ids) "unknown_reference" else "not_present"
+        } else "not_present"
+        value <- miss(miss_reason)
+      } else {
         gap <- if ("is_gap" %in% names(value)) to == "source" & value$is_gap else rep(FALSE, nrow(value))
         value$status <- ifelse(gap, "unavailable", "available")
         value$reason <- ifelse(gap, "gap", NA_character_)

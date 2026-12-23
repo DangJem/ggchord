@@ -237,7 +237,14 @@ map_alignment_position <- function(alignment, positions, from = "source",
   spaces <- c("source", "alignment")
   from <- ggchord_match_arg(from, spaces)
   to <- ggchord_match_arg(to, spaces)
-  data <- if (inherits(alignment, "ggchord_alignment")) alignment_cells(alignment) else alignment
+  data <- if (inherits(alignment, "ggchord_alignment")) {
+    alignment_cells(alignment)
+  } else if (inherits(alignment, "ggchord_measured_layout")) {
+    leaf <- alignment$result$leaf
+    if (is.null(leaf) || is.null(leaf$built$plot$ggchord_alignment))
+      ggchord_stop(caller, ": supply a measured coord_grid() layout or alignment table")
+    leaf$built$plot$ggchord_alignment
+  } else alignment
   if (ggplot2::is_ggplot(alignment)) {
     if (!ggchord_character_plot(alignment))
       ggchord_stop(caller, ": supply a coord_grid() plot or a registered character plot")
