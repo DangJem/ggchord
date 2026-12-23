@@ -342,6 +342,10 @@ ggchord_summarize_link_groups <- function(data, groups, weight = NULL,
       stats::weighted.mean(data$identity_pct[i], data$alignment_length[i])
     }, numeric(1))
   }
+  if ("record_key" %in% names(data)) {
+    result$source_record_keys <- I(lapply(groups, function(i) as.character(data$record_key[i])))
+    result$record_key <- NULL
+  }
   rownames(result) <- NULL
   # Conversion builds a new data frame. Keep the preceding reader or operation
   # report, not just the column map from this step's temporary conversion.

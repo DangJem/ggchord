@@ -19,7 +19,7 @@ ggchord_record_evidence <- function(x, operation) {
     ".source_file", ".source_token", ".source_record", ".source_feature",
     "source_input", "source_block", "source_segment", "source_component", ".source_match",
     ".source_fragment", "seq_id", "seq_id2",
-    "feature_id", "match_id", "pair_member", "source_members", "pos", "pos2",
+    "feature_id", "match_id", "pair_member", "source_members", "source_record_keys", "pos", "pos2",
     "start", "end", "start2", "end2", "boundary", "boundary2", "cut_top", "cut_bottom",
     "cut_status", "source_strand", "source_start", "source_end",
     "input_index", "transform", "derived", "source_location"), names(x))
