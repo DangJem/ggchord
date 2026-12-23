@@ -376,7 +376,7 @@
         }
       ],
       "value": "A coordinate system for a ggchord plot.",
-      "details": "Draw parallel reference paths. `axis = \"x\"` (default) draws horizontal paths and `\"y\"` draws vertical ones. Positive offsets are above horizontal paths or to the right of vertical paths. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set order, orientation, alignment, and physical row spacing. [`curvature`](layout_sequences.html#parameter-curvature) bends the paths and the features, axes and link endpoints follow them. Automatic spacing accounts for visible features, labels and leaders. Use fixed facet scales.",
+      "details": "Draw parallel reference paths. `axis = \"x\"` (default) draws horizontal paths and `\"y\"` draws vertical ones. Positive offsets are above horizontal paths or to the right of vertical paths. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set order, orientation, alignment, and physical row spacing. [`curvature`](#parameter-curvature) bends the paths and the features, axes and link endpoints follow them. Automatic spacing accounts for visible features, labels and leaders. Use fixed facet scales.",
       "errors": "Use fixed facets. Use a track value domain for panel-specific quantitative heights.",
       "roles": [],
       "example_setup": "Find 20–45 bp on A and 10–35 bp on B. Each ribbon end now lies along a straight axis, so you can compare its limits against the ticks."
@@ -435,7 +435,7 @@
         }
       ],
       "value": "A coordinate system for a ggchord plot.",
-      "details": "Spokes are straight by default. `start_angle` sets the angle of the first spoke and `direction` sets the direction in which the remaining spokes are placed. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set the orientation of each sequence, the [central opening (`inner_radius`)](layout_sequences.html#parameter-inner_radius) and [spoke curvature (`curvature`)](layout_sequences.html#parameter-curvature). The opening starts at 0.12 of the longest outer radius by default and expands as needed for strokes and features. Features, ticks and link endpoints follow their sequence paths. Use fixed scales when faceting.",
+      "details": "Spokes are straight by default. `start_angle` sets the angle of the first spoke and `direction` sets the direction in which the remaining spokes are placed. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set the orientation of each sequence, the [central opening (`inner_radius`)](#parameter-inner_radius) and [spoke curvature (`curvature`)](#parameter-curvature). The opening starts at 0.12 of the longest outer radius by default and expands as needed for strokes and features. Features, ticks and link endpoints follow their sequence paths. Use fixed scales when faceting.",
       "errors": "Only layout options applicable to radial paths are accepted. Free facet axes are unsupported.",
       "roles": [],
       "example_setup": "Each spoke has its own position scale. The first starts at 35 degrees; read the two ends of the band along their respective spokes."
@@ -499,7 +499,7 @@
         }
       ],
       "value": "A coordinate system for a ggchord plot.",
-      "details": "Draw two facing sets of reference paths. `axis = \"y\"` (default) draws vertical paths in left and right columns. Set `axis = \"x\"` for horizontal paths. A reference may appear in both sets while each display instance retains its source identity. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set within-set `row_gap`, between-set [`column_gap`](layout_sequences.html#parameter-column_gap) in millimetres, and [`curvature`](layout_sequences.html#parameter-curvature). Features, axes and connection endpoints follow the bent reference paths. Automatic gaps allow room for visible annotations and leaders. Use fixed facet scales.",
+      "details": "Draw two facing sets of reference paths. `axis = \"y\"` (default) draws vertical paths in left and right columns. Set `axis = \"x\"` for horizontal paths. A reference may appear in both sets while each display instance retains its source identity. Use [`layout_sequences()`](layout_sequences.html#api-layout_sequences) to set within-set `row_gap`, between-set [`column_gap`](#parameter-column_gap) in millimetres, and [`curvature`](#parameter-curvature). Features, axes and connection endpoints follow the bent reference paths. Automatic gaps allow room for visible annotations and leaders. Use fixed facet scales.",
       "errors": "Use explicit endpoint information when a connection is ambiguous. Fixed facet scales are required.",
       "roles": [],
       "example_setup": "Read across the gap from the query interval on the left to its subject interval on the right. Width at each edge comes from that reference’s two endpoints."

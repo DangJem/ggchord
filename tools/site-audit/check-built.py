@@ -191,8 +191,15 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
     require(len(current)==1 and target(rel,current[0].get('href',''))==(rel,''),
             rel+': chapter directory must identify this page')
     for nav in [*chapters, *outlines]:
-        require(all('open' in node.attrib for node in nav.iter('details')),
-                rel+': chapter and page directories must initially show all their entries')
+        top_details = [node for node in nav.iter('details')
+                       if 'nav-directory-pages' not in node.get('class', '').split()]
+        require(all('open' in node.attrib for node in top_details),
+                rel+': chapter and page directories must initially show all their top-level entries')
+        for directory in styled(nav, 'nav-directory', 'li'):
+            sub = directory.find('./details')
+            active = any(a.get('aria-current') == 'page' for a in directory.iter('a'))
+            require(sub is not None and (('open' in sub.attrib) == active),
+                    rel+': nested directory submenu must open only when active')
     page_targets = {(lang+'/'+page['canonical_path'],'') for page in pages.values()} | {(rel,'')}
     page_targets.update(section_targets)
     page_targets.update((lang+'/'+topic,'') for topic in canonical_topics)

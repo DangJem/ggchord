@@ -1,5 +1,5 @@
 {
-  "source_sha256": "5e016da538d7113859dde3254da39e2cd91969f857db6d7b275b4e1f7705a29e",
+  "source_sha256": "c36ff144848dd0766e39f82880af31dfad085d8256227f49c83483944adf2251",
   "topic_sha256": {
     "ggchord": "176e8164c748ce3deaa32c88501918af1cd95541ef56161ec5bda4e10e3cfde3",
     "ggchord_data": "141fbd1143b4b2bf5674d7235edb26c91e7b3705853a5a5b646a616ed6814b1b",
@@ -8,9 +8,9 @@
     "auto_layer": "f47e99599e86f2a0f782bae9fb8df8acf0033b17eaf517c65c8f17f47d142ca2",
     "coord_chord": "db4f939feb5200877db746a359536ec60cec23efe43b2afa3d1805ff847bc11d",
     "coord_circular": "c5f7d408663dbe58d13030b17b77f672a0255370ac7b5ea340913118b13b1f3e",
-    "coord_collinear": "91d998ae605100634e59ed2403ae4332fe55e88d252aec1f4ea95d9fb4a6a367",
-    "coord_spokes": "17661c07664e818870b67dd03ab538ff7c6e86d44b5ea10a2c2e8f1612d8c675",
-    "coord_sankey": "dcf68be8cec37e99835c7f99c56fda290bf19af20af71c3a24a6629f45ffd281",
+    "coord_collinear": "6f0f7452b1989026e2688e33658c24692c5a077f6c486b16760759a674113a8c",
+    "coord_spokes": "6ce383f39b3b1af97303ac895c04cbdea0a22c01a8f0b6fe4ead2aa57043d0a8",
+    "coord_sankey": "039eae8b7620270602fe12d30494b3498e0261e0dbcf2c091f58900101fe6f09",
     "coord_dotplot": "326cc8fe973cd011055cb3d1f5f48085351ffd39932317af1b50a3b0b1dc35e9",
     "coord_grid": "d80553f969cef82702dffce51cac5e82eb33e9ebc68dd95bf3c318bfcda82ae1",
     "facet_null": "ab60d6e5d40fe52aa6427133ef4a7ba5567606ab7c09a51baf2d8bd5433df41a",
@@ -562,7 +562,7 @@
         }
       ],
       "value": "线性序列 Coord；仅改变显示投影，保留源 ID、端点、方向和统计结果。",
-      "details": "将参考序列画成平行路径。默认 `axis = \"x\"` 表示水平路径，`\"y\"` 表示竖直路径。沿正侧偏移时，水平路径向上、竖直路径向右。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置顺序、方向、对齐方式和物理行距。[曲率 `curvature`](layout_sequences.html#parameter-curvature) 可弯曲参考路径，特征、刻度轴和连接端点随路径移动。自动行距会考虑可见特征、标签和引线。分面使用固定标度。",
+      "details": "将参考序列画成平行路径。默认 `axis = \"x\"` 表示水平路径，`\"y\"` 表示竖直路径。沿正侧偏移时，水平路径向上、竖直路径向右。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置顺序、方向、对齐方式和物理行距。[曲率 `curvature`](#parameter-curvature) 可弯曲参考路径，特征、刻度轴和连接端点随路径移动。自动行距会考虑可见特征、标签和引线。分面使用固定标度。",
       "errors": "- axis 非 x/y，ratio 非正有限数。\n\n- 同时提供不适用于线性参考的 radius/angular_gap/inner_radius。\n\n- 缺少参考或使用不兼容的 free 分面。",
       "roles": [],
       "example_setup": "在 A 上找 20–45 bp，在 B 上找 10–35 bp。连带两端分别落在直线轴上，可用刻度逐一核对边界。"
@@ -621,7 +621,7 @@
         }
       ],
       "value": "径向 spoke Coord；不产生缺失关系，不计算序列方向，也不改变参考长度。",
-      "details": "辐条默认是直线。`start_angle` 设置第一根辐条的起始角度，`direction` 决定其余辐条的排列方向。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置各条序列的显示方向、[中心开口（`inner_radius`）](layout_sequences.html#parameter-inner_radius)和[辐条曲率（`curvature`）](layout_sequences.html#parameter-curvature)。默认开口半径从最长外半径的 0.12 倍起算，按需要扩大，为描边和特征留出空间。特征、刻度和连接端点都沿所属序列的路径排列。分面时使用固定标度。",
+      "details": "辐条默认是直线。`start_angle` 设置第一根辐条的起始角度，`direction` 决定其余辐条的排列方向。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置各条序列的显示方向、[中心开口（`inner_radius`）](#parameter-inner_radius)和[辐条曲率（`curvature`）](#parameter-curvature)。默认开口半径从最长外半径的 0.12 倍起算，按需要扩大，为描边和特征留出空间。特征、刻度和连接端点都沿所属序列的路径排列。分面时使用固定标度。",
       "errors": "- 每面板有效 spoke 少于两条。\n\n- 将 radius 当作 spoke 中心半径，或给出无效 inner_radius。\n\n- 使用 joined-window 行或原生 free 画布轴。",
       "roles": [],
       "example_setup": "每根辐条都有自己的位置刻度。第一根从 35 度方向开始；沿连带两端所在的辐条分别读取区间。"
@@ -685,7 +685,7 @@
         }
       ],
       "value": "镜像参考关系 Coord；显示实例保留源参考 ID 和 q/s 侧身份，不改变源表中的 query/subject。",
-      "details": "绘制两组相对的参考路径。默认 `axis = \"y\"`，在左右两列绘制竖直路径。设为 `\"x\"` 可绘制水平路径。参考可以在两组中同时出现，各显示实例仍保留来源身份。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置组内间距 `row_gap`、以 mm 计的[组间距 `column_gap`](layout_sequences.html#parameter-column_gap)，以及[曲率 `curvature`](layout_sequences.html#parameter-curvature)。特征、刻度轴与连接端点跟随弯曲路径。自动间距会为可见注释和引线留出空间。分面使用固定标度。",
+      "details": "绘制两组相对的参考路径。默认 `axis = \"y\"`，在左右两列绘制竖直路径。设为 `\"x\"` 可绘制水平路径。参考可以在两组中同时出现，各显示实例仍保留来源身份。用 [`layout_sequences()`](layout_sequences.html#api-layout_sequences) 设置组内间距 `row_gap`、以 mm 计的[组间距 `column_gap`](#parameter-column_gap)，以及[曲率 `curvature`](#parameter-curvature)。特征、刻度轴与连接端点跟随弯曲路径。自动间距会为可见注释和引线留出空间。分面使用固定标度。",
       "errors": "- 不明来源或在重复实例间无法唯一确定连接端点。\n\n- 将输入权重自动解释为守恒流量。\n\n- 使用不适用的圆形布局参数。",
       "roles": [],
       "example_setup": "从左侧的查询区间沿带读到右侧的目标区间。每一端的宽度都由本侧参考上的两个端点决定。"
