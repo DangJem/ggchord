@@ -606,7 +606,7 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
         data$group <- ggchord_feature_stat_group(lyr, input, data)
       data <- withCallingHandlers({
         computed <- ggchord_run_source_stat(data, source_stat,
-          setdiff(intersect(lyr$ggchord_role_aes, names(data)), ggchord_position_controls),
+          intersect(roles, names(data)),
           ggchord_layer_input_context(lyr), lyr$ggchord_params$source_stat_facet, lyr)
         if (strict_point) computed <- ggchord_validate_layer_point(computed, location,
           lyr$ggchord_params$reference, ggchord_layer_input_context(lyr))

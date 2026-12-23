@@ -19,6 +19,7 @@ ggchord_default_feature_shapes <- function(levels) {
 make_ggchord_scales <- function(layout, has_seq = FALSE, has_gene = FALSE,
                                 has_feature = FALSE,
                                 has_feature_shape = FALSE,
+                                has_ribbon = FALSE,
                                 plot = NULL,
                                 legend_scale = ggchord_device_scale(),
                                 legend_text_size = 8,
@@ -65,7 +66,7 @@ make_ggchord_scales <- function(layout, has_seq = FALSE, has_gene = FALSE,
   }
 
   ribbon_fill_scale <- NULL
-  if (!is.null(layout$ribbon_polys)) {
+  if (has_ribbon && !is.null(layout$ribbon_polys)) {
     if (layout$ribbon_color_scheme %in% c("identity_pct", "value")) {
       value_scheme <- identical(layout$ribbon_color_scheme, "value")
       ribbon_name <- if (value_scheme) {
@@ -191,7 +192,7 @@ make_ggchord_scales <- function(layout, has_seq = FALSE, has_gene = FALSE,
   }
 
   # Ribbon alpha is a preset value; use an identity scale so it renders as specified
-  if (!is.null(layout$ribbon_polys)) {
+  if (has_ribbon && !is.null(layout$ribbon_polys)) {
     scales[[length(scales) + 1]] <- ggplot2::scale_alpha_identity(
       aesthetics = "ribbon_alpha"
     )

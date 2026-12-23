@@ -144,7 +144,9 @@ ggchord_site_layer <- function(mapping, data, shape, fixed_shape, size, fixed_si
     unknown_cut = unknown_cut, explicit_cut = explicit_cut, feature_position = position,
     position_explicit = declared,
     physical_layout = TRUE, source_stat = parameters$stat)
-  ggchord_capture_layer_input(layer, data, mapping, c("seq_id", "pos", "boundary", "feature_id", "pair_member", "cut_top", "cut_bottom"))
+  ggchord_capture_layer_input(layer, data, mapping,
+    c("seq_id", "pos", "boundary", "feature_id", "entity_id", "site_id",
+      "pair_member", "ring_id", "instance_id", "cut_top", "cut_bottom"))
 }
 
 #' Draw source point annotations

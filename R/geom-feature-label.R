@@ -364,9 +364,11 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
     text_style = dots[intersect(names(dots), c("angle", "hjust", "vjust",
       "family", "fontface", "lineheight"))])
   roles <- switch(kind,
-    sequence = c("seq_id", "label"), feature = c("seq_id", "start", "end", "pos", "strand", "cut_top", "cut_bottom",
-      "label", "entity_id", "feature_id", "site_id"),
-    site = c("seq_id", "pos", "boundary", "boundary2", "start", "end", "label", "entity_id", "feature_id", "site_id"))
+    sequence = c("seq_id", "label", "ring_id", "instance_id"),
+    feature = c("seq_id", "start", "end", "pos", "strand", "cut_top", "cut_bottom",
+      "label", "entity_id", "feature_id", "site_id", "pair_member", "ring_id", "instance_id"),
+    site = c("seq_id", "pos", "boundary", "boundary2", "start", "end", "label",
+      "entity_id", "feature_id", "site_id", "pair_member", "ring_id", "instance_id"))
   ggchord_capture_layer_input(layer, data, mapping, union(roles,
     c("angle", "hjust", "vjust", "family", "fontface", "lineheight")))
 }

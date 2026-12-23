@@ -343,12 +343,16 @@ prepare_ggchord_plot <- function(plot) {
   has_gene <- any(vapply(plot$layers, function(x) {
     "gene_fill" %in% names(x$mapping)
   }, logical(1)))
+  has_ribbon <- any(vapply(plot$layers, function(x) {
+    "ribbon_fill" %in% names(x$mapping)
+  }, logical(1)))
   sc <- make_ggchord_scales(layout,
                             has_seq = any(vapply(plot$layers, function(x)
                               "seq_colour" %in% names(x$mapping), logical(1))),
                             has_gene = has_gene,
                             has_feature = has_feature,
                             has_feature_shape = has_feature_shape,
+                            has_ribbon = has_ribbon,
                             plot = plot,
                             legend_text_size = ggchord_theme_point_size(
                               plot, "legend.text", 8

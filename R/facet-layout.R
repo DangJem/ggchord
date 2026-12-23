@@ -413,12 +413,6 @@ ggchord_facet_layout <- function(plot) {
     tables <- lapply(result$layer_geometry, `[[`, components[[field]])
     result[[field]] <- ggchord_rbind_fill(Filter(function(x) NROW(x) > 0L, tables))
   }
-  if (NROW(result$ribbon_polys) && !NROW(layouts[[1L]]$ribbon_polys)) {
-    drawn <- Find(function(x) NROW(x$ribbon_polys) > 0L, layouts)
-    fields <- intersect(c("ribbon_color_scheme", "ribbon_colors", "ribbon_color_name",
-      "ribbon_color_limits", "ribbon_color_breaks"), names(drawn))
-    result[fields] <- drawn[fields]
-  }
   fields <- c("seqs", "sequence_layout", "sequence_reference", "seq_unit",
     "collinear", "circular", "curved_backbone", "rotation", "seq_axis", "display_instances",
     "sankey_projected", "sankey_frames", "radial_projected", "radial_frames", "reference_spacing")

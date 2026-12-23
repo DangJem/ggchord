@@ -21,7 +21,7 @@ ggchord_structural_fields <- unique(c("length", "row_id", "row_id2", "column", "
 
 ggchord_source_roles <- union(ggchord_structural_fields,
   c("letter", "alphabet", "alignment_id", "seq_ring", "instance_id", "instance_id2", "ring_id", "ring_id2",
-    "boundary", "boundary2", "feature_id", "site_id", "entity_id", "label"))
+    "boundary", "boundary2", "feature_id", "site_id", "entity_id", "pair_member", "label"))
 
 # Combine tables with different columns, supplying typed missing values.
 ggchord_rbind_fill <- function(xs, mixed_factor_fields = character()) {

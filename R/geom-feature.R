@@ -333,7 +333,8 @@ ggchord_feature_layer <- function(mapping, data, shape, fixed_shape, thickness,
     source_stat = geom_params$stat
   )
   layer <- ggchord_capture_layer_input(layer, data, mapping,
-    c("seq_id", "start", "end", "strand", "feature_shape"))
+    c("seq_id", "start", "end", "strand", "feature_shape",
+      "feature_id", "entity_id", "pair_member", "ring_id", "instance_id"))
   if (shape_mapped) layer$mapping$shape <- as.name(".feature_shape_raw")
   layer$ggchord_input_transform <- function(x)
     ggchord_feature_data(x, fixed_shape = if (shape_mapped) NULL else shape)

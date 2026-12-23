@@ -430,10 +430,7 @@ ggchord_collect_obstacles <- function(plot, cache) {
       layout <- ggchord_body_layout(cache$reference, body)
       input <- body$input
     } else {
-      sub <- plot
-      sub$layers <- plot$layers[sort(unique(c(seq_layers, i)))]
-      sub$ggchord$obstacles <- ggchord_empty_obstacles()
-      layout <- compute_chord_geometry_single(sub, cache)
+      layout <- cache$reference
       input <- ggchord_resolve_layer_input(layer, ggchord_annotation_fallback(plot$ggchord$data))
     }
     out <- layer$ggchord_obstacle_provider(layer, layout, input)
