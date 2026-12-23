@@ -14,6 +14,7 @@ ggchord_grid_bind_annotations <- function(plot) {
     if (identical(layer$ggchord_type, "annotation")) layer <- ggchord_materialize_annotation(layer, plot)
     layer
   })
+  plot <- ggchord_materialize_labels(plot)
   plot <- ggchord_resolve_auto_layers(plot)
   ggchord_bind_domain_labels(plot)
 }
@@ -481,7 +482,7 @@ ggchord_grid_label <- function(layer, plot, frame, metric) {
   slots <- frame$blocks
   layout <- params$label_layout
   automatic <- is_waiver(layout)
-  if (automatic) layout <- layout_label_fixed(orientation = "horizontal", offset = 3)
+  if (automatic) layout <- label_fixed(orientation = "horizontal", offset = 3)
   repel <- inherits(layout, "LabelLayoutRepel")
   if (identical(params$anchor, "center")) ggchord_stop("A centre label requires coord_circular()")
   if (kind == "sequence" && is.null(layer$ggchord_input_data) && is.null(params$reference)) {
@@ -718,9 +719,10 @@ ggchord_build_grid <- function(plot) {
     any(vapply(plot$layers, function(l) isTRUE(l$ggchord_params$physical_layout), logical(1)))
   # Measure the same gtable that will be rendered. The Track statistics
   # have already been computed once, independently of physical spacing.
-  budget <- if (physical && dev.cur() != 1L) 6L else 1L
+  budget <- if (physical && dev.cur() != 1L) 12L else 1L
   residual <- NA_real_
   status <- if (physical) "estimated" else "not_required"
+  previous <- NULL
   for (i in seq_len(budget)) {
     built <- ggchord_grid_project(plot, space, unname(metric))
     if (!physical || dev.cur() == 1L) break
@@ -730,7 +732,26 @@ ggchord_build_grid <- function(plot) {
     residual <- max(abs(updated / metric - 1))
     status <- if (is.finite(residual) && residual < .001) "measured" else "nonconverged"
     if (status == "measured" || !is.finite(residual)) break
-    metric <- updated
+    # In one fixed-aspect branch the physical margins produce an affine
+    # relation between the assumed and measured scale. Infer its fixed
+    # point from two measurements, then verify on the actual panel.
+    step <- updated - metric
+    next_metric <- updated
+    if (!is.null(previous)) {
+      delta <- step - previous$step
+      stable <- is.finite(delta) & abs(delta) > 1e-10 * metric
+      candidate <- metric
+      candidate[stable] <- metric[stable] - step[stable] *
+        (metric[stable] - previous$metric[stable]) / delta[stable]
+      use <- stable & is.finite(candidate) & candidate > 0 &
+        candidate < 8 * pmax(updated, metric)
+      if (!is.null(ratio) && all(use)) {
+        candidate <- max(candidate * c(1, ratio)) / c(1, ratio)
+        next_metric <- candidate
+      } else if (is.null(ratio)) next_metric[use] <- candidate[use]
+    }
+    previous <- list(metric = metric, step = step)
+    metric <- next_metric
   }
   built$plot$ggchord$grid_refinement <- list(status = status, residual = residual,
     budget = budget, iterations = i, tolerance = .001)

@@ -16,7 +16,7 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #'   Unspecified entries use `"positive"`.
 #' @param offset Physical distance from the anchor in millimetres. Name values by
 #'   reference or display instance. Fixed feature labels can also use strand keys.
-#' @param along Signed displacement in millimetres along the reference path.
+#' @param offset_along Signed displacement in millimetres along the reference path.
 #'   The matching rules are the same as for `offset`.
 #' @param overlap Use `"allow"` for intentional overlap between consenting
 #'   labels or `"hide"` to hide lower-priority conflicting labels.
@@ -41,14 +41,14 @@ ggchord_label_integer <- function(value, name, minimum = 1, infinite = FALSE) {
 #'   geom_gene(data = genes, id = "genes") +
 #'   geom_feature_label(
 #'     aes(label = label), layer = "genes",
-#'     label_layout = layout_label_fixed(
+#'     label_layout = label_fixed(
 #'       orientation = "horizontal", side = c("+" = "positive", "-" = "negative"),
 #'       offset = 6
 #'     )
 #'   ) +
 #'   coord_collinear(fit = "labels")
-layout_label_fixed <- function(orientation = "feature", side = "positive",
-    offset = 1, along = 0, overlap = "allow", fit = "none", wrap = NULL) {
+label_fixed <- function(orientation = "feature", side = "positive", offset = 1,
+    offset_along = 0, overlap = "allow", fit = "none", wrap = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   orientation <- ggchord_match_arg(orientation, c("feature", "tangent", "normal", "horizontal", "vertical"))
@@ -61,20 +61,20 @@ layout_label_fixed <- function(orientation = "feature", side = "positive",
   }
   structure(list(orientation = orientation, side = side, overlap = overlap,
     offset = ggchord_physical_mm(offset, "label offset", TRUE),
-    along = ggchord_physical_mm(along, "label along"), fit = fit, wrap = wrap),
+    along = ggchord_physical_mm(offset_along, "label along"), fit = fit, wrap = wrap),
     class = c("LabelLayoutFixed", "ggchord_label_layout"))
 }
 
 ggchord_fixed_label_side <- function(side) {
-  if (!is.null(names(side))) ggchord_position_keys(side, "layout_label_fixed(side)")
+  if (!is.null(names(side))) ggchord_position_keys(side, "label_fixed(side)")
   if (is.list(side)) {
-    if (!length(side)) ggchord_stop("layout_label_fixed(side): expected at least one value")
+    if (!length(side)) ggchord_stop("label_fixed(side): expected at least one value")
     return(lapply(side, ggchord_fixed_label_side))
   }
   choices <- c("positive", "negative")
   if (is.null(side)) return(choices[1L])
   if (!is.character(side) || !length(side) || anyNA(side) || any(!nzchar(side)))
-    ggchord_stop("layout_label_fixed(side): use 'positive' or 'negative'")
+    ggchord_stop("label_fixed(side): use 'positive' or 'negative'")
   setNames(vapply(side, ggchord_match_arg, character(1), choices = choices,
     USE.NAMES = FALSE), names(side))
 }
@@ -101,7 +101,7 @@ ggchord_fixed_label_side <- function(side) {
 #'   can try shorter word-preserving line breaks within `max_lines` when
 #'   the available physical space requires them.
 #' @param max_lines Maximum number of lines after text wrapping.
-#' @param min_size Minimum text size in policies that can shrink text.
+#' @param min_text_size Minimum text size in policies that can shrink text.
 #' @param overflow Use `"report"` to report unplaced requests,
 #'   `"hide"` to authorize hiding, or `"overlap"` to permit text overlap
 #'   when the other label also permits it.
@@ -140,15 +140,14 @@ ggchord_fixed_label_side <- function(side) {
 #'   geom_feature(data = subset(genes, seq_id == "A"), id = "features") +
 #'   geom_feature_label(
 #'     aes(label = label), layer = "features", outside_size = 3.3,
-#'     label_layout = layout_label_repel(
+#'     label_layout = label_repel(
 #'       region = "outside", arrangement = "columns", padding = 1.5
 #'     )
 #'   ) +
 #'   coord_circular(fit = "labels")
-layout_label_repel <- function(region = "adjacent", fallback = character(),
-    arrangement = "auto", orientation = "auto", side = "both", offset = 1,
-    padding = 1, fit = "none", wrap = NULL, max_lines = 2, min_size = 1.5,
-    overflow = "report") {
+label_repel <- function(region = "adjacent", fallback = character(), arrangement = "auto",
+    orientation = "auto", side = "both", offset = 1, padding = 1, fit = "none", wrap = NULL,
+    max_lines = 2, min_text_size = 1.5, overflow = "report") {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   regions <- c("on_feature", "adjacent", "inside", "outside")
@@ -169,10 +168,10 @@ layout_label_repel <- function(region = "adjacent", fallback = character(),
   }
   if (!missing(max_lines) && !fit %in% c("wrap", "wrap_shrink"))
     ggchord_stop("max_lines requires a wrapping fit")
-  if (!missing(min_size) && !fit %in% c("shrink", "wrap_shrink"))
-    ggchord_stop("min_size requires a shrinking fit")
+  if (!missing(min_text_size) && !fit %in% c("shrink", "wrap_shrink"))
+    ggchord_stop("min_text_size requires a shrinking fit")
   padding <- ggchord_physical_mm(padding, "label padding", TRUE)
-  min_size <- ggchord_physical_mm(min_size, "minimum label size", TRUE)
+  min_size <- ggchord_physical_mm(min_text_size, "minimum label size", TRUE)
   if (length(padding) != 1L || length(min_size) != 1L || min_size <= 0)
     ggchord_stop("Label padding and minimum size must be physical scalars")
   structure(list(region = region, fallback = fallback, arrangement = arrangement,
@@ -448,7 +447,7 @@ ggchord_domain_label <- function(mapping, data, stat, anchor_layer, anchor, posi
 #' ggchord(data.frame(seq_id = "p", length = 2400, topology = "circular")) +
 #'   geom_feature(data = repeats, id = "features", position = position_lanes(side = "inside")) +
 #'   geom_feature_label(aes(label = label), layer = "features",
-#'     repeats = "collect", label_layout = layout_label_repel(region = "inside")) +
+#'     repeats = "collect", label_layout = label_repel(region = "inside")) +
 #'   coord_circular()
 geom_feature_label <- function(mapping = NULL, data = NULL, stat = "identity", position = NULL,
     ..., location_type = NULL, layer = auto_layer(), pair_member = NULL, anchor = "auto",
@@ -520,7 +519,7 @@ ggchord_resolve_auto_layers <- function(plot) {
       ggchord_stop("Label layer '", layer$ggchord_layer_id, "' has multiple compatible ",
         role, " targets: ", paste(ids, collapse = ", "),
         ". Set layer to the intended ID, or supply data and layer = NULL.")
-    if (!length(ids) && !independent)
+    if (!length(ids) && !independent && role != "sequence")
       ggchord_stop("Label layer '", layer$ggchord_layer_id, "' has no compatible ", role,
         " target. Add a target layer or supply independent label data.")
     layer$ggchord_params$anchor_layer <- if (length(ids)) ids[[1L]]
@@ -529,6 +528,7 @@ ggchord_resolve_auto_layers <- function(plot) {
 }
 
 ggchord_is_label_target <- function(layer, role) {
+  if (role == "sequence") return(identical(layer$ggchord_type, "seq"))
   if (identical(layer$ggchord_type, "restriction_site"))
     return(role == "feature" || role == if (isTRUE(layer$ggchord_params$event)) "cuts" else "site")
   identical(layer$ggchord_type, "gene_poly") &&
@@ -558,7 +558,8 @@ ggchord_bind_domain_labels <- function(plot) {
     layer$ggchord_params$anchor_component <- owner$ggchord_type
     layer$ggchord_params$anchor_role <- owner$ggchord_params$feature_role
     layer$ggchord_params$anchor_location <- owner$ggchord_params$annotation_location
-    layer$ggchord_params$label_kind <- if (owner$ggchord_type == "restriction_site") "site" else "feature"
+    layer$ggchord_params$label_kind <- switch(owner$ggchord_type,
+      seq = "sequence", restriction_site = "site", "feature")
     key <- owner$ggchord_params$annotation_source_key
     layer$ggchord_params$anchor_same_source <- is.null(layer$ggchord_input_data) ||
       (!is.null(key) && identical(key, params$annotation_source_key)) ||

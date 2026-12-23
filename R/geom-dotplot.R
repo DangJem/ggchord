@@ -1,4 +1,5 @@
 #' Draw HSP alignments as Dotplot segments
+#' @param location_type,location_type2 Cell anchor conventions for the two endpoints.
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
@@ -38,12 +39,15 @@
 #'   coord_dotplot(ratio = 1) +
 #'   scale_colour_gradient(limits = c(0, 100))
 geom_dotplot_segment <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., location_type = NULL, location_type2 = NULL, na.rm = FALSE,
+    show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  ggchord_dotplot_layer("segment", mapping, data, stat, position, list(...),
+  layer <- ggchord_dotplot_layer("segment", mapping, data, stat, position, list(...),
     na.rm, show.legend, inherit.aes, id)
+  layer$ggchord_params$location_type <- ggchord_location_type(location_type, TRUE)
+  layer$ggchord_params$location_type2 <- ggchord_location_type(location_type2 %||% location_type, TRUE)
+  layer
 }
 
 #' Draw pairs of observed sequence positions as dots
@@ -70,12 +74,15 @@ geom_dotplot_segment <- function(mapping = NULL, data = NULL, stat = "identity",
 #'   layout_dotplot(x_order = "A", y_order = "B") +
 #'   coord_dotplot(expand = TRUE)
 geom_dotplot_point <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", ..., na.rm = FALSE, show.legend = NA,
-    inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., location_type = NULL, location_type2 = NULL, na.rm = FALSE,
+    show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  ggchord_dotplot_layer("point", mapping, data, stat, position, list(...),
+  layer <- ggchord_dotplot_layer("point", mapping, data, stat, position, list(...),
     na.rm, show.legend, inherit.aes, id)
+  layer$ggchord_params$location_type <- ggchord_location_type(location_type)
+  layer$ggchord_params$location_type2 <- ggchord_location_type(location_type2 %||% location_type)
+  layer
 }
 
 ggchord_dotplot_layer <- function(mark, mapping, data, stat, position, dots,

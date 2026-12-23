@@ -1,5 +1,10 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Use `geom_labels()` to select a label by geometry family or bound layer,
+  `label_fixed()` and `label_repel()` for placement, and
+  `geom_seq_label_circle_center()` for the circular centre.
+  Grid physical refinement verifies the measured scale after extrapolation.
+  Radial connections between Circular rings support crossing policies.
 - Reuse `seq_groups()` across reference layouts, independently group Dotplot
   axes and Grid rows, and show group summaries with `geom_seq_group_label()`.
   Circular layouts can allocate a ring per group or sequence. Set ring-specific

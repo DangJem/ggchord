@@ -10,6 +10,8 @@ geom_dotplot_segment(
   stat = "identity",
   position = "identity",
   ...,
+  location_type = NULL,
+  location_type2 = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -26,6 +28,8 @@ geom_dotplot_segment(
 \item{position}{Use the identity Position to preserve the projected endpoints.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
+
+\item{location_type, location_type2}{Cell anchor conventions for the two endpoints.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 

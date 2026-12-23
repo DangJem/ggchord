@@ -138,7 +138,9 @@ ggchord_collinear_ribbons <- function(p, layout) {
     direction_s <- if (same_row) 1 else -direction_q
     if (same_row) direction_q <- 1
     make_front <- function(id, start, end, direction, end_role) {
-      bounds <- ggchord_interval_front(start, end)
+      cfg <- if (inherits(p$ribbon_ctrl_point, "ggchord_link_route")) p$ribbon_ctrl_point else list()
+      type <- if (end_role == "query") cfg$location_type else cfg$location_type2
+      bounds <- ggchord_interval_front(start, end, type %||% c("start", "end"))
       normal_mm <- p$ribbon_normal_mm
       front <- if (isTRUE(p$ribbon_gap_auto)) {
         gap_mm <- ggchord_endpoint_gap(p$ribbon_gap_mm, id, input$.ggchord_source_row[i] %||% i)
@@ -243,7 +245,8 @@ ggchord_collinear_link_geometry <- function(data, params, layout, rows) {
         abs(unname(ref$y[destination] - ref$y[id])) * .2)
       if (is.null(params$link_gap)) gap <- ggchord_collinear_gap_profile(
         pos, id, direction, layout$obstacles, params$link_avoid %||% "none", gap)
-      x <- ggchord_collinear_x(ggchord_residue_center(pos), id, ref)
+      type <- if (end_role == "query") params$route$location_type else params$route$location_type2
+      x <- ggchord_collinear_x(ggchord_cell_edge(pos, type %||% "center"), id, ref)
       y <- unname(ref$y[id]) + direction * gap
       if (isTRUE(layout$defer_connection_bend)) c(x, y) else
         ggchord_bend_front(id, x, y, ref, offsets[[end_role]][[id]], units,

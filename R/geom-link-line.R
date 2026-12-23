@@ -1,5 +1,5 @@
 ggchord_link_route <- function(route, dots, caller) {
-  route <- ggchord_match_arg(route, c("curve", "straight", "shared"))
+  route <- ggchord_match_arg(route, c("curve", "straight", "shared", "radial"))
   keys <- names(dots)
   if (length(dots) && (is.null(keys) || any(!nzchar(keys))))
     ggchord_stop(caller, " needs named parameters in `...`")
@@ -23,6 +23,10 @@ ggchord_link_route <- function(route, dots, caller) {
 }
 
 #' Draw point-to-point sequence links
+#' @param location_type,location_type2 Cell anchor conventions for the two endpoints.
+#' @param crossing Policy for crossing intermediate rings on radial routes.
+#' @param shape Link geometry preset or compatible shape specification.
+#' @param arrow Optional grid arrow specification.
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
@@ -37,7 +41,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   On a curved collinear route, an explicit positive `bulge` clears the high
 #'   coordinate end of intervening rows by that fraction of the longest visible
 #'   backbone. Radial curves with positive `bulge` clear intermediate spoke tips.
-#' @param space In [coord_grid()], use `"source"` for original sequence
+#' @param coord_space In [coord_grid()], use `"source"` for original sequence
 #'   positions or `"column"` for original grid column IDs. Cross-row links
 #'   default to `"source"`. Specify `space` for `route = "arc"`. Leave NULL
 #'   for sequence paths and Fusion composition links.
@@ -106,7 +110,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   geom_grid() +
 #'   geom_link_line(data = source_pair, route = "arc", space = "source",
 #'     colour = "#187B77") +
-#'   geom_link_line(data = column_pair, route = "arc", space = "column",
+#'   geom_link_line(data = column_pair, route = "arc", coord_space = "column",
 #'     colour = "#A2583B") +
 #'   coord_grid()
 #'
@@ -120,7 +124,7 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   geom_grid() +
 #'   geom_link_line(data = source_link, route = "straight", space = "source",
 #'     colour = "#135754", linewidth = .9) +
-#'   geom_link_line(data = column_link, route = "curve", space = "column",
+#'   geom_link_line(data = column_link, route = "curve", coord_space = "column",
 #'     colour = "#884726", linewidth = .9) +
 #'   layout_grid(line_width = 5, row_gap = 9) +
 #'   scale_fill_residue("RNA") +
@@ -152,16 +156,27 @@ ggchord_link_route <- function(route, dots, caller) {
 #'   layout_fusion(areas) +
 #'   geom_link_line(data = match, route = "curve", colour = "#187B77", linewidth = .9)
 geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", ..., route = "curve", space = NULL,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., location_type = NULL, location_type2 = NULL, route = "curve",
+    crossing = "auto", shape = "line", arrow = NULL, coord_space = NULL, na.rm = FALSE,
+    show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   caller <- "geom_link_line()"
   dots <- ggchord_colour_dots(list(...), caller)
+  space <- coord_space
+  crossing <- ggchord_match_choice(crossing, c("auto", "allow", "avoid", "error"), "crossing")
+  if (route != "radial" && crossing != "auto") ggchord_stop("crossing requires route = 'radial'")
+  profile <- ggchord_parse_feature_shape(shape)
+  if (!profile$name %in% c("line", "arrow", "capped_line")) ggchord_stop("Invalid link line shape")
+  if (!is.null(arrow) && !inherits(arrow, "arrow")) ggchord_stop("arrow requires grid::arrow()")
+  if (!is.null(arrow) && !is.null(profile$head_length)) ggchord_stop("Duplicate arrow head definition")
+  if (profile$name == "arrow" && is.null(arrow))
+    arrow <- grid::arrow(length = grid::unit(profile$head_length %||% 2, "mm"), type = "closed")
+  if (!is.null(arrow)) dots$arrow <- arrow
   grid_arc <- identical(route, "arc")
   if (!is.null(space)) space <- ggchord_match_choice(space, c("source", "column"), "space")
   if (grid_arc) {
-    if (is.null(space)) ggchord_stop(caller, ": an arc requires space = 'source' or 'column'")
+    if (is.null(space)) ggchord_stop(caller, ": an arc requires coord_space = 'source' or 'column'")
     if (!ggchord_identity_stat(stat) || !ggchord_is_data_identity(position))
       ggchord_stop(caller, ": grid arcs require identity Stat and Position")
     unused <- intersect(names(dots), c("curvature", "bulge", "corridor_width"))
@@ -172,6 +187,9 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
   }
   dots <- controls$dots
   controls$dots <- NULL
+  controls$crossing <- crossing
+  controls$location_type <- ggchord_location_type(location_type)
+  controls$location_type2 <- ggchord_location_type(location_type2 %||% location_type)
   declared <- !missing(position)
   position <- ggchord_as_feature_position(position, caller, allowed = "link_endpoints")
   ggchord_check_geom_params(dots, GeomChordLinkLine, caller, stat = stat)
@@ -191,7 +209,7 @@ geom_link_line <- function(mapping = NULL, data = NULL, stat = "identity",
     link_branch = if (controls$route == "shared") "query" else "none",
     link_branch_fraction = 0.15, source_stat = parameters$stat,
     grid_arc_space = if (grid_arc) space, grid_link_space = if (!grid_arc) space)
-  ggchord_capture_layer_input(layer, data, mapping, c("seq_id", "seq_id2", "pos", "pos2"))
+  ggchord_capture_layer_input(layer, data, mapping, c("seq_id", "seq_id2", "pos", "pos2", "ring_id", "ring_id2", "instance_id", "instance_id2"))
 }
 
 GeomChordLinkLine <- ggproto("GeomChordLinkLine", ggplot2::GeomPath,
@@ -262,8 +280,9 @@ ggchord_connection_offsets <- function(params, sequences, instances = NULL,
   list(query = resolve("query_offset"), subject = resolve("subject_offset"))
 }
 
-ggchord_interval_front <- function(start, end) {
-  if (start <= end) c(start - 1, end) else c(start, end - 1)
+ggchord_interval_front <- function(start, end, location_type = c("start", "end")) {
+  if (start <= end) ggchord_cell_edge(c(start, end), location_type) else
+    rev(ggchord_cell_edge(c(end, start), location_type))
 }
 
 ggchord_link_geometry <- function(data, params, layout) {
@@ -277,7 +296,10 @@ ggchord_link_geometry <- function(data, params, layout) {
     if (!is.numeric(pos) || any(!is.finite(pos)) || any(pos < 1 | pos > ref$lens[ids]))
       ggchord_stop("geom_link_line(): positions must be finite and within sequence length")
   }
-  if (isTRUE(layout$collinear)) return(ggchord_collinear_link_geometry(data, params, layout, rows))
+  if (isTRUE(layout$collinear)) {
+    if (identical(params$route$route, "radial")) ggchord_stop("Radial links require Circular rings")
+    return(ggchord_collinear_link_geometry(data, params, layout, rows))
+  }
   offsets <- ggchord_connection_offsets(params, layout$seqs, layout$display_instances,
     layout$complete_display_instances, layout$complete_reference_ids)
   endpoints <- function(ids, positions, end) {
@@ -289,7 +311,8 @@ ggchord_link_geometry <- function(data, params, layout) {
         gap <- vapply(positions[at], ggchord_gap_profile, numeric(1),
           id = id, obstacles = layout$obstacles, avoid = "uniform", close_gap = gap)
       }
-      xy[at, ] <- ggchord_track_point(ggchord_residue_center(positions[at]), id, gap, offsets[[end]][[id]], layout)
+      type <- if (end == "query") params$route$location_type else params$route$location_type2
+      xy[at, ] <- ggchord_track_point(ggchord_cell_edge(positions[at], type %||% "center"), id, gap, offsets[[end]][[id]], layout)
     }
     xy
   }
@@ -300,7 +323,15 @@ ggchord_link_geometry <- function(data, params, layout) {
     q <- query[j, ]; s <- subject[j, ]
     curvature <- params$route$curvature %||% .5
     cp <- (q + s) * (1 - curvature) / 2
-    xy <- if (params$link_type == "straight") rbind(q, s) else bezier_pts(q, s, cp, cp, n = 60)
+    radial <- identical(params$route$route, "radial")
+    if (radial && (!isTRUE(layout$circular) || is.null(layout$seq_ring)))
+      ggchord_stop("Radial links require a multiple-ring Circular layout")
+    xy <- if (radial && layout$seq_ring[[data$seq_id[i]]] != layout$seq_ring[[data$seq_id2[i]]]) {
+      ggchord_ring_connection(q, s, data$seq_id[i], data$seq_id2[i],
+        layout$sequence_reference$radius, layout$sequence_reference$starts,
+        layout$sequence_reference$ends, layout$seq_ring, params$route$crossing, i,
+        rotation = layout$rotation %||% 0)
+    } else if (params$link_type == "straight") rbind(q, s) else bezier_pts(q, s, cp, cp, n = 60)
     data.frame(x = xy[,1], y = xy[,2], group = i, source_row = i, .component = "branch")
   })
   if (!length(out)) return(data.frame(x = numeric(), y = numeric(), group = integer(), source_row = integer()))
@@ -387,4 +418,64 @@ ggchord_link_body_positions <- function(layout, plot) {
       stringsAsFactors = FALSE)
   })
   ggchord_rbind_fill(records)
+}
+
+# Polar edges travel between source radii without passing through the centre.
+# Intermediate-ring crossings are evaluated at the radius of each obstacle.
+ggchord_ring_connection <- function(from, to, first, second, radii, starts, ends,
+    rings, crossing = "auto", source_row = NA_integer_, rotation = 0, warn = TRUE) {
+  if (is.null(rings) || rings[[first]] == rings[[second]]) {
+    control <- (from + to) / 4
+    return(bezier_pts(from, to, control, control, n = 50))
+  }
+  a <- sqrt(sum(from^2)); b <- sqrt(sum(to^2))
+  theta <- atan2(from[2], from[1])
+  delta <- (atan2(to[2], to[1]) - theta + pi) %% (2*pi) - pi
+  obstacles <- which(radii > min(radii[[first]], radii[[second]]) &
+    radii < max(radii[[first]], radii[[second]]))
+  middle <- unique(rings[obstacles])
+  path <- function(t) theta + delta * t^2 * (3 - 2*t)
+  hits <- character()
+  times <- c(0,1); angles <- c(theta,theta+delta)
+  mod <- function(x) (x + pi) %% (2*pi) - pi
+  for (id in middle) {
+    rows <- which(rings == id)
+    r <- radii[rows[1L]]
+    f <- (r-a)/(b-a)
+    angle <- path(f)
+    covered <- function(x) any(vapply(rows, function(i) {
+      start <- starts[i] + rotation*pi/180
+      span <- ends[i] - starts[i]
+      (x - start) %% (2*pi) <= span + 1e-7
+    }, logical(1)))
+    if (!covered(angle)) next
+    if (crossing == "error") ggchord_stop("Connection row ", source_row, " crosses ring ", id)
+    if (crossing %in% c("auto", "avoid")) {
+      x <- seq(-pi, pi, length.out = 361L)[-361L]
+      free <- x[!vapply(x, covered, logical(1))]
+      if (length(free)) {
+        chosen <- angle + mod(free[which.min(abs(mod(free-angle)))] - angle)
+        times <- c(times, f)
+        angles <- c(angles, chosen)
+        next
+      }
+      if (crossing == "avoid")
+        ggchord_stop("Connection row ", source_row, " has no available channel at ring ", id)
+    }
+    hits <- c(hits, id)
+  }
+  if (length(hits) && crossing == "auto" && warn)
+    warning("Connection row ", source_row, " crosses ring(s): ", paste(hits, collapse = ", "), call. = FALSE)
+  u <- seq(0,1,length.out=65L)
+  angle <- if (length(times) == 2L) path(u) else {
+    order <- order(times)
+    t <- times[order]; z <- angles[order]
+    k <- pmin(findInterval(u,t),length(t)-1L)
+    f <- (u-t[k])/(t[k+1L]-t[k])
+    z[k]+(z[k+1L]-z[k])*f^2*(3-2*f)
+  }
+  radial <- a+(b-a)*u
+  xy <- cbind(radial*cos(angle),radial*sin(angle))
+  xy[1L,] <- from; xy[nrow(xy),] <- to
+  xy
 }

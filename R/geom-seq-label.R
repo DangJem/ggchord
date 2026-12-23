@@ -2,6 +2,8 @@
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Optional reference table or function selecting from the registered reference.
+#' @param layer Layer ID or automatic target selection.
+#' @param pair_member Member selection for paired references.
 #' @param anchor Position on the entity or reference path that anchors the text.
 #' @param position Position adjustment. For bound labels, leave this unset to follow the target layer.
 #' @param label_layout A fixed or repelled label layout declaration.
@@ -15,7 +17,7 @@
 #' @param id Layer identifier. [auto_id()] assigns a plot-local ID. Use a name for explicit references.
 #' @return A ggplot2 layer for addition to a plot.
 #' @details Labels read the registered reference. Use
-#'   `layout_label_fixed(orientation = "tangent")` to align each label with
+#'   `label_fixed(orientation = "tangent")` to align each label with
 #'   its own backbone while keeping the text upright after a rotation or
 #'   direction reversal. Set `angle` for a fixed text angle.
 #' @examples
@@ -28,20 +30,24 @@
 #'   geom_seq() +
 #'   geom_seq_label(
 #'     aes(label = seq_id), anchor = "start",
-#'     label_layout = layout_label_fixed(orientation = "horizontal", offset = 6, along = 4)
+#'     label_layout = label_fixed(orientation = "horizontal", offset = 6, along = 4)
 #'   ) +
 #'   coord_collinear(fit = "labels")
 #'
 #' ggchord(seqs) + geom_seq_arrow() +
-#'   geom_seq_label(label_layout = layout_label_fixed(orientation = "tangent", offset = 4)) +
+#'   geom_seq_label(label_layout = label_fixed(orientation = "tangent", offset = 4)) +
 #'   coord_chord(start_angle = 40)
-geom_seq_label <- function(mapping = NULL, data = NULL, anchor = "middle",
-    position = "identity", label_layout = layout_label_fixed(orientation = "horizontal", offset = 3),
-    leader = "auto", ..., na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
+geom_seq_label <- function(mapping = NULL, data = NULL, position = "identity", ...,
+    layer = auto_layer(), pair_member = NULL, anchor = "center",
+    label_layout = ggplot2::waiver(), leader = "auto", na.rm = FALSE, show.legend = FALSE,
+    inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  anchor <- ggchord_match_arg(anchor, c("start", "middle", "end", "center"))
-  if (missing(label_layout)) label_layout <- ggplot2::waiver()
-  ggchord_domain_label(mapping, data, "identity", NULL, anchor, position,
+  anchor <- ggchord_match_choice(anchor, c("start", "center", "end", "circle_center"), "anchor")
+  internal_anchor <- switch(anchor, center = "middle", circle_center = "center", anchor)
+  if (ggchord_is_data_identity(position)) position <- NULL
+  out <- ggchord_domain_label(mapping, data, "identity", layer, internal_anchor, position,
     label_layout, leader, "sequence", list(...), na.rm, show.legend, inherit.aes, id)
+  out$ggchord_params$pair_member <- pair_member
+  out
 }

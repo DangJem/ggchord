@@ -228,6 +228,10 @@ ggchord_route_instances <- function(input, instances, between, layer_id, mirrore
       q <- q[instances$instance_id[q] == input$instance_id[i] | parent[q] == input$instance_id[i]]
     if (!is.null(input$instance_id2) && !is.na(input$instance_id2[i]))
       s <- s[instances$instance_id[s] == input$instance_id2[i] | parent[s] == input$instance_id2[i]]
+    if (!is.null(input$ring_id) && !is.na(input$ring_id[i]))
+      q <- q[instances$ring_id[q] == input$ring_id[i]]
+    if (!is.null(input$ring_id2) && !is.na(input$ring_id2[i]))
+      s <- s[instances$ring_id[s] == input$ring_id2[i]]
     candidates <- expand.grid(q = q, s = s)
     if (!is.null(between)) candidates <- candidates[
       (instances$instance_id[candidates$q] %in% between | parent[candidates$q] %in% between) &
@@ -392,7 +396,7 @@ ggchord_prepare_instances <- function(plot, seqs) {
   arrangement <- plot$ggchord$sequence_layout
   windows <- arrangement$windows
   order <- arrangement$order %||% seqs$seq_id
-  configured <- any(vapply(plot$layers, function(l) !is.null(l$ggchord_params$between), logical(1)))
+  configured <- !is.null(arrangement$ring_ids) || any(vapply(plot$layers, function(l) !is.null(l$ggchord_params$between), logical(1)))
   mirrored <- isTRUE(plot$coordinates$ggchord_sankey)
   if (is.null(windows) && !mirrored && !configured) {
     plot$ggchord$instance_table <- data.frame(instance_id = order, seq_id = order,

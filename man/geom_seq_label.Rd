@@ -7,11 +7,13 @@
 geom_seq_label(
   mapping = NULL,
   data = NULL,
-  anchor = "middle",
   position = "identity",
-  label_layout = layout_label_fixed(orientation = "horizontal", offset = 3),
-  leader = "auto",
   ...,
+  layer = auto_layer(),
+  pair_member = NULL,
+  anchor = "center",
+  label_layout = ggplot2::waiver(),
+  leader = "auto",
   na.rm = FALSE,
   show.legend = FALSE,
   inherit.aes = TRUE,
@@ -23,17 +25,21 @@ geom_seq_label(
 
 \item{data}{Optional reference table or function selecting from the registered reference.}
 
-\item{anchor}{Position on the entity or reference path that anchors the text.}
-
 \item{position}{Position adjustment. For bound labels, leave this unset to follow the target layer.}
+
+\item{...}{Additional named visual styles and parameters accepted by this layer.}
+
+\item{layer}{Layer ID or automatic target selection.}
+
+\item{pair_member}{Member selection for paired references.}
+
+\item{anchor}{Position on the entity or reference path that anchors the text.}
 
 \item{label_layout}{A fixed or repelled label layout declaration.}
 
 \item{leader}{How to route the optional label leader: \code{"auto"}, \code{"none"},
 \code{"straight"} or \code{"elbow"}. Set fixed \code{segment_colour}, \code{segment_linewidth},
 \code{segment_linetype} or \code{segment_alpha} through \code{...}.}
-
-\item{...}{Additional named visual styles and parameters accepted by this layer.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -51,7 +57,7 @@ Label reference sequences
 }
 \details{
 Labels read the registered reference. Use
-\code{layout_label_fixed(orientation = "tangent")} to align each label with
+\code{label_fixed(orientation = "tangent")} to align each label with
 its own backbone while keeping the text upright after a rotation or
 direction reversal. Set \code{angle} for a fixed text angle.
 }
@@ -65,11 +71,11 @@ ggchord(seqs) +
   geom_seq() +
   geom_seq_label(
     aes(label = seq_id), anchor = "start",
-    label_layout = layout_label_fixed(orientation = "horizontal", offset = 6, along = 4)
+    label_layout = label_fixed(orientation = "horizontal", offset = 6, along = 4)
   ) +
   coord_collinear(fit = "labels")
 
 ggchord(seqs) + geom_seq_arrow() +
-  geom_seq_label(label_layout = layout_label_fixed(orientation = "tangent", offset = 4)) +
+  geom_seq_label(label_layout = label_fixed(orientation = "tangent", offset = 4)) +
   coord_chord(start_angle = 40)
 }

@@ -123,6 +123,6 @@ repeats <- data.frame(seq_id = "p", start = c(10, 44, 78),
 ggchord(data.frame(seq_id = "p", length = 2400, topology = "circular")) +
   geom_feature(data = repeats, id = "features", position = position_lanes(side = "inside")) +
   geom_feature_label(aes(label = label), layer = "features",
-    repeats = "collect", label_layout = layout_label_repel(region = "inside")) +
+    repeats = "collect", label_layout = label_repel(region = "inside")) +
   coord_circular()
 }

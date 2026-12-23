@@ -226,14 +226,14 @@ ggchord_sankey_paths <- function(layout, plot, inputs = NULL) {
       if (!nrow(template)) next
       q <- as.character(input$seq_id[i]); s <- as.character(input$seq_id2[i])
       if (component == "ribbon") {
-        qxy <- front(q, ggchord_interval_front(input$start[i], input$end[i]), 2L, "query")
-        sxy <- front(s, ggchord_interval_front(input$start2[i], input$end2[i]), 2L, "subject")
+        qxy <- front(q, ggchord_interval_front(input$start[i], input$end[i], params$route$location_type %||% c("start", "end")), 2L, "query")
+        sxy <- front(s, ggchord_interval_front(input$start2[i], input$end2[i], params$route$location_type2 %||% c("start", "end")), 2L, "subject")
         edge <- function(a, b) ggchord_sankey_route(a, b, params$route, horizontal)
         a <- edge(qxy[1,],sxy[1,]); b <- edge(qxy[nrow(qxy),],sxy[nrow(sxy),])
         xy <- rbind(qxy,b,sxy[nrow(sxy):1,,drop=FALSE],a[nrow(a):1,,drop=FALSE])
       } else {
-        a <- front(q, rep(ggchord_residue_center(input$pos[i]), 2L), 1L, "query")[1L, ]
-        b <- front(s, rep(ggchord_residue_center(input$pos2[i]), 2L), 1L, "subject")[1L, ]
+        a <- front(q, rep(ggchord_cell_edge(input$pos[i], params$route$location_type %||% "center"), 2L), 1L, "query")[1L, ]
+        b <- front(s, rep(ggchord_cell_edge(input$pos2[i], params$route$location_type2 %||% "center"), 2L), 1L, "subject")[1L, ]
         xy <- ggchord_sankey_route(a, b, params$route, horizontal)
 
       }

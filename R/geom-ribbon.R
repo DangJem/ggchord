@@ -1,4 +1,7 @@
 #' Draw interval-to-interval links
+#' @param location_type,location_type2 Cell anchor conventions for the two endpoints.
+#' @param crossing Policy for crossing intermediate rings on radial routes.
+#' @param shape Link geometry preset or compatible shape specification.
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Observation table or a data function. For ggchord layers, provide the required data-role columns.
@@ -27,7 +30,7 @@
 #' @param avoid_strength A number from 0 to 1 controlling how far the rounded
 #'   transitions extend. With `avoid = "smooth"`, 0 follows contours most closely
 #'   and 1 gives wider transitions. The minimum clearance applies at every strength.
-#' @param space In [coord_grid()], NULL uses `"source"` for original sequence
+#' @param coord_space In [coord_grid()], NULL uses `"source"` for original sequence
 #'   positions. Use `"column"` for original grid column IDs. In both spaces
 #'   `seq_id` and `seq_id2` identify source sequences. Use `row_id` and `row_id2`
 #'   to select a displayed row when a source is repeated.
@@ -128,7 +131,7 @@
 #' ggchord(data = alignment_cells(aligned)) +
 #'   geom_grid() +
 #'   geom_link_ribbon(data = source_match, space = "source", fill = "#187B77") +
-#'   geom_link_ribbon(data = column_match, space = "column", route = "straight",
+#'   geom_link_ribbon(data = column_match, coord_space = "column", route = "straight",
 #'     fill = "#A2583B") +
 #'   layout_grid(line_width = 5, row_gap = 10) +
 #'   scale_fill_residue("DNA") +
@@ -160,13 +163,18 @@
 #'   layout_fusion(areas) +
 #'   geom_link_ribbon(data = match, route = "curve", fill = "#187B77", alpha = .45)
 geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", ..., route = "curve", fill_mode = "solid",
-    gap = 0.4, avoid = "none", avoid_strength = 0.5, space = NULL,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., location_type = NULL, location_type2 = NULL, route = "curve",
+    crossing = "auto", shape = "ribbon", tip = "none", tip_length = NULL, fill_mode = "solid",
+    gap = 0.4, avoid = "none", avoid_strength = 0.5, coord_space = NULL, na.rm = FALSE,
+    show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function(), dots = "fill")
   caller <- "geom_link_ribbon()"
   fill_mode_supplied <- !missing(fill_mode)
+  space <- coord_space
+  crossing <- ggchord_match_choice(crossing, c("auto", "allow", "avoid", "error"), "crossing")
+  if (route != "radial" && crossing != "auto") ggchord_stop("crossing requires route = 'radial'")
+  if (!identical(ggchord_parse_feature_shape(shape)$name, "ribbon")) ggchord_stop("Ribbon shape must be ribbon")
   if (!is.null(space)) space <- ggchord_match_choice(space, c("source", "column"), "space")
   fill_mode <- ggchord_match_arg(fill_mode, c("solid", "endpoint"))
   fusion_controls <- c(if (!missing(gap)) "gap", if (!missing(avoid)) "avoid",
@@ -185,10 +193,13 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
   controls <- ggchord_link_route(route, dots, caller)
   dots <- controls$dots
   controls$dots <- NULL
-  tip <- ggchord_match_arg(dots[["tip"]] %||% "none", c("none", "from", "to", "both"))
-  if (tip == "none" && "tip_length" %in% names(dots))
+  controls$crossing <- crossing
+  controls$location_type <- ggchord_location_type(location_type, interval = TRUE)
+  controls$location_type2 <- ggchord_location_type(location_type2 %||% location_type, interval = TRUE)
+  tip <- ggchord_match_arg(tip, c("none", "from", "to", "both"))
+  if (tip == "none" && !is.null(tip_length))
     ggchord_stop(caller, ": tip_length requires a tip")
-  tip_length <- ggchord_physical_mm(dots[["tip_length"]] %||% 2, "tip_length", TRUE)
+  tip_length <- ggchord_physical_mm(tip_length %||% 2, "tip_length", TRUE)
   if (length(tip_length) != 1L || tip_length <= 0)
     ggchord_stop(caller, ": tip_length must be positive")
   dots[c("tip", "tip_length")] <- NULL
@@ -221,9 +232,9 @@ geom_link_ribbon <- function(mapping = NULL, data = NULL, stat = "identity",
     link_branch_fraction = .15, source_stat = parameters$stat, grid_ribbon_space = space)
   layer <- ggchord_capture_layer_input(layer, data, mapping,
     c("seq_id", "start", "end", "seq_id2", "start2", "end2",
-      "strand", "strand2", "direction", "relative_strand"))
+      "strand", "strand2", "direction", "relative_strand", "ring_id", "ring_id2", "instance_id", "instance_id2"))
   layer$ggchord_params$fusion_controls <- union(fusion_controls,
-    intersect(c("tip", "tip_length"), names(raw_dots)))
+    c(if (tip != "none") "tip", if (!missing(tip_length)) "tip_length"))
   if (!is.null(special$stat)) layer <- ggchord_apply_ribbon_stat(layer, special)
   layer
 }

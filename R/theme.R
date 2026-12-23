@@ -174,9 +174,9 @@ ggchord_check_theme_elements <- function(theme) {
     ggchord.gene.label.segment = "geom_gene_label(leader = ..., segment_colour = ..., segment_linewidth = ...)",
     ggchord.feature.label.segment = "geom_feature_label(leader = ..., segment_colour = ..., segment_linewidth = ...)",
     ggchord.restriction.label.segment = "geom_site_label(leader = ..., segment_colour = ..., segment_linewidth = ...)",
-    ggchord.seq.center.label = "geom_seq_label_center(size = ..., colour = ..., family = ...)",
-    ggchord.seq.center.name = "geom_seq_label_center(aes(label = ...), size = ...)",
-    ggchord.seq.center.length = "geom_seq_label_center(aes(label = ...), size = ...)"
+    ggchord.seq.center.label = "geom_seq_label_circle_center(size = ..., colour = ..., family = ...)",
+    ggchord.seq.center.name = "geom_seq_label_circle_center(aes(label = ...), size = ...)",
+    ggchord.seq.center.length = "geom_seq_label_circle_center(aes(label = ...), size = ...)"
   )
   retired <- intersect(keys, names(migration))
   if (length(retired)) {

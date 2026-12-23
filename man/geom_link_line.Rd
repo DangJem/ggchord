@@ -10,8 +10,13 @@ geom_link_line(
   stat = "identity",
   position = "identity",
   ...,
+  location_type = NULL,
+  location_type2 = NULL,
   route = "curve",
-  space = NULL,
+  crossing = "auto",
+  shape = "line",
+  arrow = NULL,
+  coord_space = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -31,6 +36,8 @@ offsets along each endpoint's local reference normal.}
 \item{...}{Named line styles and route controls, such as \code{colour}, \code{arrow},
 \code{curvature} for curves, or \code{corridor_width} in mm for a shared route.}
 
+\item{location_type, location_type2}{Cell anchor conventions for the two endpoints.}
+
 \item{route}{Choose curved or straight routes, a shared corridor where
 supported, or \code{"arc"} for pairs within a grid row. In a grid, curved
 and straight routes connect different rows.
@@ -38,7 +45,13 @@ On a curved collinear route, an explicit positive \code{bulge} clears the high
 coordinate end of intervening rows by that fraction of the longest visible
 backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips.}
 
-\item{space}{In \code{\link[=coord_grid]{coord_grid()}}, use \code{"source"} for original sequence
+\item{crossing}{Policy for crossing intermediate rings on radial routes.}
+
+\item{shape}{Link geometry preset or compatible shape specification.}
+
+\item{arrow}{Optional grid arrow specification.}
+
+\item{coord_space}{In \code{\link[=coord_grid]{coord_grid()}}, use \code{"source"} for original sequence
 positions or \code{"column"} for original grid column IDs. Cross-row links
 default to \code{"source"}. Specify \code{space} for \code{route = "arc"}. Leave NULL
 for sequence paths and Fusion composition links.}
@@ -122,7 +135,7 @@ ggchord(data = alignment_cells(aligned)) +
   geom_grid() +
   geom_link_line(data = source_pair, route = "arc", space = "source",
     colour = "#187B77") +
-  geom_link_line(data = column_pair, route = "arc", space = "column",
+  geom_link_line(data = column_pair, route = "arc", coord_space = "column",
     colour = "#A2583B") +
   coord_grid()
 
@@ -136,7 +149,7 @@ ggchord(data = alignment_cells(wrapped)) +
   geom_grid() +
   geom_link_line(data = source_link, route = "straight", space = "source",
     colour = "#135754", linewidth = .9) +
-  geom_link_line(data = column_link, route = "curve", space = "column",
+  geom_link_line(data = column_link, route = "curve", coord_space = "column",
     colour = "#884726", linewidth = .9) +
   layout_grid(line_width = 5, row_gap = 9) +
   scale_fill_residue("RNA") +

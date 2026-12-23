@@ -149,8 +149,9 @@ ggchord_radial_connections <- function(d, input, params, component, layout, fram
       if (!is.numeric(start) || !is.numeric(end) || any(!is.finite(c(start, end))) ||
           any(c(start, end) < 1 | c(start, end) > ref$lens[id]))
         ggchord_stop("coord_spokes(): endpoints must be finite and within sequence length")
-      bounds <- if (component == "ribbon") ggchord_interval_front(start, end) else
-        ggchord_residue_center(c(start, end))
+      type <- if (end_role == "query") route$location_type else route$location_type2
+      bounds <- if (component == "ribbon") ggchord_interval_front(start, end, type %||% c("start", "end")) else
+        ggchord_cell_edge(c(start, end), type %||% "center")
       endpoint_gap <- ggchord_endpoint_gap(ribbon_gap_mm, id, i)
       base <- if (is.null(configured))
         ggchord_ribbon_base_gap(layout$ribbon_clearance, id, sign, normal_mm,

@@ -6,7 +6,7 @@ ggchord_layout_ribbon_step <- function(
     ribbon_gap_auto, ribbon_offset, ribbon_clearance, ribbon_normal_mm,
     ribbon_gap_mm, ribbon_avoid_strength,
     ribbon_linetype_by, ribbon_linetypes, ribbon_obstacles, ribbon_outline_by,
-    ribbon_outline_colors, ribbonGap, seq_refs, seqRadius, seqs, starts) {
+    ribbon_outline_colors, ribbonGap, seq_refs, seqRadius, seqs, starts, ring) {
   # ====================================================================
   # Step 6: generate ribbon polygons
   # ====================================================================
@@ -139,8 +139,11 @@ ggchord_layout_ribbon_step <- function(
         if (orientation[id] != 1) fraction <- 1 - fraction
         starts[id] + fraction * (ends[id] - starts[id])
       }
-      q_bounds <- ggchord_interval_front(rib_qstart[i], rib_qend[i])
-      s_bounds <- ggchord_interval_front(rib_sstart[i], rib_send[i])
+      route <- if (inherits(ribbon_ctrl_point, "ggchord_link_route")) ribbon_ctrl_point else list()
+      q_bounds <- ggchord_interval_front(rib_qstart[i], rib_qend[i], route$location_type %||% c("start", "end"))
+      s_bounds <- ggchord_interval_front(rib_sstart[i], rib_send[i], route$location_type2 %||% c("start", "end"))
+      if (identical(route$route, "radial") && is.null(ring))
+        ggchord_stop("Radial ribbons require Circular rings")
       q_angles <- angles(q, q_bounds)
       s_angles <- angles(s, s_bounds)
 
@@ -234,13 +237,16 @@ ggchord_layout_ribbon_step <- function(
         c2 <- c1
       }
 
-      edge <- function(a, b, control) {
+      edge <- function(a, b, control, warn) {
+        if (identical(route$route, "radial") && ring[[q]] != ring[[s]])
+          return(ggchord_ring_connection(a, b, q, s, seqRadius, starts, ends,
+            ring, route$crossing, i, warn = warn))
         if (inherits(ribbon_ctrl_point, "ggchord_link_route") && ribbon_ctrl_point$route == "straight")
           return(rbind(a, b))
         bezier_pts(a, b, control, control, n = 50)
       }
-      b1 <- edge(q_coords[1, ], s_coords[1, ], c1)
-      b2 <- edge(q_coords[nrow(q_coords), ], s_coords[nrow(s_coords), ], c2)
+      b1 <- edge(q_coords[1, ], s_coords[1, ], c1, TRUE)
+      b2 <- edge(q_coords[nrow(q_coords), ], s_coords[nrow(s_coords), ], c2, FALSE)
 
       ribbon_polys_list[[j]] <- cbind(
         x = c(q_coords[, 1], b2[, 1], rev(s_coords[, 1]), rev(b1[, 1])),

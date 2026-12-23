@@ -127,6 +127,7 @@ ggchord_render_inputs <- function(plot) {
     if (identical(layer$ggchord_type, "annotation"))
       plot$layers[[i]] <- ggchord_materialize_annotation(layer, plot)
   }
+  plot <- ggchord_materialize_labels(plot)
   ggchord_cache_render_inputs(ggchord_configure_layout(plot), prepare_residues = TRUE)
 }
 
@@ -222,7 +223,7 @@ ggchord_layer_input_data <- function(layer, fallback) {
   params <- layer$ggchord_params
   reference <- ggchord_reference_layer(params$type %||% "", params$label_kind)
   if (!is.null(params$plot_data)) {
-    fallback <- if (reference) params$reference else params$anchor_data %||% params$plot_data[[1L]]
+    fallback <- params$anchor_data %||% if (reference) params$reference else params$plot_data[[1L]]
   }
   input <- layer$ggchord_input_data %||% fallback
   if (is.function(input)) {
@@ -546,7 +547,7 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
   if (!isTRUE(lyr$ggchord_params$instance_input) &&
       type %in% c("gene", "ribbon", "link", "restriction_site", "alignment")) {
     unused <- setdiff(c("strand", "strand2", "relative_strand", "direction",
-      "cut_top", "cut_bottom", "cut_status", "location_kind"), names(mapping))
+      "cut_top", "cut_bottom", "cut_status", "location_kind", "ring_id", "ring_id2"), names(mapping))
     data[intersect(unused, names(data))] <- NULL
   }
   location <- lyr$ggchord_params$annotation_location

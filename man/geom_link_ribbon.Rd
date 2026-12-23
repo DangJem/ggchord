@@ -10,12 +10,18 @@ geom_link_ribbon(
   stat = "identity",
   position = "identity",
   ...,
+  location_type = NULL,
+  location_type2 = NULL,
   route = "curve",
+  crossing = "auto",
+  shape = "ribbon",
+  tip = "none",
+  tip_length = NULL,
   fill_mode = "solid",
   gap = 0.4,
   avoid = "none",
   avoid_strength = 0.5,
-  space = NULL,
+  coord_space = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -43,10 +49,16 @@ starts inside the clear corridor; the recorded interval fronts stay intact.
 Endpoint colours use \code{fill_from} and \code{fill_to} with
 \code{fill_mode = "endpoint"}, supplied as fixed colours or using explicit scales.}
 
+\item{location_type, location_type2}{Cell anchor conventions for the two endpoints.}
+
 \item{route}{Choose curved or straight routes, or a shared corridor where supported.
 On a curved collinear route, an explicit positive \code{bulge} clears the high
 coordinate end of intervening rows by that fraction of the longest visible
 backbone. Radial curves with positive \code{bulge} clear intermediate spoke tips.}
+
+\item{crossing}{Policy for crossing intermediate rings on radial routes.}
+
+\item{shape}{Link geometry preset or compatible shape specification.}
 
 \item{fill_mode}{Use solid fill or map independent query and subject endpoint colours.}
 
@@ -60,7 +72,7 @@ to follow the facing feature outlines at ribbon endpoints.}
 transitions extend. With \code{avoid = "smooth"}, 0 follows contours most closely
 and 1 gives wider transitions. The minimum clearance applies at every strength.}
 
-\item{space}{In \code{\link[=coord_grid]{coord_grid()}}, NULL uses \code{"source"} for original sequence
+\item{coord_space}{In \code{\link[=coord_grid]{coord_grid()}}, NULL uses \code{"source"} for original sequence
 positions. Use \code{"column"} for original grid column IDs. In both spaces
 \code{seq_id} and \code{seq_id2} identify source sequences. Use \code{row_id} and \code{row_id2}
 to select a displayed row when a source is repeated.
@@ -175,7 +187,7 @@ column_match <- data.frame(
 ggchord(data = alignment_cells(aligned)) +
   geom_grid() +
   geom_link_ribbon(data = source_match, space = "source", fill = "#187B77") +
-  geom_link_ribbon(data = column_match, space = "column", route = "straight",
+  geom_link_ribbon(data = column_match, coord_space = "column", route = "straight",
     fill = "#A2583B") +
   layout_grid(line_width = 5, row_gap = 10) +
   scale_fill_residue("DNA") +

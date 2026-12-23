@@ -56,7 +56,7 @@ ggchord_dotplot_axis <- function(seqs, ids, orientation, gap, axis) {
     stringsAsFactors = FALSE)
 }
 
-ggchord_dotplot_project <- function(frame, seq_id, position, inverse = FALSE) {
+ggchord_dotplot_project <- function(frame, seq_id, position, inverse = FALSE, edge = FALSE) {
   idx <- match(seq_id, frame$seq_id)
   if (anyNA(idx)) ggchord_stop("Dotplot projection: accession is not on this axis")
   offset <- frame$offset[idx]; len <- frame$length[idx]; dir <- frame$orientation[idx]
@@ -65,7 +65,8 @@ ggchord_dotplot_project <- function(frame, seq_id, position, inverse = FALSE) {
     result <- ifelse(dir == 1, local, len + 1 - local)
     result[local < 1 | local > len] <- NA_real_
   } else {
-    if (any(!is.finite(position)) || any(position < 1 | position > len))
+    margin <- if (edge) .5 else 0
+    if (any(!is.finite(position)) || any(position < 1-margin | position > len+margin))
       ggchord_stop("Dotplot projection: positions must be within sequence length")
     result <- offset + ifelse(dir == 1, position, len + 1 - position)
   }
@@ -184,15 +185,21 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
         PANEL = rep(i, length(rows)), retained = keep,
         reason = ifelse(keep, "retained", "outside_axis_selection"))
       d <- d[keep, , drop = FALSE]
+      p <- alignment_layers[[id]]$ggchord_params
+      project <- function(axis, ids, cell, type) ggchord_dotplot_project(axis, ids,
+        ggchord_cell_edge(cell, type) + .5, edge = TRUE)
       if (point) {
-        d$x <- ggchord_dotplot_project(x[[i]], d$seq_id, d$pos)
-        d$y <- ggchord_dotplot_project(y[[i]], d$seq_id2, d$pos2)
+        d$x <- project(x[[i]], d$seq_id, d$pos, p$location_type)
+        d$y <- project(y[[i]], d$seq_id2, d$pos2, p$location_type2)
       } else {
         slope <- direction[rows[keep]]
-        d$x <- ggchord_dotplot_project(x[[i]], d$seq_id, d$start)
-        d$xend <- ggchord_dotplot_project(x[[i]], d$seq_id, d$end)
-        d$y <- ggchord_dotplot_project(y[[i]], d$seq_id2, ifelse(slope > 0, d$start2, d$end2))
-        d$yend <- ggchord_dotplot_project(y[[i]], d$seq_id2, ifelse(slope > 0, d$end2, d$start2))
+        q <- p$location_type; s <- p$location_type2
+        d$x <- project(x[[i]], d$seq_id, d$start, q[1L])
+        d$xend <- project(x[[i]], d$seq_id, d$end, q[2L])
+        d$y <- project(y[[i]], d$seq_id2, ifelse(slope > 0, d$start2, d$end2),
+          ifelse(slope > 0, s[1L], s[2L]))
+        d$yend <- project(y[[i]], d$seq_id2, ifelse(slope > 0, d$end2, d$start2),
+          ifelse(slope > 0, s[2L], s[1L]))
       }
       d$source_row <- rows[keep]; d$layer_id <- rep(id, nrow(d))
       d$component <- rep(if (point) "point" else "alignment", nrow(d))

@@ -2,20 +2,20 @@
 # draw geometry together throughout region selection.
 ggchord_resolve_label_policy <- function(declared, scenario, kind, role, region, center) {
   if (!inherits(declared, "waiver")) return(list(layout = declared, origin = "explicit"))
-  if (isTRUE(center)) return(list(layout = layout_label_fixed(
+  if (isTRUE(center)) return(list(layout = label_fixed(
     orientation = "horizontal", offset = 0), origin = "geom"))
-  if (kind == "sequence") return(list(layout = layout_label_fixed(
+  if (kind == "sequence") return(list(layout = label_fixed(
     orientation = "horizontal", offset = 3), origin = "geom"))
   if (scenario == "plasmid") {
     if (kind == "site" || identical(role, "primer"))
-      return(list(layout = layout_label_repel(region = "outside"), origin = "scenario"))
+      return(list(layout = label_repel(region = "outside"), origin = "scenario"))
     if (region %in% c("inside", "outside", "backbone")) {
       fallback <- if (region == "inside") c("inside", "outside") else "outside"
-      return(list(layout = layout_label_repel(region = "on_feature", fallback = fallback),
+      return(list(layout = label_repel(region = "on_feature", fallback = fallback),
         origin = "scenario+anchor_region"))
     }
   }
-  list(layout = layout_label_repel(region = "adjacent"), origin = "geom")
+  list(layout = label_repel(region = "adjacent"), origin = "geom")
 }
 
 ggchord_label_styles <- function(layer, input, plot) {
@@ -193,6 +193,8 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   if (kind == "site" && !anchor %in% c("site", "middle"))
     ggchord_stop("Use anchor = 'auto' to label a site residue or a documented cut boundary.")
   center <- anchor == "center"
+  if (center && nrow(input) != 1L)
+    ggchord_stop("A circle centre label requires one selected reference or summary")
   if (center && !isTRUE(layout$circular)) ggchord_stop("A centre label requires coord_circular()")
   ids <- as.character(input$seq_id)
   if (any(!ids %in% layout$seqs)) ggchord_stop("Label data contains an unknown reference")
@@ -202,7 +204,11 @@ ggchord_label_requests <- function(layer, input, plot, layout, target, target_ge
   identity <- NULL
   entity_rows <- NULL
   source <- input
-  if (!is.null(target$.event_key)) {
+  if (!is.null(target) && kind == "sequence") {
+    matched <- match(input$seq_id, target$seq_id)
+    if (anyNA(matched)) ggchord_stop("Sequence label has no matching reference in target")
+    source <- target[matched, , drop = FALSE]
+  } else if (!is.null(target$.event_key)) {
     selected <- ggchord_event_labels(input, target, p)
     matched <- selected$matched
     rows <- selected$rows
