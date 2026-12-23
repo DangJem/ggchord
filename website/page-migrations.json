@@ -911,36 +911,36 @@
     "parameter-outer_size": "reference/geom_feature_label.html#parameter-outer_size"
   },
   "reference/geom_seq_center_label.html": {
-    "": "reference/geom_seq_label.html#api-geom_seq_label_center",
-    "api-geom_seq_center_label": "reference/geom_seq_label.html#api-geom_seq_label_center",
-    "ref-purpose": "reference/geom_seq_label.html#geom_seq_label_center-ref-purpose",
-    "ref-description": "reference/geom_seq_label.html#geom_seq_label_center-ref-description",
-    "ref-usage": "reference/geom_seq_label.html#geom_seq_label_center-ref-usage",
-    "ref-value": "reference/geom_seq_label.html#geom_seq_label_center-ref-value",
-    "ref-details": "reference/geom_seq_label.html#geom_seq_label_center-ref-details",
-    "ref-errors": "reference/geom_seq_label.html#geom_seq_label_center-ref-errors",
-    "ref-related": "reference/geom_seq_label.html#geom_seq_label_center-ref-related",
-    "ref-roles": "reference/geom_seq_label.html#geom_seq_label_center-ref-roles",
-    "ref-arguments": "reference/geom_seq_label.html#geom_seq_label_center-ref-arguments",
-    "ref-examples": "reference/geom_seq_label.html#geom_seq_label_center-ref-examples",
-    "example-geom_seq_center_label": "reference/geom_seq_label.html#geom_seq_label_center-ref-examples",
-    "arg-mapping": "reference/geom_seq_label.html#geom_seq_label_center-arg-mapping",
-    "parameter-mapping": "reference/geom_seq_label.html#geom_seq_label_center-parameter-mapping",
-    "arg-data": "reference/geom_seq_label.html#geom_seq_label_center-arg-data",
-    "parameter-data": "reference/geom_seq_label.html#geom_seq_label_center-parameter-data",
-    "arg-position": "reference/geom_seq_label.html#geom_seq_label_center-arg-position",
-    "parameter-position": "reference/geom_seq_label.html#geom_seq_label_center-parameter-position",
-    "arg-label_layout": "reference/geom_seq_label.html#geom_seq_label_center-arg-label_layout",
-    "parameter-label_layout": "reference/geom_seq_label.html#geom_seq_label_center-parameter-label_layout",
-    "para-ellipsis": "reference/geom_seq_label.html#geom_seq_label_center-para-ellipsis",
-    "arg-na.rm": "reference/geom_seq_label.html#geom_seq_label_center-arg-na.rm",
-    "parameter-na.rm": "reference/geom_seq_label.html#geom_seq_label_center-parameter-na.rm",
-    "arg-show.legend": "reference/geom_seq_label.html#geom_seq_label_center-arg-show.legend",
-    "parameter-show.legend": "reference/geom_seq_label.html#geom_seq_label_center-parameter-show.legend",
-    "arg-inherit.aes": "reference/geom_seq_label.html#geom_seq_label_center-arg-inherit.aes",
-    "parameter-inherit.aes": "reference/geom_seq_label.html#geom_seq_label_center-parameter-inherit.aes",
-    "arg-id": "reference/geom_seq_label.html#geom_seq_label_center-arg-id",
-    "parameter-id": "reference/geom_seq_label.html#geom_seq_label_center-parameter-id"
+    "": "reference/geom_seq_label.html#api-geom_seq_label_circle_center",
+    "api-geom_seq_center_label": "reference/geom_seq_label.html#api-geom_seq_label_circle_center",
+    "ref-purpose": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-purpose",
+    "ref-description": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-description",
+    "ref-usage": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-usage",
+    "ref-value": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-value",
+    "ref-details": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-details",
+    "ref-errors": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-errors",
+    "ref-related": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-related",
+    "ref-roles": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-roles",
+    "ref-arguments": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-arguments",
+    "ref-examples": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-examples",
+    "example-geom_seq_center_label": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-examples",
+    "arg-mapping": "reference/geom_seq_label.html#geom_seq_label_circle_center-arg-mapping",
+    "parameter-mapping": "reference/geom_seq_label.html#geom_seq_label_circle_center-parameter-mapping",
+    "arg-data": "reference/geom_seq_label.html#geom_seq_label_circle_center-arg-data",
+    "parameter-data": "reference/geom_seq_label.html#geom_seq_label_circle_center-parameter-data",
+    "arg-position": "reference/geom_seq_label.html#geom_seq_label_circle_center-arg-position",
+    "parameter-position": "reference/geom_seq_label.html#geom_seq_label_circle_center-parameter-position",
+    "arg-label_layout": "reference/geom_seq_label.html#geom_seq_label_circle_center-arg-label_layout",
+    "parameter-label_layout": "reference/geom_seq_label.html#geom_seq_label_circle_center-parameter-label_layout",
+    "para-ellipsis": "reference/geom_seq_label.html#geom_seq_label_circle_center-para-ellipsis",
+    "arg-na.rm": "reference/geom_seq_label.html#geom_seq_label_circle_center-arg-na.rm",
+    "parameter-na.rm": "reference/geom_seq_label.html#geom_seq_label_circle_center-parameter-na.rm",
+    "arg-show.legend": "reference/geom_seq_label.html#geom_seq_label_circle_center-arg-show.legend",
+    "parameter-show.legend": "reference/geom_seq_label.html#geom_seq_label_circle_center-parameter-show.legend",
+    "arg-inherit.aes": "reference/geom_seq_label.html#geom_seq_label_circle_center-arg-inherit.aes",
+    "parameter-inherit.aes": "reference/geom_seq_label.html#geom_seq_label_circle_center-parameter-inherit.aes",
+    "arg-id": "reference/geom_seq_label.html#geom_seq_label_circle_center-arg-id",
+    "parameter-id": "reference/geom_seq_label.html#geom_seq_label_circle_center-parameter-id"
   },
   "reference/geom_feature_label_repel.html": {
     "": "reference/geom_feature_label.html#api-geom_feature_label",
@@ -1057,45 +1057,45 @@
     "parameter-id": "reference/geom_feature_label.html#geom_primer_label-parameter-id"
   },
   "reference/geom_site_label_repel.html": {
-    "": "reference/geom_feature_label.html#api-geom_site_label",
-    "api-geom_site_label_repel": "reference/geom_feature_label.html#api-geom_site_label",
-    "ref-purpose": "reference/geom_feature_label.html#geom_site_label-ref-purpose",
-    "ref-description": "reference/geom_feature_label.html#geom_site_label-ref-description",
-    "ref-usage": "reference/geom_feature_label.html#geom_site_label-ref-usage",
-    "ref-value": "reference/geom_feature_label.html#geom_site_label-ref-value",
-    "ref-details": "reference/geom_feature_label.html#geom_site_label-ref-details",
-    "ref-errors": "reference/geom_feature_label.html#geom_site_label-ref-errors",
-    "ref-related": "reference/geom_feature_label.html#geom_site_label-ref-related",
-    "ref-roles": "reference/geom_feature_label.html#geom_site_label-ref-roles",
-    "ref-arguments": "reference/geom_feature_label.html#geom_site_label-ref-arguments",
-    "ref-examples": "reference/geom_feature_label.html#geom_site_label-ref-examples",
-    "example-geom_site_label_repel": "reference/geom_feature_label.html#geom_site_label-ref-examples",
-    "arg-mapping": "reference/geom_feature_label.html#geom_site_label-arg-mapping",
-    "parameter-mapping": "reference/geom_feature_label.html#geom_site_label-parameter-mapping",
-    "arg-data": "reference/geom_feature_label.html#geom_site_label-arg-data",
-    "parameter-data": "reference/geom_feature_label.html#geom_site_label-parameter-data",
-    "arg-stat": "reference/geom_feature_label.html#geom_site_label-arg-stat",
-    "parameter-stat": "reference/geom_feature_label.html#geom_site_label-parameter-stat",
-    "arg-anchor_layer": "reference/geom_feature_label.html#geom_site_label-arg-anchor_layer",
-    "parameter-anchor_layer": "reference/geom_feature_label.html#geom_site_label-parameter-anchor_layer",
-    "arg-position": "reference/geom_feature_label.html#geom_site_label-arg-position",
-    "parameter-position": "reference/geom_feature_label.html#geom_site_label-parameter-position",
-    "arg-label_layout": "reference/geom_feature_label.html#geom_site_label-arg-label_layout",
-    "parameter-label_layout": "reference/geom_feature_label.html#geom_site_label-parameter-label_layout",
-    "para-ellipsis": "reference/geom_feature_label.html#geom_site_label-para-ellipsis",
-    "arg-na.rm": "reference/geom_feature_label.html#geom_site_label-arg-na.rm",
-    "parameter-na.rm": "reference/geom_feature_label.html#geom_site_label-parameter-na.rm",
-    "arg-show.legend": "reference/geom_feature_label.html#geom_site_label-arg-show.legend",
-    "parameter-show.legend": "reference/geom_feature_label.html#geom_site_label-parameter-show.legend",
-    "arg-inherit.aes": "reference/geom_feature_label.html#geom_site_label-arg-inherit.aes",
-    "parameter-inherit.aes": "reference/geom_feature_label.html#geom_site_label-parameter-inherit.aes",
-    "arg-id": "reference/geom_feature_label.html#geom_site_label-arg-id",
-    "parameter-id": "reference/geom_feature_label.html#geom_site_label-parameter-id"
+    "": "reference/geom_site_label.html#api-geom_site_label",
+    "api-geom_site_label_repel": "reference/geom_site_label.html#api-geom_site_label",
+    "ref-purpose": "reference/geom_site_label.html#ref-purpose",
+    "ref-description": "reference/geom_site_label.html#ref-description",
+    "ref-usage": "reference/geom_site_label.html#ref-usage",
+    "ref-value": "reference/geom_site_label.html#ref-value",
+    "ref-details": "reference/geom_site_label.html#ref-details",
+    "ref-errors": "reference/geom_site_label.html#ref-errors",
+    "ref-related": "reference/geom_site_label.html#ref-related",
+    "ref-roles": "reference/geom_site_label.html#ref-roles",
+    "ref-arguments": "reference/geom_site_label.html#ref-arguments",
+    "ref-examples": "reference/geom_site_label.html#example-geom_site_label",
+    "example-geom_site_label_repel": "reference/geom_site_label.html#example-geom_site_label",
+    "arg-mapping": "reference/geom_site_label.html#arg-mapping",
+    "parameter-mapping": "reference/geom_site_label.html#parameter-mapping",
+    "arg-data": "reference/geom_site_label.html#arg-data",
+    "parameter-data": "reference/geom_site_label.html#parameter-data",
+    "arg-stat": "reference/geom_site_label.html#arg-stat",
+    "parameter-stat": "reference/geom_site_label.html#parameter-stat",
+    "arg-anchor_layer": "reference/geom_site_label.html#arg-anchor_layer",
+    "parameter-anchor_layer": "reference/geom_site_label.html#parameter-anchor_layer",
+    "arg-position": "reference/geom_site_label.html#arg-position",
+    "parameter-position": "reference/geom_site_label.html#parameter-position",
+    "arg-label_layout": "reference/geom_site_label.html#arg-label_layout",
+    "parameter-label_layout": "reference/geom_site_label.html#parameter-label_layout",
+    "para-ellipsis": "reference/geom_site_label.html#para-ellipsis",
+    "arg-na.rm": "reference/geom_site_label.html#arg-na.rm",
+    "parameter-na.rm": "reference/geom_site_label.html#parameter-na.rm",
+    "arg-show.legend": "reference/geom_site_label.html#arg-show.legend",
+    "parameter-show.legend": "reference/geom_site_label.html#parameter-show.legend",
+    "arg-inherit.aes": "reference/geom_site_label.html#arg-inherit.aes",
+    "parameter-inherit.aes": "reference/geom_site_label.html#parameter-inherit.aes",
+    "arg-id": "reference/geom_site_label.html#arg-id",
+    "parameter-id": "reference/geom_site_label.html#parameter-id"
   },
   "reference/fusion_ribbon.html": {
     "": "reference/geom_link_ribbon.html#api-geom_link_ribbon",
     "api-fusion_ribbon": "reference/geom_link_ribbon.html#api-geom_link_ribbon",
-    "ref-examples": "reference/geom_link_ribbon.html#example-geom_link_ribbon"
+    "ref-examples": "reference/geom_link_ribbon.html#ref-examples"
   },
   "reference/fusion_zoom.html": {
     "": "reference/fusion_magnify_auto.html#api-fusion_magnify_manual",
@@ -1108,40 +1108,40 @@
     "ref-examples": "reference/fusion_magnify_auto.html#fusion_magnify_manual-ref-examples"
   },
   "reference/position_strand.html": {
-    "": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "ref-examples": "reference/position_feature_offset.html#ref-examples",
-    "main": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "ref-purpose": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "ref-description": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "ref-usage": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "ref-value": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "ref-details": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "ref-related": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "ref-arguments": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "api-position_strand": "reference/position_feature_offset.html#api-position_feature_by_strand",
-    "arg-offset": "reference/position_feature_offset.html#position_feature_by_strand-parameter-clearance",
-    "parameter-offset": "reference/position_feature_offset.html#position_feature_by_strand-parameter-clearance"
+    "": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "ref-examples": "reference/position_offset.html#example-position_offset",
+    "main": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "ref-purpose": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "ref-description": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "ref-usage": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "ref-value": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "ref-details": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "ref-related": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "ref-arguments": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "api-position_strand": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "arg-offset": "reference/position_lanes_strand.html#parameter-clearance",
+    "parameter-offset": "reference/position_lanes_strand.html#parameter-clearance"
   },
   "reference/position_feature_stack.html": {
-    "": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "ref-examples": "reference/position_feature_offset.html#ref-examples",
-    "main": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "ref-purpose": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "ref-description": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "ref-usage": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "ref-value": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "ref-details": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "ref-related": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "ref-arguments": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "api-position_feature_stack": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "arg-spacing": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-lane_gap",
-    "parameter-spacing": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-lane_gap",
-    "arg-base_position": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "parameter-base_position": "reference/position_feature_offset.html#api-position_feature_avoid_overlap",
-    "arg-direction": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-side",
-    "parameter-direction": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-side",
-    "arg-order": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-order",
-    "parameter-order": "reference/position_feature_offset.html#position_feature_avoid_overlap-parameter-order"
+    "": "reference/position_lanes.html#api-position_lanes",
+    "ref-examples": "reference/position_offset.html#example-position_offset",
+    "main": "reference/position_lanes.html#api-position_lanes",
+    "ref-purpose": "reference/position_lanes.html#api-position_lanes",
+    "ref-description": "reference/position_lanes.html#api-position_lanes",
+    "ref-usage": "reference/position_lanes.html#api-position_lanes",
+    "ref-value": "reference/position_lanes.html#api-position_lanes",
+    "ref-details": "reference/position_lanes.html#api-position_lanes",
+    "ref-related": "reference/position_lanes.html#api-position_lanes",
+    "ref-arguments": "reference/position_lanes.html#api-position_lanes",
+    "api-position_feature_stack": "reference/position_lanes.html#api-position_lanes",
+    "arg-spacing": "reference/position_lanes.html#parameter-lane_gap",
+    "parameter-spacing": "reference/position_lanes.html#parameter-lane_gap",
+    "arg-base_position": "reference/position_lanes.html#api-position_lanes",
+    "parameter-base_position": "reference/position_lanes.html#api-position_lanes",
+    "arg-direction": "reference/position_lanes.html#parameter-side",
+    "parameter-direction": "reference/position_lanes.html#parameter-side",
+    "arg-order": "reference/position_lanes.html#parameter-order",
+    "parameter-order": "reference/position_lanes.html#parameter-order"
   },
   "modes.html": {
     "": "installation.html#choose",
@@ -1332,91 +1332,113 @@
     "source-geom_grid_logo": "reference/geom_logo.html#source-geom_logo"
   },
   "reference/auto_anchor.html": {
-    "target": "reference/layer_id.html#api-auto_layer",
-    "reason": "Renamed to auto_layer() in v0.50.0."
+    "": "reference/layer_id.html#api-auto_layer",
+    "api-auto_anchor": "reference/layer_id.html#api-auto_layer",
+    "ref-examples": "reference/layer_id.html#auto_layer-ref-examples"
   },
   "reference/geom_restriction_site.html": {
-    "target": "reference/geom_feature.html#api-geom_cuts",
-    "reason": "Renamed to geom_cuts() in v0.50.0."
+    "": "reference/geom_site.html#api-geom_cuts",
+    "api-geom_restriction_site": "reference/geom_site.html#api-geom_cuts",
+    "ref-examples": "reference/geom_site.html#geom_cuts-ref-examples"
   },
   "reference/geom_seq_label_center.html": {
-    "target": "reference/geom_seq_label.html#api-geom_seq_label_circle_center",
-    "reason": "Renamed to geom_seq_label_circle_center() in v0.50.0."
+    "": "reference/geom_seq_label.html#api-geom_seq_label_circle_center",
+    "api-geom_seq_label_center": "reference/geom_seq_label.html#api-geom_seq_label_circle_center",
+    "ref-examples": "reference/geom_seq_label.html#geom_seq_label_circle_center-ref-examples"
   },
   "reference/layout_label_fixed.html": {
-    "target": "reference/label_fixed.html#api-label_fixed",
-    "reason": "Renamed to label_fixed() in v0.50.0."
+    "": "reference/label_fixed.html#api-label_fixed",
+    "api-layout_label_fixed": "reference/label_fixed.html#api-label_fixed",
+    "ref-examples": "reference/label_fixed.html#example-label_fixed"
   },
   "reference/layout_label_repel.html": {
-    "target": "reference/label_fixed.html#api-label_repel",
-    "reason": "Renamed to label_repel() in v0.50.0."
+    "": "reference/label_fixed.html#api-label_repel",
+    "api-layout_label_repel": "reference/label_fixed.html#api-label_repel",
+    "ref-examples": "reference/label_fixed.html#label_repel-ref-examples"
   },
   "reference/pal_pident.html": {
-    "target": "reference/pal_ggchord.html#api-pal_identity_pct_binned",
-    "reason": "Renamed to pal_identity_pct_binned() in v0.50.0."
+    "": "reference/pal_ggchord.html#api-pal_identity_pct_binned",
+    "api-pal_pident": "reference/pal_ggchord.html#api-pal_identity_pct_binned",
+    "ref-examples": "reference/pal_ggchord.html#pal_identity_pct_binned-ref-examples"
   },
   "reference/pal_link_pident.html": {
-    "target": "reference/pal_ggchord.html#api-pal_identity_pct_continuous",
-    "reason": "Renamed to pal_identity_pct_continuous() in v0.50.0."
+    "": "reference/pal_ggchord.html#api-pal_identity_pct_continuous",
+    "api-pal_link_pident": "reference/pal_ggchord.html#api-pal_identity_pct_continuous",
+    "ref-examples": "reference/pal_ggchord.html#pal_identity_pct_continuous-ref-examples"
   },
   "reference/position_feature_offset.html": {
-    "target": "reference/position_offset.html#api-position_offset",
-    "reason": "Renamed to position_offset() in v0.50.0."
+    "": "reference/position_offset.html#api-position_offset",
+    "api-position_feature_offset": "reference/position_offset.html#api-position_offset",
+    "ref-examples": "reference/position_offset.html#example-position_offset"
   },
   "reference/position_feature_avoid_overlap.html": {
-    "target": "reference/position_offset.html#api-position_lanes",
-    "reason": "Renamed to position_lanes() in v0.50.0."
+    "": "reference/position_lanes.html#api-position_lanes",
+    "api-position_feature_avoid_overlap": "reference/position_lanes.html#api-position_lanes",
+    "ref-examples": "reference/position_lanes.html#example-position_lanes"
   },
   "reference/position_feature_by_category.html": {
-    "target": "reference/position_offset.html#api-position_lanes_group",
-    "reason": "Renamed to position_lanes_group() in v0.50.0."
+    "": "reference/position_lanes.html#api-position_lanes_group",
+    "api-position_feature_by_category": "reference/position_lanes.html#api-position_lanes_group",
+    "ref-examples": "reference/position_lanes.html#position_lanes_group-ref-examples"
   },
   "reference/position_feature_by_strand.html": {
-    "target": "reference/position_offset.html#api-position_lanes_strand",
-    "reason": "Renamed to position_lanes_strand() in v0.50.0."
+    "": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "api-position_feature_by_strand": "reference/position_lanes_strand.html#api-position_lanes_strand",
+    "ref-examples": "reference/position_lanes_strand.html#example-position_lanes_strand"
   },
   "reference/position_feature_follow.html": {
-    "target": "reference/position_offset.html#api-position_follow",
-    "reason": "Renamed to position_follow() in v0.50.0."
+    "": "reference/position_offset.html#api-position_follow",
+    "api-position_feature_follow": "reference/position_offset.html#api-position_follow",
+    "ref-examples": "reference/position_offset.html#position_follow-ref-examples"
   },
   "reference/position_feature_manual_lanes.html": {
-    "target": "reference/position_offset.html#api-position_lanes_manual",
-    "reason": "Renamed to position_lanes_manual() in v0.50.0."
+    "": "reference/position_lanes.html#api-position_lanes_manual",
+    "api-position_feature_manual_lanes": "reference/position_lanes.html#api-position_lanes_manual",
+    "ref-examples": "reference/position_lanes.html#position_lanes_manual-ref-examples"
   },
   "reference/position_link_endpoints.html": {
-    "target": "reference/position_offset.html#api-position_offset_ends",
-    "reason": "Renamed to position_offset_ends() in v0.50.0."
+    "": "reference/position_spread.html#api-position_offset_ends",
+    "api-position_link_endpoints": "reference/position_spread.html#api-position_offset_ends",
+    "ref-examples": "reference/position_spread.html#position_offset_ends-ref-examples"
   },
   "reference/position_reading_frames.html": {
-    "target": "reference/position_offset.html#api-position_lanes_frame",
-    "reason": "Renamed to position_lanes_frame() in v0.50.0."
+    "": "reference/position_lanes_strand.html#api-position_lanes_frame",
+    "api-position_reading_frames": "reference/position_lanes_strand.html#api-position_lanes_frame",
+    "ref-examples": "reference/position_lanes_strand.html#position_lanes_frame-ref-examples"
   },
   "reference/position_site_spread.html": {
-    "target": "reference/position_offset.html#api-position_spread",
-    "reason": "Renamed to position_spread() in v0.50.0."
+    "": "reference/position_spread.html#api-position_spread",
+    "api-position_site_spread": "reference/position_spread.html#api-position_spread",
+    "ref-examples": "reference/position_spread.html#example-position_spread"
   },
   "reference/position_transcript_lanes.html": {
-    "target": "reference/position_offset.html#api-position_lanes_transcript",
-    "reason": "Renamed to position_lanes_transcript() in v0.50.0."
+    "": "reference/position_lanes_strand.html#api-position_lanes_transcript",
+    "api-position_transcript_lanes": "reference/position_lanes_strand.html#api-position_lanes_transcript",
+    "ref-examples": "reference/position_lanes_strand.html#position_lanes_transcript-ref-examples"
   },
   "reference/scale_colour_link_pident.html": {
-    "target": "reference/scale_colour_ggchord.html#api-scale_colour_identity_pct",
-    "reason": "Renamed to scale_colour_identity_pct() in v0.50.0."
+    "": "reference/scale_fill_identity_pct.html#api-scale_colour_identity_pct",
+    "api-scale_colour_link_pident": "reference/scale_fill_identity_pct.html#api-scale_colour_identity_pct",
+    "ref-examples": "reference/scale_fill_identity_pct.html#scale_colour_identity_pct-ref-examples"
   },
   "reference/scale_fill_pident.html": {
-    "target": "reference/scale_colour_sequence.html#api-scale_fill_identity_pct",
-    "reason": "Renamed to scale_fill_identity_pct() in v0.50.0."
+    "": "reference/scale_fill_identity_pct.html#api-scale_fill_identity_pct",
+    "api-scale_fill_pident": "reference/scale_fill_identity_pct.html#api-scale_fill_identity_pct",
+    "ref-examples": "reference/scale_fill_identity_pct.html#example-scale_fill_identity_pct"
   },
   "reference/shape_feature.html": {
-    "target": "reference/shape_spec.html#api-shape_spec",
-    "reason": "Renamed to shape_spec() in v0.50.0."
+    "": "reference/shape_spec.html#api-shape_spec",
+    "api-shape_feature": "reference/shape_spec.html#api-shape_spec",
+    "ref-examples": "reference/shape_spec.html#example-shape_spec"
   },
   "reference/position_plasmid_inside.html": {
-    "target": "reference/position_offset.html#api-position_lanes",
-    "reason": "Replaced by position_lanes(side = \"inside\" / \"outside\") in v0.50.0."
+    "": "reference/position_lanes.html#api-position_lanes",
+    "api-position_plasmid_inside": "reference/position_lanes.html#api-position_lanes",
+    "ref-examples": "reference/position_lanes.html#example-position_lanes"
   },
   "reference/position_plasmid_outside.html": {
-    "target": "reference/position_offset.html#api-position_lanes",
-    "reason": "Replaced by position_lanes(side = \"inside\" / \"outside\") in v0.50.0."
+    "": "reference/position_lanes.html#api-position_lanes",
+    "api-position_plasmid_outside": "reference/position_lanes.html#api-position_lanes",
+    "ref-examples": "reference/position_lanes.html#example-position_lanes"
   }
 }
