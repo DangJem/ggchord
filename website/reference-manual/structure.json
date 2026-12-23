@@ -6697,7 +6697,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext=\".fa\")\nwriteLines(c(\">A\", \"ACGTACGT\"), f)\nref <- read_fasta_lengths(f, seq_unit=\"bp\", keep_sequence=TRUE)\nunlink(f)",
+      "examples": "f <- tempfile(fileext = \".fa\")\nwriteLines(c(\">A\", \"ACGTACGT\"), f)\nref <- read_fasta_lengths(f, seq_unit = \"bp\", keep_sequence = TRUE)\nunlink(f)\nref",
       "related": [
         "as_ggchord_seq",
         "read_aligned_fasta",
@@ -6733,7 +6733,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext = \".fa\")\nwriteLines(c(\">A\", \"AC-G\", \">B\", \"ACTG\"), f)\naln <- read_aligned_fasta(f, alphabet = \"DNA\")\nunlink(f)",
+      "examples": "f <- tempfile(fileext = \".fa\")\nwriteLines(c(\">A\", \"AC-G\", \">B\", \"ACTG\"), f)\naln <- read_aligned_fasta(f, alphabet = \"DNA\")\nunlink(f)\naln",
       "related": [
         "alignment_cells",
         "as_ggchord_alignment",
@@ -6761,7 +6761,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nf <- tempfile(fileext = \".bed\")\nwriteLines(\"A\t99\t240\tregion1\t0\t+\", f)\nbed <- read_bed(f)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_feature(aes(seq_id, start, end, strand = strand), data = bed)\nunlink(f)",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\nf <- tempfile(fileext = \".bed\")\nwriteLines(\"A\\t99\\t240\\tregion1\\t0\\t+\", f)\nbed <- read_bed(f)\nunlink(f)\nggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_feature(aes(seq_id, start, end, strand = strand), data = bed)",
       "related": [
         "as_ggchord_feature",
         "read_gff3",
@@ -6788,7 +6788,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext = \".bedpe\")\nwriteLines(\"A\t99\t240\tB\t149\t290\tpair1\t10\t+\t-\", f)\npaired <- read_bedpe(f)\nunlink(f)",
+      "examples": "f <- tempfile(fileext = \".bedpe\")\nwriteLines(\"A\\t99\\t240\\tB\\t149\\t290\\tpair1\\t10\\t+\\t-\", f)\npaired <- read_bedpe(f)\nunlink(f)\npaired",
       "related": [
         "as_ggchord_link",
         "geom_link_ribbon",
@@ -6813,7 +6813,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext = \".bedgraph\")\nwriteLines(c(\"A\t0\t100\t0.4\", \"A\t100\t200\t0.6\"), f)\nsignal_intervals <- read_bedgraph(f)\nunlink(f)",
+      "examples": "f <- tempfile(fileext = \".bedgraph\")\nwriteLines(c(\"A\\t0\\t100\\t0.4\", \"A\\t100\\t200\\t0.6\"), f)\nsignal_intervals <- read_bedgraph(f)\nunlink(f)\nsignal_intervals",
       "related": [
         "read_bigwig",
         "geom_track_interval",
@@ -6874,7 +6874,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext = \".tsv\")\nwriteLines(\"A\tB\t98\t141\t2\t0\t100\t240\t150\t290\t1e-20\t100\", f)\nblast <- read_blast(f, format = \"outfmt6\")\nunlink(f)",
+      "examples": "f <- tempfile(fileext = \".tsv\")\nwriteLines(\"A\\tB\\t98\\t141\\t2\\t0\\t100\\t240\\t150\\t290\\t1e-20\\t100\", f)\nblast <- read_blast(f, format = \"outfmt6\")\nunlink(f)\nblast[c(\"seq_id\", \"start\", \"end\", \"seq_id2\", \"start2\", \"end2\", \"strand2\")]",
       "related": [
         "as_ggchord_link",
         "filter_ggchord_links",
@@ -6901,7 +6901,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext=\".paf\")\nwriteLines(\"A\t1000\t99\t240\t+\tB\t800\t149\t290\t138\t141\t60\", f)\npaf <- read_paf(f)\nunlink(f)",
+      "examples": "f <- tempfile(fileext = \".paf\")\nwriteLines(\"A\\t1000\\t99\\t240\\t+\\tB\\t800\\t149\\t290\\t138\\t141\\t60\", f)\npaf <- read_paf(f)\nunlink(f)\npaf",
       "related": [
         "read_blast",
         "as_ggchord_link",
@@ -7082,7 +7082,7 @@
         ]
       ],
       "roles": [],
-      "examples": "f <- tempfile(fileext=\".gff3\")\nwriteLines(c(\"##gff-version 3\",\n \"A\tsource\tCDS\t100\t240\t.\t+\t0\tID=g1;Name=example\"), f)\nann <- read_gff3(f, feature_types=\"CDS\")\nunlink(f)",
+      "examples": "f <- tempfile(fileext = \".gff3\")\nwriteLines(c(\"##gff-version 3\",\n  \"A\\tsource\\tCDS\\t100\\t240\\t.\\t+\\t0\\tID=g1;Name=example\"), f)\nann <- read_gff3(f, feature_types = \"CDS\")\nunlink(f)\nann",
       "related": [
         "as_ggchord_feature",
         "build_ggchord_cds",
@@ -7179,7 +7179,7 @@
         ]
       ],
       "roles": [],
-      "examples": "if (requireNamespace(\"VariantAnnotation\", quietly = TRUE)) {\n  f <- tempfile(fileext = \".vcf\")\n  writeLines(c(\"##fileformat=VCFv4.3\", \"##contig=<ID=A>\",\n    \"#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\",\n    \"A\\t9\\t.\\tA\\tG\\t.\\t.\\t.\"), f)\n  x <- read_vcf(f)\n  as_ggchord_seq(x$sequences, lengths = c(A = 12))\n  unlink(f)\n}",
+      "examples": "f <- tempfile(fileext = \".vcf\")\nwriteLines(c(\n  \"##fileformat=VCFv4.2\",\n  \"#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\",\n  \"A\\t35\\t.\\tA\\tC,G\\t.\\tPASS\\t.\"\n), f)\nx <- read_vcf(f, structural = FALSE)\nunlink(f)\nx$features$variant",
       "related": [
         "as_ggchord_seq",
         "read_bedpe",
@@ -7299,7 +7299,7 @@
         ]
       ],
       "roles": [],
-      "examples": "aln <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\np <- ggplot(alignment_cells(aln), aes(column, row_id, label = letter)) +\n  geom_grid(aes(fill = letter)) + scale_fill_residue(\"DNA\")\nregistered <- register_ggchord_alignment(p, alignment_cells(aln))",
+      "examples": "aln <- as_ggchord_alignment(c(A = \"AC-G\", B = \"ACTG\"), alphabet = \"DNA\")\ncells <- alignment_cells(aln)\np <- ggplot(cells, aes(column, row_id, label = letter)) +\n  geom_grid(aes(fill = letter)) +\n  coord_fixed() + scale_fill_residue(\"DNA\")\nregister_ggchord_alignment(p, cells)",
       "related": [
         "alignment_cells",
         "as_ggchord_alignment",
@@ -7376,7 +7376,7 @@
         ]
       ],
       "roles": [],
-      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\nview_ggchord(p_basic, width = 180, height = 100, units = \"mm\")",
+      "examples": "seqs <- data.frame(\n  seq_id = c(\"A\", \"B\"), length = c(1000, 800),\n  seq_unit = \"bp\", topology = \"linear\"\n)\n\ngenes <- data.frame(\n  seq_id = c(\"A\", \"A\", \"B\"), feature_id = c(\"g1\", \"g2\", \"g3\"),\n  start = c(100, 400, 150), end = c(240, 620, 380),\n  strand = c(\"+\", \"-\", \"+\"), label = c(\"g1\", \"g2\", \"g3\"),\n  type = c(\"CDS\", \"tRNA\", \"CDS\")\n)\n\np_basic <- ggchord(seqs, aes(seq_id = seq_id, length = length)) +\n  geom_seq() +\n  geom_gene(aes(seq_id, start, end, strand), data = genes) +\n  coord_collinear()\n\npreview <- view_ggchord(p_basic, width = 180, height = 100, units = \"mm\")\npreview$plot\npreview$measurement",
       "related": [
         "diagnose_ggchord",
         "export_ggchord_layout"
