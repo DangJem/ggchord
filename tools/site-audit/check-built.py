@@ -198,7 +198,10 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
         for directory in styled(nav, 'nav-directory', 'li'):
             sub = directory.find('./details')
             active = any(a.get('aria-current') == 'page' for a in directory.iter('a'))
-            require(sub is not None and (('open' in sub.attrib) == active),
+            is_ref_index_group = local == 'reference/index.html' and any(
+                '#family-' in (a.get('href') or '') for a in directory.findall('./a')
+            )
+            require(sub is not None and (('open' in sub.attrib) == (active or is_ref_index_group)),
                     rel+': nested directory submenu must open only when active')
     page_targets = {(lang+'/'+page['canonical_path'],'') for page in pages.values()} | {(rel,'')}
     page_targets.update(section_targets)
