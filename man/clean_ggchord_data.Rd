@@ -9,7 +9,7 @@ clean_ggchord_data(
   unknown_id = "error",
   out_of_range = "error",
   reversed_interval = "error",
-  invalid_pident = "error",
+  invalid_identity_pct = "error",
   empty_label = "keep",
   replacement_label = "unannotated"
 )
@@ -27,7 +27,7 @@ For links, a descending endpoint pair supplies negative-strand evidence
 when its strand is missing. Conflicting direction declarations raise an
 error. Explicit unknown strands remain unknown.}
 
-\item{invalid_pident}{Whether to report, drop or clear invalid identity values.}
+\item{invalid_identity_pct}{Whether to report, drop or clear invalid identity values.}
 
 \item{empty_label}{Whether to keep, drop or replace empty label values.}
 

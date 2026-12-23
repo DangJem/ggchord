@@ -97,9 +97,7 @@ geom_residue <- function(mapping = NULL, data = NULL, stat = "identity", positio
 #' aligned <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
 #' ggchord(data = alignment_cells(aligned)) + geom_grid(reference = "A") +
 #'   geom_consensus() + layout_grid(line_width = 2) + coord_grid()
-geom_grid <- function(mapping = NULL, data = NULL, representation = "tile_text",
-    overflow = "tile", reference = NULL, stat = "identity", position = "identity", ...,
-    na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
+geom_grid <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity", ..., representation = "tile_text", overflow = "tile", reference = NULL, na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (identical(representation, "tile") && !missing(overflow))
     ggchord_stop("geom_grid(): overflow applies only when text is drawn")

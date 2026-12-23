@@ -87,8 +87,7 @@ layout_grid <- function(order = NULL, columns_per_line = NULL, row_gap = NULL,
 #'   scale_seq_discrete(name = "Column", limits = c(4, 3, 1),
 #'                     breaks = c(4, 1), labels = c("Last", "First"), drop = FALSE,
 #'                     guide = guide_seq_axis(angle = 30)) + coord_grid()
-scale_seq_discrete <- function(name = waiver(), limits = NULL, breaks = waiver(),
-    labels = waiver(), drop = FALSE, guide = guide_seq_axis()) {
+scale_seq_discrete <- function(name = ggplot2::waiver(), limits = NULL, breaks = ggplot2::waiver(), labels = ggplot2::waiver(), drop = FALSE, guide = guide_seq_axis()) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.logical(drop) || length(drop) != 1L || is.na(drop))
     ggchord_stop("scale_seq_discrete(): drop must be TRUE or FALSE")

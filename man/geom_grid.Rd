@@ -7,12 +7,12 @@
 geom_grid(
   mapping = NULL,
   data = NULL,
-  representation = "tile_text",
-  overflow = "tile",
-  reference = NULL,
   stat = "identity",
   position = "identity",
   ...,
+  representation = "tile_text",
+  overflow = "tile",
+  reference = NULL,
   na.rm = FALSE,
   show.legend = FALSE,
   inherit.aes = TRUE,
@@ -27,6 +27,10 @@ Supply a row or column selection from the alignment to draw a subset.
 For per-cell annotations, \code{\link[=alignment_cells]{alignment_cells()}} returns the displayed
 letters with their original columns and source positions.}
 
+\item{stat, position}{Use the identity statistic and position.}
+
+\item{...}{Additional named visual styles.}
+
 \item{representation}{Draw letters and tiles (\code{"tile_text"}), only letters
 (\code{"text"}) or only tiles (\code{"tile"}).}
 
@@ -36,10 +40,6 @@ report an error (\code{"tile"}, \code{"hide"} or \code{"error"}).}
 \item{reference}{Optional alignment row name. Matching nongap letters in other
 rows display as a middle dot. Colours, queries and connections still use
 each observed letter. Leave NULL to display every character.}
-
-\item{stat, position}{Use the identity statistic and position.}
-
-\item{...}{Additional named visual styles.}
 
 \item{na.rm}{Whether to omit missing observations quietly.}
 

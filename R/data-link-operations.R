@@ -429,7 +429,7 @@ bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
 #' Select original link rows
 #' @param data A link table.
 #' @param seq_ids,keep_pairs Source reference or pair selections.
-#' @param min_pident,max_pident,min_length,max_evalue,min_bitscore Numeric filters.
+#' @param min_identity_pct,max_identity_pct,min_length,max_evalue,min_bitscore Numeric filters.
 #' @param min_query_coverage,min_subject_coverage Minimum source coverage.
 #' @param drop_self_links Whether to remove same-reference links.
 #' @param sort_by Column names, optionally prefixing descending columns with "-".
@@ -448,16 +448,16 @@ bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
 #'   identity_pct = c(98, 90), link_id = c("l1", "l2")
 #' )
 #'
-#' strong <- filter_ggchord_links(links, min_pident=95, drop_self_links=TRUE)
+#' strong <- filter_ggchord_links(links, min_identity_pct=95, drop_self_links=TRUE)
 #' ggchord(seqs) + geom_link_ribbon(data=strong)
 #' data_report(strong)
-filter_ggchord_links <- function(data, seq_ids = NULL, min_pident = NULL,
-    max_pident = NULL, min_length = NULL, max_evalue = NULL, min_bitscore = NULL,
+filter_ggchord_links <- function(data, seq_ids = NULL, min_identity_pct = NULL,
+    max_identity_pct = NULL, min_length = NULL, max_evalue = NULL, min_bitscore = NULL,
     min_query_coverage = NULL, min_subject_coverage = NULL, keep_pairs = NULL,
     drop_self_links = FALSE, sort_by = NULL) {
 
-  result <- ggchord_filter_link_rows(data, seq_ids = seq_ids, min_pident = min_pident,
-    max_pident = max_pident, min_length = min_length, max_evalue = max_evalue,
+  result <- ggchord_filter_link_rows(data, seq_ids = seq_ids, min_identity_pct = min_identity_pct,
+    max_identity_pct = max_identity_pct, min_length = min_length, max_evalue = max_evalue,
     min_bitscore = min_bitscore, min_query_coverage = min_query_coverage,
     min_subject_coverage = min_subject_coverage, keep_pairs = keep_pairs,
     drop_self_links = drop_self_links, sort_by = sort_by)
@@ -567,7 +567,7 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
 #' Summarize adjacent compatible link intervals
 #' @param data Interval links.
 #' @param max_gap Maximum gap per endpoint, optionally named q and s.
-#' @param max_pident_difference Optional maximum source identity difference.
+#' @param max_identity_diff_pct Optional maximum source identity difference.
 #' @param group_by Additional grouping columns.
 #' @param extra_columns Keep consistent values or a list of source values.
 #'   Direction columns are structural, not extra columns. If present,
@@ -607,7 +607,7 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
 #' summaries <- merge_ggchord_links(links, max_gap=20, extra_columns="consistent")
 #' ggchord(seqs) + geom_link_ribbon(data=summaries)
 #' data_report(summaries)$lineage
-merge_ggchord_links <- function(data, max_gap = 0, max_pident_difference = NULL,
+merge_ggchord_links <- function(data, max_gap = 0, max_identity_diff_pct = NULL,
     group_by = NULL, extra_columns = "consistent", identity_summary = "none") {
 
   caller <- "merge_ggchord_links()"
@@ -618,10 +618,10 @@ merge_ggchord_links <- function(data, max_gap = 0, max_pident_difference = NULL,
   extra_columns <- ggchord_match_arg(extra_columns, c("consistent", "list"))
   grouping <- ggchord_link_group_columns(data, group_by, caller)
   links <- as_ggchord_link(data)
-  if (!is.null(max_pident_difference) && (!is.numeric(max_pident_difference) ||
-      length(max_pident_difference) != 1L || !is.finite(max_pident_difference) ||
-      max_pident_difference < 0)) ggchord_stop(caller, ": invalid max_pident_difference")
-  fields <- c(if (!is.null(max_pident_difference) || identity_summary == "weighted_mean") "identity_pct",
+  if (!is.null(max_identity_diff_pct) && (!is.numeric(max_identity_diff_pct) ||
+      length(max_identity_diff_pct) != 1L || !is.finite(max_identity_diff_pct) ||
+      max_identity_diff_pct < 0)) ggchord_stop(caller, ": invalid max_identity_diff_pct")
+  fields <- c(if (!is.null(max_identity_diff_pct) || identity_summary == "weighted_mean") "identity_pct",
     if (identity_summary == "weighted_mean") "alignment_length")
   ggchord_require_columns(links, fields, caller)
   ggchord_ribbon_numeric_input(links, fields, caller)
@@ -645,14 +645,14 @@ merge_ggchord_links <- function(data, max_gap = 0, max_pident_difference = NULL,
     starts <- c(TRUE, !(progresses & gaps_ok))
     rows <- rows[ordered]
     # Coordinates compare adjacent records. Identity spans the entire active run.
-    if (!is.null(max_pident_difference)) {
+    if (!is.null(max_identity_diff_pct)) {
       identity_pct <- links$identity_pct[rows]
       low <- high <- identity_pct[1L]
       for (i in seq.int(2L, length(rows))) {
         if (!starts[i]) {
           low <- min(low, identity_pct[i])
           high <- max(high, identity_pct[i])
-          starts[i] <- high - low > max_pident_difference
+          starts[i] <- high - low > max_identity_diff_pct
         }
         if (starts[i]) low <- high <- identity_pct[i]
       }

@@ -819,10 +819,10 @@ ggchord_mapped_scale <- function(plot, layers, aesthetic, roles, preset_roles) {
   types <- if (aesthetic == "fill") c("ribbon", "fusion_ribbon") else c("link", "alignment")
   if (!identical(role, "identity_pct") || !all(kinds %in% types)) return(NULL)
   name <- if (aesthetic %in% names(plot$labels)) waiver() else "Identity (%)"
-  if (aesthetic == "fill") return(choose("identity_pct", scale_fill_pident(name = name)))
+  if (aesthetic == "fill") return(choose("identity_pct", scale_fill_identity_pct(name = name)))
   key_width <- plot$ggchord$theme_explicit$legend.key.width %||%
     plot$ggchord$theme_explicit$legend.key.size %||% unit(5, "mm")
-  choose("link_pident", scale_colour_link_pident(name = name,
+  choose("identity_pct", scale_colour_identity_pct(name = name,
     guide = guide_legend(order = 2, theme = theme(legend.key.width = key_width))))
 }
 

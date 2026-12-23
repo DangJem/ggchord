@@ -5,16 +5,16 @@
 \title{Set annotation layout defaults for a view}
 \usage{
 layout_annotations(
-  scenario = "generic",
+  preset = "default",
   center_radius = NULL,
   center_padding = 2,
   band_gap = 1,
   on_failure = "error",
-  outside = NULL
+  outside_layout = NULL
 )
 }
 \arguments{
-\item{scenario}{Either \code{"generic"} or \code{"plasmid"}.}
+\item{preset}{Either \code{"generic"} or \code{"plasmid"}.}
 
 \item{center_radius}{Optional minimum reserved centre radius in mm.}
 
@@ -25,7 +25,7 @@ layout_annotations(
 \item{on_failure}{Use \code{"error"} for unplaced optional labels, or \code{"warn"}
 to show an incomplete preview with their positions recorded.}
 
-\item{outside}{Circular arrangement for automatically placed exterior labels.
+\item{outside_layout}{Circular arrangement for automatically placed exterior labels.
 \code{"contour"} orders horizontal labels along the circular outline, expanding
 crowded runs into fans. Text clearance from the outline depends on label
 height. Automatic callouts start with a short outward stem, then turn
@@ -53,6 +53,6 @@ p <- ggchord(seqs) +
   geom_feature_label(aes(label = label), layer = "genes",
     label_layout = label_repel(region = "outside")) +
   coord_circular(fit = "labels")
-p + layout_annotations(scenario = "plasmid")
-p + layout_annotations(scenario = "plasmid", outside = "perimeter")
+p + layout_annotations(preset = "circular_inside")
+p + layout_annotations(preset = "circular_inside", outside = "perimeter")
 }

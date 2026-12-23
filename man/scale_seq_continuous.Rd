@@ -5,10 +5,10 @@
 \title{Define the linear scale for sequence positions}
 \usage{
 scale_seq_continuous(
-  name = waiver(),
-  breaks = waiver(),
-  minor_breaks = waiver(),
-  labels = waiver(),
+  name = ggplot2::waiver(),
+  breaks = ggplot2::waiver(),
+  minor_breaks = ggplot2::waiver(),
+  labels = ggplot2::waiver(),
   coordinates = "local",
   guide = guide_seq_axis()
 )

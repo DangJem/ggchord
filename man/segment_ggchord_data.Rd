@@ -4,13 +4,7 @@
 \alias{segment_ggchord_data}
 \title{Crop data and arrange the resulting local references in rows}
 \usage{
-segment_ggchord_data(
-  x,
-  loci,
-  boundary = "trim",
-  orientation = 1,
-  segment_gap = 2
-)
+segment_ggchord_data(x, loci, boundary = "trim", orientation = 1)
 }
 \arguments{
 \item{x}{A data collection with a complete reference.}
@@ -22,8 +16,6 @@ segment_ggchord_data(
 \item{orientation}{Display orientation (1 or -1) for the local references.
 Name values by the resulting locus identifiers, or give one in each
 local reference's order. Unspecified loci have orientation 1.}
-
-\item{segment_gap}{Physical gap between segments in the same row.}
 }
 \value{
 A list with local data, a sequence layout, and the crop report.

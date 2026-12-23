@@ -198,7 +198,7 @@ ggchord_uses_inherited_line_xy <- function(layer, mapping) {
   p <- layer$ggchord_params
   if (!isTRUE(layer$inherit.aes) || !identical(p$track_kind, "line") ||
       !is.null(p$native_geom) || isTRUE(p$closed)) return(FALSE)
-  local <- ggchord_track_mapping_aliases(layer$ggchord_input_mapping)
+  local <- layer$ggchord_input_mapping
   any(!intersect(c("x", "y"), names(mapping)) %in% names(local))
 }
 

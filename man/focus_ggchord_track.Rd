@@ -4,7 +4,7 @@
 \alias{focus_ggchord_track}
 \title{Crop a quantitative track to explicit windows}
 \usage{
-focus_ggchord_track(data, sequences, loci, type = "point", boundary = "trim")
+focus_ggchord_track(data, sequences, loci, kind = "point", boundary = "trim")
 }
 \arguments{
 \item{data}{Track data frame.}
@@ -13,7 +13,7 @@ focus_ggchord_track(data, sequences, loci, type = "point", boundary = "trim")
 
 \item{loci}{Window table with seq_id, start, end and distinct locus_id.}
 
-\item{type}{\code{"point"} uses pos. \code{"interval"} uses start and end.}
+\item{kind}{\code{"point"} uses pos. \code{"interval"} uses start and end.}
 
 \item{boundary}{\code{"trim"} intersects intervals with the window, and
 \code{"drop"} keeps whole observations only.}

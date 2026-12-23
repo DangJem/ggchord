@@ -8,7 +8,7 @@ scales_ggchord(roles = "auto")
 }
 \arguments{
 \item{roles}{\code{"auto"} or a vector of roles selected from \code{"sequence"},
-\code{"strand"}, \code{"feature_type"}, \code{"identity_pct"}, \code{"link_pident"} and \code{"signal"}.}
+\code{"strand"}, \code{"feature_type"}, \code{"identity_pct"} and \code{"signal"}.}
 }
 \value{
 A palette declaration to add to a ggchord plot.

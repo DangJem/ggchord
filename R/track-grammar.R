@@ -250,7 +250,7 @@ geom_track <- function(mapping = NULL, data = NULL, stat = NULL, position = NULL
     if (geom == "bar") "x" else c("x", "y")
   mapping <- ggchord_local_mapping(mapping, slots, "geom_track()", axes = TRUE) %||% aes()
   ggchord_fixed_conflict(mapping, fixed, "geom_track()")
-  mapping <- ggchord_track_mapping_aliases(mapping)
+  ggchord_validate_track_mapping(mapping)
   mapping[fixed] <- NULL
   dots$na.rm <- na.rm
   if (!is.numeric(baseline) || length(baseline) != 1L || !is.finite(baseline)) ggchord_stop("Track baseline must be finite")
@@ -724,12 +724,9 @@ geom_track_interval <- function(mapping = NULL, data = NULL, stat = "identity",
     inherit.aes = inherit.aes, id = id)
 }
 
-ggchord_track_mapping_aliases <- function(mapping) {
-  aliases <- c(pos = "x", track_value = "y", track_fill = "fill", track_colour = "colour")
-  for (key in intersect(names(aliases), names(mapping))) {
-    target <- aliases[[key]]
-    if (target %in% names(mapping)) ggchord_stop("geom_track(): use only one of ", key, " and ", target)
-    names(mapping)[names(mapping) == key] <- target
-  }
-  mapping
+ggchord_validate_track_mapping <- function(mapping) {
+  aliases <- intersect(names(mapping), c("pos", "track_value", "track_fill", "track_colour"))
+  if (length(aliases))
+    ggchord_stop("Track mappings use x, y, fill and colour; unsupported role ", aliases[1L])
+  invisible(NULL)
 }

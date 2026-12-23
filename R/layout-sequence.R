@@ -508,23 +508,8 @@ ggchord_layout_sequence_step <- function(
     }
   }
 
-  gene_track_radius <- function(gene, sid, strand, angle) {
-    signed_outward <- if (".normal_offset" %in% names(gene)) {
-      as.numeric(gene[[".normal_offset"]])
-    } else 0
-    if (!is.finite(signed_outward) || signed_outward == 0) {
-      return(unname(seqRadius[sid]))
-    }
-    ref <- seq_refs[[sid]]
-    base <- map_to_curve(angle, seqRadius[sid], ref)
-    plus <- map_to_curve(angle, seqRadius[sid] + 1e-5, ref)
-    left_normal <- plus - base
-    # Convert the stable signed-outward Position contract to the curve
-    # mapper's left-normal radius convention at this exact genomic location.
-    # This remains valid for signed and non-unit sequence curvature.
-    radius_sign <- if (sum(left_normal * base) >= 0) 1 else -1
-    unname(seqRadius[sid]) + radius_sign * signed_outward
-  }
+  gene_track_radius <- function(gene, sid, strand, angle)
+    ggchord_arc_feature_radius(gene, sid, strand, angle, seqRadius, seq_refs)
 
   # ====================================================================
   # Step 4: generate sequence arcs (outer layer)
@@ -660,4 +645,22 @@ suggest_sequence_layout <- function(sequences, links, order = NULL, reference = 
     ifelse(is.na(unresolved$confidence), "missing_direction", "insufficient_support"))
   list(layout = list(order = order, orientation = orientation[order]),
     evidence = evidence, diagnostics = unresolved)
+}
+
+ggchord_arc_feature_radius <- function(gene, sid, strand, angle, seqRadius, seq_refs) {
+  signed_outward <- if (".normal_offset" %in% names(gene)) {
+    as.numeric(gene[[".normal_offset"]])
+  } else 0
+  if (!is.finite(signed_outward) || signed_outward == 0) {
+    return(unname(seqRadius[sid]))
+  }
+  ref <- seq_refs[[sid]]
+  base <- map_to_curve(angle, seqRadius[sid], ref)
+  plus <- map_to_curve(angle, seqRadius[sid] + 1e-5, ref)
+  left_normal <- plus - base
+  # Convert the stable signed-outward Position contract to the curve
+  # mapper's left-normal radius convention at this exact genomic location.
+  # This remains valid for signed and non-unit sequence curvature.
+  radius_sign <- if (sum(left_normal * base) >= 0) 1 else -1
+  unname(seqRadius[sid]) + radius_sign * signed_outward
 }

@@ -123,22 +123,11 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     ggchord_check_interval_unit(raw, ggchord_sequence_unit(sequences), caller)
   mapping <- p$native_mapping
   fixed <- p$fixed_aesthetics
-  if (is.null(fixed)) {
-    # Layers saved before fixed styles were recorded still have their original
-    # public mapping and named parameters.
-    mapping <- ggchord_track_mapping_aliases(mapping)
-    if (length(p$native_params)) {
-      geom <- ggplot2::layer(geom = p$native_geom, stat = "identity", position = "identity")$geom
-      names(p$native_params) <- ggplot2::standardise_aes_names(names(p$native_params))
-      fixed <- intersect(names(p$native_params), geom$aesthetics())
-      mapping[intersect(names(mapping), fixed)] <- NULL
-    }
-  }
+  fixed <- fixed %||% character()
   if (isTRUE(p$native_inherit)) {
     inherited <- plot$mapping
-    ignored <- setdiff(ggchord_source_roles, c("seq_id", if (coverage) c("start", "end") else "pos"))
+    ignored <- setdiff(ggchord_source_roles, c("seq_id", if (coverage) c("start", "end") else character()))
     inherited[intersect(names(inherited), ignored)] <- NULL
-    inherited <- ggchord_track_mapping_aliases(inherited)
     if (isTRUE(p$interval) && any(c("y", "ymin", "ymax") %in% names(inherited))) {
       warning("geom_track_interval(): ignored inherited y aesthetics", call. = FALSE)
       inherited[intersect(c("y", "ymin", "ymax"), names(inherited))] <- NULL

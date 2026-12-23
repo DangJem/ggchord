@@ -5,10 +5,10 @@
 \title{Map ordered residue columns to grid cells}
 \usage{
 scale_seq_discrete(
-  name = waiver(),
+  name = ggplot2::waiver(),
   limits = NULL,
-  breaks = waiver(),
-  labels = waiver(),
+  breaks = ggplot2::waiver(),
+  labels = ggplot2::waiver(),
   drop = FALSE,
   guide = guide_seq_axis()
 )

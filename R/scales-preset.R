@@ -5,7 +5,7 @@
 #' the preset a second time replaces the previous declaration.
 #'
 #' @param roles `"auto"` or a vector of roles selected from `"sequence"`,
-#'   `"strand"`, `"feature_type"`, `"identity_pct"`, `"link_pident"` and `"signal"`.
+#'   `"strand"`, `"feature_type"`, `"identity_pct"` and `"signal"`.
 #' @return A palette declaration to add to a ggchord plot.
 #' @export
 #' @examples
@@ -16,7 +16,7 @@
 scales_ggchord <- function(roles = "auto") {
 
   ggchord_id_vector(roles, "roles")
-  known <- c("sequence", "strand", "feature_type", "identity_pct", "link_pident", "signal")
+  known <- c("sequence", "strand", "feature_type", "identity_pct", "signal")
   if (!identical(roles, "auto") && any(!roles %in% known))
     ggchord_stop("scales_ggchord(): roles must be 'auto' or chosen from ", paste(known, collapse = ", "))
   structure(list(roles = roles), class = "ggchord_palette_preset")
@@ -41,16 +41,16 @@ pal_strand <- function() {
 #' Traditional continuous palettes
 #' @return Colour vectors for ribbons, point links and quantitative signals.
 #' @export
-pal_pident <- function() {
+pal_identity_pct_binned <- function() {
   c("#440154", "#482878", "#3E4A89", "#31688E", "#26828E",
     "#1F9E89", "#35B779", "#6DCD59", "#B4DE2C", "#FDE725")
 }
 
-#' @rdname pal_pident
+#' @rdname pal_identity_pct_binned
 #' @export
-pal_link_pident <- function() c("#34457E", "#2FA96B")
+pal_identity_pct_continuous <- function() c("#34457E", "#2FA96B")
 
-#' @rdname pal_pident
+#' @rdname pal_identity_pct_binned
 #' @export
 pal_signal <- function() c("#31507D", "#65B4A8", "#F0D56A")
 
@@ -71,14 +71,15 @@ scale_fill_ggchord <- function(..., aesthetics = "fill") {
 
 #' @rdname scale_colour_ggchord
 #' @export
-scale_fill_plasmid <- function(...) scale_fill_feature_type(...)
+scale_fill_plasmid <- function(name = ggplot2::waiver(), ..., aesthetics = "fill") {
+  scale_fill_feature_type(name, ..., aesthetics = aesthetics)
+}
 
 #' @rdname scale_colour_ggchord
 #' @export
-scale_colour_link_pident <- function(...) {
-  defaults <- list(name = "Identity (%)", colours = pal_link_pident(),
-    limits = c(0, 100), breaks = c(0, 50, 80, 90, 95, 100))
-  do.call(ggplot2::scale_colour_gradientn, utils::modifyList(defaults, list(...), keep.null = TRUE))
+scale_colour_identity_pct <- function(name = "Identity (%)", ..., limits = c(0, 100),
+    breaks = c(0, 50, 80, 90, 95, 100), guide = ggplot2::waiver(), binned = FALSE) {
+  ggchord_identity_scale("colour", name, limits, breaks, guide, binned, ...)
 }
 
 #' @rdname scale_colour_ggchord

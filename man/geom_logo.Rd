@@ -7,9 +7,9 @@
 geom_logo(
   mapping = NULL,
   data = NULL,
+  ...,
   method = "probability",
   correction = FALSE,
-  ...,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = FALSE,
@@ -22,13 +22,13 @@ geom_logo(
 \item{data}{An alignment cell table, a frequency table, or a data function. The
 default derives frequencies from the full registered alignment, before any display selection.}
 
+\item{...}{Fixed visual parameters such as fill and alpha.}
+
 \item{method}{Stack glyphs by \code{"probability"}, \code{"count"} or information
 in \code{"bits"}, using a uniform background over the standard alphabet.}
 
 \item{correction}{For bits, subtract the small-sample term
 \code{(K - 1) / (2 * log(2) * n_canonical)} before flooring at zero.}
-
-\item{...}{Fixed visual parameters such as fill and alpha.}
 
 \item{na.rm}{Whether to omit missing observations quietly.}
 

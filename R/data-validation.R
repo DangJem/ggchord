@@ -224,8 +224,8 @@ ggchord_data_validate_table <- function(data, role, references, enabled, add) {
   link <- role %in% c("point_link", "interval_link")
   if (enabled("coordinates") && link && "identity_pct" %in% names(data)) {
     values <- data$identity_pct
-    if (!is.numeric(values)) add("invalid_pident", "identity_pct must be numeric", column = "identity_pct")
-    else add("invalid_pident", "identity_pct must be a percentage in [0, 100]",
+    if (!is.numeric(values)) add("invalid_identity_pct", "identity_pct must be numeric", column = "identity_pct")
+    else add("invalid_identity_pct", "identity_pct must be a percentage in [0, 100]",
       which(!is.na(values) & (!is.finite(values) | values < 0 | values > 100)), "identity_pct")
   }
   if (enabled("coordinates") && link && "alignment_length" %in% names(data)) {

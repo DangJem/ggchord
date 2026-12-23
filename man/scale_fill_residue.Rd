@@ -6,7 +6,7 @@
 \usage{
 scale_fill_residue(
   alphabet = "DNA",
-  name = waiver(),
+  name = ggplot2::waiver(),
   values = NULL,
   na.value = "#B8C1C5",
   guide = "legend",

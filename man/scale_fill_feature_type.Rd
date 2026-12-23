@@ -2,9 +2,12 @@
 % Please edit documentation in R/scale-genomic-colours.R
 \name{scale_fill_feature_type}
 \alias{scale_fill_feature_type}
+\alias{scale_colour_feature_type}
 \title{Colour genomic feature types}
 \usage{
-scale_fill_feature_type(name = waiver(), ..., aesthetics = "fill")
+scale_fill_feature_type(name = ggplot2::waiver(), ..., aesthetics = "fill")
+
+scale_colour_feature_type(name = ggplot2::waiver(), ..., aesthetics = "colour")
 }
 \arguments{
 \item{name}{Legend title.}

@@ -294,7 +294,6 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
 #' @param orientation Display orientation (1 or -1) for the local references.
 #'   Name values by the resulting locus identifiers, or give one in each
 #'   local reference's order. Unspecified loci have orientation 1.
-#' @param segment_gap Physical gap between segments in the same row.
 #' @return A list with local data, a sequence layout, and the crop report.
 #' @export
 #' @examples
@@ -316,8 +315,7 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
 #' seg <- segment_ggchord_data(bundle, loci)
 #' ggchord(seg$data$sequences) + geom_gene(data=seg$data$features$genes) +
 #'   seg$layout + coord_collinear()
-segment_ggchord_data <- function(x, loci, boundary = "trim",
-                                  orientation = 1, segment_gap = 2) {
+segment_ggchord_data <- function(x, loci, boundary = "trim", orientation = 1) {
 
   data <- focus_ggchord_data(x, loci, boundary = boundary)
   sequences <- data$sequences
@@ -325,6 +323,6 @@ segment_ggchord_data <- function(x, loci, boundary = "trim",
   windows <- data.frame(seq_id = sequences$seq_id, instance_id = sequences$seq_id,
     start = 1, end = sequences$length, row_id = row_id)
   layout <- layout_sequences(order = sequences$seq_id, orientation = orientation, windows = windows)
-  if (anyDuplicated(row_id)) layout$segment_gap <- segment_gap
+
   list(data = data, layout = layout, report = list(focus = data_report(data), windows = windows))
 }

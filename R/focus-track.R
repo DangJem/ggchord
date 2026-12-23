@@ -14,7 +14,7 @@
 #' @param data Track data frame.
 #' @param sequences Complete reference dictionary.
 #' @param loci Window table with seq_id, start, end and distinct locus_id.
-#' @param type `"point"` uses pos. `"interval"` uses start and end.
+#' @param kind `"point"` uses pos. `"interval"` uses start and end.
 #' @param boundary `"trim"` intersects intervals with the window, and
 #'   `"drop"` keeps whole observations only.
 #' @return A focused track table with source positions and a data report.
@@ -31,15 +31,15 @@
 #' loci <- data.frame(seq_id="A", start=50, end=500, locus_id="A_local")
 #' local_signal <- focus_ggchord_track(signal, seqs, loci, type="point")
 #' data_report(local_signal)$lineage
-focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary = "trim") {
+focus_ggchord_track <- function(data, sequences, loci, kind = "point", boundary = "trim") {
 
   seq_data <- sequences
-  type <- ggchord_match_arg(type, c("point", "interval"))
+  kind <- ggchord_match_arg(kind, c("point", "interval"))
   boundary <- ggchord_match_arg(boundary, c("trim", "drop"))
   caller <- "focus_ggchord_track()"
   seq_data <- as_ggchord_seq(seq_data)
   if (!is.data.frame(data)) ggchord_stop(caller, ": data must be a data.frame")
-  coords <- if (type == "point") "pos" else c("start", "end")
+  coords <- if (kind == "point") "pos" else c("start", "end")
   ggchord_require_columns(data, c("seq_id", coords), caller)
   ids <- ggchord_conversion_ids(data$seq_id, caller)
   ggchord_conversion_coordinates(data, coords, caller)
@@ -47,17 +47,17 @@ focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary 
   if (anyNA(at) || any(vapply(coords, function(name) any(data[[name]] > seq_data$length[at]), logical(1))))
     ggchord_stop(caller, ": coordinates must lie within known sequence lengths")
   ggchord_check_declared_unit(data[["seq_unit"]], seq_data$seq_unit[at], caller)
-  if (type == "interval" && any(data$start > data$end)) ggchord_stop(caller,
+  if (kind == "interval" && any(data$start > data$end)) ggchord_stop(caller,
     ": split origin-crossing intervals explicitly before linear window selection")
   windows <- ggchord_explicit_focus_loci(seq_data, loci, 0, caller)
   source <- ggchord_focus_source(seq_data)
-  start <- if (type == "point") data$pos else data$start
-  end <- if (type == "point") start else data$end
+  start <- if (kind == "point") data$pos else data$start
+  end <- if (kind == "point") start else data$end
   hits <- ggchord_track_window_hits(at, start, end, match(windows$.source_seq_id, seq_data$seq_id),
     windows$.focus_start, windows$.focus_end, boundary)
   lineage <- hits$input
   projected <- NULL
-  if (type == "interval" && "segments" %in% names(data)) {
+  if (kind == "interval" && "segments" %in% names(data)) {
     parts <- data[["segments"]]
     if (!is.list(parts) || !is.null(dim(parts)))
       ggchord_stop(caller, ": segments must be a list of interval tables")
@@ -103,7 +103,7 @@ focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary 
     out$.source_seq_id <- ggchord_track_source_values(out[[".source_seq_id"]], source$seq_id[at[lineage]])
     out$.source_row <- ggchord_track_source_values(out[[".source_row"]], lineage)
     out$.source_origin <- origin + lo - 1
-    if (type == "point") {
+    if (kind == "point") {
       out$.source_pos <- ggchord_track_source_values(out[[".source_pos"]], a + origin - 1)
       out$pos <- a - lo + 1
     } else {
@@ -117,11 +117,11 @@ focus_ggchord_track <- function(data, sequences, loci, type = "point", boundary 
     }
   }
   rownames(out) <- NULL
-  attr(out, "ggchord_track_focus") <- list(type = type, input_rows = nrow(data),
+  attr(out, "ggchord_track_focus") <- list(kind = kind, input_rows = nrow(data),
     output_input_rows = lineage, omitted_rows = setdiff(seq_len(nrow(data)), lineage),
     windows = windows, source_focus = attr(data, "ggchord_track_focus"))
   out$source_seq_id <- out[[".source_seq_id"]] %||% character()
-  if (type == "point") out$source_position <- out[[".source_pos"]] %||% numeric()
+  if (kind == "point") out$source_position <- out[[".source_pos"]] %||% numeric()
   else {
     out$source_start <- out[[".source_start"]] %||% numeric()
     out$source_end <- out[[".source_end"]] %||% numeric()

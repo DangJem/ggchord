@@ -24,7 +24,7 @@
 #' ggchord(seq_data_example) +
 #'   geom_seq(aes(colour = seq_id)) +
 #'   geom_gene(aes(fill = seq_id), data = gene_data_example)
-scale_colour_sequence <- function(name = waiver(), ..., aesthetics = "colour") {
+scale_colour_sequence <- function(name = ggplot2::waiver(), ..., aesthetics = "colour") {
 
   scale <- discrete_scale(aesthetics, palette = pal_ggchord, name = name, ...)
   scale$ggchord_palette <- "sequence"
@@ -42,7 +42,7 @@ scale_colour_sequence <- function(name = waiver(), ..., aesthetics = "colour") {
 #' ggchord(seq_data_example) +
 #'   geom_gene(aes(fill = strand), data = gene_data_example) +
 #'   scale_fill_strand(name = "Strand")
-scale_fill_strand <- function(name = waiver(), ..., aesthetics = "fill") {
+scale_fill_strand <- function(name = ggplot2::waiver(), ..., aesthetics = "fill") {
 
   scale_fill_manual(name = name, values = pal_strand(), aesthetics = aesthetics, ...)
 }
@@ -64,7 +64,7 @@ scale_fill_strand <- function(name = waiver(), ..., aesthetics = "fill") {
 #' ggchord(seq_data_example) +
 #'   geom_gene(aes(fill = type), data = features) +
 #'   scale_fill_feature_type()
-scale_fill_feature_type <- function(name = waiver(), ..., aesthetics = "fill") {
+scale_fill_feature_type <- function(name = ggplot2::waiver(), ..., aesthetics = "fill") {
 
   scale <- discrete_scale(aesthetics, palette = ggchord_feature_type_palette,
     name = name, ...)
@@ -115,23 +115,49 @@ pal_feature_type <- function(types) {
 #' @param ... Additional arguments for [ggplot2::scale_fill_stepsn()].
 #' @param limits Numeric limits of the percentage domain.
 #' @param breaks Numeric boundaries of the identity intervals.
+#' @param binned Whether to use discrete colour intervals.
 #' @param guide A fill guide. The default uses a proportional stepped colour bar.
 #' @inherit scale_colour_sequence return
 #' @export
 #' @examples
 #' ggchord(seq_data_example) +
 #'   geom_link_ribbon(aes(fill = identity_pct), data = ribbon_data_example) +
-#'   scale_fill_pident()
-scale_fill_pident <- function(name = "Identity (%)", ..., limits = c(0, 100),
-    breaks = c(0, 50, 80, 90, 95, 100), guide = waiver()) {
+#'   scale_fill_identity_pct()
+scale_fill_identity_pct <- function(name = "Identity (%)", ..., limits = c(0, 100),
+    breaks = c(0, 50, 80, 90, 95, 100), guide = ggplot2::waiver(), binned = TRUE) {
+  ggchord_identity_scale("fill", name, limits, breaks, guide, binned, ...)
+}
 
+ggchord_identity_scale <- function(aesthetic, name, limits, breaks, guide, binned, ...) {
+  if (!is.logical(binned) || length(binned) != 1L || is.na(binned))
+    ggchord_stop("binned must be TRUE or FALSE")
   automatic <- is_waiver(guide)
-  if (automatic) guide <- ggchord_identity_guide(aesthetic = "fill")
-  scale <- ggplot2::scale_fill_stepsn(name = name,
-    colours = pal_pident(),
-    limits = limits, breaks = breaks, guide = guide, ...)
-  if (automatic) scale$ggchord_palette <- "identity_pct"
+  if (automatic) guide <- if (binned) ggchord_identity_guide(aesthetic = aesthetic) else "colourbar"
+  fn <- if (binned) {
+    if (aesthetic == "fill") ggplot2::scale_fill_stepsn else ggplot2::scale_colour_stepsn
+  } else if (aesthetic == "fill") ggplot2::scale_fill_gradientn else ggplot2::scale_colour_gradientn
+  scale <- fn(name = name, colours = if (binned) pal_identity_pct_binned() else
+    pal_identity_pct_continuous(), limits = limits, breaks = breaks, guide = guide, ...)
+  if (automatic && binned) scale$ggchord_palette <- "identity_pct"
   scale
+}
+
+#' @rdname scale_colour_sequence
+#' @export
+scale_fill_sequence <- function(name = ggplot2::waiver(), ..., aesthetics = "fill") {
+  scale_colour_sequence(name, ..., aesthetics = aesthetics)
+}
+
+#' @rdname scale_fill_strand
+#' @export
+scale_colour_strand <- function(name = ggplot2::waiver(), ..., aesthetics = "colour") {
+  scale_fill_strand(name, ..., aesthetics = aesthetics)
+}
+
+#' @rdname scale_fill_feature_type
+#' @export
+scale_colour_feature_type <- function(name = ggplot2::waiver(), ..., aesthetics = "colour") {
+  scale_fill_feature_type(name, ..., aesthetics = aesthetics)
 }
 
 # Resolve reference order and legend dimensions once the plot exists.
@@ -153,7 +179,7 @@ ggchord_prepare_domain_scale <- function(scale, plot, guide_overrides = NULL) {
     # Guides$setup uses an explicit plot guide before the scale's guide.
     # Avoid measuring an automatic guide that will never be drawn.
     supplied <- vapply(copy$aesthetics, function(aes) !is.null(guide_overrides[[aes]]), logical(1))
-    if (!all(supplied)) copy$guide <- ggchord_identity_guide(plot, "fill")
+    if (!all(supplied)) copy$guide <- ggchord_identity_guide(plot, copy$aesthetics[1L])
   }
   copy
 }

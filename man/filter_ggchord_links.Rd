@@ -7,8 +7,8 @@
 filter_ggchord_links(
   data,
   seq_ids = NULL,
-  min_pident = NULL,
-  max_pident = NULL,
+  min_identity_pct = NULL,
+  max_identity_pct = NULL,
   min_length = NULL,
   max_evalue = NULL,
   min_bitscore = NULL,
@@ -24,7 +24,7 @@ filter_ggchord_links(
 
 \item{seq_ids, keep_pairs}{Source reference or pair selections.}
 
-\item{min_pident, max_pident, min_length, max_evalue, min_bitscore}{Numeric filters.}
+\item{min_identity_pct, max_identity_pct, min_length, max_evalue, min_bitscore}{Numeric filters.}
 
 \item{min_query_coverage, min_subject_coverage}{Minimum source coverage.}
 
@@ -51,7 +51,7 @@ links <- data.frame(
   identity_pct = c(98, 90), link_id = c("l1", "l2")
 )
 
-strong <- filter_ggchord_links(links, min_pident=95, drop_self_links=TRUE)
+strong <- filter_ggchord_links(links, min_identity_pct=95, drop_self_links=TRUE)
 ggchord(seqs) + geom_link_ribbon(data=strong)
 data_report(strong)
 }

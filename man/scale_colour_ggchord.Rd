@@ -4,7 +4,7 @@
 \alias{scale_colour_ggchord}
 \alias{scale_fill_ggchord}
 \alias{scale_fill_plasmid}
-\alias{scale_colour_link_pident}
+\alias{scale_colour_identity_pct}
 \alias{scale_fill_signal}
 \alias{scale_colour_signal}
 \title{Apply a traditional ggchord palette with a native scale}
@@ -13,9 +13,16 @@ scale_colour_ggchord(..., aesthetics = "colour")
 
 scale_fill_ggchord(..., aesthetics = "fill")
 
-scale_fill_plasmid(...)
+scale_fill_plasmid(name = ggplot2::waiver(), ..., aesthetics = "fill")
 
-scale_colour_link_pident(...)
+scale_colour_identity_pct(
+  name = "Identity (\%)",
+  ...,
+  limits = c(0, 100),
+  breaks = c(0, 50, 80, 90, 95, 100),
+  guide = ggplot2::waiver(),
+  binned = FALSE
+)
 
 scale_fill_signal(...)
 

@@ -48,8 +48,8 @@ ggchord_link_coverage_rejections <- function(start, end, reference, minimum) {
 ggchord_filter_link_rows <- function(
     ribbon_data,
     seq_ids = NULL,
-    min_pident = NULL,
-    max_pident = NULL,
+    min_identity_pct = NULL,
+    max_identity_pct = NULL,
     min_length = NULL,
     max_evalue = NULL,
     min_bitscore = NULL,
@@ -68,7 +68,7 @@ ggchord_filter_link_rows <- function(
     ggchord_stop("filter_ggchord_links(): ribbon_data is missing required column(s): ",
          paste(missing, collapse = ", "), call. = FALSE)
   }
-  thresholds <- list(min_pident = min_pident, max_pident = max_pident,
+  thresholds <- list(min_identity_pct = min_identity_pct, max_identity_pct = max_identity_pct,
     min_length = min_length, max_evalue = max_evalue, min_bitscore = min_bitscore,
     min_query_coverage = min_query_coverage, min_subject_coverage = min_subject_coverage)
   for (name in names(thresholds)) {
@@ -99,15 +99,15 @@ ggchord_filter_link_rows <- function(
                      ribbon_data$seq_id2 %in% seq_ids))
     if (length(idx) > 0) mark_reason(idx, "seq_ids")
   }
-  if (!is.null(min_pident)) {
-    require_col("identity_pct", "min_pident")
-    idx <- which(is.na(ribbon_data$identity_pct) | ribbon_data$identity_pct < min_pident)
-    if (length(idx) > 0) mark_reason(idx, "min_pident")
+  if (!is.null(min_identity_pct)) {
+    require_col("identity_pct", "min_identity_pct")
+    idx <- which(is.na(ribbon_data$identity_pct) | ribbon_data$identity_pct < min_identity_pct)
+    if (length(idx) > 0) mark_reason(idx, "min_identity_pct")
   }
-  if (!is.null(max_pident)) {
-    require_col("identity_pct", "max_pident")
-    idx <- which(is.na(ribbon_data$identity_pct) | ribbon_data$identity_pct > max_pident)
-    if (length(idx) > 0) mark_reason(idx, "max_pident")
+  if (!is.null(max_identity_pct)) {
+    require_col("identity_pct", "max_identity_pct")
+    idx <- which(is.na(ribbon_data$identity_pct) | ribbon_data$identity_pct > max_identity_pct)
+    if (length(idx) > 0) mark_reason(idx, "max_identity_pct")
   }
   if (!is.null(min_length)) {
     require_col("alignment_length", "min_length")

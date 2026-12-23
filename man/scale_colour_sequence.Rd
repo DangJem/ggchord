@@ -2,9 +2,12 @@
 % Please edit documentation in R/scale-genomic-colours.R
 \name{scale_colour_sequence}
 \alias{scale_colour_sequence}
+\alias{scale_fill_sequence}
 \title{Colour sequence identifiers}
 \usage{
-scale_colour_sequence(name = waiver(), ..., aesthetics = "colour")
+scale_colour_sequence(name = ggplot2::waiver(), ..., aesthetics = "colour")
+
+scale_fill_sequence(name = ggplot2::waiver(), ..., aesthetics = "fill")
 }
 \arguments{
 \item{name}{Legend title.}

@@ -5,13 +5,13 @@
 #' features and genes inside it. Label defaults depend on the anchor's role
 #' and body region. Explicit positions and label layouts take precedence.
 #'
-#' @param scenario Either `"generic"` or `"plasmid"`.
+#' @param preset Either `"generic"` or `"plasmid"`.
 #' @param center_radius Optional minimum reserved centre radius in mm.
 #' @param center_padding Padding in mm surrounding required centre content.
 #' @param band_gap Minimum gap in mm between independent annotation bands.
 #' @param on_failure Use `"error"` for unplaced optional labels, or `"warn"`
 #'   to show an incomplete preview with their positions recorded.
-#' @param outside Circular arrangement for automatically placed exterior labels.
+#' @param outside_layout Circular arrangement for automatically placed exterior labels.
 #'   `"contour"` orders horizontal labels along the circular outline, expanding
 #'   crowded runs into fans. Text clearance from the outline depends on label
 #'   height. Automatic callouts start with a short outward stem, then turn
@@ -30,13 +30,14 @@
 #'   geom_feature_label(aes(label = label), layer = "genes",
 #'     label_layout = label_repel(region = "outside")) +
 #'   coord_circular(fit = "labels")
-#' p + layout_annotations(scenario = "plasmid")
-#' p + layout_annotations(scenario = "plasmid", outside = "perimeter")
+#' p + layout_annotations(preset = "circular_inside")
+#' p + layout_annotations(preset = "circular_inside", outside = "perimeter")
 #' @export
-layout_annotations <- function(scenario = "generic", center_radius = NULL,
-    center_padding = 2, band_gap = 1, on_failure = "error", outside = NULL) {
+layout_annotations <- function(preset = "default", center_radius = NULL, center_padding = 2, band_gap = 1, on_failure = "error", outside_layout = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
-  scenario <- ggchord_match_arg(scenario, c("generic", "plasmid"))
+  preset <- ggchord_match_choice(preset, c("default", "circular_inside"), "preset")
+  scenario <- if (preset == "circular_inside") "plasmid" else "generic"
+  outside <- outside_layout
   on_failure <- ggchord_match_arg(on_failure, c("error", "warn"))
   if (is.null(outside)) outside <- if (scenario == "plasmid") "contour" else "perimeter"
   outside <- ggchord_match_arg(outside, c("contour", "perimeter"))

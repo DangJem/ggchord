@@ -7,7 +7,7 @@
 merge_ggchord_links(
   data,
   max_gap = 0,
-  max_pident_difference = NULL,
+  max_identity_diff_pct = NULL,
   group_by = NULL,
   extra_columns = "consistent",
   identity_summary = "none"
@@ -18,7 +18,7 @@ merge_ggchord_links(
 
 \item{max_gap}{Maximum gap per endpoint, optionally named q and s.}
 
-\item{max_pident_difference}{Optional maximum source identity difference.}
+\item{max_identity_diff_pct}{Optional maximum source identity difference.}
 
 \item{group_by}{Additional grouping columns.}
 

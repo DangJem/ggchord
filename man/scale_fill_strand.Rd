@@ -2,9 +2,12 @@
 % Please edit documentation in R/scale-genomic-colours.R
 \name{scale_fill_strand}
 \alias{scale_fill_strand}
+\alias{scale_colour_strand}
 \title{Colour features by biological strand}
 \usage{
-scale_fill_strand(name = waiver(), ..., aesthetics = "fill")
+scale_fill_strand(name = ggplot2::waiver(), ..., aesthetics = "fill")
+
+scale_colour_strand(name = ggplot2::waiver(), ..., aesthetics = "colour")
 }
 \arguments{
 \item{name}{Legend title.}

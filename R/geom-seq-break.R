@@ -4,7 +4,7 @@
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Optional reference table or function selecting from the registered reference.
-#' @param mark Symbol used at a display discontinuity.
+#' @param shape Symbol used at a display discontinuity.
 #' @param size Positive physical size in millimetres, or an absolute grid unit.
 #'   Use one size, a vector in display order, or sizes named by reference or
 #'   display instance. An instance overrides its source. Unspecified copies
@@ -33,14 +33,12 @@
 #' ggchord(one_seq) +
 #'   layout_sequences(windows = display_windows, segment_gap = 3) +
 #'   geom_seq() +
-#'   geom_seq_break(mark = "double_slash", size = c(A = 2, A_right = 4)) +
+#'   geom_seq_break(shape = "double_slash", size = c(A = 2, A_right = 4)) +
 #'   coord_collinear()
-geom_seq_break <- function(mapping = NULL, data = NULL, mark = "slash", size = 2,
-    position = "identity", ..., na.rm = FALSE, show.legend = NA,
-    inherit.aes = TRUE, id = auto_id()) {
+geom_seq_break <- function(mapping = NULL, data = NULL, position = "identity", ..., shape = "slash", size = 2, na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  mark <- ggchord_match_arg(mark, c("slash", "double_slash", "zigzag"))
+  mark <- ggchord_match_arg(ggchord_parse_feature_shape(shape)$name, c("slash", "double_slash", "zigzag"))
   size <- ggchord_physical_mm(size, "geom_seq_break(size)", nonnegative = TRUE)
   flat_size <- unlist(size, use.names = FALSE)
   if (!length(flat_size) || any(flat_size <= 0))

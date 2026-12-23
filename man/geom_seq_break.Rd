@@ -7,10 +7,10 @@
 geom_seq_break(
   mapping = NULL,
   data = NULL,
-  mark = "slash",
-  size = 2,
   position = "identity",
   ...,
+  shape = "slash",
+  size = 2,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -22,17 +22,17 @@ geom_seq_break(
 
 \item{data}{Optional reference table or function selecting from the registered reference.}
 
-\item{mark}{Symbol used at a display discontinuity.}
+\item{position}{The identity Position or \code{\link[=position_offset]{position_offset()}} to
+move the mark along the local normal.}
+
+\item{...}{Additional named visual styles and parameters accepted by this layer.}
+
+\item{shape}{Symbol used at a display discontinuity.}
 
 \item{size}{Positive physical size in millimetres, or an absolute grid unit.
 Use one size, a vector in display order, or sizes named by reference or
 display instance. An instance overrides its source. Unspecified copies
 use 2 mm. Both ends of a given copy use the same size.}
-
-\item{position}{The identity Position or \code{\link[=position_offset]{position_offset()}} to
-move the mark along the local normal.}
-
-\item{...}{Additional named visual styles and parameters accepted by this layer.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -66,6 +66,6 @@ display_windows <- data.frame(
 ggchord(one_seq) +
   layout_sequences(windows = display_windows, segment_gap = 3) +
   geom_seq() +
-  geom_seq_break(mark = "double_slash", size = c(A = 2, A_right = 4)) +
+  geom_seq_break(shape = "double_slash", size = c(A = 2, A_right = 4)) +
   coord_collinear()
 }

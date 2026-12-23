@@ -7,7 +7,7 @@
 #'   For links, a descending endpoint pair supplies negative-strand evidence
 #'   when its strand is missing. Conflicting direction declarations raise an
 #'   error. Explicit unknown strands remain unknown.
-#' @param invalid_pident Whether to report, drop or clear invalid identity values.
+#' @param invalid_identity_pct Whether to report, drop or clear invalid identity values.
 #' @param empty_label Whether to keep, drop or replace empty label values.
 #' @param replacement_label Text used with empty_label = "replace".
 #' @return A collection of the input class, with a change report.
@@ -29,7 +29,7 @@
 #' cleaned <- clean_ggchord_data(bundle, out_of_range="clip")
 #' data_report(cleaned)$changes
 clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
-    reversed_interval = "error", invalid_pident = "error", empty_label = "keep",
+    reversed_interval = "error", invalid_identity_pct = "error", empty_label = "keep",
     replacement_label = "unannotated") {
 
   caller <- "clean_ggchord_data()"
@@ -37,7 +37,7 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
   unknown_id <- ggchord_match_arg(unknown_id, c("error", "drop"))
   out_of_range <- ggchord_match_arg(out_of_range, c("error", "drop", "clip"))
   reversed_interval <- ggchord_match_arg(reversed_interval, c("error", "normalize"))
-  invalid_pident <- ggchord_match_arg(invalid_pident, c("error", "drop", "set_na"))
+  invalid_identity_pct <- ggchord_match_arg(invalid_identity_pct, c("error", "drop", "set_na"))
   empty_label <- ggchord_match_arg(empty_label, c("keep", "drop", "replace"))
   if (!is.character(replacement_label) || length(replacement_label) != 1L || is.na(replacement_label))
     ggchord_stop(caller, ": replacement_label must be one character value")
@@ -183,9 +183,9 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
         if (!is.numeric(value)) ggchord_stop(caller, ": ", path, "$identity_pct must be numeric")
         bad <- which(live & !is.na(value) & (!is.finite(value) | value < 0 | value > 100))
         if (length(bad)) {
-          if (invalid_pident == "error") fail(bad, "invalid identity percentages")
-          record(bad, "identity_pct", value[bad], NA_real_, invalid_pident, "invalid_pident")
-          if (invalid_pident == "drop") live[bad] <- FALSE else {
+          if (invalid_identity_pct == "error") fail(bad, "invalid identity percentages")
+          record(bad, "identity_pct", value[bad], NA_real_, invalid_identity_pct, "invalid_identity_pct")
+          if (invalid_identity_pct == "drop") live[bad] <- FALSE else {
             if (!"source_pident" %in% names(table)) table$source_pident <- value
             table$identity_pct[bad] <- NA_real_
           }
