@@ -26,6 +26,11 @@ GeomChordSeq <- ggproto(
     paths <- data[data$.component == "path", , drop = FALSE]
     bands <- data[data$.component == "band", , drop = FALSE]
     breaks <- data[data$.component == "break", , drop = FALSE]
+    if (nrow(bands)) {
+      grobs[[length(grobs) + 1L]] <- ggplot2::GeomPolygon$draw_panel(
+        bands, panel_params, coord
+      )
+    }
     if (nrow(paths)) {
       grobs[[length(grobs) + 1L]] <- ggplot2::GeomPath$draw_panel(
         paths, panel_params, coord, lineend = "round", arrow = NULL,
@@ -54,17 +59,14 @@ GeomChordSeq <- ggproto(
     }
     marker_polys <- data[data$.component == "marker_poly", , drop = FALSE]
     if (nrow(marker_polys)) {
-      if (!is.null(marker_polys$.marker_fill))
-        marker_polys$fill <- ifelse(is.na(marker_polys$.marker_fill), marker_polys$colour, marker_polys$.marker_fill)
+      if (!is.null(marker_polys$.marker_fill)) {
+        fallback_fill <- ifelse(is.na(marker_polys$fill), marker_polys$colour, marker_polys$fill)
+        marker_polys$fill <- ifelse(is.na(marker_polys$.marker_fill), fallback_fill, marker_polys$.marker_fill)
+      }
       if (!is.null(marker_polys$.marker_colour))
         marker_polys$colour <- ifelse(is.na(marker_polys$.marker_colour), marker_polys$colour, marker_polys$.marker_colour)
       grobs[[length(grobs) + 1L]] <- ggplot2::GeomPolygon$draw_panel(
         marker_polys, panel_params, coord)
-    }
-    if (nrow(bands)) {
-      grobs[[length(grobs) + 1L]] <- ggplot2::GeomPolygon$draw_panel(
-        bands, panel_params, coord
-      )
     }
     if (nrow(breaks)) {
       grobs[[length(grobs) + 1L]] <- ggplot2::GeomPath$draw_panel(
@@ -333,8 +335,15 @@ ggchord_sequence_markers <- function(body, arc, id, params, layout) {
   arrow <- params$seq_arrow
   at <- spec$marker_at
   count <- spec$marker_count
-  if (is.null(arrow) && is.null(spec$marker_shape)) {
+  head_marker <- if (is.null(arrow) && is.null(spec$marker_shape) &&
+      !is.null(spec$head_shape) && spec$head_shape %in% c("triangle", "circle", "diamond"))
+    spec$head_shape else NULL
+  effective_marker <- spec$marker_shape %||% head_marker
+  if (is.null(arrow) && is.null(effective_marker)) {
     if (length(at) || isTRUE(count > 0)) ggchord_stop("A marker template is required")
+    return(body)
+  }
+  if (!is.null(head_marker) && !length(at) && is.null(count)) {
     return(body)
   }
   n <- nrow(arc)
@@ -342,7 +351,7 @@ ggchord_sequence_markers <- function(body, arc, id, params, layout) {
   ends <- arrow$ends %||% 2L
   if (ends != 2L && (closed || length(at) || !is.null(count)))
     ggchord_stop("First or both ends require an open path without repeated markers")
-  independent <- !is.null(spec$marker_shape)
+  independent <- !is.null(effective_marker)
   if (is.null(at)) {
     count <- count %||% 1L
     at <- if (!count) numeric() else if (closed) (seq_len(count) - 1) / count else
@@ -359,9 +368,9 @@ ggchord_sequence_markers <- function(body, arc, id, params, layout) {
     if (1 %in% at) ggchord_stop("Marker overlaps the terminal arrow")
     at <- c(at, 1)
     sign <- c(sign, 1)
-    kinds <- c(rep(spec$marker_shape, length(at) - 1L), "arrow")
+    kinds <- c(rep(effective_marker, length(at) - 1L), "arrow")
   } else {
-    kinds <- rep(if (independent) spec$marker_shape else "arrow", length(at))
+    kinds <- rep(if (independent) effective_marker else "arrow", length(at))
   }
   refs <- layout$data$seq_data
   index <- match(id, refs$seq_id)
@@ -381,10 +390,10 @@ ggchord_sequence_markers <- function(body, arc, id, params, layout) {
     j <- pmin(n - 1L, floor(k))
     c(arc$x[j], arc$y[j]) * (1 - k + j) + c(arc$x[j+1L], arc$y[j+1L]) * (k - j)
   }
-  m_width <- spec$marker_width %||% 2.5
-  m_length <- spec$marker_length %||% m_width
-  m_fill <- if (!is.null(spec$marker_fill)) spec$marker_fill else NA_character_
-  m_col <- if (!is.null(spec$marker_colour)) spec$marker_colour else NA_character_
+  m_width <- spec$marker_width %||% spec$head_width %||% 2.5
+  m_length <- spec$marker_length %||% spec$head_length %||% m_width
+  m_fill <- if (!is.null(spec$marker_fill)) spec$marker_fill else if (!is.null(spec$head_fill)) spec$head_fill else NA_character_
+  m_col <- if (!is.null(spec$marker_colour)) spec$marker_colour else if (!is.null(spec$head_colour)) spec$head_colour else NA_character_
   mode <- spec$marker_mode %||% "auto"
   if (mode == "auto") mode <- "overlay"
   metric <- ggchord_units_per_mm(params$normal_axis)
@@ -458,7 +467,7 @@ ggchord_sequence_markers <- function(body, arc, id, params, layout) {
       mark$.marker_colour <- m_col
       return(mark)
     }
-    if (k == "triangle" && (!is.null(spec$marker_width) || !is.null(spec$marker_length) ||
+    if (k == "triangle" && (!is.null(head_marker) || !is.null(spec$marker_width) || !is.null(spec$marker_length) ||
         !is.null(spec$marker_fill) || !is.null(spec$marker_colour))) {
       len_u <- m_length * metric
       wid_u <- m_width * metric / 2

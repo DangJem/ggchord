@@ -88,6 +88,10 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   inputs <- list()
   for (layer in plot$layers) {
     if (is.null(layer$ggchord_type) || identical(layer$ggchord_type, "seq_group_label")) next
+    if (identical(layer$ggchord_type, "seq")) {
+      seq_shape <- layer$ggchord_params$seq_profile$name %||% "auto"
+      if (seq_shape %in% c("auto", "none")) next
+    }
     if (!identical(layer$ggchord_type, "alignment"))
       ggchord_stop("coord_dotplot(): use geom_dotplot_point() or geom_dotplot_segment(); unsupported layer: ", layer$ggchord_type)
     fallback <- ggchord_layer_fallback(layer, plot$ggchord$data)
@@ -241,6 +245,10 @@ ggchord_prepare_dotplot <- function(plot) {
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
     if (is.null(layer$ggchord_type)) next
+    if (identical(layer$ggchord_type, "seq")) {
+      plot$layers[[i]] <- ggplot2::geom_blank(data = data.frame(), inherit.aes = FALSE)
+      next
+    }
     if (identical(layer$ggchord_type, "seq_group_label")) {
       geometry <- ggchord_axis_group_labels(layer, layout$axis_layout, layout)
       plot$layers[[i]] <- reconstruct_layer(layer, geometry, ggchord_effective_mapping(layer))

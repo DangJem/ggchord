@@ -143,7 +143,8 @@ ggchord_resolve_feature_profile <- function(name, options = list()) {
       if (length(options)) ggchord_stop("shape_spec(): unknown preset ", name)
       return(list(name = name))
     }
-    if (length(topology))
+    changed_topology <- topology[vapply(topology, function(k) !identical(options[[k]], profile[[k]]), logical(1))]
+    if (length(changed_topology))
       ggchord_stop("shape_spec(): use the prototype to configure the body, head or tail shape")
   }
   invalid <- setdiff(names(options), c(topology, profile$parameters))
