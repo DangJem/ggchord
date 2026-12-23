@@ -550,8 +550,11 @@ ggchord_site_geometry <- function(layer, input, layout, plot) {
         pair <- rep(NA_real_, 2L)
         pair[match(member, c("first", "second"))] <- contact
         direction <- switch(p$side, positive = 1, negative = -1, if (member == "first") 1 else -1)
+        paths <- layout$pair_paths[[ids[row]]]
+        if (!is.null(paths)) direction <- paths$side[[member]]
+        inset <- abs(paths$extent[[member]] %||% 0)
         glyph <- ggchord_anchor_mark(profile, "cut", contact, pair, width)
-        ggchord_place_mark(glyph, direction, p$gap)
+        ggchord_place_mark(glyph, direction, p$gap + inset)
       }), recursive = FALSE)
       next
     }

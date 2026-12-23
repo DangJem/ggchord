@@ -7,10 +7,11 @@
 geom_residue_text(
   mapping = NULL,
   data = NULL,
-  overflow = "hide",
   stat = "identity",
   position = "identity",
   ...,
+  pair_member = NULL,
+  overflow = "hide",
   na.rm = FALSE,
   show.legend = FALSE,
   inherit.aes = TRUE,
@@ -25,12 +26,14 @@ one-based \code{pos}. Supply the \code{letter} and its \code{alphabet} (DNA, RNA
 Provide all positions or just the part to show. Optional \code{instance_id}
 selects a particular displayed copy. A data function receives the references.}
 
-\item{overflow}{When text is too small, draw its tile, hide the letter or
-report an error (\code{"tile"}, \code{"hide"} or \code{"error"}).}
-
 \item{stat, position}{Use the identity statistic and position.}
 
 \item{...}{Additional named visual styles.}
+
+\item{pair_member}{Select first, second or both observed members.}
+
+\item{overflow}{When text is too small, draw its tile, hide the letter or
+report an error (\code{"tile"}, \code{"hide"} or \code{"error"}).}
 
 \item{na.rm}{Whether to omit missing observations quietly.}
 

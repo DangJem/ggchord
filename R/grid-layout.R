@@ -27,7 +27,7 @@ ggchord_grid_inputs <- function(plot) {
   for (layer in plot$layers) {
     if (!identical(layer$ggchord_type, "seq")) next
     if (!layer$ggchord_params$seq_style %in% c("none", "auto"))
-      ggchord_stop("geom_seq(): coord_grid() accepts only geometry = 'auto' or 'none'")
+      ggchord_stop("geom_seq(): coord_grid() accepts only shape = 'auto' or 'none'")
     if (!is.null(layer$ggchord_input_data)) {
       claim <- ggchord_grid_reference_claim(layer, cells)
       if (!is.null(reference)) ggchord_check_reference_claim(reference, claim, character(), TRUE, "geom_seq()")

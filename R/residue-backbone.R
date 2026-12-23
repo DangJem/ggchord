@@ -29,6 +29,9 @@ ggchord_alphabet_letters <- function(alphabet) {
 #' @param sequences Named character vector, or a table with `seq_id` and
 #'   `sequence`. Strings may have different lengths. For a fragment, the table
 #'   may include `start`, the one-based position of its first letter.
+#' @param pair Optional second strings with the same IDs and ranges, or
+#'   `"complement"` for column-wise DNA or RNA complements.
+#' @param pair_order Use aligned input or reverse the second input once.
 #' @param alphabet One of `"DNA"`, `"RNA"` or `"AA"`, shared by these strings.
 #' @return A data frame with `seq_id`, `pos`, `letter` and `alphabet` for
 #'   [geom_residue()]. Letters retain their case and occupy successive
@@ -38,7 +41,8 @@ ggchord_alphabet_letters <- function(alphabet) {
 #' @examples
 #' bases <- as_ggchord_residues(c(A = "ACTGACAG", B = "GATTACA"), "DNA")
 #' head(bases)
-as_ggchord_residues <- function(sequences, alphabet) {
+#' as_ggchord_residues(c(A = "aTRy"), "DNA", pair = "complement")
+as_ggchord_residues <- function(sequences, alphabet, pair = NULL, pair_order = "aligned") {
   caller <- "as_ggchord_residues()"
   alphabet <- ggchord_match_arg(alphabet, c("DNA", "RNA", "AA"))
   records <- ggchord_character_records(sequences, alphabet, caller)
@@ -48,10 +52,46 @@ as_ggchord_residues <- function(sequences, alphabet) {
   ggchord_project_integer(starts, "start", caller)
   if (any(starts > (2^53 - 1) - (widths - 1)))
     ggchord_stop(caller, ": residue interval exceeds the range of exact source coordinates")
-  data.frame(seq_id = rep(names(records), widths),
+  first <- data.frame(seq_id = rep(names(records), widths),
     pos = rep(starts, widths) + (sequence(widths) - 1),
     letter = unlist(records, use.names = FALSE), alphabet = alphabet,
     stringsAsFactors = FALSE)
+  pair_order <- ggchord_match_choice(pair_order, c("aligned", "reverse"), "pair_order")
+  if (is.null(pair)) {
+    if (pair_order != "aligned") ggchord_stop("pair_order requires second input")
+    return(first)
+  }
+  derived <- identical(pair, "complement")
+  second <- first
+  if (derived) {
+    if (alphabet == "AA" || pair_order != "aligned")
+      ggchord_stop("Complement requires aligned DNA or RNA input")
+    from <- paste(ggchord_alphabet_letters(alphabet), collapse = "")
+    to <- if (alphabet == "DNA") "TGCAYRSWMKVHDBN" else "UGCAYRSWMKVHDBN"
+    second$letter <- chartr(paste0(from, tolower(from)), paste0(to, tolower(to)), first$letter)
+  } else {
+    other <- ggchord_character_records(pair, alphabet, caller)
+    if (!setequal(names(other), names(records))) ggchord_stop("Paired sequence IDs differ")
+    index <- match(names(records), names(other))
+    origins <- if (is.data.frame(pair)) pair[["start"]]
+    origins <- origins %||% rep(1, length(other))
+    ggchord_project_integer(origins, "start", caller)
+    bad <- widths != lengths(other)[index] | starts != origins[index]
+    if (any(bad)) ggchord_stop("Paired ranges differ for ", paste(names(records)[bad], collapse = ", "))
+    other <- other[index]
+    if (pair_order == "reverse") other <- lapply(other, rev)
+    second$letter <- unlist(other, use.names = FALSE)
+  }
+  first$pair_member <- "first"
+  second$pair_member <- "second"
+  first$derived <- FALSE
+  second$derived <- derived
+  first$input_index <- sequence(widths)
+  second$input_index <- if (pair_order == "reverse") rep(widths, widths) + 1 -
+    first$input_index else first$input_index
+  first$transform <- "identity"
+  second$transform <- if (derived) "complement" else if (pair_order == "reverse") "reverse" else "identity"
+  rbind(first, second)
 }
 
 # Resolve real letters before faceting, while the registered references still
@@ -65,7 +105,15 @@ ggchord_backbone_residues <- function(layer, plot) {
   mapping <- ggchord_character_mapping(layer, plot)
   ggchord_required_mapping(mapping, ggchord_schema$residue$required, caller)
   bases <- ggchord_map_roles(layer$layer_data(plot$data), mapping,
-    c(ggchord_schema$residue$required, "instance_id", "strand"), caller)
+    c(ggchord_schema$residue$required, "instance_id", "strand", "pair_member"), caller)
+  if (!"pair_member" %in% names(mapping)) bases$pair_member <- NULL
+  member <- layer$ggchord_pair_member
+  if (!is.null(member) && member != "both") {
+    if (is.null(bases$pair_member)) bases$pair_member <- member else
+      bases <- bases[bases$pair_member %in% member, , drop = FALSE]
+  }
+  if (!is.null(bases$pair_member) && any(!bases$pair_member %in% c("first", "second")))
+    ggchord_stop("Unknown residue pair_member")
   ggchord_require_columns(bases, ggchord_schema$residue$required, caller)
   if (anyNA(bases$seq_id) || any(!bases$seq_id %in% roots$seq_id))
     ggchord_stop(caller, ": a residue names an unknown source reference")
@@ -124,8 +172,15 @@ ggchord_project_residues <- function(data, layout) {
       d <- panel[keep, , drop = FALSE]
       if (!nrow(d)) return(NULL)
       pos <- ggchord_residue_center(d$.residue_pos - lo + 1)
-      if (anyDuplicated(pos)) ggchord_stop("geom_residue(): multiple letters at one backbone position in the same layer")
-      xy <- function(p) ggchord_panel_backbone_frame(frame, key, p)$xy
+      pair <- frame$pair_paths[[key]]
+      if (!is.null(pair) && is.null(d$pair_member)) ggchord_stop("Paired residues require pair_member")
+      if (is.null(pair) && !is.null(d$pair_member)) ggchord_stop("Member-specific residues require layout_pair()")
+      if (anyDuplicated(data.frame(pos, member = d$pair_member %||% "single"))) ggchord_stop("geom_residue(): multiple letters at one backbone position in the same layer")
+      xy <- function(p) {
+        f <- ggchord_panel_backbone_frame(frame, key, p)
+        if (is.null(pair)) return(f$xy)
+        f$xy + f$normal * (pair$offset[d$pair_member] * ggchord_track_units(f$normal, frame))
+      }
       centre <- xy(pos)
       delta <- (xy(pos + step) - xy(pos - step)) / (2 * step)
       d$.residue_x <- centre[, 1L]

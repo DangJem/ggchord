@@ -10,7 +10,10 @@ geom_seq_arrow(
   stat = "identity",
   position = "identity",
   ...,
+  pair_member = NULL,
   arrow = grid::arrow(length = grid::unit(2, "mm"), type = "closed"),
+  marker_at = NULL,
+  marker_count = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -30,9 +33,15 @@ move the visible backbone along the local normal.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
 
+\item{pair_member}{Select first, second or both members of a paired reference.}
+
 \item{arrow}{A grid arrow specification for the sequence endpoint. Its
 direction follows the displayed reference orientation. Use \code{NULL} to
 omit the arrow.}
+
+\item{marker_at}{Relative positions on the full reference, between zero and one.}
+
+\item{marker_count}{Number of evenly spaced markers, exclusive with marker_at.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -44,19 +53,19 @@ omit the arrow.}
 }
 \value{
 A ggplot2 sequence layer, equivalent to \code{\link[=geom_seq]{geom_seq()}} with
-\code{geometry = "line"} and the supplied arrow.
+\code{shape = "line"} and the supplied arrow.
 }
 \description{
 Draw a directional sequence backbone
 }
 \details{
 Map \code{colour} to colour the backbone and its arrow. For a filled
-sequence band, use \code{\link[=geom_seq]{geom_seq()}} with \code{geometry = "band"} and map \code{fill}.
+sequence band, use \code{\link[=geom_seq]{geom_seq()}} with \code{shape = "band"} and map \code{fill}.
 }
 \examples{
 seqs <- data.frame(seq_id = c("A", "B"), length = c(1000, 800),
   seq_unit = "bp", topology = "linear")
-ggchord(seqs) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow(aes(colour = seq_id)) +
   layout_sequences(orientation = c(A = 1, B = -1)) +
   coord_collinear()

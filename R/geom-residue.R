@@ -5,6 +5,7 @@
 #'   Provide all positions or just the part to show. Optional `instance_id`
 #'   selects a particular displayed copy. A data function receives the references.
 #' @param mapping Aesthetic mapping created with [ggplot2::aes()].
+#' @param pair_member Select first, second or both observed members.
 #' @param representation Draw letters and tiles (`"tile_text"`), only letters
 #'   (`"text"`) or only tiles (`"tile"`).
 #' @param overflow When text is too small, draw its tile, hide the letter or
@@ -57,14 +58,18 @@
 #'   geom_residue(data = bases[bases$seq_id %in% pair, ]) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_sankey(axis = "x")
-geom_residue <- function(mapping = NULL, data = NULL, representation = "tile_text",
-    overflow = "tile", stat = "identity", position = "identity", ...,
-    na.rm = FALSE, show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
+geom_residue <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity",
+    ..., pair_member = NULL, representation = "tile_text", overflow = NULL, na.rm = FALSE,
+    show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
-  if (identical(representation, "tile") && !missing(overflow))
+  if (identical(representation, "tile") && !is.null(overflow))
     ggchord_stop("geom_residue(): overflow applies only when text is drawn")
-  ggchord_letter_layer("backbone", mapping, data, representation, overflow, stat,
+  overflow <- overflow %||% if (identical(representation, "text")) "hide" else "tile"
+  layer <- ggchord_letter_layer("backbone", mapping, data, representation, overflow, stat,
     position, list(...), na.rm, show.legend, inherit.aes, id)
+  if (!is.null(pair_member)) layer$ggchord_pair_member <- ggchord_match_choice(
+    pair_member, c("first", "second", "both"), "pair_member")
+  layer
 }
 
 #' Draw a grid of aligned sequence letters
@@ -111,7 +116,7 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
   caller <- if (space == "alignment") "geom_grid()" else "geom_residue()"
   slots <- if (space == "alignment") ggchord_slots$geom_grid else ggchord_slots$geom_residue
   mapping <- ggchord_local_mapping(mapping, slots, caller, axes = space == "alignment")
-  roles <- intersect(names(mapping), c(ggchord_alignment_columns, "alignment_id", "strand", "instance_id"))
+  roles <- intersect(names(mapping), c(ggchord_alignment_columns, "alignment_id", "strand", "instance_id", "pair_member"))
   address <- mapping[roles]
   if (length(roles)) mapping[roles] <- NULL
   representation <- ggchord_match_arg(representation, c("text", "tile", "tile_text"))
@@ -224,11 +229,11 @@ ggchord_residue_validate_styles <- function(styles, representation, overflow, ca
 #'   geom_residue_text(aes(colour = letter), data = bases) +
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_circular()
-geom_residue_text <- function(mapping = NULL, data = NULL, overflow = "hide",
-    stat = "identity", position = "identity", ..., na.rm = FALSE,
+geom_residue_text <- function(mapping = NULL, data = NULL, stat = "identity",
+    position = "identity", ..., pair_member = NULL, overflow = "hide", na.rm = FALSE,
     show.legend = FALSE, inherit.aes = TRUE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
-  geom_residue(mapping, data, representation = "text", overflow = overflow,
+  geom_residue(mapping, data, pair_member = pair_member, representation = "text", overflow = overflow,
     stat = stat, position = position, ..., na.rm = na.rm, show.legend = show.legend,
     inherit.aes = inherit.aes, id = id)
 }
@@ -251,11 +256,11 @@ geom_residue_text <- function(mapping = NULL, data = NULL, overflow = "hide",
 #'   scale_seq_continuous(guide = "none") +
 #'   coord_circular()
 geom_residue_tile <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", ..., na.rm = FALSE, show.legend = FALSE,
+    position = "identity", ..., pair_member = NULL, na.rm = FALSE, show.legend = FALSE,
     inherit.aes = TRUE, id = auto_id()) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if ("overflow" %in% names(list(...))) ggchord_stop("geom_residue_tile(): overflow applies to text")
-  geom_residue(mapping, data, representation = "tile", stat = stat, position = position,
+  geom_residue(mapping, data, pair_member = pair_member, representation = "tile", stat = stat, position = position,
     ..., na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
 }
 

@@ -7,11 +7,13 @@
 geom_seq(
   mapping = NULL,
   data = NULL,
-  geometry = "auto",
-  thickness = 1,
   stat = "identity",
   position = "identity",
   ...,
+  pair_member = NULL,
+  shape = "auto",
+  thickness = 1,
+  arrow = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE,
@@ -23,13 +25,6 @@ geom_seq(
 
 \item{data}{Optional reference table or function selecting from the registered reference.}
 
-\item{geometry}{Backbone style. Use \code{"none"} to register a reference without drawing it.
-On a grid, \code{"auto"} selects \code{"none"}. \code{"auto"} draws a double path with
-\code{\link[=coord_circular]{coord_circular()}} and a single path elsewhere. Set \code{"line"}, \code{"double"}
-or \code{"band"} to choose the geometry explicitly.}
-
-\item{thickness}{Physical thickness in mm or absolute grid units. Named values select references.}
-
 \item{stat}{The identity statistic (\code{"identity"} or \code{ggplot2::StatIdentity}).
 The backbone uses the full length of each selected reference.}
 
@@ -37,6 +32,17 @@ The backbone uses the full length of each selected reference.}
 move the visible backbone along the local normal.}
 
 \item{...}{Additional named visual styles and parameters accepted by this layer.}
+
+\item{pair_member}{Select first, second or both members of a paired reference.}
+
+\item{shape}{Backbone style. Use \code{"none"} to register a reference without drawing it.
+On a grid, \code{"auto"} selects \code{"none"}. \code{"auto"} draws a double path with
+\code{\link[=coord_circular]{coord_circular()}} and a single path elsewhere. Set \code{"line"}, \code{"double"}
+or \code{"band"} to choose the geometry explicitly.}
+
+\item{thickness}{Physical thickness in mm or absolute grid units. Named values select references.}
+
+\item{arrow}{Optional grid arrow on a line or simple arrow backbone.}
 
 \item{na.rm}{Suppress warnings for missing observations that the layer can omit.}
 
@@ -69,11 +75,11 @@ genes <- data.frame(
 )
 
 ggchord() +
-  geom_seq(data = seqs, colour = "#187B77") +
-  geom_gene(data = genes) +
+  geom_seq(aes(seq_id, length), data = seqs, colour = "#187B77") +
+  geom_gene(aes(seq_id, start, end, strand), data = genes) +
   coord_collinear()
 
-ggchord(seqs) +
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq(linewidth = 2, colour = "white") +
   geom_seq(linewidth = 0.5, colour = "black") +
   coord_collinear()

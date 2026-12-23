@@ -10,6 +10,7 @@ geom_residue_tile(
   stat = "identity",
   position = "identity",
   ...,
+  pair_member = NULL,
   na.rm = FALSE,
   show.legend = FALSE,
   inherit.aes = TRUE,
@@ -27,6 +28,8 @@ selects a particular displayed copy. A data function receives the references.}
 \item{stat, position}{Use the identity statistic and position.}
 
 \item{...}{Additional named visual styles.}
+
+\item{pair_member}{Select first, second or both observed members.}
 
 \item{na.rm}{Whether to omit missing observations quietly.}
 

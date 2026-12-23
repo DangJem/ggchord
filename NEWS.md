@@ -1,5 +1,10 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Pair DNA or RNA observations with `as_ggchord_residues(pair = ...)` and
+  control their display order and polarity using `layout_pair()`.
+  Use `annotation_seq_ends()` for terminal lines and labels.
+  Sequence arrows accept explicit positions or counts along source paths,
+  including circular references.
 - Choose interval, site or cleavage geometry with `geom_feature(geom = ...)`.
   `shape_spec()` and `shape_part()` provide manual scale keys. A line arrow
   uses `arrow`, a shouldered arrow uses `arrow_block`, and an equal-width

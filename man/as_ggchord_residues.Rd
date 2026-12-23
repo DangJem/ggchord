@@ -4,7 +4,7 @@
 \alias{as_ggchord_residues}
 \title{Turn ungapped sequence strings into observations for a backbone}
 \usage{
-as_ggchord_residues(sequences, alphabet)
+as_ggchord_residues(sequences, alphabet, pair = NULL, pair_order = "aligned")
 }
 \arguments{
 \item{sequences}{Named character vector, or a table with \code{seq_id} and
@@ -12,6 +12,11 @@ as_ggchord_residues(sequences, alphabet)
 may include \code{start}, the one-based position of its first letter.}
 
 \item{alphabet}{One of \code{"DNA"}, \code{"RNA"} or \code{"AA"}, shared by these strings.}
+
+\item{pair}{Optional second strings with the same IDs and ranges, or
+\code{"complement"} for column-wise DNA or RNA complements.}
+
+\item{pair_order}{Use aligned input or reverse the second input once.}
 }
 \value{
 A data frame with \code{seq_id}, \code{pos}, \code{letter} and \code{alphabet} for
@@ -25,4 +30,5 @@ Turn ungapped sequence strings into observations for a backbone
 \examples{
 bases <- as_ggchord_residues(c(A = "ACTGACAG", B = "GATTACA"), "DNA")
 head(bases)
+as_ggchord_residues(c(A = "aTRy"), "DNA", pair = "complement")
 }

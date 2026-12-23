@@ -153,6 +153,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
   if (isTRUE(plot$coordinates$ggchord_radial)) primary$radial_angles <- setNames(
     (plot$coordinates$radial_start_angle + (if (plot$coordinates$radial_clockwise) -1 else 1) *
       360 * (seq_along(primary$seqs) - 1) / length(primary$seqs)) * pi / 180, primary$seqs)
+  primary$pair_paths <- ggchord_pair_paths(plot)
   primary$display_instances <- plot$ggchord$display_instances
   primary$complete_display_instances <- plot$ggchord$complete_display_instances
   primary$complete_reference_ids <- plot$ggchord$complete_reference_ids
@@ -261,10 +262,12 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
             ggchord_resolve_layer_input(lyr, chord$data$seq_data)$seq_id))],
           modifyList(lyr$ggchord_params, list(
             circular = isTRUE(sub_layout$circular),
-            geometry_reference_ids = sub_layout$seqs,
+            pair_paths = primary$pair_paths, geometry_reference_ids = sub_layout$seqs,
             normal_axis = ggchord_path_normal_axis(plot$coordinates)
           )), chord
         )
+      } else if (identical(component, "seq_ends")) {
+        ggchord_terminal_geometry(lyr$ggchord_params, primary, plot)
       } else if (identical(component, "seq_scale")) {
         sub_layout$sequence_scales
       } else {
@@ -493,6 +496,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       if (isTRUE(primary$collinear) && nrow(primary$region_polys)) primary$region_polys,
       if (isTRUE(primary$collinear) && nrow(collect("seq"))) collect("seq"),
       if (isTRUE(primary$collinear) && nrow(collect("seq_break"))) collect("seq_break")
+      , collect("seq_ends", c("x", "y"))
       , collect("track", c("x", "y"))
       , collect("domain_label", c("x", "y"))
       , if (nrow(collect("seq_scale"))) collect("seq_scale")

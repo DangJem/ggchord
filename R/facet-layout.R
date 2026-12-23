@@ -174,7 +174,7 @@ ggchord_facet_feature_styles <- function(plot, sources, members, backbones) {
 }
 
 ggchord_facet_layout <- function(plot) {
-  shared <- c("seq", "seq_label", "seq_break", "seq_scale", "axis", "seq_center_label", "domain_label")
+  shared <- c("seq", "seq_label", "seq_break", "seq_ends", "seq_scale", "axis", "seq_center_label", "domain_label")
   types <- vapply(plot$layers, function(layer) layer$ggchord_params$type %||% "", character(1))
   keys <- ggchord_facet_vars(plot)
   sources <- lapply(plot$layers, function(layer) {

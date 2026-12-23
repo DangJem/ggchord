@@ -27,9 +27,16 @@ GeomChordSeq <- ggproto(
     breaks <- data[data$.component == "break", , drop = FALSE]
     if (nrow(paths)) {
       grobs[[length(grobs) + 1L]] <- ggplot2::GeomPath$draw_panel(
-        paths, panel_params, coord, lineend = "round", arrow = arrow,
+        paths, panel_params, coord, lineend = "round", arrow = NULL,
         na.rm = na.rm
       )
+    }
+    markers <- data[data$.component == "marker", , drop = FALSE]
+    if (nrow(markers)) {
+      marker_arrow <- arrow %||% grid::arrow(length = unit(2, "mm"), type = "closed")
+      marker_arrow$ends <- 2L
+      grobs[[length(grobs) + 1L]] <- ggplot2::GeomPath$draw_panel(
+        markers, panel_params, coord, lineend = "butt", arrow = marker_arrow, na.rm = na.rm)
     }
     if (nrow(bands)) {
       grobs[[length(grobs) + 1L]] <- ggplot2::GeomPolygon$draw_panel(
@@ -86,7 +93,7 @@ ggchord_seq_style_geometry <- function(seq_arcs, params, layout) {
       out$.component <- component
       out
     }
-    switch(
+    body <- switch(
       style,
       single = shifted(0, 1L, "path"),
       double = rbind(
@@ -101,8 +108,28 @@ ggchord_seq_style_geometry <- function(seq_arcs, params, layout) {
         out
       }
     )
+    pair <- params$pair_paths[[id]]
+    if (is.null(pair))
+      return(ggchord_sequence_markers(body, shifted(0, 0, "path"), id, params, layout))
+    members <- params$pair_member %||% "both"
+    if (members == "both") members <- names(pair$offset)
+    do.call(rbind, lapply(members, function(member) {
+      local <- params
+      if (pair$orientation[[member]] < 0) local$seq_profile$direction <-
+        if (identical(local$seq_profile$direction, "reverse")) "forward" else "reverse"
+      d <- ggchord_sequence_markers(body, shifted(0, 0, "path"), id, local, layout)
+      at <- match(d$x, arc$x)
+      if (anyNA(at) || anyDuplicated(arc$x))
+        at <- vapply(seq_len(nrow(d)), function(i)
+          which.min((d$x[i] - arc$x)^2 + (d$y[i] - arc$y)^2), integer(1))
+      d$x <- d$x + nx[at] * pair$offset[[member]] * physical_scale
+      d$y <- d$y + ny[at] * pair$offset[[member]] * physical_scale
+      d$group <- paste(d$group, member, sep = "\r")
+      d$pair_member <- member
+      d
+    }))
   })
-  do.call(rbind, pieces)
+  ggchord_rbind_fill(pieces)
 }
 
 # Both the axis and automatic track placement use the visible extent of the
@@ -143,7 +170,9 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #' @export
 #' @param mapping Aesthetic mapping from `aes()`. A local mapping overrides the matching inherited channel.
 #' @param data Optional reference table or function selecting from the registered reference.
-#' @param geometry Backbone style. Use `"none"` to register a reference without drawing it.
+#' @param arrow Optional grid arrow on a line or simple arrow backbone.
+#' @param pair_member Select first, second or both members of a paired reference.
+#' @param shape Backbone style. Use `"none"` to register a reference without drawing it.
 #'   On a grid, `"auto"` selects `"none"`. `"auto"` draws a double path with
 #'   [coord_circular()] and a single path elsewhere. Set `"line"`, `"double"`
 #'   or `"band"` to choose the geometry explicitly.
@@ -173,20 +202,33 @@ ggchord_circular_backbone_bounds <- function(plot, radii, units_per_mm) {
 #' )
 #'
 #' ggchord() +
-#'   geom_seq(data = seqs, colour = "#187B77") +
-#'   geom_gene(data = genes) +
+#'   geom_seq(aes(seq_id, length), data = seqs, colour = "#187B77") +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
 #'   coord_collinear()
 #'
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq(linewidth = 2, colour = "white") +
 #'   geom_seq(linewidth = 0.5, colour = "black") +
 #'   coord_collinear()
-geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
-    thickness = 1, stat = "identity", position = "identity", ...,
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+geom_seq <- function(mapping = NULL, data = NULL, stat = "identity", position = "identity",
+    ..., pair_member = NULL, shape = "auto", thickness = 1, arrow = NULL, na.rm = FALSE,
+    show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  geometry <- ggchord_match_arg(geometry, c("auto", "line", "double", "band", "none"))
+  profile <- ggchord_parse_feature_shape(shape)
+  name <- ggchord_match_choice(profile$name, c("auto", "line", "double", "band", "none",
+    "block", "arrow_block", "arrow_flush", "triangle", "arrow", "chevron", "capped_line"), "shape")
+  if (!is.null(pair_member))
+    pair_member <- ggchord_match_choice(pair_member, c("first", "second", "both"), "pair_member")
+  if (identical(profile$orientation, "across") || isTRUE(profile$direction %in% c("toward", "away")))
+    ggchord_stop("Sequence arrows extend along the reference")
+  if (!is.null(arrow) && (!inherits(arrow, "arrow") || !name %in% c("line", "arrow") ||
+      !is.null(profile$head_length) || !is.null(profile$head_width)))
+    ggchord_stop("Use grid::arrow() only on a line or simple arrow")
+  if (name == "arrow" && missing(arrow))
+    arrow <- grid::arrow(length = grid::unit(profile$head_length %||% 2, "mm"), type = "closed")
+  geometry <- if (name == "arrow") "line" else if (name %in%
+    c("block", "arrow_block", "arrow_flush", "triangle", "chevron", "capped_line")) "band" else name
   if (!ggchord_identity_stat(stat)) ggchord_stop("geom_seq(): stat must be identity")
   position <- ggchord_as_feature_position(position, "geom_seq()",
     allowed = "feature_offset")
@@ -197,6 +239,7 @@ geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
   if (any(unlist(thickness, use.names = FALSE) <= 0))
     ggchord_stop("geom_seq(): thickness must be positive")
   dots <- ggchord_colour_dots(list(...), "geom_seq()")
+  if (!is.null(arrow)) dots$arrow <- arrow
   if (geometry != "band" && "fill" %in% c(names(mapping), names(dots)))
     ggchord_stop("geom_seq(): fill applies only to band")
   mapping <- ggchord_local_mapping(mapping, ggchord_slots$geom_seq, "geom_seq()")
@@ -212,6 +255,7 @@ geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
   layer$ggchord_params <- list(id = id, type = "seq", physical_layout = geometry != "line" ||
     ggchord_local_position(position),
     seq_style = if (geometry == "line") "single" else geometry,
+    seq_profile = profile, seq_arrow = arrow, pair_member = pair_member,
     seq_thickness_supplied = thickness_supplied,
     seq_backbone_gap = 0, seq_backbone_width = 0,
     feature_position = position, seq_thickness_mm = thickness)
@@ -221,30 +265,92 @@ geom_seq <- function(mapping = NULL, data = NULL, geometry = "auto",
 #' Draw a directional sequence backbone
 #'
 #' @inheritParams geom_seq
+#' @param marker_at Relative positions on the full reference, between zero and one.
+#' @param marker_count Number of evenly spaced markers, exclusive with marker_at.
 #' @param arrow A grid arrow specification for the sequence endpoint. Its
 #'   direction follows the displayed reference orientation. Use `NULL` to
 #'   omit the arrow.
 #' @return A ggplot2 sequence layer, equivalent to [geom_seq()] with
-#'   `geometry = "line"` and the supplied arrow.
+#'   `shape = "line"` and the supplied arrow.
 #' @details Map `colour` to colour the backbone and its arrow. For a filled
-#'   sequence band, use [geom_seq()] with `geometry = "band"` and map `fill`.
+#'   sequence band, use [geom_seq()] with `shape = "band"` and map `fill`.
 #' @export
 #' @examples
 #' seqs <- data.frame(seq_id = c("A", "B"), length = c(1000, 800),
 #'   seq_unit = "bp", topology = "linear")
-#' ggchord(seqs) +
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
 #'   geom_seq_arrow(aes(colour = seq_id)) +
 #'   layout_sequences(orientation = c(A = 1, B = -1)) +
 #'   coord_collinear()
 geom_seq_arrow <- function(mapping = NULL, data = NULL, stat = "identity",
-    position = "identity", ..., arrow = grid::arrow(length = grid::unit(2, "mm"), type = "closed"),
-    na.rm = FALSE, show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
+    position = "identity", ..., pair_member = NULL, arrow = grid::arrow(length = grid::unit(2,
+    "mm"), type = "closed"), marker_at = NULL, marker_count = NULL, na.rm = FALSE,
+    show.legend = NA, inherit.aes = TRUE, id = auto_id()) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
-  if ("fill" %in% c(names(mapping), ...names()))
-    ggchord_stop("geom_seq_arrow(): use colour for the arrow, e.g. aes(colour = seq_id). ",
-      "For a filled band use geom_seq(geometry = 'band').")
-  geom_seq(mapping = mapping, data = data, geometry = "line", stat = stat,
-    position = position, ..., arrow = arrow, na.rm = na.rm,
-    show.legend = show.legend, inherit.aes = inherit.aes, id = id)
+  if (is.null(arrow) && (!is.null(marker_at) || isTRUE(marker_count > 0)))
+    ggchord_stop("Explicit markers require an arrow")
+  geom_seq(mapping, data, stat, position, ..., pair_member = pair_member,
+    shape = shape_spec("arrow", marker_at = marker_at, marker_count = marker_count),
+    arrow = arrow, na.rm = na.rm, show.legend = show.legend, inherit.aes = inherit.aes, id = id)
+}
+
+# Select positions on the complete source before clipping a display window.
+ggchord_sequence_markers <- function(body, arc, id, params, layout) {
+  spec <- params$seq_profile
+  arrow <- params$seq_arrow
+  at <- spec$marker_at
+  count <- spec$marker_count
+  if (is.null(arrow) && is.null(spec$marker_shape)) {
+    if (length(at) || isTRUE(count > 0)) ggchord_stop("A marker template is required")
+    return(body)
+  }
+  n <- nrow(arc)
+  closed <- n > 2L && abs(arc$x[1] - arc$x[n]) + abs(arc$y[1] - arc$y[n]) < 1e-10
+  ends <- arrow$ends %||% 2L
+  if (ends != 2L && (closed || length(at) || !is.null(count)))
+    ggchord_stop("First or both ends require an open path without repeated markers")
+  independent <- !is.null(spec$marker_shape)
+  if (is.null(at)) {
+    count <- count %||% 1L
+    at <- if (!count) numeric() else if (closed) (seq_len(count) - 1) / count else
+      seq_len(count) / (count + as.integer(independent))
+  }
+  if (closed) at[at == 1] <- 0
+  if (anyDuplicated(at)) ggchord_stop("Duplicate path marker position")
+  reverse <- identical(spec$direction, "reverse")
+  sign <- rep(if (reverse) -1 else 1, length(at))
+  if (!closed && !independent && reverse && is.null(spec$marker_at)) at <- 1 - at
+  if (ends == 1L) { at <- 0; sign <- -1 }
+  if (ends == 3L) { at <- c(0, 1); sign <- c(-1, 1) }
+  if (independent && !closed && !is.null(arrow)) {
+    if (1 %in% at) ggchord_stop("Marker overlaps the terminal arrow")
+    at <- c(at, 1)
+    sign <- c(sign, 1)
+  }
+  refs <- layout$data$seq_data
+  index <- match(id, refs$seq_id)
+  if (!is.na(index)) {
+    source <- ggchord_focus_source(refs)
+    at <- (at * source$length[index] - source$origin[index] + 1) / refs$length[index]
+  }
+  visible <- which(at >= 0 & at <= 1)
+  if (!length(visible)) return(body)
+  interpolate <- function(t) {
+    k <- 1 + pmin(1, pmax(0, t)) * (n - 1)
+    j <- pmin(n - 1L, floor(k))
+    c(arc$x[j], arc$y[j]) * (1 - k + j) + c(arc$x[j+1L], arc$y[j+1L]) * (k - j)
+  }
+  pieces <- lapply(visible, function(i) {
+    tip <- interpolate(at[i])
+    h <- min(.001, 1 / (n - 1))
+    vector <- interpolate(at[i] + h) - interpolate(at[i] - h)
+    mark <- arc[c(1, 1), , drop = FALSE]
+    mark$x <- tip[1] - c(sign[i] * vector[1], 0)
+    mark$y <- tip[2] - c(sign[i] * vector[2], 0)
+    mark$group <- paste(id, "marker", i, sep = "\r")
+    mark$.component <- "marker"
+    mark
+  })
+  do.call(rbind, c(list(body), pieces))
 }
