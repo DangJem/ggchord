@@ -40,7 +40,7 @@ whether increasing sequence positions move clockwise or counterclockwise.}
 
 \item{radius}{Reference radius or named per-sequence radii.}
 
-\item{rings}{Multi-ring allocation mode: \code{"single"}, \code{"by_group"}, or \code{"by_sequence"}.}
+\item{rings}{Multi-ring allocation mode: \code{"single"}, \code{"groups"}, or \code{"sequences"}.}
 
 \item{group_gap}{Extra angular clearance in degrees between sequence groups.}
 }

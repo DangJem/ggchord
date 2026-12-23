@@ -1,5 +1,5 @@
 {
-  "source_sha256": "dc23e15a780dd0fa447c7de2d38cb0a15addb1e3007fbf17021572d56d6256bd",
+  "source_sha256": "c9d033e4c2e1616d26653f6d6882dfa6d8fedba6cc2b081d47b35528bf13b923",
   "topic_sha256": {
     "ggchord": "7770366c4c675abf72d75ada2513574c27885b709191d26c813e546540a8eeb1",
     "ggchord_data": "141fbd1143b4b2bf5674d7235edb26c91e7b3705853a5a5b646a616ed6814b1b",
@@ -7,7 +7,7 @@
     "auto_id": "64d961d6e15a7d4fea68850abe0c2b0b4b76ad8e71b0373d3d0fb171ec0d9bd1",
     "auto_layer": "f47e99599e86f2a0f782bae9fb8df8acf0033b17eaf517c65c8f17f47d142ca2",
     "coord_chord": "db4f939feb5200877db746a359536ec60cec23efe43b2afa3d1805ff847bc11d",
-    "coord_circular": "d2e9f1cf1add2db482e482fd32dd8e2afc88a945d5f4c4e9940666c3eb790f13",
+    "coord_circular": "c81c360a6958f102f74b7ee7b5fadef5c1a8c0fe87394c53df03ac906611d071",
     "coord_collinear": "91d998ae605100634e59ed2403ae4332fe55e88d252aec1f4ea95d9fb4a6a367",
     "coord_spokes": "17661c07664e818870b67dd03ab538ff7c6e86d44b5ea10a2c2e8f1612d8c675",
     "coord_sankey": "dcf68be8cec37e99835c7f99c56fda290bf19af20af71c3a24a6629f45ffd281",
@@ -144,8 +144,8 @@
     "map_ggchord_position": "61e0096e8ac6ddd398658333c4190fe56caac941526899cc3cfb1bf4137a7fdb",
     "diagnose_ggchord": "0af9503dfc9673f39beb18f792fa71ea182b31e3eba7c0eb42956faaf655cc39",
     "measure_ggchord_layout": "487fd20a23434d2e686bad960beb79b33fbe771ae216dbc7f64ffa07fc77693f",
-    "layout_track": "e60fca0e7fed1662ef5f047f6c03be10bd502aba926612d6066276cb848ca967",
-    "add_track": "e43a40fcd2781937751af0d951edd951bef3adcbb058c1b7031cf5a3eafab538",
+    "layout_track": "ff0e2754ea29d3aae1d5475ebd57e3c5a7d22ed6e8e7580f165b44f675290680",
+    "add_track": "5affa00ec82995ce94b150887c0b8ffb530070cf002eebfdafed3b55395d159f",
     "scale_seq_continuous": "368dbf3619071fdad218c06bb7079b174b0f7be0bcf721d74dcbeac67c95d53a",
     "track_limits": "8313ef26d5ab0f5827dc36750352d86c84f6ceba386c75b9e645a0db3e0182c7",
     "scales_ggchord": "fcdf3d9ba5b47c849b99afcadc8e2624e49d1fdf9a3d47138f675b55d66a4bea",
@@ -470,7 +470,7 @@
         },
         {
           "format": "字符 / NULL",
-          "description": "圆图多环分配模式（`\"single\"`、`\"by_group\"`、`\"by_sequence\"`）或轨道绑定的目标环。",
+          "description": "圆图多环分配模式（`\"single\"`、`\"groups\"`、`\"sequences\"`）或轨道绑定的目标环。",
           "in_prose": []
         },
         {
@@ -7160,7 +7160,7 @@
         },
         {
           "format": "字符 / NULL",
-          "description": "圆图多环分配模式（`\"single\"`、`\"by_group\"`、`\"by_sequence\"`）或轨道绑定的目标环。",
+          "description": "圆图多环分配模式（`\"single\"`、`\"groups\"`、`\"sequences\"`）或轨道绑定的目标环。",
           "in_prose": []
         }
       ],
@@ -7212,7 +7212,7 @@
         },
         {
           "format": "字符 / NULL",
-          "description": "圆图多环分配模式（`\"single\"`、`\"by_group\"`、`\"by_sequence\"`）或轨道绑定的目标环。",
+          "description": "圆图多环分配模式（`\"single\"`、`\"groups\"`、`\"sequences\"`）或轨道绑定的目标环。",
           "in_prose": []
         }
       ],

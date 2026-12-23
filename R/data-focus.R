@@ -153,7 +153,7 @@ ggchord_focus_alignment_table <- function(data, sequences, loci, caller) {
 }
 
 ggchord_focus_point_annotations <- function(data, sequences, loci, boundary, location) {
-  out <- focus_ggchord_track(data, sequences, loci, type = "point", boundary = boundary)
+  out <- focus_ggchord_track(data, sequences, loci, kind = "point", boundary = boundary)
   if (location == "cut") {
     # Use the immediate hit map, not pre-existing annotation or root row IDs.
     input_rows <- data_report(out, sections = "metadata")$metadata$output_input_rows

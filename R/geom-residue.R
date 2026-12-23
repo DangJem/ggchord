@@ -177,6 +177,8 @@ ggchord_letter_layer <- function(space, mapping, data, representation, overflow,
           ggchord_stop(caller, ": position scales must use identity or reverse transformations")
       }
       mapping <- self$computed_mapping
+      inherited_roles <- intersect(names(mapping), setdiff(c(ggchord_source_roles, ggchord_alignment_columns), "label"))
+      if (length(inherited_roles)) mapping[inherited_roles] <- NULL
       wrapped <- inherits(coord, "CoordGrid") && all(c("display_col", "display_row") %in% names(data))
       fallback <- if (wrapped) c(x = "display_col", y = "display_row", label = "letter") else
         c(x = "column", y = "row_id", label = "letter")

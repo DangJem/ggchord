@@ -284,7 +284,7 @@
         },
         {
           "format": "character / NULL",
-          "description": "Circular multi-ring allocation mode (`\"single\"`, `\"by_group\"`, `\"by_sequence\"`) or ring selector for tracks.",
+          "description": "Circular multi-ring allocation mode (`\"single\"`, `\"groups\"`, `\"sequences\"`) or ring selector for tracks.",
           "in_prose": []
         },
         {
@@ -6974,7 +6974,7 @@
         },
         {
           "format": "character / NULL",
-          "description": "Circular multi-ring allocation mode (`\"single\"`, `\"by_group\"`, `\"by_sequence\"`) or ring selector for tracks.",
+          "description": "Circular multi-ring allocation mode (`\"single\"`, `\"groups\"`, `\"sequences\"`) or ring selector for tracks.",
           "in_prose": []
         }
       ],
@@ -7026,7 +7026,7 @@
         },
         {
           "format": "character / NULL",
-          "description": "Circular multi-ring allocation mode (`\"single\"`, `\"by_group\"`, `\"by_sequence\"`) or ring selector for tracks.",
+          "description": "Circular multi-ring allocation mode (`\"single\"`, `\"groups\"`, `\"sequences\"`) or ring selector for tracks.",
           "in_prose": []
         }
       ],

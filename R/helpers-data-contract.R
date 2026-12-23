@@ -20,7 +20,7 @@ ggchord_structural_fields <- unique(c("length", "row_id", "row_id2", "column", "
     field = c("seq_id", "start", "end", "pos", "strand")), use.names = FALSE)))
 
 ggchord_source_roles <- union(ggchord_structural_fields,
-  c("letter", "alphabet", "alignment_id", "seq_ring", "instance_id", "instance_id2", "ring_id", "ring_id2",
+  c("letter", "alphabet", "sequence", "alignment_id", "seq_ring", "instance_id", "instance_id2", "ring_id", "ring_id2",
     "boundary", "boundary2", "feature_id", "site_id", "entity_id", "pair_member", "label"))
 
 # Combine tables with different columns, supplying typed missing values.

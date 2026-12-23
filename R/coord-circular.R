@@ -15,7 +15,7 @@ CoordCircular <- ggproto(
 #' @param start_angle Initial angle in degrees counterclockwise from the top.
 #'   The default `0` starts at twelve o'clock. The reference direction controls
 #'   whether increasing sequence positions move clockwise or counterclockwise.
-#' @param rings Multi-ring allocation mode: `"single"`, `"by_group"`, or `"by_sequence"`.
+#' @param rings Multi-ring allocation mode: `"single"`, `"groups"`, or `"sequences"`.
 #' @return A coordinate system for a ggchord plot.
 #' @export
 #' @examples

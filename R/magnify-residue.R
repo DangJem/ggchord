@@ -87,7 +87,11 @@ ggchord_magnify_residue_plot <- function(recipe) {
     scale_seq_discrete(breaks = ggchord_alignment_breaks(occupied),
       labels = function(column) positions[match(column, columns)])
   }
-  plot <- ggchord(data = cells) + layout_grid(order = recipe$windows$instance_id) + x_scale +
+  grid_map <- ggplot2::aes(seq_id = seq_id, row_id = row_id, column = column,
+    pos = pos, letter = letter, alphabet = alphabet)
+  if ("alignment_id" %in% names(cells))
+    grid_map$alignment_id <- new_quosure(sym("alignment_id"), emptyenv())
+  plot <- ggchord(data = cells, mapping = grid_map) + layout_grid(order = recipe$windows$instance_id) + x_scale +
     ggplot2::scale_y_discrete(labels = labels) +
     geom_grid(id = "residues") +
     coord_grid() +

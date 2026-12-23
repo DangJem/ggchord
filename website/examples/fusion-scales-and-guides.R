@@ -3,7 +3,7 @@ library(tibble)
 
 reference <- data.frame(seq_id = c("A", "B"), length = c(100, 80))
 
-backbones <- ggchord(reference) +
+backbones <- ggchord(reference, aes(seq_id = seq_id, length = length)) +
   geom_seq_arrow(aes(colour = seq_id), id = "backbone")
 arc <- backbones + coord_chord()
 rows <- backbones + coord_collinear()
