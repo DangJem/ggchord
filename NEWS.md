@@ -1,5 +1,24 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Drive continuous-coordinate panel and layer computation in topological
+  dependency order via `BuildPlan`, share per-layer body geometry across
+  `coord_chord()`, `coord_collinear()`, `coord_circular()`, `coord_spokes()`,
+  and `coord_sankey()`, and evaluate each layer's data callback once per build.
+- Support `pair_member` selection and side-conflict checks across `geom_gene()`,
+  `geom_feature()`, `geom_primer()`, `geom_seq_region()`, `geom_site()`, and
+  `geom_cuts()`; restrict `geom_cuts(unknown_cut = "site")` to `shape = "tick"`
+  with preparer recognition evidence; support `geom_cuts()` and
+  `geom_site(boundary = ...)` in `coord_grid()`; and support
+  `shape_spec(marker = ..., marker_mode = "integrated")` polyline splitting.
+- Report `label_fixed(overlap = "allow")` conflicts against fixed resources or
+  geometry obstacles cleanly as `"overlap_allowed"`, reserve physical backbone,
+  feature, and track extents in multi-ring radii, and check full-contour
+  crossings of wide radial ribbons over intermediate circular rings.
+- Preserve constituent `source_record_keys` on multi-member summarized links
+  from `bundle_ggchord_links()` and `merge_ggchord_links()`, support measured
+  snapshots in `map_alignment_position()`, restore user visual columns in
+  `coord_dotplot()`, isolate non-track source roles in `geom_track_interval()`,
+  and support default canonical cells in `geom_consensus()` and `geom_logo()`.
 - Use `geom_labels()` to select a label by geometry family or bound layer,
   `label_fixed()` and `label_repel()` for placement, and
   `geom_seq_label_circle_center()` for the circular centre.
@@ -61,7 +80,7 @@
 - Register plot methods once on package load. Errors when adding an
   unsupported component now identify the expression supplied to `+`.
   Drawable gtables no longer retain a complete copy of the refined build.
-- Accept `NA` in `shape_feature()` to suppress a part's fill or outline.
+- Accept `NA` in `shape_spec()` to suppress a part's fill or outline.
 - Apply `stat_coverage(empty_domain = ...)` to unobserved references even
   when mapped discrete styles group the observed intervals. Empty references
   contribute one series per panel with no input style or source members,

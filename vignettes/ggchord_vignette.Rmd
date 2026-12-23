@@ -32,17 +32,25 @@ library(ggplot2)
 
 Start from the complete reference table. Each observation layer takes its own data and evaluates mappings on that table. Add another geom_seq() to draw a second backbone style on the same reference, or omit the backbone while keeping the coordinate frame.
 
-Map ribbon fill to `identity_pct` and add `scale_fill_pident()` for the stepped Identity (%) guide from 0 to 100.
+Map ribbon fill to `identity_pct` and add `scale_fill_identity_pct()` for the stepped Identity (%) guide from 0 to 100.
 
 ```{r workflow-2}
 refs <- seq_data_example
 relationships <- ribbon_data_example
 
-comparison <- ggchord(refs) +
-  geom_link_ribbon(aes(fill = identity_pct), data = relationships) +
-  scale_fill_pident() +
+comparison <- ggchord(refs, aes(seq_id = seq_id, length = length)) +
+  geom_link_ribbon(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        strand = strand, strand2 = strand2, fill = identity_pct),
+    data = relationships
+  ) +
+  scale_fill_identity_pct() +
   geom_seq(linewidth = 0.6) +
-  geom_seq_label(label_layout = layout_label_fixed(orientation = "tangent", offset = 5)) +
+  geom_seq_label(
+    aes(label = seq_id),
+    label_layout = label_fixed(orientation = "tangent", offset = 5)
+  ) +
   scale_seq_continuous(guide = "none")
 
 comparison + coord_chord(start_angle = 90, fit = "labels")
@@ -50,19 +58,19 @@ comparison + coord_chord(start_angle = 90, fit = "labels")
 
 ## Change the display and keep the observations {#multi-sequence-start-collinear}
 
-The reference layout owns display order, orientation and physical spacing. The coordinate system projects that arrangement. Use an explicit orientation to reverse a displayed reference while retaining the original biological strands.
+The reference layout owns display order and orientation. The coordinate system projects that arrangement and controls physical spacing. Use an explicit orientation to reverse a displayed reference while retaining the original biological strands.
 
 ```{r workflow-3}
 order <- refs$seq_id
 direction <- setNames(c(-1, rep(1, length(order) - 1)), order)
 comparison +
-  layout_sequences(order = order, orientation = direction, row_gap = 8) +
-  coord_collinear()
+  layout_sequences(order = order, orientation = direction) +
+  coord_collinear(row_gap = 8)
 ```
 
 ## Annotate one circular map {#circular-start}
 
-Use one reference per Circular panel. Add `layout_annotations(scenario = "plasmid")` to place interval features and genes inside the ring. The labels follow the layer named `genes`. Their default layout tries the feature itself, then an open area inside the ring, then an outside callout. Set `leader` on the label layer to control the connecting line.
+Use one reference per Circular panel. Add `layout_annotations(preset = "circular_inside")` to place interval features and genes inside the ring. The labels follow the layer named `genes`. Their default layout tries the feature itself, then an open area inside the ring, then an outside callout. Set `leader` on the label layer to control the connecting line.
 
 ```{r workflow-4}
 ref <- data.frame(seq_id = "map", length = 1000, topology = "circular")
@@ -72,10 +80,13 @@ features <- data.frame(
 )
 
 ggchord() +
-  geom_seq(data = ref) +
-  geom_gene(data = features, fill = "#277A73", id = "genes") +
-  geom_feature_label(aes(label = label), anchor_layer = "genes") +
-  layout_annotations(scenario = "plasmid") +
+  geom_seq(aes(seq_id = seq_id, length = length, topology = topology), data = ref) +
+  geom_gene(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand),
+    data = features, fill = "#277A73", id = "genes"
+  ) +
+  geom_feature_label(aes(label = label), layer = "genes") +
+  layout_annotations(preset = "circular_inside") +
   coord_circular() +
   theme_ggchord_plasmid()
 ```
@@ -89,11 +100,11 @@ source(system.file("examples", "plasmid-map.R", package = "ggchord"))
 draw_plasmid_map(ref, features)
 ```
 
-Inside feature lanes reserve 7 mm by default. Use `position_plasmid_inside(lane_gap = ...)` on the body layer to change the minimum. On a closed map, when a feature has another lane inside it, its inward label must fit in the adjacent gap. Crowded labels can slide along the arc and use a single bend with an inward first segment. If the text still does not fit, the body layout widens this gap, moving the deeper lanes together, and places the labels again. Reporting or hiding applies after the available room has been tried. Set `region = "outside"` on a label layer to place its names outside from the outset.
+Inside feature lanes reserve 7 mm by default. Use `position_lanes(side = "inside", lane_gap = ...)` on the body layer to change the minimum. On a closed map, when a feature has another lane inside it, its inward label must fit in the adjacent gap. Crowded labels can slide along the arc and use a single bend with an inward first segment. If the text still does not fit, the body layout widens this gap, moving the deeper lanes together, and places the labels again. Reporting or hiding applies after the available room has been tried. Set `region = "outside"` on a label layer to place its names outside from the outset.
 
-On a circular map, even a three-base interval keeps its assigned shape. The two ATG annotations on pETDuet-1 are narrow arrows. The 19 bp tet operators on pTRIPZ are short blocks. To emphasise an interval’s location, use `geom_feature(shape = "point")`: the circle marks its midpoint and the position export retains both source endpoints. For an arrow whose ends need more space than the interval provides, `short_feature = "shrink"` in `shape_feature()` shortens the ends to fit.
+On a circular map, even a three-base interval keeps its assigned shape. The two ATG annotations on pETDuet-1 are narrow arrows. The 19 bp tet operators on pTRIPZ are short blocks. To emphasise an interval’s location, use `geom_feature(shape = "circle")`: the circle marks its midpoint and the position export retains both source endpoints. For an arrow whose ends need more space than the interval provides, `short_span = "shrink"` in `shape_spec()` shortens the ends to fit.
 
-Exterior names in a plasmid map are horizontal. By default their ends follow the circular outline, with crowded names fanning out in source order. You can switch the whole view to side queues with top and bottom fans by adding `layout_annotations(scenario = "plasmid", outside = "perimeter")`. Set `outside = "contour"` for the circular arrangement explicitly.
+Exterior names in a plasmid map are horizontal. By default their ends follow the circular outline, with crowded names fanning out in source order. You can switch the whole view to side queues with top and bottom fans by adding `layout_annotations(preset = "circular_inside", outside_layout = "perimeter")`. Set `outside_layout = "contour"` for the circular arrangement explicitly.
 
 To label a local run of matching features once, set `repeats = "collect"` on `geom_feature_label()`. The map shows the name and count with a bracket marking the members. Use this with an inside or an outside label layout. Each member keeps its own coordinates in the position export. The installed plasmid recipe uses this option for both label layers.
 
@@ -108,8 +119,13 @@ hsp <- data.frame(
   seq_id2 = "B", start2 = 80, end2 = 370, strand2 = "-"
 )
 
-ggchord(refs_pair) +
-  geom_dotplot_segment(data = hsp) +
+ggchord(refs_pair, aes(seq_id = seq_id, length = length)) +
+  geom_dotplot_segment(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        strand = strand, strand2 = strand2),
+    data = hsp
+  ) +
   layout_dotplot(x_order = "A", y_order = "B") +
   coord_dotplot()
 ```
@@ -123,10 +139,13 @@ ref <- data.frame(seq_id = "A", length = 1000)
 signal <- data.frame(seq_id = "A", pos = c(50, 250, 450, 650, 850),
   value = c(3, 7, 6, 10, 4))
 
-ggchord(ref) +
+ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   layout_track("signal", thickness = 6) +
-  geom_track_line(data = signal, track = "signal", colour = "#277A73") +
+  geom_track_line(
+    aes(seq_id = seq_id, x = pos, y = value),
+    data = signal, track = "signal", colour = "#277A73"
+  ) +
   scale_y_continuous(name = "Signal") +
   coord_collinear()
 ```
@@ -139,7 +158,9 @@ Fusion arranges independent plots by view ID. Use `geom_link_ribbon()` or `geom_
 ref <- data.frame(seq_id = "A", length = 1000)
 region <- data.frame(seq_id = "A", start = 200, end = 500)
 
-overview <- ggchord(ref) + geom_seq() + coord_circular()
+overview <- ggchord(ref, aes(seq_id = seq_id, length = length)) +
+  geom_seq() +
+  coord_circular()
 combined <- fusion_magnify_auto(overview, region, expand = 50)
 combined
 ```

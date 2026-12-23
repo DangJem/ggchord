@@ -10,7 +10,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-<!-- Reviewed English source SHA-256: c35dea211e1226fd75261af66104c5aad90c2b0c5d104ad2e648f10bf1febc0c -->
+<!-- Reviewed English source SHA-256: 86107db009ffa1eeb780bdecabcad0f515025fa134efd482ece9f38d694e356e -->
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(eval = FALSE, collapse = TRUE)
@@ -32,17 +32,25 @@ library(ggplot2)
 
 从完整参考表起图。观察层各自接收数据并在该表上求值映射。可以添加另一层 geom_seq()，在同一参考上使用第二种骨架样式，也可以省略骨架而保留坐标框架。
 
-将连带填色映射到 `identity_pct`，再添加 `scale_fill_pident()`，即可绘制 0 到 100 的 Identity (%) 阶梯图例。
+将连带填色映射到 `identity_pct`，再添加 `scale_fill_identity_pct()`，即可绘制 0 到 100 的 Identity (%) 阶梯图例。
 
 ```{r workflow-2}
 refs <- seq_data_example
 relationships <- ribbon_data_example
 
-comparison <- ggchord(refs) +
-  geom_link_ribbon(aes(fill = identity_pct), data = relationships) +
-  scale_fill_pident() +
+comparison <- ggchord(refs, aes(seq_id = seq_id, length = length)) +
+  geom_link_ribbon(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        strand = strand, strand2 = strand2, fill = identity_pct),
+    data = relationships
+  ) +
+  scale_fill_identity_pct() +
   geom_seq(linewidth = 0.6) +
-  geom_seq_label(label_layout = layout_label_fixed(orientation = "tangent", offset = 5)) +
+  geom_seq_label(
+    aes(label = seq_id),
+    label_layout = label_fixed(orientation = "tangent", offset = 5)
+  ) +
   scale_seq_continuous(guide = "none")
 
 comparison + coord_chord(start_angle = 90, fit = "labels")
@@ -50,19 +58,19 @@ comparison + coord_chord(start_angle = 90, fit = "labels")
 
 ## 调整显示布局并保留观察数据 {#multi-sequence-start-collinear}
 
-参考布局决定显示顺序、方向和物理间距，坐标系负责投影。显式设置 orientation 可以反向显示指定参考，同时保留原始生物学链向。
+参考布局决定显示顺序与方向，坐标系负责投影并控制物理间距。显式设置 orientation 可以反向显示指定参考，同时保留原始生物学链向。
 
 ```{r workflow-3}
 order <- refs$seq_id
 direction <- setNames(c(-1, rep(1, length(order) - 1)), order)
 comparison +
-  layout_sequences(order = order, orientation = direction, row_gap = 8) +
-  coord_collinear()
+  layout_sequences(order = order, orientation = direction) +
+  coord_collinear(row_gap = 8)
 ```
 
 ## 标注单序列圆图 {#circular-start}
 
-每个圆图面板只使用一条参考序列。添加 `layout_annotations(scenario = "plasmid")` 后，区间特征和基因会在参考圈内分道。标签绑定名为 `genes` 的图层，默认依次尝试本体、圈内空位和圈外引线位置。标签层的 `leader` 参数控制引线。
+每个圆图面板只使用一条参考序列。添加 `layout_annotations(preset = "circular_inside")` 后，区间特征和基因会在参考圈内分道。标签绑定名为 `genes` 的图层，默认依次尝试本体、圈内空位和圈外引线位置。标签层的 `leader` 参数控制引线。
 
 ```{r workflow-4}
 ref <- data.frame(seq_id = "map", length = 1000, topology = "circular")
@@ -72,10 +80,13 @@ features <- data.frame(
 )
 
 ggchord() +
-  geom_seq(data = ref) +
-  geom_gene(data = features, fill = "#277A73", id = "genes") +
-  geom_feature_label(aes(label = label), anchor_layer = "genes") +
-  layout_annotations(scenario = "plasmid") +
+  geom_seq(aes(seq_id = seq_id, length = length, topology = topology), data = ref) +
+  geom_gene(
+    aes(seq_id = seq_id, start = start, end = end, strand = strand),
+    data = features, fill = "#277A73", id = "genes"
+  ) +
+  geom_feature_label(aes(label = label), layer = "genes") +
+  layout_annotations(preset = "circular_inside") +
   coord_circular() +
   theme_ggchord_plasmid()
 ```
@@ -89,11 +100,11 @@ source(system.file("examples", "plasmid-map.R", package = "ggchord"))
 draw_plasmid_map(ref, features)
 ```
 
-圈内特征道默认留白 7 mm。需要调整最小净距时，在本体图层设置 `position_plasmid_inside(lane_gap = ...)`。在闭合图上，如果某条特征道还有下一条内道，其向心标签必须完整放入相邻道间。拥挤处的文字可沿弧错位，引线可先向心再转向一次。实际排字仍放不下时，布局器拓宽这两道之间的净距，让更内侧的特征道一起内移，然后重新排字。可用空间已试过，仍放不下的标签才按设置报告或隐藏。要让某个标签图层从一开始就排在圈外，可设 `region = "outside"`。
+圈内特征道默认留白 7 mm。需要调整最小净距时，在本体图层设置 `position_lanes(side = "inside", lane_gap = ...)`。在闭合图上，如果某条特征道还有下一条内道，其向心标签必须完整放入相邻道间。拥挤处的文字可沿弧错位，引线可先向心再转向一次。实际排字仍放不下时，布局器拓宽这两道之间的净距，让更内侧的特征道一起内移，然后重新排字。可用空间已试过，仍放不下的标签才按设置报告或隐藏。要让某个标签图层从一开始就排在圈外，可设 `region = "outside"`。
 
-在圆图上，即使区间只有三个碱基，也会按选定的形状绘制。pETDuet-1 中的两个 ATG 是很窄的箭头，pTRIPZ 中长 19 bp 的 tet operator 则是短块。若要强调区间所在的位置，可以显式指定 `geom_feature(shape = "point")`，让圆点标在区间中点。导出的位置仍包含两个来源端点。如果箭头的端部放不进区间，`shape_feature()` 默认的 `short_feature = "shrink"` 会缩短端部。
+在圆图上，即使区间只有三个碱基，也会按选定的形状绘制。pETDuet-1 中的两个 ATG 是很窄的箭头，pTRIPZ 中长 19 bp 的 tet operator 则是短块。若要强调区间所在的位置，可以显式指定 `geom_feature(shape = "circle")`，让圆点标在区间中点。导出的位置仍包含两个来源端点。如果箭头的端部放不进区间，`shape_spec()` 默认的 `short_span = "shrink"` 会缩短端部。
 
-质粒图的圈外文字保持水平。默认情况下，文字靠圆的一端沿圆周分布，密集处按锚点顺序扇开。要切换为左右分列、上下扇排，在图上加 `layout_annotations(scenario = "plasmid", outside = "perimeter")`。也可用 `outside = "contour"` 显式选择随圆周排列。
+质粒图的圈外文字保持水平。默认情况下，文字靠圆的一端沿圆周分布，密集处按锚点顺序扇开。要切换为左右分列、上下扇排，在图上加 `layout_annotations(preset = "circular_inside", outside_layout = "perimeter")`。也可用 `outside_layout = "contour"` 显式选择随圆周排列。
 
 相邻且匹配的一组重复特征可以只写一次名称。在 `geom_feature_label()` 设置 `repeats = "collect"`，图上会显示名称和数量，并用带刻线的括弧标出组员。圈内和圈外均可使用，每个成员在位置导出中仍保留自己的坐标。随包质粒绘图配方在内外两个标签图层都启用了此选项。
 
@@ -108,8 +119,13 @@ hsp <- data.frame(
   seq_id2 = "B", start2 = 80, end2 = 370, strand2 = "-"
 )
 
-ggchord(refs_pair) +
-  geom_dotplot_segment(data = hsp) +
+ggchord(refs_pair, aes(seq_id = seq_id, length = length)) +
+  geom_dotplot_segment(
+    aes(seq_id = seq_id, start = start, end = end,
+        seq_id2 = seq_id2, start2 = start2, end2 = end2,
+        strand = strand, strand2 = strand2),
+    data = hsp
+  ) +
   layout_dotplot(x_order = "A", y_order = "B") +
   coord_dotplot()
 ```
@@ -123,10 +139,13 @@ ref <- data.frame(seq_id = "A", length = 1000)
 signal <- data.frame(seq_id = "A", pos = c(50, 250, 450, 650, 850),
   value = c(3, 7, 6, 10, 4))
 
-ggchord(ref) +
+ggchord(ref, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
   layout_track("signal", thickness = 6) +
-  geom_track_line(data = signal, track = "signal", colour = "#277A73") +
+  geom_track_line(
+    aes(seq_id = seq_id, x = pos, y = value),
+    data = signal, track = "signal", colour = "#277A73"
+  ) +
   scale_y_continuous(name = "Signal") +
   coord_collinear()
 ```
@@ -139,7 +158,9 @@ Fusion 按视图 ID 排列独立图形。使用 `geom_link_ribbon()` 或 `geom_l
 ref <- data.frame(seq_id = "A", length = 1000)
 region <- data.frame(seq_id = "A", start = 200, end = 500)
 
-overview <- ggchord(ref) + geom_seq() + coord_circular()
+overview <- ggchord(ref, aes(seq_id = seq_id, length = length)) +
+  geom_seq() +
+  coord_circular()
 combined <- fusion_magnify_auto(overview, region, expand = 50)
 combined
 ```
