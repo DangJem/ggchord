@@ -292,13 +292,17 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
   ids <- vapply(layers, function(l) l$ggchord_params$track_id, character(1))
   unique_ids <- unique(ids)
   rings <- ggchord_track_rings(plot, seqs)
-  ring_domains <- ggchord_ring_domains(plot, layers, data, rings)
   for (id in unique_ids) {
     entry <- plot$ggchord$track_entries[[id]]
     selected <- union(names(entry$ring_layouts), entry$selected_rings)
     if (length(selected) && (!isTRUE(layout$circular) || any(!selected %in% rings)))
       ggchord_stop("Unknown or non-circular ring in track ", id)
   }
+  for (i in seq_along(data)) {
+    selected <- plot$ggchord$track_entries[[ids[i]]]$selected_rings
+    if (length(selected)) data[[i]] <- data[[i]][rings[data[[i]]$seq_id] %in% selected, , drop = FALSE]
+  }
+  ring_domains <- ggchord_ring_domains(plot, layers, data, rings)
   numeric_layers <- which(vapply(layers, function(l) l$ggchord_params$track_kind != "tile", logical(1)))
   values <- lapply(split(numeric_layers, ids[numeric_layers]), function(rows)
     unlist(lapply(rows, function(i) ggchord_track_domain_values(data[[i]],
@@ -341,7 +345,8 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
     declaration <- declarations[[id]]; p <- declaration$position
     direction <- if (p$side == "outside") 1 else -1
     entry <- plot$ggchord$track_entries[[id]]
-    for (seq in seqs) {
+    present <- unique(unlist(lapply(data[ids == id], function(d) as.character(d$seq_id))))
+    for (seq in intersect(seqs, present)) {
       ring <- rings[[seq]]
       if (length(entry$selected_rings) && !ring %in% entry$selected_rings) next
       domain <- ring_domains[[id]][[ring]]
@@ -395,8 +400,8 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       counters[[counter]] <- list(native = near_native + width_native, mm = near_mm + width_mm)
     }
   }
-  band_table <- ggchord_rbind_fill(bands)
-  if (!isTRUE(layout$collinear) && length(seqs) > 1L) {
+  band_table <- ggchord_rbind_fill(bands) %||% data.frame()
+  if (!isTRUE(layout$collinear) && length(seqs) > 1L && NROW(band_table)) {
     for (i in seq_len(nrow(band_table))) for (other in setdiff(seqs, band_table$seq_id[i])) {
       path <- ggchord_track_frame(seq(0, ref$lens[[other]], length.out = 65L), other, layout)$base
       polygon <- band_polygons[[i]]
@@ -571,14 +576,16 @@ ggchord_layout_tracks <- function(plot, layout, registry, inputs) {
       baseline = rep(if (p$track_kind == "bar") p$baseline else NA_real_, nrow(d)), stringsAsFactors = FALSE)
   }
   obstacle <- band_table
-  obstacle$start <- 1; obstacle$end <- unname(ref$lens[obstacle$seq_id])
+  if (!NROW(obstacle)) obstacle <- data.frame(seq_id = character(), normal_min = numeric(),
+    normal_max = numeric(), mapper_sign = numeric(), track_id = character())
+  obstacle$start <- rep(1, nrow(obstacle)); obstacle$end <- unname(ref$lens[obstacle$seq_id])
   if (!isTRUE(layout$collinear)) {
     low <- pmin(obstacle$normal_min * obstacle$mapper_sign, obstacle$normal_max * obstacle$mapper_sign)
     high <- pmax(obstacle$normal_min * obstacle$mapper_sign, obstacle$normal_max * obstacle$mapper_sign)
     obstacle$normal_min <- low; obstacle$normal_max <- high
   }
   obstacle$side <- ifelse(obstacle$normal_min >= 0, "positive", ifelse(obstacle$normal_max <= 0, "negative", "both"))
-  obstacle$priority <- 1; obstacle$source_layer <- paste0("track:", obstacle$track_id)
+  obstacle$priority <- rep(1, nrow(obstacle)); obstacle$source_layer <- if (nrow(obstacle)) paste0("track:", obstacle$track_id) else character()
   layout$track_registry <- band_table; layout$track_scales <- scales
   layout$ring_domains <- ring_domains
   layout$track_band_polygons <- band_polygons

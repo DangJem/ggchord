@@ -129,15 +129,20 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
                                           "layout_sequences(curvature)", if (collinear) 0 else 1)
 
   circular <- isTRUE(plot$coordinates$ggchord_circular)
-  if (circular) {
+  if (circular && identical(plot$coordinates$rings %||% "single", "single")) {
     source <- chord$display_instances$seq_id %||% seqs
     if (length(unique(source)) != 1L)
       ggchord_stop("coord_circular() requires one reference per panel")
   }
 
   seq_ring <- chord$display_instances$ring_id
+  if (!is.null(arrangement$ring_ids)) {
+    seq_ring <- unname(arrangement$ring_ids[seqs])
+    seqRadius <- ggchord_ring_radii(plot, arrangement, seqs, seqRadius)
+  }
   if (!is.null(seq_ring))
-    seq_ring <- setNames(seq_ring[match(seqs, chord$display_instances$key)], seqs)
+    seq_ring <- if (!is.null(arrangement$ring_ids)) setNames(seq_ring, seqs) else
+      setNames(seq_ring[match(seqs, chord$display_instances$key)], seqs)
 
   if (!is.numeric(seqRadius) || any(!is.finite(seqRadius)) || any(seqRadius <= 0)) {
     ggchord_stop("seq_radius must contain finite positive numbers")
@@ -157,7 +162,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
   } else {
     pal <- if (isTRUE(plot$coordinates$ggchord_circular)) "#252525" else
       chord_default_palette(n)
-    seq_colors <- setNames(pal, seqs)
+    seq_colors <- setNames(rep_len(pal, length(seqs)), seqs)
   }
 
   # --- Process ribbons ---
@@ -742,7 +747,7 @@ compute_chord_geometry_single <- function(plot, geometry_cache = NULL, body_meas
       collinear_right_normal = identical(plot$coordinates$collinear_seq_axis, "vertical"),
       collinear_vertical = isTRUE(plot$coordinates$ggchord_sankey) ||
         identical(plot$coordinates$collinear_seq_axis, "vertical"))
-  } else function(...) compute_chord_layout(..., ring = seq_ring)
+  } else function(...) compute_chord_layout(..., ring = seq_ring, ring_settings = arrangement$ring_settings)
   layout <- layout_strategy(
     seqs = seqs, lens = lens, seq_labels = seq_labels,
     length_mode = arrangement$length_mode %||% "proportional",

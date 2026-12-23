@@ -511,6 +511,7 @@ ggchord_draw_layer <- function(layer, geometry, input = NULL) {
 #' @noRd
 ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
                                         data = ggchord_layer_source(lyr, fallback)) {
+  if (identical(lyr$ggchord_type, "seq_group_label")) return(data.frame(.row = 1L))
   if (!is.null(lyr$ggchord_params$panel_input)) return(lyr$ggchord_params$panel_input)
   if (!is.null(lyr$ggchord_params$backbone_input)) return(lyr$ggchord_params$backbone_input)
   if (is.null(data)) return(NULL)

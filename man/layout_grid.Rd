@@ -6,23 +6,29 @@
 \usage{
 layout_grid(
   order = NULL,
-  line_width = NULL,
+  columns_per_line = NULL,
   row_gap = NULL,
   block_gap = NULL,
-  repeat_labels = TRUE
+  repeat_labels = TRUE,
+  group_by = NULL,
+  group_gap = NULL
 )
 }
 \arguments{
 \item{order}{Distinct row IDs from top to bottom. Supply a subset to
 display only those rows. The default follows the input.}
 
-\item{line_width}{Maximum number of displayed columns per block. By
+\item{columns_per_line}{Maximum number of displayed columns per block. By
 default all columns share one block.}
 
 \item{row_gap, block_gap}{Extra space between rows or blocks, in millimetres
 or absolute grid units. The default is zero between rows and 2 mm between blocks.}
 
 \item{repeat_labels}{Repeat row names in every block.}
+
+\item{group_by}{Grouping column or \code{\link[=seq_groups]{seq_groups()}} declaration.}
+
+\item{group_gap}{Gap in mm at group boundaries.}
 }
 \value{
 A layout declaration for \code{\link[=coord_grid]{coord_grid()}}.
@@ -37,6 +43,6 @@ guide is enabled. The common column title is printed once for the panel.
 \examples{
 aln <- as_ggchord_alignment(c(A = "AC-GTT", B = "ACTGTA"), "DNA")
 ggchord(data = alignment_cells(aln)) + geom_grid() +
-  layout_grid(order = c("B", "A"), line_width = 3, row_gap = 1,
+  layout_grid(order = c("B", "A"), columns_per_line = 3, row_gap = 1,
               block_gap = 4, repeat_labels = FALSE) + coord_grid()
 }

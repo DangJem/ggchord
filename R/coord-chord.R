@@ -65,14 +65,15 @@ new_coord_chord <- function(rotation, ratio, xlim, ylim, expand, clip, fit,
 #'   geom_gene(data = genes, aes(fill = type)) +
 #'   geom_link_ribbon(data = links) +
 #'   coord_chord(start_angle = 90)
-coord_chord <- function(start_angle = 0, direction = "counterclockwise",
-    xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry") {
+coord_chord <- function(start_angle = 0, direction = "counterclockwise", xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry", ..., angular_gap = NULL, radius = NULL, curvature = NULL, group_gap = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
+  if (length(list(...))) ggchord_stop("Unexpected coordinate argument")
   direction <- ggchord_coord_direction(start_angle, direction)
   settings <- ggchord_coord_settings(1, xlim, ylim, expand, clip, fit)
+  geometry_options <- list(angular_gap = angular_gap, radius = radius, curvature = curvature, group_gap = group_gap)
   ggproto(NULL, CoordChord, !!!settings,
-    rotation = start_angle %% 360, reference_direction = direction)
+    rotation = start_angle %% 360, reference_direction = direction, geometry_options = geometry_options)
 }
 
 ggchord_coord_direction <- function(start_angle, direction) {

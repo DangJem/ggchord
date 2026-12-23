@@ -324,7 +324,7 @@ segment_ggchord_data <- function(x, loci, boundary = "trim",
   row_id <- loci$row_id %||% loci$locus_id
   windows <- data.frame(seq_id = sequences$seq_id, instance_id = sequences$seq_id,
     start = 1, end = sequences$length, row_id = row_id)
-  layout <- layout_sequences(order = sequences$seq_id, orientation = orientation,
-    segment_gap = if (anyDuplicated(row_id)) segment_gap, windows = windows)
+  layout <- layout_sequences(order = sequences$seq_id, orientation = orientation, windows = windows)
+  if (anyDuplicated(row_id)) layout$segment_gap <- segment_gap
   list(data = data, layout = layout, report = list(focus = data_report(data), windows = windows))
 }

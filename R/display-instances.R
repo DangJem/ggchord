@@ -374,7 +374,7 @@ ggchord_resolve_reference <- function(plot) {
   }
   if (is.null(reference)) ggchord_stop(
     "ggchord(): supply a complete reference in ggchord(data = ...) or geom_seq(data = ...)")
-  reference <- reference[order(reference$seq_id, method = "radix"), , drop = FALSE]
+  # Reference row order is retained for group declaration defaults.
   rownames(reference) <- NULL
   plot$ggchord$reference_table <- reference
   plot$ggchord$data$seq_data <- reference
@@ -398,6 +398,10 @@ ggchord_prepare_instances <- function(plot, seqs) {
     plot$ggchord$instance_table <- data.frame(instance_id = order, seq_id = order,
       declared_order = seq_along(order), window_start = 1,
       window_end = seqs$length[match(order, seqs$seq_id)])
+    if (!is.null(arrangement$groups))
+      plot$ggchord$instance_table$seq_group_id <- arrangement$groups$seq_group_id
+    if (!is.null(arrangement$ring_ids))
+      plot$ggchord$instance_table$ring_id <- unname(arrangement$ring_ids[order])
     return(plot)
   }
   refs <- windows$seq_id %||% order
@@ -409,6 +413,10 @@ ggchord_prepare_instances <- function(plot, seqs) {
   side <- if (mirrored) rep(c("left", "right"), each = length(ids) / 2L) else rep(NA_character_, length(ids))
   instances <- data.frame(instance_id = ids, seq_id = refs,
     declared_order = seq_along(ids), key = ids, side = side, stringsAsFactors = FALSE)
+  if (!is.null(arrangement$groups))
+    instances$seq_group_id <- rep(arrangement$groups$seq_group_id, if (mirrored) 2L else 1L)
+  if (!is.null(arrangement$ring_ids))
+    instances$ring_id <- rep(unname(arrangement$ring_ids[order]), if (mirrored) 2L else 1L)
   derivation <- plot$ggchord$magnify_instances
   if (!is.null(derivation)) {
     instances$source_instance_id <- derivation$pred[match(instances$instance_id, derivation$instance_id)]

@@ -11,7 +11,11 @@ coord_spokes(
   ylim = NULL,
   expand = FALSE,
   clip = "on",
-  fit = "geometry"
+  fit = "geometry",
+  ...,
+  inner_radius = NULL,
+  curvature = NULL,
+  group_gap = NULL
 )
 }
 \arguments{

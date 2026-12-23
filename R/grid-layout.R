@@ -112,7 +112,8 @@ ggchord_grid_spacing <- function(plot) {
   }
   space$row_top <- heights(space$row_top)
   space$row_bottom <- heights(space$row_bottom)
-  space$row_gap <- rep(domain$layout$row_gap, length(domain$rows))
+  space$row_gap <- ggchord_group_boundary_gap(rep(domain$layout$row_gap, length(domain$rows)),
+    domain$groups$seq_group_id, domain$layout$group_gap)
   for (layer in plot$layers) {
     link <- layer$ggchord_params$grid_ribbon %||% layer$ggchord_params$grid_link
     if (is.null(link)) next
@@ -643,6 +644,10 @@ ggchord_grid_project <- function(plot, space, metric) {
   plot$layers <- unlist(lapply(plot$layers, function(layer) {
     type <- layer$ggchord_type %||% ""
     if (type == "seq") return(list(ggplot2::geom_blank(data = data.frame(), inherit.aes = FALSE)))
+    if (type == "seq_group_label") {
+      geometry <- ggchord_grid_group_labels(layer, domain, frame, metric, plot$ggchord_alignment)
+      return(list(ggchord_grid_materialized_layer(layer, geometry, ggchord_effective_mapping(layer))))
+    }
     if (type == "track") return(list(layer))
     if (type %in% c("gene_poly", "restriction_site"))
       return(list(ggchord_grid_feature(layer, plot, frame, metric)))

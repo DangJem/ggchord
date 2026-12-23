@@ -150,9 +150,9 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     ggchord_empty_obstacles()
   }
   primary <- geometry_cache$reference %||% compute_chord_geometry_single(plot, geometry_cache)
-  if (isTRUE(plot$coordinates$ggchord_radial)) primary$radial_angles <- setNames(
-    (plot$coordinates$radial_start_angle + (if (plot$coordinates$radial_clockwise) -1 else 1) *
-      360 * (seq_along(primary$seqs) - 1) / length(primary$seqs)) * pi / 180, primary$seqs)
+  if (isTRUE(plot$coordinates$ggchord_radial))
+    primary$radial_angles <- ggchord_spokes_angles(plot, primary$seqs)
+  primary$seq_groups <- plot$ggchord$sequence_layout$groups
   primary$pair_paths <- ggchord_pair_paths(plot)
   primary$display_instances <- plot$ggchord$display_instances
   primary$complete_display_instances <- plot$ggchord$complete_display_instances
@@ -400,6 +400,12 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
     registry <- projected$geometry
     primary$radial_endpoints <- projected$endpoints
   }
+  for (layer in plot$layers) if (identical(layer$ggchord_type, "seq_group_label")) {
+    id <- layer$ggchord_layer_id
+    group_labels <- ggchord_path_group_labels(layer, primary, plot)
+    registry[[id]] <- list(seq_group_label = group_labels$geometry)
+    inputs[[id]] <- list(seq_group_label = group_labels$summary)
+  }
   primary$layer_geometry <- registry
   primary$layer_inputs <- inputs
   primary$layer_layouts <- layouts
@@ -497,6 +503,7 @@ ggchord_geometry_with_body_plan <- function(plot, plan, geometry_cache, gap_cach
       if (isTRUE(primary$collinear) && nrow(collect("seq"))) collect("seq"),
       if (isTRUE(primary$collinear) && nrow(collect("seq_break"))) collect("seq_break")
       , collect("seq_ends", c("x", "y"))
+      , collect("seq_group_label", c("x", "y"))
       , collect("track", c("x", "y"))
       , collect("domain_label", c("x", "y"))
       , if (nrow(collect("seq_scale"))) collect("seq_scale")

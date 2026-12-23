@@ -82,7 +82,7 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   units <- setNames(seqs$seq_unit, seqs$seq_id)
   inputs <- list()
   for (layer in plot$layers) {
-    if (is.null(layer$ggchord_type)) next
+    if (is.null(layer$ggchord_type) || identical(layer$ggchord_type, "seq_group_label")) next
     if (!identical(layer$ggchord_type, "alignment"))
       ggchord_stop("coord_dotplot(): use geom_dotplot_point() or geom_dotplot_segment(); unsupported layer: ", layer$ggchord_type)
     fallback <- ggchord_layer_fallback(layer, plot$ggchord$data)
@@ -126,8 +126,18 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
   membership <- if (!is.null(panels)) ggchord_facet_backbones(plot, panels, facet$params)
   build_axis <- function(axis) {
     ids <- config[[paste0(axis, "_order")]] %||% seqs$seq_id
-    frame <- ggchord_dotplot_axis(seqs, ids, config[[paste0(axis, "_orientation")]],
-      config[[paste0(axis, "_gap")]], axis)
+    direction <- ggchord_layout_values(config[[paste0(axis, "_orientation")]], ids, field = "orientation", default = 1)
+    gap <- ggchord_layout_values(config[[paste0(axis, "_gap")]], ids, field = "gap", default = 0)
+    groups <- ggchord_resolve_groups(config[[paste0(axis, "_group_by")]], seqs,
+      data.frame(instance_id = seqs$seq_id, seq_id = seqs$seq_id), ids, direction)
+    if (!is.null(groups)) {
+      ids <- groups$key
+      direction <- setNames(groups$orientation, ids)
+      gap <- ggchord_group_boundary_gap(gap[ids], groups$seq_group_id,
+        config[[paste0(axis, "_group_gap")]])
+    }
+    frame <- ggchord_dotplot_axis(seqs, ids, direction, gap, axis)
+    if (!is.null(groups)) frame$seq_group_id <- groups$seq_group_id
     if (!isTRUE(free[[axis]])) return(rep(list(frame), count))
     key <- paste0("SCALE_", toupper(axis))
     scales <- panels[[key]]
@@ -136,7 +146,7 @@ ggchord_dotplot_geometry <- function(plot, for_drawing = FALSE) {
       local <- frame[frame$seq_id %in% selected, , drop = FALSE]
       if (!nrow(local)) ggchord_stop("No complete reference for free Dotplot ", axis, " axis")
       ggchord_dotplot_axis(seqs, local$seq_id, setNames(local$orientation, local$seq_id),
-        ggchord_layout_values(config[[paste0(axis, "_gap")]], ids, field = "gap", default = 0)[local$seq_id], axis)
+        gap[local$seq_id], axis)
     })
     frames[match(scales, unique(scales))]
   }
@@ -220,6 +230,12 @@ ggchord_prepare_dotplot <- function(plot) {
   for (i in seq_along(plot$layers)) {
     layer <- plot$layers[[i]]
     if (is.null(layer$ggchord_type)) next
+    if (identical(layer$ggchord_type, "seq_group_label")) {
+      geometry <- ggchord_axis_group_labels(layer, layout$axis_layout, layout)
+      plot$layers[[i]] <- reconstruct_layer(layer, geometry, ggchord_effective_mapping(layer))
+      layout$layer_geometry[[layer$ggchord_layer_id]] <- list(seq_group_label = geometry)
+      next
+    }
     layer <- ggchord_resolve_style_defaults(layer, plot$mapping)
     layer <- ggchord_bind_visual_mapping(layer, plot)
     inputs <- layout$layer_inputs[[layer$ggchord_layer_id]]

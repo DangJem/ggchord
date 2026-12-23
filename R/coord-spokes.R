@@ -31,15 +31,16 @@
 #'   geom_link_ribbon(data = links) +
 #'   layout_sequences(inner_radius = 0.3) +
 #'   coord_spokes(start_angle = 90)
-coord_spokes <- function(start_angle = 0, direction = "clockwise",
-    xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry") {
+coord_spokes <- function(start_angle = 0, direction = "clockwise", xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry", ..., inner_radius = NULL, curvature = NULL, group_gap = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
+  if (length(list(...))) ggchord_stop("Unexpected coordinate argument")
   direction <- ggchord_coord_direction(start_angle, direction)
   base <- coord_collinear(ratio = 1, xlim = xlim, ylim = ylim,
     expand = expand, clip = clip, fit = fit)
+  geometry_options <- list(inner_radius = inner_radius, curvature = curvature, group_gap = group_gap)
   ggproto("CoordSpokes", base, ggchord_radial = TRUE,
-    radial_start_angle = start_angle %% 360, radial_clockwise = direction == "clockwise")
+    radial_start_angle = start_angle %% 360, radial_clockwise = direction == "clockwise", geometry_options = geometry_options)
 }
 
 # An isometry per source frame: along-axis distances and physical band widths
@@ -294,8 +295,7 @@ ggchord_radial_paths <- function(layout, plot, inputs = NULL) {
   if (isTRUE(layout$radial_projected)) ggchord_stop("Reference already projected")
   n <- length(layout$seqs)
   if (n < 2L) ggchord_stop("coord_spokes(): at least two displayed sequences are required")
-  theta <- (plot$coordinates$radial_start_angle +
-    (if (plot$coordinates$radial_clockwise) -1 else 1) * 360 * (seq_len(n) - 1) / n) * pi / 180
+  theta <- ggchord_spokes_angles(plot, layout$seqs)
   tab <- layout$sequence_layout
   frames <- data.frame(key = layout$seqs, theta = theta, tx = cos(theta), ty = sin(theta),
     nx = -sin(theta), ny = cos(theta), inner = plot$coordinates$radial_inner_radius,
@@ -406,4 +406,18 @@ ggchord_map_radial <- function(layout, seq_id, position, inverse, source) {
   out <- data.frame(seq_id = ids, position = unname(pos + if (source) origin - 1 else 0),
     x = xy[,1], y = xy[,2], seq_unit = layout$seq_unit, stringsAsFactors = FALSE)
   ggchord_restore_instance_data(out, layout$display_instances)
+}
+
+
+ggchord_spokes_angles <- function(plot, ids) {
+  n <- length(ids)
+  groups <- plot$ggchord$sequence_layout$groups
+  value <- plot$ggchord$sequence_layout$group_gap
+  gap <- ggchord_group_boundary_gap(rep(0, n), groups$seq_group_id[match(ids, groups$key)],
+    ggchord_layout_mm(value, "angular group_gap"), TRUE)
+  if (sum(gap) >= 360) ggchord_stop("Group gaps leave no angle for spokes")
+  step <- (360 - sum(gap)) / n + gap
+  angle <- c(0, head(cumsum(step), -1L))
+  setNames((plot$coordinates$radial_start_angle +
+    (if (plot$coordinates$radial_clockwise) -1 else 1) * angle) * pi / 180, ids)
 }

@@ -11,7 +11,12 @@ coord_chord(
   ylim = NULL,
   expand = FALSE,
   clip = "on",
-  fit = "geometry"
+  fit = "geometry",
+  ...,
+  angular_gap = NULL,
+  radius = NULL,
+  curvature = NULL,
+  group_gap = NULL
 )
 }
 \arguments{

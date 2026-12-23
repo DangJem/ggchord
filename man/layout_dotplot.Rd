@@ -10,7 +10,11 @@ layout_dotplot(
   x_orientation = 1,
   y_orientation = 1,
   x_gap = 0,
-  y_gap = 0
+  y_gap = 0,
+  x_group_by = NULL,
+  y_group_by = NULL,
+  x_group_gap = NULL,
+  y_group_gap = NULL
 )
 }
 \arguments{
@@ -19,6 +23,10 @@ layout_dotplot(
 \item{x_orientation, y_orientation}{Display orientations (1 or -1).}
 
 \item{x_gap, y_gap}{Gaps in the corresponding source coordinate unit.}
+
+\item{x_group_by, y_group_by}{Independent grouping declarations for each axis.}
+
+\item{x_group_gap, y_group_gap}{Source-unit gaps at group boundaries.}
 }
 \value{
 A Dotplot layout declaration.

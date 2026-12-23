@@ -11,7 +11,12 @@ coord_sankey(
   ylim = NULL,
   expand = FALSE,
   clip = "on",
-  fit = "geometry"
+  fit = "geometry",
+  ...,
+  row_gap = NULL,
+  column_gap = NULL,
+  curvature = NULL,
+  group_gap = NULL
 )
 }
 \arguments{
@@ -26,6 +31,12 @@ coord_sankey(
 \item{clip}{Panel clipping, \code{"on"} or \code{"off"}.}
 
 \item{fit}{Fit geometry, include labels, or require manual limits.}
+
+\item{...}{Reserved, must be empty.}
+
+\item{row_gap}{Row clearance in mm.}
+
+\item{curvature}{Signed reference bend.}
 }
 \value{
 A coordinate system for a ggchord plot.

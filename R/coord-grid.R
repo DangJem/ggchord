@@ -32,8 +32,10 @@ coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip 
 #'
 #' @param order Distinct row IDs from top to bottom. Supply a subset to
 #'   display only those rows. The default follows the input.
-#' @param line_width Maximum number of displayed columns per block. By
+#' @param columns_per_line Maximum number of displayed columns per block. By
 #'   default all columns share one block.
+#' @param group_by Grouping column or [seq_groups()] declaration.
+#' @param group_gap Gap in mm at group boundaries.
 #' @param row_gap,block_gap Extra space between rows or blocks, in millimetres
 #'   or absolute grid units. The default is zero between rows and 2 mm between blocks.
 #' @param repeat_labels Repeat row names in every block.
@@ -44,13 +46,13 @@ coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip 
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-GTT", B = "ACTGTA"), "DNA")
 #' ggchord(data = alignment_cells(aln)) + geom_grid() +
-#'   layout_grid(order = c("B", "A"), line_width = 3, row_gap = 1,
+#'   layout_grid(order = c("B", "A"), columns_per_line = 3, row_gap = 1,
 #'               block_gap = 4, repeat_labels = FALSE) + coord_grid()
-layout_grid <- function(order = NULL, line_width = NULL, row_gap = NULL,
-    block_gap = NULL, repeat_labels = TRUE) {
+layout_grid <- function(order = NULL, columns_per_line = NULL, row_gap = NULL,
+    block_gap = NULL, repeat_labels = TRUE, group_by = NULL, group_gap = NULL) {
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(order)) ggchord_id_vector(order, "layout_grid() order")
-  if (!is.null(line_width)) ggchord_label_integer(line_width, "line_width")
+  if (!is.null(columns_per_line)) ggchord_label_integer(columns_per_line, "columns_per_line")
   if (!is.logical(repeat_labels) || length(repeat_labels) != 1L || is.na(repeat_labels))
     ggchord_stop("layout_grid(): repeat_labels must be TRUE or FALSE")
   gap <- function(x, field) {
@@ -58,7 +60,8 @@ layout_grid <- function(order = NULL, line_width = NULL, row_gap = NULL,
     if (length(value) != 1L || !is.numeric(value)) ggchord_stop(field, " must be a single distance")
     value
   }
-  structure(list(order = order, line_width = line_width,
+  structure(list(order = order, columns_per_line = columns_per_line, group_by = group_by,
+    group_gap = ggchord_layout_mm(group_gap, "group_gap"),
     row_gap = gap(row_gap %||% 0, "row_gap"), block_gap = gap(block_gap %||% 2, "block_gap"),
     repeat_labels = repeat_labels), class = "ggchord_grid_layout")
 }
@@ -106,6 +109,19 @@ ggchord_grid_domain <- function(cells, layout, scale) {
   ids <- unique(as.character(cells$row_id))
   rows <- layout$order %||% ids
   if (!all(rows %in% ids)) ggchord_stop("layout_grid(): unknown row ", setdiff(rows, ids)[1L])
+  members <- cells[match(ids, cells$row_id), , drop = FALSE]
+  group_by <- layout$group_by
+  if (!is.null(group_by)) {
+    declaration <- if (inherits(group_by, "ggchord_seq_groups")) group_by else seq_groups(group_by)
+    field <- declaration$by
+    if (is.character(field) && length(field) == 1L && is.null(names(field))) {
+      if (!field %in% names(cells)) ggchord_stop("Unknown Grid grouping column ", field)
+      count <- vapply(split(cells[[field]], cells$row_id), function(x) length(unique(x)), integer(1))
+      if (any(count > 1L)) ggchord_stop("Group membership varies within Grid row ", names(count)[which(count > 1L)[1L]])
+    }
+  }
+  groups <- ggchord_resolve_groups(group_by, members, members, rows, rep(1, length(rows)), grid = TRUE)
+  if (!is.null(groups)) rows <- groups$key
   observed <- sort(unique(cells$column[cells$row_id %in% rows]))
   limits <- scale$ggchord_axis_spec$limits
   if (is.function(limits)) limits <- limits(observed)
@@ -118,9 +134,9 @@ ggchord_grid_domain <- function(cells, layout, scale) {
   trained <- scale$clone()
   trained$train(factor(cols, levels = cols))
   cols <- cols[match(trained$get_limits(), as.character(cols))]
-  width <- min(layout$line_width %||% length(cols), length(cols))
+  width <- min(layout$columns_per_line %||% length(cols), length(cols))
   list(rows = rows, registered_rows = ids, columns = cols, width = width, count = ceiling(length(cols) / width),
-    scale = trained, layout = layout)
+    scale = trained, layout = layout, groups = groups)
 }
 
 ggchord_grid_addresses <- function(domain, ids, columns) {

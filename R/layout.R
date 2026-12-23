@@ -123,7 +123,7 @@ compute_chord_layout <- function(
     # Global parameters
     rotation, debug = FALSE,
     geometry_cache = NULL, length_mode = "proportional", axis_text_style = list(),
-    ring = NULL
+    ring = NULL, ring_settings = NULL
 ) {
   # Only declared stage results enter the next context. Each stage has its
   # own frame; temporary loops and closures cannot write into another stage.

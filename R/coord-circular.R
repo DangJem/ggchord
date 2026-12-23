@@ -37,13 +37,15 @@ CoordCircular <- ggproto(
 #'   geom_gene(data = subset(genes, seq_id == "A"), aes(fill = type)) +
 #'   layout_sequences(angular_gap = 12) +
 #'   coord_circular()
-coord_circular <- function(start_angle = 0, direction = "clockwise",
-    xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry") {
+coord_circular <- function(start_angle = 0, direction = "clockwise", xlim = NULL, ylim = NULL, expand = FALSE, clip = "on", fit = "geometry", ..., angular_gap = NULL, radius = NULL, rings = "single", group_gap = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
+  if (length(list(...))) ggchord_stop("Unexpected coordinate argument")
   direction <- ggchord_coord_direction(start_angle, direction)
   settings <- ggchord_coord_settings(1, xlim, ylim, expand, clip, fit)
+  rings <- ggchord_match_choice(rings, c("single", "groups", "sequences"), "rings")
+  geometry_options <- list(angular_gap = angular_gap, radius = radius, group_gap = group_gap)
   ggproto(NULL, CoordCircular, !!!settings,
     rotation = (start_angle %% 360 + 90) %% 360, reference_direction = direction,
-    ggchord_circular = TRUE)
+    ggchord_circular = TRUE, rings = rings, geometry_options = geometry_options)
 }

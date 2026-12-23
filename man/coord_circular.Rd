@@ -11,7 +11,12 @@ coord_circular(
   ylim = NULL,
   expand = FALSE,
   clip = "on",
-  fit = "geometry"
+  fit = "geometry",
+  ...,
+  angular_gap = NULL,
+  radius = NULL,
+  rings = "single",
+  group_gap = NULL
 )
 }
 \arguments{

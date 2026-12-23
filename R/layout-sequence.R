@@ -3,25 +3,7 @@
 #' @param order Complete display order of references or instances.
 #' @param orientation Display orientation (1 or -1) by reference or instance.
 #' @param length_mode Proportional or equal display lengths.
-#' @param angular_gap Angular spacing in degrees for arc references.
-#' @param row_gap,segment_gap,column_gap Physical distances in mm. Automatic
-#'   Collinear row and Sankey row/column spacing uses the panel size and the
-#'   space occupied by features, labels and leaders on facing and exterior
-#'   sides of the paths. The automatic layout also leaves room beyond the
-#'   sequence ends. Set `row_gap` or `column_gap` to specify that distance.
-#' @param radius Relative radius for arc references.
-#' @param inner_radius Relative inner radius for radial spokes. With `NULL`,
-#'   retain a compact centre and enlarge it if nearby drawn bands need space.
-#' @param curvature Signed backbone bend for Chord, Collinear, Sankey and
-#'   Radial synteny layouts. Set a scalar, a vector named by source accession,
-#'   or `list(instance = ...)` with a vector named by display instance.
-#'   Zero draws straight paths and negative
-#'   values reverse the bend. The default is 1 (the standard arc) in Chord
-#'   and 0 in the other three layouts. In those layouts, a magnitude of 1
-#'   displaces the midpoint by one tenth of the along-axis span in the local
-#'   coordinate frame.
-#' @param align Display alignment of linear paths: start, center or end.
-#' @param anchor Source anchor positions or intervals for linear alignment.
+#' @param group_by A reference grouping column or [seq_groups()] declaration.
 #' @param windows An optional table with instance_id, seq_id, start and end.
 #' @return A layout declaration to add to a ggchord plot.
 #' @export
@@ -61,15 +43,11 @@
 #'   geom_gene(data = genes) +
 #'   layout_sequences(curvature = c(A = 0.6, B = -0.4)) +
 #'   coord_collinear()
-layout_sequences <- function(order = NULL, orientation = 1, length_mode = "proportional",
-    angular_gap = NULL, row_gap = NULL, segment_gap = NULL, column_gap = NULL,
-    radius = NULL, inner_radius = NULL, curvature = NULL, align = NULL,
-    anchor = NULL, windows = NULL) {
+layout_sequences <- function(order = NULL, orientation = 1, length_mode = "proportional", windows = NULL, group_by = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(order)) ggchord_id_vector(order, "order")
   length_mode <- ggchord_match_choice(length_mode, c("proportional", "equal"), "length_mode")
-  if (!is.null(align)) align <- ggchord_match_choice(align, c("start", "center", "end"), "align")
   if (!is.null(windows)) {
     ggchord_require_columns(windows, c("instance_id", "seq_id", "start", "end"), "layout_sequences(windows)")
     windows <- as.data.frame(windows)
@@ -87,9 +65,7 @@ layout_sequences <- function(order = NULL, orientation = 1, length_mode = "propo
       ggchord_stop("windows ring_id must contain nonempty ring identifiers")
   }
   structure(list(order = order, orientation = orientation, length_mode = length_mode,
-    angular_gap = angular_gap, row_gap = row_gap, segment_gap = segment_gap,
-    column_gap = column_gap, radius = radius, inner_radius = inner_radius,
-    curvature = curvature, align = align, anchor = anchor, windows = windows),
+    windows = windows, group_by = group_by),
     class = "ggchord_sequence_layout")
 }
 
@@ -117,6 +93,8 @@ ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
 #' @param x_order,y_order Unique reference IDs in query and subject order.
 #' @param x_orientation,y_orientation Display orientations (1 or -1).
 #' @param x_gap,y_gap Gaps in the corresponding source coordinate unit.
+#' @param x_group_by,y_group_by Independent grouping declarations for each axis.
+#' @param x_group_gap,y_group_gap Source-unit gaps at group boundaries.
 #' @return A Dotplot layout declaration.
 #' @export
 #' @examples
@@ -137,14 +115,17 @@ ggplot_add.ggchord_sequence_layout <- function(object, plot, ...) {
 #'   layout_dotplot(x_order = "A", y_order = "B", y_orientation = -1) +
 #'   coord_dotplot()
 layout_dotplot <- function(x_order = NULL, y_order = NULL, x_orientation = 1,
-    y_orientation = 1, x_gap = 0, y_gap = 0) {
+    y_orientation = 1, x_gap = 0, y_gap = 0, x_group_by = NULL, y_group_by = NULL,
+    x_group_gap = NULL, y_group_gap = NULL) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (!is.null(x_order)) ggchord_id_vector(x_order, "x_order")
   if (!is.null(y_order)) ggchord_id_vector(y_order, "y_order")
   for (gap in list(x_gap, y_gap)) if (!is.numeric(gap) || any(!is.finite(gap) | gap < 0)) ggchord_stop("Dotplot gaps must be nonnegative finite numbers")
   structure(list(x_order = x_order, y_order = y_order, x_orientation = x_orientation,
-    y_orientation = y_orientation, x_gap = x_gap, y_gap = y_gap),
+    y_orientation = y_orientation, x_gap = x_gap, y_gap = y_gap,
+    x_group_by = x_group_by, y_group_by = y_group_by,
+    x_group_gap = x_group_gap, y_group_gap = y_group_gap),
     class = c("ggchord_dotplot_layout", "ggchord_sequence_layout"))
 }
 
@@ -200,6 +181,9 @@ ggchord_configure_layout <- function(plot) {
   }
   if (!is.null(plot$ggchord$dotplot_layout)) ggchord_stop("layout_dotplot() requires coord_dotplot()")
   layout <- layout %||% layout_sequences()
+  coordinate_options <- Filter(Negate(is.null), coord$geometry_options)
+  for (field in names(coordinate_options))
+    layout[[field]] <- coordinate_options[[field]]
   source <- plot$ggchord$data$seq_data
   windows <- layout$windows
   mode <- if (isTRUE(coord$ggchord_radial)) "radial" else
@@ -214,7 +198,7 @@ ggchord_configure_layout <- function(plot) {
     "inner_radius", "curvature", "align", "anchor")
   bad <- setdiff(optional[!vapply(layout[optional], is.null, logical(1))], supported)
   if (length(bad)) ggchord_stop("Unsupported layout parameter for ", mode, ": ", bad[1L])
-  if (!is.null(layout$segment_gap) && (is.null(windows$row_id) || !anyDuplicated(windows$row_id)))
+  if (!is.null(layout$segment_gap) && is.null(layout$group_by) && (is.null(windows$row_id) || !anyDuplicated(windows$row_id)))
     ggchord_stop("segment_gap applies to windows sharing a Collinear display row")
   if (mode != "linear" && anyDuplicated(windows$row_id))
     ggchord_stop("Multiple windows in one display row require coord_collinear()")
@@ -239,10 +223,41 @@ ggchord_configure_layout <- function(plot) {
     layout$orientation[known] <- windows$orientation[known]
   }
   if (any(!layout$orientation %in% c(-1, 1))) ggchord_stop("orientation must be 1 or -1")
+  # Group directions multiply the already resolved member directions.
+  members <- if (!is.null(windows)) windows else data.frame(instance_id = order, seq_id = ids)
+  groups <- ggchord_resolve_groups(layout$group_by, source, members, order, layout$orientation)
+  layout$groups <- groups
+  if (!is.null(groups)) {
+    if (!is.null(windows$row_id) &&
+        any(windows$row_id[match(groups$key, windows$instance_id)] != groups$seq_group_id))
+      ggchord_stop("windows row_id conflicts with sequence groups")
+    old_order <- order
+    order <- groups$key
+    ids <- groups$seq_id
+    layout$order <- order
+    layout$orientation <- setNames(groups$orientation, order)
+    if (!is.null(windows)) windows <- windows[match(order, windows$instance_id), , drop = FALSE]
+    values <- function(name, default) {
+      result <- ggchord_layout_values(layout[[name]], members$seq_id, old_order, name, default)
+      result[order]
+    }
+    if (mode == "linear") {
+      if (is.null(windows)) windows <- data.frame(instance_id = order, seq_id = ids,
+        start = 1, end = source$length[match(ids, source$seq_id)])
+      windows$row_id <- groups$seq_group_id
+    }
+  }
   if (mode %in% c("chord", "circular")) {
     layout$gap <- values("angular_gap", if (mode == "chord") 2 else 0) / 360
     layout$radius <- values("radius", 1)
+    if (mode == "chord") {
+      group_gap <- ggchord_layout_mm(layout$group_gap, "angular group_gap")
+      layout$gap <- ggchord_group_boundary_gap(layout$gap, groups$seq_group_id,
+        if (is.null(group_gap)) NULL else group_gap / 360, TRUE)
+    }
   }
+  if (mode == "circular") layout <- ggchord_ring_settings(plot, layout, ids, order, windows)
+  else if (length(plot$ggchord$ring_layouts)) ggchord_stop("layout_ring() requires coord_circular()")
   layout$curvature <- values("curvature", if (mode %in% c("chord", "circular")) 1 else 0)
   if (mode %in% c("linear", "sankey")) {
     layout$auto_row_gap <- is.null(layout$row_gap)
@@ -258,6 +273,7 @@ ggchord_configure_layout <- function(plot) {
     updates$radial_inner_automatic <- is.null(layout$inner_radius)
   }
   if (mode == "linear") {
+    if (!is.null(layout$align)) layout$align <- ggchord_match_choice(layout$align, c("start", "center", "end"), "align")
     updates$collinear_align <- c(start = "left", center = "center", end = "right")[[layout$align %||% "start"]]
     if (!is.null(layout$anchor)) {
       anchor <- layout$anchor
@@ -278,6 +294,9 @@ ggchord_configure_layout <- function(plot) {
     if (length(gap) != 1L || gap <= 0) ggchord_stop("column_gap must be one positive distance")
     updates$sankey_column_gap_mm <- gap
   }
+  if (mode == "sankey" && !is.null(groups))
+    layout$row_gap <- ggchord_group_boundary_gap(layout$row_gap, groups$seq_group_id,
+      ggchord_layout_mm(layout$group_gap, "group_gap"))
   layout$windows <- windows
   plot$coordinates <- ggproto(NULL, coord, !!!updates)
   plot$ggchord$sequence_layout <- layout
@@ -402,7 +421,7 @@ ggchord_row_gap <- function(plot, layout, seqs) {
 # Sequence allocation, references and track geometry.
 ggchord_layout_sequence_step <- function(
     axisGap, axisMajLen, axisMinLen, circular, clockwise, geometry_cache, labelOffset, lens, orientation,
-    rotation, seq_curvature, seq_gap, seqRadius, seqs, length_mode, ring) {
+    rotation, seq_curvature, seq_gap, seqRadius, seqs, length_mode, ring, ring_settings) {
   n <- length(seqs)
 
   # ====================================================================
@@ -418,7 +437,9 @@ ggchord_layout_sequence_step <- function(
     available <- 1 - sum(gap)
     if (available <= 0)
       ggchord_stop("Reference gaps must leave drawable space in each ring")
-    weight <- weights[members]
+    setting <- if (!is.null(ring_settings)) ring_settings[[ring[members[1L]]]]
+    weight <- if (identical(setting$length_mode, "equal")) rep(1, length(members)) else
+      if (identical(setting$length_mode, "proportional")) lens[members] else weights[members]
     span <- weight / sum(weight) * total_circ * available
     offsets <- c(0, head(cumsum(span + total_circ * gap), -1L))
     starts[members] <- offsets
@@ -428,6 +449,28 @@ ggchord_layout_sequence_step <- function(
     original <- starts
     starts <- -ends
     ends <- -original
+  }
+
+  if (length(ring_settings)) for (id in names(ring_settings)) {
+    members <- which(ring == id)
+    if (!length(members)) next
+    setting <- ring_settings[[id]]
+    global <- rotation - 90
+    offset <- if (!is.null(setting$start_angle)) (setting$start_angle - global) * pi / 180 else 0
+    if (!is.null(setting$anchor)) {
+      a <- setting$anchor
+      key <- a$instance_id %||% a$seq_id
+      at <- match(key, seqs)
+      if (is.na(at) || !at %in% members || a$pos < 1 || a$pos > lens[at])
+        ggchord_stop("Ring anchor must select one visible member and valid position")
+      f <- (a$pos - .5) / lens[at]
+      if (orientation[at] == -1) f <- 1 - f
+      current <- starts[at] + f * (ends[at] - starts[at])
+      target <- ((a$angle %||% global) - global) * pi / 180
+      offset <- target - current
+    }
+    starts[members] <- starts[members] + offset
+    ends[members] <- ends[members] + offset
   }
 
   # ====================================================================

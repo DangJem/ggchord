@@ -8,16 +8,8 @@ layout_sequences(
   order = NULL,
   orientation = 1,
   length_mode = "proportional",
-  angular_gap = NULL,
-  row_gap = NULL,
-  segment_gap = NULL,
-  column_gap = NULL,
-  radius = NULL,
-  inner_radius = NULL,
-  curvature = NULL,
-  align = NULL,
-  anchor = NULL,
-  windows = NULL
+  windows = NULL,
+  group_by = NULL
 )
 }
 \arguments{
@@ -27,33 +19,9 @@ layout_sequences(
 
 \item{length_mode}{Proportional or equal display lengths.}
 
-\item{angular_gap}{Angular spacing in degrees for arc references.}
-
-\item{row_gap, segment_gap, column_gap}{Physical distances in mm. Automatic
-Collinear row and Sankey row/column spacing uses the panel size and the
-space occupied by features, labels and leaders on facing and exterior
-sides of the paths. The automatic layout also leaves room beyond the
-sequence ends. Set \code{row_gap} or \code{column_gap} to specify that distance.}
-
-\item{radius}{Relative radius for arc references.}
-
-\item{inner_radius}{Relative inner radius for radial spokes. With \code{NULL},
-retain a compact centre and enlarge it if nearby drawn bands need space.}
-
-\item{curvature}{Signed backbone bend for Chord, Collinear, Sankey and
-Radial synteny layouts. Set a scalar, a vector named by source accession,
-or \code{list(instance = ...)} with a vector named by display instance.
-Zero draws straight paths and negative
-values reverse the bend. The default is 1 (the standard arc) in Chord
-and 0 in the other three layouts. In those layouts, a magnitude of 1
-displaces the midpoint by one tenth of the along-axis span in the local
-coordinate frame.}
-
-\item{align}{Display alignment of linear paths: start, center or end.}
-
-\item{anchor}{Source anchor positions or intervals for linear alignment.}
-
 \item{windows}{An optional table with instance_id, seq_id, start and end.}
+
+\item{group_by}{A reference grouping column or \code{\link[=seq_groups]{seq_groups()}} declaration.}
 }
 \value{
 A layout declaration to add to a ggchord plot.
