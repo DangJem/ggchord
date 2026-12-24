@@ -16,3 +16,10 @@ Run commands from the repository root. This directory holds only active document
 ## Optional reader dependencies for website API examples
 
 API reference examples read local MAF, GenBank, UCSC chain, and MUMmer delta inputs. Verify `python3 -c 'import Bio; print(Bio.__version__)'` and `command -v show-coords` in the same shell before building API reference examples. These are optional decoders for file-reader examples, not runtime dependencies for core ggchord plotting.
+
+## Anti-redundancy rules for `tools/`
+
+- **No one-off scripts or audit dumps in `tools/`**: Never add single-use `validate-*`, `audit-*`, dated JSON/CSV/PNG snapshots, or historical log folders here. Write temporary probes and review outputs to the external cache directory returned by `python3 tools/local_paths.py`.
+- **No dual-track scripts**: When a script or pipeline is superseded, delete the replaced file in the same commit and rely on Git history for recovery.
+- **English-only internal docs**: Keep `tools/README.md` and `tools/LOCAL-STORAGE.md` English-only; never create mirrored Han maintainer manuals.
+- **Targeted cache keys only**: In `site_cache.py` and `build-website.py`, fingerprint only tool/package versions and the specific source/data files consumed by each target—never hash OS font directories, unrelated installed libraries, `data-raw/`, or the calendar year.

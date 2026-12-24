@@ -101,3 +101,10 @@ Both editions use the same images for the homepage previews. The case scripts un
 ## CI and deployment
 
 Pushes and pull requests that affect documentation inputs run source checks. A manual GitHub Actions run can produce a preview artifact. Deployment requires explicit authorization. The `--publication` flag controls the build label. The build reads historical page addresses from `website/historical-pages.json`. The [archived site](https://github.com/DangJem/ggchord/tree/5b35ebab8c590ec47effdf7a8e5c55ac62a9bce0/docs) contains the original pages and their bundled third-party notices. To extract a local copy, run `git archive --format=zip --output=/tmp/ggchord-historical-site.zip 5b35ebab docs`. GitHub Releases records package releases and GitHub Actions records website deployments.
+
+## Anti-redundancy rules for `website/`
+
+- **Internal docs stay English-only and unlocked**: Keep `website/README.md` English-only and never register internal maintainer docs in `website/content-policy.json`. Only public user-facing pages and structured site content follow the English-source to reviewed-Han workflow.
+- **Retired pages keep redirects only**: When retiring a page slug, remove its `website/en/<slug>.md`, `website/zh/<slug>.md`, `website/translations/zh/<slug>.json`, and `content-policy.json` entry in the same commit. Keep only its redirect mapping in `page-migrations.json` (and `pages.json` alias entry if needed for redirect generation).
+- **Judge liveness by renderers, not manifests**: Do not keep dead JSONs, CSVs, or static images under `website/` or `man/figures/` simply because a manifest or validator references them. Delete unused assets and remove their manifest entries together.
+- **Keep vignette assets minimal**: Run `python3 tools/prepare-vignette-figures.py` after editing vignettes so `vignettes/tutorial-assets/` contains only images actually referenced by `vignettes/*.Rmd`.
