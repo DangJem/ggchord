@@ -1,0 +1,105 @@
+{
+  "source_sha256": "02aa99a50084a5d3725c1f2cc98ecf495a876d194d34d629923f91efd299dd65",
+  "blocks": {
+    "0": {
+      "source_sha256": "fcc002551e10151b5177ed3173a985491267712c27c9f5485e9c173309eeb913",
+      "status": "reviewed",
+      "translation": "在快速入门页面中，我们手工输入了序列长度与匹配区间。真实项目往往从磁盘文件起步：FASTA 序列、GFF3 或 GenBank 注释、BLAST 或 PAF 比对，以及 bedGraph 或 BigWig 定量信号。本节介绍 `ggchord` 如何将这些文件直接读入**规范类型表**，让后续绘图代码简洁清晰，远离重复的列名样板。\n"
+    },
+    "1": {
+      "source_sha256": "3be77e783d252089e40c17e33e320333d61bd4348876bbb4a5ce497c1790a5e2",
+      "status": "reviewed",
+      "translation": "## 用专用读取器导入标准生物信息文件 {#readers}\n"
+    },
+    "2": {
+      "source_sha256": "2f9e345e847c30ccedba3997270537e3f3119a8381ebe210abd2cb4c61b6b84b",
+      "status": "reviewed",
+      "translation": "`ggchord` 为每种常见生物信息学格式都提供了专用读取器。读取器会校验坐标合法性，将反向的 BLAST/PAF 区间统一规范为升序的一基闭区间（`start <= end`、`start2 <= end2`），把真实生物链方向保存在 `strand` 和 `strand2` 中，并返回带有规范角色类别的数据框：\n"
+    },
+    "3": {
+      "source_sha256": "d83c133ec10566c2383c7824a7ea3141406841afde0109e89d0859b84bbaaf48",
+      "status": "reviewed",
+      "translation": "| 生物信息输入 | 读取函数 | 规范表类型 | 自动携带的结构列 |\n"
+    },
+    "4": {
+      "source_sha256": "e246b588984abccc6839146f115ed662307bfba56c0bb91c546a281636c81359",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- | --- |\n"
+    },
+    "5": {
+      "source_sha256": "81f09c337f6a7d2ece0370e10e00eba5b65d9225d19d8bb979f1b1ac2af18376",
+      "status": "reviewed",
+      "translation": "| 参考序列长度 / FASTA | `read_fasta_lengths(file, seq_unit = \"bp\")` | `ggchord_seq_df` | `seq_id`、`length`、`seq_unit`、`topology` |\n"
+    },
+    "6": {
+      "source_sha256": "bc6fe9da4fe860038a497f826b983b80b18e023551f6663c3847646e977ca9ad",
+      "status": "reviewed",
+      "translation": "| 基因 / 特征注释 | `read_gff3()` / `read_genbank()` / `read_bed()` | `ggchord_feature_df` | `seq_id`、`start`、`end`、`strand`、`feature_id` |\n"
+    },
+    "7": {
+      "source_sha256": "ff85c3e6690196014d17ef8fbc6a41e7df8b938ac7fada78b2a4a17a62f5aef4",
+      "status": "reviewed",
+      "translation": "| 成对比对关系 | `read_blast()` / `read_paf()` / `read_delta()` | `ggchord_link_df` | `seq_id`、`start`、`end`、`seq_id2`、`start2`、`end2`、`strand`、`strand2` |\n"
+    },
+    "8": {
+      "source_sha256": "4a64431dbf2e8d33fcdeb1af1d5918e99d6fd7d76630562d65148dbf32177b50",
+      "status": "reviewed",
+      "translation": "| 定量信号 | `read_bedgraph()` / `read_bigwig()` | `ggchord_signal_df` | `seq_id`、`start`、`end`、`value` |\n"
+    },
+    "9": {
+      "source_sha256": "bdb32f8129119fee82040985dc1537a7c600ee29a3020a89b720a76def166ce2",
+      "status": "reviewed",
+      "translation": "| 多序列比对 | `read_aligned_fasta(file, alphabet = \"DNA\")` | `ggchord_alignment` | 可直接传入 `ggchord(aln)` |\n"
+    },
+    "10": {
+      "source_sha256": "6e2bc41ef6fad50187091285d085692d2152e6c5b6e138637ca7c0ca310cb669",
+      "status": "reviewed",
+      "translation": "只要表来自 `read_*()` 读取器、`as_ggchord_*()` 准备器，或 `filter_ggchord_links()` 等 `ggchord` 数据操作，图层便会自动识别其结构坐标（常规的 `dplyr::filter()` / `mutate()` 也会保留规范类型；若用 `bind_rows()` 或 `left_join()` 合并多个文件，只需用 `as_ggchord_*()` 包装一次或显式映射结构列即可）。你只需映射**视觉美学属性**，例如 `aes(fill = identity_pct)` 或 `aes(label = seq_id)`。\n"
+    },
+    "11": {
+      "source_sha256": "f2457c0e59c60163b5ff6a85522299eee2142cb74da98115add450c68a3ad023",
+      "status": "reviewed",
+      "translation": "## 端到端绘制真实 GFF3 与 BLAST 文件 {#real-example}\n"
+    },
+    "12": {
+      "source_sha256": "7b28420d5d1cb97b28db3521f85ccbac0cf538fbe0a6ec5e22c0766ed025babb",
+      "status": "reviewed",
+      "translation": "下面示例使用 `ggchord` 随包附带的两份噬菌体真实文件：`MT108731.1` 的 Prodigal GFF3 注释，以及 `MT108731.1` 与 `MT118296.1` 的 12 列 BLAST outfmt6 比对表。请注意：经过 `read_gff3()` 与 `read_blast()` 读取后，`geom_gene(data = genes)` 和 `geom_link_ribbon(aes(fill = identity_pct), data = hits)` 都不再需要重复书写结构映射。\n"
+    },
+    "14": {
+      "source_sha256": "e598e79216adf839059e6bfa6b4fbdb902c9cd0de9117d3675b21619b1bee53e",
+      "status": "reviewed",
+      "translation": "各步骤职责边界一目了然：`read_gff3()` 提取编码区，`read_blast()` 规范化反向目标区间，`filter_ggchord_links()` 筛选长度不少于 800 bp 且一致性 `>= 85%` 的比对，最后 `ggchord()` 直接联合投影三张表，无需强行拼接成一张大表。\n"
+    },
+    "15": {
+      "source_sha256": "192d0afe78a0a860c8081867dbf9658c5b87fafa8406a38d14c2def8080d3af7",
+      "status": "reviewed",
+      "translation": "## 处理普通 data.frame {#plain-frames}\n"
+    },
+    "16": {
+      "source_sha256": "4547411090263ecb656fbe4068957571f9bc816c52c27151c3c94c73736a84e9",
+      "status": "reviewed",
+      "translation": "如果你手头已有来自其他 R 包的普通 `data.frame` 或 tibble，有两种同样清晰的做法：\n"
+    },
+    "17": {
+      "source_sha256": "b8f9c33d7d0701f0d5598c1ef774167cc17506d61b894ebd7fec2d5983eb7aab",
+      "status": "reviewed",
+      "translation": "1. **用准备器包装一次**（`as_ggchord_seq()`、`as_ggchord_feature()`、`as_ggchord_link()`），一次性校验单位并打上规范类别标签，后续图层即可省略结构映射。\n"
+    },
+    "18": {
+      "source_sha256": "95beb37f9867b5198b53aa3272c69d79c6202059dc9e0b14eb3c821b218013d0",
+      "status": "reviewed",
+      "translation": "2. **在 `aes()` 中显式声明结构角色**——既可用具名映射（`aes(seq_id = chrom, length = bp)`），也可用 `ggchord::aes()` 的位置简写（`ggchord(df, aes(chrom, bp))`）。`ggchord` 绝不在无类型普通 `data.frame` 上静默猜测列名，避免表中恰好存在无关 `start` 或 `x` 列时引发隐蔽错误。\n"
+    },
+    "19": {
+      "source_sha256": "58cfe3143b427fe52d0a703ee44d5f10a1b453f75a976b71f026221f61bba643",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 参见[读取序列与注释](import-sequences.md)、[读取比对与关系](import-relations.md)以及[标准数据表](standard-tables.md)。\n"
+    },
+    "20": {
+      "source_sha256": "2835b8b7af4b2d8e021ce2aa722519aeac72196902a8b3aeb62cc1636841a2a4",
+      "status": "reviewed",
+      "translation": "下一节：在[序列排序、翻转、窗口裁剪与分组](fundamentals-layout.md)中掌握 `layout_sequences()` 的排布控制。\n"
+    }
+  }
+}

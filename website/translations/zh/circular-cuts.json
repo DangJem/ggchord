@@ -1,35 +1,55 @@
 {
-  "source_sha256": "8873b7626d45955fc5b6546e72cf6ec1394a1ba07df8d98931cd481142f8089a",
+  "source_sha256": "b580c4605907c8bd108a59160a36f9595f2fcccf1d2d46475d74188089128897",
   "blocks": {
     "0": {
-      "source_sha256": "47518a13cd363de6081e576bf7840dce6fc5443c850e5fe2ca435d618c6ca3ef",
+      "source_sha256": "adeb44b0b16d97f78cab3b20c7d9bd0e0106fedbf4f104343e13f42f0489dd9e",
       "status": "reviewed",
-      "translation": "图上 396 bp 处的标记可能指酶识别序列的第一个碱基，也可能指在这个碱基之后切开一条链。把图放大到能分辨单个碱基，两处位置就能区分开了。先在 [pUC19 图](case-circular.md#inputs)上找出两处结合注释，再缩小观察窗口，看看碱基本身和碱基之间的位置该怎么读。\n"
+      "translation": "标记在 `396 bp` 的符号可能代表从第 `396` 个碱基开始的识别序列，也可能代表落在第 `396` 与 `397` 碱基*之间*的链切口。`ggchord` 清晰区分序列检索、引物结合区间、单碱基位点与碱基间酶切边界——无论在完整质粒圆环还是单碱基放大视图下都丝毫不混。\n"
     },
     "1": {
-      "source_sha256": "d518fa47de387d768b88989b58dd453f35cfa38a8a689e78bde2b94ea0a38ccc",
+      "source_sha256": "bdc029ea53f8e666c4129aa4e377a91291ff65d23762ee906b2f3aaef6ed3471",
       "status": "reviewed",
-      "translation": "## 定位已经注释的结合区间 {#binding}\n"
+      "translation": "## 在环形质粒上直接检索并绘制引物与酶切位点 {#ring-scan}\n"
     },
     "2": {
-      "source_sha256": "bbcd025edebb5d0df6a2e40bfe4942937756de1c3ab580997a2c975f0b02fbcb",
+      "source_sha256": "11e1e36b6f1e6948c81a37a27266c9392c767e3e0398a51bf5093955e8678ca7",
       "status": "reviewed",
-      "translation": "先看 pUC19 的 370–490 bp 窗口。注释中 M13 fwd 位于正链 379–395 bp，M13 rev 位于负链 465–481 bp。按各自的边界和链向绘制箭头。图上的位置直接来自已有注释。\n"
+      "translation": "从 `ggchord` 随包附带的真实 FASTA 文件（`pUC19.fna`）起步。开启 `keep_sequence = TRUE` 保留 DNA 序列字符串后，**`find_restriction_sites()`** 与 **`find_primer_bindings(..., primers = primer_catalog())`** 即可直接在闭环上（`circular = TRUE`）检索真实酶切边界和测序引物。由于两者均返回规范类型表，`geom_primer(data = primers)` 与 `geom_cuts(data = cuts)` 无需重复书写坐标映射。\n"
     },
     "4": {
-      "source_sha256": "0c7c2660e7630fe814f1220beaebf643c64777edea202191ca432ba7b199cb8e",
+      "source_sha256": "dc32aceadc8034e5c9471221309fce3576c5211d4975d1f34067645c76d289fe",
       "status": "reviewed",
-      "translation": "## 逐碱基读出两条链的切口 {#boundaries}\n"
+      "translation": "## 在局部放大窗口中核对引物结合区间 {#binding}\n"
     },
     "5": {
-      "source_sha256": "40cb2801d4be337b02abc91ebf3056bb45ff811f0befe601ec29661d247db69a",
+      "source_sha256": "4a8c0bd4c774e524714dc918d7c99864cdea05f40b309209ec32e8fdafdbf134",
       "status": "reviewed",
-      "translation": "放大到 394–403 号碱基。底色标记 396–401 bp 的识别区间，`pos` 处的圆点表示识别区间的首个碱基。顶链切口刚好在 396 号碱基之后，底链切口在 400 号之后。`cut_top` 和 `cut_bottom` 表示切口之前的碱基数。按这种约定，边界 0 位于第 1 个碱基之前；缺失切口值表示边界未知。\n"
+      "translation": "接着放大检视 pUC19 的 `370–490 bp` 多克隆区。存储注释将 `M13 fwd` 定位在 `379–395 bp`（`+` 链）、`M13 rev` 定位在 `465–481 bp`（`-` 链），箭头方向即对应各自的 `5' -> 3'` 延伸方向。\n"
     },
     "7": {
-      "source_sha256": "4a251e070f5d6bedbf4a519e9ea9a816098fada349eca31bef2ef4a96516182a",
+      "source_sha256": "e86309fadd8f78d4b71b6954c02149bcd0e701ae910ff1b81df5c79c0ab792f6",
       "status": "reviewed",
-      "translation": "单个碱基位置用 `geom_site()`。默认情况下，`geom_cuts()` 在每个已知切口边界（`boundary` 与 `boundary2`）绘制标记。本例设置 `shape = \"tick\"`，分别显示两条链的边界。在完整圆图上，[圈外标签](annotations.md)直接指向记录中的切口边界。\n"
+      "translation": "## 在单碱基分辨率下解读交错酶切边界 {#boundaries}\n"
+    },
+    "8": {
+      "source_sha256": "addd1c6575a8a256fa1a655865e3dd31991ceee25265268c0c333504670c46b5",
+      "status": "reviewed",
+      "translation": "继续放大到 `394–403` 碱基。阴影识别区覆盖 `396–401 bp`，中点 `pos` 标记首个识别碱基；顶链切口紧跟第 `396` 个碱基之后（`cut_top = 396`），底链切口紧跟第 `400` 个碱基之后（`cut_bottom = 400`）。碱基间边界按其前方碱基数计数（`0..L`，其中 `0` 位于碱基 `1` 之前）；缺失值 `NA` 表示切口位置未知。\n"
+    },
+    "10": {
+      "source_sha256": "a725ecf5efe10a457ccf843a21ad1d63e8f09c24b3e77b6357574eaa775be89e",
+      "status": "reviewed",
+      "translation": "单碱基位点使用 `geom_site()`，已知酶切边界（`boundary` 与 `boundary2`）使用 `geom_cuts()`。此处 `shape = \"tick\"` 分别标出顶链与底链的切口位置。\n"
+    },
+    "11": {
+      "source_sha256": "439dc818ce626af26c570de4f5fa15cc26a7df9f09809b2823315b32865e6f8e",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** [序列检索、翻译与统计](sequence-biology.md)以及[坐标、单位与标识](coordinates-identity.md)。\n"
+    },
+    "12": {
+      "source_sha256": "bd80c4c4762a7b5e5f6d9b865c1c4b95bd08a5594c55d15b37c0d9be709cce1b",
+      "status": "reviewed",
+      "translation": "下一节：在[阅读密集质粒图谱](circular-density.md)中学习高密度标签收集、内外部回退排布与诊断工具。\n"
     }
   }
 }

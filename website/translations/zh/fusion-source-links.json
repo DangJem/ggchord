@@ -1,50 +1,50 @@
 {
-  "source_sha256": "5a2455eb55474a6f6ddfa89e3e328da8209a5591ee9edf6c9c3de8a9721b0958",
+  "source_sha256": "4d5768d566079b0431b73afecae6dca4c2511c6fbc8f5a3004df3962da542179",
   "blocks": {
     "0": {
-      "source_sha256": "700d346d77d8107c333203b0e76eb867add1f079683873b653950fd115fbf62d",
+      "source_sha256": "f12cac0eae3379c1e59a4267a97b8f84beb4fc4d443e1086a00d54c9a99d0f74",
       "status": "reviewed",
-      "translation": "本例左侧的 `overview` 面板把序列 A 画成圆环，右侧的 `detail` 面板把序列 B 画在纵轴上。要把 A 上的一段连到 B 上相应的一段，连带需要两个面板的名称，也需要两条序列的名称和相关位置。这样，每一端都能在所属面板的坐标中找到。\n"
+      "translation": "前两节我们用区间连带（`geom_link_ribbon()`）桥接了两个面板。跨面板连接同样适用于**单点位置配对**（`geom_link_line()`），可将总览面板中的酶切位点、SNP 或催化地标精准连向详图面板中的对应位点。\n"
     },
     "1": {
-      "source_sha256": "263353bbec3ae96dbacca08de6871e33e5d5df4a01b264a88ae89b222dc99003",
+      "source_sha256": "6cccf70bb6abd35c4166a3dc578b5e0b5c7f14993d5830ba9d5bd4292628d551",
       "status": "reviewed",
-      "translation": "## 指定两端的源区间 {#endpoints}\n"
+      "translation": "## 跨面板连接单点位标 {#endpoints}\n"
     },
     "2": {
-      "source_sha256": "4b19b28d31f0503241880c7aea6f9a2699379c3504d8359288e1500d0292e7a6",
+      "source_sha256": "85230723f0270cd0068761ca8495b2e4c7633f4ba9bd4a3b842aa5ea0073251e",
       "status": "reviewed",
-      "translation": "示例的查询端是 `overview` 中 A 的 20–40 bp，目标端是 `detail` 中 B 的 30–50 bp。`panel_path` 与 `panel_path2` 分别指定面板，连带在组合根部连接两端。\n"
+      "translation": "下例中，左侧面板（`ring`）在 `coord_circular()` 中绘制 `Plasmid`（100 bp），右侧面板（`row`）在竖直 `coord_collinear(axis = \"y\")` 中绘制 `Locus`（80 bp）。在 `ggchord_fusion()` 顶层向 `geom_link_line()` 提供 `pos`、`pos2`、`panel_path` 与 `panel_path2`，每条连线便会按各自面板的坐标系精确锚定到真实位置。\n"
     },
     "4": {
-      "source_sha256": "ee7628f80cbc9c86c320ba43ea92b2f6a1b51aecf5785319ddd718463a9255a7",
+      "source_sha256": "ae68ff694d78bac2358cee3e0d7201d3173340aedf49004f4f220ac1da8a315f",
       "status": "reviewed",
-      "translation": "试着从竖直面板反向沿着连带找回圆图。竖直面板这一端在表里仍写在目标端的字段里，面板名仍为 `detail`。人可以从任何一侧读图，字段的含义则由原来的比对记录决定。若把面板名写错，程序就会去另一幅图里找，那里可能根本没有这条参考序列。\n"
+      "translation": "从 `row` 逆向追回 `ring` 时，表中依然完整保留原本的查询字段（`seq_id`、`pos`、`panel_path`）与目标字段（`seq_id2`、`pos2`、`panel_path2`）。写错面板名会把查找发往不含该参考的视图并立即明确报错。\n"
     },
     "5": {
-      "source_sha256": "af3b4c90b1423623236a41875e16d01bc928b9e6a91f5cfbbf1a9baaa06ce561",
+      "source_sha256": "dc101c1761baefbef749e56688f00dc7c3b590d7e0c1bed7cdda2f243dfa9fbb",
       "status": "reviewed",
-      "translation": "## 选择位点或区间 {#point}\n"
+      "translation": "## 按观测类型选择点连接或区间连带 {#point}\n"
     },
     "6": {
-      "source_sha256": "3b4a175cd29f8465526cb5e550d5f10f28b9c87204e7c8860c2897e60aea0bc8",
+      "source_sha256": "c6ac912701a3e035ab44bf1ddd238d105b69748845f22270744316dbbb43f6e3",
       "status": "reviewed",
-      "translation": "若有两个实测位点，可将 `pos` 和 `pos2` 传给 `geom_link_line()`，并像上例那样分别标明面板。由区间计算的中点是派生位置；若源跨度很重要，应说明这个选择。需要读出两端跨度时，可使用区间连带。\n"
+      "translation": "当原始观测是单碱基或单残基坐标（`pos`、`pos2`）时使用 `geom_link_line()`；只要具备明确区间边界（`start..end`、`start2..end2`），就保留 `geom_link_ribbon()` 以呈现真实跨度。若从区间取中点作点连接，请明确记录这一派生处理。\n"
     },
     "7": {
-      "source_sha256": "7cd4257a5fb443e22ad37fa7d279d256e49443b4dd82761c44f1ba50f5fb6c9d",
+      "source_sha256": "cdc181800d9bc3e58cb9703c741a96bc4f7e5aff15d037c60bf95911aa0310f2",
       "status": "reviewed",
-      "translation": "## 查找含糊的端点 {#selection}\n"
+      "translation": "## 解析重复实例或嵌套面板端点 {#selection}\n"
     },
     "8": {
-      "source_sha256": "9d532682da04f784a5660e10a083c69e8542f0b58ab1429b7d780dd56d4eb3ae",
+      "source_sha256": "d545674c84e1fa5cd4e634922479342f759ace0881f75d1a65e0fc5d30039525",
       "status": "reviewed",
-      "translation": "同一条参考重复显示时，同时指定参考标识和显示实例。分面图需指定分面，嵌套图需给出完整面板路径。跨面板连接可以落在序列骨架或已登记来源坐标的字符视图上。在比对点图中可以指定 x 轴或 y 轴查询位置；当前双轴面板不能作为跨面板连接的端点。若端点缺失，可查看[布局诊断](diagnostics.md)。\n"
+      "translation": "序列在面板内重复出现时，请与 `seq_id` 一并映射 `instance_id` / `instance_id2`；对于嵌套的 `ggchord_fusion()` 面板，用 `/` 拼接完整路径（例如 `\"top/overview\"`）。跨面板连接可锚定到任意单轴骨架或已登记的 `coord_grid()` 面板；双轴 `coord_dotplot()` 面板则通过 `map_ggchord_position()` 查询坐标，暂不直接充当跨面板连接端点。遇到缺失端点时可随时借助[诊断与性能](diagnostics.md)核查。\n"
     },
     "9": {
-      "source_sha256": "6932371cfff915b8b82bdc551f4f4f96769d4a0e35ee93ec0a7bf746ed839542",
+      "source_sha256": "ac1946b4c6ef845ee184c36eae7f7185ac9303b3e58a3275eac9f5c2e8e09921",
       "status": "reviewed",
-      "translation": "要按两种尺度展示同一区间，请继续阅读[局部放大](fusion-magnification.md)。\n"
+      "translation": "下一节：在[自动放大与手工对应](fusion-magnification.md)中将同一条序列的局部区域放大到独立面板。\n"
     }
   }
 }

@@ -105,3 +105,5 @@ From sequence to structure, from structure to relationship, from relationship to
 **萬序皆有其脈，萬脈終可成圖。**
 
 *Every sequence has a story. Every connection reveals a pattern.*
+
+Ready to build your first figure? Continue to [Get started](installation.md) in the **Plotting guide**.

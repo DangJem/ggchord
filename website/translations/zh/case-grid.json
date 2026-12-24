@@ -1,35 +1,50 @@
 {
-  "source_sha256": "7415d157c227ba28fd73b45d1a7501cc712b73be4310094fe281970027a2ad84",
+  "source_sha256": "f16cf8679be4f2ff1d0b0facf4b10fb4909181e60df218de1b2db6e08657c8b6",
   "blocks": {
     "0": {
       "source_sha256": "a3f82eb28d3f0212563a38cc51c20ffce22295c8fca7f827de2f4ff36a804103",
       "status": "reviewed",
-      "translation": "本旗舰序列网格案例展示真实植物**查尔酮合酶（CHS）**蛋白质多序列比对的第 **306–365** 列（`inst/extdata/tutorial/protein-aligned.fasta`，Biopython 教学数据集），演示 `coord_grid()` 如何将氨基酸生化配色、真实演化缺口、一致序列投票、4.3-bit 蛋白质序列标识、香农保守度柱状轨带与底侧催化基序标尺融为一幅出版级主图。\n"
+      "translation": "本序列网格旗舰案例可视化了真实植物**查尔酮合酶（CHS）**蛋白质多序列比对（`inst/extdata/tutorial/protein-aligned.fasta`，Biopython 教学数据集）的第 **306–365** 列，完整展示 `coord_grid()` 如何将氨基酸生化调色板、真实演化插入缺失、一致序列投票、4.3 比特蛋白质序列标识、香农保守性柱图与底部催化基序条带融为一体。\n"
     },
     "1": {
       "source_sha256": "78f00a12a606d48196a0afe538f2bb3cc741b134d1ce6cf46e3e0727c9e4d13d",
       "status": "reviewed",
-      "translation": "## 计算逐列保守度与催化基序轨带 {#inputs}\n"
+      "translation": "## 计算逐列保守性与催化基序轨带 {#inputs}\n"
     },
     "2": {
       "source_sha256": "aac99a3b89122f24ddd5a16e4d4735b71d0ba229627815ad8ea2bc5adda782ad",
       "status": "reviewed",
-      "translation": "借助 `alignment_cells()` 提取横跨蕨类（*Equisetum*）与被子植物（*Ipomoea* 及近缘物种）的八条 CHS 旁系同源蛋白。注意第 306–307 列：七条被子植物序列相对于蕨类外群 `Equisetum CHSY` 携带真实比对空位（`-`）；其后紧接高度保守的催化组氨酸基序 **`HPGGPAILDQVE`**（始于第 319 列 `His303`）以及围绕第 352 列 **`Asn336`** 的活性位点环。`alignment_statistics()` 计算逐列香农熵，并以 `log2(20)` 归一化为保守度百分比。\n"
+      "translation": "用 `alignment_cells()` 提取横跨蕨类（*Equisetum*）与被子植物（*Ipomoea* 及近缘类群）的八条 CHS 同源蛋白。留意第 306–307 列：七条被子植物序列相对蕨类外群 `Equisetum CHSY` 携带真实比对缺口（`-`），其后紧接高度保守的催化组氨酸基序 **`HPGGPAILDQVE`**（起自第 319 列 `His303`）以及围绕 **`Asn336`**（第 352 列）的催化天冬酰胺环。`alignment_statistics()` 计算每列精确香农熵，并除以 `log2(20)` 归一化为保守百分比。\n"
     },
     "4": {
+      "source_sha256": "bedfc38881d946f9218a8597d1997b820f6e6a20e6024c2c8bb2a034047b9bd2",
+      "status": "reviewed",
+      "translation": "## 核心比对矩阵、一致序列与 4.3 比特序列标识 {#grid-core}\n"
+    },
+    "5": {
+      "source_sha256": "a20152f43b0fdb171980ff541a45cae0b5e0407c01673143527759cffd7eadd6",
+      "status": "reviewed",
+      "translation": "柔和低饱和的生化氨基酸色板让深炭色字母始终清晰可辨，`geom_consensus()` 与 `geom_logo(method = \"bits\")` 则整齐叠放在比对单元格上方。\n"
+    },
+    "7": {
+      "source_sha256": "00955b72d9cbc7ea0a415f122d6d8f2d430a1a90451b27ae3b046f8e6259f151",
+      "status": "reviewed",
+      "translation": "## 独立作用域的保守性与催化基序轨带 {#tracks-layout}\n"
+    },
+    "8": {
+      "source_sha256": "ab4bc3e9b77f803288e0dad066d2179a8f3d0f0d0b6fdb6623f27cf44949d1a2",
+      "status": "reviewed",
+      "translation": "在每个 30 列折行区块（`columns_per_line = 30`）的上下两侧挂载两条独立轨带：顶部为连续香农保守性渐变柱（`tracks = \"conservation\"`），底部为离散催化位点色带（`tracks = \"motif\"`），通过 `scale_for()` 各自拥有独立标度与图例。\n"
+    },
+    "10": {
       "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#complete}\n"
     },
-    "5": {
-      "source_sha256": "76b2a4bdd92809fc9d091f7bf2ef66b9962e7507674a5f717d0cb19c685acae0",
+    "12": {
+      "source_sha256": "6ba6511ecf5293d16b5693158cff0a3965521b9d632b476a991aad8575a49a16",
       "status": "reviewed",
-      "translation": "60 列窗口折排为均衡的两组 30 列块（`columns_per_line = 30`）。柔雅低饱和的氨基酸生化底色确保深炭色残基字母清晰锐利；`scale_for()` 则分别锁定顶部连续保守度渐变与底部离散功能位点色块轨带，互不串扰。\n"
-    },
-    "7": {
-      "source_sha256": "11e2f693dd4df9825cb77e2e89c3aa5cdfab01eda6ad73f5ad4ba968e879269d",
-      "status": "reviewed",
-      "translation": "> **延伸阅读：** 逐步学习序列网格基础见[普通序列网格与多序列比对](grid-guide.md)、[网格上的轨带、切点与弧线](grid-annotations.md)以及[蛋白质比对、参考点差与序列标识模式](grid-proteins.md)。\n"
+      "translation": "> **延伸阅读：** 循序掌握网格各积木见[普通序列网格与多序列比对](grid-guide.md)、[网格上的轨带、切点与弧线](grid-annotations.md)以及[蛋白质比对、参考点差与序列标识模式](grid-proteins.md)。\n"
     }
   }
 }

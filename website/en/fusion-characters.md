@@ -10,7 +10,7 @@ For your own FASTA, use [`read_fasta_lengths()`](../../man/read_fasta_lengths.Rd
 
 ## Draw the whole reference as a backbone {#overview}
 
-Draw one backbone and a base-pair ruler. At this scale the ruler lets you locate a window on the genome. The individual bases are read in the detail panel.
+Draw one backbone and a base-pair ruler, and attach the eight target residues (`11,014–11,021`) via `geom_residue_tile(data = observations)` so the overview registers observed residue evidence on the genome. At whole-genome scale those eight bases shrink to a hairline mark on the ruler; `fusion_magnify_auto(..., level = "residue")` expands that exact layer into legible individual letter tiles in the detail panel.
 
 {{step:fusion-character-window:overview}}
 
@@ -29,3 +29,5 @@ Select 11,014 through 11,021 on OQ646790.1, counting both endpoints. These eight
 ## Choose the right input and level {#fit}
 
 Use `level = "auto"` when the available space should help decide whether to show letters or features. A reference name and interval endpoints alone cannot supply the letters. If you are starting with an existing alignment instead of an unaligned reference, [keep its alignment columns and source positions registered](residue-positions.md), including any gaps. To place letters directly along a backbone, see [`geom_residue()`](../../man/geom_residue.Rd).
+
+Next: position asymmetric multi-panel layouts with explicit `[0, 1]` rectangles in [Custom Fusion layouts](fusion-custom-layout.md).

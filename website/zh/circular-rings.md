@@ -26,4 +26,4 @@
 
 > **数据与操作延伸阅读**：[序列布局、窗口与分组](multi-sequence-layout.md)、[定量轨带](tracks.md)、[标度作用域](scale-scope.md)。
 
-前往[三环质粒演进旗舰图](case-circular-rings.md)查看真实质粒谱系（`pUC19 → pBluescript II SK(+) → pcDNA3.1(+)`）的完整构图，或继续阅读[阅读密集质粒图谱](circular-density.md)。
+继续查看完整真实谱系（`pUC19 → pBluescript II SK(+) → pcDNA3.1(+)`）的[三环质粒谱系比较旗舰图](case-circular-rings.md)，或浏览[十三质粒图集目录](plasmid-catalog.md)。

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3def938585ba1db2c2ff8e6fb37efdcb43834604ea5c531ae2e34fbc4a4961d2",
+  "source_sha256": "d9abbefafadc8db26e3b1d0e85c0798758318ee6c7629a67bf57d3512a5cd4aa",
   "blocks": {
     "0": {
       "source_sha256": "a949cd6451c90fde17e32869f2765299b969e97660189be4ffae51d3a2e90e86",
@@ -27,9 +27,9 @@
       "translation": "## 用骨架画出全长参考序列 {#overview}\n"
     },
     "6": {
-      "source_sha256": "c48efd2840c968a0ec4f21b0eb85d6926bb98ce9d59d2b44b47176343ef8a29c",
+      "source_sha256": "8950d8ab9913afa2e1b85a74e3d73efef12356ca1456d57cbb10c3da087cb22c",
       "status": "reviewed",
-      "translation": "总览只画一条骨架和一条碱基对刻度。在这个尺度下，刻度用于判断窗口在整条参考序列中的位置。单个碱基留到详图中读。\n"
+      "translation": "绘制骨架与碱基对刻度尺，并通过 `geom_residue_tile(data = observations)` 把目标区间的 8 个真实碱基（`11,014–11,021`）挂到总览图层上以登记残基观测证据。在全基因组尺度下，这 8 个碱基只占标尺上的一丝细痕；`fusion_magnify_auto(..., level = \"residue\")` 会将该残基图层自动展开为详图中清晰可读的单个字母格。\n"
     },
     "8": {
       "source_sha256": "ee5976dbecd7163fa40af99426fe9cd55e949cf2cdf64ff023061a8836561d48",
@@ -60,6 +60,11 @@
       "source_sha256": "83178795cc78796a950570df1feafda8a12482729de2480b4c7b84ca71753739",
       "status": "reviewed",
       "translation": "如果希望根据可用空间决定显示字符还是特征，可以用 `level = \"auto\"`。只有参考序列的标识和区间端点，无法得到区间内的碱基。如果起点是一份已有的比对，可[登记比对列及其来源位置](residue-positions.md)，并保留空位。要把字母直接排在骨架旁，可用 [`geom_residue()`](../../man/geom_residue.Rd)。\n"
+    },
+    "16": {
+      "source_sha256": "9086025f7aedf67f8fadab98b922a08b6f28a4b2d40d920da5f334117c7f1519",
+      "status": "reviewed",
+      "translation": "下一节：在[自由面板矩形定位与跨尺度桥接](fusion-custom-layout.md)中用显式 `[0, 1]` 矩形排布不对称期刊多面板。\n"
     }
   }
 }

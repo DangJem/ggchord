@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a7d8de13788a170d407b6c234149645ad5e245895725d57a14aeffc58e19bcf0",
+  "source_sha256": "9de575263b05fd65408cee9ca0a35b8f9971ba8c5230dd194e5bb13e166b74ab",
   "blocks": {
     "0": {
       "source_sha256": "2fc6a52b18d5edba9397decdc3e73ae8da9e83cf10bca51d4de94d9b0ac7da9a",
@@ -67,9 +67,9 @@
       "translation": "> **数据与操作延伸阅读**：[序列布局、窗口与分组](multi-sequence-layout.md)、[定量轨带](tracks.md)、[标度作用域](scale-scope.md)。\n"
     },
     "15": {
-      "source_sha256": "77b989efe0beee15426b8941139333daa2f2ea904cc73491474ab5a0aa0e3867",
+      "source_sha256": "4a6b7e912f016bd840cc4d0e5861f3aab839f030f15e7fe9b857e73c48d2fade",
       "status": "reviewed",
-      "translation": "前往[三环质粒演进旗舰图](case-circular-rings.md)查看真实质粒谱系（`pUC19 → pBluescript II SK(+) → pcDNA3.1(+)`）的完整构图，或继续阅读[阅读密集质粒图谱](circular-density.md)。\n"
+      "translation": "继续查看完整真实谱系（`pUC19 → pBluescript II SK(+) → pcDNA3.1(+)`）的[三环质粒谱系比较旗舰图](case-circular-rings.md)，或浏览[十三质粒图集目录](plasmid-catalog.md)。\n"
     }
   }
 }

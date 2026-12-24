@@ -1,19 +1,19 @@
-本例左侧的 `overview` 面板把序列 A 画成圆环，右侧的 `detail` 面板把序列 B 画在纵轴上。要把 A 上的一段连到 B 上相应的一段，连带需要两个面板的名称，也需要两条序列的名称和相关位置。这样，每一端都能在所属面板的坐标中找到。
+前两节我们用区间连带（`geom_link_ribbon()`）桥接了两个面板。跨面板连接同样适用于**单点位置配对**（`geom_link_line()`），可将总览面板中的酶切位点、SNP 或催化地标精准连向详图面板中的对应位点。
 
-## 指定两端的源区间 {#endpoints}
+## 跨面板连接单点位标 {#endpoints}
 
-示例的查询端是 `overview` 中 A 的 20–40 bp，目标端是 `detail` 中 B 的 30–50 bp。`panel_path` 与 `panel_path2` 分别指定面板，连带在组合根部连接两端。
+下例中，左侧面板（`ring`）在 `coord_circular()` 中绘制 `Plasmid`（100 bp），右侧面板（`row`）在竖直 `coord_collinear(axis = "y")` 中绘制 `Locus`（80 bp）。在 `ggchord_fusion()` 顶层向 `geom_link_line()` 提供 `pos`、`pos2`、`panel_path` 与 `panel_path2`，每条连线便会按各自面板的坐标系精确锚定到真实位置。
 
-{{example:first-fusion}}
+{{example:fusion-point-links}}
 
-试着从竖直面板反向沿着连带找回圆图。竖直面板这一端在表里仍写在目标端的字段里，面板名仍为 `detail`。人可以从任何一侧读图，字段的含义则由原来的比对记录决定。若把面板名写错，程序就会去另一幅图里找，那里可能根本没有这条参考序列。
+从 `row` 逆向追回 `ring` 时，表中依然完整保留原本的查询字段（`seq_id`、`pos`、`panel_path`）与目标字段（`seq_id2`、`pos2`、`panel_path2`）。写错面板名会把查找发往不含该参考的视图并立即明确报错。
 
-## 选择位点或区间 {#point}
+## 按观测类型选择点连接或区间连带 {#point}
 
-若有两个实测位点，可将 `pos` 和 `pos2` 传给 `geom_link_line()`，并像上例那样分别标明面板。由区间计算的中点是派生位置；若源跨度很重要，应说明这个选择。需要读出两端跨度时，可使用区间连带。
+当原始观测是单碱基或单残基坐标（`pos`、`pos2`）时使用 `geom_link_line()`；只要具备明确区间边界（`start..end`、`start2..end2`），就保留 `geom_link_ribbon()` 以呈现真实跨度。若从区间取中点作点连接，请明确记录这一派生处理。
 
-## 查找含糊的端点 {#selection}
+## 解析重复实例或嵌套面板端点 {#selection}
 
-同一条参考重复显示时，同时指定参考标识和显示实例。分面图需指定分面，嵌套图需给出完整面板路径。跨面板连接可以落在序列骨架或已登记来源坐标的字符视图上。在比对点图中可以指定 x 轴或 y 轴查询位置；当前双轴面板不能作为跨面板连接的端点。若端点缺失，可查看[布局诊断](diagnostics.md)。
+序列在面板内重复出现时，请与 `seq_id` 一并映射 `instance_id` / `instance_id2`；对于嵌套的 `ggchord_fusion()` 面板，用 `/` 拼接完整路径（例如 `"top/overview"`）。跨面板连接可锚定到任意单轴骨架或已登记的 `coord_grid()` 面板；双轴 `coord_dotplot()` 面板则通过 `map_ggchord_position()` 查询坐标，暂不直接充当跨面板连接端点。遇到缺失端点时可随时借助[诊断与性能](diagnostics.md)核查。
 
-要按两种尺度展示同一区间，请继续阅读[局部放大](fusion-magnification.md)。
+下一节：在[自动放大与手工对应](fusion-magnification.md)中将同一条序列的局部区域放大到独立面板。

@@ -20,10 +20,10 @@
     "bundled": "chord.html#backbones",
     "backbones": "chord.html#backbones",
     "links": "multi-sequence-links.html#intervals",
-    "add-genes": "chord-features.html#fields",
+    "add-genes": "chord-features.html#lanes",
     "prepare": "chord.html",
-    "inspect-genes": "chord-features.html#fields",
-    "genes": "chord-features.html#fields",
+    "inspect-genes": "chord-features.html#lanes",
+    "genes": "chord-features.html#lanes",
     "labels": "styling.html#styles",
     "moved": "chord.html"
   },
@@ -42,8 +42,8 @@
     "switch": "multi-sequence-views.html#comparison",
     "backbones": "collinear.html",
     "links": "multi-sequence-links.html#intervals",
-    "inspect-genes": "chord-features.html#fields",
-    "add-genes": "chord-features.html#fields",
+    "inspect-genes": "chord-features.html#lanes",
+    "add-genes": "chord-features.html#lanes",
     "labels": "styling.html#styles",
     "moved": "collinear.html"
   },
@@ -434,12 +434,12 @@
     "layers": "migration.html"
   },
   "feature-geometry.html": {
-    "": "chord-features.html#fields",
+    "": "chord-features.html#lanes",
     "locus-selection": "projection.html#window",
     "arrow-heads": "circular-intervals.html#directions",
     "parameters": "parameters.html#scope",
-    "input": "chord-features.html#fields",
-    "adapt": "chord-features.html#fields",
+    "input": "chord-features.html#lanes",
+    "adapt": "chord-features.html#lanes",
     "short-features": "circular-intervals.html#directions"
   },
   "circular-labels.html": {
@@ -500,16 +500,16 @@
   },
   "multi-sequence-start.html": {
     "": "chord.html#backbones",
-    "add-genes": "chord-features.html#fields",
+    "add-genes": "chord-features.html#lanes",
     "labels": "styling.html#styles",
     "read": "chord.html#backbones",
     "collinear": "collinear.html#draw",
     "adapt": "chord.html#backbones",
     "try": "chord.html#backbones",
     "draw": "chord.html#backbones",
-    "genes": "chord-features.html#fields",
+    "genes": "chord-features.html#lanes",
     "links": "multi-sequence-links.html#intervals",
-    "inspect-genes": "chord-features.html#fields",
+    "inspect-genes": "chord-features.html#lanes",
     "prepare": "chord.html#backbones"
   },
   "instances.html": {
@@ -565,7 +565,7 @@
     "support": "dotplot.html#draw",
     "dotplot": "dotplot.html#draw",
     "matrix": "dotplot-matrix.html#domains",
-    "mapping": "dotplot-evidence.html#before",
+    "mapping": "dotplot-evidence.html#after",
     "direction": "dotplot-axes.html#flip"
   },
   "import-intervals.html": {
@@ -644,7 +644,7 @@
     "flagship-collinear": "case-collinear.html",
     "flagship-radial": "case-radial.html",
     "flagship-sankey": "case-sankey.html",
-    "example-views-sankey": "sankey.html#example-views-sankey"
+    "example-views-sankey": "sankey.html#example-first-sankey"
   },
   "reference/adapt_ggchord.html": {
     "": "migration.html#api"

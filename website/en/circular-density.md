@@ -1,23 +1,25 @@
-A dense map can have plenty of room for short arrows yet too little room to spell out all their names. Before changing the size, decide what a reader must be able to do: find every feature, recognise a few by name, or read a particular cluster of sites. Start on a ring with only three intervals so you can see what happens to the unlabelled one. Then try the same reading task on pUC19.
+A dense plasmid map can have plenty of room for feature arrows yet too little room to spell out every label at once. Before enlarging the canvas, decide which annotations readers must identify by name, keep all physical feature shapes in the plot, and use `ggchord`'s circular label controls to eliminate collisions systematically.
 
-## Keep the observations and reduce the first set of labels {#geometry}
+## Label a curated subset without dropping features {#geometry}
 
-The three intervals overlap near bases 24 and 32. Keep all three shapes in the plot and give the first and third intervals a label. Follow the two leaders back to their respective shapes. The middle feature still occupies a lane.
-
-Before placing labels, inspect which rows survived the label selection. Keep the original three intervals available for drawing their bodies.
+Below, three overlapping intervals sit near bases 24–32. We draw **all three** feature bodies in `geom_feature(id = "features")` so lane geometry stays complete, then pass only the first and third rows (matched by `feature_id`) into `geom_feature_label(layer = "features")`.
 
 {{step:feature-subset-labels:names}}
 
-Draw all three bodies and attach only these two names. Follow each leader to verify which interval it identifies.
+Draw all three bodies and attach only those two names; follow each leader line back to its own feature lane:
 
 {{example:feature-subset-labels}}
 
-## Read the full-size map {#full}
+## Three controls for crowded plasmid maps {#full}
 
-The [complete pUC19 case](case-circular.md) shows nine annotated intervals along with the selected restriction sites. Find a short feature, an inward label and a group of nearby cuts. Enzymes sharing a boundary can share a callout while the source records retain each name.
+When scaling up to real vectors such as [pUC19](case-circular.md) or [pETDuet-1](plasmid-duet.md), three parameters carry most of the weight:
 
-## Inspect difficult regions at the intended dimensions {#size}
+1. **`layout_annotations(preset = "circular_inside")`**: activates circular interior-plus-exterior label presets tuned for plasmid diagrams.
+2. **`geom_feature_label(..., repeats = "collect")`**: gathers nearby features that share the same label under one shared bracket and count instead of printing duplicate callouts.
+3. **`label_repel(region = "on_feature", fallback = c("inside", "outside"))`**: tries placing each name directly on its arrow first, then falls back cleanly to an interior callout or an exterior leader line only when space runs short.
 
-Check the widest labels, the gap to the backbone and the room between inner lanes. `diagnose_ggchord()` at the intended device size can identify unplaced annotations; trace their owners before adjusting label priority, allowed region or canvas. A rescaled screenshot uses the old placement. Re-measure the original plot when the device, font or size changes.
+## Inspect difficult regions at the intended physical dimensions {#size}
 
-On the [pETDuet-1 flagship](plasmid-duet.md), start with the fan of labels near the top. Follow a purple line inward to a primer arrow, then a grey line to the cut boundary where it meets the outer edge of the backbone. Compare another reference in the [thirteen-plasmid catalogue](plasmid-catalog.md), or follow [the output guide](output.md) to save the current plot.
+Always audit crowded callouts at your real export dimensions with **`diagnose_ggchord(p, width = 10, height = 8, units = "in")`**: it lists any unplaced or overflowing annotations so you can adjust `offset`, `fallback`, `fit`, or canvas size intentionally. Rescaling an RStudio preview screenshot reuses the old placement — re-measure whenever device, font, or size changes.
+
+Next: compare multiple plasmids or organelle genomes simultaneously on concentric circles in [Multi-ring circular maps](circular-rings.md), or browse all thirteen real vectors in the [plasmid catalogue](plasmid-catalog.md).

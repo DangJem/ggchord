@@ -6,13 +6,8 @@ aln <- as_ggchord_alignment(
     Seq3 = "ACGTTACGTAC-TA", Seq4 = "ACGT-ACGTAC-TA"),
   alphabet = "DNA", alignment_id = "demo"
 )
-cells <- alignment_cells(aln)
 
-ggchord(
-  cells,
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-) +
+ggchord(aln) +
   geom_grid() +
   scale_fill_residue("DNA", palette = "nucleotide", guide = "none") +
   geom_consensus() +

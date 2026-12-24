@@ -1,40 +1,40 @@
 {
-  "source_sha256": "64f2d41720f1f21f11c6cb32338d6757c9edaf1de04112a3ce98dd307fb63857",
+  "source_sha256": "9e4e0bcb55f365bdcf3da3af7535fe610e06c2f36d2cef61ce2ed5d423ebf8a6",
   "blocks": {
     "0": {
-      "source_sha256": "2cea6a571f92707a5ce8abc4951878bf832c884f67ee3e2d4c5daa2153307b06",
+      "source_sha256": "8a093eedfba0c2abe7cc17222efc226bc3ec5613439487b9be7f10953458ebb8",
       "status": "reviewed",
-      "translation": "假设三条比对画出三条线段，其中一条特别短。你可以把它画淡些，依然向读者呈现三条观测；也可以先规定只展示至少有十个比对列的记录，只画符合条件的两条。两种做法下，读者对图中空白的理解会不同。下面先在原图找到短线，再检查筛选后消失的是哪一条。\n"
+      "translation": "原始 BLAST 或 PAF 比对结果往往在主要共线区段之外混杂大量短小、低一致性的噪声命中。你可以保留全部记录并用透明度弱化弱匹配，也可以先用 **`filter_ggchord_links()`** 明确筛选阈值再绘图——并记录所选门槛，防止空白区域被误读为缺失数据。\n"
     },
     "1": {
-      "source_sha256": "e65ca6e7e37aff2331f7063ce080bee8fdce3c206cc9bfd876f5698a35e8923a",
+      "source_sha256": "09f3ff2baf10943d7d87f070c6c585efb324e25f0da966c65a11f2a97c8c0b95",
       "status": "reviewed",
-      "translation": "## 先数原始线段 {#before}\n"
+      "translation": "## 按比对长度筛选并映射两个定量指标 {#after}\n"
     },
     "2": {
-      "source_sha256": "aa732fa8a6881d15b0ec5116da77fb629b152b261bed755d77f8ae88e679d58c",
+      "source_sha256": "b62f59ad567f09e05ec04fec05ad12622b0b0649236bf07e822c53e8ecf02f8e",
       "status": "reviewed",
-      "translation": "三条示意比对在两条参考上分别覆盖 21、6 和 12 bp。先在图中找全三条线段。含缺口的比对按列数计算长度，列数可能与任一端的跨度不同。[追踪汇总记录的成员](evidence-operations.md#validate)。\n"
+      "translation": "从跨度分别为 `21`、`6`、`12` 列的三条匹配出发，设定 `>= 10` 列的筛选门槛后会干净剔除 6 列短命中。在留下的两条 HSP（一致性分别为 `95%` 与 `75%`）上，用 `geom_dotplot_segment()` 同时映射 **`colour = identity_pct`** 与 **`linewidth = alignment_length`**，让序列相似度和匹配长度一目了然。\n"
     },
     "4": {
-      "source_sha256": "3c435132c00d9b68342da543049c3b88908baadcaed02d9cdfd7350b14399bdb",
+      "source_sha256": "cc15d9e0e5a4f43db82e87da2388198a190eedf15e950757f42f94ad3f899653",
       "status": "reviewed",
-      "translation": "## 按记录筛选，再映射两个测量值 {#after}\n"
+      "translation": "## 每行保留一条实际观测 HSP {#summaries}\n"
     },
     "5": {
-      "source_sha256": "36f394770d01cf14f5b0cdd32648e44b5a0de1413bc79327b7473c044e8b5443",
+      "source_sha256": "742c9e7751e2d730d7234d7555eb289eaeeed4510a6ec32e2be3a3403455ec66",
       "status": "reviewed",
-      "translation": "保留至少 10 个比对列的记录，原来长 6 列的短线消失。示例中，保留下来的 21 列记录的一致性为 95%，12 列记录为 75%。颜色表示一致性，线宽表示比对长度。\n"
+      "translation": "合并或分箱后的通道可能跨越多个独立比对及其间的缺口。绘制 `geom_dotplot_segment()` 时，每条真实观测 HSP 保留一行升序整数起止坐标；绘制 `geom_dotplot_point()` 时，每行对应一对实际观测的查询位置与目标位置。`bundle_ggchord_links()` 与 `stat_link_bundle()` 适用于连带总览，切勿把汇总区间当作人工点阵斜线绘制。\n"
+    },
+    "6": {
+      "source_sha256": "c693f211932688cff8124f897f605259b7bdc2f8bf2e081f8f354ec3b434acd7",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** [证据操作与溯源](evidence-operations.md#validate)以及[读取比对与关系](import-relations.md)。\n"
     },
     "7": {
-      "source_sha256": "cf4e7d47b3984f3be5ffded430fb4a94e67bcd2f4163eebe62073d6127b7b121",
+      "source_sha256": "2bdd60ff02131dec26f148df35a23420457d625c1289bb78c9f68d4110722d79",
       "status": "reviewed",
-      "translation": "## 保持每条原始 HSP 的独立性 {#summaries}\n"
-    },
-    "8": {
-      "source_sha256": "bdfb12a773b9a534c200edb715eeba6b8464ca98fcc150bcffb41a221dadd362",
-      "status": "reviewed",
-      "translation": "合并或分箱的区间可能同时包住多条匹配及其间隙。使用 `geom_dotplot_segment()` 时，为每条原始 HSP 提供两条参考上的有序整数端点；使用 `geom_dotplot_point()` 时，每行只需提供一对实际观测到的查询和目标位置。汇总区间可用于连带或统计视图。保留原始表绘制[比对矩阵](dotplot-matrix.md)；同时需要汇总时，可查看[汇总与来源](evidence-operations.md)。\n"
+      "translation": "下一节：在[解读序列比对矩阵](dotplot-matrix.md)中扩展到多序列全对全矩阵。\n"
     }
   }
 }

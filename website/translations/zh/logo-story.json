@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8404008d97a48ac2f1aa1712514dde1f20e0986e0df0dcc29624fd75547d701e",
+  "source_sha256": "53eb53a6caeab7c591dc3f7f466f6dad81374efb00c8c5906150098be315d011",
   "blocks": {
     "0": {
       "source_sha256": "226194530a3faa933f99dfd7113cb2d088bb68f80300b1b100895ab3268e2925",
@@ -305,6 +305,11 @@
       "source_sha256": "ca1b5b02dca54ea457ae2be7e82477e028c8a0d67582a636cf9f4d3cc1a9dfd4",
       "status": "reviewed",
       "translation": "*Every sequence has a story. Every connection reveals a pattern.*\n"
+    },
+    "63": {
+      "source_sha256": "de9f1d7b75f9e4d6cc3e89cb3cccea46c1785b03479ac6672634ba81387d4948",
+      "status": "reviewed",
+      "translation": "准备好亲手绘制第一张图了吗？继续前往**绘图指南**中的[开始使用](installation.md)。\n"
     }
   }
 }

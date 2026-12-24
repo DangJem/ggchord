@@ -1,55 +1,65 @@
 {
-  "source_sha256": "28c15ed010efc0d0aa096a7bf93bae2be7bcfc46f577822b4a6032d32e8f86cb",
+  "source_sha256": "92ca49652e0ee5d6229366fe2d5aa0b0acdf26377dab0f2d755cec9a92f8ad5b",
   "blocks": {
     "0": {
-      "source_sha256": "efbb9f5c4c263b6ef05b46553feb515332ff129d36bc9bba0b409d61ce099954",
+      "source_sha256": "f23c37c75dd8642474b00988cf4a4ba4b3c756b020df4bdfbf935e0f209795b9",
       "status": "reviewed",
-      "translation": "读放大图时，应该能在两幅图中各自指出同一段序列。假设在一个 100 bp 的圆环 R 上标出 15–40，再把这段弧展开成一条直线。位于 20–35 的特征落在窗口内，位于 60–75 的特征落在窗口外。第一种画法将窗口内的特征带入局部图，第二种则在局部图中只标出这个特征上的一个碱基。\n"
+      "translation": "在局部放大视图中，读者应当能够准确追踪总览面板与放大详图之间的同一段序列。`ggchord` 提供三种循序渐进的写法：全自动放大（`fusion_magnify_auto()`）、双面板手工配对（`fusion_magnify_manual(overview, detail, region)`），以及在多面板 `ggchord_fusion()` 中直接叠加的**图层式放大**（`+ fusion_magnify_manual(from = ..., to = ...)`）。\n"
     },
     "1": {
-      "source_sha256": "708db67d662586fdc583477f4acec4d6665d95bb41e82e84a69261fb0ab7f55a",
+      "source_sha256": "813098d4facfe7da832824e597613b7c92a3e03dab78fec8d67a9ca041c80afd",
       "status": "reviewed",
-      "translation": "## 从总览派生注释窗口 {#auto}\n"
+      "translation": "## 自动派生局部注释窗口 {#auto}\n"
     },
     "2": {
-      "source_sha256": "1ae2a8263891821a38dc55f5e9deffc8c59a1fbcb6fbe6a1d9688913d5e974eb",
+      "source_sha256": "03671492714b45350166fc7fa724ee5855e7ae3025abb4429ed96cf73a4acd13",
       "status": "reviewed",
-      "translation": "将完整总览和源区间交给 `fusion_magnify_auto()`。设置 `level = \"feature\"` 可让新窗口显示注释。对照详图边界和圆上高亮的对应区间。若只展示 HSP 的一部分，要精确到比对列裁切，还需逐列证据。\n"
+      "translation": "向 `fusion_magnify_auto()` 传入完整的环形总览图和一段源区间（R 上的 `15–40 bp`）。指定 `level = \"feature\"` 后，`ggchord` 会自动派生线性放大详图，仅保留窗口内的特征（`20–35 bp`）并过滤掉窗外特征（`60–75 bp`）。\n"
     },
     "3": {
-      "source_sha256": "cb230a148ab26045d82e80d359d8fd7e78eb877b7751b1c3aad808e52cec7a42",
+      "source_sha256": "08c72c4718a46c8785d701a0d8ccd849b3846bc60eea52f9ddcf1f723a93be11",
       "status": "reviewed",
-      "translation": "先看完整圆图，找出上面的两处特征。然后打开 15–40 bp 窗口，下方完整示例的详图中应当只剩 20–35 bp 这一处。\n"
+      "translation": "先观察包含两个特征的完整环形总览：\n"
     },
     "5": {
-      "source_sha256": "7b9a09e4962023b8d0a417aa6aaca52a37eb161e1b507e23028fe6f67f63c2aa",
+      "source_sha256": "bbee62c07fd391d248ae9f6dfcec39cbf40287730eabf675c0150dfa095214f3",
       "status": "reviewed",
-      "translation": "现在从这张总览图打开窗口，比较两幅图各自还看得到几处特征。\n"
+      "translation": "再调用 `fusion_magnify_auto()` 自动生成放大面板与桥接连带：\n"
     },
     "7": {
-      "source_sha256": "4fb404d42a52a7b6089063d96793e76d3a1c7772bfe788df18eb2e2516a26008",
+      "source_sha256": "d8b3a8b0cd39c6907bdb19b0db7ec8f70d9a0d8fae9a18749161b4db1cca4976",
       "status": "reviewed",
-      "translation": "## 分别准备总览和详图 {#manual}\n"
+      "translation": "## 手工准备自定义详图面板 {#manual}\n"
     },
     "8": {
-      "source_sha256": "34f187b769fc419ec8ee37db02d6d7ec64ee3b7d3c9bd288a9c0ebc7ee981c52",
+      "source_sha256": "d35c1a27224b1e44e390f5cd6a26d961dbdb8ecf5ec7304aeaf2952d021e3539",
       "status": "reviewed",
-      "translation": "在线性详图中标出该特征内的 25 bp 位点，为显示窗口指定实例标识。`fusion_magnify_manual()` 把准备好的详图连到圆形总览中相同的 15–40 bp 区间。需要自行决定详图的图层时，可以采用这种方式。\n"
+      "translation": "当详图需要使用完全不同的图层组合时（例如在 `15–40 bp` 显示窗口内仅标出 `25 bp` 处的单个位点），可自行构造详图，再用 `fusion_magnify_manual(overview, detail, region)` 将两幅图桥接起来。\n"
     },
     "9": {
-      "source_sha256": "0d08539bc80305293e21b3f8ff3ff3a265e95808cac268aedc488eb407fe1251",
+      "source_sha256": "c0bedda8ee6e14341932c48a033388c056e5ed31b8669512ebac072a0950a8ea",
       "status": "reviewed",
-      "translation": "先单独检查线形详图。点位于 25 bp，坐标范围只取 15–40 bp。随后手动放大函数才把这幅准备好的详图接到圆图中的相同区间。\n"
+      "translation": "先单独检视准备好的线性详图：\n"
     },
     "11": {
-      "source_sha256": "bd4b1649636cd899483ccc3216e232c5d15525ea2203e85b624836d72408f887",
+      "source_sha256": "b3872900ce50838e2db90ad82763f508f512329a0bf1f6853a51c64ea49a822a",
       "status": "reviewed",
-      "translation": "运行完整组合后，沿高亮圆弧的两端找到详图对应的两个边界。\n"
+      "translation": "再将其与环形总览组合连接：\n"
     },
     "13": {
-      "source_sha256": "e38d8bf6359923917eec2c292dc59d0005155fe7f5831bbb64b9e3676feb3046",
+      "source_sha256": "d8c9699d5572c71c3b35d433d0b5ac0ee4f6c4878bdf9e4be22836df4da32a8b",
       "status": "reviewed",
-      "translation": "核对两个面板都实际含有请求的参考标识和位置。若需显示单个碱基，可继续阅读[真实字符详图](fusion-characters.md)。\n"
+      "translation": "## 在多面板 `ggchord_fusion()` 中以图层方式添加放大桥接 {#layer-syntax}\n"
+    },
+    "14": {
+      "source_sha256": "cb6cf5a263ea73f397309822c322e3383685595326337a2650d43427fb33faea",
+      "status": "reviewed",
+      "translation": "当整张图已包含三个或更多面板时（例如[六面板比较与序列细节旗舰案例](case-fusion.md)），不必局限于两图包装形式：先用 `ggchord_fusion()` 组合全部面板，再直接叠加 **`+ fusion_magnify_manual(from = \"overview\", to = \"detail\", region = reg)`**，按面板名连接任意总览与详图：\n"
+    },
+    "16": {
+      "source_sha256": "889ab94681c5b1d56d898bc844966e60687664f0bf02c9f7da581f7681055a59",
+      "status": "reviewed",
+      "translation": "下一节：在[放大到真实字符](fusion-characters.md)中从 57 kb 完整基因组一路放大到单个碱基。\n"
     }
   }
 }

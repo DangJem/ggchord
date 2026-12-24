@@ -1,42 +1,47 @@
 {
-  "source_sha256": "1f06c37374cf4373295d53de8c3394fe5db2ec34f9fdd2cf5bff0915ccccb6c6",
+  "source_sha256": "716279e636874489f8febc5df5d6f9a124fe00456c13eb59eb26fa62c9176626",
   "strings": {
     "plots/0/title": {
+      "source_sha256": "1b8eae41cf95d331272be0e38a7b7bd27675ad7e93c4668ee95808ab41f65d57",
+      "status": "reviewed",
+      "translation": "构图基本功"
+    },
+    "plots/1/title": {
       "source_sha256": "7082654643eaeedc7bb77296bfa1b1ea33239aa9cf8fadd8545761758a175a26",
       "status": "reviewed",
       "translation": "弦图"
     },
-    "plots/1/title": {
+    "plots/2/title": {
       "source_sha256": "fb97e7343776629d7a1524fd27cce7fe56639f37be4736c2520c78c86c1f452b",
       "status": "reviewed",
       "translation": "共线性图"
     },
-    "plots/2/title": {
+    "plots/3/title": {
       "source_sha256": "64125a4f9a69cb97739a21f6b1daadfc29d08c34eeb946246e0261e1d2119089",
       "status": "reviewed",
       "translation": "辐条图"
     },
-    "plots/3/title": {
+    "plots/4/title": {
       "source_sha256": "a0230e5e7a3cb6a0a3de2ba46180f8200ced9ce70042246b60d1bc847b53b3f4",
       "status": "reviewed",
       "translation": "桑基双列图"
     },
-    "plots/4/title": {
+    "plots/5/title": {
       "source_sha256": "bb8863b265d5f5c352a2f18a907746412a8be37a7979a2bf4d4299201b01d740",
       "status": "reviewed",
       "translation": "环形与多环图"
     },
-    "plots/5/title": {
+    "plots/6/title": {
       "source_sha256": "ba6f8f110ee920a34b17d4f370dc6ff64f2a93582960c86a192b40461cff5c02",
       "status": "reviewed",
       "translation": "序列点阵图"
     },
-    "plots/6/title": {
+    "plots/7/title": {
       "source_sha256": "cfd8a74fa525232825253795e713bc51124d295c43985fdca43d3a9893483876",
       "status": "reviewed",
       "translation": "序列网格图"
     },
-    "plots/7/title": {
+    "plots/8/title": {
       "source_sha256": "383bf6010be40ff367e47e827a80780107dc23a52dc81b7ff1d5519eb10716f8",
       "status": "reviewed",
       "translation": "Fusion 多视图组合"

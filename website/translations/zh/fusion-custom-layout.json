@@ -1,30 +1,30 @@
 {
-  "source_sha256": "4d8f96685adb76ff08331c1efcdfda012e7f9e49d6ff3c240e20004d92c9f2fa",
+  "source_sha256": "91f34872545a32b16a060add57eeddb43ca8bc31cc842847e932ae7718676123",
   "blocks": {
     "0": {
-      "source_sha256": "78ec3a9860c692d265085cbc53721d3478a439b9e5ee2c0dbb4bf255dc85dc18",
+      "source_sha256": "28faa25c1b8d3023b684b98af3df1e2c8f88e0bcc5b7ae00a43921c3b8a52778",
       "status": "reviewed",
-      "translation": "`layout_fusion_grid()` 擅长整齐划一的行列网格，但发表级插图往往需要把左侧偏方正的全局圆图与右侧宽幅的局部共线性放大图混排。**`layout_fusion()`** 允许你直接用 `[0, 1]` 归一化画布坐标（`xmin`、`xmax`、`ymin`、`ymax`）指定每个面板的矩形区域。\n"
+      "translation": "`layout_fusion_grid()` 生成的等距网格适合规整对比，但科研期刊插图常常需要左侧高方总览配右侧宽幅局部放大，或将六个高宽不一的面板精细拼接。**`layout_fusion()`** 允许为每个具名面板显式指定 `[0, 1]` 画布矩形坐标（`xmin`、`xmax`、`ymin`、`ymax`）。\n"
     },
     "1": {
       "source_sha256": "c62ae997fe49aa720b83a12ae1ea87d64fdc58ab300ac380c30d2fa630b22f27",
       "status": "reviewed",
-      "translation": "## 用自定义矩形排布非对称面板 {#custom-rectangles}\n"
+      "translation": "## 用自定义矩形排布面板 {#custom-rectangles}\n"
     },
     "2": {
       "source_sha256": "08df9216690482fa0eea970b6b671ad342e445d8fcd25fe06417d0d4900e29a5",
       "status": "reviewed",
-      "translation": "为每个命名面板写一行矩形坐标，并在面板之间留出清晰的水平通道（这里为 `0.42` 至 `0.48`）供跨面板连带穿过。直接挂在 `ggchord_fusion()` 根上的 `geom_link_ribbon()` 会自动锚定序列 A 在弦图总览与共线性放大面板中共同的 `15–60 bp` 窗口，同时 `guides = \"collect\"` 统一汇总图例。\n"
+      "translation": "用一张小表为每个面板定义一行坐标，并在相邻面板间留出清晰通道（此处为 `0.42` 到 `0.48`）用于跨面板连带。在 `ggchord_fusion()` 顶层添加 `geom_link_ribbon()` 会自动锚定到弦图总览与共线性放大面板中序列 A 的真实 `15–60 bp` 区间，同时 `guides = \"collect\"` 自动归并共享图例。\n"
     },
     "4": {
       "source_sha256": "ccdeb322b9a9a6a7af7db7f3ede9742bb5d577ef1e9ac4d2fb979cdfe3cd7e6f",
       "status": "reviewed",
-      "translation": "## 选择合适的 Fusion 布局助手 {#choosing-fusion-layout}\n"
+      "translation": "## 如何选择合适的 Fusion 排布工具 {#choosing-fusion-layout}\n"
     },
     "5": {
       "source_sha256": "c9dc163f1306a88902968ebe574358b5b6ffa23f0ca89403941b488900fbcd79",
       "status": "reviewed",
-      "translation": "| 布局助手 | 适用场景 | 优势 |\n"
+      "translation": "| 排布函数 | 最适用场景 | 核心优势 |\n"
     },
     "6": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
@@ -34,22 +34,32 @@
     "7": {
       "source_sha256": "01d57963e72ff77f90f832b8b89906ce92d8f91fed18b30c6fedc749a277d052",
       "status": "reviewed",
-      "translation": "| `layout_fusion_grid()` | 规则网格（1×2、2×2、1×3） | 通过 `widths` / `heights` 快速调节比例 |\n"
+      "translation": "| `layout_fusion_grid()` | 规整网格（1×2、2×2、1×3） | 通过 `widths` / `heights` 快速调整比例 |\n"
     },
     "8": {
       "source_sha256": "6e14d4e5230c13c352d9816e31e52e744733f682c6b9df540b2877900adc3950",
       "status": "reviewed",
-      "translation": "| `layout_fusion(areas)` | 非对称期刊版面、嵌图、L 形构图 | 精确控制每个面板的 `[0, 1]` 矩形边界 |\n"
+      "translation": "| `layout_fusion(areas)` | 不对称期刊多面板、插中图、L 形布局 | 对每个面板进行精确 `[0, 1]` 矩形定位 |\n"
     },
     "9": {
       "source_sha256": "c9de9e3ecb7c43d78d8b0364a6c9a2ac294c7c5dfe3a528218490da599fd3eaf",
       "status": "reviewed",
-      "translation": "| `fusion_magnify_auto()` | 快速总览 → 局部放大 | 自动派生窗口子面板并生成桥接连带 |\n"
+      "translation": "| `fusion_magnify_auto()` | 快速构建总览 → 局部放大视图 | 自动派生窗口面板与桥接连带 |\n"
     },
     "10": {
+      "source_sha256": "888f9d97a6c1c3c30bbdd76761f3153b870767ad5096fdf943009bbb2813ca69",
+      "status": "reviewed",
+      "translation": "实用建议：在需要绘制跨面板连带的面板之间至少留出 `0.05`–`0.08` 的画布通道，让连带平滑过渡而不遮挡相邻坐标轴标签，并用 `view_ggchord()` 按最终印刷尺寸预览。\n"
+    },
+    "11": {
       "source_sha256": "b5564d4bc0b786f8cfc278876771969eec68cb5963cb31e2c4c77fd7903be774",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读**：[测量与导出](output.md)、[来源、诊断与性能](diagnostics.md)。\n"
+      "translation": "> **数据与操作延伸阅读：** [物理尺寸与导出](output.md)以及[溯源、诊断与性能](diagnostics.md)。\n"
+    },
+    "12": {
+      "source_sha256": "ba0dfb2922d413e45c01663789e69ee69290353ef4696f426ea160605f24fb8d",
+      "status": "reviewed",
+      "translation": "继续阅读完整的六面板跨尺度综合实战案例：[六面板比较与序列细节旗舰案例](case-fusion.md)。\n"
     }
   }
 }

@@ -26,4 +26,4 @@ Restricting ribbons to adjacent corridors (`Inner → Middle` and `Middle → Ou
 
 > **Related topics in Data and operations:** [Sequence layout, windows and groups](multi-sequence-layout.md), [Quantitative tracks](tracks.md), and [Scale scope](scale-scope.md).
 
-Inspect the complete real-data lineage (`pUC19 → pBluescript II SK(+) → pcDNA3.1(+)`) in the [three-ring plasmid evolution flagship](case-circular-rings.md), or continue to [reading dense plasmid maps](circular-density.md).
+Continue to the complete real-data lineage (`pUC19 → pBluescript II SK(+) → pcDNA3.1(+)`) in the [three-ring plasmid evolution flagship](case-circular-rings.md), or explore all thirteen real vectors in the [plasmid catalogue](plasmid-catalog.md).

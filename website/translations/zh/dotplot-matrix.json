@@ -1,50 +1,50 @@
 {
-  "source_sha256": "75c1be45b3a1f397916b5cad38e2e230d37cde7ecf11d186158fccc6a86ef456",
+  "source_sha256": "34f3cbf0869cc4f6f29aaef0fa78ec22a45e03de3ab3871049f22578935569a4",
   "blocks": {
     "0": {
-      "source_sha256": "5fcd8b2e4d3cb5a2bd624ae1271859a8b84319b4b76eaf54e6ebb19b3f901f3b",
+      "source_sha256": "ed2accf1f1b2bf8743b9f5d7e02b89b5df7ee18a6c30cbca85e8991acf552a52",
       "status": "reviewed",
-      "translation": "在两条轴上都放入 A 和 B。两个查询参考和两个目标参考组合成四格，表格中的有序配对决定哪些格子有线段。\n"
+      "translation": "将 A 与 B 同时放到横纵两轴上，两条查询序列与两条目标序列就构成了 2 × 2 共四个单元格的比对矩阵。哪些单元格里会出现线段，严格取决于连接表中实际存在的有序 `(seq_id, seq_id2)` 配对。\n"
     },
     "1": {
-      "source_sha256": "acd2cb60d45d1264aa41c0197639407a00499c8d6f414ab0c57ab6438a3448ce",
+      "source_sha256": "9e6ad1eebb0df354a49f77ac4edcfff75efdc7e3a8b6de2d888f903dad6f827e",
       "status": "reviewed",
-      "translation": "## 在双轴上使用完整参考范围 {#domains}\n"
+      "translation": "## 在双轴上铺开完整参考域 {#domains}\n"
     },
     "2": {
-      "source_sha256": "428ce475f818dbcb35f4af27021c8ab9d90b2d51765d3dc464b296e50c8f92dc",
+      "source_sha256": "641cbfc7e122b9c1f3ccf2685ef44158e9f90b4555b66a3d82cdde6e2ad9abe2",
       "status": "reviewed",
-      "translation": "每条轴先放 A（100 bp），再放 B（80 bp），区块间预留 5 bp 的显示间隔。唯一一条示意比对的查询为 A、目标为 B。在横轴找到 A 区块、纵轴找到 B 区块，即可定位这条线段。\n"
+      "translation": "两条轴均按 A（`100 bp`）在前、B（`80 bp`）在后排布，中间留出 `5 bp` 展示间隔（`x_gap = 5`、`y_gap = 5`）。由于输入表只有一条查询为 `A`、目标为 `B` 的记录，线段只落在 `(A, B)` 单元格内。\n"
     },
     "4": {
-      "source_sha256": "d77cc8b8ec0698bbd08c7939f4ef830d1ff114d5e4cd92b2c61c3caeb2af4018",
+      "source_sha256": "1f3c1576e464166f812be577ded6a16c5fb0e155b66a50f521b0068fd4e6dea1",
       "status": "reviewed",
-      "translation": "从线段向下找到横轴上的序列名，再横向找到纵轴上的序列名。这样无需依靠底色或图注，也能读出这段匹配属于哪一格。若把两个名字对调，就会找到另一格：一条原始记录只在查询与目标顺序相符的那一格里产生一条线段。\n"
+      "translation": "从线段分别向下投影到横轴（A）、向左投影到纵轴（B）即可确认所在单元格。若互换 `seq_id` 与 `seq_id2`，记录就会落入 `(B, A)` 单元格：表中一行记录永远只在对应的有序比较中绘制一条线段。\n"
     },
     "5": {
-      "source_sha256": "bafcbab8f5e1dd05af8dcf94f1ed94a373c42fcc1dc83e142057006ee8396319",
+      "source_sha256": "3ecd52fc24d09a871898a09b675fad10dbde9c620cf7cfe237e8418eed525f90",
       "status": "reviewed",
-      "translation": "轴间距和另一条轴上的 A 副本都属于显示结构。要画一条线段，必须有一行同时指明两轴端点的记录。统计条数时，应按有先后次序的两个参考号分组。\n"
+      "translation": "## 根据输入记录解读空白单元格 {#empty}\n"
     },
     "6": {
-      "source_sha256": "64f9f8933ab90669e93b5fa914ff609d99a113238f91c74c5c5e986b7674fd27",
+      "source_sha256": "2ae4a3b7380572d6af905b0091c83b9fd61e89a5d489abedc1bcaf8f016fdee4",
       "status": "reviewed",
-      "translation": "## 对照输入解释空白格 {#empty}\n"
+      "translation": "本例只提供了 `A -> B` 一行记录，因此 `B -> A` 与两条自比对（`A -> A`、`B -> B`）均为空白。使用 `filter_ggchord_links()` 筛选也可能清空某个单元格——一旦预期的斜线消失，请按 `(seq_id, seq_id2)` 核对筛选前后的行数。\n"
     },
     "7": {
-      "source_sha256": "e8a6aa788b16f0620190f108424328b3693e3650ca0c1aef9bd7c4bfa174faba",
-      "status": "reviewed",
-      "translation": "输入只提供 A → B 一行，因此 B → A 与两个自比对格均为空。筛选也可能让某格变空；比较筛选前后这一查询与目标组合的行数，即可查明。\n"
-    },
-    "8": {
       "source_sha256": "3f995533ae52d86ffdd6398a15f828eb1a09ceac226a8adcc2a0ba2a1d6b63a6",
       "status": "reviewed",
-      "translation": "## 在矩阵与记录间往返 {#readout}\n"
+      "translation": "## 在矩阵视图与单碱基数据之间切换 {#readout}\n"
+    },
+    "8": {
+      "source_sha256": "719547538018a2aed4db77c44bbe34be971e989d235f98b0f9887189e43b3782",
+      "status": "reviewed",
+      "translation": "若需查看某条 HSP 斜线内部具体对齐了哪些碱基及缺口位置，请转到 `coord_grid()` 或参阅[字符位置与比对](residue-positions.md)。\n"
     },
     "9": {
-      "source_sha256": "23ef99c13d58e94b8eb0c35dd78e05484c91ff055d5b7557914f5f2680a242c8",
+      "source_sha256": "fcc948b2eaa2a3cd6ed75fe34dc2c1977bc10136bf641d880c2a38d1bb96ca6e",
       "status": "reviewed",
-      "translation": "[标有计数的完整矩阵](case-dotplot.md)标出每格的短词匹配点数，计数表还单独列出 HSP 条数。参考序列可告诉你各自坐标轴上某一位置的字母。要查清某条 HSP 中哪两个碱基配对、缺口在哪一列，还需查阅这条匹配的逐列比对记录。HSP 的端点只记录边界。参见[残基位置](residue-positions.md)。\n"
+      "translation": "下一节：在[分组点阵矩阵、k-mer 调优与边际轨带](dotplot-tracks.md)中学习按支系分组、调节 k-mer 词长，并用 `ggchord_fusion()` 为点阵图挂载边际定量轨带。\n"
     }
   }
 }

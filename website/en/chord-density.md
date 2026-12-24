@@ -24,3 +24,5 @@ Three lightweight helpers complete grouped chord layouts:
 {{example:chord-groups-breaks}}
 
 > **Related topics in Data and operations:** [Sequence layout, windows and groups](multi-sequence-layout.md), [Evidence operations](evidence-operations.md), and [Scale scope](scale-scope.md).
+
+Continue to the complete four-genome worked study in the [four-genome chord flagship](case-chord.md).

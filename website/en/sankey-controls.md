@@ -8,8 +8,10 @@ Setting `coord_sankey(axis = "x")` lays the query bank along the top and the sub
 
 ## Annotate the query and subject banks independently {#instances}
 
-Every sequence in a Sankey plot owns two display instance IDs: `"left:<seq_id>"` and `"right:<seq_id>"` (or `"top:<seq_id>"` and `"bottom:<seq_id>"` when `axis = "x"`). Mapping `instance_id` inside `geom_gene()` or `geom_seq_label()` lets you put stranded gene arrows exclusively on the left bank while keeping clean sequence names on the right.
+Every sequence in a Sankey plot owns two display instance IDs: **`"left:<seq_id>"`** for the query bank and **`"right:<seq_id>"`** for the subject bank. These canonical prefixes stay `"left:"` (query / top bank) and `"right:"` (subject / bottom bank) in **both** vertical (`axis = "y"`) and horizontal (`axis = "x"`) orientations, keeping code consistent across rotations. Mapping `instance_id` inside `geom_gene()` or `geom_seq_label()` lets you put stranded gene arrows exclusively on the query bank while keeping clean sequence names on the subject bank.
 
 {{example:sankey-instance-filter}}
 
 > **Related topics in Data and operations:** [Coordinates, instances and identity](coordinates-identity.md) and [Evidence operations](evidence-operations.md).
+
+Continue to the complete four-genome worked study in the [four-genome Sankey flagship](case-sankey.md).

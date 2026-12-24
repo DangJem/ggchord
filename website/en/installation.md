@@ -60,7 +60,7 @@ ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, uni
 
 ## Choose what to draw next {#choose}
 
-Each chapter in the **Plotting guide** focuses on one coordinate system in a step-by-step progression: start with [Chord](chord.md#backbones), [Collinear](collinear.md), [Spokes](radial-synteny.md), or [Sankey](sankey.md) for multi-sequence comparisons; [Circular](circular.md) for single plasmids and multi-ring genomes; [Dotplot](dotplot.md) for two-axis alignments and k-mer matrices; [Grid](grid-guide.md) for character alignments and logos; or [Fusion](fusion.md) for linked multi-panel views. For file readers, data operations, shapes, tracks, scales, and cross-coordinate mechanisms, visit [Data and operations](formats.md).
+New to `ggchord`? Follow the **Plotting fundamentals** chapter next — starting with [Start from real bioinformatics files](fundamentals-import.md) — to learn file readers, `layout_sequences()`, feature lanes, label binding, quantitative tracks, and `scale_for()` before choosing a coordinate system. Already comfortable with the basics? Jump straight into [Chord](chord.md#backbones), [Collinear](collinear.md), [Spokes](radial-synteny.md), [Sankey](sankey.md), [Circular](circular.md), [Dotplot](dotplot.md), [Grid](grid-guide.md), or [Fusion](fusion.md). For deeper cross-coordinate references, visit [Data and operations](formats.md).
 
 ## Flagship figures {#flagships}
 

@@ -1,55 +1,55 @@
 {
-  "source_sha256": "9f61410e5da88bdd4a31f4d4e285eb12eb92917378a285e28f0981f1e6fd0ca8",
+  "source_sha256": "f28bc5f050181b541f63f98145e998b2b7d3ce485120cf1981f8965fc852c10b",
   "blocks": {
     "0": {
-      "source_sha256": "eb63e772a88d57b13f1333102972aaf7612860be5fdd36181853297dab02fc9c",
+      "source_sha256": "77a895fc4b16b3667e9e468024351d177fd756b971b7d27a03d434625472e581",
       "status": "reviewed",
-      "translation": "水平横行只是 `coord_collinear()` 的起点。瘦高期刊栏常需要竖向排布，跨行连带适合微弯避让，序列末端往往需要标明 `5'`/`3'`，而起点一致的序列使用共享全局标尺与物理比例尺会更清爽。\n"
+      "translation": "水平横行只是 `coord_collinear()` 的起点。狭长期刊版面常常需要竖直列排布，基因簇比较常希望将所有基因组按同一个保守标记基因（`anchor`）纵向对齐，而起点一致的多行则适合用单一共享标尺和物理比例尺替代重复刻度。\n"
     },
     "1": {
       "source_sha256": "6b8c2bc223227ac11b35931e7c0af34d08b861d8570465ac838594b6aa9898ba",
       "status": "reviewed",
-      "translation": "## 切换为竖向列并标注序列末端 {#vertical-and-ends}\n"
+      "translation": "## 切换为竖直列并标注序列两端 {#vertical-and-ends}\n"
     },
     "2": {
       "source_sha256": "bcf2adcc52464db76c88657d99d842849ba782c8e94bd11bce607aa6780d1139",
       "status": "reviewed",
-      "translation": "设置 `coord_collinear(axis = \"y\", align = \"center\")` 即可把序列旋转为竖列，所有图层语法保持不变。在 `geom_link_ribbon()` 上加入 `curvature = 0.25` 可让连带优雅跨过中间序列，搭配 **`annotation_seq_end_line()`** 与 **`annotation_seq_end_label()`** 还能在 `start` / `end` 处直接标出端帽与 `5'`/`3'` 极性。\n"
+      "translation": "传入 `coord_collinear(axis = \"y\", align = \"center\")` 即可将序列转为竖直列，其余图层语法保持不变。在 `geom_link_ribbon()` 上设置 `curvature = 0.25` 可使跨行连带自然弯拱，而 **`annotation_seq_end_line()`** 与 **`annotation_seq_end_label()`** 会在 `start` 和 `end` 两端直接绘制延长线与 `5'`/`3'` 极性标签。\n"
     },
     "4": {
-      "source_sha256": "cd57716b7ff9e81bfb40981ed737b966127ca23bf7ca5710c05df6465ba3aac3",
+      "source_sha256": "9b40dc555441ff024c031e8a96a4616fb3fd2d9f5fc05fd5dba3f1f6de301208",
       "status": "reviewed",
-      "translation": "## 对齐模式、共享标尺与比例尺 {#alignment-and-scalebar}\n"
+      "translation": "## 按同源 `anchor` 基因纵向对齐不等长位点 {#anchor-alignment}\n"
     },
     "5": {
-      "source_sha256": "e13d62c9d98de8f4bfccb2556b8c0dd52930837c429c68c744c63c022920d53a",
+      "source_sha256": "bc09a65af7cb22744f4aa463546f5f56f9538045973593dd57a16cef814c9380",
       "status": "reviewed",
-      "translation": "`coord_collinear()` 支持四种行对齐方式：\n"
+      "translation": "常规的 `align = \"start\"`（默认）、`\"center\"` 或 `\"end\"` 按序列端点或中点对齐。但在比较长度各异的操纵子或基因簇时，我们通常希望让某个保守标记基因（例如 `recA`）在所有基因组中对齐到同一条竖直线上。\n"
     },
     "6": {
-      "source_sha256": "bc9a380b0640883d6552939d15534ea84ba344446d4fa96a0e97a1b85e666425",
+      "source_sha256": "47f498261868e9f3e09db537ca23f6b800da811776892d5bf6b3cc5f52d5c1c5",
       "status": "reviewed",
-      "translation": "- `align = \"start\"`（默认）：在左端/底端起点对齐全部序列。\n"
-    },
-    "7": {
-      "source_sha256": "2565487d59831d46d996a8ebf10f08b451dd5195bf39986e920617b4d7f749fa",
-      "status": "reviewed",
-      "translation": "- `align = \"center\"` 或 `align = \"end\"`：以中点或远端平衡不等长序列。\n"
+      "translation": "只需向 **`coord_collinear(anchor = ...)`** 传入一张包含 `seq_id` 与 `pos` 的小表：每条序列都会水平平移使其锚点落到同一纵轴上，同时各自保留真实的 `1..L` 局部刻度数字。\n"
     },
     "8": {
-      "source_sha256": "fdb2ea5e956bab0d36ef331588518768e00dafc1151788319836ded1c6f33d0b",
+      "source_sha256": "d4ae680977e7129cb8c0e9373d76b35d242d30eb4cf1f1012a8d06e98687e302",
       "status": "reviewed",
-      "translation": "- `anchor = data.frame(seq_id = ..., pos = ...)`：平移各行，使指定同源坐标在所有序列间笔直对齐。\n"
+      "translation": "## 共享标尺、物理比例尺与断口标记 {#alignment-and-scalebar}\n"
     },
     "9": {
-      "source_sha256": "0917ff26aebc84d9fa21d25010bfcc6d7f01fa9597d5f44157f785e08742dcaa",
+      "source_sha256": "3f92685c345a115fa47ca2cf533e2b714cc5c0be1877c41e9b5c15a481b6f527",
       "status": "reviewed",
-      "translation": "当所有行共享同一原点与方向时，可用 `guide_seq_axis(placement = \"shared\")` 合并重复刻度，再叠加 **`annotation_seq_scalebar()`** 物理比例尺和 **`geom_seq_break()`** 断口标记。若 `anchor` 已使各行原点错开，`ggchord` 会拒绝绘制误导性的单一共享原点轴，提示改用逐行坐标轴或相对比例尺。\n"
+      "translation": "当各行拥有相同起点与方向（未启用逐行 `anchor` 平移或方向翻转）时，可用 `guide_seq_axis(placement = \"shared\")` 合并重复刻度，加上物理 **`annotation_seq_scalebar()`**，并用 **`geom_seq_break()`** 标示被省略的区段。如果 `anchor` 已将各行起点错开，`ggchord` 会拒绝绘制具有误导性的单一共享标尺，提示你改用逐行局部刻度或相对比例尺。\n"
     },
     "11": {
       "source_sha256": "34382d773614496ba852208cbcd0ccbb1c3439317cac33b791a2bee9cfd4a217",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读**：[序列布局、窗口与分组](multi-sequence-layout.md)、[主题与调色板](themes-palettes.md)。\n"
+      "translation": "> **数据与操作延伸阅读：** [序列排布、窗口与分组](multi-sequence-layout.md)以及[主题与调色板](themes-palettes.md)。\n"
+    },
+    "12": {
+      "source_sha256": "6f5e1943039debb8a7e0b1cf79d80c3072e7b22c170cf9ac079692a0fa8576f0",
+      "status": "reviewed",
+      "translation": "继续阅读完整四基因组实战案例：[四基因组共线性图旗舰案例](case-collinear.md)。\n"
     }
   }
 }

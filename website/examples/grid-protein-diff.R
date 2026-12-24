@@ -10,13 +10,8 @@ aln <- as_ggchord_alignment(
   ),
   alphabet = "AA", alignment_id = "motif"
 )
-cells <- alignment_cells(aln)
 
-ggchord(
-  cells,
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-) +
+ggchord(aln) +
   geom_grid(reference = "Ref") +
   scale_fill_residue("AA", palette = "chemistry", guide = "none") +
   geom_consensus() +

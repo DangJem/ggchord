@@ -1,60 +1,80 @@
 {
-  "source_sha256": "31a029b01e6e8bb80688432707cbac1e5387d1e0f3aa089c805b887bf62d3f33",
+  "source_sha256": "6df87fed57287e664eea71177ae91e6c6e913007613429bc12a315ee6475507e",
   "blocks": {
     "0": {
       "source_sha256": "7328b0a4581259835e6c98cd51664c016b8c9473521e8de014220b3634389b8d",
       "status": "reviewed",
-      "translation": "`coord_spokes()` 将每条参考序列投影为从中心向外辐射的直线标尺。它保留了直尺刻度的直观读数，同时在辐条之间留出宽阔的扇形走廊，非常适合展示一条核心基因组与多条伙伴序列的对应关系。\n"
+      "translation": "`coord_spokes()` 将每条参考序列投影为从中心枢纽向外放射的直线标尺。它既保留了直线刻度的易读性，又在相邻序列之间打开了宽阔的扇形角度空间——特别适合将一个核心基因组与多个伙伴谱系同时对照。\n"
     },
     "1": {
-      "source_sha256": "cdaa9cdec8ffd7f7121d7eef9a2d09f6c245d4dada7d6644a97ad6144ef5386d",
+      "source_sha256": "d4b3ca740bbe6ffc2107a2da4952acc04a3afee69da40ddcdd3b7dea0eef2378",
       "status": "reviewed",
-      "translation": "## 沿两条辐条追踪连带 {#draw}\n"
+      "translation": "## 从核心辐条连向两个伙伴序列 {#draw}\n"
     },
     "2": {
-      "source_sha256": "f00aaf3d3a56fbffe45dabb6b2627ab9382ac0b13f08f5681497009facfa183c",
+      "source_sha256": "da478fb5a3a04ea7a2c34aab28c184ba3a44d35c024a5b09ecabe96c927ab2e5",
       "status": "reviewed",
-      "translation": "从序列 A（100 bp）与序列 B（80 bp）的一对匹配（A `20–40` → B `30–50`）起步。顺着中心向外指的骨架箭头，直接对照各自刻度读取端点。\n"
+      "translation": "下图中，三条序列从中心枢纽向外放射：**A**（100 bp）、**B**（80 bp）和 **C**（60 bp）。两条连带分别展开在独立扇区内（`A 20–40` → `B 30–50` 与 `A 70–75` → `C 10–15`）。沿每根骨架箭头向外追踪，即可直接在直线刻度上核对每个端点坐标。\n"
     },
     "4": {
-      "source_sha256": "deeab6b4d604e835abe2822e8b4e0eb27f8357363aae2b9b61de65bcfcb931b2",
+      "source_sha256": "0980b8d4066ca8255d4c67cce049971f5ec51dbe279b80ab2fcf5b0457e19e48",
       "status": "reviewed",
-      "translation": "## 将一条查询辐条连向多条伙伴 {#adapt}\n"
+      "translation": "## 核心几何控制参数 {#adapt}\n"
     },
     "5": {
-      "source_sha256": "9b3f99053801ce4f010bed2b9cf249f79b2b2d217930552c8ea1c10336bb9f1f",
+      "source_sha256": "ee10db822f67291a5bff345c150cc1fb5ebfc5e582a45a72181f40d83019798f",
       "status": "reviewed",
-      "translation": "加入序列 C（60 bp）和第二条匹配（A `70–75` → C `10–15`），两条连带便自然展开在各自扇区中。调节 `start_angle` 旋转中心、`inner_radius` 调整中心孔径、`curvature` 轻度弯曲辐条，或用 `group_gap` 搭配 `seq_groups()` 分开不同分支。\n"
+      "translation": "`coord_spokes()` 的四个参数让星形布局适配任意数量的谱系：\n"
+    },
+    "6": {
+      "source_sha256": "2b50f6bbcfb8a5235db58e0dbe728e016e0f6a9c273a2e49d4177b76cdf718b8",
+      "status": "reviewed",
+      "translation": "- **`start_angle`**：第一根辐条的起始方位角（度，如 `45` 或 `90`）。\n"
     },
     "7": {
-      "source_sha256": "c582aa752ef1faaa76a8d2d9ed7bbfefbfbf76330e9de611d3a011fb4ac9cb33",
+      "source_sha256": "3b4306ca3ac57af433ff52896dccb58bbffc48122d2c01f354d0f595a07d5dfa",
       "status": "reviewed",
-      "translation": "## 让跨辐条连带平滑绕行 {#routing}\n"
+      "translation": "- **`inner_radius`**：拉开中心圆孔半径（通常 `0.20`–`0.35`），避免各序列起点（`pos = 1`）在圆心拥挤。\n"
     },
     "8": {
-      "source_sha256": "90d06c4b4c4efa3e4d9b7bc354ea027ccdaee17abc2fabba165793b2307b21dc",
+      "source_sha256": "13bbedd32613dee757c4a1a3554ffc1f5576334ccbb60cee5c4cb362c61abde2",
       "status": "reviewed",
-      "translation": "当匹配需要跨越中间辐条时，设置 `geom_link_ribbon(..., avoid = \"smooth\")` 可引导连带优雅绕过中间骨架而保持两端位置精确。对照[四基因组辐条图旗舰](case-radial.md)与[弦图旗舰](case-chord.md)，可以看到视觉路径长度的变化绝不会扭曲真实区间跨度。\n"
+      "translation": "- **`curvature`**：在需要柔和弧形扇区时为直线辐条施加曲率。\n"
     },
     "9": {
-      "source_sha256": "5e791e8123a2b5d9929078002a3f88a557a7ce508893c03daf2d88bb8c84f925",
+      "source_sha256": "89b4402ef6fc5f0f2ad7a18581eb41dddae35263362886967017768900a1e7c6",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读**：[序列布局、窗口与分组](multi-sequence-layout.md)、[灵活参数](parameters.md)。\n"
+      "translation": "- **`group_gap`**：配合 `layout_sequences(group_by = seq_groups(...))` 加宽不同支系之间的夹角。\n"
     },
     "10": {
-      "source_sha256": "1aacab4d9a19230fb5a42bf95084cfc6fcf6a173220b4efd10d35dba74d47bf6",
+      "source_sha256": "c582aa752ef1faaa76a8d2d9ed7bbfefbfbf76330e9de611d3a011fb4ac9cb33",
       "status": "reviewed",
-      "translation": "继续阅读：[辐条几何控制、分组扇区与外挂轨带](spokes-layout.md)。\n"
+      "translation": "## 绕过中间辐条路由非相邻连带 {#routing}\n"
     },
     "11": {
+      "source_sha256": "90d06c4b4c4efa3e4d9b7bc354ea027ccdaee17abc2fabba165793b2307b21dc",
+      "status": "reviewed",
+      "translation": "当匹配跨越不相邻的辐条时，`geom_link_ribbon(..., avoid = \"smooth\")` 会将连带平滑绕过中间坐标轴，同时保持两端坐标精确不变。将[四基因组辐条图旗舰案例](case-radial.md)与[弦图旗舰案例](case-chord.md)并置比较，可以直观验证连带走线长度绝不会扭曲真实生物区间宽度。\n"
+    },
+    "12": {
+      "source_sha256": "5e791e8123a2b5d9929078002a3f88a557a7ce508893c03daf2d88bb8c84f925",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** [序列排布、窗口与分组](multi-sequence-layout.md)以及[灵活参数规则](parameters.md)。\n"
+    },
+    "13": {
+      "source_sha256": "e58141f779e7a07511b7e98280dcf10b000de387a4e2bc5df9489ce398044c34",
+      "status": "reviewed",
+      "translation": "下一节：在[辐条几何控制、分组扇区与外挂轨带](spokes-layout.md)中深入学习枢纽间距、曲率、支系分组与沿辐条挂载定量轨带。\n"
+    },
+    "14": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
       "status": "reviewed",
       "translation": "## 旗舰图 {#flagships}\n"
     },
-    "12": {
+    "15": {
       "source_sha256": "22fb398776d50c568b24d1ed04f0ac093589a7f436af3d19563f689cd8d720bb",
       "status": "reviewed",
-      "translation": "查看完整的四基因组辐条图旗舰案例，浏览放射骨架、CDS 箭头、平滑跨辐条连带与外围名称标注。\n"
+      "translation": "探索整合放射骨架、CDS 箭头、平滑跨辐条连带与末端外置标签的四基因组辐条图旗舰案例。\n"
     }
   }
 }

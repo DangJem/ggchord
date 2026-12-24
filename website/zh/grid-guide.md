@@ -1,33 +1,36 @@
-当分析尺度深入到单个核苷酸或氨基酸时，切换到 `coord_grid()`。每一行代表一条序列、每一列对应一个离散比对位置，让缺口、碱基替换、一致序列与序列标识严格垂直对齐。
+当分析深入到单个核苷酸或氨基酸残基时，切换到 `coord_grid()`。每一行代表一条序列，每一列对应一个离散位置，让缺口、替换、一致序列条带与序列标识保持严格纵列对齐。
 
-## 普通序列网格与多序列比对 {#ordinary}
+## 向 `coord_grid()` 传入数据的三种方式 {#ordinary}
 
-`ggchord` 严格区分两类字符表格：
+`ggchord` 在概念上严格区分未比对序列与多序列比对，同时让绘图调用极其简洁：
 
-- **普通序列网格**（`as_ggchord_grid()`）：未比对序列各自从局部第 1 位起步，不虚构缺口，也不暗含列间同源性。
-- **多序列比对**（`as_ggchord_alignment()` 或 `read_aligned_fasta()`）：每个单元格都记录 `alignment_id`、比对列号 `column`，以及真实的 1 基来源位置 `pos`——当该格为缺口（`-`）时，该位置明确为 `NA`。
+1. **普通未比对序列网格（`as_ggchord_grid()`）**：各序列均从局部第 1 位起步，不虚构缺口也不暗示列同源。将返回的规范表直接传给 `ggchord(cells)` 即可。
+2. **多序列比对（`as_ggchord_alignment()` 或 `read_aligned_fasta()`）**：每个单元格记录 `alignment_id`、比对列号 `column`，以及真实的 1 基源残基位置 `pos`（缺口 `-` 记为 `NA`）。把比对对象直接传入 **`ggchord(aln)`** 即可——无需手写冗长的七列 `aes()` 映射。
+3. **普通无类型数据框**：若从自定义 `data.frame` 起步，可使用三参数位置简写 `ggchord(df, aes(col, row, letter))`（或具名角色映射），确保列角色始终明确。
 
-缺口只占据比对列，绝不拥有来源坐标。用 `layout_grid()` 筛选展示行只改变显示集合，不会悄悄篡改底层比对坐标。
+先看一个用 `as_ggchord_grid()` 绘制的未比对启动子基序网格——三条不等长序列分别止于 12、10 和 14 位，绝不凭空补齐短横线：
 
-## 比对矩阵、一致序列、序列标识与折行 {#alignment}
+{{example:grid-unaligned}}
 
-用 `alignment_cells()` 展开比对对象、在 `ggchord()` 中显式映射各结构列，然后叠加 `geom_grid()`、`geom_consensus()` 与 `geom_logo()`。`layout_grid(columns_per_line = ...)` 可将长比对优雅折行为多块，同时在每块坐标轴上保留原始列号。
+## 比对矩阵、一致序列、序列标识与自动换行 {#alignment}
+
+接下来将四序列 DNA 比对对象（`as_ggchord_alignment()`）直接传入 `ggchord(aln)`，并组合 `geom_grid()`、`geom_consensus()` 与 `geom_logo()`。`layout_grid(columns_per_line = 7)` 可将较长的比对优雅折行，同时完整保留精确列号刻度。
 
 {{example:grid-basic-alignment}}
 
-自下而上依次解读：
+在每个折行区块中由下至上依次阅读：
 
-1. **`geom_grid()`** 绘制着色字符格与清晰的白色缺口格（`-`）。
-2. **`geom_consensus()`** 汇总每列占比最高的非缺口字符（平票显示 `+`，全缺口列显示 `-`）。
-3. **`geom_logo(method = "bits")`** 按香农信息量缩放字母高度（另支持 `method = "probability"` 与 `"count"`）。
-4. **`geom_grid(reference = ...)`** 可开启参考点差模式，将与参考行相同的残基弱化为圆点，让突变位点立刻跳出画面。
+1. **`geom_grid()`** 绘制着色残基单元格与显式缺口单元格（`-`）。
+2. **`geom_consensus()`** 展示每列占多数的非缺口字母（平票记为 `+`，全缺口列记为 `-`）。
+3. **`geom_logo(method = "bits")`** 按香农信息量缩放字母高度（也支持 `method = "probability"` 与 `"count"`）。
+4. **`geom_grid(reference = ...)`** 切换至参考点差模式，将与参考行相同的残基弱化为点号，让变异一目了然。
 
-> **数据与操作延伸阅读**：[字符位置与折行反查](residue-positions.md)、[标准科学数据表](standard-tables.md)。
+> **数据与操作延伸阅读：** [字符位置与换行查询](residue-positions.md)以及[标准数据表](standard-tables.md)。
 
-继续阅读：[网格上的轨带、切点与弧线](grid-annotations.md)。
+下一节：在[网格上的轨带、切点与弧线](grid-annotations.md)中叠加定量轨带、源坐标基序框、交错酶切边界与配对弧线。
 
 ## 旗舰图 {#flagships}
 
-查看 60 列真实植物**查尔酮合酶（CHS）**蛋白比对旗舰图，结合催化位点注释、香农比特标识、保守度轨带与低饱和生化配色。
+查看 60 列真实植物**查尔酮合酶（CHS）**蛋白质比对旗舰图：整合催化位点注释、香农比特序列标识、保守性柱轨带与柔和生化残基配色。
 
 {{flagships:grid-guide}}

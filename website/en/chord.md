@@ -8,7 +8,7 @@ The reference table registers sequence **A** (100 bp) and sequence **B** (80 bp)
 
 {{example:first-backbones}}
 
-The terminal arrowhead on each backbone indicates the *display direction* of that ruler. When you reverse or reorder a sequence later, this arrow tells you which way coordinates run; individual gene arrows added on top carry their own biological strand.
+The terminal arrowhead on each backbone indicates the *display direction* of that ruler. When you reverse or reorder a sequence later via `layout_sequences()`, this arrow tells you which way coordinates run; individual gene arrows added on top carry their own biological strand.
 
 Check position 40 bp on both arcs: it sits halfway along B (80 bp) and two-fifths of the way along A (100 bp). Supplying true full lengths is what keeps those proportions honest.
 
@@ -22,17 +22,25 @@ Intervals in `ggchord` are one-based and closed at both ends, so `20..40` spans 
 
 ## Locate a coding interval {#features}
 
-Now overlay two genes from a separate feature table: a plus-strand coding interval at 60–75 bp on A and a minus-strand interval at 12–20 bp on B. Both layers share the same backbone coordinates without merging the gene and link tables. See [strand and gene lanes](chord-features.md) for overlapping features.
+Now overlay two genes from a separate feature table: a plus-strand coding interval at 60–75 bp on A and a minus-strand interval at 12–20 bp on B. Both layers share the same backbone coordinates without merging the gene and link tables.
 
 {{example:first-features}}
 
-## Use your own references {#adapt}
+## Key `coord_chord()` controls {#adapt}
 
-Pass any table with unique `seq_id` identifiers (preserving version suffixes such as `.1`) and complete `length` values in matching units. On `coord_chord()`, adjust `angular_gap`, `curvature`, and `group_gap` directly; when matches grow dense, combine `suggest_sequence_layout()`, `stat_link_bundle()`, and `stat_link_density()` in [Density, bundling and grouping](chord-density.md).
+Pass any table with unique `seq_id` identifiers (preserving version suffixes such as `.1`) and complete `length` values in matching units, then tune the circular frame directly on `coord_chord()`:
+
+| Parameter | What it controls | Typical use |
+| --- | --- | --- |
+| `start_angle` | Compass angle (degrees) where the first sequence begins | Rotate the focal genome to 12 o'clock (`90`) |
+| `angular_gap` | Gap in degrees between neighbouring arcs (scalar or named by `seq_id`) | Open breathing room between genomes (`4`–`12`) |
+| `group_gap` | Wider gap between sequence clades declared via `seq_groups()` | Separate lineages or species around the ring |
+| `curvature` | Bending of sequence arcs (default `1` = circular; `0` = straight chord) | Keep `1` for classic chord circles |
+| `radius` | Relative arc radius (scalar or named by `seq_id`, e.g. `c(B = 0.8)`) | Offset one reference radially inward or outward |
 
 > **Related topics in Data and operations:** [Data model and minimal tables](data.md), [Explicit mappings and layer grammar](layer-grammar.md), [Sequence layout, windows and groups](multi-sequence-layout.md), and [Positions and labels](annotations.md).
 
-Next: [strand and gene placement on chord backbones](chord-features.md).
+Next: separate overlapping genes into lanes and scale up to three real phage genomes in [Genes on a chord backbone](chord-features.md).
 
 ## Flagship figures {#flagships}
 

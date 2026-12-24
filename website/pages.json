@@ -150,6 +150,128 @@
     "aliases": []
   },
   {
+    "slug": "fundamentals-import",
+    "id": "fundamentals-import",
+    "kind": "tutorial",
+    "canonical_path": "fundamentals-import.html",
+    "translation_key": "fundamentals-import",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "从真实生物文件起步",
+      "en": "Start from real bioinformatics files"
+    },
+    "apis": [
+      "read_fasta_lengths",
+      "read_gff3",
+      "read_blast",
+      "read_bedgraph",
+      "as_ggchord_seq",
+      "filter_ggchord_links",
+      "ggchord",
+      "geom_gene",
+      "geom_link_ribbon"
+    ],
+    "recipe_ids": [
+      "fundamentals-real-files"
+    ],
+    "figure_ids": [
+      "fundamentals-real-files"
+    ]
+  },
+  {
+    "slug": "fundamentals-layout",
+    "id": "fundamentals-layout",
+    "kind": "tutorial",
+    "canonical_path": "fundamentals-layout.html",
+    "translation_key": "fundamentals-layout",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "序列排序、翻转、窗口裁剪与分组",
+      "en": "Sequence order, orientation, windows and groups"
+    },
+    "apis": [
+      "layout_sequences",
+      "seq_groups",
+      "geom_seq_break",
+      "geom_seq_group_label",
+      "coord_collinear"
+    ],
+    "recipe_ids": [
+      "fundamentals-sequence-layout"
+    ],
+    "figure_ids": [
+      "fundamentals-sequence-layout"
+    ]
+  },
+  {
+    "slug": "fundamentals-annotations",
+    "id": "fundamentals-annotations",
+    "kind": "tutorial",
+    "canonical_path": "fundamentals-annotations.html",
+    "translation_key": "fundamentals-annotations",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "基因分道、标签绑定与统一侧向词汇",
+      "en": "Feature lanes, label binding and sides"
+    },
+    "apis": [
+      "position_lanes",
+      "position_lanes_strand",
+      "position_lanes_group",
+      "position_offset",
+      "geom_gene",
+      "geom_gene_label",
+      "label_repel",
+      "label_fixed",
+      "auto_layer"
+    ],
+    "recipe_ids": [
+      "fundamentals-lanes-labels"
+    ],
+    "figure_ids": [
+      "fundamentals-lanes-labels"
+    ]
+  },
+  {
+    "slug": "fundamentals-tracks-scales",
+    "id": "fundamentals-tracks-scales",
+    "kind": "tutorial",
+    "canonical_path": "fundamentals-tracks-scales.html",
+    "translation_key": "fundamentals-tracks-scales",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "installation",
+    "title": {
+      "zh": "定量轨带、局部标度作用域与物理尺寸导出",
+      "en": "Quantitative tracks, scoped scales and physical export"
+    },
+    "apis": [
+      "layout_track",
+      "geom_track_area",
+      "scale_for",
+      "scale_fill_strand",
+      "scale_fill_identity_pct",
+      "view_ggchord",
+      "diagnose_ggchord"
+    ],
+    "recipe_ids": [
+      "fundamentals-tracks-scales"
+    ],
+    "figure_ids": [
+      "fundamentals-tracks-scales"
+    ]
+  },
+  {
     "slug": "chord",
     "title": {
       "zh": "从两条序列骨架开始",
@@ -208,11 +330,11 @@
     ],
     "recipe_ids": [
       "chord-gene-lanes",
-      "first-features"
+      "chord-intermediate"
     ],
     "figure_ids": [
       "chord-gene-lanes",
-      "first-features"
+      "chord-intermediate"
     ]
   },
   {
@@ -237,12 +359,10 @@
       "geom_link_line"
     ],
     "recipe_ids": [
-      "first-chord",
       "paired-ribbons",
       "link-midpoints"
     ],
     "figure_ids": [
-      "first-chord",
       "paired-ribbons",
       "link-midpoints"
     ],
@@ -334,12 +454,12 @@
       "geom_seq_label"
     ],
     "recipe_ids": [
-      "views-collinear",
-      "first-collinear"
+      "first-collinear",
+      "collinear-intermediate"
     ],
     "figure_ids": [
-      "views-collinear",
-      "first-collinear"
+      "first-collinear",
+      "collinear-intermediate"
     ],
     "translation_key": "collinear",
     "aliases": []
@@ -363,11 +483,9 @@
       "coord_spokes"
     ],
     "recipe_ids": [
-      "views-radial",
       "first-radial"
     ],
     "figure_ids": [
-      "views-radial",
       "first-radial"
     ],
     "translation_key": "radial-synteny",
@@ -393,11 +511,9 @@
       "coord_sankey"
     ],
     "recipe_ids": [
-      "views-sankey",
       "first-sankey"
     ],
     "figure_ids": [
-      "views-sankey",
       "first-sankey"
     ],
     "translation_key": "sankey",
@@ -653,11 +769,9 @@
       "geom_feature"
     ],
     "recipe_ids": [
-      "first-circular",
       "circular-split-origin"
     ],
     "figure_ids": [
-      "first-circular",
       "circular-split-origin"
     ]
   },
@@ -687,10 +801,12 @@
       "scale_seq_continuous"
     ],
     "recipe_ids": [
+      "circular-primers-cuts-ring",
       "circular-primer-sites",
       "circular-cut-detail"
     ],
     "figure_ids": [
+      "circular-primers-cuts-ring",
       "circular-primer-sites",
       "circular-cut-detail"
     ]
@@ -1395,11 +1511,9 @@
       "coord_dotplot"
     ],
     "recipe_ids": [
-      "first-dotplot",
       "dotplot-flip-axis"
     ],
     "figure_ids": [
-      "first-dotplot",
       "dotplot-flip-axis"
     ]
   },
@@ -1424,11 +1538,9 @@
       "coord_dotplot"
     ],
     "recipe_ids": [
-      "dotplot-pair",
       "dotplot-length-filter"
     ],
     "figure_ids": [
-      "dotplot-pair",
       "dotplot-length-filter"
     ]
   },
@@ -1579,10 +1691,10 @@
       "geom_link_ribbon"
     ],
     "recipe_ids": [
-      "first-fusion"
+      "fusion-point-links"
     ],
     "figure_ids": [
-      "first-fusion"
+      "fusion-point-links"
     ]
   },
   {
@@ -1612,11 +1724,13 @@
     ],
     "recipe_ids": [
       "fusion-auto-interval",
-      "fusion-manual-interval"
+      "fusion-manual-interval",
+      "fusion-manual-layer"
     ],
     "figure_ids": [
       "fusion-auto-interval",
-      "fusion-manual-interval"
+      "fusion-manual-interval",
+      "fusion-manual-layer"
     ]
   },
   {
@@ -4746,9 +4860,11 @@
       "alignment_cells"
     ],
     "recipe_ids": [
+      "grid-unaligned",
       "grid-basic-alignment"
     ],
     "figure_ids": [
+      "grid-unaligned",
       "grid-basic-alignment"
     ]
   },
@@ -4950,8 +5066,16 @@
       "annotation_seq_end_line",
       "geom_seq_break"
     ],
-    "recipe_ids": [],
-    "figure_ids": []
+    "recipe_ids": [
+      "collinear-vertical-anchor",
+      "collinear-anchor-demo",
+      "collinear-shared-scalebar"
+    ],
+    "figure_ids": [
+      "collinear-vertical-anchor",
+      "collinear-anchor-demo",
+      "collinear-shared-scalebar"
+    ]
   },
   {
     "slug": "spokes-layout",
@@ -5019,8 +5143,14 @@
       "geom_dotplot_segment",
       "geom_seq_group_label"
     ],
-    "recipe_ids": [],
-    "figure_ids": []
+    "recipe_ids": [
+      "dotplot-marginal-tracks",
+      "dotplot-fusion-marginal"
+    ],
+    "figure_ids": [
+      "dotplot-marginal-tracks",
+      "dotplot-fusion-marginal"
+    ]
   },
   {
     "slug": "grid-proteins",

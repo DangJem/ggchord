@@ -2,7 +2,7 @@ Pick a reference on the horizontal query axis and one on the vertical subject ax
 
 ## Two observations with different meanings {#inputs}
 
-The four complete FASTA records underpin the points. `find_kmer_matches()` computes all 952,368 pairs of forward nine-letter word starts. The plot counts those pairs in 1 kb by 1 kb bins and draws one point at the centre of each occupied bin.
+The four complete FASTA records underpin the points. `find_kmer_matches()` computes all 952,368 pairs of forward nine-letter word starts. Rather than overplotting nearly one million raw dots, this flagship counts pairs in 1 kb by 1 kb bins and overlays the pre-binned summary grid with `geom_point()`; for routine unbinned k-mer plots on shorter sequences or larger `k`, pass `find_kmer_matches()` directly to `geom_dotplot_point()` without manual binning.
 
 The second table, `flagship_dotplot_example$links`, contains the original 78 HSPs from the sixteen archived comparisons. These intervals and their identity values were reported by BLASTN. The longest HSP between different references spans 24,856 bp; 27 of the 65 cross-reference HSPs span less than 1,000 bp. A local alignment and a short exact word answer different questions about the same two sequences.
 

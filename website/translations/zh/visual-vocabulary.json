@@ -1,5 +1,5 @@
 {
-  "source_sha256": "11487ec66295afe911601fd73ea8167a2c3eb74ebeedb316c41f03a8a3ce847a",
+  "source_sha256": "ce2285744c39edfb880ece1c0b18af354ae12c4989c2d621f0b957fb954cfcaa",
   "blocks": {
     "0": {
       "source_sha256": "0c1d60f5a3581620c68ec29b36c8132d2c33734f369a835fb5d72b36ccc7d5e8",
@@ -32,9 +32,9 @@
       "translation": "- **弦图（`coord_chord()`）** 将序列弯成圆弧排布在同一圆周上。适合在紧凑画幅中总览 2–10 条基因组间的全对全同源区块，配合分组间隙（`seq_groups()`）与高密连线聚合（`stat_link_bundle()`）尤为清晰。\n"
     },
     "8": {
-      "source_sha256": "14d0340385123be53413d2e60264889605c7f09fa6007b2ce92644517013d906",
+      "source_sha256": "d2b9081d0584f3dbad2b2a2339f728b44d65ada16a15479af2d654110974418c",
       "status": "reviewed",
-      "translation": "- **共线性图（`coord_collinear()`）** 将序列排成平行横行或竖列。只要核心问题是**基因排列顺序、局部倒位、真实物理距离或同源锚点对齐**（`align = \"anchor\"`），或需要展示反向平行 DNA 双链（`layout_pair()`），它都是首选。\n"
+      "translation": "- **共线性图（`coord_collinear()`）**将序列排布为平行水平行或竖直列。只要核心故事涉及**基因顺序、倒位、真实距离比例或同源锚点对齐**（`coord_collinear(anchor = ...)`），或者需要绘制反向平行的 DNA 双链互补视图（`layout_pair()`），它都是首选。\n"
     },
     "9": {
       "source_sha256": "94b58e18df3b6bae88d3e6a4ec6e63d8b32e0f0b4c37daa11d68e684ab8d47d2",

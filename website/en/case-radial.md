@@ -1,4 +1,4 @@
-What happens to a four-genome comparison if each reference gets a straight ruler pointing out from the centre as a spoke? Choose one spoke, follow a ribbon to a second one, and read the two intervals against their own ticks. The inputs are the same 12 HSPs and 20 coding sequences as in the [chord case](case-chord.md). Reusing them lets you concentrate on two new questions: which spokes are neighbours, and how should a band travel between them? The [two-spoke lesson](radial-synteny.md#draw) shows where a ribbon meets the ruler on each spoke. Here that same reading step applies to each genome pair.
+What happens to a four-genome comparison if each reference gets a straight ruler pointing out from the centre as a spoke? Choose one spoke, follow a ribbon to a second one, and read the two intervals against their own ticks. The inputs are the same 12 HSPs and 20 coding sequences as in the [chord case](case-chord.md). Reusing them lets you concentrate on two new questions: which spokes are neighbours, and how should a band travel between them? The [three-spoke lesson](radial-synteny.md#draw) shows where each ribbon meets the ruler on its spoke. Here that same reading step applies to each genome pair.
 
 ## Take the same records from another view {#inputs}
 
@@ -12,7 +12,7 @@ Compare the two mappings in the ribbon layer. The body colour comes from identit
 
 {{snippet:case-radial:drawing}}
 
-The gene labels use explicit positions for this four-spoke example and export size. They occupy the open spaces between ribbon routes, with elbow leaders back to their original features. The border line type describes spoke adjacency; it does not indicate whether a ribbon avoided a feature.
+The gene labels use explicit per-CDS `label_fixed()` offsets tuned specifically for this 12 × 10.5 in publication canvas so callouts sit cleanly in the open wedges between ribbon routes. For routine exploratory plots, a single `geom_gene_label(aes(label = label), layer = "genes", label_layout = label_repel())` call handles label placement automatically without hand-tuned coordinates. The border line type describes spoke adjacency; it does not indicate whether a ribbon avoided a feature.
 
 <a id="small-example"></a>
 

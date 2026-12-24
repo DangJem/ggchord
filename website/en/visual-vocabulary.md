@@ -10,7 +10,7 @@ Choosing the right coordinate system does more for figure clarity than any colou
 ### Comparing multiple genomes or gene clusters {#multi-sequence}
 
 - **Chord (`coord_chord()`)** bends sequences into arcs around a single circle. Use it when you want a compact global map of all-versus-all homologous blocks across 2–10 genomes, especially paired with clade gaps (`seq_groups()`) or dense-hit bundling (`stat_link_bundle()`).
-- **Collinear (`coord_collinear()`)** lays sequences along parallel horizontal rows or vertical columns. Reach for it whenever **gene order, inversions, distance scaling, or landmark alignment** (`align = "anchor"`) is the core story — or when you need antiparallel double-stranded DNA duplex views (`layout_pair()`).
+- **Collinear (`coord_collinear()`)** lays sequences along parallel horizontal rows or vertical columns. Reach for it whenever **gene order, inversions, distance scaling, or landmark alignment** (`coord_collinear(anchor = ...)`) is the core story — or when you need antiparallel double-stranded DNA duplex views (`layout_pair()`).
 - **Spokes (`coord_spokes()`)** radiates straight rulers outward from a central hub. It keeps straight-line ruler readability while opening generous angular wedges between sequences, shining when one focal genome connects to several partner lineages.
 - **Sankey (`coord_sankey()`)** mirrors every sequence onto a query bank (left or top) and a subject bank (right or bottom). Choose it when **query → subject directionality** and clean proportional ribbon widths matter more than circular compactness.
 

@@ -1,60 +1,80 @@
 {
-  "source_sha256": "60666a036a1104b47d68fd6a2e7f65af21ec07665201e2f5836527aa6fa1c3a9",
+  "source_sha256": "81ba4bbd981c69670b2623f4af31d69827d1ce07727591a236602b1d066a25ca",
   "blocks": {
     "0": {
-      "source_sha256": "55db9a807a52e37923790b01fcfb95f65d6163eda02a6b67b93895978e2141c7",
+      "source_sha256": "2cb2e1c7280dadf8675f01da5b0413e464ba9aba49f4bc51ad738ac62bb595f5",
       "status": "reviewed",
-      "translation": "在多序列点阵矩阵中，一旦按分支给双轴分组，并把细粒度 k-mer 重复云垫在筛选后的 HSP 线段之下，整张矩阵的结构立刻清晰许多。`layout_dotplot()` 分别独立控制横轴（查询）与纵轴（目标）的顺序、方向、间距和分组。\n"
+      "translation": "当多序列点阵矩阵按支系在横纵双轴分组、把细粒度 k-mer 重复叠加在筛选后的 HSP 线段之下，并沿着矩阵边际对齐 GC 含量等定量信号时，整幅矩阵的可读性会显著提升。\n"
     },
     "1": {
       "source_sha256": "722f6b480b33c0a414e30534424c89cc69cbfb67b5cadbadb7e28ce3bd8193d6",
       "status": "reviewed",
-      "translation": "## 双轴分组并叠加 k-mer 与 HSP {#grouped-matrix}\n"
+      "translation": "## 双轴分组并叠加 k-mer 点与 HSP 线段 {#grouped-matrix}\n"
     },
     "2": {
       "source_sha256": "d0952a90e24acde773b1a29a0a1df6ec2ba07a478fb3d541a701ff8b971f0b4c",
       "status": "reviewed",
-      "translation": "向 `layout_dotplot()` 传入 `x_group_by = seq_groups(...)` 和 `y_group_by = seq_groups(...)` 即可在分支之间插入更宽的间隔（`x_group_gap`、`y_group_gap`），再由 `geom_seq_group_label(bracket = TRUE)` 在矩阵外缘加括号标出分组。将 17-mer 精确词点云（`geom_dotplot_point()`）铺在按相似度着色的 BLASTN HSP（`geom_dotplot_segment()`）底层，能一眼区分零散短重复与连续同源区块。\n"
+      "translation": "在 `layout_dotplot()` 中传入 `x_group_by = seq_groups(...)` 与 `y_group_by = seq_groups(...)` 可在支系间拉开留白（`x_group_gap`、`y_group_gap`），再通过 `geom_seq_group_label(bracket = TRUE)` 在轴边加上分组括线。将 `geom_dotplot_point()`（17-mer 精确匹配）铺在 `geom_dotplot_segment()`（按一致性着色的 BLASTN HSP）下方，可同时对照零散短重复与连续共线区段。\n"
     },
     "4": {
-      "source_sha256": "a135f7dde0006220aae26cbf73bd2d7782092b24067b63567b60247ea207769a",
+      "source_sha256": "65d5bab271e4dc738f89ee0b27f1b16f697b97b93f4f23c1cfd39225bfc77e0a",
       "status": "reviewed",
-      "translation": "## 调优 k-mer 词长 `k` 与链向模式 {#kmer-tuning}\n"
+      "translation": "## 用 `ggchord_fusion()` 为点阵图挂载边际定量轨带 {#marginal-tracks}\n"
     },
     "5": {
+      "source_sha256": "842705d00511bd8843b182e851455c870638724955ce821f7e51cf25ca6c4b94",
+      "status": "reviewed",
+      "translation": "在架构设计上，`coord_dotplot()` 是纯粹的双轴比较画布，直接接受 `geom_dotplot_point()` 与 `geom_dotplot_segment()` 图层。当需要在点阵图上方或侧边挂载边际定量轨带（如 GC%、基因密度或覆盖度）时，使用 **`ggchord_fusion()`** 与 **`layout_fusion_grid()`** 将一条精简的 `coord_collinear()` 轨带面板与 `coord_dotplot()` 面板组合在一起即可：\n"
+    },
+    "7": {
+      "source_sha256": "966756031de5f3be4d979759fbbe6dba2c71b87d19cf2e9e65893e90ae90eb61",
+      "status": "reviewed",
+      "translation": "由于上下两个面板读取的是同一份 `pUC19` 参考序列，上方共线性轨带中的 GC 高峰会直接对齐下方自比对点阵图的对应坐标区间。\n"
+    },
+    "8": {
+      "source_sha256": "a135f7dde0006220aae26cbf73bd2d7782092b24067b63567b60247ea207769a",
+      "status": "reviewed",
+      "translation": "## 调节 k-mer 词长 `k` 与链方向模式 {#kmer-tuning}\n"
+    },
+    "9": {
       "source_sha256": "c69d8706e0e4472a4bc890ed37202ae66aa483cda704bdce1d05613ed1daa089",
       "status": "reviewed",
-      "translation": "| 词长 `k` | 典型场景 | 视觉权衡 |\n"
+      "translation": "| 词长 `k` | 典型适用场景 | 视觉权衡 |\n"
     },
-    "6": {
+    "10": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "7": {
+    "11": {
       "source_sha256": "93afb72cb3d84c15b856794b99275d63cfdbddf53426e31ded26f45510361759",
       "status": "reviewed",
-      "translation": "| `11`–`13` | 分化较大的区段或小型质粒（< 10 kb） | 灵敏度高，但随机背景噪点较多 |\n"
+      "translation": "| `11`–`13` | 分化较远位点或小型质粒（< 10 kb） | 灵敏度高；背景随机点较密 |\n"
     },
-    "8": {
+    "12": {
       "source_sha256": "1e73dc50dc65aa8c04bba5ed46698fe1f012b63ee155098cacd5380cf85d9691",
       "status": "reviewed",
-      "translation": "| `15`–`19` | 近缘噬菌体、质粒或细胞器基因组 | 主对角线利落、背景干净 |\n"
+      "translation": "| `15`–`19` | 近缘噬菌体、质粒、细胞器基因组 | 主斜线清晰，背景干净 |\n"
     },
-    "9": {
+    "13": {
       "source_sha256": "ed24641e8ff2421eaebb042b04ca9620120512d13496f402609699d471b27ec7",
       "status": "reviewed",
-      "translation": "| `21`–`31` | 大型基因组或严格保守核心筛查 | 噪点极少、计算速度最快 |\n"
+      "translation": "| `21`–`31` | 大型基因组或严格核心共线性 | 噪声极少；检索最快 |\n"
     },
-    "10": {
+    "14": {
       "source_sha256": "2211a4568f531783a4e6cab1d397b6cbe5a16f9226433b86ec13f032f014e8b3",
       "status": "reviewed",
-      "translation": "若希望倒位重复同时呈现为右下斜线，在 `find_kmer_matches()` 中务必设定 `strand = \"both\"`。\n"
+      "translation": "只要希望倒位重复与正向重复一同以向下/向上斜线呈现，就在 `find_kmer_matches()` 中设置 `strand = \"both\"`。\n"
     },
-    "11": {
+    "15": {
       "source_sha256": "7737abd5e68506c7c71a55d9ee7a2a17252f19518ae8248545f2edb612f56ef1",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读**：[坐标、单位与身份](coordinates-identity.md)、[序列检索、翻译与统计](sequence-biology.md)。\n"
+      "translation": "> **数据与操作延伸阅读：** [坐标、实例与标识](coordinates-identity.md)以及[序列检索、翻译与统计](sequence-biology.md)。\n"
+    },
+    "16": {
+      "source_sha256": "fc95c7a7c5dc0ddb1948392490fdec3bd7c7c3a0af243bb989a82d99b295bfef",
+      "status": "reviewed",
+      "translation": "继续阅读完整四基因组全对全矩阵实战案例：[四序列比对矩阵旗舰案例](case-dotplot.md)。\n"
     }
   }
 }

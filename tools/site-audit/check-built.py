@@ -136,13 +136,18 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
     chapters = styled(layout, 'chapter-nav')
     outlines = styled(layout, 'page-nav')
     page_number, _ = numbered_link(main_content.find('.//h1'))
-    if local in unnumbered_pages:
+    if local == 'index.html':
+        require(not page_number, rel+': homepage hero title should have no number')
+        section_prefix = '1'
+    elif local in unnumbered_pages:
         require(not page_number, rel+': flagship title should have no number')
         crumb = next(iter(styled(main_content, 'breadcrumb')), None)
         require(crumb is not None and not numbered_link(crumb.find('./span[@aria-current="page"]'))[0],
                 rel+': flagship breadcrumb should have no number')
+        section_prefix = ''
     else:
         require(bool(re.fullmatch(r'[1-9]\d*(?:\.[1-9]\d*){0,2}',page_number)),rel+': article title has no page number')
+        section_prefix = page_number
     headings = [h for h in main_content.iter() if h.tag in {'h2','h3','h4','h5','h6'}]
     unnumbered_sections = {'flagships', *(h.get('id') for card in styled(main_content,'gallery-card')
                                          for h in card.findall('./h2'))}
@@ -157,7 +162,7 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
         counters[level] += 1
         counters[level+1:] = [0]*(6-level)
         if local in ('index.html','reference/index.html'):
-            number = '.'.join([page_number]+[str(n) for n in counters[2:level+1] if n])
+            number = '.'.join([section_prefix]+[str(n) for n in counters[2:level+1] if n])
         elif level==2:
             number = local_section_label(counters[level], lang)
         else:
@@ -378,6 +383,7 @@ def main():
     menu_sections = read(WEB/'manual-sections.json')
     nav_ui = read(WEB/'navigation-ui.json')
     plot_sections = menu_sections['plots']
+    flagship_plot_sections = [s for s in plot_sections if s.get('flagships') or s.get('flagship_catalog')]
     def flagship_listing(section):
         keys = list(section.get('flagships', []))
         catalog = section.get('flagship_catalog')
@@ -491,15 +497,15 @@ def main():
         if not ok:
             errors.append(message)
 
-    expected_cases = [pages[k]['canonical_path'] for s in plot_sections for k in s['flagships']]
+    expected_cases = [pages[k]['canonical_path'] for s in flagship_plot_sections for k in s['flagships']]
     require(len(expected_cases)==len(set(expected_cases)) and
             set(expected_cases)=={full_cases[p['full']] for p in previews.values()},
             'The plotting guide and home page must feature the same flagship figures once each')
-    flagship_keys = {k for s in plot_sections for k in flagship_menu_keys(s)}
+    flagship_keys = {k for s in flagship_plot_sections for k in flagship_menu_keys(s)}
     unnumbered_pages = {pages[k]['canonical_path'] for k in flagship_keys}
     flagship_headings = {lang:{} for lang in LANGUAGES}
     for lang in LANGUAGES:
-        for section in plot_sections:
+        for section in flagship_plot_sections:
             dest = section_destination(section['pages'][0]+'#flagships',lang)
             page = Document(site/dest[0]).root
             heading = numbered_link(page.find('.//main//h2[@id="flagships"]'))
@@ -654,7 +660,7 @@ def main():
         main_ids = {n.get('id') for n in main_content.iter() if n.get('id')}
         check_article_directories(doc,main_content,rel,lang,local,navigation,pages,require,
                                   flagship_headings[lang],unnumbered_pages,canonical_topics,specs)
-        scope = [s for s in plot_sections if local in ('installation.html', pages[s['pages'][0]]['canonical_path'])]
+        scope = [s for s in flagship_plot_sections if local in ('installation.html', pages[s['pages'][0]]['canonical_path'])]
         if scope:
             require('flagships' in main_ids, rel+': missing flagship figures section')
             listings = main_content.findall('.//div[@data-flagship-module]')
@@ -667,8 +673,8 @@ def main():
         trees = styled(doc, 'chapter-nav') + styled(doc, 'site-primary-nav')
         for tree in trees:
             groups_here = styled(tree, 'flagship-links')
-            require(len(groups_here)==len(plot_sections), rel+': missing flagship navigation group')
-            for node, section in zip(groups_here, plot_sections):
+            require(len(groups_here)==len(flagship_plot_sections), rel+': missing flagship navigation group')
+            for node, section in zip(groups_here, flagship_plot_sections):
                 expected = [(lang+'/'+pages[k]['canonical_path'],'') for k in flagship_menu_keys(section)]
                 dest = section_destination(section['pages'][0]+'#flagships',lang)
                 is_menu = 'site-primary-nav' in tree.get('class','').split()

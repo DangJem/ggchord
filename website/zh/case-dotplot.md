@@ -2,7 +2,7 @@
 
 ## 读懂两种观测 {#inputs}
 
-点来自四份完整的 FASTA 记录。`find_kmer_matches()` 计算全部 952,368 对正向九字母短词起点。绘图时按 1 kb × 1 kb 分箱计数，在每个非空分箱的中心画一点。
+四条完整 FASTA 记录为散点提供原始依据。`find_kmer_matches()` 共检出 952,368 对正向 9-mer 词起始配对。为了避免直接叠绘近百万个原始点，本旗舰案例按 1 kb × 1 kb 网格统计频次并用 `geom_point()` 叠加分箱密度层；日常对较短序列或较大 `k` 值绘图时，直接将 `find_kmer_matches()` 传给 `geom_dotplot_point()` 即可，无需手工分箱。
 
 第二张表 `flagship_dotplot_example$links` 保存十六次归档比较中 BLASTN 原样报告的 78 条 HSP 及其一致性。不同参考之间最长的一条 HSP 跨越 24,856 bp；65 条跨参考 HSP 中有 27 条不到 1,000 bp。局部比对和精确短词让读者从两个角度观察同一对序列。
 

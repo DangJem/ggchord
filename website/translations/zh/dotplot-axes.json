@@ -1,50 +1,75 @@
 {
-  "source_sha256": "b72e1f84ebbdc2116f6dbeb85be4d4cbc1b8e09740f03e8be29da6ae7cef459f",
+  "source_sha256": "bdc87409489156eab2e370265880f32c9beb1a51436ed51ed0918a1c00ddcfa4",
   "blocks": {
     "0": {
-      "source_sha256": "f240e1e6649940038121ed08fdb04b85b55e555638c2f5e393bbe8875fa43cfc",
+      "source_sha256": "1f82fa289afdeb480f8cfcfffbb049521eb61f5359b5202eee4451c5dcdbff74",
       "status": "reviewed",
-      "translation": "生物学链向和显示轴翻转均可使线段呈下降趋势。用一条方向已知的 HSP 可以分别观察这两种作用。\n"
+      "translation": "点阵图中一条向下倾斜的斜线可能源于两种截然不同的原因：一是真实的生物负链倒位（`strand2 = \"-\"`），二是翻转了展示坐标轴（`y_orientation = -1`）。把这两种效应分清，才能准确解读每一条斜线的生物学含义。\n"
     },
     "1": {
-      "source_sha256": "df006b528d5592cbbb94cb0188a1053960f185680512d5bcf9a25ba5d64fe45d",
+      "source_sha256": "69b67008b15fab8513a6e335fadc0e9951caccb3d05b038aeacbb7bce6573f1d",
       "status": "reviewed",
-      "translation": "## 固定一条源记录 {#baseline}\n"
+      "translation": "## 翻转坐标轴而不改变源链方向 {#flip}\n"
     },
     "2": {
-      "source_sha256": "f6d6625d6cdb0dfad5c304c5cccb2d95dd2481d362225bf4c9d724ebf304c1e7",
+      "source_sha256": "f00cbd5ef7fa8541c955b0aaeca8b2716287322fb5a1436a3a9806bd56a12e11",
       "status": "reviewed",
-      "translation": "沿用从 A 的 20–40 bp 到 B 的 30–50 bp 的同一条示意比对。两端均为正链，坐标轴递增时线段向上倾斜。\n"
+      "translation": "沿用上一节的正链匹配（`A 20–40` ↔ `B 30–50`，双端均为 `\"+\"`），它在常规坐标下从 `(20, 30)` 向右上延伸至 `(40, 50)`。在 **`layout_dotplot()`** 中设置 `y_orientation = -1` 会将纵轴刻度反向，使同一条正链匹配在画面上变为*向下倾斜*；只设 `x_orientation = -1` 同样会向下倾斜；双轴同时反转则重新向上。解读斜率是否代表倒位前，务必先核对横纵两轴的刻度方向。\n"
     },
     "4": {
-      "source_sha256": "bf1ea6bb2c03de28cbd631da18ab689cc8b928819316a49353e3925c41096df3",
+      "source_sha256": "0b37528f85f7d5f00b441f89a255f3d09049621c529add208a4d1ce2bcae8ed6",
       "status": "reviewed",
-      "translation": "手指放在线段横坐标为 20 的一端，读出纵坐标 30；沿线移到横坐标 40，再读出纵坐标 50。两条序列的坐标都在增大。记住这两对数再看下一幅图，这次改变的是刻度值在页面上从哪一边读起。\n"
+      "translation": "## 分别控制双轴顺序、间距与分组留白 {#orders}\n"
     },
     "5": {
-      "source_sha256": "44d5572cd8d91c1a63464e4079e61d4947b0bf99cb795e53cbde0451aaaf0d7a",
+      "source_sha256": "3b8c570f4e6bc9f58ad2c4f422badb0bc259f85e0520fb0c7065faf3c7d3c11b",
       "status": "reviewed",
-      "translation": "## 只翻转目标轴 {#flip}\n"
+      "translation": "当横轴或纵轴排布多条序列时，`layout_dotplot()` 对 X（查询）与 Y（目标）进行完全独立的控制：\n"
     },
     "6": {
-      "source_sha256": "3ba3a3db434ecaf1fe78f65f96da1371176ee211a34c21901a6a0385ac93b70c",
+      "source_sha256": "855fc14f604496af8ca948c4d7c6120e7c17cdb1551dab498a2ec05cd71f8886",
       "status": "reviewed",
-      "translation": "在 `layout_dotplot()` 中设置 `y_orientation = -1`，同一线段现在下降。只翻转 x 轴也会下降，同时翻转两轴则恢复上升。四种显示均使用相同的源坐标和链向证据。比较不同图中的斜率前，应先核对两轴的显示方向。\n"
+      "translation": "| 参数 | 单位 | 控制内容 |\n"
+    },
+    "7": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
     },
     "8": {
-      "source_sha256": "d1c8c54732e343ecbdd050ceb32a63d824aa3c59a9349505cb8c7189f1d61932",
+      "source_sha256": "52fcf830b003973c865d0e46cfd0331f13b2092ea15e2052b417df976713bf79",
       "status": "reviewed",
-      "translation": "## 分别选择两轴的顺序和间隔 {#orders}\n"
+      "translation": "| `x_order`、`y_order` | `seq_id` 字符向量 | 查询轴（X）与目标轴（Y）上的序列排列顺序 |\n"
     },
     "9": {
-      "source_sha256": "10c82c31ea2e5542e7af0652c50f005cbce66a7c9065243f4f6ee55fc6545c79",
+      "source_sha256": "91e45e0f5853f2379e5109a9901e17230d11adfd7615636efc5f9618e5d1ad85",
       "status": "reviewed",
-      "translation": "多条参考共用一条轴时，分别用 `x_order` 和 `y_order` 排列。`x_gap` 和 `y_gap` 按源单位在参考区块间留出间隔。按名称设置方向或间隔时，值跟随对应轴上的同名参考。这些设置改变画布位置；查询和目标角色仍来自输入行。\n"
+      "translation": "| `x_orientation`、`y_orientation` | `1` / `-1`（标量或按 `seq_id` 命名） | 各参考序列的正向或反向展示方向 |\n"
     },
     "10": {
-      "source_sha256": "39ed727fbbdd63598256667b8cf22681f239a2111824eba29ab887a16390b359",
+      "source_sha256": "a81d0025404b938cbb0c6943a681b3f321c3d613b65ff6ff0fafd4920c406e22",
       "status": "reviewed",
-      "translation": "下一步[筛选原始 HSP 并设置视觉映射](dotplot-evidence.md)。\n"
+      "translation": "| `x_gap`、`y_gap` | **源坐标单位（bp 或 aa）** | 同轴相邻参考块之间的分隔宽度 |\n"
+    },
+    "11": {
+      "source_sha256": "799a93bff5939766218be695f28e9e38d8fcca20a99e31bc0dc468874a150d2e",
+      "status": "reviewed",
+      "translation": "| `x_group_by`、`y_group_by` | `seq_groups(...)` | X / Y 轴上的支系或物种分组 |\n"
+    },
+    "12": {
+      "source_sha256": "e8473c77310463580564a4e81ed7aa02eb7ab04a43f13dc58d81d88e57df2d80",
+      "status": "reviewed",
+      "translation": "| `x_group_gap`、`y_group_gap` | **总轴跨度的比例**（如 `0.08`） | 不同分组之间的额外加宽间隔 |\n"
+    },
+    "13": {
+      "source_sha256": "8e02ad9225e454a3a1a4b564fc315e455269bb8ae138ad4973d35d2dd56223e4",
+      "status": "reviewed",
+      "translation": "请特别留意单位区别：`x_gap` 使用源坐标单位（如 `5` bp 或 `4000` bp），而 `x_group_gap` 使用总轴跨度比例（如 `0.08`）。调整顺序、方向或间距只会改变画布排布，不改变查询与目标的科学角色。\n"
+    },
+    "14": {
+      "source_sha256": "5fe3aac3cc4839da84f20ad7452761e272e90af6ca04f0dd03438a5d45834782",
+      "status": "reviewed",
+      "translation": "下一节：[筛选 HSP 并映射颜色与线宽](dotplot-evidence.md)。\n"
     }
   }
 }

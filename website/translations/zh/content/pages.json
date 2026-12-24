@@ -1,5 +1,5 @@
 {
-  "source_sha256": "3a68d31cc4fc88490319d9220d9db459ab0a83da60aa5590f7f0ee810cd63969",
+  "source_sha256": "58f0a07ab37babfc881fc4b562d1d060c0582d6d66da3c03089794e6c2ba4c25",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -37,721 +37,741 @@
       "translation": "开始使用"
     },
     "7/title": {
+      "source_sha256": "832c97f2890ef49cdce745c5d4adcd34ad55545e0f952b9ca117c2cadd6375fa",
+      "status": "reviewed",
+      "translation": "从真实生物文件起步"
+    },
+    "8/title": {
+      "source_sha256": "3a505e028edbd0fee80e3a6286872a34c66c3ad42ec64116db17736cf0413680",
+      "status": "reviewed",
+      "translation": "序列排序、翻转、窗口裁剪与分组"
+    },
+    "9/title": {
+      "source_sha256": "ff4563baddc8213a3ed1a605905c0c69e3dc0f0ca754935d0b535dddbcd4abf2",
+      "status": "reviewed",
+      "translation": "基因分道、标签绑定与统一侧向词汇"
+    },
+    "10/title": {
+      "source_sha256": "cecf85617debc732a15f9cd76ffcce3589e4f7f2a4f0b49a425c9257d8cf4639",
+      "status": "reviewed",
+      "translation": "定量轨带、局部标度作用域与物理尺寸导出"
+    },
+    "11/title": {
       "source_sha256": "365af716d4bdf68f60aa79c84b361927b15b206f7e757dbf4f85cd3a9595ea17",
       "status": "reviewed",
       "translation": "从两条序列骨架开始"
     },
-    "8/title": {
+    "12/title": {
       "source_sha256": "317fda1c35a3c1b5c70fd870e001a9e75eb2b7c68bba54718f71a021d534995f",
       "status": "reviewed",
       "translation": "在弦图骨架上标注基因"
     },
-    "9/title": {
+    "13/title": {
       "source_sha256": "ded5db1392420d73bcab9a70e22d2d2abe8e74fb84389e28a61f4e0e2918df11",
       "status": "reviewed",
       "translation": "连接位置与区间"
     },
-    "10/title": {
+    "14/title": {
       "source_sha256": "1f45d7349bc2bdb2717a045b1b6ddacae17a1bc6e34b029faf1ff5cbdc057fe6",
       "status": "reviewed",
       "translation": "为序列比较添加标签和配色"
     },
-    "11/title": {
+    "15/title": {
       "source_sha256": "a23d3c597c39db1dc1aff2263d7bcf70598f46c6b6165b52146301fbb4f63c39",
       "status": "reviewed",
       "translation": "调整序列顺序、方向与形状"
     },
-    "12/title": {
+    "16/title": {
       "source_sha256": "78110fee3d23478d5608bbf625763298ede6dd0f069e6ac28a66e2c23807ac17",
       "status": "reviewed",
       "translation": "共线性图"
     },
-    "13/title": {
+    "17/title": {
       "source_sha256": "daeb3eecfc0ca4e02a780c3cb353ab6da12d46a12f927d02637a29b6752d98d9",
       "status": "reviewed",
       "translation": "阅读辐条共线性图"
     },
-    "14/title": {
+    "18/title": {
       "source_sha256": "4d5f4bb385351ba792d55fd1b3bbcdbb7f419fc88157014b6c21576ab926e523",
       "status": "reviewed",
       "translation": "双列区间关系图"
     },
-    "15/title": {
+    "19/title": {
       "source_sha256": "5e6008a968a3615f15830ebf2c958c0e9936557b85faca5a7e1d566f4b260bfe",
       "status": "reviewed",
       "translation": "比较四种坐标"
     },
-    "16/title": {
+    "20/title": {
       "source_sha256": "f9128d17359948410910d02af312344e940d9eb04069df972805ed750fd224f1",
       "status": "reviewed",
       "translation": "四基因组弦图"
     },
-    "17/title": {
+    "21/title": {
       "source_sha256": "fab79598a895f295ea833f9c2e62db144b5154f85deb375b3793c52be7611465",
       "status": "reviewed",
       "translation": "四基因组共线性图"
     },
-    "18/title": {
+    "22/title": {
       "source_sha256": "bc5462336958f4082c73bd7ba025bf81e20757ff7776c7fa6987e5a12e51ff9f",
       "status": "reviewed",
       "translation": "四基因组辐条图"
     },
-    "19/title": {
+    "23/title": {
       "source_sha256": "6f5805d27de72783d9197c7ba8ec4ac516fb619c8c6f0892aafdc16a72e22a2a",
       "status": "reviewed",
       "translation": "四基因组双列区间图"
     },
-    "20/title": {
+    "24/title": {
       "source_sha256": "e5517374422e589fc59ce9227b3091b5bc39c1c30edf28ceb8a71cedbf682dc4",
       "status": "reviewed",
       "translation": "绘制环形图"
     },
-    "21/title": {
+    "25/title": {
       "source_sha256": "3761be8dd2805081b31d577fb48598e03d60146105486673e8bdb040ab05866c",
       "status": "reviewed",
       "translation": "圆图特征与跨原点区间"
     },
-    "22/title": {
+    "26/title": {
       "source_sha256": "d306f1e57dff7de35e1b79952db88971c9f427b70a7feddde071c203cfb5d395",
       "status": "reviewed",
       "translation": "引物位点与酶切边界"
     },
-    "23/title": {
+    "27/title": {
       "source_sha256": "52cc2900f4cc175209438f15d6163ea799b905fe19fd8c658720c6e5973f701a",
       "status": "reviewed",
       "translation": "特征分道与标签绑定"
     },
-    "24/title": {
+    "28/title": {
       "source_sha256": "54186bc2f461f17f5fbe09b8ef8747fdd34f141b7bf15f610e1348f1b03303a8",
       "status": "reviewed",
       "translation": "用 shape_spec() 定义特征几何"
     },
-    "25/title": {
+    "29/title": {
       "source_sha256": "58de42c89ab62b9eaa241e1c8c8473f6c51b71a5ca813bc2a9377cee396bd3fd",
       "status": "reviewed",
       "translation": "添加定量数据轨"
     },
-    "26/title": {
+    "30/title": {
       "source_sha256": "b01006920d99b189404bfb4c4db840641f0b4e776d865f47973a23d6c3e6168e",
       "status": "reviewed",
       "translation": "阅读密集质粒图谱"
     },
-    "27/title": {
+    "31/title": {
       "source_sha256": "9e1f1ad93347dc654f2f28e3701751f8dda91ff8b321db1ea9a268833824aac9",
       "status": "reviewed",
       "translation": "质粒图完整案例"
     },
-    "28/title": {
+    "32/title": {
       "source_sha256": "f686d727300cb7c1167e5237415a897f2365cf53d906f0e6bea00a78279c4014",
       "status": "reviewed",
       "translation": "pSB1C3"
     },
-    "29/title": {
+    "33/title": {
       "source_sha256": "a73ee498405f585a3e083dd31999b2ac31dbd11277bab4ab4b74b21cb679ced8",
       "status": "reviewed",
       "translation": "pUC19"
     },
-    "30/title": {
+    "34/title": {
       "source_sha256": "e916b6b1d7fa04ec1088fe735f2e2d5e98de9b6002e5cb392314fc26f9b8db89",
       "status": "reviewed",
       "translation": "pBR322"
     },
-    "31/title": {
+    "35/title": {
       "source_sha256": "61ffa1c04dabf0a29149144760bc31ceacf6437556263b7a2a965abd2bd265f1",
       "status": "reviewed",
       "translation": "pBluescript II SK(+)"
     },
-    "32/title": {
+    "36/title": {
       "source_sha256": "c25dccba5fab7ea08793553844948f8f78b17e80f39fcd1f4a05995c582ee22b",
       "status": "reviewed",
       "translation": "pET-28a(+)"
     },
-    "33/title": {
+    "37/title": {
       "source_sha256": "439d8907aa4328d03c675a1676c991611c7cb602aa6eb72fad2a1f5adb1ef5e6",
       "status": "reviewed",
       "translation": "pETDuet-1"
     },
-    "34/title": {
+    "38/title": {
       "source_sha256": "866cf3bb65dfcf7457a5a252bca242265b3cbd27bfc72f371010551acea09fd0",
       "status": "reviewed",
       "translation": "pDONR221"
     },
-    "35/title": {
+    "39/title": {
       "source_sha256": "0879938abe2a9929da964a8c9300159b1703dfe3c2f6b282a828142f35bdedc2",
       "status": "reviewed",
       "translation": "pcDNA3.1(+)"
     },
-    "36/title": {
+    "40/title": {
       "source_sha256": "8e6f8c789ef363397530adf76a96a0434817bce4559b8c218d8a01879d611b53",
       "status": "reviewed",
       "translation": "pTRE-Tight-BI"
     },
-    "37/title": {
+    "41/title": {
       "source_sha256": "89166164b802d7bbe2703fd46662070a6fa0966bbb295e1b0b0f577ffdced1e1",
       "status": "reviewed",
       "translation": "pTRIPZ"
     },
-    "38/title": {
+    "42/title": {
       "source_sha256": "75f3ca28fd52bbd56b7ac3028c90cff5e2204e71fabac5d227ec99e089bfbd44",
       "status": "reviewed",
       "translation": "pCAMBIA1300"
     },
-    "39/title": {
+    "43/title": {
       "source_sha256": "fd20789afd1500fec7dc82dbfa4f058c69bbc73884bd16f9c1f51f25c276b4ec",
       "status": "reviewed",
       "translation": "pEarleyGate 201"
     },
-    "40/title": {
+    "44/title": {
       "source_sha256": "5a88de4aed55ab3e30e98ba477825f989e1e4418fe78f0eb97f35d775b16736a",
       "status": "reviewed",
       "translation": "pSpCas9(BB)-2A-GFP (PX458)"
     },
-    "41/title": {
+    "45/title": {
       "source_sha256": "f98410746625e01b3e3b21e955412501cb10764742ac014950eb74f7a8e96921",
       "status": "reviewed",
       "translation": "绘制匹配位置与比对线段"
     },
-    "42/title": {
+    "46/title": {
       "source_sha256": "04fcff3e755d64ef8d182430ee3378a632ec4149d93e44b65b0e33ad511a8585",
       "status": "reviewed",
       "translation": "双轴方向与斜率"
     },
-    "43/title": {
+    "47/title": {
       "source_sha256": "7e612db47715bedd10997d000e898ada21144751b425915fb9de42b2f560bd13",
       "status": "reviewed",
       "translation": "筛选 HSP 并映射颜色与线宽"
     },
-    "44/title": {
+    "48/title": {
       "source_sha256": "bf67e7c71cd528525d37f33c0f2b2de892a094a05a98e251855c8386704241a4",
       "status": "reviewed",
       "translation": "解读序列比对矩阵"
     },
-    "45/title": {
+    "49/title": {
       "source_sha256": "963323c5ec4deb930a697093017a7bdf978051269efb77154fd07c24574daafb",
       "status": "reviewed",
       "translation": "四序列比对矩阵"
     },
-    "46/title": {
+    "50/title": {
       "source_sha256": "e0d1c7a75b5addb85f9ee58fd98664b8c3cbbc3fbe3e9f05d503233eda7c3ee8",
       "status": "reviewed",
       "translation": "组合两张独立图"
     },
-    "47/title": {
+    "51/title": {
       "source_sha256": "5e9d3874d00b512265d8fea16a0f186761cddad25408cbe9c9ffe9567a14e18e",
       "status": "reviewed",
       "translation": "面板排列、标度与图例"
     },
-    "48/title": {
+    "52/title": {
       "source_sha256": "f27bb8007a8516deb0e8cddb28b82ab2f25c197302048121f1466e72f99706bc",
       "status": "reviewed",
       "translation": "连接跨面板源区间"
     },
-    "49/title": {
+    "53/title": {
       "source_sha256": "0764fbcdf51dca16594e88e2eba82cd5dc37adff16bd27173cd6cd1e7206c2d4",
       "status": "reviewed",
       "translation": "自动放大与手工对应"
     },
-    "50/title": {
+    "54/title": {
       "source_sha256": "810f6f9decc3db7d92b3d7511a58a5d963b01fbdd76d47131f8f75c4fef56620",
       "status": "reviewed",
       "translation": "放大到真实字符"
     },
-    "51/title": {
+    "55/title": {
       "source_sha256": "20e400f69b8df2ffe7d93a650ce0028ba80e600e233df5bc27f3c06d9b542df7",
       "status": "reviewed",
       "translation": "六面板比较与序列细节"
     },
-    "52/title": {
+    "56/title": {
       "source_sha256": "5646f1467a5827a5854bbf2316b7271cafbf811a4df12062956177a8a29be39c",
       "status": "reviewed",
       "translation": "数据与操作"
     },
-    "53/title": {
+    "57/title": {
       "source_sha256": "12a7f93c76c00b312876528579991ad8fa9316e26196c525e636ddfa354fb20e",
       "status": "reviewed",
       "translation": "数据模型与最小表格"
     },
-    "54/title": {
+    "58/title": {
       "source_sha256": "9c3b8afd6fd37a340bdcc3bf0a1a1a62ab5181c7af6aa48ed265d29ce6038255",
       "status": "reviewed",
       "translation": "读取序列与注释"
     },
-    "55/title": {
+    "59/title": {
       "source_sha256": "414ec9602ba3538856c95feb0fc5bd7b73b21dbb2470deddc8a27789b7834e51",
       "status": "reviewed",
       "translation": "读取比对与关系"
     },
-    "56/title": {
+    "60/title": {
       "source_sha256": "d0b9a8f83ea6b47befb2a9f3029aaf9a492c1c28180e3c774ff1a81a0a2dff0a",
       "status": "reviewed",
       "translation": "读取信号与窗口统计"
     },
-    "57/title": {
+    "61/title": {
       "source_sha256": "28e2df1f664515aae3abfc03642bd51fb89824ff8379917c5f8f0080c4d04720",
       "status": "reviewed",
       "translation": "坐标、单位与身份"
     },
-    "58/title": {
+    "62/title": {
       "source_sha256": "4f4acb96cadc7879c45b2ecf7de8f34a0ec9644fb9505fbc3b0a841463e0e034",
       "status": "reviewed",
       "translation": "验证、筛选与汇总"
     },
-    "59/title": {
+    "63/title": {
       "source_sha256": "e5a4aa7065a6b3ff092cc6f00bfe31996d8eb2d83bd5fc195f744532fba5d433",
       "status": "reviewed",
       "translation": "定位、切窗与投影"
     },
-    "60/title": {
+    "64/title": {
       "source_sha256": "d1bddab99e57f2784d02c9af050f388847ad65a3caf58285cf45805a95cca600",
       "status": "reviewed",
       "translation": "字符比对与位置查询"
     },
-    "61/title": {
+    "65/title": {
       "source_sha256": "c50f4e62f5720ab49e005e1fc956415a8dc3b34c0ff597a64c6d7a615d5db1fd",
       "status": "reviewed",
       "translation": "图形组件的分工"
     },
-    "62/title": {
+    "66/title": {
       "source_sha256": "c4ce0987a1b79b078f70c682b9ea1c3315bb5fc4d7cd82c469a96070cce9b000",
       "status": "reviewed",
       "translation": "图例与图例键"
     },
-    "63/title": {
+    "67/title": {
       "source_sha256": "4780f9656cfeb12187d1c3460736522db91882dc4b35831c04513adc233a7302",
       "status": "reviewed",
       "translation": "灵活参数与作用范围"
     },
-    "64/title": {
+    "68/title": {
       "source_sha256": "bf84af7a898f46fcbca82efcd292bfbc1c307cd22f27a280110e6a662002e022",
       "status": "reviewed",
       "translation": "按目标尺寸预览和保存"
     },
-    "65/title": {
+    "69/title": {
       "source_sha256": "bca8ad9da8e932a4ee430a1f5f549d99951190a1e99eb8b389e8fed093ff8288",
       "status": "reviewed",
       "translation": "来源、诊断与性能"
     },
-    "66/title": {
+    "70/title": {
       "source_sha256": "484ee9bb6e51e328b73f0db584c797bccfccf6c93a3b1157ec160f5d5950ff0d",
       "status": "reviewed",
       "translation": "API 参考"
     },
-    "67/title": {
+    "71/title": {
       "source_sha256": "3f35b414c8a048a15beaee7d4b972e20df510dd4b2ec9449ba5b612921d57122",
       "status": "reviewed",
       "translation": "项目信息与来源"
     },
-    "68/title": {
+    "72/title": {
       "source_sha256": "8a8b68ec7d86a8c63ecf86867207231b9a3af89f2a1e328803c2f28053551b49",
       "status": "reviewed",
       "translation": "案例图库"
     },
-    "69/title": {
+    "73/title": {
       "source_sha256": "e05fe8464525f1d95268de4415476cb3d76576e616087dfaeb9a30bd37cbeda9",
       "status": "reviewed",
       "translation": "当前文档"
     },
-    "70/title": {
+    "74/title": {
       "source_sha256": "94ec411fb9d7e5870d4c542b6321c0197176d2d77804d2bd1e2664fddf750066",
       "status": "reviewed",
       "translation": "绘图指南"
     },
-    "71/title": {
+    "75/title": {
       "source_sha256": "1921625129edd40c69e7966ecdcbbf5b99d3e19dbc4afbcb3bdfd31584bfa947",
       "status": "reviewed",
       "translation": "逐窗覆盖与分面"
     },
-    "72/title": {
+    "76/title": {
       "source_sha256": "44da1919da5c7f4f8bdfaa8ed71c4d9fe8f61233ccea862f25518a9ec364f8e1",
       "status": "reviewed",
       "translation": "绘制序列骨架"
     },
-    "73/title": {
+    "77/title": {
       "source_sha256": "d2c97da3940822dcbe8ebfd90c63b60388536e58c9380219b6895dd78cc64fba",
       "status": "reviewed",
       "translation": "基本数据表"
     },
-    "74/title": {
+    "78/title": {
       "source_sha256": "292711b0cfc6151af477662adcb839366514508597d01fa39759580332760b88",
       "status": "reviewed",
       "translation": "导入 FASTA、GFF3 与 BLAST"
     },
-    "75/title": {
+    "79/title": {
       "source_sha256": "06d87538d3915ad6e2c39f1fd47969233265bfc835ec2c85096a9281b52343b6",
       "status": "reviewed",
       "translation": "添加连接和特征"
     },
-    "76/title": {
+    "80/title": {
       "source_sha256": "b8f2993b822ac6c08bfaccf1a262af855f1864da96d7f09270537c7d6f9ffeca",
       "status": "reviewed",
       "translation": "调整旋转与间隙"
     },
-    "77/title": {
+    "81/title": {
       "source_sha256": "1c65555ac1699f5072f898ed457a59b3d9923f8644d0b6477addcd2a1988aca8",
       "status": "reviewed",
       "translation": "Chord：弧形骨架与几何"
     },
-    "78/title": {
+    "82/title": {
       "source_sha256": "70b8b2e5527e6fbe1bd249960eb1e38b8b6dc3cc6fffbc1b131e0683da3b1932",
       "status": "reviewed",
       "translation": "引导连接带与避障"
     },
-    "79/title": {
+    "83/title": {
       "source_sha256": "8516dc365b353be7ec178c1c53d86626679a71c789095091bb3769e4158dd46f",
       "status": "reviewed",
       "translation": "放置序列和基因标签"
     },
-    "80/title": {
+    "84/title": {
       "source_sha256": "1a7fcaaade7e9670fc394a389fe368d03ba5512f52a4461ba65a41ba2b3ea8f5",
       "status": "reviewed",
       "translation": "筛选、合并与聚束连接"
     },
-    "81/title": {
+    "85/title": {
       "source_sha256": "8f29b8a5545c37211335e057f83c3f477fc07c40fb0918ae8f72baf5f553db72",
       "status": "reviewed",
       "translation": "从源文件绘制序列比较图"
     },
-    "82/title": {
+    "86/title": {
       "source_sha256": "433281c15de6d4c2946e4a52f05aa68d67266945eb4a648d0b5659882ebdf11e",
       "status": "reviewed",
       "translation": "绘制共线性骨架"
     },
-    "83/title": {
+    "87/title": {
       "source_sha256": "42e7d26ff0aa47f2f32a7a9127ad8155640f9e2331370fb2891a4d0bfa5fc1d7",
       "status": "reviewed",
       "translation": "共线性输入与端点方向"
     },
-    "84/title": {
+    "88/title": {
       "source_sha256": "207b14d34c940b7608bc0535c6e0a4c66d8c56c560cbef5e74ad6f9257d9dd23",
       "status": "reviewed",
       "translation": "添加比较图层与坐标轴"
     },
-    "85/title": {
+    "89/title": {
       "source_sha256": "5ebd75eee748c96a94c02f04e4acb521c9e161c3e28dc53279f2d2ce733fff64",
       "status": "reviewed",
       "translation": "跨行路由、避障与比例尺"
     },
-    "86/title": {
+    "90/title": {
       "source_sha256": "ceb796042a38b84e6ba73ed4e414c4f10f18f0cc947c0db2b0be845dde048bea",
       "status": "reviewed",
       "translation": "CDS 同源邻域比较"
     },
-    "87/title": {
+    "91/title": {
       "source_sha256": "303d9fa770eaf473e1c88ff3740197ca36e9f807cf04e441167858277566ef29",
       "status": "reviewed",
       "translation": "聚焦、锚定与分段"
     },
-    "88/title": {
+    "92/title": {
       "source_sha256": "ebd13f40260260b6207f4492e83e25745c1d79dc13567fe86b99b52debac59aa",
       "status": "reviewed",
       "translation": "绘制圆形骨架"
     },
-    "89/title": {
+    "93/title": {
       "source_sha256": "21cf8b9f250ba5742cf32e2afe67d1a586de4393669341c6121ccff218943fed",
       "status": "reviewed",
       "translation": "单序列长度、DNA 和注释"
     },
-    "90/title": {
+    "94/title": {
       "source_sha256": "54f971295271e2d95b344fa2e94c435666bbe2565a37298b83187ea9bc585779",
       "status": "reviewed",
       "translation": "添加特征、标签、引物和酶切位点"
     },
-    "91/title": {
+    "95/title": {
       "source_sha256": "ced1e672915e62aa2c00042314e0c11d8ec04e67db44d8a9b61b40582dce531c",
       "status": "reviewed",
       "translation": "搜索特征、引物与酶切位点"
     },
-    "92/title": {
+    "96/title": {
       "source_sha256": "31fbf9c0b851296819e7d865a349ead6744edd75d7e340f302c5427b2463637d",
       "status": "reviewed",
       "translation": "pUC19：完整注释图"
     },
-    "93/title": {
+    "97/title": {
       "source_sha256": "ec700b1fbdacc66c81feeafe0d12e48bc09da9954a127a8fced0f50b917acdd7",
       "status": "reviewed",
       "translation": "导入核酸和蛋白比对"
     },
-    "94/title": {
+    "98/title": {
       "source_sha256": "23ed81b0e35a975d85d8a5d21ef08f113db52ff328454cf32400d993485c9865",
       "status": "reviewed",
       "translation": "自动布局与文字适配"
     },
-    "95/title": {
+    "99/title": {
       "source_sha256": "782d109d186f35e3df4f5dd5dfc42a782111f4867327e403aa48e3813f7ad19d",
       "status": "reviewed",
       "translation": "映射相似度与图层职责"
     },
-    "96/title": {
+    "100/title": {
       "source_sha256": "e956a9404b467e6b372e082d28cb9d4710af764c2fa5e56a415211e12166be0e",
       "status": "reviewed",
       "translation": "常见问题"
     },
-    "97/title": {
+    "101/title": {
       "source_sha256": "48dc658297017c62b36b56a8784b697a14dce33c41d5302d3031cc2a853493ab",
       "status": "reviewed",
       "translation": "调整行距与标尺"
     },
-    "98/title": {
+    "102/title": {
       "source_sha256": "7d1868cc84447a2d7886da7d1748eb68fdb08c9a61d434f693565438a36eaa44",
       "status": "reviewed",
       "translation": "调整骨架样式与旋转"
     },
-    "99/title": {
+    "103/title": {
       "source_sha256": "9e1a4275d002ae3421d05b5f81f32c1245114d85d0d05e03de9b04609f888212",
       "status": "reviewed",
       "translation": "BLASTp 蛋白比较"
     },
-    "100/title": {
+    "104/title": {
       "source_sha256": "a2cbefbeac75274df62fa028217de469b7db347d7cccda43b5e8521eeb923e36",
       "status": "reviewed",
       "translation": "Collinear：对齐与排列"
     },
-    "101/title": {
+    "105/title": {
       "source_sha256": "9a94001e9675eab1bbc795b3524b6a2be20298a38e35b427852f1956964beac0",
       "status": "reviewed",
       "translation": "按任务查找功能与参数"
     },
-    "102/title": {
+    "106/title": {
       "source_sha256": "faad914dbaa9a282c03f973d377febbe70057aa31db2208fdc9d1e4c2c8e49ec",
       "status": "reviewed",
       "translation": "图层与坐标模式的兼容边界"
     },
-    "103/title": {
+    "107/title": {
       "source_sha256": "523a1913e37c26d95d833aea4e0cf8c46a65fa1196e4a79a9b3e2469d374c959",
       "status": "reviewed",
       "translation": "基因与特征的箭头几何"
     },
-    "104/title": {
+    "108/title": {
       "source_sha256": "93c51902fec889cd59426b574ff760ed2cc4bafa65463e405de4c7502cdb2a0d",
       "status": "reviewed",
       "translation": "共享端点分支与点连接"
     },
-    "105/title": {
+    "109/title": {
       "source_sha256": "f9bf4cf7b2e0c1b0a5d8eb7cf54f4eb94e1d9d5bae34e0358682116207244653",
       "status": "reviewed",
       "translation": "圆图骨架、中心文字与注释轨道"
     },
-    "106/title": {
+    "110/title": {
       "source_sha256": "f5ae670e21a03df412dba81c449e141d3208c94bd34708f2ecdd40d180f5d763",
       "status": "reviewed",
       "translation": "圆图标签与避让"
     },
-    "107/title": {
+    "111/title": {
       "source_sha256": "1f0bd41a537cb7ea94f9a4f9a7ba54cc6f76f126f842326d3602aea9b5303e62",
       "status": "reviewed",
       "translation": "识别引物、弧线与文字"
     },
-    "108/title": {
+    "112/title": {
       "source_sha256": "5080adca45c96c11d77c7864d0d3ce074ae778eafdfd7e253a78719885b281db",
       "status": "reviewed",
       "translation": "限制酶搜索、切点与标签"
     },
-    "109/title": {
+    "113/title": {
       "source_sha256": "e400f52ea53baefccb873b0c11a3865be5554f586319d0f16d098d8e43642688",
       "status": "reviewed",
       "translation": "标度、图例与主题"
     },
-    "110/title": {
+    "114/title": {
       "source_sha256": "9338a95cea1ff813e70ddabb33871f2c3ac9aeeebded24025edb7559537def38",
       "status": "reviewed",
       "translation": "连接密度与显式聚束"
     },
-    "111/title": {
+    "115/title": {
       "source_sha256": "b53bb991c1372fa5308e606edcb99d8e284ee20d4a0650f64c8b4f294f4fa230",
       "status": "reviewed",
       "translation": "按任务使用工作流与诊断工具"
     },
-    "112/title": {
+    "116/title": {
       "source_sha256": "f6a61ad314bdf4fcb54a31b6808a9f230ae4632f6f6b9cbc44ca68df1f1dea5e",
       "status": "reviewed",
       "translation": "API 功能覆盖记录"
     },
-    "113/title": {
+    "117/title": {
       "source_sha256": "9737700792a904ea604fcd5854f8eb1f8d146dd17059ce494c9de6235e140206",
       "status": "reviewed",
       "translation": "来源实例、轨道与新视图"
     },
-    "114/title": {
+    "118/title": {
       "source_sha256": "99c7a4134854690f605284230b1ca8f36eaac8c50b6607e94a3af43950cf9c50",
       "status": "reviewed",
       "translation": "HSP 点阵图与辐条图"
     },
-    "115/title": {
+    "119/title": {
       "source_sha256": "139441b5e05cbb6b9661e2edac3baa874aff978a2b263243eba94529428d7b3b",
       "status": "reviewed",
       "translation": "多序列关系"
     },
-    "116/title": {
+    "120/title": {
       "source_sha256": "3ad5b22e592d66690813a38f1bd3b2ae5a26cc7c0c305686d4ca7dc6ff75a50e",
       "status": "reviewed",
       "translation": "绘制多序列骨架、连接与注释"
     },
-    "117/title": {
+    "121/title": {
       "source_sha256": "150741d40f41773add1ccdcf9ccf6c7b9b5c8f38689bc15b24fb045aa464102b",
       "status": "reviewed",
       "translation": "重复显示与实例选择"
     },
-    "118/title": {
+    "122/title": {
       "source_sha256": "6f7a2ee999d53d2cb64f89f6dd4e6b497e38d6fce4bdcaac7a35c8895a17ff0f",
       "status": "reviewed",
       "translation": "标注序列与特征"
     },
-    "119/title": {
+    "123/title": {
       "source_sha256": "999ba03f3e389742f9d8c5416c3ff4cb4d10cb64faea3bd211afb006de959352",
       "status": "reviewed",
       "translation": "从长度和注释绘制圆图"
     },
-    "120/title": {
+    "124/title": {
       "source_sha256": "22edb665e9005e9eb43868eb734c59c63b4b2e229620fbd8392b4d27a908a80f",
       "status": "reviewed",
       "translation": "圆图数据准备"
     },
-    "121/title": {
+    "125/title": {
       "source_sha256": "fda504ccd852f84a6dd91d468b0d5d0cfe2c6586cee82020095333f2b0d62ef3",
       "status": "reviewed",
       "translation": "圆图骨架与布局"
     },
-    "122/title": {
+    "126/title": {
       "source_sha256": "f14e7447f998af0c8dd14968fc0e6938e50bee3d587c0e0174e848dac515ae24",
       "status": "reviewed",
       "translation": "特征、引物与限制位点"
     },
-    "123/title": {
+    "127/title": {
       "source_sha256": "e422821ddb701337bdf5631046bcd97ccfae41e2542fda9c42a7e4f3c3ccc636",
       "status": "reviewed",
       "translation": "pETDuet-1：密集注释布局"
     },
-    "124/title": {
+    "128/title": {
       "source_sha256": "3ac5dff8759c2f43b2a553cc4de5b319f568f5a9728a02c1437908b7e1b06ceb",
       "status": "reviewed",
       "translation": "绘制 HSP 比对点图"
     },
-    "125/title": {
+    "129/title": {
       "source_sha256": "135c4b025ec9c945305e5485708b24f9eb0c9e87379f323374cdde246fa1ea8e",
       "status": "reviewed",
       "translation": "读取区间与配对区间"
     },
-    "126/title": {
+    "130/title": {
       "source_sha256": "ec1daf201e4b09a9b8d5274c9cf7ee3b356495d9c5d5e9436345e4692aee7c81",
       "status": "reviewed",
       "translation": "对齐字符与来源坐标"
     },
-    "127/title": {
+    "131/title": {
       "source_sha256": "da9e26764cb8f5f8f310054192a1069d21b69ef3c2135e3ce2a3b0a68ec99024",
       "status": "reviewed",
       "translation": "数据处理流程"
     },
-    "128/title": {
+    "132/title": {
       "source_sha256": "8294ed2b99ff0bd3f8db5c1d6b2268af47a5a39fad930170b1e2a58dfc253bd3",
       "status": "reviewed",
       "translation": "跨面板连接与路由"
     },
-    "129/title": {
+    "133/title": {
       "source_sha256": "ab194397ec68c30b68d8eef9f18db40aaf033cfe1b8a0c961b32ccc7c0e3a04e",
       "status": "reviewed",
       "translation": "面板位置、尺寸与图例"
     },
-    "130/title": {
+    "134/title": {
       "source_sha256": "53ec357f995ec60a0ccdfbeceaa79d4e96925a6af62e5eb4d16f593ad7ba7947",
       "status": "reviewed",
       "translation": "局部放大与字符细节"
     },
-    "131/title": {
+    "135/title": {
       "source_sha256": "1fac556d9da9724578b8cd08919311005411629e4566b797eacbf2db22f62942",
       "status": "reviewed",
       "translation": "嵌套组合与跨原点放大"
     },
-    "132/title": {
+    "136/title": {
       "source_sha256": "4f62fbcd01381305558b98e3f142460df0874ce28a1e360c531ff81a42ce5242",
       "status": "reviewed",
       "translation": "组合面板并连接真实区间"
     },
-    "133/title": {
+    "137/title": {
       "source_sha256": "c537f7e5dd3c1e807063f040e817e0f4f3aabee4a630af2a70b9aad9c3923083",
       "status": "reviewed",
       "translation": "旗舰数据来源与构建"
     },
-    "134/title": {
+    "138/title": {
       "source_sha256": "5440e5d5fe4af15fe8d5279fe1924e4dee53c49ccf9f5f68b701048a6eb82496",
       "status": "reviewed",
       "translation": "标度作用域与隐式目标"
     },
-    "135/title": {
+    "139/title": {
       "source_sha256": "226a92e5d03c77559630add50129cfc1aea0337637c95722dd71e33e73088dde",
       "status": "reviewed",
       "translation": "标准科学数据表"
     },
-    "136/title": {
+    "140/title": {
       "source_sha256": "1e8d6e6290c36692d86de080623878a069e8b95bacad526e9a08d2e0cffb3c25",
       "status": "reviewed",
       "translation": "普通序列网格与多序列比对"
     },
-    "137/title": {
+    "141/title": {
       "source_sha256": "8e50f18b15261deeaaea06586f4035bdd89636ad1a86cbb9e519e29385cc8afd",
       "status": "reviewed",
       "translation": "双链配对与酶切视图"
     },
-    "138/title": {
+    "142/title": {
       "source_sha256": "ec200a400a3f3112f34746669161e896730810c513b4008a00345de810dfa4c0",
       "status": "reviewed",
       "translation": "多环环形比较"
     },
-    "139/title": {
+    "143/title": {
       "source_sha256": "81433ea8edb873b41a13b76cb72892f7f937883307cc704881a7b814d2652737",
       "status": "reviewed",
       "translation": "三环质粒谱系比较图"
     },
-    "140/title": {
+    "144/title": {
       "source_sha256": "d6efd0da36eae50a26244cfd0f0707c8c64e4d54f35f10271add43e5eeb5e19c",
       "status": "reviewed",
       "translation": "网格上的轨带、切点与弧线"
     },
-    "141/title": {
+    "145/title": {
       "source_sha256": "5771aaf6c2042568d702f1629e225d0c14fe4dab357e8cd39f2e71a451ff11a5",
       "status": "reviewed",
       "translation": "查尔酮合酶催化核心比对网格图"
     },
-    "142/title": {
+    "146/title": {
       "source_sha256": "aea6adb1ceb911b701387d6386cc38d755ac65d46e80944766cdbdb4cf63b231",
       "status": "reviewed",
       "translation": "高密连线聚合、序列分组与自动排布"
     },
-    "143/title": {
+    "147/title": {
       "source_sha256": "0a91ac01dc07cf081ecf8c90ba3c21f7b650c2e85dadc4e693f6fb8e79fa13e7",
       "status": "reviewed",
       "translation": "竖向排布、对齐锚点与共享标尺"
     },
-    "144/title": {
+    "148/title": {
       "source_sha256": "d82eec1a7f7198d640c35df471ceefcdebaae96b25a58d34a051f4103dd0200a",
       "status": "reviewed",
       "translation": "辐条几何控制、分组扇区与外挂轨带"
     },
-    "145/title": {
+    "149/title": {
       "source_sha256": "9d23a787ac5a30315754296e0660b1220d0218627d47ff1a5a5acaf68982e8e5",
       "status": "reviewed",
       "translation": "水平双行、方向箭头端与单侧实例注释"
     },
-    "146/title": {
+    "150/title": {
       "source_sha256": "647b5ff3168d140e64d3af3177e044515d2348ab69615700e1a0bfee345d99c1",
       "status": "reviewed",
       "translation": "分组点阵矩阵与 k-mer 词长调优"
     },
-    "147/title": {
+    "151/title": {
       "source_sha256": "875e6cee455984d5404678982eb14561ee938a5506147560539550d9d518ceb9",
       "status": "reviewed",
       "translation": "蛋白质比对、参考点差与序列标识模式"
     },
-    "148/title": {
+    "152/title": {
       "source_sha256": "7c59307fc522fa3b009096f7d3fc74b47727018a56b0d650216b4b6cb6a56b1e",
       "status": "reviewed",
       "translation": "自由面板矩形定位与跨尺度桥接"
     },
-    "149/title": {
+    "153/title": {
       "source_sha256": "b9fec184fe7a263823444cbb8f3577e17c2fbb15b37b6843ac19f28a3344b6af",
       "status": "reviewed",
       "translation": "内建序列检索、翻译与统计"
     },
-    "150/title": {
+    "154/title": {
       "source_sha256": "8031d036fcca2ba81540a305b352404c18fa8be363d8568e6b925db6ae7246ab",
       "status": "reviewed",
       "translation": "主题与科学色板图鉴"

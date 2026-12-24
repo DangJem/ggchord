@@ -75,6 +75,7 @@ motif_palette <- c(
   "Active-site loop" = "#2A837C"
 )
 
+# @section grid-core
 grid_overview <- ggchord(
   cells,
   aes(
@@ -86,6 +87,7 @@ grid_overview <- ggchord(
   scale_fill_residue("AA", values = soft_aa, guide = "none") +
   geom_consensus(size = 3.05) +
   geom_logo(method = "bits") +
+# @section tracks-layout
   layout_track("conservation", side = "top", thickness = 11.5, gap = 2.0) +
   geom_track_col(
     aes(x = column, y = conservation_pct, fill = conservation_pct),

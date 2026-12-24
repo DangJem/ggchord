@@ -1,55 +1,95 @@
 {
-  "source_sha256": "c892cf64d0af89a617ecc40ae9b8279e4a63d9dfccc2a1370947742809fac630",
+  "source_sha256": "683300487510e676a7f2b7904f919aaa2e360df4180cff15450d16d15e92eb17",
   "blocks": {
     "0": {
       "source_sha256": "d35172aa95e7df2369917312b676aa52d2911c6adfb92b739391aaf25aae83e3",
       "status": "reviewed",
-      "translation": "质粒、细菌染色体和细胞器基因组没有物理末端：第 `L` 位碱基直接首尾相连回第 `1` 位。`coord_circular()` 将单条参考闭合为连续的 360° 圆环（或将多条参考排成同心多环），同时完整保持 `1..L` 坐标并原生支持跨原点衔接的特征。\n"
+      "translation": "质粒、细菌染色体和细胞器基因组没有物理末端：碱基 `L` 直接首尾相连回到碱基 `1`。`coord_circular()` 将单条参考闭合成连续 360° 圆环（或将多条参考排布为同心多环），同时完整保留精确的 `1..L` 坐标并平滑处理跨原点特征。\n"
     },
     "1": {
       "source_sha256": "0bf7c1c90b59ee326fdb403b18b93fd7bdb530ad790ec1320ff10fc6a05b4a0b",
       "status": "reviewed",
-      "translation": "## 绘制并定向圆环骨架 {#draw}\n"
+      "translation": "## 绘制并定向环形骨架 {#draw}\n"
     },
     "2": {
-      "source_sha256": "662dfddbdd2cfa2fb6f250b2b005838dd83d463858d671c4a163f7b3a5584905",
+      "source_sha256": "6bd0d48ae667b8b8e25d2f5edf1bc70af3136830d53c1fea792793e05e12440f",
       "status": "reviewed",
-      "translation": "在参考表中登记分子名称与全长。默认情况下，`coord_circular()` 将第 `1` 位放在 12 点钟位置，并按顺时针递增刻度。\n"
+      "translation": "在参考表中登记分子名称和全长（通过 `as_ggchord_seq(..., topology = \"circular\")` 添加 `topology = \"circular\"` 可为读取器与校验器显式标记环状拓扑，而 `coord_circular()` 也能直接闭合普通两列表格）。默认情况下，`coord_circular()` 将碱基 `1` 置于 12 点钟方向并按顺时针递增刻度。\n"
     },
     "4": {
       "source_sha256": "6cb3e61e302167a43cb4297e432c5ed5a47e59c1379d2ee52aa53c7b194648ec",
       "status": "reviewed",
-      "translation": "## 在不改坐标的前提下分道排布重叠特征 {#adapt}\n"
+      "translation": "## 在不改坐标的前提下堆叠重叠特征 {#adapt}\n"
     },
     "5": {
       "source_sha256": "8d2383ec8d3f572c0ae8dec193c8f85818de0e319b9a48db09cb3e5b1dc5b44b",
       "status": "reviewed",
-      "translation": "在 R 上加入两个局部重叠的基因：12–40 bp 的正链箭头与 32–55 bp 的负链箭头。`position_lanes()` 在圆环内侧将两者分置到不同同心车道，使 32–40 bp 在径向上严格对齐。\n"
+      "translation": "在 R 上叠加两个重叠基因：12–40 bp 的正链箭头与 32–55 bp 的负链箭头。`position_lanes()` 会将它们沿径向排布在环内不同轨道上，使 32–40 碱基在两个特征上依然沿半径严格对齐。\n"
     },
     "7": {
       "source_sha256": "343ccd3d7417891d99c423d32673fe5fc6530861e7906933ae7028a3b7cfa775",
       "status": "reviewed",
-      "translation": "分道仅在毫米空间调整径向偏移，两支箭头的起止位置始终对应各自的真实碱基坐标。\n"
+      "translation": "由于分道只沿径向调整毫米偏移，两支箭头的起止点仍精确对应记录中的碱基位置。\n"
     },
     "8": {
-      "source_sha256": "1e58e6dce23cb89b9ea37d81258712c7d3e28fd29b7e9a1ddc5be1345b5e4f25",
+      "source_sha256": "4b3bc491225061791f39eb84f03a365b526cbe3d51dfbf7589daa291462440ab",
       "status": "reviewed",
-      "translation": "接下来可以继续学习[跨原点区间特征](circular-intervals.md)、[引物位点与酶切边界](circular-cuts.md)、[高密度质粒图谱排布](circular-density.md)以及[多环环形比较](circular-rings.md)。\n"
+      "translation": "## 单环质粒图常用控制项 {#single-ring-controls}\n"
     },
     "9": {
-      "source_sha256": "816cd7dc650955ebabd5183a4e32cca71889b69f9182d4e6341404142950ddc0",
+      "source_sha256": "f2533c2592883674edc9752f7528e089546a83f1bcc1f413308c220ff2c90aa3",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读**：[使用 `shape_spec()` 定制特征形状](feature-shapes.md)、[特征排布与标签绑定](annotations.md)、[定量轨带](tracks.md)。\n"
+      "translation": "四个简洁控制项即可把基础圆环打造成清爽的质粒图谱：\n"
     },
     "10": {
+      "source_sha256": "7134c16be97af0404dc31069a5a0d88090aece8ed6f376c806710d1fdd56b831",
+      "status": "reviewed",
+      "translation": "| 控制项 | 用途 |\n"
+    },
+    "11": {
+      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "status": "reviewed",
+      "translation": "| --- | --- |\n"
+    },
+    "12": {
+      "source_sha256": "0fcfcdd16f62851344e31c00ce555084e1d1974e6da4f6048eb1e9162356c278",
+      "status": "reviewed",
+      "translation": "| `coord_circular(start_angle = 90, radius = 0.85, fit = \"labels\")` | 旋转碱基 `1` 方位、适当收小半径给外侧引线留白，并自动扩展标签边距 |\n"
+    },
+    "13": {
+      "source_sha256": "d71a8356dec5bc14825968148e176e50edd2608c5bed6c87ec9eb9fc285676bf",
+      "status": "reviewed",
+      "translation": "| `geom_seq(shape = \"double\", thickness = 1.4)` | 绘制经典双线质粒双链轨道而非单线 |\n"
+    },
+    "14": {
+      "source_sha256": "35f782ea65a2a3c904981dd638636926ae85002b794f74accade99861db9354c",
+      "status": "reviewed",
+      "translation": "| `geom_seq_label_circle_center(aes(label = ...))` | 将质粒名称与全长居中放置在圆环中央 |\n"
+    },
+    "15": {
+      "source_sha256": "2d0a64dce93c55100ad1dd855c0b32d02b2f1ba010f5af6d3ff6e561d11b5306",
+      "status": "reviewed",
+      "translation": "| `theme_ggchord_plasmid()` | 专为环形质粒图调优的简洁画布主题 |\n"
+    },
+    "16": {
+      "source_sha256": "78d351ed0d6350290cd48c5dbab3498cffef74b114778413528fcc20ea75d112",
+      "status": "reviewed",
+      "translation": "下一节：在[圆图特征与跨原点区间](circular-intervals.md)中处理跨越碱基 1 的分段特征并定制特征形状。\n"
+    },
+    "17": {
+      "source_sha256": "816cd7dc650955ebabd5183a4e32cca71889b69f9182d4e6341404142950ddc0",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** [用 `shape_spec()` 定制特征形状](feature-shapes.md)、[特征排布与标签绑定](annotations.md)以及[定量轨带](tracks.md)。\n"
+    },
+    "18": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
       "status": "reviewed",
       "translation": "## 旗舰图 {#flagships}\n"
     },
-    "11": {
+    "19": {
       "source_sha256": "e99e055be188d15adf2e7bba97aeec79fb637bb080e92eda86750d27f606eed1",
       "status": "reviewed",
-      "translation": "同时浏览 `coord_circular()` 的两种核心场景：高密度单环 [pETDuet-1 质粒图](plasmid-duet.md)、入门型 [pUC19 教学图](case-circular.md)，以及同心[三环质粒演进旗舰图](case-circular-rings.md)。\n"
+      "translation": "探索 `coord_circular()` 的两种核心模式：高密度单环[pETDuet-1 质粒图](plasmid-duet.md)、入门[pUC19 图谱](case-circular.md)，以及同心[三环质粒谱系比较旗舰图](case-circular-rings.md)。\n"
     }
   }
 }

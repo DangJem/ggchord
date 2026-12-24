@@ -1,5 +1,5 @@
 {
-  "source_sha256": "e7834f4652db4374ff04ca3f1169b710e588e8c845073ecf8de3de1adeab743f",
+  "source_sha256": "c712774fa465f812642a1410c5d79496ff10d6d6dd7ee04e2bbf59f939542524",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -675,6 +675,66 @@
       "source_sha256": "f76a5bb9ca5ba4079d32823fc529a445d29ad01e81734d06687242450945f27b",
       "status": "reviewed",
       "translation": "执行物理布局诊断、导出解析后的布局阶段、计算跨图共享 track_limits() 并换算来源与比对坐标。"
+    },
+    "fundamentals-real-files/caption": {
+      "source_sha256": "fbc9c4b8765cdbd7dc4f782341f69610da9c80618727a0dc1f4358aae00c59e3",
+      "status": "reviewed",
+      "translation": "直接读取随包 GFF3 与 BLAST outfmt6 文件，借助规范类型表绘制双噬菌体基因组比较图。"
+    },
+    "fundamentals-sequence-layout/caption": {
+      "source_sha256": "9e984dd093df495d1048d62c4daa18ed838bcf94caac7d165ccfe1f1ef9ba00e",
+      "status": "reviewed",
+      "translation": "Phage_A 被拆分为带断口标记的两段显示窗口，Phage_B 在不改变源坐标的前提下反向展示。"
+    },
+    "fundamentals-lanes-labels/caption": {
+      "source_sha256": "bdb4d88cd7771557379c91412396f555944b419ccb8584ef62f82454e58c644c",
+      "status": "reviewed",
+      "translation": "重叠基因按正负链自动分道，避让标签通过具名图层与特征标识绑定到各自箭头。"
+    },
+    "fundamentals-tracks-scales/caption": {
+      "source_sha256": "83978053fabb1915c733359e06cd9584130e50fde7a2d9991210cb669a97f123",
+      "status": "reviewed",
+      "translation": "借助 scale_for() 为基因链方向与连带一致性分配独立填充标度，并在序列上方挂载 GC% 定量轨带。"
+    },
+    "chord-intermediate/caption": {
+      "source_sha256": "3ecf30f70a98c498567c51eede62d452168aeb8900e6672a1128e09491101f1c",
+      "status": "reviewed",
+      "translation": "三条真实噬菌体基因组的弦图比较：结合正负链基因分道、按一致性着色的 BLAST 连带与切线序列标签。"
+    },
+    "collinear-intermediate/caption": {
+      "source_sha256": "83ec7f2f4f0f9c43cfc8ceef95910135fdef0c23ef41860d3b64d2c971546e30",
+      "status": "reviewed",
+      "translation": "在 coord_collinear() 中比较三条真实噬菌体基因组，反转 OQ646790.1 并展示正负链 CDS 分道与一致性连带。"
+    },
+    "collinear-anchor-demo/caption": {
+      "source_sha256": "27fb3ec6b24455f1e04bd2ef5d888c13e0a81a853718e2f2a5261b1273fb3d4e",
+      "status": "reviewed",
+      "translation": "使用 coord_collinear(anchor = ...) 将三条不等长位点沿保守基因 recA 的中点纵向对齐。"
+    },
+    "circular-primers-cuts-ring/caption": {
+      "source_sha256": "9d4941ade098d67cef4efabb36cec531cbe85e09fbf3e1e70b9e31801967c647",
+      "status": "reviewed",
+      "translation": "在环状 pUC19 上直接绘制检索得到的 EcoRI、BamHI、HindIII 酶切位点与测序引物。"
+    },
+    "dotplot-fusion-marginal/caption": {
+      "source_sha256": "ef8f5f2c3ac4adfcb39231bb5eb76eef448ea00a0bc5fa178ec184a41d685c5e",
+      "status": "reviewed",
+      "translation": "用 ggchord_fusion() 在 pUC19 自比对点阵图上方组合一条共线性 GC 含量边际轨带。"
+    },
+    "grid-unaligned/caption": {
+      "source_sha256": "428678182fd9b71f558abbcc5f855d6861f10ff8051cb6ce7165323edfd455dc",
+      "status": "reviewed",
+      "translation": "用 as_ggchord_grid() 直接绘制三条不等长未比对 DNA 基序，不虚构任何缺口。"
+    },
+    "fusion-point-links/caption": {
+      "source_sha256": "1e76916584f03bc2d3152e1b55bd16f7958ca150a7dcfb2e6091faa4e5c2de69",
+      "status": "reviewed",
+      "translation": "跨面板点连接将圆图与竖直共线性面板中的三对对应位点逐一相连。"
+    },
+    "fusion-manual-layer/caption": {
+      "source_sha256": "420ef4492b98617ee70939eb4229422ea50a5b057ae4d148550b07ca37a58cc5",
+      "status": "reviewed",
+      "translation": "在 ggchord_fusion() 中以图层加法调用 fusion_magnify_manual(from = ..., to = ...) 连接总览与局部窗口。"
     }
   }
 }

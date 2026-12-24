@@ -2,14 +2,26 @@
   "plots": [
     {
       "title": {
+        "zh": "构图基本功",
+        "en": "Plotting fundamentals"
+      },
+      "pages": [
+        "fundamentals-import",
+        "fundamentals-layout",
+        "fundamentals-annotations",
+        "fundamentals-tracks-scales",
+        "multi-sequence-links",
+        "multi-sequence-views"
+      ]
+    },
+    {
+      "title": {
         "zh": "弦图",
         "en": "Chord diagrams"
       },
       "pages": [
         "chord",
         "chord-features",
-        "multi-sequence-links",
-        "multi-sequence-views",
         "chord-density",
         "case-chord"
       ],

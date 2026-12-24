@@ -1,5 +1,5 @@
 {
-  "source_sha256": "f24752b68d64b64f08d8f36b2c67377c7f80d3c7b117fb02476aa88a0ad98296",
+  "source_sha256": "09bc1ce0fa655cf047aea893a7a00cf18e94bed5308678f5dc304fcb795a0385",
   "blocks": {
     "0": {
       "source_sha256": "29a05e5885a1c23cf08e9d255c6356965b5f0cb5a6cf0d1ed3ae36f3317b9d06",
@@ -92,11 +92,16 @@
       "translation": "在运行带缺口比对之前，用 `find_kmer_matches()` 扫描精确 k-mer 并由 `geom_dotplot_point()` 绘图，可以迅速暴露连续对角线、串联重复与局部分化。下例检索两条随包仙人掌叶绿体序列（`AF191659.1` 与 `AF191658.1`，去缺口自 [Biopython 教学比对](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)）间的正向 5-mer，呈现与经典点阵工具 [Dotter](https://pubmed.ncbi.nlm.nih.gov/8566757/) 相似的主对角线与背景词点云。\n"
     },
     "22": {
+      "source_sha256": "3df8d593ae8e2f3f88682c61a8651b3219481bd892a332060a7b8386c6daf1a8",
+      "status": "reviewed",
+      "translation": "下一节：在[双轴方向与斜率](dotplot-axes.md)中区分生物倒位与展示轴翻转，并理清 `x_gap` 与 `x_group_gap` 的单位差异。\n"
+    },
+    "23": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
       "status": "reviewed",
       "translation": "## 旗舰图 {#flagships}\n"
     },
-    "23": {
+    "24": {
       "source_sha256": "5bafb7aa0631aebf06728a9631a57e88e293b237fe2721947fe8fa5cc879efd7",
       "status": "reviewed",
       "translation": "查看四序列全对全比对矩阵旗舰图，了解分箱 k-mer 背景云与 BLASTN HSP 线段的叠合效果。读取 BLAST/PAF 文件与筛选记录请见[读取比对与关系](import-relations.md)及[证据运算](evidence-operations.md)。\n"

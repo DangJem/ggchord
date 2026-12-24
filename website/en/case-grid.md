@@ -6,10 +6,20 @@ Eight diverse plant CHS paralogs spanning fern (*Equisetum*) and flowering plant
 
 {{step:case-grid:source}}
 
-## Complete code and figure {#complete}
+## Core alignment matrix, consensus and 4.3-bit logo {#grid-core}
 
-The 60-column window wraps into two balanced 30-column blocks (`columns_per_line = 30`). A soft, low-saturation biochemical amino-acid palette keeps dark-charcoal residue glyphs crisp and legible, while `scale_for()` independently scopes the top continuous conservation gradient and the bottom discrete functional-site tile track.
+A soft, low-saturation biochemical amino-acid palette keeps dark-charcoal residue glyphs crisp and legible while `geom_consensus()` and `geom_logo(method = "bits")` stack cleanly above the alignment cells.
+
+{{snippet:case-grid:grid-core}}
+
+## Scoped conservation and catalytic-motif tracks {#tracks-layout}
+
+Two independent tracks attach above and below each wrapped 30-column block (`columns_per_line = 30`): a continuous Shannon conservation gradient on top (`tracks = "conservation"`) and a discrete catalytic-site colour bar on the bottom (`tracks = "motif"`), separated cleanly with `scale_for()`.
+
+{{snippet:case-grid:tracks-layout}}
+
+## Complete code and figure {#complete}
 
 {{example:case-grid}}
 
-> **Further reading:** Learn every Grid building block step by step in [Character and alignment grids](grid-guide.md), [Grid tracks, cuts and pairing arcs](grid-annotations.md), and [Protein alignments, reference diffs and domains](grid-proteins.md).
+> **Further reading:** Learn every Grid building block step by step in [Character and alignment grids](grid-guide.md), [Grid tracks, cuts and pairing arcs](grid-annotations.md), and [Protein alignments, reference dot-diff and logo methods](grid-proteins.md).

@@ -1,23 +1,25 @@
-Two features may overlap, and one feature may have several pieces. You need to know which event you are seeing before you count the arrows or measure their lengths. Start with two genes that share some bases. Then look at a single promoter that appears on both sides of the coordinate origin. In each case the source rows tell you which pieces belong together.
-
-## Follow two arrows through an overlap {#directions}
-
-On the 100 bp teaching ring, the two intervals share bases 32–40. Follow the tip of each arrow. The longer gene points towards increasing coordinates, and the shorter one towards decreasing coordinates. The separate lanes let you read both ends.
-
-{{example:first-circular}}
+On a closed plasmid circle, two structural situations require special care: features that cross the coordinate origin (`L -> 1`), and dense multi-type annotations (promoters, terminators, origins, CDS) sharing limited interior ring space.
 
 ## Follow a segmented annotation across base 1 {#origin}
 
-The [pETDuet-1 map](plasmid-duet.md) records a T7 promoter at 5,404–5,420 bp and 1–2 bp. Enter both pieces in the `segments` column of one feature row. Its 19 bases meet across the origin. The outer bounds of that row span the whole 5,420 bp plasmid.
+The [pETDuet-1 map](plasmid-duet.md) records a T7 promoter spanning `5,404–5,420 bp` and `1–2 bp`. Instead of distorting coordinates, enter both pieces in the **`segments`** list-column of one feature row so `ggchord` knows the two segments meet across base 1. Drawing just the smallest and largest coordinate (`1..5420`) as one naive interval would falsely wrap a 19 bp promoter around the entire plasmid.
 
-Inspect the two recorded pieces of this one promoter. One ends at 5,420 and the other starts at 1. On a circle those endpoints touch.
+Inspect the two recorded pieces of this one promoter — one ends at `5,420` and the next continues at `1`:
 
 {{step:circular-split-origin:pieces}}
 
-Run the complete drawing and look for a single feature crossing the top of the circle.
+Run the complete drawing and look for the single feature crossing twelve o'clock cleanly:
 
 {{example:circular-split-origin}}
 
-Trace the promoter from base 5,404 to 5,420, then continue directly at 1 and stop at 2. That gives 17 bases on one side and two on the other. Drawing just the smallest and largest coordinate as a continuous interval would turn those 19 bases into a full-plasmid annotation.
+## Shape presets and priority lanes on circular maps {#directions}
 
-In the full circle this promoter occupies only a small mark close to twelve o’clock. Read the interval table when a short glyph is too small to measure on paper. Next, distinguish [ordinary sites and cut boundaries](circular-cuts.md).
+Circular plasmid maps distinguish feature types using shape as well as colour:
+
+- **Directional intervals** (CDS, promoters, origins) use `shape = "arrow_block"` or `shape = shape_spec("arrow_flush", head_length = 1.6)` so arrowheads follow circular curvature smoothly.
+- **Short regulatory marks** (RBS, operators, start codons) stay legible with `shape = "block"` or midpoint glyphs (`shape = "diamond"`, `"circle"`).
+- **Priority lane packing**: pass `position = position_lanes(side = "inside", order = "priority")` and map `aes(position_priority = end - start + 1)` so long genes occupy the outer-most inner lane while shorter overlapping elements pack neatly inward — the exact technique used in the [pUC19 plasmid map](case-circular.md).
+
+> **Further reading in Data and operations:** See [Feature shapes with `shape_spec()`](feature-shapes.md) and [Positions and labels](annotations.md).
+
+Next: scan restriction sites and plot primers directly on circular plasmids in [Primers, sites and restriction cuts](circular-cuts.md).

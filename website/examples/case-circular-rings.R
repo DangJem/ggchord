@@ -148,6 +148,7 @@ ribbon_palette <- c(
 ring_links_main <- ring_links |> filter(cassette != "lacZα")
 ring_links_lac <- ring_links |> filter(cassette == "lacZα")
 
+# @section rings
 ring_overview <- ggchord(ring_seqs, aes(seq_id = seq_id, length = length)) +
   layout_sequences(
     group_by = seq_groups(by = "ring_group", order = c("Outer", "Middle", "Inner"))
@@ -218,6 +219,7 @@ ring_overview <- ggchord(ring_seqs, aes(seq_id = seq_id, length = length)) +
     ),
     layers = c("features", "features_inner")
   ) +
+# @section tracks-labels
   layout_track("gc", side = "outside", order = 2, thickness = 6.0, gap = 4.8, rings = "Outer") +
   geom_track_area(
     aes(seq_id = seq_id, x = pos, y = gc_pct),

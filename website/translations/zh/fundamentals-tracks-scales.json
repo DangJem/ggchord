@@ -1,0 +1,100 @@
+{
+  "source_sha256": "bed063b24436d2d35debf1860c6b97b44075ba760af75031e9271f6b92d64a35",
+  "blocks": {
+    "0": {
+      "source_sha256": "1e675d9db2dc6c4b426bbc86efe5a6fde354c526f00815bea1934fa86dd260f1",
+      "status": "reviewed",
+      "translation": "当一幅图中同时出现基因、同源连带和定量信号（GC%、覆盖度、保守性）时，立刻会遇到两个核心问题：如何沿着序列骨架挂载定量轨带，以及如何在不冲突的前提下为不同图层分配**各自独立的填充标度**。本节一并讲清这两个机制，并介绍出版级出图必备的物理尺寸工作流。\n"
+    },
+    "1": {
+      "source_sha256": "ca71f76970678da0a12a9e1ec33003ae71ce440699e12c156cb81343dedb79e9",
+      "status": "reviewed",
+      "translation": "## 用 `layout_track()` 挂载定量轨带 {#tracks}\n"
+    },
+    "2": {
+      "source_sha256": "fd4511813fea45875f7e487c895c85fec4e496b7e88968f89b07e62e4b0e92e8",
+      "status": "reviewed",
+      "translation": "轨带（track）是一条沿各参考序列（或指定 `rings` / `rows`）平行展开的独立物理带（单位为毫米）。先用 **`layout_track(\"gc\", side = \"positive\", thickness = 10, gap = 2)`** 声明槽位，再向其中填入指定 `track = \"gc\"` 的任意 `geom_track_*()` 图层：\n"
+    },
+    "3": {
+      "source_sha256": "b44b92be649ac24760d8b1e8e9543a323777dab14e402cad7b5493af5f333cc5",
+      "status": "reviewed",
+      "translation": "- `geom_track_area()` / `geom_track_line()` / `geom_track_point()` / `geom_track_step()`：绘制沿 `pos` 变化的连续信号\n"
+    },
+    "4": {
+      "source_sha256": "888f4e271eecf6547cb17c21359aecf900e62ed2dbf7296c7154d73777d8b740",
+      "status": "reviewed",
+      "translation": "- `geom_track_col()` / `geom_track_bar()`：绘制分箱计数或覆盖比例柱图\n"
+    },
+    "5": {
+      "source_sha256": "8dba40404eb9c983e567a9190382776d49e48caedd0d13a01ee45dd053e1955f",
+      "status": "reviewed",
+      "translation": "- `geom_track_tile()` / `geom_track_interval()`：绘制分段色带或热图条带\n"
+    },
+    "6": {
+      "source_sha256": "d4fdd34db8b599e813e961bc45bbe2a3194c4c65788f98e573c0bf392fc23891",
+      "status": "reviewed",
+      "translation": "- `stat_coverage(binwidth = ...)`：直接从特征区间表计算分箱覆盖比例或 `after_stat(mean_depth)`\n"
+    },
+    "7": {
+      "source_sha256": "0d2aeefd150eff37da02211058284fd2d603d3d76260275cd23281a52653d5a9",
+      "status": "reviewed",
+      "translation": "这里有一条很实用的科学护栏：面积图与柱形轨带默认从 `baseline = 0` 起绘。如果你设定的 Y 轴范围不包含基线（例如默认 `baseline = 0` 却设置 `limits = c(30, 70)`），`ggchord` 会主动报错，提醒你在 `limits` 中包含 `0` 或显式设置 `baseline = 50`，防止截断基线导致视觉误导。\n"
+    },
+    "8": {
+      "source_sha256": "426a495d6776ede0589e37c9b10496218e3e0ae3324ff53cb987f32068d37cca",
+      "status": "reviewed",
+      "translation": "## 用 `scale_for()` 解决多图层标度冲突 {#scale-for}\n"
+    },
+    "9": {
+      "source_sha256": "97b742df0b403a1eb4f979b72b70fb1b058bdf223d620b7131291a9ba81b8c37",
+      "status": "reviewed",
+      "translation": "在标准 ggplot2 中，所有图层共享唯一一个 `fill` 标度。但在基因组绘图中，我们经常要在同一张图里同时映射 `geom_gene(aes(fill = strand))`（离散型）与 `geom_link_ribbon(aes(fill = identity_pct))`（连续型）；若不划分作用域，就会触发共享填充类型冲突报错。\n"
+    },
+    "10": {
+      "source_sha256": "66e5e32a9e7aa76a13b7310fc467cf0f044cd85207de80e6ea1ea8e6d3f1ea57",
+      "status": "reviewed",
+      "translation": "**`scale_for()`** 通过把标度限定到指定具名图层（`layers = \"genes\"`）或指定轨带（`tracks = \"gc\"`），优雅地解决了这一问题：\n"
+    },
+    "12": {
+      "source_sha256": "331bac4fa87a8a1d9923ce1f14129e93f5935bc4d90e1e682b6ae3d56e666a6c",
+      "status": "reviewed",
+      "translation": "观察上图中三个互不干扰的局部标度：`scale_fill_strand()` 只作用于 `\"genes\"` 图层，`scale_fill_identity_pct()` 只作用于 `\"hits\"` 连带，`scale_y_continuous(\"GC (%)\", limits = c(0, 75))` 则专属于 `\"gc\"` 轨带的数值轴。\n"
+    },
+    "13": {
+      "source_sha256": "1c0cfb6dd499b3ba0d68e744064adc3285679d2d68b3986240a5d2ca34a0dba0",
+      "status": "reviewed",
+      "translation": "## 按真实物理尺寸预览、诊断与保存 {#export}\n"
+    },
+    "14": {
+      "source_sha256": "5cc1840b5d7090957f330c8107703891db5db1110dcfbc01ac24e20dacc1dcba",
+      "status": "reviewed",
+      "translation": "由于分道厚度（`thickness`）、间距（`row_gap`、`offset`）和标签避让框（`label_repel()`）均按**真实毫米尺寸**计算，随意拖拽 RStudio 绘图窗格并不能代表最终出版尺寸下的排布效果。正式出图建议遵循三步闭环：\n"
+    },
+    "15": {
+      "source_sha256": "b7fce2dd5772ac4cbf364812fa4f35b38164e5415e7ce7c1d231b2bc9d0acdb3",
+      "status": "reviewed",
+      "translation": "1. **按目标印刷尺寸预览：** `preview <- view_ggchord(p, width = 180, height = 110, units = \"mm\")` 按精确画布渲染，并在 `preview$measurement` 中返回实测边界余量。\n"
+    },
+    "16": {
+      "source_sha256": "c25281161dc8247377001c2ed33b2365d6e2d63dca79a53ca773993f250962ee",
+      "status": "reviewed",
+      "translation": "2. **导出前检查排布问题：** `diagnose_ggchord(p, width = 180, height = 110, units = \"mm\")` 在导出前主动报告被丢弃、重叠或裁切的标签。\n"
+    },
+    "17": {
+      "source_sha256": "0cbdd89461c3db4cfd1d5962cf1d70e9f4d06218941df2d311d383eb385b6fb8",
+      "status": "reviewed",
+      "translation": "3. **以一致尺寸保存文件：** `ggsave(\"figure.pdf\", plot = p, width = 180, height = 110, units = \"mm\")`（导出 PNG 或 SVG 时保持完全相同的 `width`、`height` 与 `units`）。\n"
+    },
+    "18": {
+      "source_sha256": "79d36a7aa0e0b04e69293e1d00cf0e832ce1cc40d65cd802f6028bc253a383af",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 参见[定量轨带](tracks.md)、[局部标度作用域](scale-scope.md)、[物理尺寸与导出](output.md)以及[诊断与性能](diagnostics.md)。\n"
+    },
+    "19": {
+      "source_sha256": "47f5cf043c8ddefbfa92784812a8c5dba2b12b3acb6a7c0fe5b834f1ebfce5f7",
+      "status": "reviewed",
+      "translation": "下一节：在[连接位置与区间](multi-sequence-links.md)中区分区间连带与点连接，随后在[比较四种坐标](multi-sequence-views.md)中横向对比四种多序列投影。\n"
+    }
+  }
+}

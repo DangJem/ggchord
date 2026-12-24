@@ -1,55 +1,65 @@
 {
-  "source_sha256": "e0a7787c8e37ba9fdc4c3bac6b8917337751bdb9a92709cf322e72a89ae12773",
+  "source_sha256": "1c423c12b388f51b53fbdfc6e97d25e459240df1414855f9f06ef27af120fa52",
   "blocks": {
     "0": {
-      "source_sha256": "a55f449562db6b20c9e93a314c697d51aab7a3ec64634cff53f4c8507e832cc2",
+      "source_sha256": "95aa1a7b9c7a7aa67ac6619e1761c2500a4d82b9530e092cc9b9af59f93412e1",
       "status": "reviewed",
-      "translation": "一张注释密集的圆图，放得下许多短箭头，却未必写得下每个全名。先想清楚读者要做什么：找齐所有特征、按名字认出其中几个，还是读清某一簇切位？先在只有三个区间的小圆环上试着减少标签，看看没写名字的特征去了哪里，再拿同样的问题去读 pUC19。\n"
+      "translation": "高密度质粒图往往容得下所有特征箭头，却放不下全部文字名称。在盲目拉大画布之前，先明确读者必须认出哪些注释，保留全部特征本体不删减，再善用 `ggchord` 的圆图标签控制项系统性消除碰撞。\n"
     },
     "1": {
-      "source_sha256": "6cbcf80f340c66eb72ed3de254e3840931b6422622407f423e80ae797de53947",
+      "source_sha256": "cd013a8ffff41f606aee122203b0ef9a36a78ca1f0ca025a1dc27592ffaa4262",
       "status": "reviewed",
-      "translation": "## 保留观测，先减少标签 {#geometry}\n"
+      "translation": "## 保留全部特征几何，只标注精选子集 {#geometry}\n"
     },
     "2": {
-      "source_sha256": "d2fa6baca2a3bea7160eda301c60c867643d2dde4d56c0a1326d470eb03b249b",
+      "source_sha256": "773471b90c90229dfdd1911fa5deba0634c2aa438a3a66f6eb2288ad247b601e",
       "status": "reviewed",
-      "translation": "三个区间在 24 和 32 bp 附近相继重叠。保留三个图形，给第一和第三个区间加上标签。沿两条引线可以认出各自的图形，中间的特征也占用了一条通道。\n"
+      "translation": "下例中，三个重叠区间集中在 24–32 bp 附近。我们先用 `geom_feature(id = \"features\")` 绘制**全部三条**特征以保持完整的分道几何，再仅将第一条和第三条记录（通过 `feature_id` 对应）传入 `geom_feature_label(layer = \"features\")`：\n"
     },
-    "3": {
-      "source_sha256": "21c23362cbb2d866d131f9bf617af5da9afe898c0a8032e06797d19900c3429d",
+    "4": {
+      "source_sha256": "5d78c96ead660b85f395b7418323ef36b40e4c9967eff24b3171f08608a4a307",
       "status": "reviewed",
-      "translation": "放置文字之前，先看名称筛选保留了哪几行。原来的三个区间仍然全部保留，稍后用来绘制特征本体。\n"
+      "translation": "绘制全部三个特征本体并只附加这两处名称，沿每条引线核对各自归属的特征轨道：\n"
     },
-    "5": {
-      "source_sha256": "12a055711842ea63c4e9b33ac886e59aff696e115ff94a6e433b9306872c5b6c",
+    "6": {
+      "source_sha256": "5467f9b3ee2f1c3ab0344ba0f008ffa787cc22950ac98f4249b75e6f50a12ec4",
       "status": "reviewed",
-      "translation": "画出全部三个特征，只标出这两个名称，再沿引线核对它们分别指向哪个区间。\n"
+      "translation": "## 驾驭高密度质粒图的三个关键控制项 {#full}\n"
     },
     "7": {
-      "source_sha256": "98906d7d57121b2934012d7b6a3e44e10a6a49a2b28b412af1b2c8067d0b0722",
+      "source_sha256": "f43d80046b18ef58b71091d66aa32b5d59f51b2f6e0620cc9068176ae7fa08b3",
       "status": "reviewed",
-      "translation": "## 按原尺寸读完整图 {#full}\n"
+      "translation": "扩展到 [pUC19](case-circular.md) 或 [pETDuet-1](plasmid-duet.md) 等真实载体时，以下三个参数最能解决问题：\n"
     },
     "8": {
-      "source_sha256": "6f5440fe7f9b3882cdc196554de00f44f168d5d011943d79305cc67dcf56c0f1",
+      "source_sha256": "bc7a4ad2f064cd7d12c5809c7bec915a1abf770f0916c63feddb375770f72b36",
       "status": "reviewed",
-      "translation": "[pUC19 完整案例](case-circular.md)展示九条区间注释以及选取的限制性位点。可以分别找出一个短特征、一个圈内标签及一组相邻切口。共用边界的酶可以共用一条标注，源记录仍保留各自的名称。\n"
+      "translation": "1. **`layout_annotations(preset = \"circular_inside\")`**：启用专为质粒图调优的环内+环外联合标签预设。\n"
     },
     "9": {
-      "source_sha256": "60a5d686c6e16afa6db8d5faa73c492c85f56e5dd37a6fe8bd9e352027a39b1d",
+      "source_sha256": "b12a8cae338ff2494a87e8f1a8efcc276fd5ac630628841f014c5ffae6afd46d",
       "status": "reviewed",
-      "translation": "## 按目标尺寸检查拥挤区 {#size}\n"
+      "translation": "2. **`geom_feature_label(..., repeats = \"collect\")`**：将标签相同的邻近重复特征合并为同一括线与计数标注，避免重复文字堆叠。\n"
     },
     "10": {
-      "source_sha256": "d17ca486e498f38e765503512ccc443cd04bc8ac6afd8f9ebb76339e34614926",
+      "source_sha256": "aac3e41eca9e07266556291111f1668b132a3f50e4ecb9138744deeb02f25a0a",
       "status": "reviewed",
-      "translation": "检查最宽标签、到骨架的间隔及圈内相邻通道之间的空间。按目标设备尺寸运行 `diagnose_ggchord()`，可查找未放下的注释。先追踪所属对象，再调整标签优先级、允许区域或画布。直接缩放截图会沿用原有排版；设备、字体或尺寸改变时需重新测量原图。\n"
+      "translation": "3. **`label_repel(region = \"on_feature\", fallback = c(\"inside\", \"outside\"))`**：优先把名称直接放在箭头本体上，仅在空间不足时依次优雅回退到环内或环外引线标注。\n"
     },
     "11": {
-      "source_sha256": "57944f833ddcc77bf901df1aaefd1d2d276ed48b0b23e2f9ec3f0db4d7f85f49",
+      "source_sha256": "2211f6d18fe8b41e62ea3b3be8fb539f4a48dcf2bd9ee57f15525312afa90f69",
       "status": "reviewed",
-      "translation": "在 [pETDuet-1 旗舰图](plasmid-duet.md)上，先看顶部扇形排开的标签。沿紫线向内可找到引物箭头，沿灰线向内可找到它与骨架外缘相接的切口边界。还可以在[十三张质粒图谱](plasmid-catalog.md)中比较另一条参考，或按[输出指南](output.md)保存当前图形。\n"
+      "translation": "## 在目标物理尺寸下审计拥挤区域 {#size}\n"
+    },
+    "12": {
+      "source_sha256": "08dd145c2064be036e7ccea516077f40d589253a34301ce34fab02f0e1b15c75",
+      "status": "reviewed",
+      "translation": "务必在目标导出尺寸下运行 **`diagnose_ggchord(p, width = 10, height = 8, units = \"in\")`** 检查排布：它会明确列出任何未能落位或越界的注释，便于有针对性地调整 `offset`、`fallback`、`fit` 或画布大小。拉大 RStudio 预览窗口截图只会复用旧布局——只要设备、字体或尺寸有变，就应重新测算。\n"
+    },
+    "13": {
+      "source_sha256": "91f1a1709536f1c1b16cab71ad0d2a82ae46cd404fe3bfaf3cc0c96afcbde66c",
+      "status": "reviewed",
+      "translation": "下一节：在[多环环形比较](circular-rings.md)中同时将多条质粒或细胞器基因组排布在同心圆环上，或查阅[十三质粒图集目录](plasmid-catalog.md)。\n"
     }
   }
 }

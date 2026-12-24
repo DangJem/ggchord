@@ -1,0 +1,90 @@
+{
+  "source_sha256": "610892567b572bf681ef74529165490a5295b1100d0591e45825f57377d0a148",
+  "blocks": {
+    "0": {
+      "source_sha256": "4bbb49d02b8683ad4c953b4dc94cd1858d60b7e9258bc8f9c6bed8497a3ed3e5",
+      "status": "reviewed",
+      "translation": "所有多序列坐标系（`coord_chord()`、`coord_collinear()`、`coord_spokes()`、`coord_sankey()` 与多环 `coord_circular()`）共用同一套序列排布控制器：**`layout_sequences()`**。调整序列的顺序、正反方向、显示窗口或分组，绝不会篡改底层的真实生物坐标——刻度、基因区间和连带始终保留原本的 `1..L` 位置。\n"
+    },
+    "1": {
+      "source_sha256": "5b1de95055ad5f49d51d1ddad8fbf4f88473975d167690be6d72651ba7524427",
+      "status": "reviewed",
+      "translation": "## 控制排列顺序、展示方向与长度模式 {#order-orientation}\n"
+    },
+    "2": {
+      "source_sha256": "04ed24095e89a042a881964a832ebbf7c5ce0b31a4dddb17622d65ca833a09cd",
+      "status": "reviewed",
+      "translation": "`layout_sequences()` 的四个核心参数决定了参考序列在画布上的排布方式：\n"
+    },
+    "3": {
+      "source_sha256": "57bd4d2e080615363ee8942fd96181cd85e79f5d05fea8a69f8908dc5bf9db3e",
+      "status": "reviewed",
+      "translation": "- **`order`**：字符向量，明确指定序列（或显示窗口 `instance_id`）的展示顺序。\n"
+    },
+    "4": {
+      "source_sha256": "555404bc7c3afe9196d4abc67c2d473db8a0767b623ba48b53cc520e761cb7ba",
+      "status": "reviewed",
+      "translation": "- **`orientation`**：由 `1`（正向）和 `-1`（反向）构成的命名向量，例如 `orientation = c(Phage_B = -1)`。反转序列只翻转其**展示方向**以消除连带交叉，不会改写任何基因的生物链 `strand` 或坐标数值。\n"
+    },
+    "5": {
+      "source_sha256": "690bc63972903cc31afb701294ee6a4e4615219575babae0c86477670cac45f9",
+      "status": "reviewed",
+      "translation": "- **`length_mode`**：默认 `\"proportional\"` 严格按真实 bp/aa 长度成比例绘制；当分子长度相差悬殊时，可设为 `\"equal\"` 使各骨架占据相同视觉长度。\n"
+    },
+    "6": {
+      "source_sha256": "2af0d75e40275c5db9e6269a2d0ee92273fcc620235af3a6ab05541184027f74",
+      "status": "reviewed",
+      "translation": "- **`group_by = seq_groups(by = ..., order = ...)`**：按支系、物种或环层对参考序列分组，进而配合坐标系的 `group_gap` 与 `geom_seq_group_label(bracket = TRUE)` 添加分组括线。\n"
+    },
+    "7": {
+      "source_sha256": "08012daff972a67da008bdc6e7382edfb652b18dfc98b2684ba7d68b2de764b1",
+      "status": "reviewed",
+      "translation": "## 用显示窗口裁剪局部而不改写坐标 {#windows}\n"
+    },
+    "8": {
+      "source_sha256": "1bacb7a5954b159b4aba36a3c1182366e0c14a1e1dd1e3a6fc6fa7cd4a22b67a",
+      "status": "reviewed",
+      "translation": "分析长染色体时，常常需要省略中间无关区段或只展示两个局部区域，但又不希望把所有基因重新从 1 开始编号。只需向 `layout_sequences()` 传入 `windows` 表（包含 `instance_id`、`seq_id`、`start`、`end`，在共线性图中还可用可选的 `row_id` 将两段保留在同一行），再用 **`geom_seq_break()`** 在省略处标出断口即可。\n"
+    },
+    "10": {
+      "source_sha256": "cd8415ec7e148c674bc1906a556c230c65b877310a7fb93bd065ab6c6e27c352",
+      "status": "reviewed",
+      "translation": "仔细观察上图中的 `Phage_A` 与 `Phage_B`：\n"
+    },
+    "11": {
+      "source_sha256": "b8911b440f4d0366b6485485dc5ab378c8b37fb5fb18212fb2494218afe1cecd",
+      "status": "reviewed",
+      "translation": "1. `Phage_A` 在同一行上拆分为两个显示实例（`Phage_A_left` 展示 `1..400`，`Phage_A_right` 展示 `550..1000`），中间以 `double_slash` 断口隔开，右侧区段依然从刻度 `550` 延续，而非重置回 `1`。\n"
+    },
+    "12": {
+      "source_sha256": "23cc9462e4739180386fd1f0284fd3ad552230907166b131d803d6efc91a4803",
+      "status": "reviewed",
+      "translation": "2. `Phage_B` 启用了反向展示（`orientation = c(Phage_B = -1)`），骨架箭头自右向左，刻度从 `900` 递减至 `1`。由于 `links` 中记录了 `strand2 = \"-\"`，反转 `Phage_B` 后连带自然展开不再扭转。\n"
+    },
+    "13": {
+      "source_sha256": "5eb614d4678bb6f70fa8bb2c417979fe7fa4cae7e2c5943fc207890a70720fd3",
+      "status": "reviewed",
+      "translation": "## 区分显示实例与来源序列 {#instances}\n"
+    },
+    "14": {
+      "source_sha256": "f975575cfe3f6f6f9372852a90b4650028f461119fa4a72a39d52e33ec917f36",
+      "status": "reviewed",
+      "translation": "当同一条来源序列在图中出现多次时（例如拆成 `Phage_A_left` 与 `Phage_A_right` 两段窗口，或在 `coord_sankey()` 中镜像到左右两列），每个可见副本都拥有唯一的 **`instance_id`**，同时共享同一个 **`seq_id`**。在基因或标签图层中映射 `instance_id`，即可精准指定作用于哪一个副本，无需复制或改动源表。\n"
+    },
+    "15": {
+      "source_sha256": "4ff0b9a1261f7a97dd7985d00b6ea9ecd3684eee00f9d17ca48e737fd2142ea6",
+      "status": "reviewed",
+      "translation": "有一条结构约束需要注意：在 `coord_collinear()` 中，`windows` 里的 `row_id` 与 `group_by = seq_groups()` 都会分配行位置，不能同时混用。分段同行用 `windows` + `row_id`，整条序列按支系聚簇用 `group_by = seq_groups()`。\n"
+    },
+    "16": {
+      "source_sha256": "d1fa038e59552d87e40aff914b2159ae62687a4399872cb5d40f03c92ff1cb52",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 参见[序列排布、窗口与分组](multi-sequence-layout.md)以及[坐标、实例与标识](coordinates-identity.md)。\n"
+    },
+    "17": {
+      "source_sha256": "b2c22522f177da0b399fff43d16e4dae4c023f488f31087e8f0456ce81f2cb01",
+      "status": "reviewed",
+      "translation": "下一节：在[基因分道、标签绑定与统一侧向词汇](fundamentals-annotations.md)中学习特征防重叠分道与标签绑定。\n"
+    }
+  }
+}

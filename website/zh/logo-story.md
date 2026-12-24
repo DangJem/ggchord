@@ -105,3 +105,5 @@
 **萬序皆有其脈，萬脈終可成圖。**
 
 *Every sequence has a story. Every connection reveals a pattern.*
+
+准备好亲手绘制第一张图了吗？继续前往**绘图指南**中的[开始使用](installation.md)。

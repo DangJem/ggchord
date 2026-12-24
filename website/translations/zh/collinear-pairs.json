@@ -1,50 +1,60 @@
 {
-  "source_sha256": "eb0ac32ce1498afd217d5c9b6bd891b100db6adc7014abc229a60557de0012d6",
+  "source_sha256": "1c0aa1152e6adde9ceba65f46ee3f44687b8e62f0c382f232f44cfe70cf0939c",
   "blocks": {
     "0": {
       "source_sha256": "1071dff6cc1bc0b33844dde497ce090ddbdfef83453abaeaa526bc2c1dc4ed6d",
       "status": "reviewed",
-      "translation": "有些生物学问题需要同时观察一条 DNA 分子的正反两条链——例如核对互补寡核苷酸、引物结合位点，或者带有明确 5′ 与 3′ 末端的交错酶切黏性末端。在 `coord_collinear()` 中，`layout_pair()` 会将一条参考序列拆成两条联动平行的轨道来呈现第一条与第二条配对链，同时保持统一的来源坐标体系。\n"
+      "translation": "某些生物学问题需要同时检视一条 DNA 分子的两条互补链——例如核对互补寡核苷酸、引物结合位点，或带有显式 5′ 和 3′ 端的交错限制性酶切黏性末端。在 `coord_collinear()` 中，`layout_pair()` 会把一条参考序列拆分为平行的第一链与第二链双轨，同时保持同一套源坐标系。\n"
     },
     "1": {
       "source_sha256": "50d889057a58edd7024cb7cd8ab4f700484c7fb765e23abf5c4ba1ed127a2f10",
       "status": "reviewed",
-      "translation": "## 准备互补双链与末端极性标注 {#pair-complement}\n"
+      "translation": "## 准备互补双链与 5′/3′ 极性标注 {#pair-complement}\n"
     },
     "2": {
-      "source_sha256": "0bfcfd241be3da614b8f15c1dd2c309e10a181c1a8380b6585765f055d3c4bad",
+      "source_sha256": "07a05fb72affa9e97ad97bf62578afee45027f570561a9c2c4650aac7e35a2b4",
       "status": "reviewed",
-      "translation": "从一条 18 bp 的 DNA 序列出发。`as_ggchord_residues(..., pair = \"complement\")` 会将观测到的上链（`pair_member = \"first\"`）与其 Watson–Crick 互补链（`pair_member = \"second\"`）一同展开，保留字母大小写与简并碱基。添加 `layout_pair()` 后两条链对称分居骨架轴两侧，`annotation_seq_ends()` 则根据观测到的核酸字母表自动标出反向平行的 5′ 与 3′ 末端。\n"
+      "translation": "从一条 18 bp DNA 序列开始。`as_ggchord_residues(..., pair = \"complement\")` 会将观测顶链（`pair_member = \"first\"`）与其 Watson–Crick 互补链（`pair_member = \"second\"`）一同展开，保留大小写与简并碱基。由于 `as_ggchord_residues()` 返回规范残基表（`ggchord_residue_df`），`geom_residue(data = bases, inherit.aes = FALSE)` 会自动识别 `seq_id`、`pos`、`letter`、`alphabet` 与 `pair_member`。加上 `layout_pair()` 即可将两条链对称排布，`annotation_seq_ends()` 则根据核酸字母表自动标出反向平行的 5′ 与 3′ 端。\n"
     },
     "4": {
       "source_sha256": "73d9d179522583a553285b6996db300dd1ba5be3ed688fe7bbdfb59c46ef122c",
       "status": "reviewed",
-      "translation": "留意 EcoRI 酶切事件（`boundary = 7`、`boundary2 = 11`）如何准确落在第一链第 7–8 位与第二链第 11–12 位之间的真实碱基边界上，而不凭空制造残基编号。\n"
+      "translation": "留意 EcoRI 酶切事件（`boundary = 7`、`boundary2 = 11`）：它精准落在第一链第 7–8 碱基之间与第二链第 11–12 碱基之间的碱基间边界上，不虚构任何人工残基位置。\n"
     },
     "5": {
       "source_sha256": "d812ee25c345f4cdfd883ef1e49ff1d91263202534c36979261dddc452e63008",
       "status": "reviewed",
-      "translation": "## 用 `pair_member` 指派各图层归属 {#pair-member}\n"
+      "translation": "## 用 `pair_member` 明确各图层的链归属 {#pair-member}\n"
     },
     "6": {
-      "source_sha256": "d6e1dec8bce97718225d20a8ccef7897ccbaa993d1453a69eb0b5132288b71d7",
+      "source_sha256": "7bfb296913e89ac589109fcc772cc49881dbd2f9c4261b1de2946151f93368f4",
       "status": "reviewed",
-      "translation": "一旦在某条参考上启用了 `layout_pair()`，每个单链注释图层（`geom_seq()`、`geom_gene()`、`geom_feature()`、`geom_primer()`、`geom_site()`、`geom_residue()`）都必须通过 `pair_member` 参数或美学映射声明它属于 `\"first\"`、`\"second\"` 还是 `\"both\"`。省略 `pair_member` 会直接报错，避免未指明归属的注释被静默画到错误链上。\n"
+      "translation": "对参考序列启用 `layout_pair()` 后，骨架层与注释层遵循清晰一致的归属规则：\n"
     },
     "7": {
-      "source_sha256": "e51db4ff7fe301e86fa8a58b711bff0d5fefac8e269a1f9237e4aeb4b185fa2b",
+      "source_sha256": "30e812454b1d4ba8592c7b7311aac824bfa924eb4d14aafdc538edf3c0bbdf8a",
       "status": "reviewed",
-      "translation": "你还可以用 `layout_pair(order = c(\"second\", \"first\"))` 互换上下显示顺序，或在检查错配双链时向 `as_ggchord_residues(..., pair = second_seq, pair_order = \"reverse\")` 显式传入第二条序列。\n"
+      "translation": "- **骨架图层（`geom_seq()` / `geom_seq_arrow()`）** 省略 `pair_member` 时默认同时绘制**两条**配对链（如只需一条可显式传 `pair_member = \"first\"` 或 `\"second\"`；像上例那样只显示残基格时则用 `shape = \"none\"`）。\n"
     },
     "8": {
-      "source_sha256": "cc2b690f041feaf7185ce4b391f4f0c521b40b53c39326f3393e217dc26000da",
+      "source_sha256": "3c3c388d69237d2d1e3857c5af65b2b41b59c88f604b587ac85e8b906a341f86",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** 碱基间边界规则（`0..length`）见[坐标、单位与身份](coordinates-identity.md)，双链配对与显示窗口、方向翻转的组合见[序列布局、窗口与分组](multi-sequence-layout.md)。\n"
+      "translation": "- **单链注释图层（`geom_gene()`、`geom_feature()`、`geom_primer()`、`geom_site()`、`geom_residue()`）** 必须通过 `pair_member` 参数或美学映射说明每条记录属于 `\"first\"`、`\"second\"` 还是 `\"both\"`（`as_ggchord_residues(..., pair = \"complement\")` 已自动携带该映射）。省略 `pair_member` 且未映射归属时将直接报错，杜绝把特征静默画到错误链上。\n"
     },
     "9": {
-      "source_sha256": "cff839d7a2a7c02c43738f6e809760a1d2fd128f71ab61c4e5856300ac154f6d",
+      "source_sha256": "e51db4ff7fe301e86fa8a58b711bff0d5fefac8e269a1f9237e4aeb4b185fa2b",
       "status": "reviewed",
-      "translation": "继续阅读[四基因组共线性案例](case-collinear.md)。\n"
+      "translation": "你还可以用 `layout_pair(order = c(\"second\", \"first\"))` 交换上下展示顺序，或在检查错配双链时通过 `as_ggchord_residues(..., pair = second_seq, pair_order = \"reverse\")` 显式传入第二条序列。\n"
+    },
+    "10": {
+      "source_sha256": "cc2b690f041feaf7185ce4b391f4f0c521b40b53c39326f3393e217dc26000da",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 碱基间边界规则（`0..length`）见[坐标、单位与标识](coordinates-identity.md)，双链与显示窗口/方向翻转的组合见[序列排布、窗口与分组](multi-sequence-layout.md)。\n"
+    },
+    "11": {
+      "source_sha256": "03fc3e057a780b08d9358525e393e302775846148bcae402d3eeb078a70f91f8",
+      "status": "reviewed",
+      "translation": "下一节：在[竖向排布、对齐锚点与共享标尺](collinear-alignment.md)中学习竖直列排布、按同源 `anchor` 基因对齐行以及共享坐标轴与物理比例尺。\n"
     }
   }
 }

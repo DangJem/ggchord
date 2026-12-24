@@ -24,3 +24,5 @@
 {{example:chord-groups-breaks}}
 
 > **数据与操作延伸阅读**：[序列布局、窗口与分组](multi-sequence-layout.md)、[证据运算](evidence-operations.md)、[标度作用域](scale-scope.md)。
+
+继续阅读完整四基因组实战案例：[四基因组弦图旗舰案例](case-chord.md)。

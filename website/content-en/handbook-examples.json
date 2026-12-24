@@ -1207,5 +1207,113 @@
     "caption": {
       "en": "Inspecting physical layout diagnostics, exporting resolved layout stages, computing shared track_limits() and mapping alignment positions."
     }
+  },
+  "fundamentals-real-files": {
+    "kind": "plot",
+    "width": 8,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Two phage genomes plotted directly from bundled GFF3 and BLAST outfmt6 files using canonical typed tables."
+    }
+  },
+  "fundamentals-sequence-layout": {
+    "kind": "plot",
+    "width": 8,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Phage_A is split into two display windows separated by a break mark, while Phage_B is reversed without altering source coordinates."
+    }
+  },
+  "fundamentals-lanes-labels": {
+    "kind": "plot",
+    "width": 8,
+    "height": 3.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Overlapping genes separate into plus- and minus-strand lanes while repelled labels stay bound to the named gene layer."
+    }
+  },
+  "fundamentals-tracks-scales": {
+    "kind": "plot",
+    "width": 8,
+    "height": 5.0,
+    "dpi": 144,
+    "caption": {
+      "en": "Two fill scales coexist via scale_for() while a quantitative GC% track attaches above each sequence."
+    }
+  },
+  "chord-intermediate": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 6.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Three real phage genomes combining stranded CDS lanes, identity-coloured BLAST ribbons, and tangent sequence labels."
+    }
+  },
+  "collinear-intermediate": {
+    "kind": "plot",
+    "width": 8,
+    "height": 5.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Three real phage genomes in coord_collinear() with OQ646790.1 reversed alongside stranded CDS lanes and identity ribbons."
+    }
+  },
+  "collinear-anchor-demo": {
+    "kind": "plot",
+    "width": 8,
+    "height": 4.4,
+    "dpi": 144,
+    "caption": {
+      "en": "Three uneven loci aligned vertically on the midpoint of a conserved recA gene using coord_collinear(anchor = ...)."
+    }
+  },
+  "circular-primers-cuts-ring": {
+    "kind": "plot",
+    "width": 7,
+    "height": 6.6,
+    "dpi": 144,
+    "caption": {
+      "en": "Directly detected EcoRI, BamHI, HindIII cuts and sequencing primers plotted around circular pUC19."
+    }
+  },
+  "dotplot-fusion-marginal": {
+    "kind": "plot",
+    "width": 6.8,
+    "height": 7.4,
+    "dpi": 144,
+    "caption": {
+      "en": "A collinear GC-content track stacked above a pUC19 self-dotplot using ggchord_fusion()."
+    }
+  },
+  "grid-unaligned": {
+    "kind": "plot",
+    "width": 7,
+    "height": 3.2,
+    "dpi": 144,
+    "caption": {
+      "en": "Three unaligned DNA motifs of unequal length plotted directly with as_ggchord_grid() without inventing gaps."
+    }
+  },
+  "fusion-point-links": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 4.6,
+    "dpi": 144,
+    "caption": {
+      "en": "Cross-panel point links connecting three matched landmark positions from a circular view to a vertical collinear panel."
+    }
+  },
+  "fusion-manual-layer": {
+    "kind": "plot",
+    "width": 7.5,
+    "height": 4.8,
+    "dpi": 144,
+    "caption": {
+      "en": "Using fusion_magnify_manual(from = ..., to = ...) as a layer inside a multi-panel ggchord_fusion() composition."
+    }
   }
 }

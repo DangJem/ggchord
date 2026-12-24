@@ -36,6 +36,8 @@
 
 {{example:dotplot-word-matches}}
 
+下一节：在[双轴方向与斜率](dotplot-axes.md)中区分生物倒位与展示轴翻转，并理清 `x_gap` 与 `x_group_gap` 的单位差异。
+
 ## 旗舰图 {#flagships}
 
 查看四序列全对全比对矩阵旗舰图，了解分箱 k-mer 背景云与 BLASTN HSP 线段的叠合效果。读取 BLAST/PAF 文件与筛选记录请见[读取比对与关系](import-relations.md)及[证据运算](evidence-operations.md)。

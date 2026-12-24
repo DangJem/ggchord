@@ -196,7 +196,8 @@ for(lang in c('en','zh')) {
  solo <- Filter(function(g) length(g$pages)==1L &&
    !any(vapply(navigation, function(child) identical(child$parent,g$id), logical(1))), primary_groups)
  menu_outlines <- lapply(solo, landing_outline, lang=lang)
- flagship_modules <- vapply(manual_sections$plots, function(section) section$pages[[1L]], '')
+ flagship_sections <- Filter(function(section) length(section$flagships) > 0L || !is.null(section$flagship_catalog), manual_sections$plots)
+ flagship_modules <- vapply(flagship_sections, function(section) section$pages[[1L]], '')
  flagship_headings <- lapply(setNames(flagship_modules, flagship_modules), function(module) {
    outline <- landing_outline(list(landing=module), lang, required_id='flagships')
    heading <- outline[outline$id=='flagships' & outline$level=='h2', ]
@@ -532,7 +533,7 @@ for(lang in c('en','zh')) {
     xml2::xml_add_sibling(xml2::xml_contents(node)[[1L]],'span',paste0(number,' '),
                           class='rail-number',.where='before')
   }
-  mark_heading(xml2::xml_find_first(main,'.//h1'),page_number)
+  if (relative != 'index.html') mark_heading(xml2::xml_find_first(main,'.//h1'),page_number)
   headings <- xml2::xml_find_all(main,'.//*[self::h2 or self::h3 or self::h4 or self::h5 or self::h6]')
   for (i in seq_along(headings)) mark_heading(headings[[i]],outline$number[[i]])
   if (relative == 'reference/index.html') {

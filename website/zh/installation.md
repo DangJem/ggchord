@@ -60,7 +60,7 @@ ggsave("first-comparison.pdf", plot = comparison, width = 160, height = 110, uni
 
 ## 选择下一种图形 {#choose}
 
-**绘图指南**按坐标系分章、循序渐进展开：多序列比较可从[弦图](chord.md#backbones)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)或[桑基图](sankey.md)开始；单分子质粒与多环基因组见[环形图](circular.md)；双轴比对与 k-mer 矩阵见[点阵图](dotplot.md)；字符比对与序列标识见[序列网格图](grid-guide.md)；跨面板联动组合见 [Fusion](fusion.md)。如需查阅文件读取、数据操作、形状、轨带、标度等跨坐标系机制，可随时转到[数据与操作](formats.md)。
+初次使用 `ggchord`？建议接着阅读下一章**构图基本功**——从[从真实生物文件起步](fundamentals-import.md)开始——依次掌握文件读取、`layout_sequences()`、基因分道与标签绑定、定量轨带以及 `scale_for()`，再进入各坐标系章节。如果已经熟悉这些基础，也可以直接跳到[弦图](chord.md#backbones)、[共线性图](collinear.md)、[辐条图](radial-synteny.md)、[桑基双列图](sankey.md)、[环形与多环图](circular.md)、[序列点阵图](dotplot.md)、[序列网格图](grid-guide.md)或[Fusion 多视图组合](fusion.md)。更多跨坐标系专题见[数据与操作](formats.md)。
 
 ## 旗舰图 {#flagships}
 

@@ -1,20 +1,24 @@
-由于 `coord_grid()` 中每个单元格同时携带比对列号 `column` 与来源位置 `pos`，你可以在同一坐标系内直接叠加按列统计的定量轨带、碱基间酶切切口与行内配对弧线。
+由于 `coord_grid()` 中每个单元格同时保留比对列号 `column` 与真实的 1 基源残基位置 `pos`，你可以直接在残基比对矩阵上叠加定量列轨带、源坐标基序框、碱基间酶切边界以及分子内配对弧线。
 
-## 列轨带、酶切边界与配对弧线 {#overlays}
+## 列轨带、源坐标基序框、切点与配对弧线 {#overlays}
 
-下例先用 `alignment_statistics()` 计算每列非缺口占据率并绘入顶部柱状轨带（`geom_track_col()`）；在参考行上，用 `geom_cuts(..., coord_space = "column")` 标出碱基间交错酶切，再用 `geom_link_line(..., route = "arc", coord_space = "column")` 绘制同一行内的配对弧线。
+将比对对象直接传入 `ggchord(aln)`。矩阵上方，`alignment_statistics()` 计算每列非缺口占比并绘制为顶部柱形轨带（`geom_track_col()`）。矩阵内部同时展示了两种坐标空间的三类叠加层：
+
+- **源坐标空间基序高亮（`coord_space = "source"`）**：`geom_feature()` 框出 `Mut2` 的第 `3..6` 号源碱基（`AA-TC`）；注意青色方框自动跨越了 `Mut2` 在第 5 列的内部缺口！
+- **列坐标空间酶切边界（`coord_space = "column"`）**：`geom_cuts()` 在 `Ref` 的第 2 列与第 6 列之间标出交错切口。
+- **列坐标空间配对弧线（`route = "arc"`）**：`geom_link_line()` 用一条简洁的分子内弧线连接 `Ref` 的第 2 列与第 7 列。
 
 {{example:grid-cuts-arcs}}
 
-## 比对列空间与来源坐标空间 {#spaces}
+## 如何选用 `coord_space = "column"` 与 `"source"` {#spaces}
 
-网格上的叠加图层支持两种显式坐标空间：
+网格上的叠加图层（`geom_feature()`、`geom_gene()`、`geom_primer()`、`geom_site()`、`geom_cuts()`、`geom_link_line()`、`geom_link_ribbon()`）均支持显式选择两种坐标空间：
 
-- `coord_space = "column"` 直接按离散比对列号定位；
-- `coord_space = "source"` 自动将 1 基来源位置跨过内部缺口投影到对应列。
+- **`coord_space = "column"`** 直接按离散比对列号定位——适合一致性基序、跨序列二级结构或按列计算的统计量。
+- **`coord_space = "source"`** 按序列自身不含缺口的 1 基源坐标（`pos`）定位，并自动跨过内部比对缺口准确投影。
 
-行内弧线（`route = "arc"`）连接同一折行块内单行上的两个位点；跨行直线或曲线连接同一块内的不同行。若连接横跨不同折行块，系统会直接报错，避免绘制断裂失真的跨块连线。
+分子内弧线（`route = "arc"`）连接同一折行块内的两个位置；跨行直线或曲线连接同一块内的不同行。跨折行块的连接会主动报错，绝不在断行处绘制具有误导性的断线。
 
-> **数据与操作延伸阅读**：[定量轨带](tracks.md)、[标度作用域](scale-scope.md)。
+> **数据与操作延伸阅读：** [定量轨带](tracks.md)以及[局部标度作用域](scale-scope.md)。
 
-继续阅读：[蛋白质比对、参考点差与序列标识模式](grid-proteins.md)，或浏览[查尔酮合酶蛋白比对旗舰图](case-grid.md)。
+下一节：在[蛋白质比对、参考点差与序列标识模式](grid-proteins.md)中学习 20 种氨基酸比对、参考点差模式与序列标识高度标度。

@@ -1,55 +1,70 @@
 {
-  "source_sha256": "97fd23f388e074881e2513b98a2313addf73f246fc9816aafeec1ff48cac6442",
+  "source_sha256": "2d68a13e882cafef894cc6aa8af9ad8088c18e1dd97a108003113a12858e1f13",
   "blocks": {
     "0": {
-      "source_sha256": "f1ced758753c76c34dd22f73bdd3a60a964fca73eb5f3600b75553bdc7632d23",
+      "source_sha256": "632b477c805d3dad0fd6534fd7326f9981c6117c2be62e873afaaab83b5ca8e3",
       "status": "reviewed",
-      "translation": "由于 `coord_grid()` 中每个单元格同时携带比对列号 `column` 与来源位置 `pos`，你可以在同一坐标系内直接叠加按列统计的定量轨带、碱基间酶切切口与行内配对弧线。\n"
+      "translation": "由于 `coord_grid()` 中每个单元格同时保留比对列号 `column` 与真实的 1 基源残基位置 `pos`，你可以直接在残基比对矩阵上叠加定量列轨带、源坐标基序框、碱基间酶切边界以及分子内配对弧线。\n"
     },
     "1": {
-      "source_sha256": "938d6a0fda93e74177e7ab992ce8cfb05ec4f4bd2a4ed698d85709b1bbcaedc3",
+      "source_sha256": "c5eef359a005b1a68bf6e2e984545c0ba00b66ccfa866aedea0b1897a71f3a0b",
       "status": "reviewed",
-      "translation": "## 列轨带、酶切边界与配对弧线 {#overlays}\n"
+      "translation": "## 列轨带、源坐标基序框、切点与配对弧线 {#overlays}\n"
     },
     "2": {
-      "source_sha256": "d6ddabca76430ddb462700eb66de8b414190587397902e31a498b9e7e92aafb4",
+      "source_sha256": "884cd8909ee08389ccb1db81eb789c0e9473a31f561dbf854261e48b0199c424",
       "status": "reviewed",
-      "translation": "下例先用 `alignment_statistics()` 计算每列非缺口占据率并绘入顶部柱状轨带（`geom_track_col()`）；在参考行上，用 `geom_cuts(..., coord_space = \"column\")` 标出碱基间交错酶切，再用 `geom_link_line(..., route = \"arc\", coord_space = \"column\")` 绘制同一行内的配对弧线。\n"
+      "translation": "将比对对象直接传入 `ggchord(aln)`。矩阵上方，`alignment_statistics()` 计算每列非缺口占比并绘制为顶部柱形轨带（`geom_track_col()`）。矩阵内部同时展示了两种坐标空间的三类叠加层：\n"
+    },
+    "3": {
+      "source_sha256": "f14975845b25d04235b5b946c561ed4737ceea4af216457304e2fcd0a5a3c4e8",
+      "status": "reviewed",
+      "translation": "- **源坐标空间基序高亮（`coord_space = \"source\"`）**：`geom_feature()` 框出 `Mut2` 的第 `3..6` 号源碱基（`AA-TC`）；注意青色方框自动跨越了 `Mut2` 在第 5 列的内部缺口！\n"
     },
     "4": {
-      "source_sha256": "bc39104e1ef29dfbae07e5fb55a47c0f932d46b6bcae9833be4e811d7eef5974",
+      "source_sha256": "28c6179884a9932d57dd33ff8f3e21cabef226d7d1e5fb1bc9bd353983b6ca52",
       "status": "reviewed",
-      "translation": "## 比对列空间与来源坐标空间 {#spaces}\n"
+      "translation": "- **列坐标空间酶切边界（`coord_space = \"column\"`）**：`geom_cuts()` 在 `Ref` 的第 2 列与第 6 列之间标出交错切口。\n"
     },
     "5": {
-      "source_sha256": "0d479e2aef8bcb1d97b212b1a1d7ed974383b96ef11af187c6fcc1d8eb6c81ed",
+      "source_sha256": "547eef9fe98b22bb57e3a1c4eb3e0e2226f4f299caa7c37070aa86248c2f534c",
       "status": "reviewed",
-      "translation": "网格上的叠加图层支持两种显式坐标空间：\n"
-    },
-    "6": {
-      "source_sha256": "cd7e3422cd18a71565c3e377742948903d27651f7da424b93ee7e482028f633b",
-      "status": "reviewed",
-      "translation": "- `coord_space = \"column\"` 直接按离散比对列号定位；\n"
+      "translation": "- **列坐标空间配对弧线（`route = \"arc\"`）**：`geom_link_line()` 用一条简洁的分子内弧线连接 `Ref` 的第 2 列与第 7 列。\n"
     },
     "7": {
-      "source_sha256": "5f8bcb2f009eb065a8ae911072c2416729892fce4a13ac8893a7cef586e21779",
+      "source_sha256": "57feab735277c25465dd84b5d7ac0d6b0c2447a33d802c65320a7bc7315f0f31",
       "status": "reviewed",
-      "translation": "- `coord_space = \"source\"` 自动将 1 基来源位置跨过内部缺口投影到对应列。\n"
+      "translation": "## 如何选用 `coord_space = \"column\"` 与 `\"source\"` {#spaces}\n"
     },
     "8": {
-      "source_sha256": "38a048ee487ea7ca535f55456efc488df4f4b4138dc9761977d6a0ba966c2803",
+      "source_sha256": "4b6b4bbb9b858e7e6e93b3ace384ea697d56b813191c07f03aa2b5791d43a6f3",
       "status": "reviewed",
-      "translation": "行内弧线（`route = \"arc\"`）连接同一折行块内单行上的两个位点；跨行直线或曲线连接同一块内的不同行。若连接横跨不同折行块，系统会直接报错，避免绘制断裂失真的跨块连线。\n"
+      "translation": "网格上的叠加图层（`geom_feature()`、`geom_gene()`、`geom_primer()`、`geom_site()`、`geom_cuts()`、`geom_link_line()`、`geom_link_ribbon()`）均支持显式选择两种坐标空间：\n"
     },
     "9": {
-      "source_sha256": "4cdfa816254560dbd9973d7678d0ee8417c731680c0b549b9d8cb6069e0e8987",
+      "source_sha256": "d4c96e1a2075e11f2758e0d5c18f9bc1cac9c1d6c23f92aa9688622ba92f330e",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读**：[定量轨带](tracks.md)、[标度作用域](scale-scope.md)。\n"
+      "translation": "- **`coord_space = \"column\"`** 直接按离散比对列号定位——适合一致性基序、跨序列二级结构或按列计算的统计量。\n"
     },
     "10": {
-      "source_sha256": "17b011f716ac7a4e962894ad555964efacff8ced0c241b2b5efed04483815bf5",
+      "source_sha256": "c198f476656090f03b09bc52b61dccdb413aeb7cad5dd80e8bec98c6d99a38d0",
       "status": "reviewed",
-      "translation": "继续阅读：[蛋白质比对、参考点差与序列标识模式](grid-proteins.md)，或浏览[查尔酮合酶蛋白比对旗舰图](case-grid.md)。\n"
+      "translation": "- **`coord_space = \"source\"`** 按序列自身不含缺口的 1 基源坐标（`pos`）定位，并自动跨过内部比对缺口准确投影。\n"
+    },
+    "11": {
+      "source_sha256": "0e3207c5b51c0390e1398d98d9c52c586f5026d0956a680dcf8ced53ff2f194c",
+      "status": "reviewed",
+      "translation": "分子内弧线（`route = \"arc\"`）连接同一折行块内的两个位置；跨行直线或曲线连接同一块内的不同行。跨折行块的连接会主动报错，绝不在断行处绘制具有误导性的断线。\n"
+    },
+    "12": {
+      "source_sha256": "4cdfa816254560dbd9973d7678d0ee8417c731680c0b549b9d8cb6069e0e8987",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** [定量轨带](tracks.md)以及[局部标度作用域](scale-scope.md)。\n"
+    },
+    "13": {
+      "source_sha256": "10731e3d237c340720e4df53acaeb7f53c141a3ac03e999209a26cdd07670d9f",
+      "status": "reviewed",
+      "translation": "下一节：在[蛋白质比对、参考点差与序列标识模式](grid-proteins.md)中学习 20 种氨基酸比对、参考点差模式与序列标识高度标度。\n"
     }
   }
 }

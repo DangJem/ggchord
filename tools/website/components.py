@@ -19,7 +19,9 @@ def flagship_links(module, lang):
     groups = []
     for section in selected:
         catalog = section.get('flagship_catalog')
-        keys = list(section['flagships'])
+        keys = list(section.get('flagships', []))
+        if not keys and not catalog:
+            continue
         if catalog:
             keys = [key for key in keys if pages[key].get('parent') != catalog] + [catalog]
         links = ''.join(

@@ -36,6 +36,8 @@ Before running a gapped aligner, scanning exact k-mer words with `find_kmer_matc
 
 {{example:dotplot-word-matches}}
 
+Next: separate biological inversions from flipped display axes and learn `x_gap` vs. `x_group_gap` units in [Axis direction, ordering and gaps](dotplot-axes.md).
+
 ## Flagship figures {#flagships}
 
 Examine a four-sequence all-vs-all matrix uniting binned exact k-mer clouds with BLASTN HSP segments. For importing BLAST/PAF tables and filtering alignments, see [Read alignments and relationships](import-relations.md) and [Evidence operations](evidence-operations.md).
