@@ -56,17 +56,38 @@ def public_files(paths):
             yield path
 
 
+def example_data_inputs(script_text, all_data, all_ext):
+    """Hash only data/inst/example files referenced by an individual handbook example."""
+    paths = []
+    for stem, path in all_data.items():
+        if re.search(rf'(?<![A-Za-z0-9_.]){re.escape(stem)}(?![A-Za-z0-9_.])', script_text):
+            paths.append(path)
+    for rel, path in all_ext.items():
+        if rel in script_text or path.name in script_text:
+            paths.append(path)
+    for helper in re.findall(r'source\(["\'](plasmid/[^"\']+)["\']\)', script_text):
+        candidate = WEB / 'examples' / helper
+        if candidate.is_file():
+            paths.append(candidate)
+    return cache_inputs(paths)
+
+
 def render_handbook_examples(assets, cache, environment):
     output = assets / 'handbook'
     output.mkdir(parents=True, exist_ok=True)
-    shared = cache_inputs(list((ROOT/'R').iterdir()) + list((ROOT/'data').glob('*')) +
-                          [p for folder in ('examples', 'data-raw', 'inst') for p in (ROOT/folder).rglob('*') if p.is_file()] +
+    shared = cache_inputs(list((ROOT/'R').iterdir()) +
                           [ROOT/'DESCRIPTION', ROOT/'NAMESPACE', ROOT/'tools/website/draw-handbook.R'])
+    all_data = {p.stem: p for p in (ROOT/'data').glob('*.rda')}
+    all_ext = {p.relative_to(ROOT).as_posix(): p
+               for folder in ('examples', 'inst')
+               for p in (ROOT/folder).rglob('*') if p.is_file()}
     identities = {}
     missing = []
     for name, spec in manifest().items():
+        source_text = displayed_source(name, 'en')
         identity = dict(runtime=cache_key(environment), inputs=shared,
-                        source=displayed_source(name, 'en'), specification=spec)
+                        data_inputs=example_data_inputs(source_text, all_data, all_ext),
+                        source=source_text, specification=spec)
         identities[name] = identity
         target = output / ('.cached-' + name)
         if cache.restore('handbook', identity, target):
@@ -114,7 +135,7 @@ def render_source_snapshot():
     files.update(public_files((ROOT/'examples').rglob('*')))
     files.update(ROOT/name for name in [
         'DESCRIPTION', 'NAMESPACE', 'LICENSE', '_pkgdown.yml',
-        'tools/build-website.py', 'tools/site_cache.py', 'tools/documentation_lib.py',
+        'tools/build-website.py', 'tools/site_cache.py',
         'tools/render-website.R', 'tools/finalize-website.R',
         'tools/website-dependencies.R', 'tools/check-documentation.py', 'tools/site-audit/check-built.py',
         'tools/sync-website-languages.py', 'man/figures/logo.png', 'man/figures/logo.svg'])

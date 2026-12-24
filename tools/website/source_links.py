@@ -1,5 +1,4 @@
 """Repository-readable Markdown links, converted only at site expansion time."""
-import csv
 import json
 import re
 import subprocess
@@ -26,8 +25,8 @@ def tracked_paths():
 
 @lru_cache(maxsize=1)
 def asset_sources():
-    rows = list(csv.DictReader((WEB/'assets/plots.csv').open()))
-    for name in ('course-figures.json', 'manual-figures.json', 'home-previews.json'):
+    rows = []
+    for name in ('manual-figures.json', 'home-previews.json'):
         rows += json.loads((WEB/name).read_text())
     result = {r['id']+'.png': '../../'+r['file'] for r in rows}
     result['logo.png'] = '../../man/figures/logo.png'
@@ -60,8 +59,6 @@ def source_url(url):
         return path[:-5]+'.md'+fragment
     if path == '../assets/tutorial-inputs.zip':
         return INPUT_ARCHIVE
-    if path.startswith('../assets/source/tools/teaching-audit/'):
-        return '../../tools/teaching-audit/'+Path(path).name+fragment
     if path.startswith('../assets/'):
         name = path[len('../assets/'):]
         if name in asset_sources():
@@ -160,8 +157,6 @@ def site_document(text, figures='../assets'):
         if path=='../../man/':return 'reference/index.html'
         if path.startswith('../../man/') and path.endswith('.Rd'):
             return 'reference/'+Path(path).stem+'.html'+fragment
-        if path.startswith('../../tools/teaching-audit/'):
-            return figures+'/source/tools/teaching-audit/'+Path(path).name+fragment
         if path.endswith('.md') and not path.startswith('../'):
             return path[:-3]+'.html'+fragment
         return url

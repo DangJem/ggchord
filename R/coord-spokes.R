@@ -372,46 +372,6 @@ ggchord_radial_paths <- function(layout, plot, inputs = NULL) {
   list(reference = layout, emit = emit)
 }
 
-ggchord_map_radial <- function(layout, seq_id, position, inverse, source) {
-  if (!is.logical(inverse) || length(inverse) != 1L || is.na(inverse) ||
-      !is.logical(source) || length(source) != 1L || is.na(source))
-    ggchord_stop("map_ggchord_position(): inverse/source must be TRUE or FALSE")
-  if (inverse) {
-    if (!(is.matrix(position) || is.data.frame(position)) || ncol(position) != 2L ||
-        !all(c("x", "y") %in% colnames(position)))
-      ggchord_stop("Radial inverse mapping requires a matrix/data frame with x and y columns")
-    xy <- as.matrix(position[, c("x", "y"), drop = FALSE])
-    if (!is.numeric(xy) || any(!is.finite(xy))) ggchord_stop("Radial inverse mapping requires finite x/y")
-    count <- nrow(xy)
-  } else {
-    if (!is.numeric(position) || any(!is.finite(position))) ggchord_stop("Supply finite sequence positions")
-    count <- length(position)
-  }
-  if (anyNA(seq_id) || !length(seq_id) %in% c(1L, count)) ggchord_stop("Supply matching accessions")
-  frames <- layout$radial_frames; ref <- layout$sequence_reference
-  ids <- rep_len(as.character(seq_id), count)
-  at <- match(ids, frames$key)
-  if (anyNA(at)) ggchord_stop("Unknown displayed Radial accession")
-  origin <- layout$sequence_layout$source_origin[match(ids, layout$sequence_layout$seq_id)]
-  if (inverse) {
-    r <- xy[,1] * frames$tx[at] + xy[,2] * frames$ty[at]
-    normal <- xy[,1] * frames$nx[at] + xy[,2] * frames$ny[at]
-    x <- r - frames$inner[at] + frames$axis_min[at]
-    if (isTRUE(layout$curved_backbone)) normal <- normal - ggchord_backbone_bend(x, ids, ref)
-    if (any(abs(normal) > 1e-7)) ggchord_stop("Radial inverse position must lie on the specified backbone")
-    local <- (x - unname(ref$x_offset[ids])) / ggchord_collinear_scale(ids, ref)
-    pos <- ifelse(ref$orientation[ids] == 1, local, ref$lens[ids] - local)
-  } else {
-    pos <- position - if (source) origin - 1 else 0
-    xy <- ggchord_panel_backbone_frame(layout, ids, pos)$xy
-  }
-  if (any(pos < 1 - 1e-7 | pos > ref$lens[ids] + 1e-7))
-    ggchord_stop("Radial position lies outside the specified sequence/window")
-  out <- data.frame(seq_id = ids, position = unname(pos + if (source) origin - 1 else 0),
-    x = xy[,1], y = xy[,2], seq_unit = layout$seq_unit, stringsAsFactors = FALSE)
-  ggchord_restore_instance_data(out, layout$display_instances)
-}
-
 
 ggchord_spokes_angles <- function(plot, ids) {
   n <- length(ids)

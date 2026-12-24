@@ -336,7 +336,7 @@ def render_examples(assets, structure, cache=None, environment=None):
     identity = dict(runtime=cache_key(environment), scripts=scripts,
                     inputs=cache_inputs(list((ROOT/'R').iterdir()) +
                         list((ROOT/'data').glob('*')) +
-                          [p for folder in ('examples', 'data-raw', 'inst') for p in (ROOT/folder).rglob('*') if p.is_file()] + list((ROOT/'man').glob('*.Rd')) +
+                        [p for folder in ('examples', 'inst') for p in (ROOT/folder).rglob('*') if p.is_file()] +
                         [ROOT/'DESCRIPTION', ROOT/'NAMESPACE',
                          Path(__file__),
                          ROOT/'tools/website/render-reference-examples.R',

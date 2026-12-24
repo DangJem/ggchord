@@ -39,7 +39,7 @@ Draw sequence comparisons in R and follow a region from a whole genome down to i
 
 <table>
   <tr>
-    <td width="50%"><strong>Radial · synteny along radial spokes</strong><br><a href="man/figures/readme/flagradial.png"><img src="man/figures/readme/flagradial.png" alt="Radial flagship derived from the four-genome Chord example" width="460"></a><br>Each spoke carries one reference. Follow a ribbon between spokes to locate the corresponding intervals.</td>
+    <td width="50%"><strong>Spokes · synteny along radiating axes</strong><br><a href="man/figures/readme/flagradial.png"><img src="man/figures/readme/flagradial.png" alt="Spokes flagship derived from the four-genome Chord example" width="460"></a><br>Each spoke carries one reference. Follow a ribbon between spokes to locate the corresponding intervals.</td>
     <td width="50%"><strong>Sankey · source intervals across two mirrored columns</strong><br><a href="man/figures/readme/flagsankey.png"><img src="man/figures/readme/flagsankey.png" alt="Sankey flagship derived from the four-genome Collinear example" width="460"></a><br>Each reference appears once in the query column and once in the subject column. Ribbon colour shows the percentage of identical letters in the alignment.</td>
   </tr>
 </table>
@@ -63,7 +63,7 @@ The 16 comparisons between four references count all 952,368 forward nine-letter
 
 <a href="man/figures/readme/flagfusion.png"><img src="man/figures/readme/flagfusion.png" alt="Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS" width="460"></a>
 
-Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp).
+Compare the chord view (A), horizontal Sankey (B) and spokes view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp).
 
 [Input files](examples/) · [Figure source](tools/make-readme-plots.R) · [Data preparation](data-raw/) · [Data sources and attribution](website/ASSET-SOURCES.md)
 

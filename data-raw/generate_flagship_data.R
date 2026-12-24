@@ -194,9 +194,13 @@ records <- lapply(objects, function(object) {
   }
   targets <- sequence$length * c(1, 3, 5) / 6
   nearest <- vapply(targets, function(x) which.min(abs(all_sites$pos - x)), integer(1))
+  gallery_sites <- all_sites[unique(nearest), , drop = FALSE]
+  if (!is.null(attr(gallery_sites, "ggchord_evidence", exact = TRUE))) {
+    attr(gallery_sites, "ggchord_evidence") <- ggchord_evidence_rows(gallery_sites, strict = FALSE)
+  }
   list(seq_data = select(sequence, seq_id, length), source_sequence = sequence,
     features = features, primers = find_primer_bindings(sequence, set = "reference"),
-    all_site_count = nrow(all_sites), sites = sites, policy = policy, gallery_sites = all_sites[unique(nearest), ])
+    all_site_count = nrow(all_sites), sites = sites, policy = policy, gallery_sites = gallery_sites)
 })
 names(records) <- vapply(records, function(x) x$seq_data$seq_id, character(1))
 flagship_circular_example$references <- records

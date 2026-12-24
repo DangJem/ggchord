@@ -84,7 +84,7 @@ Scientific IDs are strings. Reference ID and length are never missing. Coordinat
 
 ## Keep identities separate {#identity}
 
-A repeated A–B–A view has two references and three `instance_id` values. A single source may supply several alignment rows; select `row_id` and `row_id2` when necessary. The first endpoint has no suffix and the second uses `2`. A feature spanning the origin of a 1,000-base circle can be recorded in pieces 900–1,000 and 1–100, never as a reversed interval. See [instances](instances.md), [grids](grid-guide.md) and [track scales](scale-scope.md).
+A repeated A–B–A view has two references and three `instance_id` values. A single source may supply several alignment rows; select `row_id` and `row_id2` when necessary. The first endpoint has no suffix and the second uses `2`. A feature spanning the origin of a 1,000-base circle can be recorded in pieces 900–1,000 and 1–100, never as a reversed interval. See [instances](multi-sequence-layout.md), [grids](grid-guide.md) and [track scales](scale-scope.md).
 
 For either link shape, use `row_id` and `row_id2` to select Grid rows, `instance_id` and `instance_id2` for repeated displays, or `panel_path` and `panel_path2` for Fusion panels. Within a Fusion panel, `facet` and `facet2` accept named lists of facet values. These selectors address a display, not a new source.
 

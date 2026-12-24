@@ -407,23 +407,6 @@ ggchord_residue_key_guide <- function(guide, breaks) {
   })
 }
 
-# Display rows are separate from source/alignment coordinates.
-ggchord_residue_wrap <- function(x, y, width, origin = NULL, last = max(x), row_levels = NULL) {
-  if (!is.numeric(x) || anyNA(x) || any(!is.finite(x)) ||
-      any(x < 1 | x != floor(x) | x > 2^53 - 1) || length(y) != length(x) || anyNA(y))
-    ggchord_stop("coord_grid(): wrapping requires integer columns and sequence rows")
-  if (!length(x)) return(list(column = numeric(), row = factor(character(), levels = row_levels)))
-  origin <- origin %||% min(x)
-  block <- floor((x - origin) / width)
-  start <- origin + block * width
-  label <- paste0(y, " [", start, "-", pmin(start + width - 1, last), "]")
-  if (is.null(row_levels)) {
-    order <- order(block, match(y, unique(y)))
-    row_levels <- rev(unique(label[order]))
-  }
-  list(column = x - start + 1, row = factor(label, levels = row_levels))
-}
-
 GeomResidue <- ggproto("GeomResidue", ggplot2::Geom,
   required_aes = c("x", "y", "label"),
   default_aes = ggplot2::aes(colour = "black", fill = "grey95", alpha = 1,

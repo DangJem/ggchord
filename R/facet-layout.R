@@ -18,22 +18,6 @@ ggchord_facet_vars <- function(plot) {
   names(vars)
 }
 
-# Panel numbers come from the whole plot, including observations that a
-# layer's layout later excludes. A selected track still indexes its full input.
-ggchord_facet_frames <- function(plot) {
-  lapply(plot$layers, function(layer) {
-    type <- layer$ggchord_params$type
-    if (is.null(type)) return(layer$layer_data(plot$data))
-    if (identical(type, "track") && !is.null(layer$ggchord_params$track_sources))
-      return(layer$ggchord_params$track_sources)
-    fallback <- ggchord_layer_fallback(layer, plot$ggchord$data)
-    if (!is.null(layer$ggchord_params$native_geom)) {
-      return(ggchord_layer_source(layer, fallback))
-    }
-    ggchord_resolve_layer_input(layer, fallback)
-  })
-}
-
 ggchord_facet_panels <- function(plot, sources) {
   frames <- Filter(is.data.frame, c(list(plot$ggchord$facet_reference %||%
     plot$ggchord$data$seq_data), sources))

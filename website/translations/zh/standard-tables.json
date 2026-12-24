@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c532e1ea70c99464d3ddfcd38d0183a605a9b592b1d448ba8836aa933237c0a4",
+  "source_sha256": "63bb8b97d20058b3387c482d757a3c4fd8c1ddcf48530c5861115f6584964ff2",
   "blocks": {
     "0": {
       "source_sha256": "608419fcde726b114bb5cbe6f2dc39afabcd987056ae898bb9ee6bb55aa34380",
@@ -107,9 +107,9 @@
       "translation": "## 区分三类身份 {#identity}\n"
     },
     "22": {
-      "source_sha256": "638f1802d83a8098ef5218bc840be9b2d959f27cd178dfac4d32b9316939f0e2",
+      "source_sha256": "751338db0e8ddd7a01dcf62406d44f24bbd7a1ca7729a11953adbefaa29d07e0",
       "status": "reviewed",
-      "translation": "A–B–A 视图只有两条参考，使用三个 `instance_id`。同一来源可对应多条比对行，必要时通过 `row_id` 和 `row_id2` 选择。第一端没有后缀，第二端添加 `2`。在全长 1,000 的环状序列上，跨原点特征可分成 900–1,000 和 1–100 两段，不能写成反序区间。另见[重复实例](instances.md)、[网格](grid-guide.md)和[轨道标度](scale-scope.md)。\n"
+      "translation": "A–B–A 视图只有两条参考，使用三个 `instance_id`。同一来源可对应多条比对行，必要时通过 `row_id` 和 `row_id2` 选择。第一端没有后缀，第二端添加 `2`。在全长 1,000 的环状序列上，跨原点特征可分成 900–1,000 和 1–100 两段，不能写成反序区间。另见[重复实例](multi-sequence-layout.md)、[网格](grid-guide.md)和[轨道标度](scale-scope.md)。\n"
     },
     "23": {
       "source_sha256": "a9e7f0cb05df09cca631b8b1dbdee5229546a67046675d4a0f1df12d688f1af5",

@@ -86,10 +86,34 @@ ggchord_is_data_collection <- function(x) {
   inherits(x, "ggchord_data") || inherits(x, "ggchord_import")
 }
 
+ggchord_compact_report_inputs <- function(inputs) {
+  if (!is.list(inputs) || is.data.frame(inputs)) return(inputs)
+  if (any(c("operation", "section_status") %in% names(inputs))) {
+    out <- list(
+      operation = inputs$operation,
+      inputs = ggchord_compact_report_inputs(inputs$inputs),
+      issues = inputs$issues,
+      section_status = inputs$section_status
+    )
+    if (is.data.frame(inputs$lineage)) {
+      out$lineage_rows <- nrow(inputs$lineage)
+    } else if (is.atomic(inputs$lineage) && length(inputs$lineage) <= 64L) {
+      out$lineage <- inputs$lineage
+    }
+    if (is.list(inputs$metadata)) {
+      meta <- inputs$metadata[setdiff(names(inputs$metadata), c("evidence", "segments"))]
+      if (length(meta)) out$metadata <- meta
+    }
+    return(out)
+  }
+  inputs
+}
+
 ggchord_attach_data_report <- function(x, operation, inputs = NULL, lineage = NULL,
                                        issues = NULL, changes = NULL, metadata = NULL) {
   x <- ggchord_record_table(x, operation)
-  attr(x, "ggchord_data_report") <- list(operation = operation, inputs = inputs,
+  attr(x, "ggchord_data_report") <- list(operation = operation,
+    inputs = ggchord_compact_report_inputs(inputs),
     lineage = lineage, issues = issues, changes = changes, metadata = metadata)
   x
 }

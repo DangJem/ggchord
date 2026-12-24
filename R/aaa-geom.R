@@ -1,44 +1,5 @@
 # Shared geom helper loaded before the public layer files.
 
-#' Clone a geom and expose selected standard aesthetics under role names
-#' @noRd
-rename_geom_aes <- function(geom = ggplot2::GeomPolygon, renames) {
-  new_geom <- ggproto(
-    paste0("GeomChord", sub("^Geom", "", class(geom)[1])), geom
-  )
-
-  aes_names <- names(new_geom$default_aes)
-  for (old in names(renames)) {
-    aes_names[aes_names == old] <- renames[[old]]
-  }
-  names(new_geom$default_aes) <- aes_names
-  new_geom$optional_aes <- union(geom$optional_aes, names(renames))
-
-  old_handle_na <- geom$handle_na
-  new_geom$handle_na <- function(self, data, params) {
-    for (old in names(renames)) {
-      role <- renames[[old]]
-      if (role %in% names(data)) {
-        if (!old %in% names(data)) data[[old]] <- data[[role]]
-        data[[role]] <- NULL
-      }
-    }
-    old_handle_na(data, params)
-  }
-  old_draw_key <- geom$draw_key
-  new_geom$draw_key <- function(data, params, size) {
-    for (old in names(renames)) {
-      role <- renames[[old]]
-      if (role %in% names(data)) {
-        if (!old %in% names(data)) data[[old]] <- data[[role]]
-        data[[role]] <- NULL
-      }
-    }
-    old_draw_key(data, params, size)
-  }
-  new_geom
-}
-
 #' Apply component-specific fixed aesthetics before delegating to ggplot2
 #' @noRd
 ggchord_component_style <- function(data, params, aesthetics) {

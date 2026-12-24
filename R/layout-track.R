@@ -130,41 +130,6 @@ ggchord_empty_track_geometry <- function() data.frame(x = numeric(), y = numeric
   group = integer(), source_row = integer(), seq_id = character(), track_id = character(),
   label = character(), .component = character(), stringsAsFactors = FALSE)
 
-ggchord_track_annotation_range <- function(registry, seq, layout) {
-  points <- list()
-  registry[[".automatic-axis"]] <- list(lines = layout$axis_lines, ticks = layout$axis_ticks)
-  for (owner in registry) for (data in owner) {
-    if (!is.data.frame(data) || !nrow(data) || !"seq_id" %in% names(data)) next
-    data <- data[!is.na(data$seq_id) & as.character(data$seq_id) == seq, , drop = FALSE]
-    if (!nrow(data)) next
-    for (pair in list(c("x", "y"), c("x0", "y0"), c("x1", "y1")))
-      if (all(pair %in% names(data))) points[[length(points) + 1L]] <- as.matrix(data[pair])
-    if ("label" %in% names(data)) {
-      text <- data[!is.na(data$label) & nzchar(as.character(data$label)), , drop = FALSE]
-      if (nrow(text)) {
-        text$text <- as.character(text$label)
-        text$text_x <- text$text_x %||% text$x %||% text$label_x
-        text$text_y <- text$text_y %||% text$y %||% text$label_y
-        text$text_angle <- text$text_angle %||% text$label_angle %||% 0
-        if (length(text$text_x) && length(text$text_y)) {
-          text$size <- text$size %||% 2.5
-          boxes <- ggchord_text_boxes(text, units_per_inch = layout$text_units_per_inch)
-          points[[length(points) + 1L]] <- rbind(cbind(boxes$xmin, boxes$ymin),
-            cbind(boxes$xmax, boxes$ymin), cbind(boxes$xmax, boxes$ymax), cbind(boxes$xmin, boxes$ymax))
-        }
-      }
-    }
-  }
-  if (!length(points)) return(c(0, 0))
-  xy <- do.call(rbind, points); xy <- xy[is.finite(xy[, 1]) & is.finite(xy[, 2]), , drop = FALSE]
-  frame <- ggchord_track_frame(seq(0, layout$sequence_reference$lens[[seq]], length.out = 129L), seq, layout)
-  if (!nrow(xy)) return(c(0, 0))
-  nearest <- vapply(seq_len(nrow(xy)), function(i) which.min(rowSums((frame$base -
-    matrix(xy[i, ], nrow(frame$base), 2L, byrow = TRUE))^2)), integer(1))
-  offsets <- rowSums((xy - frame$base[nearest, , drop = FALSE]) * frame$normal[nearest, , drop = FALSE])
-  range(c(0, offsets))
-}
-
 ggchord_track_polygons_overlap <- function(a, b) {
   a <- a[c("x", "y")]
   b <- b[c("x", "y")]

@@ -23,13 +23,6 @@ ggchord_feature_classes <- function(type) {
   out
 }
 
-ggchord_feature_width_factor <- function(shape) {
-  # Shape changes topology, not radial emphasis. Every feature type occupies
-  # the same band width so promoters, primers and markers remain legible beside
-  # long arrows and do not imply a weaker semantic hierarchy.
-  rep(1, length(shape))
-}
-
 ggchord_block_arrow_shapes <- c("arrow_block", "arrow_flush")
 ggchord_circular_arrow_head_ratio <- 1.6
 

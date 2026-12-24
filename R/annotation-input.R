@@ -81,14 +81,3 @@ ggchord_annotation_source_maps <- function(layout) {
   ggchord_rbind_fill(source_maps) %||% data.frame()
 }
 
-ggchord_annotation_duplicate_sources <- function(sources) {
-  if (!nrow(sources)) return(data.frame())
-  rows <- sources[sources$component == "gene_poly" & sources$source_scope == "constructor", , drop = FALSE]
-  parts <- lapply(split(rows, rows$source_id), function(x) {
-    ids <- unique(x$layer_id)
-    if (length(ids) < 2L) return(NULL)
-    data.frame(source_id = x$source_id[1L], n_geometry_layers = length(ids),
-      layer_ids = paste(ids, collapse = ","), reason = "same_constructor_annotation_in_multiple_geometry_layers")
-  })
-  ggchord_rbind_fill(parts) %||% data.frame()
-}

@@ -457,6 +457,8 @@ ggchord_filter_restriction_profile<-function(sites,set=c("all","unique","unique_
     attrs<-attributes(sites);out<-ggchord_rbind_fill(filtered);rownames(out)<-NULL
     for(nm in setdiff(names(attrs),c("names","row.names","class")))
       attr(out,nm)<-attrs[[nm]]
+    if(!is.null(attr(out,"ggchord_evidence",exact=TRUE)))
+      attr(out,"ggchord_evidence")<-ggchord_evidence_rows(out,strict=FALSE)
     return(out)
   }
   key<-paste(sites$seq_id,sites$enzyme,sep="\r")
@@ -511,5 +513,8 @@ ggchord_filter_restriction_profile<-function(sites,set=c("all","unique","unique_
     }
   }
   attrs<-attributes(sites);out<-sites[keep,,drop=FALSE];rownames(out)<-NULL
-  for(nm in setdiff(names(attrs),c("names","row.names","class")))attr(out,nm)<-attrs[[nm]];out
+  for(nm in setdiff(names(attrs),c("names","row.names","class")))attr(out,nm)<-attrs[[nm]]
+  if(!is.null(attr(out,"ggchord_evidence",exact=TRUE)))
+    attr(out,"ggchord_evidence")<-ggchord_evidence_rows(out,strict=FALSE)
+  out
 }

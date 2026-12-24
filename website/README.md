@@ -1,7 +1,5 @@
 # Maintaining the ggchord documentation
 
-[English](README.md) · [现代汉语](README-Hans.md)
-
 The website documents the public API in this checkout. Check the package version and documentation channel when comparing a local build with the deployed site. [Package metadata](../DESCRIPTION) · [Documentation channel](version.json)
 
 ## Update an article or a navigation label
@@ -74,10 +72,11 @@ Design the website for desktop computers. On article and reference pages, the ch
 
 ### Build the affected parts during routine maintenance
 
-Start with `python3 tools/check-documentation.py --source-only` from the repository root. It includes the bilingual source and translation check. Scope the local build to the changed inputs and the outputs that depend on them.
+Start with `python3 tools/check-documentation.py --source-only` from the repository root. It includes the bilingual source and translation check. Scope the local build to the changed inputs and the outputs that depend on them. **Avoid full-site rebuilds whenever possible:** a full build still replays many R examples and pkgdown HTML batches, so limit rebuilds to affected pages, figures, or static assets unless shared runtime changes require a full pass.
 
 - **Prose or captions.** Regenerate the affected English and Han pages and their search records. Reuse verified figures and example outputs when their code, data and rendering dependencies are unchanged.
-- **Example code or data.** Replay the affected examples and regenerate the pages that display their results, including any related figures, downloads and search records. To render selected handbook examples, pass their IDs after the output directory to [`tools/website/draw-handbook.R`](../tools/website/draw-handbook.R).
+- **Example code or data.** Replay only the affected examples and regenerate the pages that display their results, including any related figures, downloads and search records. To render selected handbook examples, pass their IDs after the output directory to [`tools/website/draw-handbook.R`](../tools/website/draw-handbook.R).
+- **Styles or static assets.** Copy updated assets (such as `site.css` or `site.js`) and refresh asset-version tags with `tools/finalize-website.R --refresh-existing` rather than rerendering articles or replaying examples.
 - **New, removed, moved or renamed pages.** Update affected pages, shared navigation, chapter numbers, search records, incoming links and redirects. Refresh shared navigation wherever it is embedded. This can change HTML across the site while still reusing unrelated example outputs.
 
 For page-level rendering, pass a prepared bilingual page payload with `--payload` to [`tools/render-website.R`](../tools/render-website.R) and [`tools/finalize-website.R`](../tools/finalize-website.R). Render into a staging directory and give the finalizer the verified local baseline with `--navigation-site`. Verify the affected HTML, navigation, search, redirects and example assets before updating the local preview at `.site/`. If verification fails, retain the last verified preview.
@@ -97,7 +96,7 @@ To serve `.site/` for local reading, run `python3 -m http.server 8765 --director
 
 Build staging, reusable render intermediates, diagnostics and temporary worker files use the [local development cache](../tools/LOCAL-STORAGE.md#开发缓存). On macOS it defaults to `~/Library/Caches/ggchord/`. Run `python3 tools/local_paths.py` to display the cache location. An absolute `GGCHORD_CACHE_DIR` can select another local directory outside the checkout. Keep that setting consistent when building and running `tools/site_cache.py --verify-and-publish`.
 
-Both editions use the same images for the four groups of homepage previews. The case scripts under `website/examples/` supply the linked full figures. The homepage previews use the same cases and are regenerated with `Rscript tools/render-site-flagships.R`. For changes to a figure in the website, package README or offline tutorial, keep a record of the input data, filtering rules, plotting code and image source. [Artwork, third-party assets and licenses](ASSET-SOURCES.md)
+Both editions use the same images for the homepage previews. The case scripts under `website/examples/` supply the linked full figures, and homepage previews are regenerated with `Rscript tools/website/render-handbook-art.R`. For changes to a figure in the website, package README or offline tutorial, keep a record of the input data, filtering rules, plotting code and image source. [Artwork, third-party assets and licenses](ASSET-SOURCES.md)
 
 ## CI and deployment
 

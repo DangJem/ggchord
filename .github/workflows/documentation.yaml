@@ -5,7 +5,6 @@ on:
     paths:
       - 'website/**'
       - 'tools/**'
-      - '!tools/long-term-audit/**'
       - 'data-raw/**'
       - 'examples/**'
       - 'inst/**'
@@ -24,7 +23,6 @@ on:
     paths:
       - 'website/**'
       - 'tools/**'
-      - '!tools/long-term-audit/**'
       - 'data-raw/**'
       - 'examples/**'
       - 'inst/**'

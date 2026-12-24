@@ -230,10 +230,6 @@ ggchord_parse_feature_shape <- function(value) {
   result
 }
 
-ggchord_shape_body_styles <- function(data, specifications, explicit) {
-  ggchord_shape_part_styles(data, specifications, "body", explicit)
-}
-
 ggchord_shape_part_styles <- function(data, specifications, part, explicit) {
   if (!length(specifications)) return(data)
   values <- unique(specifications[which(startsWith(specifications, "ggchord:"))])

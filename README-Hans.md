@@ -39,7 +39,7 @@
 
 <table>
   <tr>
-    <td width="50%"><strong>Radial · 径向辐条上的共线性</strong><br><a href="man/figures/readme/flagradial.png"><img src="man/figures/readme/flagradial.png" alt="从四基因组弦图派生的 Radial 旗舰" width="460"></a><br>每根辐条承载一条参考序列。沿连带从一根辐条读到另一根，可以找到对应的区间。</td>
+    <td width="50%"><strong>辐条图 · 沿放射轴的共线性</strong><br><a href="man/figures/readme/flagradial.png"><img src="man/figures/readme/flagradial.png" alt="从四基因组弦图派生的辐条图旗舰" width="460"></a><br>每根辐条承载一条参考序列。沿连带从一根辐条读到另一根，可以找到对应的区间。</td>
     <td width="50%"><strong>Sankey · 镜像双列中的来源区间</strong><br><a href="man/figures/readme/flagsankey.png"><img src="man/figures/readme/flagsankey.png" alt="从四基因组共线性图派生的 Sankey 旗舰" width="460"></a><br>每条参考在查询列和目标列各出现一次。连带的颜色表示比对中相同字母的百分比。</td>
   </tr>
 </table>
@@ -63,7 +63,7 @@ pETDuet-1 圆图沿同一条参考绘制基因、引物箭头与酶切位点标�
 
 <a href="man/figures/readme/flagfusion.png"><img src="man/figures/readme/flagfusion.png" alt="六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基" width="460"></a>
 
-先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。
+先比较弦图（A）、横向桑基图（B）和辐条图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。
 
 [输入文件](examples/) · [绘图源码](tools/make-readme-plots.R) · [数据制备](data-raw/) · [数据来源与归属](website/ASSET-SOURCES.md)
 

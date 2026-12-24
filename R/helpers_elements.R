@@ -88,45 +88,6 @@ breakPointsFunc <- function(max_value, n = 5, tol = 0.5, available_mm = NULL) {
 }
 
 
-#' Key glyph for sequence legends
-#'
-#' Draws the path symbol only when the key data contains colour; otherwise returns a blank (prevents ggplot2 4.x
-#' from mixing unrelated layers into other legends with default grey/black symbols).
-#' @keywords internal
-#' @noRd
-key_glyph_seq <- function(data, params, size) {
-  data$colour <- data$colour %||% data$seq_colour
-  if (is.null(data$colour)) return(ggplot2::zeroGrob())
-  col <- ggplot2::alpha(data$colour, data$alpha %||% 1)
-  lwd <- (data$linewidth %||% data$size %||% 0.8) * ggplot2::.pt
-  grobTree(
-    segmentsGrob(
-      x0 = unit(0.12, "npc"), x1 = unit(0.74, "npc"),
-      y0 = unit(0.5, "npc"), y1 = unit(0.5, "npc"),
-      gp = gpar(col = col, lwd = lwd, lineend = "round")
-    ),
-    polygonGrob(
-      x = unit(c(0.70, 0.90, 0.70), "npc"),
-      y = unit(c(0.34, 0.5, 0.66), "npc"),
-      gp = gpar(fill = col, col = col)
-    )
-  )
-}
-
-#' Key glyph for ribbon legends
-#'
-#' Draws the polygon symbol only when the key data contains fill; otherwise returns a blank.
-#' @keywords internal
-#' @noRd
-key_glyph_ribbon <- function(data, params, size) {
-  data$fill <- data$fill %||% data$ribbon_fill
-  data$colour <- data$colour %||% data$ribbon_colour
-  data$alpha <- data$alpha %||% data$ribbon_alpha
-  data$linetype <- data$linetype %||% data$ribbon_linetype
-  if (is.null(data$fill)) return(ggplot2::zeroGrob())
-  ggplot2::draw_key_polygon(data, params, size)
-}
-
 #' Key glyph for generic genomic features
 #' @keywords internal
 #' @noRd

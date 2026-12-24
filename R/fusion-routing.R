@@ -140,49 +140,6 @@ ggchord_route_shortest <- function(start, end, boxes, canvas, clearance = .6, ba
   nodes[route, , drop = FALSE]
 }
 
-ggchord_route_ribbon <- function(q, s, direct, obstacles, canvas, route, width, corridor = NULL, tip = "none") {
-  visible <- function(path) ggchord_ribbon_visible_polygon(path, nrow(q), nrow(s), tip)
-  hits <- ggchord_route_polygon_hits(visible(direct), obstacles)
-  outside <- any(direct[, 1] < 0 | direct[, 1] > canvas[1] | direct[, 2] < 0 | direct[, 2] > canvas[2])
-  if (route == 'direct' || (route == 'avoid' && !any(hits) && !outside)) return(list(path = direct,
-    status = if (outside) 'direct_outside_canvas' else if (any(hits)) 'direct_collision' else 'direct_clear',
-    collisions = sum(hits)))
-  a <- as.matrix(q[c('x', 'y')]); b <- as.matrix(s[c('x', 'y')])
-  qc <- colMeans(a); sc <- colMeans(b)
-  normals <- attr(direct, 'endpoint_normals')
-  lead <- max(1, width)
-  start <- qc + normals['q', ]*lead*2; end <- sc + normals['s', ]*lead*2
-  if (sum((start-end)^2) < 1e-12)
-    ggchord_stop('Fusion: no distinct routing gates at these endpoint fronts')
-  for (padding in c(.6, 1.2, 2.4)) {
-    line <- corridor %||% ggchord_route_shortest(start, end, obstacles, canvas, clearance = width/2 + padding)
-    if (is.null(line)) next
-    if (nrow(line) == 2L) {
-      # A clear centreline can still have a wide colliding direct ribbon.
-      line <- rbind(start, start + (end-start)*.15, start + (end-start)*.85, end)
-    }
-    delta <- line[-1L, , drop = FALSE] - line[-nrow(line), , drop = FALSE]
-    normal <- cbind(-delta[, 2], delta[, 1])/sqrt(rowSums(delta^2))
-    midnormal <- rbind(normal[1L, ], (normal[-nrow(normal), , drop = FALSE] +
-      normal[-1L, , drop = FALSE])/2, normal[nrow(normal), ])
-    midnormal <- midnormal/pmax(sqrt(rowSums(midnormal^2)), .2)
-    if (sum(midnormal[1L, ]*(a[nrow(a), ]-a[1L, ])) < 0) midnormal <- -midnormal
-    edge1 <- line - midnormal*width/2; edge2 <- line + midnormal*width/2
-    # Short endpoint departures retain the original physical front normals.
-    edge1 <- rbind(a[1L, ], a[1L, ]+normals['q', ]*lead, edge1,
-      b[1L, ]+normals['s', ]*lead, b[1L, ])
-    edge2 <- rbind(a[nrow(a), ], a[nrow(a), ]+normals['q', ]*lead, edge2,
-      b[nrow(b), ]+normals['s', ]*lead, b[nrow(b), ])
-    path <- rbind(a, edge2, b[nrow(b):1L, , drop = FALSE], edge1[nrow(edge1):1L, , drop = FALSE])
-    if (any(path[, 1] < 0 | path[, 1] > canvas[1] | path[, 2] < 0 | path[, 2] > canvas[2])) next
-    if (any(ggchord_route_polygon_hits(visible(path), obstacles))) next
-    attr(path, 'endpoint_normals') <- attr(direct, 'endpoint_normals')
-    return(list(path = path, status = if (route == 'bundle') 'bundled_clear' else 'routed_clear',
-      collisions = 0L, corridor = line))
-  }
-  ggchord_stop('Fusion: no collision-free ribbon corridor preserves the complete interval fronts; move/enlarge panels, reduce the interval, or use route = "direct" and inspect diagnostics')
-}
-
 # Device metrics of final native layer text. Rectangles conservatively enclose
 # rotated glyphs; arc strings receive a larger envelope, not an exact-glyph claim.
 ggchord_fusion_text_obstacles <- function(panel, id) {
@@ -289,52 +246,3 @@ ggchord_fusion_guide_obstacles <- function(table, id, origin) {
     boxes$xmax - boxes$xmin > 1e-7 & boxes$ymax - boxes$ymin > 1e-7, , drop = FALSE]
 }
 
-# Recheck final assembled physical envelopes, including ancestor decoration.
-ggchord_fusion_recheck_routes <- function(export, obstacles) {
-  # A parent can add overlapping leaves after a child was measured. Recheck
-  # child geometry in the complete enclosing canvas rather than exporting a
-  # stale clear claim. Exact routes fail explicitly if the parent blocks them.
-  for (i in seq_len(nrow(export$connections))) {
-    connection <- export$connections[i, , drop = FALSE]
-    if (!isTRUE(connection$retained)) next
-    path <- export$paths[export$paths$layer_id == connection$layer_id &
-      export$paths$source_row == connection$source_row, c("x", "y"), drop = FALSE]
-    relevant <- ggchord_route_inflate(ggchord_route_obstacles(obstacles, c(connection$qpanel, connection$spanel)), connection$route_stroke_mm)
-    qn <- sum(export$fronts$layer_id == connection$layer_id & export$fronts$source_row == connection$source_row & export$fronts$endpoint == "q")
-    sn <- sum(export$fronts$layer_id == connection$layer_id & export$fronts$source_row == connection$source_row & export$fronts$endpoint == "s")
-    polygon <- ggchord_ribbon_visible_polygon(as.matrix(path), qn, sn, connection$tip)
-    collisions <- sum(ggchord_route_polygon_hits(polygon, relevant))
-    if (collisions && connection$route %in% c("avoid", "bundle"))
-      ggchord_stop("Fusion: enclosing layout obstructs a measured route in ", connection$layer_id,
-        "; move the overlapping parent panels or use route = 'direct' with explicit diagnostics")
-    export$connections$obstacle_collisions[i] <- collisions
-    if (collisions) export$connections$route_status[i] <- "direct_collision"
-  }
-  for (i in seq_len(nrow(export$leaders))) {
-    leader <- export$leaders[i, , drop = FALSE]
-    selected <- export$focus_regions$composition_id == leader$composition_id &
-      export$focus_regions$region_row == leader$region_row & export$focus_regions$region_piece == leader$region_piece
-    region <- export$focus_regions[selected, , drop = FALSE]
-    selected <- export$leader_paths$composition_id == leader$composition_id &
-      export$leader_paths$region_row == leader$region_row & export$leader_paths$region_piece == leader$region_piece &
-      export$leader_paths$boundary == leader$boundary
-    line <- as.matrix(export$leader_paths[selected, c("x", "y"), drop = FALSE])
-    relevant <- ggchord_route_inflate(ggchord_route_obstacles(obstacles, c(region$source_panel, region$detail_panel)), region$leader_linewidth/2)
-    hits <- rep(FALSE, nrow(relevant))
-    for (j in seq_len(nrow(line)-1L)) hits <- hits | ggchord_route_segment_hits(line[j, ], line[j+1L, ], relevant)
-    if (any(hits) && leader$route == "avoid")
-      ggchord_stop("Fusion: enclosing layout obstructs a focus leader; move the overlapping panels or inspect route = 'direct'")
-    export$leaders$obstacle_collisions[i] <- sum(hits)
-    if (any(hits)) export$leaders$route_status[i] <- "direct_collision"
-  }
-  for (i in seq_len(nrow(export$focus_regions))) {
-    region <- export$focus_regions[i, , drop = FALSE]
-    group <- if (identical(region$connector,"envelope")) region$leader_group else region$region_row
-    selected <- export$leaders$composition_id == region$composition_id &
-      export$leaders$region_row == group &
-      (export$leaders$region_piece == region$region_piece | region$connector == "envelope")
-    states <- export$leaders$route_status[selected]
-    export$focus_regions$collision_status[i] <- if (length(states)) paste(unique(states), collapse = ";") else "no_leaders"
-  }
-  export
-}

@@ -213,24 +213,6 @@ ggchord_uses_inherited_line_xy <- function(layer, mapping) {
   any(!intersect(c("x", "y"), names(mapping)) %in% names(local))
 }
 
-ggchord_native_track_line <- function(layer) {
-  # The role-based line already holds the render's data callback, scoped
-  # colour names and any legend key. Reuse that configuration for source x/y.
-  keys <- layer$geom_params$track_keys
-  public <- function(aesthetics) {
-    for (role in names(keys)) names(aesthetics)[names(aesthetics) == keys[[role]]] <- role
-    aesthetics
-  }
-  p <- layer$ggchord_params
-  result <- do.call(geom_track, c(list(mapping = public(layer$ggchord_input_mapping),
-    data = layer$ggchord_input_data, geom = "line", track = p$track_id, id = p$id,
-    measure = p$measure, bounds = p$bounds, layout = layer$layout, show.legend = layer$show.legend,
-    na.rm = layer$geom_params$na.rm), public(layer$aes_params)))
-  result$name <- layer$name
-  if (exists("draw_key", layer$geom, inherits = FALSE))
-    result$geom$draw_key <- layer$geom$draw_key
-  result
-}
 ggchord_track_layer <- function(kind, mapping, data, track, fill, colour,
     alpha, linewidth, linetype, bounds, baseline, closed, show.legend, inherit.aes, fixed, dots, id = auto_id()) {
   if (!is.null(track)) track <- ggchord_track_id(track)

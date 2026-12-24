@@ -274,11 +274,6 @@ GeomChordLinkLine <- ggproto("GeomChordLinkLine", ggplot2::GeomPath,
     ggplot2::draw_key_path(data, params, size)
   })
 
-ggchord_check_branch_fraction <- function(x) {
-  if (!is.numeric(x) || length(x) != 1L || !is.finite(x) || x <= 0 || x > 0.5)
-    ggchord_stop("link_branch_fraction must be in (0, 0.5]")
-}
-
 ggchord_rotate_points <- function(x, degrees) {
   a <- degrees * pi / 180
   cbind(x[, 1] * cos(a) - x[, 2] * sin(a), x[, 1] * sin(a) + x[, 2] * cos(a))

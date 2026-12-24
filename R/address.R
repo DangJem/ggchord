@@ -60,21 +60,6 @@ ggchord_address <- function(data, reference, location_type = NULL, second = FALS
   result
 }
 
-ggchord_window_address <- function(address, from, to, orientation = 1) {
-  if (!inherits(address, "ggchord_address") || any(!orientation %in% c(-1, 1)) ||
-      any(!is.finite(from) | !is.finite(to) | from < 1 | from > to))
-    ggchord_stop("Invalid source window or previously transformed address")
-  left <- pmax(from - 1, address$left)
-  right <- pmin(to, address$right)
-  hidden <- !is.na(left) & left > right
-  clipped <- !is.na(left) & (left != address$left | right != address$right)
-  left[hidden] <- right[hidden] <- NA_real_
-  direction <- rep_len(orientation, nrow(address))
-  data.frame(start = ifelse(direction == 1, left - from + 1, to - left),
-    end = ifelse(direction == 1, right - from + 1, to - right),
-    status = ifelse(hidden, "filtered", ifelse(clipped, "clipped", address$status)))
-}
-
 # Each row keeps its original event identity. A long event can have one row
 # per side, and wide events retain order even when the second edge is lower.
 ggchord_event_addresses <- function(data, mapping, reference, params) {

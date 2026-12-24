@@ -410,50 +410,6 @@ ggchord_match_common_dna <- function(target, seq_id, feature, segments,
   out
 }
 
-ggchord_match_common_dna_near_exact <- function(target, seq_id, feature,
-                                                 metadata) {
-  reference <- toupper(gsub("[[:space:]]", "",
-    as.character(feature$reference_dna_feature_5to3)))
-  if (length(reference) != 1L || is.na(reference) ||
-      nchar(reference) < 100L || nchar(reference) > min(1500L, nchar(target)) ||
-      !grepl("^[ACGTRYSWKMBDHVN]+$", reference)) return(list())
-  patterns <- list("+" = reference,
-    "-" = ggchord_reverse_complement(reference))
-  out <- list()
-  for (observed in names(patterns)) {
-    pattern <- patterns[[observed]]
-    seed_starts <- unique(round(seq(1L, nchar(pattern) - 19L,
-      length.out = min(12L, max(1L, floor(nchar(pattern) / 20L))))))
-    if (!any(vapply(seed_starts, function(i) {
-      grepl(substr(pattern, i, i + 19L), target, fixed = TRUE)
-    }, logical(1)))) next
-    distance <- utils::adist(pattern, target,
-      partial = TRUE, counts = TRUE, fixed = TRUE)
-    counts <- attr(distance, "counts")
-    offsets <- attr(distance, "offsets")
-    substitutions <- counts[1L, 1L, "sub"]
-    if (counts[1L, 1L, "ins"] != 0L || counts[1L, 1L, "del"] != 0L ||
-        substitutions > max(1L, floor(nchar(reference) * .01))) next
-    start <- offsets[1L, 1L, "first"]
-    end <- offsets[1L, 1L, "last"]
-    segments <- data.frame(
-      segment_index = 1L, segment_type = "standard", start = start, end = end,
-      length_bp = end - start + 1L, translated = FALSE,
-      segment_name = NA_character_,
-      color = if ("segment_colors" %in% names(feature)) {
-        strsplit(as.character(feature$segment_colors)[1L], ",", fixed = TRUE)[[1L]][1L]
-      } else NA_character_,
-      stringsAsFactors = FALSE
-    )
-    out[[length(out) + 1L]] <- ggchord_common_candidate(
-      seq_id, feature, "dna_near_exact", start, end,
-      ggchord_common_strand(feature$directionality_label, observed), FALSE,
-      segments, 1 - substitutions / nchar(reference), 1, metadata
-    )
-  }
-  out
-}
-
 ggchord_genetic_code <- local({
   bases <- strsplit(c(
     "TTT F TTC F TTA L TTG L TCT S TCC S TCA S TCG S TAT Y TAC Y TAA * TAG *",
