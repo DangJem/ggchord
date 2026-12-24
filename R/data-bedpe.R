@@ -96,5 +96,5 @@ read_bedpe <- function(file, seq_unit = "bp", keep_source_file = FALSE) {
   out$seq_unit <- rep(seq_unit, nrow(out))
   placed <- out$mapped & out$mapped2
   attr(out, "ggchord_import")$unplaced <- out[!placed, , drop = FALSE]
-  out[placed, , drop = FALSE]
+  ggchord_mark_table(out[placed, , drop = FALSE], "interval_link")
 }

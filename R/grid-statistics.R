@@ -31,7 +31,7 @@ as_ggchord_grid <- function(sequences, alphabet = "DNA") {
   cells <- cells[c("seq_id", "row_id", "column", "pos", "letter", "alphabet", "is_gap")]
   attr(cells, "ggchord_conversion") <- list(format = "unaligned characters",
     alphabet = alphabet, coordinates = "one-based local columns and one-based source positions")
-  cells
+  ggchord_mark_table(cells, "grid")
 }
 
 # The first K symbols of the validated alphabets are the standard residues.

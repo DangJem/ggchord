@@ -55,9 +55,7 @@ ggchord() +
 ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_collinear()
 
 aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-ggchord(alignment_cells(aln),
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet, alignment_id = alignment_id)) +
+ggchord(aln) +
   geom_grid() + coord_grid()
 }
 \seealso{

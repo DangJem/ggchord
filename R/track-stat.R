@@ -135,6 +135,7 @@ ggchord_compute_track_input <- function(layer, plot, raw, sequences, coverage, g
     for (key in setdiff(names(inherited), c(names(mapping), fixed)))
       mapping[[key]] <- inherited[[key]]
   }
+  mapping <- ggchord_apply_canonical_mapping(mapping, raw, "track_numeric", p)
   for (key in intersect(c("seq_id", "group"), names(mapping))) {
     if (ggchord_has_stage(mapping[[key]]))
       ggchord_stop("geom_track(): ", key, " must be available before the source statistic")

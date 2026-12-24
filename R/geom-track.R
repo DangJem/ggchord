@@ -368,6 +368,7 @@ ggchord_prepare_track_layers <- function(plot, sequences = ggchord_sequence_refe
       if (!name %in% names(mapping)) mapping[[name]] <- inherited[[name]]
     for (name in intersect(names(layer$aes_params), names(mapping))) mapping[[name]] <- NULL
     layer <- reconstruct_layer(layer, layer$data, mapping = layer$mapping)
+    mapping <- ggchord_apply_canonical_mapping(mapping, source, "track_interval", layer$ggchord_params)
     ggchord_required_mapping(mapping, ggchord_slots$geom_track_interval, caller)
     layer$ggchord_input_mapping <- ggchord_track_stage_mapping(mapping, layer$ggchord_params$track_id)
     layer$inherit.aes <- FALSE

@@ -284,6 +284,10 @@ focus_ggchord_data <- function(x, loci, expand = 0, boundary = "trim") {
       input_rows = nrow(out$alignments[[name]]), output_rows = nrow(table))
     out$alignments[[name]] <- table
   }
+  out$sequences <- ggchord_mark_table(out$sequences, "reference")
+  for (col_role in c("features", "links", "tracks", "alignments")) {
+    out[[col_role]] <- lapply(out[[col_role]], ggchord_mark_collection_table, collection_role = col_role)
+  }
   ggchord_attach_data_report(out, "focus_ggchord_data", inputs = data_report(x),
     lineage = lineage, metadata = list(windows = windows, boundary = boundary))
 }

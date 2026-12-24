@@ -357,6 +357,7 @@ ggchord_check_reference_claim <- function(reference, claim, facet_fields, subset
 ggchord_reference_roles <- c("seq_id", "length", "seq_unit", "topology", "seq_ring")
 
 ggchord_reference_claim <- function(data, mapping, caller) {
+  mapping <- ggchord_apply_canonical_mapping(mapping, data, "reference")
   ggchord_required_mapping(mapping, c("seq_id", "length"), caller)
   claim <- ggchord_map_roles(data, mapping, ggchord_reference_roles, caller)
   claim[setdiff(ggchord_reference_roles, names(mapping))] <- NULL
@@ -366,7 +367,8 @@ ggchord_reference_claim <- function(data, mapping, caller) {
 ggchord_resolve_reference <- function(plot) {
   if (isTRUE(plot$ggchord$reference_resolved)) return(plot)
   data <- if (!is_waiver(plot$data)) plot$data
-  global <- !is.null(data) && all(c("seq_id", "length") %in% names(plot$mapping))
+  global <- !is.null(data) && (all(c("seq_id", "length") %in% names(plot$mapping)) ||
+    inherits(data, "ggchord_seq_df"))
   reference <- if (global) ggchord_reference_claim(data, plot$mapping, "ggchord()")
   facet <- plot$facet$params
   fields <- names(c(facet$facets, facet$rows, facet$cols))
@@ -375,7 +377,8 @@ ggchord_resolve_reference <- function(plot) {
     if (!identical(layer$ggchord_params$type, "seq")) next
     input <- layer$ggchord_input_data
     mapping <- layer$ggchord_input_mapping %||% aes()
-    if (is.null(input) && !any(c("seq_id", "length") %in% names(mapping))) next
+    if (is.null(input) && !any(c("seq_id", "length") %in% names(mapping)) &&
+        !inherits(data, "ggchord_seq_df")) next
     if (isTRUE(layer$inherit.aes)) {
       for (key in setdiff(names(plot$mapping), names(mapping))) mapping[[key]] <- plot$mapping[[key]]
     }

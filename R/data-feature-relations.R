@@ -134,7 +134,8 @@ read_feature_relations <- function(file, format = "pairs", features = NULL,
   placed <- q$mapped & s$mapped
   a <- anchor(membership$feature_id)
   membership <- cbind(membership, a)
-  list(pairs = pair_table, membership = membership, links = list(feature_relations = links[placed, , drop = FALSE]),
+  list(pairs = pair_table, membership = membership,
+    links = list(feature_relations = ggchord_mark_table(links[placed, , drop = FALSE], "interval_link")),
     report = list(format = format, records = records, raw_files = setNames(raw, paths),
       feature_data = feature_data, unmapped_ids = missing, unplaced_pairs = links[!placed, , drop = FALSE],
       coordinates = 'user-declared ascending 1-based-inclusive feature anchors; no source length inferred',

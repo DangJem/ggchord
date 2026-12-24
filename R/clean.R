@@ -208,6 +208,10 @@ clean_ggchord_data <- function(x, unknown_id = "error", out_of_range = "error",
     }
   }
   validate_ggchord_data(out, action = "error")
+  out$sequences <- ggchord_mark_table(out$sequences, "reference")
+  for (col_role in c("features", "links", "tracks", "alignments")) {
+    out[[col_role]] <- lapply(out[[col_role]], ggchord_mark_collection_table, collection_role = col_role)
+  }
   empty <- data.frame(collection = character(), source_row = integer(), column = character(),
     before = character(), after = character(), action = character(), reason = character())
   ggchord_attach_data_report(out, "clean_ggchord_data", inputs = data_report(x),

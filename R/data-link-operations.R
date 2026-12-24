@@ -431,7 +431,7 @@ bundle_ggchord_links <- function(data, sequences, bins = 80, min_bundle = 2,
   links <- as_ggchord_link(data)
   row_weight <- if (!is.null(weight)) data[[weight]]
   grid <- ggchord_link_bins(links, sequences, bins, row_weight, groups, caller)
-  ggchord_bundle_binned_links(links, grid, min_bundle, input = data)
+  ggchord_mark_table(ggchord_bundle_binned_links(links, grid, min_bundle, input = data), "interval_link")
 }
 
 #' Select original link rows
@@ -475,6 +475,7 @@ filter_ggchord_links <- function(data, seq_ids = NULL, min_identity_pct = NULL,
     drop_self_links = drop_self_links, sort_by = sort_by)
   rows <- attr(result$data, "source_rows")
   result$data$source_members <- I(ggchord_link_source_members(data)[rows])
+  result$data <- ggchord_mark_table(result$data, "interval_link")
   ggchord_attach_data_report(result$data, "filter_ggchord_links",
     inputs = data_report(data),
     changes = result$report$removed_reasons, metadata = result$report)
@@ -570,6 +571,7 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
   selected <- which(selected)
   result <- data[selected, , drop = FALSE]
   result$source_members <- I(ggchord_link_source_members(data)[selected])
+  result <- ggchord_mark_table(result, "interval_link")
   ggchord_attach_data_report(result, "deduplicate_ggchord_links",
     inputs = data_report(data),
     changes = ggchord_rbind_fill(duplicates) %||%
@@ -681,5 +683,5 @@ merge_ggchord_links <- function(data, max_gap = 0, max_identity_diff_pct = NULL,
     identity_summary = identity_summary, input = data)
   out$qspan <- out$end - out$start + 1
   out$sspan <- out$end2 - out$start2 + 1
-  out
+  ggchord_mark_table(out, "interval_link")
 }

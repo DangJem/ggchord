@@ -14,10 +14,12 @@ ggchord_import_collection <- function(sequences, features = list(), links = list
   collections <- list(features = features, links = links, tracks = tracks, alignments = alignments)
   report <- c(list(operation = "import"), report)
   indexed <- Map(function(tables, role) {
-    lapply(names(tables), function(name) ggchord_record_table(tables[[name]],
-      paste("import", role, name, sep = "/"))) |> setNames(names(tables))
+    lapply(names(tables), function(name) {
+      tbl <- ggchord_record_table(tables[[name]], paste("import", role, name, sep = "/"))
+      ggchord_mark_collection_table(tbl, role)
+    }) |> setNames(names(tables))
   }, collections, names(collections))
-  sequences <- ggchord_record_table(sequences, "import/sequences")
+  sequences <- ggchord_mark_table(ggchord_record_table(sequences, "import/sequences"), "reference")
   structure(c(list(sequences = sequences), indexed, list(report = report)),
     class = "ggchord_import")
 }
@@ -75,6 +77,9 @@ ggchord_data <- function(sequences, features = list(), links = list(),
   x <- structure(c(list(sequences = sequences), collections), class = "ggchord_data")
   # Keep coordinates available for explicit cleaning after collection.
   validate_ggchord_data(x, action = "error", checks = c("schema", "units"))
+  for (role in names(collections)) {
+    x[[role]] <- lapply(x[[role]], ggchord_mark_collection_table, collection_role = role)
+  }
   ggchord_attach_data_report(x, "ggchord_data",
     inputs = list(sequences = data_report(sequences), tables = lapply(collections, names)),
     lineage = lapply(collections, function(tables) lapply(tables, function(table) {

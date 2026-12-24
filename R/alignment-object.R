@@ -47,7 +47,7 @@ alignment_cells <- function(alignment) {
     provenance$rows_per_file <- length(x$strings) * nchar(x$strings[[1L]])
     attr(out, "ggchord_import") <- provenance
   }
-  out
+  ggchord_mark_table(out, "grid")
 }
 
 #' @export

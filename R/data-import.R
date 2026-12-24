@@ -299,8 +299,9 @@ read_blast <- function(file, format = "auto", col_names = NULL,
     }
     ggchord_add_source_file(data, f, keep_source_file)
   })
-  ggchord_format_import(ggchord_rbind_fill(out), paths, "BLAST",
+  out_df <- ggchord_format_import(ggchord_rbind_fill(out), paths, "BLAST",
     vapply(out, nrow, integer(1)), "1-based-inclusive")
+  ggchord_mark_table(out_df, "interval_link")
 }
 
 # Internal single-file reader; the public read_gff3() wrapper resolves
@@ -458,7 +459,7 @@ read_gff3 <- function(file, feature_types = NULL,
   attr(result, "ggchord_import")$declarations <- setNames(lapply(out, attr, "source_declarations"), paths)
   if (keep_source_file)
     attr(result, "ggchord_import")$source_records <- setNames(lapply(out, attr, "source_records"), paths)
-  result
+  ggchord_mark_table(result, "feature")
 }
 
 #' Extract a GFF3 attribute value by key
@@ -577,6 +578,7 @@ read_fasta_lengths <- function(file, seq_unit, header_delim = NULL,
   res <- ggchord_rbind_fill(out)
   if (anyDuplicated(res$seq_id)) ggchord_stop("read_fasta_lengths(): duplicate reference IDs")
   if (any(res$length < 1)) ggchord_stop("read_fasta_lengths(): empty records are not complete references")
-  ggchord_format_import(res, paths, "FASTA", vapply(out, nrow, integer(1)),
+  out_df <- ggchord_format_import(res, paths, "FASTA", vapply(out, nrow, integer(1)),
     "sequence-lengths")
+  ggchord_mark_table(out_df, "reference")
 }

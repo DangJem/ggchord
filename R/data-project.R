@@ -452,7 +452,7 @@ project_ggchord_features <- function(features, cds, from = "protein", codon_boun
   attr(out, "ggchord_projection") <- list(from = from, coordinate_system = "1-based-inclusive",
     models = cds$models, cds_provenance = cds$provenance, source_import = attr(feature_data, "ggchord_import"),
     source_conversion = attr(feature_data, "ggchord_conversion"), source_projection = attr(feature_data, "ggchord_projection"))
-  out
+  ggchord_mark_table(out, "feature")
 }
 
 #' Project explicitly ungapped protein links to genomic coding segments
@@ -558,5 +558,5 @@ project_ggchord_links <- function(links, cds, ungapped = FALSE) {
   attr(out, "ggchord_projection") <- list(from = "ungapped-protein-correspondence",
     coordinate_system = "1-based-inclusive", models = cds$models, cds_provenance = cds$provenance,
     source_import = attr(link_data, "ggchord_import"), source_conversion = attr(link_data, "ggchord_conversion"))
-  out
+  ggchord_mark_table(out, "interval_link")
 }

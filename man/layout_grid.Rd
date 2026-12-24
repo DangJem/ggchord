@@ -42,11 +42,7 @@ guide is enabled. The common column title is printed once for the panel.
 }
 \examples{
 aln <- as_ggchord_alignment(c(A = "AC-GTT", B = "ACTGTA"), "DNA")
-ggchord(
-  alignment_cells(aln),
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-) +
+ggchord(aln) +
   geom_grid() +
   layout_grid(order = c("B", "A"), columns_per_line = 3, row_gap = 1,
               block_gap = 4, repeat_labels = FALSE) +

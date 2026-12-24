@@ -1,5 +1,15 @@
 # ggchord 0.49.9002 (v0.50.0-beta.2, development)
 
+- Attach lightweight canonical S3 table classes (`ggchord_seq_df`,
+  `ggchord_feature_df`, `ggchord_site_df`, `ggchord_cut_df`,
+  `ggchord_link_df`, `ggchord_point_link_df`, `ggchord_residue_df`,
+  `ggchord_grid_df`, `ggchord_signal_df`) to outputs of ggchord preparers and
+  readers, and accept `ggchord_alignment` directly in `ggchord()` and
+  `geom_grid()`. Typed canonical tables automatically supply omitted structural
+  roles and preserve metadata (`topology`, `seq_unit`, `strand`/`strand2`,
+  `alphabet`, `alignment_id`, `cut_top`/`cut_bottom`) while leaving visual
+  aesthetics explicit; plain untyped data frames continue to require explicit
+  `aes()` mappings and now also support 2-slot positional `ggchord(df, aes(chr, len))`.
 - Drive continuous-coordinate panel and layer computation in topological
   dependency order via `BuildPlan`, share per-layer body geometry across
   `coord_chord()`, `coord_collinear()`, `coord_circular()`, `coord_spokes()`,

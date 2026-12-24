@@ -92,18 +92,19 @@ globalVariables(c(
 #' ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_collinear()
 #'
 #' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(alignment_cells(aln),
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)) +
+#' ggchord(aln) +
 #'   geom_grid() + coord_grid()
 ggchord <- function(data = NULL, mapping = aes(), ...) {
 
   ggchord_check_argument_names(sys.call(), sys.function())
   if (length(list(...))) ggchord_stop("ggchord(): `...` must be empty")
   if (!ggplot2::is_mapping(mapping)) ggchord_stop("ggchord(): mapping must be aes()")
+  if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
   if (!is.null(data) && !is.data.frame(data))
-    ggchord_stop("ggchord(): data must be a prepared data frame")
-  mapping <- ggchord_local_mapping(mapping, character(), "ggchord()", axes = TRUE)
+    ggchord_stop("ggchord(): data must be a prepared data frame or ggchord_alignment")
+  n_pos <- sum(attr(mapping, "ggchord_positions", exact = TRUE)$raw == "")
+  slots <- if (n_pos == 3L) ggchord_slots$geom_grid else c("seq_id", "length")
+  mapping <- ggchord_local_mapping(mapping, slots, "ggchord()", axes = TRUE)
   ggchord_record_plot({
     plot <- ggplot(data = data, mapping = mapping) + coord_chord() + theme_ggchord()
     plot$coordinates$default <- TRUE
@@ -175,6 +176,7 @@ ggchord_add_native <- function(plot, object, addition) {
 # Resolve the replacement against the final coordinate, just like the
 # constructor. This also handles add_gg() on pre-4.3 versions of R.
 ggchord_replace_data <- function(object, plot, ...) {
+  if (inherits(object, "ggchord_alignment")) object <- alignment_cells(object)
   plot$data <- object
   plot$ggchord$data$seq_data <- NULL
   plot$ggchord$reference_resolved <- NULL

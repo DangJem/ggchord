@@ -108,7 +108,7 @@ find_kmer_matches <- function(query, subject = NULL, k, alphabet = "DNA",
     k = k, alphabet = alphabet, strand = strand, step = 1L,
     coordinates = "one-based forward source window starts",
     ambiguity = "skip windows containing nonstandard residues or gaps")
-  result
+  ggchord_mark_table(result, "point_link")
 }
 
 ggchord_word_records <- function(x, alphabet, side) {

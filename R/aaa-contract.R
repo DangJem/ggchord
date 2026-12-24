@@ -114,3 +114,54 @@ ggchord_output_schema <- list(
     "x", "y", "instance_id", "PANEL", "seq_unit", "status", "reason", "panel_path", "facet_key"),
   dotplot_query_extra = "axis"
 )
+
+ggchord_canonical_classes <- c(
+  reference = "ggchord_seq_df",
+  feature = "ggchord_feature_df",
+  site = "ggchord_site_df",
+  cut = "ggchord_cut_df",
+  interval_link = "ggchord_link_df",
+  point_link = "ggchord_point_link_df",
+  residue = "ggchord_residue_df",
+  grid = "ggchord_grid_df",
+  alignment = "ggchord_grid_df",
+  point_signal = "ggchord_signal_df",
+  interval_signal = "ggchord_signal_df"
+)
+
+ggchord_mark_table <- function(data, role) {
+  if (!is.data.frame(data)) return(data)
+  cls <- unname(ggchord_canonical_classes[role])
+  if (!length(cls) || is.na(cls)) return(data)
+  base <- setdiff(class(data), c(unique(unname(ggchord_canonical_classes)), "ggchord_table"))
+  class(data) <- c(cls, "ggchord_table", base)
+  data
+}
+
+ggchord_mark_collection_table <- function(data, collection_role) {
+  if (!is.data.frame(data)) return(data)
+  role <- switch(collection_role,
+    sequences = "reference",
+    features = {
+      loc <- attr(data, "ggchord_annotation_location", exact = TRUE) %||%
+        if ("location_kind" %in% names(data) && length(unique(data$location_kind)) == 1L)
+          as.character(data$location_kind[1L])
+      if (identical(loc, "cut") || all(c("cut_top", "cut_bottom") %in% names(data))) "cut"
+      else if (identical(loc, "site") || ("pos" %in% names(data) && !any(c("start", "end") %in% names(data)))) "site"
+      else "feature"
+    },
+    links = if (all(c("pos", "pos2") %in% names(data)) &&
+      !any(c("start", "end", "start2", "end2") %in% names(data))) "point_link" else "interval_link",
+    tracks = if (any(c("start", "end") %in% names(data))) "interval_signal" else "point_signal",
+    alignments = "grid",
+    collection_role)
+  ggchord_mark_table(data, role)
+}
+
+ggchord_preserve_table_class <- function(out, source) {
+  if (!is.data.frame(out) || !inherits(source, "ggchord_table")) return(out)
+  keep <- intersect(class(source), c(unique(unname(ggchord_canonical_classes)), "ggchord_table"))
+  base <- setdiff(class(out), keep)
+  class(out) <- c(keep, base)
+  out
+}

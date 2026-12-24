@@ -325,7 +325,7 @@ ggchord_layer_source <- function(lyr, fallback) {
   type <- lyr$ggchord_params$type %||% ""
   caller <- ggchord_layer_input_context(lyr)
   ggchord_require_columns(data, character(), caller)
-  data <- as.data.frame(data, stringsAsFactors = FALSE)
+  data <- ggchord_preserve_table_class(as.data.frame(data, stringsAsFactors = FALSE), data)
   if (identical(type, "seq") && is.function(lyr$ggchord_input_data)) {
     caller <- ggchord_layer_input_context(lyr)
     if (nrow(data)) {
@@ -531,7 +531,22 @@ ggchord_resolve_layer_input <- function(lyr, fallback = NULL,
     data <- data[selected, , drop = FALSE]
     source$rows <- source$rows[selected]
   }
-  mapping <- lyr$ggchord_input_mapping
+  mapping <- ggchord_apply_canonical_mapping(
+    lyr$ggchord_input_mapping,
+    data,
+    ggchord_layer_canonical_target(lyr$ggchord_type, lyr$ggchord_params),
+    lyr$ggchord_params
+  )
+  required <- switch(lyr$ggchord_type %||% "",
+    gene_poly = c("seq_id", "start", "end"),
+    restriction_site = if (isTRUE(lyr$ggchord_params$event)) "seq_id" else
+      c("seq_id", if ("boundary" %in% names(mapping)) "boundary" else "pos"),
+    domain_label = "label", link = ggchord_slots$geom_link_line,
+    ribbon = ggchord_slots$geom_link_ribbon,
+    alignment = if (identical(lyr$ggchord_params$dotplot_mark, "point"))
+      ggchord_slots$geom_dotplot_point else ggchord_slots$geom_dotplot_segment,
+    character())
+  if (length(required)) ggchord_required_mapping(mapping, required, ggchord_layer_input_context(lyr))
   fixed_group <- lyr$aes_params[["group"]]
   if (!is.null(fixed_group) && "group" %in% lyr$ggchord_role_aes &&
       (!length(fixed_group) %in% c(1L, nrow(data)) || anyNA(fixed_group)))

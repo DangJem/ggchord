@@ -87,14 +87,16 @@ ggchord_grid_inputs <- function(plot) {
   plot$layers <- lapply(plot$layers, function(layer) {
     consensus <- isTRUE(layer$grid_consensus)
     if (!consensus && is.null(layer$grid_logo)) return(layer)
-    data <- layer$layer_data(cells)
+    data <- if (inherits(layer$data, "ggchord_alignment")) alignment_cells(layer$data) else layer$layer_data(cells)
     if (!is.data.frame(data)) ggchord_stop("Grid summaries require a prepared table")
-    mapping <- ggchord_character_mapping(layer, plot)
+    mapping <- ggchord_apply_canonical_mapping(ggchord_character_mapping(layer, plot), data, "grid")
     frequency <- !consensus && "frequency" %in% names(mapping)
     if (!frequency && is_waiver(layer$data) && !length(layer$ggchord_address)) {
       data <- cells
     } else {
       required <- if (frequency) c("column", "alphabet", "letter", "frequency") else ggchord_alignment_columns
+      if (!frequency && "row_id" %in% names(mapping) && !"seq_id" %in% names(mapping))
+        mapping$seq_id <- mapping$row_id
       ggchord_required_mapping(mapping, required, "Grid summary")
       data <- ggchord_map_roles(data, mapping, c(required, "alignment_id", "strand", "count", "n_canonical"),
         "Grid summary")

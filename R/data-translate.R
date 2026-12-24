@@ -116,5 +116,7 @@ translate_ggchord_cds <- function(cds, sequences, alphabet = "DNA",
       engine = "Biostrings", engine_version = as.character(utils::packageVersion("Biostrings")),
       initiation = initiation, ambiguous = ambiguous, coordinate_system = "1-based-inclusive"))
   rownames(result$nucleotides) <- rownames(result$residues) <- NULL
+  result$nucleotides <- ggchord_mark_table(result$nucleotides, "residue")
+  result$residues <- ggchord_mark_table(result$residues, "residue")
   result
 }

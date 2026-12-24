@@ -40,11 +40,7 @@ displays \code{-}. The summary cells have no source positions.
 }
 \examples{
 alignment <- as_ggchord_alignment(c(A = "AC-G", B = "AT-G"), "DNA")
-ggchord(
-  alignment_cells(alignment),
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-) +
+ggchord(alignment) +
   geom_grid() +
   geom_consensus() +
   coord_grid()

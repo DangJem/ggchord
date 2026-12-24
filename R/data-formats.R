@@ -171,7 +171,7 @@ read_bed <- function(file, keep_source_file = FALSE) {
   })
   result <- ggchord_format_import(ggchord_rbind_fill(tables), paths, "BED", vapply(tables, nrow, integer(1)))
   attr(result, "ggchord_import")$annotation_files <- normalizePath(paths)
-  result
+  ggchord_mark_table(result, "feature")
 }
 
 #' Read PAF relationships
@@ -237,8 +237,8 @@ read_paf <- function(file, keep_source_file = FALSE) {
     ggchord_add_source_file(out, path, keep_source_file)
   })
   out <- ggchord_format_import(ggchord_rbind_fill(tables), paths, "PAF", vapply(tables, nrow, integer(1)))
-  attr(out, "ggchord_import")$sequences <- ggchord_alignment_dictionary(list(
+  attr(out, "ggchord_import")$sequences <- ggchord_mark_table(ggchord_alignment_dictionary(list(
     data.frame(seq_id = out$seq_id, length = out$ref_length),
-    data.frame(seq_id = out$seq_id2, length = out$ref_length2)), "bp", caller)
-  out
+    data.frame(seq_id = out$seq_id2, length = out$ref_length2)), "bp", caller), "reference")
+  ggchord_mark_table(out, "interval_link")
 }

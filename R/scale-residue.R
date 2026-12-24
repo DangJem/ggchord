@@ -20,11 +20,7 @@
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-GT", B = "ACTGT"), alphabet = "DNA")
-#' ggchord(
-#'   alignment_cells(aln),
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-#' ) +
+#' ggchord(aln) +
 #'   geom_grid() +
 #'   scale_fill_residue("DNA", values = c(G = "#D9A400")) +
 #'   coord_grid()
@@ -42,11 +38,7 @@ scale_fill_residue <- function(alphabet = "DNA", name = ggplot2::waiver(), value
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACGTN"))
-#' ggchord(
-#'   cells,
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet)
-#' ) +
+#' ggchord(cells) +
 #'   geom_grid(aes(colour = letter), representation = "text") +
 #'   scale_colour_residue(palette = "purine_pyrimidine") +
 #'   coord_grid()

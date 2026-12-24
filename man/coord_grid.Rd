@@ -31,11 +31,7 @@ vertically within each block.
 }
 \examples{
 cells <- as_ggchord_grid(c(A = "ACG", B = "ACGT"))
-ggchord(
-  cells,
-  aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-      letter = letter, alphabet = alphabet)
-) +
+ggchord(cells) +
   geom_seq() +
   geom_grid() +
   coord_grid(ratio = 1)

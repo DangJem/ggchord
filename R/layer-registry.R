@@ -106,6 +106,12 @@ ggchord_register_layers <- function(plot) {
       defaults <- copy$ggchord_params$style_defaults
       fixed <- setdiff(names(copy$aes_params), names(defaults)[defaults])
       local[intersect(names(local), fixed)] <- NULL
+      layer_df <- if (is.data.frame(input)) input else
+        if (is.null(input) && !is_waiver(plot$data) && is.data.frame(plot$data)) plot$data
+      target <- ggchord_layer_canonical_target(copy$ggchord_type, copy$ggchord_params)
+      if (!is.null(layer_df)) {
+        local <- ggchord_apply_canonical_mapping(local, layer_df, target, copy$ggchord_params)
+      }
       required <- switch(copy$ggchord_type,
         gene_poly = c("seq_id", "start", "end"),
         restriction_site = if (isTRUE(copy$ggchord_params$event)) "seq_id" else
@@ -115,7 +121,8 @@ ggchord_register_layers <- function(plot) {
         alignment = if (copy$ggchord_params$dotplot_mark == "point")
           ggchord_slots$geom_dotplot_point else ggchord_slots$geom_dotplot_segment,
         character())
-      ggchord_required_mapping(local, required, ggchord_layer_input_context(copy))
+      if (!is.function(input))
+        ggchord_required_mapping(local, required, ggchord_layer_input_context(copy))
       copy$ggchord_input_mapping <- local
       copy$inherit.aes <- FALSE
     }

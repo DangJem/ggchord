@@ -806,7 +806,7 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
       }
     }
   }
-  if (!length(candidates)) return(finish(ggchord_empty_common_features()))
+  if (!length(candidates)) return(ggchord_mark_table(finish(ggchord_empty_common_features()), "feature"))
   observed <- out <- ggchord_rbind_fill(candidates)
   if (resolve == "best") {
     lengths <- setNames(nchar(input$sequences), input$ids)
@@ -815,7 +815,7 @@ find_common_features <- function(sequence, database = NULL, types = NULL, featur
   out <- out[order(out$seq_id, out$start, out$end, out$type,
     out$common_feature_id, out$match_method), , drop = FALSE]
   rownames(out) <- NULL
-  finish(out, observed)
+  ggchord_mark_table(finish(out, observed), "feature")
 }
 
 ggchord_expand_feature_segments <- function(data) {

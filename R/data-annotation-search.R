@@ -111,9 +111,9 @@ filter_restriction_sites <- function(sites, enzymes = NULL, min_site_length = NU
   }
   keep <- sort(selected$.selection_row)
   out <- source[keep, , drop = FALSE]
-  ggchord_attach_data_report(out, "filter_restriction_sites", inputs = data_report(source),
+  ggchord_mark_table(ggchord_attach_data_report(out, "filter_restriction_sites", inputs = data_report(source),
     lineage = keep, changes = data.frame(source_row = setdiff(seq_len(nrow(source)), keep),
       action = rep("drop", nrow(source) - length(keep))),
     metadata = list(enzymes = enzymes, min_site_length = min_site_length, cuts = cuts,
-      window = window, commercial_only = commercial_only, representatives = representatives, profile = profile))
+      window = window, commercial_only = commercial_only, representatives = representatives, profile = profile)), "cut")
 }

@@ -59,7 +59,7 @@ as_ggchord_residues <- function(sequences, alphabet, pair = NULL, pair_order = "
   pair_order <- ggchord_match_choice(pair_order, c("aligned", "reverse"), "pair_order")
   if (is.null(pair)) {
     if (pair_order != "aligned") ggchord_stop("pair_order requires second input")
-    return(first)
+    return(ggchord_mark_table(first, "residue"))
   }
   derived <- identical(pair, "complement")
   second <- first
@@ -91,7 +91,7 @@ as_ggchord_residues <- function(sequences, alphabet, pair = NULL, pair_order = "
     first$input_index else first$input_index
   first$transform <- "identity"
   second$transform <- if (derived) "complement" else if (pair_order == "reverse") "reverse" else "identity"
-  rbind(first, second)
+  ggchord_mark_table(rbind(first, second), "residue")
 }
 
 # Resolve real letters before faceting, while the registered references still
@@ -102,9 +102,10 @@ ggchord_backbone_residues <- function(layer, plot) {
     ggchord_stop(caller, ": a dotplot uses paired query and subject positions; use a separate character panel")
   seqs <- plot$ggchord$data$seq_data
   roots <- ggchord_focus_source(seqs)
-  mapping <- ggchord_character_mapping(layer, plot)
+  raw <- layer$layer_data(plot$data)
+  mapping <- ggchord_apply_canonical_mapping(ggchord_character_mapping(layer, plot), raw, "residue")
   ggchord_required_mapping(mapping, ggchord_schema$residue$required, caller)
-  bases <- ggchord_map_roles(layer$layer_data(plot$data), mapping,
+  bases <- ggchord_map_roles(raw, mapping,
     c(ggchord_schema$residue$required, "instance_id", "strand", "pair_member"), caller)
   if (!"pair_member" %in% names(mapping)) bases$pair_member <- NULL
   member <- layer$ggchord_pair_member

@@ -113,11 +113,7 @@ geom_residue <- function(mapping = NULL, data = NULL, stat = "identity", positio
 #' @export
 #' @examples
 #' aligned <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
-#' ggchord(
-#'   alignment_cells(aligned),
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-#' ) +
+#' ggchord(aligned) +
 #'   geom_grid(reference = "A") +
 #'   geom_consensus() +
 #'   layout_grid(columns_per_line = 2) +
@@ -128,8 +124,9 @@ geom_grid <- function(mapping = NULL, data = NULL, stat = "identity", position =
     ggchord_stop("geom_grid(): overflow applies only when text is drawn")
   if (!is.null(reference) && (!is.character(reference) || length(reference) != 1L || is.na(reference) || !nzchar(reference)))
     ggchord_stop("geom_grid(): reference must name one aligned sequence")
+  if (inherits(data, "ggchord_alignment")) data <- alignment_cells(data)
   if (!is.null(data) && !is.data.frame(data) && !is.function(data) && !rlang::is_formula(data))
-    ggchord_stop("Supply a prepared cell table or a data function; expand compact alignments with alignment_cells()")
+    ggchord_stop("Supply a prepared cell table, ggchord_alignment, or a data function")
   ggchord_letter_layer("alignment", mapping, data, representation, overflow, stat,
     position, list(...), na.rm, show.legend, inherit.aes, id, reference)
 }

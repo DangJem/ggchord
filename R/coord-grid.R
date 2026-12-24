@@ -17,11 +17,7 @@
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACG", B = "ACGT"))
-#' ggchord(
-#'   cells,
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet)
-#' ) +
+#' ggchord(cells) +
 #'   geom_seq() +
 #'   geom_grid() +
 #'   coord_grid(ratio = 1)
@@ -52,11 +48,7 @@ coord_grid <- function(ratio = 1, xlim = NULL, ylim = NULL, expand = TRUE, clip 
 #' @export
 #' @examples
 #' aln <- as_ggchord_alignment(c(A = "AC-GTT", B = "ACTGTA"), "DNA")
-#' ggchord(
-#'   alignment_cells(aln),
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet, alignment_id = alignment_id)
-#' ) +
+#' ggchord(aln) +
 #'   geom_grid() +
 #'   layout_grid(order = c("B", "A"), columns_per_line = 3, row_gap = 1,
 #'               block_gap = 4, repeat_labels = FALSE) +
@@ -96,11 +88,7 @@ layout_grid <- function(order = NULL, columns_per_line = NULL, row_gap = NULL,
 #' @export
 #' @examples
 #' cells <- as_ggchord_grid(c(A = "ACGT", B = "ACG"))
-#' ggchord(
-#'   cells,
-#'   aes(seq_id = seq_id, row_id = row_id, column = column, pos = pos,
-#'       letter = letter, alphabet = alphabet)
-#' ) +
+#' ggchord(cells) +
 #'   geom_grid() +
 #'   scale_seq_discrete(name = "Column", limits = c(4, 3, 1),
 #'                     breaks = c(4, 1), labels = c("Last", "First"), drop = FALSE,

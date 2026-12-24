@@ -48,7 +48,7 @@ read_bedgraph <- function(file, keep_source_file = FALSE) {
   provenance$headers <- setNames(lapply(input, `[[`, 'headers'), paths)
   provenance$values <- 'unchanged finite interval values; no imputation, aggregation or inferred units'
   attr(out, 'ggchord_import') <- provenance
-  out
+  ggchord_mark_table(out, 'interval_signal')
 }
 
 # Validate selection in canonical coordinates; the decoder owns binary parsing.
@@ -147,5 +147,5 @@ read_bigwig <- function(file, regions = NULL, keep_source_file = FALSE) {
   provenance$selected_intervals <- setNames(lapply(input, `[[`, 'selection'), paths)
   provenance$values <- 'native imported floating-point signal; no imputation, aggregation or inferred units'
   attr(out, 'ggchord_import') <- provenance
-  out
+  ggchord_mark_table(out, 'interval_signal')
 }

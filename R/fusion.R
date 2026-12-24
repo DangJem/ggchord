@@ -274,7 +274,11 @@ ggchord_fusion_link_spec <- function(layer) {
   if (!is.null(p$grid_ribbon_space))
     ggchord_stop(caller, ": space applies to a ribbon inside a coord_grid() panel")
   data <- layer$ggchord_input_data
-  mapping <- layer$ggchord_input_mapping
+  mapping <- ggchord_apply_canonical_mapping(
+    layer$ggchord_input_mapping,
+    data,
+    if (kind == "ribbon") "ribbon" else "link"
+  )
   if (!is.data.frame(data)) ggchord_stop(caller, " on Fusion: provide a relationship data frame")
   if (!is.null(p$source_stat) || !is.null(p$link_stat) ||
       ggchord_local_position(p$feature_position))

@@ -406,6 +406,7 @@ find_restriction_sites <- function(sequence, enzymes = NULL, patterns = NULL,
   out$segments <- I(ggchord_segment_search_matches(out$start, out$end, nchar(seqs[match(out$seq_id, ids)])))
   out <- ggchord_search_annotation_table(out, "cut")
   attr(out, "reference_enzyme_profiles") <- reference_profiles
+  out <- ggchord_mark_table(out, "cut")
   ggchord_attach_data_report(out, "find_restriction_sites", inputs = ids,
     metadata = list(database_version = unique(defs$database_version),
       topology = topology, methylation = methylation, reference_profiles = reference_profiles))

@@ -104,6 +104,102 @@ ggchord_required_mapping <- function(mapping, required, caller) {
   if (length(absent)) ggchord_stop(caller, ": missing required mapping: ", paste(absent, collapse = ", "))
 }
 
+ggchord_canonical_role_map <- function(data, target, params = NULL) {
+  if (!is.data.frame(data) || !inherits(data, "ggchord_table")) return(character())
+  cols <- names(data)
+  present <- function(fields) {
+    hit <- intersect(fields, cols)
+    stats::setNames(hit, hit)
+  }
+  switch(target,
+    reference = if (inherits(data, "ggchord_seq_df"))
+      present(c("seq_id", "length", "seq_unit", "topology", "seq_ring")) else character(),
+    grid = if (inherits(data, "ggchord_grid_df"))
+      present(c("seq_id", "row_id", "column", "pos", "letter", "alphabet", "alignment_id", "strand")) else character(),
+    residue = if (inherits(data, "ggchord_residue_df"))
+      present(c("seq_id", "pos", "letter", "alphabet", "pair_member", "strand", "instance_id")) else character(),
+    gene_poly = if (inherits(data, "ggchord_feature_df"))
+      present(c("seq_id", "start", "end", "strand", "feature_id", "pair_member", "ring_id", "instance_id")) else character(),
+    site = if (inherits(data, "ggchord_site_df"))
+      present(c("seq_id", "pos", "strand", "feature_id", "pair_member", "ring_id", "instance_id")) else character(),
+    cuts = if (inherits(data, "ggchord_cut_df")) {
+      base <- present(c("seq_id", "feature_id", "pair_member", "ring_id", "instance_id"))
+      if (all(c("cut_top", "cut_bottom") %in% cols)) c(base, boundary = "cut_top", boundary2 = "cut_bottom")
+      else c(base, present(c("start", "end")))
+    } else if (inherits(data, "ggchord_feature_df")) {
+      present(c("seq_id", "start", "end", "feature_id", "pair_member", "ring_id", "instance_id"))
+    } else character(),
+    ribbon = if (inherits(data, "ggchord_link_df"))
+      present(c("seq_id", "start", "end", "seq_id2", "start2", "end2",
+        "strand", "strand2", "direction", "relative_strand",
+        "instance_id", "instance_id2", "row_id", "row_id2",
+        "panel_path", "panel_path2")) else character(),
+    link = if (inherits(data, "ggchord_point_link_df"))
+      present(c("seq_id", "pos", "seq_id2", "pos2",
+        "strand", "strand2", "direction", "relative_strand",
+        "instance_id", "instance_id2", "row_id", "row_id2",
+        "panel_path", "panel_path2")) else character(),
+    dotplot_segment = if (inherits(data, "ggchord_link_df"))
+      present(c("seq_id", "start", "end", "seq_id2", "start2", "end2",
+        "strand", "strand2", "direction", "relative_strand")) else character(),
+    dotplot_point = if (inherits(data, "ggchord_point_link_df"))
+      present(c("seq_id", "pos", "seq_id2", "pos2")) else character(),
+    track_interval = if (inherits(data, c("ggchord_signal_df", "ggchord_feature_df")))
+      present(c("seq_id", "start", "end")) else character(),
+    track_numeric = if (inherits(data, "ggchord_signal_df")) {
+      out <- present("seq_id")
+      if ("pos" %in% cols) out["x"] <- "pos"
+      else if (identical(params$native_stat, "coverage") && all(c("start", "end") %in% cols))
+        out <- c(out, present(c("start", "end")))
+      if ("value" %in% cols && !identical(params$native_stat, "count")) out["y"] <- "value"
+      out
+    } else if (identical(params$native_stat, "coverage") && inherits(data, "ggchord_feature_df")) {
+      present(c("seq_id", "start", "end"))
+    } else character(),
+    character()
+  )
+}
+
+ggchord_layer_canonical_target <- function(ggchord_type, params = NULL) {
+  switch(ggchord_type %||% "",
+    seq = "reference",
+    gene_poly = "gene_poly",
+    restriction_site = if (isTRUE(params$event)) "cuts" else "site",
+    ribbon = "ribbon",
+    link = "link",
+    alignment = if (identical(params$dotplot_mark, "point")) "dotplot_point" else "dotplot_segment",
+    track = if (is.null(params$native_geom)) "track_interval" else "track_numeric",
+    character()
+  )
+}
+
+ggchord_apply_canonical_mapping <- function(mapping, data, target, params = NULL) {
+  if (is.null(mapping)) mapping <- aes()
+  if (!length(target) || !nzchar(target)) return(mapping)
+  defaults <- ggchord_canonical_role_map(data, target, params)
+  if (!length(defaults)) return(mapping)
+  if (target == "cuts" && any(c("boundary", "boundary2", "start", "end") %in% names(mapping))) {
+    defaults <- defaults[!names(defaults) %in% c("boundary", "boundary2", "start", "end")]
+  }
+  if (target == "site" && any(c("pos", "boundary") %in% names(mapping))) {
+    defaults <- defaults[!names(defaults) %in% c("pos", "boundary")]
+  }
+  if (target %in% c("ribbon", "link", "dotplot_segment") &&
+      any(c("strand", "strand2", "direction", "relative_strand") %in% names(mapping))) {
+    defaults <- defaults[!names(defaults) %in% c("strand", "strand2", "direction", "relative_strand")]
+  }
+  if (target == "track_numeric" && any(c("x", "start", "end") %in% names(mapping))) {
+    defaults <- defaults[!names(defaults) %in% c("x", "start", "end")]
+  }
+  if (target == "track_numeric" && isTRUE(params$native_stat %in% c("coverage", "count", "bin", "density", "ecdf"))) {
+    defaults <- defaults[names(defaults) != "y"]
+  }
+  for (role in setdiff(names(defaults), names(mapping))) {
+    mapping[[role]] <- rlang::new_quosure(rlang::sym(defaults[[role]]), emptyenv())
+  }
+  mapping
+}
+
 ggchord_map_roles <- function(data, mapping, roles, caller) {
   input <- data
   for (role in intersect(roles, names(mapping))) {

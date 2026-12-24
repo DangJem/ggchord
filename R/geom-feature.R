@@ -477,7 +477,12 @@ ggchord_materialize_annotation <- function(layer, plot) {
   site <- any(c("pos", "boundary") %in% roles)
   if ((interval && site) || (interval && "boundary2" %in% roles))
     ggchord_stop("geom_feature(): ambiguous address, select geom explicitly")
-  geom <- if ("boundary2" %in% roles) "cuts" else if (site) "site" else "interval"
+  geom <- if ("boundary2" %in% roles) "cuts"
+    else if (site) "site"
+    else if (interval) "interval"
+    else if (inherits(source, "ggchord_cut_df")) "cuts"
+    else if (inherits(source, "ggchord_site_df")) "site"
+    else "interval"
   resolved <- ggchord_feature_dispatch(layer$ggchord_input_mapping, source, geom,
     layer$ggchord_params$annotation_args, layer$ggchord_params$space)
   resolved$ggchord_layer_id <- layer$ggchord_layer_id

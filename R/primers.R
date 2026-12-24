@@ -279,7 +279,7 @@ find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
   if (!length(rows)) {
     out <- ggchord_primer_empty()
     out$aliases <- I(list())
-    return(finish(out))
+    return(ggchord_mark_table(finish(out), "feature"))
   }
   out <- do.call(rbind, rows)
   key <- paste(out$seq_id, out$primer_id, sep = "\r")
@@ -288,5 +288,5 @@ find_primer_bindings <- function(sequence, primers = NULL, set = "universal",
   alias_map <- split(definitions$aliases$name, definitions$aliases$primer_id)
   out$aliases <- I(lapply(out$primer_id, function(id) unique(as.character(alias_map[[id]]))))
   rownames(out) <- NULL
-  finish(out)
+  ggchord_mark_table(finish(out), "feature")
 }

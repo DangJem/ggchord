@@ -396,7 +396,7 @@ as_ggchord_seq <- function(x, columns = NULL, lengths = NULL, ids = NULL,
   attr(out, "ggchord_conversion")$defaults <- list(seq_unit = if (length(default_unit))
     setNames(rep("bp", length(default_unit)), default_unit),
     topology = out$seq_id[default_topology])
-  out
+  ggchord_mark_table(out, "reference")
 }
 
 #' Adapt sequence annotations
@@ -516,6 +516,7 @@ as_ggchord_feature <- function(x, columns = NULL, seq_unit = NULL, location_type
     if (!is.atomic(out[[column]]) || !is.null(dim(out[[column]])))
       ggchord_stop(caller, ": ", column, " must be an identifier column")
   }
+  out <- ggchord_mark_table(out, if (location == "interval") "feature" else location)
   ggchord_attach_data_report(out, "as_ggchord_feature", inputs = data_report(x),
     metadata = list(location = location, ggchord_conversion = conversion))
 }
@@ -624,5 +625,5 @@ as_ggchord_link <- function(x, columns = NULL, kind = "interval", seq_unit = NUL
       first = ggchord_location_type(location_type, kind == "interval"),
       second = ggchord_location_type(location_type2 %||% location_type, kind == "interval"))
   }
-  out
+  ggchord_mark_table(out, if (kind == "point") "point_link" else "interval_link")
 }
