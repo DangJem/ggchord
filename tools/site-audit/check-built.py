@@ -162,8 +162,11 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
             number = local_section_label(counters[level], lang)
         else:
             number = ('（%d）' if lang=='zh' else '(%d)') % counters[level]
-        require(heading.get('id') and numbered_link(heading)[0]==number,
+        heading_num, heading_title = numbered_link(heading)
+        require(heading.get('id') and heading_num==number,
                 rel+': heading number or anchor differs at '+str(heading.get('id')))
+        require(not re.match(r'^(?:\d+[.、]|[一二三四五六七八九十]+、)\s*', heading_title),
+                rel+': double-numbered heading text at '+str(heading.get('id'))+': '+heading_title)
     for fold in main_content.iter('details'):
         name = fold.get('data-example-fold')
         require(specs.get(name, {}).get('fold_code') is True and
@@ -191,10 +194,21 @@ def check_article_directories(doc, main_content, rel, lang, local, navigation, p
     require(len(current)==1 and target(rel,current[0].get('href',''))==(rel,''),
             rel+': chapter directory must identify this page')
     for nav in [*chapters, *outlines]:
-        top_details = [node for node in nav.iter('details')
-                       if 'nav-directory-pages' not in node.get('class', '').split()]
-        require(all('open' in node.attrib for node in top_details),
-                rel+': chapter and page directories must initially show all their top-level entries')
+        for node in nav.iter('details'):
+            classes = node.get('class', '').split()
+            if 'nav-directory-pages' in classes:
+                continue
+            if 'chapter-children' in classes:
+                active = any(a.get('aria-current') == 'page' for a in node.iter('a'))
+                # Also open when this chapter owns a standalone landing link (e.g. reference/index.html)
+                parent_group = next((g for g in groups if node in list(g)), None)
+                if parent_group is not None and any(a.get('aria-current') == 'page' for a in parent_group.iter('a')):
+                    active = True
+                require(('open' in node.attrib) == active,
+                        rel+': chapter drawer must open only for the active top-level module')
+            else:
+                require('open' in node.attrib,
+                        rel+': rail panel and section disclosures must remain open')
         for directory in styled(nav, 'nav-directory', 'li'):
             sub = directory.find('./details')
             active = any(a.get('aria-current') == 'page' for a in directory.iter('a'))
@@ -692,6 +706,13 @@ def main():
             landing = next(g['landing'] for g in groups if g['id']==group_id)
             sections = [s for s in sections if any(key!=landing for key in s['pages'])]
             columns = styled(menu, 'menu-group', 'li')
+            if not sections:
+                flat = [k for k in next(g['pages'] for g in groups if g['id']==group_id) if k!=landing]
+                require(len(columns)==int(bool(flat)), rel+': incorrect flat menu group count for '+group_id)
+                if flat:
+                    require([destination(rel,a.get('href','')) for a in columns[0].iter('a')]==[section_destination(k,lang) for k in flat],
+                            rel+': incorrect flat menu entries for '+group_id)
+                continue
             require(len(columns)==len(sections), rel+': incorrect menu group count for '+group_id)
             for column, section in zip(columns, sections):
                 expected = [section_destination(k,lang) for k in section_menu_keys(section) if k!=landing]

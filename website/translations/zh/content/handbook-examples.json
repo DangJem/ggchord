@@ -1,5 +1,5 @@
 {
-  "source_sha256": "af733c4d8c9a25c721590e54afebbe78f44f9356bc1ff63f306243bbad297801",
+  "source_sha256": "e7834f4652db4374ff04ca3f1169b710e588e8c845073ecf8de3de1adeab743f",
   "strings": {
     "flex-radius/caption": {
       "source_sha256": "8bcbf4afa40cec8dbffdb842ce113e9171ca3f266bc8fbfb926073979730e169",
@@ -542,14 +542,139 @@
       "translation": "序列网格叠加列占空率柱轨、碱基间切点标记以及列空间弧线连接。"
     },
     "case-grid/caption": {
-      "source_sha256": "deb14650e4f7fdd76a3f2f864231638d0351056b0635f0272e936aeab820d072",
+      "source_sha256": "bd7625c49741cf1d9f94c3717e1a756270a3f74e89e9a48f7897d27141197cbf",
       "status": "reviewed",
-      "translation": "七条仙人掌叶绿体序列（第 335–384 列）按每行 25 列折行展示，整合一致序列、序列标识、占空率柱轨与切点标记。"
+      "translation": "八条植物查尔酮合酶（CHS）蛋白序列（第 306–365 列）折排为两组 30 列字符网格，整合柔雅生化残基配色、4.3-bit 蛋白序列标识、香农保守度轨带与催化三联体基序标尺。"
     },
     "case-circular-rings/caption": {
-      "source_sha256": "31a3a51976377390f513dfcc30d55a9c62608871b777e0da8d5ffbcd0629b7fb",
+      "source_sha256": "054be5a844112875ab586ab9543442e636ac2e7fd804deb753b76654a227618e",
       "status": "reviewed",
-      "translation": "四个噬菌体基因组排布为两个同心环，展示各环 GC% 轨带、266 个 CDS 箭头及跨环 BLASTN 连接带。"
+      "translation": "六条真实环状质粒排布于三层同心工程圆环（pUC19、经典克隆骨架、现代表达载体），外环叠加 GC% 轨带、功能元件箭头与跨环正向/倒位模块连带。"
+    },
+    "chord-bundle-density/caption": {
+      "source_sha256": "57429469abcde6f5d7be825c77cf8fe0c245ee44d77499af7a4192d8b91d7fd7",
+      "status": "reviewed",
+      "translation": "经 suggest_sequence_layout() 优化排布的弦图，结合 stat_link_bundle() 与 stat_link_density() 汇总密集同源匹配。"
+    },
+    "chord-groups-breaks/caption": {
+      "source_sha256": "26f1368ac4439927465196e37b1532468b0dc26affd3f0ce8a3f525e06a0b835",
+      "status": "reviewed",
+      "translation": "带分组括号标题（geom_seq_group_label()）、断轴记号（geom_seq_break()）与连带端点偏置的分组弦图。"
+    },
+    "collinear-vertical-anchor/caption": {
+      "source_sha256": "88ae1a95a23f8f4eb7596ff65b28ca82babcdd64a06e5ae9afd529483418e952",
+      "status": "reviewed",
+      "translation": "竖向共线性布局（axis = \"y\"），配弯曲连带与 5'/3' 序列端点标记。"
+    },
+    "collinear-shared-scalebar/caption": {
+      "source_sha256": "32297a633b6cec2e4e57c76fcb069e5ce552000fd27e91dd3f1bf364f11997e6",
+      "status": "reviewed",
+      "translation": "起点对齐的共线性行，共享底部单一标尺（placement = \"shared\"）、5 kb 比例尺与锯齿断轴记号。"
+    },
+    "spokes-geometry-tracks/caption": {
+      "source_sha256": "9cbe89ff7be9b4dbef26086caae6d20953e20d348d0af367ab5d3ff0832c589f",
+      "status": "reviewed",
+      "translation": "带中心留空（inner_radius）与两组扇区留白的微弯辐条图，每条辐条均挂载 GC% 面积轨带。"
+    },
+    "sankey-horizontal-tips/caption": {
+      "source_sha256": "e4923e82ebabb08d9aaecd6010d363c15f2dbfec0bcf06018d609e68b23f5005",
+      "status": "reviewed",
+      "translation": "水平双行桑基图（axis = \"x\"），将聚合后的同源通道以带方向箭头端（tip = \"to\"）的连带相连。"
+    },
+    "sankey-instance-filter/caption": {
+      "source_sha256": "1e6297e4e0afdf0111c17779b31a6590e868a98534261dd67d00f825abcc9741",
+      "status": "reviewed",
+      "translation": "利用 instance_id 在桑基图左侧查询列单独绘制链向 CDS 箭头、在右侧目标列单独标注序列名称。"
+    },
+    "circular-three-rings/caption": {
+      "source_sha256": "0ecaa0efe0a3aab48b225b8bb7017f605d191d2711c1e49d4aee10f6bc8290ad",
+      "status": "reviewed",
+      "translation": "三层同心质粒环（pETDuet-1、pBR322、pUC19）沿相邻环廊连接共享元件，并配圆心总标题。"
+    },
+    "dotplot-marginal-tracks/caption": {
+      "source_sha256": "2d2d61aefad01ca1f01276dff093e5d077b4a9a346fbb0fc62208adf55f43f41",
+      "status": "reviewed",
+      "translation": "双轴按支系分组的四基因组点阵矩阵，叠加 17-mer 精确词云与按相似度着色的 HSP 比对线段。"
+    },
+    "grid-protein-diff/caption": {
+      "source_sha256": "902084cd6936f2c27e34f09bba66eaea7b18ad8acdf1bf84c8f5e0b44e719c4a",
+      "status": "reviewed",
+      "translation": "以参考点差模式（reference = \"Equisetum CHSY\"）展示查尔酮合酶 N 端比对，并叠加非空位占空率柱状轨带。"
+    },
+    "grid-logo-methods/caption": {
+      "source_sha256": "965de08a04426d35a288cece4ee525ff922c32628ea87a23fd6bd8aac91012f3",
+      "status": "reviewed",
+      "translation": "概率比例（method = \"probability\"）与香农信息量（method = \"bits\"）两种蛋白质序列标识高度模式对照。"
+    },
+    "fusion-custom-panels/caption": {
+      "source_sha256": "d495552243da3774fe085a9d3fafa76022dfba0131dfe990eb5517895443f731",
+      "status": "reviewed",
+      "translation": "使用 layout_fusion() 定制非等分双面板组合，将全局弦图中的 11–21 kb 区段桥接至共线性局部窗口。"
+    },
+    "data-coercion-validation/caption": {
+      "source_sha256": "bd64d216bce55534f92f48738b28845f4362accfc7296bb61dd1cda3c065984e",
+      "status": "reviewed",
+      "translation": "使用 as_ggchord_*() 转换自定义列名表、清洗 ggchord_data() 数据集、校验基因组层级并输出 data_report() 摘要。"
+    },
+    "import-genbank-fasta/caption": {
+      "source_sha256": "bb8cee617d1e0e9d98ae7eebe69c8ae3579c19e3f5e95c2955d72fbf344068db",
+      "status": "reviewed",
+      "translation": "从随包示例文件读取 FASTA 序列长度、GenBank 序列与注释包以及蛋白质结构域特征匹配表。"
+    },
+    "import-genome-alignments/caption": {
+      "source_sha256": "5c060c65afc43e97937e2bceeecc5c2236f33685682a1141845bf09e898ee135",
+      "status": "reviewed",
+      "translation": "将 UCSC chain、MAF 多序列比对与 MUMmer delta 文件读入标准 ggchord_import 导入对象。"
+    },
+    "import-bed-vcf-signals/caption": {
+      "source_sha256": "8c9c492e9669e9fedd86631f476e2bb2ab758b1490796b09b36f43969ac82643",
+      "status": "reviewed",
+      "translation": "读取 BED 区间、BEDPE 成对连接、VCF 变异记录与 BigWig 信号轨带，统一转换为一基升序闭区间。"
+    },
+    "biology-search-stats/caption": {
+      "source_sha256": "d4d4c659498f718230b8d19cec1f568e3d63bf20fba87c7af56ce4bb7eefdd98",
+      "status": "reviewed",
+      "translation": "依次执行引物结合检索、限制性内切酶筛选、常见质粒特征识别、CDS 蛋白翻译与比对频率/差异统计。"
+    },
+    "biology-plasmid-scan/caption": {
+      "source_sha256": "4d4b027b868d0b8e978ace01198c8d9e6efc44e68c0cc0fdf475b4fb3bed4cbe",
+      "status": "reviewed",
+      "translation": "综合内建引物检索、单切点酶切检索、独立标签层与 layout_annotations() 绘制的 pUC19 环状质粒图。"
+    },
+    "evidence-clusters-segment/caption": {
+      "source_sha256": "5a4c971c3f9e35911b2054b0c54e628077a5f69aec8d2c6398144e5b590691a1",
+      "status": "reviewed",
+      "translation": "执行成对连接过滤、去重、合并，按同源聚类连边，并将数据集与定量轨带聚焦至命名位点。"
+    },
+    "tracks-all-geoms/caption": {
+      "source_sha256": "bdbe619a709366b389b07cbabdcfc31278b9f11c57e873b8bf5143a20ee7f8c8",
+      "status": "reviewed",
+      "translation": "在 pUC19 参考骨架上下叠加展示五类定量轨带几何（bar、step、path、tile 与 interval）。"
+    },
+    "positions-lanes-gallery/caption": {
+      "source_sha256": "339abd75ffcd250830c8615af559fdb77e6e1a201e37dc8a4cbcd54279ac5010",
+      "status": "reviewed",
+      "translation": "在四条骨架上并排对比阅读框、转录本、分组、手工指定、跟随以及散开等六类位置调整器。"
+    },
+    "feature-shapes-parts/caption": {
+      "source_sha256": "207bc06f7ce7e9f9b9c7fed61040509c8e5863d71a73d049fe97301313311469",
+      "status": "reviewed",
+      "translation": "内建箭头与几何特征预设、shape_part() 分部双色着色以及 geom_seq_region() 骨架区段底色高亮。"
+    },
+    "themes-gallery/caption": {
+      "source_sha256": "bcd32716e563dfb58fe57a8b755bde4f53683c674ef2fe3990a4a8f6bc346b01",
+      "status": "reviewed",
+      "translation": "五套内建 ggchord 主题（默认、极简、出版、质粒与深色）在同一张双序列弦图上的视觉对照。"
+    },
+    "palettes-atlas/caption": {
+      "source_sha256": "e410bfbd6fcf885fbf9b5bc980187fd8fbb70ecaf8f7f44efd6e29a76258b4bb",
+      "status": "reviewed",
+      "translation": "涵盖全部十族内建 ggchord 科学色板的视觉色卡图鉴与 scales_ggchord() 角色标度总览。"
+    },
+    "diagnostics-inspect-export/caption": {
+      "source_sha256": "f76a5bb9ca5ba4079d32823fc529a445d29ad01e81734d06687242450945f27b",
+      "status": "reviewed",
+      "translation": "执行物理布局诊断、导出解析后的布局阶段、计算跨图共享 track_limits() 并换算来源与比对坐标。"
     }
   }
 }

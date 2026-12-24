@@ -35,4 +35,10 @@ pUC19	0	100	60
 
 {{example:window-members}}
 
+## 一并读取 BED、BEDPE、BigWig 与 VCF 输入 {#bed-vcf-bigwig}
+
+其余表格与二进制基因组读取器可将零基半开坐标（`read_bed()`、`read_bedpe()`、`read_bigwig()`）与变异记录（`read_vcf()`）统一转换为升序一基闭区间，直接供特征、连接或轨带图层使用。
+
+{{example:import-bed-vcf-signals}}
+
 [追踪五个阶段](diagnostics.md) · [选择实际输出尺寸](output.md)

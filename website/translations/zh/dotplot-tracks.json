@@ -1,0 +1,80 @@
+{
+  "source_sha256": "f34555603d3651bb5b3d0db6c46a64d02432251dc42337f94bc2326f3e2a27eb",
+  "blocks": {
+    "0": {
+      "source_sha256": "c4f7d072d7dc29ecedcb1d2005846563caa9d593e934a5830128c9541b1dd6e6",
+      "status": "reviewed",
+      "translation": "掌握单对点阵图与四序列矩阵的读法后，下一步是在双轴上更有条理地组织多序列矩阵比较。`layout_dotplot()` 可以分别为 X（查询）轴与 Y（目标）轴独立控制序列排序、显示方向、序列间距以及进化支分组。\n"
+    },
+    "1": {
+      "source_sha256": "4c0dcbeab8a23aa922f86e677d8c4aac16fe1c8f54ce67e23639cd0e66395bca",
+      "status": "reviewed",
+      "translation": "## 双轴支系分组并叠加 k-mer 词云与 HSP 线段 {#grouped-matrix}\n"
+    },
+    "2": {
+      "source_sha256": "13b5f6d1b4c704aa4ce6dec592a229142adc1fb425c95da93a8ee9fd4a9af4f1",
+      "status": "reviewed",
+      "translation": "向 `layout_dotplot()` 同时传入 `x_group_by = seq_groups(...)` 与 `y_group_by = seq_groups(...)`，可在支系之间插入更宽的视觉沟槽（`x_group_gap`、`y_group_gap`），而支系内部仍保持紧凑间距（`x_gap`、`y_gap`）。配合 **`geom_seq_group_label(axis = \"x\", side = \"top\", bracket = TRUE)`** 与 **`geom_seq_group_label(axis = \"y\", side = \"right\", bracket = TRUE)`**，可在矩阵外缘印出醒目的支系括号标题。\n"
+    },
+    "3": {
+      "source_sha256": "b466c117f8e685c89e4c3f832083567d9ff700e3c1d205710839ec223fa99b6f",
+      "status": "reviewed",
+      "translation": "在同一矩阵内叠加两层互补证据，可同时看清细粒度保守重复与过滤后的宏观共线性结构：\n"
+    },
+    "4": {
+      "source_sha256": "94ed88e6f678d6cfcea99cae31f72a2ea9d7fb41c416aed3ce51e2f616c569ec",
+      "status": "reviewed",
+      "translation": "- **`find_kmer_matches(..., k = 17, strand = \"both\")`** 配合 **`geom_dotplot_point()`** 将全部精确正向与反向互补 17-mer 匹配呈现为利落的背景点云。\n"
+    },
+    "5": {
+      "source_sha256": "43796ff6d8ed39f3630677798eb5a06e9a552d5a87cce376989bde1b89c80791",
+      "status": "reviewed",
+      "translation": "- **`geom_dotplot_segment()`** 叠加按相似度着色的 BLASTN HSP 区间（`scale_colour_identity_pct()`），清晰区分连续同源大块与零散短重复。\n"
+    },
+    "7": {
+      "source_sha256": "a135f7dde0006220aae26cbf73bd2d7782092b24067b63567b60247ea207769a",
+      "status": "reviewed",
+      "translation": "## 调优 k-mer 词长 `k` 与链向模式 {#kmer-tuning}\n"
+    },
+    "8": {
+      "source_sha256": "ba56d3cb3dad1a7b277a0c3ac32499f4cc160dd8fb1bbd55b839a6517bb1bf17",
+      "status": "reviewed",
+      "translation": "选择词长 `k` 是在灵敏度与背景噪点之间做权衡：\n"
+    },
+    "9": {
+      "source_sha256": "240ad9b3d342e07c90f79e9ede12e992a7e34466eac4da32b181f462fe6c61bd",
+      "status": "reviewed",
+      "translation": "| 词长 `k` | 最适用场景 | 视觉效果 |\n"
+    },
+    "10": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "11": {
+      "source_sha256": "89d80440bfc17bae254589a9ad6e30730da2c52c9a55f763358cd4e4c1d2a5cf",
+      "status": "reviewed",
+      "translation": "| `11`–`13` | 分化度较高基因组或短质粒（<10 kb） | 灵敏度高；随机背景噪点相对更密 |\n"
+    },
+    "12": {
+      "source_sha256": "c89049fcf4bb4021c74e2aed94d44019d3d276bf3404fcfff38289ac6820255e",
+      "status": "reviewed",
+      "translation": "| `15`–`19` | 近缘噬菌体、细胞器基因组或质粒家族 | 对角线清晰锐利，背景噪点极少 |\n"
+    },
+    "13": {
+      "source_sha256": "23dd2f707ca8ed9282bad86621e2c40bb7dd4168ae6b4aebbcc68c540cb348fe",
+      "status": "reviewed",
+      "translation": "| `21`–`31` | 大型染色体或高相似度共线性速检 | 精确保守核心极为干净，计算迅速 |\n"
+    },
+    "14": {
+      "source_sha256": "ccf3da6b728e47c4ab93f905752bbadbe29c8f4f1d58b971cc8f643cde764475",
+      "status": "reviewed",
+      "translation": "只要希望倒位以斜向下降对角线的形式与上升正向对角线同框呈现，请始终设置 `strand = \"both\"`。\n"
+    },
+    "15": {
+      "source_sha256": "3e052a6844bcbf46a307a690edaed10927f3bb66ec0c3bdd36f688b4457e349b",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 来源坐标如何映射至多面板点阵见[坐标、实例与身份](coordinates-identity.md)，序列统计与基序检索工具见[内建序列检索、翻译与统计](sequence-biology.md)。\n"
+    }
+  }
+}

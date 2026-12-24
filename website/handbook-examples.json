@@ -1076,24 +1076,271 @@
   },
   "case-grid": {
     "kind": "plot",
-    "width": 12,
-    "height": 7.5,
+    "width": 10.6,
+    "height": 7.4,
     "dpi": 144,
     "background": "#FFFCF5",
     "caption": {
-      "zh": "七条仙人掌叶绿体序列（第 335–384 列）按每行 25 列折行展示，整合一致序列、序列标识、占空率柱轨与切点标记。",
-      "en": "Seven Opuntia chloroplast sequences (columns 335–384) wrapped into two 25-column blocks with consensus, logos, occupancy bars and cut markers."
+      "zh": "八条植物查尔酮合酶（CHS）蛋白序列（第 306–365 列）折排为两组 30 列字符网格，整合柔雅生化残基配色、4.3-bit 蛋白序列标识、香农保守度轨带与催化三联体基序标尺。",
+      "en": "Eight plant chalcone synthase (CHS) protein sequences (columns 306–365) wrapped into two 30-column blocks with soft biochemical colouring, 4.3-bit protein logo, Shannon conservation track and catalytic triad motif bar."
     }
   },
   "case-circular-rings": {
     "kind": "plot",
-    "width": 11,
-    "height": 10,
+    "width": 9.4,
+    "height": 9.6,
     "dpi": 144,
     "background": "#FFFCF5",
     "caption": {
-      "zh": "四个噬菌体基因组排布为两个同心环，展示各环 GC% 轨带、266 个 CDS 箭头及跨环 BLASTN 连接带。",
-      "en": "Four bacteriophage genomes arranged into two concentric rings with per-ring GC% tracks, 266 CDS arrows and cross-ring BLASTN ribbons."
+      "zh": "六条真实环状质粒排布于三层同心工程圆环（pUC19、经典克隆骨架、现代表达载体），外环叠加 GC% 轨带、功能元件箭头与跨环正向/倒位模块连带。",
+      "en": "Six real circular plasmids arranged on three concentric engineering tiers (pUC19, cloning backbones, expression vectors) with outer GC% track, curated plasmid element arrows and shared forward/inverted cassette ribbons."
+    }
+  },
+  "chord-bundle-density": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 7.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "经 suggest_sequence_layout() 优化排布的弦图，结合 stat_link_bundle() 与 stat_link_density() 汇总密集同源匹配。",
+      "en": "Chord diagram ordered by suggest_sequence_layout(), summarizing dense hits with stat_link_bundle() and stat_link_density()."
+    }
+  },
+  "chord-groups-breaks": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 7.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "带分组括号标题（geom_seq_group_label()）、断轴记号（geom_seq_break()）与连带端点偏置的分组弦图。",
+      "en": "Grouped chord diagram with clade brackets (geom_seq_group_label()), break marks (geom_seq_break()) and offset ribbon ends."
+    }
+  },
+  "collinear-vertical-anchor": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 7.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "竖向共线性布局（axis = \"y\"），配弯曲连带与 5'/3' 序列端点标记。",
+      "en": "Vertical collinear layout (axis = \"y\") with curved ribbons and 5'/3' terminal end caps and labels."
+    }
+  },
+  "collinear-shared-scalebar": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "起点对齐的共线性行，共享底部单一标尺（placement = \"shared\"）、5 kb 比例尺与锯齿断轴记号。",
+      "en": "Start-aligned collinear rows sharing one bottom coordinate ruler (placement = \"shared\"), a 5 kb scalebar and zigzag break marks."
+    }
+  },
+  "spokes-geometry-tracks": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 8.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "带中心留空（inner_radius）与两组扇区留白的微弯辐条图，每条辐条均挂载 GC% 面积轨带。",
+      "en": "Curved radiating spokes split into two clades with inner_radius clearance and a per-spoke GC% area track."
+    }
+  },
+  "sankey-horizontal-tips": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "水平双行桑基图（axis = \"x\"），将聚合后的同源通道以带方向箭头端（tip = \"to\"）的连带相连。",
+      "en": "Horizontal Sankey banks (axis = \"x\") connecting bundled link corridors with directional arrow tips (tip = \"to\")."
+    }
+  },
+  "sankey-instance-filter": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "利用 instance_id 在桑基图左侧查询列单独绘制链向 CDS 箭头、在右侧目标列单独标注序列名称。",
+      "en": "Vertical Sankey diagram placing stranded CDS arrows solely on the left query bank and sequence labels solely on the right bank via instance_id."
+    }
+  },
+  "circular-three-rings": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 8.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "三层同心质粒环（pETDuet-1、pBR322、pUC19）沿相邻环廊连接共享元件，并配圆心总标题。",
+      "en": "Three concentric plasmid rings (pETDuet-1, pBR322, pUC19) linked across adjacent corridors with a centered inner ring title."
+    }
+  },
+  "dotplot-marginal-tracks": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 8.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "双轴按支系分组的四基因组点阵矩阵，叠加 17-mer 精确词云与按相似度着色的 HSP 比对线段。",
+      "en": "Four-genome dot-plot matrix grouped into two clades along both axes, overlaying 17-mer word clouds with identity-coloured HSP segments."
+    }
+  },
+  "grid-protein-diff": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "以参考点差模式（reference = \"Equisetum CHSY\"）展示查尔酮合酶 N 端比对，并叠加非空位占空率柱状轨带。",
+      "en": "Chalcone synthase N-terminal alignment rendered in reference dot-diff mode (reference = \"Equisetum CHSY\") with an occupancy bar track."
+    }
+  },
+  "grid-logo-methods": {
+    "kind": "plot",
+    "width": 9.4,
+    "height": 7.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "概率比例（method = \"probability\"）与香农信息量（method = \"bits\"）两种蛋白质序列标识高度模式对照。",
+      "en": "Side-by-side comparison of probability-scaled (method = \"probability\") and information-content (method = \"bits\") protein sequence logos."
+    }
+  },
+  "fusion-custom-panels": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 5.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "使用 layout_fusion() 定制非等分双面板组合，将全局弦图中的 11–21 kb 区段桥接至共线性局部窗口。",
+      "en": "Asymmetric two-panel Fusion layout built with layout_fusion(), linking a 11–21 kb locus from a global chord overview to a windowed collinear view."
+    }
+  },
+  "data-coercion-validation": {
+    "kind": "data",
+    "caption": {
+      "zh": "使用 as_ggchord_*() 转换自定义列名表、清洗 ggchord_data() 数据集、校验基因组层级并输出 data_report() 摘要。",
+      "en": "Coercing custom tables with as_ggchord_*(), cleaning a ggchord_data() bundle, validating genome hierarchy and inspecting data_report()."
+    }
+  },
+  "import-genbank-fasta": {
+    "kind": "data",
+    "caption": {
+      "zh": "从随包示例文件读取 FASTA 序列长度、GenBank 序列与注释包以及蛋白质结构域特征匹配表。",
+      "en": "Reading FASTA lengths, GenBank sequence/annotation bundles and protein signature matches from bundled tutorial files."
+    }
+  },
+  "import-genome-alignments": {
+    "kind": "data",
+    "caption": {
+      "zh": "将 UCSC chain、MAF 多序列比对与 MUMmer delta 文件读入标准 ggchord_import 导入对象。",
+      "en": "Reading UCSC chain, MAF multiple alignment and MUMmer delta alignment bundles into canonical ggchord_import objects."
+    }
+  },
+  "import-bed-vcf-signals": {
+    "kind": "data",
+    "caption": {
+      "zh": "读取 BED 区间、BEDPE 成对连接、VCF 变异记录与 BigWig 信号轨带，统一转换为一基升序闭区间。",
+      "en": "Reading BED intervals, BEDPE paired links, VCF variants and BigWig tracks into ascending one-based closed coordinates."
+    }
+  },
+  "biology-search-stats": {
+    "kind": "data",
+    "caption": {
+      "zh": "依次执行引物结合检索、限制性内切酶筛选、常见质粒特征识别、CDS 蛋白翻译与比对频率/差异统计。",
+      "en": "Running primer binding search, restriction digest filtering, common plasmid feature discovery, CDS translation and alignment statistics."
+    }
+  },
+  "biology-plasmid-scan": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 8.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "综合内建引物检索、单切点酶切检索、独立标签层与 layout_annotations() 绘制的 pUC19 环状质粒图。",
+      "en": "Circular pUC19 plasmid map combining built-in primer binding, unique restriction site search, independent label layers and layout_annotations()."
+    }
+  },
+  "evidence-clusters-segment": {
+    "kind": "data",
+    "caption": {
+      "zh": "执行成对连接过滤、去重、合并，按同源聚类连边，并将数据集与定量轨带聚焦至命名位点。",
+      "en": "Filtering, deduplicating and merging pairwise links, linking orthology clusters, segmenting bundles and focusing signal tracks onto named loci."
+    }
+  },
+  "tracks-all-geoms": {
+    "kind": "plot",
+    "width": 9.4,
+    "height": 6.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在 pUC19 参考骨架上下叠加展示五类定量轨带几何（bar、step、path、tile 与 interval）。",
+      "en": "Five specialized quantitative track geometries (bar, step, path, tile and interval) stacked above and below the pUC19 reference."
+    }
+  },
+  "positions-lanes-gallery": {
+    "kind": "plot",
+    "width": 9.4,
+    "height": 6.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "在四条骨架上并排对比阅读框、转录本、分组、手工指定、跟随以及散开等六类位置调整器。",
+      "en": "Visual comparison of reading-frame, transcript, grouped, manual, follower and spread position adjustments across four backbones."
+    }
+  },
+  "feature-shapes-parts": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "内建箭头与几何特征预设、shape_part() 分部双色着色以及 geom_seq_region() 骨架区段底色高亮。",
+      "en": "Built-in arrow and geometric feature presets, two-tone shape_part() styling and soft geom_seq_region() locus highlights."
+    }
+  },
+  "themes-gallery": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "五套内建 ggchord 主题（默认、极简、出版、质粒与深色）在同一张双序列弦图上的视觉对照。",
+      "en": "All five built-in ggchord themes (default, minimal, publication, plasmid and dark) applied to the identical two-sequence chord plot."
+    }
+  },
+  "palettes-atlas": {
+    "kind": "plot",
+    "width": 9.4,
+    "height": 5.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "zh": "涵盖全部十族内建 ggchord 科学色板的视觉色卡图鉴与 scales_ggchord() 角色标度总览。",
+      "en": "Visual swatch atlas covering all ten built-in ggchord palette families alongside default role-scale lookup via scales_ggchord()."
+    }
+  },
+  "diagnostics-inspect-export": {
+    "kind": "data",
+    "caption": {
+      "zh": "执行物理布局诊断、导出解析后的布局阶段、计算跨图共享 track_limits() 并换算来源与比对坐标。",
+      "en": "Inspecting physical layout diagnostics, exporting resolved layout stages, computing shared track_limits() and mapping alignment positions."
     }
   }
 }

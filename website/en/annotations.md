@@ -13,6 +13,17 @@ Find bases 32–40, where both gene intervals are present. A position adjustment
 
 {{example:first-circular}}
 
+## Compare frame, transcript, grouped, manual and follower positions {#lane-gallery}
+
+The four-row figure below places five specialized `position_*()` helpers side by side on identical 1,200 bp backbones:
+
+- **`position_lanes_frame()`** separates six-frame coding intervals (`+1..+3` and `-1..-3`) onto fixed reading-frame tracks.
+- **`position_lanes_transcript()`** keeps all exons sharing a `position_unit` (`transcript_id`) aligned on one horizontal isoform row.
+- **`position_lanes_group()`** partitions overlapping features into ordered named lane blocks (`Core` vs. `Accessory`).
+- **`position_lanes_manual()`** honours an explicit numeric `position_lane`, **`position_follow()`** locks secondary domain marks directly onto the resolved position of a named feature layer, and **`position_spread()`** separates closely spaced point sites without altering their source coordinates.
+
+{{example:positions-lanes-gallery}}
+
 ## Bind two labels to the placed features {#anchors}
 
 Give each interval a `feature_id` and name the feature layer. Supply rows 1 and 3 to the label layer and point its `layer` at that named layer. The middle interval participates in placement even though only the two outer intervals have labels.

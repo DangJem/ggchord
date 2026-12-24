@@ -1,11 +1,6 @@
 {
-  "source_sha256": "6633215155b6f8e5b35b0ede4559eae022c4e5b26d106cc2c1290e5b8f53cc76",
+  "source_sha256": "1f06c37374cf4373295d53de8c3394fe5db2ec34f9fdd2cf5bff0915ccccb6c6",
   "strings": {
-    "start/0/title": {
-      "source_sha256": "7a49dbad03e9d8cbe988b29c72779064fe589f026a95f93efbbca2e4887bb6e7",
-      "status": "reviewed",
-      "translation": "理念、演进与徽标"
-    },
     "plots/0/title": {
       "source_sha256": "7082654643eaeedc7bb77296bfa1b1ea33239aa9cf8fadd8545761758a175a26",
       "status": "reviewed",

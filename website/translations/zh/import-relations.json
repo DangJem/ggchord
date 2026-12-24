@@ -1,5 +1,5 @@
 {
-  "source_sha256": "06c2310c9b71934550700589767824dbe9034b352d9a895b07f5fa767a8a6789",
+  "source_sha256": "d1984d777d97b206b31890f7e6598a7e1a5baf50eab171476c655e1be61b3fa1",
   "blocks": {
     "0": {
       "source_sha256": "1cdeafac0d8ccf5a90fc9e5f270f7f6c5c1746132d28116926baa9168aa00643",
@@ -32,21 +32,26 @@
       "translation": "PAF 的前五列给出查询标识、长度、端点和相对链方向，接着四列描述目标。下面是第一条记录的 12 个必填字段，省略了后续的可选标签。可将负号与目标的原始端点和读取结果对照。\n"
     },
     "10": {
-      "source_sha256": "fd7993780d6c19fdcc223c2b74f295c3a0ab2541bbcb217adc962a7f21903492",
+      "source_sha256": "7cbfd4c28c58d193f541f11afb1052d51422bc39fd525cd0a5a1499ef89acd48",
       "status": "reviewed",
-      "translation": "原文件中目标端边界 7,862、17,357 转成一基闭区间 7,863 至 17,357，负链信息继续保留。将单条 HSP 传给[比对点图](dotplot.md)。读取 [chain](../../man/read_chain.Rd) 或 [delta](../../man/read_delta.Rd) 后，比对块分别位于 `links$chain` 或 `links$delta`。前者需要 Biopython，后者需要 MUMmer 的 show-coords 可执行程序。若文件中已经逐行成对记录区间，[BEDPE](../../man/read_bedpe.Rd) 能保留这种配对。\n"
+      "translation": "原文件中目标端边界 7,862、17,357 转成一基闭区间 7,863 至 17,357，负链信息继续保留。将单条 HSP 传给[比对点图](dotplot.md)。读取 [chain](../../man/read_chain.Rd)、[MAF](../../man/read_maf.Rd) 与 [delta](../../man/read_delta.Rd) 会返回 `ggchord_import` 集合（`$links`、`$alignments`、`$sequences`、`$report`）。chain 与 MAF 读取器需要 Biopython，delta 读取器需要 MUMmer 的 `show-coords` 可执行程序。若文件中已经逐行成对记录区间，[BEDPE](../../man/read_bedpe.Rd) 能保留这种配对。\n"
     },
     "11": {
+      "source_sha256": "a04b677b19095df6b405a6c129b6850b0a53034abe8cf2b28846acaa250e0cd2",
+      "status": "reviewed",
+      "translation": "## 读取全基因组 chain、MAF 与 MUMmer delta 比对 {#genome-alignments}\n"
+    },
+    "13": {
       "source_sha256": "bb92d244464cfdae05866d4a8f0a65e390dc20b6f5c8973555a542d1a9d5094b",
       "status": "reviewed",
       "translation": "## 建立配对前先检查成员关系 {#members}\n"
     },
-    "12": {
+    "14": {
       "source_sha256": "f4c1d26b8fd158899878f34e1b2d42d789a620d7ee4987116e4f2e7a8b2b0d4e",
       "status": "reviewed",
       "translation": "一行原文给出组 1166 及其四个植物特征 ID。读取后每个成员各占一行，来源均为文件第 1 行。要将成员画成一对对连接，还需要各特征的位置和选择连接对象的规则。\n"
     },
-    "15": {
+    "17": {
       "source_sha256": "0b8d612048d308acd0f1b74fd2f4508dda0b154df78257006809d9b68ac94c48",
       "status": "reviewed",
       "translation": "[验证与汇总证据](evidence-operations.md) · [连接区间与位点](multi-sequence-links.md)\n"

@@ -131,6 +131,7 @@ def manual_home(lang, base):
         keys = module['figures']
         tabbed = module.get('mode') == 'tabs' and len(keys) > 1
         first_case = complete_figures[previews[keys[0]]['full']]['page']
+        badge = f'<span class="home-card-coord">{escape(module["coord"])}</span>' if module.get('coord') else ''
         if tabbed:
             heading = case_link(first_case, title)
             buttons = []
@@ -145,18 +146,19 @@ def manual_home(lang, base):
                 )
                 panels.append(picture(key, show_caption=False, panel_id=pid, hidden=(idx > 0)))
             tabs_html = f'<div class="home-card-tabs" role="tablist" aria-label="{escape(title)}">{"".join(buttons)}</div>'
-            art = ''.join(panels)
-            header_html = f'<div class="home-card-header"><h2 id="home-{slug}">{heading}</h2>{tabs_html}</div>'
+            art = tabs_html + ''.join(panels)
+            art_class = 'home-module-art home-module-art-tabbed'
+            header_html = f'<div class="home-card-header"><h2 id="home-{slug}">{heading}</h2>{badge}</div>'
         else:
             heading = escape(title) if len(keys) > 1 else case_link(first_case, title)
             art = ''.join(picture(key, show_caption=(len(keys) > 1)) for key in keys)
-            badge = f'<span class="home-card-coord">{escape(module["coord"])}</span>' if module.get('coord') else ''
+            art_class = 'home-module-art'
             header_html = f'<div class="home-card-header"><h2 id="home-{slug}">{heading}</h2>{badge}</div>'
         purpose_html = f'<p class="home-purpose">{purpose}</p>' if purpose else ''
         cards.append(
             f'<section class="home-module" data-module="{slug}" aria-labelledby="home-{slug}">'
             f'{header_html}{purpose_html}'
-            f'<div class="home-module-art">{art}</div></section>'
+            f'<div class="{art_class}">{art}</div></section>'
         )
 
     hero = content['hero']

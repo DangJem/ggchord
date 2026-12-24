@@ -1,0 +1,60 @@
+{
+  "source_sha256": "b7942cc91ffd5dd8ab25eccf1003271874969a8981b5b08281937aa1ddba2f60",
+  "blocks": {
+    "0": {
+      "source_sha256": "9a9c7cac204020f3cccff57a6c6ad9492feb7cfb5bb5eaa3e62a7691ce1c203f",
+      "status": "reviewed",
+      "translation": "`ggchord` 绝不会在绘图背后偷偷执行基序检索、引物比对、酶切消化或蛋白翻译。相反，它提供了一套显式、可核验的准备函数，让每一条生物学坐标、酶切边界与序列统计量在进入绘图图层之前都完全透明可查。\n"
+    },
+    "1": {
+      "source_sha256": "a1a9b1c3018fc74485b56b14d65f80a18ae089a935bd78654ae9806a6423d583",
+      "status": "reviewed",
+      "translation": "## 引物、酶切位点、常见特征与序列统计 {#search-and-stats}\n"
+    },
+    "2": {
+      "source_sha256": "f2c8b3a94c2e1df9af8f1755b08eac74b853ab033b9af684766c056e920b3abc",
+      "status": "reviewed",
+      "translation": "六组核心辅助函数可直接将原始 DNA 或蛋白质序列表整理为标准 `ggchord` 数据框：\n"
+    },
+    "3": {
+      "source_sha256": "001267ecc4eb1eed27112f6193baab7ae6dd01819d71628787c43b3271d14481",
+      "status": "reviewed",
+      "translation": "- **`primer_catalog()`** 与 **`find_primer_bindings()`** 将内建标准测序引物库（或自定义引物表）匹配到线性或环状分子上（`circular = TRUE`），记录退火碱基数、错配数与唯一性。\n"
+    },
+    "4": {
+      "source_sha256": "0a24f8e23890eb13004f53be8ab10883bf94290af7acac4e12c191585d749d2d",
+      "status": "reviewed",
+      "translation": "- **`find_restriction_sites()`** 与 **`filter_restriction_sites()`** 扫描 REBASE 限制性内切酶识别基序（保留精确的碱基间 `cut_top` / `cut_bottom` 边界与黏末端类型），并支持按单切点、6-bp 酶或商用酶筛选。\n"
+    },
+    "5": {
+      "source_sha256": "a0f585fe4d19f655d2c00d2826fbf082bdad653ff08e4e344a89d4e3295bf2f9",
+      "status": "reviewed",
+      "translation": "- **`find_common_features()`** 对照随包精选质粒特征数据库自动识别常见载体元件（`ori`、`AmpR`、启动子、终止子等）。\n"
+    },
+    "6": {
+      "source_sha256": "627a2c2d8eaf873face269f661cade321b0d9406e9505554e427cb2133b2e2f6",
+      "status": "reviewed",
+      "translation": "- **`sequence_statistics()`** 计算精确长度、GC% 与 AT%；**`build_ggchord_cds()`** 配合 **`translate_ggchord_cds()`** 组装编码区模型，并依据显式声明的 NCBI 遗传密码表（如大肠杆菌/质粒编码区采用 `genetic_code = 11L`）翻译为氨基酸序列。\n"
+    },
+    "7": {
+      "source_sha256": "f83ea107d7e5e78d1b6d831fcb7eeaf3150b5d98a5f669c0bbe3550fc5ebea33",
+      "status": "reviewed",
+      "translation": "- **`alignment_frequencies()`** 与 **`alignment_differences()`** 在任意比对对象上汇总逐列残基频数以及相对于参考行的替换差异。\n"
+    },
+    "9": {
+      "source_sha256": "596b8c15d0913c9c4d73e63e6ca1f3f25d3ac6864a6854384bacb1f6dfa908ee",
+      "status": "reviewed",
+      "translation": "## 将检索结果直接送入环状质粒图 {#plasmid-scan}\n"
+    },
+    "10": {
+      "source_sha256": "26440d94d3de006b93d56e53900b17f4991065136a25581a0cb8d67218ab17a0",
+      "status": "reviewed",
+      "translation": "由于每项检索函数都直接输出规范的 `seq_id`、`start`/`end`（或 `pos`）、`strand` 与唯一身份列（`primer_id`、`site_id`），你可以将其结果无缝接入 **`geom_primer()` / `geom_primer_label()`**、**`geom_site()` / `geom_site_label()`** 以及 **`geom_cuts()` / `geom_cuts_label()`**，并在 **`layout_annotations(preset = \"circular_inside\")`** 下实现形状与文字的独立绑定与冲突检校。\n"
+    },
+    "12": {
+      "source_sha256": "180226977032e082e907f42bb6b4c674997aeb50e94d1ec1fbd43f6b0c3da23f",
+      "status": "reviewed",
+      "translation": "> **相关指南：** 在质粒绘图中实战应用见[引物位点与酶切边界](circular-cuts.md)，浏览 13 套质粒完整范例见[质粒图完整案例](plasmid-catalog.md)，蛋白质比对展示见[蛋白质比对、参考点差与序列标识模式](grid-proteins.md)。\n"
+    }
+  }
+}

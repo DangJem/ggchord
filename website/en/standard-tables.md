@@ -91,3 +91,9 @@ For either link shape, use `row_id` and `row_id2` to select Grid rows, `instance
 On a signal table, `value_unit` is a nonempty measurement unit or `NA`, not a track height. On a Grid, `display_col` and `display_row` are reserved for geometry. Only an alignment can have gaps: each `-` or `.` keeps its column and has `pos = NA`.
 
 Use `data_report()` for input lineage. In a layout export, check `stage_status` before using a layer’s geometry. A position query returns `x` and `y` for the display, not replacements for `seq_id` and `pos`. Inspect `status` and `reason` when a position cannot be resolved.
+
+## Coerce, clean, validate and report external tables {#coercion-workflow}
+
+When your tables arrive with custom column headers (`contig`, `from`, `to`, `pid`), use the `as_ggchord_*()` family (`as_ggchord_seq()`, `as_ggchord_feature()`, `as_ggchord_link()`, `as_ggchord_grid()`) with explicit `columns = c(...)` mappings to standardize them without silently guessing column names. Bundle related tables into one **`ggchord_data()`** object, sanitize labels or coordinates with **`clean_ggchord_data()`**, verify multi-level genome groupings with **`validate_ggchord_hierarchy()`**, and audit the result with **`data_report()`**.
+
+{{example:data-coercion-validation}}

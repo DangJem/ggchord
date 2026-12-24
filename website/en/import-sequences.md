@@ -35,6 +35,12 @@ The two files above describe different molecules. The FASTA belongs to pUC19, so
 
 Find the arrow near 13,000 bp. It starts at 13,064 and ends at 14,554, just as in the printed row above. All eight CDS records in this example file use the same reference. With your own GFF3, replace `file` with its path and read the actual reference names and full lengths from its declarations or the matching FASTA. If the IDs disagree, check which reference and version each file describes before combining them.
 
+## Read FASTA lengths, GenBank bundles and protein signatures {#genbank-signatures}
+
+Beyond GFF3, three common sequence-and-annotation readers return canonical `ggchord` tables directly from bundled tutorial files: **`read_fasta_lengths()`** (always declare `seq_unit = "bp"` or `"aa"`), **`read_genbank()`** (returning a `ggchord_import` bundle containing both `$sequences` and `$features`), and **`read_signature_matches()`** (for InterProScan / Pfam protein domain hits).
+
+{{example:import-genbank-fasta}}
+
 ## Choose the reader that preserves the source record {#formats}
 
 | Source | What to retrieve | Detail to check |

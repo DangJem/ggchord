@@ -1,5 +1,5 @@
 {
-  "source_sha256": "06c660eb3a2bbd0c617c7cbfee5edd59e22f79b3a55979b2125d668d485d6d05",
+  "source_sha256": "26c07521880e95b969e2c321a2a2c2c6c998bd70b7348bd84e05c3006511abd7",
   "blocks": {
     "0": {
       "source_sha256": "0e28c5e1761b04deffc62e94b5438f6a87b19f96619cdf8e5f48f183fff20d9b",
@@ -47,41 +47,51 @@
       "translation": "在约 13,000 bp 的地方找一支箭头。它从 13,064 延伸到 14,554，与前面打印的记录相符。文件里的八条 CDS 都落在这条参考上。换自己的 GFF3 时，把 `file` 换成实际路径，从文件头或与之配套的 FASTA 取得每条参考的名称和全长。若标识对不上，应先核对两个文件描述的参考及其版本。\n"
     },
     "14": {
+      "source_sha256": "cfe96856d6e3051fd2d07c50d3a21b2287b61447c72ebd8e241a4915391d3d6d",
+      "status": "reviewed",
+      "translation": "## 读取 FASTA 长度、GenBank 注释包与蛋白质结构域特征 {#genbank-signatures}\n"
+    },
+    "15": {
+      "source_sha256": "5e9e1249284e24d3d8cf592d525dda7d22f364ea5fb2f58f49361ef66c85f42c",
+      "status": "reviewed",
+      "translation": "除 GFF3 外，还有三类常用序列与注释读取器可直接读取随包示例文件并返回规范 `ggchord` 表格：**`read_fasta_lengths()`**（须显式声明 `seq_unit = \"bp\"` 或 `\"aa\"`）、**`read_genbank()`**（返回同时包含 `$sequences` 与 `$features` 的 `ggchord_import` 集合）以及 **`read_signature_matches()`**（用于 InterProScan / Pfam 蛋白质结构域命中记录）。\n"
+    },
+    "17": {
       "source_sha256": "7b144cb18522d4c57ccc3be5f2c2bfa8b0d2a2fb36753f836db481333cb91b6a",
       "status": "reviewed",
       "translation": "## 选择能保留来源语义的读取方法 {#formats}\n"
     },
-    "15": {
+    "18": {
       "source_sha256": "b8943222c1e2da5651132c6c49c328cbc738589d3efec1d138b935a9f5e8511d",
       "status": "reviewed",
       "translation": "| 来源 | 取出的内容 | 核对事项 |\n"
     },
-    "16": {
+    "19": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "17": {
+    "20": {
       "source_sha256": "cbd417c840560ae7d72f1caf0cce6f9284f6de268f1d75c3d08b8774b5865cca",
       "status": "reviewed",
       "translation": "| GFF3 | [特征行](../../man/read_gff3.Rd) | 父级标识、链向与阅读框相位。未知链向保留未知。 |\n"
     },
-    "18": {
+    "21": {
       "source_sha256": "97f5d7d0529433937eaa771859933c1bf9d039f0ebfc043c630764d11e08dfcc",
       "status": "reviewed",
       "translation": "| GenBank | [序列字典和注释](../../man/read_genbank.Rd) | 通过可选 Biopython 解码器取得 `sequences` 和 `features$annotation`，留意分段位置。 |\n"
     },
-    "19": {
+    "22": {
       "source_sha256": "911e96eee3acb6017dc88b6854d0954c3b3d36567870916f579b3f268571f9c0",
       "status": "reviewed",
       "translation": "| BED | [特征区间](../../man/read_bed.Rd) | 文件中的左闭右开区间转为一基闭区间，BED12 的分块信息继续保留。 |\n"
     },
-    "20": {
+    "23": {
       "source_sha256": "28fc3be76df3ca05be3a28af0b6c3dd05b00ffb67d6851c86432c888ce7648ee",
       "status": "reviewed",
       "translation": "| VCF | [变异与来源字典](../../man/read_vcf.Rd) | 可选的 VariantAnnotation 读取器保留参考等位跨度和替代等位记录。检查字典中缺失的全长以及未定位记录。 |\n"
     },
-    "21": {
+    "24": {
       "source_sha256": "ca28d7a409e0e63860c3170fb9865b37be43b2b95bed55cc1c29f7f1939535fe",
       "status": "reviewed",
       "translation": "将标识与[参考表](data.md#fields)核对，再进入[局部编码窗口](projection.md)或[完整圆图](circular.md)。\n"

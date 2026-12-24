@@ -35,4 +35,10 @@ Inspect `covered`, `denominator` and `source_rows` in the statistic for the name
 
 {{example:window-members}}
 
+## Read BED, BEDPE, BigWig and VCF inputs together {#bed-vcf-bigwig}
+
+The remaining tabular and binary genomic readers convert half-open 0-based coordinates (`read_bed()`, `read_bedpe()`, `read_bigwig()`) and variant records (`read_vcf()`) into ascending one-based closed intervals ready for feature, link, or track layers.
+
+{{example:import-bed-vcf-signals}}
+
 [Trace all five stages](diagnostics.md) · [Choose a physical output size](output.md)

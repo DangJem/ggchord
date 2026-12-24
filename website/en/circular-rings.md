@@ -22,6 +22,12 @@ When links span three or more rings, `route = "radial"` inspects the full ribbon
 - `crossing = "error"` stops if any intermediate ring would be crossed;
 - `crossing = "allow"` draws the crossing ribbon without warning.
 
+## Three-ring series and circle-centre titles {#three-rings}
+
+Connecting only strictly adjacent tiers — for example, `pUC19` (inner ring) to `pBR322` (middle ring) and `pBR322` to `pETDuet-1` (outer ring) — keeps every ribbon inside its own inter-ring corridor with zero intermediate-ring crossings. Adding `geom_seq_label_circle_center()` places a crisp centered title inside the innermost ring so the circular composition stays balanced.
+
+{{example:circular-three-rings}}
+
 > **Further reading in Data and operations:** Learn more about `seq_groups()` in [Sequence layout, windows and groups](multi-sequence-layout.md), and per-ring track scaling in [Quantitative tracks](tracks.md) and [Scale scope](scale-scope.md).
 
-See a full four-genome real-data example in the [multi-ring circular case](case-circular-rings.md), or continue to [reading dense plasmid maps](circular-density.md).
+See the complete six-plasmid real-data composition in the [three-ring plasmid lineage flagship](case-circular-rings.md), or continue to [reading dense plasmid maps](circular-density.md).

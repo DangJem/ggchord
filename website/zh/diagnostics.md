@@ -26,6 +26,16 @@
 | `position` | 图层提供的实体位置、锚点和显示实例。 |
 | `geometry` | 最终视图中的几何表达。 |
 
+## 诊断物理适配、导出布局几何并换算比对坐标 {#diagnose-and-export}
+
+以下三组检查函数让你在导出 PDF 或 SVG 之前，就能以程序化方式审计成品图形：
+
+- **`diagnose_ggchord()`** 在真实目标画布尺寸（`width`、`height`、`units`）下检查物理净距、标签排布状态与裁切情况，并返回结构化诊断报告（`action = "report"`）。
+- **`export_ggchord_layout()`** 从同一次物理布局求解中导出各图层的最终几何、标度与阶段状态。
+- **`track_limits()`** 为跨图同名定量轨带计算统一的 Y 轴范围；**`map_alignment_position()`** 则在来源残基位置（`"source"`）与含空位比对列（`"alignment"`）之间精确双向换算。
+
+{{example:diagnostics-inspect-export}}
+
 ## 按症状选择核对方法 {#checks}
 
 | 症状 | 下一步查看什么 |

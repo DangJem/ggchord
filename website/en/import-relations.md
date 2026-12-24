@@ -22,7 +22,11 @@ BVI_023A	19600	1727	11139	-	Cflag_017A	21485	7862	17357	9214	9560	60
 
 {{example:reader-reverse-paf}}
 
-The raw target bounds 7,862 and 17,357 convert to 7,863–17,357 inclusive; the minus strand is retained. Pass individual HSPs to a [dot plot](dotplot.md). Block ranges read using [chain](../../man/read_chain.Rd) and [delta](../../man/read_delta.Rd) are available as `links$chain` and `links$delta`, respectively. The chain reader requires Biopython; the delta reader requires the MUMmer show-coords executable. For explicitly paired intervals, [BEDPE](../../man/read_bedpe.Rd) preserves the input pairing.
+The raw target bounds 7,862 and 17,357 convert to 7,863–17,357 inclusive; the minus strand is retained. Pass individual HSPs to a [dot plot](dotplot.md). Block ranges read using [chain](../../man/read_chain.Rd), [MAF](../../man/read_maf.Rd), and [delta](../../man/read_delta.Rd) return a `ggchord_import` collection (`$links`, `$alignments`, `$sequences`, `$report`). The chain and MAF readers require Biopython; the delta reader requires the MUMmer `show-coords` executable. For explicitly paired intervals, [BEDPE](../../man/read_bedpe.Rd) preserves the input pairing.
+
+## Read whole-genome chain, MAF and MUMmer delta alignments {#genome-alignments}
+
+{{example:import-genome-alignments}}
 
 ## Inspect group membership before constructing pairs {#members}
 

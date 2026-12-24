@@ -22,6 +22,12 @@
 - `crossing = "error"` 一旦检测到穿越中间环立即报错停止；
 - `crossing = "allow"` 允许穿越并静默绘制。
 
+## 三环级联与圆心标题 {#three-rings}
+
+仅连接严格相邻的环层——例如将内环 `pUC19` 连向中环 `pBR322`，再将 `pBR322` 连向外环 `pETDuet-1`——可令每条同源连带安分落于各自环廊之内，彻底避免跨越中间圆环。加入 `geom_seq_label_circle_center()` 即可在最内环中央安放利落的总标题，让环形构图更加均衡。
+
+{{example:circular-three-rings}}
+
 > **数据与操作延伸阅读：** `seq_groups()` 的完整用法见[序列布局、窗口与分组](multi-sequence-layout.md)，按环隔离轨带标度见[定量轨道](tracks.md)与[标度作用域](scale-scope.md)。
 
-查看基于真实四基因组的完整[多环环形比较案例](case-circular-rings.md)，或继续阅读[密集质粒图的阅读与调优](circular-density.md)。
+六质粒真实数据的完整三环构图见[三环质粒谱系比较图](case-circular-rings.md)，或继续阅读[密集质粒图的阅读与调优](circular-density.md)。

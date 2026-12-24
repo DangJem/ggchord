@@ -29,16 +29,18 @@ home_sankey <- home_relationship("sankey",
   theme(plot.margin = margin(13, 10, 12, 10))
 home_circular <- flagship_cases$circular$map
 home_circular_rings <- flagship_cases[["circular-rings"]]$ring_overview +
+  labs(title = NULL, subtitle = NULL) +
   home_theme +
-  theme(plot.margin = margin(6, 6, 6, 6))
+  theme(plot.margin = margin(4, 4, 4, 4))
 home_grid <- flagship_cases$grid$grid_overview +
-  labs(title = NULL, x = NULL) +
+  labs(title = NULL, subtitle = NULL, x = NULL) +
   theme(
+    legend.position = "none",
     plot.background = element_rect(fill = home_paper, colour = NA),
     panel.background = element_blank(),
     axis.text.y = element_text(size = 7.4),
     axis.text.x = element_text(size = 7.4),
-    plot.margin = margin(5, 6, 5, 4)
+    plot.margin = margin(4, 6, 4, 4)
   )
 home_dotplot <- with(flagship_cases$dotplot, {
   matrix_plot(point_size = 0.34) +

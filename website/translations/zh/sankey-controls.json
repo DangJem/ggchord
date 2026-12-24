@@ -1,0 +1,45 @@
+{
+  "source_sha256": "e8c98161be1e92d0b04ee0aa942a0a0c9d31e7abd78e0ff93e9b8740a868de26",
+  "blocks": {
+    "0": {
+      "source_sha256": "8392b5f0210c17d2db18a983c5aba84e5f27ad9c6ad93179de429464631f4619",
+      "status": "reviewed",
+      "translation": "桑基双列图将每条参考序列镜像排布在查询列与目标列，把带方向的区间关系转化为清晰的等宽流带。除默认的竖向双列之外，`coord_sankey()` 还支持切换为水平双行、为连带加装方向箭头端、聚合密集匹配，并借助显示实例标识独立注释左右两列。\n"
+    },
+    "1": {
+      "source_sha256": "e1a54b7b0304cde24edf75a1829cee5a9e0ea36bcb2a6032a46691dbca41cf7b",
+      "status": "reviewed",
+      "translation": "## 水平双行、连接聚合与方向箭头端 {#horizontal-and-tips}\n"
+    },
+    "2": {
+      "source_sha256": "a6df9ef30024fb33850e59ea4f2dfd0fd97392b0cc158c463a9355cf2fb3e0c5",
+      "status": "reviewed",
+      "translation": "设置 `coord_sankey(axis = \"x\")` 可将双列旋转为上方查询行与下方目标行，特别适合横向宽幅版面。调节 `column_gap` 可拉宽中央连带走廊，调节 `row_gap`（或 `group_gap`）可控制同侧参考之间的间隙。\n"
+    },
+    "3": {
+      "source_sha256": "bd623b9bde220afab45f8958af03bb7608a00709d987b27cbd0d884a76bd25c7",
+      "status": "reviewed",
+      "translation": "当成对比对包含数十条紧邻短匹配时，可先用 **`bundle_ggchord_links()`** 将相邻共线性匹配合并为带有 `n_members` 计数的汇总走廊，再于 `geom_link_ribbon()` 设置 `tip = \"to\"`（或 `\"from\"`、`\"both\"`），直接在连带末端呈现查询至目标的方向箭头。\n"
+    },
+    "5": {
+      "source_sha256": "35b52dfe73686714ea3b8a9a7232d3973822eb1541ba5bd20115128fd09ba0b3",
+      "status": "reviewed",
+      "translation": "## 按显示实例独立注释查询列与目标列 {#instances}\n"
+    },
+    "6": {
+      "source_sha256": "cbddc5f6564005e02a80c1871ab2c0db59ed9cf02a89abd03b7a4e2cdc6b031d",
+      "status": "reviewed",
+      "translation": "由于每条参考在桑基图中都会**出现两次**——一次位于左侧查询列，一次位于右侧目标列——`ggchord` 会赋予它们彼此区分的显示实例编号（`\"left:<seq_id>\"` 与 `\"right:<seq_id>\"`；当 `axis = \"x\"` 时则为 `\"top:<seq_id>\"` 与 `\"bottom:<seq_id>\"`）。\n"
+    },
+    "7": {
+      "source_sha256": "273a4b9a56e7b147041c296d063943d9c310cd0a99fce85f9f5825de70659fdb",
+      "status": "reviewed",
+      "translation": "在任意图层中显式映射 `instance_id`，即可令两侧画面各司其职、清爽不冗余：例如仅在左侧查询列绘制链向 CDS 基因箭头，而仅在右侧目标列标注醒目的粗体序列名称。\n"
+    },
+    "9": {
+      "source_sha256": "5fd4713897e2588d4183e0834af25fede0a905aea44824574d9f1a905f346425",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 理解显示实例如何维护单一来源身份见[坐标、实例与身份](coordinates-identity.md)，连接过滤与聚合辅助函数见[证据操作与归并](evidence-operations.md)。\n"
+    }
+  }
+}

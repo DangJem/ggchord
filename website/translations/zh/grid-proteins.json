@@ -1,0 +1,55 @@
+{
+  "source_sha256": "2386112f3e77eff4fba2a7f945b0067ad4b70d59119eb173d7d49a22dfc43890",
+  "blocks": {
+    "0": {
+      "source_sha256": "2564804ced6a3268d873d79bf86742e7b4079e0744c05b00f5f7da0e7e080b27",
+      "status": "reviewed",
+      "translation": "核酸比对仅有四种碱基，而蛋白质多序列比对横跨二十种氨基酸，不仅理化性质更加丰富，每列的香农信息容量也大幅提升（最高可达 `log2(20)` ≈ 4.32 bits）。本课演示如何读入蛋白质比对、将 `geom_grid()` 切换为参考点差模式，以及对比不同序列标识高度标尺。\n"
+    },
+    "1": {
+      "source_sha256": "e9cbbdd1b469e654bab69d1e08382bacb382dcee801a1a5a38a75c46a809be90",
+      "status": "reviewed",
+      "translation": "## 用参考点差模式凸显氨基酸替换 {#reference-diff}\n"
+    },
+    "2": {
+      "source_sha256": "76e86f255933ca2d91095cef3b5286c1a8548ac0fd168afa8d4048fea89535df",
+      "status": "reviewed",
+      "translation": "在大多数残基都高度保守的密集比对中，给每个单元格满铺颜色反而会淹没真正发生分化的关键位点。向 `geom_grid()` 传入 `reference = \"<row_id>\"`，即可在参考行保留完整氨基酸字母，而将其余行与参考相同的位点静默替换为圆点（`.`）。只有真正的氨基酸替换与比对空位（`-`）才会着上颜色，令演化突变与 N 端插入缺失瞬间跃然纸上。\n"
+    },
+    "3": {
+      "source_sha256": "81ab0185470a7371a75405c0adb2528de33df18cfab5ebcd4d1306e7c2fd5f51",
+      "status": "reviewed",
+      "translation": "通过 `scale_fill_residue(\"AA\", palette = ...)` 可在多套内建氨基酸色板之间切换：`\"default\"`、`\"chemistry\"`、`\"chemistry2\"`、`\"clustalx_static\"`、`\"taylor\"`，也可经由 `values = ...` 传入自定义的柔雅期刊配色向量。\n"
+    },
+    "5": {
+      "source_sha256": "f862cea3bfaea369f81810a62753a76eb81b4325cf258d313100df83e94ae88c",
+      "status": "reviewed",
+      "translation": "## 对比概率比例与信息量（bits）序列标识 {#logo-methods}\n"
+    },
+    "6": {
+      "source_sha256": "f25483e95e27e32687a06cf33ba1a8352fcbf8409d74e1fed3dfe63962799dab",
+      "status": "reviewed",
+      "translation": "`geom_logo()` 在每个比对块上方提供两种主要高度标尺：\n"
+    },
+    "7": {
+      "source_sha256": "72c9696595b570cf6a5bbc85f1b147fcbaa75cf449c30150a63de264d9a3fccc",
+      "status": "reviewed",
+      "translation": "- **`method = \"probability\"`** 将每一列统一缩放到等高（`0..1`），各残基字母高度严格按观测频率比例堆叠。每列填满同等纵向高度，便于在可变区精确比较次要等位残基占比。\n"
+    },
+    "8": {
+      "source_sha256": "68c1109b52918d67bee3a4cc7d00215e73019617383be9560f3c45618345d140",
+      "status": "reviewed",
+      "translation": "- **`method = \"bits\"`** 按香农信息量（`log2(alphabet_size) - entropy`）缩放各列总高度。高度保守的催化残基如峰峦般耸立于可变环区之上，一眼锁定功能签名位点。\n"
+    },
+    "9": {
+      "source_sha256": "4640c9c82cd5bda51e44d1d6d54e47a7d9969a4800cf7c17094cdc27f8e65250",
+      "status": "reviewed",
+      "translation": "下方的 Fusion 对比图将完全相同的查尔酮合酶（CHS）比对块分别以两种标识模式渲染，便于直观比较视觉差异。\n"
+    },
+    "11": {
+      "source_sha256": "00ce68f4e937104385eb32c1624d43f7b147ab91503593ef324b1dbb6a97f0c7",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读：** 比对列、来源位置与空位的关系见[残基坐标与比对位置](residue-positions.md)，残基色板与主题定制见[样式、主题与配色](styling.md)，频率与差异统计表见[内建序列检索、翻译与统计](sequence-biology.md)。\n"
+    }
+  }
+}

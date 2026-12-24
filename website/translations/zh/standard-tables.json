@@ -1,5 +1,5 @@
 {
-  "source_sha256": "473deb56727f187fd947f2e28be1869aca44fe59a622140dbb223ae6a054ff6c",
+  "source_sha256": "c532e1ea70c99464d3ddfcd38d0183a605a9b592b1d448ba8836aa933237c0a4",
   "blocks": {
     "0": {
       "source_sha256": "608419fcde726b114bb5cbe6f2dc39afabcd987056ae898bb9ee6bb55aa34380",
@@ -125,6 +125,16 @@
       "source_sha256": "d71f043b8335bf1513f544b83b2c87a55bd2548937543eafebb394debd78c922",
       "status": "reviewed",
       "translation": "用 `data_report()` 追溯输入记录。使用布局导出的图层几何前，先检查 `stage_status`。位置查询返回的 `x` 和 `y` 是显示坐标，不能替代 `seq_id` 和 `pos`。若无法定位，可查阅 `status` 和 `reason`。\n"
+    },
+    "26": {
+      "source_sha256": "29f25f13b9865cc83305e2e83837f928100bed899fb53a27c0403687d4c6f944",
+      "status": "reviewed",
+      "translation": "## 转换、清洗、校验并报告外部表格 {#coercion-workflow}\n"
+    },
+    "27": {
+      "source_sha256": "b9da1fc4ec491b834ec15e3bf741685b547b3207a6653648e230e8fbc15a81df",
+      "status": "reviewed",
+      "translation": "当外部表格带有自定义表头（如 `contig`、`from`、`to`、`pid`）时，可使用 `as_ggchord_*()` 系列函数（`as_ggchord_seq()`、`as_ggchord_feature()`、`as_ggchord_link()`、`as_ggchord_grid()`）配合显式 `columns = c(...)` 映射完成规范化，而不会静默猜测列名。将相关表格封装为一个 **`ggchord_data()`** 对象，用 **`clean_ggchord_data()`** 清理标签或坐标，用 **`validate_ggchord_hierarchy()`** 校验多级基因组归属，并用 **`data_report()`** 审阅汇总报告。\n"
     }
   }
 }

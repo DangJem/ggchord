@@ -1,5 +1,5 @@
 {
-  "source_sha256": "0ac009afcebeda336ed42c2bead3fa7b899ae747c07ef9ca3174a31842df4103",
+  "source_sha256": "d68c8e0fba3d3f0ec7b1258c9b793685dc9281099bc541c18f3d36b2e9269a38",
   "blocks": {
     "0": {
       "source_sha256": "1e29947ffb9860c6d16267844eaef51198a1332f6b608f031b34b511e9cdf63a",
@@ -67,14 +67,24 @@
       "translation": "- `crossing = \"allow\"` 允许穿越并静默绘制。\n"
     },
     "14": {
+      "source_sha256": "95da265ff72ffd9d0d31cf3ec03451a410860d571c8fa69526692f8b0e396e39",
+      "status": "reviewed",
+      "translation": "## 三环级联与圆心标题 {#three-rings}\n"
+    },
+    "15": {
+      "source_sha256": "e6a13478fa6297136f3115687da925dcfc31de024b5cd76bd08f86faa3071635",
+      "status": "reviewed",
+      "translation": "仅连接严格相邻的环层——例如将内环 `pUC19` 连向中环 `pBR322`，再将 `pBR322` 连向外环 `pETDuet-1`——可令每条同源连带安分落于各自环廊之内，彻底避免跨越中间圆环。加入 `geom_seq_label_circle_center()` 即可在最内环中央安放利落的总标题，让环形构图更加均衡。\n"
+    },
+    "17": {
       "source_sha256": "cc75f41f26bc5a4ce4819e0bdf33d543d15069a2ac839b84ddd3eb731d2f3485",
       "status": "reviewed",
       "translation": "> **数据与操作延伸阅读：** `seq_groups()` 的完整用法见[序列布局、窗口与分组](multi-sequence-layout.md)，按环隔离轨带标度见[定量轨道](tracks.md)与[标度作用域](scale-scope.md)。\n"
     },
-    "15": {
-      "source_sha256": "3ec13eb9b5367d344897d7934b2a84ee3a696abdd5af8b28a3d82b2ea4605560",
+    "18": {
+      "source_sha256": "5d43ad269eac1d814481a797aa9c2c87c675b039b3a40a5a7fb4b467b386a443",
       "status": "reviewed",
-      "translation": "查看基于真实四基因组的完整[多环环形比较案例](case-circular-rings.md)，或继续阅读[密集质粒图的阅读与调优](circular-density.md)。\n"
+      "translation": "六质粒真实数据的完整三环构图见[三环质粒谱系比较图](case-circular-rings.md)，或继续阅读[密集质粒图的阅读与调优](circular-density.md)。\n"
     }
   }
 }

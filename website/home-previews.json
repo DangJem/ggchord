@@ -93,19 +93,19 @@
     "id": "homecircular-rings",
     "object": "home_circular_rings",
     "name": "Circular (Multi-ring)",
-    "width": 5.4,
-    "height": 5.0,
-    "dpi": 160,
+    "width": 9.0,
+    "height": 8.8,
+    "dpi": 125,
     "file": "man/figures/homecircular-rings.png",
     "full": "flagrings",
-    "source": "Four real phage genomes arranged on two concentric rings with per-ring GC% tracks, 266 CDS arrows and cross-ring BLASTN ribbons in website/examples/case-circular-rings.R.",
+    "source": "Six real circular plasmids arranged on three concentric engineering tiers with outer GC% track, curated plasmid element arrows and shared forward/inverted cassette ribbons in website/examples/case-circular-rings.R.",
     "preview_box": [
-      44,
-      32,
-      819,
-      775
+      51,
+      46,
+      1073,
+      1053
     ],
-    "sha256": "4ce873dca99a0c92cd7763ba1776749cea56821983f3313d524c42aad5cc4a0b"
+    "sha256": "aa4017cddc863947f708019754b9f2d57dffd63769883bb20d1e4f8bb8c02ab4"
   },
   {
     "id": "homedotplot",
@@ -129,19 +129,19 @@
     "id": "homegrid",
     "object": "home_grid",
     "name": "Grid",
-    "width": 6.2,
-    "height": 4.6,
-    "dpi": 160,
+    "width": 9.6,
+    "height": 6.4,
+    "dpi": 140,
     "file": "man/figures/homegrid.png",
     "full": "flaggrid",
-    "source": "Seven aligned Opuntia chloroplast DNA sequences (columns 335-384) with consensus, sequence logo, occupancy track and boundary cuts in website/examples/case-grid.R.",
+    "source": "Eight plant chalcone synthase (CHS) protein sequences (columns 306-365) with soft biochemical palette, 4.3-bit protein logo, Shannon conservation track and catalytic triad motifs in website/examples/case-grid.R.",
     "preview_box": [
-      178,
-      7,
-      809,
-      732
+      203,
+      3,
+      1135,
+      895
     ],
-    "sha256": "cdecb0ec846ff349a318a41008a31d1eb48ccc62da7b3857919965cf5c959dba"
+    "sha256": "139c4f8875daa1e396d0c25f6c501bfc2020d2704dec901deda78f5140d8b6fb"
   },
   {
     "id": "homefusion",

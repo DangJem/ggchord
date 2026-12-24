@@ -4823,8 +4823,8 @@
     "module": "plots",
     "parent": "installation",
     "title": {
-      "zh": "四基因组双环比较图",
-      "en": "Four-genome two-ring circular map"
+      "zh": "三环质粒谱系比较图",
+      "en": "Three-ring plasmid lineage comparison"
     },
     "apis": [
       "coord_circular",
@@ -4884,8 +4884,8 @@
     "module": "plots",
     "parent": "installation",
     "title": {
-      "zh": "七序列比对网格图",
-      "en": "Seven-sequence alignment grid"
+      "zh": "查尔酮合酶催化核心比对网格图",
+      "en": "Chalcone synthase catalytic alignment grid"
     },
     "apis": [
       "coord_grid",
@@ -4903,5 +4903,238 @@
     "figure_ids": [
       "case-grid"
     ]
+  },
+  {
+    "slug": "chord-density",
+    "id": "chord-density",
+    "kind": "tutorial",
+    "canonical_path": "chord-density.html",
+    "translation_key": "chord-density",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "chord",
+    "title": {
+      "zh": "高密连线聚合、序列分组与自动排布",
+      "en": "Bundling dense links, sequence groups and layout"
+    },
+    "apis": [
+      "stat_link_bundle",
+      "stat_link_density",
+      "seq_groups",
+      "geom_seq_group_label",
+      "geom_seq_break",
+      "position_offset_ends",
+      "suggest_sequence_layout"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "collinear-alignment",
+    "id": "collinear-alignment",
+    "kind": "tutorial",
+    "canonical_path": "collinear-alignment.html",
+    "translation_key": "collinear-alignment",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "collinear",
+    "title": {
+      "zh": "竖向排布、对齐锚点与共享标尺",
+      "en": "Vertical rows, alignment anchors and shared scalebars"
+    },
+    "apis": [
+      "coord_collinear",
+      "guide_seq_axis",
+      "annotation_seq_scalebar",
+      "annotation_seq_end_label",
+      "annotation_seq_end_line",
+      "geom_seq_break"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "spokes-layout",
+    "id": "spokes-layout",
+    "kind": "tutorial",
+    "canonical_path": "spokes-layout.html",
+    "translation_key": "spokes-layout",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "radial-synteny",
+    "title": {
+      "zh": "辐条几何控制、分组扇区与外挂轨带",
+      "en": "Spoke geometry, grouped sectors and tracks"
+    },
+    "apis": [
+      "coord_spokes",
+      "seq_groups",
+      "layout_track",
+      "geom_track_area"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "sankey-controls",
+    "id": "sankey-controls",
+    "kind": "tutorial",
+    "canonical_path": "sankey-controls.html",
+    "translation_key": "sankey-controls",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "sankey",
+    "title": {
+      "zh": "水平双行、方向箭头端与单侧实例注释",
+      "en": "Horizontal banks, arrow tips and per-instance layers"
+    },
+    "apis": [
+      "coord_sankey",
+      "geom_link_ribbon",
+      "bundle_ggchord_links"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "dotplot-tracks",
+    "id": "dotplot-tracks",
+    "kind": "tutorial",
+    "canonical_path": "dotplot-tracks.html",
+    "translation_key": "dotplot-tracks",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "dotplot",
+    "title": {
+      "zh": "分组点阵矩阵与 k-mer 词长调优",
+      "en": "Grouped dot-plot matrices and k-mer tuning"
+    },
+    "apis": [
+      "layout_dotplot",
+      "find_kmer_matches",
+      "geom_dotplot_point",
+      "geom_dotplot_segment",
+      "geom_seq_group_label"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "grid-proteins",
+    "id": "grid-proteins",
+    "kind": "tutorial",
+    "canonical_path": "grid-proteins.html",
+    "translation_key": "grid-proteins",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "grid-guide",
+    "title": {
+      "zh": "蛋白质比对、参考点差与序列标识模式",
+      "en": "Protein alignments, reference diffs and logo methods"
+    },
+    "apis": [
+      "read_aligned_fasta",
+      "geom_grid",
+      "scale_fill_residue",
+      "geom_logo",
+      "geom_consensus"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "fusion-custom-layout",
+    "id": "fusion-custom-layout",
+    "kind": "tutorial",
+    "canonical_path": "fusion-custom-layout.html",
+    "translation_key": "fusion-custom-layout",
+    "aliases": [],
+    "group": "plots",
+    "module": "plots",
+    "parent": "fusion",
+    "title": {
+      "zh": "自由面板矩形定位与跨尺度桥接",
+      "en": "Custom panel rectangles and multi-scale bridges"
+    },
+    "apis": [
+      "layout_fusion",
+      "ggchord_fusion",
+      "geom_link_ribbon",
+      "fusion_magnify_auto"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "sequence-biology",
+    "id": "sequence-biology",
+    "kind": "tutorial",
+    "canonical_path": "sequence-biology.html",
+    "translation_key": "sequence-biology",
+    "aliases": [],
+    "group": "data",
+    "module": "data",
+    "parent": "formats",
+    "title": {
+      "zh": "内建序列检索、翻译与统计",
+      "en": "Built-in sequence search, translation and statistics"
+    },
+    "apis": [
+      "primer_catalog",
+      "find_primer_bindings",
+      "find_restriction_sites",
+      "filter_restriction_sites",
+      "find_common_features",
+      "build_ggchord_cds",
+      "translate_ggchord_cds",
+      "sequence_statistics",
+      "alignment_frequencies",
+      "alignment_differences",
+      "geom_primer_label",
+      "geom_site_label",
+      "layout_annotations"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "themes-palettes",
+    "id": "themes-palettes",
+    "kind": "tutorial",
+    "canonical_path": "themes-palettes.html",
+    "translation_key": "themes-palettes",
+    "aliases": [],
+    "group": "data",
+    "module": "data",
+    "parent": "formats",
+    "title": {
+      "zh": "主题与科学色板图鉴",
+      "en": "Themes and scientific palette atlas"
+    },
+    "apis": [
+      "theme_ggchord",
+      "theme_ggchord_minimal",
+      "theme_ggchord_publication",
+      "theme_ggchord_plasmid",
+      "theme_ggchord_dark",
+      "pal_ggchord",
+      "pal_sequence",
+      "pal_strand",
+      "pal_feature_type",
+      "pal_plasmid",
+      "pal_signal",
+      "pal_identity_pct_continuous",
+      "pal_identity_pct_binned",
+      "pal_residue",
+      "scales_ggchord"
+    ],
+    "recipe_ids": [],
+    "figure_ids": []
   }
 ]

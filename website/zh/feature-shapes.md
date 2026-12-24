@@ -27,6 +27,12 @@
 
 区间有起点和终点。位点对应一个残基位置。切口是指定链上的碱基间边界。圆点、方块和菱形可用于多种位置。位置和链向约定见[特征和位点](annotations.md)。
 
+## 对比内建预设、`shape_part()` 分部着色与 `geom_seq_region()` {#shape-gallery}
+
+当单一纯色填充不足以传达结构层次时，可向 `shape_spec()` 的 `head` 与 `body` 参数传入 **`shape_part()`** 对象，为特征箭身与箭头尖端分别指定颜色与描边（例如凸显催化结构域或启动子尖端）。再配合 **`geom_seq_region()`**，可在序列骨架后方铺设柔和半透明的区段高亮带。
+
+{{example:feature-shapes-parts}}
+
 ## 将类别映射到形状 {#mapping}
 
 下面用一条示意参考绘制定向特征和区域。用 `aes(shape = kind)` 映射类别，再用 `scale_shape_manual()` 为每一类指定轮廓。图层显式指定的固定形状优先。

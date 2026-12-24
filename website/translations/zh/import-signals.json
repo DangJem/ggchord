@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d2c1fa81919989f88738f18c51e8e268de164c9b12f950f6b84eaeb981b243fd",
+  "source_sha256": "92a71b7ea21710e0635ae9e469d50dd965f2c7c476717ed260fe63c398196dca",
   "blocks": {
     "0": {
       "source_sha256": "7ef0f248eecaf723037e4dd408595c1b82945763bf4c4f8798327f71c1ed6e88",
@@ -62,6 +62,16 @@
       "translation": "在指定图层的统计结果中查看 `covered`、`denominator` 和 `source_rows`。第 1、2 行共同形成首窗的 8/10，第 3 行形成末窗的 3/5。若要统计重复覆盖的次数，可查看平均深度。\n"
     },
     "17": {
+      "source_sha256": "5acf50c0e88f89e009a20f106c8fcb11cf0212665f57f996cd6bf5a500836178",
+      "status": "reviewed",
+      "translation": "## 一并读取 BED、BEDPE、BigWig 与 VCF 输入 {#bed-vcf-bigwig}\n"
+    },
+    "18": {
+      "source_sha256": "c28dcdb5df5c832e8831e690161b5ad89a06a4c6406699e3fdbccd88d7f122ce",
+      "status": "reviewed",
+      "translation": "其余表格与二进制基因组读取器可将零基半开坐标（`read_bed()`、`read_bedpe()`、`read_bigwig()`）与变异记录（`read_vcf()`）统一转换为升序一基闭区间，直接供特征、连接或轨带图层使用。\n"
+    },
+    "20": {
       "source_sha256": "82c0c772d82318562fd76476d1a4b3478cf9f64911b135f1fe01ba90ee50efbf",
       "status": "reviewed",
       "translation": "[追踪五个阶段](diagnostics.md) · [选择实际输出尺寸](output.md)\n"

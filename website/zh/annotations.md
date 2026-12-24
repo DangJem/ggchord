@@ -13,6 +13,17 @@
 
 {{example:first-circular}}
 
+## 对比阅读框、转录本、分组、手工与跟随式定位 {#lane-gallery}
+
+下方四行对照图在四条相同的 1,200 bp 骨架上并排展示了五类专用 `position_*()` 辅助函数：
+
+- **`position_lanes_frame()`** 将六个阅读框（`+1..+3` 与 `-1..-3`）的编码区间稳妥排布到固定阅读框泳道上。
+- **`position_lanes_transcript()`** 将共享同一 `position_unit`（`transcript_id`）的全部外显子保持在同一水平转录本行中。
+- **`position_lanes_group()`** 按有序分组（如 `Core` 与 `Accessory`）将重叠特征拆分为独立道组。
+- **`position_lanes_manual()`** 严格遵照显式数值 `position_lane`，**`position_follow()`** 将二级结构域标记锁定在指定特征层的最终解析位置上，而 **`position_spread()`** 在不改变来源坐标的前提下将密集点位优雅散开。
+
+{{example:positions-lanes-gallery}}
+
 ## 将两个标签绑定到已排好的特征 {#anchors}
 
 给每个区间一个 `feature_id`，并为特征层命名。标签层只取第 1 和第 3 行，再用 `layer` 指向该特征层。中间的区间仍参与排布，只有两端的区间显示名称。

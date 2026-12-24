@@ -22,6 +22,19 @@
 
 {{example:circular-gc-overlay}}
 
+## 对比 bar、step、path、tile 与 interval 轨带几何 {#track-gallery}
+
+除 `geom_track_col()`、`geom_track_line()`、`geom_track_point()` 与 `geom_track_area()` 外，还有五类专用轨带几何可在任意参考骨架上下叠放多重视觉编码：
+
+- **`geom_track_bar(stat = "identity", baseline = ...)`** — 带基线的有向柱条，突出正负偏离（例如相对 50% 的 GC% 波动）。
+- **`geom_track_step()`** 与 **`geom_track_path()`** — 阶梯折线与连续轨迹线。
+- **`geom_track_tile()`** — 映射至 `fill` 的紧凑离散或连续热图色带。
+- **`geom_track_interval()`** — 沿定量轨带展示的注释跨度色条。
+
+每条轨带都独立声明 `side`、`order`、`thickness`（毫米）与 `gap`，并通过 `scale_for(..., tracks = ...)` 或 `scale_for(..., layers = ...)` 独立限定自身的 Y 轴或填充标度。
+
+{{example:tracks-all-geoms}}
+
 ## 区分轨带厚度和测量值 {#units}
 
 圆图示例为轨带预留 12 mm。加厚轨带后，每个信号单位在纸面上占据更多空间，而 Y 轴数值范围仍由 `scale_y_continuous()` 或 `scale_for()` 规则控制（见[标度作用域](scale-scope.md)）。要读取实测信号文件，参阅[读取 bedGraph 或 BigWig 文件](import-signals.md)；多环圆图或网格上的轨带用法见[多环环形比较](circular-rings.md)与[网格上的轨带、切点与弧线](grid-annotations.md)。

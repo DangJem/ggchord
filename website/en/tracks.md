@@ -22,6 +22,19 @@ The straight view makes the three heights easy to compare. Switch to `coord_circ
 
 {{example:circular-gc-overlay}}
 
+## Compare bar, step, path, tile and interval track geometries {#track-gallery}
+
+Besides `geom_track_col()`, `geom_track_line()`, `geom_track_point()`, and `geom_track_area()`, five specialized track geometries let you stack multiple visual encodings above and below any reference backbone:
+
+- **`geom_track_bar(stat = "identity", baseline = ...)`** — signed baseline bars highlighting positive and negative deviations (for example GC% above or below 50%).
+- **`geom_track_step()`** and **`geom_track_path()`** — piecewise step curves and continuous trajectory paths.
+- **`geom_track_tile()`** — compact discrete or continuous heatmap strips mapped to `fill`.
+- **`geom_track_interval()`** — annotated span bands along a quantitative track lane.
+
+Each track declares its own `side`, `order`, `thickness` (in mm), and `gap`, and scopes its Y axis or fill scale independently via `scale_for(..., tracks = ...)` or `scale_for(..., layers = ...)`.
+
+{{example:tracks-all-geoms}}
+
 ## Separate thickness from the data value {#units}
 
 The circular example reserves 12 mm for the track. A thicker band gives each signal unit more room on the page, while the y-axis limits remain governed by your `scale_y_continuous()` or `scale_for()` rules (see [Track and visual scale scope](scale-scope.md)). For a recorded signal, see how to [read a bedGraph or BigWig file](import-signals.md); for tracks on multi-ring circles or grids, see [Multi-ring circular maps](circular-rings.md) and [Tracks, cuts and arcs on a grid](grid-annotations.md).

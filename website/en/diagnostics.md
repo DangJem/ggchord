@@ -26,6 +26,16 @@ Measure the figure and request its five stages. The final table reports whether 
 | `position` | Placed entities, anchors and display instances reported by the layer. |
 | `geometry` | The shapes represented in the final view. |
 
+## Diagnose layout fit, export geometry and map alignment coordinates {#diagnose-and-export}
+
+Three inspection functions let you audit any finished plot programmatically before exporting to PDF or SVG:
+
+- **`diagnose_ggchord()`** checks physical clearance, label placement status, and clipping at the exact target canvas dimensions (`width`, `height`, `units`), returning a structured report (`action = "report"`).
+- **`export_ggchord_layout()`** exports the resolved per-layer geometry, scales, and stage statuses from that same physical layout pass.
+- **`track_limits()`** computes unified Y-axis limits across one or more plots for named quantitative tracks, while **`map_alignment_position()`** translates coordinates cleanly between source residue positions (`"source"`) and gapped alignment columns (`"alignment"`).
+
+{{example:diagnostics-inspect-export}}
+
 ## Choose a check for the symptom {#checks}
 
 | Symptom | Next observation |

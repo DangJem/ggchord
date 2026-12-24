@@ -1,0 +1,110 @@
+{
+  "source_sha256": "2c853118f3ec1e6c147f19e044e0fbb1c92ebf96f8445dc1e5975b26e65979a0",
+  "blocks": {
+    "0": {
+      "source_sha256": "383ca46d8a8cd7c91cb8def4b92ed011e0919159abfeb76804136b9e2347a0b9",
+      "status": "reviewed",
+      "translation": "当排版层级、画布底色与色彩语义在全图各面板间保持统一时，基因组图形的信息传达效率最高。`ggchord` 提供五套面向不同出版场景的完整 `ggplot2` 主题，以及专为序列、生物链向、特征类型、质粒元件、同源相似度百分比、定量信号与核酸/氨基酸残基设计的科学色板（`pal_*()`）及对应标度（`scale_*()`）。\n"
+    },
+    "1": {
+      "source_sha256": "61ddc0285e2c04263f5c23a885b96c92fa6f319168db7f0fb4a4e7d01a8a7280",
+      "status": "reviewed",
+      "translation": "## 五套内建主题横向对比 {#themes}\n"
+    },
+    "2": {
+      "source_sha256": "5f3b04ec4e24c26e145f93298682ba41a2c980854b3f0282d969a1c343f01a56",
+      "status": "reviewed",
+      "translation": "每一套主题都只调节画布底纸、网格线、坐标轴字号与图例间距，绝不改动任何生物学坐标：\n"
+    },
+    "3": {
+      "source_sha256": "f10219948c0b74103b3155ddfa8352e4444619658bd480fdf9a21e8c230a7b06",
+      "status": "reviewed",
+      "translation": "- **`theme_ggchord()`** — 适合日常探索与分析报告的均衡默认主题。\n"
+    },
+    "4": {
+      "source_sha256": "a3863520764f1196d9ae4c9707f8079b00a343227e18a4b6ff187b5435e712f7",
+      "status": "reviewed",
+      "translation": "- **`theme_ggchord_minimal()`** — 极简清爽的浅色无修饰样式。\n"
+    },
+    "5": {
+      "source_sha256": "8633b44c9b25863f57994a37b56cb7556717e1a2917ea824dba63736b9905a46",
+      "status": "reviewed",
+      "translation": "- **`theme_ggchord_publication()`** — 面向期刊主图与多面板 Fusion 版面的清晰出版层级。\n"
+    },
+    "6": {
+      "source_sha256": "4a43fc5ef40a574d3e8e38779c4de870a6d785c2fb47a30427aa332f480c169a",
+      "status": "reviewed",
+      "translation": "- **`theme_ggchord_plasmid()`** — 专为高密度环状质粒图调优的纯净无边框画布。\n"
+    },
+    "7": {
+      "source_sha256": "58768a51458c119190aac698c83faaaf625bf7796f121f51ef11911750cd0a0c",
+      "status": "reviewed",
+      "translation": "- **`theme_ggchord_dark()`** — 适合学术幻灯片与深色看板的高对比度深色背景。\n"
+    },
+    "9": {
+      "source_sha256": "907309116e2773bf1ac57b40287fcbe43d0c3498a76e1be491c7cd4726017c19",
+      "status": "reviewed",
+      "translation": "## 内建科学色板与角色标度视觉图鉴 {#palettes}\n"
+    },
+    "10": {
+      "source_sha256": "497c74cf441e850b35f3c382b98e369c403a39b719de4ddb9004a2c8c3a768bc",
+      "status": "reviewed",
+      "translation": "无需为每个图层手工挑选十六进制色值：直接选用与当前生物学变量匹配的色板函数（`pal_*()`）或 `ggplot2` 标度（`scale_fill_*()`、`scale_colour_*()`），亦可通过 **`scales_ggchord()`** 一次性查阅全部默认角色标度映射。\n"
+    },
+    "12": {
+      "source_sha256": "25d6a1a296766b2bee839c156265c894f3bb07cb309945b55738f057700cc65f",
+      "status": "reviewed",
+      "translation": "| 生物学变量 | 色板辅助函数 | 对应 ggplot2 标度 |\n"
+    },
+    "13": {
+      "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
+      "status": "reviewed",
+      "translation": "| --- | --- | --- |\n"
+    },
+    "14": {
+      "source_sha256": "72363824e763c378b45a0994165f3712fa306f4bc7ac2ab16a9f33409440c13d",
+      "status": "reviewed",
+      "translation": "| 通用离散分类 | `pal_ggchord()` | `scale_fill_ggchord()`、`scale_colour_ggchord()` |\n"
+    },
+    "15": {
+      "source_sha256": "9c2e63ff6b052294d3cf247b34c2cd02edbcf28cb8b52dbf47e6e2f2edac2aa5",
+      "status": "reviewed",
+      "translation": "| 参考序列 | `pal_sequence()` | `scale_fill_sequence()`、`scale_colour_sequence()` |\n"
+    },
+    "16": {
+      "source_sha256": "3b56601f4284b2e384062a4bdbc405c08488910f74dcc19c661305c4ba81f871",
+      "status": "reviewed",
+      "translation": "| 生物链向（`+`、`-`、`.`） | `pal_strand()` | `scale_fill_strand()`、`scale_colour_strand()` |\n"
+    },
+    "17": {
+      "source_sha256": "c4ddd0dcb8c2d0d3b2d753f815c707dc85c7e1b3a4e14d55df2ce503c1023c31",
+      "status": "reviewed",
+      "translation": "| 基因组特征类型 | `pal_feature_type()` | `scale_fill_feature_type()`、`scale_colour_feature_type()` |\n"
+    },
+    "18": {
+      "source_sha256": "7565f5d21124f2fa852011381bf320da9694b967ceb40492f35f683b6c1513ed",
+      "status": "reviewed",
+      "translation": "| 精选质粒元件 | `pal_plasmid()` | `scale_fill_plasmid()`、`scale_colour_plasmid()` |\n"
+    },
+    "19": {
+      "source_sha256": "1e381ecdb4b1c8c3367e0be7799b5a3f0aadbedd341c6bad0091bc81b73c5618",
+      "status": "reviewed",
+      "translation": "| 成对相似度（%） | `pal_identity_pct_continuous()`、`pal_identity_pct_binned()` | `scale_fill_identity_pct()`、`scale_colour_identity_pct()` |\n"
+    },
+    "20": {
+      "source_sha256": "8bbd425df9fe38d1c6495fe50b0a47ab15b77bf06fa428af10b87b5b9321575c",
+      "status": "reviewed",
+      "translation": "| 定量信号 | `pal_signal()` | `scale_fill_signal()`、`scale_colour_signal()` |\n"
+    },
+    "21": {
+      "source_sha256": "d20466d1e9ed0cb09aa86901d4594b2a4cdb27b5e4e85a0f0e5a9faba7a279a4",
+      "status": "reviewed",
+      "translation": "| DNA / RNA / 氨基酸残基 | `pal_residue()` | `scale_fill_residue()`、`scale_colour_residue()` |\n"
+    },
+    "22": {
+      "source_sha256": "f8aa9fbf71805ef6a8d45d0b4c9ae8b2458a8563f9e28af40834115d34ec0d6f",
+      "status": "reviewed",
+      "translation": "> **相关指南：** 在多图层与多轨带间优雅隔离多个填充/颜色标度见[轨带与视觉标度作用域](scale-scope.md)，控制图例参与与图例键形状见[图例与导览](legends.md)。\n"
+    }
+  }
+}

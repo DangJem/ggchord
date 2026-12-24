@@ -1,6 +1,6 @@
 Before memorizing function names, understanding **five design principles** will make every choice in `ggchord` feel natural and predictable. None of these ideas require programming experience — they are simple rules about keeping scientific evidence faithful while giving you complete visual freedom.
 
-## 1. Real biological coordinates stay intact {#real-coordinates}
+## Real biological coordinates stay intact {#real-coordinates}
 
 Imagine two printed paper rulers lying on your desk. You can move the second ruler above the first, flip it upside down so it reads right to left, fold a wide ruler into wrapped lines, or view only positions 20–60 through a magnifying glass. None of those display actions changes the numbers printed on the ruler.
 
@@ -11,7 +11,7 @@ Imagine two printed paper rulers lying on your desk. You can move the second rul
 - **Interbase cuts sit between bases.** Restriction cleavage happens *between* nucleotides, so cut boundaries live on `0..L` (where `0` precedes base 1 and `1` sits between bases 1 and 2) rather than pretending a cut is a residue.
 - **Display copies never duplicate sources.** Showing sequence A twice (for example, top and bottom rows in an A–B–A comparison, or left and right banks in a Sankey diagram) creates two *display instances* pointing back to one biological reference.
 
-## 2. Independent tables, independent layers {#layer-independence}
+## Independent tables, independent layers {#layer-independence}
 
 Many genomics plotting scripts force you to merge sequences, genes, alignments, and signals into one fragile mega-table before drawing. When one column is missing or one annotation overlaps another, everything breaks together.
 
@@ -24,13 +24,13 @@ In `ggchord`, every kind of biological observation keeps its own ordinary data f
 
 Each plotting layer reads only the table it needs. You can add three separate gene layers, overlay two different alignment tracks, hide a noisy signal layer, or label only a curated subset of features — without touching or mutating any other layer's records.
 
-## 3. Explicit mappings instead of silent guessing {#explicit-mapping}
+## Explicit mappings instead of silent guessing {#explicit-mapping}
 
 Some tools automatically search your table for columns named `seq`, `start`, `end`, or `strand`. That feels convenient for five minutes, until a table carries both genomic coordinates and alignment coordinates, or uses custom headers like `contig`, `qstart`, and `product`. Silent guessing then plots the wrong columns without warning.
 
 `ggchord` follows `ggplot2`'s explicit aesthetic mapping rule: every layer tells you — and tells R — exactly which column serves which structural or visual role (`seq_id`, `start`, `end`, `fill`, `colour`). Your original column names stay free, and any missing required role raises a clear, immediate message rather than drawing misleading geometry.
 
-## 4. Geometry defines shape; coordinates define projection {#geometry-projection}
+## Geometry defines shape; coordinates define projection {#geometry-projection}
 
 A gene arrow has a biological shape (a shaft and a pointed head), and a homology ribbon connects two intervals. Whether that arrow and ribbon appear on circular arcs, straight parallel rows, radiating spokes, mirrored columns, or concentric rings is **not** a property of the gene or the match — it is a choice of **coordinate projection**.
 
@@ -39,7 +39,7 @@ Separating *what you draw* (geometries) from *where it lives on the page* (coord
 - **One mental model covers eight views.** Learning how to stack genes, style ribbons, bind labels, or scope two legends once works identically across every coordinate system.
 - **Visual comparisons stay scientifically fair.** Switching from parallel rows to circular arcs changes only the projection line, guaranteeing that the underlying intervals and evidence are unchanged.
 
-## 5. Honest physical layout and explicit diagnostics {#physical-honesty}
+## Honest physical layout and explicit diagnostics {#physical-honesty}
 
 Scientific figures live at real physical sizes — an 85 mm single-column journal panel or a 180 mm full-page figure. A label that looks spacious on a huge monitor can collide badly when exported to PDF.
 

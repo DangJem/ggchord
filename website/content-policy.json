@@ -728,6 +728,51 @@
       "source": "en/logo-story.md",
       "translations": "translations/zh/logo-story.json",
       "output": "zh/logo-story.md"
+    },
+    {
+      "source": "en/chord-density.md",
+      "translations": "translations/zh/chord-density.json",
+      "output": "zh/chord-density.md"
+    },
+    {
+      "source": "en/collinear-alignment.md",
+      "translations": "translations/zh/collinear-alignment.json",
+      "output": "zh/collinear-alignment.md"
+    },
+    {
+      "source": "en/spokes-layout.md",
+      "translations": "translations/zh/spokes-layout.json",
+      "output": "zh/spokes-layout.md"
+    },
+    {
+      "source": "en/sankey-controls.md",
+      "translations": "translations/zh/sankey-controls.json",
+      "output": "zh/sankey-controls.md"
+    },
+    {
+      "source": "en/dotplot-tracks.md",
+      "translations": "translations/zh/dotplot-tracks.json",
+      "output": "zh/dotplot-tracks.md"
+    },
+    {
+      "source": "en/grid-proteins.md",
+      "translations": "translations/zh/grid-proteins.json",
+      "output": "zh/grid-proteins.md"
+    },
+    {
+      "source": "en/fusion-custom-layout.md",
+      "translations": "translations/zh/fusion-custom-layout.json",
+      "output": "zh/fusion-custom-layout.md"
+    },
+    {
+      "source": "en/sequence-biology.md",
+      "translations": "translations/zh/sequence-biology.json",
+      "output": "zh/sequence-biology.md"
+    },
+    {
+      "source": "en/themes-palettes.md",
+      "translations": "translations/zh/themes-palettes.json",
+      "output": "zh/themes-palettes.md"
     }
   ],
   "structured": [

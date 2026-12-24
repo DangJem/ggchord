@@ -1,5 +1,5 @@
 {
-  "source_sha256": "597fe20508e5c0153ba87bb499239b1981f3fd80eeb091aa35878267628f96cb",
+  "source_sha256": "5931c82b26d6856d71dbbae36989df4833ede39e49962a07f50227a695f09fe4",
   "blocks": {
     "0": {
       "source_sha256": "5a61ffd866da80a9c26cc78f4b73bbec6b66fc51fd26cecc7ae6d0a1a3504b52",
@@ -67,9 +67,9 @@
       "translation": "每一套坐标系都将相同的生物学记录投影到不同几何空间中，以凸显不同维度的问题：\n"
     },
     "13": {
-      "source_sha256": "89e58db76bccecccb9dec065d1a9b6918030878aeb97925cee4df97e2567ff67",
+      "source_sha256": "d17ec4778124ef15bc1cf9c8b20f5dc0ecee5b59667380959e6768c1c04c43fe",
       "status": "reviewed",
-      "translation": "### 1. 比较多个序列之间的关系 {#multi-sequence}\n"
+      "translation": "### 比较多个序列之间的关系 {#multi-sequence}\n"
     },
     "14": {
       "source_sha256": "9d9df75ca54f2c24c1187b46adb2225f49afad090a0529246d3054077c9223ea",
@@ -92,9 +92,9 @@
       "translation": "- **桑基双列图（`coord_sankey()`）：** 将参考镜像排布在左侧查询列与右侧目标列。最适合突出方向性（查询 → 目标）以及按真实长度缩放的带体宽度对比。\n"
     },
     "18": {
-      "source_sha256": "b6c056393e8ab163b7cd07d31e9d3e4bdbfd857d86985b4e100f90a17e3eae43",
+      "source_sha256": "7b0d49c62814aa74b556a1b7384fd1bdaec2826b8900b2c4f3e8a7f3a321239d",
       "status": "reviewed",
-      "translation": "### 2. 审视环状分子与同心多环 {#circular}\n"
+      "translation": "### 审视环状分子与同心多环 {#circular}\n"
     },
     "19": {
       "source_sha256": "7f42a2fd9ec8d8f5b412b4af51c624470d772687066dbea09ad490a6f2d7ca28",
@@ -107,9 +107,9 @@
       "translation": "- **多环圆图（`coord_circular(rings = \"groups\")`）：** 将分组或多条基因组排布到**同心圆环**上，各环可拥有独立定量轨带，跨环同源连带则清晰穿过环间走廊。\n"
     },
     "21": {
-      "source_sha256": "64737ca516526d9e474121e2fd475a62a59c58723403f74155f0a5c5ef968f1d",
+      "source_sha256": "7a0d58cd88a79e0de9c7b60a69d1b6cb9f156eed9b64c17dd41006598a6098ee",
       "status": "reviewed",
-      "translation": "### 3. 诊断成对比对结构与重复序列 {#dotplot}\n"
+      "translation": "### 诊断成对比对结构与重复序列 {#dotplot}\n"
     },
     "22": {
       "source_sha256": "8f571653bc7cb7635c58bce556c43cc0d76daf4c12541fd37d6aab95814f4526",
@@ -117,9 +117,9 @@
       "translation": "- **点阵图（`coord_dotplot()`）：** 横轴为查询位置、纵轴为目标位置。上升对角线表示正向共线性，下降对角线揭示倒位，平行错位对角线提示重复或易位，短词匹配点云则暴露精细重复结构。\n"
     },
     "23": {
-      "source_sha256": "9c3be700dff3510e57c7367b308b4a2ce0afc9f488310b876117925d76805101",
+      "source_sha256": "5769af2a49866f448e7385dcde783f1721492902c7b2aac76df5060e1cc47780",
       "status": "reviewed",
-      "translation": "### 4. 阅读单字符比对并贯通多尺度 {#grid-fusion}\n"
+      "translation": "### 阅读单字符比对并贯通多尺度 {#grid-fusion}\n"
     },
     "24": {
       "source_sha256": "b89f1a93e38a4e699d1e7a676163c4bf37303273011d653de21db90cca6a982e",

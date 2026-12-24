@@ -1,5 +1,5 @@
 {
-  "source_sha256": "fbd4523bdc8b89c78aca329705bfda91611a5ebc74112c57e697247d18c15fdb",
+  "source_sha256": "22045aea392bb81f2904486d26736270efe85ba3db454f11dc81e767d7a17cde",
   "blocks": {
     "0": {
       "source_sha256": "4fc3f3e4fae7b5b5d8000e2ceaaceb1c0d723e250df1ca6a0133f8acd03767be",
@@ -7,9 +7,9 @@
       "translation": "在死记函数名称之前，先理解**五条设计理念**，就能让 `ggchord` 中的每一项设计都显得自然且可预期。这些原则并不要求你有编程基础——它们只是关于如何在赋予你充分视觉自由的同时，始终忠实于科学证据的朴素准则。\n"
     },
     "1": {
-      "source_sha256": "2ddd0771505d2823c02243899651ab206d859030112052017e5e8a8a1e6eaa90",
+      "source_sha256": "b96613fc2bab99df9d07237126e0354fedc506f39b1b03314a72bd6a24e99381",
       "status": "reviewed",
-      "translation": "## 1. 真实生物学坐标始终完整保留 {#real-coordinates}\n"
+      "translation": "## 真实生物学坐标始终完整保留 {#real-coordinates}\n"
     },
     "2": {
       "source_sha256": "738a9c22d08c2a5966dd4450739a9c841d0b3ab27de66f97cf34d1e4329290df",
@@ -42,9 +42,9 @@
       "translation": "- **重复展示绝不复制来源。** 把序列 A 展示两次（例如 A–B–A 对比中的上下两行，或桑基图的左右两列）只会生成两个指向同一生物学参考的*显示实例*。\n"
     },
     "8": {
-      "source_sha256": "aa511365442e01704bfc9ad4f9b24cc8df6f158b1d03e10f8d47563acbb81c8b",
+      "source_sha256": "50239225a703f5ed0239e884aa847c8ee9924bc635ca69f21e97d3b6b53a5080",
       "status": "reviewed",
-      "translation": "## 2. 数据表独立，图层独立 {#layer-independence}\n"
+      "translation": "## 数据表独立，图层独立 {#layer-independence}\n"
     },
     "9": {
       "source_sha256": "e52e117355fed9d6f46d09633f8539ecbb266eeef31b97928e758583d00cacd7",
@@ -82,9 +82,9 @@
       "translation": "每个绘图图层只读取自己需要的那张表。你可以自由叠加三层不同基因、并列两套比对连带、临时隐藏嘈杂的信号层，或者只给精选出的几个特征加文字标签——完全不会触碰或改写其他图层的记录。\n"
     },
     "16": {
-      "source_sha256": "13bc94f6a95cde128d6867e08638ef960373192e549393ef6f449e0b80426f4d",
+      "source_sha256": "ce779edd5412f614207759eb0b72979ec4dcf7bddfa37b35af98871dd70d8241",
       "status": "reviewed",
-      "translation": "## 3. 显式声明映射，绝不静默猜测 {#explicit-mapping}\n"
+      "translation": "## 显式声明映射，绝不静默猜测 {#explicit-mapping}\n"
     },
     "17": {
       "source_sha256": "2cd5b4635edf11b49240223ae528badcd101fe490134703b893315c39b6a2b14",
@@ -97,9 +97,9 @@
       "translation": "`ggchord` 遵循 `ggplot2` 的显式美学映射规则：每个图层都清清楚楚地告诉你——也告诉 R——哪一列承担哪项结构或视觉角色（`seq_id`、`start`、`end`、`fill`、`colour`）。你的原始列名保持完全自由，任何缺失的必需角色都会立刻给出清晰提示，绝不画出误导性的图形。\n"
     },
     "19": {
-      "source_sha256": "e7450ea6940b0492e7cb263c90a1e1549843e666d3e459e0a4b28839a6e01f6b",
+      "source_sha256": "87d92d416f4de059a66d5831f408012aba3ceb8083c2969f64a33586e38e2916",
       "status": "reviewed",
-      "translation": "## 4. 几何定义形状，坐标系定义投影 {#geometry-projection}\n"
+      "translation": "## 几何定义形状，坐标系定义投影 {#geometry-projection}\n"
     },
     "20": {
       "source_sha256": "9fb7b28e38fa01093a75a2a2c990152a2b374c553bef786f5c5b0285b9d87aa5",
@@ -122,9 +122,9 @@
       "translation": "- **跨视图比较在科学上严格公平。** 从平行行切换为圆弧只改投影一行，底层区间与科学证据丝毫未动。\n"
     },
     "24": {
-      "source_sha256": "1fc5024d6e5365597af32f320f98e4bcf89b19caa1a916971b0e2087e838abf1",
+      "source_sha256": "96dbf303f70aad8462d9f67a67b01802219c3ecb8d7945fb27483fdaaadf99a0",
       "status": "reviewed",
-      "translation": "## 5. 诚实的物理布局与显式诊断 {#physical-honesty}\n"
+      "translation": "## 诚实的物理布局与显式诊断 {#physical-honesty}\n"
     },
     "25": {
       "source_sha256": "268702073c606d700577bd9e59f078026fc1173410778fabd240550f5006ab3a",

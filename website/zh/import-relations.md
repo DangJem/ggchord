@@ -22,7 +22,11 @@ BVI_023A	19600	1727	11139	-	Cflag_017A	21485	7862	17357	9214	9560	60
 
 {{example:reader-reverse-paf}}
 
-原文件中目标端边界 7,862、17,357 转成一基闭区间 7,863 至 17,357，负链信息继续保留。将单条 HSP 传给[比对点图](dotplot.md)。读取 [chain](../../man/read_chain.Rd) 或 [delta](../../man/read_delta.Rd) 后，比对块分别位于 `links$chain` 或 `links$delta`。前者需要 Biopython，后者需要 MUMmer 的 show-coords 可执行程序。若文件中已经逐行成对记录区间，[BEDPE](../../man/read_bedpe.Rd) 能保留这种配对。
+原文件中目标端边界 7,862、17,357 转成一基闭区间 7,863 至 17,357，负链信息继续保留。将单条 HSP 传给[比对点图](dotplot.md)。读取 [chain](../../man/read_chain.Rd)、[MAF](../../man/read_maf.Rd) 与 [delta](../../man/read_delta.Rd) 会返回 `ggchord_import` 集合（`$links`、`$alignments`、`$sequences`、`$report`）。chain 与 MAF 读取器需要 Biopython，delta 读取器需要 MUMmer 的 `show-coords` 可执行程序。若文件中已经逐行成对记录区间，[BEDPE](../../man/read_bedpe.Rd) 能保留这种配对。
+
+## 读取全基因组 chain、MAF 与 MUMmer delta 比对 {#genome-alignments}
+
+{{example:import-genome-alignments}}
 
 ## 建立配对前先检查成员关系 {#members}
 

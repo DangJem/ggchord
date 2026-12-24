@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b1112d077739f41aec2834c72c2fdcadc84a72625ea506d13a47ee5696cf84a9",
+  "source_sha256": "5545fdad40bed5a53055bd9546addb463fc41a3e98b84c092dbdbf8a64d79d7f",
   "blocks": {
     "0": {
       "source_sha256": "e2d5af36e3ce9ca826a89d6cfb99edd9dd1901ca73e58cdd3dad313f0d416f4a",
@@ -72,46 +72,71 @@
       "translation": "| `geometry` | 最终视图中的几何表达。 |\n"
     },
     "17": {
+      "source_sha256": "774796479336fb96d1386f6a7cb1f9a2de8bfc7f5da3bed684d669c4de364fb9",
+      "status": "reviewed",
+      "translation": "## 诊断物理适配、导出布局几何并换算比对坐标 {#diagnose-and-export}\n"
+    },
+    "18": {
+      "source_sha256": "db08ad5377c388e332e5f011b4b06a6c9213552792ae5a5dcbd224ca041fc6d2",
+      "status": "reviewed",
+      "translation": "以下三组检查函数让你在导出 PDF 或 SVG 之前，就能以程序化方式审计成品图形：\n"
+    },
+    "19": {
+      "source_sha256": "da88bce8f6902581b21b02063067ef1217d1f114a7b9bb107b7eb9b015baacd8",
+      "status": "reviewed",
+      "translation": "- **`diagnose_ggchord()`** 在真实目标画布尺寸（`width`、`height`、`units`）下检查物理净距、标签排布状态与裁切情况，并返回结构化诊断报告（`action = \"report\"`）。\n"
+    },
+    "20": {
+      "source_sha256": "79865c917b1d6a4c072c0a091f836d7d7a89bda224185e7610c88ea8dcbb5d0e",
+      "status": "reviewed",
+      "translation": "- **`export_ggchord_layout()`** 从同一次物理布局求解中导出各图层的最终几何、标度与阶段状态。\n"
+    },
+    "21": {
+      "source_sha256": "091b274a1982ac2822b3446d95f6a33c8fe7a7bdaf19466543571b318e720a50",
+      "status": "reviewed",
+      "translation": "- **`track_limits()`** 为跨图同名定量轨带计算统一的 Y 轴范围；**`map_alignment_position()`** 则在来源残基位置（`\"source\"`）与含空位比对列（`\"alignment\"`）之间精确双向换算。\n"
+    },
+    "23": {
       "source_sha256": "31fa9bff38655ffdf451a37f2c2aa77ff2aa2caa33e26bc6298c1935c81bdc5a",
       "status": "reviewed",
       "translation": "## 按症状选择核对方法 {#checks}\n"
     },
-    "18": {
+    "24": {
       "source_sha256": "72d674a44bbdbe47a1edb6703dcc307af3ef45b591b70a7d0d700ef7c6e2ea72",
       "status": "reviewed",
       "translation": "| 症状 | 下一步查看什么 |\n"
     },
-    "19": {
+    "25": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
       "translation": "| --- | --- |\n"
     },
-    "20": {
+    "26": {
       "source_sha256": "57553a070dffa7c060d88aca7042b8b90ae9e2580a128400e461de967f1cc7d1",
       "status": "reviewed",
       "translation": "| 切换窗口后连带消失。 | 对照源端点、所选窗口和显示实例；同一参考有多个副本时显式指定两端。 |\n"
     },
-    "21": {
+    "27": {
       "source_sha256": "504b97ab426937fef7ad88842c73da1dede7dba3a4d8b2c3cc3ff202d4d6ff01",
       "status": "reviewed",
       "translation": "| 改变尺寸后一个标签消失。 | 以最终尺寸调用 `diagnose_ggchord()`，查看问题记录、排布状态及锚点附近的冲突。 |\n"
     },
-    "22": {
+    "28": {
       "source_sha256": "f2b22f605f2177e9b19e27c58d5dc601f69253c081d3e1c93dc9224b10ea4cff",
       "status": "reviewed",
       "translation": "| 比对点图的斜率看似反向。 | 将生物学链向与两条显示轴各自的翻转设置对照。[查验文件记录](import-relations.md#reverse)。 |\n"
     },
-    "23": {
+    "29": {
       "source_sha256": "2e196009fa239925f48f6567bbe5eb2de2e4dc952882107223baff8eb6fef84d",
       "status": "reviewed",
       "translation": "| 一个源位置匹配多个副本。 | 按情况指定面板路径、轴或实例，保留返回的身份。[查看换行查询](residue-positions.md#query)。 |\n"
     },
-    "24": {
+    "30": {
       "source_sha256": "bc9723b42a80e9b692317a1bec9e4bfb42fa29df4473ae349cba594d0bc14f64",
       "status": "reviewed",
       "translation": "## 连续检查一幅图时减少重复计算 {#performance}\n"
     },
-    "25": {
+    "31": {
       "source_sha256": "9b2aea3fbb9c27dbac56e37be980b67bdfdbb9745cc07aafd59bdd13724aae40",
       "status": "reviewed",
       "translation": "先分清耗时环节：保持记录和设备一致，分别观察读文件、准备统计和最终布局的耗时。文件可先读入具名表中，多个独立图层再复用这张表。连续查询几何、位置和诊断时，把已有测量结果传给各次操作。图形或尺寸变化后重新测量。采用更快的流程之前，应核对输出记录以及图中可见的标签。\n"

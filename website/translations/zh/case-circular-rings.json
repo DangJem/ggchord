@@ -1,20 +1,20 @@
 {
-  "source_sha256": "d0d8250a8c33c6df2dd14deb9d135610636f08b5dcdda6645da1071fa9602f83",
+  "source_sha256": "cfcc6e2eba83f46f17852556ff7d809cdd664d78eb4b8c95a54c81f0e156bd15",
   "blocks": {
     "0": {
-      "source_sha256": "21d8d6e8dfee7fa85f92a3b96146e691fed14c4e9805f7082c1f300b0e049f2f",
+      "source_sha256": "d1e3c2d0ea798077a4329e70acc852eb5c0f2b90309b27c510b13d011490c46a",
       "status": "reviewed",
-      "translation": "这份环形旗舰案例将 `genome_comparison_example` 中的四条真实噬菌体基因组排布为两个同心圆环，在各环叠加全部 266 个已记录的 CDS 箭头与按窗口计算的 GC% 轨带，并在环间走廊中连接跨环 BLASTN 同源比对。\n"
+      "translation": "本旗舰多环圆图案例以 `flagship_circular_example` 中**六条真实实验室环状质粒**为对象，按三层同心工程谱系展开比较——从紧凑的奠基克隆载体 `pUC19`（内环），经经典大肠杆菌克隆骨架 `pBR322` 与 `pBluescript II SK(+)`（中环），延展至现代原核与哺乳动物表达载体 `pET-28a(+)`、`pETDuet-1` 与 `pcDNA3.1(+)`（外环）。\n"
     },
     "1": {
-      "source_sha256": "c913e59585451438ca2c9fe570228f7ec616101e1711a9c1a74f00c584980b66",
+      "source_sha256": "fa96a961804b2b39790f66a6ab4d85b625d75968aa2ddb06cfbdecc6129d2782",
       "status": "reviewed",
-      "translation": "## 分配基因组到双环并计算 GC% 轨带 {#inputs}\n"
+      "translation": "## 跨相邻圆环识别共享功能模块 {#inputs}\n"
     },
     "2": {
-      "source_sha256": "cb5318e0c91969368f00189687bf1178f6676f12497db30d6bd72b6d952c2442",
+      "source_sha256": "210bdf462153d303c9d91d0b0763deb1fa0646676aba933b833961283ca3c0ad",
       "status": "reviewed",
-      "translation": "`MT108731.1` 与 `MT118296.1` 组成外环，`OQ646790.1` 与 `OR222515.1` 组成内环。跨环 BLASTN 比对保留原始升序区间、链向证据和序列一致性百分比；窗口 GC% 则直接从各基因组记录的核苷酸序列按 1,200 bp 窗口计算。\n"
+      "translation": "与将全部序列平铺在单一圆环不同，`layout_sequences(group_by = seq_groups(...))` 将每条质粒划归其所属同心环层，再由 `layout_ring()` 精确控制各环半径、起始角与环内间隙。利用 `find_kmer_matches()` 检出的精确 19-mer 连续匹配与精选质粒功能元件（`AmpR`、`ori`、`f1 ori` 与 `rop`）求交，可清晰区分**正向同源共线性**（暖琥珀金）与**反向倒位模块重排**（深青靛蓝）。仅在显示层翻转 `pBluescript II SK(+)` 与 `pET-28a(+)` 的朝向，即可令同源模块跨环径向对齐，而原始生物学坐标丝毫不改。\n"
     },
     "4": {
       "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
@@ -22,14 +22,14 @@
       "translation": "## 完整代码与成图 {#complete}\n"
     },
     "5": {
-      "source_sha256": "1d7b1fb6abcd6fea87bae325ab8f5cb68e1e77ab40f823c7aa7d8256e6309713",
+      "source_sha256": "7214e89c4709d19ae8940404d782d718f4c4594f9715d1a15398b1127809db42",
       "status": "reviewed",
-      "translation": "外环标签位于外环 GC% 轨带外侧，内环标签则收拢于内环内侧（`label_fixed(side = \"negative\", ...)`），把环间走廊完整留给八条跨环同源连接带。\n"
+      "translation": "外环叠加 180 bp 滑窗 GC% 面积轨带（`layout_track(..., rings = \"Expression\")`）、精选宝石色调元件箭头（`position_lanes()`）及避让式肘形地标引线；`geom_seq_label_circle_center()` 则将三环谱系总题优雅安放于内环 `pUC19` 圆心。\n"
     },
     "7": {
-      "source_sha256": "7776e3d9ee6ebd80dd82b1805eba4af0fd79cd24396b36bb8d24ffeeb63d2e98",
+      "source_sha256": "fe9f1c9e330610ef8a5bf838c89449aba9f85b28cfb165f23fcf32d2813b48b1",
       "status": "reviewed",
-      "translation": "> **延伸阅读：** 在[多环环形比较](circular-rings.md)中回顾环分配与穿越检测规则，在[标度作用域](scale-scope.md)中了解局部标度绑定。\n"
+      "translation": "> **延伸阅读：** 环层分配与跨环校验见[多环环形比较](circular-rings.md)，显示方向规则见[序列布局、窗口与分组](multi-sequence-layout.md)，独立标度作用域见[轨带与视觉标度作用域](scale-scope.md)。\n"
     }
   }
 }

@@ -20,31 +20,31 @@ This original fable mirrors the mission of `ggchord`: turning abstract, intricat
 
 ## Anatomy and symbolism of the emblem {#motifs}
 
-### 1. The central vortex — where sequences converge {#vortex}
+### The central vortex — where sequences converge {#vortex}
 
 At the heart of the emblem, five currents of crimson, jade green, gold, azure, and violet swirl together. Each stream follows its own trajectory — independent, yet interwoven into a continuous dynamic vortex.
 
 They evoke multiple biological sequences, distinct data dimensions, and the rich relationships spanning them. The flowing curves echo `ggchord`'s chords and homology ribbons, hinting at alignment, rearrangement, and evolution. The five hues represent diversity and relational richness rather than rigid biological categories, converging at the centre to symbolize discovering shared structure inside complex data.
 
-### 2. The circular array — geometry and order {#array}
+### The circular array — geometry and order {#array}
 
 Framing the central vortex sits a circular ring inscribed with small seal script (*xiaozhuan*). The circle is both the visual core of the emblem and a defining element of `ggchord`'s visual language — recalling circular chord layouts, closed plasmids, coordinate boundaries, and wholeness.
 
 Each discrete, ordered segment around the ring reflects how a sequence can be partitioned, organized, and annotated while remaining part of one coherent coordinate system. Chords inside the ring correspond to ordered segments around its rim, uniting structure and relationship.
 
-### 3. The azure dragon — lineage and evolution {#dragon}
+### The azure dragon — lineage and evolution {#dragon}
 
 Coiled along the left flank stands an Eastern dragon, guardian of the scroll. Emerging from ancient timber, its sinuous body wraps the frame while its gaze overlooks the central array.
 
 Its unbroken length symbolizes the continuity of genetic information across generations; its curves evoke divergence, recombination, and evolutionary change. Row upon row of ordered scales — each distinct in detail, yet seamless as a whole — offer a visual metaphor for complex sequence architecture.
 
-### 4. The immortal crane — insight and perspective {#crane}
+### The immortal crane — insight and perspective {#crane}
 
 Facing the dragon on the right, a red-crowned crane spreads its wings above the clouds. If the dragon embodies laws hidden deep within life, the crane embodies the elevated vantage point needed to see the whole pattern at once.
 
 Soaring over a sea of mist, the crane represents the researcher stepping back from raw tabular detail to survey global relationships across sequences. Together, the coiling dragon and soaring crane balance **order preserved** with **perspective gained**.
 
-### 5. Three tiers of jade strips — multi-dimensional sequence maps {#strips}
+### Three tiers of jade strips — multi-dimensional sequence maps {#strips}
 
 Beneath the circular array lie three horizontal rows of coloured strips linked by flowing luminous ribbons. In the fable, these strips are ancient tallies used to record and compare natural laws; in `ggchord`, they embody stacked layers of sequence coordinates, feature annotations, and inter-sequence links.
 
@@ -54,7 +54,7 @@ The three tiers also echo three core visualization pillars of `ggchord`:
 - **Circular / Plasmid** — mapping closed rings, features, and fine-scale landmarks.
 - **Synteny / Collinear** — tracing correspondence, order, and rearrangements across parallel tracks.
 
-### 6. Seal-script inscriptions — hidden laws made readable {#inscriptions}
+### Seal-script inscriptions — hidden laws made readable {#inscriptions}
 
 Small seal script adorns both the circular array and the three tiers of strips. Rather than literal modern bioinformatics terms, the inscriptions are original classical-style combinations that create an atmosphere of quiet antiquity and discovery.
 
@@ -77,15 +77,15 @@ Selected inscriptions and their original design interpretations:
 
 Just like unfamiliar ancient script, scientific laws rarely reveal themselves at first glance — they become legible only through careful observation, comparison, and visual reasoning.
 
-### 7. Sea of clouds — endless exploration {#landscape}
+### Sea of clouds — endless exploration {#landscape}
 
 Behind the array stretches a layered landscape of distant peaks, mist, ancient pines, travelling scholars, cranes, and a cloud-borne vessel. Scholars following different paths symbolize researchers asking distinct questions and choosing tailored visual approaches; the vessel crossing the mist represents scientific tools that carry knowledge across disciplines. Beyond every peak lies another horizon — the emblem marks not an endpoint, but an open invitation to explore.
 
-### 8. Ancient wood and jade ornament — nature and precision {#craft}
+### Ancient wood and jade ornament — nature and precision {#craft}
 
 Ancient wood, vines, auspicious clouds, carved jade, and bronze fittings border the entire emblem. Living wood stands for nature and organic diversity; jade stands for clarity and refinement; intricate metalwork stands for craft, precision, and disciplined engineering — capturing `ggchord`'s twin commitment to scientific rigour and visual elegance.
 
-### 9. Scroll and vermilion seal — *Where Sequences Converge* {#seal}
+### Scroll and vermilion seal — *Where Sequences Converge* {#seal}
 
 Across the base unfurls an ancient scroll inscribed with **`ggchord`**, bridging classical storytelling with a modern scientific package. Beside it sits a vermilion seal reading **萬序歸弦** (*Wan Xu Gui Xian*):
 

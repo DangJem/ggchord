@@ -968,22 +968,244 @@
   },
   "case-grid": {
     "kind": "plot",
-    "width": 12,
-    "height": 7.5,
+    "width": 10.6,
+    "height": 7.4,
     "dpi": 144,
     "background": "#FFFCF5",
     "caption": {
-      "en": "Seven Opuntia chloroplast sequences (columns 335–384) wrapped into two 25-column blocks with consensus, logos, occupancy bars and cut markers."
+      "en": "Eight plant chalcone synthase (CHS) protein sequences (columns 306–365) wrapped into two 30-column blocks with soft biochemical colouring, 4.3-bit protein logo, Shannon conservation track and catalytic triad motif bar."
     }
   },
   "case-circular-rings": {
     "kind": "plot",
-    "width": 11,
-    "height": 10,
+    "width": 9.4,
+    "height": 9.6,
     "dpi": 144,
     "background": "#FFFCF5",
     "caption": {
-      "en": "Four bacteriophage genomes arranged into two concentric rings with per-ring GC% tracks, 266 CDS arrows and cross-ring BLASTN ribbons."
+      "en": "Six real circular plasmids arranged on three concentric engineering tiers (pUC19, cloning backbones, expression vectors) with outer GC% track, curated plasmid element arrows and shared forward/inverted cassette ribbons."
+    }
+  },
+  "chord-bundle-density": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 7.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Chord diagram ordered by suggest_sequence_layout(), summarizing dense hits with stat_link_bundle() and stat_link_density()."
+    }
+  },
+  "chord-groups-breaks": {
+    "kind": "plot",
+    "width": 8.2,
+    "height": 7.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Grouped chord diagram with clade brackets (geom_seq_group_label()), break marks (geom_seq_break()) and offset ribbon ends."
+    }
+  },
+  "collinear-vertical-anchor": {
+    "kind": "plot",
+    "width": 7.8,
+    "height": 7.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Vertical collinear layout (axis = \"y\") with curved ribbons and 5'/3' terminal end caps and labels."
+    }
+  },
+  "collinear-shared-scalebar": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.5,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Start-aligned collinear rows sharing one bottom coordinate ruler (placement = \"shared\"), a 5 kb scalebar and zigzag break marks."
+    }
+  },
+  "spokes-geometry-tracks": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 8.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Curved radiating spokes split into two clades with inner_radius clearance and a per-spoke GC% area track."
+    }
+  },
+  "sankey-horizontal-tips": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Horizontal Sankey banks (axis = \"x\") connecting bundled link corridors with directional arrow tips (tip = \"to\")."
+    }
+  },
+  "sankey-instance-filter": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 6.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Vertical Sankey diagram placing stranded CDS arrows solely on the left query bank and sequence labels solely on the right bank via instance_id."
+    }
+  },
+  "circular-three-rings": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 8.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Three concentric plasmid rings (pETDuet-1, pBR322, pUC19) linked across adjacent corridors with a centered inner ring title."
+    }
+  },
+  "dotplot-marginal-tracks": {
+    "kind": "plot",
+    "width": 8.4,
+    "height": 8.0,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Four-genome dot-plot matrix grouped into two clades along both axes, overlaying 17-mer word clouds with identity-coloured HSP segments."
+    }
+  },
+  "grid-protein-diff": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 5.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Chalcone synthase N-terminal alignment rendered in reference dot-diff mode (reference = \"Equisetum CHSY\") with an occupancy bar track."
+    }
+  },
+  "grid-logo-methods": {
+    "kind": "plot",
+    "width": 9.4,
+    "height": 7.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Side-by-side comparison of probability-scaled (method = \"probability\") and information-content (method = \"bits\") protein sequence logos."
+    }
+  },
+  "fusion-custom-panels": {
+    "kind": "plot",
+    "width": 10.2,
+    "height": 5.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Asymmetric two-panel Fusion layout built with layout_fusion(), linking a 11–21 kb locus from a global chord overview to a windowed collinear view."
+    }
+  },
+  "data-coercion-validation": {
+    "kind": "data",
+    "caption": {
+      "en": "Coercing custom tables with as_ggchord_*(), cleaning a ggchord_data() bundle, validating genome hierarchy and inspecting data_report()."
+    }
+  },
+  "import-genbank-fasta": {
+    "kind": "data",
+    "caption": {
+      "en": "Reading FASTA lengths, GenBank sequence/annotation bundles and protein signature matches from bundled tutorial files."
+    }
+  },
+  "import-genome-alignments": {
+    "kind": "data",
+    "caption": {
+      "en": "Reading UCSC chain, MAF multiple alignment and MUMmer delta alignment bundles into canonical ggchord_import objects."
+    }
+  },
+  "import-bed-vcf-signals": {
+    "kind": "data",
+    "caption": {
+      "en": "Reading BED intervals, BEDPE paired links, VCF variants and BigWig tracks into ascending one-based closed coordinates."
+    }
+  },
+  "biology-search-stats": {
+    "kind": "data",
+    "caption": {
+      "en": "Running primer binding search, restriction digest filtering, common plasmid feature discovery, CDS translation and alignment statistics."
+    }
+  },
+  "biology-plasmid-scan": {
+    "kind": "plot",
+    "width": 8.8,
+    "height": 8.4,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Circular pUC19 plasmid map combining built-in primer binding, unique restriction site search, independent label layers and layout_annotations()."
+    }
+  },
+  "evidence-clusters-segment": {
+    "kind": "data",
+    "caption": {
+      "en": "Filtering, deduplicating and merging pairwise links, linking orthology clusters, segmenting bundles and focusing signal tracks onto named loci."
+    }
+  },
+  "tracks-all-geoms": {
+    "kind": "plot",
+    "width": 9.4,
+    "height": 6.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Five specialized quantitative track geometries (bar, step, path, tile and interval) stacked above and below the pUC19 reference."
+    }
+  },
+  "positions-lanes-gallery": {
+    "kind": "plot",
+    "width": 9.4,
+    "height": 6.6,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Visual comparison of reading-frame, transcript, grouped, manual, follower and spread position adjustments across four backbones."
+    }
+  },
+  "feature-shapes-parts": {
+    "kind": "plot",
+    "width": 9.2,
+    "height": 4.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Built-in arrow and geometric feature presets, two-tone shape_part() styling and soft geom_seq_region() locus highlights."
+    }
+  },
+  "themes-gallery": {
+    "kind": "plot",
+    "width": 10.0,
+    "height": 6.2,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "All five built-in ggchord themes (default, minimal, publication, plasmid and dark) applied to the identical two-sequence chord plot."
+    }
+  },
+  "palettes-atlas": {
+    "kind": "plot",
+    "width": 9.4,
+    "height": 5.8,
+    "dpi": 144,
+    "background": "#FFFCF5",
+    "caption": {
+      "en": "Visual swatch atlas covering all ten built-in ggchord palette families alongside default role-scale lookup via scales_ggchord()."
+    }
+  },
+  "diagnostics-inspect-export": {
+    "kind": "data",
+    "caption": {
+      "en": "Inspecting physical layout diagnostics, exporting resolved layout stages, computing shared track_limits() and mapping alignment positions."
     }
   }
 }

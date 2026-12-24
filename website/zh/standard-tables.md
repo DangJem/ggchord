@@ -91,3 +91,9 @@ A–B–A 视图只有两条参考，使用三个 `instance_id`。同一来源�
 信号表的 `value_unit` 为非空的观测单位字符串或 `NA`，与轨道高度无关。Grid 中的 `display_col` 和 `display_row` 是几何保留字段。只有比对允许出现空位：每个 `-` 或 `.` 都保留所在列，且 `pos = NA`。
 
 用 `data_report()` 追溯输入记录。使用布局导出的图层几何前，先检查 `stage_status`。位置查询返回的 `x` 和 `y` 是显示坐标，不能替代 `seq_id` 和 `pos`。若无法定位，可查阅 `status` 和 `reason`。
+
+## 转换、清洗、校验并报告外部表格 {#coercion-workflow}
+
+当外部表格带有自定义表头（如 `contig`、`from`、`to`、`pid`）时，可使用 `as_ggchord_*()` 系列函数（`as_ggchord_seq()`、`as_ggchord_feature()`、`as_ggchord_link()`、`as_ggchord_grid()`）配合显式 `columns = c(...)` 映射完成规范化，而不会静默猜测列名。将相关表格封装为一个 **`ggchord_data()`** 对象，用 **`clean_ggchord_data()`** 清理标签或坐标，用 **`validate_ggchord_hierarchy()`** 校验多级基因组归属，并用 **`data_report()`** 审阅汇总报告。
+
+{{example:data-coercion-validation}}

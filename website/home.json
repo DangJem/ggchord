@@ -67,8 +67,8 @@
       "en": "Circular (pETDuet-1 plasmid)"
     },
     "homecircular-rings": {
-      "zh": "圆图（多环基因组比较）",
-      "en": "Circular (multi-ring genomes)"
+      "zh": "圆图（三环质粒谱系）",
+      "en": "Circular (three-ring plasmids)"
     },
     "homedotplot": {
       "zh": "点阵图 Dotplot",

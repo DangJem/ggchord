@@ -111,7 +111,7 @@ for (chapter in navigation) {
   prefix <- chapter_numbers[[chapter$id]]
   sections <- manual_sections[[chapter$id]]
   position <- 1L
-  page_numbers[chapter$landing] <- if (length(sections)) child_number(prefix, position) else prefix
+  page_numbers[chapter$landing] <- if (length(sections) || length(chapter$pages) > 1L) child_number(prefix, position) else prefix
   for (i in seq_along(sections)) {
     section <- sections[[i]]
     position <- position + 1L
@@ -374,7 +374,7 @@ for(lang in c('en','zh')) {
       listed <- unlist(lapply(sections, function(section) section$pages))
       other <- setdiff(keys, listed)
       contents <- paste0(paste(blocks, collapse = ''), if (length(other))
-        paste0('<li class="menu-group"><ul>', section_links(other), '</ul></li>'))
+        paste0('<li class="menu-group', if (!length(sections)) ' menu-group-flat' else '', '"><ul>', section_links(other), '</ul></li>'))
       outline <- menu_outlines[[g$id]]
       if (!is.null(outline) && nrow(outline))
         contents <- paste0('<li class="menu-outline"><ul>',
@@ -416,10 +416,18 @@ for(lang in c('en','zh')) {
         } else paste0('<span class="manual-section-title">',label,'</span>',items)
       },'')
       remaining <- setdiff(keys,unlist(lapply(sections,`[[`,'pages')))
-      content <- paste0(paste(blocks,collapse=''),
-        if(length(remaining)) paste0('<ul>',section_links(remaining),'</ul>'))
-      if (length(sections))
-        content <- paste0(page_link(chapter$landing,number=page_numbers[[chapter$landing]]),content)
+      is_multi <- length(sections) > 0L || length(remaining) > 0L
+      if (length(sections)) {
+        content <- paste0(
+          page_link(chapter$landing, number=page_numbers[[chapter$landing]], class='chapter-landing'),
+          paste(blocks, collapse=''),
+          if (length(remaining)) paste0('<ul>', section_links(remaining), '</ul>')
+        )
+      } else if (length(remaining)) {
+        content <- paste0('<ul class="chapter-flat-list">', section_links(c(chapter$landing, remaining)), '</ul>')
+      } else {
+        content <- ''
+      }
       if (chapter$id=='reference') content <- paste0('<ul>',reference_tree(),'</ul>')
       active <- identical(chapter$id,module)
       if(active && !is_known_page) {
@@ -428,11 +436,11 @@ for(lang in c('en','zh')) {
           '">',rail_number(page_number),escape(label),'</a>')
       }
       title <- chapter$title[[lang]]
-      paste0('<div class="chapter-group" data-chapter="',chapter$id,'">',
-        if (length(sections)) paste0('<span class="chapter-home">',rail_number(chapter_numbers[[chapter$id]]),
+      paste0('<div class="chapter-group', if (active) ' is-active-chapter' else '', '" data-chapter="',chapter$id,'">',
+        if (is_multi) paste0('<span class="chapter-home">',rail_number(chapter_numbers[[chapter$id]]),
           escape(title),'</span>') else
           page_link(chapter$landing,chapter$title[[lang]],'chapter-home',number=page_numbers[[chapter$landing]]),
-        if(nzchar(content)) paste0('<details class="chapter-children" open',
+        if(nzchar(content)) paste0('<details class="chapter-children"', if (active) ' open' else '',
           '><summary aria-label="',escape(paste(nav_text$toggle,title,sep=' · '),attribute=TRUE),
           '"></summary>',content,'</details>'),'</div>')
     },'')

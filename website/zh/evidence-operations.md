@@ -28,4 +28,14 @@
 
 将逐条观测的记录交给[比对点图](dotplot.md)。汇总区间可以画成连带，应在图注中说明它怎样形成。[对连接分箱](../../man/bundle_ggchord_links.Rd)按参考区间分组，应记录箱数和最低成员数。用颜色表示一致性时，先明确哪一个实测值或汇总量对应图例。
 
+## 连接直系同源聚类、裁剪数据集并聚焦轨带 {#clusters-and-focus}
+
+四类高阶数据操作将证据整理延伸至多基因组比较工作流：
+
+- **`filter_ggchord_links()`**、**`deduplicate_ggchord_links()`** 与 **`merge_ggchord_links()`** 清洗并合并原始 BLAST/PAF 表，同时保留 `n_members` 与 `source_members` 溯源信息。
+- **`link_ggchord_clusters()`** 按显式指定的序列对 `pairs`，连接隶属同一同源聚类的特征区间。
+- **`segment_ggchord_data()`** 与 **`focus_ggchord_track()`** 将完整的 `ggchord_data()` 数据集或定量信号表裁剪至命名生物学位点 `loci`（每行具备 `locus_id`），绝不伪造新序列长度。
+
+{{example:evidence-clusters-segment}}
+
 [查验原始端点](import-relations.md) · [追踪具名图层的输出](diagnostics.md)

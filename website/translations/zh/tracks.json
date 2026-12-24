@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7e28b3656bce4e6fc08dbc07a8bbba646b4b813095ba4d8c0182fbf7e34a2601",
+  "source_sha256": "70a4280dce2eac02e29b1c191ea3686fbe7d1bdbf97f129db6cc7295c21fcb64",
   "blocks": {
     "0": {
       "source_sha256": "c7b25eca4a5984cebe7366621588446210fe3f018ef4aa96c050ec3865ba3c8c",
@@ -47,11 +47,46 @@
       "translation": "直线图便于并排比较三根柱高。换用 `coord_circular()` 后，可以看清同样的窗口在圆形分子上各占哪一段。在原点对面、约 50 bp 处找最高的扇形柱；折线和柱仍共用 0–8 的数值标度。\n"
     },
     "12": {
+      "source_sha256": "95dbb424c4087e087f38b78eeb5240a0a4add780dfcad0b1e72260124163584c",
+      "status": "reviewed",
+      "translation": "## 对比 bar、step、path、tile 与 interval 轨带几何 {#track-gallery}\n"
+    },
+    "13": {
+      "source_sha256": "e570946eab822150d067b124fcbc77c563056397e579070594e23dfdc522b767",
+      "status": "reviewed",
+      "translation": "除 `geom_track_col()`、`geom_track_line()`、`geom_track_point()` 与 `geom_track_area()` 外，还有五类专用轨带几何可在任意参考骨架上下叠放多重视觉编码：\n"
+    },
+    "14": {
+      "source_sha256": "255c11077a3b056cdeeb0a1d39346048e9c37a405562911f71590092ef703da7",
+      "status": "reviewed",
+      "translation": "- **`geom_track_bar(stat = \"identity\", baseline = ...)`** — 带基线的有向柱条，突出正负偏离（例如相对 50% 的 GC% 波动）。\n"
+    },
+    "15": {
+      "source_sha256": "c26a0a330f3e9494a535d2fb8ab7673a5a6ad8139d5d62ddf87370e15f543ad1",
+      "status": "reviewed",
+      "translation": "- **`geom_track_step()`** 与 **`geom_track_path()`** — 阶梯折线与连续轨迹线。\n"
+    },
+    "16": {
+      "source_sha256": "c5fd4834ea159341f8780e90b68134ed988a737fa90bf33002ed86172df97731",
+      "status": "reviewed",
+      "translation": "- **`geom_track_tile()`** — 映射至 `fill` 的紧凑离散或连续热图色带。\n"
+    },
+    "17": {
+      "source_sha256": "a3a8cb53778e090d3df03c50aae679f8d9048f5d3e080da1fe7da8bcb1b9254f",
+      "status": "reviewed",
+      "translation": "- **`geom_track_interval()`** — 沿定量轨带展示的注释跨度色条。\n"
+    },
+    "18": {
+      "source_sha256": "99308eaca59177f194fa6308e3783a271a2c7b6320c759c640a6ac53823cb0e3",
+      "status": "reviewed",
+      "translation": "每条轨带都独立声明 `side`、`order`、`thickness`（毫米）与 `gap`，并通过 `scale_for(..., tracks = ...)` 或 `scale_for(..., layers = ...)` 独立限定自身的 Y 轴或填充标度。\n"
+    },
+    "20": {
       "source_sha256": "8aed8ed66477b513b48311e4cd03b1a343b04c4c5e9dfb775ccc0646c5d609e8",
       "status": "reviewed",
       "translation": "## 区分轨带厚度和测量值 {#units}\n"
     },
-    "13": {
+    "21": {
       "source_sha256": "6f7bdf9fb763fe1e6a2fd6c6ad796c6cbbfee5af35417b37db83399b7e90608b",
       "status": "reviewed",
       "translation": "圆图示例为轨带预留 12 mm。加厚轨带后，每个信号单位在纸面上占据更多空间，而 Y 轴数值范围仍由 `scale_y_continuous()` 或 `scale_for()` 规则控制（见[标度作用域](scale-scope.md)）。要读取实测信号文件，参阅[读取 bedGraph 或 BigWig 文件](import-signals.md)；多环圆图或网格上的轨带用法见[多环环形比较](circular-rings.md)与[网格上的轨带、切点与弧线](grid-annotations.md)。\n"

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d195a1f604547f37b4e8fcac83bd1c265a2ed5c3efd5b2a623b0cfcb15e8dfc0",
+  "source_sha256": "dc65a938c66cb4ac1691a6708be5f5e41c6ee3decb9ac63bdda415e310d2ca7d",
   "blocks": {
     "0": {
       "source_sha256": "4c67cd33fe4049caf505d57a73c65926a5fa7ef85819243da436e6fe82463a19",
@@ -102,16 +102,26 @@
       "translation": "区间有起点和终点。位点对应一个残基位置。切口是指定链上的碱基间边界。圆点、方块和菱形可用于多种位置。位置和链向约定见[特征和位点](annotations.md)。\n"
     },
     "20": {
+      "source_sha256": "40ce8d79f80448c93dbe647da3d6a00c546550a98a9fda68c343007683190827",
+      "status": "reviewed",
+      "translation": "## 对比内建预设、`shape_part()` 分部着色与 `geom_seq_region()` {#shape-gallery}\n"
+    },
+    "21": {
+      "source_sha256": "204982e85b36e23345ecaf4999614347455138b599999e405f4054a37fab68fa",
+      "status": "reviewed",
+      "translation": "当单一纯色填充不足以传达结构层次时，可向 `shape_spec()` 的 `head` 与 `body` 参数传入 **`shape_part()`** 对象，为特征箭身与箭头尖端分别指定颜色与描边（例如凸显催化结构域或启动子尖端）。再配合 **`geom_seq_region()`**，可在序列骨架后方铺设柔和半透明的区段高亮带。\n"
+    },
+    "23": {
       "source_sha256": "8e90d0e2f3bc4ae01129c9f03ad2a6e2960d71358f80e7c8f25050c53cce27c5",
       "status": "reviewed",
       "translation": "## 将类别映射到形状 {#mapping}\n"
     },
-    "21": {
+    "24": {
       "source_sha256": "befbbad51769e52b4a013a19d26b52f7897d624def24e5dd895a6cd9e75dc7a5",
       "status": "reviewed",
       "translation": "下面用一条示意参考绘制定向特征和区域。用 `aes(shape = kind)` 映射类别，再用 `scale_shape_manual()` 为每一类指定轮廓。图层显式指定的固定形状优先。\n"
     },
-    "23": {
+    "26": {
       "source_sha256": "614c7e2c5fda1f66c660053046e5bbc99d73a255bc1b828a4722ce6322da0d0c",
       "status": "reviewed",
       "translation": "数据符合 `geom_gene()` 或 `geom_primer()` 的位置约定时，可以复用同一形状。若需独立于周围区间标出一个位点，使用 `geom_site()`。\n"

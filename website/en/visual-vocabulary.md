@@ -17,23 +17,23 @@ Across nearly all `ggchord` figures, data appear through six consistent mark typ
 
 Every coordinate system projects your biological records onto a different geometry to highlight a different question:
 
-### 1. Comparing relationships among multiple sequences {#multi-sequence}
+### Comparing relationships among multiple sequences {#multi-sequence}
 
 - **Chord (`coord_chord()`):** Places all references as arcs around one shared circle. Ideal for global overviews of pairwise matches across 2–10 sequences where you want to spot dominant homologous blocks at a glance.
 - **Collinear (`coord_collinear()`):** Places sequences on parallel straight rows (or vertical columns). Best for reading gene order, synteny conservation, inversions, shared coordinate axes, and **double-stranded paired DNA views** (`layout_pair()`).
 - **Spokes (`coord_spokes()`):** Projects sequences as straight rulers radiating outward from a central hub. Combines straight-ruler readability with wide open corridors between spokes — great when one focal sequence connects to several partners.
 - **Sankey (`coord_sankey()`):** Mirrors sequences onto a query bank (left) and a subject bank (right). Best when directionality (query → subject) and proportional ribbon widths matter most.
 
-### 2. Inspecting circular molecules and concentric rings {#circular}
+### Inspecting circular molecules and concentric rings {#circular}
 
 - **Single-ring Circular (`coord_circular()`):** Closes one circular molecule (such as an expression plasmid or organelle genome) around a full 360° ring, with native support for features crossing the origin, primers, enzyme cuts, quantitative rings, and crowded exterior label callouts.
 - **Multi-ring Circular (`coord_circular(rings = "groups")`):** Arranges grouped or multiple genomes onto **concentric rings** with per-ring quantitative tracks and cross-ring homology ribbons cleanly routed across the inter-ring corridor.
 
-### 3. Diagnosing pairwise alignment structure and repeats {#dotplot}
+### Diagnosing pairwise alignment structure and repeats {#dotplot}
 
 - **Dotplot (`coord_dotplot()`):** Plots query positions horizontally and subject positions vertically. Rising diagonals indicate collinear forward matches, falling diagonals reveal inversions, parallel shifted diagonals reveal duplications or translocations, and word-match clouds expose fine-scale repeats.
 
-### 4. Reading base-level alignments and bridging scales {#grid-fusion}
+### Reading base-level alignments and bridging scales {#grid-fusion}
 
 - **Sequence Grid (`coord_grid()`):** Displays discrete character matrices wrapped cleanly into blocks, combining per-letter colouring, gap handling, consensus rows, sequence logos (bits/probability/count), column tracks, interbase cuts, and intramolecular pairing arcs.
 - **Fusion (`ggchord_fusion()`):** Not a single coordinate system, but a **multi-panel composition engine**. Place any combination of independent `ggchord` plots side by side and connect matching regions across panels — for example, tracing a conserved block from a four-genome overview into a collinear gene window and finally down to 60 individual nucleotides.

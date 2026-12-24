@@ -1,18 +1,4 @@
 {
-  "start": [
-    {
-      "title": {
-        "zh": "理念、演进与徽标",
-        "en": "Foundations, history & emblem"
-      },
-      "pages": [
-        "design-philosophy",
-        "ggchord-history",
-        "visual-vocabulary",
-        "logo-story"
-      ]
-    }
-  ],
   "plots": [
     {
       "title": {
@@ -24,6 +10,7 @@
         "chord-features",
         "multi-sequence-links",
         "multi-sequence-views",
+        "chord-density",
         "case-chord"
       ],
       "flagships": [
@@ -38,6 +25,7 @@
       "pages": [
         "collinear",
         "collinear-pairs",
+        "collinear-alignment",
         "case-collinear"
       ],
       "flagships": [
@@ -51,6 +39,7 @@
       },
       "pages": [
         "radial-synteny",
+        "spokes-layout",
         "case-radial"
       ],
       "flagships": [
@@ -64,6 +53,7 @@
       },
       "pages": [
         "sankey",
+        "sankey-controls",
         "case-sankey"
       ],
       "flagships": [
@@ -113,6 +103,7 @@
         "dotplot-axes",
         "dotplot-evidence",
         "dotplot-matrix",
+        "dotplot-tracks",
         "case-dotplot"
       ],
       "flagships": [
@@ -127,6 +118,7 @@
       "pages": [
         "grid-guide",
         "grid-annotations",
+        "grid-proteins",
         "case-grid"
       ],
       "flagships": [
@@ -144,6 +136,7 @@
         "fusion-source-links",
         "fusion-magnification",
         "fusion-characters",
+        "fusion-custom-layout",
         "case-fusion"
       ],
       "flagships": [
@@ -174,7 +167,8 @@
         "coordinates-identity",
         "evidence-operations",
         "projection",
-        "residue-positions"
+        "residue-positions",
+        "sequence-biology"
       ]
     },
     {
@@ -189,6 +183,7 @@
         "feature-shapes",
         "tracks",
         "styling",
+        "themes-palettes",
         "scale-scope",
         "legends",
         "parameters"

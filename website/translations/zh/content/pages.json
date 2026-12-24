@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7975e28f9b97cc9ce728e6317bff762697aaa6508c8ddf84b75b978d905035b7",
+  "source_sha256": "ea4b0aad5d1ee5ea714d29926d839eb811792d79a696907da2bc76aaaa7da6cc",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -697,9 +697,9 @@
       "translation": "多环环形比较"
     },
     "139/title": {
-      "source_sha256": "450b25798a814dd599f2cbadb8a723feb70ba3a24c02f9a494acb6c38f7f74b2",
+      "source_sha256": "81433ea8edb873b41a13b76cb72892f7f937883307cc704881a7b814d2652737",
       "status": "reviewed",
-      "translation": "四基因组双环比较图"
+      "translation": "三环质粒谱系比较图"
     },
     "140/title": {
       "source_sha256": "d6efd0da36eae50a26244cfd0f0707c8c64e4d54f35f10271add43e5eeb5e19c",
@@ -707,9 +707,54 @@
       "translation": "网格上的轨带、切点与弧线"
     },
     "141/title": {
-      "source_sha256": "56673a1fa416245643a1f5a670120c620ff50b49ad118427d5030a092ddde0da",
+      "source_sha256": "5771aaf6c2042568d702f1629e225d0c14fe4dab357e8cd39f2e71a451ff11a5",
       "status": "reviewed",
-      "translation": "七序列比对网格图"
+      "translation": "查尔酮合酶催化核心比对网格图"
+    },
+    "142/title": {
+      "source_sha256": "aea6adb1ceb911b701387d6386cc38d755ac65d46e80944766cdbdb4cf63b231",
+      "status": "reviewed",
+      "translation": "高密连线聚合、序列分组与自动排布"
+    },
+    "143/title": {
+      "source_sha256": "0a91ac01dc07cf081ecf8c90ba3c21f7b650c2e85dadc4e693f6fb8e79fa13e7",
+      "status": "reviewed",
+      "translation": "竖向排布、对齐锚点与共享标尺"
+    },
+    "144/title": {
+      "source_sha256": "d82eec1a7f7198d640c35df471ceefcdebaae96b25a58d34a051f4103dd0200a",
+      "status": "reviewed",
+      "translation": "辐条几何控制、分组扇区与外挂轨带"
+    },
+    "145/title": {
+      "source_sha256": "9d23a787ac5a30315754296e0660b1220d0218627d47ff1a5a5acaf68982e8e5",
+      "status": "reviewed",
+      "translation": "水平双行、方向箭头端与单侧实例注释"
+    },
+    "146/title": {
+      "source_sha256": "647b5ff3168d140e64d3af3177e044515d2348ab69615700e1a0bfee345d99c1",
+      "status": "reviewed",
+      "translation": "分组点阵矩阵与 k-mer 词长调优"
+    },
+    "147/title": {
+      "source_sha256": "875e6cee455984d5404678982eb14561ee938a5506147560539550d9d518ceb9",
+      "status": "reviewed",
+      "translation": "蛋白质比对、参考点差与序列标识模式"
+    },
+    "148/title": {
+      "source_sha256": "7c59307fc522fa3b009096f7d3fc74b47727018a56b0d650216b4b6cb6a56b1e",
+      "status": "reviewed",
+      "translation": "自由面板矩形定位与跨尺度桥接"
+    },
+    "149/title": {
+      "source_sha256": "b9fec184fe7a263823444cbb8f3577e17c2fbb15b37b6843ac19f28a3344b6af",
+      "status": "reviewed",
+      "translation": "内建序列检索、翻译与统计"
+    },
+    "150/title": {
+      "source_sha256": "8031d036fcca2ba81540a305b352404c18fa8be363d8568e6b925db6ae7246ab",
+      "status": "reviewed",
+      "translation": "主题与科学色板图鉴"
     }
   }
 }

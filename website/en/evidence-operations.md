@@ -28,4 +28,14 @@ The merged row spans A 10–20 and B 20–30. The distant row spans A 60–65 an
 
 Use the individually observed rows for an [alignment dot plot](dotplot.md). A ribbon can represent a summary, provided its caption says how the interval was formed. [Binning nearby links](../../man/bundle_ggchord_links.Rd) groups them in reference bins; record the bin count and the minimum number of members. When a colour represents identity, decide explicitly which measured or summarized quantity the colour encodes.
 
+## Link orthology clusters, segment bundles and focus tracks {#clusters-and-focus}
+
+Four high-level operations extend evidence preparation across multi-genome workflows:
+
+- **`filter_ggchord_links()`**, **`deduplicate_ggchord_links()`**, and **`merge_ggchord_links()`** clean and consolidate raw BLAST/PAF tables while recording `n_members` and `source_members`.
+- **`link_ggchord_clusters()`** connects features belonging to shared orthology clusters across explicitly chosen sequence `pairs`.
+- **`segment_ggchord_data()`** and **`focus_ggchord_track()`** crop an entire `ggchord_data()` bundle or quantitative signal table onto named biological `loci` (each with a `locus_id`) without fabricating new sequence lengths.
+
+{{example:evidence-clusters-segment}}
+
 [Inspect the original endpoints](import-relations.md) · [Follow a named layer into its output](diagnostics.md)

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "7969ff2b21dbb1bdb736cf6931cc112dd7db053a10cb226e98bd9bf0818ca95a",
+  "source_sha256": "8404008d97a48ac2f1aa1712514dde1f20e0986e0df0dcc29624fd75547d701e",
   "blocks": {
     "0": {
       "source_sha256": "226194530a3faa933f99dfd7113cb2d088bb68f80300b1b100895ab3268e2925",
@@ -52,9 +52,9 @@
       "translation": "## 图腾的构成与寓意 {#motifs}\n"
     },
     "12": {
-      "source_sha256": "a8f420405f737a22d2dfe3d51711ce9a5b141e58e9353c2228691d3740f6db24",
+      "source_sha256": "ef7ec37ebf15a81ea485726237ad27bac7e5b7a0be0c06dfac79c214e4e2defc",
       "status": "reviewed",
-      "translation": "### 一、中央灵涡——万序交汇 {#vortex}\n"
+      "translation": "### 中央灵涡——万序交汇 {#vortex}\n"
     },
     "13": {
       "source_sha256": "f94219552dd5f54e8b0a7d59606ff3e0ffc046b4ab9ea4e17186d699134623dd",
@@ -67,9 +67,9 @@
       "translation": "它们象征不同序列、不同数据维度以及存在于其间的复杂关联。流动的曲线既呼应 `ggchord` 中的弦与同源连接带，也暗示着序列之间的比对、重排与演化。五色并不代表固定的生物学分类，而是象征数据的多样性与关系的复杂性；灵流最终汇聚于中心，寓意从万千纷繁的信息中逐渐发现共同结构与内在联系。\n"
     },
     "15": {
-      "source_sha256": "3167689876f964c705a6d800245a3b72c30a6e2f428ff024bef3387ba3d543e0",
+      "source_sha256": "33d5e14e6b2ae4f6e3431bbce8325a8937e2dafa13dc12ef31b228b7116c242f",
       "status": "reviewed",
-      "translation": "### 二、环形法阵——几何与秩序 {#array}\n"
+      "translation": "### 环形法阵——几何与秩序 {#array}\n"
     },
     "16": {
       "source_sha256": "82b99329521b9365ee716dc8186fbed26ddfdeaeab1c30c16b72a8f2087e5127",
@@ -82,9 +82,9 @@
       "translation": "环上彼此独立而又连续排列的格段，寓意序列可以被划分、组织与注释，而各个局部仍归属于同一个有秩序的坐标整体。环内之弦与环外之序相互对应，构成了结构与关系之间的统一。\n"
     },
     "18": {
-      "source_sha256": "cd486d570540a86c65be9548cc7df2fb2b5a0f75d99bbb3ca0c4ad8e4cc00d9a",
+      "source_sha256": "12b4a7b4309fac8d9f173fa8aaac17ee05a49c03255c820f61fbaa125477d285",
       "status": "reviewed",
-      "translation": "### 三、苍龙——传承与演化 {#dragon}\n"
+      "translation": "### 苍龙——传承与演化 {#dragon}\n"
     },
     "19": {
       "source_sha256": "387be9e2cf2cd9b5d591d8a9bf90c76d7e378d3f4143810ef8de09a1261e8d1e",
@@ -97,9 +97,9 @@
       "translation": "其绵延不绝的身躯象征生命信息的延续与世代传承；曲折变化的形态，则寓意序列在演化过程中经历的分化、重组与变迁。龙身上有序排列的鳞片——局部各具形态、整体又保持连贯——亦是复杂序列结构的视觉隐喻。\n"
     },
     "21": {
-      "source_sha256": "106a0e22929c83fc726f37adfd18f53ff46a42de6b0b61e4235e45b85ac2dcb1",
+      "source_sha256": "affbc81e94b084bd5c4e065e911e081edc91946cfa0bc7d3f686d665d53417af",
       "status": "reviewed",
-      "translation": "### 四、仙鹤——洞察与探索 {#crane}\n"
+      "translation": "### 仙鹤——洞察与探索 {#crane}\n"
     },
     "22": {
       "source_sha256": "cc9ce30ec870396511a324e5c8b0d3ceaa8209ac66e9db038a2b0cbd60c52ba7",
@@ -112,9 +112,9 @@
       "translation": "它凌驾于云海之上，寓意研究者借助可视化工具从繁杂的表格细节中抽离，以更广阔的视野审视序列之间的关系。一龙一鹤，一者盘旋守序，一者凌空观象，共同平衡着**秩序守护**与**全局洞察**。\n"
     },
     "24": {
-      "source_sha256": "0502777ea4ec55aa9f48a1403eb93c36b55f2719eb03fbd0d6c317cc4a5def4b",
+      "source_sha256": "cd89d86471243fe2f1579cc7d06caf8c13dc75c26bb24370c086e2569ad6fc2e",
       "status": "reviewed",
-      "translation": "### 五、三重灵简——多维序列图谱 {#strips}\n"
+      "translation": "### 三重灵简——多维序列图谱 {#strips}\n"
     },
     "25": {
       "source_sha256": "6a333c359bea54bc5bc6663c4d8677054c80b3b9f8e61500d5264f11af82650c",
@@ -142,9 +142,9 @@
       "translation": "- **Synteny / Collinear（共线性）**——展示不同序列之间的对应关系、顺序与重排。\n"
     },
     "30": {
-      "source_sha256": "a127ee60c3c0c58520bad9fc11f097a4b95446daf48766e518181fb392fa987b",
+      "source_sha256": "0761e2fe63b9e1e2140f35645f5e4ac3d6d16efd17866181766ccff0bb92783d",
       "status": "reviewed",
-      "translation": "### 六、小篆铭文——不可见的规律 {#inscriptions}\n"
+      "translation": "### 小篆铭文——不可见的规律 {#inscriptions}\n"
     },
     "31": {
       "source_sha256": "a0f3c8f329770cb4f55329ebf5ac1c6324a7e38c66a5a11533b26e0e50b8f6bf",
@@ -227,9 +227,9 @@
       "translation": "铭文的神秘感也寓意着科学探索本身：许多规律起初难以辨识，唯有通过细致观察、比较与视觉推演，才能逐渐读懂其深层含义。\n"
     },
     "47": {
-      "source_sha256": "aa4313bdfc69830d2449493c209280df62e0e6123ff5ebd22ab3822bb4313175",
+      "source_sha256": "fbf96266dd196a43ed80380d0b180ef4ad40f903c71a7a1116a1a82728dbb698",
       "status": "reviewed",
-      "translation": "### 七、云海仙境——无尽的探索 {#landscape}\n"
+      "translation": "### 云海仙境——无尽的探索 {#landscape}\n"
     },
     "48": {
       "source_sha256": "e96da7d73b6bd8e8917c3034e386e670eff39a55a12e4d3dfb58aa45ed88ccbd",
@@ -237,9 +237,9 @@
       "translation": "法阵背后铺展着层次丰富的云海仙境：远山、云海、古松、修士、飞鹤与仙舟分布两侧。不同修士沿着各自的路径探索，象征研究者从不同角度提出问题并选择合适的视觉方法；穿行于云海间的仙舟，则象征承载知识、连接不同学科的科学工具。山外有山，云外有天——这片仙境并非终点，而是面向未知世界的敞开邀约。\n"
     },
     "49": {
-      "source_sha256": "f5338ac04a098b828a34d02ada3aa5bae71d989ffc478f05705126064cb582f0",
+      "source_sha256": "d1131a5e820a6fcef0d7f4cfd15f52205d1fdd11f6f80918711dd8a30b75a52a",
       "status": "reviewed",
-      "translation": "### 八、古木与玉饰——自然与精密 {#craft}\n"
+      "translation": "### 古木与玉饰——自然与精密 {#craft}\n"
     },
     "50": {
       "source_sha256": "367d65edb266d4bf9cb709e18a02f632f158a050e87a9e789fa138b7c29d4824",
@@ -247,9 +247,9 @@
       "translation": "整个图腾由古木、藤蔓、祥云、玉饰与青铜构件环绕。古木象征生命与自然多样性，玉饰象征凝练与纯粹，精细的金属构件则代表方法、技艺与严谨的工程结构——凝聚着 `ggchord` 对科学严谨性与视觉美学的双重追求。\n"
     },
     "51": {
-      "source_sha256": "db6c05ba37bc52a24c26ed8e49efabc9969f06251d4a2868844257044c50fe4a",
+      "source_sha256": "b376c17616ad2a7363707924af0b00b083619be8c42080470bb635395b2e4fda",
       "status": "reviewed",
-      "translation": "### 九、卷轴与朱印——萬序歸弦 {#seal}\n"
+      "translation": "### 卷轴与朱印——萬序歸弦 {#seal}\n"
     },
     "52": {
       "source_sha256": "2797a7ff525e309abec32dd1315564751a49dfaabc9fd9ee7e29a40c972971ea",

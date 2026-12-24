@@ -365,35 +365,35 @@
     "file": "man/figures/homecircular-rings.png",
     "object": "ring_overview",
     "caption": {
-      "zh": "双同心基因组环、分环 GC% 轨道、CDS 基因箭头与跨环 BLASTN 连带",
-      "en": "Two concentric genome rings with per-ring GC% tracks, CDS arrows and cross-ring BLASTN ribbons"
+      "zh": "三层同心质粒环，配外环 GC% 轨带、精选元件箭头与跨环正向/倒位同源模块",
+      "en": "Three concentric plasmid rings with outer GC% track, curated element arrows and shared forward/inverted cassettes"
     },
     "snippets": [
       "case-circular-rings"
     ],
     "source": "website/examples/case-circular-rings.R",
     "page": "case-circular-rings.html",
-    "width": 8.4,
-    "height": 7.0,
-    "dpi": 150,
-    "sha256": "4ce873dca99a0c92cd7763ba1776749cea56821983f3313d524c42aad5cc4a0b"
+    "width": 9.0,
+    "height": 8.8,
+    "dpi": 125,
+    "sha256": "aa4017cddc863947f708019754b9f2d57dffd63769883bb20d1e4f8bb8c02ab4"
   },
   {
     "id": "flaggrid",
     "file": "man/figures/homegrid.png",
     "object": "grid_overview",
     "caption": {
-      "zh": "仙人掌叶绿体 DNA 多序列比对、真实缺口、共识行、序列 Logo、占据度柱轨与边界切口",
-      "en": "Aligned Opuntia chloroplast DNA sequences with gaps, consensus, sequence logo, occupancy track and cuts"
+      "zh": "植物查尔酮合酶（CHS）蛋白比对，整合真实缺口、4.3-bit 标识、香农保守度与催化基序",
+      "en": "Aligned plant chalcone synthase (CHS) protein sequences with gaps, 4.3-bit logo, Shannon conservation and catalytic motifs"
     },
     "snippets": [
       "case-grid"
     ],
     "source": "website/examples/case-grid.R",
     "page": "case-grid.html",
-    "width": 8.6,
-    "height": 5.2,
-    "dpi": 150,
-    "sha256": "cdecb0ec846ff349a318a41008a31d1eb48ccc62da7b3857919965cf5c959dba"
+    "width": 9.6,
+    "height": 6.4,
+    "dpi": 140,
+    "sha256": "139c4f8875daa1e396d0c25f6c501bfc2020d2704dec901deda78f5140d8b6fb"
   }
 ]

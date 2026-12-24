@@ -1,5 +1,5 @@
 {
-  "source_sha256": "045e92a84c376ca613bec424312743dd53afe5caa8b4e68cb5f4fc0a38e91f65",
+  "source_sha256": "f350cc4d9d03c76834ce18b4ac4796f5d0b52640a86615495c18feab96d802ea",
   "blocks": {
     "0": {
       "source_sha256": "d21179edd12ed388145a8b2b981f960d1a6271aad412a22e1a5360cdc91460e9",
@@ -62,6 +62,31 @@
       "translation": "将逐条观测的记录交给[比对点图](dotplot.md)。汇总区间可以画成连带，应在图注中说明它怎样形成。[对连接分箱](../../man/bundle_ggchord_links.Rd)按参考区间分组，应记录箱数和最低成员数。用颜色表示一致性时，先明确哪一个实测值或汇总量对应图例。\n"
     },
     "15": {
+      "source_sha256": "01970dfec4124663148cb07578d0e3c87b9756a575b57049521acc2b6600444d",
+      "status": "reviewed",
+      "translation": "## 连接直系同源聚类、裁剪数据集并聚焦轨带 {#clusters-and-focus}\n"
+    },
+    "16": {
+      "source_sha256": "0e57b4c8975c6b110519fa0231ee06fa0e5b0c565642c22a188dcfa7e4660b6a",
+      "status": "reviewed",
+      "translation": "四类高阶数据操作将证据整理延伸至多基因组比较工作流：\n"
+    },
+    "17": {
+      "source_sha256": "fbb25c3cd9b035b7fac8b79e4a7dbfb443ac2940ea059b9408fba621d0d9aa9c",
+      "status": "reviewed",
+      "translation": "- **`filter_ggchord_links()`**、**`deduplicate_ggchord_links()`** 与 **`merge_ggchord_links()`** 清洗并合并原始 BLAST/PAF 表，同时保留 `n_members` 与 `source_members` 溯源信息。\n"
+    },
+    "18": {
+      "source_sha256": "9083d2475932ecddf7d3043ff164d28e23dc1fc0ed188e5e4ae00c8b480b5abd",
+      "status": "reviewed",
+      "translation": "- **`link_ggchord_clusters()`** 按显式指定的序列对 `pairs`，连接隶属同一同源聚类的特征区间。\n"
+    },
+    "19": {
+      "source_sha256": "a00558d7038c6c4f1a00050f44e9ae7097dd1b3214222562476e87d924dc9e61",
+      "status": "reviewed",
+      "translation": "- **`segment_ggchord_data()`** 与 **`focus_ggchord_track()`** 将完整的 `ggchord_data()` 数据集或定量信号表裁剪至命名生物学位点 `loci`（每行具备 `locus_id`），绝不伪造新序列长度。\n"
+    },
+    "21": {
       "source_sha256": "a7c44e65eeb29142db787014e5c352492a405637aeca427a81ed973a5bcc17a6",
       "status": "reviewed",
       "translation": "[查验原始端点](import-relations.md) · [追踪具名图层的输出](diagnostics.md)\n"

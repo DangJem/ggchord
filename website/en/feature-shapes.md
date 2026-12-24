@@ -27,6 +27,12 @@ For an arrow, `head_length` runs along the reference and `head_width` runs acros
 
 An interval has a start and an end. A site has one residue position. A cut is an interbase boundary on a specified strand. Point, block and diamond are examples of shapes that can be assigned to more than one location. For positions and strand conventions, see [features and sites](annotations.md).
 
+## Compare built-in presets, `shape_part()` styling and `geom_seq_region()` {#shape-gallery}
+
+When a single solid fill is not enough, pass **`shape_part()`** objects to the `head` and `body` arguments of `shape_spec()` to colour a feature's shaft and directional tip independently — for example, highlighting catalytic domains or promoter arrowheads. Pair features with **`geom_seq_region()`** to lay soft translucent locus highlights behind the sequence backbone itself.
+
+{{example:feature-shapes-parts}}
+
 ## Map categories to shapes {#mapping}
 
 Here a short illustrative reference holds a directional feature and a region. Map the category in `aes(shape = kind)` and give each category its outline with `scale_shape_manual()`. An explicit fixed shape on the layer takes precedence over this mapping.

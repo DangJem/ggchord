@@ -1,5 +1,5 @@
 {
-  "source_sha256": "83a484158ad9b232f5778f25aac04f5c4063018456bd4b9c7db7b4cb8ebb4e7d",
+  "source_sha256": "f102fc1ed744c6929915aa15d06973bf0163cb1870365a6ab9907cc1002669d1",
   "strings": {
     "hero/title": {
       "source_sha256": "be24f1eb4aa690a45c08204cbb20703f73626bae1182c1d0a0d822b13bb0c768",
@@ -67,9 +67,9 @@
       "translation": "圆图（pETDuet-1 质粒）"
     },
     "figure_titles/homecircular-rings": {
-      "source_sha256": "b5ba2c5ab9543ff8237ee8b4e6dcc0c36367972f64422a134f565e00e51fbf8a",
+      "source_sha256": "673f7ef586d07b88a4efea09a278196c1b027d09d928207cb26440f51dbdd844",
       "status": "reviewed",
-      "translation": "圆图（多环基因组比较）"
+      "translation": "圆图（三环质粒谱系）"
     },
     "figure_titles/homedotplot": {
       "source_sha256": "23e0c453d1c57142f70568b885397305604d8e5ac48052e3cde6cbb8d6900c75",

@@ -35,6 +35,12 @@ read_fasta_lengths(file, seq_unit = "bp")
 
 在约 13,000 bp 的地方找一支箭头。它从 13,064 延伸到 14,554，与前面打印的记录相符。文件里的八条 CDS 都落在这条参考上。换自己的 GFF3 时，把 `file` 换成实际路径，从文件头或与之配套的 FASTA 取得每条参考的名称和全长。若标识对不上，应先核对两个文件描述的参考及其版本。
 
+## 读取 FASTA 长度、GenBank 注释包与蛋白质结构域特征 {#genbank-signatures}
+
+除 GFF3 外，还有三类常用序列与注释读取器可直接读取随包示例文件并返回规范 `ggchord` 表格：**`read_fasta_lengths()`**（须显式声明 `seq_unit = "bp"` 或 `"aa"`）、**`read_genbank()`**（返回同时包含 `$sequences` 与 `$features` 的 `ggchord_import` 集合）以及 **`read_signature_matches()`**（用于 InterProScan / Pfam 蛋白质结构域命中记录）。
+
+{{example:import-genbank-fasta}}
+
 ## 选择能保留来源语义的读取方法 {#formats}
 
 | 来源 | 取出的内容 | 核对事项 |
