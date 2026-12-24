@@ -39,19 +39,6 @@ pal_ggchord <- function(n) {
 
 chord_default_palette <- pal_ggchord
 
-#' Missing value handling operator
-#'
-#' Used to safely handle NULL values: returns y if x is NULL, otherwise returns x
-#'
-#' @param x Any R object (may be NULL)
-#' @param y Default value to return when x is NULL
-#' @return x if x is not NULL, otherwise y
-#' @noRd
-if_null_else <- function (x, y)
-{
-  if (is.null(x)) y else x
-}
-
 
 #' Calculate plot extremes
 #'

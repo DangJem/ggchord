@@ -175,23 +175,6 @@ ggchord_inner_label_leader <- function(candidate, boxes, units_per_inch,
   route
 }
 
-# The text centre may slide along its arc while the source ray stays fixed.
-# Ignore blanks and stop just before the first visible glyph on that ray.
-ggchord_radial_label_leader <- function(attachment, boxes, visible, clearance) {
-  visible <- which(visible & is.finite(boxes$w) & is.finite(boxes$h) & boxes$w > 0 & boxes$h > 0)
-  if (!length(visible)) return(NULL)
-  x <- attachment$anchor_x
-  y <- attachment$anchor_y
-  radius <- sqrt(x^2 + y^2)
-  if (!is.finite(radius) || radius <= clearance) return(NULL)
-  hits <- ggchord_clip_glyphs(x, y, 0, 0, boxes$cx[visible], boxes$cy[visible],
-    cos(boxes$angle[visible]), sin(boxes$angle[visible]), boxes$w[visible] / 2,
-    boxes$h[visible] / 2)
-  if (!length(hits$start)) return(NULL)
-  end <- max(0, min(hits$start) - clearance / radius)
-  data.frame(x0 = x, y0 = y, x1 = x * (1 - end), y1 = y * (1 - end))
-}
-
 ggchord_inner_leader_hits <- function(routes, boxes) {
   if (!nrow(routes) || !nrow(boxes)) return(FALSE)
   ca <- cos(boxes$angle); sa <- sin(boxes$angle)
@@ -254,19 +237,6 @@ ggchord_circular_callout_groups <- function(angle, half_width, max_group = 9L) {
     blocks <- max(1L, ceiling(length(group) / max_group))
     split(group, floor((seq_along(group) - 1L) * blocks / length(group)))
   }), recursive = FALSE, use.names = FALSE)
-}
-
-ggchord_circular_callout_choice <- function(row, box, line, anchor, units) {
-  angle <- atan2(row$y, row$x) - anchor
-  along <- atan2(sin(angle), cos(angle))
-  radius <- sqrt(row$x^2 + row$y^2)
-  dx <- line$x1 - line$x0
-  dy <- line$y1 - line$y0
-  lateral <- abs(-sin(anchor) * dx + cos(anchor) * dy)
-  list(row = row, box = box, line = line, angle = along, radius = radius,
-    box_bounds = c(min(box$xmin), max(box$xmax), min(box$ymin), max(box$ymax)),
-    line_bounds = c(sort(c(line$x0, line$x1)), sort(c(line$y0, line$y1))),
-    cost = (.14 * sqrt(dx^2 + dy^2) + .23 * abs(along) * radius + .8 * lateral) / units)
 }
 
 ggchord_callout_bounds_overlap <- function(a, b) {

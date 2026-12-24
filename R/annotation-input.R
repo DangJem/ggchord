@@ -44,21 +44,6 @@ ggchord_annotation_gene_rows <- function(data) {
   which(!is.na(key) & key %in% c("gene", "cds"))
 }
 
-ggchord_source_registry <- function(data) {
-  parts <- lapply(names(data), function(table) {
-    input <- data[[table]]
-    if (!is.data.frame(input) || !nrow(input)) return(NULL)
-    n <- nrow(input)
-    field <- intersect(c("feature_class", "type", "role"), names(input))[1L]
-    data.frame(source_id = paste0(table, ":", seq_len(n)), source_table = table,
-      source_row = seq_len(n),
-      seq_id = if ("seq_id" %in% names(input)) as.character(input$seq_id) else rep(NA_character_, n),
-      feature_class = if (is.na(field)) rep(NA_character_, n) else as.character(input[[field]]),
-      stringsAsFactors = FALSE)
-  })
-  ggchord_rbind_fill(parts) %||% data.frame()
-}
-
 # Row-level source sidecars never overwrite user metadata columns.
 ggchord_annotation_source_maps <- function(layout) {
   source_maps <- list()

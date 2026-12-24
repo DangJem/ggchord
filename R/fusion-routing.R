@@ -22,22 +22,6 @@ ggchord_route_segment_hits <- function(a, b, boxes, tolerance = 1e-7) {
   enter < leave & leave > 0 & enter < 1
 }
 
-ggchord_route_polygon_hits <- function(path, boxes) {
-  if (!nrow(boxes)) return(logical())
-  path <- as.matrix(path)
-  hits <- rep(FALSE, nrow(boxes))
-  for (i in seq_len(nrow(path))) hits <- hits | ggchord_route_segment_hits(
-    path[i, ], path[if (i == nrow(path)) 1L else i + 1L, ], boxes)
-  polygon <- data.frame(x = path[, 1], y = path[, 2])
-  hits | vapply(seq_len(nrow(boxes)), function(i) ggchord_point_in_polygon(
-    mean(c(boxes$xmin[i], boxes$xmax[i])), mean(c(boxes$ymin[i], boxes$ymax[i])), polygon), logical(1))
-}
-
-ggchord_route_obstacles <- function(obstacles, endpoints) {
-  # Endpoint containers must be entered; their measured text/guide boxes remain obstacles.
-  obstacles[!obstacles$kind %in% 'container' | !obstacles$panel_id %in% endpoints, , drop = FALSE]
-}
-
 # Same proper-interior test as annotation leaders, vectorized over barriers.
 ggchord_route_segment_crossings <- function(a, b, barriers, tolerance = 1e-9) {
   if (is.null(barriers) || !nrow(barriers)) return(logical())

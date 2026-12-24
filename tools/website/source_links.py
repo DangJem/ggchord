@@ -37,7 +37,6 @@ def asset_sources():
             result['diagrams/' + diagram.name] = '../assets/diagrams/' + diagram.name
     result.update({n: '../../'+n for n in ('NEWS.md',)})
     result['ASSET-SOURCES.md'] = '../ASSET-SOURCES.md'
-    result['documentation-examples.R'] = '../../tools/documentation-examples.R'
     result['plasmid-map.R'] = '../../inst/examples/plasmid-map.R'
     for name in ('generate_website_data.R', 'generate_flagship_data.R',
                  'website-data-sources.tsv', 'flagship-data-sources.tsv'):

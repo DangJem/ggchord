@@ -1,30 +1,3 @@
-# One decorative tip geometry for rendering and physical route validation.
-ggchord_ribbon_tip_edges <- function(edge1, edge2, front, tip) {
-  if (tip == "subject") {
-    n <- nrow(edge1); center <- (edge1+edge2)/2; span <- edge2[n, ]-edge1[n, ]
-    if (sum(span^2) < 1e-20 || sum((center[n, ]-center[1L, ])^2) < 1e-20) tip <- "none" else {
-      shoulder <- max(2L, floor(.88*(n-1L))+1L)
-      middle <- (nrow(front)+1)/2
-      marker <- colMeans(front[unique(c(floor(middle), ceiling(middle))), , drop = FALSE])
-      base1 <- center[shoulder, ]-span/2; base2 <- center[shoulder, ]+span/2
-      u <- seq(0, 1, length.out = n-shoulder+1L)
-      edge1[shoulder:n, ] <- outer(1-u, base1)+outer(u, marker)
-      edge2[shoulder:n, ] <- outer(1-u, base2)+outer(u, marker)
-    }
-  }
-  list(edge1 = edge1, edge2 = edge2, tip = tip)
-}
-
-ggchord_ribbon_visible_polygon <- function(path, nq, ns, tip) {
-  if (tip == "none") return(path)
-  ne <- (nrow(path)-nq-ns)/2
-  subject <- path[nq+ne+seq_len(ns), , drop = FALSE]
-  shape <- ggchord_ribbon_tip_edges(path[nrow(path)-seq_len(ne)+1L, , drop = FALSE],
-    path[nq+seq_len(ne), , drop = FALSE], subject, tip)
-  rbind(path[seq_len(nq), , drop = FALSE], shape$edge2,
-    if (shape$tip == "none") subject, shape$edge1[ne:1L, , drop = FALSE])
-}
-
 # A point formed by averaging an avoided front can lie *inside* the feature.
 # On straight references trim the decorative edges to the first station
 # inside both facing support lines. Keep the stored interval fronts intact.
