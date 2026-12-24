@@ -6,6 +6,7 @@
 ^README-Hans.md$
 ^README.md$
 ^_pkgdown.yml$
+^LICENSE\.md$
 ^Meta$
 ^.gitignore$
 (^|/)\.Rhistory$
@@ -17,7 +18,6 @@
 ^tools$
 ^website$
 ^\.site
-^MIGRATION.*\.md$
 ^man/figures$
 
 ^\.cache$

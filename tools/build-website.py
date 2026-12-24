@@ -134,7 +134,7 @@ def render_source_snapshot():
         files.update(public_files((ROOT/folder).rglob('*')))
     files.update(public_files((ROOT/'examples').rglob('*')))
     files.update(ROOT/name for name in [
-        'DESCRIPTION', 'NAMESPACE', 'LICENSE', '_pkgdown.yml',
+        'DESCRIPTION', 'NAMESPACE', 'LICENSE', 'LICENSE.md', '_pkgdown.yml',
         'tools/build-website.py', 'tools/site_cache.py',
         'tools/render-website.R', 'tools/finalize-website.R',
         'tools/website-dependencies.R', 'tools/check-documentation.py', 'tools/site-audit/check-built.py',
