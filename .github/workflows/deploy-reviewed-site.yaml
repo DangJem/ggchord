@@ -5,9 +5,14 @@ on:
       run_id:
         description: 'Documentation artifact run, or deployed Pages baseline when applying a patch'
         type: string
-        required: true
+        required: false
+        default: ''
       patch_commit:
         description: 'Optional commit containing only .pages-overlay/ changes on top of main'
+        type: string
+        default: ''
+      site_archive_commit:
+        description: 'Optional commit containing .pages-reviewed/site.tar.gz built from a verified main commit'
         type: string
         default: ''
 permissions:
@@ -27,7 +32,7 @@ jobs:
       - name: Install inventory dependency
         run: Rscript --vanilla -e 'install.packages("jsonlite", repos = "https://cloud.r-project.org")'
       - name: Check source and rendering provenance
-        if: inputs.patch_commit == ''
+        if: inputs.patch_commit == '' && inputs.site_archive_commit == ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -35,6 +40,7 @@ jobs:
         run: |
           python3 - <<'PYTHON'
           import json, os, subprocess
+          assert os.environ['SOURCE_RUN'], 'run_id is required unless site_archive_commit is supplied'
           run = json.loads(subprocess.check_output(['gh', 'api',
               'repos/' + os.environ['GH_REPO'] + '/actions/runs/' + os.environ['SOURCE_RUN']]))
           assert run['path'] == '.github/workflows/documentation.yaml'
@@ -48,14 +54,14 @@ jobs:
           PYTHON
           python3 tools/check-documentation.py --source-only
       - uses: actions/download-artifact@v4
-        if: inputs.patch_commit == ''
+        if: inputs.patch_commit == '' && inputs.site_archive_commit == ''
         with:
           name: documentation-preview
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
           path: reviewed
       - name: Locate and verify the completed website
-        if: inputs.patch_commit == ''
+        if: inputs.patch_commit == '' && inputs.site_archive_commit == ''
         run: |
           python3 - <<'PYTHON'
           import json, pathlib, shutil
@@ -70,7 +76,7 @@ jobs:
           shutil.move(str(site), '.site')
           PYTHON
       - name: Verify the deployed baseline and patch commits
-        if: inputs.patch_commit != ''
+        if: inputs.patch_commit != '' && inputs.site_archive_commit == ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -95,14 +101,14 @@ jobs:
           PYTHON
           python3 tools/check-documentation.py --source-only
       - uses: actions/download-artifact@v4
-        if: inputs.patch_commit != ''
+        if: inputs.patch_commit != '' && inputs.site_archive_commit == ''
         with:
           name: github-pages
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
           path: reviewed
       - name: Apply only the reviewed tutorial outputs
-        if: inputs.patch_commit != ''
+        if: inputs.patch_commit != '' && inputs.site_archive_commit == ''
         env:
           PATCH_COMMIT: ${{ inputs.patch_commit }}
         run: |
@@ -110,6 +116,35 @@ jobs:
           tar -xf reviewed/artifact.tar -C .site
           git archive "$PATCH_COMMIT" .pages-overlay | tar -xf -
           python3 tools/site-audit/apply-tutorial-overlay.py .site .pages-overlay
+      - name: Verify and unpack reviewed site archive
+        if: inputs.site_archive_commit != ''
+        env:
+          ARCHIVE_COMMIT: ${{ inputs.site_archive_commit }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, pathlib, re, subprocess
+          archive = os.environ['ARCHIVE_COMMIT']
+          assert re.fullmatch(r'[0-9a-f]{40}', archive), 'Invalid archive commit SHA'
+          subprocess.run(['git', 'fetch', '--no-tags', 'origin', archive], check=True)
+          pathlib.Path('.site').mkdir(exist_ok=True)
+          proc = subprocess.Popen(['git', 'archive', archive, '.pages-reviewed/site.tar.gz'], stdout=subprocess.PIPE)
+          subprocess.run(['tar', '-xf', '-'], stdin=proc.stdout, check=True)
+          proc.wait()
+          assert proc.returncode == 0
+          subprocess.run(['tar', '-xzf', '.pages-reviewed/site.tar.gz', '-C', '.site'], check=True)
+          manifest = json.loads(pathlib.Path('.site/build-manifest.json').read_text())
+          source = manifest['source_commit']
+          assert re.fullmatch(r'[0-9a-f]{40}', source)
+          assert manifest['dirty'] is False
+          if manifest.get('channel') == 'development':
+              assert manifest['install_commit'] == source
+          subprocess.run(['git', 'merge-base', '--is-ancestor', source, 'HEAD'], check=True)
+          changed = subprocess.check_output(['git', 'diff', '--name-only', source, 'HEAD'], text=True).splitlines()
+          allowed = {'tools/site-audit/check-built.py', '.github/workflows/deploy-reviewed-site.yaml'}
+          assert set(changed) <= allowed, 'Rendering sources changed: ' + str(set(changed) - allowed)
+          PYTHON
+          rm -rf .pages-reviewed
+          python3 tools/check-documentation.py --source-only
       - run: python3 tools/site-audit/check-built.py --site .site --require-install-commit --report .site/static-audit.json
       - uses: actions/upload-pages-artifact@v4
         with:
