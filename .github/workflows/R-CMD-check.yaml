@@ -2,8 +2,30 @@
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - 'website/**'
+      - 'design-roadmap/**'
+      - '.github/workflows/deploy-reviewed-site.yaml'
+      - '.github/workflows/documentation.yaml'
+      - 'tools/website/**'
+      - 'tools/site-audit/**'
+      - 'tools/build-website.py'
+      - 'tools/check-documentation.py'
+      - 'tools/sync-website-languages.py'
+      - 'tools/site_cache.py'
   pull_request:
     branches: [main, master]
+    paths-ignore:
+      - 'website/**'
+      - 'design-roadmap/**'
+      - '.github/workflows/deploy-reviewed-site.yaml'
+      - '.github/workflows/documentation.yaml'
+      - 'tools/website/**'
+      - 'tools/site-audit/**'
+      - 'tools/build-website.py'
+      - 'tools/check-documentation.py'
+      - 'tools/sync-website-languages.py'
+      - 'tools/site_cache.py'
   workflow_dispatch:
 
 name: R-CMD-check
@@ -16,7 +38,8 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: macos-latest,   r: 'release'}
+          # Use macos-15-intel while GitHub hosted macOS arm64 runners hit capacity cancellations.
+          - {os: macos-15-intel, r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,  r: 'release'}
