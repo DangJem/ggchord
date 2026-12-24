@@ -968,6 +968,17 @@ def main():
                 if lang=='zh' and not shared:
                     require(bool(re.search('[\u3400-\u9fff]',text(sections.get(bookmark(topic,'ref-purpose'))))),
                             f'{rel}#{topic}: missing Han description')
+                if not api[topic]['native']:
+                    require(bool(re.search(rf'(?<![A-Za-z0-9_.]){re.escape(topic)}(?![A-Za-z0-9_.])', copied)),
+                            f'{rel}#{topic}: rendered example never calls or references {topic}()')
+            family_codes = {}
+            for topic in members:
+                if (lang, topic) not in references:
+                    continue
+                norm_code = re.sub(r'\s+', ' ', references[(lang, topic)]).strip()
+                if norm_code in family_codes:
+                    require(False, f'{rel}: duplicate rendered example code between {family_codes[norm_code]} and {topic}')
+                family_codes[norm_code] = topic
             continue
         page = next((p for p in pages.values() if p['canonical_path']==local),None)
         if page is None:

@@ -255,6 +255,17 @@ def load():
                 raise ValueError(f'{key}: invalid parameter name')
             if set(part['defaults']) != {name for row in part['arguments'] for name in row}:
                 raise ValueError(f'{key}: parameter defaults differ from the argument list')
+            if not part['native'] and not re.search(rf'(?<![A-Za-z0-9_.]){re.escape(key)}(?![A-Za-z0-9_.])', part['examples']):
+                raise ValueError(f'{key}: example code must invoke or reference {key}() itself')
+    for primary, members in families.items():
+        seen_examples = {}
+        for name in members:
+            normalized = re.sub(r'\s+', ' ', topics[name]['examples']).strip()
+            if normalized in seen_examples:
+                raise ValueError(
+                    f'{primary}: duplicate example code shared by {seen_examples[normalized]} and {name}'
+                )
+            seen_examples[normalized] = name
     return structure, locales
 
 
