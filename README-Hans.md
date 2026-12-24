@@ -7,63 +7,74 @@
 
 # ggchord
 
-用 R 比较序列，从基因组总览一直读到局部的碱基。ggchord 按序列位置绘制基因、比对连带和定量轨道。同一段区间可以在弦图、平行排列的序列或放大的局部图中找到。
+ggchord 是基于 ggplot2 的 R 语言基因组与序列可视化包，用同一套分层语法绘制多序列共线性、环形质粒图谱、比对点阵、残基网格以及跨尺度联动的多面板图形。
 
 > [!IMPORTANT]
-> 当前源码在 **v0.50.0-beta.2** 开发分支上继续完善，目标正式版为 v0.50.0。`v0.50.0-beta.2` 是开发标签；R 显示的是 `DESCRIPTION` 的 `Version` 字段，使用数字版本 `0.49.9002`。它排在 `0.50.0` 之前，但不能唯一标识某个源码修订。v0.50.0 重构与 v0.29.0 及以前版本不兼容，不提供兼容层或弃用过渡期。如果现有脚本仍使用旧 API，请固定使用 GitHub 发布版 **v0.29.0**。试用开发版时，请配套使用同一份源码、文档和示例。
+> **当前处于 API 全面重构期。** 本分支（`v0.50.0-beta.2`，`DESCRIPTION` 版本号 `0.49.9002`）正在面向 `v0.50.0` 进行彻底重写。**本阶段完全不考虑向后兼容、兼容包装、弃用过渡期或版本迁移支持**——无论是相对 `v0.29.0` 及更早版本，还是 `v0.50.0` 正式发布前的各开发快照之间，函数接口、默认参数与数据契约都可能直接变更而不设缓冲。如果现有脚本仍依赖旧版 API，请固定使用 GitHub 正式版 **[v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)**。试用当前开发版时，请确保安装的源码、文档与示例来自同一提交。
 
-[绘制第一张图](#quick-start) · [开发版教程](vignettes/ggchord_guide_hans.Rmd) · [已发布网站（独立快照）](https://dangjem.github.io/ggchord/)
+[快速上手](#quick-start) · [离线教程](vignettes/ggchord_guide_hans.Rmd) · [项目网站](https://dangjem.github.io/ggchord/)
 
 <a id="modules"></a>
-## 四个绘图模块
+## 支持的视图
 
-| 模块 | 主要用途 | 视图 |
+| 类别 | 主要用途 | 坐标系 |
 | --- | --- | --- |
-| [I · 多序列关系](#multi-sequence) | 比较不同参考序列上的匹配区间与基因顺序。 | Chord · Collinear · Spokes · Sankey |
-| [II · 单序列圆图](#single-sequence) | 沿一个分子的圆周查找基因、引物和切口。 | Circular |
-| [III · 序列点阵图](#alignment) | 在查询轴和目标轴上查看局部匹配的位置与方向。 | Dotplot |
-| [IV · 多视图组合](#composition) | 按序列名和区间，将总览与局部详图相连。 | Fusion |
+| [I · 多序列共线性](#multi-sequence) | 比较多个基因组间的同源区块、基因顺序与链方向。 | `coord_chord()` · `coord_collinear()` · `coord_spokes()` · `coord_sankey()` |
+| [II · 环形图谱](#circular-maps) | 在单环或同心多环上绘制基因、引物、酶切位点与定量轨带。 | `coord_circular()` |
+| [III · 比对点阵图](#alignment) | 展示双序列局部比对、倒位及 k-mer 重复结构。 | `coord_dotplot()` |
+| [IV · 序列与比对网格](#sequence-grid) | 绘制含空位的核酸或蛋白比对矩阵、共识行、序列标识（Logo）与配对弧线。 | `coord_grid()` |
+| [V · 多视图组合](#composition) | 将总览与局部放大面板组合排版，并按真实序列区间跨面板连接。 | `ggchord_fusion()` |
 
 <a id="examples"></a>
-## 真实数据综合示例
+## 真实数据示例
 
 <a id="multi-sequence"></a>
-### I · 多序列关系
+### I · 多序列共线性
 
 <table>
   <tr>
-    <td width="50%"><strong>Chord · 四条基因组的关系总览</strong><br><a href="man/figures/readme/showcasechord.png"><img src="man/figures/readme/showcasechord.png" alt="四条基因组的弦图旗舰：基因标签与比对连接带" width="460"></a><br>比较四条基因组参考。基因箭头显示链向，连带按原始比对一致性着色。</td>
-    <td width="50%"><strong>Collinear · 顺序、方向与跨行连接</strong><br><a href="man/figures/readme/showcasecollinear.png"><img src="man/figures/readme/showcasecollinear.png" alt="四条基因组的共线性旗舰：分链基因与跨行连接带" width="460"></a><br>平行排列的序列共用碱基对标尺。顺着连带从一行读到下一行，可以比较匹配区段的先后顺序。</td>
+    <td width="50%"><strong>Chord 弦图 · 四基因组总览</strong><br><a href="man/figures/readme/showcasechord.png"><img src="man/figures/readme/showcasechord.png" alt="四条基因组的弦图示例，展示带标签的基因箭头与比对连带" width="460"></a><br>四条参考基因组排成环形，外侧为带链向的基因箭头，内部连带按 BLAST 比对一致性着色。</td>
+    <td width="50%"><strong>Collinear 共线性图 · 平行排列与基因顺序</strong><br><a href="man/figures/readme/showcasecollinear.png"><img src="man/figures/readme/showcasecollinear.png" alt="四条基因组的共线性图示例，展示分链基因与跨行比对连带" width="460"></a><br>多条序列按统一碱基比例尺平行排布，便于直接对照保守基因顺序与倒位。</td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="50%"><strong>辐条图 · 沿放射轴的共线性</strong><br><a href="man/figures/readme/flagradial.png"><img src="man/figures/readme/flagradial.png" alt="从四基因组弦图派生的辐条图旗舰" width="460"></a><br>每根辐条承载一条参考序列。沿连带从一根辐条读到另一根，可以找到对应的区间。</td>
-    <td width="50%"><strong>Sankey · 镜像双列中的来源区间</strong><br><a href="man/figures/readme/flagsankey.png"><img src="man/figures/readme/flagsankey.png" alt="从四基因组共线性图派生的 Sankey 旗舰" width="460"></a><br>每条参考在查询列和目标列各出现一次。连带的颜色表示比对中相同字母的百分比。</td>
+    <td width="50%"><strong>Spokes 辐条图 · 放射状排布</strong><br><a href="man/figures/readme/flagradial.png"><img src="man/figures/readme/flagradial.png" alt="四条基因组的辐条图示例，展示放射状共线性连带" width="460"></a><br>每条参考序列沿直线放射展开，为密集的跨基因组比对连带留出更充裕的角度空间。</td>
+    <td width="50%"><strong>Sankey 双列图 · 镜像查询与目标列</strong><br><a href="man/figures/readme/flagsankey.png"><img src="man/figures/readme/flagsankey.png" alt="四条基因组的双列图示例，展示镜像查询列与目标列之间的比对连带" width="460"></a><br>每条参考在左右两列镜像出现，便于按方向清晰阅读查询端到目标端的比对关系。</td>
   </tr>
 </table>
 
-<a id="single-sequence"></a>
-### II · 单序列圆图
+<a id="circular-maps"></a>
+### II · 环形图谱
 
-<a href="man/figures/readme/completeduet.png"><img src="man/figures/readme/completeduet.png" alt="pETDuet-1 圆图，含特征、引物和酶切位点标签" width="460"></a>
-
-pETDuet-1 圆图沿同一条参考绘制基因、引物箭头与酶切位点标签。图中使用 58 条酶切观测，同一切口的标签合并显示。
+<table>
+  <tr>
+    <td width="50%"><strong>单环圆图 · pETDuet-1 质粒图谱</strong><br><a href="man/figures/readme/completeduet.png"><img src="man/figures/readme/completeduet.png" alt="pETDuet-1 单环质粒图谱，含基因特征、引物与酶切位点标注" width="460"></a><br>单条环形载体上的基因、方向引物与 58 个限制性酶切位点，共享切点的酶标自动合并引出。</td>
+    <td width="50%"><strong>多环圆图 · 三质粒同心比较</strong><br><a href="man/figures/readme/flagrings.png"><img src="man/figures/readme/flagrings.png" alt="三层同心质粒圆图，含外圈 GC% 轨带与保守元件比对连带" width="460"></a><br>pUC19、pBluescript II SK(+) 与 pcDNA3.1(+) 组成三层同心环，外圈叠加 GC% 轨带，连带标出保守元件及倒位的 f1 复制起点。</td>
+  </tr>
+</table>
 
 <a id="alignment"></a>
-### III · 序列点阵图
+### III · 比对点阵图
 
-<a href="man/figures/readme/flagdotplot.png"><img src="man/figures/readme/flagdotplot.png" alt="相同四条参考序列的短词匹配点与局部比对线段组成的四乘四矩阵" width="460"></a>
+<a href="man/figures/readme/flagdotplot.png"><img src="man/figures/readme/flagdotplot.png" alt="四乘四序列比对点阵图，叠加 9-mer 分箱匹配密度与局部比对线段" width="520"></a>
 
-四条参考序列的 16 种比较将全部 952,368 对正向九字母短词起点按 1 kb × 1 kb 分箱计数。青绿色点越深，该分箱的起点对越多。78 条已报告局部比对的阶梯色条表示一致性，线宽表示长度。
+四条参考序列的 4 × 4 比对矩阵：背景散点按 1 kb × 1 kb 网格统计全部 952,368 对正向 9-mer 精确匹配密度，前景线段展示 78 条局部比对（颜色表示一致性，线宽表示长度）。
+
+<a id="sequence-grid"></a>
+### IV · 序列与比对网格
+
+<a href="man/figures/readme/flaggrid.png"><img src="man/figures/readme/flaggrid.png" alt="查尔酮合酶蛋白序列比对网格图，含序列标识、保守性柱状轨与催化位点标注" width="560"></a>
+
+八条植物查尔酮合酶（CHS）蛋白比对（第 306–365 列），结合生化配色矩阵、4.3-bit 序列标识（Logo）、香农保守性柱状轨与催化活性位点标注。
 
 <a id="composition"></a>
-### IV · 多视图组合
+### V · 多视图组合
 
-<a href="man/figures/readme/flagfusion.png"><img src="man/figures/readme/flagfusion.png" alt="六个面板展示基因组比对、局部窗口及附近一条 CDS 的前 60 个碱基" width="460"></a>
+<a href="man/figures/readme/flagfusion.png"><img src="man/figures/readme/flagfusion.png" alt="六面板多视图组合图，将全基因组总览桥接到局部基因窗口与 60 bp 编码序列详图" width="560"></a>
 
-先比较弦图（A）、横向桑基图（B）和辐条图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。
+六面板联动组合：上方呈现弦图（A）、横向双列图（B）与辐条图（C），中部共线性总览（D）通过真实区间连线桥接到局部基因窗口（E），再放大至 OQ646790.1 某条 CDS 的前 60 bp（F，11,006–11,065 bp）。
 
 [输入文件](examples/) · [绘图源码](tools/make-readme-plots.R) · [数据制备](data-raw/) · [数据来源与归属](website/ASSET-SOURCES.md)
 
@@ -73,19 +84,19 @@ pETDuet-1 圆图沿同一条参考绘制基因、引物箭头与酶切位点标�
 <a id="installation"></a>
 ### 安装
 
-请使用与这份 README 对应的源码。在 GitHub 上打开你要复现的提交，下载该提交的源码压缩包。解压后，在含 `DESCRIPTION` 的目录启动 R。如果已有本地源码，直接在该目录启动 R。
+克隆本仓库（或下载对应提交的源码压缩包），在包含 `DESCRIPTION` 的目录启动 R 后本地安装：
 
 ```r
 install.packages("remotes")
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-在新的会话中用 `packageVersion("ggchord")` 核对版本。已发布版本见 [GitHub Releases](https://github.com/DangJem/ggchord/releases)。
+安装完成后，建议在新 R 会话中运行 `packageVersion("ggchord")` 核对版本；历史正式版见 [GitHub Releases](https://github.com/DangJem/ggchord/releases)。
 
 <a id="quick-start"></a>
-### 绘制第一张图
+### 快速上手
 
-序列 A 长 100 bp，B 长 80 bp。第一张表记录两条序列的全长。第二张表只有一条记录，表示 A 的第 20–40 位与 B 的第 30–50 位匹配。
+用一张表记录序列长度，另一张表记录区段匹配，再像常规 ggplot2 一样用 `+` 叠加图层：
 
 ```r
 library(ggchord)
@@ -105,14 +116,14 @@ comparison <- ggchord(reference, aes(seq_id = seq_id, length = length)) +
 comparison
 ```
 
-<a href="man/figures/readme/readme-first-plot.png"><img src="man/figures/readme/readme-first-plot.png" alt="A、B 两支序列箭头围成两段圆弧，一条连带把 A 的第 20–40 位与 B 的第 30–50 位相连。" width="540"></a>
+<a href="man/figures/readme/readme-first-plot.png"><img src="man/figures/readme/readme-first-plot.png" alt="A、B 两条序列弧线之间由一条比对连带连接 A 的 20–40 bp 与 B 的 30–50 bp" width="540"></a>
 
-沿连带看两支箭头上的刻度，就能找到表中记录的两段位置。把代码中的 `coord_chord()` 换成 `coord_collinear()`，即可把同一对区间排成平行行来比较。
+只需把 `coord_chord()` 替换为 `coord_collinear()`、`coord_spokes()` 或 `coord_sankey()`，就能用同一份数据切换不同坐标系。
 
 <a id="output"></a>
 ### 预览与保存
 
-下方命令按上图的实际尺寸预览和保存，两次绘图都为标签留出同样的空间。
+用 `view_ggchord()` 按最终导出尺寸预览，确保文字排布和标签避让与 `ggsave()` 输出一致：
 
 ```r
 view_ggchord(comparison, width = 7, height = 5, units = "in")
@@ -123,14 +134,11 @@ ggsave("ggchord.png", comparison, width = 7, height = 5, units = "in", dpi = 144
 <a id="design-inspiration"></a>
 ## 设计借鉴
 
-**从表格到图层。** ggchord 采用 [ggplot2](https://ggplot2.tidyverse.org/) 的分层绘图语法。序列表给出标尺，观测表提供要画的标记，坐标系决定它们在图上的位置。匹配两端的字段沿用 [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) 对查询端和目标端的命名。选取或翻转一段区间时，序列、特征和连接仍需彼此对应，这一设计借鉴了 [gggenomes](https://thackl.github.io/gggenomes/) 的多表结构。
+`ggchord` 借鉴了 R 与生物信息可视化生态中的许多成熟思路，同时保持独立实现的分层绘图引擎：
 
-**比较基因组与基因顺序。** [Circos](https://circos.ca/) 展示了怎样用扇区和连带在圆周上呈现区间关系。项目也对照了 [circlize](https://jokergoo.github.io/circlize_book/book/) 的同心轨道布局和 [trackViewer](https://bioconductor.org/packages/trackViewer/) 的定量轨道。在线性视图中，[clinker](https://github.com/gamcil/clinker) 展示了如何用箭头和连接读出保守的基因顺序。[gggenes](https://wilkox.org/gggenes/) 和 [genoPlotR](https://genoplotr.r-forge.r-project.org/) 则为箭头方向、区段对齐和基因组标尺提供了参照。
+- **分层语法与多表基因组模型：** [ggplot2](https://ggplot2.tidyverse.org/) 奠定了 `aes()` / `geom_*()` / `scale_*()` / `coord_*()` / `theme()` 的职责划分；[gggenomes](https://thackl.github.io/gggenomes/) 启发了独立多表组织方式、双端字段命名（`seq_id` / `seq_id2`）、窗口聚焦、特征分道以及局部序列翻转。外部比对格式（如 [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) 表格输出）由专用读取器解析为规范表，绘图过程本身不执行比对。
+- **环形与线性共线性视图：** [Circos](https://circos.ca/) 与 [circlize](https://jokergoo.github.io/circlize_book/book/) 为环形扇区、比对连带和同心轨道的信息层级提供了参照；在线性基因簇与共线性表达方面，主要参考了 [clinker](https://github.com/gamcil/clinker)、[gggenes](https://wilkox.org/gggenes/) 与 [genoPlotR](https://genoplotr.r-forge.r-project.org/) 对方向箭头和同源区段的处理。
+- **注释避让与按尺寸预览：** [DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer) 与 [ggrepel](https://ggrepel.slowkow.com/reference/geom_text_repel.html) 为特征排道和基于文字框尺寸的标签避让提供了参考；单序列质粒圆图也吸收了分子生物学图形编辑工具在密集注释下的版面层级经验。按目标导出尺寸先行预览再交给 `ggsave()` 保存的工作流则借鉴自 [ggview](https://github.com/idmn/ggview)。
+- **残基网格与多面板组合：** [ggmsa](https://bioconductor.org/packages/ggmsa/) 与 [ggseqlogo](https://omarwagih.github.io/ggseqlogo/) 启发了紧凑字符比对格与序列标识（Logo）的实现，所参考的残基化学配色及上游许可均记录在 [inst/NOTICE](inst/NOTICE)。[patchwork](https://patchwork.data-imaginist.com/) 与 [ggmagnify](https://hughjonesd.github.io/ggmagnify/) 为多面板排布和总览—局部放大提供了视觉参照，`ggchord_fusion()` 在此基础上进一步按真实序列区间建立跨面板连接。
 
-**让标签容易辨认。** 早期的注释放置借鉴了 [DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer)。后续工作比较了 [CGView.js](https://js.cgview.ca/) 怎样沿圆周排列相邻标签，以及 [ggrepel](https://ggrepel.slowkow.com/reference/geom_text_repel.html) 怎样把文字的实际尺寸纳入避让。按最终导出尺寸预览图形的做法借鉴了 [ggview](https://github.com/idmn/ggview)。
-
-**从总览读到局部。** 早期 Fusion 设计研究了 [patchwork](https://patchwork.data-imaginist.com/articles/guides/layout.html) 的面板命名与共用图例，也比较了 [aplot](https://yulab-smu.top/aplot/) 对齐相邻图的方式。[ggmagnify](https://hughjonesd.github.io/ggmagnify/) 为在总览上指明插图放大了哪个区段提供了视觉参考。Fusion 依据面板、序列及来源区间，确定每条连接线两端的位置。
-
-**逐列阅读字母。** 紧凑的字符比对格借鉴了 [ggmsa](https://bioconductor.org/packages/ggmsa/)。核苷酸和氨基酸的化学性质配色采用了它的部分色值，[包内说明记录了来源与署名](inst/NOTICE)。设计调研也比较了 [ggseqalign](https://bioconductor.org/packages/ggseqalign/) 的成对比对图和 [ggseqlogo](https://omarwagih.github.io/ggseqlogo/) 对各列字符分布的概括，并将 [Jalview](https://www.jalview.org/) 与 [ESPript](https://espript.ibcp.fr/ESPript/ESPript/) 列为比对注释的延伸参考。
-
-[问题反馈](https://github.com/DangJem/ggchord/issues) · [MIT 许可证](inst/licenses/LICENSE.md)
+[问题反馈](https://github.com/DangJem/ggchord/issues) · [MIT 许可证](LICENSE.md)

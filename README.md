@@ -7,63 +7,74 @@
 
 # ggchord
 
-Draw sequence comparisons in R and follow a region from a whole genome down to its letters. ggchord places genes, alignment ribbons and quantitative tracks on sequence coordinates. You can follow the same interval in a chord diagram, on parallel rows or in a magnified detail.
+ggchord is a ggplot2 extension for genomic and sequence visualization in R. It uses one layered grammar across synteny plots, circular plasmid maps, alignment dot plots, residue grids, and linked multi-panel figures.
 
 > [!IMPORTANT]
-> This checkout continues development on **v0.50.0-beta.2**, toward v0.50.0. `v0.50.0-beta.2` is the development label; R reports `0.49.9002` because the `Version` field in `DESCRIPTION` uses numeric components. That number sorts before `0.50.0` and does not identify an exact source revision. The v0.50.0 redesign is incompatible with v0.29.0 and earlier and does not provide compatibility wrappers or a deprecation period. If your scripts use the old API, pin the GitHub release **v0.29.0**. Use the documentation and example code from the same checkout as the package source.
+> **Full API overhaul in progress.** This branch (`v0.50.0-beta.2`, `DESCRIPTION` version `0.49.9002`) is a ground-up rewrite toward `v0.50.0`. **No backward compatibility, compatibility shims, deprecation period, or migration support will be provided**—neither with `v0.29.0` and earlier releases nor between pre-`v0.50.0` development snapshots. Public functions, arguments, defaults, and table contracts may change directly without transition. If existing scripts rely on the old API, pin the GitHub release **[v0.29.0](https://github.com/DangJem/ggchord/releases/tag/v0.29.0)**. When testing this branch, keep the installed package, documentation, and examples on the same commit.
 
-[Draw a first plot](#quick-start) · [Development tutorial](vignettes/ggchord_vignette.Rmd) · [Published website (separate snapshot)](https://dangjem.github.io/ggchord/)
+[Quick start](#quick-start) · [Offline tutorial](vignettes/ggchord_vignette.Rmd) · [Website](https://dangjem.github.io/ggchord/)
 
 <a id="modules"></a>
-## Four plotting modules
+## Plotting views
 
-| Module | Use it to | Views |
+| Category | What it shows | Coordinates |
 | --- | --- | --- |
-| [I · Multi-sequence relationships](#multi-sequence) | Compare matched intervals and the order of genes across references. | Chord · Collinear · Spokes · Sankey |
-| [II · Single-sequence circular maps](#single-sequence) | Locate genes, primers and cuts around a single molecule. | Circular |
-| [III · Alignment dot plots](#alignment) | Read the position and direction of each local match on query and subject axes. | Dotplot |
-| [IV · Multi-view composition](#composition) | Connect an overview to a detail by its sequence and interval. | Fusion |
+| [I · Multi-sequence synteny](#multi-sequence) | Homologous blocks, gene order, and strand orientation across genomes. | `coord_chord()` · `coord_collinear()` · `coord_spokes()` · `coord_sankey()` |
+| [II · Circular maps](#circular-maps) | Genes, primers, restriction sites, and quantitative tracks on single or concentric rings. | `coord_circular()` |
+| [III · Alignment dot plots](#alignment) | Pairwise local alignments, inversions, and k-mer repeat structure. | `coord_dotplot()` |
+| [IV · Sequence & alignment grids](#sequence-grid) | Nucleotide or protein alignments with gaps, consensus rows, sequence logos, and pairing arcs. | `coord_grid()` |
+| [V · Multi-view composition](#composition) | Linked overview and magnified panels bridged by shared sequence intervals. | `ggchord_fusion()` |
 
 <a id="examples"></a>
-## Real-data figures
+## Real-data examples
 
 <a id="multi-sequence"></a>
-### I · Multi-sequence relationships
+### I · Multi-sequence synteny
 
 <table>
   <tr>
-    <td width="50%"><strong>Chord · relationships across four genomes</strong><br><a href="man/figures/readme/showcasechord.png"><img src="man/figures/readme/showcasechord.png" alt="Four-genome Chord flagship with labelled genes and alignment ribbons" width="460"></a><br>Compare four genome references with strand-aware gene arrows and ribbons coloured by reported alignment identity.</td>
-    <td width="50%"><strong>Collinear · order, orientation and cross-row links</strong><br><a href="man/figures/readme/showcasecollinear.png"><img src="man/figures/readme/showcasecollinear.png" alt="Four-genome Collinear flagship with strand-separated genes and cross-row ribbons" width="460"></a><br>Parallel rows share a base-pair scale. Trace a ribbon from one row to the next to compare the order of matching regions.</td>
+    <td width="50%"><strong>Chord · four-genome overview</strong><br><a href="man/figures/readme/showcasechord.png"><img src="man/figures/readme/showcasechord.png" alt="Four-genome chord diagram with labelled genes and alignment ribbons" width="460"></a><br>Four reference genomes arranged on a circle with strand-aware gene arrows and BLAST ribbons coloured by percent identity.</td>
+    <td width="50%"><strong>Collinear · parallel rows and gene order</strong><br><a href="man/figures/readme/showcasecollinear.png"><img src="man/figures/readme/showcasecollinear.png" alt="Four-genome collinear plot with strand-separated genes and cross-row ribbons" width="460"></a><br>Parallel sequence rows on a shared base-pair scale, making conserved gene order and inversions easy to trace.</td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="50%"><strong>Spokes · synteny along radiating axes</strong><br><a href="man/figures/readme/flagradial.png"><img src="man/figures/readme/flagradial.png" alt="Spokes flagship derived from the four-genome Chord example" width="460"></a><br>Each spoke carries one reference. Follow a ribbon between spokes to locate the corresponding intervals.</td>
-    <td width="50%"><strong>Sankey · source intervals across two mirrored columns</strong><br><a href="man/figures/readme/flagsankey.png"><img src="man/figures/readme/flagsankey.png" alt="Sankey flagship derived from the four-genome Collinear example" width="460"></a><br>Each reference appears once in the query column and once in the subject column. Ribbon colour shows the percentage of identical letters in the alignment.</td>
+    <td width="50%"><strong>Spokes · radiating axes</strong><br><a href="man/figures/readme/flagradial.png"><img src="man/figures/readme/flagradial.png" alt="Four-genome spokes plot with radial synteny ribbons" width="460"></a><br>Each reference runs along a straight radial spoke, opening angular space for dense cross-genome ribbons.</td>
+    <td width="50%"><strong>Sankey · mirrored query and subject columns</strong><br><a href="man/figures/readme/flagsankey.png"><img src="man/figures/readme/flagsankey.png" alt="Four-genome Sankey plot with mirrored query and subject columns" width="460"></a><br>Each genome appears in both columns so directional query-to-subject alignments read cleanly from left to right.</td>
   </tr>
 </table>
 
-<a id="single-sequence"></a>
-### II · Single-sequence circular maps
+<a id="circular-maps"></a>
+### II · Circular maps
 
-<a href="man/figures/readme/completeduet.png"><img src="man/figures/readme/completeduet.png" alt="pETDuet-1 circular map with features, primers and cut-site labels" width="460"></a>
-
-The pETDuet-1 map draws genes, primer arrows and restriction-site labels around one reference. The figure uses 58 enzyme observations and groups labels that share a cut boundary.
+<table>
+  <tr>
+    <td width="50%"><strong>Single-ring · pETDuet-1 plasmid map</strong><br><a href="man/figures/readme/completeduet.png"><img src="man/figures/readme/completeduet.png" alt="pETDuet-1 circular plasmid map with features, primers, and restriction-site labels" width="460"></a><br>Genes, directional primers, and 58 restriction sites around one vector, with co-cutting enzymes grouped onto shared leader lines.</td>
+    <td width="50%"><strong>Multi-ring · concentric plasmid lineage</strong><br><a href="man/figures/readme/flagrings.png"><img src="man/figures/readme/flagrings.png" alt="Three concentric circular plasmid maps with outer GC% track and conserved cassette ribbons" width="460"></a><br>Three concentric vectors (pUC19, pBluescript II SK(+), and pcDNA3.1(+)) with an outer GC% track and cassette ribbons highlighting the inverted f1 origin.</td>
+  </tr>
+</table>
 
 <a id="alignment"></a>
 ### III · Alignment dot plots
 
-<a href="man/figures/readme/flagdotplot.png"><img src="man/figures/readme/flagdotplot.png" alt="Four-by-four matrix of exact word matches and observed alignments for the same four sequences" width="460"></a>
+<a href="man/figures/readme/flagdotplot.png"><img src="man/figures/readme/flagdotplot.png" alt="Four-by-four alignment dot plot combining binned 9-mer matches and local HSP segments" width="520"></a>
 
-The 16 comparisons between four references count all 952,368 forward nine-letter word-start pairs in 1 kb × 1 kb bins. Darker blue-green points mark denser bins. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length.
+4 × 4 comparison combining 1 kb × 1 kb binned 9-mer exact matches (952,368 forward hits) with 78 local alignments coloured by percent identity and scaled by length.
+
+<a id="sequence-grid"></a>
+### IV · Sequence & alignment grids
+
+<a href="man/figures/readme/flaggrid.png"><img src="man/figures/readme/flaggrid.png" alt="Chalcone synthase protein alignment grid with sequence logo, conservation bars, and catalytic motif track" width="560"></a>
+
+Eight plant chalcone synthase (CHS) protein sequences (columns 306–365) with a biochemical residue palette, 4.3-bit sequence logo, Shannon conservation track, and catalytic-site annotations.
 
 <a id="composition"></a>
-### IV · Multi-view composition
+### V · Multi-view composition
 
-<a href="man/figures/readme/flagfusion.png"><img src="man/figures/readme/flagfusion.png" alt="Six panels show genome comparisons, a local window and the first 60 bases of a nearby CDS" width="460"></a>
+<a href="man/figures/readme/flagfusion.png"><img src="man/figures/readme/flagfusion.png" alt="Six-panel Fusion figure linking whole-genome views to a magnified locus and 60 bp CDS detail" width="560"></a>
 
-Compare the chord view (A), horizontal Sankey (B) and spokes view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp).
+Six linked panels pairing chord (A), horizontal Sankey (B), spokes (C), and collinear overview (D) with a magnified gene window (E) and the first 60 bp of a CDS on OQ646790.1 (F, 11,006–11,065 bp).
 
 [Input files](examples/) · [Figure source](tools/make-readme-plots.R) · [Data preparation](data-raw/) · [Data sources and attribution](website/ASSET-SOURCES.md)
 
@@ -73,19 +84,19 @@ Compare the chord view (A), horizontal Sankey (B) and spokes view (C). On the fo
 <a id="installation"></a>
 ### Installation
 
-Use the same source revision as this README. On GitHub, open the commit you want to reproduce and download its source archive. Unpack it and start R in the directory containing `DESCRIPTION`. For a local checkout, start R in that same directory.
+Clone this repository (or download the archive of the commit you want to match), start R in the directory containing `DESCRIPTION`, and install locally:
 
 ```r
 install.packages("remotes")
 remotes::install_local(".", dependencies = NA, upgrade = "never", build = FALSE)
 ```
 
-Check the version in a fresh session with `packageVersion("ggchord")`. For a published version, see [GitHub releases](https://github.com/DangJem/ggchord/releases).
+Verify the installed version in a fresh R session with `packageVersion("ggchord")`. Earlier releases are available under [GitHub Releases](https://github.com/DangJem/ggchord/releases).
 
 <a id="quick-start"></a>
-### Draw a first plot
+### Quick start
 
-Sequence A is 100 bp long and B is 80 bp long. The first table gives their lengths. The single row in the second table says that positions 20–40 on A match positions 30–50 on B.
+Define sequence lengths in one table and pairwise interval matches in another, then compose layers with `+`:
 
 ```r
 library(ggchord)
@@ -105,14 +116,14 @@ comparison <- ggchord(reference, aes(seq_id = seq_id, length = length)) +
 comparison
 ```
 
-<a href="man/figures/readme/readme-first-plot.png"><img src="man/figures/readme/readme-first-plot.png" alt="Arrows labelled A and B form two arcs. One ribbon joins positions 20–40 on A to 30–50 on B." width="540"></a>
+<a href="man/figures/readme/readme-first-plot.png"><img src="man/figures/readme/readme-first-plot.png" alt="Two sequence arcs labelled A and B joined by a ribbon from positions 20–40 on A to 30–50 on B" width="540"></a>
 
-Follow the ribbon to the scale on each arrow. To see the same intervals on parallel rows, replace `coord_chord()` in the example with `coord_collinear()`.
+Swap `coord_chord()` for `coord_collinear()`, `coord_spokes()`, or `coord_sankey()` to render the same tables in another coordinate system.
 
 <a id="output"></a>
 ### Preview and save
 
-The preview below uses the same size as the image above. Save at those dimensions to give the labels the same space in the exported figure.
+Use `view_ggchord()` to preview at the exact target export size so text wrapping and label clearance match `ggsave()`:
 
 ```r
 view_ggchord(comparison, width = 7, height = 5, units = "in")
@@ -123,14 +134,11 @@ ggsave("ggchord.png", comparison, width = 7, height = 5, units = "in", dpi = 144
 <a id="design-inspiration"></a>
 ## Design inspiration
 
-**From tables to layers.** ggchord adopts the layered grammar of [ggplot2](https://ggplot2.tidyverse.org/). A sequence table supplies the rulers, an observation table supplies the marks, and a coordinate system places them on the page. Fields for the two ends of a match use the query and subject vocabulary of [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/). The multi-table design of [gggenomes](https://thackl.github.io/gggenomes/) informed how sequences, features and links stay associated when a region is selected or reversed.
+`ggchord` builds on ideas from across the R and bioinformatics visualization ecosystems while keeping an independent layered implementation:
 
-**Whole genomes and gene order.** [Circos](https://circos.ca/) showed how sectors and ribbons can make relationships visible around a circle. The project compared [circlize](https://jokergoo.github.io/circlize_book/book/) for concentric track layouts and [trackViewer](https://bioconductor.org/packages/trackViewer/) for quantitative tracks. In linear views, [clinker](https://github.com/gamcil/clinker) illustrated how arrows and links reveal conserved gene order. [gggenes](https://wilkox.org/gggenes/) and [genoPlotR](https://genoplotr.r-forge.r-project.org/) provided comparisons for arrow direction, aligned regions and genomic scales.
+- **Layered grammar and multi-table genomics:** [ggplot2](https://ggplot2.tidyverse.org/) defines the `aes()` / `geom_*()` / `scale_*()` / `coord_*()` / `theme()` separation. [gggenomes](https://thackl.github.io/gggenomes/) influenced our tidy multi-table workflow, paired-end field naming (`seq_id` / `seq_id2`), window focusing, feature stacking, and local sequence flipping. Dedicated readers parse external formats such as [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) tabular output into canonical tables; plotting itself never runs alignments.
+- **Circular and linear synteny:** [Circos](https://circos.ca/) and [circlize](https://jokergoo.github.io/circlize_book/book/) shaped the visual hierarchy of circular sectors, ribbons, and concentric tracks. For linear gene-cluster views, [clinker](https://github.com/gamcil/clinker), [gggenes](https://wilkox.org/gggenes/), and [genoPlotR](https://genoplotr.r-forge.r-project.org/) provided key references for directional gene arrows and synteny blocks.
+- **Annotations, labels, and print-size previews:** [DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer) and [ggrepel](https://ggrepel.slowkow.com/reference/geom_text_repel.html) informed feature lane packing and text-box-aware label repulsion. Single-sequence plasmid maps also draw on the layout conventions of interactive molecular-biology editors. [ggview](https://github.com/idmn/ggview) inspired previewing plots at their intended export dimensions before saving with `ggsave()`.
+- **Residue grids and multi-panel composition:** [ggmsa](https://bioconductor.org/packages/ggmsa/) and [ggseqlogo](https://omarwagih.github.io/ggseqlogo/) inspired compact alignment matrices and sequence logos; adapted residue chemistry palettes and upstream licenses are documented in [inst/NOTICE](inst/NOTICE). [patchwork](https://patchwork.data-imaginist.com/) and [ggmagnify](https://hughjonesd.github.io/ggmagnify/) informed multi-panel layouts and overview-to-inset cues, which `ggchord_fusion()` extends to connect panels by real sequence intervals.
 
-**Labels that remain legible.** [DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer) informed the early placement of annotations. Later work compared the circular label layout of [CGView.js](https://js.cgview.ca/) and the way [ggrepel](https://ggrepel.slowkow.com/reference/geom_text_repel.html) accounts for text dimensions. The [ggview](https://github.com/idmn/ggview) workflow informed previews at the intended export size.
-
-**From overview to detail.** Early Fusion designs considered the named panel areas and shared guides of [patchwork](https://patchwork.data-imaginist.com/articles/guides/layout.html) and the alignment of adjacent plots in [aplot](https://yulab-smu.top/aplot/). [ggmagnify](https://hughjonesd.github.io/ggmagnify/) provided a visual reference for indicating which region an inset enlarges. Fusion locates the ends of each connector using the panel, sequence and source interval.
-
-**Reading individual letters.** The compact alignment grid draws on [ggmsa](https://bioconductor.org/packages/ggmsa/). The nucleotide and amino-acid chemistry palettes adapt some of its colour values, with [attribution in the package notice](inst/NOTICE). The design review considered [ggseqalign](https://bioconductor.org/packages/ggseqalign/) for pairwise displays and [ggseqlogo](https://omarwagih.github.io/ggseqlogo/) for column summaries. It also listed [Jalview](https://www.jalview.org/) and [ESPript](https://espript.ibcp.fr/ESPript/ESPript/) as further references for annotated alignments.
-
-[Report an issue](https://github.com/DangJem/ggchord/issues) · [MIT license](inst/licenses/LICENSE.md)
+[Report an issue](https://github.com/DangJem/ggchord/issues) · [MIT license](LICENSE.md)

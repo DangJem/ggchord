@@ -1,15 +1,15 @@
 {
-  "source_sha256": "f102fc1ed744c6929915aa15d06973bf0163cb1870365a6ab9907cc1002669d1",
+  "source_sha256": "87f9d271cc9b0aa403bb50ab826bdbb70018a94cde872a9c8f5a1ae235f63e9a",
   "strings": {
     "hero/title": {
-      "source_sha256": "be24f1eb4aa690a45c08204cbb20703f73626bae1182c1d0a0d822b13bb0c768",
+      "source_sha256": "e967d359239c12487165330246a7fcc99bfa8616774f3fa202223b683daad38d",
       "status": "reviewed",
-      "translation": "基于 ggplot2 的分层基因组可视化"
+      "translation": "用 ggplot2 绘制基因组与序列图"
     },
     "hero/description": {
-      "source_sha256": "d30445a05f5330ecba53f9299e3b83b9cb0fe30fd576402b566da7aa1d26f711",
+      "source_sha256": "e3fba43f2a1491251fc5a42a6208ce678b43b4b5b195b5af0b80b0efdac28ee8",
       "status": "reviewed",
-      "translation": "七种坐标系与多面板 Fusion 组合，始终保留真实序列坐标。"
+      "translation": "共线性、环形图谱、点阵、序列比对与多视图组合"
     },
     "hero/actions/0/label": {
       "source_sha256": "23234d1b38ddae96b845c0090a9fcf22e00c0f46f50009fb1b6259a822dd3ce6",

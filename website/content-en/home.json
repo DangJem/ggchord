@@ -1,10 +1,10 @@
 {
   "hero": {
     "title": {
-      "en": "Layered genomic visualization in ggplot2"
+      "en": "Genome & sequence plots in ggplot2"
     },
     "description": {
-      "en": "Seven coordinate systems and multi-panel Fusion on true sequence coordinates."
+      "en": "Synteny, circular maps, dot plots, grids & Fusion"
     },
     "actions": [
       {

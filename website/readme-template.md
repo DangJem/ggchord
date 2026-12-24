@@ -19,10 +19,11 @@
 
 | {{module}} | {{purpose}} | {{view}} |
 | --- | --- | --- |
-| [{{multi}}](#multi-sequence) | {{multi-purpose}} | Chord · Collinear · Spokes · Sankey |
-| [{{circular}}](#single-sequence) | {{circular-purpose}} | Circular |
-| [{{dotplot}}](#alignment) | {{dotplot-purpose}} | Dotplot |
-| [{{fusion}}](#composition) | {{fusion-purpose}} | Fusion |
+| [{{multi}}](#multi-sequence) | {{multi-purpose}} | `coord_chord()` · `coord_collinear()` · `coord_spokes()` · `coord_sankey()` |
+| [{{circular}}](#circular-maps) | {{circular-purpose}} | `coord_circular()` |
+| [{{dotplot}}](#alignment) | {{dotplot-purpose}} | `coord_dotplot()` |
+| [{{grid}}](#sequence-grid) | {{grid-purpose}} | `coord_grid()` |
+| [{{fusion}}](#composition) | {{fusion-purpose}} | `ggchord_fusion()` |
 
 <a id="examples"></a>
 ## {{examples}}
@@ -44,24 +45,34 @@
   </tr>
 </table>
 
-<a id="single-sequence"></a>
+<a id="circular-maps"></a>
 ### {{circular}}
 
-<a href="man/figures/readme/completeduet.png"><img src="man/figures/readme/completeduet.png" alt="{{circular-alt}}" width="460"></a>
-
-{{circular-caption}}
+<table>
+  <tr>
+    <td width="50%"><strong>{{circular-single-title}}</strong><br><a href="man/figures/readme/completeduet.png"><img src="man/figures/readme/completeduet.png" alt="{{circular-alt}}" width="460"></a><br>{{circular-caption}}</td>
+    <td width="50%"><strong>{{circular-rings-title}}</strong><br><a href="man/figures/readme/flagrings.png"><img src="man/figures/readme/flagrings.png" alt="{{circular-rings-alt}}" width="460"></a><br>{{circular-rings-caption}}</td>
+  </tr>
+</table>
 
 <a id="alignment"></a>
 ### {{dotplot}}
 
-<a href="man/figures/readme/flagdotplot.png"><img src="man/figures/readme/flagdotplot.png" alt="{{dotplot-alt}}" width="460"></a>
+<a href="man/figures/readme/flagdotplot.png"><img src="man/figures/readme/flagdotplot.png" alt="{{dotplot-alt}}" width="520"></a>
 
 {{dotplot-caption}}
+
+<a id="sequence-grid"></a>
+### {{grid}}
+
+<a href="man/figures/readme/flaggrid.png"><img src="man/figures/readme/flaggrid.png" alt="{{grid-alt}}" width="560"></a>
+
+{{grid-caption}}
 
 <a id="composition"></a>
 ### {{fusion}}
 
-<a href="man/figures/readme/flagfusion.png"><img src="man/figures/readme/flagfusion.png" alt="{{fusion-alt}}" width="460"></a>
+<a href="man/figures/readme/flagfusion.png"><img src="man/figures/readme/flagfusion.png" alt="{{fusion-alt}}" width="560"></a>
 
 {{fusion-caption}}
 
@@ -109,4 +120,4 @@ ggsave("ggchord.png", comparison, width = 7, height = 5, units = "in", dpi = 144
 <a id="design-inspiration"></a>
 {{design-references}}
 
-[{{issues}}](https://github.com/DangJem/ggchord/issues) · [MIT {{license}}](inst/licenses/LICENSE.md)
+[{{issues}}](https://github.com/DangJem/ggchord/issues) · [MIT {{license}}](LICENSE.md)

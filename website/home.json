@@ -1,12 +1,12 @@
 {
   "hero": {
     "title": {
-      "zh": "基于 ggplot2 的分层基因组可视化",
-      "en": "Layered genomic visualization in ggplot2"
+      "zh": "用 ggplot2 绘制基因组与序列图",
+      "en": "Genome & sequence plots in ggplot2"
     },
     "description": {
-      "zh": "七种坐标系与多面板 Fusion 组合，始终保留真实序列坐标。",
-      "en": "Seven coordinate systems and multi-panel Fusion on true sequence coordinates."
+      "zh": "共线性、环形图谱、点阵、序列比对与多视图组合",
+      "en": "Synteny, circular maps, dot plots, grids & Fusion"
     },
     "actions": [
       {

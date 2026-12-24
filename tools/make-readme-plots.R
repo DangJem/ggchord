@@ -6,10 +6,16 @@ requested <- if (length(args) > 1L) args[-1L] else character()
 
 # Use the same recipes, dimensions and device-time Fusion layout as the handbook.
 figures <- c(
-  "start-comparison" = "readme-first-plot", "case-chord" = "showcasechord",
-  "case-collinear" = "showcasecollinear", "case-radial" = "flagradial",
-  "case-sankey" = "flagsankey", "case-dotplot" = "flagdotplot", "case-fusion" = "flagfusion",
-  "map-duet" = "completeduet"
+  "start-comparison" = "readme-first-plot",
+  "case-chord" = "showcasechord",
+  "case-collinear" = "showcasecollinear",
+  "case-radial" = "flagradial",
+  "case-sankey" = "flagsankey",
+  "map-duet" = "completeduet",
+  "case-circular-rings" = "flagrings",
+  "case-dotplot" = "flagdotplot",
+  "case-grid" = "flaggrid",
+  "case-fusion" = "flagfusion"
 )
 if (length(requested)) {
   unknown <- setdiff(requested, names(figures))

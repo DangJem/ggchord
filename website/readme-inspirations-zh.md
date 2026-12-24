@@ -1,11 +1,8 @@
 ## 设计借鉴
 
-**从表格到图层。** ggchord 采用 [ggplot2](https://ggplot2.tidyverse.org/) 的分层绘图语法。序列表给出标尺，观测表提供要画的标记，坐标系决定它们在图上的位置。匹配两端的字段沿用 [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) 对查询端和目标端的命名。选取或翻转一段区间时，序列、特征和连接仍需彼此对应，这一设计借鉴了 [gggenomes](https://thackl.github.io/gggenomes/) 的多表结构。
+`ggchord` 借鉴了 R 与生物信息可视化生态中的许多成熟思路，同时保持独立实现的分层绘图引擎：
 
-**比较基因组与基因顺序。** [Circos](https://circos.ca/) 展示了怎样用扇区和连带在圆周上呈现区间关系。项目也对照了 [circlize](https://jokergoo.github.io/circlize_book/book/) 的同心轨道布局和 [trackViewer](https://bioconductor.org/packages/trackViewer/) 的定量轨道。在线性视图中，[clinker](https://github.com/gamcil/clinker) 展示了如何用箭头和连接读出保守的基因顺序。[gggenes](https://wilkox.org/gggenes/) 和 [genoPlotR](https://genoplotr.r-forge.r-project.org/) 则为箭头方向、区段对齐和基因组标尺提供了参照。
-
-**让标签容易辨认。** 早期的注释放置借鉴了 [DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer)。后续工作比较了 [CGView.js](https://js.cgview.ca/) 怎样沿圆周排列相邻标签，以及 [ggrepel](https://ggrepel.slowkow.com/reference/geom_text_repel.html) 怎样把文字的实际尺寸纳入避让。按最终导出尺寸预览图形的做法借鉴了 [ggview](https://github.com/idmn/ggview)。
-
-**从总览读到局部。** 早期 Fusion 设计研究了 [patchwork](https://patchwork.data-imaginist.com/articles/guides/layout.html) 的面板命名与共用图例，也比较了 [aplot](https://yulab-smu.top/aplot/) 对齐相邻图的方式。[ggmagnify](https://hughjonesd.github.io/ggmagnify/) 为在总览上指明插图放大了哪个区段提供了视觉参考。Fusion 依据面板、序列及来源区间，确定每条连接线两端的位置。
-
-**逐列阅读字母。** 紧凑的字符比对格借鉴了 [ggmsa](https://bioconductor.org/packages/ggmsa/)。核苷酸和氨基酸的化学性质配色采用了它的部分色值，[包内说明记录了来源与署名](../inst/NOTICE)。设计调研也比较了 [ggseqalign](https://bioconductor.org/packages/ggseqalign/) 的成对比对图和 [ggseqlogo](https://omarwagih.github.io/ggseqlogo/) 对各列字符分布的概括，并将 [Jalview](https://www.jalview.org/) 与 [ESPript](https://espript.ibcp.fr/ESPript/ESPript/) 列为比对注释的延伸参考。
+- **分层语法与多表基因组模型：** [ggplot2](https://ggplot2.tidyverse.org/) 奠定了 `aes()` / `geom_*()` / `scale_*()` / `coord_*()` / `theme()` 的职责划分；[gggenomes](https://thackl.github.io/gggenomes/) 启发了独立多表组织方式、双端字段命名（`seq_id` / `seq_id2`）、窗口聚焦、特征分道以及局部序列翻转。外部比对格式（如 [BLAST](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) 表格输出）由专用读取器解析为规范表，绘图过程本身不执行比对。
+- **环形与线性共线性视图：** [Circos](https://circos.ca/) 与 [circlize](https://jokergoo.github.io/circlize_book/book/) 为环形扇区、比对连带和同心轨道的信息层级提供了参照；在线性基因簇与共线性表达方面，主要参考了 [clinker](https://github.com/gamcil/clinker)、[gggenes](https://wilkox.org/gggenes/) 与 [genoPlotR](https://genoplotr.r-forge.r-project.org/) 对方向箭头和同源区段的处理。
+- **注释避让与按尺寸预览：** [DNA Features Viewer](https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer) 与 [ggrepel](https://ggrepel.slowkow.com/reference/geom_text_repel.html) 为特征排道和基于文字框尺寸的标签避让提供了参考；单序列质粒圆图也吸收了分子生物学图形编辑工具在密集注释下的版面层级经验。按目标导出尺寸先行预览再交给 `ggsave()` 保存的工作流则借鉴自 [ggview](https://github.com/idmn/ggview)。
+- **残基网格与多面板组合：** [ggmsa](https://bioconductor.org/packages/ggmsa/) 与 [ggseqlogo](https://omarwagih.github.io/ggseqlogo/) 启发了紧凑字符比对格与序列标识（Logo）的实现，所参考的残基化学配色及上游许可均记录在 [inst/NOTICE](../inst/NOTICE)。[patchwork](https://patchwork.data-imaginist.com/) 与 [ggmagnify](https://hughjonesd.github.io/ggmagnify/) 为多面板排布和总览—局部放大提供了视觉参照，`ggchord_fusion()` 在此基础上进一步按真实序列区间建立跨面板连接。
