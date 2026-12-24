@@ -47,9 +47,7 @@
       "geom_link_ribbon"
     ],
     "recipe_ids": [],
-    "figure_ids": [
-      "guide-four-views"
-    ]
+    "figure_ids": []
   },
   {
     "slug": "design-philosophy",
@@ -3733,8 +3731,8 @@
   {
     "slug": "view-expansion",
     "title": {
-      "zh": "HSP点阵图与径向共线性",
-      "en": "HSP Dotplots and radial synteny"
+      "zh": "HSP 点阵图与辐条图",
+      "en": "HSP dotplots and spokes"
     },
     "group": "plots",
     "id": "view-expansion",

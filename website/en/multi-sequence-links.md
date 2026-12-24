@@ -1,25 +1,23 @@
-Suppose a comparison reports a match between two sequences named A and B. If the report gives a start and an end on each sequence, a ribbon can show both spans. If a row gives just one position on A and one on B, a line can connect the two sites. The examples below draw both kinds of record.
+Pairwise relationships come in two distinct forms: **interval matches** carrying a start and end on each reference (drawn as ribbons whose widths scale to true bp/aa spans) and **point pairs** recording one single position per side (drawn as lines). Choose the geometry that matches the evidence you actually have.
 
-## Keep both interval spans {#intervals}
+## Keep both interval spans with ribbons {#intervals}
 
-Read one row from left to right. `seq_id` and `seq_id2` identify the two reference sequences. `start` and `end` bound the query interval on A, and `start2` and `end2` bound the subject interval on B. The coordinates are one-based and include both ends. On the circle below, follow one edge of the ribbon from A to B, then the other edge to read the full span.
+One link row specifies `seq_id`, `start`, `end` on the first sequence and `seq_id2`, `start2`, `end2` on the second. Coordinates are one-based and inclusive (`20..40` spans 21 bases).
 
 {{example:first-chord}}
 
-For example, the positions just before 20 and just after 40 on A are outside this match. The table establishes which two stretches correspond. To ask which individual letter at one end matches a letter at the other, you would also need the alignment columns within those stretches.
-
-The first figure uses arcs to locate one pair. To compare two widths side by side, switch to straight, parallel rows with `coord_collinear()`. Keep the same reference lengths and first record. Add A 70–75 bp paired with B 10–15 bp. The first ribbon spans 40 − 20 + 1 = 21 bases on A and 21 on B; the second spans six at either end. Each end takes its width from its own interval. The space between the rows has no sequence coordinate. Two bands represent two records even where their paths cross.
+Switching to `coord_collinear()` and adding a shorter 6 bp match (`A 70–75` ↔ `B 10–15`) contrasts the two widths directly along straight rulers. Each ribbon end derives its width purely from its own interval, and crossing paths show relative order changes without distorting either span.
 
 {{example:paired-ribbons}}
 
-## Join positions on the same references {#points}
+## Join single positions with point links {#points}
 
-For a pair of measured sites, supply their positions directly as `pos` and `pos2`. Here we use the lower of the two middle bases for an even-length interval. The midpoints of the first pair are 30 and 40. The second pair has midpoints 72.5 and 12.5, so the plotted positions are 72 and 12. Find these four integers in the example’s point table and read each line against the ticks at its two ends.
+When your dataset records single positions (`pos` and `pos2`) rather than spans, draw them with `geom_link_line()`. Here the midpoints of the two intervals (`30 ↔ 40` and `72 ↔ 12`) are plotted as clean curves.
 
 {{example:link-midpoints}}
 
-Try to recover the original 21 bp and 6 bp widths from the lines alone. Each line preserves a single location on either side, so recovering a width requires the interval table. If your file already reports point coordinates, use those measured positions directly.
+A point line intentionally drops span width; whenever interval bounds are known, keep `geom_link_ribbon()` so width stays legible.
 
-## Read the direction and identity of a connection {#evidence}
+## Direction, identity and display instances {#evidence}
 
-For a real alignment, read its query and subject strands from the record. A crossing on the page can change simply by reversing a displayed backbone. For percent identity, map the recorded value to a [ribbon fill scale](styling.md). For several matches merged into one envelope, [inspect the contributing records](evidence-operations.md#validate). When the same reference occurs in several windows, [select the display instance](multi-sequence-layout.md#instances) at each end.
+Read biological orientation from `strand` and `strand2` rather than assuming a visual crossing implies inversion — reversing a displayed sequence can create or remove crossings on screen. To colour ribbons by percent identity, see [scoped fill scales](styling.md); to audit merged bundles, see [Evidence operations](evidence-operations.md#validate); to target a repeated copy of a reference, see [display instances](multi-sequence-layout.md#instances).

@@ -1,75 +1,70 @@
 {
-  "source_sha256": "c082825b2f86f76bf330e9e0d72a8dee28f452d173c76dc934159844cac84f2d",
+  "source_sha256": "597856e851d25ed1014ee02d0dfee6407b3fea2738beebcd4619185f2c8c1ef9",
   "blocks": {
     "0": {
-      "source_sha256": "a587225437a1035a02ab7a0059bd2032d1c56ca3d58e936ea692cdc1bea538bd",
+      "source_sha256": "128d67412d5d87e87ed2b39ec9db8c4a7c22af00a28958cc621ac982d3e59060",
       "status": "reviewed",
-      "translation": "在 100 bp 的参考序列 R 上把相同的三个区间画两次。先统一指定填色，再将每个区间的类别映射到填色，并读取相应图例。\n"
+      "translation": "`ggchord` 遵循标准 `ggplot2` 职责划分：写在 `geom_*()` 外的固定样式统一作用于整层，而由数据驱动的视觉差异必须进入 `aes()` 并交由 `scale_*()` 控制。在 100 bp 序列 R 的三段区间上直接对照两种写法，界限一目了然。\n"
     },
     "1": {
-      "source_sha256": "1d245355797ebce70957620f85f744753ccbbef56171583e2e4bcd9470b7a237",
+      "source_sha256": "2feb3279aee3360871315f91f4b799f2b5d76244e8c85536217436fd006ba9a2",
       "status": "reviewed",
-      "translation": "## 提供观测并画出范围 {#layers}\n"
+      "translation": "## 在 `aes()` 之外设定固定样式 {#layers}\n"
     },
     "2": {
-      "source_sha256": "b4dbe3423f2f37dcf44813db82f6604b5a548b088463eae9d3424dbcd5b48fd2",
+      "source_sha256": "ab34a239b95b1044952cde3ac37e0a92957cbe0cd6a2de582aea583cba2ff315",
       "status": "reviewed",
-      "translation": "图层接收 R 上的 10–25、40–55 和 70–85 三个区间。每个特征的宽度由端点决定。在 `aes()` 外指定一种填色，三个区间便使用同一种颜色。\n"
+      "translation": "把 `fill = ...` 写在 `aes()` 外时，三个区间统一着同一种颜色，也不会生成多余图例。\n"
     },
     "4": {
-      "source_sha256": "3e3984b4a59d0a49df81257670b94feb919dd0c4a1feb24576c4220f34520ab4",
+      "source_sha256": "d1e5812d578c58cb90e2424e6b4f8ac3cabced5c605890106df6f646148b6886",
       "status": "reviewed",
-      "translation": "## 改变映射并阅读图例 {#scales}\n"
+      "translation": "## 在 `aes()` 之内按数据映射并生成图例 {#scales}\n"
     },
     "5": {
-      "source_sha256": "4509fbff92ed8fa1560499c4d2fe38ef252f01703cb5645057d7c5cc0146a5fc",
+      "source_sha256": "f55766a60c195d98ff194c092dd9c1bfbf005171069892fad3bed6ff66747346",
       "status": "reviewed",
-      "translation": "把 `fill` 映射到 `type`。第一段和第三段都是基因，使用同一种颜色；中间一段是重复区，使用另一种颜色。命名调色板让类别与图例条目逐一对应。\n"
+      "translation": "将 `fill = type` 放进 `aes()` 后，填充色与生物学类别列（`gene` 对 `repeat`）绑定，`scale_fill_manual()` 自动分配配色并生成对应图例。日后新增第四条重复序列记录时，它会自动继承重复序列配色；修改调色板也会同步更新所有同类元素。\n"
     },
     "7": {
-      "source_sha256": "918721d2e6fd3dc5f98179c1a6742727865b40e933d8566077914f9215a0ebb2",
+      "source_sha256": "f181338fcd5b1a828ee022a395a4adb456635429e8bc22e82e59bfa3bd395904",
       "status": "reviewed",
-      "translation": "假设又在 R 的另一个位置发现一个重复区。有了类别映射，这段新区间会自动采用已有的重复区颜色。改动调色表，两处重复区跟着一起换色；只改单行的一个端点，则只会改变那一个特征的跨度。这样就能判断，想要的改动该写在数据、映射还是标度里。\n"
+      "translation": "## 每项改动由哪个组件负责 {#roles}\n"
     },
     "8": {
-      "source_sha256": "80edb445ca92400c09cd6b2d2dd057284de1b5e1c269d08859b3d5e1fd8e9c42",
+      "source_sha256": "61ce4bdf30cc023b2d9ddea05913795298457b806806a7c331a4374740b7e21a",
       "status": "reviewed",
-      "translation": "## 按职责选择调整入口 {#roles}\n"
+      "translation": "| 你想调整的内容 | 对应组件 | 快速核查方式 |\n"
     },
     "9": {
-      "source_sha256": "d56412f1771f548eb0948d8af9c3e125852de61bb3d7d690fd3256c18a5707d5",
-      "status": "reviewed",
-      "translation": "| 想改什么 | 组件 | 输出中的核对方式 |\n"
-    },
-    "10": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "11": {
-      "source_sha256": "0ae21b166b1509794eade16c238b4e7c29263a3ead58803b1394ae7744f773cd",
+    "10": {
+      "source_sha256": "13a92ad02f5aeeffb7b009153de2976b9ae99c08293a8ef324d80009d51581c2",
       "status": "reviewed",
-      "translation": "| 计算窗口内被覆盖的不同碱基数 | Stat | 为柱设置样式之前先核对计数和分母。 |\n"
+      "translation": "| 统计窗口覆盖度或聚合密集连接 | `stat_*()` | 上色前先核查计算计数 |\n"
+    },
+    "11": {
+      "source_sha256": "4236a133fe82135a77664026639693ab75a371c8dbbb2045e7794e8ad396c832",
+      "status": "reviewed",
+      "translation": "| 排开重叠特征或锚定文字标签 | `position_*()` 与 `label_*()` | 确认来源坐标保持不变 |\n"
     },
     "12": {
-      "source_sha256": "8846b1a01e21038a79c65396eea790e56dc5f580a9ab4d909e7b3ddce0ff755b",
+      "source_sha256": "73efda22b384fd057e260020bda3d6394f1ddb8bb6951140e24780a3121b9584",
       "status": "reviewed",
-      "translation": "| 分开相邻特征或放置绑定标签 | Position 和标签布局 | 对照源锚点、排布后的特征和文字。 |\n"
+      "translation": "| 排序、翻转、分组或切换坐标系 | `layout_*()` 与 `coord_*()` | 在两种视图中核对同一端点 |\n"
     },
     "13": {
-      "source_sha256": "07543793405bc1d0b389c73abb982667c6b7babb481f82c128cd1e9437d03d8d",
+      "source_sha256": "005827f9e18eca473a5904adbf94f2c89d3ff954a56f2d0dd4830bb476d2905e",
       "status": "reviewed",
-      "translation": "| 排列序列行或把序列画成弧 | 序列布局和 Coord | 共用同一套观测，在两个视图中追踪同样的端点。 |\n"
+      "translation": "| 调整调色板、坐标轴或字体版式 | `scale_*()`、`guide_*()`、`theme_*()` | 对照图例键与映射字段 |\n"
     },
     "14": {
-      "source_sha256": "632e8a42dc8a94553dce6e96784b4165c58b5d1567e7d4fa74c16b26b63b5060",
+      "source_sha256": "eb0050e76c229a0b331768d73625e895cfc9de90eded001d96b4e41ff6ccd3c5",
       "status": "reviewed",
-      "translation": "| 改变数值的表达或图的外观 | 标度、guide 和主题 | 核对数值如何映射到颜色，图例怎样解释它们，以及文字怎样排版。 |\n"
-    },
-    "15": {
-      "source_sha256": "bbec8c50ad50a8d87f1309c3217a04609cf49dc815e6ccdc91570123573b6dbf",
-      "status": "reviewed",
-      "translation": "普通视觉标度在参与同一视觉属性映射的图层间训练；`scale_for()` 可选择特定图层或轨带。图层参与、组合键和色条见[图例与图例键](legends.md)。输入格式和准确默认值可查[API 参考](reference.md)。如需查看统计或位置调整后的数据，可[检查图层输出阶段](diagnostics.md)。\n"
+      "translation": "默认情况下，同一视觉属性的标度在所有参与图层间共享训练；需要按图层或轨带独立标定时，请使用 `scale_for()`。延伸阅读：[图例与图例键](legends.md)、[标度作用域](scale-scope.md)与[来源、诊断与性能](diagnostics.md)。\n"
     }
   }
 }

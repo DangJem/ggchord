@@ -1,25 +1,25 @@
 {
-  "source_sha256": "12076ae949a229707d3518d1826179d04cd3896283189b19974478ab1e9a91f1",
+  "source_sha256": "23b5468c7030635ad8356701d301491a6768eaa79e71849beca325ca5ba5cdf7",
   "blocks": {
     "0": {
-      "source_sha256": "278b793ad4379bc3c0f41d98e553bf066ed5aa93aec3b3ee784c35a58918e9ea",
+      "source_sha256": "82d1a3ef1fb9cb7f6efc0da834b63c08f458f9012655fd2ea78ff49987425b1a",
       "status": "reviewed",
-      "translation": "特征排布与标签绑定在弦图、共线性图、辐条图、桑基图和环形图中的工作方式完全一致。当注释彼此拥挤时，需要分开处理两个决定：特征图形应当放在哪条通道，才能看清各自的跨度；以及图上哪些特征真正需要显示标签。下文以环形骨架为例演示这两步，同一套 `position_*()` 与 `label_*()` 规则可直接迁移到其他所有序列路径坐标系。\n"
+      "translation": "特征排布与标签绑定在弦图、共线性图、辐条图、桑基图与圆图中遵循同一套机制。遇到密集注释时，请始终把两个决定分开处理：一是用毫米间距排开特征**实体**避免重叠，二是决定只为哪些实体绑定**文字标签**。\n"
     },
     "1": {
-      "source_sha256": "ec044966adca0e0f770d9dfa25cdf722be5f92f65661131d833a247ec115444d",
+      "source_sha256": "71f261d69260f5488e9d4fe092eedd54f1eb10730dcc7a217dd8c275d71eacde",
       "status": "reviewed",
-      "translation": "## 决定特征图形的通道 {#placement}\n"
+      "translation": "## 分开重叠的特征实体 {#placement}\n"
     },
     "2": {
-      "source_sha256": "a44ab0f5fd3e99af6d1a18d76313f9cf9d6ca0b1c9a6422e13498fb78ac84f9d",
+      "source_sha256": "ce5f9a118caaf077049871f0978205304fb70de7ec150afa8e633a539423d85f",
       "status": "reviewed",
-      "translation": "找到 32–40 bp 的重叠区间。基因层的位置调整以毫米为单位分开这两条箭头，同时保持来源坐标不变。ggchord 为不同排布任务提供了一组 `position_*()` 辅助函数：\n"
+      "translation": "在两个基因重叠的区段（下例中的 32–40 bp），`position_*()` 助手在毫米空间将它们分入不同车道，而绝不改动任何来源坐标：\n"
     },
     "3": {
-      "source_sha256": "1b01a4e31678a26f7c0713e19e969852ce443ec64496d201cb39b654d7c5319a",
+      "source_sha256": "04a9e4dbb57204762b47db728b4e18f46136c13745f1a68c8b918f7d305f9f81",
       "status": "reviewed",
-      "translation": "| 位置调整函数 | 用途 |\n"
+      "translation": "| 位置调整助手 | 作用 |\n"
     },
     "4": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
@@ -27,89 +27,84 @@
       "translation": "| --- | --- |\n"
     },
     "5": {
-      "source_sha256": "16cf27d796a10d43838b9ed7d810768d0b1016d249555af94d2df6a9769d932c",
+      "source_sha256": "fa60ecc24ecf0f988d6b6eeede828fcd4891ea039749f6559b241be37f308cc9",
       "status": "reviewed",
-      "translation": "| `position_offset()` / `position_follow()` | 按毫米设置固定或数据驱动的有符号偏移，或跟随另一个具名图层 |\n"
+      "translation": "| `position_offset()` / `position_follow()` | 按带符号毫米固定偏移，或紧跟另一命名图层的解算位置 |\n"
     },
     "6": {
-      "source_sha256": "ccd22ebcb20fd2b30cc68feadbefad6b23dd0f38bc131b5f3385cf373c0d3a8b",
+      "source_sha256": "f6954d4140118dd2bc38dc9672675b6071fdeb5f5ac2d7687f1c055ad1a86082",
       "status": "reviewed",
-      "translation": "| `position_lanes()` / `position_lanes_group()` / `position_lanes_manual()` | 将重叠区间自动、按组或按显式通道编号排入互不重叠的通道 |\n"
+      "translation": "| `position_lanes()` / `position_lanes_group()` / `position_lanes_manual()` | 自动分道避让、按分组分区块分道，或严格遵从指定车道号 |\n"
     },
     "7": {
-      "source_sha256": "32ea971392f920cdf78b00a745c188810dd61145846cf3e320ce81052eb924d5",
+      "source_sha256": "565a2df3375e6f9f5708853e4b630b056066bd908014fc58aa1e4ba10cfa9ea8",
       "status": "reviewed",
-      "translation": "| `position_lanes_strand()` / `position_lanes_transcript()` / `position_lanes_frame()` | 按生物链向、转录本标识或读码框分隔特征 |\n"
+      "translation": "| `position_lanes_strand()` / `position_lanes_transcript()` / `position_lanes_frame()` | 按生物学链向、转录本编号或六阅读框分道 |\n"
     },
     "8": {
-      "source_sha256": "405e4bcd0253d3eb30ad62ee1c7917485126c480f285babcec84dfc6cb135279",
+      "source_sha256": "fdee624571e960c2d6a0fb928f992c50cb414a30ca023a6174b2eb552a48f7c0",
       "status": "reviewed",
-      "translation": "| `position_spread()` / `position_offset_ends()` | 沿路径疏散重叠的位点或切口记号，或偏移起止端点锚点 |\n"
+      "translation": "| `position_spread()` / `position_offset_ends()` | 沿骨架散开拥挤点位，或让连带两端退离骨架 |\n"
     },
     "10": {
-      "source_sha256": "97424b72fd9272c99b2781b8832c782eaf7f230196f6df3c3dfce84b721ace3b",
+      "source_sha256": "a49958da264c5ac48ed3f204ee4af12ef4bb546dc85baaa35b4132b06cb53f15",
       "status": "reviewed",
-      "translation": "## 对比阅读框、转录本、分组、手工与跟随式定位 {#lane-gallery}\n"
+      "translation": "## 对照阅读框、转录本、分组、手动与跟随车道 {#lane-gallery}\n"
     },
     "11": {
-      "source_sha256": "3b4bb0211b1dbdd2e866409dc48be0847e9960694a0ce19b2f0412f5a1618c4a",
+      "source_sha256": "0c88d8eebebaaf395f6f8b5510e4f55939b1f91bf09a2e8dd0c87ca3d74ac75e",
       "status": "reviewed",
-      "translation": "下方四行对照图在四条相同的 1,200 bp 骨架上并排展示了五类专用 `position_*()` 辅助函数：\n"
+      "translation": "四条 1,200 bp 平行骨架并列展示了六种专用位置助手：\n"
     },
     "12": {
-      "source_sha256": "a3ca076853f41cdd4c639b8d0e80a6f6c91c11cd1090d76a65272e441b13b890",
+      "source_sha256": "aaffd1d58283b510fadf6bb357ab0cf43872440f1a578baae26d6639244a894f",
       "status": "reviewed",
-      "translation": "- **`position_lanes_frame()`** 将六个阅读框（`+1..+3` 与 `-1..-3`）的编码区间稳妥排布到固定阅读框泳道上。\n"
+      "translation": "- **`position_lanes_frame()`** 将六个阅读框（`+1..+3`、`-1..-3`）固定映射到独立轨道；\n"
     },
     "13": {
-      "source_sha256": "88e612707a48ad218320464b9b1c7eb951ecbd59ebb68671ae1912db210ba7f8",
+      "source_sha256": "5be247b4a9bb47d5c22c96c30458601a3ece0e09c32796f5e8d934d287aa8bb3",
       "status": "reviewed",
-      "translation": "- **`position_lanes_transcript()`** 将共享同一 `position_unit`（`transcript_id`）的全部外显子保持在同一水平转录本行中。\n"
+      "translation": "- **`position_lanes_transcript()`** 让共享 `position_unit`（`transcript_id`）的外显子齐平排在同一转录本行；\n"
     },
     "14": {
-      "source_sha256": "67962de78cf60a8d3b8f9d1df91f50d04a06abd0e266d3098e871451b6543540",
+      "source_sha256": "603d6f47661f4db3a2b20a6bac17d30f107979ad97614bcd2a6b491e14989c54",
       "status": "reviewed",
-      "translation": "- **`position_lanes_group()`** 按有序分组（如 `Core` 与 `Accessory`）将重叠特征拆分为独立道组。\n"
+      "translation": "- **`position_lanes_group()`** 按有序分组（`Core` 与 `Accessory`）划分车道区块；\n"
     },
     "15": {
-      "source_sha256": "00e8621695ac3b46d59838e1d5403e5134e7db1ccf3979da5149e7024ae6cb6e",
+      "source_sha256": "52d2c853e2c1107e4a9922eb9c76e91800ff5f97b92655c8ee5a0f6fb3cdd28b",
       "status": "reviewed",
-      "translation": "- **`position_lanes_manual()`** 严格遵照显式数值 `position_lane`，**`position_follow()`** 将二级结构域标记锁定在指定特征层的最终解析位置上，而 **`position_spread()`** 在不改变来源坐标的前提下将密集点位优雅散开。\n"
+      "translation": "- **`position_lanes_manual()`** 遵守显式 `position_lane`，**`position_follow()`** 让结构域高亮自动贴附到指定特征层，**`position_spread()`** 则在不改 `pos` 的前提下散开密集位点。\n"
     },
     "17": {
-      "source_sha256": "7398f4f2d722103444e273d666283023a9ceb1c33deff7b44e79b19b996a0ee3",
+      "source_sha256": "6a66a8a2b2ff355147758490493095fda164e41c4aeaf5974a0d4eb51c70ceb2",
       "status": "reviewed",
-      "translation": "## 将两个标签绑定到已排好的特征 {#anchors}\n"
+      "translation": "## 只为部分特征绑定文字标签 {#anchors}\n"
     },
     "18": {
-      "source_sha256": "fb1873bce514efd17bfb621934f2b464b5b2e07ece45d93e640b4e597a4a89b4",
+      "source_sha256": "9e733efcc7d3d4c70f54f1eb727513c579305269accefbf2df38030ff1378c2f",
       "status": "reviewed",
-      "translation": "给每个区间一个 `feature_id`，并为特征层命名。标签层只取第 1 和第 3 行，再用 `layer` 指向该特征层。中间的区间仍参与排布，只有两端的区间显示名称。\n"
+      "translation": "为每条特征赋予唯一 `feature_id` 并命名特征层（`id = ...`）。仅将子集行传给 `geom_feature_label(..., layer = ...)`，即可隐藏拥挤文字而不删去骨架上的任何特征实体。\n"
     },
     "19": {
-      "source_sha256": "b3cfbd41ca78ac77ac77ba37c10e40b8d859feeb43f3b3a356892f98b1ab6125",
+      "source_sha256": "e3e6d11700347e962725faefd088892c1d03184527b166f9424869f3df8c0a15",
       "status": "reviewed",
-      "translation": "先选出需要标名字的两个区间。文字层只接收下方打印的两个标识；绘制特征的层仍然接收完整的三行。\n"
+      "translation": "先挑出需要标注的两条特征编号；完整的三行表仍完整传给特征图层。\n"
     },
     "21": {
-      "source_sha256": "5233b06926221337cb5059ad4ecc9025a46786012910ef04b3776f0a8f5d684b",
+      "source_sha256": "fe0c4c65756c86996e7106e054b30915d61c20228b306b2e4f4c7b6f5498fd11",
       "status": "reviewed",
-      "translation": "现在绘制这两个图层。检查中间特征：名称没有画出，代表区间的形状仍然保留。\n"
+      "translation": "现在同时绘制两层——中间未标注的特征实体依然完好保留在原区间。\n"
     },
     "23": {
-      "source_sha256": "de2e3e72bbc316122167dfb1dc60bbf8189fbbf7937e95eca9002a14329baa4a",
+      "source_sha256": "5968bd03a1001777871a60cb367f751095de76a36c7d6189b6abb54d29ca1d12",
       "status": "reviewed",
-      "translation": "看看中间那块没有文字的形状：它依然占据原来的区间。如果在画特征的时候就删掉这一行，读图的人便看不到这条观测。形状层用全表、文字层只用需要标注的行，就能减少名字，同时保留所观察到的全部特征。\n"
+      "translation": "## 控制标签布局与引线 {#placement-policy}\n"
     },
     "24": {
-      "source_sha256": "e1cd58819c77bb84462fce96350f9ee4b7303c5d17a5d350b6e5d5b553b3f75b",
+      "source_sha256": "f97114721917bed8405692365969a4cc742a21a5c11e1613b35f19f375d517a9",
       "status": "reviewed",
-      "translation": "## 选择文字可放置的区域 {#placement-policy}\n"
-    },
-    "25": {
-      "source_sha256": "cf2b42850ae7ec37d7e193b479ce75009554b8e0859599e771b53322bd4e2040",
-      "status": "reviewed",
-      "translation": "位置已知时，可用 `label_fixed()` 以毫米指定偏移。本例用 `label_repel()` 将两个名称排在圈外的文字列内。沿引线可找到各自的特征。标签层的 `leader` 和线型参数控制引线的显示。质粒级密集排布调优见[密集环形图](circular-density.md)，自定义轮廓见[特征几何](feature-shapes.md)，定量环带与面板轨带见[定量轨道](tracks.md)。\n"
+      "translation": "使用 `label_fixed()` 指定精确毫米偏移，或用 `label_repel()` 将密集标签排入无重叠外围列并以 `leader = \"elbow\"` / `\"straight\"` 引线相连。高密质粒调优见[阅读密集质粒图谱](circular-density.md)，自定义轮廓见[特征形状](feature-shapes.md)。\n"
     }
   }
 }

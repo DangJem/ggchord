@@ -1,26 +1,26 @@
-当弦图比较大型基因组或数百条 BLAST 匹配时，逐条绘制的连接带很快会叠成难以辨读的线团。本课介绍 `coord_chord()` 中面向真实高密数据的四类核心工具：自动降交叉排布（`suggest_sequence_layout()`）、区间连线聚合（`stat_link_bundle()`）、连线密度热区（`stat_link_density()`），以及分组扇区与断轴记号（`seq_groups()`、`geom_seq_group_label()`、`geom_seq_break()` 与 `position_offset_ends()`）。
+当 BLAST 比对结果多达数十甚至数百条时，逐条绘制连带很快会把弦图中心塞成一团乱麻。`coord_chord()` 配合四组工具即可在不改动原始记录的前提下恢复清晰结构：自动减交叉排布（`suggest_sequence_layout()`）、连带聚合（`stat_link_bundle()`）、密度着色（`stat_link_density()`）与分支分组（`seq_groups()`）。
 
-## 降低交叉并汇总密集匹配 {#bundling}
+## 自动减交叉并汇总高密匹配 {#bundling}
 
-在调整配色之前，先检查序列顺序与显示方向是否引入了本可避免的交叉。`suggest_sequence_layout()` 会分析参考表与连接表，直接返回推荐的 `order` 排序向量与 `orientation` 显示方向向量（`1` 或 `-1`），可直接传入 `layout_sequences()`。
+先用 `suggest_sequence_layout()` 分析序列与连接表，得到推荐的 `order` 与 `orientation`（`1` / `-1`）向量并直接传给 `layout_sequences()`，即可消除大量可避免的交叉。
 
-随后，当数百条短匹配聚集在同一条共线性走廊时，可将原始 `geom_link_ribbon()` 替换为两类统计连接层：
+随后直接对原始连接表叠加两层统计几何：
 
-- **`stat_link_bundle()`** 将相邻连接按分箱聚合为走廊带（由 `bins` 与 `min_bundle` 控制），并暴露 `after_stat(n_members)` 等统计变量供填充色或透明度映射。
-- **`stat_link_density()`** 评估每对序列上的分箱连接密度（`normalization = "none"` 或 `"pair_max"`），并暴露 `after_stat(density)` 以立刻凸显同源热点区。
+- **`stat_link_bundle()`** 将相邻共线匹配按箱（`bins`、`min_bundle`）聚合为摘要通道，并暴露计算变量 `after_stat(n_members)` 用于着色。
+- **`stat_link_density()`** 计算分箱匹配密度（`normalization = "none"` 或 `"pair_max"`），通过 `after_stat(density)` 突出高密同源热点。
 
 {{example:chord-bundle-density}}
 
-## 用分组留白、括号标题与断轴标记区分进化支 {#groups-and-breaks}
+## 用分组间隙、括号与断口区分分支 {#groups-and-breaks}
 
-具有亲缘关系的序列往往分属不同进化支、物种或质粒家族。向 `layout_sequences()` 传入 `group_by = seq_groups(by = ..., order = ...)` 可将圆周划分为逻辑分组，再由 `coord_chord(group_gap = ...)` 在组间插入更大角度留白，而不撑大组内间距。
+若序列分属不同分支、物种或质粒家族，向 `layout_sequences()` 传入 `group_by = seq_groups(by = ..., order = ...)`，并用 `coord_chord(group_gap = ...)` 拉开组间角度。
 
-三类配套图层进一步提升分组弦图的出版质感：
+三个轻量图层能进一步打磨分组弦图：
 
-- **`geom_seq_group_label()`** 在每组圆弧外侧或内侧添加支系或家族标题（可开启 `bracket = TRUE` 绘制括号）。
-- **`position_offset_ends(offset, offset2)`** 将连带两端沿径向微偏离骨架，防止色带遮盖纤细的骨架或基因轨。
-- **`geom_seq_break()`** 在不改变原始坐标的前提下，用 `"slash"` 或 `"zigzag"` 记号标明骨架上的非连续位点或拼接断点。
+- **`geom_seq_group_label(bracket = TRUE)`** 在各组外侧（或内侧）绘制分组标题与弧形括号。
+- **`position_offset_ends(offset, offset2)`** 让连带两端径向退离骨架，避免吞没细骨干线。
+- **`geom_seq_break()`** 用斜线（`shape = "slash"`）或锯齿（`"zigzag"`）标注剪接点或省略位点，同时保持来源坐标精确不变。
 
 {{example:chord-groups-breaks}}
 
-> **数据与操作延伸阅读：** 序列排序、窗口裁剪与多实例排布见[序列布局、窗口与分组](multi-sequence-layout.md)，连线聚合辅助函数见[证据操作与归并](evidence-operations.md)，多图例作用域见[轨带与视觉标度作用域](scale-scope.md)。
+> **数据与操作延伸阅读**：[序列布局、窗口与分组](multi-sequence-layout.md)、[证据运算](evidence-operations.md)、[标度作用域](scale-scope.md)。

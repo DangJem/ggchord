@@ -1,21 +1,21 @@
-`ggchord` never silently runs motif searches, primer matching, restriction digests, or protein translation behind your back during plotting. Instead, it provides an explicit, inspectable suite of preparation functions so every biological coordinate, enzyme cut boundary, and sequence statistic can be audited before it reaches a layer.
+Drawing a plot in `ggchord` never silently searches motifs, anneals primers, digests sequences, or translates proteins behind your back. Instead, explicit preparation helpers return ordinary, inspectable data frames that you can audit before passing them into plotting layers.
 
 ## Primers, restriction sites, common features and sequence statistics {#search-and-stats}
 
-Six core helpers turn raw DNA or protein sequence tables directly into standard `ggchord` data frames:
+Six preparation helpers turn raw DNA or protein sequences into canonical `ggchord` tables:
 
-- **`primer_catalog()`** and **`find_primer_bindings()`** match standard sequencing primers (or your own primer table) onto linear or circular molecules (`circular = TRUE`), recording annealed bases, mismatches, and uniqueness.
-- **`find_restriction_sites()`** and **`filter_restriction_sites()`** scan REBASE enzyme recognition motifs (recording exact interbase `cut_top` / `cut_bottom` boundaries and overhang types) and filter to single cutters, 6-bp cutters, or commercial enzymes.
-- **`find_common_features()`** detects standard plasmid elements (`ori`, `AmpR`, promoters, terminators) against the bundled curated plasmid feature database.
-- **`sequence_statistics()`** computes exact length, GC%, and AT% across sequence tables, while **`build_ggchord_cds()`** + **`translate_ggchord_cds()`** assemble coding models and translate them using an explicit NCBI genetic code (for example `genetic_code = 11L` for bacterial/plasmid coding sequences).
-- **`alignment_frequencies()`** and **`alignment_differences()`** summarize column-by-column residue counts and substitutions relative to a chosen reference row on any aligned sequence object.
+- **`primer_catalog()`** and **`find_primer_bindings()`** anneal standard sequencing primers (or custom primer tables) onto linear or circular molecules (`circular = TRUE`), recording exact spans, mismatches, and uniqueness.
+- **`find_restriction_sites()`** and **`filter_restriction_sites()`** scan REBASE recognition motifs with exact interbase `cut_top` / `cut_bottom` boundaries and filter to single cutters or selected enzymes.
+- **`find_common_features()`** annotates standard plasmid cassettes (`ori`, `AmpR`, promoters, terminators) against the bundled database.
+- **`sequence_statistics()`** computes length, GC%, and AT%; **`build_ggchord_cds()`** + **`translate_ggchord_cds()`** assemble and translate coding models under an explicit NCBI genetic code (e.g., `genetic_code = 11L`).
+- **`alignment_frequencies()`** and **`alignment_differences()`** tabulate per-column residue counts and substitutions relative to a reference row.
 
 {{example:biology-search-stats}}
 
 ## Pipe search results straight into a circular plasmid map {#plasmid-scan}
 
-Because every search helper returns canonical `seq_id`, `start`/`end` (or `pos`), `strand`, and unique identifier columns (`primer_id`, `site_id`), you can feed their outputs directly into **`geom_primer()` / `geom_primer_label()`**, **`geom_site()` / `geom_site_label()`**, and **`geom_cuts()` / `geom_cuts_label()`** under **`layout_annotations(preset = "circular_inside")`** — keeping shapes and text labels independently bound and collision-checked.
+Because search outputs already use canonical `seq_id`, `start`/`end` (or `pos`), `strand`, and unique IDs (`primer_id`, `site_id`), they connect directly to `geom_primer()` / `geom_primer_label()` and `geom_site()` / `geom_site_label()` under `layout_annotations(preset = "circular_inside")`.
 
 {{example:biology-plasmid-scan}}
 
-> **Related guides:** Apply these annotations in [Circular maps and plasmid primers](circular-cuts.md), explore the 13-plasmid catalogue in [Plasmid map catalogue](plasmid-catalog.md), and inspect protein alignments in [Protein alignments, reference diffs and domains](grid-proteins.md).
+> **Related guides:** [Primer sites and restriction cuts](circular-cuts.md), [Plasmid map catalogue](plasmid-catalog.md), and [Protein alignments and reference diffs](grid-proteins.md).

@@ -1,20 +1,20 @@
-In the introductory lesson you saw how `coord_spokes()` projects every reference as a straight ruler radiating from a central hub. To turn a spokes diagram into a publication-ready multi-genome figure, you need control over hub clearance, spoke curvature, clade grouping, and quantitative tracks running along each spoke.
+Beyond the basic star layout, `coord_spokes()` provides fine control over hub size, gentle spoke bending, clade sector spacing, and quantitative tracks running directly along each radiating axis.
 
 ## Hub clearance, spoke curvature and grouped sectors {#geometry}
 
-Four parameters in `coord_spokes()` govern the global star geometry:
+Four parameters shape the spoke frame:
 
-- **`inner_radius`** opens a clean central hub (for example `0.25`–`0.35`) so the start of every sequence never crowds into one point.
-- **`start_angle`** rotates the entire star to align your focal sequence with a natural compass direction.
-- **`curvature`** gently bends each straight spoke into a sweeping arc when you want softer visual flow between neighboring arms.
-- **`group_gap`** works with `layout_sequences(group_by = seq_groups(...))` to separate sequence clades into distinct angular sectors.
+- **`inner_radius`** opens central space (typically `0.20`–`0.35`) so sequence origins stay separated.
+- **`start_angle`** rotates the star to place a focal sequence at a chosen compass bearing.
+- **`curvature`** bends straight spokes gently along an arc.
+- **`group_gap`** pairs with `layout_sequences(group_by = seq_groups(...))` to separate sequence clades into distinct angular wedges.
 
-When homologous ribbons connect non-adjacent spokes across the hub, combine `curvature` with `avoid = "smooth"` on `geom_link_ribbon()` so ribbons route smoothly around intervening axes rather than collapsing into a dark central knot.
+Pair `geom_link_ribbon(avoid = "smooth")` whenever ribbons need to clear intervening spokes cleanly.
 
 ## Attach quantitative tracks to radiating spokes {#tracks}
 
-Because `coord_spokes()` projects the exact same local `(along, across)` coordinate grammar as `coord_collinear()`, any quantitative track defined with `layout_track(..., side = "positive")` or `side = "negative"` attaches seamlessly alongside every spoke. In the example below, four bacteriophage genomes are grouped into two clades with `group_gap = 26`, each spoke carries a 1,500 bp sliding-window GC% area track (`geom_track_area()`), and sequence labels anchor cleanly beyond each spoke tip.
+Because `coord_spokes()` uses the same `(along, across)` track frame as `coord_collinear()`, any track declared with `layout_track()` attaches alongside each spoke. Below, four grouped sequences carry an outer GC% area track (`geom_track_area()`) with its own scoped Y axis (`scale_for(..., tracks = "gc")`).
 
 {{example:spokes-geometry-tracks}}
 
-> **Data and operations deep dive:** Learn all ten quantitative track geometries in [Quantitative tracks](tracks.md), sequence grouping rules in [Sequence layout, windows and groups](multi-sequence-layout.md), and independent track Y-axis scoping in [Scale scope](scale-scope.md).
+> **Related topics in Data and operations:** [Quantitative tracks](tracks.md), [Sequence layout, windows and groups](multi-sequence-layout.md), and [Scale scope](scale-scope.md).

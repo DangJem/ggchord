@@ -1,20 +1,20 @@
-在入门课中你已经看到 `coord_spokes()` 如何把每条参考序列投影为从中心枢纽向外放射的直尺。若要将辐条图打磨成可发表的多基因组主图，还需掌握中心留空、辐条微弯、支系扇区分组以及沿辐条挂载定量轨带的方法。
+在基础放射星图之上，`coord_spokes()` 提供了中心孔径、辐条弧度、分支扇区间隔，以及沿各辐条外挂定量轨带的精细控制。
 
-## 中心留空、辐条弯曲与扇区分组 {#geometry}
+## 中心留白、辐条弯曲与分组扇区 {#geometry}
 
-`coord_spokes()` 中的四个核心参数主导整体星状几何形态：
+四个核心参数决定辐条图的整体几何：
 
-- **`inner_radius`** 在圆心留出洁净枢纽空腔（如 `0.25`–`0.35`），避免所有序列起点挤成一点。
-- **`start_angle`** 旋转整幅星图，让核心参考对齐最自然的阅读方位。
-- **`curvature`** 将笔直辐条轻柔弯曲为流畅弧线，缓和相邻辐条间的连接过渡。
-- **`group_gap`** 与 `layout_sequences(group_by = seq_groups(...))` 协同工作，将不同进化支分隔为清晰的扇区组。
+- **`inner_radius`** 在中心留出开阔空间（常用 `0.20`–`0.35`），避免各序列起点挤作一团。
+- **`start_angle`** 整体旋转星图，将核心序列摆到最易读的方位角。
+- **`curvature`** 让直线辐条呈现柔和弧线。
+- **`group_gap`** 配合 `layout_sequences(group_by = seq_groups(...))` 将不同分支拉开成清晰扇区。
 
-当同源连带跨过中心枢纽连接非邻接辐条时，在 `geom_link_ribbon()` 上组合使用 `curvature` 与 `avoid = "smooth"`，即可让连带平顺绕行而非在圆心缠结。
+需要跨越中间辐条连接时，搭配 `geom_link_ribbon(avoid = "smooth")` 即可平滑绕行。
 
-## 为放射辐条挂载定量轨带 {#tracks}
+## 沿放射辐条挂载定量轨带 {#tracks}
 
-由于 `coord_spokes()` 投影的是与 `coord_collinear()` 完全一致的局部 `(along, across)` 语法，任何通过 `layout_track(..., side = "positive")` 或 `side = "negative"` 定义的定量轨带都能无缝贴附到每条辐条两侧。下例将四条噬菌体基因组分为两个支系（`group_gap = 26`），沿每条辐条铺设 1,500 bp 滑窗 GC% 面积轨带（`geom_track_area()`），并将序列名锚定在辐条末端之外。
+`coord_spokes()` 与 `coord_collinear()` 共享同一套 `(along, across)` 局部轨带坐标，任何由 `layout_track()` 声明的轨带都能直接贴附在每条辐条旁。下例在四条分组辐条外侧挂入 GC% 面积轨带（`geom_track_area()`），并用 `scale_for(..., tracks = "gc")` 独立限定纵轴刻度。
 
 {{example:spokes-geometry-tracks}}
 
-> **数据与操作延伸阅读：** 掌握全部十类定量轨带几何见[定量数据轨](tracks.md)，序列分组规则见[序列布局、窗口与分组](multi-sequence-layout.md)，轨带独立 Y 轴标度见[轨带与视觉标度作用域](scale-scope.md)。
+> **数据与操作延伸阅读**：[定量轨带](tracks.md)、[序列布局、窗口与分组](multi-sequence-layout.md)、[标度作用域](scale-scope.md)。

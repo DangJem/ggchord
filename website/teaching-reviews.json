@@ -2974,7 +2974,7 @@
     "page": "radial-synteny",
     "anchor": "draw",
     "reason": "Runnable source-backed example, endpoint/source semantics and explicit support matrix; no all-parameter guarantee",
-    "modes": "Radial synteny",
+    "modes": "Spokes",
     "parameters": [],
     "purpose": {
       "zh": "将线性序列投影到径向辐条",

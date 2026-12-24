@@ -45,9 +45,7 @@
       "geom_link_ribbon"
     ],
     "recipe_ids": [],
-    "figure_ids": [
-      "guide-four-views"
-    ]
+    "figure_ids": []
   },
   {
     "slug": "design-philosophy",
@@ -3619,7 +3617,7 @@
   {
     "slug": "view-expansion",
     "title": {
-      "en": "HSP Dotplots and radial synteny"
+      "en": "HSP dotplots and spokes"
     },
     "group": "plots",
     "id": "view-expansion",

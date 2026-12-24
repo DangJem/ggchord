@@ -1,35 +1,35 @@
 {
-  "source_sha256": "6282d07795220fb7c24b3b84f5ef13ac400047ee11eb4d8321893fec6c7da344",
+  "source_sha256": "70d541b7949029c9ffa874b8dfbcd70484c50cfb8863e8df31f48a2d345e1eeb",
   "blocks": {
     "0": {
-      "source_sha256": "1f1178c33c963a07cfde3f315a3ecdf1cbda588207e6edf9c1ffbde6f9d2585f",
+      "source_sha256": "6571ec157e01a8c4fc2adf4f273cf903ed31197a7dd07832c08f5ad37c3e17d1",
       "status": "reviewed",
-      "translation": "当科学问题细化到逐个字符——逐行对照核苷酸或氨基酸残基时，切换到 `coord_grid()`。每一行展示一条序列，每一列承载一个离散字符位置，使空位、替换、一致序列投票与序列标识始终保持严格对齐。\n"
+      "translation": "当分析尺度深入到单个核苷酸或氨基酸时，切换到 `coord_grid()`。每一行代表一条序列、每一列对应一个离散比对位置，让缺口、碱基替换、一致序列与序列标识严格垂直对齐。\n"
     },
     "1": {
       "source_sha256": "5c9c7f4992818876ac79ed31cfab370ff5611078228a2cf6d494de05204b2f3e",
       "status": "reviewed",
-      "translation": "## 普通字符网格与多序列比对的区别 {#ordinary}\n"
+      "translation": "## 普通序列网格与多序列比对 {#ordinary}\n"
     },
     "2": {
-      "source_sha256": "4213d5a53dd09d1cd3a827bb070c00b536e7c18a54b1c0f9e71b3309e532999a",
+      "source_sha256": "f053cbbdb24f476d95952eb723c6ce7268430829cfc3ba36e59efc364015b0da",
       "status": "reviewed",
-      "translation": "`ggchord` 严格区分两种本质不同的字符表：\n"
+      "translation": "`ggchord` 严格区分两类字符表格：\n"
     },
     "3": {
-      "source_sha256": "10b0d78e6dfb3deba15fed4e2109e81ac95cdd923e0c33116d1331721ca98549",
+      "source_sha256": "fc974da8d3584425e77355a4ccf7d7c682856d5350b8be3027b63d337361d1ba",
       "status": "reviewed",
-      "translation": "- **普通序列网格**（`as_ggchord_grid()`）：长度不等的序列各自从局部第 1 列起步，绝不虚构同源关系或填充缺失格。\n"
+      "translation": "- **普通序列网格**（`as_ggchord_grid()`）：未比对序列各自从局部第 1 位起步，不虚构缺口，也不暗含列间同源性。\n"
     },
     "4": {
-      "source_sha256": "c160b576abc3993f32e96f7c5f912c3c35cc2145c016eaabc566c0fc1e2c08f3",
+      "source_sha256": "8ceac09dc931412f6c31f47add7ff65602ab46bb7dc426ef90c25da39cd4d180",
       "status": "reviewed",
-      "translation": "- **多序列比对**（`as_ggchord_alignment()` 或 `read_aligned_fasta()`）：每个单元格同时记录显式 `alignment_id`、比对列号 `column`，以及真实的一基来源位置 `pos`——若该格为空位（`-`），则为 `NA`。\n"
+      "translation": "- **多序列比对**（`as_ggchord_alignment()` 或 `read_aligned_fasta()`）：每个单元格都记录 `alignment_id`、比对列号 `column`，以及真实的 1 基来源位置 `pos`——当该格为缺口（`-`）时，该位置明确为 `NA`。\n"
     },
     "5": {
-      "source_sha256": "4b14fee643381339fd5f1c1cc8aac8217cbc2dcdc6c6d8c5832fc9129db66cce",
+      "source_sha256": "40d3846bba8e0a7636e1e8af57d2a8aec206c92cb50b0d0fa3a949657e2e6571",
       "status": "reviewed",
-      "translation": "空位只占一个比对列，绝不占用来源序列位置。通过 `layout_grid()` 筛选可见行只会改变展示内容，不会静默篡改底层比对的分母。\n"
+      "translation": "缺口只占据比对列，绝不拥有来源坐标。用 `layout_grid()` 筛选展示行只改变显示集合，不会悄悄篡改底层比对坐标。\n"
     },
     "6": {
       "source_sha256": "eeaba69bd0f7bf44bb282e3693aafcd89ca3c67f5fd50d89b1df757b307b67b2",
@@ -37,44 +37,44 @@
       "translation": "## 比对矩阵、一致序列、序列标识与折行 {#alignment}\n"
     },
     "7": {
-      "source_sha256": "7ed6f31e302af366b0abdde192effcff3c70bf229d572ed9104049cb8f1972a5",
+      "source_sha256": "655f127da73617fc955828e83e3e2a7d973c0556b449fdb3cc0f873428139c25",
       "status": "reviewed",
-      "translation": "使用 `alignment_cells()` 将比对对象展开为标准单元表，在 `ggchord()` 中显式映射必需角色，再依次叠加 `geom_grid()`、`geom_consensus()` 和 `geom_logo()`。配合 `layout_grid(columns_per_line = ...)` 可将较宽的比对干净折成多块显示，同时在每一块的坐标轴上保留原始比对列号。\n"
+      "translation": "用 `alignment_cells()` 展开比对对象、在 `ggchord()` 中显式映射各结构列，然后叠加 `geom_grid()`、`geom_consensus()` 与 `geom_logo()`。`layout_grid(columns_per_line = ...)` 可将长比对优雅折行为多块，同时在每块坐标轴上保留原始列号。\n"
     },
     "9": {
-      "source_sha256": "48540e3ec107452e4b580069b111dfc469f46698c03c531e89cc1bfc7123b75f",
+      "source_sha256": "cb560535310c0d876e4c713ebdeffac8ca2241421ea4627a720beb911e9dff6d",
       "status": "reviewed",
-      "translation": "自下而上阅读各个视觉层：\n"
+      "translation": "自下而上依次解读：\n"
     },
     "10": {
-      "source_sha256": "7b46e70706510e6ab9f334e89e8eceb8b0ad5ee24d45540b62cc2e07da1fcbd9",
+      "source_sha256": "dc8eb31ca5f12334df8e27ef9bdfcd07fe936f6e47ab55fb0bd02f847c43ab13",
       "status": "reviewed",
-      "translation": "1. `geom_grid()` 绘制着色的核苷酸单元与观测字符；空位保持白色 `-` 格（`pos = NA`）。\n"
+      "translation": "1. **`geom_grid()`** 绘制着色字符格与清晰的白色缺口格（`-`）。\n"
     },
     "11": {
-      "source_sha256": "a3b889edc7de1e147d9bce45280080f35d4d962793cabbf36c5452bc740b1092",
+      "source_sha256": "62847b8c55639589816c67e8b55d42075ba66247b7674b73fdc9e6fcca7d0754",
       "status": "reviewed",
-      "translation": "2. `geom_consensus()` 汇总每一列中占多数的非空位残基（平票记为 `+`，全空位列记为 `-`）。\n"
+      "translation": "2. **`geom_consensus()`** 汇总每列占比最高的非缺口字符（平票显示 `+`，全缺口列显示 `-`）。\n"
     },
     "12": {
-      "source_sha256": "b627e83896a7ee3bf2ceb084c73cb83b7675726c841849b28d85a048c2804a4f",
+      "source_sha256": "e80b31d3a10957a5ba3549fba0f3f34e2f7ee1ea43cc8f189bad1013ea360401",
       "status": "reviewed",
-      "translation": "3. `geom_logo(method = \"bits\")` 按信息量堆叠字母高度（也支持 `method = \"probability\"` 或 `\"count\"`）。\n"
+      "translation": "3. **`geom_logo(method = \"bits\")`** 按香农信息量缩放字母高度（另支持 `method = \"probability\"` 与 `\"count\"`）。\n"
     },
     "13": {
-      "source_sha256": "fb00ce44d21d32422c39010804902fb316f8c6a0f02093be0b162cbfffca5e4d",
+      "source_sha256": "5bedb795750e5efa913d843ff0a46ce1e3a874e29e0861f92370d970ca1efd6b",
       "status": "reviewed",
-      "translation": "4. `geom_grid(reference = \"Seq1\")` 可选地将与参考行相同的残基显示为中点（`·`），同时保留原始字母用于着色与位置查询。\n"
+      "translation": "4. **`geom_grid(reference = ...)`** 可开启参考点差模式，将与参考行相同的残基弱化为圆点，让突变位点立刻跳出画面。\n"
     },
     "14": {
-      "source_sha256": "79095e38a5d33bfc0204df30383414789a393e9a2bbb89e6dd8a8bce09fcc37c",
+      "source_sha256": "3f7a87cd9daf4e63a4e843edb2a7d288d8aec757fdd0dfcdfa89626ffb44cc82",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** `read_aligned_fasta()`、`alignment_statistics()` 与跨折行查询 `map_alignment_position()` 见[字符位置与折行查询](residue-positions.md)，完整单元表结构见[标准科学数据表](standard-tables.md)。\n"
+      "translation": "> **数据与操作延伸阅读**：[字符位置与折行反查](residue-positions.md)、[标准科学数据表](standard-tables.md)。\n"
     },
     "15": {
-      "source_sha256": "c6b0399e353499a50248bb232638eaef1d2a3a3f87dd1bc1a3abc88d48a11f4a",
+      "source_sha256": "808d1cd78a97ab5e6b9bdffb0beaba1c79089753a28559062da4b053139aae9d",
       "status": "reviewed",
-      "translation": "继续阅读[网格上的轨带、切点与配对弧线](grid-annotations.md)。\n"
+      "translation": "继续阅读：[网格上的轨带、切点与弧线](grid-annotations.md)。\n"
     },
     "16": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
@@ -82,9 +82,9 @@
       "translation": "## 旗舰图 {#flagships}\n"
     },
     "17": {
-      "source_sha256": "0bfa9ff2607dde572bb6018c2222e95cf5fad7aaa44e8f19bf20a866530644c2",
+      "source_sha256": "b285e9a8e02be713b262ece897253d5694d6e125fe4e381efcb86bb5b2570315",
       "status": "reviewed",
-      "translation": "查看基于七条真实叶绿体 DNA 序列的完整比对网格旗舰图，整合插入缺失、一致序列、序列标识、占空率柱轨与边界切点。\n"
+      "translation": "查看 60 列真实植物**查尔酮合酶（CHS）**蛋白比对旗舰图，结合催化位点注释、香农比特标识、保守度轨带与低饱和生化配色。\n"
     }
   }
 }

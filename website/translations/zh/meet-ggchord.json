@@ -1,130 +1,125 @@
 {
-  "source_sha256": "674182c52cbe631c56b2f7fe44417dfc2ac5ed1d195c0007c046ba373802b0a5",
+  "source_sha256": "2f20d437a015e7d6473e5b9736983e13ccdbf3702bdae781fc44f379db0789c7",
   "blocks": {
     "0": {
-      "source_sha256": "6951b1b5c1d0c042ed59bdb5564d4d0bb7aaf297a87cf12cc350971174662003",
+      "source_sha256": "355a1eec51528e3b240b3299f119777b21284c5f1f74b85357296434b95c37d1",
       "status": "reviewed",
-      "translation": "想象在书桌上并排摆开两条带编号的纸带：一条叫 **A**（100 格），另一条叫 **B**（80 格）。你在 A 的第 20–40 格和 B 的第 30–50 格分别标上高亮，再用一条半透明色带把这两段连起来。任何人看一眼桌面，不必翻查原始比对表，就能立刻追踪两段区域之间的对应关系。这幅直观图景，正是 **ggchord** 的核心思路。\n"
+      "translation": "绘制一张完整的比较基因组学论文图，研究者往往被迫在四个互不兼容的软件间来回切换：用圆图脚本画全基因组共线性，用桌面质粒软件画克隆载体图谱，用点阵工具排查重复序列，再用多序列比对查看器检查保守残基——一旦底层数据改动，还得在矢量绘图软件里重新手动拖拽对齐数小时。\n"
     },
     "1": {
-      "source_sha256": "077e7afef481be74418f31c03529816bc7b7885e305420ec419a7a6a16c75fcb",
+      "source_sha256": "2fdbb165c3d68a256d8b12bee8332f932a0a8036af5c601b7b23d5c4e19bef3c",
       "status": "reviewed",
-      "translation": "在基因组学中，每个编号格子就是一个碱基（bp）或氨基酸（aa），每条纸带就是一条具有已知全长的参考序列。**ggchord** 将这套“标尺加图层”的模型带入 R 与 `ggplot2`，让你在同一套连贯的视觉语法内探索基因组、基因注释、成对比对、定量信号以及单碱基字符比对。\n"
-    },
-    "2": {
-      "source_sha256": "e5864ce7e7eb2631e062c45d924d66b19f1a21578174ca25f0447cf33be851dc",
-      "status": "reviewed",
-      "translation": "## 用一套语法探索多尺度序列图形 {#philosophy}\n"
+      "translation": "**ggchord** 将这套从宏基因组到单碱基的完整工作流统一进 R 与 `ggplot2`。你不必为每种图形另学一套接口，而是使用**同一套视觉语法**，并将所有元素锚定在真实的生物学坐标上（残基使用 `1..L`，碱基间酶切边界使用 `0..L`）。只需更换坐标系，完全相同的序列数据表就能在圆弧弦图、平行基因行、同心质粒环、双轴点阵图和折行字符比对之间无损切换。\n"
     },
     "3": {
-      "source_sha256": "8230a374d5df1211bad3a81f499c3ee87928082acbd86990eb2f69ac5602c11a",
+      "source_sha256": "651833ebc9e048f66cd23846dd76cc3e469869eb126a1a1aec3b8e24c42b5e24",
       "status": "reviewed",
-      "translation": "`ggchord` 并不为每种图形风格各造一套互不兼容的接口，而是将所有序列图形视为同一组底层生物学事实的不同投影。使用完全相同的参考全长、特征区间与匹配记录，你可以：\n"
+      "translation": "![贯穿宏观基因组、中观质粒与微观单残基比对的统一可组合语法](../assets/diagrams/diagram-multiscale-bridge.png)\n"
     },
     "4": {
-      "source_sha256": "6f2d655f66edd6a6a3738ef550db99c171f61de35e8497e018c90cb6340de2cd",
+      "source_sha256": "25b9632a351ec9fde9232259c922a302cb02d5970ccf0815cbae4fe2b9169383",
       "status": "reviewed",
-      "translation": "- **比较多个基因组**：在圆周弧线（弦图）、平行直尺（共线性图）、中心放射轴（辐条图）或左右双列（桑基图）上追踪同源区间。\n"
-    },
-    "5": {
-      "source_sha256": "b265275a931cec0e583fd466afa4449306994c26454bd29ee1e6022110fb08b8",
-      "status": "reviewed",
-      "translation": "- **注释环状分子与同心基因组**：绘制质粒图、引物、交错酶切边界、高密度引线标注，以及多环比较轨带。\n"
+      "translation": "<figcaption>从全基因组共线性到单个核苷酸或氨基酸，ggchord 在同一套 ggplot2 语法中融合了独立数据图层、七种坐标系投影与 Fusion 跨尺度桥接。</figcaption>\n"
     },
     "6": {
-      "source_sha256": "cc272ca748296b882011391ffb0406d8463c095f3efbdcefda143e898c20bb6d",
+      "source_sha256": "cdedc91eec414632cc1bbf5c502e1c2b58776b1fbaae50f5e0bf2070afcd42e7",
       "status": "reviewed",
-      "translation": "- **检视比对结构与单字符序列**：借助双轴 HSP/k-mer 点阵图，以及带一致序列与序列标识的折行多序列比对网格。\n"
+      "translation": "## 为什么科研人员选择 ggchord {#philosophy}\n"
     },
     "7": {
-      "source_sha256": "a9cd63059c56077bb53e5720022a74672afe28ff46e94ad03602d6c72f8c49c6",
+      "source_sha256": "04f4624679ead73f9c28614d3c71e3fbfbcc5fe9b907dacf6ee2b11e114b24e7",
       "status": "reviewed",
-      "translation": "- **打通宏微观尺度**：在一个联动的 Fusion 组合版面中，将全基因组总览直接连向局部基因区与单碱基窗口。\n"
+      "translation": "多数序列绘图工具都会迫使你在“省事”与“科学严谨”之间二选一：要么用僵硬的预设模板掩盖坐标细节，要么让你手工换算页面多边形。`ggchord` 恰好站在两者的平衡点上：\n"
+    },
+    "8": {
+      "source_sha256": "f05dc2683aaf2cb5c00d925a5ef8d0710879017a19be4928fd1f3f21f131ca93",
+      "status": "reviewed",
+      "translation": "- **一套工作流贯通从染色体到单碱基。** 既可沿圆周（`coord_chord()`）或平行直尺（`coord_collinear()`）比较全基因组同源关系，也能绘制高密度质粒图谱与同心载体演进环（`coord_circular()`）、检视重复与倒位结构（`coord_dotplot()`）、展示带香农序列标识的 DNA/蛋白字符比对（`coord_grid()`），还能用 `ggchord_fusion()` 将跨尺度面板精确桥接在同一版面中。\n"
     },
     "9": {
-      "source_sha256": "315986292d45f81a421fd86f28b7684fd76cc78039080701d84adf8dd4c4a429",
+      "source_sha256": "ec06ce0334fe6431f526b90913845497bf9789f89ff9cd253bed8619d0aa2de2",
       "status": "reviewed",
-      "translation": "## 四行代码读懂基本语法 {#origins}\n"
+      "translation": "- **天然可重复。** 序列长度、基因注释、BLAST/PAF 比对与定量信号都保留在普通 R 数据框中。当审稿人要求翻转某条序列、调整分支顺序或缩放到 85 mm 单栏期刊尺寸时，只需修改一行代码，不必手工重排整张图。\n"
     },
     "10": {
-      "source_sha256": "3f8653b1160ec700b9ab694723de28fc622a5a038ec316c0e61cc63e94003aea",
+      "source_sha256": "e49f1befa7c69f9fbb16f6cc5cb2331f2659a090f83f3a35398b321caf96313b",
       "status": "reviewed",
-      "translation": "本版块刻意将代码压缩到最低限度，帮助你先建立直觉。不过，看一眼极短的完整示例能让语法立刻具象起来。每一幅 `ggchord` 图形都遵循相同的四段式结构：**参考表与映射**、**序列骨架**、**观测图层**和**坐标系**。\n"
+      "translation": "- **原生的 `ggplot2` 组合能力。** 数据视觉编码归 `aes()` 与 `scale_*()`，版式风格归 `theme_*()`，多个同类图层可以自由叠加而互不覆盖。\n"
+    },
+    "11": {
+      "source_sha256": "c7c303740fdbcb35fb24445b4af8e09c53df998c21680b511bd01b9022a4c628",
+      "status": "reviewed",
+      "translation": "## 用五行代码读懂基本语法 {#origins}\n"
     },
     "12": {
-      "source_sha256": "cb3de2e42bca4d496cc31caf303db9a324be513657965e2b53370066d2ec0507",
+      "source_sha256": "d7bbb1a9f26cbe9e2aa986e565dbcb363472f31e7797e577837ce14b8af4073d",
       "status": "reviewed",
-      "translation": "用日常语言逐行读出最后四行代码：\n"
-    },
-    "13": {
-      "source_sha256": "b3b8267194983ca8fd56dce75a835cc794d5cff32465e6dfcc25e43b278cef48",
-      "status": "reviewed",
-      "translation": "1. `ggchord(seqs, aes(...))` 登记两条参考标尺，并声明哪两列保存名称与完整长度。\n"
+      "translation": "本入门版块尽量克制代码，先帮你建立整体心智模型。下面这段极简代码足以展现 `ggchord` 与标准 `ggplot2` 一脉相承的结构：\n"
     },
     "14": {
-      "source_sha256": "efc5bbed0f059a5decf063111a420c1ece8f82d015ab0172682b204e8060a080",
+      "source_sha256": "d81a9ce0a5445543076742dcd5e1c6adcf2072a581c196f965723bc154ca0982",
       "status": "reviewed",
-      "translation": "2. `geom_seq_arrow()` 把两条骨架画成带方向的标尺。\n"
+      "translation": "每一行只负责一件事：\n"
     },
     "15": {
-      "source_sha256": "6ac586ce26a7bcffecb0fe41ac914f3bc7c8ad6cdd747302887580094c3a2f4f",
+      "source_sha256": "5247c026a0a084118cc46562cefcd28d0c86bd409798dd6f3ed37395f3c054b0",
       "status": "reviewed",
-      "translation": "3. `geom_link_ribbon(...)` 画出一条连接 A 上 20–40 位与 B 上 30–50 位的连接带。\n"
+      "translation": "1. **`ggchord()`** 登记参考序列及其真实全长。\n"
     },
     "16": {
-      "source_sha256": "f532a91f36faf921d210ca31257a25332f8de814219293e05a5fa2ff001f3560",
+      "source_sha256": "a38311110fa4f9976aeaedb31a05edea1106f5d57661ed0251649427f57e54d8",
       "status": "reviewed",
-      "translation": "4. `coord_collinear()` 将标尺排为平行行——只需把这最后一行换成 `coord_chord()`，就能把完全相同的数据弯成圆弧。\n"
+      "translation": "2. **`geom_seq_arrow()`** 将参考序列绘制为带刻度的方向骨架。\n"
     },
     "17": {
-      "source_sha256": "b033963214799ade8ecd6114bf2c4dc88a424ad6a57ba87b6facd5ae59e586d9",
+      "source_sha256": "d420f24d4076359a4632a3ec99c945b219a29f115aa6adb72b086f463d5f2c50",
       "status": "reviewed",
-      "translation": "## 浏览本版块的四篇导读 {#history}\n"
+      "translation": "3. **`geom_gene()`** 与 **`geom_link_ribbon()`** 各自读取独立的基因表和连接表，无需把 `genes` 与 `links` 硬拼进同一张表。\n"
     },
     "18": {
-      "source_sha256": "df215f445389bf48ffbaafbecbbf395696def1375f4a22cb81e9a6b691c45a32",
+      "source_sha256": "c5b7c4c0f2641f1d1f1d82c3a8ee20de213a934d24a128154048596b74722a6a",
       "status": "reviewed",
-      "translation": "如果你是首次接触 `ggchord`，建议在动手写代码之前先依次阅读本版块的四篇短文：\n"
+      "translation": "4. **`coord_chord()`** 决定这些标尺如何在画布上投影——只需把最后一行替换成 `coord_collinear()`、`coord_spokes()` 或 `coord_sankey()`，就能用不同几何视角审视完全相同的生物学证据。\n"
     },
     "19": {
-      "source_sha256": "6983021146b0f6c6fb41c6edb83a3ee40c495b813843e3da776645dee5c57eda",
+      "source_sha256": "da695bd11fd12c046605faa590e2c031e1f038fa8a944672d2c37868d0eed8c8",
       "status": "reviewed",
-      "translation": "| 页面 | 你将了解的内容 |\n"
+      "translation": "## 本版块导读 {#history}\n"
     },
     "20": {
-      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "source_sha256": "7cee58e64ac1294169b1fc8d7ff002e089d2903cebe7b98f0c0f47ba8e2ab51d",
       "status": "reviewed",
-      "translation": "| --- | --- |\n"
+      "translation": "如果你是初次接触 `ggchord`，推荐依次浏览以下四篇短文，再开始动手处理真实生物信息学数据：\n"
     },
     "21": {
-      "source_sha256": "55b314321ac411abc02d45c62950e756d31aa377856c8a242d7a582f3f47553c",
+      "source_sha256": "8b462147e9fb3e9dc6c4e6f072996d249fbc44ef3b2f9cb7f86fb3b3048f202e",
       "status": "reviewed",
-      "translation": "| [设计哲学与核心理念](design-philosophy.md) | 为什么真实来源坐标绝不改变、表与图层为何保持独立、为何要求显式映射，以及物理间距如何保证密集图形诚实可读。 |\n"
+      "translation": "- **[设计哲学与核心理念](design-philosophy.md)**——支撑 `ggchord` 科学准确性的四项契约：不可变的生物学坐标、独立图层、显式映射与物理毫米布局。\n"
     },
     "22": {
-      "source_sha256": "4686eb070edc475e201458889a6e3bbbbdd6d7d8aa6c67387f61c7c05e7ea95d",
+      "source_sha256": "48827930aeb24c9a9ed5135accc4c2a683d7adf9109a066e0b60a5753eed6415",
       "status": "reviewed",
-      "translation": "| [发展历程与架构演进](ggchord-history.md) | `ggchord` 如何从早期多序列弦图一步步演进到如今的 v0.50.0 七大坐标系与 Fusion 统一架构。 |\n"
+      "translation": "- **[八类视图与视觉语汇](visual-vocabulary.md)**——七大坐标系与 Fusion 的选图指南，以及六种通用视觉记号的读法。\n"
     },
     "23": {
-      "source_sha256": "f0241bf4645fc4102ed0d4d5fe135828a9e53ed4c88813dd2ca05f2f8bfde947",
+      "source_sha256": "fae0a3faaaae096ceb26597062e8e7656aa0061f1f577979316ccd810d91e5c3",
       "status": "reviewed",
-      "translation": "| [八类视图与视觉语汇](visual-vocabulary.md) | 如何读懂每一种图形记号（骨架、箭头、连带、切口、轨带、序列标识），以及如何按问题挑选最合适的坐标系。 |\n"
+      "translation": "- **[发展历程与架构演进](ggchord-history.md)**——`ggchord` 如何从早期圆弧弦图逐步演化为 `v0.50.0` 统一分层引擎。\n"
     },
     "24": {
-      "source_sha256": "e22db9e2567e87cb472b462e37e96dc9ba36abd37cd020f6625562ab8a505d84",
+      "source_sha256": "60413b9951816ea36822baaedcce92c0d51da3335ddc2bc1f5c422ee5eb70cb6",
       "status": "reviewed",
-      "translation": "| [徽标故事：《萬序歸弦圖》](logo-story.md) | 徽标（*Where Sequences Converge* / `萬序歸弦圖`）背后的东方美学、图腾意象与科学寓意。 |\n"
+      "translation": "- **[徽标故事：《萬序歸弦圖》](logo-story.md)**——徽标背后的寓言典故、构图象征与视觉意象。\n"
     },
     "25": {
-      "source_sha256": "9220ed8b8bf2f304b97e061e5e12d11c8fedd954a4929ce1b47a65879edc3e92",
+      "source_sha256": "02f94d3139bfd4b3fbd377662013daf9848c0e8c99a6c26895e3acc3b951fa31",
       "status": "reviewed",
       "translation": "## 准备动手画图了吗？ {#questions}\n"
     },
     "26": {
-      "source_sha256": "2f4171cc699adf723a43730c812d6d9a8e63552eb1d94d1b7c423fd7e982302c",
+      "source_sha256": "6869e95444eac1ba9c0bf62f9c9a48443fa768ff1fb323319b3ece3cc5c71718",
       "status": "reviewed",
-      "translation": "准备好在 R 中运行代码时，可直接前往[开始使用](installation.md#layers)安装并保存第一幅图；如果手头已有 FASTA、GFF3、GenBank、BLAST、PAF、BED 或 VCF 文件待读取，随时前往[数据与操作](formats.md)。\n"
+      "translation": "如果想立刻在 R 中运行代码，请直接进入[开始使用](installation.md#layers)安装软件包并保存你的第一张图；如果手头已有 FASTA、GFF3、GenBank、BLAST、PAF、BED 或 VCF 文件，请前往[数据与操作](formats.md)。\n"
     }
   }
 }

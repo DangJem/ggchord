@@ -1,41 +1,39 @@
-特征表提供来源位置。`geom_feature()` 解释这些位置并绘制注释。`shape_spec()` 描述轮廓。更改形状会保留记录中的坐标。
+特征表声明观测落在*什么坐标*，`shape_spec()` 决定 `geom_feature()` 在那里画出*什么轮廓*。更换形状预设或分别美化箭头各部分，都不会改动底层生物学坐标。
 
-## 选择预设 {#feature-shape-presets}
+## 内置形状预设 {#feature-shape-presets}
 
-定向区间可使用 `shape_spec("arrow_block")` 绘制带主体和肩部的箭头。[预设目录](../../man/shape_spec.Rd)列出了区间轮廓以及与位点、切口图层共用的预设。请按最终输出尺寸选择清晰可辨的主体和端部。
+使用 `shape_spec("arrow_block")` 绘制带肩部的经典基因箭头，或按最终印刷尺寸从[预设目录](../../man/shape_spec.Rd)选用其他轮廓：
 
-| 预设 | 轮廓 | 适用位置 |
+| 预设名 | 可见轮廓 | 支持位置类型 |
 | --- | --- | --- |
-| `block` | 平端区间或锚定方块 | 区间、位点、切口 |
-| `arrow_block` | 矩形主体连接带肩部的三角形箭头 | 区间 |
-| `arrow_flush` | 矩形主体连接与主体等宽的三角形箭头 | 区间 |
-| `triangle` | 覆盖整个区间的三角形 | 区间 |
-| `arrow` | 细线主体连接三角形箭头 | 区间、位点、切口 |
-| `chevron` | 三角形头部与凹口尾部 | 区间 |
-| `capped_line` | 两端有端帽的细线 | 区间 |
-| `circle`、`diamond` | 居中的圆形或菱形 | 区间、位点、切口 |
-| `lollipop` | 杆与圆形头部 | 区间、位点、切口 |
-| `tick` | 垂直于骨架的短线 | 区间、位点、切口 |
+| `block` | 平头矩形区间或锚定方块 | 区间、位点、切口 |
+| `arrow_block` | 矩形箭身配带肩三角箭头 | 区间 |
+| `arrow_flush` | 矩形箭身配齐平三角箭头 | 区间 |
+| `triangle` | 占满整段跨度的三角形 | 区间 |
+| `arrow` | 细线箭身配三角箭头 | 区间、位点、切口 |
+| `chevron` | 尖头配燕尾缺口 | 区间 |
+| `capped_line` | 两端带帽细线段 | 区间 |
+| `circle`、`diamond` | 居中圆点或菱形 | 区间、位点、切口 |
+| `lollipop` | 细茎配圆形头部 | 区间、位点、切口 |
+| `tick` | 垂直于骨架的短刻度线 | 区间、位点、切口 |
 
-## 设置头部、主体和尾部 {#parts}
+## 按毫米定制头、身、尾尺寸 {#parts}
 
-需要独立控制三部分时，从 `shape_spec("prototype")` 开始。尺寸以毫米为单位。短区间可能限制可见箭头的长度。想用中点标出极短区间时，可选择 `circle` 预设，并在数据中保留两个来源端点。
+需要独立调节 `body_shape`、`head_shape` 与 `tail_shape` 时，从 `shape_spec("prototype")` 起步（`head_length` 沿序列方向，`head_width` 垂直序列方向，单位均为毫米）。当区间短于设定箭头长度时，用 `short_span = "shrink"`、`"block"` 或 `"error"` 明确降级策略。
 
-箭头的 `head_length` 沿参考方向测量，`head_width` 垂直于参考方向。要给原型配置凹口尾部，可设置 `body_shape = "block"`、`head_shape = "triangle"` 和 `tail_shape = "notch"`。预设只接受其已有部件的参数。端部长度可调时，可用 `short_span = "shrink"`、`"block"` 或 `"error"` 决定如何处理短区间。
+## 在区间、位点与切口间复用预设 {#locations}
 
-## 让同一形状适配不同位置 {#locations}
+区间带有 `start..end`，位点带有单个残基 `pos`，切口带有碱基间边界（`0..L`）。`block`、`circle`、`diamond`、`lollipop` 与 `tick` 等轮廓可一致地用于三类位置（见[特征排布与标签绑定](annotations.md)）。
 
-区间有起点和终点。位点对应一个残基位置。切口是指定链上的碱基间边界。圆点、方块和菱形可用于多种位置。位置和链向约定见[特征和位点](annotations.md)。
+## 用 `shape_part()` 分部着色与 `geom_seq_region()` 高亮区段 {#shape-gallery}
 
-## 对比内建预设、`shape_part()` 分部着色与 `geom_seq_region()` {#shape-gallery}
-
-当单一纯色填充不足以传达结构层次时，可向 `shape_spec()` 的 `head` 与 `body` 参数传入 **`shape_part()`** 对象，为特征箭身与箭头尖端分别指定颜色与描边（例如凸显催化结构域或启动子尖端）。再配合 **`geom_seq_region()`**，可在序列骨架后方铺设柔和半透明的区段高亮带。
+在 `shape_spec()` 中向 `head` 和 `body` 传入 **`shape_part()`**，即可分别为箭头尖端与箭身着色，便于区分催化末端或启动子方向。配合 **`geom_seq_region()`** 还可在骨架底层铺设柔和的区段高亮背景带。
 
 {{example:feature-shapes-parts}}
 
-## 将类别映射到形状 {#mapping}
+## 将离散类别映射到形状 {#mapping}
 
-下面用一条示意参考绘制定向特征和区域。用 `aes(shape = kind)` 映射类别，再用 `scale_shape_manual()` 为每一类指定轮廓。图层显式指定的固定形状优先。
+在 `aes(shape = kind)` 中映射分类列，再用 `scale_shape_manual()` 指定各组轮廓。在 `aes()` 之外写入固定 `shape = ...` 会覆盖映射，优先级与标准 `ggplot2` 一致。
 
 ```r
 library(ggplot2)
@@ -57,4 +55,4 @@ ggchord(reference) +
   coord_collinear()
 ```
 
-数据符合 `geom_gene()` 或 `geom_primer()` 的位置约定时，可以复用同一形状。若需独立于周围区间标出一个位点，使用 `geom_site()`。
+同一套 `shape_spec()` 语法同样适用于 `geom_gene()`、`geom_primer()` 与 `geom_site()`。

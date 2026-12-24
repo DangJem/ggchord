@@ -1,43 +1,41 @@
-Feature placement and label binding work the same way across Chord, Collinear, Spokes, Sankey, and Circular views. When annotations crowd one another, there are two separate decisions to make: where the feature shapes sit so you can still read their spans, and which of those shapes need labels on the figure. We demonstrate both decisions on a circular backbone below; the same `position_*()` and `label_*()` rules transfer directly to every other sequence-path coordinate system.
+Feature placement and label binding follow one shared mechanism across Chord, Collinear, Spokes, Sankey, and Circular coordinates. Crowded regions raise two separate questions: where feature *shapes* sit in millimetres so intervals remain readable, and which of those shapes receive *text labels*.
 
-## Decide where feature bodies sit {#placement}
+## Separate overlapping feature bodies {#placement}
 
-Find bases 32–40, where both gene intervals are present. A position adjustment on the gene layer separates their shapes in millimetres while leaving their source coordinates untouched. ggchord provides a family of `position_*()` helpers for different tasks:
+Where two genes overlap (bases 32–40 below), a `position_*()` helper separates their shapes radially or vertically in millimetres without touching source coordinates:
 
-| Position adjustment | Role |
+| Position helper | Behaviour |
 | --- | --- |
-| `position_offset()` / `position_follow()` | Fixed or data-driven signed offset in mm, or follow another named layer |
-| `position_lanes()` / `position_lanes_group()` / `position_lanes_manual()` | Pack overlapping intervals into non-overlapping lanes automatically, by group, or by explicit lane index |
-| `position_lanes_strand()` / `position_lanes_transcript()` / `position_lanes_frame()` | Separate features by biological strand, transcript ID, or reading frame |
-| `position_spread()` / `position_offset_ends()` | Spread overlapping site/cut marks along a path, or shift start/end anchors |
+| `position_offset()` / `position_follow()` | Signed fixed offset in mm, or track the resolved position of another named layer |
+| `position_lanes()` / `position_lanes_group()` / `position_lanes_manual()` | Auto-pack overlapping spans, partition by group, or obey explicit numeric lanes |
+| `position_lanes_strand()` / `position_lanes_transcript()` / `position_lanes_frame()` | Separate features by biological strand, transcript ID, or six reading frames |
+| `position_spread()` / `position_offset_ends()` | Spread crowded point sites along the backbone, or offset ribbon endpoints |
 
 {{example:first-circular}}
 
-## Compare frame, transcript, grouped, manual and follower positions {#lane-gallery}
+## Compare frame, transcript, grouped, manual and follower lanes {#lane-gallery}
 
-The four-row figure below places five specialized `position_*()` helpers side by side on identical 1,200 bp backbones:
+Four parallel 1,200 bp backbones illustrate six specialized position helpers side by side:
 
-- **`position_lanes_frame()`** separates six-frame coding intervals (`+1..+3` and `-1..-3`) onto fixed reading-frame tracks.
-- **`position_lanes_transcript()`** keeps all exons sharing a `position_unit` (`transcript_id`) aligned on one horizontal isoform row.
-- **`position_lanes_group()`** partitions overlapping features into ordered named lane blocks (`Core` vs. `Accessory`).
-- **`position_lanes_manual()`** honours an explicit numeric `position_lane`, **`position_follow()`** locks secondary domain marks directly onto the resolved position of a named feature layer, and **`position_spread()`** separates closely spaced point sites without altering their source coordinates.
+- **`position_lanes_frame()`** maps six reading frames (`+1..+3`, `-1..-3`) onto fixed lanes.
+- **`position_lanes_transcript()`** keeps exons sharing `position_unit` (`transcript_id`) on one isoform lane.
+- **`position_lanes_group()`** partitions features into ordered lane blocks (`Core` vs. `Accessory`).
+- **`position_lanes_manual()`** honours an explicit `position_lane`, **`position_follow()`** locks domain highlights onto the resolved position of a named feature layer, and **`position_spread()`** separates tight point sites without mutating `pos`.
 
 {{example:positions-lanes-gallery}}
 
-## Bind two labels to the placed features {#anchors}
+## Bind labels to a subset of features {#anchors}
 
-Give each interval a `feature_id` and name the feature layer. Supply rows 1 and 3 to the label layer and point its `layer` at that named layer. The middle interval participates in placement even though only the two outer intervals have labels.
+Assign a stable `feature_id` to every feature and name the feature layer (`id = ...`). Passing only a subset of rows to `geom_feature_label(..., layer = ...)` hides crowded names while keeping every underlying feature body intact on the backbone.
 
-Select the two intervals that need names. The two printed IDs will go to the text layer; the full three-row table still goes to the feature layer.
+First select the two feature IDs to label; the full three-row table stays on the feature layer.
 
 {{step:feature-subset-labels:names}}
 
-Now draw both layers. Check that the middle feature still has a body even though it has no label.
+Now render both layers — the unlabelled middle feature still occupies its true interval.
 
 {{example:feature-subset-labels}}
 
-Read the unlabelled middle shape as a quick check. It still occupies its original interval. If you had removed its row from the feature layer as well, the figure would silently omit that observation. Keeping separate inputs for shapes and text lets you shorten the list of names without changing which features were observed.
+## Control label layout and leaders {#placement-policy}
 
-## Choose where the text may go {#placement-policy}
-
-Use `label_fixed()` for a known offset in mm. Here `label_repel()` puts the two names in columns outside the circle. Follow each leader to its feature. The label layer controls the `leader` setting and line style. For plasmid-scale density tuning see [dense circular maps](circular-density.md); for custom outlines see [Feature shapes](feature-shapes.md); for quantitative rings and panels see [Quantitative tracks](tracks.md).
+Use `label_fixed()` for exact offsets in millimetres, or `label_repel()` to push dense labels into non-overlapping exterior callout columns connected by `leader = "elbow"` or `"straight"` segments. For dense plasmid tuning see [dense circular maps](circular-density.md); for custom outlines see [Feature shapes](feature-shapes.md).

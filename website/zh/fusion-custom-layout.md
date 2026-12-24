@@ -1,19 +1,17 @@
-`layout_fusion_grid()` 适合规则的行列网格，但正式期刊主图很少由等大的方格构成——常见做法是在左侧放一幅高耸的正方形弦图或圆图总览，右侧则铺开一条宽幅横向的共线性局部放大图。**`layout_fusion()`** 允许你直接以归一化画布坐标（`xmin`、`xmax`、`ymin`、`ymax`）精确摆布每一个面板。
+`layout_fusion_grid()` 擅长整齐划一的行列网格，但发表级插图往往需要把左侧偏方正的全局圆图与右侧宽幅的局部共线性放大图混排。**`layout_fusion()`** 允许你直接用 `[0, 1]` 归一化画布坐标（`xmin`、`xmax`、`ymin`、`ymax`）指定每个面板的矩形区域。
 
-## 用非等分 `layout_fusion()` 矩形排布多面板 {#custom-rectangles}
+## 用自定义矩形排布非对称面板 {#custom-rectangles}
 
-构造一张每行对应一个命名面板的小数据框，以 `[0, 1]` 画布单位声明 `panel`、`xmin`、`xmax`、`ymin` 与 `ymax`，再传入 `layout_fusion()`。在矩形之间预留清晰的空白通道（如横向 `0.43` 到 `0.47`），为跨面板连接带留出舒展空间。
-
-随后直接在 `ggchord_fusion()` 对象上叠加 **`geom_link_ribbon()`**，在常规 `seq_id/start/end` 之外补充 `panel_path` 与 `panel_path2`。由于 `ggchord` 在全基因组弦图与 11–21 kb 共线性局部窗口（`layout_sequences(windows = ...)`）内部始终保留真实生物学坐标，跨面板连接带会自动精准挂接到两端对应的同源区间，再配合 `guides = "collect"` 将图例整洁收拢于组合图下方。
+为每个命名面板写一行矩形坐标，并在面板之间留出清晰的水平通道（这里为 `0.42` 至 `0.48`）供跨面板连带穿过。直接挂在 `ggchord_fusion()` 根上的 `geom_link_ribbon()` 会自动锚定序列 A 在弦图总览与共线性放大面板中共同的 `15–60 bp` 窗口，同时 `guides = "collect"` 统一汇总图例。
 
 {{example:fusion-custom-panels}}
 
-## 在 `layout_fusion_grid()`、`layout_fusion()` 与 `fusion_magnify_auto()` 之间做选择 {#choosing-fusion-layout}
+## 选择合适的 Fusion 布局助手 {#choosing-fusion-layout}
 
-| 布局辅助函数 | 最适用场景 | 核心优势 |
+| 布局助手 | 适用场景 | 优势 |
 | --- | --- | --- |
-| `layout_fusion_grid(ncol, nrow, widths, heights)` | 均衡多面板对照（如 2×2、1×3） | 无需手算坐标；快速微调宽高比例 |
-| `layout_fusion(areas)` | 非对称期刊主图、画中画插图、L 型版面 | 对每个面板矩形实现 `[0, 1]` 级精确定位 |
-| `fusion_magnify_auto()` | 快速构建“总览 → 局部放大”钻取视图 | 根据单一源区间自动派生裁剪子图与桥接连带 |
+| `layout_fusion_grid()` | 规则网格（1×2、2×2、1×3） | 通过 `widths` / `heights` 快速调节比例 |
+| `layout_fusion(areas)` | 非对称期刊版面、嵌图、L 形构图 | 精确控制每个面板的 `[0, 1]` 矩形边界 |
+| `fusion_magnify_auto()` | 快速总览 → 局部放大 | 自动派生窗口子面板并生成桥接连带 |
 
-> **数据与操作延伸阅读：** 精确物理导出尺寸控制见[输出尺寸与文件导出](output.md)，布局阶段诊断见[检查图形与诊断](diagnostics.md)。
+> **数据与操作延伸阅读**：[测量与导出](output.md)、[来源、诊断与性能](diagnostics.md)。

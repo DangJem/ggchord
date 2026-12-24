@@ -1,40 +1,38 @@
-基因注释告诉你某个位置上有什么，定量轨道则告诉你在那里量到了多少——无论是在平行行（`coord_collinear()`）、圆弧（`coord_chord()`）、单环或同心多环（`coord_circular()`），还是在字符比对网格（`coord_grid()`）上方。
+特征图层回答生物学元件“在哪里”，定量轨带则回答该区段“测得了多少”——这套语法在共线性图（`coord_collinear()`）、弦图（`coord_chord()`）、单环与多环圆图（`coord_circular()`）、辐条图（`coord_spokes()`）以及字符网格（`coord_grid()`）中完全通用。
 
-把 99 bp 的参考序列 R 分成三个等长窗口，依次记下 2、6、4 个任意单位。每项测量都需要位置（哪 33 个碱基？）和值（有多高？）。下面用同样三行记录先画柱子，再在同一轨带中叠加折线，最后将整条轨道绕到圆环上。
+先从一条极简的 99 bp 序列 R 起步，将其均分为三个 33 bp 窗口并赋值为 `2`、`6`、`4`，看同一张数据表如何驱动柱状轨带、同带折线叠加与环形轨带，再拓展到其余五种轨带几何。
 
-## 读出柱的跨度与高度 {#domain}
+## 读取单条柱状轨带的跨度与高度 {#domain}
 
-三个窗口的中点分别为 17、50 和 83 bp。每根柱覆盖 `span` 给出的宽度，高度取该窗口的信号值。中间的柱覆盖 34–66 bp，在信号轴上高达 6 个单位。
+三个窗口中点分别为 17、50 与 83 bp，`span` 指定每根柱沿序列标尺覆盖的精确宽度。中间柱覆盖 34–66 bp，在信号纵轴上达到 `6`。
 
 {{example:gc-bars}}
 
-试着从图上还原中间那行记录：沿序列读柱子左右两边的位置，再对着数值轴读柱顶的高度。6 是为整个窗口给出的一次测量值。柱子占据这段宽度，并不能说明窗口内每个碱基都单独测得了 6。
+每根柱表示整个窗口的汇总测值，而不代表窗口内每个碱基各自独立测量。除 `geom_track_col()` 与 `geom_track_line()` 外，`ggchord` 还提供 `geom_track_point()`、`geom_track_path()`、`geom_track_step()`、`geom_track_bar()`、`geom_track_area()`、`geom_track_tile()` 与 `geom_track_interval()`，统一运行在 `layout_track()` 或 `add_track()` 声明的轨带中。
 
-除 `geom_track_col()` 和 `geom_track_line()` 外，轨道家族还包括 `geom_track_point()`、`geom_track_path()`、`geom_track_step()`、`geom_track_bar()`、`geom_track_area()`、`geom_track_tile()` 和 `geom_track_interval()`，均通过 `layout_track()` 或 `add_track()` 排入轨带。
+## 在同一轨带中叠加多种几何 {#shared-band}
 
-## 在同一轨带叠加相同的值 {#shared-band}
-
-用 `add_track()` 将柱和线画在同一轨带，折线在窗口中点经过各柱顶。沿共同的 0–8 刻度，可以读出从 2 升至 6、再降至 4 的变化。在下方圆环上可找到相同的起伏。
+借助 `add_track()`，`geom_track_col()` 与 `geom_track_line()` 共享同一轨带和 `0–8` 纵轴。
 
 {{example:gc-shared-band}}
 
-直线图便于并排比较三根柱高。换用 `coord_circular()` 后，可以看清同样的窗口在圆形分子上各占哪一段。在原点对面、约 50 bp 处找最高的扇形柱；折线和柱仍共用 0–8 的数值标度。
+只需将坐标系改为 `coord_circular()`，相同的柱形、折线与 `0–8` 纵轴便立刻环绕到圆周上。
 
 {{example:circular-gc-overlay}}
 
-## 对比 bar、step、path、tile 与 interval 轨带几何 {#track-gallery}
+## 对照条形、阶梯、路径、色块与区间轨带 {#track-gallery}
 
-除 `geom_track_col()`、`geom_track_line()`、`geom_track_point()` 与 `geom_track_area()` 外，还有五类专用轨带几何可在任意参考骨架上下叠放多重视觉编码：
+另外五种专用轨带几何覆盖基线偏差、阶梯曲线、连续路径、热图色带与区间带：
 
-- **`geom_track_bar(stat = "identity", baseline = ...)`** — 带基线的有向柱条，突出正负偏离（例如相对 50% 的 GC% 波动）。
-- **`geom_track_step()`** 与 **`geom_track_path()`** — 阶梯折线与连续轨迹线。
-- **`geom_track_tile()`** — 映射至 `fill` 的紧凑离散或连续热图色带。
-- **`geom_track_interval()`** — 沿定量轨带展示的注释跨度色条。
+- **`geom_track_bar(stat = "identity", baseline = ...)`**——相对基线（如 50% GC）向上或向下延伸的条形。
+- **`geom_track_step()`** 与 **`geom_track_path()`**——分段阶梯曲线与连续轨迹线。
+- **`geom_track_tile()`**——紧凑的离散或连续热图色块带。
+- **`geom_track_interval()`**——在定量轨带车道内绘制带注释的区间色带。
 
-每条轨带都独立声明 `side`、`order`、`thickness`（毫米）与 `gap`，并通过 `scale_for(..., tracks = ...)` 或 `scale_for(..., layers = ...)` 独立限定自身的 Y 轴或填充标度。
+每条轨带独立设定 `side`、`order`、`thickness`（mm）与 `gap`，并用 `scale_for()` 隔离纵轴或填充标度。
 
 {{example:tracks-all-geoms}}
 
-## 区分轨带厚度和测量值 {#units}
+## 将物理厚度与数据数值分开 {#units}
 
-圆图示例为轨带预留 12 mm。加厚轨带后，每个信号单位在纸面上占据更多空间，而 Y 轴数值范围仍由 `scale_y_continuous()` 或 `scale_for()` 规则控制（见[标度作用域](scale-scope.md)）。要读取实测信号文件，参阅[读取 bedGraph 或 BigWig 文件](import-signals.md)；多环圆图或网格上的轨带用法见[多环环形比较](circular-rings.md)与[网格上的轨带、切点与弧线](grid-annotations.md)。
+`thickness = 12` 仅在页面上预留 12 mm 的垂直空间，数据大小始终由轨带纵轴标度（`scale_y_continuous()` 或 `scale_for(..., tracks = ...)`，见[标度作用域](scale-scope.md)）决定。外部信号读取见[读取信号与窗口统计](import-signals.md)；多环与网格轨带见[多环环形比较](circular-rings.md)和[网格上的轨带、切点与弧线](grid-annotations.md)。

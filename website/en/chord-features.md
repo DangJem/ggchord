@@ -1,21 +1,19 @@
-A gene arrow has two pieces of information. Its body covers a stretch of a reference, while its tip tells you which way to read that feature. On the same reference two genes can cover some of the same bases and point in opposite directions. We will draw that case first, then add an alignment to see which genes lie next to the match.
+A gene arrow encodes two facts simultaneously: its body spans the recorded `start..end` interval, and its arrowhead shows biological `strand` (`+` or `-`). On real genomes, coding sequences frequently overlap on opposite strands — requiring lane separation in millimetres without altering a single base coordinate.
 
 ## Read one CDS before drawing it {#fields}
 
-One row supplies `seq_id`, the two inclusive bounds and `strand`. The gene at 60–75 bp on A spans 16 bases on the plus strand. The gene at 12–20 bp on B is on the minus strand.
+Each row supplies `seq_id`, inclusive ascending bounds (`start <= end`), and `strand`. A plus-strand gene at `60–75 bp` on A spans 16 bases; a minus-strand gene at `12–20 bp` on B spans 9 bases and points toward smaller coordinates.
 
-## Separate the two strands {#lanes}
+## Separate overlapping strands into lanes {#lanes}
 
-Add a minus-strand interval at 65–80 bp on A. It overlaps the plus-strand interval there. `position_lanes_strand()` places the two arrows in separate lanes beside the same backbone.
+Adding a minus-strand gene at `65–80 bp` on A overlaps bases `65–75` of the plus-strand gene. `position_lanes_strand()` separates plus and minus strands onto distinct lanes beside the backbone while keeping both intervals aligned to the exact same tick coordinates.
 
 {{example:chord-gene-lanes}}
 
-On A, bases 65 through 75 belong to both intervals. Read across the two lanes at one of those ticks: the two arrows pass that same coordinate even though there is space between them on the page. On the minus strand the arrow points towards the smaller coordinate.
+## Read genes alongside an alignment ribbon {#compare}
 
-## Read genes against an alignment {#compare}
-
-Trace the ribbon between A at 20–40 bp and B at 30–50 bp. A's gene follows its connected interval and B's gene precedes its interval. You can read that ordering directly from the tables.
+Combine the gene table with the A–B homology ribbon (`A 20–40` ↔ `B 30–50`): A's gene lies downstream of its matched interval, whereas B's gene sits upstream of its match.
 
 {{example:first-features}}
 
-Next, compare [point and interval relationships](multi-sequence-links.md) using the same boundaries. For all lane-packing and label-placement strategies across coordinate systems, see [Arrange features and bind labels](annotations.md) and [Feature shapes](feature-shapes.md) in **Data and operations**.
+Next: [point and interval links](multi-sequence-links.md). For all lane-packing, follower, and label-binding strategies, see [Positions and labels](annotations.md) and [Feature shapes](feature-shapes.md).

@@ -1,65 +1,60 @@
 {
-  "source_sha256": "4a233225755b8767b701297459a0863ff9c1f430ebec85f050b10fc3157719fe",
+  "source_sha256": "31a029b01e6e8bb80688432707cbac1e5387d1e0f3aa089c805b887bf62d3f33",
   "blocks": {
     "0": {
-      "source_sha256": "dfba2892e0342673946cd0f3631b1f8214c7278eca473211db286d73af1ce7f7",
+      "source_sha256": "7328b0a4581259835e6c98cd51664c016b8c9473521e8de014220b3634389b8d",
       "status": "reviewed",
-      "translation": "`coord_spokes()` 将每条序列投影到从中心枢纽向外放射的直线标尺上。这种布局兼具直尺易读性与开阔的中心及辐条间留白，特别适合一条核心基因组同时连接多条伙伴基因组的比较场景。\n"
+      "translation": "`coord_spokes()` 将每条参考序列投影为从中心向外辐射的直线标尺。它保留了直尺刻度的直观读数，同时在辐条之间留出宽阔的扇形走廊，非常适合展示一条核心基因组与多条伙伴序列的对应关系。\n"
     },
     "1": {
       "source_sha256": "cdaa9cdec8ffd7f7121d7eef9a2d09f6c245d4dada7d6644a97ad6144ef5386d",
       "status": "reviewed",
-      "translation": "## 沿两条辐条追踪一条连接带 {#draw}\n"
+      "translation": "## 沿两条辐条追踪连带 {#draw}\n"
     },
     "2": {
-      "source_sha256": "c13f270a0bf6eb32a799c5d638f3e872691a5586b755481be7c8d9bc263e9075",
+      "source_sha256": "f00aaf3d3a56fbffe45dabb6b2627ab9382ac0b13f08f5681497009facfa183c",
       "status": "reviewed",
-      "translation": "从两条序列和一条区间匹配开始。顺着每根辐条从起点向外延伸的方向箭头阅读：连接带将 A 的 20–40 bp 连到 B 的 30–50 bp。\n"
+      "translation": "从序列 A（100 bp）与序列 B（80 bp）的一对匹配（A `20–40` → B `30–50`）起步。顺着中心向外指的骨架箭头，直接对照各自刻度读取端点。\n"
     },
     "4": {
-      "source_sha256": "b40bea0aef6943468f24c583c5c9dc47a339d4c4cf9531b51cfe3878215af0fa",
+      "source_sha256": "deeab6b4d604e835abe2822e8b4e0eb27f8357363aae2b9b61de65bcfcb931b2",
       "status": "reviewed",
-      "translation": "每根辐条都带有独立刻度。辐条之间敞开的扇形空间让连接带得以自然弯曲，避免压住相邻骨架。\n"
+      "translation": "## 将一条查询辐条连向多条伙伴 {#adapt}\n"
     },
     "5": {
-      "source_sha256": "4f33856a1332adb4443540e16be16cfdacc9013621ce6819e98e58b48df05af9",
+      "source_sha256": "9b3f99053801ce4f010bed2b9cf249f79b2b2d217930552c8ea1c10336bb9f1f",
       "status": "reviewed",
-      "translation": "## 为查询序列增加第二条伙伴序列 {#adapt}\n"
+      "translation": "加入序列 C（60 bp）和第二条匹配（A `70–75` → C `10–15`），两条连带便自然展开在各自扇区中。调节 `start_angle` 旋转中心、`inner_radius` 调整中心孔径、`curvature` 轻度弯曲辐条，或用 `group_gap` 搭配 `seq_groups()` 分开不同分支。\n"
     },
-    "6": {
-      "source_sha256": "d8b5596d8558cff6ff4a7b7a52db44aaedaf288170d61aff866cfa0d4ca3afff",
+    "7": {
+      "source_sha256": "c582aa752ef1faaa76a8d2d9ed7bbfefbfbf76330e9de611d3a011fb4ac9cb33",
       "status": "reviewed",
-      "translation": "加入 C（60 bp）以及从 A（70–75 bp）连向 C（10–15 bp）的第二条匹配后，两条连带分别从 A 放射至两条伙伴辐条。可用 `start_angle` 旋转整体起始角，用 `inner_radius` 调宽或收紧中心空隙，用 `curvature` 让个别辐条弯曲，或配合 `seq_groups()` 与 `group_gap` 分隔不同类群。\n"
+      "translation": "## 让跨辐条连带平滑绕行 {#routing}\n"
     },
     "8": {
-      "source_sha256": "e16a7795dd6adf9291e2d95b1b28ae9e0213909f39378de30b5ce0f394fa6079",
+      "source_sha256": "90d06c4b4c4efa3e4d9b7bc354ea027ccdaee17abc2fabba165793b2307b21dc",
       "status": "reviewed",
-      "translation": "## 阅读跨越中间辐条的连接关系 {#routing}\n"
+      "translation": "当匹配需要跨越中间辐条时，设置 `geom_link_ribbon(..., avoid = \"smooth\")` 可引导连带优雅绕过中间骨架而保持两端位置精确。对照[四基因组辐条图旗舰](case-radial.md)与[弦图旗舰](case-chord.md)，可以看到视觉路径长度的变化绝不会扭曲真实区间跨度。\n"
     },
     "9": {
-      "source_sha256": "678648eefce28ce9ff4a17418c9fd465cd0d2606cfeed2391e01761bc8b15fd6",
+      "source_sha256": "5e791e8123a2b5d9929078002a3f88a557a7ce508893c03daf2d88bb8c84f925",
       "status": "reviewed",
-      "translation": "在[四基因组辐条案例](case-radial.md)中，跨度更长的连接路径会干净地绕过中间辐条，同时保持两端坐标丝毫不差。对照同一数据集的[弦图案例](case-chord.md)，可以看到视觉路径的长短绝不会改变来源区间的真实长度。\n"
+      "translation": "> **数据与操作延伸阅读**：[序列布局、窗口与分组](multi-sequence-layout.md)、[灵活参数](parameters.md)。\n"
     },
     "10": {
-      "source_sha256": "bc4e45859fca7a270fc1b9e042b512313eec2ecfb908ca38b092b004c0ea6aa0",
+      "source_sha256": "1aacab4d9a19230fb5a42bf95084cfc6fcf6a173220b4efd10d35dba74d47bf6",
       "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** 辐条排序、翻转与分组见[序列布局、窗口与分组](multi-sequence-layout.md)，按命名向量逐序列设定 `curvature` 或 `radius` 见[灵活参数](parameters.md)。\n"
+      "translation": "继续阅读：[辐条几何控制、分组扇区与外挂轨带](spokes-layout.md)。\n"
     },
     "11": {
-      "source_sha256": "887f7814adee73219ddbf1f49f2d630082e0d35ddfa29ac9f898c83a75a0f766",
-      "status": "reviewed",
-      "translation": "继续阅读[桑基双列图](sankey.md)。\n"
-    },
-    "12": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
       "status": "reviewed",
       "translation": "## 旗舰图 {#flagships}\n"
     },
-    "13": {
-      "source_sha256": "a1ecfb54c0b91748e73336807d63b296c71eae33bda299587c8614f06728e721",
+    "12": {
+      "source_sha256": "22fb398776d50c568b24d1ed04f0ac093589a7f436af3d19563f689cd8d720bb",
       "status": "reviewed",
-      "translation": "查看整合放射状骨架、CDS 箭头、跨辐条连带与外侧标签的四基因组辐条旗舰图。\n"
+      "translation": "查看完整的四基因组辐条图旗舰案例，浏览放射骨架、CDS 箭头、平滑跨辐条连带与外围名称标注。\n"
     }
   }
 }

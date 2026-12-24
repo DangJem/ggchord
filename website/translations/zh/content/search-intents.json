@@ -1,5 +1,5 @@
 {
-  "source_sha256": "97845b32406941066ddec79ba8b586988450c03072a4a5a9fe5bb22617a6cd78",
+  "source_sha256": "e48affb1d1005ef7238101754c77d1fa88725cca357d1217b288a06f0ca7d40a",
   "strings": {
     "0/title": {
       "source_sha256": "6f64915e45df7493a2be3fdaf9f028f35b47a51a193d17c6dff5cb89d80d8eb4",
@@ -12,9 +12,9 @@
       "translation": "在左右两列序列间绘制查询与目标区间的对应关系。"
     },
     "1/title": {
-      "source_sha256": "6e4f9ccded88ca1ebb6119d27dba375d713f836592e319d863e43f01a594c954",
+      "source_sha256": "bda1c83a4b62467c04a284a5bf53940c6afebf36d92cd4974e67f08e914c34be",
       "status": "reviewed",
-      "translation": "径向共线性图"
+      "translation": "辐条图"
     },
     "1/summary": {
       "source_sha256": "5cfdc6408333f89e2419b1c35103d7e4f02f85e9becc25e2fab6929207bca434",

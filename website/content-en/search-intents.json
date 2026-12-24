@@ -13,13 +13,15 @@
   },
   {
     "queries": [
+      "Spokes",
+      "辐条图",
       "径向共线性",
       "Radial",
       "Radial synteny"
     ],
     "url": "radial-synteny.html",
     "title": {
-      "en": "Radial synteny"
+      "en": "Spokes"
     },
     "summary": {
       "en": "Follow interval links from one query spoke to two subject spokes."

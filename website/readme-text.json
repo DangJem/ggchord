@@ -120,8 +120,8 @@
     "en": "The 16 comparisons between four references count all 952,368 forward nine-letter word-start pairs in 1 kb × 1 kb bins. Darker blue-green points mark denser bins. For the 78 reported local alignments, the stepped colour scale shows percent identity and line width shows length."
   },
   "fusion-caption": {
-    "zh": "先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。",
-    "en": "Compare the chord view (A), horizontal Sankey (B) and radial view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp)."
+    "zh": "先比较弦图（A）、横向桑基图（B）和辐条图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。",
+    "en": "Compare the chord view (A), horizontal Sankey (B) and spokes view (C). On the four-row collinear overview (D), follow the selected positions to the local gene context (E), then to the first 60 bases of a CDS on OQ646790.1 (F, 11,006–11,065 bp)."
   },
   "source-inputs": {
     "zh": "输入文件",
@@ -164,16 +164,16 @@
     "en": "license"
   },
   "radial-title": {
-    "zh": "Radial · 径向辐条上的共线性",
-    "en": "Radial · synteny along radial spokes"
+    "zh": "辐条图 · 沿放射轴的共线性",
+    "en": "Spokes · synteny along radiating axes"
   },
   "radial-caption": {
     "zh": "每根辐条承载一条参考序列。沿连带从一根辐条读到另一根，可以找到对应的区间。",
     "en": "Each spoke carries one reference. Follow a ribbon between spokes to locate the corresponding intervals."
   },
   "radial-alt": {
-    "zh": "从四基因组弦图派生的 Radial 旗舰",
-    "en": "Radial flagship derived from the four-genome Chord example"
+    "zh": "从四基因组弦图派生的辐条图旗舰",
+    "en": "Spokes flagship derived from the four-genome Chord example"
   },
   "sankey-title": {
     "zh": "Sankey · 镜像双列中的来源区间",

@@ -252,6 +252,12 @@ def build_site(out, args):
         shutil.copy2(WEB/'assets'/name, assets/name)
     for name in ('logo.png', 'logo.svg'):
         shutil.copy2(ROOT/'man/figures'/name, assets/name)
+    diagrams_src = WEB/'assets'/'diagrams'
+    if diagrams_src.is_dir():
+        diagrams_dst = assets/'diagrams'
+        diagrams_dst.mkdir(exist_ok=True)
+        for diagram in sorted(diagrams_src.glob('*.png')):
+            shutil.copy2(diagram, diagrams_dst/diagram.name)
     for row in json.loads((WEB/'home-previews.json').read_text()):
         source = ROOT/row['file']
         shutil.copy2(source, assets/source.name)

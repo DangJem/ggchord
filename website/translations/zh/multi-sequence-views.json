@@ -1,10 +1,10 @@
 {
-  "source_sha256": "4b30226e54435746148ec3d587bf5f6e491f193aaa3e4a1e7d72144f39eb643e",
+  "source_sha256": "b5f9f5b2a85b6cdd6b28a36955ab9ae784de5d07707ee1cbb58d1fed7b854ded",
   "blocks": {
     "0": {
-      "source_sha256": "2b1ff82493723fa503d460475812e7f85fbd328ed9e086fdff88db815b75320a",
+      "source_sha256": "e958ede76e8f0f8f3a7f8a2f2c8c301670c2274b2a397268ce7afbaf0643d237",
       "status": "reviewed",
-      "translation": "四幅图使用同一份教学比对。参考序列 A 长 100 bp，B 长 80 bp，唯一的匹配将 A 的第 20–40 位连接到 B 的第 30–50 位。在每幅图里找到这四个端点，就可以比较哪种布局更方便读区间范围、邻近区段或另一端的序列。\n"
+      "translation": "下面四幅图使用完全相同的数据——序列 A（100 bp）、序列 B（80 bp）及一条 21 bp 匹配（`A 20–40` ↔ `B 30–50`）——仅替换最后一行 `coord_*()`。对比不同投影带来的视觉焦点差异，有助于为实际课题挑出最清晰的视图。\n"
     },
     "1": {
       "source_sha256": "8ad15aba6e0ff2bd37edcd910e5ca3e1f92da56e078132df1ba09cfea0d5321d",
@@ -12,49 +12,49 @@
       "translation": "## 按问题选择视图 {#comparison}\n"
     },
     "2": {
-      "source_sha256": "0a5ab112bc3cc881d401cdf4ca65bc632f16e388e7fd0c54fa78268da1f861bb",
+      "source_sha256": "4cf6add827614d5d2f7a44b7c491fda1035f8536b290bbc102c9d950ffe8bcdf",
       "status": "reviewed",
-      "translation": "先定位端点，再比较形状。圆弧便于总览，平行行便于阅读区间顺序，辐条便于追踪多条参考之间的关系，双列便于区分查询和目标角色。\n"
+      "translation": "圆弧（`Chord`）适合总览全局，平行行（`Collinear`）适合比对顺序与距离，放射轴（`Spokes`）适合一中心对多伙伴，镜像双列（`Sankey`）适合强调查询与目标的流向角色。\n"
     },
     "4": {
       "source_sha256": "c370fd7a98f4a72e0de4398d643a0a4c093ba708765ab1f8574a1fafae9652fb",
       "status": "reviewed",
-      "translation": "## 用圆弧总览关系 {#chord}\n"
+      "translation": "## 用圆弧总览全局关系 {#chord}\n"
     },
     "5": {
-      "source_sha256": "a7c55d60cf26a04e9491ab9ebed06798877ea7e27818093bccab9a064c6fd7d7",
+      "source_sha256": "22ae34fb264a55ed195c33d5ff1e320f6684a4d3ad0c85ec671bcc128f12ea05",
       "status": "reviewed",
-      "translation": "沿带边从 B 的 30–50 bp 回到 A 的 20–40 bp。A 所在的长弧继续延伸到 100 bp。[阅读弧线坐标](chord.md)。\n"
+      "translation": "沿圆周从 B（`30–50 bp`）回溯到 A（`20–40 bp`）；A 占更长的圆弧，直接体现 100 bp 与 80 bp 的长度差。详见[弦图](chord.md)。\n"
     },
     "7": {
-      "source_sha256": "4cd74222968330e0973fe889e7d9b68f6b8b02582d52c3fcff64036a0dc6ace2",
+      "source_sha256": "7904f0f32e2bce109fafd2c263c1a0a14a23d0e3abb2c897ef7540c60ad6320a",
       "status": "reviewed",
-      "translation": "## 用平行行读取顺序与距离 {#collinear}\n"
+      "translation": "## 用平行行读出顺序与距离 {#collinear}\n"
     },
     "8": {
-      "source_sha256": "41b940ed740292a442bcfa2bbca3d6a5c29781c3d5594ba2260a2b2a367fa740",
+      "source_sha256": "b0a0c9bb990857bc6b56446153d4f51d73a373d6a7cac545d58f5b120395feb5",
       "status": "reviewed",
-      "translation": "两行均从左侧开始。同为 21 bp 的区间在较短的 B 行上占比更大。[再添加一对区间](collinear.md#adapt)。\n"
+      "translation": "两把直尺都从左端起步，同样 21 bp 的区间在较短的 80 bp 序列 B 上占比更大。详见[共线性图](collinear.md#adapt)。\n"
     },
     "10": {
-      "source_sha256": "9d650e0733b57358684fc90417714853fdd838558e6437158e5a349654c69611",
+      "source_sha256": "f33eb5a98f660065163439466b1aa441644017b4d18127f2434dac6885b1e11b",
       "status": "reviewed",
-      "translation": "## 沿辐条追踪关系 {#radial}\n"
+      "translation": "## 用辐条围绕中心追踪关系 {#radial}\n"
     },
     "11": {
-      "source_sha256": "bb48f6e5a95ecf519d089f805b8a908b1ab351708a96e2cfc0b023b030418ec5",
+      "source_sha256": "f6f341b09fd5f3cb02b437f15bd16bc951c2d644576cae7bd263c545905386ed",
       "status": "reviewed",
-      "translation": "两条参考均从中心开口向外延伸。先比较方向箭头，再沿各辐条读取区间。[加入另一根辐条](radial-synteny.md#adapt)。\n"
+      "translation": "两条直尺从中心开口向外辐射，为连接色带留出宽阔扇区。详见[辐条图](radial-synteny.md#adapt)。\n"
     },
     "13": {
-      "source_sha256": "04fb6ca6945c43ac48b522f78d4810f2da4753733d979c07af0adde005ec1fce",
+      "source_sha256": "da3c75dd109fd3492dc7101ee32c3b3a735d83879b682a0208fdde9962eda2fe",
       "status": "reviewed",
-      "translation": "## 用双列区分两端角色 {#sankey}\n"
+      "translation": "## 用镜像双列区分两端角色 {#sankey}\n"
     },
     "14": {
-      "source_sha256": "c427c76c83030a5db4226951fb8822ffcb02491cd240eab8db294804ca7f6abe",
+      "source_sha256": "1dd70c2048e17b7397594137d46e8e7333261ee677982547da02fad9b496910e",
       "status": "reviewed",
-      "translation": "在左列找到 A，在右列找到 B。其他副本仍可用于不同的端点角色。[比较两条连带](sankey.md#adapt)，或[用四个坐标画线段](dotplot.md)。\n"
+      "translation": "A 位于左侧查询列、B 位于右侧目标列；未参与匹配的镜像副本依然保留以备反向连接，但绝不会虚构关系。详见[桑基双列图](sankey.md#adapt)或[序列点阵图](dotplot.md)。\n"
     }
   }
 }

@@ -1,175 +1,145 @@
 {
-  "source_sha256": "5931c82b26d6856d71dbbae36989df4833ede39e49962a07f50227a695f09fe4",
+  "source_sha256": "6468a7381506a9b1150cc81a783740ea398186622cf4e7534335ef37487d02b8",
   "blocks": {
     "0": {
-      "source_sha256": "5a61ffd866da80a9c26cc78f4b73bbec6b66fc51fd26cecc7ae6d0a1a3504b52",
+      "source_sha256": "0c1d60f5a3581620c68ec29b36c8132d2c33734f369a835fb5d72b36ccc7d5e8",
       "status": "reviewed",
-      "translation": "在写下第一行 R 代码之前，先建立一套清晰的**视觉语汇**大有裨益——明白每一种图形记号代表什么科学事实，以及不同坐标系分别擅长回答哪类生物学问题。只要能毫不费力地读懂图形，写出对应的绘图代码就会水到渠成。\n"
-    },
-    "1": {
-      "source_sha256": "680fe0f4431828092d098d3a559e658543b17cb2e9762577fab98582311a49b5",
-      "status": "reviewed",
-      "translation": "## 全站通用的六类视觉记号 {#marks}\n"
+      "translation": "选对坐标系，比反复微调配色更能决定一张科研图的可读性。在 `ggchord` 中，所有视图都读取完全相同的规范序列、特征、连接和信号表，切换几何形态只需改一行代码——真正值得掌握的能力，是**判断哪种投影最能让你的生物学规律一目了然**。\n"
     },
     "2": {
-      "source_sha256": "9f25af88b76775be409a1d1ab2798bf729312448885c50ce07cf7a979a2ece11",
+      "source_sha256": "ec600ec1cc58b99d19188220a27e0543264cca6f3e55196b5c3843c2c37bdc05",
       "status": "reviewed",
-      "translation": "几乎所有 `ggchord` 图形都由以下六种语义一贯的记号组成：\n"
+      "translation": "![ggchord 七大坐标系与 Fusion 多视图组合的视觉蓝图](../assets/diagrams/diagram-coordinate-atlas.png)\n"
     },
     "3": {
-      "source_sha256": "c87f2e1b547b6817f0849950a020becea124b914883f1253b26e6cc54a1b2c22",
+      "source_sha256": "adeaedb3dde66aedcc4d6b3fbafb298288dba2c0f54cdc1116fc55dcc639246a",
       "status": "reviewed",
-      "translation": "| 视觉记号 | 生物学含义 | 读图要点 |\n"
+      "translation": "<figcaption>七种坐标系与 Fusion 共享同一套数据与图层语法，按科研任务分为多序列比较、环形分子结构、双轴与残基视图及跨尺度组合四大类。</figcaption>\n"
     },
-    "4": {
+    "5": {
+      "source_sha256": "de3433908f6ab643f308471011d6c55a05b72ea967e365f417dbb0ace24949ae",
+      "status": "reviewed",
+      "translation": "## 按生物学问题选择视图 {#views}\n"
+    },
+    "6": {
+      "source_sha256": "e3c79ce365b4c13cf8eeb0749b7dbcd80ec98158e3ce2f9b9b7e15718ab3cfcc",
+      "status": "reviewed",
+      "translation": "### 比较多条基因组或基因簇 {#multi-sequence}\n"
+    },
+    "7": {
+      "source_sha256": "c4e811e4e0b8908b9347af0d1f422ed16afb07aa2f9b6235c7adf9b03168cb16",
+      "status": "reviewed",
+      "translation": "- **弦图（`coord_chord()`）** 将序列弯成圆弧排布在同一圆周上。适合在紧凑画幅中总览 2–10 条基因组间的全对全同源区块，配合分组间隙（`seq_groups()`）与高密连线聚合（`stat_link_bundle()`）尤为清晰。\n"
+    },
+    "8": {
+      "source_sha256": "14d0340385123be53413d2e60264889605c7f09fa6007b2ce92644517013d906",
+      "status": "reviewed",
+      "translation": "- **共线性图（`coord_collinear()`）** 将序列排成平行横行或竖列。只要核心问题是**基因排列顺序、局部倒位、真实物理距离或同源锚点对齐**（`align = \"anchor\"`），或需要展示反向平行 DNA 双链（`layout_pair()`），它都是首选。\n"
+    },
+    "9": {
+      "source_sha256": "94b58e18df3b6bae88d3e6a4ec6e63d8b32e0f0b4c37daa11d68e684ab8d47d2",
+      "status": "reviewed",
+      "translation": "- **辐条图（`coord_spokes()`）** 让各条序列作为直线标尺从中心向外辐射。它兼具直线标尺的精确读数与辐条间的开阔扇区，适合展示一条核心基因组与多条伙伴谱系之间的对应关系。\n"
+    },
+    "10": {
+      "source_sha256": "c0a9b1eff7d7f40abf6722df33f16c2cb8a8b8aba465fd4edfead2a5bd4a0824",
+      "status": "reviewed",
+      "translation": "- **桑基图（`coord_sankey()`）** 将序列镜像分布到查询列（左或上）与目标列（右或下）。当**查询 → 目标的方向性**和按真实长度缩放的连带宽度是重点时最为直观。\n"
+    },
+    "11": {
+      "source_sha256": "d74afde528b18ef1bd8f35c5341fa3bd82e81a14923db83d7a96520def1c10db",
+      "status": "reviewed",
+      "translation": "### 绘制环状分子与同心比较环 {#circular}\n"
+    },
+    "12": {
+      "source_sha256": "32257f6407570a501978a052c0fb8f83913853ea725cf764392ecbb96ad80882",
+      "status": "reviewed",
+      "translation": "- **单环圆图（`coord_circular()`）** 将单条质粒、噬菌体或细胞器基因组首尾闭合为 360° 圆环，原生支持跨原点特征、方向引物、碱基间酶切、定量信号环及外围肘形引线避让标注。\n"
+    },
+    "13": {
+      "source_sha256": "86d4fe8d35a8e3c8e387fd03e710b30526092768e91f36b944c5d1cba72d738a",
+      "status": "reviewed",
+      "translation": "- **多环圆图（`coord_circular(rings = \"groups\")`）** 把相关环状分子排布到**同心圆环**（`layout_ring()`）上，以零交叉径向连带对齐保守功能盒，并支持按环独立配置定量轨带。\n"
+    },
+    "14": {
+      "source_sha256": "20855c68f099d0ed77110719b83e14312e0cff2f17d86e19975c8ec88fb7c320",
+      "status": "reviewed",
+      "translation": "### 诊断重复、点突变与跨尺度叙事 {#dotplot}\n"
+    },
+    "15": {
+      "source_sha256": "eb86e36e7898bddffacd53a5a139010d25fea77913304af02df8097f09317bc0",
+      "status": "reviewed",
+      "translation": "- **序列点阵图（`coord_dotplot()`）** 以横轴表查询、纵轴表目标：右上斜线表示正向共线性，右下斜线揭示倒位，平行偏移斜线反映重复或易位，配合 `geom_dotplot_point()` 还可直接呈现精确 k-mer 重复云。\n"
+    },
+    "16": {
+      "source_sha256": "11e92675b8c6c190ccf6bdebd31fc4c202025f75e38b4a95fba3416f2ba3a3a1",
+      "status": "reviewed",
+      "translation": "- **序列网格图（`coord_grid()`）** 将单个核苷酸或氨基酸渲染为可自动折行的离散字符矩阵，诚实保留比对缺口（`pos = NA`），支持参考点差高亮（`reference = ...`）、一致序列、香农比特或概率序列标识、酶切切口与行内配对弧线。\n"
+    },
+    "17": {
+      "source_sha256": "32a2fdcbf596897a94bc06e2fa3fc2d6d66f95c0b478c27b8c2a417027664710",
+      "status": "reviewed",
+      "translation": "- **Fusion 多视图组合（`ggchord_fusion()`）** 将任意多个独立 `ggchord` 图形按网格或自定义矩形（`layout_panel_rect()`）排在同一版面上，并用真实生物学区间桥接跨面板对应关系——在一张图里把读者从四基因组全局一路引导至 60 个碱基。\n"
+    },
+    "18": {
+      "source_sha256": "8b7033bd6dee32eb1f2cfd2d990135045f9a50419fa93b4cb0bb8133b72eef8b",
+      "status": "reviewed",
+      "translation": "## 贯穿全图的六种视觉记号 {#marks}\n"
+    },
+    "19": {
+      "source_sha256": "5d713df3f99c20709438e5082abdcb4592ed1d90803467266df12348234ac836",
+      "status": "reviewed",
+      "translation": "无论切换哪种坐标系，生物学证据都对应以下六种一致的图形原语：\n"
+    },
+    "20": {
+      "source_sha256": "fb33483920117c711ec0960ccb106a0870cd28aac94455bae41adbc6c2d5fa7d",
+      "status": "reviewed",
+      "translation": "| 视觉记号 | 表达的生物学含义 | 读图要点 |\n"
+    },
+    "21": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "5": {
-      "source_sha256": "d66ff72e5dc7627a3fd865116cdb7558c7a4374c92408047c7a5657adc55b86f",
-      "status": "reviewed",
-      "translation": "| **序列骨架** | 具有完整来源长度（`1..L`）的参考分子。 | 读任何注释前，先看刻度尺与骨架大箭头，确认比例尺与显示方向。 |\n"
-    },
-    "6": {
-      "source_sha256": "dabf92a26f8087624dec435819ca895b796d81b7b21e3b9f9e76e26b61ef966e",
-      "status": "reviewed",
-      "translation": "| **区间特征与基因箭头** | 编码区、启动子、结构域、引物或高亮区段（`start..end`）。 | 箭头尖端指示**生物链向**（`+` 或 `-`），与骨架是否被翻转显示彼此独立。 |\n"
-    },
-    "7": {
-      "source_sha256": "1264eb267d19d3cbe782709a265accd18a0c0250cd320231403ca4c9e5dd6e14",
-      "status": "reviewed",
-      "translation": "| **位点与碱基间切口** | 单残基位置（`pos`）或限制性酶切边界（`0..L`）。 | 切口落在碱基*之间*；交错酶切可在上下两条链标出不同边界。 |\n"
-    },
-    "8": {
-      "source_sha256": "51c6ac51bb1f57aede4beb313898cf15e7afef411852d4ccfa929eba41ad2541",
-      "status": "reviewed",
-      "translation": "| **连接带与点连线** | 观测到的区间比对（HSP、共线性块）或点对点配对。 | 连带两端的宽度严格对应各自序列上的真实跨度；交叉带往往提示倒位或重排。 |\n"
-    },
-    "9": {
-      "source_sha256": "38a91f5a3db30080afb09499f3ff3c8de61660d06face1b3c798b62c64b39120",
-      "status": "reviewed",
-      "translation": "| **定量数据轨** | 沿序列测得的数值（GC%、测序深度、覆盖度、占空率）。 | 数值高低请读轨带对应的数值 Y 轴；毫米厚度决定视觉空间，而非数据大小。 |\n"
-    },
-    "10": {
-      "source_sha256": "a0ad7333a4f442eba3b6f94c98dfff4440124c5518c006441e02bc104443b415",
-      "status": "reviewed",
-      "translation": "| **字符格、一致序列与标识** | 对齐列中的单个 DNA、RNA 或氨基酸字母。 | 空位（`-`）占据比对列，但没有来源残基编号（`pos = NA`）。 |\n"
-    },
-    "11": {
-      "source_sha256": "d9090caf3f0f4486313c549e3611719033278cd12eeba436b8ed0876185bb782",
-      "status": "reviewed",
-      "translation": "## 在七套坐标系与 Fusion 之间做选择 {#views}\n"
-    },
-    "12": {
-      "source_sha256": "892990ddd3ba8a4c3dd3359f8f7eebaf51ba8a594018f9799323bbd6374df848",
-      "status": "reviewed",
-      "translation": "每一套坐标系都将相同的生物学记录投影到不同几何空间中，以凸显不同维度的问题：\n"
-    },
-    "13": {
-      "source_sha256": "d17ec4778124ef15bc1cf9c8b20f5dc0ecee5b59667380959e6768c1c04c43fe",
-      "status": "reviewed",
-      "translation": "### 比较多个序列之间的关系 {#multi-sequence}\n"
-    },
-    "14": {
-      "source_sha256": "9d9df75ca54f2c24c1187b46adb2225f49afad090a0529246d3054077c9223ea",
-      "status": "reviewed",
-      "translation": "- **弦图（`coord_chord()`）：** 将多条参考排成共享圆环上的圆弧。适合 2–10 条序列的全局同源关系总览，一眼识别最显著的共享大区块。\n"
-    },
-    "15": {
-      "source_sha256": "f5219f78c15116a22d77c2149e34bdaa4b9ccc81d483792c4ed82dc45e64a6d4",
-      "status": "reviewed",
-      "translation": "- **共线性图（`coord_collinear()`）：** 将序列排在平行水平行（或竖直列）上。最适合阅读基因顺序、共线性保守区、倒位、共享坐标轴，以及**正反双链配对视图**（`layout_pair()`）。\n"
-    },
-    "16": {
-      "source_sha256": "c46d66f9a3025da09fa3d6c3614ddf05ee6d3c6a53c8d11f233c7cf74e3cd3b8",
-      "status": "reviewed",
-      "translation": "- **辐条图（`coord_spokes()`）：** 将每条序列投影为从中心枢纽向外放射的直尺。兼具直尺易读性与辐条间宽敞走廊，非常适合一条核心序列同时连向多条伙伴序列的场景。\n"
-    },
-    "17": {
-      "source_sha256": "89004e7e89272062268eb950ded071ba39779c79477b9dfcf01396162ca2f7ce",
-      "status": "reviewed",
-      "translation": "- **桑基双列图（`coord_sankey()`）：** 将参考镜像排布在左侧查询列与右侧目标列。最适合突出方向性（查询 → 目标）以及按真实长度缩放的带体宽度对比。\n"
-    },
-    "18": {
-      "source_sha256": "7b0d49c62814aa74b556a1b7384fd1bdaec2826b8900b2c4f3e8a7f3a321239d",
-      "status": "reviewed",
-      "translation": "### 审视环状分子与同心多环 {#circular}\n"
-    },
-    "19": {
-      "source_sha256": "7f42a2fd9ec8d8f5b412b4af51c624470d772687066dbea09ad490a6f2d7ca28",
-      "status": "reviewed",
-      "translation": "- **单环圆图（`coord_circular()`）：** 将单条环状分子（如表达质粒或细胞器基因组）闭合为完整 360° 圆环，原生支持跨原点特征、引物、酶切位点、定量环带以及高密度圈外引线标注。\n"
-    },
-    "20": {
-      "source_sha256": "74da2804a598ae5d00e68ddf0f94cfe27183580896f6aacb618a634c5cd67577",
-      "status": "reviewed",
-      "translation": "- **多环圆图（`coord_circular(rings = \"groups\")`）：** 将分组或多条基因组排布到**同心圆环**上，各环可拥有独立定量轨带，跨环同源连带则清晰穿过环间走廊。\n"
-    },
-    "21": {
-      "source_sha256": "7a0d58cd88a79e0de9c7b60a69d1b6cb9f156eed9b64c17dd41006598a6098ee",
-      "status": "reviewed",
-      "translation": "### 诊断成对比对结构与重复序列 {#dotplot}\n"
-    },
     "22": {
-      "source_sha256": "8f571653bc7cb7635c58bce556c43cc0d76daf4c12541fd37d6aab95814f4526",
+      "source_sha256": "3bd2899324d7856ceb8bf3b56bf4fd6e02746931ad27a1491e6ad091f188308c",
       "status": "reviewed",
-      "translation": "- **点阵图（`coord_dotplot()`）：** 横轴为查询位置、纵轴为目标位置。上升对角线表示正向共线性，下降对角线揭示倒位，平行错位对角线提示重复或易位，短词匹配点云则暴露精细重复结构。\n"
+      "translation": "| **序列骨架** | 拥有完整真实长度（`1..L`）的参考分子。 | 骨架末端大箭头表示*展示路径方向*，独立于具体基因的生物学链向。 |\n"
     },
     "23": {
-      "source_sha256": "5769af2a49866f448e7385dcde783f1721492902c7b2aac76df5060e1cc47780",
+      "source_sha256": "e4a9b8d1270a826d81a9fdc45bfb806affebc0da3a5e3eb1cb967ffcc8944bfb",
       "status": "reviewed",
-      "translation": "### 阅读单字符比对并贯通多尺度 {#grid-fusion}\n"
+      "translation": "| **区间特征与基因箭头** | 编码序列、启动子、结构域、引物或高亮区段。 | 箭头尖端始终表示*生物学链向*（`+` 与 `-`），即使骨架翻转也不例外。 |\n"
     },
     "24": {
-      "source_sha256": "b89f1a93e38a4e699d1e7a676163c4bf37303273011d653de21db90cca6a982e",
+      "source_sha256": "6738898a6ed5f816c6c0c5d64ade59ded035a4de94bb5b5843fd0b759ccb5421",
       "status": "reviewed",
-      "translation": "- **序列网格图（`coord_grid()`）：** 将离散字符矩阵整洁折行展示，整合残基配色、真实空位、一致序列行、序列标识（bits/probability/count）、列轨带、碱基间切口与链内配对弧线。\n"
+      "translation": "| **位点与碱基间切口** | 单个残基位置（`pos`，`1..L`）或酶切边界（`0..L`）。 | 交错酶切可在上下两条链的不同碱基间边界分别标记切口。 |\n"
     },
     "25": {
-      "source_sha256": "bad3e487b93fac97c882306a7ad8f574a9f7052d44672169024daf802b67699f",
+      "source_sha256": "a42b1a5c5f39ee17b350ea50ce55a3d8b340ea6cdc685642ba5d413c2d94e973",
       "status": "reviewed",
-      "translation": "- **Fusion 多视图组合（`ggchord_fusion()`）：** 它不是单一坐标系，而是**多面板联动组合引擎**。可将任意独立的 `ggchord` 子图自由拼排，并用真实源区间连接跨面板对应区域——例如从四基因组总览一路追踪到共线性基因窗口，最终放大至 60 个碱基。\n"
+      "translation": "| **连带与点连接** | 成对区间比对（HSP、共线性块）或单点对应。 | 连带两端的宽度严格对应各自序列标尺上的真实区间长度。 |\n"
     },
     "26": {
-      "source_sha256": "0c29f12beab2bced22433abc9e588770261754387ecb8f2fa91325a66a53d56b",
+      "source_sha256": "21db7c8c9b16365c98018d7f322a682d3eb89f3721e5bcaa445ed9dae924db79",
       "status": "reviewed",
-      "translation": "## 下一步该去哪里？ {#next-steps}\n"
+      "translation": "| **定量轨带** | 沿序列测得的连续或离散数值（GC%、测序深度、占据度、热图块）。 | 读数看轨带纵轴刻度；轨带厚度（`mm`）仅控制页面印刷空间。 |\n"
     },
     "27": {
-      "source_sha256": "2d5469296535887843be025b3e52273bdabb39db1f92f1a4e4c6f1a5ef519460",
+      "source_sha256": "f1da5dc04d0124ef38ce66cea31081436407ed27b78f172b81a88ea87fc65ff2",
       "status": "reviewed",
-      "translation": "| 你现在想做什么 | 推荐入口 |\n"
+      "translation": "| **字符单元格、一致序列与标识** | 离散比对列上的单个字母。 | 缺口（`-`）占据比对列，但不拥有来源序列编号（`pos = NA`）。 |\n"
     },
     "28": {
-      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "source_sha256": "0c29f12beab2bced22433abc9e588770261754387ecb8f2fa91325a66a53d56b",
       "status": "reviewed",
-      "translation": "| --- | --- |\n"
+      "translation": "## 下一步 {#next-steps}\n"
     },
     "29": {
-      "source_sha256": "292c7b2ed164b859e36cc7821db067c2895f107bdefcd585d8577780c5279de0",
+      "source_sha256": "04f8a95ed41bf0ae1d74cd132ca28399b9b5a70d369602abaa61b9f1e6a260ff",
       "status": "reviewed",
-      "translation": "| 了解全新 `ggchord` 徽标背后的文化与科学意象 | [徽标故事：《萬序歸弦圖》](logo-story.md) |\n"
-    },
-    "30": {
-      "source_sha256": "06f4d000d329a9bc7bafc26aa3d8720444f45b83d259f23074ffd237814685a9",
-      "status": "reviewed",
-      "translation": "| 5 分钟内安装 `ggchord` 并保存第一幅图 | [开始使用](installation.md) |\n"
-    },
-    "31": {
-      "source_sha256": "928e86909feef2ce8c22e847f506c542cf1b0359453bbbf76eb6a0077ac746dc",
-      "status": "reviewed",
-      "translation": "| 像读教科书一样逐章掌握某一套坐标系 | [绘图指南](chord.md)（8 个专题章节） |\n"
-    },
-    "32": {
-      "source_sha256": "15f950a27ec851cd8ab89bd2f7e63674bbf3a8e43f282dfb03c1243153d2e620",
-      "status": "reviewed",
-      "translation": "| 导入 FASTA/GFF3/GenBank/BLAST/PAF/BED/VCF，或深入轨带、形状与标度 | [数据与操作](formats.md) |\n"
-    },
-    "33": {
-      "source_sha256": "85ce647088aa61019cc8e10bfbab054762e6be584b457ccdf62904107e93b4e3",
-      "status": "reviewed",
-      "translation": "| 精确查检函数签名、默认值与错误契约 | [API 参考](reference.md) |\n"
+      "translation": "继续阅读[发展历程与架构演进](ggchord-history.md)，了解这八类视图如何汇聚为 `v0.50.0` 统一分层引擎；探索[`ggchord` 徽标背后的故事](logo-story.md)；或直接进入[开始使用](installation.md)运行代码。\n"
     }
   }
 }

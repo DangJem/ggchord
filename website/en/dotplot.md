@@ -1,49 +1,43 @@
-To read a dot plot, pick one position on each of two rulers. The horizontal ruler describes the query sequence A; the vertical one describes the subject B. Their intersection marks a pair of positions. A local alignment, commonly called an HSP, supplies a pair at each end of the match. Joining those two points makes a segment whose location and direction you can read on both rulers.
+A dot plot maps the query sequence onto the horizontal axis and the subject sequence onto the vertical axis. Every point `(x, y)` represents a pair of coordinates; a local alignment (HSP) connects its start pair to its end pair as a diagonal segment whose slope immediately reveals relative orientation.
 
 ## Read a single segment from four coordinates {#draw}
 
-The input links A at 20–40 bp to B at 30–50 bp. With both strands positive and both axes increasing, the segment rises from (20, 30) to (40, 50).
+This one-row HSP links A (`20–40 bp`) to B (`30–50 bp`). With both strands positive and both axes increasing, the segment rises cleanly from `(20, 30)` to `(40, 50)`.
 
 {{example:first-dotplot}}
 
-The plot uses ordered bounds on each reference; strand evidence determines the pairing of the segment ends. When importing an HSP, retain its source fields so the ordering and strand assignments can be checked later.
+Bounds stay ascending (`start <= end`, `start2 <= end2`); `strand` and `strand2` decide which ends pair together. Keeping original source fields alongside canonical bounds lets you audit every slope against the raw alignment table.
 
 ## Read additional segments {#adapt}
 
-Add two more illustrative rows. The six-base match at A 70–75 bp and B 10–15 bp is short and rises to the right. The match at A 45–56 bp and B 60–71 bp has a negative subject strand and falls to the right.
+Add two more matches: a short 6 bp forward match (`A 70–75` vs. `B 10–15`) that rises steeply to the right, and a reverse-strand match (`A 45–56` vs. `B 60–71`, `strand2 = "-"`) that falls from `(45, 71)` down to `(56, 60)`.
 
 {{example:dotplot-pair}}
 
-Keep the smaller subject coordinate in `start2` even on the minus strand. In the falling example, the query starts at 45 and pairs with subject position 71. The other end pairs 56 with 60. This distinguishes a reversal in the alignment from changing the direction of a display axis.
+Recording `start2 <= end2` even on the minus strand separates a biological inversion from flipping a display axis — compare both effects in [source strand vs. displayed axis direction](dotplot-axes.md).
 
-To explain a falling segment, compare [source strand and displayed axis direction](dotplot-axes.md).
+## Read ribbons alongside their dot-plot signatures {#patterns}
 
-## Read a ribbon and its matching segment {#patterns}
-
-The top of each column shows query Q above subject S. Each letter stands for an invented 20-position block. A ribbon connects two copies of the same block. Below it, the same two intervals become a segment with Q on the horizontal axis and S on the vertical axis. Both axes increase. Follow the rust-coloured B through all five columns.
+Each column below compares two synthetic sequences Q and S composed of 20-position blocks: collinear ribbons on top, the exact same intervals projected in `coord_dotplot()` underneath. Follow the rust-coloured **B** block across all five structural scenarios.
 
 {{example:dotplot-block-patterns}}
 
-| Column | What to look for |
+| Pattern | Visual signature in `coord_dotplot()` |
 | --- | --- |
-| Baseline | A, B, C and D occur once in the same order and direction. Their four segments follow one rising diagonal. |
-| Inversion | B points left on S. Its ribbon crosses in the middle and its segment falls from (21, 40) to (40, 21). |
-| Insertion / deletion | Only S contains the grey X at 41–60. No ribbon ends there. C and D resume 20 positions higher on the subject axis. The two sequences alone leave open whether S gained the block or Q lost it. |
-| Relocation | B moves past D on S. Its segment still rises across Q positions 21–40, now at S positions 61–80. |
-| Duplication | One B on Q connects to two copies on S. Two parallel segments span the same Q interval at different S positions. |
+| Baseline | A, B, C, D lie along one unbroken rising diagonal. |
+| Inversion | B reverses on S; its ribbon twists and its segment falls from `(21, 40)` to `(40, 21)`. |
+| Indel | An inserted block X on S shifts C and D upward by 20 positions, opening a vertical offset. |
+| Relocation | B moves past D on S, keeping a rising slope shifted up to `61–80`. |
+| Duplication | One copy of B on Q matches two copies on S, producing two parallel segments above `21–40`. |
 
-These are geometric examples of possible sequence differences. With observed data, use the underlying matches and independent sequence evidence to test an evolutionary explanation.
+## Plot exact k-mer word matches {#words}
 
-## Put a dot at each matching pair {#words}
-
-Slide a window five letters wide along each of two cactus DNA fragments. Wherever the two windows spell the same word, plot their starting positions with `geom_dotplot_point()`. A word that occurs twice in each fragment contributes four dots. Neighbouring matches form a diagonal, while repeats and chance matches scatter dots away from it. A longer word makes an exact match more selective. Dotter takes a related approach by scoring a window around each position pair. [Dotter paper](https://pubmed.ncbi.nlm.nih.gov/8566757/)
-
-The two Opuntia fragments AF191659.1 and AF191658.1 come from the bundled Biopython teaching alignment. Removing alignment gaps restores the position on each original sequence. This example compares the recorded forward strands and finds 3,572 pairs of identical five-letter words. The point colour and its legend identify the first letter of the matching word. [Source alignment](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)
+Before running a gapped aligner, scanning exact k-mer words with `find_kmer_matches()` and plotting them via `geom_dotplot_point()` exposes contiguous diagonals, tandem repeats, and fine-scale divergence. Below, exact 5-letter forward matches between two bundled *Opuntia* chloroplast sequences (`AF191659.1` and `AF191658.1`, gaps removed from the [Biopython teaching alignment](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)) form a sharp main diagonal surrounded by background word hits, just like classical dot-matrix tools such as [Dotter](https://pubmed.ncbi.nlm.nih.gov/8566757/).
 
 {{example:dotplot-word-matches}}
 
 ## Flagship figures {#flagships}
 
-Read one cell in the four-sequence matrix as a two-axis plot. Then find the same two sequence names with their positions swapped and compare the directions of the matching segments. For importing BLAST/PAF tables, filtering evidence, and inspecting exported coordinates, see [Read alignments and relationships](import-relations.md) and [Evidence operations](evidence-operations.md) in **Data and operations**.
+Examine a four-sequence all-vs-all matrix uniting binned exact k-mer clouds with BLASTN HSP segments. For importing BLAST/PAF tables and filtering alignments, see [Read alignments and relationships](import-relations.md) and [Evidence operations](evidence-operations.md).
 
 {{flagships:dotplot}}

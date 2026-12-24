@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ea4b0aad5d1ee5ea714d29926d839eb811792d79a696907da2bc76aaaa7da6cc",
+  "source_sha256": "8e9d7f745990a58e6540ac03af3915cb24d1821f8f724bdf975923f9aeadd480",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -572,9 +572,9 @@
       "translation": "来源实例、轨道与新视图"
     },
     "114/title": {
-      "source_sha256": "f6a03b22c70c0b3c6f5ef31fe538fec08aa8c3c2899dfacf3dff59290ecdddd7",
+      "source_sha256": "99c7a4134854690f605284230b1ca8f36eaac8c50b6607e94a3af43950cf9c50",
       "status": "reviewed",
-      "translation": "HSP点阵图与径向共线性"
+      "translation": "HSP 点阵图与辐条图"
     },
     "115/title": {
       "source_sha256": "139441b5e05cbb6b9661e2edac3baa874aff978a2b263243eba94529428d7b3b",

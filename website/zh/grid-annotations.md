@@ -1,19 +1,20 @@
-`coord_grid()` 面板并不止于彩色字母。由于每个单元格同时带有比对列号 `column` 与来源位置 `pos`，你可以在同一坐标系中直接叠加列级定量轨带、区间特征、碱基间酶切切点、链内配对弧线以及跨行连接带。
+由于 `coord_grid()` 中每个单元格同时携带比对列号 `column` 与来源位置 `pos`，你可以在同一坐标系内直接叠加按列统计的定量轨带、碱基间酶切切口与行内配对弧线。
 
-## 列轨带、边界切点与配对弧线 {#overlays}
+## 列轨带、酶切边界与配对弧线 {#overlays}
 
-下方示例先用 `alignment_statistics()` 计算每一列的非空位占空率，并在上方以柱轨（`geom_track_col()`）呈现；在参考行上用 `geom_cuts(..., coord_space = "column")` 标出真实的碱基间边界，并用 `geom_link_line(..., route = "arc", coord_space = "column")` 连接同一行内的一对配对碱基。
+下例先用 `alignment_statistics()` 计算每列非缺口占据率并绘入顶部柱状轨带（`geom_track_col()`）；在参考行上，用 `geom_cuts(..., coord_space = "column")` 标出碱基间交错酶切，再用 `geom_link_line(..., route = "arc", coord_space = "column")` 绘制同一行内的配对弧线。
 
 {{example:grid-cuts-arcs}}
 
-## 列空间与来源空间 {#spaces}
+## 比对列空间与来源坐标空间 {#spaces}
 
-向网格面板添加 `geom_feature()`、`geom_site()`、`geom_cuts()`、`geom_link_line()` 或 `geom_link_ribbon()` 时，设置 `coord_space = "column"` 可直接按比对列号定位，设置 `coord_space = "source"` 则自动跨越内部空位将来源序列位置投影到比对列上。
+网格上的叠加图层支持两种显式坐标空间：
 
-- `geom_link_line(route = "arc")` 连接同一折行块内**同一行**上的两个位置（适合 RNA 茎环或回文结构）。
-- `geom_link_line(route = "straight" / "curve")` 与 `geom_link_ribbon()` 连接同一折行块内的**不同行**，并在跨越内部空位时保留完整的外侧单元格边界。
-- 跨越不同折行块的连接会显式报错，绝不绘制具误导性的跨块连线。
+- `coord_space = "column"` 直接按离散比对列号定位；
+- `coord_space = "source"` 自动将 1 基来源位置跨过内部缺口投影到对应列。
 
-> **数据与操作延伸阅读：** 全部轨带几何与网格四侧轨带见[定量轨道](tracks.md)，为轨带绑定 Y 轴标度见[标度作用域](scale-scope.md)。
+行内弧线（`route = "arc"`）连接同一折行块内单行上的两个位点；跨行直线或曲线连接同一块内的不同行。若连接横跨不同折行块，系统会直接报错，避免绘制断裂失真的跨块连线。
 
-继续阅读[仙人掌叶绿体 DNA 比对网格旗舰案例](case-grid.md)。
+> **数据与操作延伸阅读**：[定量轨带](tracks.md)、[标度作用域](scale-scope.md)。
+
+继续阅读：[蛋白质比对、参考点差与序列标识模式](grid-proteins.md)，或浏览[查尔酮合酶蛋白比对旗舰图](case-grid.md)。

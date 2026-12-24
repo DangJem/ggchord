@@ -15,14 +15,16 @@
   },
   {
     "queries": [
+      "Spokes",
+      "辐条图",
       "径向共线性",
       "Radial",
       "Radial synteny"
     ],
     "url": "radial-synteny.html",
     "title": {
-      "zh": "径向共线性图",
-      "en": "Radial synteny"
+      "zh": "辐条图",
+      "en": "Spokes"
     },
     "summary": {
       "zh": "沿辐条追踪一条查询参考到两条目标参考的区间连接。",

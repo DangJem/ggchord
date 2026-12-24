@@ -1,5 +1,5 @@
 {
-  "source_sha256": "c36808d46f85970354255ba6c59fc8a5ad3bee6ae0daa87c5fcda16854f3ad4e",
+  "source_sha256": "5f66314caec92af78950c51107839f50528c81bf9ad249b866e1083c92958258",
   "strings": {
     "0/caption": {
       "source_sha256": "ba7458c3989adf4fe8eaf052706e20a9e8be9441e0d003e226e48d48b233a651",
@@ -12,9 +12,9 @@
       "translation": "linear：同源数据全对关系"
     },
     "2/caption": {
-      "source_sha256": "b20da66ad1587c853ccb6b92fb920376f938c41d22de923eeafb7759b2e96b4b",
+      "source_sha256": "71c13fc6e9949091fc69e846e1dff30fb80fd3f461efed699bac291d6d974da8",
       "status": "reviewed",
-      "translation": "radial：同源数据全对关系"
+      "translation": "辐条图：同源数据全对关系"
     },
     "3/caption": {
       "source_sha256": "1885934f38eb5c2e2f2ec24ae1f2ad8a57409f43eff4aecc693372f5b2c40d47",

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ac14adea51c09c4d0001c22fa567ce7c07373d721cbe89010ada11661e33a08d",
+  "source_sha256": "27eeb27d13c2bc838df470202fadb66bb8c50880bd6c9050078288bdc2dc9e74",
   "strings": {
     "title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -152,9 +152,9 @@
       "translation": "四条参考序列的 16 种比较将全部 952,368 对正向九字母短词起点按 1 kb × 1 kb 分箱计数。青绿色点越深，该分箱的起点对越多。78 条已报告局部比对的阶梯色条表示一致性，线宽表示长度。"
     },
     "fusion-caption": {
-      "source_sha256": "2987fda8f60554b1dd8babec6b47d3202f0034056a96a714937da89e688df2ca",
+      "source_sha256": "a35a0211911a22da2a31272807176cc512713379252fcd0dc42333d945658c97",
       "status": "reviewed",
-      "translation": "先比较弦图（A）、横向桑基图（B）和径向图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。"
+      "translation": "先比较弦图（A）、横向桑基图（B）和辐条图（C）。然后在四行共线性总览（D）上找到所选位置，沿引线读到局部基因（E），再看 OQ646790.1 上相应编码序列的前 60 个碱基（F，第 11,006–11,065 位）。"
     },
     "source-inputs": {
       "source_sha256": "dc3ca68538d9224a89c56a31f779289424e810f865bb4409f440eefe54ceb564",
@@ -207,9 +207,9 @@
       "translation": "许可证"
     },
     "radial-title": {
-      "source_sha256": "113b5b228a9c8397fc04c6412df0c078d693aed67c84e2e11ad5bbb93e3b0838",
+      "source_sha256": "52c87384d243095818b5cdded5b62594e3ccd63583ef20e97a749b4f7cc9363d",
       "status": "reviewed",
-      "translation": "Radial · 径向辐条上的共线性"
+      "translation": "辐条图 · 沿放射轴的共线性"
     },
     "radial-caption": {
       "source_sha256": "bea07d2f1b2c6dcf8b6b50613b907751dea2e89ec04c640d5bd68be080f0e413",
@@ -217,9 +217,9 @@
       "translation": "每根辐条承载一条参考序列。沿连带从一根辐条读到另一根，可以找到对应的区间。"
     },
     "radial-alt": {
-      "source_sha256": "a86b179a58c5d2ca3070448470207dc29edad6ab4d9453ebec89c9d997faf31f",
+      "source_sha256": "b5b920e56fe9f38c8ca32a8cc2228649a6c1dcb6ff3c54b7187f1dcd8198d236",
       "status": "reviewed",
-      "translation": "从四基因组弦图派生的 Radial 旗舰"
+      "translation": "从四基因组弦图派生的辐条图旗舰"
     },
     "sankey-title": {
       "source_sha256": "58f5b066d4292ca992c518a96914794efc66ed7802ce7af88e4783fd8419ddf8",

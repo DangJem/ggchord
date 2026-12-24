@@ -1,120 +1,105 @@
 {
-  "source_sha256": "e43d89091c95503153f9e52390d94b5d740abc71e21a501ddff0c0615b103aeb",
+  "source_sha256": "f24752b68d64b64f08d8f36b2c67377c7f80d3c7b117fb02476aa88a0ad98296",
   "blocks": {
     "0": {
-      "source_sha256": "d8d4ea3698b1d78156b12e8d8fd5201a78e8a1c56734e6716e81e328fdd03e7f",
+      "source_sha256": "29a05e5885a1c23cf08e9d255c6356965b5f0cb5a6cf0d1ed3ae36f3317b9d06",
       "status": "reviewed",
-      "translation": "读点图时，要同时看两把尺子。横轴量查询序列 A，纵轴量目标序列 B。各选一个位置，两者的交点就表示一对坐标。一段局部比对（常写作 HSP）在匹配的两端各给出这样一对位置。连接两个交点，就得到一条线段；它落在哪里、朝哪里延伸，都可以从两条轴上读出来。\n"
+      "translation": "点阵图把查询序列放在横轴、目标序列放在纵轴。平面上的每个点 `(x, y)` 代表一对坐标；一条局部比对（HSP）连接它的起点对与终点对，形成斜线段，其斜率正负直接揭示相对链向。\n"
     },
     "1": {
       "source_sha256": "02857945ff0bd71e0ada3d2f2c9fb0928f5e50e2e55096a0685564acbdc3ee4b",
       "status": "reviewed",
-      "translation": "## 用四个坐标读懂一条线段 {#draw}\n"
+      "translation": "## 从四个坐标读懂一条比对线段 {#draw}\n"
     },
     "2": {
-      "source_sha256": "cbbf537a3610ff15b733671199cdcd6887f442a017d9cbdf537eb262b1f5656d",
+      "source_sha256": "98fbf30f91d203518fb012287ce9d1ee1382ac000495b41f7f82804bc194d792",
       "status": "reviewed",
-      "translation": "输入把 A 的 20–40 bp 连到 B 的 30–50 bp。两端均为正链、两轴均递增，因此线段从 (20, 30) 上升到 (40, 50)。\n"
+      "translation": "这条单行 HSP 将 A（`20–40 bp`）连至 B（`30–50 bp`）。在双链同为正向且双轴递增时，线段从 `(20, 30)` 笔直上升到 `(40, 50)`。\n"
     },
     "4": {
-      "source_sha256": "f77d01eef03ffffe90af03327adc67700b6777019220dc3d5895a56046c73981",
+      "source_sha256": "4371863eadb32717dcf4331577048efaef93af42908eccf58be1cb101da81182",
       "status": "reviewed",
-      "translation": "图中每条参考上的区间都使用升序边界，链向证据决定如何配对线段端点。读取 HSP 时保留来源字段，便于以后核对原始顺序和链向。\n"
+      "translation": "起止坐标始终按升序保存（`start <= end`、`start2 <= end2`），端点如何配对由 `strand` 与 `strand2` 决定。在规范字段旁保留原始比对列，便于随时回溯核对每条斜线。\n"
     },
     "5": {
       "source_sha256": "f1d5006694e05052e46d4e843ed4c42f5494989c69771c02ffa0a6449f9b8db6",
       "status": "reviewed",
-      "translation": "## 阅读其余线段 {#adapt}\n"
+      "translation": "## 叠加多条不同方向的线段 {#adapt}\n"
     },
     "6": {
-      "source_sha256": "4079546970345bb4b250eef34fd59f5815085cfcf8ea662a0a6bde38631cdda6",
+      "source_sha256": "71024abf903e6d809277dd78013fbf0832ef9a6522fc150fcf1ca0ffc2a0f739",
       "status": "reviewed",
-      "translation": "再加入两行示意数据。A 70–75 bp 与 B 10–15 bp 之间的匹配长 6 bp，线段较短，向右上方延伸。A 45–56 bp 与 B 60–71 bp 的匹配在目标端为负链，线段向右下方延伸。\n"
+      "translation": "再加入两条匹配：一条 6 bp 正向短匹配（`A 70–75` 对 `B 10–15`）向右上方延伸；一条反向匹配（`A 45–56` 对 `B 60–71`，`strand2 = \"-\"`）则从 `(45, 71)` 向右下方滑落至 `(56, 60)`。\n"
     },
     "8": {
-      "source_sha256": "e526306df18f4af1b9c11d9941bb869e76e5fd62c62768ca7765d2e99f80db55",
+      "source_sha256": "10fa97768736922236a9a8e7eaa8ae261ff4d659496424df155644734b03054c",
       "status": "reviewed",
-      "translation": "即使目标为负链，较小的目标坐标仍写在 `start2`。在下降的示例中，查询起点 45 对应目标 71，另一端则是 56 对应 60。这样读端点，就能分清比对本身反向和绘图时反转一条轴。\n"
+      "translation": "即使在负链上也保持 `start2 <= end2`，就能把真正的生物学倒位与显示轴翻转清楚区分开——详见[双轴方向与斜率](dotplot-axes.md)。\n"
     },
     "9": {
-      "source_sha256": "171355c375dd48d7dff65682362fc178276bf7933fa6448bcf4ab8c75b87e327",
+      "source_sha256": "bf60b0a51b4f4957720d6169d7407ca6f6447ba571d214ef938aeda6fb33fa31",
       "status": "reviewed",
-      "translation": "要解释一条下降线段，可以对照[源链向与显示轴方向](dotplot-axes.md)。\n"
+      "translation": "## 对照共线性连带与点阵图结构特征 {#patterns}\n"
     },
     "10": {
-      "source_sha256": "7fd47a19ddc348c9cc43c5e042a111141f8d24e2bc0bf0b45888e5a35a15f464",
+      "source_sha256": "59071f019f1e9d04de009c8ee25fd9919fdf10a0777fc075a9b41b877e38e8c4",
       "status": "reviewed",
-      "translation": "## 对照区间带和点图线段 {#patterns}\n"
+      "translation": "下面五列用 20 碱基人工区块对比查询序列 Q 与目标序列 S：上方为共线性连带，下方为同一组区间在 `coord_dotplot()` 中的投影。顺着铁锈色区块 **B** 追踪五种典型结构变异：\n"
     },
-    "11": {
-      "source_sha256": "1fa708e7aebf8050a25873ed2721ea84f0151521d8b7d7048a5a3b5d624b47c5",
+    "12": {
+      "source_sha256": "cfdf0f22948fd6da37f4252763cccb6e9116c2f918d046b8e63f5442c6e8c2ac",
       "status": "reviewed",
-      "translation": "每列上半部有两条参考序列，上面是查询序列 Q，下面是目标序列 S。每个字母代表一个人为设定的 20 位片段，带子连接两条序列上的同名片段。每列下半部将同一对区间画成一条线段，横轴是 Q，纵轴是 S，两轴均递增。可以沿着红棕色的 B 依次读这五列。\n"
+      "translation": "| 结构模式 | `coord_dotplot()` 中的几何特征 |\n"
     },
     "13": {
-      "source_sha256": "636ecbbefe6712ea77b28808dfee7c4cb6e5d0d455ab326d00ff970beba22dc6",
-      "status": "reviewed",
-      "translation": "| 示意情形 | 怎样读图 |\n"
-    },
-    "14": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
       "translation": "| --- | --- |\n"
     },
-    "15": {
-      "source_sha256": "569fe3bc4db007bb3e491aeba54d18131ac05c62d29977261515e9058c61e764",
+    "14": {
+      "source_sha256": "dd506a0a7644616757888299a38ee8f50f20925de5633c4eb8bcedb82f22d4d9",
       "status": "reviewed",
-      "translation": "| 基准 | A、B、C、D 各出现一次，顺序和方向一致。四段都落在同一条上升对角线上。 |\n"
+      "translation": "| 基线共线 | A、B、C、D 沿同一条连续上升对角线排列。 |\n"
+    },
+    "15": {
+      "source_sha256": "0dd5d883d62e27107b8b9c9ac2d17532d979efa535c7abc44490f46b80ec4225",
+      "status": "reviewed",
+      "translation": "| 倒位 | B 在 S 上反向；连带发生扭转，点阵线段从 `(21, 40)` 下降至 `(40, 21)`。 |\n"
     },
     "16": {
-      "source_sha256": "ddadc7ce2655e9d3fc4bb1f86b0f7c6ce16c539f3ff6b0a773ecbb376d069418",
+      "source_sha256": "48decf31d607a754b1b2ffb7e985e6971a2e50881524479b6d32e19e253d061d",
       "status": "reviewed",
-      "translation": "| 倒位 | S 上的 B 箭头向左，带子的两边在中部交叉。下方的线段从 (21, 40) 降到 (40, 21)。 |\n"
+      "translation": "| 插入 / 缺失 | S 中插入的区块 X 将 C 与 D 整体上推 20 位，对角线出现纵向错位。 |\n"
     },
     "17": {
-      "source_sha256": "1e36c36c2f0a7bd63e4c28d9e75976a1506034dcae03677ed7c2beaeab91a672",
+      "source_sha256": "352b6197826e73647e23c6b4b0d6310e1f5a95233f0767858e42194cb77a77c9",
       "status": "reviewed",
-      "translation": "| 插入或缺失 | 只有 S 在 41–60 位含有灰色片段 X，这里没有带子相连。随后 C、D 的线段在纵轴上抬高了 20 位。仅凭这两条序列，还不能区分是 S 获得了这段，还是 Q 失去了这段。 |\n"
+      "translation": "| 易位 | B 移至 S 上 D 的后方，仍保持上升斜率，但纵坐标平移到 `61–80`。 |\n"
     },
     "18": {
-      "source_sha256": "11c60c35e90299d12231352456da3b86ee50235fa81a2a7ce45b6a2a210559c9",
+      "source_sha256": "4abe34c5847a3d8ef3923efac0ac06e1ffd48ce55cdf430c4d0a277d24c56298",
       "status": "reviewed",
-      "translation": "| 区段移位 | B 在 S 上移到 D 之后。线段仍向上倾斜，横轴范围仍是 Q 的 21–40 位，对应的纵轴位置变为 S 的 61–80 位。 |\n"
+      "translation": "| 重复 | Q 上的单个 B 对应 S 上两个拷贝，在 `21–40` 上方形成两条平行线段。 |\n"
     },
     "19": {
-      "source_sha256": "9bbf665d721bbb9c8b1d8eae650a51145c9ccb105726cc5e5b74d3f5720b0a03",
+      "source_sha256": "30d35c9021f9c7ec74e555305965b81935dceafdfcd55a1ad959a6e60d7aaabf",
       "status": "reviewed",
-      "translation": "| 重复 | Q 上的一个 B 连到 S 上的两个 B。两条线段平行，在横轴上占据相同的范围，在纵轴上对应不同的位置。 |\n"
+      "translation": "## 绘制精确 k-mer 词匹配云 {#words}\n"
     },
     "20": {
-      "source_sha256": "79583c98320b914aa2e20b374f1216958137dfa5f23e2451f77d659906542dab",
+      "source_sha256": "3de385bda8ddd2b10b4c262d5db710a970cf1bc3f0c1eb9d13f529d4d53dc4e7",
       "status": "reviewed",
-      "translation": "这些示意图展示了不同序列关系可能产生的几何图样。分析观测数据时，要回到具体匹配，并结合独立的序列证据来检验对演化过程的推断。\n"
-    },
-    "21": {
-      "source_sha256": "32142b893199c114728ffba04f490834a9194a72622820876a6f50f1ef8c23f5",
-      "status": "reviewed",
-      "translation": "## 在每一对匹配的位置上画一个点 {#words}\n"
+      "translation": "在运行带缺口比对之前，用 `find_kmer_matches()` 扫描精确 k-mer 并由 `geom_dotplot_point()` 绘图，可以迅速暴露连续对角线、串联重复与局部分化。下例检索两条随包仙人掌叶绿体序列（`AF191659.1` 与 `AF191658.1`，去缺口自 [Biopython 教学比对](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)）间的正向 5-mer，呈现与经典点阵工具 [Dotter](https://pubmed.ncbi.nlm.nih.gov/8566757/) 相似的主对角线与背景词点云。\n"
     },
     "22": {
-      "source_sha256": "7d04d701bcf254d6f3ae8748aa8be43870290bd4ec1a2fef04295c34e3e6b0a3",
-      "status": "reviewed",
-      "translation": "拿两段仙人掌 DNA，各用一扇五个字母宽的小窗从头滑到尾。两扇窗里出现相同的词，就用 `geom_dotplot_point()` 在两个起点的交叉处画一个点。同一个词在两条序列上各出现两次，就会产生四个点。相邻的匹配会连成对角线，重复和偶然相同的词则可能散落在线外。把窗口加长，完全匹配的条件也就更严格。Dotter 采用了相关的思路，为每对位置周围的窗口计算相似度。[Dotter 论文](https://pubmed.ncbi.nlm.nih.gov/8566757/)\n"
-    },
-    "23": {
-      "source_sha256": "494b06c828ee0f909c626b5613427df574ca9cb8a7c86dc72a6c8e879a101537",
-      "status": "reviewed",
-      "translation": "这两段仙人掌属序列 AF191659.1 和 AF191658.1 来自随包提供的 Biopython 教学比对。先移除比对空位，得到每条原始序列各自的位置。下面只比较记录中的正向序列，共得到 3,572 对完全相同的五字母词。点的颜色与下方图例指出这个匹配词的第一个字母。[比对数据来源](https://github.com/biopython/biopython/blob/master/Doc/examples/opuntia.aln)\n"
-    },
-    "25": {
       "source_sha256": "33e62cd66f9becbe1d549dfeb2269c0aaa594638cdc21a8bb6c83fa6e5069037",
       "status": "reviewed",
       "translation": "## 旗舰图 {#flagships}\n"
     },
-    "26": {
-      "source_sha256": "0265b1753c3bba49b435357d8866edb710f48e982425648ad7203b7601b56e6a",
+    "23": {
+      "source_sha256": "5bafb7aa0631aebf06728a9631a57e88e293b237fe2721947fe8fa5cc879efd7",
       "status": "reviewed",
-      "translation": "先把四序列矩阵中的一格当作独立的两轴图，认出两轴的序列名称。再找到横纵轴名字对调的那一格，比较对应线段的走向。有关导入 BLAST/PAF 表格、筛选证据及检查导出坐标，详见**数据与操作**中的[读取比对与关系](import-relations.md)和[证据操作](evidence-operations.md)。\n"
+      "translation": "查看四序列全对全比对矩阵旗舰图，了解分箱 k-mer 背景云与 BLASTN HSP 线段的叠合效果。读取 BLAST/PAF 文件与筛选记录请见[读取比对与关系](import-relations.md)及[证据运算](evidence-operations.md)。\n"
     }
   }
 }

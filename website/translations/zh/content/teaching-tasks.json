@@ -1,5 +1,5 @@
 {
-  "source_sha256": "fa118560661100963b88e1812b0de4bf2de345deb4880f6b88851c80d0596cc8",
+  "source_sha256": "b3d4d95870234dd1dbe220cafa51550089ddbb10aa8de148e07f2a6b0b786dc7",
   "strings": {
     "0/task": {
       "source_sha256": "753dde48c335338f81a0206e3e15e450a3b8e557c12e18ba3ed66e953241ea45",
@@ -232,9 +232,9 @@
       "translation": "标出匹配位置对"
     },
     "46/task": {
-      "source_sha256": "9a11a802cd3ecabb53574962a2b48ac387500baab35521974b576cdd86a247a1",
+      "source_sha256": "b68580b933042ce19919556320980f8ebd08fea6f24ed7fc736e1cea264c23ef",
       "status": "reviewed",
-      "translation": "绘制环形邻接的径向共线性"
+      "translation": "绘制环形邻接的辐条图"
     },
     "47/task": {
       "source_sha256": "5689a45f2a43dd05c018203e55ac1184759e86dd027562cf5263af5fee8d1000",

@@ -1,50 +1,45 @@
 {
-  "source_sha256": "a64e34e2e87d62caf02d655a2fabf5b07261155f53898867a75b29a55e10e307",
+  "source_sha256": "2f5482e2845976804dbb3c0b69f4edd38ff3f1853efa402f89b8dee56810b283",
   "blocks": {
     "0": {
-      "source_sha256": "17575e09181cd78d90cc604460452fba5e496bb5bc7095a16e864188a825326b",
+      "source_sha256": "b4003e8db04040106ed8386f95255a7b997901a2fad083295db2f13c467b2e48",
       "status": "reviewed",
-      "translation": "一个基因箭头可以回答两个问题：它占了哪些碱基，沿哪个方向读取？箭身覆盖的是位置，箭尖表示该基因的方向。同一条参考上，两个基因可以占用一部分相同的碱基，而箭尖朝向相反。下面先画这种重叠，再加入比对区间，看看基因和匹配的位置有什么关系。\n"
+      "translation": "一条基因箭头同时承载两项信息：箭身覆盖记录的 `start..end` 区间，箭尖指示生物学链向 `strand`（`+` 或 `-`）。在真实基因组上，正负链编码序列常常局部重叠，需要在毫米尺度上分道排布，而不改变任何碱基编号。\n"
     },
     "1": {
       "source_sha256": "41fb0d1ed714d036ed8cf1711a1ec98387ec48d8e990c3d5fbcac894f6e4fc00",
       "status": "reviewed",
-      "translation": "## 先读一条 CDS 记录 {#fields}\n"
+      "translation": "## 绘图前先读懂一条 CDS 记录 {#fields}\n"
     },
     "2": {
-      "source_sha256": "98beebb70902798b2ebab0907eddac915f15f5334308f3255288ae17c21ff98c",
+      "source_sha256": "dcd1231e6030bf4b6c05c43a8391970489ffaf3bf53ff03f200e8bb8071e924d",
       "status": "reviewed",
-      "translation": "一行给出 `seq_id`、两端均包含的边界和 `strand`。A 的正链基因覆盖 60–75 bp，共 16 个碱基；B 的基因位于 12–20 bp，在负链上。\n"
+      "translation": "每条基因记录包含 `seq_id`、升序闭区间边界（`start <= end`）和 `strand`。A 上 `60–75 bp` 的正链基因长 16 bp；B 上 `12–20 bp` 的负链基因长 9 bp，箭头指向较小坐标。\n"
     },
     "3": {
-      "source_sha256": "d234b0d862167be0e4205344ec170d76c8e4fe5caa04d01788197a18c2cb7490",
+      "source_sha256": "6351191481a130a23558671a0cf22f37e3f437b6c1f7708003cc6c502d98a1ac",
       "status": "reviewed",
-      "translation": "## 分开两条链的基因 {#lanes}\n"
+      "translation": "## 按链向分道排布重叠基因 {#lanes}\n"
     },
     "4": {
-      "source_sha256": "620119113a1e6dde3e338aff9d14e43dc8c8b9301a6c7165a30998e39f2f0c6b",
+      "source_sha256": "bd68d553a86053a74c0eaa25ea89df14e5b78661b7a90e7b7a1cdaed431f5c7e",
       "status": "reviewed",
-      "translation": "在 A 上增加一个 65–80 bp 的负链区间，它与同一骨架上的正链区间重叠。`position_lanes_strand()` 将两个箭头分到骨架旁的不同通道。\n"
+      "translation": "在 A 上新增 `65–80 bp` 的负链基因后，它与正链基因在 `65–75` 位重叠。`position_lanes_strand()` 将正负链自动分置在骨架旁的不同车道，同时让两段区间在相同碱基刻度上严格对齐。\n"
     },
     "6": {
-      "source_sha256": "8193679942c77b428bfcc10e56f251ace464930b4cd19a87c0fdfc531126e7e1",
+      "source_sha256": "ac750c6700e679c2dd6bbc4de78c0b21f2de6ea43652de9b7d9d7ed4ffe5be20",
       "status": "reviewed",
-      "translation": "在 A 上，65 至 75 这 11 个位置同时属于两个基因。任选其中一个刻度，横跨两条轨道去看，两支箭都经过这个位置；纸面上分开画，是为了让人能分别看清。负链箭头指向坐标较小的一端。\n"
+      "translation": "## 结合同源连带解读基因位置 {#compare}\n"
     },
     "7": {
-      "source_sha256": "85da94cbe92c39858eb297f7f74e7a6e0e33dc747ba5b9bbd1c31365fe4abbd8",
+      "source_sha256": "625c21c2851d116fe0989ebc00d970dddfab22808171b90d66430c31b27a5555",
       "status": "reviewed",
-      "translation": "## 对照比对区间阅读基因 {#compare}\n"
+      "translation": "把基因层与 A–B 同源连带（`A 20–40` ↔ `B 30–50`）合在一张图上，可以立刻看出 A 的基因位于匹配区下游，而 B 的基因位于匹配区上游。\n"
     },
-    "8": {
-      "source_sha256": "27c1c678c9e06eec41933cde23ef143db4bf29fba9d3a0db30c9af0b460b6543",
+    "9": {
+      "source_sha256": "cf12cff2906466838069c2ee4e713c327a995ba5121ef2da700e57f8f0e1ef83",
       "status": "reviewed",
-      "translation": "连带连接 A 的 20–40 bp 和 B 的 30–50 bp。A 上的基因在连接区间之后，B 上的基因在连接区间之前。直接对照两张表也能读出这一顺序。\n"
-    },
-    "10": {
-      "source_sha256": "3888c8b32dc12cf330d9de0913be353b6eb2d3d36ae7a7b34ca486ebe6b50db8",
-      "status": "reviewed",
-      "translation": "接下来使用相同的区间边界，比较[点连接和区间连接](multi-sequence-links.md)。跨坐标系的全部通道堆叠与标签排布策略，详见**数据与操作**中的[排布特征并绑定标签](annotations.md)与[特征几何](feature-shapes.md)。\n"
+      "translation": "继续阅读：[连接位置与区间](multi-sequence-links.md)。更多分道、跟随与标签绑定规则见[特征排布与标签绑定](annotations.md)与[特征形状](feature-shapes.md)。\n"
     }
   }
 }

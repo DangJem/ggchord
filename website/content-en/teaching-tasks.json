@@ -461,11 +461,11 @@
   },
   {
     "task": {
-      "en": "Draw cyclic radial synteny"
+      "en": "Draw cyclic spokes"
     },
     "api": "coord_spokes",
     "parameters": "start_angle, direction, fit",
-    "modes": "Radial",
+    "modes": "Spokes",
     "page": "radial-synteny#draw",
     "level": "advanced"
   },

@@ -1,95 +1,90 @@
 {
-  "source_sha256": "70a4280dce2eac02e29b1c191ea3686fbe7d1bdbf97f129db6cc7295c21fcb64",
+  "source_sha256": "0249a9b22d071f5f39e5039267b2c5d15c16e2476acf336779f32a707ea18e0f",
   "blocks": {
     "0": {
-      "source_sha256": "c7b25eca4a5984cebe7366621588446210fe3f018ef4aa96c050ec3865ba3c8c",
+      "source_sha256": "72712ab8f227d533750b6677275b4a0531814de505215ed3e4b9654a7a876148",
       "status": "reviewed",
-      "translation": "基因注释告诉你某个位置上有什么，定量轨道则告诉你在那里量到了多少——无论是在平行行（`coord_collinear()`）、圆弧（`coord_chord()`）、单环或同心多环（`coord_circular()`），还是在字符比对网格（`coord_grid()`）上方。\n"
+      "translation": "特征图层回答生物学元件“在哪里”，定量轨带则回答该区段“测得了多少”——这套语法在共线性图（`coord_collinear()`）、弦图（`coord_chord()`）、单环与多环圆图（`coord_circular()`）、辐条图（`coord_spokes()`）以及字符网格（`coord_grid()`）中完全通用。\n"
     },
     "1": {
-      "source_sha256": "740f5fe4e60e8f7312bdc7abbb85812b36b4457ff2b680b9626d9d095deaf583",
+      "source_sha256": "1f5134f3611c3ba71d68839dff5ab9d1978056961bacdfa5c03e7fe57eca6608",
       "status": "reviewed",
-      "translation": "把 99 bp 的参考序列 R 分成三个等长窗口，依次记下 2、6、4 个任意单位。每项测量都需要位置（哪 33 个碱基？）和值（有多高？）。下面用同样三行记录先画柱子，再在同一轨带中叠加折线，最后将整条轨道绕到圆环上。\n"
+      "translation": "先从一条极简的 99 bp 序列 R 起步，将其均分为三个 33 bp 窗口并赋值为 `2`、`6`、`4`，看同一张数据表如何驱动柱状轨带、同带折线叠加与环形轨带，再拓展到其余五种轨带几何。\n"
     },
     "2": {
       "source_sha256": "f0e697ed4a0c25349f427d1002cecda3d2ad440079af2fa9769f8b83e8e3116f",
       "status": "reviewed",
-      "translation": "## 读出柱的跨度与高度 {#domain}\n"
+      "translation": "## 读取单条柱状轨带的跨度与高度 {#domain}\n"
     },
     "3": {
-      "source_sha256": "9e3e1fdad8175955c75dbd30f869fbe38708a3eaf81cd4cc55b61e44214b5905",
+      "source_sha256": "3304ecc5843da58c737a951da87c69dc8fd19ea2f4d7ebb71e5a0c12b9cf0e94",
       "status": "reviewed",
-      "translation": "三个窗口的中点分别为 17、50 和 83 bp。每根柱覆盖 `span` 给出的宽度，高度取该窗口的信号值。中间的柱覆盖 34–66 bp，在信号轴上高达 6 个单位。\n"
+      "translation": "三个窗口中点分别为 17、50 与 83 bp，`span` 指定每根柱沿序列标尺覆盖的精确宽度。中间柱覆盖 34–66 bp，在信号纵轴上达到 `6`。\n"
     },
     "5": {
-      "source_sha256": "c1447e93c2ef7ed67e2d6fe544b14352dc4cd619ea6689253e0828159d8554e9",
+      "source_sha256": "0423dc3cb82aec66bdd65f4e7ae027838e997aedf0810678d27c55484f05caf2",
       "status": "reviewed",
-      "translation": "试着从图上还原中间那行记录：沿序列读柱子左右两边的位置，再对着数值轴读柱顶的高度。6 是为整个窗口给出的一次测量值。柱子占据这段宽度，并不能说明窗口内每个碱基都单独测得了 6。\n"
+      "translation": "每根柱表示整个窗口的汇总测值，而不代表窗口内每个碱基各自独立测量。除 `geom_track_col()` 与 `geom_track_line()` 外，`ggchord` 还提供 `geom_track_point()`、`geom_track_path()`、`geom_track_step()`、`geom_track_bar()`、`geom_track_area()`、`geom_track_tile()` 与 `geom_track_interval()`，统一运行在 `layout_track()` 或 `add_track()` 声明的轨带中。\n"
     },
     "6": {
-      "source_sha256": "8260b4e3b59e1ccd96c997650d48a53ea3770809cb561e68fd4e3d3026e718f2",
+      "source_sha256": "10244c5c6f1b848808a350cfef7042a30dce691d1093a48fc0dcd425e5d478d0",
       "status": "reviewed",
-      "translation": "除 `geom_track_col()` 和 `geom_track_line()` 外，轨道家族还包括 `geom_track_point()`、`geom_track_path()`、`geom_track_step()`、`geom_track_bar()`、`geom_track_area()`、`geom_track_tile()` 和 `geom_track_interval()`，均通过 `layout_track()` 或 `add_track()` 排入轨带。\n"
+      "translation": "## 在同一轨带中叠加多种几何 {#shared-band}\n"
     },
     "7": {
-      "source_sha256": "28d512c09351a4af6acffc461ff8473df084a34d1910232dab5a58d990619b19",
+      "source_sha256": "e3bdd10e0ae8daf04c22788a89169ce7de5c53b783b2b749ef64cd0fd41ba361",
       "status": "reviewed",
-      "translation": "## 在同一轨带叠加相同的值 {#shared-band}\n"
+      "translation": "借助 `add_track()`，`geom_track_col()` 与 `geom_track_line()` 共享同一轨带和 `0–8` 纵轴。\n"
     },
-    "8": {
-      "source_sha256": "1a73f7c652a108d5d474852320b530f04a21ed6b62bf0fe5ddb6b11d3fce85d5",
+    "9": {
+      "source_sha256": "baf1643ce4fb755c2c86dd330fe202e37156b67ae1fcf789cda49f340189334b",
       "status": "reviewed",
-      "translation": "用 `add_track()` 将柱和线画在同一轨带，折线在窗口中点经过各柱顶。沿共同的 0–8 刻度，可以读出从 2 升至 6、再降至 4 的变化。在下方圆环上可找到相同的起伏。\n"
+      "translation": "只需将坐标系改为 `coord_circular()`，相同的柱形、折线与 `0–8` 纵轴便立刻环绕到圆周上。\n"
     },
-    "10": {
-      "source_sha256": "88ba9923bad5edfb9f50a8bbd6b58be06a7bf8d96647f63fa325d7b3e7ea1fa4",
-      "status": "reviewed",
-      "translation": "直线图便于并排比较三根柱高。换用 `coord_circular()` 后，可以看清同样的窗口在圆形分子上各占哪一段。在原点对面、约 50 bp 处找最高的扇形柱；折线和柱仍共用 0–8 的数值标度。\n"
-    },
-    "12": {
+    "11": {
       "source_sha256": "95dbb424c4087e087f38b78eeb5240a0a4add780dfcad0b1e72260124163584c",
       "status": "reviewed",
-      "translation": "## 对比 bar、step、path、tile 与 interval 轨带几何 {#track-gallery}\n"
+      "translation": "## 对照条形、阶梯、路径、色块与区间轨带 {#track-gallery}\n"
+    },
+    "12": {
+      "source_sha256": "1d6b0451163c8a79d1b9157bc5214010aac6ebc4fba077cf54f17969e5f5a5c2",
+      "status": "reviewed",
+      "translation": "另外五种专用轨带几何覆盖基线偏差、阶梯曲线、连续路径、热图色带与区间带：\n"
     },
     "13": {
-      "source_sha256": "e570946eab822150d067b124fcbc77c563056397e579070594e23dfdc522b767",
+      "source_sha256": "f316f2bed5d7abea175278f1719d53b1ab1004e156819ec0bf4ff348b8126bef",
       "status": "reviewed",
-      "translation": "除 `geom_track_col()`、`geom_track_line()`、`geom_track_point()` 与 `geom_track_area()` 外，还有五类专用轨带几何可在任意参考骨架上下叠放多重视觉编码：\n"
+      "translation": "- **`geom_track_bar(stat = \"identity\", baseline = ...)`**——相对基线（如 50% GC）向上或向下延伸的条形。\n"
     },
     "14": {
-      "source_sha256": "255c11077a3b056cdeeb0a1d39346048e9c37a405562911f71590092ef703da7",
+      "source_sha256": "42a110c7b7e245c0e510158c660e7a3d531c7a26ae3394c8cba672a355db1f49",
       "status": "reviewed",
-      "translation": "- **`geom_track_bar(stat = \"identity\", baseline = ...)`** — 带基线的有向柱条，突出正负偏离（例如相对 50% 的 GC% 波动）。\n"
+      "translation": "- **`geom_track_step()`** 与 **`geom_track_path()`**——分段阶梯曲线与连续轨迹线。\n"
     },
     "15": {
-      "source_sha256": "c26a0a330f3e9494a535d2fb8ab7673a5a6ad8139d5d62ddf87370e15f543ad1",
+      "source_sha256": "39b6368c0f52ae1ce7f8a072a204105056b7d1f16afc59eb28b15d46eae5f299",
       "status": "reviewed",
-      "translation": "- **`geom_track_step()`** 与 **`geom_track_path()`** — 阶梯折线与连续轨迹线。\n"
+      "translation": "- **`geom_track_tile()`**——紧凑的离散或连续热图色块带。\n"
     },
     "16": {
-      "source_sha256": "c5fd4834ea159341f8780e90b68134ed988a737fa90bf33002ed86172df97731",
+      "source_sha256": "510771108311513cefdc98f194f293a99d1b8b70a17049769014594ea4cbd383",
       "status": "reviewed",
-      "translation": "- **`geom_track_tile()`** — 映射至 `fill` 的紧凑离散或连续热图色带。\n"
+      "translation": "- **`geom_track_interval()`**——在定量轨带车道内绘制带注释的区间色带。\n"
     },
     "17": {
-      "source_sha256": "a3a8cb53778e090d3df03c50aae679f8d9048f5d3e080da1fe7da8bcb1b9254f",
+      "source_sha256": "8c7eb66864412f85ec119a9cd897093151d42d8c471ae8f9f067f4fb4c962aac",
       "status": "reviewed",
-      "translation": "- **`geom_track_interval()`** — 沿定量轨带展示的注释跨度色条。\n"
+      "translation": "每条轨带独立设定 `side`、`order`、`thickness`（mm）与 `gap`，并用 `scale_for()` 隔离纵轴或填充标度。\n"
     },
-    "18": {
-      "source_sha256": "99308eaca59177f194fa6308e3783a271a2c7b6320c759c640a6ac53823cb0e3",
+    "19": {
+      "source_sha256": "5a94e6ec7aa078559ab87bb8f2321db0b7c00ddf7ed6886af023bc2aa0e6bb36",
       "status": "reviewed",
-      "translation": "每条轨带都独立声明 `side`、`order`、`thickness`（毫米）与 `gap`，并通过 `scale_for(..., tracks = ...)` 或 `scale_for(..., layers = ...)` 独立限定自身的 Y 轴或填充标度。\n"
+      "translation": "## 将物理厚度与数据数值分开 {#units}\n"
     },
     "20": {
-      "source_sha256": "8aed8ed66477b513b48311e4cd03b1a343b04c4c5e9dfb775ccc0646c5d609e8",
+      "source_sha256": "e86b8cdec8be2fc91d83a7d841a8ebb4c494eb0a1b5603dadd55c50b93681ef8",
       "status": "reviewed",
-      "translation": "## 区分轨带厚度和测量值 {#units}\n"
-    },
-    "21": {
-      "source_sha256": "6f7bdf9fb763fe1e6a2fd6c6ad796c6cbbfee5af35417b37db83399b7e90608b",
-      "status": "reviewed",
-      "translation": "圆图示例为轨带预留 12 mm。加厚轨带后，每个信号单位在纸面上占据更多空间，而 Y 轴数值范围仍由 `scale_y_continuous()` 或 `scale_for()` 规则控制（见[标度作用域](scale-scope.md)）。要读取实测信号文件，参阅[读取 bedGraph 或 BigWig 文件](import-signals.md)；多环圆图或网格上的轨带用法见[多环环形比较](circular-rings.md)与[网格上的轨带、切点与弧线](grid-annotations.md)。\n"
+      "translation": "`thickness = 12` 仅在页面上预留 12 mm 的垂直空间，数据大小始终由轨带纵轴标度（`scale_y_continuous()` 或 `scale_for(..., tracks = ...)`，见[标度作用域](scale-scope.md)）决定。外部信号读取见[读取信号与窗口统计](import-signals.md)；多环与网格轨带见[多环环形比较](circular-rings.md)和[网格上的轨带、切点与弧线](grid-annotations.md)。\n"
     }
   }
 }

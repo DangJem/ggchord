@@ -1,30 +1,30 @@
-When you want to compare gene order, inversions, and relative distances along several genomes, lay the sequences out on parallel rows with `coord_collinear()`. Each sequence keeps its own true coordinate ruler, so bands crossing between rows immediately reveal rearrangements while keeping every source interval intact.
+When the core biological question is **gene order, inversions, or relative physical distance**, straight parallel rulers are easier to read than curved arcs. `coord_collinear()` lays each sequence on its own horizontal row (or vertical column) while preserving true coordinates along every track.
 
-## Find one interval pair on two rows {#draw}
+## Trace an interval pair across two rows {#draw}
 
-`coord_collinear()` places each reference on a horizontal row by default (`axis = "x"`). Here A spans 100 bp and B spans 80 bp; follow the band from 20–40 bp on A to 30–50 bp on B.
+By default (`axis = "x"`), `coord_collinear()` stacks references horizontally from top to bottom. Here A spans 100 bp and B spans 80 bp; the ribbon links 20–40 bp on A directly down to 30–50 bp on B.
 
 {{example:views-collinear}}
 
-## Add a narrower interval pair {#adapt}
+## Spot rearrangements with a second ribbon {#adapt}
 
-The second row joins 70–75 bp on A to 10–15 bp on B. Its six-base span on each reference makes it visibly narrower than the first band.
+Add a second, shorter match pairing 70–75 bp on A with 10–15 bp on B. Each end reflects its exact 6 bp width, and the crossing immediately reveals that the two loci appear in opposite order along A and B.
 
 {{example:first-collinear}}
 
-Reading A from low to high, the wide match comes first and the narrow match second; reading B from low to high, the narrow match comes first. The crossing immediately shows a rearrangement between these two loci in this layout. To determine the orientation of each individual alignment, check its `strand` and `strand2` fields.
+A crossing between two ribbons shows a **relative order change** between the rows as currently drawn. To verify whether an individual match is inverted on the reverse strand, inspect its `strand` and `strand2` values (or flip a row with `layout_sequences(orientation = ...)`).
 
-## Tune row spacing, alignment, curvature and shared axes {#shared-axis}
+## Tune spacing, alignment, curvature and shared axes {#shared-axis}
 
-`coord_collinear()` exposes dedicated physical controls for common comparative layouts:
+Five layout options on `coord_collinear()` handle most comparative genomics layouts:
 
-- `axis = "y"` switches from horizontal rows to vertical columns;
-- `row_gap` (in mm) adjusts spacing between parallel rows, while `segment_gap` sets spacing between multiple windows sharing a row;
-- `align` (`"left"`, `"center"`, `"right"`, or `"anchor"` with an `anchor` table) aligns homologous landmarks across rows;
-- `curvature` bends collinear backbones smoothly when you want arched synteny layouts;
-- Combine `layout_sequences(group_by = seq_groups(...))` with `geom_seq_group_label()` to group clades or chromosomes.
+- `axis = "y"` rotates rows into vertical columns for tall journal panels.
+- `row_gap` (mm) controls spacing between sequences; `segment_gap` controls spacing between windows sharing a row.
+- `align` (`"start"`, `"center"`, `"end"`, or `"anchor"` with an `anchor` table) aligns uneven sequences by edge, midpoint, or a homologous landmark.
+- `curvature` introduces gentle arching along backbones when needed.
+- `layout_sequences(group_by = seq_groups(...))` pairs with `geom_seq_group_label()` to bracket clades.
 
-When straight rows share the same coordinate origin, direction, and scale, add a shared position axis instead of repeating local ticks on every row:
+When all rows start at the same origin with matching scale and orientation, replace repeated per-row ticks with one global axis:
 
 ```{.r}
 scale_seq_continuous(
@@ -32,18 +32,18 @@ scale_seq_continuous(
 )
 ```
 
-Use `position = "top"` for the upper edge (or `"left"` / `"right"` when `axis = "y"`). Keep the default local axes whenever rows use different origins, directions, or length scales.
+Keep per-row local axes whenever rows differ in origin, orientation, or length scaling (`length_mode = "equal"`).
 
-## Read nonadjacent rows {#neighbours}
+## Read non-adjacent rows {#neighbours}
 
-In the [four-genome collinear case](case-collinear.md), one ribbon layer links adjacent rows and a second layer routes longer-range matches past intermediate rows. If a row is reversed or shifted, use its sequence label and tick ruler to verify each endpoint.
+In the [four-genome collinear flagship](case-collinear.md), one ribbon layer links adjacent rows while a second layer routes longer-range matches across intermediate rows. Check the backbone ticks and arrow direction whenever a row has been reversed.
 
-> **Further reading in Data and operations:** See [Sequence layout, windows and groups](multi-sequence-layout.md) for equal-length mode, flipping rows, and `seq_groups()`, [Positions and labels](annotations.md) for gene stacking, and [Quantitative tracks](tracks.md) for adding signal tracks above or below collinear rows.
+> **Related topics in Data and operations:** [Sequence layout, windows and groups](multi-sequence-layout.md), [Positions and labels](annotations.md), and [Quantitative tracks](tracks.md).
 
-Continue to [Paired strands and polarity](collinear-pairs.md).
+Next: [Paired strands and duplex polarity](collinear-pairs.md).
 
 ## Flagship figures {#flagships}
 
-Explore the complete four-genome collinear comparison with gene arrows, nonadjacent ribbons, and labelled landmarks.
+Inspect the four-genome collinear flagship combining stranded CDS arrows, adjacent and long-range ribbons, and landmark labels.
 
 {{flagships:collinear}}

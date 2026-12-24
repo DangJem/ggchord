@@ -1,26 +1,24 @@
-Draw the same three intervals twice on a 100 bp reference R. First give them one fixed fill. Then map the category of each interval to its fill and read the resulting legend.
+`ggchord` follows standard `ggplot2` separation of concerns: fixed appearance parameters set directly on a `geom_*()` apply uniformly to that layer, whereas data-driven differences belong inside `aes()` and are governed by `scale_*()`. Comparing both on the same three intervals on a 100 bp sequence R makes the boundary concrete.
 
-## Supply the observations and draw their extent {#layers}
+## Fixed styling outside `aes()` {#layers}
 
-The layer receives intervals 10–25, 40–55 and 70–85 on R. Their endpoints determine the feature widths. A single fill supplied outside `aes()` applies to all three.
+Passing `fill = ...` outside `aes()` colours all three intervals identically without creating a legend.
 
 {{example:fixed-features}}
 
-## Change a mapping and read its legend {#scales}
+## Data-driven mapping inside `aes()` {#scales}
 
-Map `fill` to `type`. The first and third intervals are genes and get the same colour. The middle interval is a repeat and gets the other colour. A named palette links each category to its legend entry.
+Moving `fill = type` inside `aes()` ties colour directly to the biological category column (`gene` vs. `repeat`), and `scale_fill_manual()` assigns colours and builds the legend automatically. Adding a fourth repeat row later inherits the repeat colour automatically; editing the palette updates every repeat together.
 
 {{example:category-fill}}
 
-Imagine adding another repeat elsewhere on R. With the category mapping it will pick up the existing repeat colour. If you change the palette, both repeats change together. If you move an endpoint in its row, only that feature changes extent. This gives you a way to decide whether a requested edit belongs in the data, the mapping or the scale.
+## Which component owns each change {#roles}
 
-## Choose which component owns an adjustment {#roles}
-
-| Intended change | Component | One check in the output |
+| What you want to change | Owning component | Quick verification |
 | --- | --- | --- |
-| Count how many distinct bases are covered in a window | Stat | Inspect the count and denominator before styling the bars. |
-| Separate nearby feature bodies or anchor their labels | Position and label layout | Compare the source anchor with the placed body and text. |
-| Arrange sequence rows or put them on arcs | Sequence layout and Coord | Reuse the same observations and follow the endpoints in both views. |
-| Change how a value reads, or how the frame looks | Scale, guide and theme | Check which values map to the colours, how the key explains them, and how labels are styled. |
+| Summarize coverage or bundle dense hits | `stat_*()` | Inspect computed counts before styling |
+| Separate overlapping shapes or anchor text | `position_*()` & `label_*()` | Confirm source coordinates stay unchanged |
+| Reorder, flip, group, or change projection | `layout_*()` & `coord_*()` | Trace one endpoint across both views |
+| Change colour palettes, axes, or typography | `scale_*()`, `guide_*()`, `theme_*()` | Check keys against mapped data values |
 
-Ordinary visual scales train across participating layers for their aesthetic. `scale_for()` can select particular layers or tracks. See [Legends and keys](legends.md) for layer participation, combined keys and colour bars. For inputs and exact defaults, use the [API reference](reference.md). [Inspect the stages of a layer](diagnostics.md) when you need to see the data after a statistic or position adjustment.
+By default, visual scales train across every participating layer for that aesthetic; use `scale_for()` to scope scales to individual layers or tracks. See [Legends and keys](legends.md), [Scale scope](scale-scope.md), and [Provenance and diagnostics](diagnostics.md).

@@ -98,14 +98,14 @@
     "dpi": 125,
     "file": "man/figures/homecircular-rings.png",
     "full": "flagrings",
-    "source": "Six real circular plasmids arranged on three concentric engineering tiers with outer GC% track, curated plasmid element arrows and shared forward/inverted cassette ribbons in website/examples/case-circular-rings.R.",
+    "source": "Three concentric circular plasmids (pUC19 -> pBluescript II SK(+) -> pcDNA3.1(+)) with outer GC% track, curated element arrows and six conserved cassette ribbons highlighting the inverted 429 bp f1 ori in website/examples/case-circular-rings.R.",
     "preview_box": [
-      51,
-      46,
-      1073,
-      1053
+      88,
+      88,
+      1037,
+      945
     ],
-    "sha256": "aa4017cddc863947f708019754b9f2d57dffd63769883bb20d1e4f8bb8c02ab4"
+    "sha256": "db1fcccb5136ce9da5cbb972caaadfd5762f59c86c8bd0237b528a883d17c7f7"
   },
   {
     "id": "homedotplot",

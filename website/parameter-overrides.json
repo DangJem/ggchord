@@ -10,8 +10,8 @@
   "map_ggchord_position": {
     "position": {
       "type": {
-        "zh": "数值位置；Radial 逆映射用 x/y 矩阵或数据框",
-        "en": "Numeric positions; Radial inverse uses an x/y matrix or data frame"
+        "zh": "数值位置；Spokes 逆映射使用 x/y 矩阵或数据框",
+        "en": "Numeric positions; Spokes inverse uses an x/y matrix or data frame"
       }
     }
   },

@@ -1,41 +1,39 @@
-A feature table supplies a source location. `geom_feature()` interprets that location and draws an annotation. `shape_spec()` describes the outline. Changing the shape leaves the recorded coordinates intact.
+Feature tables declare *where* an observation sits; `shape_spec()` controls *what outline* `geom_feature()` draws there. Changing a preset or styling individual arrow parts never modifies the underlying biological coordinates.
 
-## Choose a preset {#feature-shape-presets}
+## Built-in shape presets {#feature-shape-presets}
 
-Use `shape_spec("arrow_block")` for a directional interval with a visible shaft and shoulders. The [preset catalogue](../../man/shape_spec.Rd) lists the interval outlines and the presets shared with point and cut layers. Choose a body or end that is legible at the final output size.
+Use `shape_spec("arrow_block")` for a shouldered directional arrow, or pick any preset from the [preset catalogue](../../man/shape_spec.Rd) suited to your final print size:
 
-| Preset | Outline | Locations |
+| Preset | Outline | Supported locations |
 | --- | --- | --- |
 | `block` | Flat-ended interval or anchored square | Interval, site, cut |
-| `arrow_block` | Rectangular shaft and shouldered triangular head | Interval |
-| `arrow_flush` | Rectangular shaft with a head flush to the body width | Interval |
-| `triangle` | Triangle occupying the full span | Interval |
-| `arrow` | Line shaft with a triangular head | Interval, site, cut |
-| `chevron` | Triangular head and notched tail | Interval |
-| `capped_line` | Narrow path with caps at both ends | Interval |
+| `arrow_block` | Rectangular shaft with shouldered triangular tip | Interval |
+| `arrow_flush` | Rectangular shaft with flush triangular tip | Interval |
+| `triangle` | Full-span triangle | Interval |
+| `arrow` | Line shaft with triangular tip | Interval, site, cut |
+| `chevron` | Pointed head with notched tail | Interval |
+| `capped_line` | Narrow stroke with end caps | Interval |
 | `circle`, `diamond` | Centred circle or diamond | Interval, site, cut |
-| `lollipop` | Stem and circular head | Interval, site, cut |
-| `tick` | Normal stroke perpendicular to the backbone | Interval, site, cut |
+| `lollipop` | Stem with circular head | Interval, site, cut |
+| `tick` | Perpendicular stroke across the backbone | Interval, site, cut |
 
-## Set the head, body and tail {#parts}
+## Customize head, body and tail dimensions {#parts}
 
-Start from `shape_spec("prototype")` when you need independent control of the three parts. Dimensions use millimetres. The length of a visible arrowhead can be constrained by a short interval. To show a very short interval by its midpoint, choose the `circle` preset and keep both source endpoints in the data.
+Use `shape_spec("prototype")` when you need separate control over `body_shape`, `head_shape`, and `tail_shape` in millimetres (`head_length` along the sequence, `head_width` perpendicular to it). When an interval is shorter than the requested arrowhead, `short_span = "shrink"`, `"block"`, or `"error"` sets the fallback rule explicitly.
 
-For an arrow, `head_length` runs along the reference and `head_width` runs across it. For a prototype with a notched tail, set `body_shape = "block"`, `head_shape = "triangle"` and `tail_shape = "notch"`. A preset only accepts options for parts it has. Use `short_span = "shrink"`, `"block"` or `"error"` for a profile with adjustable end lengths.
+## Share presets across intervals, sites and cuts {#locations}
 
-## Use a shape with different locations {#locations}
+Intervals carry `start..end`, sites carry a single residue `pos`, and cuts carry an interbase boundary (`0..L`). Shapes such as `block`, `circle`, `diamond`, `lollipop`, and `tick` apply consistently across all three location types (see [Positions and labels](annotations.md)).
 
-An interval has a start and an end. A site has one residue position. A cut is an interbase boundary on a specified strand. Point, block and diamond are examples of shapes that can be assigned to more than one location. For positions and strand conventions, see [features and sites](annotations.md).
+## Style parts independently with `shape_part()` and `geom_seq_region()` {#shape-gallery}
 
-## Compare built-in presets, `shape_part()` styling and `geom_seq_region()` {#shape-gallery}
-
-When a single solid fill is not enough, pass **`shape_part()`** objects to the `head` and `body` arguments of `shape_spec()` to colour a feature's shaft and directional tip independently — for example, highlighting catalytic domains or promoter arrowheads. Pair features with **`geom_seq_region()`** to lay soft translucent locus highlights behind the sequence backbone itself.
+Pass **`shape_part()`** to `head` and `body` inside `shape_spec()` to colour an arrow's shaft and tip independently — useful for highlighting catalytic tips or promoter orientations. Pair features with **`geom_seq_region()`** to place soft locus highlight bands directly behind the backbone.
 
 {{example:feature-shapes-parts}}
 
-## Map categories to shapes {#mapping}
+## Map discrete categories to shapes {#mapping}
 
-Here a short illustrative reference holds a directional feature and a region. Map the category in `aes(shape = kind)` and give each category its outline with `scale_shape_manual()`. An explicit fixed shape on the layer takes precedence over this mapping.
+Map a categorical column in `aes(shape = kind)` and assign presets with `scale_shape_manual()`. A fixed `shape = ...` set outside `aes()` overrides the mapping, matching standard `ggplot2` precedence.
 
 ```r
 library(ggplot2)
@@ -57,4 +55,4 @@ ggchord(reference) +
   coord_collinear()
 ```
 
-Use the same shape specification with `geom_gene()` or `geom_primer()` when their positional conventions match the data. Use `geom_site()` to position a point symbol independently of any surrounding interval.
+The same `shape_spec()` syntax works identically on `geom_gene()`, `geom_primer()`, and `geom_site()`.

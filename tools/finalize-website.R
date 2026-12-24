@@ -376,10 +376,40 @@ for(lang in c('en','zh')) {
       contents <- paste0(paste(blocks, collapse = ''), if (length(other))
         paste0('<li class="menu-group', if (!length(sections)) ' menu-group-flat' else '', '"><ul>', section_links(other), '</ul></li>'))
       outline <- menu_outlines[[g$id]]
-      if (!is.null(outline) && nrow(outline))
-        contents <- paste0('<li class="menu-outline"><ul>',
-          outline_links(outline,page_href(page_record(g$landing)$canonical_path)),
-          '</ul></li>')
+      if (!is.null(outline) && nrow(outline)) {
+        ref_href <- page_href(page_record(g$landing)$canonical_path)
+        if (identical(g$id, 'reference')) {
+          ref_buckets <- list(
+            list(
+              title = list(en = 'Core, coordinates & layers', zh = '构图、坐标与图层'),
+              ids = c('family-core', 'family-coordinates', 'family-geoms', 'family-labels_positions')
+            ),
+            list(
+              title = list(en = 'Tracks, scales & Fusion', zh = '轨带、标度与组合'),
+              ids = c('family-tracks', 'family-scales_themes', 'family-fusion')
+            ),
+            list(
+              title = list(en = 'Data, analysis & diagnostics', zh = '数据、分析与诊断'),
+              ids = c('family-readers', 'family-data_ops', 'family-inspect', 'upstream')
+            )
+          )
+          assigned <- unlist(lapply(ref_buckets, `[[`, 'ids'), use.names = FALSE)
+          extra_ids <- setdiff(outline$id, assigned)
+          if (length(extra_ids)) ref_buckets[[length(ref_buckets)]]$ids <- c(ref_buckets[[length(ref_buckets)]]$ids, extra_ids)
+          cards <- vapply(ref_buckets, function(bucket) {
+            sub_entries <- outline[outline$id %in% bucket$ids, , drop = FALSE]
+            if (!nrow(sub_entries)) return('')
+            paste0('<div class="menu-ref-card"><span class="menu-section-title">',
+              escape(bucket$title[[lang]]), '</span><ul>',
+              outline_links(sub_entries, ref_href), '</ul></div>')
+          }, '')
+          contents <- paste0('<li class="menu-outline menu-outline-cards">', paste(cards, collapse = ''), '</li>')
+        } else {
+          contents <- paste0('<li class="menu-outline"><ul>',
+            outline_links(outline, ref_href),
+            '</ul></li>')
+        }
+      }
       if (nzchar(contents))
         contents <- paste0('<li class="menu-landing">',page_link(g$landing,
           number=page_numbers[[g$landing]]),'</li>',contents)

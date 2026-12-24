@@ -1,35 +1,55 @@
 {
-  "source_sha256": "cfcc6e2eba83f46f17852556ff7d809cdd664d78eb4b8c95a54c81f0e156bd15",
+  "source_sha256": "598b686d8d6e9f6418f00f085c43531628539e9467ee2538668ad6649b846ea7",
   "blocks": {
     "0": {
-      "source_sha256": "d1e3c2d0ea798077a4329e70acc852eb5c0f2b90309b27c510b13d011490c46a",
+      "source_sha256": "1ca11c93b3916130352f595b69eebae463cadb8895f0060ee7efb22154b82fc1",
       "status": "reviewed",
-      "translation": "本旗舰多环圆图案例以 `flagship_circular_example` 中**六条真实实验室环状质粒**为对象，按三层同心工程谱系展开比较——从紧凑的奠基克隆载体 `pUC19`（内环），经经典大肠杆菌克隆骨架 `pBR322` 与 `pBluescript II SK(+)`（中环），延展至现代原核与哺乳动物表达载体 `pET-28a(+)`、`pETDuet-1` 与 `pcDNA3.1(+)`（外环）。\n"
+      "translation": "本多环圆形旗舰案例取自随包真实质粒集 `flagship_circular_example`，用三层同心圆环直白呈现一条经典的分子克隆载体演进谱系：内环为精简细菌克隆奠基载体 `pUC19`（2.7 kb），中环为引入噬菌体复制原点的 `pBluescript II SK(+)`（3.0 kb），外环为进一步集成真核启动子与抗性筛选模块的哺乳动物表达载体 `pcDNA3.1(+)`（5.4 kb）。\n"
     },
     "1": {
-      "source_sha256": "fa96a961804b2b39790f66a6ab4d85b625d75968aa2ddb06cfbdecc6129d2782",
+      "source_sha256": "22130465a93d7bdeb8a9a55d265fc1583b429b108a1d2958c12db6bad579336b",
       "status": "reviewed",
-      "translation": "## 跨相邻圆环识别共享功能模块 {#inputs}\n"
+      "translation": "## 在同心环廊中对齐三条质粒 {#inputs}\n"
     },
     "2": {
-      "source_sha256": "210bdf462153d303c9d91d0b0763deb1fa0646676aba933b833961283ca3c0ad",
+      "source_sha256": "57ef14301aa8a2485e5e59a1c13848a973d9339cd20153eaf5d9632650af5e7b",
       "status": "reviewed",
-      "translation": "与将全部序列平铺在单一圆环不同，`layout_sequences(group_by = seq_groups(...))` 将每条质粒划归其所属同心环层，再由 `layout_ring()` 精确控制各环半径、起始角与环内间隙。利用 `find_kmer_matches()` 检出的精确 19-mer 连续匹配与精选质粒功能元件（`AmpR`、`ori`、`f1 ori` 与 `rop`）求交，可清晰区分**正向同源共线性**（暖琥珀金）与**反向倒位模块重排**（深青靛蓝）。仅在显示层翻转 `pBluescript II SK(+)` 与 `pET-28a(+)` 的朝向，即可令同源模块跨环径向对齐，而原始生物学坐标丝毫不改。\n"
+      "translation": "每层同心环只放置一条完整的环状质粒，从根源上避免多对多交叉缠绕。`layout_sequences(group_by = seq_groups(...))` 按由外向内的顺序分配三层圆环，每条 `layout_ring()` 都在 12 点钟方向留出对称的标题缺口（`start_angle = -angular_gap / 2`），使三条环的名称与长度自上而下整齐居中排列，完全不侵入骨架或连带。\n"
     },
-    "4": {
+    "3": {
+      "source_sha256": "910db5a5f74e37142eb47baf28877657c8e3fc6ec598c9739fe895d3f7cfbf34",
+      "status": "reviewed",
+      "translation": "借助 `find_kmer_matches()` 检索相邻环之间的精确 19-mer 连续匹配，识别出六条保守功能盒连带：`lacZα`、`ori` 与 `AmpR` 从 `pUC19` 经 `pBluescript II SK(+)` 正向传承至 `pcDNA3.1(+)`，而 `f1 ori` 在 `pBluescript II SK(+)` 与 `pcDNA3.1(+)` 之间发生了一处 429 bp 的真实反向倒位。\n"
+    },
+    "5": {
       "source_sha256": "7e20c507741f246ac3341b5d4e0d4ffbae9701d6ee0ad479e1a7fab4fe002a7c",
       "status": "reviewed",
       "translation": "## 完整代码与成图 {#complete}\n"
     },
-    "5": {
-      "source_sha256": "7214e89c4709d19ae8940404d782d718f4c4594f9715d1a15398b1127809db42",
+    "6": {
+      "source_sha256": "07c79765424884fc86290d9c7cf586e7c35ba843680c063b1ad803a93cd60526",
       "status": "reviewed",
-      "translation": "外环叠加 180 bp 滑窗 GC% 面积轨带（`layout_track(..., rings = \"Expression\")`）、精选宝石色调元件箭头（`position_lanes()`）及避让式肘形地标引线；`geom_seq_label_circle_center()` 则将三环谱系总题优雅安放于内环 `pUC19` 圆心。\n"
+      "translation": "为保持环廊通透、零遮挡，构图采用了三项克制而精准的视觉分工：\n"
     },
     "7": {
-      "source_sha256": "fe9f1c9e330610ef8a5bf838c89449aba9f85b28cfb165f23fcf32d2813b48b1",
+      "source_sha256": "8d5352e1da53ad180efb94090ebe34e4fc6d96b9c4e567e5c19810b1d100b28d",
       "status": "reviewed",
-      "translation": "> **延伸阅读：** 环层分配与跨环校验见[多环环形比较](circular-rings.md)，显示方向规则见[序列布局、窗口与分组](multi-sequence-layout.md)，独立标度作用域见[轨带与视觉标度作用域](scale-scope.md)。\n"
+      "translation": "- 去掉连带深色描边，以低饱和柔色光束退居背景，并用 `position_offset_ends()` 在连带两端与骨架箭头之间留出干净的白色呼吸缝；\n"
+    },
+    "8": {
+      "source_sha256": "67b757ecf7770db86250bb73e0e436c87c7e94d96d2dca74f5fd482e77a8f90a",
+      "status": "reviewed",
+      "translation": "- `pBluescript II SK(+)` 将 `lacZα` 排在内侧（正对内环 `pUC19`）、将 `f1 ori` 排在外侧（正对外环 `pcDNA3.1(+)`），右侧环廊因此彻底零碰撞；\n"
+    },
+    "9": {
+      "source_sha256": "e526c9bd20507acc5afbee7e2c7941f2ff7d9b91bd03c0d5c4a3d72c5991fb0c",
+      "status": "reviewed",
+      "translation": "- 300 bp 滑窗 GC% 轨带（`layout_track(..., rings = \"Outer\")`）与水平肘形引线标签全部收束在外环外围，内部环廊保持大面积留白。\n"
+    },
+    "11": {
+      "source_sha256": "37074315d5544700ad4acfba8f0257543806c1454f9c3e209d56f34eed151615",
+      "status": "reviewed",
+      "translation": "> **延伸阅读**：多环分配（`layout_ring()`）与跨环诊断见[多环环形比较](circular-rings.md)，分图层图例与轨带纵轴作用域见[标度作用域](scale-scope.md)。\n"
     }
   }
 }

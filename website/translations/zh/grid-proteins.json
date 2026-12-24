@@ -1,55 +1,50 @@
 {
-  "source_sha256": "2386112f3e77eff4fba2a7f945b0067ad4b70d59119eb173d7d49a22dfc43890",
+  "source_sha256": "39a07cef64a3766c88a33813c6740de6255ec816b3a0666f5a753c9bf353f03d",
   "blocks": {
     "0": {
-      "source_sha256": "2564804ced6a3268d873d79bf86742e7b4079e0744c05b00f5f7da0e7e080b27",
+      "source_sha256": "f084deb18ba821599c269b1539543639fbf5c055975aa44df8d115ddc14cfcfc",
       "status": "reviewed",
-      "translation": "核酸比对仅有四种碱基，而蛋白质多序列比对横跨二十种氨基酸，不仅理化性质更加丰富，每列的香农信息容量也大幅提升（最高可达 `log2(20)` ≈ 4.32 bits）。本课演示如何读入蛋白质比对、将 `geom_grid()` 切换为参考点差模式，以及对比不同序列标识高度标尺。\n"
+      "translation": "蛋白质多序列比对涵盖 20 种氨基酸，单列香农信息量上限高达 `log2(20)` ≈ 4.32 bits。`geom_grid()` 的参考点差模式与 `geom_logo()` 的多种高度标度，能让保守催化核心与关键点突变一目了然。\n"
     },
     "1": {
       "source_sha256": "e9cbbdd1b469e654bab69d1e08382bacb382dcee801a1a5a38a75c46a809be90",
       "status": "reviewed",
-      "translation": "## 用参考点差模式凸显氨基酸替换 {#reference-diff}\n"
+      "translation": "## 用参考点差模式突出残基替换 {#reference-diff}\n"
     },
     "2": {
-      "source_sha256": "76e86f255933ca2d91095cef3b5286c1a8548ac0fd168afa8d4048fea89535df",
+      "source_sha256": "0814707791fa5efe1a875627fca6b8012a9148db157d84e2c6b1dea9864b9489",
       "status": "reviewed",
-      "translation": "在大多数残基都高度保守的密集比对中，给每个单元格满铺颜色反而会淹没真正发生分化的关键位点。向 `geom_grid()` 传入 `reference = \"<row_id>\"`，即可在参考行保留完整氨基酸字母，而将其余行与参考相同的位点静默替换为圆点（`.`）。只有真正的氨基酸替换与比对空位（`-`）才会着上颜色，令演化突变与 N 端插入缺失瞬间跃然纸上。\n"
+      "translation": "当 90% 的位点都与参考序列一致时，给每个格子上色反而会制造视觉噪音。向 `geom_grid()` 传入 `reference = \"Ref\"` 后，参考行保持完整氨基酸字母，其余行中与参考一致的残基则替换为安静的圆点（`.`），只有真正的氨基酸替换和缺口（`-`）才着色显示。\n"
     },
     "3": {
-      "source_sha256": "81ab0185470a7371a75405c0adb2528de33df18cfab5ebcd4d1306e7c2fd5f51",
+      "source_sha256": "49c0c42cc328b552bac2132142f3eef230845bec33768170e94b842a7fab32ba",
       "status": "reviewed",
-      "translation": "通过 `scale_fill_residue(\"AA\", palette = ...)` 可在多套内建氨基酸色板之间切换：`\"default\"`、`\"chemistry\"`、`\"chemistry2\"`、`\"clustalx_static\"`、`\"taylor\"`，也可经由 `values = ...` 传入自定义的柔雅期刊配色向量。\n"
+      "translation": "`scale_fill_residue(\"AA\", palette = ...)` 内置 `\"default\"`、`\"chemistry\"`、`\"chemistry2\"`、`\"clustalx_static\"` 与 `\"taylor\"` 等方案，也支持传入自定义十六进制色表。\n"
     },
     "5": {
       "source_sha256": "f862cea3bfaea369f81810a62753a76eb81b4325cf258d313100df83e94ae88c",
       "status": "reviewed",
-      "translation": "## 对比概率比例与信息量（bits）序列标识 {#logo-methods}\n"
+      "translation": "## 对照概率标度与香农比特标度序列标识 {#logo-methods}\n"
     },
     "6": {
-      "source_sha256": "f25483e95e27e32687a06cf33ba1a8352fcbf8409d74e1fed3dfe63962799dab",
+      "source_sha256": "2710021a0c81875e1dbcc014d6a6208719bed395448b0add7323f43246d15243",
       "status": "reviewed",
-      "translation": "`geom_logo()` 在每个比对块上方提供两种主要高度标尺：\n"
+      "translation": "`geom_logo()` 提供两种主要高度标度：\n"
     },
     "7": {
-      "source_sha256": "72c9696595b570cf6a5bbc85f1b147fcbaa75cf449c30150a63de264d9a3fccc",
+      "source_sha256": "b36774cd34fae6d25f060ff20f0559e3cfb6a046086a9cc58f4bcf301d3c8ec3",
       "status": "reviewed",
-      "translation": "- **`method = \"probability\"`** 将每一列统一缩放到等高（`0..1`），各残基字母高度严格按观测频率比例堆叠。每列填满同等纵向高度，便于在可变区精确比较次要等位残基占比。\n"
+      "translation": "- **`method = \"probability\"`** 将每列统一拉满至高度 `0..1`，按残基频率直观展示比例，高变区的次要等位残基也清晰可辨；\n"
     },
     "8": {
-      "source_sha256": "68c1109b52918d67bee3a4cc7d00215e73019617383be9560f3c45618345d140",
+      "source_sha256": "b4f73ddc0f61d9173d77692c70bb3b1f120ec31e6c5b7cc06554bca65e912a74",
       "status": "reviewed",
-      "translation": "- **`method = \"bits\"`** 按香农信息量（`log2(alphabet_size) - entropy`）缩放各列总高度。高度保守的催化残基如峰峦般耸立于可变环区之上，一眼锁定功能签名位点。\n"
+      "translation": "- **`method = \"bits\"`** 按香农信息量缩放列高，高度保守的催化位点会显著高出高变区。\n"
     },
-    "9": {
-      "source_sha256": "4640c9c82cd5bda51e44d1d6d54e47a7d9969a4800cf7c17094cdc27f8e65250",
+    "10": {
+      "source_sha256": "47691db69f1992f89fc73506f696d422b57e63190a82c3764f34c83da59c2b7e",
       "status": "reviewed",
-      "translation": "下方的 Fusion 对比图将完全相同的查尔酮合酶（CHS）比对块分别以两种标识模式渲染，便于直观比较视觉差异。\n"
-    },
-    "11": {
-      "source_sha256": "00ce68f4e937104385eb32c1624d43f7b147ab91503593ef324b1dbb6a97f0c7",
-      "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** 比对列、来源位置与空位的关系见[残基坐标与比对位置](residue-positions.md)，残基色板与主题定制见[样式、主题与配色](styling.md)，频率与差异统计表见[内建序列检索、翻译与统计](sequence-biology.md)。\n"
+      "translation": "> **数据与操作延伸阅读**：[字符位置与折行反查](residue-positions.md)、[主题与调色板](themes-palettes.md)、[序列检索、翻译与统计](sequence-biology.md)。\n"
     }
   }
 }

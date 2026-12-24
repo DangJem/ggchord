@@ -45,8 +45,8 @@
     "dpi": 110,
     "file": "man/figures/courseradial.png",
     "caption": {
-      "zh": "radial：同源数据全对关系",
-      "en": "Radial: same source tables and all-pair links"
+      "zh": "辐条图：同源数据全对关系",
+      "en": "Spokes: same source tables and all-pair links"
     },
     "source": "Bundled source-backed lengths/HSPs/CDS, with biological source_strand restored; explicit selection recorded in preparation."
   },

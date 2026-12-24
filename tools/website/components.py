@@ -146,9 +146,9 @@ def manual_home(lang, base):
                 )
                 panels.append(picture(key, show_caption=False, panel_id=pid, hidden=(idx > 0)))
             tabs_html = f'<div class="home-card-tabs" role="tablist" aria-label="{escape(title)}">{"".join(buttons)}</div>'
-            art = tabs_html + ''.join(panels)
-            art_class = 'home-module-art home-module-art-tabbed'
-            header_html = f'<div class="home-card-header"><h2 id="home-{slug}">{heading}</h2>{badge}</div>'
+            art = ''.join(panels)
+            art_class = 'home-module-art'
+            header_html = f'<div class="home-card-header"><div class="home-card-title-group"><h2 id="home-{slug}">{heading}</h2>{tabs_html}</div>{badge}</div>'
         else:
             heading = escape(title) if len(keys) > 1 else case_link(first_case, title)
             art = ''.join(picture(key, show_caption=(len(keys) > 1)) for key in keys)

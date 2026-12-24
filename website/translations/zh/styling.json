@@ -1,50 +1,40 @@
 {
-  "source_sha256": "27ffe86ebdc27223332b0a47d7c4b17325f7a7a52761aa3b09e1b889ee0abdf1",
+  "source_sha256": "cb5a83d4fcff980ccff4caaf04f29900e25a6c12e6a711c58edd0a4dbc70fc05",
   "blocks": {
     "0": {
-      "source_sha256": "bc66cb23a1fe3597be10e41611a5d2668f41b93eff6a02ea5f0ce3313969d5f7",
+      "source_sha256": "b0ac938b925ca6583cd2494c1e640dec8f224d48ca5d336580ffe546c52f5c22",
       "status": "reviewed",
-      "translation": "在同一幅序列比较图中，让两种填色分别表示各自的数据。基因箭头用填色区分链向，连带用填色表示百分比一致性。为两层各选合适的标度，读者就能分别查读它们的图例。\n"
+      "translation": "真实的比较基因组图常常同时用 `fill` 表达两种互不相干的变量——例如连带用**相似度百分比**（连续或分级），基因箭头用**生物学链向**（离散）。借助 `scale_for()`，每个命名图层都能持有各自独立的填充标度与图例。\n"
     },
     "1": {
-      "source_sha256": "7dd9d8bd7d00340315f5c5116c26242e39969e0c49250348612a1b982230a7ed",
+      "source_sha256": "2b9cefe6abfd66adf853164e6afdb8b4218dabd3c6114f14ef38ae51725b9be3",
       "status": "reviewed",
-      "translation": "## 先读懂一种配色规则 {#categories}\n"
+      "translation": "## 明确颜色所承载的含义 {#categories}\n"
     },
     "2": {
-      "source_sha256": "2ba71d53d66933e52523a1d5775bddfa5119c981adaf0bd3f9da352c47fba0af",
+      "source_sha256": "6688f5639acf81ffb3402e5ffd06d2d803afd1a76a11493347746b01ac23da12",
       "status": "reviewed",
-      "translation": "先决定填色要传达什么信息。可以[对照固定填色和类别映射](layer-grammar.md#scales)，再看[图层怎样参与图例](legends.md#participation)。\n"
+      "translation": "统一装饰性外观写在 `aes()` 外，数据驱动的差异放进 `aes()`（见[显式映射与图层语法](layer-grammar.md#scales)与[图例与图例键](legends.md#participation)）。\n"
     },
     "3": {
-      "source_sha256": "e7d2fbe5fcd5a1dae5fa1b560e43a62beb25028a34bf4100764d43cb23e01636",
+      "source_sha256": "0a0cb866988b457beb6c27c1dae5e708eb40c047372cf2ad2762f042ed8da634",
       "status": "reviewed",
-      "translation": "## 为两种观测添加名称和图例 {#styles}\n"
+      "translation": "## 为连带与基因分别绑定填充标度 {#styles}\n"
     },
     "4": {
-      "source_sha256": "73bcdac0e9718a87f9f302f32ac9fe6507b8031d3635af0e5f00b6d8465b2793",
+      "source_sha256": "31bd2d774df28974b79b1e95d84baed545acfe99c467696ed06a916bd6f0fc57",
       "status": "reviewed",
-      "translation": "本例使用 A 和 B 两条序列。基因箭头有正负链之分，两条连带的一致性分别为 95% 和 80%。先选一个基因名字。特征 ID（`g1` 或 `g2`）把名字连到具体的箭头上。对照链向图例键读箭头的填色，对照一致性色条读连带的填色。\n"
+      "translation": "先将连带层命名为 `id = \"matches\"`，并将 `scale_fill_identity_pct()` 限定到该层：\n"
     },
-    "5": {
-      "source_sha256": "39313bef6562b15c1cdc5f2fb55d40c1d3b69d635bd3ac3f73b1a4a22069ecdd",
+    "6": {
+      "source_sha256": "7e971ec378d8c723b7e66d75d55324ebe1914f0f44ecb91eaa32d47560c245ad",
       "status": "reviewed",
-      "translation": "先为连带设置填充标度。沿骨架找到每处匹配，再根据色条判断填色所表示的一致性区间。\n"
+      "translation": "再叠加命名为 `id = \"coding\"` 的基因层并将 `scale_fill_strand()` 单独绑定到 `\"coding\"`。两层都映射了 `fill`，图例却清晰分离为相似度色条与正负链离散图例，互不干扰。\n"
     },
-    "7": {
-      "source_sha256": "7ba618e81bb44220b6d58f0813030b5524d4495feaea48803c0812f897017380",
+    "8": {
+      "source_sha256": "57cedef446010907bb5b65704d2e409c0e4b1cd288af30b3d516f04ed0f9d5e5",
       "status": "reviewed",
-      "translation": "接着在已有的图上加基因层，把填色映射到链向，再将名称绑定到各自的箭头。对照两个链向分类键和分级的一致性色条。\n"
-    },
-    "9": {
-      "source_sha256": "5c76d9196d75c2a43073b101834df6f786b0b7183a76a067399e79f9a77fb147",
-      "status": "reviewed",
-      "translation": "代码分别给基因层和连带层取了名字。每次调用 `scale_for()` 都指向其中一个具名图层。基因标度为正负链各分配一种颜色。连带标度把记录中的数值划入不同区间，填色说明连带的一致性落在哪个区间。\n"
-    },
-    "10": {
-      "source_sha256": "c9436135db9c53f47a8e91d4f7105eb9c9aedba2fcc6b6c52b7b0177b40de6c0",
-      "status": "reviewed",
-      "translation": "若要设置轨带数值轴与跨面板标度作用域，继续阅读[轨带与视觉标度作用域](scale-scope.md)；若要在保留数据含义的前提下调整序列顺序与方向，参阅[序列顺序、方向与形状](multi-sequence-layout.md)。\n"
+      "translation": "继续前往[标度作用域](scale-scope.md)学习多轨带与跨面板标度绑定，或浏览[主题与调色板](themes-palettes.md)查看全部内置配色与版式。\n"
     }
   }
 }

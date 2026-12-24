@@ -32,6 +32,10 @@ def asset_sources():
     result = {r['id']+'.png': '../../'+r['file'] for r in rows}
     result['logo.png'] = '../../man/figures/logo.png'
     result['logo.svg'] = '../../man/figures/logo.svg'
+    diagrams_dir = WEB / 'assets' / 'diagrams'
+    if diagrams_dir.is_dir():
+        for diagram in sorted(diagrams_dir.glob('*.png')):
+            result['diagrams/' + diagram.name] = '../assets/diagrams/' + diagram.name
     result.update({n: '../../'+n for n in ('NEWS.md',)})
     result['ASSET-SOURCES.md'] = '../ASSET-SOURCES.md'
     result['documentation-examples.R'] = '../../tools/documentation-examples.R'

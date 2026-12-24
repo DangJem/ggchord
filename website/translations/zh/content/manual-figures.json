@@ -1,5 +1,5 @@
 {
-  "source_sha256": "d519e26b92e12d711d3d312c59c9b826fbb658eab63eeafde1741648d4a3c92c",
+  "source_sha256": "284ea9a9d3f4bcb656c740d359efbc5d0969f7aeb8ee751802c411b645469f9a",
   "strings": {
     "0/caption": {
       "source_sha256": "004468b8087ea2f1c09af8a3d3377b66fcb093ae223cc3abf25808428b8b903f",
@@ -102,9 +102,9 @@
       "translation": "pSpCas9(BB)-2A-GFP (PX458) · 19 个特征，4 个酶切位置"
     },
     "20/caption": {
-      "source_sha256": "1af68a9414ddaac78ddae4e0f3cd36fe9b74e587843842a302b19247eba9a077",
+      "source_sha256": "9c896d59fa4a23d4fc99f70f9353db19bcebd19e1da77cdf5f22a80572ded02f",
       "status": "reviewed",
-      "translation": "三层同心质粒环，配外环 GC% 轨带、精选元件箭头与跨环正向/倒位同源模块"
+      "translation": "三层同心单分子质粒演进图谱（pUC19、pBluescript II、pcDNA3.1(+)），配零交叉径向功能盒连带与外环 GC% 轨带"
     },
     "21/caption": {
       "source_sha256": "afa3bd80ba8d7eb220d0734fa015b17620b873e34ad4473767cd8159a1b677dc",

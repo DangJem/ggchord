@@ -1,35 +1,35 @@
-A pairwise alignment naturally carries two roles: the **query** sequence you ask about and the **subject** sequence you compare it against. `coord_sankey()` mirrors all references onto a query column (left) and a subject column (right), letting you trace directed interval flows cleanly from left to right with band widths scaled to true sequence lengths.
+Pairwise alignments are inherently directional: every hit links a **query** interval to a **subject** interval. `coord_sankey()` mirrors all references onto a query bank (left) and a subject bank (right), turning interval matches into crisp directional ribbons whose end widths stay proportional to true sequence lengths.
 
 ## Follow one directed comparison {#draw}
 
-Both sequences appear on each side. The single match connects A on the query column to B on the subject column; unused copies remain available for reverse-direction observations.
+Both A and B appear on each side. The single record connects A on the query bank to B on the subject bank; mirrored copies without matches stay visible without fabricating reverse links.
 
 {{example:views-sankey}}
 
-To show a match with B as query and A as subject, supply an explicit row with `seq_id = "B"` and `seq_id2 = "A"`. Extra mirrored copies alone never fabricate observations.
+To draw a match running from B (query) to A (subject), include an explicit row with `seq_id = "B"` and `seq_id2 = "A"`.
 
 ## Compare two interval widths {#adapt}
 
-Adding a second match from A (70–75 bp) to B (10–15 bp) contrasts a 6 bp span directly against the 21 bp span above it. Each ribbon end takes its width strictly from its own sequence ruler.
+Adding a 6 bp match (A `70–75` → B `10–15`) beside the 21 bp match makes width differences immediately legible against each bank's coordinate ruler.
 
 {{example:first-sankey}}
 
-## Tune columns, rows, directional tips and mirrored instances {#copies}
+## Tune banks, directional tips and mirrored instances {#copies}
 
-`coord_sankey()` controls layout geometry directly in millimetres:
+Key controls in `coord_sankey()` operate directly in millimetres:
 
-- `column_gap` adjusts horizontal separation between query and subject columns (`coord_sankey(column_gap = 30)`);
-- `row_gap` sets vertical spacing between sequences within each column, and `group_gap` separates sequence groups from `seq_groups()`;
-- `axis = "x"` rotates the mirrored columns into top/bottom rows;
-- Pass `tip = "to"` (or `"from"` / `"both"`) on `geom_link_ribbon()` to emphasize flow direction;
-- When annotating only one mirrored side, address the copy explicitly via `instance_id` (`"left:<seq_id>"` or `"right:<seq_id>"`).
+- `column_gap` widens or tightens the ribbon corridor between query and subject banks.
+- `row_gap` and `group_gap` control spacing within and between sequence groups (`seq_groups()`).
+- `axis = "x"` flips the layout into top (query) and bottom (subject) horizontal banks.
+- `geom_link_ribbon(tip = "to")` (or `"from"` / `"both"`) adds directional arrowheads to ribbons.
+- Mapping `instance_id` (`"left:<seq_id>"` or `"right:<seq_id>"`) targets genes or labels to one bank only.
 
-> **Further reading in Data and operations:** See [Coordinates, units and identity](coordinates-identity.md) for selecting mirrored instances, and [Sequence layout, windows and groups](multi-sequence-layout.md) for synchronized ordering and grouping across both columns.
+> **Related topics in Data and operations:** [Coordinates, instances and identity](coordinates-identity.md) and [Sequence layout, windows and groups](multi-sequence-layout.md).
 
-Continue to [comparing all four multi-sequence views](multi-sequence-views.md).
+Next: [Horizontal banks, directional tips and per-side annotations](sankey-controls.md).
 
 ## Flagship figures {#flagships}
 
-Inspect the four-genome Sankey flagship showing mirrored backbones, targeted instance labels, and directed homology ribbons.
+Inspect the four-genome Sankey flagship combining mirrored backbones, per-side CDS labels, and identity-coloured ribbons.
 
 {{flagships:sankey}}

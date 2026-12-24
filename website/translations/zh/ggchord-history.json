@@ -1,185 +1,165 @@
 {
-  "source_sha256": "34fe58d4208391d2f7968bb0320b8d3b653d4f14eb29a6c141b5eee61d69a90a",
+  "source_sha256": "8adc49387fce30dc8167f34f100e9f5029d3508371b34be1d41e6344210767a5",
   "blocks": {
     "0": {
-      "source_sha256": "862da2cf0ae1b3a520a28c043a0d88d725fb4e25b968fe97699ae5ea90b68ea2",
+      "source_sha256": "d7c1a36bada64fdb93628475128d8d2f9da0535b90a3ea40335a60856c93d3b5",
       "status": "reviewed",
-      "translation": "`ggchord` 并非一开始就是一套庞大的绘图框架。它源于比较基因组学与分子生物学中的真实作图痛点，一步步生长而来——每一次重大跃迁，都对应着科研人员将序列表转化为发表级图形时遇到的具体难题。\n"
-    },
-    "1": {
-      "source_sha256": "7aa1ba4955044e1fe6645a00d73a6c23fab64ed26d5041fc07c1f185470d9a4a",
-      "status": "reviewed",
-      "translation": "## 第一阶段（v0.0.1 – v0.8）：从环形共线性弦图起步 {#origins-chord}\n"
+      "translation": "`ggchord` 并非一开始就在白板上凭空勾画出来的庞大框架。它的每一次大版本跃迁，都源于把真实测序与注释表格变成发表级论文图时碰到的具体痛点——直到 `v0.50.0` 停下来做了一次彻底的架构统一，将全部视图收束进同一套分层引擎。\n"
     },
     "2": {
-      "source_sha256": "cbdd35b5b1b79b595202e2c1165c7247bc5a5cb4e0e7e69308233842afe518a6",
+      "source_sha256": "f7024f86149933f2423458aee384059b0143ef10d35b7485a838afc2d6cb30ac",
       "status": "reviewed",
-      "translation": "最初的几个版本聚焦于一个看似单纯的目标：在一张共享圆环上绘制**多序列弦图**，同时呈现成对同源连带与独立的基因注释表。\n"
+      "translation": "![ggchord 从早期圆弧弦图演进至 v0.50.0 统一分层引擎的架构历程](../assets/diagrams/diagram-evolution-roadmap.png)\n"
     },
     "3": {
-      "source_sha256": "60c5998bdc0f3402d493549f33f9a92f4963a72f0a245d64209d699278fe2fd6",
+      "source_sha256": "a1414740f46598679d878e05ec6f2beb042c8d13c76d6ba37bf8b4a68ece4400",
       "status": "reviewed",
-      "translation": "早期原型很快证明，将序列全长、成对区间和基因注释拆成独立表格，能让成图极易对照原始 BLAST 与 GFF3 文件逐行核验。也正是在这个阶段，坚持保留真实序列全长（`1..L`）而不是把每条序列强行拉成等长弧段，奠定了整个包的立身之本：*绝不隐藏真实的生物学尺度*。\n"
-    },
-    "4": {
-      "source_sha256": "261f69c2e24ec2f3bfb1ea87a3494f6f925d4c40c4e8f62d56969c4e4ad760eb",
-      "status": "reviewed",
-      "translation": "## 第二阶段（v0.9 – v0.12）：迈向真正的 ggplot2 独立图层 {#layer-era}\n"
+      "translation": "<figcaption>ggchord 的五代架构演进：从单一视图的圆弧弦图原型，发展为彻底统一的多尺度基因组可视化引擎。</figcaption>\n"
     },
     "5": {
-      "source_sha256": "1a69bc4e3a360db3542154b93276fe02cb3faae8aa0a119cbe66c8ba9bbb488a",
+      "source_sha256": "294854e54665f8a71ef180f7f9ae047d368cc0c7d895b47e23271acee0abcdbb",
       "status": "reviewed",
-      "translation": "随着用户开始在同一画布上叠加多组比对、多类基因和序列标签，单一封装函数的参数表迅速变得僵硬。在 **v0.9.0** 中，`ggchord` 围绕**独立的 `ggplot2` 风格图层**重塑了公开接口：\n"
+      "translation": "## 第一代（v0.0.1 – v0.8）：从圆弧共线性出发 {#origins-chord}\n"
     },
     "6": {
-      "source_sha256": "25db64fec53cb0f825cccb8d8d0d58c2af64f232c4b4b0c334fc37fba4b50660",
+      "source_sha256": "b7bbe936a6a1ee402a61aa48716f864417946e94f7b1aef5806746ef1d199088",
       "status": "reviewed",
-      "translation": "- 序列骨架、特征、连接与标签各自成为独立的 `geom_*()` 图层，独立持有数据、映射和外观参数。\n"
+      "translation": "最早的原型只解决一个直截了当的需求：在 R 中绘制多序列**弦图**，但绝不把长短悬殊的基因组强行拉成等长圆弧。将序列长度、基因区间与同源连带分表存放，并坚持保留真实 `1..L` 长度，自此奠定了整个包最底层的科学原则。\n"
     },
     "7": {
-      "source_sha256": "ec083fa7f19db11ee929f23735c80fe2eaa44c198af96d73a4dd7229e143ac96",
+      "source_sha256": "a10da14755e0ff08fd5cad2ae8269be67c72837eed0d5382a4c2b82a14ef7381",
       "status": "reviewed",
-      "translation": "- 多个同类图层可在同一幅图上自由并存，互不覆盖。\n"
+      "translation": "## 第二代（v0.9 – v0.12）：独立的 `ggplot2` 图层体系 {#layer-era}\n"
     },
     "8": {
-      "source_sha256": "2d5c5be8f6ec77123b71c833bc77e13db7fab458a731725dc663ba45f5f968d5",
+      "source_sha256": "e6b62ad02112d0225bfbabc808d56d10514b55a2a5375a99e8974565ea65a5cd",
       "status": "reviewed",
-      "translation": "- 颜色、图例与非数据外观交由标准 `ggplot2` 标度与主题承担，让几何图层专注刻画轮廓。\n"
+      "translation": "一旦论文图需要同时叠加两套基因注释、分开渲染相邻与跨行连带，或者自定义 `ggplot2` 图例，单一封装函数便迅速显得捉襟见肘。在 `v0.9.0` 中，`ggchord` 将接口彻底拆解为彼此独立的 `geom_*()` 图层：同类图层可以在同一张图上自由共存，视觉映射与图例则全面交回标准 `ggplot2` 标度与主题系统。\n"
     },
     "9": {
-      "source_sha256": "da1c186b617722e460f90ccf7ed27480c821607c33879e5786318b1e0b6daa6a",
+      "source_sha256": "10b381c36a610927e13fd92c0b43c29b390260d8de9e098587048b0ac8bc2d1c",
       "status": "reviewed",
-      "translation": "## 第三阶段（v0.13 – v0.17）：质粒圆图、共线性行与定量轨带 {#multi-scale}\n"
+      "translation": "## 第三代（v0.13 – v0.17）：质粒圆图、共线性与定量轨带 {#multi-scale}\n"
     },
     "10": {
-      "source_sha256": "43276474bc2c2f7563b58ef23d047958bc4daf6420974b04d0f85d42086f7a34",
+      "source_sha256": "87e74cbff223330d7c8ae0b7eb29dcdc58f7076e37f2c1156a41302c5bbbbd85",
       "status": "reviewed",
-      "translation": "真实的基因组研究远不止环形弦图总览。在 **v0.13** 至 **v0.17** 之间，`ggchord` 沿着三条核心科学需求展开扩展：\n"
+      "translation": "日常分子生物学与基因簇分析远不止全局弦图。`v0.13` 至 `v0.17` 沿三条主线拓展了 `ggchord` 的核心场景：\n"
     },
     "11": {
-      "source_sha256": "c078ed5f3519984b83743f5e05d477ccc063e54902dc0b17ab6a2005430b5620",
+      "source_sha256": "a63ddb66e2174fb7d771942886f6214c62264057af8468bcbc6ac99c2d5ef60c",
       "status": "reviewed",
-      "translation": "- **单序列环形图（`coord_circular()`）：** 面向质粒与环状分子的专用布局，原生支持跨原点连续区间、有向引物、碱基间酶切位点、圈内分道堆叠以及带折线引导的圈外防碰撞文字栏。\n"
+      "translation": "- **单环圆图（`coord_circular()`）**：完整的 360° 质粒图谱，原生支持跨原点特征、方向引物、碱基间酶切、向内分道与外围无碰撞肘形引线标注。\n"
     },
     "12": {
-      "source_sha256": "ad9e7c75990e83098395b0be28ed9dfd8c8613e09f87d267caee04cd9712249d",
+      "source_sha256": "ed2c6b399e9a75347f151917e2999121cba193b054a0c32426d5ce3146fcdf2c",
       "status": "reviewed",
-      "translation": "- **共线性平行视图（`coord_collinear()`）：** 将基因组展开在平行直尺上，直观对比基因顺序、倒位与局部重排。\n"
+      "translation": "- **共线性图（`coord_collinear()`）**：平行直尺视图，专攻基因顺序、倒位与共享坐标轴。\n"
     },
     "13": {
-      "source_sha256": "e14119efd6c4385dce5ddf8c3f627081db5dd3f65b99c5c189669ec7afe01284",
+      "source_sha256": "84c5c273d5357b2b62b4e9b019d8f266d2544d3186200b6c5b9936fea55bd8a0",
       "status": "reviewed",
-      "translation": "- **定量数据轨（`layout_track()`、`add_track()`、`geom_track_*()`）：** 沿序列路径叠加 GC 含量、测序深度、计数柱、面积与热图瓦片，并严格区分轨带毫米厚度与数值 Y 轴范围。\n"
+      "translation": "- **定量轨带（`layout_track()`、`geom_track_*()`）**：在序列旁挂载 GC%、覆盖度、条形、面积与热图轨带，同时将轨带的毫米厚度与数据纵轴范围彻底解耦。\n"
     },
     "14": {
-      "source_sha256": "a182770082d3d0a77c03963f0ff1f61d3e545ca7ab84b2eff8bf3ea168398a4c",
+      "source_sha256": "f246e42c2e9a783cb2a486aabd54049ea8f45d70aa3ac0e76b7387e40b9972e1",
       "status": "reviewed",
-      "translation": "## 第四阶段（v0.18 – v0.29）：打通宏观基因组到单碱基字符 {#macro-to-micro}\n"
+      "translation": "## 第四代（v0.18 – v0.29）：打通全基因组到单碱基 {#macro-to-micro}\n"
     },
     "15": {
-      "source_sha256": "6b747aa573fd3020c00706ba55fece3041ae4ae7e55eaea82a804ccfe2662aa6",
+      "source_sha256": "e922890bc356492955f6e0788658656e196b59355b61e9847609038ed7bde126",
       "status": "reviewed",
-      "translation": "下一波演进将宏观基因组结构一路贯通到了单碱基分辨率：\n"
+      "translation": "这一阶段补齐了从宏观基因组直达单个字母的全部尺度：\n"
     },
     "16": {
-      "source_sha256": "cf229d0133d9b7eb9df6a351e5a90c49a9e7ef43a56a2b6153b9de2e3d630a2e",
+      "source_sha256": "fbbf2786c1d00a7caf6985f85e2676183a2eeb87bd3acec7ae46873ae1cfe0fc",
       "status": "reviewed",
-      "translation": "- **辐条图与桑基双列图：** 向外放射的直线标尺（`coord_spokes()`）适合中心基因组对多伙伴的辐射比较；镜像双列布局（`coord_sankey()`）清晰表达从查询到目标的有向区间流向。\n"
+      "translation": "- **辐条图与桑基图（`coord_spokes()`、`coord_sankey()`）**：放射状中心-伙伴对比视图，以及镜像查询/目标双列流向图。\n"
     },
     "17": {
-      "source_sha256": "c352100d0896d0102ef671c8bb02ca0b5a48eae56bf5290ff27c63d32120d532",
+      "source_sha256": "c35fb324a36c622b09bd342778fb6ca6a9d9fad044ec992254ff0df89bcd1243",
       "status": "reviewed",
-      "translation": "- **序列比对点阵图（`coord_dotplot()`）：** 双轴矩阵同时叠加精确 k-mer 短词云与局部 HSP 线段，用线段斜率直接揭示倒位、易位与重复。\n"
+      "translation": "- **比对点阵图（`coord_dotplot()`）**：双轴矩阵同时融合精确 k-mer 词匹配云与局部 HSP 线段。\n"
     },
     "18": {
-      "source_sha256": "f9ed135d4ef5c8d0fdae79f038effa1d47d0a95bcc621c0c70b85c2788388aee",
+      "source_sha256": "9018f33095558f470e0a73d580238b2c078f1b1711561757a16877a21f91dca2",
       "status": "reviewed",
-      "translation": "- **字符与比对网格（`coord_grid()`）：** 离散字符矩阵明确区分普通序列网格与真实多序列比对——保留空位（`pos = NA`）、一致序列投票与信息量序列标识。\n"
+      "translation": "- **序列网格图（`coord_grid()`）**：离散核苷酸与蛋白比对矩阵，诚实保存缺口（`pos = NA`）、一致序列与香农信息量序列标识。\n"
     },
     "19": {
-      "source_sha256": "a38914e6801b5b8f20ec9eefba35b4cf0f52a7f08387efb8e728fc9a1e15127b",
+      "source_sha256": "96000ee103c36ef88b027781dfbad512bf12684b5698c4be9fc53e32b61bfc20",
       "status": "reviewed",
-      "translation": "- **Fusion 多视图组合（`ggchord_fusion()`）：** 用真实来源区间将多个独立比例尺的面板串联在一起（例如：四基因组总览 → 共线性基因簇 → 60 bp 单碱基窗口）。\n"
+      "translation": "- **Fusion 多视图组合（`ggchord_fusion()`）**：将任意坐标系拼合在同一版面中，并用真实源区间跨面板桥接。\n"
     },
     "20": {
-      "source_sha256": "1b78eeb5484be7db0b24bc9c676a09aa9eea37f9beac4718770d51631feafb49",
+      "source_sha256": "a9e276b697ed7ddc3d7ccc94a331761c5a063dbf8f62cac2010c83d25a1bbb8a",
       "status": "reviewed",
-      "translation": "## 第五阶段（v0.50.0，当前版本）：统一分层引擎与纯净语法 {#v050-architecture}\n"
+      "translation": "## 第五代（v0.50.0，当前）：主动破立的统一分层引擎 {#v050-architecture}\n"
     },
     "21": {
-      "source_sha256": "c74c1b06c62def00debfb387fff336eb6546242316019c7adb14fdc9fcc44f7c",
+      "source_sha256": "7b8ea1d8cdf49c6cb9f10520586a52d0bad2441f419135d200eeb963a5b33342",
       "status": "reviewed",
-      "translation": "多年持续生长也难免累积出重叠入口、隐式列名猜测和跨坐标系命名不统一。与其长期背负历史包袱，**v0.50.0** 选择了一次彻底、清醒的架构统一：\n"
+      "translation": "历经二十九个小版本的持续生长后，旧版也积累了命名不统一、隐式列名猜测和各坐标系行为分裂的历史包袱。与其带着妥协步入 `v1.0`，**`v0.50.0`** 选择做一次干脆利落的统一重构：\n"
     },
     "22": {
-      "source_sha256": "e131aa57234f5b5badd23b712cab1b169107af60d5a08e67eafb92c4ca1ff743",
+      "source_sha256": "34ac3c1c13fc09bb0f3029642ec0781d4d918afdc1d774e9da231e72a206241e",
       "status": "reviewed",
-      "translation": "- **全面消除隐式列名猜测：** 每个图层均通过 `aes()` 显式映射结构与视觉角色，既释放用户的原始列名，也与现代 `ggplot2` 保持一致。\n"
+      "translation": "- **一套构建与物理求解引擎**：全部七种坐标系与 Fusion 共享同一条声明、测量、诊断与坐标反查管线，在目标画布尺寸下一次求值即可保证预览与导出一致。\n"
     },
     "23": {
-      "source_sha256": "c40fe8d2823533216cc46d8121ae7afce3d07d4ee2cbe0222e411e0214e529af",
+      "source_sha256": "1d7afd3ae9ab337798dfd02f7d3f260fcd8800c2275f975e4de7abcd4233e48c",
       "status": "reviewed",
-      "translation": "- **七套统一坐标系加 Fusion：** 弦图、共线性、辐条、桑基、环形、点阵图与序列网格共享同一套构建、物理测量、诊断与坐标反查引擎。\n"
+      "translation": "- **彻底告别隐式列名猜测**：每一层均由 `aes()` 显式绑定数据角色，保留用户原始列名并杜绝静默错位。\n"
     },
     "24": {
-      "source_sha256": "5ff611d165b395223185b074f379488758995a8fa1aa78f04f309e1f4dfac13c",
+      "source_sha256": "2d7c7c288fb117f4b6ab250802d335c5e14d2ee338616bf58e3e51b7afa01403",
       "status": "reviewed",
-      "translation": "- **新一代比较能力：** 新增同心**多环环形比较**（`coord_circular(rings = \"groups\")` + `layout_ring()`）、**正反双链配对视图**（`layout_pair()` 与反向平行 5′/3′ 极性标注）、**跨坐标系序列分组**（`seq_groups()`）以及统一**形状规格系统**（`shape_spec()` + `shape_part()`）。\n"
+      "translation": "- **全新的比较能力**：同心**多环圆图**（`coord_circular(rings = \"groups\")` + `layout_ring()`）、**反向平行 DNA 双链视图**（`layout_pair()`）、共享**序列分组**（`seq_groups()`）、**作用域标度**（`scale_for()`）以及可分部着色的**特征形状规范**（`shape_spec()` + `shape_part()`）。\n"
     },
     "25": {
-      "source_sha256": "4df4505a9082183844da6d251f3e443346798baccadf856792a17ad13cf88e17",
+      "source_sha256": "0944789cfba8e24231e597e837929d9b58b2ad01fa0519ab3c6f5f0377d9811e",
       "status": "reviewed",
-      "translation": "- **可预测的物理布局与作用域标度：** 严格的毫米净空校验、面向轨带与图层的显式 `scale_for()` 绑定，以及单次求值渲染快照，确保测量、导出与最终保存结果完全一致。\n"
+      "translation": "| 演进阶段 | 版本范围 | 决定性架构跨越 |\n"
     },
     "26": {
-      "source_sha256": "8c9f54447bdeb82874ddfaf4cb2d99c220694e629eb2af74a5a98807bd50b0dd",
-      "status": "reviewed",
-      "translation": "## 演进里程碑总览 {#timeline}\n"
-    },
-    "27": {
-      "source_sha256": "d9be3407574ea82e623446e16b4b247ff8142b687607b0e0b4f793b6fc6adca3",
-      "status": "reviewed",
-      "translation": "| 阶段 | 版本 | 关键跃迁 |\n"
-    },
-    "28": {
       "source_sha256": "a9e436d2babd638ade86791e162e7de5a6b1b3128c6ae9ed93504fbf3c53dc93",
       "status": "reviewed",
       "translation": "| --- | --- | --- |\n"
     },
-    "29": {
-      "source_sha256": "e955a141fc07488d5ff1f9b23db163f7756194a0dfbf57150537e2819b798d3e",
+    "27": {
+      "source_sha256": "2a53e1c695f9591ccd67736277e7686cc6a7b51886511e0d8aec8a7998a23576",
       "status": "reviewed",
-      "translation": "| **原型期** | v0.0.1 – v0.8 | 保留真实序列全长的多序列弦图连带与独立基因表。 |\n"
+      "translation": "| **弦图起源** | v0.0.1 – v0.8 | 基于真实 `1..L` 长度的多序列弦图连带与分表结构。 |\n"
+    },
+    "28": {
+      "source_sha256": "369a7bc18b68524d3f4396c2f1536b6c1eed42d556f5e6bf508fe36fe7c756f7",
+      "status": "reviewed",
+      "translation": "| **图层语法** | v0.9 – v0.12 | 独立 `ggplot2` `geom_*()` 图层、标准标度与主题体系。 |\n"
+    },
+    "29": {
+      "source_sha256": "51ac178b546b33cf7eb7ea44c09b746e4c5c7d3a270a1fddffbc4fdba8df70e2",
+      "status": "reviewed",
+      "translation": "| **质粒与轨带** | v0.13 – v0.17 | 单环质粒图谱、平行共线性行与毫米级定量轨带。 |\n"
     },
     "30": {
-      "source_sha256": "9a401a8056b28bfd5e9d6966ebfc7812468bbe418e94e9d947b0b934263a5397",
+      "source_sha256": "422dbba7b0cf4e1b719f14f77e13c7f34980210ae101b0ca7c967e30107be088",
       "status": "reviewed",
-      "translation": "| **图层语法期** | v0.9 – v0.12 | 独立 `ggplot2` 图层、可自由组合的几何与标准标度/主题。 |\n"
+      "translation": "| **宏微贯通** | v0.18 – v0.29 | 辐条图、桑基图、HSP/k-mer 点阵图、字符网格与 Fusion 桥接。 |\n"
     },
     "31": {
-      "source_sha256": "a81dc5ab0d5bb7358d2a7e3343aefb3b789c15732a6d9f02b9f5ca8a4026a758",
+      "source_sha256": "184dc8e09fb6b0b89a6b86f7d4bb48cdc628c387ed7fa8f93bdfcf85b9585960",
       "status": "reviewed",
-      "translation": "| **多领域拓展期** | v0.13 – v0.17 | 单环质粒图谱、共线性平行行与定量数据轨。 |\n"
+      "translation": "| **统一引擎** | **v0.50.0（当前）** | 显式 `aes()`、统一物理求解器、多环圆图、双链配对、`seq_groups()` 与 `scale_for()`。 |\n"
     },
     "32": {
-      "source_sha256": "c357d75c8268cf1e9c3530e4c2d0da4d0ae7ce9f8dcf59f8b27f834ea441e287",
+      "source_sha256": "96677c996b10fbc10485b0be924d970112d3d890894ea80a03e872248780aa9f",
       "status": "reviewed",
-      "translation": "| **跨尺度贯通期** | v0.18 – v0.29 | 辐条图、桑基图、HSP/k-mer 点阵图、比对网格与 Fusion 多面板组合。 |\n"
+      "translation": "> **从 v0.29.0 或更早版本升级？** 由于 `v0.50.0` 为有意识的全面重构版本，如需查阅已归档的 `v0.29.0` 资料，请访问[当前文档与兼容性说明](migration.md)。\n"
     },
     "33": {
-      "source_sha256": "1398638be70873ee0a366085f18ef506587b94bf54708be2237ac90096e983d8",
+      "source_sha256": "1cc5093a026c533312218d7523e4ff91508ca00b77d6698a5ef7a76846437321",
       "status": "reviewed",
-      "translation": "| **统一架构期** | **v0.50.0（当前）** | 显式 `aes()` 映射、统一分层引擎、同心多环、双链配对与物理净空保障。 |\n"
-    },
-    "34": {
-      "source_sha256": "d0de2056c516ab6c428569947f104dd20002f6aeef35c527e22b527be63725fd",
-      "status": "reviewed",
-      "translation": "> **从 v0.29.0 或更早版本升级？** 由于 v0.50.0 是一次有意识的架构重构，如需查阅 v0.29.0 归档资料，请见[当前文档与兼容性说明](migration.md)。\n"
-    },
-    "35": {
-      "source_sha256": "99d23bf8d19921684dc903592e36e68e093b16b5e5e33a80712ed4a5115eea5c",
-      "status": "reviewed",
-      "translation": "继续阅读[八类视图与视觉语汇](visual-vocabulary.md)，学习读懂每种图形记号并挑选最契合数据的视图。\n"
+      "translation": "最后，前往[徽标故事：《萬序歸弦圖》](logo-story.md)了解徽标背后的设计意涵。\n"
     }
   }
 }

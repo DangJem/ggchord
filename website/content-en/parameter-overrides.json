@@ -9,7 +9,7 @@
   "map_ggchord_position": {
     "position": {
       "type": {
-        "en": "Numeric positions; Radial inverse uses an x/y matrix or data frame"
+        "en": "Numeric positions; Spokes inverse uses an x/y matrix or data frame"
       }
     }
   },

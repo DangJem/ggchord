@@ -1,70 +1,55 @@
 {
-  "source_sha256": "4391f6bc07c64a4624c7a1eddab6255ec9decba6c8d77a0acd3668774d1aeae2",
+  "source_sha256": "9f61410e5da88bdd4a31f4d4e285eb12eb92917378a285e28f0981f1e6fd0ca8",
   "blocks": {
     "0": {
-      "source_sha256": "d0d3cd0b0a0dfa04184e1429df66f1eed6b5261590cef4d2986b0d340958dfe4",
+      "source_sha256": "eb63e772a88d57b13f1333102972aaf7612860be5fdd36181853297dab02fc9c",
       "status": "reviewed",
-      "translation": "基础共线性图默认将序列自左向右水平排布。但在真实科研配图中，你常常需要适配狭长栏宽的竖向堆叠、绕开中间行的弯曲连带、5'/3' 端头标记、全局共享坐标尺以及显式物理比例尺。本课系统介绍 `coord_collinear()` 中的这些排布与标注控制项。\n"
+      "translation": "水平横行只是 `coord_collinear()` 的起点。瘦高期刊栏常需要竖向排布，跨行连带适合微弯避让，序列末端往往需要标明 `5'`/`3'`，而起点一致的序列使用共享全局标尺与物理比例尺会更清爽。\n"
     },
     "1": {
       "source_sha256": "6b8c2bc223227ac11b35931e7c0af34d08b861d8570465ac838594b6aa9898ba",
       "status": "reviewed",
-      "translation": "## 切换为竖直列并标记序列两端 {#vertical-and-ends}\n"
+      "translation": "## 切换为竖向列并标注序列末端 {#vertical-and-ends}\n"
     },
     "2": {
-      "source_sha256": "81c4c164181399c6063ffdbe277807ec115d3bccb37f90b0a8e5b9c9c6f6b471",
+      "source_sha256": "bcf2adcc52464db76c88657d99d842849ba782c8e94bd11bce607aa6780d1139",
       "status": "reviewed",
-      "translation": "设置 `coord_collinear(axis = \"y\")` 即可将序列主轴旋转为竖直方向，同时保持基因箭头、连带与轨带语法完全一致。当连带需要跨越中间序列时，在 `geom_link_ribbon()` 中添加适度 `curvature`，即可令连带优雅绕过走廊而非生硬横穿无关基因。\n"
-    },
-    "3": {
-      "source_sha256": "c83628006b5acbd3e664e34c40ca2d4bbf910063c6a7ae3dc16b880e965f2887",
-      "status": "reviewed",
-      "translation": "为使每条序列的起止方向一目了然，可配合使用两类端头注释层：\n"
+      "translation": "设置 `coord_collinear(axis = \"y\", align = \"center\")` 即可把序列旋转为竖列，所有图层语法保持不变。在 `geom_link_ribbon()` 上加入 `curvature = 0.25` 可让连带优雅跨过中间序列，搭配 **`annotation_seq_end_line()`** 与 **`annotation_seq_end_label()`** 还能在 `start` / `end` 处直接标出端帽与 `5'`/`3'` 极性。\n"
     },
     "4": {
-      "source_sha256": "fbe025d0fdffc42096cc7c198e2909bd5bc5a77d8bb87f43928a4a6017aa65ca",
-      "status": "reviewed",
-      "translation": "- **`annotation_seq_end_line()`** 在 `ends = \"start\"`、`\"end\"` 或 `\"both\"` 绘制利落的端头封口线。\n"
-    },
-    "5": {
-      "source_sha256": "368d1ee25ecf8c22892c10e057be4f09d13531f3bfcde5c35ef028b844d2c92d",
-      "status": "reviewed",
-      "translation": "- **`annotation_seq_end_label()`** 在端头外侧添加按源端 `start` 与 `end` 命名的标签（如 `labels = c(start = \"5'\", end = \"3'\")`）。\n"
-    },
-    "7": {
       "source_sha256": "cd57716b7ff9e81bfb40981ed737b966127ca23bf7ca5710c05df6465ba3aac3",
       "status": "reviewed",
-      "translation": "## 对齐模式、共享坐标尺与比例尺 {#alignment-and-scalebar}\n"
+      "translation": "## 对齐模式、共享标尺与比例尺 {#alignment-and-scalebar}\n"
+    },
+    "5": {
+      "source_sha256": "e13d62c9d98de8f4bfccb2556b8c0dd52930837c429c68c744c63c022920d53a",
+      "status": "reviewed",
+      "translation": "`coord_collinear()` 支持四种行对齐方式：\n"
+    },
+    "6": {
+      "source_sha256": "bc9a380b0640883d6552939d15534ea84ba344446d4fa96a0e97a1b85e666425",
+      "status": "reviewed",
+      "translation": "- `align = \"start\"`（默认）：在左端/底端起点对齐全部序列。\n"
+    },
+    "7": {
+      "source_sha256": "2565487d59831d46d996a8ebf10f08b451dd5195bf39986e920617b4d7f749fa",
+      "status": "reviewed",
+      "translation": "- `align = \"center\"` 或 `align = \"end\"`：以中点或远端平衡不等长序列。\n"
     },
     "8": {
-      "source_sha256": "80e42801345e8220ce51334b1240ea3cd0084c720f1509e89c5eb1ac274ce33b",
+      "source_sha256": "fdb2ea5e956bab0d36ef331588518768e00dafc1151788319836ded1c6f33d0b",
       "status": "reviewed",
-      "translation": "`coord_collinear()` 支持四种水平或竖直行对齐策略：\n"
+      "translation": "- `anchor = data.frame(seq_id = ..., pos = ...)`：平移各行，使指定同源坐标在所有序列间笔直对齐。\n"
     },
     "9": {
-      "source_sha256": "2f3d6a76639ff43ac24e29a9c9a6294ad5df32c14dfd36c1356a4edebe1c2ee7",
+      "source_sha256": "0917ff26aebc84d9fa21d25010bfcc6d7f01fa9597d5f44157f785e08742dcaa",
       "status": "reviewed",
-      "translation": "- `align = \"start\"`（默认）：各行在起点边界齐平。\n"
-    },
-    "10": {
-      "source_sha256": "2f479e7b7c8a9e42eb15804e604e9f9f669288e7ddea898426e455565632c745",
-      "status": "reviewed",
-      "translation": "- `align = \"center\"` 或 `align = \"end\"`：围绕公共中点或终点平衡长度不一的参考序列。\n"
+      "translation": "当所有行共享同一原点与方向时，可用 `guide_seq_axis(placement = \"shared\")` 合并重复刻度，再叠加 **`annotation_seq_scalebar()`** 物理比例尺和 **`geom_seq_break()`** 断口标记。若 `anchor` 已使各行原点错开，`ggchord` 会拒绝绘制误导性的单一共享原点轴，提示改用逐行坐标轴或相对比例尺。\n"
     },
     "11": {
-      "source_sha256": "25d65d6e74b2a9be2dc6add2e9ecbac5183f963374b9e168fff5660686b32fc5",
+      "source_sha256": "34382d773614496ba852208cbcd0ccbb1c3439317cac33b791a2bee9cfd4a217",
       "status": "reviewed",
-      "translation": "- `anchor = data.frame(seq_id = ..., pos = ...)`：平移各行，使指定的同源地标坐标在所有序列上垂直对齐。\n"
-    },
-    "12": {
-      "source_sha256": "8a90be3652edde34157d0f338f0335dd6f6886ff8acc007e835f8a1e936e1320",
-      "status": "reviewed",
-      "translation": "当所有行共享同一坐标原点、比例尺与方向（`align = \"start\"` 且朝向一致）时，可通过 `scale_seq_continuous(guide = guide_seq_axis(placement = \"shared\"))` 将重复的逐行刻度尺收拢为底部一条共享坐标尺。由于锚点对齐会主动偏移各行原点，`ggchord` 出于科学严谨性会拒绝在原点不一致时绘制单一共享原点轴——此时应改用逐行独立坐标轴或相对物理长度的 **`annotation_seq_scalebar()`**。\n"
-    },
-    "14": {
-      "source_sha256": "99190021a353e936f2383c4680ebbb1cec379a3761dcc6f6bf391631c63c7e91",
-      "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** 多序列显示方向与局部窗口裁剪见[序列布局、窗口与分组](multi-sequence-layout.md)，主题排版与字号定制见[样式、主题与配色](styling.md)。\n"
+      "translation": "> **数据与操作延伸阅读**：[序列布局、窗口与分组](multi-sequence-layout.md)、[主题与调色板](themes-palettes.md)。\n"
     }
   }
 }

@@ -365,8 +365,8 @@
     "file": "man/figures/homecircular-rings.png",
     "object": "ring_overview",
     "caption": {
-      "zh": "三层同心质粒环，配外环 GC% 轨带、精选元件箭头与跨环正向/倒位同源模块",
-      "en": "Three concentric plasmid rings with outer GC% track, curated element arrows and shared forward/inverted cassettes"
+      "zh": "三层同心单分子质粒演进图谱（pUC19、pBluescript II、pcDNA3.1(+)），配零交叉径向功能盒连带与外环 GC% 轨带",
+      "en": "Three concentric plasmids (pUC19, pBluescript II, pcDNA3.1(+)) with zero-crossing radial cassettes and outer GC% track"
     },
     "snippets": [
       "case-circular-rings"
@@ -376,7 +376,7 @@
     "width": 9.0,
     "height": 8.8,
     "dpi": 125,
-    "sha256": "aa4017cddc863947f708019754b9f2d57dffd63769883bb20d1e4f8bb8c02ab4"
+    "sha256": "db1fcccb5136ce9da5cbb972caaadfd5762f59c86c8bd0237b528a883d17c7f7"
   },
   {
     "id": "flaggrid",

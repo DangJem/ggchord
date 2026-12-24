@@ -1,26 +1,26 @@
-When a chord diagram compares large genomes or hundreds of BLAST hits, individual ribbons quickly stack into an unreadable tangle. This lesson introduces four tools designed for real-world density and structural grouping in `coord_chord()`: automatic crossing reduction (`suggest_sequence_layout()`), interval bundling (`stat_link_bundle()`), link density heat shading (`stat_link_density()`), and grouped arc sectors with break markers (`seq_groups()`, `geom_seq_group_label()`, `geom_seq_break()`, and `position_offset_ends()`).
+With dozens or hundreds of BLAST hits, plotting every individual ribbon quickly fills the centre of a chord diagram with crossing bands. `coord_chord()` pairs with four dedicated tools to restore structure without altering your raw evidence: automatic ordering (`suggest_sequence_layout()`), corridor bundling (`stat_link_bundle()`), density shading (`stat_link_density()`), and clade grouping (`seq_groups()`).
 
 ## Reduce crossings and summarize dense hits {#bundling}
 
-Before adjusting aesthetics, check whether the order and display orientation of your sequences are creating avoidable crossings. `suggest_sequence_layout()` inspects your reference table and link table to return a suggested `order` vector and `orientation` vector (`1` or `-1`) that you can feed straight into `layout_sequences()`.
+Start by letting `suggest_sequence_layout()` inspect your sequence and link tables; it returns an `order` and `orientation` (`1` / `-1`) vector you pass directly into `layout_sequences()` to untangle avoidable crossings.
 
-Next, when hundreds of small pairwise hits cluster along the same syntenic corridor, replace raw `geom_link_ribbon()` calls with two statistical link layers:
+To summarize dense pairwise matches, stack two statistical link layers directly on the raw link table:
 
-- **`stat_link_bundle()`** aggregates adjacent links into binned corridors (controlled by `bins` and `min_bundle`) and exposes computed variables such as `after_stat(n_members)` for fill or alpha mapping.
-- **`stat_link_density()`** evaluates binned link density across each sequence pair (`normalization = "none"` or `"pair_max"`) and exposes `after_stat(density)` so hot spots stand out immediately.
+- **`stat_link_bundle()`** merges neighbouring collinear hits into binned corridors (`bins`, `min_bundle`) and exposes `after_stat(n_members)` for colour or alpha encoding.
+- **`stat_link_density()`** computes binned match density (`normalization = "none"` or `"pair_max"`) and exposes `after_stat(density)` so high-density syntenic hot spots stand out.
 
 {{example:chord-bundle-density}}
 
 ## Separate clades with group gaps, brackets and break marks {#groups-and-breaks}
 
-Biologically related sequences often belong to distinct clades, species, or plasmid families. Passing `group_by = seq_groups(by = ..., order = ...)` to `layout_sequences()` partitions the circle into logical groups, and `coord_chord(group_gap = ...)` inserts extra angular clearance between groups without enlarging gaps inside each group.
+When references fall into clades, species, or plasmid families, pass `group_by = seq_groups(by = ..., order = ...)` to `layout_sequences()` and widen the inter-clade spacing with `coord_chord(group_gap = ...)`.
 
-Three companion layers polish grouped chord figures for publication:
+Three lightweight helpers complete grouped chord layouts:
 
-- **`geom_seq_group_label()`** adds clade or family titles (optionally with `bracket = TRUE`) cleanly outside or inside each group arc.
-- **`position_offset_ends(offset, offset2)`** nudges ribbon endpoints radially off the backbone so ribbons never swallow thin backbone bands or gene tracks.
-- **`geom_seq_break()`** marks discontinuous loci or splice points along any backbone with `"slash"` or `"zigzag"` symbols while preserving exact source coordinates.
+- **`geom_seq_group_label(bracket = TRUE)`** draws clade titles and enclosing arcs outside (or inside) each group.
+- **`position_offset_ends(offset, offset2)`** steps ribbon ends cleanly off the backbone so bands never swallow thin sequence lines.
+- **`geom_seq_break()`** marks splice points or omitted loci (`shape = "slash"` or `"zigzag"`) without changing source coordinates.
 
 {{example:chord-groups-breaks}}
 
-> **Data and operations deep dive:** Explore sequence ordering, windows, and multi-instance layout rules in [Sequence layout, windows and groups](multi-sequence-layout.md), link bundling helpers in [Evidence operations](evidence-operations.md), and scoped fill legends in [Scale scope](scale-scope.md).
+> **Related topics in Data and operations:** [Sequence layout, windows and groups](multi-sequence-layout.md), [Evidence operations](evidence-operations.md), and [Scale scope](scale-scope.md).

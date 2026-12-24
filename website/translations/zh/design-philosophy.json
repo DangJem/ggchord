@@ -1,195 +1,140 @@
 {
-  "source_sha256": "22045aea392bb81f2904486d26736270efe85ba3db454f11dc81e767d7a17cde",
+  "source_sha256": "59f8a69c761e29f883d4e1e4be2195613988dcac2c78244661983db68f52d8c2",
   "blocks": {
     "0": {
-      "source_sha256": "4fc3f3e4fae7b5b5d8000e2ceaaceb1c0d723e250df1ca6a0133f8acd03767be",
+      "source_sha256": "456f93944dbf9713d216d99165639e6517a8efa13c7c2d1d47e849861dbe176b",
       "status": "reviewed",
-      "translation": "在死记函数名称之前，先理解**五条设计理念**，就能让 `ggchord` 中的每一项设计都显得自然且可预期。这些原则并不要求你有编程基础——它们只是关于如何在赋予你充分视觉自由的同时，始终忠实于科学证据的朴素准则。\n"
+      "translation": "每个绘图库背后都有它对“错误从何而来”的判断。在基因组可视化中，最危险的缺陷往往不是程序报错，而是**静默的科学失真**：翻转一条序列后刻度悄悄跟着倒写、负链基因被反向记录、隐藏拥挤标签时误删了基因实体，或者在宽屏显示器上看似整洁的图形，导出期刊 PDF 后文字与轨道立刻撞成一团。\n"
     },
     "1": {
-      "source_sha256": "b96613fc2bab99df9d07237126e0354fedc506f39b1b03314a72bd6a24e99381",
+      "source_sha256": "be5c20e0f9f4b073e6ac6675325862de4348e4ff7a87e5dfb9c81aa4100228ab",
       "status": "reviewed",
-      "translation": "## 真实生物学坐标始终完整保留 {#real-coordinates}\n"
-    },
-    "2": {
-      "source_sha256": "738a9c22d08c2a5966dd4450739a9c841d0b3ab27de66f97cf34d1e4329290df",
-      "status": "reviewed",
-      "translation": "想象桌上摆着两把印好刻度的纸尺。你可以把第二把移到第一把上方、把它左右翻转、把宽尺折成多行，或者透过放大镜只查看第 20–60 格。这些显示方式上的操作，绝不会改写纸尺本身印着的刻度。\n"
+      "translation": "`ggchord` 围绕**四项明确的科学契约**构建，在图形进入论文之前就从机制上杜绝这些隐患。\n"
     },
     "3": {
-      "source_sha256": "0c3999054416d9c9a21a464126ab84721087dd94b63a3024f39798548eb2ecd7",
+      "source_sha256": "7e880041f3df51d218a882ab6bf1164d42c41301bf5aa80c36391ff31bd880ae",
       "status": "reviewed",
-      "translation": "`ggchord` 严格遵循同样的纪律：\n"
+      "translation": "![不可变生物学坐标精度与独立数据表、物理毫米布局引擎的架构示意](../assets/diagrams/diagram-honest-coordinates.png)\n"
     },
     "4": {
-      "source_sha256": "35a5b7aec15687c8f807e63499fddfec8b91052ea29b97ad7b9a6604c4d7c26f",
+      "source_sha256": "2ade29b7ad7af1be2613461ee3e0875c35bade8ebbb0a5b8e0a3c726148dabdd",
       "status": "reviewed",
-      "translation": "- **序列全长必须完整。** 一条 100 bp 的序列永远拥有 `1..100` 的坐标，即使你的基因只分布在 20–60 bp 之间。\n"
-    },
-    "5": {
-      "source_sha256": "de6e07e6debf440fb0b576aeb34f898d91907827bba8a568ff359a7830dfcaf3",
-      "status": "reviewed",
-      "translation": "- **区间永远升序闭区间记录。** 跨越第 20 到 40 位的基因始终记作 `start = 20`、`end = 40`，无论它位于正链还是负链。生物链向由专门字段独立记录，绝不用倒置起止坐标来暗指反向。\n"
+      "translation": "<figcaption>左：残基（1..L）、碱基间切口（0..L）、升序链向区间与显示翻转共同守护原始地址。右：独立数据表经显式映射进入作用域分离的图层，并由物理毫米引擎统一求解。</figcaption>\n"
     },
     "6": {
-      "source_sha256": "dfd16f5507c84381aba41d74650990bd24e6da118e5cb3c9f0dd369045afa2fc",
+      "source_sha256": "33d8fcb6e95cc5b8f3672e7ca1d4062e153415fb4c27139cf12bd80abb3ca8e3",
       "status": "reviewed",
-      "translation": "- **酶切切口落在碱基之间。** 限制性内切酶切在核苷酸*之间*，因此切口边界位于 `0..L`（`0` 在第 1 位之前，`1` 在第 1 与第 2 位之间），而不会假装切口占据某个碱基。\n"
+      "translation": "## 来源坐标是不可变的科学事实 {#real-coordinates}\n"
     },
     "7": {
-      "source_sha256": "c5b212737369238bf7357d20404aadac1dc55e9296507664d02c77a8eadb430e",
+      "source_sha256": "48adfa332093584a335b1cd739e898e707f918d5406dd07c9bc91c9999470de4",
       "status": "reviewed",
-      "translation": "- **重复展示绝不复制来源。** 把序列 A 展示两次（例如 A–B–A 对比中的上下两行，或桑基图的左右两列）只会生成两个指向同一生物学参考的*显示实例*。\n"
+      "translation": "调整画面排布属于展示选择，绝不应当改写分子本身的编号。`ggchord` 在所有坐标系中统一遵守四条坐标铁律：\n"
     },
     "8": {
-      "source_sha256": "50239225a703f5ed0239e884aa847c8ee9924bc635ca69f21e97d3b6b53a5080",
+      "source_sha256": "2ac8e3977831d3a7cda03cf2ebebff7b52ff348241dd29b644f0f6912fb389cb",
       "status": "reviewed",
-      "translation": "## 数据表独立，图层独立 {#layer-independence}\n"
+      "translation": "- **残基位于 `1..L`，碱基间酶切位于 `0..L`。** 一条 5,420 bp 的质粒拥有 `1..5420` 的核苷酸编号；而限制性内切酶切断的是相邻碱基**之间**的磷酸二酯键，因此切口落在 `0..L` 的碱基间边界上（边界 `2` 严格位于第 2 与第 3 个碱基之间），从而精准表达如 EcoRI（`2 | 6`）这样的交错黏性末端，而不必把切口伪装成某个碱基。\n"
     },
     "9": {
-      "source_sha256": "e52e117355fed9d6f46d09633f8539ecbb266eeef31b97928e758583d00cacd7",
+      "source_sha256": "a83b91f0ec0fea061477bb9f6ceeae7b25d2ce41df3eb24a40a5280e0833748b",
       "status": "reviewed",
-      "translation": "不少基因组绘图脚本要求你在画图前把序列、基因、比对和信号硬拼进一张脆弱的巨型总表。一旦缺了某一列或两条注释发生重叠，整张表就会牵一发动全身。\n"
+      "translation": "- **区间始终保持升序（`start <= end`）。** 负链基因绝不通过把坐标写成 `start > end` 来暗含方向；生物学链向始终由独立的 `strand` 列（`\"+\"`、`\"-\"` 或 `\".\"`）记录。\n"
     },
     "10": {
-      "source_sha256": "61a7ecb1b65371eab4fffb5652cbf28b331e78b8944f43434996b4e2f7e52db4",
+      "source_sha256": "065a9fdb973d6c80ac091a834a5c85c650bbf3cb5b138acf8391b7cdaeab9503",
       "status": "reviewed",
-      "translation": "在 `ggchord` 中，每一类生物学观测都保留自己独立的普通数据框：\n"
+      "translation": "- **显示变换从不改写来源编号。** 将序列左右翻转（`orientation = -1`）、截取局部窗口或将长比对折行显示，都只改变投影方式——第 `20–40` 位在翻转后依然标作 `20–40`。\n"
     },
     "11": {
-      "source_sha256": "bdee05b12fa52c382ee9b07c17c31d38f0051d10f11c994c71cb148748933377",
+      "source_sha256": "ee545c9e417909c181018208b77309aeaa200703389abd91eb7610c74f8bcc2e",
       "status": "reviewed",
-      "translation": "- 一张表说明**参考序列**（名称与完整长度）。\n"
+      "translation": "- **重复展示共享同一来源身份。** 在桑基图左右两列同时展示序列 A，或在 A–B–A 共线性图中两次呈现 A，生成的只是指向同一条生物学参考的两个*展示实例*，而不是凭空多出两条基因组。\n"
     },
     "12": {
-      "source_sha256": "2e201103221a3a3ed1d39412e01f4f159f03a8fcda4f91c0d0409a2ceaca7bf8",
+      "source_sha256": "173b4f96475d171d61c06b44fb98e66e7b5623c8a158d7088aea95ffebb3f2f7",
       "status": "reviewed",
-      "translation": "- 一张表存放**特征注释**（基因、启动子、引物、结构域）。\n"
+      "translation": "## 独立数据表驱动独立图层 {#layer-independence}\n"
     },
     "13": {
-      "source_sha256": "cfe407e22d44b3cab0579b0e9a6ef17b920cc58e705f388533a5bbefd9b7df2b",
+      "source_sha256": "0767e2d738fdfc7512a5c9ebc440132be61a27aa344ecbc9ce0393668e8f7915",
       "status": "reviewed",
-      "translation": "- 一张表记录**序列关系**（BLAST 匹配、共线性块、碱基配对弧）。\n"
+      "translation": "许多基因组绘图脚本要求用户先把序列、基因、比对和定量信号合并进一张脆弱的超级大表。只要数据里出现两套比对、一条未注释序列或第二条定量信号，合并逻辑就会立刻崩溃。\n"
     },
     "14": {
-      "source_sha256": "cb2d1a4089533b8c550b51800149084a98c07e9a6da44270edeb0dd9cfdac988",
+      "source_sha256": "609be5759c0b821ee6ddf949b2c760da25c0e0f939f5b1e499933b52fb27e8f4",
       "status": "reviewed",
-      "translation": "- 一张表保存**定量信号**（GC%、测序深度、保守性得分）。\n"
+      "translation": "`ggchord` 让每类观测各自留在普通数据框中：一张表登记参考长度，特征、连接、位点和定量轨带各自独立建表。每个 `geom_*()` 图层只读取自己需要的那张表，并拥有独立的图层标识（`id`）。你可以自由叠加两套基因预测、分图层绘制相邻与跨行连带，或只为精选的 10 个核心基因绑定文字标签，同时让全部 80 个基因实体完整保留在骨架上。\n"
     },
     "15": {
-      "source_sha256": "c62dac755d2bc3a9b6fadf84e37f8bdbf744407f757bb2cc4c71be8bf6bd2d23",
+      "source_sha256": "7476cd31a883b2b6d3cd9a2e0c8d3a1f9db82e82999b7a7ccd94a7ea59f71d28",
       "status": "reviewed",
-      "translation": "每个绘图图层只读取自己需要的那张表。你可以自由叠加三层不同基因、并列两套比对连带、临时隐藏嘈杂的信号层，或者只给精选出的几个特征加文字标签——完全不会触碰或改写其他图层的记录。\n"
+      "translation": "## 显式映射与作用域标度优于静默猜测 {#explicit-mapping}\n"
     },
     "16": {
-      "source_sha256": "ce779edd5412f614207759eb0b72979ec4dcf7bddfa37b35af98871dd70d8241",
+      "source_sha256": "1b4739948bfc5f060a1d78e4773c0ba36a24474d278bfcaa3e3545f44322ea0a",
       "status": "reviewed",
-      "translation": "## 显式声明映射，绝不静默猜测 {#explicit-mapping}\n"
+      "translation": "生物信息学表格中充斥着语义相近的列名——同一张表里往往同时出现 `start`、`qstart`、`sstart` 和 `pos`。按列名自动猜测的工具看似省事，直到某天悄无声息地画错了区间却没有任何提示。\n"
     },
     "17": {
-      "source_sha256": "2cd5b4635edf11b49240223ae528badcd101fe490134703b893315c39b6a2b14",
+      "source_sha256": "8c1785ca6e706ba1c5537f88fc6fc6555eb2859af727cd7a3b3550e57b7cf66e",
       "status": "reviewed",
-      "translation": "有些工具会自动在表里搜寻名为 `seq`、`start`、`end` 或 `strand` 的列。这在前五分钟看似省事，可一旦表格同时包含基因组坐标与比对坐标，或者采用 `contig`、`qstart`、`product` 等自定义列名，静默猜测就会在不发出任何警告的情况下画错列。\n"
+      "translation": "`ggchord` 严格遵循现代 `ggplot2` 规范：每个图层都通过 `aes()` 显式声明各列承担的结构与视觉角色。原始表头完全自由，缺少必填角色时立即给出明确提示。同样关键的是，`scale_for()` 能将填充色、线条色和轨带纵轴精准限定到指定图层或轨带，让基因链向、连带一致性渐变和 GC% 纵轴各自拥有独立图例，互不干扰。\n"
     },
     "18": {
-      "source_sha256": "f8be41feeca7dd54c4f3eb0ef66235adab9607bcfdc4e1ea27ce02d3e9dc5e11",
+      "source_sha256": "11f198ea1c6db5213811bc303f693372b9f351747bc4c65867462391a9c7de11",
       "status": "reviewed",
-      "translation": "`ggchord` 遵循 `ggplot2` 的显式美学映射规则：每个图层都清清楚楚地告诉你——也告诉 R——哪一列承担哪项结构或视觉角色（`seq_id`、`start`、`end`、`fill`、`colour`）。你的原始列名保持完全自由，任何缺失的必需角色都会立刻给出清晰提示，绝不画出误导性的图形。\n"
+      "translation": "## 沿序列用碱基，垂直序列用毫米 {#physical-honesty}\n"
     },
     "19": {
-      "source_sha256": "87d92d416f4de059a66d5831f408012aba3ceb8083c2969f64a33586e38e2916",
+      "source_sha256": "42b5993ac3fa71720daf4a9fd1219272a81af8c5582c82c7e97f1a83839f6f3f",
       "status": "reviewed",
-      "translation": "## 几何定义形状，坐标系定义投影 {#geometry-projection}\n"
+      "translation": "一张基因组图形同时活在两种单位体系里：沿序列路径前进的是**生物学单位**（`bp` 或 `aa`），垂直于序列路径排布箭头粗细、车道间距、轨带高度与标签留白的则是**物理印刷单位**（`mm`）。\n"
     },
     "20": {
-      "source_sha256": "9fb7b28e38fa01093a75a2a2c990152a2b374c553bef786f5c5b0285b9d87aa5",
+      "source_sha256": "b1578d2ec9d7b777ebf353ac3b4db550f556ca72b90bf7aea4f4a40766786cda",
       "status": "reviewed",
-      "translation": "基因箭头有自己的生物学轮廓（箭身加箭头），同源连带连接两段区间。至于这支箭头和这条连带究竟落在圆弧、平行行、放射辐条、镜像双列还是同心环上，这**不是**基因或比对本身的属性，而是**坐标投影**的选择。\n"
+      "translation": "混用两种单位，正是微调好的屏幕图形一导出到投稿尺寸就错位坍塌的根源。`ggchord` 按目标导出画布尺寸在毫米空间中统一求解垂直间距，让预览、测量、坐标反查与 `ggsave()` 共用同一套布局引擎。当同心环或堆叠轨带的物理半径确实不够时，`ggchord` 会明确报告缺少多少毫米，而绝不悄悄压扁或虚构位置；同样，绘图过程也绝不会在后台偷偷运行 BLAST、翻译蛋白或伪造互补链。\n"
     },
     "21": {
-      "source_sha256": "0908bc38c28247348b37d8d14bddde21bcd77762af8a90967d89399dc9426b7f",
+      "source_sha256": "31bf36355cae03fe7d7fbee0191d2af184e2786ffaf6ed7275e287be50240aab",
       "status": "reviewed",
-      "translation": "将*画什么*（几何图层）、*投影到哪里*（坐标系）以及*数值如何变成颜色或刻度*（标度与主题）彻底解耦，带来两大回报：\n"
+      "translation": "| 常见绘图陷阱 | ggchord 的防护机制 |\n"
     },
     "22": {
-      "source_sha256": "f1b27bd79382bf1bc7457a2121eeda49b245e80784c7ae17e249b4883a018125",
-      "status": "reviewed",
-      "translation": "- **一套心智模型贯通八类视图。** 学会一次基因分道、连带配色、标签绑定与多图例作用域后，在全部坐标系中都能直接沿用。\n"
-    },
-    "23": {
-      "source_sha256": "d123ae9b89f9040fc47a51fcb5ee40709ae4d558d17133130f6b25fe12ad770d",
-      "status": "reviewed",
-      "translation": "- **跨视图比较在科学上严格公平。** 从平行行切换为圆弧只改投影一行，底层区间与科学证据丝毫未动。\n"
-    },
-    "24": {
-      "source_sha256": "96dbf303f70aad8462d9f67a67b01802219c3ecb8d7945fb27483fdaaadf99a0",
-      "status": "reviewed",
-      "translation": "## 诚实的物理布局与显式诊断 {#physical-honesty}\n"
-    },
-    "25": {
-      "source_sha256": "268702073c606d700577bd9e59f078026fc1173410778fabd240550f5006ab3a",
-      "status": "reviewed",
-      "translation": "科研配图最终要印在真实的物理尺寸上——例如 85 mm 的期刊单栏图或 180 mm 的通栏大图。在大屏幕上看着宽敞的标签，导出 PDF 后很可能挤成一团。\n"
-    },
-    "26": {
-      "source_sha256": "785236059b34b63f612c37c34f4b542f3404ec8956b267534258f863dd778a71",
-      "status": "reviewed",
-      "translation": "因此，`ggchord` 明确区分**来源单位**（沿序列方向的 bp 或 aa）与**物理单位**（垂直于序列方向的毫米，用于控制轨带厚度、道间距、箭头宽度与标签净距）：\n"
-    },
-    "27": {
-      "source_sha256": "0f9ac73a2ae5bd22aa19a1c4ae7183a9025e2b6308fba738459dc1e9e4c33528",
-      "status": "reviewed",
-      "translation": "- **绝不静默叠压或虚构位置。** 当同心多环的物理半径不足、当位置查询落到比对空位（`pos = NA`），或当跨环连带穿过中间圆环时，`ggchord` 会直接报告确切的状态、毫米缺口或警告，而不是悄悄压盖或丢弃观测。\n"
-    },
-    "28": {
-      "source_sha256": "2763dffb2bcb9edacbebb23472cfa8dd9c5c9ce04e22c3a6d7902b280ee7446d",
-      "status": "reviewed",
-      "translation": "- **绘图绝不暗中运行生物信息分析。** 画图过程不会在背后悄悄跑 BLAST、翻译蛋白或臆造互补链。文件读取、基序检索、翻译和比对统计都是显式、可核验的准备步骤。\n"
-    },
-    "29": {
-      "source_sha256": "df58a68a531e8f0616c1079bbc5e6910d48bb12e47b9f835b2a831294c53aa90",
-      "status": "reviewed",
-      "translation": "## 常见绘图陷阱与 ggchord 的处理方式 {#comparison}\n"
-    },
-    "30": {
-      "source_sha256": "4a86b8cdcb6e5880c260dfc504ffa1734e3eb33f573dc1358cb89c520b4a7dd2",
-      "status": "reviewed",
-      "translation": "| 常见可视化陷阱 | ggchord 如何避免 |\n"
-    },
-    "31": {
       "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
       "status": "reviewed",
       "translation": "| --- | --- |\n"
     },
-    "32": {
-      "source_sha256": "32b3e4f8889088c3fc09eac3a3fc1c5a2e74f8b4d7578342ae9b516170255c53",
+    "23": {
+      "source_sha256": "f532736134b8b2308eba60df594bbdbc47192c4885777d1ca9da8a4cfbc88794",
       "status": "reviewed",
-      "translation": "| 翻转序列显示方向时连带篡改碱基编号 | 显示方向仅翻转投影；来源坐标始终保持 `1..L`。 |\n"
+      "translation": "| 翻转序列导致坐标刻度跟着倒转 | `orientation = -1` 只改变投影方向，刻度始终忠实标记 `1..L`。 |\n"
     },
-    "33": {
-      "source_sha256": "8047c4744a84281156418f168f1c49fdba6c1eca2e9cfaf2c1ce7ef985fc918f",
+    "24": {
+      "source_sha256": "894b3a0798859371b5642a3b2585590ba65a28703fa358b4e254c8f1333fd116",
       "status": "reviewed",
-      "translation": "| 用 `start > end` 来暗指负链 | 区间始终升序（`start <= end`）；生物方向单独记录在 `strand`。 |\n"
+      "translation": "| 用 `start > end` 暗指负链方向 | 区间恒保持升序（`start <= end`），方向明确写入 `strand`。 |\n"
     },
-    "34": {
-      "source_sha256": "b180a4b0911a892830f1a8db8b2681674e8fb16fa37d39222b183d9f3e424a6e",
+    "25": {
+      "source_sha256": "4e7d434fdff27f5314b3ddc3e955b916213c0764ab6373086a33ea786246b92d",
       "status": "reviewed",
-      "translation": "| 两条定量轨带数值域不同却画得一样高 | 轨带毫米厚度与数据 Y 轴值域分离；`scale_for()` 与 `track_limits()` 让每个值域清晰可控。 |\n"
+      "translation": "| 删掉拥挤标签时连基因箭头一起删掉 | 特征实体与文字标签分属独立图层，通过 `feature_id` 绑定。 |\n"
     },
-    "35": {
-      "source_sha256": "93cb747584033336c54ef7cfa926014147b89cf179684ab78ca7bdc417dbf087",
+    "26": {
+      "source_sha256": "c9cb8f9c22fb96ce3c2ea642e4454505474743609b04f71ef23e7ff73a883478",
       "status": "reviewed",
-      "translation": "| 为避免文字拥挤删掉行，连带丢失特征图形 | 特征形状与文字标签分属不同图层，由 `feature_id` 绑定；筛选标签不影响形状完整性。 |\n"
+      "translation": "| 数值范围悬殊的两条轨带看起来一样高 | 轨带物理高度（`mm`）与数据纵轴范围解耦，由 `scale_for()` 独立控制。 |\n"
     },
-    "36": {
-      "source_sha256": "30f9467b18418d8215b306b00a4a6ab3ee375767f8f98ca36d96eb3d9256e713",
+    "27": {
+      "source_sha256": "5d11b2ec00c02e7f2daa02fbfa798303f64b0f3f0ac7ff135dde9b0256166f0d",
       "status": "reviewed",
-      "translation": "| 修改成图尺寸后文字与轨带对不齐 | 测量、导出、预览与保存共用同一套目标画布尺寸下的物理布局引擎。 |\n"
+      "translation": "| 导出为期刊宽度后文字互相遮挡 | 预览、诊断与 `ggsave()` 在同一目标尺寸下运行同一物理布局求解器。 |\n"
     },
-    "37": {
-      "source_sha256": "95ec6debe2a73edb20194f79b9e4d664a2b26b2b3605ec79a0c5d4630e6951d5",
+    "28": {
+      "source_sha256": "99ddd92411fbc16a85b7b0059b7f6653859d8a7eea36914ec879b50576de28b4",
       "status": "reviewed",
-      "translation": "继续阅读[发展历程与架构演进](ggchord-history.md)，了解这些原则如何在每个阶段推动 `ggchord` 演进。\n"
+      "translation": "继续阅读[八类视图与视觉语汇](visual-vocabulary.md)，学习如何根据手头的生物学问题挑选最合适的坐标系。\n"
     }
   }
 }

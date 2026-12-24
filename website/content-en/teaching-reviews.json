@@ -2710,7 +2710,7 @@
     "page": "radial-synteny",
     "anchor": "draw",
     "reason": "Runnable source-backed example, endpoint/source semantics and explicit support matrix; no all-parameter guarantee",
-    "modes": "Radial synteny",
+    "modes": "Spokes",
     "parameters": [],
     "purpose": {
       "en": "Project linear sequences onto radial spokes"

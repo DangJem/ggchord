@@ -1,90 +1,75 @@
 {
-  "source_sha256": "d68c8e0fba3d3f0ec7b1258c9b793685dc9281099bc541c18f3d36b2e9269a38",
+  "source_sha256": "a7d8de13788a170d407b6c234149645ad5e245895725d57a14aeffc58e19bcf0",
   "blocks": {
     "0": {
-      "source_sha256": "1e29947ffb9860c6d16267844eaef51198a1332f6b608f031b34b511e9cdf63a",
+      "source_sha256": "2fc6a52b18d5edba9397decdc3e73ae8da9e83cf10bca51d4de94d9b0ac7da9a",
       "status": "reviewed",
-      "translation": "除单分子质粒图之外，`coord_circular()` 还原生支持**同心多环布局**。将序列分组放置到不同同心圆环上，即可在同一圆盘内并排比较相关基因组、质粒或亚基因组，同时为各环保留独立定量轨带，并在环间走廊 清晰地路由跨环同源连带。\n"
+      "translation": "比较同源质粒、细胞器基因组或亚基因组时，把它们排布在**同心圆环**上，可以让保守功能盒沿径向笔直对齐在清爽的环廊之中。`coord_circular(rings = \"groups\")` 搭配 `layout_sequences(group_by = seq_groups(...))` 与 `layout_ring()`，可独立设定每层圆环的半径、环距与起始角度。\n"
     },
     "1": {
       "source_sha256": "34eb7715256fe85b0f4781ea03b9e1042ee74827baf3ffe727d96c786b5a85e8",
       "status": "reviewed",
-      "translation": "## 将序列分配到同心多环 {#allocate}\n"
+      "translation": "## 将序列分配到同心圆环 {#allocate}\n"
     },
     "2": {
-      "source_sha256": "33801caf57799cb98c74fe3e69ab2be6661166190245627f7b240f900baedbc3",
+      "source_sha256": "f58b243db070e35c3f31938805eed09047404ecddc709528ce35a7f590377afa",
       "status": "reviewed",
-      "translation": "设置 `rings = \"groups\"`（配合 `layout_sequences(group_by = seq_groups(...))`）可让每个序列组独占一圈，设置 `rings = \"sequences\"` 则让每条序列各占一圈。用 `layout_ring()` 为各环分别指定相对半径 `radius`、环间物理间距 `gap`（单位 mm），或角度对齐方式 `align` / `anchor`。\n"
+      "translation": "传入 `rings = \"groups\"` 可把 `seq_groups()` 的每个分组放到一层独立同心环上（传入 `rings = \"sequences\"` 则每条序列独占一环）。每个 `layout_ring()` 定义对应圆环的相对半径（`radius`）与留白，而 `scale_for(..., tracks = \"signal\", by = \"ring\")` 能让外环与内环的定量轨带各自拥有独立的纵轴范围。\n"
     },
     "4": {
-      "source_sha256": "a20ab0d580f2b0d37e8e0e959917f50005c370793862785cfb9e57587578b8cb",
+      "source_sha256": "fb020d807159314428a57fc552bc5c3e95ea57176bc56a058e1e2af2ef6c55f6",
       "status": "reviewed",
-      "translation": "在这个示例中：\n"
+      "translation": "可以看到，由于 `by = \"ring\"` 按环分别训练纵轴，内环幅度较大的信号（`10–28`）完全不会压扁外环幅度较小的信号（`2–7`）。\n"
     },
     "5": {
-      "source_sha256": "f853b30ff0d91356c69f274cc70d00b3af6973b7f99bc396900fb00da7ae553a",
-      "status": "reviewed",
-      "translation": "1. `seq_groups(by = \"ring_group\", order = c(\"Outer\", \"Inner\"))` 将 `A1`、`A2` 放到外环（`radius = 1.0`），将 `B1`、`B2` 放到内环（`radius = 0.56`）。\n"
-    },
-    "6": {
-      "source_sha256": "25fdf2af9bea034f295401eb2c19a5a7cf30b2e5ba99f6cf6da61f6b0003222b",
-      "status": "reviewed",
-      "translation": "2. `scale_for(scale_y_continuous(\"Signal\"), tracks = \"signal\", by = \"ring\")` 为每个环独立训练 Y 轴数值域，避免低幅值的外环信号（`2–7`）被高幅值的内环信号（`10–28`）压扁。\n"
-    },
-    "7": {
-      "source_sha256": "0d24341a3282550284a7e77860c6251f55b0b4053dc24d22f395a219773c8f7a",
-      "status": "reviewed",
-      "translation": "3. `geom_link_ribbon(..., route = \"radial\", crossing = \"allow\")` 直接在外环与内环之间沿径向绘制跨环连接带。\n"
-    },
-    "8": {
       "source_sha256": "a571a289b7ad20c5ee6b4559812deb7316d833df6fd0d1d6f1fd03de794d1219",
       "status": "reviewed",
-      "translation": "## 物理净空检查与跨环路由 {#routing}\n"
+      "translation": "## 物理间距核查与跨环路由 {#routing}\n"
+    },
+    "6": {
+      "source_sha256": "d56a163a9538d37ffc42baf798defe3f93cb9604af6d6b96f9943d6cf2498ca4",
+      "status": "reviewed",
+      "translation": "多环布局在毫米空间严格检查物理余量：若目标画布尺寸放不下全部圆环、轨带与间隙，`ggchord` 会直接报告缺少的精确毫米数，而不会默默将圆环压叠在一起。\n"
+    },
+    "7": {
+      "source_sha256": "d66aa5860ad2fb195b519f9e26479bd38ef9296448784ea40b07c0814c8c8177",
+      "status": "reviewed",
+      "translation": "当 `route = \"radial\"` 的连带横跨三层及以上圆环时，`ggchord` 会检测连带是否穿越中间圆环：\n"
+    },
+    "8": {
+      "source_sha256": "8f16f25c33ead4f76c5ada1dd0afbca4697c242756233947d428122bff4581ed",
+      "status": "reviewed",
+      "translation": "- `crossing = \"auto\"`（默认）：保留关系并输出简洁的跨环汇总警告；\n"
     },
     "9": {
-      "source_sha256": "d3b29c9c8f26d81f1f8f33eaaa4c56ce19c0aa7d7d89de4e65c2e9839cc145de",
+      "source_sha256": "bd3d55c655f55a2b3a13261bc4f520b08c30d08b2a9be2bf6be6c0a171f59486",
       "status": "reviewed",
-      "translation": "多环布局严格按毫米核查物理净空：如果两个圆环加上各自的特征层、轨带厚度与环间距在目标画布尺寸下放不下，`ggchord` 会直接报告确切的毫米缺口，而不会静默叠压。\n"
+      "translation": "- `crossing = \"error\"`：一旦检测到穿越中间环立即报错停止；\n"
     },
     "10": {
-      "source_sha256": "b781ef98c2707479896f0661f3b3075bc425815de48f1ed482a1c8e12f06f889",
+      "source_sha256": "107392a45f6edfbd388ee136781d291b5e7957108dda8937d4cea30037305442",
       "status": "reviewed",
-      "translation": "当连接跨越三层或更多同心环时，`route = \"radial\"` 会按带体的完整轮廓（包含带宽度）检测是否穿越中间圆环：\n"
+      "translation": "- `crossing = \"allow\"`：直接绘制跨环连带而不发出警告。\n"
     },
     "11": {
-      "source_sha256": "4da38de0db2aa8c670f24a421eb2cb9a8e4ee7e516fd5f85bd65c5d0e43153e5",
-      "status": "reviewed",
-      "translation": "- `crossing = \"auto\"`（默认）保留该科学关系，并在穿越中间环时发出汇总警告；\n"
-    },
-    "12": {
-      "source_sha256": "d9cacbf90b9ecf7976e9dbb6370e13115e879cd5de9023ef34560bf8d7f5ae74",
-      "status": "reviewed",
-      "translation": "- `crossing = \"error\"` 一旦检测到穿越中间环立即报错停止；\n"
-    },
-    "13": {
-      "source_sha256": "b1dee93ff696a82da104255c486ed0fadef8aef27328a12f5df7f9df531283e0",
-      "status": "reviewed",
-      "translation": "- `crossing = \"allow\"` 允许穿越并静默绘制。\n"
-    },
-    "14": {
       "source_sha256": "95da265ff72ffd9d0d31cf3ec03451a410860d571c8fa69526692f8b0e396e39",
       "status": "reviewed",
-      "translation": "## 三环级联与圆心标题 {#three-rings}\n"
+      "translation": "## 三环序列与圆心标题 {#three-rings}\n"
+    },
+    "12": {
+      "source_sha256": "2e1a97b3fbbcc857f16d57ad65f78ad08e75702565f0a361eeb0f70916f2d4f9",
+      "status": "reviewed",
+      "translation": "仅在相邻环廊之间建立连接（`Inner → Middle` 与 `Middle → Outer`），可以彻底避免跨环干扰并顺利通过 `crossing = \"error\"` 检查；搭配 `geom_seq_label_circle_center()` 即可在最内环中心稳妥放置居中标题。\n"
+    },
+    "14": {
+      "source_sha256": "630730084e415f9fdb03c25fe38a863649585860c67fb587d17435745a5d329e",
+      "status": "reviewed",
+      "translation": "> **数据与操作延伸阅读**：[序列布局、窗口与分组](multi-sequence-layout.md)、[定量轨带](tracks.md)、[标度作用域](scale-scope.md)。\n"
     },
     "15": {
-      "source_sha256": "e6a13478fa6297136f3115687da925dcfc31de024b5cd76bd08f86faa3071635",
+      "source_sha256": "77b989efe0beee15426b8941139333daa2f2ea904cc73491474ab5a0aa0e3867",
       "status": "reviewed",
-      "translation": "仅连接严格相邻的环层——例如将内环 `pUC19` 连向中环 `pBR322`，再将 `pBR322` 连向外环 `pETDuet-1`——可令每条同源连带安分落于各自环廊之内，彻底避免跨越中间圆环。加入 `geom_seq_label_circle_center()` 即可在最内环中央安放利落的总标题，让环形构图更加均衡。\n"
-    },
-    "17": {
-      "source_sha256": "cc75f41f26bc5a4ce4819e0bdf33d543d15069a2ac839b84ddd3eb731d2f3485",
-      "status": "reviewed",
-      "translation": "> **数据与操作延伸阅读：** `seq_groups()` 的完整用法见[序列布局、窗口与分组](multi-sequence-layout.md)，按环隔离轨带标度见[定量轨道](tracks.md)与[标度作用域](scale-scope.md)。\n"
-    },
-    "18": {
-      "source_sha256": "5d43ad269eac1d814481a797aa9c2c87c675b039b3a40a5a7fb4b467b386a443",
-      "status": "reviewed",
-      "translation": "六质粒真实数据的完整三环构图见[三环质粒谱系比较图](case-circular-rings.md)，或继续阅读[密集质粒图的阅读与调优](circular-density.md)。\n"
+      "translation": "前往[三环质粒演进旗舰图](case-circular-rings.md)查看真实质粒谱系（`pUC19 → pBluescript II SK(+) → pcDNA3.1(+)`）的完整构图，或继续阅读[阅读密集质粒图谱](circular-density.md)。\n"
     }
   }
 }

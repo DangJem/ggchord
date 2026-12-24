@@ -507,12 +507,12 @@
   },
   {
     "task": {
-      "zh": "绘制环形邻接的径向共线性",
-      "en": "Draw cyclic radial synteny"
+      "zh": "绘制环形邻接的辐条图",
+      "en": "Draw cyclic spokes"
     },
     "api": "coord_spokes",
     "parameters": "start_angle, direction, fit",
-    "modes": "Radial",
+    "modes": "Spokes",
     "page": "radial-synteny#draw",
     "level": "advanced"
   },

@@ -1,61 +1,45 @@
-Before memorizing function names, understanding **five design principles** will make every choice in `ggchord` feel natural and predictable. None of these ideas require programming experience — they are simple rules about keeping scientific evidence faithful while giving you complete visual freedom.
+Every plotting library reflects a point of view about where bugs come from. In genomic visualization, the nastiest errors are rarely crashes — they are **quiet distortions**: a flipped contig whose axis numbers silently invert, a minus-strand gene encoded backwards, a hidden label that accidentally drops the gene body, or a figure that looks fine on a laptop monitor and collapses into overlapping text when exported to PDF.
 
-## Real biological coordinates stay intact {#real-coordinates}
+`ggchord` is built around **four concrete scientific contracts** designed to prevent those silent failures before a figure ever reaches a manuscript.
 
-Imagine two printed paper rulers lying on your desk. You can move the second ruler above the first, flip it upside down so it reads right to left, fold a wide ruler into wrapped lines, or view only positions 20–60 through a magnifying glass. None of those display actions changes the numbers printed on the ruler.
+<figure class="concept-diagram">
+![Biological coordinate precision paired with independent tables and physical millimetre layout](../assets/diagrams/diagram-honest-coordinates.png)
+<figcaption>Left: residues (1..L), interbase cuts (0..L), ascending strand intervals, and display flips keep biological addresses intact. Right: independent tidy tables map explicitly into scoped layers solved in real millimetres.</figcaption>
+</figure>
 
-`ggchord` follows the exact same discipline:
+## Source coordinates are immutable scientific facts {#real-coordinates}
 
-- **Sequence lengths are complete.** A 100 bp sequence always owns coordinates `1..100`, even if your genes only occupy bases 20–60.
-- **Intervals stay ascending and closed.** A gene spanning positions 20 through 40 always records `start = 20` and `end = 40`, whether it sits on the plus strand or the minus strand. Biological strand is recorded separately, never smuggled in by reversing start and end.
-- **Interbase cuts sit between bases.** Restriction cleavage happens *between* nucleotides, so cut boundaries live on `0..L` (where `0` precedes base 1 and `1` sits between bases 1 and 2) rather than pretending a cut is a residue.
-- **Display copies never duplicate sources.** Showing sequence A twice (for example, top and bottom rows in an A–B–A comparison, or left and right banks in a Sankey diagram) creates two *display instances* pointing back to one biological reference.
+Rearranging a figure is a visual choice, never an edit to the underlying molecule. In `ggchord`, four coordinate rules hold everywhere:
 
-## Independent tables, independent layers {#layer-independence}
+- **Residues live on `1..L`; interbase cuts live on `0..L`.** A 5,420 bp plasmid owns nucleotide indices `1..5420`. Restriction cleavage, however, breaks the phosphodiester bond *between* bases, so cut sites live on the `0..L` interbase grid (boundary `2` sits strictly between bases `2` and `3`), allowing staggered overhangs such as EcoRI (`2 | 6`) to be represented without pretending a cut is a base.
+- **Intervals always stay ascending (`start <= end`).** A gene on the reverse strand never reverses its numbers into `start > end`; biological direction lives in its own `strand` column (`"+"`, `"-"`, or `"."`).
+- **Display transformations never rewrite addresses.** Flipping a sequence right-to-left (`orientation = -1`), restricting view to a window, or wrapping a wide alignment into blocks only changes how the ruler is projected onto the page. Base `20–40` remains `20–40`.
+- **Repeated views share one source identity.** Placing sequence A on both the left and right banks of a Sankey plot — or in an A–B–A collinear comparison — creates two *display instances* pointing back to one biological reference, never two duplicated genomes.
 
-Many genomics plotting scripts force you to merge sequences, genes, alignments, and signals into one fragile mega-table before drawing. When one column is missing or one annotation overlaps another, everything breaks together.
+## Independent tables feed independent layers {#layer-independence}
 
-In `ggchord`, every kind of biological observation keeps its own ordinary data frame:
+Many genomics plotting utilities ask you to merge sequences, features, alignments, and quantitative signals into a single wide table before plotting. The moment a dataset has two alignment sets, an unannotated contig, or a second track of measurements, that mega-table becomes brittle.
 
-- One table states the **references** (sequence names and full lengths).
-- Another table holds **features** (genes, promoters, primers, domains).
-- Another holds **relationships** (BLAST hits, synteny blocks, base-pair arcs).
-- Another holds **signals** (GC%, read depth, conservation scores).
+`ggchord` keeps each observation type in its own plain data frame: one table for reference lengths, separate tables for features, links, sites, or quantitative tracks. Every `geom_*()` layer reads only the table it needs and holds its own internal identity (`id`). You can overlay two competing gene predictions, draw ribbons for adjacent and distant hits in separate layers, or bind text labels to a curated 10-gene subset while all 80 gene bodies remain untouched on the backbone.
 
-Each plotting layer reads only the table it needs. You can add three separate gene layers, overlay two different alignment tracks, hide a noisy signal layer, or label only a curated subset of features — without touching or mutating any other layer's records.
+## Explicit mappings and scoped scales beat silent guessing {#explicit-mapping}
 
-## Explicit mappings instead of silent guessing {#explicit-mapping}
+Bioinformatics files are full of ambiguous column names — a single table routinely contains both genomic and alignment coordinates (`start`, `qstart`, `sstart`, `pos`). Tools that quietly guess columns by name work until the day they plot the wrong interval without warning.
 
-Some tools automatically search your table for columns named `seq`, `start`, `end`, or `strand`. That feels convenient for five minutes, until a table carries both genomic coordinates and alignment coordinates, or uses custom headers like `contig`, `qstart`, and `product`. Silent guessing then plots the wrong columns without warning.
+`ggchord` follows modern `ggplot2` discipline: every layer declares its structural and visual roles explicitly via `aes()`. Your original column headers stay untouched, and any missing required role stops immediately with an informative message. Just as importantly, `scale_for()` scopes fill, colour, and track Y-axes to specific named layers or tracks, so gene strands, ribbon percent-identity gradients, and quantitative GC% bands never fight over one shared legend.
 
-`ggchord` follows `ggplot2`'s explicit aesthetic mapping rule: every layer tells you — and tells R — exactly which column serves which structural or visual role (`seq_id`, `start`, `end`, `fill`, `colour`). Your original column names stay free, and any missing required role raises a clear, immediate message rather than drawing misleading geometry.
+## Base pairs along the sequence; millimetres perpendicular to it {#physical-honesty}
 
-## Geometry defines shape; coordinates define projection {#geometry-projection}
+A genomic figure lives simultaneously in two unit systems: **biological units** (`bp` or `aa`) running along the sequence axis, and **physical print units** (`mm`) running perpendicular to it for arrow thickness, lane spacing, track height, and label clearance.
 
-A gene arrow has a biological shape (a shaft and a pointed head), and a homology ribbon connects two intervals. Whether that arrow and ribbon appear on circular arcs, straight parallel rows, radiating spokes, mirrored columns, or concentric rings is **not** a property of the gene or the match — it is a choice of **coordinate projection**.
+Mixing those two worlds is why scaling a plot down for publication breaks hand-tuned offsets. `ggchord` solves perpendicular spacing in millimetres at the actual target export size, sharing one layout engine across previewing, measuring, coordinate queries, and `ggsave()`. When concentric rings or stacked tracks run out of physical radius, `ggchord` reports the exact millimetre deficit rather than silently crushing layers on top of each other — and plotting never secretly runs BLAST, translates codons, or invents missing strands behind your back.
 
-Separating *what you draw* (geometries) from *where it lives on the page* (coordinate systems) and *how values turn into colours or axes* (scales and themes) yields two huge benefits:
-
-- **One mental model covers eight views.** Learning how to stack genes, style ribbons, bind labels, or scope two legends once works identically across every coordinate system.
-- **Visual comparisons stay scientifically fair.** Switching from parallel rows to circular arcs changes only the projection line, guaranteeing that the underlying intervals and evidence are unchanged.
-
-## Honest physical layout and explicit diagnostics {#physical-honesty}
-
-Scientific figures live at real physical sizes — an 85 mm single-column journal panel or a 180 mm full-page figure. A label that looks spacious on a huge monitor can collide badly when exported to PDF.
-
-Because of this, `ggchord` separates **source units** (bp or aa along the sequence) from **physical units** (millimetres perpendicular to the sequence for track heights, lane spacing, arrow thickness, and label clearance):
-
-- **No silent crowding or fabricated positions.** When concentric rings run out of physical radius, when a query asks for a gap cell (`pos = NA`), or when a link crosses an intermediate ring, `ggchord` reports the exact status, millimetre shortage, or warning instead of quietly overlapping or dropping observations.
-- **Plotting never runs hidden bioinformatics analyses.** Drawing a figure never silently runs BLAST, translates proteins, or invents complementary strands behind your back. File reading, motif search, translation, and alignment statistics are explicit, inspectable preparation steps.
-
-## Common pitfalls vs. the ggchord approach {#comparison}
-
-| Common visualization pitfall | How ggchord prevents it |
+| Common plotting trap | How ggchord prevents it |
 | --- | --- |
-| Flipping a sequence reverses its base coordinates | Display orientation flips only the projection; source coordinates remain `1..L`. |
-| Encoding minus strand by writing `start > end` | Intervals stay ascending (`start <= end`); biological direction stays in `strand`. |
-| Two quantitative tracks look equal height despite different scales | Track height in mm is separate from data Y limits; `scale_for()` and `track_limits()` make every domain explicit. |
-| Hiding crowded labels accidentally deletes the underlying features | Feature shapes and text labels live in separate layers bound by `feature_id`, so shapes stay complete when labels are filtered. |
-| Changing figure dimensions breaks alignment of text and tracks | Measuring, exporting, previewing, and saving share one physical layout engine at the target canvas size. |
+| Flipping a contig reverses its coordinate ticks | `orientation = -1` reverses only visual layout; ticks still trace true `1..L`. |
+| Encoding minus strand via `start > end` | Intervals stay ascending (`start <= end`); direction lives strictly in `strand`. |
+| Dropping crowded labels also hides the gene arrow | Feature shapes and labels live in separate layers linked by `feature_id`. |
+| Two tracks with different Y ranges look identical | Physical track height (`mm`) is decoupled from data Y limits via `scale_for()`. |
+| Exporting to journal width causes label collisions | Preview, diagnostics, and `ggsave()` evaluate one shared physical layout engine. |
 
-Continue to [Evolution & architecture history](ggchord-history.md) to see how these principles shaped each stage of `ggchord`.
+Next, explore the [eight coordinate views and visual vocabulary](visual-vocabulary.md) to match your biological question to the right geometry.

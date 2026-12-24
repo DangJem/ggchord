@@ -18,8 +18,8 @@
     "pages": [
       "meet-ggchord",
       "design-philosophy",
-      "ggchord-history",
       "visual-vocabulary",
+      "ggchord-history",
       "logo-story"
     ],
     "navbar": "start"

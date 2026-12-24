@@ -1,49 +1,43 @@
-Before writing R code, it helps to build a **visual vocabulary** — knowing what each graphical mark represents scientifically and which coordinate view answers which biological question. Once you can read a figure effortlessly, writing the code to build it becomes straightforward.
+Choosing the right coordinate system does more for figure clarity than any colour palette ever will. Because every view in `ggchord` reads the exact same canonical sequence, feature, link, and signal tables, switching perspectives costs only a single line of code — the real skill is knowing **which geometry makes your biological pattern effortless to read**.
 
-## Six visual marks you will meet everywhere {#marks}
+<figure class="concept-diagram">
+![Visual blueprint of ggchord's seven coordinate systems and Fusion multi-panel composition](../assets/diagrams/diagram-coordinate-atlas.png)
+<figcaption>All seven coordinate systems plus Fusion share one data and layer grammar, organized here into multi-sequence comparisons, circular architectures, two-axis and residue views, and cross-scale composition.</figcaption>
+</figure>
 
-Across nearly all `ggchord` figures, data appear through six consistent mark types:
+## Pick a view by the biological question {#views}
 
-| Visual mark | Biological meaning | Key reading habit |
+### Comparing multiple genomes or gene clusters {#multi-sequence}
+
+- **Chord (`coord_chord()`)** bends sequences into arcs around a single circle. Use it when you want a compact global map of all-versus-all homologous blocks across 2–10 genomes, especially paired with clade gaps (`seq_groups()`) or dense-hit bundling (`stat_link_bundle()`).
+- **Collinear (`coord_collinear()`)** lays sequences along parallel horizontal rows or vertical columns. Reach for it whenever **gene order, inversions, distance scaling, or landmark alignment** (`align = "anchor"`) is the core story — or when you need antiparallel double-stranded DNA duplex views (`layout_pair()`).
+- **Spokes (`coord_spokes()`)** radiates straight rulers outward from a central hub. It keeps straight-line ruler readability while opening generous angular wedges between sequences, shining when one focal genome connects to several partner lineages.
+- **Sankey (`coord_sankey()`)** mirrors every sequence onto a query bank (left or top) and a subject bank (right or bottom). Choose it when **query → subject directionality** and clean proportional ribbon widths matter more than circular compactness.
+
+### Mapping circular molecules and concentric lineages {#circular}
+
+- **Single-ring Circular (`coord_circular()`)** closes one plasmid, phage, or organelle genome onto a 360° backbone with native wrap-around across the origin, directional primers, interbase restriction cuts, quantitative rings, and repelled elbow label callouts.
+- **Multi-ring Circular (`coord_circular(rings = "groups")`)** places related circular molecules on **concentric rings** (`layout_ring()`), aligning conserved cassettes radially across clean inter-ring corridors with zero-crossing beams and per-ring quantitative tracks.
+
+### Diagnosing repeats, mutations, and multi-scale structure {#dotplot}
+
+- **Dotplot (`coord_dotplot()`)** plots query positions along X and subject positions along Y. Forward synteny traces rising diagonals, inversions trace falling diagonals, duplications appear as parallel shifted diagonals, and `geom_dotplot_point()` surfaces fine-scale k-mer repeat clouds.
+- **Sequence Grid (`coord_grid()`)** renders individual nucleotides or amino acids in wrapped character matrices with honest alignment gaps (`pos = NA`), reference dot-diff highlighting (`reference = ...`), consensus strips, Shannon-bits or probability sequence logos, restriction cuts, and intramolecular pairing arcs.
+- **Fusion (`ggchord_fusion()`)** combines any number of independent `ggchord` plots on one grid or custom canvas (`layout_panel_rect()`) and connects matching intervals across panels with true biological bridges — letting a single figure walk readers from a four-genome overview down to 60 base pairs.
+
+## Six visual marks you will see everywhere {#marks}
+
+Across all eight views, biological evidence maps to six consistent mark primitives:
+
+| Visual mark | What it encodes | Reading cue |
 | --- | --- | --- |
-| **Sequence backbone** | A reference molecule with its complete source length (`1..L`). | Check the tick ruler and backbone arrowhead to see scale and display direction before reading any feature. |
-| **Interval features & gene arrows** | Coding sequences, promoters, domains, primers, or highlighted regions (`start..end`). | An arrow tip shows **biological strand** (`+` vs. `-`), which is independent of whether the backbone was reversed for display. |
-| **Sites & interbase cuts** | Single-residue positions (`pos`) or restriction cleavage boundaries (`0..L`). | Cuts sit *between* bases; staggered enzymes can mark top and bottom strands at distinct boundaries. |
-| **Ribbons & point links** | Observed interval alignments (HSPs, synteny blocks) or point-to-point matches. | Ribbon width at each end matches real interval length on that sequence; crossing ribbons indicate inversions or rearrangements. |
-| **Quantitative tracks** | Measured numbers along a sequence (GC%, read depth, coverage, occupancy). | Read height against the track's numerical Y axis; band thickness in millimetres controls visual space, not data magnitude. |
-| **Character cells, consensus & logos** | Individual DNA, RNA, or amino-acid letters across aligned columns. | A gap (`-`) occupies an alignment column without owning a source residue position (`pos = NA`). |
-
-## Choosing among the seven coordinates and Fusion {#views}
-
-Every coordinate system projects your biological records onto a different geometry to highlight a different question:
-
-### Comparing relationships among multiple sequences {#multi-sequence}
-
-- **Chord (`coord_chord()`):** Places all references as arcs around one shared circle. Ideal for global overviews of pairwise matches across 2–10 sequences where you want to spot dominant homologous blocks at a glance.
-- **Collinear (`coord_collinear()`):** Places sequences on parallel straight rows (or vertical columns). Best for reading gene order, synteny conservation, inversions, shared coordinate axes, and **double-stranded paired DNA views** (`layout_pair()`).
-- **Spokes (`coord_spokes()`):** Projects sequences as straight rulers radiating outward from a central hub. Combines straight-ruler readability with wide open corridors between spokes — great when one focal sequence connects to several partners.
-- **Sankey (`coord_sankey()`):** Mirrors sequences onto a query bank (left) and a subject bank (right). Best when directionality (query → subject) and proportional ribbon widths matter most.
-
-### Inspecting circular molecules and concentric rings {#circular}
-
-- **Single-ring Circular (`coord_circular()`):** Closes one circular molecule (such as an expression plasmid or organelle genome) around a full 360° ring, with native support for features crossing the origin, primers, enzyme cuts, quantitative rings, and crowded exterior label callouts.
-- **Multi-ring Circular (`coord_circular(rings = "groups")`):** Arranges grouped or multiple genomes onto **concentric rings** with per-ring quantitative tracks and cross-ring homology ribbons cleanly routed across the inter-ring corridor.
-
-### Diagnosing pairwise alignment structure and repeats {#dotplot}
-
-- **Dotplot (`coord_dotplot()`):** Plots query positions horizontally and subject positions vertically. Rising diagonals indicate collinear forward matches, falling diagonals reveal inversions, parallel shifted diagonals reveal duplications or translocations, and word-match clouds expose fine-scale repeats.
-
-### Reading base-level alignments and bridging scales {#grid-fusion}
-
-- **Sequence Grid (`coord_grid()`):** Displays discrete character matrices wrapped cleanly into blocks, combining per-letter colouring, gap handling, consensus rows, sequence logos (bits/probability/count), column tracks, interbase cuts, and intramolecular pairing arcs.
-- **Fusion (`ggchord_fusion()`):** Not a single coordinate system, but a **multi-panel composition engine**. Place any combination of independent `ggchord` plots side by side and connect matching regions across panels — for example, tracing a conserved block from a four-genome overview into a collinear gene window and finally down to 60 individual nucleotides.
+| **Sequence backbone** | One reference molecule spanning its full true length (`1..L`). | Backbone arrowheads mark *display path direction*, distinct from individual gene strands. |
+| **Feature intervals & arrows** | Coding sequences, promoters, domains, primers, or highlighted spans. | Arrowheads always denote *biological strand* (`+` vs. `-`), even on a reversed backbone. |
+| **Sites & interbase cuts** | Single residues (`pos`, `1..L`) or cleavage boundaries (`0..L`). | Staggered enzymes can mark distinct top- and bottom-strand boundaries between bases. |
+| **Ribbons & point links** | Interval alignments (HSPs, synteny blocks) or point pairs. | Each ribbon end spans the true interval width on its own sequence ruler. |
+| **Quantitative tracks** | Measured values along a sequence (GC%, read depth, occupancy, heat tiles). | Read magnitudes against the track's Y axis; band thickness (`mm`) sets print space only. |
+| **Residue cells, consensus & logos** | Individual letters across discrete alignment columns. | Gaps (`-`) occupy an alignment column without owning a source residue coordinate (`pos = NA`). |
 
 ## Where to go next {#next-steps}
 
-| Your goal right now | Recommended destination |
-| --- | --- |
-| Discover the story behind the brand-new `ggchord` emblem | [The ggchord logo: Where Sequences Converge](logo-story.md) |
-| Install `ggchord` and save your first figure in 5 minutes | [Get started](installation.md) |
-| Learn one coordinate system step by step like a textbook | [Plotting guide](chord.md) (8 dedicated chapters) |
-| Import FASTA/GFF3/GenBank/BLAST/PAF/BED/VCF files or master tracks, shapes & scales | [Data and operations](formats.md) |
-| Look up exact function signatures, defaults, and error contracts | [API reference](reference.md) |
+Read [Evolution & architecture history](ggchord-history.md) to see how these eight views unified into the `v0.50.0` layered engine, explore the story behind the [`ggchord` emblem](logo-story.md), or jump straight into hands-on code in [Get started](installation.md).
