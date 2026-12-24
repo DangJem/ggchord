@@ -1,7 +1,7 @@
 选对坐标系，比反复微调配色更能决定一张科研图的可读性。在 `ggchord` 中，所有视图都读取完全相同的规范序列、特征、连接和信号表，切换几何形态只需改一行代码——真正值得掌握的能力，是**判断哪种投影最能让你的生物学规律一目了然**。
 
 <figure class="concept-diagram">
-![ggchord 七大坐标系与 Fusion 多视图组合的视觉蓝图](../assets/diagrams/diagram-coordinate-atlas.png)
+![ggchord 七大坐标系与 Fusion 多视图组合的视觉蓝图](../assets/diagrams/diagram-coordinate-atlas-zh.png)
 <figcaption>七种坐标系与 Fusion 共享同一套数据与图层语法，按科研任务分为多序列比较、环形分子结构、双轴与残基视图及跨尺度组合四大类。</figcaption>
 </figure>
 
@@ -23,7 +23,7 @@
 
 - **序列点阵图（`coord_dotplot()`）** 以横轴表查询、纵轴表目标：右上斜线表示正向共线性，右下斜线揭示倒位，平行偏移斜线反映重复或易位，配合 `geom_dotplot_point()` 还可直接呈现精确 k-mer 重复云。
 - **序列网格图（`coord_grid()`）** 将单个核苷酸或氨基酸渲染为可自动折行的离散字符矩阵，诚实保留比对缺口（`pos = NA`），支持参考点差高亮（`reference = ...`）、一致序列、香农比特或概率序列标识、酶切切口与行内配对弧线。
-- **Fusion 多视图组合（`ggchord_fusion()`）** 将任意多个独立 `ggchord` 图形按网格或自定义矩形（`layout_panel_rect()`）排在同一版面上，并用真实生物学区间桥接跨面板对应关系——在一张图里把读者从四基因组全局一路引导至 60 个碱基。
+- **Fusion 多视图组合（`ggchord_fusion()`）** 将任意多个独立 `ggchord` 图形按网格或自定义矩形（`layout_fusion()`）排在同一版面上，并用真实生物学区间桥接跨面板对应关系——在一张图里把读者从四基因组全局一路引导至 60 个碱基。
 
 ## 贯穿全图的六种视觉记号 {#marks}
 

@@ -1,7 +1,7 @@
 `ggchord` 并非一开始就在白板上凭空勾画出来的庞大框架。它的每一次大版本跃迁，都源于把真实测序与注释表格变成发表级论文图时碰到的具体痛点——直到 `v0.50.0` 停下来做了一次彻底的架构统一，将全部视图收束进同一套分层引擎。
 
 <figure class="concept-diagram">
-![ggchord 从早期圆弧弦图演进至 v0.50.0 统一分层引擎的架构历程](../assets/diagrams/diagram-evolution-roadmap.png)
+![ggchord 从早期圆弧弦图演进至 v0.50.0 统一分层引擎的架构历程](../assets/diagrams/diagram-evolution-roadmap-zh.png)
 <figcaption>ggchord 的五代架构演进：从单一视图的圆弧弦图原型，发展为彻底统一的多尺度基因组可视化引擎。</figcaption>
 </figure>
 

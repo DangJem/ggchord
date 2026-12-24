@@ -1,5 +1,5 @@
 {
-  "source_sha256": "6468a7381506a9b1150cc81a783740ea398186622cf4e7534335ef37487d02b8",
+  "source_sha256": "11487ec66295afe911601fd73ea8167a2c3eb74ebeedb316c41f03a8a3ce847a",
   "blocks": {
     "0": {
       "source_sha256": "0c1d60f5a3581620c68ec29b36c8132d2c33734f369a835fb5d72b36ccc7d5e8",
@@ -9,7 +9,7 @@
     "2": {
       "source_sha256": "ec600ec1cc58b99d19188220a27e0543264cca6f3e55196b5c3843c2c37bdc05",
       "status": "reviewed",
-      "translation": "![ggchord 七大坐标系与 Fusion 多视图组合的视觉蓝图](../assets/diagrams/diagram-coordinate-atlas.png)\n"
+      "translation": "![ggchord 七大坐标系与 Fusion 多视图组合的视觉蓝图](../assets/diagrams/diagram-coordinate-atlas-zh.png)\n"
     },
     "3": {
       "source_sha256": "adeaedb3dde66aedcc4d6b3fbafb298288dba2c0f54cdc1116fc55dcc639246a",
@@ -77,9 +77,9 @@
       "translation": "- **序列网格图（`coord_grid()`）** 将单个核苷酸或氨基酸渲染为可自动折行的离散字符矩阵，诚实保留比对缺口（`pos = NA`），支持参考点差高亮（`reference = ...`）、一致序列、香农比特或概率序列标识、酶切切口与行内配对弧线。\n"
     },
     "17": {
-      "source_sha256": "32a2fdcbf596897a94bc06e2fa3fc2d6d66f95c0b478c27b8c2a417027664710",
+      "source_sha256": "b48f289cea1cf706dee06edc6436a51f63ae468adde34824d63893ce4d851833",
       "status": "reviewed",
-      "translation": "- **Fusion 多视图组合（`ggchord_fusion()`）** 将任意多个独立 `ggchord` 图形按网格或自定义矩形（`layout_panel_rect()`）排在同一版面上，并用真实生物学区间桥接跨面板对应关系——在一张图里把读者从四基因组全局一路引导至 60 个碱基。\n"
+      "translation": "- **Fusion 多视图组合（`ggchord_fusion()`）** 将任意多个独立 `ggchord` 图形按网格或自定义矩形（`layout_fusion()`）排在同一版面上，并用真实生物学区间桥接跨面板对应关系——在一张图里把读者从四基因组全局一路引导至 60 个碱基。\n"
     },
     "18": {
       "source_sha256": "8b7033bd6dee32eb1f2cfd2d990135045f9a50419fa93b4cb0bb8133b72eef8b",

@@ -84,7 +84,8 @@ def blocks(text):
 def localized_token(token):
     if token in ATLAS_LABELS:
         return ATLAS_LABELS[token]
-    return re.sub(r'(^|/)MIGRATION\.md(?=$|#)', r'\1MIGRATION-Hans.md', token)
+    token = re.sub(r'(^|/)MIGRATION\.md(?=$|#)', r'\1MIGRATION-Hans.md', token)
+    return re.sub(r'(^|/)assets/diagrams/(diagram-[^/]+)\.png$', r'\1assets/diagrams/\2-zh.png', token)
 
 
 def validate_tokens(source, target):

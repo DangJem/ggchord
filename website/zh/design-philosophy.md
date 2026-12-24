@@ -3,7 +3,7 @@
 `ggchord` 围绕**四项明确的科学契约**构建，在图形进入论文之前就从机制上杜绝这些隐患。
 
 <figure class="concept-diagram">
-![不可变生物学坐标精度与独立数据表、物理毫米布局引擎的架构示意](../assets/diagrams/diagram-honest-coordinates.png)
+![不可变生物学坐标精度与独立数据表、物理毫米布局引擎的架构示意](../assets/diagrams/diagram-honest-coordinates-zh.png)
 <figcaption>左：残基（1..L）、碱基间切口（0..L）、升序链向区间与显示翻转共同守护原始地址。右：独立数据表经显式映射进入作用域分离的图层，并由物理毫米引擎统一求解。</figcaption>
 </figure>
 

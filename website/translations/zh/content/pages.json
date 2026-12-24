@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8e9d7f745990a58e6540ac03af3915cb24d1821f8f724bdf975923f9aeadd480",
+  "source_sha256": "3a68d31cc4fc88490319d9220d9db459ab0a83da60aa5590f7f0ee810cd63969",
   "strings": {
     "0/title": {
       "source_sha256": "46ee1bb903f9924d7fa6d2d6e6c67e6fdd7eb10ee42505dde94310eaa4b67079",
@@ -7,9 +7,9 @@
       "translation": "ggchord"
     },
     "1/title": {
-      "source_sha256": "23234d1b38ddae96b845c0090a9fcf22e00c0f46f50009fb1b6259a822dd3ce6",
+      "source_sha256": "a2c0697aa63ad16c4a3eac175dc27bf7bd932b12f94b53546f5b6b52255f5214",
       "status": "reviewed",
-      "translation": "认识 ggchord"
+      "translation": "快速概览"
     },
     "2/title": {
       "source_sha256": "685490b04d74828bfa82369926f72df267159b290d3d46f29e578749a431e0ec",

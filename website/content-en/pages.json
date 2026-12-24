@@ -37,7 +37,7 @@
     "module": "start",
     "parent": "index",
     "title": {
-      "en": "Meet ggchord"
+      "en": "Quick overview"
     },
     "apis": [
       "ggchord",

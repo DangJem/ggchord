@@ -23,7 +23,7 @@ Choosing the right coordinate system does more for figure clarity than any colou
 
 - **Dotplot (`coord_dotplot()`)** plots query positions along X and subject positions along Y. Forward synteny traces rising diagonals, inversions trace falling diagonals, duplications appear as parallel shifted diagonals, and `geom_dotplot_point()` surfaces fine-scale k-mer repeat clouds.
 - **Sequence Grid (`coord_grid()`)** renders individual nucleotides or amino acids in wrapped character matrices with honest alignment gaps (`pos = NA`), reference dot-diff highlighting (`reference = ...`), consensus strips, Shannon-bits or probability sequence logos, restriction cuts, and intramolecular pairing arcs.
-- **Fusion (`ggchord_fusion()`)** combines any number of independent `ggchord` plots on one grid or custom canvas (`layout_panel_rect()`) and connects matching intervals across panels with true biological bridges — letting a single figure walk readers from a four-genome overview down to 60 base pairs.
+- **Fusion (`ggchord_fusion()`)** combines any number of independent `ggchord` plots on one grid or custom canvas (`layout_fusion()`) and connects matching intervals across panels with true biological bridges — letting a single figure walk readers from a four-genome overview down to 60 base pairs.
 
 ## Six visual marks you will see everywhere {#marks}
 

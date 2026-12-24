@@ -38,8 +38,8 @@
     "module": "start",
     "parent": "index",
     "title": {
-      "zh": "认识 ggchord",
-      "en": "Meet ggchord"
+      "zh": "快速概览",
+      "en": "Quick overview"
     },
     "apis": [
       "ggchord",

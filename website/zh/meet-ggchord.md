@@ -3,7 +3,7 @@
 **ggchord** 将这套从宏基因组到单碱基的完整工作流统一进 R 与 `ggplot2`。你不必为每种图形另学一套接口，而是使用**同一套视觉语法**，并将所有元素锚定在真实的生物学坐标上（残基使用 `1..L`，碱基间酶切边界使用 `0..L`）。只需更换坐标系，完全相同的序列数据表就能在圆弧弦图、平行基因行、同心质粒环、双轴点阵图和折行字符比对之间无损切换。
 
 <figure class="concept-diagram">
-![贯穿宏观基因组、中观质粒与微观单残基比对的统一可组合语法](../assets/diagrams/diagram-multiscale-bridge.png)
+![贯穿宏观基因组、中观质粒与微观单残基比对的统一可组合语法](../assets/diagrams/diagram-multiscale-bridge-zh.png)
 <figcaption>从全基因组共线性到单个核苷酸或氨基酸，ggchord 在同一套 ggplot2 语法中融合了独立数据图层、七种坐标系投影与 Fusion 跨尺度桥接。</figcaption>
 </figure>
 
