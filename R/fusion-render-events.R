@@ -49,17 +49,17 @@ ggchord_fusion_grid_lines <- function(events, traces) {
 # explicit occlusion policy to the original layers, including nested ones.
 ggchord_fusion_grid_foreground <- function(event) {
   if (!length(event$grid_lines)) return(event$foreground)
-  attach <- function(g) {
+  attach_bridges <- function(g) {
     if (inherits(g, "ggchord_residue_grob") && !isTRUE(g$consensus)) {
       g$grid_bridges <- event$grid_lines
     } else if (!is.null(g$grobs)) {
-      g$grobs <- lapply(g$grobs, attach)
+      g$grobs <- lapply(g$grobs, attach_bridges)
     } else if (length(g$children)) {
-      g$children <- do.call(gList, lapply(g$children, attach))
+      g$children <- do.call(gList, lapply(g$children, attach_bridges))
     }
     g
   }
-  attach(event$foreground)
+  attach_bridges(event$foreground)
 }
 
 # Restore only the parts of the original stroke erased by opaque tiles.

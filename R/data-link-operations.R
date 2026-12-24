@@ -546,7 +546,8 @@ deduplicate_ggchord_links <- function(data, by = "exact", tolerance = 0,
     part <- links[rows, , drop = FALSE]
     if (by == "exact") {
       compared <- part[setdiff(names(part), c(".source_row", ".source_line", ".source_file",
-        ".source_input", ".source_token", "link_id",
+        ".source_input", ".source_token", "link_id", "record_key", "source_record_keys",
+        "parent_record",
         "source_start", "source_end", "source_start2", "source_end2", "source_members",
         "source_member_locations"))]
       rank <- switch(keep, first = seq_along(rows), longest = order(-part$alignment_length), best_pident = order(-part$identity_pct))

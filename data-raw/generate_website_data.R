@@ -121,5 +121,20 @@ inputs <- c("examples/format-inputs/emales-mavirus-blastp.tsv", "examples/plasmi
   "examples/format-inputs/emales-BVI_023A.gff3", "examples/format-inputs/protein-pair.faa")
 write.table(data.frame(file = inputs, md5 = unname(tools::md5sum(inputs))),
   "data-raw/website-data-sources.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
+sanitize_shipped_import <- function(x) {
+  imp <- attr(x, "ggchord_import", exact = TRUE)
+  if (is.list(imp) && !is.null(imp$annotation_files) && !is.null(imp$files)) {
+    imp$annotation_files <- imp$files
+    attr(x, "ggchord_import") <- imp
+  }
+  if (is.list(x) && !is.data.frame(x)) {
+    attrs <- attributes(x)
+    x <- lapply(x, sanitize_shipped_import)
+    attributes(x) <- attrs
+  }
+  x
+}
+genome_comparison_example <- sanitize_shipped_import(genome_comparison_example)
+sequence_detail_example <- sanitize_shipped_import(sequence_detail_example)
 save(genome_comparison_example, file = "data/genome_comparison_example.rda", compress = "xz")
 save(sequence_detail_example, file = "data/sequence_detail_example.rda", compress = "xz")

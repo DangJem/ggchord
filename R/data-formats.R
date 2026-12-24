@@ -187,8 +187,12 @@ read_bed <- function(file, keep_source_file = FALSE) {
 #'   lengths, matching positions, alignment block length, mapq and tags.
 #' @export
 #' @examples
-#' f <- tempfile(fileext=".paf")
-#' writeLines("A	1000	99	240	+	B	800	149	290	138	141	60", f)
+#' f <- tempfile(fileext = ".paf")
+#' line <- paste(
+#'   "A", 1000, 99, 240, "+", "B", 800, 149, 290, 138, 141, 60,
+#'   sep = "\t"
+#' )
+#' writeLines(line, f)
 #' paf <- read_paf(f)
 #' unlink(f)
 read_paf <- function(file, keep_source_file = FALSE) {

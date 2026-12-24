@@ -22,8 +22,12 @@ half-open ranges to one-based closed intervals. Identity is labelled as
 reported match count divided by alignment block length.
 }
 \examples{
-f <- tempfile(fileext=".paf")
-writeLines("A	1000	99	240	+	B	800	149	290	138	141	60", f)
+f <- tempfile(fileext = ".paf")
+line <- paste(
+  "A", 1000, 99, 240, "+", "B", 800, 149, 290, 138, 141, 60,
+  sep = "\t"
+)
+writeLines(line, f)
 paf <- read_paf(f)
 unlink(f)
 }

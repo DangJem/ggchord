@@ -37,7 +37,10 @@ globalVariables(c(
   "enzyme_label", "coordinate_label", "label_order", "enzyme_fontface", ".ggchord_composite_label",
   ".arc_units", ".leader_crosses_backbone", ".leader_crosses_text",
   ".draw_as_arc", "annotation_class", "annotation_side", "primer_name", "primer_start",
-  "primer_end", "primer_show_location"
+  "primer_end", "primer_show_location",
+  ".grid_xmin", ".grid_xmax", ".grid_ymin", ".grid_ymax",
+  ".marker_width", ".marker_fill", ".marker_colour",
+  "anchor_x", "anchor_y", "row_id", "column", "alphabet"
 ))
 
 #' Layered sequence comparisons, circular maps and dot plots
@@ -87,9 +90,13 @@ globalVariables(c(
 #'   geom_seq() + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_collinear()
 #'
 #' ggchord() +
-#'   geom_seq(aes(seq_id, length), data = seqs) + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_chord()
+#'   geom_seq(aes(seq_id, length), data = seqs) +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   coord_chord()
 #'
-#' ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_collinear()
+#' ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+#'   geom_gene(aes(seq_id, start, end, strand), data = genes) +
+#'   coord_collinear()
 #'
 #' aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
 #' ggchord(aln) +

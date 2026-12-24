@@ -34,6 +34,14 @@ jobs:
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
 
+      - name: Align Bioconductor release with R 4.6
+        if: matrix.config.r == 'release'
+        shell: Rscript {0}
+        run: |
+          if (getRversion() >= "4.6.0" && getRversion() < "4.7.0" && !nzchar(Sys.getenv("R_BIOC_VERSION"))) {
+            cat("R_BIOC_VERSION=3.24\n", file = Sys.getenv("GITHUB_ENV"), append = TRUE)
+          }
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck

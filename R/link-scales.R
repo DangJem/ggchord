@@ -1,13 +1,7 @@
-#' Scales for point links and alignment segments
-#'
-#' Point-link aesthetics are independent of sequence and ribbon aesthetics.
-#' Automatically generated numeric identity_pct mappings use the 0-100 domain and
-#' ticks 0/50/80/90/95/100. Explicit scales keep their own limits and breaks.
-#' @param ... Arguments passed to the corresponding ggplot2 scale.
-#' @param values Manual aesthetic values.
-#' @return A ggplot2 scale.
-#' @name scale_link
-NULL
+# Internal scales for point links and alignment segments.
+# Point-link aesthetics are independent of sequence and ribbon aesthetics.
+# Automatically generated numeric identity_pct mappings use the 0-100 domain and
+# ticks 0/50/80/90/95/100. Explicit scales keep their own limits and breaks.
 
 #' @noRd
 scale_link_colour_manual <- function(..., values) scale_colour_manual(..., values = values, aesthetics = "link_colour")

@@ -69,7 +69,10 @@ signal <- data.frame(seq_id = rep(c("A", "B"), each = 3),
 
 ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() +
-  geom_track_tile(aes(seq_id = seq_id, x = pos, y = value, fill = value), data = signal, width = 40, height = 0.5) +
+  geom_track_tile(
+    aes(seq_id = seq_id, x = pos, y = value, fill = value),
+    data = signal, width = 40, height = 0.5
+  ) +
   scale_y_continuous(name = "Signal") +
   coord_collinear()
 }

@@ -165,15 +165,15 @@ ggchord_group_summary <- function(groups, lengths) {
 }
 
 ggchord_group_label_data <- function(layer, summary) {
-  data <- layer$ggchord_params$group_data
-  if (is.function(data)) data <- data(summary)
-  if (!is.null(data)) {
-    ggchord_require_columns(data, "seq_group_id", "Group label data")
-    if (anyDuplicated(data$seq_group_id)) ggchord_stop("Group label keys must be unique")
-    at <- match(data$seq_group_id, summary$seq_group_id)
-    if (anyNA(at)) ggchord_stop("Unknown label group ", data$seq_group_id[which(is.na(at))[1L]])
+  group_data <- layer$ggchord_params$group_data
+  if (is.function(group_data)) group_data <- group_data(summary)
+  if (!is.null(group_data)) {
+    ggchord_require_columns(group_data, "seq_group_id", "Group label data")
+    if (anyDuplicated(group_data$seq_group_id)) ggchord_stop("Group label keys must be unique")
+    at <- match(group_data$seq_group_id, summary$seq_group_id)
+    if (anyNA(at)) ggchord_stop("Unknown label group ", group_data$seq_group_id[which(is.na(at))[1L]])
     summary <- summary[at, , drop = FALSE]
-    summary[setdiff(names(data), names(summary))] <- data[setdiff(names(data), names(summary))]
+    summary[setdiff(names(group_data), names(summary))] <- group_data[setdiff(names(group_data), names(summary))]
   }
   mapping <- layer$ggchord_params$group_mapping
   if (!is.null(mapping$label)) summary$label <- as.character(ggchord_eval_input_mapping(

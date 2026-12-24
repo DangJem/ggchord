@@ -275,7 +275,11 @@ read_blast_single <- function(file, format = c("auto", "outfmt6", "outfmt7", "cu
 #' @export
 #' @examples
 #' f <- tempfile(fileext = ".tsv")
-#' writeLines("A	B	98	141	2	0	100	240	150	290	1e-20	100", f)
+#' line <- paste(
+#'   "A", "B", 98, 141, 2, 0, 100, 240, 150, 290, "1e-20", 100,
+#'   sep = "\t"
+#' )
+#' writeLines(line, f)
 #' blast <- read_blast(f, format = "outfmt6")
 #' unlink(f)
 read_blast <- function(file, format = "auto", col_names = NULL,

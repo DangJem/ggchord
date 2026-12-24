@@ -50,9 +50,13 @@ ggchord(seqs, aes(seq_id = seq_id, length = length)) +
   geom_seq() + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_collinear()
 
 ggchord() +
-  geom_seq(aes(seq_id, length), data = seqs) + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_chord()
+  geom_seq(aes(seq_id, length), data = seqs) +
+  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  coord_chord()
 
-ggchord(seqs, aes(seq_id = seq_id, length = length)) + geom_gene(aes(seq_id, start, end, strand), data = genes) + coord_collinear()
+ggchord(seqs, aes(seq_id = seq_id, length = length)) +
+  geom_gene(aes(seq_id, start, end, strand), data = genes) +
+  coord_collinear()
 
 aln <- as_ggchord_alignment(c(A = "AC-G", B = "ACTG"), alphabet = "DNA")
 ggchord(aln) +

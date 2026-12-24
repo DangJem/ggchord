@@ -140,7 +140,7 @@ ggchord_terminal_geometry <- function(p, layout, plot) {
         if (length(alphabet) != 1L || !alphabet %in% c("DNA", "RNA"))
           ggchord_stop("Auto end labels require a known nucleotide alphabet")
         polarity <- pair$orientation[[member]] %||% 1
-        labels <- setNames(if (polarity > 0) c("5′", "3′") else c("3′", "5′"), c("start", "end"))
+        labels <- setNames(if (polarity > 0) c("5\u2032", "3\u2032") else c("3\u2032", "5\u2032"), c("start", "end"))
       }
       angle <- if (p$orientation == "along") atan2(tangent[2], tangent[1]) * 180 / pi else 0
       distance <- gap + p$label_gap

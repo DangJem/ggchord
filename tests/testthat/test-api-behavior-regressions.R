@@ -33,7 +33,7 @@ test_that("cropping a Grid changes visibility without renumbering source cells",
   cells <- as_ggchord_grid(c(A = "ACGT", B = "TGCA"))
   p <- ggchord(data = cells) +
     geom_grid(aes(column, row_id, letter, seq_id = seq_id, pos = pos,
-      alphabet = alphabet, alignment_id = alignment_id), id = "cells") +
+      alphabet = alphabet), id = "cells") +
     coord_grid(xlim = c(.5, 3.5), expand = FALSE)
   measured <- measure_ggchord_layout(p, 6, 4, device = "pdf")
   visible <- map_ggchord_position(measured,
