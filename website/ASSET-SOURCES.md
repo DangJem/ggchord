@@ -2,7 +2,7 @@
 
 | 资产 / Asset | 来源与许可 / Source and license |
 | --- | --- |
-| `man/figures/logo.png`、`website/assets/logo.webp` | 用户提供的 ggchord 原画，按本项目用途使用，保留作者权利；1254 × 1254 原分辨率，RGBA 逐像素一致。User-provided artwork; author rights retained; full-resolution lossless encodings. |
+| `man/figures/logo.png`、`website/assets/logo.webp` | 用户提供的 ggchord 新版原画《萬序歸弦圖》（2026-12-24），按本项目用途使用，保留作者权利；1024 × 1024 原分辨率，RGBA 逐像素一致。User-provided updated ggchord artwork (2026-12-24); author rights retained; 1024 × 1024 full-resolution lossless encodings. |
 | `website/assets/favicon.png` | 原画的 64 × 64 显式缩略图；不作为无损原图替代。Explicit thumbnail of the artwork. |
 | `man/figures/logo.svg` | 首轮本仓库制作的补充图形，不替代用户原画。Supplementary repository-created design study. |
 | 文档数据图 / Documentation plots | 工具书和案例图由 `website/examples/` 中的 R 脚本实绘，首页预览由 `tools/render-site-flagships.R` 生成。随包数据的原始来源和筛选记录见 `data-raw/website-data-sources.tsv` 与 `data-raw/flagship-data-sources.tsv`。Handbook and case figures are rendered from the R scripts under `website/examples/`. Homepage previews use `tools/render-site-flagships.R`. The two source tables under `data-raw/` record the bundled data and selection rules. |

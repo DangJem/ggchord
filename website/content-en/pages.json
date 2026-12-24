@@ -50,6 +50,74 @@
     ]
   },
   {
+    "slug": "design-philosophy",
+    "id": "design-philosophy",
+    "kind": "tutorial",
+    "canonical_path": "design-philosophy.html",
+    "translation_key": "design-philosophy",
+    "aliases": [],
+    "group": "start",
+    "module": "start",
+    "parent": "meet-ggchord",
+    "title": {
+      "en": "Design philosophy & core principles"
+    },
+    "apis": [],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "ggchord-history",
+    "id": "ggchord-history",
+    "kind": "tutorial",
+    "canonical_path": "ggchord-history.html",
+    "translation_key": "ggchord-history",
+    "aliases": [],
+    "group": "start",
+    "module": "start",
+    "parent": "meet-ggchord",
+    "title": {
+      "en": "Evolution & architecture history"
+    },
+    "apis": [],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "visual-vocabulary",
+    "id": "visual-vocabulary",
+    "kind": "tutorial",
+    "canonical_path": "visual-vocabulary.html",
+    "translation_key": "visual-vocabulary",
+    "aliases": [],
+    "group": "start",
+    "module": "start",
+    "parent": "meet-ggchord",
+    "title": {
+      "en": "Eight views & visual vocabulary"
+    },
+    "apis": [],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
+    "slug": "logo-story",
+    "id": "logo-story",
+    "kind": "tutorial",
+    "canonical_path": "logo-story.html",
+    "translation_key": "logo-story",
+    "aliases": [],
+    "group": "start",
+    "module": "start",
+    "parent": "meet-ggchord",
+    "title": {
+      "en": "The ggchord logo: Where Sequences Converge"
+    },
+    "apis": [],
+    "recipe_ids": [],
+    "figure_ids": []
+  },
+  {
     "slug": "installation",
     "title": {
       "en": "Get started"

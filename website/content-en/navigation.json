@@ -16,7 +16,11 @@
     },
     "landing": "meet-ggchord",
     "pages": [
-      "meet-ggchord"
+      "meet-ggchord",
+      "design-philosophy",
+      "ggchord-history",
+      "visual-vocabulary",
+      "logo-story"
     ],
     "navbar": "start"
   },

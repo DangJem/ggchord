@@ -1,4 +1,18 @@
 {
+  "start": [
+    {
+      "title": {
+        "zh": "理念、演进与徽标",
+        "en": "Foundations, history & emblem"
+      },
+      "pages": [
+        "design-philosophy",
+        "ggchord-history",
+        "visual-vocabulary",
+        "logo-story"
+      ]
+    }
+  ],
   "plots": [
     {
       "title": {

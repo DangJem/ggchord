@@ -520,9 +520,22 @@
     if (port !== root) visibility.observe(port);
     sizes.observe(port);
   }
-  // Homepage tabbed dashboard cards (e.g. Circular: single-ring plasmid vs multi-ring).
+  // Menus, examples and search results may change their overflow without
+  // changing the outer dimensions of the scrollport.
+  document.addEventListener('scroll',schedule,{capture:true,passive:true});
+  for (const event of ['toggle','input','pointerover','pointerout','focusin','focusout','load'])
+    document.addEventListener(event,schedule,true);
+  addEventListener('resize',schedule);
+  document.fonts?.ready.then(schedule);
+  schedule();
+})();
+
+// Homepage tabbed dashboard cards (runs unconditionally regardless of scrollbar mode).
+(() => {
+  'use strict';
   for (const list of document.querySelectorAll('.home-card-tabs')) {
     const card = list.closest('.home-module');
+    if (!card) continue;
     const tabs = [...list.querySelectorAll('[role=tab]')];
     const panels = [...card.querySelectorAll('[role=tabpanel]')];
     const link = card.querySelector('.home-card-header a.home-case');
@@ -534,7 +547,10 @@
       });
     };
     tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => activate(i));
+      tab.addEventListener('click', e => {
+        e.preventDefault();
+        activate(i);
+      });
       tab.addEventListener('keydown', e => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
         e.preventDefault();
@@ -545,13 +561,4 @@
       });
     });
   }
-
-  // Menus, examples and search results may change their overflow without
-  // changing the outer dimensions of the scrollport.
-  document.addEventListener('scroll',schedule,{capture:true,passive:true});
-  for (const event of ['toggle','input','pointerover','pointerout','focusin','focusout','load'])
-    document.addEventListener(event,schedule,true);
-  addEventListener('resize',schedule);
-  document.fonts?.ready.then(schedule);
-  schedule();
 })();

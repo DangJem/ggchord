@@ -164,10 +164,14 @@ def manual_home(lang, base):
         f'<a class="{style}" href="{escape(action["url"])}">{escape(action["label"][lang])}</a>'
         for action, style in zip(hero['actions'], ('primary-action', 'secondary-action'))
     )
+    top_row = ''.join(cards[:4])
+    bottom_row = ''.join(cards[4:])
     return (
         f'<div class="home-shell"><section class="home-introduction">'
         f'<div class="home-brand-copy"><h1>{escape(hero["title"][lang])}</h1>'
         f'<p class="home-description">{escape(hero["description"][lang])}</p></div>'
         f'<div class="home-actions">{actions}</div></section>'
-        f'<div class="home-capabilities home-dashboard" id="modules">{"".join(cards)}</div></div>'
+        f'<div class="home-capabilities home-dashboard" id="modules">'
+        f'<div class="home-row-top">{top_row}</div>'
+        f'<div class="home-row-bottom">{bottom_row}</div></div></div>'
     )

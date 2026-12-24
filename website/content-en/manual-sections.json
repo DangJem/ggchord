@@ -1,4 +1,17 @@
 {
+  "start": [
+    {
+      "title": {
+        "en": "Foundations, history & emblem"
+      },
+      "pages": [
+        "design-philosophy",
+        "ggchord-history",
+        "visual-vocabulary",
+        "logo-story"
+      ]
+    }
+  ],
   "plots": [
     {
       "title": {

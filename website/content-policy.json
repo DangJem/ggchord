@@ -708,6 +708,26 @@
       "source": "en/case-grid.md",
       "translations": "translations/zh/case-grid.json",
       "output": "zh/case-grid.md"
+    },
+    {
+      "source": "en/design-philosophy.md",
+      "translations": "translations/zh/design-philosophy.json",
+      "output": "zh/design-philosophy.md"
+    },
+    {
+      "source": "en/ggchord-history.md",
+      "translations": "translations/zh/ggchord-history.json",
+      "output": "zh/ggchord-history.md"
+    },
+    {
+      "source": "en/visual-vocabulary.md",
+      "translations": "translations/zh/visual-vocabulary.json",
+      "output": "zh/visual-vocabulary.md"
+    },
+    {
+      "source": "en/logo-story.md",
+      "translations": "translations/zh/logo-story.json",
+      "output": "zh/logo-story.md"
     }
   ],
   "structured": [

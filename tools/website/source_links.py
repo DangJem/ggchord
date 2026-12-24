@@ -30,6 +30,7 @@ def asset_sources():
     for name in ('course-figures.json', 'manual-figures.json', 'home-previews.json'):
         rows += json.loads((WEB/name).read_text())
     result = {r['id']+'.png': '../../'+r['file'] for r in rows}
+    result['logo.png'] = '../../man/figures/logo.png'
     result['logo.svg'] = '../../man/figures/logo.svg'
     result.update({n: '../../'+n for n in ('NEWS.md',)})
     result['ASSET-SOURCES.md'] = '../ASSET-SOURCES.md'

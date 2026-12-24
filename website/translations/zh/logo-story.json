@@ -1,0 +1,310 @@
+{
+  "source_sha256": "7969ff2b21dbb1bdb736cf6931cc112dd7db053a10cb226e98bd9bf0818ca95a",
+  "blocks": {
+    "0": {
+      "source_sha256": "226194530a3faa933f99dfd7113cb2d088bb68f80300b1b100895ab3268e2925",
+      "status": "reviewed",
+      "translation": "*Where Sequences Converge — 萬序歸弦*\n"
+    },
+    "1": {
+      "source_sha256": "84f20a165ee9a19710827f68939fe06adc92a32364700f08fdbeea8d9d3fcec8",
+      "status": "reviewed",
+      "translation": "> 萬象循序，諸脈相承；弦起無形，萬序歸一。\n"
+    },
+    "3": {
+      "source_sha256": "4f5d0dec842bea07e11179c76bc728e294c4e180f29e79ddce980d90c829cb62",
+      "status": "reviewed",
+      "translation": "![ggchord — 萬序歸弦圖](../../man/figures/logo.png)\n"
+    },
+    "5": {
+      "source_sha256": "727ae470fbf59e8ee7c3756fccf7e71f596415c3eda09f24a52e1245bf2f4261",
+      "status": "reviewed",
+      "translation": "`ggchord` 的徽标是一幅融合东方仙侠美学、传统文化意象与现代科学可视化理念的原创图腾。它以**序列**为脉络，以**弦**为联系，以**圆**为秩序，将宏观天地间的万象流转与微观生命世界中的遗传信息相结合，描绘出一幅名为***《萬序歸弦圖》***（*The Scroll of Converging Sequences*）的虚构仙家秘卷。\n"
+    },
+    "6": {
+      "source_sha256": "5fd6d6df5b363ddbfbbfdaa9d8fb5bfa12451f11f8ab9039e0864bd17af13a0d",
+      "status": "reviewed",
+      "translation": "## 缘起：萬序歸弦圖 {#origin}\n"
+    },
+    "7": {
+      "source_sha256": "398b6779e4c2ee13285b1fabf766baa36f6495bab6fbb586e69648a5091d2b46",
+      "status": "reviewed",
+      "translation": "相传天地初开，万物虽各有其形，却皆循其序。山川有其脉，星辰有其轨，草木有其生息，众生有其传承。世间万象看似纷繁独立，彼此之间却存在无数隐而未显的联系。\n"
+    },
+    "8": {
+      "source_sha256": "c6267fb6f672117d381a41a84e5646c41d414611fc2d18cfc7786f216ae63b29",
+      "status": "reviewed",
+      "translation": "有上古修士游历诸天，观星象、察山河、参万物之演化，欲从无尽变化之中寻得其内在规律。历经漫长岁月，终悟得万物之序并非孤立存在，而是如天地经纬般彼此交织、相承相异、遥相呼应。\n"
+    },
+    "9": {
+      "source_sha256": "fcfa1c4f009aa0d3db551d03d5730cc1cf030b09803e3db582f711e4f771bd8f",
+      "status": "reviewed",
+      "translation": "其后，他以圆环为界，以五色灵脉为弦，以古篆铭刻其法，绘成一卷秘图——***《萬序歸弦圖》***。凡能参悟其中奥秘者，便可于纷繁万象之中辨识其脉络，于无形联系之中窥见其秩序。\n"
+    },
+    "10": {
+      "source_sha256": "9e65074afebfdb77ff0a1142bcfeaea55fba67c5e6d10ff6f252c19994a68d8a",
+      "status": "reviewed",
+      "translation": "这段原创的虚构故事，正是 `ggchord` 设计理念的象征：让原本复杂、抽象而难以察觉的序列关系，通过可视化转化为能够被观察、理解与探索的图形。\n"
+    },
+    "11": {
+      "source_sha256": "e803414026b8f807f39106f103d082ef62b05c9c477668db3a6daf5ae933fa01",
+      "status": "reviewed",
+      "translation": "## 图腾的构成与寓意 {#motifs}\n"
+    },
+    "12": {
+      "source_sha256": "a8f420405f737a22d2dfe3d51711ce9a5b141e58e9353c2228691d3740f6db24",
+      "status": "reviewed",
+      "translation": "### 一、中央灵涡——万序交汇 {#vortex}\n"
+    },
+    "13": {
+      "source_sha256": "f94219552dd5f54e8b0a7d59606ff3e0ffc046b4ab9ea4e17186d699134623dd",
+      "status": "reviewed",
+      "translation": "徽标中心由赤、青、金、蓝、紫五色灵流交织而成。不同色彩的灵流各循其轨，彼此独立又相互交汇，形成不断旋转的动态结构。\n"
+    },
+    "14": {
+      "source_sha256": "18bedb1b1b3b186abf0e147685ed991d7c2b8ffe484bb7870964702e660bffc0",
+      "status": "reviewed",
+      "translation": "它们象征不同序列、不同数据维度以及存在于其间的复杂关联。流动的曲线既呼应 `ggchord` 中的弦与同源连接带，也暗示着序列之间的比对、重排与演化。五色并不代表固定的生物学分类，而是象征数据的多样性与关系的复杂性；灵流最终汇聚于中心，寓意从万千纷繁的信息中逐渐发现共同结构与内在联系。\n"
+    },
+    "15": {
+      "source_sha256": "3167689876f964c705a6d800245a3b72c30a6e2f428ff024bef3387ba3d543e0",
+      "status": "reviewed",
+      "translation": "### 二、环形法阵——几何与秩序 {#array}\n"
+    },
+    "16": {
+      "source_sha256": "82b99329521b9365ee716dc8186fbed26ddfdeaeab1c30c16b72a8f2087e5127",
+      "status": "reviewed",
+      "translation": "中央灵涡之外，是一道刻有小篆（*xiaozhuan*）铭文的环形法阵。圆形结构既是整个徽标的核心几何意象，也是 `ggchord` 设计语言的重要标志——它呼应弦图的环形布局、质粒图的闭合序列，以及坐标边界与整体性。\n"
+    },
+    "17": {
+      "source_sha256": "5cb4c7c07d81e527142c96fd390b41c41cb31250694e6836a1aa54c98a0ede16",
+      "status": "reviewed",
+      "translation": "环上彼此独立而又连续排列的格段，寓意序列可以被划分、组织与注释，而各个局部仍归属于同一个有秩序的坐标整体。环内之弦与环外之序相互对应，构成了结构与关系之间的统一。\n"
+    },
+    "18": {
+      "source_sha256": "cd486d570540a86c65be9548cc7df2fb2b5a0f75d99bbb3ca0c4ad8e4cc00d9a",
+      "status": "reviewed",
+      "translation": "### 三、苍龙——传承与演化 {#dragon}\n"
+    },
+    "19": {
+      "source_sha256": "387be9e2cf2cd9b5d591d8a9bf90c76d7e378d3f4143810ef8de09a1261e8d1e",
+      "status": "reviewed",
+      "translation": "盘踞于左侧的东方神龙，是《萬序歸弦圖》的守护者。苍龙自古木之间蜿蜒而出，身躯盘绕图腾，龙首俯瞰中央法阵。\n"
+    },
+    "20": {
+      "source_sha256": "d65c877081a95ba9e7cdf1b8e1fc4eda4250bc92fda064b7ef0a85c0a7c6c77c",
+      "status": "reviewed",
+      "translation": "其绵延不绝的身躯象征生命信息的延续与世代传承；曲折变化的形态，则寓意序列在演化过程中经历的分化、重组与变迁。龙身上有序排列的鳞片——局部各具形态、整体又保持连贯——亦是复杂序列结构的视觉隐喻。\n"
+    },
+    "21": {
+      "source_sha256": "106a0e22929c83fc726f37adfd18f53ff46a42de6b0b61e4235e45b85ac2dcb1",
+      "status": "reviewed",
+      "translation": "### 四、仙鹤——洞察与探索 {#crane}\n"
+    },
+    "22": {
+      "source_sha256": "cc9ce30ec870396511a324e5c8b0d3ceaa8209ac66e9db038a2b0cbd60c52ba7",
+      "status": "reviewed",
+      "translation": "与苍龙相对的，是一只振翅凌空的丹顶仙鹤。若说苍龙象征深藏于生命之中的内在规律，那么仙鹤则象征超越局部、俯瞰整体的高远视角。\n"
+    },
+    "23": {
+      "source_sha256": "629868683306ade596bda684b34c99082e23d208cb38e5c3b5026577eee5effb",
+      "status": "reviewed",
+      "translation": "它凌驾于云海之上，寓意研究者借助可视化工具从繁杂的表格细节中抽离，以更广阔的视野审视序列之间的关系。一龙一鹤，一者盘旋守序，一者凌空观象，共同平衡着**秩序守护**与**全局洞察**。\n"
+    },
+    "24": {
+      "source_sha256": "0502777ea4ec55aa9f48a1403eb93c36b55f2719eb03fbd0d6c317cc4a5def4b",
+      "status": "reviewed",
+      "translation": "### 五、三重灵简——多维序列图谱 {#strips}\n"
+    },
+    "25": {
+      "source_sha256": "6a333c359bea54bc5bc6663c4d8677054c80b3b9f8e61500d5264f11af82650c",
+      "status": "reviewed",
+      "translation": "法阵下方排列着三重彩色灵简，并由灵流彼此贯通。在虚构的仙侠世界中，这些灵简是记载与推演万物规律的古老铭牌；在 `ggchord` 的设计语境中，它们象征不同层次的序列坐标、特征注释与跨序列联系。\n"
+    },
+    "26": {
+      "source_sha256": "ba4abba6dbe3f5d85f47d3ab081d3769281fbf900ed14471033d1336745b70b7",
+      "status": "reviewed",
+      "translation": "三重灵简也呼应 `ggchord` 的三大核心可视化方向：\n"
+    },
+    "27": {
+      "source_sha256": "c7adfb88b13f8e0e75e2e86caf5d8706e4a6d2a7fad2e5304f410ed7bf0846fd",
+      "status": "reviewed",
+      "translation": "- **Chord（弦图）**——揭示不同序列与区间之间的关联。\n"
+    },
+    "28": {
+      "source_sha256": "aa8a106433012cc482278ddf65f67b6451f94a9cd76aa6a7bd6bb49013971b91",
+      "status": "reviewed",
+      "translation": "- **Circular / Plasmid（环形与质粒）**——呈现闭合圆环、特征注释与精细地标。\n"
+    },
+    "29": {
+      "source_sha256": "12dbbf6cf9e0d02ded81b2ba6dd0e32fa261101dc15202d16c1d3079c501aeac",
+      "status": "reviewed",
+      "translation": "- **Synteny / Collinear（共线性）**——展示不同序列之间的对应关系、顺序与重排。\n"
+    },
+    "30": {
+      "source_sha256": "a127ee60c3c0c58520bad9fc11f097a4b95446daf48766e518181fb392fa987b",
+      "status": "reviewed",
+      "translation": "### 六、小篆铭文——不可见的规律 {#inscriptions}\n"
+    },
+    "31": {
+      "source_sha256": "a0f3c8f329770cb4f55329ebf5ac1c6324a7e38c66a5a11533b26e0e50b8f6bf",
+      "status": "reviewed",
+      "translation": "环形法阵及三重灵简之上，均以小篆书写铭文。铭文采用带有古典文化意象的原创组合，而非直接使用现代生物学术语，为整幅图腾营造出古老、深邃而静谧的探索氛围。\n"
+    },
+    "32": {
+      "source_sha256": "40679385f909f0b6d5d0008f4c9e802c26f4b6998396fb2b2f39581dae8f2084",
+      "status": "reviewed",
+      "translation": "部分铭文及其原创设计寓意如下：\n"
+    },
+    "33": {
+      "source_sha256": "4e08f185ff577b47a32960948d0de3e1cf30878eb92cc2a15200d4931f5ffb57",
+      "status": "reviewed",
+      "translation": "| 铭文 | 设计寓意 |\n"
+    },
+    "34": {
+      "source_sha256": "3491e014f5503eb5b2fca81db42f6f72765980ba5b5e48ef135b6cf69d7f92cc",
+      "status": "reviewed",
+      "translation": "| --- | --- |\n"
+    },
+    "35": {
+      "source_sha256": "86265b543bf5d03d7755474ad1cdb77f9b0e44c58c7cd70777eaf027ca374ae8",
+      "status": "reviewed",
+      "translation": "| 璿璣（*Xuanji*） | 观测、推演与循环之理 |\n"
+    },
+    "36": {
+      "source_sha256": "25618de5b8d7eeda481fe7bc3febd300d8ab477536ed3a424ef8b750ca877c23",
+      "status": "reviewed",
+      "translation": "| 圜天紘（*Huan Tian Hong*） | 周而复始的空间秩序与几何边界 |\n"
+    },
+    "37": {
+      "source_sha256": "02aef8e62f24972a97746342eb58fda0bd12d88dede6b8989342e0149561e197",
+      "status": "reviewed",
+      "translation": "| 冥契（*Mingqi*） | 隐藏于不同事物之间的对应关系 |\n"
+    },
+    "38": {
+      "source_sha256": "3bb183e0fc59a400340bdb58ea76d9016ed56040dec5ecbe30ccfeb7df15757a",
+      "status": "reviewed",
+      "translation": "| 翕闢（*Xipi*） | 聚合、分离与结构变化 |\n"
+    },
+    "39": {
+      "source_sha256": "74e9001dc82165c7a321783d79df9750265e5b70c7cee9cf2de6ae27f1523346",
+      "status": "reviewed",
+      "translation": "| 纘祧紀（*Zuan Tiao Ji*） | 信息的延续、继承与谱系追溯 |\n"
+    },
+    "40": {
+      "source_sha256": "979f3d5481611c7bcafbe287025035e47a28c66f1e4667f97a26b3dd7dd2417e",
+      "status": "reviewed",
+      "translation": "| 駢綸律（*Pian Lun Lyu*） | 不同序列之间并行交织的规律 |\n"
+    },
+    "41": {
+      "source_sha256": "6fdc4685d5f557046a8d90a3e69f6dd4dc512b7750723048087215a699a7005b",
+      "status": "reviewed",
+      "translation": "| 參伍錯綜（*Can Wu Cuo Zong*） | 多重关系彼此交错而形成的复杂结构 |\n"
+    },
+    "42": {
+      "source_sha256": "c2406fef4fa05836c085d4f9f63410dbbe5b993dd1ca02fe9684c005b27facff",
+      "status": "reviewed",
+      "translation": "| 鏤形甄象（*Lou Xing Zhen Xiang*） | 从抽象信息中辨识并呈现其形态 |\n"
+    },
+    "43": {
+      "source_sha256": "d874642faf702c1da93683dc8486a3096adf8cc98b18c0b413718e24a49bcfbd",
+      "status": "reviewed",
+      "translation": "| 銖黍權衡（*Zhu Shu Quan Heng*） | 对尺度、差异与比例的精确度量 |\n"
+    },
+    "44": {
+      "source_sha256": "e68a255bc7dc9550f8aeebfd0d96e582885c3b21eb276e4a0c7b3b4281cbd20b",
+      "status": "reviewed",
+      "translation": "| 殊塗同極（*Shu Tu Tong Ji*） | 不同路径与表达形式所指向的共同规律 |\n"
+    },
+    "45": {
+      "source_sha256": "c191df54120086f0476e7be3d5c2024a78725e5d71e356011bed65f9016adbd4",
+      "status": "reviewed",
+      "translation": "*（以上释义属于徽标的原创设计诠释，并非对古籍原文的引用。）*\n"
+    },
+    "46": {
+      "source_sha256": "aae89fb4c6ef2804373682c7b790f7560a4be9a839a36130d8c992f2d6c42d77",
+      "status": "reviewed",
+      "translation": "铭文的神秘感也寓意着科学探索本身：许多规律起初难以辨识，唯有通过细致观察、比较与视觉推演，才能逐渐读懂其深层含义。\n"
+    },
+    "47": {
+      "source_sha256": "aa4313bdfc69830d2449493c209280df62e0e6123ff5ebd22ab3822bb4313175",
+      "status": "reviewed",
+      "translation": "### 七、云海仙境——无尽的探索 {#landscape}\n"
+    },
+    "48": {
+      "source_sha256": "e96da7d73b6bd8e8917c3034e386e670eff39a55a12e4d3dfb58aa45ed88ccbd",
+      "status": "reviewed",
+      "translation": "法阵背后铺展着层次丰富的云海仙境：远山、云海、古松、修士、飞鹤与仙舟分布两侧。不同修士沿着各自的路径探索，象征研究者从不同角度提出问题并选择合适的视觉方法；穿行于云海间的仙舟，则象征承载知识、连接不同学科的科学工具。山外有山，云外有天——这片仙境并非终点，而是面向未知世界的敞开邀约。\n"
+    },
+    "49": {
+      "source_sha256": "f5338ac04a098b828a34d02ada3aa5bae71d989ffc478f05705126064cb582f0",
+      "status": "reviewed",
+      "translation": "### 八、古木与玉饰——自然与精密 {#craft}\n"
+    },
+    "50": {
+      "source_sha256": "367d65edb266d4bf9cb709e18a02f632f158a050e87a9e789fa138b7c29d4824",
+      "status": "reviewed",
+      "translation": "整个图腾由古木、藤蔓、祥云、玉饰与青铜构件环绕。古木象征生命与自然多样性，玉饰象征凝练与纯粹，精细的金属构件则代表方法、技艺与严谨的工程结构——凝聚着 `ggchord` 对科学严谨性与视觉美学的双重追求。\n"
+    },
+    "51": {
+      "source_sha256": "db6c05ba37bc52a24c26ed8e49efabc9969f06251d4a2868844257044c50fe4a",
+      "status": "reviewed",
+      "translation": "### 九、卷轴与朱印——萬序歸弦 {#seal}\n"
+    },
+    "52": {
+      "source_sha256": "2797a7ff525e309abec32dd1315564751a49dfaabc9fd9ee7e29a40c972971ea",
+      "status": "reviewed",
+      "translation": "徽标底部是一幅舒展的古老卷轴，题写着 **`ggchord`**，将古典叙事与现代科学软件包自然连接起来。其旁朱印所刻的**萬序歸弦**（*Wan Xu Gui Xian*），正是整枚徽标的核心题旨：\n"
+    },
+    "53": {
+      "source_sha256": "5e6e9b7662cda25c116921917e05afaca61d0291b3e05ec7558fde0c3524aefb",
+      "status": "reviewed",
+      "translation": "- **萬**（*Myriad*）——万千数据，万般形态。\n"
+    },
+    "54": {
+      "source_sha256": "017fb1dc0d6a8a962c27143388b86ca35988ecbafe6dece4955473dcc7b57aba",
+      "status": "reviewed",
+      "translation": "- **序**（*Sequences / Order*）——生命序列，结构秩序。\n"
+    },
+    "55": {
+      "source_sha256": "f43da82a7ebbef534bc865edbc5fef1d455f067abe5e287ff945c0dc7f3dc0da",
+      "status": "reviewed",
+      "translation": "- **歸**（*Converge*）——汇聚、映射与统一表达。\n"
+    },
+    "56": {
+      "source_sha256": "224a0facb0a873f0d5304782a54ea6a98ae839aebec4ba1292c894d2e2991e15",
+      "status": "reviewed",
+      "translation": "- **弦**（*Chords*）——跨越边界、连接彼此的关系。\n"
+    },
+    "57": {
+      "source_sha256": "c9d11193497eff920f78cf26bdbdff66188f2a886ad6e79a59a0dcf1acd3546b",
+      "status": "reviewed",
+      "translation": "萬序歸弦，并非将所有序列强行归为同一种僵硬形态，而是在尊重差异与多样性的同时，让彼此之间隐藏的联系得以清晰显现。\n"
+    },
+    "58": {
+      "source_sha256": "3cbb8a52f945f72128b886dcf2a99760d87d8a110f04e8f2054c21416933b9ac",
+      "status": "reviewed",
+      "translation": "## 从东方图腾到现代科学 {#closing}\n"
+    },
+    "59": {
+      "source_sha256": "e9e9efada5db0fde0c16d4636e9ce18317eec18709065f62a3011170b7cd7971",
+      "status": "reviewed",
+      "translation": "`ggchord` 的徽标不仅是一枚软件图标，也是一种关于数据、关系与秩序的视觉宣言。在基因组研究中，每条序列都承载着自己的故事，而序列之间的联系更揭示着深层的生物学规律。\n"
+    },
+    "60": {
+      "source_sha256": "5c742e3a833beb43f8a0f84c2b35be8a86d469b412802c3c16cb8296dec5167f",
+      "status": "reviewed",
+      "translation": "从序列到结构，从结构到关系，从关系到规律：\n"
+    },
+    "61": {
+      "source_sha256": "af29e502ea7b496321a69aa31914dbdd450624c0ac4d557d8e1b31d85f72f348",
+      "status": "reviewed",
+      "translation": "**萬序皆有其脈，萬脈終可成圖。**\n"
+    },
+    "62": {
+      "source_sha256": "ca1b5b02dca54ea457ae2be7e82477e028c8a0d67582a636cf9f4d3cc1a9dfd4",
+      "status": "reviewed",
+      "translation": "*Every sequence has a story. Every connection reveals a pattern.*\n"
+    }
+  }
+}
