@@ -96,8 +96,9 @@ def render_handbook_examples(assets, cache, environment):
         else:
             missing.append(name)
     if missing:
+        env = {**os.environ, 'GGCHORD_RENDER_JOBS': str(os.environ.get('GGCHORD_RENDER_JOBS', '6'))}
         subprocess.run(['Rscript', '--vanilla', 'tools/website/draw-handbook.R',
-                        str(ROOT), str(output), *missing], cwd=ROOT, check=True)
+                        str(ROOT), str(output), *missing], cwd=ROOT, env=env, check=True)
         for name in missing:
             folder = output / ('.cached-' + name)
             folder.mkdir(exist_ok=True)
@@ -192,8 +193,8 @@ def main():
     parser.add_argument('--reference-only',action='store_true',
                         help='Build the paired API manual and run its examples')
     parser.add_argument('--publication',action='store_true')
-    parser.add_argument('--render-jobs',type=int,choices=(1,2),default=1,
-                        help='Maximum concurrent native locale renderers (default: 1)')
+    parser.add_argument('--render-jobs',type=int,choices=range(1,11),default=6,
+                        help='Maximum concurrent native R workers (default: 6)')
     parser.add_argument('--render-batch-size',type=int,choices=range(1,13),default=4,
                         help='Topics/articles per independent R worker (default: 4)')
     parser.add_argument('--no-cache',action='store_true',help='Force fresh native rendering; do not read or stage cached results')
@@ -202,10 +203,12 @@ def main():
         if args.publication:
             parser.error('--reference-only builds a local preview')
         use_local_temp()
+        os.environ['GGCHORD_RENDER_JOBS'] = str(args.render_jobs)
         build_api_reference(ROOT/'.site')
         return
     use_local_temp()
     os.environ['TZ'] = 'UTC'
+    os.environ['GGCHORD_RENDER_JOBS'] = str(args.render_jobs)
     preview = ROOT / '.site'
     if preview.is_symlink():
         raise SystemExit('Refusing a symlink output directory')
@@ -338,43 +341,55 @@ def build_site(out, args):
     (out/'page-content.json').write_text(json.dumps(payload,ensure_ascii=False)+'\n')
     phase('markdown_conversion', markdown_started)
     rendering_started = time.monotonic()
-    # Locales write separate destinations and share only immutable source files.
+    # Locales and article batches write disjoint .html files and share only immutable source files.
     languages = ['en', 'zh']
-    def render_locale(lang):
-        # Independent bounded R workers avoid accumulating a whole site's
-        # template state in one process. Every actual return code is retained.
-        jobs = [['--part=articles','--offset='+str(i),'--count='+str(args.render_batch_size)]
-              for i in range(0,len(payload[lang]),args.render_batch_size)]
-        results=[];logs=[]
-        (out/(lang+'-workers.json')).write_text('[]\n')
-        (out/(lang+'-build.log')).write_text('')
-        for index, options in enumerate(jobs):
-            worker_started = time.monotonic()
-            print(f'Starting {lang} worker {index + 1}/{len(jobs)}: '+ ' '.join(options), flush=True)
-            attempts = []
-            for attempt in (1, 2):
-                suffix = '' if attempt == 1 else '-retry'
-                logfile = out/f'{lang}-worker-{index}{suffix}.log'
-                with logfile.open('w') as log:
-                    result = subprocess.run(['Rscript','--vanilla','tools/render-website.R',lang,f'--site={out}',*options],
-                                            cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
-                logs.append(logfile.read_text())
-                attempts.append(dict(return_code=result.returncode, log=logfile.name))
-                if not result.returncode:
-                    break
-                if attempt == 1:
-                    assert_render_source_snapshot(render_snapshot, input_hashes)
-                    print(f'Retrying {lang} worker {index+1} after exit {result.returncode}', flush=True)
-            results.append(dict(options=options,return_code=result.returncode,log=logfile.name,attempts=attempts,
-                                elapsed_seconds=round(time.monotonic()-worker_started,3)))
-            print(f'Completed {lang} worker {index + 1}/{len(jobs)}: '
-                  f'{results[-1]["elapsed_seconds"]:.1f}s, exit {result.returncode}', flush=True)
-            (out/(lang+'-workers.json')).write_text(json.dumps(results,indent=2)+'\n')
-            (out/(lang+'-build.log')).write_text('\n'.join(logs))
-            if result.returncode:break
-        return lang,0 if len(results)==len(jobs) and all(r['return_code']==0 for r in results) else 1
+    jobs_by_lang = {
+        lang: [['--part=articles', '--offset=' + str(i), '--count=' + str(args.render_batch_size)]
+               for i in range(0, len(payload[lang]), args.render_batch_size)]
+        for lang in languages
+    }
+    tasks = [(lang, index, options, len(jobs_by_lang[lang]))
+             for lang in languages
+             for index, options in enumerate(jobs_by_lang[lang])]
+
+    def run_batch(task):
+        lang, index, options, total = task
+        worker_started = time.monotonic()
+        print(f'Starting {lang} worker {index + 1}/{total}: ' + ' '.join(options), flush=True)
+        attempts = []
+        batch_logs = []
+        for attempt in (1, 2):
+            suffix = '' if attempt == 1 else '-retry'
+            logfile = out / f'{lang}-worker-{index}{suffix}.log'
+            with logfile.open('w') as log:
+                result = subprocess.run(
+                    ['Rscript', '--vanilla', 'tools/render-website.R', lang, f'--site={out}', *options],
+                    cwd=ROOT, stdout=log, stderr=subprocess.STDOUT
+                )
+            batch_logs.append(logfile.read_text())
+            attempts.append(dict(return_code=result.returncode, log=logfile.name))
+            if not result.returncode:
+                break
+            if attempt == 1:
+                assert_render_source_snapshot(render_snapshot, input_hashes)
+                print(f'Retrying {lang} worker {index + 1} after exit {result.returncode}', flush=True)
+        elapsed = round(time.monotonic() - worker_started, 3)
+        print(f'Completed {lang} worker {index + 1}/{total}: {elapsed:.1f}s, exit {result.returncode}', flush=True)
+        record = dict(options=options, return_code=result.returncode, log=logfile.name,
+                      attempts=attempts, elapsed_seconds=elapsed)
+        return lang, index, record, '\n'.join(batch_logs)
+
     with ThreadPoolExecutor(max_workers=args.render_jobs) as pool:
-        statuses=dict(pool.map(render_locale,languages))
+        batch_outputs = list(pool.map(run_batch, tasks))
+
+    statuses = {}
+    for lang in languages:
+        lang_items = sorted([item for item in batch_outputs if item[0] == lang], key=lambda item: item[1])
+        results = [item[2] for item in lang_items]
+        logs = [item[3] for item in lang_items]
+        (out / (lang + '-workers.json')).write_text(json.dumps(results, indent=2) + '\n')
+        (out / (lang + '-build.log')).write_text('\n'.join(logs))
+        statuses[lang] = 0 if len(results) == len(jobs_by_lang[lang]) and all(r['return_code'] == 0 for r in results) else 1
     (out/'render-processes.json').write_text(json.dumps(dict(
         render_jobs=args.render_jobs, return_codes=statuses),indent=2)+'\n')
     phase('native_rendering', rendering_started)

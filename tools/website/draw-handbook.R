@@ -69,8 +69,11 @@ if (length(args) < 3L || args[[3L]] != "--example") {
     if (status == 0L) cat("Rendered", id, "\n")
     status
   }
-  status <- if (.Platform$OS.type == "unix") {
-    parallel::mclapply(ids, run, mc.cores = 2L, mc.preschedule = FALSE)
+  jobs <- suppressWarnings(as.integer(Sys.getenv("GGCHORD_RENDER_JOBS", "6")))
+  if (is.na(cores <- jobs) || cores < 1L) cores <- 6L
+  cores <- min(cores, length(ids))
+  status <- if (.Platform$OS.type == "unix" && cores > 1L) {
+    parallel::mclapply(ids, run, mc.cores = cores, mc.preschedule = FALSE)
   } else {
     lapply(ids, run)
   }
